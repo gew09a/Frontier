@@ -81,8 +81,8 @@ function moveEnemy(zone: Zone, e: EnemyEntity): void {
   ai.pace += Math.max(-step, Math.min(step, wantPace - ai.pace));
 
   if (e.state === 'dead') { push.x = 0; push.z = 0; }
-  // On the continent whoever stands about looks round for elbows only now and then; the last shove holds until the next look.
-  else if (zone.life && calm && !walking && (zone.tick + e.id) % ELBOWS_EVERY_TICKS !== 0) { push.x = e.pushX; push.z = e.pushZ; }
+  // In a crowded land whoever stands about looks round for elbows only now and then; the last shove holds until the next look.
+  else if ((zone.life || zone.vale) && calm && !walking && (zone.tick + e.id) % ELBOWS_EVERY_TICKS !== 0) { push.x = e.pushX; push.z = e.pushZ; }
   else { separation(zone, e); e.pushX = push.x; e.pushZ = push.z; }
   let vx = ai.wishX * ai.pace * full, vz = ai.wishZ * ai.pace * full;
   if (speed > 0) { vx += push.x * SEPARATION_SPEED; vz += push.z * SEPARATION_SPEED; }

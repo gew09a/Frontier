@@ -11,6 +11,17 @@ export function consider(enemyLevel: number, myLevel: number): Con {
   return d <= 4 ? 'hard' : 'deadly';
 }
 
+/**
+ * What somebody hostile means to me, as one colour for its plate and its dot: `foe` red, comes for me when I come near;
+ * `mild` yellow, starts nothing; `low` grey, far below me and hardly worth the walk. Whoever is fighting is red, whatever it was before.
+ */
+export type Temper = 'foe' | 'mild' | 'low';
+export function temperOf(e: Pick<ClientEntity, 'kind' | 'def' | 'level' | 'state' | 'meta'>, myLevel: number): Temper {
+  if (e.state === 'combat') return 'foe';
+  if (consider(e.level, myLevel) === 'trivial') return 'low';
+  return e.meta.mild === true || enemyDef(e)?.aggroRadius === 0 ? 'mild' : 'foe';
+}
+
 export type Rank = 'normal' | 'elite' | 'champion' | 'boss';
 export const enemyDef = (e: Pick<ClientEntity, 'kind' | 'def'>) => (e.kind === 'enemy' ? ENEMIES[e.def as EnemyId] : undefined);
 export const rankOf = (e: Pick<ClientEntity, 'kind' | 'def'>): Rank => enemyDef(e)?.rank ?? 'normal';

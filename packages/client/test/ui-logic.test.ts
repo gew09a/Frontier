@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ABILITIES, AURAS } from '@frontier/shared';
 import { failText, gate, type ErrorLine } from '../src/ui/logic/errors.ts';
 import { amount, auraText, castText, cooldownText, keyLabel } from '../src/ui/logic/format.ts';
-import { consider } from '../src/ui/logic/levels.ts';
+import { consider, temperOf } from '../src/ui/logic/levels.ts';
 import { sweepOf, type Sweep } from '../src/ui/logic/slot.ts';
 import { aggroCue, threatView, type ThreatInput, type ThreatView } from '../src/ui/logic/threat.ts';
 import { describe as tip, facts, overTime } from '../src/ui/logic/abilityText.ts';
@@ -125,5 +125,13 @@ describe('bars and scale', () => {
   });
   it('grades enemy levels', () => {
     expect([1, 4, 8, 11, 14].map((l) => consider(l, 8))).toEqual(['trivial', 'easy', 'even', 'hard', 'deadly']);
+  });
+  it('one colour says whether an enemy comes for me', () => {
+    const e = { kind: 'enemy' as const, def: 'boar', level: 8, state: 'idle' as const, meta: {} };
+    expect(temperOf(e, 8)).toBe('foe');
+    expect(temperOf({ ...e, meta: { mild: true } }, 8)).toBe('mild');
+    expect(temperOf({ ...e, meta: { mild: true }, state: 'combat' }, 8)).toBe('foe');
+    expect(temperOf({ ...e, level: 1 }, 8)).toBe('low');
+    expect(temperOf({ ...e, level: 1, state: 'combat' }, 8)).toBe('foe');
   });
 });

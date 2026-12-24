@@ -69,6 +69,9 @@ const list: Readonly<Record<string, LootTable>> = {
   tallowick: [named(0.5, ['last_keg', 'wickstaff', 'fuse_gloves', 'kettle_helm', 'tallow_stub']), roll(1, { uncommon: 0.55, rare: 0.45 }, 1, ALL_MINE)],
   silkmother: [named(0.6, [...suitOf('broodsilk'), 'clutch', 'spinner_bracers', 'webbed_plates', 'eighth_eye']), roll(1, { uncommon: 0.55, rare: 0.45 }, 1, ALL_MINE)],
   rusk: [named(0.6, [...suitOf('redsash'), 'red_argument', 'rusk_sabre', 'rusk_left', 'ransom_note', 'signal_mirror']), roll(1, { uncommon: 0.55, rare: 0.45 }, 1, ALL_MINE)],
+  // The rare ones: whoever finds one goes home with something of its own.
+  pudding: [named(1, ['pudding_ring', 'second_prize']), ...ELITE], harold: [named(1, ['harolds_reach', 'russet']), ...ELITE], reeves_stag: [named(1, ['eleventh_arrow', 'white_hide']), ...ELITE], long_tom: [named(1, ['ferry_bell', 'toms_waders']), ...ELITE],
+  second_shift: [named(1, ['shift_lamp', 'overtime']), ...ELITE], widow_lace: [named(1, ['widow_veil', 'lace_cuffs']), ...ELITE], magistrate: [named(1, ['small_fine', 'black_cap']), ...ELITE], sergeant_nobody: [named(1, ['nobodys_whistle', 'number_three']), ...ELITE],
   /** The last chest of the starting zone. */
   hoard: [named(1, [...suitOf('barrow'), 'nobodys_oath', 'the_lid', 'kings_regret', 'barrow_yew', 'unnamed_ring', 'gravecloth', 'pallbearer', 'mourner_mantle']), roll(1, { uncommon: 0.4, rare: 0.5, epic: 0.1 }, 2, { times: 2, ...ALL_MINE })],
 

@@ -79,6 +79,8 @@ function twoLegs(s: RigSpec): Set {
     watch: k(6000, { hdRx: -0.04 }, [{ t: 0.16, chRy: 0.3, hdRy: 0.5 }, { t: 0.4, chRy: 0.32, hdRy: 0.54 }, { t: 0.56, chRy: -0.3, hdRy: -0.5 }, { t: 0.84, chRy: -0.3, hdRy: -0.5 }]),
     // Six feet of earth on top. Coming out is the blend back.
     buried: k(4000, { rootY: -2.7, hipY: -0.3, spRx: 0.5, hdRx: 0.4 }, []),
+    // At war with something nobody else can see: a cut, a cut, a jump.
+    play: k(1500, { ...guard, rx: -0.3, ry: 0.1, rz: 0.3, rh: 0.1, rp: -0.4, rr: 0, re: 0.6, lx: 0.28, ly: 0.1, lz: 0.34, lh: -0.2, lp: 0, lr: 0, le: 0.4 }, [{ t: 0.14, e: 'out', ry: 0.5, rp: -1.6, chRy: -0.4 }, { t: 0.26, e: 'in3', ry: -0.1, rz: 0.56, rp: 0.5, chRy: 0.45 }, { t: 0.42, e: 'out', rx: 0.1, ry: 0.4, rp: -1.2, chRy: 0.5 }, { t: 0.54, e: 'in3', rx: -0.42, ry: 0, rz: 0.5, rp: 0.4, chRy: -0.35 }, { t: 0.66, hipY: -0.2, rootY: 0 }, { t: 0.78, e: 'out', rootY: 0.24, hipY: 0, ry: 0.5, ly: 0.4 }, { t: 0.92, e: 'in', rootY: 0, hipY: -0.16 }]),
     sweep: k(1800, { ...stoop, hipY: -0.05, spRx: 0.24, rx: -0.2, ry: 0.06, rz: 0.36, rh: 0.5, rp: 0.9, rr: 0, re: 0.4, lx: 0.12, ly: -0.12, lz: 0.42, lh: -0.4, lp: 0, lr: 0, le: 0.3 }, [{ t: 0.35, e: 'in', chRy: 0.4, rh: 0.9, rx: -0.06, lx: 0.26 }, { t: 0.5, chRy: 0.42 }, { t: 0.85, chRy: -0.25, rh: 0.2, rx: -0.3, lx: 0.06 }]),
     hammer: k(1100, { spRx: 0.16, hdRx: 0.08, rx: -0.22, ry: 0.0, rz: 0.44, rh: 0.15, rp: 0.1, rr: 0, re: 0.4, lx: 0.16, ly: -0.12, lz: 0.44, lh: -0.5, lp: 0, lr: 0, le: 0.3 }, [{ t: 0.4, e: 'out', spRx: 0.02, chRx: -0.05, ry: 0.42, rz: 0.24, rp: -1.3 }, { t: 0.58, e: 'in3', spRx: 0.24, ry: -0.08, rz: 0.48, rp: 0.18 }, { t: 0.68, ry: 0.02, rp: 0 }]),
   };

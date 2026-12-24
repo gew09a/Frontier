@@ -1,5 +1,6 @@
 import type { EnemyDef } from './enemies.ts';
 import type { EnemyAbilityDef } from './types.ts';
+import { VALE_RARES, VALE_RARE_ABILITIES, type ValeRareId } from './valeRares.ts';
 
 /**
  * What lives in Briarvale. The same rules as everywhere, gentler numbers: a first enemy teaches one
@@ -14,12 +15,14 @@ export type ValeEnemyId =
   | 'cutthroat' | 'poacher' | 'rusk'
   | 'skeleton' | 'wight' | 'barrow_guard' | 'hollow_king'
   // Their cousins further off, and those who are paid to be here.
+  | ValeRareId
   | 'road_wolf' | 'nailed_captain' | 'levyman' | 'levy_bow' | 'grole' | 'dole';
 
 const base = { desc: '', gcd: true, cost: 0, projectileSpeed: 0, impactDelayMs: 0, interruptible: false } as const;
 const single = { k: 'single' } as const;
 
 export const VALE_ENEMY_ABILITIES: readonly EnemyAbilityDef[] = [
+  ...VALE_RARE_ABILITIES,
   // ── Beasts ──
   { ...base, id: 'e_boar_charge', name: 'Charge', school: 'physical', target: 'enemy', area: single, range: 12, castMs: 750, cooldownMs: 11_000, impactDelayMs: 300,
     effects: [{ t: 'dash', dir: 'forward', distance: 9, seconds: 0.4, hop: 0 }, { t: 'damage', base: 4, coeff: 0.8 }], fx: { cast: 'dash', tier: 'small' }, ai: { minRange: 4.5, maxRange: 12, weight: 4 } },
@@ -91,6 +94,7 @@ const stay = { leashRadius: 32, respawnMs: 210_000 } as const;
 const enemy = (d: EnemyDef): EnemyDef => d;
 
 export const VALE_ENEMIES: Readonly<Record<ValeEnemyId, EnemyDef>> = {
+  ...VALE_RARES,
   boar: enemy({ ...stay, id: 'boar', name: 'Briar Boar', rank: 'normal', level: 1, hp: 107, hpPerLevel: 31, power: 8.4, powerPerLevel: 2.8, armor: 10, speed: 3.2, chaseSpeed: 7.1, radius: 0.6, scale: 1.25,
     aggroRadius: 5.5, assistRadius: 0, preferredRange: 2, auto: { range: 2.7, intervalMs: 2000, base: 2, coeff: 0.7, school: 'physical', impactDelayMs: 240 }, abilities: ['e_boar_charge'], abilityGapMs: [1500, 2600], xp: 26, loot: 'scant', spoils: 'boar' }),
   wolf: enemy({ ...stay, id: 'wolf', name: 'Southwood Wolf', rank: 'normal', level: 1, hp: 107, hpPerLevel: 33, power: 9.6, powerPerLevel: 3.4, armor: 6, speed: 5, chaseSpeed: 7.8, radius: 0.5, scale: 1.2,
