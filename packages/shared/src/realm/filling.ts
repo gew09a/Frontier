@@ -12,10 +12,11 @@ import type { Piece, Want } from './draft.ts';
 import { dry, fits, surveyOf, unevenness, wants, type Spot } from './ground.ts';
 import { GROUNDS, homesOf, wished, type Ground, type GroundName, type GroundWish } from './grounds.ts';
 import { growPlaces } from './grow.ts';
+import { HEARTS, type HeartName } from './hearts.ts';
 import { calmer } from './cell.ts';
 import { grazes } from './open.ts';
 import { lookouts, sees, tallIn } from './landmarks.ts';
-import { edgeAt, reachIn, type Outline } from './outline.ts';
+import { edgeAt, heartOf, reachIn, type Outline } from './outline.ts';
 import type { Clearing, Place, RealmSpawn } from './plan.ts';
 import { remainsFor } from './remains.ts';
 import type { PlaceId } from './tale.ts';
@@ -39,7 +40,7 @@ const LEVEL = { house: 1.9, field: 1.7, scene: 2.6 };
 const THIN: ReadonlySet<StructureKind> = new Set(['fence', 'hedge', 'low_wall', 'iron_fence', 'spike_wall', 'thorn_wall', 'barricade', 'abbey_wall', 'cliff', 'rubble', 'felled']);
 /** Metres a track is wide, from its middle. */
 const TRACK = 2.3;
-interface Laid extends Spot { name: GroundName; /** Where one comes in. */ gates: Spot[]; done: boolean }
+interface Laid extends Spot { name: GroundName | HeartName; /** Where one comes in. */ gates: Spot[]; done: boolean }
 type Standing = { kind: StructureKind; x: number; z: number; yaw: number; s: number; r: number }[];
 type Frame = (right: number, before: number) => Spot & { yaw: number };
 
@@ -52,7 +53,7 @@ function roomBook(first: readonly Clearing[]): { add(c: Clearing): void; free(x:
 }
 
 /** Between two tracks in this kind of place there stood once … */
-const EDGE: Partial<Record<GroundName, 'hedge' | 'wall' | 'fence'>> = { farm: 'hedge', burnt_farm: 'hedge', hedge_lane: 'hedge', fields: 'hedge', hamlet: 'fence', mill: 'wall', sheepfold: 'wall', wall_run: 'wall', tor: 'wall', stone_row: 'wall', burial: 'wall', chapel_ruin: 'wall', paupers: 'wall', broch: 'wall', cairns: 'wall', beacon: 'wall', clan_camp: 'wall', diggings: 'wall', grove: 'hedge' };
+const EDGE: Partial<Record<GroundName | HeartName, 'hedge' | 'wall' | 'fence'>> = { hedge_maze: 'hedge', star_fold: 'wall', offerings: 'wall', nine_stones: 'wall', great_tor: 'wall', three_mills: 'hedge', great_gallows: 'wall', potters_field: 'wall', dry_quay: 'wall', great_abbey: 'wall', great_farm: 'hedge', farm: 'hedge', burnt_farm: 'hedge', hedge_lane: 'hedge', fields: 'hedge', hamlet: 'fence', mill: 'wall', sheepfold: 'wall', wall_run: 'wall', tor: 'wall', stone_row: 'wall', burial: 'wall', chapel_ruin: 'wall', paupers: 'wall', broch: 'wall', cairns: 'wall', beacon: 'wall', clan_camp: 'wall', diggings: 'wall', grove: 'hedge' };
 
 export function fill(o: Site): void {
   const { region, book, places, spawns, steady, outOfTown } = o, homes = homesOf(region);
@@ -87,8 +88,8 @@ export function fill(o: Site): void {
   });
 
   /** A ground stands where the most of it can: what cannot stand there is left out. With more than a third left out it is hardly a ground, but better than nothing on a steep slope. */
-  const lay = (id: string, name: GroundName, no: number, roads: readonly Spot[][], others: readonly Spot[], somewhere: (rng: Rng) => Spot, area: string | null): Laid | null => {
-    const rng = mulberry32(hashString(`${id} ${name} ${no}`)), g: Ground = GROUNDS[name], pieces = g.pieces(rng, homes), weight = pieces.map(([k, , , , s = 1]) => { const f = sizeOf(k, s); return Math.sqrt(Math.hypot(f.hx, f.hz)); }), whole = weight.reduce((a, b) => a + b, 0);
+  const lay = (id: string, name: GroundName | HeartName, no: number, roads: readonly Spot[][], others: readonly Spot[], somewhere: (rng: Rng) => Spot, area: string | null): Laid | null => {
+    const rng = mulberry32(hashString(`${id} ${name} ${no}`)), g: Ground = name in HEARTS ? HEARTS[name as HeartName] : GROUNDS[name as GroundName], pieces = g.pieces(rng, homes), weight = pieces.map(([k, , , , s = 1]) => { const f = sizeOf(k, s); return Math.sqrt(Math.hypot(f.hx, f.hz)); }), whole = weight.reduce((a, b) => a + b, 0);
     const onRoad = g.along === 'road' && roads.length > 0;
     let best: Standing | null = null, frame: Frame | null = null, middle: Spot = { x: 0, z: 0 }, score = 0;
     for (let i = 0; i < 220 && score < 1.3; i++) {
@@ -185,9 +186,11 @@ export function fill(o: Site): void {
   for (const [id, p] of places) {
     if (p.hub) continue;
     const wide = grown.get(id)!, inside = (x: number, z: number): boolean => reachIn(wide, x, z) < 1, roads = roadsIn(inside), wishes = wished(book.draft.areas[id.slice(region.length + 1)]?.grounds ?? []);
-    const laid: Laid[] = [], others: Spot[] = [];
+    const laid: Laid[] = [], others: Spot[] = [], draft = book.draft.areas[id.slice(region.length + 1)];
+    // What it is known for comes first and lies near the middle. It is large: the next ones keep a little further away.
+    if (draft?.heart) { const g = lay(id, draft.heart, 0, roads, others, (rng) => within(heartOf(wide), rng, 0.62), id); if (g) { laid.push(g); others.push(g); } else o.complain(`${id}: no room for its heart, ${draft.heart}`); }
     wishes.forEach((name, i) => { const g = lay(id, name, wishes.slice(0, i).filter((w) => w === name).length, roads, others, (rng) => within(wide, rng, 0.88), id); if (g) { laid.push(g); others.push(g); } });
-    if (laid.length < wishes.length * 0.7) o.complain(`${id}: room for ${laid.length} of ${wishes.length} grounds`);
+    if (laid.length < (wishes.length + (draft?.heart ? 1 : 0)) * 0.7) o.complain(`${id}: room for ${laid.length} of ${wishes.length} grounds`);
     join(id, laid, roads, 300);
     // What stands about between them, each by itself.
     const camps = book.camps.reduce((n, c) => n + (c.area === id ? c.n ?? 1 : 0), 0), more = Math.min(40, Math.round(groundOf(wide) / SCENE_M2)) - camps - laid.length * 2;

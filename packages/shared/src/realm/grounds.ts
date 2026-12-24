@@ -96,6 +96,9 @@ const bivouac = (r: Rng, tent: StructureKind, fence: StructureKind, more: readon
   ...line(fence, -24, 12, -6, 15, r, 0.12), ...line(fence, 3, 15, 22, 11.5, r, 0.12), ...line(fence, -24, 12, -26, -6, r, 0.3), ...more,
 ];
 
+/** For whoever lays other grounds with the same hands (hearts.ts). */
+export const TOOLS = { E, W, N, S, j, any, one, line, round, some, graves, plot, path };
+
 export const GROUNDS = {
   // ── Where people live, or did ──
   farm: { ...YARD, want: ['flat', 'open'], crew: [[0, 5], [1, 33]], pieces: (r, h) => yard(r, h, false) },

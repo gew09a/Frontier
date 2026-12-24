@@ -31,6 +31,13 @@ export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
   for (const w of plan.worn) yield { ...w, grade: 0.34 };
 }
 
+/** Planted for a maze, not for a field: one row of hedge is as high as a boy, two are as high as a man on tiptoe. */
+const MAZE = 2.1;
+function tall(s: Structure): Built[] {
+  const b = drawn(s);
+  return s.kind === 'hedge' && s.s >= MAZE ? [b, { ...b, seed: s.seed + 1, y: (b.y ?? 0) + 0.92 }] : [b];
+}
+
 /** Shows it until the returned function is called. */
 export function showRealm(): () => void {
   const cells = new Map<number, Structure[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [];
@@ -40,6 +47,6 @@ export function showRealm(): () => void {
     for (const s of p.structures) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k); if (l) l.push(s); else cells.set(k, [s]); }
     yards.push(...yardsOf(p));
   }
-  structureFeed.add({ id: 'realm', structures: (cx, cz) => { const k = cellKey(cx, cz); let l = ready.get(k); if (!l) ready.set(k, l = cells.get(k)?.map(drawn) ?? none); return l; }, yards: () => yards });
+  structureFeed.add({ id: 'realm', structures: (cx, cz) => { const k = cellKey(cx, cz); let l = ready.get(k); if (!l) ready.set(k, l = cells.get(k)?.flatMap(tall) ?? none); return l; }, yards: () => yards });
   return () => { structureFeed.remove('realm'); };
 }
