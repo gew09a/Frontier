@@ -53,7 +53,7 @@ Asked for by the owner on 24 December: levels go up quickly, most quests are for
 | 11 | Alda, Pip, Alda | 10 | the last page | |
 
 **Rules.**
-- Seven quests for the first two levels, 41 of 58 for level 5 and above.
+- Seven quests for the first two levels, 42 of 58 for level 5 and above.
 - No enemy of a quest stands more than one level below what the quest is meant for (shared/test/bounds.test.ts).
 - What is two levels below somebody has no golden mark any more and is not brought up; it is still in the list of whoever asks (`isPast`). Pages of the bounds never grow old, and what they wait for falls away two levels later (`isNext`), so nobody is sent back.
 - The arrow goes to the nearest work first, and when there is none to whoever has the next page.
