@@ -156,7 +156,6 @@ export function* worldBatchSteps(capacity: number, kinds: readonly KitId[], spar
     if (it.id < 0) return;
     M.compose(P.set(it.x, it.y - sink, it.z), Q.setFromEuler(E.set(tilt, it.yaw, tilt * 0.6)), S.set(it.sx * spread, Math.max(0.001, it.sy * stretch), it.sz * spread));
     if (it.lx || it.lz) { M.elements[4]! += it.lx * it.sy; M.elements[6]! += it.lz * it.sy; }
-    if (it.right || it.front) { M.elements[1]! += (it.right ?? 0) * it.sx * spread; M.elements[9]! += (it.front ?? 0) * it.sz * spread; }
     mesh.setMatrixAt(it.id, M, it);
   };
 
@@ -179,7 +178,7 @@ export function* worldBatchSteps(capacity: number, kinds: readonly KitId[], spar
       pick(it);
       return it;
     },
-    lean(it, right, front) { it.right = right; it.front = front; pose(it, 1, 1, 0, 0); },
+    lean(it, right, front) { it.right = right; it.front = front; const c = Math.cos(it.yaw), n = Math.sin(it.yaw); it.gx = right * c + front * n; it.gz = front * c - right * n; pose(it, 1, 1, 0, 0); },
     remove(it) {
       if (it.id < 0) return;
       mesh.deleteInstance(it.id);
