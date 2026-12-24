@@ -27,6 +27,8 @@ export const CHILDREN = 3;
 /** The watch goes its rounds: inside the palisade, and from the north gate to where the ridges begin. */
 export const WATCH_ROUNDS: readonly (readonly (readonly [x: number, z: number])[])[] = [
   [[3, -38], [0, -14], [-13, -3], [-36, 0.5], [-14, 4], [0, 14], [12, 5], [36, 0.6], [13, -3], [3, -14]].map(([x, z]) => [TOWN.x + x!, TOWN.z + z!] as const),
+  // Two of them see to the beacon: somebody has to be sitting there on the night it is needed.
+  [[AREAS.northwatch.x + 8, AREAS.northwatch.z + 4], [36, -90], [38.5, -89], [36, -90], [AREAS.northwatch.x + 10, AREAS.northwatch.z + 1]],
   [[AREAS.northwatch.x + 2, AREAS.northwatch.z + 14], [AREAS.northwatch.x + 10, AREAS.northwatch.z + 2], [AREAS.northwatch.x - 2, AREAS.northwatch.z - 12], [AREAS.northwatch.x - 10, AREAS.northwatch.z + 3]],
 ];
 

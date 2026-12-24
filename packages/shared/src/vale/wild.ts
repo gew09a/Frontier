@@ -1,4 +1,5 @@
 import type { EnemyId } from '../data/enemies.ts';
+import type { Doing } from '../data/pastimes.ts';
 import { VALE_RARES, type ValeRareId } from '../data/valeRares.ts';
 import { mulberry32, type Rng } from '../rng.ts';
 import { collisionOf } from './collision.ts';
@@ -148,9 +149,21 @@ function near(x: number, z: number): Spot {
 const ROUNDS: readonly { who: readonly EnemyId[]; level: number; area: AreaId; way: readonly (readonly [x: number, z: number])[] }[] = [
   // The Host walks its own road, from the Tithe Post to where the clerk has his table, and what it pays walks to be paid.
   { who: ['levyman', 'levyman'], level: 4, area: 'tithepost', way: [[-88, -51], [-62, -51], [-40, -48]] },
-  { who: ['cutthroat', 'cutthroat'], level: 6, area: 'redsash', way: [[138, -158], [142, -180], [146, -210]] },
+  { who: ['cutthroat'], level: 6, area: 'redsash', way: [[138, -158], [142, -180], [146, -210]] },
 ];
 
+/** Those who are at a place for a reason: what stands there means something to them. `ring`: singles all round it, so far off; without it, a pair side by side. */
+const PLACES: readonly { who: EnemyId; n: number; level: number; area: AreaId | null; x: number; z: number; ring?: number; /** They have no time for anybody. */ mild?: true; roam: number; doing: Doing; to?: readonly [x: number, z: number] }[] = [
+  { who: 'straw_man', n: 5, level: 2, area: 'goldmeadow', x: -85, z: 209, ring: 14, roam: 0, doing: 'sway' },
+  { who: 'burrowkin', n: 4, level: 3, mild: true, area: null, x: -153, z: 101, ring: 11, roam: 1.5, doing: 'warm' },
+  { who: 'skeleton', n: 2, level: 7, area: 'thornkeep', x: -23.6, z: -166, roam: 0, doing: 'watch', to: [-23, -130] },
+  { who: 'skeleton', n: 2, level: 7, area: 'thornkeep', x: -25.2, z: -206.6, roam: 0, doing: 'watch', to: [-24, -180] },
+];
+/**
+ * Those who stand in twos keep this far from everybody else: a fight with two is what one can win at that level, and in the
+ * scripted hour (tests/bots/valeHour.ts) not one death out of eighteen came from less than two groups at once. The pit is small.
+ */
+const PAIRS_APART = 21, PAIRS_APART_PIT = 18;
 let spawns: readonly ValeSpawn[] | null = null;
 export function valeSpawns(): readonly ValeSpawn[] {
   if (spawns) return spawns;
@@ -168,10 +181,17 @@ export function valeSpawns(): readonly ValeSpawn[] {
     r.who.forEach((enemy, k) => { const s = collisionOf().settle(x + k * 1.6, z, 0.6); out.push({ enemy, x: s.x, z: s.z, roam: 0, level: r.level, area: r.area, camp, route }); });
     camp++;
   }
+  for (const p of PLACES) for (let i = 0; i < p.n; i++) {
+    const a = (i / p.n) * Math.PI * 2 + 0.5, to = p.to ? { x: p.to[0], z: p.to[1] } : { x: p.x, z: p.z }, s = p.ring ? collisionOf().settle(p.x + Math.sin(a) * p.ring, p.z + Math.cos(a) * p.ring, 0.8) : collisionOf().settle(p.x + (i ? 4 : -4), p.z, 0.6);
+    taken.push({ x: s.x, z: s.z, gap: 15 });
+    out.push({ enemy: p.who, x: s.x, z: s.z, roam: p.roam, level: p.level, area: p.area, camp, habit: { doing: p.doing, ...to }, ...(p.mild ? { mild: true } : {}) });
+    if (p.ring || i === p.n - 1) camp++;
+  }
   for (const p of PACKS) for (let i = 0; i < p.n; i++) {
-    const at = find(rng, p, taken, 1.4, true, (x, z) => !beyondBeginners(x, z, p.level, p.who.length));
+    const gap = p.who.length > 1 ? Math.max(p.gap ?? 15, p.only === back ? PAIRS_APART_PIT : PAIRS_APART) : p.gap ?? 15;
+    const at = find(rng, { ...p, gap }, taken, 1.4, true, (x, z) => !beyondBeginners(x, z, p.level, p.who.length));
     if (!at) continue;
-    taken.push({ ...at, gap: p.gap ?? 15 });
+    taken.push({ ...at, gap });
     const turn = rng() * Math.PI * 2;
     p.who.forEach((enemy, k) => {
       const a = turn + (k / p.who.length) * Math.PI * 2, d = p.who.length === 1 ? 0 : 1.9, s = collisionOf().settle(at.x + Math.sin(a) * d, at.z + Math.cos(a) * d, 0.8);
@@ -232,7 +252,8 @@ const placeWithEnemies = (x: number, z: number): AreaId | null => { const a = ar
 /** Who stands by the road there: the people of the place it leads through, at their weakest; elsewhere what lives in the open. */
 function wayside(x: number, z: number, dice: number): { who: readonly EnemyId[]; level: number } {
   const area = areaAt(x, z), here = area === null ? [] : PACKS.filter((p) => p.area === area && p.who.length < 3);
-  if (here.length > 0) return here[Math.floor(dice * Math.min(2, here.length))]!;
+  // One of them, whatever they stand in elsewhere: nobody can choose his fight on a road.
+  if (here.length > 0) { const p = here[Math.floor(dice * Math.min(2, here.length))]!; return { who: [p.who[Math.floor(dice * 97) % p.who.length]!], level: p.level }; }
   const [lo, hi] = (area && AREAS[area].levels) || [1, 4], level = Math.max(lo, Math.min(hi, wildLevel(x, z)));
   return { who: level <= 2 ? [dice < 0.65 ? 'boar' : 'wolf'] : dice < 0.4 ? ['boar'] : ['road_wolf'], level };
 }
