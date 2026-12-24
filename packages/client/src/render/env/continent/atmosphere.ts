@@ -93,7 +93,7 @@ export function createAtmosphere(): Atmosphere {
       hemi.color.copy(m.sky).lerp(GOLD.sky, gold * 0.42).lerp(DAWN_HAZE, glow * 0.16).lerp(NIGHT.sky, night * 0.9); hemi.groundColor.copy(m.soil).lerp(NIGHT.soil, night * 0.85);
       hemi.intensity = m.hemiI * (1 - 0.18 * night) * (1 - 0.1 * glow) * (1 + GLADE.hemi * wood) + beat * m.storm * 2.6;
       if (PAINTED) {
-        styled({ fog: haze, mid: u.uMid!.value as THREE.Color, high: u.uHigh!.value as THREE.Color }, sun, hemi, night);
+        styled({ fog: haze, mid: u.uMid!.value as THREE.Color, high: u.uHigh!.value as THREE.Color }, sun, hemi, night, (1 - 0.85 * dusk) * (1 - 0.6 * m.storm) * (1 - 0.65 * m.ember));
         (u.uHorizon!.value as THREE.Color).copy(haze); u.uCover!.value = Math.min(1, m.cover + style.gloom * 0.4 * (1 - night));
       }
       follow(focus);

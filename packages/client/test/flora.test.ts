@@ -94,7 +94,8 @@ describe('what lies about', () => {
       expect(BIOME_COVER[b].length, b).toBeGreaterThan(0); expect(BIOME_DRESS[b].length, b).toBeGreaterThan(1);
       for (const c of BIOME_COVER[b]) { expect(tris(propGeometry(coverProp(c.id, c.bloom?.[0]))), c.id).toBeLessThan(190); expect(c.scale[0]).toBeLessThanOrEqual(c.scale[1]); }
       for (const [k] of BIOME_DRESS[b]) expect(DRESS_KIT[k], k).toBeDefined();
-      expect(BIOME_COVER[b].reduce((a, c) => a + c.n, 0), `${b} grows too much at once`).toBeLessThanOrEqual(6500);
+      // The lawn is counted on a tile of its own, a quarter as large.
+      expect(BIOME_COVER[b].reduce((a, c) => a + (c.id === 'lawn' ? 0 : c.n), 0), `${b} grows too much at once`).toBeLessThanOrEqual(6500);
     }
   });
   it('is dealt out the same every time, and never inside a tree', () => {
