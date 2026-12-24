@@ -10,7 +10,7 @@ import { sizeOf } from './boxes.ts';
 import { roomOf } from './camps.ts';
 import type { Piece, Want } from './draft.ts';
 import { dry, fits, surveyOf, unevenness, wants, type Spot } from './ground.ts';
-import { GROUNDS, homesOf, wished, type Ground, type GroundName } from './grounds.ts';
+import { GROUNDS, homesOf, wished, type Ground, type GroundName, type GroundWish } from './grounds.ts';
 import { growPlaces } from './grow.ts';
 import { calmer } from './cell.ts';
 import { grazes } from './open.ts';
@@ -198,6 +198,28 @@ export function fill(o: Site): void {
       o.build(pieces, at, rng, keep);
       room.add({ ...at, r: keep });
     }
+  }
+
+  // ── Before the walls ──
+  for (const [id, p] of places) {
+    const { hub } = p, h = book.draft.hubs[id.slice(region.length + 1)];
+    if (!hub || !h || h.kind === 'camp') continue;
+    // The ring round a town belongs to the town: here one only has to keep out of the way of what is there.
+    const beds = homes.yard.includes('garden'), wish = wished((h.kind === 'village' ? ['ricks', ...(beds ? ['allotments'] as const : []), 'latecomers'] : ['pens*2', ...(beds ? ['allotments*3'] as const : []), 'carters*2', 'ricks*2', 'latecomers*3']) as readonly GroundWish[]);
+    const own = roomBook([...hub.structures.map((s) => { const f = sizeOf(s.kind, s.s); return { x: s.x, z: s.z, r: Math.hypot(f.hx, f.hz) + 0.8 }; }), ...hub.gates.map((g) => ({ x: g.x, z: g.z, r: 11 })), ...o.people.filter((q) => Math.hypot(q.x - hub.square.x, q.z - hub.square.z) < hub.r + 40).map((q) => ({ x: q.x, z: q.z, r: 3.5 })), { ...hub.wake, r: 5 }, { ...hub.stone, r: 5 }, ...o.taken.filter((t) => t.r < 24 && Math.hypot(t.x - hub.square.x, t.z - hub.square.z) < hub.r + 60)]);
+    const walls = hub.structures.filter((s) => /palisade|wall|fence|gate|tower/.test(s.kind)), wallAt = (a: number): number => walls.reduce((m, s) => { const dx = s.x - hub.square.x, dz = s.z - hub.square.z, d = Math.atan2(dx, dz) - a; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < 0.3 ? Math.max(m, Math.hypot(dx, dz)) : m; }, hub.r * 0.55);
+    wish.forEach((name, i) => {
+      const no = wish.slice(0, i).filter((w) => w === name).length, rng = mulberry32(hashString(`${id} before the walls ${name} ${no}`)), pieces = GROUNDS[name].pieces(rng, homes);
+      for (let t = 0; t < 60; t++) {
+        const a = rng() * Math.PI * 2, w = wallAt(a), d = w + 9 + rng() * Math.max(5, Math.min(18, hub.r + 6 - w)), x = hub.square.x + Math.sin(a) * d, z = hub.square.z + Math.cos(a) * d, yaw = a + (rng() - 0.5) * 0.5, c = Math.cos(yaw), n = Math.sin(yaw);
+        // All of it or nothing: half a sheep pen before a town looks like a mistake.
+        const set = pieces.map(([kind, dx, dz, turn = 0, s = 1]) => { const f = sizeOf(kind, s); return { kind, x: x + dx * c + dz * n, z: z - dx * n + dz * c, yaw: yaw + turn, s, r: Math.hypot(f.hx, f.hz) }; });
+        if (!set.every((q) => steady(q.x, q.z) && contRoadDistance(q.x, q.z) > 1.8 && own.free(q.x, q.z, q.r * 0.75) && !holdOn(q.x, q.z, 12)) || unevenness(x, z, 9) > 2.6) continue;
+        for (const q of set) { raise(q.kind, q.x, q.z, q.yaw, q.s, q.r, rng); own.add({ x: q.x, z: q.z, r: q.r * 0.8 + 1.8 }); }
+        tread(x, z, 3.4);
+        break;
+      }
+    });
   }
 
   // ── The country between them ──
