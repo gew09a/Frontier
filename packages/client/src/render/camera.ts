@@ -195,7 +195,8 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
 
   const self: OrbitCamera = {
     yaw: 0,
-    pitch: 0.37,
+    // Flat enough for a horizon: steeper, three quarters of every picture were ground.
+    pitch: 0.24,
     get distance() { return boom; },
     get blocked() { return blocked; },
     blockers: slots,
@@ -250,8 +251,8 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       watchBlockers(dt);
 
       // Aim past the character: what matters is in front of it, not on top of it.
-      const lead = 1.1;
-      lookAt.set(pivot.x + sy * lead - cy * side, pivot.y + 0.25 + giant * GIANT_UP, pivot.z + cy * lead + sy * side);
+      const lead = 1.1, over = 0.25 + 0.4 * (1 - near) * (1 - air);
+      lookAt.set(pivot.x + sy * lead - cy * side, pivot.y + over + giant * GIANT_UP, pivot.z + cy * lead + sy * side);
       camera.up.set(0, 1, 0);
       camera.lookAt(lookAt);
 
