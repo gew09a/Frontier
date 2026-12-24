@@ -73,7 +73,8 @@ export function nextAfter<T extends { readonly ready: boolean; readonly goals: r
 export function openPage(me: TaleLog, level: number): TaleDef | null {
   return TALE_PAGES.find((d) => !me.done.has(d.id) && d.minLevel <= level && !me.log.some((t) => t.id === d.id) && isNext(d, (a) => me.done.has(a), level)) ?? null;
 }
-const TALE_PAGES = Object.values(TALES).filter((d) => d.page).sort((a, b) => a.page! - b.page!);
+/** Pages in the book of the bounds. */
+export const TALE_PAGES = Object.values(TALES).filter((d) => d.page).sort((a, b) => a.page! - b.page!);
 
 export const rewardWords = (d: TaleDef): string[] => [`+${d.rewards.xp} experience`, coinText(d.rewards.coins), ...Object.entries(d.rewards.goods ?? {}).map(([id, n]) => `${n > 1 ? `${n} × ` : ''}${GOODS[id]?.name ?? id}`)];
 

@@ -117,6 +117,7 @@ const AFTERWARDS: Readonly<Partial<Record<ValePersonId, PersonDef['after']>>> = 
   ambrose: [{ tale: 'tale:wax', lines: ['I\'ve told them all about you. They\'d like to know if you\'ve anybody at home.'] }],
   bet: [{ tale: 'tale:roll', lines: ['He\'s dead, then. He\'s round the back, splitting logs. I made him a cake. I don\'t know what for. It felt like you ought to have a cake.', 'A loaf came. No note. I cried all over it, and then we ate it with salt already in.'] }],
   moll: [{ tale: 'tale:lamps', lines: ['I could go round. It\'s only an hour, by the reeds. I\'ve thought about it. Then who\'d do the lamp?'] }],
+  pip: [{ tale: 'tale:book', lines: ['I\'ve got a page. There\'s nothing on it yet. I go and look most days, in case.'] }],
   pym: [{ tale: 'tale:assessor', lines: ['Ah. The sergeant\'s friend. You are number two hundred and fifteen. I put you in myself. I gave you a very good seven.'] }, { tale: 'tale:receipts', lines: ['There has been an irregularity at the Pay Office. There will be another Paymaster by the first of the month, there always is. I do hope that they send his pens on. One gets so attached.'] }],
   luddock: [{ tale: 'tale:levy', lines: ['Corporal\'s got me up here days, keeping the fire in. If there\'s anybody else come up short on the count, they\'ll want something to walk towards.', 'I made a barrel. It\'s not a good barrel. I\'ve not made one in three years. I sat and looked at it all evening.'] }],
 };
