@@ -43,7 +43,7 @@ Order: **land** commits the new sizes and outlines of all places first (within 4
 
 ## Round three, all twenty-one again (2026-12-24, 05:45)
 
-Every place from the way in, from its middle and looking back, on `high` (63 pictures: /tmp/host-art/v/va.jpg to vf.jpg). Light 0.33 to 0.55 by day, brightest tenth 0.53 to 0.77, nothing under 0.18 by night (round two's pictures; the light has not been touched since).
+Every place from the way in, from its middle and looking back, on `high` (63 pictures: /tmp/host-art/v/va.jpg to vf.jpg; six of them again after the last repairs: v6.jpg, and the hives in b8.jpg). Light 0.33 to 0.55 by day, brightest tenth 0.53 to 0.77, nothing under 0.18 by night (round two's pictures; the light has not been touched since).
 
 | Place | Round one | Two | Three | What has been done since, and what a harsh critic would still say |
 |---|---|---|---|---|
@@ -133,7 +133,7 @@ Every place on `high` at eye level, at noon and in the evening, from the way a p
 
 ## Round one (2026-12-24, 05:00): fourteen places, 26 pictures
 
-The land is beautiful and every place is the same place. From the way in nothing says where one is: the same oaks and white thorns, the same lawn, and what a place is named after is as high as a knee or lies behind a hill. Grades as above, "now" after round two (05:35, wA.jpg, tA.jpg to tC.jpg).
+The land is beautiful and every place is the same place. From the way in nothing says where one is: the same oaks and white thorns, the same lawn, and what a place is named after is as high as a knee or lies behind a hill. Grades as above, "now" after round two (wA.jpg by day, c8.jpg with four of them at dusk and by night: 0.38 to 0.52 by day, 0.23 to 0.26 by night; 1.00 to 1.22 million triangles and 213 to 296 calls, as before the work).
 
 | Place | Before | What was wrong | Now | What stands there |
 |---|---|---|---|---|
