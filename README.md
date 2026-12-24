@@ -124,7 +124,7 @@ The continent beyond Briarvale: 10 by 10 km, sixteen countries, levels 8 to 50. 
 | Dawnreach | 18 to 24 | | Stormcrown | 42 to 47 |
 | The Highmarch | 20 to 26 | | | |
 
-Also: the Amberveldt 24 to 30, Frostmere 30 to 37, the Wyrmspine 45 to 50, the Riven 47 to 50. All of them have towns, people and quests. Only the Pale Waste (36 to 42) is still without people.
+Also: the Amberveldt 24 to 30, Frostmere 30 to 37, the Wyrmspine 45 to 50, the Riven 47 to 50. All of them have towns, people and quests. The Pale Waste is 36 to 42.
 
 - **The Host has all of it.** 182 camps, watch posts, toll gates, works, forts and strongholds are in its hands when the world begins; the orders come from **the Kiln**, a fortress in the crater of the Cinderlands. Any of them can be taken: thin out the garrison, bring down whoever commands it, put out the fire (**F**). Prisoners go home, local people move in. The Host sends a party to take it back, sooner and stronger the better the place is supplied; cut the places it is fed from and it gets later and weaker. **M** shows who has what and who is on the march.
 - **Patrols and wagons** use the roads between those places. A wagon without its escort has a pay chest in it.

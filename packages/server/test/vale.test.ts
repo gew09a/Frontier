@@ -159,7 +159,8 @@ describe('tales', () => {
     kill(a, s, 'wolf', 2);
     expect(s.p.tales.active[0]!.parts).toEqual([0]);
     kill(a, s, 'boar', 12);
-    expect(tale(s, 'boars')).toMatchObject({ status: 'ready', parts: [8] });
+    const boars = TALES['tale:boars']!.goals[0]!;
+    expect(tale(s, 'boars')).toMatchObject({ status: 'ready', parts: [boars.t === 'kill' ? boars.count : NaN] });
     s.p.inv = { ...s.p.inv, bag: Array.from({ length: INVENTORY_SIZE }, (_, i) => rollItem('sword', 1, 'common', () => 0.5, `x${i}`)) };
     s.do({ t: 'quest', action: 'turnin', questId: 'tale:boars' });
     a.run(50);

@@ -35,12 +35,17 @@ const STRAY = 230;
 
 /** Whoever eats grass, mud or what has died already: they mind their own business until somebody makes it theirs. */
 const PEACEFUL: ReadonlySet<string> = new Set(['stag', 'elder_stag', 'ram', 'boar', 'frog_giant', 'beetle', 'moth_giant', 'crab_giant', 'boat_crab', 'carrion_bird', 'giant_ape', 'treant', 'mammoth', 'stone_elemental']);
+export const grazes = (id: EnemyId): boolean => PEACEFUL.has(bodyOf(id));
+/** Sure of foot, or they have wings: these are met on slopes where nobody else would lie down. */
+const CLIMBS: ReadonlySet<string> = new Set(['ram', 'stag', 'elder_stag', 'carrion_bird', 'harpy', 'roc', 'moth_giant', 'stone_elemental', 'storm_elemental', 'snow_wolf', 'quillmane', 'drake', 'beetle', 'sprite_swarm']);
+/** Level enough for a camp; and the most somebody can still walk up. */
+const LEVEL = 0.62, STEEP = 0.98;
 /** These go on two legs and have a reason to be where their author put them: they do not stray. */
 const AT_HOME: ReadonlySet<string> = new Set(['cutthroat', 'poacher', 'rusk', 'skirmisher', 'cultist', 'brute', 'champion', 'cult_blade', 'cult_thrall', 'cult_voice', 'clan_raider', 'clan_seer', 'pirate_cutlass', 'pirate_gunner', 'pirate_captain', 'nomad_blade', 'nomad_archer', 'nomad_seer', 'veldt_lancer', 'veldt_archer', 'veldt_singer', 'rime_hunter', 'rime_caller', 'lizard_hunter', 'lizard_shaman', 'umbral_cultist', 'fusetosser', 'hedge_strawman', 'hedge_slinger', 'hedge_reeve', 'embalmed', 'embalmed_priest', 'tomb_guardian', 'bone_mage', 'fen_hag', 'hollow_choir']);
 const bodyOf = (id: EnemyId): string => ENEMIES[id].body ?? id;
 const ordinary = (p: Pack): boolean => p.who.every((id) => ENEMIES[id] && ENEMIES[id].rank === 'normal');
 
-interface Node extends Spot { region: RegionId; plan: RegionPlan; area: Place | null; road: number }
+interface Node extends Spot { steep: boolean; region: RegionId; plan: RegionPlan; area: Place | null; road: number }
 const nodes = new Map<number, Node | null>();
 const nodeKey = (gx: number, gz: number): number => (gx + 4096) * 8192 + gz + 4096;
 let nodesFor: unknown = null;
@@ -60,11 +65,11 @@ function calmMap(): Map<number, Circle[]> {
   return calm;
 }
 const peaceful = (x: number, z: number): boolean => (calmMap().get(nodeKey(cellOf(x), cellOf(z))) ?? []).some((c) => (c.x - x) ** 2 + (c.z - z) ** 2 < c.r * c.r);
-function stands(x: number, z: number): Node | null {
+function stands(x: number, z: number, steep: boolean): Node | null {
   const region = regionAt(x, z), plan = region && planOf(region), road = contRoadDistance(x, z);
-  if (!plan || road < VERGE || !dry(x, z) || contSlope(x, z, 3) > 0.62 || contSlope(x, z, 5) > 0.9 || peaceful(x, z) || holdOn(x, z, PEACE)) return null;
+  if (!plan || road < VERGE || !dry(x, z) || contSlope(x, z, 3) > (steep ? STEEP : LEVEL) || (!steep && contSlope(x, z, 5) > 0.9) || peaceful(x, z) || holdOn(x, z, PEACE)) return null;
   for (const f of findsNear(x, z, PEACE)) { const k = FIND_KINDS[f.kind], d = Math.hypot(f.x - x, f.z - z); if (d < (k.calm || k.guards || f.kind === 'beast' ? PEACE : 9)) return null; }
-  return { x, z, region: region!, plan, area: placeIn(plan, x, z), road };
+  return { x, z, steep, region: region!, plan, area: placeIn(plan, x, z), road };
 }
 /** The spot of the grid, or the nearest one that will do. Says nothing yet about who is there already. */
 function nodeAt(gx: number, gz: number): Node | null {
@@ -72,7 +77,8 @@ function nodeAt(gx: number, gz: number): Node | null {
   if (known !== undefined) return known;
   const x = (gx + 0.5) * STEP + (luck(gx, gz, 11) - 0.5) * 2 * SHIFT, z = (gz + 0.5) * STEP + (luck(gx, gz, 12) - 0.5) * 2 * SHIFT, turn = luck(gx, gz, 13) * Math.PI * 2;
   let node: Node | null = null;
-  for (let i = 0; i < ASIDE.length && !node; i++) { const a = turn + i * 2.399; node = stands(x + Math.sin(a) * ASIDE[i]!, z + Math.cos(a) * ASIDE[i]!); }
+  // Level ground first; where there is none, a ledge for somebody who does not mind.
+  for (const steep of [false, true]) for (let i = 0; i < ASIDE.length && !node; i++) { const a = turn + i * 2.399; node = stands(x + Math.sin(a) * ASIDE[i]!, z + Math.cos(a) * ASIDE[i]!, steep); }
   if (nodes.size > 12_000) nodes.clear();
   nodes.set(key, node);
   return node;
@@ -115,14 +121,15 @@ function settle(n: Node, gx: number, gz: number): RealmSpawn[] {
   const at = levelAt(n.plan, n.area, n.x, n.z, luck(gx, gz, 15)), beside = n.road < BESIDE || (n.area !== null && n.area.row.packs.length === 0);
   let from = whoFor(n, at);
   // By the road stand those who let people pass, if the country has any; and in the open there are more of them than of the others.
-  const kind = from.filter((p) => PEACEFUL.has(bodyOf(p.who[0]!)));
+  if (n.steep) { const sure = [...from, ...n.plan.book.wild.packs.filter(ordinary)].filter((p) => CLIMBS.has(bodyOf(p.who[0]!))); if (sure.length === 0) return []; from = sure; }
+  const kind = from.filter((p) => grazes(p.who[0]!));
   if (kind.length > 0 && (beside || (n.area === null && luck(gx, gz, 20) < 0.4))) from = kind;
   let roll = luck(gx, gz, 16) * from.reduce((s, p) => s + p.share, 0);
   const pack = from.find((p) => (roll -= p.share) <= 0) ?? from[0];
   if (!pack) return [];
-  const first = pack.who[0]!, grazes = PEACEFUL.has(bodyOf(first)), mild = beside || luck(gx, gz, 17) < (n.area ? (grazes ? 0.5 : 0) : grazes ? 0.95 : 0.6);
+  const first = pack.who[0]!, calm = grazes(first), mild = beside || n.steep || calm || luck(gx, gz, 17) < 0.8;
   // A herd of one kind, or the pack as its author wrote it, but never more than three.
-  const who = mild ? Array.from({ length: 1 + Math.floor(luck(gx, gz, 18) * (grazes ? 2.7 : 1.6)) }, () => first) : pack.who.slice(0, 3);
+  const who = n.steep ? [first] : mild ? Array.from({ length: 1 + Math.floor(luck(gx, gz, 18) * (calm ? 2.7 : 1.6)) }, () => first) : pack.who.slice(0, 3);
   const level = Math.max(at, ...who.map((id) => ENEMIES[id].level)), turn = luck(gx, gz, 19) * Math.PI * 2, wide = who.length === 1 ? 0 : mild ? 2.6 + who.length * 0.5 : 1.7 + who.length * 0.25;
   const camp = OPEN_CAMPS + (hashString(`open ${gx} ${gz}`) % 800_000_000);
   return who.map((enemy, i): RealmSpawn => {

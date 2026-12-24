@@ -51,13 +51,13 @@ const SOIL = /* glsl */`
 /** Cliffs show how they were laid down: beds of paler and darker stone, each a metre or so, dipping a little, with a dark seam under every one. */
 const CRAG = /* glsl */`
     float lay = vWorld.y * 0.85 + vWorld.x * 0.030 - vWorld.z * 0.018 + ( n - 0.5 ) * 0.9 + wide * 1.6, bed = fract( lay ), dice = fract( sin( floor( lay ) * 43.7 ) * 917.3 );
-    rock = mix( vec3( 0.122, 0.108, 0.092 ), vec3( 0.262, 0.228, 0.182 ), dice ) * ( 0.55 + 0.45 * smoothstep( 0.0, 0.22, bed ) ) * ( 0.8 + 0.45 * n );
+    rock = mix( vec3( 0.215, 0.188, 0.158 ), vec3( 0.420, 0.368, 0.292 ), dice ) * ( 0.55 + 0.45 * smoothstep( 0.0, 0.22, bed ) ) * ( 0.8 + 0.45 * n );
     // Rain has run down it since before there were people: ribs standing out, and dark clefts between them.
     vec2 face = vec2( ( wp.x + wp.y ) * 0.021 + ( wp.x - wp.y ) * 0.013, vWorld.y * 0.010 );
     float rib = texture( uSurfTint, vec3( face, float( SURF_EARTH ) ) ).a * 0.6 + texture( uSurfTint, vec3( face * vec2( 3.1, 1.7 ) + 0.4, float( SURF_STONE ) ) ).a * 0.4;
     rock *= mix( 1.0, 0.42 + 1.05 * smoothstep( 0.25, 0.75, rib ), smoothstep( 0.72, 0.45, vUp.y ) );
     // Moss on whatever leans back far enough to hold it.
-    rock = mix( rock, vec3( 0.090, 0.110, 0.055 ), smoothstep( 0.42, 0.72, vUp.y ) * smoothstep( 0.35, 0.65, n ) * 0.7 );
+    rock = mix( rock, vec3( 0.150, 0.200, 0.080 ), smoothstep( 0.42, 0.72, vUp.y ) * smoothstep( 0.35, 0.65, n ) * 0.7 );
     dye = 0.30;
 `;
 
@@ -97,31 +97,31 @@ export function* landSteps(): Steps<ValeCover> {
     const n = fbm(x * 0.045 + 3, z * 0.045), n2 = noise2(x * 0.17 + 20, z * 0.17), n3 = noise2(x * 0.024 - 9, z * 0.024 + 4);
     look(x, z, at);
     // Meadow: sour grass, straw where it has died back, and bare mud showing through.
-    out.copy(hex('#616b3e')).lerp(hex(n > 0.5 ? '#79774a' : '#4a5835'), Math.min(1, Math.abs(n - 0.5) * 3.4));
-    out.lerp(hex('#827a52'), smoothstep(0.58, 0.8, n3) * 0.6);
-    out.lerp(hex('#574838'), smoothstep(0.68, 0.84, noise2(x * 0.06 + 70, z * 0.06 - 30)) * 0.75);
+    out.copy(hex('#8a9c4e')).lerp(hex(n > 0.5 ? '#a8a25e' : '#6f8844'), Math.min(1, Math.abs(n - 0.5) * 3.4));
+    out.lerp(hex('#b0a266'), smoothstep(0.58, 0.8, n3) * 0.6);
+    out.lerp(hex('#7f6a4e'), smoothstep(0.68, 0.84, noise2(x * 0.06 + 70, z * 0.06 - 30)) * 0.75);
     // Under the old trees: moss and leaves of many years.
-    if (at[FOREST]! > 0.01) out.lerp(hex(n > 0.58 ? '#56693a' : n2 > 0.64 ? '#6a5231' : n > 0.4 ? '#445632' : '#37472c'), smoothstep(0.1, 0.75, at[FOREST]! + (n2 - 0.5) * 0.3) * 0.92);
+    if (at[FOREST]! > 0.01) out.lerp(hex(n > 0.58 ? '#7f9649' : n2 > 0.64 ? '#937647' : n > 0.4 ? '#6c863f' : '#5b7638'), smoothstep(0.1, 0.75, at[FOREST]! + (n2 - 0.5) * 0.3) * 0.92);
     // Under the firs nothing but needles, and moss where water stands.
-    if (at[PINE]! > 0.01) out.lerp(hex(n > 0.6 ? '#4b5a3c' : n2 > 0.55 ? '#67503a' : n > 0.42 ? '#574634' : '#443c31'), smoothstep(0.1, 0.75, at[PINE]! + (n2 - 0.5) * 0.3) * 0.92);
+    if (at[PINE]! > 0.01) out.lerp(hex(n > 0.6 ? '#758b52' : n2 > 0.55 ? '#8f7252' : n > 0.42 ? '#80694c' : '#6b624a'), smoothstep(0.1, 0.75, at[PINE]! + (n2 - 0.5) * 0.3) * 0.92);
     // The moor: heather gone to seed between bleached grass.
-    if (at[HEATH]! > 0.01) out.lerp(hex(n > 0.56 ? '#8b7c55' : n2 > 0.58 ? '#75626c' : n > 0.42 ? '#66505f' : '#6d6748'), smoothstep(0.1, 0.7, at[HEATH]! + (n2 - 0.5) * 0.35) * 0.92);
+    if (at[HEATH]! > 0.01) out.lerp(hex(n > 0.56 ? '#b8a470' : n2 > 0.58 ? '#a08896' : n > 0.42 ? '#927788' : '#989064'), smoothstep(0.1, 0.7, at[HEATH]! + (n2 - 0.5) * 0.35) * 0.92);
     if (at[FARM]! > 0.01) {
       const p = plotAt(x, z), k = smoothstep(0.2, 0.7, at[FARM]! + (n2 - 0.5) * 0.25);
-      const field = p.edge < 1.6 ? '#6b6a42' : p.id < RIPE ? (p.id < 0.3 ? '#a08040' : '#b8944a') : p.id < STUBBLE ? '#8d7448' : '#66523a';
+      const field = p.edge < 1.6 ? '#93954f' : p.id < RIPE ? (p.id < 0.3 ? '#caa24e' : '#ddb85c') : p.id < STUBBLE ? '#b59c62' : '#8d7150';
       out.lerp(hex(field), k * 0.92);
     }
-    if (at[WEB]! > 0.01) out.lerp(hex(n > 0.55 ? '#757a78' : n2 > 0.6 ? '#6b6e73' : '#626a70'), smoothstep(0.15, 0.75, at[WEB]! + (n - 0.5) * 0.35) * 0.94);
-    if (at[GRAVE]! > 0.01) out.lerp(hex(n > 0.55 ? '#7d806f' : n2 > 0.6 ? '#646052' : '#6d725f'), smoothstep(0.15, 0.7, at[GRAVE]! + (n2 - 0.5) * 0.3) * 0.88);
-    if (at[BLIGHT]! > 0.01) out.lerp(hex(n > 0.52 ? '#66616b' : '#4e4852'), smoothstep(0.1, 0.6, at[BLIGHT]! + (n - 0.5) * 0.4) * 0.92);
-    if (at[STONE]! > 0.01) out.lerp(hex(n2 > 0.5 ? '#a89e8a' : '#877d6c'), smoothstep(0.2, 0.7, at[STONE]! + (n2 - 0.5) * 0.4) * 0.85);
+    if (at[WEB]! > 0.01) out.lerp(hex(n > 0.55 ? '#9aa2a2' : n2 > 0.6 ? '#8f949a' : '#868f98'), smoothstep(0.15, 0.75, at[WEB]! + (n - 0.5) * 0.35) * 0.94);
+    if (at[GRAVE]! > 0.01) out.lerp(hex(n > 0.55 ? '#9ea28c' : n2 > 0.6 ? '#878069' : '#8e967c'), smoothstep(0.15, 0.7, at[GRAVE]! + (n2 - 0.5) * 0.3) * 0.88);
+    if (at[BLIGHT]! > 0.01) out.lerp(hex(n > 0.52 ? '#8c8592' : '#706878'), smoothstep(0.1, 0.6, at[BLIGHT]! + (n - 0.5) * 0.4) * 0.92);
+    if (at[STONE]! > 0.01) out.lerp(hex(n2 > 0.5 ? '#c8bea8' : '#aba08a'), smoothstep(0.2, 0.7, at[STONE]! + (n2 - 0.5) * 0.4) * 0.85);
     if (at[SHORE]! > 0.01) {
       const y = valeHeight(x, z);
-      tmp2.copy(hex(n2 > 0.5 ? '#8f856c' : '#7d7259')).lerp(hex('#57503f'), smoothstep(0.3, 0.02, y) * 0.75);
+      tmp2.copy(hex(n2 > 0.5 ? '#b8ad8e' : '#a49876')).lerp(hex('#7a7058'), smoothstep(0.3, 0.02, y) * 0.75);
       if (y < WATER_Y) tmp2.lerp(hex('#4a5a50'), smoothstep(0, -0.7, y)).lerp(hex('#24383c'), smoothstep(-0.6, -2.6, y));
       out.lerp(tmp2, smoothstep(0.3, 0.75, at[SHORE]! + (n2 - 0.5) * 0.35));
     }
-    out.multiplyScalar(1 - 0.36 * roofAt(x, z));
+    out.multiplyScalar(1 - 0.2 * roofAt(x, z));
   };
   const lamps = new Float32Array(COLS * ROWS);
   for (const l of LAMPS) for (let r = Math.floor((l.z - 8 - B.minZ) / VALE_CELL); r <= (l.z + 8 - B.minZ) / VALE_CELL; r++) for (let q = Math.floor((l.x - 8 - B.minX) / VALE_CELL); q <= (l.x + 8 - B.minX) / VALE_CELL; q++) lamps[r * COLS + q] = lampAt(B.minX + q * VALE_CELL, B.minZ + r * VALE_CELL);
@@ -134,7 +134,8 @@ export function* landSteps(): Steps<ValeCover> {
     },
     cols: [44, 40, 44, 44, 40, 44], rows: [44, 40, 44, 44, 40, 44],
     lods: [[1, 95], [2, 230], [4, Infinity]],
-    paint: { key: 'vale', soil: SOIL, dirt: 'dirt = mix( dirt, mix( vec3( 0.185, 0.168, 0.140 ), vec3( 0.300, 0.276, 0.232 ), n ), smoothstep( 0.2, 0.6, vGround.y ) );', crag: CRAG, bed: [2.5, 1.35] },
+    // Dry earth, trodden pale down the middle; chalk by the quarry; and hardly a puddle: it has not rained here since the graves began.
+    paint: { key: 'vale', dry: 0.86, soil: SOIL, dirt: 'dirt = mix( vec3( 0.290, 0.212, 0.132 ), vec3( 0.505, 0.392, 0.255 ), clamp( n * 0.9 + wide * 0.5 - 0.2, 0.0, 1.0 ) ); dirt = mix( dirt, mix( vec3( 0.330, 0.300, 0.250 ), vec3( 0.520, 0.480, 0.400 ), n ), smoothstep( 0.2, 0.6, vGround.y ) );', crag: CRAG, bed: [2.5, 1.35] },
   };
 
   // Colour and grass, per corner.

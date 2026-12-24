@@ -18,7 +18,7 @@ export type Leaves = readonly [string, string, string];
 export const OAK: Leaves = ['#36402a', '#5a6e41', '#7d8a50'], AUTUMN: Leaves = ['#4a3426', '#83583a', '#a5804e'], NEEDLES: Leaves = ['#263330', '#435648', '#64765c'], SICKLY: Leaves = ['#45432e', '#716a43', '#968a58'];
 /** The woods of the low country are green still, and it is late in their year. */
 export const BEECH: Leaves = ['#34452a', '#58743d', '#84984e'], RUSSET: Leaves = ['#4b3a26', '#7d6237', '#a68b4c'], HEMLOCK: Leaves = ['#22302c', '#3b5044', '#5a705a'];
-const BARK = '#4d4034', BARK_DARK = '#372e29';
+const BARK = '#6b5a48', BARK_DARK = '#56473c';
 
 /** Halfway from one colour to the other. */
 const between = (a: string, b: string): string => `#${[1, 3, 5].map((i) => Math.round((parseInt(a.slice(i, i + 2), 16) + parseInt(b.slice(i, i + 2), 16)) / 2).toString(16).padStart(2, '0')).join('')}`;
@@ -98,7 +98,7 @@ export const beech = (v: number, d: Detail): Prop => grow({ h: 29, trunk: 0.6, l
 /** Birch: pale, thin and ragged, with more twig than leaf. */
 export const birch = (v: number, d: Detail): Prop => grow({ h: 19, trunk: 0.24, leaf: v === 2 ? AUTUMN : SICKLY, limbs: 9, from: 0.66, reach: 0.14, clump: 0.085, flat: 0.95, gnarl: 0.3, bare: 0.2, thin: 0.75, bark: (f) => (f.g % 9 === 4 || f.y < 0.7 ? '#3c3936' : '#a5a196') }, 170 + v * 7, d);
 /** What is left standing of an old tree that died a long time ago. */
-export const snag = (v: number, d: Detail): Prop => grow({ h: 18, trunk: 0.56, leaf: OAK, limbs: d ? 6 : 10, from: 0.5, reach: 0.24, clump: 0.1, gnarl: 0.95, bare: 1, bark: v === 1 ? '#5a544c' : '#3b3430' }, 280 + v * 5, d);
+export const snag = (v: number, d: Detail): Prop => grow({ h: 18, trunk: 0.56, leaf: OAK, limbs: d ? 6 : 10, from: 0.5, reach: 0.24, clump: 0.1, gnarl: 0.95, bare: 1, bark: v === 1 ? '#8a8276' : '#6a5f56' }, 280 + v * 5, d);
 
 /** A conifer's build: where its boughs begin and how far the lowest reach, both as a share of its height; how many whorls; how thick the mast is. */
 export interface Mast { from: number; wide: number; whorls: number; girth: number; /** Dead stubs below the living boughs. */ stubs: number }
