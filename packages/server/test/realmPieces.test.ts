@@ -1,4 +1,4 @@
-import { CONTINENT, SANDBOX, planOf, type ServerMsg } from '@frontier/shared';
+import { CONTINENT, SANDBOX, planOf, resolveCollisions, type ServerMsg } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { createBot } from '../../../tests/bots/client.ts';
 import { createArena, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
@@ -140,8 +140,9 @@ describe('the man with one boot', () => {
 
 describe('since tuesday', () => {
   /** In front of the post, as he sees it; and out of the way as soon as he has made up his mind. */
-  const play = (steps: boolean): { s: SimPlayer; run: Run; a: Arena; slowed: number } => {
+  const play = (steps: boolean, from?: { x: number; z: number }): { s: SimPlayer; run: Run; a: Arena; slowed: number } => {
     const { a, s, run } = called('post', 9), at = postAt(a.zone); let slowed = 0;
+    if (from) { const ram = extrasOf(a.zone, run, 'ram')[0]!; ram.move.x = from.x; ram.move.z = from.z; }
     put(s, a, at.x + 6, at.z);
     a.run(185_000, () => {
       if (run.step < 0) return true;
@@ -159,6 +160,13 @@ describe('since tuesday', () => {
     expect(last(s)).toMatchObject({ title: 'Since Tuesday', end: 'good' });
     expect(slowed).toBe(0);
     expect([...a.zone.npcs.values()].filter((e) => e.name === 'A Man Up a Post' || e.name === 'The Old Gentleman')).toEqual([]);
+  }, 240_000);
+  it('can be won from wherever he starts: he goes round a hurdle he has run into', () => {
+    const { a } = called('post', 9), at = postAt(a.zone);
+    const free = (p: { x: number; z: number }): boolean => { for (let k = 0; k <= 14; k++) { const x = p.x + (at.x - p.x) * (k / 18), z = p.z + (at.z - p.z) * (k / 18), q = resolveCollisions(a.zone.collision, x, z, 0.5); if (Math.hypot(q.x - x, q.z - z) > 0.2) return false; } return true; };
+    // From one side in twenty-four he ran into the same thing until everybody had gone home.
+    const shut = Array.from({ length: 48 }, (_, k) => (k / 48) * Math.PI * 2).map((w) => ({ x: at.x + Math.sin(w) * 9, z: at.z + Math.cos(w) * 9 })).find((p) => !free(p));
+    if (shut) expect(last(play(true, shut).s)).toMatchObject({ title: 'Since Tuesday', end: 'good' });
   }, 240_000);
   it('does not get better for standing still, and nobody is hurt by it', () => {
     const { s, slowed } = play(false);

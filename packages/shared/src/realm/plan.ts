@@ -14,7 +14,8 @@ import { dry, fits, landKey, seek, siteNamed, sitesOf, surveyOf, unevenness, wan
 import { sizeOf } from './boxes.ts';
 import { HUB_R, layOutHub, type Door, type HubPlan } from './hubs.ts';
 import type { RealmId } from './ids.ts';
-import { LANE_CALM_M, laneBetween, laneDistance } from './lanes.ts';
+import { bridged, type Span } from './spans.ts';
+import { LANE_CALM_M, laneBetween, laneDistance, roadEnds } from './lanes.ts';
 import { NEAR_M, OFF_ROAD_M, RING_M, askedFor, capAt, baseOf, entryOf, toEntry } from './entry.ts';
 import { fill } from './filling.ts';
 import { spreads } from './grow.ts';
@@ -62,6 +63,8 @@ export interface RegionPlan {
   hearts: readonly Heart[];
   /** Cart tracks between hubs, four metres from point to point (lanes.ts). */
   lanes: readonly (readonly Spot[])[];
+  /** Boards on piles where they cross water (spans.ts). */
+  spans: readonly Span[];
   /** Trodden by so many feet that the grass is gone: tracks and yards outside of the hubs. */
   worn: readonly Clearing[];
   /** What could not be put anywhere. The validator reads this out. */
@@ -154,13 +157,14 @@ function settle(book: RegionContent): RegionPlan {
 
   const entry = entryOf(book, (name) => places.get(`${region}:${name}`)?.hub?.square, complain);
   // ── The tracks people use every day: from gate to gate, whichever two are nearest on foot. First come, so that everything else keeps off them ──
-  const lanes = (draft.lanes ?? []).flatMap(({ from, to }): Spot[][] => {
+  const spans: Span[] = [], lanes = (draft.lanes ?? []).flatMap(({ from, to }): Spot[][] => {
     const out = (name: string, far: Spot): Spot[] => { const h = places.get(`${region}:${name}`)?.hub; if (!h) return []; const l = h.gates.map((g) => ({ x: g.x + Math.sin(g.yaw) * 4, z: g.z + Math.cos(g.yaw) * 4 })); if (l.length) return l; const d = Math.hypot(far.x - h.square.x, far.z - h.square.z) || 1; return [{ x: h.square.x + ((far.x - h.square.x) / d) * h.r, z: h.square.z + ((far.z - h.square.z) / d) * h.r }]; };
-    const a = places.get(`${region}:${from}`)?.hub?.square, b = places.get(`${region}:${to}`)?.hub?.square, free = (x: number, z: number): boolean => regionAt(x, z) === region && safe.every((s) => !s.town || Math.hypot(s.x - x, s.z - z) > s.r + 1);
-    const best = a && b ? out(from, b).flatMap((p) => out(to, a).flatMap((q) => { const l = laneBetween(p, q, free); return l ? [l] : []; })).sort((p, q) => p.length - q.length)[0] : undefined;
+    const a = places.get(`${region}:${from}`)?.hub?.square, ends = to === 'road' && a ? roadEnds(a, 900) : [], b = ends[0] ?? places.get(`${region}:${to}`)?.hub?.square, free = (x: number, z: number): boolean => regionAt(x, z) === region && safe.every((s) => !s.town || Math.hypot(s.x - x, s.z - z) > s.r + 1);
+    const best = a && b ? out(from, b).flatMap((p) => (ends.length ? ends : out(to, a)).flatMap((q) => { const l = laneBetween(p, q, free), w = l && bridged(l); return w ? [w] : []; })).sort((p, q) => p.lane.length + p.spans.length * 25 - q.lane.length - q.spans.length * 25)[0] : undefined;
     if (!best) { complain(`lanes: no way on foot from "${from}" to "${to}"`); return []; }
-    for (const q of evenly(best, 3)) { worn.push({ x: q.x, z: q.z, r: 2.1 }); taken.push({ x: q.x, z: q.z, r: 3 }); clearings.push({ x: q.x, z: q.z, r: 3 }); }
-    return [best];
+    spans.push(...best.spans);
+    for (const q of evenly(best.lane, 3)) { worn.push({ x: q.x, z: q.z, r: 2.1 }); taken.push({ x: q.x, z: q.z, r: 3 }); clearings.push({ x: q.x, z: q.z, r: 3 }); }
+    return [best.lane];
   });
   // Ground that belongs to somebody else: where towns may be founded, waystones, bridges, doors of dungeons.
   for (const o of sitesOf(region)) { const r = { founding: o.r + 6, waystone: 7, bridge: o.r + 4, dungeon: 14, gate: 12 }[o.kind as 'gate']; if (r && roomy(o.x, o.z, 0)) taken.push({ x: o.x, z: o.z, r }); }
@@ -299,7 +303,7 @@ function settle(book: RegionContent): RegionPlan {
     const own = s.area ? places.get(s.area)?.row.packs ?? [] : [], weak = baseOf([s.enemy]) <= cap ? null : [...own, ...book.wild.packs].filter((k) => k.who.length === 1 && baseOf(k.who) <= cap)[0]?.who[0] ?? null, enemy = weak ?? s.enemy;
     spawns[i] = { ...s, enemy, level: Math.max(baseOf([enemy]), Math.min(s.level, cap)), ...(d < OFF_ROAD_M ? { mild: true } : {}) };
   });
-  return { region, book, places, structures, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, lanes, entry, complaints };
+  return { region, book, places, structures, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, lanes, spans, entry, complaints };
 
 }
 

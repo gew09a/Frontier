@@ -59,7 +59,7 @@ export function setFloors(at: ((x: number, z: number) => number) | null): void {
 export function createLandCollision(o: LandCollisionOptions): LandCollision {
   const { bounds, climb, limit = 6000 } = o, decks = createDecks();
   const height = (x: number, z: number): number => Math.max(o.height(x, z), decks.at(x, z), floors ? floors(x, z) : -Infinity);
-  const water = (x: number, z: number): WaterAt | null => { const w = o.water(x, z); return w && decks.at(x, z) >= w.level ? null : w; };
+  const water = (x: number, z: number): WaterAt | null => { const w = o.water(x, z); return w && (decks.at(x, z) >= w.level || (floors !== null && floors(x, z) >= w.level)) ? null : w; };
   const x0 = cellOf(bounds.minX) - 1, z0 = cellOf(bounds.minZ) - 1, wide = cellOf(bounds.maxX) + 2 - x0, deep = cellOf(bounds.maxZ) + 2 - z0;
   /** By place, so that asking costs an index and nothing else. */
   const blocks: (Block | undefined)[] = new Array<Block | undefined>(wide * deep).fill(undefined);
