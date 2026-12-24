@@ -9,6 +9,7 @@ import { changePurse } from '../purse.ts';
 import { COUNT } from './pieces/count.ts';
 import { LANTERNS } from './pieces/lanterns.ts';
 import { SERVICE } from './pieces/service.ts';
+import { STACK_FIRE } from './pieces/stack.ts';
 import { STAMPEDE } from './pieces/stampede.ts';
 import { CLIMB, OFF_DUTY } from './pieces/thornkeep.ts';
 import { REALM_PIECES } from '../realm/pieces/index.ts';
@@ -56,7 +57,7 @@ export interface Run {
 
 /** Pieces go on with every so many ticks. */
 const PIECE_TICKS = 2;
-const PIECES: readonly Piece[] = [STAMPEDE, COUNT, LANTERNS, SERVICE, CLIMB, OFF_DUTY];
+const PIECES: readonly Piece[] = [STAMPEDE, COUNT, STACK_FIRE, LANTERNS, SERVICE, CLIMB, OFF_DUTY];
 /** The vale has its own, and so has the big land (realm/pieces). */
 const piecesOf = (zone: Zone): readonly Piece[] => (zone.vale ? PIECES : zone.realm ? REALM_PIECES : []);
 /** For whoever wants to see one now: `/event stampede`. */
