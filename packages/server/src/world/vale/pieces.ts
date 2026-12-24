@@ -51,6 +51,8 @@ export interface Run {
   step: number; stepAt: number;
   /** What each of them is about: the piece's own. */
   readonly part: Map<number, string>;
+  /** The one spot that matters just now, for the arrow on the board. Left out: the middle of it all. */
+  aim?: { x: number; z: number } | null;
   /** Those who hold their breath, and will not afterwards. */
   readonly hushed: Set<EnemyEntity>;
 }
@@ -143,9 +145,9 @@ function step(zone: Zone, s: Stage, run: Run): void {
   run.step = -1;
 }
 
-const message = (run: Run): ServerMsg => ({ t: 'scene', tale: run.piece.id, title: run.piece.title, text: run.text, ...(run.of ? { done: run.done, of: run.of } : {}), at: { ...run.piece.at, r: run.piece.r } });
+const message = (run: Run): ServerMsg => ({ t: 'scene', tale: run.piece.id, title: run.piece.title, text: run.text, ...(run.of ? { done: run.done, of: run.of } : {}), at: run.aim ? { x: Math.round(run.aim.x), z: Math.round(run.aim.z), r: 2 } : { x: run.piece.at.x, z: run.piece.at.z, r: run.piece.r } });
 function tell(zone: Zone, s: Stage, run: Run): void {
-  const now = `${run.text}|${run.done}/${run.of}`;
+  const now = `${run.text}|${run.done}/${run.of}|${run.aim ? `${Math.round(run.aim.x)},${Math.round(run.aim.z)}` : ''}`;
   if (s.told.get(run) === now) return;
   s.told.set(run, now);
   for (const id of run.crew) zone.players.get(id)?.outbox.push(message(run));

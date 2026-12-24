@@ -201,7 +201,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     p.trade(who && !sign ? tradeOf(p, e) : '');
     p.want(!dead && e.hostile && tracking.wants(e));
     // Names of bystanders would bury a town; the ones worth talking to are marked.
-    const mute = e.kind === 'npc' && !isTarget && !isHover && (e.def === 'elder' ? dist > 26 : who ? dist > 15 : e.id !== state.interactId) || e.kind === 'object' && dist > 14;
+    const mute = e.kind === 'npc' && !isTarget && !isHover && (e.def === 'elder' ? dist > 26 : who ? dist > 15 : e.meta.use === 'talk' ? e.id !== state.interactId : dist > 24) || e.kind === 'object' && dist > 14;
     p.mute(mute);
     if (!who && typeof e.meta.find === 'string') p.title(!mute && typeof e.meta.title === 'string' ? e.meta.title : ''); else p.title(who && !mute && !dead ? (typeof e.meta.title === 'string' ? e.meta.title : who.title) : '');
     p.speech.shown(p.speech.until > now);

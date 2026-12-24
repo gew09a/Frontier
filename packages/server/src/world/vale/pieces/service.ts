@@ -41,6 +41,7 @@ export const SERVICE: Piece = {
         if (age < PAUSE_MS) return null;
         if (n >= STONES.length) { next(zone, run); run.step = 3; return null; }
         const i = order(n);
+        const who = dead(zone, run, i); run.aim = who ? { x: who.move.x, z: who.move.z } : null;
         calls(zone, 'cassian', i < NAMES.length ? `${nameOf(i)}.` : ASKED);
         next(zone, run, i < NAMES.length ? `He is calling ${nameOf(i)}` : 'He has no name for the last one');
         return null;
@@ -49,9 +50,10 @@ export const SERVICE: Piece = {
       case 2: {
         const i = order(n), e = dead(zone, run, i), by = e && crewOf(zone, run).find((p) => Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < BESIDE_M);
         if (!e) { run.part.set(0, String(n + 1)); next(zone, run); run.step = 1; return null; }
-        if (by) { e.move.yaw = Math.atan2(by.move.x - e.move.x, by.move.z - e.move.z); says(zone, e, i < NAMES.length ? 'Here.' : 'That\'s all right. It was a long time ago.'); lay(e); run.done++; run.part.set(0, String(n + 1)); next(zone, run, 'Stand beside the one he calls'); run.step = 1; return null; }
+        if (by) { e.move.yaw = Math.atan2(by.move.x - e.move.x, by.move.z - e.move.z); says(zone, e, i < NAMES.length ? 'Here.' : 'That\'s all right. It was a long time ago.'); lay(e); run.aim = null; run.done++; run.part.set(0, String(n + 1)); next(zone, run, 'Stand beside the one he calls'); run.step = 1; return null; }
         if (age < CALLED_MS) return null;
         // Two hundred years, and then nobody comes.
+        run.aim = null;
         says(zone, e, 'I was here. I was HERE.');
         run.cast.delete(e.id); removeEntity(zone, e.id);
         const foe = createEnemy(zone.nextId(), ENEMIES[i === NAMES.length ? 'wight' : 'skeleton'], 6, e.move.x, e.move.z, e.move.yaw, 0, null, zone.collision);

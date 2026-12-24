@@ -150,6 +150,8 @@ describe('the evening service', () => {
     });
     expect(run.done).toBe(9);
     expect(said(a).filter((t) => t === 'Here.')).toHaveLength(8);
+    // The arrow on the board goes from one to the next.
+    expect(new Set(scenes(s).flatMap((m) => (m.at && m.at.r < 4 ? [`${m.at.x},${m.at.z}`] : []))).size).toBeGreaterThanOrEqual(8);
     expect(scenes(s).at(-1)).toMatchObject({ end: 'good' });
     expect([...a.zone.npcs.values()].some((e) => e.name === 'Aldous')).toBe(false);
   });
