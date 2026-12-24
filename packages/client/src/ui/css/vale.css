@@ -50,6 +50,8 @@
 .talk__words { flex: 1; min-width: 0; }
 .figure { flex: none; position: relative; width: 124px; height: 150px; border: 2.5px solid var(--ink); background: radial-gradient(ellipse at 50% 40%, #6d6474, #2b2230 78%); overflow: hidden; }
 .figure__me { width: 100%; height: 100%; display: block; }
+.figure__wait { position: absolute; left: 50%; top: 44%; width: 74px; height: 74px; translate: -50% -50%; opacity: .92; }
+.figure.is-there .figure__wait { display: none; }
 .figure__say { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 0 3px; text-align: center; font: 700 12px/1.1 var(--sans); color: #ffe9b4; background: rgb(27 19 34 / .72); }
 .talk__page .offers__foot { flex: none; gap: 8px; padding-top: 2px; min-height: 46px; }
 .hud .talk__page .btn--big { padding-inline: 10px; font-size: 18px; }

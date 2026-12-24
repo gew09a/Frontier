@@ -5,7 +5,7 @@ import type { Mixer } from './mixer.ts';
  * What one hears of a set piece before one sees it (server world/vale/pieces): the ground under a herd, a drum on
  * the road, the bell at the water. Words on a board come after that.
  */
-const GALLOP = 5.5, FROM_AFAR = 1.9, NEAR = 0.85, FELT_M = 26, BEAT = 1.24, TOLL = 3.4, BREATH = 2.1;
+const GALLOP = 5.5, FROM_AFAR = 1.9, NEAR = 0.85, FELT_M = 26, BEAT = 1.24, TOLL = 3.4, BREATH = 2.1, HONK = 1.7;
 
 export function createEventSounds(ctx: GameContext, mix: Mixer): { update(dt: number): void } {
   let wait = 0;
@@ -21,7 +21,7 @@ export function createEventSounds(ctx: GameContext, mix: Mixer): { update(dt: nu
       const { scenes, me } = ctx.state;
       if (!me || scenes.size === 0) { wait = 0; return; }
       if ((wait -= dt) > 0) return;
-      const herd = scenes.get('piece:stampede'), count = scenes.get('piece:count'), lanterns = scenes.get('piece:lanterns') ?? scenes.get('piece:service'), stack = scenes.get('piece:stack');
+      const herd = scenes.get('piece:stampede'), count = scenes.get('piece:count'), lanterns = scenes.get('piece:lanterns') ?? scenes.get('piece:service'), stack = scenes.get('piece:stack'), goose = scenes.get('piece:goose');
       if (herd) {
         // The camera trembles as they go by.
         const near = nearest(me, (def, speed) => speed > GALLOP && (def === 'boar' || def === 'old_sow'));
@@ -30,6 +30,9 @@ export function createEventSounds(ctx: GameContext, mix: Mixer): { update(dt: nu
       } else if (count) {
         const at = nearest(me, (def, speed) => def === 'host_ganger' && speed > 1);
         if (at) { mix.play('march_drum', { at }); wait = BEAT; }
+      } else if (goose) {
+        const at = nearest(me, (def) => def === 'goose');
+        if (at) { mix.play('honk', { at }); wait = HONK + Math.random() * HONK; }
       } else if (stack) {
         // The one next to me, and before there is any the stack itself, which draws breath.
         const near = nearest(me, (def) => def === 'heath_fire' || def === 'heath_blaze');

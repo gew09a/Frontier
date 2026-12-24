@@ -12,11 +12,15 @@ export interface Streets {
   knows(x: number, z: number): boolean;
   /** Work on the way to this place for so many squares. True when nothing is left to do for it. */
   study(x: number, z: number, squares: number): boolean;
+  /** For whoever stands in a pocket, behind a bench or in somebody's bed of beans: the nearest square from which there is a way to that place. Null: none so near, or he stands on one. */
+  exit(x: number, z: number, toX: number, toZ: number, r: number): { x: number; z: number } | null;
+  /** How many squares have a way to this place: the more, the more of the town it belongs to. */
+  size(x: number, z: number): number;
 }
 const NONE = 0xffff;
 const DX = [1, -1, 0, 0, 1, 1, -1, -1] as const, DZ = [0, 0, 1, -1, 1, -1, 1, -1] as const;
 
-interface Field { far: Uint16Array; rows: number[][]; d: number; i: number; done: boolean }
+interface Field { far: Uint16Array; rows: number[][]; d: number; i: number; done: boolean; n: number }
 
 export function createStreets(cx: number, cz: number, half: number, free: (x: number, z: number) => boolean): Streets {
   const W = half * 2 + 1, open = new Int8Array(W * W), fields = new Map<number, Field>(), aim = { x: 0, z: 0 };
@@ -33,7 +37,7 @@ export function createStreets(cx: number, cz: number, half: number, free: (x: nu
   };
   /** Round a corner only where both sides of it are open. */
   const step = (k: number, i: number): number => { const u = (k % W) + DX[i]!, v = Math.floor(k / W) + DZ[i]!; if (u < 0 || v < 0 || u >= W || v >= W) return -1; const q = v * W + u; return clear(q) && (i < 4 || (clear(k + DX[i]!) && clear(k + DZ[i]! * W))) ? q : -1; };
-  const begin = (goal: number): Field => { let f = fields.get(goal); if (!f) { f = { far: new Uint16Array(W * W).fill(NONE), rows: [[goal]], d: 0, i: 0, done: false }; f.far[goal] = 0; fields.set(goal, f); } return f; };
+  const begin = (goal: number): Field => { let f = fields.get(goal); if (!f) { f = { far: new Uint16Array(W * W).fill(NONE), rows: [[goal]], d: 0, i: 0, done: false, n: 0 }; f.far[goal] = 0; fields.set(goal, f); } return f; };
   const work = (f: Field, squares: number): boolean => {
     for (; f.d < f.rows.length; f.d++, f.i = 0) {
       const row = f.rows[f.d];
@@ -42,6 +46,7 @@ export function createStreets(cx: number, cz: number, half: number, free: (x: nu
         const k = row[f.i]!;
         if (f.far[k] !== f.d) continue;
         if (squares-- <= 0) return false;
+        f.n++;
         for (let i = 0; i < 8; i++) { const q = step(k, i), to = f.d + (i < 4 ? 5 : 7); if (q >= 0 && to < f.far[q]!) { f.far[q] = to; (f.rows[to] ??= []).push(q); } }
       }
     }
@@ -51,6 +56,14 @@ export function createStreets(cx: number, cz: number, half: number, free: (x: nu
   return {
     knows(x, z) { const k = stand(x, z); return k < 0 || fields.get(k)?.done === true; },
     study(x, z, squares) { const k = stand(x, z); if (k < 0) return true; const f = begin(k); return f.done || work(f, squares); },
+    size(x, z) { const k = stand(x, z); return k < 0 ? 0 : fields.get(k)?.n ?? 0; },
+    exit(x, z, toX, toZ, r) {
+      const goal = stand(toX, toZ), here = stand(x, z), f = goal < 0 ? undefined : fields.get(goal);
+      if (!f?.done || (here >= 0 && f.far[here] !== NONE)) return null;
+      let best = -1, near = Infinity; const n = Math.ceil(r);
+      for (let dv = -n; dv <= n; dv++) for (let du = -n; du <= n; du++) { const d = du * du + dv * dv, q = d < near && d <= r * r ? cell(x + du, z + dv) : -1; if (q >= 0 && f.far[q] !== NONE) { near = d; best = q; } }
+      return best < 0 ? null : { x: cx + (best % W) - half, z: cz + Math.floor(best / W) - half };
+    },
     next(x, z, toX, toZ) {
       const goal = stand(toX, toZ), here = stand(x, z);
       if (goal < 0 || here < 0) return null;

@@ -40,10 +40,13 @@ describe('numbers', () => {
     for (let l = 8; l < 50; l++) { expect(share(l), `level ${l}`).toBeGreaterThan(0.05); expect(share(l), `level ${l}`).toBeLessThan(l < 19 ? 0.145 : 0.0605); if (l > 8) { expect(share(l) / share(l - 1), `level ${l}`).toBeGreaterThan(0.87); expect(share(l) / share(l - 1), `level ${l}`).toBeLessThan(1.01); } }
     expect(taleXp(8)).toBe(110 + 115 * 8);
   });
-  it('offers in Hollowdown can be read standing up', () => {
-    const words = (t: string): number => t.split(/\s+/).length, all = bookTales('hollowdown').filter((t) => !t.repeat);
-    for (const t of all) { expect(words(t.text), t.id).toBeLessThanOrEqual(44); expect(words(t.done), t.id).toBeLessThanOrEqual(46); expect(t.calls?.length ?? 0, t.id).toBeGreaterThan(8); expect(t.calls!.length, t.id).toBeLessThan(95); }
-    expect(all.reduce((n, t) => n + words(t.text), 0) / all.length).toBeLessThan(38);
+  it('offers can be read standing up', () => {
+    const words = (t: string): number => t.split(/\s+/).length;
+    for (const region of ['hollowdown', 'sallowfen', 'elderwood', 'skerrow'] as const) {
+      const all = bookTales(region).filter((t) => !t.repeat);
+      for (const t of all) { expect(words(t.text), t.id).toBeLessThanOrEqual(44); expect(words(t.done), t.id).toBeLessThanOrEqual(46); expect(t.calls?.length ?? 0, t.id).toBeGreaterThan(8); expect(t.calls!.length, t.id).toBeLessThan(95); }
+      expect(all.reduce((n, t) => n + words(t.text), 0) / all.length, region).toBeLessThan(38);
+    }
   });
 });
 
