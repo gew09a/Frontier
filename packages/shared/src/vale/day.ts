@@ -15,13 +15,14 @@ export interface Errand { x: number; z: number; /** Which way one looks there. *
 const t = (dx: number, dz: number, yaw: number, doing: Doing, early: number, day: number, late: number): Errand => ({ x: TOWN.x + dx, z: TOWN.z + dz, yaw, doing, early, day, late });
 /** Doors, stalls and corners of Larkwell. */
 export const ERRANDS: readonly Errand[] = [
-  t(3.4, 3.2, -2.3, 'talk', 1, 3, 3), t(-3.6, 2.6, 2.2, 'talk', 1, 3, 3), t(2.8, -3.4, -0.7, 'watch', 1, 2, 2), t(-3, -3.2, 0.8, 'talk', 1, 2, 2),
+  // In twos and threes round the fountain: that is where one sees everybody.
+  t(3.4, 3.2, -2.3, 'talk', 2, 5, 5), t(1.9, 4.4, 2.0, 'talk', 2, 5, 5), t(-3.6, 2.6, 1.2, 'talk', 2, 5, 5), t(-4.8, 1.2, 0.6, 'talk', 2, 4, 4), t(2.8, -3.4, -0.7, 'sit', 2, 3, 4), t(-3, -3.2, 0.8, 'sit', 2, 3, 4), t(7.4, -7, 2.4, 'talk', 3, 4, 3), t(8.8, -6.2, -1.9, 'talk', 3, 4, 3), t(-8.4, -4.2, -2.3, 'watch', 1, 3, 3),
   t(-17.5, 9.4, -1.6, 'talk', 3, 3, 0), t(-18, 12.4, -1.8, 'watch', 3, 2, 0), t(-13.6, -11.4, -2.4, 'talk', 0, 2, 5), t(-17, -8.8, -2.6, 'talk', 0, 1, 5), t(13.4, -9.4, 2.6, 'watch', 2, 3, 0),
   t(20.6, -3, 2.4, 'talk', 2, 2, 1), t(18.6, 17.4, 0.9, 'watch', 2, 1, 2), t(4.4, 19.4, 0.4, 'talk', 1, 2, 1), t(12, 13.8, 0, 'watch', 2, 2, 1), t(-32.5, 12.4, -1.4, 'sweep', 3, 1, 1),
   t(-9, 34, 2.6, 'sweep', 3, 1, 1), t(9.4, 34.4, -2.6, 'sweep', 3, 1, 1), t(4.6, -29, 1.6, 'talk', 2, 1, 2), t(-5.6, -33.4, -1.6, 'sweep', 2, 1, 1), t(27, 25, 2.4, 'chop', 2, 2, 1), t(-24, -29, 0.6, 'chop', 2, 2, 1),
 ];
 /** Who goes about in town, by body; and those who only run. */
-export const TOWNSPEOPLE: readonly string[] = ['folk_farmwife', 'villager', 'folk_carter', 'folk_grocer', 'folk_farmer', 'villager', 'folk_fisher', 'folk_farmwife', 'folk_miner', 'villager', 'folk_trapper', 'folk_farmwife'];
+export const TOWNSPEOPLE: readonly string[] = ['folk_priestess', 'folk_peddler', 'villager', 'folk_farmer', 'folk_farmwife', 'folk_monk', 'folk_farmwife', 'villager', 'folk_carter', 'folk_grocer', 'folk_farmer', 'villager', 'folk_fisher', 'folk_farmwife', 'folk_miner', 'villager', 'folk_trapper', 'folk_farmwife'];
 export const CHILDREN = 3;
 /** The watch goes its rounds: inside the palisade, and from the north gate to where the ridges begin. */
 export const WATCH_ROUNDS: readonly (readonly (readonly [x: number, z: number])[])[] = [

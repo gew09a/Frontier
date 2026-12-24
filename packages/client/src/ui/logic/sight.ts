@@ -1,5 +1,6 @@
 import { ZONES, isDungeon, lineOfSightBlocked, type WireDungeon } from '@frontier/shared';
 import type { ClientEntity, ClientState } from '../../contracts.ts';
+import { valeCollision } from '../../game/valeCollision.ts';
 import { createDungeonCollision, type DungeonCollision } from '../../game/party/dungeonCollision.ts';
 
 /**
@@ -23,5 +24,26 @@ export function createSight(state: ClientState): (e: ClientEntity) => boolean {
     // Spread out, so that a hall full of people is not asked about in one frame.
     known.set(e.id, { at: now - (e.id % 7) * 12, seen });
     return seen;
+  };
+}
+
+/** Closer than this one hears it behind the tree. */
+const HEARS_M = 14;
+/**
+ * The same for plates in Briarvale's woods: whoever stands behind a trunk or a hill has none, or one would meet names and no wolves.
+ * It takes two looks to lose somebody and one to find him, so that nothing flickers while both walk. The round map goes on showing them.
+ */
+export function createPlateSight(state: ClientState, indoors: (e: ClientEntity) => boolean): (e: ClientEntity) => boolean {
+  const known = new Map<number, { at: number; missed: number }>();
+  return (e) => {
+    if (state.zone !== 'briarvale' || e.kind !== 'enemy') return indoors(e);
+    const me = state.me;
+    if (!me || e.state === 'combat' || e.id === state.targetId || e.id === state.hoverId || Math.hypot(e.x - me.x, e.z - me.z) < HEARS_M) return true;
+    const now = performance.now(), was = known.get(e.id);
+    if (was && now - was.at < ASK_EVERY_MS) return was.missed < 2;
+    const hidden = lineOfSightBlocked(valeCollision(), me.x, me.z, e.x, e.z), missed = hidden ? Math.min(2, (was?.missed ?? 1) + 1) : 0;
+    if (known.size > 300) known.clear();
+    known.set(e.id, { at: now - (e.id % 7) * 12, missed });
+    return missed < 2;
   };
 }

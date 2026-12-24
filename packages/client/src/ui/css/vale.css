@@ -187,6 +187,8 @@
 .mini__me { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; }
 .mini__dot { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; border: 1.500px solid var(--ink); background: #6fb9c9; }
 .mini__dot.is-foe { background: #d8402c; }
+.mini__dot.is-mild { background: #ecc944; }
+.mini__dot.is-low { background: #98928c; }
 .mini__dot.is-wanted { left: -5px; top: -5px; width: 10px; height: 10px; border-width: 2px; border-color: #ffd15c; outline: 1.500px solid var(--ink); }
 .mini__pin { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; }
 .mini__pin.is-trade { left: -7px; top: -7px; width: 14px; height: 14px; }

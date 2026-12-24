@@ -101,6 +101,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   const news = (kind: NewKind, what: string, once = true): void => { if (once) { if (seen.has(`${kind}:${what}`)) return; seen.add(`${kind}:${what}`); } out.news.push({ at: now(), kind, what }); log(`${clock(now())}  L${p.level}  ${kind.padEnd(7)} ${what}`); };
   let tales: Extract<ServerMsg, { t: 'tales' }> | null = null;
   const wire = (id: string): WireTale | undefined => tales?.log.find((t) => t.id === id);
+  const gone = (e: EnemyEntity): boolean => e.state === 'dead';
   const far = (e: { move: Spot }): number => dist(e.move, p.move);
   const person = (id: PersonId): NpcEntity | undefined => [...zone.npcs.values()].find((e) => e.person?.id === id);
 

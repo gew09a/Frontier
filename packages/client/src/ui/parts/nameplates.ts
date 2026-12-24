@@ -4,7 +4,7 @@ import { div, flagOf, numberOf, oneOf, placeOf, shownOf, styleOf, textOf } from 
 import { iconClass, shopIcon } from '../icons/index.ts';
 import { hasCompany } from '../logic/contested.ts';
 import { amount } from '../logic/format.ts';
-import { affixOf, consider, rankOf } from '../logic/levels.ts';
+import { affixOf, consider, rankOf, temperOf } from '../logic/levels.ts';
 import { markOf, servicesOf } from '../logic/quests.ts';
 import { plateFade, sortPlates, stackPlates, type PlateBox } from '../logic/plates.ts';
 import { aggroCue } from '../logic/threat.ts';
@@ -172,7 +172,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     const isTarget = state.targetId === e.id, isHover = state.hoverId === e.id;
     const fighting = e.state === 'combat';
     const casting = !dead && e.cast !== null && srv < e.cast.end;
-    p.kind(dead ? 'dead' : e.hostile ? 'foe' : e.kind === 'player' ? 'ally' : 'npc');
+    p.kind(dead ? 'dead' : e.hostile ? temperOf(e, me.level) : e.kind === 'player' ? 'ally' : 'npc');
     p.rank(e.kind === 'enemy' ? rankOf(e) : 'normal');
     p.name(e.name);
     p.affix(dead || e.kind !== 'enemy' ? null : affixOf(e));

@@ -12,6 +12,7 @@ import type { EventDirector } from './combat/EventDirector.ts';
 import type { ImpactClock } from './combat/ImpactClock.ts';
 import type { WorldChannel } from './WorldChannel.ts';
 import { landCollision, onLandBuilt } from './landCollision.ts';
+import { valeCollision } from './valeCollision.ts';
 import { createNodeCollision, type NodeCollision } from './nodeCollision.ts';
 import { createDungeonCollision, type DungeonCollision } from './party/dungeonCollision.ts';
 import { applyVitals, partyView } from './party/partyState.ts';
@@ -102,7 +103,7 @@ export function createSession(d: SessionDeps): Session {
 
   const collisionOf = (zone: ZoneDef): CollisionWorld => {
     halls = isDungeon(zone.id) ? createDungeonCollision(zone) : null;
-    return halls ? halls.world : zone.id === 'frontier' ? (nodeCollision ??= createNodeCollision()).world : zone.id === 'continent' ? landCollision() : collisionForZone(zone);
+    return halls ? halls.world : zone.id === 'frontier' ? (nodeCollision ??= createNodeCollision()).world : zone.id === 'continent' ? landCollision() : zone.id === 'briarvale' ? valeCollision() : collisionForZone(zone);
   };
 
   /** Right after `zone` or `welcome`, and again whenever a door moves: always before the positions that go with it. */

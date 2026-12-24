@@ -1,4 +1,4 @@
-import { CHILDREN, ERRANDS, GOSSIP, GREETINGS, SMALL_TALK, TICK_MS, TOWN, TOWNSPEOPLE, TRADES, VALE_ROADS, WATCH_ROUNDS, mulberry32, resolveCollisions, type Errand, type ValePersonId } from '@frontier/shared';
+import { CHILDREN, ERRANDS, GOSSIP, GREETINGS, SMALL_TALK, TICK_MS, TOWN, TOWNSPEOPLE, TRADES, VALE_ROADS, WATCH_ROUNDS, dayShare, mulberry32, partOfDay, resolveCollisions, type Errand, type ValePersonId } from '@frontier/shared';
 import { steerToward } from '../../sim/ai/steering.ts';
 import { createNpc, type Entity, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, emitAt, type Zone } from '../../sim/zone.ts';
@@ -20,10 +20,6 @@ export interface ValeDay { errands: readonly Errand[]; walkers: Walker[]; posts:
 const BODY_R = 0.42, STUCK_MS = 2500;
 /** Whoever comes this close is looked at, and somewhat closer greeted. */
 const LOOKS_UP_M = 4.2, GREETS_M = 4.8, GREETS_AGAIN_MS = 150_000, SOMEBODY_SPEAKS_MS = 11_000, HEARD_M = 16;
-/** One day, on the clock on the wall like the sky over the continent (client env/continent/day.ts). */
-const DAY_MS = 48 * 60_000;
-export type Part = 'early' | 'day' | 'late';
-export const partOfDay = (wallMs: number): Part => { const t = (wallMs % DAY_MS) / DAY_MS; return t < 0.36 ? 'early' : t < 0.66 ? 'day' : 'late'; };
 
 export function settleDay(zone: Zone): ValeDay {
   const rng = mulberry32(8127), walkers: Walker[] = [], posts: ValeDay['posts'] = [];
@@ -38,7 +34,8 @@ export function settleDay(zone: Zone): ValeDay {
   for (let i = 0; i < CHILDREN; i++) walker('folk_child', 'villager', TOWN.x + 3 + i * 1.3, TOWN.z + 5, { kind: 'child', pace: 3.3 - i * 0.12 });
   for (const [k, round] of WATCH_ROUNDS.entries()) for (let i = 0; i < 2; i++) walker('guard', 'guard', round[0]![0] + i * 1.1, round[0]![1], { kind: 'round', pace: 1.45, round, i: 1, until: i * 900 + k });
   // From the west gate to the east one and back, with whatever he carries.
-  const road = [...VALE_ROADS[4]!.points].slice(0, 26).reverse().concat([...VALE_ROADS[7]!.points].slice(0, 26)).filter((_, i) => i % 3 === 0).map((p) => [p.x, p.z] as const);
+  const from = (x: number) => VALE_ROADS.find((r) => Math.hypot(r.points[0]!.x - TOWN.x - x, r.points[0]!.z - TOWN.z) < 3)?.points ?? [];
+  const road = from(-12).slice(0, 26).reverse().concat(from(12).slice(0, 26)).filter((_, i) => i % 3 === 0).map((p) => [p.x, p.z] as const);
   walker('folk_carter', 'villager', road[0]![0], road[0]![1], { kind: 'round', pace: 1.9, round: road, i: 1 });
   for (const e of zone.npcs.values()) if (e.role === 'person' && e.person && TRADES[e.person.id as ValePersonId]) { e.doing = TRADES[e.person.id as ValePersonId]!; posts.push({ e, yaw: e.move.yaw }); }
   return { errands, walkers, posts, rng, talkAt: 0, told: new WeakMap(), answer: null };
@@ -91,7 +88,7 @@ function choose(day: ValeDay, w: Walker, wallMs: number): void {
     w.to = lead === w ? { x: TOWN.x + Math.sin(a) * r, z: TOWN.z + Math.cos(a) * r } : { x: lead.e.move.x + (day.rng() - 0.5) * 2, z: lead.e.move.z + (day.rng() - 0.5) * 2 };
     return;
   }
-  const part = partOfDay(wallMs), taken = new Set(day.walkers.map((o) => o.at)); let sum = 0;
+  const hour = partOfDay(dayShare(wallMs)), part = hour === 'night' ? 'late' : hour, taken = new Set(day.walkers.map((o) => o.at)); let sum = 0;
   for (const q of day.errands) if (!taken.has(q)) sum += q[part];
   let roll = day.rng() * sum;
   for (const q of day.errands) if (!taken.has(q) && (roll -= q[part]) <= 0) { w.at = q; break; }
@@ -106,7 +103,7 @@ function arrive(zone: Zone, day: ValeDay, w: Walker, there: boolean): void {
   w.until = zone.now + (there ? 8000 + day.rng() * 16_000 : 300);
 }
 
-const say = (zone: Zone, e: NpcEntity, text: string): void => emitAt(zone, { e: 'say', id: e.id, text }, e.move.x, e.move.z);
+const say = (zone: Zone, e: NpcEntity, text: string): void => emitAt(zone, { e: 'say', id: e.id, text, aside: true }, e.move.x, e.move.z);
 
 /** One voice at a time: a greeting, a word about what somebody has done, or two of them among themselves. */
 function speak(zone: Zone, day: ValeDay): void {
@@ -116,7 +113,7 @@ function speak(zone: Zone, day: ValeDay): void {
     if (p.state === 'dead' || p.self.combat) continue;
     let mind = day.told.get(p); if (!mind) day.told.set(p, mind = { at: zone.now + 6000, tale: null, greeted: new Map() });
     if (zone.now < mind.at) continue;
-    const by = zone.grid.query(p.move.x, p.move.z, HEARD_M, near).filter((o): o is NpcEntity => o.kind === 'npc' && (o.role === 'villager' || o.role === 'guard')).sort((a, b) => far(a, p) - far(b, p));
+    const by = zone.grid.query(p.move.x, p.move.z, HEARD_M, near).filter((o): o is NpcEntity => o.kind === 'npc' && (o.role === 'villager' || o.role === 'guard') && o.wire.d !== 'folk_child').sort((a, b) => far(a, p) - far(b, p));
     const first = by[0]; if (!first) continue;
     let deed: string | null = null, line = ''; for (const [tale, text] of GOSSIP) if (p.tales.done.includes(tale)) { deed = tale; line = text; }
     if (deed && deed !== mind.tale && by.length > 1) { mind.tale = deed; say(zone, first, line.replace('$', p.name)); }

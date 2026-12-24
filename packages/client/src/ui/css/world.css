@@ -58,6 +58,9 @@
 .np--ally .np__level { display: none; }
 .np--ally .np__bar { left: -46px; width: 92px; height: 11px; }
 .np--npc .np__name { color: #ffe9a8; font-size: 14px; }
+/* Yellow starts nothing; grey is far below me. Red as soon as they fight. */
+.np--mild .np__name, .is-slim.np--mild .np__name { color: #f2d45c; } .np--mild .np__hp { --c: #c79a35; }
+.np--low .np__name, .is-slim.np--low .np__name { color: #b9b3ac; } .np--low .np__hp { --c: #7d7873; }
 .is-bare .np__bar { display: none; }
 .is-bare .np__row { bottom: 8px; }
 

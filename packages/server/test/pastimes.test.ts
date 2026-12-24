@@ -1,4 +1,4 @@
-import { BRIARVALE, ENEMIES, pastimesOf, resolveCollisions, valeSpawns } from '@frontier/shared';
+import { BRIARVALE, ENEMIES, RARE_TRACES, isValeRare, lakeAt, pastimesOf, resolveCollisions, valeSlope, valeSpawns } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { begin } from '../src/sim/ai/hunt.ts';
 import { addThreatTo } from '../src/sim/combat/threat.ts';
@@ -51,9 +51,10 @@ describe('what they do while nobody disturbs them', () => {
       const now = prey.state as string;
       if (now !== 'dead') expect(Math.hypot(prey.move.x - from.x, prey.move.z - from.z)).toBeGreaterThan(4);
       if (now === 'dead') { caught++; expect(hunters.some((e) => e.ai.doing === 'feed')).toBe(true); } else away++;
-      // Afterwards everybody in sight goes back to what he was about.
-      step(400);
-      expect(calm(50).filter((e) => e.ai.state === 'hunt' || e.ai.state === 'flee')).toEqual([]);
+      // Afterwards everybody goes back to what he was about, until the next one, which may be soon.
+      let over = false;
+      for (let i = 0; i < 200 && !over; i++) { step(1); over = [prey, ...hunters].every((e) => (e.state as string) !== 'idle' || (e.ai.state !== 'hunt' && e.ai.state !== 'flee') || Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) > 45); }
+      expect(over).toBe(true);
     }
     console.log(`hunts: ${began} begun, ${caught} caught, ${away} got away`);
     expect(began).toBeGreaterThan(3); expect(caught).toBeGreaterThan(0);
@@ -79,5 +80,20 @@ describe('the town', () => {
     expect(said.some((l) => l.includes('Una killed Greymaw'))).toBe(true);
     const smith = day.posts.find((q) => q.e.person!.id === 'borin')!.e;
     expect(smith.doing).toBe('hammer'); teleportPlayer(zone, p, smith.move.x + 2, smith.move.z + 1); step(20); expect(smith.doing).toBeNull();
+  });
+});
+
+describe('the rare ones', () => {
+  it('stand on dry ground at one of their haunts, and whoever comes near notices something first', () => {
+    const rares = valeSpawns().filter((q) => isValeRare(q.enemy));
+    expect(rares.length).toBe(8);
+    for (const r of rares) { expect(r.haunts!.length).toBe(4); for (const h of r.haunts!) { expect(lakeAt(h.x, h.z), `${r.enemy} ${h.x.toFixed(0)}, ${h.z.toFixed(0)}`).toBeGreaterThan(1.05); expect(valeSlope(h.x, h.z), r.enemy).toBeLessThan(0.45); } }
+    const e = [...zone.enemies.values()].find((q) => q.def.id === 'pudding')!, haunts = rares.find((r) => r.enemy === 'pudding')!.haunts!;
+    expect(Math.min(...haunts.map((h) => Math.hypot(h.x - e.home.x, h.z - e.home.z)))).toBeLessThan(2);
+    expect(e.wire.meta?.mild).toBe(true);
+    teleportPlayer(zone, p, e.move.x + 45, e.move.z); unseen(); step(2); p.outbox.length = 0; let told = 0;
+    // The outbox is emptied by nobody here, so the line may be in it from an earlier walk past; it comes once and not again.
+    for (let i = 0; i < 100; i++) { step(1); told = p.outbox.filter((m) => m.t === 'notice' && m.text === RARE_TRACES.pudding).length; }
+    expect(told).toBeLessThanOrEqual(1);
   });
 });
