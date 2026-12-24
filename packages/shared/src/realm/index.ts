@@ -20,6 +20,7 @@ export { homeOf, insideHouse, realmHomes, type Home } from './homes.ts';
 export * from './tables.ts';
 export * from './things.ts';
 export { lengthOf, wayBetween } from './ways.ts';
+export { NEAR_M as ENTRY_NEAR_M, OFF_ROAD_M as ENTRY_OFF_M, RING_M as ENTRY_RING_M, lowestOf, toEntry } from './entry.ts';
 export { lookouts, sees, tallIn, type Tall } from './landmarks.ts';
 export { checkRegion, censusOf, FULL, type Report } from './check.ts';
 export { takenName, uglyIn } from './words.ts';

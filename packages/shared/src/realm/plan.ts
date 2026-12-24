@@ -14,6 +14,7 @@ import { dry, fits, landKey, seek, siteNamed, sitesOf, surveyOf, unevenness, wan
 import { sizeOf } from './boxes.ts';
 import { HUB_R, layOutHub, type Door, type HubPlan } from './hubs.ts';
 import type { RealmId } from './ids.ts';
+import { OFF_ROAD_M, RING_M, capAt, baseOf, entryOf, toEntry } from './entry.ts';
 import { fill } from './filling.ts';
 import { spreads } from './grow.ts';
 import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
@@ -50,6 +51,8 @@ export interface RegionPlan {
   safe: readonly SafeSpot[];
   /** Nothing grows here. */
   clearings: readonly Clearing[];
+  /** The way in, ten metres from point to point. */
+  entry: readonly Spot[];
   /** Trodden by so many feet that the grass is gone: tracks and yards outside of the hubs. */
   worn: readonly Clearing[];
   /** What could not be put anywhere. The validator reads this out. */
@@ -140,6 +143,7 @@ function settle(book: RegionContent): RegionPlan {
   }
   for (const [name, a] of Object.entries(draft.areas)) { const id: RealmId = `${region}:${name}`; places.set(id, { row: book.places[id]!, outline: outlineOf(id, find.find(a.at), a.r, a), hub: null }); }
 
+  const entry = entryOf(book, (name) => places.get(`${region}:${name}`)?.hub?.square, complain);
   // Ground that belongs to somebody else: where towns may be founded, waystones, bridges, doors of dungeons.
   for (const o of sitesOf(region)) { const r = { founding: o.r + 6, waystone: 7, bridge: o.r + 4, dungeon: 14, gate: 12 }[o.kind as 'gate']; if (r && roomy(o.x, o.z, 0)) taken.push({ x: o.x, z: o.z, r }); }
 
@@ -262,7 +266,17 @@ function settle(book: RegionContent): RegionPlan {
     region, book, places, taken, structures, clearings, worn, spawns, people: [...people.values()], complain, steady, outOfTown, freeOfWalls, levelIn, build, put: (id, at, rng) => put(id as ThingId, at, rng),
     stand: (who, at, level, area, rng, mild) => { stand(who, at, level, area, rng, mild ? { mild: true } : {}); camp++; },
   });
-  return { region, book, places, structures, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, complaints };
+  // Along the way in nobody is stronger than the country begins, and nobody jumps at people on the road itself.
+  if (entry.length) spawns.forEach((s, i) => {
+    const d = Math.min(...[s, ...(s.route ?? [])].map((q) => toEntry(entry, q.x, q.z)));
+    if (d >= RING_M) return;
+    // Whoever has a name keeps their strength, but lets people pass if the road goes by their door.
+    if (s.named) { if (d < OFF_ROAD_M * 2) spawns[i] = { ...s, mild: true }; return; }
+    // Some kinds are stronger than that from the day they are born: then somebody else from here has the camp.
+    const cap = capAt(book, d), own = s.area ? places.get(s.area)?.row.packs ?? [] : [], weak = baseOf([s.enemy]) <= cap ? null : [...own, ...book.wild.packs].filter((k) => k.who.length === 1 && baseOf(k.who) <= cap)[0]?.who[0] ?? null, enemy = weak ?? s.enemy;
+    spawns[i] = { ...s, enemy, level: Math.max(baseOf([enemy]), Math.min(s.level, cap)), ...(d < OFF_ROAD_M ? { mild: true } : {}) };
+  });
+  return { region, book, places, structures, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, entry, complaints };
 
 }
 

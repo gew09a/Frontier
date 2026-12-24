@@ -1,4 +1,4 @@
-import { BOOKS, CELL_M, CONTINENT, ENEMIES, OPEN_CAMPS, PEOPLE, TICK_MS, aggroReach, contRoadDistance, contSlope, depthAt, planOf, realmCell, type RealmSpawn, FOOTPRINTS } from '@frontier/shared';
+import { BOOKS, CELL_M, CONTINENT, ENEMIES, OPEN_CAMPS, PEOPLE, TICK_MS, aggroReach, contRoadDistance, contSlope, depthAt, planOf, realmCell, type RealmSpawn, FOOTPRINTS, ENTRY_NEAR_M, ENTRY_OFF_M, ENTRY_RING_M, lowestOf, toEntry } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { damage } from '../src/sim/combat/damage.ts';
@@ -63,4 +63,20 @@ describe('those who start nothing', () => {
     // Between two walls that touch there is sometimes no way out: that may happen once in a thousand.
     expect(stuck.length / n, stuck.slice(0, 5).join('; ')).toBeLessThan(0.001);
   });
+  it.each(BOOKS.map((b) => b.id))('let newcomers into %s: nobody strong and nobody in wait along the way in', (id) => {
+    const plan = planOf(id)!, lo = lowestOf(plan.book), cells = new Set<string>(), wrong: string[] = []; let n = 0;
+    expect(plan.entry.length, 'a way in').toBeGreaterThan(4);
+    expect(lo).toBeLessThanOrEqual(plan.book.def.levels[0] + 1);
+    for (const q of plan.entry) for (let i = -4; i <= 4; i++) for (let k = -4; k <= 4; k++) cells.add(`${Math.floor(q.x / CELL_M) + i},${Math.floor(q.z / CELL_M) + k}`);
+    for (const c of cells) { const [cx, cz] = c.split(',').map(Number) as [number, number]; for (const s of realmCell(cx, cz).spawns) {
+      const d = toEntry(plan.entry, s.x, s.z), most = d < ENTRY_NEAR_M ? lo : d < ENTRY_RING_M ? lo + 1 : Infinity;
+      if (d < ENTRY_NEAR_M) n++;
+      if (d < ENTRY_OFF_M - 6 && !s.mild) wrong.push(`${s.enemy} attacks ${d.toFixed(0)} m from the road at ${s.x.toFixed(0)}/${s.z.toFixed(0)}`);
+      // Across the border live others, and whoever has a name keeps their strength.
+      if (s.level > most && !s.named && (s.enemy.startsWith(`${id}:`) || (d < ENTRY_NEAR_M && s.level > most + 6))) wrong.push(`${s.enemy} is level ${s.level}, ${d.toFixed(0)} m from the road at ${s.x.toFixed(0)}/${s.z.toFixed(0)}, ${most} at most`);
+    } }
+    // Not empty either.
+    expect(n).toBeGreaterThan(15);
+    expect(wrong).toEqual([]);
+  }, 60_000);
 });

@@ -1,7 +1,7 @@
 import { region } from '../../author.ts';
 import { ABILITIES, ENEMIES } from './enemies.ts';
 import { PEOPLE } from './people.ts';
-import { AREAS, CAMPS, HUBS, NAMED, PATROLS, WILD } from './places.ts';
+import { AREAS, CAMPS, ENTRY, HUBS, NAMED, PATROLS, WILD } from './places.ts';
 import { BASTION } from './tales/bastion.ts';
 import { CUSTOMER } from './tales/customer.ts';
 import { DAY } from './tales/day.ts';
@@ -20,6 +20,6 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  * reason not to, and what everybody over twenty knows about fresh ash is the answer. See NOTES.md.
  */
 export const CINDERLANDS = region({
-  id: 'cinderlands', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
+  id: 'cinderlands', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
   tales: { ...FIELDS, ...BASTION, ...STAIRS, ...SHIFT, ...SWEEPS, ...QUAY, ...DAY, ...CUSTOMER, ...OUT }, tasks: TASKS,
 });
