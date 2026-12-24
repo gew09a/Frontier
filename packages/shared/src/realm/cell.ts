@@ -6,8 +6,9 @@ import { FIND_KINDS } from '../finds/kinds.ts';
 import type { ScatterProp, Structure } from '../frontier/layout.ts';
 import { hashString } from '../rng.ts';
 import type { PersonId } from '../vale/people.ts';
-import type { Pack } from './author.ts';
+import type { Pack, RegionContent } from './author.ts';
 import { BOOKS } from './books.ts';
+import { outOf } from './boxes.ts';
 import { dry, fits, landKey, surveyOf, type Spot } from './ground.ts';
 import type { Door } from './hubs.ts';
 import { grazes, openIn } from './open.ts';
@@ -74,6 +75,14 @@ export function settledIn(cx: number, cz: number): readonly RealmSpawn[] {
   return l;
 }
 
+/** Nobody waits inside a wall, a rock or somebody's house: whoever would steps out of it. */
+function outside(cx: number, cz: number, list: readonly RealmSpawn[]): readonly RealmSpawn[] {
+  if (list.length === 0) return list;
+  const walls: Structure[] = [];
+  for (const plan of plansNear(cx, cz)) { const { cells } = sorted(plan); for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) walls.push(...cells.get(cellKey(cx + i, cz + k))?.structures ?? []); }
+  return walls.length === 0 ? list : list.map((s) => { const p = outOf(walls, s, 0.6); return p.x === s.x && p.z === s.z ? s : { ...s, ...p }; });
+}
+
 const cache = new Map<number, RealmCell>();
 let cachedFor: readonly Site[] | null = null;
 /** Enough for thirty people in thirty different corners. */
@@ -93,7 +102,7 @@ export function realmCell(cx: number, cz: number): RealmCell {
   let trees: readonly ScatterProp[] | null = null;
   const cell: RealmCell = { cx, cz, ...c,
     // Only the server asks who lives here.
-    get spawns() { return everybody ??= [...settledIn(cx, cz), ...openIn(cx, cz, cachedFor)]; },
+    get spawns() { return everybody ??= outside(cx, cz, [...settledIn(cx, cz), ...openIn(cx, cz, cachedFor)]); },
     get scatter() { if (!trees) { trees = cellScatter(cx, cz); if (near.length > 0) trees = trees.filter((t) => !near.some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (n.r + t.r) ** 2)); } return trees; } };
   if (cache.size >= KEEP) cache.delete(cache.keys().next().value!);
   cache.set(key, cell);
@@ -132,6 +141,8 @@ export function levelAt(plan: RegionPlan, area: Place | null, x: number, z: numb
   return band ? Math.min(band[1], band[0] + Math.floor(Math.max(0, Math.min(0.999, deep * 1.15 + (roll - 0.5) * 0.5)) * (band[1] - band[0] + 1))) : wildLevelOf(plan, x, z, roll);
 }
 
+/** A share of peaceful ones, and what a country adds to it. */
+export const calmer = (book: RegionContent, share: number): number => share + (1 - share) * ((book.draft.wild.calm ?? 0) / 100);
 interface Standing extends Spot { mild: boolean; who: Pack; level: number; roam: number; area: Place | null; region: RegionId }
 /** Whether anybody stands at this spot, and who. Asks only about the spot itself, so a neighbour can ask as well. */
 function whoAt(gx: number, gz: number): Standing | null {
@@ -151,7 +162,7 @@ function whoAt(gx: number, gz: number): Standing | null {
   const level = levelAt(plan, area, p.x, p.z, luck(gx, gz, 5), who.levels);
   // Nobody is met before their time: a kind that begins at level nine is never eight.
   // Whoever only wants to pass is chased by those who live off others, and by packs of them: hardly by a ram, and by every second loner.
-  const mild = luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : who.who.length === 1 ? 0.55 : 0.27);
+  const mild = luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : calmer(plan.book, who.who.length === 1 ? 0.55 : 0.27));
   return { ...p, mild, who, level: Math.max(level, ...who.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
 }
 /** Two groups closer than this would become one fight. */

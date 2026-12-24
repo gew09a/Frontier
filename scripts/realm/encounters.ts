@@ -1,6 +1,7 @@
-import { BRIARVALE, CONTINENT, VALE_ROADS, waystoneAt, waystoneSites, wayBetween, lengthOf, CONTINENT_BOUNDS, REGIONS, VALE_BOUNDS, contSlope, mulberry32, regionAt, waterAt, TICK_MS, type RegionId } from '@frontier/shared';
+import { BRIARVALE, CONTINENT, VALE_ROADS, waystoneAt, waystoneSites, lengthOf, CONTINENT_BOUNDS, REGIONS, VALE_BOUNDS, contSlope, mulberry32, regionAt, waterAt, TICK_MS, type RegionId } from '@frontier/shared';
 import { createWorld, spawnPlayer, tickWorld } from '../../packages/server/src/sim/world.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
+import { afoot } from './afoot.ts';
 
 /**
  * How empty the world feels to somebody who runs across it: straight lines over open ground at running pace, in the real
@@ -26,7 +27,7 @@ for (const name of list) {
       const w = VALE_ROADS[j % VALE_ROADS.length]!.points; const way = j % (VALE_ROADS.length * 2) < VALE_ROADS.length ? w : [...w].reverse(); LONG_M = lengthOf(way); at = along(way);
     } else if (how === 'road') {
       if (stones.length < 2) break;
-      const q = stones[Math.floor(rng() * stones.length)]!, o = stones.filter((t) => t !== q)[Math.floor(rng() * (stones.length - 1))]!, way = wayBetween(q, o); LONG_M = Math.min(1300, lengthOf(way)); if (LONG_M < 300) continue;
+      const q = stones[Math.floor(rng() * stones.length)]!, o = stones.filter((t) => t !== q)[Math.floor(rng() * (stones.length - 1))]!, way = afoot(q, o); if (!way) continue; LONG_M = Math.min(1300, lengthOf(way)); if (LONG_M < 300) continue;
       at = along(way);
     } else {
       const x = b.minX + rng() * (b.maxX - b.minX), z = b.minZ + rng() * (b.maxZ - b.minZ), a = rng() * 6.283; at = (s) => ({ x: x + Math.sin(a) * s, z: z + Math.cos(a) * s });

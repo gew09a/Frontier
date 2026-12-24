@@ -1,4 +1,4 @@
-import { BOOKS, CELL_M, CONTINENT, ENEMIES, OPEN_CAMPS, PEOPLE, TICK_MS, aggroReach, contRoadDistance, contSlope, depthAt, planOf, realmCell, type RealmSpawn } from '@frontier/shared';
+import { BOOKS, CELL_M, CONTINENT, ENEMIES, OPEN_CAMPS, PEOPLE, TICK_MS, aggroReach, contRoadDistance, contSlope, depthAt, planOf, realmCell, type RealmSpawn, FOOTPRINTS } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { damage } from '../src/sim/combat/damage.ts';
@@ -53,4 +53,14 @@ describe('those who start nothing', () => {
     expect(mine[0]!.target).toBe(p.id);
     expect(mine.slice(1).every((e) => e.target === null)).toBe(true);
   }, 60_000);
+  it('put nobody into a wall, a rock or a house', () => {
+    const stuck: string[] = []; let n = 0;
+    for (const id of ['hollowdown', 'dawnreach', 'highmarch'] as const) for (const { outline: o } of planOf(id)!.places.values()) for (let cx = Math.floor((o.x - o.r) / 64); cx <= Math.floor((o.x + o.r) / 64); cx++) for (let cz = Math.floor((o.z - o.r) / 64); cz <= Math.floor((o.z + o.r) / 64); cz++) {
+      const c = realmCell(cx, cz);
+      for (const s of c.spawns) { n++; for (const t of c.structures) { const f = FOOTPRINTS[t.kind]; if (f.k !== 'box' && f.k !== 'circle') continue; const dx = s.x - t.x, dz = s.z - t.z, right = dx * Math.cos(t.yaw) - dz * Math.sin(t.yaw), before = dx * Math.sin(t.yaw) + dz * Math.cos(t.yaw); if (f.k === 'circle' ? Math.hypot(dx, dz) < f.r * t.s : Math.abs(right) < f.hx * t.s && Math.abs(before) < f.hz) stuck.push(`${s.enemy} in ${t.kind} at ${s.x.toFixed(0)}/${s.z.toFixed(0)}`); } }
+    }
+    expect(n).toBeGreaterThan(3000);
+    // Between two walls that touch there is sometimes no way out: that may happen once in a thousand.
+    expect(stuck.length / n, stuck.slice(0, 5).join('; ')).toBeLessThan(0.001);
+  });
 });

@@ -275,8 +275,13 @@ clear([288, 140, 17], [270, 138, 14]);
 dice(918);
 {
   put('signpost', 9, 3); put('cart', -13.5, -28, 0.9); put('crates', -16.4, -25.6); put('ruin_wall', 24, -30, 0.4); put('ruin_wall', 29, -26.5, 1.4); put('rubble', 25.5, -24.5); put('ruin_house', -36, 22, 0.8); put('rubble', -31.5, 27);
-  for (const [k, x, z, s] of [['burnt_house', -20, 40, 1], ['burnt_house', 12, 34, 1.05], ['burnt_house', -13, 16, 1], ['burnt_house', 20, 14, 1.1], ['ruin_house', -15, -6, 1.15], ['burnt_house', 17, -14, 1], ['burnt_house', -24, -18, 1.05], ['ruin_house', 17, 56, 1]] as const) put(k, x, z, facing(x, z, x * 0.1, z + 3), s);
-  put('burnt_barn', -39, 6, 1.3); put('burnt_barn', 34, 32, -1.9); put('well', 9.6, 20); put('f_wagon', 9.4, -5, 1.1); put('f_spill', 11.6, -7.6); put('cart', -8.6, 28, 2.6); put('market', 13, 24.6, WEST, 0.9);
+  for (const [k, x, z, s] of [['burnt_house', -20, 40, 1], ['burnt_house', 12, 34, 1.05], ['burnt_house', -13, 16, 1], ['burnt_house', 20, 14, 1.1], ['ruin_house', -20.5, -4.6, 1.15], ['burnt_house', 17, -14, 1], ['burnt_house', -24, -18, 1.05], ['ruin_house', 17, 56, 1]] as const) put(k, x, z, facing(x, z, x * 0.1, z + 3), s);
+  put('burnt_barn', -39, 6, 1.3); put('burnt_barn', 34, 32, -1.9); put('well', 9.6, 20); put('f_wagon', 9.4, -5, 1.1); put('f_spill', 11.6, -7.6); put('cart', -7.2, 24.8, 2.6); put('market', 13, 24.6, WEST, 0.9);
+  // It was a street, with a door every eight paces. The fronts still stand to the road; behind them one sees straight through to the hills.
+  for (const [x, z, w] of [[-15.2, 49.4, -5], [-12.6, 31.4, -4], [5.4, 41.4, -6], [7.2, 27.2, -2], [-6.8, 9.4, 3], [14, 3.6, 4], [-10, -10.4, 2], [9.2, -19.4, 0]] as const) put('burnt_frame', x, z, facing(x, z, w, z + (rng() - 0.5) * 3));
+  for (const [x, z, w] of [[-13.4, 38.4, -6], [16.4, 40.6, -6], [-7.4, 20.4, 0], [12.6, 12.6, 4], [-12.2, -21.4, 0], [10.6, 50.6, -4], [22.4, -4.6, 4]] as const) put('chimney_stack', x, z, facing(x, z, w, z + 2));
+  some('rubble', [[-9.4, 41.6], [-1.6, 47.6, 1, 0.8], [2.8, 34.2, 2, 0.9], [-9.2, 14.8, 0.6, 0.9], [9.6, 8.8, 1.4, 0.8], [-6.2, -3.6, 0.2, 0.9], [7.2, -12.4, 2.2]]); some('crates', [[-10.6, 45], [4.4, 22.4]]); some('barrels', [[2.2, 45.2], [-7.6, -15.4], [9.8, -1]]); some('cart', [[6.2, 53.4, 0.7]]); some('log_pile', [[-17.4, 27.2, 1.4]]);
+  along('low_wall', [[11.4, 45.4], [11.8, 49]], []); along('fence', [[-19.4, 34.4], [-18, 27]], [1]); along('fence', [[14.6, 21], [22.4, 21.6]], [2]);
   // The row of graves is newer than the houses, and longer than the street.
   for (let i = 0; i < 11; i++) put('gravestone', 24 + i * 2.3, -44 + i * 0.7 + (i % 3) * 0.25, 0.2 + (rng() - 0.5) * 0.3, 0.9 + rng() * 0.25);
   for (let i = 0; i < 7; i++) put('gravestone', 27 + i * 2.4, -49 + i * 0.6, 0.2 + (rng() - 0.5) * 0.3, 0.9 + rng() * 0.25);
@@ -388,6 +393,8 @@ dice(1409);
   w('bone_pile', -34, -44); w('bone_pile', -42, -36);
   // Four houses and a chapel, where the wood was cleared once. It has been taken back, politely, from the roofs down.
   put('ruin_house', -152, -106, 0.9, 1.15); put('ruin_house', -138, -118, 2.1, 1.1); put('ruin_house', -156, -128, -0.4, 1.2); put('chapel', -140, -136, 0.6); put('well', -147, -117); put('ruin_house', -132, -102, -1.6); put('cart', -158, -114, 1.2); put('web_wall', -147, -110, 0.8); put('web_wall', -146, -130, 2.2); put('web_wall', -134, -127, 1.3); some('cocoon', [[-151, -121], [-143, -107], [-129, -109], [-151, -137]]); along('low_wall', [[-164, -104], [-160, -96], [-146, -94]], [2]);
+  // The Distaff stands on the scarp behind the wood, and is seen from every path in it.
+  put('silk_tree', -161, -207, 0.6); some('cocoon', [[-154.6, -202.6], [-168, -211.4]]); some('bone_pile', [[-156, -212, 1]]); some('web_wall', [[-168.6, -201.4, 0.8]]); clear([-161, -207, 12]);
   // The Warden's post, on the last clean ground.
   const c = at(-180, -56); c('tent', -5.5, 3, 0.9); c('campfire', -1.5, 5.5); c('barricade', -3.5, -5.5, 0.1); c('signpost', 5, 3);
   c('lodge', 14, 4, facing(14, 4, 2, 4)); c('tree_house', 18, -8, 2.2); c('watchtower', -17, -2, 0.6, 1.2); c('storehouse', -19, 9, facing(-19, 9, -4, 6)); c('barricade', 7, -14, 0.4); c('barricade', -7, -12.4, -0.3); c('barricade', -18.6, -9.6, -0.5); c('log_pile', 7, 10, 0.3); c('barrels', -9, 10); c('pelt_rack', 4, 12.6, 2.9); c('f_ribbons', -3, -10); c('candle_cluster', 2.6, -7); c('garden', 12, 14, 0.2);
@@ -455,6 +462,8 @@ dice(2148);
 {
   const k = at(KEEP.x, KEEP.z), [gx, gz] = KEEP.gate;
   enclosure(KEEP.x, KEEP.z, KEEP.outline, 'castle_wall', 'castle_gate', [[gx, gz, 0.02]], 'castle_tower', [0, 1, 3, 5, 7, 8], [[2, 1], [2, 2], [6, 1], [8, 2]]);
+  // Fire on either side of the gate: she wants to be found.
+  k('ember_brazier', gx - 6.6, gz + 4.4, 0, 1.25); k('ember_brazier', gx + 6.4, gz + 4.8, 0, 1.25); k('ember_brazier', gx - 4.4, gz - 6.4); k('ember_brazier', gx + 4.4, gz - 6.6); for (const [dx, dz] of [[-7.6, 11.4], [6.8, 13.4], [-6.4, 19.6]] as const) k('candle_cluster', gx + dx, gz + dz, dx);
   k('throne_ruin', 0, -19, SOUTH); k('statue', -7.5, -15, 0.4); k('statue', 7.5, -15, -0.4); k('ember_brazier', -4.2, -13.5); k('ember_brazier', 4.2, -13.5);
   // What one sees from Larkwell: a keep with its roof gone, a tower that is taller than it was meant to be, and a gap where the third stood.
   k('keep', -20.4, -7.4, 0.06); k('abbey_tower', 21.4, -13, -0.2, 2.5); k('broken_tower', 26, 12, 1.2, 1.35);

@@ -68,16 +68,19 @@ export function stoneGate(_v: number, d: Detail): Prop {
     const x = s * 3.95;
     out.push(part(xf(loft([{ y: -0.4, rx: 0.94, rz: 1.5, sq: 0.55 }, { y: 7.7, rx: 0.86, rz: 1.38, sq: 0.55 }, { y: 8.2, rx: 1.12, rz: 1.66, sq: 0.55 }, { y: 9.0, rx: 1.12, rz: 1.66, sq: 0.55 }], { n }), { p: [x, 0, 0] }), cityStone(8)));
     out.push(part(xf(loft([{ y: 9.0, rx: 1.2, rz: 1.75, sq: 0.4 }, { y: 9.5, rx: 1.05, rz: 1.5, sq: 0.35 }, { y: 13.4, r: 0.05 }], { n }), { p: [x, 0, 0] }), { c: '#533235', v: 0.08, top: 0.16, surf: 'slate' }), ...pennant([x, 13, 0], 2, 1.4, PAL.teal, d));
-    out.push(part(xf(block(0.32, 1, 0.14), { p: [x, 5.6, 1.42] }), lit));
+    out.push(part(join(...[1.42, -1.42].map((z) => xf(block(0.32, 1, 0.14), { p: [x, 5.6, z] }))), lit));
   }
   // Gallery and a stepped arch under it. Clear height at the centre is 5 m.
   out.push(part(xf(block(6.4, 2.5, 2.1, { y0: 0 }), { p: [0, 5.2, 0] }), cityStone(12)), part(join(...[-1, 1].map((s) => extrArch(s))), cityStone(6)), part(xf(merlons(6.2, 7.7, 0.8, d, 0.7), {}), cityStone(30)));
   out.push(part(xf(dome([[-0.8, -1], [0.8, -1], [1.1, 0.5], [0, 1.2], [-1.1, 0.5]], [{ s: 1, z: 0 }, { s: 0.86, z: 0.18 }, { s: 0.8, z: 0.1 }], 0.04), { p: [0, 6.5, 1.08] }), { c: (f) => (f.g < 5 ? PAL.brass : f.g < 11 ? PAL.teal : PAL.wood), v: 0.05 }));
   out.push(part(xf(join(loft([{ y: 0, r: 0.34 }, { y: 0.07, r: 0.3 }], { n: 8 }), ...[0, 1, 2, 3, 4].map((i) => { const a = -1.25 + i * 0.625; return xf(block(0.13, 0.09, 0.36, { tx: 0.5 }), { p: [Math.sin(a) * 0.62, 0.03, -Math.cos(a) * 0.62], r: [0, -a, 0] }); })), { r: [Math.PI / 2, 0, 0], p: [0, 6.35, 1.2] }), { c: PAL.cream, v: 0.03 }));
   if (d) return out;
+  out.push(part(xf(dome([[-0.8, -1], [0.8, -1], [1.1, 0.5], [0, 1.2], [-1.1, 0.5]], [{ s: 1, z: 0 }, { s: 0.86, z: 0.18 }, { s: 0.8, z: 0.1 }], 0.04), { p: [0, 6.5, -1.08], r: [0, Math.PI, 0] }), { c: (f) => (f.g < 5 ? PAL.brass : f.g < 11 ? PAL.crimson : PAL.wood), v: 0.05 }), part(join(xf(block(3.6, 0.16, 0.3), { p: [0, 5.15, -1.15] }), ...[-1.3, -0.65, 0, 0.65, 1.3].map((x) => xf(loft([{ y: 0, r: 0.16 }, { y: 0.26, r: 0.19 }], { n: 7 }), { p: [x, 5.24, -1.18] }))), plank));
   out.push(part(join(...[-2.4, -1.2, 0, 1.2, 2.4].map((x) => xf(loft([{ y: 4.55 - 0.04 * x * x, r: 0.004 }, { y: 4.95, r: 0.09 }, { y: 5.4, r: 0.09 }], { n: 4 }), { p: [x, 0, 0.5] }))), iron));
   for (const s of [-1, 1]) {
     out.push(part(xf(cloth({ w0: 1.1, w1: 1.05, len: 3.2, cols: 3, rows: 5, hem: (u) => 0.4 * (1 - Math.abs(u)) }), { p: [s * 3.95, 5.0, 1.55] }), { c: (f) => (f.y > 4.5 ? PAL.brass : PAL.crimson), v: 0.06, sway: (_x, y) => (5 - y) * 0.022, surf: 'cloth' }));
+    // A town looks at the back of its gate all its life, and has hung something there as well.
+    out.push(part(xf(cloth({ w0: 1.0, w1: 0.95, len: 2.5, cols: 3, rows: 4, hem: (u) => 0.3 * (1 - Math.abs(u)) }), { p: [s * 3.95, 5.0, -1.55], r: [0, Math.PI, 0] }), { c: (f) => (f.y > 4.6 ? PAL.brass : PAL.teal), v: 0.06, sway: (_x, y) => (5 - y) * 0.022, surf: 'cloth' }));
     out.push(part(xf(block(0.2, 4.2, 2.6, { y0: 0 }), { p: [s * 2.98, 0.05, -2.0] }), { ...plank, c: '#47362b' }), part(xf(join(block(0.26, 0.22, 2.6, { y0: 0.9 }), block(0.26, 0.22, 2.6, { y0: 3.1 })), { p: [s * 2.98, 0, -2.0] }), iron));
   }
   return out;

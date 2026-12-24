@@ -26,7 +26,7 @@ export const DRESSING: readonly Dressing[] = [
   ...([[2, -79.6], [-4, -79.8], [-15, -82], [21, -79.6], [-24, -90], [32, -84]] as const).map(([x, z], i) => hung('shields', x, z, i % 3)), on('shields', -16, -95, 2.6, 1),
   // Larkwell: lines across Gate Street and Cooper's Row, lanterns in the lime tree, signs and tubs along the fronts.
   ...hang('bunting', [[0, -24.6, 0, 0], [0, -31.4, 0, 1], [-34.4, 0.2, Math.PI / 2, 1], [-27.2, 0.2, Math.PI / 2, 0]]), ...line('bunting', LIME.x - 0.6, LIME.z + 0.8, TOWN.x + 4.6, TOWN.z + 24.2, 0), ...line('bunting', LIME.x, LIME.z + 0.8, TOWN.x + 14.5, TOWN.z + 18.4, 1), ...line('bunting', LIME.x - 0.8, LIME.z - 0.4, TOWN.x + 3.4, TOWN.z - 1.6, 1), ...hang('washing', [[0, -37.4, 0, 0], [-39, 0.2, Math.PI / 2, 1]]), { kind: 'rosette', x: TOWN.x, z: TOWN.z, yaw: 0, s: 1 }, { kind: 'tree_lights', x: LIME.x, z: LIME.z, yaw: 0, s: 1 },
-  ...hang('shop_sign', [[-6.0, -20.9, E, 0], [-6.0, -30.2, E, 1], [6.0, -26.6, -E, 2], [6.0, -35.9, -E, 3], [-31, 5.95, Math.PI, 1], [-29.6, -5.35, 0, 2]]),
+  ...hang('shop_sign', [[-31, 5.95, Math.PI, 3], [-29.6, -5.35, 0, 0]]), ...signs(),
   ...hang('planter', [[-5.6, -23.9, 0, 0], [-5.6, -27, 1, 1], [5.65, -30, 2, 2], [5.65, -24.2, 0, 0], [-5.6, -35.7, 0, 2], [5.65, -33, 0, 1], [-3.9, 23.6, 0, 0], [3.9, 23.6, 0, 1], [-36.6, 5.4, 0, 1]]),
   ...hang('ivy', [[-4.1, 23.94, Math.PI, 0], [4.2, 23.94, Math.PI, 1], [-6.02, -33, E, 1], [6.02, -29.9, -E, 0], [-36.4, -5.36, 0, 0], [-18.82, -3.9, -E, 0], [-18.82, 3.9, -E, 1], [-15.98, 3.9, E, 0], [28.6, 12.6, 0, 1]].slice(0, 8) as [number, number, number, number][]),
   // The first gallery of the Candlepit, and what it leads to.
@@ -35,6 +35,11 @@ export const DRESSING: readonly Dressing[] = [
   // Beside the drowned spire, where its church is.
   { kind: 'drowned_nave', x: 224, z: 20, yaw: 0.38, s: 1.25, look: 0 },
 ];
+/** Over every door behind which something is made or kept: what it is. The rooms inside keep the promise (kit/vale/shops.ts). */
+function signs(): Dressing[] {
+  const at: Readonly<Partial<Record<string, readonly [x: number, z: number, look: number, s: number]>>> = { 'townhouse:0': [0.1, 2.76, 2, 0.92], 'townhouse:1': [-0.1, 2.76, 1, 0.92], 'townhouse:2': [0.1, 2.76, 6, 0.86], smithy: [-3.0, 2.46, 4, 0.72], armory: [-0.55, 1.9, 5, 0.85], storehouse: [2.1, 2.74, 7, 0.88], guildhall: [2.6, 4.05, 9, 1], mage_tower: [0.62, 2.7, 8, 0.9] };
+  return VALE_STRUCTURES.flatMap((s): Dressing[] => { const q = at[`${s.kind}:${s.seed % 3}`] ?? at[s.kind]; if (!q || (s.kind !== 'smithy' && townDistance(s.x, s.z) > 0)) return []; const c = Math.cos(s.yaw), n = Math.sin(s.yaw); return [{ kind: 'shop_sign', x: s.x + q[0] * c + q[1] * n, z: s.z - q[0] * n + q[1] * c, yaw: s.yaw, s: q[3], look: q[2] }]; });
+}
 /** A frame every three paces, from daylight to the chamber, and down the drift as far as it goes. */
 function tunnel(): Dressing[] {
   const out: Dressing[] = [], { way, chamber: c, drift } = GALLERY;

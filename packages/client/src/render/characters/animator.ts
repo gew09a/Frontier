@@ -9,7 +9,7 @@ import { crawlerMotor } from './motors/crawler.ts';
 import { motorMore } from './motors/more.ts';
 import type { Motor } from './motors/motor.ts';
 import type { Rig, SkeletonInstance } from './rig.ts';
-import { pastimeClips } from './clips/pastimes.ts';
+import { BEATS, pastimeClips } from './clips/pastimes.ts';
 import { sitting, type RideMotion } from './clips/ride.ts';
 import { wingedMotor } from './wings/motor.ts';
 import type { FlightStyle } from './wings/style.ts';
@@ -88,8 +88,11 @@ export interface Animator {
   readonly castLevel: number;
   readonly deadLevel: number;
   readonly footfalls: number;
+  /** Count of loud moments in what it is busy with: hammer on iron, axe in wood. */
+  readonly blows: number;
 }
 
+const NO_BEATS: readonly number[] = [];
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (x: number) => { const t = clamp01(x); return t * t * (3 - 2 * t); };
 
@@ -118,7 +121,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
   // Everybody starts at a different point, or a whole square would scratch its head at once.
   let fidget: Clip | null = null, fidgetT = 0, fidgetIn = (set.fidgets?.every ?? 0) * (0.2 + ((seed * 7) % 13) / 13), fidgetNo = seed % 5;
   // Two of a pack do not chew in step.
-  let pastime: Clip | null = null, doing: Doing | null = null, pastT = ((seed * 11) % 17) / 17, pastW = 0;
+  let blows = 0, pastime: Clip | null = null, doing: Doing | null = null, pastT = ((seed * 11) % 17) / 17, pastW = 0;
   let ready = 0, readyTarget = 0, air = 0, stunW = 0, stunOn = false;
   let flinchT = 9, flinchSide = 1, flinchBack = 1, flinchAmp = 1;
   let landV = 0, landX = 0, wasGrounded = true, lastVy = 0;
@@ -155,6 +158,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
       // Pure front or back hits still need some twist, or repeated blows look like a hinge.
       flinchSide = Math.abs(Math.sin(push)) > 0.35 ? Math.sign(Math.sin(push)) : -Math.sign(flinchSide);
     },
+    get blows() { return blows; },
     get footfalls() { return set.gait.hover ? 0 : gait.steps; },
     play(a, ms) {
       if (deadOn) return;
@@ -251,7 +255,9 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
         motor.breathe(pose, time, r);
         if (rideOn) sitting(pose, rideOn, time);
         if (pastime) {
-          pastT = (pastT + (dt * 1000) / pastime.dur) % 1; pastW = (1 - r) * (1 - gait.w);
+          const was = pastT, now = pastT + (dt * 1000) / pastime.dur;
+          for (const b of (doing && BEATS[doing]) || NO_BEATS) if ((was < b && now >= b) || now >= 1 + b) blows++;
+          pastT = now % 1; pastW = (1 - r) * (1 - gait.w);
           if (pastW > 0.01) applyClip(pastime, pastT, pastW, 1, pose);
         } else if (set.fidgets && !ridePose) {
           const calm = r < 0.05 && gait.w < 0.05 && !action && !castClip && !stunOn && !loadOn;

@@ -1,5 +1,5 @@
 import type { RegionId } from '../continent/api.ts';
-import { biomeAt, contRoadDistance, contRoads, regionAt } from '../continent/index.ts';
+import { biomeAt, contHeight, contRoadDistance, contRoads, regionAt } from '../continent/index.ts';
 import { ENEMIES, type EnemyId } from '../data/enemies.ts';
 import type { Structure, StructureKind } from '../frontier/layout.ts';
 import { FIND_LIST, findsNear } from '../finds/defs.ts';
@@ -12,7 +12,9 @@ import type { Piece, Want } from './draft.ts';
 import { dry, fits, surveyOf, unevenness, wants, type Spot } from './ground.ts';
 import { GROUNDS, homesOf, wished, type Ground, type GroundName } from './grounds.ts';
 import { growPlaces } from './grow.ts';
+import { calmer } from './cell.ts';
 import { grazes } from './open.ts';
+import { lookouts, sees, tallIn } from './landmarks.ts';
 import { edgeAt, reachIn, type Outline } from './outline.ts';
 import type { Clearing, Place, RealmSpawn } from './plan.ts';
 import { remainsFor } from './remains.ts';
@@ -131,7 +133,7 @@ export function fill(o: Site): void {
       if (!luck || rng() < 0.2 || !steady(p.x, p.z) || !o.freeOfWalls(p.x, p.z, 1.4) || !outOfTown(p.x, p.z, 14) || holdOn(p.x, p.z, 26) || findsNear(p.x, p.z, 34).length > 0 || spawns.some((s) => (s.x - p.x) ** 2 + (s.z - p.z) ** 2 < 22 ** 2) || o.people.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 28)) continue;
       let roll = rng() * luck; const pack = packs.find((k) => (roll -= k.share) <= 0) ?? packs[0]!;
       const who = pack.who.slice(0, 3);
-      o.stand(who, p, Math.max(o.levelIn(area!, pack.levels, rng), ...who.map((e) => ENEMIES[e]?.level ?? 0)), area as PlaceId, rng, rng() < (who.every(grazes) ? 0.85 : who.length === 1 ? 0.5 : 0.25));
+      o.stand(who, p, Math.max(o.levelIn(area!, pack.levels, rng), ...who.map((e) => ENEMIES[e]?.level ?? 0)), area as PlaceId, rng, rng() < (who.every(grazes) ? 0.85 : calmer(book, who.length === 1 ? 0.5 : 0.25)));
       room.add({ x: p.x, z: p.z, r: 8 });
     }
     return { ...middle, name, gates: (g.gates ?? [[0, 0]]).map(([x, z]) => at(x, z)), done: onRoad };
@@ -200,6 +202,28 @@ export function fill(o: Site): void {
 
   // ── The country between them ──
   const outside = (x: number, z: number, far: number): boolean => { for (const [id, p] of places) { const l = grown.get(id) ?? p.outline; if (Math.hypot(l.x - x, l.z - z) < l.r * 2.2 && reachIn(l, x, z) < 1 + far / l.r) return false; } return true; };
+  // First what one steers by: where most of the road that sees nothing yet would see it.
+  const marks = wished(book.draft.wild.landmarks ?? []);
+  if (marks.length) {
+    const stops = lookouts(region), others: Spot[] = [];
+    marks.forEach((name, i) => {
+      const tall = tallIn(region, o.structures), blind = stops.filter((s) => !tall.some((t) => sees(s.x, s.z, t)));
+      if (blind.length < 2) return;
+      const no = marks.slice(0, i).filter((w) => w === name).length, dice = mulberry32(hashString(`${region} mark ${name} ${no}`)), h = 15, tried: { x: number; z: number; n: number }[] = [];
+      for (let k = 0; k < 170; k++) {
+        const b = blind[Math.floor(dice() * blind.length)]!, a = dice() * Math.PI * 2, d = 45 + dice() * 190, x = b.x + Math.sin(a) * d, z = b.z + Math.cos(a) * d;
+        if (!steady(x, z) || !outOfTown(x, z, 40) || holdOn(x, z, 50) || !room.free(x, z, 14) || unevenness(x, z, 12) > 5) continue;
+        const t = { x, z, top: contHeight(x, z) + h, h, kind: name };
+        tried.push({ x, z, n: blind.filter((s) => Math.hypot(s.x - x, s.z - z) < 300 && sees(s.x, s.z, t)).length });
+      }
+      tried.sort((a, b) => b.n - a.n);
+      const best = tried.slice(0, 5).filter((t) => t.n > 0 && t.n >= tried[0]!.n * 0.6);
+      if (!best.length) return;
+      let turn = 0; const g = lay(`${region} mark`, name, no, [], others, (rng) => { const t = best[Math.floor(turn++ / 9) % best.length]!; return { x: t.x + (rng() - 0.5) * 16, z: t.z + (rng() - 0.5) * 16 }; }, null);
+      if (g) others.push(g);
+    });
+  }
+
   const wild = wished(book.draft.wild.grounds ?? []), points = surveyOf(region)?.points ?? [];
   if (wild.length && points.length) {
     const roads = roadsIn((x, z) => regionAt(x, z) === region && outside(x, z, 30)), way = roads.flat(), laid: Laid[] = [], others: Spot[] = [];
