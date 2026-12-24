@@ -121,7 +121,10 @@ function lay(plan: RegionPlan, id: string, hub: HubPlan, small: boolean): Townsc
   }
 
   // ── The square ──
-  const middle = MIDDLES.map((k) => there.find((s) => s.kind === k && near(s.x, s.z, 14))).find((s) => s) ?? null, wide = small ? 9 : 13;
+  // Something in the middle that this place has and no other, if nobody has put it there yet: every country has its own (client env/continent/realm.ts).
+  let marked = small || there.some((s) => s.kind === 'statue' && near(s.x, s.z, 20));
+  for (const [want, size] of [[2.4, 1], [1.95, 1], [1.6, 0.8]] as const) for (let i = 0; i < 130 && !marked; i++) { const a = i * 2.4, d = 1 + i * 0.14, x = square.x + Math.sin(a) * d, z = square.z + Math.cos(a) * d; if (room(x, z, 3) < want || unevenness(x, z, 1.5) > 0.7 || !dry(x, z)) continue; put('statue', x, z, Math.atan2(square.x - x, square.z - z), size); marked = true; }
+  const middle = MIDDLES.map((k) => [...there, ...out].find((s) => s.kind === k && near(s.x, s.z, 16))).find((s) => s) ?? null, wide = small ? 9 : 13;
   if (!small && !['desert', 'ash'].includes(culture.id)) for (let i = 0; i < 80; i++) { const a = i * 2.4 + rng() * 0.3, d = 5 + (i / 80) * (wide - 2), x = square.x + Math.sin(a) * d, z = square.z + Math.cos(a) * d; if (room(x, z, 4) < 3.7 || unevenness(x, z, 2.6) > 0.5) continue; put('tree_ring', x, z, rng() * 6); spots.push({ x, z, on: 'square', roll: rng() }); break; }
   if (middle) { const f = sizeOf(middle.kind, middle.s); for (let i = 0, k = 0; i < 12 && k < (small ? 2 : 3); i++) { const a = middle.yaw + (i * Math.PI) / 6 * 5, d = f.hx + 1.5, x = middle.x + Math.sin(a) * d, z = middle.z + Math.cos(a) * d; if (fits('bench', x, z, a, 0.45)) { put('bench', x, z, a); k++; } } }
   for (const s of there) {
