@@ -442,6 +442,8 @@ dice(1270);
 dice(1375);
 {
   const l = at(AREAS.lookout.x, AREAS.lookout.z);
+  // Between two alarms they are drilled, which is most of what happens up here.
+  l('training_dummy', -6.4, 5.6, NORTH); l('training_dummy', -3.4, 6.2, NORTH + 0.1); l('training_dummy', -0.4, 6.6, NORTH - 0.1); l('shield_rail', 2.6, 2.2, 0.25); l('weapon_rack', -9.4, 2.6, 0.5); l('war_table', 7, -5); l('cord_wood', 13.4, 2.4, 1.3); l('cord_wood', 4.4, 11.6, 0.3); l('barricade', -12.4, 5.6, 1.4);
   l('host_beacon', 9.5, 7, 0.4, 1.15); l('host_tower', -14, 9, 2.4); l('host_tower', 24, -6, -1.4); l('host_pavilion', 13, -11, facing(13, -11, 0, 0)); l('campfire', -1, -9.6); l('host_banner', 3, 7.5); l('host_banner', -6, -2); l('host_dump', 20, 2.6, 0.4); l('log_pile', 16.4, 11, 1.3); l('log_pile', 15.4, 5.4, 1.6); l('host_rack', 4, -14.4, 0.2);
   for (const [dx, dz, y] of [[-8, -13, 0.9], [-14, -8.6, 1.4], [-3, -18, 0.2], [22, -15, -1]] as const) l('host_tent', dx, dz, y);
   for (const [dx, dz, y] of [[-20, 1, WEST], [-19, -8, WEST + 0.3], [-21, 14, -1], [21, 14, 0.6], [27, 8, 1.2]] as const) l('host_stakes', dx, dz, y);
@@ -545,6 +547,8 @@ dice(2074);
   h('cottage', 14, 9, facing(14, 9, 2, -2)); h('campfire', 5.4, 2.2); h('haystack', 20.4, 3.4, 0.4, 0.9); h('log_pile', 9, 14.8, 0.2); h('barrels', 19.6, 12.8); h('bench', 8.6, 5.6, 0.9); h('well', 20, -4.6); h('cart', 28, 9, 2.2);
   // Three folds that share their walls, uphill one after the other, none of them round and none of them empty.
   along('fold_wall', [[-3, 10], [-18, 12], [-23, -3], [-20, -15], [-3, -18]], [2, 8], X, Z); along('fold_wall', [[-23, -3], [-40, -8], [-43, 14], [-18, 19]], [4, 13], X, Z); along('fold_wall', [[-20, -15], [-27, -32], [-4, -37], [3, -21]], [3, 7], X, Z);
+  // The gate of the fold is as old as the flock was: every ram they ever had is in it.
+  h('horn_arch', -12.4, 11.3, -3.01);
   h('hung_flock', -12.6, 4, 0.5); h('hung_flock', -14, -9.6, 1.9); h('hung_flock', -31, 4.4, 0.2); h('hung_flock', -14.6, -26.6, 0.9); h('hung_flock', 24.6, -13, 2.4);
   for (const [x, z] of [[-8.4, -12.6], [-19, -1], [-35.4, 9.6], [-9, -31], [-27.6, 0.4]] as const) h('cocoon', x, z, rng() * 6);
   h('web_wall', -17, 8.6, 0.1); h('web_wall', -4.6, -13.4, 2.1); h('web_wall', -37, -3, 1.4); h('web_wall', -20, -28, 0.3); h('bone_pile', -9, -2); h('bone_pile', -20, -23);
