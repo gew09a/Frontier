@@ -31,6 +31,7 @@ const FRUIT: Partial<Record<RegionId, readonly ScatterKind[]>> = { hollowdown: [
 const WILDLING: Partial<Record<RegionId, readonly ScatterKind[]>> = { hollowdown: ['birch', 'hawthorn'], sallowfen: ['willow', 'birch'], elderwood: ['birch', 'beech'], skerrow: ['hawthorn', 'rowan'], dawnreach: ['birch', 'hawthorn'], highmarch: ['rowan', 'larch'], amberveldt: ['drythorn'], jadewater: ['treefern', 'bamboo'], sunscar: ['drythorn', 'juniper'], frostmere: ['tundrabirch', 'spruce'], stormcrown: ['rowan', 'stormpine'], gloamwood: ['glowcap', 'gloamtree'], palewaste: ['snag'], cinderlands: ['burnttree'], wyrmspine: ['burnttree'], riven: ['deadtree'] };
 const GREEN: ReadonlySet<StructureKind> = new Set<StructureKind>(['garden', 'flower_bed', 'hedge', 'lavender']);
 const RUIN = /^(ruin_house|burnt_house|burnt_barn|chapel_ruin|broken_tower)$/, BARN = /^(barn|stables)$/, DWELLING = /^(cottage|longhouse|lodge|townhouse|fine_house|inn|harbour_house|stilt_house|stilt_hut|reed_hut|hide_hut|mud_house|root_house|mead_hall|yurt|smithy|watch_house)$/;
+const ROW = /^(hedge|fence|low_wall|wind_hurdle)$/;
 /** Metres from its door somebody has trodden a path to the next road. */
 const PATH_M = 26;
 
@@ -102,14 +103,15 @@ function pathFrom(o: Between, book: Book, door: Spot, step: Spot): void {
 
 // ── What is free ────────────────────────────────────────────────────────────────
 
-interface Book { /** `over`: this one it may grow over. */ free(s: Structure, gap: number, over?: Structure): boolean; open(x: number, z: number, r: number, road: number, over?: Structure): boolean; inside(x: number, z: number, spare: number, over?: Structure): boolean; add(s: Structure): void; tree(x: number, z: number, r: number): void; path(x: number, z: number): void }
+interface Book { /** `over`: this one it may grow over; and a piece of a hedge or a fence ends where the next one begins. */ free(s: Structure, gap: number, over?: Structure): boolean; open(x: number, z: number, r: number, road: number, over?: Structure): boolean; inside(x: number, z: number, spare: number, over?: Structure): boolean; add(s: Structure): void; tree(x: number, z: number, r: number): void; path(x: number, z: number): void }
 function roomFor(o: Between): Book {
   const G = 14, key = (i: number, k: number): number => (i + 2048) * 8192 + k + 2048, plates = new Map<number, ReturnType<typeof plateOf>[]>(), discs = new Map<number, Clearing[]>();
   const into = <T>(m: Map<number, T[]>, x: number, z: number, r: number, v: T): void => { for (let i = Math.floor((x - r) / G); i <= Math.floor((x + r) / G); i++) for (let k = Math.floor((z - r) / G); k <= Math.floor((z + r) / G); k++) { const l = m.get(key(i, k)); if (l) l.push(v); else m.set(key(i, k), [v]); } };
   const add = (s: Structure): void => { const p = plateOf(s); into(plates, p.cx, p.cz, p.r + 5, p); }, disc = (x: number, z: number, r: number): void => { into(discs, x, z, r + 6, { x, z, r }); };
   o.standing.forEach(add); for (const t of o.planted) disc(t.x, t.z, growthDef(t.kind).r * t.s + 0.3); for (const f of o.feet) disc(f.x, f.z, 1.3); for (const h of o.hearts) disc(h.x, h.z, 7); for (const s of o.spawns) for (const q of s.route ?? [s]) disc(q.x, q.z, 1.6);
   const hubs = [...o.places.values()].flatMap((p) => (p.hub ? [{ ...p.hub.square, r: p.hub.r + 9 }] : []));
-  const inside = (x: number, z: number, spare: number, over?: Structure): boolean => (plates.get(key(Math.floor(x / G), Math.floor(z / G))) ?? []).some((p) => { if (p.s === over) return false; const dx = x - p.cx, dz = z - p.cz; return Math.abs(dx * p.c - dz * p.n) < p.hx + spare && Math.abs(dx * p.n + dz * p.c) < p.hz + spare; });
+  let row: StructureKind | null = null;
+  const inside = (x: number, z: number, spare: number, over?: Structure): boolean => (plates.get(key(Math.floor(x / G), Math.floor(z / G))) ?? []).some((p) => { if (p.s === over || p.s.kind === row) return false; const dx = x - p.cx, dz = z - p.cz; return Math.abs(dx * p.c - dz * p.n) < p.hx + spare && Math.abs(dx * p.n + dz * p.c) < p.hz + spare; });
   const open = (x: number, z: number, r: number, road: number, over?: Structure): boolean => !inside(x, z, r, over) && !(discs.get(key(Math.floor(x / G), Math.floor(z / G))) ?? []).some((d) => (d.x - x) ** 2 + (d.z - z) ** 2 < (d.r + r) ** 2) && contRoadDistance(x, z) >= road && toLines(o.ways, x, z, 8) >= r * 0.5 + 1.7 && toLines(o.lanes, x, z, 8) >= r * 0.5 + 2.6
     && dry(x, z) && regionAt(x, z) === o.region && !holdOn(x, z, 14) && !hubs.some((h) => Math.hypot(h.x - x, h.z - z) < h.r) && !o.bare.some((b) => (b.x - x) ** 2 + (b.z - z) ** 2 < b.r * b.r) && findsNear(x, z, 9 + r).every((f) => f.kind === 'heart');
   return {
@@ -117,8 +119,9 @@ function roomFor(o: Between): Book {
     free(s, gap, over) {
       const p = plateOf(s); if (contSlope(s.x, s.z, 3) > 0.55) return false;
       const nx = Math.max(1, Math.ceil(p.hx)), nz = Math.max(1, Math.ceil(p.hz));
-      for (let i = -nx; i <= nx; i++) for (let k = -nz; k <= nz; k++) { const u = (i / nx) * p.hx, v = (k / nz) * p.hz; if (!open(p.cx + u * p.c + v * p.n, p.cz - u * p.n + v * p.c, gap, 0.9, over)) return false; }
-      return true;
+      row = ROW.test(s.kind) ? s.kind : null; let ok = true;
+      for (let i = -nx; i <= nx && ok; i++) for (let k = -nz; k <= nz && ok; k++) { const u = (i / nx) * p.hx, v = (k / nz) * p.hz; ok = open(p.cx + u * p.c + v * p.n, p.cz - u * p.n + v * p.c, gap, 0.9, over); }
+      row = null; return ok;
     },
   };
 }
