@@ -1,0 +1,54 @@
+import * as THREE from 'three';
+import { BOOKS, planOf, type BiomeId, type Land, type ScatterProp } from '@frontier/shared';
+import { createWorldMaterial } from '../../materials/index.ts';
+import { propGeometry } from '../kit/prop.ts';
+import { COMPANY_SIZE, SPECIES, createCompany, type Species } from '../vale/company.ts';
+import { MODELS } from '../vale/life.ts';
+
+/**
+ * Rabbits, gulls, frogs: Briarvale's small animals (vale/company.ts), and what the big land answers when they ask who
+ * lives here. For the eye only: the server knows nothing of them. A few dozen bodies at the most, one draw call.
+ */
+export interface Smalls { readonly mesh: THREE.BatchedMesh; update(dt: number, time: number, x: number, z: number): void; dispose(): void }
+
+const FIELD: readonly Species[] = ['rabbit', 'sparrow', 'crow', 'deer'], WOOD: readonly Species[] = ['squirrel', 'jay', 'deer', 'rabbit'], WET: readonly Species[] = ['frog', 'crow', 'jay'], SHORE: readonly Species[] = ['gull'], COLD: readonly Species[] = ['rabbit', 'crow', 'deer'], DRY: readonly Species[] = ['sparrow', 'rabbit', 'crow', 'deer'], BARE: readonly Species[] = ['crow'], TOWN: readonly Species[] = ['pigeon', 'hen', 'sparrow'], NONE: readonly Species[] = [];
+/** The likeliest first. On lava, ice and stormy rock nothing small dares to be. */
+const LIVES: Readonly<Record<BiomeId, readonly Species[]>> = {
+  meadow: FIELD, downs: FIELD, broadleaf: WOOD, oldgrowth: WOOD, marsh: WET, mangrove: WET, beach: SHORE, seacliff: SHORE, heath: FIELD,
+  alpine: COLD, conifer: WOOD, taiga: COLD, tundra: COLD, glacier: NONE, scree: BARE, snowpeak: NONE,
+  steppe: DRY, scrub: DRY, savanna: DRY, dunes: BARE, mesa: BARE, saltflat: SHORE, oasis: ['frog', 'sparrow', 'jay'], jungle: ['jay', 'frog', 'squirrel'],
+  gloam: BARE, blight: BARE, ashland: NONE, lavafield: NONE, stormrock: NONE, badlands: BARE, rift: NONE,
+};
+/** Wings and legs, as in vale/life.ts: how far out a corner is, and which leg it belongs to, stands in aFx. */
+const LIMBS = /* glsl */`
+if ( aFx.z > 1.5 ) {
+  float ph = uTime * 15.0 + batchingMatrix[3].x * 1.3 + batchingMatrix[3].z * 2.1;
+  transformed.y += abs( position.x ) * sin( ph ) * ( aFx.z - 1.0 );
+  transformed.x *= 1.0 - 0.22 * abs( sin( ph ) );
+} else if ( aFx.z < 0.0 ) {
+  bool other = aFx.z < -9.9;
+  float hip = -aFx.z - ( other ? 10.0 : 0.0 );
+  transformed.z += max( 0.0, hip - position.y ) * sin( uTime * 13.0 + ( other ? 3.1416 : 0.0 ) ) * 0.75;
+}
+`;
+const STEEP = 0.7, TREE = 0.5;
+
+export function createSmalls(land: Pick<Land, 'height' | 'biome' | 'road' | 'water'>, trees: (cx: number, cz: number) => readonly ScatterProp[], free: (x: number, z: number, r: number) => boolean): Smalls {
+  const names = [...new Set(Object.values(SPECIES).flatMap((k) => [k.still, k.low, k.moving]))] as (keyof typeof MODELS)[], geos = names.map((n) => propGeometry(MODELS[n]())), ids: Record<string, number> = {};
+  const mat = createWorldMaterial({ key: 'smalls', patch: (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `${LIMBS}\n#include <project_vertex>`); } });
+  const mesh = new THREE.BatchedMesh(COMPANY_SIZE, geos.reduce((n, g) => n + g.getAttribute('position').count, 0), geos.reduce((n, g) => n + g.index!.count, 0), mat);
+  mesh.name = 'smalls'; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.sortObjects = false;
+  geos.forEach((g, i) => { ids[names[i]!] = mesh.addGeometry(g); g.dispose(); });
+  let hubs: { x: number; z: number; r: number }[] | null = null;
+  const inTown = (x: number, z: number): boolean => (hubs ??= BOOKS.flatMap((b) => [...(planOf(b.id)?.places.values() ?? [])].flatMap((p) => (p.hub ? [{ ...p.hub.square, r: p.hub.r }] : [])))).some((h) => (h.x - x) ** 2 + (h.z - z) ** 2 < h.r * h.r);
+  const company = createCompany(mesh, ids, {
+    height: land.height,
+    who: (x, z) => (land.water(x, z) !== null ? NONE : inTown(x, z) ? TOWN : LIVES[land.biome(x, z)]),
+    clear(x, z, r) {
+      if (land.road(x, z) < 1.5 || !free(x, z, r) || land.water(x, z) !== null) return false;
+      if (Math.hypot(land.height(x + 1.5, z) - land.height(x - 1.5, z), land.height(x, z + 1.5) - land.height(x, z - 1.5)) > STEEP * 3) return false;
+      return trees(Math.floor(x / 64), Math.floor(z / 64)).every((t) => (t.x - x) ** 2 + (t.z - z) ** 2 > (t.r + r + TREE) ** 2);
+    },
+  });
+  return { mesh, update: (dt, time, x, z) => { company.update(dt, time, x, z); }, dispose() { mesh.dispose(); mat.dispose(); } };
+}

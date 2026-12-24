@@ -29,6 +29,7 @@ import { createFindSigns } from './finds/signs.ts';
 import { createRivers } from './rivers.ts';
 import { createTerrain, type Terrain } from './terrain.ts';
 import { createSkyline } from './war/skyline.ts';
+import { createSmalls } from './smalls.ts';
 import { createWays, type Yard } from './ways.ts';
 import { createWeather } from './weather.ts';
 import { createWoods, woodUniforms, type Woods } from './woods.ts';
@@ -78,6 +79,8 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
   const cells = createCells(models, land, labour, trees, () => fine), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null, dropFinds = land === theLand() ? showFinds() : null, signs = createFindSigns(high), skyline = createSkyline(high);
   object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object, signs.object, skyline.object);
+  const smalls = createSmalls(land, trees, built.free);
+  object.add(smalls.mesh);
   // One of everything that may only turn up later, never drawn: whoever gets the shaders ready finds it here, and nobody waits for a shader at the first river.
   const samples = new THREE.Group(), speck = new THREE.BufferGeometry();
   speck.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); samples.visible = false; samples.name = 'samples';
@@ -122,6 +125,9 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       // Grass is only worth it for somebody who is close to it.
       const low = 1 - Math.min(1, Math.max(0, (eye.y - land.height(eye.x, eye.z) - 26) / 22));
       if (low > 0) patch.update(eye.x, eye.z);
+      // From a griffon nobody sees a rabbit.
+      smalls.mesh.visible = low > 0;
+      if (low > 0) smalls.update(dt, timeSec, focus.x, focus.z);
       cover.update(eye.x, eye.z, low * fine.cover, fine.green);
       if (Math.hypot(focus.x - stood.x, focus.z - stood.z) > LEAP_M) { coming = self.settle(focus.clone(), eye.clone(), ROUND_M); arrived = 0; }
       stood.copy(focus);
@@ -163,7 +169,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       object.removeFromParent();
       if (!source.labour) labour.dispose();
       coming = null; self.setDetail!(2);
-      dropRealm?.(); dropFinds?.(); signs.dispose(); speck.dispose(); cover.dispose(); patch.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); skyline.dispose(); rivers.dispose(); bridges.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
+      dropRealm?.(); dropFinds?.(); smalls.dispose(); signs.dispose(); speck.dispose(); cover.dispose(); patch.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); skyline.dispose(); rivers.dispose(); bridges.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
     },
   };
   const spawn = new THREE.Vector3(zone.spawn.x, land.height(zone.spawn.x, zone.spawn.z), zone.spawn.z), first = self.settle(spawn, spawn.clone().setY(spawn.y + 4), ROUND_M);
