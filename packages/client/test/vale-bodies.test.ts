@@ -62,8 +62,8 @@ describe('everybody in Briarvale has a body of their own', () => {
     v.setDead(true); run(2.5);
     const box = new THREE.Vector3();
     v.object.updateMatrixWorld(true);
-    // A corpse lies on the ground: not in it, and not standing.
-    if (kind === 'enemy') { expect(v.getAnchor('chest', box).y, `${id} corpse`).toBeGreaterThan(-0.35 * v.radius); expect(box.y, `${id} corpse`).toBeLessThan(v.height * 0.62); }
+    // A corpse lies on the ground: not in it, and not standing. A straw man loses what is on his post, and the post stays.
+    if (kind === 'enemy' && !ENEMIES[id as EnemyId].still) { expect(v.getAnchor('chest', box).y, `${id} corpse`).toBeGreaterThan(-0.35 * v.radius); expect(box.y, `${id} corpse`).toBeLessThan(v.height * 0.62); }
     v.setDead(false); run(0.5);
   });
 });

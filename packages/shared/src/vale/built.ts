@@ -76,7 +76,7 @@ const NORTH = Math.PI, EAST = Math.PI / 2, WEST = -Math.PI / 2, SOUTH = 0;
   house('cottage', -39, 8, EAST); house('cottage', -37, 19); house('townhouse', -10.5, -35, EAST); house('cottage', -12, 39); house('cottage', 12, 40); house('townhouse', 9.5, -30, WEST); house('cottage', 10, -39, WEST);
   house('cottage', -25.5, 34.5); house('cottage', 32, 30.5); house('townhouse', 26, -32); house('cottage', -29, -33); house('cottage', -20, -36, SOUTH);
   // Warriors train by the east road, archers behind the inn.
-  for (const [x, z] of [[33, 9], [36.5, 11], [40, 9]] as const) t('training_dummy', x, z, NORTH);
+  // Their straw men can be hit, so they are no buildings: vale/straw.ts.
   t('weapon_rack', 31, 15, NORTH); row('fence', TOWN.x + 30, TOWN.z + 18, TOWN.x + 42, TOWN.z + 18);
   for (const z of [-20, -15.5, -11]) t('archery_butt', -42, z, EAST);
   t('weapon_rack', -31, -22, SOUTH);

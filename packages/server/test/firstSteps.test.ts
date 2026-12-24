@@ -41,7 +41,7 @@ describe.each(['warrior', 'mage', 'ranger'] as const)('the first five minutes of
     expect(s.p.level).toBe(2);
     expect(s.p.inv.bag.some((i) => i.rarity === 'uncommon')).toBe(true);
     a.run(12_000);
-    expect([...a.zone.enemies.values()].filter((e) => e.def.id === 'straw_man' && e.state !== 'dead')).toHaveLength(3);
+    expect([...a.zone.enemies.values()].filter((e) => e.def.id === 'straw_man' && e.state !== 'dead')).toHaveLength(VALE_STRAW.length);
   });
 });
 
