@@ -1,10 +1,12 @@
-import { CONTINENT, planOf, type ServerMsg } from '@frontier/shared';
+import { CONTINENT, SANDBOX, planOf, type ServerMsg } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
+import { createBot } from '../../../tests/bots/client.ts';
 import { createArena, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
 import { die } from '../src/sim/combat/death.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { castOf, extrasOf, runningPieces, tryPiece, type Run } from '../src/world/vale/pieces.ts';
 import { installRealLand } from '../src/world/land.ts';
+import { bootServer } from './helpers.ts';
 
 type Scene = Extract<ServerMsg, { t: 'scene' }>;
 const last = (s: SimPlayer): Scene | undefined => s.messages.filter((m): m is Scene => m.t === 'scene').at(-1);
@@ -103,4 +105,48 @@ describe('the prisoner of Wethercross', () => {
     expect(last(s)).toMatchObject({ end: 'bad' });
     expect([...a.zone.npcs.values()].filter((e) => e.name === 'The Prisoner')).toEqual([]);
   }, 240_000);
+});
+
+describe('the man with one boot', () => {
+  it('gets to Wethercross when somebody gets between them and him', () => {
+    const { a, s, run } = called('hue', 9), man = () => extrasOf(a.zone, run)[0]!, from = { ...man().move };
+    let struck = 0, held = false;
+    a.run(210_000, () => {
+      if (run.step < 0) return true;
+      const m = man(); if (!m) return true;
+      put(s, a, m.move.x + 1.4, m.move.z);
+      held ||= run.text.startsWith('They have him');
+      // Whoever lays hands on him gets something else to think about, and falls.
+      for (const e of castOf(a.zone, run)) if (e.state !== 'dead' && Math.hypot(e.move.x - m.move.x, e.move.z - m.move.z) < 1.8) { struck++; die(a.zone, e, s.p.id); }
+      return false;
+    });
+    expect(struck).toBeGreaterThanOrEqual(4);
+    expect(held).toBe(true);
+    expect(Math.hypot(s.p.move.x - from.x, s.p.move.z - from.z), 'he has come a long way').toBeGreaterThan(90);
+    expect(last(s)).toMatchObject({ title: 'One Short', end: 'good' });
+    expect([...a.zone.npcs.values()].filter((e) => e.name === 'A Man With One Boot')).toEqual([]);
+  }, 240_000);
+  it('is taken back when nobody does, and nobody is hit for standing aside', () => {
+    const { a, s } = called('hue', 9);
+    s.p.god = false; const hp = s.p.hp;
+    a.run(150_000);
+    expect(last(s)).toMatchObject({ end: 'bad' });
+    expect(s.p.hp).toBeGreaterThanOrEqual(hp * 0.99);
+    expect([...a.zone.npcs.values()].filter((e) => e.name === 'A Man With One Boot')).toEqual([]);
+  }, 240_000);
+});
+
+describe('over a real connection', () => {
+  // The simulation alone does not show it: what comes along has to be told to somebody, too.
+  it.each([['fourth', 'stone_cart', 1], ['goose', 'goose', 1], ['hue', 'folk_miner', 1], ['drove', 'sheep', 6]] as const)('%s is seen by whoever is there, and throws nobody out', async (name, body, n) => {
+    const s = await bootServer({ zones: [SANDBOX, CONTINENT], startZone: 'continent', devCommands: true });
+    try {
+      const b = await createBot({ url: s.url, joinTimeoutMs: 60_000 }), before = new Set(b.entities.keys());
+      b.send({ t: 'dev', cmd: { k: 'god', on: true } });
+      b.send({ t: 'dev', cmd: { k: 'event', name } });
+      await b.waitFor(`somebody of the ${name}`, () => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length >= n, 40_000);
+      expect(b.closed).toBeNull();
+      await b.close();
+    } finally { await s.close(); }
+  }, 120_000);
 });

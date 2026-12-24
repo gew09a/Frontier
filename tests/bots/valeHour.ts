@@ -386,11 +386,13 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (attackers().length > 0) { yield* fight(null); yield 'fight'; continue; }
       const run = runningPieces(zone)[0];
       // The two of Hollowdown: first whoever is after it, then hands on the cart, or round behind the flock.
-      if (run && ['piece:fourth', 'piece:drove', 'piece:goose'].includes(run.piece.id)) {
+      if (run && ['piece:fourth', 'piece:drove', 'piece:goose', 'piece:hue'].includes(run.piece.id)) {
         const foe = castOf(zone, run).filter((e) => e.state !== 'dead' && far(e) < 48).sort((x, y) => far(x) - far(y))[0];
         if (foe) { if (far(foe) > (classId === 'warrior' ? 2.8 : REACH[classId])) { s.input.yaw = Math.atan2(foe.move.x - p.move.x, foe.move.z - p.move.z); s.walkTo(foe.move.x, foe.move.z); yield 'walk'; } else { PLAY[classId](a, s, { target: () => foe }, PERSON); yield 'fight'; } continue; }
         const bird = extrasOf(zone, run).find((e) => e.name === 'The Prisoner');
         if (bird) { if (far(bird) > 1.2) { s.input.yaw = Math.atan2(bird.move.x - p.move.x, bird.move.z - p.move.z); s.walkTo(bird.move.x, bird.move.z); yield 'walk'; } else { s.halt(); yield 'work'; } continue; }
+        const runner = extrasOf(zone, run, 'runs')[0];
+        if (runner) { if (far(runner) > 3) { s.input.yaw = Math.atan2(runner.move.x - p.move.x, runner.move.z - p.move.z); s.walkTo(runner.move.x, runner.move.z); yield 'walk'; } else { s.halt(); yield 'walk'; } continue; }
         const cart = extrasOf(zone, run, 'cart')[0], flock = extrasOf(zone, run, 'out'), stand = run.piece.stand!, m = { x: flock.reduce((n, e) => n + e.move.x, 0) / (flock.length || 1), z: flock.reduce((n, e) => n + e.move.z, 0) / (flock.length || 1) }, d = dist(m, stand) || 1;
         const to = cart?.move ?? (flock.length ? { x: m.x + ((m.x - stand.x) / d) * 7, z: m.z + ((m.z - stand.z) / d) * 7 } : run.piece.at);
         if (dist(p.move, to) > (cart ? 2.6 : 2)) { s.input.yaw = Math.atan2(to.x - p.move.x, to.z - p.move.z); s.walkTo(to.x, to.z); yield 'walk'; } else { s.halt(); yield 'work'; }
