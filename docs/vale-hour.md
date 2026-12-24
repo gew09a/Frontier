@@ -58,8 +58,9 @@ Asked for by the owner on 24 December: levels go up quickly, most quests are for
 - What is two levels below somebody has no golden mark any more and is not brought up; it is still in the list of whoever asks (`isPast`). Pages of the bounds never grow old, and what they wait for falls away two levels later (`isNext`), so nobody is sent back.
 - The arrow goes to the nearest work first, and when there is none to whoever has the next page.
 - **One at a time.** From level 6 on, whoever stands in the open stands alone nine times out of ten; there are about 15 m from one to the next, pairs keep 27 m from everybody else, those with a name have 30 m of room, and scenes send their people one after the other (`PAIRS_APART_NORTH`, `NAMED_APART` in vale/wild.ts). Until 24 December one came to the north two levels above it, and two at once were no trouble; now one meets everybody at one's own level. How a single fight goes has not changed.
-- What a quest pays is a share of what the same work pays elsewhere, from level 5 on about half (`SHARE` in data/tales.ts): there are more than forty of them, and nobody is to be past a place before he gets there. What happens by itself pays by the same measure.
-- Somebody from before there was a book goes on from the furthest page he has done.
+- What a quest pays is a share of what the same work pays elsewhere, two thirds to four fifths from level 5 on, and a third for level 10 (`SHARE` in data/tales.ts): from six to nine a level takes 12 to 15 minutes, and nobody is to be past a place before he gets there. What happens by itself pays by the same measure.
+- Somebody from before there was a book goes on from the furthest page he has done, to a place that still has work for him. What has become too much for him waits in his log, and no arrow goes there. Whoever went to sleep where everybody is two levels above him by now wakes up at the nearest fire that is for him (`tests/integration/morning.test.ts`, with characters this morning's server has saved).
+- **What is read standing, and what is called after one.** The window holds one thought and its joke; what stands in the goal box below is not said above it. The rest is called after one, two breaths at most (`calls`, `cheers`; an empty line is a breath).
 
 ## Events
 

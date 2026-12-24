@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AREAS, BRIARVALE, CONTINENT, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
+  ABILITIES, AREAS, BRIARVALE, CONTINENT, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity } from '../../packages/server/src/sim/entities.ts';
@@ -252,7 +252,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     lies = true; out.deaths++; log(`        ${story()}`); { const by = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && far(e) < 14); log(`${clock(now())}  fell at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}, beside ${by.map((e) => `${e.def.id} ${e.level}${e.target === p.id ? '!' : ''}`).join(', ')}`); } news('event', 'died', false); s.halt(); yield* wait(6000, 'dead'); s.do({ t: 'respawn' }); yield* wait(1000, 'dead'); lies = p.state === 'dead'; }
   /** Whatever is better goes on; what the dead had on them is worth a look. */
   function* wear(): Step {
-    for (const item of [...p.inv.bag]) if (compare(p.inv.gear, item, classId).verdict === 'better') { s.do({ t: 'equip', uid: item.uid }); yield* stands(1500, 'clothes'); if (Object.values(p.inv.gear).some((g) => g?.uid === item.uid)) news('gear', `${item.name} (${item.rarity} ${item.slot} ${item.ilvl})`, false); }
+    // What he is not old enough for yet stays in the bag, and is not tried on every time he opens it.
+    for (const item of [...p.inv.bag]) if (!wearProblem(item, classId, p.level) && compare(p.inv.gear, item, classId).verdict === 'better') { s.do({ t: 'equip', uid: item.uid }); yield* stands(1500, 'clothes'); if (Object.values(p.inv.gear).some((g) => g?.uid === item.uid)) news('gear', `${item.name} (${item.rarity} ${item.slot} ${item.ilvl})`, false); }
   }
   let lastWalk = 0, bored = 0;
   /** Out of a room with a narrow door: along one of the longest lines on which nothing stands. Whoever has eyes sees the door; this one feels for it. */
