@@ -1,4 +1,4 @@
-import { AREAS, PEOPLE, PLACES, areaAt, isDungeon, type AreaId } from '@frontier/shared';
+import { AREAS, PEOPLE, PLACES, areaAt, brookAt, isDungeon, type AreaId } from '@frontier/shared';
 import type { GameContext } from '../contracts.ts';
 import { HUB_CALLS, createEar, type Call, type Ear } from './lands.ts';
 import type { Mixer, Playing } from './mixer.ts';
@@ -33,6 +33,8 @@ export function bedsAt(zone: string | null, x: number, z: number, out: Record<Be
   if (zone !== null && isDungeon(zone)) { for (const n of BEDS) out[n] = 0; return; }
   const vale = zone === 'briarvale';
   out.surf = out.stream = out.sand_wind = out.insects = 0;
+  // The Lark is heard before it is seen, and hardly beyond the next hedge.
+  if (vale) out.stream = 1.1 * clamp01((26 - brookAt(x, z).d) / 23) ** 1.6;
   const inn = vale ? clamp01(1 - Math.hypot(x - INN.x, z - INN.z) / HEARTH_M) : 0;
   out.hearth = inn ** 1.5 * 1.3;
   // By the fire the wind is something that happens to other people.

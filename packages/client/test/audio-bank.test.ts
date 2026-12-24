@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ABILITIES, AREAS, ENEMIES, ENEMY_ABILITIES, PEOPLE, REALM_ABILITIES, THINGS } from '@frontier/shared';
+import { BROOK, ABILITIES, AREAS, ENEMIES, ENEMY_ABILITIES, PEOPLE, REALM_ABILITIES, THINGS } from '@frontier/shared';
+import { wading } from '../src/audio/world.ts';
 import { BEDS, bedsAt, bedsOnLand, type BedName } from '../src/audio/ambience.ts';
 import { BANK, renderTake, SOUND_NAMES, soundDef, type SoundName } from '../src/audio/bank.ts';
 import { measure, type Measure } from '../src/audio/dsp.ts';
@@ -111,6 +112,12 @@ describe('the land', () => {
     expect(keep.cold_wind).toBeGreaterThan(fire.cold_wind * 2);
     expect(at('briarvale', AREAS.southwood.x, AREAS.southwood.z).tree_wind).toBeGreaterThan(0.8);
     expect(at('briarvale', AREAS.stillmere.x, AREAS.stillmere.z).lake_lap).toBeGreaterThan(0.8);
+  });
+
+  it('has a brook one hears before one sees it, and wet feet in it but not on its bridge', () => {
+    const p = BROOK[40]!, q = BROOK[41]!, l = Math.hypot(q.x - p.x, q.z - p.z), off = (m: number): number => at('briarvale', p.x - ((q.z - p.z) / l) * m, p.z + ((q.x - p.x) / l) * m).stream;
+    expect(off(0)).toBeGreaterThan(0.9); expect(off(12)).toBeLessThan(off(4)); expect(off(12)).toBeGreaterThan(0.1); expect(at('briarvale', AREAS.thornkeep.x, AREAS.thornkeep.z).stream).toBe(0);
+    expect(wading({ x: p.x, y: p.y - 0.5, z: p.z })).toBe(true); expect(wading({ x: p.x, y: p.y + 1, z: p.z })).toBe(false); expect(wading({ x: AREAS.larkwell.x, y: 5, z: AREAS.larkwell.z })).toBe(false);
   });
 
   it('leaves the volcano to the frontier', () => {
