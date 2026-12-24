@@ -316,7 +316,7 @@ dice(1039);
   for (const [x, z] of [[-1.5, -4], [7, 14.5], [-12, 8], [12, -20], [0, -40], [-9, 34]] as const) q('rubble', x, z, rng() * 6);
   q('crates', -9, -14.5); q('barrels', 17, 2.5); q('crates', 1.5, 50); q('barrels', -21, -30); q('host_crane', -12, 26, 0.6);
   // The first gallery: carts that were left where the lights went out, and the lights.
-  some('ore_cart', [[-263.4, 15.4, -1.05], [-280.6, 9.4, 0.5], [-286.6, 2.6, 0.1]]); some('rubble', [[-287.4, -1.6, 1, 1.3], [-279, 18.8, 0.4]]); some('candle_cluster', [[-260.8, 21.2], [-268, 10.6], [-273.6, 15.2], [-279.6, 10.2], [-288.6, 9.6], [-287.4, 18.6], [-281.6, 19], [-285.4, 2.6], [-290.4, 16.4]]); some('crates', [[-278.8, 7.4]]); some('f_ore', [[-291.2, 9.4, 0.4]]); some('burrow_hut', [[-282.4, 6.4, 0.6, 0.8]]);
+  some('ore_cart', [[-263.4, 15.4, -1.05], [-280.6, 9.4, 0.5], [-286.6, 2.6, 0.1]]); some('rubble', [[-287.4, -1.6, 1, 1.3], [-280.8, 17.2, 0.4]]); some('candle_cluster', [[-260.8, 21.2], [-268.4, 12.2], [-273.6, 14.8], [-279.6, 10.2], [-288.6, 9.6], [-287.4, 18.6], [-281.6, 19], [-285.4, 2.6], [-290.4, 16.4]]); some('crates', [[-282.4, 7.4]]); some('f_ore', [[-290, 11, 0.4]]); some('burrow_hut', [[-283.6, 19.4, 3, 0.8]]);
   // Where the watch keeps an eye on it, at the top of the ramp.
   const c = at(-176, 56); c('tent', -4, 8.5, 2.6); c('campfire', -1, 5.2); c('barricade', -8.5, -10.4, 1.25); c('crates', -8.4, 5); c('signpost', 5.4, 8.6);
   // Miners' row. Lamps in four windows out of nine.

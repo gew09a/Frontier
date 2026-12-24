@@ -25,10 +25,10 @@ export const DRESSING: readonly Dressing[] = [
   // Northwatch keeps the shields of those who held the wall, in the order in which they did not.
   ...([[2, -79.6], [-4, -79.8], [-15, -82], [21, -79.6], [-24, -90], [32, -84]] as const).map(([x, z], i) => hung('shields', x, z, i % 3)), on('shields', -16, -95, 2.6, 1),
   // Larkwell: lines across Gate Street and Cooper's Row, lanterns in the lime tree, signs and tubs along the fronts.
-  ...hang('bunting', [[0, -24.6, 0, 0], [0, -31.4, 0, 1], [-34.4, 0.2, Math.PI / 2, 1], [-27.2, 0.2, Math.PI / 2, 0]]), ...hang('washing', [[0, -37.4, 0, 0], [-39, 0.2, Math.PI / 2, 1]]), { kind: 'rosette', x: TOWN.x, z: TOWN.z, yaw: 0, s: 1 }, { kind: 'tree_lights', x: LIME.x, z: LIME.z, yaw: 0, s: 1 },
+  ...hang('bunting', [[0, -24.6, 0, 0], [0, -31.4, 0, 1], [-34.4, 0.2, Math.PI / 2, 1], [-27.2, 0.2, Math.PI / 2, 0]]), ...line('bunting', LIME.x - 0.6, LIME.z + 0.8, TOWN.x + 4.6, TOWN.z + 24.2, 0), ...line('bunting', LIME.x, LIME.z + 0.8, TOWN.x + 14.5, TOWN.z + 18.4, 1), ...line('bunting', LIME.x - 0.8, LIME.z - 0.4, TOWN.x + 3.4, TOWN.z - 1.6, 1), ...hang('washing', [[0, -37.4, 0, 0], [-39, 0.2, Math.PI / 2, 1]]), { kind: 'rosette', x: TOWN.x, z: TOWN.z, yaw: 0, s: 1 }, { kind: 'tree_lights', x: LIME.x, z: LIME.z, yaw: 0, s: 1 },
   ...hang('shop_sign', [[-6.0, -20.9, E, 0], [-6.0, -30.2, E, 1], [6.0, -26.6, -E, 2], [6.0, -35.9, -E, 3], [-31, 5.95, Math.PI, 1], [-29.6, -5.35, 0, 2]]),
   ...hang('planter', [[-5.6, -23.9, 0, 0], [-5.6, -27, 1, 1], [5.65, -30, 2, 2], [5.65, -24.2, 0, 0], [-5.6, -35.7, 0, 2], [5.65, -33, 0, 1], [-3.9, 23.6, 0, 0], [3.9, 23.6, 0, 1], [-36.6, 5.4, 0, 1]]),
-  ...hang('ivy', [[-4.1, 23.94, Math.PI, 0], [4.2, 23.94, Math.PI, 1], [-6.02, -33, E, 1], [6.02, -29.9, -E, 0], [-36.4, -5.36, 0, 0]]),
+  ...hang('ivy', [[-4.1, 23.94, Math.PI, 0], [4.2, 23.94, Math.PI, 1], [-6.02, -33, E, 1], [6.02, -29.9, -E, 0], [-36.4, -5.36, 0, 0], [-18.82, -3.9, -E, 0], [-18.82, 3.9, -E, 1], [-15.98, 3.9, E, 0], [28.6, 12.6, 0, 1]].slice(0, 8) as [number, number, number, number][]),
   // The first gallery of the Candlepit, and what it leads to.
   ...tunnel(), { kind: 'gallery_vault', x: GALLERY.chamber.x, z: GALLERY.chamber.z, yaw: 0, s: 1 },
   { kind: 'tree_lights', x: -141.6, z: 196, yaw: 1, s: 0.9 },
@@ -41,6 +41,8 @@ function tunnel(): Dressing[] {
   for (const line of [way.slice(0, 2), way.slice(1), drift]) for (let i = 0; i + 1 < line.length; i++) { const [ax, az] = line[i]!, [bx, bz] = line[i + 1]!, len = Math.hypot(bx - ax, bz - az), n = Math.round(len / 2.9); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; if (Math.hypot(x - c.x, z - c.z) > c.r + 0.6) out.push({ kind: 'gallery_frame', x, z, yaw: Math.atan2(bx - ax, bz - az), s: line === drift ? 0.86 : 1, look: out.length }); } }
   return out;
 }
+/** A line from one point to another; it hangs as much higher as it is longer. */
+function line(kind: KitId, ax: number, az: number, bx: number, bz: number, look: number): Dressing[] { return [{ kind, x: (ax + bx) / 2, z: (az + bz) / 2, yaw: Math.atan2(-(bz - az), bx - ax), s: Math.hypot(bx - ax, bz - az) / 12.4, look }]; }
 /** Offsets from the fountain. */
 function hang(kind: KitId, spots: readonly (readonly [dx: number, dz: number, yaw: number, look: number])[]): Dressing[] { return spots.map(([dx, dz, yaw, look]) => ({ kind, x: TOWN.x + dx, z: TOWN.z + dz, yaw, s: 1, look })); }
 /** Hung on the inside of a wall: the piece nearest to a point, on the side of that point. */

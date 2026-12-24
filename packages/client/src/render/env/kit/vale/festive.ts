@@ -70,7 +70,7 @@ export function tavernTable(v: number, d: Detail): Prop {
 /** Paving laid in a pattern round the fountain: three rings of pale and dark slabs, and eight rays. It is said to be a map. Nobody says of what. */
 export function rosette(_v: number, d: Detail): Prop {
   const r = mulberry32(88), pale: Poly[] = [], dark: Poly[] = [];
-  const slab = (a0: number, a1: number, q0: number, q1: number, into: Poly[]): void => { const g = 0.035, y = 0.035 + r() * 0.012, at = (a: number, q: number, up: number): V3 => [Math.sin(a) * q, up, Math.cos(a) * q], m = g / q0; into.push({ p: [...at(a0 + m, q0 + g, y), ...at(a1 - m, q0 + g, y), ...at(a1 - m, q1 - g, y), ...at(a0 + m, q1 - g, y)], f: [0, 1, 2, 0, 2, 3], g: [0, 0] }); };
+  const slab = (a0: number, a1: number, q0: number, q1: number, into: Poly[]): void => { const g = 0.035, y = 0.055 + r() * 0.012, at = (a: number, q: number, up: number): V3 => [Math.sin(a) * q, up, Math.cos(a) * q], m = g / q0; into.push({ p: [...at(a0 + m, q0 + g, y), ...at(a1 - m, q0 + g, y), ...at(a1 - m, q1 - g, y), ...at(a0 + m, q1 - g, y)], f: [0, 2, 1, 0, 3, 2], g: [0, 0] }); };
   const ring = (q0: number, q1: number, n: number, turn: number, into: (i: number) => Poly[]): void => { for (let i = 0; i < n; i++) slab(((i + turn) / n) * TAU, ((i + turn + 1) / n) * TAU, q0, q1, into(i)); };
   ring(3.0, 3.7, d ? 16 : 26, 0, () => pale); ring(3.7, 4.05, d ? 16 : 40, 0.5, () => dark);
   for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, long = i % 2 ? 7.4 : 9.2; for (let q = 4.05, k = 0; q < long; q += 0.86, k++) { const w = (0.62 * (1 - (q - 4.05) / (long - 3.2))) / q; slab(a - w, a, q, Math.min(long, q + 0.84), k % 2 ? pale : dark); slab(a, a + w, q, Math.min(long, q + 0.84), k % 2 ? dark : pale); } }
