@@ -18,4 +18,4 @@ export const TOWN_FOOTPRINTS: Readonly<Record<TownStructureKind, Footprint>> = {
   gable_house: { k: 'box', hx: 2.4, hz: 4.3, h: 9 }, byre: { k: 'box', hx: 3.1, hz: 2, h: 4.4 }, tithe_barn: { k: 'box', hx: 7, hz: 3.9, h: 8 }, tolbooth: { k: 'gate', open: 3.45, hx: 4.2, hz: 2.8, h: 10 },
 };
 /** Half the width and depth of what one can step over, for whoever has to find room for it. */
-export const LOW: Readonly<Partial<Record<string, readonly [number, number]>>> = { veg_bed: [1.8, 0.65], flower_border: [1.2, 0.38], wash_line: [1.9, 0.3], garden: [2.65, 1.55], flower_bed: [1.15, 1.15], terrace_step: [0.8, 0.5], field: [5.5, 4.5], alley_arch: [1.2, 0.3], garden_bush: [0.7, 0.7], corn: [2, 1.25], herb_patch: [1.25, 0.8], pond: [5, 4.2], rowboat: [1, 2.2], dock: [1.4, 5] };
+export const LOW: Readonly<Partial<Record<string, readonly [number, number]>>> = { veg_bed: [1.8, 0.65], flower_border: [1.2, 0.38], wash_line: [1.9, 0.3], garden: [2.65, 1.55], flower_bed: [1.15, 1.15], terrace_step: [0.8, 0.5], field: [5.5, 4.5], alley_arch: [1.2, 0.3], garden_bush: [0.7, 0.7], corn: [1.95, 1.2], herb_patch: [1.25, 0.8], pond: [5, 4.2], rowboat: [1, 2.2], dock: [1.4, 5] };

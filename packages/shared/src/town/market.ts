@@ -1,53 +1,80 @@
 import type { StructureKind } from '../frontier/layout.ts';
 import type { Rng } from '../rng.ts';
 import type { Ground } from './furnish.ts';
-import { from, type Pt } from './shape.ts';
+import { far, from, mix, type Pt } from './shape.ts';
 import type { Door, Market, TownInput } from './types.ts';
 
 /**
- * The market place has an order: what the town is proud of stands in the middle, on the side of the street; the stalls stand
- * back to back in rows with room for two baskets between them; in the corners trees grow out of rings of stone; the well is
- * where the houses are, for those who live there. Posts keep the carts out.
+ * Where people stand together. On the green of a village lies what everybody needs and nobody owns: the pond, the well, the
+ * oven, the stocks, the great tree, and between them the paths that feet have made. On the market of a town the same things
+ * have turned to stone: the hall on its pillars at the wide end, with the scales under it, the cross where one swears, and the
+ * stalls in a row where the wedge is narrow, because that way everybody has to come past.
  */
-const STALLS: readonly number[] = [0, 0, 0, 0, 2, 5, 8, 12];
+const STALLS: readonly number[] = [0, 0, 0, 0, 1, 5, 8, 11];
 /** What may stand on it, whatever is wanted elsewhere. */
-export const ON_MARKET: ReadonlySet<StructureKind> = new Set<StructureKind>(['fountain', 'well', 'statue', 'notice_board', 'market', 'campfire', 'banner', 'gibbet', 'waystone']);
+export const ON_MARKET: ReadonlySet<StructureKind> = new Set<StructureKind>(['fountain', 'well', 'statue', 'notice_board', 'market', 'campfire', 'banner', 'gibbet', 'waystone', 'market_cross', 'tolbooth']);
 export interface MarketSpots { wake: Door; stone: Door; chest: Door }
-
-export function setMarket(g: Ground, m: Market, o: TownInput, wanted: readonly StructureKind[], r: Rng): MarketSpots {
-  const at = (u: number, v: number): Pt => from(m, u, v), { hx, hz, yaw } = m, big = o.stage >= 5, side = r() < 0.5 ? 1 : -1, seed = (): number => Math.floor(r() * 1e8), has = (k: StructureKind): boolean => wanted.includes(k);
-  const put = (k: StructureKind, u: number, v: number, turn = 0, opt: Parameters<Ground['put']>[4] = {}): boolean => { const p = at(u, v); return g.put(k, p.x, p.z, yaw + turn, { seed: seed(), ...opt }) !== null; };
-  const door = (k: string, u: number, v: number, turn: number): void => { g.door(k, { ...at(u, v), yaw: yaw + turn }); };
-  // The way in from the street stays open, and so does the middle aisle.
-  const spots: MarketSpots = { stone: { ...at(-side * (hx - 3.2), hz - 2.8), yaw: yaw + side * 0.9 }, wake: { ...at(-side * (hx - 6.6), hz - 5.4), yaw }, chest: { ...at(side * (hx - 1.6), -hz + 3), yaw: yaw - side * 1.57 } };
-  g.keep(spots.stone.x, spots.stone.z, 1.9); g.keep(spots.wake.x, spots.wake.z, 1.3);
-  // ── What the place is proud of, and the water ──
-  const proud: StructureKind | null = has('statue') ? 'statue' : has('fountain') ? 'fountain' : has('campfire') ? 'campfire' : has('well') ? 'well' : null, pu = big ? -side * hx * 0.22 : 0, pv = big ? hz * 0.12 : 0;
-  if (proud) { put(proud, pu, pv, 0, { large: true, any: true }); door(proud, pu + 2.6, pv + 1, 0); g.keep(at(pu, pv).x, at(pu, pv).z, proud === 'fountain' ? 3.6 : 2.9); }
-  const water: StructureKind | null = has('fountain') && proud !== 'fountain' ? 'fountain' : has('well') && proud !== 'well' ? 'well' : null;
-  if (water) { const u = -side * (hx - 5), v = -hz + 4.6; if (put(water, u, v, 0, { large: true, gap: 0.4 })) { door(water, u + side * 2.2, v + 1.2, 0); put('trough', u + side * 0.2, v - 2.4, 0, { gap: 0.2 }); } }
-  // ── Trees in their rings, each with somewhere to sit ──
-  const rings: [number, number][] = big ? [[side * (hx - 4), hz - 4], [-side * (hx - 11.5), -hz + 4]] : [[side * (hx - 3.6), -hz + 3.4]];
-  for (const [u, v] of rings) if (put('tree_ring', u, v, r() * 6, { gap: 0.6 })) { const p = at(u, v); g.trees.push({ ...p, on: 'square', roll: r() }); for (const a of [0, Math.PI]) { const b = from({ ...p, yaw: yaw + a + 0.4 }, 0, 3.1); g.put('stone_bench', b.x, b.z, yaw + a + 0.4, { gap: 0.05 }); } }
-  // ── Stalls: rows across the place, back to back, aisles between them ──
-  const n = Math.max(STALLS[o.stage]!, wanted.filter((k) => k === 'market').length); let stood = 0;
-  for (const [v, turn] of [[-hz * 0.34 + 1.35, 0], [-hz * 0.34 - 1.35, Math.PI], [hz * 0.5, Math.PI], [-hz * 0.34 - 6.6, 0]] as const) for (let k = 0; k < 5 && stood < n; k++) {
-    const u = side * (hx - 3.4 - k * 4.5); if (Math.abs(u) > hx - 2.4 || (u * side < -hx * 0.05 && big) || Math.abs(v) > hz - 2) continue;
-    if (!put('market', u, v, turn, { large: true, gap: 0.5 })) continue;
-    stood++; const out = turn ? -1 : 1; door('market', u, v + out * 2.3, turn);
-    if (r() < 0.75) put('produce', u + 1.2 * (r() < 0.5 ? 1 : -1), v + out * 1.75, turn, { gap: 0 });
-    if (k % 2 === 0) put(r() < 0.5 ? 'crates' : r() < 0.5 ? 'barrels' : 'sack_heap', u + side * 2.75, v - out * 0.3, 0, { gap: 0.05 });
-  }
-  // ── The board where everybody comes past, a cart, somewhere to sit ──
-  if (has('notice_board')) for (const [u, v, turn] of [[-side * (hx * 0.36), hz - 1.4, Math.PI], [side * (hx * 0.3), hz - 1.4, Math.PI], [0, hz - 1.2, 0]] as const) if (put('notice_board', u, v, turn, { large: true, gap: 0.3 })) { door('notice_board', u, v - 1.7, Math.PI); break; }
-  if (has('banner')) { put('banner', pu + 3.2, pv + 1.4, 0, { large: true }); put('banner', pu - 3.2, pv + 1.4, 0, { large: true }); }
-  if (has('gibbet')) { put('gibbet', side * hx * 0.1, -hz + 2.4, 0, { large: true, gap: 0.5 }); }
-  if (big) { put('cart', side * (hx * 0.12), -hz * 0.55, 0.5, { gap: 0.3 }); put('hand_cart', -side * hx * 0.45, -hz * 0.1, 1.2, { gap: 0.3 }); for (const [u, v, t] of [[pu, pv - 3.6, Math.PI], [pu - 3.8, pv, -Math.PI / 2], [pu + 3.8, pv, Math.PI / 2]] as const) put('stone_bench', u, v, t, { gap: 0.2 }); }
-  // ── Light in the corners, posts along the street ──
-  if (big) { for (const u of [-hx + 1, hx - 1]) for (const v of [-hz + 1.2, hz - 1.1]) put('lamp_post', u, v, 0, { large: true, gap: 0.1 }); for (let u = -hx + 1.6; u < hx - 1; u += 2.35) if (Math.abs(u) > 2.4) put('bollard', u, hz - 0.35, 0, { gap: 0 }); }
-  return spots;
+/** So far from its narrow end to the wide one (0..1), and so far from the street to the back (0..1). */
+type Over = (t: number, f: number) => Pt;
+function over(m: Market): Over {
+  const n = (m.green ? m.rim.length : m.rim.length - 2) / 2, front = m.rim.slice(0, n + 1), back = m.green ? [front[0]!, ...m.rim.slice(n + 1).reverse(), front[n]!] : m.rim.slice(n + 1).reverse(), flip = far(front[0]!, back[0]!) > far(front[n]!, back[n]!);
+  const on = (l: readonly Pt[], t: number): Pt => { const k = Math.max(0, Math.min(n - 1e-6, t * n)), i = Math.floor(k); return mix(l[i]!, l[i + 1]!, k - i); };
+  return (t, f) => { const u = flip ? 1 - t : t; return mix(on(front, u), on(back, u), f); };
 }
 
+export function setMarket(g: Ground, m: Market, o: TownInput, wanted: readonly StructureKind[], r: Rng): MarketSpots {
+  const at = over(m), { yaw } = m, seed = (): number => Math.floor(r() * 1e8), has = (k: StructureKind): boolean => wanted.includes(k);
+  const put = (k: StructureKind, t: number, f: number, turn = 0, opt: Parameters<Ground['put']>[4] = {}): Pt | null => { const p = at(t, f); return g.put(k, p.x, p.z, yaw + turn, { seed: seed(), ...opt }) ? p : null; };
+  /** The first of several places where there is room. */
+  const first = (k: StructureKind, spots: readonly (readonly [number, number])[], turn = 0, opt: Parameters<Ground['put']>[4] = {}): Pt | null => { for (const [t, f] of spots) { const p = put(k, t, f, turn, opt); if (p) return p; } return null; };
+  const door = (k: string, p: Pt, out: number, turn: number): void => { g.door(k, { ...from({ ...p, yaw: yaw + turn }, 0, out), yaw: yaw + turn }); };
+  const spot = (t: number, f: number, turn = 0): Door => ({ ...at(t, f), yaw: yaw + turn });
+  const spots: MarketSpots = m.green ? { stone: spot(0.16, 0.3, 0.4), wake: spot(0.24, 0.42), chest: spot(0.5, 0.92, Math.PI) } : { stone: spot(0.95, 0.24, -0.6), wake: spot(0.88, 0.32), chest: spot(0.97, 0.7, 1.2) };
+  g.keep(spots.stone.x, spots.stone.z, 1.9); g.keep(spots.wake.x, spots.wake.z, 1.3);
+  const large = { large: true, any: true } as const, worn = (a: Pt, b: Pt, half = 0.5): void => { const l = far(a, b); if (l < 2) return; const k = (r() - 0.5) * 0.3, c = mix(a, b, 0.5); g.paths.push({ points: [a, { x: c.x + (b.z - a.z) * k, z: c.z - (b.x - a.x) * k }, b], half, laid: false }); };
+
+  if (m.green) {
+    // ── A green ──
+    const s = Math.min(1, m.hz / 9), pond = put('pond', 0.7, 0.56, r() * 6, { s: 0.94 * s, any: true }); if (pond) g.block({ ...pond, yaw, hx: 4.6 * s, hz: 3.6 * s });
+    const fire = has('campfire') ? put('campfire', 0.36, 0.46, 0, large) : null; if (fire) { door('campfire', fire, 1.8, 0); g.keep(fire.x, fire.z, 1.7); g.patches.push({ ...fire, yaw, hx: 2.3, hz: 2.2, of: 'mud' }); }
+    const well = has('well') || !fire ? first('well', [[0.3, 0.5], [0.24, 0.55], [0.44, 0.4]], 0, { large: true, gap: 0.6 }) : null; if (well) { door('well', well, 1.9, 0.5); g.patches.push({ ...well, yaw: yaw + 0.4, hx: 2.5, hz: 2.3, of: 'yard' }); const c = from({ ...well, yaw }, 2.5, -0.6); g.put('trough', c.x, c.z, yaw + 1.3, { seed: seed(), gap: 0.1 }); }
+    for (const [k, t, f] of [['statue', 0.46, 0.4], ['fountain', 0.46, 0.4], ['market_cross', 0.47, 0.34]] as const) if (has(k)) { const p = put(k, t, f, 0, { large: true, gap: 0.3 }); if (p) door(k, p, 2.4, 0); }
+    // The great tree has been there longer than any of them; under it one sits and waits.
+    { const p = at(0.46, 0.76); if (g.tree(p.x, p.z, 'square', 0.97, 1.3)) for (const a of [0.2, 2.4, 4.4]) { const b = from({ ...p, yaw: yaw + a }, 0, 1.75); g.put('bench', b.x, b.z, yaw + a, { gap: 0 }); } }
+    const oven = o.stage >= 3 ? first('bread_oven', [[0.16, 0.72], [0.22, 0.8], [0.86, 0.74]], Math.PI * 0.12, { gap: 0.4 }) : null; if (oven) { const c = from({ ...oven, yaw }, 2.2, -0.4); g.put('log_pile', c.x, c.z, yaw + 1.4, { seed: seed(), gap: 0.05 }); g.patches.push({ ...from({ ...oven, yaw }, 0, 1.4), yaw, hx: 2, hz: 1.6, of: 'mud' }); }
+    if (has('notice_board')) { const p = first('notice_board', [[0.52, 0.12], [0.42, 0.14], [0.6, 0.16]], 0, { large: true, gap: 0.2 }); if (p) door('notice_board', p, 1.6, 0); }
+    if (o.stage >= 4) { first('stocks', [[0.57, 0.24], [0.4, 0.2], [0.3, 0.2]], 0.3, { gap: 0.3 });
+      // Whoever's cow has been in the corn finds her here in the evening, and pays.
+      const c = { ...at(0.9, 0.42), yaw: yaw + 0.25 }, q = 2.3; if (g.room(c.x, c.z, 2.4)) { for (const [u, v, u1, v1] of [[-q, -q, q, -q], [q, -q, q, q], [-q, q, -q, -q], [q, q, 0.4, q]] as const) g.run('wattle', from(c, u, v), from(c, u1, v1), seed() % 1000); g.patches.push({ ...c, hx: q, hz: q, of: 'mud' }); const t = from(c, 1.1, -1.4); g.put('trough', t.x, t.z, c.yaw, { s: 0.7, gap: 0 }); } }
+    const n = Math.max(STALLS[o.stage]!, wanted.filter((k) => k === 'market').length); for (let i = 0; i < n; i++) { const p = first('market', [[0.4 + i * 0.13, 0.16], [0.25 + i * 0.13, 0.2]], 0, { large: true, gap: 0.3 }); if (p) door('market', p, 2.2, 0); }
+    // By use, not by plan: from the lane to the well, from the well to the oven, and across the corner because it is shorter.
+    const inn = at(0.12, 0.05), mid = well ?? fire ?? at(0.4, 0.5); worn(at(0.36, -0.1), mid); if (oven) worn(mid, from({ ...oven, yaw }, 0, 2)); worn(inn, at(0.52, 1.02), 0.42); worn(at(0.54, -0.05), mid, 0.36);
+    return spots;
+  }
+  // ── A market ──
+  const deep = (t: number): number => far(at(t, 0), at(t, 1));
+  // The hall at the wide end, with room for a wagon on every side of it.
+  const hall = o.stage >= 5 ? first('tolbooth', [[0.8, 0.52], [0.76, 0.54], [0.84, 0.5]], 0, { gap: 0.4, large: true }) : null; if (hall) { door('tolbooth', hall, 4, 0); g.block({ ...hall, yaw, hx: 4.2, hz: 2.8 }); }
+  const proud: StructureKind = has('statue') ? 'statue' : has('fountain') ? 'fountain' : 'market_cross', cross = first(proud, [[0.58, 0.5], [0.56, 0.52]], 0, { large: true, gap: 0.2 }); if (cross) { door(proud, cross, 2.7, 0); g.keep(cross.x, cross.z, 2.7); }
+  if (proud !== 'market_cross') { const c = first('market_cross', [[0.36, 0.46], [0.4, 0.45]], 0, { gap: 0.2 }); if (c) g.keep(c.x, c.z, 2.6); }
+  const water: StructureKind | null = has('well') ? 'well' : has('fountain') && proud !== 'fountain' ? 'fountain' : has('campfire') ? 'campfire' : null;
+  if (water) { const p = first(water, [[0.67, 0.8], [0.7, 0.2], [0.94, 0.78], [0.66, 0.2]], 0, { large: true, gap: 0.6 }); if (p) { door(water, p, 2, 0); const c = from({ ...p, yaw }, -2.6, 0.2); g.put('trough', c.x, c.z, yaw + 1.5, { seed: seed(), gap: 0.1 }); } }
+  // One row where the wedge narrows, back to the houses, another across from it as soon as there is room for two and a cart.
+  const n = Math.max(STALLS[o.stage]!, wanted.filter((k) => k === 'market').length); let stood = 0; const long = m.hx * 2;
+  for (const row of [0, 1, 2]) for (let t = 0.24; t < 0.98 && stood < n; t += 4.7 / long) {
+    const d = deep(t); if (d < (row === 0 ? 6 : row === 1 ? 11 : 12)) continue;
+    const f = row === 0 ? 1 - 3.3 / d : row === 1 ? 1.4 / d : 0.5, turn = row === 1 ? Math.PI : 0, p = put('market', t, f, turn + (r() - 0.5) * 0.16, { large: true, gap: 0.35 }); if (!p) continue;
+    stood++; door('market', p, 2.2, turn); const c = from({ ...p, yaw: yaw + turn }, (r() < 0.5 ? 1 : -1) * 1.2, 1.75), e = from({ ...p, yaw: yaw + turn }, 2.6, -0.5); if (r() < 0.8) g.put('produce', c.x, c.z, yaw + turn, { seed: seed(), gap: 0 }); g.put((['crates', 'barrels', 'sack_heap'] as const)[stood % 3]!, e.x, e.z, r() * 6, { seed: seed(), gap: 0.05 });
+  }
+  if (has('notice_board')) { const p = first('notice_board', [[0.68, 0.16], [0.62, 0.14], [0.5, 0.14], [0.9, 0.12]], 0, { large: true, gap: 0.3 }); if (p) door('notice_board', p, 1.7, 0); }
+  if (o.stage >= 5) first('stocks', [[0.69, 0.4], [0.7, 0.62], [0.5, 0.75]], 0.2, { gap: 0.3 });
+  if (has('banner')) for (const t of [0.71, 0.89]) put('banner', t, 0.2, 0, { large: true });
+  if (has('gibbet')) first('gibbet', [[0.3, 0.7], [0.92, 0.8]], 0, { large: true, gap: 0.5 });
+  { const p = at(0.955, 0.52); g.tree(p.x, p.z, 'square', 0.6, 1); } first('cart', [[0.46, 0.7], [0.5, 0.25], [0.62, 0.3]], 1.1, { gap: 0.3 }); first('hand_cart', [[0.3, 0.3], [0.44, 0.3]], 2, { gap: 0.3 }); for (const [t, f] of [[0.52, 0.86], [0.74, 0.88], [0.9, 0.84]] as const) put(r() < 0.5 ? 'barrels' : 'crates', t, f, r() * 6, { gap: 0.3 });
+  // Light where the watch stands, and where the wedge begins.
+  if (o.stage >= 5) { put('lamp_post', 0.71, 0.2, 0, { large: true, gap: 0.1 }); put('lamp_post', 0.3, 0.18, 0, { large: true, gap: 0.1 }); }
+  return spots;
+}
 /** Before there are streets: a fire, tents round it with their backs to the wind, what people have brought with them, and one track that goes past. */
 export function setCamp(g: Ground, o: TownInput, r: Rng): MarketSpots {
   const mid = { x: o.x, z: o.z, yaw: o.yaw }, at = (a: number, d: number): Pt => ({ x: o.x + Math.sin(a) * d, z: o.z + Math.cos(a) * d }), seed = (): number => Math.floor(r() * 1e8), tents = o.stage === 1 ? 2 : 6, wind = r() * 6.28;

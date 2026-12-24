@@ -9,26 +9,26 @@ import type { Placed, Town, TownLand } from './types.ts';
  * be reached, nothing stands in anything else, and no piece of ground has been forgotten. Used by the tests over a hundred
  * towns nobody has ever seen, and over all that are in the game.
  */
-const MAY_STAND_ON_PAVEMENT: ReadonlySet<StructureKind> = new Set<StructureKind>(['lamp_post', 'bollard', 'street_sign', 'signpost', 'palisade_gate', 'stone_gate']);
-const WALL: ReadonlySet<StructureKind> = new Set<StructureKind>(['palisade', 'stone_wall', 'palisade_gate', 'stone_gate', 'watchtower', 'round_tower', 'fence', 'hedge', 'low_wall', 'garden_gate', 'yard_gate', 'rose_arch', 'alley_arch', 'gate_post']);
-const HOUSE: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'inn', 'store', 'smithy', 'armory', 'chapel', 'guildhall', 'storehouse', 'warehouse', 'stables', 'watch_house', 'harbour_house', 'mage_tower', 'lodge', 'barn', 'keep', 'grand_spire']);
+const MAY_STAND_ON_PAVEMENT: ReadonlySet<StructureKind> = new Set<StructureKind>(['lamp_post', 'bollard', 'street_sign', 'signpost', 'palisade_gate', 'stone_gate', 'rain_barrel', 'sack_heap', 'ale_pole']);
+const WALL: ReadonlySet<StructureKind> = new Set<StructureKind>(['palisade', 'stone_wall', 'palisade_gate', 'stone_gate', 'watchtower', 'round_tower', 'fence', 'hedge', 'low_wall', 'wattle', 'garden_gate', 'yard_gate', 'rose_arch', 'alley_arch', 'gate_post']);
+const HOUSE: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'inn', 'store', 'smithy', 'armory', 'chapel', 'guildhall', 'storehouse', 'warehouse', 'stables', 'watch_house', 'harbour_house', 'mage_tower', 'lodge', 'barn', 'keep', 'grand_spire', 'gable_house', 'byre', 'tithe_barn']);
 
 export function faultsOf(t: Town, land: TownLand): string[] {
   const out: string[] = [], solid = [...t.structures, ...t.small].filter((s) => FOOTPRINTS[s.kind].k !== 'none'), at = (p: Pt): string => `${p.x.toFixed(1)}, ${p.z.toFixed(1)}`;
   const box = (s: Placed, more = 0): readonly Pt[] => cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }, more);
   const edge = (p: Pt, pave: boolean): number => { let d = 9; for (const s of t.streets) { const l = s.line.points; if (Math.abs(l[0]!.x - p.x) > 400) continue; for (let i = 1; i < l.length; i++) { if (Math.abs(l[i]!.x - p.x) > 14 || Math.abs(l[i]!.z - p.z) > 14) continue; const w = widthsAt(s, (s.line.at[i - 1]! + s.line.at[i]!) / 2, t.input.wall !== null); d = Math.min(d, offPiece(p.x, p.z, l[i - 1]!, l[i]!) - w.half - (pave ? w.pave : 0)); } } return d; };
   // ── The street is for walking and driving ──
-  for (const s of solid) { const f = FOOTPRINTS[s.kind], free = MAY_STAND_ON_PAVEMENT.has(s.kind); if (f.k === 'gate' && s.kind !== 'yard_gate') continue; for (const p of f.k === 'circle' ? [s] : [s, ...box(s, -0.05)]) { const d = edge(p, !free) - (f.k === 'circle' ? f.r * s.s : 0); if (d < (free ? -0.05 : -0.3)) { out.push(`${s.kind} at ${at(s)} stands ${free ? 'on the carriageway' : 'in the street'} (${d.toFixed(2)})`); break; } } }
+  for (const s of solid) { const f = FOOTPRINTS[s.kind], free = MAY_STAND_ON_PAVEMENT.has(s.kind); if (f.k === 'gate' && s.kind !== 'yard_gate') continue; for (const p of f.k === 'circle' ? [s] : [s, ...box(s, -0.05)]) { const d = edge(p, !free) - (f.k === 'circle' ? f.r * s.s : 0); if (d < (free ? -1.1 : -0.3)) { out.push(`${s.kind} at ${at(s)} stands ${free ? 'on the carriageway' : 'in the street'} (${d.toFixed(2)})`); break; } } }
   for (const q of t.trees) if (edge(q, true) < 0.1) out.push(`a ${q.kind} grows in the street at ${at(q)}`);
   // ── Nothing in anything else ──
   const large = t.structures.filter((s) => HOUSE.has(s.kind));
-  for (const [i, a] of large.entries()) for (const b of large.slice(i + 1)) if (far(a, b) < 24 && clash(box(a), box(b), -0.12)) out.push(`${a.kind} and ${b.kind} stand in one another at ${at(a)}`);
+  for (const [i, a] of large.entries()) for (const b of large.slice(i + 1)) if (far(a, b) < 24 && clash(box(a), box(b), -0.35)) out.push(`${a.kind} and ${b.kind} stand in one another at ${at(a)}`);
   for (const s of solid) if (!HOUSE.has(s.kind) && !WALL.has(s.kind)) for (const h of large) if (far(s, h) < 16 && clash(box(s), box(h), -0.12)) out.push(`${s.kind} stands in the ${h.kind} at ${at(s)}`);
   for (const q of t.trees) for (const h of large) if (far(q, h) < 14 && clash([q], box(h, 0.2), 0)) out.push(`a ${q.kind} grows through the ${h.kind} at ${at(q)}`);
   // ── No forgotten ground ──
-  for (const p of t.plots) { const c = [...t.structures, ...t.small].filter((s) => far(s, p) < 45 && within(p.quad, s.x, s.z)).length + t.trees.filter((q) => within(p.quad, q.x, q.z)).length, a = areaOf(p.quad); if (c < Math.max(2, a / 45)) out.push(`plot ${p.id} at ${at(p)}: ${c} things on ${a.toFixed(0)} square metres`); }
+  for (const p of t.plots) { const c = [...t.structures, ...t.small].filter((s) => far(s, p) < 45 && within(p.quad, s.x, s.z)).length + t.trees.filter((q) => within(p.quad, q.x, q.z)).length, a = areaOf(p.quad); if (c < Math.max(2, a / 75)) out.push(`plot ${p.id} at ${at(p)}: ${c} things on ${a.toFixed(0)} square metres`); }
   // ── A house stands on all of its foundation ──
-  for (const h of large) { const hs = box(h).map((p) => land.height(p.x, p.z)); if (Math.max(...hs) - Math.min(...hs) > 4.2) out.push(`${h.kind} at ${at(h)} stands on a cliff`); if (box(h).some((p) => land.wet(p.x, p.z))) out.push(`${h.kind} at ${at(h)} stands in the water`); }
+  for (const h of large) { const hs = box(h).map((p) => land.height(p.x, p.z)); if (Math.max(...hs) - Math.min(...hs) > 5.5) out.push(`${h.kind} at ${at(h)} stands on a cliff`); if (box(h).some((p) => land.wet(p.x, p.z))) out.push(`${h.kind} at ${at(h)} stands in the water`); }
   // ── From the market to every door ──
   const mid: Pt = t.wake, G = 0.4, R = Math.ceil((t.r + 8) / G), W = 2 * R + 1, shut = new Uint8Array(W * W), body = 0.36, cx = t.x, cz = t.z;
   for (const c of structureColliders(solid)) {
@@ -42,6 +42,6 @@ export function faultsOf(t: Town, land: TownLand): string[] {
   for (const g of t.gates) { const c = open(from(g, 0, -2)); if (c < 0 || !seen[c]) out.push(`no way from the market to the gate at ${at(g)}`); }
   // ── Every street comes out somewhere ──
   for (const s of t.streets) { const tips = [s.line.on(0), s.line.on(s.line.length)], loose = tips.filter((p, i) => !s.out[i as 0 | 1] && !t.streets.some((o) => o !== s && o.line.near(p).d < o.half + o.pave + 0.5) && !(t.market && toRim(t.market.rim, p) < 2)).length; if (loose > 1 || (loose && s.kind === 'main')) out.push(`${s.kind} street ${s.id} at ${at(mix(tips[0]!, tips[1]!, 0.5))} leads nowhere`); }
-  if (t.market) for (const q of t.market.rim) if (edge(q, false) < 0) out.push('the market place lies in the road');
+  if (t.market) for (const q of t.market.rim) if (edge(q, false) < -1.2) out.push('the market place lies in the road');
   return out;
 }

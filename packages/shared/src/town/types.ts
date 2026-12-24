@@ -19,32 +19,44 @@ export interface TownInput {
   stage: TownStage;
   /** The largest it may ever become: its streets are laid out for that from the first day, or a later one would run through somebody's kitchen. */
   most: TownStage;
-  /** What people put between their gardens: `wall` low stones, `hedge`, `fence` rails. */
+  /** What people put round their yards and between their gardens. */
   style: { front: Boundary; side: Boundary };
   /** What has to stand here, the most important first: 'inn', 'smithy', 'townhouse*4'. */
   wanted: readonly string[];
   wall: 'palisade' | 'stone_wall' | 'fence' | 'hedge' | null;
 }
-export type Boundary = 'low_wall' | 'hedge' | 'fence';
+export type Boundary = 'low_wall' | 'hedge' | 'fence' | 'wattle';
 
-/** `main`: the roads that come in run on as these. `side`: a pavement on both sides as well. `lane`: neither kerb nor pavement. */
+/** `main`: the roads that come in run on as these. `side`: leads from one to another. `lane`: behind the gardens, or out to the fields. */
 export type StreetKind = 'main' | 'side' | 'lane';
 export interface Street {
   id: number; kind: StreetKind; line: Line;
-  /** Half the carriageway, and the width of the pavement beside it. */
-  half: number; pave: number;
+  /** Half its width where it is narrowest, how much more it may be elsewhere (`halfAt`), and the width of a pavement beside it, if it has one. */
+  half: number; more: number; pave: number;
+  /** Metres cut off at its beginning, where it is the land's road again. */
+  skip?: number;
   /** The first stage at which it is there. */
   from: TownStage;
   /** Goes on out of town at its beginning, or at its end. */
   out: [boolean, boolean];
 }
-/** The market place: a paved piece of ground of its own, with a straight side to the main street. */
+/**
+ * Where the street widens and people stand together. In a village a green of no particular shape, in a town a long wedge between
+ * two rows of houses, which was the green once.
+ */
 export interface Market {
-  rim: Quad;
-  /** Its middle, and the way from there to the main street. */
+  /** Its outline: first along the edge of the street, then round the back. */
+  rim: readonly Pt[];
+  /** Where houses look at it: the lines their fronts stand on. */
+  sides: readonly (readonly Pt[])[];
+  /** Where a road may leave it at the back. */
+  corners: readonly Pt[];
+  /** Its middle, and the way from there to the street. */
   x: number; z: number; yaw: number;
-  /** Half its width along the street, and half its depth. */
-  hx: number; hz: number;
+  /** Half its length along the street, and half its depth where it is deepest. `wide`: at which end that is, 1 to the right as seen from its middle. */
+  hx: number; hz: number; wide: 1 | -1;
+  /** Grass, not stones. */
+  green: boolean;
 }
 /** How good the address is. */
 export type Address = 'market' | 'main' | 'side' | 'lane';
@@ -62,7 +74,9 @@ export interface Door extends Pt { yaw: number }
 /** A strip one walks on between a street and a door: laid stones, or trodden. */
 export interface Path { points: Pt[]; half: number; laid: boolean }
 /** Ground with a use of its own: what is dug, raked, trodden or laid with stones. */
-export interface Patch extends Pt { hx: number; hz: number; yaw: number; of: 'yard' | 'soil' | 'gravel' | 'lawn' }
+export interface Patch extends Pt { hx: number; hz: number; yaw: number; of: 'yard' | 'soil' | 'gravel' | 'lawn' | 'mud' }
+/** One man's strip in the open field: long, narrow, and bent because eight oxen need room to turn. */
+export interface Strip { points: readonly Pt[]; half: number; crop: 'corn' | 'green' | 'plough' | 'stubble' | 'hay' }
 /** `y`: height of its floor, if it has one. `foot`: metres of foundation below that. */
 export interface Placed extends Structure { y?: number; foot?: number; /** One can go in. */ open?: true; /** Something is made or sold here: a sign hangs out. */ sign?: true; plot?: number }
 export interface Town {
@@ -73,13 +87,13 @@ export interface Town {
   /** What lies and stands about. */
   small: readonly Placed[];
   trees: readonly ScatterProp[];
-  paths: readonly Path[]; patches: readonly Patch[];
+  paths: readonly Path[]; patches: readonly Patch[]; strips: readonly Strip[];
   /** 'inn', 'cottage#2': a step before the door. */
   doors: ReadonlyMap<string, Door>;
   gates: readonly Door[];
   wake: Door; stone: Door; chest: Door | null;
-  /** Metres from the middle to the last house. */
-  r: number;
+  /** Metres from the middle to the last house, and to the end of the last field. */
+  r: number; out: number;
   /** What found no room. */
   missing: readonly string[];
 }

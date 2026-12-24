@@ -17,12 +17,19 @@ import type { Door, HubPlan } from './hubs.ts';
  */
 const STAGE: Readonly<Record<HubDraft['kind'], TownStage>> = { camp: 2, village: 4, town: 5, city: 6 };
 /** Not every town has moved in yet. */
-const READY: ReadonlySet<string> = new Set(['hollowdown:wethercross']);
+const READY: ReadonlySet<string> = new Set(['hollowdown:wethercross', 'hollowdown:staithe']);
 export const isBuilt = (id: string): boolean => READY.has(id);
 /** Every town of a size has these, whether an author has thought of them or not. */
-const USUAL: Readonly<Record<HubDraft['kind'], readonly string[]>> = { camp: [], village: [], town: ['stables', 'watch_house'], city: ['stables', 'watch_house', 'warehouse', 'fountain'] };
+const USUAL: Readonly<Record<HubDraft['kind'], readonly string[]>> = { camp: [], village: ['chapel', 'smithy', 'tithe_barn'], town: ['stables', 'watch_house'], city: ['stables', 'watch_house', 'warehouse', 'fountain'] };
 
-const realmLand = (self: string): TownLand => { const others = contSites().filter((s) => s.id !== self && ['ruin', 'dungeon', 'landmark'].includes(s.kind)); return { height: contHeight, wet: (x, z) => depthAt(x, z) > 0.08, roads: contRoads(), taken: (x, z) => others.some((s) => (s.x - x) ** 2 + (s.z - z) ** 2 < (Math.min(s.r, 30) + 5) ** 2) }; };
+/** Asked a hundred thousand times for one town, and water is slow to answer: every metre is asked once. */
+function realmLand(self: string): TownLand {
+  const others = contSites().filter((s) => s.id !== self && ['ruin', 'dungeon', 'landmark'].includes(s.kind)), known = new Map<number, boolean>();
+  return {
+    height: contHeight, roads: contRoads(), taken: (x, z) => others.some((s) => (s.x - x) ** 2 + (s.z - z) ** 2 < (Math.min(s.r, 30) + 5) ** 2),
+    wet(x, z) { const i = Math.round(x), k = Math.round(z), key = (i + 65536) * 262144 + k + 65536; let w = known.get(key); if (w === undefined) known.set(key, w = depthAt(i, k) > 0.08); return w; },
+  };
+}
 const regionIn = (id: string): RegionId => id.split(':')[0] as RegionId;
 function styleOf(region: RegionId): TownInput['style'] { const { fence } = cultureOf(region), side: Boundary = fence; return { front: fence === 'hedge' ? 'low_wall' : fence, side }; }
 
