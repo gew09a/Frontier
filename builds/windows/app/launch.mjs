@@ -5397,7 +5397,7 @@ var init_esm = __esm({
 import { spawn as spawn2 } from "node:child_process";
 import { closeSync, openSync } from "node:fs";
 import { mkdir as mkdir2, readFile as readFile2, writeFile as writeFile2 } from "node:fs/promises";
-import { arch, cpus, homedir, release, totalmem, version } from "node:os";
+import { arch, constants, cpus, homedir, release, setPriority, totalmem, version } from "node:os";
 import { dirname as dirname3, join as join3 } from "node:path";
 
 // scripts/embedded-postgres.mjs
@@ -5730,6 +5730,10 @@ async function main() {
     }
   });
   closeSync(out);
+  if (WINDOWS2) try {
+    setPriority(server.pid, constants.priority.PRIORITY_HIGH);
+  } catch {
+  }
   server.once("error", (err) => void trouble(err.message));
   server.once("exit", async (code) => {
     if (stopping) return;

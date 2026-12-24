@@ -36,10 +36,15 @@ try {
   const url = await up();
   good(`The game is up at ${url} (first start)`);
   browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  // This machine has no graphics card, so the browser paints with the processor and would leave nothing of it to anybody else. A player's does not.
+  const modest = () => spawnSync('powershell', ['-NoProfile', '-Command', "Get-Process chrome -ErrorAction SilentlyContinue | ForEach-Object { try { $_.PriorityClass = 'BelowNormal' } catch {} }"], { stdio: 'inherit' });
   const visit = async (address, fresh) => {
-    const page = await browser.newPage({ viewport: { width: 960, height: 540 } }), wrong = [];
+    const page = await browser.newPage({ viewport: { width: 640, height: 400 } }), wrong = [];
     page.on('pageerror', (e) => wrong.push(e.message)); page.on('response', (r) => { if (r.status() >= 400) wrong.push(`${r.status()} ${r.url()}`); });
     await page.goto(`${address}?q=low`);
+    await sleep(3000); modest();
+    // So here the login has to say that it does.
+    await page.getByText('not using your graphics card').waitFor({ timeout: 60_000 });
     if (fresh) await page.getByRole('button', { name: 'Create an account' }).click();
     await page.getByLabel('Username').fill('windows.check'); await page.getByLabel('Password', { exact: true }).fill('correct horse 12'); await page.keyboard.press('Enter');
     if (fresh) { await page.getByText('Mage', { exact: false }).first().click({ timeout: 90_000 }); await page.getByLabel('Name').fill('Wilmot'); await page.keyboard.press('Enter'); }

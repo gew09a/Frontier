@@ -1,4 +1,4 @@
-import{Aa as e,Ri as t}from"./icons-BfW4maNQ.js";import{Ii as n,Pi as r,Qi as i,Ui as a,Wi as o,bn as s,cr as c,gn as l,ki as u,qi as d,sr as f,tr as p,u as m,wa as h,xi as g}from"./index-CVKvkmjz.js";var _=7,v=18,y=34,b=460,x=260,S=720,C=12,w=`
+import{Aa as e,Ri as t}from"./icons-BfW4maNQ.js";import{Ii as n,Pi as r,Qi as i,Ui as a,Wi as o,bn as s,cr as c,gn as l,ki as u,qi as d,sr as f,tr as p,u as m,wa as h,xi as g}from"./index-BPI8zKuO.js";var _=7,v=18,y=34,b=460,x=260,S=720,C=12,w=`
 attribute vec4 aPuff;
 attribute vec4 aLook;
 attribute vec4 aTint;
