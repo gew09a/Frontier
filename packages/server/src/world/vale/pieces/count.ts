@@ -24,7 +24,7 @@ const levies = (zone: Zone, run: Run) => extrasOf(zone, run, 'levy');
 const seat = (k: number): number => (k < EMPTY ? k : k + 1);
 
 export const COUNT: Piece = {
-  id: 'piece:count', title: 'The Count', at: { x: GAP.x, z: GAP.z }, r: 46, everyMs: 11 * 60_000,
+  id: 'piece:count', title: 'The Count', at: { x: GAP.x, z: GAP.z }, r: 46, hush: 42, everyMs: 11 * 60_000,
   meant: (p) => p.tales.done.includes('tale:assessor') || p.tales.active.some((t) => t.id === 'tale:assessor'),
   begin(zone, run) {
     run.text = 'A drum on the western road';
