@@ -174,7 +174,7 @@ def bark():
 def plaster():
     hand, fine = noise(51, 2, 18, 1.5), noise(52, 20, 220, 0.7)
     crack = ss(0.955, 0.995, ridges(53, 2, 30, 1.5))
-    gone = ss(0.66, 0.70, noise(54, 2, 40, 1.25))
+    gone = ss(0.815, 0.845, noise(54, 2, 40, 1.25))
     # Where it has fallen off, the wattle shows.
     lath = 0.5 + 0.5 * np.sin(2 * np.pi * (Y * 22 + 0.35 * np.sin(2 * np.pi * X * 4)))
     h = lift((0.72 + 0.3 * hand + 0.10 * fine - 0.35 * crack) * (1 - gone) + gone * (0.12 + 0.22 * lath))

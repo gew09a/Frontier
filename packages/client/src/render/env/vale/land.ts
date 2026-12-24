@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { FOOTPRINTS, KEEP, TOWN, VALE_BOUNDS as B, VALE_CELL, VALE_FIELD, VALE_ROADS, VALE_STRUCTURES, WATER_Y, lakeAt, plotAt, townDistance, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, type StructureKind, type ValeGround } from '@frontier/shared';
+import { FOOTPRINTS, KEEP, TOWN, VALE_BOUNDS as B, VALE_CELL, VALE_FIELD, VALE_ROADS, VALE_STRUCTURES, WATER_Y, lakeAt, plotAt, townDistance, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, type ScatterKind, type StructureKind, type ValeGround } from '@frontier/shared';
 import { tone as hex } from '../../materials/index.ts';
 import type { Steps } from '../../../steps.ts';
 import type { GroundData } from '../frontier/ground.ts';
 import type { Land } from '../frontier/groundMesh.ts';
 import { byteTexture, heightTexture, MASK_CELL, stampRoads } from '../frontier/groundTextures.ts';
+import { SUN_DIR } from '../lights.ts';
 import { fbm, noise2, smoothstep } from '../noise.ts';
 import { COBBLES, SQUARE, YARDS, squareDistance, yardDistance } from './underfoot.ts';
 
@@ -19,7 +20,7 @@ const N = KINDS.length, FARM = 0, FOREST = 1, WEB = 2, STONE = 3, SHORE = 4, GRA
 const COLS = Math.round((B.maxX - B.minX) / VALE_CELL) + 1, ROWS = Math.round((B.maxZ - B.minZ) / VALE_CELL) + 1;
 
 export interface ValeCover {
-  readonly uniforms: GroundData['uniforms'] & { uCoverA: { value: THREE.DataTexture }; uCoverB: { value: THREE.DataTexture }; uCoverC: { value: THREE.DataTexture } };
+  readonly uniforms: GroundData['uniforms'] & { uCoverA: { value: THREE.DataTexture }; uCoverB: { value: THREE.DataTexture }; uCoverC: { value: THREE.DataTexture }; uDim: { value: number } };
   readonly land: Land;
   /** Shares of everything in SHARE at a point, into `out`. Cheap enough for every frame. */
   shares(x: number, z: number, out: Float32Array): void;
@@ -30,6 +31,9 @@ export interface ValeCover {
 export const SHARES = N;
 export const SHARE = { farm: FARM, forest: FOREST, web: WEB, stone: STONE, shore: SHORE, grave: GRAVE, blight: BLIGHT, pine: PINE, heath: HEATH } as const;
 
+/** Half as wide as a crown is, for its height. Who is not in here keeps no sun off. */
+const CROWNS: Readonly<Partial<Record<ScatterKind, number>>> = { oak: 0.42, mossoak: 0.4, beech: 0.31, chestnut: 0.3, fieldelm: 0.32, willow: 0.38, fir: 0.2, spruce: 0.19, larch: 0.2, webtree: 0.2, birch: 0.18, poplar: 0.1, rowan: 0.3, appletree: 0.42 };
+
 /** Six in ten fields still stand; the others are stubble, or never dug. */
 const RIPE = 0.62, STUBBLE = 0.82;
 
@@ -37,6 +41,9 @@ const RIPE = 0.62, STUBBLE = 0.82;
 const GLOW: Readonly<Partial<Record<StructureKind, number>>> = { candle_cluster: 7.5, campfire: 7, ember_brazier: 6.5, lamp_post: 6.5, burrow_hut: 4 };
 const LAMPS = VALE_STRUCTURES.filter((s) => s.kind in GLOW).map((s) => ({ x: s.x, z: s.z, r: GLOW[s.kind]! }));
 const lampAt = (x: number, z: number): number => { let best = 0; for (const l of LAMPS) { const d = Math.hypot(x - l.x, z - l.z) / l.r; if (d < 1) best = Math.max(best, (1 - d) * (1 - d * 0.4)); } return best; };
+
+/** How much of that shade is drawn: nothing where there are real shadows. */
+export const DIM = { value: 0 };
 
 /** Chalk where the quarry was cut. */
 const SOIL = /* glsl */`
@@ -77,11 +84,19 @@ export function* landSteps(): Steps<ValeCover> {
     for (let k = 0; k < N; k++) { const a = share[o + k]!, b = share[o + N + k]!, d = share[o + w + k]!, e = share[o + w + N + k]!; out[k] = (a + (b - a) * fx) * (1 - fz) + (d + (e - d) * fx) * fz; }
   };
 
+  // Shade for cards that cannot draw any: where the crowns and the houses keep the sun off, worked out once. The sun does not move here by day.
+  const shade = new Float32Array(COLS * ROWS), blot = (x: number, z: number, R: number, k: number): void => {
+    for (let r = Math.max(0, Math.ceil((z - R - B.minZ) / VALE_CELL)); r <= Math.min(ROWS - 1, (z + R - B.minZ) / VALE_CELL); r++) for (let q = Math.max(0, Math.ceil((x - R - B.minX) / VALE_CELL)); q <= Math.min(COLS - 1, (x + R - B.minX) / VALE_CELL); q++) { const d = Math.hypot(B.minX + q * VALE_CELL - x, B.minZ + r * VALE_CELL - z) / R, i = r * COLS + q; if (d < 1) shade[i] = 1 - (1 - shade[i]!) * (1 - k * smoothstep(1, 0.45, d)); }
+  };
+  const SX = -SUN_DIR.x / SUN_DIR.y, SZ = -SUN_DIR.z / SUN_DIR.y;
+  for (const t of valeScatter()) { const wide = CROWNS[t.kind]; if (wide) blot(t.x + SX * t.h * 0.62, t.z + SZ * t.h * 0.62, t.h * wide * 0.92, 0.7); if (t.h > 3) for (const k of [0.12, 0.3]) blot(t.x + SX * t.h * k, t.z + SZ * t.h * k, 2.2 + t.r, 0.45); }
+  for (const st of VALE_STRUCTURES) { const f = FOOTPRINTS[st.kind]; if (f.k === 'none' || f.h * st.s < 2.4) continue; const w = (f.k === 'circle' ? f.r : Math.max(f.hx, f.hz)) * st.s, h = f.h * st.s; for (const k of [0, 0.35, 0.7]) blot(st.x + SX * h * k, st.z + SZ * h * k, Math.max(2.4, w * 1.1), 0.62); }
+
   // The roof of the wood: how much of the sky the crowns above a corner take away.
   const roof = new Float32Array(COLS * ROWS);
   for (const t of valeScatter()) {
-    if (t.h < 10 || t.kind === 'snag') continue;
-    const R = t.h * (t.kind === 'oak' ? 0.42 : t.kind === 'beech' ? 0.31 : 0.2), k = t.kind === 'birch' ? 0.35 : 0.62;
+    const wide = CROWNS[t.kind]; if (!wide) continue;
+    const R = t.h * wide, k = t.kind === 'birch' || t.kind === 'rowan' || t.kind === 'larch' ? 0.35 : 0.62;
     for (let r = Math.max(0, Math.ceil((t.z - R - B.minZ) / VALE_CELL)); r <= Math.min(ROWS - 1, (t.z + R - B.minZ) / VALE_CELL); r++) for (let q = Math.max(0, Math.ceil((t.x - R - B.minX) / VALE_CELL)); q <= Math.min(COLS - 1, (t.x + R - B.minX) / VALE_CELL); q++) {
       const d = Math.hypot(B.minX + q * VALE_CELL - t.x, B.minZ + r * VALE_CELL - t.z) / R, i = r * COLS + q;
       if (d < 1) roof[i] = 1 - (1 - roof[i]!) * (1 - k * (1 - d * d));
@@ -135,7 +150,7 @@ export function* landSteps(): Steps<ValeCover> {
     cols: [44, 40, 44, 44, 40, 44], rows: [44, 40, 44, 44, 40, 44],
     lods: [[1, 95], [2, 230], [4, Infinity]],
     // Dry earth, trodden pale down the middle; chalk by the quarry; and hardly a puddle: it has not rained here since the graves began.
-    paint: { key: 'vale', dry: 0.86, soil: SOIL, dirt: 'dirt = mix( vec3( 0.290, 0.212, 0.132 ), vec3( 0.505, 0.392, 0.255 ), clamp( n * 0.9 + wide * 0.5 - 0.2, 0.0, 1.0 ) ); dirt = mix( dirt, mix( vec3( 0.330, 0.300, 0.250 ), vec3( 0.520, 0.480, 0.400 ), n ), smoothstep( 0.2, 0.6, vGround.y ) );', crag: CRAG, bed: [2.5, 1.35] },
+    paint: { key: 'vale', dry: 0.86, bite: 0.62, kind: 0.8, dim: { map: 'uCoverC', much: DIM }, soil: SOIL, dirt: 'dirt = mix( vec3( 0.290, 0.212, 0.132 ), vec3( 0.505, 0.392, 0.255 ), clamp( n * 0.9 + wide * 0.5 - 0.2, 0.0, 1.0 ) ); dirt = mix( dirt, mix( vec3( 0.330, 0.300, 0.250 ), vec3( 0.520, 0.480, 0.400 ), n ), smoothstep( 0.2, 0.6, vGround.y ) ); dirt *= 1.0 - 0.24 * smoothstep( 1.1, 2.2, road ) * ( 1.0 - settled ); dirt = mix( dirt, col * 0.96, ( 1.0 - smoothstep( 0.10, 0.44, road ) ) * smoothstep( 0.42, 0.62, n ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 0.45, 0.6, grade ) ) * 0.8 );', crag: CRAG, bed: [2.5, 1.35] },
   };
 
   // Colour and grass, per corner.
@@ -150,7 +165,7 @@ export function* landSteps(): Steps<ValeCover> {
       rgba[i + 3] = 255 * holds * Math.min(1, drift * (1 - 0.12 * s(FOREST)) * (1 - 0.62 * s(PINE)) * (1 - 0.8 * s(WEB)) * (1 - s(STONE)) * (1 - 0.85 * smoothstep(0.45, 0.9, s(SHORE))) * (1 - 0.35 * s(GRAVE)) * (1 - 0.85 * s(BLIGHT)) * (1 - wheat * 0.9)) * (y < WATER_Y + 0.12 ? 0 : 1);
       coverA[i] = 255 * wheat; coverA[i + 1] = 255 * s(FOREST) * holds; coverA[i + 2] = 255 * s(WEB); coverA[i + 3] = 255 * s(SHORE);
       coverB[i] = 255 * s(GRAVE); coverB[i + 1] = 255 * s(BLIGHT); coverB[i + 2] = 255 * s(STONE);
-      coverC[i] = 255 * s(PINE) * holds; coverC[i + 1] = 255 * s(HEATH) * holds;
+      coverC[i] = 255 * s(PINE) * holds; coverC[i + 1] = 255 * s(HEATH) * holds; coverC[i + 2] = 255 * shade[r * COLS + q]!;
       // Flowers: meadow only, in drifts.
       coverB[i + 3] = 255 * Math.max(0, 1 - Math.max(s(FOREST) * 0.7, s(PINE), s(HEATH) * 0.75, s(WEB), s(STONE) * 1.4, smoothstep(0.3, 0.7, s(SHORE)), s(GRAVE) * 0.9, s(BLIGHT) * 1.5, wheat));
     }
@@ -170,7 +185,7 @@ export function* landSteps(): Steps<ValeCover> {
   const height = heightTexture(VALE_FIELD), color = byteTexture(rgba, COLS, ROWS, true), maskT = byteTexture(mask.data, mask.w, mask.h), a = byteTexture(coverA, COLS, ROWS), b = byteTexture(coverB, COLS, ROWS), third = byteTexture(coverC, COLS, ROWS);
   return {
     land, shares: look, roof: roofAt,
-    uniforms: { uHeight: { value: height }, uGroundColor: { value: color }, uMask: { value: maskT }, uRect: { value: new THREE.Vector4(B.minX, B.minZ, B.maxX - B.minX, B.maxZ - B.minZ) }, uCoverA: { value: a }, uCoverB: { value: b }, uCoverC: { value: third } },
+    uniforms: { uHeight: { value: height }, uGroundColor: { value: color }, uMask: { value: maskT }, uRect: { value: new THREE.Vector4(B.minX, B.minZ, B.maxX - B.minX, B.maxZ - B.minZ) }, uCoverA: { value: a }, uCoverB: { value: b }, uCoverC: { value: third }, uDim: DIM },
     dispose() { for (const t of [height, color, maskT, a, b, third]) t.dispose(); },
   };
 }

@@ -18,13 +18,15 @@ const EXTENT = 380;
 const GAP_Z = AREAS.dawnroad.z;
 const gapAt = (x: number, z: number): number => (x > B.maxX - 40 ? Math.exp(-(((z - GAP_Z) / (26 + Math.max(0, x - B.maxX) * 0.16)) ** 2)) : 0);
 
+/** Behind Thornkeep the mountains stand back: a castle has to have the sky behind it. */
+const pass = (x: number, z: number): number => 0.86 * Math.exp(-(((x + 44) / 150) ** 2)) * smoothstep(-300, -420, z);
 function height(x: number, z: number): number {
   const d = outsideOf(B, x, z), base = valeHeight(Math.min(B.maxX, Math.max(B.minX, x)), Math.min(B.maxZ, Math.max(B.minZ, z)));
   if (d <= 0) return base;
   const north = smoothstep(40, -320, z), gap = gapAt(x, z);
   const shoulder = smoothstep(0, 40, d) * (9 + 9 * noise2(x * 0.03, z * 0.03)), rise = smoothstep(26, 260, d);
   const q = noise2(x * 0.0085 + 15, z * 0.0085 - 8) * 2 - 1, ridge = Math.pow(1 - Math.sqrt(q * q + 0.006), 1.4) * 0.85 + fbm(x * 0.02, z * 0.02) * 0.36;
-  return base * (1 - gap * smoothstep(0, 60, d) * 0.8) + (shoulder + rise * ridge * (74 + 58 * north)) * (1 - gap * 0.97);
+  return base * (1 - gap * smoothstep(0, 60, d) * 0.8) + (shoulder + rise * ridge * (74 + 58 * north) * (1 - pass(x, z))) * (1 - gap * 0.97);
 }
 
 export interface Hills { readonly object: THREE.Group; dispose(): void }

@@ -11,9 +11,9 @@ import { createLightRig } from '../lights.ts';
 import { dist } from '../noise.ts';
 import { createSky } from '../sky.ts';
 import { createAir } from './air.ts';
-import { DRESSING } from './dressing.ts';
+import { DRESSING, LITTER_KINDS, litter } from './dressing.ts';
 import { createValeFoliage } from './foliage.ts';
-import { landSteps, SHARE, SHARES } from './land.ts';
+import { DIM, landSteps, SHARE, SHARES } from './land.ts';
 import { lifeSteps } from './life.ts';
 import { createValeMood } from './mood.ts';
 import { hillSteps } from './skyline.ts';
@@ -34,7 +34,7 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
 export interface ValeEnvironment extends EnvironmentView { /** Triangles per model: [id:variant, near, far]. For budgets. */ kitStats(): [string, number, number][] }
 
 /** Everything Briarvale is built from, and nothing the frontier needs besides. */
-export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.map((s) => s.kind), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), 'bush'])];
+export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.map((s) => s.kind), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
 
 /** Briarvale, where every character begins. Built once, in pieces; nothing in it is ever rebuilt. */
 export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
@@ -50,9 +50,9 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const water = createWater(cover);
   yield 0.82;
   const hills = yield* from(0.82, 0.92, hillSteps());
-  const low = bushes(cover);
+  const low = bushes(cover), about = litter(cover);
   yield 0.925;
-  const batch = yield* from(0.925, 0.95, worldBatchSteps(VALE_STRUCTURES.length + trees.length + DRESSING.length + low.length, kinds));
+  const batch = yield* from(0.925, 0.95, worldBatchSteps(VALE_STRUCTURES.length + trees.length + DRESSING.length + low.length + about.length, kinds));
   yield 0.95;
 
   const scale = { x: 1, y: 1, z: 1 }, share = new Float32Array(SHARES);
@@ -62,7 +62,8 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     const y = valeHeight(s.x, s.z), [lod, hide] = TINY.has(s.kind) ? [34, 110] : SMALL.has(s.kind) ? [50, 190] : [92, 620];
     batch.add(s.kind, s.seed % KIT[s.kind].variants, s.x, y, s.z, s.yaw, scale.x, scale.y, scale.z, lod, hide);
   }
-  DRESSING.forEach((q, i) => { batch.add(q.kind, i % KIT[q.kind].variants, q.x, valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, 40, 140); });
+  DRESSING.forEach((q, i) => { batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, 40, 140); });
+  for (const q of about) batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, valeHeight(q.x, q.z) - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78);
   yield 0.96;
   for (const p of trees) {
     cover.shares(p.x, p.z, share);
@@ -84,12 +85,14 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
 
   const mood: EnvironmentView['mood'] = { sky: new THREE.Color('#8a969a'), fog: new THREE.Color('#8f9893'), fogNear: 26, fogFar: 330, exposure: 1 };
   const weather = createValeMood(sky, lights, mood, water.sky);
-  let lastX = Infinity, lastZ = Infinity;
+  let lastX = Infinity, lastZ = Infinity, plain = false;
 
   return {
     object, mood,
     sun: lights.sun,
     kitStats: () => batch.stats(),
+    // Without real shadows the ground carries painted ones, and everything is a shade darker: light without shadow bleaches.
+    setDetail(level) { plain = level === 0; DIM.value = plain ? 0.62 : 0; mood.exposure = plain ? 0.88 : 1; },
     update(dt, timeSec, focus) {
       const { x, z } = focus;
       worldUniforms.uTime.value = timeSec;
@@ -113,7 +116,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       air.update(x, z, weather.lamps, mood.fog);
     },
     dispose() {
-      viewFocus.on = false;
+      viewFocus.on = false; DIM.value = 0;
       worldUniforms.uFogLift.value = 0;
       object.removeFromParent();
       terrain.dispose(); foliage.dispose(); water.dispose(); hills.dispose(); batch.dispose(); life.dispose(); puffs.dispose(); air.dispose(); cover.dispose(); lights.dispose();

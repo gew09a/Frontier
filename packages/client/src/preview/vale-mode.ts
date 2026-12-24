@@ -73,6 +73,8 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
     if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => put(u, x + dx * [8, 16, 25][i % 3]! + dz * (i % 3 - 1) * 3, z + dz * [8, 16, 25][i % 3]! - dx * (i % 3 - 1) * 3, yaw + Math.PI));
     if (s.has('tele')) warn(x + dx * 5, z + dz * 5, yaw);
     focus.set(x, y, z);
+    // &low=1: as somebody without a proper card sees it; the picture is still drawn at full size.
+    env.setDetail?.(s.has('low') ? 0 : 3); env.sun.castShadow = !s.has('low');
     for (let t = 0; t < 7; t += 0.1) env.update(0.1, (clock += 0.1), focus);
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure;
     // What the scenery costs per frame, without the drawing.
