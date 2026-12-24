@@ -243,6 +243,16 @@ export const HOLLOWDOWN_FINDS = lore({
         ],
         after: 'Nine bowls, upside down, in the sun. Somebody has cut a jug of flowers.',
       }),
+      text('The Judges\' Table', {
+        place: 'prize_field', thing: 'f_notice',
+        text: 'The results are pinned up, and it has rained on them four summers long.\n\n"Sows: 1. Lady Marigold. Tups: 1. Himself. Cockerels: abandoned, the judge has gone home to lie down. Jams: 1. Mrs Coram, 2. Mrs Coram, 3. Withdrawn after words."\n\nThere is one rosette left over. On the back is written "For whoever turns up."',
+        choices: [
+          may('Pin it on', 'There is no wind, and all the same it sits quite straight. On the stands behind you somebody claps, politely, the way one does for a stranger, and then somebody else does.', [aura('might'), coins(0.3)]),
+          may('Read the results out', 'You use the big voice. "First," you say, and every head in the field comes up. They have been waiting to hear it again. They come to collect.', [foes(['hollowdown:prize_sow', 'hollowdown:prize_cockerel'], [coins(1), gear('uncommon')], 'In the cashbox under the table is what the fair had taken by the third day, in very small coins, and a pair of good gloves that somebody had put down to clap.')], { note: 'They are very proud' }),
+          may('Give first prize for jam to third place', 'You put "1" where it said "Withdrawn." It has been four years. When you come through Oxcombe there is a jar on the wall with your description on the label, and it is by a long way the best jam you have ever had.', [goods('stew', 3), aura('rested')]),
+        ],
+        after: 'The ink has run again, but the "1" is still there. Somebody has underlined it.',
+      }),
     ],
     riddle: [text('The Tenth Aunt\'s Mouth', {
       text: 'It is only the lower half of a face, set up on the grass. When you stand before it, it says:\n\n"My flock has no wool and I never lose one, I drive them out at dusk and nobody has seen me fetch them in. Who am I?"',

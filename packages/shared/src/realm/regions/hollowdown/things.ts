@@ -16,6 +16,7 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   false_lamp: { name: 'Lamp on a Pole', verb: 'Put it out', doing: 'Putting it out', look: 'powder_keg', area: 'barge_graves', n: 3, want: 'shore' },
   pauper_grave: { name: 'Pauper\'s Grave', verb: 'Open it', doing: 'Digging', look: 'restless_grave', area: 'pennyfield', ms: 3000 },
   mooring_stake: { name: 'Mooring Stake', verb: 'Read the high mark', doing: 'Scraping off mud', look: 'tally_post', area: 'old_bed', n: 9, want: 'low', apart: 26 },
+  show_pen: { name: 'Pen, Still Latched', verb: 'Lift the latch', doing: 'Working the latch', look: 'tally_post', area: 'prize_field', n: 8, want: 'flat', apart: 26, ms: 2200 },
   shut_door: { name: 'Doorstep', verb: 'Put down the bread', doing: 'Setting it down', look: 'seed_sack', area: 'home_farms' },
   chapel_candle: { name: 'Wayside Candle', verb: 'Light it', doing: 'Shielding the flame', look: 'moonpetal', area: 'abbey_water', n: 5, apart: 40 },
 };
@@ -30,12 +31,13 @@ export const GOODS: Readonly<Record<string, GoodDraft>> = {
   lamp_oil: { name: 'Flask of Lamp Oil', kind: 'junk', desc: 'For showing ships the way. One way.', worth: 44 },
   long_tooth: { name: 'Long Tooth', kind: 'junk', desc: 'Filed. By whom is a good question.', worth: 42 },
   blank_penny: { name: 'Penny, Worn Blank', kind: 'junk', desc: 'It lay on something wet for a long time.', worth: 48 },
+  rosette: { name: 'Rosette, Slightly Eaten', kind: 'junk', desc: '"Second." It has been chewed, and not by a goat.', worth: 46 },
   river_weed: { name: 'Hank of River Weed', kind: 'junk', desc: 'Or hair. Weed, let us say.', worth: 30 },
   bead: { name: 'Prayer Bead', kind: 'junk', desc: 'Bone. One of a string of forty-one.', worth: 58 },
   ogre_button: { name: 'Ogre\'s Button', kind: 'junk', desc: 'It was a saucer. He has sewn it on neatly.', worth: 80 },
 };
 export const SPOILS: Readonly<Record<string, SpoilsDraft>> = {
-  flock: { coins: 'none', goods: [['wool', 0.6], ['horn', 0.4]] }, tollman: { coins: 'more', goods: [['toll_token', 0.45], ['dice', 0.15], ['trinket', 0.06], ['potion', 0.05]] }, harpy: { coins: 'none', goods: [['feather', 0.6], ['trinket', 0.05]] },
+  flock: { coins: 'none', goods: [['wool', 0.6], ['horn', 0.4]] }, prize: { coins: 'none', goods: [['rosette', 0.5], ['horn', 0.2]] }, tollman: { coins: 'more', goods: [['toll_token', 0.45], ['dice', 0.15], ['trinket', 0.06], ['potion', 0.05]] }, harpy: { coins: 'none', goods: [['feather', 0.6], ['trinket', 0.05]] },
   wrecker: { coins: 'more', goods: [['lamp_oil', 0.4], ['smoked_eel', 0.12], ['trinket', 0.07], ['potion', 0.05]] }, ghoul: { coins: 'none', goods: [['long_tooth', 0.5], ['bone', 0.4]] }, drowned: { coins: 'some', goods: [['river_weed', 0.45], ['blank_penny', 0.3]] },
   shade: { coins: 'some', goods: [['blank_penny', 0.6]] }, abbey: { coins: 'some', goods: [['bead', 0.45], ['river_weed', 0.3]] }, ogre: { coins: 'more', goods: [['ogre_button', 0.7], ['wool', 0.5]] },
 };

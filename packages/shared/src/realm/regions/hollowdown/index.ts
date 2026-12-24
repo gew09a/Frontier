@@ -5,6 +5,7 @@ import { AREAS, CAMPS, ENTRY, HUBS, TRACKS, NAMED, PATROLS, WILD } from './place
 import { COUNT } from './tales/count.ts';
 import { DEAD } from './tales/dead.ts';
 import { FOLDS } from './tales/folds.ts';
+import { FAIR } from './tales/fair.ts';
 import { LANES } from './tales/lanes.ts';
 import { RIVER } from './tales/river.ts';
 import { ROADS } from './tales/roads.ts';
@@ -18,5 +19,5 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const HOLLOWDOWN = region({
   id: 'hollowdown', hubs: HUBS, areas: AREAS, entry: ENTRY, lanes: TRACKS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...ROADS, ...FOLDS, ...RIVER, ...DEAD, ...COUNT, ...LANES }, tasks: TASKS,
+  tales: { ...ROADS, ...FOLDS, ...RIVER, ...DEAD, ...COUNT, ...LANES, ...FAIR }, tasks: TASKS,
 });

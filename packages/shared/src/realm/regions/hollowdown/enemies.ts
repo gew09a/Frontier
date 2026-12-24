@@ -32,6 +32,10 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
   ghoul: { name: 'Downs Ghoul', kind: 'swift', level: 10, body: 'ghoul', abilities: ['e_leap_at', 'e_rend'], hide: 'bare', carries: 'ghoul' },
   gorged_ghoul: { name: 'Gorged Ghoul', kind: 'brute', rank: 'elite', level: 11, body: 'ghoul', scale: 1.45, tint: [CLAY, 0.3], abilities: ['e_sweep_round', 'e_rot_breath'], hide: 'leather', carries: 'ghoul' },
   penny_shade: { name: 'Penny Shade', kind: 'caster', level: 11, body: 'wight', tint: ['#c9b46a', 0.25], abilities: ['e_shadow_bolt', 'e_grave_grasp'], hide: 'bare', carries: 'shade' },
+  // ── What won ──
+  prize_sow: { name: 'Prize Sow', kind: 'brute', level: 11, body: 'boar', scale: 1.35, tint: ['#e2a79c', 0.6], abilities: ['e_boar_charge'], hide: 'leather', carries: 'prize' },
+  prize_tup: { name: 'Prize Tup', kind: 'brute', level: 11, body: 'ram', scale: 1.2, tint: ['#f0e6c8', 0.45], abilities: ['e_trample'], carries: 'prize' },
+  prize_cockerel: { name: 'Prize Cockerel', kind: 'swift', level: 11, body: 'carrion_bird', scale: 0.9, tint: ['#c4512f', 0.6], abilities: ['e_rend'], hide: 'bare', carries: 'prize' },
 
   // ── Those with a name ──
   grey_nan: { name: 'Grey Nan', title: 'Who Buried Four Dogs', kind: 'swift', rank: 'champion', level: 10, body: 'greymaw', scale: 1.35, tint: [CHALK, 0.4], abilities: ['e_pounce', 'e_maul_swipe', 'e_hamstring', 'hollowdown:call_daughters'], carries: 'chief' },
@@ -42,6 +46,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
   jess_low_water: { name: 'Jess Low-Water', title: 'Lamplighter', kind: 'fighter', rank: 'champion', level: 12, body: 'rusk', scale: 1.15, tint: ['#4a5f7a', 0.55], abilities: ['e_sweeping_blade', 'e_net', 'e_volley_fire', 'hollowdown:call_crew'], hide: 'mail', carries: 'chief' },
   almoner: { name: 'The Almoner', title: 'Keeper of Other People\'s Pennies', kind: 'caster', rank: 'champion', level: 13, body: 'drowned_monk', scale: 1.5, tint: ['#c9b46a', 0.35], abilities: ['e_shadow_bolt', 'e_grave_grasp', 'e_dread', 'hollowdown:call_debtors'], hide: 'leather', carries: 'chief' },
   old_ferryman: { name: 'The Old Ferryman', title: 'Still on His Round', kind: 'brute', rank: 'champion', level: 14, body: 'drowned', scale: 1.7, tint: [WET, 0.5], abilities: ['e_sweep_round', 'e_drag_down', 'e_hook', 'e_frost_ring'], hide: 'mail', carries: 'chief' },
+  lady_marigold: { name: 'Lady Marigold', title: 'Best in Show', kind: 'brute', rank: 'champion', level: 12, body: 'boar', scale: 2.1, tint: ['#e2a79c', 0.7], abilities: ['e_boar_charge', 'e_ground_slam', 'e_trample', 'hollowdown:call_runners_up'], hide: 'leather', carries: 'chief' },
   // Rare ones. Nobody is sent after them.
   tethera: { name: 'Tethera', title: 'The Lost Bellwether', kind: 'brute', rank: 'elite', level: 9, body: 'ram', scale: 1.6, tint: ['#f0e6c8', 0.35], abilities: ['e_trample', 'e_sweep_round'], carries: 'chief', tough: 1.2 },
   keelback: { name: 'Keelback', title: 'Somebody\'s Boat, Once', kind: 'brute', rank: 'elite', level: 12, body: 'crab_giant', scale: 1.2, abilities: ['e_sweep_round', 'e_heavy_blow'], hide: 'stone', carries: 'chief', tough: 1.2 },
@@ -54,5 +59,5 @@ const call = (name: string, enemy: string, count: number, belowHp = 0.55): Abili
 });
 export const ABILITIES: Readonly<Record<string, AbilityDraft>> = {
   call_daughters: call('Four Daughters', 'down_wolf', 2), call_collectors: call('Collect!', 'tollman', 1), call_nieces: call('Company', 'harpy', 2), call_bellwether: call('Here, Girl', 'tor_ram', 1),
-  call_litter: call('Supper', 'ghoul', 2), call_crew: call('All Hands', 'low_water_man', 1), call_debtors: call('Call In the Debt', 'penny_shade', 1),
+  call_litter: call('Supper', 'ghoul', 2), call_crew: call('All Hands', 'low_water_man', 1), call_debtors: call('Call In the Debt', 'penny_shade', 1), call_runners_up: call('Runners-Up', 'prize_sow', 1),
 };

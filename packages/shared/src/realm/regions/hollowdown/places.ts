@@ -112,6 +112,13 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     growth: { along: 'poplar', about: [['appletree', 40], ['chestnut', 10]] },
     grounds: ['farm*2', 'burnt_farm*3', 'fields*4', 'hedge_lane*2', 'hamlet', 'mill'],
   },
+  prize_field: {
+    name: 'The Prize Field', blurb: 'Midsummer fair, four summers ago. The people went home. The animals had won, and stayed.', levels: [11, 12], at: by('hollowdown_camp_2', { want: ['flat', 'open'], within: 140 }), r: 160,
+    packs: [{ who: ['prize_sow'], share: 3 }, { who: ['prize_tup', 'prize_tup'], share: 2 }, { who: ['prize_cockerel', 'prize_cockerel'], share: 3 }, { who: ['prize_sow', 'prize_cockerel'], share: 1 }], every: 40,
+    heart: 'show_ring',
+    growth: { along: 'chestnut', about: [['chestnut', 14], ['appletree', 16]] },
+    grounds: ['travellers*2', 'sheepfold*2', 'fields*2', 'farm', 'wall_run*2', 'burnt_farm'],
+  },
 };
 
 /** The way newcomers take. */
@@ -140,6 +147,7 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'old_bed', look: 'wreck', n: 4, who: ['unclaimed', 'drowned_pilgrim'] },
   { area: 'abbey_water', look: 'ruin', n: 4, who: ['lay_brother', 'sister_of_the_hook'], things: { chapel_candle: 1 } },
   { area: 'abbey_water', look: 'graves', n: 2, who: ['bell_walker', 'bell_walker'] },
+  { area: 'prize_field', look: 'fold', n: 4, who: ['prize_sow', 'prize_sow'], things: { show_pen: 1 }, apart: 70 },
   { area: 'home_farms', look: 'farm', n: 4, who: ['unclaimed', 'bell_walker'], things: { shut_door: 2 }, apart: 90 },
 ];
 
@@ -150,6 +158,7 @@ export const NAMED: readonly NamedDraft[] = [
   { enemy: 'grumbald', level: 12, area: 'wether_tor', look: 'fold', at: by('wether_tor') },
   { enemy: 'mother_midden', level: 12, area: 'gallows_rise', look: 'warrens' },
   { enemy: 'jess_low_water', level: 12, area: 'barge_graves', look: 'tents', guards: ['low_water_netter'], at: by('barge_graves', { want: 'shore' }) },
+  { enemy: 'lady_marigold', level: 12, area: 'prize_field', look: 'fold' },
   { enemy: 'almoner', level: 13, area: 'pennyfield', look: 'barrow' },
   { enemy: 'old_ferryman', level: 14, area: 'abbey_water', look: 'jetty', at: by('abbey_water', { want: 'shore', within: 170 }) },
   { enemy: 'tethera', level: 9, area: 'sheepwalks', places: 4 },

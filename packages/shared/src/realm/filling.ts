@@ -57,7 +57,7 @@ function roomBook(first: readonly Clearing[]): { add(c: Clearing): void; free(x:
 }
 
 /** Between two tracks in this kind of place there stood once … */
-const EDGE: Partial<Record<GroundName | HeartName, 'hedge' | 'wall' | 'fence'>> = { hedge_maze: 'hedge', star_fold: 'wall', offerings: 'wall', nine_stones: 'wall', great_tor: 'wall', three_mills: 'hedge', great_gallows: 'wall', potters_field: 'wall', dry_quay: 'wall', great_abbey: 'wall', great_farm: 'hedge', farm: 'hedge', burnt_farm: 'hedge', hedge_lane: 'hedge', fields: 'hedge', hamlet: 'fence', mill: 'wall', sheepfold: 'wall', wall_run: 'wall', tor: 'wall', stone_row: 'wall', burial: 'wall', chapel_ruin: 'wall', paupers: 'wall', broch: 'wall', cairns: 'wall', beacon: 'wall', clan_camp: 'wall', diggings: 'wall', grove: 'hedge' };
+const EDGE: Partial<Record<GroundName | HeartName, 'hedge' | 'wall' | 'fence'>> = { show_ring: 'fence', hedge_maze: 'hedge', star_fold: 'wall', offerings: 'wall', nine_stones: 'wall', great_tor: 'wall', three_mills: 'hedge', great_gallows: 'wall', potters_field: 'wall', dry_quay: 'wall', great_abbey: 'wall', great_farm: 'hedge', farm: 'hedge', burnt_farm: 'hedge', hedge_lane: 'hedge', fields: 'hedge', hamlet: 'fence', mill: 'wall', sheepfold: 'wall', wall_run: 'wall', tor: 'wall', stone_row: 'wall', burial: 'wall', chapel_ruin: 'wall', paupers: 'wall', broch: 'wall', cairns: 'wall', beacon: 'wall', clan_camp: 'wall', diggings: 'wall', grove: 'hedge' };
 
 export function fill(o: Site): void {
   const { region, book, places, spawns, steady, outOfTown } = o, homes = homesOf(region);
