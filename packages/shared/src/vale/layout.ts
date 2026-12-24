@@ -21,6 +21,8 @@ const BASE: Readonly<Record<HomeScatterKind, { r: number; h: number }>> = {
 /** The rest came from the continent, one seed at a time. */
 const girth = (k: ScatterKind): { r: number; h: number } => (k in BASE ? BASE[k as HomeScatterKind] : GROWTH[k as keyof typeof GROWTH]);
 const YOUNG: ReadonlySet<ScatterKind> = new Set(['tree', 'pine', 'deadtree', 'boulder', 'stump', 'log', 'tor', 'menhir']);
+/** Leaves from the shoulder up. */
+const HANGING: ReadonlySet<ScatterKind> = new Set(['rowan', 'willow', 'spruce', 'larch', 'birch']);
 /** Rock and dead wood: what lies about, and can be walked round. */
 const LOW: ReadonlySet<ScatterKind> = new Set(['boulder', 'stump', 'log', 'tor', 'menhir']);
 type Mix = readonly (readonly [ScatterKind, number])[];
@@ -75,6 +77,8 @@ export function valeScatter(): readonly ScatterProp[] {
     // Young trees carry their leaves where the camera flies. They only grow where nobody fights: on slopes, and along the edge of the world.
     const steep = valeSlope(x, z);
     if ((kind === 'tree' || kind === 'pine') && steep < 0.55 && Math.min(x - b.minX, b.maxX - x, z - b.minZ, b.maxZ - z) > 30) continue;
+    // Nor does anything whose branches begin at a rider's height hang over a road: the lens would sit in it.
+    if (way < 6.5 && HANGING.has(kind)) continue;
     if (crowded(x, z, YOUNG.has(kind), 6.2 + 6.4 * hall) || VALE_OPEN.some((c) => Math.hypot(c.x - x, c.z - z) < c.r) || solid.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + girth(kind).r + 1.2) || steep > (LOW.has(kind) ? 0.62 : 1)) continue;
     const s = kind === 'tor' || kind === 'log' || kind === 'stump' ? 0.55 + size * 0.4 : YOUNG.has(kind) ? 0.8 + size * 0.5 : 0.92 + size * 0.36, base = girth(kind);
     const p: ScatterProp = { kind, x, z, r: base.r * s, h: base.h * s, s, yaw: r() * Math.PI * 2, seed: Math.floor(r() * 1e9) };

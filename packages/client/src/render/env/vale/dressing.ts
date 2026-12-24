@@ -24,7 +24,7 @@ export const DRESSING: readonly Dressing[] = [
   // Northwatch keeps the shields of those who held the wall, in the order in which they did not.
   ...([[2, -79.6], [-4, -79.8], [-15, -82], [21, -79.6], [-24, -90], [32, -84]] as const).map(([x, z], i) => hung('shields', x, z, i % 3)), on('shields', -16, -95, 2.6, 1),
   // Beside the drowned spire, where its church is.
-  { kind: 'drowned_nave', x: 224, z: 20, yaw: 0.38, s: 1, look: 0 },
+  { kind: 'drowned_nave', x: 224, z: 20, yaw: 0.38, s: 1.25, look: 0 },
 ];
 /** Hung on the inside of a wall: the piece nearest to a point, on the side of that point. */
 function hung(kind: KitId, x: number, z: number, look: number, s = 1): Dressing {
