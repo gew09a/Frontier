@@ -2,7 +2,7 @@ import { countryOf, leavesHome, nodeAt, PEOPLE, TALES, zoneOfTale, type TaleDef,
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
-import { nearestGoal, nextAfter, openPage, wantedBy } from './logic/tales.ts';
+import { isOverMyHead, nearestGoal, nextAfter, openPage, wantedBy } from './logic/tales.ts';
 import { loadPins, MOST_TRACKED, pin, savePins, settlePins, unpin } from './logic/tracked.ts';
 import type { Ui } from './ui.ts';
 
@@ -74,14 +74,15 @@ export function createTracking(ui: Ui): Tracking {
     tasks = [...all.filter(here), ...(page ? [was && was.id === `next:${page.id}` ? was : pageTask(page)] : [])];
     elsewhere = zone === 'sandbox' ? [] : all.filter((x) => !here(x));
     // Whoever just took a task wants to be shown the way.
-    const near = (): string | null => nextAfter(tasks.map((x) => ({ id: x.id, ready: x.ready, goals: x.kind === 'tale' ? x.t.goals : [goalOf(x.q)] })), state.me?.x ?? 0, state.me?.z ?? 0)?.id ?? null;
+    const who = state.me?.name ?? '', can = tasks.filter((x) => x.kind !== 'tale' || !isOverMyHead(x, level)), near = (): string | null => nextAfter((can.length > 0 ? can : tasks).map((x) => ({ id: x.id, ready: x.ready, goals: x.kind === 'tale' ? x.t.goals : [goalOf(x.q)] })), state.me?.x ?? 0, state.me?.z ?? 0)?.id ?? null;
     // The next page can wait until what there is to do here has been done.
-    const fresh = tasks.filter((x) => !known.has(x.id) && !(x.kind === 'tale' && x.asks)).at(-1);
-    if (fresh && begun) id = fresh.kind === 'tale' && fresh.d.page ? near() : fresh.id;
+    const fresh = tasks.filter((x) => !known.has(x.id) && !(x.kind === 'tale' && x.asks)).at(-1), joined = who === pinsOf && performance.now() - since >= BASELINE_MS;
+    // What comes in while one is still joining was in the log before: nobody has just been given it.
+    if (fresh && begun) id = !joined || (fresh.kind === 'tale' && fresh.d.page) ? near() : fresh.id;
     for (const x of tasks) if (!known.has(x.id)) gaveUp.delete(x.id);
     if (!tasks.some((x) => x.id === id)) id = near();
     followed = tasks.find((x) => x.id === id) ?? null;
-    const ids = [...all.map((x) => x.id), ...tasks.filter((x) => x.kind === 'tale' && x.asks).map((x) => x.id)], who = state.me?.name ?? '';
+    const ids = [...all.map((x) => x.id), ...tasks.filter((x) => x.kind === 'tale' && x.asks).map((x) => x.id)];
     if (who !== pinsOf) { pinsOf = who; saved = loadPins(store, who); pinned = []; known = new Set(); since = performance.now(); }
     // The log comes in pieces after joining, and none of that is new: it goes back to where it was.
     if (performance.now() - since < BASELINE_MS) pinned = settlePins(pinned, ids, ids.filter((x) => !known.has(x) && (saved ? saved.includes(x) : pinned.length < MOST_TRACKED)), id).slice(0, MOST_TRACKED);

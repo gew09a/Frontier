@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   AREA_IDS, INVENTORY_SIZE, emptyGear, AREAS, AURAS, enderOf, GOOD_IDS, GOODS, ITEM_BASES, itemPrice, LESSONS, PEOPLE, PERSON_IDS, rollItem, startingKnown, TALE_IDS, TALES, trainerOf, VENDORS, ABILITIES, ENEMIES, CLASS_IDS,
   type InventoryState, type ItemInstance, type TaleOffer, type VendorId, type WireTale,
 } from '@frontier/shared';
+import { createTracking } from '../src/ui/tracking.ts';
 import { failText } from '../src/ui/logic/errors.ts';
 import { bestGood, goodLine, useRefusal } from '../src/ui/logic/goods.ts';
 import { nextValeStep, valeHint, type ValeStepId, type ValeView } from '../src/ui/logic/guideVale.ts';
@@ -11,7 +12,7 @@ import { pagesOf, buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, t
 import { verdictOf } from '../src/ui/logic/gear.ts';
 import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
-import { areaBand, countText, goalLines, isErrand, markOver, nearestGoal, nextAfter, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
+import { areaBand, countText, goalLines, isErrand, isOverMyHead, markOver, nearestGoal, nextAfter, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
 import { favourite, firstPage, goOn, hasHall, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
 import { foeIcon, goodIcon, iconIds, shopIcon } from '../src/ui/icons/index.ts';
 
@@ -264,6 +265,17 @@ describe('a conversation', () => {
     const past = rows([['a', 'past'], ['b', 'available']]);
     expect(past.map((r) => (r.t === 'tale' ? r.id : ''))).toEqual(['b', 'a']); expect(goOn(rows([['a', 'past']]))).toBe('bye'); expect(firstPage(rows([['a', 'past']]))).toBe('a');
   });
+  it('points at work that is for one when one joins, however the log comes in, and afterwards at what one has just been given', () => {
+    let clock = 1000; const now = vi.spyOn(performance, 'now').mockImplementation(() => clock), heard: Record<string, () => void> = {};
+    const state = { quests: { log: [] }, tales: log([]), zone: 'briarvale', me: { name: 'Una', level: 6, x: 170, z: 71 }, entities: new Map() } as Record<string, unknown>;
+    const t = createTracking({ g: { state }, on: (e: string, f: () => void) => { heard[e] = f; } } as unknown as Parameters<typeof createTracking>[0]);
+    // The last piece of the log is for level nine or ten by now, and near.
+    clock += 300; state.tales = log([wire('short', 'ready'), wire('lake', 'active'), wire('sashes', 'active'), wire('words', 'active')], ['welcome', 'lesson', 'farm']); heard['local:tales']!();
+    expect(['tale:short', 'tale:lake']).toContain(t.followed?.id);
+    clock += 60_000; state.tales = log([wire('short', 'ready'), wire('lake', 'active'), wire('sashes', 'active'), wire('words', 'active'), wire('nets', 'active')], ['welcome', 'lesson', 'farm']); heard['local:tales']!();
+    expect(t.followed?.id).toBe('tale:nets');
+    now.mockRestore();
+  });
   it('leads round the bounds: the nearest work first, then to whoever has the next page', () => {
     const done = (...d: string[]) => log([], d);
     expect(openPage(done('welcome'), 1)).toBeNull(); expect(openPage(done('welcome', 'lesson'), 1)?.id).toBe('tale:farm');
@@ -271,6 +283,10 @@ describe('a conversation', () => {
     expect(openPage(done('welcome', 'lesson', 'farm', 'boars'), 2)).toBeNull(); expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed'), 2)?.giver).toBe('odo');
     // Somebody from before the book: on from where he has got to.
     expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed', 'wolves', 'trapper', 'snares'), 5)?.id).toBe('tale:lake');
+    // He has a later page already and has outgrown this one: nobody calls him back to the orchard, on the ground or on the board.
+    expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed', 'trapper'), 5)).toBeNull(); expect(markOver('odo', done('welcome', 'lesson', 'farm', 'boars', 'seed', 'trapper'), 5, 'mage')).not.toBe('offer'); expect(markOver('odo', done('welcome', 'lesson', 'farm', 'boars', 'seed'), 5, 'mage')).toBe('offer');
+    // Taken on when it was for level six, and for level eight by now: it waits in the log, and the arrow does not go there by itself.
+    expect(isOverMyHead({ d: TALES['tale:sashes']!, ready: false }, 6)).toBe(true); expect(isOverMyHead({ d: TALES['tale:sashes']!, ready: true }, 6)).toBe(false); expect(isOverMyHead({ d: TALES['tale:sashes']!, ready: false }, 7)).toBe(false);
     // From before there was a book, and past the orchard and the wood: not back there, but to the lake.
     expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed', 'sacks', 'wolves'), 6)?.id).toBe('tale:lake'); expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed', 'sacks', 'wolves'), 8)?.id).toBe('tale:quarry');
     const at = (id: string, x: number, ready = false) => ({ id, ready, goals: [{ x, z: 0, r: 10 }] });

@@ -17,7 +17,8 @@ function tell(g: Played, t: TaleDef, classId: ClassId): string | null {
   const offer = g.last('talk')?.tales.find((o) => o.id === t.id);
   // Dungeons are played through elsewhere. Here it only counts that nobody is sent to a door that is not there.
   if (t.goals.some((x) => 'inside' in x && x.inside)) { if (closedDungeon(t) && offer) return `is offered, and there is no ${closedDungeon(t)}`; g.p.tales = { ...g.p.tales, done: [...g.p.tales.done, t.id] }; return null; }
-  if (offer?.status !== 'available') return `${PEOPLE[t.giver].name} does not offer it (${offer?.status ?? 'not a word'})`;
+  // Outgrown is still to be had; it is only not called out any more.
+  if (offer?.status !== 'available' && offer?.status !== 'past') return `${PEOPLE[t.giver].name} does not offer it (${offer?.status ?? 'not a word'})`;
   g.accept(t.id);
   if (!g.wire(t.id)) return `could not be accepted: ${g.notices.at(-1)}`;
   const wrong = g.fulfil(t.id);
