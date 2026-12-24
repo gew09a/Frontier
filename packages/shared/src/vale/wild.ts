@@ -110,10 +110,10 @@ const PACKS: readonly Pack[] = [
   { area: 'farshore', from: 0, to: 84, who: ['bogling'], n: 3, level: 5, roam: 2.5, gap: 16, road: 3, only: beyondWater, snug: true },
   { area: 'candlepit', from: 46, to: 98, who: ['burrowkin'], n: 11, level: 6, roam: 4, gap: 15, only: (x, z) => above(x, z) && z < 88 },
   // One at a time at the foot of the ramp; those who stand in twos stand at the back.
+  { area: 'candlepit', from: 0, to: 60, who: ['fusetosser'], n: 6, level: 7, roam: 2.5, gap: 13, road: 0, only: back },
   { area: 'candlepit', from: 0, to: 60, who: ['burrowkin'], n: 9, level: 7, roam: 2.5, gap: 12, road: 0, only: foot },
   { area: 'candlepit', from: 0, to: 60, who: ['burrowkin', 'fusetosser'], n: 2, level: 7, roam: 2.5, gap: 16, road: 0, only: back },
   { area: 'candlepit', from: 0, to: 60, who: ['burrowkin', 'burrowkin'], n: 1, level: 7, roam: 2.5, gap: 16, road: 0, only: back },
-  { area: 'candlepit', from: 0, to: 60, who: ['fusetosser'], n: 6, level: 7, roam: 2.5, gap: 13, road: 0, only: back },
   { area: 'tithepost', from: 31, to: 61, who: ['levyman'], n: 11, level: 6, roam: 4, gap: 16 },
   { area: 'tithepost', from: 7, to: 40, who: ['levyman', 'levy_bow'], n: 3, level: 6, roam: 2, gap: 13, road: 2 },
   { area: 'tithepost', from: 9, to: 52, who: ['levy_bow'], n: 5, level: 6, roam: 3, gap: 15, road: 2 },
@@ -159,9 +159,9 @@ const NAMED: readonly { enemy: EnemyId; area: AreaId; x: number; z: number; leve
 
 /** The rare ones: at one of these places each time (data/valeRares.ts). Off the roads, near something one would walk up to. */
 const RARES: readonly { enemy: ValeRareId; level: number; mild?: true; haunts: readonly (readonly [x: number, z: number])[] }[] = [
-  // Those of the beginners' country start nothing.
+  // Those of the beginners' country start nothing. Nor does Long Tom, whose shore one wades along for the nets a level below him.
   { enemy: 'pudding', level: 3, mild: true, haunts: [[-196, 236], [-232, 288], [-104, 220], [-66, 176]] }, { enemy: 'harold', level: 4, mild: true, haunts: [[-40, 274], [26, 272], [-62, 246], [64, 232]] },
-  { enemy: 'reeves_stag', level: 5, mild: true, haunts: [[100, 270], [200, 216], [66, 196], [208, 290]] }, { enemy: 'long_tom', level: 6, haunts: [[172, 6], [262, -22], [216, -34], [178, 142]] },
+  { enemy: 'reeves_stag', level: 5, mild: true, haunts: [[100, 270], [200, 216], [66, 196], [208, 290]] }, { enemy: 'long_tom', level: 6, mild: true, haunts: [[172, 6], [262, -22], [216, -34], [178, 142]] },
   { enemy: 'second_shift', level: 8, haunts: [[-262, -26], [-206, 106], [-140, 10], [-276, 100]] }, { enemy: 'widow_lace', level: 8, haunts: [[-252, -96], [-140, -186], [-262, -226], [-112, -150]] },
   { enemy: 'magistrate', level: 9, haunts: [[52, 6], [64, -200], [-90, -224], [272, -230]] }, { enemy: 'sergeant_nobody', level: 10, haunts: [[190, -214], [288, -168], [28, -226], [226, -122]] },
 ];
@@ -201,10 +201,12 @@ const CHAMBER = { who: 'burrowkin', level: 7, at: [[-287, 16], [-284, 18]], to: 
 /** So far from any road the rare ones lie about. */
 const RARE_ROOM_M = 20;
 const PAIRS_APART = 21, PAIRS_APART_PIT = 18, /** Where one meets them at one's own level and not from two above it, as in the north: out of each other's earshot. */ PAIRS_APART_NORTH = 27, NORTH_FROM = 6;
+/** Whoever has a name has half a minute of fight in him, and mostly somebody of his own to call. Nobody else needs to join in. */
+const NAMED_APART = 30;
 let spawns: readonly ValeSpawn[] | null = null;
 export function valeSpawns(): readonly ValeSpawn[] {
   if (spawns) return spawns;
-  const rng = mulberry32(5150), out: ValeSpawn[] = [], taken = NAMED.map((n) => ({ x: n.x, z: n.z, gap: n.level < NORTH_FROM ? 17 : n.area === 'candlepit' ? 23 : PAIRS_APART_NORTH }));
+  const rng = mulberry32(5150), out: ValeSpawn[] = [], taken = NAMED.map((n) => ({ x: n.x, z: n.z, gap: NAMED_APART }));
   let camp = 0;
   for (const n of NAMED) { const p = collisionOf().settle(n.x, n.z, 1.6); out.push({ enemy: n.enemy, x: p.x, z: p.z, roam: 1.5, level: n.level, area: n.area, camp: camp++ }); }
   for (const r of RARES) {
@@ -409,7 +411,7 @@ function offTheRoads(out: ValeSpawn[]): void {
     for (const gap of north ? [20, 18, 16, 14.5] : [15, 14, 12.5, 11]) {
       for (let r = 3; r < 78 && !to; r += 2.5) for (let k = 0; k < 24 && !to; k++) {
         const a = ((k + (c % 24)) / 24) * Math.PI * 2, dx = Math.sin(a) * r, dz = Math.cos(a) * r;
-        if (g.every((o) => { const x = o.x + dx, z = o.z + dz, at = areaAt(x, z); return (at === o.area || (r > 30 && at === null)) && open(x, z) && (!lake || lakeAt(x, z) < 1.5) && !beyondBeginners(x, z, o.level!, g.length) && roadRoom(x, z, earOf(o)) >= 0 && rest.every((q) => Math.hypot(q.x - x, q.z - z) >= (q.level! >= NORTH_FROM && NAMED.some((n) => n.enemy === q.enemy) ? 24 : gap + more(q))) && rounds.every((q) => Math.hypot(q.x - x, q.z - z) >= 13); })) to = { x: dx, z: dz };
+        if (g.every((o) => { const x = o.x + dx, z = o.z + dz, at = areaAt(x, z); return (at === o.area || (r > 30 && at === null)) && open(x, z) && (!lake || lakeAt(x, z) < 1.5) && !beyondBeginners(x, z, o.level!, g.length) && roadRoom(x, z, earOf(o)) >= 0 && rest.every((q) => Math.hypot(q.x - x, q.z - z) >= (NAMED.some((n) => n.enemy === q.enemy) ? 27 : gap + more(q))) && rounds.every((q) => Math.hypot(q.x - x, q.z - z) >= 13); })) to = { x: dx, z: dz };
       }
       if (to) break;
     }

@@ -53,6 +53,9 @@ export function countryOf(id: RegionId, level: number): Country {
 }
 /** Roads are what one follows when one can see them; in Briarvale nobody lies in wait beside them. */
 const ROAD = 0.6;
+/** So far round the camp of somebody with a name: he has a tower and tents, and one sees them from further off than that. */
+const CAMP_M = 26;
+const between = (o: Spot, a: Spot, b: Spot): number => { const dx = b.x - a.x, dz = b.z - a.z, k = Math.max(0, Math.min(1, ((o.x - a.x) * dx + (o.z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(o.x - a.x - dx * k, o.z - a.z - dz * k); };
 class Ways {
   private readonly W: number; private readonly CELL: number; private readonly size: number;
   private readonly free: Int8Array;
@@ -68,6 +71,8 @@ class Ways {
     if (this.free[k] === 0) { const p = this.at(k); this.free[k] = isClear(this.world, p.x, p.z, PLAYER_RADIUS + 0.15) ? 1 : 2; this.cost[k] = this.land.road(p.x, p.z) < 2.5 ? ROAD : 1; }
     return this.free[k] === 1;
   }
+  /** Camps with somebody in them whom one had better not meet: round them, if there is a way round. */
+  keepOff: Spot[] = [];
   /** Somebody has tried, and could not get through here. */
   private readonly barred = new Set<number>();
   shut(p: Spot): void { const { W } = this, k = this.key(p); for (const n of [k, k + 1, k - 1, k + W, k - W]) if (n >= 0 && n < this.size) { this.open(n); if (this.free[n] === 1) this.barred.add(n); this.free[n] = 2; } }
@@ -88,11 +93,11 @@ class Ways {
   }
   private search(from: Spot, to: Spot, reach: number): Spot[] | null {
     const { W, CELL, size } = this;
-    if (dist(from, to) < 40 && this.straight(from, to)) return [to];
+    if (dist(from, to) < 40 && !this.keepOff.some((o) => between(o, from, to) < CAMP_M && dist(o, to) > CAMP_M) && this.straight(from, to)) return [to];
     const g = new Map<number, number>(), via = new Map<number, number>(), heap: [number, number][] = [];
     const push = (f: number, k: number): void => { let i = heap.push([f, k]) - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p]![0] <= f) break; heap[i] = heap[p]!; i = p; } heap[i] = [f, k]; };
     const pop = (): [number, number] => { const top = heap[0]!, end = heap.pop()!; if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1]![0] < heap[c]![0]) c++; if (heap[c]![0] >= end[0]) break; heap[i] = heap[c]!; i = c; } heap[i] = end; } return top; };
-    const start = this.key(from), shut = new Set<number>();
+    const start = this.key(from), shut = new Set<number>(), off = this.keepOff.filter((o) => dist(o, to) > CAMP_M);
     g.set(start, 0); push(0, start);
     while (heap.length) {
       const [, k] = pop(), p = this.at(k);
@@ -107,7 +112,7 @@ class Ways {
       for (const [dx, dz, c] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]] as const) {
         const n = k + dx + dz * W;
         if (n < 0 || n >= size || shut.has(n) || !this.open(n)) continue;
-        const cost = g.get(k)! + c * CELL * this.cost[n]!;
+        const cost = g.get(k)! + c * CELL * this.cost[n]! * (off.length > 0 && off.some((o) => dist(o, this.at(n)) < CAMP_M) ? 8 : 1);
         if (cost >= (g.get(n) ?? Infinity)) continue;
         if (!this.climbs(p, this.at(n))) continue;
         g.set(n, cost); via.set(n, k); push(cost + dist(this.at(n), to) * ROAD, n);
@@ -252,6 +257,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     s.halt();
   }
   function* go(to: Spot, reach: number, what: What = 'walk', fights = true): Step {
+    ways.keepOff = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.slot === null && !e.def.rank.startsWith('normal') && !e.mild && p.level < e.level + 2).map((e) => e.home);
     let path = ways.find(p.move, to, reach), best = Infinity, bestAt = a.now, tries = 0; const fell = out.deaths;
     if (!path) { log(`${clock(now())}  no way to ${to.x.toFixed(0)}, ${to.z.toFixed(0)}`); return; }
     while (dist(p.move, to) > reach) {
