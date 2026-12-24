@@ -5,6 +5,7 @@ import {
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity } from '../../packages/server/src/sim/entities.ts';
 import { castOf, extrasOf, runningPieces } from '../../packages/server/src/world/vale/pieces.ts';
+import { ramOf } from '../../packages/server/src/world/realm/pieces/tuesday.ts';
 import { makeReady } from '../../packages/server/src/dev/ready.ts';
 import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
 import { changePurse } from '../../packages/server/src/world/purse.ts';
@@ -393,13 +394,20 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (attackers().length > 0) { yield* fight(null); yield 'fight'; continue; }
       const run = runningPieces(zone)[0];
       // The two of Hollowdown: first whoever is after it, then hands on the cart, or round behind the flock.
-      if (run && ['piece:fourth', 'piece:drove', 'piece:goose', 'piece:hue'].includes(run.piece.id)) {
+      if (run && ['piece:fourth', 'piece:drove', 'piece:goose', 'piece:hue', 'piece:post'].includes(run.piece.id)) {
         const foe = castOf(zone, run).filter((e) => e.state !== 'dead' && far(e) < 48).sort((x, y) => far(x) - far(y))[0];
         if (foe) { if (far(foe) > (classId === 'warrior' ? 2.8 : REACH[classId])) { s.input.yaw = Math.atan2(foe.move.x - p.move.x, foe.move.z - p.move.z); s.walkTo(foe.move.x, foe.move.z); yield 'walk'; } else { PLAY[classId](a, s, { target: () => foe }, PERSON); yield 'fight'; } continue; }
         const bird = extrasOf(zone, run).find((e) => e.name === 'The Prisoner');
         if (bird) { if (far(bird) > 1.2) { s.input.yaw = Math.atan2(bird.move.x - p.move.x, bird.move.z - p.move.z); s.walkTo(bird.move.x, bird.move.z); yield 'walk'; } else { s.halt(); yield 'work'; } continue; }
         const runner = extrasOf(zone, run, 'runs')[0];
         if (runner) { if (far(runner) > 3) { s.input.yaw = Math.atan2(runner.move.x - p.move.x, runner.move.z - p.move.z); s.walkTo(runner.move.x, runner.move.z); yield 'walk'; } else { s.halt(); yield 'walk'; } continue; }
+        const gentleman = extrasOf(zone, run, 'ram')[0], up = extrasOf(zone, run, 'post')[0], mind = ramOf(run);
+        if (gentleman && up && mind) {
+          // Between him and the post, and out of the way once he has made up his mind.
+          const dx = gentleman.move.x - up.move.x, dz = gentleman.move.z - up.move.z, d = Math.hypot(dx, dz) || 1, aside = mind.does === 'warns' || mind.does === 'runs' ? 3 : 0, spot = { x: up.move.x + (dx / d) * 2.6 - (dz / d) * aside, z: up.move.z + (dz / d) * 2.6 + (dx / d) * aside };
+          if (far({ move: spot }) > 0.5) { s.input.yaw = Math.atan2(spot.x - p.move.x, spot.z - p.move.z); s.walkTo(spot.x, spot.z); yield 'walk'; } else { s.halt(); yield 'work'; }
+          continue;
+        }
         const cart = extrasOf(zone, run, 'cart')[0], flock = extrasOf(zone, run, 'out'), gate = { x: run.piece.stand!.x - 7, z: run.piece.stand!.z - 9 };
         let to: { x: number; z: number } = cart?.move ?? run.piece.at;
         if (!cart && flock.length) {

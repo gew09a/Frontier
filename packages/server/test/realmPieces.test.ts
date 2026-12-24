@@ -6,6 +6,7 @@ import { die } from '../src/sim/combat/death.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { castOf, extrasOf, runningPieces, tryPiece, type Run } from '../src/world/vale/pieces.ts';
 import { installRealLand } from '../src/world/land.ts';
+import { postAt, ramOf } from '../src/world/realm/pieces/tuesday.ts';
 import { bootServer } from './helpers.ts';
 
 type Scene = Extract<ServerMsg, { t: 'scene' }>;
@@ -136,9 +137,39 @@ describe('the man with one boot', () => {
   }, 240_000);
 });
 
+describe('since tuesday', () => {
+  /** In front of the post, as he sees it; and out of the way as soon as he has made up his mind. */
+  const play = (steps: boolean): { s: SimPlayer; run: Run; a: Arena; slowed: number } => {
+    const { a, s, run } = called('post', 9), at = postAt(a.zone); let slowed = 0;
+    put(s, a, at.x + 6, at.z);
+    a.run(185_000, () => {
+      if (run.step < 0) return true;
+      if (s.p.auras.some((x) => x.id === 'brute_daze')) slowed++;
+      const ram = extrasOf(a.zone, run, 'ram')[0], m = ramOf(run);
+      if (!ram || !m || run.step !== 1) return false;
+      const dx = ram.move.x - at.x, dz = ram.move.z - at.z, d = Math.hypot(dx, dz) || 1, aside = steps && (m.does === 'warns' || m.does === 'runs') ? 3 : 0;
+      put(s, a, at.x + (dx / d) * 2.6 - (dz / d) * aside, at.z + (dz / d) * 2.6 + (dx / d) * aside);
+      return false;
+    });
+    return { a, s, run, slowed };
+  };
+  it('is over when he has run into the post often enough, past somebody who steps aside', () => {
+    const { a, s, slowed } = play(true);
+    expect(last(s)).toMatchObject({ title: 'Since Tuesday', end: 'good' });
+    expect(slowed).toBe(0);
+    expect([...a.zone.npcs.values()].filter((e) => e.name === 'A Man Up a Post' || e.name === 'The Old Gentleman')).toEqual([]);
+  }, 240_000);
+  it('does not get better for standing still, and nobody is hurt by it', () => {
+    const { s, slowed } = play(false);
+    expect(last(s)).toMatchObject({ end: 'bad' });
+    expect(slowed).toBeGreaterThan(10);
+    expect(s.p.hp).toBe(s.p.stats.maxHp);
+  }, 240_000);
+});
+
 describe('over a real connection', () => {
   // The simulation alone does not show it: what comes along has to be told to somebody, too.
-  it.each([['fourth', 'stone_cart', 1], ['goose', 'goose', 1], ['hue', 'folk_miner', 1], ['drove', 'sheep', 6]] as const)('%s is seen by whoever is there, and throws nobody out', async (name, body, n) => {
+  it.each([['fourth', 'stone_cart', 1], ['goose', 'goose', 1], ['hue', 'folk_miner', 1], ['drove', 'sheep', 6], ['post', 'ram', 1]] as const)('%s is seen by whoever is there, and throws nobody out', async (name, body, n) => {
     const s = await bootServer({ zones: [SANDBOX, CONTINENT], startZone: 'continent', devCommands: true });
     try {
       const b = await createBot({ url: s.url, joinTimeoutMs: 60_000 }), before = new Set(b.entities.keys());
