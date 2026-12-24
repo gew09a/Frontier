@@ -186,6 +186,12 @@ const LIT: Readonly<Partial<Record<StructureKind, { at: readonly [number, number
   crypt: { at: [0, 1.4, 1.2], size: 1.0, warm: 0, k: 0.7 }, stair_tower: { at: [1.5, 9.4, 1.4], size: 2.2, warm: 1, k: 1 }, tree_ring: { at: [2.6, 4.6, 1.2], size: 1.1, warm: 1, k: 0.6 }, oak_stair: { at: [-2.7, 8.2, 2.2], size: 2.4, warm: 1, k: 0.9 }, throne_ruin: { at: [0, 3.9, 0.4], size: 1.6, warm: 0, k: 0.8 },
 };
 
+/** Windows in which a candle may stand: across, up, out. */
+const AWAKE: Readonly<Partial<Record<StructureKind, readonly (readonly [number, number, number])[]>>> = {
+  cottage: [[0, 3.4, 2.75], [2.95, 1.75, 0], [-2.95, 1.75, 0]], townhouse: [[-1.2, 4.2, 2.8], [1.2, 4.2, 2.8], [0, 5.8, 2.8]], fine_house: [[-1.3, 6.4, 2.85], [1.3, 6.4, 2.85], [-1.3, 4.3, 2.85]], inn: [[2.4, 4.2, 2.5], [4.6, 4.2, 2.5], [-4.8, 4.3, 4.45]], store: [[-2.8, 4.0, 2.1], [1.9, 4.0, 2.1]], guildhall: [[-3.4, 4.4, 4.15], [1.2, 4.4, 4.15]],
+  chapel: [[0, 4.6, 4.8]], longhouse: [[-3.4, 1.9, 3], [3.4, 1.9, 3]], lodge: [[1.6, 1.85, 2.5]], harbour_house: [[3.2, 4.1, 3.5], [-3.2, 4.1, 3.5]], watch_house: [[-1.4, 2.0, 2.95]], stilt_house: [[0, 3.2, 2.4]], smithy: [[1.7, 1.7, 1.2]],
+};
+
 export function createAir(cover: ValeCover, rnd: Rng): Air {
   const object = new THREE.Group(), here = new Float32Array(SHARES);
   object.name = 'drift';
@@ -216,6 +222,11 @@ export function createAir(cover: ValeCover, rnd: Rng): Air {
     const c = Math.cos(s.yaw), n = Math.sin(s.yaw);
     lp.push(s.x + l.at[0] * c + l.at[2] * n, valeHeight(s.x, s.z) + l.at[1], s.z - l.at[0] * n + l.at[2] * c);
     ld.push(l.size, (s.seed % 100) / 100, l.warm, l.k);
+  }
+  // Somebody is always still up: behind one window in most houses there is a candle, upstairs where there is an upstairs.
+  for (const s of VALE_STRUCTURES) {
+    const w = AWAKE[s.kind], dice = (s.seed >> 7) % 10; if (!w || dice < 2) continue; const [x0, y, z0] = w[dice % w.length]!, c = Math.cos(s.yaw), n = Math.sin(s.yaw);
+    lp.push(s.x + x0 * c + z0 * n, valeHeight(s.x, s.z) + y, s.z - x0 * n + z0 * c); ld.push(0.95 + (dice % 3) * 0.15, dice / 10, 1, 0.62);
   }
   for (const [x, z, up, size, warm] of BEACONS) { lp.push(x, valeHeight(x, z) + up, z); ld.push(size, 10 + ((x * 0.37) % 1 + 1) % 1, warm, 1.3); }
   const lg = new THREE.BufferGeometry(), lampU = { value: 0 }, farU = { value: 0 };
