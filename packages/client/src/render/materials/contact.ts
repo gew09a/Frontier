@@ -18,7 +18,20 @@ export const soilUniforms = {
 export function setSoil(height: THREE.Texture, colour: THREE.Texture, at: THREE.Vector4, cell: number, roots: boolean): void {
   soilUniforms.uSoilH.value = height; soilUniforms.uSoilC.value = colour; soilUniforms.uSoilAt.value.copy(at); soilUniforms.uSoil.value.set(cell, roots ? 1 : 0, 1, 1);
 }
-export function noSoil(): void { soilUniforms.uSoil.value.z = 0; soilUniforms.uSoilH.value = soilUniforms.uSoilC.value = null; }
+/** The colour of the ground round the player, and how much whoever can be fought is told from it (toon.ts): a brown boar on brown earth has to be found. */
+export const aroundUniforms = { uAround: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0) } };
+/** Call every frame, with where he stands. It turns slowly: nobody changes colour by crossing a path. */
+export function feelGround(x: number, z: number, dt: number): void {
+  const t = soilUniforms.uSoilC.value as THREE.DataTexture | null, u = aroundUniforms.uAround.value, at = soilUniforms.uSoilAt.value, { uSoil } = soilUniforms;
+  if (!t || uSoil.value.z === 0 || !(t.image?.data instanceof Uint8Array || t.image?.data instanceof Float32Array)) { u.w = 0; return; }
+  const { data, width, height } = t.image as unknown as { data: Uint8Array | Float32Array; width: number; height: number }, one = data instanceof Uint8Array ? 1 / 255 : 1, sum = [0, 0, 0];
+  for (let i = 0; i < 9; i++) {
+    const a = i * 0.785, r = i === 8 ? 0 : i % 2 ? 9 : 18, px = Math.round((x + Math.sin(a) * r - at.x) * at.z * (width - 1)), pz = Math.round((z + Math.cos(a) * r - at.y) * at.w * (height - 1)), o = (Math.min(height - 1, Math.max(0, pz)) * width + Math.min(width - 1, Math.max(0, px))) * 4;
+    for (let c = 0; c < 3; c++) { const v = data[o + c]! * one; sum[c]! += (uSoil.value.y || t.colorSpace === THREE.SRGBColorSpace ? v * v : v) / 9; }
+  }
+  const k = u.w ? 1 - Math.exp(-dt * 0.8) : 1; u.set(u.x + (sum[0]! - u.x) * k, u.y + (sum[1]! - u.y) * k, u.z + (sum[2]! - u.z) * k, 1);
+}
+export function noSoil(): void { aroundUniforms.uAround.value.w = 0; soilUniforms.uSoil.value.z = 0; soilUniforms.uSoilH.value = soilUniforms.uSoilC.value = null; }
 
 const VERT_PARS = /* glsl */`
 uniform highp sampler2D uSoilH;

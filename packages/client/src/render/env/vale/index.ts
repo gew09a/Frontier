@@ -3,7 +3,7 @@ import { FOOTPRINTS, TOWN, VALE_CELL, VALE_STRUCTURES, galleryDistance, mulberry
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
 import { PAINTED, viewFocus, worldUniforms } from '../../materials/index.ts';
-import { noSoil, setSoil } from '../../materials/contact.ts';
+import { feelGround, noSoil, setSoil } from '../../materials/contact.ts';
 import { kitSteps, worldBatchSteps, type Item } from '../frontier/batch.ts';
 import { groundMeshSteps } from '../frontier/groundMesh.ts';
 import { createPuffs } from '../frontier/puffs.ts';
@@ -141,7 +141,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       fader.update(dt);
       worldUniforms.uTime.value = timeSec;
       worldUniforms.uWind.value.z = 0.7 + 0.4 * Math.sin(timeSec * 0.31) + 0.2 * Math.sin(timeSec * 0.83);
-      if (PAINTED) styledWind();
+      if (PAINTED) { styledWind(); feelGround(x, z, dt); }
       worldUniforms.uFogLift.value = 0.8;
       viewFocus.on = true; viewFocus.x = x; viewFocus.z = z;
       if (dist(x - lastX, z - lastZ) > REFRESH_M) {

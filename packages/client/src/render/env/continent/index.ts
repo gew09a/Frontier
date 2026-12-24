@@ -14,6 +14,7 @@ import { createCloudSea } from './cloudsea.ts';
 import { FINESSE, type Finesse, type FinesseLevel } from './detail.ts';
 import { structureFeed } from './feed.ts';
 import { ensureLand } from '../../../net/land.ts';
+import { feelGround } from '../../materials/contact.ts';
 import { createGroundCover } from './cover.ts';
 import { landUniforms } from './ground.ts';
 import { loadGrounds } from './groundPictures.ts';
@@ -135,6 +136,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       smalls.mesh.visible = low > 0;
       if (low > 0) smalls.update(dt, timeSec, focus.x, focus.z);
       cover.update(eye.x, eye.z, low * fine.cover, fine.green, camera ?? null);
+      if (PAINTED) feelGround(focus.x, focus.z, dt);
       if (Math.hypot(focus.x - stood.x, focus.z - stood.z) > LEAP_M) { coming = self.settle(focus.clone(), eye.clone(), ROUND_M); arrived = 0; }
       stood.copy(focus);
       if (!coming) work(performance.now() + SLICE_MS, false);
