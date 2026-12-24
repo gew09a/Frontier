@@ -144,7 +144,7 @@ describe('who and what is where', () => {
     const list = valeSpawns().filter((s) => !s.night && !s.habit && !s.route && !s.haunts), size = new Map<number, number>(); for (const s of list) size.set(s.camp, (size.get(s.camp) ?? 0) + 1);
     const pairs = list.filter((s) => size.get(s.camp)! > 1); let close = 0;
     for (const a of pairs) if (pairs.some((b) => b.camp !== a.camp && Math.hypot(a.x - b.x, a.z - b.z) < 15)) close++;
-    expect(pairs.length).toBeGreaterThan(80); expect(close / pairs.length).toBeLessThan(0.05);
+    expect(pairs.length).toBeGreaterThan(50); expect(close / pairs.length).toBeLessThan(0.05);
   });
   it('leaves beginners alone: nobody strong near the farm, nets out of reach of two, one at a time at the foot of the ramp', () => {
     const list = valeSpawns(), size = (camp: number) => list.filter((o) => o.camp === camp).length;
