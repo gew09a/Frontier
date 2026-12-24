@@ -1,4 +1,5 @@
 import { CELL_M, type Home, type Structure } from '@frontier/shared';
+import type { StyleId } from '../kit/city/culture.ts';
 import type { KitId } from '../kit/structures.ts';
 import type { Yard } from './ways.ts';
 
@@ -16,6 +17,8 @@ export interface Built extends Structure {
   y?: number;
   /** One can go in, and whoever put it there has worked out its floor. `look` is the shell, then. */
   home?: Home;
+  /** How this country builds: its footing and its steps are to match. Given for the towns of the realm, where people hang things from the houses. */
+  style?: StyleId;
   /** Rise per metre along its own x and z: walls, fences and fields lie on a slope as it is. */
   lean?: number; tilt?: number;
 }
@@ -36,6 +39,8 @@ export type FeedChange = { cx: number; cz: number } | null;
 
 const sources = new Map<string, StructureSource>(), watching = new Set<(c: FeedChange) => void>();
 export const structureFeed = {
+  /** Goes up when a source has found more beaten ground while somebody asked it for a cell. */
+  trodden: 0,
   /** Adding a source with a known id replaces it. */
   add(s: StructureSource): void { sources.set(s.id, s); for (const w of watching) w(null); },
   remove(id: string): void { if (sources.delete(id)) for (const w of watching) w(null); },
