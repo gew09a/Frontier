@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AREAS, BRIARVALE, ENEMIES, INVENTORY_SIZE, LESSONS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, areaAt, compare, goalOpen, lessonState, lineOfSightBlocked, enderOf, taleGifts, valeRoadDistance, type AreaId, type ClassId, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleGoal, type WireTale,
+  ABILITIES, AREAS, BRIARVALE, ENEMIES, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, areaAt, compare, goalOpen, lessonState, lineOfSightBlocked, enderOf, taleGifts, valeRoadDistance, type AreaId, type ClassId, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleGoal, type WireTale,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity } from '../../packages/server/src/sim/entities.ts';
@@ -117,6 +117,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (e.e === 'xp') { out.xp[e.reason] = (out.xp[e.reason] ?? 0) + e.amt; if (e.reason === 'kill') out.kills++; }
       else if (e.e === 'level' && e.id === p.id) { out.levels.push({ level: e.lvl, at: now() }); news('level', `level ${e.lvl}`); }
       else if (e.e === 'discovered') news('place', AREAS[e.area as AreaId]?.name ?? e.area);
+      else if (e.e === 'nook') news('place', NOOKS.find((n) => n.id === e.id)?.title ?? e.id);
       else if (e.e === 'learned') news('skill', `${ABILITIES[e.abil]?.name} ${e.rank}`);
     }
     heardAt = a.log.at(-1)?.t ?? heardAt;
