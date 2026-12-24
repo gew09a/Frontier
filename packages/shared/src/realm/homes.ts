@@ -1,0 +1,95 @@
+import { contHeight } from '../continent/index.ts';
+import { setFloors } from '../continent/collision.ts';
+import { FOOTPRINTS, structureColliders, type Structure, type StructureKind } from '../frontier/layout.ts';
+import { roomColliders, roomOf, within, type Room } from '../vale/rooms.ts';
+import type { Collider } from '../world.ts';
+import type { RegionPlan } from './plan.ts';
+
+/**
+ * Every house in a town of the continent can be entered. Which walls it has inside is written once for everybody
+ * (vale/rooms.ts); here is what a town on a slope needs besides: a floor that is level, and steps where the door has ended
+ * up above the street. Farms and hamlets keep their doors shut: things may stand right before them.
+ */
+const KINDS: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'longhouse', 'lodge', 'inn', 'barn', 'chapel', 'townhouse', 'fine_house', 'smithy', 'store', 'armory', 'guildhall', 'storehouse', 'warehouse', 'stables', 'watch_house', 'harbour_house']);
+export interface Home {
+  readonly s: Structure; readonly room: Room;
+  /** Metres from its middle to its front. */
+  readonly front: number;
+  /** Height of the floor above the sea: nowhere under it the ground looks through the boards. */
+  readonly y: number;
+  /** The lowest ground under its walls. */
+  readonly low: number;
+  /** How far the street lies below the sill. */
+  readonly drop: number;
+}
+/** Metres down per metre out: the steps that are drawn (kit/city/bits.ts). */
+const FALL = 0.19 / 0.3, STEP_HALF = 0.95, /** They go on until they meet the ground, or for so long. */ STEPS_LONG = 3.3;
+/** Where the boards end: as far as the door goes into the wall. */
+const SILL = 0.35;
+
+const homes = new WeakMap<Structure, Home>(), BUCKET = 16;
+let near = new Map<number, Home[]>(), all: Home[] = [];
+const keyOf = (x: number, z: number): number => Math.floor(x / BUCKET) * 65536 + Math.floor(z / BUCKET);
+
+function measure(s: Structure, room: Room): Home {
+  const f = FOOTPRINTS[s.kind], hx = f.k === 'box' ? f.hx * s.s : 3, hz = f.k === 'box' ? f.hz : 3, c = Math.cos(s.yaw), n = Math.sin(s.yaw), ground = (u: number, v: number): number => contHeight(s.x + u * s.s * c + v * n, s.z - u * s.s * n + v * c);
+  let known: { y: number; low: number; drop: number } | null = null;
+  // Asked for when somebody comes near, not when the land is laid out: eight hundred houses are a second of work.
+  const look = (): { y: number; low: number; drop: number } => {
+    if (known) return known;
+    let y = -Infinity, low = Infinity;
+    for (const [x0, x1, z0, z1] of room.floor) for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) y = Math.max(y, ground(x0 + ((x1 - x0) * i) / 4, z0 + ((z1 - z0) * j) / 4));
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) low = Math.min(low, ground((i * hx) / s.s, j * hz));
+    y += 0.04;
+    return (known = { y, low, drop: Math.max(0, y - Math.min(...[0.2, 0.7, 1.2].map((q) => ground(room.door[0], hz + q)))) });
+  };
+  return { s, room, front: hz, get y() { return look().y; }, get low() { return look().low; }, get drop() { return look().drop; } };
+}
+
+/** The floor here, or what leads up to it; minus infinity where there is only ground. */
+function floorAt(x: number, z: number): number {
+  const list = near.get(keyOf(x, z)); if (!list) return -Infinity;
+  let y = -Infinity;
+  for (const h of list) {
+    const [u, v] = within(h.s, x, z), { front } = h, [dx, w] = h.room.door;
+    if (h.room.floor.some(([x0, x1, z0, z1]) => u > x0 - 0.25 && u < x1 + 0.25 && v > z0 - 0.25 && v < z1 + 0.25) || (Math.abs(u - dx) < w / 2 + 0.1 && v > 0 && v < front + SILL)) y = Math.max(y, h.y);
+    else if (Math.abs(u - dx) < STEP_HALF && v >= front && h.drop > 0.05 && v < front + SILL + STEPS_LONG) y = Math.max(y, h.y - (v - front - SILL) * FALL);
+  }
+  return y;
+}
+
+/** From now on the houses in these towns stand open. */
+export function openHomes(plans: readonly RegionPlan[]): void {
+  near = new Map(); all = []; const known = new Set<Structure>();
+  for (const p of plans) for (const place of p.places.values()) for (const s of place.hub?.structures ?? []) {
+    const room = KINDS.has(s.kind) && !known.has(s) ? roomOf(s) : null; if (!room) continue;
+    known.add(s);
+    const h = measure(s, room); homes.set(s, h); all.push(h);
+    const seen = new Set<number>(); for (let dx = -12; dx <= 12; dx += 8) for (let dz = -12; dz <= 12; dz += 8) seen.add(keyOf(s.x + dx, s.z + dz));
+    for (const k of seen) { const l = near.get(k); if (l) l.push(h); else near.set(k, [h]); }
+  }
+  for (const p of plans) for (const place of p.places.values()) for (const s of place.hub?.structures ?? []) if (s.kind === 'lamp_post') outOfTheWay(s);
+  setFloors(floorAt);
+}
+/** A lamp that came to stand before somebody's door, from the time when nobody went in there, steps a pace aside. */
+function outOfTheWay(lamp: Structure): void {
+  for (const h of near.get(keyOf(lamp.x, lamp.z)) ?? []) {
+    const { s, front } = h, [u, v] = within(s, lamp.x, lamp.z), off = u - h.room.door[0], c = Math.cos(s.yaw), n = Math.sin(s.yaw);
+    if (Math.abs(off) > ASIDE || v < front || v > front + 2.6) continue;
+    const to = (h.room.door[0] + (off < 0 ? -ASIDE : ASIDE)) * s.s; lamp.x = s.x + to * c + v * n; lamp.z = s.z - to * n + v * c; return;
+  }
+}
+/** How far from the middle of a door that is. */
+const ASIDE = 1.7;
+export const homeOf = (s: Structure): Home | null => homes.get(s) ?? null;
+export const realmHomes = (): readonly Home[] => all;
+/** The house whose room this is in, with so much to spare. Whoever puts people or beasts somewhere asks here first. */
+export function insideHouse(x: number, z: number, spare = 0.4): Home | null {
+  for (const h of near.get(keyOf(x, z)) ?? []) { const [u, v] = within(h.s, x, z); if (h.room.floor.some(([x0, x1, z0, z1]) => u > x0 - spare && u < x1 + spare && v > z0 - spare && v < z1 + spare)) return h; }
+  return null;
+}
+/** What one bumps into: walls and tables where one can go in, else the block that a house used to be. */
+export function solidOf(list: readonly Structure[]): Collider[] {
+  const open = list.filter((s) => homes.has(s)); if (!open.length) return structureColliders(list);
+  return [...structureColliders(list.filter((s) => !homes.has(s))), ...open.flatMap((s) => roomColliders(s, homes.get(s)!.room))];
+}

@@ -1,4 +1,4 @@
-import { CELL_M, type Structure } from '@frontier/shared';
+import { CELL_M, type Home, type Structure } from '@frontier/shared';
 import type { KitId } from '../kit/structures.ts';
 import type { Yard } from './ways.ts';
 
@@ -14,6 +14,8 @@ export interface Built extends Structure {
   lift?: number;
   /** Height of its floor above the sea, for whoever has worked that out already. */
   y?: number;
+  /** One can go in, and whoever put it there has worked out its floor. `look` is the shell, then. */
+  home?: Home;
   /** Rise per metre along its own x and z: walls, fences and fields lie on a slope as it is. */
   lean?: number; tilt?: number;
 }

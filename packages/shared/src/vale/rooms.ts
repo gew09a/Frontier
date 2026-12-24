@@ -12,9 +12,9 @@ export interface Room {
   /** Where one comes in: middle and width, through the front. */
   door: readonly [x: number, w: number];
   walls: readonly Slab[];
-  /** Tables, beds, the hearth. The first of them stands where the house has its origin, which is how the camera finds the house a wall belongs to. */
+  /** Tables, beds, the hearth. */
   things: readonly Slab[];
-  /** That origin, where it is not the middle: a nave has nothing in the middle. The model is shifted to match (kit/structures.ts). */
+  /** Where the model has its origin, if not in the middle (kit/structures.ts). */
   core?: readonly [x: number, z: number];
   /** How high the camera may go. */
   top: number;
@@ -109,9 +109,9 @@ export function onFloor(s: Structure, r: Room, x: number, z: number, spare = 0):
   const [u, v] = within(s, x, z), k = FOOTPRINTS[s.kind].k === 'box' ? 1 : s.s;
   return r.floor.some(([x0, x1, z0, z1]) => u > x0 - spare / k && u < x1 + spare / k && v > z0 - spare / k && v < z1 + spare / k);
 }
-/** Walls and furniture. All of them carry the house's name and end in "wall", so that whatever hides somebody opens as one. */
+/** Walls and furniture. All of them know the house they belong to, so that whatever hides somebody opens as one. */
 export function roomColliders(s: Structure, r: Room): Collider[] {
   const k = FOOTPRINTS[s.kind].k === 'box' ? 1 : s.s, c = Math.cos(s.yaw), n = Math.sin(s.yaw), f = FOOTPRINTS[s.kind], tall = f.k === 'none' ? 4 : f.h * k;
-  const w = wide(s);
-  return [...r.walls, ...r.things].map(([x, z, hx, hz, h]): Collider => ({ k: 'box', x: s.x + (x * w * c + z * n) * k, z: s.z + (-x * w * n + z * c) * k, hx: hx * w * k, hz: hz * k, yaw: s.yaw, h: h === undefined ? tall : h * k, tag: `${s.kind}_wall` }));
+  const w = wide(s), [ox, oz] = r.core ?? [0, 0], whole = [s.x + (ox * w * c + oz * n) * k, s.z + (-ox * w * n + oz * c) * k] as const;
+  return [...r.walls, ...r.things].map(([x, z, hx, hz, h]): Collider => ({ k: 'box', x: s.x + (x * w * c + z * n) * k, z: s.z + (-x * w * n + z * c) * k, hx: hx * w * k, hz: hz * k, yaw: s.yaw, h: h === undefined ? tall : h * k, tag: `${s.kind}_wall`, whole }));
 }

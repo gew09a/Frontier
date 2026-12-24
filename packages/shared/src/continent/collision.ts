@@ -52,9 +52,13 @@ interface Block { cx: number; cz: number; used: number; buckets: (readonly Colli
 const reachOf = (c: Collider): number => (c.k === 'circle' ? c.r : Math.hypot(c.hx, c.hz));
 const cellOf = (v: number): number => Math.floor(v / CELL_M);
 
+/** Floors of houses that belong to the land itself: what one walks on instead of the ground, everywhere and always. Minus infinity where there is none. */
+let floors: ((x: number, z: number) => number) | null = null;
+export function setFloors(at: ((x: number, z: number) => number) | null): void { floors = at; }
+
 export function createLandCollision(o: LandCollisionOptions): LandCollision {
   const { bounds, climb, limit = 6000 } = o, decks = createDecks();
-  const height = (x: number, z: number): number => Math.max(o.height(x, z), decks.at(x, z));
+  const height = (x: number, z: number): number => Math.max(o.height(x, z), decks.at(x, z), floors ? floors(x, z) : -Infinity);
   const water = (x: number, z: number): WaterAt | null => { const w = o.water(x, z); return w && decks.at(x, z) >= w.level ? null : w; };
   const x0 = cellOf(bounds.minX) - 1, z0 = cellOf(bounds.minZ) - 1, wide = cellOf(bounds.maxX) + 2 - x0, deep = cellOf(bounds.maxZ) + 2 - z0;
   /** By place, so that asking costs an index and nothing else. */

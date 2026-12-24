@@ -79,6 +79,8 @@ export const MARK_ICONS: Readonly<Record<string, string>> = {
   town: inked(house(16, 56, 33, 23, ROOF, ROOF_D), 8) + p(DOOR, 'M22 56V43H30V56z'),
   goal: inked(p(GOLD, 'M32 3L58 32L32 61L6 32z') + p(GOLD_D, 'M32 3L58 32L32 61z') + p('#fff6d0', 'M32 20L43 32L32 44L21 32z'), 7),
   travel: inked(p('#a9b6c4', 'M14 60L18 14L30 3L44 10L50 60z') + p('#76869a', 'M34 5L44 10L50 60H36z'), 7) + line('#8ff0ff', 4, 'M32 18V46M24 28L32 20L40 28M25 40L32 47L39 40'),
+  /** It is over, and it might have gone better: the sand has run through. */
+  over: inked(p('#c9b48a', 'M12 7h40v8H12zM12 49h40v8H12z') + p('#8f8aa6', 'M18 15h28L35 32L46 49H18L29 32z') + p('#e8c06a', 'M22 49L32 38L42 49z'), 8),
   done: inked(p('#a5e86a', 'M6 34L17 22L27 33L49 7L60 18L28 56z') + p('#5fae35', 'M27 33L49 7L60 18L28 56L20 47z'), 8),
   push: inked(at('rotate(-90 32 32)', p(FIRE, 'M4 24H34V10L60 32L34 54V40H4L12 32z') + p('#c4341c', 'M4 40L12 32H60L34 54V40z')), 6),
   grow: inked(p('#a5e86a', 'M32 5L56 30H42V44H22V30H8z') + p('#5fae35', 'M32 5L56 30H42V44H32z') + p('#a5e86a', 'M22 49H42V59H22z') + p('#5fae35', 'M32 49H42V59H32z'), 7),

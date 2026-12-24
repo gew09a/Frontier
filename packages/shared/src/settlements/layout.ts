@@ -3,6 +3,7 @@ import type { Collider } from '../world.ts';
 import type { BuildingId } from './buildings.ts';
 import { cultureOf, type Culture } from './cultures.ts';
 import type { Deck } from './decks.ts';
+import { floorsOf, opensHere, roomBehind, wallsOf } from './open.ts';
 import { civicHouse, common, homestead, worksite } from './houses.ts';
 import { Layer, inLot, type Door, type Placed } from './layer.ts';
 import { bridge, farmland, lamps, wall, waterfront, type Post } from './outworks.ts';
@@ -65,7 +66,7 @@ export const forgetLayouts = (): void => { kept.clear(); laying.clear(); };
 const STALLS = [0, 0, 0, 0, 3, 5, 6, 8];
 
 function* laySteps(s: LayoutState): Generator<undefined, TownLayout> {
-  const plan = planOf(s), t = new Layer(s.id), culture = cultureOf(s.region), { stage } = s, fronts = new Map<BuildingId, Post>(), posts: Post[] = [], decks: Deck[] = [];
+  const plan = planOf(s), culture = cultureOf(s.region), { stage } = s, t = new Layer(s.id, (k) => opensHere(k, culture.id, stage)), fronts = new Map<BuildingId, Post>(), posts: Post[] = [], decks: Deck[] = [];
   const { greens: g } = plan, has = (k: BuildingId): boolean => s.built.some((b) => b.kind === k);
   if (stage === 0) {
     // Good ground, and nobody stays. But there is a post with nothing on it yet, and somebody has left firewood.
@@ -155,5 +156,7 @@ export function townBuilt(l: TownLayout): TownBuilt {
     room(s.x, s.z, f.k === 'none' ? (s.kind === 'field' ? 6 : 3) : f.k === 'circle' ? f.r * s.s + (tall ? 3 : 1) : Math.hypot(f.hx, f.hz) + (tall ? wide : 1));
   }
   for (const s of l.streets) for (const [i, p] of s.points.entries()) if (i % 2 === 0) room(p.x, p.z, s.half + 2 + wide * 0.4);
-  return { colliders: structureColliders(l.structures).map((c) => ({ ...c, tag: 'town' })), clears, decks: l.decks };
+  const shut: Placed[] = [], colliders: Collider[] = [], decks = [...l.decks];
+  for (const s of l.structures) { const r = roomBehind(s), f = FOOTPRINTS[s.kind]; if (!r) { shut.push(s); continue; } colliders.push(...wallsOf(s, r)); decks.push(...floorsOf(s, r, f.k === 'box' ? f.hz : 3)); }
+  return { colliders: [...structureColliders(shut).map((c): Collider => ({ ...c, tag: 'town' })), ...colliders], clears, decks };
 }

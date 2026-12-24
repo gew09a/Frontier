@@ -22,7 +22,7 @@ const LAKE: Mood = { fog: '#cfe2e4', mid: '#a8d0e0', zenith: '#4489ba', smoke: '
 const PIT: Mood = { fog: '#cfbd9c', mid: '#b4bfc2', zenith: '#6f8fa8', smoke: '#97948c', cloud: '#f6ead0', sun: '#ffdfa6', sunI: 3.1, sky: '#c2c6cc', ground: '#a08a64', hemiI: 2.7, near: 26, far: 300, gloom: 0.1, lamps: 1.1, cover: 0.5 };
 const WEB: Mood = { fog: '#93a4b8', mid: '#8799b2', zenith: '#52698c', smoke: '#5f6e84', cloud: '#c3cbd8', sun: '#dde7ff', sunI: 2.9, sky: '#bcc9de', ground: '#8f9199', hemiI: 3.7, near: 16, far: 200, gloom: 0.45, lamps: 1.2, cover: 0.85 };
 const BARROW: Mood = { fog: '#c5d1c6', mid: '#afbfc2', zenith: '#6f8a9c', smoke: '#87938f', cloud: '#e6e8dc', sun: '#f6f1d4', sunI: 2.9, sky: '#c0ccd2', ground: '#93987f', hemiI: 3.0, near: 22, far: 360, gloom: 0.2, lamps: 1, cover: 0.72 };
-const THORN: Mood = { fog: '#aba0b4', mid: '#9896b8', zenith: '#555a8a', smoke: '#6d6884', cloud: '#e0c8c4', sun: '#ffd6ba', sunI: 2.9, sky: '#b6b2d0', ground: '#877b8a', hemiI: 2.9, near: 22, far: 420, gloom: 0.35, lamps: 1.2, cover: 0.8 };
+const THORN: Mood = { fog: '#aba0b4', mid: '#9896b8', zenith: '#555a8a', smoke: '#6d6884', cloud: '#e0c8c4', sun: '#ffd6ba', sunI: 3.6, sky: '#bdb9d6', ground: '#93879a', hemiI: 3.7, near: 22, far: 420, gloom: 0.35, lamps: 1.2, cover: 0.8 };
 // The open country has three lights of its own: green gold under the beeches, clear cold blue under the firs, and the wide pale evening of the moor.
 const OLDWOOD: Mood = { fog: '#c5d4bd', mid: '#a9cacb', zenith: '#5089ab', smoke: '#a9beb2', cloud: '#f9f7e6', sun: '#fff0c2', sunI: 4.8, sky: '#cbdfcb', ground: '#979c60', hemiI: 2.65, near: 28, far: 460, gloom: 0, lamps: 0.8, cover: 0.4 };
 const FIRS: Mood = { fog: '#b7cddb', mid: '#a0c2da', zenith: '#4a7fae', smoke: '#a5b7c6', cloud: '#fbfcfa', sun: '#fff0cc', sunI: 4.4, sky: '#b8d4ec', ground: '#858f6c', hemiI: 2.7, near: 34, far: 560, gloom: 0, lamps: 0.9, cover: 0.46 };
@@ -97,7 +97,7 @@ export function createValeMood(sky: THREE.Mesh, lights: LightRig, mood: Environm
       color('sky', lights.hemi.color); color('ground', lights.hemi.groundColor); lights.hemi.intensity = num('hemiI') * (1 - 0.08 * hours.gold) * (1 - 0.44 * dark);
       // No enemy horizon here: that belongs to the frontier.
       u.uFoe!.value = 0; u.uGloom!.value = num('gloom'); u.uCover!.value = num('cover') * (1 - 0.45 * dark); color('cloud', u.uPale!.value); u.uFair!.value = 1; u.uNight!.value = dark;
-      worldUniforms.uFogNorth.value.w = 0;
+      worldUniforms.uFogNorth.value.w = 0; worldUniforms.uDark.value = dark;
       // Water shows the sky higher up than one looks oneself, so it is bluer than the haze over it.
       mirror.copy(u.uZenith!.value as THREE.Color).lerp(mood.sky, 0.55);
       lamps = num('lamps') * (1 + 0.25 * hours.gold) * (1 - dark) + 1.7 * dark;

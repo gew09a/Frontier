@@ -9,6 +9,7 @@ import { changePurse } from '../purse.ts';
 import { COUNT } from './pieces/count.ts';
 import { LANTERNS } from './pieces/lanterns.ts';
 import { SERVICE } from './pieces/service.ts';
+import { STACK_FIRE } from './pieces/stack.ts';
 import { STAMPEDE } from './pieces/stampede.ts';
 import { CLIMB, OFF_DUTY } from './pieces/thornkeep.ts';
 import { REALM_PIECES } from '../realm/pieces/index.ts';
@@ -50,13 +51,15 @@ export interface Run {
   step: number; stepAt: number;
   /** What each of them is about: the piece's own. */
   readonly part: Map<number, string>;
+  /** The one spot that matters just now, for the arrow on the board. Left out: the middle of it all. */
+  aim?: { x: number; z: number } | null;
   /** Those who hold their breath, and will not afterwards. */
   readonly hushed: Set<EnemyEntity>;
 }
 
 /** Pieces go on with every so many ticks. */
 const PIECE_TICKS = 2;
-const PIECES: readonly Piece[] = [STAMPEDE, COUNT, LANTERNS, SERVICE, CLIMB, OFF_DUTY];
+const PIECES: readonly Piece[] = [STAMPEDE, COUNT, STACK_FIRE, LANTERNS, SERVICE, CLIMB, OFF_DUTY];
 /** The vale has its own, and so has the big land (realm/pieces). */
 const piecesOf = (zone: Zone): readonly Piece[] => (zone.vale ? PIECES : zone.realm ? REALM_PIECES : []);
 /** For whoever wants to see one now: `/event stampede`. */
@@ -64,10 +67,12 @@ export const pieceNamed = (name: string, zone?: Zone): Piece | undefined => (zon
 export const PIECE_NAMES: readonly string[] = PIECES.map((p) => p.id.slice(6));
 /** Between any two: one wants to breathe. And whoever has seen it gets this share of what it pays. */
 const REST_MS = 90_000, AGAIN = 0.35;
+/** Whoever has just stood among the dead for a good reason gets this long to walk away. */
+const GRACE_MS = 25_000;
 
-interface Stage { runs: Run[]; last: Map<string, number>; seen: Map<string, Set<string>>; quietUntil: number; told: WeakMap<Run, string> }
+interface Stage { runs: Run[]; last: Map<string, number>; seen: Map<string, Set<string>>; quietUntil: number; told: WeakMap<Run, string>; /** Who was hushed for something that is over by now, and until when. */ waking: { at: number; who: Set<EnemyEntity> }[] }
 const stages = new WeakMap<Zone, Stage>();
-const stageOf = (zone: Zone): Stage => { let s = stages.get(zone); if (!s) stages.set(zone, s = { runs: [], last: new Map(), seen: new Map(), quietUntil: 0, told: new WeakMap() }); return s; };
+const stageOf = (zone: Zone): Stage => { let s = stages.get(zone); if (!s) stages.set(zone, s = { runs: [], last: new Map(), seen: new Map(), quietUntil: 0, told: new WeakMap(), waking: [] }); return s; };
 export const runningPieces = (zone: Zone): readonly Run[] => stages.get(zone)?.runs ?? [];
 
 const knows = (s: Stage, p: PlayerEntity, id: string): boolean => s.seen.get(p.name)?.has(id) ?? false;
@@ -114,6 +119,7 @@ export function runPieces(zone: Zone): void {
     if (by.length > 0 && (fresh ? piece.atOnce || zone.now >= s.quietUntil : zone.now >= (s.last.get(piece.id) ?? 0) + piece.everyMs)) startPiece(zone, piece);
   }
   for (const run of s.runs) step(zone, s, run);
+  while (s.waking[0] && zone.now >= s.waking[0].at) for (const e of s.waking.shift()!.who) if (!s.runs.some((r) => r.hushed.has(e))) e.mild = false;
   s.runs = s.runs.filter((r) => r.step >= 0);
 }
 
@@ -128,20 +134,20 @@ function step(zone: Zone, s: Stage, run: Run): void {
   const { piece } = run;
   for (const p of zone.players.values()) if (!run.crew.has(p.id) && here(piece, p)) { run.crew.add(p.id); s.told.delete(run); }
   const left = [...run.crew].some((id) => { const p = zone.players.get(id); return p && here(piece, p, piece.r * 1.5); });
-  if (piece.hush && zone.tick % 10 === 0) for (const e of zone.enemies.values()) if (!e.mild && e.slot && e.threat.entries.size === 0 && Math.hypot(e.move.x - piece.at.x, e.move.z - piece.at.z) < piece.hush) { e.mild = true; run.hushed.add(e); }
+  if (piece.hush && zone.tick % 10 === 0) for (const e of zone.enemies.values()) if ((!e.mild || s.waking.some((w) => w.who.has(e))) && e.slot && e.threat.entries.size === 0 && Math.hypot(e.move.x - piece.at.x, e.move.z - piece.at.z) < piece.hush) { e.mild = true; run.hushed.add(e); }
   const how = piece.tick(zone, run);
   if (how === null && left) { tell(zone, s, run); return; }
   for (const id of run.cast) removeEntity(zone, id);
-  for (const e of run.hushed) e.mild = false;
+  if (run.hushed.size > 0) s.waking.push({ at: zone.now + GRACE_MS, who: run.hushed });
   if (how) for (const id of run.crew) { const p = zone.players.get(id); if (p) pay(zone, s, run, p, how); }
   else for (const id of run.crew) zone.players.get(id)?.outbox.push({ t: 'scene', tale: piece.id, text: null });
   s.last.set(piece.id, zone.now); s.quietUntil = zone.now + REST_MS;
   run.step = -1;
 }
 
-const message = (run: Run): ServerMsg => ({ t: 'scene', tale: run.piece.id, title: run.piece.title, text: run.text, ...(run.of ? { done: run.done, of: run.of } : {}), at: { ...run.piece.at, r: run.piece.r } });
+const message = (run: Run): ServerMsg => ({ t: 'scene', tale: run.piece.id, title: run.piece.title, text: run.text, ...(run.of ? { done: run.done, of: run.of } : {}), at: run.aim ? { x: Math.round(run.aim.x), z: Math.round(run.aim.z), r: 2 } : { x: run.piece.at.x, z: run.piece.at.z, r: run.piece.r } });
 function tell(zone: Zone, s: Stage, run: Run): void {
-  const now = `${run.text}|${run.done}/${run.of}`;
+  const now = `${run.text}|${run.done}/${run.of}|${run.aim ? `${Math.round(run.aim.x)},${Math.round(run.aim.z)}` : ''}`;
   if (s.told.get(run) === now) return;
   s.told.set(run, now);
   for (const id of run.crew) zone.players.get(id)?.outbox.push(message(run));

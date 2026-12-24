@@ -1,6 +1,8 @@
 /* Short messages: above the bar, under the character's feet. */
 .err { position: absolute; left: 0; right: 0; bottom: 178px; text-align: center; font: 700 18px/1 var(--sans); color: #ff7a62; -webkit-text-stroke-width: 4px; }
 .top { position: absolute; left: 0; right: 0; top: var(--top-y, 40px); transition: top .2s; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+/* On a small window whoever talks stands where the news would: it steps aside. */
+.hud.is-narrow:has(:is(.win--talk, .win--shop, .win--trainer):not([hidden])) .top { left: 370px; right: 78px; }
 .note { order: 2; max-width: 620px; text-align: center; text-wrap: balance; font: 700 19px/1.3 var(--sans); color: #ffe6a8; -webkit-text-stroke-width: 4px; }
 .note[data-kind=quest] { color: #ffd84a; } .note[data-kind=siege] { color: #ff8a4a; }
 

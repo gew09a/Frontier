@@ -16,6 +16,7 @@ export { cellKey, cellOf, freshPlan, planOf, spotOf, type PlacedThing, type Plac
 export { realmCell, type RealmCell } from './cell.ts';
 export { OPEN_CAMPS } from './open.ts';
 export { settleRealm } from './install.ts';
+export { homeOf, insideHouse, realmHomes, type Home } from './homes.ts';
 export * from './tables.ts';
 export * from './things.ts';
 export { lengthOf, wayBetween } from './ways.ts';

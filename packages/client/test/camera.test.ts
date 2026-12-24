@@ -76,6 +76,15 @@ describe('orbit camera', () => {
     expect(settle(-14, 8)).toEqual([]);
   });
 
+  it('opens a house with a room in it as one, however many walls and tables it has, and the next one as well', () => {
+    const house = (z: number): Collider[] => Array.from({ length: 14 }, (_, i): Collider => ({ k: 'box', x: -3 + (i % 7), z: z + (i > 6 ? 0.8 : -0.8), hx: 0.5, hz: 0.2, yaw: 0, h: 5, tag: 'cottage_wall', whole: [0, z] }));
+    const { orbit } = rig();
+    orbit.setWorld(createCollisionWorld(SANDBOX.bounds, [...house(2.4), ...house(5.2)], () => 0));
+    orbit.yaw = Math.PI;
+    for (let k = 0; k < 90; k++) orbit.update(1 / 60, 0, 0, 0);
+    expect(orbit.blockers.filter((b) => b.w > 0.9).map((b) => [b.x, b.z]).sort((a, b) => a[1]! - b[1]!)).toEqual([[0, 2.4], [0, 5.2]]);
+  });
+
   it('keeps a boss as big as a house in the picture, even zoomed in, and eases there', () => {
     const { cam, orbit } = rig();
     orbit.setWorld(null);

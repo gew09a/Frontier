@@ -17,6 +17,8 @@ const WORTH_M: Readonly<Record<string, number>> = { loot: 3, deliver: 2.5, take:
 /** Anything else that can be used is there for a quest: an engine to burn, a standard to tear down. */
 const WORTH_QUEST_M = 2;
 const MARK_M = 1.5;
+/** Somebody without a name of their own has nothing but small talk. */
+const NOBODY_M = 1.6;
 /** Everyone arrives a few steps from the waystone. The first F of a new player must not send them away again. */
 const TRAVEL_RANGE = 2;
 
@@ -50,7 +52,7 @@ export function findInteractable(state: GameState, facing: number): number | nul
     const dx = e.x - me.x, dz = e.z - me.z, len = Math.hypot(dx, dz) || 1;
     let score = reach - ((dx * fx + dz * fz) / len) * FACING_M * 0.5;
     score -= WORTH_M[use] ?? WORTH_QUEST_M;
-    if (use === 'talk' && e.meta.mark) score -= MARK_M;
+    if (use === 'talk') score += e.meta.mark ? -MARK_M : e.meta.who ? 0 : NOBODY_M;
     if (e.id === state.interactId) score -= STICKY_M;
     if (e.id === state.targetId) score -= TARGET_M;
     if (score < bestScore) { best = e.id; bestScore = score; }
