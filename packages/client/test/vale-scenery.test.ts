@@ -46,17 +46,19 @@ describe('the building kit', () => {
     // Steps, eaves, branches and stakes may stick out a little; a wall may not end a metre before its collider does.
     // Arms over one's head, and threads that give way, are not in anybody's path.
     const AIRY: ReadonlySet<StructureKind> = new Set(['signpost', 'scarecrow', 'cocoon']);
+    // A fallen roof lies around its chimney, knee high; one steps over it.
+    const STREWN: ReadonlySet<StructureKind> = new Set(['chimney_stack']);
     for (const k of VALE_ONLY) {
       const f = FOOTPRINTS[k];
       // The continent's places are measured in places.test.ts, where their rubble is.
-      if (f.k === 'none' || f.k === 'gate' || k in PLACE_FOOTPRINTS || k in HOST_FOOTPRINTS || k in FIND_FOOTPRINTS || k === 'crane' || k === 'silk_tree') continue; // A crane's jib is four metres up, the Distaff's boughs are ten, and its threads give way.
+      if (f.k === 'none' || f.k === 'gate' || k in PLACE_FOOTPRINTS || k in HOST_FOOTPRINTS || k in FIND_FOOTPRINTS || k === 'crane' || k === 'silk_tree') continue; // A crane's jib is four metres up; a silk tree's threads are pegged out all round it.
       for (let v = 0; v < KIT[k].variants; v++) {
         const m = reach(propGeometry(KIT[k].build(v, 0))), name = `${k}:${v}`;
         if (f.k === 'box') {
           expect(m.x, `${name} too wide`).toBeLessThan(f.hx + 0.75); expect(m.z, `${name} too deep`).toBeLessThan(f.hz + 0.95);
           expect(m.x, `${name} too narrow`).toBeGreaterThan(f.hx * 0.72 - 0.15); expect(m.z, `${name} too shallow`).toBeGreaterThan(f.hz * 0.6 - 0.15);
         } else {
-          expect(m.r, `${name} too wide`).toBeLessThan(f.r * 1.35 + (AIRY.has(k) ? 1.1 : 0.5)); expect(m.r, `${name} too narrow`).toBeGreaterThan(f.r * 0.55 - 0.1);
+          expect(m.r, `${name} too wide`).toBeLessThan(f.r * 1.35 + (STREWN.has(k) ? 1.8 : AIRY.has(k) ? 1.1 : 0.5)); expect(m.r, `${name} too narrow`).toBeGreaterThan(f.r * 0.55 - 0.1);
         }
       }
     }
@@ -84,7 +86,7 @@ describe('the building kit', () => {
     const vale = valeKinds(), built = [...finish(kitSteps(['fence', 'oak'])).keys()];
     expect(new Set(built.map((k) => k.split(':')[0]))).toEqual(new Set(['fence', 'oak']));
     for (const k of ['cinder_citadel', 'dark_keep', 'metro_wall', 'grand_spire'] as const) { expect(vale).not.toContain(k); expect(FRONTIER_KINDS).toContain(k); }
-    for (const k of ['inn_open', 'mage_top', 'castle_wall', 'webtree'] as const) { expect(vale).toContain(k); expect(FRONTIER_KINDS as readonly KitId[]).not.toContain(k); }
+    for (const k of ['inn_open', 'mage_base', 'castle_wall', 'webtree'] as const) { expect(vale).toContain(k); expect(FRONTIER_KINDS as readonly KitId[]).not.toContain(k); }
     for (const s of VALE_STRUCTURES) expect(vale).toContain(drawnAs(s));
     for (const p of valeScatter()) expect(vale).toContain(p.kind);
   });

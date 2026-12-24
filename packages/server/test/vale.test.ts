@@ -245,7 +245,8 @@ describe('tales', () => {
 
   it('can all be done, in some order, with nothing but the map and the people in it', () => {
     const { a, s } = setup();
-    const left = new Set<string>(TALE_IDS);
+    // What a trainer asks, he asks of his own.
+    const mine = TALE_IDS.filter((id) => [undefined, 'warrior'].includes(TALES[id]!.classId)), left = new Set<string>(mine);
     for (let round = 0; left.size > 0 && round < 60; round++) {
       const before = left.size;
       for (const id of [...left]) {
@@ -267,7 +268,7 @@ describe('tales', () => {
       expect(left.size, `stuck with ${[...left].join()}`).toBeLessThan(before);
     }
     expect(s.p.tales).toMatchObject({ active: [] });
-    expect(s.p.tales.done).toHaveLength(TALE_IDS.length);
+    expect(s.p.tales.done).toHaveLength(mine.length);
   });
 
   it('is told in rows, and read back from them', () => {
