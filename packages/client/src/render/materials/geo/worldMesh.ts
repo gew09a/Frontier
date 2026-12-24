@@ -217,7 +217,7 @@ export function createWorldMeshBuilder(): MeshBuilder {
         let m = 1 / sum;
         if (paint.fade) { const [y0, y1, k] = paint.fade; m *= k + (1 - k) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))); }
         C[i] = r * m; C[i + 1] = gr * m; C[i + 2] = b * m;
-        E[i] = lit; E[i + 1] = paint.sway ? paint.sway(x, y, z) : paint.cast ?? 0; E[i + 2] = 1;
+        E[i] = lit; E[i + 1] = paint.sway ? paint.sway(x, y, z) : paint.cast ?? 0; E[i + 2] = typeof paint.foot === 'function' ? paint.foot(x, y, z) : paint.foot ?? 1;
         const fr = layer > 0 ? frames[frame]! : null, j = out * 4;
         if (cards) { T[i] = cards[vi * 3]!; T[i + 1] = cards[vi * 3 + 1]!; T[i + 2] = cards[vi * 3 + 2]!; W[j] = petal ? petal[0]! : 0; W[j + 1] = petal ? petal[1]! : 127; W[j + 2] = petal ? petal[2]! : 0; W[j + 3] = petal ? BLOOM_LAYER : CARD_LAYER; } else if (!fr || lit >= 0.3) { T[i] = T[i + 1] = T[i + 2] = 0; W[j] = W[j + 1] = W[j + 2] = W[j + 3] = 0; } else {
           const [a, c, d, off] = fr;

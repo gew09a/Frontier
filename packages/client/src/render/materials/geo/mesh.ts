@@ -31,6 +31,11 @@ export interface Paint {
   bloom?: string;
   /** World only: normals point away from here (true: from the middle of the shape), so a clump of leaves shades as one. */
   round?: V3 | true;
+  /**
+   * World only: how far this goes along with the ground it stands on where that rises, 1 wholly (if nothing is said) to 0 not at all.
+   * For what is upright and has a foot; only batches ask (SLOPE in toon.ts). In the prop's own space, as `sway`.
+   */
+  foot?: number | ((x: number, y: number, z: number) => number);
   /** World only: degrees up to which neighbouring facets are shaded as one surface. 0: every facet by itself. */
   crease?: number;
 }

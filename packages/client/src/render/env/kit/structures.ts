@@ -6,9 +6,9 @@ import { auntStone, barge, basketHeap, grandStand, greatTor, harvestWagon, hayCo
 import { appleHeap, appleLadder, beeBole, ciderPress, hiveGate, husbandPost, lavender, longTable, motherHive, skep } from './vale/folkways.ts';
 import { bramble, duckboard, dugPit, fallenOak, foldWall, hungFlock, queueRail, skullGate, sowNest, stoneShepherd, titheDesk, titheHeap, titheScale, wallow } from './vale/leftovers.ts';
 import { boarded, handMark } from './marks.ts';
-import { FOOTPRINTS, isGrowth, mulberry32, type ScatterKind, type Structure, type StructureKind, type ValeStructureKind } from '@frontier/shared';
+import { FOOTPRINTS, GROWTH_KINDS, growthDef, isGrowth, mulberry32, type ScatterKind, type Structure, type StructureKind, type ValeStructureKind } from '@frontier/shared';
 import { PAL } from './palette.ts';
-import { finely, rock, shard, warp, xf, type V3 } from '../../materials/geo/index.ts';
+import { finely, rock, shard, warp, xf, type Paint, type V3 } from '../../materials/geo/index.ts';
 import type { Detail } from './carpentry.ts';
 import { campfire, campTent, chapel, cottage, field, guildhall, longhouse, market, smithy, statue, storehouse, townhouse, waystone, well, windmill } from './settlement.ts';
 import { grandSpire, keep, palisade, palisadeGate, roundTower, stoneGate, stoneWall, townBanner, watchtower } from './fortress.ts';
@@ -152,8 +152,15 @@ function settled(id: string, v: number, p: Prop): Prop {
   const a = v * 2.4 + id.length, x1 = Math.sin(a) * k, z1 = Math.cos(a) * k * 0.7;
   return p.map((q) => part(warp(q.poly, (x, y, z) => { const h = Math.max(0, y); return [x + x1 * h + 0.022 * Math.sin(h * 1.1), y, z + z1 * h + 0.016 * Math.sin(h * 0.9 + a)]; }), q.paint));
 }
+/**
+ * What grows tall stands in the slope with its foot alone: round the trunk everything goes along with the ground, the more it lies
+ * out from it the higher up, and at the height of a man the trunk is upright. `r` is half its thickness.
+ */
+const rooted = (r: number): NonNullable<Paint['foot']> => (x, y, z) => { const h = Math.max(0, y) / r, out = Math.min(1.3, Math.max(0, Math.hypot(x, z) / r - 1)), t = Math.min(1, Math.max(0, (h - 0.2 - 0.9 * out) / 2.7)); return 1 - t * t * (3 - 2 * t) * 0.35 - t * 0.65; };
+const UPRIGHT = new Map<string, number>([...(['tree', 'pine', 'deadtree', 'obsidian', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree'] as const), ...GROWTH_KINDS].flatMap((k): [string, number][] => { const { r, h } = growthDef(k); return h > 3.2 ? [[k, r * 0.72]] : []; }));
+function planted(id: string, p: Prop): Prop { const r = UPRIGHT.get(id); if (!r) return p; const foot = rooted(r); return p.map((q) => part(q.poly, { ...q.paint, foot: q.paint.foot ?? foot })); }
 /** What is seen close by is built finely; its silhouette is not. */
-const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => (d === 0 && !plain ? settled(id, v, finely('near', () => e.build(v, d))) : e.build(v, d)) }])) as unknown as Record<KitId, KitEntry>;
+const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => planted(id, d === 0 && !plain ? settled(id, v, finely('near', () => e.build(v, d))) : e.build(v, d)) }])) as unknown as Record<KitId, KitEntry>;
 export const KIT: Readonly<Record<KitId, KitEntry>> = twice({ ...BASE, ...cityKit(BASE) });
 
 /** Kinds that never stand on the old frontier. */

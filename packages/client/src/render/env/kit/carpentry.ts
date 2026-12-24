@@ -145,12 +145,16 @@ export const gableEnd = (len: number, span: number, eave: number, rise: number):
   return join(extrude(profile, -len / 2, -len / 2 + 0.3), extrude(profile, len / 2 - 0.3, len / 2));
 };
 
+/** Order matters to openDoor: frame, leaf, iron, step. */
 export function door(w: number, h: number, p: V3, yaw = 0, arch = false): Prop {
-  const t = { p, r: [0, yaw, 0] as V3 };
+  const t = { p, r: [0, yaw, 0] as V3 }, n = Math.max(4, Math.round(w / 0.27)), b = w / n;
+  // Boards next to each other, no two of them quite as long, on two straps with a ring to pull.
+  const leaf = isFine() ? join(...Array.from({ length: n }, (_, i) => xf(block(b - 0.006, h - (i % 3) * 0.012, 0.1, { y0: 0, bev: 0.016 }), { p: [-w / 2 + (i + 0.5) * b, 0, (i % 2) * 0.006] }))) : block(w, h, 0.12, { y0: 0 });
+  const ring = isFine() ? [xf(tube(Array.from({ length: 9 }, (_, i): V3 => [Math.sin((i / 8) * Math.PI * 2) * 0.075, Math.cos((i / 8) * Math.PI * 2) * 0.075, 0]), [0.016], 4), { p: [w * 0.34, h * 0.45, 0.085] })] : [];
   return [
     part(xf(join(xf(block(0.2, h + 0.18, 0.2, { y0: 0 }), { p: [-w / 2 - 0.08, 0, 0] }), xf(block(0.2, h + 0.18, 0.2, { y0: 0 }), { p: [w / 2 + 0.08, 0, 0] }), xf(block(w + 0.52, 0.24, 0.26, { bev: 0.04 }), { p: [0, h + 0.14 + (arch ? 0.1 : 0), 0.02] })), t), timber),
-    part(xf(block(w, h, 0.12, { y0: 0 }), t), { c: PAL.leather, v: 0.06 }),
-    part(xf(join(block(w * 0.96, 0.1, 0.16, { y0: h * 0.22 }), block(w * 0.96, 0.1, 0.16, { y0: h * 0.72 }), xf(block(0.1, 0.1, 0.14, { bev: 0.03 }), { p: [w * 0.34, h * 0.48, 0.08] })), t), iron),
+    part(xf(leaf, t), { c: PAL.leather, v: 0.09, surf: 'timber' }),
+    part(xf(join(block(w * 0.96, 0.1, 0.15, { y0: h * 0.22 }), block(w * 0.96, 0.1, 0.15, { y0: h * 0.72 }), xf(block(0.1, 0.1, 0.14, { bev: 0.03 }), { p: [w * 0.34, h * 0.48, 0.06] }), ...ring), t), iron),
     part(xf(block(w + 0.7, 0.16, 0.6, { bev: 0.04, y0: -0.12 }), { p: [p[0] + Math.sin(yaw) * 0.28, p[1], p[2] + Math.cos(yaw) * 0.28], r: [0, yaw, 0] }), stone(0.3)),
   ];
 }

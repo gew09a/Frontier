@@ -55,10 +55,30 @@ function footed(path: readonly V3[], rad: readonly number[], trunk: number, feet
     return [c[0] + Math.sin(a) * thick[j]! * k, c[1], c[2] + Math.cos(a) * thick[j]! * k];
   }, 75);
 }
-/** Out of the foot of the trunk, over the ground, and under it. */
+/** How far a trunk goes down: as much as the ground may fall away under one side of it. */
+const DEEP = 1.7;
+/** Out of the foot of the trunk, along the ground, under it, up once more where a stone was in the way, and gone. */
 function root(trunk: number, a: number, k: number, i: number): Poly {
-  const b = a + (i % 2 ? 0.22 : -0.2), at = (q: number, y: number, t: number): V3 => { const w = a + (b - a) * t; return [Math.sin(w) * q, y, Math.cos(w) * q]; }, w = trunk * (0.34 + 0.05 * (i % 3));
-  return tube([at(trunk * 0.85, trunk * 0.62, 0), at(trunk * 1.45, trunk * 0.3, 0.2), at(k * 0.78, trunk * 0.05, 0.6), at(k * 1.05, -trunk * 0.12, 0.85), at(k * 1.3, -trunk * 0.4, 1)], [w * 1.05, w, w * 0.72, w * 0.5, 0.03], 6, 0.8);
+  const turn = (i % 2 ? 1 : -1) * (0.3 + 0.14 * (i % 3)), at = (q: number, y: number, t: number): V3 => { const w = a + turn * t * t; return [Math.sin(w) * q, y, Math.cos(w) * q]; }, w = trunk * (0.3 + 0.05 * (i % 3)), again = i % 3 === 1;
+  const line = [at(trunk * 0.8, trunk * 0.66, 0), at(trunk * 1.5, trunk * 0.24, 0.15), at(k * 0.85, trunk * 0.03, 0.4), at(k * 1.2, -trunk * 0.1, 0.62), at(k * 1.55, again ? trunk * 0.03 : -trunk * 0.26, 0.82), at(k * 1.9, -trunk * 0.3, 1)], thick = [w * 1.1, w * 0.95, w * 0.62, w * 0.42, w * 0.3, 0.02];
+  return again ? tube(line, thick, 5, 0.85) : tube(line.slice(0, 5), [...thick.slice(0, 4), 0.02], 5, 0.85);
+}
+/**
+ * Roots, and the earth that has gathered between them: a low mound, highest against the bark, that runs out under the grass in
+ * tongues, with moss on it, a tuft or two and last year's leaves. All of it goes along with the ground (Paint.foot is 1 if nothing is said).
+ */
+function ground(trunk: number, feet: readonly (readonly [number, number])[], bark: Paint['c'], needles: boolean): Prop {
+  const r = mulberry32(Math.round(trunk * 977 + feet[0]![0] * 100)), n = 15, wide = Array.from({ length: n }, () => 0.8 + r() * 0.45), tuft: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, dead: Poly = { p: [], f: [], g: [], uv: [], crease: 0 };
+  const near = (a: number): number => { let m = 0; for (const [at] of feet) m = Math.max(m, Math.exp(-(((Math.abs(((a - at + Math.PI * 7) % TAU) - Math.PI)) / 0.36) ** 2))); return m; };
+  const mound = skin(n, 4, (i, j) => { const a = ((i % n) / n) * TAU, on = near(a), q = [0.9, 1.35, 1.95, 2.7, 3.5][j]! * (j > 1 ? wide[i % n]! * (0.88 + 0.3 * on) : 1), y = [0.44, 0.3, 0.12, 0.0, -0.2][j]! * (j < 3 ? 0.8 + 0.5 * on : 1); return [Math.sin(a) * trunk * q, trunk * y, Math.cos(a) * trunk * q]; }, 75);
+  for (let i = 0; i < 7; i++) { const a = i * 2.4 + r(), q = trunk * (1.35 + r() * 1.3), s = 0.3 + trunk * 0.35 + r() * 0.2, at: V3 = [Math.sin(a) * q, trunk * Math.max(0, 0.3 - 0.16 * (q / trunk - 1)) - 0.05, Math.cos(a) * q], yaw = r() * TAU; for (const k of i % 3 ? [0, 1.5] : [0]) card(i % 3 ? (needles ? 'tussock' : i % 2 ? 'tussock' : 'fan') : 'clover', at, [Math.sin(a) * 0.5, i % 3 ? 1 : 0.25, Math.cos(a) * 0.5], [Math.sin(yaw + k), i % 3 ? 0 : 2, Math.cos(yaw + k)], s * 1.3, s, tuft); }
+  for (let i = 0; i < 4; i++) { const a = i * 1.7 + r(), q = trunk * (1.4 + r() * 1.5); card('litter', [Math.sin(a) * q - 0.3, trunk * 0.16 - 0.05 * (q / trunk), Math.cos(a) * q], [r() - 0.5, 0.05, r() - 0.5], [0, 1, 0], 0.7 + trunk * 0.5, 0.7 + trunk * 0.5, dead); }
+  const wood = bark;
+  return [
+    part(join(...feet.map(([a, k], i) => root(trunk, a, k, i))), { c: (f) => (f.ny > 0.55 && f.g % 4 ? '#5c6340' : typeof wood === 'string' ? wood : wood(f)), v: 0.05, top: 0.1, surf: 'bark' }),
+    part(mound, { c: (f) => (f.g % 5 === 1 || f.g % 7 === 3 ? '#5a6039' : needles ? '#574632' : '#54482f'), v: 0.05, top: 0.06, surf: needles ? 'earth' : 'moss' }),
+    part(tuft, { c: needles ? '#6a6c48' : '#66753f', v: 0.16, top: 0, flatUp: true, sway: (_x, y) => Math.max(0, y) * 0.12 }), part(dead, { c: needles ? '#6b5236' : '#7a5c34', v: 0.2, top: 0, flatUp: true }),
+  ];
 }
 
 export interface Growth {
@@ -90,10 +110,11 @@ function growing(o: Growth, seed: number, d: Detail): Prop {
     const t = i / N, w = gnarl * 0.055 * h * Math.sin(t * Math.PI);
     path.push([lean[0] * t * h * 0.22 + (r() - 0.5) * w, h * 0.72 * t, lean[2] * t * h * 0.22 + (r() - 0.5) * w]); rad.push(o.trunk * (i === 1 && !d ? 1.12 : 1 - 0.72 * t));
   }
-  if (d) wood.push(tube(path, rad, 5));
+  if (d) wood.push(tube([[0, -DEEP, 0], ...path.slice(1)], rad, 5));
   else {
     const feet = Array.from({ length: 5 }, (_, i): readonly [number, number] => [i * 1.27 + r() * 0.6, o.trunk * (2 + r() * 1.1)]), low = path[1]!, foot: V3 = [low[0] * 0.2, h * 0.03, low[2] * 0.2];
-    wood.push(footed([path[0]!, [low[0] * 0.05, 0, low[2] * 0.05], foot, ...path.slice(1)], [rad[0]!, o.trunk * 1.62, o.trunk * 1.3, ...rad.slice(1)], o.trunk, feet), ...feet.map(([a, k], i) => root(o.trunk, a, k, i)));
+    wood.push(footed([[0, -DEEP, 0], [low[0] * 0.05, 0, low[2] * 0.05], foot, ...path.slice(1)], [o.trunk * 1.5, o.trunk * 1.62, o.trunk * 1.3, ...rad.slice(1)], o.trunk, feet));
+    out.push(...ground(o.trunk, feet, o.bark ?? BARK, o.leaf === NEEDLES));
     // Where the boughs leave it is counted from there.
     path.splice(1, 0, foot);
   }
@@ -139,8 +160,8 @@ export const pine = (h: number, seed: number, leaf: Leaves = NEEDLES, d: Detail 
 function needled(h: number, seed: number, leaf: Leaves, d: Detail, bare: number, o: Mast): Prop {
   const r = mulberry32(seed), N = d ? Math.max(4, Math.round(o.whorls * 0.45)) : o.whorls, sway = (_x: number, y: number) => y * 0.006, inner: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, light: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, dark: Poly[] = [], snags: Poly[] = [], lean = (r() - 0.5) * 0.05 * h;
   const g = h * o.girth, feet = Array.from({ length: 5 }, (_, i): readonly [number, number] => [i * 1.29 + (seed % 7) * 0.4 + (i % 2) * 0.3, g * (1.35 + 0.3 * ((i * 3 + seed) % 4) / 3)]);
-  const mast = d ? tube([[0, -0.4, 0], [0, h * 0.06, 0], [lean * 0.4, h * 0.5, 0], [lean, h * 0.97, 0]], [g, g * 0.64, g * 0.4, 0.01], 5)
-    : join(footed([[0, -0.4, 0], [0, 0, 0], [0, h * 0.022, 0], [lean * 0.04, h * 0.07, 0], [lean * 0.16, h * 0.25, 0], [lean * 0.4, h * 0.5, 0], [lean, h * 0.97, 0]], [g * 1.05, g * 0.98, g * 0.78, g * 0.64, g * 0.54, g * 0.4, 0.01], g * 0.64, feet), ...feet.map(([a, k], i) => root(g * 0.64, a, k, i)));
+  const mast = d ? tube([[0, -DEEP, 0], [0, h * 0.06, 0], [lean * 0.4, h * 0.5, 0], [lean, h * 0.97, 0]], [g, g * 0.64, g * 0.4, 0.01], 5)
+    : join(footed([[0, -DEEP, 0], [0, 0, 0], [0, h * 0.022, 0], [lean * 0.04, h * 0.07, 0], [lean * 0.16, h * 0.25, 0], [lean * 0.4, h * 0.5, 0], [lean, h * 0.97, 0]], [g * 0.95, g * 0.98, g * 0.78, g * 0.64, g * 0.54, g * 0.4, 0.01], g * 0.64, feet));
   for (let i = 0; i < N; i++) {
     const t = i / (N - 1), y = h * (o.from + (0.92 - o.from) * t), R = h * (o.wide - (o.wide - 0.06 * (o.wide / 0.27)) * t) * (0.86 + r() * 0.28), x = lean * t, n = d ? 4 : Math.round(8 - 3 * t);
     // A dark skirt inside, so that no sky shows through the middle.
@@ -159,6 +180,7 @@ function needled(h: number, seed: number, leaf: Leaves, d: Detail, bare: number,
   return [
     part(join(mast, ...snags), { c: BARK_DARK, v: 0.05, fade: [0, h * 0.2, 0.7], surf: 'bark' }), part(join(...dark), { c: o.stubs ? between(leaf[0], leaf[1]) : leaf[0], v: 0.05, top: 0.05, sway, surf: 'leaf' }),
     part(light, { c: leaf[2], v: 0.16, top: 0, sway, round }), part(inner, { c: leaf[1], v: 0.14, top: 0, sway, round }),
+    ...(d ? [] : ground(g * 0.64, feet, BARK_DARK, true)),
   ];
 }
 

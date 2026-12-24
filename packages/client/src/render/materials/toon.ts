@@ -207,6 +207,21 @@ void spin( inout vec3 p, float hub ) {
 }
 `;
 
+/**
+ * On a slope the foot of a thing follows the ground and its body stays upright. By how much the ground rises comes with every
+ * instance of a batch, in two places of its matrix that hold nothing else (QuickBatch.setMatrixAt); how much of a model goes
+ * along is written into the model (`aFx.z`, Paint.foot). The shadow does the same, or it would lie beside its tree.
+ */
+const SLOPE = /* glsl */`#include <batching_vertex>
+#ifdef USE_BATCHING
+vec2 rise = vec2( batchingMatrix[0].w, batchingMatrix[2].w );
+batchingMatrix[0].w = batchingMatrix[2].w = 0.0;
+rise = vec2( dot( rise, batchingMatrix[0].xz ), dot( rise, batchingMatrix[2].xz ) ) / max( abs( batchingMatrix[1].y ), 0.001 ) * aFx.z;
+#else
+const vec2 rise = vec2( 0.0 );
+#endif`;
+const SLOPE_NORMAL = 'objectNormal.xz -= rise * objectNormal.y;', SLOPE_BODY = 'transformed.y += dot( rise, transformed.xz );';
+
 /** Sway in world space so a field of tufts bends the same way whatever yaw each instance has. */
 const SWAY_BODY = /* glsl */`
 spin( transformed, -aFx.y );
@@ -425,8 +440,9 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     const defines = `${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}`;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${defines}${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
-      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nspin( objectNormal, 0.0 );')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGlow = aFx.x;\n#ifdef SURFACED\nvTex = aTex; vTexN = aTexN;\n#endif\n${SWAY_BODY}`)
+      .replace('#include <batching_vertex>', SLOPE)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nspin( objectNormal, 0.0 );\n${SLOPE_NORMAL}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGlow = aFx.x;\n#ifdef SURFACED\nvTex = aTex; vTexN = aTexN;\n#endif\n${SLOPE_BODY}\n${SWAY_BODY}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = patchRamp(s.fragmentShader, true)
@@ -480,7 +496,8 @@ export function structureDepthMaterial(): THREE.MeshDepthMaterial {
     s.uniforms.uCards = surfaceUniforms.uCards;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `attribute vec3 aFx;\nattribute vec3 aTex;\nattribute vec4 aTexN;\nvarying vec4 vCard;\nuniform float uTime;\nuniform vec3 uWind;\n${SPIN_FN}\nvoid main() {\nvCard = vec4( aTex, aTexN.w );`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${SWAY_BODY}`);
+      .replace('#include <batching_vertex>', SLOPE)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${SLOPE_BODY}\n${SWAY_BODY}`);
     s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec4 vCard;\nuniform sampler2DArray uCards;\nvoid main() {\nif ( vCard.w > ${(CARD_LAYER - 0.5).toFixed(1)} && texture( uCards, vCard.xyz ).g < 0.42 ) discard;`);
   };
   m.customProgramCacheKey = () => 'frontier-structure-depth';

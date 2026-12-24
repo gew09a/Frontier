@@ -9,6 +9,7 @@ import { createPuffs } from '../frontier/puffs.ts';
 import { ASIDE, BASE_ASIDE, KIT, OPENED as OPEN, structureScale, type KitId } from '../kit/structures.ts';
 import { createLightRig } from '../lights.ts';
 import { createFader } from '../kit/fade.ts';
+import { footOf, leaning, lieOf, lieOfRow, lieOfThing, type Lie } from '../lie.ts';
 import { dist } from '../noise.ts';
 import { createSky } from '../sky.ts';
 import { createAir } from './air.ts';
@@ -40,12 +41,15 @@ export interface ValeEnvironment extends EnvironmentView { /** Triangles per mod
 
 /** What stands for a structure here. */
 export const drawnAs = (s: Structure): KitId => (roomOf(s) ? OPEN[s.kind]![0] : s.kind === 'field' ? 'grain' : s.kind);
-const ROWS = /wall|fence|hedge|palisade|barricade|stakes/;
-/** How high something stands. A piece of a wall that runs uphill goes down to its lower end, or that end would hang in the air. */
-function footing(s: Structure): number {
-  const y = valeLand(s.x, s.z), f = FOOTPRINTS[s.kind]; if (f.k !== 'box' || !ROWS.test(s.kind)) return y;
-  const hx = f.hx * s.s, a = valeLand(s.x + Math.cos(s.yaw) * hx, s.z - Math.sin(s.yaw) * hx), b = valeLand(s.x - Math.cos(s.yaw) * hx, s.z + Math.sin(s.yaw) * hx);
-  return Math.min(y, Math.min(a, b) + 0.2 * Math.abs(a - b));
+const ROWS = /wall|fence|hedge|palisade|barricade|stakes|shield_rail|wind_hurdle/;
+/** On walls, between them, or over one's head. */
+const HUNG: ReadonlySet<KitId> = new Set<KitId>(['ivy', 'bunting', 'washing', 'tree_lights', 'shop_sign', 'rosette', 'boarded', 'hand_mark', 'shields', 'gallery_frame', 'gallery_vault', 'rails', 'drowned_nave']);
+/** Where something stands and how the ground lies under it: a fence runs up a hill, a crate lies on it, a house stays level. */
+function standing(s: Structure): { y: number; lie: Lie | null } {
+  const f = FOOTPRINTS[s.kind];
+  if (f.k === 'box' && ROWS.test(s.kind)) { const lie = lieOfRow(valeLand, s.x, s.z, s.yaw, f.hx * s.s); return { y: lie.y - 0.03, lie }; }
+  const lie = roomOf(s) ? null : lieOfThing(valeLand, s.kind, s.x, s.z, s.s);
+  return { y: lie ? lie.y : valeLand(s.x, s.z), lie };
 }
 /** Everything Briarvale is built from, and nothing the frontier needs besides. */
 export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.flatMap((s) => (roomOf(s) ? [...(OPEN[s.kind] as readonly KitId[]), ...(s.kind === 'mage_tower' ? (['mage_base'] as const) : [])] : [drawnAs(s)])), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
@@ -74,24 +78,25 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   for (const s of valeStanding()) {
     structureScale(s, scale);
     // On a slope a building stands on the lowest ground under it, so that nothing hangs in the air.
-    const y = footing(s), [lod, hide] = TINY.has(s.kind) ? [28, 110] : SMALL.has(s.kind) ? [40, 190] : [70, 620];
-    const kind = drawnAs(s), look = s.seed % KIT[kind].variants, room = roomOf(s), [ox, oz] = room?.core ?? [0, 0], shell = batch.add(kind, look, s.x + ox * Math.cos(s.yaw) + oz * Math.sin(s.yaw), y, s.z - ox * Math.sin(s.yaw) + oz * Math.cos(s.yaw), s.yaw, scale.x, scale.y, scale.z, lod, hide);
+    const { y, lie } = standing(s), [lod, hide] = TINY.has(s.kind) ? [28, 110] : SMALL.has(s.kind) ? [40, 190] : [70, 620];
+    const kind = drawnAs(s), look = s.seed % KIT[kind].variants, room = roomOf(s), [ox, oz] = room?.core ?? [0, 0], shell = batch.add(kind, look, s.x + ox * Math.cos(s.yaw) + oz * Math.sin(s.yaw), y, s.z - ox * Math.sin(s.yaw) + oz * Math.cos(s.yaw), s.yaw, scale.x, scale.y, scale.z, lod, hide, lie);
     if (s.kind === 'mage_tower') batch.add('mage_base', 0, s.x + BASE_ASIDE * Math.cos(s.yaw), y, s.z - BASE_ASIDE * Math.sin(s.yaw), s.yaw, 1, 1, 1, lod, hide);
     // The hall of Thornkeep has no roof to take off.
     if (room && s.kind === 'keep') batch.add('thorn_hall_in', 0, s.x - Math.cos(s.yaw) * ASIDE, y, s.z + Math.sin(s.yaw) * ASIDE, s.yaw, 1, 1, 1, 60, 130);
     else if (room && OPEN[s.kind]![1]) houses.push({ s, room, shell, inner: batch.add(OPEN[s.kind]![1]!, look, s.x - Math.cos(s.yaw) * ASIDE * scale.z, y, s.z + Math.sin(s.yaw) * ASIDE * scale.z, s.yaw, scale.x, scale.y, scale.z, 15, ROOM_M), y });
   }
-  DRESSING.forEach((q, i) => { batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, q.kind === 'ivy' ? 24 : 40, 140); });
-  for (const q of about) batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, valeHeight(q.x, q.z) - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78);
+  DRESSING.forEach((q, i) => { const lie = HUNG.has(q.kind) ? null : lieOf(valeHeight, q.x, q.z, 0.7 * q.s, 0.5); batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, lie?.y ?? valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, q.kind === 'ivy' ? 24 : 40, 140, lie); });
+  for (const q of about) { const lie = lieOf(valeHeight, q.x, q.z, Math.max(0.35, 0.6 * q.s), 0.9); batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, lie.y - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78, lie); }
   yield 0.96;
   for (const p of trees) {
     cover.shares(p.x, p.z, share);
     // A wood hides its own depths: trees in it may turn into silhouettes sooner than one that stands alone.
     const lod = Math.max(share[SHARE.forest]!, share[SHARE.pine]!, share[SHARE.web]!) > 0.5 ? 36 : 52;
     // Old trees are landmarks and stay as long as the hills do; what grows under them does not.
-    batch.add(p.kind, p.seed % KIT[p.kind].variants, p.x, valeHeight(p.x, p.z) - 0.05, p.z, p.yaw, p.s, p.s, p.s, lod, p.h > 10 ? 330 : 150);
+    const lie = lieOf(valeHeight, p.x, p.z, footOf(p.kind, p.s));
+    batch.add(p.kind, p.seed % KIT[p.kind].variants, p.x, lie.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, lod, p.h > 10 ? 330 : 150, lie, leaning(lie, p.h > 5));
   }
-  for (const u of low) batch.add('bush', u.look, u.x, valeHeight(u.x, u.z) - 0.08, u.z, u.yaw, u.s, u.s, u.s, 26, 95);
+  for (const u of low) { const lie = lieOf(valeHeight, u.x, u.z, 0.9 * u.s); batch.add('bush', u.look, u.x, lie.y - 0.08, u.z, u.yaw, u.s, u.s, u.s, 26, 95, lie); }
   yield 0.97;
   const life = yield* from(0.97, 0.99, lifeSteps());
 
