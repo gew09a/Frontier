@@ -4,6 +4,7 @@ import { smoothstep } from '../noise.ts';
 import { KIT, structureScale, type KitId } from '../kit/structures.ts';
 import { structureFeed, type Built } from './feed.ts';
 import type { HomesView } from './homes.ts';
+import { lieOfThing } from '../lie.ts';
 import type { Models, Thing } from './models.ts';
 
 /**
@@ -59,10 +60,11 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
   const put = (b: Built): Thing => {
     const kind = (b.look ?? b.kind) as KitId, { w, h } = size(b);
     structureScale(b, scale);
-    const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [34, TINY_M] : SMALL.has(b.kind) ? [50, SMALL_M] : [92, h > 8 ? BIG_M : PLAIN_M];
+    const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [28, TINY_M] : SMALL.has(b.kind) ? [40, SMALL_M] : [70, h > 8 ? BIG_M : PLAIN_M];
     const own = homes?.put(b, lod, hide);
     if (own) { standing.add(own); version++; return own; }
-    const t = models.add(kind, b.seed % KIT[kind].variants, b.x, b.y ?? footing(b, w), b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide);
+    const lie = b.y === undefined && !b.lean && !b.tilt ? lieOfThing(height, b.kind as StructureKind, b.x, b.z, b.s) : null;
+    const t = models.add(kind, b.seed % KIT[kind].variants, b.x, b.y ?? lie?.y ?? footing(b, w), b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide, 1, lie);
     if (b.lean || b.tilt) { t.lean = b.lean ?? 0; t.tilt = b.tilt ?? 0; models.pose(t, 1, 1, 0, 0); }
     standing.add(t); version++;
     return t;

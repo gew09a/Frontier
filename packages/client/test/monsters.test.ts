@@ -29,7 +29,7 @@ describe('the bestiary', () => {
 
   it('stays inside the triangle budget and says its true size', () => {
     for (const id of ids) {
-      const v = make(id), d = MONSTERS[id]!, n = triangles(v.object), limit = critter(id) ? 2800 : d.height > 3.5 ? 9000 : 7000;
+      const v = make(id), d = MONSTERS[id]!, n = triangles(v.object), limit = critter(id) ? 3700 : d.height > 3.5 ? 12000 : 9300;
       expect(n, id).toBeLessThanOrEqual(limit);
       for (let i = 0; i < 20; i++) v.update(1 / 30, still);
       const y = heights(v);

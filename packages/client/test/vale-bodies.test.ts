@@ -40,10 +40,10 @@ describe('everybody in Briarvale has a body of their own', () => {
   });
 
   it('stays inside the triangle budget', () => {
-    // Borrowed bodies have budgets of their own (beasts-bodies.test.ts, monsters.test.ts).
-    for (const id of enemies) expect(triangles(make(id, 'enemy').object), id).toBeLessThanOrEqual(ENEMIES[id].rank !== 'normal' ? 9000 : bodyOf(id) === id ? 4600 : 7000);
-    for (const id of looks) expect(triangles(make(id, 'npc').object), id).toBeLessThanOrEqual(3600);
-    for (const id of things) expect(triangles(make(id, 'object').object), id).toBeLessThanOrEqual(3600);
+    // Borrowed bodies have budgets of their own (beasts-bodies.test.ts, monsters.test.ts). A third more than a body of hard facets had: rounds have more sides, and fewer points, because their skin is one.
+    for (const id of enemies) expect(triangles(make(id, 'enemy').object), id).toBeLessThanOrEqual(ENEMIES[id].rank !== 'normal' ? 12000 : bodyOf(id) === id ? 6000 : 9300);
+    for (const id of looks) expect(triangles(make(id, 'npc').object), id).toBeLessThanOrEqual(4700);
+    for (const id of things) expect(triangles(make(id, 'object').object), id).toBeLessThanOrEqual(4700);
   });
 
   it.each([...enemies.map((id) => [id, 'enemy'] as const), ...borrowed.map((id) => [id, 'enemy'] as const), ...(['sheep', 'tally_post', 'quest_board'] as const).map((id) => [id, 'object'] as const), ...looks.map((id) => [id, 'npc'] as const), ...things.map((id) => [id, 'object'] as const)])('%s lives, fights and falls without a broken bone', (id, kind) => {

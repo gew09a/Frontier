@@ -16,7 +16,7 @@ import { sendRows, type Card } from '../straight.ts';
  */
 interface Inner {
   _instanceInfo: { visible: boolean; active: boolean; geometryIndex: number }[]; _geometryInfo: { start: number; count: number }[];
-  _multiDrawStarts: Int32Array; _multiDrawCounts: Int32Array; _multiDrawCount: number; _multiDrawBytesPerElement: number; _indirectTexture: THREE.DataTexture | null;
+  _multiDrawStarts: Int32Array; _multiDrawCounts: Int32Array; _multiDrawCount: number; _multiDrawBytesPerElement: number; _indirectTexture: THREE.DataTexture | null; _matricesTexture: THREE.DataTexture;
 }
 /** What one of those who look sees: `from` are his six planes, `state` which state of the things it was. `use`: null until it has been drawn once. */
 interface View { starts: Int32Array; counts: Int32Array; ids: THREE.DataTexture; n: number; state: number; from: Float64Array; use: 'picture' | 'shadow' | null; /** Which entries of the list the card has not been sent yet. */ first: number; last: number }
@@ -46,18 +46,27 @@ export class QuickBatch extends THREE.BatchedMesh {
   private get inner(): Inner { return this as unknown as Inner; }
 
   /** Where it is now and whether it counts at all. */
-  private note(id: number, at?: THREE.Matrix4): void {
+  private note(id: number): void {
     const info = this.inner._instanceInfo[id]!, o = id * 4, b = this.balls;
     this.state++;
     if (!info.active || !info.visible) { b[o + 3] = -1; return; }
-    const s = this.getBoundingSphereAt(info.geometryIndex, SPHERE)!.applyMatrix4(at ?? this.getMatrixAt(id, M));
+    const s = this.getBoundingSphereAt(info.geometryIndex, SPHERE)!.applyMatrix4(this.getMatrixAt(id, M)), t = this.inner._matricesTexture.image.data as unknown as Float32Array, rise = Math.hypot(t[id * 16 + 3]!, t[id * 16 + 11]!);
+    // Its foot reaches higher on one side and lower on the other.
+    if (rise > 0) s.radius += rise * Math.min(s.radius, 4) * 0.6;
     b[o] = s.center.x; b[o + 1] = s.center.y; b[o + 2] = s.center.z; b[o + 3] = s.radius;
   }
   override addInstance(geometryId: number): number { const id = super.addInstance(geometryId); this.note(id); return id; }
   override deleteInstance(id: number): this { super.deleteInstance(id); this.note(id); return this; }
   override setVisibleAt(id: number, on: boolean): this { super.setVisibleAt(id, on); this.note(id); return this; }
   override setGeometryIdAt(id: number, geometryId: number): this { super.setGeometryIdAt(id, geometryId); this.note(id); return this; }
-  override setMatrixAt(id: number, m: THREE.Matrix4): this { super.setMatrixAt(id, m); this.note(id, m); return this; }
+  /** `lie`: how much the ground rises under it per metre towards +x and +z. It travels in the last row of the matrix, which says 0 0 0 1 for everything that stands anywhere; the shader reads it and wipes it (SLOPE in toon.ts). */
+  override setMatrixAt(id: number, m: THREE.Matrix4, lie?: { readonly gx: number; readonly gz: number }): this {
+    super.setMatrixAt(id, m);
+    if (lie && (lie.gx || lie.gz)) { const a = this.inner._matricesTexture.image.data as unknown as Float32Array, o = id * 16; a[o + 3] = lie.gx; a[o + 11] = lie.gz; }
+    this.note(id);
+    return this;
+  }
+  override getMatrixAt(id: number, m: THREE.Matrix4): THREE.Matrix4 { super.getMatrixAt(id, m); m.elements[3] = m.elements[7] = m.elements[11] = 0; return m; }
   override setInstanceCount(most: number): void {
     super.setInstanceCount(most);
     const balls = new Float64Array(most * 4).fill(-1); balls.set(this.balls.subarray(0, Math.min(this.balls.length, balls.length))); this.balls = balls;

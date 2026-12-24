@@ -1,5 +1,5 @@
 import { RED_STAIR, mulberry32 } from '@frontier/shared';
-import { block, card, cloth, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
+import { block, card, cloth, dome, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { crownTeeth, extrude, iron, merlons, plank, stone, timber, type Detail, hollow } from '../carpentry.ts';
 import { vine } from '../curve.ts';
 import { PAL } from '../palette.ts';
@@ -169,8 +169,15 @@ export function angelStatue(v: number, d: Detail): Prop {
   const n = d ? 7 : 13, S: Paint = { ...stone(3.4, '#7c7d76', '#5d5e59'), surf: 'stone' }, out: Prop = [];
   out.push(part(join(block(1.5, 0.45, 1.5, { y0: -0.2, bev: 0.06 }), block(1.15, 0.75, 1.15, { y0: 0.24, tx: 0.88, tz: 0.88, bev: 0.04 })), S));
   out.push(part(join(warp(loft([{ y: 0.95, rx: 0.5, rz: 0.46 }, { y: 1.6, rx: 0.33, rz: 0.3 }, { y: 2.2, rx: 0.27, rz: 0.22 }, { y: 2.65, rx: 0.36, rz: 0.22 }, { y: 2.8, rx: 0.13, rz: 0.13 }], { n }), (x, y, z) => { const a = Math.atan2(x, z), k = 1 + (y < 1.8 ? 0.09 * Math.sin(a * 7) * (1.9 - y) : 0); return [x * k, y, z * k]; }), xf(rock(mulberry32(2), 0.17, { detail: 1, cuts: 0, rough: 0.04, squash: [0.9, 1.15, 0.95] }), { p: [0, 2.94, 0.1], r: [0.5, 0, 0] }), ...[-1, 1].map((s) => tube([[s * 0.33, 2.6, 0.02], [s * 0.38, 2.2, 0.26], [s * 0.07, 2.42, 0.4]], [0.1, 0.085, 0.06], d ? 4 : 7))), S));
-  // Wings: feathers laid like slates. One is broken off short.
-  const wing = (s: number, k: number): Poly => join(...Array.from({ length: d ? 4 : 8 }, (_, i) => { const t = i / (d ? 3 : 7), l = (1.9 - t * 1.05) * k; return xf(block(0.24, l, 0.055, { y0: -l, tx: 0.55 }), { p: [s * (0.16 + t * 0.62), 2.75 + 0.62 * Math.sin(t * 2.2) * k, -0.24 - t * 0.1], r: [0.12, s * 0.35, s * (0.1 + t * 0.34)] }); }));
+  // Wings: an arm of stone from the shoulder up and out, and from it feathers that hang over each other. One is broken off short.
+  const wing = (s: number, k: number): Poly => {
+    const n = d ? 4 : 9, arm = (t: number): V3 => [s * (0.14 + t * 0.66), 2.62 + 0.72 * Math.sin(t * 2.3) * k, -0.22 - t * 0.14], out = [tube(Array.from({ length: d ? 3 : 6 }, (_, i) => arm(i / (d ? 2 : 5))), Array.from({ length: d ? 3 : 6 }, (_, i) => 0.105 - 0.055 * (i / (d ? 2 : 5))), d ? 4 : 7)];
+    for (const [rows, long, thick] of d ? [[1, 1, 0.05]] as const : [[1, 1, 0.035], [0, 0.46, 0.05]] as const) for (let i = 0; i < n; i++) {
+      const t = i / (n - 1), l = (1.85 - t * 1.0) * k * long, w = 0.125, at = arm(t);
+      out.push(xf(dome([[-w * 0.6, 0.06], [-w, -l * 0.45], [-w * 0.62, -l * 0.88], [0, -l], [w * 0.62, -l * 0.88], [w, -l * 0.45], [w * 0.6, 0.06]], [{ s: 1, z: 0 }, { s: 0.8, z: thick }]), { p: [at[0], at[1], at[2] + (rows ? -0.02 : 0.035) + 0.012 * (i % 2)], r: [0.1, s * 0.3, s * (0.06 + t * 0.4)] }));
+    }
+    return join(...out);
+  };
   out.push(part(join(wing(-1, 1), wing(1, v === 0 ? 0.55 : 1)), S));
   return out;
 }
@@ -180,7 +187,7 @@ export function angelStatue(v: number, d: Detail): Prop {
 /** Six metres of curtain wall, crumbling from the top down. */
 export function castleWall(v: number, d: Detail): Prop {
   const n = d ? 5 : 12, W = 6.02, cols: Poly[] = [], out: Prop = [];
-  for (let i = 0; i < n; i++) { const w = W / n, x = -W / 2 + (i + 0.5) * w, bite = v === 1 ? 2.6 * Math.exp(-((x - 0.8) ** 2) / 1.6) : v === 2 ? 1.0 : 0, h = 5.4 - bite - Math.abs(crumble(v + 1, x, v === 0 ? 0.35 : 0.8)); cols.push(xf(block(w + 0.02, h + 0.5, 1.72, { y0: -0.5, tz: 0.88 }), { p: [x, 0, 0] })); }
+  for (let i = 0; i < n; i++) { const w = W / n, x = -W / 2 + (i + 0.5) * w, bite = v === 1 ? 2.6 * Math.exp(-((x - 0.8) ** 2) / 1.6) : v === 2 ? 1.0 : 0, h = 5.4 - bite - Math.abs(crumble(v + 1, x, v === 0 ? 0.35 : 0.8)); cols.push(xf(block(w + 0.02, h + 0.5, 1.72, { y0: -0.5, tz: 0.88, bev: 0 }), { p: [x, 0, 0] })); }
   out.push(part(join(...cols), dark(5)));
   // Merlons that are left.
   if (v !== 1) out.push(part(join(...[-2.35, -0.8, 0.75, 2.3].filter((_, i) => v === 0 ? i !== 2 : i === 0).map((x) => xf(block(0.85, 0.95, 0.6, { y0: 5.0 }), { p: [x, v === 2 ? -0.8 : 0, 0.42] }))), dark(20)));

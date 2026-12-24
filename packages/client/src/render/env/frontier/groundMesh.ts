@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import type { Steps } from '../../../steps.ts';
 import type { Heightfield } from '@frontier/shared';
-import { createWorldMaterial } from '../../materials/index.ts';
+import { createWorldMaterial, inLook, PAINTED } from '../../materials/index.ts';
+import { FEET_GLSL } from '../feet.ts';
 import { dist, jitter } from '../noise.ts';
 import type { GroundData } from './ground.ts';
+import { WAY_GLSL } from './way.ts';
 
 /** A piece of land as the mesh sees it: its shape, its soil, and how it is cut up for drawing. */
 export interface Land {
@@ -20,7 +22,7 @@ export interface Land {
   /** Cells per triangle pair, and up to which distance from the player. Nearest first, the last one reaches everywhere. */
   readonly lods: readonly (readonly [step: number, within: number])[];
   /** GLSL of the zone's own: `soil` changes `col` before roads are laid over it, `dirt` the colour of trodden earth, `crag` that of bare `rock`. `bed`: how large its stones are, and how much wider than high. */
-  readonly paint?: { key: string; soil: string; dirt: string; crag?: string; bed?: readonly [tile: number, flat: number]; /** 0 as wet as the frontier, 1 no puddle anywhere. */ dry?: number; /** How much of the pictures' own light and dark shows close by, 0..1. */ bite?: number; /** How little bare earth stands out from what grows round it, 0..1. */ kind?: number; /** Shade laid down beforehand, in the blue of one of the zone's own maps, and how much of it to show. */ dim?: { map: string; much: { value: number } }; /** How much lamps do for the ground round them. */ lamps?: { value: number } };
+  readonly paint?: { key: string; soil: string; dirt: string; crag?: string; bed?: readonly [tile: number, flat: number]; /** The zone has a picture of where things meet the ground (feet.ts), as uFeet. */ feet?: boolean; /** 0 as wet as the frontier, 1 no puddle anywhere. */ dry?: number; /** How much of the pictures' own light and dark shows close by, 0..1. */ bite?: number; /** How little bare earth stands out from what grows round it, 0..1. */ kind?: number; /** Shade laid down beforehand, in the blue of one of the zone's own maps, and how much of it to show. */ dim?: { map: string; much: { value: number } }; /** How much lamps do for the ground round them. */ lamps?: { value: number } };
 }
 
 /**
@@ -38,6 +40,27 @@ uniform vec4 uRect;
 vec4 maskAt( vec2 p ) { return texture2D( uMask, ( p - uRect.xy ) / uRect.zw ); }
 `;
 
+/** Dust and tired grass along a way: a soft pace or two between what is trodden and what is not. */
+const DUSTY = /* glsl */`{
+    float tired = ( smoothstep( 4.6, 2.2, road + ( n - 0.5 ) * 2.0 ) + smoothstep( 0.02, 0.45, m.g ) ) * 0.5;
+    col = mix( col, mix( col * vec3( 1.14, 1.04, 0.84 ), mud * 1.5, 0.30 * soil.h ), tired * 0.62 );
+  }`;
+
+/** What gathers where something stands: earth and small stones heaped against it, leaves and roots round a trunk, moss between the stones of a street, and less light. */
+const AT_FEET = /* glsl */`
+  {
+    vec3 foot = feetAt( wp + ( vec2( n, drift.g ) - 0.5 ) * 0.5 ); float off = max( foot.x, 0.0 );
+    if ( off < 3.4 ) {
+      float tree = smoothstep( 0.55, 0.95, foot.y ), heap = ( 1.0 - smoothstep( 0.0, mix( 0.75, 1.9, tree ), off + ( soil.h - 0.5 ) * 0.5 ) ) * ( 1.0 - 0.8 * foot.z ), k = surfEdge( s, soil, heap * 0.82, 0.30 );
+      vec3 heaped = mix( mix( vec3( 0.200, 0.162, 0.112 ), col * 0.8, 0.45 ), mix( vec3( 0.185, 0.128, 0.066 ), col * 0.75, 0.40 + 0.3 * n ), tree );
+      // On paving only the joints fill up, and green.
+      heaped = mix( heaped, mix( vec3( 0.120, 0.135, 0.058 ), col * 0.8, 0.45 ), smoothstep( 0.5, 0.65, grade ) * smoothstep( 0.4, 0.9, worn ) );
+      col = mix( col, heaped, k ); s = surfOver( s, soil, heap * 0.82, 0.30 ); gloss *= 1.0 - 0.6 * k;
+      col *= 1.0 - 0.40 * exp( - off * 4.2 ) - 0.20 * exp( - off * 1.1 );
+    }
+  }
+`;
+
 const FRAG = /* glsl */`
 #include <color_fragment>
 {
@@ -51,7 +74,7 @@ const FRAG = /* glsl */`
   // Seen from above a picture of grass is right for a meadow. Down a bank it would run like paint, so there it is laid on from the side.
   // From which side: that is for the triangle to say. The rounded normal of a cliff two cells wide looks somewhere else, and the picture would be drawn out into hair.
   vec3 side = normalize( cross( dFdx( vWorld ), dFdy( vWorld ) ) ); side = side.y < 0.0 ? -side : side;
-  bool bank = min( vUp.y, side.y ) < 0.86;
+  bool bank = min( vUp.y, side.y ) < ${inLook('0.76', '0.86')};
   Surf turf, soil, s;
   if ( bank ) { turf = surfRound( SURF_TURF, vWorld, side, 1.0 ); soil = surfRound( SURF_EARTH, vWorld, side, 1.2 ); }
   else { turf = surfFlat( SURF_TURF, wp, 1.0 ); soil = surfFlat( SURF_EARTH, wp, 1.2 ); }
@@ -71,7 +94,8 @@ const FRAG = /* glsl */`
   }
   // SOIL
 
-  float road = ( 1.0 - m.r ) * 8.0, way = 1.0 - smoothstep( 1.75, 3.15, road ), settled = smoothstep( 0.22, 0.72, m.g ), grade = m.a;
+  float road = ( 1.0 - m.r ) * 8.0, way = ${inLook('wayShare( road, n )', '1.0 - smoothstep( 1.75, 3.15, road )')}, settled = smoothstep( ${inLook('0.12, 0.78', '0.22, 0.72')}, m.g ), grade = m.a;
+  ${PAINTED ? DUSTY : ''}
   float worn = max( way, settled );
   if ( worn > 0.0 ) {
     float evil = smoothstep( 0.45, 0.6, m.b );
@@ -80,20 +104,20 @@ const FRAG = /* glsl */`
     // DIRT
     dirt = mix( dirt, vec3( 0.070, 0.050, 0.068 ), evil * 0.85 );
     // Wheels have been here: two ruts, darker and always wet.
-    float rut = ( 1.0 - smoothstep( 0.10, 0.42, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 18.0, 50.0, dist ) );
-    dirt *= 1.0 - 0.34 * rut;
-    float t = surfEdge( s, soil, worn, 0.22 );
+    float rut = ( 1.0 - smoothstep( ${inLook('0.04, 0.50', '0.10, 0.42')}, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 18.0, 50.0, dist ) );
+    dirt *= 1.0 - ${inLook('0.20', '0.34')} * rut;
+    float t = surfEdge( s, soil, worn, ${inLook('0.34', '0.22')} );
     Surf under = soil;
     float wet = 0.62 + 0.3 * rut;
-    if ( grade > 0.5 ) {
+    if ( grade > ${inLook('0.36', '0.5')} ) {
       // Paving is the same stones, larger and better kept; soil swallows them where nobody sweeps.
-      Surf stones = surfFlat( SURF_COBBLE, wp, grade > 0.84 ? 1.7 : 1.0 );
+      Surf stones = surfFlat( SURF_COBBLE, wp, grade > 0.84 ? ${inLook('1.25', '1.7')} : 1.0 );
       vec3 st = mix( vec3( 0.178, 0.160, 0.136 ), vec3( 0.262, 0.238, 0.203 ), smoothstep( 0.6, 1.0, grade ) ) * ( 0.84 + 0.32 * wide );
       st = mix( st, st * vec3( 0.66, 0.62, 0.74 ), evil );
-      float laid = smoothstep( 0.5, 0.62, grade ) * ( 1.0 - 0.8 * smoothstep( 0.62, 0.86, n ) ), up = surfEdge( soil, stones, 0.30 + 0.62 * laid, 0.10 );
-      dirt = mix( dirt * 0.8, st, up ); under = surfOver( soil, stones, 0.30 + 0.62 * laid, 0.10 ); wet = mix( wet, 0.5, up );
+      float laid = smoothstep( ${inLook('0.42, 0.66', '0.5, 0.62')}, grade + ${inLook('( n - 0.5 ) * 0.16', '0.0')} ) * ( 1.0 - ${inLook('0.5', '0.8')} * smoothstep( 0.62, 0.86, n ) ), up = surfEdge( soil, stones, ${inLook('0.06 + 0.86', '0.30 + 0.62')} * laid, ${inLook('0.36', '0.10')} );
+      dirt = mix( dirt * ${inLook('mix( 1.0, 0.86, smoothstep( 0.36, 0.60, grade ) )', '0.8')}, st, up ); under = surfOver( soil, stones, ${inLook('0.06 + 0.86', '0.30 + 0.62')} * laid, ${inLook('0.36', '0.10')} ); wet = mix( wet, 0.5, up );
     }
-    col = mix( col, dirt, t ); s = surfOver( s, under, worn, 0.22 ); gloss = mix( gloss, wet, t );
+    col = mix( col, dirt, t ); s = surfOver( s, under, worn, ${inLook('0.34', '0.22')} ); gloss = mix( gloss, wet, t );
     // Rain stands where the ground is low.
     float low = ( 0.5 - under.h ) * mix( 0.16, 0.6, smoothstep( 0.5, 0.62, grade ) );
     float pool = smoothstep( 0.625, 0.685, 1.0 - n + low + rut * 0.10 - ( 1.0 - vUp.y ) * 6.0 ) * smoothstep( 0.6, 1.0, worn ) * ( 1.0 - evil ) * WETNESS;
@@ -114,6 +138,7 @@ const FRAG = /* glsl */`
     // CRAG
     col = mix( col, mix( rock, col, dye ), k ); s = surfOver( s, crag, steep, 0.2 ); gloss = mix( gloss, 0.4, k );
   }
+  // FEET
   // Lamps, candles and fires: vGround.z says how near the closest one is.
   col += col * vec3( 2.6, 1.15, 0.24 ) * vGround.z * vGround.z * LAMPS;
   // LAMPWARM
@@ -133,8 +158,9 @@ export function createGroundMaterial(g: Pick<GroundData, 'uniforms'>, paint?: La
       // aFx.y carries ash here, not sway: read it, then blank the wind code's input.
       s.vertexShader = s.vertexShader.replace('attribute vec3 aFx;', 'attribute vec3 aGround;\nvarying vec3 vWorld;\nvarying vec3 vUp;\nvarying float vAsh;\nvarying vec3 vGround;\nconst vec3 aFx = vec3( 0.0 );').replace('#include <project_vertex>', '#include <project_vertex>\nvWorld = position; vUp = normal; vAsh = aGround.x; vGround = aGround;');
       if (paint?.lamps) s.uniforms.uLampK = paint.lamps;
-      const frag = FRAG.replace('// LAMPWARM', paint?.lamps ? 'col.gb *= 1.0 - vec2( 0.10, 0.80 ) * clamp( vGround.z * uLampK * 0.55, 0.0, 1.0 );' : '').replace('LAMPS', paint?.lamps ? 'uLampK' : '1.5').replace('KIND', (paint?.kind ?? 0).toFixed(2)).replace('BITE', (paint?.bite ?? 1).toFixed(2)).replace('WETNESS', (1 - (paint?.dry ?? 0)).toFixed(2)).replace('// SOIL', paint?.soil ?? '').replace('// DIRT', paint?.dirt ?? '').replace('// CRAG', paint?.crag ?? '').replace('CRAG_AS', `vec3( 1.0, ${(paint?.bed?.[1] ?? 1).toFixed(2)}, 1.0 )`).replace('CRAG_TILE', (paint?.bed?.[0] ?? 1.6).toFixed(2));
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${FRAG_PARS}\n${paint?.dim ? 'uniform sampler2D uDimMap;\nuniform float uDim;' : ''}${paint?.lamps ? '\nuniform float uLampK;' : ''}\nvoid main() {`).replace('#include <color_fragment>', paint?.dim ? frag.replace('  sPos = vWorld;', '  if ( uDim > 0.0 ) diffuseColor.rgb *= 1.0 - uDim * texture2D( uDimMap, ( wp - uRect.xy ) / uRect.zw ).b * vec3( 1.0, 0.92, 0.78 );\n  sPos = vWorld;') : frag);
+      if (PAINTED && paint?.feet) s.uniforms.uFeet = (g.uniforms as unknown as Record<string, THREE.IUniform>).uFeet!;
+      const frag = FRAG.replace('// LAMPWARM', paint?.lamps ? 'col.gb *= 1.0 - vec2( 0.10, 0.80 ) * clamp( vGround.z * uLampK * 0.55, 0.0, 1.0 );' : '').replace('LAMPS', paint?.lamps ? 'uLampK' : '1.5').replace('KIND', (paint?.kind ?? 0).toFixed(2)).replace('BITE', (paint?.bite ?? 1).toFixed(2)).replace('WETNESS', (1 - (paint?.dry ?? 0)).toFixed(2)).replace('// SOIL', paint?.soil ?? '').replace('// FEET', PAINTED && paint?.feet ? AT_FEET : '').replace('// DIRT', paint?.dirt ?? '').replace('// CRAG', paint?.crag ?? '').replace('CRAG_AS', `vec3( 1.0, ${(paint?.bed?.[1] ?? 1).toFixed(2)}, 1.0 )`).replace('CRAG_TILE', (paint?.bed?.[0] ?? 1.6).toFixed(2));
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${FRAG_PARS}\n${PAINTED ? WAY_GLSL : ''}\n${PAINTED && paint?.feet ? FEET_GLSL : ''}\n${paint?.dim ? 'uniform sampler2D uDimMap;\nuniform float uDim;' : ''}${paint?.lamps ? '\nuniform float uLampK;' : ''}\nvoid main() {`).replace('#include <color_fragment>', paint?.dim ? frag.replace('  sPos = vWorld;', '  if ( uDim > 0.0 ) diffuseColor.rgb *= 1.0 - uDim * texture2D( uDimMap, ( wp - uRect.xy ) / uRect.zw ).b * vec3( 1.0, 0.92, 0.78 );\n  sPos = vWorld;') : frag);
     },
   });
 }

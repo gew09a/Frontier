@@ -20,7 +20,7 @@ const SHINGLE = (up: string): Paint => ({ c: (f) => (f.ny < -0.2 ? '#3b3022' : f
 function hat(at: V3, r0: number, r1: number, h: number, n: number, rows: number, wave: number, spin: number, tilt = 0): Poly {
   const out: Poly[] = [];
   for (let j = 0; j < rows; j++) {
-    const a = j / rows, b = (j + 1) / rows, q = (t: number): number => mix(r0, r1, t ** 0.78), p = loft([{ y: h * a - 0.16, r: q(a) + 0.1 }, { y: h * a + 0.02, r: q(a) + 0.03 }, { y: h * b, r: q(b) - 0.02 }], { n, capTop: j === rows - 1 && r1 < 0.6, capBot: false });
+    const a = j / rows, b = (j + 1) / rows, q = (t: number): number => mix(r0, r1, t ** 0.78), p = loft([{ y: h * a - 0.16, r: q(a) + 0.1 }, { y: h * a + 0.02, r: q(a) + 0.03 }, { y: h * b, r: q(b) - 0.02 }], { n, capTop: j === rows - 1 && r1 < 0.6, capBot: false, cut: true });
     for (let i = 0; i < n * 2; i++) p.p[i * 3 + 1]! += Math.sin((i % n) * 2.4 + j * 1.7) * wave;
     out.push(p);
   }
