@@ -1,5 +1,5 @@
 import { mulberry32 } from '@frontier/shared';
-import { block, cloth, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
+import { block, card, cloth, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { iron, plank, timber, type Detail } from '../carpentry.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
@@ -85,5 +85,19 @@ export function cropRow(v: number, d: Detail): Prop {
     if (v === 0) out.push(part(xf(join(rock(r, 0.2 * k, { detail: d ? 0 : 1, cuts: 0, rough: 0.08 }), ...(d ? [] : [0, 1, 2, 3, 4].map((q) => xf(rock(r, 0.2 * k, { detail: 0, cuts: 0, squash: [1.1, 0.3, 0.8] }), { p: [Math.sin(q * 1.26) * 0.2 * k, -0.07, Math.cos(q * 1.26) * 0.2 * k], r: [0.4, q * 1.26, 0] })))), { p: [x, 0.25, 0] }), { c: (f) => (f.ny > 0.3 ? '#a6bd7c' : f.g % 3 ? '#7f9c62' : '#6a8a5c'), v: 0.1, surf: 'leaf' }));
     else out.push(part(xf(loft([{ y: 0, r: 0.1 }, { y: 0.07, r: 0.25 * k }, { y: 0.22 * k, r: 0.3 * k }, { y: 0.36 * k, r: 0.2 * k }, { y: 0.4 * k, r: 0.05 }], { n: d ? 6 : 10 }), { p: [x, 0.06, (r() - 0.5) * 0.3], r: [(r() - 0.5) * 0.4, r() * 3, 0] }), { c: (f) => (f.g % 2 ? '#c9762c' : '#d98a36'), v: 0.06, top: 0.14, surf: 'none' })); }
   if (v === 1 && !d) out.push(part(join(...Array.from({ length: 11 }, (_, i) => xf(rock(r, 0.2, { detail: 0, cuts: 0, squash: [1.2, 0.18, 1] }), { p: [-1.9 + i * 0.38, 0.2 + r() * 0.12, (r() - 0.5) * 0.7], r: [r() * 0.5, r() * 6, 0] }))), { c: (f) => (f.ny > 0 ? '#728c42' : '#54702f'), v: 0.12, surf: 'leaf' }));
+  return out;
+}
+/** A stand of grain, waist high and eleven metres by nine: gold in one, still green at the foot in the other. One walks through it. */
+export function grain(v: number, d: Detail): Prop {
+  const r = mulberry32(v + 612), stalks: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, ears: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, nx = d ? 5 : 11, nz = d ? 4 : 9, out: Prop = [];
+  for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
+    if (!d && r() < 0.05) continue;
+    const x = ((i + 0.5) / nx - 0.5) * 11 + (r() - 0.5) * 0.5, z = ((k + 0.5) / nz - 0.5) * 9 + (r() - 0.5) * 0.4, h = 1.0 + r() * 0.25, lean = Math.sin(x * 0.6 + z * 0.3 + v) * 0.16;
+    for (let q = 0; q < (d ? 1 : 2); q++) { const a = q * 1.57 + r() * 0.7; card('tussock', [x, -0.05, z], [lean, 1, 0.12], [Math.sin(a), 0, Math.cos(a)], d ? 2.7 : 1.55, h, (i + k) % 3 ? stalks : ears); }
+  }
+  const sway = (_x: number, y: number): number => Math.max(0, y) ** 1.4 * 0.5;
+  out.push(part(stalks, { c: v ? '#c9b25c' : '#e2ba5e', v: 0.08, top: 0, flatUp: true, fade: [0, 0.8, v ? 0.5 : 0.62], sway }), part(ears, { c: v ? '#b3ad58' : '#cfa24c', v: 0.08, top: 0, flatUp: true, fade: [0, 0.8, 0.55], sway }));
+  // Poppies and cornflowers at the edges, because nobody has weeded since the diggers came.
+  if (!d) for (const [c, n] of [['#d2503c', 11], ['#6b7fd0', 7]] as const) out.push(part(join(...Array.from({ length: n }, () => { const side = Math.floor(r() * 4), t = (r() - 0.5) * 2, x = side < 2 ? (side ? 5.7 : -5.7) + (r() - 0.5) * 0.7 : t * 5.4, z = side < 2 ? t * 4.4 : (side === 2 ? 4.7 : -4.7) + (r() - 0.5) * 0.7; return xf(rock(r, 0.075, { detail: 0, cuts: 0, squash: [1, 0.6, 1] }), { p: [x, 0.55 + r() * 0.3, z] }); })), { c, v: 0.08, glow: 0.12, surf: 'none', sway }));
   return out;
 }

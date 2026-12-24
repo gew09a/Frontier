@@ -18,7 +18,7 @@ import { angelStatue, banditTent, barricade, brokenTower, castleGate, castleTowe
 import { drownedNave, drownedSpire, facelessLord, shields, strawKing, thornArch, watchBeacon } from './vale/wonders.ts';
 import { archeryButt, barrels, cart, crates, flowerBed, hedge, lampPost, noticeBoard, signpost, trainingDummy, weaponRack } from './vale/street.ts';
 import { bunting, ivy, planter, rosette, shopSign, tavernTable, treeLights, treeRing, washing } from './vale/festive.ts';
-import { cropRow, stook, thornHall, thornHallIn } from './vale/hall.ts';
+import { cropRow, grain, stook, thornHall, thornHallIn } from './vale/hall.ts';
 import { cutStones, galleryFrame, galleryVault, rails, stairTower } from './vale/works.ts';
 import { mill, millRoom } from './vale/mill.ts';
 import { barnRoom, chapelRoom, cottageRoom, cryptRoom, innRoom, lodgeRoom, longRoom } from './vale/rooms.ts';
@@ -43,7 +43,7 @@ export interface KitEntry {
 
 /** Things only the client distinguishes: a watchtower held by the enemy is not the same tower. */
 export type KitId = StructureKind | 'fresh_grave' | /** On doors and walls, laid flat against them. */ 'boarded' | 'hand_mark' | 'shields' | 'drowned_nave' | /** Houses one can walk into, and what is in them (vale/rooms.ts). */ OpenKitId | 'ash_tower' | 'bush' | ScatterKind | DressKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | CityKitId;
-export type OpenKitId = /** Hung up, never in anybody's way. */ 'bunting' | 'washing' | 'tree_lights' | 'shop_sign' | 'ivy' | 'planter' | 'rosette' | 'thorn_hall' | 'red_tower' | 'thorn_hall_in' | 'stook' | 'crop_row' | 'gallery_frame' | 'rails' | 'gallery_vault' | 'cottage_open' | 'cottage_room' | 'inn_open' | 'inn_room' | 'barn_open' | 'barn_room' | 'mill' | 'mill_room' | 'lodge_open' | 'lodge_room' | 'crypt_open' | 'crypt_room' | 'chapel_open' | 'chapel_room' | 'longhouse_open' | 'longhouse_room';
+export type OpenKitId = /** Hung up, never in anybody's way. */ 'bunting' | 'washing' | 'tree_lights' | 'shop_sign' | 'ivy' | 'planter' | 'rosette' | 'thorn_hall' | 'red_tower' | 'thorn_hall_in' | 'stook' | 'crop_row' | 'grain' | 'gallery_frame' | 'rails' | 'gallery_vault' | 'cottage_open' | 'cottage_room' | 'inn_open' | 'inn_room' | 'barn_open' | 'barn_room' | 'mill' | 'mill_room' | 'lodge_open' | 'lodge_room' | 'crypt_open' | 'crypt_room' | 'chapel_open' | 'chapel_room' | 'longhouse_open' | 'longhouse_room';
 /** What a Metropolis builds where a City would build something plainer. Same footprints. */
 const METRO: Readonly<Partial<Record<StructureKind, KitId>>> = { stone_wall: 'metro_wall', stone_gate: 'metro_gate', round_tower: 'metro_tower', townhouse: 'metro_house', keep: 'metro_keep', guildhall: 'metro_guildhall', chapel: 'metro_chapel' };
 
@@ -67,7 +67,7 @@ export const ASIDE = 1;
 const aside = (p: Prop): Prop => p.map((q) => part(xf(q.poly, { p: [ASIDE, 0, 0] }), q.paint));
 const OPEN_KIT: Readonly<Record<OpenKitId, KitEntry>> = {
   cottage_open: many(3, (v, d) => cottage(v, d, true), (v) => smoke(v === 1 ? -2.1 : 2.1, 5.6, -0.9)), cottage_room: many(3, (v, d) => aside(cottageRoom(v, d))), inn_open: one((v, d) => inn(v, d, true), smoke(4.6, 10.2, -2.05, 0.6, 0.3)), inn_room: one((v, d) => aside(innRoom(v, d))),
-  bunting: many(2, bunting), washing: many(2, washing), tree_lights: one(treeLights), shop_sign: many(4, shopSign), ivy: many(2, ivy), planter: many(3, planter), rosette: one(rosette), thorn_hall: one(thornHall), red_tower: one((v, d) => brokenTower(v, d, true)), thorn_hall_in: one((v, d) => aside(thornHallIn(v, d))), stook: many(3, stook), crop_row: many(3, cropRow), gallery_frame: many(3, galleryFrame), rails: many(3, rails), gallery_vault: one(galleryVault),
+  bunting: many(2, bunting), washing: many(2, washing), tree_lights: one(treeLights), shop_sign: many(4, shopSign), ivy: many(2, ivy), planter: many(3, planter), rosette: one(rosette), thorn_hall: one(thornHall), red_tower: one((v, d) => brokenTower(v, d, true)), thorn_hall_in: one((v, d) => aside(thornHallIn(v, d))), stook: many(3, stook), crop_row: many(3, cropRow), grain: many(2, grain), gallery_frame: many(3, galleryFrame), rails: many(3, rails), gallery_vault: one(galleryVault),
   chapel_open: one((v, d) => chapel(v, d, true).map((q) => part(xf(q.poly, { p: [1.55, 0, 0.8] }), q.paint))), chapel_room: one((v, d) => aside(chapelRoom(v, d))), longhouse_open: many(2, (v, d) => longhouse(v, d, true), () => smoke(2.2, 7.3, 0, 0.6)), longhouse_room: many(2, (v, d) => aside(longRoom(v, d))),
   lodge_open: one((v, d) => lodge(v, d, true), smoke(2.4, 6.7, -1.5, 0.6, 0.3)), lodge_room: one((v, d) => aside(lodgeRoom(v, d))), crypt_open: one((v, d) => crypt(v, d, true)), crypt_room: one((v, d) => aside(cryptRoom(v, d))),
   barn_open: one((v, d) => barn(v, d, true)), barn_room: one((v, d) => aside(barnRoom(v, d))), mill: one(mill), mill_room: one((v, d) => aside(millRoom(v, d))),

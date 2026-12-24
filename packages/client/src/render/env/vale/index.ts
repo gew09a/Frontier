@@ -24,7 +24,7 @@ import { createWater } from './water.ts';
 const REFRESH_M = 6;
 
 /** Gone from view long before the skyline is, and drawn in full only close by. */
-const SMALL: ReadonlySet<StructureKind> = new Set(['campfire', 'tent', 'well', 'field', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost']);
+const SMALL: ReadonlySet<StructureKind> = new Set(['campfire', 'tent', 'well', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost']);
 const TINY: ReadonlySet<StructureKind> = new Set(['training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone']);
 
 function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
@@ -38,7 +38,7 @@ export interface ValeEnvironment extends EnvironmentView { /** Triangles per mod
 /** Houses one can walk into: what is drawn for them, and what is in them. */
 const OPEN: Readonly<Partial<Record<StructureKind, readonly [shell: KitId, room?: KitId]>>> = { broken_tower: ['red_tower'], cottage: ['cottage_open', 'cottage_room'], inn: ['inn_open', 'inn_room'], barn: ['barn_open', 'barn_room'], windmill: ['mill', 'mill_room'], keep: ['thorn_hall', 'thorn_hall_in'], lodge: ['lodge_open', 'lodge_room'], crypt: ['crypt_open', 'crypt_room'], chapel: ['chapel_open', 'chapel_room'], longhouse: ['longhouse_open', 'longhouse_room'] };
 /** What stands for a structure here. */
-export const drawnAs = (s: Structure): KitId => (roomOf(s) ? OPEN[s.kind]![0] : s.kind);
+export const drawnAs = (s: Structure): KitId => (roomOf(s) ? OPEN[s.kind]![0] : s.kind === 'field' ? 'grain' : s.kind);
 const ROWS = /wall|fence|hedge|palisade|barricade|stakes/;
 /** How high something stands. A piece of a wall that runs uphill goes down to its lower end, or that end would hang in the air. */
 function footing(s: Structure): number {
@@ -47,7 +47,7 @@ function footing(s: Structure): number {
   return Math.min(y, Math.min(a, b) + 0.2 * Math.abs(a - b));
 }
 /** Everything Briarvale is built from, and nothing the frontier needs besides. */
-export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.flatMap((s) => (roomOf(s) ? (OPEN[s.kind] as readonly KitId[]) : [s.kind])), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
+export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.flatMap((s) => (roomOf(s) ? (OPEN[s.kind] as readonly KitId[]) : [drawnAs(s)])), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
 
 /** Briarvale, where every character begins. Built once, in pieces; nothing in it is ever rebuilt. */
 export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
