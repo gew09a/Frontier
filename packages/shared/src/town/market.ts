@@ -17,7 +17,7 @@ export interface MarketSpots { wake: Door; stone: Door; chest: Door }
 /** So far from its narrow end to the wide one (0..1), and so far from the street to the back (0..1). */
 type Over = (t: number, f: number) => Pt;
 function over(m: Market): Over {
-  const n = (m.green ? m.rim.length : m.rim.length - 2) / 2, front = m.rim.slice(0, n + 1), back = m.green ? [front[0]!, ...m.rim.slice(n + 1).reverse(), front[n]!] : m.rim.slice(n + 1).reverse(), flip = far(front[0]!, back[0]!) > far(front[n]!, back[n]!);
+  const n = (m.wedge ? m.rim.length - 2 : m.rim.length) / 2, front = m.rim.slice(0, n + 1), back = !m.wedge ? [front[0]!, ...m.rim.slice(n + 1).reverse(), front[n]!] : m.rim.slice(n + 1).reverse(), flip = far(front[0]!, back[0]!) > far(front[n]!, back[n]!);
   const on = (l: readonly Pt[], t: number): Pt => { const k = Math.max(0, Math.min(n - 1e-6, t * n)), i = Math.floor(k); return mix(l[i]!, l[i + 1]!, k - i); };
   return (t, f) => { const u = flip ? 1 - t : t; return mix(on(front, u), on(back, u), f); };
 }
@@ -37,7 +37,7 @@ export function setMarket(g: Ground, m: Market, o: TownInput, wanted: readonly S
     // ── A green ──
     const s = Math.min(1, m.hz / 9), level = (t: number, f: number): number => { const c = at(t, f), hs = [0, 1, 2, 3, 4, 5].map((i) => g.land.height(c.x + Math.sin(i * 1.05) * 4.2 * s, c.z + Math.cos(i * 1.05) * 3.6 * s)); return Math.max(...hs) - Math.min(...hs); };
     // Where the ground is most level, and not at all on a hillside.
-    const [pt, pf] = ([[0.7, 0.56], [0.66, 0.5], [0.74, 0.5], [0.7, 0.44], [0.62, 0.6]] as [number, number][]).reduce((a, b) => (level(b[0], b[1]) < level(a[0], a[1]) - 0.1 ? b : a)), pond = level(pt, pf) < 1.1 ? put('pond', pt, pf, r() * 6, { s: 0.94 * s, any: true }) : null; if (pond) g.block({ ...pond, yaw, hx: 4.6 * s, hz: 3.6 * s });
+    const [pt, pf] = ((m.wedge ? [[0.8, 0.52], [0.76, 0.55], [0.84, 0.5]] : [[0.7, 0.56], [0.66, 0.5], [0.74, 0.5], [0.7, 0.44], [0.62, 0.6]]) as [number, number][]).reduce((a, b) => (level(b[0], b[1]) < level(a[0], a[1]) - 0.1 ? b : a)), pond = level(pt, pf) < 1.1 ? put('pond', pt, pf, r() * 6, { s: 0.94 * s, any: true }) : null; if (pond) g.block({ ...pond, yaw, hx: 4.6 * s, hz: 3.6 * s });
     const fire = has('campfire') ? put('campfire', 0.36, 0.46, 0, large) : null; if (fire) { door('campfire', fire, 1.8, 0); g.keep(fire.x, fire.z, 1.7); g.patches.push({ ...fire, yaw, hx: 2.3, hz: 2.2, of: 'mud' }); }
     const well = has('well') || !fire ? first('well', [[0.3, 0.5], [0.24, 0.55], [0.44, 0.4]], 0, { large: true, gap: 0.6 }) : null; if (well) { door('well', well, 1.9, 0.5); g.patches.push({ ...well, yaw: yaw + 0.4, hx: 2.5, hz: 2.3, of: 'yard' }); const c = from({ ...well, yaw }, 2.5, -0.6); g.put('trough', c.x, c.z, yaw + 1.3, { seed: seed(), gap: 0.1 }); }
     for (const [k, t, f] of [['statue', 0.46, 0.4], ['fountain', 0.46, 0.4], ['market_cross', 0.47, 0.34]] as const) if (has(k)) { const p = put(k, t, f, 0, { large: true, gap: 0.3 }); if (p) door(k, p, 2.4, 0); }

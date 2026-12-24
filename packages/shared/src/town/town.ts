@@ -5,7 +5,7 @@ import { hashString, mulberry32 } from '../rng.ts';
 import type { CultureId } from '../settlements/cultures.ts';
 import { Ground, fence, furnish, green, halvesOf } from './furnish.ts';
 import { ON_MARKET, setCamp, setMarket, type MarketSpots } from './market.ts';
-import { HOMES, cutPlots, isPlaced } from './plots.ts';
+import { HOMES, askedFor, cutPlots, isPlaced, undivided } from './plots.ts';
 import { Line, cornersOf, evenly, far, from, mix, offPiece, toPiece, toRim, within, type Pt, type Rect } from './shape.ts';
 import { halfAt, layWays, type Net } from './streets.ts';
 import { plant } from './trees.ts';
@@ -18,14 +18,14 @@ import type { Door, Market, Plot, Street, Strip, Town, TownInput, TownLand } fro
  * docs/TOWNS.md.
  */
 export function buildTown(o: TownInput, land: TownLand, look: { culture: CultureId; region: RegionId | null }): Town {
-  const luck = (what: string) => mulberry32(hashString(`${o.id}:${what}`)), ways = layWays(o, land, luck('ways')), { net, market } = ways, wanted = o.wanted.flatMap((w) => { const [kind, n = '1'] = w.split('*'); return Array.from({ length: Number(n) }, () => kind as StructureKind); });
+  const luck = (what: string) => mulberry32(hashString(`${o.id}:${what}`)), ways = layWays(o, land, luck('ways')), { net, market } = ways, wanted = askedFor(o).filter((q) => q.from <= o.stage).map((q) => q.kind);
   const { plots: all, missing } = cutPlots(o, ways, luck('plots')), g = new Ground(land, (p) => net.edge(p)), here = net.streets.filter((s) => s.from <= Math.max(3, o.stage));
   for (const s of here) blockStreet(g, s);
   // Where a street comes out on the market place one has to get past.
   if (market) for (const s of here) for (const at of [0, s.line.length]) { const p = s.line.on(at); if (toRim(market.rim, p) < 3) g.keep(p.x, p.z, s.half + s.more + 0.4); }
   const spots: MarketSpots = o.stage < 3 ? setCamp(g, o, luck('camp')) : market ? setMarket(g, market, o, wanted.filter((k) => ON_MARKET.has(k)), luck('market')) : bare(o);
   // What people live in: every plot somebody has moved into by now, and next to them the ones that are only used.
-  const lived = o.stage < 3 ? [] : all.filter((p) => p.from <= o.stage), close = (p: Plot): boolean => lived.some((q) => far(p, q) < 46), used = o.stage < 3 ? [] : all.filter((p) => p.from > o.stage && net.streets[p.street] !== undefined && net.streets[p.street]!.from <= o.stage && close(p)), plots = [...lived, ...used];
+  const now = o.stage < 3 ? [] : all.filter((p) => p.from <= o.stage), lived = o.most >= 5 && o.stage <= 4 ? undivided(now) : now, close = (p: Plot): boolean => lived.some((q) => far(p, q) < 46), used = o.stage < 3 ? [] : all.filter((p) => p.from > o.stage && net.streets[p.street] !== undefined && net.streets[p.street]!.from <= o.stage && close(p)), plots = [...lived, ...used];
   for (const p of lived) furnish(g, p, { input: o, stage: o.stage });
   for (const p of used) { p.use = 'orchard'; green(g, p, o); }
   for (const p of plots) if (p.kind !== 'chapel') fence(g, p, o, o.most >= 5 && p.address !== 'lane' ? back(g, p) : 0.5, !plots.some((q) => q !== p && p.street === q.street && far(p.quad[1], q.quad[0]) < 0.6));

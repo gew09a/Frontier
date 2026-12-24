@@ -246,7 +246,7 @@ function marketAt(o: TownInput, land: TownLand, high: Street, others: readonly n
     if (score >= worst) continue; worst = score;
     const front = Array.from({ length: n + 1 }, (_, i) => at(i / n, 0)), back = Array.from({ length: n + 1 }, (_, i) => at(1 - i / n, deep(1 - i / n))), rim = green ? [...front, ...back.slice(1, -1)] : [...front, ...back];
     const last = open > 0 ? back[0]! : back[n]!, wide = seenFrom({ ...c, yaw: facing + Math.PI }, last)[0] > 0 ? 1 : -1, tip = open > 0 ? front[n]! : front[0]!;
-    best = { rim, sides: green ? [[front[n]!, ...back.slice(1, -1), front[0]!]] : [back, [tip, mix(tip, last, 0.5), last]], corners: green ? back.slice(2, -2) : [last, mix(last, open > 0 ? back[1]! : back[n - 1]!, 0.5)], x: c.x, z: c.z, yaw: facing + Math.PI, hx: w / 2, hz: d / 2, wide, green };
+    best = { rim, sides: green ? [[front[n]!, ...back.slice(1, -1), front[0]!]] : [back, [tip, mix(tip, last, 0.5), last]], corners: green ? back.slice(2, -2) : [last, mix(last, open > 0 ? back[1]! : back[n - 1]!, 0.5)], x: c.x, z: c.z, yaw: facing + Math.PI, hx: w / 2, hz: d / 2, wide, wedge: !green, green: o.stage <= 4 };
   }
   return worst > 40 ? null : best;
 }

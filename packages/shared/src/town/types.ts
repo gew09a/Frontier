@@ -21,7 +21,7 @@ export interface TownInput {
   most: TownStage;
   /** What people put round their yards and between their gardens. */
   style: { front: Boundary; side: Boundary };
-  /** What has to stand here, the most important first: 'inn', 'smithy', 'townhouse*4'. */
+  /** What has to stand here, the most important first: 'inn', 'townhouse*4', and what comes later with the stage at which it comes: 'smithy@4'. */
   wanted: readonly string[];
   wall: 'palisade' | 'stone_wall' | 'fence' | 'hedge' | null;
 }
@@ -55,8 +55,8 @@ export interface Market {
   x: number; z: number; yaw: number;
   /** Half its length along the street, and half its depth where it is deepest. `wide`: at which end that is, 1 to the right as seen from its middle. */
   hx: number; hz: number; wide: 1 | -1;
-  /** Grass, not stones. */
-  green: boolean;
+  /** Between two rows of houses, or going to be one day; otherwise a bulge beside the lane. And whether it is grass still, not stones. */
+  wedge: boolean; green: boolean;
 }
 /** How good the address is. */
 export type Address = 'market' | 'main' | 'side' | 'lane';

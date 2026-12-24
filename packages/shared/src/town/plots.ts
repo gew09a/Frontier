@@ -33,6 +33,24 @@ export const isPlaced = (k: StructureKind): boolean => NEEDS[k] !== undefined;
 /** Houses by the name an author gives them; any plot will do. */
 export const HOMES: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'townhouse']);
 
+/** What is wanted, one by one, and the stage from which on; 0: now. */
+export const askedFor = (o: TownInput): { kind: StructureKind; from: TownStage | 0 }[] => o.wanted.flatMap((w) => { const [what, at = '0'] = w.split('@'), [kind, n = '1'] = what!.split('*'); return Array.from({ length: Number(n) }, () => ({ kind: kind as StructureKind, from: Number(at) as TownStage | 0 })); });
+
+/**
+ * A village that is going to be a town. Where a row of narrow houses will stand one day there is a farm now, as wide as two or three
+ * of them: when the town comes, a son sells the front of it, and then another one. Borders stay where they were.
+ */
+export function undivided(plots: readonly Plot[]): Plot[] {
+  const out: Plot[] = [], left = plots.filter((p) => p.kind !== null || p.address === 'lane' || p.w > 12), rest = plots.filter((p) => !left.includes(p)); out.push(...left);
+  while (rest.length) {
+    const run = [rest.shift()!]; let w = run[0]!.w;
+    for (let more = true; more && w < 12.4;) { more = false; for (const [i, q] of rest.entries()) { const a = run[0]!, b = run[run.length - 1]!, l = far(q.quad[1], a.quad[0]) < 1.2, r = far(b.quad[1], q.quad[0]) < 1.2; if (!l && !r) continue; if (l) run.unshift(q); else run.push(q); w += q.w; rest.splice(i, 1); more = true; break; } }
+    const a = run[0]!, b = run[run.length - 1]!, quad: Quad = [a.quad[0], b.quad[1], b.quad[2], a.quad[3]], m = mix(quad[0], quad[1], 0.5), wide = far(quad[0], quad[1]);
+    out.push(run.length === 1 ? a : { ...a, quad, x: m.x, z: m.z, yaw: Math.atan2(-(quad[1].z - quad[0].z), quad[1].x - quad[0].x), w: wide, d: far(m, mix(quad[2], quad[3], 0.5)), address: 'lane' });
+  }
+  return out;
+}
+
 export interface Cut { plots: Plot[]; missing: string[] }
 
 export function cutPlots(o: TownInput, ways: Ways, rng: Rng): Cut {
@@ -94,15 +112,16 @@ export function cutPlots(o: TownInput, ways: Ways, rng: Rng): Cut {
 
   // ── Those whose place matters ──
   const counts = new Map<string, number>();
-  const wanted = o.wanted.flatMap((w) => { const [kind, n = '1'] = w.split('*'); return Array.from({ length: Number(n) }, () => kind as StructureKind); });
-  for (const kind of wanted) {
+  for (const { kind, from: since } of askedFor(o)) {
+    // It gets its place now, even if it comes later: nobody will move for it.
+    const then = (since || o.stage) as TownStage;
     const plain = NEEDS[kind]; if (!plain) continue; const need: Need = o.most <= 4 ? { ...plain, at: [...new Set([...plain.at, 'lane' as const])], w: plain.land?.[0] ?? plain.w + 4, d: plain.land?.[1] ?? plain.d + 5 } : plain;
     const nth = counts.get(kind) ?? 0; counts.set(kind, nth + 1);
     let best: { s: Side; a: number; q: Quad } | null = null, worst = Infinity;
     for (const s of sides) {
-      const rank = need.at.indexOf(s.address); if (rank < 0 || s.from > o.stage) continue;
+      const rank = need.at.indexOf(s.address); if (rank < 0 || s.from > then) continue;
       for (const [x, y] of s.free) for (let a = x; a + need.w <= y + 0.01; a += Math.min(2.5, Math.max(0.5, y - x - need.w))) {
-        const m = spot(s, a + need.w / 2, 0), d = far(m, mid), end = need.gate ? REACH[o.stage]! - 8 - d : 0;
+        const m = spot(s, a + need.w / 2, 0), d = far(m, mid), end = need.gate ? REACH[then]! - 8 - d : 0;
         // A corner is worth something to whoever sells, and the second smith goes where the first one is not.
         const other = plots.reduce((n, p) => (p.kind === kind ? Math.min(n, far(p, m)) : n), 80), corner = Math.min(a - x, y - a - need.w) < 0.6 ? 2 : 0, left = Math.min(a - x || 9, y - a - need.w || 9), waste = left < NARROW ? 4 : 0;
         const score = rank * 14 + (need.gate ? Math.abs(end) * 0.8 : Math.abs(d - need.near) * 0.5) + (80 - other) * 0.4 - corner + waste + rng() * 3;
@@ -110,7 +129,7 @@ export function cutPlots(o: TownInput, ways: Ways, rng: Rng): Cut {
         const q = fit(s, a, a + need.w, need.d - (o.most <= 4 ? 5 : 2), need.d + 3); if (q) { best = { s, a, q }; worst = score; }
       }
     }
-    if (best) { take(best.s, best.a, best.a + need.w, best.q, need.use ?? 'trade', kind); } else missing.push(kind);
+    if (best) { const p = take(best.s, best.a, best.a + need.w, best.q, need.use ?? 'trade', kind); p.from = Math.max(p.from, since) as TownStage; } else if (then <= o.stage) missing.push(kind);
   }
 
   // ── And houses on what is left ──
@@ -145,18 +164,18 @@ export function cutPlots(o: TownInput, ways: Ways, rng: Rng): Cut {
       const xs = q.map((c) => c.x), zs = q.map((c) => c.z); grid.add(p, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); void k;
     }
   }
-  settle(plots, mid);
+  settle(plots, mid, cloth);
   return { plots, missing };
 }
 const rank = (s: Street): number => (s.kind === 'main' ? 0 : s.kind === 'side' ? 1 : 2);
 
-/** So many houses stand at each stage; the nearest to the market came first. */
+/** So many houses stand at each stage; the nearest to the market came first. Of narrow plots that will be a town, two or three make one farm (`undivided`). */
 const HOUSES: readonly number[] = [0, 0, 0, 6, 17, 96, 210, 480];
-function settle(plots: Plot[], mid: Pt): void {
+function settle(plots: Plot[], mid: Pt, cloth: Cloth): void {
   const way = (p: Plot): number => far(p, mid) + { market: 0, main: 4, side: 12, lane: 16 }[p.address] + (p.seed % 9);
   let stage = 3 as TownStage, n = 0;
   for (const p of plots.filter((q) => q.kind === null).sort((a, b) => way(a) - way(b))) {
-    while (stage < 7 && (n >= HOUSES[stage]! || way(p) > REACH[stage]! + 26)) stage++;
+    while (stage < 7 && (n >= (cloth === TOWN && stage < 5 ? HOUSES[stage]! * 2.4 : HOUSES[stage]!) || way(p) > REACH[stage]! + 26)) stage++;
     p.from = Math.max(p.from, stage) as TownStage; n++;
   }
 }

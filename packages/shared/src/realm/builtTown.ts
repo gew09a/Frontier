@@ -77,6 +77,12 @@ export function builtOver(x: number, z: number): boolean {
 
 /** What people put up first, by stage, where nobody has said anything else. */
 export const GROWS: Readonly<Record<TownStage, readonly string[]>> = {
-  1: ['campfire'], 2: ['campfire', 'notice_board'], 3: ['campfire', 'notice_board'], 4: ['well', 'notice_board', 'inn', 'smithy', 'store', 'chapel'], 5: ['well', 'statue', 'notice_board', 'market*4', 'guildhall', 'inn', 'store', 'smithy', 'armory', 'chapel', 'storehouse', 'mage_tower', 'stables', 'watch_house', 'barn'],
+  1: ['campfire'], 2: ['campfire', 'notice_board'], 3: ['campfire', 'notice_board'], 4: ['well', 'notice_board', 'inn', 'smithy', 'store', 'chapel', 'tithe_barn'], 5: ['well', 'statue', 'notice_board', 'market*4', 'guildhall', 'inn', 'store', 'smithy', 'armory', 'chapel', 'storehouse', 'mage_tower', 'stables', 'watch_house', 'barn'],
   6: ['fountain', 'statue', 'well', 'notice_board', 'market*7', 'guildhall', 'inn*2', 'store*2', 'smithy*2', 'armory', 'chapel*2', 'storehouse', 'warehouse', 'mage_tower', 'stables', 'watch_house*2', 'keep'], 7: ['fountain', 'statue', 'notice_board', 'market*11', 'guildhall', 'inn*3', 'store*3', 'smithy*2', 'armory*2', 'chapel*3', 'storehouse', 'warehouse*2', 'mage_tower', 'stables*2', 'watch_house*3', 'keep', 'grand_spire'],
 };
+/** The same as one list, for a place that may become so large: everything with the stage at which it comes. */
+export function growing(most: TownStage): string[] {
+  const had = new Map<string, number>(), out: string[] = [];
+  for (let s = 3; s <= most; s++) for (const w of GROWS[s as TownStage]) { const [k, n = '1'] = w.split('*') as [string, string?], more = Number(n) - (had.get(k) ?? 0); if (more > 0) { out.push(`${k}*${more}@${s}`); had.set(k, Number(n)); } }
+  return out;
+}

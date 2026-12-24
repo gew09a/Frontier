@@ -79,7 +79,7 @@ function yardOf(g: Ground, p: Plot, r: Rng): Yard {
 
 /** House, byre and barn round a yard, and everything through that yard: the cows, the hens, the dung, the children. Three ways to stand to the lane, never the same one twice running. */
 function farmstead(g: Ground, p: Plot, o: TownInput, r: Rng): void {
-  const y = yardOf(g, p, r), { at } = y, w = p.w, side = r() < 0.5 ? -1 : 1, large = w > 15.5 && r() < 0.42 && o.most <= 4, kind: StructureKind = large ? 'longhouse' : 'cottage', { hx, hz } = halvesOf(kind), seed = y.seed(), way = p.id % 3, lean = (r() - 0.5) * 0.16; let h: Stood | null = null, end = 0, entry = 0, byre: [number, number, number] | null = null;
+  const y = yardOf(g, p, r), { at } = y, w = p.w, side = r() < 0.5 ? -1 : 1, large = w > 15.5 && r() < 0.42 && o.stage <= 4, kind: StructureKind = large ? 'longhouse' : 'cottage', { hx, hz } = halvesOf(kind), seed = y.seed(), way = p.id % 3, lean = (r() - 0.5) * 0.16; let h: Stood | null = null, end = 0, entry = 0, byre: [number, number, number] | null = null;
   if (way === 0) { h = stand(g, p, kind, side * (w / 2 - hz - 0.5), hx + 0.5 + r() * 1.3, -side * Math.PI / 2 + lean, { seed }); end = hx * 2 + 4.6; entry = -side * (hz + 0.2); byre = [-side * (w / 2 - 3.5), end - 1.7, lean * 0.7]; }
   else if (way === 1) { h = stand(g, p, kind, side * (w / 2 - hx - 0.7), hz + 0.25 + r() * 0.8, lean, { seed }); end = hz * 2 + 8.6; entry = -side * (w / 2 - Math.max(1.6, (w - hx * 2 - 0.7) / 2)); byre = [-side * (w / 2 - 2.5), hz * 2 + 4.4, side * Math.PI / 2 - lean]; }
   else { const v = Math.min(p.d - hz - 2, 7.6 + r() * 2.2 + hz); h = stand(g, p, kind, side * Math.min(1.6, w / 2 - hx - 1.2), v, side * (0.16 + r() * 0.2), { seed }); end = v + hz + 1.6; entry = side * (w / 2 - 3.2); byre = [-side * (w / 2 - 2.4), 3.9, side * Math.PI / 2 + lean]; }
@@ -95,7 +95,7 @@ function farmstead(g: Ground, p: Plot, o: TownInput, r: Rng): void {
   // Against the lane whatever keeps the pigs in, with a gap for the cart.
   const kindOf: Boundary = p.seed % 3 === 0 ? 'low_wall' : 'wattle'; g.run(kindOf, at(-w / 2 + 0.2, 0.35), at(entry - 1.5, 0.35), p.seed); g.run(kindOf, at(entry + 1.5, 0.35), at(w / 2 - 0.2, 0.35), p.seed + 3);
   const mu = (r() - 0.5) * w * 0.3; if (p.d - end > 7) { g.run('wattle', at(-w / 2 + 0.3, end), at(mu - 0.8, end), p.seed + 5); g.run('wattle', at(mu + 0.8, end), at(widthAt(p, end) / 2 - 0.3, end), p.seed + 6); }
-  croft(g, p, end + 0.5, p.d - 0.6, mu, r, y, o.most >= 5);
+  croft(g, p, end + 0.5, p.d - 0.6, mu, r, y, o.stage >= 5);
 }
 
 /** Long strips from the yard to the end of the plot, dug, planted, mown or eaten by something, and a path to walk on. */
