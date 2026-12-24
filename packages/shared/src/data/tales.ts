@@ -232,11 +232,22 @@ tale('boglings', 3, 'What the Lake Dragged In', 'moll', {
 });
 tale('nets', 3, 'Cut Loose', 'hesk', {
   after: ['lake'],
-  text: 'Five nets, gone over to the far side. It isn\'t the nets. My nephew was hauling them in when he went under, and I\'d like to know he\'s not still in one.',
+  text: 'Four nets, gone over to the far side. It isn\'t the nets. My nephew was hauling them in when he went under, and I\'d like to know he\'s not still in one.',
   calls: 'Wade out. It\'s not deep. That\'s what I told him.',
-  wait: 'Look for the floats. If one\'s heavy, call me before you lift it.',
-  done: 'Weed and mud and a boot. It\'s not his boot. Well. Thank you for looking.',
-  goals: [{ t: 'use', thing: 'fishing_net', count: 5, label: 'Nets hauled in', area: 'farshore' }], pay: { gear: { slot: 'neck', ilvl: 4, rarity: 'uncommon' } },
+  wait: 'Look for the floats. If one\'s heavy, look before you lift it.',
+  done: 'It was here before you were. It came up by the dock, and put down a boot, and went and sat at the end.',
+  goals: [
+    { t: 'use', thing: 'fishing_net', count: 3, label: 'Nets hauled in', area: 'farshore' },
+    { t: 'talk', who: 'boot', stage: 1, label: 'Look into the heavy one', says: 'It isn\'t him.\n\nIt\'s one of them, a small one, so tangled up that only the eyes still go. It\'s holding on to a boot with both arms. It looks at your knife, and then it shuts its eyes.' },
+    { t: 'talk', who: 'boot', stage: 2, or: 'boot', mark: 'loose', label: 'Cut it loose', say: 'Hold still. This is the sharp side.', says: 'It holds so still that you can hear the lake.\n\nThere are others coming along the shore. They can see the knife. They can\'t see what it\'s for.' },
+    { t: 'talk', who: 'boot', stage: 2, or: 'boot', mark: 'sack', label: 'Take it to Hesk as it is', say: 'Hesk will want to see you.', says: 'It doesn\'t struggle. It only moves the boot round to the side where you aren\'t.' },
+    { t: 'defend', thing: 'heavy_net', stage: 3, given: 'loose', waves: [['bogling'], ['bogling', 'bogling_caller']], level: 4, label: 'Cut him out, whoever comes', area: 'farshore' },
+  ],
+  ends: {
+    loose: { done: 'It was here before you were. It came up by the dock, and put down a boot, and went and sat at the end.\n\nI greased that boot. So somebody was with him. I\'d only ever thought of him down there by himself.', cheers: 'It\'s picked up a net! Not like THAT! Give it here!' },
+    sack: { done: 'I\'ve had a knife by the door for one of these, since the day.\n\nAnd it\'s got his boot, and it won\'t give it up. Look at that. It won\'t give it up. Well. Hold that edge. We\'ll do it slowly.', cheers: 'There. Off you go! Keep it! It never fitted him anyway.' },
+  },
+  pay: { gear: { slot: 'neck', ilvl: 4, rarity: 'uncommon' } },
 });
 tale('across', 3, 'It Washed Up', 'hesk', {
   weight: 0.7, after: ['lake'], ender: 'moll',
@@ -402,12 +413,22 @@ tale('sashes', 5, 'Red Sashes', 'vane', {
 });
 tale('signal', 5, 'One Puff for a Man', 'vane', {
   weight: 1.3, minLevel: 4, after: ['sashes'],
-  text: 'See that smoke? East, over the lake. It goes up once when one of mine goes out for wood, and twice for two. That\'s eleven men I\'ve buried off a bonfire.\n\nKick it out.',
-  calls: 'They\'ll all come to see why! Be standing there!',
-  wait: 'Don\'t creep. He\'s already counted you. He had you before you were out of the gate.',
+  text: 'See that smoke? East, over the lake. It goes up once when one of mine goes out for wood, and twice for two. That\'s eleven men I\'ve buried off a bonfire.\n\nGo and see who\'s so good at it.',
+  calls: 'And mind the big fellow with the lantern! He\'s counted you already!',
+  wait: 'Don\'t creep. They had you before you were out of the gate.',
   done: 'It\'s been out since noon. I sent six for water, in a row, whistling.',
-  cheers: 'I\'d got used to it. Letters take a month. That fellow counted us every day.',
-  goals: [{ t: 'defend', thing: 'signal_fire', waves: [['levyman', 'levy_bow'], ['levyman', 'levyman'], ['levyman', 'levy_bow', 'levyman']], level: 5, label: 'The fire kept out', area: 'lookout' }], pay: { gear: { slot: 'shoulders', ilvl: 6, rarity: 'uncommon' } },
+  goals: [
+    { t: 'talk', who: 'nat', label: 'Find whoever makes the smoke', says: 'You\'re in my draught! Look at that one. Round as a plate. Thirty years I did chimneys, and nobody ever looked up.\n\nOne for a man, two for two. They tell me when. I never asked what for. What IS it for?' },
+    { t: 'talk', who: 'nat', stage: 1, or: 'nat', mark: 'out', label: 'Tell him, and put it out', say: 'It\'s for shooting them. Eleven, so far.', says: 'Eleven. I did eleven.\n\nThey were good ones, too. Kick it out. Go on. They\'ll all come up to see why. I\'ll stand in the way, I\'m wide enough.' },
+    { t: 'talk', who: 'nat', stage: 1, or: 'nat', mark: 'forty', label: 'Tell him, and ask for forty', say: 'It\'s for shooting them. Could you do me forty?', says: 'Shooting them.\n\nForty. In a row. That\'s never been done. It won\'t hold its shape dry, I\'d want damp bracken, there\'s some down behind the rocks. And stand well back. It\'s going to be beautiful.' },
+    { t: 'defend', thing: 'signal_fire', stage: 2, given: 'out', waves: [['levyman', 'levy_bow'], ['levyman', 'levy_bow', 'levyman']], level: 5, label: 'The fire kept out', area: 'lookout' },
+    { t: 'use', thing: 'damp_bracken', stage: 2, given: 'forty', count: 3, label: 'Damp bracken for the fire', area: 'lookout' },
+  ],
+  ends: {
+    out: { done: 'It\'s been out since noon. I sent six for water, in a row, whistling.\n\nA wide sort of man came by, with soot on him. He stopped at the graves, and he counted them. Then he went on, and he left his hat.', cheers: 'It\'s a good hat! I don\'t know what to do with it!' },
+    forty: { done: 'Forty! I stood on the wall and watched that whole hill run. I\'ve got twenty-three. I went and counted them again, in case.\n\nHe\'s in the yard. He wants to know who does our chimney. Nobody does our chimney.', cheers: 'Soup\'s on! Look at that! He\'s done a SPOON!' },
+  },
+  pay: { gear: { slot: 'shoulders', ilvl: 6, rarity: 'uncommon' } },
 });
 tale('code', 5, 'Long, Short, Short, Long', 'quillon', {
   minLevel: 5, after: ['assessor', 'north'],
@@ -456,12 +477,22 @@ tale('levy', 6, 'Four-One-One', 'luddock', {
 });
 tale('orders', 6, 'Somebody Pays Them', 'vane', {
   after: ['sashes'], ender: 'hobb',
-  text: 'A deserter doesn\'t buy new boots. Somebody\'s paying them, and whoever pays gives orders along with the coin.\n\nFour pages, out of their pockets, and take them to Hobb.',
+  text: 'A deserter doesn\'t buy new boots. Somebody\'s paying them, and whoever pays gives orders along with the coin.\n\nIt comes down the road from the rim. Find who carries it, and take whatever\'s written to Hobb.',
   calls: 'Not to me! I\'d march up there, and then there\'d be nobody on this road at all!',
-  wait: 'Any of them could have a page. None of them can read it.',
+  wait: 'Past the hold, to the east, where the road turns up to the rim. He sits down there for his bread. Nobody\'s ever stopped him. He looks so harmless.',
   done: 'Give it here. "Hold the road until the King has risen. Let no priest pass north." There\'s been no king here in two hundred years.',
-  cheers: 'I walked past his castle as a boy. The door was warm.',
-  goals: [{ t: 'collect', from: ['cutthroat', 'poacher'], chance: 0.4, count: 4, label: 'Pages of the orders', area: 'redsash' }], pay: { gear: { slot: 'chest', ilvl: 7, rarity: 'uncommon' } },
+  goals: [
+    { t: 'talk', who: 'wilf', label: 'Find who carries the money', says: 'Wilf Halfpenny, Carries It! That\'s the bag, and that\'s the letter that goes with it. I can\'t read, as it happens. What does it say?\n\n"Hold the road until the King has risen. Let no priest pass north."\n\nOh. But Cassian comes by here of an evening. He gives me half his bread.' },
+    { t: 'talk', who: 'wilf', stage: 1, or: 'wilf', mark: 'bag', label: 'Stop the money', say: 'Then this is as far as it goes. Sit on the bag.', says: 'On the bag. Right. I\'m good at sitting.\n\nOnly they can see the road from up there. And it\'s pay day.' },
+    { t: 'talk', who: 'wilf', stage: 1, or: 'wilf', mark: 'on', label: 'Send him on, to count them', say: 'Carry on, as if you\'d never met me. And count them for us.', says: 'Count them? I can count! Nobody\'s ever asked.\n\nOnly there\'s some up there who look at everybody twice. If they saw my lips move.' },
+    { t: 'defend', thing: 'pay_bag', stage: 2, given: 'bag', waves: [['poacher'], ['cutthroat', 'poacher']], level: 6, label: 'Nobody gets paid', area: 'redsash' },
+    { t: 'kill', stage: 2, given: 'on', enemies: ['cutthroat', 'poacher'], count: 3, label: 'Those who look at everybody twice', area: 'redsash' },
+  ],
+  ends: {
+    bag: { done: 'Give it here. "Until the King has risen." There\'s been no king here in two hundred years.\n\nAnd Vane writes that his lads have been paid. By the enemy, up to Michaelmas. He wants to know whom to thank.', cheers: 'I walked past that castle as a boy. The door was warm.' },
+    on: { done: 'Give it here. "Until the King has risen." There\'s been no king here in two hundred years.\n\nAnd this came down with the bread. It\'s knots, in a bit of string. Thirty-one of them, and one with a bow on. That\'ll be Rusk.', cheers: 'I walked past that castle as a boy. The door was warm.' },
+  },
+  pay: { gear: { slot: 'chest', ilvl: 7, rarity: 'uncommon' } },
 });
 tale('rusk', 7, 'The Captain\'s Price', 'hobb', {
   weight: 1.7, hard: true, after: ['orders', 'stolen'],

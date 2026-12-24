@@ -13,7 +13,8 @@ import { askStone } from '../aldermark/ways.ts';
 import { callAfter } from './calls.ts';
 import { runningPieces, startPiece } from './pieces.ts';
 import { SUPPER } from './pieces/supper.ts';
-import { abandonTale, acceptTale, advance, answersTo, creditTalk, findTale, finishTale, isThereFor, openGoals, sayTo, taleForThing, talesAt } from './tales.ts';
+import { doForty } from './forty.ts';
+import { abandonTale, acceptTale, advance, answersTo, creditTalk, findTale, finishTale, hasMark, isThereFor, openGoals, sayTo, taleForThing, talesAt } from './tales.ts';
 import { closeShop, openShop } from './trade.ts';
 
 /** Talking to somebody with a name, asking them for something, and working on things that tales need. */
@@ -126,6 +127,6 @@ export function finishThing(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean 
   e.state = 'dead';
   e.backAt = zone.now + e.thing!.backMs;
   // Some things are only the beginning.
-  if (f.defend) { e.backAt = Infinity; beginDefence(zone, p, f.tale, f.i, e); if (e.thing!.id === 'supper_pot' && !runningPieces(zone).some((r) => r.piece.id === SUPPER.id)) startPiece(zone, SUPPER); } else advance(p, f.tale.id, f.i);
+  if (f.defend) { e.backAt = Infinity; beginDefence(zone, p, f.tale, f.i, e); if (e.thing!.id === 'supper_pot' && !runningPieces(zone).some((r) => r.piece.id === SUPPER.id)) startPiece(zone, SUPPER); } else { advance(p, f.tale.id, f.i); if (e.thing!.id === 'damp_bracken' && hasMark(p, 'tale:signal#forty') && !openGoals(p, 'use').some((o) => o.tale.id === 'tale:signal')) doForty(zone); }
   return true;
 }

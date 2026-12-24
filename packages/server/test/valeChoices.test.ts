@@ -1,8 +1,10 @@
-import { BRIARVALE, PEOPLE, SANDBOX, TALES, TOWN, endOf, goalOpen, isTaleReady, markOf, marksIn, type TaleId } from '@frontier/shared';
+import { BRIARVALE, ENEMIES, PEOPLE, SANDBOX, TALES, TOWN, endOf, goalOpen, isTaleReady, markOf, marksIn, type TaleId } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { createBot } from '../../../tests/bots/client.ts';
 import { diffTales, taleLogFrom } from '../src/db/tales.ts';
 import { die } from '../src/sim/combat/death.ts';
+import { createEnemy } from '../src/sim/entities.ts';
+import { addEntity } from '../src/sim/zone.ts';
 import { runningPieces, startPiece } from '../src/world/vale/pieces.ts';
 import { SERVICE } from '../src/world/vale/pieces/service.ts';
 import { answersTo, hasMark, isThereFor, setTale } from '../src/world/vale/tales.ts';
@@ -87,6 +89,55 @@ describe('red sashes', () => {
     g.meet('vane'); g.handIn('tale:sashes');
     expect(hasMark(g.p, 'tale:sashes#out')).toBe(true); expect(isThereFor(g.p, PEOPLE.dab)).toBe(true);
   }, 120_000);
+});
+
+describe('somebody with a name, met on the way', () => {
+  it('counts when the quest comes afterwards, and only for whoever slew him', () => {
+    const slay = (g: Played) => { g.go(172, 266); g.run(1000); let e = [...g.zone.enemies.values()].find((x) => x.def.id === 'greymaw' && x.state !== 'dead'); if (!e) addEntity(g.zone, e = createEnemy(g.zone.nextId(), ENEMIES.greymaw, 4, 172, 268, 0, 0, null, g.zone.collision)); e.credit.add(g.p.id); die(g.zone, e, g.p.id); g.run(300); };
+    const take = (first: boolean) => { const g = play('briarvale', 'warrior'); g.p.level = 5; g.p.tales = { active: [], done: ['tale:snares'] }; if (first) slay(g); g.meet('jory'); g.accept('tale:greymaw'); return g; };
+    const a = take(true); expect(a.wire('tale:greymaw')?.status).toBe('ready'); a.handIn('tale:greymaw'); expect(a.p.tales.done).toContain('tale:greymaw');
+    const b = take(false); expect(b.wire('tale:greymaw')?.status).toBe('active'); slay(b); expect(b.wire('tale:greymaw')?.status).toBe('ready');
+  }, 60_000);
+});
+
+describe('cut loose', () => {
+  it.each([[0, 'loose'], [1, 'sack']] as const)('way %i ends with "%s": he sits on the dock, or he does not', (way, mark) => {
+    const g = ready('tale:nets', 5);
+    expect(isThereFor(g.p, PEOPLE.boot)).toBe(true); expect(isThereFor(g.p, PEOPLE.boots)).toBe(false);
+    expect(g.fulfil('tale:nets', way)).toBeNull();
+    g.meet('hesk'); g.handIn('tale:nets'); expect(hasMark(g.p, `tale:nets#${mark}`)).toBe(true);
+    expect(isThereFor(g.p, PEOPLE.boots)).toBe(mark === 'loose'); expect(isThereFor(g.p, PEOPLE.boot)).toBe(false);
+  }, 120_000);
+});
+
+describe('one puff for a man', () => {
+  const round = (g: Played) => [...g.zone.enemies.values()].filter((e) => (e.def.id === 'levyman' || e.def.id === 'levy_bow') && e.state !== 'dead' && Math.hypot(e.move.x - PEOPLE.nat.x, e.move.z - PEOPLE.nat.z) < 60).length, running = (g: Played) => [...g.zone.npcs.values()].filter((e) => e.role === 'thing' && /^Host /.test(e.name));
+  it('forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back', () => {
+    const g = ready('tale:signal', 7), before = round(g); expect(before).toBeGreaterThan(5);
+    expect(g.fulfil('tale:signal', 1)).toBeNull();
+    // It has begun with the last armful. Nobody dies of it.
+    const xp = g.p.self.xp, level = g.p.level, lay = new Set([...g.zone.enemies.values()].filter((e) => e.state === 'dead').map((e) => e.id)); let most = 0, fell = 0;
+    for (let k = 0; k < 40; k++) { g.run(250); most = Math.max(most, running(g).length); fell += [...g.zone.enemies.values()].filter((e) => e.state === 'dead' && !lay.has(e.id)).length; }
+    expect(most, 'they run').toBeGreaterThan(4); expect(fell).toBe(0); expect(round(g)).toBeLessThan(before / 2);
+    expect(g.p.level).toBe(level); expect(g.p.self.xp).toBe(xp);
+    g.run(12_000); expect(running(g)).toEqual([]);
+    g.go(PEOPLE.vane.x + 1, PEOPLE.vane.z); g.run(110_000); expect(round(g), 'and are sent back up').toBeGreaterThan(before * 0.7);
+    g.meet('vane'); g.handIn('tale:signal'); expect(isThereFor(g.p, PEOPLE.sweep)).toBe(true); expect(isThereFor(g.p, PEOPLE.nat)).toBe(false);
+  }, 180_000);
+  it('or it is put out, and he goes home past the graves', () => {
+    const g = ready('tale:signal', 7);
+    expect(g.fulfil('tale:signal', 0)).toBeNull(); g.meet('vane'); g.handIn('tale:signal');
+    expect(isThereFor(g.p, PEOPLE.sweep)).toBe(false); expect(isThereFor(g.p, PEOPLE.nat)).toBe(false);
+  }, 180_000);
+});
+
+describe('somebody pays them', () => {
+  it.each([[0, 'bag'], [1, 'on']] as const)('way %i ends with "%s": he sits on it, or he goes on carrying and counts', (way, mark) => {
+    const g = ready('tale:orders', 8);
+    expect(g.fulfil('tale:orders', way)).toBeNull(); g.meet('hobb'); g.handIn('tale:orders');
+    expect(hasMark(g.p, `tale:orders#${mark}`)).toBe(true);
+    expect(isThereFor(g.p, PEOPLE.halfpenny)).toBe(mark === 'bag'); expect(isThereFor(g.p, PEOPLE.wilf)).toBe(mark === 'on');
+  }, 180_000);
 });
 
 describe('lie down again', () => {

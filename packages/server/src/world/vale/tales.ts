@@ -58,6 +58,7 @@ const unlucky = new WeakMap<PlayerEntity, Map<string, number>>();
 
 /** Called for everybody with a share in the kill, their party included. */
 export function creditTales(zone: Zone, p: PlayerEntity, e: EnemyEntity): void {
+  if (isNamed(e.def.id)) { const all = slain.get(p) ?? new Set<EnemyId>(); slain.set(p, all.add(e.def.id)); }
   for (const { tale, i, goal } of openGoals(p, 'kill')) if (goal.enemies.includes(e.def.id)) advance(p, tale.id, i);
   for (const { tale, i, goal } of openGoals(p, 'collect')) {
     if (!goal.from.includes(e.def.id)) continue;
@@ -147,7 +148,12 @@ function isSettled(p: PlayerEntity, mark: string): boolean {
 /** Somebody who is only there for whom they concern (`PersonDef.seen`). Goes by what is settled, not by what has just been said. */
 export const isThereFor = (p: PlayerEntity, d: PersonDef): boolean => !d.seen || (d.seen.by?.some((m) => isSettled(p, m)) ?? true) && !(d.seen.not?.some((m) => isSettled(p, m)) ?? false);
 
-const startOf = (t: TaleDef): TaleEntry => ({ id: t.id, parts: t.goals.map(() => 0) });
+/** Those with a name of their own whom each has slain since he came in. */
+const slain = new WeakMap<PlayerEntity, Set<EnemyId>>();
+const isNamed = (id: EnemyId): boolean => ENEMIES[id].rank !== 'normal';
+/** Whoever has met him on the way does not stand before an empty lair until the next one comes: it counts from the start. */
+const isSeenTo = (p: PlayerEntity, t: TaleDef, g: TaleGoal): boolean => g.t === 'kill' && g.count === 1 && !t.repeat && !g.stage && g.enemies.some((id) => isNamed(id) && (slain.get(p)?.has(id) ?? false));
+const startOf = (p: PlayerEntity, t: TaleDef): TaleEntry => ({ id: t.id, parts: t.goals.map((g) => (isSeenTo(p, t, g) ? 1 : 0)) });
 
 /** Returns false if nothing came of it. */
 export function acceptTale(p: PlayerEntity, who: PersonId, id: string): boolean {
@@ -157,7 +163,8 @@ export function acceptTale(p: PlayerEntity, who: PersonId, id: string): boolean 
     refuse(p, offer.status === 'full' ? `You cannot follow more than ${MAX_ACTIVE_TALES} quests at once.` : offer.status === 'level' ? 'You are not experienced enough for that yet.' : offer.status === 'resting' ? 'That has only just been done. Come back later.' : 'You are already on that quest.');
     return false;
   }
-  p.tales = { ...p.tales, active: [...p.tales.active, startOf(TALES[id]!)] };
+  p.tales = { ...p.tales, active: [...p.tales.active, startOf(p, TALES[id]!)] };
+  for (const g of TALES[id]!.goals) if (g.t === 'kill' && isSeenTo(p, TALES[id]!, g)) p.outbox.push({ t: 'notice', text: `${ENEMIES[g.enemies[0]!].name}: you have seen to that already.`, kind: 'info' });
   return true;
 }
 

@@ -9,7 +9,7 @@ export type ValePersonId =
   | 'alda' | 'hobb' | 'ysolde' | 'quillon' | 'tamsin' | 'borin' | 'greta' | 'posy' | 'nell' | 'wren' | 'pip'
   | 'odo' | 'marta' | 'jory' | 'hesk' | 'dunn' | 'elsbeth' | 'vane' | 'cassian' | 'silas' | 'bram'
   | 'dilys' | 'ambrose' | 'bet' | 'moll' | 'pym' | 'luddock'
-  | 'dog' | 'nine' | 'shirt' | 'dab' | 'cook';
+  | 'dog' | 'nine' | 'shirt' | 'dab' | 'cook' | 'boot' | 'boots' | 'nat' | 'sweep' | 'wilf' | 'halfpenny';
 /** Everybody with a name, the people of the regions included (see realm/tables.ts). */
 export type PersonId = ValePersonId | RealmId;
 
@@ -89,16 +89,24 @@ person('nine', 'Nine', 'Town Watch', 'hound', 'larkwell', 6.6, -13.6, 0.2, { see
 person('shirt', 'A Man in a Good Shirt', 'Not Fighting', 'folk_trapper', 'redsash', 50 - AREAS.redsash.x, -124 - AREAS.redsash.z, 2.4, { seen: { not: ['tale:sashes#in', 'tale:sashes#out'] } }, 'I\'m not here. If anybody asks, I was never here, and I had my hands up.', 'It isn\'t my shirt. I\'d tell you whose, but you\'d think badly of me.');
 person('dab', 'Dab Fenn', 'Northwatch, Again', 'folk_trapper', 'northwatch', -7, 12, 2.9, { seen: { by: ['tale:sashes#in', 'tale:sashes#out'] } }, 'Third blanket from the door. I\'d forgotten that I snore.');
 person('cook', 'The Cook', 'Forty Rows, and Seconds', 'barrow_cook', 'barrowfield', 236 - AREAS.barrowfield.x, -164 - AREAS.barrowfield.z, 1.9, { seen: { not: ['tale:bones#ladle'] } }, '"Wipe your feet," he says. There isn\'t a door.', 'He stirs. There is nothing in the pot, and he tastes it, and he puts in salt.');
+person('boot', 'Something in a Net', 'Quite Still', 'bogling_netted', 'farshore', 256 - AREAS.farshore.x, 107 - AREAS.farshore.z, 0.6, { seen: { not: ['tale:nets#loose', 'tale:nets#sack'] } }, 'Something is in the net that isn\'t fish. It has stopped moving, the way a hare does.');
+person('boots', 'Boots', 'Nets, Mostly', 'bogling_boots', 'stillmere', 191.6 - AREAS.stillmere.x, 59 - AREAS.stillmere.z, 1.57, { seen: { by: ['tale:nets#loose'] } }, 'He holds up a net to show you. There\'s one great hole in it, very neatly done.', 'He\'s got the other boot now, too. It was by Hesk\'s door. They\'re both left boots, the way he wears them.');
+person('nat', 'Nat Pilling', 'Does the Smoke', 'folk_miner', 'lookout', 190 - AREAS.lookout.x, -83 - AREAS.lookout.z, 1.2, { seen: { not: ['tale:signal#out', 'tale:signal#forty'] } }, 'Mind the draught, would you? They go flat if somebody walks past.', 'The one at six isn\'t mine. Long, short, short, long. That\'s the sergeant\'s. He does it himself, and he doesn\'t care to be watched.');
+person('sweep', 'Nat Pilling', 'Does the Chimney', 'folk_miner', 'northwatch', -10, 8, 1.4, { seen: { by: ['tale:signal#forty'] } }, 'One puff is soup. Two is stew. If you see three, stay out, it\'s turnip.', 'I did eleven little ones, this morning, early. Nobody asked me to.');
+person('wilf', 'Wilf Halfpenny', 'Carries It', 'folk_carter', 'redsash', 137 - AREAS.redsash.x, -189 - AREAS.redsash.z, 2.2, { seen: { not: ['tale:orders#bag'] } }, 'Eleven years I\'ve carried it. I\'ve never once looked in the bag. I\'ve a feeling about it, but it\'s not my bag.', 'You haven\'t a bit of cheese? I\'ve got the bread.');
+person('halfpenny', 'Wilf Halfpenny', 'Sits on It', 'folk_carter', 'northwatch', 9, 13, -2.6, { seen: { by: ['tale:orders#bag'] } }, 'They\'ve given me a box to sit on. It\'s got their money in. I said I\'d not want to get up, and they said that\'s the idea.');
 void SOUTH;
 
 /** What they say once something has happened. The last of these that is done counts. */
 const AFTERWARDS: Readonly<Partial<Record<ValePersonId, PersonDef['after']>>> = {
+  boots: [{ tale: 'tale:mudwallow', lines: ['He looks over at the north shore, and then at you. Then he moves up on the dock, so that there\'s room.'] }],
+  wilf: [{ tale: 'tale:orders#on', lines: ['Thirty-one. Thirty, since Thursday. I do it on my fingers, in my pocket, and then I say good morning.'] }],
   cassian: [{ tale: 'tale:bones#ladle', lines: ['I say "Cook" last now, and I wait a little. I couldn\'t tell you what for.'] }, { tale: 'tale:bones#supper', lines: ['There\'s a smell of barley, about six. I never know whether to say grace.'] }],
   alda: [{ tale: 'tale:receipts', lines: ['Nineteen lines I\'ve had to take out. You can\'t, with ink. I\'ve been at them with a knife and a bit of bread, and you can still see where they were. I don\'t mind that they can be seen.'] }],
   hobb: [{ tale: 'tale:wolves#home', lines: ['She walks the wall with whoever\'s got the night. She doesn\'t care who. She counts them out, and she counts them in.'] }, { tale: 'tale:wolves#stays', lines: ['There\'s a cart got through on Tuesday. The carter said there was a dog sat by the road, and he took his hat off to her. He didn\'t know why.'] }, { tale: 'tale:assessor', lines: ['I went and looked at him, from the wall, with the glass. He was having his lunch. He\'d got a napkin.'] }],
   greta: [{ tale: 'tale:pelts', lines: ['Eight small ones on the rack, and I\'ve left the seams wide. You leave the seams wide when you hope that somebody\'s going to grow.'] }],
   marta: [{ tale: 'tale:sacks', lines: ['Hush. He\'s just there. Damp, wasn\'t it, that lot. Terrible damp.'] }],
-  hesk: [{ tale: 'tale:lamps', lines: ['She was late with it last night. I\'d got one boot on. Then it went out and came on again, and I took the boot off.'] }],
+  hesk: [{ tale: 'tale:nets#sack', lines: ['It\'s been back. It doesn\'t come up. There\'s a fish on the dock of a morning, that\'s all, and I never put it there.'] }, { tale: 'tale:nets#loose', lines: ['He\'s up before me. He\'s had my breakfast twice. The lad used to do that.', 'I say the names of the knots to him. He says something back. It might be the names of the knots.'] }, { tale: 'tale:lamps', lines: ['She was late with it last night. I\'d got one boot on. Then it went out and came on again, and I took the boot off.'] }],
   dunn: [{ tale: 'tale:receipts', lines: ['Pike, Hallam, both the Dowsetts, Little Arthur, who\'s six foot four. I say them on the way up and I say them on the way down.'] }],
   dog: [{ tale: 'tale:wolves#stays', lines: ['She knows you. Her tail goes once. She\'s working.', 'Somebody has left a bone. There\'s a tin tag on her now, with a nine on it.'] }],
   cook: [{ tale: 'tale:bones#supper', lines: ['"Full house," he says. He is washing up. There are forty bowls, and there isn\'t any water.', '"They sent it all back," he says, "scraped." He is very pleased.'] }],
