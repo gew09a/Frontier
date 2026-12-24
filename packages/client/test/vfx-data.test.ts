@@ -50,7 +50,8 @@ describe('Briarvale', () => {
   const vale = Object.values(ENEMY_ABILITIES).filter((d): d is EnemyAbilityDef => d.id in VALE_FX || d.id in ABBEY_FX);
 
   it('leaves no enemy ability and no attacker to a stand-in', () => {
-    for (const id of Object.keys(ENEMY_ABILITIES)) if (!(id in REALM_ABILITIES) && !id.includes(':')) expect(ENEMY_FX[id] ?? VALE_FX[id] ?? ABBEY_FX[id] ?? HOST_FX[id], id).toBeDefined();
+    // What is made from another ability looks like that one (data/index.ts), so that one has to have a look of its own.
+    for (const own of Object.keys(ENEMY_ABILITIES)) if (!(own in REALM_ABILITIES) && !own.includes(':')) { const id = ENEMY_ABILITIES[own]!.like ?? own; expect(ENEMY_FX[id] ?? VALE_FX[id] ?? ABBEY_FX[id] ?? HOST_FX[id], own).toBeDefined(); }
     for (const id of Object.keys(VALE_FX)) expect(ENEMY_ABILITIES[id], `${id} still exists`).toBeDefined();
     for (const { id, body } of Object.values(ENEMIES)) if (!body && !id.includes(':')) expect(id in VALE_SWING || ['skirmisher', 'cultist', 'brute', 'champion', 'commander', 'cinderling', 'worldboss'].includes(id), id).toBe(true);
   });
