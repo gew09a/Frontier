@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { createBot } from '../../../tests/bots/client.ts';
 import { diffTales, taleLogFrom } from '../src/db/tales.ts';
 import { die } from '../src/sim/combat/death.ts';
-import { runningPieces } from '../src/world/vale/pieces.ts';
+import { runningPieces, startPiece } from '../src/world/vale/pieces.ts';
+import { SERVICE } from '../src/world/vale/pieces/service.ts';
 import { answersTo, hasMark, isThereFor, setTale } from '../src/world/vale/tales.ts';
 import { bootServer } from './helpers.ts';
 import { play, type Played } from './realmPlay.ts';
@@ -98,6 +99,15 @@ describe('lie down again', () => {
     expect(g.wire(t.id)?.status).toBe('ready');
     g.run(40_000); expect(runningPieces(g.zone).map((r) => r.piece.id)).not.toContain('piece:supper');
     g.meet('cassian'); g.handIn('tale:bones'); expect(hasMark(g.p, 'tale:bones#supper')).toBe(true); expect(isThereFor(g.p, PEOPLE.cook)).toBe(true);
+  }, 120_000);
+  it('the evening service makes way for supper: one board, one crowd, and he shuts the book himself', () => {
+    const g = ready('tale:bones', 7), pot = [...g.zone.npcs.values()].find((e) => e.thing?.id === 'supper_pot')!, t = TALES['tale:bones']!, on = (id: string) => runningPieces(g.zone).some((r) => r.piece.id === id);
+    g.p.god = true;
+    g.p.tales = { ...g.p.tales, active: [{ id: t.id, parts: t.goals.map((x, i) => (i === 0 ? 5 : i === 1 || x.mark === 'supper' ? 1 : 0)) }] };
+    if (!on('piece:service')) startPiece(g.zone, SERVICE);
+    g.go(pot.move.x + 0.8, pot.move.z); g.run(30_000); expect(on('piece:service')).toBe(true);
+    g.say({ t: 'interact', id: pot.id }); g.run(pot.thing!.ms + 300); expect(on('piece:supper')).toBe(true);
+    g.run(6000); expect(on('piece:service')).toBe(false); expect(on('piece:supper')).toBe(true);
   }, 120_000);
   it('or he is told that he can stop, and then he is not there any more', () => {
     const g = ready('tale:bones', 7);
