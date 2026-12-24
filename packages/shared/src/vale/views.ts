@@ -10,7 +10,7 @@ import { VALE_ROADS } from './terrain.ts';
 export interface Landmark { id: string; x: number; z: number; /** Metres over its own ground: from where it is worth seeing, and its top. */ low: number; top: number; /** Half as wide as what one wants to see of it. */ wide: number }
 const mark = (id: string, x: number, z: number, low: number, top: number, wide = 3): Landmark => ({ id, x, z, low, top, wide });
 export const LANDMARKS: readonly Landmark[] = [
-  mark('thornkeep', -34, -268, 10, 30, 36), mark('the mill', -112, 178, 9, 19, 7), mark('northwatch', 41, -93, 7, 14), mark('redsash tower', 106, -194, 8, 18), mark('the needle', 234, -180, 8, 20),
+  mark('thornkeep', -34, -268, 4, 34, 36), mark('the mill', -112, 178, 9, 19, 7), mark('northwatch', 41, -93, 8, 17), mark('the straw king', -85, 209, 5, 9), mark('the drowned spire', 224, 20, 7, 17), mark('lord candle', -153, 101, 5, 10), mark('redsash tower', 106, -194, 8, 18), mark('the mourner', 234, -180, 5, 11),
   mark('the lookout\'s beacon', 205.5, -83, 9, 17), mark('the old oak', 152, 238, 30, 60, 9), mark('the lake', 222, 52, 0, 1, 16), mark('stillmere\'s chapel', 158, 25, 5, 10), mark('the shore light', 265.4, 115, 6, 12), mark('the quarry cranes', -190, 66, 5, 10),
   mark('the tithe post', -76, -62, 6, 10), mark('larkwell\'s tower', -23, 146, 8, 16), mark('larkwell\'s chapel', 24, 143, 6, 10), mark('the paymaster\'s hall', 120, -263, 7, 13),
 ];
@@ -20,13 +20,13 @@ const EYE = 3.1;
 const NEAR = 80, FAR = 430;
 
 /** Crowns by kind: how wide for their height, and where the leaves begin. */
-const CROWN: Readonly<Record<string, readonly [wide: number, from: number]>> = { oak: [0.40, 0.34], beech: [0.30, 0.36], fir: [0.17, 0.2], webtree: [0.17, 0.25], birch: [0.16, 0.36], willow: [0.42, 0.25], snag: [0.08, 0.4] };
+const CROWN: Readonly<Record<string, readonly [wide: number, from: number]>> = { oak: [0.40, 0.34], beech: [0.30, 0.36], fir: [0.17, 0.2], webtree: [0.17, 0.25], birch: [0.16, 0.36], willow: [0.42, 0.25], snag: [0.08, 0.4], chestnut: [0.30, 0.34], mossoak: [0.40, 0.34], fieldelm: [0.32, 0.36], poplar: [0.10, 0.12], spruce: [0.17, 0.16], larch: [0.18, 0.2], rowan: [0.3, 0.35], appletree: [0.45, 0.3], burnttree: [0.1, 0.4] };
 export interface Sight { x: number; y: number; z: number; to: Landmark; far: number; /** Height one looks at. */ aim: number }
 /** Does the land itself let one see it from here? */
 export function overLand(x: number, z: number, m: Landmark): Sight | null {
   const y = valeHeight(x, z) + EYE, far = Math.hypot(m.x - x, m.z - z);
   if (far < NEAR || far > FAR) return null;
-  const aim = valeHeight(m.x, m.z) + (m.top < 2 ? 0 : m.low + (m.top - m.low) * 0.35);
+  const aim = valeHeight(m.x, m.z) + (m.top < 2 ? 0 : m.low + (m.top - m.low) * (m.wide > 30 ? 0.3 : 0.35));
   for (let d = 10; d < far - (m.top < 2 ? 34 : 12); d += 7) { const t = d / far; if (valeHeight(x + (m.x - x) * t, z + (m.z - z) * t) + 0.8 > y + (aim - y) * t) return null; }
   return { x, y, z, to: m, far, aim };
 }

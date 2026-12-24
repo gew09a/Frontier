@@ -29,7 +29,7 @@ const PINS: readonly Pin[] = [
   [-226, 38, 17, 2, 0.5], [-168, 58, 17, 1.5, 0.2], [-290, 60, 24, 5, 0.8], [-195, -20, 21, 4, 0.5], [-186, -126, 9, 4, 0.2], [-220, -165, 11, 3, 0.3], [-270, -120, 24, 6, 0.9], [-190, -210, 26, 6, 0.9], [-120, -110, 22, 5, 0.8], [-290, -250, 36, 7, 0.8],
   // Redsash's crags, the bare moor of the barrows, and the castle over all of it.
   [98, -172, 32, 3, 0.4], [106, -205, 39, 4, 1], [150, -190, 37, 6, 0.9], [70, -240, 40, 6, 0.9], [160, -260, 44, 6, 0.8], [228, -176, 37, 2, 0.2], [250, -230, 40, 3, 0.4], [290, -130, 36, 4, 0.7], [200, -110, 33, 4, 0.8], [290, -280, 48, 6, 0.8],
-  [-36, -260, 52, 2, 0.8], [-36, -200, 38, 4, 0.7], [-110, -260, 36, 6, 0.9], [20, -290, 46, 6, 0.9],
+  [-36, -260, 57, 2, 0.8], [-36, -200, 38, 4, 0.7], [-110, -260, 36, 6, 0.9], [20, -290, 46, 6, 0.9],
 ];
 const FLAT = new Float64Array(PINS.flat());
 /** Out: [height, rough, crag] at a point. One buffer, overwritten by every call. */
@@ -55,7 +55,7 @@ const SITES: readonly (readonly [x: number, z: number, r: number, soft: number, 
   // Where the north road's village was: a shelf on either side, a little above the road.
   [-18, 26, 11, 12, 9], [18, 22, 11, 12, 9], [18, -10, 9, 10, 10.2], [-20, -8, 9, 10, 10.4], [34, -44, 8, 10, 14.6],
   [96, -170, 31, 18, 32], [106, -195, 9, 8, 35], [232, -178, 42, 28, 37], [-174, 60, 13, 12, 17], [-150, 72, 10, 12, 14.4], [-178, -55, 15, 11, 17.6], [284, 140, 18, 16, 16.2], [196, -150, 9, 10, 35.4], [-222, -168, 19, 10, 10], [-146, -118, 14, 14, 10.4], [43, -187, 11, 10, 32],
-  [AREAS.tithepost.x + 2, AREAS.tithepost.z, 29, 14, 23.4], [AREAS.lookout.x + 4, AREAS.lookout.z, 20, 11, 32.4], [168, -96, 8, 9, 31.4], [AREAS.wagonroad.x, AREAS.wagonroad.z, 27, 14, 45], [AREAS.highfold.x, AREAS.highfold.z, 20, 14, 25.6], [-56, -76, 8, 10, 26.4], [-238, 262, 20, 16, 6.4], [-256, 150, 14, 14, 14], [-8, 256, 20, 16, 12], [54, 270, 16, 18, 13.4], [4, -196, 8, 9, 38.4], [-42, -182, 9, 9, 34.6],
+  [AREAS.tithepost.x + 2, AREAS.tithepost.z, 29, 14, 23.4], [AREAS.lookout.x + 4, AREAS.lookout.z, 20, 11, 32.4], [168, -96, 8, 9, 31.4], [AREAS.wagonroad.x, AREAS.wagonroad.z, 27, 14, 45], [AREAS.highfold.x, AREAS.highfold.z, 20, 14, 25.6], [-56, -76, 8, 10, 26.4], [-238, 262, 20, 16, 6.4], [-256, 150, 14, 14, 14], [-8, 256, 20, 16, 12], [54, 270, 16, 18, 13.4], [4, -196, 8, 9, 40.4], [-42, -182, 9, 9, 34.6],
 ];
 /** How much further than its least a site reaches in one direction: up to half as far again, and no two alike. */
 const sprawl = (angle: number, seed: number): number => 1.22 + 0.13 * Math.sin(angle * 2 + seed * 1.9) + 0.09 * Math.sin(angle * 3 - seed * 2.7);
@@ -78,7 +78,7 @@ function stepped(h: number, storey = STOREY): number {
  * So a place may lie on a slope, one house above the other, and nothing floats and nothing is buried.
  */
 interface Pad { x: number; z: number; r: number; y: number }
-const HOUSES: ReadonlySet<string> = new Set(['cottage', 'longhouse', 'storehouse', 'townhouse', 'chapel', 'barn', 'windmill', 'lodge', 'stables', 'warehouse', 'watch_house', 'harbour_house', 'smithy', 'worksite', 'burnt_house', 'burnt_barn', 'ruin_house', 'broken_tower', 'tent', 'war_tent', 'bandit_tent', 'host_tent', 'host_pavilion', 'host_hall', 'host_forge', 'host_dump', 'host_tower', 'host_beacon', 'host_engine', 'round_tower', 'burrow_hut', 'crane', 'obelisk', 'tomb_gate']);
+const HOUSES: ReadonlySet<string> = new Set(['cottage', 'longhouse', 'storehouse', 'townhouse', 'chapel', 'barn', 'windmill', 'lodge', 'stables', 'warehouse', 'watch_house', 'harbour_house', 'smithy', 'worksite', 'burnt_house', 'burnt_barn', 'ruin_house', 'broken_tower', 'tent', 'war_tent', 'bandit_tent', 'host_tent', 'host_pavilion', 'host_hall', 'host_forge', 'host_dump', 'host_tower', 'host_beacon', 'host_engine', 'round_tower', 'burrow_hut', 'crane']);
 const SOFT = 6.5;
 let pads: Pad[] | null = null;
 function padsOf(): Pad[] {
@@ -136,7 +136,7 @@ function rawHeight(x: number, z: number): number {
   // The castle's crag: broken off all around, a few paces from the foot of its walls. More of it has fallen in some places than in others.
   if (Math.abs(x + 36) < 90 && Math.abs(z + 260) < 90) {
     const k = keepDistance(x, z), ledge = 4.5 + 3 * Math.sin(x * 0.11 + 0.5) * Math.cos(z * 0.09);
-    h = mix(48, h, mix(smooth(ledge, ledge + 10, k), smooth(0, 27, k), 1 - smooth(8, 20, way)));
+    h = mix(54, h, mix(smooth(ledge, ledge + 10, k), smooth(0, 27, k), 1 - smooth(8, 20, way)));
   }
   // The yards come last, whatever the road or the shore has done to the ground; only the road itself stays as it is.
   let sum = 0, weight = 0, most = 0; const yards = padsOf();

@@ -72,10 +72,10 @@ function bramble(): Prop {
 }
 
 /** Shares by area out of the cover textures; `hy` is the ground's height where a plant stands. */
-const OWN = 'uniform sampler2D uCoverA, uCoverB, uCoverC;';
+const OWN = 'uniform sampler2D uCoverA, uCoverB, uCoverC;\nuniform float uDim;';
 const A = 'vec4 ca = texture2D( uCoverA, uv ), cb = texture2D( uCoverB, uv ), cc = texture2D( uCoverC, uv );';
 
-const KINDS: readonly CoverKind[] = [
+const KINDS: CoverKind[] = [
   {
     name: 'vale-grass', prop: grassTuft(3, 0.46, 4), count: 4800, tile: 62, scale: [0.8, 1.8],
     live: `${A} alive = step( r, gc.a * ( 1.0 - smoothstep( 0.25, 0.4, m.b ) ) );`,
@@ -150,7 +150,21 @@ const KINDS: readonly CoverKind[] = [
     live: `${A} alive = step( 0.3 + r * 0.5, cb.g ) * step( 0.34, n1( b * 0.14 + 3.0 ) );`,
     tint: '',
   },
+  {
+    // Nobody mows the verge: rank grass and docks on either side of every road, so that one can see from afar where it runs.
+    name: 'verge', prop: tussock(0.78, 0.9, 41, 0.3), count: 1500, tile: 58, scale: [0.6, 1.5],
+    live: `${A} float off = ( 1.0 - m.r ) * 8.0; alive = step( off, 4.7 ) * step( r * 0.75, 1.0 - smoothstep( 3.0, 4.7, off ) ) * step( 0.2, gc.a + ca.r );`,
+    tint: 'vec3 g = mix( gc.rgb * 1.3, vec3( 0.46, 0.46, 0.17 ), 0.35 * h1( b + 5.0 ) ); vColor.rgb = color.rgb * g * ( 0.82 + 0.35 * h1( b ) );',
+  },
+  {
+    // Stones that somebody has thrown out of the ruts, for a few hundred years.
+    name: 'kerb', prop: pebble(23), count: 620, tile: 58, scale: [1.6, 4.6],
+    live: `${A} float off = ( 1.0 - m.r ) * 8.0; alive = step( off, 3.9 ) * step( r, 0.62 );`,
+    tint: 'vColor.rgb = color.rgb * mix( vec3( 1.25, 1.2, 1.1 ), gc.rgb * 1.7, 0.35 ) * ( 0.8 + 0.4 * h1( b ) );',
+  },
 ];
+/** Where shade is laid down beforehand, plants stand in it as well. */
+for (const k of KINDS) k.tint += ' vColor.rgb *= 1.0 - uDim * 0.9 * cc.b;';
 const at = (name: string) => KINDS.findIndex((k) => k.name === name);
 const GRASS = at('vale-grass'), FLOWER = at('vale-flower'), WHEAT = at('wheat'), FERN = at('fern'), MUSHROOM = at('mushroom'), REEDS = at('reeds'), GLOWCAP = at('glowcap'), COBWEB = at('cobweb'), BRAMBLE = at('bramble'), BRACKEN = at('bracken'), HEATHER = at('heather'), MOORGRASS = at('moorgrass');
 
