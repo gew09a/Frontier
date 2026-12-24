@@ -193,6 +193,7 @@ export function* landSteps(): Steps<ValeCover> {
 }
 const tmp2 = new THREE.Color();
 
+const HOMES: ReadonlySet<StructureKind> = new Set(['cottage', 'longhouse', 'storehouse', 'chapel', 'barn', 'lodge', 'stables', 'warehouse', 'watch_house', 'harbour_house', 'smithy', 'townhouse', 'inn']);
 /** Roads, yards and blight for the ground shader: red road, green settled, blue rot, alpha how finished the surface is. */
 function* maskSteps(): Steps<{ data: Uint8Array; w: number; h: number }> {
   const w = Math.round((B.maxX - B.minX) / MASK_CELL), h = Math.round((B.maxZ - B.minZ) / MASK_CELL), m = new Uint8Array(w * h * 4);
@@ -206,8 +207,10 @@ function* maskSteps(): Steps<{ data: Uint8Array; w: number; h: number }> {
   for (const y of YARDS) {
     each(y.x, y.z, y.r * 1.3 + 14, (x, z, _d, i) => {
       const out = yardDistance(y, x, z);
-      m[i + 1] = Math.max(m[i + 1]!, 255 * smoothstep(3, -2.5, out + ragged(x, z) * Math.min(1, y.r / 11)));
-      if (out < 4) m[i + 3] = Math.max(m[i + 3]!, 255 * y.grade);
+      // Nobody walks everywhere. Grass comes back where the ways do not go, and here and there somebody once laid stones.
+      const way = valeRoadDistance(x, z), green = y.r < 8 ? 0 : smoothstep(0.50, 0.62, noise2(x * 0.17 + 11, z * 0.17 + 5) * 0.75 + noise2(x * 0.5, z * 0.5) * 0.25) * smoothstep(1.2, 3.6, way), laid = y.r < 8 ? 0 : smoothstep(0.55, 0.64, noise2(x * 0.13 - 23, z * 0.13 + 31) * 0.8 + noise2(x * 0.6, z * 0.6) * 0.2);
+      m[i + 1] = Math.max(m[i + 1]!, 255 * smoothstep(3, -2.5, out + ragged(x, z) * Math.min(1, y.r / 11)) * (1 - 0.92 * green));
+      if (out < 4) m[i + 3] = Math.max(m[i + 3]!, 255 * (y.grade + (0.72 - y.grade) * laid * (y.grade < 0.72 ? 1 : 0)));
     });
     yield 0.88;
   }
@@ -219,6 +222,15 @@ function* maskSteps(): Steps<{ data: Uint8Array; w: number; h: number }> {
     const finish = square < SQUARE + wild * 0.15 ? 1 : street < 0.4 || square < COBBLES + wild ? 0.7 : 0.34;
     m[i + 3] = 255 * (out < 3 ? finish : 0.7 * (1 - smoothstep(6, 32, out)));
   });
+  // A strip of stones along every wall somebody lives behind, so that no house stands in the grass like a box that fell off a cart.
+  for (const h of VALE_STRUCTURES) {
+    const f = FOOTPRINTS[h.kind]; if (!HOMES.has(h.kind) || f.k !== 'box') continue;
+    const c = Math.cos(h.yaw), n = Math.sin(h.yaw), hx = f.hx * h.s, hz = f.hz * h.s;
+    each(h.x, h.z, Math.hypot(hx, hz) + 5, (x, z, _d, i) => {
+      const dx = x - h.x, dz = z - h.z, u = dx * c - dz * n, v = dx * n + dz * c, out = Math.max(Math.abs(u) - hx, Math.abs(v) - hz) - (v > hz ? 0.9 : 0), k = smoothstep(1.7, 0.5, out + (noise2(x * 0.7, z * 0.7) - 0.5) * 1.1);
+      if (k <= 0) return; m[i + 1] = Math.max(m[i + 1]!, 255 * k); if (k > 0.4) m[i + 3] = Math.max(m[i + 3]!, 255 * 0.7);
+    });
+  }
   yield 0.94;
   // The castle's rot: tongues that creep down the hill, further along the road.
   each(KEEP.x, KEEP.z, 82, (x, z, d, i) => {

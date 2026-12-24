@@ -15,7 +15,7 @@ import { part, type Prop } from './prop.ts';
 import { barn, dock, fishRack, haystack, lodge, logPile, peltRack, railFence, rowboat, scarecrow } from './vale/country.ts';
 import { bones, burrowHut, candleCluster, cliff, cocoon, mineEntrance, oreCart, scaffold, webWall } from './vale/hollows.ts';
 import { angelStatue, banditTent, barricade, brokenTower, castleGate, castleTower, castleWall, crypt, freshGrave, gibbet, gravestone, ironFence, lootPile, throneRuin, thornWall } from './vale/ruin.ts';
-import { drownedSpire, facelessLord, shields, strawKing, thornArch, watchBeacon } from './vale/wonders.ts';
+import { drownedNave, drownedSpire, facelessLord, shields, strawKing, thornArch, watchBeacon } from './vale/wonders.ts';
 import { archeryButt, barrels, cart, crates, flowerBed, hedge, lampPost, noticeBoard, signpost, trainingDummy, weaponRack } from './vale/street.ts';
 import { armory, fountain, inn, mageTower, store } from './vale/town.ts';
 import { cityKit, type CityKitId } from './city/index.ts';
@@ -37,7 +37,7 @@ export interface KitEntry {
 }
 
 /** Things only the client distinguishes: a watchtower held by the enemy is not the same tower. */
-export type KitId = StructureKind | 'fresh_grave' | /** On doors and walls, laid flat against them. */ 'boarded' | 'hand_mark' | 'shields' | 'ash_tower' | 'bush' | ScatterKind | DressKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | CityKitId;
+export type KitId = StructureKind | 'fresh_grave' | /** On doors and walls, laid flat against them. */ 'boarded' | 'hand_mark' | 'shields' | 'drowned_nave' | 'ash_tower' | 'bush' | ScatterKind | DressKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | CityKitId;
 /** What a Metropolis builds where a City would build something plainer. Same footprints. */
 const METRO: Readonly<Partial<Record<StructureKind, KitId>>> = { stone_wall: 'metro_wall', stone_gate: 'metro_gate', round_tower: 'metro_tower', townhouse: 'metro_house', keep: 'metro_keep', guildhall: 'metro_guildhall', chapel: 'metro_chapel' };
 
@@ -62,7 +62,7 @@ const BUSHES: readonly Leaves[] = [BEECH, RUSSET, HEMLOCK, ['#4c3a47', '#725868'
 const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
   // What grows on the continent, and the small things that lie about there.
   ...GROWTH_KIT, ...DRESS_KIT, ...PLACE_KIT, ...HOST_KIT, ...FIND_KIT,
-  ...VALE_KIT, fresh_grave: many(3, freshGrave), boarded: many(2, boarded), hand_mark: many(3, handMark), shields: many(3, shields),
+  ...VALE_KIT, fresh_grave: many(3, freshGrave), boarded: many(2, boarded), hand_mark: many(3, handMark), shields: many(3, shields), drowned_nave: one(drownedNave),
   waystone: one(waystone), campfire: one(campfire, smoke(0, 1.5, 0, 0.13, 0.2)), tent: many(3, campTent),
   cottage: many(3, cottage, (v) => smoke(v === 1 ? -2.1 : 2.1, 5.6, -0.9)), longhouse: many(2, longhouse, () => smoke(2.2, 7.3, 0, 0.6)), storehouse: one(storehouse),
   well: one(well), field: many(2, field), windmill: one(windmill), smithy: one(smithy, smoke(1.7, 6.9, -0.9, 0.75, 0.75)), market: many(3, market), chapel: one(chapel),
@@ -87,7 +87,7 @@ const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
 export const KIT: Readonly<Record<KitId, KitEntry>> = { ...BASE, ...cityKit(BASE) };
 
 /** Kinds that never stand on the old frontier. */
-const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), 'fresh_grave', 'shields', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', ...(Object.keys(DRESS_KIT) as KitId[]), ...(Object.keys(PLACE_KIT) as KitId[]), ...(Object.keys(HOST_KIT) as KitId[]), ...(Object.keys(FIND_KIT) as KitId[])]);
+const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), 'fresh_grave', 'shields', 'drowned_nave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', ...(Object.keys(DRESS_KIT) as KitId[]), ...(Object.keys(PLACE_KIT) as KitId[]), ...(Object.keys(HOST_KIT) as KitId[]), ...(Object.keys(FIND_KIT) as KitId[])]);
 /** Everything the frontier may need, wrecks aside. Briarvale names its own kinds. */
 export const FRONTIER_KINDS: readonly KitId[] = (Object.keys(BASE) as KitId[]).filter((k) => !VALE_ONLY.has(k) && !isGrowth(k));
 

@@ -10,7 +10,7 @@ import { VALE_ROADS } from './terrain.ts';
 export interface Landmark { id: string; x: number; z: number; /** Metres over its own ground: from where it is worth seeing, and its top. */ low: number; top: number; /** Half as wide as what one wants to see of it. */ wide: number }
 const mark = (id: string, x: number, z: number, low: number, top: number, wide = 3): Landmark => ({ id, x, z, low, top, wide });
 export const LANDMARKS: readonly Landmark[] = [
-  mark('thornkeep', -34, -268, 4, 34, 36), mark('the mill', -112, 178, 9, 19, 7), mark('northwatch', 41, -93, 7, 14), mark('redsash tower', 106, -194, 8, 18), mark('the mourner', 234, -180, 5, 11),
+  mark('thornkeep', -34, -268, 4, 34, 36), mark('the mill', -112, 178, 9, 19, 7), mark('northwatch', 41, -93, 8, 17), mark('the straw king', -85, 209, 5, 9), mark('the drowned spire', 224, 20, 7, 17), mark('lord candle', -153, 101, 5, 10), mark('redsash tower', 106, -194, 8, 18), mark('the mourner', 234, -180, 5, 11),
   mark('the lookout\'s beacon', 205.5, -83, 9, 17), mark('the old oak', 152, 238, 30, 60, 9), mark('the lake', 222, 52, 0, 1, 16), mark('stillmere\'s chapel', 158, 25, 5, 10), mark('the shore light', 265.4, 115, 6, 12), mark('the quarry cranes', -190, 66, 5, 10),
   mark('the tithe post', -76, -62, 6, 10), mark('larkwell\'s tower', -23, 146, 8, 16), mark('larkwell\'s chapel', 24, 143, 6, 10), mark('the paymaster\'s hall', 120, -263, 7, 13),
 ];

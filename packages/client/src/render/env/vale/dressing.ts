@@ -21,7 +21,16 @@ export const DRESSING: readonly Dressing[] = [
   ...graves(-14, 56, 8, 0.12), ...graves(-124, 134, 3, 0.7), ...graves(151, 34, 2, 0.1), ...graves(56, -76, 5, 0.2), ...graves(-140, 97, 3, 0.5),
   // Nailed up: one in every place where people still live. The hand is on the mill, where all of them have to go.
   on('boarded', -121, 141, 0, 0), on('boarded', 164, 10, 0, 1), on('boarded', -161, 44, 0, 0), on('boarded', 78, 129, 0, 1), on('hand_mark', -112, 178, 1.9, 2), on('hand_mark', -112.8, 128.4, 1.9, 0), on('hand_mark', 149, 62, 2.6, 2), on('hand_mark', -166, 94, 2.4, 1),
+  // Northwatch keeps the shields of those who held the wall, in the order in which they did not.
+  ...([[2, -79.6], [-4, -79.8], [-15, -82], [21, -79.6], [-24, -90], [32, -84]] as const).map(([x, z], i) => hung('shields', x, z, i % 3)), on('shields', -16, -95, 2.6, 1),
+  // Beside the drowned spire, where its church is.
+  { kind: 'drowned_nave', x: 224, z: 20, yaw: 0.38, s: 1, look: 0 },
 ];
+/** Hung on the inside of a wall: the piece nearest to a point, on the side of that point. */
+function hung(kind: KitId, x: number, z: number, look: number, s = 1): Dressing {
+  const st = VALE_STRUCTURES.filter((q) => q.kind === 'palisade').reduce((a, q) => (Math.hypot(q.x - x, q.z - z) < Math.hypot(a.x - x, a.z - z) ? q : a)), n = Math.sin(st.yaw), c = Math.cos(st.yaw), side = (x - st.x) * n + (z - st.z) * c > 0 ? 1 : -1;
+  return { kind, x: st.x + n * 0.42 * side, z: st.z + c * 0.42 * side, yaw: st.yaw + (side > 0 ? 0 : Math.PI), s, look };
+}
 /** Where the crows wait. */
 export const CROWS = { x: -16.8, z: 53.6 } as const;
 

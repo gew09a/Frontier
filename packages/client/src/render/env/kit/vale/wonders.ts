@@ -50,7 +50,7 @@ export function strawKing(_v: number, d: Detail): Prop {
 /** Ashlar that stands in water: green below, wet for a metre above it, pale where nothing reaches. */
 const tide = (wet: number): Paint => ({ c: (f) => (f.y < wet ? '#3d4a38' : f.y < wet + 1.1 ? '#565a4c' : f.g % 3 === 0 ? '#8a8676' : '#9c9785'), v: 0.06, top: 0.16, surf: 'brick' });
 /**
- * What the lake left of Old Stillmere: a church tower with its head out of the water, and the ridge of the nave beside it.
+ * What the lake left of Old Stillmere: a church tower with its head out of the water.
  * The bell still hangs. When it rings, people on the shore count their children. Water stands 3.2 m over its foot.
  */
 export function drownedSpire(_v: number, d: Detail): Prop {
@@ -67,13 +67,18 @@ export function drownedSpire(_v: number, d: Detail): Prop {
   out.push(part(lean(join(...[0, 1, 2, 3].map((i) => tube([polar(i * 1.571 + 0.785, base * 1.36, 12.5), top], [0.13, 0.06], 4)), tube([[0.12, H - 0.2, 0.1], [0.12, H + 1.7, 0.1]], [0.07, 0.04], 4), tube([[-0.42, H + 1.0, 0.1], [0.66, H + 1.12, 0.1]], [0.05, 0.05], 4))), timber));
   // The bell, green, and the beam that has no reason left to hold.
   out.push(part(lean(xf(loft([{ y: 0, r: 0.78 }, { y: 0.14, r: 0.66 }, { y: 0.62, r: 0.46 }, { y: 1.0, r: 0.38 }, { y: 1.16, r: 0.12 }], { n: d ? 8 : 14 }), { p: [0, 9.6, 0], r: [0.1, 0, 0.12] })), { c: (f) => (f.g % 4 === 1 ? '#7a6a3c' : '#5f8272'), v: 0.06, top: 0.2, surf: 'metal' }), part(lean(tube([[-2.0, 10.95, 0], [2.0, 10.85, 0]], [0.15, 0.13], 5)), timber));
-  // South of it the nave: only its back shows, and part of that has gone in.
-  const ridge = (x0: number, x1: number, y: number): Poly => xf(extrude([[-2.7, y - 3.0], [0, y], [2.7, y - 3.0]], x0, x1), { r: [0, Math.PI / 2, 0] });
-  out.push(part(xf(join(ridge(-7.4, -3.0, 4.5), ridge(-12.4, -9.4, 4.15)), { s: [1, 1, 1] }), { c: (f) => (f.y < 3.7 ? '#3f4c40' : f.g % 2 ? '#4a5660' : '#3f4a54'), v: 0.08, top: 0.14, surf: 'slate' }), part(join(...[8.0, 8.8, 13.4].map((z) => tube([[-2.4, 1.7, z], [0, 4.5 - (z - 7) * 0.06, z], [1.3 + r() * 0.8, 3.0, z]], [0.13, 0.13, 0.09], 5)), tube([[0, 4.4, 7.2], [0.1, 4.2, 9.6]], [0.12, 0.1], 5)), timber));
   if (d) return out;
   const weed = Array.from({ length: 9 }, (_, i) => { const a = Math.floor(i / 3) * 1.571 + (i % 3) * 0.32 - 0.3, q = 2.62; return vine([polar(a, q + 0.35, 2.4), polar(a + 0.05, q + 0.2, 4.4 + r()), polar(a - 0.04, q + 0.1, 5.6 + r() * 2)], [0.09, 0.06, 0.01], 4); });
   out.push(part(lean(join(...weed)), { c: '#3c5233', v: 0.12, surf: 'bark' }), part(lean(join(...[[0, 4.9], [Math.PI / 2, 5.6], [-Math.PI / 2, 6.2]].map(([a, y]) => xf(block(0.42, 1.5, 0.2), { p: polar(a!, 2.92 * 0.99, y!), r: [0, a!, 0] })))), { c: '#14181a', surf: 'none' }));
   return out;
+}
+
+/** The nave beside it: only its back shows, and part of that has gone in. Nobody can walk there, so nothing of it is in anybody's way. */
+export function drownedNave(_v: number, d: Detail): Prop {
+  const out: Prop = [], r = mulberry32(78);
+  const ridge = (x0: number, x1: number, y: number): Poly => xf(extrude([[-2.7, y - 3.0], [0, y], [2.7, y - 3.0]], x0, x1), { r: [0, Math.PI / 2, 0] });
+  out.push(part(xf(join(ridge(-7.4, -3.0, 4.5), ridge(-12.4, -9.4, 4.15)), { s: [1, 1, 1] }), { c: (f) => (f.y < 3.7 ? '#3f4c40' : f.g % 2 ? '#4a5660' : '#3f4a54'), v: 0.08, top: 0.14, surf: 'slate' }), part(join(...[8.0, 8.8, 13.4].map((z) => tube([[-2.4, 1.7, z], [0, 4.5 - (z - 7) * 0.06, z], [1.3 + r() * 0.8, 3.0, z]], [0.13, 0.13, 0.09], 5)), tube([[0, 4.4, 7.2], [0.1, 4.2, 9.6]], [0.12, 0.1], 5)), timber));
+  return d ? out.slice(0, 1) : out;
 }
 
 const PALE: Paint = { c: (f) => (f.g % 6 === 1 ? '#a9a18e' : f.g % 9 === 4 ? '#c4bca6' : '#b8af9a'), v: 0.06, top: 0.18, surf: 'stone' };
