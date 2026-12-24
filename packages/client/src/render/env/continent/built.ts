@@ -69,7 +69,8 @@ export function seatOfBuilt(b: Built, height: (x: number, z: number) => number):
   const c = Math.cos(b.yaw), n = Math.sin(b.yaw), box = FOOTPRINTS[kind]?.k === 'box' ? 1 : b.s, r = reachOf(kind), u0 = r[0] * b.s * 0.88, u1 = r[1] * b.s * 0.88, v0 = r[2] * box * 0.88, v1 = r[3] * box * 0.88, at = (u: number, v: number): number => height(b.x + u * c + v * n, b.z - u * n + v * c);
   if (CLOTH.test(kind)) { const l = leanAt(b.x, b.z, b.yaw, u0, u1, v0, v1, CLOTH_MOST, height); return { ...l, y: l.y + lift, foot: 0 }; }
   let low = Infinity, high = -Infinity; for (const u of [u0, 0, u1]) for (const v of [v0, 0, v1]) { const y = at(u, v); low = Math.min(low, y); high = Math.max(high, y); }
-  if (footingOf(kind) < 0) return { y: low + lift, right: 0, front: 0, foot: 0 };
+  // Between hanging at one end and being buried at the other: a hand of each.
+  if (footingOf(kind) < 0) return { y: Math.min(low + 0.13, Math.max(low, at(0, 0) - 0.25)) + lift, right: 0, front: 0, foot: 0 };
   const door = at(0, v1 + 0.6), y = Math.max(door, Math.min(high, door + SILL_M)) + 0.03;
   return { y: y + lift, right: 0, front: 0, foot: Math.max(0, y - low) };
 }

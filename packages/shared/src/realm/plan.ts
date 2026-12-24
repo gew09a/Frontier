@@ -19,6 +19,7 @@ import { LANE_CALM_M, laneBetween, laneDistance, roadEnds } from './lanes.ts';
 import { NEAR_M, OFF_ROAD_M, RING_M, askedFor, capAt, baseOf, entryOf, toEntry } from './entry.ts';
 import { fill } from './filling.ts';
 import { spreads } from './grow.ts';
+import { between } from './homestead.ts';
 import { sensible } from './sense.ts';
 import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
 import type { PlaceId } from './tale.ts';
@@ -285,9 +286,9 @@ function settle(book: RegionContent): RegionPlan {
     stand(p.who, way[0]!, p.level, null, rng, { route: way, roam: 0 });
     camp++;
   });
-  const ways: Spot[][] = [];
+  const ways: Spot[][] = [], bare: Clearing[] = [];
   if (spreads(book)) fill({
-    region, book, places, taken, structures, clearings, worn, planted, hearts, lanes, ways, spawns, people: [...people.values()], complain, steady, outOfTown, freeOfWalls, levelIn, build, put: (id, at, rng) => put(id as ThingId, at, rng),
+    region, book, places, taken, structures, clearings, worn, planted, hearts, lanes, ways, bare, spawns, people: [...people.values()], complain, steady, outOfTown, freeOfWalls, levelIn, build, put: (id, at, rng) => put(id as ThingId, at, rng),
     stand: (who, at, level, area, rng, mild) => { stand(who, at, level, area, rng, mild ? { mild: true } : {}); camp++; },
   });
   // Whoever stands beside a cart track lets people pass.
@@ -306,7 +307,10 @@ function settle(book: RegionContent): RegionPlan {
     spawns[i] = { ...s, enemy, level: Math.max(baseOf([enemy]), Math.min(s.level, cap)), ...(d < OFF_ROAD_M ? { mild: true } : {}) };
   });
   const laid = sensible({ region, book, places, structures, people, things, wakes, guards, chests, hearts, lanes, stones }, ways);
-  return { region, book, places, structures: laid, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, lanes, spans, entry, complaints };
+  const all = [...laid.town, ...laid.own];
+  // Then what lies between the things: only where somebody has thought about what the places are made of.
+  if (spreads(book)) all.push(...between({ region, places, standing: [...all, ...laid.others], own: laid.own, planted, clearings, worn, lanes, ways, bare, spawns, feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests], hearts }));
+  return { region, book, places, structures: all, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, lanes, spans, entry, complaints };
 
 }
 

@@ -1,4 +1,4 @@
-import { FOOTPRINTS, HOLDS, cellKey, cellOf, clips, contHeight, contRoadDistance, contRoads, doorsToRoads, gatesInWalls, homeOf, inRoads, isHouse, onGround, onWater, planOf, regionAt, waterAt, type Drawn, type Ground, type RegionId, type Trouble } from '@frontier/shared';
+import { FOOTPRINTS, HOLDS, cellKey, cellOf, clips, contHeight, contRoadDistance, contRoads, damp, doorsToRoads, gatesInWalls, homeOf, inRoads, isHouse, onGround, onWater, planOf, regionAt, stranded, toLines, waterAt, type Drawn, type Ground, type RegionId, type Trouble } from '@frontier/shared';
 import { KIT, structureScale, type KitId } from '../kit/structures.ts';
 import { modelOf } from '../vale/sense.ts';
 import { seatOfBuilt } from './built.ts';
@@ -37,11 +37,15 @@ function drawnBuilt(b: Built, from: string): OnLand {
 /** Its own name, whatever it looks like in this country. */
 const kindOf = (b: Built): string => b.kind;
 
-/** Only what stands where somebody might be: boards count as ground for whoever walks there. */
-export const landGround: Ground = {
+/** Half a cart track: the grass grows in from both sides. */
+const LANE_HALF_M = 2.1;
+const groundOf = (region: RegionId): Ground => { const { lanes } = planOf(region)!; return { ...landGround, road: (x, z) => Math.min(contRoadDistance(x, z), lanes.length ? toLines(lanes, x, z, 14) - LANE_HALF_M : Infinity) }; };
+const landGround: Ground = {
   height: contHeight, walk: contHeight, road: contRoadDistance,
   water: (x, z) => { const w = waterAt(x, z); return w && w.kind !== 'lava' && w.depth > 0 ? w.level : null; },
 };
+/** A bar across a road is the toll itself, and boards on piles are the bridge. A wall and its posts may stand in water as deep as a man's knee. */
+const fine = (t: Trouble): boolean => (t.rule === 'road' && t.what === 'host_tollbar') || t.what === 'long_pier' || (t.rule === 'wet' && /wall|palisade|post|stakes|fence/.test(t.what) && t.much < 1.2);
 /** How far a model reaches from its middle, at size one. */
 const wide = new WeakMap<object, number>();
 const reachOfModel = (d: Drawn): number => { let r = wide.get(d.model); if (r === undefined) { r = 0; const { p } = d.model; for (let i = 0; i < p.length; i += 3) r = Math.max(r, Math.hypot(p[i]!, p[i + 2]!)); wide.set(d.model, r); } return r * Math.max(d.sx, d.sz); };
@@ -54,13 +58,13 @@ function* tiles(list: readonly OnLand[], margin: number): Iterable<{ here: Drawn
 }
 /** Everything of a country that makes no sense, rule by rule. */
 export function landTroubles(region: RegionId, list: readonly OnLand[] = landDrawn(region), rules: ReadonlySet<string> | null = null): Trouble[] {
-  const out: Trouble[] = [], on = (...r: string[]): boolean => rules === null || r.some((q) => rules.has(q));
-  const beside = list.filter((d) => contRoadDistance(d.x, d.z) < reachOfModel(d) + 1.6);
-  if (on('road', 'house')) for (const { here } of tiles(beside, 0)) out.push(...inRoads(here, landGround));
-  if (on('door')) out.push(...doorsToRoads(list, landGround));
+  const g = groundOf(region), plan = planOf(region)!, aground = (d: Drawn): boolean => (/^stilt/.test(d.kind) ? damp(d.x, d.z) : /^(rowboat|boat|boardwalk)$/.test(d.kind) && stranded(plan, d.x, d.z)), out: Trouble[] = [], on = (...r: string[]): boolean => rules === null || r.some((q) => rules.has(q));
+  const beside = list.filter((d) => g.road(d.x, d.z) < reachOfModel(d) + 1.6);
+  if (on('road', 'house')) for (const { here } of tiles(beside, 0)) out.push(...inRoads(here, g));
+  if (on('door')) out.push(...doorsToRoads(list, g));
   if (on('gate')) out.push(...gatesInWalls(list.filter((d) => contRoadDistance(d.x, d.z) < 14), contRoads()));
   if (on('clip')) for (const { here, mine } of tiles(list, 14)) out.push(...clips(here).filter(mine));
-  if (on('floats', 'sunk')) for (const { here } of tiles(list.filter((d) => !homeOf(d.b)), 0)) out.push(...onGround(here, landGround).filter((t) => t.rule !== 'floats' || !here.some((d) => d.x === t.x && d.z === t.z && (d as OnLand).foot)));
-  if (on('dry', 'deck', 'posts', 'wet')) for (const { here } of tiles(list, 0)) out.push(...onWater(here, landGround));
-  return out;
+  if (on('floats', 'sunk')) for (const { here } of tiles(list.filter((d) => !homeOf(d.b)), 0)) out.push(...onGround(here, g).filter((t) => t.rule !== 'floats' || !here.some((d) => d.x === t.x && d.z === t.z && (d as OnLand).foot)));
+  if (on('dry', 'deck', 'posts', 'wet')) for (const { here } of tiles(list, 0)) out.push(...onWater(here, g, aground));
+  return out.filter((t) => !fine(t));
 }

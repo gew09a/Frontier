@@ -37,7 +37,7 @@ const WONDERS: Readonly<Partial<Record<HeartName, Wonder>>> = {
   dry_quay: { floor: [...[-46, -36, -26, -16, -6, 4, 14, 24, 34, 44].map((x) => [x, -14, 6, 0.72] as const), ...[-40, -28, -16, -4, 8, 20, 32, 42].map((x) => [x, 0.4, 7.4, 0.02] as const)], as: { rowboat: ['barge', 1, 60], crane: ['tread_crane', 1], stone_wall: ['quay_wall', 1, 60] }, pieces: () => [['tread_crane', -40, -13, 0.1], ['lake_gate', -53, -14, E], ['drying_sail', 9, -16.6, 0.5], ['drying_sail', -22, -16, 1.2], ['chest_stack', 24, -17.4, 0.1]] },
   great_abbey: { floor: [...[23, 15, 7, -1, -9, -17].map((z) => [0, z, 5.8, 0.98] as const), [0, 33, 4.6, 0.72], [-22, 0, 7.4, 0.9], [13, 18, 5, 0.6]], pieces: () => [...both((s) => [['angel_statue', s * 5.4, 34, s * -0.5, 1.5, s + 1], ['grave_light', s * 3.6, 39.5, 0, 1]]), ['stone_sled', -20, 18.4, 0.8], ['scaffold', 10.8, -3, E]] },
   great_farm: { floor: [[0, 2, 10, 0.36], [-14, 5, 8, 0.3], [14, 2, 8, 0.3], [0, 16, 5, 0.34], [0, 24, 4, 0.3], [-30, 9, 5, 0.2], [30, 3, 5, 0.2]], gone: [[-30, 10, 3, ['haystack']], [30, 3, 3, ['haystack']]], pieces: () => [['harvest_wagon', 5.6, 13.6, 0.35], ['hay_cover', 31.4, 3.6, 0.1, 1, 0], ['hay_cover', -29.4, -17, 0, 1, 1], ['hay_cover', -30.4, 9.4, 0.05, 1, 0], ['stone_shepherd', 0, 24.6, 0, 0.8, 2]] },
-  show_ring: { floor: [[0, 0, 11.4, 0.18], [0, -16, 7, 0.3], [0, 18, 5, 0.3], ...[25, 32, 39, 46].map((z) => [0, z, 5.4, 0.3] as const), [-18, 0, 5, 0.22], [18, 0, 5, 0.22]], gone: [[-17.6, 0, 9, ['bench']], [17.6, 0, 9, ['bench']]], pieces: () => [...both((s) => [-3.75, 3.75].map((z): Piece => ['grand_stand', s * 18, z, s < 0 ? E : W, 0.7])), ['rosette_post', 0, -21, 0, 1.5, 0], ['rosette_post', -6.4, -20.4, 0.2, 1.15, 1], ['rosette_post', 6.4, -20.4, -0.2, 1.15, 2], ...both((s) => [['rosette_post', s * 8.6, 50.4, 0, 1.1, s + 1], ['topiary', s * 6.8, 17.6, s * -0.6, 1, 0]]), ['harvest_wagon', -30, 4, 0.2]] },
+  show_ring: { floor: [[0, 0, 11.4, 0.18], [0, -16, 7, 0.3], [0, 18, 5, 0.3], ...[25, 32, 39, 46].map((z) => [0, z, 5.4, 0.3] as const), [-18, 0, 5, 0.22], [18, 0, 5, 0.22]], gone: [[-17.6, 0, 9, ['bench']], [17.6, 0, 9, ['bench']]], pieces: () => [...both((s) => [-3.95, 3.95].map((z): Piece => ['grand_stand', s * 18, z, s < 0 ? E : W, 0.7])), ['rosette_post', 0, -21, 0, 1.5, 0], ['rosette_post', -6.4, -20.4, 0.2, 1.15, 1], ['rosette_post', 6.4, -20.4, -0.2, 1.15, 2], ...both((s) => [['rosette_post', s * 8.6, 50.4, 0, 1.1, s + 1], ['topiary', s * 6.8, 17.6, s * -0.6, 1, 0]]), ['harvest_wagon', -30, 4, 0.2]] },
 };
 
 const heartOf = (plan: RegionPlan, h: Heart): HeartName | undefined => plan.book.draft.areas[h.area.slice(h.area.indexOf(':') + 1)]?.heart;
@@ -58,6 +58,15 @@ export function wondersOf(plan: RegionPlan): { area: string; name: HeartName; mi
 /** What one walks on there, for whoever paints the ground. */
 export const wonderFloors = (plan: RegionPlan): { x: number; z: number; r: number; grade: number }[] => plan.hearts.flatMap((h) => { const name = heartOf(plan, h), floor = name && WONDERS[name]?.floor; if (!name || !floor) return []; const m = middleOf(h, name); return floor.map(([right, before, r, grade]) => ({ ...m.at(right, before), r, grade })); });
 
+/** What the plan has put round the middle of such a place, as it stands there in the end: some of it is something else, and some of it is gone. */
+function dressed(list: readonly Structure[], name: HeartName, middle: Spot, yaw: number): Structure[] {
+  const { as, gone } = WONDERS[name]!, c = Math.cos(yaw), s = Math.sin(yaw), near = (o: Structure): { right: number; before: number; d: number } => { const x = o.x - middle.x, z = o.z - middle.z; return { right: x * c - z * s, before: x * s + z * c, d: Math.hypot(x, z) }; };
+  if (as) for (const o of list) { const to = as[o.kind]; if (to && near(o).d < (to[2] ?? 60)) { o.kind = to[0]; o.s = to[1] ?? 1; } }
+  return gone ? list.filter((o) => { const n = near(o); return !gone.some(([x, z, r, kinds]) => kinds.includes(o.kind) && (n.right - x) ** 2 + (n.before - z) ** 2 < r * r); }) : [...list];
+}
+/** The same for whoever has to know it while the country is still being laid out (sense.ts). */
+export const asTheyWillStand = (plan: RegionPlan): Structure[] => wondersOf(plan).reduce<Structure[]>((l, w) => dressed(l, w.name, w.middle, w.yaw), [...plan.structures]);
+
 const byCell = new Map<number, Structure[]>(), settled = new WeakSet<RegionPlan>();
 /** Once the plans are there, and before anybody asks for a cell. */
 export function openWonders(plans: readonly RegionPlan[]): void {
@@ -66,9 +75,7 @@ export function openWonders(plans: readonly RegionPlan[]): void {
     for (const { name, middle, yaw, pieces } of wondersOf(plan)) {
       for (const p of pieces) { const k = cellKey(Math.floor(p.x / CELL_M), Math.floor(p.z / CELL_M)), l = byCell.get(k); if (l) l.push(p); else byCell.set(k, [p]); }
       if (settled.has(plan)) continue;
-      const { as, gone } = WONDERS[name]!, c = Math.cos(yaw), s = Math.sin(yaw), list = plan.structures as Structure[], near = (o: Structure): { right: number; before: number; d: number } => { const x = o.x - middle.x, z = o.z - middle.z; return { right: x * c - z * s, before: x * s + z * c, d: Math.hypot(x, z) }; };
-      if (as) for (const o of list) { const to = as[o.kind]; if (to && near(o).d < (to[2] ?? 60)) { o.kind = to[0]; o.s = to[1] ?? 1; } }
-      if (gone) { const left = list.filter((o) => { const n = near(o); return !gone.some(([x, z, r, kinds]) => kinds.includes(o.kind) && (n.right - x) ** 2 + (n.before - z) ** 2 < r * r); }); list.splice(0, list.length, ...left); }
+      const list = plan.structures as Structure[], left = dressed(list, name, middle, yaw); list.splice(0, list.length, ...left);
     }
     settled.add(plan);
   }

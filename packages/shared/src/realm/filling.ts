@@ -30,7 +30,7 @@ import { evenly } from './ways.ts';
  * next with what is left of a hedge or a wall beside them, and small remains in between. Then the same, thinner, for the open
  * country. Runs last, and draws its luck from its own names: nothing the author has put somewhere moves for it.
  */
-export interface Site { region: RegionId; book: RegionContent; places: Map<string, Place>; taken: Clearing[]; structures: Structure[]; clearings: Clearing[]; worn: Clearing[]; planted: Planted[]; hearts: Heart[]; lanes: readonly (readonly Spot[])[]; /** The paths that have been trodden here, for whoever has to keep them free (sense.ts). */ ways: Spot[][]; spawns: RealmSpawn[]; people: readonly Spot[]; complain(text: string): void;
+export interface Site { region: RegionId; book: RegionContent; places: Map<string, Place>; taken: Clearing[]; structures: Structure[]; clearings: Clearing[]; worn: Clearing[]; planted: Planted[]; hearts: Heart[]; lanes: readonly (readonly Spot[])[]; /** The paths that have been trodden here, for whoever has to keep them free (sense.ts). */ ways: Spot[][]; /** Turf with a picture in it, where nothing may stand. */ bare: Clearing[]; spawns: RealmSpawn[]; people: readonly Spot[]; complain(text: string): void;
   steady(x: number, z: number): boolean; outOfTown(x: number, z: number, far: number): boolean; freeOfWalls(x: number, z: number, r?: number): boolean;
   stand(who: readonly EnemyId[], at: Spot, level: number, area: PlaceId, rng: Rng, mild: boolean): void; levelIn(area: string, o: readonly [number, number] | undefined, rng: Rng): number;
   build(look: readonly Piece[], at: Spot, rng: Rng, keep: number): void; put(id: string, at: Spot, rng: Rng): void }
@@ -103,7 +103,7 @@ export function fill(o: Site): void {
   });
 
   /** Turf, and nothing that stands higher than a sheep. */
-  const bare: Clearing[] = [];
+  const { bare } = o;
   // A picture in the turf: nothing is put on it and nothing grows on it, and its lines are mown.
   for (const [name, a] of Object.entries(book.draft.areas)) {
     const at = a.figure && places.get(`${region}:${name}`)?.outline;

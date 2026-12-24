@@ -1,6 +1,6 @@
 import { FOOTPRINTS, type Structure } from '../frontier/layout.ts';
 import { belongTogether, isSoft } from './clips.ts';
-import { REACH } from './reach.ts';
+import { COVER } from './cover.ts';
 import { HOUSE_M, PART_OF, THROUGH, VERGE, isHouse } from './roads.ts';
 
 /**
@@ -26,7 +26,7 @@ const FAR_M = 3.2, HOUSE_FAR_M = 6, DEEP_M = 0.16, CELL = 12, NONE = [-0.5, 0.5,
 interface Plate { s: Structure; cx: number; cz: number; hx: number; hz: number; c: number; n: number; r: number }
 /** What it covers between ankle and rider's head, as it is drawn, as a turned box round its own middle. */
 export function plateOf(s: Structure): Plate {
-  const b = REACH[s.kind] ?? NONE, f = FOOTPRINTS[s.kind].k, kx = f === 'gate' ? 1 : s.s, kz = f === 'gate' || f === 'box' ? 1 : s.s, x0 = b[0] * kx, x1 = b[1] * kx, z0 = b[2] * kz, z1 = b[3] * kz, c = Math.cos(s.yaw), n = Math.sin(s.yaw), u = (x0 + x1) / 2, v = (z0 + z1) / 2, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2;
+  const b = COVER[s.kind] ?? NONE, f = FOOTPRINTS[s.kind].k, kx = f === 'gate' ? 1 : s.s, kz = f === 'gate' || f === 'box' ? 1 : s.s, x0 = b[0] * kx, x1 = b[1] * kx, z0 = b[2] * kz, z1 = b[3] * kz, c = Math.cos(s.yaw), n = Math.sin(s.yaw), u = (x0 + x1) / 2, v = (z0 + z1) / 2, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2;
   return { s, cx: s.x + u * c + v * n, cz: s.z - u * n + v * c, hx, hz, c, n, r: Math.hypot(hx, hz) };
 }
 /** By how much one has to push `a` out of `b`, and which way; null when they do not touch. */

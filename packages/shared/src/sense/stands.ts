@@ -23,7 +23,7 @@ export function onGround(list: readonly Drawn[], g: Ground): Trouble[] {
     if (gap > HANG && n > 0) out.push({ rule: 'floats', what: d.kind, x: d.x, z: d.z, much: gap, say: `hangs ${gap.toFixed(2)} m over the ground at ${gx.toFixed(1)}, ${gz.toFixed(1)}` });
     const s = Math.sin(d.yaw), c = Math.cos(d.yaw), tall = e.y1 - d.y, spots: [number, number][] = [];
     if (isHouse(d.kind) && d.solid) { for (const u of [-1.2, 0, 1.2]) spots.push([d.x + u * c + (d.solid[1] + 0.4) * s, d.z - u * s + (d.solid[1] + 0.4) * c]); } else if (/bench|table|market|stall|desk|board|post|well|fountain|lamp|statue|brazier|campfire|barrels|crates|cart|wagon|tent|rack|kettle|heap/.test(d.kind)) spots.push([d.x, d.z]);
-    for (const [x, z] of spots) deep = Math.max(deep, g.height(x, z) - d.y);
+    for (const [x, z] of spots) { const dx = x - d.x, dz = z - d.z; deep = Math.max(deep, g.height(x, z) - d.y - (dx * c - dz * s) * (d.right ?? 0) - (dx * s + dz * c) * (d.front ?? 0)); }
     const most = isHouse(d.kind) ? SUNK + 0.1 : Math.min(SUNK, Math.max(0.12, tall * 0.25)); if (deep > most) out.push({ rule: 'sunk', what: d.kind, x: d.x, z: d.z, much: deep, say: `${deep.toFixed(2)} m of it are under the ground, of ${tall.toFixed(1)}` });
   }
   return out;
