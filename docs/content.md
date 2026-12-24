@@ -116,6 +116,10 @@ What makes one place different from the next is said by three more words of an a
 - `landmarks`: tall grounds (`mill`, `broch`, `beacon`, `chapel_ruin`), each put up where the longest piece of road sees nothing one could steer by. `npx tsx scripts/realm/landmarks.ts <region> --list` says from how many stops of the road one sees something tall; over 90 % is good.
 - `calm`: so many of a hundred packs that would attack let people pass instead, on top of those that do so everywhere. For countries where one is pulled more than four times a minute.
 
+`lanes` (beside `wild`) are cart tracks between two hubs that no road of the land joins: `[{ from: 'wethercross', to: 'staithe' }]`. The land itself is frozen; the way is looked for (`lanes.ts`) from gate to gate, round water, holds and steep ground, trodden, kept free, and drawn on the map. Nobody stands within 9 m of it, and nobody attacks who stands within 24 m.
+
+Two groups that attack keep 24 m apart where one of them is a camp or more than one: of two such neighbours the lesser becomes a single one who lets people pass (`ONE_FIGHT` in `cell.ts`). And whoever is five levels stronger than a neighbouring country's place lets people pass within 70 m of it (`borders.ts`).
+
 `entry` (beside `wild`) names the way newcomers take: `[{ from: 'milestone', to: 'wethercross' }]`, from a hub of your own or from the neighbour whose road comes in, to the first houses. Within 120 m of it nobody is stronger than the country begins, within 240 m one level more at most, and nobody attacks who stands within 24 m of the way itself. Camps whose people begin stronger than that are given to somebody weaker from the same area; who has a name keeps their strength. So does, from 120 m on, any kind that a tale sends people to this very area for, and it lets everybody pass. `npx tsx scripts/realm/entries.ts [region]` says who stands there; open.test.ts holds it for every country.
 
 ### Camps, named foes, rare ones, patrols
