@@ -293,6 +293,10 @@ export const SKERROW = region({
 | `ground.ts`, `outline.ts`, `ways.ts` | questions to the land: sites, wishes, outlines, roads |
 | `hubs.ts`, `camps.ts` | layouts |
 | `grow.ts`, `grounds.ts`, `filling.ts`, `remains.ts`, `landmarks.ts` | larger places: how far an area spreads, what it is made of, how that is laid and joined by tracks, small remains, what is tall and from where one sees it |
+| `homestead.ts` | what lies between the things: crofts behind hurdles, wood at the wall, orchards at barns, brambles in ruins, a trodden path to each door |
+| `arrivals.ts` | the first 200 m of a country behind each border, and of the open country before each town: what marks the border (`MANNERS`), and what stands along the road from there. `scripts/sense/arrivals.ts --list` says what a traveller meets, and where a road is bare |
+| `sense.ts` | common sense, last of all: nothing in a road, a track or anything else, boats on water, rivers that come out of something, nothing on a slope that would not bear it. How much room a kind takes is measured (`scripts/sense/cover.ts`, again whenever a model has grown); `scripts/sense/land.ts --list [country] [rule]` looks at what is drawn and says what is wrong where |
+| `quiet.ts` | the room along roads that enemies keep out of |
 | `open.ts` | the second layer of enemies: an even grid of 38 m over all ground, for every spot that has nobody within 21 m. Its camps are numbered from `OPEN_CAMPS` on |
 | `plan.ts` | a region put on the land, once, always the same |
 | `bake.ts` | the same written down; believed only while land and draft still say what they said then. `PLAN_VERSION` goes up when a layout rule changes, `GROUNDS_VERSION` when growing, grounds, tracks or landmarks do. The finds are part of the key: bake and `scripts/finds/lay.ts` take turns until neither changes anything, usually twice (the second run must change nothing, and no find may be lost), `scripts/war/ways.ts` |

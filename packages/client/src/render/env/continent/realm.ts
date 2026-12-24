@@ -15,9 +15,6 @@ import type { Yard } from './ways.ts';
  */
 const none: readonly Built[] = [];
 
-/** These lie on a slope as it is. Everything else stands upright on the lowest ground under it. */
-const FOLLOWS: ReadonlySet<StructureKind> = new Set(['field', 'garden', 'fence', 'hedge', 'low_wall', 'iron_fence', 'spike_wall', 'thorn_wall', 'barricade']);
-const STEEPEST = 0.55;
 /** What this country has put in the middle of its towns. Where nobody has thought of anything it is the founder. */
 const MARKS: Readonly<Partial<Record<RegionId, KitId>>> = { hollowdown: 'mark_sheep', sallowfen: 'mark_door', elderwood: 'mark_stump', skerrow: 'mark_gannet', dawnreach: 'mark_bell', highmarch: 'mark_step', amberveldt: 'mark_horse', jadewater: 'mark_carp', sunscar: 'mark_scales', frostmere: 'mark_hearth', gloamwood: 'mark_candle', palewaste: 'mark_ladle', cinderlands: 'mark_jug', stormcrown: 'mark_anvil', wyrmspine: 'mark_whelp', riven: 'mark_half' };
 /** Houses in a town that stay shut: a level floor above all of the ground under it, a footing below, steps where the door has ended up above the street. */
@@ -37,10 +34,7 @@ function drawn(s: Structure, style: StyleId): Built {
   const h = homeOf(s), shell = h ? OPENED[s.kind]?.[0] : undefined, own = styledId((shell ?? s.kind) as StructureKind, style) as KitId, look = own in KIT ? own : shell;
   if (h && look) return { ...s, look, home: h, style };
   const as = look && look !== s.kind ? { ...s, look } : s;
-  if (!FOLLOWS.has(s.kind)) return as;
-  const c = Math.cos(s.yaw), n = Math.sin(s.yaw), wide = s.kind === 'field' ? 4 * s.s : 1.6 * s.s, deep = s.kind === 'field' ? 3.4 * s.s : 0, at = (r: number, b: number): number => contHeight(s.x + r * c + b * n, s.z - r * n + b * c), cut = (v: number): number => Math.max(-STEEPEST, Math.min(STEEPEST, v));
-  const lean = cut((at(wide, 0) - at(-wide, 0)) / (2 * wide)), tilt = deep ? cut((at(0, deep) - at(0, -deep)) / (2 * deep)) : 0;
-  return { ...as, ...(s.kind === 'field' ? { look: 'grain' as const } : {}), y: at(0, 0) - 0.04, lean, tilt };
+  return s.kind === 'field' ? { ...as, look: 'grain' } : as;
 }
 
 /** Under a floor nothing grows, and round a house that people live in not much. */
@@ -89,7 +83,7 @@ const sloped = (s: Structure): Pick<Built, 'y' | 'lean' | 'tilt'> => { const c =
 const MAZE = 2.1;
 function tall(s: Structure, style: StyleId): Built[] {
   const b = drawn(s, style);
-  return s.kind === 'hedge' && s.s >= MAZE ? [b, { ...b, seed: s.seed + 1, y: (b.y ?? 0) + 0.92 }] : [b];
+  return s.kind === 'hedge' && s.s >= MAZE ? [b, { ...b, seed: s.seed + 1, lift: 0.92 }] : [b];
 }
 
 /** And round what stands between the houses: nobody grows daisies among the cabbages, and under an arch it is always bare. */

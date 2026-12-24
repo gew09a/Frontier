@@ -34,6 +34,15 @@ export function wondersOf(plan: RegionPlan): { area: string; name: string; middl
 /** What one walks on there, for whoever paints the ground. */
 export const wonderFloors = (plan: RegionPlan): { x: number; z: number; r: number; grade: number }[] => plan.hearts.flatMap((h) => { const name = heartOf(plan, h), floor = name && WONDERS[name]?.floor; if (!name || !floor) return []; const m = middleOf(h, name); return floor.map(([right, before, r, grade]) => ({ ...m.at(right, before), r, grade })); });
 
+/** What the plan has put round the middle of such a place, as it stands there in the end: some of it is something else, and some of it is gone. */
+function dressed(list: readonly Structure[], name: string, middle: Spot, yaw: number): Structure[] {
+  const { as, gone } = WONDERS[name]!, c = Math.cos(yaw), s = Math.sin(yaw), near = (o: Structure): { right: number; before: number; d: number } => { const x = o.x - middle.x, z = o.z - middle.z; return { right: x * c - z * s, before: x * s + z * c, d: Math.hypot(x, z) }; };
+  if (as) for (const o of list) { const to = as[o.kind]; if (to && near(o).d < (to[2] ?? 60)) { o.kind = to[0]; if (to[1] !== undefined) o.s = to[1]; } }
+  return gone ? list.filter((o) => { const n = near(o); return !gone.some(([x, z, r, kinds]) => kinds.includes(o.kind) && (n.right - x) ** 2 + (n.before - z) ** 2 < r * r); }) : [...list];
+}
+/** The same for whoever has to know it while the country is still being laid out (sense.ts). */
+export const asTheyWillStand = (plan: RegionPlan): Structure[] => wondersOf(plan).reduce<Structure[]>((l, w) => dressed(l, w.name, w.middle, w.yaw), [...plan.structures]);
+
 const byCell = new Map<number, Structure[]>(), settled = new WeakSet<RegionPlan>();
 /** Once the plans are there, and before anybody asks for a cell. */
 export function openWonders(plans: readonly RegionPlan[]): void {
@@ -42,9 +51,7 @@ export function openWonders(plans: readonly RegionPlan[]): void {
     for (const { name, middle, yaw, pieces } of wondersOf(plan)) {
       for (const p of pieces) { const k = cellKey(Math.floor(p.x / CELL_M), Math.floor(p.z / CELL_M)), l = byCell.get(k); if (l) l.push(p); else byCell.set(k, [p]); }
       if (settled.has(plan)) continue;
-      const { as, gone } = WONDERS[name]!, c = Math.cos(yaw), s = Math.sin(yaw), list = plan.structures as Structure[], near = (o: Structure): { right: number; before: number; d: number } => { const x = o.x - middle.x, z = o.z - middle.z; return { right: x * c - z * s, before: x * s + z * c, d: Math.hypot(x, z) }; };
-      if (as) for (const o of list) { const to = as[o.kind]; if (to && near(o).d < (to[2] ?? 60)) { o.kind = to[0]; if (to[1] !== undefined) o.s = to[1]; } }
-      if (gone) { const left = list.filter((o) => { const n = near(o); return !gone.some(([x, z, r, kinds]) => kinds.includes(o.kind) && (n.right - x) ** 2 + (n.before - z) ** 2 < r * r); }); list.splice(0, list.length, ...left); }
+      const list = plan.structures as Structure[], left = dressed(list, name, middle, yaw); list.splice(0, list.length, ...left);
     }
     settled.add(plan);
   }

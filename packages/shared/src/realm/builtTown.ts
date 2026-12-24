@@ -8,7 +8,7 @@ import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import { halvesOf } from '../town/furnish.ts';
 import { onFloor, roomOf as insideOf } from '../vale/rooms.ts';
 import { ELSEWHERE } from '../town/plots.ts';
-import { Grid, beyond, within } from '../town/shape.ts';
+import { Grid, beyond, toRim, within } from '../town/shape.ts';
 import { surfaceOf, type Surface } from '../town/surface.ts';
 import type { Boundary, Placed, Steps, Town, TownInput, TownLand, TownStage } from '../town/types.ts';
 import type { HubDraft } from './draft.ts';
@@ -96,6 +96,12 @@ export function builtOver(x: number, z: number): boolean {
   const l = near.get(keyOf(x, z)); if (!l) return false;
   for (const h of l) { const t = townOf(h)!; if (surfaceIn(h)!.worn(x, z) < 0.7 || surfaceIn(h)!.field(x, z) < 0.4 || (t.market && within(t.market.rim, x, z)) || t.plots.some((p) => Math.abs(p.x - x) < 40 && Math.abs(p.z - z) < 40 && within(p.quad, x, z))) return true; }
   return false;
+}
+
+/** Asked of a country that is still being laid out: does this, or anything within `r` metres of it, belong to a plot, a street or a strip of corn of one of these towns? What lies between towns keeps off. */
+export function tilledIn(hubs: readonly HubPlan[]): (x: number, z: number, r: number) => boolean {
+  const all = hubs.flatMap((h) => { const t = townOf(h); return t ? [{ t, x: h.square.x, z: h.square.z, far: Math.max(h.far ?? 0, h.r) + 14 }] : []; });
+  return (x, z, r) => all.some(({ t, x: tx, z: tz, far }) => Math.hypot(tx - x, tz - z) < far + r && (t.plots.some((q) => Math.abs(q.x - x) < 60 && Math.abs(q.z - z) < 60 && toRim(q.quad, { x, z }) < r + 0.8) || t.strips.some((q) => q.points.some((c) => Math.hypot(c.x - x, c.z - z) < q.half + r + 0.8)) || t.streets.some((q) => q.line.near({ x, z }).d < q.half + q.more + r + 0.6)));
 }
 
 /** What people put up first, by stage, where nobody has said anything else. */

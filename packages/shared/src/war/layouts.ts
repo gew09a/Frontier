@@ -1,6 +1,8 @@
 import { biomeAt, contHeight, contRoadDistance } from '../continent/index.ts';
 import { FOOTPRINTS, type Structure, type StructureKind } from '../frontier/layout.ts';
+import { beyondBox } from '../realm/boxes.ts';
 import { depthAt, type Spot } from '../realm/ground.ts';
+import { covers, tidy } from '../sense/tidy.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import { TIMBER, WOODED, cornersOf, facing, fell, paper, wallRound, type Gate } from './layoutGround.ts';
 import { approach, burntFarm, banners, cages, captain, clutter, hearth, near, squad, tents, tread, type HoldPlace, type Sheet } from './layoutParts.ts';
@@ -126,7 +128,7 @@ export function holdLayout(place: HoldPlace, owner: 'host' | 'free', strength: n
   (PLANS[def.kind] ?? stronghold)(s);
   // Nothing after this line may touch `rng`: the place is the same whoever has it.
   const luck = mulberry32(hashString(`after:${def.id}`)), free = owner === 'free', structures: Structure[] = [];
-  for (const q of s.p.out) {
+  for (const q of orderly(s)) {
     const l = luck();
     if (free) { const a = AFTER[q.kind]; const to = a ? (l < a[1] ? a[0] : a[2]) : q.kind; if (to) structures.push(to === q.kind ? (q.kind === 'host_wall' && q.seed % 8 === 0 ? { ...q, seed: q.seed + 3 } : q) : { ...q, kind: to, s: to === 'host_gatehouse_free' || to === 'host_bastion_cold' ? q.s : 1 }); }
     else { const a = strength < 1 ? PATCHED[q.kind] : undefined; structures.push(a && l < a[1] ? { ...q, kind: a[0], s: 1 } : q); }
@@ -151,6 +153,12 @@ export function holdLayout(place: HoldPlace, owner: 'host' | 'free', strength: n
   if (kept.size > 90) kept.delete(kept.keys().next().value!);
   kept.set(key, out);
   return out;
+}
+/** What nobody has nailed down in a hold: it steps out of the road and out of what it was thrown against (sense/tidy.ts). Walls, towers, gates and halls stay. */
+const LOOSE = /^(felled|haystack|log_pile|crates|barrels|host_(pots|dump|wagon|rack|tent|stakes|pavilion|scaffold|slag|crane|cage|kiln|barracks|forge|pit)|bone_pile|gravestone|cart|rubble|ore_cart|pelt_rack|fish_rack|weapon_rack|barricade|scaffold|burnt_house)$/;
+function orderly(s: Sheet): Structure[] {
+  const feet = [...s.spawns, ...s.things, ...s.prisoners, ...s.hands];
+  return tidy(s.p.out, { others: [], road: contRoadDistance, stays: (q) => !LOOSE.test(q.kind), room: (q) => depthAt(q.x, q.z) < 0.4 && !feet.some((f) => Math.abs(f.x - q.x) < 9 && Math.abs(f.z - q.z) < 9 && covers(q, f.x, f.z, 0.6)) && !s.p.lanes.some((l) => beyondBox(l, q.x, q.z) < 0.4) });
 }
 /** Wood, or no wood: decides whether there is anything to cut. */
 export const wooded = (x: number, z: number): boolean => WOODED.has(biomeAt(x, z));
