@@ -201,6 +201,8 @@ export interface TaleDraft {
   after?: readonly string[];
   /** Said when they ask, while it is under way, and when it is done. */
   text: string; wait: string; done: string;
+  /** Called after one who has said yes, and after one who has handed it in: one sentence or two, for the way (server world/vale/calls.ts). */
+  calls?: string; cheers?: string;
   /** What is to be done. A list of lists: one stage after the other. */
   goals: readonly GoalDraft[] | readonly (readonly GoalDraft[])[];
   pay?: PayDraft;

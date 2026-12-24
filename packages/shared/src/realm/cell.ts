@@ -10,7 +10,7 @@ import type { PersonId } from '../vale/people.ts';
 import type { Pack, RegionContent } from './author.ts';
 import { BOOKS } from './books.ts';
 import { outOf } from './boxes.ts';
-import { OFF_ROAD_M, baseOf, weakest } from './entry.ts';
+import { NEAR_M, OFF_ROAD_M, WIDE_M, askedFor, baseOf, weakest } from './entry.ts';
 import { dry, fits, landKey, surveyOf, type Spot } from './ground.ts';
 import type { Door } from './hubs.ts';
 import { grazes, openIn } from './open.ts';
@@ -168,14 +168,14 @@ function whoAt(gx: number, gz: number): Standing | null {
   for (const f of findsNear(p.x, p.z, 26)) { const k = FIND_KINDS[f.kind], d = Math.hypot(f.x - p.x, f.z - p.z); if (d < (k.calm || k.guards || f.kind === 'beast' ? 25 : 9)) return null; }
   const { cap, d: way, shut } = wayIn(plan, p.x, p.z);
   if (shut) return null;
-  const fit = packs.filter((k) => (!k.want || fits(k.want, p.x, p.z) > 0.3) && baseOf(k.who) <= cap);
+  const fit = packs.filter((k) => (!k.want || fits(k.want, p.x, p.z) > 0.3) && (baseOf(k.who) <= cap || (way >= NEAR_M + WIDE_M && askedFor(plan.book, area?.row.id, k.who))));
   let roll = luck(gx, gz, 4) * fit.reduce((s, k) => s + k.share, 0);
   const who = fit.find((k) => (roll -= k.share) <= 0);
   if (!who) return null;
   const level = Math.min(cap, levelAt(plan, area, p.x, p.z, luck(gx, gz, 5), who.levels));
   // Nobody is met before their time: a kind that begins at level nine is never eight.
   // Whoever only wants to pass is chased by those who live off others, and by packs of them: hardly by a ram, and by every second loner.
-  const mild = way < OFF_ROAD_M || luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : calmer(plan.book, who.who.length === 1 ? 0.55 : 0.27));
+  const mild = way < OFF_ROAD_M || baseOf(who.who) > cap || luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : calmer(plan.book, who.who.length === 1 ? 0.55 : 0.27));
   return { ...p, mild, who, level: Math.max(level, ...who.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
 }
 /** Two groups closer than this would become one fight. */

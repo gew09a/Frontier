@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { resolveAbility, TREES, fillTree, moved, talentPoints, type ClassId, type TreeId } from '@frontier/shared';
-import { join, startServer, type Player } from './headless.ts';
+import { join, startServers, type Player, type TestServer } from './headless.ts';
 
 /**
  * Talents against the real server: what the client shows before the answer is what the server does.
@@ -113,13 +113,17 @@ const PLAYS: readonly (readonly [string, ClassId, TreeId, Play])[] = [
   }],
 ];
 
+const RUNS = [0, 140].flatMap((rtt) => PLAYS.map(([name, c, tree, play]) => [name, rtt, c, tree, play] as const));
 describe('talents, client and server', () => {
-  it.concurrent.each([0, 140].flatMap((rtt) => PLAYS.map(([name, c, tree, play]) => [name, rtt, c, tree, play] as const)))('%s (%d ms)', async (_name, rtt, classId, tree, play) => {
-    const server = await startServer(rtt, rtt > 0 ? 6 : 0), p = await join(server, classId, `Try ${classId}`);
+  let servers: Map<string, TestServer>;
+  beforeAll(async () => { servers = await startServers(RUNS.map(([name, rtt]) => ({ key: `${name}|${rtt}`, simLatencyMs: rtt, simJitterMs: rtt > 0 ? 6 : 0 }))); }, 120_000);
+  afterAll(async () => { for (const s of servers.values()) await s.close(); });
+  it.concurrent.each(RUNS)('%s (%d ms)', async (name, rtt, classId, tree, play) => {
+    const p = await join(servers.get(`${name}|${rtt}`)!, classId, `Try ${classId}`);
     try {
       await begin(p, tree, rtt);
       await play(p, rtt);
       agreed(p);
-    } catch (err) { throw new Error(`${err instanceof Error ? err.message : String(err)}\n${p.wire.slice(-16).join('\n')}`, { cause: err }); } finally { p.close(); await server.close(); }
+    } catch (err) { throw new Error(`${err instanceof Error ? err.message : String(err)}\n${p.wire.slice(-16).join('\n')}`, { cause: err }); } finally { p.close(); }
   }, 60_000);
 });

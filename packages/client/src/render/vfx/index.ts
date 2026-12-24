@@ -262,6 +262,7 @@ export const createVfx: CreateModule = (ctx) => {
     bus.on('consume', (ev) => followed(consumeSeq(ev.good), ev.id)),
     bus.on('learned', () => { if (state.me) followed(LEARNED, state.me.id); }),
     bus.on('discovered', () => { if (state.me) at(DISCOVERED, place.under(state.me.id)); }),
+    bus.on('nook', () => { if (state.me) at(DISCOVERED, place.under(state.me.id)); }),
     bus.on('local:footstep', (ev) => {
       const e = place.entity(ev.id);
       // The Silkmother is as big, but eight legs carry her: no single step weighs anything.

@@ -44,10 +44,21 @@ export function lowestOf(book: RegionContent): number {
   return l;
 }
 /** A group stands a few metres to each side of its middle, and steps aside from walls. */
-const WIDE_M = 8;
+export const WIDE_M = 8;
 /** How strong somebody may be at most who stands this far from the way in. */
 export const capAt = (book: RegionContent, d: number): number => (d < NEAR_M + WIDE_M ? lowestOf(book) : d < RING_M + WIDE_M ? lowestOf(book) + 1 : Infinity);
 export const baseOf = (who: readonly EnemyId[]): number => Math.max(...who.map((id) => ENEMIES[id]?.level ?? 0));
+
+const asked = new WeakMap<RegionContent, ReadonlySet<string>>();
+/**
+ * Whether a tale of this country sends people to this area for this very kind. Then some of it stays in the outer ring, however strong it is
+ * from birth, and lets everybody pass: a quest nobody can finish is worse than a strong elk that looks the other way.
+ */
+export function askedFor(book: RegionContent, area: string | null | undefined, who: readonly EnemyId[]): boolean {
+  let l = asked.get(book);
+  if (!l) asked.set(book, l = new Set(book.tales.flatMap((v) => v.goals.flatMap((g) => (g.t === 'kill' || g.t === 'useOn' ? g.enemies : g.t === 'collect' ? g.from : []).map((id) => `${'area' in g ? g.area : ''} ${id}`)))));
+  return !!area && who.some((id) => l.has(`${area} ${id}`));
+}
 
 /** The same for all ways in there are: at a border the neighbour's newcomers come past as well. Where everybody at home is stronger than they are, nobody may stand there at all. */
 export function weakest(own: RegionContent, all: readonly { book: RegionContent; entry: readonly Spot[] }[], x: number, z: number): { cap: number; d: number; shut: boolean } {

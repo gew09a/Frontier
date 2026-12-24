@@ -1,4 +1,4 @@
-import { FINDS, setOf, ABILITIES, abilitiesForClass, CLASSES, DUNGEONS, FIRST_TALENT_LEVEL, PLACES, type NodeId, type PlaceId } from '@frontier/shared';
+import { FINDS, NOOKS, setOf, ABILITIES, abilitiesForClass, CLASSES, DUNGEONS, FIRST_TALENT_LEVEL, PLACES, type NodeId, type PlaceId } from '@frontier/shared';
 import { tallyOf } from '../logic/finds.ts';
 import type { ActionId } from '../../input/bindings.ts';
 import { animate, div, h, shownOf, textOf } from '../dom.ts';
@@ -119,6 +119,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
   /** The experience for it comes in the same breath, before or after. */
   let found: { name: string; what: string; at: number } | null = null, gained = 0, gainedAt = -1e9;
   ui.on('discovered', (ev) => { found = { name: PLACES[ev.area].name, what: 'Discovered', at: performance.now() }; });
+  ui.on('nook', (ev) => { const n = NOOKS.find((o) => o.id === ev.id); if (n) found = { name: n.title, what: n.line, at: performance.now() }; });
   ui.on('found', (ev) => {
     const f = FINDS[ev.id], set = f && setOf(f);
     if (!f || ev.how === 'done') return;

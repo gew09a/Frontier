@@ -5,7 +5,7 @@ import { lessonRows } from '../logic/lessons.ts';
 import { junkOf } from '../logic/money.ts';
 import { countText, isErrand, openLine, taleStatus, type TaleStatus } from '../logic/tales.ts';
 import { waitText } from '../logic/quests.ts';
-import { canAct, favourite, firstPage, goOn, paragraphs, SERVICE_TEXT, talkRows, type TalkRow } from '../logic/talk.ts';
+import { canAct, favourite, firstPage, goOn, hasHall, paragraphs, SERVICE_TEXT, talkRows, type TalkRow } from '../logic/talk.ts';
 import { coinRow } from '../parts/coins.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -127,25 +127,36 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     const offered = taleGifts(d, c), goods = Object.entries(d.rewards.goods ?? {});
     if (giftOf !== d.id) { giftOf = d.id; gift = bestOf(offered); }
     if (offered.length || goods.length) {
-      if (offered.length > 1) div('talk__choose', scroll, s === 'ready' ? 'Choose one' : 'One of these, when it is done');
+      const pick = s === 'ready' && offered.length > 1;
+      if (offered.length > 1) div('talk__choose', scroll, pick ? 'Choose one' : 'One of these, when it is done');
       const gifts = div('talk__gifts', scroll), boxes: HTMLElement[] = [];
-      const choose = (n: number): void => { gift = n; figure.wear(offered[n] ?? null); boxes.forEach((b, i) => { b.classList.toggle('is-chosen', i === n); b.setAttribute('aria-checked', String(i === n)); }); };
+      // The things side by side, and below them the one I am looking at: on me, and what it changes.
+      const look = offered.length && (s === 'ready' || offered.length === 1) ? div('talk__look', scroll) : null, words = look ? div('talk__words', look) : null;
+      const choose = (n: number): void => {
+        const gear = offered[n]!;
+        gift = n;
+        boxes.forEach((b, i) => { b.classList.toggle('is-chosen', pick && i === n); if (pick) b.setAttribute('aria-checked', String(i === n)); });
+        if (!words) return;
+        words.replaceChildren();
+        words.dataset.rarity = gear.rarity;
+        div('loot__name', words, gear.name);
+        drawDiff(div('', words), ui, gear);
+        if (s === 'ready') figure.wear(gear);
+      };
       offered.forEach((gear, n) => {
-        const pick = s === 'ready' && offered.length > 1, box = div(`talk__gear ${pick ? 'talk__gear--pick' : ''}`, gifts);
-        box.dataset.rarity = gear.rarity;
+        const box = div(`talk__gear ${pick ? 'talk__gear--pick' : ''}`, gifts);
         createItemCell(ui, box, null, 'right', () => '').set(gear);
-        const t = div('', box);
-        div('loot__name', t, gear.name);
-        drawDiff(div('', t), ui, gear);
         boxes.push(box);
         if (!pick) return;
         box.setAttribute('role', 'radio');
+        box.setAttribute('aria-label', gear.name);
         div('keycap', box, String(n + 1));
         box.addEventListener('click', () => choose(n));
       });
-      if (s === 'ready' && offered.length > 1) { gifts.setAttribute('role', 'radiogroup'); choose(gift); }
-      if (offered.length) { figure.wear(offered[gift] ?? offered[0]!); gifts.before(figure.el); gifts.classList.add('has-figure'); }
       for (const [id, n] of goods) if (GOODS[id]) createGoodCell(ui, gifts, 'right', () => '').set(GOODS[id], n);
+      if (pick) gifts.setAttribute('role', 'radiogroup');
+      if (look) { if (s === 'ready') look.prepend(figure.el); else look.prepend(boxes[0]!); }
+      if (offered.length) choose(gift < offered.length ? gift : 0);
     }
 
     const { button, say } = pageFoot(page, waiting !== null), count = mine ? countText(openLine(mine, d)) : '';
@@ -193,7 +204,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
       if (next === 'bye') { ui.windows.toggle('talk', false); return; }
       open = next.page;
     }
-    hallBehind = firstPage(all) === null;
+    hallBehind = hasHall(all);
     chosen = favourite(all);
     draw();
   };
@@ -209,7 +220,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     says.replaceChildren(...paragraphs(ev.text).map((t) => div('', null, t)));
     if (again && waiting) { answered(); return; }
     const all = rows();
-    hallBehind = firstPage(all) === null;
+    hallBehind = hasHall(all);
     if (!again) { waiting = null; open = firstPage(all); shownPage = ''; chosen = favourite(all); ui.windows.toggle('talk', true); }
     draw();
   });
