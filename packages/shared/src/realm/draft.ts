@@ -3,6 +3,7 @@ import type { StructureKind } from '../frontier/layout.ts';
 import type { GoodDef } from '../data/goods.ts';
 import type { Rarity } from '../data/items.ts';
 import type { ClassId, EnemyAbilityDef, School } from '../data/types.ts';
+import type { GroundWish } from './grounds.ts';
 import type { RewardSlot } from './rewards.ts';
 
 /**
@@ -68,6 +69,8 @@ export interface AreaDraft {
   packs?: readonly PackDraft[];
   /** Metres between two groups. 40 if left out; 34 is as crowded as Briarvale. */
   every?: number;
+  /** What the place is made of besides its camps (grounds.ts), most important first: `['farm*3', 'hedge_lane']`. */
+  grounds?: readonly GroundWish[];
 }
 export interface CampDraft {
   area: string;
@@ -214,7 +217,7 @@ export interface RegionDraft {
   hubs: Readonly<Record<string, HubDraft>>;
   areas: Readonly<Record<string, AreaDraft>>;
   /** Between the areas. Level and number follow from what lies near. */
-  wild: { packs: readonly PackDraft[]; every?: number };
+  wild: { packs: readonly PackDraft[]; every?: number; /** What stands between the places, thinly: most of it in sight of a road. */ grounds?: readonly GroundWish[] };
   camps?: readonly CampDraft[];
   named?: readonly NamedDraft[];
   patrols?: readonly PatrolDraft[];

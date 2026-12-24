@@ -17,6 +17,7 @@ export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
     for (const l of p.hub.lanes) yield { ...l, grade: town ? 0.7 : 0.34 };
     for (const d of p.hub.doors.values()) yield { x: d.x, z: d.z, r: 3.4, grade: town ? 0.5 : 0.34 };
   }
+  for (const w of plan.worn) yield { ...w, grade: 0.34 };
 }
 
 /** Shows it until the returned function is called. */

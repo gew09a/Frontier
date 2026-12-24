@@ -11,7 +11,7 @@ import { BOOKS } from './books.ts';
 import { dry, fits, landKey, surveyOf, type Spot } from './ground.ts';
 import type { Door } from './hubs.ts';
 import { grazes, openIn } from './open.ts';
-import { reachIn } from './outline.ts';
+import { farthest, reachIn } from './outline.ts';
 import { cellKey, cellOf, planOf, type Clearing, type Place, type PlacedThing, type RealmSpawn, type RegionPlan, type SafeSpot } from './plan.ts';
 
 /**
@@ -114,7 +114,7 @@ const areasOf = (p: RegionPlan): readonly Place[] => { let l = levelled.get(p); 
 /** The area whose ground this is, the one it lies deepest in. */
 export function placeIn(plan: RegionPlan, x: number, z: number): Place | null {
   let best: Place | null = null, d = 1;
-  for (const p of plan.places.values()) { if (Math.abs(x - p.outline.x) > p.outline.r * 2 || Math.abs(z - p.outline.z) > p.outline.r * 2) continue; const r = reachIn(p.outline, x, z); if (r < d) { d = r; best = p; } }
+  for (const p of plan.places.values()) { const far = farthest(p.outline); if (Math.abs(x - p.outline.x) > far || Math.abs(z - p.outline.z) > far) continue; const r = reachIn(p.outline, x, z); if (r < d) { d = r; best = p; } }
   return best;
 }
 
@@ -151,7 +151,7 @@ function whoAt(gx: number, gz: number): Standing | null {
   const level = levelAt(plan, area, p.x, p.z, luck(gx, gz, 5), who.levels);
   // Nobody is met before their time: a kind that begins at level nine is never eight.
   // Whoever only wants to pass is chased by those who live off others, and by packs of them: hardly by a ram, and by every second loner.
-  const mild = luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : who.who.length === 1 ? 0.5 : 0.15);
+  const mild = luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : who.who.length === 1 ? 0.55 : 0.27);
   return { ...p, mild, who, level: Math.max(level, ...who.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
 }
 /** Two groups closer than this would become one fight. */

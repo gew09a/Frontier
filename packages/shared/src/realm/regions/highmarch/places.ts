@@ -27,78 +27,97 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   home_grass: {
     name: 'The Home Grass', blurb: 'The best grazing in the Highmarch, and nine cows who have seen all of it, from both sides.', levels: [20, 21], at: by('landmark#4', { want: 'flat', within: 60 }), r: 185, every: 38,
     packs: [{ who: ['hill_ram'], share: 3 }, { who: ['tolm_raider', 'tolm_raider'], share: 3 }, { who: ['tolm_raider', 'tolm_slinger'], share: 3 }, { who: ['scree_wolf', 'scree_wolf'], share: 2 }],
+    grounds: ['sheepfold*3', 'wall_run*2', 'farm', 'clan_camp', 'fields'],
   },
   broken_broch: {
     name: 'The Broken Broch', blurb: 'The Tolm broke it. In Galehold you will hear that the Varrick did. It is worth a point.', levels: [20, 21], at: by('ruin#1', { want: 'flat', within: 50 }), r: 180, every: 39,
     packs: [{ who: ['scree_wolf', 'scree_wolf'], share: 3 }, { who: ['roof_crow', 'roof_crow'], share: 3 }, { who: ['hill_ram'], share: 2 }, { who: ['tolm_raider'], share: 1 }],
+    grounds: ['broch*2', 'burnt_farm', 'wall_run*2', 'battle', 'cairns'],
   },
   tollgate_tower: {
     name: 'Tollgate Tower', blurb: 'The Ledders keep their stock here: ninety-nine verses, and what was left over from cutting them.', levels: [21, 22], at: by('ruin#3', { want: 'flat', within: 50 }), r: 165, every: 38,
     packs: [{ who: ['chorus_man', 'chorus_man'], share: 3 }, { who: ['chorus_man', 'prompter'], share: 3 }, { who: ['royal_stag'], share: 1 }, { who: ['roof_crow', 'roof_crow'], share: 1 }],
+    grounds: ['broch', 'toll', 'robbers*2', 'wall_run', 'cairns'],
   },
   march_wall: {
     name: 'The Old March Wall', blurb: 'Both clans knock it down at night. Every morning it is a yard higher.', levels: [21, 22], at: by('ruin#2', { want: 'flat', within: 50 }), r: 170, long: 1.7, every: 39,
     packs: [{ who: ['tolm_raider', 'tolm_slinger'], share: 2 }, { who: ['varrick_raider', 'varrick_seer'], share: 2 }, { who: ['royal_stag'], share: 2 }, { who: ['shaggy_bull'], share: 2 }],
+    grounds: ['wall_run*5', 'battle*2', 'clan_camp', 'burnt_hamlet'],
   },
   seven_cairns: {
     name: 'The Seven Cairns', blurb: 'They lie down at the end of the verse. Somebody is always just starting it again.', levels: [22, 23], at: by('landmark#3', { want: 'flat', within: 60 }), r: 170, every: 37,
     packs: [{ who: ['sung_dead', 'sung_dead'], share: 3 }, { who: ['sung_dead', 'sung_archer'], share: 3 }, { who: ['sung_dead'], share: 2 }, { who: ['sung_hero'], share: 1, levels: [23, 23] }],
+    grounds: ['cairns*4', 'stone_row*2', 'burial', 'posts'],
   },
   summer_grass: {
     name: 'The Summer Grass', blurb: 'Up to the knee, and full of flowers nobody will admit to having noticed.', levels: [22, 23], at: by('founding#3', 'sw', 110, { want: 'flat', within: 70 }), r: 185, every: 42,
     packs: [{ who: ['shaggy_bull'], share: 3 }, { who: ['royal_stag', 'royal_stag'], share: 2 }, { who: ['hill_bear'], share: 3 }, { who: ['scree_wolf', 'scree_wolf', 'scree_wolf'], share: 2 }],
+    grounds: ['sheepfold*2', 'wall_run*2', 'clan_camp*2', 'fields', 'tor'],
   },
   tips: {
     name: 'The Tips', blurb: 'Everything that was not iron, for two hundred years, in heaps. The oldest ones have trees on.', levels: [22, 24], at: by('craghollow', 's', 340, { want: 'flat', within: 80 }), r: 180, every: 37,
     packs: [{ who: ['gallery_kin', 'gallery_kin'], share: 4 }, { who: ['gallery_kin', 'gallery_fuse'], share: 3 }, { who: ['pit_beetle', 'pit_beetle'], share: 2 }, { who: ['walking_spoil'], share: 2, levels: [24, 24] }],
+    grounds: ['diggings*4', 'burnt_hamlet', 'charcoal', 'wood_yard'],
   },
   upper_grazings: {
     name: 'The Upper Grazings', blurb: 'The best grazing in the Highmarch, according to the Tolm. The same nine cows agree.', levels: [22, 23], at: by('camp#4', { want: 'flat', within: 60 }), r: 180, every: 38,
     packs: [{ who: ['varrick_raider', 'varrick_raider'], share: 3 }, { who: ['varrick_raider', 'varrick_seer'], share: 3 }, { who: ['shaggy_bull'], share: 1 }, { who: ['hill_bear'], share: 4 }],
+    grounds: ['sheepfold*3', 'clan_camp', 'wall_run*2', 'farm', 'den'],
   },
   clatter_falls: {
     name: 'Clatter Falls', blurb: 'So loud that one has to shout, and so beautiful that one does. There is still a table.', levels: [23, 24], at: by('landmark#1', { want: 'flat', within: 60 }), r: 165, every: 40,
     packs: [{ who: ['sung_dead', 'sung_dead'], share: 2 }, { who: ['crag_harpy', 'crag_harpy'], share: 3 }, { who: ['hill_bear'], share: 2 }, { who: ['fledgling'], share: 2 }],
+    grounds: ['cairns*2', 'tor*2', 'stone_row', 'clan_camp'],
   },
   cairn_camp: {
     name: 'The Red Camp', blurb: 'Green and blue in one camp, at last. They have painted their faces and sharpened everything.', levels: [23, 24], at: by('camp#2', { want: 'flat', within: 50 }), r: 150, every: 37,
     packs: [{ who: ['hothead', 'hothead'], share: 3 }, { who: ['hothead', 'red_seer'], share: 3 }, { who: ['hothead'], share: 1 }],
+    grounds: ['war_camp*2', 'clan_camp', 'cairns', 'battle'],
   },
   gale_scarp: {
     name: 'The Gale Scarp', blurb: 'From up here one can hear every word they sing down in Galehold. That is the trouble.', levels: [23, 24], at: by('galehold', 'se', 390, { want: 'flat', within: 80 }), r: 175, every: 40,
     packs: [{ who: ['march_ogre'], share: 3 }, { who: ['fledgling', 'fledgling'], share: 3 }, { who: ['crag_harpy'], share: 2 }, { who: ['royal_stag'], share: 1 }],
+    grounds: ['tor*3', 'beacon', 'cairns', 'wall_run'],
   },
   shaft_head: {
     name: 'The Shaft Head', blurb: 'Number Nine. The wheel is turning, and there is nobody at it.', levels: [24, 25], at: by('griffon_shaft'), r: 165, every: 39,
     packs: [{ who: ['walking_spoil'], share: 3 }, { who: ['fledgling', 'fledgling'], share: 3 }, { who: ['pit_bats', 'pit_bats'], share: 2 }, { who: ['marchwing'], share: 1 }],
+    grounds: ['diggings*4', 'burnt_hamlet', 'wood_yard'],
   },
   giants_chair: {
     name: 'The Giant\'s Chair', blurb: 'It is a mountain with a dent in it. They take turns.', levels: [24, 25], at: by('landmark#2', { want: 'flat', within: 80 }), r: 175, every: 42,
     packs: [{ who: ['walking_spoil', 'walking_spoil'], share: 2 }, { who: ['crag_harpy', 'crag_harpy'], share: 3 }, { who: ['hill_bear'], share: 2 }, { who: ['pass_giant'], share: 1, levels: [25, 25] }],
+    grounds: ['tor*4', 'cairns*2', 'broch', 'clan_camp'],
   },
   long_valley: {
     name: 'The Long Valley', blurb: 'Neither clan claims it. Each of them wants it known that this is out of kindness.', levels: [24, 25], at: by('founding#1', 'w', 150, { want: 'flat', within: 80 }), r: 185, every: 42,
     packs: [{ who: ['royal_stag', 'royal_stag'], share: 2 }, { who: ['march_ogre'], share: 2 }, { who: ['hill_bear', 'hill_bear'], share: 2 }, { who: ['old_tower'], share: 1 }, { who: ['fledgling', 'fledgling'], share: 1 }],
+    grounds: ['sheepfold*2', 'wall_run*2', 'cairns', 'broch', 'windfall', 'burnt_farm'],
   },
   north_gate: {
     name: 'The North Stones', blurb: 'Two uprights and no lintel. The lintel was the first thing the clans ever quarrelled about.', levels: [24, 25], at: by('gate#1', { want: 'flat', within: 80 }), r: 175, every: 42,
     packs: [{ who: ['march_ogre'], share: 3 }, { who: ['scree_wolf', 'scree_wolf', 'scree_wolf'], share: 3 }, { who: ['old_tower'], share: 2 }, { who: ['shaggy_bull'], share: 1 }],
+    grounds: ['stone_row*3', 'cairns*2', 'tor', 'battle'],
   },
   eyries: {
     name: 'The Eyries', blurb: 'Sixty nests. In fifty-eight of them is a miner\'s helmet.', levels: [25, 26], at: by('ruin#4', { want: 'flat', within: 80 }), r: 175, every: 41,
     packs: [{ who: ['marchwing'], share: 3 }, { who: ['fledgling', 'fledgling'], share: 3 }, { who: ['fledgling', 'fledgling', 'fledgling'], share: 1 }, { who: ['crag_harpy', 'crag_harpy'], share: 1 }],
+    grounds: ['tor*4', 'den*2', 'diggings'],
   },
   proud_pass: {
     name: 'The Proud Pass', blurb: 'The only way over. They would let you through if you had not looked at them like that.', levels: [25, 26], at: by('waystone#2', { want: ['road', 'flat'], within: 90 }), r: 185, long: 1.6, every: 44,
     packs: [{ who: ['pass_giant'], share: 3 }, { who: ['walking_spoil', 'walking_spoil'], share: 3 }, { who: ['crag_harpy', 'crag_harpy'], share: 2 }],
+    grounds: ['tor*3', 'toll', 'convoy', 'cairns*2', 'battle'],
   },
   cold_grazing: {
     name: 'The Cold Grazing', blurb: 'Snow till June. Something up here has been trimming the hedges.', levels: [25, 26], at: by('harbour#1', { want: 'flat', within: 90 }), r: 175, every: 43,
     packs: [{ who: ['march_ogre', 'march_ogre'], share: 2 }, { who: ['march_ogre'], share: 3 }, { who: ['shaggy_bull', 'shaggy_bull'], share: 2 }, { who: ['scree_wolf', 'scree_wolf', 'scree_wolf'], share: 2 }],
+    grounds: ['sheepfold*2', 'hedge_lane*2', 'den', 'tor', 'burnt_farm'],
   },
   ogre_ground: {
     name: 'The Outer Wall', blurb: 'A cliff, a quarter of a mile of it, with everything on it that ever happened here. It is not flattering.', levels: [25, 26], at: by('ogre_halls'), r: 175, every: 42,
     packs: [{ who: ['ogre_mason'], share: 3 }, { who: ['march_ogre'], share: 2 }, { who: ['ogre_drummer'], share: 2 }, { who: ['ogre_mason', 'ogre_drummer'], share: 1 }],
+    grounds: ['tor*3', 'war_camp', 'battle*2', 'wall_run', 'den'],
   },
 };
 
@@ -108,6 +127,7 @@ export const WILD: RegionDraft['wild'] = {
     { who: ['hill_bear'], share: 2, levels: [22, 26], want: 'wood' }, { who: ['crag_harpy'], share: 1, levels: [22, 26], want: 'high' }, { who: ['tolm_raider', 'tolm_raider'], share: 1, levels: [20, 23] }, { who: ['varrick_raider', 'varrick_raider'], share: 1, levels: [21, 24] },
   ],
   every: 60,
+  grounds: ['wall_run*7', 'sheepfold*4', 'clan_camp*4', 'cairns*5', 'burnt_farm*3', 'broch*3', 'tor*5', 'battle*3', 'burnt_hamlet*2', 'diggings*2', 'toll*2', 'posts', 'convoy', 'beacon*2'],
 };
 
 export const CAMPS: readonly CampDraft[] = [

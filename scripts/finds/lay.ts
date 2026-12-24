@@ -6,7 +6,7 @@
  * `--prune` takes away what has become superfluous since.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { BOOKS, FIND_KINDS, FIND_KIND_IDS, HOLDS, LORE, NUMBERED, REGION_IDS, SPOTS, biomeAt, contHeight, contRoadDistance, contSites, contSlope, edgeAt, groundFits as fits, hashString, planOf, regionAt, sitsWell, unevenness, walkFrom, waterAt, wildLevelAt, type FindDef, type FindKind, type FindKindId, type RegionId, type Site, type SpotRow, type Want } from '@frontier/shared';
+import { BOOKS, FIND_KINDS, FIND_KIND_IDS, HOLDS, LORE, NUMBERED, REGION_IDS, SPOTS, biomeAt, contHeight, contRoadDistance, contSites, contSlope, edgeAt, groundFits as fits, heartOf, hashString, planOf, regionAt, sitsWell, unevenness, walkFrom, waterAt, wildLevelAt, type FindDef, type FindKind, type FindKindId, type RegionId, type Site, type SpotRow, type Want } from '@frontier/shared';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { counts, reachOf, thereAlready, type Round } from './ground.ts';
 
@@ -31,7 +31,7 @@ const tenth = (n: number): number => Math.round(n * 10) / 10;
 
 /** Metres that are missing to the nearest thing this must keep away from; positive: too close. */
 function keepOut(region: RegionId): (x: number, z: number) => boolean {
-  const near = BOOKS.map((b) => planOf(b.id)!).filter(Boolean), places = near.flatMap((p) => [...p.places.values()].map((q) => q.outline)), rounds: Round[] = [];
+  const near = BOOKS.map((b) => planOf(b.id)!).filter(Boolean), places = near.flatMap((p) => /* where the author's own things stand; the ground a place has grown over since has room for both */ [...p.places.values()].map((q) => heartOf(q.outline))), rounds: Round[] = [];
   for (const s of contSites()) rounds.push({ x: s.x, z: s.z, r: (s.kind === 'founding' ? 40 : s.r) + SITE_ROOM[s.kind] });
   for (const p of near) { for (const s of p.safe) rounds.push({ x: s.x, z: s.z, r: s.r + (s.town ? 52 : 34) }); for (const t of p.things) rounds.push({ x: t.x, z: t.z, r: 34 }); for (const s of p.spawns) rounds.push({ x: s.x, z: s.z, r: 30 }); for (const s of p.structures) rounds.push({ x: s.x, z: s.z, r: 22 }); }
   for (const h of holds) rounds.push({ x: h.x, z: h.z, r: h.r + 60 });

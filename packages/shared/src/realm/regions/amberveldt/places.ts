@@ -34,88 +34,108 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   the_lie: {
     name: 'The Lie', blurb: 'Thirty summers of grass, one lying on the other. It gives when one walks. It is quite dry underneath.', levels: [24, 25], at: by('haysend', 'w', 400, { want: 'flat', within: 70 }), r: 195,
     packs: [{ who: ['stray_spark', 'stray_spark', 'stray_spark'], share: 4 }, { who: ['rick_beetle'], share: 3 }, { who: ['laugher', 'laugher'], share: 2 }], every: 38,
+    grounds: ['yurts*2', 'fields*2', 'burnt_farm', 'den', 'hedge_lane'],
   },
   the_ricks: {
     name: 'The Ricks', blurb: 'Haysend\'s bank. It is thatched, it is counted, and it has a man with a bucket.', levels: [24, 25], at: by('haysend', 'se', 390, { want: 'flat', within: 70 }), r: 200,
     packs: [{ who: ['saighe_rider'], share: 3 }, { who: ['saighe_rider', 'saighe_archer'], share: 3 }, { who: ['rick_beetle'], share: 2 }, { who: ['hay_thief', 'hay_thief'], share: 3 }], every: 38,
+    grounds: ['fields*5', 'farm*2', 'hedge_lane', 'mill', 'burnt_hamlet'],
   },
   cold_forge: {
     name: 'The Cold Forge', blurb: 'A smithy up to its knees in a lake. The hammer goes at night, and every stroke hisses.', levels: [24, 25], at: by('haysend', 'n', 330, { want: ['shore', 'flat'], within: 110 }), r: 165,
     packs: [{ who: ['lake_crane'], share: 3 }, { who: ['lake_crane', 'lake_crane'], share: 2 }, { who: ['rick_beetle'], share: 2 }, { who: ['stray_spark', 'stray_spark', 'stray_spark'], share: 1 }], every: 40,
+    grounds: ['boats', 'wreck_line', 'diggings', 'burnt_hamlet', 'hurdles'],
   },
   kettles: {
     name: 'The Kettles', blurb: 'Round holes, straight down. Each of them was there in the morning.', levels: [25, 26], at: by('amberveldt_ruin_4', { want: 'flat', within: 70 }), r: 190,
     packs: [{ who: ['laugher', 'laugher'], share: 3 }, { who: ['laugher', 'laugher', 'laugher'], share: 2 }, { who: ['veldt_runner'], share: 2 }, { who: ['rick_beetle'], share: 2, levels: [25, 25] }], every: 41,
+    grounds: ['tor*2', 'den*2', 'stone_row', 'yurts'],
   },
   // ── West ──
   grass_sea: {
     name: 'The Grass Sea', blurb: 'Over one\'s head, and it has a swell. The Saighe can see over it. They have mentioned that.', levels: [25, 26], at: by('amberveldt_landmark_3', 'w', 330, { want: 'flat', within: 80 }), r: 205,
     packs: [{ who: ['veldt_runner'], share: 3 }, { who: ['veldt_runner', 'veldt_runner'], share: 2 }, { who: ['quillmane'], share: 2, levels: [26, 26] }, { who: ['laugher', 'laugher'], share: 2 }], every: 42,
+    grounds: ['yurts*3', 'den*2', 'convoy', 'stone_row'],
   },
   lying_lion: {
     name: 'The Lying Lion', blurb: 'A hill with its chin on its paws. It has been asleep for as long as anybody has been careful.', levels: [26, 27], at: by('amberveldt_landmark_2', { want: 'flat', within: 90 }), r: 190,
     packs: [{ who: ['quillmane'], share: 4 }, { who: ['quillmane', 'quillmane'], share: 1 }, { who: ['dust_devil'], share: 2 }, { who: ['veldt_runner'], share: 2 }], every: 43,
+    grounds: ['tor*3', 'cairns', 'den', 'yurts', 'beacon'],
   },
   last_turn: {
     name: 'Last Year\'s Turn', blurb: 'Black, with green coming through it, so green that it looks like a mistake.', levels: [26, 27], at: by('amberveldt_founding_2', 'e', 340, { want: 'flat', within: 80 }), r: 195,
     packs: [{ who: ['brand_kite', 'brand_kite'], share: 4 }, { who: ['brand_kite'], share: 2 }, { who: ['grass_fire'], share: 3 }, { who: ['stray_spark', 'stray_spark', 'stray_spark'], share: 2 }], every: 41,
+    grounds: ['burnt_farm*3', 'charcoal', 'battle', 'den'],
   },
   red_fence: {
     name: 'The Red Fence', blurb: 'Thorn and clay, in rings. Inside are nine families\' cattle, who are described as staying.', levels: [27, 28], at: by('red_kraal'), r: 200,
     packs: [{ who: ['saddle_guard', 'saddle_guard'], share: 3 }, { who: ['saddle_guard', 'saddle_archer'], share: 3 }, { who: ['saddle_captain'], share: 1 }], every: 40,
+    grounds: ['sheepfold*5', 'yurts*2', 'clan_camp'],
   },
   thorn_ride: {
     name: 'The Thorn Ride', blurb: 'Where Ogan\'s captains exercise the horses. The horses would rather they walked.', levels: [27, 28], at: by('amberveldt_landmark_4', { want: 'flat', within: 90 }), r: 185,
     packs: [{ who: ['saddle_guard', 'saddle_archer'], share: 3 }, { who: ['quillmane'], share: 2 }, { who: ['dust_devil'], share: 2 }], every: 43,
+    grounds: ['parade*2', 'yurts*2', 'sheepfold*2', 'war_camp'],
   },
   // ── South-east: cattle, salt, and waiting ──
   long_wait: {
     name: 'The Long Wait', blurb: 'A line of stones, two miles of it, and each one is somebody.', levels: [25, 26], at: by('drywell', 'w', 370, { want: 'flat', within: 70 }), r: 190,
     packs: [{ who: ['pusher', 'pusher'], share: 3 }, { who: ['pusher', 'pusher_sling'], share: 3 }, { who: ['laugher', 'laugher'], share: 2 }, { who: ['veldt_runner'], share: 1 }], every: 40,
+    grounds: ['stone_row*4', 'cairns', 'posts', 'travellers'],
   },
   salt_licks: {
     name: 'The Licks', blurb: 'Cattle have been licking these stones into shapes for a thousand years. There are critics.', levels: [26, 27], at: by('amberveldt_camp_2'), r: 185,
     packs: [{ who: ['lick_scorpion'], share: 4 }, { who: ['lick_scorpion', 'lick_scorpion'], share: 2 }, { who: ['dust_devil'], share: 2 }], every: 41,
+    grounds: ['tor*3', 'sheepfold*2', 'cairns', 'yurts'],
   },
   // ── East ──
   laughing_road: {
     name: 'The Laughing Road', blurb: 'They follow the wagon, forty paces behind, very well behaved. It is the waiting they find funny.', levels: [26, 27], at: by('slow_camp', 'nw', 370, { want: 'flat', within: 80 }), r: 190,
     packs: [{ who: ['laugher', 'laugher', 'laugher'], share: 4 }, { who: ['laugher_dam', 'laugher'], share: 1 }, { who: ['brand_kite', 'brand_kite'], share: 2 }], every: 41,
+    grounds: ['convoy*2', 'travellers', 'den*2', 'burnt_hamlet', 'paupers'],
   },
   clay_ground: {
     name: 'The Standing Ground', blurb: 'Horns out of the soil, in rows, all pointing one way. They ring if one taps them.', levels: [28, 29], at: by('buried_herd'), r: 200,
     packs: [{ who: ['clay_ram', 'clay_ram'], share: 3 }, { who: ['clay_drover', 'clay_ram'], share: 3 }, { who: ['clay_bull'], share: 1 }], every: 41,
+    grounds: ['posts*4', 'bone_field*2', 'yurts', 'stone_row'],
   },
   east_break: {
     name: 'The Loose Edge', blurb: 'The veldt stops here. It stopped a little further on last year.', levels: [28, 29], at: by('amberveldt_ruin_3', { want: 'flat', within: 80 }), r: 180,
     packs: [{ who: ['loose_ground'], share: 3 }, { who: ['edge_light'], share: 3 }, { who: ['loose_ground', 'edge_light'], share: 1 }], every: 43,
+    grounds: ['tor*2', 'burnt_farm', 'beacon', 'wall_run', 'yurts'],
   },
   // ── North: horses, wind, cold ──
   whistling_field: {
     name: 'The Whistling Field', blurb: 'Poles with holes in them, so that the wind knows where it is. One is out of tune.', levels: [26, 27], at: by('amberveldt_founding_3', 'w', 200, { want: 'flat', within: 80 }), r: 190,
     packs: [{ who: ['dust_devil'], share: 4 }, { who: ['veldt_runner', 'veldt_runner'], share: 2 }, { who: ['brand_kite', 'brand_kite'], share: 2 }], every: 43,
+    grounds: ['posts*3', 'stone_row', 'yurts', 'cairns'],
   },
   the_straight: {
     name: 'The Straight', blurb: 'Four miles without a bend. Everybody in Windrest has won here, by their own account.', levels: [27, 28], at: by('windrest', 'se', 420, { want: 'flat', within: 90 }), r: 200,
     packs: [{ who: ['veldt_runner', 'veldt_runner'], share: 4 }, { who: ['quillmane'], share: 2 }, { who: ['cold_wolf', 'cold_wolf'], share: 2, levels: [28, 28] }], every: 43,
+    grounds: ['parade', 'yurts*2', 'sheepfold*2', 'travellers', 'convoy'],
   },
   feather_steps: {
     name: 'The Feather Steps', blurb: 'Ledge over ledge, white with droppings. What falls off them has generally been a horse.', levels: [28, 29], at: by('windrest', 'nw', 450, { want: 'flat', within: 110 }), r: 185,
     packs: [{ who: ['gale_roc'], share: 2 }, { who: ['brand_kite', 'brand_kite', 'brand_kite'], share: 2 }, { who: ['cold_wolf', 'cold_wolf'], share: 3 }], every: 44,
+    grounds: ['tor*4', 'bone_field*2', 'den'],
   },
   cold_grass: {
     name: 'The Cold Grass', blurb: 'It snaps underfoot. Things live here that used to be led, and have got used to not being.', levels: [29, 30], at: by('amberveldt_ruin_2', 'n', 60, { want: 'flat', within: 90 }), r: 200,
     packs: [{ who: ['cold_wolf', 'cold_wolf'], share: 4 }, { who: ['cold_wolf', 'cold_wolf', 'cold_wolf'], share: 2 }, { who: ['unled_mammoth'], share: 2 }], every: 44,
+    grounds: ['den*2', 'bone_field', 'convoy', 'yurts', 'paupers', 'burnt_hamlet'],
   },
   far_end: {
     name: 'The Far End', blurb: 'Where the fire comes from, when nobody has sent for it. The snow is grey here.', levels: [29, 30], at: by('amberveldt_ruin_1', 'n', 400, { want: 'flat', within: 110 }), r: 195,
     packs: [{ who: ['front_runner'], share: 3 }, { who: ['front_runner', 'grass_fire'], share: 3 }, { who: ['grass_fire'], share: 2 }], every: 43,
+    grounds: ['war_camp', 'battle*2', 'charcoal*2', 'burnt_hamlet', 'bone_field'],
   },
 };
 
 export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['veldt_runner'], share: 3 }, { who: ['laugher', 'laugher'], share: 3 }, { who: ['rick_beetle'], share: 2 }, { who: ['quillmane'], share: 1 }, { who: ['lake_crane'], share: 2, want: 'shore' }],
   every: 60,
+  grounds: ['yurts*7', 'sheepfold*4', 'convoy*3', 'travellers*2', 'burnt_farm*4', 'fields*3', 'stone_row*3', 'cairns*3', 'tor*4', 'battle*3', 'bone_field*3', 'posts*2', 'toll*2'],
 };
 
 export const CAMPS: readonly CampDraft[] = [

@@ -29,70 +29,86 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   draughts: {
     name: 'The Draughts', blurb: 'Forty farms, and you can see straight through every one of them.', levels: [30, 31], at: by('hearthmere', 's', 420, { want: ['open', 'flat'], within: 200 }), r: 210,
     packs: [{ who: ['shore_wolf', 'shore_wolf'], share: 3 }, { who: ['shore_wolf'], share: 2 }, { who: ['rime_hog'], share: 3 }], every: 40,
+    grounds: ['burnt_farm*4', 'fields*3', 'farm', 'wall_run*2', 'mill'],
   },
   ice_sheds: {
     name: 'The Ice Sheds', blurb: 'Seven sheds of sawdust and winter. Something has been rearranging the stock.', levels: [31, 32], at: between('hearthmere', 'elkford', 0.45, { aside: -190, want: ['shore', 'flat'], within: 180 }), r: 165,
     packs: [{ who: ['shiver', 'shiver', 'shiver'], share: 3 }, { who: ['old_cold'], share: 4 }, { who: ['old_cold', 'shiver', 'shiver'], share: 2 }, { who: ['walking_block'], share: 2, levels: [32, 32] }], every: 39,
+    grounds: ['wood_yard*3', 'hamlet', 'boats', 'diggings'],
   },
   stacks: {
     name: 'The Stacks', blurb: 'Doors, beds and churns on the open grass, house by house, with straw between.', levels: [32, 33], at: by('elkford', 'sw', 400, { want: ['open', 'flat'], within: 200 }), r: 190,
     packs: [{ who: ['house_porter'], share: 4 }, { who: ['gut_crow', 'gut_crow'], share: 3 }, { who: ['gut_crow'], share: 1 }, { who: ['shore_wolf', 'shore_wolf'], share: 1 }], every: 44,
+    grounds: ['burnt_hamlet*2', 'fields*2', 'travellers', 'burnt_farm*2', 'convoy'],
   },
   neck: {
     name: 'The Neck', blurb: 'Dry land between two waters. There used to be no need to know about it.', levels: [31, 32], at: by('hearthmere', 'nw', 420, { want: ['open', 'flat'], within: 240 }), r: 165,
     packs: [{ who: ['shore_wolf', 'shore_wolf'], share: 2 }, { who: ['gut_crow', 'gut_crow'], share: 2 }, { who: ['rag_elk'], share: 2, levels: [32, 32] }, { who: ['knocker'], share: 2, want: 'shore' }], every: 43,
+    grounds: ['wall_run*3', 'battle*2', 'boats', 'beacon'],
   },
   roofless_shore: {
     name: 'The Roofless Shore', blurb: 'Long Candle, Drip Lane, Netmakers\' Corner. Streets, until the ceiling went.', levels: [32, 33], at: between('pikestead', 'hearthmere', 0.4, { want: ['shore', 'flat'], within: 240 }), r: 195,
     packs: [{ who: ['knocker', 'knocker'], share: 3 }, { who: ['knocker', 'knock_caller'], share: 3 }, { who: ['stove_crab'], share: 5 }], every: 36,
+    grounds: ['burnt_hamlet*3', 'boats*2', 'wreck_line', 'paupers'],
   },
   standing: {
     name: 'Where They Stand', blurb: 'Fourteen mammoths, all facing the same way. The snow in front of them has no footprints in it.', levels: [32, 33], at: by('column', 'w', 330, { want: ['open', 'flat'], within: 220 }), r: 190,
     packs: [{ who: ['sawn_bull'], share: 3, levels: [33, 33] }, { who: ['rag_elk'], share: 2 }, { who: ['trace_wolf', 'trace_wolf'], share: 2 }], every: 45,
+    grounds: ['bone_field*2', 'stone_row*2', 'clan_camp', 'cairns'],
   },
   leaning_ice: {
     name: 'The Leaning Ice', blurb: 'The last blue there is, as tall as a church, and one man on a stool who swears to it.', levels: [33, 34], at: by('frostmere_landmark_2', { want: ['open', 'flat'], within: 120 }), r: 175,
     packs: [{ who: ['bailiff', 'bailiff'], share: 3 }, { who: ['bailiff', 'bailiff_bow'], share: 3 }, { who: ['old_cold'], share: 2 }, { who: ['walking_block'], share: 1 }], every: 41,
+    grounds: ['ice_ruin*3', 'tor*2', 'cairns'],
   },
   // ── Up the lines ──
   hut_line: {
     name: 'The Hut Line', blurb: 'Eleven huts, a day apart for a man with traps. No door is ever bolted. That is the law.', levels: [32, 33], at: by('lodge', 'e', 300, { want: ['offroad', 'flat'], within: 120 }), r: 175,
     packs: [{ who: ['trace_wolf', 'trace_wolf'], share: 3 }, { who: ['trace_wolf', 'shore_wolf', 'shore_wolf'], share: 1 }, { who: ['rag_elk'], share: 4 }, { who: ['lake_bear'], share: 2 }], every: 38,
+    grounds: ['clan_camp*2', 'wood_yard*2', 'cairns', 'den'],
   },
   long_haul: {
     name: 'The Long Haul', blurb: 'Sledge ruts, frozen a foot deep. Heavy going south, light going north.', levels: [33, 34], at: by('mammoth_vault', 'e', 400, { want: ['open', 'flat'], within: 90 }), r: 170,
     packs: [{ who: ['ivory_man', 'ivory_man'], share: 3 }, { who: ['ivory_man', 'ivory_hook'], share: 3 }, { who: ['rag_elk'], share: 3 }, { who: ['lake_bear'], share: 1 }], every: 41,
+    grounds: ['convoy*2', 'wood_yard', 'ice_ruin', 'diggings', 'paupers'],
   },
   stave_church: {
     name: 'The Stave Church', blurb: 'A full house, two hundred years running. Please be seated quietly.', levels: [33, 34], at: by('frostmere_ruin_2', { want: ['open', 'flat'], within: 140 }), r: 170,
     packs: [{ who: ['congregant', 'congregant'], share: 3 }, { who: ['congregant', 'cantor'], share: 3 }, { who: ['cantor'], share: 1 }], every: 38,
+    grounds: ['chapel_ruin', 'burial*2', 'waiting_rows*2', 'wall_run'],
   },
   moot_stone: {
     name: 'The Moot Stone', blurb: 'A stone with two hands on it. One of them would cover a table.', levels: [33, 34], at: by('frostmere_landmark_3', { want: ['open', 'flat'], within: 120 }), r: 160,
     packs: [{ who: ['rag_elk'], share: 3 }, { who: ['trace_wolf', 'trace_wolf'], share: 2 }, { who: ['house_porter'], share: 1 }, { who: ['stove_crab'], share: 1, want: 'shore' }], every: 48,
+    grounds: ['stone_row*2', 'clan_camp*2', 'cairns'],
   },
   // ── In the House ──
   pantry: {
     name: 'The Cold Pantry', blurb: 'Miles of moss with shelves in it. Please put things back where you found them.', levels: [34, 35], at: between('giants_kettle', 'mammoth_vault', 0.5, { want: ['open', 'flat'], within: 260 }), r: 210,
     packs: [{ who: ['pantry_weevil', 'pantry_weevil', 'pantry_weevil'], share: 4 }, { who: ['scullion'], share: 3 }, { who: ['sawn_bull'], share: 1 }, { who: ['house_singer'], share: 1 }], every: 41,
+    grounds: ['bone_field*2', 'clan_camp', 'den*2', 'peat_cut*2'],
   },
   white_goods: {
     name: 'White Goods', blurb: 'A winch, a hole in a hill, and tusks laid out by the pound.', levels: [34, 35], at: by('mammoth_vault', { want: ['open', 'flat'], within: 160 }), r: 185,
     packs: [{ who: ['ivory_man', 'ivory_hook'], share: 3 }, { who: ['ivory_man', 'ivory_man'], share: 2 }, { who: ['pantry_weevil', 'pantry_weevil', 'pantry_weevil'], share: 2 }], every: 40,
+    grounds: ['diggings*3', 'bone_field*2', 'robbers'],
   },
   upstairs: {
     name: 'Upstairs', blurb: 'It really is a staircase. You will need both hands and somebody to push.', levels: [35, 36], at: by('giants_kettle', 'nw', 420, { want: ['high', 'flat'], within: 240 }), r: 190,
     packs: [{ who: ['house_porter'], share: 3 }, { who: ['house_singer', 'scullion'], share: 3 }, { who: ['scullion', 'scullion'], share: 2 }], every: 45,
+    grounds: ['tor*4', 'cairns', 'ice_ruin', 'clan_camp'],
   },
   kettle_rim: {
     name: 'The Rim', blurb: 'Red light on the underside of the clouds, and a smell of onions.', levels: [36, 37], at: by('giants_kettle'), r: 200,
     packs: [{ who: ['kettle_hand'], share: 3 }, { who: ['scullion', 'scullion'], share: 4 }, { who: ['scullion', 'house_singer'], share: 3 }], every: 41,
+    grounds: ['tor*2', 'war_camp*2', 'bone_field', 'battle'],
   },
 };
 
 export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['shore_wolf', 'shore_wolf'], share: 3 }, { who: ['rime_hog'], share: 2 }, { who: ['rag_elk'], share: 2 }, { who: ['gut_crow', 'gut_crow'], share: 2, want: 'open' }, { who: ['lake_bear'], share: 1 }, { who: ['stove_crab'], share: 1, want: 'shore' }],
   every: 60,
+  grounds: ['burnt_farm*4', 'burnt_hamlet*3', 'farm*2', 'fields*4', 'wall_run*6', 'clan_camp*4', 'ice_ruin*3', 'cairns*4', 'wood_yard*3', 'convoy*2', 'battle*3', 'bone_field*2', 'toll*2'],
 };
 
 export const CAMPS: readonly CampDraft[] = [

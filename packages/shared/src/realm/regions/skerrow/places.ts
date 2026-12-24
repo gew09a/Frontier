@@ -20,72 +20,89 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   wrack_line: {
     name: 'The Wrack Line', blurb: 'What the sea did not want either.', levels: [16, 17], at: by('skerrow_town_harbour', 'w', 190, { want: ['shore', 'flat'], within: 80 }), r: 150,
     packs: [{ who: ['wrack_crab'], share: 4 }, { who: ['crabling', 'crabling', 'crabling'], share: 3 }, { who: ['conger'], share: 2, levels: [17, 17], want: 'shore' }, { who: ['bonxie'], share: 1 }], every: 38,
+    grounds: ['wreck_line*2', 'boats*2', 'burnt_hamlet', 'wall_run'],
   },
   goat_rigs: {
     name: 'The Goat Rigs', blurb: 'Fields on edge. The goats are roped, and they are working on that.', levels: [16, 17], at: by('skerrow_ruin_4', 'sw', 170), r: 165,
     packs: [{ who: ['sea_goat'], share: 4 }, { who: ['sea_goat', 'sea_goat'], share: 1 }, { who: ['bonxie'], share: 3 }, { who: ['bonxie', 'bonxie'], share: 1 }], every: 41,
+    grounds: ['sheepfold*3', 'wall_run*3', 'fields*2', 'farm', 'hamlet'],
   },
   gull_camp: {
     name: 'The Egg Ledges', blurb: 'White as a church and louder. Mind what is coming down.', levels: [16, 18], at: by('skerrow_camp_2'), r: 160,
     packs: [{ who: ['bonxie', 'bonxie'], share: 3 }, { who: ['bonxie'], share: 3 }, { who: ['sea_goat'], share: 2 }], every: 39,
+    grounds: ['tor*3', 'cairns', 'boats', 'wall_run', 'burnt_hamlet'],
   },
   widowhouse: {
     name: 'The Old Widowhouse', blurb: 'The first Box was kept here, when there was still something the matter with everybody.', levels: [17, 18], at: by('skerrow_ruin_2'), r: 150,
     packs: [{ who: ['keener'], share: 2, levels: [18, 18] }, { who: ['ballast'], share: 3, levels: [18, 18] }, { who: ['sea_goat'], share: 2 }], every: 42,
+    grounds: ['chapel_ruin', 'burial', 'burnt_farm', 'wall_run', 'paupers'],
   },
   wreckers_beach: {
     name: 'Wreckers\' Beach', blurb: 'Lamps, hooks, ropes, and a very large kettle.', levels: [17, 18], at: by('skerrow_camp_1', 's', 130, { want: ['shore', 'flat'], within: 90 }), r: 155,
     packs: [{ who: ['pennant_hand'], share: 3 }, { who: ['pennant_hand', 'pennant_gunner'], share: 3 }, { who: ['pennant_lampman'], share: 2 }, { who: ['wrack_crab'], share: 1 }], every: 38,
+    grounds: ['robbers*2', 'wreck_line*2', 'boats', 'beacon', 'toll'],
   },
   tarpot: {
     name: 'Tarpot Cove', blurb: 'They boil it here for the hulls. Some of it got away.', levels: [17, 19], at: by('skerrow_camp_3'), r: 155,
     packs: [{ who: ['pennant_hand', 'pennant_lampman'], share: 3 }, { who: ['pennant_gunner'], share: 2 }, { who: ['tarling'], share: 4, levels: [18, 19] }], every: 39,
+    grounds: ['boats*2', 'charcoal*2', 'wood_yard', 'wreck_line'],
   },
   bone_yard: {
     name: 'The Bone Yard', blurb: 'Two hundred ships, ribs up. Every one has been emptied by somebody careful.', levels: [18, 19], at: by('stormglass_light', 'e', 270, { want: ['shore', 'flat'], within: 100 }), r: 160,
     packs: [{ who: ['wrack_crab', 'crabling', 'crabling'], share: 2 }, { who: ['empty'], share: 3 }, { who: ['empty', 'empty'], share: 2 }, { who: ['conger'], share: 2, want: 'shore' }], every: 41,
+    grounds: ['wreck_line*4', 'boats', 'robbers', 'den'],
   },
   salt_chapel: {
     name: 'The Salt Chapel', blurb: 'Four hundred graves, well kept, with fresh flowers. It would take one man to carry any of them.', levels: [18, 19], at: by('skerrow_ruin_3'), r: 165,
     packs: [{ who: ['empty'], share: 2 }, { who: ['ballast'], share: 2 }, { who: ['ballast', 'ballast'], share: 2 }, { who: ['keener'], share: 3 }, { who: ['empty', 'keener'], share: 3 }], every: 38,
+    grounds: ['chapel_ruin', 'burial*3', 'paupers*2', 'wall_run'],
   },
   deep_mouth: {
     name: 'The Crack', blurb: 'The cliff has a door in it, and the door has a draught, and the draught smells of tar.', levels: [18, 20], at: by('wreckers_deep', 'w', 40), r: 170,
     packs: [{ who: ['pennant_hand', 'pennant_hand'], share: 2 }, { who: ['pennant_hand', 'pennant_gunner'], share: 3 }, { who: ['pennant_bosun'], share: 2, levels: [19, 20] }, { who: ['tarling'], share: 3, levels: [18, 19] }, { who: ['cave_bats'], share: 1 }], every: 38,
+    grounds: ['tor*2', 'diggings', 'cairns', 'wreck_line', 'den'],
   },
   needles: {
     name: 'The Needles', blurb: 'Six stacks and a sound like the market, if everybody at the market were calling for you.', levels: [18, 20], at: by('skerrow_landmark_1'), r: 155,
     packs: [{ who: ['harpy', 'harpy'], share: 3 }, { who: ['harpy', 'harpy_caller'], share: 3 }, { who: ['harpy_caller'], share: 2 }], every: 40,
+    grounds: ['tor*3', 'cairns*2', 'den', 'beacon'],
   },
   high_ling: {
     name: 'The High Ling', blurb: 'Heather, bog and wind. The wolves are thin and take an interest.', levels: [19, 20], at: by('skerrow_gate_1', 'n', 100), r: 175,
     packs: [{ who: ['ling_wolf', 'ling_wolf'], share: 4 }, { who: ['ness_stag'], share: 2, levels: [20, 20] }, { who: ['ling_wolf'], share: 2 }, { who: ['squall'], share: 1, levels: [20, 20] }], every: 43,
+    grounds: ['cairns*2', 'wall_run*2', 'sheepfold*2', 'den', 'burnt_farm', 'broch'],
   },
   blowhole: {
     name: 'The Dimming', blurb: 'The next country has no daylight, and it is not good at fences.', levels: [20, 21], at: by('skerrow_ruin_4', 'n', 180), r: 160,
     packs: [{ who: ['dim_shade'], share: 4 }, { who: ['dim_shade', 'gloam_cat'], share: 2 }, { who: ['gloam_cat'], share: 2 }], every: 42,
+    grounds: ['tor*2', 'dead_wood*2', 'cairns', 'burnt_hamlet'],
   },
   drowned_stair: {
     name: 'The Drowned Men\'s Stair', blurb: 'Two hundred steps from the sea to the top. The wet footprints only ever go up.', levels: [20, 21], at: by('skerrow_landmark_2'), r: 155,
     packs: [{ who: ['empty', 'empty'], share: 3 }, { who: ['pallbearer'], share: 3 }, { who: ['keener', 'empty'], share: 3 }], every: 41,
+    grounds: ['wreck_line*2', 'paupers*2', 'boats', 'chapel_ruin'],
   },
   far_ness: {
     name: 'The Far Ness', blurb: 'The last of it. On a clear day one can see nothing at all, for sixty miles.', levels: [21, 22], at: by('cold', 'w', 330, { want: ['flat', 'open'], within: 130 }), r: 175,
     packs: [{ who: ['ness_roc'], share: 2 }, { who: ['squall', 'squall'], share: 3 }, { who: ['ness_stag'], share: 2 }], every: 37,
+    grounds: ['cairns*2', 'beacon', 'tor*2', 'wall_run*2', 'sheepfold'],
   },
   cape: {
     name: 'The Cape', blurb: 'The old light, out these eleven years. The gulls still go round it.', levels: [19, 21], at: by('skerrow_ruin_1'), r: 170,
     packs: [{ who: ['pennant_hand', 'pennant_gunner'], share: 2, levels: [19, 20] }, { who: ['squall'], share: 3, levels: [20, 21] }, { who: ['harpy', 'harpy'], share: 2, levels: [19, 20] }, { who: ['ling_wolf', 'ling_wolf'], share: 1 }], every: 42,
+    grounds: ['beacon*2', 'boats', 'wall_run', 'burnt_farm', 'tor', 'paupers'],
   },
   glass_sands: {
     name: 'The Glass Sands', blurb: 'Where it strikes, the sand goes hard and stays standing. It has struck a good deal.', levels: [20, 22], at: by('stormglass_light', 'sw', 50), r: 175,
     packs: [{ who: ['squall'], share: 3 }, { who: ['fulgur'], share: 4 }, { who: ['fulgur', 'squall'], share: 2, levels: [21, 22] }], every: 41,
+    grounds: ['tor*3', 'wreck_line*2', 'boats', 'den'],
   },
 };
 
 export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['bonxie'], share: 3 }, { who: ['sea_goat'], share: 3 }, { who: ['ling_wolf'], share: 2, levels: [19, 20], want: 'tundra' }, { who: ['wrack_crab'], share: 2, want: 'shore' }, { who: ['squall'], share: 1, levels: [20, 21], want: 'high' }],
   every: 60,
+  grounds: ['wall_run*4', 'sheepfold*2', 'burnt_farm*3', 'farm', 'burnt_hamlet*2', 'cairns*3', 'broch*2', 'boats*3', 'beacon', 'fields*2', 'wreck_line*2', 'battle', 'toll', 'tor*4'],
 };
 
 const graves: readonly Piece[] = Array.from({ length: 12 }, (_, i): Piece => ['gravestone', -7 + (i % 4) * 4.6, -4 + Math.floor(i / 4) * 4, 0.1 * (i % 3), 1]);
