@@ -92,14 +92,24 @@ describe('a new face in Larkwell', () => {
 
   it('wakes at the nearest grave after dying, not in the middle of the map', () => {
     const { a, s } = setup();
-    const far = VALE_RESPAWNS.at(-1)!;
+    const far = VALE_RESPAWNS.at(-1)!, die = (): void => {
+      damage(a.zone, snapshotAttacker(a.enemy('boar')), s.p, { base: 1e6, coeff: 0, school: 'fire', abil: 'cleave', kind: 'direct' });
+      a.run(100);
+      expect(s.p.state).toBe('dead');
+      s.do({ t: 'respawn' });
+      a.run(100);
+    };
+    setLevel(a.zone, s.p, far.from);
     put(a, s, far.x + 12, far.z);
-    damage(a.zone, snapshotAttacker(a.enemy('boar')), s.p, { base: 1e6, coeff: 0, school: 'fire', abil: 'cleave', kind: 'direct' });
-    a.run(100);
-    expect(s.p.state).toBe('dead');
-    s.do({ t: 'respawn' });
-    a.run(100);
+    die();
     expect(Math.hypot(s.p.move.x - far.x, s.p.move.z - far.z)).toBeLessThan(8);
+    // A beginner who has strayed that far wakes up among things they can fight. (Nobody can be hurt just after waking.)
+    a.run(12_000);
+    setLevel(a.zone, s.p, 1);
+    put(a, s, far.x + 12, far.z);
+    die();
+    const woke = VALE_RESPAWNS.reduce((b, r) => (Math.hypot(r.x - s.p.move.x, r.z - s.p.move.z) < Math.hypot(b.x - s.p.move.x, b.z - s.p.move.z) ? r : b));
+    expect(woke.from).toBe(1);
   });
 
   it('finds places once each, for a little experience', () => {

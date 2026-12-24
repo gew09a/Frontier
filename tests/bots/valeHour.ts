@@ -4,6 +4,7 @@ import {
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity } from '../../packages/server/src/sim/entities.ts';
+import { extrasOf, runningPieces } from '../../packages/server/src/world/vale/pieces.ts';
 import { talesAt } from '../../packages/server/src/world/vale/tales.ts';
 import { taughtTo } from '../../packages/server/src/world/talents.ts';
 import { createArena, type Arena, type SimPlayer } from './arena.ts';
@@ -101,13 +102,15 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   const news = (kind: NewKind, what: string, once = true): void => { if (once) { if (seen.has(`${kind}:${what}`)) return; seen.add(`${kind}:${what}`); } out.news.push({ at: now(), kind, what }); log(`${clock(now())}  L${p.level}  ${kind.padEnd(7)} ${what}`); };
   let tales: Extract<ServerMsg, { t: 'tales' }> | null = null;
   const wire = (id: string): WireTale | undefined => tales?.log.find((t) => t.id === id);
+  const gone = (e: EnemyEntity): boolean => e.state === 'dead';
   const far = (e: { move: Spot }): number => dist(e.move, p.move);
   const person = (id: PersonId): NpcEntity | undefined => [...zone.npcs.values()].find((e) => e.person?.id === id);
 
   // ── What one hears of the server ──
-  let heard = 0, heardAt = 0;
+  /** Something is going on here, for everybody. */
+  let piece: { x: number; z: number; r: number } | null = null, heard = 0, heardAt = 0;
   const listen = (): void => {
-    for (; heard < s.messages.length; heard++) { const m = s.messages[heard]!; if (m.t === 'tales') tales = m; else if (m.t === 'scene' && m.text) news('event', `${TALES[m.tale]?.name}: ${m.text}`); }
+    for (; heard < s.messages.length; heard++) { const m = s.messages[heard]!; if (m.t === 'tales') tales = m; else if (m.t === 'scene') { if (m.text === null && m.tale.startsWith('piece:')) piece = null; else if (m.title) { piece = m.text === null || m.end ? null : { x: m.at!.x, z: m.at!.z, r: m.at!.r }; if (m.end) news('event', `${m.title}: ${m.text} (${m.end})`, false); else news('event', m.title); } else if (m.text) news('event', `${TALES[m.tale]?.name}: ${m.text}`); } }
     s.messages.length = heard = 0;
     for (const e of a.log) {
       if (e.t <= heardAt) continue;
@@ -124,6 +127,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
 
   // ── Small things ──
   function* wait(ms: number, what: What): Step { const until = a.now + ms; s.halt(); while (a.now < until) yield what; }
+  /** Those one cannot get at from where one is. */
+  const never = new WeakSet<EnemyEntity>();
   /** Somebody with a skull beside the name, too close to this spot for comfort. */
   const boss = (at: Spot, r = 24): boolean => [...zone.enemies.values()].some((e) => e.state !== 'dead' && e.def.rank !== 'normal' && p.level < e.level + 2 && dist(e.home, at) < r);
   const attackers = (): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.state === 'combat' && e.target === p.id && far(e) < 40).sort((x, y) => far(x) - far(y));
@@ -144,6 +149,9 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (far(at) > REACH[classId] && !p.casting) { yield* approach(at, REACH[classId] - 1); if ((p.state as string) !== 'dead' && far(at) > REACH[classId] + 6) { foe = null; if (attackers().length === 0) break; } yield 'fight'; continue; }
       // A tree between us, or the edge of a pit: nobody shoots at what they cannot see.
       if (classId !== 'warrior' && !p.casting && lineOfSightBlocked(zone.collision, p.move.x, p.move.z, at.move.x, at.move.z)) { yield* approach(at, Math.max(3, far(at) - 4)); yield 'fight'; continue; }
+      // Round the fence, not into it.
+      if (classId === 'warrior' && far(at) > 3 && !p.casting && !ways.straight(p.move, at.move)) { yield* approach(at, 2.6); yield 'fight'; continue; }
+      if (a.now - from > 25_000 && at.hp >= at.stats.maxHp) { never.add(at); foe = null; if (attackers().length === 0) break; }
       PLAY[classId](a, s, { target: () => at }, PERSON);
       yield 'fight';
     }
@@ -171,18 +179,18 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     }
     s.halt();
   }
-  function* die(): Step { out.deaths++; news('event', 'died', false); s.halt(); yield* wait(6000, 'dead'); s.do({ t: 'respawn' }); yield* wait(1000, 'dead'); }
+  function* die(): Step { out.deaths++; { const by = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && far(e) < 14); log(`${clock(now())}  fell at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}, beside ${by.map((e) => `${e.def.id} ${e.level}${e.target === p.id ? '!' : ''}`).join(', ')}`); } news('event', 'died', false); s.halt(); yield* wait(6000, 'dead'); s.do({ t: 'respawn' }); yield* wait(1000, 'dead'); }
   /** Whatever is better goes on; what the dead had on them is worth a look. */
   function* wear(): Step {
-    for (const item of [...p.inv.bag]) if (compare(p.inv.gear, item, classId).verdict === 'better') { s.do({ t: 'equip', uid: item.uid }); yield* wait(1500, 'read'); if (p.inv.gear[item.slot]?.uid === item.uid) news('gear', `${item.name} (${item.rarity} ${item.slot} ${item.ilvl})`, false); }
+    for (const item of [...p.inv.bag]) if (compare(p.inv.gear, item, classId).verdict === 'better') { s.do({ t: 'equip', uid: item.uid }); yield* wait(1500, 'read'); if (Object.values(p.inv.gear).some((g) => g?.uid === item.uid)) news('gear', `${item.name} (${item.rarity} ${item.slot} ${item.ilvl})`, false); }
   }
   let lastWalk = 0;
   function* go(to: Spot, reach: number, what: What = 'walk', fights = true): Step {
-    let path = ways.find(p.move, to, reach), best = Infinity, bestAt = a.now, tries = 0;
+    let path = ways.find(p.move, to, reach), best = Infinity, bestAt = a.now, tries = 0; const fell = out.deaths;
     if (!path) { log(`${clock(now())}  no way to ${to.x.toFixed(0)}, ${to.z.toFixed(0)}`); return; }
     while (dist(p.move, to) > reach) {
       if (p.state === 'dead') { yield* die(); return; }
-      if (fights && attackers().length > 0) { yield* fight(null); path = ways.find(p.move, to, reach) ?? [to]; best = Infinity; bestAt = a.now; continue; }
+      if (fights && attackers().length > 0) { yield* fight(null); if (out.deaths > fell) return; path = ways.find(p.move, to, reach) ?? [to]; best = Infinity; bestAt = a.now; continue; }
       while (path.length > 1 && dist(path[0]!, p.move) < 0.9) { path.shift(); best = Infinity; }
       const next = path[0]!, d = dist(next, p.move);
       if (d < best - 0.2) { best = d; bestAt = a.now; } else if (a.now - bestAt > 1200) { ways.shut({ x: p.move.x + ((next.x - p.move.x) / (d || 1)) * 1.4, z: p.move.z + ((next.z - p.move.z) / (d || 1)) * 1.4 }); if (++tries > 6) { log(`${clock(now())}  stuck at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}`); return; } path = ways.find(p.move, to, reach) ?? [to]; best = Infinity; bestAt = a.now; s.input.jump = true; }
@@ -223,7 +231,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   }
 
   // ── Errands ──
-  const alive = (foes: readonly EnemyId[], r: number): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && foes.includes(e.def.id) && far(e) < r && (e.def.rank !== 'normal' || !boss(e.home))).sort((x, y) => far(x) - far(y));
+  const alive = (foes: readonly EnemyId[], r: number): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && !never.has(e) && foes.includes(e.def.id) && far(e) < r && (e.def.rank !== 'normal' || !boss(e.home))).sort((x, y) => far(x) - far(y));
   function* pursue(t: TaleDef, i: number): Step {
     const g = t.goals[i]!, open = (): boolean => goalOpen(t, wire(t.id)?.parts ?? [], i), at = (): Spot | undefined => { const all = wire(t.id)?.goals ?? []; return g.t === 'use' ? all.find((o) => !boss(o)) ?? all[0] : all[0]; };
     const hunt = function* (foes: readonly EnemyId[]): Step {
@@ -279,8 +287,25 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     }
   }
 
+  /** Into the thick of it: whoever runs past gets a blow, whoever fights gets a fight. */
+  function* join(): Step {
+    while (piece && p.state !== 'dead') {
+      if (attackers().length > 0) { yield* fight(null); yield 'fight'; continue; }
+      const run = runningPieces(zone)[0];
+      if (run && run.piece.id !== 'piece:stampede') {
+        const stuck = run.piece.id === 'piece:lanterns' ? extrasOf(zone, run).filter((e) => run.part.get(e.id)!.startsWith('stuck')).sort((x, y) => far(x) - far(y))[0] : undefined, to = stuck?.move ?? run.piece.at;
+        if (dist(p.move, to) > 1.2) { s.input.yaw = Math.atan2(to.x - p.move.x, to.z - p.move.z); const w = go(to, 1); for (let i = 0; i < 20; i++) { const n = w.next(); if (n.done) break; yield n.value; } } else { s.halt(); }
+        yield 'idle'; continue;
+      }
+      const foe = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.slot === null && e.hp >= e.stats.maxHp && far(e) < 34 && (e.march?.run ?? 0) < 8.5).sort((x, y) => far(x) - far(y))[0], at = piece;
+      if (!foe) { if (dist(p.move, at) > 12) { s.input.yaw = Math.atan2(at.x - p.move.x, at.z - p.move.z); const w = go(at, 8); for (let i = 0; i < 20; i++) { const n = w.next(); if (n.done) break; yield n.value; } } else { s.halt(); yield 'idle'; } continue; }
+      if (far(foe) > (classId === 'warrior' ? 2.8 : REACH[classId])) { s.input.yaw = Math.atan2(foe.move.x - p.move.x, foe.move.z - p.move.z); s.walkTo(foe.move.x + (foe.march ? Math.sin(foe.move.yaw) * 3 : 0), foe.move.z + (foe.march ? Math.cos(foe.move.yaw) * 3 : 0)); yield 'walk'; } else { PLAY[classId](a, s, { target: () => foe }, PERSON); yield 'fight'; }
+    }
+  }
   function* live(): Step {
     for (;;) {
+      listen();
+      if (piece && p.state !== 'dead') { yield* join(); continue; }
       if (p.state === 'dead') { yield* die(); continue; }
       if (attackers().length) { yield* fight(null); yield 'fight'; continue; }
       yield* wait(THINK_MS, 'idle');

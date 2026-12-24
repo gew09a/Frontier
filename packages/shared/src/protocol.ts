@@ -203,7 +203,7 @@ export type GameEvent =
   /** Something moves across a room (see HazardDef). Where it is follows from the time alone. */
   | { e: 'haz'; id: number; hazard: string; x: number; z: number; yaw: number; x2: number; z2: number; yaw2: number; /** When it is announced, when it sets off, when it is over. */ at: number; start: number; end: number }
   | { e: 'hazStop'; id: number }
-  | { e: 'say'; id: number; text: string; /** Said in passing: over the head, not in the chat. */ aside?: true }
+  | { e: 'say'; id: number; text: string; /** Called after me while I walk away: I want to read it although nobody is in sight. */ after?: true; /** Said in passing: over the head, not in the chat. */ aside?: true }
   | TalentEvent;
 
 export type { InventoryState } from './protocol/gear.ts';

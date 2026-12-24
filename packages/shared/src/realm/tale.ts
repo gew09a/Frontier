@@ -56,6 +56,8 @@ export interface TaleDef {
   text: string;
   wait: string;
   done: string;
+  /** Called after somebody who has taken it on, or handed it in, while they walk away: one breath, and nothing one cannot do without. */
+  calls?: string; cheers?: string;
   goals: readonly TaleGoal[];
   /** `gear`: one place on the body, `choice`: several. Either way one thing is chosen; see taleGifts. */
   rewards: { xp: number; coins: number; goods?: Readonly<Record<string, number>>; gear?: GearPay; choice?: readonly GearPay[] };

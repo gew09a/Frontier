@@ -172,3 +172,15 @@ export const restlessGrave: CharacterDefinition = {
     b.part('peace', xf(stub(0.04, 0.1, 9), { p: [-0.26, 0.2, -0.24] }), { c: '#e0d2aa', v: 0.05 }); b.part('glim', flame(1.1), flamePaint(1.1)); b.part('peace', join(...[0, 1, 2, 3, 4].map((i) => tube([[0.02, 0.27, 0.3], [0.06 + (i - 2) * 0.05, 0.3, 0.45], [0.05 + (i - 2) * 0.1, 0.29, 0.6]], [0.008, 0.02, 0.003], 4))), { c: '#7f9a78', v: 0.14 });
   },
 };
+
+/** A paper box on a plank, with a stub of candle in it. The lake at Stillmere has twelve of them on some evenings. */
+export const lakeLantern: CharacterDefinition = {
+  ...still([bone('box', [0, 0.06, 0], { k: 'cloth', stiff: 5, lift: 0, back: 0, min: -0.12, max: 0.12, flutter: 1.3, wag: 0.05 })]), height: 0.8, radius: 0.35,
+  build(b) {
+    b.part('root', xf(block(0.62, 0.05, 0.5, { bev: 0.015 }), { p: [0, 0.03, 0] }), wood);
+    // Lit from inside: brightest low down, where the flame is, and four sticks to hold the paper.
+    b.part('box', loft([{ y: 0, rx: 0.17, rz: 0.17, sq: 0.9 }, { y: 0.24, rx: 0.2, rz: 0.2, sq: 0.9 }, { y: 0.5, rx: 0.18, rz: 0.18, sq: 0.9 }], { n: 12 }), { c: (f) => (f.y < 0.3 ? '#ffd88a' : '#f6b45c'), glow: (f) => (f.y < 0.3 ? 1 : 0.75), v: 0.03, line: 0.6 });
+    for (const [x, z] of [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]] as const) b.part('box', tube([[x, 0, z], [x * 1.05, 0.54, z * 1.05]], [0.014, 0.012], 4), dark);
+    b.part('box', xf(block(0.4, 0.03, 0.4, { bev: 0.01 }), { p: [0, 0.54, 0] }), dark);
+  },
+};

@@ -7,7 +7,9 @@ import type { SafeCircle } from '../../sim/safe.ts';
 import { addEntity, emitAt, type Zone } from '../../sim/zone.ts';
 import { runScenes } from '../realm/scenes.ts';
 import { watch } from '../townsfolk.ts';
+import { runCalls } from './calls.ts';
 import { runDay, settleDay, type ValeDay } from './day.ts';
+import { runPieces } from './pieces.ts';
 import { runNight, wallClock } from './night.ts';
 import { leaveTraces } from './rare.ts';
 import { creditPlaces } from './tales.ts';
@@ -49,6 +51,9 @@ export function runVale(zone: Zone): void {
   if (zone.tick % 40 === 27) runNight(zone);
   if (zone.tick % 10 === 0) for (const p of zone.players.values()) { discover(zone, p); if (p.state !== 'dead') creditPlaces(p); }
   runScenes(zone);
+  runPieces(zone);
+  runCalls(zone);
+  runDay(zone, vale.day, Date.now());
   runDay(zone, vale.day, wallClock.now());
 }
 
