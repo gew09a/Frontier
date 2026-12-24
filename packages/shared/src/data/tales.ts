@@ -8,7 +8,7 @@ type Rest = Omit<TaleDef, 'id' | 'kind' | 'name' | 'region' | 'giver' | 'ender' 
  * How much of what such work pays elsewhere it pays here. In the south one goes up quickly; from five on more than half of
  * all quests are still to come, and nobody is to be past a place before he gets there (measured with tests/bots/valeHour.ts).
  */
-const SHARE = [1, 1, 1, 0.9, 0.75, 0.66, 0.7, 0.72, 0.8, 0.58, 0.35] as const;
+const SHARE = [1, 1, 1, 0.9, 0.75, 0.66, 0.7, 0.7, 0.8, 0.68, 0.35] as const;
 /** What work for somebody of this level is worth in Briarvale; what happens by itself goes by it as well (server world/vale/pieces). */
 export const valeWork = (level: number): number => (110 + 115 * level) * SHARE[Math.min(level, SHARE.length - 1)]!;
 /** Experience and coin follow from the level, so that sixty quests stay in proportion. */
