@@ -111,8 +111,8 @@ describe('who and what is where', () => {
       expect(Math.hypot(s.x - TOWN.x, s.z - TOWN.z), name).toBeGreaterThan(TOWN.safe + 10);
       for (const id of PERSON_IDS) expect(Math.hypot(s.x - PEOPLE[id].x, s.z - PEOPLE[id].z), `${name} and ${id}`).toBeGreaterThan(ENEMIES[s.enemy].aggroRadius + (s.roam ?? 0) + 2);
     }
-    // One fight at a time: groups are further apart than anybody hears.
-    for (const [i, a] of list.entries()) for (const b of list.slice(i + 1)) if (a.camp !== b.camp) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(6.5);
+    // One fight at a time: groups are further apart than anybody hears. Those of the night walk past all of them.
+    for (const [i, a] of list.entries()) for (const b of list.slice(i + 1)) if (a.camp !== b.camp && !a.night && !b.night) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(6.5);
   });
   it('the first enemies on every road out of town are for beginners', () => {
     for (const s of valeSpawns()) if (Math.hypot(s.x - TOWN.x, s.z - TOWN.z) < 95) expect(s.level, `${s.enemy} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBeLessThanOrEqual(2);

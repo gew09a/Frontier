@@ -196,6 +196,17 @@ export function valeSpawns(): readonly ValeSpawn[] {
     }
     gone += len;
   }
+  // After dark somebody walks the roads themselves, each his own stretch, up and down. Not where beginners are.
+  for (const road of VALE_ROADS) {
+    const pts = road.points.filter((p) => open(p.x, p.z, 0) && !GENTLE.some((id) => outside(id, p.x, p.z) < 14) && townDistance(p.x, p.z) > 30);
+    for (let i = 0; i + NIGHT_STRETCH < pts.length; i += NIGHT_STRETCH * 2) {
+      const route = pts.slice(i, i + NIGHT_STRETCH).filter((p, k, all) => (k % 3 === 0 || k === all.length - 1) && Math.hypot(p.x - pts[i]!.x, p.z - pts[i]!.z) < 90).map((p) => ({ x: p.x, z: p.z }));
+      if (route.length < 3) continue;
+      // As strong as its stretch is where it is easiest.
+      const level = Math.max(2, Math.min(...route.map((p) => (beyondBeginners(p.x, p.z, 3, 1) ? 2 : wildLevel(p.x, p.z)))));
+      out.push({ enemy: 'late_walker', ...route[0]!, roam: 0, level, area: null, camp: camp++, route, night: true, respawnMs: 240_000 });
+    }
+  }
   // Open country: something to meet on the way, one at a time, and tougher the further north.
   for (let i = 0; i < 5000 && taken.length < WILD_UNTIL; i++) {
     const b = VALE_BOUNDS, x = b.minX + 40 + rng() * (b.maxX - b.minX - 80), z = b.minZ + 40 + rng() * (b.maxZ - b.minZ - 80), pick = rng();
@@ -209,8 +220,10 @@ export function valeSpawns(): readonly ValeSpawn[] {
 /** By the road these mind their own business until somebody else does not. */
 const GRAZES: ReadonlySet<EnemyId> = new Set<EnemyId>(['boar']);
 /** Every so many metres of road somebody, this far from its edge: out of earshot of whoever stays on it. */
+/** Points of a road (some two metres each) one of them has to himself. */
+const NIGHT_STRETCH = 13;
 const ROADSIDE = { every: 24, from: 8.5, to: 15, gap: 14 } as const;
-const open = (x: number, z: number): boolean => x > VALE_BOUNDS.minX + 14 && x < VALE_BOUNDS.maxX - 14 && z > VALE_BOUNDS.minZ + 14 && z < VALE_BOUNDS.maxZ - 14 && peaceful(x, z) && lakeAt(x, z) > 1.12 && quarryDistance(x, z) > QUARRY.rim + 5 && keepDistance(x, z) > 7 && collisionOf().free(x, z, 1.4);
+const open = (x: number, z: number, body = 1.4): boolean => x > VALE_BOUNDS.minX + 14 && x < VALE_BOUNDS.maxX - 14 && z > VALE_BOUNDS.minZ + 14 && z < VALE_BOUNDS.maxZ - 14 && peaceful(x, z) && lakeAt(x, z) > 1.12 && quarryDistance(x, z) > QUARRY.rim + 5 && keepDistance(x, z) > 7 && (body === 0 || collisionOf().free(x, z, body));
 /** How strong something is that belongs to no place. */
 const wildLevel = (x: number, z: number): number => (Math.hypot(x - TOWN.x, z - TOWN.z) < 100 ? 1 : z > 30 ? 2 : z > -70 ? 3 : 4);
 /** Areas where nobody is meant to be fought do not count whoever strays there by the road as their own. */

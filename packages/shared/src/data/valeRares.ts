@@ -27,8 +27,8 @@ export const VALE_RARE_ABILITIES: readonly EnemyAbilityDef[] = [
   { ...base, id: 'e_lacework', like: 'e_geyser', name: 'Lacework', school: 'nature', target: 'none', area: spot(2.7), range: 22, castMs: 1500, cooldownMs: 9500,
     effects: [{ t: 'damage', base: 5, coeff: 0.8 }, { t: 'aura', aura: 'webbed', on: 'target' }], fx: { cast: 'shout', tier: 'medium' }, telegraph: { shape: { k: 'circle', r: 2.7 }, at: 'scatter', count: 5, staggerMs: 200 }, ai: { minRange: 0, maxRange: 22, weight: 5 } },
   // Second Shift: what is left in the bag, all of it. Three seconds to be somewhere else.
-  { ...base, id: 'e_whole_bag', like: 'e_kings_ring', name: 'The Whole Bag', school: 'fire', target: 'none', area: { k: 'aroundSelf', r: 8, maxTargets: 20 }, range: 8, castMs: 2900, cooldownMs: 60_000,
-    effects: [{ t: 'damage', base: 26, coeff: 2.3 }], fx: { cast: 'nova', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 8 }, at: 'self' }, ai: { minRange: 0, maxRange: 20, weight: 100, belowHp: 0.4, oncePerFight: true } },
+  { ...base, id: 'e_whole_bag', like: 'e_keg_rain', name: 'The Whole Bag', school: 'fire', target: 'none', area: { k: 'aroundSelf', r: 8, maxTargets: 20 }, range: 8, castMs: 2900, cooldownMs: 60_000,
+    effects: [{ t: 'damage', base: 26, coeff: 2.3 }], fx: { cast: 'throw', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 8 }, at: 'self' }, ai: { minRange: 0, maxRange: 20, weight: 100, belowHp: 0.4, oncePerFight: true } },
   // The Magistrate: close by is safe, and far away is; in between is contempt of court.
   { ...base, id: 'e_order', like: 'e_kings_ring', name: 'Order', school: 'shadow', target: 'none', area: { k: 'aroundSelf', r: 10, maxTargets: 20 }, range: 10, castMs: 1900, cooldownMs: 12_000,
     effects: [{ t: 'damage', base: 14, coeff: 1.6 }], fx: { cast: 'nova', tier: 'large' }, telegraph: { shape: { k: 'ring', inner: 3.6, r: 10 }, at: 'self' }, ai: { minRange: 0, maxRange: 10, weight: 4 } },
@@ -56,7 +56,7 @@ export const VALE_RARES: Readonly<Record<ValeRareId, EnemyDef>> = {
   magistrate: rare({ id: 'magistrate', name: 'The Magistrate', title: 'Collects Eyes, and Fines', level: 6, body: 'carrion_bird', tint: ['#2c2a3a', 0.6], scale: 1.35, hp: 1090, hpPerLevel: 190, power: 16.2, powerPerLevel: 3.6, armor: 20, speed: 4.4, chaseSpeed: 7.6, radius: 0.95,
     aggroRadius: 9, preferredRange: 2.7, auto: hit(3.6, 1900), abilities: ['e_order', 'e_pounce'], abilityGapMs: [1600, 2800], xp: 270 }),
   sergeant_nobody: rare({ id: 'sergeant_nobody', name: 'Sergeant Nobody', title: 'Still Has the Watch', level: 7, body: 'skeleton', tint: ['#7fa89a', 0.4], scale: 1.45, hp: 1330, hpPerLevel: 220, power: 18.6, powerPerLevel: 3.6, armor: 40, speed: 4, chaseSpeed: 7.2, radius: 0.75,
-    aggroRadius: 8, preferredRange: 2.7, auto: hit(3.6, 2100), abilities: ['e_by_numbers', 'e_grave_grasp'], abilityGapMs: [1600, 2800], xp: 330, spoils: 'undead' }),
+    aggroRadius: 8, preferredRange: 2.7, auto: hit(3.6, 2100), abilities: ['e_by_numbers', 'e_bone_cleave'], abilityGapMs: [1600, 2800], xp: 330, spoils: 'undead' }),
 };
 export const isValeRare = (id: string): id is ValeRareId => Object.hasOwn(VALE_RARES, id);
 

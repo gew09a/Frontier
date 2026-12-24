@@ -56,7 +56,7 @@ export function begin(zone: Zone, p: PlayerEntity): EnemyEntity | null {
     // Five of them may look for something to eat; who is still hungry then asks again later.
     if (++asked > 5) break;
     let prey: EnemyEntity | null = null, best = PREY_TO;
-    for (const o of zone.grid.query(e.move.x, e.move.z, PREY_TO, [])) if (free(o, 'prey') && o.level <= e.level + 2 && apart(o, e) > PREY_FROM && apart(o, e) < best && apart(o, p) > SEEN_FROM * 0.7) { prey = o; best = apart(o, e); }
+    for (const o of zone.grid.query(e.move.x, e.move.z, PREY_TO, [])) if (free(o, 'prey') && o.level <= e.level + 2 && apart(o, e) > PREY_FROM && apart(o, e) < best && apart(o, p) > SEEN_FROM * 0.7 && apart(o, p) < SEEN_TO) { prey = o; best = apart(o, e); }
     if (!prey) continue;
     pack.length = 0; pack.push(e);
     for (const o of zone.grid.query(e.move.x, e.move.z, 9, [])) if (o !== e && free(o, 'hunter') && o.def.id === e.def.id) pack.push(o);
