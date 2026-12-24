@@ -136,8 +136,8 @@ function dress(p: Place): Village {
   const streets: Street[] = VALE_ROADS.flatMap((road): Street[] => {
     const pts = evenly(road.points.map((q) => ({ x: q.x, z: q.z })), 2).filter((q) => (p.stage >= 5 ? townDistance(q.x, q.z) < 1 : placeOf(q) === p) && !wet(q.x, q.z)); if (pts.length < 5) return [];
     // In the town it runs on to the fountain, a little crooked, and is as wide as the houses leave it.
-    const line = p.stage >= 5 ? strayed(pts, r) : pts; return [{ id: 0, kind: 'main', line: new Line(line), half: p.stage >= 5 ? 2.9 : road.half - 0.45, more: p.stage >= 5 ? 1.5 : 0.7, pave: 0, from: 3, out: [true, true] }];
-  }).concat((p.ways ?? []).filter((w) => w[0] === 'lane').map(([, half, ...pts]): Street => ({ id: 0, kind: 'lane', line: new Line(lineOf(pts)), half: half - 0.15, more: 0.4, pave: 0, from: 3, out: [false, false] }))).map((q, id) => ({ ...q, id }));
+    const line = p.stage >= 5 ? strayed(pts, r) : pts; return [{ id: 0, kind: 'main', line: new Line(line), half: p.stage >= 5 ? 2.9 : road.half - 0.45, more: p.stage >= 5 ? 1.5 : 0.7, from: 3, out: [true, true] }];
+  }).concat((p.ways ?? []).filter((w) => w[0] === 'lane').map(([, half, ...pts]): Street => ({ id: 0, kind: 'lane', line: new Line(lineOf(pts)), half: half - 0.15, more: 0.4, from: 3, out: [false, false] }))).map((q, id) => ({ ...q, id }));
   for (const [kind, half, ...pts] of p.ways ?? []) if (kind === 'path') trodden.push({ points: lineOf(pts), half, laid: false });
   const market: Market | null = p.stage < 5 ? null : (() => { const rim = Array.from({ length: 40 }, (_, i): Pt => { const a = (i / 40) * Math.PI * 2, at = SQUARE - 1.2 + 0.7 * Math.sin(a * 3 + 1) + 0.5 * Math.sin(a * 5 + 2.2); let d = at; for (let k = 0; k < 5; k++) d *= at / squareDistance(p.x + Math.sin(a) * d, p.z + Math.cos(a) * d); return { x: p.x + Math.sin(a) * d, z: p.z + Math.cos(a) * d }; }); return { rim, sides: [], corners: [], x: p.x, z: p.z, yaw: 0, hx: SQUARE, hz: SQUARE, wide: 1, wedge: false, green: false }; })();
   const none = { x: p.x, z: p.z, yaw: 0 };

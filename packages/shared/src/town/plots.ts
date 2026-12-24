@@ -17,6 +17,8 @@ interface Side { line: Line; /** 1: to the left of the way it runs. */ turn: 1 |
 /** Front at the least and at the most; depth at the most; the least depth that is still a plot; and the narrowest front. */
 interface Cloth { front: Readonly<Record<Address, readonly [number, number]>>; deep: Readonly<Record<Address, number>>; least: number; narrow: number }
 const TOWN: Cloth = { front: { market: [4.95, 6.1], main: [4.95, 6.3], side: [5.2, 8.6], lane: [9.5, 15] }, deep: { market: 45, main: 45, side: 17, lane: 21 }, least: 9.6, narrow: 4.75 };
+/** In a city every front is somebody's living: narrow wherever it is, and no deeper than a yard with a workshop. */
+const CITY: Cloth = { front: { market: [4.9, 5.9], main: [4.9, 5.9], side: [4.9, 6.2], lane: [5, 7] }, deep: { market: 32, main: 30, side: 15, lane: 15 }, least: 9.6, narrow: 4.75 };
 const LAND: Cloth = { front: { market: [12.5, 17], main: [12.5, 18.5], side: [13, 19], lane: [13, 20] }, deep: { market: 46, main: 46, side: 44, lane: 40 }, least: 15.5, narrow: 11.6 };
 /** Round houses, tents and huts on stilts do not stand wall to wall: a town of those has air between them. */
 const AIRY: Cloth = { front: { market: [9.2, 12.5], main: [9.2, 13], side: [9.4, 13.5], lane: [10.5, 16] }, deep: { market: 27, main: 29, side: 17, lane: 22 }, least: 11, narrow: 8.6 };
@@ -49,7 +51,7 @@ export const askedFor = (o: TownInput): { kind: StructureKind; from: TownStage |
  * of them: when the town comes, a son sells the front of it, and then another one. Borders stay where they were.
  */
 export function undivided(plots: readonly Plot[]): Plot[] {
-  const out: Plot[] = [], left = plots.filter((p) => p.kind !== null || p.address === 'lane' || p.w > 12), rest = plots.filter((p) => !left.includes(p)); out.push(...left);
+  const out: Plot[] = [], left = plots.filter((p) => p.kind !== null || (p.address === 'lane' && p.w > 9.4) || p.w > 12), rest = plots.filter((p) => !left.includes(p)); out.push(...left);
   while (rest.length) {
     const run = [rest.shift()!]; let w = run[0]!.w;
     for (let more = true; more && w < 12.4;) { more = false; for (const [i, q] of rest.entries()) { const a = run[0]!, b = run[run.length - 1]!, l = far(q.quad[1], a.quad[0]) < 1.2, r = far(b.quad[1], q.quad[0]) < 1.2; if (!l && !r) continue; if (l) run.unshift(q); else run.push(q); w += q.w; rest.splice(i, 1); more = true; break; } }
@@ -62,7 +64,7 @@ export function undivided(plots: readonly Plot[]): Plot[] {
 export interface Cut { plots: Plot[]; missing: string[] }
 
 export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
-  const { net, market } = ways, { land } = net, cloth = o.most <= 4 ? LAND : o.homes?.length ? AIRY : TOWN, { least: SHALLOW, narrow: NARROW } = cloth, lanes = net.streets.filter((q) => q.kind === 'lane'), across = net.streets.filter((q) => q.kind === 'side'), plots: Plot[] = [], missing: string[] = [], grid = new Grid<Plot>(16), mid: Pt = market ?? o;
+  const { net, market } = ways, { land } = net, cloth = o.most <= 4 ? LAND : o.homes?.length ? AIRY : o.most >= 6 ? CITY : TOWN, { least: SHALLOW, narrow: NARROW } = cloth, lanes = net.streets.filter((q) => q.kind === 'lane'), across = net.streets.filter((q) => q.kind === 'side'), plots: Plot[] = [], missing: string[] = [], grid = new Grid<Plot>(16), mid: Pt = market ?? o;
   const sides: Side[] = [];
   if (market) for (const l of market.sides) sides.push({ line: new Line(evenly(l, 1)), turn: 1, address: 'market', street: null, from: 3, free: [], ok: [], slab: [] });
   // The outline may run either way round: outside is where the middle is not.
@@ -70,7 +72,7 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
   for (const s of [...net.streets].sort((a, b) => a.from - b.from || rank(a) - rank(b) || a.id - b.id)) for (const turn of [1, -1] as const) sides.push({ line: s.line, turn, address: s.kind, street: s, from: s.from, free: [], ok: [], slab: [] });
 
   /** The point `out` metres behind the front, `at` metres along the side. The normal is taken over many metres, or on a bend plots would cross. */
-  const spot = (s: Side, at: number, back: number): Pt => { const p = s.line.on(at), d = s.line.dir(at, s.street ? (cloth === LAND ? 11 : 5) : cloth === LAND ? 7 : 2.5), w = (s.street ? halfAt(s.street, at) + s.street.pave : 0) + back; return { x: p.x + d.uz * s.turn * w, z: p.z - d.ux * s.turn * w }; };
+  const spot = (s: Side, at: number, back: number): Pt => { const p = s.line.on(at), d = s.line.dir(at, s.street ? (cloth === LAND ? 11 : 5) : cloth === LAND ? 7 : 2.5), w = (s.street ? halfAt(s.street, at) : 0) + back; return { x: p.x + d.uz * s.turn * w, z: p.z - d.ux * s.turn * w }; };
   /** `set`: so far behind the edge of the street, because that bends and a front does not. */
   const quadAt = (s: Side, a: number, b: number, deep: number, set = 0): Quad => { const [l, r] = s.turn === 1 ? [a, b] : [b, a]; return [spot(s, l, set), spot(s, r, set), spot(s, r, deep), spot(s, l, deep)]; };
   /** How far one would have to go into the market place; nobody asks who is not near it. */
@@ -159,8 +161,8 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
         while (at < y - NARROW) { let w = lo + rng() * (hi - lo); if (y - at - w < NARROW * 0.6) w = Math.min(y - at, hi + 3); if (at + w > y + 0.01) break; lot(s, at, at + w); at += w + (rng() < 0.4 ? rng() * 1.4 : 0); if (--left === 0) { at += 5 + rng() * 8; left = 2 + Math.floor(rng() * 3); } }
         continue;
       }
-      // Wall to wall. Every third or fourth has a passage beside it through which one gets to the yards; out in the lanes there is air between them.
-      const loose = s.address === 'lane', cuts: number[] = []; let left = y - x, since = Math.floor(rng() * 3); while (left > 0) { const pass = !loose && ++since > 2 + (cuts.length % 2), w = lo + rng() * (hi - lo) + (pass ? 1.75 : 0); if (pass) since = 0; cuts.push(w); left -= w; }
+      // Wall to wall. Every third or fourth has a passage beside it through which one gets to the yards, but not in a city, where one goes through the house; out in the lanes there is air between them.
+      const loose = s.address === 'lane' && cloth !== CITY, cuts: number[] = []; let left = y - x, since = Math.floor(rng() * 3); while (left > 0) { const pass = !loose && cloth !== CITY && ++since > 2 + (cuts.length % 2), w = lo + rng() * (hi - lo) + (pass ? 1.75 : 0); if (pass) since = 0; cuts.push(w); left -= w; }
       // As many as there are, a little wider or narrower each, so that they end where the street does.
       const sum = cuts.reduce((a, b) => a + b, 0); let k = (y - x) / sum; if (k < 0.9 && cuts.length > 1) { cuts.pop(); k = (y - x) / cuts.reduce((a, b) => a + b, 0); }
       let at = x; for (const c of cuts) { const w = c * k; if (w >= NARROW - 0.2 && !(loose && rng() < 0.3)) lot(s, at, at + w); at += w; }
@@ -173,7 +175,7 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
       const q = [...p.quad] as [Pt, Pt, Pt, Pt];
       if (i === 2) { const l = far(q[0], q[3]), m = far(q[1], q[2]); if (p.d > (p.kind === 'chapel' ? 26 : cloth.deep[p.address] - 1.4)) continue; q[2] = mix(q[1], q[2], (m + 1.4) / m); q[3] = mix(q[0], q[3], (l + 1.4) / l); } else {
         // At a corner or beside a gap also a step to the side, front and back alike.
-        const side = round % 4 === 0 ? 1 : -1, w = far(q[0], q[1]), t = 1 + 0.8 / w; if (p.w > (p.kind ? 20 : cloth.front[p.address][1] + 1)) continue;
+        const side = round % 4 === 0 ? 1 : -1, w = far(q[0], q[1]), t = 1 + 0.8 / w; if (p.w > (p.kind ? 20 : cloth.front[p.address][1] + (cloth === CITY ? 0 : 1))) continue;
         if (side > 0) { q[1] = mix(q[0], q[1], t); q[2] = mix(q[3], q[2], t); } else { q[0] = mix(q[1], q[0], t); q[3] = mix(q[2], q[3], t); }
       }
       if (!alone(p, q)) continue;

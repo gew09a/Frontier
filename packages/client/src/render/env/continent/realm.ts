@@ -30,7 +30,7 @@ function shutHouse(s: Structure, style: StyleId): Built[] {
   return out;
 }
 /** Where the door is, by the look its seed gives a house. */
-const DOOR_AT: Readonly<Partial<Record<StructureKind, readonly number[]>>> = { cottage: [-1.3, 1.4, -1.3], townhouse: [-0.95, 1.1, -0.95], fine_house: [-0.95, 1.05, -0.95], gable_house: [-1.45, 1.45] };
+const DOOR_AT: Readonly<Partial<Record<StructureKind, readonly number[]>>> = { cottage: [-1.3, 1.4, -1.3], townhouse: [-0.95, 1.1, -0.95], fine_house: [-0.95, 1.05, -0.95], gable_house: [-1.45, 1.45], high_house: [-1.45, 1.45] };
 /** As it is drawn: in the manner of the country, and a field is standing grain that climbs the hill it was sown on. */
 function drawn(s: Structure, style: StyleId): Built {
   const h = homeOf(s), shell = h ? OPENED[s.kind]?.[0] : undefined, own = styledId((shell ?? s.kind) as StructureKind, style) as KitId, look = own in KIT ? own : shell;
@@ -50,10 +50,10 @@ export function* underRoof(s: Structure, room: Room): Iterable<Yard> {
     for (let i = 0; i < k; i++) { const t = ((i + 0.5) / k - 0.5) * long, u = ((x0 + x1) / 2 + (w >= l ? t : 0)) * s.s, v = (z0 + z1) / 2 + (w >= l ? 0 : t); yield { x: s.x + u * c + v * n, z: s.z - u * n + v * c, r: Math.hypot(short, long / k) / 2 + 2.6, grade: 0.34 }; }
   }
 }
-/** Under streets, yards and beds of a town out of the builder: nothing grows through a pavement, and from afar one still sees where the streets run. */
+/** Under streets, yards and beds of a town out of the builder: nothing grows between the stones, and from afar one still sees where the streets run. */
 function* pavedYards(hub: HubPlan): Iterable<Yard> {
   const t = townOf(hub)!, stage = t.input.stage;
-  for (const s of t.streets) { const l = s.line; for (let d = 0; d <= l.length; d += 2) { const q = l.on(d); yield { x: q.x, z: q.z, r: halfAt(s, d) + s.pave + (stage >= 5 ? 0.5 : 0.25), grade: madeOf(s.kind, stage) >= 2 ? 0.7 : 0.34 }; } }
+  for (const s of t.streets) { const l = s.line; for (let d = 0; d <= l.length; d += 2) { const q = l.on(d); yield { x: q.x, z: q.z, r: halfAt(s, d) + (stage >= 5 ? 0.5 : 0.25), grade: madeOf(s.kind, stage) === 'stones' ? 0.7 : 0.34 }; } }
   if (t.market && !t.market.green) { const { rim, x, z, hx } = t.market; for (let u = -hx - 6; u <= hx + 6; u += 2.6) for (let v = -hx; v <= hx; v += 2.6) { const p = { x: x + u, z: z + v }; if (toRim(rim, p) < -0.4) yield { ...p, r: 2.2, grade: 0.7 }; } }
   for (const q of t.strips) if (q.crop !== 'hay') for (let i = 1; i < q.points.length; i++) { const a = q.points[i - 1]!, b = q.points[i]!, l = Math.hypot(b.x - a.x, b.z - a.z); yield { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, r: l / 2 + q.half, box: { hx: q.half - 0.25, hz: l / 2 + 0.1, yaw: Math.atan2(b.x - a.x, b.z - a.z) }, grade: 0.34, sharp: true }; }
   for (const q of t.patches) if (q.of !== 'lawn') yield { x: q.x, z: q.z, r: Math.hypot(q.hx, q.hz), box: { hx: q.hx - 0.3, hz: q.hz - 0.3, yaw: q.yaw }, grade: 0.34, sharp: true };
@@ -79,7 +79,7 @@ export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
   if (plan.hearts.length > 0) { const towns = new Set([...plan.places.values()].flatMap((p) => p.hub?.structures ?? [])); for (const s of plan.structures) { const h = homeOf(s); if (h && !towns.has(s)) yield* underRoof(s, h.room); } }
 }
 
-const SHUT: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'lodge', 'barn', 'inn', 'store', 'smithy', 'armory', 'chapel', 'guildhall', 'storehouse', 'warehouse', 'stables', 'watch_house', 'harbour_house', 'gable_house', 'byre', 'tithe_barn']);
+const SHUT: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'lodge', 'barn', 'inn', 'store', 'smithy', 'armory', 'chapel', 'guildhall', 'storehouse', 'warehouse', 'stables', 'watch_house', 'harbour_house', 'gable_house', 'high_house', 'byre', 'tithe_barn']);
 /** Long and low: they lie along the slope as it is. */
 const LONG: ReadonlySet<StructureKind> = new Set<StructureKind>(['veg_bed', 'flower_border', 'bean_row', 'fruit_wall', 'wash_line', 'wattle', 'corn', 'herb_patch']);
 const sloped = (s: Structure): Pick<Built, 'y' | 'lean' | 'tilt'> => { const c = Math.cos(s.yaw), n = Math.sin(s.yaw), at = (u: number, v: number): number => contHeight(s.x + u * c + v * n, s.z - u * n + v * c); return { y: contHeight(s.x, s.z), lean: (at(1.4, 0) - at(-1.4, 0)) / 2.8, tilt: (at(0, 0.6) - at(0, -0.6)) / 1.2 }; };
@@ -123,7 +123,7 @@ export function showRealm(): () => void {
     const here = own[0]?.region ?? regionAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) ?? 'hollowdown';
     return [...own, ...town.map((s) => ({ s, region: here }))].flatMap(({ s, region }): Built[] => { const mark = marks.has(s) || (s.kind === 'statue' && town.includes(s)) ? MARKS[region] : undefined; if (mark) return [{ ...s, look: mark, lift: liftAt(s.x, s.z) }];
       const bit = bitOf(s.kind, s.seed), up = liftAt(s.x, s.z), style = styleOf(region);
-      // Everything small in one box of models; what stands on a pavement stands as high as the pavement.
+      // Everything small in one box of models; what stands on the stones stands as high as they are.
       if (s.kind === 'pond') return [{ ...s, look: 'town_bits', seed: bit, y: Math.max(contHeight(s.x, s.z), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => contHeight(s.x + Math.sin(i * 0.785) * 3.6 * s.s, s.z + Math.cos(i * 0.785) * 3.2 * s.s) - 0.06)) }];
       if (bit >= 0) return [{ ...s, look: 'town_bits', seed: bit, ...(up ? { lift: up } : {}), ...(LONG.has(s.kind) ? sloped(s) : {}) }];
       if (builder.has(s) && !homeOf(s) && SHUT.has(s.kind)) return shutHouse(s, style);

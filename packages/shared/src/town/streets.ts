@@ -12,12 +12,12 @@ import type { Market, Steps, Street, StreetKind, TownInput, TownLand, TownStage 
 
 /** How far out there are streets, by stage. */
 export const REACH: readonly number[] = [0, 10, 18, 46, 78, 76, 110, 150];
-/** Half the width where it is narrowest, how much wider it gets, and the footway beside it that only the great streets of a city have. */
-const WIDTH = (kind: StreetKind, most: TownStage): readonly [half: number, more: number, pave: number] => (kind === 'main' ? (most >= 6 ? [2.7, 0.7, 1.7] : most === 5 ? [2, 0.95, 0] : [1.5, 0.9, 0]) : kind === 'side' ? (most >= 6 ? [2, 0.7, 0] : [1.45, 0.7, 0]) : [1.15, 0.55, 0]);
+/** Half the width where it is narrowest, and how much wider it gets. In a city ground is dear, and nobody gives a hand's breadth of it to the street. */
+const WIDTH = (kind: StreetKind, most: TownStage): readonly [half: number, more: number] => (kind === 'main' ? (most >= 6 ? [2.05, 0.75] : most === 5 ? [2, 0.95] : [1.5, 0.9]) : kind === 'side' ? (most >= 6 ? [1.4, 0.55] : [1.45, 0.7]) : [1.15, 0.55]);
 /** Half its width so many metres along. */
 export function halfAt(s: Pick<Street, 'id' | 'half' | 'more' | 'skip'>, along: number): number { const at = along + (s.skip ?? 0); return s.half + s.more * (0.5 + 0.29 * Math.sin(at * 0.097 + s.id * 1.7) + 0.21 * Math.sin(at * 0.243 + s.id * 4.1)); }
-/** From a street to the one behind it, two gardens back to back between them; and closer than this two never run beside each other. */
-const BEHIND = 47, LEAST = 24;
+/** From a street to the one behind it: two gardens back to back, or in a city two yards; and closer than this two never run beside each other. */
+const BEHIND = (most: TownStage): number => (most >= 6 ? 34 : 47), LEAST = 24, LEAST_CITY = 17;
 /** Length and greatest depth of the market place, by the stage it is laid out for. */
 const MARKET: readonly (readonly [number, number])[] = [[0, 0], [14, 12], [16, 13], [26, 15], [33, 19], [46, 17], [56, 23], [66, 29]];
 const STEP = 2;
@@ -35,15 +35,13 @@ export class Net {
     for (const w of land.roads) if (w.points.some((p) => far(p, mid) < 260)) { const l = rounded(w.points, 1); for (let i = 1; i < l.length; i++) { const a = l[i - 1]!, b = l[i]!; if (far(a, mid) < 260) this.roads.add([a, b], Math.min(a.x, b.x) - 9, Math.min(a.z, b.z) - 9, Math.max(a.x, b.x) + 9, Math.max(a.z, b.z) + 9); } }
   }
   add(kind: StreetKind, points: readonly Pt[], from: TownStage, out: [boolean, boolean] = [false, false]): Street {
-    const [half, more, pave] = WIDTH(kind, this.most), s: Street = { id: this.streets.length, kind, line: new Line(points), half, more, pave, from, out };
-    this.streets.push(s); const p = s.line.points, r = half + more + s.pave + 9;
+    const [half, more] = WIDTH(kind, this.most), s: Street = { id: this.streets.length, kind, line: new Line(points), half, more, from, out };
+    this.streets.push(s); const p = s.line.points, r = half + more + 9;
     for (let i = 1; i < p.length; i++) { const a = p[i - 1]!, b = p[i]!; this.grid.add({ a, b, street: s, half: halfAt(s, (s.line.at[i - 1]! + s.line.at[i]!) / 2) }, Math.min(a.x, b.x) - r, Math.min(a.z, b.z) - r, Math.max(a.x, b.x) + r, Math.max(a.z, b.z) + r); }
     return s;
   }
-  /** Metres to where the nearest street ends, pavement and all: negative on it. More than nine is far enough. */
-  edge(p: Pt, but?: Street): number { let d = 9; const l = this.grid.at(p.x, p.z); for (let i = 0; i < l.length; i++) { const q = l[i]!; if (q.street === but) continue; const e = offPiece(p.x, p.z, q.a, q.b) - q.half - q.street.pave; if (e < d) d = e; } if (!but) for (const [a, b] of this.roads.at(p.x, p.z)) { const e = offPiece(p.x, p.z, a, b) - 1; if (e < d) d = e; } return d; }
-  /** The nearest carriageway: metres to its kerb, negative on it. */
-  kerb(p: Pt): { d: number; street: Street | null } { let d = 9, street: Street | null = null; for (const q of this.grid.at(p.x, p.z)) { const e = offPiece(p.x, p.z, q.a, q.b) - q.half; if (e < d) { d = e; street = q.street; } } return { d, street }; }
+  /** Metres to where the nearest street ends: negative on it. More than nine is far enough. */
+  edge(p: Pt, but?: Street): number { let d = 9; const l = this.grid.at(p.x, p.z); for (let i = 0; i < l.length; i++) { const q = l[i]!; if (q.street === but) continue; const e = offPiece(p.x, p.z, q.a, q.b) - q.half; if (e < d) d = e; } if (!but) for (const [a, b] of this.roads.at(p.x, p.z)) { const e = offPiece(p.x, p.z, a, b) - 1; if (e < d) d = e; } return d; }
 }
 
 export interface Ways { net: Net; market: Market | null; /** The two or three that everybody comes in on. */ mains: readonly Street[] }
@@ -206,7 +204,7 @@ export function* layWays(o: TownInput, land: TownLand, rng: Rng): Steps<Ways> {
   const rung = (start: Pt, stop: Pt, most: number): Pt[] | null => {
     const l = far(start, stop); if (l > most || (market && Array.from({ length: 9 }, (_, n) => mix(start, stop, n / 8)).some((p) => toRim(market.rim, p) < 11))) return null;
     const bow = (rng() < 0.5 ? 1 : -1) * (2 + rng() * 4), nx = -(stop.z - start.z) / l, nz = (stop.x - start.x) / l, m = Math.ceil(l / STEP), pts = Array.from({ length: m + 1 }, (_, n) => { const p = mix(start, stop, n / m), w = Math.sin((n / m) * Math.PI) * bow; return { x: p.x + nx * w, z: p.z + nz * w }; });
-    return sound(pts) && !net.streets.some((q) => q.kind !== 'main' && q.line.near(pts[m >> 1]!).d < LEAST) ? pts : null;
+    return sound(pts) && !net.streets.some((q) => q.kind !== 'main' && q.line.near(pts[m >> 1]!).d < (o.most >= 6 ? LEAST_CITY : LEAST)) ? pts : null;
   };
   yield;
   // Every main street from the middle outwards, in order round the town: between two of them lies a quarter.
@@ -220,11 +218,11 @@ export function* layWays(o: TownInput, land: TownLand, rng: Rng): Steps<Ways> {
     yield; const b = rays[(i + 1) % rays.length]!; if (a === b) continue;
     const wide = i + 1 < rays.length ? b.a - a.a : b.a - a.a + Math.PI * 2, mine = market !== null && (() => { const t = Math.atan2(market.x - mid.x, market.z - mid.z), k = turnOf(t - a.a); return (k < 0 ? k + Math.PI * 2 : k) < wide && toRim(market.rim, mid) < 30; })();
     /** Where one leaves a main street, by its distance from the middle: another one on the other side of it. */
-    const stops = (shift: number): number[] => STOPS.map((d, k) => d + shift + (rng() - 0.5) * 4 + (k === 0 && mine ? 3 : 0)).filter((d, k) => o.most >= Math.max(4, k + 4) && d < reach + 2);
+    const stops = (shift: number): number[] => (o.most >= 6 ? STOPS_CITY : STOPS).map((d, k) => d + shift + (rng() - 0.5) * 4 + (k === 0 && mine ? 3 : 0)).filter((d, k) => (o.most >= 6 || o.most >= Math.max(4, k + 4)) && d < reach + 2);
     const sides = [{ ray: a, turn: 1, stops: stops(0) }, { ray: b, turn: -1, stops: stops(7) }], swing = rng() * 6.28;
     let before: { line: Line; street: Street }[] = [];
-    for (let row = 1; row <= (o.most >= 7 ? 3 : o.most >= 6 ? 2 : 1); row++) {
-      const deep = BEHIND * row + (mine ? 6 : 0);
+    for (let row = 1; row <= (o.most >= 7 ? 4 : o.most >= 6 ? 3 : 1); row++) {
+      const deep = BEHIND(o.most) * row + (mine ? 6 : 0);
       /** At the same height as a point of the main street, so far behind it. */
       const behind = (side: (typeof sides)[number], d: number): Pt | null => { const p = side.ray.line.on(d), { ux, uz } = side.ray.line.dir(d, 6), w = deep + 3.6 * Math.sin(d * 0.07 + swing + row) + 1.6 * Math.sin(d * 0.17 + swing * 2), q = { x: p.x + uz * side.turn * w, z: p.z - ux * side.turn * w }; return toMains(q) > w - 3.5 ? q : null; };
       const legs = sides.map((side) => {
@@ -239,7 +237,7 @@ export function* layWays(o: TownInput, land: TownLand, rng: Rng): Steps<Ways> {
       // The rungs of the ladder first: whatever lies between two of them is there when the outer one is.
       const rungs: { pts: Pt[]; at: number; from: TownStage }[] = [];
       for (const side of sides) for (const [k, d] of side.stops.entries()) {
-        const since = Math.max(4, k + 4, row + 4 - (row === 1 && k === 0 ? 1 : 0)) as TownStage; if (since > o.most) continue;
+        const since = (o.most >= 6 ? Math.max(row + 3, d < REACH[5]! - 26 ? 4 : d < REACH[5]! ? 5 : d < REACH[6]! - 4 ? 6 : 7) : Math.max(4, k + 4, row + 4 - (row === 1 && k === 0 ? 1 : 0))) as TownStage; if (since > o.most) continue;
         // Where it cannot leave because of the ground, the market or another one, it may a few paces on.
         for (const off of [0, 5, -5, 10, -9, 15, 20]) {
           const back = behind(side, d + off); if (!back || far(back, mid) > reach + 14 || whole.near(back).d > 6) continue;
@@ -277,7 +275,7 @@ export function* layWays(o: TownInput, land: TownLand, rng: Rng): Steps<Ways> {
 }
 interface Ray { line: Line; street: Street; a: number }
 /** How far from the middle side streets leave a main street. */
-const STOPS = [31, 66, 101, 137];
+const STOPS = [31, 66, 101, 137], /** and in a city, where a corner is worth more than a garden. */ STOPS_CITY = [27, 51, 75, 99, 123, 145];
 
 /**
  * Beside the main street, where the ground is most level and nobody else comes in. In a village it bulges out from the lane
@@ -290,7 +288,7 @@ function marketAt(o: TownInput, land: TownLand, high: Street, others: readonly n
   for (const side of [1, -1]) for (const open of green ? [1] : [1, -1]) for (let m = -w * 0.7; m <= w * 0.7; m += w / 9) {
     const s0 = mid + m - w / 2; if (s0 < 8 || s0 + w > line.length - 8) continue;
     /** So far along the street, so far in from its edge. */
-    const at = (t: number, v: number): Pt => { const s = s0 + w * t, p = line.on(s), q = line.dir(s, 7), off = halfAt(high, s) + high.pave + v; return { x: p.x + q.uz * side * off, z: p.z - q.ux * side * off }; };
+    const at = (t: number, v: number): Pt => { const s = s0 + w * t, p = line.on(s), q = line.dir(s, 7), off = halfAt(high, s) + v; return { x: p.x + q.uz * side * off, z: p.z - q.ux * side * off }; };
     const deep = (t: number): number => (green ? d * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(t, 0.82))), 0.62) * (1 + 0.09 * Math.sin(t * 9 + b1)) : d0 + (d - d0) * Math.pow(open > 0 ? t : 1 - t, 0.9) + 0.6 * Math.sin(t * 7 + b1) * Math.sin(Math.PI * t));
     let lo = Infinity, hi = -Infinity, wet = 0; for (let i = 0; i <= 6; i++) for (const v of [0, 0.5, 1]) { const p = at(i / 6, deep(i / 6) * v), h = land.height(p.x, p.z); lo = Math.min(lo, h); hi = Math.max(hi, h); if (land.wet(p.x, p.z) || land.taken?.(p.x, p.z)) wet++; }
     const c = at(0.5 + (green ? 0 : open * 0.17), d * 0.42), p0 = line.on(line.near(c).s), facing = Math.atan2(c.x - p0.x, c.z - p0.z), score = (hi - lo) * 1.2 + Math.abs(m) * 0.12 + wet * 20 + (line.near(c).d < d * 0.3 || line.near(at(0.8, d * 0.6)).d < d * 0.3 || line.near(at(0.2, d * 0.6)).d < d * 0.3 ? 30 : 0) - others.reduce((q, t) => q + Math.max(0, Math.cos(t - facing)) * 4, 0) + rng() * 0.4;

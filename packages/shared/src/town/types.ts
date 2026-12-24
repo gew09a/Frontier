@@ -39,8 +39,8 @@ export type Boundary = 'low_wall' | 'hedge' | 'fence' | 'wattle';
 export type StreetKind = 'main' | 'side' | 'lane';
 export interface Street {
   id: number; kind: StreetKind; line: Line;
-  /** Half its width where it is narrowest, how much more it may be elsewhere (`halfAt`), and the width of a pavement beside it, if it has one. */
-  half: number; more: number; pave: number;
+  /** Half its width where it is narrowest, and how much more it may be elsewhere (`halfAt`). */
+  half: number; more: number;
   /** Metres cut off at its beginning, where it is the land's road again. */
   skip?: number;
   /** The first stage at which it is there. */

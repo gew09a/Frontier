@@ -66,9 +66,15 @@ one width, lamps at even distances.
 
 ## A city (stages 6 and 7)
 
-The same rules with more behind them: a second and third row of streets, a larger market, a stone wall. Only here do the great
-streets have a kerb and a raised footway, side streets end at that kerb, and behind the footway stones go on as far as the walls: no
-grass is left there, and what has no house on it lies behind a wall and not behind a hurdle. (To do: several cores that have grown into one another, squares, a second wall.)
+The same rules where ground is dearest of all, so that even the air over the street is let.
+
+- **Streets are narrower than in a market town**, four to five and a half metres, cobbled from wall to wall with one gutter. There is no kerb
+  and no footway. They lie closer together, three or four rows of them, with a corner every twenty-five metres.
+- **Houses of three and four storeys**, gable by gable, each storey a hand's breadth or two further out than the one below, until the
+  street is half roofed over (`high_house`). Below, work is done and sold: a workshop open to the street with a board let down, an arcade
+  one walks under, steps up to a door with a hatch for barrels beside them. No passages between them: one goes through the house.
+- **Rooms over the lanes** (`lane_arch`): where a lane leaves a street, somebody has built from his house to the one across.
+- No grass along the streets, and what has no house on it lies behind a wall. (To do: several cores that have grown into one another, a second wall.)
 
 ## Growing
 
@@ -101,6 +107,7 @@ work the other way round (`vale/dress.ts`): the houses are given, and what belon
 - One gets through on every road of the land, and nobody stands in a barrel: neither the people of a tale nor the watch.
 - For forty metres from the last fence nobody attacks, nor in the corn, wherever the border runs (`realm/quiet.ts`).
 - Carters, latecomers and other people's haystacks (`realm/filling.ts`) lie outside the gardens, the corn and the streets.
+- No house turns a wall without windows to a street: every wall of every house has some, behind as well as before.
 - Every street comes out somewhere: on another street, on the market, or in the fields.
 
 ## Which house is open

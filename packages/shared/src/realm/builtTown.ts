@@ -71,8 +71,8 @@ export function hubOfTown(id: string, h: HubDraft, site: Site, as: Partial<Pick<
   // Beside the way, a few steps inside, looking out.
   for (const g of town.gates) for (const side of [-1, 1]) if (guards.length < (h.guards ?? 0)) { const spots = [4, 2.4, 5.6, 0.8, 7.4, 9.5].flatMap((back) => [4.1, 3.3, 4.9, 2.6, 5.7].map((off) => ({ x: g.x + Math.cos(g.yaw) * off * side - Math.sin(g.yaw) * back, z: g.z - Math.sin(g.yaw) * off * side - Math.cos(g.yaw) * back, yaw: g.yaw }))); guards.push(spots.find((q) => roomOf(town, q.x, q.z) > 0.55) ?? spots[0]!); }
   // On land where no way leads anywhere there is nobody in the street either.
-  for (let i = 0; i < 300 && town.streets.length > 0 && villagers.length < (h.villagers ?? 0); i++) { const s = town.streets[Math.floor(rng() * town.streets.length)]!, at = rng() * s.line.length, p = s.line.on(at), d = s.line.dir(at), side = rng() < 0.5 ? 1 : -1, off = s.half + (s.pave ? s.pave * 0.6 : -0.7), v = { x: p.x + d.uz * off * side, z: p.z - d.ux * off * side }; if (dry(v.x, v.z) && Math.hypot(v.x - square.x, v.z - square.z) < r * 0.8 && villagers.every((o) => Math.hypot(o.x - v.x, o.z - v.z) > 6)) villagers.push(v); }
-  const own = town.streets.flatMap((s) => s.line.points.filter((_, i) => i % 2 === 0).map((p) => ({ x: mm(p.x), z: mm(p.z), r: s.half + s.more * 0.5 + s.pave * 0.5 })));
+  for (let i = 0; i < 300 && town.streets.length > 0 && villagers.length < (h.villagers ?? 0); i++) { const s = town.streets[Math.floor(rng() * town.streets.length)]!, at = rng() * s.line.length, p = s.line.on(at), d = s.line.dir(at), side = rng() < 0.5 ? 1 : -1, off = s.half - 0.7, v = { x: p.x + d.uz * off * side, z: p.z - d.ux * off * side }; if (dry(v.x, v.z) && Math.hypot(v.x - square.x, v.z - square.z) < r * 0.8 && villagers.every((o) => Math.hypot(o.x - v.x, o.z - v.z) > 6)) villagers.push(v); }
+  const own = town.streets.flatMap((s) => s.line.points.filter((_, i) => i % 2 === 0).map((p) => ({ x: mm(p.x), z: mm(p.z), r: s.half + s.more * 0.5 })));
   return { structures: town.structures.map(({ kind, x, z, yaw, s, seed }) => ({ kind, x, z, yaw, s, seed })), open: town.structures.flatMap((s, i) => (s.open ? [i] : [])), town: input, doors: town.doors, square, gates: town.gates, guards, villagers, wake: town.wake, stone: town.stone, chest: town.chest, lanes: own, r, far: Math.ceil(Math.max(r, ...town.strips.flatMap((q) => q.points.map((p) => Math.hypot(p.x - square.x, p.z - square.z))))) };
 }
 
@@ -92,7 +92,7 @@ export function liftAt(x: number, z: number): number { const l = near.get(keyOf(
 /** Does this belong to a street, the market place or somebody's plot? Nothing grows there by itself. */
 export function builtOver(x: number, z: number): boolean {
   const l = near.get(keyOf(x, z)); if (!l) return false;
-  for (const h of l) { const t = townOf(h)!; if (surfaceIn(h)!.beside(x, z) < 0.6 || surfaceIn(h)!.worn(x, z) < 0.7 || surfaceIn(h)!.field(x, z) < 0.4 || (t.market && within(t.market.rim, x, z)) || t.plots.some((p) => Math.abs(p.x - x) < 40 && Math.abs(p.z - z) < 40 && within(p.quad, x, z))) return true; }
+  for (const h of l) { const t = townOf(h)!; if (surfaceIn(h)!.worn(x, z) < 0.7 || surfaceIn(h)!.field(x, z) < 0.4 || (t.market && within(t.market.rim, x, z)) || t.plots.some((p) => Math.abs(p.x - x) < 40 && Math.abs(p.z - z) < 40 && within(p.quad, x, z))) return true; }
   return false;
 }
 

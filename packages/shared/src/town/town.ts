@@ -37,12 +37,13 @@ export function* townSteps(asked: TownInput, given: TownLand, look: { culture: C
   for (const p of plots) { yield; if (p.kind !== 'chapel') fence(g, p, o, o.most >= 5 && p.address !== 'lane' ? back(g, p) : 0.5, !plots.some((q) => q !== p && p.street === q.street && far(p.quad[1], q.quad[0]) < 0.6)); }
   for (const p of plots) overgrown(g, p, mulberry32(p.seed + 77)); yield;
   if (o.stage >= 3) named(g, wanted, missing); else missing.length = 0;
+  if (o.stage >= 6) arches(g, here, o);
   lamps(g, o);
   yield;
   // ── Round it, and at the gates ──
   const mid: Pt = market ?? o, boxes: Rect[] = plots.map(boxOfPlot), open = market ? Math.hypot(market.hx, market.hz) : 8, gates: Door[] = []; let rim: readonly Pt[] | null = null, r = plots.reduce((m, p) => Math.max(m, ...p.quad.map((q) => far(q, o))), open + 4);
   if (o.wall && plots.length > 0) {
-    const wall = enclose(o.wall, mid, boxes, here.map((s) => ({ points: s.line.points as Pt[], half: s.half + s.more + s.pave, inner: s.kind !== 'main' })), open, luck('wall'));
+    const wall = enclose(o.wall, mid, boxes, here.map((s) => ({ points: s.line.points as Pt[], half: s.half + s.more, inner: s.kind !== 'main' })), open, luck('wall'));
     yield;
     for (const w of wall.pieces) { g.structures.push(w); g.block({ x: w.x, z: w.z, yaw: w.yaw, ...halvesOf(w.kind, w.s) }); } gates.push(...wall.gates); rim = wall.line; r = Math.max(r, ...wall.line.map((p) => far(p, o)));
   } else for (const s of here.filter((q) => q.kind === 'main')) for (const end of [0, 1] as const) if (s.out[end]) { const at = lastHouse(plots, s, end, o), p = s.line.on(at), d = s.line.dir(at), k = end ? 1 : -1; gates.push({ x: p.x, z: p.z, yaw: Math.atan2(d.ux * k, d.uz * k) }); }
@@ -68,7 +69,7 @@ function tidy(g: Ground): void {
   for (const l of [g.small, g.structures]) for (let i = l.length - 1; i >= 0; i--) if (l[i]!.plot === undefined && bad(l[i]!)) l.splice(i, 1);
 }
 /** What may stand on a street, and what may touch a house. */
-const STANDS_THERE: ReadonlySet<StructureKind> = new Set<StructureKind>(['lamp_post', 'signpost', 'rain_barrel', 'sack_heap', 'ale_pole', 'bollard']), WALLS: ReadonlySet<StructureKind> = new Set<StructureKind>(['low_wall', 'wattle', 'hedge', 'fence', 'palisade', 'stone_wall', 'ale_pole']);
+const STANDS_THERE: ReadonlySet<StructureKind> = new Set<StructureKind>(['lamp_post', 'signpost', 'rain_barrel', 'sack_heap', 'ale_pole', 'bollard', 'lane_arch']), WALLS: ReadonlySet<StructureKind> = new Set<StructureKind>(['low_wall', 'wattle', 'hedge', 'fence', 'palisade', 'stone_wall', 'ale_pole']);
 
 /** A main street is one as far as the town goes. Beyond its gate it is the road it was before. */
 function trimmed(s: Street, here: readonly Street[], plots: readonly Plot[], rim: readonly Pt[] | null, o: TownInput): Street {
@@ -107,14 +108,28 @@ const chestOf = (g: Ground, s: MarketSpots): Door | null => { const d = g.doors.
 function boxOfPlot(p: Plot): Rect { const c = { x: (p.quad[0].x + p.quad[1].x + p.quad[2].x + p.quad[3].x) / 4, z: (p.quad[0].z + p.quad[1].z + p.quad[2].z + p.quad[3].z) / 4 }; return { ...c, yaw: p.yaw, hx: Math.max(p.w, far(p.quad[2], p.quad[3])) / 2, hz: p.d / 2 }; }
 /** How far behind the front the fence between two gardens begins: at the back of the house, where houses stand wall to wall, or a little behind the front. */
 function back(g: Ground, p: Plot): number { const own = g.structures.find((s) => s.plot === p.id); if (!own) return 0.6; const h = halvesOf(own.kind, own.s), front = Math.abs((p.x - own.x) * Math.sin(p.yaw) + (p.z - own.z) * Math.cos(p.yaw)) - h.hz; return front < 1.2 ? front + h.hz * 2 + 0.3 : 0.6; }
-/** Nothing is ever put on a street, its pavement or a garden path. */
-function blockStreet(g: Ground, s: Street): void { for (let i = 1; i < s.line.points.length; i += 2) { const a = s.line.points[i - 1]!, b = s.line.points[Math.min(i + 1, s.line.points.length - 1)]!, l = far(a, b); if (l > 0.1) g.block({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, yaw: Math.atan2(b.x - a.x, b.z - a.z), hx: halfAt(s, s.line.at[i]!) + s.pave - 0.1, hz: l / 2 + 0.1 }); } }
+/** Nothing is ever put on a street or a garden path. */
+function blockStreet(g: Ground, s: Street): void { for (let i = 1; i < s.line.points.length; i += 2) { const a = s.line.points[i - 1]!, b = s.line.points[Math.min(i + 1, s.line.points.length - 1)]!, l = far(a, b); if (l > 0.1) g.block({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, yaw: Math.atan2(b.x - a.x, b.z - a.z), hx: halfAt(s, s.line.at[i]!) - 0.1, hz: l / 2 + 0.1 }); } }
 function lastHouse(plots: readonly Plot[], s: Street, end: 0 | 1, o: TownInput): number { const mid = s.line.near(o).s, ats = plots.map((p) => s.line.near(p)).filter((n) => n.d < 9).map((n) => n.s); return end ? Math.min(s.line.length - 1, Math.max(mid + 12, ...ats) + 9) : Math.max(1, Math.min(mid - 12, ...ats) - 9); }
 
-const HOUSE_DOOR: ReadonlySet<string> = new Set<string>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'gable_house', ...ELSEWHERE]);
+const HOUSE_DOOR: ReadonlySet<string> = new Set<string>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'gable_house', 'high_house', ...ELSEWHERE]);
 /** The houses an author has asked for by no other name than "cottage": the nearest there are. */
 function named(g: Ground, wanted: readonly StructureKind[], missing: string[]): void {
   for (const kind of [...HOMES, ...ELSEWHERE]) { const want = wanted.filter((k) => k === kind).length; for (let i = 0; i < want; i++) { const name = i === 0 ? kind : `${kind}#${i + 1}`; if (g.doors.has(name)) continue; const other = [...g.doors].filter(([n]) => HOUSE_DOOR.has(n.split('#')[0]!)), d = other[(i * 7 + 3) % Math.max(1, other.length)]; if (d) g.doors.set(name, d[1]); else missing.push(kind); } }
+}
+
+/** Where a lane leaves a street somebody has built a room over it, from his house to the one across: it costs no ground, and the lane is dry there. */
+function arches(g: Ground, here: readonly Street[], o: TownInput): void {
+  const r = mulberry32(hashString(`${o.id}:arches`)), houses = g.structures.filter((s) => s.plot !== undefined).map((s) => ({ s, q: cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }) }));
+  for (const s of here) if (s.kind !== 'main') for (const end of [0, 1] as const) {
+    const roll = r(); if (s.out[end] || s.line.length < 14) continue; const tip = s.line.on(end ? s.line.length : 0), met = here.find((q) => q !== s && q.line.near(tip).d < 0.6); if (!met || roll > (met.kind === 'main' ? 0.85 : 0.4)) continue;
+    // As far in as the first houses that stand to both sides of it.
+    for (let d = met.half + met.more + 1.9; d < met.half + 9; d += 0.8) {
+      const at = end ? s.line.length - d : d, c = s.line.on(at), w = s.line.dir(at, 3), half = Math.max(halfAt(s, at - 1.4), halfAt(s, at + 1.4)), yaw = Math.atan2(w.ux, w.uz), by = (k: number): boolean => houses.some((h) => [-0.9, 0.9].every((v) => within(h.q, c.x + w.uz * k * (half + 1) + w.ux * v, c.z - w.ux * k * (half + 1) + w.uz * v)));
+      if (!by(1) || !by(-1)) continue;
+      if (g.put('lane_arch', c.x, c.z, yaw, { s: (half + 0.08) / 1.9, seed: Math.floor(roll * 1e6), large: true, any: true })) break;
+    }
+  }
 }
 
 /** Oil costs money. There is a light where strangers come after dark, at the inn and at the gate, and where somebody keeps watch. */
@@ -128,7 +143,7 @@ function about(g: Ground, wanted: readonly StructureKind[], here: readonly Stree
   const rest = wanted.filter((k) => !isPlaced(k) && !HOMES.has(k) && !ELSEWHERE.has(k) && !ON_MARKET.has(k) && !OUT.has(k) && !AT_WATER.has(k) && k !== 'field'); if (rest.length === 0) return;
   const mid: Pt = market ?? o, spots: { p: Pt; yaw: number; d: number }[] = [], look = (p: Pt): number => Math.atan2(mid.x - p.x, mid.z - p.z);
   if (market) for (const side of market.sides) { const l = new Line(side); for (let at = 1.5; at < l.length - 1; at += 2.2) { const q = l.on(at), p = mix(q, mid, 1.7 / Math.max(2, far(q, mid))); spots.push({ p, yaw: look(p), d: far(p, mid) * 0.4 + r() * 6 }); } }
-  for (const s of here) for (let at = 3; at < s.line.length - 2; at += 3.1) for (const side of [1, -1]) { const a = s.line.on(at), d = s.line.dir(at, 4), out = halfAt(s, at) + s.pave + 1.5, p = { x: a.x + d.uz * side * out, z: a.z - d.ux * side * out }; spots.push({ p, yaw: Math.atan2(-d.uz * side, d.ux * side), d: far(p, mid) + r() * 14 }); }
+  for (const s of here) for (let at = 3; at < s.line.length - 2; at += 3.1) for (const side of [1, -1]) { const a = s.line.on(at), d = s.line.dir(at, 4), out = halfAt(s, at) + 1.5, p = { x: a.x + d.uz * side * out, z: a.z - d.ux * side * out }; spots.push({ p, yaw: Math.atan2(-d.uz * side, d.ux * side), d: far(p, mid) + r() * 14 }); }
   spots.splice(0, spots.length, ...spots.filter((q) => far(q.p, mid) < REACH[o.stage]! && (!rim || toRim(rim, q.p) < -2)));
   if (market) { const m = Math.ceil(market.hx / 2.4), n = Math.ceil(market.hz / 2.2); for (let i = -m; i <= m; i++) for (let k = -n; k <= n; k++) { const p = from(market, i * 2.4, k * 2.2); if (toRim(market.rim, p) < -1.8) spots.push({ p, yaw: look(p) + Math.PI, d: 26 + r() * 20 }); } }
   spots.sort((a, b) => a.d - b.d);

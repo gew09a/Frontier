@@ -20,7 +20,7 @@ export class Ground {
   readonly structures: Placed[] = []; readonly small: Placed[] = []; readonly trees: TreeSpot[] = []; readonly paths: Path[] = []; readonly patches: Patch[] = [];
   readonly doors = new Map<string, Door>();
   private readonly boxes = new Grid<{ q: readonly Pt[]; flat: boolean }>(10); private readonly kept = new Grid<{ x: number; z: number; r: number }>(10); private readonly counts = new Map<string, number>();
-  readonly land: TownLand; /** Metres to the edge of the nearest street, pavement and all. */ readonly edge: (p: Pt) => number;
+  readonly land: TownLand; /** Metres to the edge of the nearest street. */ readonly edge: (p: Pt) => number;
   constructor(land: TownLand, edge: (p: Pt) => number = () => 9) { this.land = land; this.edge = edge; }
   /** The same point, moved off the street if it is not so far from it. */
   private off(p: Pt, want: number): Pt { let { x, z } = p; for (let i = 0; i < 3; i++) { const e = this.edge({ x, z }); if (e >= want) break; const gx = this.edge({ x: x + 0.3, z }) - this.edge({ x: x - 0.3, z }), gz = this.edge({ x, z: z + 0.3 }) - this.edge({ x, z: z - 0.3 }), l = Math.hypot(gx, gz); if (l < 0.01) break; x += (gx / l) * (want - e); z += (gz / l) * (want - e); } return { x, z }; }
@@ -38,6 +38,8 @@ export class Ground {
   put(kind: StructureKind, x: number, z: number, yaw: number, o: { s?: number; seed?: number; gap?: number; any?: boolean; /** Whatever small thing is in the way, but not another house. */ sure?: boolean; large?: boolean; more?: Partial<Placed> } = {}): Placed | null {
     const s = o.s ?? 1, box: Rect = { x, z, yaw, ...halvesOf(kind, s) }, flat = FOOTPRINTS[kind].k === 'none' && kind !== 'alley_arch';
     if (o.sure && this.structures.some((h) => h.plot !== undefined && far(h, box) < 24 && clash(cornersOf(box), cornersOf({ x: h.x, z: h.z, yaw: h.yaw, ...halvesOf(h.kind, h.s) }), -0.3))) return null;
+    // What a plot is for may push small things aside, but not the people in the street.
+    if (o.sure && cornersOf(box).some((p) => this.edge(p) < -0.42)) return null;
     if (!o.any && !o.sure && (!this.free(box, o.gap ?? 0.12, flat) || (!flat && cornersOf(box).some((p) => this.edge(p) < (o.s === undefined || o.gap === 0 ? -0.35 : -0.3))))) return null;
     const t: Placed = { kind, x, z, yaw, s, seed: o.seed ?? 0, ...o.more }; (o.large ? this.structures : this.small).push(t);
     if (FOOTPRINTS[kind].k !== 'gate') this.block(box, flat);
@@ -53,7 +55,7 @@ export class Ground {
 }
 
 /** Where the door of each kind of house is, by the look its seed gives it: metres to the right of its middle. */
-const DOOR: Readonly<Partial<Record<StructureKind, readonly number[]>>> = { cottage: [-1.3, 1.4, -1.3], townhouse: [-0.95, 1.1, -0.95], fine_house: [-0.95, 1.05, -0.95], gable_house: [-1.45, 1.45], longhouse: [0, 0], inn: [1.5], store: [2.5], armory: [1.1], watch_house: [1.1], lodge: [-0.9], stables: [-1.25], harbour_house: [-1.6], mage_tower: [-1.77] };
+const DOOR: Readonly<Partial<Record<StructureKind, readonly number[]>>> = { cottage: [-1.3, 1.4, -1.3], townhouse: [-0.95, 1.1, -0.95], fine_house: [-0.95, 1.05, -0.95], gable_house: [-1.45, 1.45], high_house: [-1.45, 1.45], longhouse: [0, 0], inn: [1.5], store: [2.5], armory: [1.1], watch_house: [1.1], lodge: [-0.9], stables: [-1.25], harbour_house: [-1.6], mage_tower: [-1.77] };
 export const doorAt = (kind: StructureKind, seed: number, s = 1): number => { const d = DOOR[kind]; return d ? d[seed % d.length]! * s : 0; };
 
 export interface Stood { u: number; v: number; turn: number; hx: number; hz: number; /** The step before the door, and where it is on the plot. */ door: Pt; du: number; dv: number }
@@ -130,9 +132,10 @@ function croft(g: Ground, p: Plot, since: number, end: number, way: number, r: R
 
 /** Gable to the street, wall to wall, and behind it forty paces of somebody's life. */
 function burgage(g: Ground, p: Plot, o: TownInput, r: Rng): void {
-  const y = yardOf(g, p, r), { at, put } = y, w = p.w, pass = w > 6.55 ? Math.min(2.1, Math.max(1.45, w - 5.25)) : 0, side = r() < 0.5 ? -1 : 1, hw = w - pass - 0.05, back = 0.06 + r() * (p.address === 'market' ? 0.35 : 0.7), eaves = p.address === 'side' && hw > 5.7 && r() < 0.6, low = p.address === 'side' && r() < 0.3;
+  const y = yardOf(g, p, r), { at, put } = y, w = p.w, pass = w > (o.stage >= 6 ? 6.95 : 6.55) ? Math.min(2.1, Math.max(1.45, w - 5.25)) : 0, side = r() < 0.5 ? -1 : 1, hw = w - pass - 0.05, city = o.stage >= 6, back = 0.06 + r() * (city ? 0.22 : p.address === 'market' ? 0.35 : 0.7), eaves = !city && p.address === 'side' && hw > 5.7 && r() < 0.6, low = p.address === 'side' && r() < 0.3;
   // Whoever has money builds higher, and nobody builds what his neighbour has.
-  const kind: StructureKind = eaves ? 'cottage' : hw > 5 && r() < (p.address === 'market' ? 0.2 : 0.12) ? (r() < 0.5 ? 'fine_house' : 'townhouse') : 'gable_house', own = halvesOf(kind).hx * 2, s = Math.max(0.9, Math.min(1.16, hw / own)); let look = (p.id * 3 + (p.seed % 2)) % 8; if (look === 5 && p.address !== 'market') look = 6; if (low && look % 3 === 1) look = 3;
+  // In a city he builds higher than everybody, and so does everybody.
+  const kind: StructureKind = city && r() < ({ market: 0.92, main: 0.88, side: 0.66, lane: 0.4 })[p.address] ? 'high_house' : eaves ? 'cottage' : hw > 5 && r() < (p.address === 'market' ? 0.2 : 0.12) ? (r() < 0.5 ? 'fine_house' : 'townhouse') : 'gable_house', own = halvesOf(kind).hx * 2, s = Math.max(0.9, Math.min(1.16, hw / own)); let look = (p.id * 3 + (p.seed % 2)) % 8; if (look === 5 && p.address !== 'market') look = 6; if (low && look % 3 === 1) look = 3;
   const u = side * (pass / 2), h = house(g, p, kind, u, back, { s, seed: Math.floor(r() * 1e6) * 8 + look }) ?? house(g, p, 'gable_house', u, back, { s: 0.9, seed: look }); if (!h) { green(g, p, o, r); return; }
   const rear = back + h.hz * 2, end = p.d - 0.45;
   if (pass) { const mu = -side * (w / 2 - pass / 2), a = at(mu, back + 0.6); g.put('alley_arch', a.x, a.z, p.yaw, { s: Math.max(0.74, pass / 2.4), seed: 3 * y.seed() + (r() < 0.5 ? 2 : 1), any: true }); g.paths.push({ points: [at(mu, -0.1), at(mu, rear + 1.5)], half: Math.min(0.85, pass / 2 - 0.12), laid: true }); g.block({ ...at(mu, rear / 2), yaw: p.yaw, hx: pass / 2 - 0.2, hz: rear / 2 }, true); }
@@ -174,7 +177,7 @@ function trade(g: Ground, p: Plot, o: TownInput, r: Rng): void {
   if (p.kind === 'tithe_barn') { manor(g, p, o, r); return; }
   if (p.kind === 'tree_ring') { corner(g, p, r); return; }
   const kind = p.kind!, { hx, hz } = halvesOf(kind), at = (u: number, v: number): Pt => from(p, u, -v), yaw = p.yaw, seed = (): number => Math.floor(r() * 1e6), side = p.seed % 2 ? 1 : -1, spare = Math.max(0, p.w / 2 - hx - 0.25);
-  const land = o.most <= 4, home = p.use === 'house', free = kind === 'chapel' ? 0 : home || kind === 'stables' || kind === 'smithy' || kind === 'inn' ? side * spare : 0, deep = kind === 'chapel' ? 4.4 : land ? 1.2 + r() * 1.6 : 0.12 + r() * 0.5, look = seed(), h = [0, 1.4, 2.8, -1].reduce<Stood | null>((got, back) => got ?? house(g, p, kind, back < 0 ? 0 : free, deep + Math.max(0, back), { seed: look, sure: true, more: home ? {} : { open: true } }), null);
+  const land = o.most <= 4, home = p.use === 'house', free = kind === 'chapel' ? 0 : home || kind === 'stables' || kind === 'smithy' || kind === 'inn' ? side * spare : 0, deep = kind === 'chapel' ? 4.4 : land ? 1.2 + r() * 1.6 : 0.12 + r() * 0.5, look = seed(), h = [0, 1.4, 2.8, -1, 4.2].reduce<Stood | null>((got, back) => got ?? house(g, p, kind, back < 0 ? 0 : free, deep + Math.max(0, back), { seed: look, sure: true, more: home ? {} : { open: true } }), null);
   if (!h) { green(g, p, o, r); return; }
   if (kind === 'inn') { const b = at(h.du + 1.7, land ? 0.7 : -0.25); g.put('ale_pole', b.x, b.z, p.yaw, { seed: 1, gap: 0 }); }
   if (land) for (let i = 0; i < 9; i++) { const q = seenFrom(p, mix(mix(p.quad[0], p.quad[1], 0.06 + r() * 0.88), mix(p.quad[3], p.quad[2], 0.06 + r() * 0.88), 0.55 + r() * 0.4)), b = at(q[0], -q[1]); if (r() < 0.45) g.tree(b.x, b.z, 'about', r(), 1); else g.put('garden_bush', b.x, b.z, r() * 6, { seed: seed(), gap: 0.2 }); }

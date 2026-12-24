@@ -7,11 +7,11 @@ import { lightUniforms } from './light.ts';
  * What people walk on. Not a picture laid over the ground but stones that lie the way they were laid and earth that is worn
  * where the wheels go. Calm on purpose: little contrast in the joints, one stone a shade warmer than the next. `aSort` says
  * which, `aWay` what is known about the place:
- *   0 carriageway with kerbs: metres to the kerb (negative)   3 market place of a city: across, along, metres to its edge, 0
- *   1 kerb, edging: nothing                                   4 trodden path, 5 gravel, 6 dug soil, 7 cobbled yard: metres to its edge
- *   2 footway: metres from the kerb, metres along it          8 rings of stone round a well: metres from the middle, metres round it
- *   9 lane or yard of earth: to its edge, to the middle       11 the gutter: to its edge, metres along it
- *   10 cobbles without a kerb: to their edge, to the middle   12 ploughed, 13 stubble, 14 mown: to the edge, along, across
+ *   1 single slabs and edging: nothing                        8 rings of stone round a well: metres from the middle, metres round it
+ *   4 trodden path, 5 gravel, 6 dug soil, 7 cobbled yard:     9 lane or yard of earth: to its edge, to the middle
+ *     metres to its edge                                      10 cobbles: to their edge, to the middle; 11 the gutter: to its edge, along it
+ *   12 ploughed, 13 stubble, 14 mown: to the edge, along, across
+ * The colour of a corner is what the stones of the country make of all that.
  */
 const VERT = /* glsl */`
 attribute vec4 aWay;
@@ -61,35 +61,7 @@ const FRAG = /* glsl */`
   vec2 wp = vGround.xz; float dist = vViewPosition.z, near_ = 1.0 - smoothstep( 26.0, 95.0, dist ), fine = 1.0 - smoothstep( 9.0, 42.0, dist );
   float n = pNoise( wp * 0.33 ), m = pNoise( wp * 1.7 + 4.0 ), wide = pNoise( wp * 0.071 + 9.0 ), sort = floor( vSort + 0.5 ), rag = pNoise( wp * 2.6 ) * 0.62 + pNoise( wp * 7.0 ) * 0.38;
   vec3 c = vec3( 0.2 ); float gloss = 0.35;
-  if ( sort < 0.5 ) {
-    float e = - vWay.x;
-    // Along the kerb a gutter of flat stones, darker where the water stands.
-    if ( e < 0.42 ) { c = face( laid( vec2( vWay.y, e ), vec2( 0.62, 0.42 ) ), vec3( 0.150, 0.138, 0.118 ), 0.014, fine, 0.22 ); gloss = 0.7; c *= 0.86 + 0.14 * smoothstep( 0.0, 0.3, e ); }
-    else {
-      Stone s = cobble( wp + 0.05 * vec2( n, m ), 0.245 );
-      c = face( s, mix( vec3( 0.176, 0.158, 0.132 ), vec3( 0.226, 0.206, 0.174 ), 0.65 * n + 0.35 * wide ), 0.012, fine, 0.24 );
-      // Where the wheels go stones are polished; in between and at the edges earth and a little moss lie in the joints.
-      float track = 1.0 - smoothstep( 0.18, 0.62, abs( e - 1.55 - 0.35 * ( n - 0.5 ) ) ), dirt = smoothstep( 0.50, 0.86, m * 0.6 + wide * 0.55 ) * ( 1.0 - track * 0.8 );
-      c = mix( c, c * 1.10 + 0.006, track * 0.6 ); c = mix( c, vec3( 0.150, 0.120, 0.084 ), dirt * 0.46 ); gloss = 0.35 + 0.35 * track;
-    }
-  } else if ( sort < 1.5 ) { c = vColor.rgb * ( 0.94 + 0.12 * m ); gloss = 0.4;
-  } else if ( sort < 2.5 ) {
-    // A pattern has no business where two of them meet at a corner: there the slabs are cut to fit.
-    float torn = smoothstep( 0.55, 1.2, max( abs( dFdx( vWay.y ) ), abs( dFdy( vWay.y ) ) ) / max( length( fwidth( wp ) ), 0.0005 ) - 1.6 );
-    Stone s = laid( vec2( vWay.y, vWay.x - 0.3 ), vec2( 0.92, 0.565 ) );
-    c = face( s, mix( vec3( 0.252, 0.234, 0.198 ), vec3( 0.292, 0.272, 0.230 ), n ), 0.011, fine * ( 1.0 - torn ), 0.20 );
-    // Moss in the joints by the wall, where nobody walks.
-    float moss = smoothstep( -0.55, -0.05, vWay.z ) * smoothstep( 0.42, 0.75, rag ); c = mix( c, vec3( 0.098, 0.112, 0.050 ), moss * 0.62 ); gloss = 0.4;
-  } else if ( sort < 3.5 ) {
-    float edge = - vWay.z; vec2 p = vWay.xy;
-    if ( edge < 1.75 ) { bool side = abs( vWay.w ) > 0.5; c = face( laid( side ? p.yx : p, vec2( 0.95, 0.585 ) ), mix( vec3( 0.258, 0.240, 0.203 ), vec3( 0.296, 0.276, 0.234 ), n ), 0.011, fine, 0.18 ); }
-    else {
-      // Fields of small stones between bands of slabs, as wide as a stall.
-      vec2 q = ( p + 1.9 ) / 3.8, i = floor( q ), f = ( fract( q ) - 0.5 ) * 3.8; float b = 1.9 - max( abs( f.x ), abs( f.y ) );
-      if ( b < 0.30 ) c = face( laid( abs( f.x ) > abs( f.y ) ? p.yx : p, vec2( 0.86, 3.8 ) ), vec3( 0.300, 0.279, 0.236 ), 0.010, fine, 0.14 ) * mix( 1.0, 0.62 + 0.38 * smoothstep( 0.0, 0.03, min( b, 0.30 - b ) ), fine );
-      else { mat2 t = mod( i.x + i.y, 2.0 ) < 0.5 ? mat2( 0.707, 0.707, -0.707, 0.707 ) : mat2( 0.707, -0.707, 0.707, 0.707 ); Stone s = laid( t * f + i * 3.1, vec2( 0.30, 0.21 ) ); c = face( s, mix( vec3( 0.196, 0.178, 0.150 ), vec3( 0.234, 0.214, 0.180 ), n ), 0.011, fine, 0.26 ); }
-    }
-    c = mix( c, vec3( 0.165, 0.138, 0.100 ), smoothstep( 0.56, 0.86, m * 0.55 + wide * 0.55 ) * 0.30 );
+  if ( sort < 1.5 ) { c = vColor.rgb * ( 0.94 + 0.12 * m ); gloss = 0.4;
   } else if ( sort > 11.5 ) {
     // The open field: furrows along the strip, and at its edge the grass that nobody ploughs because it is the boundary.
     if ( vWay.x > - 0.34 * rag ) discard;
@@ -133,6 +105,7 @@ const FRAG = /* glsl */`
     else if ( sort > 5.5 && sort < 6.5 ) { c = mix( vec3( 0.066, 0.048, 0.033 ), vec3( 0.094, 0.070, 0.047 ), m ); c *= mix( 1.0, 0.86 + 0.14 * sin( wp.x * 9.0 + n * 3.0 ), fine * 0.5 ); }
     else if ( sort > 6.5 ) { Stone s = cobble( wp, 0.42 ); float there = smoothstep( 0.30, 0.52, 0.55 * n + 0.45 * wide + 0.25 * ( s.id - 0.5 ) ) * in_; vec3 k = pTilt; c = mix( earth, face( s, vec3( 0.206, 0.186, 0.154 ), 0.022, fine, 0.26 ), there ); pTilt = mix( k, pTilt, there ); }
   }
+  if ( sort > 1.5 ) c *= vColor.rgb;
   c *= vec3( 1.13, 1.09, 1.03 ) * ( 0.90 + 0.20 * wide );
   // What lamps and fires throw on it, as on the ground beside it (ground.ts).
   vec2 q = ( wp - uNearAt.xy ) * uNearAt.w; if ( max( abs( q.x - 0.5 ), abs( q.y - 0.5 ) ) < 0.49 ) { float a = texture2D( uNear, q ).a; c += ( c + 0.012 ) * vec3( 2.6, 1.15, 0.24 ) * a * a * ( 0.7 + 3.4 * uNight ); }

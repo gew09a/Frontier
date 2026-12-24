@@ -61,7 +61,7 @@ export function setMarket(g: Ground, m: Market, o: TownInput, wanted: readonly S
   const deep = (t: number): number => far(at(t, 0), at(t, 1));
   // The hall at the wide end, with room for a wagon on every side of it.
   const hall = o.stage >= 5 ? first('tolbooth', [[0.8, 0.52], [0.76, 0.54], [0.84, 0.5], [0.72, 0.55], [0.86, 0.62], [0.8, 0.68], [0.7, 0.66], [0.86, 0.4], [0.78, 0.4]], 0, { gap: 0.4, large: true }) : null; if (hall) { door('tolbooth', hall, 4, 0); g.block({ ...hall, yaw, hx: 4.2, hz: 2.8 }); }
-  const proud: StructureKind = has('statue') ? 'statue' : has('altar_stone') ? 'altar_stone' : has('fountain') ? 'fountain' : 'market_cross', cross = first(proud, [[0.58, 0.5], [0.56, 0.52]], 0, { large: true, gap: 0.2 }); if (cross) { door(proud, cross, 2.7, 0); g.keep(cross.x, cross.z, 2.7); }
+  const proud: StructureKind = has('statue') ? 'statue' : has('altar_stone') ? 'altar_stone' : has('fountain') ? 'fountain' : 'market_cross', cross = first(proud, [[0.58, 0.5], [0.56, 0.52]], 0, { large: true, gap: 0.2 }); if (cross) { const wide = proud === 'fountain' ? 3.3 : 2.7; door(proud, cross, wide, 0); g.keep(cross.x, cross.z, wide); }
   if (proud !== 'market_cross') { const c = first('market_cross', [[0.36, 0.46], [0.4, 0.45]], 0, { gap: 0.2 }); if (c) g.keep(c.x, c.z, 2.6); }
   const water: StructureKind | null = has('cistern') ? 'cistern' : has('well') ? 'well' : has('fountain') && proud !== 'fountain' ? 'fountain' : has('campfire') ? 'campfire' : null;
   if (water) { const p = anywhere(water, [[0.67, 0.8], [0.7, 0.2], [0.94, 0.78], [0.66, 0.2]]); if (p) { door(water, p, 2, 0); const c = from({ ...p, yaw }, -2.6, 0.2); g.put('trough', c.x, c.z, yaw + 1.5, { seed: seed(), gap: 0.1 }); } }
@@ -69,8 +69,8 @@ export function setMarket(g: Ground, m: Market, o: TownInput, wanted: readonly S
   const n = Math.max(STALLS[o.stage]!, wanted.filter((k) => k === 'market').length); let stood = 0; const long = m.hx * 2;
   for (const row of [0, 1, 2]) for (let t = 0.24; t < 0.98 && stood < n; t += 4.7 / long) {
     const d = deep(t); if (d < (row === 0 ? 6 : row === 1 ? 11 : 12)) continue;
-    const f = row === 0 ? 1 - 3.3 / d : row === 1 ? 1.4 / d : 0.5, turn = row === 1 ? Math.PI : 0, p = put('market', t, f, turn + (r() - 0.5) * 0.16, { large: true, gap: 0.35 }); if (!p) continue;
-    stood++; const c = from({ ...p, yaw: yaw + turn }, (r() < 0.5 ? 1 : -1) * 1.2, 1.75), e = from({ ...p, yaw: yaw + turn }, 2.6, -0.5); if (r() < 0.8) g.put('produce', c.x, c.z, yaw + turn, { seed: seed(), gap: 0 }); g.put((['crates', 'barrels', 'sack_heap'] as const)[stood % 3]!, e.x, e.z, r() * 6, { seed: seed(), gap: 0.05 }); door('market', p, 2.2, turn);
+    const f = row === 0 ? 1 - 3.3 / d : row === 1 ? 1.4 / d : 0.5, turn = row === 1 ? Math.PI : 0, before = from({ ...at(t, f), yaw: yaw + turn }, 0, 2.9); if (!g.room(before.x, before.z, 0.65)) continue; const p = put('market', t, f, turn + (r() - 0.5) * 0.16, { large: true, gap: 0.35 }); if (!p) continue;
+    stood++; door('market', p, 2.9, turn); const c = from({ ...p, yaw: yaw + turn }, (r() < 0.5 ? 1 : -1) * 1.2, 1.75), e = from({ ...p, yaw: yaw + turn }, 2.6, -0.5); if (r() < 0.8) g.put('produce', c.x, c.z, yaw + turn, { seed: seed(), gap: 0 }); g.put((['crates', 'barrels', 'sack_heap'] as const)[stood % 3]!, e.x, e.z, r() * 6, { seed: seed(), gap: 0.05 });
   }
   // A market without a stall is none.
   if (stood === 0 && has('market')) { const p = anywhere('market', [[0.4, 0.5], [0.3, 0.5]]); if (p) door('market', p, 2.2, 0); }
