@@ -59,7 +59,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
   const put = (b: Built): Thing => {
     const kind = (b.look ?? b.kind) as KitId, { w, h } = size(b);
     structureScale(b, scale);
-    const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [34, TINY_M] : SMALL.has(b.kind) ? [50, SMALL_M] : [92, h > 8 ? BIG_M : PLAIN_M];
+    const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [28, TINY_M] : SMALL.has(b.kind) ? [40, SMALL_M] : [70, h > 8 ? BIG_M : PLAIN_M];
     const own = homes?.put(b, lod, hide);
     if (own) { standing.add(own); version++; return own; }
     const t = models.add(kind, b.seed % KIT[kind].variants, b.x, b.y ?? footing(b, w), b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide);

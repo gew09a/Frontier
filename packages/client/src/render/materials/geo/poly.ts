@@ -1,4 +1,4 @@
-import { ball, drawnIn, isFine, roundOutline, roundPath, roundRings, sides, weathered, wear, wornBar, wornBlock, type Cut } from './round.ts';
+import { ball, drawnIn, isFine, onBody, roundOutline, roundPath, roundRings, sides, weathered, wear, wornBar, wornBlock, type Cut } from './round.ts';
 
 /**
  * Tiny polygon kit. A Poly is a face-group soup: `g` says which triangles form one facet, so a
@@ -324,7 +324,7 @@ export function rock(rand: () => number, r: number, o: { detail?: number; squash
   let seed = 0;
   for (let i = 10 * 4 ** d0 + 2; i > 0; i--) seed = (seed * 0.37 + rand()) % 1;
   // Near at hand a stone as large as a head is a round thing, not twenty triangles.
-  const big = o.size ?? r, detail = isFine() && (d0 === 0 ? cuts.length && big > 0.12 : d0 === 1 && big > 0.24) ? d0 + 1 : d0, wave = (): number => (seed = (seed * 9301.7 + 0.4929) % 1);
+  const big = (o.size ?? r) * (onBody() ? 0.5 : 1), detail = isFine() && (d0 === 0 ? cuts.length && big > 0.14 : d0 === 1 && big > (cuts.length ? 0.3 : 0.23)) ? d0 + 1 : d0, wave = (): number => (seed = (seed * 9301.7 + 0.4929) % 1);
   const out = weathered(ball(detail), cuts, 1, rough * (cuts.length ? 0.42 : 0.5), wave);
   for (let i = 0; i < out.p.length; i += 3) { out.p[i] = out.p[i]! * r * sq[0]; out.p[i + 1] = out.p[i + 1]! * r * sq[1]; out.p[i + 2] = out.p[i + 2]! * r * sq[2]; }
   return out;

@@ -145,7 +145,7 @@ const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
 };
 
 /** Built by eye, settled since: what has a frame of timber leans a little, and its walls belly. All of a house goes along, so nothing comes apart. Centimetres to the metre. */
-const SETTLED: Readonly<Partial<Record<string, number>>> = { cottage: 1.7, townhouse: 1.5, fine_house: 1.0, inn: 1.1, store: 1.4, longhouse: 1.2, lodge: 1.3, barn: 1.3, storehouse: 1.1, smithy: 0.9, stables: 1.3, warehouse: 0.9, harbour_house: 1.2, watch_house: 0.8 };
+const SETTLED: Readonly<Partial<Record<string, number>>> = { cottage: 1.7, townhouse: 1.5, fine_house: 1.0, inn: 1.1, store: 1.4, longhouse: 1.2, lodge: 1.3, barn: 0.8, storehouse: 1.1, smithy: 0.9, stables: 1.3, warehouse: 0.9, harbour_house: 1.2, watch_house: 0.8 };
 function settled(id: string, v: number, p: Prop): Prop {
   const k = (SETTLED[id.replace(/_open$/, '')] ?? 0) / 100;
   if (!k) return p;

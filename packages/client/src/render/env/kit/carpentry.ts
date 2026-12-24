@@ -187,6 +187,14 @@ export function openDoor(w: number, h: number, p: V3): Prop {
   return [part(xf(frame!.poly, { p }), frame!.paint), ...[leaf!, bands!].map((q) => part(xf(xf(q.poly, { p: [w / 2, 0, 0] }), swing), q.paint)), part(xf(step!.poly, { p }), step!.paint)];
 }
 
+/** Staves bent over a fire: `r` at its ends, `belly` in its middle. The lid lies a finger deep in it. Wood and hoops. */
+export function cask(h: number, r: number, belly: number, d: Detail): { wood: Poly; hoops: Poly } {
+  const at = (t: number): number => r + (belly - r) * (1 - (t * 2 - 1) ** 2), n = d ? 7 : 16;
+  if (d) return { wood: loft([0, 0.5, 1].map((t) => ({ y: h * t, r: at(t) })), { n }), hoops: join() };
+  const rows = [0, 0.14, 0.32, 0.5, 0.68, 0.86, 1].map((t) => ({ y: h * t, r: at(t) })), hoop = (t: number, w: number): Poly => loft([{ y: h * t - 0.001, r: at(t) * 0.99 }, { y: h * t, r: at(t) + 0.013 }, { y: h * t + w, r: at(t + w / h) + 0.013 }, { y: h * t + w + 0.001, r: at(t + w / h) * 0.99 }], { n, cut: true, capTop: false, capBot: false });
+  return { wood: loft([{ y: h * 0.03, r: r * 0.9 }, { y: 0, r: r * 0.93 }, ...rows, { y: h, r: r * 0.92 }, { y: h * 0.965, r: r * 0.9 }], { n, cut: true }), hoops: join(hoop(0.06, h * 0.05), hoop(0.27, h * 0.05), hoop(0.68, h * 0.05), hoop(0.89, h * 0.05)) };
+}
+
 /** Drawn in on the way up, two courses standing out at the head of it, and a pot on top. */
 export function chimney(p: V3, h: number, w = 0.62): Prop {
   const k = w * 0.86, out: Prop = [part(xf(join(block(w, h, w, { y0: 0, tx: 0.86, tz: 0.86 }), block(k * 1.16, 0.13, k * 1.16, { bev: 0.03, y0: h - 0.17 }), block(k * 1.36, 0.14, k * 1.36, { bev: 0.04, y0: h - 0.03 })), { p }), stone(h))];
@@ -243,23 +251,25 @@ export function house(o: HouseSpec, d: Detail): Prop {
   out.push(...turn(gableRoof({ len, span, eave: o.wall, rise: o.rise, ...o.roof }, d)));
 
   const zf = D2 / 2, zg = D / 2;
+  // The frame. From afar its posts and rails are all there is left of it, but they are what makes a house of a box.
+  const beams: Poly[] = [], worn = d ? {} : { bev: 0.03 };
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    beams.push(xf(block(0.27, floor - foot + 0.1, 0.27, { y0: foot, ...worn }), { p: [(sx * W) / 2, 0, (sz * D) / 2] }));
+    if (jet > 0) beams.push(xf(block(0.27, o.wall - floor, 0.27, { y0: floor, ...worn }), { p: [(sx * W2) / 2, 0, (sz * D2) / 2] }));
+    if (jet > 0 && !d) beams.push(xf(block(0.18, 0.8, 0.18), { p: [(sx * W) / 2, floor - 0.35, sz * (D / 2 + jet * 0.5)], r: [sz * 0.55, 0, 0] }));
+  }
+  const rail = (y: number, w: number, dd: number) => { for (const s of [-1, 1]) beams.push(xf(block(w + 0.1, 0.2, 0.2), { p: [0, y, (s * dd) / 2] }), xf(block(0.2, 0.2, dd + 0.1), { p: [(s * w) / 2, y, 0] })); };
+  rail(o.wall - 0.06, W2, D2);
+  if (floor < o.wall) rail(floor + 0.05, W2, D2);
   if (!d) {
-    const beams: Poly[] = [];
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      beams.push(xf(block(0.27, floor - foot + 0.1, 0.27, { y0: foot, bev: 0.03 }), { p: [(sx * W) / 2, 0, (sz * D) / 2] }));
-      if (jet > 0) beams.push(xf(block(0.27, o.wall - floor, 0.27, { y0: floor, bev: 0.03 }), { p: [(sx * W2) / 2, 0, (sz * D2) / 2] }), xf(block(0.18, 0.8, 0.18), { p: [(sx * W) / 2, floor - 0.35, sz * (D / 2 + jet * 0.5)], r: [sz * 0.55, 0, 0] }));
-    }
-    const rail = (y: number, w: number, dd: number) => { for (const s of [-1, 1]) beams.push(xf(block(w + 0.1, 0.2, 0.2), { p: [0, y, (s * dd) / 2] }), xf(block(0.2, 0.2, dd + 0.1), { p: [(s * w) / 2, y, 0] })); };
-    rail(o.wall - 0.06, W2, D2);
-    if (floor < o.wall) rail(floor + 0.05, W2, D2);
     // Braces: always outward and down from the corner, so the frame looks like it is holding something up.
     for (const s of [-1, 1]) {
-      beams.push(xf(block(0.14, 1.5, 0.12), { p: [s * (W2 / 2 - 0.55), o.wall - 0.8, zf], r: [0, 0, s * 0.62] }));
-      if (floor < o.wall) beams.push(xf(block(0.12, 1.4, 0.14), { p: [(s * W2) / 2, o.wall - 0.8, D2 / 2 - 0.6], r: [-0.62, 0, 0] }));
+      beams.push(xf(block(0.15, 1.5, 0.16), { p: [s * (W2 / 2 - 0.55), o.wall - 0.8, zf], r: [0, 0, s * 0.62] }));
+      if (floor < o.wall) beams.push(xf(block(0.16, 1.4, 0.15), { p: [(s * W2) / 2, o.wall - 0.8, D2 / 2 - 0.6], r: [-0.62, 0, 0] }));
     }
-    if (o.gableFront) beams.push(xf(block(0.16, o.rise * 0.86, 0.14, { y0: o.wall }), { p: [0, 0, zf] }), xf(block(span * 0.5, 0.15, 0.14), { p: [0, o.wall + o.rise * 0.42, zf] }));
-    out.push(part(join(...beams), timber));
   }
+  if (o.gableFront) beams.push(xf(block(0.18, o.rise * 0.86, 0.17, { y0: o.wall }), { p: [0, 0, zf] }), xf(block(span * 0.5, 0.17, 0.17), { p: [0, o.wall + o.rise * 0.42, zf] }));
+  out.push(part(join(...beams), timber));
   const dh = o.doorH ?? 2.45, dw = o.doorW ?? 1.3, dx = o.doorX ?? 0;
   if (o.noDoor) { /* Another part of the house has one. */ } else if (d) out.push(part(xf(block(dw, dh, 0.14, { y0: 0 }), { p: [dx, 0.05, zg] }), { c: PAL.leatherDark, surf: 'timber' })); else out.push(...(open ? openDoor : door)(dw, dh, [dx, 0.05, zg + 0.04]));
   const sh = o.shutter === undefined ? PAL.teal : o.shutter;

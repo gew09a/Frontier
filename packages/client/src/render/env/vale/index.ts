@@ -35,7 +35,7 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
 /** From how far one sees into a house through its door. */
 const ROOM_M = 30;
 /** How much sooner everything turns into its silhouette where the computer is slow; and how far small things are seen there. */
-const PLAIN_LOD = 0.62, PLAIN_HIDE = 0.7;
+const PLAIN_LOD = 0.44, PLAIN_HIDE = 0.7;
 export interface ValeEnvironment extends EnvironmentView { /** Triangles per model: [id:variant, near, far]. For budgets. */ kitStats(): [string, number, number][] }
 
 /** What stands for a structure here. */
@@ -74,7 +74,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   for (const s of valeStanding()) {
     structureScale(s, scale);
     // On a slope a building stands on the lowest ground under it, so that nothing hangs in the air.
-    const y = footing(s), [lod, hide] = TINY.has(s.kind) ? [34, 110] : SMALL.has(s.kind) ? [50, 190] : [92, 620];
+    const y = footing(s), [lod, hide] = TINY.has(s.kind) ? [28, 110] : SMALL.has(s.kind) ? [40, 190] : [70, 620];
     const kind = drawnAs(s), look = s.seed % KIT[kind].variants, room = roomOf(s), [ox, oz] = room?.core ?? [0, 0], shell = batch.add(kind, look, s.x + ox * Math.cos(s.yaw) + oz * Math.sin(s.yaw), y, s.z - ox * Math.sin(s.yaw) + oz * Math.cos(s.yaw), s.yaw, scale.x, scale.y, scale.z, lod, hide);
     if (s.kind === 'mage_tower') batch.add('mage_base', 0, s.x + BASE_ASIDE * Math.cos(s.yaw), y, s.z - BASE_ASIDE * Math.sin(s.yaw), s.yaw, 1, 1, 1, lod, hide);
     // The hall of Thornkeep has no roof to take off.

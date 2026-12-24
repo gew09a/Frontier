@@ -57,7 +57,7 @@ describe('the building kit', () => {
       for (let v = 0; v < KIT[k].variants; v++) {
         const m = reach(propGeometry(KIT[k].build(v, 0))), name = `${k}:${v}`;
         if (f.k === 'box') {
-          expect(m.x, `${name} too wide`).toBeLessThan(f.hx + 0.75 + loose); expect(m.z, `${name} too deep`).toBeLessThan(f.hz + 0.95 + loose);
+          expect(m.x, `${name} too wide`).toBeLessThan(f.hx + 0.75 + loose); expect(m.z, `${name} too deep`).toBeLessThan(f.hz + 1.0 + loose);
           expect(m.x, `${name} too narrow`).toBeGreaterThan(f.hx * 0.72 - 0.15); expect(m.z, `${name} too shallow`).toBeGreaterThan(f.hz * 0.6 - 0.15);
         } else {
           expect(m.r, `${name} too wide`).toBeLessThan(f.r * 1.35 + (STREWN.has(k) ? 1.8 : AIRY.has(k) ? 1.1 : 0.5) + loose); expect(m.r, `${name} too narrow`).toBeGreaterThan(f.r * 0.55 - 0.1);

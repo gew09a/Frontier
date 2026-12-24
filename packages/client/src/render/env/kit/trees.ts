@@ -92,9 +92,10 @@ function growing(o: Growth, seed: number, d: Detail): Prop {
   }
   if (d) wood.push(tube(path, rad, 5));
   else {
-    const feet = Array.from({ length: 5 }, (_, i): readonly [number, number] => [i * 1.27 + r() * 0.6, o.trunk * (2 + r() * 1.1)]), low = path[1]!;
-    path.splice(1, 0, [low[0] * 0.05, 0, low[2] * 0.05], [low[0] * 0.2, h * 0.028, low[2] * 0.2]); rad.splice(1, 0, o.trunk * 1.62, o.trunk * 1.3);
-    wood.push(footed(path, rad, o.trunk, feet), ...feet.map(([a, k], i) => root(o.trunk, a, k, i)));
+    const feet = Array.from({ length: 5 }, (_, i): readonly [number, number] => [i * 1.27 + r() * 0.6, o.trunk * (2 + r() * 1.1)]), low = path[1]!, foot: V3 = [low[0] * 0.2, h * 0.03, low[2] * 0.2];
+    wood.push(footed([path[0]!, [low[0] * 0.05, 0, low[2] * 0.05], foot, ...path.slice(1)], [rad[0]!, o.trunk * 1.62, o.trunk * 1.3, ...rad.slice(1)], o.trunk, feet), ...feet.map(([a, k], i) => root(o.trunk, a, k, i)));
+    // Where the boughs leave it is counted from there.
+    path.splice(1, 0, foot);
   }
   const on = (t: number): V3 => { const q = Math.min(path.length - 1.001, t * (path.length - 1)), i = Math.floor(q), a = path[i]!, b = path[i + 1]!, k = q - i; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
   const clumps: Clump[] = [], spin = r() * TAU;

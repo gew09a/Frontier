@@ -9,14 +9,14 @@ import type { Poly, Ring, V3 } from './poly.ts';
  */
 export type Finish = 'plain' | 'near' | 'body';
 let finish: Finish = 'plain';
-export const isFine = (): boolean => finish !== 'plain';
+export const isFine = (): boolean => finish !== 'plain', onBody = (): boolean => finish === 'body';
 export function finely<T>(how: Finish, make: () => T): T { const was = finish; finish = how; try { return make(); } finally { finish = was; } }
 
 /** So many sides that the flats stay a few millimetres off the true curve. A pole needs seven, a barrel fourteen, a tower twenty. */
 export function sides(n: number, r: number): number {
   if (!isFine() || n < 5 || r < 0.03) return n;
   // What is thin gets a few more, however few it had: nobody counts the sides of a stake.
-  const off = finish === 'body' ? 0.004 + 0.011 * r : 0.004 + 0.012 * r, most = finish === 'body' ? 15 : r < 0.3 ? Math.ceil(n * 1.55) : r > 2 ? 30 : 22;
+  const off = 0.004 + 0.012 * r, most = finish === 'body' ? Math.min(14, Math.ceil(n * 1.5)) : r < 0.3 ? Math.round(n * 1.4) : r > 2 ? 30 : 22;
   return Math.max(n, Math.min(most, Math.round(Math.PI / Math.acos(1 - Math.min(1, off / r)))));
 }
 
@@ -155,7 +155,7 @@ export function roundPath(path: readonly V3[], radii: readonly number[]): { path
   const bent = (i: number): boolean => { if (i < 1 || i > m - 2) return false; const a = path[i - 1]!, b = path[i]!, c = path[i + 1]!, l = gap(a, b) * gap(b, c); if (l < 1e-9) return false; const k = ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]) + (b[2] - a[2]) * (c[2] - b[2])) / l; return k < 0.97 && k > 0.3; };
   for (let i = 0; i + 1 < m; i++) {
     const a = path[i]!, b = path[i + 1]!, l = gap(a, b);
-    if (most > 0.045 && l > Math.max(0.16, most * 1.8) && (bent(i) || bent(i + 1))) {
+    if (most > (finish === 'body' ? 0.06 : 0.045) && l > Math.max(0.16, most * 1.8) && (bent(i) || bent(i + 1))) {
       const p = path[i - 1], n = path[i + 2], tan = (e: 0 | 1 | 2, end: boolean): number => { const s = (b[e] - a[e]) / l, q = end ? (bent(i + 1) && n ? (n[e] - b[e]) / gap(b, n) : s) : bent(i) && p ? (a[e] - p[e]) / gap(p, a) : s; return (s + q) / 2; };
       const at = (e: 0 | 1 | 2): number => (a[e] + b[e]) / 2 + ((tan(e, false) - tan(e, true)) * l) / 8;
       out.push([at(0), at(1), at(2)]); rad.push((r(i) + r(i + 1)) / 2); from.push(i);

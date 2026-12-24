@@ -1,6 +1,6 @@
 import { mulberry32 } from '@frontier/shared';
 import { blade, block, dome, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
-import { brass, iron, plank, stone, timber, type Detail } from '../carpentry.ts';
+import { brass, cask, iron, plank, stone, timber, type Detail } from '../carpentry.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
 
@@ -102,8 +102,7 @@ export function cart(v: number, d: Detail): Prop {
 }
 
 export function barrels(v: number, d: Detail): Prop {
-  const n = d ? 7 : 13, wood = loft([{ y: 0, r: 0.3 }, { y: 0.06, r: 0.315 }, { y: 0.48, r: 0.385 }, { y: 0.9, r: 0.315 }, { y: 0.96, r: 0.3 }], { n });
-  const hoops = join(...[0.12, 0.34, 0.6, 0.82].map((y) => loft([{ y, r: 0.38 - Math.abs(y - 0.48) * 0.13 }, { y: y + 0.055, r: 0.38 - Math.abs(y - 0.43) * 0.13 }], { n, capTop: false, capBot: false })));
+  const { wood, hoops } = cask(0.96, 0.3, 0.385, d);
   const spots: readonly { p: V3; r: V3 }[] = v === 0 ? [{ p: [-0.36, 0, -0.18], r: [0, 0, 0] }, { p: [0.42, 0, -0.26], r: [0, 1, 0] }, { p: [-0.1, 0.38, 0.02], r: [Math.PI / 2, 0.5, 0] }] : [{ p: [-0.38, 0, 0.14], r: [0, 0, 0] }, { p: [0.4, 0, 0.18], r: [0, 1, 0.02] }, { p: [0.05, 0, -0.5], r: [0, 2, 0] }, { p: [0.02, 0.95, -0.1], r: [0, 0.4, 0.03] }];
   const all = (q: Poly) => join(...spots.map((s) => xf(q, s))), out: Prop = [part(all(wood), plank)];
   if (!d) out.push(part(all(hoops), iron));
