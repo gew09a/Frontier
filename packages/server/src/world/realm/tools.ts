@@ -1,9 +1,11 @@
 import { TALES, TOOL } from '@frontier/shared';
 import { die } from '../../sim/combat/death.ts';
+import { canLoot, lootCorpse } from '../../sim/combat/loot.ts';
 import { edgeDistance, livingEnemy } from '../../sim/combat/rules.ts';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import type { Zone } from '../../sim/zone.ts';
 import { advance, openGoals } from '../vale/tales.ts';
+import { sendsHome } from './leavers.ts';
 
 /** What a quest has given somebody to use on an enemy: salt on a body, a name read to somebody who is nearly done walking. */
 
@@ -34,5 +36,10 @@ export function useTool(zone: Zone, p: PlayerEntity, tale: string, target: numbe
   last.set(p, zone.now);
   advance(p, tale, i);
   // Whoever has been marked, bottled or called by their name gives up.
-  if (goal.when === 'weak') die(zone, e, p.id);
+  if (goal.when !== 'weak') return;
+  die(zone, e, p.id);
+  if (!goal.leaves) return;
+  // What they had on them they leave here. Only with a full bag it stays where it is, and so do they.
+  lootCorpse(zone, p, e.id, true);
+  if (!canLoot(e, p.id)) sendsHome(zone, e, goal.leaves.to, goal.leaves.says[Math.floor(zone.rng() * goal.leaves.says.length)] ?? '');
 }

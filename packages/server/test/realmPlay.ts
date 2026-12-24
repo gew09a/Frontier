@@ -30,8 +30,8 @@ export interface Played {
   /** Walks up to somebody and says hello. */
   meet(id: PersonId): NpcEntity;
   accept(id: string): void;
-  /** Does what the goals ask until it can be handed in. Says what went wrong, or null. */
-  fulfil(id: string): string | null;
+  /** Does what the goals ask until it can be handed in. `way`: which of several, where one is enough. Says what went wrong, or null. */
+  fulfil(id: string, way?: number): string | null;
   handIn(id: string): void;
 }
 
@@ -109,7 +109,7 @@ export function play(region: RegionId | 'briarvale', classId: ClassId, name = 'U
         if (g.when === 'dead') { slay(e); say({ t: 'tool', tale: id, target: e.id }); } else { e.credit.add(p.id); e.hp = Math.floor(e.stats.maxHp * (TOOL.weak - 0.05)); say({ t: 'tool', tale: id, target: e.id }); }
         run(900);
       });
-      case 'talk': { if (g.who) { /* Two may be waiting to be asked, and the arrow shows the nearer one. */ go(PEOPLE[g.who].x + 0.9, PEOPLE[g.who].z + 0.9); for (let t = 0; t < 40 && !person(g.who); t++) run(250); const e = person(g.who); if (!e) return `goal ${i + 1}: ${g.who} is not there`; say({ t: 'interact', id: e.id }); } return open() ? `goal ${i + 1}: they had nothing to say` : null; }
+      case 'talk': { if (g.who) { /* Two may be waiting to be asked, and the arrow shows the nearer one. */ go(PEOPLE[g.who].x + 0.9, PEOPLE[g.who].z + 0.9); for (let t = 0; t < 40 && !person(g.who); t++) run(250); const e = person(g.who); if (!e) return `goal ${i + 1}: ${g.who} is not there`; say({ t: 'interact', id: e.id }); if (g.say) say({ t: 'answer', npc: e.id, tale: id, goal: i }); } return open() ? `goal ${i + 1}: they had nothing to say` : null; }
       case 'enter': go(at.x, at.z); run(1200); return open() ? `goal ${i + 1}: standing in the middle of it does not count` : null;
       case 'hold': { const w = zone.war; if (!w) return `goal ${i + 1}: there is no war here`; freeHold(w, g.id, null); run(1200); return open() ? `goal ${i + 1}: ${g.id} is free, and it does not count` : null; }
       // Two hills may be open at once: whoever is asked to see both goes to both.
@@ -150,11 +150,11 @@ export function play(region: RegionId | 'briarvale', classId: ClassId, name = 'U
     zone, p, run, go, say, last, notices, wire, person, meet,
     accept(id) { say({ t: 'quest', action: 'accept', questId: id }); },
     handIn(id) { say({ t: 'quest', action: 'turnin', questId: id }); },
-    fulfil(id) {
+    fulfil(id, way = 0) {
       const def = TALES[id]!;
       for (let round = 0; round < def.goals.length + 2; round++) {
         if (wire(id)?.status === 'ready') return null;
-        const i = def.goals.findIndex((_, k) => goalOpen(def, wire(id)?.parts ?? [], k));
+        const first = def.goals.findIndex((_, k) => goalOpen(def, wire(id)?.parts ?? [], k)), or = def.goals[first]?.or, ways = def.goals.flatMap((g, k) => (or !== undefined && g.or === or ? [k] : [])), i = ways[way % ways.length] ?? first;
         if (i < 0) return 'nothing is open, and it is not ready either';
         const wrong = reach(id, def, def.goals[i]!, i);
         if (wrong) return wrong;

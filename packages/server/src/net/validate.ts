@@ -54,6 +54,7 @@ const LIMITS: Readonly<Record<ClientMsg['t'], readonly [number, number]>> = {
   bank: [5, 10],
   quest: [3, 6],
   service: [3, 6],
+  answer: [3, 6],
   trade: [8, 20],
   sellJunk: [2, 4],
   train: [4, 8],

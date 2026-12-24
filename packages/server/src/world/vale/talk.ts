@@ -1,4 +1,4 @@
-import { TALES, WORLD_ABILITIES, teaches, type PersonDef, type Service } from '@frontier/shared';
+import { TALES, WORLD_ABILITIES, endOf, teaches, type PersonDef, type Service } from '@frontier/shared';
 import { applyAura } from '../../sim/combat/auras.ts';
 import { startWork } from '../../sim/combat/playerCasts.ts';
 import { snapshotAttacker } from '../../sim/combat/rules.ts';
@@ -11,7 +11,9 @@ import { beginDefence, beginEscort } from '../realm/scenes.ts';
 import { bringWord } from '../finds/meet.ts';
 import { askStone } from '../aldermark/ways.ts';
 import { callAfter } from './calls.ts';
-import { abandonTale, acceptTale, advance, creditTalk, findTale, finishTale, openGoals, taleForThing, talesAt } from './tales.ts';
+import { runningPieces, startPiece } from './pieces.ts';
+import { SUPPER } from './pieces/supper.ts';
+import { abandonTale, acceptTale, advance, answersTo, creditTalk, findTale, finishTale, isThereFor, openGoals, sayTo, taleForThing, talesAt } from './tales.ts';
 import { closeShop, openShop } from './trade.ts';
 
 /** Talking to somebody with a name, asking them for something, and working on things that tales need. */
@@ -29,13 +31,23 @@ function smallTalk(p: PlayerEntity, d: PersonDef, now: number): string {
   return lines[Math.floor(now / 6000 + p.id) % lines.length]!;
 }
 
-export function talkTo(zone: Zone, p: PlayerEntity, e: NpcEntity): void {
+/** One has made up one's mind, and told them. */
+export function answer(zone: Zone, p: PlayerEntity, npc: number, tale: string, goal: number): void {
+  const e = personInReach(zone, p, npc), says = e?.person && p.state !== 'dead' ? sayTo(p, e.person.id, tale, goal) : null;
+  if (!e || says === null) return refuse(p, 'They have already gone on to something else.');
+  // Whoever has just been asked along does not want to be asked twice.
+  if (!p.self.combat && openGoals(p, 'escort').some((o) => o.goal.who === e.person!.id)) beginEscort(zone, p, e.person!.id);
+  talkTo(zone, p, e, says || undefined);
+}
+
+export function talkTo(zone: Zone, p: PlayerEntity, e: NpcEntity, reply?: string): void {
   const d = e.person;
   if (!d) return;
   // They look up. One conversation at a time is all anybody sees, so it does not matter who came first.
   if (!d.board) e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
-  const said = creditTalk(p, d.id) ?? bringWord(zone, p, d.id), wrongTrainer = d.trainer && !teaches(d, p.classId), text = said ?? (wrongTrainer ? `I teach ${d.trainer}s, and you are none. But stay, if you like. ${d.lines[0]}` : smallTalk(p, d, zone.now));
-  p.outbox.push({ t: 'talk', npc: e.id, who: d.id, text, tales: talesAt(p, d.id), services: servicesOf(zone, p, d) });
+  const said = reply ?? creditTalk(p, d.id) ?? bringWord(zone, p, d.id), wrongTrainer = d.trainer && !teaches(d, p.classId), text = said ?? (wrongTrainer ? `I teach ${d.trainer}s, and you are none. But stay, if you like. ${d.lines[0]}` : smallTalk(p, d, zone.now));
+  const answers = answersTo(p, d.id);
+  p.outbox.push({ t: 'talk', npc: e.id, who: d.id, text, tales: talesAt(p, d.id), services: servicesOf(zone, p, d), ...(answers.length ? { answers } : {}) });
 }
 
 export function taleAction(zone: Zone, p: PlayerEntity, action: 'accept' | 'abandon' | 'turnin', id: string, rewardChoice = 0): void {
@@ -48,9 +60,11 @@ export function taleAction(zone: Zone, p: PlayerEntity, action: 'accept' | 'aban
   }
   if (p.state === 'dead') return;
   // Two people may stand close together: the one it concerns is meant.
-  const here = [...zone.npcs.values()].filter((e) => e.person && inReach(p, e)), one = here.find((e) => talesAt(p, e.person!.id).some((o) => o.id === id && o.status === (action === 'accept' ? 'available' : 'ready'))) ?? here[0];
+  const here = [...zone.npcs.values()].filter((e) => e.person && inReach(p, e) && isThereFor(p, e.person)), one = here.find((e) => talesAt(p, e.person!.id).some((o) => o.id === id && o.status === (action === 'accept' ? 'available' : 'ready'))) ?? here[0];
   if (!one) return refuse(p, 'There is no one here to talk to about that.');
-  if (action === 'accept' ? acceptTale(p, one.person!.id, id) : finishTale(zone, p, one.person!.id, id, rewardChoice)) callAfter(zone, p, one.person!.id, TALES[id]!, action === 'accept' ? 'calls' : 'cheers');
+  // How it ends hangs on what has been decided on the way, and is forgotten with it.
+  const t = TALES[id], cheers = t && endOf(t, findTale(p, id)?.parts ?? []).cheers;
+  if (action === 'accept' ? acceptTale(p, one.person!.id, id) : finishTale(zone, p, one.person!.id, id, rewardChoice)) callAfter(zone, p, one.person!.id, action === 'accept' ? t!.calls : cheers);
   // The dialog is still open: show what is on offer now.
   talkTo(zone, p, one);
 }
@@ -112,6 +126,6 @@ export function finishThing(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean 
   e.state = 'dead';
   e.backAt = zone.now + e.thing!.backMs;
   // Some things are only the beginning.
-  if (f.defend) { e.backAt = Infinity; beginDefence(zone, p, f.tale, f.i, e); } else advance(p, f.tale.id, f.i);
+  if (f.defend) { e.backAt = Infinity; beginDefence(zone, p, f.tale, f.i, e); if (e.thing!.id === 'supper_pot' && !runningPieces(zone).some((r) => r.piece.id === SUPPER.id)) startPiece(zone, SUPPER); } else advance(p, f.tale.id, f.i);
   return true;
 }

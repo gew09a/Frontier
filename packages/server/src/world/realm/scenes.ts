@@ -67,9 +67,9 @@ export function beginEscort(zone: Zone, p: PlayerEntity, who: PersonId): boolean
   const { goal, tale, i } = open, to = PLACES[goal.to], region = regionOf(goal.to), hub = region ? planOf(region)?.places.get(goal.to)?.hub : null, end = hub ? hub.square : to;
   const s = create(zone, p, tale, i, goal, home.move), d = PEOPLE[who];
   realm.away.add(who);
-  removeEntity(zone, home.id);
-  const npc = createNpc(zone.nextId(), 'person', d.name, null, home.move.x, home.move.z, home.move.yaw, zone.collision, { person: d });
-  addEntity(zone, npc);
+  // The continent puts corners to sleep, and whoever belongs to one with it. Briarvale does not, and there one goes on looking at the same face.
+  const npc = zone.vale ? home : createNpc(zone.nextId(), 'person', d.name, null, home.move.x, home.move.z, home.move.yaw, zone.collision, { person: d });
+  if (npc !== home) { removeEntity(zone, home.id); addEntity(zone, npc); }
   s.walker = { npc: npc.id, who, search: searchWay(zone.collision, { x: home.move.x, z: home.move.z }, { x: end.x, z: end.z }), path: [], next: 1, walked: 0, length: 0, stuckAt: zone.now, best: Infinity, bestOf: 0 };
   realm.scenes.push(s);
   tell(zone, s, `Stay with ${d.name}`);

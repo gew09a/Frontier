@@ -185,7 +185,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       const at = foe;
       if (far(at) > REACH[classId] && !p.casting) { yield* approach(at, REACH[classId] - 1); if ((p.state as string) !== 'dead' && far(at) > REACH[classId] + 6) { foe = null; if (attackers().length === 0) break; } yield 'fight'; continue; }
       // A tree between us, or the edge of a pit: nobody shoots at what they cannot see.
-      if (classId !== 'warrior' && !p.casting && lineOfSightBlocked(zone.collision, p.move.x, p.move.z, at.move.x, at.move.z)) { yield* approach(at, Math.max(3, far(at) - 4)); yield 'fight'; continue; }
+      if (classId !== 'warrior' && !p.casting && lineOfSightBlocked(zone.collision, p.move.x, p.move.z, at.move.x, at.move.z)) { yield* approach(at, far(at) < 5 ? 0.9 : Math.max(3, far(at) - 4)); yield 'fight'; continue; }
       // Round the fence, not into it.
       if (classId === 'warrior' && far(at) > 3 && !p.casting && !ways.straight(p.move, at.move)) { yield* approach(at, 2.6); yield 'fight'; continue; }
       if (a.now - from > 25_000 && at.hp >= at.stats.maxHp) { never.add(at); foe = null; if (attackers().length === 0) break; }
@@ -374,13 +374,19 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       }
     };
     switch (g.t) {
-      case 'talk': { yield* call(g.who ?? enderOf(t, classId)); return; }
+      case 'talk': {
+        const who = g.who ?? enderOf(t, classId); yield* call(who);
+        // Whoever has to decide thinks about it for as long as it takes to read both; then the warrior takes the first, and the others the second.
+        const e = g.say ? person(who) : undefined, ways = t.goals.flatMap((o, k) => (o.or !== undefined && o.or === g.or ? [k] : [])), way = ways[classId === 'warrior' ? 0 : 1 % ways.length] ?? i;
+        if (e) { yield* wait(2500, 'read'); s.do({ t: 'answer', npc: e.id, tale: t.id, goal: way }); yield* wait(CLICK_MS, 'read'); }
+        return;
+      }
       case 'explore': { const to = at(); if (to) yield* go(to, Math.max(2, (to as unknown as { r: number }).r - 2)); yield* wait(500, 'walk'); return; }
       case 'kill': yield* hunt(g.enemies); return;
       case 'collect': yield* hunt(g.from); return;
       case 'use': yield* work(g.thing); return;
       case 'defend': yield* work(g.thing, stand); return;
-      case 'escort': { const e = person(g.who); if (!e) return; yield* go(e.move, 2.4); s.do({ t: 'interact', id: e.id }); yield* wait(CLICK_MS, 'read'); s.do({ t: 'service', npc: e.id, what: 'lead' }); yield* wait(500, 'idle'); yield* stand(); return; }
+      case 'escort': { const e = person(g.who); if (!e) return; if (e.spd > 0) { yield* stand(); return; } yield* go(e.move, 2.4); s.do({ t: 'interact', id: e.id }); yield* wait(CLICK_MS, 'read'); s.do({ t: 'service', npc: e.id, what: 'lead' }); yield* wait(500, 'idle'); yield* stand(); return; }
       case 'find': yield* discoverIt(g.id); return;
       case 'useOn': yield* hunt(g.enemies, g); return;
       case 'hold': yield* storm(g.id, open, at); return;

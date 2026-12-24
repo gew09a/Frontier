@@ -8,6 +8,7 @@ import { watch } from '../townsfolk.ts';
 import { creditPlaces } from '../vale/tales.ts';
 import { runCalls } from '../vale/calls.ts';
 import { folkIn, runHubs } from './day.ts';
+import { runLeavers } from './leavers.ts';
 import { runScenes } from './scenes.ts';
 import { runPieces } from '../vale/pieces.ts';
 
@@ -80,6 +81,7 @@ export function runRealm(zone: Zone): void {
   }
   if (zone.tick % 10 === 0) for (const p of zone.players.values()) if (p.state !== 'dead') { discover(zone, p); creditPlaces(p); }
   runScenes(zone);
+  runLeavers(zone);
   runPieces(zone);
   runCalls(zone);
   runHubs(zone);

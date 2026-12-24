@@ -301,7 +301,7 @@ const PLACED: readonly (Where & { id: ValeThingId; n: number })[] = [
 ];
 /** Those there is one of, or that stand in a row: put where they are by hand. */
 const SET: readonly (readonly [id: ValeThingId, x: number, z: number, yaw: number])[] = [
-  ['tithe_roll', -94, -58.4, 0], ['signal_fire', 194, -84.5, 0], ['strongbox', 142.4, -253.6, 1.2],
+  ['tithe_roll', -94, -58.4, 0], ['signal_fire', 194, -84.5, 0], ['strongbox', 142.4, -253.6, 1.2], ['carters_coat', 5.2, -12.6, 0.7], ['supper_pot', 239.6, -163, 0],
   // Elsbeth's six: wherever the thread got too heavy, on the way from the Webwood to a window in Larkwell, and well past it.
   ['fallen_bird', -106, 34, 0], ['fallen_bird', -78, 92, 1], ['fallen_bird', 106, 26, 2], ['fallen_bird', 76, 286, 3], ['fallen_bird', 268, 262, 4], ['fallen_bird', -290, 214, 5],
   // Around the water: from the hamlet by the south shore to the landing, and by the north shore back.

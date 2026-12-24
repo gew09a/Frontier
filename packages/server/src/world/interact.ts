@@ -1,3 +1,4 @@
+import { isThereFor } from './vale/tales.ts';
 import { WORLD_ABILITIES, type AbilityDef, type InteractMeta } from '@frontier/shared';
 import { startWork } from '../sim/combat/playerCasts.ts';
 import type { NpcEntity, PlayerEntity } from '../sim/entities.ts';
@@ -38,6 +39,8 @@ const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'no
 export function interact(zone: Zone, p: PlayerEntity, id: number, at: number): void {
   const e = zone.npcs.get(id);
   if (!e || p.state === 'dead') return;
+  // Whoever is not there for me is not there to be asked either.
+  if (e.person && !isThereFor(p, e.person)) return;
   if (!inReach(p, e)) return refuse(p, 'Too far away.');
   if (e.town) return townTalk(zone, p, e);
   if (e.hold) return useHold(zone, p, e, at);

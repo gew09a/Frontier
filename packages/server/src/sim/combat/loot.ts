@@ -27,14 +27,15 @@ export const canLoot = (e: EnemyEntity, playerId: number): boolean => e.loot !==
 const complain = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 export const sendInventory = (p: PlayerEntity): void => { p.outbox.push({ t: 'inv', inv: p.inv }); };
 
-export function lootCorpse(zone: Zone, p: PlayerEntity, id: number): void {
+/** `anywhere`: it has been handed over, and nobody has to bend down for it. */
+export function lootCorpse(zone: Zone, p: PlayerEntity, id: number, anywhere = false): void {
   const e = zone.enemies.get(id);
   // Nothing there for this player: a stale click, not worth a message.
   if (p.state === 'dead' || !e || !e.loot) return;
   const drops = e.loot.get(p.id);
   if (!drops) return;
   const { items, coins, goods } = drops;
-  if (edgeDistance(p, e) > LOOT_RANGE + RANGE_TOLERANCE) return complain(p, 'Too far away to loot.');
+  if (!anywhere && edgeDistance(p, e) > LOOT_RANGE + RANGE_TOLERANCE) return complain(p, 'Too far away to loot.');
 
   const taken = items.slice(0, Math.max(0, INVENTORY_SIZE - p.inv.bag.length));
   const left = items.slice(taken.length);

@@ -50,6 +50,8 @@ export type ClientMsg =
   | { t: 'quest'; action: 'accept' | 'abandon' | 'turnin'; questId: string; /** Handing in: which of the things offered, from 0. Left out: the first. */ rewardChoice?: number }
   /** Something other than a quest from the person one is talking to (see ServerMsg 'talk'). */
   | { t: 'service'; npc: number; what: Service }
+  /** Something a quest gives one to say to them: `goal` is its place in the list. */
+  | { t: 'answer'; npc: number; tale: string; goal: number }
   /** Only while a merchant's shop is open (see ServerMsg 'shop'). `id`: a good, or the uid of a piece of gear on sale, in the bag, or sold a moment ago. */
   | { t: 'trade'; action: 'buy' | 'sell' | 'buyback'; id: string; n?: number }
   /** Sell everything that is good for nothing else. */
@@ -266,6 +268,7 @@ export interface WireQuest {
 }
 export interface QuestOffer { def: QuestDef; status: 'available' | 'active' | 'ready' | 'cooldown' | 'level' | 'full'; /** Seconds until offered again. */ waitSec?: number }
 
+export interface TaleAnswer { tale: string; goal: number; say: string }
 /** A tale in the log. Everything else about it is shared data: TALES[id]. */
 export interface WireTale {
   id: string;
@@ -352,7 +355,7 @@ export type ServerMsg =
   /** The whole quest log whenever any part of it changes. */
   | { t: 'quests'; log: WireQuest[]; /** Carrying a supply crate for this quest: slower, dropped on death. */ carrying: string | null }
   /** Somebody with a name answers. The client closes the dialog by itself when one walks away. */
-  | { t: 'talk'; npc: number; who: PersonId; text: string; tales: TaleOffer[]; services: Service[] }
+  | { t: 'talk'; npc: number; who: PersonId; text: string; tales: TaleOffer[]; services: Service[]; /** What one can say to that. */ answers?: TaleAnswer[] }
   /** A merchant's counter. Stock and prices are shared data (VENDORS, vendorGear). null = closed (walked away). */
   | { t: 'shop'; npc: number; vendor: VendorId | null; /** What they ask, against the usual; left out: the usual. Things sold a moment ago are not part of it. */ rate?: number; /** Sold a moment ago, newest first; costs what was paid for it. */ buyback: ItemInstance[] }
   /** Lessons are shared data (LESSONS), what is known is in `self`. */

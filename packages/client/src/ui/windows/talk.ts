@@ -1,4 +1,4 @@
-import { GOODS, MAX_ACTIVE_TALES, PEOPLE, TALES, taleGifts, worthOf, type ItemInstance, type PersonDef, type PersonId, type Service, type TaleDef, type TaleOffer } from '@frontier/shared';
+import { GOODS, MAX_ACTIVE_TALES, PEOPLE, TALES, endOf, taleGifts, worthOf, type ItemInstance, type PersonDef, type PersonId, type Service, type TaleAnswer, type TaleDef, type TaleOffer } from '@frontier/shared';
 import { div, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { lessonRows } from '../logic/lessons.ts';
@@ -31,7 +31,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   const page = div('offers__page talk__page', win.body);
 
   let npc = -1;
-  let offers: readonly TaleOffer[] = [], services: readonly Service[] = [];
+  let offers: readonly TaleOffer[] = [], services: readonly Service[] = [], answers: readonly TaleAnswer[] = [];
   /** The tale whose page is open; null in the hall. */
   let open: string | null = null;
   /** There is a hall to go back to. Where one tale is all there is, there is none. */
@@ -48,7 +48,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   const figure = createFigure(ui);
   const lines: Line[] = [];
 
-  const rows = (): TalkRow[] => talkRows(offers.map((offer) => ({ offer, status: taleStatus(offer, state.tales, logIsNewer) })), services);
+  const rows = (): TalkRow[] => talkRows(offers.map((offer) => ({ offer, status: taleStatus(offer, state.tales, logIsNewer) })), services, answers);
   const statusOf = (id: string): TaleStatus | null => { const r = rows().find((x) => x.t === 'tale' && x.id === id); return r?.t === 'tale' ? r.status : null; };
 
   const send = (action: 'accept' | 'turnin' | 'abandon', id: string) => {
@@ -68,6 +68,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     if (!r || waiting) return;
     chosen = i;
     if (r.t === 'service') { serve(r.what); return; }
+    if (r.t === 'answer') { waiting = { id: null, until: performance.now() + ANSWER_MS, heard: false, goOn: false }; intents.answer(npc, r.tale, r.goal); draw(); return; }
     open = r.id;
     draw();
   };
@@ -95,6 +96,11 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     list.hidden = all.length === 0;
     all.forEach((r, i) => {
       const l = lines[i] ??= makeLine(i);
+      if (r.t === 'answer') {
+        dressRow(l.row, 'is-service is-answer', iconClass('mk', 'say'), i === chosen);
+        l.row.name(r.say); l.row.note(''); l.sub('');
+        return;
+      }
       if (r.t === 'service') {
         dressRow(l.row, 'is-service', iconClass('sv', r.what === 'delve' ? 'travel' : r.what), i === chosen);
         l.row.name(serviceSay(r.what)); l.row.note(''); l.sub(serviceNote(r.what));
@@ -114,7 +120,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     const c = state.classId ?? 'warrior', mine = state.tales.log.find((t) => t.id === d.id), scroll = div('talk__scroll', page);
     div('offers__name', scroll, d.name);
     const story = div('offers__story', scroll);
-    for (const t of paragraphs(s === 'ready' ? d.done : s === 'active' ? d.wait : d.text)) div('', story, t);
+    for (const t of paragraphs(s === 'ready' ? endOf(d, mine?.parts ?? []).done : s === 'active' ? d.wait : d.text)) div('', story, t);
 
     if (s !== 'ready') {
       drawGoals(scroll, d, s === 'active' ? mine?.parts ?? [] : null, c, state.me?.level ?? 1);
@@ -213,7 +219,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     const again = win.open && npc === ev.npc;
     // An answer to something I said before I closed the window: do not open it again.
     if (!again && performance.now() < quietUntil && ev.npc === lastNpc) return;
-    npc = lastNpc = ev.npc; offers = ev.tales; services = ev.services; logIsNewer = false;
+    npc = lastNpc = ev.npc; offers = ev.tales; services = ev.services; answers = ev.answers ?? []; logIsNewer = false;
     const p = PEOPLE[ev.who];
     win.setTitle(p.name);
     title(p.title);
@@ -242,7 +248,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
       return true;
     },
     act() {
-      if (open === null) { choose(chosen); return; }
+      if (open === null) { if (chosen >= 0) choose(chosen); return; }
       const s = statusOf(open);
       if (s && canAct(s)) send(s === 'ready' ? 'turnin' : 'accept', open);
     },

@@ -1,4 +1,4 @@
-import type { PersonId, TaleDef } from '@frontier/shared';
+import type { PersonId } from '@frontier/shared';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
 
@@ -11,8 +11,7 @@ const calls = new WeakMap<PlayerEntity, Call[]>(), quiet = new WeakMap<PlayerEnt
 /** So far from them the talking is over; so long they wait for that; and so long one breath takes to read. */
 const LEAVES_M = 3.6, WAITS_MS = 9000, BREATH_MS = 4200, EARSHOT_M = 60, MOST = 3;
 
-export function callAfter(zone: Zone, p: PlayerEntity, who: PersonId, t: TaleDef, what: 'calls' | 'cheers'): void {
-  const text = t[what];
+export function callAfter(zone: Zone, p: PlayerEntity, who: PersonId, text: string | undefined): void {
   if (!text) return;
   const list = calls.get(p) ?? [];
   // What one has just been sent to do matters more than what was said about the last thing.

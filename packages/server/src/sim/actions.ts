@@ -8,7 +8,7 @@ import { dismount, mountUp } from '../world/riding.ts';
 import { civic } from '../world/settlements/acts.ts';
 import { useTool } from '../world/realm/tools.ts';
 import { learnTalents, respec, setBar } from '../world/talents.ts';
-import { serve, taleAction } from '../world/vale/talk.ts';
+import { answer, serve, taleAction } from '../world/vale/talk.ts';
 import { sellJunk, trade } from '../world/vale/trade.ts';
 import { learn } from '../world/vale/training.ts';
 import { noteAction } from './activity.ts';
@@ -40,6 +40,7 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
     case 'quest': msg.questId.startsWith('tale:') ? taleAction(zone, p, msg.action, msg.questId, msg.rewardChoice) : questAction(zone, p, msg.action, msg.questId); break;
     case 'tool': useTool(zone, p, msg.tale, msg.target); break;
     case 'service': serve(zone, p, msg.npc, msg.what); break;
+    case 'answer': answer(zone, p, msg.npc, msg.tale, msg.goal); break;
     case 'trade': trade(zone, p, msg.action, msg.id, msg.n ?? 1); break;
     case 'sellJunk': sellJunk(zone, p); break;
     case 'train': learn(zone, p, msg.abil); break;
