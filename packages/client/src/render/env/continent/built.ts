@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CELL_M, FOOTPRINTS, isLevel, leanAt, leanOf, reachOf, regionAt, waterAt, type Stand, type StructureKind } from '@frontier/shared';
+import { TOWN_FOOTPRINTS } from '@frontier/shared/town';
 import { smoothstep } from '../noise.ts';
 import { KIT, structureScale, type KitId } from '../kit/structures.ts';
 import { structureFeed, type Built } from './feed.ts';
@@ -16,7 +17,7 @@ import type { Models, Thing } from './models.ts';
  */
 /** Gone from view long before the skyline is, and drawn in full only close by. */
 const SMALL: ReadonlySet<string> = new Set(['topiary', 'rosette_post', 'straw_ewe', 'basket_heap', 'osier_rack', 'grave_light', 'harvest_wagon', 'ogre_table', 'old_stone', 'skull_gate', 'hung_flock', 'coal_sacks', 'stone_sled', 'drying_sail', 'campfire', 'tent', 'well', 'field', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'war_banner', 'bone_totem', 'cage', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost', 'garden', 'steps', 'low_wall', 'alley_arch', 'yard_gate', 'tree_ring', 'tavern_table', 'boat', 'crane', 'worksite', 'f_wagon', 'f_ribs', 'f_raft', 'f_shrine', 'f_idol', 'f_asking', 'f_mound', 'f_bones', 'f_ribbons', 'f_hive', 'f_carved', 'f_cairn', 'f_bell', 'f_nest', 'f_notice']);
-const TINY: ReadonlySet<string> = new Set(['training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone', 'bench', 'f_spill', 'f_cloak', 'f_trapdoor', 'f_strongbox', 'f_dugout', 'f_lookout', 'f_page', 'f_grave', 'f_bottle', 'f_basin', 'f_snare', 'f_herb', 'f_ore', 'f_fruit', 'f_rod', 'f_goat', 'f_dice']);
+const TINY: ReadonlySet<string> = new Set([...Object.keys(TOWN_FOOTPRINTS), 'training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone', 'bench', 'f_spill', 'f_cloak', 'f_trapdoor', 'f_strongbox', 'f_dugout', 'f_lookout', 'f_page', 'f_grave', 'f_bottle', 'f_basin', 'f_snare', 'f_herb', 'f_ore', 'f_fruit', 'f_rod', 'f_goat', 'f_dice']);
 /** Tall and thin: what it is there for is to be seen from afar. */
 const FLAGS: ReadonlySet<string> = new Set(['f_pennant']), FLAG_M = 420;
 /** Seen as a town from the back of a griffon. */

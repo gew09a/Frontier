@@ -55,7 +55,7 @@ describe('the fourth milestone', () => {
 
 describe('four dogs short', () => {
   it('goes in at the gate before somebody who walks behind the flock and sees to the wolves', () => {
-    const { a, s, run } = called('drove', 9), h = planOf('hollowdown')!.places.get('hollowdown:high_fold')!.hub!, gate = [...h.gates].sort((p, q) => Math.hypot(p.x + 3150, p.z - 1868) - Math.hypot(q.x + 3150, q.z - 1868))[0]!;
+    const { a, s, run } = called('drove', 9), h = planOf('hollowdown')!.places.get('hollowdown:high_fold')!.hub!, gate = [...h.gates].sort((p, q) => q.x + q.z - p.x - p.z)[0]!;
     let tick = 0, most = 0;
     a.run(262_000, () => {
       if (run.step < 0) return true;

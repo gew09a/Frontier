@@ -76,7 +76,9 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
   if (land) {
     surveyRealm();
     // Every town is laid out once. Better now, while nobody is there, than in the tick in which somebody comes over the hill.
-    for (const [i, lay] of townsToLay().entries()) setTimeout(lay, 40 * i).unref();
+    // A few milliseconds at a time: those who are there already have ticks to be kept.
+    const lay = townsToLay(), turn = (): void => { const stop = performance.now() + 5; do if (lay.next().done) return; while (performance.now() < stop); setTimeout(turn, 25).unref(); };
+    setTimeout(turn, 40).unref();
     settleAldermark(land);
     moveIn(land);
     settleFinds(land);

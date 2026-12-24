@@ -5,6 +5,8 @@ import { onFloor, roomColliders, roomOf, within, type Room } from '../vale/rooms
 import type { Collider } from '../world.ts';
 import type { RegionPlan } from './plan.ts';
 import { boardsAt } from './spans.ts';
+import { liftAt, openSurfaces } from './builtTown.ts';
+import { hangSigns } from './signs.ts';
 
 /**
  * Every house in a town of the continent can be entered. Which walls it has inside is written once for everybody
@@ -42,8 +44,9 @@ function measure(s: Structure, room: Room): Home {
     let y = -Infinity, low = Infinity;
     for (const [x0, x1, z0, z1] of room.floor) for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) y = Math.max(y, ground(x0 + ((x1 - x0) * i) / 4, z0 + ((z1 - z0) * j) / 4));
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) low = Math.min(low, ground((i * hx) / s.s, j * hz));
-    y += 0.04;
-    return (known = { y, low, drop: Math.max(0, y - Math.min(...[0.2, 0.7, 1.2].map((q) => ground(room.door[0], hz + q)))) });
+    // Never lower than the pavement before it.
+    const step = (q: number): number => { const u = room.door[0] * s.s, v = hz + q, x = s.x + u * c + v * n, z = s.z - u * n + v * c; return contHeight(x, z) + liftAt(x, z); }, street = Math.min(step(0.2), step(0.7), step(1.2)); y = Math.max(y + 0.04, step(0.6) + 0.08);
+    return (known = { y, low, drop: Math.max(0, y - street) });
   };
   return { s, room, front: hz, get y() { return look().y; }, get low() { return look().low; }, get drop() { return look().drop; } };
 }
@@ -66,15 +69,17 @@ const HEART_M = 54;
 export function openHomes(plans: readonly RegionPlan[]): void {
   const spans = plans.flatMap((p) => p.spans);
   near = new Map(); all = []; const known = new Set<Structure>();
-  for (const p of plans) for (const s of [...[...p.places.values()].flatMap((q) => q.hub?.structures ?? []), ...p.structures.filter((o) => KINDS.has(o.kind) && p.hearts.some((h) => Math.hypot(h.x - o.x, h.z - o.z) < HEART_M))]) {
+  const hubs = plans.flatMap((p) => [...p.places.values()].flatMap((q) => (q.hub ? [q.hub] : []))), shut = new Set(hubs.flatMap((h) => (h.town ? h.structures.filter((_, i) => !h.open?.includes(i)) : []))); openSurfaces(hubs); hangSigns(plans);
+  for (const p of plans) for (const s of [...[...p.places.values()].flatMap((q) => q.hub?.structures.filter((o) => !shut.has(o)) ?? []), ...p.structures.filter((o) => KINDS.has(o.kind) && p.hearts.some((h) => Math.hypot(h.x - o.x, h.z - o.z) < HEART_M))]) {
     const room = KINDS.has(s.kind) && !known.has(s) ? roomOf(s) : null; if (!room) continue;
     known.add(s);
     const h = measure(s, room); homes.set(s, h); all.push(h);
     const seen = new Set<number>(); for (let dx = -12; dx <= 12; dx += 8) for (let dz = -12; dz <= 12; dz += 8) seen.add(keyOf(s.x + dx, s.z + dz));
     for (const k of seen) { const l = near.get(k); if (l) l.push(h); else near.set(k, [h]); }
   }
-  for (const p of plans) for (const place of p.places.values()) for (const s of place.hub?.structures ?? []) if (s.kind === 'lamp_post') outOfTheWay(s);
-  setFloors(spans.length ? (x, z) => Math.max(floorAt(x, z), boardsAt(spans, x, z)) : floorAt);
+  for (const h of hubs) if (!h.town) for (const s of h.structures) if (s.kind === 'lamp_post') outOfTheWay(s);
+  const streets = hubs.some((h) => h.town), over = (x: number, z: number): number => { if (!streets) return -Infinity; const up = liftAt(x, z); return up > 0 ? contHeight(x, z) + up : -Infinity; };
+  setFloors((x, z) => Math.max(floorAt(x, z), over(x, z), spans.length ? boardsAt(spans, x, z) : -Infinity));
 }
 /** A lamp that came to stand before somebody's door, from the time when nobody went in there, steps a pace aside. */
 function outOfTheWay(lamp: Structure): void {

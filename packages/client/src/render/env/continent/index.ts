@@ -34,6 +34,7 @@ import { createRivers } from './rivers.ts';
 import { createTerrain, type Terrain } from './terrain.ts';
 import { createSkyline } from './war/skyline.ts';
 import { createSmalls } from './smalls.ts';
+import { createStreets } from './streets.ts';
 import { createWays, type Yard } from './ways.ts';
 import { createWeather } from './weather.ts';
 import { createWoods, woodUniforms, type Woods } from './woods.ts';
@@ -82,8 +83,9 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   yield 0.05;
   const air = createAtmosphere(), models = createModels(), portraits = createPortraits(CARD_LAYER - 0.5), homes = createHomes(models, () => { last.set(1e9, 0, 0); }), built = createBuiltView(models, high, homes), puffs = createPuffs();
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
-  const cells = createCells(models, land, labour, trees, () => fine), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), feet = PAINTED ? createFeetNear(trees) : null, weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null, dropFinds = land === theLand() ? showFinds() : null, signs = createFindSigns(high), skyline = createSkyline(high);
+  const cells = createCells(models, land, labour, trees, () => fine), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), feet = PAINTED ? createFeetNear(trees) : null, weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null, dropFinds = land === theLand() ? showFinds() : null, signs = createFindSigns(high), streets = land === theLand() ? createStreets() : null, skyline = createSkyline(high);
   object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object, signs.object, skyline.object);
+  if (streets) object.add(streets.object);
   const smalls = createSmalls(land, trees, built.free);
   object.add(smalls.mesh);
   // One of everything that may only turn up later, never drawn: whoever gets the shaders ready finds it here, and nobody waits for a shader at the first river.
@@ -101,14 +103,14 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
 
   const eye = new THREE.Vector3(), stood = new THREE.Vector3();
   let smoke = -1, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
-  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye); bridges.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); signs.look(eye); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) { ways.setLamps(lamps.light(built.standing)); feet?.stale(); } smoke = built.version; };
+  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye); bridges.look(eye); streets?.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); signs.look(eye); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) { ways.setLamps(lamps.light(built.standing)); feet?.stale(); } smoke = built.version; };
   /**
    * What cannot be handed on is done here, what is seen first comes first; the rest is ordered. `waiting`:
    * somebody looks at a loading screen, so this side lends a hand with the orders too. True while there is more to do.
    */
   const work = (until: number, waiting: boolean): boolean => {
     const ground = terrain.order(), near = cells.order(), wood = woods.order();
-    const here = ways.work(until, waiting) || patch.work(until) || (feet?.work(until) ?? false) || models.work(until) || built.work(until) || bridges.work(until) || portraits.work(until) || skyline.work(until);
+    const here = ways.work(until, waiting) || patch.work(until) || (feet?.work(until) ?? false) || models.work(until) || built.work(until) || (streets?.work(until) ?? false) || bridges.work(until) || portraits.work(until) || skyline.work(until);
     return labour.work(until, waiting) || here || ground || near || wood;
   };
   const self: ContinentEnvironment = {

@@ -24,6 +24,8 @@ import type { Clearing, Heart, Place, Planted, RealmSpawn } from './plan.ts';
 import { remainsFor } from './remains.ts';
 import type { PlaceId } from './tale.ts';
 import { evenly } from './ways.ts';
+import { toRim } from '../town/shape.ts';
+import { townOf } from './builtTown.ts';
 
 /**
  * What a place has grown by, and what fills it: the grounds its author has asked for (grounds.ts), trodden tracks from one to the
@@ -249,16 +251,19 @@ export function fill(o: Site): void {
     const { hub } = p, h = book.draft.hubs[id.slice(region.length + 1)];
     if (!hub || !h || h.kind === 'camp') continue;
     // The ring round a town belongs to the town: here one only has to keep out of the way of what is there.
-    const beds = homes.yard.includes('garden'), wish = wished((h.kind === 'village' ? ['ricks', ...(beds ? ['allotments'] as const : []), 'latecomers'] : ['pens*2', ...(beds ? ['allotments*3'] as const : []), 'carters*2', 'ricks*2', 'latecomers*3']) as readonly GroundWish[]);
+    const t = townOf(hub), beds = !t && homes.yard.includes('garden'), wish = wished((h.kind === 'village' ? ['ricks', ...(beds ? ['allotments'] as const : []), 'latecomers'] : ['pens*2', ...(beds ? ['allotments*3'] as const : []), 'carters*2', 'ricks*2', 'latecomers*3']) as readonly GroundWish[]);
     const own = roomBook([...hub.structures.map((s) => { const f = sizeOf(s.kind, s.s); return { x: s.x, z: s.z, r: Math.hypot(f.hx, f.hz) + 0.8 }; }), ...hub.gates.map((g) => ({ x: g.x, z: g.z, r: 11 })), ...o.people.filter((q) => Math.hypot(q.x - hub.square.x, q.z - hub.square.z) < hub.r + 40).map((q) => ({ x: q.x, z: q.z, r: 3.5 })), { ...hub.wake, r: 5 }, { ...hub.stone, r: 5 }, ...o.taken.filter((t) => t.r < 24 && Math.hypot(t.x - hub.square.x, t.z - hub.square.z) < hub.r + 60)]);
     const walls = hub.structures.filter((s) => /palisade|wall|fence|gate|tower/.test(s.kind)), wallAt = (a: number): number => walls.reduce((m, s) => { const dx = s.x - hub.square.x, dz = s.z - hub.square.z, d = Math.atan2(dx, dz) - a; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < 0.3 ? Math.max(m, Math.hypot(dx, dz)) : m; }, hub.r * 0.55);
+    const neighbours = [...places.values()].flatMap((q) => { const o = q.hub && townOf(q.hub); return o && Math.hypot(o.x - hub.square.x, o.z - hub.square.z) < 420 ? [o] : []; });
+    /** Not in somebody's cabbages, not in the corn and not on the way there. */
+    const common = (x: number, z: number, r: number): boolean => !t || neighbours.every((t) => t.plots.every((q) => toRim(q.quad, { x, z }) > r * 0.8 + 1.4) && t.strips.every((q) => q.points.every((c) => Math.hypot(c.x - x, c.z - z) > q.half + r * 0.8 + 1)) && t.streets.every((q) => q.line.near({ x, z }).d > q.half + q.more + r * 0.8 + 0.8));
     wish.forEach((name, i) => {
       const no = wish.slice(0, i).filter((w) => w === name).length, rng = mulberry32(hashString(`${id} before the walls ${name} ${no}`)), pieces = GROUNDS[name].pieces(rng, homes);
-      for (let t = 0; t < 60; t++) {
-        const a = rng() * Math.PI * 2, w = wallAt(a), d = w + 9 + rng() * Math.max(5, Math.min(18, hub.r + 6 - w)), x = hub.square.x + Math.sin(a) * d, z = hub.square.z + Math.cos(a) * d, yaw = a + (rng() - 0.5) * 0.5, c = Math.cos(yaw), n = Math.sin(yaw);
+      for (let k = 0; k < (t ? 160 : 60); k++) {
+        const a = rng() * Math.PI * 2, w = wallAt(a), d = w + 9 + rng() * (t ? 34 : Math.max(5, Math.min(18, hub.r + 6 - w))), x = hub.square.x + Math.sin(a) * d, z = hub.square.z + Math.cos(a) * d, yaw = a + (rng() - 0.5) * 0.5, c = Math.cos(yaw), n = Math.sin(yaw);
         // All of it or nothing: half a sheep pen before a town looks like a mistake.
         const set = pieces.map(([kind, dx, dz, turn = 0, s = 1]) => { const f = sizeOf(kind, s); return { kind, x: x + dx * c + dz * n, z: z - dx * n + dz * c, yaw: yaw + turn, s, r: Math.hypot(f.hx, f.hz) }; });
-        if (!set.every((q) => steady(q.x, q.z) && contRoadDistance(q.x, q.z) > 1.8 && own.free(q.x, q.z, q.r * 0.75) && !holdOn(q.x, q.z, 12)) || unevenness(x, z, 9) > 2.6) continue;
+        if (!set.every((q) => steady(q.x, q.z) && contRoadDistance(q.x, q.z) > 1.8 && own.free(q.x, q.z, q.r * 0.75) && common(q.x, q.z, q.r) && !holdOn(q.x, q.z, 12)) || unevenness(x, z, 9) > 2.6) continue;
         for (const q of set) { raise(q.kind, q.x, q.z, q.yaw, q.s, q.r, rng); own.add({ x: q.x, z: q.z, r: q.r * 0.8 + 1.8 }); }
         tread(x, z, 3.4);
         break;

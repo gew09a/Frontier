@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { AREAS, FOOTPRINTS, LAKE, TOWN, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeGround, valeHeight, valeRoadDistance } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { createWorldMaterial } from '../../materials/index.ts';
-import { bird, butterfly, cat, deer, dog, duck, fish, frog, hen, rabbit, ripple, squirrel } from '../kit/vale/beasts.ts';
+import { bird, butterfly, cat, cow, deer, dog, duck, fish, frog, goose, hen, rabbit, ripple, squirrel } from '../kit/vale/beasts.ts';
 import { propGeometry, type Prop } from '../kit/prop.ts';
 import { dist } from '../noise.ts';
 import { QuickBatch } from '../quickBatch.ts';
@@ -34,7 +34,7 @@ export const MODELS = {
   dog: () => dog('sit'), dogRun: () => dog('run'), duck: () => duck(false), drake: () => duck(true), white: () => butterfly('#fff4d8'), amber: () => butterfly('#f0a03c'), blue: () => butterfly('#8fb4f0'),
   sparrow: () => bird('sparrow', false), sparrowFly: () => bird('sparrow', true), jay: () => bird('jay', false), jayFly: () => bird('jay', true), frog: () => frog(false), frogLeap: () => frog(true),
   squirrel: () => squirrel(false), squirrelEat: () => squirrel(false, true), squirrelRun: () => squirrel(true), catSit: () => cat('sit', 'ginger'), catWalk: () => cat('walk', 'ginger'), catLoaf: () => cat('loaf', 'ginger'), greySit: () => cat('sit', 'grey'), greyWalk: () => cat('walk', 'grey'), greyLoaf: () => cat('loaf', 'grey'),
-  fish: () => fish(), ripple: () => ripple(),
+  fish: () => fish(), ripple: () => ripple(), goose: () => goose(false), gooseGraze: () => goose(true), cow: () => cow(false, false), cowGraze: () => cow(true, false),
 } satisfies Record<string, () => Prop>;
 type Model = keyof typeof MODELS;
 

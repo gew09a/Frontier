@@ -8,6 +8,7 @@ import { isHouse } from '../sense/roads.ts';
 import { covers, plateOf, tidy } from '../sense/tidy.ts';
 import { HOLDS } from '../war/defs.ts';
 import { holdLayout } from '../war/layouts.ts';
+import { tilledIn, townOf } from './builtTown.ts';
 import { dry, type Spot } from './ground.ts';
 import type { HeartName } from './hearts.ts';
 import type { RegionPlan } from './plan.ts';
@@ -27,7 +28,9 @@ export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: S
   const { region, places, lanes } = o, all = asTheyWillStand(o as RegionPlan), ofTown = new Set([...places.values()].flatMap((p) => p.hub?.structures ?? [])), town = all.filter((s) => ofTown.has(s)), own = all.filter((s) => !ofTown.has(s));
   const box = own.reduce((b, s) => ({ x0: Math.min(b.x0, s.x), x1: Math.max(b.x1, s.x), z0: Math.min(b.z0, s.z), z1: Math.max(b.z1, s.z) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
   const near = (p: Spot): boolean => p.x > box.x0 - AROUND_M && p.x < box.x1 + AROUND_M && p.z > box.z0 - AROUND_M && p.z < box.z1 + AROUND_M;
-  const others = [...town, ...HOLDS.filter(near).flatMap((h) => holdLayout(h, 'host', 3).structures), ...FIND_LIST.filter((f) => f.kind !== 'heart' && near(f)).flatMap((f) => piecesAt(f)), ...wondersOf(o as RegionPlan).flatMap((w) => w.pieces)];
+  // A town is full of what is in nobody's plan, because both sides work it out: barrels, hurdles, lamps. It is there all the same.
+  const hubs = [...places.values()].flatMap((p) => (p.hub ? [p.hub] : [])), tilled = tilledIn(hubs);
+  const others = [...town, ...hubs.flatMap((h) => townOf(h)?.small ?? []), ...HOLDS.filter(near).flatMap((h) => holdLayout(h, 'host', 3).structures), ...FIND_LIST.filter((f) => f.kind !== 'heart' && near(f)).flatMap((f) => piecesAt(f)), ...wondersOf(o as RegionPlan).flatMap((w) => w.pieces)];
   const feet = new Map<string, Spot[]>(), G = 16; for (const p of [...o.people.values(), ...o.things, ...o.wakes, ...o.guards, ...o.chests, ...o.hearts, ...Object.values(o.stones)]) { const k = `${Math.floor(p.x / G)},${Math.floor(p.z / G)}`, l = feet.get(k); if (l) l.push(p); else feet.set(k, [p]); }
   const onFeet = (s: Structure): boolean => { for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const p of feet.get(`${Math.floor(s.x / G) + i},${Math.floor(s.z / G) + k}`) ?? []) if (covers(s, p.x, p.z, 0.7)) return true; return false; };
   const boats: Structure[] = [];
@@ -36,7 +39,7 @@ export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: S
     others,
     road: (x, z) => Math.min(contRoadDistance(x, z), lanes.length ? toLines(lanes, x, z, 14) - LANE_HALF_M : Infinity, ways.length ? toLines(ways, x, z, 12) - PATH_HALF_M : Infinity),
     stays: (s) => s.kind === 'waystone' || s.kind === 'spring_head' || (BOATS.has(s.kind) && !dry(s.x, s.z)),
-    room: (s) => (BOATS.has(s.kind) || dry(s.x, s.z)) && regionAt(s.x, s.z) === region && contSlope(s.x, s.z, 3) < 0.7 && bears(s) && !onFeet(s) && !besideFind(s.x, s.z),
+    room: (s) => (BOATS.has(s.kind) || dry(s.x, s.z)) && regionAt(s.x, s.z) === region && contSlope(s.x, s.z, 3) < 0.7 && bears(s) && !onFeet(s) && !besideFind(s.x, s.z) && !tilled(s.x, s.z, 0.6),
   });
   const left = new Set(laid.map((s) => (s as Structure & { no: number }).no)), exact = (v: number): number => Math.round(v * 20) / 20, went: { from: Structure; to: Structure | null }[] = [];
   own.forEach((from, i) => { if (!left.has(i)) went.push({ from, to: null }); });

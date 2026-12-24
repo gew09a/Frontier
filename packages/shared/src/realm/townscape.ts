@@ -1,10 +1,9 @@
 import { CELL_M, type RegionId } from '../continent/api.ts';
-import { growthDef } from '../continent/growth.ts';
 import { contRoadDistance } from '../continent/index.ts';
 import { findsNear } from '../finds/defs.ts';
 import { FOOTPRINTS, type ScatterProp, type Structure, type StructureKind } from '../frontier/layout.ts';
 import { hashString, mulberry32, type Rng } from '../rng.ts';
-import { cultureOf, type CultureId } from '../settlements/cultures.ts';
+import { cultureOf } from '../settlements/cultures.ts';
 import { BOOKS, bookOf } from './books.ts';
 import { beside, beyondBox, outOf, sizeOf, touch, type Box } from './boxes.ts';
 import { dry, unevenness, type Spot } from './ground.ts';
@@ -13,6 +12,8 @@ import type { HubPlan } from './hubs.ts';
 import { realmCell } from './cell.ts';
 import { cellKey, planOf, type Place, type RegionPlan } from './plan.ts';
 import { wonderPieces } from './wonders.ts';
+import { layTown, townOf } from './builtTown.ts';
+import { plant, type Planted } from '../town/trees.ts';
 
 /**
  * What turns houses along a road into a town: an arch over the alley, a wall with a gate where two fronts leave a gap, benches
@@ -90,6 +91,7 @@ export function townscapeOf(plan: RegionPlan, id: string, { hub }: Place): Towns
   if (!hub) return NOTHING;
   const known = made.get(hub);
   if (known) return known;
+  const town = townOf(hub); if (town) { const t = { structures: town.small, trees: town.trees }; made.set(hub, t); return t; }
   const kind = bookOf(plan.region)?.draft.hubs[id.slice(plan.region.length + 1)]?.kind;
   const t = kind && kind !== 'camp' ? lay(plan, id, hub, kind === 'village') : NOTHING;
   made.set(hub, t);
@@ -194,26 +196,7 @@ function lay(plan: RegionPlan, id: string, hub: HubPlan, small: boolean): Townsc
   return { structures: out, trees: planted(plan.region, spots) };
 }
 
-/** What people plant: the one on the square, fruit trees in rows, and what stands about behind a house. A kind, and how big it is let grow. */
-type Tree = readonly [ScatterProp['kind'], number];
-interface Planted { square: Tree; rows: Tree; about: readonly Tree[] }
-const PLANTED: Readonly<Record<CultureId, Planted>> = {
-  vale: { square: ['chestnut', 0.55], rows: ['appletree', 0.85], about: [['fieldelm', 0.62], ['rowan', 0.95], ['appletree', 1]] },
-  marsh: { square: ['willow', 0.72], rows: ['appletree', 0.72], about: [['willow', 0.6], ['birch', 0.5]] },
-  coast: { square: ['seapine', 0.85], rows: ['hawthorn', 0.72], about: [['hawthorn', 0.95], ['rowan', 0.8]] },
-  highland: { square: ['rowan', 1.25], rows: ['appletree', 0.72], about: [['rowan', 0.95], ['birch', 0.5], ['stormpine', 0.5]] },
-  steppe: { square: ['poplar', 0.6], rows: ['appletree', 0.8], about: [['poplar', 0.5], ['drythorn', 1]] },
-  jungle: { square: ['shorepalm', 1], rows: ['treefern', 0.72], about: [['shorepalm', 0.85], ['treefern', 1]] },
-  desert: { square: ['datepalm', 0.8], rows: ['olive', 0.62], about: [['datepalm', 0.7], ['olive', 0.6]] },
-  north: { square: ['larch', 0.5], rows: ['tundrabirch', 1], about: [['tundrabirch', 1.2], ['spruce', 0.36]] },
-  gloom: { square: ['birch', 0.62], rows: ['appletree', 0.72], about: [['birch', 0.5], ['rowan', 0.85]] },
-  ash: { square: ['burnttree', 0.55], rows: ['burnttree', 0.4], about: [['burnttree', 0.45]] },
-};
-const OWN_TREES: Readonly<Partial<Record<RegionId, Planted>>> = { elderwood: { square: ['mossoak', 0.6], rows: ['appletree', 0.85], about: [['mossoak', 0.4], ['rowan', 1], ['birch', 0.55]] } };
-const planted = (region: RegionId, spots: readonly { x: number; z: number; on: keyof Planted; roll: number }[]): ScatterProp[] => {
-  const like = OWN_TREES[region] ?? PLANTED[cultureOf(region).id];
-  return spots.map(({ x, z, on, roll }): ScatterProp => { const [kind, size] = on === 'about' ? like.about[Math.floor(roll * like.about.length)]! : like[on], s = size * (0.88 + ((roll * 7) % 1) * 0.24), { r, h } = growthDef(kind); return { kind, x, z, s, r: r * s, h: h * s, yaw: roll * 40, seed: Math.floor(roll * 1e9) }; });
-};
+const planted = (region: RegionId, spots: readonly { x: number; z: number; on: 'square' | 'rows' | 'about'; roll: number }[]): ScatterProp[] => spots.map((s) => plant(cultureOf(region).id, region, s));
 
 // ── By cells, for whoever builds the land bit by bit ────────────────────────────
 interface Square { plan: RegionPlan; id: string; place: Place }
@@ -221,10 +204,10 @@ const byCell = new Map<number, Square[]>();
 /** Which towns reach into which squares. Laying one out waits until somebody comes near. */
 export function openTownscapes(): void {
   byCell.clear();
-  for (const b of BOOKS) { const plan = planOf(b.id); if (!plan) continue; for (const [id, place] of plan.places) { const { hub } = place; if (!hub) continue; const r = hub.r + 14; for (let x = Math.floor((hub.square.x - r) / CELL_M); x <= Math.floor((hub.square.x + r) / CELL_M); x++) for (let z = Math.floor((hub.square.z - r) / CELL_M); z <= Math.floor((hub.square.z + r) / CELL_M); z++) { const k = cellKey(x, z), l = byCell.get(k); if (l) l.push({ plan, id, place }); else byCell.set(k, [{ plan, id, place }]); } } }
+  for (const b of BOOKS) { const plan = planOf(b.id); if (!plan) continue; for (const [id, place] of plan.places) { const { hub } = place; if (!hub) continue; const r = (hub.far ?? hub.r) + 14; for (let x = Math.floor((hub.square.x - r) / CELL_M); x <= Math.floor((hub.square.x + r) / CELL_M); x++) for (let z = Math.floor((hub.square.z - r) / CELL_M); z <= Math.floor((hub.square.z + r) / CELL_M); z++) { const k = cellKey(x, z), l = byCell.get(k); if (l) l.push({ plan, id, place }); else byCell.set(k, [{ plan, id, place }]); } } }
 }
-/** One errand for each town, for whoever has a quiet moment before anybody comes: laying one out takes some hundredths of a second. */
-export const townsToLay = (): (() => void)[] => [...new Map([...byCell.values()].flat().map((t) => [t.id, t])).values()].map((t) => () => { townscapeOf(t.plan, t.id, t.place); });
+/** All towns, one after the other, in pieces of some milliseconds: for whoever has a quiet moment before anybody comes. */
+export function* townsToLay(): Generator<void, void, void> { for (const t of new Map([...byCell.values()].flat().map((q) => [q.id, q])).values()) { const job = t.place.hub ? layTown(t.place.hub) : null; if (job) yield* job; townscapeOf(t.plan, t.id, t.place); yield; } }
 const inCell = (cx: number, cz: number) => (p: Spot): boolean => Math.floor(p.x / CELL_M) === cx && Math.floor(p.z / CELL_M) === cz;
 /** What is worked out here and nowhere baked: between the houses of a town, and in the middle of a place (wonders.ts). */
 export const townPieces = (cx: number, cz: number): readonly Structure[] => { const l = byCell.get(cellKey(cx, cz)), w = wonderPieces(cx, cz); return l ? [...l.flatMap((t) => townscapeOf(t.plan, t.id, t.place).structures.filter(inCell(cx, cz))), ...w] : w; };

@@ -7,6 +7,7 @@ import type { GrowthKind } from '../continent/growth.ts';
 import { PLACE_FOOTPRINTS, type PlaceStructureKind } from '../continent/places.ts';
 import { HOST_FOOTPRINTS, type HostStructureKind } from '../war/hostKinds.ts';
 import { FIND_FOOTPRINTS, type FindStructureKind } from '../finds/footprints.ts';
+import { TOWN_FOOTPRINTS, type TownStructureKind } from '../town/kinds.ts';
 import { ROADS, ashAt, roadDistance, FRONTIER_BOUNDS } from './terrain.ts';
 
 /**
@@ -22,7 +23,7 @@ export type StructureKind =
   // AI strongholds
   | 'war_tent' | 'spike_wall' | 'spike_gate' | 'ember_brazier' | 'war_banner' | 'bone_totem' | 'obsidian_wall' | 'obsidian_gate' | 'obsidian_tower' | 'dark_keep' | 'cinder_citadel' | 'lava_forge' | 'cage'
   | ValeStructureKind | CityStructureKind | PlaceStructureKind
-  | HostStructureKind | FindStructureKind;
+  | HostStructureKind | FindStructureKind | TownStructureKind;
 
 /** What only stands in Briarvale (see vale/layout.ts). */
 export type ValeStructureKind =
@@ -52,7 +53,10 @@ export type ValeStructureKind =
   | 'outlook' | 'sash_mast' | 'door_wall' | 'carpet_roof' | 'old_stone' | 'barrow_door' | 'grave_light' | 'shield_rail' | 'war_table' | 'watch_kettle' | 'boardwalk' | 'lake_gate' | 'drying_sail'
   // over the Lark, and where it comes from
   | 'stone_bridge' | 'plank_bridge' | 'spring_head' | 'broad_step' | 'log_step' | 'skull_gate'
-  | DownsStructureKind;
+  | DownsStructureKind | FensStructureKind;
+/** What only stands in the Sallowfen, in the same way. */
+export type FensStructureKind =
+  | 'wreck_prow' | 'reed_stand' | 'reed_bittern' | 'lantern_tree' | 'peat_bank' | 'blind_light' | 'great_bell' | 'shear_legs' | 'sunk_coach' | 'face_post' | 'salt_arch' | 'root_plate' | 'string_house' | 'sunk_house' | 'open_shelf' | 'drowned_wheel' | 'sluice' | 'stopped_whirl';
 /** What only stands in Hollowdown: one large thing for every place there (realm/wonders.ts). */
 export type DownsStructureKind =
   | 'high_hedge' | 'hedge_arch' | 'topiary' | 'barge' | 'mill_wheel' | 'grand_stand' | 'rosette_post' | 'basket_heap' | 'osier_rack' | 'horn_arch' | 'straw_ewe' | 'tor_stack' | 'ogre_table'
@@ -63,7 +67,7 @@ export type Footprint = { k: 'circle'; r: number; h: number } | { k: 'box'; hx: 
 
 export const FOOTPRINTS: Readonly<Record<StructureKind, Footprint>> = {
   ...PLACE_FOOTPRINTS,
-  ...HOST_FOOTPRINTS, ...FIND_FOOTPRINTS,
+  ...HOST_FOOTPRINTS, ...FIND_FOOTPRINTS, ...TOWN_FOOTPRINTS,
   waystone: { k: 'circle', r: 0.9, h: 3.4 }, campfire: { k: 'circle', r: 0.7, h: 0.6 }, tent: { k: 'circle', r: 1.7, h: 2.2 },
   cottage: { k: 'box', hx: 3, hz: 2.5, h: 4.6 }, longhouse: { k: 'box', hx: 5.4, hz: 3, h: 5.6 }, storehouse: { k: 'box', hx: 3.4, hz: 2.8, h: 5 },
   well: { k: 'circle', r: 1.1, h: 1.4 }, field: { k: 'none' }, windmill: { k: 'circle', r: 2.4, h: 9 }, smithy: { k: 'box', hx: 3.4, hz: 2.7, h: 4.6 },
@@ -98,11 +102,13 @@ export const FOOTPRINTS: Readonly<Record<StructureKind, Footprint>> = {
   outlook: { k: 'none' }, sash_mast: { k: 'circle', r: 0.9, h: 11 }, door_wall: { k: 'box', hx: 2, hz: 0.2, h: 2.3 }, carpet_roof: { k: 'none' }, old_stone: { k: 'circle', r: 0.8, h: 4 }, barrow_door: { k: 'gate', open: 2.1, hx: 4.2, hz: 0.9, h: 6.4 }, grave_light: { k: 'circle', r: 0.35, h: 4 }, shield_rail: { k: 'box', hx: 2, hz: 0.2, h: 1.6 }, war_table: { k: 'circle', r: 1.35, h: 1 }, watch_kettle: { k: 'circle', r: 1.45, h: 1.1 }, boardwalk: { k: 'none' }, lake_gate: { k: 'gate', open: 2.1, hx: 4.1, hz: 0.7, h: 5.4 }, drying_sail: { k: 'circle', r: 0.2, h: 6 }, stone_bridge: { k: 'none' }, plank_bridge: { k: 'none' }, spring_head: { k: 'none' }, broad_step: { k: 'none' }, log_step: { k: 'none' }, skull_gate: { k: 'gate', open: 2.1, hx: 2.8, hz: 0.3, h: 4.4 },
   high_hedge: { k: 'box', hx: 3.55, hz: 0.7, h: 4.3 }, hedge_arch: { k: 'gate', open: 1.6, hx: 3.6, hz: 0.85, h: 5 }, topiary: { k: 'box', hx: 0.95, hz: 0.6, h: 3 }, barge: { k: 'box', hx: 2.1, hz: 6.3, h: 2.2 }, mill_wheel: { k: 'box', hx: 1.2, hz: 3.6, h: 6.2 }, grand_stand: { k: 'box', hx: 5.1, hz: 2.4, h: 5.6 }, rosette_post: { k: 'circle', r: 0.2, h: 4.7 }, basket_heap: { k: 'circle', r: 1.4, h: 1.4 }, osier_rack: { k: 'box', hx: 1.8, hz: 0.85, h: 3 }, horn_arch: { k: 'gate', open: 2.05, hx: 2.7, hz: 0.45, h: 4.6 }, straw_ewe: { k: 'circle', r: 0.25, h: 4 }, tor_stack: { k: 'circle', r: 6.2, h: 12 }, ogre_table: { k: 'box', hx: 2.8, hz: 1.5, h: 2.3 },
   quay_wall: { k: 'box', hx: 2.5, hz: 0.8, h: 3.6 }, aunt_stone: { k: 'circle', r: 1.35, h: 5 }, triple_tree: { k: 'gate', open: 2.8, hx: 3.6, hz: 0.35, h: 9 }, wheel_post: { k: 'circle', r: 0.25, h: 6 }, penny_hand: { k: 'circle', r: 1.75, h: 5.6 }, hay_cover: { k: 'box', hx: 2.6, hz: 2.6, h: 7 }, harvest_wagon: { k: 'box', hx: 1.55, hz: 3, h: 4 }, tread_crane: { k: 'box', hx: 1.7, hz: 2.5, h: 8 },
+  wreck_prow: { k: 'box', hx: 1.9, hz: 2.6, h: 8 }, reed_stand: { k: 'box', hx: 2.5, hz: 0.4, h: 4.2 }, reed_bittern: { k: 'circle', r: 1.3, h: 7 }, lantern_tree: { k: 'circle', r: 0.35, h: 10 }, peat_bank: { k: 'box', hx: 3.7, hz: 1.7, h: 3.4 }, blind_light: { k: 'circle', r: 3.6, h: 25 }, great_bell: { k: 'circle', r: 2.1, h: 7 }, shear_legs: { k: 'gate', open: 2.3, hx: 3.4, hz: 0.4, h: 9 }, sunk_coach: { k: 'box', hx: 1.3, hz: 1.7, h: 2 }, face_post: { k: 'circle', r: 0.5, h: 4 }, salt_arch: { k: 'gate', open: 3.4, hx: 5, hz: 0.8, h: 13 },
+  root_plate: { k: 'box', hx: 4.2, hz: 1.1, h: 9 }, string_house: { k: 'none' }, sunk_house: { k: 'box', hx: 3.1, hz: 2.55, h: 4.6 }, open_shelf: { k: 'box', hx: 2.45, hz: 0.42, h: 4.1 }, drowned_wheel: { k: 'box', hx: 7.8, hz: 1, h: 4.4 }, sluice: { k: 'box', hx: 3, hz: 0.45, h: 6.8 }, stopped_whirl: { k: 'none' },
   straw_king: { k: 'circle', r: 2.5, h: 8 }, drowned_spire: { k: 'circle', r: 3.4, h: 20 }, faceless_lord: { k: 'circle', r: 3, h: 9 }, watch_beacon: { k: 'circle', r: 2.9, h: 13 }, stair_tower: { k: 'none' }, oak_stair: { k: 'none' }, burnt_frame: { k: 'box', hx: 3.1, hz: 2.7, h: 7 }, chimney_stack: { k: 'circle', r: 0.95, h: 6 }, silk_tree: { k: 'circle', r: 2, h: 34 }, cut_stones: { k: 'circle', r: 1.35, h: 1.5 }, thorn_arch: { k: 'gate', open: 3.4, hx: 5.8, hz: 1.4, h: 8 },
   castle_wall: { k: 'box', hx: 3, hz: 0.9, h: 6 }, castle_tower: { k: 'circle', r: 2.8, h: 12 }, castle_gate: { k: 'gate', open: 3, hx: 4.8, hz: 1.4, h: 8 }, throne_ruin: { k: 'box', hx: 2.6, hz: 1, h: 5 }, thorn_wall: { k: 'circle', r: 1.6, h: 3 },
 };
 
-export interface Structure { kind: StructureKind; x: number; z: number; yaw: number; s: number; /** Stable per slot: pick colour/shape variants from it. */ seed: number; /** A house whose door is shut: somebody's home, and no way in. */ shut?: boolean; /** What hangs over the door, and can be bought or learnt behind it (sense/doors.ts). */ sign?: SignOf }
+export interface Structure { kind: StructureKind; x: number; z: number; yaw: number; s: number; /** Stable per slot: pick colour/shape variants from it. */ seed: number; /** A house whose door is shut: somebody's home, and no way in. */ shut?: boolean; /** What hangs over the door, and can be bought or learnt behind it (sense/doors.ts); null where nobody sells anything. */ sign?: SignOf | null }
 
 /** Directions (radians, atan2(x, z)) in which roads leave a node. Gates go here; nothing else does. */
 export const roadExits: Readonly<Record<NodeId, number[]>> = Object.fromEntries(NODE_IDS.map((id) => {

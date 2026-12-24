@@ -84,6 +84,25 @@ export function duck(green: boolean): Prop {
   ];
 }
 
+/** Belongs to somebody, and lets everybody know it. */
+export function goose(low: boolean): Prop {
+  const head: V3 = low ? [0, 0.1, 0.46] : [0, 0.68, 0.24];
+  return [
+    part(join(egg(0.27, 0.15, 0.15, 0.27, -0.04, -0.12), tube(low ? [[0, 0.3, 0.14], [0, 0.32, 0.33], head] : [[0, 0.3, 0.14], [0, 0.48, 0.22], head], [0.09, 0.048, 0.042], 6), xf(egg(0, 0.05, 0.046, 0.066), { p: head }), xf(block(0.12, 0.05, 0.16, { tz: 0.3, y0: 0 }), { p: [0, 0.27, -0.28], r: [-1.1, 0, 0] })), { c: (f) => (f.z < -0.12 && f.ny > 0.1 ? '#a8a294' : '#ddd6c4'), v: 0.05, top: 0.1 }),
+    part(join(xf(block(0.045, 0.035, 0.1, { bev: 0.006 }), { p: [head[0], head[1] - 0.01, head[2] + 0.09] }), ...[-1, 1].map((s) => tube([[s * 0.06, 0.16, 0], [s * 0.06, 0, 0.01]], [0.014, 0.014], 4)), ...[-1, 1].map((s) => xf(block(0.07, 0.015, 0.1), { p: [s * 0.06, 0.01, 0.04] }))), { c: '#c9813a' }),
+  ];
+}
+/** Small, long in the coat and nobody's beauty: what a village had before anybody bred for milk. */
+export function cow(low: boolean, dun: boolean): Prop {
+  const c = dun ? '#8a6a44' : '#5b3a28', head: V3 = low ? [0, 0.34, 1.18] : [0, 1.24, 1.12];
+  return [
+    part(join(egg(0.94, 0.33, 0.35, 0.72, -0.05), egg(1.02, 0.27, 0.27, 0.34, 0.5), xf(block(0.42, 0.34, 0.36, { bev: 0.08 }), { p: [0, 1.06, -0.6] }), tube([[0, 1.06, 0.62], [0, low ? 0.72 : 1.18, 0.9], head], [0.2, 0.15, 0.12], 7), xf(loft([{ y: 0, rx: 0.12, rz: 0.13 }, { y: 0.2, rx: 0.09, rz: 0.1 }, { y: 0.36, r: 0.07 }], { n: 7 }), { p: [head[0], head[1] + (low ? 0.05 : 0.03), head[2] - 0.04], r: [low ? 2.5 : 1.9, 0, 0] }), ...[-1, 1].map((s) => xf(loft([{ y: 0, r: 0.02 }, { y: 0.09, rx: 0.055, rz: 0.02 }, { y: 0.18, r: 0.006 }], { n: 4 }), { p: [s * 0.1, head[1] + 0.05, head[2] - 0.05], r: [0, 0, -s * 1.5] }))), { c: (f) => (f.ny < -0.5 ? '#a08a6c' : c), v: 0.09, top: 0.14 }),
+    part(join(...[-1, 1].map((s) => tube([[s * 0.07, head[1] + 0.08, head[2] - 0.06], [s * 0.24, head[1] + 0.12, head[2] - 0.02], [s * 0.27, head[1] + 0.28, head[2] + 0.06]], [0.034, 0.028, 0.006], 5))), { c: '#cdbd98', v: 0.05 }),
+    part(join(...[-1, 1].flatMap((s) => [0.46, -0.6].map((z) => tube([[s * 0.19, 0.82, z], [s * 0.18, 0.4, z + 0.02], [s * 0.18, 0, z]], [0.12, 0.062, 0.06], 6))), tube([[0, 1.12, -0.8], [0.03, 0.8, -0.9], [0.02, 0.42, -0.88]], [0.032, 0.022, 0.045], 5)), { c: dun ? '#6f5337' : '#452c20', v: 0.07 }),
+    part(egg(0.62, 0.13, 0.1, 0.15, -0.36), { c: '#b08d78' }),
+  ];
+}
+
 export function butterfly(c: string): Prop {
   const wing = (s: number): Poly => xf({ p: [0, 0, 0.012, 0, 0, -0.012, 0.05, 0, 0.055, 0.075, 0, 0.012, 0.055, 0, -0.048], f: [0, 2, 3, 0, 3, 1, 1, 3, 4, 0, 3, 2, 0, 1, 3, 1, 4, 3], g: [0, 0, 1, 2, 2, 3] }, { s: [s, 1, 1] });
   return [part(join(wing(-1), wing(1)), { c, v: 0.05, line: WING(1.6), glow: 0.2 }), part(tube([[0, 0, -0.03], [0, 0, 0.035]], [0.006, 0.005], 3), { c: '#3a2c34' })];

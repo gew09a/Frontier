@@ -3,6 +3,7 @@ import { barrowDoor, boardwalk, broadStep, logStep, carpetRoof, doorWall, drying
 import { cageWagon, chestStack, clamp, coalSacks, cordWood, drawnClamp, nameWall, payWagon, sodHut, waitingSail, windHurdle } from './vale/burners.ts';
 import { candleBoats, cribWall, cutFace, driftwood, ferryPost, hullHouse, pitGate, redThread, silkShroud, stoneSled, webVeil } from './vale/diggings.ts';
 import { auntStone, barge, basketHeap, grandStand, greatTor, harvestWagon, hayCover, hedgeArch, highHedge, hornArch, millWheel, ogreTable, osierRack, pennyHand, quayWall, rosettePost, strawEwe, topiary, treadCrane, tripleTree, wheelPost } from './downs.ts';
+import { blindLight, drownedWheel, facePost, greatBell, lanternTree, openShelf, peatBank, reedBittern, reedStand, rootPlate, saltArch, shearLegs, sluice, stoppedWhirl, stringHouse, sunkCoach, sunkHouse, wreckProw } from './fens.ts';
 import { appleHeap, appleLadder, beeBole, ciderPress, hiveGate, husbandPost, lavender, longTable, motherHive, skep } from './vale/folkways.ts';
 import { bramble, duckboard, dugPit, fallenOak, foldWall, hungFlock, queueRail, skullGate, sowNest, stoneShepherd, titheDesk, titheHeap, titheScale, wallow } from './vale/leftovers.ts';
 import { boarded, handMark } from './marks.ts';
@@ -40,6 +41,10 @@ import type { DressKind } from './biomes/types.ts';
 import { FIND_KIT } from '../continent/finds/models/index.ts';
 import { PLACE_KIT } from './places/index.ts';
 import { HOST_KIT } from './host/index.ts';
+import { eyes, hasEyes } from './eyes.ts';
+import { highHouse, highOf, laneArch } from './town/high.ts';
+import { byre, gableHouse, titheBarn, tolbooth } from './town/houses.ts';
+import { BITS, BIT_LOOKS, townBit, type BitKind } from './town/bits.ts';
 
 /** Column of smoke or steam a structure gives off: local position, puff size, how dark. */
 export interface Plume { at: V3; size: number; soot: number; /** Column height factor; siege fires are seen across the map. */ tall?: number }
@@ -52,7 +57,7 @@ export interface KitEntry {
 }
 
 /** Things only the client distinguishes: a watchtower held by the enemy is not the same tower. */
-export type KitId = StructureKind | 'fresh_grave' | /** On doors and walls, laid flat against them. */ 'boarded' | 'hand_mark' | 'shields' | 'drowned_nave' | /** Houses one can walk into, and what is in them (vale/rooms.ts). */ OpenKitId | PackId | 'ash_tower' | 'bush' | ScatterKind | DressKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | CityKitId;
+export type KitId = StructureKind | 'fresh_grave' | /** On doors and walls, laid flat against them. */ 'boarded' | 'hand_mark' | 'shields' | 'drowned_nave' | /** Houses one can walk into, and what is in them (vale/rooms.ts). */ OpenKitId | PackId | 'ash_tower' | 'bush' | ScatterKind | DressKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | CityKitId | /** Everything small in a town, in one box (town/bits.ts). */ 'town_bits';
 export type OpenKitId = /** Hung up, never in anybody's way. */ 'bunting' | 'washing' | 'tree_lights' | 'shop_sign' | 'ivy' | 'planter' | 'rosette' | 'thorn_hall' | 'red_tower' | 'thorn_hall_in' | 'stook' | 'crop_row' | 'grain' | 'gallery_frame' | 'rails' | 'gallery_vault' | 'cottage_open' | 'cottage_room' | 'inn_open' | 'inn_room' | 'barn_open' | 'barn_room' | 'mill' | 'mill_room' | 'lodge_open' | 'lodge_room' | 'crypt_open' | 'crypt_room' | 'chapel_open' | 'chapel_room' | 'longhouse_open' | 'longhouse_room' | 'mage_base' | 'mage_top' | 'mage_room' | `${Shut}_open` | `${Shut}_room`;
 /** Houses of a town, which one can walk into wherever they stand. */
 type Shut = 'townhouse' | 'fine_house' | 'smithy' | 'store' | 'armory' | 'guildhall' | 'storehouse' | 'warehouse' | 'stables' | 'watch_house' | 'harbour_house';
@@ -76,6 +81,7 @@ const VALE_KIT: Readonly<Record<ValeStructureKind, KitEntry>> = {
   cut_face: many(3, cutFace), crib_wall: many(3, cribWall), pit_gate: one(pitGate), stone_sled: many(2, stoneSled), web_veil: many(2, (v, d) => webVeil(v + 1, d)), web_gate: one((_v, d) => webVeil(0, d)), silk_shroud: many(3, silkShroud), red_thread: many(2, redThread), ferry_post: one(ferryPost), hull_house: one(hullHouse, smoke(0.72, 3.5, -0.9, 0.45, 0.2)), candle_boats: one(candleBoats), driftwood: many(3, driftwood),
   high_hedge: many(3, highHedge), hedge_arch: one(hedgeArch), topiary: many(3, topiary), barge: many(3, barge), mill_wheel: one(millWheel), grand_stand: one(grandStand), rosette_post: many(3, rosettePost), basket_heap: many(3, basketHeap), osier_rack: many(2, osierRack), horn_arch: one(hornArch), straw_ewe: many(2, strawEwe), tor_stack: many(2, greatTor), ogre_table: one(ogreTable),
   quay_wall: many(3, quayWall), aunt_stone: many(6, auntStone), triple_tree: one(tripleTree), wheel_post: many(2, wheelPost), penny_hand: one(pennyHand), hay_cover: many(2, hayCover), harvest_wagon: one(harvestWagon), tread_crane: one(treadCrane),
+  wreck_prow: many(2, wreckProw), reed_stand: many(3, reedStand), reed_bittern: one(reedBittern), lantern_tree: one(lanternTree), peat_bank: many(3, peatBank), blind_light: one(blindLight), great_bell: one(greatBell), shear_legs: one(shearLegs), sunk_coach: one(sunkCoach), face_post: many(6, facePost), salt_arch: many(3, saltArch), root_plate: one(rootPlate), string_house: many(3, stringHouse), sunk_house: many(2, sunkHouse), open_shelf: many(4, openShelf), drowned_wheel: one(drownedWheel), sluice: many(2, sluice), stopped_whirl: one(stoppedWhirl),
   outlook: one(outlook), sash_mast: one(sashMast), door_wall: many(3, doorWall), carpet_roof: one(carpetRoof), old_stone: many(4, menhir), barrow_door: one(barrowDoor), grave_light: many(2, graveLight), shield_rail: many(3, shieldRail), war_table: one(warTable), watch_kettle: one(watchKettle, smoke(0, 1.5, 0, 0.2, 0.05)), boardwalk: many(2, boardwalk), lake_gate: one(lakeGate), drying_sail: many(3, dryingSail), stone_bridge: one(stoneBridge), plank_bridge: many(2, plankBridge), spring_head: one(springHead), broad_step: many(3, broadStep), log_step: many(2, logStep), skull_gate: one(skullGate),
   straw_king: one(strawKing), drowned_spire: one(drownedSpire), faceless_lord: one(facelessLord), watch_beacon: one(watchBeacon, smoke(0, 14.2, 0, 1.5, 0.5)), thorn_arch: many(2, thornArch),
   tavern_table: many(2, tavernTable), tree_ring: one(treeRing), stair_tower: one(stairTower), oak_stair: one(oakStair), cut_stones: many(3, cutStones), burnt_frame: many(3, burntFrame), chimney_stack: many(3, chimneyStack), silk_tree: one(silkTree), inn: one(inn, smoke(4.6, 10.2, -2.05, 0.6, 0.3)), store: one(store, smoke(-3.1, 8.2, -1.3, 0.5, 0.25)), armory: one(armory, smoke(-2.6, 7.3, -1.4, 0.6, 0.7)), mage_tower: one(mageTower), fountain: one(fountain),
@@ -122,6 +128,8 @@ const BUSHES: readonly Leaves[] = [BEECH, RUSSET, HEMLOCK, ['#4c3a47', '#725868'
 const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
   // What grows on the continent, and the small things that lie about there.
   ...GROWTH_KIT, ...DRESS_KIT, ...PLACE_KIT, ...HOST_KIT, ...FIND_KIT,
+  ...(Object.fromEntries((Object.keys(BITS) as BitKind[]).map((k) => [k, many(BITS[k][0], BITS[k][1])])) as Record<BitKind, KitEntry>), town_bits: many(BIT_LOOKS, townBit),
+  gable_house: many(8, gableHouse, (v) => smoke(v % 2 ? -1.5 : 1.5, (v % 3 === 1 ? 7.1 : 4.7) + 3.7, -2.2, 0.5, 0.25)), byre: many(3, byre), tithe_barn: one(titheBarn), tolbooth: one(tolbooth), high_house: many(8, highHouse, (v) => smoke(v % 2 ? -1.55 : 1.55, highOf(v) + 4.7 + (v % 3) * 0.3, -1.9, 0.5, 0.3)), lane_arch: many(3, laneArch),
   ...VALE_KIT, ...OPEN_KIT, ...PACK_KIT, fresh_grave: many(3, freshGrave), boarded: many(2, boarded), hand_mark: many(3, handMark), shields: many(3, shields), drowned_nave: one(drownedNave),
   waystone: one(waystone), campfire: one(campfire, smoke(0, 1.5, 0, 0.13, 0.2)), tent: many(3, campTent),
   cottage: many(3, cottage, (v) => smoke(v === 1 ? -2.1 : 2.1, 5.6, -0.9)), longhouse: many(2, longhouse, () => smoke(2.2, 7.3, 0, 0.6)), storehouse: one(storehouse),
@@ -165,12 +173,13 @@ function planted(id: string, v: number, p: Prop, near: boolean): Prop {
   const foot = rooted(r), up = p.map((q) => part(q.poly, { ...q.paint, foot: q.paint.foot ?? foot })), needles = EARTHY[id];
   return near && needles !== undefined ? [...up, ...earth(r * 1.05, Array.from({ length: 6 }, (_, i): [number, number] => [i * 1.05 + ((v * 7 + i * 5) % 6) * 0.08, 1]), needles, 0.6)] : up;
 }
+const seeing = (id: string, p: Prop, d: Detail): Prop => (hasEyes(id) ? [...p, ...eyes(id, p, d)] : p);
 /** What is seen close by is built finely; its silhouette is not. */
-const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => planted(id, v, d === 0 && !plain ? settled(id, v, finely('near', () => e.build(v, d))) : e.build(v, d), d === 0 && !plain) }])) as unknown as Record<KitId, KitEntry>;
+const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => planted(id, v, d === 0 && !plain ? settled(id, v, finely('near', () => seeing(id, e.build(v, d), d))) : seeing(id, e.build(v, d), d), d === 0 && !plain) }])) as unknown as Record<KitId, KitEntry>;
 export const KIT: Readonly<Record<KitId, KitEntry>> = twice({ ...BASE, ...cityKit(BASE) });
 
 /** Kinds that never stand on the old frontier. */
-const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), ...(Object.keys(OPEN_KIT) as KitId[]), ...(Object.keys(PACK_KIT) as KitId[]), 'fresh_grave', 'shields', 'drowned_nave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', ...(Object.keys(DRESS_KIT) as KitId[]), ...(Object.keys(PLACE_KIT) as KitId[]), ...(Object.keys(HOST_KIT) as KitId[]), ...(Object.keys(FIND_KIT) as KitId[])]);
+const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), ...(Object.keys(OPEN_KIT) as KitId[]), ...(Object.keys(PACK_KIT) as KitId[]), 'fresh_grave', 'shields', 'drowned_nave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', ...(Object.keys(DRESS_KIT) as KitId[]), ...(Object.keys(PLACE_KIT) as KitId[]), ...(Object.keys(HOST_KIT) as KitId[]), ...(Object.keys(FIND_KIT) as KitId[]), ...(Object.keys(BITS) as KitId[]), 'town_bits', 'gable_house', 'high_house', 'byre', 'tithe_barn', 'tolbooth', 'lane_arch']);
 /** Everything the frontier may need, wrecks aside. Briarvale names its own kinds. */
 export const FRONTIER_KINDS: readonly KitId[] = (Object.keys(BASE) as KitId[]).filter((k) => !VALE_ONLY.has(k) && !isGrowth(k));
 

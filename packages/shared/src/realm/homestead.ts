@@ -7,6 +7,7 @@ import { hashString, mulberry32, type Rng } from '../rng.ts';
 import { plateOf } from '../sense/tidy.ts';
 import { holdOn } from '../war/defs.ts';
 import { sizeOf } from './boxes.ts';
+import { tilledIn } from './builtTown.ts';
 import { dry, unevenness, type Spot } from './ground.ts';
 import { homesOf, type Homes } from './grounds.ts';
 import type { Clearing, Place, Planted, RealmSpawn } from './plan.ts';
@@ -111,10 +112,11 @@ function roomFor(o: Between): Book {
   const add = (s: Structure): void => { const p = plateOf(s); into(plates, p.cx, p.cz, p.r + 5, p); }, disc = (x: number, z: number, r: number): void => { into(discs, x, z, r + 6, { x, z, r }); };
   o.standing.forEach(add); for (const t of o.planted) disc(t.x, t.z, growthDef(t.kind).r * t.s + 0.3); for (const f of o.feet) disc(f.x, f.z, 1.3); for (const h of o.hearts) disc(h.x, h.z, 7); for (const s of o.spawns) for (const q of s.route ?? [s]) disc(q.x, q.z, 1.6);
   const hubs = [...o.places.values()].flatMap((p) => (p.hub ? [{ ...p.hub.square, r: p.hub.r + 9 }] : []));
+  const tilled = tilledIn([...o.places.values()].flatMap((p) => (p.hub ? [p.hub] : [])));
   let row: StructureKind | null = null;
   const inside = (x: number, z: number, spare: number, over?: Structure): boolean => (plates.get(key(Math.floor(x / G), Math.floor(z / G))) ?? []).some((p) => { if (p.s === over || p.s.kind === row) return false; const dx = x - p.cx, dz = z - p.cz; return Math.abs(dx * p.c - dz * p.n) < p.hx + spare && Math.abs(dx * p.n + dz * p.c) < p.hz + spare; });
   const open = (x: number, z: number, r: number, road: number, over?: Structure): boolean => !inside(x, z, r, over) && !(discs.get(key(Math.floor(x / G), Math.floor(z / G))) ?? []).some((d) => (d.x - x) ** 2 + (d.z - z) ** 2 < (d.r + r) ** 2) && contRoadDistance(x, z) >= road && toLines(o.ways, x, z, 8) >= r * 0.5 + 1.7 && toLines(o.lanes, x, z, 8) >= r * 0.5 + 2.6
-    && dry(x, z) && regionAt(x, z) === o.region && !holdOn(x, z, 14) && !hubs.some((h) => Math.hypot(h.x - x, h.z - z) < h.r) && !o.bare.some((b) => (b.x - x) ** 2 + (b.z - z) ** 2 < b.r * b.r) && findsNear(x, z, 9 + r).every((f) => f.kind === 'heart');
+    && dry(x, z) && regionAt(x, z) === o.region && !holdOn(x, z, 14) && !hubs.some((h) => Math.hypot(h.x - x, h.z - z) < h.r) && !tilled(x, z, r) && !o.bare.some((b) => (b.x - x) ** 2 + (b.z - z) ** 2 < b.r * b.r) && findsNear(x, z, 9 + r).every((f) => f.kind === 'heart');
   return {
     inside, open, add, tree: (x, z, r) => disc(x, z, r + 0.3), path: (x, z) => disc(x, z, 0.9),
     free(s, gap, over) {
