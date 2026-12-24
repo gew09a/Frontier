@@ -6,7 +6,7 @@ import { FIND_KINDS } from '../finds/kinds.ts';
 import type { ScatterProp, Structure } from '../frontier/layout.ts';
 import { hashString } from '../rng.ts';
 import type { PersonId } from '../vale/people.ts';
-import type { Pack } from './author.ts';
+import type { Pack, RegionContent } from './author.ts';
 import { BOOKS } from './books.ts';
 import { dry, fits, landKey, surveyOf, type Spot } from './ground.ts';
 import type { Door } from './hubs.ts';
@@ -132,6 +132,8 @@ export function levelAt(plan: RegionPlan, area: Place | null, x: number, z: numb
   return band ? Math.min(band[1], band[0] + Math.floor(Math.max(0, Math.min(0.999, deep * 1.15 + (roll - 0.5) * 0.5)) * (band[1] - band[0] + 1))) : wildLevelOf(plan, x, z, roll);
 }
 
+/** A share of peaceful ones, and what a country adds to it. */
+export const calmer = (book: RegionContent, share: number): number => share + (1 - share) * ((book.draft.wild.calm ?? 0) / 100);
 interface Standing extends Spot { mild: boolean; who: Pack; level: number; roam: number; area: Place | null; region: RegionId }
 /** Whether anybody stands at this spot, and who. Asks only about the spot itself, so a neighbour can ask as well. */
 function whoAt(gx: number, gz: number): Standing | null {
@@ -151,7 +153,7 @@ function whoAt(gx: number, gz: number): Standing | null {
   const level = levelAt(plan, area, p.x, p.z, luck(gx, gz, 5), who.levels);
   // Nobody is met before their time: a kind that begins at level nine is never eight.
   // Whoever only wants to pass is chased by those who live off others, and by packs of them: hardly by a ram, and by every second loner.
-  const mild = luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : who.who.length === 1 ? 0.55 : 0.27);
+  const mild = luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : calmer(plan.book, who.who.length === 1 ? 0.55 : 0.27));
   return { ...p, mild, who, level: Math.max(level, ...who.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
 }
 /** Two groups closer than this would become one fight. */

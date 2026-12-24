@@ -126,7 +126,7 @@ export const WILD: RegionDraft['wild'] = {
     { who: ['stray_squall'], share: 4 }, { who: ['crown_ram'], share: 3, levels: [42, 45] }, { who: ['summit_wolf', 'summit_wolf'], share: 3 }, { who: ['storm_crow'], share: 2 }, { who: ['cloud_moth'], share: 2 }, { who: ['scree_walker'], share: 2 },
     { who: ['roc_chick'], share: 1, levels: [43, 47] }, { who: ['unmilked'], share: 1, levels: [43, 47] },
   ],
-  every: 62,
+  every: 62, calm: 36,
   grounds: ['tor*7', 'cairns*6', 'wall_run*5', 'sheepfold*4', 'clan_camp*4', 'posts*3', 'broch*2', 'burnt_farm*2', 'battle*3', 'bone_field*2', 'travellers*2', 'beacon*2', 'toll'],
 };
 

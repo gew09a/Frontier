@@ -116,7 +116,7 @@ export const WILD: RegionDraft['wild'] = {
     { who: ['thin_traveller'], share: 4 }, { who: ['gloam_stalker'], share: 3 }, { who: ['gloam_stalker', 'gloam_stalker'], share: 1 }, { who: ['eyeless_boar'], share: 3, levels: [35, 38] }, { who: ['grey_hart'], share: 2 },
     { who: ['soot_moth'], share: 2, levels: [35, 38] }, { who: ['blind_adder'], share: 2, levels: [37, 41] }, { who: ['white_bats'], share: 1, levels: [37, 41] }, { who: ['burnt_out'], share: 1, levels: [38, 41] }, { who: ['snuffer', 'snuffer'], share: 1 },
   ],
-  every: 60,
+  every: 60, calm: 46,
   grounds: ['lamp_row*5', 'burnt_hamlet*4', 'burnt_farm*3', 'dead_wood*4', 'chapel_ruin*2', 'burial*3', 'paupers*2', 'posts*2', 'battle*3', 'wall_run*4', 'waiting_rows*2', 'windfall*2', 'hamlet'],
 };
 

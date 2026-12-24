@@ -217,7 +217,7 @@ export interface RegionDraft {
   hubs: Readonly<Record<string, HubDraft>>;
   areas: Readonly<Record<string, AreaDraft>>;
   /** Between the areas. Level and number follow from what lies near. */
-  wild: { packs: readonly PackDraft[]; every?: number; /** What stands between the places, thinly: most of it in sight of a road. */ grounds?: readonly GroundWish[] };
+  wild: { packs: readonly PackDraft[]; every?: number; /** So many of a hundred packs that would attack let people pass instead, on top of those that do so everywhere. */ calm?: number; /** What stands between the places, thinly: most of it in sight of a road. */ grounds?: readonly GroundWish[] };
   camps?: readonly CampDraft[];
   named?: readonly NamedDraft[];
   patrols?: readonly PatrolDraft[];

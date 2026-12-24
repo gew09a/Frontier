@@ -12,6 +12,7 @@ import type { Piece, Want } from './draft.ts';
 import { dry, fits, surveyOf, unevenness, wants, type Spot } from './ground.ts';
 import { GROUNDS, homesOf, wished, type Ground, type GroundName } from './grounds.ts';
 import { growPlaces } from './grow.ts';
+import { calmer } from './cell.ts';
 import { grazes } from './open.ts';
 import { edgeAt, reachIn, type Outline } from './outline.ts';
 import type { Clearing, Place, RealmSpawn } from './plan.ts';
@@ -131,7 +132,7 @@ export function fill(o: Site): void {
       if (!luck || rng() < 0.2 || !steady(p.x, p.z) || !o.freeOfWalls(p.x, p.z, 1.4) || !outOfTown(p.x, p.z, 14) || holdOn(p.x, p.z, 26) || findsNear(p.x, p.z, 34).length > 0 || spawns.some((s) => (s.x - p.x) ** 2 + (s.z - p.z) ** 2 < 22 ** 2) || o.people.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 28)) continue;
       let roll = rng() * luck; const pack = packs.find((k) => (roll -= k.share) <= 0) ?? packs[0]!;
       const who = pack.who.slice(0, 3);
-      o.stand(who, p, Math.max(o.levelIn(area!, pack.levels, rng), ...who.map((e) => ENEMIES[e]?.level ?? 0)), area as PlaceId, rng, rng() < (who.every(grazes) ? 0.85 : who.length === 1 ? 0.5 : 0.25));
+      o.stand(who, p, Math.max(o.levelIn(area!, pack.levels, rng), ...who.map((e) => ENEMIES[e]?.level ?? 0)), area as PlaceId, rng, rng() < (who.every(grazes) ? 0.85 : calmer(book, who.length === 1 ? 0.5 : 0.25)));
       room.add({ x: p.x, z: p.z, r: 8 });
     }
     return { ...middle, name, gates: (g.gates ?? [[0, 0]]).map(([x, z]) => at(x, z)), done: onRoad };
