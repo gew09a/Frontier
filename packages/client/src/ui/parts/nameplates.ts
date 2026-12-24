@@ -44,6 +44,7 @@ interface Plate extends PlateBox {
   con(v: string): void;
   target(v: boolean): void;
   hover(v: boolean): void;
+  speaks(v: boolean): void;
   slim(v: boolean): void;
   /** In front of the boss: a bar without a name, seen through. */
   over(v: boolean): void;
@@ -68,6 +69,8 @@ interface Plate extends PlateBox {
 /** Plates whose name would end up behind what hangs from the top while a boss is there. Measured at the plate's foot, 40 px below its name. */
 const BAR_Y = 268, BAR_X = 300;
 
+/** Those whose name says nothing about them: only on whoever one stands before. */
+const ANYBODY: ReadonlySet<string> = new Set(['Villager', 'Child', 'Town Guard']);
 /** `framed`: whoever has a bar of his own across the top, -1 for nobody. */
 export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tracking, framed: () => number, sight: (e: ClientEntity) => boolean = () => true): Part {
   const { state } = ui.g;
@@ -113,7 +116,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
       place: placeOf(el), alpha: styleOf(el, 'opacity'),
       name: textOf(name), level: numberOf(level, String), hpText: numberOf(hpText, amount), gauge, cast,
       kind: oneOf(el, 'np--'), rank: oneOf(el, 'rank-'), aggro: oneOf(el, 'aggro-'), con: oneOf(level, 'con-'),
-      target: flagOf(el, 'is-target'), hover: flagOf(el, 'is-hover'), slim: flagOf(el, 'is-slim'), over: flagOf(el, 'is-over'), bare: flagOf(el, 'is-bare'), mute: flagOf(el, 'is-mute'), loot: flagOf(el, 'is-loot'),
+      target: flagOf(el, 'is-target'), hover: flagOf(el, 'is-hover'), speaks: flagOf(el, 'is-speaking'), slim: flagOf(el, 'is-slim'), over: flagOf(el, 'is-over'), bare: flagOf(el, 'is-bare'), mute: flagOf(el, 'is-mute'), loot: flagOf(el, 'is-loot'),
       sign(v) { if (v === signed) return; signed = v; sign.className = v ? `np__sign is-${v} ${iconClass('mk', v)}` : 'np__sign ic'; },
       trade(v) { if (v === traded) return; traded = v; boardShown(v !== ''); if (v) wares.className = v in VENDORS ? shopIcon(v as VendorId) : iconClass('sv', v); },
       title(v) { titleText(v); titleShown(v !== ''); },
@@ -201,11 +204,14 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     p.trade(who && !sign ? tradeOf(p, e) : '');
     p.want(!dead && e.hostile && tracking.wants(e));
     // Names of bystanders would bury a town; the ones worth talking to are marked.
-    const mute = e.kind === 'npc' && !isTarget && !isHover && (e.def === 'elder' ? dist > 26 : who ? dist > 15 : e.meta.use === 'talk' ? e.id !== state.interactId : dist > 24) || e.kind === 'object' && dist > 14;
+    const mute = e.kind === 'npc' && !isTarget && !isHover && (e.def === 'elder' ? dist > 26 : who ? dist > 15 : e.meta.use === 'talk' || ANYBODY.has(e.name) ? e.id !== state.interactId : dist > 24) || e.kind === 'object' && dist > 14;
     p.mute(mute);
     if (!who && typeof e.meta.find === 'string') p.title(!mute && typeof e.meta.title === 'string' ? e.meta.title : ''); else p.title(who && !mute && !dead ? (typeof e.meta.title === 'string' ? e.meta.title : who.title) : '');
-    p.speech.shown(p.speech.until > now);
-    p.pinned = isTarget;
+    // Whoever is saying something stays right above his own head; the others make way for him.
+    const speaks = p.speech.until > now;
+    p.speech.shown(speaks);
+    p.speaks(speaks);
+    p.pinned = isTarget || speaks;
     const big = e.kind === 'enemy' ? rankOf(e) : 'normal';
     const small = p.isSmall;
     p.w = isTarget ? 182 : small ? 118 : big === 'normal' ? 142 : 166;

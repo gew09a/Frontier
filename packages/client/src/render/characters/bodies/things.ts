@@ -201,6 +201,31 @@ export const practiceDummy: CharacterDefinition = {
   },
 };
 
+/** The hen's bones, half as big again, and a neck she looks down along. */
+const G = 1.5, GOOSE: RigSpec = {
+  ...HEN, ...Object.fromEntries((['hipY', 'hipW', 'thigh', 'shin', 'ankle', 'toe', 'heel', 'spineY', 'chestY', 'neckY', 'neckZ', 'shoulderX', 'shoulderY', 'upperArm', 'foreArm'] as const).map((k) => [k, (HEN[k] as number) * G])),
+  extras: (HEN.extras ?? []).filter((e) => e.name !== 'comb').map((e): ExtraBone => ({ ...e, pos: e.name === 'jaw' ? [0, 1.46, 0.5] : [e.pos[0] * G, e.pos[1] * G, e.pos[2] * G] })),
+};
+/** The one prisoner of Wethercross. She has the better bed. */
+export const goose: CharacterDefinition = {
+  rig: GOOSE, anim: { ...henAnims, idle: { breath: 1.1, rate: 3, sway: 2 } }, rim: '#fff6e0', rimStrength: 1.1, height: 1.55, radius: 0.5, muzzle: { bone: 'head', at: [0, 0, 0.16] }, glows: [],
+  build(b) {
+    const white: Paint = { c: (f) => (f.ny < -0.35 ? '#a9a69c' : f.g % 6 === 0 ? '#d7d5cb' : '#f3f0e6'), v: 0.06, top: 0.1 }, grey: Paint = { c: (f) => (f.g % 3 === 0 ? '#8d8a86' : '#a5a29b'), v: 0.1, top: 0.1 }, orange: Paint = { c: '#e8892c', v: 0.05 };
+    // Built like a boat, and carried like one.
+    b.part('chest', xf(loft([{ y: -0.5, rx: 0.05, rz: 0.06, z: -0.12 }, { y: -0.3, rx: 0.17, rz: 0.17, z: -0.06 }, { y: 0.02, rx: 0.25, rz: 0.25 }, { y: 0.24, rx: 0.19, rz: 0.22, z: 0.02 }, { y: 0.36, rx: 0.08, rz: 0.1, z: 0.05 }], { n: 10 }), { r: [Math.PI / 2, 0, 0], p: [0, 0.05, 0] }), white);
+    b.part('chest', join(...[-0.4, -0.13, 0.13, 0.4].map((a) => xf(loft([{ y: 0, rx: 0.04, rz: 0.016 }, { y: 0.18, rx: 0.06, rz: 0.016 }, { y: 0.27, rx: 0.02, rz: 0.01 }], { n: 5 }), { r: [-1.2, 0, a], p: [a * 0.08, 0.13, -0.42] }))), white);
+    b.part('head', tube([[0, -0.16, -0.05], [0, 0.08, 0.06], [0, 0.34, 0.03], [0, 0.58, 0.06], [0, 0.7, 0.12]], [0.12, 0.085, 0.062, 0.06, 0.05], 8), white);
+    b.part('head', xf(rock(mulberry32(4), 0.1, { detail: 1, cuts: 0, rough: 0.03, squash: [0.85, 0.85, 1.25] }), { p: [0, 0.73, 0.16] }), white);
+    b.part('head', horn([[0, 0.735, 0.24], [0, 0.72, 0.34], [0, 0.69, 0.42]], 0.052, 6), orange); b.part('jaw', horn([[0, 0, 0], [0, -0.012, 0.09], [0, -0.03, 0.15]], 0.032, 5), { c: '#c96f1e', v: 0.05 });
+    for (const s of [-1, 1]) { b.part('head', xf(block(0.014, 0.034, 0.034), { p: [s * 0.083, 0.755, 0.2] }), { c: '#1d1719', v: 0, line: 0 }); b.part('head', xf(block(0.01, 0.012, 0.012), { p: [s * 0.091, 0.763, 0.208] }), { c: '#ffe2a8', glow: 0.8, v: 0, line: 0 }); }
+    b.sides((s, n) => {
+      b.part(`wing${n}`, xf(loft([{ y: -0.36, rx: 0.016, rz: 0.05, z: -0.26 }, { y: -0.16, rx: 0.045, rz: 0.16, z: -0.14 }, { y: 0.05, rx: 0.05, rz: 0.15 }, { y: 0.13, rx: 0.016, rz: 0.05 }], { n: 7 }), { r: [0.6, 0, s * 0.12] }), grey);
+      b.part(`leg${n}`, loft([{ y: -0.15, r: 0.036 }, { y: 0.05, r: 0.08 }], { n: 6 }), white); b.part(`shin${n}`, tube([[0, 0, 0], [0, -0.195, 0]], [0.024, 0.022], 6), orange);
+      b.part(`foot${n}`, join(xf(block(0.13, 0.016, 0.16, { bev: 0.006 }), { p: [0, -0.06, 0.07] }), ...[-0.5, 0, 0.5].map((a) => tube([[0, -0.02, 0], [Math.sin(a) * 0.15, -0.062, Math.cos(a) * 0.17]], [0.02, 0.009], 4))), orange);
+    });
+  },
+};
+
 /** What a spark makes of dry heather: a ring of black, and three tongues that lean on each other. Gone at a blow, and it smokes about it. `big`: the one nobody came to in time. */
 const heathFire = (big: number): CharacterDefinition => ({
   ...still([

@@ -12,10 +12,10 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Speak with Maud Tansley')],
   },
   headcount: {
-    level: 8, name: 'Nine Hundred Short', giver: 'maud', after: ['arrivals'],
-    text: 'Every fold on the Sheepwalks has a post. One notch in, one notch out. I\'m nine hundred short.\n\nGo and read me six of them. I\'d send my clerk, but I did send my clerk.',
-    calls: 'South of High Fold, on the grass! Look for hurdles and no sheep!',
-    wait: 'Back up to High Fold, and south of it on the grass. Look for hurdles and no sheep.',
+    level: 8, name: 'Nine Hundred Short', giver: 'noakes', ender: 'maud', after: ['to_the_fold'],
+    text: 'There\'s a post at every fold. One notch in, one notch out. Maud\'s nine hundred short, and she wants them read.\n\nSix of them, for her. She\'d have sent her clerk. She did send her clerk.',
+    calls: 'Look for hurdles and no sheep! And mind, the grass has teeth in it!',
+    wait: 'South of here, on the grass. Look for hurdles and no sheep.',
     done: 'Forty in, eleven out. Sixty in, none. And here somebody\'s started a notch and stopped halfway.\n\nThat was his knife. Take something from the chest. I bought it for him to grow into.',
     goals: [use('tally_stick', 6, 'Tally posts read', 'sheepwalks')], pay: { gear: ['chest', 'legs'] },
   },
@@ -70,7 +70,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Speak with Joan Keel')],
   },
   wrong_way: {
-    level: 10, name: 'Digging the Wrong Way', giver: 'crouch', after: ['headcount'],
+    level: 11, name: 'Digging the Wrong Way', giver: 'crouch', after: ['headcount'], minLevel: 11,
     text: 'When a grave falls in I look where the soil\'s gone. It\'s gone sideways, toward Gallows Rise.\n\nAsk old Tully what\'s got fat. Then stand under the ropes, and come and tell me I\'m wrong.',
     calls: 'I put my ear on the spade last night! There was chewing!',
     wait: 'I put my ear on the spade last night. There was chewing.',
@@ -102,7 +102,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Empty Bottle', 'Catching the last note', 'weak', 'osier_croaker', 4, 'Croakers bottled', 'osiers')], pay: { gear: ['weapon', 'offhand'], ilvl: 12 }, weight: 1.2,
   },
   wind_lesson: {
-    level: 10, name: 'An Hour Before You Meet It', giver: 'tam', classId: 'ranger', after: ['headcount'],
+    level: 10, name: 'An Hour Before You Meet It', giver: 'tam', classId: 'ranger', after: ['headcount'], minLevel: 10,
     text: 'Anybody can hit what they\'re looking at. I want you to go and be looked at.\n\nThe bank above the Millrace, the top of Gallows Rise, the old hurdle on the Sheepwalks.',
     calls: 'Don\'t shoot it! Tell me which way the wind was!',
     wait: 'If you didn\'t see anything, go back. There was something.',

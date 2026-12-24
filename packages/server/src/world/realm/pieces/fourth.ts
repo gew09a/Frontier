@@ -66,7 +66,7 @@ export const FOURTH: Piece = {
     body.spd = 0;
     if (run.step === 0) {
       if (drawn > 0 && cart.s > BAR) roll(-DRAWN * 0.1);
-      if (age > 6000 && run.done === 0) { run.done = 1; calls(zone, KEEPER, 'That\'s a stone on it. That\'s ... that\'s MINE. That\'s the FOURTH one!'); run.text = 'They have the fourth milestone. Stop the cart'; }
+      if (age > 6000 && run.done === 0) { run.done = 1; calls(zone, KEEPER, 'That\'s a stone on it. That\'s MINE! That\'s the FOURTH one!'); run.text = 'They have the fourth milestone. Stop the cart'; }
       if (cart.s <= BAR + 0.5 && run.text !== 'They are putting up the toll') { run.text = 'They are putting up the toll'; const e = foes[0]; if (e) says(zone, e, 'Here\'ll do. Penny a head, penny a leg.'); for (const f of foes) { f.march = null; f.home.x = f.move.x; f.home.z = f.move.z; if (f.threat.entries.size === 0) requestState(f, 'idle'); } }
       if (foes.length === 0) { run.done = 0; run.of = 10; next(zone, run, 'Put your back into it: to the milestone'); calls(zone, KEEPER, 'Don\'t just stand there! Bring it here!'); }
       return zone.now - run.began > MOST_MS ? 'bad' : null;

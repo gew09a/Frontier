@@ -88,10 +88,10 @@ describe('the town', () => {
 });
 
 describe('Larkwell from door to door', () => {
-  const { inn, homes } = indoors();
-  it('has seats at the inn and a place in every cottage', () => { expect(inn.length).toBeGreaterThan(5); expect(homes.length).toBeGreaterThan(10); });
+  const { inn, work, homes } = indoors();
+  it('has seats at the inn, work in the workshops and a place in every house', () => { expect(inn.length).toBeGreaterThan(5); expect(work.length).toBeGreaterThan(9); expect(work.some((q) => q.doing === 'hammer')).toBe(true); expect(homes.length).toBeGreaterThan(20); });
   it('has a way to every place people go to', () => {
-    for (const q of [...ERRANDS, ...inn, ...homes]) {
+    for (const q of [...ERRANDS, ...inn, ...work, ...homes]) {
       const to = q.via?.[0] ?? q; let x = TOWN.x + 3, z = TOWN.z + 5;
       for (let i = 0; i < 3000 && Math.hypot(to.x - x, to.z - z) > 0.3; i++) { const s = nextStep(x, z, to.x, to.z); if (!s) break; const d = Math.hypot(s.x - x, s.z - z) || 1, k = Math.min(1, 0.08 / d); x += (s.x - x) * k; z += (s.z - z) * k; }
       expect(Math.hypot(to.x - x, to.z - z), `${q.doing} at ${(q.x - TOWN.x).toFixed(0)}, ${(q.z - TOWN.z).toFixed(0)}`).toBeLessThan(0.5);

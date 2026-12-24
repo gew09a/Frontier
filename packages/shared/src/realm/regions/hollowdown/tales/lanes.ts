@@ -16,7 +16,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
     goals: [find('view_1', 'The seat with the view'), find('spring_1', 'The good water'), find('wagon_1', 'The wagon somebody left'), find('bones_1', 'Something very big')], pay: { gear: ['feet', 'back', 'waist'] },
   },
   round: {
-    level: 11, name: 'Once a Month, on Foot', giver: 'penn', after: ['tollgate'], minLevel: 9, weight: 1.5,
+    level: 11, name: 'Once a Month, on Foot', giver: 'penn', after: ['tollgate'], minLevel: 10, weight: 1.5,
     text: '"The Constable shall walk it once a month." The seat on the rise, the alarm bell, the big nest. But then there\'s nobody at the gate.\n\nWould you? And ask the drover. They see things.',
     calls: 'See if the bell\'s still got its sock on!',
     wait: 'Aldwin\'s the one who rings it. He\'s seventy-three. You\'d think he\'d have got tired of it.',
