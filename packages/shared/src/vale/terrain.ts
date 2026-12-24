@@ -126,9 +126,10 @@ function curve(pts: readonly P[]): P[] {
 export interface ValeRoad { /** Half the width of the trodden ground. */ half: number; points: readonly P[] }
 const road = (half: number, ...p: [x: number, z: number, y: number][]): ValeRoad => ({ half, points: curve(p.map(([x, z, y]) => ({ x, z, y }))) });
 
+/** Where one of them goes over the Lark (BRIDGES) it runs straight for as long as the bridge is. */
 export const VALE_ROADS: readonly ValeRoad[] = [
   // North: out of the gate, through the cut between the ridges, and up the scarp to Northwatch.
-  road(2.6, [0, 108, 8], [0, 72, 8], [-6, 40, 6.5], [4, 5, 8], [-2, -35, 12], [10, -72, 20], [14, -98, 24]),
+  road(2.6, [0, 108, 8], [0, 72, 8], [-4.7, 58, 7.2], [-5.5, 50.4, 6.6], [-5.9, 41.6, 6.5], [-6.3, 32.8, 6.5], [-5.8, 26, 6.8], [4, 5, 8], [-2, -35, 12], [10, -72, 20], [14, -98, 24]),
   road(2.2, [14, -98, 24], [44, -122, 26.5], [70, -138, 28.8], [92, -137, 30], [99, -146, 31.4], [98, -160, 32]),
   // The castle road goes up in one long climb along the shoulder of the crag.
   road(2.0, [14, -98, 24], [-6, -138, 27], [-24, -172, 33], [-5, -192, 40], [-17, -206, 45.5], [-32, -216, 51], [-35.4, -228, 54], [-36, -243, 54]),
@@ -139,10 +140,10 @@ export const VALE_ROADS: readonly ValeRoad[] = [
   road(1.8, [-168, 58, 17], [-190, 0, 21], [-192, -48, 19], [-184, -84, 12], [-166, -106, 10], [-150, -114, 10.5]),
   // East: down to the lake and out through the hills.
   road(2.6, [12, 120, 8], [48, 120, 8], [92, 112, 9], [150, 102, 6], [208, 126, 8], [262, 138, 14], [318, 140, 17]),
-  road(2.0, [150, 102, 6], [164, 84, 3], [172, 68, 1.8]),
+  road(1.7, [150, 102, 6], [154.2, 96.9, 4.8], [158.6, 91.2, 3.95], [163, 85.5, 3.1], [172, 68, 1.8]),
   // The village street, along the water, both ways.
   road(1.6, [172, 68, 1.8], [171, 50, 1.9], [173, 34, 2.1], [175, 18, 2.6]),
-  road(1.5, [172, 68, 1.8], [178, 84, 1.8], [186, 104, 2.6], [200, 119, 6], [208, 126, 8]),
+  road(1.5, [172, 68, 1.8], [179, 85.6, 1.95], [181.7, 92.8, 2.0], [184.4, 100, 2.15], [187.4, 105.4, 2.7], [200, 119, 6], [208, 126, 8]),
   road(2.0, [92, 112, 9], [104, 152, 11], [114, 184, 13]),
   // Tracks: made by feet and by whatever people had to push. To the orchard, into Sowhollow, up to the hives, through the wood to the charcoal burners.
   road(1.2, [-112, 146, 5.5], [-90, 172, 6.2], [-76, 198, 7], [-52, 224, 8.5], [-22, 247, 11.5]),
@@ -150,7 +151,7 @@ export const VALE_ROADS: readonly ValeRoad[] = [
   // From tree to tree: through the orchard, over to the Old Oak, and back out where the trapper lives.
   road(1.1, [-22, 247, 11.5], [2, 251, 12.4], [22, 258, 12.6], [54, 254, 13], [92, 244, 14], [124, 240, 16], [143, 237, 17]),
   road(1.2, [114, 184, 13], [128, 204, 14.6], [136, 222, 16.2], [143, 237, 17]),
-  road(1.0, [143, 237, 17], [160, 254, 18.6], [176, 254, 20], [194, 244, 20.6], [204, 226, 20.4], [203, 206, 20], [192, 194, 20]),
+  road(1.0, [143, 237, 17], [148.4, 249.4, 18], [160, 255.4, 18.6], [176, 254, 20], [194, 244, 20.6], [204, 226, 20.4], [203, 206, 20], [192, 194, 20]),
   // Into the wood, as far as the hollow lets one.
   road(1.1, [-184, -84, 12], [-190, -110, 9.4], [-204, -136, 9.4], [-214, -152, 9.8]),
   road(1.1, [-150, 192, 5], [-149, 208, 5.4], [-174, 224, 6], [-204, 240, 6.6], [-215, 246, 4.8], [-226, 253, 3.4]),
@@ -198,6 +199,16 @@ export function valeRoadDistance(x: number, z: number): number {
   return best;
 }
 
+/** The nearest point of a road's middle, which way the road runs there, and half its width. Null: none within `reach` metres. */
+export function valeRoadLine(x: number, z: number, reach = 6): { x: number; z: number; yaw: number; half: number; d: number } | null {
+  let best: { x: number; z: number; yaw: number; half: number; d: number } | null = null;
+  for (const s of (buckets ??= sortedByPlace()).get(bucketKey(x, z)) ?? []) {
+    const dx = s.bx - s.ax, dz = s.bz - s.az, t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz))), px = s.ax + dx * t, pz = s.az + dz * t, d = Math.hypot(x - px, z - pz);
+    if (d <= reach && (best === null || d < best.d)) best = { x: px, z: pz, yaw: Math.atan2(dx, dz), half: s.half, d };
+  }
+  return best;
+}
+
 /** How high the roads run around a point: the nearest counts most, and where two meet they agree. Null: none near. */
 export function valeRoadLevel(x: number, z: number): number | null {
   let sum = 0, weight = 0;
@@ -210,25 +221,37 @@ export function valeRoadLevel(x: number, z: number): number | null {
   return weight > 0 ? sum / weight : null;
 }
 
+export const smooth = (a: number, b: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+
 // ── Water ───────────────────────────────────────────────────────────────────────
 
 /** Height of the lake's surface. */
 export const WATER_Y = 0;
 export const LAKE = { x: 232, z: 48, rx: 46, rz: 56 } as const;
+/** Where the water ends before Stillmere, from the north round to the south: the bay the hamlet was built on, with its docks in it and the Lark running into it. */
+const BAY: readonly (readonly [x: number, z: number])[] = [[188.4, 24], [187.4, 31], [185.4, 41], [184, 51], [183.6, 60], [184, 70], [183.8, 80], [186.4, 88], [190.6, 97], [196.4, 104], [206, 108.4], [218, 110.4]];
+/** The water's edge lies where lakeAt() says this. */
+const EDGE = 0.907;
+const bay = BAY.map(([x, z]) => ({ a: Math.atan2(x - LAKE.x, z - LAKE.z), w: Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) / EDGE }));
+/** How far the shore is pushed out in this direction before the hamlet, and how much that counts there: all of it in the bay, nothing a little beside it. */
+function inBay(a: number, wobble: number): number {
+  const first = bay[0]!, last = bay[bay.length - 1]!; if (a < first.a - 0.24 || a > last.a + 0.24) return wobble;
+  if (a <= first.a) return wobble + (first.w - wobble) * smooth(first.a - 0.24, first.a, a); if (a >= last.a) return wobble + (last.w - wobble) * (1 - smooth(last.a, last.a + 0.24, a));
+  let i = 1; while (bay[i]!.a < a) i++; const p = bay[i - 1]!, q = bay[i]!; return p.w + (q.w - p.w) * smooth(p.a, q.a, a);
+}
 /** 0 in the middle of the lake, 1 at its shore. The shore wobbles, so it reads as one. */
 export function lakeAt(x: number, z: number): number {
   const a = Math.atan2(x - LAKE.x, z - LAKE.z);
   // Coves and headlands everywhere but at the hamlet, where the docks have to reach the water.
   const wild = 1 - Math.exp(-(((a + 1.5) / 0.62) ** 2));
   const wobble = 1 + 0.07 * Math.sin(a * 3 + 1.1) + 0.05 * Math.sin(a * 5 - 0.6) + 0.03 * Math.sin(a * 9 + 2) + wild * (0.17 * Math.sin(a * 2 + 0.5) + 0.1 * Math.sin(a * 4 + 2.4));
-  return Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) / wobble;
+  return Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) / inBay(a, wobble);
 }
 /** Beyond this it is too deep to wade. Closed off by colliders tagged 'deepwater', which show as nothing but water. */
 export const DEEP = 0.8;
 
 // ── Shapes other parts of the vale are cut to ───────────────────────────────────
 
-export const smooth = (a: number, b: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** The floor of the quarry: they followed the good stone wherever it went. The road comes down from the east. */
 const QUARRY_FLOOR: Outline = [[27, 3], [29, 22], [21, 33], [18, 49], [3, 56], [-14, 47], [-18, 31], [-31, 17], [-34, -6], [-24, -23], [-28, -38], [-13, -51], [4, -47], [10, -32], [24, -21], [31, -9]];
