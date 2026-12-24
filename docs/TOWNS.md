@@ -81,6 +81,8 @@ The same rules where ground is dearest of all, so that even the air over the str
 - Streets and plots are laid out once for the largest size a place may ever reach (`most`), and every plot and every street knows the
   stage at which it comes (`from`). So a town of stage 5 contains the village it was: the lanes stay where they were, and nothing
   that somebody has built is ever moved.
+- A town that becomes a city builds upwards: on the same plot, with its front where it was, a house of three storeys takes the place of
+  the old one, here and there one at a time. A plot may lose its house that way, never its place.
 - The nearest to the middle comes first. Ground nobody lives on yet, next to somebody's house, is an orchard or a piece of corn.
 
 ## Round houses that stand already
@@ -92,6 +94,8 @@ work the other way round (`vale/dress.ts`): the houses are given, and what belon
   neighbour. Before it lies the yard, behind it the croft; a town house has slabs before its door and strips behind it.
 - Fences and flower beds laid by hand make way inside such a plot. Nothing else is moved or taken away.
 - From every door a path leads to the lane, in a village another one to the well.
+- Larkwell ploughs outside its south wall, in strips like everybody (`furlongs` in `town.ts`), and a cart track leads there from the east
+  gate. Nobody ploughs beyond the brook.
 - `keptSpots()` lists where people stand, walk, sit, wake up, practise and find things. Nothing is put there, and
   `test/vale-villages.test.ts` asks that nobody has less room than he had.
 - The square of Larkwell stays a square with its fountain. The three streets run into it, cobbled, a little crooked, with one gutter.
@@ -113,7 +117,8 @@ work the other way round (`vale/dress.ts`): the houses are given, and what belon
 ## Which house is open
 
 Inn, shops, smithy, hall, church and whatever a quest needs are open. The others are shut. A house carries a sign only if somebody
-sells something in it; the one kind with a counter let down into the street stands on the market and nowhere else.
+sells something in it. `realm/signs.ts` asks the people of the country who sells what and where he stands, so a forge without a merchant has
+a fire and no sign. Below a house in a city work is done with the flap let down; that is somebody's living, not a shop, and it has no sign.
 
 ## Where to change what
 
