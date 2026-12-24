@@ -41,6 +41,13 @@ export const crow = (t: Track): void => {
   for (let i = 0; i < n; i++) { const d = t.vary(0.27, 0.2); caw(t, at, f, d, 1 - i * 0.18); at += d + 0.14 + 0.1 * t.rng(); }
   t.filter('lp', 2600);
 };
+/** One syllable, and all of it a complaint. */
+export const honk = (t: Track): void => {
+  const f = t.vary(415, 0.06), d = t.vary(0.26, 0.15);
+  caw(t, 0, f, d, 1); caw(t, 0.02, f * 1.52, d * 0.7, 0.45);
+  if (t.rng() < 0.45) caw(t, d + 0.07, f * 1.08, d * 0.7, 0.8);
+  t.filter('hp', 420); t.filter('lp', 2500);
+};
 export const owl = (t: Track): void => {
   const f = t.vary(350, 0.06);
   for (const [at, d, a] of [[0, 0.16, 0.7], [0.36, 0.1, 0.5], [0.52, 0.42, 1]] as const) t.tone({ at, dur: d, f: (x) => f * (1 + 0.03 * bell(d, 0.4, 1)(x)), amp: (x) => a * bell(d, 0.35, 1.1)(x) });

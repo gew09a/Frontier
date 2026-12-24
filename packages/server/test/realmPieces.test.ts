@@ -75,3 +75,32 @@ describe('four dogs short', () => {
     expect(extrasOf(a.zone, run, 'out').length).toBeGreaterThan(16);
   }, 120_000);
 });
+
+describe('the prisoner of Wethercross', () => {
+  it('can be caught by one person on foot, tears herself away twice, and walks back in by herself', () => {
+    const { a, s, run } = called('goose'), coins = s.p.inv.coins, bird = () => extrasOf(a.zone, run)[0]!;
+    let grabs = 0, before = 0, off = 0, was = { ...bird().move };
+    a.run(170_000, () => {
+      if (run.step < 0) return true;
+      const e = bird(); if (!e) return true;
+      // She never leaves the town, never jumps, and never runs through a wall.
+      off = Math.max(off, Math.hypot(e.move.x - was.x, e.move.z - was.z)); was = { ...e.move };
+      if (run.done > before) { before = run.done; grabs++; }
+      const d = Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z);
+      s.input.yaw = Math.atan2(e.move.x - s.p.move.x, e.move.z - s.p.move.z);
+      if (d > 1.1) s.walkTo(e.move.x, e.move.z); else s.halt();
+      return false;
+    });
+    expect(grabs).toBe(3);
+    expect(off).toBeLessThan(1.2);
+    expect(last(s)).toMatchObject({ title: 'At Large', end: 'good' });
+    expect(s.p.inv.coins).toBeGreaterThan(coins);
+    expect([...a.zone.npcs.values()].filter((e) => e.name === 'The Prisoner')).toEqual([]);
+  }, 240_000);
+  it('is let go when nobody runs', () => {
+    const { a, s } = called('goose');
+    a.run(150_000);
+    expect(last(s)).toMatchObject({ end: 'bad' });
+    expect([...a.zone.npcs.values()].filter((e) => e.name === 'The Prisoner')).toEqual([]);
+  }, 240_000);
+});
