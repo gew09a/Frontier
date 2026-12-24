@@ -4,6 +4,7 @@ import { dressCell } from '../kit/biomes/dressing.ts';
 import { createBuilder } from './build.ts';
 import { hedgeCell } from './hedges.ts';
 import type { Workshop } from './labour.ts';
+import { thicketCell } from './thickets.ts';
 import { plantFar, plantNear, type TreesOf } from './planting.ts';
 
 /** Bushes and flowers make way for what somebody has left there, or nobody would ever see it. */
@@ -14,7 +15,7 @@ function clearOfTowns<T extends { x: number; z: number }>(list: readonly T[], cx
 export function createWorkshop(land: Land, trees: TreesOf = (cx, cz) => cellGround(cx, cz).scatter): Workshop {
   return {
     builder: createBuilder(land),
-    cell: (cx, cz, dress) => ({ ground: cellGround(cx, cz), dress: dress ? [...clearOfTowns(clearOfFinds(dressCell(land, cx, cz, trees(cx, cz)), cx, cz), cx, cz), ...clearOfWonders(hedgeCell(land, cx, cz), cx, cz)] : null }),
+    cell: (cx, cz, dress) => ({ ground: cellGround(cx, cz), dress: dress ? [...clearOfTowns(clearOfFinds(dressCell(land, cx, cz, trees(cx, cz)), cx, cz), cx, cz), ...clearOfWonders(hedgeCell(land, cx, cz), cx, cz), ...clearOfTowns(thicketCell(land, cx, cz, trees), cx, cz)] : null }),
     near: (i, j, out) => plantNear(land, trees, i, j, out),
     far: (i, j, out) => plantFar(land, i, j, out),
     chart: (o) => chartSteps(land, o),

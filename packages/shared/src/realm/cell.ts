@@ -65,6 +65,15 @@ function sorted(plan: RegionPlan): Bins {
   return out;
 }
 
+const trodden = new WeakMap<RegionPlan, Map<number, Clearing[]>>();
+/** Tracks, paths and yards that reach into this square: nothing grows on them. */
+export function wornIn(cx: number, cz: number): readonly Clearing[] {
+  return plansNear(cx, cz).flatMap((plan) => {
+    let m = trodden.get(plan); if (!m) { trodden.set(plan, m = new Map()); for (const c of plan.worn) for (let x = cellOf(c.x - c.r - 2); x <= cellOf(c.x + c.r + 2); x++) for (let z = cellOf(c.z - c.r - 2); z <= cellOf(c.z + c.r + 2); z++) { const k = cellKey(x, z), l = m.get(k); if (l) l.push(c); else m.set(k, [c]); } }
+    return m.get(cellKey(cx, cz)) ?? [];
+  });
+}
+
 /** Regions whose ground comes near this square. A hub at the border may spread into its neighbour's. */
 function plansNear(cx: number, cz: number): RegionPlan[] {
   const x0 = cx * CELL_M, z0 = cz * CELL_M, m = 200;

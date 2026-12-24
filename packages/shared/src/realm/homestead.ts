@@ -13,8 +13,8 @@ import type { Clearing, Place, Planted, RealmSpawn } from './plan.ts';
 import { toLines } from './quiet.ts';
 
 /**
- * What lies between the things: a house has a bed under its window, a garden beside it with a hedge round it, a woodpile at the
- * wall, a tree or two behind and a path to its door; a barn has an orchard; a ruin is grown over. By rule, for every
+ * What lies between the things: a house has its croft beside it behind hurdles, a woodpile at the wall, an old
+ * tree or two behind it and a path to its door; a barn has an orchard; a ruin is grown over. By rule, for every
  * house of the open country alike, and only where there is room: nothing that stands already moves for it. Runs last.
  * Asked for by the owner on 2026-12-24: "The biggest problem was the empty ground between assets."
  */
@@ -36,8 +36,8 @@ const PATH_M = 26;
 
 export function between(o: Between): Structure[] {
   const { region } = o, out: Structure[] = [], homes = homesOf(region), fruit = FRUIT[region], wild = WILDLING[region] ?? [], book = roomFor(o), cm = (v: number): number => Math.round(v * 20) / 20, turn = (v: number): number => Math.round(Math.atan2(Math.sin(v), Math.cos(v)) * 100) / 100;
-  const put = (kind: StructureKind, x: number, z: number, yaw: number, rng: Rng, s = 1, gap = 0.25): boolean => {
-    const t: Structure = { kind, x: cm(x), z: cm(z), yaw: turn(yaw), s, seed: Math.floor(rng() * 256) }; if (!book.free(t, gap)) return false;
+  const put = (kind: StructureKind, x: number, z: number, yaw: number, rng: Rng, s = 1, gap = 0.25, over?: Structure): boolean => {
+    const t: Structure = { kind, x: cm(x), z: cm(z), yaw: turn(yaw), s, seed: Math.floor(rng() * 256) }; if (!book.free(t, gap, over)) return false;
     out.push(t); book.add(t); const f = sizeOf(kind, s); o.clearings.push({ x: t.x, z: t.z, r: Math.hypot(f.hx, f.hz) + 2 }); return true;
   };
   const plant = (kinds: readonly ScatterKind[], x: number, z: number, s: number, rng: Rng, apart = 2.2): boolean => {
@@ -47,26 +47,28 @@ export function between(o: Between): Structure[] {
   for (const h of o.own) {
     const ruin = RUIN.test(h.kind); if (!ruin && !BARN.test(h.kind) && !DWELLING.test(h.kind)) continue;
     const rng = mulberry32(hashString(`${h.kind} ${Math.round(h.x)} ${Math.round(h.z)} homestead`)), c = Math.cos(h.yaw), n = Math.sin(h.yaw), p = plateOf(h), at = (u: number, v: number): Spot => ({ x: p.cx + u * c + v * n, z: p.cz - u * n + v * c }), side = rng() < 0.5 ? 1 : -1, { hx, hz } = p;
-    const lay = (kind: StructureKind, u: number, v: number, t = 0, s = 1, gap = 0.25): boolean => { if (GREEN.has(kind) && !grows(h.x, h.z)) return false; const q = at(u, v); return put(kind, q.x, q.z, h.yaw + t, rng, s, gap); };
+    const lay = (kind: StructureKind, u: number, v: number, t = 0, s = 1, gap = 0.25, over?: Structure): boolean => { if (GREEN.has(kind) && !grows(h.x, h.z)) return false; const q = at(u, v); return put(kind, q.x, q.z, h.yaw + t, rng, s, gap, over); };
     if (ruin) {
       // Nobody has kept the brambles out of the doorway, and a birch asks no one.
-      if (grows(h.x, h.z)) { lay('bramble', side * (hx + 1.2), -hz * 0.4, rng() * 6, 0.8, -1.3); if (rng() < 0.6) lay('bramble', -side * hx * 0.5, hz + 1.6, rng() * 6, 0.62, -0.9); }
+      if (grows(h.x, h.z)) { lay('bramble', side * (hx + 1.2), -hz * 0.4, rng() * 6, 0.8, 0.1, h); if (rng() < 0.6) lay('bramble', -side * hx * 0.5, hz + 1.6, rng() * 6, 0.62, 0.1, h); }
       if (wild.length) for (const [u, v, s] of [[-side * (hx + 1.8), -hz * 0.7, 0.5], [side * (hx + 3.6), hz + 1.4, 0.4], [-side * hx * 0.5, -(hz + 2.4), 0.62]] as const) if (rng() < 0.75) { const q = at(u + (rng() - 0.5), v + (rng() - 0.5)); plant(wild, q.x, q.z, s * (0.85 + rng() * 0.35), rng, 0.6); }
       continue;
     }
     pathFrom(o, book, at(0, hz + 0.5), at(0, hz + 2.6));
     if (BARN.test(h.kind)) { if (fruit && grows(h.x, h.z)) orchard(o, book, h, homes, fruit, rng, put, plant); lay('log_pile', side * (hx + 1.2), -hz * 0.3, Math.PI / 2); continue; }
-    // Under the window, beside the door.
-    for (const u of [side, -side]) lay('flower_bed', u * hx * 0.68, hz + 0.95, 0, 0.72, 0.02);
+    // A barrel under the eaves, wood against the wall, and what the trade of the country leaves lying about. Hardly anybody has time for flowers.
     lay(rng() < 0.5 ? 'cord_wood' : 'log_pile', -side * (hx + 0.85), -hz * 0.2, Math.PI / 2, rng() < 0.5 ? 0.9 : 1);
-    // The garden on the sunny side, and round it whatever this country has against hares.
-    if (homes.yard.includes('garden') && lay('garden', side * (hx + 2.5), -0.4, Math.PI / 2)) {
-      const e: StructureKind = homes.hedge, k = e === 'hedge' ? 0.62 : 0.5, far = side * (hx + 4.9), b = -3.6, f = 2.9;
-      for (const [u, v, t] of [[far, -2, Math.PI / 2], [far, 1.4, Math.PI / 2], [side * (hx + 3.7), b, 0], [side * (hx + 1.5), b, 0], [side * (hx + 3.7), f, 0]] as const) if (rng() < 0.9) lay(e, u, v, t, k);
-    }
-    // Behind the house, against the wind.
-    if (fruit) for (const u of [-0.75, 0.75]) if (rng() < 0.8) { const q = at(u * hx + (rng() - 0.5) * 1.6, -(hz + 3.6 + rng() * 2)); plant(fruit, q.x, q.z, 0.75 + rng() * 0.35, rng, 1.8); }
-    if (rng() < 0.7) for (let i = -1; i <= 1; i++) if (rng() < 0.85) lay(homes.hedge, i * 3.7, -(hz + 7.4), (rng() - 0.5) * 0.12, homes.hedge === 'hedge' ? 1.1 : 0.9);
+    if (rng() < 0.55) lay('barrels', side * (hx + 0.2), hz + 1.05, rng() * 6, 0.85); if (rng() < 0.16) lay('flower_bed', -side * hx * 0.6, hz + 0.95, 0, 0.72, 0.02);
+    // The croft: beans and cabbage on the side the wood is not, behind hurdles against hares and pigs, and not one of them square.
+    const crooked = (rng() - 0.5) * 0.24;
+    if (homes.yard.includes('garden') && lay('garden', side * (hx + 2.7), -0.8 + rng(), Math.PI / 2 + crooked)) {
+      const e: StructureKind = homes.hedge === 'hedge' && rng() < 0.4 ? 'hedge' : 'wind_hurdle', k = e === 'hedge' ? 0.62 : 0.72, far = side * (hx + 5.2);
+      for (const [u, v, t] of [[far, -2.2, Math.PI / 2], [far + side * 0.2, 1.3, Math.PI / 2], [side * (hx + 3.9), -4.1, 0], [side * (hx + 1.5), -4, 0], [side * (hx + 3.8), 3.3, 0]] as const) if (rng() < 0.78) lay(e, u, v, t + crooked + (rng() - 0.5) * 0.16, k);
+      if (rng() < 0.3) for (const v of [-1.2, 0.2, 1.7]) lay('skep', far + side * 1.1, v + rng() * 0.4, rng() * 6);
+    } else lay(homes.yard[Math.floor(rng() * homes.yard.length)]!, side * (hx + 2.6), -hz * 0.3 + rng(), rng() * 6);
+    // Behind the house, against the wind: an old tree or two, and a hedge that was straight in the grandfather's time.
+    if (fruit) for (const u of [-0.75, 0.75]) if (rng() < 0.62) { const q = at(u * hx + (rng() - 0.5) * 3, -(hz + 3.4 + rng() * 3.4)); plant(fruit, q.x, q.z, 0.72 + rng() * 0.42, rng, 1.8); }
+    if (rng() < 0.6) { const lean = (rng() - 0.5) * 0.5, off = 6.6 + rng() * 2.6; for (let i = -1; i <= 2; i++) if (rng() < 0.8) lay(homes.hedge, (i - 0.5) * 3.7, -(hz + off) + (i - 0.5) * 3.7 * lean, -lean + (rng() - 0.5) * 0.2, homes.hedge === 'hedge' ? 1.1 : 0.9); }
   }
   return out;
 }
@@ -100,22 +102,22 @@ function pathFrom(o: Between, book: Book, door: Spot, step: Spot): void {
 
 // ── What is free ────────────────────────────────────────────────────────────────
 
-interface Book { free(s: Structure, gap: number): boolean; open(x: number, z: number, r: number, road: number): boolean; inside(x: number, z: number, spare: number): boolean; add(s: Structure): void; tree(x: number, z: number, r: number): void; path(x: number, z: number): void }
+interface Book { /** `over`: this one it may grow over. */ free(s: Structure, gap: number, over?: Structure): boolean; open(x: number, z: number, r: number, road: number, over?: Structure): boolean; inside(x: number, z: number, spare: number, over?: Structure): boolean; add(s: Structure): void; tree(x: number, z: number, r: number): void; path(x: number, z: number): void }
 function roomFor(o: Between): Book {
   const G = 14, key = (i: number, k: number): number => (i + 2048) * 8192 + k + 2048, plates = new Map<number, ReturnType<typeof plateOf>[]>(), discs = new Map<number, Clearing[]>();
   const into = <T>(m: Map<number, T[]>, x: number, z: number, r: number, v: T): void => { for (let i = Math.floor((x - r) / G); i <= Math.floor((x + r) / G); i++) for (let k = Math.floor((z - r) / G); k <= Math.floor((z + r) / G); k++) { const l = m.get(key(i, k)); if (l) l.push(v); else m.set(key(i, k), [v]); } };
   const add = (s: Structure): void => { const p = plateOf(s); into(plates, p.cx, p.cz, p.r + 5, p); }, disc = (x: number, z: number, r: number): void => { into(discs, x, z, r + 6, { x, z, r }); };
   o.standing.forEach(add); for (const t of o.planted) disc(t.x, t.z, growthDef(t.kind).r * t.s + 0.3); for (const f of o.feet) disc(f.x, f.z, 1.3); for (const h of o.hearts) disc(h.x, h.z, 7); for (const s of o.spawns) for (const q of s.route ?? [s]) disc(q.x, q.z, 1.6);
   const hubs = [...o.places.values()].flatMap((p) => (p.hub ? [{ ...p.hub.square, r: p.hub.r + 9 }] : []));
-  const inside = (x: number, z: number, spare: number): boolean => (plates.get(key(Math.floor(x / G), Math.floor(z / G))) ?? []).some((p) => { const dx = x - p.cx, dz = z - p.cz; return Math.abs(dx * p.c - dz * p.n) < p.hx + spare && Math.abs(dx * p.n + dz * p.c) < p.hz + spare; });
-  const open = (x: number, z: number, r: number, road: number): boolean => !inside(x, z, r) && !(discs.get(key(Math.floor(x / G), Math.floor(z / G))) ?? []).some((d) => (d.x - x) ** 2 + (d.z - z) ** 2 < (d.r + r) ** 2) && contRoadDistance(x, z) >= road && toLines(o.ways, x, z, 8) >= r * 0.5 + 1.7 && toLines(o.lanes, x, z, 8) >= r * 0.5 + 2.6
+  const inside = (x: number, z: number, spare: number, over?: Structure): boolean => (plates.get(key(Math.floor(x / G), Math.floor(z / G))) ?? []).some((p) => { if (p.s === over) return false; const dx = x - p.cx, dz = z - p.cz; return Math.abs(dx * p.c - dz * p.n) < p.hx + spare && Math.abs(dx * p.n + dz * p.c) < p.hz + spare; });
+  const open = (x: number, z: number, r: number, road: number, over?: Structure): boolean => !inside(x, z, r, over) && !(discs.get(key(Math.floor(x / G), Math.floor(z / G))) ?? []).some((d) => (d.x - x) ** 2 + (d.z - z) ** 2 < (d.r + r) ** 2) && contRoadDistance(x, z) >= road && toLines(o.ways, x, z, 8) >= r * 0.5 + 1.7 && toLines(o.lanes, x, z, 8) >= r * 0.5 + 2.6
     && dry(x, z) && regionAt(x, z) === o.region && !holdOn(x, z, 14) && !hubs.some((h) => Math.hypot(h.x - x, h.z - z) < h.r) && !o.bare.some((b) => (b.x - x) ** 2 + (b.z - z) ** 2 < b.r * b.r) && findsNear(x, z, 9 + r).every((f) => f.kind === 'heart');
   return {
     inside, open, add, tree: (x, z, r) => disc(x, z, r + 0.3), path: (x, z) => disc(x, z, 0.9),
-    free(s, gap) {
+    free(s, gap, over) {
       const p = plateOf(s); if (contSlope(s.x, s.z, 3) > 0.55) return false;
       const nx = Math.max(1, Math.ceil(p.hx)), nz = Math.max(1, Math.ceil(p.hz));
-      for (let i = -nx; i <= nx; i++) for (let k = -nz; k <= nz; k++) { const u = (i / nx) * p.hx, v = (k / nz) * p.hz; if (!open(p.cx + u * p.c + v * p.n, p.cz - u * p.n + v * p.c, gap, 0.9)) return false; }
+      for (let i = -nx; i <= nx; i++) for (let k = -nz; k <= nz; k++) { const u = (i / nx) * p.hx, v = (k / nz) * p.hz; if (!open(p.cx + u * p.c + v * p.n, p.cz - u * p.n + v * p.c, gap, 0.9, over)) return false; }
       return true;
     },
   };

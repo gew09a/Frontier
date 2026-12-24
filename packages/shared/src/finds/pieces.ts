@@ -1,5 +1,5 @@
 import { CELL_M, type RegionId } from '../continent/api.ts';
-import { contHeight, waterAt } from '../continent/index.ts';
+import { contHeight, contRoadDistance, waterAt } from '../continent/index.ts';
 import type { Structure, StructureKind } from '../frontier/layout.ts';
 import { dry } from '../realm/ground.ts';
 import { sizeOf } from '../realm/boxes.ts';
@@ -129,7 +129,7 @@ export function piecesAt(f: FindDef): readonly Structure[] {
   const r = luckOf(f, 'pieces'), h = contHeight(f.x, f.z), wet = f.kind === 'raft' || f.kind === 'fishing';
   list = BUILD[f.kind](r, DRESS[f.region], f).flatMap(([kind, x, z, yaw = 0, s = 1, look], i): Structure[] => {
     const at = outOf(f, x, z), seed = look ?? Math.floor(r() * 1e9);
-    if (i > 0 && !wet && (!dry(at.x, at.z) || Math.abs(contHeight(at.x, at.z) - h) > DROP)) return [];
+    if (i > 0 && !wet && (!dry(at.x, at.z) || Math.abs(contHeight(at.x, at.z) - h) > DROP || contRoadDistance(at.x, at.z) < 1.4)) return [];
     const piece: Structure = { kind, x: at.x, z: at.z, yaw: f.yaw + yaw, s, seed };
     return i > 0 && !wet && misfitOf(piece) > LOOSE ? [] : [piece];
   });

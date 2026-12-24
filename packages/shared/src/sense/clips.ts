@@ -65,7 +65,7 @@ const TOGETHER: readonly (readonly [RegExp, RegExp])[] = [
   // Rock lies in rock, rubble lies where it fell.
   [/rubble|stones|rock|cliff|bones|bone_pile|driftwood|spring_head/, /rubble|stones|ruin|burnt|broken|rock|cliff|bones|bone_pile|chimney_stack|castle|throne|spring_head|cut_face|driftwood|f_ribs/],
   // Over water one thing leans on the next.
-  [/dock|boardwalk|jetty|bridge|quay/, /dock|boardwalk|jetty|bridge|quay|ferry_post|stilt/], [/drowned_nave/, /drowned_spire/], [/log_step|broad_step/, /log_step|broad_step|statue|rubble/], [/gallery_/, /./], [/bramble|field|garden/, /bone_pile|scarecrow|bramble/], [/carpet_roof/, /door_wall/], [/^host_post$/, /host_palisade|host_wall/], [/^awning$/, /f_dice|bench|table|crates|barrels|rack/], [/^long_pier$/, /^long_pier$/], [/crane/, /quay|dock|jetty/], [/^triple_tree$/, /rubble/], [/f_spill/, /cart|wagon|crates|barrels/], [/mage_base/, /mage/],
+  [/dock|boardwalk|jetty|bridge|quay/, /dock|boardwalk|jetty|bridge|quay|ferry_post|stilt/], [/drowned_nave/, /drowned_spire/], [/log_step|broad_step/, /log_step|broad_step|statue|rubble/], [/gallery_/, /./], [/bramble|field|garden/, /bone_pile|scarecrow|bramble/], [/^bramble$/, /ruin|burnt|broken/], [/carpet_roof/, /door_wall/], [/^host_post$/, /host_palisade|host_wall/], [/^awning$/, /f_dice|bench|table|crates|barrels|rack/], [/^long_pier$/, /^long_pier$/], [/crane/, /quay|dock|jetty/], [/^triple_tree$/, /rubble/], [/f_spill/, /cart|wagon|crates|barrels/], [/mage_base/, /mage/],
 ];
 export const belongTogether = (a: string, b: string): boolean => TOGETHER.some(([p, q]) => (p.test(a) && q.test(b)) || (p.test(b) && q.test(a)));
 /** Leaves give way, and what one walks through does too. */
