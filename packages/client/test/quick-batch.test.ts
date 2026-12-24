@@ -1,0 +1,95 @@
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import { QuickBatch } from '../src/render/env/quickBatch.ts';
+
+/** What the renderer would send: which piece of the geometry, how much of it, and whose matrix. */
+interface Seen { _multiDrawStarts: Int32Array; _multiDrawCounts: Int32Array; _multiDrawCount: number; _indirectTexture: THREE.DataTexture }
+const list = (m: THREE.BatchedMesh): number[][] => { const s = m as unknown as Seen, ids = s._indirectTexture.image.data as unknown as Uint32Array; return Array.from({ length: s._multiDrawCount }, (_, i) => [s._multiDrawStarts[i]!, s._multiDrawCounts[i]!, ids[i]!]); };
+/** A card that keeps what it is sent, row by row: in the end it must have the same list as the batch. */
+const card = (() => {
+  const has = new Map<THREE.DataTexture, { __webglTexture?: object; copy?: Uint32Array }>(); let bound: THREE.DataTexture | null = null, rows = 0;
+  const gl = { TEXTURE_2D: 1, RGBA: 2, FLOAT: 3, NONE: 0, RED_INTEGER: 5, UNSIGNED_INT: 6, texSubImage2D: (_t: number, _l: number, _x: number, y: number, w: number, h: number, f: number, k: number, data: Uint32Array, from: number) => { expect([f, k]).toEqual([5, 6]); has.get(bound!)!.copy!.set(data.subarray(from, from + w * h), y * w); rows += h; } };
+  return {
+    properties: { get: (t: THREE.DataTexture) => { let p = has.get(t); if (!p) has.set(t, p = {}); return p; } }, getContext: () => gl,
+    state: { bindTexture: (_k: number, tex: object) => { bound = [...has].find(([, p]) => p.__webglTexture === tex)![0]; }, pixelStorei() {} },
+    /** What three.js does when it comes to a texture it does not know yet. */
+    draw(t: THREE.DataTexture) { const p = this.properties.get(t); if (!p.__webglTexture) { expect(t.version).toBeGreaterThan(0); p.__webglTexture = {}; p.copy = new Uint32Array(t.image.data as unknown as Uint32Array); rows += t.image.height; } return p.copy!; },
+    get rows() { return rows; }, forget() { has.clear(); },
+  };
+})();
+/** The list as the card has it, once it is drawn. */
+const sent = (m: THREE.BatchedMesh): number[] => { const s = m as unknown as Seen; return [...card.draw(s._indirectTexture).subarray(0, s._multiDrawCount)]; };
+let seed = 7; const rnd = (): number => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+
+const SHAPES = [new THREE.BoxGeometry(1, 3, 1), new THREE.SphereGeometry(0.7, 8, 6), new THREE.ConeGeometry(1.4, 5, 7)];
+const pair = (n: number): [THREE.BatchedMesh, QuickBatch] => {
+  const v = SHAPES.reduce((s, g) => s + g.getAttribute('position').count, 0), i = SHAPES.reduce((s, g) => s + g.index!.count, 0), mat = new THREE.MeshBasicMaterial(), a = new THREE.BatchedMesh(n, v, i, mat), b = new QuickBatch(n, v, i, mat);
+  a.sortObjects = false; for (const m of [a, b]) for (const g of SHAPES) m.addGeometry(g);
+  return [a, b];
+};
+const place = (): THREE.Matrix4 => new THREE.Matrix4().compose(new THREE.Vector3(rnd() * 200 - 100, rnd() * 6, rnd() * 200 - 100), new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(), rnd() * 6, 0)), new THREE.Vector3(0.5 + rnd(), 0.5 + rnd() * 2, 0.5 + rnd()));
+const eye = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 160), sun = new THREE.OrthographicCamera(-40, 40, 40, -40, 1, 200);
+const turn = (c: THREE.Camera): void => { c.position.set(rnd() * 120 - 60, 4 + rnd() * 30, rnd() * 120 - 60); c.lookAt(rnd() * 80 - 40, 0, rnd() * 80 - 40); c.updateMatrixWorld(true); };
+const planes = { eye: new THREE.Frustum(), sun: new THREE.Frustum() };
+type Hooks = { onBeforeRender(...a: unknown[]): void; onBeforeShadow(...a: unknown[]): void };
+const see = (c: THREE.Camera, f: THREE.Frustum): THREE.Frustum => f.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), c.coordinateSystem);
+/** One frame as WebGLRenderer goes about it: who is in the picture, then the shadow, then the picture. Null: not drawn at all. */
+function frame(m: THREE.BatchedMesh): { shadow: number[][] | null; picture: number[][] | null } {
+  const f = m as unknown as Hooks, inside = m.intersectsFrustum(see(eye, planes.eye)); let shadow: number[][] | null = null, picture: number[][] | null = null;
+  if (m.intersectsFrustum(see(sun, planes.sun))) { f.onBeforeShadow(card, m, eye, sun, m.geometry, m.material, null); shadow = list(m); expect(sent(m)).toEqual(shadow.map((q) => q[2])); }
+  if (inside) { f.onBeforeRender(card, null, eye, m.geometry, m.material, null); picture = list(m); expect(sent(m)).toEqual(picture.map((q) => q[2])); }
+  return { shadow, picture };
+}
+/** three.js itself, without the test of the whole mesh. */
+function plain(m: THREE.BatchedMesh): { shadow: number[][]; picture: number[][] } { const f = m as unknown as Hooks; f.onBeforeShadow({}, m, eye, sun, m.geometry, m.material, null); const shadow = list(m); f.onBeforeRender({}, null, eye, m.geometry, m.material, null); return { shadow, picture: list(m) }; }
+const alike = (a: THREE.BatchedMesh, b: THREE.BatchedMesh): number => { const want = plain(a), got = frame(b); expect(got.shadow ?? []).toEqual(want.shadow); expect(got.picture ?? []).toEqual(want.picture); return want.picture.length; };
+
+describe('a batch that knows where its things are', () => {
+  it('draws what three.js would draw, in the same order, whatever happens to the things', () => {
+    const [a, b] = pair(300), ids: number[] = []; let drawn = 0;
+    const all = (f: (m: THREE.BatchedMesh) => number | void): number => { const x = f(a), y = f(b); expect(y).toEqual(x); return x as number; };
+    for (let step = 0; step < 400; step++) {
+      const at = ids[Math.floor(rnd() * ids.length)], m = place(), g = Math.floor(rnd() * 3), what = rnd();
+      if (ids.length < 200 || (what < 0.2 && ids.length < 300)) { const id = all((q) => q.addInstance(g)); all((q) => void q.setMatrixAt(id, m)); ids.push(id); }
+      else if (what < 0.35) { all((q) => void q.deleteInstance(at!)); ids.splice(ids.indexOf(at!), 1); }
+      else if (what < 0.5) { const on = rnd() < 0.5; all((q) => void q.setVisibleAt(at!, on)); }
+      else if (what < 0.65) all((q) => void q.setGeometryIdAt(at!, g));
+      else if (what < 0.8) all((q) => void q.setMatrixAt(at!, m));
+      if (step % 7 === 0) turn(eye); if (step % 11 === 0) turn(sun);
+      // First the shadow, then the picture, as in every frame.
+      drawn += alike(a, b);
+    }
+    expect(drawn).toBeGreaterThan(400 * 10);
+  });
+  it('grows without losing anybody', () => {
+    const [a, b] = pair(20); for (let i = 0; i < 20; i++) { const m = place(); for (const q of [a, b]) q.setMatrixAt(q.addInstance(i % 3), m); }
+    for (const q of [a, b]) q.setInstanceCount(60); for (let i = 0; i < 40; i++) { const m = place(); for (const q of [a, b]) q.setMatrixAt(q.addInstance(i % 3), m); }
+    for (let i = 0; i < 20; i++) { turn(eye); alike(a, b); }
+  });
+  it('is not drawn at all when nothing of it is seen, neither in the picture nor in the shadow, and comes back when it is', () => {
+    const [a, b] = pair(4); for (const q of [a, b]) q.setMatrixAt(q.addInstance(0), new THREE.Matrix4().makeTranslation(0, 1, 0));
+    const at = (c: THREE.Camera, x: number, tx: number): void => { c.position.set(x, 5, 0.01); c.lookAt(tx, 1, 0); c.updateMatrixWorld(true); };
+    // Only the sun sees it, only I do, nobody, both: in every order, also as the very first frame.
+    for (const first of [[1, 0], [0, 1], [0, 0], [1, 1]]) {
+      const [c, d] = pair(4); for (const q of [c, d]) q.setMatrixAt(q.addInstance(0), new THREE.Matrix4().makeTranslation(0, 1, 0));
+      for (const [i, u] of [first, [1, 0], [0, 1], [0, 1], [0, 0], [1, 1], [1, 0], [1, 0], [0, 0], [1, 1]] as [number, number][]) { at(eye, i ? 20 : 300, i ? 0 : 600); at(sun, u ? 20 : 300, u ? 0 : 600); alike(c, d); expect(alike(c, d)).toBe(i); }
+    }
+    at(eye, 300, 600); at(sun, 300, 600); frame(b); expect(frame(b)).toEqual({ shadow: null, picture: null });
+  });
+  it('knows where it lies itself', () => {
+    const [a, b] = pair(200); for (let i = 0; i < 200; i++) { const m = place(); for (const q of [a, b]) q.setMatrixAt(q.addInstance(i % 3), m); }
+    for (const q of [a, b]) { q.position.set(30, 2, -20); q.rotation.y = 0.7; q.updateMatrixWorld(true); } let n = 0;
+    for (let i = 0; i < 30; i++) { turn(eye); turn(sun); n += alike(a, b); } expect(n).toBeGreaterThan(100);
+  });
+  it('sends nothing to the card while nothing moves, and is a good deal quicker when it does', () => {
+    const [a, b] = pair(3000); for (let i = 0; i < 3000; i++) { const m = place(); for (const q of [a, b]) q.setMatrixAt(q.addInstance(i % 3), m); }
+    turn(eye); turn(sun); frame(b); let was = card.rows; for (let i = 0; i < 5; i++) frame(b); expect(card.rows).toBe(was);
+    // One tree further along: only from there on. And a card that has lost its memory gets everything.
+    b.setVisibleAt(list(b).at(-1)![2]!, false); was = card.rows; frame(b); expect(card.rows - was).toBeLessThan(4);
+    b.setVisibleAt(5, false); card.forget(); frame(b); frame(b);
+    const took = (f: () => unknown): number => { let best = Infinity; for (let r = 0; r < 12; r++) { turn(eye); turn(sun); const t = performance.now(); f(); best = Math.min(best, performance.now() - t); } return best; };
+    // Without making lists of it for the eyes of a test.
+    const f = a as unknown as Hooks, g = b as unknown as Hooks, old = (): void => { f.onBeforeShadow({}, a, eye, sun, a.geometry, a.material, null); f.onBeforeRender({}, null, eye, a.geometry, a.material, null); }, quick = (): void => { b.intersectsFrustum(see(eye, planes.eye)); if (b.intersectsFrustum(see(sun, planes.sun))) g.onBeforeShadow(card, b, eye, sun, b.geometry, b.material, null); g.onBeforeRender(card, null, eye, b.geometry, b.material, null); };
+    took(old); took(quick); const before = took(old), now = took(quick); expect(now, `${now} against ${before} ms`).toBeLessThan(before * 0.5);
+  });
+});

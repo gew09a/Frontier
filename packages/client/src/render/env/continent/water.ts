@@ -197,12 +197,16 @@ export function createWaterMaterial(ribbon = false): THREE.MeshToonMaterial {
         .replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/, `vec3 transformed;\n${VERT}\nvec3 objectNormal = vec3( 0.0, 1.0, 0.0 );`)
         .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz;')
         .replace('#include <begin_vertex>', '');
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${ribbon ? RIBBON : ''}${GROUND_GLSL}\n${FRAG_PARS}\nvoid main() {`)
+      // Its light comes from above on both sides, also for somebody who looks up from below: no turning round of the backs.
+      s.fragmentShader = `#undef DOUBLE_SIDED\n${s.fragmentShader}`.replace('void main() {', `${ribbon ? RIBBON : ''}${GROUND_GLSL}\n${FRAG_PARS}\nvoid main() {`)
         .replace('#include <color_fragment>', FRAG)
         // The mirror is light that comes from elsewhere: it is added, not lit.
         .replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * ( 1.0 - waterFlat ) + waterShine;\n#include <opaque_fragment>');
     },
   });
   m.vertexColors = false; m.transparent = true; m.depthWrite = true; m.side = THREE.DoubleSide;
+  // Otherwise three.js draws whatever is see-through and has two sides twice, first the backs and then the fronts, and looks its
+  // shader up anew both times: sixty times a frame in a town by a river. Water has one skin; one pass is the same picture.
+  m.forceSinglePass = true;
   return m;
 }

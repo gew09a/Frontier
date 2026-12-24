@@ -18,6 +18,8 @@ const LOW_HP = 0.3;
 /** Only cooldowns worth waiting for announce themselves. */
 const READY_MIN_MS = 5000;
 const ERROR_GAP_MS = 260;
+/** Of steps further away than this, one in so many milliseconds. */
+const STEPS_ALL_M = 7, STEPS_EVERY_MS = 110;
 
 export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
   const { state, bus } = ctx;
@@ -25,7 +27,7 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
   const ambience = createAmbience(ctx, mix), hall = createHall(ctx, mix), wearing = createGearAudio(ctx, mix);
   /** Things a tale asks for, whole or used up, as last seen. */
   const whole = new Map<number, boolean>();
-  let beat = 0, lastError = -1e9;
+  let beat = 0, lastError = -1e9, nextStep = 0;
   const cooling = new Map<string, number>();
   /** What burns or hums on the ground, by its id. */
   const lying = new Map<number, { end: number; field: string; x: number; y: number; z: number; voice: Playing | null }>();
@@ -34,6 +36,8 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
     bus.on('local:footstep', (ev) => {
       const e = state.entities.get(ev.id), me = state.me;
       if (!e) return;
+      // Everybody beside me is heard, of the crowd behind them one step in so many: sixty a second are no more of a crowd than ten.
+      if (me && e !== me && (ev.x - me.x) ** 2 + (ev.z - me.z) ** 2 > STEPS_ALL_M ** 2) { const t = performance.now(); if (t < nextStep) return; nextStep = t + STEPS_EVERY_MS; }
       spot.x = ev.x; spot.y = ev.y; spot.z = ev.z;
       const heavy = (e.view?.radius ?? 0.5) > 0.8, own = e === me;
       const name: SoundName = (e.kind === 'enemy' ? stepOf(e.def) : null) ?? (heavy ? 'step_heavy' : hall.wades(ev.x, ev.z) ? 'step_wet' : `step_${surfaceAt(state.zone, ev.x, ev.z)}`);

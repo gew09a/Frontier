@@ -5,6 +5,7 @@ import { createWorldMaterial } from '../../materials/index.ts';
 import { bird, butterfly, cat, deer, dog, duck, fish, frog, hen, rabbit, ripple, squirrel } from '../kit/vale/beasts.ts';
 import { propGeometry, type Prop } from '../kit/prop.ts';
 import { dist } from '../noise.ts';
+import { QuickBatch } from '../quickBatch.ts';
 import { COMPANY_SIZE, createCompany, type Species } from './company.ts';
 import { CROWS } from './dressing.ts';
 
@@ -101,8 +102,10 @@ export function* lifeSteps(): Steps<Life> {
     // Fur and feathers are the colour of leaves and earth, which is what they are for. Here somebody has to see them.
     s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = min( vec3( 1.0 ), diffuseColor.rgb * 1.38 + 0.045 );');
   } });
-  const mesh = new THREE.BatchedMesh(beasts.length + COMPANY_SIZE + FISH * 2, verts, idx, mat);
-  mesh.name = 'life'; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.sortObjects = false;
+  const mesh = new QuickBatch(beasts.length + COMPANY_SIZE + FISH * 2, verts, idx, mat);
+  // A shadow material of its own: the one three.js lends to everybody is the people's, and would be made ready for the other kind twice in every frame.
+  mesh.customDepthMaterial = new THREE.MeshDepthMaterial();
+  mesh.name = 'life'; mesh.castShadow = mesh.receiveShadow = true;
   for (const [k, g] of geos) { ids[k] = mesh.addGeometry(g); g.dispose(); }
   for (const b of beasts) { b.id = mesh.addInstance(ids[b.still]); mesh.setVisibleAt(b.id, false); b.y = valeHeight(b.x, b.z); }
 
