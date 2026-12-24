@@ -2,6 +2,7 @@ import { AREAS, ENEMIES } from '@frontier/shared';
 import { requestState } from '../../../sim/ai/types.ts';
 import { applyAura } from '../../../sim/combat/auras.ts';
 import { snapshotAttacker } from '../../../sim/combat/rules.ts';
+import { addThreatTo } from '../../../sim/combat/threat.ts';
 import { createEnemy, type EnemyEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity, type Zone } from '../../../sim/zone.ts';
 import { calls, castOf, next, type Piece, type Run } from '../pieces.ts';
@@ -33,8 +34,25 @@ function send(zone: Zone, run: Run, id: 'boar' | 'old_sow', k: number, level: nu
   return e;
 }
 
+/** Agnes stands and looks round her for so long. Then she picks somebody. */
+const LOOKS_MS = 7000, SEES_M = 75;
+const stands = new WeakMap<Run, number>();
+/** Whoever has laid a hand on one of hers. Nobody else has anything to fear from her. */
+const bold = new WeakMap<Run, Set<number>>();
+/** Whoever is out on the track when she gets to the yard does not have to guess where she is: she comes. */
+function picks(zone: Zone, run: Run, sow: EnemyEntity): void {
+  const far = (p: P): number => Math.hypot(p.x - sow.move.x, p.z - sow.move.z);
+  const who = [...(bold.get(run) ?? [])].map((id) => zone.players.get(id)).filter((p) => p && p.state !== 'dead' && far(p.move) < SEES_M).sort((a, b) => far(a!.move) - far(b!.move))[0];
+  if (!who) return;
+  // She is not tied to the yard. She would come to the next village.
+  sow.home.x = who.move.x; sow.home.z = who.move.z;
+  addThreatTo(zone, sow, who.id, 1);
+  run.text = 'Agnes has made up her mind. It is you';
+}
+
 /** Back where it came from, squealing. */
 function turn(zone: Zone, run: Run, e: EnemyEntity): void {
+  const by = bold.get(run) ?? new Set<number>(); for (const id of e.threat.entries.keys()) by.add(id); bold.set(run, by);
   const done = e.march!.next, back = [{ x: e.move.x, z: e.move.z }, ...WAY.slice(0, Math.max(1, done)).reverse()];
   run.part.set(e.id, 'home');
   e.march = { ...e.march!, path: back, next: 1, arrived: false, run: HOME };
@@ -79,7 +97,9 @@ export const STAMPEDE: Piece = {
       const sow = all.find((e) => run.part.get(e.id) === 'agnes');
       if (!sow || sow.state === 'dead') return run.done >= enough(run) ? 'good' : 'bad';
       if (sow.march && (sow.march.next >= 5 || sow.threat.entries.size > 0)) { sow.march = null; sow.mild = false; sow.home.x = sow.move.x; sow.home.z = sow.move.z; if (sow.threat.entries.size === 0) requestState(sow, 'idle'); calls(zone, 'odo', 'That\'s Agnes! My father\'s sow! Mind her head!'); }
-      if (!running) run.text = 'Agnes is in the yard';
+      run.aim = { x: sow.move.x, z: sow.move.z };
+      if (!running && sow.threat.entries.size === 0) run.text = sow.march ? 'And behind them comes Agnes' : 'Agnes is in the yard';
+      if (!sow.march) { const since = stands.get(run) ?? zone.now; stands.set(run, since); if (sow.threat.entries.size > 0) stands.set(run, zone.now); else if (zone.now - since > LOOKS_MS) picks(zone, run, sow); }
     }
     return zone.now - run.began > MOST_MS ? 'bad' : null;
   },

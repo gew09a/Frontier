@@ -1,3 +1,4 @@
+import { addThreatTo } from '../src/sim/combat/threat.ts';
 import { AREAS, BRIARVALE, SANDBOX, type ServerMsg } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { createBot } from '../../../tests/bots/client.ts';
@@ -58,6 +59,29 @@ describe('the stampede at Goldmeadow', () => {
     expect([...a.zone.enemies.values()].filter((e) => e.slot === null && e.state !== 'dead')).toEqual([]);
     a.run(120_000);
     expect(runningPieces(a.zone)).toHaveLength(0);
+  });
+
+  it('shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track', () => {
+    const { a, s } = yard();
+    setTale(s.p, 'tale:boars', 'done');
+    a.run(4000);
+    // Out on the track, a good way from the yard, where one meets the herds.
+    teleportPlayer(a.zone, s.p, -205, 229);
+    const run = runningPieces(a.zone)[0]!, sowOf = () => castOf(a.zone, run).find((e) => e.def.id === 'old_sow');
+    let hit = false;
+    a.run(60_000, () => {
+      const boar = castOf(a.zone, run).find((e) => e.def.id === 'boar' && run.part.get(e.id) === 'runs' && Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z) < 8);
+      if (boar && !hit) { hit = true; addThreatTo(a.zone, boar, s.p.id, 5); }
+      return (sowOf() && !sowOf()!.march) || false;
+    });
+    expect(hit).toBe(true);
+    a.run(1000);
+    const sow = sowOf()!, at = scenes(s).at(-1)!.at!;
+    expect(Math.hypot(at.x - sow.move.x, at.z - sow.move.z), 'the arrow').toBeLessThan(3);
+    expect(Math.hypot(sow.move.x - s.p.move.x, sow.move.z - s.p.move.z)).toBeGreaterThan(30);
+    a.run(16_000);
+    expect(sow.target).toBe(s.p.id);
+    expect(Math.hypot(sow.move.x - s.p.move.x, sow.move.z - s.p.move.z), 'she has come').toBeLessThan(8);
   });
 
   it('goes on when somebody runs down the track to meet them', () => {
