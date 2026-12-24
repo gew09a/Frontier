@@ -52,7 +52,7 @@ All five parts' failures were run again on the final code and pass.
 - **Repaired on the way:** a texture put into the wrong slot could make all buildings vanish from a picture, only their shadows stayed (older than today, `render/straight.ts`).
 - **A version for a friend:** `npm run pack:friend`, one zip for Windows.
 
-Checked on this state, on a machine that did nothing else: TESTS_HERE. Not run for it: the browser tests of M1 to M7, the load test. Not yet in it: the levels 1 to 10 with the guided way, the towns by medieval rules, common sense and own palettes for the sixteen countries.
+Checked: all 1,234 client tests green; of the 1,370 of shared and server nine were red in a run beside other work. Four of them (tick times, a search's cost, the streets at noon) pass on a quiet machine; the lanterns on the lake were really broken by the new shore and are repaired; the other three tests asked for what is no longer so (one may stand on a crate now, the hill's people take three and a half minutes to come back, one group more in the Barrowfield) and were corrected. In the browser: M8 and M11, 7 of 7; and looked at in the real client in Larkwell, the Southwood, Wethercross and Nether Staithe. Not run for it: the browser tests of M1 to M7, the load test. Not yet in it: the levels 1 to 10 with the guided way, the towns by medieval rules, common sense and own palettes for the sixteen countries.
 
 The new look asks for up to twice the triangles of the old one, most of it grass. If a machine falls under 50 pictures a second, the grass thins out first, then the picture gets smaller. That has never run on a graphics card here.
 
