@@ -51,6 +51,8 @@ describe('carts stop here', () => {
     g.say({ t: 'answer', npc: e.id, tale: t.id, goal: home });
     expect(g.last('talk')!.text).toContain('She gets up'); expect(answersTo(g.p, 'dog')).toEqual([]);
     expect(g.zone.realm!.scenes).toHaveLength(1);
+    // She is there for whoever she walks with, and not in two places.
+    expect(isThereFor(g.p, PEOPLE.dog), 'on the way').toBe(true); expect(isThereFor(g.p, PEOPLE.nine), 'not there yet').toBe(false);
     // Said once is said.
     g.say({ t: 'answer', npc: e.id, tale: t.id, goal: home + 1 });
     expect(marksIn(t, g.wire(t.id)!.parts)).toEqual(['home']);
@@ -58,6 +60,13 @@ describe('carts stop here', () => {
 });
 
 describe('red sashes', () => {
+  it.each([['tale:sashes', 'shirt', 'in'], ['tale:sashes', 'shirt', 'out'], ['tale:bones', 'cook', 'ladle']] as const)('%s: the %s does not vanish at the word "%s", only when it is seen through', (id, who, mark) => {
+    const g = ready(id, 8), x = TALES[id]!, k = x.goals.findIndex((o) => o.mark === mark), said = x.goals.map((o, i) => (i === k ? 1 : (o.stage ?? 0) < (x.goals[k]!.stage ?? 0) ? ('count' in o ? o.count : 1) : 0));
+    g.p.tales = { ...g.p.tales, active: [{ id, parts: said }] };
+    expect(hasMark(g.p, `${id}#${mark}`)).toBe(true); expect(isThereFor(g.p, PEOPLE[who])).toBe(true);
+    g.p.tales = { ...g.p.tales, active: [{ id, parts: x.goals.map((o, i) => (said[i]! > 0 ? said[i]! : 'given' in o && o.given === mark ? ('count' in o ? o.count : 1) : 0)) }] };
+    expect(isThereFor(g.p, PEOPLE[who])).toBe(false);
+  });
   it('those who are shown the shirt get up and walk home, and leave behind what they had', () => {
     const g = ready('tale:sashes', 8), coins = g.p.inv.coins;
     expect(g.fulfil('tale:sashes', 0)).toBeNull();
@@ -125,6 +134,15 @@ describe('over a real connection', () => {
       a.send({ t: 'dev', cmd: { k: 'tale', id: 'tale:wolves', state: 'ready' } });
       await a.waitFor('the dog', () => sees(a), 10_000);
       expect(sees(b)).toBe(false);
+      // And on the way there: whoever has said "Come on, then" sees her get up and come along.
+      const walks = (x: typeof a) => [...x.entities.values()].find((e) => e.n === 'Somebody\'s Dog'), at = PEOPLE.dog, home = TALES['tale:wolves']!.goals.findIndex((g) => g.mark === 'home');
+      b.send({ t: 'dev', cmd: { k: 'god', on: true } }); b.send({ t: 'dev', cmd: { k: 'tale', id: 'tale:wolves', state: 'active', parts: [4, 1, 1, 0, 0, 0] } });
+      b.send({ t: 'dev', cmd: { k: 'teleport', x: at.x + 1.5, z: at.z } });
+      await b.waitFor('her at the wagon', () => walks(b) !== undefined, 10_000);
+      b.send({ t: 'answer', npc: walks(b)!.id, tale: 'tale:wolves', goal: home });
+      await b.waitFor('the walk to begin', () => b.messages.some((m) => m.t === 'scene' && m.tale === 'tale:wolves' && m.text !== null), 15_000);
+      await new Promise((r) => setTimeout(r, 1500));
+      expect(walks(b), 'she is in sight on the way').toBeDefined();
       await a.close(); await b.close();
     } finally { await s.close(); }
   }, 60_000);

@@ -138,8 +138,14 @@ export function hasMark(p: PlayerEntity, mark: string): boolean {
   const [id, m] = mark.split('#') as [string, string], mine = findTale(p, id);
   return mine !== undefined && marksIn(TALES[id]!, mine.parts).includes(m);
 }
-/** Somebody who is only there for whom they concern (`PersonDef.seen`). */
-export const isThereFor = (p: PlayerEntity, d: PersonDef): boolean => !d.seen || (d.seen.by?.some((m) => hasMark(p, m)) ?? true) && !(d.seen.not?.some((m) => hasMark(p, m)) ?? false);
+/** Decided, and seen through: whoever is spoken to does not vanish in the middle of the sentence, and whoever comes along is there on the way. */
+function isSettled(p: PlayerEntity, mark: string): boolean {
+  if (p.tales.done.includes(mark)) return true;
+  const [id, m] = mark.split('#') as [string, string], t = TALES[id], mine = findTale(p, id);
+  return t !== undefined && mine !== undefined && isTaleReady(t, mine.parts) && marksIn(t, mine.parts).includes(m);
+}
+/** Somebody who is only there for whom they concern (`PersonDef.seen`). Goes by what is settled, not by what has just been said. */
+export const isThereFor = (p: PlayerEntity, d: PersonDef): boolean => !d.seen || (d.seen.by?.some((m) => isSettled(p, m)) ?? true) && !(d.seen.not?.some((m) => isSettled(p, m)) ?? false);
 
 const startOf = (t: TaleDef): TaleEntry => ({ id: t.id, parts: t.goals.map(() => 0) });
 
