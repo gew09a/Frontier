@@ -1,6 +1,7 @@
 import { BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, liftAt, piecesOfSpan, planOf, regionAt, townOf, townPieces, wonderFloors, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
 import { halfAt, madeOf, toRim } from '@frontier/shared/town';
 import { structureFeed, type Built } from './feed.ts';
+import { hungUp } from './flags.ts';
 import { FIGURE_MOST, landUniforms } from './ground.ts';
 import { styleOf, type StyleId } from '../kit/city/culture.ts';
 import { footingOf, styledId } from '../kit/city/index.ts';
@@ -92,7 +93,7 @@ const TROD: Readonly<Partial<Record<StructureKind, number>>> = { garden: 2.5, gr
 
 /** Shows it until the returned function is called. */
 export function showRealm(): () => void {
-  const cells = new Map<number, { s: Structure; region: RegionId }[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [], marks = new Set<Structure>(), builder = new Set<Structure>(), towns: HubPlan[] = [];
+  const cells = new Map<number, { s: Structure; region: RegionId }[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [], marks = new Set<Structure>(), builder = new Set<Structure>(), towns: HubPlan[] = [], hung = new Map<number, Built[]>();
   for (const { id: region } of BOOKS) {
     const p = planOf(region);
     if (!p) continue;
@@ -113,15 +114,16 @@ export function showRealm(): () => void {
   const build = (cx: number, cz: number): readonly Built[] => {
     const own = cells.get(cellKey(cx, cz)) ?? [], town = townPieces(cx, cz); if (own.length + town.length === 0) return none;
     for (const s of town) { const r = TROD[s.kind]; if (!r || builtOver(s.x, s.z)) continue; structureFeed.trodden++; for (const u of s.kind === 'garden' ? [-1.4, 1.4] : [0]) yards.push({ x: s.x + Math.cos(s.yaw) * u, z: s.z - Math.sin(s.yaw) * u, r, grade: s.kind === 'statue' ? 1 : 0.34 }); }
-    for (let i = towns.length - 1; i >= 0; i--) { const h = towns[i]!; if (Math.hypot(h.square.x - (cx + 0.5) * CELL_M, h.square.z - (cz + 0.5) * CELL_M) > (h.far ?? h.r) + CELL_M) continue; yards.push(...pavedYards(h)); structureFeed.trodden++; towns.splice(i, 1); }
+    for (let i = towns.length - 1; i >= 0; i--) { const h = towns[i]!; if (Math.hypot(h.square.x - (cx + 0.5) * CELL_M, h.square.z - (cz + 0.5) * CELL_M) > (h.far ?? h.r) + CELL_M) continue; yards.push(...pavedYards(h)); structureFeed.trodden++; towns.splice(i, 1);
+      for (const b of hungUp(h, styleOf(regionAt(h.square.x, h.square.z) ?? 'hollowdown'))) { const k = cellKey(cellOf(b.x), cellOf(b.z)), l = hung.get(k); if (l) l.push(b); else hung.set(k, [b]); } }
     const here = own[0]?.region ?? regionAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) ?? 'hollowdown';
-    return [...own, ...town.map((s) => ({ s, region: here }))].flatMap(({ s, region }): Built[] => { const mark = marks.has(s) || (s.kind === 'statue' && town.includes(s)) ? MARKS[region] : undefined; if (mark) return [{ ...s, look: mark, lift: liftAt(s.x, s.z) }];
+    return [...hung.get(cellKey(cx, cz)) ?? [], ...[...own, ...town.map((s) => ({ s, region: here }))].flatMap(({ s, region }): Built[] => { const mark = marks.has(s) || (s.kind === 'statue' && town.includes(s)) ? MARKS[region] : undefined; if (mark) return [{ ...s, look: mark, lift: liftAt(s.x, s.z) }];
       const bit = bitOf(s.kind, s.seed), up = liftAt(s.x, s.z), style = styleOf(region);
       // Everything small in one box of models; what stands on the stones stands as high as they are.
       if (s.kind === 'pond') return [{ ...s, look: 'town_bits', seed: bit, y: Math.max(contHeight(s.x, s.z), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => contHeight(s.x + Math.sin(i * 0.785) * 3.6 * s.s, s.z + Math.cos(i * 0.785) * 3.2 * s.s) - 0.06)) }];
       if (bit >= 0) return [{ ...s, look: 'town_bits', seed: bit, ...(up ? { lift: up } : {}), ...(LONG.has(s.kind) ? sloped(s) : {}) }];
       if (builder.has(s) && !homeOf(s) && SHUT.has(s.kind)) return shutHouse(s, style);
-      const list = tall(s, style); return up > 0 ? list.map((b) => (b.home || b.y !== undefined ? b : { ...b, lift: up })) : list; });
+      const list = tall(s, style); return up > 0 ? list.map((b) => (b.home || b.y !== undefined ? b : { ...b, lift: up })) : list; })];
   };
   structureFeed.add({ id: 'realm', structures: (cx, cz) => { const k = cellKey(cx, cz); let l = ready.get(k); if (!l) ready.set(k, l = build(cx, cz)); return l; }, yards: () => yards });
   return () => { structureFeed.remove('realm'); landUniforms.uFigureN.value = 0; };
