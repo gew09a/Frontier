@@ -2,9 +2,11 @@ import type { WaterAt } from './continent/api.ts';
 
 /** Static geometry both sides collide against, plus the terrain height function. */
 
+/** A piece of something larger: where that has its middle. What stands in the way of an eye opens as a whole. */
+export type Whole = readonly [x: number, z: number];
 export type Collider =
-  | { k: 'circle'; x: number; z: number; r: number; /** Height; low props do not block line of sight. */ h: number; tag?: string }
-  | { k: 'box'; x: number; z: number; hx: number; hz: number; yaw: number; h: number; tag?: string };
+  | { k: 'circle'; x: number; z: number; r: number; /** Height; low props do not block line of sight. */ h: number; tag?: string; whole?: Whole }
+  | { k: 'box'; x: number; z: number; hx: number; hz: number; yaw: number; h: number; tag?: string; whole?: Whole };
 
 export interface Bounds { minX: number; maxX: number; minZ: number; maxZ: number }
 
