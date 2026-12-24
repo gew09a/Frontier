@@ -198,9 +198,9 @@ export function* landSteps(): Steps<ValeCover> {
   }
   yield 0.82;
 
-  const mask = yield* maskSteps();
   const feet = feetTexture(PAINTED ? B : { minX: 0, maxX: 1, minZ: 0, maxZ: 1 }, PAINTED ? [...VALE_STRUCTURES.flatMap(footOf), ...valeScatter().map(trunkOf)] : []);
-  yield 0.97;
+  yield 0.84;
+  const mask = yield* maskSteps();
   const height = heightTexture(VALE_FIELD), color = byteTexture(rgba, COLS, ROWS, true), maskT = byteTexture(mask.data, mask.w, mask.h), a = byteTexture(coverA, COLS, ROWS), b = byteTexture(coverB, COLS, ROWS), third = byteTexture(coverC, COLS, ROWS);
   return {
     land, shares: look, roof: roofAt,

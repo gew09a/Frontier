@@ -1,8 +1,9 @@
 import { chooseLook, LOOK, PAINTED, setStyle, STYLES, type Look } from '../render/materials/look.ts';
 
-/** How the game may look, for the settings and for `/look`. The first is how it has always looked. */
+/** How the game may look, for the settings and for `/look`. The first is the usual one, the second how it looked before. */
 export const LOOKS: readonly { id: Look; name: string; note: string }[] = [
-  { id: 'classic', name: 'Today', note: 'As it was' },
+  { id: 'f', name: `F · ${STYLES.f.name}`, note: 'Grass in the wind, clear warm colours, weathered walls' },
+  { id: 'classic', name: 'As before', note: 'The first look, with all its grain' },
   { id: 'a', name: `A · ${STYLES.a.name}`, note: 'The same colours without the grain, full ground, soft edges' },
   { id: 'b', name: `B · ${STYLES.b.name}`, note: 'Tall grass in the wind, pale distance, a rim of light' },
   { id: 'c', name: `C · ${STYLES.c.name}`, note: 'Broad planes, clear colours, a warm sun' },
@@ -14,13 +15,13 @@ export const lookNow = (): Look => now;
 /** `a`, `weathered`, `today`, `1`: whatever somebody may call one of them. */
 export function lookCalled(word: string): Look | null {
   const w = word.trim().toLowerCase(); if (!w) return null;
-  if (['1', 'today', 'classic', 'old', 'off'].includes(w)) return 'classic';
+  if (['1', 'today', 'before', 'as before', 'classic', 'old', 'off'].includes(w)) return 'classic';
   return LOOKS.find((l) => l.id === w || l.name.toLowerCase().slice(4).startsWith(w))?.id ?? null;
 }
 
 const BACK = 'frontier.back';
 /**
- * From one mood to another it happens at once. Today's look has models and pictures of its own, so to and from it the page is
+ * From one mood to another it happens at once. The first look has models and pictures of its own, so to and from it the page is
  * loaded again, and whoever was in the world comes back into it by himself. False: that is under way.
  */
 export function switchLook(v: Look, inWorld = false): boolean {

@@ -55,7 +55,7 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
   slider(sound, 'Effects', 0, 1, 0.05, () => s.sfx, (v) => { s.sfx = v; }, pct);
   const looks = group(left, 'Look');
   const tiles = div('set__looks', looks), said = div('set__note', looks);
-  const tell = (): void => { const l = LOOKS.find((q) => q.id === lookNow()); said.textContent = `${l?.note ?? ''}. ${lookNow() === 'classic' ? 'Any other loads the game again and brings you back; after that they change at once.' : 'Going back to Today loads the game again.'}`; };
+  const tell = (): void => { const l = LOOKS.find((q) => q.id === lookNow()); said.textContent = `${l?.note ?? ''}. ${lookNow() === 'classic' ? 'Any other loads the game again and brings you back; after that they change at once.' : '"As before" loads the game again.'}`; };
   for (const l of LOOKS) {
     const row = h('label', 'set__look', tiles, { title: l.note }), input = h('input', '', row, { type: 'radio', name: 'look' });
     h('span', '', row, { text: l.name });

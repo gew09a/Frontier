@@ -6,10 +6,10 @@ import { feetTexture, footDistance, footOf } from '../src/render/env/feet.ts';
 
 describe('looks', () => {
   it('begin with the one everybody knows, and every other can be called by letter and by name', () => {
-    expect([LOOK, PAINTED]).toEqual(['classic', false]);
-    expect(LOOKS.map((l) => l.id)).toEqual(['classic', ...Object.keys(STYLES)]);
+    expect([LOOK, PAINTED]).toEqual(['f', true]);
+    expect(LOOKS.map((l) => l.id).sort()).toEqual(['a', 'b', 'c', 'classic', 'd', 'e', 'f']);
     for (const [id, s] of Object.entries(STYLES)) for (const word of [id, id.toUpperCase(), s.name, s.name.slice(0, 4)]) expect(lookCalled(word)).toBe(id);
-    for (const word of ['today', 'classic', '1']) expect(lookCalled(word)).toBe('classic');
+    for (const word of ['today', 'before', 'classic', '1']) expect(lookCalled(word)).toBe('classic');
     expect(lookCalled('neon')).toBeNull(); expect(lookCalled('')).toBeNull();
   });
   it('change from the chat, on any server', () => {

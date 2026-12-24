@@ -69,11 +69,11 @@ vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
  * does under a heavy sky. The characters keep their hard steps and ink, and so stand out from it.
  */
 const SOFT_LIGHT = /* glsl */`
-${PAINTED ? 'uniform vec4 uPaint;' : ''}
+${PAINTED ? 'uniform vec4 uPaint;\nuniform vec2 uLeaf;\n// 1 for whatever grows.\nfloat grown = 0.0;' : ''}
 vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
   float t = dot( normal, lightDirection );
   float soft = mix( max( t, 0.0 ), smoothstep( -0.18, 0.95, t ), 0.55 );
-  return vec3( ${PAINTED ? 'mix( soft, 0.12 * clamp( t, 0.0, 1.0 ) + 0.74 * smoothstep( 0.02, 0.17, t ), uPaint.z )' : 'soft'} );
+  return vec3( ${PAINTED ? 'mix( soft, 0.12 * clamp( t, 0.0, 1.0 ) + 0.74 * smoothstep( 0.02, 0.17, t ), mix( uPaint.z, uLeaf.y, grown ) )' : 'soft'} );
 }
 `;
 
@@ -367,6 +367,7 @@ const GLOW = /* glsl */`
 /** Paint, then what it is painted on, then the pall over the land. */
 const WEAR = /* glsl */`
 glowing = vGlow;
+${PAINTED ? 'grown = GROWN;' : ''}
 // More than one: glass with the day behind it. When that has gone, it is a dark pane with a candle in it.
 if ( vGlow > 1.5 ) { glowing = vGlow - 1.0; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.030, 0.045, 0.095 ) + diffuseColor.rgb * 0.10, uDark ); }
 #ifdef SURFACED
@@ -374,6 +375,7 @@ if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
   if ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)} ) {
     vec3 k = cardAt( vTex );
     if ( k.y < 0.0 ) discard;
+    ${PAINTED ? 'grown = 1.0; k.x = mix( 1.0, k.x, uLeaf.x );' : ''}
     diffuseColor.rgb *= k.x;
     if ( vTexN.w > ${(BLOOM_LAYER - 0.5).toFixed(1)} ) {
       // The colour travels as its square root, or dark ones would come in steps. Only the bloom glows, never the leaves.
@@ -383,6 +385,7 @@ if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
     }
   } else {
   int l = int( vTexN.w - 0.5 );
+  ${PAINTED ? 'if ( l == SURF_LEAF || l == SURF_MOSS ) grown = 1.0;' : ''}
   sPos = vTex;
   Surf f = surfRound( l, vTex, vTexN.xyz, 1.0 );
   diffuseColor.rgb *= f.tint * f.open;
@@ -453,8 +456,8 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     s.uniforms.uFogNorth = worldUniforms.uFogNorth;
     s.uniforms.uPall = worldUniforms.uPall;
     s.uniforms.uHaze = worldUniforms.uHaze; s.uniforms.uHazeSun = worldUniforms.uHazeSun; s.uniforms.uHazeDir = worldUniforms.uHazeDir; s.uniforms.uShade = worldUniforms.uShade;
-    Object.assign(s.uniforms, surfaceUniforms); s.uniforms.uInkless = styleUniforms.uInkless;
-    const defines = `${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}`;
+    Object.assign(s.uniforms, surfaceUniforms); s.uniforms.uInkless = styleUniforms.uInkless; s.uniforms.uLeaf = styleUniforms.uLeaf;
+    const defines = `${PAINTED ? `#define GROWN ${v.leafy ? '1.0' : '0.0'}\n` : ''}${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}`;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${defines}${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nspin( objectNormal, 0.0 );')
