@@ -30,7 +30,7 @@ import { evenly } from './ways.ts';
  * next with what is left of a hedge or a wall beside them, and small remains in between. Then the same, thinner, for the open
  * country. Runs last, and draws its luck from its own names: nothing the author has put somewhere moves for it.
  */
-export interface Site { region: RegionId; book: RegionContent; places: Map<string, Place>; taken: Clearing[]; structures: Structure[]; clearings: Clearing[]; worn: Clearing[]; planted: Planted[]; hearts: Heart[]; lanes: readonly (readonly Spot[])[]; spawns: RealmSpawn[]; people: readonly Spot[]; complain(text: string): void;
+export interface Site { region: RegionId; book: RegionContent; places: Map<string, Place>; taken: Clearing[]; structures: Structure[]; clearings: Clearing[]; worn: Clearing[]; planted: Planted[]; hearts: Heart[]; lanes: readonly (readonly Spot[])[]; /** The paths that have been trodden here, for whoever has to keep them free (sense.ts). */ ways: Spot[][]; spawns: RealmSpawn[]; people: readonly Spot[]; complain(text: string): void;
   steady(x: number, z: number): boolean; outOfTown(x: number, z: number, far: number): boolean; freeOfWalls(x: number, z: number, r?: number): boolean;
   stand(who: readonly EnemyId[], at: Spot, level: number, area: PlaceId, rng: Rng, mild: boolean): void; levelIn(area: string, o: readonly [number, number] | undefined, rng: Rng): number;
   build(look: readonly Piece[], at: Spot, rng: Rng, keep: number): void; put(id: string, at: Spot, rng: Rng): void }
@@ -176,6 +176,7 @@ export function fill(o: Site): void {
       const way = Array.from({ length: n + 1 }, (_, i): Spot => { const t = i / n, out = Math.sin(t * Math.PI) * sag * l + Math.sin(t * Math.PI * 3) * l * 0.018; return { x: a.x + (b.x - a.x) * t - ((b.z - a.z) / l) * out, z: a.z + (b.z - a.z) * t + ((b.x - a.x) / l) * out }; });
       const bad = way.filter((q, i) => !dry(q.x, q.z) || holdOn(q.x, q.z, 12) !== null || !steady(q.x, q.z) || (i > 5 && i < n - 5 && !room.free(q.x, q.z, 0.5))).length;
       if (bad > n * 0.14) continue;
+      o.ways.push(way);
       for (const q of way) if (dry(q.x, q.z) && contRoadDistance(q.x, q.z) > 0.5) { tread(q.x + (rng() - 0.5) * 0.8, q.z + (rng() - 0.5) * 0.8, TRACK + rng() * 0.5); o.clearings.push({ x: cm(q.x), z: cm(q.z), r: TRACK + 0.8 }); }
       // On the one side more than on the other, and in stretches: whoever pulls out a hedge does not take every second bush.
       const hx = sizeOf(edge, 1).hx, long = edge === 'hedge' ? 1.7 : edge === 'fence' ? 1.25 : 1.45, step = hx * 2 * long;

@@ -1,8 +1,10 @@
 export { extentOf, overSurface, trianglesOf, type Drawn, type Extent, type Ground, type Model, type Trouble } from './drawn.ts';
 export { doorsToRoads, gatesInWalls, inRoads, isHouse } from './roads.ts';
-export { belongTogether, clips } from './clips.ts';
+export { belongTogether, clips, isSoft } from './clips.ts';
 export { besideRoads, clearOf, reachOf, rimOf } from './clear.ts';
 export { courses, onWater, type Course } from './water.ts';
+export { doorsOf, hasDoor, type Doors, type Keeper, type SignOf } from './doors.ts';
 export { isLevel, leanAt, leanOf, type Stand } from './lean.ts';
 export { onGround } from './stands.ts';
 export { SPREAD } from './reach.ts';
+export { covers, plateOf, tidy, type Tidying } from './tidy.ts';

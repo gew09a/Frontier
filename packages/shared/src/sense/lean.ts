@@ -8,9 +8,9 @@ import { reachOf } from './clear.ts';
  */
 export interface Stand { readonly y: number; readonly right: number; readonly front: number }
 /** Built with a level, or meant to stand like that. */
-const LEVEL = /cottage|house|longhouse|lodge|^inn|smithy|^store|armory|guildhall|stables|chapel|barn|mill|tower|crypt|keep|hall|pavilion|tent|burnt|broken|ruin_house|stair|step|cliff|cut_face|gate|_arch|entrance|dock|boardwalk|bridge|boat|raft|stilt|spire|crane|statue|shepherd|saint|straw_king|faceless|obelisk|outlook|scaffold|beacon|hut|sail|carpet_roof|hay_cover|market|abbey|castle|throne|silk_tree|fallen_oak|kiln|forge|fountain/;
+const LEVEL = /cottage|house|longhouse|lodge|^inn|smithy|^store|armory|guildhall|stables|chapel|barn|mill|tower|crypt|keep|hall|pavilion|tent|burnt|broken|ruin_house|stair|step|cliff|cut_face|entrance|dock|boardwalk|bridge|boat|raft|stilt|spire|crane|statue|shepherd|saint|straw_king|faceless|obelisk|outlook|scaffold|beacon|hut|sail|carpet_roof|hay_cover|market|abbey|castle|throne|silk_tree|fallen_oak|kiln|forge|fountain|clamp/;
 /** Comes in rows, and follows whatever it goes over. */
-const ROW = /fence|hedge|low_wall|fold_wall|palisade|spike_wall|barricade|stakes|_rail|red_thread|bee_bole|cord_wood|ruin_wall|stone_wall/;
+const ROW = /fence|hedge|low_wall|fold_wall|palisade|spike_wall|barricade|stakes|_rail|red_thread|bee_bole|cord_wood|ruin_wall|stone_wall|castle_wall|abbey_wall|gate|_arch/;
 export const isLevel = (kind: string): boolean => LEVEL.test(kind) && !ROW.test(kind);
 export function leanOf(s: Pick<Structure, 'kind' | 'x' | 'z' | 'yaw' | 's'>, land: (x: number, z: number) => number, reach: readonly [number, number, number, number] = reachOf(s.kind)): Stand {
   const y = land(s.x, s.z); if (isLevel(s.kind)) return { y, right: 0, front: 0 };
@@ -22,5 +22,5 @@ export function leanAt(x: number, z: number, yaw: number, u0: number, u1: number
   const right = u1 - u0 < 0.5 ? 0 : hold((at(u1, 0) - at(u0, 0)) / (u1 - u0)), front = v1 - v0 < 0.5 ? 0 : hold((at(0, v1) - at(0, v0)) / (v1 - v0));
   // Down until no corner of it hangs; the earth comes up at the others, and hides less than a hand of it.
   let low = 0; for (const u of [u0, 0, u1]) for (const v of [v0, 0, v1]) low = Math.min(low, at(u, v) - y - u * right - v * front);
-  return { y: y + Math.max(low, -0.35), right, front };
+  return { y: y + Math.max(low, -0.28), right, front };
 }

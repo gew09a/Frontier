@@ -19,6 +19,7 @@ import { LANE_CALM_M, laneBetween, laneDistance, roadEnds } from './lanes.ts';
 import { NEAR_M, OFF_ROAD_M, RING_M, askedFor, capAt, baseOf, entryOf, toEntry } from './entry.ts';
 import { fill } from './filling.ts';
 import { spreads } from './grow.ts';
+import { sensible } from './sense.ts';
 import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
 import type { PlaceId } from './tale.ts';
 import { evenly, wayBetween } from './ways.ts';
@@ -284,8 +285,9 @@ function settle(book: RegionContent): RegionPlan {
     stand(p.who, way[0]!, p.level, null, rng, { route: way, roam: 0 });
     camp++;
   });
+  const ways: Spot[][] = [];
   if (spreads(book)) fill({
-    region, book, places, taken, structures, clearings, worn, planted, hearts, lanes, spawns, people: [...people.values()], complain, steady, outOfTown, freeOfWalls, levelIn, build, put: (id, at, rng) => put(id as ThingId, at, rng),
+    region, book, places, taken, structures, clearings, worn, planted, hearts, lanes, ways, spawns, people: [...people.values()], complain, steady, outOfTown, freeOfWalls, levelIn, build, put: (id, at, rng) => put(id as ThingId, at, rng),
     stand: (who, at, level, area, rng, mild) => { stand(who, at, level, area, rng, mild ? { mild: true } : {}); camp++; },
   });
   // Whoever stands beside a cart track lets people pass.
@@ -303,7 +305,8 @@ function settle(book: RegionContent): RegionPlan {
     const own = s.area ? places.get(s.area)?.row.packs ?? [] : [], weak = baseOf([s.enemy]) <= cap ? null : [...own, ...book.wild.packs].filter((k) => k.who.length === 1 && baseOf(k.who) <= cap)[0]?.who[0] ?? null, enemy = weak ?? s.enemy;
     spawns[i] = { ...s, enemy, level: Math.max(baseOf([enemy]), Math.min(s.level, cap)), ...(d < OFF_ROAD_M ? { mild: true } : {}) };
   });
-  return { region, book, places, structures, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, lanes, spans, entry, complaints };
+  const laid = sensible({ region, book, places, structures, people, things, wakes, guards, chests, hearts, lanes, stones }, ways);
+  return { region, book, places, structures: laid, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, lanes, spans, entry, complaints };
 
 }
 

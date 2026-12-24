@@ -30,18 +30,17 @@ function indexOf(lines: readonly (readonly Spot[])[]): Index {
 let roadsOf: { of: unknown; lines: readonly (readonly Spot[])[] } | null = null;
 const roadLines = (): readonly (readonly Spot[])[] => { const of = contRoads(); if (roadsOf?.of !== of) roadsOf = { of, lines: of.map((r) => r.points) }; return roadsOf.lines; };
 
-/** Metres to the middle of the nearest road or, of these, cart track; `most` where there is none so near. */
-export function toRoad(lanes: readonly (readonly Spot[])[], x: number, z: number, most = 60): number {
-  let d = most;
-  for (const ix of [indexOf(roadLines()), indexOf(lanes)]) {
-    if (ix.size === 0) continue;
-    for (let i = Math.floor((x - d) / G); i <= Math.floor((x + d) / G); i++) for (let k = Math.floor((z - d) / G); k <= Math.floor((z + d) / G); k++) for (const [ax, az, bx, bz] of ix.get(key(i, k)) ?? []) {
-      const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), e = Math.hypot(ax + dx * t - x, az + dz * t - z);
-      if (e < d) d = e;
-    }
+/** Metres to the middle of the nearest of these ways; `most` where there is none so near. */
+export function toLines(lines: readonly (readonly Spot[])[], x: number, z: number, most: number): number {
+  const ix = indexOf(lines); let d = most;
+  if (ix.size > 0) for (let i = Math.floor((x - d) / G); i <= Math.floor((x + d) / G); i++) for (let k = Math.floor((z - d) / G); k <= Math.floor((z + d) / G); k++) for (const [ax, az, bx, bz] of ix.get(key(i, k)) ?? []) {
+    const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), e = Math.hypot(ax + dx * t - x, az + dz * t - z);
+    if (e < d) d = e;
   }
   return d;
 }
+/** Metres to the middle of the nearest road or, of these, cart track. */
+export const toRoad = (lanes: readonly (readonly Spot[])[], x: number, z: number, most = 60): number => toLines(lanes, x, z, toLines(roadLines(), x, z, most));
 
 /** Half a road, and a step to its edge. */
 const EDGE_M = 4;

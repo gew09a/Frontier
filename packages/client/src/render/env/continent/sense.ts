@@ -1,7 +1,7 @@
 import { FOOTPRINTS, HOLDS, cellKey, cellOf, clips, contHeight, contRoadDistance, contRoads, doorsToRoads, gatesInWalls, homeOf, inRoads, isHouse, onGround, onWater, planOf, regionAt, waterAt, type Drawn, type Ground, type RegionId, type Trouble } from '@frontier/shared';
 import { KIT, structureScale, type KitId } from '../kit/structures.ts';
 import { modelOf } from '../vale/sense.ts';
-import { footingOfBuilt } from './built.ts';
+import { seatOfBuilt } from './built.ts';
 import { structureFeed, type Built } from './feed.ts';
 import { showFinds } from './finds/index.ts';
 import { shellOf } from './homes.ts';
@@ -9,7 +9,7 @@ import { showRealm } from './realm.ts';
 import { showHolds } from './war/feed.ts';
 
 /** Common sense for the continent: the rules of shared/sense, asked about everything that is drawn there (scripts/sense/land.ts). */
-export interface OnLand extends Drawn { readonly from: string; readonly b: Built }
+export interface OnLand extends Drawn { readonly from: string; readonly b: Built; /** It has a footing under it. */ readonly foot: boolean }
 /** The boards lie this much over the origin of every room (homes.ts). */
 const BOARDS = 0.06;
 let shown = false;
@@ -29,8 +29,8 @@ export function landDrawn(region: RegionId, towns = false): OnLand[] {
 }
 const scale = { x: 1, y: 1, z: 1 };
 function drawnBuilt(b: Built, from: string): OnLand {
-  structureScale(b, scale); const { x: sx, y: sy, z: sz } = scale, shell = shellOf(b), h = shell ? b.home ?? homeOf(b) : null, kind = (h ? shell! : b.look ?? b.kind) as KitId, f = isHouse(b.kind) ? FOOTPRINTS[b.kind] : null, more = { from, b, sx, sy, sz, yaw: b.yaw, model: modelOf(`${kind}:${b.seed % KIT[kind].variants}`), kind: kindOf(b), right: b.lean ?? 0, front: b.tilt ?? 0, ...(f?.k === 'box' ? { solid: [f.hx * sx, f.hz * sz, Math.min(f.h, 2.6)] as const } : {}) };
-  if (!h) return { ...more, x: b.x, y: footingOfBuilt(b, contHeight), z: b.z };
+  structureScale(b, scale); const { x: sx, y: sy, z: sz } = scale, shell = shellOf(b), h = shell ? b.home ?? homeOf(b) : null, kind = (h ? shell! : b.look ?? b.kind) as KitId, f = isHouse(b.kind) ? FOOTPRINTS[b.kind] : null, more = { from, b, sx, sy, sz, yaw: b.yaw, foot: true, model: modelOf(`${kind}:${b.seed % KIT[kind].variants}`), kind: kindOf(b), ...(f?.k === 'box' ? { solid: [f.hx * sx, f.hz * sz, Math.min(f.h, 2.6)] as const } : {}) };
+  if (!h) { const { y, right, front, foot } = seatOfBuilt(b, contHeight); return { ...more, x: b.x, y, z: b.z, right, front, foot: foot > 0.25 }; }
   const c = Math.cos(b.yaw), n = Math.sin(b.yaw), [ox, oz] = h.room.core ?? [0, 0];
   return { ...more, x: b.x + ox * sx * c + oz * n, y: h.y - BOARDS, z: b.z - ox * sx * n + oz * c };
 }
@@ -60,7 +60,7 @@ export function landTroubles(region: RegionId, list: readonly OnLand[] = landDra
   if (on('door')) out.push(...doorsToRoads(list, landGround));
   if (on('gate')) out.push(...gatesInWalls(list.filter((d) => contRoadDistance(d.x, d.z) < 14), contRoads()));
   if (on('clip')) for (const { here, mine } of tiles(list, 14)) out.push(...clips(here).filter(mine));
-  if (on('floats', 'sunk')) for (const { here } of tiles(list.filter((d) => !homeOf(d.b)), 0)) out.push(...onGround(here, landGround));
+  if (on('floats', 'sunk')) for (const { here } of tiles(list.filter((d) => !homeOf(d.b)), 0)) out.push(...onGround(here, landGround).filter((t) => t.rule !== 'floats' || !here.some((d) => d.x === t.x && d.z === t.z && (d as OnLand).foot)));
   if (on('dry', 'deck', 'posts', 'wet')) for (const { here } of tiles(list, 0)) out.push(...onWater(here, landGround));
   return out;
 }

@@ -70,6 +70,7 @@ const TOGETHER: readonly (readonly [RegExp, RegExp])[] = [
 export const belongTogether = (a: string, b: string): boolean => TOGETHER.some(([p, q]) => (p.test(a) && q.test(b)) || (p.test(b) && q.test(a)));
 /** Leaves give way, and what one walks through does too. */
 const SOFT = /^(bush|fernclump|berrybush|hazel|gorse|heatherbush|thornbush|blightbush|mushrooms|gloomshrooms|twigs|papyrus|shells|skull|bones|stones|mossstones|blackstones|crop_row|stook|grain|driftwood|field|lavender|flower_bed)$/;
+export const isSoft = (kind: string): boolean => SOFT.test(kind);
 const MOST = 0.25;
 /** No two things run into each other by more than a hand's length unless they belong together. */
 export function clips(list: readonly Drawn[], fine: (a: Drawn, b: Drawn) => boolean = () => false): Trouble[] {

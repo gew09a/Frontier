@@ -1,8 +1,10 @@
 import * as THREE from 'three';
-import { CELL_M, FOOTPRINTS, type StructureKind } from '@frontier/shared';
+import { CELL_M, FOOTPRINTS, isLevel, leanAt, leanOf, reachOf, regionAt, type Stand, type StructureKind } from '@frontier/shared';
 import { smoothstep } from '../noise.ts';
 import { KIT, structureScale, type KitId } from '../kit/structures.ts';
 import { structureFeed, type Built } from './feed.ts';
+import { footingOf, styledId } from '../kit/city/index.ts';
+import { styleOf } from '../kit/city/culture.ts';
 import type { HomesView } from './homes.ts';
 import type { Models, Thing } from './models.ts';
 
@@ -51,16 +53,31 @@ const nameOf = (b: Built): string => `${b.look ?? b.kind}:${b.seed}:${b.x.toFixe
 
 /** How large it is, for whoever has to seat it: from the middle to its edge, and its height. */
 export const sizeOfBuilt = (b: Built): { w: number; h: number } => { const f = FOOTPRINTS[b.kind as StructureKind]; return !f || f.k === 'none' ? { w: 2.5, h: 1 } : { w: (f.k === 'circle' ? f.r : Math.max(f.hx, f.hz)) * b.s, h: f.h }; };
-/** The height it stands at: the lowest ground under it, for on a slope nothing may hang in the air. */
-export function footingOfBuilt(b: Built, height: (x: number, z: number) => number): number {
-  if (b.y !== undefined) return b.y;
-  const { w } = sizeOfBuilt(b); let y = height(b.x, b.z);
-  if (w > 1.5) for (let i = 0; i < 4; i++) y = Math.min(y, height(b.x + Math.sin(i * 1.571 + b.yaw) * w * 0.7, b.z + Math.cos(i * 1.571 + b.yaw) * w * 0.7) + 0.35);
-  return y + (b.lift ?? 0);
+/** Of cloth and poles: it leans with the hill a little, as whoever put it up had to. */
+const CLOTH = /tent|market|awning|yurt|hut|pavilion|sail|rack/, CLOTH_MOST = 0.2;
+/** A house whose door is shut stands at most so high over the ground before its door, on a footing, and the hill comes up behind it. */
+const SILL_M = 0.3;
+export interface Seat extends Stand { /** Metres of footing to be seen under it. */ readonly foot: number }
+/**
+ * How it stands on the land, which nobody has levelled for it: what is small or comes in rows follows the ground, a house has
+ * a footing, and everything else that was built with a level stands on the lowest ground under it. Nothing hangs in the air.
+ */
+export function seatOfBuilt(b: Built, height: (x: number, z: number) => number): Seat {
+  if (b.y !== undefined) return { y: b.y, right: b.lean ?? 0, front: b.tilt ?? 0, foot: 0 };
+  const lift = b.lift ?? 0, kind = b.kind as StructureKind;
+  if (!isLevel(kind)) { const l = kind === 'field' ? leanAt(b.x, b.z, b.yaw, -4 * b.s, 4 * b.s, -3.4 * b.s, 3.4 * b.s, 0.55, height) : leanOf(b, height); return { ...l, y: l.y + lift, foot: 0 }; }
+  const c = Math.cos(b.yaw), n = Math.sin(b.yaw), box = FOOTPRINTS[kind]?.k === 'box' ? 1 : b.s, r = reachOf(kind), u0 = r[0] * b.s * 0.88, u1 = r[1] * b.s * 0.88, v0 = r[2] * box * 0.88, v1 = r[3] * box * 0.88, at = (u: number, v: number): number => height(b.x + u * c + v * n, b.z - u * n + v * c);
+  if (CLOTH.test(kind)) { const l = leanAt(b.x, b.z, b.yaw, u0, u1, v0, v1, CLOTH_MOST, height); return { ...l, y: l.y + lift, foot: 0 }; }
+  let low = Infinity, high = -Infinity; for (const u of [u0, 0, u1]) for (const v of [v0, 0, v1]) { const y = at(u, v); low = Math.min(low, y); high = Math.max(high, y); }
+  if (footingOf(kind) < 0) return { y: low + lift, right: 0, front: 0, foot: 0 };
+  const door = at(0, v1 + 0.6), y = Math.max(door, Math.min(high, door + SILL_M)) + 0.03;
+  return { y: y + lift, right: 0, front: 0, foot: Math.max(0, y - low) };
 }
 
 export function createBuiltView(models: Models, height: (x: number, z: number) => number, homes: HomesView | null = null): BuiltView {
   const cells = new Map<number, Cell>(), queue: number[] = [], anims: Anim[] = [], standing = new Set<Thing>(), scale = { x: 1, y: 1, z: 1 }, at = new THREE.Vector3(1e9, 0, 0);
+  /** What a house on a slope stands on. */
+  const feet = new Map<Thing, Thing>(), off = (t: Thing): void => { const f = feet.get(t); if (f) { models.remove(f); feet.delete(t); } };
   let version = 0, trodden = structureFeed.trodden;
 
   const put = (b: Built): Thing => {
@@ -69,8 +86,9 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
     const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [34, TINY_M] : SMALL.has(b.kind) ? [50, SMALL_M] : [92, h > 8 ? BIG_M : PLAIN_M];
     const own = homes?.put(b, lod, hide);
     if (own) { standing.add(own); version++; return own; }
-    const t = models.add(kind, b.seed % KIT[kind].variants, b.x, footingOfBuilt(b, height), b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide);
-    if (b.lean || b.tilt) { t.lean = b.lean ?? 0; t.tilt = b.tilt ?? 0; models.pose(t, 1, 1, 0, 0); }
+    const seat = seatOfBuilt(b, height), t = models.add(kind, b.seed % KIT[kind].variants, b.x, seat.y, b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide);
+    if (seat.right || seat.front) { t.lean = seat.right; t.tilt = seat.front; models.pose(t, 1, 1, 0, 0); }
+    if (seat.foot > 0.25) feet.set(t, models.add(styledId('footing', b.style ?? styleOf(regionAt(b.x, b.z) ?? 'hollowdown')) as KitId, footingOf(b.kind as StructureKind), b.x, seat.y - 0.02, b.z, b.yaw, scale.x, 1, 1, lod, hide));
     standing.add(t); version++;
     return t;
   };
@@ -83,7 +101,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       c.things.delete(k); standing.delete(s.t); version++;
       const i = anims.findIndex((a) => a.t === s.t);
       if (i >= 0) anims.splice(i, 1);
-      homes?.drop(s.t);
+      homes?.drop(s.t); off(s.t);
       if (!seen) { models.remove(s.t); continue; }
       const { w, h } = sizeOfBuilt(s.b);
       s.t.quiet = true;
@@ -99,7 +117,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       anims.push({ t, k: -(0.2 + (b.seed % 100) / 90), dur: 0.6 + Math.min(1.4, h * 0.05), up: true, dusted: false, w, h, tilt: 0 });
     }
   };
-  const drop = (c: Cell): void => { for (const s of c.things.values()) { standing.delete(s.t); homes?.drop(s.t); models.remove(s.t); const i = anims.findIndex((a) => a.t === s.t); if (i >= 0) anims.splice(i, 1); } c.things.clear(); cells.delete(keyOf(c.cx, c.cz)); version++; };
+  const drop = (c: Cell): void => { for (const s of c.things.values()) { standing.delete(s.t); homes?.drop(s.t); off(s.t); models.remove(s.t); const i = anims.findIndex((a) => a.t === s.t); if (i >= 0) anims.splice(i, 1); } c.things.clear(); cells.delete(keyOf(c.cx, c.cz)); version++; };
 
   const stop = structureFeed.watch((change) => {
     if (!change) { for (const c of cells.values()) refill(c, false); self.onYards?.(); return; }
