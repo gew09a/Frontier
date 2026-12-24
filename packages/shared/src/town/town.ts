@@ -7,7 +7,7 @@ import { Ground, fence, furnish, green, halvesOf, overgrown } from './furnish.ts
 import { ON_MARKET, setCamp, setMarket, type MarketSpots } from './market.ts';
 import { ELSEWHERE, HOMES, askedFor, cutPlots, isPlaced, undivided } from './plots.ts';
 import { Line, clash, cornersOf, evenly, far, from, mix, offPiece, toPiece, toRim, within, type Pt, type Rect } from './shape.ts';
-import { REACH, halfAt, layWays, type Net } from './streets.ts';
+import { REACH, halfAt, layWays, rooted, type Net } from './streets.ts';
 import { plant } from './trees.ts';
 import type { Door, Market, Placed, Plot, Steps, Street, Strip, Town, TownInput, TownLand } from './types.ts';
 
@@ -19,8 +19,10 @@ import type { Door, Market, Placed, Plot, Steps, Street, Strip, Town, TownInput,
  */
 export function buildTown(o: TownInput, land: TownLand, look: { culture: CultureId; region: RegionId | null }): Town { for (const job = townSteps(o, land, look); ;) { const q = job.next(); if (q.done) return q.value; } }
 /** The same in small pieces, for whoever must not be kept waiting: a browser that has a picture to draw, a server with a tick to keep. */
-export function* townSteps(o: TownInput, land: TownLand, look: { culture: CultureId; region: RegionId | null }): Steps<Town> {
-  const luck = (what: string) => mulberry32(hashString(`${o.id}:${what}`)), ways = yield* layWays(o, land, luck('ways')), { net, market } = ways, wanted = askedFor(o).filter((q) => q.from <= o.stage).map((q) => q.kind);
+export function* townSteps(asked: TownInput, given: TownLand, look: { culture: CultureId; region: RegionId | null }): Steps<Town> {
+  // Two that lie close together have settled long ago whose field ends where.
+  const theirs = asked.beside, land: TownLand = theirs?.length ? { ...given, taken: (x, z) => theirs.some((s) => Math.hypot(s.x - x, s.z - z) < Math.hypot(asked.x - x, asked.z - z) * s.share) || !!given.taken?.(x, z) } : given;
+  const o = rooted(asked, land), luck = (what: string) => mulberry32(hashString(`${o.id}:${what}`)), ways = yield* layWays(o, land, luck('ways')), { net, market } = ways, wanted = askedFor(o).filter((q) => q.from <= o.stage).map((q) => q.kind);
   yield; const { plots: all, missing } = yield* cutPlots(o, ways, luck('plots')), g = new Ground(land, (p) => net.edge(p)), here = net.streets.filter((s) => s.from <= Math.max(3, o.stage));
   for (const s of here) blockStreet(g, s);
   // Where a street comes out on the market place one has to get past.
@@ -56,7 +58,7 @@ export function* townSteps(o: TownInput, land: TownLand, look: { culture: Cultur
   yield* fill(g, o, net, plots, rim, market, luck('green'));
   yield; tidy(g); yield;
   const shown = here.map((s) => trimmed(s, here, plots, rim, o));
-  return { input: o, x: o.x, z: o.z, streets: shown, market: o.stage >= 3 ? market : null, plots, structures: g.structures, small: g.small, trees: g.trees.map((t) => plant(look.culture, look.region, t)), paths: g.paths, patches: g.patches, strips, doors: g.doors, gates, ...{ wake: spots.wake, stone: spots.stone }, chest: chestOf(g, spots), r, out: Math.max(r, ...strips.flatMap((q) => q.points.map((p) => far(p, o)))), missing };
+  return { input: asked, x: o.x, z: o.z, streets: shown, market: o.stage >= 3 ? market : null, plots, structures: g.structures, small: g.small, trees: g.trees.map((t) => plant(look.culture, look.region, t)), paths: g.paths, patches: g.patches, strips, doors: g.doors, gates, ...{ wake: spots.wake, stone: spots.stone }, chest: chestOf(g, spots), r, out: Math.max(r, ...strips.flatMap((q) => q.points.map((p) => far(p, o)))), missing };
 }
 
 /** The last look round, for what one plot has put into another or a wall into the street. */
@@ -129,7 +131,7 @@ function about(g: Ground, wanted: readonly StructureKind[], here: readonly Stree
   if (market) { const m = Math.ceil(market.hx / 2.4), n = Math.ceil(market.hz / 2.2); for (let i = -m; i <= m; i++) for (let k = -n; k <= n; k++) { const p = from(market, i * 2.4, k * 2.2); if (toRim(market.rim, p) < -1.8) spots.push({ p, yaw: look(p) + Math.PI, d: 26 + r() * 20 }); } }
   spots.sort((a, b) => a.d - b.d);
   for (const k of rest) { const h = halvesOf(k); let i = -1; const step = (q: (typeof spots)[number]): Pt => from({ ...q.p, yaw: q.yaw }, 0, h.hz + 1.1);
-    for (const gap of [0.35, 0.05]) if (i < 0) i = spots.findIndex((q) => !g.land.wet(q.p.x, q.p.z) && g.room(step(q).x, step(q).z, gap + 0.1) && g.put(k, q.p.x, q.p.z, q.yaw, { large: true, seed: Math.floor(r() * 1e8), gap }) !== null);
+    for (const [gap, before] of [[0.35, 0.5], [0.05, 0.5], [0.05, 0.25]] as const) if (i < 0) i = spots.findIndex((q) => !g.land.wet(q.p.x, q.p.z) && g.room(step(q).x, step(q).z, before) && g.put(k, q.p.x, q.p.z, q.yaw, { large: true, seed: Math.floor(r() * 1e8), gap }) !== null);
     // Wood and barrels stand in the yards as it is.
     if (i < 0) { if (!g.small.some((q) => q.kind === k)) missing.push(k); continue; } const [q] = spots.splice(i, 1); g.door(k, { ...step(q!), yaw: q!.yaw }); g.keep(step(q!).x, step(q!).z, 0.7); }
 }
@@ -144,9 +146,10 @@ function landing(g: Ground, wanted: readonly StructureKind[], here: readonly Str
     const q = banks.find((b) => {
       const room = kind === 'dock' ? 5.4 : 2.6; if (taken.some((t) => far(t.p, b.p) < t.r + room)) return false;
       const out = kind === 'dock' ? 0.9 : kind === 'rowboat' ? 2.4 : -2.6, turn = Math.atan2(b.ux, b.uz), c = { x: b.p.x + b.ux * out, z: b.p.z + b.uz * out, yaw: turn + Math.PI / 2 }, tips = [from(c, 0, room - 1.2), from(c, 0, 1.2 - room)], wet = tips.filter((t) => land.wet(t.x, t.z)).length;
-      if (kind === 'fish_rack' ? wet > 0 || land.wet(c.x, c.z) : kind === 'rowboat' ? wet < 2 || !land.wet(c.x, c.z) : wet < 1) return false;
+      const step = { x: b.p.x - b.ux * 1.9, z: b.p.z - b.uz * 1.9 };
+      if (kind === 'fish_rack' ? wet > 0 || land.wet(c.x, c.z) || !g.room(step.x, step.z, 0.55) : kind === 'rowboat' ? wet < 2 || !land.wet(c.x, c.z) : wet < 1) return false;
       if (!g.put(kind, c.x, c.z, kind === 'fish_rack' ? turn : c.yaw + (kind === 'rowboat' ? (r() - 0.5) * 0.24 : 0), { large: true, seed: Math.floor(r() * 1e6), gap: 0.1 })) return false;
-      taken.push({ p: b.p, r: room }); const step = { x: b.p.x - b.ux * 1.9, z: b.p.z - b.uz * 1.9 }; if (kind !== 'rowboat' || g.room(step.x, step.z, 0.5)) g.door(kind, { ...step, yaw: turn + Math.PI });
+      taken.push({ p: b.p, r: room }); if (kind !== 'rowboat' || g.room(step.x, step.z, 0.5)) g.door(kind, { ...step, yaw: turn + Math.PI });
       if (kind === 'dock') { g.paths.push({ points: [b.from, mix(b.from, step, 0.5), step], half: 0.8, laid: false }); g.patches.push({ ...step, yaw: turn, hx: 4.4, hz: 1.9, of: 'mud' }); for (const [k, u, v] of [['crates', -3.2, -0.6], ['barrels', 3, -0.4], ['sack_heap', -1.7, -1.4]] as const) { const t = from({ ...step, yaw: turn }, u, v); g.put(k, t.x, t.z, r() * 6, { seed: Math.floor(r() * 1e6), gap: 0.1 }); } }
       return true;
     }); if (!q) missing.push(kind);
@@ -166,7 +169,7 @@ function* furlongs(g: Ground, o: TownInput, net: Net, plots: readonly Plot[], ri
   // Round everything a circle first: most of the land has nothing to do with most of the town.
   const yards = quads.map((q) => { const c = mix(q[0], q[2], 0.5); return { q, c, r: Math.max(...q.map((k) => far(k, c))) }; }), ways = roads.map((s) => { const c = s.line.on(s.line.length / 2); return { s, c, r: Math.max(...s.line.points.map((k) => far(k, c))) }; }), wide = rim ? { c: rim.reduce((a, b) => ({ x: a.x + b.x / rim.length, z: a.z + b.z / rim.length }), { x: 0, z: 0 }), r: 0 } : null; if (wide && rim) wide.r = Math.max(...rim.map((k) => far(k, wide.c)));
   const clear = (p: Pt, room: number): boolean => !land.wet(p.x, p.z) && (!wide || far(wide.c, p) > wide.r + 8 + room || toRim(rim!, p) > 7 + room) && g.room(p.x, p.z, room) && !taken.some((q) => far(q, p) < room + 4.6) && !ways.some((w) => far(w.c, p) < w.r + w.s.half + w.s.more + room + 1.5 && w.s.line.near(p).d < w.s.half + w.s.more + room + 1.4) && !yards.some((w) => far(w.c, p) < w.r + room + 1.7 && toRim(w.q, p) < room + 1.6)
-    && !passing.some((w) => offPiece(p.x, p.z, w.a, w.b) < w.half + room + 1) && !land.taken?.(p.x, p.z) && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, k]) => land.wet(p.x + i! * (room + 1.5), p.z + k! * (room + 1.5)));
+    && !passing.some((w) => offPiece(p.x, p.z, w.a, w.b) < w.half + room + 1) && !land.taken?.(p.x, p.z) && !land.kept?.(p.x, p.z) && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, k]) => land.wet(p.x + i! * (room + 1.5), p.z + k! * (room + 1.5)));
   const size = plots.reduce((m, p) => Math.max(m, ...p.quad.map((q) => far(q, o))), 20); let found = 0;
   for (let i = 0; i < 90 && found < want; i++) {
     yield;

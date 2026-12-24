@@ -13,6 +13,13 @@ That is the first question, because nobody ever settled anywhere for the view.
   chapel, a mine, a lord's barn. The builder looks for the roads that pass and for the water. Where there is water, the first
   lane keeps to the dry side of the bank, boats and stages lie where the bank is nearest to the green, and one lane goes
   through the ford to the fields on the other side.
+- **The roads of the land are there first.** If one passes within fifty metres, the middle of the place lies on it. Every road that
+  comes in is a street as far as the last house: the two that are most nearly one road make the main street, others leave from
+  the back of the market, and one that joins ours before the gate or runs past behind the houses is a street as well. People
+  stray a little to either side of it, never so far that the road itself would run through somebody's hedge; where no street lies on a
+  road nobody builds there all the same, and over a market place it stays wide enough for a cart.
+- **Neighbours have settled long ago whose field ends where.** Where two places lie close together each keeps to its side, and the
+  larger one has more of the land between them (`TownInput.beside`).
 - **Ways come from feet.** House to well, field to barn, everybody to church. So no way is straight, none is as wide here as it is
   there, and where many ways meet the ground stays open.
 - **Things stand where the work is.** The smith a little apart, because of sparks. The inn where the carts stop. The church where there is
@@ -60,7 +67,8 @@ one width, lamps at even distances.
 ## A city (stages 6 and 7)
 
 The same rules with more behind them: a second and third row of streets, a larger market, a stone wall. Only here do the great
-streets have a kerb and a raised footway. (To do: several cores that have grown into one another, squares, a second wall.)
+streets have a kerb and a raised footway, side streets end at that kerb, and behind the footway stones go on as far as the walls: no
+grass is left there, and what has no house on it lies behind a wall and not behind a hurdle. (To do: several cores that have grown into one another, squares, a second wall.)
 
 ## Growing
 
@@ -77,6 +85,9 @@ streets have a kerb and a raised footway. (To do: several cores that have grown 
 - From the market one comes on foot to every door and to every gate.
 - No house stands in another, in the water or on a cliff; nothing stands in a house.
 - No plot has been forgotten: something is done with every piece of ground.
+- One gets through on every road of the land, and nobody stands in a barrel: neither the people of a tale nor the watch.
+- For forty metres from the last fence nobody attacks, nor in the corn, wherever the border runs (`realm/quiet.ts`).
+- Carters, latecomers and other people's haystacks (`realm/filling.ts`) lie outside the gardens, the corn and the streets.
 - Every street comes out somewhere: on another street, on the market, or in the fields.
 
 ## Which house is open

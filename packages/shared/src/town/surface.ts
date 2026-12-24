@@ -12,6 +12,8 @@ import type { Market, Patch, Path, Street, Town, TownStage } from './types.ts';
 export const madeOf = (kind: Street['kind'], stage: TownStage): 0 | 1 | 2 | 3 => (stage >= 6 ? (kind === 'main' ? 2 : 3) : stage === 5 ? (kind === 'lane' ? 0 : 3) : 0);
 /** Metres above the land: the middle of the street, its gutter, and the pavement. */
 export const CROWN = 0.11, GUTTER = 0.035, KERB = 0.2, KERB_W = 0.3;
+/** And so far behind the footway of a city stones go on. */
+const COURT = 2.7;
 /** Two kerbs that would meet in a corner go round it instead. */
 const BOW = 4.6;
 /** Laid stones and trodden ground lie so much over the grass, and cobbles so much. */
@@ -56,9 +58,13 @@ export function surfaceOf(t: Pick<Town, 'streets' | 'market' | 'paths' | 'strips
     return f < 9 ? smin(e, f) : e;
   };
   const kerb = (x: number, z: number): number => joined(grid, x, z), place = (x: number, z: number, e: number): number => (plaza && Math.abs(x - plaza.x) < 60 && Math.abs(z - plaza.z) < 60 ? smin(e, Math.min(9, toRim(plaza.rim, { x, z }))) : e);
-  const worn = (x: number, z: number): number => place(x, z, joined(all, x, z)), stones = (x: number, z: number): number => (stage < 5 ? 9 : place(x, z, joined(all, x, z, true)));
   const beside = (x: number, z: number): number => { let e = 9; const l = grid.at(x, z); for (let i = 0; i < l.length; i++) { const q = l[i]!; if (past(q, x, z)) continue; const d = offPiece(x, z, q.a, q.b) - q.half - q.pave; if (d < e) e = d; } return e; };
   const edge = (x: number, z: number): number => { const e = beside(x, z), p = { x, z }; return market ? Math.min(e, toRim(market.rim, p)) : e; };
+  /** Along the great streets of a city no grass is left between the footway and the walls: people wait there, and carts turn. */
+  const court = (x: number, z: number): number => { if (stage < 6) return 9; const e = edge(x, z); return e > COURT + 1.5 ? 9 : Math.max(e - COURT, -0.35 - e, 1.3 - kerb(x, z)); };
+  /** A side street ends at the kerb of the great one, not on it. */
+  const short = (x: number, z: number, e: number): number => (stage < 6 || e > 1.3 ? e : Math.max(e, 1.3 - kerb(x, z)));
+  const worn = (x: number, z: number): number => Math.min(court(x, z), short(x, z, place(x, z, joined(all, x, z)))), stones = (x: number, z: number): number => (stage < 5 ? 9 : Math.min(court(x, z), short(x, z, place(x, z, joined(all, x, z, true)))));
   const reach = t.r + 12;
   return {
     kerb, edge, beside, worn, stones, market, reach,

@@ -145,7 +145,7 @@ function* build(t: Town, s: Surface): Steps<THREE.Group> {
     // One gutter, in the middle, where everything runs together; it ends where it meets an older one.
     if (town) for (const q of t.streets) if (madeOf(q.kind, stage) === 3) {
       let run: { x: number; z: number }[] = []; const flush = (): void => { if (run.length > 3) strip(run, 0.3, 11, STONES_UP + 0.012); run = []; };
-      for (let at = 0.8; at < q.line.length - 0.8; at += 1.2) { const p = q.line.on(at), { ux, uz } = q.line.dir(at, 5), off = 0.16 * Math.sin(at * 0.21 + q.id), c = { x: p.x + uz * off, z: p.z - ux * off }; if (t.streets.some((o) => o.id < q.id && o.line.near(c).d < halfAt(o, 0) * 0.9)) flush(); else run.push(c); } flush();
+      for (let at = 0.8; at < q.line.length - 0.8; at += 1.2) { const p = q.line.on(at), { ux, uz } = q.line.dir(at, 5), off = 0.16 * Math.sin(at * 0.21 + q.id), c = { x: p.x + uz * off, z: p.z - ux * off }; if (s.kerb(c.x, c.z) < 0.4 || t.streets.some((o) => o.id < q.id && o.line.near(c).d < halfAt(o, 0) * 0.9)) flush(); else run.push(c); } flush();
     }
   }
   // ── The open field ──

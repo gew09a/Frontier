@@ -53,6 +53,8 @@ export function titheBarn(_v: number, d: Detail): Prop {
   return out;
 }
 
+/** What everybody trusts more than each other: the town's own scales, and a table for the money. */
+export const scales = (): Prop => [part(join(xf(block(1.6, 0.1, 0.7), { p: [-2.5, 0.8, 0] }), ...[-0.65, 0.65].map((x) => xf(block(0.1, 0.8, 0.6, { y0: 0 }), { p: [-2.5 + x, 0, 0] })), xf(block(0.12, 2, 0.12, { y0: 0 }), { p: [2.5, 0, 0] }), xf(block(1.3, 0.1, 0.1), { p: [2.5, 1.95, 0], r: [0, 0, 0.09] })), plank), part(join(...[-0.55, 0.55].flatMap((x) => [xf(loft([{ y: 0, r: 0.05 }, { y: 0.06, r: 0.26 }], { n: 8 }), { p: [2.5 + x, 1.15 + x * 0.09, 0] }), tube([[2.5 + x, 1.95 + x * 0.09, 0], [2.5 + x, 1.2 + x * 0.09, 0]], [0.012, 0.012], 3)])), iron)];
 /** The town hall: a room on stone piers, and under it the scales and whoever comes in out of the rain. One walks through. 8.4 by 5.6. */
 export function tolbooth(_v: number, d: Detail): Prop {
   const w = 8.4, z = 5.6, up = 3.05, eave = 6.1, out: Prop = [], pier = (x: number, q: number, l: number): Poly => xf(block(0.62, up + 0.4, l, { y0: -0.4, bev: d ? 0 : 0.03 }), { p: [x, 0, q] });
@@ -62,7 +64,7 @@ export function tolbooth(_v: number, d: Detail): Prop {
   out.push(part(join(...beams), timber), part(join(...[-1, 1].flatMap((s) => [-3.05, -1.02, 1.02, 3.05].map((x) => xf(block(0.8, 0.95, 0.1), { p: [x, up + 1.75, s * (z / 2 + 0.17)] })))), lit));
   // A bell for fires, markets and the evening.
   out.push(part(join(...[-1, 1].flatMap((x) => [-1, 1].map((q) => xf(block(0.14, 1.3, 0.14, { y0: 9.1 }), { p: [x * 0.5, 0, q * 0.5] })))), timber), part(loft([{ y: 10.3, r: 0.95 }, { y: 11.7, r: 0.03 }], { n: 4, phase: Math.PI / 4 }), { c: '#4c443d', surf: 'slate' }), part(xf(loft([{ y: 0, r: 0.3 }, { y: 0.12, r: 0.24 }, { y: 0.4, r: 0.14 }, { y: 0.45, r: 0.02 }], { n: 8 }), { p: [0, 9.7, 0] }), { c: PAL.brass, surf: 'metal' }));
-  if (!d) out.push(part(join(xf(block(1.6, 0.1, 0.7), { p: [-2.5, 0.8, 0] }), ...[-0.65, 0.65].map((x) => xf(block(0.1, 0.8, 0.6, { y0: 0 }), { p: [-2.5 + x, 0, 0] })), xf(block(0.12, 2, 0.12, { y0: 0 }), { p: [2.5, 0, 0] }), xf(block(1.3, 0.1, 0.1), { p: [2.5, 1.95, 0], r: [0, 0, 0.09] })), plank), part(join(...[-0.55, 0.55].flatMap((x) => [xf(loft([{ y: 0, r: 0.05 }, { y: 0.06, r: 0.26 }], { n: 8 }), { p: [2.5 + x, 1.15 + x * 0.09, 0] }), tube([[2.5 + x, 1.95 + x * 0.09, 0], [2.5 + x, 1.2 + x * 0.09, 0]], [0.012, 0.012], 3)])), iron));
+  if (!d) out.push(...scales());
   return out;
 }
 

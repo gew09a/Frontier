@@ -1,4 +1,5 @@
 import { contHeight, contRoads, contSites } from '../continent/index.ts';
+import { SPOTS } from '../finds/spots.ts';
 import type { RegionId, Site } from '../continent/api.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import { cultureOf } from '../settlements/cultures.ts';
@@ -28,9 +29,9 @@ const USUAL: Readonly<Record<HubDraft['kind'], readonly string[]>> = { camp: [],
 const STANDS_FOR: Readonly<Record<string, readonly string[]>> = { smithy: ['lava_forge'], chapel: ['mead_hall', 'altar_stone', 'temple_face', 'spirit_poles', 'tomb_gate'], tithe_barn: ['barn', 'mead_hall'] };
 /** Asked a hundred thousand times for one town, and water is slow to answer: every metre is asked once. */
 function realmLand(self: string): TownLand {
-  const others = contSites().filter((s) => s.id !== self && ['ruin', 'dungeon', 'landmark'].includes(s.kind)), known = new Map<number, boolean>();
+  const others = contSites().filter((s) => s.id !== self && ['ruin', 'dungeon', 'landmark'].includes(s.kind)), finds = SPOTS[regionIn(self)] ?? [], known = new Map<number, boolean>();
   return {
-    height: contHeight, roads: contRoads(), taken: (x, z) => others.some((s) => (s.x - x) ** 2 + (s.z - z) ** 2 < (Math.min(s.r, 30) + 5) ** 2),
+    height: contHeight, roads: contRoads(), taken: (x, z) => others.some((s) => (s.x - x) ** 2 + (s.z - z) ** 2 < (Math.min(s.r, 30) + 5) ** 2), kept: (x, z) => finds.some((f) => (f[2] - x) ** 2 + (f[3] - z) ** 2 < 64),
     wet(x, z) { const i = Math.round(x), k = Math.round(z), key = (i + 65536) * 262144 + k + 65536; let w = known.get(key); if (w === undefined) known.set(key, w = depthAt(i, k) > 0.08); return w; },
   };
 }
@@ -62,13 +63,13 @@ function roomOf(t: Town, x: number, z: number): number {
 }
 export const roomIn = (hub: Pick<HubPlan, 'town'>, x: number, z: number): number => { const t = townOf(hub); return t ? roomOf(t, x, z) : 9; };
 
-export function hubOfTown(id: string, h: HubDraft, site: Site, as: Partial<Pick<TownInput, 'stage' | 'most' | 'wanted' | 'wall'>> = {}): HubPlan {
+export function hubOfTown(id: string, h: HubDraft, site: Site, as: Partial<Pick<TownInput, 'stage' | 'most' | 'wanted' | 'wall' | 'beside'>> = {}): HubPlan {
   const region = regionIn(id), wanted = [...h.build, ...USUAL[h.kind].filter((k) => !h.build.some((b) => b.split('*')[0] === k) && !(STANDS_FOR[k] ?? []).some((q) => h.build.some((b) => b.split('*')[0] === q))).map((k) => `${k}?`)], homes = h.build.flatMap((w) => { const [k, n = '1'] = w.split('*') as [string, string?]; return ELSEWHERE.has(k as StructureKind) ? Array.from({ length: Number(n) }, () => k as StructureKind) : []; }), { fields } = cultureOf(region);
   const mm = (v: number): number => Math.round(v * 1000) / 1000, input: TownInput = { id, x: mm(site.x), z: mm(site.z), yaw: mm(site.yaw), stage: STAGE[h.kind], most: STAGE[h.kind], style: styleOf(region), wanted, wall: h.wall ?? null, ...(homes.length ? { homes } : {}), ...(fields === 'crops' || h.build.some((b) => b.startsWith('field')) ? {} : { fields }), ...as }, town = townOf({ town: input })!;
   const square: Spot = town.market ? { x: town.market.x, z: town.market.z } : { x: site.x, z: site.z }, r = Math.max(...town.plots.flatMap((p) => p.quad.map((q) => Math.hypot(q.x - square.x, q.z - square.z))), ...town.gates.map((g) => Math.hypot(g.x - square.x, g.z - square.z)));
   const guards: Door[] = [], villagers: Spot[] = [], rng = mulberry32(hashString(`${id} people`));
   // Beside the way, a few steps inside, looking out.
-  for (const g of town.gates) for (const side of [-1, 1]) if (guards.length < (h.guards ?? 0)) { const spots = [4.1, 3.3, 4.9, 2.6, 5.7].map((off) => ({ x: g.x + Math.cos(g.yaw) * off * side - Math.sin(g.yaw) * 4, z: g.z - Math.sin(g.yaw) * off * side - Math.cos(g.yaw) * 4, yaw: g.yaw })); guards.push(spots.find((q) => roomOf(town, q.x, q.z) > 0.55) ?? spots[0]!); }
+  for (const g of town.gates) for (const side of [-1, 1]) if (guards.length < (h.guards ?? 0)) { const spots = [4, 2.4, 5.6, 0.8, 7.4, 9.5].flatMap((back) => [4.1, 3.3, 4.9, 2.6, 5.7].map((off) => ({ x: g.x + Math.cos(g.yaw) * off * side - Math.sin(g.yaw) * back, z: g.z - Math.sin(g.yaw) * off * side - Math.cos(g.yaw) * back, yaw: g.yaw }))); guards.push(spots.find((q) => roomOf(town, q.x, q.z) > 0.55) ?? spots[0]!); }
   for (let i = 0; i < 300 && villagers.length < (h.villagers ?? 0); i++) { const s = town.streets[Math.floor(rng() * town.streets.length)]!, at = rng() * s.line.length, p = s.line.on(at), d = s.line.dir(at), side = rng() < 0.5 ? 1 : -1, off = s.half + (s.pave ? s.pave * 0.6 : -0.7), v = { x: p.x + d.uz * off * side, z: p.z - d.ux * off * side }; if (dry(v.x, v.z) && Math.hypot(v.x - square.x, v.z - square.z) < r * 0.8 && villagers.every((o) => Math.hypot(o.x - v.x, o.z - v.z) > 6)) villagers.push(v); }
   const own = town.streets.flatMap((s) => s.line.points.filter((_, i) => i % 2 === 0).map((p) => ({ x: mm(p.x), z: mm(p.z), r: s.half + s.more * 0.5 + s.pave * 0.5 })));
   return { structures: town.structures.map(({ kind, x, z, yaw, s, seed }) => ({ kind, x, z, yaw, s, seed })), open: town.structures.flatMap((s, i) => (s.open ? [i] : [])), town: input, doors: town.doors, square, gates: town.gates, guards, villagers, wake: town.wake, stone: town.stone, chest: town.chest, lanes: own, r, far: Math.ceil(Math.max(r, ...town.strips.flatMap((q) => q.points.map((p) => Math.hypot(p.x - square.x, p.z - square.z))))) };

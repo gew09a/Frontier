@@ -47,7 +47,9 @@ describe('Wethercross', () => {
   });
   it('has its smith at work, until somebody comes', () => {
     const smith = [...zone.npcs.values()].find((e) => e.person?.look === 'folk_smith' && Math.hypot(e.move.x - hub().square.x, e.move.z - hub().square.z) < hub().r)!;
-    expect(smith, Object.values(PEOPLE).filter((q) => q.id.startsWith('hollowdown') && q.look === 'folk_smith').map((q) => q.area).join()).toBeDefined(); expect(smith.doing).toBe('hammer');
+    expect(smith, Object.values(PEOPLE).filter((q) => q.id.startsWith('hollowdown') && q.look === 'folk_smith').map((q) => q.area).join()).toBeDefined();
+    // From down the street one hears him; the town is wider than that by now.
+    teleportPlayer(zone, p, smith.move.x + Math.sin(smith.person!.yaw) * 24, smith.move.z + Math.cos(smith.person!.yaw) * 24); step(12); expect(smith.doing).toBe('hammer');
     teleportPlayer(zone, p, smith.move.x + 2, smith.move.z + 1); step(12); expect(smith.doing).toBeNull(); teleportPlayer(zone, p, hub().square.x + 3, hub().square.z + 3); step(12);
   });
   it('goes home after dark, all but a few, and comes out again in the morning', () => {

@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { BOOKS, CELL_M, TOWN_QUIET_M, planOf, realmCell, townOf, type RealmSpawn } from '@frontier/shared';
-import { toRim } from '@frontier/shared/town';
+import { toRim, withinRim as within } from '@frontier/shared/town';
 import { installRealLand } from '../src/world/land.ts';
 import { surveyRealm } from '../src/world/realm/settle.ts';
 
@@ -26,4 +26,16 @@ describe('the villages and towns of the continent', () => {
     // They have gone back, and not away.
     expect(seen).toBeGreaterThan(200);
   }, 400_000);
+  it('have nobody else\'s camp, haystack or wall in their gardens, their streets and their corn', () => {
+    const bad: string[] = [];
+    for (const b of BOOKS) {
+      const plan = planOf(b.id)!;
+      for (const [id, { hub }] of plan.places) {
+        const t = hub && townOf(hub); if (!t) continue;
+        const far = (hub.far ?? hub.r) + 12, own = [...t.structures, ...hub.structures], near = plan.structures.filter((s) => Math.hypot(s.x - hub.square.x, s.z - hub.square.z) < far && !own.some((o) => o.kind === s.kind && Math.hypot(o.x - s.x, o.z - s.z) < 0.2));
+        for (const s of near) if (t.plots.some((q) => within(q.quad, s.x, s.z)) || t.strips.some((q) => q.points.some((c) => Math.hypot(c.x - s.x, c.z - s.z) < q.half)) || t.streets.some((q) => q.line.near(s).d < q.half)) bad.push(`${id}: ${s.kind} at ${s.x.toFixed(0)}/${s.z.toFixed(0)}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  }, 200_000);
 });

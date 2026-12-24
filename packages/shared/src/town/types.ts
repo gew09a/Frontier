@@ -12,6 +12,8 @@ export interface TownLand {
   roads: readonly { half: number; paved: boolean; points: readonly Pt[] }[];
   /** Belongs to somebody else: a grave of old, the door of a dungeon. */
   taken?(x: number, z: number): boolean;
+  /** Something small lies there that somebody is meant to find: no field goes over it. */
+  kept?(x: number, z: number): boolean;
 }
 /** All that decides what a town looks like. The same answers, the same town, whoever asks. */
 export interface TownInput {
@@ -28,6 +30,8 @@ export interface TownInput {
   homes?: readonly StructureKind[];
   /** What lies outside: corn in strips, meadows for the cattle, or nothing at all. Corn if nobody says. */
   fields?: 'crops' | 'paddocks' | 'none';
+  /** The next places, if they lie so close that fields would meet, and how much more of the land between is theirs: 1 is half of it. */
+  beside?: readonly (Pt & { share: number })[];
 }
 export type Boundary = 'low_wall' | 'hedge' | 'fence' | 'wattle';
 

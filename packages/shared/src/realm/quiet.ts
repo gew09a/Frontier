@@ -45,8 +45,10 @@ export function toRoad(lanes: readonly (readonly Spot[])[], x: number, z: number
 
 /** Half a road, and a step to its edge. */
 const EDGE_M = 4;
+/** How far the last of a group stands from its middle. */
+const widthOf = (who: readonly EnemyId[]): number => (who.length === 1 ? 0 : 1.7 + who.length * 0.25);
 /** So far from the middle of a road a group has its middle that attacks: it notices nobody on it, wherever it is roaming just then. */
-export function standOff(who: readonly EnemyId[], level: number, roam: number, wide = who.length === 1 ? 0 : 1.7 + who.length * 0.25): number {
+export function standOff(who: readonly EnemyId[], level: number, roam: number, wide = widthOf(who)): number {
   let sees = 0;
   for (const id of who) { const def = ENEMIES[id]; if (def) sees = Math.max(sees, aggroReach(def, Math.max(level, def.level), Math.max(level, def.level) - 2)); }
   return Math.max(QUIET_M + wide, sees + roam + wide + EDGE_M);
@@ -69,4 +71,4 @@ export function fromTowns(safe: readonly Peaceful[], x: number, z: number): numb
   let d = Infinity; for (const s of safe) if (s.town) { const e = Math.hypot(s.x - x, s.z - z); d = Math.min(d, e - s.r + 7, e - (s.fields ?? 0) + TOWN_QUIET_M - 4); } return d;
 }
 /** So far from that fence a group has its place that attacks: whoever weeds the last bed is not noticed either. */
-export const standOffTown = (who: readonly EnemyId[], level: number, roam: number, wide?: number): number => Math.max(TOWN_QUIET_M, standOff(who, level, roam, wide));
+export const standOffTown = (who: readonly EnemyId[], level: number, roam: number, wide = widthOf(who)): number => Math.max(TOWN_QUIET_M + wide, standOff(who, level, roam, wide));

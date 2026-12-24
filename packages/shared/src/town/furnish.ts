@@ -44,7 +44,7 @@ export class Ground {
     return t;
   }
   tree(x: number, z: number, on: TreeSpot['on'], roll: number, r = 0.7): boolean { if (!this.room(x, z, r)) return false; this.trees.push({ x, z, on, roll }); this.block({ x, z, hx: 0.45, hz: 0.45, yaw: 0 }); return true; }
-  door(kind: string, d: Door): string { const n = (this.counts.get(kind) ?? 0) + 1, name = n === 1 ? kind : `${kind}#${n}`; this.counts.set(kind, n); this.doors.set(name, d); return name; }
+  door(kind: string, d: Door): string { const n = (this.counts.get(kind) ?? 0) + 1, name = n === 1 ? kind : `${kind}#${n}`; this.counts.set(kind, n); this.doors.set(name, d); this.keep(d.x, d.z, 0.6); return name; }
   /** Wall, hedge or hurdles from here to there, in pieces of about their usual length; `holes`: how much of it has fallen down. */
   run(kind: Boundary, a0: Pt, b0: Pt, seed: number, gap = 0.02, holes = 0): void {
     const thick = halvesOf(kind).hz + 0.06, a = this.off(a0, thick), b = this.off(b0, thick), l = far(a, b), f = FOOTPRINTS[kind], long = f.k === 'box' ? f.hx * 2 : 4, n = Math.max(1, Math.round(l / long)); if (l < 0.7) return;
@@ -145,7 +145,7 @@ function burgage(g: Ground, p: Plot, o: TownInput, r: Rng): void {
 /** The wall between two neighbours: the one to the left and the back; the one to the right is the neighbour's, if there is one. */
 export function fence(g: Ground, p: Plot, o: TownInput, since: number, right: boolean): void {
   if (p.kind === 'tithe_barn') return;
-  const q = p.quad, town = o.most >= 5 && p.address !== 'lane', kinds: readonly Boundary[] = town ? ['low_wall', 'wattle', 'wattle'] : ['hedge', 'wattle', 'hedge', 'low_wall'], kind = kinds[p.seed % kinds.length]!, cut = (a: Pt, b: Pt, u: number, v: number): [Pt, Pt] => [{ x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u }, { x: a.x + (b.x - a.x) * v, z: a.z + (b.z - a.z) * v }];
+  const q = p.quad, town = o.most >= 5 && p.address !== 'lane', kinds: readonly Boundary[] = o.stage >= 6 && p.address === 'main' ? ['low_wall'] : town ? ['low_wall', 'wattle', 'wattle'] : ['hedge', 'wattle', 'hedge', 'low_wall'], kind = kinds[p.seed % kinds.length]!, cut = (a: Pt, b: Pt, u: number, v: number): [Pt, Pt] => [{ x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u }, { x: a.x + (b.x - a.x) * v, z: a.z + (b.z - a.z) * v }];
   const side = (a: Pt, b: Pt, seed: number): void => { const l = Math.min(1, since / p.d); if (town && p.d > 24) { const m = Math.min(1, l + 9 / p.d); g.run('low_wall', ...cut(a, b, l, m), seed, -0.1); g.run('wattle', ...cut(a, b, m, 1), seed + 1, -0.1, 0.34); } else g.run(kind, ...cut(a, b, l, 1), seed, -0.1, town ? 0.1 : 0.16); };
   side(q[0], q[3], p.seed + 11); if (right) side(q[1], q[2], p.seed + 13);
   // At the back a gate to the lane, or a gap where it is easier.
@@ -154,7 +154,7 @@ export function fence(g: Ground, p: Plot, o: TownInput, since: number, right: bo
 
 /** Ground without a house: an orchard, or a piece of somebody's corn. */
 export function green(g: Ground, p: Plot, o: TownInput, r: Rng = mulberry32(p.seed)): void {
-  const y = yardOf(g, p, r), { at } = y; g.run(p.seed % 2 ? 'wattle' : 'hedge', at(-p.w / 2 + 0.2, 0.4), at(-0.9, 0.4), p.seed); g.run(p.seed % 2 ? 'wattle' : 'hedge', at(0.9, 0.4), at(p.w / 2 - 0.2, 0.4), p.seed + 1); croft(g, p, 1.4, p.d - 0.5, 0, r, y, o.most >= 5);
+  const y = yardOf(g, p, r), { at } = y, front: Boundary = o.stage >= 6 && p.address === 'main' ? 'low_wall' : p.seed % 2 ? 'wattle' : 'hedge'; g.run(front, at(-p.w / 2 + 0.2, 0.4), at(-0.9, 0.4), p.seed); g.run(front, at(0.9, 0.4), at(p.w / 2 - 0.2, 0.4), p.seed + 1); croft(g, p, 1.4, p.d - 0.5, 0, r, y, o.most >= 5);
 }
 
 /** A trade needs its house, and beside or behind it a yard with what the trade is done with. */
@@ -217,4 +217,6 @@ function manor(g: Ground, p: Plot, o: TownInput, r: Rng): void {
 export function overgrown(g: Ground, p: Plot, r: Rng): void {
   const has = [...g.structures, ...g.small].filter((s) => far(s, p) < 45 && within(p.quad, s.x, s.z)).length + g.trees.filter((t) => within(p.quad, t.x, t.z)).length; let more = Math.ceil(areaOf(p.quad) / 60) - has;
   for (let i = 0; i < 24 && more > 0; i++) { const u = 0.08 + r() * 0.84, v = 0.12 + r() * 0.8, q = mix(mix(p.quad[0], p.quad[1], u), mix(p.quad[3], p.quad[2], u), v); if (r() < 0.35 ? g.tree(q.x, q.z, 'about', r(), 1) : g.put('garden_bush', q.x, q.z, r() * 6, { seed: Math.floor(r() * 1e6), gap: 0.15 })) more--; }
+  // Where the house has left no more than a strip behind it, a barrel against the wall.
+  for (let i = 0; i < 40 && more > 0; i++) { const q = mix(mix(p.quad[0], p.quad[1], 0.04 + r() * 0.92), mix(p.quad[3], p.quad[2], 0.04 + r() * 0.92), i % 3 ? 0.84 + r() * 0.14 : r()); if (g.put(i % 2 ? 'rain_barrel' : 'garden_bush', q.x, q.z, r() * 6, { s: i % 2 ? 1 : 0.6, seed: Math.floor(r() * 1e6), gap: 0.02 })) more--; }
 }

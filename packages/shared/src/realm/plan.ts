@@ -142,8 +142,9 @@ function settle(book: RegionContent): RegionPlan {
   const place = (name: string): Place => places.get(name.includes(':') ? name : `${region}:${name}`)!;
 
   // ── Hubs, then areas: an area may lie by a hub, and a hub by an area ──
-  for (const [name, h] of Object.entries(draft.hubs)) {
-    const id: RealmId = `${region}:${name}`, spot = find.find(h.at), site = find.site(h.at.by), exact = site && Math.hypot(site.x - spot.x, site.z - spot.z) < 1 ? site : { id, kind: 'camp' as const, region, ...spot, yaw: (hashString(id) % 628) / 100, r: HUB_R[h.kind] }, plan = layOutHub(id, h, exact);
+  const hubs = Object.entries(draft.hubs).map(([name, h]) => ({ name, h, spot: find.find(h.at) }));
+  for (const { name, h, spot } of hubs) {
+    const id: RealmId = `${region}:${name}`, site = find.site(h.at.by), exact = site && Math.hypot(site.x - spot.x, site.z - spot.z) < 1 ? site : { id, kind: 'camp' as const, region, ...spot, yaw: (hashString(id) % 628) / 100, r: HUB_R[h.kind] }, plan = layOutHub(id, h, exact, hubs.filter((o) => o.name !== name).map((o) => ({ ...o.spot, kind: o.h.kind })));
     places.set(id, { row: book.places[id]!, outline: { ...outlineOf(id, plan.square, plan.r + 10, { ragged: 0.08 }), long: 1.06 }, hub: plan });
     structures.push(...plan.structures); guards.push(...plan.guards); villagers.push(...plan.villagers);
     // Beside a roadside stone nobody puts up a second one: that one moves in with them, and gets their name.
