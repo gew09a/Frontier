@@ -10,7 +10,8 @@ import { COUNT } from './pieces/count.ts';
 import { LANTERNS } from './pieces/lanterns.ts';
 import { SERVICE } from './pieces/service.ts';
 import { STAMPEDE } from './pieces/stampede.ts';
-import { CLIMB, OFF_DUTY } from './pieces/thornkeep.ts';REALM_PIECES } from '../realm/pieces/index.ts';
+import { CLIMB, OFF_DUTY } from './pieces/thornkeep.ts';
+import { REALM_PIECES } from '../realm/pieces/index.ts';
 
 /**
  * Set pieces: things that happen in the vale, out in the open, to everybody who is there. Nobody accepts

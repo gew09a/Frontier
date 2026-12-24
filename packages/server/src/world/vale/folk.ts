@@ -55,7 +55,6 @@ export function runVale(zone: Zone): void {
   runPieces(zone);
   runCalls(zone);
   runPip(zone);
-  runDay(zone, vale.day, Date.now());
   runDay(zone, vale.day, wallClock.now());
 }
 
