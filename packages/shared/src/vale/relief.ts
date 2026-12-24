@@ -80,7 +80,7 @@ function stepped(h: number, storey = STOREY): number {
  * So a place may lie on a slope, one house above the other, and nothing floats and nothing is buried.
  */
 interface Pad { x: number; z: number; r: number; y: number }
-const HOUSES: ReadonlySet<string> = new Set(['burnt_frame', 'cottage', 'longhouse', 'storehouse', 'townhouse', 'chapel', 'barn', 'windmill', 'lodge', 'stables', 'warehouse', 'watch_house', 'harbour_house', 'smithy', 'worksite', 'burnt_house', 'burnt_barn', 'ruin_house', 'broken_tower', 'tent', 'war_tent', 'bandit_tent', 'host_tent', 'host_pavilion', 'host_hall', 'host_forge', 'host_dump', 'host_tower', 'host_beacon', 'host_engine', 'round_tower', 'burrow_hut', 'crane', 'watch_beacon', 'straw_king', 'faceless_lord', 'stair_tower']);
+const HOUSES: ReadonlySet<string> = new Set(['burnt_frame', 'cottage', 'longhouse', 'storehouse', 'townhouse', 'chapel', 'barn', 'windmill', 'lodge', 'stables', 'warehouse', 'watch_house', 'harbour_house', 'smithy', 'worksite', 'burnt_house', 'burnt_barn', 'ruin_house', 'broken_tower', 'tent', 'war_tent', 'bandit_tent', 'host_tent', 'host_pavilion', 'host_hall', 'host_forge', 'host_dump', 'host_tower', 'host_beacon', 'host_engine', 'round_tower', 'burrow_hut', 'crane', 'watch_beacon', 'straw_king', 'faceless_lord', 'stair_tower', 'market', 'statue', 'stone_shepherd', 'sod_hut', 'hay_cover', 'watchtower', 'carpet_roof', 'hull_house']);
 const SOFT = 6.5;
 let pads: Pad[] | null = null;
 function padsOf(): Pad[] {

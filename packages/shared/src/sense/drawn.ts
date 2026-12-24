@@ -5,7 +5,7 @@
  * the ground, how far the road and where the water is, can have his land checked (scripts/sense/check.ts for Briarvale).
  */
 export interface Model { /** Points, three numbers each, and triangles, three points each, in the model's own metres. */ readonly p: ArrayLike<number>; readonly f: ArrayLike<number> }
-export interface Drawn { readonly kind: string; readonly x: number; readonly y: number; readonly z: number; readonly yaw: number; readonly sx: number; readonly sy: number; readonly sz: number; readonly model: Model; /** A house: half its width, half its depth and the height of its walls, in the world's metres. */ readonly solid?: readonly [hx: number, hz: number, h: number] }
+export interface Drawn { readonly kind: string; readonly x: number; readonly y: number; readonly z: number; readonly yaw: number; readonly sx: number; readonly sy: number; readonly sz: number; readonly model: Model; /** By how much it rises per metre to its right and to its front (lean.ts). */ readonly right?: number; readonly front?: number; /** A house: half its width, half its depth and the height of its walls, in the world's metres. */ readonly solid?: readonly [hx: number, hz: number, h: number] }
 export interface Ground {
   /** The land that is drawn. */
   height(x: number, z: number): number;
@@ -23,7 +23,7 @@ const world = new WeakMap<Drawn, Float32Array>();
 export function trianglesOf(d: Drawn): Float32Array {
   let out = world.get(d); if (out) return out;
   const { p, f } = d.model, c = Math.cos(d.yaw), s = Math.sin(d.yaw); out = new Float32Array(f.length * 3);
-  for (let i = 0; i < f.length; i++) { const k = f[i]! * 3, x = p[k]! * d.sx, z = p[k + 2]! * d.sz; out[i * 3] = d.x + x * c + z * s; out[i * 3 + 1] = d.y + p[k + 1]! * d.sy; out[i * 3 + 2] = d.z - x * s + z * c; }
+  for (let i = 0; i < f.length; i++) { const k = f[i]! * 3, x = p[k]! * d.sx, z = p[k + 2]! * d.sz; out[i * 3] = d.x + x * c + z * s; out[i * 3 + 1] = d.y + p[k + 1]! * d.sy + x * (d.right ?? 0) + z * (d.front ?? 0); out[i * 3 + 2] = d.z - x * s + z * c; }
   world.set(d, out); return out;
 }
 /** Calls back for points spread over its surface, none farther from the next than `step`. */
