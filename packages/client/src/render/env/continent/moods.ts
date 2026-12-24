@@ -74,7 +74,7 @@ const BOLD_MOODS: Readonly<Partial<Record<RegionId, Partial<Mood>>>> = {
   gloamwood: { keep: 0.74, tint: '#e2e8ec', haze: '#48626e', mid: '#42596e', high: '#1a2640', sun: '#d2dae4', sky: '#a8b8c0', soil: '#6e6c70', sunI: 2.6, hemiI: 3.9 },
   palewaste: { keep: 0.86, tint: '#e6eefa', haze: '#c2d8ea', high: '#4c86c0', sunI: 2.3 },
   cinderlands: { keep: 0.88, tint: '#f8e4d6', haze: '#9a6048', mid: '#7c5450', high: '#40343f' },
-  stormcrown: { keep: 0.84, tint: '#e4ecf6', haze: '#8092ae', mid: '#64789a', high: '#2e4060' },
+  stormcrown: { keep: 0.84, sunI: 2.3, tint: '#e4ecf6', haze: '#8092ae', mid: '#64789a', high: '#2e4060' },
   wyrmspine: { keep: 0.84, tint: '#f4ede6', haze: '#cdb29c', mid: '#aeb0b8', sun: '#ffdcb2', sunI: 3.9 },
   riven: { keep: 0.92, tint: '#f0e6f7', haze: '#9680b6', mid: '#7a6cac' },
 };
