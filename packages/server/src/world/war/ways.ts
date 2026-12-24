@@ -23,6 +23,11 @@ export function supplyWay(id: HoldId): Way | null {
   measured.set(id, way);
   return way;
 }
+/** Beside the roads, for patrols: so far off that one sees them from the road and is not seen. */
+export function besideWays(): Way[] {
+  supplyWay('' as HoldId);
+  return Object.entries(baked!).filter(([k]) => k.startsWith('beside:')).map(([, flat]) => measure(Array.from({ length: flat.length / 2 }, (_, i) => ({ x: flat[i * 2]!, z: flat[i * 2 + 1]! }))));
+}
 /** From a hold up the chain down to this one, through all that lie between. */
 export function marchWay(from: HoldId, to: HoldId): Way | null {
   const key = `${from}>${to}`, known = measured.get(key);
