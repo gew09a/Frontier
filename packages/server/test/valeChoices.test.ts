@@ -12,7 +12,7 @@ import { bootServer } from './helpers.ts';
 import { play, type Played } from './realmPlay.ts';
 
 /** Quests in which somebody has to make up their mind: only one of the ways can be gone, it is remembered, and people act on it. */
-const ready = (id: TaleId, level = 3, classId: 'warrior' | 'mage' = 'warrior'): Played => { const g = play('briarvale', classId); g.p.level = level; const t = TALES[id]!; g.p.tales = { active: [], done: [...t.after] }; g.meet(t.giver); g.accept(id); return g; };
+const ready = (id: TaleId, level = 3, classId: 'warrior' | 'mage' = 'warrior'): Played => { const g = play('briarvale', classId), t = TALES[id]!; g.p.level = Math.max(level, t.minLevel); g.p.tales = { active: [], done: [...t.after] }; g.meet(t.giver); g.accept(id); return g; };
 
 describe('goals of which one is enough', () => {
   const t = TALES['tale:wolves']!, at = (label: string): number => t.goals.findIndex((g) => g.label === label);

@@ -257,7 +257,7 @@ describe('tales', () => {
       for (const id of [...left]) {
         const t = TALES[id]!;
         if (s.p.level < t.minLevel) setLevel(a.zone, s.p, t.minLevel);
-        if (!talesAt(s.p, t.giver).some((o) => o.id === id && o.status === 'available')) continue;
+        if (!talesAt(s.p, t.giver).some((o) => o.id === id && (o.status === 'available' || o.status === 'past'))) continue;
         expect(acceptTale(s.p, t.giver, id)).toBe(true);
         for (const g of t.goals) {
           if (g.t === 'use') expect(things(a, g.thing).length, `${id}: ${g.thing}`).toBeGreaterThanOrEqual(g.count);
