@@ -371,6 +371,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         // Nobody in sight: once round the place.
         const r = ('r' in m ? (m as { r: number }).r : 30) * 0.7, w = (round++ * 2.4) % 6.28;
         const spot = { x: m.x + Math.sin(w) * (round === 1 ? 0 : r), z: m.z + Math.cos(w) * (round === 1 ? 0 : r) };
+        // Nobody walks up to a skull because the middle of the place happens to be there.
+        if (boss(spot, 26) && round < 9) { yield 'idle'; continue; }
         if (dist(spot, p.move) > 5) { const before = dist(spot, p.move); const w2 = go(spot, 5); for (;;) { if (alive(foes, 30).length > 0) break; const n = w2.next(); if (n.done) break; yield n.value; } if (dist(spot, p.move) > before - 1) yield* wait(1500, 'idle'); } else yield* wait(2000, 'idle');
       }
     };

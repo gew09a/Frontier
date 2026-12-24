@@ -22,6 +22,8 @@ interface Where {
   from: number; to: number;
   /** Closer to the next group than this and one fight becomes two. */
   gap?: number;
+  /** On a narrow strip: each as near the last as the gap allows, or the gaps between them are too short for anybody and too long for the walk. */
+  snug?: true;
   road?: number;
   /** Further conditions. */
   only?(x: number, z: number): boolean;
@@ -54,15 +56,18 @@ export const beyondBeginners = (x: number, z: number, level: number, n: number):
 
 function find(rng: Rng, w: Where, taken: readonly (Spot & { gap: number })[], body: number, calm = true, fits: (x: number, z: number) => boolean = () => true): Spot | null {
   const a = AREAS[w.area], b = VALE_BOUNDS;
-  for (let i = 0; i < 400; i++) {
+  let best: Spot | null = null, room = Infinity;
+  for (let i = w.snug ? -3600 : 0; i < 400; i++) {
     const t = rng() * Math.PI * 2, d = Math.sqrt(w.from ** 2 + rng() * (w.to ** 2 - w.from ** 2)) * (w.only ? 1 : areaEdge(w.area, t) / a.r), x = a.x + Math.sin(t) * d, z = a.z + Math.cos(t) * d;
     if (x < b.minX + 14 || x > b.maxX - 14 || z < b.minZ + 14 || z > b.maxZ - 14) continue;
     if (brookAt(x, z).d < 4 || (w.only ? !w.only(x, z) : lakeAt(x, z) < 1.12 || quarryDistance(x, z) < QUARRY.rim + 5)) continue;
     if (valeRoadDistance(x, z) < (w.road ?? 5) || (calm && !peaceful(x, z)) || taken.some((o) => Math.hypot(o.x - x, o.z - z) < Math.max(o.gap, w.gap ?? 15))) continue;
     if (!fits(x, z) || !collisionOf().free(x, z, body)) continue;
-    return { x, z };
+    if (!w.snug) return { x, z };
+    const next = Math.min(...taken.map((o) => Math.hypot(o.x - x, o.z - z) - o.gap));
+    if (next < room) { room = next; best = { x, z }; }
   }
-  return null;
+  return best;
 }
 
 // ── Enemies ─────────────────────────────────────────────────────────────────────
@@ -100,8 +105,9 @@ const PACKS: readonly Pack[] = [
   { area: 'stillmere', from: 21, to: 100, who: ['bogling_caller'], n: 5, level: 5, roam: 3, gap: 12, road: 4, only: hither },
   { area: 'stillmere', from: 21, to: 100, who: ['bogling', 'bogling_caller'], n: 3, level: 5, roam: 3, gap: 13, road: 4, only: hither },
   { area: 'stillmere', from: 21, to: 100, who: ['bogling'], n: 6, level: 5, roam: 4, gap: 12, road: 4, only: hither },
-  { area: 'farshore', from: 0, to: 66, who: ['bogling_caller'], n: 4, level: 5, roam: 3, gap: 13, road: 3, only: beyondWater },
-  { area: 'farshore', from: 0, to: 66, who: ['bogling'], n: 12, level: 5, roam: 3, gap: 12, road: 3, only: beyondWater },
+  { area: 'farshore', from: 0, to: 84, who: ['bogling'], n: 3, level: 5, roam: 2.5, gap: 16, road: 3, only: beyondWater, snug: true },
+  { area: 'farshore', from: 0, to: 84, who: ['bogling_caller'], n: 3, level: 5, roam: 2.5, gap: 16, road: 3, only: beyondWater, snug: true },
+  { area: 'farshore', from: 0, to: 84, who: ['bogling'], n: 3, level: 5, roam: 2.5, gap: 16, road: 3, only: beyondWater, snug: true },
   { area: 'candlepit', from: 46, to: 98, who: ['burrowkin'], n: 11, level: 6, roam: 4, gap: 15, only: (x, z) => above(x, z) && z < 88 },
   // One at a time at the foot of the ramp; those who stand in twos stand at the back.
   { area: 'candlepit', from: 0, to: 60, who: ['burrowkin'], n: 9, level: 7, roam: 2.5, gap: 12, road: 0, only: foot },
@@ -122,9 +128,8 @@ const PACKS: readonly Pack[] = [
   // One at a time all round outside the wall; those who stand in twos stand behind it.
   { area: 'redsash', from: 46, to: 92, who: ['cutthroat'], n: 13, level: 8, roam: 4, gap: 16 },
   { area: 'redsash', from: 46, to: 88, who: ['poacher'], n: 9, level: 8, roam: 3, gap: 16 },
-  { area: 'redsash', from: 12, to: 40, who: ['cutthroat'], n: 3, level: 8, roam: 3, gap: 17, road: 2 },
+  { area: 'redsash', from: 12, to: 40, who: ['cutthroat'], n: 3, level: 8, roam: 3, gap: 19, road: 2 },
   { area: 'redsash', from: 8, to: 38, who: ['cutthroat', 'poacher'], n: 1, level: 8, roam: 2.5, gap: 25, road: 2 },
-  { area: 'redsash', from: 8, to: 38, who: ['cutthroat', 'cutthroat'], n: 1, level: 8, roam: 2.5, gap: 25, road: 2 },
   { area: 'wagonroad', from: 29, to: 61, who: ['levyman'], n: 13, level: 9, roam: 4, gap: 15 },
   { area: 'wagonroad', from: 7, to: 45, who: ['levyman', 'levy_bow'], n: 2, level: 9, roam: 2.5, gap: 14, road: 2 },
   { area: 'wagonroad', from: 12, to: 58, who: ['levy_bow'], n: 5, level: 9, roam: 3, gap: 15, road: 2 },
@@ -137,7 +142,7 @@ const PACKS: readonly Pack[] = [
   { area: 'thornkeep', from: 45, to: 94, who: ['nailed_captain'], n: 11, level: 9, roam: 3, gap: 16, only: slope },
   { area: 'thornkeep', from: 45, to: 94, who: ['skeleton'], n: 6, level: 9, roam: 3, gap: 16, only: slope },
   { area: 'thornkeep', from: 45, to: 86, who: ['skeleton', 'wight'], n: 1, level: 10, roam: 3, gap: 16, only: slope },
-  { area: 'thornkeep', from: 0, to: 34, who: ['barrow_guard'], n: 3, level: 10, roam: 2, gap: 13, road: 1, only: yard },
+  { area: 'thornkeep', from: 0, to: 34, who: ['barrow_guard'], n: 2, level: 10, roam: 2, gap: 25, road: 1, only: yard },
 ];
 /** Those with a name, each in their own place. */
 const NAMED: readonly { enemy: EnemyId; area: AreaId; x: number; z: number; level: number }[] = [
@@ -156,7 +161,7 @@ const NAMED: readonly { enemy: EnemyId; area: AreaId; x: number; z: number; leve
 const RARES: readonly { enemy: ValeRareId; level: number; mild?: true; haunts: readonly (readonly [x: number, z: number])[] }[] = [
   // Those of the beginners' country start nothing.
   { enemy: 'pudding', level: 3, mild: true, haunts: [[-196, 236], [-232, 288], [-104, 220], [-66, 176]] }, { enemy: 'harold', level: 4, mild: true, haunts: [[-40, 274], [26, 272], [-62, 246], [64, 232]] },
-  { enemy: 'reeves_stag', level: 5, mild: true, haunts: [[100, 270], [200, 216], [66, 196], [208, 290]] }, { enemy: 'long_tom', level: 6, haunts: [[172, 6], [262, -22], [286, 30], [272, 0]] },
+  { enemy: 'reeves_stag', level: 5, mild: true, haunts: [[100, 270], [200, 216], [66, 196], [208, 290]] }, { enemy: 'long_tom', level: 6, haunts: [[172, 6], [262, -22], [216, -34], [178, 142]] },
   { enemy: 'second_shift', level: 8, haunts: [[-262, -26], [-206, 106], [-140, 10], [-276, 100]] }, { enemy: 'widow_lace', level: 8, haunts: [[-252, -96], [-140, -186], [-262, -226], [-112, -150]] },
   { enemy: 'magistrate', level: 9, haunts: [[52, 6], [64, -200], [-90, -224], [272, -230]] }, { enemy: 'sergeant_nobody', level: 10, haunts: [[190, -214], [288, -168], [28, -226], [226, -122]] },
 ];
@@ -204,7 +209,7 @@ export function valeSpawns(): readonly ValeSpawn[] {
   for (const n of NAMED) { const p = collisionOf().settle(n.x, n.z, 1.6); out.push({ enemy: n.enemy, x: p.x, z: p.z, roam: 1.5, level: n.level, area: n.area, camp: camp++ }); }
   for (const r of RARES) {
     const haunts = r.haunts.map(([x, z]) => near(x, z, r.mild ? 0 : aggroReach(ENEMIES[r.enemy], r.level, r.level - BELOW) + 5)).filter((h, i, all) => r.mild || nearestOpenRoad(h.x, h.z) >= RARE_ROOM_M || all.every((o) => nearestOpenRoad(o.x, o.z) < RARE_ROOM_M)), at = haunts[0]!;
-    for (const h of haunts) taken.push({ ...h, gap: 15 });
+    for (const h of haunts) taken.push({ ...h, gap: r.mild ? 15 : 24 });
     out.push({ enemy: r.enemy, ...at, roam: 5, level: r.level, area: null, camp: camp++, haunts, ...(r.mild ? { mild: true } : {}) });
   }
   for (const r of ROUNDS) {
@@ -399,10 +404,12 @@ function offTheRoads(out: ValeSpawn[]): void {
     }
     const lake = g.some((o) => lakeAt(o.x, o.z) < 1.42), rest = [...camps].filter(([d]) => d !== c).flatMap(([, x]) => x);
     let to: Spot | null = null;
-    for (const gap of g[0]!.level! >= NORTH_FROM ? [20, 18, 16, 14, 12.5] : [15, 14, 12.5, 11]) {
+    // In the north two of them need more room than one, on whichever side the two are.
+    const north = g[0]!.level! >= NORTH_FROM, more = (q: ValeSpawn): number => (north && (g.length > 1 || camps.get(q.camp)!.length > 1) ? 5 : 0);
+    for (const gap of north ? [20, 18, 16, 14.5] : [15, 14, 12.5, 11]) {
       for (let r = 3; r < 78 && !to; r += 2.5) for (let k = 0; k < 24 && !to; k++) {
         const a = ((k + (c % 24)) / 24) * Math.PI * 2, dx = Math.sin(a) * r, dz = Math.cos(a) * r;
-        if (g.every((o) => { const x = o.x + dx, z = o.z + dz, at = areaAt(x, z); return (at === o.area || (r > 30 && at === null)) && open(x, z) && (!lake || lakeAt(x, z) < 1.5) && !beyondBeginners(x, z, o.level!, g.length) && roadRoom(x, z, earOf(o)) >= 0 && rest.every((q) => Math.hypot(q.x - x, q.z - z) >= (q.level! >= NORTH_FROM && NAMED.some((n) => n.enemy === q.enemy) ? 24 : gap)) && rounds.every((q) => Math.hypot(q.x - x, q.z - z) >= 13); })) to = { x: dx, z: dz };
+        if (g.every((o) => { const x = o.x + dx, z = o.z + dz, at = areaAt(x, z); return (at === o.area || (r > 30 && at === null)) && open(x, z) && (!lake || lakeAt(x, z) < 1.5) && !beyondBeginners(x, z, o.level!, g.length) && roadRoom(x, z, earOf(o)) >= 0 && rest.every((q) => Math.hypot(q.x - x, q.z - z) >= (q.level! >= NORTH_FROM && NAMED.some((n) => n.enemy === q.enemy) ? 24 : gap + more(q))) && rounds.every((q) => Math.hypot(q.x - x, q.z - z) >= 13); })) to = { x: dx, z: dz };
       }
       if (to) break;
     }
