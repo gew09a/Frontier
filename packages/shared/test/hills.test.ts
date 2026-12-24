@@ -79,7 +79,7 @@ describe('outlines', () => {
     for (const r of VALE_ROADS) for (const p of r.points) {
       if (Math.abs(p.x) > 316 || p.y < 3 || quarryDistance(p.x, p.z) < 26) continue;
       expect(valeRoadDistance(p.x, p.z)).toBeLessThan(0); expect(Math.abs(valeRoadLevel(p.x, p.z)! - p.y)).toBeLessThan(1);
-      expect(Math.abs(valeHeight(p.x, p.z) - p.y), `${p.x.toFixed(0)}, ${p.z.toFixed(0)}`).toBeLessThan(2.2);
+      expect(Math.abs(valeHeight(p.x, p.z) - p.y), `${p.x.toFixed(0)}, ${p.z.toFixed(0)}`).toBeLessThan(2.6); // At the gates of thorns the yard is levelled a little above the road.
     }
     expect(VALE_CLIMB).toBeGreaterThan(0.8);
   });
