@@ -3,6 +3,7 @@ import type { Rng } from '../rng.ts';
 import { Grid, Line, clash, evenly, far, from, mix, toRim, type Pt, type Quad } from './shape.ts';
 import { REACH, halfAt, type Net, type Ways } from './streets.ts';
 import type { Address, Plot, Steps, Street, TownInput, TownStage, Use } from './types.ts';
+import { straightAhead } from './views.ts';
 
 /**
  * Whatever lies between the streets belongs to somebody. In a town the front is what costs money: plots are as narrow as a house
@@ -33,6 +34,8 @@ const NEEDS: Readonly<Partial<Record<StructureKind, Need>>> = {
   mage_tower: { w: 11, d: 13, at: ['side', 'lane', 'main'], near: 55 }, watch_house: { w: 8.4, d: 9.5, at: ['main', 'side'], near: 0, gate: true }, warehouse: { w: 12.5, d: 13, at: ['side', 'main'], near: 48 }, harbour_house: { w: 12, d: 12, at: ['side', 'main', 'lane'], near: 60 },
   longhouse: { w: 13.6, d: 15, at: ['side', 'lane', 'main'], near: 40, use: 'house' }, lodge: { w: 11, d: 14, at: ['lane', 'side', 'main'], near: 60, use: 'house' }, barn: { w: 14, d: 18, at: ['lane', 'side', 'main'], near: 75 }, keep: { w: 17, d: 20, at: ['side', 'main'], near: 50 }, grand_spire: { w: 18, d: 20, at: ['side', 'main'], near: 45 }, fine_house: { w: 6.2, d: 18, at: ['market', 'main'], near: 16, use: 'house' }, tree_ring: { w: 11.5, d: 10.5, at: ['side', 'main', 'lane'], near: 62, use: 'yard' }, mead_hall: { land: [17, 25], w: 12, d: 22, at: ['market', 'main'], near: 0 }, lava_forge: { land: [15.5, 18], w: 12.5, d: 15, at: ['main', 'side', 'lane'], near: 52 }, watchtower: { land: [8.6, 10], w: 6.4, d: 9.8, at: ['main', 'side', 'lane'], near: 0, gate: true }, round_tower: { land: [9.6, 11], w: 7.4, d: 10, at: ['main', 'side', 'lane'], near: 0, gate: true }, mine_entrance: { land: [13, 15], w: 11, d: 13, at: ['lane', 'side', 'main'], near: 70 }, tomb_gate: { land: [16, 14], w: 14, d: 12, at: ['market', 'main', 'side'], near: 20 }, tithe_barn: { land: [28, 30], w: 24, d: 26, at: ['lane', 'main', 'market'], near: 44, use: 'yard' },
 };
+/** What can be seen over the roofs, the tallest first. */
+const LANDMARKS: readonly StructureKind[] = ['mage_tower', 'keep', 'chapel', 'guildhall'];
 /** Whatever else is too large for a corner gets a plot with room round it. */
 const LARGE = 1.45;
 const needOf = (k: StructureKind): Need | undefined => { const own = NEEDS[k]; if (own || HOMES.has(k) || ELSEWHERE.has(k) || APART.has(k)) return own; const { hx, hz } = boxOf(k); return Math.max(hx, hz) >= LARGE && FOOTPRINTS[k].k !== 'none' ? { w: Math.max(6.2, hx * 2 + 2.6), d: Math.max(9.8, hz * 2 + 5), at: ['side', 'lane', 'main', 'market'], near: 34 } : undefined; };
@@ -123,22 +126,24 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
   for (const s of sides) if (s.street?.kind === 'main') { s.ok = s.ok.map((v, i) => v && far(spot(s, i + 0.5, 0), o) < REACH[o.most]! + 9); stretches(s); }
 
   // ── Those whose place matters ──
-  const counts = new Map<string, number>();
-  for (const { kind, from: since, if: spare } of askedFor(o)) {
+  const counts = new Map<string, number>(), asked = askedFor(o), high = o.most >= 6 ? LANDMARKS.find((k) => asked.some((q) => q.kind === k)) : undefined, first = high ? asked.findIndex((q) => q.kind === high) : -1;
+  // A city has something that stands above its roofs, and it stands where the high street leads to. So it chooses before everybody.
+  if (first > 0) asked.unshift(...asked.splice(first, 1));
+  for (const { kind, from: since, if: spare } of asked) {
     // Six families first, then a church.
     if (spare && sides.reduce((n, q) => n + q.free.reduce((m, [x, y]) => m + y - x, 0), 0) < cloth.front.main[1] * 7) continue;
     // It gets its place now, even if it comes later: nobody will move for it.
     const then = (since || o.stage) as TownStage; yield;
     const plain = needOf(kind); if (!plain) continue; const need: Need = o.most <= 4 ? { ...plain, at: [...new Set([...plain.at, 'lane' as const])], w: plain.land?.[0] ?? plain.w + 4, d: plain.land?.[1] ?? plain.d + 5 } : plain;
-    const nth = counts.get(kind) ?? 0; counts.set(kind, nth + 1);
+    const nth = counts.get(kind) ?? 0; counts.set(kind, nth + 1); const mark = kind === high && nth === 0, seat: Need = mark ? { ...need, at: ['market', 'main', 'side', 'lane'], near: 26 } : need;
     let best: { s: Side; a: number; q: Quad } | null = null, worst = Infinity;
     for (const s of sides) {
-      const rank = need.at.indexOf(s.address); if (rank < 0 || s.from > then) continue;
+      const rank = seat.at.indexOf(s.address); if (rank < 0 || s.from > then) continue;
       for (const [x, y] of s.free) for (let a = x; a + need.w <= y + 0.01; a += Math.min(2.5, Math.max(0.5, y - x - need.w))) {
         const m = spot(s, a + need.w / 2, 0), d = far(m, mid), end = need.gate ? REACH[then]! - 8 - d : 0;
         // A corner is worth something to whoever sells, and the second smith goes where the first one is not.
         const other = plots.reduce((n, p) => (p.kind === kind ? Math.min(n, far(p, m)) : n), 80), corner = Math.min(a - x, y - a - need.w) < 0.6 ? 2 : 0, left = Math.min(a - x || 9, y - a - need.w || 9), waste = left < NARROW ? 4 : 0;
-        const score = rank * 14 + (need.gate ? Math.abs(end) * 0.8 : Math.abs(d - need.near) * 0.5) + (80 - other) * 0.4 - corner + waste + rng() * 3;
+        const score = rank * 14 + (need.gate ? Math.abs(end) * 0.8 : Math.abs(d - seat.near) * 0.5) + (80 - other) * 0.4 - corner + waste + rng() * 3 - (mark ? Math.min(60, straightAhead(ways.net.streets, spot(s, a + need.w / 2, -need.d / 2))) * 1.4 : 0);
         if (score >= worst) continue;
         const q = fit(s, a, a + need.w, need.d - (o.most <= 4 ? 5 : 2), need.d + 3); if (!q) continue;
         // On the inside of a bend a plot gets narrower towards the back: it has to be wide enough where the back wall stands, or the house would reach into the neighbour's.

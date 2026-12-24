@@ -107,10 +107,10 @@ function arms(o: TownInput, land: TownLand, reach: number, rng: Rng): { points: 
   return out;
 }
 
-/** The way a line runs that nobody has drawn: a little to one side, a little to the other. At its ends, and out where it is the land's road again, it is where it was. */
-function strayed(land: TownLand, points: readonly Pt[], by: number, mid: Pt | null, reach: number, rng: Rng): Pt[] {
+/** The way a line runs that nobody has drawn: a little to one side, a little to the other. At its ends, and out where it is the land's road again, it is where it was. `straight`: metres before that on which it does not stray either, because one is meant to see the gate from there. */
+function strayed(land: TownLand, points: readonly Pt[], by: number, mid: Pt | null, reach: number, rng: Rng, straight = 0): Pt[] {
   const line = new Line(evenly(points, STEP)), a = rng() * 6.28, b = rng() * 6.28, ease = (v: number): number => { const t = Math.max(0, Math.min(1, v)); return t * t * (3 - 2 * t); };
-  const bent = line.points.map((p, i) => { const s = line.at[i]!, d = line.dir(s, 5), k = by * (Math.sin(s * 0.083 + a) * 0.66 + Math.sin(s * 0.19 + b) * 0.34) * (mid ? ease((reach + 6 - far(p, mid)) / 22) : ease(s / 12) * ease((line.length - s) / 12)); return { x: p.x + d.uz * k, z: p.z - d.ux * k }; });
+  const bent = line.points.map((p, i) => { const s = line.at[i]!, d = line.dir(s, 5), k = by * (Math.sin(s * 0.083 + a) * 0.66 + Math.sin(s * 0.19 + b) * 0.34) * (mid ? ease((reach + 6 - straight - far(p, mid)) / 22) : ease(s / 12) * ease((line.length - s) / 12)); return { x: p.x + d.uz * k, z: p.z - d.ux * k }; });
   return bent.map((p, i) => (soaked(land, p, 3) && !soaked(land, line.points[i]!, 0) ? line.points[i]! : p));
 }
 
@@ -145,6 +145,8 @@ export function* layWays(o: TownInput, land: TownLand, rng: Rng): Steps<Ways> {
   const reach = REACH[o.most]!, net = new Net(land, o.most, o), mid = { x: o.x, z: o.z }, all = arms(o, land, reach, rng), [half, more] = WIDTH('main', o.most);
   /** How far feet have strayed from the line: never so far that the land's own road would run through somebody's hedge. */
   const strays = (...of: { road?: true }[]): number => Math.min(o.most >= 5 ? 2.3 : 2.9, of.some((a) => a.road) ? half + more * 0.2 - 0.3 : 9);
+  /** In a city the last stretch before a gate runs as the road has always run: the gate is what one is meant to see at the end of it. */
+  const avenue = o.most >= 6 ? 34 : 0;
   // The two that are most nearly one road are one street; the others end on it.
   let pair: [number, number] | null = null, straight = -1;
   const lead = (p: readonly Pt[]): number => { const q = p[Math.min(p.length - 1, 7)]!; return Math.atan2(q.x - p[0]!.x, q.z - p[0]!.z); };
@@ -152,8 +154,8 @@ export function* layWays(o: TownInput, land: TownLand, rng: Rng): Steps<Ways> {
   const mains: Street[] = [];
   if (pair) {
     const [i, k] = pair as [number, number], a = all[i]!, b = all[k]!;
-    mains.push(net.add('main', strayed(land, rounded([...[...a.points].reverse().filter((_, n) => n % 3 === 0), ...b.points.filter((_, n) => n % 3 === 1)], 2), strays(a, b), mid, reach, rng), 3, [true, true]));
-  } else if (all[0]) mains.push(net.add('main', strayed(land, all[0].points, strays(all[0]), mid, reach, rng), 3, [false, true]));
+    mains.push(net.add('main', strayed(land, rounded([...[...a.points].reverse().filter((_, n) => n % 3 === 0), ...b.points.filter((_, n) => n % 3 === 1)], 2), strays(a, b), mid, reach, rng, avenue), 3, [true, true]));
+  } else if (all[0]) mains.push(net.add('main', strayed(land, all[0].points, strays(all[0]), mid, reach, rng, avenue), 3, [false, true]));
   yield; if (mains.length === 0) return { net, market: null, mains };
   const high = mains[0]!, market = o.most >= 3 ? marketAt(o, land, high, all.filter((_, i) => !(pair as [number, number] | null)?.includes(i)).map((a) => lead(a.points)), rng) : null;
   for (const [i, a] of all.entries()) {
@@ -166,12 +168,12 @@ export function* layWays(o: TownInput, land: TownLand, rng: Rng): Steps<Ways> {
         const q = market.corners.reduce((m, p) => (Math.sin(t) * (p.x - m.x) + Math.cos(t) * (p.z - m.z) > 0 ? p : m)), l = far(q, market) || 1;
         start = mix(q, market, wide / l); const away = { x: q.x + s * 11, z: q.z + c * 11 };
         while (skip < pts.length && far(pts[skip]!, mid) < Math.max(far(away, mid) + 8, 20)) skip++;
-        mains.push(net.add('main', leaving(strayed(land, rounded([start, { x: q.x + s, z: q.z + c }, away, ...pts.slice(skip)], 2), strays(a), mid, reach, rng), market), 4, [false, true])); continue;
+        mains.push(net.add('main', leaving(strayed(land, rounded([start, { x: q.x + s, z: q.z + c }, away, ...pts.slice(skip)], 2), strays(a), mid, reach, rng, avenue), market), 4, [false, true])); continue;
       }
     }
     // Or from wherever on the street it has not far to go, on the side where there is no market.
     if (market) { const to = pts[Math.min(pts.length - 1, 5)]!, n = high.line.near(to); if (Math.abs(n.s - high.line.near(mid).s) < 45) start = high.line.on(n.s); while (skip < pts.length - 6 && (far(pts[skip + 1]!, to) > far(start, to) || toRim(market.rim, pts[skip + 1]!) < 6)) skip++; }
-    mains.push(net.add('main', leaving(strayed(land, rounded([start, ...pts.slice(skip + 1)], 2), strays(a), mid, reach, rng), market), 4, [false, true]));
+    mains.push(net.add('main', leaving(strayed(land, rounded([start, ...pts.slice(skip + 1)], 2), strays(a), mid, reach, rng, avenue), market), 4, [false, true]));
   }
   for (const q of passing(land, net, reach, o.wall !== null, mid, market)) net.add('main', strayed(land, rounded(q.points.filter((_, i, l) => i % 3 === 0 || i === l.length - 1), 2), strays({ road: true }), null, 0, rng), q.from, q.out);
   const ways = [...net.streets];

@@ -9,8 +9,8 @@ import type { Placed, Town, TownLand } from './types.ts';
  * be reached, nothing stands in anything else, and no piece of ground has been forgotten. Used by the tests over a hundred
  * towns nobody has ever seen, and over all that are in the game.
  */
-const MAY_STAND_IN_THE_WAY: ReadonlySet<StructureKind> = new Set<StructureKind>(['lamp_post', 'bollard', 'street_sign', 'signpost', 'palisade_gate', 'stone_gate', 'rain_barrel', 'sack_heap', 'ale_pole']);
-const WALL: ReadonlySet<StructureKind> = new Set<StructureKind>(['palisade', 'stone_wall', 'palisade_gate', 'stone_gate', 'watchtower', 'round_tower', 'fence', 'hedge', 'low_wall', 'wattle', 'lane_arch', 'garden_gate', 'yard_gate', 'rose_arch', 'alley_arch', 'gate_post']);
+const MAY_STAND_IN_THE_WAY: ReadonlySet<StructureKind> = new Set<StructureKind>(['lamp_post', 'bollard', 'street_sign', 'signpost', 'palisade_gate', 'stone_gate', 'rain_barrel', 'sack_heap', 'ale_pole', 'outer_stair']);
+const WALL: ReadonlySet<StructureKind> = new Set<StructureKind>(['palisade', 'stone_wall', 'palisade_gate', 'stone_gate', 'watchtower', 'round_tower', 'fence', 'hedge', 'low_wall', 'wattle', 'lane_arch', 'garden_gate', 'yard_gate', 'rose_arch', 'alley_arch', 'gate_post', 'outer_stair']);
 const HOUSE: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'inn', 'store', 'smithy', 'armory', 'chapel', 'guildhall', 'storehouse', 'warehouse', 'stables', 'watch_house', 'harbour_house', 'mage_tower', 'lodge', 'barn', 'keep', 'grand_spire', 'gable_house', 'high_house', 'byre', 'tithe_barn']);
 
 export function faultsOf(t: Town, land: TownLand): string[] {
