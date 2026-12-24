@@ -38,7 +38,7 @@ const m = (over: Partial<Mood>): Mood => ({ ...PLAIN, ...over });
 export const MOODS: Readonly<Record<RegionId | 'sea', Mood>> = {
   sea: m({ haze: '#c0d2d8', mid: '#9cc0d4', high: '#4d82b4', sunI: 3.2, sight: 5200, motes: 0, wind: 1 }),
   // Late summer, a fair wind, and somewhere a sheep.
-  hollowdown: m({ haze: '#c8d5d1', mid: '#a5c7db', high: '#4b86b8', cloud: '#fbf6ea', under: '#9aa6b2', sun: '#ffe6b4', sky: '#bcd4ea', soil: '#8d8a56', sunI: 4.1, cover: 0.42, sight: 5200, mist: 1900, mistTop: 26, keep: 0.96, tint: '#f3f0e4' }),
+  hollowdown: m({ haze: '#c8d5d1', mid: '#a5c7db', high: '#4b86b8', cloud: '#fbf6ea', under: '#9aa6b2', sun: '#ffe6b4', sky: '#bcd4ea', soil: '#8d8a56', sunI: 3.85, cover: 0.42, sight: 5200, mist: 1900, mistTop: 26, keep: 0.96, tint: '#f3f0e4' }),
   sallowfen: m({ haze: '#c0c8a6', mid: '#adbfae', high: '#6b929c', cloud: '#e4e0c4', under: '#96a08e', sun: '#ffecb2', sky: '#c0d2b8', soil: '#7f7e4e', sunI: 3.6, hemiI: 3.0, cover: 0.6, sight: 1900, mist: 300, mistTop: 13, keep: 0.82, tint: '#e8ead4', motes: 0.7, wind: 0.5 }),
   elderwood: m({ haze: '#abc79d', mid: '#a7caaf', high: '#548c8a', cloud: '#eff4d8', under: '#9aaa94', sun: '#ffeca2', sky: '#bcdfb0', soil: '#8a9c50', sunI: 4.0, hemiI: 2.8, cover: 0.46, sight: 2300, mist: 560, mistTop: 34, keep: 0.92, tint: '#e8eee0', motes: 1, beams: 1, wind: 0.6 }),
   skerrow: m({ haze: '#bfcfd4', mid: '#9db8c8', high: '#5884a4', cloud: '#eceeec', under: '#8494a0', sun: '#fff2d8', sky: '#b6cddf', soil: '#7e8268', sunI: 3.5, hemiI: 2.8, cover: 0.62, sight: 3100, mist: 1000, mistTop: 40, keep: 0.82, tint: '#e4e9ea', rain: 0.25, motes: 0, gold: 0.8, wind: 1.5 }),

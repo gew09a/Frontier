@@ -31,7 +31,7 @@ const HALF = 34, SHADOW = 2048;
 const NIGHT = { haze: new THREE.Color('#33446a'), mid: new THREE.Color('#2a3a63'), high: new THREE.Color('#111c3e'), cloud: new THREE.Color('#465480'), under: new THREE.Color('#1c2542'), moon: new THREE.Color('#b4caff'), sky: new THREE.Color('#90a8dc'), soil: new THREE.Color('#566180') };
 const DAWN = new THREE.Color('#ff9152'), DAWN_HAZE = new THREE.Color('#e3a27c'), LOW_SUN = new THREE.Color('#ff9d5c');
 /** Evening, as over Briarvale: towards what each thing turns, and how far. Something of the country's own colour always stays. */
-const GOLD = { haze: new THREE.Color('#efbd8c'), mid: new THREE.Color('#e6b296'), high: new THREE.Color('#6f7dac'), cloud: new THREE.Color('#ffc690'), sun: new THREE.Color('#ffb266'), sky: new THREE.Color('#d8b8bc') };
+const GOLD = { haze: new THREE.Color('#f6c184'), mid: new THREE.Color('#edbb92'), high: new THREE.Color('#6f7dac'), cloud: new THREE.Color('#ffc690'), sun: new THREE.Color('#ffb266'), sky: new THREE.Color('#d8b8bc') };
 /** What trees take away is given back: in a wood the sun that comes through is worth more, and so is the light from everywhere. */
 const GLADE = { sun: 0.42, hemi: 0.22 };
 
@@ -69,9 +69,9 @@ export function createAtmosphere(): Atmosphere {
       lightUniforms.uShimmer.value = Math.min(1, m.heat) * hour.strength * (1 - m.cover);
 
       // ── Sky ──
-      haze.copy(m.haze).lerp(GOLD.haze, gold * 0.58).lerp(DAWN_HAZE, glow * 0.3).lerp(NIGHT.haze, night * (1 - dusk) * 0.93);
+      haze.copy(m.haze).lerp(GOLD.haze, gold * 0.74).lerp(DAWN_HAZE, glow * 0.3).lerp(NIGHT.haze, night * (1 - dusk) * 0.93);
       (u.uHorizon!.value as THREE.Color).copy(haze);
-      (u.uMid!.value as THREE.Color).copy(m.mid).lerp(GOLD.mid, gold * 0.55).lerp(NIGHT.mid, night * 0.95); (u.uHigh!.value as THREE.Color).copy(m.high).lerp(GOLD.high, gold * 0.45).lerp(NIGHT.high, night * 0.95);
+      (u.uMid!.value as THREE.Color).copy(m.mid).lerp(GOLD.mid, gold * 0.66).lerp(NIGHT.mid, night * 0.95); (u.uHigh!.value as THREE.Color).copy(m.high).lerp(GOLD.high, gold * 0.45).lerp(NIGHT.high, night * 0.95);
       (u.uCloud!.value as THREE.Color).copy(m.cloud).lerp(GOLD.cloud, gold * 0.75).multiplyScalar(1 - 0.18 * glow).lerp(NIGHT.cloud, night * 0.95); (u.uUnder!.value as THREE.Color).copy(m.under).lerp(NIGHT.under, night * 0.95);
       (u.uDawn!.value as THREE.Color).copy(DAWN); u.uGlow!.value = glow; u.uCover!.value = m.cover; u.uDusk!.value = dusk; u.uEmber!.value = m.ember; u.uStorm!.value = m.storm;
       u.uAurora!.value = m.aurora; u.uWild!.value = m.wild; (u.uSun!.value as THREE.Vector3).copy(hour.sun); (u.uMoon!.value as THREE.Vector3).copy(hour.moon);

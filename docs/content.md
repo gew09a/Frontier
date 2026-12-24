@@ -91,6 +91,20 @@ A hub that stands right on a site gives it its name. One that lies some way from
 
 `wild` is what roams between the areas. Its level follows from the areas around.
 
+### What a place is made of
+
+    long_hedges: { …, grounds: ['hedge_lane*5', 'farm', 'toll', 'fields*3', 'burnt_farm*2', 'burnt_hamlet', 'wall_run'] }
+
+`grounds` says what stands in an area besides its camps, most important first, as `build` does for a hub. Each is forty to a hundred metres of ground that belongs together: a yard with its house, barn and fields; a lane between hedges; a burial ground with a gate. The framework looks for the spot where the most of it can stand, fills the emptiest part of the area first, treads tracks from one to the next with what is left of a hedge or a wall beside them, and puts small remains in between. As soon as one area of a region has `grounds`, all areas of the region spread to about 1.3 times their `r`, as far as hubs, holds, water and cliffs allow; what you have placed yourself stays exactly where it was. Eight to twelve for an area of `r` 180 is right. On steep ground take what does not need level floor: `tor`, `cairns`, `posts`, `bone_field`, `wall_run`.
+
+There are 48, in `grounds.ts`: `farm`, `burnt_farm`, `hamlet`, `burnt_hamlet`, `fields`, `hedge_lane`, `mill`, `sheepfold`, `wall_run`, `tor`, `stone_row`, `burial`, `paupers`, `gallows_row`, `chapel_ruin`, `boats`, `wreck_line`, `withies`, `toll`, `robbers`, `den`, `battle`, `stilts`, `posts`, `peat_cut`, `hurdles`, `dead_wood`, `wood_yard`, `windfall`, `charcoal`, `grove`, `broch`, `cairns`, `diggings`, `clan_camp`, `war_camp`, `convoy`, `travellers`, `parade`, `beacon`, `yurts`, `tomb_row`, `temple_ruin`, `ice_ruin`, `waiting_rows`, `lamp_row`, `foundry`, `bone_field`. Houses, walls and what stands in a yard follow the country (`HOMES` in the same file). Whoever lives in the area camps in about four of five of them.
+
+`wild` takes three more besides `packs`:
+
+- `grounds`: the same for the country between the areas, thinly, most of it in sight of a road.
+- `landmarks`: tall grounds (`mill`, `broch`, `beacon`, `chapel_ruin`), each put up where the longest piece of road sees nothing one could steer by. `npx tsx scripts/realm/landmarks.ts <region> --list` says from how many stops of the road one sees something tall; over 90 % is good.
+- `calm`: so many of a hundred packs that would attack let people pass instead, on top of those that do so everywhere. For countries where one is pulled more than four times a minute.
+
 ### Camps, named foes, rare ones, patrols
 
     camps: [{ area: 'long_hedges', look: 'bandits', n: 4, who: ['tollman', 'tollman', 'archer'], things: { toll_chest: 2 } }]
@@ -261,8 +275,10 @@ export const SKERROW = region({
 | `archetypes.ts`, `abilities.ts`, `rewards.ts` | numbers of enemies, shared abilities, the one door to gear |
 | `ground.ts`, `outline.ts`, `ways.ts` | questions to the land: sites, wishes, outlines, roads |
 | `hubs.ts`, `camps.ts` | layouts |
+| `grow.ts`, `grounds.ts`, `filling.ts`, `remains.ts`, `landmarks.ts` | larger places: how far an area spreads, what it is made of, how that is laid and joined by tracks, small remains, what is tall and from where one sees it |
+| `open.ts` | the second layer of enemies: an even grid of 38 m over all ground, for every spot that has nobody within 21 m. Its camps are numbered from `OPEN_CAMPS` on |
 | `plan.ts` | a region put on the land, once, always the same |
-| `bake.ts` | the same written down; believed only while land and draft still say what they said then. `PLAN_VERSION` goes up when a layout rule changes |
+| `bake.ts` | the same written down; believed only while land and draft still say what they said then. `PLAN_VERSION` goes up when a layout rule changes, `GROUNDS_VERSION` when growing, grounds, tracks or landmarks do. After it: `scripts/finds/lay.ts` twice (the second run must change nothing, and no find may be lost), `scripts/war/ways.ts` |
 | `cell.ts` | `realmCell(cx, cz)`: structures, trees, people, things, spawns of 64 m |
 | `tables.ts` | `PEOPLE TALES PLACES THINGS` of Briarvale and all regions; `placeAt`, `talesOf` |
 | `tale.ts` | what a tale is, stages, when it is ready |
@@ -271,6 +287,9 @@ export const SKERROW = region({
 Decisions:
 - Nothing about a position is stored. The plan is worked out from the land when it is first asked for, on both sides, and thrown away when another land is installed. Every single thing draws its luck from its own name, so adding one does not move the others.
 - What roams is worked out per cell from its own seed, on a grid of three by three spots, so groups cannot come closer than 14 m; what the author places comes from the plan.
+- Two layers roam. What an area or `wild` says stands on a grid of three by three per cell; the second layer fills what that leaves empty. Beside roads, and four of five in the second layer, they are `mild`: they fight back, but do not begin (yellow name). Nobody is placed inside a wall, a rock or a house (`outOf`).
+- How lived in it is: `scripts/realm/crowd.ts [region]` counts in a minute, on foot round lakes and cliffs (`afoot.ts`): seconds without an enemy within 30 m (average under 10, worst under 20), groups pulled a minute running straight ahead (two to four), bodies within 100 m. `holes.ts` says what lies in a gap, `encounters.ts` does it in the real simulation, `draw.ts` and `tour.ts` are for looking at places from above and from where a visitor stands.
+- Things that happen to everybody who is there: `world/realm/pieces/`, one file each, in the shape of `Piece` (`world/vale/pieces.ts`). `/event` on the big land names them, `/event fourth` begins one. `meant` says for whom it begins by itself.
 - The server keeps a region going in `server/src/world/realm/`: `settle.ts` (who lives in a cell, patrols, rare ones, discovery), `scenes.ts` (defend, escort), `tools.ts` (useOn), `activity.ts` (`onActivity`: every finished quest and piece of work, with where; settlements grow on it). What counts and what it pays is `world/vale/tales.ts`, for Briarvale and all regions alike.
 - Ids carry the region. Briarvale's older ids stay bare, and old characters load as they are.
 - Experience is a share of what the level costs (`xpToNext`), so it stays right when the curve is changed.

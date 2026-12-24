@@ -65,5 +65,7 @@ structureFeed.invalidateAround(x, z, r);         // the same for everything with
 
 **Day and night.** 48 minutes, a good two thirds of it light, read off the wall clock so that everybody sees the same evening. `dayClock.fixed = 0.42` stops it; that is the switch.
 
+**How bright.** Every country has its own light (`moods.ts`), aimed at an average brightness of 0.30 to 0.45 in a picture at noon without the interface; the Gloam, Stormcrown and the Cinderlands may be darker, never under 0.18. Haze grows paler with distance, not darker. Under trees the sun and the light from everywhere are stronger (`GLADE` in `atmosphere.ts`, from the biomes around the player), or a wood is a cellar. `gold` in a mood says how golden the evening is; the golden quarter of an hour is the same as in Briarvale (`hour.gold` in `day.ts`). Small animals come by biome (`smalls.ts`): one draw call, client only.
+
 ## Looking at it
 `?mode=continent&at=<region or site>&yaw=&d=&h=&pitch=&t=0.42`, or `&x=&z=`. `&land=practice` draws `preview/practice-land.ts`, which needs no download; tests use that one too. `shoot.mjs` moves the camera within one page. `preview/play.mjs` plays the real game for a picture and prints what a frame costs (needs a server with `DEV_COMMANDS=1`).

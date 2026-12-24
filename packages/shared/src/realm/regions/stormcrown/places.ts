@@ -127,6 +127,7 @@ export const WILD: RegionDraft['wild'] = {
     { who: ['roc_chick'], share: 1, levels: [43, 47] }, { who: ['unmilked'], share: 1, levels: [43, 47] },
   ],
   every: 62, calm: 36,
+  landmarks: ['broch', 'beacon', 'broch', 'beacon', 'broch', 'beacon'],
   grounds: ['tor*7', 'cairns*6', 'wall_run*5', 'sheepfold*4', 'clan_camp*4', 'posts*3', 'broch*2', 'burnt_farm*2', 'battle*3', 'bone_field*2', 'travellers*2', 'beacon*2', 'toll'],
 };
 
