@@ -315,6 +315,9 @@ dice(1039);
   for (const [x, z] of [[-6.5, -4.5], [4.5, 10.5], [11.5, -5], [-17.5, -9.5], [-5, 15], [2, -19], [0, 0], [-22, 8], [18, 6], [-12, -34], [-3, 47], [6, 29], [-16, -28]] as const) q('candle_cluster', x, z, rng() * 6);
   for (const [x, z] of [[-1.5, -4], [7, 14.5], [-12, 8], [12, -20], [0, -40], [-9, 34]] as const) q('rubble', x, z, rng() * 6);
   q('crates', -9, -14.5); q('barrels', 17, 2.5); q('crates', 1.5, 50); q('barrels', -21, -30); q('host_crane', -12, 26, 0.6);
+  // Blocks that were paid for. Each has a number on it, and the numbers stop.
+  for (const [x, z, y] of [[20, 26, 0.3], [23.6, 24, 1.2], [18.4, 29.4, 2], [-9.6, 21.4, 0.8], [-13.6, 19.6, 1.9], [4, 44, 0.4], [8.6, 47.6, 1.4], [-25.6, -14, 0.2], [-9.6, -28, 1], [0.6, -26.6, 2.2], [-15.4, -44.4, 0.5]] as const) q('cut_stones', x, z, y);
+  some('cut_stones', [[-168.4, 78.4, 0.7]]);
   // The first gallery: carts that were left where the lights went out, and the lights.
   some('ore_cart', [[-263.4, 15.4, -1.05], [-280.6, 9.4, 0.5], [-286.6, 2.6, 0.1]]); some('rubble', [[-287.4, -1.6, 1, 1.3], [-280.8, 17.2, 0.4]]); some('candle_cluster', [[-260.8, 21.2], [-268.4, 12.2], [-273.6, 14.8], [-279.6, 10.2], [-288.6, 9.6], [-287.4, 18.6], [-281.6, 19], [-285.4, 2.6], [-290.4, 16.4]]); some('crates', [[-282.4, 7.4]]); some('f_ore', [[-290, 11, 0.4]]); some('burrow_hut', [[-283.6, 19.4, 3, 0.8]]);
   // Where the watch keeps an eye on it, at the top of the ramp.

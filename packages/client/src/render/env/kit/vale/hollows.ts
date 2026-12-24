@@ -12,22 +12,21 @@ const chalk = (h: number): Paint => ({ c: (f) => (f.ny > 0.7 ? '#5a5a40' : f.ny 
 const wax: Paint = { c: '#c4b48c', v: 0.05, top: 0.1, glow: 0.12, surf: 'none' };
 const flame: Paint = { c: (f) => (f.ny > 0.3 ? '#ffd78a' : '#ffab46'), glow: 1, v: 0, surf: 'none' };
 
-/** One upright mass of cut rock: ledges where a layer came away, corners where it split. */
-function buttress(r: Rng, x: number, z: number, R: number, H: number, n: number): Poly {
-  const rings = [{ y: -7.5, r: R * 1.16 }], steps = 4, seed = r() * 6;
-  let k = 1;
-  for (let i = 0; i < steps; i++) { const y0 = (H * i) / steps + (i ? 0 : 0.2), y1 = (H * (i + 1)) / steps - 0.12; rings.push({ y: y0, r: R * k }, { y: y1, r: R * (k - 0.03) }); k -= 0.05 + r() * 0.09; }
-  rings.push({ y: H + 0.05, r: R * k * 0.86 });
-  const body = warp(loft(rings, { n, phase: r() * 6 }), (px, y, pz) => { const a = Math.atan2(px, pz), q = 1 + 0.13 * Math.sin(a * 2 + seed) + 0.08 * Math.sin(a * 5 + seed * 2 + Math.floor(y / 2) * 1.3); return [px * q + y * 0.03 * Math.sin(seed), y + 0.25 * Math.sin(a * 2 + seed), pz * q + y * 0.03 * Math.cos(seed)]; });
-  return xf(body, { p: [x, 0, z] });
-}
-
-/** Quarry face: three or four buttresses shoulder to shoulder, filling a round footprint. */
+/** Split rock: pale where it broke last, ochre where water has sat in it, dark under every overhang, and green on whatever is flat enough. */
+const crag = (seed: number): Paint => ({ c: (f) => { if (f.ny > 0.6) return f.g % 3 ? '#6f7448' : '#858050'; if (f.ny < -0.35) return '#544c3f'; const k = Math.sin((f.g + seed) * 12.9898) * 43758.5453, b = k - Math.floor(k), band = Math.sin(f.y * 1.7 + f.x * 0.25 + seed) > 0.55; return band ? '#ab9668' : b < 0.25 ? '#857a68' : b < 0.6 ? '#a0947d' : '#b3a88f'; }, v: 0.06, top: 0.12, fade: [-1, 4, 0.66], surf: 'stone' });
+/**
+ * A rock face: big blocks that split off the hill along its own cracks and leaned on each other. The foot stays inside
+ * what one bumps into; the shoulders reach over to the next one, so that several of them are one cliff.
+ */
 export function cliff(v: number, d: Detail): Prop {
-  const r = mulberry32(v + 301), out: Poly[] = [buttress(r, 0, 0, 2.7, 7.6 + r() * 1.4, d ? 7 : 11)], turn = r() * TAU;
-  for (let i = 0; i < 3; i++) { const a = turn + i * 2.1 + r() * 0.4, R = 1.5 + r() * 0.6; out.push(buttress(r, Math.sin(a) * 2.1, Math.cos(a) * 2.1, R, 3.4 + r() * 4.0, d ? 5 : 8)); }
-  const prop: Prop = [part(join(...out), { ...chalk(8), crease: 32 })];
-  if (!d) prop.push(part(join(...Array.from({ length: 6 }, () => { const a = r() * TAU, q = 3.0 + r() * 0.9; return xf(rock(r, 0.35 + r() * 0.4, { detail: 1, cuts: 9, depth: 0.55 }), { p: [Math.sin(a) * q, -0.1, Math.cos(a) * q], r: [0, r() * 6, 0] }); })), chalk(1)));
+  const r = mulberry32(v + 301), out: Poly[] = [], turn = r() * TAU;
+  const mass = (x: number, y: number, z: number, w: number, h: number, dd: number, cuts: number): void => { out.push(xf(rock(r, 1, { detail: d ? 1 : 2, cuts: d ? 8 : cuts, rough: 0.05, depth: 0.52 }), { s: [w, h, dd], p: [x, y, z], r: [(r() - 0.5) * 0.24, r() * TAU, (r() - 0.5) * 0.24] })); };
+  // Body and crown, shoulders, and roots for wherever the ground falls away under it.
+  mass(0, 2.6, 0, 3.7, 4.4, 3.4, 20); mass(Math.sin(turn + 2) * 0.7, 6.1, Math.cos(turn + 2) * 0.7, 2.7, 3.0 + r() * 0.8, 2.4, 16); mass(0, -3.6, 0, 3.9, 6.4, 3.7, 14);
+  for (let i = 0; i < 3; i++) { const a = turn + i * 2.1 + r() * 0.5, q = 2.0; mass(Math.sin(a) * q, 1.2 + r() * 1.5, Math.cos(a) * q, 1.7 + r() * 0.5, 2.4 + r() * 1.9, 1.5 + r() * 0.4, 12); }
+  const prop: Prop = [part(join(...out), { ...crag(v * 17), crease: 24 })];
+  if (d) return prop;
+  prop.push(part(join(...Array.from({ length: 7 }, () => { const a = r() * TAU, q = 2.9 + r() * 0.8; return xf(rock(r, 0.32 + r() * 0.42, { detail: 1, cuts: 9, depth: 0.55 }), { p: [Math.sin(a) * q, -0.1, Math.cos(a) * q], r: [0, r() * 6, 0] }); })), crag(v)));
   return prop;
 }
 

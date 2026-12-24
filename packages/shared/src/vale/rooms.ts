@@ -12,8 +12,10 @@ export interface Room {
   /** Where one comes in: middle and width, through the front. */
   door: readonly [x: number, w: number];
   walls: readonly Slab[];
-  /** Tables, beds, the hearth. The first of them stands in the very middle: that is how the camera finds the house a wall belongs to. */
+  /** Tables, beds, the hearth. The first of them stands where the house has its origin, which is how the camera finds the house a wall belongs to. */
   things: readonly Slab[];
+  /** That origin, where it is not the middle: a nave has nothing in the middle. The model is shifted to match (kit/structures.ts). */
+  core?: readonly [x: number, z: number];
   /** How high the camera may go. */
   top: number;
 }
@@ -49,7 +51,18 @@ const hall: Room = {
 const lodge: Room = { floor: [[-3.25, 3.25, -2.25, 2.25]], door: [-0.9, 1.5], walls: box(3.8, 2.75, 0, [-0.9, 1.5], 0.22), top: 4.4, things: [[0, 0, 0.48, 0.48, 0.85], [2.4, -1.86, 0.85, 0.4, 4], [-2.55, -1.35, 0.66, 0.92, 1.7], [3, 1.4, 0.26, 0.7, 1]] };
 /** What the doors in the barrows open on. */
 const crypt: Room = { floor: [[-2.05, 2.05, -2.65, 2.65]], door: [0, 1.8], walls: [...box(2.5, 3.1, 0, [0, 1.8], 0.22), [-1.36, 3.12, 0.3, 0.3], [1.36, 3.12, 0.3, 0.3]], top: 3.0, things: [[0.05, 0, 0.55, 1.12, 0.95]] };
-const ROOMS: Partial<Record<StructureKind, readonly Room[]>> = { cottage: [cottage(0), cottage(1), cottage(2)], barn: [barn], inn: [inn], windmill: [mill], keep: [hall], lodge: [lodge], crypt: [crypt] };
+/** Nave, and the foot of the tower one comes in through. */
+const chapel: Room = {
+  floor: [[-2.45, 2.45, -4.4, 1.5], [-1.4, 1.4, 1.5, 4.5]], door: [0, 1.9], top: 4.6,
+  walls: [[0, -4.65, 2.8, 0.16], [-2.65, -1.6, 0.16, 3.2], [2.65, -1.6, 0.16, 3.2], [-2.05, 1.5, 0.76, 0.16], [2.05, 1.5, 0.76, 0.16], [-1.62, 3.1, 0.18, 1.7], [1.62, 3.1, 0.18, 1.7], [-1.38, 4.64, 0.43, 0.17], [1.38, 4.64, 0.43, 0.17]],
+  core: [-1.55, -0.8], things: [[-1.55, -0.8, 0.75, 0.24, 0.9], [0, -3.75, 0.95, 0.43, 1.2], [-1.55, -1.9, 0.75, 0.24, 0.9], [-1.55, 0.3, 0.75, 0.24, 0.9], [1.55, -1.9, 0.75, 0.24, 0.9], [1.6, -0.9, 0.75, 0.3, 0.9], [1.55, 0.3, 0.75, 0.24, 0.9]],
+};
+/** Benches in one, beds in the other; the fire is where it always was. */
+const long = (v: number): Room => ({
+  floor: [[-5.05, 5.05, -2.65, 2.65]], door: [0, 2.0], walls: box(5.4, 3, 0, [0, 2.0]), top: 4.8,
+  things: [[0, 0, 1.35, 0.55, 0.45], ...(v ? [[0, -2.1, 5, 0.48, 2], [-3.6, 1.7, 0.95, 0.4, 0.85], [4.4, 1.6, 0.45, 0.3, 0.8]] : [[-3.3, -1.6, 1.3, 0.72, 0.85], [3.3, -1.6, 1.3, 0.72, 0.85], [3.3, 1.6, 1.2, 0.55, 0.85], [-4.6, 1.4, 0.35, 0.8, 1.7]]) as Slab[]],
+});
+const ROOMS: Partial<Record<StructureKind, readonly Room[]>> = { cottage: [cottage(0), cottage(1), cottage(2)], barn: [barn], inn: [inn], windmill: [mill], keep: [hall], lodge: [lodge], crypt: [crypt], chapel: [chapel], longhouse: [long(0), long(1)] };
 
 /** The room in a house, if it has one. A house that was stretched has none: its walls would be somewhere else than its colliders. */
 export function roomOf(s: Structure): Room | null {

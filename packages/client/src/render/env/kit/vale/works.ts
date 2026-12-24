@@ -80,3 +80,18 @@ export function galleryVault(_v: number, d: Detail): Prop {
   out.push(part(join(...Array.from({ length: 21 }, (_, i) => xf(loft([{ y: 0, r: 0.24 }, { y: 0.02, r: 0.19 }, { y: 0.14, r: 0.16 }, { y: 0.2, r: 0.05 }], { n: 8 }), { p: [-3.6 + Math.floor(i / 7) * 0.62, 0.03, -2.4 - (i % 7) * 0.0 + (i % 7) * 0.62 - 2.2], r: [0, r(), (r() - 0.5) * 0.2] }))), { c: (f) => (f.g % 5 ? '#6b5136' : '#4e4a46'), v: 0.1, top: 0.16, surf: 'none' }));
   return out;
 }
+/** Three metres of track, along z. */
+export function rails(v: number, d: Detail): Prop {
+  const r = mulberry32(v + 77);
+  return [part(join(...[-0.55, 0.55].map((x) => box(x, 0.1, 0, 0.09, 0.1, 3.05))), iron), part(join(...(d ? [0] : [-1.0, 0, 1.0]).map((z) => box((r() - 0.5) * 0.12, -0.05, z, 1.7, 0.14, 0.24, (r() - 0.5) * 0.12))), timber)];
+}
+/** Stone that has been cut and squared and then not fetched: numbers on it in red, and moss on the numbers. Stays inside 1.5 m. */
+export function cutStones(v: number, d: Detail): Prop {
+  const r = mulberry32(v + 140), out: Poly[] = [], cut = (x: number, y: number, z: number, w: number, h: number, dd: number, yaw: number): void => { out.push(xf(block(w, h, dd, { y0: 0, ...(d ? {} : { bev: 0.04 }) }), { p: [x, y, z], r: [0, yaw, 0] })); };
+  if (v === 0) { cut(-0.5, 0, 0.1, 1.5, 0.85, 1.1, 0.1); cut(0.72, 0, -0.1, 0.9, 0.8, 1.2, -0.2); cut(-0.2, 0.86, 0, 1.4, 0.7, 1.0, 0.35); }
+  else if (v === 1) { cut(0, 0, 0, 2.2, 1.05, 1.15, 0.05); cut(-0.35, 1.06, 0.05, 1.2, 0.8, 1.0, -0.15); cut(1.0, 0, 0.95, 0.7, 0.6, 0.6, 0.6); }
+  else { cut(-0.55, 0, 0.2, 1.1, 1.6, 1.0, 0.2); cut(0.62, 0, -0.2, 1.0, 0.7, 1.3, -0.1); }
+  const prop: Prop = [part(join(...out), { c: (f) => (f.ny > 0.7 ? '#c4b99f' : f.g % 4 === 1 ? '#a4987f' : '#b5a98f'), v: 0.05, top: 0.12, fade: [0, 0.8, 0.74], surf: 'stone' })];
+  if (!d) prop.push(part(join(...Array.from({ length: 9 }, () => { const a = r() * TAU; return xf(rock(r, 0.12 + r() * 0.16, { detail: 0, cuts: 5 }), { p: [Math.sin(a) * 1.3, 0.03, Math.cos(a) * 1.2] }); })), CHALK), part(join(box(-0.4, 0.4, v === 1 ? 0.6 : 0.68, 0.06, 0.3, 0.02), box(-0.25, 0.4, v === 1 ? 0.6 : 0.68, 0.06, 0.3, 0.02)), { c: '#8c3a2c', surf: 'none' }));
+  return prop;
+}

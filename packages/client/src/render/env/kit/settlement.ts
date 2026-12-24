@@ -1,7 +1,7 @@
 import { mulberry32 } from '@frontier/shared';
 import { PAL } from './palette.ts';
 import { block, cloth, dome, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
-import { brass, chimney, door, gableEnd, gableRoof, house, iron, lit, moved, pennant, plank, PLASTER, PLASTER_WARM, rope, stone, THATCH, timber, windowAt, type Detail } from './carpentry.ts';
+import { brass, chimney, door, gableEnd, gableRoof, house, iron, lit, moved, pennant, plank, PLASTER, PLASTER_WARM, rope, stone, THATCH, timber, windowAt, type Detail, hollow, openDoor } from './carpentry.ts';
 import { part, type Prop } from './prop.ts';
 
 /** Civil buildings of a player settlement. Fronts face +z; bodies stay inside FOOTPRINTS, only roofs hang over. */
@@ -22,10 +22,10 @@ export function cottage(v: number, d: Detail, open = false): Prop {
   return out;
 }
 
-export function longhouse(v: number, d: Detail): Prop {
+export function longhouse(v: number, d: Detail, open = false): Prop {
   const out = house({
     w: 10.8, d: 6, wall: 3.05, rise: 3.1, roof: v ? { kind: 'shingle', color: ROOFS[v]!, over: 0.6, ends: 0.8 } : { kind: 'thatch', color: THATCH, over: 0.7, ends: 0.8 },
-    doorW: 1.9, doorH: 2.6, windows: [[-3.4, 1.9], [3.4, 1.9], [-1.95, 1.9], [1.95, 1.9]], side: [[-1.2, 1.9]], chimney: [2.2, 0, 7.1],
+    doorW: 1.9, doorH: 2.6, windows: [[-3.4, 1.9], [3.4, 1.9], [-1.95, 1.9], [1.95, 1.9]], side: [[-1.2, 1.9]], chimney: [2.2, 0, 7.1], open,
   }, d);
   // Crossed gable boards at both ends of the ridge: this is where the village eats together.
   for (const s of [-1, 1]) for (const k of [-1, 1]) out.push(part(xf(block(0.16, 2.1, 0.2, { tx: 0.6 }), { p: [s * 6.2, 6.35, k * 0.42], r: [k * 0.62, 0, 0] }), { c: v ? PAL.brassDark : PAL.wood, top: 0.15 }));
@@ -82,12 +82,13 @@ export function guildhall(v: number, d: Detail): Prop {
 }
 
 /** Nave with a west tower. The steeple is the Town's signature on the skyline. */
-export function chapel(_v: number, d: Detail): Prop {
+export function chapel(_v: number, d: Detail, open = false): Prop {
   const out: Prop = [], S = stone(5, '#80786a', '#615a4e');
-  out.push(part(xf(block(5.6, 4, 6.4, { y0: -0.3 }), { p: [0, 0, -1.6] }), S));
+  const way = open && !d;
+  out.push(part(xf(way ? hollow(5.6, 6.4, -0.3, 3.7, 0.3, [0, 2.6, 3.0]) : block(5.6, 4, 6.4, { y0: -0.3 }), { p: [0, 0, -1.6] }), S));
   out.push(...moved([part(gableEnd(6.3, 5.6, 3.65, 3.1), S), ...gableRoof({ len: 6.4, span: 5.6, eave: 3.65, rise: 3.1, kind: 'shingle', color: '#33474b', over: 0.35, ends: 0.3 }, d)], { r: [0, Math.PI / 2, 0], p: [0, 0, -1.6] }));
   // Tower over the door.
-  out.push(part(xf(block(3.6, 9.4, 3.4, { y0: -0.3, tx: 0.9, tz: 0.9 }), { p: [0, 0, 3.1] }), stone(9, '#857c6b', '#645c50')));
+  out.push(part(xf(way ? join(hollow(3.6, 3.4, -0.3, 3.2, 0.36, [0, 1.9, 2.85]), block(3.6, 6.2, 3.4, { y0: 3.2, tx: 0.9, tz: 0.9 })) : block(3.6, 9.4, 3.4, { y0: -0.3, tx: 0.9, tz: 0.9 }), { p: [0, 0, 3.1] }), stone(9, '#857c6b', '#645c50')));
   out.push(part(xf(block(3.7, 0.34, 3.5, d ? {} : { bev: 0.08 }), { p: [0, 9.05, 3.1] }), { c: PAL.stoneShade, top: 0.15 }));
   out.push(part(xf(loft([{ y: 0, r: 2.45 }, { y: 0.5, r: 2.0 }, { y: 6.6, r: 0.05 }], { n: 4 }), { p: [0, 9.2, 3.1] }), { c: '#33474b', v: 0.07, top: 0.16, surf: 'slate' }));
   out.push(part(join(xf(loft([{ y: 0, r: 0.05 }, { y: 1.3, r: 0.05 }], { n: 4 }), { p: [0, 15.6, 3.1] }), xf(dome([[0, -0.42], [0.42, 0], [0, 0.42], [-0.42, 0]], [{ s: 1, z: 0.06 }, { s: 0.5, z: 0.1 }], 0.16), { p: [0, 16.6, 3.1] })), { ...brass, glow: 0.3 }));
@@ -97,7 +98,7 @@ export function chapel(_v: number, d: Detail): Prop {
   out.push(part(xf(loft([{ y: 0, r: 0.72 }, { y: 0.12, r: 0.72 }], { n: 8 }), { r: [Math.PI / 2, 0, 0], p: [0, 4.6, 4.72] }), { c: (f) => (f.g % 2 ? '#7fd3c8' : '#ffd27a'), glow: 0.7 }));
   for (const s of [-1, 1]) for (const z of [-3.6, -1.9, -0.2]) out.push(part(xf(block(0.12, 1.7, 0.55), { p: [s * 2.82, 2.1, z] }), { c: '#ffd27a', glow: 0.65, v: 0.05 }));
   if (d) { out.push(part(xf(block(1.6, 2.6, 0.2, { y0: 0 }), { p: [0, 0, 4.75] }), { c: PAL.leatherDark })); return out; }
-  out.push(...door(1.7, 2.7, [0, 0.05, 4.78], 0, true));
+  out.push(...(way ? openDoor(1.75, 2.7, [0, 0.05, 4.82]) : door(1.7, 2.7, [0, 0.05, 4.78], 0, true)));
   for (const s of [-1, 1]) for (const z of [-4.4, -2.75, -1.05]) out.push(part(xf(block(0.5, 3, 0.55, { y0: -0.2, tx: 0.5 }), { p: [s * 2.95, 0, z] }), S));
   return out;
 }

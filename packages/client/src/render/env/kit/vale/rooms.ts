@@ -12,6 +12,7 @@ import { flames } from '../wreck.ts';
  *
  * The sun does not come in here, so everything carries a little light of its own: the colour of the fire.
  */
+const TAU = Math.PI * 2;
 const quad = (a: V3, b: V3, c: V3, d: V3): Poly => ({ p: [...a, ...b, ...c, ...d], f: [0, 1, 2, 0, 2, 3], g: [0, 0] });
 /** Just under where the mesh builder takes something for a lamp and leaves its texture off. */
 const GLOW = 0.29;
@@ -51,8 +52,12 @@ function roof(x: number, z0: number, z1: number, eave: number, rise: number, d: 
   for (let i = 0; i <= n; i++) { const q = -x + 0.15 + ((x * 2 - 0.3) * i) / n; out.push(part(join(...[-1, 1].map((s) => xf(block(0.12, 0.14, run), { p: [q, eave + rise / 2 - 0.1, m + (s * (z1 - z0)) / 4], r: [s * tilt, 0, 0] })), ...(i % 2 ? [box(q, eave - 0.06, m, 0.16, 0.18, z1 - z0)] : [])), beam)); }
   return out;
 }
+/** Flat, upright, looking along +z: nothing to be seen of it from behind, or it would hang in the air when its wall is gone. */
+const sheet = (w: number, h: number): Poly => quad([-w / 2, -h / 2, 0.02], [w / 2, -h / 2, 0.02], [w / 2, h / 2, 0.02], [-w / 2, h / 2, 0.02]);
+/** The same, round. */
+const disc = (q: number, n = 16): Poly => ({ p: [0, 0, 0.05, ...Array.from({ length: n }, (_, i) => [Math.cos((i / n) * TAU) * q, Math.sin((i / n) * TAU) * q, 0.02]).flat()], f: Array.from({ length: n }, (_, i) => [0, i + 1, ((i + 1) % n) + 1]).flat(), g: Array.from({ length: n }, (_, i) => Math.floor(i / 4)) });
 /** A pane with the day behind it. `yaw`: which way it looks into the room. */
-const pane = (x: number, y: number, z: number, yaw: number, w = 0.72, h = 0.82): Prop => [part(at(block(w, h, 0.05), x, y, z, yaw), { ...lit, c: '#ffe3a4', glow: 0.85 }), part(xf(join(block(0.06, h, 0.1), block(w, 0.06, 0.1), xf(block(w + 0.24, 0.12, 0.2), { p: [0, -h / 2 - 0.04, 0.03] }), xf(block(w + 0.2, 0.1, 0.14), { p: [0, h / 2 + 0.04, 0.02] })), { p: [x, y, z], r: [0, yaw, 0] }), beam)];
+const pane = (x: number, y: number, z: number, yaw: number, w = 0.72, h = 0.82): Prop => [part(at(sheet(w, h), x, y, z, yaw), { ...lit, c: '#ffe3a4', glow: 0.85 }), part(xf(join(block(0.06, h, 0.1), block(w, 0.06, 0.1), xf(block(w + 0.24, 0.12, 0.2), { p: [0, -h / 2 - 0.04, 0.03] }), xf(block(w + 0.2, 0.1, 0.14), { p: [0, h / 2 + 0.04, 0.02] })), { p: [x, y, z], r: [0, yaw, 0] }), beam)];
 /** A hearth against a wall, looking down +z before it is turned. */
 function hearth(x: number, z: number, yaw: number, w: number, h: number, d: Detail): Prop {
   const t = { p: [x, 0, z] as V3, r: [0, yaw, 0] as V3 }, S = { ...stone(h, '#857a68', '#5f574a'), glow: 0.08 }, out: Prop = [
@@ -177,5 +182,46 @@ export function cryptRoom(_v: number, d: Detail): Prop {
   const wax: Poly[] = [], fl: Poly[] = []; for (const [x, z, y] of [[-0.62, 0.95, 0.06], [-0.72, 1.12, 0.06], [0.66, 1.05, 0.06], [-1.5, -2.35, 0.06], [-1.32, -2.2, 0.06], [1.75, 2.2, 0.06], [-0.24, -0.75, 0.96], [-0.1, -0.84, 0.96]] as const) { const h = 0.12 + r() * 0.2; wax.push(at(loft([{ y: 0, r: 0.055 }, { y: h, r: 0.04 }], { n: 6 }), x, y, z)); fl.push(at(loft([{ y: h, r: 0.012 }, { y: h + 0.06, r: 0.03 }, { y: h + 0.17, r: 0.002 }], { n: 4 }), x, y, z)); }
   out.push(part(join(...wax), { c: '#c8c3ab', glow: 0.16, surf: 'none' }), part(join(...fl), { c: '#a8d8b0', glow: 1, v: 0, surf: 'none' }), part(at(block(0.62, 0.05, 0.44), 0.3, 0.99, 0.35, 0.3), { c: '#5e3f32', v: 0.05, glow: 0.1 }), part(join(at(block(0.27, 0.03, 0.4), 0.16, 1.03, 0.31, 0.3), at(block(0.27, 0.03, 0.4), 0.44, 1.03, 0.39, 0.3)), { c: '#cfc6a6', v: 0.03, glow: 0.2, surf: 'none' }));
   out.push(part(join(...Array.from({ length: 6 }, (_, i) => tube([[-1.9 + i * 0.7, H, -2.4 + r() * 3], [-1.9 + i * 0.7 + (r() - 0.5) * 0.3, H - 0.5 - r() * 0.5, -2.3 + r() * 3]], [0.04, 0.006], 4))), { c: '#4a4036', surf: 'bark' }));
+  return out;
+}
+
+/** A chapel that has kept its candles and lost a corner of its roof. One comes in under the bell. */
+export function chapelRoom(_v: number, d: Detail): Prop {
+  const X = 2.5, Z0 = -4.5, Z1 = 1.5, P = 1.42, Zp = 4.5, H = 3.7, S: Paint = { c: (f) => (f.g % 5 === 1 ? '#a89d88' : '#978c78'), v: 0.05, top: 0, fade: [0, 2.6, 0.72], glow: 0.24, surf: 'brick' }, out: Prop = [];
+  out.push(part(join(quad([-X, 0.07, Z1], [X, 0.07, Z1], [X, 0.07, Z0], [-X, 0.07, Z0]), quad([-P, 0.07, Zp], [P, 0.07, Zp], [P, 0.07, Z1], [-P, 0.07, Z1])), { c: '#8d8472', v: 0.06, top: 0, glow: 0.16, surf: 'brick' }));
+  out.push(part(join(wall([-X, Z0], [X, Z0], H), wall([-X, Z1], [-X, Z0], H), wall([X, Z0], [X, Z1], H), wall([X, Z1], [-X, Z1], H, [X - 1.3, X + 1.3, 3.0]), wall([-P, Zp], [-P, Z1], 3.4), wall([P, Z1], [P, Zp], 3.4), wall([P, Zp], [-P, Zp], 3.4, [P - 0.92, P + 0.92, 2.75]), quad([-P, 3.4, Z1], [P, 3.4, Z1], [P, 3.4, Zp], [-P, 3.4, Zp])), S));
+  // The roof runs front to back; its north-east corner is sky.
+  const top = 6.8, q = (s: number, z0: number, z1: number): Poly => (s > 0 ? quad([X, H, z0], [X, H, z1], [0, top, z1], [0, top, z0]) : quad([-X, H, z1], [-X, H, z0], [0, top, z0], [0, top, z1]));
+  out.push(part(join(q(-1, Z0, Z1), q(1, -2.3, Z1)), { c: '#6b5338', v: 0.06, top: 0, glow: 0.2, surf: 'timber' }), part(join({ p: [-X, H, Z0, X, H, Z0, 0, top, Z0], f: [0, 1, 2], g: [0] }, { p: [X, H, Z1, -X, H, Z1, 0, top, Z1], f: [0, 1, 2], g: [0] }), S));
+  out.push(part(join(...(d ? [Z0 + 0.2, Z1 - 0.2] : [-4.3, -2.3, -0.4, 1.3]).flatMap((z) => [...[-1, 1].map((s) => xf(block(0.16, 3.95, 0.2), { p: [(s * X) / 2, (H + top) / 2 - 0.1, z], r: [0, 0, s * 0.68] })), box(0, H - 0.1, z, X * 2, 0.2, 0.2)])), beam));
+  out.push(part(join(box(0, 0.05, -3.6, 3.0, 0.2, 1.7), box(0, 0.25, -3.75, 1.7, 0.86, 0.72), box(0, 1.1, -3.75, 1.9, 0.12, 0.86)), { ...S, surf: 'stone', c: '#b5aa92' }));
+  if (d) return out;
+  const r = mulberry32(82), glass = (x: number, y: number, z: number, yaw: number, a: string, b: string): Prop => [part(at(join(...[-0.15, 0.15].flatMap((u) => [-0.68, -0.34, 0, 0.34, 0.68].map((k) => xf(sheet(0.3, 0.34), { p: [u, k, 0] })))), x, y, z, yaw), { c: (f) => ((f.g * 7) % 5 < 2 ? a : (f.g * 3) % 4 === 1 ? '#c9574c' : b), glow: 0.8, v: 0.1, surf: 'none' }), part(xf(join(block(0.06, 1.75, 0.09), ...[-0.5, 0, 0.5].map((k) => xf(block(0.62, 0.05, 0.09), { p: [0, k, 0] }))), { p: [x, y, z], r: [0, yaw, 0] }), iron)];
+  for (const z of [-3.2, -1.5, 0.2]) out.push(...glass(-X + 0.03, 2.1, z, Math.PI / 2, '#f0c777', '#8fc7bd'), ...glass(X - 0.03, 2.1, z, -Math.PI / 2, '#e8b26a', '#b98a9c'));
+  // Pews, a cloth on the altar, a lark in gold on the wall behind it, and somebody who has been kneeling here for four hundred years.
+  const pew = (x: number, z: number): Poly => join(box(x, 0.4, z, 1.5, 0.07, 0.36), box(x, 0.45, z + 0.2, 1.5, 0.55, 0.06), box(x - 0.68, 0, z + 0.04, 0.08, 0.95, 0.42), box(x + 0.68, 0, z + 0.04, 0.08, 0.95, 0.42));
+  out.push(part(join(...[-1.9, -0.8, 0.3].flatMap((z) => [pew(-1.55, z), ...(z === -0.8 ? [] : [pew(1.55, z)])]), xf(pew(0, 0), { p: [1.6, 0, -0.9], r: [0, 0.5, 0.2] })), wood), part(join(at(block(1.0, 0.03, 0.9), 0, 1.24, -3.75), at(block(1.0, 0.6, 0.03, { y0: 0 }), 0, 0.64, -3.36)), dye('#7d2f33')));
+  out.push(part(join(...[[-0.5, 0.1, 0.2], [0, 0.28, 0.9], [0.45, 0.4, 0.35]].map(([x, y, a]) => xf(block(0.95, 0.16, 0.05), { p: [x!, 2.85 + y!, Z0 + 0.06], r: [0, 0, a!] }))), { c: '#d8b45c', v: 0.05, glow: 0.28, surf: 'metal' }));
+  for (const [x, z, y] of [[-0.7, -3.75, 1.22], [-0.5, -3.7, 1.22], [0.62, -3.75, 1.22], [-1.9, -3.9, 0.07], [1.9, -3.2, 0.07], [2.1, 1.1, 0.07], [-2.1, 1.15, 0.07]] as const) out.push(...candle(x, y, z, d));
+  out.push(part(join(tube([[0.5, 3.4, 3.0], [0.52, 1.2, 3.02]], [0.03, 0.035], 5), xf(rock(r, 0.09, { detail: 0, cuts: 0 }), { p: [0.52, 1.15, 3.02] })), { c: '#a58f66', surf: 'cloth' }), part(join(...Array.from({ length: 12 }, () => xf(rock(r, 0.12 + r() * 0.24, { detail: 0, cuts: 5 }), { p: [1.0 + r() * 1.3, 0.1, -4.2 + r() * 1.6], r: [r(), r() * 6, 0] })), xf(block(0.2, 2.6, 0.16), { p: [1.7, 0.9, -3.2], r: [0.3, 0.4, 0.95] })), { ...S, c: '#8f846f' }));
+  return out;
+}
+/** A longhouse from inside: a fire down the middle, and along the walls either benches or beds. `v` 1 sleeps the watch. */
+export function longRoom(v: number, d: Detail): Prop {
+  const X = 5.1, Z = 2.7, H = 3.05, out: Prop = [part(floor(-X, X, -Z, Z), boards), ...walls(X, -Z, Z, H, [0, 2.0, 2.65], plaster('#c4ad7e', H)), ...roof(X, -Z, Z, H, 2.7, d)];
+  out.push(part(join(box(0, 0.05, 0, 2.7, 0.3, 1.1)), { ...stone(0.6, '#857a68', '#5f574a'), glow: 0.1 }), part(box(0, 0.3, 0, 2.3, 0.06, 0.7), { c: '#d8662e', glow: 0.7, v: 0.12, surf: 'none' }), ...flames([-0.5, 0.36, 0], 0.7, 3, d), ...flames([0.5, 0.36, 0.05], 0.55, 8, d));
+  if (d) return out;
+  const r = mulberry32(v + 121);
+  out.push(part(join(...[-3.6, 3.6].flatMap((x) => [-1, 1].map((s) => box(x, 0, s * 1.55, 0.24, H + 1.2, 0.24))), ...[-3.6, 3.6].map((x) => box(x, H + 1.1, 0, 0.2, 0.2, 3.3))), beam), ...pane(-3.4, 1.9, Z - 0.02, Math.PI), ...pane(3.4, 1.9, Z - 0.02, Math.PI), ...pane(-X + 0.02, 1.9, -1.2, Math.PI / 2), ...pane(X - 0.02, 1.9, -1.2, -Math.PI / 2));
+  if (v === 1) {
+    const bunk = (x: number): Prop => [part(join(box(x, 0.36, -2.1, 1.7, 0.1, 0.95), box(x, 1.5, -2.1, 1.7, 0.1, 0.95), ...[-0.85, 0.85].flatMap((q) => [-2.55, -1.66].map((z) => box(x + q, 0, z, 0.09, 2.1, 0.09)))), wood), part(join(at(block(1.5, 0.16, 0.8, { y0: 0, bev: 0.05 }), x, 0.46, -2.1), at(block(1.5, 0.16, 0.8, { y0: 0, bev: 0.05 }), x, 1.6, -2.1)), dye(['#4a5a6e', '#6b4a3c', '#5d6148'][Math.floor(r() * 3)]!))];
+    for (const x of [-4.1, -2.1, 0, 2.1, 4.1]) out.push(...bunk(x));
+    out.push(part(join(table(-3.6, 1.7, 1.9, 0.75), bench(-3.6, 1.1, 1.7), box(4.4, 0.07, 1.6, 0.9, 0.7, 0.6), box(3.3, 0.07, 1.9, 0.8, 0.5, 0.5)), wood), part(join(...[2.7, 3.0, 3.3, 3.6].map((x) => tube([[x + 1.2, 0.1, 2.35], [x + 1.24, 2.4, 2.58]], [0.028, 0.02], 5))), timber), part(join(...[2.7, 3.0, 3.3, 3.6].map((x) => xf(loft([{ y: 0, r: 0.06 }, { y: 0.28, r: 0.004 }], { n: 4 }), { p: [x + 1.24, 2.38, 2.58] }))), iron), part(join(mug(-3.9, 0.87, 1.7), mug(-3.2, 0.87, 1.8)), { c: '#8d8576', v: 0.1 }), ...candle(-3.55, 0.87, 1.66, d));
+  } else {
+    out.push(part(join(table(-3.3, -1.6, 2.6, 0.8), bench(-3.3, -2.25, 2.4), bench(-3.3, -0.95, 2.4), table(3.3, -1.6, 2.6, 0.8), bench(3.3, -2.25, 2.4), bench(3.3, -0.95, 2.4), table(3.3, 1.75, 2.4, 0.75), bench(3.3, 1.1, 2.2), box(-4.6, 0.07, 1.4, 0.7, 0.9, 1.6)), wood), part(join(...[-4.2, -3.6, -2.7, 2.6, 3.5, 4.1].map((x, i) => mug(x, 0.87, -1.6 + (i % 2) * 0.24)), mug(3.1, 0.87, 1.7)), { c: '#94704c', v: 0.1, glow: 0.14 }), ...candle(-3.2, 0.87, -1.55, d), ...candle(3.2, 0.87, -1.6, d), ...candle(3.7, 0.87, 1.8, d), ...keg(-4.6, 1.4, 1.1, 0.8, true), ...keg(-4.6, 1.4, 1.8, 0.8, true), ...shelfful(-1.4, 1.4, 2.03, -Z + 0.17, 77), part(box(0, 1.96, -Z + 0.16, 3.0, 0.07, 0.3), wood));
+  }
+  // Shields down the walls: whose they were is written on the backs.
+  for (const x of [-1.7, 1.7]) out.push(part(at(disc(0.42), x, 2.3, Z - 0.02, Math.PI), { c: (f) => (f.g % 2 ? (x > 0 ? '#7a3a34' : '#3f5f6a') : '#b59c62'), v: 0.07, top: 0, glow: 0.16, surf: 'timber' }), part(at(disc(0.1, 8), x, 2.3, Z - 0.07, Math.PI), iron));
+  out.push(...lamp(-2.4, 2.75, 0.2, d), ...lamp(2.4, 2.75, 0.2, d));
   return out;
 }

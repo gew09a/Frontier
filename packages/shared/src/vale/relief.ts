@@ -130,7 +130,7 @@ function rawHeight(x: number, z: number): number {
   if (Math.abs(x - QUARRY.x) < 75 && Math.abs(z - QUARRY.z) < 95) {
     const q = quarryDistance(x, z);
     if (q < 32) {
-      const top = mix(17.4 + 1.1 * Math.sin(x * 0.13 + z * 0.07), h, smooth(QUARRY.rim, 32, q)), cut = mix(PIT_Y, top, smooth(0, 5, q)), ramp = mix(PIT_Y, h, smooth(-16, 27, q));
+      const top = mix(17.4 + 1.1 * Math.sin(x * 0.13 + z * 0.07), h, smooth(QUARRY.rim, 32, q)), pit = PIT_Y + 1.7 * smooth(56, 63, z + 2 * Math.sin(x * 0.2)) - 1.5 * smooth(2, -6, z + 2.4 * Math.sin(x * 0.17 + 1)), cut = mix(pit, top, smooth(0, 5, q)), ramp = mix(PIT_Y, h, smooth(-16, 27, q));
       h = mix(cut, ramp, onRamp(x, z));
     }
     // The first gallery goes into the hill at the level of the floor. What it is roofed with is timber and hope.
