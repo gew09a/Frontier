@@ -266,6 +266,7 @@ export function valeSpawns(): readonly ValeSpawn[] {
     out.push({ enemy: level <= 2 ? (pick < 0.6 ? 'boar' : 'wolf') : pick < 0.25 ? 'bear' : pick < 0.6 ? 'boar' : 'wolf', x, z, roam: 7, level, area: null, camp: camp++ });
   }
   stepBack(out, doors);
+  thinOut(out, doors);
   return spawns = out;
 }
 /**
@@ -282,6 +283,27 @@ function stepBack(out: ValeSpawn[], doors: ReadonlySet<number>): void {
     for (let r = 2; r < 26 && !to; r += 1.5) for (let k = 0; k < 20 && !to; k++) { const a = (k / 20) * Math.PI * 2, dx = Math.sin(a) * r, dz = Math.cos(a) * r; if (good(dx, dz)) to = { x: dx, z: dz }; }
     if (to) for (const o of own) out[out.indexOf(o)] = { ...o, x: o.x + to.x, z: o.z + to.z };
   }
+}
+/**
+ * The one place in the north where the next group stood within reach of nearly every fight: half of a mage's deaths in the
+ * first hour. Groups leave, those with the most neighbours first, until the next one is as far as it is elsewhere. And a
+ * guardian stays with the graves: one of them stood among people two levels below him, on the way from the Hold to the Lookout.
+ */
+const ROOM_M = 18, GRAVES_X = 190;
+function thinOut(out: ValeSpawn[], doors: ReadonlySet<number>): void {
+  const camps = new Map<number, ValeSpawn[]>(); for (const o of out) if (!o.route) camps.set(o.camp, [...(camps.get(o.camp) ?? []), o]);
+  const gone = new Set<number>(), near = (a: readonly ValeSpawn[], b: readonly ValeSpawn[]): boolean => a.some((m) => b.some((o) => Math.hypot(m.x - o.x, m.z - o.z) < ROOM_M));
+  for (const [c, g] of camps) if (g.some((o) => o.enemy === 'barrow_guard' && o.area === 'barrowfield' && o.x < GRAVES_X)) gone.add(c);
+  for (;;) {
+    let worst: number | null = null, most = 0.99;
+    for (const [c, g] of camps) if (!gone.has(c) && !doors.has(c) && g[0]!.area === 'barrowfield') {
+      let n = g.length > 1 ? 0.5 : 0; for (const [d, o] of camps) if (d !== c && !gone.has(d) && near(g, o)) n++;
+      if (n > most) { most = n; worst = c; }
+    }
+    if (worst === null) break;
+    gone.add(worst);
+  }
+  for (let i = out.length - 1; i >= 0; i--) if (gone.has(out[i]!.camp)) out.splice(i, 1);
 }
 /** By the road these mind their own business until somebody else does not. */
 const GRAZES: ReadonlySet<EnemyId> = new Set<EnemyId>(['boar']);
