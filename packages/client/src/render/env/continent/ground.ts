@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { createWorldMaterial } from '../../materials/index.ts';
+import { createWorldMaterial, inLook, PAINTED } from '../../materials/index.ts';
+import { WAY_GLSL } from '../frontier/way.ts';
+import { FEET_NEAR_GLSL, feetUniforms } from './feetNear.ts';
 import { GROUND_GLSL, groundUniforms } from './groundPictures.ts';
 import { CELL } from './grid.ts';
 import { lightUniforms } from './light.ts';
@@ -90,6 +92,34 @@ vec4 wayAt( vec2 p ) {
 }
 `;
 
+/** What gathers where something stands, in the country's own colours: soil and small stones heaped against it, leaves and roots round a trunk, green in the joints of a street, and less light. */
+const AT_FEET = /* glsl */`
+  if ( dist < 90.0 ) {
+    vec3 foot = feetAt( wp + ( vec2( n, drift.g ) - 0.5 ) * 0.5 ); float off = max( foot.x, 0.0 );
+    if ( off < 3.4 ) {
+      float tree = smoothstep( 0.55, 0.95, foot.y ), snowy = smoothstep( 0.15, 0.6, vMore.x );
+      Surf earth = surfFlat( SURF_EARTH, wp, 1.2 );
+      float heap = ( 1.0 - smoothstep( 0.0, mix( 0.75, 1.9, tree ), off + ( earth.h - 0.5 ) * 0.5 ) ) * ( 1.0 - 0.8 * foot.z ) * ( 1.0 - 0.6 * snowy ), k = surfEdge( s, earth, heap * 0.82, 0.30 );
+      vec3 own = vTone * vec3( 0.80, 0.70, 0.58 ), heaped = mix( mix( own, vec3( 0.165, 0.122, 0.078 ), 0.35 ), col * 0.80, 0.40 );
+      heaped = mix( heaped, mix( mix( own, vec3( 0.170, 0.112, 0.056 ), 0.45 ), col * 0.75, 0.35 + 0.3 * n ), tree );
+      heaped = mix( heaped, mix( vec3( 0.120, 0.135, 0.058 ), col * 0.8, 0.55 ), smoothstep( 0.45, 0.6, grade ) * smoothstep( 0.4, 0.9, worn ) * ( 1.0 - snowy ) );
+      col = mix( col, heaped, k ); s = surfOver( s, earth, heap * 0.82, 0.30 ); gloss *= 1.0 - 0.6 * k; landGlow *= 1.0 - k;
+      col *= 1.0 - ( 0.38 * exp( - off * 4.2 ) + 0.18 * exp( - off * 1.1 ) ) * ( 1.0 - smoothstep( 50.0, 90.0, dist ) );
+    }
+  }
+`;
+/** A hillside is never one colour: broad patches of its own, darker and cooler where it stays damp, paler where the sun has been, with soft edges and nothing smaller than a pace. */
+const DRIFTS = /* glsl */`{
+    float a = smoothstep( 0.40, 0.60, n * 0.62 + drift.g * 0.38 ), b = smoothstep( 0.52, 0.70, texture( uSurfTint, vec3( wp / 13.0 + 0.61, float( SURF_EARTH ) ) ).a * 0.6 + wide * 0.4 ), live = turfy * mid_;
+    col = mix( col, mix( col * vec3( 0.80, 0.88, 0.86 ), col * vec3( 1.13, 1.07, 0.93 ), a ), live * 0.85 );
+    col = mix( col, col * vec3( 1.20, 1.08, 0.82 ), b * live * 0.45 );
+  }`;
+/** Tired grass and dust for a pace or two along every way. */
+const DUSTY = /* glsl */`{
+    float tired = ( smoothstep( 4.6, 2.2, road + ( n - 0.5 ) * 2.0 ) + smoothstep( 0.02, 0.45, way.g ) ) * 0.5 * near_ * ( 1.0 - 0.8 * vMore.x );
+    col = mix( col, col * vec3( 1.12, 1.03, 0.86 ), tired * 0.6 );
+  }`;
+
 const FRAG = /* glsl */`
 #include <color_fragment>
 {
@@ -102,7 +132,7 @@ const FRAG = /* glsl */`
   // The two pictures that count most here, one laid over the other by the height of their own stones.
   // From which side it is seen: near by, the triangle says so. The rounded normal of a narrow cliff looks somewhere else, and its picture would be drawn out into hair.
   vec3 side = normalize( cross( dFdx( vWorld ), dFdy( vWorld ) ) ); side = normalize( mix( side.y < 0.0 ? - side : side, vUp, smoothstep( 120.0, 320.0, dist ) ) );
-  bool bank = min( vUp.y, side.y ) < 0.86 && dist < 320.0;
+  bool bank = min( vUp.y, side.y ) < ${inLook('0.76', '0.86')} && dist < 320.0;
   float w[ 8 ];
   w[ 0 ] = vA.x; w[ 1 ] = vA.y; w[ 2 ] = vA.z; w[ 3 ] = vA.w; w[ 4 ] = vB.x; w[ 5 ] = vB.y; w[ 6 ] = vB.z; w[ 7 ] = vB.w;
   int p0 = 0, p1 = 1; float w0 = -1.0, w1 = -1.0;
@@ -117,6 +147,10 @@ const FRAG = /* glsl */`
     turfy = mix( turfy, p1 == GR_TURF ? 1.0 : 0.0, e ); crusty = mix( crusty, p1 == GR_CRUST ? 1.0 : 0.0, e );
   }
   vec3 col = vTone * ( 0.70 + 0.42 * wide + 0.20 * vast );
+  ${PAINTED ? `// Snow, by its colour: light, and of no colour. In the sun it stays below white, or nothing on it could be read.
+  float snowy_ = smoothstep( 0.34, 0.55, dot( vTone, vec3( 0.30, 0.56, 0.14 ) ) ) * smoothstep( 0.70, 0.84, min( vTone.r, min( vTone.g, vTone.b ) ) / max( vTone.r, max( vTone.g, max( vTone.b, 0.01 ) ) ) );
+  col *= 1.0 - 0.11 * snowy_;` : ''}
+  ${PAINTED ? DRIFTS : ''}
   // Bare soil where the grass has given up.
   float worn_ = turfy * smoothstep( 0.92, 1.25, n + wide * 0.72 ) * mid_;
   col = mix( col, col * vec3( 0.92, 0.72, 0.56 ), worn_ * 0.75 );
@@ -170,23 +204,32 @@ const FRAG = /* glsl */`
 
   // ── Where people walk ──
   vec4 way = wayAt( wp + ( vec2( n, drift.g ) - 0.5 ) * 2.0 * near_ );
-  float road = ( 1.0 - way.r ) * 8.0, settled = smoothstep( 0.22, 0.72, way.g ), grade = way.b, worn = max( 1.0 - smoothstep( 1.75, 3.15, road ), settled );
+  float road = ( 1.0 - way.r ) * 8.0, settled = smoothstep( ${inLook('0.12, 0.78', '0.22, 0.72')}, way.g ), grade = way.b, worn = max( ${inLook('wayShare( road, n )', '1.0 - smoothstep( 1.75, 3.15, road )')}, settled );
+  ${PAINTED ? DUSTY : ''}
   if ( worn > 0.0 ) {
     Surf soil = surfFlat( SURF_EARTH, wp, 1.2 );
     // Trodden earth has the colour of the country, darker, and a brown of its own.
     vec3 dirt = mix( vTone * vec3( 0.80, 0.70, 0.60 ), mix( vec3( 0.150, 0.108, 0.074 ), vec3( 0.262, 0.196, 0.138 ), clamp( n * 0.8 + wide * 0.4 - 0.1, 0.0, 1.0 ) ), 0.62 * ( 1.0 - vMore.x * 0.7 ) );
     float rut = ( 1.0 - smoothstep( 0.10, 0.42, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 18.0, 60.0, dist ) );
-    dirt *= 1.0 - 0.34 * rut;
-    float t = surfEdge( s, soil, worn, 0.22 ), wet = 0.5 + 0.3 * rut;
+    ${PAINTED ? `// Dust of the country, as light as its own soil: pale on the downs, black in the Gloam.
+    float day = clamp( dot( vTone, vec3( 0.30, 0.56, 0.14 ) ) * 5.2, 0.26, 1.15 );
+    dirt = mix( vTone * vec3( 1.22, 0.98, 0.78 ), mix( vec3( 0.250, 0.182, 0.114 ), vec3( 0.440, 0.338, 0.220 ), clamp( n * 0.9 + wide * 0.4 - 0.15, 0.0, 1.0 ) ) * day, 0.58 * ( 1.0 - vMore.x * 0.7 ) );
+    // Where the soil is all but black, a way is the paler for the feet on it, or nobody would find it.
+    dirt *= 1.0 + 0.7 * ( 1.0 - smoothstep( 0.035, 0.12, day / 5.2 ) );
+    // Over snow a road is trodden snow, grey, and only in the ruts a little of what lies below.
+    dirt = mix( dirt, vTone * mix( vec3( 0.50, 0.53, 0.59 ), vec3( 0.42, 0.38, 0.34 ), rut * 0.6 + 0.35 * n ), snowy_ );` : ''}
+    dirt *= 1.0 - ${inLook('0.20', '0.34')} * rut;
+    float t = surfEdge( s, soil, worn, ${inLook('0.34', '0.22')} ), wet = 0.5 + 0.3 * rut;
     Surf under = soil;
-    if ( grade > 0.45 ) {
-      Surf stones = surfFlat( SURF_COBBLE, wp, grade > 0.84 ? 1.7 : 1.0 );
+    if ( grade > ${inLook('0.36', '0.45')} ) {
+      Surf stones = surfFlat( SURF_COBBLE, wp, grade > 0.84 ? ${inLook('1.25', '1.7')} : 1.0 );
       vec3 st = mix( vec3( 0.178, 0.160, 0.136 ), vec3( 0.262, 0.238, 0.203 ), smoothstep( 0.6, 1.0, grade ) ) * ( 0.84 + 0.32 * wide );
-      float laid = smoothstep( 0.45, 0.6, grade ) * ( 1.0 - 0.8 * smoothstep( 0.62, 0.86, n ) ), up = surfEdge( soil, stones, 0.30 + 0.62 * laid, 0.10 );
-      dirt = mix( dirt * 0.8, st, up ); under = surfOver( soil, stones, 0.30 + 0.62 * laid, 0.10 ); wet = mix( wet, 0.5, up );
+      float laid = smoothstep( ${inLook('0.40, 0.64', '0.45, 0.6')}, grade + ${inLook('( n - 0.5 ) * 0.16', '0.0')} ) * ( 1.0 - ${inLook('0.5', '0.8')} * smoothstep( 0.62, 0.86, n ) ), up = surfEdge( soil, stones, ${inLook('0.06 + 0.86', '0.30 + 0.62')} * laid, ${inLook('0.36', '0.10')} );
+      dirt = mix( dirt * ${inLook('mix( 1.0, 0.86, smoothstep( 0.36, 0.60, grade ) )', '0.8')}, st, up ); under = surfOver( soil, stones, ${inLook('0.06 + 0.86', '0.30 + 0.62')} * laid, ${inLook('0.36', '0.10')} ); wet = mix( wet, 0.5, up );
     }
-    col = mix( col, dirt, t ); s = surfOver( s, under, worn, 0.22 ); gloss = mix( gloss, wet, t ); landGlow *= 1.0 - t;
+    col = mix( col, dirt, t ); s = surfOver( s, under, worn, ${inLook('0.34', '0.22')} ); gloss = mix( gloss, wet, t ); landGlow *= 1.0 - t;
   }
+  ${PAINTED ? AT_FEET : ''}
   // Chalk, where somebody has cut a picture into the hill. Asked only inside its box, so it costs nobody else anything.
   vec2 fig = abs( wp - uFigureBox.xy );
   if ( uFigureN > 0 && fig.x < uFigureBox.z && fig.y < uFigureBox.w ) {
@@ -221,13 +264,13 @@ export function createLandMaterial(): THREE.MeshToonMaterial {
   const m = createWorldMaterial({
     key: 'continent-ground', surfaced: false,
     patch: (s) => {
-      Object.assign(s.uniforms, landUniforms, groundUniforms, { uNight: lightUniforms.uNight, uShimmer: lightUniforms.uShimmer, uSkyLow: lightUniforms.uSkyLow });
+      Object.assign(s.uniforms, landUniforms, groundUniforms, PAINTED ? feetUniforms : {}, { uNight: lightUniforms.uNight, uShimmer: lightUniforms.uShimmer, uSkyLow: lightUniforms.uSkyLow });
       s.vertexShader = s.vertexShader.replace('attribute vec3 aFx;', VERT_PARS)
         // The shape first: normals are asked for before positions.
         .replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/, `vec3 transformed;\n${VERT}\nvec3 objectNormal = landN;`)
         .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = ( viewMatrix * vec4( landN, 0.0 ) ).xyz;')
         .replace('#include <begin_vertex>', '');
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${GROUND_GLSL}\n${FRAG_PARS}\nvoid main() {`)
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${GROUND_GLSL}\n${FRAG_PARS}\n${PAINTED ? WAY_GLSL + FEET_NEAR_GLSL : ''}\nvoid main() {`)
         .replace('#include <color_fragment>', FRAG)
         .replace('#include <opaque_fragment>', 'outgoingLight = mix( outgoingLight + landGlow, uSkyLow * 0.96, mirror * 0.8 );\n#include <opaque_fragment>');
     },
