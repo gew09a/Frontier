@@ -51,6 +51,23 @@ export const trapper = person({
     shaft(b, -0.28, 0.42, 0.024); b.part('handR', toGrip(blade([{ y: 0.24, l: 0.02, r: 0.02, t: 0.02 }, { y: 0.27, l: 0.17, r: 0.03, t: 0.018 }, { y: 0.4, l: 0.21, r: 0.03, t: 0.016 }, { y: 0.45, l: 0.1, r: 0.02, t: 0.014 }])), iron);
   },
 });
+/** Out since Tuesday, with a web over his head and its owner on top. He has both hands out before him, in case of trees. */
+export const webbed = person({
+  look: { tunic: '#6c7052', trim: '#4d5140', sleeve: '#8c8468', legs: '#51463a', skin: '#b98a68', hair: '#5b4636', boots: '#4a382c', long: 0.26 },
+  relax: { rx: -1.15, ry: 0.12, rz: 0.1, lx: -1.3, ly: -0.12, lz: 0.1, hdRx: -0.16, chRx: 0.05 }, fidgets: [F.lookUp, F.shiver],
+  dress(b) {
+    const silk: Paint = { c: (f) => (f.g % 4 ? '#dcdfda' : '#c3c8c4'), v: 0.06, top: 0.1 };
+    // Down over the eyes, and wound round twice more for luck.
+    b.part('head', loft([{ y: 0.0, rx: 0.172, rz: 0.182, z: 0.012 }, { y: 0.1, rx: 0.186, rz: 0.196, z: 0.012 }, { y: 0.24, rx: 0.186, rz: 0.196 }, { y: 0.34, rx: 0.14, rz: 0.15 }, { y: 0.39, rx: 0.05, rz: 0.055 }], { n: 11 }), silk);
+    b.part('head', join(...[0.06, 0.15, 0.24].map((y, i) => tube(Array.from({ length: 13 }, (_, k): V3 => { const q = (k / 12) * Math.PI * 2; return [Math.sin(q) * 0.196, y + Math.sin(q * 2 + i) * 0.025, Math.cos(q) * 0.206 + 0.01]; }), Array(13).fill(0.009) as number[], 3))), { c: '#f0f2ee', v: 0.04, line: 0.4 });
+    // What is left of it hangs from him, and has caught a leaf or two.
+    b.part('head', join(...[-2.4, -1.3, -0.5, 0.6, 1.5, 2.6].map((q, i) => tube([[Math.sin(q) * 0.18, 0.04, Math.cos(q) * 0.19], [Math.sin(q) * 0.25, -0.14, Math.cos(q) * 0.24], [Math.sin(q) * (0.24 + (i % 2) * 0.05), -0.3 - (i % 3) * 0.05, Math.cos(q) * 0.23]], [0.008, 0.007, 0.005], 3))), { c: '#e4e7e2', v: 0.04, line: 0.4 });
+    b.part('head', join(...[[0.6, 0.2], [-1.3, 0.1]].map(([q, y]) => xf(block(0.05, 0.008, 0.07), { p: [Math.sin(q!) * 0.26, -y!, Math.cos(q!) * 0.25], r: [0.6, q!, 0.4] }))), { c: '#a1792f', v: 0.1 });
+    // She has a foot in his ear. She is listening.
+    b.part('head', join(xf(rock(mulberry32(3), 0.085, { detail: 1, cuts: 0, rough: 0.03, squash: [1, 0.8, 1.2] }), { p: [0.02, 0.45, -0.05] }), xf(rock(mulberry32(4), 0.05, { detail: 1, cuts: 0, rough: 0.02 }), { p: [0.02, 0.43, 0.06] })), { c: '#3b3137', v: 0.08, top: 0.2 });
+    b.part('head', join(...[-1, 1].flatMap((x) => [0.09, 0.03, -0.04, -0.1].map((z, i) => tube([[0.02 + x * 0.04, 0.44, z * 0.5], [0.02 + x * (0.15 + i * 0.01), 0.5, z * 1.1], [0.02 + x * 0.19, x > 0 && i === 1 ? 0.12 : 0.3, z * 1.6]], [0.014, 0.012, 0.006], 4)))), { c: '#2d262b', v: 0.06, line: 0.6 });
+  },
+});
 export const fisher = person({
   look: { tunic: '#8d7a45', trim: '#6b5c36', sleeve: '#8d7a45', legs: '#4d4740', skin: '#b17e60', hair: '#c4bcae', beard: '#cfc7b8', boots: '#443a34', long: 0.42 },
   relax: { spRx: 0.2, chRx: 0.14, hdRx: -0.2, rx: -0.36, rz: 0.34, rp: -1.35, lx: 0.4, ly: -0.2, lz: 0.12 }, gait: { stride: 0.78 }, fidgets: [F.cough, F.lookUp, F.shiver], height: 1.92, bones: [{ name: 'catch', parent: 'handL', pos: [0.25, 0.84, 0.02], drive: { k: 'hang', stiff: 22, swing: 0.4 } }],

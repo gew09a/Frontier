@@ -14,9 +14,12 @@ const LEAVES_M = 3.6, WAITS_MS = 9000, BREATH_MS = 4200, EARSHOT_M = 60, MOST = 
 export function callAfter(zone: Zone, p: PlayerEntity, who: PersonId, text: string | undefined): void {
   if (!text) return;
   const list = calls.get(p) ?? [];
-  // What one has just been sent to do matters more than what was said about the last thing.
-  if (list.length >= MOST) list.splice(Math.max(0, list.findIndex((c) => c.who === who)), 1);
-  list.push({ who, text, due: zone.now + WAITS_MS });
+  // An empty line is a breath.
+  for (const breath of text.split('\n\n')) {
+    // What one has just been sent to do matters more than what was said about the last thing.
+    if (list.length >= MOST) list.splice(Math.max(0, list.findIndex((c) => c.who === who)), 1);
+    list.push({ who, text: breath, due: zone.now + WAITS_MS });
+  }
   calls.set(p, list);
 }
 

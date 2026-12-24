@@ -58,8 +58,9 @@ Asked for by the owner on 24 December: levels go up quickly, most quests are for
 - What is two levels below somebody has no golden mark any more and is not brought up; it is still in the list of whoever asks (`isPast`). Pages of the bounds never grow old, and what they wait for falls away two levels later (`isNext`), so nobody is sent back.
 - The arrow goes to the nearest work first, and when there is none to whoever has the next page.
 - **One at a time.** From level 6 on, whoever stands in the open stands alone nine times out of ten; there are about 15 m from one to the next, pairs keep 27 m from everybody else, those with a name have 30 m of room, and scenes send their people one after the other (`PAIRS_APART_NORTH`, `NAMED_APART` in vale/wild.ts). Until 24 December one came to the north two levels above it, and two at once were no trouble; now one meets everybody at one's own level. How a single fight goes has not changed.
-- What a quest pays is a share of what the same work pays elsewhere, from level 5 on about half (`SHARE` in data/tales.ts): there are more than forty of them, and nobody is to be past a place before he gets there. What happens by itself pays by the same measure.
-- Somebody from before there was a book goes on from the furthest page he has done.
+- What a quest pays is a share of what the same work pays elsewhere, two thirds to four fifths from level 5 on, and a third for level 10 (`SHARE` in data/tales.ts): from six to nine a level takes 12 to 15 minutes, and nobody is to be past a place before he gets there. What happens by itself pays by the same measure.
+- Somebody from before there was a book goes on from the furthest page he has done, to a place that still has work for him. What has become too much for him waits in his log, and no arrow goes there. Whoever went to sleep where everybody is two levels above him by now wakes up at the nearest fire that is for him (`tests/integration/morning.test.ts`, with characters this morning's server has saved).
+- **What is read standing, and what is called after one.** The window holds one thought and its joke; what stands in the goal box below is not said above it. The rest is called after one, two breaths at most (`calls`, `cheers`; an empty line is a breath).
 
 ## Events
 
@@ -75,6 +76,17 @@ They come by themselves, the first time for whom they are meant, afterwards ever
 | `offduty` | the castle hall | after the king | his men ask who has the watch | stand before the chair and tell them they are off duty | the most experience of all, coin, stew, and an ending |
 | `stack`: It Is Breathing | the charcoal stacks on the heath | for whoever has or has done "Three Bowls" | the stack glows, Bet shouts | one blow puts a small fire out; one that is left alone catches | experience, coin, potions, stew |
 | `supper`: Supper | the pot on the Barrowfield | never by itself: when somebody has told the cook to call them in, and bangs on the pot | he calls the dead by name | they come in and sit down; keep the captains off them | experience, stew |
+
+**Those who come up and speak** (`pieces/meetings.ts`, half a minute each). Between one piece of work and the next somebody walks up. Nobody clicks anything: one stands still or walks on, and it comes out differently. They wait while one is fighting, and are not there for whoever has other things to do.
+
+| `/event` | where | for whom | who | standing still, or walking on |
+|---|---|---|---|---|
+| `toll`: Toll | the road to the quarry | on the way to Dunn, or after | somebody small with a toll | he has never had anybody stop, or he runs ahead and puts it up again |
+| `webbed`: A Long Night | the south of the Webwood | with work from Elsbeth, or after it | a man with a web over his head since Tuesday | he follows one's steps, and Elsbeth has a knife; or he follows another noise |
+| `firstday`: His First Day | the north road, near Larkwell | on the way to Northwatch, or after | a highwayman, since this morning | there is a gap on his card, and one is in it; or he starts again from the top |
+| `relief`: The Relief | the road to the Redsash | with work from Vane, or after it | a sentry of the Host, fourteen months at his post | one has the watch now; or one is like the last one |
+| `boot`: Half Price | the lake road | after the quarry | somebody with one boot to sell | he can see one thinking about it; or it is a left one |
+| `late`: Late Home | the road to the barrows | on the track of the money, or of Cassian | one of the forty rows, who said he would be back by supper | he sees it in one's face, and lies down; or he asks at the next house |
 
 **On the way through Hollowdown** (the same rules):
 
