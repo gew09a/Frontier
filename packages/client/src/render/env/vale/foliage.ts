@@ -321,7 +321,7 @@ export function createValeFoliage(cover: ValeCover): ValeFoliage {
         for (let k = 0; k < SHARES; k++) if (here[k]! > most[k]!) most[k] = here[k]!;
       }
       const m = most, dark = Math.max(here[SHARE.web]!, here[SHARE.blight]!, here[SHARE.stone]!);
-      f.share(GRASS, 1 - 0.7 * dark); if (PAINTED) { const k = half ? 0.45 : 1; f.share(SWARD, half ? 0 : 1 - 0.7 * dark); f.share(GRASS, k * (1 - 0.7 * dark)); for (const i of EXTRAS) f.share(i, k); } f.share(FLOWER, dark > 0.8 ? 0 : 1);
+      f.share(GRASS, 1 - 0.7 * dark); if (PAINTED) { const k = half ? 0.45 : 1; f.share(SWARD, half ? 0 : 1 - 0.7 * dark); f.share(GRASS, k * (1 - 0.7 * dark)); for (const i of EXTRAS) f.share(i, half ? 0.2 : 1); f.share(at('tussock'), half ? 0.5 : 1); } f.share(FLOWER, dark > 0.8 ? 0 : half ? 0.5 : 1);
       f.share(WHEAT, on(m[SHARE.farm]!)); f.share(FERN, on(m[SHARE.forest]!)); f.share(MUSHROOM, on(m[SHARE.forest]!)); f.share(BLUEBELL, on(m[SHARE.forest]!));
       f.share(REEDS, on(m[SHARE.shore]!)); f.share(GLOWCAP, on(m[SHARE.web]!)); f.share(COBWEB, on(m[SHARE.web]!)); f.share(BRAMBLE, on(m[SHARE.blight]!));
       f.share(BRACKEN, on(Math.max(m[SHARE.forest]!, m[SHARE.pine]!))); f.share(HEATHER, on(m[SHARE.heath]!)); f.share(MOORGRASS, on(m[SHARE.heath]!));
