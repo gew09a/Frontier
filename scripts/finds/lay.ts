@@ -94,8 +94,10 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
     cover(x, z, REACH);
     return true;
   };
+  // What there is to do in the middle of a place stands where the place has it, and keeps the number it has in the book.
+  const deeds = (LORE[region]?.texts.heart ?? []).flatMap((t, i): SpotRow[] => { const h = planOf(region)?.hearts.find((o) => o.area === `${region}:${t.place}`); if (!h) { console.log(`  ${region}: nothing to put "${t.name}" on in ${t.place}`); return []; } return [['heart', i + 1, h.x, h.z, h.yaw, planOf(region)!.places.get(h.area)!.row.levels?.[0] ?? wildLevelAt(region, h.x, h.z)]]; });
   // Named ones first: whoever stands on top of another gives way.
-  for (const [k, n, x, z, yaw] of [...old].sort((a, b) => Number(wantedBy.has(`${b[0]}_${b[1]}`)) - Number(wantedBy.has(`${a[0]}_${a[1]}`)))) if (FIND_KINDS[k] && (k !== 'rope' || tied.has(n)) && !shut(x, z) && (k === 'rope' || far(x, z, 60)) && n <= (parts(k) ?? Infinity) && (k === 'raft' || (reach(x, z, 4) && regionAt(x, z) === region)) && sits(k, n, x, z, yaw)) put(k, x, z, n, yaw);
+  for (const [k, n, x, z, yaw] of [...old.filter((r) => r[0] !== 'heart')].sort((a, b) => Number(wantedBy.has(`${b[0]}_${b[1]}`)) - Number(wantedBy.has(`${a[0]}_${a[1]}`)))) if (FIND_KINDS[k] && (k !== 'rope' || tied.has(n)) && !shut(x, z) && (k === 'rope' || far(x, z, 60)) && n <= (parts(k) ?? Infinity) && (k === 'raft' || (reach(x, z, 4) && regionAt(x, z) === region)) && sits(k, n, x, z, yaw)) put(k, x, z, n, yaw);
 
   prune();
   lines();
@@ -255,6 +257,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   target.set('cache', Math.max(count('cache'), count('chart'), FIND_KINDS.cache.least)); target.set('chart', target.get('cache')!);
   for (const k of FIND_KIND_IDS) while (k !== 'raft' && k !== 'rope' && count(k) < (k === 'cache' || k === 'chart' ? target.get(k)! : least(k))) if (!place([k], spots, 0)) { if (least(k) > 0) console.log(`  ${region}: no room for ${k} ${count(k) + 1}`); break; }
   link(rows);
+  rows.push(...deeds);
   for (const [i, r] of rows.entries()) if (r[0] === 'rope') rows[i] = [r[0], r[1], r[2], r[3], r[4], r[5], tied.get(r[1])!];
   numbers[region] = Object.fromEntries([...next].filter(([k]) => k !== 'page' && k !== 'stone').sort(([a], [b]) => (a < b ? -1 : 1)));
   return { rows: rows.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1])), have: rows.length, covered, points: points.length };
@@ -285,7 +288,7 @@ for (const region of todo) {
   out[region] = r.rows;
   const kinds = new Map<string, number>();
   for (const [k] of r.rows) kinds.set(k, (kinds.get(k) ?? 0) + 1);
-  console.log(`${region.padEnd(12)} ${String(r.have).padStart(3)} finds, ${(100 * r.covered / r.points).toFixed(1)} % within ${REACH} m, ${Math.round(performance.now() - from)} ms  ${FIND_KIND_IDS.filter((k) => !kinds.has(k)).length ? `without ${FIND_KIND_IDS.filter((k) => !kinds.has(k)).join(', ')}` : ''}`);
+  console.log(`${region.padEnd(12)} ${String(r.have).padStart(3)} finds, ${(100 * r.covered / r.points).toFixed(1)} % within ${REACH} m, ${Math.round(performance.now() - from)} ms  ${FIND_KIND_IDS.filter((k) => !kinds.has(k) && k !== 'heart').length ? `without ${FIND_KIND_IDS.filter((k) => !kinds.has(k)).join(', ')}` : ''}`);
 }
 const file = new URL('../../packages/shared/src/finds/spots.ts', import.meta.url), head = readFileSync(file, 'utf8').split('export const SPOTS')[0]!;
 writeFileSync(file, `${head}export const SPOTS: Partial<Record<RegionId, readonly SpotRow[]>> = {\n${REGION_IDS.filter((id) => out[id]?.length).map((id) => `  ${id}: [\n${chunks(out[id]!.map((r) => JSON.stringify(r).replaceAll('"', "'")), 6).map((l) => `    ${l.join(', ')},`).join('\n')}\n  ],`).join('\n')}\n};\n/** The highest number each kind has ever had in a country. A find that has gone never gives its number to another: somebody may have been there. */\nexport const NUMBERED: Partial<Record<RegionId, Partial<Record<FindKindId, number>>>> = {\n${REGION_IDS.filter((id) => numbers[id]).map((id) => `  ${id}: { ${Object.entries(numbers[id]!).map(([k, n]) => `${k}: ${n}`).join(', ')} },`).join('\n')}\n};\n`);

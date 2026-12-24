@@ -28,6 +28,7 @@ import { evenly, wayBetween } from './ways.ts';
  * move the others.
  */
 export interface Place { row: PlaceRow; outline: Outline; hub: HubPlan | null }
+export interface Heart extends Spot { area: string; yaw: number }
 export interface RealmSpawn extends Spot { enemy: EnemyId; level: number; roam: number; /** Which group it stands in. */ camp: number; /** Null: open country. */ area: PlaceId | null; named?: boolean; /** Lets people pass, and fights only when it is attacked. */ mild?: boolean; respawnMs?: number; /** Its other places, for a rare one. */ haunts?: readonly Spot[]; /** Back and forth along this. */ route?: readonly Spot[] }
 export interface PlacedThing extends Door { id: ThingId }
 export interface Clearing extends Spot { r: number }
@@ -56,6 +57,8 @@ export interface RegionPlan {
   entry: readonly Spot[];
   /** Trees and stones somebody has put here, besides those that grow by themselves. */
   planted: readonly Planted[];
+  /** Where in a place there is something to do that is done nowhere else: scripts/finds/lay.ts puts the finds of the kind `heart` there. */
+  hearts: readonly Heart[];
   /** Trodden by so many feet that the grass is gone: tracks and yards outside of the hubs. */
   worn: readonly Clearing[];
   /** What could not be put anywhere. The validator reads this out. */
@@ -119,7 +122,7 @@ export function createLocator(book: RegionContent, complain: (text: string) => v
 
 function settle(book: RegionContent): RegionPlan {
   const { id: region, draft } = book, complaints: string[] = [], complain = (t: string): void => { complaints.push(t); }, find = createLocator(book, complain);
-  const structures: Structure[] = [], clearings: Clearing[] = [], worn: Clearing[] = [], planted: Planted[] = [], spawns: RealmSpawn[] = [], people = new Map<PersonId, Door>(), things: PlacedThing[] = [], wakes: Door[] = [], sites: Site[] = [], stones: Record<string, Door> = {}, safe: SafeSpot[] = [], guards: Door[] = [], villagers: Spot[] = [], chests: Door[] = [];
+  const structures: Structure[] = [], clearings: Clearing[] = [], worn: Clearing[] = [], planted: Planted[] = [], hearts: Heart[] = [], spawns: RealmSpawn[] = [], people = new Map<PersonId, Door>(), things: PlacedThing[] = [], wakes: Door[] = [], sites: Site[] = [], stones: Record<string, Door> = {}, safe: SafeSpot[] = [], guards: Door[] = [], villagers: Spot[] = [], chests: Door[] = [];
   const places = new Map<string, Place>();
   /** What must not stand on top of each other, and how much room each wants. */
   const taken: Clearing[] = [];
@@ -266,7 +269,7 @@ function settle(book: RegionContent): RegionPlan {
     camp++;
   });
   if (spreads(book)) fill({
-    region, book, places, taken, structures, clearings, worn, planted, spawns, people: [...people.values()], complain, steady, outOfTown, freeOfWalls, levelIn, build, put: (id, at, rng) => put(id as ThingId, at, rng),
+    region, book, places, taken, structures, clearings, worn, planted, hearts, spawns, people: [...people.values()], complain, steady, outOfTown, freeOfWalls, levelIn, build, put: (id, at, rng) => put(id as ThingId, at, rng),
     stand: (who, at, level, area, rng, mild) => { stand(who, at, level, area, rng, mild ? { mild: true } : {}); camp++; },
   });
   // Along the way in nobody is stronger than the country begins, and nobody jumps at people on the road itself.
@@ -283,7 +286,7 @@ function settle(book: RegionContent): RegionPlan {
     const own = s.area ? places.get(s.area)?.row.packs ?? [] : [], weak = baseOf([s.enemy]) <= cap ? null : [...own, ...book.wild.packs].filter((k) => k.who.length === 1 && baseOf(k.who) <= cap)[0]?.who[0] ?? null, enemy = weak ?? s.enemy;
     spawns[i] = { ...s, enemy, level: Math.max(baseOf([enemy]), Math.min(s.level, cap)), ...(d < OFF_ROAD_M ? { mild: true } : {}) };
   });
-  return { region, book, places, structures, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, entry, complaints };
+  return { region, book, places, structures, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, entry, complaints };
 
 }
 

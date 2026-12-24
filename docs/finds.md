@@ -31,6 +31,10 @@ after a release. `--why` says why ground stays empty.
 New texts for a kind go to the end of its list, and only where there are at least as many finds as texts: text n belongs to
 find n, and counting starts again after the last one, so a longer list changes what the later finds say.
 
+One kind is not laid by luck: `heart`, what there is to do in the middle of a quest area and nowhere else. The place says where
+(`spot` of its heart in `realm/hearts.ts`), the country's text says which place (`place`) and what one puts one's hand on (`thing`).
+`lay.ts` brings the two together, so run it after baking. The number is the text's place in the list: new ones go to the end.
+
 What it keeps away from: hubs, quest areas and holds (60 m), things, enemies and sites (`OFF_AREA`, `SITE_ROOM`), other
 finds (78 m). A fishing hole goes to the nearest bank, looking at the water. What it wants: 91 % of the dry ground within
 100 m of something. Measure, on a grid of its own: `npx tsx scripts/finds/cover.ts`.

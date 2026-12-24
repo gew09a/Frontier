@@ -64,6 +64,8 @@ const BUILD: Readonly<Record<FindKindId, Build>> = {
   quarrel: () => [['f_goat', 0, 0.8, 1.2], ['fence', -3.6, -2, 0.2], ['fence', 0.4, -2.4, 0], ['campfire', 4, -1.6]],
   mired: (r) => [['cart', 0, 0, Math.PI / 2, 1.1], ['crates', -2.6, -1.8, r() * 6], ['barrels', 2.8, -1.8], ['f_pennant', -2.6, 1]],
   hunt: () => [cooking, ['pelt_rack', -3.2, -2, 0.6], ['tent', 3, -2.8, -0.7]],
+  // The place itself is all there is to it, but for the one thing one puts one's hand on.
+  heart: (_r, d, f) => [[f.text.thing ?? 'f_carved', 0, 0, 0, 1, DRESSES.indexOf(d)]],
   beast: (r) => [['f_bones', ...near(r, 1, 3.4), r() * 6, 0.6], ...(r() < 0.6 ? [['bone_pile', ...near(r, 4, 3.2), r() * 6] as Piece] : [])],
   den: (r) => [['loot_pile', 0, 0, r() * 6], ['bone_pile', ...near(r, 1.4, 3.4), r() * 6], ['bone_pile', ...near(r, 4.4, 3), r() * 6], ['rubble', ...near(r, 3, 4), r() * 6, 1.4]],
   bait: (r) => [['f_strongbox', 0, 0, 0, 1.15], ['cart', -2.6, -1.8, 0.8 + r()], ['f_spill', 2, -0.6, r() * 6], ['f_pennant', -3.6, 1]],

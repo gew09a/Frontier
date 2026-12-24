@@ -99,6 +99,17 @@ A hub that stands right on a site gives it its name. One that lies some way from
 
 There are 48, in `grounds.ts`: `farm`, `burnt_farm`, `hamlet`, `burnt_hamlet`, `fields`, `hedge_lane`, `mill`, `sheepfold`, `wall_run`, `tor`, `stone_row`, `burial`, `paupers`, `gallows_row`, `chapel_ruin`, `boats`, `wreck_line`, `withies`, `toll`, `robbers`, `den`, `battle`, `stilts`, `posts`, `peat_cut`, `hurdles`, `dead_wood`, `wood_yard`, `windfall`, `charcoal`, `grove`, `broch`, `cairns`, `diggings`, `clan_camp`, `war_camp`, `convoy`, `travellers`, `parade`, `beacon`, `yurts`, `tomb_row`, `temple_ruin`, `ice_ruin`, `waiting_rows`, `lamp_row`, `foundry`, `bone_field`. Houses, walls and what stands in a yard follow the country (`HOMES` in the same file). Whoever lives in the area camps in about four of five of them.
 
+What makes one place different from the next is said by three more words of an area (see all of `hollowdown/places.ts`):
+
+    long_hedges: { …, heart: 'hedge_maze', growth: { along: 'hawthorn', about: [['fieldelm', 26]] } }
+    white_ewe: { …, heart: 'offerings', figure: 'ewe', growth: { about: [['menhir', 7, 'high'], ['hawthorn', 12, 'low']] } }
+
+- `heart`: the one thing the place is known for and nobody else has, eighty to a hundred metres of it, laid by hand in `hearts.ts` and put down first, near the middle. What the blurb promises stands here. The wood keeps eleven metres away from it, so that one sees it from outside. A new one is written like a ground: pieces round a middle, `gates` where a track comes in, `crew` where the enemies stand, `trees` that somebody has planted, `spot` where one puts one's hand on what there is to do. That is a find of the kind `heart` (docs/finds.md) and wants a text in `finds/lore/<region>.ts` with `place`: every heart has one, finds.test.ts holds it.
+- `growth`: trees and stones. `along`: a row beside every track. `about`: so many of a kind, in groups of three to six, where that kind likes to stand (`high`, `low`, `shore`). They are planted in the plan, so everybody runs into the same tree.
+- `figure`: a picture cut into the turf of a slope (`figures.ts`, strokes in metres). Nothing grows or stands on it. One on the whole land so far; a second needs the client to choose the nearer one (`env/continent/realm.ts`).
+
+`npx tsx scripts/realm/views.ts <region> <kind@area:metres>` says where to stand to see one well.
+
 `wild` takes three more besides `packs`:
 
 - `grounds`: the same for the country between the areas, thinly, most of it in sight of a road.
