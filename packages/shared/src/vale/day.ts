@@ -44,7 +44,7 @@ export const SMALL_TALK: readonly (readonly [string, string])[] = [
 /** What the town says about somebody who has done this; `$` is their name. The latest thing one has done is what one hears about. */
 export const GOSSIP: readonly (readonly [tale: TaleId, line: string])[] = [
   ['tale:boars', 'That\'s $. Odo\'s wheat is standing because of that one.'], ['tale:seed', 'Marta\'s sowing again. Ask $ why.'], ['tale:hens', 'Pip says $ found the hens. Pip says a lot, but there are hens.'],
-  ['tale:bees', '$ told the bees. Nobody tells the bees any more.'], ['tale:wolves', 'I walked home through the wood last night. All of it. Thank $.'], ['tale:greymaw', '$ killed Greymaw. I\'ve had that wolf in my dreams since I was six.'],
+  ['tale:bees', '$ told the bees. Nobody tells the bees any more.'], ['tale:wolves', 'The salt cart came in last night. With the salt. Thank $.'], ['tale:greymaw', '$ killed Greymaw. I\'ve had that wolf in my dreams since I was six.'],
   ['tale:boglings', 'You can hear yourself think at the lake again. $ did that.'], ['tale:mudwallow', 'The lake\'s up a foot. $ killed what was drinking it.'], ['tale:burrowkin', '$ went down the quarry and came up again. In that order.'],
   ['tale:tallowick', 'Dunn\'s men are back at work. Look at $, not a hair singed. Some hair singed.'], ['tale:spinners', 'I found a cobweb this morning and I thought of $. Kindly.'], ['tale:silkmother', '$ burned the heart out of the Webwood. Walk softly near that one.'],
   ['tale:sashes', 'There\'s $. The Red Sash has a price on that head. I\'d never. It\'s not a good price.'], ['tale:rusk', 'Rusk\'s dead. $ did it. Hobb smiled, I saw it, it was horrible.'], ['tale:bones', 'My uncle\'s stopped walking about, thanks to $. He\'s been dead nine years.'],
