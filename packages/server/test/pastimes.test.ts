@@ -102,7 +102,9 @@ describe('Larkwell from door to door', () => {
 describe('the dog', () => {
   it('comes to whoever stands still, and lies down there', () => {
     const w = zone.vale!.day.walkers.find((q) => q.kind === 'dog')!; w.after = null; w.tired = 0; w.until = 0; w.to = null;
-    teleportPlayer(zone, p, w.e.move.x + 3.5, w.e.move.z); unseen(); let lay = false;
+    // Three and a half paces off, on whichever side nothing stands between the two: the fountain is wider than a dog is clever.
+    const side = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => k * 0.785).find((q) => [1, 2, 3, 3.5].every((d) => { const x = w.e.move.x + Math.cos(q) * d, z = w.e.move.z + Math.sin(q) * d, o = resolveCollisions(zone.collision, x, z, 0.6); return Math.hypot(o.x - x, o.z - z) < 0.05; })) ?? 0;
+    teleportPlayer(zone, p, w.e.move.x + Math.cos(side) * 3.5, w.e.move.z + Math.sin(side) * 3.5); unseen(); let lay = false;
     for (let i = 0; i < 400; i++) { step(1); lay ||= w.after === p.id && w.e.doing !== null && Math.hypot(w.e.move.x - p.move.x, w.e.move.z - p.move.z) < 3; }
     expect(lay).toBe(true);
   });

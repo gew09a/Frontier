@@ -356,7 +356,7 @@ dice(1039);
   // The ramp was cut too: rock on both hands at the bottom, and further up, where the ground is only ground, logs that hold it back.
   const { mouth: [rx, rz], up: [ux, uz] } = QUARRY, ramp = (kind: StructureKind, along: number, side: number, off: number, s = 1): void => put(kind, cx + rx + ux * along + uz * side * off, cz + rz + uz * along - ux * side * off, Math.atan2(-uz * side, ux * side), s);
   for (const side of [-1, 1]) { for (const a of [-7.6, -0.6]) ramp('cut_face', a, side, 5.8, 0.98); for (const a of [5.2, 9.4, 13.6]) ramp('crib_wall', a, side, 5.4); }
-  put('pit_gate', cx + rx + ux * 19.6, cz + rz + uz * 19.6, Math.atan2(ux, uz)); put('stone_sled', cx + rx + ux * 9 + uz * 2.6, cz + rz + uz * 9 - ux * 2.6, Math.atan2(-uz, ux) + 0.06); q('stone_sled', 12, 8, 0.4); q('stone_sled', -10, -16, 2);
+  put('pit_gate', cx + rx + ux * 19.6, cz + rz + uz * 19.6, Math.atan2(ux, uz)); put('stone_sled', cx + rx + ux * 25.4 + uz * 5.6, cz + rz + uz * 25.4 - ux * 5.6, Math.atan2(-uz, ux) + 0.3); q('stone_sled', 12, 8, 0.4); q('stone_sled', -10, -16, 2);
   // Tunnels, each in the middle of a side of the pit, looking across it.
   const tunnel = (side: number) => { const [ax, az] = floor[side]!, [bx, bz] = floor[(side + 1) % floor.length]!, len = Math.hypot(bx - ax, bz - az), mx = (ax + bx) / 2, mz = (az + bz) / 2, sx = -(bz - az) / len, sz = (bx - ax) / len, k = quarryDistance(cx + mx + sx, cz + mz + sz) < 0 ? 1 : -1; q('mine_entrance', mx + sx * k * 1.6, mz + sz * k * 1.6, Math.atan2(sx * k, sz * k)); };
   tunnel(11); tunnel(4); tunnel(13);

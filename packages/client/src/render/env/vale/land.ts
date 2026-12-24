@@ -55,7 +55,7 @@ const SOIL = /* glsl */`
   float chalk = smoothstep( 0.30, 0.62, vGround.y + ( n - 0.5 ) * 0.5 );
   if ( chalk > 0.0 ) {
     Surf cut;
-    if ( bank ) cut = surfRound( SURF_STONE, vWorld, vUp, 1.5 ); else cut = surfFlat( SURF_STONE, wp, 1.5 );
+    if ( bank ) cut = surfRound( SURF_STONE, vWorld, side, 1.5 ); else cut = surfFlat( SURF_STONE, wp, 1.5 );
     float k = surfEdge( s, cut, chalk, 0.2 );
     col = mix( col, mix( vec3( 0.185, 0.170, 0.142 ), vec3( 0.330, 0.308, 0.262 ), wide ), k * 0.94 ); s = surfOver( s, cut, chalk, 0.2 ); gloss = mix( gloss, 0.3, k );
   }
@@ -67,11 +67,11 @@ const CRAG = /* glsl */`
     rock = mix( vec3( 0.215, 0.188, 0.158 ), vec3( 0.420, 0.368, 0.292 ), dice ) * ( 0.55 + 0.45 * smoothstep( 0.0, 0.22, bed ) ) * ( 0.8 + 0.45 * n );
     // Rain has run down it since before there were people: ribs standing out, and dark clefts between them.
     // Measured along the face, whichever way it looks, and without the finest lines: those would run down a slope like hair.
-    vec2 face = vec2( ( abs( vUp.x ) > abs( vUp.z ) ? vWorld.z + vWorld.x * 0.3 : vWorld.x + vWorld.z * 0.3 ) * 0.034, vWorld.y * 0.012 );
+    vec2 face = vec2( ( abs( side.x ) > abs( side.z ) ? vWorld.z + vWorld.x * 0.3 : vWorld.x + vWorld.z * 0.3 ) * 0.034, vWorld.y * 0.012 );
     float rib = texture( uSurfTint, vec3( face, float( SURF_EARTH ) ), 1.6 ).a * 0.6 + texture( uSurfTint, vec3( face * vec2( 3.1, 1.7 ) + 0.4, float( SURF_STONE ) ), 1.6 ).a * 0.4;
     rock *= mix( 1.0, 0.42 + 1.05 * smoothstep( 0.25, 0.75, rib ), smoothstep( 0.62, 0.35, vUp.y ) );
     // Close by it is broken stone, not a smear: chips and cracks at the size of a hand, seen from whichever side it faces.
-    vec2 chip = abs( vUp.x ) > abs( vUp.z ) ? vec2( vWorld.z, vWorld.y * 1.15 ) : vec2( vWorld.x, vWorld.y * 1.15 );
+    vec2 chip = abs( side.x ) > abs( side.z ) ? vec2( vWorld.z, vWorld.y * 1.15 ) : vec2( vWorld.x, vWorld.y * 1.15 );
     float grit = texture( uSurfTint, vec3( chip * 0.42, float( SURF_STONE ) ) ).a * 0.62 + texture( uSurfTint, vec3( chip * 1.3 + 0.31, float( SURF_EARTH ) ) ).a * 0.38;
     rock *= 0.55 + 0.9 * grit;
     // Moss on whatever leans back far enough to hold it.
