@@ -6,25 +6,26 @@ import type { LightRig } from '../lights.ts';
 import { smoothstep } from '../noise.ts';
 
 /**
- * Light, haze and sky of the place one is in, blended over a couple of seconds. It is a grey land
- * under low cloud; every danger has a light of its own, so one knows where one is before reading a name.
+ * Light, haze and sky of the place one is in, blended over a couple of seconds. By day the sun shines here, warm on what
+ * it touches and cool where it does not, and the distance grows paler, never darker. What is wrong with this land is what
+ * stands in it; one is meant to see that clearly. Every country has colours of its own, so one knows where one is before
+ * reading a name.
  */
-interface Mood { fog: string; mid: string; zenith: string; smoke: string; sun: string; sunI: number; sky: string; ground: string; hemiI: number; near: number; far: number; /** How much the clouds and the sun's glare give way to murk. */ gloom: number; /** How strongly lamps and candles bloom. */ lamps: number }
+interface Mood { fog: string; mid: string; zenith: string; smoke: string; sun: string; sunI: number; sky: string; ground: string; hemiI: number; near: number; far: number; /** How much the clouds and the sun's glare give way to murk. */ gloom: number; /** How strongly lamps and candles bloom. */ lamps: number; /** How much of the sky is cloud, and what colour the sun makes it. */ cover: number; cloud: string }
 
-// No fair weather anywhere: colour is kept for fire, and for places that are wrong.
-const DAY: Mood = { fog: '#8f9893', mid: '#8a969a', zenith: '#5c6973', smoke: '#495058', sun: '#e2ded0', sunI: 2.10, sky: '#a2b0bc', ground: '#5e5a48', hemiI: 2.69, near: 26, far: 330, gloom: 0.1, lamps: 0.9 };
-const HOME: Mood = { ...DAY, fog: '#969588', near: 30, sun: '#ecdfc4', ground: '#675c48', lamps: 1 };
-const FARM: Mood = { ...DAY, fog: '#9c9880', mid: '#93998f', sun: '#e8dcb8', sunI: 2.22, ground: '#6b5f42' };
-const WOOD: Mood = { fog: '#6f8470', mid: '#7c9180', zenith: '#526760', smoke: '#435149', sun: '#f2e8b8', sunI: 3.1, sky: '#aac4a6', ground: '#75844f', hemiI: 4.0, near: 9, far: 150, gloom: 0.3, lamps: 1 };
-const LAKE: Mood = { fog: '#a3b4b8', mid: '#9bb0b8', zenith: '#6c8696', smoke: '#5a6973', sun: '#f3e9d0', sunI: 2.7, sky: '#b2c6d2', ground: '#6c7362', hemiI: 3.2, near: 22, far: 270, gloom: 0.1, lamps: 0.9 };
-const PIT: Mood = { fog: '#7f766a', mid: '#7d7d7c', zenith: '#505a64', smoke: '#44413f', sun: '#d8c4a0', sunI: 1.56, sky: '#8c8c9c', ground: '#6b573e', hemiI: 2.23, near: 16, far: 170, gloom: 0.45, lamps: 1.2 };
-const WEB: Mood = { fog: '#4a5562', mid: '#4d5966', zenith: '#2c3645', smoke: '#343d4a', sun: '#b9c6da', sunI: 2.3, sky: '#a9b4c2', ground: '#767a80', hemiI: 4.4, near: 10, far: 112, gloom: 0.8, lamps: 1.2 };
-const BARROW: Mood = { fog: '#929b96', mid: '#87928f', zenith: '#5d6972', smoke: '#51585f', sun: '#dcdfd2', sunI: 2.0, sky: '#a2afba', ground: '#777b6d', hemiI: 3.1, near: 12, far: 155, gloom: 0.55, lamps: 1 };
-const THORN: Mood = { fog: '#5b5a68', mid: '#626372', zenith: '#3b3c50', smoke: '#42414f', sun: '#c9cfe6', sunI: 2.2, sky: '#9a9db4', ground: '#67606c', hemiI: 2.9, near: 12, far: 165, gloom: 0.75, lamps: 1.2 };
-// The open country has three lights of its own: green gold under the beeches, cold blue under the firs, and the wide pale evening of the moor.
-const OLDWOOD: Mood = { fog: '#7f9179', mid: '#8a9a88', zenith: '#5d7069', smoke: '#4a5650', sun: '#f6e9b4', sunI: 3.2, sky: '#b0c8a6', ground: '#7a8850', hemiI: 3.7, near: 12, far: 185, gloom: 0.18, lamps: 0.95 };
-const FIRS: Mood = { fog: '#73858d', mid: '#7a8b94', zenith: '#4c5e6a', smoke: '#414d56', sun: '#dde3dc', sunI: 2.6, sky: '#a2b8c4', ground: '#6b6d5c', hemiI: 3.8, near: 12, far: 190, gloom: 0.4, lamps: 1 };
-const MOOR: Mood = { fog: '#9d97a0', mid: '#98969f', zenith: '#646a7a', smoke: '#54525e', sun: '#efd9bd', sunI: 2.3, sky: '#b0b2c4', ground: '#70625f', hemiI: 2.7, near: 24, far: 300, gloom: 0.2, lamps: 0.95 };
+const DAY: Mood = { fog: '#c6d6d4', mid: '#a4c8de', zenith: '#4c86b6', smoke: '#97a8b6', cloud: '#fbf5e6', sun: '#ffe8b4', sunI: 4.3, sky: '#bdd8f0', ground: '#8f9a5c', hemiI: 2.5, near: 42, far: 640, gloom: 0, lamps: 0.7, cover: 0.42 };
+const HOME: Mood = { ...DAY, fog: '#d3d4c4', sun: '#ffe2ae', ground: '#a08e68', lamps: 0.9 };
+const FARM: Mood = { ...DAY, fog: '#dfd9ba', mid: '#afcdd8', sun: '#ffe09c', sunI: 4.5, ground: '#ac985c', cover: 0.3 };
+const WOOD: Mood = { fog: '#aac79c', mid: '#a6c9ae', zenith: '#548a86', smoke: '#8aa394', cloud: '#eef3d4', sun: '#ffeca0', sunI: 5.4, sky: '#c0dfb2', ground: '#8e9f52', hemiI: 2.7, near: 20, far: 300, gloom: 0, lamps: 0.9, cover: 0.45 };
+const LAKE: Mood = { fog: '#cfe2e4', mid: '#a8d0e0', zenith: '#4489ba', smoke: '#92aab8', cloud: '#ffffff', sun: '#fff0ca', sunI: 4.2, sky: '#c2dff2', ground: '#93a07c', hemiI: 2.6, near: 40, far: 560, gloom: 0, lamps: 0.8, cover: 0.36 };
+const PIT: Mood = { fog: '#cfbd9c', mid: '#b4bfc2', zenith: '#6f8fa8', smoke: '#97948c', cloud: '#f6ead0', sun: '#ffdfa6', sunI: 3.1, sky: '#c2c6cc', ground: '#a08a64', hemiI: 2.7, near: 26, far: 300, gloom: 0.1, lamps: 1.1, cover: 0.5 };
+const WEB: Mood = { fog: '#93a4b8', mid: '#8799b2', zenith: '#52698c', smoke: '#5f6e84', cloud: '#c3cbd8', sun: '#dde7ff', sunI: 2.9, sky: '#bcc9de', ground: '#8f9199', hemiI: 3.7, near: 16, far: 200, gloom: 0.45, lamps: 1.2, cover: 0.85 };
+const BARROW: Mood = { fog: '#c5d1c6', mid: '#afbfc2', zenith: '#6f8a9c', smoke: '#87938f', cloud: '#e6e8dc', sun: '#f6f1d4', sunI: 2.9, sky: '#c0ccd2', ground: '#93987f', hemiI: 3.0, near: 22, far: 360, gloom: 0.2, lamps: 1, cover: 0.72 };
+const THORN: Mood = { fog: '#aba0b4', mid: '#9896b8', zenith: '#555a8a', smoke: '#6d6884', cloud: '#e0c8c4', sun: '#ffd6ba', sunI: 2.9, sky: '#b6b2d0', ground: '#877b8a', hemiI: 2.9, near: 22, far: 420, gloom: 0.35, lamps: 1.2, cover: 0.8 };
+// The open country has three lights of its own: green gold under the beeches, clear cold blue under the firs, and the wide pale evening of the moor.
+const OLDWOOD: Mood = { fog: '#bdd3b0', mid: '#a9ccbc', zenith: '#5490a0', smoke: '#8fa69c', cloud: '#f7f5da', sun: '#ffeba4', sunI: 5.3, sky: '#c6e2bc', ground: '#94a458', hemiI: 2.65, near: 24, far: 360, gloom: 0, lamps: 0.8, cover: 0.4 };
+const FIRS: Mood = { fog: '#b7cddb', mid: '#a0c2da', zenith: '#4a7fae', smoke: '#8b9fb0', cloud: '#f4f6f4', sun: '#fff0cc', sunI: 4.4, sky: '#b8d4ec', ground: '#858f6c', hemiI: 2.7, near: 26, far: 400, gloom: 0, lamps: 0.9, cover: 0.46 };
+const MOOR: Mood = { fog: '#dccfd2', mid: '#b8c4de', zenith: '#6a8cbc', smoke: '#a099ac', cloud: '#ffeede', sun: '#ffdda6', sunI: 4.2, sky: '#cccfe8', ground: '#988470', hemiI: 2.35, near: 40, far: 640, gloom: 0, lamps: 0.8, cover: 0.48 };
 
 const PLACES: readonly { area: AreaId; mood: Mood; /** Full inside this share of the way to the area's edge, gone at the second. */ full: number; gone: number }[] = [
   { area: 'larkwell', mood: HOME, full: 0.7, gone: 1.3 }, { area: 'goldmeadow', mood: FARM, full: 0.6, gone: 1.2 }, { area: 'southwood', mood: WOOD, full: 0.62, gone: 1.12 }, { area: 'stillmere', mood: LAKE, full: 0.7, gone: 1.2 },
@@ -33,7 +34,7 @@ const PLACES: readonly { area: AreaId; mood: Mood; /** Full inside this share of
 /** Shares: open country first, then PLACES, then the pit, then the woods, the firs and the moor. */
 const COUNT = PLACES.length + 5, MOODS = [DAY, ...PLACES.map((p) => p.mood), PIT, OLDWOOD, FIRS, MOOR], PIT_AT = PLACES.length + 1;
 
-const KEYS = ['fog', 'mid', 'zenith', 'smoke', 'sun', 'sky', 'ground'] as const, NUMS = ['sunI', 'hemiI', 'near', 'far', 'gloom', 'lamps'] as const;
+const KEYS = ['fog', 'mid', 'zenith', 'smoke', 'sun', 'sky', 'ground', 'cloud'] as const, NUMS = ['sunI', 'hemiI', 'near', 'far', 'gloom', 'lamps', 'cover'] as const;
 type Live = Record<(typeof KEYS)[number], THREE.Color> & Record<(typeof NUMS)[number], number>;
 const bake = (m: Mood): Live => ({ ...Object.fromEntries(KEYS.map((k) => [k, new THREE.Color(m[k])])), ...Object.fromEntries(NUMS.map((k) => [k, m[k]])) }) as Live;
 
@@ -81,7 +82,7 @@ export function createValeMood(sky: THREE.Mesh, lights: LightRig, mood: Environm
       color('sun', lights.sun.color); lights.sun.intensity = num('sunI');
       color('sky', lights.hemi.color); color('ground', lights.hemi.groundColor); lights.hemi.intensity = num('hemiI');
       // No enemy horizon here: that belongs to the frontier.
-      u.uFoe!.value = 0; u.uGloom!.value = num('gloom');
+      u.uFoe!.value = 0; u.uGloom!.value = num('gloom'); u.uCover!.value = num('cover'); color('cloud', u.uPale!.value); u.uFair!.value = 1;
       worldUniforms.uFogNorth.value.w = 0;
       mirror.copy(mood.sky).lerp(mood.fog, 0.5);
       lamps = num('lamps');

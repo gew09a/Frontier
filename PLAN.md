@@ -113,8 +113,15 @@ What follows is planned in `docs/BIG_WORLD.md`: a continent of 10 by 10 km to le
 - [x] A quest within 130 m of 86 to 95 % of the ground in fifteen countries
 - [x] Finds in all sixteen countries
 - [x] Amberveldt, Frostmere, Wyrmspine, Riven
-- [ ] The Pale Waste
+- [x] The Pale Waste
 - [x] Smoke over every hold and the Kiln seen for kilometres
 - [x] `/ready`, `/xp`: judging a level without playing up to it
+
+## M12 — One zone like a finished game (owner's request, 2026-12-23, 16:19; runs until he says stop)
+**Plan and measures:** `docs/VALE_POLISH.md`
+- [x] Enemies everywhere in all sixteen countries, on the roads too
+- [x] Briarvale: larger places, daylight, views, creatures that do something
+- [ ] Every place built out; day and evening; rare creatures; set pieces; the first hour at the right pace
+- [ ] Larger places in the other countries
 
 What comes long after this, and what must not be built in its way: `docs/VISION.md`.

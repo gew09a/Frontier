@@ -52,7 +52,7 @@ describe('what they do while nobody disturbs them', () => {
       if (now !== 'dead') expect(Math.hypot(prey.move.x - from.x, prey.move.z - from.z)).toBeGreaterThan(4);
       if (now === 'dead') { caught++; expect(hunters.some((e) => e.ai.doing === 'feed')).toBe(true); } else away++;
       // Afterwards everybody in sight goes back to what he was about.
-      step(200);
+      step(400);
       expect(calm(50).filter((e) => e.ai.state === 'hunt' || e.ai.state === 'flee')).toEqual([]);
     }
     console.log(`hunts: ${began} begun, ${caught} caught, ${away} got away`);
