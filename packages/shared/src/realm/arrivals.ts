@@ -62,7 +62,7 @@ const WAYSIDES = {
   // What grows and lies there by itself.
   tree: { wide: 4, deep: 6, trees: (r) => [[j(r, 1), 4.2, 1.15 + r() * 0.3]], pieces: (r) => (r() < 0.4 ? [['bench', 0.4, 1.1, j(r, 0.1)]] : []) },
   grove: { wide: 7, deep: 8, trees: (r) => [[-4 + j(r, 1), 3.6, 0.9 + r() * 0.3], [0.6 + j(r, 1), 6.4, 1.1], [4.6 + j(r, 1), 3.8 + r(), 0.7 + r() * 0.3]] },
-  fallen: { wide: 8, deep: 7, pieces: (r) => [['fallen_oak', 0, 4.4, j(r, 0.3), 0.8]] },
+  fallen: { wide: 8, deep: 8, pieces: (r) => [['fallen_oak', 0, 5.8, j(r, 0.3), 0.8]] },
   // What people keep there.
   cross: { wide: 4, deep: 4, pieces: (r) => [['abbey_saint', 0, 1.5], ['bench', 2.7, 1.1, -0.15], ['candle_cluster', -1.4, 1, any(r), 0.7]] },
   well: { wide: 4, deep: 4, pieces: (r) => [['well', 0, 2.2, j(r, 0.4)], ['bench', 3, 1.2, -0.2], ['barrels', -2.5, 1.7, any(r), 0.85]] },
