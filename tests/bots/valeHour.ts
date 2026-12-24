@@ -325,6 +325,9 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
           }
           if (tool.when === 'dead' ? e.state === 'dead' : e.hp < e.stats.maxHp * TOOL.weak) { yield* go(e.move, 2.4, 'walk', false); s.do({ t: 'tool', tale: t.id, target: e.id }); yield* wait(900, 'work'); listen(); }
           if (attackers().length) yield* fight(null);
+          // Every round costs time, also one in which nothing came of it: this script turns the clock, and a round for nothing would stop the world.
+          if (p.state === 'dead') { yield* die(); return; }
+          yield 'idle';
           continue;
         }
         if (e) { yield* fight(e); yield* wait(e.state !== 'dead' ? 600 : 100, 'idle'); listen(); continue; }
