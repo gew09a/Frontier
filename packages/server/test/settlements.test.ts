@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CONTINENT, FRONTIER, PLACES, TALES, waterAt, type CivicAct, type ServerMsg } from '@frontier/shared';
+import { CONTINENT, FRONTIER, PLACES, TALES, waterAt, type CivicAct, type ServerMsg, holdOn } from '@frontier/shared';
 import { ACTIVITY, BUILDINGS, CHARTER_COST, canFound, DAY_MS, STAGE_DEFS, foundingSites, isOpen, type Stage } from '@frontier/shared/settlements';
 import type { PlayerEntity } from '../src/sim/entities.ts';
 import { createEnemy } from '../src/sim/entities.ts';
@@ -103,7 +103,7 @@ describe('a place that nobody runs', () => {
 describe('a charter', () => {
   /** Somewhere the land allows it, whatever it looks like today. */
   let spot = { x: 0, z: 0 };
-  beforeAll(() => { for (let x = -4200; x < 4200; x += 90) for (let z = -4200; z < 4200; z += 90) if (canFound(x, z, foundingSites().map((s) => ({ id: s.id, x: s.x, z: s.z, stage: 3 as Stage, name: s.id }))).ok && !heldByRegion(x, z)) { spot = { x, z }; return; } throw new Error('no room anywhere'); });
+  beforeAll(() => { for (let x = -4200; x < 4200; x += 90) for (let z = -4200; z < 4200; z += 90) if (canFound(x, z, foundingSites().map((s) => ({ id: s.id, x: s.x, z: s.z, stage: 3 as Stage, name: s.id }))).ok && !heldByRegion(x, z) && !holdOn(x, z, 190)) { spot = { x, z }; return; } throw new Error('no room anywhere'); });
   it('costs, and wants ground, distance and a name', () => {
     const g = game(), p = g.join('Ann', spot, 100);
     expect(act(g, p, { k: 'found', name: 'New Haven' })).toContain('That costs');

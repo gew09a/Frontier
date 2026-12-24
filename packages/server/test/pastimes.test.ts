@@ -13,7 +13,8 @@ const step = (n: number): void => { for (let i = 0; i < n; i++) tickWorld(world,
 const calm = (m: number): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state === 'idle' && Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) < m);
 /** Nobody notices them, so nobody stops what he is doing. */
 const unseen = (): void => { p.god = true; p.mods = { ...p.mods, taken: 0 }; };
-beforeAll(() => { world = createWorld([BRIARVALE], 3, 0, { start: 'briarvale' }); zone = [...world.zones.values()][0]!; p = spawnPlayer(zone, 'Una', 'ranger'); });
+// Always noon: at night they are at home.
+beforeAll(() => { wallClock.now = () => 0.5 * SKY_DAY_MS; world = createWorld([BRIARVALE], 3, 0, { start: 'briarvale' }); zone = [...world.zones.values()][0]!; p = spawnPlayer(zone, 'Una', 'ranger'); });
 
 describe('what they do while nobody disturbs them', () => {
   it('is something for four out of five of them, everywhere in the vale', () => {

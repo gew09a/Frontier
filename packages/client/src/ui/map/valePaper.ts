@@ -49,6 +49,8 @@ const mounds = (): string => BARROWS.map((b) => { const p = toVale(b.x, b.z); re
 
 const plates = (): string => PLATES.map((c) => `<ellipse cx="${c.x}" cy="${c.y}" rx="${c.w + 6}" ry="${c.h + 4}" fill="${LAND}" opacity=".8"/>`).join('');
 
+/** Trees that have no sign of their own are drawn like their cousins. */
+const LIKE: Readonly<Record<string, 'oak' | 'fir' | 'birch' | 'boulder'>> = { spruce: 'fir', larch: 'fir', pine: 'fir', poplar: 'birch', rowan: 'birch', menhir: 'boulder', tor: 'boulder' };
 function trees(): string {
   const cells = new Map<string, boolean>();
   let out = '';
@@ -61,7 +63,7 @@ function trees(): string {
     const key = `${Math.floor(q.x / SPACING)},${Math.floor(q.y / SPACING)}`;
     if (cells.has(key)) continue;
     cells.set(key, true);
-    out += `<g transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(${(0.8 + (s.seed % 30) / 100).toFixed(2)})">${GLYPHS[s.kind]}</g>`;
+    out += `<g transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(${(0.8 + (s.seed % 30) / 100).toFixed(2)})">${GLYPHS[s.kind] ?? GLYPHS[LIKE[s.kind] ?? 'oak']}</g>`;
   }
   return `<g stroke="#3b2a20" stroke-width="1.100" stroke-linejoin="round" stroke-linecap="round" opacity=".85">${out}</g>`;
 }
