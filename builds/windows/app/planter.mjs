@@ -50353,6 +50353,7 @@ for (const t3 of all2) for (const who of /* @__PURE__ */ new Set([t3.giver, ...t
   if (l) l.push(t3);
   else byPerson.set(who, [t3]);
 }
+var pages = all2.filter((t3) => t3.page !== void 0);
 var placeOfRegion = (id) => {
   const r = regionOf(id);
   return r ? planOf(r)?.places.get(id) : void 0;

@@ -12423,6 +12423,10 @@ function areaReach(id4, x, z2) {
   const dx = x - AREAS[id4].x, dz = z2 - AREAS[id4].z;
   return Math.hypot(dx, dz) / areaEdge(id4, Math.atan2(dx, dz));
 }
+var isOverHead = (x, z2, level4) => {
+  const a = areaAt(x, z2), l = a && AREAS[a].levels;
+  return !!l && l[0] >= level4 + 2;
+};
 function areaAt(x, z2) {
   let best = null, bestD = Infinity;
   for (const id4 of AREA_IDS) {
@@ -62997,7 +63001,10 @@ function closedDungeon(t3) {
   for (const g2 of t3.goals) if ("inside" in g2 && g2.inside && !Object.hasOwn(ZONES, g2.inside)) return g2.inside;
   return null;
 }
-var isNext = (t3, done3, level4) => t3.after.every((a) => done3(a) || (t3.page ?? TALES[a].page) !== void 0 && isPast({ region: t3.region, level: TALES[a].level }, level4));
+var isNext = (t3, done3, level4) => t3.after.every((a) => done3(a) || (t3.page !== void 0 ? isGone(TALES[a], done3, level4) : TALES[a].page !== void 0 && isPast({ region: t3.region, level: TALES[a].level }, level4)));
+var isGone = (t3, done3, level4) => isPast({ region: t3.region, level: t3.level }, level4) || t3.page === void 0 && t3.after.some((a) => !done3(a) && TALES[a].page === void 0 && isGone(TALES[a], done3, level4));
+var pages = all5.filter((t3) => t3.page !== void 0);
+var isBehind = (t3, has3, level4) => t3.page !== void 0 && level4 >= t3.level + 2 && pages.some((q) => q.page > t3.page && has3(q.id));
 var talesOf = (who3) => byPerson.get(who3) ?? [];
 var placeOfRegion = (id4) => {
   const r = regionOf(id4);
@@ -96161,7 +96168,7 @@ function talesAt(p, who3) {
     if (t3.giver !== who3 || t3.classId && t3.classId !== p.classId || p.tales.done.includes(id4) || !isNext(t3, (a) => p.tales.done.includes(a), p.level) || closedDungeon(t3)) continue;
     const rest2 = t3.repeat ? restsFor2(p, id4) : 0;
     if (rest2 > 0) later.push({ id: id4, status: "resting", waitSec: rest2 });
-    else if (isPast(t3, p.level)) past.push({ id: id4, status: full ? "full" : "past" });
+    else if (isPast(t3, p.level) || isBehind(t3, (a) => p.tales.done.includes(a) || !!findTale(p, a), p.level)) past.push({ id: id4, status: full ? "full" : "past" });
     else if (p.level >= t3.minLevel) open6.push({ id: id4, status: full ? "full" : "available" });
     else if (p.level >= t3.minLevel - SOON_LEVELS) later.push({ id: id4, status: "level" });
   }
@@ -104340,6 +104347,7 @@ function spawnCharacter(world2, c2) {
   const zone2 = kept5?.zone ?? home2 ?? world2.startZone;
   let at9 = kept5 ? kept5.at : home2 && state.at ? respawnPoint(zone2, state.at.x, state.at.z, zone2.players.size, state.ways) : spawnPoint(zone2, zone2.players.size);
   if (!kept5 && home2 && state.at && state.hp !== 0) at9 = savedSpot(zone2, state.at) ?? at9;
+  if (!kept5 && zone2.vale && state.at && isOverHead(at9.x, at9.z, state.level)) at9 = respawnPoint(zone2, at9.x, at9.z, zone2.players.size, state.ways, null, state.level);
   const { level: level4, xp: xp2 } = applyXp(Math.min(state.level, MAX_LEVEL), state.xp, 0);
   const p = createPlayer(zone2.nextId(), c2.name, c2.classId, level4, at9.x, at9.z, at9.yaw, zone2.collision);
   p.characterId = c2.id;
