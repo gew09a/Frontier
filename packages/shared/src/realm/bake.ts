@@ -19,8 +19,8 @@ import type { Clearing, Place, RegionPlan } from './plan.ts';
  * and author still say what they said then; otherwise the plan is worked out on the spot, and comes out the same.
  */
 
-/** One more whenever plan.ts, hubs.ts, camps.ts or ground.ts put things elsewhere than before. */
-const PLAN_VERSION = 16;
+/** One more whenever plan.ts, hubs.ts, camps.ts, ground.ts or back.ts put things elsewhere than before. */
+const PLAN_VERSION = 17;
 /** The same for grow.ts, grounds.ts and remains.ts: it only counts where an author has said what the ground is made of. */
 const GROUNDS_VERSION = 19;
 
