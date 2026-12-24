@@ -54,7 +54,7 @@ export interface FrontierCharacter extends CharacterView {
 const built = new Map<CharacterDefinition, BuiltBody>();
 function bodyFor(def: CharacterDefinition): BuiltBody {
   let b = built.get(def);
-  if (!b) { b = buildBody(def); aired(b.geometry); built.set(def, b); }
+  if (!b) { b = buildBody(def); built.set(def, b); }
   return b;
 }
 
@@ -73,7 +73,7 @@ const FUSE_S = 1.4;
 
 /** `tint` as in EnemyDef: a colour and how much of it, 0..1. For bodies; clothes have palettes of their own. */
 export function createCharacterView(def: CharacterDefinition, desc: CharacterDesc, tint?: readonly [hex: string, k: number]): FrontierCharacter {
-  const body = def.wears ? null : bodyFor(def), rig = body?.rig ?? rigOf(def.wears!), inst = instantiateRig(rig), geometry = !body ? NOBODY : tint ? tinted(body.geometry, tint[0], tint[1]) : body.geometry;
+  const body = def.wears ? null : bodyFor(def), rig = body?.rig ?? rigOf(def.wears!), inst = instantiateRig(rig), paint = body && desc.kind === 'enemy' ? aired(body.geometry) : body?.geometry, geometry = !paint ? NOBODY : tint ? tinted(paint, tint[0], tint[1]) : paint;
   const seed = (desc.seed ^ hashString(desc.def)) >>> 0;
   // A few percent of size variation keeps a pack from looking stamped out.
   const jitter = desc.kind === 'player' || desc.scale > 1.3 ? 1 : 0.97 + (seed % 61) / 1000;

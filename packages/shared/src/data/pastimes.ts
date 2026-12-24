@@ -27,6 +27,11 @@ export const PASTIMES: Readonly<Record<LifeKind, readonly Pastime[]>> = {
   spinner: [{ doing: 'weave', often: 5, from: 8, to: 18 }, { doing: 'sleep', often: 3, from: 12, to: 28 }],
   dead: [{ doing: 'sway', often: 4, from: 7, to: 15 }, { doing: 'buried', often: 3, from: 600, to: 900 }],
 };
+/** After dark: how much more (or less) often than by day. What is not named stays as it is. */
+export const BY_NIGHT: Readonly<Record<LifeKind, Readonly<Partial<Record<Doing, number>>>>> = {
+  grazer: { sleep: 8, graze: 0.3 }, rooter: { sleep: 7, graze: 0.3, dig: 0.5 }, pack: { howl: 3, sleep: 0.2 }, loner: { sleep: 6, graze: 0.3 }, camp: { sit: 2, warm: 2.5, drill: 0.1, chop: 0.3 },
+  mire: { fish: 0.4, squabble: 1.5 }, digger: {}, spinner: { sleep: 0.2, weave: 2 }, dead: { buried: 0 },
+};
 /** By body: a wolf is a wolf in every country, whatever it is called there. Whoever is not listed only stands and looks about, as elementals do. */
 const KINDS: Readonly<Record<LifeKind, readonly string[]>> = {
   grazer: ['ram', 'stag', 'elder_stag', 'mammoth'],

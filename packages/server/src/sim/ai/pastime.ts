@@ -1,4 +1,5 @@
-import { pastimesOf, type Doing, type Pastime } from '@frontier/shared';
+import { BY_NIGHT, kindOfBody, pastimesOf, type Doing, type Pastime } from '@frontier/shared';
+import { isDark } from '../../world/vale/night.ts';
 import type { EnemyEntity, Entity } from '../entities.ts';
 import type { Zone } from '../zone.ts';
 
@@ -51,9 +52,10 @@ export function takeUp(zone: Zone, e: EnemyEntity): boolean {
   const pack = packAt(zone, e), water = list.some((p) => p.toward === 'water') ? waterFrom(zone, e) : null;
   // Nobody sits round a fire alone, and nobody fishes in the grass. What is left shares the dice.
   const can = (p: Pastime): boolean => (p.toward === 'water' ? water !== null : p.toward === 'pack' && p.doing !== 'sit' && p.doing !== 'warm' ? pack !== null : true) && (p.doing !== 'buried' || (ai.pastimes === 1 && nobodyWithin(zone, e, 30)));
-  let sum = 0; for (const p of list) if (can(p)) sum += p.often;
+  const kind = zone.vale && isDark() ? kindOfBody(e.def) : undefined, often = (p: Pastime): number => p.often * (kind ? BY_NIGHT[kind][p.doing] ?? 1 : 1);
+  let sum = 0; for (const p of list) if (can(p)) sum += often(p);
   let roll = dice(e, 2) * sum, pick: Pastime | null = null;
-  for (const p of list) if (can(p) && (roll -= p.often) <= 0) { pick = p; break; }
+  for (const p of list) if (can(p) && (roll -= often(p)) <= 0) { pick = p; break; }
   if (!pick) return false;
   ai.doing = pick.doing;
   ai.until = zone.now + (pick.from + dice(e, 3) * (pick.to - pick.from)) * (pick.doing === 'howl' ? 1000 : SHORTER);
