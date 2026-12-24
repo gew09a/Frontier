@@ -100,10 +100,10 @@ function dress(p: Place): Village {
   const lanes = [...VALE_ROADS.map((r) => new Line(evenly(r.points.map((q) => ({ x: q.x, z: q.z })), 2))), ...(p.ways ?? []).map(([, , ...pts]) => new Line(lineOf(pts)))], trodden: Path[] = [], r = mulberry32(hashString(`${p.id} feet`));
   const tread = (a: Pt, b: Pt, half: number): void => { const l = far(a, b); if (l < 2.2) return; const k = (r() - 0.5) * 0.24, c = mix(a, b, 0.5); trodden.push({ points: [a, mix(a, { x: c.x + (b.z - a.z) * k, z: c.z - (b.x - a.x) * k }, 0.62), { x: c.x + (b.z - a.z) * k, z: c.z - (b.x - a.x) * k }, b], half, laid: false }); for (const t of [0.12, 0.3, 0.5, 0.7, 0.88]) { const q = mix(a, b, t), o = { x: q.x + (b.z - a.z) * k * 4 * t * (1 - t), z: q.z - (b.x - a.x) * k * 4 * t * (1 - t) }; g.keep(o.x, o.z, half + 0.25); } };
   const clearWay = (a: Pt, b: Pt): boolean => !here.some((s) => FOOTPRINTS[s.kind].k !== 'none' && !gone.includes(s) && Array.from({ length: 12 }, (_, i) => mix(a, b, (i + 1) / 13)).some((q) => Math.abs(q.x - s.x) < 14 && Math.abs(q.z - s.z) < 14 && toRim(boxOf(s), q) < 0.4));
-  for (const { h } of stood) {
+  for (const { c, h } of stood) {
     const to = lanes.map((l) => { const n = l.near(h.door), q = l.on(n.s); return { q: { x: q.x, z: q.z }, d: n.d }; }).sort((a, b) => a.d - b.d)[0]!, over = edge(h.door), end = mix(h.door, to.q, Math.min(1, (over + 0.5) / Math.max(1, to.d)));
-    // As far as the edge of the lane; before a house in town, slabs.
-    if (over < 30 && clearWay(h.door, end)) { if (p.stage >= 5 && over < 7) trodden.push({ points: [h.door, end], half: 0.85, laid: true }); else tread(h.door, end, 0.62); }
+    // As far as the edge of the lane; in town a few slabs, but not where the street with its stones comes up to the door anyway.
+    if (over < 30 && clearWay(h.door, end)) { if (p.stage < 5 || over >= 7) tread(h.door, end, 0.62); else if (!TOWNLY.has(c.s.kind) && over > 1.6) trodden.push({ points: [h.door, end], half: 0.6, laid: true }); }
     if (p.stage < 5 && far(h.door, p.well) < 32 && clearWay(h.door, p.well)) tread(h.door, mix(p.well, h.door, Math.min(0.5, 2 / Math.max(2, far(h.door, p.well)))), 0.5);
   }
   if (p.stage < 5) g.patches.push({ x: p.well.x, z: p.well.z, yaw: 0.4, hx: p.well.r, hz: p.well.r * 0.8, of: 'mud' });

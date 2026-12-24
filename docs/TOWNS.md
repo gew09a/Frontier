@@ -91,7 +91,7 @@ Larkwell, Goldmeadow and Stillmere were built by hand before there were rules, a
 work the other way round (`vale/dress.ts`): the houses are given, and what belongs to a house grows round it.
 
 - Every house takes as much ground as there is, a step at a time and all of them in turn, until it meets a road, water, a wall or its
-  neighbour. Before it lies the yard, behind it the croft; a town house has slabs before its door and strips behind it.
+  neighbour. Before it lies the yard, behind it the croft; a town house stands on the stones of the street and has strips behind it.
 - Fences and flower beds laid by hand make way inside such a plot. Nothing else is moved or taken away.
 - From every door a path leads to the lane, in a village another one to the well.
 - Larkwell ploughs outside its south wall, in strips like everybody (`furlongs` in `town.ts`), and a cart track leads there from the east
