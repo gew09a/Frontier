@@ -1,4 +1,4 @@
-import { ball, isFine, roundPath, roundRings, sides, weathered, wear, wornBlock, type Cut } from './round.ts';
+import { ball, drawnIn, isFine, roundOutline, roundPath, roundRings, sides, weathered, wear, wornBar, wornBlock, type Cut } from './round.ts';
 
 /**
  * Tiny polygon kit. A Poly is a face-group soup: `g` says which triangles form one facet, so a
@@ -18,9 +18,11 @@ export interface Poly {
   k?: number[];
   /** Foliage cards: u, v and card number per vertex. */
   uv?: number[];
+  /** What is laid in courses: where the whole of it looks. Without it every facet lies by itself, and the courses of a bent roof do not meet. */
+  lie?: V3;
 }
 /** The same skin over other points. */
-const like = (a: Poly, p: number[], f = a.f.slice()): Poly => { const o: Poly = { p, f, g: a.g.slice(), crease: a.crease, uv: a.uv }; if (a.h) o.h = a.h.slice(); if (a.k) o.k = a.k.slice(); return o; };
+const like = (a: Poly, p: number[], f = a.f.slice()): Poly => { const o: Poly = { p, f, g: a.g.slice(), crease: a.crease, uv: a.uv }; if (a.h) o.h = a.h.slice(); if (a.k) o.k = a.k.slice(); if (a.lie) o.lie = a.lie; return o; };
 
 export interface Xform { p?: V3; /** Euler XYZ radians. */ r?: V3; s?: number | V3 }
 
@@ -49,7 +51,9 @@ export function xf(a: Poly, t: Xform): Poly {
   }
   const f = a.f.slice();
   if (s[0] * s[1] * s[2] < 0) for (let i = 0; i < f.length; i += 3) { const k = f[i + 1]!; f[i + 1] = f[i + 2]!; f[i + 2] = k; }
-  return like(a, p, f);
+  const o = like(a, p, f);
+  if (a.lie) o.lie = norm(rotate([a.lie[0] * Math.sign(s[0]), a.lie[1] * Math.sign(s[1]), a.lie[2] * Math.sign(s[2])], r));
+  return o;
 }
 
 export const mirrorX = (a: Poly): Poly => xf(a, { s: [-1, 1, 1] });
@@ -65,6 +69,7 @@ export function join(...list: Poly[]): Poly {
   const out: Poly = { p: [], f: [], g: [] }, drawn = list.some((a) => a.h), first = list[0]?.crease, mixed = list.some((a) => a.k || a.crease !== first);
   if (list[0]?.uv) out.uv = list.flatMap((a) => a.uv ?? []);
   if (drawn) out.h = [];
+  if (list[0]?.lie && list.every((a) => a.lie && Math.hypot(a.lie[0] - list[0]!.lie![0], a.lie[1] - list[0]!.lie![1], a.lie[2] - list[0]!.lie![2]) < 0.05)) out.lie = list[0].lie;
   if (mixed) out.k = []; else if (first !== undefined) out.crease = first;
   let base = 0, gBase = 0, hBase = 0;
   for (const a of list) {
@@ -143,7 +148,8 @@ export function loft(rings: readonly Ring[], o: LoftOpts = {}): Poly {
   if (band) out.h = [];
   let g = 0;
   const skin = (paint: number): void => { out.g.push(paint); out.h?.push(g); };
-  for (const k of stack) for (let i = 0; i < n; i++) out.p.push(...sectionPoint(k, phase + (i / n) * Math.PI * 2));
+  const thin = drawnIn(n0, n), snug = (k: Ring): Ring => (thin === 1 ? k : { ...k, rx: (k.rx ?? k.r ?? 0) * thin, rz: (k.rz ?? k.r ?? 0) * thin });
+  for (const k of stack) { const q = snug(k); for (let i = 0; i < n; i++) out.p.push(...sectionPoint(q, phase + (i / n) * Math.PI * 2)); }
   for (let j = 0; j + 1 < stack.length; j++) {
     const b0 = band ? band[j]! : j;
     for (let i = 0; i < n; i++) {
@@ -204,6 +210,7 @@ export function block(w: number, h: number, d: number, o: { bev?: number; tx?: n
   const tx = o.tx ?? 1, tz = o.tz ?? 1;
   if (isFine() && o.bev !== 0 && o.n !== 8) {
     const least = Math.min(w * Math.min(1, tx), Math.abs(h), d * Math.min(1, tz)), worn = Math.min(least * 0.42, Math.max(b, wear(least)));
+    if (worn > 0.004 && h > 0 && least < 0.13 && tx === 1 && tz === 1 && !o.sx && !o.sz) return wornBar(w, h, d, worn, y0, b > 0);
     if (worn > 0.004 && h > 0) return wornBlock(w, h, d, worn, { tx, tz, y0, sx: o.sx ?? 0, sz: o.sz ?? 0 }, b > 0);
   }
   const at = (t: number, inset: number): Ring => ({
@@ -233,6 +240,7 @@ export function tube(line: readonly V3[], thick: readonly number[], n0 = 5, flat
   const out: Poly = { p: [], f: [], g: [], ...(n >= 5 ? { crease: ROUND } : {}) };
   if (drawn && (n !== n0 || path.length !== line.length)) out.h = [];
   let g = 0;
+  const thin = drawnIn(n0, n);
   let side: V3 = [0, 0, 0];
   path.forEach((c, i) => {
     const dir = norm(sub(path[Math.min(path.length - 1, i + 1)]!, path[Math.max(0, i - 1)]!));
@@ -241,7 +249,7 @@ export function tube(line: readonly V3[], thick: readonly number[], n0 = 5, flat
     const d = side[0] * dir[0] + side[1] * dir[1] + side[2] * dir[2];
     side = norm([side[0] - dir[0] * d, side[1] - dir[1] * d, side[2] - dir[2] * d]);
     const up = cross(side, dir);
-    const r = radii[i] ?? radii[radii.length - 1]!;
+    const r = (radii[i] ?? radii[radii.length - 1]!) * thin;
     for (let k = 0; k < n; k++) {
       const a = (k / n) * Math.PI * 2, x = Math.cos(a) * r, y = Math.sin(a) * r * flat;
       out.p.push(c[0] + side[0] * x + up[0] * y, c[1] + side[1] * x + up[1] * y, c[2] + side[2] * x + up[2] * y);
@@ -261,23 +269,25 @@ export function tube(line: readonly V3[], thick: readonly number[], n0 = 5, flat
 }
 
 /** Concentric dome over an outline in the XY plane, facing +z: shields, buckles, lids. Outline is counter-clockwise from the front. */
-export function dome(outline: readonly (readonly [number, number])[], layers: readonly { s: number; z: number }[], back = 0): Poly {
-  const n = outline.length, out: Poly = { p: [], f: [], g: [] };
+export function dome(shape: readonly (readonly [number, number])[], layers: readonly { s: number; z: number }[], back = 0): Poly {
+  const n0 = shape.length, drawn = isFine() && n0 > 4 ? roundOutline(shape) : null, outline = drawn?.line ?? shape, n = outline.length, out: Poly = { p: [], f: [], g: [] };
+  if (n !== n0) out.h = [];
   let g = 0;
+  const skin = (paint: number): void => { out.g.push(paint); out.h?.push(g); };
   let cx = 0, cy = 0;
-  for (const [x, y] of outline) { cx += x / n; cy += y / n; }
+  for (const [x, y] of shape) { cx += x / n0; cy += y / n0; }
   for (const l of layers) for (const [x, y] of outline) out.p.push(cx + (x - cx) * l.s, cy + (y - cy) * l.s, l.z);
   for (let j = 0; j + 1 < layers.length; j++) for (let i = 0; i < n; i++) {
-    const a = j * n + i, b = j * n + ((i + 1) % n);
-    out.f.push(a, b, b + n, a, b + n, a + n); out.g.push(g, g); g++;
+    const a = j * n + i, b = j * n + ((i + 1) % n), paint = j * n0 + (drawn ? drawn.from[i]! : i);
+    out.f.push(a, b, b + n, a, b + n, a + n); skin(paint); skin(paint); g++;
   }
-  const last = (layers.length - 1) * n, c = out.p.length / 3;
+  const last = (layers.length - 1) * n, c = out.p.length / 3, face = (layers.length - 1) * n0;
   out.p.push(cx, cy, layers[layers.length - 1]!.z);
-  for (let i = 0; i < n; i++) { out.f.push(last + i, last + ((i + 1) % n), c); out.g.push(g); }
+  for (let i = 0; i < n; i++) { out.f.push(last + i, last + ((i + 1) % n), c); skin(face); }
   g++;
   const bc = out.p.length / 3;
   out.p.push(cx, cy, layers[0]!.z - back);
-  for (let i = 0; i < n; i++) { out.f.push((i + 1) % n, i, bc); out.g.push(g); }
+  for (let i = 0; i < n; i++) { out.f.push((i + 1) % n, i, bc); skin(face + 1); }
   return out;
 }
 
@@ -308,13 +318,13 @@ export const isBladeEdge = (group: number): boolean => { const k = group % 6; re
  * Boulder: a ball with a few planes knocked off it and everything worn round again. Without `cuts` it is a
  * lump: a sack, a loaf, a fist. Draws as many numbers from `rand` as it always did, whatever its detail.
  */
-export function rock(rand: () => number, r: number, o: { detail?: number; squash?: V3; cuts?: number; rough?: number; /** Nearest a chisel plane may pass to the centre; lower = blockier. */ depth?: number } = {}): Poly {
+export function rock(rand: () => number, r: number, o: { detail?: number; squash?: V3; cuts?: number; rough?: number; /** Nearest a chisel plane may pass to the centre; lower = blockier. */ depth?: number; /** How big it will be, if somebody scales it afterwards. */ size?: number } = {}): Poly {
   const d0 = o.detail ?? 1, rough = o.rough ?? 0.16, sq = o.squash ?? [1, 1, 1], cuts: Cut[] = [];
   for (let i = 0; i < (o.cuts ?? 5); i++) cuts.push({ n: norm([rand() * 2 - 1, rand() * 1.4 - 0.4, rand() * 2 - 1]), d: (o.depth ?? 0.72) + rand() * 0.18 });
   let seed = 0;
   for (let i = 10 * 4 ** d0 + 2; i > 0; i--) seed = (seed * 0.37 + rand()) % 1;
   // Near at hand a stone as large as a head is a round thing, not twenty triangles.
-  const detail = isFine() && cuts.length && d0 < 2 && r > 0.09 ? d0 + 1 : d0, wave = (): number => (seed = (seed * 9301.7 + 0.4929) % 1);
+  const big = o.size ?? r, detail = isFine() && (d0 === 0 ? cuts.length && big > 0.12 : d0 === 1 && big > 0.24) ? d0 + 1 : d0, wave = (): number => (seed = (seed * 9301.7 + 0.4929) % 1);
   const out = weathered(ball(detail), cuts, 1, rough * (cuts.length ? 0.42 : 0.5), wave);
   for (let i = 0; i < out.p.length; i += 3) { out.p[i] = out.p[i]! * r * sq[0]; out.p[i + 1] = out.p[i + 1]! * r * sq[1]; out.p[i + 2] = out.p[i + 2]! * r * sq[2]; }
   return out;

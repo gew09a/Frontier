@@ -160,7 +160,7 @@ export function createWorldMeshBuilder(): MeshBuilder {
       for (let l = 0; l < facets; l++) {
         const e = l * ROW, piece = pieceOf[l]!, r = seed + piece * 2.31;
         let i: number;
-        if (coursed) {
+        if (coursed && poly.lie) { if (!frames.length) frames.push([...courseAxes(poly.lie), [0, 0, 0]]); i = 0; } else if (coursed) {
           const key = ((Math.round(F[e]! * 40) + 64) * 256 + Math.round(F[e + 1]! * 40) + 64) * 256 + Math.round(F[e + 2]! * 40) + 64;
           i = byWay.get(key) ?? -1;
           if (i < 0) { i = frames.push([...courseAxes([F[e]!, F[e + 1]!, F[e + 2]!]), [0, 0, 0]]) - 1; byWay.set(key, i); }

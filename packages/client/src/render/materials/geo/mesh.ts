@@ -55,7 +55,14 @@ export interface RawMesh { pos: readonly number[]; nor: readonly number[]; smo: 
 /** What folds more sharply than this is an edge, unless paint or shape say otherwise. Degrees. */
 const FOLD = 50;
 const foldOf = (deg: number): number => (deg <= 0 ? 2 : Math.cos((deg * Math.PI) / 180) - 1e-6);
-interface Skin extends Facet { area: number; k: number; r: number; gr: number; b: number; glow: number; fold: number }
+/** Two shades of one thing run into each other; two colours next to each other were meant to be two. */
+const near = new Map<string, boolean>();
+function kindred(a: string, b: string): boolean {
+  const key = a < b ? a + b : b + a; let k = near.get(key);
+  if (k === undefined) { const p = tone(a), q = tone(b), v = (x: number): number => Math.sqrt(x); near.set(key, (k = Math.hypot(v(p.r) - v(q.r), v(p.g) - v(q.g), v(p.b) - v(q.b)) < 0.13)); }
+  return k;
+}
+interface Skin extends Facet { /** Its paint, as it came. */ hex: string; area: number; k: number; r: number; gr: number; b: number; glow: number; fold: number }
 
 const hash = (n: number): number => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
@@ -69,6 +76,7 @@ function createCharacterMeshBuilder(): MeshBuilder {
   let parts = 0;
   const c = new THREE.Color(), hsl = { h: 0, s: 0, l: 0 };
 
+  const painted: string[] = [];
   let placing: Xform | null = null;
   const builder: MeshBuilder = {
     raw: { pos, nor, smo, col, fx, dice, si, sw, idx },
@@ -91,7 +99,7 @@ function createCharacterMeshBuilder(): MeshBuilder {
         if (area < 1e-9) { of[t] = null; continue; }
         const q = ids[t]!;
         let l = byId.get(q);
-        if (!l) { l = { g: g[t]!, nx: 0, ny: 0, nz: 0, x: 0, y: 0, z: 0, area: 0, k: 0, r: 0, gr: 0, b: 0, glow: 0, fold: each ? foldOf(each[t]!) : fold }; byId.set(q, l); facets.push(l); }
+        if (!l) { l = { g: g[t]!, hex: '', nx: 0, ny: 0, nz: 0, x: 0, y: 0, z: 0, area: 0, k: 0, r: 0, gr: 0, b: 0, glow: 0, fold: each ? foldOf(each[t]!) : fold }; byId.set(q, l); facets.push(l); }
         of[t] = l;
         l.nx += nx; l.ny += ny; l.nz += nz; l.k++;
         l.x += (p[a]! + p[b]! + p[d]!) / 3; l.y += (p[a + 1]! + p[b + 1]! + p[d + 1]!) / 3; l.z += (p[a + 2]! + p[b + 2]! + p[d + 2]!) / 3;
@@ -107,7 +115,8 @@ function createCharacterMeshBuilder(): MeshBuilder {
       for (const l of facets) {
         const len = Math.hypot(l.nx, l.ny, l.nz) || 1;
         l.nx /= len; l.ny /= len; l.nz /= len; l.x /= l.k; l.y /= l.k; l.z /= l.k; l.area = len;
-        c.copy(tone(typeof paint.c === 'string' ? paint.c : paint.c(l)));
+        l.hex = typeof paint.c === 'string' ? paint.c : paint.c(l);
+        c.copy(tone(l.hex));
         l.glow = typeof paint.glow === 'function' ? paint.glow(l) : paint.glow ?? 0;
         // A faint glow is still painted stone; only real lights are flat.
         if (l.glow < 0.3) {
@@ -132,15 +141,17 @@ function createCharacterMeshBuilder(): MeshBuilder {
         for (let i = start[vi]!; i < start[vi + 1]!; i++) {
           const m = meets[i]!;
           if (m !== l && (m.nx * l.nx + m.ny * l.ny + m.nz * l.nz < l.fold || (m.glow >= 0.3) !== (l.glow >= 0.3))) continue;
-          nx += m.nx * m.area; ny += m.ny * m.area; nz += m.nz * m.area; r += m.r * m.area; gr += m.gr * m.area; b += m.b * m.area; sum += m.area;
+          nx += m.nx * m.area; ny += m.ny * m.area; nz += m.nz * m.area;
+          // Light runs on over a seam, paint does not.
+          if (m.hex === l.hex || kindred(m.hex, l.hex)) { r += m.r * m.area; gr += m.gr * m.area; b += m.b * m.area; sum += m.area; }
         }
         const len = Math.hypot(nx, ny, nz) || 1;
         nx /= len; ny /= len; nz /= len; r /= sum; gr /= sum; b /= sum;
         const n = paint.flatUp ? [0, 1, 0] : placing?.r ? rotate([nx, ny, nz], placing.r) : [nx, ny, nz], others = (made[vi] ??= []);
         let out = -1;
-        for (const o of others) if (nor[o * 3]! * n[0]! + nor[o * 3 + 1]! * n[1]! + nor[o * 3 + 2]! * n[2]! > 0.9995 && fx[o * 3] === l.glow) { out = o; break; }
+        for (const o of others) if (nor[o * 3]! * n[0]! + nor[o * 3 + 1]! * n[1]! + nor[o * 3 + 2]! * n[2]! > 0.9995 && fx[o * 3] === l.glow && painted[o] === l.hex) { out = o; break; }
         if (out < 0) {
-          out = pos.length / 3; others.push(out);
+          out = pos.length / 3; others.push(out); painted[out] = l.hex;
           const x = p[vi * 3]!, y = p[vi * 3 + 1]!, z = p[vi * 3 + 2]!;
           if (placing) {
             const w = placing.r ? rotate([x * k0, y * k0, z * k0], placing.r) : [x * k0, y * k0, z * k0], o = placing.p ?? at;

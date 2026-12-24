@@ -1,6 +1,6 @@
 import { mulberry32, type Rng } from '@frontier/shared';
-import { card, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
-import type { Detail } from './carpentry.ts';
+import { card, finely, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
+import { skin, type Detail } from './carpentry.ts';
 import { vine } from './curve.ts';
 import { part, type Prop } from './prop.ts';
 
@@ -40,6 +40,27 @@ function leafage(r: Rng, c: Clump, middle: V3, leaf: Leaves, d: Detail, sway: Pa
   return out;
 }
 
+/**
+ * A trunk that has come out of the ground, not been set down on it: towards its foot it draws out into
+ * ridges, and from every ridge a root goes on. Higher up it is as good as round, and never quite.
+ */
+function footed(path: readonly V3[], rad: readonly number[], trunk: number, feet: readonly (readonly [number, number])[]): Poly {
+  const n = trunk > 0.7 ? 18 : trunk > 0.4 ? 15 : trunk > 0.16 ? 11 : 8, line: V3[] = [], thick: number[] = [];
+  // Halfway between two heights once more, or a leaning trunk would be a row of drainpipes.
+  path.forEach((p, i) => { const q = path[i + 1], a = path[i - 1], b = path[i + 2]; line.push(p); thick.push(rad[i]!); if (i < 2 || !q || !a || !b) return; const mid = (k: 0 | 1 | 2): number => (p[k] + q[k]) * 0.5625 - (a[k] + b[k]) * 0.0625; line.push([mid(0), (p[1] + q[1]) / 2, mid(2)]); thick.push((rad[i]! + rad[i + 1]!) / 2); });
+  return skin(n, line.length - 1, (i, j) => {
+    const a = ((i % n) / n) * TAU, c = line[j]!, y = Math.max(0, c[1]) / trunk, foot = Math.exp(-y / 1.1);
+    let k = 1 + 0.035 * Math.sin(a * 2 + y * 0.5) + 0.03 * Math.sin(a * 3 - y * 0.35);
+    for (const [at] of feet) { const o = Math.abs(((a - at + Math.PI * 7) % TAU) - Math.PI); k += foot * (0.42 * Math.exp(-((o / 0.3) ** 2)) - 0.07); }
+    return [c[0] + Math.sin(a) * thick[j]! * k, c[1], c[2] + Math.cos(a) * thick[j]! * k];
+  }, 75);
+}
+/** Out of the foot of the trunk, over the ground, and under it. */
+function root(trunk: number, a: number, k: number, i: number): Poly {
+  const b = a + (i % 2 ? 0.22 : -0.2), at = (q: number, y: number, t: number): V3 => { const w = a + (b - a) * t; return [Math.sin(w) * q, y, Math.cos(w) * q]; }, w = trunk * (0.34 + 0.05 * (i % 3));
+  return tube([at(trunk * 0.85, trunk * 0.62, 0), at(trunk * 1.45, trunk * 0.3, 0.2), at(k * 0.78, trunk * 0.05, 0.6), at(k * 1.05, -trunk * 0.12, 0.85), at(k * 1.3, -trunk * 0.4, 1)], [w * 1.05, w, w * 0.72, w * 0.5, 0.03], 6, 0.8);
+}
+
 export interface Growth {
   h: number; trunk: number; leaf: Leaves;
   /** How many limbs, where along the trunk they leave it, how far they reach as a share of the height. */
@@ -57,17 +78,24 @@ export interface Growth {
   stubs?: number;
 }
 
-/** One tree. The near version has twigs and roots; the far one keeps trunk, limbs and the torn outline. */
-export function grow(o: Growth, seed: number, d: Detail): Prop {
+/**
+ * One tree. The near version has twigs and roots; the far one keeps trunk, limbs and the torn outline.
+ * Boughs keep the few sides they have even close by: they are ten metres up, and in the leaves.
+ */
+export const grow = (o: Growth, seed: number, d: Detail): Prop => finely('plain', () => growing(o, seed, d));
+function growing(o: Growth, seed: number, d: Detail): Prop {
   const r = mulberry32(seed), { h } = o, gnarl = o.gnarl ?? 0.5, wood: Poly[] = [], out: Prop = [], sway = (_x: number, y: number) => Math.max(0, y - h * 0.4) * 0.016;
   const lean: V3 = [(r() - 0.5) * 0.5 * gnarl, 0, (r() - 0.5) * 0.5 * gnarl], N = d ? 3 : 6, path: V3[] = [[0, -0.3, 0]], rad = [o.trunk * 1.9];
   for (let i = 1; i <= N; i++) {
     const t = i / N, w = gnarl * 0.055 * h * Math.sin(t * Math.PI);
     path.push([lean[0] * t * h * 0.22 + (r() - 0.5) * w, h * 0.72 * t, lean[2] * t * h * 0.22 + (r() - 0.5) * w]); rad.push(o.trunk * (i === 1 && !d ? 1.12 : 1 - 0.72 * t));
   }
-  if (!d) path.splice(1, 0, [path[1]![0] * 0.2, h * 0.03, path[1]![2] * 0.2]), rad.splice(1, 0, o.trunk * 1.45);
-  wood.push(tube(path, rad, d ? 5 : 9));
-  if (!d) for (let i = 0; i < 5; i++) { const a = i * 1.27 + r() * 0.6, k = o.trunk * (2 + r() * 1.1), X = Math.sin(a), Z = Math.cos(a); wood.push(tube([[X * o.trunk * 0.7, h * 0.055, Z * o.trunk * 0.7], [X * k * 0.62, 0.1, Z * k * 0.62], [X * k, -0.12, Z * k]], [o.trunk * 0.46, o.trunk * 0.3, 0.02], 5)); }
+  if (d) wood.push(tube(path, rad, 5));
+  else {
+    const feet = Array.from({ length: 5 }, (_, i): readonly [number, number] => [i * 1.27 + r() * 0.6, o.trunk * (2 + r() * 1.1)]), low = path[1]!;
+    path.splice(1, 0, [low[0] * 0.05, 0, low[2] * 0.05], [low[0] * 0.2, h * 0.028, low[2] * 0.2]); rad.splice(1, 0, o.trunk * 1.62, o.trunk * 1.3);
+    wood.push(footed(path, rad, o.trunk, feet), ...feet.map(([a, k], i) => root(o.trunk, a, k, i)));
+  }
   const on = (t: number): V3 => { const q = Math.min(path.length - 1.001, t * (path.length - 1)), i = Math.floor(q), a = path[i]!, b = path[i + 1]!, k = q - i; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
   const clumps: Clump[] = [], spin = r() * TAU;
   for (let i = 0; i < o.limbs; i++) {
@@ -106,9 +134,12 @@ const COMMON: Mast = { from: 0.2, wide: 0.27, whorls: 9, girth: 0.05, stubs: 0 }
 const TALL: Mast = { from: 0.37, wide: 0.155, whorls: 14, girth: 0.027, stubs: 7 };
 
 /** Conifer: whorls of hanging boughs round a mast, gaps where the wind has been. */
-export function pine(h: number, seed: number, leaf: Leaves = NEEDLES, d: Detail = 0, bare = 0.12, o: Mast = COMMON): Prop {
+export const pine = (h: number, seed: number, leaf: Leaves = NEEDLES, d: Detail = 0, bare = 0.12, o: Mast = COMMON): Prop => finely('plain', () => needled(h, seed, leaf, d, bare, o));
+function needled(h: number, seed: number, leaf: Leaves, d: Detail, bare: number, o: Mast): Prop {
   const r = mulberry32(seed), N = d ? Math.max(4, Math.round(o.whorls * 0.45)) : o.whorls, sway = (_x: number, y: number) => y * 0.006, inner: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, light: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, dark: Poly[] = [], snags: Poly[] = [], lean = (r() - 0.5) * 0.05 * h;
-  const mast = tube([[0, -0.4, 0], [0, h * 0.06, 0], [lean * 0.4, h * 0.5, 0], [lean, h * 0.97, 0]], [h * o.girth, h * o.girth * 0.64, h * o.girth * 0.4, 0.01], d ? 5 : 8);
+  const g = h * o.girth, feet = Array.from({ length: 5 }, (_, i): readonly [number, number] => [i * 1.29 + (seed % 7) * 0.4 + (i % 2) * 0.3, g * (1.35 + 0.3 * ((i * 3 + seed) % 4) / 3)]);
+  const mast = d ? tube([[0, -0.4, 0], [0, h * 0.06, 0], [lean * 0.4, h * 0.5, 0], [lean, h * 0.97, 0]], [g, g * 0.64, g * 0.4, 0.01], 5)
+    : join(footed([[0, -0.4, 0], [0, 0, 0], [0, h * 0.022, 0], [lean * 0.04, h * 0.07, 0], [lean * 0.16, h * 0.25, 0], [lean * 0.4, h * 0.5, 0], [lean, h * 0.97, 0]], [g * 1.05, g * 0.98, g * 0.78, g * 0.64, g * 0.54, g * 0.4, 0.01], g * 0.64, feet), ...feet.map(([a, k], i) => root(g * 0.64, a, k, i)));
   for (let i = 0; i < N; i++) {
     const t = i / (N - 1), y = h * (o.from + (0.92 - o.from) * t), R = h * (o.wide - (o.wide - 0.06 * (o.wide / 0.27)) * t) * (0.86 + r() * 0.28), x = lean * t, n = d ? 4 : Math.round(8 - 3 * t);
     // A dark skirt inside, so that no sky shows through the middle.

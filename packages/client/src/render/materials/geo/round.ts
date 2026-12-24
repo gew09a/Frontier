@@ -15,8 +15,27 @@ export function finely<T>(how: Finish, make: () => T): T { const was = finish; f
 /** So many sides that the flats stay a few millimetres off the true curve. A pole needs seven, a barrel fourteen, a tower twenty. */
 export function sides(n: number, r: number): number {
   if (!isFine() || n < 5 || r < 0.03) return n;
-  const off = finish === 'body' ? 0.003 + 0.011 * r : 0.004 + 0.012 * r;
-  return Math.max(n, Math.min(finish === 'body' ? 16 : 22, Math.round(Math.PI / Math.acos(1 - Math.min(1, off / r)))));
+  // What is thin gets a few more, however few it had: nobody counts the sides of a stake.
+  const off = finish === 'body' ? 0.004 + 0.011 * r : 0.004 + 0.012 * r, most = finish === 'body' ? 15 : r < 0.3 ? Math.ceil(n * 1.55) : r > 2 ? 30 : 22;
+  return Math.max(n, Math.min(most, Math.round(Math.PI / Math.acos(1 - Math.min(1, off / r)))));
+}
+
+/** A ring of more sides is wider between its corners. Drawn in by this much it holds as much as the old one, and what was laid on its flats still lies on them. */
+export const drawnIn = (n0: number, n: number): number => (n === n0 ? 1 : Math.sqrt((n0 * Math.sin((2 * Math.PI) / n0)) / (n * Math.sin((2 * Math.PI) / n))));
+
+/** The outline of a shield or a lid with its soft corners drawn out. `from`: which of the old sides each new one was. */
+export function roundOutline(line: readonly (readonly [number, number])[]): { line: [number, number][]; from: number[] } {
+  const n = line.length, at = (i: number): readonly [number, number] => line[(i + n) % n]!, bend = (i: number): number => { const [a, b, c] = [at(i - 1), at(i), at(i + 1)], ux = b[0] - a[0], uy = b[1] - a[1], vx = c[0] - b[0], vy = c[1] - b[1]; return Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)); }, soft = line.map((_, i) => { const b = bend(i); return b > 0.12 && b < 0.9; });
+  const out: [number, number][] = [], from: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = at(i), b = at(i + 1), l = Math.hypot(b[0] - a[0], b[1] - a[1]), s = soft[i]!, e = soft[(i + 1) % n]!;
+    out.push([a[0], a[1]]); from.push(i);
+    if (!s && !e || l < 0.05) continue;
+    // Out along the tangents at both ends; a hard corner has none but the side itself.
+    const tan = (p: readonly [number, number], q: readonly [number, number]): [number, number] => { const k = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[0] - p[0]) / k, (q[1] - p[1]) / k]; }, ta = s ? tan(at(i - 1), b) : tan(a, b), tb = e ? tan(a, at(i + 2)) : tan(a, b);
+    out.push([(a[0] + b[0]) / 2 + ((ta[0] - tb[0]) * l) / 8, (a[1] + b[1]) / 2 + ((ta[1] - tb[1]) * l) / 8]); from.push(i);
+  }
+  return { line: out, from };
 }
 
 // ── Blocks ──
@@ -52,6 +71,19 @@ export function wornBlock(w: number, h: number, d: number, b: number, o: { tx: n
   return { p, f: BOX.f.slice(), h: BOX.h.slice(), g: banded ? BOX.side.map((s) => (s > 3 ? s + 8 : s + 4)) : BOX.side.slice(), crease: 75 };
 }
 
+/** Face of the plain block: +x 0, -z 1, -x 2, +z 3, underside 4, top 5. */
+const FACE = [[2, 0], [4, 5], [1, 3]] as const;
+/** For boards and rails: only the edges along it are worn. Nobody sees the corners of its ends. */
+export function wornBar(w: number, h: number, d: number, c: number, y0: number, banded: boolean): Poly {
+  const size = [w, h, d], L = w >= h && w >= d ? 0 : h >= d ? 1 : 2, a = (L + 1) % 3, b = (L + 2) % 3, A = size[a]! / 2, B = size[b]! / 2, H = size[L]! / 2;
+  const ring = [[A, c - B], [A, B - c], [A - c, B], [c - A, B], [-A, B - c], [-A, c - B], [c - A, -B], [A - c, -B]] as const, p: number[] = [], f: number[] = [], g: number[] = [], h2: number[] = [];
+  for (const e of [-H, H]) for (const [u, v] of ring) { const q: [number, number, number] = [0, 0, 0]; q[L] = e; q[a] = u; q[b] = v; p.push(q[0], q[1] + y0 + h / 2, q[2]); }
+  const flat = [FACE[a]![1], FACE[b]![1], FACE[a]![0], FACE[b]![0]], put = (n: number, face: number, ...t: number[]): void => { f.push(...t); for (let i = 0; i < t.length; i += 3) { h2.push(n); g.push(banded ? (face > 3 ? face + 8 : face + 4) : face); } };
+  for (let i = 0; i < 8; i++) { const j = (i + 1) % 8, one = flat[i >> 1]!, two = flat[((i >> 1) + 1) % 4]!; put(i, i % 2 === 0 ? one : one === 5 || two === 5 ? 5 : one === 4 ? two : one, i, j, j + 8, i, j + 8, i + 8); }
+  for (let i = 1; i < 7; i++) { put(8, FACE[L]![0], 0, i + 1, i); put(9, FACE[L]![1], 8, 8 + i, 9 + i); }
+  return { p, f, g, h: h2, crease: 75 };
+}
+
 // ── Profiles ──
 type Full = { y: number; rx: number; rz: number; x: number; z: number; sq: number; tz: number; tx: number; open?: number };
 const KEYS = ['y', 'rx', 'rz', 'x', 'z', 'sq', 'tz', 'tx'] as const;
@@ -70,19 +102,19 @@ function turn(a: Full, b: Full, c: Full): number {
 }
 
 /** More of a corner than this is an edge somebody has made; less than that is a curve drawn with too few lines. */
-const EDGE = 60, BOW = 42;
+const EDGE = 60, BOW = 42, FLAT = 9;
 /** The same stack of rings with its curves drawn out and its edges broken. `band` says which band of the old ones each new one lies in; -1 the underside, -2 the top. */
 export function roundRings(src: readonly Ring[], bot: boolean, top: boolean): { rings: Ring[]; band: number[] } {
   const R = src.map(full), size = Math.max(...R.map((k) => Math.max(k.rx, k.rz)));
   const body = finish === 'body';
   if (size < 0.045 || (src.some((k) => k.open !== undefined) && src.some((k) => k.open === undefined))) return { rings: [...src], band: R.slice(1).map((_, i) => i) };
-  const knots: { k: Full; soft: boolean }[] = [], band: number[] = [], worn = (k: Full, ...runs: number[]): number => (size < 0.1 || body ? 0 : Math.min(0.04, 0.2 * Math.max(k.rx, k.rz), ...runs.map((l) => l * 0.3)));
+  const knots: { k: Full; soft: boolean }[] = [], band: number[] = [], worn = (k: Full, ...runs: number[]): number => (size < 0.13 || body ? 0 : Math.min(0.04, 0.2 * Math.max(k.rx, k.rz), ...runs.map((l) => l * 0.3)));
   R.forEach((k, j) => {
     const a = R[j - 1], c = R[j + 1];
     if (a) band.push(j - 1);
     if (a && c) {
       const t = turn(a, k, c), la = run(a, k), lc = run(k, c), b = t >= EDGE ? worn(k, la, lc) : 0;
-      if (b < 0.006) { knots.push({ k, soft: t > 6 && t < BOW }); return; }
+      if (b < 0.006) { knots.push({ k, soft: t > FLAT && t < BOW }); return; }
       knots.push({ k: mix(a, k, 1 - b / la), soft: false }, { k: mix(k, c, b / lc), soft: false }); band.push(j - 1);
       return;
     }
@@ -96,7 +128,8 @@ export function roundRings(src: readonly Ring[], bot: boolean, top: boolean): { 
   const rings: Ring[] = [knots[0]!.k], out: number[] = [];
   for (let j = 0; j + 1 < knots.length; j++) {
     const A = knots[j]!, B = knots[j + 1]!, l = run(A.k, B.k);
-    if ((A.soft || B.soft) && l > (body ? Math.max(0.08, size * 0.7) : Math.max(0.07, size * 0.22))) {
+    // What people wear is cut to fit what is under it: only what stands open, a hood or a collar, is drawn out on them.
+    if ((A.soft || B.soft) && l > (body ? (A.k.open === undefined ? Infinity : 0.05) : Math.max(0.07, size * 0.22))) {
       const P = knots[j - 1]?.k, N = knots[j + 2]?.k, lp = P ? run(P, A.k) : 1, ln = N ? run(B.k, N) : 1, n = l > size * 1.1 && size > 0.12 && !body ? 3 : 2;
       for (let i = 1; i < n; i++) {
         const t = i / n, q = {} as Full, h1 = t * t * (3 - 2 * t), h2 = t * (1 - t) * (1 - t), h3 = t * t * (t - 1);
@@ -119,10 +152,10 @@ export function roundRings(src: readonly Ring[], bot: boolean, top: boolean): { 
 export function roundPath(path: readonly V3[], radii: readonly number[]): { path: V3[]; radii: number[]; from: number[] } {
   const m = path.length, r = (i: number): number => radii[i] ?? radii[radii.length - 1]!, out: V3[] = [path[0]!], rad = [r(0)], from: number[] = [], most = Math.max(...radii);
   const gap = (a: V3, b: V3): number => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
-  const bent = (i: number): boolean => { if (i < 1 || i > m - 2) return false; const a = path[i - 1]!, b = path[i]!, c = path[i + 1]!, l = gap(a, b) * gap(b, c); if (l < 1e-9) return false; const k = ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]) + (b[2] - a[2]) * (c[2] - b[2])) / l; return k < 0.985 && k > 0.3; };
+  const bent = (i: number): boolean => { if (i < 1 || i > m - 2) return false; const a = path[i - 1]!, b = path[i]!, c = path[i + 1]!, l = gap(a, b) * gap(b, c); if (l < 1e-9) return false; const k = ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]) + (b[2] - a[2]) * (c[2] - b[2])) / l; return k < 0.97 && k > 0.3; };
   for (let i = 0; i + 1 < m; i++) {
     const a = path[i]!, b = path[i + 1]!, l = gap(a, b);
-    if (most > 0.035 && l > Math.max(0.12, most * 1.6) && (bent(i) || bent(i + 1))) {
+    if (most > 0.045 && l > Math.max(0.16, most * 1.8) && (bent(i) || bent(i + 1))) {
       const p = path[i - 1], n = path[i + 2], tan = (e: 0 | 1 | 2, end: boolean): number => { const s = (b[e] - a[e]) / l, q = end ? (bent(i + 1) && n ? (n[e] - b[e]) / gap(b, n) : s) : bent(i) && p ? (a[e] - p[e]) / gap(p, a) : s; return (s + q) / 2; };
       const at = (e: 0 | 1 | 2): number => (a[e] + b[e]) / 2 + ((tan(e, false) - tan(e, true)) * l) / 8;
       out.push([at(0), at(1), at(2)]); rad.push((r(i) + r(i + 1)) / 2); from.push(i);

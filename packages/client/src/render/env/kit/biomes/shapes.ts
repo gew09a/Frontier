@@ -141,6 +141,6 @@ export function blot(c: Crown, r: Rng, kind: Card, at: V3, rx: number, ry: numbe
   for (let i = 0; i < n; i++) { const a = i * 2.4 + r(), high = i >= n / 2, q = high ? 0.22 : 0.5, s = ry * (high ? 1.3 : 1.75) * size, wears = bloom !== undefined && i % 4 < bloom[1] * 4; card(wears ? bloom[0] : kind, [at[0] + Math.sin(a) * rx * q, at[1] + ry * (high ? -0.25 : -0.95), at[2] + Math.cos(a) * rx * q], [Math.sin(a) * (high ? 0.25 : 0.6), 1, Math.cos(a) * (high ? 0.25 : 0.6)], [Math.cos(a) + r() - 0.5, 0.2, r() - 0.5 - Math.sin(a)], rx * 1.5 * size, s, wears ? c.bloom : high ? c.light : c.mid); }
 }
 /** A stone, near or far, on the spot. `crease` 0 keeps every face flat. */
-export const stone = (r: Rng, at: V3, s: V3, o: { detail?: number; cuts?: number; rough?: number; depth?: number; yaw?: number; tilt?: number } = {}): Poly => xf(rock(r, 1, { detail: o.detail ?? 1, cuts: o.cuts ?? 7, rough: o.rough ?? 0.07, depth: o.depth ?? 0.62 }), { s, r: [o.tilt ?? 0, o.yaw ?? r() * 6, 0], p: at });
+export const stone = (r: Rng, at: V3, s: V3, o: { detail?: number; cuts?: number; rough?: number; depth?: number; yaw?: number; tilt?: number } = {}): Poly => xf(rock(r, 1, { detail: o.detail ?? 1, cuts: o.cuts ?? 7, rough: o.rough ?? 0.07, depth: o.depth ?? 0.62, size: Math.max(s[0], s[1], s[2]) }), { s, r: [o.tilt ?? 0, o.yaw ?? r() * 6, 0], p: at });
 export { card, join, loft, part, rock, tube, xf };
 export type { Paint, Poly, Prop, V3 };

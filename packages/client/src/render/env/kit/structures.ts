@@ -8,7 +8,7 @@ import { bramble, duckboard, dugPit, fallenOak, foldWall, hungFlock, queueRail, 
 import { boarded, handMark } from './marks.ts';
 import { FOOTPRINTS, isGrowth, mulberry32, type ScatterKind, type Structure, type StructureKind, type ValeStructureKind } from '@frontier/shared';
 import { PAL } from './palette.ts';
-import { finely, rock, shard, xf, type V3 } from '../../materials/geo/index.ts';
+import { finely, rock, shard, warp, xf, type V3 } from '../../materials/geo/index.ts';
 import type { Detail } from './carpentry.ts';
 import { campfire, campTent, chapel, cottage, field, guildhall, longhouse, market, smithy, statue, storehouse, townhouse, waystone, well, windmill } from './settlement.ts';
 import { grandSpire, keep, palisade, palisadeGate, roundTower, stoneGate, stoneWall, townBanner, watchtower } from './fortress.ts';
@@ -144,8 +144,16 @@ const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
   obsidian: many(3, (v, d) => (d ? [part(shard(mulberry32(v + 5), 3.3, 0.6, 4, 0.12), { c: PAL.obsidian, v: 0.1, top: 0.3 })] : shards(3.2, 70 + v * 9, 5, v !== 1))),
 };
 
+/** Built by eye, settled since: what has a frame of timber leans a little, and its walls belly. All of a house goes along, so nothing comes apart. Centimetres to the metre. */
+const SETTLED: Readonly<Partial<Record<string, number>>> = { cottage: 1.7, townhouse: 1.5, fine_house: 1.0, inn: 1.1, store: 1.4, longhouse: 1.2, lodge: 1.3, barn: 1.3, storehouse: 1.1, smithy: 0.9, stables: 1.3, warehouse: 0.9, harbour_house: 1.2, watch_house: 0.8 };
+function settled(id: string, v: number, p: Prop): Prop {
+  const k = (SETTLED[id.replace(/_open$/, '')] ?? 0) / 100;
+  if (!k) return p;
+  const a = v * 2.4 + id.length, x1 = Math.sin(a) * k, z1 = Math.cos(a) * k * 0.7;
+  return p.map((q) => part(warp(q.poly, (x, y, z) => { const h = Math.max(0, y); return [x + x1 * h + 0.022 * Math.sin(h * 1.1), y, z + z1 * h + 0.016 * Math.sin(h * 0.9 + a)]; }), q.paint));
+}
 /** What is seen close by is built finely; its silhouette is not. */
-const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => finely(d === 0 && !plain ? 'near' : 'plain', () => e.build(v, d)) }])) as unknown as Record<KitId, KitEntry>;
+const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => (d === 0 && !plain ? settled(id, v, finely('near', () => e.build(v, d))) : e.build(v, d)) }])) as unknown as Record<KitId, KitEntry>;
 export const KIT: Readonly<Record<KitId, KitEntry>> = twice({ ...BASE, ...cityKit(BASE) });
 
 /** Kinds that never stand on the old frontier. */
