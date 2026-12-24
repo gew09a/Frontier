@@ -50,7 +50,7 @@ They come by themselves, the first time for whom they are meant, afterwards ever
 | `hue`: One Short | the road to High Fold | level 8 to 22, after "Up to High Fold" or the headcount | somebody runs this way | run after him, as fast as one likes, and knock their hands away |
 | `post`: Since Tuesday | the Sheepwalks | level 8 to 22, with two of the headcount or after it | a man on a post | stand in front of the post, and then do not |
 
-**Watched in the real client, from the first word to the last:** the first three events, the goose, One Short, the supper with everybody at the table, the dog's farewell, the bandits getting up and going home. **Still to be watched since their last change:** Cut Loose, One Puff for a Man and Somebody Pays Them (partly seen), the lanterns, the man on the post. **Only tested, never looked at in full:** the climb, off duty, the flock.
+**Watched in the real client, from the first word to the last:** the first three events, the goose, One Short, the supper with everybody at the table, the lanterns floating, and all six rebuilt quests: the dog's farewell and Nine beside Hobb, the bandits getting up and going home, the cook, the small one running to the lake and sitting on the dock, forty puffs with the hill running from them, Wilf with his bag and later in Northwatch, each with the other ending as well. **Tested, but not looked at in full:** the climb, off duty, the flock, the man on the post since he stands on top of it.
 
 ## Measured last, and what is wrong
 
@@ -64,9 +64,9 @@ They come by themselves, the first time for whom they are meant, afterwards ever
 | ranger | 13:45 | 51:40 | 2 | 20 % | 11 % |
 
 1. **Mage's deaths.** Three seeds of an hour each: 8, 7 and 6 deaths. Half of all of them in the Barrowfield, where a skeleton and a wight together kill a level 6 mage even from 97 % life, and 11 of the 33 groups are such pairs. Not changed yet.
-2. **Enemies who cannot come straight at one** pace up and down: the wolves Greymaw calls behind the log at (163, 267), the skeletons in the Barrowfield's crypts, who never find their own door. A way round is half written, not in.
+2. **Enemies who could not come straight at one** paced up and down: the wolves Greymaw calls ran behind a log for 36 seconds, the skeletons in the Barrowfield's crypts never found their own door and healed while one shot at them. Since then whoever has not come closer for a second looks for a way round (`sim/ai/wayRound.ts`). The table above is from before that; it may cost some more lives.
 3. **Reading.** The words are where they should be. The other 7 to 8 % are buttons, lessons and the choice of rewards.
-4. **Dull:** 28 to 32 on the way from the Barrowfield back to Northwatch, 43 to 47 on the way round the lake, 65 to 69 between the Candlepit and Stillmere, for the warrior. The ranger spends minutes 60 to 65 on Widow Lace alone; not looked into yet.
+4. **Dull:** 28 to 32 on the way from the Barrowfield back to Northwatch, 43 to 47 on the way round the lake, 65 to 69 between the Candlepit and Stillmere, for the warrior. The ranger's empty minutes 60 to 65 are the player's fault: he walked against a house while Sim Luddock waited behind it. Repaired; with somebody at his side Sim needs 68 seconds.
 
 ### Six quests that were the weakest, and what they are now
 
