@@ -1,7 +1,9 @@
 import { mulberry32 } from '@frontier/shared';
 import { grassTuft } from '../nature.ts';
 import { add, arc, card, cards, join, loft, part, polar, rock, soft, strip, tube, xf, type Paint, type Poly, type Prop, type V3 } from './shapes.ts';
+import { PAINTED } from '../../../materials/look.ts';
 import type { Card } from '../../../materials/surfaces.ts';
+import { blossoms, clover, cobbles, fallen, fern as softFern, rank, shrub, spikes, sward } from '../sward.ts';
 import type { CoverId } from './types.ts';
 
 /**
@@ -52,8 +54,29 @@ export function caps(seed: number, n: number, h: number, w: number, cap: Paint['
   return [part(join(...stems), { c: stalk, v: 0.05, surf: 'none', ...(glow ? { glow: glow * 0.3 } : {}) }), part(join(...tops), { c: cap, v: 0.08, top: glow ? 0 : 0.2, surf: 'none', glow: glow ? (f) => (f.ny < -0.15 ? glow : glow * 0.55) : 0 })];
 }
 
+/** The same sorts of real blades and leaves, wherever there is one. The rest stays a card: thorns, glowing caps, embers. */
+function leafy(id: CoverId, bloom: string): Prop | null {
+  switch (id) {
+    case 'grass': return sward(3, 8, 0.44, 0.021, 0.34, 0.55, 5);
+    case 'turfgrass': return sward(5, 8, 0.25, 0.018, 0.32, 0.5, 5);
+    case 'tallgrass': return rank(9, 0.66);
+    case 'plumes': return rank(21, 0.92, bloom, 3.4);
+    case 'flowers': return blossoms(23, 9, 1.5, 1.05, bloom);
+    case 'bells': return spikes(25, 6, 0.40, 0.030, bloom);
+    case 'spires': return spikes(27, 6, 0.86, 0.042, bloom);
+    case 'fern': return softFern(8, 7, 0.82);
+    case 'heather': return [...shrub(29, 20, WHITE), ...spikes(33, 7, 0.36, 0.030, bloom).slice(1)];
+    case 'clover': return clover(31);
+    case 'litter': return fallen(33);
+    case 'pebbles': return cobbles(5, WHITE);
+    case 'seagrass': return sward(37, 8, 0.5, 0.02, 0.24, 0.8, 3);
+    default: return null;
+  }
+}
+
 /** The model of one sort. `bloom` as in CoverPart; a sort without petals ignores it. */
 export function coverProp(id: CoverId, bloom = '#e8e0d0'): Prop {
+  const real = PAINTED ? leafy(id, bloom) : null; if (real) return real;
   switch (id) {
     case 'grass': return grassTuft(3, 0.46, 4);
     case 'turfgrass': return grassTuft(5, 0.22, 5);
