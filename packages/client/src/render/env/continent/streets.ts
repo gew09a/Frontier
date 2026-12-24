@@ -149,7 +149,7 @@ function* build(t: Town, s: Surface): Steps<THREE.Group> {
     }
   }
   // ── The open field ──
-  for (const f of t.strips) { ridge(step(f.points, 2.4), f.half, f.crop === 'stubble' ? 13 : f.crop === 'hay' ? 14 : 12, f.crop === 'hay' ? 0.05 : 0.15); yield 0.9; }
+  for (const f of t.strips) { ridge(step(f.points, 2.4), f.half, f.crop === 'stubble' || f.crop === 'corn' ? 13 : f.crop === 'hay' || f.crop === 'green' ? 14 : 12, f.crop === 'hay' ? 0.05 : 0.15); yield 0.9; }
   for (const p of t.paths) if (!p.laid) strip(step(p.points, 1.1), p.half + 0.12, 4, stage >= 5 ? 0.05 : 0.04);
   yield 0.9;
   for (const p of t.paths) if (p.laid) for (let i = 1; i < p.points.length; i++) {
