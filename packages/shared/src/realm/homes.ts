@@ -4,6 +4,7 @@ import { FOOTPRINTS, structureColliders, type Structure, type StructureKind } fr
 import { roomColliders, roomOf, within, type Room } from '../vale/rooms.ts';
 import type { Collider } from '../world.ts';
 import type { RegionPlan } from './plan.ts';
+import { boardsAt } from './spans.ts';
 
 /**
  * Every house in a town of the continent can be entered. Which walls it has inside is written once for everybody
@@ -63,6 +64,7 @@ function floorAt(x: number, z: number): number {
 const HEART_M = 54;
 /** From now on the houses in these towns stand open. */
 export function openHomes(plans: readonly RegionPlan[]): void {
+  const spans = plans.flatMap((p) => p.spans);
   near = new Map(); all = []; const known = new Set<Structure>();
   for (const p of plans) for (const s of [...[...p.places.values()].flatMap((q) => q.hub?.structures ?? []), ...p.structures.filter((o) => KINDS.has(o.kind) && p.hearts.some((h) => Math.hypot(h.x - o.x, h.z - o.z) < HEART_M))]) {
     const room = KINDS.has(s.kind) && !known.has(s) ? roomOf(s) : null; if (!room) continue;
@@ -72,7 +74,7 @@ export function openHomes(plans: readonly RegionPlan[]): void {
     for (const k of seen) { const l = near.get(k); if (l) l.push(h); else near.set(k, [h]); }
   }
   for (const p of plans) for (const place of p.places.values()) for (const s of place.hub?.structures ?? []) if (s.kind === 'lamp_post') outOfTheWay(s);
-  setFloors(floorAt);
+  setFloors(spans.length ? (x, z) => Math.max(floorAt(x, z), boardsAt(spans, x, z)) : floorAt);
 }
 /** A lamp that came to stand before somebody's door, from the time when nobody went in there, steps a pace aside. */
 function outOfTheWay(lamp: Structure): void {

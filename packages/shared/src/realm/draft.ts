@@ -229,7 +229,7 @@ export interface RegionDraft {
   /** Between the areas. Level and number follow from what lies near. */
   /** How newcomers get here: from a hub of its own, or from the neighbour whose road they take, to the first houses. Along it nobody is stronger than the country begins (entry.ts). */
   entry?: readonly { from: string; to: string }[];
-  /** Cart tracks between two hubs that no road of the land joins (lanes.ts). */
+  /** Cart tracks between two hubs that no road of the land joins, or from a hub `to: 'road'`, whichever is nearest on foot (lanes.ts). */
   lanes?: readonly { from: string; to: string }[];
   wild: { packs: readonly PackDraft[]; every?: number; /** So many of a hundred packs that would attack let people pass instead, on top of those that do so everywhere. */ calm?: number; /** What stands between the places, thinly: most of it in sight of a road. */ grounds?: readonly GroundWish[]; /** Tall grounds, each of them put up where the longest piece of road sees nothing one could steer by. */ landmarks?: readonly GroundWish[] };
   camps?: readonly CampDraft[];
