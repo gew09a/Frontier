@@ -30,6 +30,24 @@ export const WOODS: Readonly<Record<string, Wood>> = {
   'hollowdown:abbey_water': { keep: 0.85, kinds: [['beech', 7], ['oak', 1, 0.9]] },
   'hollowdown:home_farms': { keep: 0.45, kinds: [['appletree', 5, 1.1], ['chestnut', 2, 0.85], ['fieldelm', 2]] },
   'hollowdown:prize_field': { keep: 0.5, kinds: [['chestnut', 5, 0.9], ['fieldelm', 2], ['appletree', 2]] },
+  'sallowfen:drift': { keep: 0.5, kinds: [['snag', 3, 0.7], ['willow', 3, 0.8], ['log', 2]] },
+  // One can see over the reed only where somebody has cut the trees that stood in the way of it.
+  'sallowfen:longreed': { keep: 0.3, kinds: [['willow', 5, 0.75], ['snag', 1, 0.6]] },
+  'sallowfen:cuttings': { keep: 0.35, kinds: [['birch', 5, 0.7], ['stump', 2, 0.8], ['deadtree', 2, 1.2]] },
+  'sallowfen:folly': { keep: 0.35, kinds: [['hawthorn', 4], ['seapine', 3, 0.9]] },
+  'sallowfen:bellwater': { keep: 0.8, kinds: [['willow', 6, 1.05], ['snag', 1, 0.7]] },
+  'sallowfen:hurry_bend': { keep: 0.5, kinds: [['snag', 4, 0.8], ['deadtree', 2, 1.4], ['log', 1]] },
+  'sallowfen:give': { keep: 0.22, kinds: [['snag', 3, 0.6], ['log', 2]] },
+  'sallowfen:posts': { keep: 0.7, kinds: [['birch', 7, 0.95], ['beech', 1, 0.9]] },
+  'sallowfen:standing_wood': { keep: 0.9, kinds: [['snag', 5, 1.1], ['deadtree', 4, 1.9], ['saltpillar', 1, 0.8]] },
+  'sallowfen:oak': { keep: 0.75, kinds: [['oak', 3, 0.9], ['willow', 3], ['stump', 1]] },
+  'sallowfen:stringtown': { keep: 0.3, kinds: [['seapine', 4, 0.9], ['hawthorn', 1]] },
+  'sallowfen:old_reedwick': { keep: 0.6, kinds: [['willow', 4, 0.95], ['appletree', 2, 0.9], ['deadtree', 1, 1.4]] },
+  'sallowfen:keeping': { keep: 0.75, kinds: [['mossoak', 4, 0.65], ['willow', 2, 0.9]] },
+  'sallowfen:millpool': { keep: 0.5, kinds: [['poplar', 5, 0.95], ['willow', 2, 0.9]] },
+  'sallowfen:the_bar': { keep: 0.08, kinds: [['log', 1]] },
+  'sallowfen:hundred_mouths': { keep: 0.4, kinds: [['willow', 3, 0.7], ['snag', 2, 0.6]] },
+  'sallowfen:swallow': { keep: 0.7, kinds: [['snag', 5, 0.95], ['deadtree', 2, 1.5]] },
 };
 /** From where to where the wood of the country turns into the wood of the place, seen from its middle: 1 is the edge. */
 const OWN = 0.72, EDGE = 1.12, sums = new Map<Wood, number>();
@@ -40,6 +58,8 @@ export function treeOf(t: ScatterProp, id: string, outline: Outline): ScatterPro
   const r = reachIn(outline, t.x, t.z); if (r >= EDGE) return t;
   // Three dice from the seed the tree has anyway.
   const a = ((t.seed * 7919) % 4093) / 4093, b = ((t.seed * 104729) % 4091) / 4091, c = ((t.seed * 1299709) % 4079) / 4079;
+  // What stands with its feet in the water stays: nothing else would.
+  if (growthDef(t.kind).wet && growthDef(t.kind).wet![1] > 0.5) return a > Math.max(w.keep, 0.55) ? null : t;
   if (r > OWN && c > 1 - (r - OWN) / (EDGE - OWN)) return t;
   if (a > w.keep) return null;
   let sum = sums.get(w); if (sum === undefined) sums.set(w, sum = w.kinds.reduce((n, k) => n + k[1], 0));
