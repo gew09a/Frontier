@@ -14,7 +14,7 @@ import { dry, fits, landKey, seek, siteNamed, sitesOf, surveyOf, unevenness, wan
 import { sizeOf } from './boxes.ts';
 import { HUB_R, layOutHub, type Door, type HubPlan } from './hubs.ts';
 import type { RealmId } from './ids.ts';
-import { OFF_ROAD_M, RING_M, capAt, baseOf, entryOf, toEntry } from './entry.ts';
+import { NEAR_M, OFF_ROAD_M, RING_M, capAt, baseOf, entryOf, toEntry } from './entry.ts';
 import { fill } from './filling.ts';
 import { spreads } from './grow.ts';
 import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
@@ -267,13 +267,17 @@ function settle(book: RegionContent): RegionPlan {
     stand: (who, at, level, area, rng, mild) => { stand(who, at, level, area, rng, mild ? { mild: true } : {}); camp++; },
   });
   // Along the way in nobody is stronger than the country begins, and nobody jumps at people on the road itself.
+  const asked = new Set(book.tales.flatMap((v) => v.goals.flatMap((g) => (g.t === 'kill' || g.t === 'useOn' ? g.enemies : g.t === 'collect' ? g.from : []).map((id) => `${'area' in g ? g.area : ''} ${id}`))));
   if (entry.length) spawns.forEach((s, i) => {
     const d = Math.min(...[s, ...(s.route ?? [])].map((q) => toEntry(entry, q.x, q.z)));
     if (d >= RING_M) return;
     // Whoever has a name keeps their strength, but lets people pass if the road goes by their door.
     if (s.named) { if (d < OFF_ROAD_M * 2) spawns[i] = { ...s, mild: true }; return; }
     // Some kinds are stronger than that from the day they are born: then somebody else from here has the camp.
-    const cap = capAt(book, d), own = s.area ? places.get(s.area)?.row.packs ?? [] : [], weak = baseOf([s.enemy]) <= cap ? null : [...own, ...book.wild.packs].filter((k) => k.who.length === 1 && baseOf(k.who) <= cap)[0]?.who[0] ?? null, enemy = weak ?? s.enemy;
+    const cap = capAt(book, d);
+    // Unless a tale sends people here for this very kind: then it stays, a little way off, and lets others pass.
+    if (d >= NEAR_M && baseOf([s.enemy]) > cap && asked.has(`${s.area} ${s.enemy}`)) { spawns[i] = { ...s, level: baseOf([s.enemy]), mild: true }; return; }
+    const own = s.area ? places.get(s.area)?.row.packs ?? [] : [], weak = baseOf([s.enemy]) <= cap ? null : [...own, ...book.wild.packs].filter((k) => k.who.length === 1 && baseOf(k.who) <= cap)[0]?.who[0] ?? null, enemy = weak ?? s.enemy;
     spawns[i] = { ...s, enemy, level: Math.max(baseOf([enemy]), Math.min(s.level, cap)), ...(d < OFF_ROAD_M ? { mild: true } : {}) };
   });
   return { region, book, places, structures, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, entry, complaints };

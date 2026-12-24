@@ -72,8 +72,8 @@ describe('those who start nothing', () => {
       const d = toEntry(plan.entry, s.x, s.z), most = d < ENTRY_NEAR_M ? lo : d < ENTRY_RING_M ? lo + 1 : Infinity;
       if (d < ENTRY_NEAR_M) n++;
       if (d < ENTRY_OFF_M - 6 && !s.mild) wrong.push(`${s.enemy} attacks ${d.toFixed(0)} m from the road at ${s.x.toFixed(0)}/${s.z.toFixed(0)}`);
-      // Across the border live others, and whoever has a name keeps their strength.
-      if (s.level > most && !s.named && (s.enemy.startsWith(`${id}:`) || (d < ENTRY_NEAR_M && s.level > most + 6))) wrong.push(`${s.enemy} is level ${s.level}, ${d.toFixed(0)} m from the road at ${s.x.toFixed(0)}/${s.z.toFixed(0)}, ${most} at most`);
+      // Across the border live others, and whoever has a name keeps their strength. So do those a tale sends one here for, if they let people pass.
+      if (s.level > most && !s.named && !(s.mild && d >= ENTRY_NEAR_M && s.level <= most + 1) && (s.enemy.startsWith(`${id}:`) || (d < ENTRY_NEAR_M && s.level > most + 6))) wrong.push(`${s.enemy} is level ${s.level}, ${d.toFixed(0)} m from the road at ${s.x.toFixed(0)}/${s.z.toFixed(0)}, ${most} at most`);
     } }
     // Not empty either.
     expect(n).toBeGreaterThan(15);
