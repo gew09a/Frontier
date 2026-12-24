@@ -1,4 +1,4 @@
-import { TICK_MS, VALE_PEOPLE } from '@frontier/shared';
+import { TICK_MS, VALE_PEOPLE, valeWork } from '@frontier/shared';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import { removeEntity, type Zone } from '../../../sim/zone.ts';
 import { calls, extra, extrasOf, next, says, stepTo, type Piece, type Run } from '../pieces.ts';
@@ -76,5 +76,5 @@ export const COUNT: Piece = {
     }
   },
   end: { good: 'You are down as number five. A day\'s pay, less deductions.', bad: 'They will be at it until dark.' },
-  pay: (p, how) => ({ xp: Math.round((110 + 115 * Math.min(p.level, 5)) * (how === 'good' ? 0.8 : 0.35) / 5) * 5, coins: how === 'good' ? 45 : 0, ...(how === 'good' ? { goods: { bread: 2 } } : {}) }),
+  pay: (p, how) => ({ xp: Math.round(valeWork(Math.min(p.level, 7)) * (how === 'good' ? 0.8 : 0.35) / 5) * 5, coins: how === 'good' ? 45 : 0, ...(how === 'good' ? { goods: { bread: 2 } } : {}) }),
 };

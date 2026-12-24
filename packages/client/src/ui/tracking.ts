@@ -1,13 +1,15 @@
-import { countryOf, leavesHome, nodeAt, TALES, zoneOfTale, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { countryOf, leavesHome, nodeAt, PEOPLE, TALES, zoneOfTale, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
-import { nearestGoal, wantedBy } from './logic/tales.ts';
+import { nearestGoal, nextAfter, openPage, wantedBy } from './logic/tales.ts';
 import { loadPins, MOST_TRACKED, pin, savePins, settlePins, unpin } from './logic/tracked.ts';
 import type { Ui } from './ui.ts';
 
 /** This close there is no need for an arrow. */
 const PREY_M = 12, THING_M = 4;
+/** The arrow leads nobody to somebody who is this many levels above him, even if he would count. */
+const TOO_STRONG = 4;
 /** Further off than this, somebody nearer may take over, but not more often than this. */
 const SURE_M = 24, LOOK_MS = 700;
 /** So long after joining the log is still coming in. */
@@ -20,7 +22,7 @@ export type Task = {
   readonly id: string; readonly name: string; readonly ready: boolean;
   /** Enemies and things that count. Empty when it is not about any. */
   readonly foes: ReadonlySet<string>; readonly things: ReadonlySet<string>;
-} & ({ readonly kind: 'quest'; readonly q: WireQuest } | { readonly kind: 'tale'; readonly t: WireTale; readonly d: TaleDef });
+} & ({ readonly kind: 'quest'; readonly q: WireQuest } | { readonly kind: 'tale'; readonly t: WireTale; readonly d: TaleDef; /** Nobody has asked me yet: this is who has the next page of the bounds. */ readonly asks?: true });
 
 /** Which task the arrows follow. Shared by the compass, the tracker, the plates and the maps. */
 export interface Tracking {
@@ -51,29 +53,35 @@ export const countryOfTask = (t: Task): string => (t.kind === 'quest' ? 'the fro
 const questTask = (q: WireQuest): Task => ({ kind: 'quest', q, id: q.def.id, name: q.def.name, ready: q.status === 'ready', foes: NONE, things: NONE });
 const taleTask = (t: WireTale): Task[] => { const d = TALES[t.id]; return d ? [{ kind: 'tale', t, d, id: t.id, name: d.name, ready: t.status === 'ready', ...wantedBy(t, d) }] : []; };
 
+/** The way to whoever has the next page: an errand that nobody has given me, so that the arrow does not stop where the work does. */
+const pageTask = (d: TaleDef): Task => { const who = PEOPLE[d.giver], id = `next:${d.id}` as TaleDef['id']; return { kind: 'tale', asks: true, id, name: d.name, ready: true, foes: NONE, things: NONE, t: { id, status: 'ready', parts: [0], goals: [{ x: who.x, z: who.z, r: 4 }] }, d: { ...d, id, ender: d.giver, goals: [{ t: 'talk', label: `See ${who.name}` }] } }; };
+
 const browserStore = (): Storage | null => { try { return window.localStorage; } catch { return null; } };
 
 export function createTracking(ui: Ui): Tracking {
   const { state } = ui.g, store = browserStore();
   let pinned: readonly string[] = [], pinsOf = '', saved: readonly string[] | null = null, since = 0;
   let id: string | null = null;
-  let quests = state.quests, tales = state.tales, zone = state.zone;
+  let quests = state.quests, tales = state.tales, zone = state.zone, level = state.me?.level ?? 1;
   let tasks: readonly Task[] = [], elsewhere: readonly Task[] = [], followed: Task | null = null, begun = false;
   let known = new Set<string>();
   const gaveUp = new Set<string>();
 
   const settle = () => {
-    quests = state.quests; tales = state.tales; zone = state.zone;
+    quests = state.quests; tales = state.tales; zone = state.zone; level = state.me?.level ?? 1;
     const q = quests.log.map(questTask), t = tales.log.flatMap(taleTask), all = [...q, ...t], here = (x: Task): boolean => (x.kind === 'quest' ? 'frontier' : zoneOfTale(x.d)) === zone || (x.kind === 'tale' && (zone === 'continent' || zone === 'briarvale') && leavesHome(x.d, x.ready, state.classId ?? 'warrior'));
-    tasks = all.filter(here);
+    const page = zone === 'briarvale' ? openPage(tales, level) : null, was = tasks.find((x) => x.kind === 'tale' && x.asks);
+    tasks = [...all.filter(here), ...(page ? [was && was.id === `next:${page.id}` ? was : pageTask(page)] : [])];
     elsewhere = zone === 'sandbox' ? [] : all.filter((x) => !here(x));
     // Whoever just took a task wants to be shown the way.
-    const fresh = tasks.filter((x) => !known.has(x.id)).at(-1);
-    if (fresh && begun) id = fresh.id;
+    const near = (): string | null => nextAfter(tasks.map((x) => ({ id: x.id, ready: x.ready, goals: x.kind === 'tale' ? x.t.goals : [goalOf(x.q)] })), state.me?.x ?? 0, state.me?.z ?? 0)?.id ?? null;
+    // The next page can wait until what there is to do here has been done.
+    const fresh = tasks.filter((x) => !known.has(x.id) && !(x.kind === 'tale' && x.asks)).at(-1);
+    if (fresh && begun) id = fresh.kind === 'tale' && fresh.d.page ? near() : fresh.id;
     for (const x of tasks) if (!known.has(x.id)) gaveUp.delete(x.id);
-    if (!tasks.some((x) => x.id === id)) id = (tasks.find((x) => x.ready) ?? tasks[0])?.id ?? null;
+    if (!tasks.some((x) => x.id === id)) id = near();
     followed = tasks.find((x) => x.id === id) ?? null;
-    const ids = all.map((x) => x.id), who = state.me?.name ?? '';
+    const ids = [...all.map((x) => x.id), ...tasks.filter((x) => x.kind === 'tale' && x.asks).map((x) => x.id)], who = state.me?.name ?? '';
     if (who !== pinsOf) { pinsOf = who; saved = loadPins(store, who); pinned = []; known = new Set(); since = performance.now(); }
     // The log comes in pieces after joining, and none of that is new: it goes back to where it was.
     if (performance.now() - since < BASELINE_MS) pinned = settlePins(pinned, ids, ids.filter((x) => !known.has(x) && (saved ? saved.includes(x) : pinned.length < MOST_TRACKED)), id).slice(0, MOST_TRACKED);
@@ -85,7 +93,7 @@ export function createTracking(ui: Ui): Tracking {
     begun = true;
   };
   /** The log can have changed without its event having come round to me yet. */
-  const fresh = () => { if (quests !== state.quests || tales !== state.tales || zone !== state.zone) settle(); };
+  const fresh = () => { if (quests !== state.quests || tales !== state.tales || zone !== state.zone || (state.me && level !== state.me.level)) settle(); };
   settle();
   ui.on('local:quests', settle);
   ui.on('local:tales', settle);
@@ -112,7 +120,7 @@ export function createTracking(ui: Ui): Tracking {
     if (!was || !counts(task, best) || (now - was.at > LOOK_MS && Math.hypot(best.x - me.x, best.z - me.z) > SURE_M)) {
       best = undefined;
       let bd = Infinity;
-      for (const e of state.entities.values()) { if (!counts(task, e)) continue; const d = e.hostile ? preyDistance(e, me, state.entities.values()) : Math.hypot(e.x - me.x, e.z - me.z); if (d < bd) { bd = d; best = e; } }
+      for (const e of state.entities.values()) { if (!counts(task, e) || (e.hostile && e.level >= me.level + TOO_STRONG)) continue; const d = e.hostile ? preyDistance(e, me, state.entities.values()) : Math.hypot(e.x - me.x, e.z - me.z); if (d < bd) { bd = d; best = e; } }
       if (best) prey.set(task.id, { id: best.id, at: now });
     }
     if (!best) { prey.delete(task.id); return goal; }

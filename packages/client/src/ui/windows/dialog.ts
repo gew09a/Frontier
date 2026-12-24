@@ -27,7 +27,7 @@ export function isOver(ui: Ui, npc: number): boolean {
 }
 
 /** Icon in the "mk" family for the state of a quest. '' for none. */
-export const STATUS_MARK: Readonly<Record<string, string>> = { available: 'offer', ready: 'ready', active: 'active', cooldown: '', resting: '', level: '', full: 'offer' };
+export const STATUS_MARK: Readonly<Record<string, string>> = { available: 'offer', ready: 'ready', active: 'active', cooldown: '', past: '', resting: '', level: '', full: 'offer' };
 
 export interface ListRow { el: HTMLButtonElement; mark: HTMLElement; name: Writer<string>; note: Writer<string> }
 /**

@@ -28,7 +28,7 @@ describe('Briarvale is saved', () => {
     await until('it to be stored', async () => (await rows(hero)).length === 1);
     stand('hobb');
     b.send({ t: 'quest', action: 'turnin', questId: 'tale:welcome' });
-    b.send({ t: 'quest', action: 'accept', questId: 'tale:farm' });
+    b.send({ t: 'quest', action: 'accept', questId: 'tale:lesson' });
     b.send({ t: 'dev', cmd: { k: 'tale', id: 'tale:boars', state: 'active' } });
     await b.waitFor('the next ones', () => p.tales.active.some((t) => t.id === 'tale:boars'));
     p.tales = { ...p.tales, active: p.tales.active.map((t) => (t.id === 'tale:boars' ? { ...t, parts: [5] } : t)) };
