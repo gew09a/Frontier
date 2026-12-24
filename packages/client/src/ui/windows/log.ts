@@ -57,7 +57,7 @@ export function createLogWindow(ui: Ui, tracking: Tracking, openMap: () => void)
     div('log__from', scroll, `${from}  ·  Level ${levelOfTask(t)}`);
     const story = div('offers__story', scroll);
     if (t.kind === 'tale') {
-      for (const x of [...paragraphs(t.d.text), ...(t.d.calls ? [t.d.calls] : [])]) div('', story, x);
+      for (const x of [...paragraphs(t.d.text), ...paragraphs(t.d.calls ?? '')]) div('', story, x);
       if (t.ready && !isErrand(t.d)) {
         const row = div('offers__goal is-done', div('talk__goals', scroll)), who = PEOPLE[enderOf(t.d, c)];
         div(`offers__icon ${iconClass('mk', 'ready')}`, row);

@@ -57,7 +57,7 @@ export function caps(seed: number, n: number, h: number, w: number, cap: Paint['
 /** The same sorts of real blades and leaves, wherever there is one. The rest stays a card: thorns, glowing caps, embers. `far`: for the crop that begins twenty paces off, a third of the price. */
 function leafy(id: CoverId, bloom: string, far: boolean): Prop | null {
   switch (id) {
-    case 'lawn': return far ? sward(11, 8, 0.40, 0.022, 0.38, 0.55, 5) : sward(3, 7, 0.32, 0.015, 0.25, 0.5, 3);
+    case 'lawn': return far ? sward(11, 7, 0.41, 0.026, 0.38, 0.55, 5) : sward(3, 7, 0.32, 0.015, 0.25, 0.5, 3);
     case 'grass': return sward(3, 8, 0.44, 0.021, 0.34, 0.55, 5);
     case 'turfgrass': return sward(5, 8, 0.25, 0.018, 0.32, 0.5, 5);
     case 'tallgrass': return far ? rank(9, 0.66, '#fff2cc', 1.2, 5, 4) : rank(9, 0.66);
