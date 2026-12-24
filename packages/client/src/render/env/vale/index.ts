@@ -152,7 +152,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
         puffs.assign(batch.items, x, z);
       }
       // Inside the walls almost every tuft would fall on a street: do not submit them.
-      foliage.update(x, z, 0.4 + 0.6 * Math.max(0, Math.min(1, (dist(TOWN.x - x, TOWN.z - z) - 14) / 26)));
+      foliage.update(x, z, 0.4 + 0.6 * Math.max(0, Math.min(1, (dist(TOWN.x - x, TOWN.z - z) - 14) / 26)), camera);
       puffs.update();
       // By night smoke is grey against the stars, not a white flag.
       (puffs.mesh.material as THREE.MeshLambertMaterial).color.setScalar(1 - 0.62 * hours.night);

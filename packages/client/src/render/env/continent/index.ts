@@ -134,7 +134,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       // From a griffon nobody sees a rabbit.
       smalls.mesh.visible = low > 0;
       if (low > 0) smalls.update(dt, timeSec, focus.x, focus.z);
-      cover.update(eye.x, eye.z, low * fine.cover, fine.green);
+      cover.update(eye.x, eye.z, low * fine.cover, fine.green, camera ?? null);
       if (Math.hypot(focus.x - stood.x, focus.z - stood.z) > LEAP_M) { coming = self.settle(focus.clone(), eye.clone(), ROUND_M); arrived = 0; }
       stood.copy(focus);
       if (!coming) work(performance.now() + SLICE_MS, false);
