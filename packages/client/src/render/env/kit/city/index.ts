@@ -38,6 +38,7 @@ const HOME: Readonly<Record<CityStructureKind | 'footing' | MarkId, KitEntry>> =
 const MUD: Readonly<Partial<Record<Styled, KitEntry>>> = {
   cottage: many(3, mud.mudCottage), longhouse: many(3, mud.mudLonghouse), townhouse: many(3, mud.mudTownhouse), fine_house: many(3, mud.mudFine), inn: one(mud.mudInn), storehouse: one(mud.mudStore), smithy: one(mud.mudSmithy, smoke(2.2, 7, -1.4, 0.6, 0.8)), chapel: one(mud.mudChapel),
   armory: one(mud.mudHall), guildhall: one(mud.mudGuildhall), watch_house: one(mud.mudWatch), warehouse: one(mud.mudDepot), harbour_house: one(mud.mudHarbour), stables: one(mud.mudStables),
+  townhouse_open: many(3, mud.mudOpen.townhouse), inn_open: one(mud.mudOpen.inn), store_open: one(mud.mudOpen.store), smithy_open: one(mud.mudOpen.smithy, smoke(1.7, 7, -1.2, 0.6, 0.8)), armory_open: one(mud.mudOpen.armory), storehouse_open: one(mud.mudOpen.storehouse), guildhall_open: many(2, mud.mudOpen.guildhall), lodge_open: one(mud.mudOpen.lodge),
 };
 const FELT: Readonly<Partial<Record<Styled, KitEntry>>> = { cottage: many(3, mud.yurt, () => smoke(0.2, 3.9, 0, 0.35, 0.3)) };
 
