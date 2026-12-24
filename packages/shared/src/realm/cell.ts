@@ -1,4 +1,5 @@
 import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
+import { growthDef } from '../continent/growth.ts';
 import { cellScatter, contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
 import { ENEMIES } from '../data/enemies.ts';
 import { findsNear } from '../finds/defs.ts';
@@ -13,7 +14,7 @@ import { dry, fits, landKey, surveyOf, type Spot } from './ground.ts';
 import type { Door } from './hubs.ts';
 import { grazes, openIn } from './open.ts';
 import { farthest, reachIn } from './outline.ts';
-import { cellKey, cellOf, planOf, type Clearing, type Place, type PlacedThing, type RealmSpawn, type RegionPlan, type SafeSpot } from './plan.ts';
+import { cellKey, cellOf, planOf, type Clearing, type Place, type PlacedThing, type Planted, type RealmSpawn, type RegionPlan, type SafeSpot } from './plan.ts';
 
 /**
  * One square of 64 metres, and all that content has put into it. This is the only door for whoever builds the
@@ -22,6 +23,8 @@ import { cellKey, cellOf, planOf, type Clearing, type Place, type PlacedThing, t
 export interface RealmCell {
   cx: number; cz: number;
   structures: readonly Structure[];
+  /** Trees people have put here. They are in `scatter` as well. */
+  planted: readonly Planted[];
   /** The trees and rocks of the land, without those that would stand in somebody's kitchen. */
   scatter: readonly ScatterProp[];
   people: readonly PersonId[];
@@ -32,7 +35,7 @@ export interface RealmCell {
   safe: readonly SafeSpot[];
 }
 
-const empty = () => ({ structures: [] as Structure[], people: [] as PersonId[], villagers: [] as Spot[], guards: [] as Door[], chests: [] as Door[], things: [] as PlacedThing[], spawns: [] as RealmSpawn[], safe: [] as SafeSpot[] });
+const empty = () => ({ structures: [] as Structure[], people: [] as PersonId[], villagers: [] as Spot[], guards: [] as Door[], chests: [] as Door[], things: [] as PlacedThing[], spawns: [] as RealmSpawn[], safe: [] as SafeSpot[], planted: [] as Planted[] });
 interface Bins { cells: Map<number, ReturnType<typeof empty>>; clearings: Map<number, Clearing[]> }
 const bins = new WeakMap<RegionPlan, Bins>();
 function sorted(plan: RegionPlan): Bins {
@@ -48,6 +51,7 @@ function sorted(plan: RegionPlan): Bins {
   for (const p of plan.things) into(p).things.push(p);
   for (const p of plan.spawns) into(p).spawns.push(p);
   for (const p of plan.safe) into(p).safe.push(p);
+  for (const p of plan.planted) into(p).planted.push(p);
   // A clearing counts in every cell it reaches into.
   for (const c of plan.clearings) for (let x = cellOf(c.x - c.r - 2); x <= cellOf(c.x + c.r + 2); x++) for (let z = cellOf(c.z - c.r - 2); z <= cellOf(c.z + c.r + 2); z++) { const k = cellKey(x, z), l = clearings.get(k); if (l) l.push(c); else clearings.set(k, [c]); }
   const out = { cells, clearings };
@@ -83,6 +87,8 @@ function outside(cx: number, cz: number, list: readonly RealmSpawn[]): readonly 
   return walls.length === 0 ? list : list.map((s) => { const p = outOf(walls, s, 0.6); return p.x === s.x && p.z === s.z ? s : { ...s, ...p }; });
 }
 
+const asTree = ({ kind, x, z, s, seed }: Planted): ScatterProp => { const d = growthDef(kind); return { kind, x, z, r: d.r * s, h: d.h * s, s, yaw: (seed / 4096) * Math.PI * 2, seed }; };
+
 const cache = new Map<number, RealmCell>();
 let cachedFor: readonly Site[] | null = null;
 /** Enough for thirty people in thirty different corners. */
@@ -103,7 +109,7 @@ export function realmCell(cx: number, cz: number): RealmCell {
   const cell: RealmCell = { cx, cz, ...c,
     // Only the server asks who lives here.
     get spawns() { return everybody ??= outside(cx, cz, [...settledIn(cx, cz), ...openIn(cx, cz, cachedFor)]); },
-    get scatter() { if (!trees) { trees = cellScatter(cx, cz); if (near.length > 0) trees = trees.filter((t) => !near.some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (n.r + t.r) ** 2)); } return trees; } };
+    get scatter() { if (!trees) { trees = cellScatter(cx, cz); if (near.length > 0) trees = trees.filter((t) => !near.some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (n.r + t.r) ** 2)); if (c.planted.length > 0) trees = [...trees, ...c.planted.map(asTree)]; } return trees; } };
   if (cache.size >= KEEP) cache.delete(cache.keys().next().value!);
   cache.set(key, cell);
   return cell;

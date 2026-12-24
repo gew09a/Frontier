@@ -1,5 +1,5 @@
 import type { BiomeId, RegionId } from '../continent/api.ts';
-import type { StructureKind } from '../frontier/layout.ts';
+import type { ScatterKind, StructureKind } from '../frontier/layout.ts';
 import type { GoodDef } from '../data/goods.ts';
 import type { Rarity } from '../data/items.ts';
 import type { ClassId, EnemyAbilityDef, School } from '../data/types.ts';
@@ -74,6 +74,8 @@ export interface AreaDraft {
   grounds?: readonly GroundWish[];
   /** The one thing it is known for (hearts.ts), near the middle, laid before everything else. */
   heart?: HeartName;
+  /** Trees and stones that make it look like nowhere else: a row along its tracks, and so many of a kind in loose groups, where that kind likes to stand. */
+  growth?: { along?: ScatterKind; about?: readonly (readonly [kind: ScatterKind, n: number, want?: Want])[] };
   /** A picture cut into the turf of a hillside here, to be seen from far away (figures.ts). */
   figure?: 'ewe';
 }

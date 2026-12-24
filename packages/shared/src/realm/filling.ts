@@ -1,7 +1,8 @@
 import type { RegionId } from '../continent/api.ts';
 import { biomeAt, contHeight, contRoadDistance, contRoads, regionAt } from '../continent/index.ts';
 import { ENEMIES, type EnemyId } from '../data/enemies.ts';
-import type { Structure, StructureKind } from '../frontier/layout.ts';
+import { growthDef } from '../continent/growth.ts';
+import type { ScatterKind, Structure, StructureKind } from '../frontier/layout.ts';
 import { FIND_LIST, findsNear } from '../finds/defs.ts';
 import { hashString, mulberry32, type Rng } from '../rng.ts';
 import { holdOn } from '../war/defs.ts';
@@ -11,13 +12,14 @@ import { roomOf } from './camps.ts';
 import type { Piece, Want } from './draft.ts';
 import { dry, fits, surveyOf, unevenness, wants, type Spot } from './ground.ts';
 import { GROUNDS, homesOf, wished, type Ground, type GroundName, type GroundWish } from './grounds.ts';
+import { groundOfFigure, strokesAt } from './figures.ts';
 import { growPlaces } from './grow.ts';
 import { HEARTS, type HeartName } from './hearts.ts';
 import { calmer } from './cell.ts';
 import { grazes } from './open.ts';
 import { lookouts, sees, tallIn } from './landmarks.ts';
 import { edgeAt, heartOf, reachIn, type Outline } from './outline.ts';
-import type { Clearing, Place, RealmSpawn } from './plan.ts';
+import type { Clearing, Place, Planted, RealmSpawn } from './plan.ts';
 import { remainsFor } from './remains.ts';
 import type { PlaceId } from './tale.ts';
 import { evenly } from './ways.ts';
@@ -27,7 +29,7 @@ import { evenly } from './ways.ts';
  * next with what is left of a hedge or a wall beside them, and small remains in between. Then the same, thinner, for the open
  * country. Runs last, and draws its luck from its own names: nothing the author has put somewhere moves for it.
  */
-export interface Site { region: RegionId; book: RegionContent; places: Map<string, Place>; taken: Clearing[]; structures: Structure[]; clearings: Clearing[]; worn: Clearing[]; spawns: RealmSpawn[]; people: readonly Spot[]; complain(text: string): void;
+export interface Site { region: RegionId; book: RegionContent; places: Map<string, Place>; taken: Clearing[]; structures: Structure[]; clearings: Clearing[]; worn: Clearing[]; planted: Planted[]; spawns: RealmSpawn[]; people: readonly Spot[]; complain(text: string): void;
   steady(x: number, z: number): boolean; outOfTown(x: number, z: number, far: number): boolean; freeOfWalls(x: number, z: number, r?: number): boolean;
   stand(who: readonly EnemyId[], at: Spot, level: number, area: PlaceId, rng: Rng, mild: boolean): void; levelIn(area: string, o: readonly [number, number] | undefined, rng: Rng): number;
   build(look: readonly Piece[], at: Spot, rng: Rng, keep: number): void; put(id: string, at: Spot, rng: Rng): void }
@@ -77,6 +79,13 @@ export function fill(o: Site): void {
     o.clearings.push({ x: cm(x), z: cm(z), r: r + 2 });
     room.add({ x, z, r: thin ? 2 : r * 0.8 + 1.4 });
   };
+  /** Puts a tree into the ground if there is room for its trunk and nobody would run into it. */
+  const plant = (kind: ScatterKind, x: number, z: number, s: number, rng: Rng, apart = 1.2): boolean => {
+    const r = growthDef(kind).r * s;
+    if (!dry(x, z) || !steady(x, z) || contRoadDistance(x, z) < r + 1.6 || !room.free(x, z, r + apart) || !outOfTown(x, z, 3) || holdOn(x, z, 16)) return false;
+    o.planted.push({ kind, x: cm(x), z: cm(z), s: hundredth(s), seed: Math.floor(rng() * 4096) }); room.add({ x, z, r: r + 0.6 });
+    return true;
+  };
   const tread = (x: number, z: number, r: number): void => { o.worn.push({ x: cm(x), z: cm(z), r: cm(r) }); };
 
   /** Pieces of road outside of towns that are `good`, four metres from point to point. */
@@ -86,6 +95,15 @@ export function fill(o: Site): void {
     if (run.length > 12) runs.push(run);
     return runs;
   });
+
+  // A picture in the turf: nothing is put on it and nothing grows on it, and its lines are mown.
+  for (const [name, a] of Object.entries(book.draft.areas)) {
+    const at = a.figure && places.get(`${region}:${name}`)?.outline;
+    if (!at) continue;
+    const box = groundOfFigure(a.figure!, at);
+    for (let x = -box.hx + 8; x <= box.hx - 8; x += 14) for (let z = -box.hz + 8; z <= box.hz - 8; z += 14) { room.add({ x: box.x + x, z: box.z + z, r: 10 }); o.clearings.push({ x: cm(box.x + x), z: cm(box.z + z), r: 11 }); }
+    for (const s of strokesAt(a.figure!, at)) for (const q of evenly(s, 1.6)) o.worn.push({ x: cm(q.x), z: cm(q.z), r: 1.2 });
+  }
 
   /** A ground stands where the most of it can: what cannot stand there is left out. With more than a third left out it is hardly a ground, but better than nothing on a steep slope. */
   const lay = (id: string, name: GroundName | HeartName, no: number, roads: readonly Spot[][], others: readonly Spot[], somewhere: (rng: Rng) => Spot, area: string | null): Laid | null => {
@@ -127,6 +145,7 @@ export function fill(o: Site): void {
     const at = frame;
     for (const q of best) raise(q.kind, q.x, q.z, q.yaw, q.s, q.r, rng);
     if (!onRoad) for (const [x, z, r] of g.worn ?? []) { const p = at(x, z); if (dry(p.x, p.z)) tread(p.x, p.z, r); }
+    for (const [kind, x, z, s] of g.trees?.(rng) ?? []) { const p = at(x, z); plant(kind, p.x, p.z, s, rng, 0.5); }
     // Whoever lives off the place now is found in the yard, not behind the hill.
     const packs = area ? places.get(area)!.row.packs : [], luck = packs.reduce((n, k) => n + k.share, 0);
     for (const [right, before] of g.crew ?? []) {
@@ -141,7 +160,7 @@ export function fill(o: Site): void {
   };
 
   /** A track from a to b, not quite straight, and beside it what has not been burnt. False if there is no way. */
-  const track = (a: Spot, b: Spot, edge: StructureKind, rng: Rng): boolean => {
+  const track = (a: Spot, b: Spot, edge: StructureKind, rng: Rng, tree?: ScatterKind): boolean => {
     const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(2, Math.round(l / 5)), first = (rng() < 0.5 ? 1 : -1) * (0.05 + rng() * 0.09);
     for (const sag of [first, -first, first * 2.6, -first * 2.6]) {
       const way = Array.from({ length: n + 1 }, (_, i): Spot => { const t = i / n, out = Math.sin(t * Math.PI) * sag * l + Math.sin(t * Math.PI * 3) * l * 0.018; return { x: a.x + (b.x - a.x) * t - ((b.z - a.z) / l) * out, z: a.z + (b.z - a.z) * t + ((b.x - a.x) / l) * out }; });
@@ -160,12 +179,14 @@ export function fill(o: Site): void {
         }
       }
       for (const q of way) room.add({ ...q, r: TRACK + 0.3 });
+      // A tree every fifteen paces, now on the one side and now on the other.
+      if (tree) for (let k = 2; k < n - 1; k += 3) { const p = way[k]!, q = way[k + 1]!, m = Math.hypot(q.x - p.x, q.z - p.z) || 1, off = (k % 2 ? 1 : -1) * (TRACK + 3.4 + rng()); plant(tree, p.x - ((q.z - p.z) / m) * off, p.z + ((q.x - p.x) / m) * off, 0.85 + rng() * 0.35, rng, 0.3); }
       return true;
     }
     return false;
   };
   /** Everything in a place hangs together: from the road to the nearest, from there to the next. */
-  const join = (id: string, all: Laid[], roads: readonly Spot[][], far: number): void => {
+  const join = (id: string, all: Laid[], roads: readonly Spot[][], far: number, tree?: ScatterKind): void => {
     const rng = mulberry32(hashString(`${id} tracks`)), way = roads.flat(), tried = new Set<string>();
     if (!way.length && all.length && !all.some((g) => g.done)) all[0]!.done = true;
     for (let round = 0; round < all.length * 3; round++) {
@@ -179,7 +200,7 @@ export function fill(o: Site): void {
       const { g, a, b } = best as { g: Laid; a: Spot; b: Spot; d: number };
       tried.add(`${a.x} ${a.z} ${b.x} ${b.z}`);
       const kind = EDGE[g.name], edge: StructureKind = kind === 'hedge' ? homes.hedge : kind === 'wall' ? homes.wall : 'fence';
-      if ((best as { d: number }).d < 9 || track(b, a, edge, rng)) g.done = true;
+      if ((best as { d: number }).d < 9 || track(b, a, edge, rng, tree)) g.done = true;
     }
   };
 
@@ -191,7 +212,16 @@ export function fill(o: Site): void {
     if (draft?.heart) { const g = lay(id, draft.heart, 0, roads, others, (rng) => within(heartOf(wide), rng, 0.62), id); if (g) { laid.push(g); others.push(g); } else o.complain(`${id}: no room for its heart, ${draft.heart}`); }
     wishes.forEach((name, i) => { const g = lay(id, name, wishes.slice(0, i).filter((w) => w === name).length, roads, others, (rng) => within(wide, rng, 0.88), id); if (g) { laid.push(g); others.push(g); } });
     if (laid.length < (wishes.length + (draft?.heart ? 1 : 0)) * 0.7) o.complain(`${id}: room for ${laid.length} of ${wishes.length} grounds`);
-    join(id, laid, roads, 300);
+    join(id, laid, roads, 300, draft?.growth?.along);
+    // In groups of three to six, where the kind likes to stand: one tree by itself is a tree, five are a place.
+    for (const [kind, n, want] of draft?.growth?.about ?? []) {
+      const rng = mulberry32(hashString(`${id} trees ${kind}`));
+      for (let left = n, tries = 0; left > 0 && tries < n * 6; tries++) {
+        const at = within(wide, rng, 0.94);
+        if (want && fits(want, at.x, at.z) < 0.35) continue;
+        for (let k = 3 + Math.floor(rng() * 4); k > 0 && left > 0; k--) { const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * 13; if (plant(kind, at.x + Math.sin(a) * d, at.z + Math.cos(a) * d, 0.8 + rng() * 0.45, rng, 2)) left--; }
+      }
+    }
     // What stands about between them, each by itself.
     const camps = book.camps.reduce((n, c) => n + (c.area === id ? c.n ?? 1 : 0), 0), more = Math.min(40, Math.round(groundOf(wide) / SCENE_M2)) - camps - laid.length * 2;
     for (let i = 0; i < more; i++) {

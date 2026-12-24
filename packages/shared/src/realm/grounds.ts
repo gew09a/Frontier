@@ -1,5 +1,5 @@
 import type { RegionId } from '../continent/api.ts';
-import type { StructureKind } from '../frontier/layout.ts';
+import type { ScatterKind, StructureKind } from '../frontier/layout.ts';
 import type { Rng } from '../rng.ts';
 import { sizeOf } from './boxes.ts';
 import type { Piece, Want } from './draft.ts';
@@ -17,6 +17,8 @@ export interface Ground {
   crew?: readonly (readonly [number, number])[];
   /** Beaten earth, and where a track comes in. Along a road the road is enough. */
   worn?: readonly (readonly [x: number, z: number, r: number])[]; gates?: readonly (readonly [number, number])[];
+  /** Planted there by somebody: kind, place, size. What does not find room is left out. */
+  trees?(r: Rng): readonly (readonly [kind: ScatterKind, x: number, z: number, s: number])[];
   pieces(r: Rng, h: Homes): readonly Piece[];
 }
 /** What people build with in a country. */

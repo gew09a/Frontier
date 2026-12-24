@@ -1,5 +1,6 @@
-import { BOOKS, cellKey, cellOf, contHeight, planOf, type RegionPlan, type Structure, type StructureKind } from '@frontier/shared';
+import { BOOKS, cellKey, cellOf, contHeight, figuresOnLand, planOf, type RegionPlan, type Structure, type StructureKind } from '@frontier/shared';
 import { structureFeed, type Built } from './feed.ts';
+import { FIGURE_MOST, landUniforms } from './ground.ts';
 import type { Yard } from './ways.ts';
 
 /**
@@ -47,6 +48,13 @@ export function showRealm(): () => void {
     for (const s of p.structures) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k); if (l) l.push(s); else cells.set(k, [s]); }
     yards.push(...yardsOf(p));
   }
+  // One picture so far. Should there be two, the nearer one has to be chosen while one travels.
+  const [picture] = figuresOnLand();
+  if (picture) {
+    const { box, strokes } = picture; let n = 0;
+    for (const s of strokes) for (let i = 1; i < s.length && n < FIGURE_MOST; i++) landUniforms.uFigure.value[n++]!.set(s[i - 1]!.x, s[i - 1]!.z, s[i]!.x, s[i]!.z);
+    landUniforms.uFigureN.value = n; landUniforms.uFigureBox.value.set(box.x, box.z, box.hx, box.hz);
+  }
   structureFeed.add({ id: 'realm', structures: (cx, cz) => { const k = cellKey(cx, cz); let l = ready.get(k); if (!l) ready.set(k, l = cells.get(k)?.flatMap(tall) ?? none); return l; }, yards: () => yards });
-  return () => { structureFeed.remove('realm'); };
+  return () => { structureFeed.remove('realm'); landUniforms.uFigureN.value = 0; };
 }
