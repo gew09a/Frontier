@@ -12,7 +12,7 @@ const mark = (id: string, x: number, z: number, low: number, top: number, wide =
 export const LANDMARKS: readonly Landmark[] = [
   mark('thornkeep', -34, -268, 4, 34, 36), mark('the mill', -112, 178, 9, 19, 7), mark('northwatch', -1, -88, 8, 17), mark('the straw king', -85, 209, 5, 9), mark('the drowned spire', 224, 20, 8, 21), mark('lord candle', -153, 101, 5, 10), mark('redsash tower', 106, -194, 8, 18), mark('the mourner', 234, -180, 5, 11),
   mark('the lookout\'s beacon', 205.5, -83, 9, 17), mark('the old oak', 152, 238, 30, 60, 9), mark('the lake', 222, 52, 0, 1, 16), mark('stillmere\'s chapel', 158, 25, 5, 10), mark('the shore light', 265.4, 115, 6, 12), mark('the quarry cranes', -190, 66, 5, 10),
-  mark('the tithe post', -76, -62, 6, 10), mark('larkwell\'s tower', -23, 146, 8, 16), mark('larkwell\'s chapel', 24, 143, 6, 10), mark('the paymaster\'s hall', 120, -263, 7, 13),
+  mark('the tithe post', -76, -62, 6, 10), mark('larkwell\'s tower', -23, 146, 8, 16), mark('larkwell\'s chapel', 24, 143, 6, 10), mark('the paymaster\'s hall', 120, -263, 7, 13), mark('the distaff', -161, -207, 16, 34, 6),
 ];
 /** How high somebody's eyes are, with the camera behind them. */
 const EYE = 3.1;

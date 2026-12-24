@@ -86,8 +86,10 @@ const study: Room = {
   walls: Array.from({ length: 30 }, (_, i) => (i / 30) * Math.PI * 2).filter((a) => Math.cos(a - MAGE.door) < Math.cos(0.36)).map((a): Slab => [MAGE.x + Math.sin(a) * (MAGE.r - 0.08), MAGE.z + Math.cos(a) * (MAGE.r - 0.08), 0.22, 0.22, MAGE.up + 2.6]),
   things: [[0.2, 0.15, 0.42, 0.42, MAGE.up + 1.2], [1.75, -1.1, 0.75, 0.42, MAGE.up + 0.9], [-1.5, -0.9, 0.4, 0.75, MAGE.up + 2.2]],
 };
+/** No roof, no floor, and the wind goes through: but it still has a door, and a corner where the bed was. */
+const bones = (v: number): Room => { const m = v === 1 ? -1 : 1; return { floor: [[-2.55, 2.55, -2.15, 2.2]], door: [-0.35, 1.9], top: 40, walls: [[0, -2.45, 3.05, 0.22], [-2.85, 0, 0.22, 2.45], [2.85, 0, 0.22, 2.45], [-2.23, 2.45, 0.72, 0.22], [1.75, 2.45, 1.15, 0.22]], things: [[0.1, 0.1, 0.3, 0.25, 0.6], [m * 2.1, -2.1, 0.62, 0.45, 7]] }; };
 const ROOMS: Partial<Record<StructureKind, readonly Room[]>> = {
-  townhouse: [town(-0.95, 1.4), town(1.1, 1.4), town(-0.95, 1.4)], fine_house: [town(-0.95, 1.55), town(1.05, 1.55), town(-0.95, 1.55)], smithy: [forge], store: [shop], armory: [armoury], guildhall: [guild], storehouse: [stored], warehouse: [depot], stables: [stalls], watch_house: [watch], harbour_house: [harbour], mage_tower: [study],
+  townhouse: [town(-0.95, 1.4), town(1.1, 1.4), town(-0.95, 1.4)], fine_house: [town(-0.95, 1.55), town(1.05, 1.55), town(-0.95, 1.55)], smithy: [forge], store: [shop], armory: [armoury], guildhall: [guild], storehouse: [stored], warehouse: [depot], stables: [stalls], watch_house: [watch], harbour_house: [harbour], mage_tower: [study], burnt_frame: [bones(0), bones(1), bones(2)],
   cottage: [cottage(0), cottage(1), cottage(2)], barn: [barn], inn: [inn], windmill: [mill], keep: [hall], lodge: [lodge], crypt: [crypt], chapel: [chapel], broken_tower: [red], longhouse: [long(0), long(1)] };
 
 /** The room in a house, if it has one. A house that was stretched has none: its walls would be somewhere else than its colliders. */
