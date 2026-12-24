@@ -2165,25 +2165,25 @@ var area = (id, name, x, z, r, levels, blurb) => ({ id, name, x, z, r, levels, b
 var AREAS = {
   larkwell: area("larkwell", "Larkwell", 0, 120, 58, null, "A walled town holding out. Trainers, merchants, an inn, and fresh graves by the gate."),
   goldmeadow: area("goldmeadow", "Goldmeadow Farms", -152, 186, 92, [1, 2], "The last wheat in the vale, a mill, and a lane of cottages. Boars have been at the graves behind the barn."),
-  southwood: area("southwood", "The Southwood", 148, 232, 94, [1, 3], "Old oaks and no birdsong, and one tree older than the vale. Wolves hunt under them, bears further in."),
-  stillmere: area("stillmere", "Stillmere", 204, 54, 72, [3, 4], "A fishing village with its feet in a cold lake, and an empty dock. Boglings sit along the shore at dusk."),
-  crossways: area("crossways", "The Old North Road", 2, -4, 66, [2, 3], "There was a village here until the spring. Burnt houses on both sides, and wolves that have learned to wait."),
-  candlepit: area("candlepit", "Candlepit Quarry", -220, 42, 80, [3, 5], "Forty men went down. There are lights in the tunnels, and they aren't miners."),
-  webwood: area("webwood", "The Webwood", -184, -122, 96, [4, 6], "Dark pines strung with silk, things hanging in it, and four houses that nobody lives in any more."),
+  southwood: area("southwood", "The Southwood", 148, 232, 94, [4, 5], "Old oaks and no birdsong, and one tree older than the vale. Wolves hunt under them, bears further in."),
+  stillmere: area("stillmere", "Stillmere", 204, 54, 72, [5, 6], "A fishing village with its feet in a cold lake, and an empty dock. Boglings sit along the shore at dusk."),
+  crossways: area("crossways", "The Old North Road", 2, -4, 66, [6, 6], "There was a village here until the spring. Burnt houses on both sides, and wolves that have learned to wait."),
+  candlepit: area("candlepit", "Candlepit Quarry", -220, 42, 80, [6, 7], "Forty men went down. There are lights in the tunnels, and they aren't miners."),
+  webwood: area("webwood", "The Webwood", -184, -122, 96, [7, 8], "Dark pines strung with silk, things hanging in it, and four houses that nobody lives in any more."),
   northwatch: area("northwatch", "Northwatch Camp", 14, -98, 40, null, "What's left of the town watch holds the road here."),
-  redsash: area("redsash", "Redsash Hold", 94, -174, 78, [5, 7], "Deserters in an old border fort, wearing what they took from the dead."),
-  barrowfield: area("barrowfield", "The Barrowfield", 234, -178, 88, [6, 7], "The dead of three wars. Somebody is calling the roll."),
-  thornkeep: area("thornkeep", "Thornkeep", -34, -246, 76, [7, 8], "A ruined castle. Its last lord never left his chair."),
+  redsash: area("redsash", "Redsash Hold", 94, -174, 78, [8, 9], "Deserters in an old border fort, wearing what they took from the dead."),
+  barrowfield: area("barrowfield", "The Barrowfield", 234, -178, 88, [9, 10], "The dead of three wars. Somebody is calling the roll."),
+  thornkeep: area("thornkeep", "Thornkeep", -34, -246, 76, [9, 10], "A ruined castle. Its last lord never left his chair."),
   dawnroad: area("dawnroad", "The Dawnhold Road", 282, 140, 38, null, "The last inn, and east out of the vale, to Dawnhold and the burning frontier."),
-  sowhollow: area("sowhollow", "Sowhollow", -238, 260, 58, [1, 2], "A burnt farm in low ground, brambles, and a great deal of snoring. Something has been buried here, and it was not the sows."),
-  orchard: area("orchard", "Cobb's Orchard", -12, 258, 64, [1, 2], "Rows of apple trees, and five old ones, each with a name on it, and a widow who talks to them."),
-  hives: area("hives", "Fell's Hives", -258, 146, 46, [2, 3], "Straw hives on sunny terraces. Keep your voice down. They have had news."),
-  smoulder: area("smoulder", "The Smoulder", 238, 196, 48, [2, 3], "Smoke that keeps low, from a fire nobody will own to."),
-  farshore: area("farshore", "The Far Shore", 276, 72, 34, [3, 4], "A strip of shingle under the cliffs. The ferry stopped here, and so did the ferrywoman."),
-  tithepost: area("tithepost", "The Tithe Post", -96, -52, 58, [4, 5], "White handprints on grey cloth. They weigh what comes in, and write down who carried it."),
-  lookout: area("lookout", "The Lookout", 196, -90, 54, [4, 5], "From up here one sees both roads, the lake, and who is on them. Somebody is being paid to."),
-  highfold: area("highfold", "Highfold", -212, -254, 58, [5, 6], "A sheepfold with no sheep in it. Somebody has swept the hearth, and hung things in the walls."),
-  wagonroad: area("wagonroad", "The Paymaster's Camp", 150, -258, 56, [6, 7], "Where the wagons stop on their way over the rim. There are cages, and a man with a cash box.")
+  sowhollow: area("sowhollow", "Sowhollow", -238, 260, 58, [2, 3], "A burnt farm in low ground, brambles, and a great deal of snoring. Something has been buried here, and it was not the sows."),
+  orchard: area("orchard", "Cobb's Orchard", -12, 258, 64, [3, 3], "Rows of apple trees, and five old ones, each with a name on it, and a widow who talks to them."),
+  hives: area("hives", "Fell's Hives", -258, 146, 46, [3, 3], "Straw hives on sunny terraces. Keep your voice down. They have had news."),
+  smoulder: area("smoulder", "The Smoulder", 238, 196, 48, [4, 4], "Smoke that keeps low, from a fire nobody will own to."),
+  farshore: area("farshore", "The Far Shore", 276, 72, 34, [5, 5], "A strip of shingle under the cliffs. The ferry stopped here, and so did the ferrywoman."),
+  tithepost: area("tithepost", "The Tithe Post", -96, -52, 58, [6, 7], "White handprints on grey cloth. They weigh what comes in, and write down who carried it."),
+  lookout: area("lookout", "The Lookout", 196, -90, 54, [8, 8], "From up here one sees both roads, the lake, and who is on them. Somebody is being paid to."),
+  highfold: area("highfold", "Highfold", -212, -254, 58, [8, 8], "A sheepfold with no sheep in it. Somebody has swept the hearth, and hung things in the walls."),
+  wagonroad: area("wagonroad", "The Paymaster's Camp", 150, -258, 56, [9, 9], "Where the wagons stop on their way over the rim. There are cages, and a man with a cash box.")
 };
 var AREA_IDS = Object.keys(AREAS);
 function beyond(outline, x, z) {
@@ -3132,6 +3132,7 @@ var AFTERWARDS = {
   ambrose: [{ tale: "tale:wax", lines: ["I've told them all about you. They'd like to know if you've anybody at home."] }],
   bet: [{ tale: "tale:roll", lines: ["He's dead, then. He's round the back, splitting logs. I made him a cake. I don't know what for. It felt like you ought to have a cake.", "A loaf came. No note. I cried all over it, and then we ate it with salt already in."] }],
   moll: [{ tale: "tale:lamps", lines: ["I could go round. It's only an hour, by the reeds. I've thought about it. Then who'd do the lamp?"] }],
+  pip: [{ tale: "tale:book", lines: ["I've got a page. There's nothing on it yet. I go and look most days, in case."] }],
   pym: [{ tale: "tale:assessor", lines: ["Ah. The sergeant's friend. You are number two hundred and fifteen. I put you in myself. I gave you a very good seven."] }, { tale: "tale:receipts", lines: ["There has been an irregularity at the Pay Office. There will be another Paymaster by the first of the month, there always is. I do hope that they send his pens on. One gets so attached."] }],
   luddock: [{ tale: "tale:levy", lines: ["Corporal's got me up here days, keeping the fire in. If there's anybody else come up short on the count, they'll want something to walk towards.", "I made a barrel. It's not a good barrel. I've not made one in three years. I sat and looked at it all evening."] }]
 };
@@ -3155,14 +3156,14 @@ var VALE_RESPAWNS = [
   { x: -4, z: 253, yaw: 0, from: 1 },
   { x: 288, z: 141, yaw: -EAST, from: 1 },
   { x: -254, z: 141, yaw: 2, from: 3 },
-  { x: 239, z: 193, yaw: 2, from: 3 },
-  { x: 170, z: 71, yaw: 1.2, from: 3 },
-  { x: 272, z: 104, yaw: -EAST, from: 3 },
-  { x: -173, z: 58, yaw: -1.6, from: 3 },
-  { x: AREAS.northwatch.x - 2.4, z: AREAS.northwatch.z + 6, yaw: NORTH, from: 4 },
-  { x: -178, z: -52.5, yaw: NORTH, from: 4 },
-  { x: -203, z: -252, yaw: 0.6, from: 5 },
-  { x: 193, z: -149, yaw: 1.8, from: 6 }
+  { x: 239, z: 193, yaw: 2, from: 4 },
+  { x: 170, z: 71, yaw: 1.2, from: 4 },
+  { x: 272, z: 104, yaw: -EAST, from: 4 },
+  { x: -173, z: 58, yaw: -1.6, from: 5 },
+  { x: AREAS.northwatch.x - 2.4, z: AREAS.northwatch.z + 6, yaw: NORTH, from: 6 },
+  { x: -178, z: -52.5, yaw: NORTH, from: 6 },
+  { x: -203, z: -252, yaw: 0.6, from: 7 },
+  { x: 193, z: -149, yaw: 1.8, from: 8 }
 ];
 var AT_HOME = ["odo", "marta", "jory", "dunn", "elsbeth", "dilys", "ambrose", "bet", "cassian", "luddock", "tamsin", "vane", "bram"];
 var SOLD = { weapons: "weapons", armor: "armor", general: "general", herbs: "herbs", fish: "fish", inn: "inn" };
@@ -39047,20 +39048,26 @@ var slope = (x, z) => keepDistance(x, z) > 7;
 var PEACE = 19;
 var peaceful = (x, z) => Math.hypot(x - TOWN.x, z - TOWN.z) > TOWN.safe + 11 && townDistance(x, z) > 16 && Math.hypot(x - AREAS.northwatch.x, z - AREAS.northwatch.z) > NORTHWATCH_SAFE + 13 && VALE_PERSON_IDS.every((id) => Math.hypot(x - VALE_PEOPLE[id].x, z - VALE_PEOPLE[id].z) > PEACE) && VALE_RESPAWNS.every((r) => Math.hypot(x - r.x, z - r.z) > PEACE);
 var outside = (id, x, z) => Math.hypot(x - AREAS[id].x, z - AREAS[id].z) - areaEdge(id, Math.atan2(x - AREAS[id].x, z - AREAS[id].z));
-var GENTLE = ["goldmeadow", "sowhollow", "orchard"];
-var GENTLE_M = 34;
-var beyondBeginners = (x, z, level2, n2) => level2 >= 3 && GENTLE.some((id) => outside(id, x, z) < GENTLE_M) || (level2 >= 3 || n2 > 1) && outside("hives", x, z) < 14;
+var GENTLE = ["goldmeadow", "sowhollow", "orchard", "hives"];
+var KEEPS_OFF = [["goldmeadow", 3, 6], ["goldmeadow", 4, 34], ["sowhollow", 4, 34], ["orchard", 4, 34], ["hives", 4, 22]];
+var beyondBeginners = (x, z, level2, n2) => KEEPS_OFF.some(([id, from2, m]) => level2 >= from2 && outside(id, x, z) < m) || n2 > 1 && outside("hives", x, z) < 14 || level2 >= 3 && Math.hypot(x - TOWN.x, z - TOWN.z) < 96;
 function find2(rng2, w, taken2, body, calm2 = true, fits3 = () => true) {
   const a = AREAS[w.area], b2 = VALE_BOUNDS;
-  for (let i = 0; i < 400; i++) {
+  let best = null, room3 = Infinity;
+  for (let i = w.snug ? -3600 : 0; i < 400; i++) {
     const t3 = rng2() * Math.PI * 2, d = Math.sqrt(w.from ** 2 + rng2() * (w.to ** 2 - w.from ** 2)) * (w.only ? 1 : areaEdge(w.area, t3) / a.r), x = a.x + Math.sin(t3) * d, z = a.z + Math.cos(t3) * d;
     if (x < b2.minX + 14 || x > b2.maxX - 14 || z < b2.minZ + 14 || z > b2.maxZ - 14) continue;
     if (brookAt(x, z).d < 4 || (w.only ? !w.only(x, z) : lakeAt(x, z) < 1.12 || quarryDistance(x, z) < QUARRY.rim + 5)) continue;
     if (valeRoadDistance(x, z) < (w.road ?? 5) || calm2 && !peaceful(x, z) || taken2.some((o) => Math.hypot(o.x - x, o.z - z) < Math.max(o.gap, w.gap ?? 15))) continue;
     if (!fits3(x, z) || !collisionOf().free(x, z, body)) continue;
-    return { x, z };
+    if (!w.snug) return { x, z };
+    const next = Math.min(...taken2.map((o) => Math.hypot(o.x - x, o.z - z) - o.gap));
+    if (next < room3) {
+      room3 = next;
+      best = { x, z };
+    }
   }
-  return null;
+  return best;
 }
 var beyondWater = (x, z) => shore(x, z) && (x > 246 || z < 6 && x > 234);
 var byDock = (x, z) => VALE_STRUCTURES.some((q) => (q.kind === "dock" || q.kind === "jetty" || q.kind === "stilt_house") && Math.hypot(q.x - x, q.z - z) < 13);
@@ -39068,84 +39075,89 @@ var hither = (x, z) => {
   const l = lakeAt(x, z);
   return l > 0.93 && l < (z < 8 || z > 100 ? 1.62 : 1.42) && !beyondWater(x, z) && !(z < 6 && x > 234) && x < 247 && !byDock(x, z);
 };
-var strip2 = (x, z) => {
-  const l = lakeAt(x, z);
-  return l > 0.94 && l < 1.3 && x > 236;
-};
 var PACKS = [
+  // Every place has the level at which the bounds lead through it (data/tales.ts): the south from 1 to 5, the west from 6 to 8, the north from 8 to 10.
   // Few on the farm itself. They come from the hollow, and that is where they have to be stopped.
   { area: "goldmeadow", from: 44, to: 84, who: ["boar"], n: 11, level: 1, roam: 5, gap: 18 },
-  { area: "sowhollow", from: 7, to: 55, who: ["boar"], n: 16, level: 1, roam: 5, gap: 13 },
-  { area: "sowhollow", from: 5, to: 58, who: ["boar"], n: 10, level: 2, roam: 4, gap: 13 },
-  { area: "orchard", from: 33, to: 93, who: ["boar"], n: 15, level: 1, roam: 5, gap: 15 },
-  { area: "southwood", from: 0, to: 64, who: ["wolf", "wolf"], n: 9, level: 2, roam: 4, gap: 18 },
-  { area: "southwood", from: 31, to: 102, who: ["wolf"], n: 18, level: 1, roam: 5, gap: 16 },
+  { area: "sowhollow", from: 7, to: 55, who: ["boar"], n: 16, level: 2, roam: 5, gap: 13 },
+  { area: "sowhollow", from: 5, to: 58, who: ["boar"], n: 10, level: 3, roam: 4, gap: 13 },
+  // After the wax, one at a time.
+  { area: "hives", from: 20, to: 64, who: ["burrowkin"], n: 9, level: 3, roam: 4, gap: 15 },
+  { area: "orchard", from: 24, to: 93, who: ["boar"], n: 15, level: 3, roam: 5, gap: 15 },
+  { area: "southwood", from: 0, to: 64, who: ["wolf", "wolf"], n: 6, level: 4, roam: 4, gap: 18 },
+  { area: "southwood", from: 31, to: 102, who: ["wolf"], n: 22, level: 4, roam: 5, gap: 16 },
   // Berries this time of year. Whoever is new here walks past them, and comes back when he has grown.
-  { area: "southwood", from: 24, to: 89, who: ["bear"], n: 5, level: 3, roam: 5, gap: 22, mild: true },
-  { area: "smoulder", from: 25, to: 62, who: ["wolf", "wolf"], n: 6, level: 3, roam: 4, gap: 18 },
-  { area: "smoulder", from: 30, to: 68, who: ["bear"], n: 4, level: 3, roam: 5, gap: 24 },
-  { area: "crossways", from: 11, to: 84, who: ["boar"], n: 5, level: 2, roam: 5, gap: 16 },
-  { area: "crossways", from: 11, to: 84, who: ["road_wolf"], n: 13, level: 2, roam: 5, gap: 15 },
-  { area: "crossways", from: 32, to: 96, who: ["road_wolf", "road_wolf"], n: 6, level: 3, roam: 4, gap: 18, only: (_x, z) => z < 8 },
-  // The callers first: there is a quest that asks for five of them on this side.
+  { area: "southwood", from: 24, to: 89, who: ["bear"], n: 5, level: 4, roam: 5, gap: 22, mild: true },
+  { area: "smoulder", from: 30, to: 68, who: ["bear"], n: 3, level: 4, roam: 5, gap: 24 },
+  { area: "smoulder", from: 25, to: 62, who: ["wolf", "wolf"], n: 3, level: 4, roam: 4, gap: 18 },
+  { area: "smoulder", from: 25, to: 66, who: ["wolf"], n: 6, level: 4, roam: 4, gap: 16 },
+  { area: "crossways", from: 11, to: 84, who: ["boar"], n: 5, level: 6, roam: 5, gap: 16 },
+  { area: "crossways", from: 11, to: 84, who: ["road_wolf"], n: 18, level: 6, roam: 5, gap: 15 },
+  { area: "crossways", from: 32, to: 96, who: ["road_wolf", "road_wolf"], n: 3, level: 6, roam: 4, gap: 18, only: (_x, z) => z < 8 },
   // The hamlet has the shore between its docks, so they have what is left of it on either side: first those Hesk wants silenced.
-  { area: "stillmere", from: 21, to: 100, who: ["bogling_caller"], n: 5, level: 3, roam: 3, gap: 12, road: 4, only: hither },
-  { area: "stillmere", from: 21, to: 100, who: ["bogling", "bogling_caller"], n: 5, level: 3, roam: 3, gap: 13, road: 4, only: hither },
-  { area: "stillmere", from: 21, to: 100, who: ["bogling"], n: 6, level: 3, roam: 4, gap: 12, road: 4, only: hither },
-  { area: "farshore", from: 0, to: 158, who: ["bogling_caller"], n: 5, level: 3, roam: 3, gap: 13, road: 3, only: beyondWater },
-  // Pairs far enough apart that a net can lie between them, out of reach of both.
-  { area: "farshore", from: 0, to: 148, who: ["bogling", "bogling"], n: 2, level: 4, roam: 2, gap: 44, road: 3, only: strip2 },
-  { area: "farshore", from: 0, to: 158, who: ["bogling"], n: 18, level: 3, roam: 3, gap: 12, road: 3, only: beyondWater },
-  { area: "candlepit", from: 46, to: 98, who: ["burrowkin"], n: 11, level: 3, roam: 4, gap: 15, only: above },
+  { area: "farshore", from: 0, to: 84, who: ["bogling"], n: 3, level: 5, roam: 2.5, gap: 16, road: 3, only: beyondWater, snug: true },
+  { area: "farshore", from: 0, to: 84, who: ["bogling_caller"], n: 3, level: 5, roam: 2.5, gap: 16, road: 3, only: beyondWater, snug: true },
+  { area: "farshore", from: 0, to: 84, who: ["bogling"], n: 3, level: 5, roam: 2.5, gap: 16, road: 3, only: beyondWater, snug: true },
+  { area: "stillmere", from: 21, to: 100, who: ["bogling_caller"], n: 6, level: 5, roam: 3, gap: 16, road: 4, only: hither },
+  { area: "stillmere", from: 21, to: 100, who: ["bogling", "bogling_caller"], n: 1, level: 5, roam: 3, gap: 16, road: 4, only: hither },
+  { area: "stillmere", from: 21, to: 100, who: ["bogling"], n: 7, level: 5, roam: 3, gap: 16, road: 4, only: hither },
+  { area: "candlepit", from: 46, to: 98, who: ["burrowkin"], n: 11, level: 6, roam: 4, gap: 15, only: (x, z) => above(x, z) && z < 88 },
   // One at a time at the foot of the ramp; those who stand in twos stand at the back.
-  { area: "candlepit", from: 0, to: 60, who: ["burrowkin"], n: 5, level: 3, roam: 2.5, gap: 12, road: 0, only: foot },
-  { area: "candlepit", from: 0, to: 60, who: ["burrowkin", "fusetosser"], n: 6, level: 4, roam: 2.5, gap: 16, road: 0, only: back },
-  { area: "candlepit", from: 0, to: 60, who: ["burrowkin", "burrowkin"], n: 4, level: 4, roam: 2.5, gap: 16, road: 0, only: back },
-  { area: "candlepit", from: 0, to: 60, who: ["fusetosser"], n: 4, level: 4, roam: 2.5, gap: 13, road: 0, only: back },
-  { area: "tithepost", from: 31, to: 61, who: ["levyman"], n: 9, level: 4, roam: 4, gap: 16 },
-  { area: "tithepost", from: 7, to: 40, who: ["levyman", "levy_bow"], n: 9, level: 4, roam: 2, gap: 13, road: 2 },
-  { area: "tithepost", from: 5, to: 34, who: ["levyman", "levyman"], n: 3, level: 5, roam: 2, gap: 13, road: 2 },
-  { area: "lookout", from: 16, to: 57, who: ["levyman"], n: 8, level: 4, roam: 4, gap: 16 },
-  { area: "lookout", from: 9, to: 51, who: ["levyman", "levy_bow"], n: 8, level: 5, roam: 2.5, gap: 15 },
-  { area: "webwood", from: 44, to: 101, who: ["spinner"], n: 16, level: 4, roam: 4, gap: 16 },
-  { area: "webwood", from: 0, to: 70, who: ["spinner", "spinner"], n: 11, level: 5, roam: 3, gap: 17 },
-  { area: "highfold", from: 17, to: 64, who: ["spinner"], n: 13, level: 5, roam: 4, gap: 15 },
-  { area: "highfold", from: 17, to: 61, who: ["spinner", "spinner"], n: 6, level: 6, roam: 3, gap: 17 },
+  { area: "candlepit", from: 0, to: 60, who: ["fusetosser"], n: 5, level: 7, roam: 2.5, gap: 17, road: 0, only: back },
+  { area: "candlepit", from: 0, to: 60, who: ["burrowkin"], n: 9, level: 7, roam: 2.5, gap: 12, road: 0, only: foot },
+  { area: "candlepit", from: 0, to: 60, who: ["burrowkin", "fusetosser"], n: 2, level: 7, roam: 2.5, gap: 16, road: 0, only: back },
+  { area: "candlepit", from: 0, to: 60, who: ["burrowkin", "burrowkin"], n: 1, level: 7, roam: 2.5, gap: 16, road: 0, only: back },
+  { area: "tithepost", from: 31, to: 61, who: ["levyman"], n: 11, level: 6, roam: 4, gap: 16 },
+  { area: "tithepost", from: 7, to: 40, who: ["levyman", "levy_bow"], n: 3, level: 6, roam: 2, gap: 13, road: 2 },
+  { area: "tithepost", from: 9, to: 52, who: ["levy_bow"], n: 5, level: 6, roam: 3, gap: 15, road: 2 },
+  { area: "tithepost", from: 5, to: 34, who: ["levyman", "levyman"], n: 1, level: 7, roam: 2, gap: 13, road: 2 },
+  { area: "lookout", from: 16, to: 57, who: ["levyman"], n: 10, level: 8, roam: 4, gap: 16 },
+  { area: "lookout", from: 9, to: 51, who: ["levyman", "levy_bow"], n: 1, level: 8, roam: 2.5, gap: 15 },
+  { area: "lookout", from: 14, to: 55, who: ["levy_bow"], n: 4, level: 8, roam: 3, gap: 16 },
+  { area: "webwood", from: 44, to: 101, who: ["spinner"], n: 24, level: 7, roam: 4, gap: 16 },
+  { area: "webwood", from: 0, to: 70, who: ["spinner", "spinner"], n: 3, level: 7, roam: 3, gap: 17 },
+  { area: "highfold", from: 17, to: 64, who: ["spinner"], n: 15, level: 8, roam: 4, gap: 15 },
+  { area: "highfold", from: 17, to: 61, who: ["spinner", "spinner"], n: 1, level: 8, roam: 3, gap: 17 },
   // One at a time all round outside the wall; those who stand in twos stand behind it.
-  { area: "redsash", from: 46, to: 92, who: ["cutthroat"], n: 11, level: 5, roam: 4, gap: 16 },
-  { area: "redsash", from: 46, to: 88, who: ["poacher"], n: 7, level: 5, roam: 3, gap: 16 },
-  { area: "redsash", from: 8, to: 38, who: ["cutthroat", "poacher"], n: 7, level: 5, roam: 2.5, gap: 14, road: 2 },
-  { area: "redsash", from: 8, to: 38, who: ["cutthroat", "cutthroat"], n: 4, level: 6, roam: 2.5, gap: 14, road: 2 },
-  { area: "wagonroad", from: 29, to: 61, who: ["levyman"], n: 9, level: 6, roam: 4, gap: 15 },
-  { area: "wagonroad", from: 7, to: 45, who: ["levyman", "levy_bow"], n: 11, level: 6, roam: 2.5, gap: 14, road: 2 },
-  { area: "wagonroad", from: 7, to: 43, who: ["levyman", "levyman"], n: 5, level: 7, roam: 2.5, gap: 14, road: 2 },
-  { area: "barrowfield", from: 16, to: 93, who: ["skeleton"], n: 16, level: 6, roam: 4, gap: 14 },
-  { area: "barrowfield", from: 11, to: 83, who: ["skeleton", "wight"], n: 11, level: 6, roam: 3, gap: 16 },
-  { area: "barrowfield", from: 29, to: 83, who: ["barrow_guard"], n: 6, level: 7, roam: 3, gap: 18 },
-  { area: "thornkeep", from: 45, to: 94, who: ["skeleton", "nailed_captain"], n: 12, level: 7, roam: 3, gap: 15, only: slope },
-  { area: "thornkeep", from: 45, to: 86, who: ["skeleton", "wight"], n: 5, level: 7, roam: 3, gap: 16, only: slope },
-  { area: "thornkeep", from: 0, to: 34, who: ["barrow_guard"], n: 3, level: 7, roam: 2, gap: 13, road: 1, only: yard }
+  { area: "redsash", from: 46, to: 92, who: ["cutthroat"], n: 13, level: 8, roam: 4, gap: 16 },
+  { area: "redsash", from: 46, to: 88, who: ["poacher"], n: 9, level: 8, roam: 3, gap: 16 },
+  { area: "redsash", from: 12, to: 40, who: ["cutthroat"], n: 3, level: 8, roam: 3, gap: 19, road: 2 },
+  { area: "redsash", from: 8, to: 38, who: ["cutthroat", "poacher"], n: 1, level: 8, roam: 2.5, gap: 25, road: 2 },
+  { area: "wagonroad", from: 29, to: 61, who: ["levyman"], n: 13, level: 9, roam: 4, gap: 15 },
+  { area: "wagonroad", from: 7, to: 45, who: ["levyman", "levy_bow"], n: 2, level: 9, roam: 2.5, gap: 14, road: 2 },
+  { area: "wagonroad", from: 12, to: 58, who: ["levy_bow"], n: 5, level: 9, roam: 3, gap: 15, road: 2 },
+  { area: "wagonroad", from: 7, to: 43, who: ["levyman", "levyman"], n: 1, level: 9, roam: 2.5, gap: 14, road: 2 },
+  { area: "barrowfield", from: 16, to: 93, who: ["skeleton"], n: 20, level: 9, roam: 4, gap: 14 },
+  { area: "barrowfield", from: 11, to: 83, who: ["skeleton", "wight"], n: 2, level: 9, roam: 3, gap: 16 },
+  { area: "barrowfield", from: 16, to: 88, who: ["wight"], n: 6, level: 9, roam: 3, gap: 16 },
+  { area: "barrowfield", from: 29, to: 83, who: ["barrow_guard"], n: 3, level: 9, roam: 3, gap: 18 },
+  { area: "thornkeep", from: 45, to: 94, who: ["skeleton", "nailed_captain"], n: 3, level: 9, roam: 3, gap: 15, only: slope },
+  { area: "thornkeep", from: 45, to: 94, who: ["nailed_captain"], n: 11, level: 9, roam: 3, gap: 16, only: slope },
+  { area: "thornkeep", from: 45, to: 94, who: ["skeleton"], n: 6, level: 9, roam: 3, gap: 16, only: slope },
+  { area: "thornkeep", from: 45, to: 86, who: ["skeleton", "wight"], n: 1, level: 10, roam: 3, gap: 16, only: slope },
+  { area: "thornkeep", from: 0, to: 34, who: ["barrow_guard"], n: 2, level: 10, roam: 2, gap: 25, road: 1, only: yard }
 ];
 var NAMED17 = [
-  { enemy: "greymaw", area: "southwood", x: 172, z: 268, level: 3 },
-  { enemy: "mudwallow", area: "stillmere", x: 252, z: -14, level: 4 },
-  { enemy: "tallowick", area: "candlepit", x: -238, z: 16, level: 5 },
-  { enemy: "grole", area: "lookout", x: 199, z: -94, level: 5 },
-  { enemy: "dole", area: "wagonroad", x: 141, z: -259, level: 7 },
-  { enemy: "silkmother", area: "webwood", x: -224, z: -170, level: 6 },
-  { enemy: "rusk", area: "redsash", x: 104, z: -183, level: 7 },
-  { enemy: "hollow_king", area: "thornkeep", x: -36, z: -275, level: 8 }
+  { enemy: "greymaw", area: "southwood", x: 172, z: 268, level: 5 },
+  { enemy: "mudwallow", area: "stillmere", x: 252, z: -14, level: 6 },
+  { enemy: "tallowick", area: "candlepit", x: -238, z: 16, level: 7 },
+  // By his tent and the cages, and not beside the fire: whoever comes about the smoke has not come about him.
+  { enemy: "grole", area: "lookout", x: 216, z: -112, level: 8 },
+  { enemy: "dole", area: "wagonroad", x: 141, z: -259, level: 9 },
+  { enemy: "silkmother", area: "webwood", x: -224, z: -170, level: 8 },
+  { enemy: "rusk", area: "redsash", x: 104, z: -183, level: 9 },
+  { enemy: "hollow_king", area: "thornkeep", x: -36, z: -275, level: 9 }
 ];
 var RARES = [
-  // Those of the beginners' country start nothing.
-  { enemy: "pudding", mild: true, haunts: [[-196, 236], [-232, 288], [-104, 220], [-66, 176]] },
-  { enemy: "harold", mild: true, haunts: [[-40, 274], [26, 272], [-62, 246], [64, 232]] },
-  { enemy: "reeves_stag", mild: true, haunts: [[100, 270], [200, 216], [66, 196], [208, 290]] },
-  { enemy: "long_tom", haunts: [[172, 6], [262, -22], [286, 30], [272, 0]] },
-  { enemy: "second_shift", haunts: [[-262, -26], [-206, 106], [-140, 10], [-276, 100]] },
-  { enemy: "widow_lace", haunts: [[-252, -96], [-140, -186], [-262, -226], [-112, -150]] },
-  { enemy: "magistrate", haunts: [[52, 6], [64, -200], [-90, -224], [272, -230]] },
-  { enemy: "sergeant_nobody", haunts: [[190, -214], [288, -168], [28, -226], [226, -122]] }
+  // Those of the beginners' country start nothing. Nor does Long Tom, whose shore one wades along for the nets a level below him.
+  { enemy: "pudding", level: 3, mild: true, haunts: [[-196, 236], [-232, 288], [-104, 220], [-66, 176]] },
+  { enemy: "harold", level: 4, mild: true, haunts: [[-40, 274], [26, 272], [-62, 246], [64, 232]] },
+  { enemy: "reeves_stag", level: 5, mild: true, haunts: [[100, 270], [200, 216], [66, 196], [208, 290]] },
+  { enemy: "long_tom", level: 6, mild: true, haunts: [[172, 6], [262, -22], [216, -34], [178, 142]] },
+  { enemy: "second_shift", level: 8, haunts: [[-262, -26], [-206, 106], [-140, 10], [-276, 100]] },
+  { enemy: "widow_lace", level: 8, haunts: [[-252, -96], [-140, -186], [-262, -226], [-112, -150]] },
+  { enemy: "magistrate", level: 9, haunts: [[52, 6], [64, -200], [-90, -224], [272, -230]] },
+  { enemy: "sergeant_nobody", level: 10, haunts: [[190, -214], [288, -168], [28, -226], [226, -122]] }
 ];
 function near(x, z, ear = 0) {
   for (let r = 0; r < 44; r += 1.5) for (let i = 0; i < 16; i++) {
@@ -39156,38 +39168,41 @@ function near(x, z, ear = 0) {
 }
 var ROUNDS2 = [
   // The Host walks along the back of its post, and what it pays along the back of the Hold. The roads belong to whoever travels.
-  { who: ["levyman", "levyman"], level: 4, area: "tithepost", way: [[-118, -88], [-94, -94], [-68, -88]] },
-  { who: ["cutthroat"], level: 6, area: "redsash", way: [[66, -206], [88, -214], [110, -206]] }
+  { who: ["levyman", "levyman"], level: 6, area: "tithepost", way: [[-118, -88], [-94, -94], [-68, -88]] },
+  { who: ["cutthroat"], level: 8, area: "redsash", way: [[66, -206], [88, -214], [110, -206]] }
 ];
 var PLACES = [
   { who: "scarecrow", n: 5, level: 2, area: "goldmeadow", x: -85, z: 209, ring: 14, roam: 0, doing: "sway" },
-  { who: "burrowkin", n: 4, level: 3, mild: true, area: null, x: -153, z: 101, ring: 11, roam: 1.5, doing: "warm" },
-  { who: "skeleton", n: 2, level: 7, area: "thornkeep", x: -23.6, z: -166, roam: 0, doing: "watch", to: [-23, -130] },
-  { who: "skeleton", n: 2, level: 7, area: "thornkeep", x: -25.2, z: -206.6, roam: 0, doing: "watch", to: [-24, -180] }
+  { who: "burrowkin", n: 4, level: 5, mild: true, area: null, x: -153, z: 101, ring: 11, roam: 1.5, doing: "warm" },
+  { who: "skeleton", n: 2, level: 10, area: "thornkeep", x: -23.6, z: -166, roam: 0, doing: "watch", to: [-23, -130] },
+  { who: "skeleton", n: 2, level: 10, area: "thornkeep", x: -25.2, z: -206.6, roam: 0, doing: "watch", to: [-24, -180] }
 ];
 var WITHIN = [
   // Every crypt in the Barrowfield has somebody at home, beside his own box and not quite sure about it. With a sword: a wight would shoot out of the door.
-  { kind: "crypt", who: ["skeleton"], level: 6, area: "barrowfield", doing: "sway", at: [[-1.3, -1.4]], to: [0, 0] },
+  { kind: "crypt", who: ["skeleton"], level: 9, area: "barrowfield", doing: "sway", at: [[-1.3, -1.4]], to: [0, 0] },
   // The king's hall still has a court. It has been waiting for the first course for some time.
-  { kind: "keep", who: ["skeleton", "skeleton"], level: 7, area: "thornkeep", doing: "sway", at: [[1.4, 3.2], [6.2, 3.4]], to: [0.2, 0] }
+  { kind: "keep", who: ["skeleton", "skeleton"], level: 10, area: "thornkeep", doing: "sway", at: [[1.4, 3.2], [6.2, 3.4]], to: [0.2, 0] }
 ];
-var CHAMBER = { who: "burrowkin", level: 4, at: [[-287, 16], [-284, 18]], to: { x: -285, z: 12 } };
+var CHAMBER = { who: "burrowkin", level: 7, at: [[-287, 16], [-284, 18]], to: { x: -285, z: 12 } };
 var RARE_ROOM_M = 20;
 var PAIRS_APART = 21;
 var PAIRS_APART_PIT = 18;
+var PAIRS_APART_NORTH = 27;
+var NORTH_FROM = 6;
+var NAMED_APART = 30;
 var spawns = null;
 function valeSpawns() {
   if (spawns) return spawns;
-  const rng2 = mulberry32(5150), out3 = [], taken2 = NAMED17.map((n2) => ({ x: n2.x, z: n2.z, gap: 17 }));
+  const rng2 = mulberry32(5150), out3 = [], taken2 = NAMED17.map((n2) => ({ x: n2.x, z: n2.z, gap: NAMED_APART }));
   let camp = 0;
   for (const n2 of NAMED17) {
     const p = collisionOf().settle(n2.x, n2.z, 1.6);
     out3.push({ enemy: n2.enemy, x: p.x, z: p.z, roam: 1.5, level: n2.level, area: n2.area, camp: camp++ });
   }
   for (const r of RARES) {
-    const haunts = r.haunts.map(([x, z]) => near(x, z, r.mild ? 0 : aggroReach(ENEMIES17[r.enemy], VALE_RARES[r.enemy].level, VALE_RARES[r.enemy].level - BELOW) + 5)).filter((h, i, all3) => r.mild || nearestOpenRoad(h.x, h.z) >= RARE_ROOM_M || all3.every((o) => nearestOpenRoad(o.x, o.z) < RARE_ROOM_M)), at4 = haunts[0];
-    for (const h of haunts) taken2.push({ ...h, gap: 15 });
-    out3.push({ enemy: r.enemy, ...at4, roam: 5, level: VALE_RARES[r.enemy].level, area: null, camp: camp++, haunts, ...r.mild ? { mild: true } : {} });
+    const haunts = r.haunts.map(([x, z]) => near(x, z, r.mild ? 0 : aggroReach(ENEMIES17[r.enemy], r.level, r.level - BELOW) + 5)).filter((h, i, all3) => r.mild || nearestOpenRoad(h.x, h.z) >= RARE_ROOM_M || all3.every((o) => nearestOpenRoad(o.x, o.z) < RARE_ROOM_M)), at4 = haunts[0];
+    for (const h of haunts) taken2.push({ ...h, gap: r.mild ? 15 : 24 });
+    out3.push({ enemy: r.enemy, ...at4, roam: 5, level: r.level, area: null, camp: camp++, haunts, ...r.mild ? { mild: true } : {} });
   }
   for (const r of ROUNDS2) {
     const route = r.way.map(([x2, z2]) => ({ x: x2, z: z2 })), [x, z] = r.way[0];
@@ -39205,7 +39220,7 @@ function valeSpawns() {
     if (p.ring || i === p.n - 1) camp++;
   }
   for (const p of PACKS) for (let i = 0; i < p.n; i++) {
-    const gap = p.who.length > 1 ? Math.max(p.gap ?? 15, p.only === back ? PAIRS_APART_PIT : PAIRS_APART) : p.gap ?? 15;
+    const gap = p.who.length > 1 ? Math.max(p.gap ?? 15, p.only === back ? PAIRS_APART_PIT : p.level >= NORTH_FROM ? PAIRS_APART_NORTH : PAIRS_APART) : p.gap ?? 15;
     const at4 = find2(rng2, { ...p, gap }, taken2, 1.4, true, (x, z) => !beyondBeginners(x, z, p.level, p.who.length));
     if (!at4) continue;
     taken2.push({ ...at4, gap });
@@ -39245,7 +39260,9 @@ function valeSpawns() {
       for (let k = 0; k < 10; k++) {
         const s = side * (k % 2 ? -1 : 1), off = road2.half + ROADSIDE.from + rng2() * (ROADSIDE.to - ROADSIDE.from), slip = (rng2() - 0.5) * 10, x = a.x + (b2.x - a.x) * t3 + nx * s * off + nz * -slip, z = a.z + (b2.z - a.z) * t3 + nz * s * off + nx * slip;
         if (!open2(x, z) || valeRoadDistance(x, z) < ROADSIDE.from || taken2.some((o) => Math.hypot(o.x - x, o.z - z) < Math.max(o.gap - 1, ROADSIDE.gap))) continue;
-        const dice3 = rng2(), there = wayside(x, z, dice3), easy = beyondBeginners(x, z, there.level, there.who.length), who = easy ? { who: [dice3 < 0.7 ? "boar" : "wolf"], level: Math.min(2, wildLevel(x, z)) } : there;
+        const dice3 = rng2(), there = wayside(x, z, dice3);
+        if (there.level >= NORTH_FROM && Math.round(next / ROADSIDE.every) % 2) break;
+        const easy = beyondBeginners(x, z, there.level, there.who.length), who = easy ? { who: [dice3 < 0.7 ? "boar" : "wolf"], level: Math.min(2, wildLevel(x, z)) } : there;
         taken2.push({ x, z, gap: ROADSIDE.gap });
         who.who.forEach((enemy3, m) => {
           const p = collisionOf().settle(x + m * 2.1, z + m * 0.8, 0.8);
@@ -39263,7 +39280,7 @@ function valeSpawns() {
     for (const s of [side, -side]) {
       const x = p.x - (q.z - p.z) / l * s * off, z = p.z + (q.x - p.x) / l * s * off;
       if (!open2(x, z) || taken2.some((o) => Math.hypot(o.x - x, o.z - z) < 12)) continue;
-      const beasts = z > -60 ? ["boar", "boar"] : ["bear"], level2 = beasts[0] === "bear" ? 4 : Math.min(2, wildLevel(x, z));
+      const beasts = z > -60 ? ["boar", "boar"] : ["bear"], level2 = Math.max(beasts[0] === "bear" ? 4 : 1, wildLevel(x, z));
       beasts.forEach((enemy3, m) => {
         const w = collisionOf().settle(x + m * 2.4, z + m * 1.1, 0.8);
         out3.push({ enemy: enemy3, x: w.x, z: w.z, roam: 4, level: level2, area: null, camp, mild: true });
@@ -39281,8 +39298,11 @@ function valeSpawns() {
     for (let i = side < 0 ? 0 : NIGHT_STRETCH; i + NIGHT_STRETCH < pts.length; i += NIGHT_STRETCH * 2) {
       const route = pts.slice(i, i + NIGHT_STRETCH).filter((p, k, all3) => (k % 3 === 0 || k === all3.length - 1) && Math.hypot(p.x - pts[i].x, p.z - pts[i].z) < 90);
       if (route.length < 3) continue;
-      const level2 = Math.max(2, Math.min(...route.map((p) => beyondBeginners(p.x, p.z, 3, 1) ? 2 : wildLevel(p.x, p.z))));
-      out3.push({ enemy: "late_walker", ...route[0], roam: 0, level: level2, area: null, camp: camp++, route, night: true, respawnMs: 24e4 });
+      const level2 = Math.max(2, Math.min(...route.map((p) => {
+        const l = wildLevel(p.x, p.z);
+        return beyondBeginners(p.x, p.z, l, 1) ? 2 : l;
+      })));
+      out3.push({ enemy: "late_walker", ...route[0], roam: 0, level: level2, area: null, camp: camp++, route, night: true, ear: 9, respawnMs: 24e4 });
     }
   }
   for (let i = 0; i < 5e3 && taken2.length < WILD_UNTIL; i++) {
@@ -39384,6 +39404,7 @@ var earOf = (o) => Math.min(o.ear ?? Infinity, aggroReach(ENEMIES17[o.enemy], o.
 function offTheRoads(out3) {
   const camps = /* @__PURE__ */ new Map();
   for (const o of out3) if (!o.route) camps.set(o.camp, [...camps.get(o.camp) ?? [], o]);
+  const rounds = out3.flatMap((o) => o.route && !o.night ? o.route : []);
   const put3 = (g2, by4) => {
     const next = g2.map((o) => {
       const n2 = { ...o, ...by4(o) };
@@ -39402,12 +39423,13 @@ function offTheRoads(out3) {
     }
     const lake = g2.some((o) => lakeAt(o.x, o.z) < 1.42), rest = [...camps].filter(([d]) => d !== c2).flatMap(([, x]) => x);
     let to = null;
-    for (const gap of [15, 14, 12.5, 11]) {
+    const north = g2[0].level >= NORTH_FROM, more = (q) => north && (g2.length > 1 || camps.get(q.camp).length > 1) ? 5 : 0;
+    for (const gap of north ? [20, 18, 16, 14.5] : [15, 14, 12.5, 11]) {
       for (let r = 3; r < 78 && !to; r += 2.5) for (let k = 0; k < 24 && !to; k++) {
         const a = (k + c2 % 24) / 24 * Math.PI * 2, dx = Math.sin(a) * r, dz = Math.cos(a) * r;
         if (g2.every((o) => {
           const x = o.x + dx, z = o.z + dz, at4 = areaAt(x, z);
-          return (at4 === o.area || r > 30 && at4 === null) && open2(x, z) && (!lake || lakeAt(x, z) < 1.5) && !beyondBeginners(x, z, o.level, g2.length) && roadRoom(x, z, earOf(o)) >= 0 && rest.every((q) => Math.hypot(q.x - x, q.z - z) >= gap);
+          return (at4 === o.area || r > 30 && at4 === null) && open2(x, z) && (!lake || lakeAt(x, z) < 1.5) && !beyondBeginners(x, z, o.level, g2.length) && roadRoom(x, z, earOf(o)) >= 0 && rest.every((q) => Math.hypot(q.x - x, q.z - z) >= (NAMED17.some((n2) => n2.enemy === q.enemy) ? 27 : gap + more(q))) && rounds.every((q) => Math.hypot(q.x - x, q.z - z) >= 13);
         })) to = { x: dx, z: dz };
       }
       if (to) break;
@@ -39440,7 +39462,7 @@ var NIGHT_STRETCH = 9;
 var WALKS_M = 32;
 var ROADSIDE = { every: 24, from: 8.5, to: 15, gap: 14 };
 var open2 = (x, z, body = 1.4) => x > VALE_BOUNDS.minX + 14 && x < VALE_BOUNDS.maxX - 14 && z > VALE_BOUNDS.minZ + 14 && z < VALE_BOUNDS.maxZ - 14 && peaceful(x, z) && lakeAt(x, z) > 1.12 && brookAt(x, z).d > 4 && quarryDistance(x, z) > QUARRY.rim + 5 && keepDistance(x, z) > 7 && (body === 0 || collisionOf().free(x, z, body));
-var wildLevel = (x, z) => Math.hypot(x - TOWN.x, z - TOWN.z) < 100 ? 1 : z > 30 ? 2 : z > -70 ? 3 : 4;
+var wildLevel = (x, z) => Math.hypot(x - TOWN.x, z - TOWN.z) < 100 ? 1 : z > 150 ? x < -60 ? 2 : x < 60 ? 3 : 4 : x > 110 ? z > -40 ? 5 : 8 : x < -90 ? z > 90 ? 3 : z > -10 ? 6 : z > -150 ? 7 : 8 : z > -70 ? 6 : z > -190 ? 8 : 9;
 var placeWithEnemies = (x, z) => {
   const a = areaAt(x, z);
   return a && AREAS[a].levels ? a : null;
@@ -39451,7 +39473,7 @@ function wayside(x, z, dice3) {
     const p = here[Math.floor(dice3 * Math.min(2, here.length))];
     return { who: [p.who[Math.floor(dice3 * 97) % p.who.length]], level: p.level };
   }
-  const [lo, hi] = area2 && AREAS[area2].levels || [1, 4], level2 = Math.max(lo, Math.min(hi, wildLevel(x, z)));
+  const [lo, hi] = area2 && AREAS[area2].levels || [1, 9], level2 = Math.max(lo, Math.min(hi, wildLevel(x, z)));
   return { who: level2 <= 2 ? [dice3 < 0.65 ? "boar" : "wolf"] : dice3 < 0.4 ? ["boar"] : ["road_wolf"], level: level2 };
 }
 var WILD_UNTIL = 520;
@@ -41109,7 +41131,11 @@ var VALE_UNIQUES = [
   unique("unnamed_ring", "Ring of the Unnamed", "ring", "epic", 10, "longroad", "There was a name in it. It has been filed out from the inside."),
   unique("gravecloth", "Gravecloth", "cloak", "rare", 10, "vigil", "Keep it out of the rain. It remembers earth.", "mantled/bone"),
   unique("pallbearer", "Pallbearer's Gloves", "leather_hands", "rare", 10, "quarry", "Black, and polished on the inside of the fingers.", "scout/soot"),
-  unique("mourner_mantle", "Mourner's Mantle", "cloth_shoulders", "rare", 10, "lantern", "Hired by the hour. The last hour was a long one.", "vestment/bone")
+  unique("mourner_mantle", "Mourner's Mantle", "cloth_shoulders", "rare", 10, "lantern", "Hired by the hour. The last hour was a long one.", "vestment/bone"),
+  // For whoever has been once round (data/tales.ts, the last page). They have, twice.
+  unique("twice_round_cloth", "Twice Round, in Slippers", "cloth_feet", "epic", 12, "whetstone", "Somebody has written L and R in them. Both wrong.", "wayfarer/moss"),
+  unique("twice_round_leather", "Twice Round", "leather_feet", "epic", 12, "westwind", "Somebody has written L and R in them. Both wrong.", "trapper/dun"),
+  unique("twice_round_mail", "Twice Round, Nailed", "mail_feet", "epic", 12, "anvil", "Somebody has written L and R in them. Both wrong.", "footman/rust")
 ];
 
 // packages/shared/src/items/uniques.ts
@@ -43047,6 +43073,8 @@ var QUICK_AT = [[6, QUICK.potion], [7, QUICK.food]];
 
 // packages/shared/src/data/tales.ts
 var list12 = [];
+var SHARE2 = [1, 1, 1, 0.9, 0.75, 0.55, 0.48, 0.47, 0.45, 0.43, 0.43];
+var valeWork = (level2) => (110 + 115 * level2) * SHARE2[Math.min(level2, SHARE2.length - 1)];
 function tale(id, level2, name, giver, r) {
   const w = r.weight ?? 1;
   list12.push({
@@ -43057,7 +43085,7 @@ function tale(id, level2, name, giver, r) {
     giver,
     ender: r.ender ?? giver,
     level: level2,
-    minLevel: r.minLevel ?? Math.max(1, level2 - 1),
+    minLevel: r.minLevel ?? Math.max(1, level2 - (r.page ? 2 : 1)),
     after: (r.after ?? []).map((a) => `tale:${a}`),
     text: r.text,
     wait: r.wait,
@@ -43068,13 +43096,14 @@ function tale(id, level2, name, giver, r) {
     goals: r.goals,
     ...r.classId ? { classId: r.classId } : {},
     ...r.hard ? { hard: true } : {},
-    rewards: { xp: Math.round((110 + 115 * level2) * w / 5) * 5, coins: Math.round((9 + 11 * level2 + 1.6 * level2 * level2) * w), ...r.pay }
+    ...r.page ? { page: r.page } : {},
+    rewards: { xp: Math.round(valeWork(level2) * w / 5) * 5, coins: Math.round((9 + 11 * level2 + 1.6 * level2 * level2) * w), ...r.pay }
   });
 }
 tale("welcome", 1, "A New Name in the Ledger", "alda", {
   weight: 0.25,
   ender: "hobb",
-  text: "Put your name there, under the others. The ones with a line through them won't be needing theirs.\n\nThen go and see Sergeant Hobb.",
+  text: "Put your name there, under the others. The ones with a line through them won't be needing theirs.\n\nThen go and see Sergeant Hobb. When you've learnt something, come back to me.",
   calls: "Up by the fountain! He needs somebody with both boots!",
   wait: "Hobb's just north of the fountain. If he's asleep on his feet, wake him gently.",
   done: "So Alda's still writing names. I'd begun to think we'd run out of ink before we ran out of trouble.",
@@ -43125,18 +43154,20 @@ drill(
   "He'd be dead by now, if he'd ever been alive. Slowly, which is the point.\n\nTake this one, I've got another.",
   "Gerald says well done!"
 );
-tale("farm", 1, "Mud and Tusks", "hobb", {
+tale("farm", 1, "Once Round: Goldmeadow", "alda", {
+  page: 1,
   weight: 0.4,
-  after: ["welcome"],
+  after: ["lesson"],
   ender: "odo",
-  text: "Something's digging up Goldmeadow by night, and that wheat is our winter. Odo Brannock has sent word twice.",
-  calls: "West gate, first track on the left! The second time it was his boy who brought it, running!",
-  wait: "West gate, first track on the left. If you smell turned earth you're close.",
-  done: "Just the one of you? No, I'm not complaining. Watch where you step, they've opened half the field.",
-  goals: [{ t: "talk", label: "Find Odo Brannock at Goldmeadow" }]
+  text: "Everybody new walks the bounds: once round the vale, and at every door you ask who needs help. It's how we start heroes. The ones who started with a dragon are on another page.\n\nOdo first, at Goldmeadow.",
+  calls: "Get them to sign! Some of them can!",
+  wait: "West gate, first track on the left. And don't run it. My mother ran it, and she never could say afterwards where anything was.",
+  done: "Walking the bounds, are you? Just the one of you. No, I'm not complaining. Give me the book, I'll do my O.\n\nWatch where you step, they've opened half the field.",
+  goals: [{ t: "talk", label: "Ask at Goldmeadow who needs help" }]
 });
-tale("boars", 1, "Rooting Out Trouble", "odo", {
+tale("boars", 2, "Rooting Out Trouble", "odo", {
   after: ["farm"],
+  minLevel: 1,
   text: "They were in the family plot first. My father, my brother, turned up like turnips.\n\nKill six of them, down in Sowhollow, where they sleep.",
   calls: "Past the end of my track! They go home before it's light, like men coming off a shift!",
   wait: "Down the track, past the last fence, until you hear snoring. I sleep with the shovel now. I can hear them come by through the wall.",
@@ -43144,8 +43175,9 @@ tale("boars", 1, "Rooting Out Trouble", "odo", {
   goals: [{ t: "kill", enemies: ["boar"], count: 6, label: "Briar Boars slain", area: "sowhollow" }],
   pay: { gear: { slot: "chest", ilvl: 2, rarity: "common" } }
 });
-tale("seed", 1, "Next Year's Bread", "marta", {
+tale("seed", 2, "Next Year's Bread", "marta", {
   after: ["farm"],
+  minLevel: 1,
   text: "Odo ran when they came. I don't blame him for running, I blame him for dropping the seed.\n\nThat's next year, lying out there.",
   calls: "Six sacks! If the boars don't get it the rain will!",
   wait: "Brown sacks, wherever he let go of them. Follow the trampled rows.",
@@ -43156,16 +43188,17 @@ tale("seed", 1, "Next Year's Bread", "marta", {
 });
 tale("hens", 1, "What the Fox Left", "pip", {
   weight: 0.7,
+  ender: "marta",
   text: "I was meant to watch the hens. Then something came under the door and I watched it.\n\nFour got out alive.",
   calls: "They're in the wheat! I don't go in the wheat any more!",
   wait: "They go sideways when you run at them. I would too.",
-  done: "That's all four. I found this in the stream. There was a hand on it. You can have it, I washed it.",
+  done: "All four. He was meant to watch them, was he? He's seven. I'd have watched it, too.\n\nTake this. It came up with the turnips. There was a hand on it.",
   cheers: "That one's lost an eye! She'll still lay!",
   goals: [{ t: "use", thing: "lost_hen", count: 4, label: "Hens caught", area: "goldmeadow" }],
   pay: { gear: { slot: "ring", ilvl: 2, rarity: "common" } }
 });
-tale("sacks", 2, "Sixteen Sacks", "marta", {
-  minLevel: 1,
+tale("sacks", 3, "Sixteen Sacks", "marta", {
+  minLevel: 2,
   after: ["seed"],
   text: "Shut the door. I told the grey men twenty-four sacks. It was forty.\n\nThe other sixteen are in Sowhollow, under the brambles. Feel whether they've kept dry.",
   calls: "Not a word to Odo. He can't lie, it comes out of his ears.",
@@ -43175,59 +43208,55 @@ tale("sacks", 2, "Sixteen Sacks", "marta", {
   goals: [{ t: "use", thing: "buried_sack", count: 5, label: "Sacks found dry", area: "sowhollow" }],
   pay: { gear: { slot: "waist", ilvl: 3, rarity: "uncommon" } }
 });
-tale("bounds", 2, "Once Round", "alda", {
-  weight: 1.4,
-  minLevel: 3,
-  after: ["trapper"],
-  text: "Everybody in this book has walked the bounds. Once round, on their own feet, so that they know what it is we keep talking about.",
-  calls: "I went round in the spring that I was nine! Don't run it!",
-  wait: "Five places. Don't run it. My mother ran it, and she never could say afterwards where anything was.",
-  done: "Then you've seen it. That's all of it that's ours. And you saw the smoke, on the hill over the lake. That isn't.",
-  cheers: "It was twice as much on my grandmother's map.",
-  goals: [
-    { t: "explore", area: "orchard", r: 24, label: "Cobb's Orchard" },
-    { t: "explore", area: "sowhollow", r: 26, label: "Sowhollow" },
-    { t: "explore", area: "hives", r: 20, label: "Fell's Hives" },
-    { t: "explore", area: "smoulder", r: 20, label: "The Smoulder" },
-    { t: "explore", area: "farshore", r: 34, label: "The Far Shore" }
-  ],
-  pay: { gear: { slot: "feet", ilvl: 3, rarity: "uncommon" } }
-});
-tale("bees", 2, "No Bees for Harold", "dilys", {
-  minLevel: 1,
-  text: "Not there, dear, that's Edwin.\n\nFive husbands, five trees, and nothing's setting. There's no bees. Ambrose Fell's got bees, over on the west side.",
-  calls: "Past the farms and up! Say it's for Harold! He did like Harold!",
-  wait: "They come in a basket with a cloth on. Walk, don't trot. They know a trot when they feel one.",
-  done: "Listen to that! Harold, you've got visitors.",
-  cheers: "He went up the hill to ask those grey people for his cart back. They gave him a receipt for it.",
-  goals: [{ t: "talk", who: "ambrose", label: "Ask Ambrose Fell for a swarm", says: "For Dilys? For Harold? Yes. Shh, no, not you. Take that basket. She's in the middle, the queen, and the rest of them go where she goes. If it starts to sound like a kettle, stand still, and tell them something nice." }, { t: "talk", label: "Carry the basket home" }],
-  pay: { goods: { stew: 2 }, gear: { slot: "back", ilvl: 3, rarity: "common" } }
-});
-tale("pelts", 2, "Measured Twice", "greta", {
-  minLevel: 2,
-  after: ["boars"],
-  text: "Stand straight. You've lost weight. Everybody has, I've stopped mentioning it.\n\nI need wolf. Six hides, out of the Southwood.",
-  calls: "Mind the neck when you cut! It's the only piece that turns a blade!",
-  wait: "Six necks. With wolf on them.",
-  done: "Good. I'm making them small. That's what you were going to ask. The big ones have all got something by now.",
-  cheers: "That one's worn a collar, poor thing.",
-  goals: [{ t: "collect", from: ["wolf"], chance: 0.6, count: 6, label: "Wolf hides", area: "southwood" }],
-  pay: { gear: { slot: "head", ilvl: 3, rarity: "common" } }
-});
 tale("wax", 3, "They Have Been at the Wax", "ambrose", {
   minLevel: 2,
-  after: ["bees"],
+  after: ["farm"],
   text: "Lower, please.\n\nSomebody scraped out the wax and left the honey in a heap on the step, like washing. Small feet all round it, and a candle end.",
-  calls: "They're on top of the quarry, round the edge. Six lumps. Quietly.",
+  calls: "They're still about, in the long grass. Six lumps. Quietly.",
   wait: "It's yellow, and it smells of June. Theirs smells of something else. You'll know which is which.",
   done: "Look. They're coming out to see. You can put your hand there, they won't mind it now.",
   cheers: "My wife used to do the telling. Then I had to come out here and tell them about her.",
-  goals: [{ t: "collect", from: ["burrowkin"], chance: 0.55, count: 6, label: "Lumps of beeswax", area: "candlepit" }],
+  goals: [{ t: "collect", from: ["burrowkin"], chance: 0.7, count: 5, label: "Lumps of beeswax", area: "hives" }],
   pay: { goods: { potion: 2, swift: 1 } }
 });
-tale("assessor", 3, "A Man With a Table", "hobb", {
+tale("bees", 3, "Once Round: The Orchard", "odo", {
+  page: 2,
   minLevel: 2,
-  after: ["boars"],
+  after: ["boars", "seed"],
+  ender: "dilys",
+  text: "Dilys Cobb's next in the book. Apples, and five husbands, all of them under the trees.\n\nNothing's setting, she says, for want of bees. So go round by Ambrose Fell, and carry her some.",
+  calls: "Over the hill, behind the hollow! Say it's for Harold! He did like Harold!",
+  wait: "They come in a basket with a cloth on. Walk, don't trot. They know a trot when they feel one.",
+  done: "Listen to that! Harold, you've got visitors.\n\nAnd you're walking the bounds, dear. There. I've signed for all six of us.",
+  cheers: "He went up the hill to ask those grey people for his cart back. They gave him a receipt for it.",
+  goals: [{ t: "talk", who: "ambrose", label: "Ask Ambrose Fell for a swarm", says: "For Dilys? For Harold? Yes. I've signed your book. That's wax, and that's my thumb.\n\nTake the basket. The queen's in the middle. If it starts to sound like a kettle, stand still, and tell them something nice." }, { t: "talk", label: "Carry the basket to Dilys Cobb" }],
+  pay: { goods: { stew: 2 }, gear: { slot: "back", ilvl: 4, rarity: "common" } }
+});
+tale("windfalls", 3, "Windfalls", "dilys", {
+  minLevel: 2,
+  after: ["bees"],
+  text: "They've been at the windfalls, and they're drunk, dear. A drunk pig doesn't go round things. It's been through Edwin twice.\n\nSix of them. Edwin never could stand singing.",
+  calls: "They lean! Hit the side they're leaning on!",
+  wait: "Up and down the rows. You'll hear them first. One of them's got a favourite.",
+  done: "Quiet. That's Edwin settled.\n\nHave his hat, dear. He's not wearing it. There's a tree in the way.",
+  cheers: "It suits you! It never suited Edwin!",
+  goals: [{ t: "kill", enemies: ["boar"], count: 6, label: "Boars, none of them sober", area: "orchard" }],
+  pay: { gear: { slot: "head", ilvl: 4, rarity: "uncommon" } }
+});
+tale("half", 5, "Once Round: Half Way", "hesk", {
+  page: 5,
+  weight: 0.8,
+  after: ["nets", "lamps"],
+  ender: "alda",
+  text: "That's my name, and hers is under it. Hers is bigger. That's this side of the vale done.\n\nTake the book home to Alda for a night. She likes to see who's still writing.",
+  calls: "And tell Posy it's smoked! She'll say that she wanted fresh!",
+  wait: "Back along the lake road, and in by the east gate. You've earned a chair.",
+  done: "Odo's O. Ambrose's thumb. Harold, Edwin, she's signed for all of them. And a cross.\n\nGood. That was the kind half. Sit down before I show you the other one.",
+  goals: [{ t: "talk", label: "Bring the book home to Alda" }],
+  pay: { goods: { stew: 3 }, gear: { slot: "shoulders", ilvl: 6, rarity: "uncommon" } }
+});
+tale("assessor", 6, "A Man With a Table", "hobb", {
+  after: ["half"],
   text: "There's a man sits up by the north road with a table. It's got a cloth on it.\n\nAsk him what Larkwell owes. Be civil.",
   calls: "The last town that put one in a sack got another one the week after! And four hundred men!",
   wait: "Civil. Take your hat off, if you've got one. And count how many pens he has.",
@@ -43236,10 +43265,10 @@ tale("assessor", 3, "A Man With a Table", "hobb", {
 I've stood on that wall for four years waiting for them to come over it.`,
   cheers: "They've been here the whole time. They've got a TABLE.",
   goals: [{ t: "talk", who: "pym", label: "Ask the man at the table what Larkwell owes", says: "Larkwell. Two hundred and fourteen. One tenth of grain, rendered. One tenth of hands, deferred, you have been so very short of hands. It falls due in the spring.\n\nDo tell your sergeant. He is one of the hands." }, { t: "talk", label: "Tell Hobb what he said" }],
-  pay: { gear: { slot: "wrists", ilvl: 4, rarity: "uncommon" } }
+  pay: { gear: { slot: "wrists", ilvl: 6, rarity: "uncommon" } }
 });
-tale("short", 4, "One Short", "hobb", {
-  minLevel: 3,
+tale("short", 6, "One Short", "hobb", {
+  minLevel: 5,
   after: ["assessor"],
   text: "They count themselves every evening, up at the Tithe Post, and nobody eats until it comes out right.\n\nSo make it come out wrong. Five of them, from the edge.",
   calls: "They'll be out there all night with a lantern! Starting again!",
@@ -43249,11 +43278,11 @@ tale("short", 4, "One Short", "hobb", {
   goals: [{ t: "kill", enemies: ["levyman", "levy_bow"], count: 5, label: "Gone missing from the count", area: "tithepost" }],
   pay: { goods: { might: 1, stew: 3 } }
 });
-tale("crossed_out", 3, "Three Bowls", "bet", {
+tale("crossed_out", 4, "Three Bowls", "bet", {
   weight: 0.7,
   minLevel: 3,
   ender: "alda",
-  text: "That's far enough. All right, you saw three bowls. The grey ones take anybody over fifteen, and Ned's sixteen in May.\n\nThere's a woman in Larkwell who writes down who's dead.",
+  text: "All right, you saw three bowls. The grey ones take anybody over fifteen, and Ned's sixteen in May.\n\nThere's a woman in Larkwell who writes down who's dead.",
   calls: "Edmund Ashlock. Get her to put a line through it.",
   wait: "She'll not like it. Ask her anyway. If she says no, ask her how old hers were.",
   done: `Say that again, and shut the door first.
@@ -43262,10 +43291,9 @@ Edmund. Ashlock. There. "Of a fever." You couldn't tell it from the others, coul
   cheers: "I don't care for how easy it was.",
   goals: [{ t: "talk", label: "Ask the Reeve to tell a lie" }]
 });
-tale("roll", 4, "A Line in Their Book", "alda", {
+tale("roll", 7, "A Line in Their Book", "alda", {
   weight: 1.2,
-  minLevel: 3,
-  after: ["crossed_out"],
+  after: ["crossed_out", "assessor"],
   text: `He's dead in my book. He's still alive in theirs.
 
 They keep a roll up at the Tithe Post, in the big tent. One line through Edmund Ashlock, and "fever".`,
@@ -43274,22 +43302,22 @@ They keep a roll up at the Tithe Post, in the big tent. One line through Edmund 
   done: "And you blew on it? Good.\n\nWas I in there? No, don't tell me. Only whether it was a high number or a low one.",
   cheers: "I'll send Bet Ashlock a loaf. No note.",
   goals: [{ t: "use", thing: "tithe_roll", count: 1, label: "One line put through it", area: "tithepost" }, { t: "kill", enemies: ["levyman", "levy_bow"], count: 6, label: "Levymen out of the way", area: "tithepost" }],
-  pay: { gear: { slot: "chest", ilvl: 5, rarity: "uncommon" } }
+  pay: { gear: { slot: "chest", ilvl: 7, rarity: "uncommon" } }
 });
-tale("trapper", 2, "Too Quiet", "hobb", {
-  weight: 0.5,
+tale("trapper", 4, "Once Round: The Southwood", "dilys", {
+  page: 3,
+  weight: 0.6,
   minLevel: 2,
-  after: ["wolves"],
+  after: ["bees", "windfalls"],
   ender: "jory",
-  text: "Jory Wick comes in from the Southwood every fourth day to tell me I'm doing it wrong. It's been nine.",
-  calls: "East gate, then the track south! If you don't find him, bring his knife! His sister will want it!",
-  wait: "South off the east road. Look for his smoke. No smoke, then look for him.",
-  done: "Nine days, and Hobb sends one. No, I'm alive. I've got a fire and I've got my back to a wall.",
-  goals: [{ t: "talk", label: "Find Jory Wick at the Southwood" }]
+  text: "Jory Wick's next, dear. He comes by every fourth day for his cider, and it's been nine. He's missed two weddings, but he's never missed his cider.\n\nTake him a jug, and the book.",
+  calls: "Along the cart track, and into the trees! If you don't find him, drink it yourself!",
+  wait: "East along the track, into the wood. Look for his smoke. No smoke, then look for him.",
+  done: "Nine days, and it's Dilys who sends somebody. No, I'm alive. I've got a fire, and my back to a wall.\n\nWhere do I sign? That's blood. It'll dry.",
+  goals: [{ t: "talk", label: "Find Jory Wick in the Southwood" }]
 });
-tale("wolves", 2, "Carts Stop Here", "hobb", {
-  after: ["boars"],
-  minLevel: 2,
+tale("wolves", 6, "Carts Stop Here", "hobb", {
+  after: ["half"],
   weight: 1.2,
   text: "The wolves have the north road, because that's where the carts stop.\n\nBut there's one wagon they won't go near, and nor will my lads. Clear a few off, and have a look.",
   calls: "Pull one and its friends come with it! Choose which one you wake!",
@@ -43298,58 +43326,71 @@ tale("wolves", 2, "Carts Stop Here", "hobb", {
   goals: [
     { t: "kill", enemies: ["road_wolf"], count: 4, label: "Road Wolves slain", area: "crossways" },
     { t: "talk", who: "dog", stage: 1, label: "See what is at the wagon", says: "There's a carter in the coat. Nine days, by the look of him, and not a wolf has been near.\n\nShe looks at you, and at the stones by the road, and at you." },
-    { t: "defend", thing: "carters_coat", stage: 2, waves: [["road_wolf"], ["road_wolf", "road_wolf"]], level: 2, label: "Lay stones over the carter", area: "crossways" },
+    { t: "defend", thing: "carters_coat", stage: 2, waves: [["road_wolf"], ["road_wolf", "road_wolf"]], level: 6, label: "Lay stones over the carter", area: "crossways" },
     { t: "talk", who: "dog", stage: 3, or: "dog", mark: "home", label: "Take her home to Larkwell", say: "Come on, then. There's a sergeant who could do with you.", says: "She goes round the stones once. Then she looks at you, as if it was you who'd been keeping everybody waiting." },
     { t: "talk", who: "dog", stage: 3, or: "dog", mark: "stays", label: "Leave her on her road", say: "Leave her your supper. It's her road.", says: "She eats it with one eye on the bend. Then she lies down again, on the side where the carts come from." },
-    { t: "escort", who: "dog", to: "larkwell", stage: 4, given: "home", waves: [["road_wolf", "road_wolf"]], level: 2, label: "Walk her to Larkwell", says: "Wuff." }
+    { t: "escort", who: "dog", to: "larkwell", stage: 4, given: "home", waves: [["road_wolf", "road_wolf"]], level: 6, label: "Walk her to Larkwell", says: "Wuff." }
   ],
   ends: {
     home: { done: "Sit.\n\nShe's sat. That's better than I get from the lads. Nine days, did you say? Then that's her number.", cheers: "What does she EAT?" },
     stays: { done: "You were right. That road's had nobody on it all year who wasn't leaving.\n\nI'll send a bone up with the watch.", cheers: "She's the only post I've got that never asked to be relieved!" }
   },
-  pay: { gear: { slot: "weapon", ilvl: 3, rarity: "uncommon" } }
+  pay: { gear: { slot: "weapon", ilvl: 7, rarity: "uncommon" } }
 });
-tale("snares", 2, "What the Snares Caught", "jory", {
+tale("snares", 4, "What the Snares Caught", "jory", {
   after: ["trapper"],
+  minLevel: 3,
   text: "Six of my snares have gone off with nothing in them. No fur, no blood. Something's been springing them with a stick, to see how they work.",
   calls: "Press until it clicks! If it doesn't click, let go!",
   wait: "Until it clicks. You'll know the other sound when you hear it.",
   done: "All six, and you can still count them on your own hands. Eat, there's trout. I haven't had the stomach.",
   goals: [{ t: "use", thing: "wolf_snare", count: 6, label: "Snares reset", area: "southwood" }],
-  pay: { goods: { trout: 4 }, gear: { slot: "back", ilvl: 3, rarity: "uncommon" } }
+  pay: { goods: { trout: 4 }, gear: { slot: "back", ilvl: 5, rarity: "uncommon" } }
 });
-tale("greymaw", 3, "The One That Taught Them", "jory", {
+tale("pelts", 4, "Measured Twice", "jory", {
+  minLevel: 3,
+  after: ["trapper"],
+  ender: "greta",
+  text: "Greta Ashhand wants wolf. Six hides, and the necks whole. I asked who it was for, and she went on measuring something very small.",
+  calls: "Mind the neck when you cut! It's the only piece that turns a blade!",
+  wait: "Six necks, with wolf on them. Then take them in to Greta, by the anvil.",
+  done: "From Jory? So he's alive. Good. I'm making them small. That's what you were going to ask. The big ones have all got something by now.",
+  cheers: "That one's worn a collar, poor thing.",
+  goals: [{ t: "collect", from: ["wolf"], chance: 0.6, count: 6, label: "Wolf hides", area: "southwood" }],
+  pay: { gear: { slot: "chest", ilvl: 5, rarity: "uncommon" } }
+});
+tale("greymaw", 5, "The One That Taught Them", "jory", {
   weight: 1.5,
   hard: true,
   after: ["snares"],
-  minLevel: 3,
   text: "I saw him by the old oaks. He looked at the snare, he looked at me, and he put his paw down next to it, very carefully.",
   calls: "He leaps! Where the ground goes red, don't be!",
   wait: "South-east, as deep as it goes. He'll have heard you by the first oak.",
   done: "So he bled like the others. I'd wondered. Wear this and walk slowly past the trees, let them get a good look.",
   goals: [{ t: "kill", enemies: ["greymaw"], count: 1, label: "Greymaw slain", area: "southwood" }],
-  pay: { gear: { slot: "legs", ilvl: 4, rarity: "uncommon" } }
+  pay: { gear: { slot: "legs", ilvl: 6, rarity: "uncommon" } }
 });
-tale("lake", 3, "No Fish on Friday", "posy", {
-  weight: 0.5,
-  after: ["trapper"],
+tale("lake", 4, "Once Round: Stillmere", "jory", {
+  page: 4,
+  weight: 0.6,
+  after: ["snares"],
   ender: "hesk",
-  text: "There's turnip in the pot, there was turnip yesterday, and old Hesk is two carts late with the fish. See what's keeping him.",
-  calls: "East road, then down to the water! From a distance first!",
-  wait: "East gate, past the Southwood track, then left down to the water.",
-  done: "Posy wants her fish. I've not had a line in the water since they took my nephew off the end of the dock. Boglings.",
-  goals: [{ t: "talk", label: "Find Old Hesk at Stillmere" }]
+  text: "Old Hesk is next, down at the lake. He's two carts late with the fish, and he's never late. He's only rude.\n\nGo by the Smoulder. There's smoke in there that keeps low, and I'd like to know whose.",
+  calls: "East through the trees! Follow your nose!",
+  wait: "East of here for the smoke. Then out to the road, and down to the water. Look at it from a distance first.",
+  done: "The bounds? I walked them. You could see the bottom of the lake, that year.\n\nI've not had a line in since they took my nephew off the end of the dock. Boglings.",
+  goals: [{ t: "talk", who: "bet", label: "See whose smoke it is", says: "That's far enough. A book? It doesn't go to the grey ones?\n\nThen I'll put a cross. I can write. I'd only sooner nobody knew it." }, { t: "talk", label: "Find Old Hesk at Stillmere" }]
 });
-tale("boglings", 3, "What the Lake Dragged In", "moll", {
+tale("boglings", 5, "What the Lake Dragged In", "moll", {
   after: ["across"],
   text: "They sit along here in rows, looking over at his side, the way people wait in church. I can't so much as mend a rope.\n\nPut eight of them back in it.",
   calls: "They jump! Don't stand where you stood!",
   wait: "All along here. If you hear laughing, that's them, or it's me.",
   done: "There's the shore again. Nothing grows where they've been sitting. Take the fish, he sent far too much of it.",
   goals: [{ t: "kill", enemies: ["bogling", "bogling_caller"], count: 8, label: "Boglings slain", area: "farshore" }],
-  pay: { goods: { trout: 6 }, gear: { slot: "waist", ilvl: 4, rarity: "uncommon" } }
+  pay: { goods: { trout: 6 }, gear: { slot: "waist", ilvl: 6, rarity: "uncommon" } }
 });
-tale("nets", 3, "Cut Loose", "hesk", {
+tale("nets", 5, "Cut Loose", "hesk", {
   after: ["lake"],
   text: "Four nets, gone over to the far side. My nephew was hauling them in when he went under, and I'd like to know he's not still in one.",
   calls: "Wade out. It's not deep. That's what I told him.",
@@ -43360,15 +43401,15 @@ tale("nets", 3, "Cut Loose", "hesk", {
     { t: "talk", who: "boot", stage: 1, label: "Look into the heavy one", says: "It isn't him. It's one of them, a small one, holding on to a boot with both arms.\n\nIt looks at your knife, and then it shuts its eyes." },
     { t: "talk", who: "boot", stage: 2, or: "boot", mark: "loose", label: "Cut it loose", say: "Hold still. This is the sharp side.", says: "There are others coming along the shore. They can see the knife. They can't see what it's for." },
     { t: "talk", who: "boot", stage: 2, or: "boot", mark: "sack", label: "Take it to Hesk as it is", say: "Hesk will want to see you.", says: "It doesn't struggle. It only moves the boot round to the side where you aren't." },
-    { t: "defend", thing: "heavy_net", stage: 3, given: "loose", waves: [["bogling"], ["bogling", "bogling_caller"]], level: 4, label: "Cut him out, whoever comes", area: "farshore" }
+    { t: "defend", thing: "heavy_net", stage: 3, given: "loose", waves: [["bogling"], ["bogling_caller"], ["bogling"]], level: 5, label: "Cut him out, whoever comes", area: "farshore" }
   ],
   ends: {
     loose: { done: "It came up by the dock, and put down a boot, and went and sat at the end.\n\nI greased that boot. So somebody was with him. I'd only ever thought of him down there by himself.", cheers: "It's picked up a net! Not like THAT! Give it here!" },
     sack: { done: "I've had a knife by the door for one of these, since the day.\n\nAnd it's got his boot, and it won't give it up. Well. Hold that edge. We'll do it slowly.", cheers: "There. Off you go! Keep it! It never fitted him anyway." }
   },
-  pay: { gear: { slot: "neck", ilvl: 4, rarity: "uncommon" } }
+  pay: { gear: { slot: "neck", ilvl: 6, rarity: "uncommon" } }
 });
-tale("across", 3, "It Washed Up", "hesk", {
+tale("across", 5, "It Washed Up", "hesk", {
   weight: 0.7,
   after: ["lake"],
   ender: "moll",
@@ -43379,30 +43420,30 @@ tale("across", 3, "It Washed Up", "hesk", {
   cheers: "He's got thin. Tell him the eel was dry.",
   goals: [{ t: "talk", label: "Find somebody on the Far Shore" }]
 });
-tale("lamps", 4, "For the Boats", "moll", {
-  minLevel: 3,
+tale("lamps", 5, "For the Boats", "moll", {
+  minLevel: 4,
   after: ["across"],
   ender: "hesk",
   text: "There were seven lamps round this water. The boglings won't have a light, it shows them what they look like.\n\nLight me five of them. It's for the boats.",
   calls: "I know there aren't any boats!",
   wait: "It's for the boats.",
-  done: `I saw. One, and then the next one, all the way round. She's put hers out, look, and lit it again. That's "goodnight".`,
+  done: `I saw. One, and then the next one, all along the shore. She's put hers out, look, and lit it again. That's "goodnight".`,
   cheers: "We never settled on that. She just started doing it.",
   goals: [{ t: "use", thing: "shore_lamp", count: 5, label: "Lamps lit round the water", area: "stillmere" }],
   pay: { goods: { trout: 5, bark: 1 } }
 });
-tale("well", 3, "Lake in the Well", "odo", {
-  minLevel: 3,
-  after: ["boars", "lake"],
-  text: "Taste that. No, spit it out, I should have said.\n\nThat's Stillmere, in my well, and me uphill of it. Five fewer of the ones who talk to water would be a start.",
+tale("well", 5, "Lake in the Well", "hesk", {
+  after: ["nets"],
+  ender: "posy",
+  text: "Posy's sent me a jug. Taste that. No, spit it out, I should have said.\n\nThat's this lake, in Larkwell's well. Five fewer of the ones who talk to water would be a start.",
   calls: "On Tuesday there was a frog in the butter!",
-  wait: "Right over at the lake. The ones with the sticks. If your boots fill up from the inside, you're close.",
+  wait: "All along this bank, the ones with the sticks. If your boots fill up from the inside, you're close. Then tell Posy.",
   done: "It's coming up clear. You can hear the bucket land. They let me down that on a rope when I was eight, to fetch the cat.",
   cheers: "I never did get her!",
   goals: [{ t: "kill", enemies: ["bogling_caller"], count: 5, label: "Tidecallers silenced", area: "stillmere" }],
-  pay: { goods: { bread: 6, potion: 2 } }
+  pay: { goods: { stew: 4, potion: 2 }, gear: { slot: "hands", ilvl: 6, rarity: "uncommon" } }
 });
-tale("mudwallow", 4, "Drinker of the Lake", "hesk", {
+tale("mudwallow", 6, "Drinker of the Lake", "hesk", {
   weight: 1.5,
   hard: true,
   after: ["nets", "lamps"],
@@ -43412,49 +43453,49 @@ tale("mudwallow", 4, "Drinker of the Lake", "hesk", {
   done: "Then he's dead, and so's the story my grandfather told. This came out with the rest, and it's too good to put back.",
   cheers: "Don't ask me what else was in him.",
   goals: [{ t: "kill", enemies: ["mudwallow"], count: 1, label: "Old Mudwallow slain", area: "stillmere" }],
-  pay: { gear: { slot: "weapon", ilvl: 5, rarity: "uncommon" } }
+  pay: { gear: { slot: "weapon", ilvl: 7, rarity: "uncommon" } }
 });
-tale("quarry", 3, "Stone Unturned", "borin", {
-  weight: 0.5,
-  minLevel: 3,
-  after: ["assessor", "north"],
+tale("quarry", 7, "Once Round: The Candlepit", "borin", {
+  page: 6,
+  weight: 0.8,
+  after: ["half", "wolves", "assessor"],
   ender: "dunn",
-  text: "NO COPPER. NO TIN. When I'm out of door hinges we'll be throwing the doors.\n\nForty men went down the Candlepit for me a month ago.",
+  text: "NO COPPER. NO TIN. When I'm out of door hinges we'll be throwing the doors.\n\nForty men went down the Candlepit for me a month ago. Alda says it's the next page anyhow.",
   calls: "FIND FOREMAN DUNN! ASK HIM WHERE MY MEN ARE!",
   wait: "WEST GATE. STAY ON THE ROAD. If you're falling, you've found it.",
-  done: "He'll have to shout louder than that. One morning there were candles burning in tunnels we hadn't dug, and by evening I had eleven.",
+  done: "He'll have to shout louder than that. One morning there were candles burning in tunnels we hadn't dug, and by evening I had eleven.\n\nPut the book there. That's stone dust, it won't blot.",
   goals: [{ t: "talk", label: "Find Foreman Dunn at the Candlepit" }]
 });
-tale("burrowkin", 4, "Candles in the Dark", "dunn", {
+tale("burrowkin", 7, "Candles in the Dark", "dunn", {
   after: ["quarry"],
   text: "Burrowkin. They come up to your knee, and there's always one more than you counted. The candles are tallow. I didn't ask what kind.\n\nPut out ten.",
   calls: "The ones with kegs first, if you like your face!",
   wait: "Down the ramp. You'll smell it. It smells like cooking.",
   done: "Ten fewer lights. I count them from the edge every night, one for each of mine. Take this, its owner's one of the ones I stopped looking for.",
   goals: [{ t: "kill", enemies: ["burrowkin", "fusetosser"], count: 10, label: "Burrowkin slain", area: "candlepit" }],
-  pay: { gear: { slot: "feet", ilvl: 5, rarity: "uncommon" } }
+  pay: { gear: { slot: "feet", ilvl: 7, rarity: "uncommon" } }
 });
-tale("powder", 4, "A Short Fuse", "dunn", {
+tale("powder", 7, "A Short Fuse", "dunn", {
   after: ["quarry"],
   text: "They've got our powder. Six kegs of it under the town road, with a hundred candles burning round them.\n\nTake my flask and soak the lot.",
   calls: "Then I'll have only the other things to lie awake over!",
   wait: "Water on the powder. Slowly, and nowhere near a flame.",
   done: "All six? And you're still the right number of pieces. I think I'll just sit here a while.",
   goals: [{ t: "use", thing: "powder_keg", count: 6, label: "Kegs soaked", area: "candlepit" }],
-  pay: { goods: { potion: 3 }, gear: { slot: "wrists", ilvl: 5, rarity: "uncommon" } }
+  pay: { goods: { potion: 3 }, gear: { slot: "wrists", ilvl: 7, rarity: "uncommon" } }
 });
-tale("wicks", 4, "What They Burn", "dunn", {
-  minLevel: 4,
+tale("wicks", 7, "What They Burn", "dunn", {
   after: ["burrowkin"],
-  text: "I took one of their candles to bits. The wick's spider silk, and the Webwood's a long way on short legs.\n\nFive hanks, and I could tell you whether it's been cut or whether it's been given.",
-  calls: "Don't pull it off them! I want the ends!",
-  wait: "North up the track until the birds stop. Don't pull it off them. Unwind it. I want the ends.",
-  done: "That's not been cut. That's been tied off. So they know each other, my lot and Elsbeth's lot. Like a butcher and a baker.",
+  ender: "elsbeth",
+  text: "I took one of their candles to bits. The wick's spider silk, and the Webwood's a long way on short legs.\n\nFive hanks. Elsbeth could tell whether it's been cut, or whether it's been given.",
+  calls: "Don't pull it off them! She'll want the ends!",
+  wait: "North up the track until the birds stop. Don't pull it off them. Unwind it. Then show Elsbeth the ends.",
+  done: "That's not been cut. That's been tied off. So they know each other, his lot and mine. Like a butcher and a baker.",
   cheers: "I'd thought it was bad luck, that's all.",
   goals: [{ t: "collect", from: ["spinner"], chance: 0.55, count: 5, label: "Hanks of silk", area: "webwood" }],
-  pay: { gear: { slot: "neck", ilvl: 5, rarity: "uncommon" } }
+  pay: { gear: { slot: "neck", ilvl: 8, rarity: "uncommon" } }
 });
-tale("tallowick", 5, "Lord of Candles", "dunn", {
+tale("tallowick", 7, "Lord of Candles", "dunn", {
   weight: 1.6,
   hard: true,
   after: ["burrowkin", "powder"],
@@ -43463,85 +43504,77 @@ tale("tallowick", 5, "Lord of Candles", "dunn", {
   wait: "At the back of the pit, on top of everything they've taken. It's a tall heap.",
   done: "I saw the light go out from up here. There's eleven names I can tell Borin, and twenty-nine I have to go and tell their wives.",
   goals: [{ t: "kill", enemies: ["tallowick"], count: 1, label: "Tallowick slain", area: "candlepit" }],
-  pay: { gear: { slot: "weapon", ilvl: 6, rarity: "rare" } }
+  pay: { gear: { slot: "weapon", ilvl: 8, rarity: "rare" } }
 });
-tale("moonpetal", 4, "Moonpetal", "wren", {
-  minLevel: 4,
-  after: ["quarry"],
-  text: "I've nineteen on the floor of the chapel and bandage for six. Moonpetal closes a wound overnight.\n\nEight open ones, from the edge of the Webwood.",
-  calls: "North past the quarry! Look up while you're picking!",
+tale("moonpetal", 7, "Moonpetal", "elsbeth", {
+  after: ["warden"],
+  ender: "wren",
+  text: "Sister Wren's got nineteen on her chapel floor and bandage for six. Moonpetal closes a wound overnight, and it only grows under this lot.\n\nEight open ones. Take them in to her.",
+  calls: "Look up while you're picking!",
   wait: "White, with a blue heart. If it moves, it's not the flower.",
   done: "Eight. That's two arms, a leg, and a boy who might see spring. Keep the first of it.",
   cheers: "You'll be on my floor soon enough, going on like this.",
   goals: [{ t: "use", thing: "moonpetal", count: 8, label: "Moonpetals gathered", area: "webwood" }],
   pay: { goods: { potion: 4, bark: 1 } }
 });
-tale("warden", 4, "The Warden Hasn't Written", "alda", {
-  weight: 0.5,
-  minLevel: 4,
-  after: ["quarry"],
+tale("warden", 7, "Once Round: The Webwood", "dunn", {
+  page: 7,
+  weight: 0.8,
+  after: ["burrowkin", "powder"],
   ender: "elsbeth",
-  text: "Warden Elsbeth writes on the first of every month. This month her bird came back with a blank page, and a thread round its foot I couldn't cut with my good scissors.",
-  calls: "Where the quarry track meets the Webwood! See how much of her is left!",
-  wait: "West, then north past the quarry, until the birds stop.",
-  done: "I wrote. I wrote six times. That's how many birds I had. Come here, keep low, and look at what they've done to my wood.",
+  text: "Elsbeth's next, up at the wood. She used to send a bird over of a morning, to say she was awake. The last one had a thread round its foot. I broke my pliers on it.",
+  calls: "Up the quarry track! See how much of her is left!",
+  wait: "North, up the track, until the birds stop.",
+  done: "I wrote. I wrote six times. That's how many birds I had.\n\nGive me the book. Now keep low, and look at what they've done to my wood.",
   goals: [{ t: "talk", label: "Find Warden Elsbeth at the Webwood" }]
 });
-tale("birds", 5, "Six Letters", "alda", {
+tale("birds", 7, "Once Round: Six Letters", "elsbeth", {
+  page: 8,
   weight: 1.3,
-  minLevel: 4,
-  after: ["warden"],
-  text: "She wrote six times? Then her letters are lying about the vale, wherever the thread got too heavy. In a hedge, on a hill. I'd like to have my post.",
-  calls: "Six white bundles! They're addressed to me!",
-  wait: "Look for white where there shouldn't be any. They were good birds. They'd all have been heading for my window.",
+  after: ["warden", "spinners"],
+  ender: "alda",
+  text: "Six letters I sent to Alda, and the thread brought every one of them down, somewhere between here and her window.\n\nShe'll want her post. And she'll want to see how full the book is.",
+  calls: "Six white bundles! Mind the ink, he cried on one! He's a pigeon, I don't know what about!",
+  wait: "South-east, as a bird would go. Look for white where there shouldn't be any.",
   done: `"Alda, something's hung a deer up." This one's only got my name on it. And the last. "Don't send anybody who's afraid of heights."`,
-  cheers: `She crossed it out. She put, "Don't send anybody." And I'd sent you by then.`,
-  goals: [{ t: "use", thing: "fallen_bird", count: 6, label: "Letters found", area: "crossways" }],
-  pay: { gear: { slot: "ring", ilvl: 6, rarity: "uncommon" } }
+  cheers: `She crossed it out. She put, "Don't send anybody." And it never got here. So I did.`,
+  goals: [{ t: "use", thing: "fallen_bird", count: 6, label: "Letters found on the way to Larkwell", area: "crossways" }],
+  pay: { gear: { slot: "ring", ilvl: 8, rarity: "uncommon" } }
 });
-tale("spinners", 5, "Eight Legs Too Many", "elsbeth", {
+tale("spinners", 7, "Eight Legs Too Many", "elsbeth", {
   after: ["warden"],
   text: "Twenty years I've kept this wood and I know every spider in it. I don't know these. They hung my forester up alive.\n\nKill ten.",
   calls: "They spit to slow you! Break the spit, and they have to come to you!",
   wait: "Don't run in a straight line. The straight lines are theirs.",
   done: "I found the others while you were busy. I cut them down, all of them. Have this, it was on a peg in his hut.",
   goals: [{ t: "kill", enemies: ["spinner"], count: 10, label: "Webwood Spinners slain", area: "webwood" }],
-  pay: { gear: { slot: "hands", ilvl: 6, rarity: "uncommon" } }
+  pay: { gear: { slot: "hands", ilvl: 8, rarity: "uncommon" } }
 });
-tale("eggs", 5, "Before They Hatch", "elsbeth", {
-  after: ["warden"],
-  text: "Seven clutches, each the size of a barrel. They've carried them up to Highfold, the old sheepfold on the moor.\n\nI helped to build that fold. Burn it.",
-  calls: "Take a torch out of my fire! If one's open already, leave quickly!",
-  wait: "There's a track up to it from the castle road. Don't try the scarp, I've tried the scarp. Pale, round, along the old walls. If one's split open already, leave quickly.",
-  done: "I saw seven smokes go up. I heard them, too. I hadn't thought they'd make a sound.",
-  goals: [{ t: "use", thing: "egg_sac", count: 7, label: "Clutches burned", area: "highfold" }],
-  pay: { goods: { swift: 2, potion: 2 }, gear: { slot: "shoulders", ilvl: 6, rarity: "uncommon" } }
-});
-tale("silkmother", 6, "Heart of the Webwood", "elsbeth", {
+tale("silkmother", 8, "Heart of the Webwood", "elsbeth", {
   weight: 1.7,
   hard: true,
-  after: ["spinners", "eggs"],
-  text: "So many eggs need a mother. I crept near enough to hear her. She was humming. It was a tune my forester used to hum.",
+  after: ["spinners"],
+  text: "So many of them need a mother. I crept near enough to hear her. She was humming. It was a tune my forester used to hum.",
   calls: "The hollow in the south-west! When she's hurt her young come out of the walls!",
   wait: "She already knows where you are. She's been plucking the threads since you came up the track.",
   done: "It's stopped. I'd got so used to the humming I only noticed when it stopped. This was my mother's.",
   goals: [{ t: "kill", enemies: ["silkmother"], count: 1, label: "The Silkmother slain", area: "webwood" }],
-  pay: { gear: { slot: "trinket", ilvl: 8, rarity: "rare" } }
+  pay: { gear: { slot: "trinket", ilvl: 9, rarity: "rare" } }
 });
-tale("north", 5, "Word to Northwatch", "hobb", {
-  weight: 0.6,
-  minLevel: 4,
-  after: ["wolves", "assessor"],
+tale("north", 8, "Once Round: Northwatch", "hobb", {
+  page: 9,
+  weight: 1,
+  after: ["birds"],
   ender: "vane",
-  text: "My corporal's holding the north road with two dozen men. It was three dozen in autumn. I'm sending him the best I have, which is a letter and you.",
+  text: "Northwatch is the next page, and after that they get thin. My corporal's got two dozen men. It was three dozen in autumn.\n\nI'm sending him the best I have, which is a letter and you.",
   calls: "Until somebody puts a spear to your throat! Then say my name!",
   wait: "North gate, straight on. Don't stop for the wolves, and don't stop for anyone who's lying in the road.",
-  done: "Reinforcements! With a letter saying there are no reinforcements. Hobb always did hate waste.",
+  done: "Reinforcements! With a letter saying there are no reinforcements. And a book for me to sign.\n\nHobb always did hate waste.",
   cheers: "Step over him. He'll be moved when the ground's soft enough.",
   goals: [{ t: "talk", label: "Report to Corporal Vane at Northwatch" }],
   pay: { goods: { stew: 3 } }
 });
-tale("sashes", 5, "Red Sashes", "vane", {
+tale("sashes", 8, "Red Sashes", "vane", {
   after: ["north"],
   text: "They were ours once. One of them's still got my shirt on. I was buried in it, they thought.\n\nThin them out. And if you meet my shirt, don't put a hole in it.",
   calls: "When an archer draws a line on the ground, step off the line!",
@@ -43561,11 +43594,10 @@ tale("sashes", 5, "Red Sashes", "vane", {
 
 He came in by himself, with my shirt over his arm. I said, "Where's the rest of you?" and he did up all the buttons.`, cheers: "He did it with a hot stone! There isn't a crease in it!" }
   },
-  pay: { gear: { slot: "weapon", ilvl: 7, rarity: "uncommon" } }
+  pay: { gear: { slot: "weapon", ilvl: 9, rarity: "uncommon" } }
 });
-tale("signal", 5, "One Puff for a Man", "vane", {
+tale("signal", 8, "One Puff for a Man", "vane", {
   weight: 1.3,
-  minLevel: 4,
   after: ["sashes"],
   text: "See that smoke? East, over the lake. One puff when one of mine goes out for wood, and two for two. That's eleven I've buried.\n\nGo and see who's so good at it.",
   calls: "And mind the big fellow with the lantern! He's counted you already!",
@@ -43575,40 +43607,38 @@ tale("signal", 5, "One Puff for a Man", "vane", {
     { t: "talk", who: "nat", label: "Find whoever makes the smoke", says: "Look at that one. Round as a plate! Thirty years I did chimneys, and nobody ever looked up.\n\nOne for a man, two for two. I never asked what for. What IS it for?" },
     { t: "talk", who: "nat", stage: 1, or: "nat", mark: "out", label: "Tell him, and put it out", say: "It's for shooting them. Eleven, so far.", says: "I did eleven. They were good ones, too.\n\nKick it out. They'll all come up to see why. I'll stand in the way, I'm wide enough." },
     { t: "talk", who: "nat", stage: 1, or: "nat", mark: "forty", label: "Tell him, and ask for forty", say: "It's for shooting them. Could you do me forty?", says: "Shooting them.\n\nForty. That's never been done. I'd want damp bracken, there's some down behind the rocks. And stand well back. It's going to be beautiful." },
-    { t: "defend", thing: "signal_fire", stage: 2, given: "out", waves: [["levyman", "levy_bow"], ["levyman", "levy_bow", "levyman"]], level: 5, label: "The fire kept out", area: "lookout" },
+    { t: "defend", thing: "signal_fire", stage: 2, given: "out", waves: [["levyman"], ["levy_bow"], ["levyman"]], level: 8, label: "The fire kept out", area: "lookout" },
     { t: "use", thing: "damp_bracken", stage: 2, given: "forty", count: 3, label: "Damp bracken for the fire", area: "lookout" }
   ],
   ends: {
     out: { done: "I sent six for water, in a row, whistling.\n\nA wide sort of man came by, with soot on him. He stopped at the graves, and he counted them. He left his hat.", cheers: "It's a good hat! I don't know what to do with it!" },
     forty: { done: "Forty! I watched that whole hill run. I've got twenty-three. I went and counted them again, in case.\n\nHe's in the yard. He wants to know who does our chimney.", cheers: "Soup's on! Look at that! He's done a SPOON!" }
   },
-  pay: { gear: { slot: "shoulders", ilvl: 6, rarity: "uncommon" } }
+  pay: { gear: { slot: "shoulders", ilvl: 9, rarity: "uncommon" } }
 });
-tale("code", 5, "Long, Short, Short, Long", "quillon", {
-  minLevel: 5,
-  after: ["assessor", "north"],
-  text: "Don't touch that. Smoke is a language, and one goes up from that hill every evening at six, long, short, short, long, with nobody on the road at all.\n\nFour leaves of their book, please.",
+tale("code", 7, "Long, Short, Short, Long", "quillon", {
+  after: ["assessor"],
+  text: "Don't touch that. Smoke is a language, and one goes up in the north every evening at six, long, short, short, long.\n\nFour leaves of their signal book, please. Those at the Tithe Post have them.",
   calls: "It's sewn into their collars! I dislike not knowing what's being said about me!",
   wait: `I said "about me". I don't know why I said that. It's only a feeling.`,
   done: 'Long, short, short, long. Here we are. "Tower, south-west corner. One light. Still awake." Every evening. For a year.',
   cheers: "I haven't had anybody to play against since I lost the other tower.",
-  goals: [{ t: "collect", from: ["levyman", "levy_bow", "grole"], chance: 0.5, count: 4, label: "Leaves of the signal book", area: "lookout" }],
+  goals: [{ t: "collect", from: ["levyman", "levy_bow"], chance: 0.5, count: 4, label: "Leaves of the signal book", area: "tithepost" }],
   pay: { goods: { might: 2, potion: 2 } }
 });
-tale("grole", 5, "Good Eyes", "tamsin", {
+tale("grole", 8, "Good Eyes", "vane", {
   weight: 1.5,
   hard: true,
-  minLevel: 5,
   after: ["signal"],
-  text: "Somebody's been looking at me. Big fellow, on the hill over the lake, with a lantern he doesn't need. He was counting, and I was in it.",
-  calls: "You walk like a cart! He'll be so busy counting you that he'll forget to do anything!",
+  text: "Somebody's been looking at us. Big fellow, up on that hill, with a lantern he doesn't need. He was counting, and I was in it.\n\nI'd send the lads. He knows how many that is.",
+  calls: "He'll be so busy counting you that he'll forget to do anything!",
   wait: "Go straight at him. Make a noise. You're good at that.",
   done: 'What number were you?\n\n"One." Out loud. Well, he was right.',
-  cheers: "I lay in the same grass last night. Nobody there. I didn't like it as much as I'd thought.",
+  cheers: "I looked up there last night. Nobody. I didn't like it as much as I'd thought.",
   goals: [{ t: "kill", enemies: ["grole"], count: 1, label: "Lantern-Sergeant Grole slain", area: "lookout" }],
-  pay: { gear: { slot: "weapon", ilvl: 7, rarity: "uncommon" } }
+  pay: { gear: { slot: "weapon", ilvl: 9, rarity: "uncommon" } }
 });
-tale("stolen", 6, "Return to Sender", "vane", {
+tale("stolen", 9, "Return to Sender", "vane", {
   after: ["orders"],
   text: "Every cart that took this road since autumn has ended up over the rim, north of the Redsash, under grey flags, with our blankets in a heap.\n\nTake back six crates.",
   calls: "There are children in Larkwell sleeping two to a sack! Look by the fires!",
@@ -43616,11 +43646,10 @@ tale("stolen", 6, "Return to Sender", "vane", {
   done: "Blankets. Medicine. This one's got a dress in it, with a note pinned on. I'll take that one down myself.",
   cheers: "She'll want to know what happened to him.",
   goals: [{ t: "use", thing: "stolen_crate", count: 6, label: "Crates recovered", area: "wagonroad" }],
-  pay: { goods: { potion: 3, might: 1 }, gear: { slot: "ring", ilvl: 7, rarity: "uncommon" } }
+  pay: { goods: { potion: 3, might: 1 }, gear: { slot: "ring", ilvl: 10, rarity: "uncommon" } }
 });
-tale("deserter", 6, "A Square Fire", "vane", {
+tale("deserter", 8, "A Square Fire", "vane", {
   weight: 0.7,
-  minLevel: 5,
   after: ["signal"],
   ender: "luddock",
   text: "There's a fire at Highfold. It's small, and it's square, and it goes out at ten. That's a soldier's fire, and he isn't one of ours.\n\nI've seen my lads looking at the rope.",
@@ -43630,20 +43659,28 @@ tale("deserter", 6, "A Square Fire", "vane", {
   cheers: "Eleven days without the whistle. I've slept like a baby.",
   goals: [{ t: "talk", label: "Find whoever is at Highfold" }]
 });
-tale("levy", 6, "Four-One-One", "luddock", {
-  weight: 1.4,
-  minLevel: 5,
+tale("eggs", 8, "Before They Hatch", "luddock", {
   after: ["deserter"],
+  text: "I thought that they were barrels, in the wall. I was a cooper. I put my ear on one.\n\nIt ticks. There's seven. I'd have burnt them, only then somebody sees the smoke, and it's me.",
+  calls: "Take a stick out of my fire! If one's open already, leave quickly!",
+  wait: "Pale, round, all along the old walls. If one's split open already, don't look what's in it.",
+  done: "I counted seven smokes. I heard them, too. I hadn't thought they'd make a sound.\n\nI slept right in the middle of that.",
+  goals: [{ t: "use", thing: "egg_sac", count: 7, label: "Clutches burned", area: "highfold" }],
+  pay: { goods: { swift: 2, potion: 2 }, gear: { slot: "feet", ilvl: 9, rarity: "uncommon" } }
+});
+tale("levy", 8, "Four-One-One", "luddock", {
+  weight: 1.4,
+  after: ["deserter", "eggs"],
   ender: "vane",
   text: "I was a cooper. I never did any harm. That's not true. I held the lamp. When they empty a house, somebody's got to hold the lamp.\n\nI know where the wagons go.",
   calls: "Would you go in front? I'm used to there being somebody in front.",
   wait: "Are we going now? Do I march, or do I just walk? I don't mind which. I'd only like to know.",
   done: "He saluted me. My lads were going to hang him, up until about supper. Then he told them how he'd held the lamp, and after a bit somebody gave him a blanket.",
   cheers: "I don't suppose there's one of us who hasn't held a lamp.",
-  goals: [{ t: "escort", who: "luddock", to: "northwatch", waves: [["levyman", "levyman"], ["levyman", "levy_bow"], ["levyman", "levyman", "levy_bow"]], level: 6, label: "Luddock brought to Northwatch", says: "That's a gate. That's a real gate, with people inside. Luddock, Third Levy, sir. Formerly. I've come to be shouted at." }],
-  pay: { gear: { slot: "hands", ilvl: 7, rarity: "uncommon" } }
+  goals: [{ t: "escort", who: "luddock", to: "northwatch", waves: [["levyman"], ["levyman", "levy_bow"], ["levyman", "levyman"]], level: 8, label: "Luddock brought to Northwatch", says: "That's a gate. That's a real gate, with people inside. Luddock, Third Levy, sir. Formerly. I've come to be shouted at." }],
+  pay: { gear: { slot: "hands", ilvl: 10, rarity: "uncommon" } }
 });
-tale("orders", 6, "Somebody Pays Them", "vane", {
+tale("orders", 9, "Somebody Pays Them", "vane", {
   after: ["sashes"],
   ender: "hobb",
   text: "A deserter doesn't buy new boots. Somebody's paying them.\n\nIt comes down the road from the rim. Find who carries it, and if there's anything written, take it to Hobb.",
@@ -43658,7 +43695,7 @@ tale("orders", 6, "Somebody Pays Them", "vane", {
 Oh. But Cassian comes by here of an evening. He gives me half his bread.` },
     { t: "talk", who: "wilf", stage: 1, or: "wilf", mark: "bag", label: "Stop the money", say: "Then this is as far as it goes. Sit on the bag.", says: "I'm good at sitting. Only they can see the road from up there. And it's pay day." },
     { t: "talk", who: "wilf", stage: 1, or: "wilf", mark: "on", label: "Send him on, to count them", say: "Carry on, as if you'd never met me. And count them for us.", says: "I can count! Nobody's ever asked.\n\nOnly there's some up there who look at everybody twice. If they saw my lips move." },
-    { t: "defend", thing: "pay_bag", stage: 2, given: "bag", waves: [["poacher"], ["cutthroat", "poacher"]], level: 6, label: "Nobody gets paid", area: "redsash" },
+    { t: "defend", thing: "pay_bag", stage: 2, given: "bag", waves: [["poacher"], ["cutthroat"], ["poacher"]], level: 8, label: "Nobody gets paid", area: "redsash" },
     { t: "kill", stage: 2, given: "on", enemies: ["cutthroat", "poacher"], count: 3, label: "Those who look at everybody twice", area: "redsash" }
   ],
   ends: {
@@ -43669,24 +43706,23 @@ And Vane writes that his lads have been paid. By the enemy, up to Michaelmas.`, 
 
 And what's this? Knots, in a bit of string. Thirty-one, and one with a bow on. That'll be Rusk.`, cheers: "I walked past that castle as a boy. The door was warm." }
   },
-  pay: { gear: { slot: "chest", ilvl: 7, rarity: "uncommon" } }
+  pay: { gear: { slot: "chest", ilvl: 10, rarity: "uncommon" } }
 });
-tale("rusk", 7, "The Captain's Price", "hobb", {
+tale("rusk", 9, "The Captain's Price", "hobb", {
   weight: 1.7,
   hard: true,
-  after: ["orders", "stolen"],
+  after: ["orders"],
   text: "I knew Rusk. He gave me his share the winter we ate the horses. He's at the foot of that tower now, taking money to let something wake up.",
   calls: "He'll come at you in a straight line, very fast! Be beside the line!",
   wait: "I'm not asking you to like it. I'm asking you because I can't.",
   done: "His sash. Leave it there on the table. No, leave it. He won it off me at dice. I don't want it in the house.",
   goals: [{ t: "kill", enemies: ["rusk"], count: 1, label: "Captain Rusk slain", area: "redsash" }],
-  pay: { gear: { slot: "weapon", ilvl: 8, rarity: "rare" } }
+  pay: { gear: { slot: "weapon", ilvl: 10, rarity: "rare" } }
 });
-tale("receipts", 7, "Never a Penny Out", "vane", {
+tale("receipts", 9, "Never a Penny Out", "vane", {
   weight: 1.8,
   hard: true,
-  minLevel: 6,
-  after: ["levy", "stolen", "tallowick"],
+  after: ["levy", "stolen", "burrowkin"],
   ender: "dunn",
   text: "They pay by the head. There's a man in that camp called Dole who counts out the money and writes a receipt, and the wagons go over the rim with their tailgates nailed.\n\nI want the receipts.",
   calls: "And I want him to stop!",
@@ -43694,21 +43730,21 @@ tale("receipts", 7, "Never a Penny Out", "vane", {
   done: 'Read it to me.\n\n"Quarrymen, nineteen, sound. Delivered to Hollowdown, at four silver."\n\nI stood in all those kitchens, and I told them.',
   cheers: "Read me the names.",
   goals: [{ t: "kill", enemies: ["dole"], count: 1, label: "Paymaster Dole slain", area: "wagonroad" }, { t: "use", thing: "strongbox", count: 1, label: "Receipts taken", area: "wagonroad" }],
-  pay: { gear: { slot: "chest", ilvl: 9, rarity: "rare" } }
+  pay: { gear: { slot: "chest", ilvl: 11, rarity: "rare" } }
 });
-tale("barrows", 6, "An Evening Service", "vane", {
-  weight: 0.6,
-  minLevel: 5,
-  after: ["north"],
+tale("barrows", 9, "Once Round: The Barrowfield", "vane", {
+  page: 10,
+  weight: 1,
+  after: ["sashes", "signal"],
   ender: "cassian",
-  text: "There's a monk who says a prayer for the dead out at the Barrowfield every night. My sentry likes it. Last night he heard the answer, from a great many people.",
+  text: "There's one name left in that book, and he's a monk. He says a prayer for the dead, out at the barrows, every night. My sentry likes it.\n\nLast night he heard the answer. From a great many people.",
   calls: "East, past the Redsash! Bring me him, or whatever's wearing his robe!",
   wait: "Follow the road east, past the bandits. Look for one small fire.",
-  done: "Leave? There are forty rows of them and I'm the last one who knows the names.",
+  done: "The book? Give it here. It'll be a change to write in one where they're alive.\n\nLeave? There are forty rows of them, and I'm the last one who knows the names.",
   cheers: "Stand with your back to the fire a while, and tell me what's behind me.",
   goals: [{ t: "talk", label: "Find Brother Cassian at the Barrowfield" }]
 });
-tale("bones", 6, "Lie Down Again", "cassian", {
+tale("bones", 9, "Lie Down Again", "cassian", {
   after: ["barrows"],
   weight: 1.2,
   text: "I say the words and they lie down, and an hour later they're up again, all together. Something calls them.\n\nLay five of them down, and then go and listen.",
@@ -43726,40 +43762,41 @@ tale("bones", 6, "Lie Down Again", "cassian", {
     { t: "talk", who: "cook", stage: 2, or: "cook", mark: "ladle", label: "Tell him that he can stop", say: "You can put the ladle down. The harvest's in.", says: `"Nobody told the kitchen," he says.
 
 He holds the ladle out to you, handle first. Then he looks for somewhere to lie down that isn't in anybody's way.` },
-    { t: "defend", thing: "supper_pot", stage: 3, given: "supper", waves: [["wight"], ["skeleton", "wight"], ["wight", "wight"]], level: 6, label: "Bang on the pot, and keep the captains off", area: "barrowfield" },
+    { t: "defend", thing: "supper_pot", stage: 3, given: "supper", waves: [["wight"], ["skeleton"], ["wight"], ["skeleton"]], level: 9, label: "Bang on the pot, and keep the captains off", area: "barrowfield" },
     { t: "kill", stage: 3, given: "ladle", enemies: ["skeleton", "wight", "barrow_guard"], count: 5, label: "Those still waiting, laid down", area: "barrowfield" }
   ],
   ends: {
     supper: { done: "Every one of them got up and walked out on me.\n\nAll this time I've been forgiving them. They didn't want to be forgiven. They wanted their supper.", cheers: "What was in it? No. Don't tell me." },
     ladle: { done: "His ladle. We only ever had him down as Cook. I looked for his name once, for a whole winter.\n\nI'll put it in with him.", cheers: `I've written "Cook" again. I've written it larger.` }
   },
-  pay: { gear: { slot: "head", ilvl: 8, rarity: "uncommon" } }
+  pay: { gear: { slot: "head", ilvl: 10, rarity: "uncommon" } }
 });
-tale("words", 6, "The Words", "cassian", {
+tale("words", 9, "The Words", "cassian", {
   after: ["barrows"],
-  text: `They're not all here. The rest fell on the roads and in the woods, and somebody put a stone on them and went home.
+  text: `They're not all here. The rest fell outside the rows, and somebody put a stone on them and went home.
 
 Say it so they'll believe it. "Rest. The harvest is in."`,
   calls: "It wasn't. It rotted in the fields. Say it anyway.",
   wait: "Rest. The harvest is in.",
   done: "I felt it, every time. Like a door being closed in another part of the house. Seven quiet.",
   goals: [{ t: "use", thing: "restless_grave", count: 7, label: "Graves calmed", area: "barrowfield" }],
-  pay: { gear: { slot: "ring", ilvl: 8, rarity: "uncommon" } }
+  pay: { gear: { slot: "neck", ilvl: 10, rarity: "uncommon" } }
 });
-tale("crown", 7, "A Crown in Pieces", "cassian", {
+tale("crown", 10, "A Crown in Pieces", "cassian", {
   after: ["bones", "words"],
+  minLevel: 9,
   text: "When the last lord of Thornkeep died they broke his crown and buried it with his captains, one piece each, nailed through the hand.\n\nThe captains have walked home. Bring me four pieces.",
   calls: "Without them he's only a voice. I've grown almost used to the voice.",
   wait: "It's cold, even through a glove. You'll know it. It'll know you.",
   done: "All four. Listen. I've had him in my ear since harvest and he's stopped.",
   cheers: "I don't think he's sleeping. I think he heard you come in.",
   goals: [{ t: "collect", from: ["nailed_captain"], chance: 0.6, count: 4, label: "Pieces of the crown", area: "thornkeep" }],
-  pay: { goods: { bark: 2, might: 2, potion: 3 }, gear: { slot: "legs", ilvl: 8, rarity: "rare" } }
+  pay: { goods: { bark: 2, might: 2, potion: 3 }, gear: { slot: "legs", ilvl: 11, rarity: "rare" } }
 });
-tale("king", 8, "The Hollow King", "cassian", {
+tale("king", 10, "The Hollow King", "cassian", {
   weight: 2.4,
   hard: true,
-  minLevel: 6,
+  minLevel: 9,
   after: ["crown"],
   ender: "alda",
   text: "He's in his chair up there, with a hole where they took his heart out to be sure. He'll go on sending until there's nobody between him and Larkwell.\n\nWhen it's done don't tell me. Tell the Reeve, she keeps the book.",
@@ -43770,12 +43807,31 @@ tale("king", 8, "The Hollow King", "cassian", {
 There.`,
   cheers: "It looks smaller than I thought it would.",
   goals: [{ t: "kill", enemies: ["hollow_king"], count: 1, label: "The Hollow King slain", area: "thornkeep" }],
-  pay: { gear: { slot: "weapon", ilvl: 10, rarity: "epic" } }
+  pay: { gear: { slot: "weapon", ilvl: 12, rarity: "epic" } }
 });
-tale("road", 6, "The Dawnhold Road", "alda", {
+tale("book", 10, "Once Round: The Last Page", "alda", {
+  page: 11,
+  weight: 2.4,
+  minLevel: 9,
+  after: ["king"],
+  text: "That's everybody in the vale, and they've all signed. There's one page left over. There always is.\n\nIt isn't for signing. Show it to Pip.",
+  calls: "He can't read! That's all right! Neither can Odo!",
+  wait: "He'll be by the fountain, counting something.",
+  done: "Then I'll keep it for him, until he's bigger than the book.\n\nYou're on the other page now, with the ones who did dragons. You're the only one on it who walked.",
+  cheers: "They were my grandmother's! She went round twice! She'd forgotten her hat!",
+  goals: [{ t: "talk", who: "pip", label: "Show Pip the last page", says: `He turns every one of them over. He does Odo's O in the air with his finger. He smells the thumb.
+
+"What's on this one?"
+
+Nothing, yet.
+
+"Then that's mine," he says.` }, { t: "talk", label: "Bring the book back to Alda" }],
+  pay: { named: { warrior: "twice_round_mail", mage: "twice_round_cloth", ranger: "twice_round_leather" } }
+});
+tale("road", 10, "The Dawnhold Road", "alda", {
   weight: 0.8,
-  minLevel: 5,
-  after: ["north", "warden"],
+  minLevel: 10,
+  after: ["barrows"],
   ender: "bram",
   text: "You're going to outgrow us. I've seen the look before.\n\nPast the east gate the road runs to Dawnhold, where whole towns are built in a season and burned in a night. They need you more than we do.",
   calls: "Tell Bram that Larkwell pays! There's no hurry! I mean that!",
@@ -43784,8 +43840,8 @@ tale("road", 6, "The Dawnhold Road", "alda", {
   goals: [{ t: "talk", label: "Find Carter Bram on the Dawnhold Road" }],
   pay: { goods: { stew: 4, potion: 2 } }
 });
-tale("nineteen", 8, "Nineteen Kitchens", "dunn", {
-  minLevel: 7,
+tale("nineteen", 9, "Nineteen Kitchens", "dunn", {
+  minLevel: 9,
   after: ["receipts"],
   ender: "hollowdown:garrod",
   text: "I've been round again. The same nineteen kitchens.\n\nIt's Hollowdown they were taken to, and there's a woman by the milestone there who writes down whatever comes by. Take her the list.",
@@ -43794,7 +43850,7 @@ tale("nineteen", 8, "Nineteen Kitchens", "dunn", {
   done: `Five weeks back, at night. "Two wagons, nailed. Singing." I thought that it was drink. They went down the Wethercross road, and they've not come back up it.`,
   cheers: "Write to the old man. Tell him that they were in tune.",
   goals: [{ t: "talk", label: "Take the list to the milestone in Hollowdown" }],
-  pay: { goods: { stew: 4, potion: 3 }, gear: { slot: "feet", ilvl: 10, rarity: "rare" } }
+  pay: { goods: { stew: 4, potion: 3 }, gear: { slot: "back", ilvl: 11, rarity: "rare" } }
 });
 var VALE_TALES = list12;
 
