@@ -63,7 +63,7 @@ They come by themselves, the first time for whom they are meant, afterwards ever
 | mage | 14:15 | 48:01 | 11 | 19 % | 12 % |
 | ranger | 13:45 | 51:40 | 2 | 20 % | 11 % |
 
-1. **Mage's deaths.** Three seeds of an hour each: 8, 7 and 6 deaths. Half of all of them in the Barrowfield, where a skeleton and a wight together kill a level 6 mage even from 97 % life, and 11 of the 33 groups are such pairs. Not changed yet.
+1. **Mage's deaths.** Three seeds of an hour each: 8, 7 and 6 deaths. Half of all of them in the Barrowfield, where a skeleton and a wight together kill a level 6 mage even from 97 % life. Seven of the 31 groups there are such pairs, and it is the densest place in the north (the next group stands 16 m away, elsewhere 19 to 21). Three pairs that stood 7 to 13 m from a crypt door have been moved back to 15; the density is not changed.
 2. **Enemies who could not come straight at one** paced up and down: the wolves Greymaw calls ran behind a log for 36 seconds, the skeletons in the Barrowfield's crypts never found their own door and healed while one shot at them. Since then whoever has not come closer for a second looks for a way round (`sim/ai/wayRound.ts`). The table above is from before that; it may cost some more lives.
 3. **Reading.** The words are where they should be. The other 7 to 8 % are buttons, lessons and the choice of rewards.
 4. **Dull:** 28 to 32 on the way from the Barrowfield back to Northwatch, 43 to 47 on the way round the lake, 65 to 69 between the Candlepit and Stillmere, for the warrior. The ranger's empty minutes 60 to 65 are the player's fault: he walked against a house while Sim Luddock waited behind it. Repaired; with somebody at his side Sim needs 68 seconds.

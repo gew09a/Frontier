@@ -1,12 +1,13 @@
 import type { WaterAt } from './continent/api.ts';
+import { ROUND_OUT, isRound, topShare } from './tops.ts';
 
 /** Static geometry both sides collide against, plus the terrain height function. */
 
 /** A piece of something larger: where that has its middle. What stands in the way of an eye opens as a whole. */
 export type Whole = readonly [x: number, z: number];
 export type Collider =
-  | { k: 'circle'; x: number; z: number; r: number; /** Height; low props do not block line of sight. */ h: number; tag?: string; whole?: Whole }
-  | { k: 'box'; x: number; z: number; hx: number; hz: number; yaw: number; h: number; tag?: string; whole?: Whole };
+  | { k: 'circle'; x: number; z: number; r: number; /** Height; low props do not block line of sight. */ h: number; tag?: string; whole?: Whole; top?: number }
+  | { k: 'box'; x: number; z: number; hx: number; hz: number; yaw: number; h: number; tag?: string; whole?: Whole; /** Where feet may stand on it, metres above the ground it stands on. Left out: what tops.ts says about its kind. */ top?: number };
 
 export interface Bounds { minX: number; maxX: number; minZ: number; maxZ: number }
 
@@ -70,16 +71,43 @@ export function createCollisionWorld(bounds: Bounds, colliders: readonly Collide
 
 const out = { x: 0, z: 0 };
 
-/** Push a circle out of everything it overlaps. `feet`: things that end below this height are passed over. Returns a shared object; copy the values out. */
-export function resolveCollisions(world: CollisionWorld, x: number, z: number, r: number, feet = -Infinity): { x: number; z: number } {
+/** How high the top of a thing is above its ground, or infinity: nobody gets onto that. */
+const topOf = (c: Collider): number => c.top ?? c.h * ((c.tag === undefined ? undefined : topShare(c.tag)) ?? Infinity);
+/** A round thing has its full height in the middle only. This is what is left of it, as a share, at so many of its radii from there. */
+const roundness = (d: number): number => Math.sqrt(1 - Math.min(1, d) ** 2 / ROUND_OUT ** 2);
+
+/** The last call of `resolveCollisions` let somebody over something: whoever moved asks `standOn` what is under their feet now. */
+let steppedOver = false;
+export const wentOver = (): boolean => steppedOver;
+
+/**
+ * Push a circle out of everything it overlaps. `feet`: things that end below this height are passed over (whoever
+ * flies). `hold`: what has a top is no obstacle up to this height (whoever walks or jumps; see tops.ts).
+ * Returns a shared object; copy the values out.
+ */
+export function resolveCollisions(world: CollisionWorld, x: number, z: number, r: number, feet = -Infinity, hold = -Infinity): { x: number; z: number } {
   const b = world.bounds;
+  steppedOver = false;
   for (let pass = 0; pass < 2; pass++) {
     for (const c of world.query(x, z, r)) {
       if (c.k === 'circle') {
         const dx = x - c.x, dz = z - c.z;
-        const min = r + c.r;
+        let min = r + c.r;
         const d2 = dx * dx + dz * dz;
         if (d2 >= min * min || (feet !== -Infinity && world.height(c.x, c.z) + c.h <= feet)) continue;
+        if (hold !== -Infinity) {
+          const top = topOf(c);
+          if (top !== Infinity) {
+            const free = hold - world.height(c.x, c.z);
+            if (top <= free) { steppedOver = true; continue; }
+            // Up its side as far as one gets: from there on it is as wide as it is at that height.
+            if (isRound(c.tag) && top * roundness(1) <= free) {
+              steppedOver = true;
+              min = c.r * ROUND_OUT * Math.sqrt(1 - (free / top) ** 2);
+              if (d2 >= min * min) continue;
+            }
+          }
+        }
         const d = Math.sqrt(d2);
         if (d < 1e-6) { x = c.x + min; continue; }
         x = c.x + (dx / d) * min;
@@ -94,6 +122,10 @@ export function resolveCollisions(world: CollisionWorld, x: number, z: number, r
         let nx = lx - qx, nz = lz - qz;
         const d2 = nx * nx + nz * nz;
         if (d2 >= r * r || (feet !== -Infinity && world.height(c.x, c.z) + c.h <= feet)) continue;
+        if (hold !== -Infinity) {
+          const top = topOf(c);
+          if (top !== Infinity && world.height(c.x, c.z) + top <= hold) { steppedOver = true; continue; }
+        }
         let px: number, pz: number;
         if (d2 > 1e-9) {
           const d = Math.sqrt(d2);
@@ -113,6 +145,49 @@ export function resolveCollisions(world: CollisionWorld, x: number, z: number, r
   out.x = Math.max(b.minX + r, Math.min(b.maxX - r, x));
   out.z = Math.max(b.minZ + r, Math.min(b.maxZ - r, z));
   return out;
+}
+
+/** Thinner than this nobody stands on it: a rail, a fence. */
+const THIN = 0.25;
+/** So much of one may be over the edge. */
+const TOES = 0.15;
+/** What is under somebody's feet besides the ground. One object, overwritten by every call. */
+const under = { y: -Infinity, /** Both feet on it. If not, this is the way off: over the nearest edge. */ firm: true, /** A rail: either side will do. */ thin: false, offX: 0, offZ: 0 };
+export type Under = Readonly<typeof under>;
+
+/** The highest top, up to `hold`, that a circle rests on here. */
+export function standOn(world: CollisionWorld, x: number, z: number, r: number, hold: number): Under {
+  under.y = -Infinity; under.firm = true;
+  for (const c of world.query(x, z, r)) {
+    const dx = x - c.x, dz = z - c.z, reach = r + (c.k === 'circle' ? c.r : Math.hypot(c.hx, c.hz));
+    if (dx * dx + dz * dz >= reach * reach) continue;
+    const top = topOf(c);
+    if (top === Infinity) continue;
+    if (c.k === 'circle') {
+      const d = Math.sqrt(dx * dx + dz * dz), y = world.height(c.x, c.z) + (isRound(c.tag) ? top * roundness(d / c.r) : top);
+      if (y > hold || y <= under.y) continue;
+      under.y = y; under.firm = d < c.r + TOES && c.r >= THIN; under.thin = false; under.offX = d > 1e-6 ? dx / d : 1; under.offZ = d > 1e-6 ? dz / d : 0;
+      continue;
+    }
+    const s = Math.sin(c.yaw), co = Math.cos(c.yaw), lx = dx * co - dz * s, lz = dx * s + dz * co, ox = Math.abs(lx) - c.hx, oz = Math.abs(lz) - c.hz;
+    if (Math.max(0, ox) ** 2 + Math.max(0, oz) ** 2 >= r * r) continue;
+    const y = world.height(c.x, c.z) + top;
+    if (y > hold || y <= under.y) continue;
+    // Off a rail one falls to the side of it, never along it.
+    const side = c.hx < THIN ? true : c.hz < THIN ? false : ox > oz, sign = (side ? lx : lz) < 0 ? -1 : 1;
+    under.y = y; under.thin = Math.min(c.hx, c.hz) < THIN; under.firm = !under.thin && ox < TOES && oz < TOES;
+    under.offX = (side ? co : s) * sign; under.offZ = (side ? -s : co) * sign;
+  }
+  return under;
+}
+
+/** Whoever is over a thing that can be stood on stands on it: it is under them, and not in anybody's way. */
+function isUnder(c: Collider, x: number, z: number): boolean {
+  if (topOf(c) === Infinity) return false;
+  const dx = x - c.x, dz = z - c.z, r = 0.3;
+  if (c.k === 'circle') return dx * dx + dz * dz < (c.r + r) ** 2;
+  const s = Math.sin(c.yaw), co = Math.cos(c.yaw);
+  return Math.abs(dx * co - dz * s) < c.hx + r && Math.abs(dx * s + dz * co) < c.hz + r;
 }
 
 /** Eyes of whoever looks, and the chest they look at. A crest has to rise this far over the line between them to hide anything. */
@@ -138,12 +213,12 @@ export function lineOfSightBlocked(world: CollisionWorld, ax: number, az: number
     for (const c of world.query(x, z, 0)) {
       if (c.h < 1.6) continue;
       if (c.k === 'circle') {
-        if ((x - c.x) ** 2 + (z - c.z) ** 2 < c.r * c.r) return true;
+        if ((x - c.x) ** 2 + (z - c.z) ** 2 < c.r * c.r && !isUnder(c, ax, az) && !isUnder(c, bx, bz)) return true;
       } else {
         const s = Math.sin(c.yaw), co = Math.cos(c.yaw);
         const lx = (x - c.x) * co - (z - c.z) * s;
         const lz = (x - c.x) * s + (z - c.z) * co;
-        if (Math.abs(lx) < c.hx && Math.abs(lz) < c.hz) return true;
+        if (Math.abs(lx) < c.hx && Math.abs(lz) < c.hz && !isUnder(c, ax, az) && !isUnder(c, bx, bz)) return true;
       }
     }
   }

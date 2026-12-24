@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  INPUT_DT, PLAYER_RADIUS, PLAYER_SPEED, SANDBOX, collisionForZone, copyMoveState, createCollisionWorld, createMoveState, mulberry32, resolveCollisions, startDash, stepMovement,
+  INPUT_DT, PLAYER_RADIUS, STEP_UP, PLAYER_SPEED, SANDBOX, collisionForZone, copyMoveState, createCollisionWorld, createMoveState, mulberry32, resolveCollisions, startDash, stepMovement,
   type Collider, type CollisionWorld, type MoveCommand, type MoveState,
 } from '../src/index.ts';
 
@@ -178,7 +178,7 @@ describe('collision', () => {
     for (const c of recording(99, 6000)) {
       stepMovement(s, c, PLAYER_SPEED, world);
       expect(Math.max(Math.abs(s.x), Math.abs(s.z))).toBeLessThanOrEqual(16 - PLAYER_RADIUS + 1e-9);
-      const p = resolveCollisions(world, s.x, s.z, PLAYER_RADIUS);
+      const p = resolveCollisions(world, s.x, s.z, PLAYER_RADIUS, -Infinity, s.y + STEP_UP);
       expect(Math.hypot(p.x - s.x, p.z - s.z)).toBeLessThan(1e-6);
     }
   });
