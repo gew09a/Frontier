@@ -1,5 +1,6 @@
-import { BOOKS, CELL_M, cellKey, cellOf, contHeight, homeOf, planOf, regionAt, townPieces, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
+import { BOOKS, CELL_M, cellKey, cellOf, contHeight, figuresOnLand, homeOf, planOf, regionAt, townPieces, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
 import { structureFeed, type Built } from './feed.ts';
+import { FIGURE_MOST, landUniforms } from './ground.ts';
 import { styleOf, type StyleId } from '../kit/city/culture.ts';
 import { styledId } from '../kit/city/index.ts';
 import { KIT, OPENED, type KitId } from '../kit/structures.ts';
@@ -48,6 +49,14 @@ export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
     for (const d of p.hub.doors.values()) yield { x: d.x, z: d.z, r: 3.4, grade: town ? 0.5 : 0.34 };
   }
   for (const w of plan.worn) yield { ...w, grade: 0.34 };
+  if (plan.hearts.length > 0) { const towns = new Set([...plan.places.values()].flatMap((p) => p.hub?.structures ?? [])); for (const s of plan.structures) { const h = homeOf(s); if (h && !towns.has(s)) yield* underRoof(s, h.room); } }
+}
+
+/** Planted for a maze, not for a field: one row of hedge is as high as a boy, two are as high as a man on tiptoe. */
+const MAZE = 2.1;
+function tall(s: Structure, style: StyleId): Built[] {
+  const b = drawn(s, style);
+  return s.kind === 'hedge' && s.s >= MAZE ? [b, { ...b, seed: s.seed + 1, y: (b.y ?? 0) + 0.92 }] : [b];
 }
 
 /** And round what stands between the houses: nobody grows daisies among the cabbages, and under an arch it is always bare. */
@@ -55,19 +64,28 @@ const TROD: Readonly<Partial<Record<StructureKind, number>>> = { garden: 2.5, gr
 
 /** Shows it until the returned function is called. */
 export function showRealm(): () => void {
-  const cells = new Map<number, { s: Structure; region: RegionId }[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [];
+  const cells = new Map<number, { s: Structure; region: RegionId }[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [], marks = new Set<Structure>();
   for (const { id: region } of BOOKS) {
     const p = planOf(region);
     if (!p) continue;
     for (const s of p.structures) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k), one = { s, region }; if (l) l.push(one); else cells.set(k, [one]); }
+    // A mark stands in a town: whoever stands in the middle of a maze is somebody else.
+    for (const q of p.places.values()) for (const s of q.hub?.structures ?? []) if (s.kind === 'statue') marks.add(s);
     yards.push(...yardsOf(p));
+  }
+  // One picture so far. Should there be two, the nearer one has to be chosen while one travels.
+  const [picture] = figuresOnLand();
+  if (picture) {
+    const { box, strokes } = picture; let n = 0;
+    for (const s of strokes) for (let i = 1; i < s.length && n < FIGURE_MOST; i++) landUniforms.uFigure.value[n++]!.set(s[i - 1]!.x, s[i - 1]!.z, s[i]!.x, s[i]!.z);
+    landUniforms.uFigureN.value = n; landUniforms.uFigureBox.value.set(box.x, box.z, box.hx, box.hz);
   }
   const build = (cx: number, cz: number): readonly Built[] => {
     const own = cells.get(cellKey(cx, cz)) ?? [], town = townPieces(cx, cz); if (own.length + town.length === 0) return none;
     for (const s of town) { const r = TROD[s.kind]; if (!r) continue; structureFeed.trodden++; for (const u of s.kind === 'garden' ? [-1.4, 1.4] : [0]) yards.push({ x: s.x + Math.cos(s.yaw) * u, z: s.z - Math.sin(s.yaw) * u, r, grade: s.kind === 'statue' ? 1 : 0.34 }); }
     const here = own[0]?.region ?? regionAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) ?? 'hollowdown';
-    return [...own, ...town.map((s) => ({ s, region: here }))].map(({ s, region }) => { const mark = s.kind === 'statue' ? MARKS[region] : undefined; return mark ? { ...s, look: mark } : drawn(s, styleOf(region)); });
+    return [...own, ...town.map((s) => ({ s, region: here }))].flatMap(({ s, region }): Built[] => { const mark = marks.has(s) || (s.kind === 'statue' && town.includes(s)) ? MARKS[region] : undefined; return mark ? [{ ...s, look: mark }] : tall(s, styleOf(region)); });
   };
   structureFeed.add({ id: 'realm', structures: (cx, cz) => { const k = cellKey(cx, cz); let l = ready.get(k); if (!l) ready.set(k, l = build(cx, cz)); return l; }, yards: () => yards });
-  return () => { structureFeed.remove('realm'); };
+  return () => { structureFeed.remove('realm'); landUniforms.uFigureN.value = 0; };
 }

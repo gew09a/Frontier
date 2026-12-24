@@ -85,7 +85,7 @@ export const COUNT: Readonly<Record<string, TaleDraft>> = {
   },
   nine_glad: {
     level: 10, name: 'Nine Glad People', giver: 'sorrel', after: ['downriver'], minLevel: 9, weight: 1.3,
-    text: 'They tapped every tenth one on the shoulder. My Colin was ninth. I looked at the Hobley boy next to him, and I was glad.\n\nHe\'s at Thistle Levy, past the mills. His mother still comes in. Fetch him home.',
+    text: 'They tapped every tenth one on the shoulder. My Colin was ninth. I looked at the Hobley boy next to him, and I was glad.\n\nHe\'s at Thistle Levy, past Oxcombe. His mother still comes in. Fetch him home.',
     calls: 'Dan Hobley! He\'s got a scar through his eyebrow! My Colin did that, with a gate!',
     wait: 'Dan Hobley. He\'s got a scar through his eyebrow. My Colin did that, with a gate, when they were six.',
     done: 'He walked in at ten past six with his boots round his neck. She said, "You\'ve missed your tea."\n\nI\'ve never heard this bar so quiet. And then I took her glass, and she let me.',

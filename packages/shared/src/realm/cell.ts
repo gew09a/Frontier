@@ -1,4 +1,5 @@
 import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
+import { growthDef } from '../continent/growth.ts';
 import { cellScatter, contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
 import { ENEMIES } from '../data/enemies.ts';
 import { findsNear } from '../finds/defs.ts';
@@ -9,12 +10,14 @@ import type { PersonId } from '../vale/people.ts';
 import type { Pack, RegionContent } from './author.ts';
 import { BOOKS } from './books.ts';
 import { outOf } from './boxes.ts';
+import { neighbourly } from './borders.ts';
+import { LANE_CALM_M, LANE_CLEAR_M, laneDistance } from './lanes.ts';
 import { NEAR_M, OFF_ROAD_M, WIDE_M, askedFor, baseOf, weakest } from './entry.ts';
 import { dry, fits, landKey, surveyOf, type Spot } from './ground.ts';
 import type { Door } from './hubs.ts';
 import { grazes, openIn } from './open.ts';
 import { farthest, reachIn } from './outline.ts';
-import { cellKey, cellOf, planOf, type Clearing, type Place, type PlacedThing, type RealmSpawn, type RegionPlan, type SafeSpot } from './plan.ts';
+import { cellKey, cellOf, planOf, type Clearing, type Place, type PlacedThing, type Planted, type RealmSpawn, type RegionPlan, type SafeSpot } from './plan.ts';
 
 /**
  * One square of 64 metres, and all that content has put into it. This is the only door for whoever builds the
@@ -23,6 +26,8 @@ import { cellKey, cellOf, planOf, type Clearing, type Place, type PlacedThing, t
 export interface RealmCell {
   cx: number; cz: number;
   structures: readonly Structure[];
+  /** Trees people have put here. They are in `scatter` as well. */
+  planted: readonly Planted[];
   /** The trees and rocks of the land, without those that would stand in somebody's kitchen. */
   scatter: readonly ScatterProp[];
   people: readonly PersonId[];
@@ -33,7 +38,7 @@ export interface RealmCell {
   safe: readonly SafeSpot[];
 }
 
-const empty = () => ({ structures: [] as Structure[], people: [] as PersonId[], villagers: [] as Spot[], guards: [] as Door[], chests: [] as Door[], things: [] as PlacedThing[], spawns: [] as RealmSpawn[], safe: [] as SafeSpot[] });
+const empty = () => ({ structures: [] as Structure[], people: [] as PersonId[], villagers: [] as Spot[], guards: [] as Door[], chests: [] as Door[], things: [] as PlacedThing[], spawns: [] as RealmSpawn[], safe: [] as SafeSpot[], planted: [] as Planted[] });
 interface Bins { cells: Map<number, ReturnType<typeof empty>>; clearings: Map<number, Clearing[]> }
 const bins = new WeakMap<RegionPlan, Bins>();
 function sorted(plan: RegionPlan): Bins {
@@ -49,6 +54,7 @@ function sorted(plan: RegionPlan): Bins {
   for (const p of plan.things) into(p).things.push(p);
   for (const p of plan.spawns) into(p).spawns.push(p);
   for (const p of plan.safe) into(p).safe.push(p);
+  for (const p of plan.planted) into(p).planted.push(p);
   // A clearing counts in every cell it reaches into.
   for (const c of plan.clearings) for (let x = cellOf(c.x - c.r - 2); x <= cellOf(c.x + c.r + 2); x++) for (let z = cellOf(c.z - c.r - 2); z <= cellOf(c.z + c.r + 2); z++) { const k = cellKey(x, z), l = clearings.get(k); if (l) l.push(c); else clearings.set(k, [c]); }
   const out = { cells, clearings };
@@ -85,6 +91,8 @@ function outside(cx: number, cz: number, list: readonly RealmSpawn[]): readonly 
   return walls.length === 0 ? list : list.map((s) => { const p = outOf(walls, s, 0.6); return p.x === s.x && p.z === s.z ? s : { ...s, ...p }; });
 }
 
+const asTree = ({ kind, x, z, s, seed }: Planted): ScatterProp => { const d = growthDef(kind); return { kind, x, z, r: d.r * s, h: d.h * s, s, yaw: (seed / 4096) * Math.PI * 2, seed }; };
+
 const cache = new Map<number, RealmCell>();
 let cachedFor: readonly Site[] | null = null;
 /** Enough for thirty people in thirty different corners. */
@@ -104,8 +112,8 @@ export function realmCell(cx: number, cz: number): RealmCell {
   let trees: readonly ScatterProp[] | null = null;
   const cell: RealmCell = { cx, cz, ...c,
     // Only the server asks who lives here.
-    get spawns() { return everybody ??= outside(cx, cz, [...settledIn(cx, cz), ...openIn(cx, cz, cachedFor)]); },
-    get scatter() { if (!trees) { trees = cellScatter(cx, cz); if (near.length > 0) trees = trees.filter((t) => !near.some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (n.r + t.r) ** 2)); } return trees; } };
+    get spawns() { return everybody ??= neighbourly(outside(cx, cz, [...settledIn(cx, cz), ...openIn(cx, cz, cachedFor)]), cx, cz, cachedFor); },
+    get scatter() { if (!trees) { trees = cellScatter(cx, cz); if (near.length > 0) trees = trees.filter((t) => !near.some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (n.r + t.r) ** 2)); if (c.planted.length > 0) trees = [...trees, ...c.planted.map(asTree)]; } return trees; } };
   if (cache.size >= KEEP) cache.delete(cache.keys().next().value!);
   cache.set(key, cell);
   return cell;
@@ -156,6 +164,8 @@ function whoAt(gx: number, gz: number): Standing | null {
   const area = placeIn(plan, p.x, p.z), every = area ? area.row.every : plan.book.wild.every, packs = area ? area.row.packs : plan.book.wild.packs;
   if (packs.length === 0 || luck(gx, gz, 3) > (GRID / every) ** 2) return null;
   if (!dry(p.x, p.z) || contSlope(p.x, p.z, 3) > 0.6 || contRoadDistance(p.x, p.z) < (area ? 7 : 11)) return null;
+  const track = plan.lanes.length ? laneDistance(plan.lanes, p.x, p.z) : Infinity;
+  if (track < LANE_CLEAR_M) return null;
   for (const s of plan.safe) if (Math.hypot(s.x - p.x, s.z - p.z) < s.r + (s.town ? 16 : 13)) return null;
   for (const s of plan.spawns) if (Math.hypot(s.x - p.x, s.z - p.z) < 17) return null;
   // Whoever lives out here alone, prays or lies buried has peace, and what has its own guards needs nobody else's.
@@ -169,11 +179,31 @@ function whoAt(gx: number, gz: number): Standing | null {
   const level = Math.min(cap, levelAt(plan, area, p.x, p.z, luck(gx, gz, 5), who.levels));
   // Nobody is met before their time: a kind that begins at level nine is never eight.
   // Whoever only wants to pass is chased by those who live off others, and by packs of them: hardly by a ram, and by every second loner.
-  const mild = way < OFF_ROAD_M || baseOf(who.who) > cap || luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : calmer(plan.book, who.who.length === 1 ? 0.55 : 0.27));
+  const mild = way < OFF_ROAD_M || track < LANE_CALM_M || baseOf(who.who) > cap || luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : calmer(plan.book, who.who.length === 1 ? 0.55 : 0.27));
   return { ...p, mild, who, level: Math.max(level, ...who.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
 }
 /** Two groups closer than this would become one fight. */
 const APART = 17;
+/**
+ * And where one of them is more than one, even this far: an archer sees ten metres, a call for help carries as far again, and whoever
+ * fights takes steps. Of two such neighbours the lesser is a single one who lets people pass: the land is no emptier for it.
+ */
+const ONE_FIGHT = 24;
+/** Whether there is a camp of the author's, or a pair that attacks, so near that whoever stands here would come along. */
+function joins(me: Standing, plan: RegionPlan, gx: number, gz: number): boolean {
+  if (me.mild) return false;
+  const many = me.who.who.length > 1;
+  for (const s of plan.spawns) if (!s.mild && Math.hypot(s.x - me.x, s.z - me.z) < ONE_FIGHT + 1.5) return true;
+  const mine = luck(gx, gz, 6);
+  for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) {
+    if (i === 0 && k === 0) continue;
+    const p = at(gx + i, gz + k); if (Math.hypot(p.x - me.x, p.z - me.z) >= ONE_FIGHT + 1.5) continue;
+    const o = whoAt(gx + i, gz + k); if (!o || o.mild || !(many || o.who.who.length > 1)) continue;
+    // The larger one stays what it is; of two alike, the one with more luck.
+    if (o.who.who.length > me.who.who.length || (o.who.who.length === me.who.who.length && luck(gx + i, gz + k, 6) > mine)) return true;
+  }
+  return false;
+}
 
 function wildIn(cx: number, cz: number): RealmSpawn[] {
   const out: RealmSpawn[] = [];
@@ -185,10 +215,10 @@ function wildIn(cx: number, cz: number): RealmSpawn[] {
     for (let i = -1; i <= 1 && !crowded; i++) for (let k = -1; k <= 1 && !crowded; k++) { if (i === 0 && k === 0) continue; const p = at(gx + i, gz + k); crowded = Math.hypot(p.x - me.x, p.z - me.z) < APART && luck(gx + i, gz + k, 6) > mine && whoAt(gx + i, gz + k) !== null; }
     if (crowded) continue;
     // Camps of the author are numbered from one; these get a number nobody else is likely to have.
-    const camp = 100_000 + (hashString(`${gx} ${gz}`) % 1_000_000_000), turn = luck(gx, gz, 7) * Math.PI * 2, n = me.who.who.length;
-    me.who.who.forEach((enemy, i) => {
+    const camp = 100_000 + (hashString(`${gx} ${gz}`) % 1_000_000_000), turn = luck(gx, gz, 7) * Math.PI * 2, plan = planOf(me.region)!, alone = joins(me, plan, gx, gz), who = alone ? [me.who.who[0]!] : me.who.who, mild = me.mild || alone, n = who.length;
+    who.forEach((enemy, i) => {
       const a = turn + (i / n) * Math.PI * 2, full = n === 1 ? 0 : 1.7 + n * 0.25, d = full > 0 && !dry(me.x + Math.sin(a) * full, me.z + Math.cos(a) * full) ? full * 0.35 : full;
-      out.push({ enemy, x: me.x + Math.sin(a) * d, z: me.z + Math.cos(a) * d, level: me.level, roam: me.roam, camp, area: me.area?.row.id ?? null, ...(me.mild ? { mild: true } : {}) });
+      out.push({ enemy, x: me.x + Math.sin(a) * d, z: me.z + Math.cos(a) * d, level: me.level, roam: me.roam, camp, area: me.area?.row.id ?? null, ...(mild ? { mild: true } : {}) });
     });
   }
   return out;

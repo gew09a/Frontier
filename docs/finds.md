@@ -25,11 +25,16 @@ change nothing. A find that a quest names keeps its number whatever happens: if 
 ground that suits it (unnamed neighbours make way for it, except in countries people know), and the script says so. Then
 `npx tsx scripts/realm/bearings.ts` tells whether "northeast, by the road" is still true. A number that has gone is never
 given to another find (`NUMBERED` in `spots.ts`). When places have come to a country that had none, `--prune` takes away
-what has become superfluous, except in the countries people know already (`KNOWN`). `--fresh` throws everything away, never
+what has become superfluous, except in the countries people know already (`KNOWN`, by now all of them). In those nothing goes at
+all: what has to make room moves to the nearest ground that suits it and keeps its number, a raft to the nearest still water. `--fresh` throws everything away, never
 after a release. `--why` says why ground stays empty.
 
 New texts for a kind go to the end of its list, and only where there are at least as many finds as texts: text n belongs to
 find n, and counting starts again after the last one, so a longer list changes what the later finds say.
+
+One kind is not laid by luck: `heart`, what there is to do in the middle of a quest area and nowhere else. The place says where
+(`spot` of its heart in `realm/hearts.ts`), the country's text says which place (`place`) and what one puts one's hand on (`thing`).
+`lay.ts` brings the two together, so run it after baking. The number is the text's place in the list: new ones go to the end.
 
 What it keeps away from: hubs, quest areas and holds (60 m), things, enemies and sites (`OFF_AREA`, `SITE_ROOM`), other
 finds (78 m). A fishing hole goes to the nearest bank, looking at the water. What it wants: 91 % of the dry ground within

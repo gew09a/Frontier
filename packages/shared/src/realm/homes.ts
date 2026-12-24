@@ -8,7 +8,8 @@ import type { RegionPlan } from './plan.ts';
 /**
  * Every house in a town of the continent can be entered. Which walls it has inside is written once for everybody
  * (vale/rooms.ts); here is what a town on a slope needs besides: a floor that is level, and steps where the door has ended
- * up above the street. Farms and hamlets keep their doors shut: things may stand right before them.
+ * up above the street. So can those round the heart of a place (hearts.ts), which are laid by hand like a town. Other farms
+ * and hamlets keep their doors shut: things may stand right before them.
  */
 const KINDS: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'longhouse', 'lodge', 'inn', 'barn', 'chapel', 'townhouse', 'fine_house', 'smithy', 'store', 'armory', 'guildhall', 'storehouse', 'warehouse', 'stables', 'watch_house', 'harbour_house']);
 export interface Home {
@@ -58,10 +59,12 @@ function floorAt(x: number, z: number): number {
   return y;
 }
 
+/** What stands this near to where there is something to do in a place belongs to it. */
+const HEART_M = 54;
 /** From now on the houses in these towns stand open. */
 export function openHomes(plans: readonly RegionPlan[]): void {
   near = new Map(); all = []; const known = new Set<Structure>();
-  for (const p of plans) for (const place of p.places.values()) for (const s of place.hub?.structures ?? []) {
+  for (const p of plans) for (const s of [...[...p.places.values()].flatMap((q) => q.hub?.structures ?? []), ...p.structures.filter((o) => KINDS.has(o.kind) && p.hearts.some((h) => Math.hypot(h.x - o.x, h.z - o.z) < HEART_M))]) {
     const room = KINDS.has(s.kind) && !known.has(s) ? roomOf(s) : null; if (!room) continue;
     known.add(s);
     const h = measure(s, room); homes.set(s, h); all.push(h);
