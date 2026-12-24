@@ -121,7 +121,7 @@ export const LOOSE = 0.36;
 /** The ground here takes what the find is about; what else belongs to it stays away where it does not. */
 export const sitsWell = (f: FindDef): boolean => f.kind === 'raft' || f.kind === 'fishing' || misfitOf(piecesAt(f)[0]!) <= LOOSE;
 
-const known = new WeakMap<FindDef, readonly Structure[]>();
+const known = new WeakMap<FindDef, readonly Structure[]>(), POLES: ReadonlySet<StructureKind> = new Set(['f_pennant', 'war_banner']);
 /** Small things may lie on a slope, but what belongs to a find must not hang over the water or half a storey above it. */
 const DROP = 2.2;
 export function piecesAt(f: FindDef): readonly Structure[] {
@@ -131,6 +131,8 @@ export function piecesAt(f: FindDef): readonly Structure[] {
   list = BUILD[f.kind](r, DRESS[f.region], f).flatMap(([kind, x, z, yaw = 0, s = 1, look], i): Structure[] => {
     const at = outOf(f, x, z), seed = look ?? Math.floor(r() * 1e9);
     if (kind === 'f_raft' || kind === 'rowboat') { const b = afloat({ kind, x: at.x, z: at.z, yaw: f.yaw + yaw, s, seed }, i > 0 ? 14 : 4); return b ? [b] : i > 0 ? [] : [{ kind, x: at.x, z: at.z, yaw: f.yaw + yaw, s, seed }]; }
+    // Whoever is told to look for a pole finds one: where the road is in its place, it stands on another side.
+    if (i > 0 && POLES.has(kind)) { const d = Math.hypot(x, z), a0 = Math.atan2(x, z); for (const [t, k] of [[0, 1], [0.7, 1], [-0.7, 1], [1.4, 1], [-1.4, 1], [2.2, 1], [-2.2, 1], [3.1, 1], [0.7, 1.6], [-0.7, 1.6], [2.2, 1.6], [-2.2, 1.6]] as const) { const q = outOf(f, Math.sin(a0 + t) * d * k, Math.cos(a0 + t) * d * k); if (dry(q.x, q.z) && contRoadDistance(q.x, q.z) >= 0.8 && Math.abs(contHeight(q.x, q.z) - h) <= DROP) return [{ kind, x: q.x, z: q.z, yaw: f.yaw + yaw, s, seed }]; } }
     if (i > 0 && !wet && (!dry(at.x, at.z) || Math.abs(contHeight(at.x, at.z) - h) > DROP || contRoadDistance(at.x, at.z) < 1.4)) return [];
     const piece: Structure = { kind, x: at.x, z: at.z, yaw: f.yaw + yaw, s, seed };
     return i > 0 && !wet && misfitOf(piece) > LOOSE ? [] : [kind === 'f_bones' ? clearOfRoad(piece) : piece];

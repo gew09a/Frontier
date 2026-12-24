@@ -20,7 +20,7 @@ import type { Clearing, Place, RegionPlan } from './plan.ts';
  */
 
 /** One more whenever plan.ts, hubs.ts, camps.ts, ground.ts, back.ts or sense.ts put things elsewhere than before. */
-const PLAN_VERSION = 27;
+const PLAN_VERSION = 28;
 /** The same for grow.ts, grounds.ts, remains.ts and homestead.ts: it only counts where an author has said what the ground is made of. */
 const GROUNDS_VERSION = 22;
 

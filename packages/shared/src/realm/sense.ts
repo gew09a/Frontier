@@ -1,6 +1,6 @@
 import type { RegionId } from '../continent/api.ts';
 import { biomeAt, contHeight, contRoadDistance, contSlope, regionAt, theLand, waterAt } from '../continent/index.ts';
-import { FIND_LIST } from '../finds/defs.ts';
+import { FIND_LIST, besideFind } from '../finds/defs.ts';
 import { piecesAt } from '../finds/pieces.ts';
 import type { Structure, StructureKind } from '../frontier/layout.ts';
 import { isLevel } from '../sense/lean.ts';
@@ -32,11 +32,11 @@ export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: S
   const onFeet = (s: Structure): boolean => { for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const p of feet.get(`${Math.floor(s.x / G) + i},${Math.floor(s.z / G) + k}`) ?? []) if (covers(s, p.x, p.z, 0.7)) return true; return false; };
   const boats: Structure[] = [];
   // Every piece keeps its number on the way, so that what belongs to it can go along.
-  const numbered = own.map((s, i): Structure & { no: number } => ({ ...s, no: i })), laid = tidy(numbered.flatMap((s) => afloat(asMeant(s), o, boats)).flatMap((s) => flatter(s, (x, z) => dry(x, z) && regionAt(x, z) === region)), {
+  const numbered = own.map((s, i): Structure & { no: number } => ({ ...s, no: i })), laid = tidy(numbered.flatMap((s) => afloat(asMeant(s), o, boats)).flatMap((s) => flatter(s, (x, z) => dry(x, z) && regionAt(x, z) === region && !besideFind(x, z))), {
     others,
     road: (x, z) => Math.min(contRoadDistance(x, z), lanes.length ? toLines(lanes, x, z, 14) - LANE_HALF_M : Infinity, ways.length ? toLines(ways, x, z, 12) - PATH_HALF_M : Infinity),
     stays: (s) => s.kind === 'waystone' || s.kind === 'spring_head' || (BOATS.has(s.kind) && !dry(s.x, s.z)),
-    room: (s) => (BOATS.has(s.kind) || dry(s.x, s.z)) && regionAt(s.x, s.z) === region && contSlope(s.x, s.z, 3) < 0.7 && bears(s) && !onFeet(s),
+    room: (s) => (BOATS.has(s.kind) || dry(s.x, s.z)) && regionAt(s.x, s.z) === region && contSlope(s.x, s.z, 3) < 0.7 && bears(s) && !onFeet(s) && !besideFind(s.x, s.z),
   });
   const left = new Set(laid.map((s) => (s as Structure & { no: number }).no)), exact = (v: number): number => Math.round(v * 20) / 20, went: { from: Structure; to: Structure | null }[] = [];
   own.forEach((from, i) => { if (!left.has(i)) went.push({ from, to: null }); });

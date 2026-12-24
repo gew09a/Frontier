@@ -1,7 +1,7 @@
 import type { RegionId, RoadLine } from '../continent/api.ts';
 import { contRoadDistance, contRoads, contSlope, regionAt } from '../continent/index.ts';
 import { growthDef } from '../continent/growth.ts';
-import { findsNear } from '../finds/defs.ts';
+import { besideFind, findsNear } from '../finds/defs.ts';
 import type { ScatterKind, Structure, StructureKind } from '../frontier/layout.ts';
 import { hashString, mulberry32, type Rng } from '../rng.ts';
 import { plateOf } from '../sense/tidy.ts';
@@ -141,7 +141,7 @@ export function arrive(o: Arriving): void {
   for (const s of o.structures) { const p = plateOf(s); book(p.cx, p.cz, p.r * 0.85); }
   const feet = o.feet.filter((f) => contRoadDistance(f.x, f.z) > -0.6);
   /** Firm ground of this country on which nothing stands yet, nobody goes (whoever goes on the road itself is in nobody's way) and nobody has laid out anything. */
-  const room = (x: number, z: number, r: number): boolean => dry(x, z) && regionAt(x, z) === region && contSlope(x, z, 3) < 0.45 && (r < 2 || unevenness(x, z, r * 0.7) < 0.8 + r * 0.16) && !near(x, z, r) && !holdOn(x, z, 20 + r) && findsNear(x, z, 12 + r).length === 0
+  const room = (x: number, z: number, r: number): boolean => dry(x, z) && regionAt(x, z) === region && contSlope(x, z, 3) < 0.45 && (r < 2 || unevenness(x, z, r * 0.7) < 0.8 + r * 0.16) && !near(x, z, r) && !holdOn(x, z, 20 + r) && !besideFind(x, z) && findsNear(x, z, 12 + r).length === 0
     && o.towns.every((t) => Math.hypot(t.x - x, t.z - z) > t.r + BEFORE_TOWN_M - 10) && !feet.some((f) => Math.abs(f.x - x) < r + 2 && Math.abs(f.z - z) < r + 2) && !o.bare.some((b) => Math.hypot(b.x - x, b.z - z) < b.r + r) && (o.lanes.length === 0 || toLines(o.lanes, x, z, r + 6) > r + 2.4) && (o.ways.length === 0 || toLines(o.ways, x, z, r + 6) > r + 1.2);
   const put = (kind: StructureKind, x: number, z: number, yaw: number, s: number, rng: Rng, like?: number): void => { const t: Structure = { kind, x: cm(x), z: cm(z), yaw: Math.round(Math.atan2(Math.sin(yaw), Math.cos(yaw)) * 100) / 100, s: Math.round(s * 100) / 100, seed: like ?? Math.floor(rng() * 256) }, p = plateOf(t); o.structures.push(t); book(p.cx, p.cz, p.r * 0.85); };
   const plant = (x: number, z: number, s: number, rng: Rng): void => { const kind = m.tree[Math.floor(rng() * m.tree.length)]!, d = growthDef(kind), r = d.r * s; if (!dry(x, z) || contSlope(x, z, 3) > d.slope || contRoadDistance(x, z) < r + 1.8 || near(x, z, r + 1)) return; o.planted.push({ kind, x: cm(x), z: cm(z), s: Math.round(s * 100) / 100, seed: Math.floor(rng() * 4096) }); book(x, z, r + 0.5); };
@@ -152,7 +152,7 @@ export function arrive(o: Arriving): void {
     if (row) { const step = row.every ?? 1, k0 = Math.max(0, Math.min(a.pts.length - 1 - (row.n - 1) * step, i - Math.floor(((row.n - 1) * step) / 2))), l = Array.from({ length: row.n }, (_, k) => at(k0 + k * step, row.off)); if (l.some((q) => !q || !room(q.x, q.z, 1.2) || contRoadDistance(q.x, q.z) < 0.7)) return false; }
     if (w.pieces || !row) { const deep = w.deep / 2, mid = spot(0, deep + 0.6); if (!seen && !room(mid.x, mid.z, Math.max(deep, Math.min(w.wide, 6)) * 0.9)) return false; if (contRoadDistance(mid.x, mid.z) < deep * 0.7) return false; }
     if (row) { const step = row.every ?? 1, k0 = Math.max(0, Math.min(a.pts.length - 1 - (row.n - 1) * step, i - Math.floor(((row.n - 1) * step) / 2))), kind = row.of === 'wall' ? homes.wall : row.of === 'hedge' ? homes.hedge : row.of, gap = 1 + Math.floor(rng() * (row.n - 2)); for (let k = 0; k < row.n; k++) { if (step === 1 && k === gap && rng() < 0.6) continue; const q = at(k0 + k * step, row.off)!; put(kind, q.x, q.z, q.yaw + (step === 1 ? (rng() - 0.5) * 0.08 : 0), kind === 'hedge' ? 0.94 : 1, rng); } }
-    for (const [kind, u, v, yaw = 0, s = 1] of w.pieces?.(rng, homes) ?? []) { const q = spot(u, v); if (dry(q.x, q.z) && regionAt(q.x, q.z) === region) put(kind, q.x, q.z, o0.yaw + yaw, s, rng, kind === m.mark ? Math.abs(Math.round(a.pts[0]!.x)) % 256 : undefined); }
+    for (const [kind, u, v, yaw = 0, s = 1] of w.pieces?.(rng, homes) ?? []) { const q = spot(u, v); if (dry(q.x, q.z) && regionAt(q.x, q.z) === region && !besideFind(q.x, q.z)) put(kind, q.x, q.z, o0.yaw + yaw, s, rng, kind === m.mark ? Math.abs(Math.round(a.pts[0]!.x)) % 256 : undefined); }
     for (const [u, v, s] of w.trees?.(rng) ?? []) { const q = spot(u, v); plant(q.x, q.z, s, rng); }
     // One clearing for all of it: no tree comes up in the middle of a fold, and none in a wall.
     if (w.pieces) { const m0 = spot(0, w.deep / 2 + 0.4); o.clearings.push({ x: cm(m0.x), z: cm(m0.z), r: cm(Math.hypot(w.wide, w.deep / 2) * (w.wide > 9 ? 0.8 : 1) + 1) }); }
