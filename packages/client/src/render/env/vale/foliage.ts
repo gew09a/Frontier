@@ -83,6 +83,14 @@ function bramble(): Prop {
 const OWN = 'uniform sampler2D uCoverA, uCoverB, uCoverC;\nuniform float uDim;';
 const A = 'vec4 ca = texture2D( uCoverA, uv ), cb = texture2D( uCoverB, uv ), cc = texture2D( uCoverC, uv );';
 
+/** Painted look: a handful of flowers from one root, broad enough to be seen from the saddle, over a few low leaves. */
+function posy(): Prop {
+  const r = mulberry32(77), out: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, stems: Poly[] = [], heads: Poly[] = [], hearts: Poly[] = [];
+  for (let i = 0; i < 2; i++) card('tussock', [0, -0.04, 0], [0, 1, 0], [Math.sin(i * 1.6), 0, Math.cos(i * 1.6)], 0.42, 0.26, out);
+  for (let i = 0; i < 6; i++) { const a = i * 2.4 + r(), d = 0.05 + 0.2 * Math.sqrt(i / 6), h = 0.2 + r() * 0.12, x = Math.sin(a) * d, z = Math.cos(a) * d, k = 0.055 + r() * 0.02; stems.push(tube([[x * 0.5, -0.03, z * 0.5], [x, h, z]], [0.012, 0.009], 3)); heads.push(xf(loft([{ y: 0, r: k * 0.35 }, { y: 0.022, r: k }, { y: 0.04, r: k * 0.55 }], { n: 6, capBot: false }), { r: [(r() - 0.5) * 0.7, 0, (r() - 0.5) * 0.7], p: [x, h, z] })); hearts.push(xf(loft([{ y: 0.035, r: k * 0.36 }, { y: 0.055, r: k * 0.12 }], { n: 5 }), { p: [x, h, z] })); }
+  return [part(out, { c: PAL.leaf, v: 0, top: 0, flatUp: true, sway: soft }), part(join(...stems), { c: PAL.leaf, flatUp: true, sway: soft }), part(join(...heads), { c: '#ffffff', v: 0.03, flatUp: true, sway: soft }), part(join(...hearts), { c: PAL.brass, sway: soft })];
+}
+
 /** Painted look: a tuft of three broad blades' cards, a flower one can see, and most of the ground left alone. */
 interface Fewer { count: number; scale: readonly [number, number]; prop?: () => Prop; live?: string; tint?: string }
 /** Where tufts stand together: islands some paces across, with nothing between them. */
@@ -90,8 +98,8 @@ const ISLANDS = (from: number): string => ` alive *= smoothstep( ${from.toFixed(
 const SPARSE: Readonly<Record<string, Fewer>> = {
   'vale-grass': { count: 1500, scale: [0.75, 1.35], prop: () => tussock(0.46, 0.72, 3, 0.4, 1.1), live: ISLANDS(0.46), tint: ' vColor.rgb = color.rgb * gc.rgb * ( 1.22 + 0.24 * h1( b ) );' },
   tussock: { count: 520, scale: [0.9, 1.7], live: ISLANDS(0.52), tint: ' vColor.rgb = color.rgb * mix( gc.rgb * 1.38, vec3( 0.46, 0.50, 0.16 ), 0.25 * h1( b ) );' },
-  'vale-flower': { count: 620, scale: [1.5, 2.5], live: ' alive *= step( 0.60, n1( b * 0.23 + 21.0 ) );' }, 'vale-pebble': { count: 40, scale: [1.6, 3.2] }, kerb: { count: 110, scale: [2.6, 5.5] }, verge: { count: 420, scale: [0.9, 1.6], live: ISLANDS(0.50), tint: ' vColor.rgb = color.rgb * gc.rgb * ( 1.25 + 0.25 * h1( b ) );' },
-  wheat: { count: 1900, scale: [1.0, 1.4], tint: ' vColor.rgb = color.rgb * mix( vec3( 0.72, 0.50, 0.15 ), vec3( 0.93, 0.70, 0.26 ), n1( b * 0.23 ) ) * ( 0.94 + 0.12 * h1( b ) );' }, fern: { count: 280, scale: [1.2, 2.2] }, bracken: { count: 260, scale: [0.8, 1.3] }, bluebell: { count: 800, scale: [1.1, 1.8] }, heather: { count: 900, scale: [1.0, 1.9] }, moorgrass: { count: 480, scale: [0.9, 1.7] }, mushroom: { count: 90, scale: [1.5, 3] }, reeds: { count: 700, scale: [0.9, 1.6] }, glowcap: { count: 130, scale: [1.4, 3] },
+  'vale-flower': { count: 420, scale: [1.0, 1.7], prop: posy, live: ' alive *= step( 0.58, n1( b * 0.23 + 21.0 ) );' }, 'vale-pebble': { count: 40, scale: [1.6, 3.2] }, kerb: { count: 110, scale: [2.6, 5.5] }, verge: { count: 420, scale: [0.9, 1.6], live: ISLANDS(0.50), tint: ' vColor.rgb = color.rgb * gc.rgb * ( 1.25 + 0.25 * h1( b ) );' },
+  wheat: { count: 1900, scale: [1.0, 1.4], tint: ' vColor.rgb = color.rgb * mix( vec3( 0.72, 0.50, 0.15 ), vec3( 0.93, 0.70, 0.26 ), n1( b * 0.23 ) ) * ( 0.94 + 0.12 * h1( b ) );' }, fern: { count: 240, scale: [0.45, 0.8], prop: bracken, tint: ' vColor.rgb = color.rgb * mix( vec3( 0.130, 0.250, 0.075 ), vec3( 0.240, 0.350, 0.110 ), h1( b ) );' }, bracken: { count: 230, scale: [0.6, 1.05], tint: ' vColor.rgb = color.rgb * mix( vec3( 0.170, 0.290, 0.085 ), vec3( 0.520, 0.320, 0.100 ), smoothstep( 0.62, 0.95, n1( b * 0.11 + 4.0 ) * 0.75 + h1( b ) * 0.35 ) );' }, bluebell: { count: 800, scale: [1.1, 1.8] }, heather: { count: 900, scale: [1.0, 1.9] }, moorgrass: { count: 480, scale: [0.9, 1.7] }, mushroom: { count: 90, scale: [1.5, 3] }, reeds: { count: 700, scale: [0.9, 1.6] }, glowcap: { count: 130, scale: [1.4, 3] },
 };
 const sparser = (k: CoverKind): CoverKind => { const f = SPARSE[k.name]; return !PAINTED || !f ? k : { ...k, count: f.count, scale: f.scale, prop: f.prop?.() ?? k.prop, live: k.live + (f.live ?? ''), tint: k.tint + (f.tint ?? '') }; };
 

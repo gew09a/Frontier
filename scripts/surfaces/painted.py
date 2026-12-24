@@ -19,7 +19,7 @@ HERE = os.path.join(OUT, 'painted')
 ORDER = ['stone', 'brick', 'timber', 'bark', 'plaster', 'thatch', 'slate', 'cloth', 'metal', 'earth', 'turf', 'cobble', 'leaf', 'bone',
          'snow', 'ice', 'sand', 'lava', 'moss', 'redrock', 'salt', 'scree', 'mud']
 
-WARM, COOL = np.array((1.05, 1.0, 0.91)), np.array((0.94, 0.99, 1.07))
+WARM, COOL = np.array((1.04, 1.0, 0.93)), np.array((0.96, 0.995, 1.04))
 
 
 def tint(v, t):
@@ -99,7 +99,7 @@ def stone():
     return c, h
 
 
-def brick(): return masonry(20, 5, 4, 0.66)
+def brick(): return masonry(20, 5, 4, 0.76)
 
 
 def timber():
@@ -191,10 +191,10 @@ def cobble():
     pts = grid_points(123, 6, 6, 0.50); d1, d2, i = cells(pts); edge = bend(d2 - d1, wx, wy)
     ii = np.rint(cv2.remap(i.astype(np.float32), ((X + wx) % 1 * N).astype(np.float32), ((Y + wy) % 1 * N).astype(np.float32), cv2.INTER_NEAREST, borderMode=cv2.BORDER_WRAP)).astype(int)
     r = rng(124); tone, hue = r.uniform(0.92, 1.09, len(pts))[ii], r.random(len(pts))[ii]
-    on = ss(0.012, 0.034, edge); dome = ss(0.010, 0.075, edge)
+    on = ss(0.006, 0.030, edge); dome = ss(0.008, 0.080, edge)
     up = rim(blur(dome, 2), 6); broad = noise(125, 1, 6); st = dabs(126, 100, 26, 10, 0.5, 0.3, 3.0)[0]
     face = tint(tone * (0.95 + 0.09 * dome + 0.08 * (broad - 0.5) + 0.06 * (st - 0.5)) * (1 + 0.24 * np.clip(up, -0.6, 0.8)), hue)
-    return lerp(rgb(0.70 + 0.10 * (broad - 0.5), 1.04, 0.99, 0.90), face, on[..., None]), blur(0.12 + 0.8 * on * (0.6 + 0.4 * dome), 1.6)
+    return lerp(rgb(0.80 + 0.10 * (broad - 0.5), 1.03, 0.99, 0.92), face, on[..., None]), blur(0.12 + 0.8 * on * (0.6 + 0.4 * dome), 1.6)
 
 
 def petals(seed, count, l, w, soft=1.0):
@@ -218,8 +218,8 @@ def petals(seed, count, l, w, soft=1.0):
 
 
 def leaf():
-    v, h = petals(131, 420, 21, 13, 1.2)
-    return tint(0.70 + 0.52 * v, 0.25 + 0.75 * v), lift(h)
+    v, h = petals(131, 360, 24, 15, 1.6)
+    return tint(0.84 + 0.27 * v, 0.25 + 0.75 * v), lift(blur(h, 2))
 
 
 def bone():

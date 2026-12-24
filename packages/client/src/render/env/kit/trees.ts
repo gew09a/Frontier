@@ -26,29 +26,33 @@ const between = (a: string, b: string): string => `#${[1, 3, 5].map((i) => Math.
 
 /** Painted look: greens that are green. Each wood keeps its own, but a crown runs from a cool deep tone to a warm light one. */
 const CLEARER = new Map<string, Leaves>([
-  ['#36402a', ['#3f6b3c', '#5c9440', '#94bd4e']], ['#4a3426', ['#8a4a2a', '#c4722f', '#e8a743']], ['#263330', ['#2c5148', '#3f7355', '#6b9f5f']], ['#45432e', ['#5f6b34', '#93a03f', '#c6c659']],
-  ['#34452a', ['#3d7040', '#62a044', '#a3c853']], ['#4b3a26', ['#8c6428', '#c39434', '#e6c24f']], ['#22302c', ['#264a4a', '#356a5c', '#5a9468']],
+  ['#36402a', ['#3b5836', '#5a7f40', '#8aa84e']], ['#4a3426', ['#7d4a2c', '#b26e34', '#d59a48']], ['#263330', ['#2b4a43', '#3f6750', '#668f5c']], ['#45432e', ['#5a6336', '#87923f', '#b4b457']],
+  ['#34452a', ['#3a603a', '#5e8c42', '#97b352']], ['#4b3a26', ['#7f5f2c', '#ad8838', '#d2b052']], ['#22302c', ['#264545', '#365f55', '#588663']],
 ]);
-const clearer = (l: Leaves): Leaves => CLEARER.get(l[0]) ?? l;
+export const clearer = (l: Leaves): Leaves => CLEARER.get(l[0]) ?? l;
 
-interface Clump { at: V3; r: number; flat: number }
+export interface Clump { at: V3; r: number; flat: number }
 
 /**
- * Painted look: a clump is one big rounded mass, light on top and cool below, with whole tufts of broad leaves lying on it and
- * standing out over its rim. Each mass is shaded for itself, so a crown is a few large shapes and not ten thousand small ones.
+ * Painted look: a clump is a few round lumps grown together, light on their shoulders and cool below, with whole tufts of broad
+ * leaves lying on them and standing out over the rim. Every lump is shaded for itself, so a crown is a dozen soft shapes and not
+ * ten thousand small ones, and none of them is a ball.
  */
-function mass(r: Rng, c: Clump, leaf: Leaves, d: Detail, sway: Paint['sway'], thin: number): Prop {
-  const ry = c.r * Math.min(0.92, c.flat * 1.16), tones: Poly[] = [0, 1, 2].map(() => ({ p: [], f: [], g: [], uv: [], crease: 0 })), n = Math.max(4, Math.round((d ? 6 : 15) * (thin < 0.9 ? 0.8 : 1))), turn = r() * TAU;
-  const body = xf(rock(r, 1, { detail: d ? 1 : 2, cuts: 0, rough: d ? 0.05 : 0.055 }), { s: [c.r * 0.9, ry * 0.9, c.r * 0.9], p: c.at });
-  const out: Prop = [part({ ...body, crease: 180 }, { c: (f) => (f.ny > 0.42 ? leaf[2] : f.ny > -0.25 ? leaf[1] : leaf[0]), v: 0.03, top: 0.1, sway, round: c.at, surf: 'leaf' })];
+export function mass(r: Rng, c: Clump, leaf: Leaves, d: Detail, sway: Paint['sway'], thin = 1): Prop {
+  const ry = c.r * Math.min(0.9, c.flat * 1.12), tones: Poly[] = [0, 1, 2].map(() => ({ p: [], f: [], g: [], uv: [], crease: 0 })), n = Math.max(5, Math.round((d ? 8 : 20) * (thin < 0.9 ? 0.75 : 1))), turn = r() * TAU;
+  const lump = (x: number, y: number, z: number, k: number, detail: number): Poly => xf(rock(r, 1, { detail, cuts: 0, rough: 0.075 }), { s: [c.r * k, ry * k * 0.95, c.r * k], r: [0, r() * 6, 0], p: [c.at[0] + x * c.r, c.at[1] + y * ry, c.at[2] + z * c.r] });
+  const lumps = [lump(0, -0.06, 0, 0.72, 1)], more = d ? 3 : 5;
+  for (let i = 0; i < more; i++) { const a = turn + (i / more) * TAU + (r() - 0.5) * 0.5, high = i % 2 ? 0.34 : -0.04; lumps.push(lump(Math.sin(a) * 0.5, high + (r() - 0.5) * 0.2, Math.cos(a) * 0.5, 0.40 + r() * 0.12, d ? 0 : 1)); }
+  const deep = c.at[1] - ry * 0.35, crest = c.at[1] + ry * 0.35;
+  const out: Prop = [part({ ...join(...lumps), crease: 180 }, { c: (f) => (f.ny > 0.35 && f.y > deep ? leaf[2] : f.ny > -0.35 && f.y > deep ? leaf[1] : leaf[0]), v: 0.02, top: 0.08, sway, surf: 'leaf' })];
   for (let i = 0; i < n; i++) {
-    const y = 1 - (1.72 * (i + 0.5)) / n, q = Math.sqrt(Math.max(0, 1 - y * y)), a = turn + i * 2.39996 + (r() - 0.5) * 0.5, X = Math.sin(a) * q, Z = Math.cos(a) * q, s = c.r * (0.86 + r() * 0.34), edge = i % 3 === 0 && !d;
-    // Most lie on the hull and look outwards; every third stands across it, for the edge against the sky.
-    const out3: V3 = [X, y, Z], up: V3 = edge ? [X, y * 0.8 + 0.25, Z] : [-X * y * 0.9, q + 0.15, -Z * y * 0.9], face: V3 = edge ? [Z, 0.2 * (r() - 0.5), -X] : [X + (r() - 0.5) * 0.5, y + 0.1, Z + (r() - 0.5) * 0.5], k = edge ? 0.62 : 0.9;
-    const l = Math.hypot(up[0], up[1], up[2]) || 1, back = edge ? 0 : s * 0.5;
-    card('broadleaf', [c.at[0] + out3[0] * c.r * k - (up[0] / l) * back, c.at[1] + out3[1] * ry * k - (up[1] / l) * back, c.at[2] + out3[2] * c.r * k - (up[2] / l) * back], up, face, s, s, tones[y > 0.3 ? 2 : y > -0.4 ? 1 : 0]);
+    const y = 1 - (1.66 * (i + 0.5)) / n, q = Math.sqrt(Math.max(0, 1 - y * y)), a = turn + i * 2.39996 + (r() - 0.5) * 0.6, X = Math.sin(a) * q, Z = Math.cos(a) * q, s = c.r * (0.72 + r() * 0.34) * (d ? 1.25 : 1), edge = i % 2 === 0;
+    // Half of them lie on the hull and look outwards; the others stand across it, for the edge against the sky.
+    const up: V3 = edge ? [X + (r() - 0.5) * 0.4, y * 0.8 + 0.2, Z + (r() - 0.5) * 0.4] : [-X * y * 0.9, q + 0.15, -Z * y * 0.9], face: V3 = edge ? [Z + (r() - 0.5) * 0.8, 0.5 * (r() - 0.5), -X + (r() - 0.5) * 0.8] : [X + (r() - 0.5) * 0.6, y + 0.1, Z + (r() - 0.5) * 0.6], k = edge ? 0.5 : 0.82, l = Math.hypot(up[0], up[1], up[2]) || 1, back = edge ? 0 : s * 0.5;
+    const p: V3 = [c.at[0] + X * c.r * k - (up[0] / l) * back, c.at[1] + y * ry * k - (up[1] / l) * back, c.at[2] + Z * c.r * k - (up[2] / l) * back];
+    card(d ? 'canopy' : 'broadleaf', p, up, face, s, s, tones[p[1] + s * 0.4 > crest ? 2 : p[1] + s * 0.4 > deep ? 1 : 0]);
   }
-  tones.forEach((t, i) => { if (t.f.length) out.push(part(t, { c: leaf[i as 0 | 1 | 2], v: 0.07, top: 0, sway, round: c.at })); });
+  tones.forEach((t, i) => { if (t.f.length) out.push(part(t, { c: leaf[i as 0 | 1 | 2], v: 0.06, top: 0, sway, round: [c.at[0], c.at[1] - ry * 0.4, c.at[2]] })); });
   return out;
 }
 

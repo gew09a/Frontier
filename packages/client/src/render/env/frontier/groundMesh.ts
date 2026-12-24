@@ -97,7 +97,7 @@ const FRAG = /* glsl */`
     float wet = 0.62 + 0.3 * rut;
     if ( grade > 0.5 ) {
       // Paving is the same stones, larger and better kept; soil swallows them where nobody sweeps.
-      Surf stones = surfFlat( SURF_COBBLE, wp, grade > 0.84 ? 1.7 : 1.0 );
+      Surf stones = surfFlat( SURF_COBBLE, wp, grade > 0.84 ? ${inLook('1.12', '1.7')} : ${inLook('0.9', '1.0')} );
       vec3 st = mix( vec3( 0.178, 0.160, 0.136 ), vec3( 0.262, 0.238, 0.203 ), smoothstep( 0.6, 1.0, grade ) ) * ( 0.84 + 0.32 * wide );
       ${PAINTED ? 'st = mix( vec3( 0.262, 0.238, 0.206 ), vec3( 0.372, 0.336, 0.286 ), smoothstep( 0.6, 1.0, grade ) ) * ( 0.92 + 0.16 * wide );' : ''}
       st = mix( st, st * vec3( 0.66, 0.62, 0.74 ), evil );

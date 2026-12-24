@@ -32,17 +32,23 @@ export const PAL = {
 
 const cache = new Map<string, THREE.Color>();
 
+/** What a town is built of, in the painted look: warm cream, honey straw, brick red, blue slate, brown wood. Anything else is only made fuller. */
+const PAINTED_AS: Readonly<Record<string, string>> = {
+  '#a2977f': '#d2c09c', '#8c7c62': '#c9aa7c', '#78633f': '#b6924e', '#5a4932': '#8d6d40', '#5c3733': '#9c4c3a', '#3f454b': '#566677', '#4f4034': '#8a6545', '#5c3b26': '#76512f', '#8f6038': '#a5713f',
+  '#857660': '#a08f74', '#4a3d30': '#80623f', '#5a4c3c': '#8f7048', '#8a7354': '#a07c4e', '#7d6748': '#a5824d', '#3f3a36': '#62554a', '#5a4632': '#80603c', '#6f6a68': '#7b7674', '#3d3027': '#5d4430', '#4e4433': '#7d6442',
+};
+
 /** The painted look has the same paints, fuller and less dark: what was nearly black there is a colour here. */
 function fuller(c: THREE.Color): THREE.Color {
   const q = { h: 0, s: 0, l: 0 };
   c.getHSL(q, THREE.SRGBColorSpace);
-  return c.setHSL(q.h, q.s < 0.02 ? q.s : Math.min(Math.max(q.s, 0.74), q.s * 1.16 + 0.02), q.l < 0.52 ? q.l + (0.52 - q.l) * 0.24 : q.l, THREE.SRGBColorSpace);
+  return c.setHSL(q.h, q.s < 0.02 ? q.s : Math.min(Math.max(q.s, 0.74), q.s * (q.h > 0.17 && q.h < 0.45 ? 1.0 : 1.14) + 0.02), q.l < 0.52 ? q.l + (0.52 - q.l) * 0.24 : q.l, THREE.SRGBColorSpace);
 }
 
 /** Hex (sRGB) → cached linear colour. Callers must not mutate the result. */
 export function tone(hex: string): THREE.Color {
   let c = cache.get(hex);
-  if (!c) { c = new THREE.Color(hex); if (PAINTED) fuller(c); cache.set(hex, c); }
+  if (!c) { const own = PAINTED ? PAINTED_AS[hex] : undefined; c = new THREE.Color(own ?? hex); if (PAINTED && !own) fuller(c); cache.set(hex, c); }
   return c;
 }
 
