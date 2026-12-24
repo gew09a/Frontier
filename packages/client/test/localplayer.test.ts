@@ -125,12 +125,12 @@ describe('LocalPlayer', () => {
   });
 
   it('remembers a jump pressed just before landing', () => {
-    me.jump(now);
+    me.jump();
     frame(17);
     // One press, about 60 ms before touching down.
     let pressed = false;
     for (let i = 0; i < 60; i++) {
-      if (!pressed && prediction.state.vy < -6) { pressed = true; me.jump(now); }
+      if (!pressed && prediction.state.vy < -9) { pressed = true; me.jump(); }
       frame(1000 / 60);
     }
     expect(events.map((e) => e.e)).toEqual(['local:jump', 'local:land', 'local:jump']);
