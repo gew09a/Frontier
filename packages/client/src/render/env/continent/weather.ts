@@ -35,7 +35,8 @@ void main() {
   vec4 mv = viewMatrix * vec4( p, 1.0 );
   vec3 along = normalize( ( viewMatrix * vec4( v, 0.0 ) ).xyz );
   float streak = rain * 0.55 + sand * 0.9, wide = rain * 0.006 + snow * ( 0.022 + 0.022 * r ) + ash * ( 0.020 + 0.03 * r ) + sand * 0.012, near = -mv.z;
-  vec2 dir = normalize( along.xy + 1e-4 ), side = vec2( - dir.y, dir.x );
+  // To the right of where it falls: to the left, a streak would turn its back to the eye and never be drawn.
+  vec2 dir = normalize( along.xy + 1e-4 ), side = vec2( dir.y, - dir.x );
   // Never thinner than a pixel, or it would flicker instead of falling.
   float w = max( wide, near * 0.0011 );
   mv.xy += ( streak > 0.0 ? dir : vec2( 0.0, 1.0 ) ) * position.y * max( streak * 0.5, w ) + ( streak > 0.0 ? side : vec2( 1.0, 0.0 ) ) * position.x * w;
