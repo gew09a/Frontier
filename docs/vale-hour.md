@@ -76,6 +76,16 @@ They come by themselves, the first time for whom they are meant, afterwards ever
 | `stack`: It Is Breathing | the charcoal stacks on the heath | for whoever has or has done "Three Bowls" | the stack glows, Bet shouts | one blow puts a small fire out; one that is left alone catches | experience, coin, potions, stew |
 | `supper`: Supper | the pot on the Barrowfield | never by itself: when somebody has told the cook to call them in, and bangs on the pot | he calls the dead by name | they come in and sit down; keep the captains off them | experience, stew |
 
+**Those who come up and speak** (`pieces/meetings.ts`, half a minute each). Between one piece of work and the next somebody walks up. Nobody clicks anything: one stands still or walks on, and it comes out differently. They wait while one is fighting, and are not there for whoever has other things to do.
+
+| `/event` | where | for whom | who | standing still, or walking on |
+|---|---|---|---|---|
+| `toll`: Toll | the road to the quarry | on the way to Dunn, or after | somebody small with a toll | he has never had anybody stop, or he runs ahead and puts it up again |
+| `webbed`: A Long Night | the south of the Webwood | with work from Elsbeth, or after it | a man with a web over his head since Tuesday | he follows one's steps, and Elsbeth has a knife; or he follows another noise |
+| `firstday`: His First Day | the north road, near Larkwell | on the way to Northwatch, or after | a highwayman, since this morning | there is a gap on his card, and one is in it; or he starts again from the top |
+| `relief`: The Relief | the road to the Redsash | with work from Vane, or after it | a sentry of the Host, fourteen months at his post | one has the watch now; or one is like the last one |
+| `late`: Late Home | the road to the barrows | on the way to Cassian, or after | one of the forty rows, who said he would be back by supper | he sees it in one's face, and lies down; or he asks at the next house |
+
 **On the way through Hollowdown** (the same rules):
 
 | `/event` | where | for whom | announced by | what one does |

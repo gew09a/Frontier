@@ -61,7 +61,8 @@ tale('farm', 1, 'Once Round: Goldmeadow', 'alda', {
   text: 'Everybody new walks the bounds: once round the vale, and at every door you ask who needs help. It\'s how we start heroes. The ones who started with a dragon are on another page.\n\nOdo first, at Goldmeadow.',
   calls: 'Get them to sign! Some of them can!',
   wait: 'West gate, first track on the left. And don\'t run it. My mother ran it, and she never could say afterwards where anything was.',
-  done: 'Walking the bounds, are you? Just the one of you. No, I\'m not complaining. Give me the book, I\'ll do my O.\n\nWatch where you step, they\'ve opened half the field.',
+  done: 'Walking the bounds, are you? Just the one of you. No, I\'m not complaining. Give it here, I\'ll do my O.',
+  cheers: 'Watch where you step, they\'ve opened half the field!',
   goals: [{ t: 'talk', label: 'Ask at Goldmeadow who needs help' }],
 });
 tale('boars', 2, 'Rooting Out Trouble', 'odo', {
@@ -86,7 +87,7 @@ tale('hens', 1, 'What the Fox Left', 'pip', {
   text: 'I was meant to watch the hens. Then something came under the door and I watched it.\n\nFour got out alive.',
   calls: 'They\'re in the wheat! I don\'t go in the wheat any more!',
   wait: 'They go sideways when you run at them. I would too.',
-  done: 'All four. He was meant to watch them, was he? He\'s seven. I\'d have watched it, too.\n\nTake this. It came up with the turnips. There was a hand on it.',
+  done: 'He\'s seven. I\'d have watched it, too.\n\nTake this. It came up with the turnips. There was a hand on it.',
   cheers: 'That one\'s lost an eye! She\'ll still lay!',
   goals: [{ t: 'use', thing: 'lost_hen', count: 4, label: 'Hens caught', area: 'goldmeadow' }], pay: { gear: { slot: 'ring', ilvl: 2, rarity: 'common' } },
 });
@@ -113,12 +114,12 @@ tale('wax', 3, 'They Have Been at the Wax', 'ambrose', {
 // ── Cobb's Orchard ──────────────────────────────────────────────────────────────
 tale('bees', 3, 'Once Round: The Orchard', 'odo', {
   page: 2, minLevel: 2, after: ['boars', 'seed'], ender: 'dilys',
-  text: 'Dilys Cobb\'s next in the book. Apples, and five husbands, all of them under the trees.\n\nNothing\'s setting, she says, for want of bees. So go round by Ambrose Fell, and carry her some.',
+  text: 'Dilys Cobb\'s next in the book. Apples, and five husbands, all of them under the trees.\n\nShe wants bees. Go round by Ambrose Fell, and carry her some.',
   calls: 'Over the hill, behind the hollow! Say it\'s for Harold! He did like Harold!',
   wait: 'They come in a basket with a cloth on. Walk, don\'t trot. They know a trot when they feel one.',
-  done: 'Listen to that! Harold, you\'ve got visitors.\n\nAnd you\'re walking the bounds, dear. There. I\'ve signed for all six of us.',
+  done: 'Harold, you\'ve got visitors.\n\nThere, dear. I\'ve signed for all six of us.',
   cheers: 'He went up the hill to ask those grey people for his cart back. They gave him a receipt for it.',
-  goals: [{ t: 'talk', who: 'ambrose', label: 'Ask Ambrose Fell for a swarm', says: 'For Dilys? For Harold? Yes. I\'ve signed your book. That\'s wax, and that\'s my thumb.\n\nTake the basket. The queen\'s in the middle. If it starts to sound like a kettle, stand still, and tell them something nice.' }, { t: 'talk', label: 'Carry the basket to Dilys Cobb' }], pay: { goods: { stew: 2 }, gear: { slot: 'back', ilvl: 4, rarity: 'common' } },
+  goals: [{ t: 'talk', who: 'ambrose', label: 'Ask Ambrose Fell for a swarm', says: 'For Dilys? For Harold? Yes. That\'s wax, and that\'s my thumb.\n\nTake the basket. If it starts to sound like a kettle, stand still, and tell them something nice.' }, { t: 'talk', label: 'Carry the basket to Dilys Cobb' }], pay: { goods: { stew: 2 }, gear: { slot: 'back', ilvl: 4, rarity: 'common' } },
 });
 tale('windfalls', 3, 'Windfalls', 'dilys', {
   minLevel: 2, after: ['bees'],
@@ -180,10 +181,11 @@ tale('roll', 7, 'A Line in Their Book', 'alda', {
 // ── The Southwood ───────────────────────────────────────────────────────────────
 tale('trapper', 4, 'Once Round: The Southwood', 'dilys', {
   page: 3, weight: 0.6, minLevel: 2, after: ['bees', 'windfalls'], ender: 'jory',
-  text: 'Jory Wick\'s next, dear. He comes by every fourth day for his cider, and it\'s been nine. He\'s missed two weddings, but he\'s never missed his cider.\n\nTake him a jug, and the book.',
+  text: 'Jory Wick\'s next, dear. He\'s missed two weddings, but he\'s never missed his cider, and it\'s been nine days.\n\nTake him a jug, and the book.',
   calls: 'Along the cart track, and into the trees! If you don\'t find him, drink it yourself!',
   wait: 'East along the track, into the wood. Look for his smoke. No smoke, then look for him.',
-  done: 'Nine days, and it\'s Dilys who sends somebody. No, I\'m alive. I\'ve got a fire, and my back to a wall.\n\nWhere do I sign? That\'s blood. It\'ll dry.',
+  done: 'Nine days, and it\'s Dilys who sends somebody.\n\nWhere do I sign? That\'s blood. It\'ll dry.',
+  cheers: 'No, I\'m alive! I\'ve got a fire, and my back to a wall!',
   goals: [{ t: 'talk', label: 'Find Jory Wick in the Southwood' }],
 });
 tale('wolves', 6, 'Carts Stop Here', 'hobb', {
@@ -211,7 +213,8 @@ tale('snares', 4, 'What the Snares Caught', 'jory', {
   text: 'Six of my snares have gone off with nothing in them. No fur, no blood. Something\'s been springing them with a stick, to see how they work.',
   calls: 'Press until it clicks! If it doesn\'t click, let go!',
   wait: 'Until it clicks. You\'ll know the other sound when you hear it.',
-  done: 'All six, and you can still count them on your own hands. Eat, there\'s trout. I haven\'t had the stomach.',
+  done: 'All six, and you can still count them on your own hands.',
+  cheers: 'Eat, there\'s trout! I haven\'t had the stomach!',
   goals: [{ t: 'use', thing: 'wolf_snare', count: 6, label: 'Snares reset', area: 'southwood' }], pay: { goods: { trout: 4 }, gear: { slot: 'back', ilvl: 5, rarity: 'uncommon' } },
 });
 tale('pelts', 4, 'Measured Twice', 'jory', {
@@ -219,8 +222,8 @@ tale('pelts', 4, 'Measured Twice', 'jory', {
   text: 'Greta Ashhand wants wolf. Six hides, and the necks whole. I asked who it was for, and she went on measuring something very small.',
   calls: 'Mind the neck when you cut! It\'s the only piece that turns a blade!',
   wait: 'Six necks, with wolf on them. Then take them in to Greta, by the anvil.',
-  done: 'From Jory? So he\'s alive. Good. I\'m making them small. That\'s what you were going to ask. The big ones have all got something by now.',
-  cheers: 'That one\'s worn a collar, poor thing.',
+  done: 'I\'m making them small. That\'s what you were going to ask. The big ones have all got something by now.',
+  cheers: 'So he\'s alive, is he? Good!\n\nThat one\'s worn a collar, poor thing.',
   goals: [{ t: 'collect', from: ['wolf'], chance: 0.6, count: 6, label: 'Wolf hides', area: 'southwood' }], pay: { gear: { slot: 'chest', ilvl: 5, rarity: 'uncommon' } },
 });
 tale('greymaw', 5, 'The One That Taught Them', 'jory', {
