@@ -51,6 +51,21 @@ npm run doctor
 
 That is a Windows setting about `npm`, not about the game. Use the Command Prompt (`cmd`) instead, or type `npm.cmd` where this page says `npm`.
 
+## A version for a friend
+
+```
+npm run pack:friend
+```
+
+Makes `.pack/Frontier-Windows.zip`, about 90 MB: the whole game for a Windows computer on which nothing is installed.
+Unpack it, double click "Play Frontier", and the game opens in the browser, with a world of its own on that computer.
+None of your settings, accounts or characters are in it. A newer zip goes on with the characters of the older one.
+
+- Too big for an email. Put it on OneDrive, Google Drive or the like and send the link.
+- Windows warns about programs without a paid signature: "More info", then "Run anyway". The README.txt inside says so too.
+- On the friend's computer everything listens on that computer only. This is not a way to play together.
+- It can run beside your own copy: it uses other ports (8790, 54340) and keeps its world in `%LOCALAPPDATA%\Frontier`.
+
 ## Controls
 
 | Key | What it does |
