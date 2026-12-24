@@ -25,6 +25,8 @@ scripts/          dev startup, doctor, verify runners. No shell syntax, no npx: 
 | `npm run sandbox` | Briarvale at once, no database, nothing saved; `-- --yard` for the training ground |
 | `npx tsx tests/bots/valeBalance.ts` | how long Briarvale's fights take and what they cost, per class |
 | `python3 scripts/surfaces/make.py` | makes the surface textures again |
+| `npx tsx scripts/sense/check.ts --list` | does Briarvale make sense? Whatever stands in a road, hangs in the air, runs into something else or has a dock on dry land; the rules are in `packages/shared/src/sense/`, one line of plain words each, and a test keeps them at zero |
+| `npx tsx scripts/sense/reach.ts` | after changing the shape of a model: measures again how far each one reaches |
 | `npm run typecheck` | all packages |
 | `npm test` | Vitest (needs PostgreSQL: `npm run db:up`) |
 | `npm run test:e2e` | Playwright |

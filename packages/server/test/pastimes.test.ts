@@ -1,4 +1,4 @@
-import { BRIARVALE, ENEMIES, ERRANDS, TOWN, RARE_TRACES, SKY_DAY_MS, VALE_HAS_NIGHT, beyondBeginners, indoors, isValeRare, lakeAt, pastimesOf, resolveCollisions, valeSlope, valeSpawns } from '@frontier/shared';
+import { BRIARVALE, ENEMIES, ERRANDS, TOWN, TOWNSPEOPLE, RARE_TRACES, SKY_DAY_MS, VALE_HAS_NIGHT, beyondBeginners, indoors, isValeRare, lakeAt, pastimesOf, resolveCollisions, valeSlope, valeSpawns } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { begin } from '../src/sim/ai/hunt.ts';
 import { addThreatTo } from '../src/sim/combat/threat.ts';
@@ -89,7 +89,7 @@ describe('the town', () => {
 
 describe('Larkwell from door to door', () => {
   const { inn, work, homes } = indoors();
-  it('has seats at the inn, work in the workshops and a place in every house', () => { expect(inn.length).toBeGreaterThan(5); expect(work.length).toBeGreaterThan(9); expect(work.some((q) => q.doing === 'hammer')).toBe(true); expect(homes.length).toBeGreaterThan(20); });
+  it('has seats at the inn, work in the workshops, and a place in every house where somebody is in', () => { expect(inn.length).toBeGreaterThan(5); expect(work.length).toBeGreaterThan(9); expect(work.some((q) => q.doing === 'hammer')).toBe(true); expect(homes.length).toBeGreaterThan(10); expect(inn.length + homes.length, 'a bed for all but two').toBeGreaterThanOrEqual(TOWNSPEOPLE.length - 2); });
   it('has a way to every place people go to', () => {
     for (const q of [...ERRANDS, ...inn, ...work, ...homes]) {
       const to = q.via?.[0] ?? q; let x = TOWN.x + 3, z = TOWN.z + 5;
