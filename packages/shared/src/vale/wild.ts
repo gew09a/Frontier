@@ -111,7 +111,8 @@ const PACKS: readonly Pack[] = [
   { area: 'candlepit', from: 0, to: 60, who: ['burrowkin', 'burrowkin'], n: 2, level: 7, roam: 2.5, gap: 16, road: 0, only: back },
   { area: 'candlepit', from: 0, to: 60, who: ['fusetosser'], n: 6, level: 7, roam: 2.5, gap: 13, road: 0, only: back },
   { area: 'tithepost', from: 31, to: 61, who: ['levyman'], n: 9, level: 6, roam: 4, gap: 16 },
-  { area: 'tithepost', from: 7, to: 40, who: ['levyman', 'levy_bow'], n: 9, level: 6, roam: 2, gap: 13, road: 2 },
+  { area: 'tithepost', from: 7, to: 40, who: ['levyman', 'levy_bow'], n: 5, level: 6, roam: 2, gap: 13, road: 2 },
+  { area: 'tithepost', from: 9, to: 52, who: ['levy_bow'], n: 5, level: 6, roam: 3, gap: 15, road: 2 },
   { area: 'tithepost', from: 5, to: 34, who: ['levyman', 'levyman'], n: 3, level: 7, roam: 2, gap: 13, road: 2 },
   { area: 'lookout', from: 16, to: 57, who: ['levyman'], n: 10, level: 8, roam: 4, gap: 16 },
   { area: 'lookout', from: 9, to: 51, who: ['levyman', 'levy_bow'], n: 2, level: 8, roam: 2.5, gap: 15 },
@@ -123,7 +124,8 @@ const PACKS: readonly Pack[] = [
   // One at a time all round outside the wall; those who stand in twos stand behind it.
   { area: 'redsash', from: 46, to: 92, who: ['cutthroat'], n: 13, level: 8, roam: 4, gap: 16 },
   { area: 'redsash', from: 46, to: 88, who: ['poacher'], n: 9, level: 8, roam: 3, gap: 16 },
-  { area: 'redsash', from: 8, to: 38, who: ['cutthroat', 'poacher'], n: 2, level: 8, roam: 2.5, gap: 25, road: 2 },
+  { area: 'redsash', from: 12, to: 40, who: ['cutthroat'], n: 3, level: 8, roam: 3, gap: 17, road: 2 },
+  { area: 'redsash', from: 8, to: 38, who: ['cutthroat', 'poacher'], n: 1, level: 8, roam: 2.5, gap: 25, road: 2 },
   { area: 'redsash', from: 8, to: 38, who: ['cutthroat', 'cutthroat'], n: 1, level: 8, roam: 2.5, gap: 25, road: 2 },
   { area: 'wagonroad', from: 29, to: 61, who: ['levyman'], n: 13, level: 9, roam: 4, gap: 15 },
   { area: 'wagonroad', from: 7, to: 45, who: ['levyman', 'levy_bow'], n: 3, level: 9, roam: 2.5, gap: 14, road: 2 },
@@ -199,7 +201,7 @@ const PAIRS_APART = 21, PAIRS_APART_PIT = 18, /** Where one meets them at one's 
 let spawns: readonly ValeSpawn[] | null = null;
 export function valeSpawns(): readonly ValeSpawn[] {
   if (spawns) return spawns;
-  const rng = mulberry32(5150), out: ValeSpawn[] = [], taken = NAMED.map((n) => ({ x: n.x, z: n.z, gap: n.level >= NORTH_FROM && n.area !== 'candlepit' ? PAIRS_APART_NORTH : 17 }));
+  const rng = mulberry32(5150), out: ValeSpawn[] = [], taken = NAMED.map((n) => ({ x: n.x, z: n.z, gap: n.level < NORTH_FROM ? 17 : n.area === 'candlepit' ? 23 : PAIRS_APART_NORTH }));
   let camp = 0;
   for (const n of NAMED) { const p = collisionOf().settle(n.x, n.z, 1.6); out.push({ enemy: n.enemy, x: p.x, z: p.z, roam: 1.5, level: n.level, area: n.area, camp: camp++ }); }
   for (const r of RARES) {
