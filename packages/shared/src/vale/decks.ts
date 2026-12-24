@@ -35,10 +35,10 @@ const redStair = (u: number, v: number): number | null => {
 const DECKS: Readonly<Partial<Record<StructureKind, { reach: number; /** Only one of this size has it. */ size?: number; at(u: number, v: number): number | null }>>> = {
   broken_tower: { reach: 5, size: RED, at: redStair }, stair_tower: { reach: 6.6, at: stair }, keep: { reach: 14, at: gallery }, dock: { reach: 7.4, at: planks(1.12, -3.9, 7.05, 0.4) },
 };
-export interface Deck { x: number; z: number; reach: number; /** Height over its own base at a point of the map, null beside it. */ over(x: number, z: number): number | null }
+export interface Deck { x: number; z: number; reach: number; /** Height over its own base at a point of the map, null beside it. */ over(x: number, z: number): number | null; /** Metres to the edge of a dock; for other boards it is always far. */ away(x: number, z: number): number }
 let decks: Deck[] | null = null;
 export const valeDecks = (): readonly Deck[] => (decks ??= VALE_STRUCTURES.flatMap((s) => {
   const d = DECKS[s.kind]; if (!d || (d.size !== undefined && s.s !== d.size)) return [];
   const c = Math.cos(s.yaw), n = Math.sin(s.yaw);
-  return [{ x: s.x, z: s.z, reach: d.reach, over: (x: number, z: number) => { const dx = x - s.x, dz = z - s.z; return d.at(dx * c - dz * n, dx * n + dz * c); } }];
+  return [{ x: s.x, z: s.z, reach: d.reach, over: (x: number, z: number) => { const dx = x - s.x, dz = z - s.z; return d.at(dx * c - dz * n, dx * n + dz * c); }, away: (x: number, z: number) => { if (s.kind !== 'dock') return 99; const dx = x - s.x, dz = z - s.z; return Math.hypot(Math.max(0, Math.abs(dx * c - dz * n) - 1.12), Math.max(0, -3.9 - dx * n - dz * c, dx * n + dz * c - 7.05)); } }];
 }));

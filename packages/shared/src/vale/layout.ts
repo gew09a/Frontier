@@ -94,19 +94,23 @@ export function valeScatter(): readonly ScatterProp[] {
   return scattered = openViews(out, VALE_PLANTED.length);
 }
 
-/** Too deep to wade: circles inside the lake's outline. Low, so arrows and spells cross the water. */
+/**
+ * Too deep to wade: circles inside the lake's outline. Low, so arrows and spells cross the water. Round the docks they are
+ * small and close together and begin a hand's breadth from the boards: one walks out over deep water, but not off into it.
+ */
 function deepWater(): Collider[] {
-  const out: Collider[] = [];
-  for (let x = LAKE.x - LAKE.rx - 8; x <= LAKE.x + LAKE.rx + 8; x += 6) for (let z = LAKE.z - LAKE.rz - 8; z <= LAKE.z + LAKE.rz + 8; z += 6) {
+  const out: Collider[] = [], away = (x: number, z: number): number => valeDecks().reduce((m, d) => Math.min(m, d.away(x, z)), 99);
+  const sink = (x: number, z: number, sizes: readonly number[], room: number): void => {
     // A circle stays inside the deep part when its whole rim does.
-    // Beside a dock the circles are smaller: one walks out over the water, not into a wall.
-    const near = valeDecks().reduce((m, d) => { let q = m; for (let a = 0; a < 6.28; a += 0.262) for (const k of [0, 1.2, 2.4, 3.6, 5, 7, 9.5, 12]) if (k < m && d.over(x + Math.sin(a) * k, z + Math.cos(a) * k) !== null) q = Math.min(q, k); return q; }, 99);
-    for (const r of [7, 5, 3.4, 2, 1]) {
-      if (near < 14 ? r + 1 > near : r < 3) continue;
-      if (![0, 1, 2, 3, 4, 5, 6, 7].every((k) => lakeAt(x + Math.sin(k * 0.785) * r, z + Math.cos(k * 0.785) * r) < DEEP)) continue;
+    for (const r of sizes) {
+      if (r + 0.3 > room || ![0, 1, 2, 3, 4, 5, 6, 7].every((k) => lakeAt(x + Math.sin(k * 0.785) * r, z + Math.cos(k * 0.785) * r) < DEEP)) continue;
       out.push({ k: 'circle', x, z, r, h: 0.2, tag: 'deepwater' });
-      break;
+      return;
     }
+  };
+  for (let x = LAKE.x - LAKE.rx - 8; x <= LAKE.x + LAKE.rx + 8; x += 6) for (let z = LAKE.z - LAKE.rz - 8; z <= LAKE.z + LAKE.rz + 8; z += 6) {
+    const room = away(x, z); sink(x, z, [7, 5, 3.4], room);
+    if (room < 12) for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) { const px = x - 2.4 + i * 1.2, pz = z - 2.4 + k * 1.2; sink(px, pz, [1.6, 1, 0.6], away(px, pz)); }
   }
   return out;
 }
