@@ -1,5 +1,5 @@
 import { FOOTPRINTS, type Structure, type StructureKind } from '../frontier/layout.ts';
-import { REACH } from './reach.ts';
+import { REACH, SPREAD } from './reach.ts';
 import { PART_OF, THROUGH, VERGE, HOUSE_M, isHouse } from './roads.ts';
 
 /** What comes in pieces: a piece that crosses a road is left out, because that is where one goes through. */
@@ -31,4 +31,6 @@ export function besideRoads(list: readonly Structure[], road: (x: number, z: num
     return [{ ...s, x, z }];
   });
 }
+/** Room beside a road for something that grows or lies there, whichever way it is turned. */
+export const clearOf = (kind: string, s: number, road: number): boolean => road >= (SPREAD[kind] ?? 0.6) * s + VERGE;
 export const reachOf = (kind: StructureKind): readonly [number, number, number, number] => REACH[kind] ?? [-0.5, 0.5, -0.5, 0.5];

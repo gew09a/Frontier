@@ -126,9 +126,10 @@ function curve(pts: readonly P[]): P[] {
 export interface ValeRoad { /** Half the width of the trodden ground. */ half: number; points: readonly P[] }
 const road = (half: number, ...p: [x: number, z: number, y: number][]): ValeRoad => ({ half, points: curve(p.map(([x, z, y]) => ({ x, z, y }))) });
 
+/** Where one of them goes over the Lark (BRIDGES) it runs straight for as long as the bridge is. */
 export const VALE_ROADS: readonly ValeRoad[] = [
   // North: out of the gate, through the cut between the ridges, and up the scarp to Northwatch.
-  road(2.6, [0, 108, 8], [0, 72, 8], [-6, 40, 6.5], [4, 5, 8], [-2, -35, 12], [10, -72, 20], [14, -98, 24]),
+  road(2.6, [0, 108, 8], [0, 72, 8], [-4.7, 58, 7.2], [-5.5, 50.4, 6.6], [-5.9, 41.6, 6.5], [-6.3, 32.8, 6.5], [-5.8, 26, 6.8], [4, 5, 8], [-2, -35, 12], [10, -72, 20], [14, -98, 24]),
   road(2.2, [14, -98, 24], [44, -122, 26.5], [70, -138, 28.8], [92, -137, 30], [99, -146, 31.4], [98, -160, 32]),
   // The castle road goes up in one long climb along the shoulder of the crag.
   road(2.0, [14, -98, 24], [-6, -138, 27], [-24, -172, 33], [-5, -192, 40], [-17, -206, 45.5], [-32, -216, 51], [-35.4, -228, 54], [-36, -243, 54]),
@@ -139,10 +140,10 @@ export const VALE_ROADS: readonly ValeRoad[] = [
   road(1.8, [-168, 58, 17], [-190, 0, 21], [-192, -48, 19], [-184, -84, 12], [-166, -106, 10], [-150, -114, 10.5]),
   // East: down to the lake and out through the hills.
   road(2.6, [12, 120, 8], [48, 120, 8], [92, 112, 9], [150, 102, 6], [208, 126, 8], [262, 138, 14], [318, 140, 17]),
-  road(2.0, [150, 102, 6], [164, 84, 3], [172, 68, 1.8]),
+  road(1.7, [150, 102, 6], [154.2, 96.9, 4.8], [158.6, 91.2, 3.95], [163, 85.5, 3.1], [172, 68, 1.8]),
   // The village street, along the water, both ways.
   road(1.6, [172, 68, 1.8], [171, 50, 1.9], [173, 34, 2.1], [175, 18, 2.6]),
-  road(1.5, [172, 68, 1.8], [178, 84, 1.8], [186, 104, 2.6], [200, 119, 6], [208, 126, 8]),
+  road(1.5, [172, 68, 1.8], [179, 85.6, 1.95], [181.7, 92.8, 2.0], [184.4, 100, 2.15], [187.4, 105.4, 2.7], [200, 119, 6], [208, 126, 8]),
   road(2.0, [92, 112, 9], [104, 152, 11], [114, 184, 13]),
   // Tracks: made by feet and by whatever people had to push. To the orchard, into Sowhollow, up to the hives, through the wood to the charcoal burners.
   road(1.2, [-112, 146, 5.5], [-90, 172, 6.2], [-76, 198, 7], [-52, 224, 8.5], [-22, 247, 11.5]),
@@ -194,6 +195,16 @@ export function valeRoadDistance(x: number, z: number): number {
     const s = near[i]!, dx = s.bx - s.ax, dz = s.bz - s.az;
     const t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz))), ox = x - s.ax - dx * t, oz = z - s.az - dz * t;
     best = Math.min(best, Math.sqrt(ox * ox + oz * oz) - s.half);
+  }
+  return best;
+}
+
+/** The nearest point of a road's middle, which way the road runs there, and half its width. Null: none within `reach` metres. */
+export function valeRoadLine(x: number, z: number, reach = 6): { x: number; z: number; yaw: number; half: number; d: number } | null {
+  let best: { x: number; z: number; yaw: number; half: number; d: number } | null = null;
+  for (const s of (buckets ??= sortedByPlace()).get(bucketKey(x, z)) ?? []) {
+    const dx = s.bx - s.ax, dz = s.bz - s.az, t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz))), px = s.ax + dx * t, pz = s.az + dz * t, d = Math.hypot(x - px, z - pz);
+    if (d <= reach && (best === null || d < best.d)) best = { x: px, z: pz, yaw: Math.atan2(dx, dz), half: s.half, d };
   }
   return best;
 }

@@ -9,6 +9,8 @@ export interface Drawn { readonly kind: string; readonly x: number; readonly y: 
 export interface Ground {
   /** The land that is drawn. */
   height(x: number, z: number): number;
+  /** What one walks on there: the land, or the boards and stones laid over it. */
+  walk(x: number, z: number): number;
   /** Metres to the edge of the nearest road as it is drawn; negative on it. */
   road(x: number, z: number): number;
   /** Height of the water's surface over this spot, null where there is none. */

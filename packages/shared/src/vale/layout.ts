@@ -6,6 +6,7 @@ import { VALE_OPEN, VALE_PLANTED, VALE_STRUCTURES } from './built.ts';
 import { valeGround, type ValeGround } from './ground.ts';
 import { valeLand, valeSlope } from './relief.ts';
 import { valeDecks } from './decks.ts';
+import { clearOf } from '../sense/clear.ts';
 import { roomColliders, roomOf } from './rooms.ts';
 import { openViews } from './views.ts';
 import { brookAt } from './brook.ts';
@@ -67,7 +68,8 @@ export function valeScatter(): readonly ScatterProp[] {
   for (const [i, p] of VALE_PLANTED.entries()) { const base = girth(p.kind); out.push({ kind: p.kind, x: p.x, z: p.z, r: base.r * p.s, h: base.h * p.s, s: p.s, yaw: i * 1.3, seed: 7000 + i }); }
   const solid = VALE_STRUCTURES.map((s) => { const f = FOOTPRINTS[s.kind]; return { x: s.x, z: s.z, r: (f.k === 'circle' ? f.r : f.k === 'none' ? (s.kind === 'field' ? 5.5 : s.kind === 'dock' ? 5 : 2) : Math.hypot(f.hx, f.hz)) * s.s + (HOMELY.has(s.kind) ? 3.6 : 0) }; });
   for (let i = 0; i < 90_000 && out.length < MOST; i++) {
-    const x = b.minX + 3 + r() * (b.maxX - b.minX - 6), z = b.minZ + 3 + r() * (b.maxZ - b.minZ - 6), roll = r(), size = r();
+    // Every throw takes the same number of dice, whether something grows there or not: who moves a house changes what grows round it and nothing else.
+    const x = b.minX + 3 + r() * (b.maxX - b.minX - 6), z = b.minZ + 3 + r() * (b.maxZ - b.minZ - 6), roll = r(), size = r(), yaw = r() * Math.PI * 2, seed = Math.floor(r() * 1e9);
     let pick = r();
     const way = valeRoadDistance(x, z), lake = lakeAt(x, z);
     if (way < 2.4 || lake < 1.04 || brookAt(x, z).d < 4.6 || quarryDistance(x, z) < QUARRY.rim + 4 || galleryDistance(x, z) < 5 || keepDistance(x, z) < 2 || townDistance(x, z) < 6) continue;
@@ -88,7 +90,8 @@ export function valeScatter(): readonly ScatterProp[] {
     if (way < 6.5 && HANGING.has(kind)) continue;
     if (crowded(x, z, YOUNG.has(kind), 6.2 + 6.4 * hall) || VALE_OPEN.some((c) => Math.hypot(c.x - x, c.z - z) < c.r) || solid.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + girth(kind).r + 1.2) || steep > (LOW.has(kind) ? 0.62 : 1)) continue;
     const s = kind === 'tor' || kind === 'log' || kind === 'stump' ? 0.55 + size * 0.4 : YOUNG.has(kind) ? 0.8 + size * 0.5 : 0.92 + size * 0.36, base = girth(kind);
-    const p: ScatterProp = { kind, x, z, r: base.r * s, h: base.h * s, s, yaw: r() * Math.PI * 2, seed: Math.floor(r() * 1e9) };
+    const p: ScatterProp = { kind, x, z, r: base.r * s, h: base.h * s, s, yaw, seed };
+    if (!clearOf(kind, s, way)) continue;
     out.push(p);
     const cell = near.get(key(x, z)); if (cell) cell.push(p); else near.set(key(x, z), [p]);
   }

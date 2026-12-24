@@ -1,4 +1,4 @@
-import { VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, mulberry32, valeRoadDistance, valeScatter, valeSlope, townDistance } from '@frontier/shared';
+import { VALE_BOUNDS as B, brookAt, clearOf, lakeAt, VALE_STRUCTURES, FOOTPRINTS, mulberry32, valeRoadDistance, valeScatter, valeSlope, townDistance } from '@frontier/shared';
 import { noise2 } from '../noise.ts';
 import { SHARE, SHARES, type ValeCover } from './land.ts';
 
@@ -19,7 +19,7 @@ export function bushes(cover: ValeCover): Bush[] {
     const g = (k: keyof typeof SHARE) => share[SHARE[k]]!, wood = g('forest'), firs = g('pine'), moor = g('heath');
     // In drifts, as they seed themselves.
     const drift = noise2(x * 0.07 + 11, z * 0.07 - 5), odds = (wood * 1.1 + firs * 0.6 + moor + (g('farm') > 0.4 && valeSlope(x, z) > 0.34 ? 0.9 : 0) + 0.25 * (1 - Math.min(1, wood + firs + moor))) * Math.max(0, drift * 2.2 - 0.6) * (1 - g('farm') * (valeSlope(x, z) > 0.34 ? 0.2 : 1)) * (1 - g('stone')) * (1 - g('blight') * 0.8) * (1 - g('grave') * 0.6) * (1 - g('shore') * 0.8) * (1 - g('web') * 0.7);
-    if (dice > odds || valeRoadDistance(x, z) < 2.6 || townDistance(x, z) < 5 || valeSlope(x, z) > 1.2) continue;
+    if (dice > odds || !clearOf('bush', 0.65 + size * 0.75, valeRoadDistance(x, z)) || lakeAt(x, z) < 1.04 || brookAt(x, z).d < 4 || townDistance(x, z) < 5 || valeSlope(x, z) > 1.2) continue;
     const at = key(x, z);
     if (taken.has(at) || solid.some((s) => Math.hypot(s.x - x, s.z - z) < s.r)) continue;
     taken.add(at);
