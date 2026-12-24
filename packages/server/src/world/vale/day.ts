@@ -1,7 +1,7 @@
 import { CHILDREN, ERRANDS, GOSSIP, GREETINGS, SMALL_TALK, TICK_MS, TOWN, TOWNSPEOPLE, TRADES, VALE_ROADS, WATCH_ROUNDS, dayShare, mulberry32, partOfDay, resolveCollisions, type Errand, type ValePersonId } from '@frontier/shared';
 import { steerToward } from '../../sim/ai/steering.ts';
 import { createNpc, type Entity, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
-import { addEntity, emitAt, type Zone } from '../../sim/zone.ts';
+import { addEntity, emitAt, removeEntity, type Zone } from '../../sim/zone.ts';
 
 /**
  * The people of the vale have a day. Those with a name do what they do at their posts and look up when somebody
@@ -14,6 +14,8 @@ interface Walker {
   to: { x: number; z: number } | null; at: Errand | null; until: number; side: number;
   best: number; bestAt: number;
   round: readonly (readonly [x: number, z: number])[] | null; i: number; dir: 1 | -1;
+  /** The door they go home to after dark; null for whoever has nobody waiting. And whether they are behind it. */
+  door: Errand | null; inside: boolean;
 }
 export interface ValeDay { errands: readonly Errand[]; walkers: Walker[]; posts: { e: NpcEntity; yaw: number }[]; rng: () => number; talkAt: number; told: WeakMap<PlayerEntity, { at: number; tale: string | null; greeted: Map<number, number> }>; answer: { e: NpcEntity; text: string; at: number } | null }
 
@@ -28,10 +30,12 @@ export function settleDay(zone: Zone): ValeDay {
   const walker = (body: string, role: 'villager' | 'guard', x: number, z: number, o: Partial<Walker>): void => {
     const at = resolveCollisions(zone.collision, x, z, 0.5), e = createNpc(zone.nextId(), role, body === 'folk_child' ? 'Child' : role === 'guard' ? 'Town Guard' : 'Villager', null, at.x, at.z, rng() * 6.283, zone.collision, { body });
     addEntity(zone, e);
-    walkers.push({ e, kind: 'errand', pace: 1.15 + rng() * 0.5, to: null, at: null, until: 0, side: 0, best: Infinity, bestAt: 0, round: null, i: 0, dir: 1, ...o });
+    walkers.push({ e, kind: 'errand', pace: 1.15 + rng() * 0.5, to: null, at: null, until: 0, side: 0, best: Infinity, bestAt: 0, round: null, i: 0, dir: 1, door: null, inside: false, ...o });
   };
-  for (const body of TOWNSPEOPLE) { const at = errands[Math.floor(rng() * errands.length)]!; walker(body, 'villager', at.x, at.z, { until: rng() * 9000 }); }
-  for (let i = 0; i < CHILDREN; i++) walker('folk_child', 'villager', TOWN.x + 3 + i * 1.3, TOWN.z + 5, { kind: 'child', pace: 3.3 - i * 0.12 });
+  // Two of three go home at night. The rest go to the inn, and one hears about it.
+  const doors = errands.filter((q) => q.doing === 'sweep' || q.doing === 'chop');
+  for (const [i, body] of TOWNSPEOPLE.entries()) { const at = errands[Math.floor(rng() * errands.length)]!; walker(body, 'villager', at.x, at.z, { until: rng() * 9000, door: i % 3 ? doors[i % doors.length]! : null }); }
+  for (let i = 0; i < CHILDREN; i++) walker('folk_child', 'villager', TOWN.x + 3 + i * 1.3, TOWN.z + 5, { kind: 'child', pace: 3.3 - i * 0.12, door: doors[i % doors.length]! });
   for (const [k, round] of WATCH_ROUNDS.entries()) for (let i = 0; i < 2; i++) walker('guard', 'guard', round[0]![0] + i * 1.1, round[0]![1], { kind: 'round', pace: 1.45, round, i: 1, until: i * 900 + k });
   // From the west gate to the east one and back, with whatever he carries.
   const from = (x: number) => VALE_ROADS.find((r) => Math.hypot(r.points[0]!.x - TOWN.x - x, r.points[0]!.z - TOWN.z) < 3)?.points ?? [];
@@ -55,7 +59,16 @@ export function runDay(zone: Zone, day: ValeDay, wallMs: number): void {
     const p = whoIsBy(zone, q.e, LOOKS_UP_M), trade = TRADES[q.e.person!.id as ValePersonId]!;
     q.e.doing = p ? null : trade; turn(q.e, p ? Math.atan2(p.move.x - q.e.move.x, p.move.z - q.e.move.z) : q.yaw, 0.35);
   }
-  for (const w of day.walkers) if (whoIsBy(zone, w.e, 95)) walk(zone, day, w, wallMs);
+  const night = partOfDay(dayShare(wallMs)) === 'night';
+  for (const w of day.walkers) {
+    if (w.inside) {
+      // Out again in the morning, one after the other.
+      if (!night && zone.tick % 20 === 0 && day.rng() < 0.12) { w.inside = false; w.until = zone.now; w.to = null; addEntity(zone, w.e); }
+      continue;
+    }
+    if (night && w.door && w.to !== w.door && (zone.tick + w.e.id) % 40 === 0 && day.rng() < 0.2) { w.at = null; w.to = w.door; w.best = Infinity; w.bestAt = zone.now; w.e.doing = null; }
+    if (whoIsBy(zone, w.e, 95)) walk(zone, day, w, wallMs); else if (night && w.to === w.door && w.door) goIn(zone, w);
+  }
   if (zone.tick % 10 === 0) speak(zone, day);
 }
 
@@ -95,7 +108,11 @@ function choose(day: ValeDay, w: Walker, wallMs: number): void {
   w.at ??= day.errands[0]!; w.to = { x: w.at.x, z: w.at.z };
 }
 
+/** The door is shut behind them; nobody misses what he cannot see. */
+function goIn(zone: Zone, w: Walker): void { w.to = null; w.at = null; w.e.spd = 0; w.inside = true; removeEntity(zone, w.e.id); }
+
 function arrive(zone: Zone, day: ValeDay, w: Walker, there: boolean): void {
+  if (w.door && w.to === w.door) { goIn(zone, w); return; }
   w.to = null; w.e.spd = 0;
   if (w.round) { if (w.round.length > 14) { if (w.i + w.dir < 0 || w.i + w.dir >= w.round.length) { w.dir = w.dir === 1 ? -1 : 1; w.until = zone.now + 15_000; } w.i += w.dir; } else { w.i = (w.i + 1) % w.round.length; w.until = zone.now + (w.i % 3 === 0 ? 4000 : 0); w.e.doing = w.i % 3 === 0 ? 'watch' : null; } return; }
   if (w.kind === 'child') { w.until = zone.now + (day.rng() < 0.75 ? 0 : 2500); w.e.doing = w.until > zone.now ? 'play' : null; return; }

@@ -149,7 +149,7 @@ const SKIN_FRAG_OUT = /* glsl */`
     outgoingLight += diffuseColor.rgb * vState.z * 0.35;
   }
   // And what is dark on it is lifted, what is light stays: more of its own colour, never a glow. Close by nothing changes.
-  outgoingLight *= 1.0 + lifted * 1.15 * ( 1.0 - smoothstep( 0.08, 0.52, dot( outgoingLight, vec3( 0.3, 0.55, 0.15 ) ) ) );
+  outgoingLight *= 1.0 + lifted * 0.85 * ( 1.0 - smoothstep( 0.04, 0.30, dot( outgoingLight, vec3( 0.3, 0.55, 0.15 ) ) ) );
   if ( affix == 3 ) {
     // A hard highlight, one facet at a time: this is plate, not skin.
     vec3 H = normalize( normalize( vViewPosition ) + normalize( ( viewMatrix * vec4( -0.35, 0.80, 0.48, 0.0 ) ).xyz ) );

@@ -1,10 +1,11 @@
-import { BRIARVALE, ENEMIES, RARE_TRACES, isValeRare, lakeAt, pastimesOf, resolveCollisions, valeSlope, valeSpawns } from '@frontier/shared';
+import { BRIARVALE, ENEMIES, RARE_TRACES, SKY_DAY_MS, beyondBeginners, isValeRare, lakeAt, pastimesOf, resolveCollisions, valeSlope, valeSpawns } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { begin } from '../src/sim/ai/hunt.ts';
 import { addThreatTo } from '../src/sim/combat/threat.ts';
 import type { EnemyEntity, PlayerEntity } from '../src/sim/entities.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { createWorld, spawnPlayer, tickWorld, type World } from '../src/sim/world.ts';
+import { wallClock } from '../src/world/vale/night.ts';
 import type { Zone } from '../src/sim/zone.ts';
 
 let world: World, zone: Zone, p: PlayerEntity;
@@ -35,7 +36,7 @@ describe('what they do while nobody disturbs them', () => {
   });
 
   it('every kind in the vale has something to do, but nobody finds a king asleep', () => {
-    for (const s of valeSpawns()) if (ENEMIES[s.enemy].rank === 'normal') expect(pastimesOf(ENEMIES[s.enemy]).length, s.enemy).toBeGreaterThan(1);
+    for (const s of valeSpawns()) if (ENEMIES[s.enemy].rank === 'normal' && !s.night) expect(pastimesOf(ENEMIES[s.enemy]).length, s.enemy).toBeGreaterThan(1);
     expect(pastimesOf(ENEMIES.greymaw).some((q) => q.doing === 'sleep')).toBe(false);
   });
 
@@ -96,4 +97,21 @@ describe('the rare ones', () => {
     for (let i = 0; i < 100; i++) { step(1); told = p.outbox.filter((m) => m.t === 'notice' && m.text === RARE_TRACES.pudding).length; }
     expect(told).toBeLessThanOrEqual(1);
   });
+});
+
+describe('after dark', () => {
+  const at = (share: number): number => share * SKY_DAY_MS;
+  it('people go home, animals sleep, and somebody walks the roads; in the morning it is as it was', () => {
+    const z = zone.vale!.day, walkers = (): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.def.id === 'late_walker' && e.ai.doing !== 'buried');
+    wallClock.now = () => at(0.5); teleportPlayer(zone, p, 4, 116); unseen(); step(200);
+    expect(walkers()).toEqual([]); expect(z.walkers.filter((w) => w.inside).length).toBe(0);
+    wallClock.now = () => at(0.95); step(2400);
+    expect(walkers().length).toBeGreaterThan(6); expect(z.walkers.filter((w) => w.inside).length).toBeGreaterThan(8);
+    for (const e of walkers()) if (e.level > 2) expect(beyondBeginners(e.move.x, e.move.z, e.level, 1)).toBe(false);
+    teleportPlayer(zone, p, -200, 250); unseen(); step(500);
+    const animals = calm(50).filter((e) => e.def.id === 'boar'); expect(animals.filter((e) => e.ai.doing === 'sleep').length).toBeGreaterThan(animals.length * 0.3);
+    wallClock.now = () => at(0.3); teleportPlayer(zone, p, 4, 116); unseen(); step(900);
+    expect(walkers()).toEqual([]); expect(z.walkers.filter((w) => w.inside).length).toBeLessThan(5);
+    wallClock.now = () => Date.now();
+  }, 60_000);
 });
