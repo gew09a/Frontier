@@ -8,20 +8,20 @@ What somebody new sees, does, gets and reads, minute by minute, and what is wron
 
 Goals for the scripted player since 24 December: level 5 by minute 20, level 10 by 90 to 100, reading under 12 %, one event at least every ten minutes, at most 3 deaths in 75 minutes (ranger 3, mage 6). Briarvale runs from level 1 to 10; until then it ran to 8, and most of its quests were for less than 5.
 
-| | target (a person) | target (this player) | before | now: warrior, mage, ranger |
+| | target (a person) | target (this player) | until 24 December | now: warrior, mage, ranger |
 |---|---|---|---|---|
-| first reward | 2 min | 1:15 | 1:27 | 0:31 |
-| first new ability, and somebody to try it on | 5 min | 2 min | 7 to 8 min | 0:55, 0:56, 0:56 |
-| level 2, and the first good weapon | 4 min | 2:30 | 3:23 | 1:20, 1:19, 1:18 |
-| level 5 | 25 min | 20 min | 30 min (mage 40) | 15:22, 14:15, 13:45 |
-| level 8 | 60 to 70 min | 55 min | not in 75 min | 47:19, 48:01, 51:40 |
-| longest stretch without news, first 45 min | 3 min | 2 min | 4:20 | under 3, 3:05, under 3 |
-| something happens that nobody ordered | every 10 min | every 10 min | never | at about 5 to 7, 10 to 13, 32 and 40 to 53 min; **nothing between 14 and 31** |
-| reading | | under 12 % | 26 % (counted too kindly) | **19 %, 19 %, 20 %**, of it words 12 %, 12 %, 11 % |
-| deaths | | 3, 6, 3 in 75 min | 9, 29, not measured | **5**, **11**, 2 in 75 min |
-| first quest against the Host | | by 25 min | 65 min | taken at 11 to 13 min |
+| first reward | 2 min | 1:15 | 0:31 | 0:31 |
+| first new ability, and somebody to try it on | 5 min | 2 min | 0:56 | 0:56 |
+| level 2, and the first good weapon | 4 min | 2:30 | 1:20 | 1:17, 1:14, 1:16 |
+| level 5 | 25 min | 20 min | 15:22, 14:15, 13:45 | 14:11, 14:19, 13:24 |
+| level 8 | | | 47:19, 48:01, 51:40 | 52:38, 53:21, 50:34 |
+| level 10 | 2 to 3 hours | 90 to 100 min | not in Briarvale | 86:22, 104:14, 90:12 |
+| quests offered two levels too low | none | none | not counted; the owner met them at level 4 | 0, 0, 0 of 52, 51, 52 |
+| something happens that nobody ordered | every 10 min | every 10 min | nothing between 14 and 31 | stampede at 7, stack at 21, lanterns at 30, the count at 36 to 44, the service from 77, 96 and 86 on; **nothing from 45 to 77** |
+| reading | | under 12 % | 19 %, 19 %, 20 % | **16, 17, 18 %**, of it words 11, 11, 11 % |
+| deaths in 75 min | | 3, 6, 3 | 5, 11, 2 | **8, 9, 3** |
 
-**Two measurements stand side by side in the last column.** Level 5, level 8, reading and deaths are from 24 December, 75 minutes, with the six rebuilt quests (see "Measured last"). The other rows are older, from 23 December, and have not been repeated. One run per class with one seed. Another seed moves the levels by up to five minutes and the deaths by up to seven, so one run says nothing about deaths.
+One run per class with one seed, 115 minutes, with the levels and the way of 24 December. Another seed moves the levels by up to five minutes and the deaths by up to seven, so one run says little about deaths.
 
 **The yardstick changed on 24 December.** Until then the player did not count what people say to one's face as reading, and never bought a potion in Briarvale. Reading before that day is therefore too low by about 5 %.
 
@@ -83,19 +83,19 @@ They come by themselves, the first time for whom they are meant, afterwards ever
 
 ## Measured last, and what is wrong
 
-24 December, 75 minutes, one run each, six rebuilt quests, corrected yardstick.
+24 December, 115 minutes, one run each, the walk round the bounds with the new levels.
 
-| | level 5 | level 8 | deaths | reading | of it words |
-|---|---|---|---|---|---|
-| goal | 20:00 | 55:00 | 3, 6, 3 | 12 % | |
-| warrior | 15:22 | 47:19 | 5 | 19 % | 12 % |
-| mage | 14:15 | 48:01 | 11 | 19 % | 12 % |
-| ranger | 13:45 | 51:40 | 2 | 20 % | 11 % |
+| | level 5 | level 8 | level 9 | level 10 | quests | kills | deaths | reading | of it words |
+|---|---|---|---|---|---|---|---|---|---|
+| goal | 20:00 | | | 90 to 100 | | | | 12 % | |
+| warrior | 14:11 | 52:38 | 66:07 | 86:22 | 51 | 310 | 8 | 16 % | 11 % |
+| mage | 14:19 | 53:21 | 76:28 | 104:14 | 49 | 245 | 22 | 17 % | 11 % |
+| ranger | 13:24 | 50:34 | 69:30 | 90:12 | 51 | 295 | 5 | 18 % | 11 % |
 
-1. **Mage's deaths.** Three seeds of an hour each: 8, 7 and 6 deaths. Half of all of them in the Barrowfield, where a skeleton and a wight together kill a level 6 mage even from 97 % life. Seven of the 31 groups there are such pairs, and it is the densest place in the north (the next group stands 16 m away, elsewhere 19 to 21). Three pairs that stood 7 to 13 m from a crypt door have been moved back to 15; the density is not changed.
-2. **Enemies who could not come straight at one** paced up and down: the wolves Greymaw calls ran behind a log for 36 seconds, the skeletons in the Barrowfield's crypts never found their own door and healed while one shot at them. Since then whoever has not come closer for a second looks for a way round (`sim/ai/wayRound.ts`). The table above is from before that; it may cost some more lives.
-3. **Reading.** The words are where they should be. The other 7 to 8 % are buttons, lessons and the choice of rewards.
-4. **Dull:** 28 to 32 on the way from the Barrowfield back to Northwatch, 43 to 47 on the way round the lake, 65 to 69 between the Candlepit and Stillmere, for the warrior. The ranger's empty minutes 60 to 65 are the player's fault: he walked against a house while Sim Luddock waited behind it. Repaired; with somebody at his side Sim needs 68 seconds.
+1. **Deaths, the mage above all.** Until now one was two levels above everything in the north, and two at once were no trouble; now one meets them at one's own level, as in the south. A fight against one of one's own level goes as it always did: 6 to 9 seconds, 65 to 90 % of one's health left, all three classes, at every level from 1 to 10. Against two a mage wins about every other time. So there are few pairs in the north now, 27 m from everybody else, and scenes send their people one after the other. What is left of the mage's deaths: about half are those with a skull beside the name, whom she tries one level too early.
+2. **Reading.** The pages of the book cost about 40 words each, eleven times; the words are 11 % and not yet 8.
+3. **Nothing unordered from 45 to 77**, between the north road and the Barrowfield. That is where the next event belongs, best in the Webwood or below Northwatch.
+4. **A player who does everything** still has the king and the last page before him when 115 minutes are over.
 
 ### Six quests that were the weakest, and what they are now
 

@@ -232,7 +232,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     if (!again) { waiting = null; open = ev.said ? null : firstPage(all); shownPage = ''; chosen = favourite(all); ui.windows.toggle('talk', true); }
     draw();
   });
-  ui.on('local:tales', () => { if (state.tales.log.some((t) => t.status === 'ready' && taleGifts(TALES[t.id]!, state.classId ?? 'warrior').length > 0)) figure.soon(); logIsNewer = true; if (waiting?.id) waiting.heard = true; else if (win.open) draw(); });
+  ui.on('local:tales', () => { if (state.tales.log.some((t) => t.status === 'ready' && Object.hasOwn(TALES, t.id) && taleGifts(TALES[t.id]!, state.classId ?? 'warrior').length > 0)) figure.soon(); logIsNewer = true; if (waiting?.id) waiting.heard = true; else if (win.open) draw(); });
   ui.on('local:inventory', () => { if (win.open && !waiting) draw(); });
   ui.on('aura', (ev) => { if (win.open && ev.on && ev.dst === state.me?.id && ev.aura === 'rested') answered(); });
   ui.on('local:notice', (ev) => { if (ev.kind === 'error' && waiting) { waiting = null; draw(); } });
