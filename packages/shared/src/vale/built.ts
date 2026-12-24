@@ -266,7 +266,7 @@ dice(872);
 dice(893);
 put('stone_gate', 304, 139.6, EAST); put('round_tower', 304, 129.4); put('round_tower', 304, 149.8); put('cart', 288, 147.5, 1.4); put('signpost', 284, 132.8); put('campfire', 281, 148); put('crates', 292, 148.8); put('lamp_post', 296, 134.4);
 put('watch_house', 288, 124, SOUTH + 0.05); put('stables', 272, 154, NORTH + 0.1); put('longhouse', 252, 152, NORTH + 0.3); put('well', 279, 130); put('horse_line', 264, 146, 0.1); put('haystack', 264, 158); put('barrels', 277, 122); put('lamp_post', 262, 131.4); put('garden', 246, 162, 0.3); put('bench', 274, 129.6, 0.1);
-along('stone_wall', [[304, 126], [303, 116], [297, 108]], []); along('stone_wall', [[304, 153], [302, 163], [294, 171]], [3]);
+along('stone_wall', [[304, 126.6], [303.8, 121.6]], []); along('stone_wall', [[304, 152.6], [303.8, 157.6]], []); some('cliff', [[303, 116.4, 0.4, 1.1], [299.6, 110, 1.6, 0.95], [303, 163, 2.6, 1.1], [299, 169.4, 4, 0.95]]);
 clear([288, 140, 17], [270, 138, 14]);
 
 // ══ Between low and high ════════════════════════════════════════════════════════
@@ -463,7 +463,7 @@ dice(2148);
   for (const [x, z] of [[-33.6, 12], [9, -30], [-15, -26], [4, -30], [-12, 28], [19, 26], [-6, 14]] as const) k('thorn_wall', x, z, rng() * 6);
   for (const [x, z] of [[-10, 45], [13, 46], [-24, 43], [27, 41], [34, 34], [-34, 36]] as const) k('thorn_wall', x, z, rng() * 6);
   // Before the gate: what is left of the last people who came with a plan.
-  k('host_engine_burnt', 31, 47.6, 0.5); k('bone_pile', 4.4, 49.6); k('bone_pile', -12.4, 46.6); k('banner', -5.4, 53.4); k('crow_tree', 19, 50.4); k('rubble', -7.4, 41.4, 1, 1.2); k('rubble', 8.6, 40.6, 2, 1.1); k('gibbet', -13.4, 55.6, 0.8); k('cart', 15.6, 56, 1.1);
+  k('bone_pile', 4.4, 49.6); k('bone_pile', -12.4, 46.6); k('banner', -5.4, 53.4); k('crow_tree', 19, 50.4); k('rubble', -7.4, 41.4, 1, 1.2); k('rubble', 8.6, 40.6, 2, 1.1); k('gibbet', -13.4, 55.6, 0.8); k('cart', 15.6, 56, 1.1);
   // The lower ward: where the road turns, people lived who thought that the walls were for them.
   put('ruin_house', 12, -186, -1.2, 1.2); put('ruin_house', 16, -204, -1.9, 1.15); put('ruin_house', -40, -190, 1.1, 1.2); put('ruin_house', -46, -176, 1.6, 1.1); along('castle_wall', [[-2, -174], [8, -172]], []); along('castle_wall', [[-34, -164], [-46, -162]], [1]); put('castle_tower', -29, -163.4, 0, 0.9); put('rubble', 4, -180); put('rubble', -36, -182); put('crow_tree', 8, -212); put('crow_tree', -52, -196); some('thorn_wall', [[20, -194], [-54, -188], [2, -166]]); put('gibbet', -14, -166); put('cart', -36, -174, 2);
   // The thorns came up on both sides of the road in one night and met over it. Since then it is a gate, and one goes in under it.

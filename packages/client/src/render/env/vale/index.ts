@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TOWN, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, valeHeight, valeLand, valeScatter, type Room, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
+import { FOOTPRINTS, TOWN, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
 import { viewFocus, worldUniforms } from '../../materials/index.ts';
@@ -39,6 +39,13 @@ export interface ValeEnvironment extends EnvironmentView { /** Triangles per mod
 const OPEN: Readonly<Partial<Record<StructureKind, readonly [shell: KitId, room: KitId]>>> = { cottage: ['cottage_open', 'cottage_room'], inn: ['inn_open', 'inn_room'], barn: ['barn_open', 'barn_room'], windmill: ['mill', 'mill_room'], keep: ['thorn_hall', 'thorn_hall_in'], lodge: ['lodge_open', 'lodge_room'], crypt: ['crypt_open', 'crypt_room'], chapel: ['chapel_open', 'chapel_room'], longhouse: ['longhouse_open', 'longhouse_room'] };
 /** What stands for a structure here. */
 export const drawnAs = (s: Structure): KitId => (roomOf(s) ? OPEN[s.kind]![0] : s.kind);
+const ROWS = /wall|fence|hedge|palisade|barricade|stakes/;
+/** How high something stands. A piece of a wall that runs uphill goes down to its lower end, or that end would hang in the air. */
+function footing(s: Structure): number {
+  const y = valeLand(s.x, s.z), f = FOOTPRINTS[s.kind]; if (f.k !== 'box' || !ROWS.test(s.kind)) return y;
+  const hx = f.hx * s.s, a = valeLand(s.x + Math.cos(s.yaw) * hx, s.z - Math.sin(s.yaw) * hx), b = valeLand(s.x - Math.cos(s.yaw) * hx, s.z + Math.sin(s.yaw) * hx);
+  return Math.min(y, Math.min(a, b) + 0.2 * Math.abs(a - b));
+}
 /** Everything Briarvale is built from, and nothing the frontier needs besides. */
 export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.flatMap((s) => (roomOf(s) ? OPEN[s.kind]! : [s.kind])), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
 
@@ -63,10 +70,10 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
 
   const houses: { s: Structure; room: Room; shell: Item; inner: Item; y: number }[] = [];
   const scale = { x: 1, y: 1, z: 1 }, share = new Float32Array(SHARES);
-  for (const s of VALE_STRUCTURES) {
+  for (const s of valeStanding()) {
     structureScale(s, scale);
     // On a slope a building stands on the lowest ground under it, so that nothing hangs in the air.
-    const y = valeLand(s.x, s.z), [lod, hide] = TINY.has(s.kind) ? [34, 110] : SMALL.has(s.kind) ? [50, 190] : [92, 620];
+    const y = footing(s), [lod, hide] = TINY.has(s.kind) ? [34, 110] : SMALL.has(s.kind) ? [50, 190] : [92, 620];
     const kind = drawnAs(s), look = s.seed % KIT[kind].variants, room = roomOf(s), [ox, oz] = room?.core ?? [0, 0], shell = batch.add(kind, look, s.x + ox * Math.cos(s.yaw) + oz * Math.sin(s.yaw), y, s.z - ox * Math.sin(s.yaw) + oz * Math.cos(s.yaw), s.yaw, scale.x, scale.y, scale.z, lod, hide);
     // The hall of Thornkeep has no roof to take off.
     if (room && s.kind === 'keep') batch.add('thorn_hall_in', 0, s.x - Math.cos(s.yaw) * ASIDE, y, s.z + Math.sin(s.yaw) * ASIDE, s.yaw, 1, 1, 1, 60, 130);

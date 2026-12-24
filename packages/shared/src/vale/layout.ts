@@ -1,10 +1,10 @@
 import { GROWTH } from '../continent/growth.ts';
-import { FOOTPRINTS, structureColliders, type HomeScatterKind, type ScatterKind, type ScatterProp } from '../frontier/layout.ts';
+import { FOOTPRINTS, structureColliders, type HomeScatterKind, type ScatterKind, type ScatterProp, type Structure } from '../frontier/layout.ts';
 import { mulberry32 } from '../rng.ts';
 import type { Collider } from '../world.ts';
 import { VALE_OPEN, VALE_PLANTED, VALE_STRUCTURES } from './built.ts';
 import { valeGround, type ValeGround } from './ground.ts';
-import { valeSlope } from './relief.ts';
+import { valeLand, valeSlope } from './relief.ts';
 import { valeDecks } from './decks.ts';
 import { roomColliders, roomOf } from './rooms.ts';
 import { openViews } from './views.ts';
@@ -111,9 +111,17 @@ function deepWater(): Collider[] {
   return out;
 }
 
+let standing: Structure[] | null = null;
+/** Everything that was laid out, less the pieces of walls and fences that would have to climb a bank: nobody builds them there, and they would hang in the air. */
+export const valeStanding = (): readonly Structure[] => (standing ??= VALE_STRUCTURES.filter((s) => {
+  const f = FOOTPRINTS[s.kind]; if (f.k !== 'box' || !/wall|fence|hedge/.test(s.kind) || s.kind === 'castle_wall') return true;
+  const hx = f.hx * s.s, dx = Math.cos(s.yaw) * hx, dz = Math.sin(s.yaw) * hx;
+  return Math.abs(valeLand(s.x + dx, s.z - dz) - valeLand(s.x - dx, s.z + dz)) < hx * 0.96;
+}));
+
 let colliders: Collider[] | null = null;
 export const valeColliders = (): Collider[] => (colliders ??= [
-  ...valeScatter().map((p): Collider => ({ k: 'circle', x: p.x, z: p.z, r: p.r, h: p.h, tag: p.kind })), ...structureColliders(VALE_STRUCTURES.filter((s) => !roomOf(s))), ...VALE_STRUCTURES.flatMap((s) => { const r = roomOf(s); return r ? roomColliders(s, r) : []; }), ...deepWater(),
+  ...valeScatter().map((p): Collider => ({ k: 'circle', x: p.x, z: p.z, r: p.r, h: p.h, tag: p.kind })), ...structureColliders(valeStanding().filter((s) => !roomOf(s))), ...VALE_STRUCTURES.flatMap((s) => { const r = roomOf(s); return r ? roomColliders(s, r) : []; }), ...deepWater(),
 ]);
 
 /** Middle of an area, for whoever wants to put something there. */
