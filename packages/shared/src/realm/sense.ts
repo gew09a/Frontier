@@ -23,7 +23,7 @@ type Told = Pick<RegionPlan, 'region' | 'book' | 'places' | 'structures' | 'peop
 const LANE_HALF_M = 2.1, PATH_HALF_M = 1.5, AROUND_M = 120;
 
 /** `others`: what stands there besides and is not the country's own: holds, finds, the large things of places. */
-export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: Structure[]; own: Structure[]; others: Structure[] } {
+export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: Structure[]; own: Structure[]; others: Structure[]; /** Where each of the country's own stood before, and where it stands now, if anywhere. */ went: { from: Structure; to: Structure | null }[] } {
   const { region, places, lanes } = o, all = asTheyWillStand(o as RegionPlan), ofTown = new Set([...places.values()].flatMap((p) => p.hub?.structures ?? [])), town = all.filter((s) => ofTown.has(s)), own = all.filter((s) => !ofTown.has(s));
   const box = own.reduce((b, s) => ({ x0: Math.min(b.x0, s.x), x1: Math.max(b.x1, s.x), z0: Math.min(b.z0, s.z), z1: Math.max(b.z1, s.z) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
   const near = (p: Spot): boolean => p.x > box.x0 - AROUND_M && p.x < box.x1 + AROUND_M && p.z > box.z0 - AROUND_M && p.z < box.z1 + AROUND_M;
@@ -31,12 +31,17 @@ export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: S
   const feet = new Map<string, Spot[]>(), G = 16; for (const p of [...o.people.values(), ...o.things, ...o.wakes, ...o.guards, ...o.chests, ...o.hearts, ...Object.values(o.stones)]) { const k = `${Math.floor(p.x / G)},${Math.floor(p.z / G)}`, l = feet.get(k); if (l) l.push(p); else feet.set(k, [p]); }
   const onFeet = (s: Structure): boolean => { for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const p of feet.get(`${Math.floor(s.x / G) + i},${Math.floor(s.z / G) + k}`) ?? []) if (covers(s, p.x, p.z, 0.7)) return true; return false; };
   const boats: Structure[] = [];
-  return { town, others, own: tidy(own.flatMap((s) => afloat(asMeant(s), o, boats)).flatMap((s) => flatter(s, (x, z) => dry(x, z) && regionAt(x, z) === region)), {
+  // Every piece keeps its number on the way, so that what belongs to it can go along.
+  const numbered = own.map((s, i): Structure & { no: number } => ({ ...s, no: i })), laid = tidy(numbered.flatMap((s) => afloat(asMeant(s), o, boats)).flatMap((s) => flatter(s, (x, z) => dry(x, z) && regionAt(x, z) === region)), {
     others,
     road: (x, z) => Math.min(contRoadDistance(x, z), lanes.length ? toLines(lanes, x, z, 14) - LANE_HALF_M : Infinity, ways.length ? toLines(ways, x, z, 12) - PATH_HALF_M : Infinity),
     stays: (s) => s.kind === 'waystone' || s.kind === 'spring_head' || (BOATS.has(s.kind) && !dry(s.x, s.z)),
-    room: (s) => (BOATS.has(s.kind) || dry(s.x, s.z)) && regionAt(s.x, s.z) === region && contSlope(s.x, s.z, 3) < 0.7 && steepUnder(s) <= mostUnder(s) && bumpUnder(s) <= BUMP_M && !onFeet(s),
-  }) };
+    room: (s) => (BOATS.has(s.kind) || dry(s.x, s.z)) && regionAt(s.x, s.z) === region && contSlope(s.x, s.z, 3) < 0.7 && bears(s) && !onFeet(s),
+  });
+  const left = new Set(laid.map((s) => (s as Structure & { no: number }).no)), exact = (v: number): number => Math.round(v * 20) / 20, went: { from: Structure; to: Structure | null }[] = [];
+  own.forEach((from, i) => { if (!left.has(i)) went.push({ from, to: null }); });
+  // Half a decimetre is exact enough for what has stepped aside, and shorter to write down.
+  return { town, others, went, own: laid.map((q) => { const { no, ...s } = q as Structure & { no: number }, from = own[no]!; if (s.x === from.x && s.z === from.z) return s; const to = { ...s, x: exact(s.x), z: exact(s.z), yaw: Math.round(s.yaw * 100) / 100 }; went.push({ from, to }); return to; }) };
 }
 
 // ── Slopes ──────────────────────────────────────────────────────────────────────
@@ -44,7 +49,7 @@ export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: S
 const ROWS = /wall|fence|hedge|stakes|barricade|_rail|palisade/, CLOTH = /tent|market|awning|yurt|hut|pavilion/, FRAME = /rack|frame|scaffold/, LIES = /cliff|rubble|bone|felled|fallen|field|web|cocoon|thorn/;
 /** How much higher the ground is under one end of it than under the other. Nobody puts anything down right at an edge either: at least a pace of ground each way. */
 function steepUnder(s: Structure): number {
-  const p = plateOf(s), least = ROWS.test(s.kind) ? 0 : 0.9, hx = Math.max(p.hx, least), hz = Math.max(p.hz, least); let lo = Infinity, hi = -Infinity;
+  const p = plateOf(s), least = ROWS.test(s.kind) ? 0 : FRAME.test(s.kind) ? 1.6 : 0.9, hx = Math.max(p.hx, least), hz = Math.max(p.hz, least); let lo = Infinity, hi = -Infinity;
   for (const u of [-0.85, 0, 0.85]) for (const v of [-0.85, 0, 0.85]) { const h = contHeight(p.cx + u * hx * p.c + v * hz * p.n, p.cz - u * hx * p.n + v * hz * p.c); lo = Math.min(lo, h); hi = Math.max(hi, h); }
   return hi - lo;
 }
@@ -57,11 +62,13 @@ const BUMP_M = 0.22;
 /** And how much of that it bears: a fence follows a bank, a tent leans, a house has a footing, a statue stands or falls. */
 function mostUnder(s: Structure): number {
   if (LIES.test(s.kind)) return Infinity; const p = plateOf(s), long = Math.max(p.hx, p.hz) * 1.7;
-  if (ROWS.test(s.kind)) return 0.2 + long * 0.45; if (isHouse(s.kind)) return 2.6; if (CLOTH.test(s.kind)) return 0.3 + long * 0.2; if (FRAME.test(s.kind)) return 0.12 + long * 0.08; return isLevel(s.kind) ? 0.55 : 0.25 + long * 0.38;
+  if (ROWS.test(s.kind)) return 0.2 + long * 0.45; if (isHouse(s.kind)) return 2.6; if (CLOTH.test(s.kind)) return 0.3 + long * 0.2; if (FRAME.test(s.kind)) return 0.12 + long * 0.08; return isLevel(s.kind) ? 0.55 : 0.12 + long * 0.36;
 }
+/** Whether the ground takes it as it lies there. */
+export const bears = (s: Structure): boolean => steepUnder(s) <= mostUnder(s) && bumpUnder(s) <= BUMP_M;
 /** Where the hill is too steep for it, a few paces aside; and where it is steep all round, nobody has put it up. */
 function flatter(s: Structure, ok: (x: number, z: number) => boolean): Structure[] {
-  if (s.kind === 'waystone' || s.kind === 'spring_head' || BOATS.has(s.kind) || (steepUnder(s) <= mostUnder(s) && bumpUnder(s) <= BUMP_M)) return [s];
+  if (s.kind === 'waystone' || s.kind === 'spring_head' || BOATS.has(s.kind) || bears(s)) return [s];
   if (!ROWS.test(s.kind)) for (let r = 1; r <= 5; r += 1) for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + r, t = { ...s, x: s.x + Math.sin(a) * r, z: s.z + Math.cos(a) * r }; if (ok(t.x, t.z) && steepUnder(t) <= mostUnder(t)) return [t]; }
   return isHouse(s.kind) ? [s] : [];
 }

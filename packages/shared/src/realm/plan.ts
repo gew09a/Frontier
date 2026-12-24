@@ -315,6 +315,9 @@ function settle(book: RegionContent): RegionPlan {
   for (const s of heads.stones) { planted.push({ kind: 'boulder', x: s.x, z: s.z, s: Math.round(s.s * 100) / 100, seed: Math.abs(Math.round(s.x * 7 + s.z)) % 4096 }); clearings.push({ x: s.x, z: s.z, r: 2.5 }); }
   const laid = sensible({ region, book, places, structures, people, things, wakes, guards, chests, hearts, lanes, stones }, ways);
   const all = [...laid.town, ...laid.own];
+  // The clearing round a building goes with it, and grows over where nothing has been built after all.
+  const went = new Map(laid.went.map((w) => [`${Math.round(w.from.x * 1000)} ${Math.round(w.from.z * 1000)}`, w]));
+  for (let i = clearings.length - 1; i >= 0; i--) { const c = clearings[i]!, w = went.get(`${Math.round(c.x * 1000)} ${Math.round(c.z * 1000)}`); if (!w) continue; const f = sizeOf(w.from.kind, w.from.s); if (Math.abs(c.r - Math.hypot(f.hx, f.hz) - 2) > 0.25) continue; if (w.to) clearings[i] = { x: w.to.x, z: w.to.z, r: c.r }; else clearings.splice(i, 1); }
   // Then what lies between the things: only where somebody has thought about what the places are made of.
   if (spreads(book)) all.push(...between({ region, places, standing: [...all, ...laid.others], own: laid.own, planted, clearings, worn, lanes, ways, bare, spawns, feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests], hearts }));
   return { region, book, places, structures: all, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, lanes, spans, entry, complaints };

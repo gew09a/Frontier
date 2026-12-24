@@ -11,6 +11,7 @@ import { dry, unevenness, type Spot } from './ground.ts';
 import { homesOf, type Homes } from './grounds.ts';
 import type { Clearing, Place, Planted, RealmSpawn } from './plan.ts';
 import { toLines } from './quiet.ts';
+import { bears } from './sense.ts';
 
 /**
  * What lies between the things: a house has its croft beside it behind hurdles, a woodpile at the wall, an old
@@ -117,7 +118,7 @@ function roomFor(o: Between): Book {
   return {
     inside, open, add, tree: (x, z, r) => disc(x, z, r + 0.3), path: (x, z) => disc(x, z, 0.9),
     free(s, gap, over) {
-      const p = plateOf(s); if (contSlope(s.x, s.z, 3) > 0.55) return false;
+      const p = plateOf(s); if (contSlope(s.x, s.z, 3) > 0.55 || !bears(s)) return false;
       const nx = Math.max(1, Math.ceil(p.hx)), nz = Math.max(1, Math.ceil(p.hz));
       row = ROW.test(s.kind) ? s.kind : null; let ok = true;
       for (let i = -nx; i <= nx && ok; i++) for (let k = -nz; k <= nz && ok; k++) { const u = (i / nx) * p.hx, v = (k / nz) * p.hz; ok = open(p.cx + u * p.c + v * p.n, p.cz - u * p.n + v * p.c, gap, 0.9, over); }
