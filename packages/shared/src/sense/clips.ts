@@ -1,4 +1,4 @@
-import { extentOf, type Drawn, type Model, type Trouble } from './drawn.ts';
+import { extentOf, trianglesOf, type Drawn, type Model, type Trouble } from './drawn.ts';
 import { INSIDE } from './roads.ts';
 
 /** One part of a model that hangs together: a plank, a wall, a stone. Its corners, and the ways its sides look (three numbers each). */
@@ -90,3 +90,24 @@ export function clips(list: readonly Drawn[], fine: (a: Drawn, b: Drawn) => bool
   }
   return out;
 }
+
+/** What has boards, slabs or a seat, and nothing growing up through it. */
+const FLOOR = /table|tree_ring|market|well$|fountain|step$|dock|boardwalk|bridge|tent|cover|stair|duckboard|statue|shrine|bench|hut|cart|wagon|crates|barrels|boat|campfire|kettle/;
+/** Neither fern nor stone nor thistle comes up through a floor, a flight of steps, a table or a cart. (Grass and flowers know it from the land's own tables: client vale/land.ts.) */
+export function throughFloors(list: readonly Drawn[]): Trouble[] {
+  const out: Trouble[] = [], CELL = 8, cells = new Map<number, Drawn[]>(), floors = list.filter((d) => !INSIDE.test(d.kind) && (d.solid !== undefined || FLOOR.test(d.kind)));
+  for (const d of floors) { const e = extentOf(d); for (let i = Math.floor(e.x0 / CELL); i <= e.x1 / CELL; i++) for (let k = Math.floor(e.z0 / CELL); k <= e.z1 / CELL; k++) { const key = i * 4096 + k, l = cells.get(key); if (l) l.push(d); else cells.set(key, [d]); } }
+  for (const d of list) {
+    if (!SOFT.test(d.kind) || /field|grain|lavender|flower_bed|driftwood/.test(d.kind)) continue;
+    const e = extentOf(d); let deep = 0, what: Drawn | null = null;
+    for (const f of cells.get(Math.floor(d.x / CELL) * 4096 + Math.floor(d.z / CELL)) ?? []) {
+      const q = extentOf(f); if (e.x1 < q.x0 || e.x0 > q.x1 || e.z1 < q.z0 || e.z0 > q.z1 || e.y0 > q.y1 || e.y1 < q.y0) continue;
+      const b = f.solid ? [-f.solid[0], f.solid[0], -f.solid[1], f.solid[1]] as const : coverOf(f), c = Math.cos(f.yaw), n = Math.sin(f.yaw), t = trianglesOf(d);
+      for (let i = 0; i < t.length; i += 3) { if (t[i + 1]! > q.y1) continue; const x = t[i]! - f.x, z = t[i + 2]! - f.z, u = x * c - z * n, v = x * n + z * c, inside = Math.min(u - b[0], b[1] - u, v - b[2], b[3] - v); if (inside > deep) { deep = inside; what = f; } }
+    }
+    if (what && deep > MOST) out.push({ rule: 'green', what: d.kind, x: d.x, z: d.z, much: deep, say: `comes up ${deep.toFixed(1)} m inside ${what.kind}` });
+  }
+  return out;
+}
+/** Left, right, behind and before of a model where it stands, in metres. */
+const coverOf = (d: Drawn): readonly [number, number, number, number] => { const { p } = d.model; let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let q = 0; q < p.length; q += 3) { x0 = Math.min(x0, p[q]!); x1 = Math.max(x1, p[q]!); z0 = Math.min(z0, p[q + 2]!); z1 = Math.max(z1, p[q + 2]!); } return [x0 * d.sx, x1 * d.sx, z0 * d.sz, z1 * d.sz]; };

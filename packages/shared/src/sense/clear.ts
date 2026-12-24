@@ -33,4 +33,6 @@ export function besideRoads(list: readonly Structure[], road: (x: number, z: num
 }
 /** Room beside a road for something that grows or lies there, whichever way it is turned. */
 export const clearOf = (kind: string, s: number, road: number): boolean => road >= (SPREAD[kind] ?? Math.max(...(REACH[kind as StructureKind] ?? [0.6]).map(Math.abs))) * s + VERGE;
+/** A circle round a structure that nothing of it leaves by much: for whoever scatters things between. */
+export const roundOf = (s: Structure): number => { const b = reachOf(s.kind), f = FOOTPRINTS[s.kind], k = f.k === 'box' ? 1 : s.s; return Math.max(f.k === 'none' ? 1.5 : 0, Math.hypot(Math.max(-b[0], b[1]) * s.s, Math.max(-b[2], b[3]) * k) * 0.92); };
 export const reachOf = (kind: StructureKind): readonly [number, number, number, number] => REACH[kind] ?? [-0.5, 0.5, -0.5, 0.5];

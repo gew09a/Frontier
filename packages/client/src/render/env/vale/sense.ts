@@ -1,4 +1,4 @@
-import { BRIARVALE, areaAt, BROOK, BROOK_HALF, FOOTPRINTS, VALE_BOUNDS as B, VALE_ROADS, VALE_STRUCTURES, WATER_Y, brookAt, courses, doorsToRoads, gatesInWalls, inRoads, isHouse, clips, lakeAt, onGround, onWater, valeHeight, valeLand, valeRoadDistance, type Drawn, type Ground, type Model, type StructureKind, type Trouble } from '@frontier/shared';
+import { BRIARVALE, areaAt, BROOK, BROOK_HALF, FOOTPRINTS, VALE_BOUNDS as B, VALE_ROADS, VALE_STRUCTURES, WATER_Y, brookAt, courses, doorsToRoads, gatesInWalls, inRoads, isHouse, clips, throughFloors, lakeAt, onGround, onWater, valeHeight, valeLand, valeRoadDistance, type Drawn, type Ground, type Model, type StructureKind, type Trouble } from '@frontier/shared';
 import { finish } from '../../../steps.ts';
 import { KIT, type KitId } from '../kit/structures.ts';
 import { propGeometry } from '../kit/prop.ts';
@@ -25,6 +25,6 @@ export const valeGroundSense: Ground = {
 const lakeHere = (x: number, z: number): number | null => (lakeAt(x, z) < 1.3 && valeLand(x, z) < WATER_Y ? WATER_Y : null);
 /** Everything in Briarvale that makes no sense. */
 export const valeTroubles = (list: readonly Drawn[] = valeDrawn()): Trouble[] => [
-  ...inRoads(list, valeGroundSense), ...doorsToRoads(list, valeGroundSense), ...gatesInWalls(list, VALE_ROADS), ...clips(list), ...onGround(list, valeGroundSense), /* What the lake has given back lies on the far shore. */ ...onWater(list, valeGroundSense, (d) => areaAt(d.x, d.z) === 'farshore' && /raft|boat/.test(d.kind)),
+  ...inRoads(list, valeGroundSense), ...doorsToRoads(list, valeGroundSense), ...gatesInWalls(list, VALE_ROADS), ...clips(list), ...throughFloors(list), ...onGround(list, valeGroundSense), /* What the lake has given back lies on the far shore. */ ...onWater(list, valeGroundSense, (d) => areaAt(d.x, d.z) === 'farshore' && /raft|boat/.test(d.kind)),
   ...courses([{ name: 'the Lark', points: BROOK, half: BROOK_HALF }], valeGroundSense, { spring: (x, z) => VALE_STRUCTURES.some((s) => s.kind === 'spring_head' && Math.hypot(s.x - x, s.z - z) < 4), still: lakeHere, edge: (x, z) => x < B.minX + 2 || x > B.maxX - 2 || z < B.minZ + 2 || z > B.maxZ - 2 }),
 ];

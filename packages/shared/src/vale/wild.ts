@@ -287,7 +287,15 @@ export function valeSpawns(): readonly ValeSpawn[] {
   stepBack(out, doors);
   thinOut(out, doors);
   offTheRoads(out);
+  ownGround(out);
   return spawns = out;
+}
+/** Rock, houses and roads have pushed some of them about. Where two groups ended up in each other's lap, the one that came last is not there. */
+const LAP_M = 7;
+function ownGround(out: ValeSpawn[]): void {
+  const gone = new Set<number>();
+  for (const [i, a] of out.entries()) for (const b of out.slice(i + 1)) { if (a.camp === b.camp || a.night || b.night || gone.has(a.camp) || gone.has(b.camp) || Math.hypot(a.x - b.x, a.z - b.z) >= LAP_M) continue; const goes = b.route || b.habit ? a : b; if (!goes.route && !goes.habit) gone.add(goes.camp); }
+  for (let i = out.length - 1; i >= 0; i--) if (gone.has(out[i]!.camp)) out.splice(i, 1);
 }
 /**
  * Whoever comes out of a crypt is not to come out into somebody else's fight. A group that stands too near to one

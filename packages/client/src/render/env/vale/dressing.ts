@@ -1,4 +1,4 @@
-import { BRIDGES, BROOK, brookAt, clearOf, GALLERY, LIME, TOWN, VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, plotAt, quarryDistance, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
+import { BRIDGES, BROOK, brookAt, clearOf, GALLERY, LIME, TOWN, VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, plotAt, quarryDistance, roundOf, SPREAD, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
 import { signOf } from '../kit/signs.ts';
 import type { KitId } from '../kit/structures.ts';
 import { RIPE, SHARE, SHARES, STUBBLE, type ValeCover } from './land.ts';
@@ -86,7 +86,7 @@ function drift(x: number, z: number): [number, number] {
 export function litter(cover: ValeCover): Dressing[] {
   const r = mulberry32(60607), out: Dressing[] = [], share = new Float32Array(SHARES), taken = new Set<number>(), key = (x: number, z: number): number => Math.floor((x - B.minX) / 4) * 1000 + Math.floor((z - B.minZ) / 4);
   for (const t of valeScatter()) taken.add(key(t.x, t.z));
-  const solid = VALE_STRUCTURES.map((s) => { const f = FOOTPRINTS[s.kind]; return { x: s.x, z: s.z, r: (f.k === 'circle' ? f.r : f.k === 'none' ? 1.5 : Math.hypot(f.hx, f.hz)) * s.s + 1 }; });
+  const solid = VALE_STRUCTURES.map((s) => ({ x: s.x, z: s.z, r: roundOf(s) + 0.8 }));
   for (let z = B.minZ + 6; z < B.maxZ - 6; z += PACE) for (let x0 = B.minX + 6; x0 < B.maxX - 6; x0 += PACE) {
     const x = x0 + (r() - 0.5) * PACE * 0.9, zz = z + (r() - 0.5) * PACE * 0.9, roll = r(), size = r(), yaw = r() * 6.283, own = drift(x, zz), lone = r(), skip = lone + 0.34 * (own[1] - 0.5); let pick = r();
     // Not one of everything everywhere: here the ferns have it, there a field of stones, there nothing at all for twenty paces.
@@ -95,7 +95,7 @@ export function litter(cover: ValeCover): Dressing[] {
     if (skip < 0.22 || (g('farm') > 0.4 && valeSlope(x, zz) < 0.32) || valeRoadDistance(x, zz) < 1.4 || townDistance(x, zz) < 4 || valeSlope(x, zz) > 0.9 || lakeAt(x, zz) < 1 || brookAt(x, zz).d < 2.7 || (quarryDistance(x, zz) < 12 && roll < 0.5) || taken.has(key(x, zz)) || solid.some((s) => Math.abs(s.x - x) < s.r && Math.abs(s.z - zz) < s.r)) continue;
     const land = (['web', 'blight', 'grave', 'stone', 'shore', 'forest', 'pine', 'heath'] as const).reduce<keyof typeof HEAPS>((a, k) => (g(k) > (a === 'meadow' ? 0.34 : g(a as 'web')) ? k : a), 'meadow'), heap = HEAPS[land];
     let kind = heap[0]![0]; for (const [k, odds] of heap) { if (pick < odds) { kind = k; break; } pick -= odds; }
-    if (clearOf(kind, 0.75 + size * 0.7, valeRoadDistance(x, zz))) out.push({ kind, x, z: zz, yaw, s: 0.75 + size * 0.7, look: Math.floor(roll * 97) });
+    const wide = (SPREAD[kind] ?? 0.8) * (0.75 + size * 0.7); if (clearOf(kind, 0.75 + size * 0.7, valeRoadDistance(x, zz)) && !solid.some((s) => Math.hypot(s.x - x, s.z - zz) < s.r - 0.8 + wide * 0.9)) out.push({ kind, x, z: zz, yaw, s: 0.75 + size * 0.7, look: Math.floor(roll * 97) });
   }
   return out;
 }
