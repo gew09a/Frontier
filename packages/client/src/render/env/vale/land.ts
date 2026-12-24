@@ -17,7 +17,7 @@ import { COBBLES, SQUARE, YARDS, squareDistance, yardDistance } from './underfoo
 /** Painted look: the same soils in clear colours. What is not in here stays as it is. */
 const CLEAR: Readonly<Record<string, string>> = {
   '#8a9c4e': '#7b9449', '#a8a25e': '#94a354', '#6f8844': '#678645', '#b0a266': '#aea65c', '#7f6a4e': '#9b7b50',
-  '#7f9649': '#758f49', '#937647': '#9c824c', '#6c863f': '#638144', '#5b7638': '#557642', '#758b52': '#6a8554', '#8f7252': '#927550', '#80694c': '#846e4e', '#6b624a': '#667250',
+  '#7f9649': '#758f49', '#937647': '#8f8a4b', '#6c863f': '#638144', '#5b7638': '#557642', '#758b52': '#6a8554', '#8f7252': '#8f7e50', '#80694c': '#82764f', '#6b624a': '#667250',
   '#b8a470': '#bfae6c', '#a08896': '#a2859a', '#927788': '#917590', '#989064': '#98995f', '#93954f': '#93a04e', '#caa24e': '#d5aa4c', '#ddb85c': '#e2be5c', '#b59c62': '#c4aa66', '#8d7150': '#9b7850',
 };
 const hex = (h: string): THREE.Color => paintOf(PAINTED ? CLEAR[h] ?? h : h);

@@ -116,12 +116,12 @@ def timber():
 
 def bark():
     # Broad ribs up the trunk, lit from one side.
-    wave = noise(41, 1, 5, 1.2, 1.0, 2.2); rib = X * 5 + (wave - 0.5) * 2.1
+    wave = noise(41, 1, 5, 1.2, 1.0, 2.2); rib = X * 4 + (wave - 0.5) * 1.5
     f = rib - np.floor(rib); body = np.sin(np.pi * f) ** 0.6
     cut = ss(0.52, 0.66, noise(42, 1, 9, 1.0, 1.0, 2.0)) * ss(0.35, 0.1, np.abs(f - 0.5)) * 0.35
     long = noise(43, 1, 8, 1.0, 1.0, 5.0)
-    c = tint((0.74 + 0.34 * body + 0.12 * (0.5 - f) + 0.12 * (long - 0.5)) * (1 - 0.3 * cut), 0.35 + 0.5 * body)
-    return c, blur(lift(body - cut), 2)
+    c = tint((0.84 + 0.20 * body + 0.10 * (0.5 - f) + 0.12 * (long - 0.5)) * (1 - 0.2 * cut), 0.35 + 0.5 * body)
+    return c, blur(lift(body - cut), 5)
 
 
 def plaster():
@@ -194,7 +194,7 @@ def cobble():
     on = ss(0.006, 0.030, edge); dome = ss(0.008, 0.080, edge)
     up = rim(blur(dome, 2), 6); broad = noise(125, 1, 6); st = dabs(126, 100, 26, 10, 0.5, 0.3, 3.0)[0]
     face = tint(tone * (0.95 + 0.09 * dome + 0.08 * (broad - 0.5) + 0.06 * (st - 0.5)) * (1 + 0.24 * np.clip(up, -0.6, 0.8)), hue)
-    return lerp(rgb(0.80 + 0.10 * (broad - 0.5), 1.03, 0.99, 0.92), face, on[..., None]), blur(0.12 + 0.8 * on * (0.6 + 0.4 * dome), 1.6)
+    return lerp(rgb(0.845 + 0.10 * (broad - 0.5), 1.03, 0.99, 0.92), face, on[..., None]), blur(0.12 + 0.8 * on * (0.6 + 0.4 * dome), 1.6)
 
 
 def petals(seed, count, l, w, soft=1.0):

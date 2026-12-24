@@ -28,9 +28,9 @@ const CLASSIC: Laid = {
 
 /** Laid on with a broad brush (scripts/surfaces/painted.py): everything larger, flatter and duller. */
 const BROAD: Laid = {
-  stone: [5.2, 0.075, 0.9, 0.06], brick: [2.9, 0.045, 0.85, 0.05], timber: [1.5, 0.008, 0.9, 0.04], bark: [2.7, 0.075, 0.95, 0.02], plaster: [4.6, 0.012, 1.0, 0],
+  stone: [5.2, 0.075, 0.9, 0.06], brick: [2.9, 0.035, 0.85, 0.05], timber: [1.5, 0.008, 0.9, 0.04], bark: [2.7, 0.075, 0.95, 0.02], plaster: [4.6, 0.012, 1.0, 0],
   thatch: [2.9, 0.075, 0.9, 0], slate: [3.1, 0.05, 0.85, 0.12], cloth: [2.6, 0.03, 1.0, 0], metal: [2.0, 0.006, 1.0, 0.5], earth: [5.2, 0.03, 0.9, 0.05],
-  turf: [5.0, 0.035, 0.9, 0], cobble: [4.0, 0.04, 0.8, 0.1], leaf: [3.6, 0.03, 0.9, 0], bone: [1.8, 0.012, 1.0, 0.1],
+  turf: [5.0, 0.035, 0.9, 0], cobble: [4.0, 0.028, 0.75, 0.06], leaf: [3.6, 0.03, 0.9, 0], bone: [1.8, 0.012, 1.0, 0.1],
   snow: [6, 0.08, 1.0, 0.1], ice: [6, 0.05, 1.0, 0.9], sand: [6.5, 0.03, 0.9, 0], lava: [4.6, 0.13, 0.9, 0.2], moss: [2.6, 0.06, 1.0, 0], redrock: [6.5, 0.14, 0.9, 0], salt: [5, 0.05, 0.9, 0.15], scree: [4.2, 0.10, 0.8, 0.08], mud: [5, 0.04, 0.9, 0.15],
 };
 const LOOK: Laid = PAINTED ? BROAD : CLASSIC;
@@ -140,7 +140,8 @@ export async function surfaceArrays(colourUrl: string, heightUrl: string, layers
       bump[i] = Math.max(0, Math.min(255, 128 + (dx / SLOPE_RANGE) * 127)); bump[i + 1] = Math.max(0, Math.min(255, 128 + (dy / SLOPE_RANGE) * 127));
       // Lower than what is around it: less sky gets in.
       const around = (at(x + 5, y) + at(x - 5, y) + at(x, y + 5) + at(x, y - 5) + at(x + 11, y + 11) + at(x - 11, y - 11)) / 6;
-      bump[i + 2] = Math.max(70, Math.min(255, 255 - Math.max(0, around - h) * 420));
+      // Painted hollows are a shade darker, never holes.
+      bump[i + 2] = PAINTED ? Math.max(205, 255 - Math.max(0, around - h) * 130) : Math.max(70, Math.min(255, 255 - Math.max(0, around - h) * 420));
       bump[i + 3] = 255;
     }
     // All of these in one go would be half a second without a picture.

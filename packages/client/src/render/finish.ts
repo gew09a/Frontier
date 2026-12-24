@@ -115,7 +115,7 @@ void main() {
   float lum = dot( c, vec3( 0.30, 0.56, 0.14 ) );
 ${PAINTED ? `
   // Painted: colours a little fuller, shadows open and blue rather than black, light warm; nothing darker at the edges.
-  vec3 p = max( mix( vec3( lum ), c, 1.10 ), vec3( 0.0 ) );
+  vec3 p = max( mix( vec3( lum ), c, 1.02 ), vec3( 0.0 ) );
   p = mix( p, vec3( 0.13, 0.15, 0.24 ) + p * 0.80, 0.42 * ( 1.0 - smoothstep( 0.0, 0.42, lum ) ) );
   p *= mix( vec3( 0.97, 1.0, 1.05 ), vec3( 1.035, 1.0, 0.95 ), smoothstep( 0.18, 0.70, lum ) );
   c = mix( c, p, uLook.z );

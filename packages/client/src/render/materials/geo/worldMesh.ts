@@ -184,7 +184,7 @@ export function createWorldMeshBuilder(): MeshBuilder {
         pos.push(w[0]! + o[0], w[1]! + o[1], w[2]! + o[2]);
         nor.push(n[0]!, n[1]!, n[2]!);
         let m = 1 / sum;
-        if (paint.fade) { const [y0, y1, k] = paint.fade; m *= k + (1 - k) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))); }
+        if (paint.fade) { const [y0, y1, deep] = paint.fade, k = PAINTED && !cards && deep < 1 ? 0.45 + 0.55 * deep : deep; m *= k + (1 - k) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))); }
         if (span) { const [y0, y1] = span.get(of[vi]!)!; if (y1 - y0 > 0.02 && l.glow < 0.3) m *= 0.89 + 0.2 * ((high(vi) - y0) / (y1 - y0)); }
         col.push(r * m, gr * m, b * m);
         if (PAINTED) { const rim = rimmed?.get(li), at = rim?.[0].get(vi), mm = (v: number): number => Math.min(32000, Math.round(v * k0 * 1000)); if (rim && at) edge.push(at[0] * 1000, at[1] * 1000, mm(rim[1]), mm(rim[2])); else edge.push(0, 0, 0, 0); solid.push(!cards && !paint.flatUp && !paint.sway && l.glow < 0.3); }
@@ -209,7 +209,7 @@ export function createWorldMeshBuilder(): MeshBuilder {
       if (PAINTED) {
         // Whatever stands on the ground is darker and cooler where it stands: up to a man's height, or half its own.
         let top = 0; for (let i = 0; i < n; i++) if (solid[i] && pos[i * 3 + 1]! > top) top = pos[i * 3 + 1]!;
-        if (top > 0.7) { const up = Math.min(2.1, top * 0.55); for (let i = 0; i < n; i++) if (solid[i]) { const t = Math.min(1, Math.max(0, (pos[i * 3 + 1]! + 0.15) / up)), k = t * t * (3 - 2 * t); col[i * 3]! *= 0.68 + 0.32 * k; col[i * 3 + 1]! *= 0.71 + 0.29 * k; col[i * 3 + 2]! *= 0.80 + 0.20 * k; } }
+        if (top > 0.7) { const up = Math.min(2.1, top * 0.55); for (let i = 0; i < n; i++) if (solid[i]) { const t = Math.min(1, Math.max(0, (pos[i * 3 + 1]! + 0.15) / up)), k = t * t * (3 - 2 * t); col[i * 3]! *= 0.74 + 0.26 * k; col[i * 3 + 1]! *= 0.75 + 0.25 * k; col[i * 3 + 2]! *= 0.82 + 0.18 * k; } }
         geo.setAttribute('aEdge', new THREE.Int16BufferAttribute(edge, 4));
       }
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
