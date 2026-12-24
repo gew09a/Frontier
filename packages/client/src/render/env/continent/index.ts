@@ -114,7 +114,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
     setDetail(l) {
       if (l === level) return;
       level = l; fine = FINESSE[l]!;
-      landUniforms.uReach.value = fine.reach; woodUniforms.uWoodEnd.value.set(fine.cards, fine.groves);
+      landUniforms.uReach.value = fine.reach; woodUniforms.uWoodEnd.value.set(fine.cards, fine.groves); models.finesse(...fine.things);
       last.set(1e9, 0, 0);
     },
     update(dt, timeSec, focus, camera) {

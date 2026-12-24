@@ -1,4 +1,5 @@
-import type { CultureId } from '@frontier/shared/settlements';
+import type { RegionId } from '@frontier/shared';
+import { cultureOf, type CultureId } from '@frontier/shared/settlements';
 import type { Surface } from '../../../materials/index.ts';
 import type { Paint } from '../../../materials/geo/index.ts';
 import { PLASTER, PLASTER_WARM, THATCH, THATCH_DARK } from '../carpentry.ts';
@@ -22,7 +23,24 @@ export interface Style {
 }
 const s = (wall: Style['wall'], wallSurf: Surface, thatch: Style['thatch'], thatchSurf: Surface, roof: Style['roof'], roofSurf: Surface, stone: Style['stone'], timber: Style['timber'], cloth?: Style['cloth']): Style => ({ wall, wallSurf, thatch, thatchSurf, roof, roofSurf, stone, timber, ...(cloth ? { cloth } : {}) });
 
-export const STYLES: Readonly<Record<Exclude<CultureId, 'vale'>, Style>> = {
+/** Countries that share their carpenters with a neighbour, and still would never be taken for each other. */
+type OwnStyle = 'down' | 'wood' | 'crown' | 'ice' | 'storm' | 'drake' | 'rift';
+export type StyleId = Exclude<CultureId, 'vale'> | OwnStyle;
+export const STYLES: Readonly<Record<StyleId, Style>> = {
+  // Chalk and flint under straw and tile: Hollowdown.
+  down: s(['#b7ad98', '#a5957b', '#7d6b53'], 'plaster', ['#9b8048', '#715b33'], 'thatch', ['#6f4c36', '#7c4634', '#5f4a37'], 'slate', ['#8c897f', '#676560'], ['#6b543b', '#41301f'], ['#3d6470', '#93402f']),
+  // Boards gone silver, moss on everything: Elderwood.
+  wood: s(['#7b745c', '#6b6348', '#4f4936'], 'timber', ['#5a6b36', '#414f28'], 'turf', ['#4a5a34', '#5d5a34', '#47502f'], 'turf', ['#6d7362', '#4f5647'], ['#5d5038', '#383020'], ['#5a7a4a', '#a0622e']),
+  // Pale stone, blue roofs and the king's colours: the Dawnreach.
+  crown: s(['#bdb39d', '#ab9f87', '#8d826d'], 'plaster', ['#8a7a4e', '#665839'], 'thatch', ['#35506e', '#3f5a72', '#44546a'], 'slate', ['#a39c8b', '#7d776a'], ['#6a5442', '#3f3127'], ['#2c4a86', '#a87a2a']),
+  // What the ice has left, whitewashed and roped down: the Pale Waste.
+  ice: s(['#9aa3a6', '#8b9296', '#6d7478'], 'plaster', ['#a9b4b9', '#7d8a91'], 'turf', ['#56666f', '#62707a', '#4d5a62'], 'slate', ['#87919a', '#616b75'], ['#6f665b', '#433d38'], ['#3f6f8a', '#8f4550']),
+  // Blue rock and copper gone green, a rod on every ridge: Stormcrown.
+  storm: s(['#6c7079', '#5f626c', '#4e515b'], 'brick', ['#5d7f72', '#43605a'], 'metal', ['#4f7a6e', '#456a66', '#587468'], 'metal', ['#626874', '#484d59'], ['#52463c', '#322a26'], ['#3a5a8a', '#b08a34']),
+  // Red clay and scales, bone at the gable: the Wyrmspine.
+  drake: s(['#8f6a52', '#7d5a45', '#634838'], 'brick', ['#7a4a38', '#583428'], 'slate', ['#5a3038', '#7a4030', '#4e3a3e'], 'slate', ['#7b6d62', '#594e47'], ['#a29478', '#6d6048'], ['#2f5f5a', '#b06a2c']),
+  // Whatever was left of six other towns: the Riven.
+  rift: s(['#7d7482', '#8a7d74', '#5a5464'], 'plaster', ['#5e5668', '#443e50'], 'slate', ['#4a4660', '#6a4452', '#3f4a58'], 'slate', ['#6a6674', '#4c4957'], ['#54464a', '#332a30'], ['#5a4a8a', '#a8683a']),
   marsh: s(['#77705c', '#665d4a', '#4f4a3c'], 'timber', ['#7d7450', '#5b5538'], 'thatch', ['#5d5a42', '#665b3f', '#565138'], 'thatch', ['#605b4d', '#474339'], ['#5b5140', '#3a342a'], ['#46584c', '#74583a']),
   coast: s(['#aeaa9c', '#97958a', '#7f8076'], 'plaster', ['#5b5f5c', '#444846'], 'slate', ['#3f4a50', '#4a5156', '#464b4b'], 'slate', ['#737472', '#54575a'], ['#6a6256', '#443e36'], ['#38566a', '#7c4038']),
   highland: s(['#857d6d', '#766d5e', '#665e51'], 'brick', ['#5f6238', '#474a2c'], 'turf', ['#4b4a45', '#565047', '#454340'], 'slate', ['#79715f', '#585247'], ['#574838', '#382d23'], ['#3f5a4a', '#7a3a30']),
@@ -35,16 +53,16 @@ export const STYLES: Readonly<Record<Exclude<CultureId, 'vale'>, Style>> = {
 };
 
 /** Colours of the kit by what they stand for. */
-const WALLS: Readonly<Record<string, 0 | 1 | 2>> = { [PLASTER]: 0, '#a89b80': 0, '#97947a': 0, '#90926f': 0, [PLASTER_WARM]: 1, '#8e7d62': 1, '#715d46': 2, '#655745': 2, '#6b5a46': 2, '#5d4c3a': 2, '#4a463e': 2 };
-const ROOFS: Readonly<Record<string, 0 | 1 | 2>> = { '#33474b': 0, '#3e4146': 0, '#3c4a48': 0, '#583a37': 1, '#593933': 1, '#533235': 1, '#583f30': 2, '#4a4138': 2, '#3f3a36': 0 };
-const STONES: Readonly<Record<string, 0 | 1>> = { [PAL.stone]: 0, [PAL.stoneShade]: 1, '#80786a': 0, '#615a4e': 1, '#857c6b': 0, '#645c50': 1, '#877e6d': 0, '#655e51': 1, '#7b7363': 0, '#5b554a': 1, '#746c5c': 0, '#565046': 1, '#807767': 0, '#7d7566': 0, '#5e574c': 1, '#7a7364': 0, '#5d574c': 1, '#7d7666': 0, '#5c564b': 1, '#8a8272': 0, '#6c6558': 1, '#857d6d': 0, '#665f53': 1 };
-const WOODS: Readonly<Record<string, 0 | 1>> = { [PAL.wood]: 0, [PAL.woodDark]: 1 };
+const WALLS: Readonly<Record<string, 0 | 1 | 2>> = { [PLASTER]: 0, '#a89b80': 0, '#97947a': 0, '#90926f': 0, [PLASTER_WARM]: 1, '#8e7d62': 1, '#715d46': 2, '#655745': 2, '#6b5a46': 2, '#8b8271': 0, '#5d4c3a': 2, '#4a463e': 2 };
+const ROOFS: Readonly<Record<string, 0 | 1 | 2>> = { '#33474b': 0, '#3e4146': 0, '#3c4a48': 0, '#583a37': 1, '#593933': 1, '#533235': 1, '#583f30': 2, '#4a4138': 2, '#3f3a36': 0, '#383a52': 0, '#3f454b': 0, '#5c3733': 1, '#4f4034': 2, '#574c3e': 2, '#6b5f4c': 2, '#4d463c': 2 };
+const STONES: Readonly<Record<string, 0 | 1>> = { [PAL.stone]: 0, [PAL.stoneShade]: 1, '#80786a': 0, '#615a4e': 1, '#857c6b': 0, '#645c50': 1, '#877e6d': 0, '#655e51': 1, '#7b7363': 0, '#5b554a': 1, '#746c5c': 0, '#565046': 1, '#807767': 0, '#7d7566': 0, '#5e574c': 1, '#7a7364': 0, '#5d574c': 1, '#7d7666': 0, '#5c564b': 1, '#8a8272': 0, '#6c6558': 1, '#857d6d': 0, '#665f53': 1, '#544e45': 1, '#5a544a': 1, '#6d6658': 0, '#776f61': 0, '#777062': 0, '#524e50': 1, '#6f6a66': 0 };
+const WOODS: Readonly<Record<string, 0 | 1>> = { [PAL.wood]: 0, [PAL.woodDark]: 1, '#7e6546': 0, '#5a4c3c': 0, '#8a7354': 0, '#7d6748': 0, '#48372a': 1, '#4a3d30': 1, '#30241e': 1, '#3d3027': 1, '#47362b': 1, '#4e4433': 1, '#503e30': 1, '#544029': 1 };
 
 export function restyle(prop: Prop, st: Style): Prop {
   const swap = (hex: string): string => {
     const w = WALLS[hex], r = ROOFS[hex], q = STONES[hex], t = WOODS[hex];
     if (w !== undefined) return st.wall[w];
-    if (hex === THATCH) return st.thatch[0];
+    if (hex === THATCH || hex === '#8a7446') return st.thatch[0];
     if (hex === THATCH_DARK) return st.thatch[1];
     if (r !== undefined) return st.roof[r];
     if (q !== undefined) return st.stone[q];
@@ -58,3 +76,7 @@ export function restyle(prop: Prop, st: Style): Prop {
     return part(poly, next);
   });
 }
+
+const OWN: Readonly<Partial<Record<RegionId, StyleId>>> = { hollowdown: 'down', elderwood: 'wood', dawnreach: 'crown', palewaste: 'ice', stormcrown: 'storm', wyrmspine: 'drake', riven: 'rift' };
+/** How the towns of this country look. */
+export const styleOf = (r: RegionId): StyleId => { const own = OWN[r], c = cultureOf(r).id; return own ?? (c === 'vale' ? 'down' : c); };

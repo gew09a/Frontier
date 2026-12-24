@@ -10,7 +10,7 @@ import { KIT, type KitId } from '../kit/structures.ts';
  * first of its kind comes near and given up when nobody has needed it for a while: the whole land
  * has far more kinds than would fit on a card at once, any one place has a dozen.
  */
-export interface Thing extends Item { readonly kind: KitId; readonly variant: number; /** Brightness, so that no two trees are twins. */ readonly shade: number; /** Rise per metre along its own x and z. Change them, then `pose`. */ lean: number; tilt: number; mesh: THREE.BatchedMesh | null }
+export interface Thing extends Item { readonly kind: KitId; readonly variant: number; /** Brightness, so that no two trees are twins. */ readonly shade: number; /** Rise per metre along its own x and z. Change them, then `pose`. */ lean: number; tilt: number; mesh: THREE.BatchedMesh | null; /** Built, not grown: what has no brightness of its own. */ readonly made: boolean }
 export interface Models {
   readonly object: THREE.Group;
   /** Whether a kind that stands somewhere has no model yet. */
@@ -22,6 +22,8 @@ export interface Models {
   pose(t: Thing, stretch: number, spread: number, sink: number, tilt: number): void;
   /** Choose near, far or hidden for everything, from this eye. */
   refresh(eye: THREE.Vector3): void;
+  /** For slower machines: what people have built loses its detail sooner, and its small things are left out sooner. Shares of the distances. */
+  finesse(lod: number, small: number): void;
   /** Build missing models until the clock says so. True while something is missing. */
   work(until: number): boolean;
   readonly items: ReadonlySet<Thing>;
@@ -32,6 +34,8 @@ export interface Models {
 interface Batch { kind: KitId; mesh: THREE.BatchedMesh | null; near: number[]; far: number[]; room: number; items: Set<Thing>; /** When it was last needed, in refreshes. */ used: number; vertices: number }
 /** Batches nobody needs are kept until there are more than this many of them, or more vertices than that. */
 const IDLE = 10, MOST_VERTICES = 2_600_000;
+/** Whatever is gone from view this near is a small thing: a bench, a barrel, a string of flags. */
+const SMALL = 270;
 /** Triangles made in one go. */
 const SLICE = 160;
 
@@ -47,12 +51,12 @@ function* geometryOf(kind: KitId, v: number, d: 0 | 1): Steps<THREE.BufferGeomet
 export function createModels(): Models {
   const object = new THREE.Group(), batches = new Map<KitId, Batch>(), queue: Batch[] = [], items = new Set<Thing>(), stats = { kinds: 0, items: 0, vertices: 0 };
   object.name = 'things';
-  let job: Steps<void> | null = null, clock = 0;
+  let job: Steps<void> | null = null, clock = 0, finer = 1, nearer = 1;
   const eye = new THREE.Vector3(1e9, 0, 0);
 
   const pick = (t: Thing): void => {
     if (!t.mesh) return;
-    const dx = t.x - eye.x, dy = t.y - eye.y, dz = t.z - eye.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz), slack = t.shown === 1 ? 4 : 0, want: 0 | 1 | 2 = d > t.hide ? 0 : d < t.lod + slack ? 1 : 2;
+    const dx = t.x - eye.x, dy = t.y - eye.y, dz = t.z - eye.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz), slack = t.shown === 1 ? 4 : 0, hide = t.made && t.hide < SMALL ? t.hide * nearer : t.hide, want: 0 | 1 | 2 = d > hide ? 0 : d < (t.made ? t.lod * finer : t.lod) + slack ? 1 : 2;
     if (want === t.shown) return;
     if ((want === 0) !== (t.shown === 0)) t.mesh.setVisibleAt(t.id, want !== 0);
     if (want) t.mesh.setGeometryIdAt(t.id, want === 1 ? t.near : t.far);
@@ -103,7 +107,7 @@ export function createModels(): Models {
     add(kind, variant, x, y, z, yaw, sx, sy, sz, lod, hide, shade = 1) {
       let b = batches.get(kind);
       if (!b) { b = { kind, mesh: null, near: [], far: [], room: 0, items: new Set(), used: clock, vertices: 0 }; batches.set(kind, b); queue.push(b); }
-      const v = variant % KIT[kind].variants, t: Thing = { kind, variant: v, shade, lean: 0, tilt: 0, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, lod, hide, shown: 0, plume: KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false };
+      const v = variant % KIT[kind].variants, t: Thing = { kind, variant: v, shade, lean: 0, tilt: 0, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, lod, hide, shown: 0, plume: KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false, made: shade === 1 && kind !== 'home_rooms' };
       b.items.add(t); items.add(t); stats.items = items.size;
       if (b.mesh) stand(b, t);
       return t;
@@ -115,6 +119,7 @@ export function createModels(): Models {
       b?.items.delete(t); items.delete(t); stats.items = items.size;
       t.id = -1; t.mesh = null;
     },
+    finesse(lod, small) { finer = lod; nearer = small; },
     refresh(at) {
       eye.copy(at); clock++;
       for (const t of items) pick(t);
