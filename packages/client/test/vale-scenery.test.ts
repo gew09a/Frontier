@@ -49,7 +49,7 @@ describe('the building kit', () => {
     for (const k of VALE_ONLY) {
       const f = FOOTPRINTS[k];
       // The continent's places are measured in places.test.ts, where their rubble is.
-      if (f.k === 'none' || f.k === 'gate' || k in PLACE_FOOTPRINTS || k in HOST_FOOTPRINTS || k in FIND_FOOTPRINTS || k === 'crane') continue; // A crane's jib is four metres up.
+      if (f.k === 'none' || f.k === 'gate' || k in PLACE_FOOTPRINTS || k in HOST_FOOTPRINTS || k in FIND_FOOTPRINTS || k === 'crane' || k === 'silk_tree') continue; // A crane's jib is four metres up, the Distaff's boughs are ten, and its threads give way.
       for (let v = 0; v < KIT[k].variants; v++) {
         const m = reach(propGeometry(KIT[k].build(v, 0))), name = `${k}:${v}`;
         if (f.k === 'box') {
@@ -84,7 +84,7 @@ describe('the building kit', () => {
     const vale = valeKinds(), built = [...finish(kitSteps(['fence', 'oak'])).keys()];
     expect(new Set(built.map((k) => k.split(':')[0]))).toEqual(new Set(['fence', 'oak']));
     for (const k of ['cinder_citadel', 'dark_keep', 'metro_wall', 'grand_spire'] as const) { expect(vale).not.toContain(k); expect(FRONTIER_KINDS).toContain(k); }
-    for (const k of ['inn_open', 'mage_tower', 'castle_wall', 'webtree'] as const) { expect(vale).toContain(k); expect(FRONTIER_KINDS as readonly KitId[]).not.toContain(k); }
+    for (const k of ['inn_open', 'mage_top', 'castle_wall', 'webtree'] as const) { expect(vale).toContain(k); expect(FRONTIER_KINDS as readonly KitId[]).not.toContain(k); }
     for (const s of VALE_STRUCTURES) expect(vale).toContain(drawnAs(s));
     for (const p of valeScatter()) expect(vale).toContain(p.kind);
   });

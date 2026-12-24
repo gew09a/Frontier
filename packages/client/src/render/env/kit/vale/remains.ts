@@ -17,8 +17,8 @@ export function chimneyStack(v: number, d: Detail): Prop {
   ), STONE), part(xf(block(0.9, 0.1, 0.8), { p: [0, 0.02, 0.1] }), { c: '#191614', v: 0.05, top: 0, surf: 'none' })];
   if (d) return out;
   out.push(part(join(tube([[-0.42, 1.0, 0], [0, 1.02, 0.1], [0.1, 0.94, 0.12]], [0.02, 0.02, 0.02], 4), xf(loft([{ y: 0, r: 0.1 }, { y: 0.07, r: 0.2 }, { y: 0.24, r: 0.18 }, { y: 0.27, r: 0.21 }], { n: 9 }), { p: [0.1, 0.55, 0.12] })), iron));
-  out.push(part(join(...Array.from({ length: 16 }, () => { const a = r() * 6.28, q = 1.0 + r() * 1.5; return xf(block(0.34, 0.16, 0.2, { bev: 0.02 }), { p: [Math.sin(a) * q, 0.05 + r() * 0.1, Math.cos(a) * q], r: [r() * 0.5, r() * 6, r() * 0.4] }); }), ...Array.from({ length: 5 }, () => xf(rock(r, 0.24 + r() * 0.14, { detail: 0, cuts: 3 }), { p: [(r() - 0.5) * 3.6, 0.06, (r() - 0.5) * 3] }))), STONE));
-  out.push(part(join(beam([-2.4, 0.12, 1.0], [0.9, 0.55, 1.5]), beam([1.2, 0.1, -1.4], [2.3, 0.3, 1.6], 0.1), beam([-1.6, 0.1, -1.0], [-0.5, 1.9, -0.6], 0.1)), CHAR));
+  out.push(part(join(...Array.from({ length: 16 }, () => { const a = r() * 6.28, q = 0.95 + r() * 0.55; return xf(block(0.34, 0.16, 0.2, { bev: 0.02 }), { p: [Math.sin(a) * q, 0.05 + r() * 0.1, Math.cos(a) * q], r: [r() * 0.5, r() * 6, r() * 0.4] }); }), ...Array.from({ length: 5 }, () => xf(rock(r, 0.24 + r() * 0.14, { detail: 0, cuts: 3 }), { p: [(r() - 0.5) * 2.1, 0.06, (r() - 0.5) * 2.1] }))), STONE));
+  out.push(part(join(beam([-1.45, 0.12, 0.75], [0.9, 0.5, 1.2]), beam([1.05, 0.1, -1.1], [1.35, 0.3, 0.8], 0.1), beam([-1.2, 0.1, -0.95], [-0.5, 1.9, -0.6], 0.1)), CHAR));
   return out;
 }
 
@@ -40,7 +40,7 @@ export function burntFrame(v: number, d: Detail): Prop {
   // Rafters that did not come down, and those that did; a rag of thatch; the door, flat, where somebody ran over it.
   const raf: Poly[] = []; for (const [i, z] of [-1.7, -0.9, -0.1].entries()) { if (v !== 1 || i < 2) raf.push(beam([-X, H2, z], [-0.2 + i * 0.05, top - 0.2 - i * 0.5, z], 0.075, 0.03)); if (i < 1 + (v % 2)) raf.push(beam([X, H2, z], [0.2 + i * 0.7, top - 0.3 - i * 0.9, z], 0.075, 0.03)); }
   raf.push(beam([-1.9, 0.1, 1.4], [0.6, 0.7, -0.4], 0.13), beam([1.9, 0.12, 1.2], [-0.4, 0.55, -0.9], 0.12), beam([0.2, 0.3, -1.9], [1.7, 2.5, -1.6], 0.1), beam([-2.5, H1, 1.2], [0.4, 0.4, 0.2], 0.12, 0.09), ...Array.from({ length: 8 }, () => xf(block(0.9 + r(), 0.07, 0.24), { p: [(r() - 0.5) * 4.2, 0.1 + r() * 0.1, (r() - 0.5) * 3.4], r: [(r() - 0.5) * 0.3, r() * 6, (r() - 0.5) * 0.2] })));
-  out.push(part(join(...raf), CHAR), part(join(...[0, 1, 2].map((i) => xf(rock(r, 0.5, { detail: 1, cuts: 0, rough: 0.2, squash: [1.3, 0.35, 1.0] }), { p: [-2.0 + i * 0.5, H2 + 0.45 + i * 0.52, -1.5 + r()], r: [0, 0, 0.7] }))), { c: '#5b4d35', v: 0.12, surf: 'thatch' }), part(xf(block(1.15, 0.08, 2.1), { p: [-0.5, 0.08, Z + 1.3], r: [0.03, 0.35, 0] }), { c: '#5a4634', v: 0.08, surf: 'timber' }), part(xf(block(0.62, 0.5, 0.06), { p: [m * 2.1, 0.5, -Z + 0.82] }), { c: '#120f0d', v: 0, surf: 'none' }));
+  out.push(part(join(...raf), CHAR), part(join(...[0, 1, 2].map((i) => xf(rock(r, 0.5, { detail: 1, cuts: 0, rough: 0.2, squash: [1.3, 0.35, 1.0] }), { p: [-2.0 + i * 0.5, H2 + 0.45 + i * 0.52, -1.5 + r()], r: [0, 0, 0.7] }))), { c: '#5b4d35', v: 0.12, surf: 'thatch' }), part(xf(block(1.15, 0.08, 2.1), { p: [-0.45, 0.08, Z - 0.05], r: [0.03, 0.35, 0] }), { c: '#5a4634', v: 0.08, surf: 'timber' }), part(xf(block(0.62, 0.5, 0.06), { p: [m * 2.1, 0.5, -Z + 0.82] }), { c: '#120f0d', v: 0, surf: 'none' }));
   out.push(part(join(...Array.from({ length: 12 }, () => xf(rock(r, 0.14 + r() * 0.16, { detail: 0, cuts: 3 }), { p: [(r() - 0.5) * 6.6, 0.04, (r() - 0.5) * 6] }))), STONE));
   return out;
 }
