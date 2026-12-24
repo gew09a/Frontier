@@ -28,6 +28,7 @@ export const DRESSING: readonly Dressing[] = [
   // Northwatch keeps the shields of those who held the wall, in the order in which they did not.
   ...([[2, -79.6], [-4, -79.8], [-15, -82], [21, -79.6], [-24, -90], [32, -84]] as const).map(([x, z], i) => hung('shields', x, z, i % 3)), on('shields', -16, -95, 2.6, 1),
   // Larkwell: lines across Gate Street and Cooper's Row, lanterns in the lime tree, signs and tubs along the fronts.
+  ...line('washing', TOWN.x + 9.8, TOWN.z - 61.8, TOWN.x + 18.6, TOWN.z - 56.4, 1),
   ...hang('bunting', [[0, -24.6, 0, 0], [0, -31.4, 0, 1], [-34.4, 0.2, Math.PI / 2, 1], [-27.2, 0.2, Math.PI / 2, 0]]), ...line('bunting', LIME.x - 0.6, LIME.z + 0.8, TOWN.x + 4.6, TOWN.z + 24.2, 0), ...line('bunting', LIME.x, LIME.z + 0.8, TOWN.x + 14.5, TOWN.z + 18.4, 1), ...line('bunting', LIME.x - 0.8, LIME.z - 0.4, TOWN.x + 3.4, TOWN.z - 1.6, 1), ...hang('washing', [[0, -37.4, 0, 0], [-39, 0.2, Math.PI / 2, 1]]), { kind: 'rosette', x: TOWN.x, z: TOWN.z, yaw: 0, s: 1 }, { kind: 'tree_lights', x: LIME.x, z: LIME.z, yaw: 0, s: 1 },
   ...hang('shop_sign', [[-31, 5.95, Math.PI, 3], [-29.6, -5.35, 0, 0]]), ...signs(),
   ...hang('planter', [[-5.6, -23.9, 0, 0], [-5.6, -27, 1, 1], [5.65, -30, 2, 2], [5.65, -24.2, 0, 0], [-5.6, -35.7, 0, 2], [5.65, -33, 0, 1], [-3.9, 23.6, 0, 0], [3.9, 23.6, 0, 1], [-36.6, 5.4, 0, 1]]),
@@ -71,7 +72,7 @@ export const CROWS = { x: -16.8, z: 53.6 } as const;
 type Heap = readonly (readonly [KitId, number])[];
 /** What lies about, by country, as odds that add up to one. */
 const HEAPS: Readonly<Record<'forest' | 'pine' | 'heath' | 'web' | 'grave' | 'blight' | 'stone' | 'shore' | 'meadow', Heap>> = {
-  forest: [['fernclump', 0.36], ['mossstones', 0.2], ['twigs', 0.14], ['mushrooms', 0.12], ['hazel', 0.1], ['berrybush', 0.08]], pine: [['fernclump', 0.22], ['mossstones', 0.26], ['twigs', 0.24], ['mushrooms', 0.1], ['berrybush', 0.18]],
+  forest: [['fernclump', 0.22], ['mossstones', 0.2], ['twigs', 0.17], ['mushrooms', 0.13], ['hazel', 0.14], ['berrybush', 0.14]], pine: [['fernclump', 0.22], ['mossstones', 0.26], ['twigs', 0.24], ['mushrooms', 0.1], ['berrybush', 0.18]],
   heath: [['heatherbush', 0.4], ['gorse', 0.22], ['stones', 0.26], ['thornbush', 0.08], ['twigs', 0.04]], web: [['gloomshrooms', 0.2], ['bones', 0.16], ['twigs', 0.26], ['blightbush', 0.16], ['blackstones', 0.22]], grave: [['stones', 0.34], ['thornbush', 0.26], ['twigs', 0.2], ['bones', 0.14], ['skull', 0.06]],
   blight: [['blightbush', 0.28], ['blackstones', 0.34], ['bones', 0.14], ['thornbush', 0.24]], stone: [['stones', 0.8], ['twigs', 0.2]], shore: [['driftwood', 0.3], ['shells', 0.14], ['stones', 0.36], ['papyrus', 0.2]], meadow: [['stones', 0.26], ['hazel', 0.2], ['gorse', 0.14], ['berrybush', 0.16], ['fernclump', 0.12], ['twigs', 0.12]],
 };

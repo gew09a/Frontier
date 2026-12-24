@@ -40,14 +40,14 @@ export function valeGround(x: number, z: number): ValeGround {
   const within = (id: AreaId, soft: number) => { const { r } = AREAS[id]; return 1 - smooth(r - soft, r + soft * 0.5, areaReach(id, x, z) * r + wobble); };
   const edge = Math.min(x - VALE_BOUNDS.minX, VALE_BOUNDS.maxX - x, z - VALE_BOUNDS.minZ, VALE_BOUNDS.maxZ - z), way = valeRoadDistance(x, z);
   const web = within('webwood', 26), town = townDistance(x, z);
-  const farm = farmAt(x, z), grave = within('barrowfield', 24), blight = 1 - smooth(5, 42, keepDistance(x, z) + wobble * 1.6), stone = Math.max(1 - smooth(12, 25, quarryDistance(x, z) + wobble * 0.7), 1 - smooth(3, 8, galleryDistance(x, z)));
+  const farm = farmAt(x, z), grave = within('barrowfield', 24), blight = 1 - smooth(5, 42, keepDistance(x, z) + wobble * 1.6), stone = Math.max(1 - smooth(10, 19, quarryDistance(x, z) + wobble * 0.5), 1 - smooth(3, 8, galleryDistance(x, z)));
   const south = within('southwood', 24), high = Math.max(smooth(TREELINE[0], TREELINE[1], valeHeight(x, z) + wobble * 0.22), 1 - smooth(-125, -85, z + wobble)) * (1 - south), d = drift(x, z);
   // What claims the ground for itself: no wood and no moor grows over it.
   const free = (1 - web) * (1 - grave) * (1 - blight) * (1 - stone) * (1 - smooth(0.55, 0.95, farm));
   // Glades: rare in the old woods, wide on the upland, none along the edge of the world.
   const rim = 1 - smooth(18, 58, edge + wobble), deep = Math.max(rim, south);
   // Bees and apples want the sun, and sheep want to see who is coming.
-  const sunny = Math.max(within('hives', 14), within('orchard', 18)), bare = within('highfold', 16);
+  const sunny = Math.max(within('hives', 14), within('orchard', 5)), bare = within('highfold', 16);
   const wood = Math.max(deep, 1 - smooth(0.66, 0.84, d)) * smooth(4, 15, town + wobble * 0.5) * (1 - 0.92 * sunny), moor = Math.max(smooth(0.40, 0.60, d) * (1 - rim), 0.9 * bare);
   return {
     town: 1 - smooth(-5, 1, town),
