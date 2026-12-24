@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FOOTPRINTS, KEEP, TOWN, VALE_BOUNDS as B, VALE_CELL, VALE_FIELD, VALE_ROADS, VALE_STRUCTURES, WATER_Y, lakeAt, plotAt, roomOf, townDistance, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, type ScatterKind, type StructureKind, type ValeGround } from '@frontier/shared';
+import { brookAt, FOOTPRINTS, KEEP, TOWN, VALE_BOUNDS as B, VALE_CELL, VALE_FIELD, VALE_ROADS, VALE_STRUCTURES, WATER_Y, lakeAt, plotAt, roomOf, townDistance, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, type ScatterKind, type StructureKind, type ValeGround } from '@frontier/shared';
 import { tone as hex } from '../../materials/index.ts';
 import type { Steps } from '../../../steps.ts';
 import type { GroundData } from '../frontier/ground.ts';
@@ -144,7 +144,7 @@ export function* landSteps(): Steps<ValeCover> {
     if (at[BLIGHT]! > 0.01) out.lerp(hex(m1 > 0.67 ? '#aea3a6' : m2 > 0.6 ? (n2 > 0.5 ? '#7d4f50' : '#6a4650') : m1 < 0.36 ? '#4a4152' : n > 0.52 ? '#8c8592' : '#706878'), smoothstep(0.1, 0.6, at[BLIGHT]! + (n - 0.5) * 0.4) * 0.92);
     if (at[STONE]! > 0.01) out.lerp(hex(n2 > 0.5 ? '#c8bea8' : '#aba08a'), smoothstep(0.2, 0.7, at[STONE]! + (n2 - 0.5) * 0.4) * 0.85);
     if (at[SHORE]! > 0.01) {
-      const y = valeHeight(x, z);
+      const lark = brookAt(x, z), y = valeHeight(x, z) - (lark.d < 9 ? lark.y : 0);
       tmp2.copy(hex(n2 > 0.5 ? '#b8ad8e' : '#a49876')).lerp(hex('#7a7058'), smoothstep(0.3, 0.02, y) * 0.75);
       if (y < WATER_Y) tmp2.lerp(hex('#4a5a50'), smoothstep(0, -0.7, y)).lerp(hex('#24383c'), smoothstep(-0.6, -2.6, y));
       out.lerp(tmp2, smoothstep(0.3, 0.75, at[SHORE]! + (n2 - 0.5) * 0.35));
@@ -177,7 +177,7 @@ export function* landSteps(): Steps<ValeCover> {
       c.convertLinearToSRGB();
       rgba[i] = c.r * 255; rgba[i + 1] = c.g * 255; rgba[i + 2] = c.b * 255;
       const drift = 0.3 + 0.9 * smoothstep(0.36, 0.62, fbm(x * 0.12 + 5, z * 0.12)), wheat = s(FARM) > 0.35 && p.id < RIPE ? smoothstep(1.2, 3.2, p.edge) * smoothstep(0.35, 0.6, s(FARM)) : 0;
-      rgba[i + 3] = 255 * holds * Math.min(1, drift * (1 - 0.12 * s(FOREST)) * (1 - 0.62 * s(PINE)) * (1 - 0.8 * s(WEB)) * (1 - s(STONE)) * (1 - 0.85 * smoothstep(0.45, 0.9, s(SHORE))) * (1 - 0.35 * s(GRAVE)) * (1 - 0.85 * s(BLIGHT)) * (1 - wheat * 0.9)) * (y < WATER_Y + 0.12 ? 0 : 1);
+      rgba[i + 3] = 255 * holds * Math.min(1, drift * (1 - 0.12 * s(FOREST)) * (1 - 0.62 * s(PINE)) * (1 - 0.8 * s(WEB)) * (1 - s(STONE)) * (1 - 0.85 * smoothstep(0.45, 0.9, s(SHORE))) * (1 - 0.35 * s(GRAVE)) * (1 - 0.85 * s(BLIGHT)) * (1 - wheat * 0.9)) * (y < WATER_Y + 0.12 || brookAt(x, z).d < 3 ? 0 : 1);
       coverA[i] = 255 * wheat; coverA[i + 1] = 255 * s(FOREST) * holds; coverA[i + 2] = 255 * s(WEB); coverA[i + 3] = 255 * s(SHORE);
       coverB[i] = 255 * s(GRAVE); coverB[i + 1] = 255 * s(BLIGHT); coverB[i + 2] = 255 * s(STONE);
       coverC[i] = 255 * s(PINE) * holds; coverC[i + 1] = 255 * s(HEATH) * holds; coverC[i + 2] = 255 * shade[r * COLS + q]!;

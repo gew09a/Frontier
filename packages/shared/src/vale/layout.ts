@@ -8,6 +8,7 @@ import { valeLand, valeSlope } from './relief.ts';
 import { valeDecks } from './decks.ts';
 import { roomColliders, roomOf } from './rooms.ts';
 import { openViews } from './views.ts';
+import { brookAt } from './brook.ts';
 import { AREAS, DEEP, LAKE, QUARRY, VALE_BOUNDS, VALE_ROADS, galleryDistance, keepDistance, lakeAt, quarryDistance, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
 
 /** What grows in Briarvale between the things people have put there (built.ts), and what one bumps into. */
@@ -69,7 +70,7 @@ export function valeScatter(): readonly ScatterProp[] {
     const x = b.minX + 3 + r() * (b.maxX - b.minX - 6), z = b.minZ + 3 + r() * (b.maxZ - b.minZ - 6), roll = r(), size = r();
     let pick = r();
     const way = valeRoadDistance(x, z), lake = lakeAt(x, z);
-    if (way < 2.4 || lake < 1.04 || quarryDistance(x, z) < QUARRY.rim + 4 || galleryDistance(x, z) < 5 || keepDistance(x, z) < 2 || townDistance(x, z) < 6) continue;
+    if (way < 2.4 || lake < 1.04 || brookAt(x, z).d < 4.6 || quarryDistance(x, z) < QUARRY.rim + 4 || galleryDistance(x, z) < 5 || keepDistance(x, z) < 2 || townDistance(x, z) < 6) continue;
     const g = valeGround(x, z);
     // Woods stand dense, the moor and the meadows in clumps, fields and graves almost bare. A road through a wood keeps a verge.
     const clump = 0.5 + 0.5 * Math.sin(x * 0.047 + 2.2) * Math.cos(z * 0.043 - 0.7), hall = hallAt(x, z);

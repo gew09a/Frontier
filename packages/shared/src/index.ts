@@ -41,6 +41,7 @@ export * from './data/fields.ts';
 export * from './talents/index.ts';
 export * from './data/tales.ts';
 export * from './vale/terrain.ts';
+export * from './vale/brook.ts';
 export * from './vale/relief.ts';
 export * from './vale/ground.ts';
 export * from './vale/layout.ts';
