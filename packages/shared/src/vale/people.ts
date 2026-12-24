@@ -70,7 +70,7 @@ person('pip', 'Pip', 'Nobody\'s Apprentice', 'folk_child', 'larkwell', -4.2, 6.2
 person('odo', 'Odo Brannock', 'Farmer', 'folk_farmer', 'goldmeadow', 4.5, -3, 2.4, {}, 'The wheat doesn\'t care who\'s buried under it. I keep telling myself that.');
 person('marta', 'Marta Brannock', 'Farmer', 'folk_farmwife', 'goldmeadow', -4.2, 8.5, 2.2, {}, 'He talks to the scarecrow. Lately he waits for it to finish.');
 person('jory', 'Jory Wick', 'Trapper', 'folk_trapper', 'southwood', 116 - AREAS.southwood.x + 2.6, 188 - AREAS.southwood.z - 1.6, 3.6, {}, 'Quiet. Hear that? No. Not a bird, not since the new moon.');
-person('hesk', 'Old Hesk', 'Fisher', 'folk_fisher', 'stillmere', 169 - AREAS.stillmere.x, 65.6 - AREAS.stillmere.z, 1.2, { vendor: 'fish' }, 'Sixty years I\'ve taken from this lake. I suppose it was keeping count.');
+person('hesk', 'Old Hesk', 'Fisher', 'folk_fisher', 'stillmere', 168.6 - AREAS.stillmere.x, 63.4 - AREAS.stillmere.z, 1.2, { vendor: 'fish' }, 'Sixty years I\'ve taken from this lake. I suppose it was keeping count.');
 person('dunn', 'Foreman Dunn', 'Candlepit Quarry', 'folk_miner', 'candlepit', -176 - AREAS.candlepit.x - 0.5, 56 - AREAS.candlepit.z + 2, 0.4, {}, 'Good stone down there. Good men in it.');
 person('elsbeth', 'Warden Elsbeth', 'Keeper of the Wood', 'folk_warden', 'webwood', -180 - AREAS.webwood.x + 1.6, -56 - AREAS.webwood.z + 1.4, -0.5, {}, 'I knew every tree in there. Something\'s hung things on them.');
 person('vane', 'Corporal Vane', 'Northwatch', 'folk_corporal', 'northwatch', 3.6, -2.4, -0.6, {}, 'Two dozen men, one road. We stopped digging single graves in October.');
