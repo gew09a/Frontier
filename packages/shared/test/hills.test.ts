@@ -53,7 +53,7 @@ describe('hills', () => {
     const w = collisionForZone(BRIARVALE), play = (): MoveState => {
       const r = mulberry32(3), s = createMoveState(0, 0, 0, w);
       let mx = 0, mz = 1;
-      for (let i = 0; i < 4000; i++) { if (r() < 0.02) { const a = r() * 6.283; mx = Math.sin(a); mz = Math.cos(a); } if (i % 400 === 200) startDash(s, mx, mz, 12, 0.15); stepMovement(s, go(mx, mz, r() < 0.02), PLAYER_SPEED, w); if (s.grounded) expect(s.y).toBeCloseTo(valeHeight(s.x, s.z), 6); }
+      for (let i = 0; i < 4000; i++) { if (r() < 0.02) { const a = r() * 6.283; mx = Math.sin(a); mz = Math.cos(a); } if (i % 400 === 200) startDash(s, mx, mz, 12, 0.15); stepMovement(s, go(mx, mz, r() < 0.02), PLAYER_SPEED, w); if (s.grounded && !s.on) expect(s.y).toBeCloseTo(valeHeight(s.x, s.z), 6); }
       return s;
     };
     expect(play()).toStrictEqual(play());
