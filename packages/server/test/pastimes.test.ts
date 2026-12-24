@@ -48,10 +48,11 @@ describe('what they do while nobody disturbs them', () => {
       if (!prey) continue;
       began++;
       const hunters = [...zone.enemies.values()].filter((e) => e.ai.state === 'hunt' && Math.hypot(e.move.x - prey.move.x, e.move.z - prey.move.z) < 45), from = { ...prey.move };
-      step(230);
+      // Remembered while it happens: who has eaten may be after the next one by the time anybody asks.
+      let fed = false; for (let i = 0; i < 230; i++) { step(1); fed ||= hunters.some((e) => e.ai.doing === 'feed'); }
       const now = prey.state as string;
       if (now !== 'dead') expect(Math.hypot(prey.move.x - from.x, prey.move.z - from.z)).toBeGreaterThan(4);
-      if (now === 'dead') { caught++; expect(hunters.some((e) => e.ai.doing === 'feed')).toBe(true); } else away++;
+      if (now === 'dead') { caught++; expect(fed).toBe(true); } else away++;
       // Afterwards everybody goes back to what he was about, until the next one, which may be soon.
       let over = false;
       for (let i = 0; i < 200 && !over; i++) { step(1); over = [prey, ...hunters].every((e) => (e.state as string) !== 'idle' || (e.ai.state !== 'hunt' && e.ai.state !== 'flee') || Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) > 45); }
