@@ -209,9 +209,9 @@ const G = 1.5, GOOSE: RigSpec = {
 /** Forty, in a row, round as plates. The last one is his own idea. */
 const PUFFS = 40, PUFF_EVERY = 0.13;
 export const fortyPuffs: CharacterDefinition = {
-  ...still(Array.from({ length: PUFFS }, (_, i) => bone(`puff${i}`, [0, 1.5, 0], { k: 'puff', at: 0.5 + i * PUFF_EVERY + (i === PUFFS - 1 ? 0.5 : 0), secs: 9, h: 34, size: i === PUFFS - 1 ? 2.3 : 1 }))), height: 30, radius: 0.5, rim: '#fff4e2', rimStrength: 0.5,
+  ...still(Array.from({ length: PUFFS }, (_, i) => bone(`puff${i}`, [0, 1.5, 0], { k: 'puff', at: 0.5 + i * PUFF_EVERY + (i === PUFFS - 1 ? 0.5 : 0), secs: 9, h: 40, size: i === PUFFS - 1 ? 2.3 : 1 }))), height: 30, radius: 0.5, rim: '#fff4e2', rimStrength: 0.5,
   build(b) {
-    for (let i = 0; i < PUFFS; i++) b.part(`puff${i}`, rock(mulberry32(300 + (i % 5)), 0.62, { detail: 1, cuts: 0, rough: 0.09, squash: [1.12, 0.66, 1.12] }), { c: (f) => (f.ny > 0.2 ? '#f3ede2' : '#cfc6bb'), v: 0.05, line: 0.3 });
+    for (let i = 0; i < PUFFS; i++) b.part(`puff${i}`, rock(mulberry32(300 + (i % 5)), 0.62, { detail: i === PUFFS - 1 ? 2 : 1, cuts: 0, rough: 0.03, squash: [1.12, i === PUFFS - 1 ? 0.95 : 0.7, 1.12] }), { c: (f) => (f.ny > -0.2 ? '#f6f1e8' : '#ddd5ca'), v: 0.03, line: 0.15 });
   },
 };
 /** Fern, wet through, in a hollow behind the rocks where the sun does not get to it. */
