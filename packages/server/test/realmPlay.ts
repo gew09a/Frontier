@@ -1,4 +1,5 @@
 import { playFind } from './findPlay.ts';
+import { VALE_STRAW } from '@frontier/shared';
 import {
   BRIARVALE, CONTINENT, PEOPLE, TALES, VALE_TALES, valeSpawns, TICK_MS, TOOL, censusOf, bookOf, enderOf, goalOpen, planOf,
   type ClassId, type ClientMsg, type EnemyId, type PersonId, type RealmSpawn, type RegionId, type ServerMsg, type TaleDef, type TaleGoal, type WireTale,
@@ -39,7 +40,7 @@ export function play(region: RegionId | 'briarvale', classId: ClassId, name = 'U
   let now = 0;
   p.god = true;
   const heard = new Map<string, ServerMsg>(), notices: string[] = [], byEnemy = new Map<EnemyId, Pick<RealmSpawn, 'x' | 'z'>[]>();
-  for (const s of vale ? valeSpawns() : censusOf(bookOf(region)!)) { const l = byEnemy.get(s.enemy); if (l) l.push(s); else byEnemy.set(s.enemy, [s]); }
+  for (const s of vale ? [...valeSpawns(), ...VALE_STRAW] : censusOf(bookOf(region)!)) { const l = byEnemy.get(s.enemy); if (l) l.push(s); else byEnemy.set(s.enemy, [s]); }
   const listen = (): void => { for (const m of p.outbox) { heard.set(m.t, m); if (m.t === 'notice') notices.push(m.text); } p.outbox.length = 0; };
   const run = (ms: number): void => { for (let t = 0; t < ms; t += TICK_MS) { tickWorld(world, now += TICK_MS); listen(); } };
   const go = (x: number, z: number): void => { teleportPlayer(zone, p, x, z); run(400); };
