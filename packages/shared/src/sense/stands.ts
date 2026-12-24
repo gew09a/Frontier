@@ -18,7 +18,7 @@ export function onGround(list: readonly Drawn[], g: Ground): Trouble[] {
     // Where it touches down: whatever of it is no more than a finger over its own lowest point, seen level.
     if (!GROWS.test(d.kind) && !LIES.test(d.kind)) {
       const { p, f } = d.model; let base = Infinity; for (let i = 0; i < f.length; i++) base = Math.min(base, p[f[i]! * 3 + 1]! * d.sy);
-      for (let i = 0; i < f.length; i++) { if (p[f[i]! * 3 + 1]! * d.sy > base + 0.08) continue; const x = t[i * 3]!, z = t[i * 3 + 2]!, h = t[i * 3 + 1]! - g.height(x, z); n++; if (h > gap) { gap = h; gx = x; gz = z; } }
+      for (let i = 0; i < f.length; i++) { const over = p[f[i]! * 3 + 1]! * d.sy - base; if (over > 0.08) continue; const x = t[i * 3]!, z = t[i * 3 + 2]!, h = t[i * 3 + 1]! - over - g.height(x, z); n++; if (h > gap) { gap = h; gx = x; gz = z; } }
     }
     if (gap > HANG && n > 0) out.push({ rule: 'floats', what: d.kind, x: d.x, z: d.z, much: gap, say: `hangs ${gap.toFixed(2)} m over the ground at ${gx.toFixed(1)}, ${gz.toFixed(1)}` });
     const s = Math.sin(d.yaw), c = Math.cos(d.yaw), tall = e.y1 - d.y, spots: [number, number][] = [];

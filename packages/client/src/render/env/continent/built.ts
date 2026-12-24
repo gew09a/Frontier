@@ -63,6 +63,8 @@ const SILL_M = 0.3;
 /** Less than this of a footing is not worth drawing. */
 export const FOOT_M = 0.12;
 /** What floats or stands on posts takes its height from the water: how far over it its own zero is. */
+/** Wood that has lain in the wet for a winter has sunk in a finger's breadth. */
+const SINKS: ReadonlySet<string> = new Set(['log_pile', 'cord_wood', 'duckboard', 'felled', 'cut_stones', 'host_dump']), SINK_M = 0.04;
 const AFLOAT: Readonly<Partial<Record<StructureKind, number>>> = { dock: 0.35, jetty: 0.35, boardwalk: 0.35, stilt_house: -0.55, stilt_hut: -0.55, rowboat: -0.3, boat: -0.3, spring_head: -0.06 };
 export interface Seat extends Stand { /** Metres of footing to be seen under it. */ readonly foot: number; /** A small thing goes along with the ground by itself (lie.ts): `right` and `front` say how, for whoever measures. */ readonly lie?: Lie }
 /**
@@ -74,7 +76,7 @@ export function seatOfBuilt(b: Built, height: (x: number, z: number) => number):
   const lift = b.lift ?? 0, kind = b.kind as StructureKind, up = AFLOAT[kind];
   if (up !== undefined) { const r = reachOf(kind); let level = -Infinity; for (const v of [0, r[3] * 0.8, r[2] * 0.8]) { const w = waterAt(b.x + Math.sin(b.yaw) * v, b.z + Math.cos(b.yaw) * v); if (w) level = Math.max(level, w.level); } if (level > height(b.x, b.z) - 1.2 && level > -Infinity) return { y: level + up + lift, right: 0, front: 0, foot: 0 }; }
   const small = lift || kind === 'field' || ALONG.test(kind) ? null : lieOfThing(height, kind, b.x, b.z, b.s);
-  if (small) { const c = Math.cos(b.yaw), n = Math.sin(b.yaw); return { y: small.y, right: small.gx * c - small.gz * n, front: small.gx * n + small.gz * c, foot: 0, lie: small }; }
+  if (small) { const c = Math.cos(b.yaw), n = Math.sin(b.yaw); const lie = SINKS.has(kind) ? { ...small, y: small.y - SINK_M } : small; return { y: lie.y, right: small.gx * c - small.gz * n, front: small.gx * n + small.gz * c, foot: 0, lie }; }
   if (!isLevel(kind)) { const l = kind === 'field' ? leanAt(b.x, b.z, b.yaw, -4 * b.s, 4 * b.s, -3.4 * b.s, 3.4 * b.s, 0.55, height) : leanOf(b, height); return { ...l, y: l.y + lift, foot: 0 }; }
   const c = Math.cos(b.yaw), n = Math.sin(b.yaw), box = FOOTPRINTS[kind]?.k === 'box' ? 1 : b.s, r = reachOf(kind), u0 = r[0] * b.s * 0.88, u1 = r[1] * b.s * 0.88, v0 = r[2] * box * 0.88, v1 = r[3] * box * 0.88, at = (u: number, v: number): number => height(b.x + u * c + v * n, b.z - u * n + v * c);
   if (CLOTH.test(kind)) { const l = leanAt(b.x, b.z, b.yaw, u0, u1, v0, v1, CLOTH_MOST, height); return { ...l, y: l.y + lift, foot: 0 }; }
