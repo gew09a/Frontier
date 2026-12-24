@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PAINTED } from './look.ts';
 import { patchSeeThrough } from '../seeThrough.ts';
 import { BLOOM_LAYER, CARD_LAYER, SURFACE_GLSL, surfaceUniforms } from './surfaces.ts';
 
@@ -24,7 +25,7 @@ export const worldUniforms = {
   /** Haze colour toward the enemy (north) and how much of it applies; matches the sky's own northern horizon. */
   uFogNorth: { value: new THREE.Vector4(0, 0, 0, 0) },
   /** The colours of the land, drained: a tint (rgb) and how much of its own colour everything keeps (w). Characters are not touched. */
-  uPall: { value: new THREE.Vector4(0.86, 0.88, 0.92, 0.66) },
+  uPall: { value: PAINTED ? new THREE.Vector4(1, 0.99, 0.965, 0.98) : new THREE.Vector4(0.86, 0.88, 0.92, 0.66) },
   /**
    * Air one can look through for kilometres, instead of a fog that ends the world: how thick it is per
    * metre, how thick what lies on the ground is, how fast that thins out with height, and up to which
@@ -53,6 +54,14 @@ vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
 }
 `;
 
+/** The painted look has no hard step on anybody: light rolls over a body in two broad tones. */
+const BROAD_RAMP = /* glsl */`
+vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
+  float t = dot( normal, lightDirection );
+  return vec3( smoothstep( -0.30, 0.42, t ) * 0.62 + smoothstep( 0.30, 1.0, t ) * 0.40 );
+}
+`;
+
 /**
  * The world is not drawn in steps: light rolls round it softly, a little past the edge, the way it
  * does under a heavy sky. The characters keep their hard steps and ink, and so stand out from it.
@@ -73,6 +82,7 @@ varying vec4 vCast;
 varying vec4 vRim;
 varying vec4 vTint;
 varying vec4 vState;
+${PAINTED ? 'varying float vStand;' : ''}
 `;
 
 /** Column layout of the state "bone": cast rgb+intensity, rim rgb+strength, tint rgb+amount, flash/emissive/highlight/affix (id + 0..0.9 strength or phase, see AFFIX_LOOK) */
@@ -81,6 +91,7 @@ const SKIN_BODY = /* glsl */`
   mat4 st = getBoneMatrix( 0.0 );
   vCast = st[0]; vRim = st[1]; vTint = st[2]; vState = st[3];
   vFx = aFx;
+  ${PAINTED ? 'vStand = position.y;' : ''}
   vSmooth = normalize( normalMatrix * ( skinMatrix * vec4( aSmooth, 0.0 ) ).xyz );
 }
 `;
@@ -92,6 +103,7 @@ varying vec4 vCast;
 varying vec4 vRim;
 varying vec4 vTint;
 varying vec4 vState;
+${PAINTED ? 'varying float vStand;' : ''}
 `;
 
 /** Looks a dungeon master can put on any enemy. They change the paint, not the mesh, so they cost nothing to draw. */
@@ -127,6 +139,7 @@ const SKIN_FRAG_COLOR = /* glsl */`
     }
   }
   diffuseColor.rgb = mix( diffuseColor.rgb, vCast.rgb, castMask );
+${PAINTED ? 'diffuseColor.rgb *= mix( vec3( 0.70, 0.73, 0.82 ), vec3( 1.06, 1.04, 1.0 ), smoothstep( -0.05, 1.25, vStand ) );' : ''}
 `;
 
 const SKIN_FRAG_OUT = /* glsl */`
@@ -181,6 +194,7 @@ attribute vec3 aTex;
 attribute vec4 aTexN;
 varying vec3 vTex;
 varying vec4 vTexN;
+${PAINTED ? 'attribute vec4 aEdge;\nvarying vec4 vEdge;' : ''}
 #endif
 varying float vGlow;
 varying float vFogLift;
@@ -312,7 +326,7 @@ const STEPPED_LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace(/\? (getS
 const SOFT_LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace(/\? (getShadow\([^;]*\)) : 1\.0;/g, '? mix( 1.0, $1, smoothstep( 0.02, 0.30, dot( geometryNormal, directLight.direction ) ) ) : 1.0;');
 
 function patchRamp(fragment: string, soft: boolean): string {
-  return fragment.replace('#include <gradientmap_pars_fragment>', soft ? SOFT_LIGHT : RAMP).replace('#include <lights_fragment_begin>', soft ? SOFT_LIGHTS : STEPPED_LIGHTS);
+  return fragment.replace('#include <gradientmap_pars_fragment>', soft ? SOFT_LIGHT : PAINTED ? BROAD_RAMP : RAMP).replace('#include <lights_fragment_begin>', soft || PAINTED ? SOFT_LIGHTS : STEPPED_LIGHTS);
 }
 
 const SKIN_FOG = THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor *= 0.55;\n\tgl_FragColor.rgb = mix(');
@@ -328,6 +342,7 @@ function createCharacterMaterial(): THREE.MeshToonMaterial {
       .replace('void main() {', `${SKIN_FRAG_PARS}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${SKIN_FRAG_COLOR}`)
       .replace('#include <opaque_fragment>', `${SKIN_FRAG_OUT}\n#include <opaque_fragment>`)
+      .replace('#include <normal_fragment_maps>', PAINTED ? '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, normalize( vSmooth ), 0.62 ) );' : '#include <normal_fragment_maps>')
       // The air swallows a hill before it swallows whoever stands in front of it.
       .replace('#include <fog_fragment>', SKIN_FOG);
   };
@@ -370,6 +385,16 @@ if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
   Surf f = surfRound( l, vTex, vTexN.xyz, 1.0 );
   diffuseColor.rgb *= f.tint * f.open;
   sSlope = f.slope; sGloss = SURF_GLOSS[ l ] * ( 0.35 + 0.65 * f.h );
+#ifdef PAINTED
+  if ( vEdge.z > 0.0 ) {
+    // How far it is to the nearest edge of this face, in metres. The last hand's breadth is rounded off and catches the light.
+    vec2 q = vEdge.zw * ( 1.0 - abs( vEdge.xy ) );
+    float e = min( q.x, q.y ), wide = clamp( min( vEdge.z, vEdge.w ) * 0.42, 0.012, 0.075 ), px = max( fwidth( e ), 1e-5 ), seen = clamp( wide / ( px * 1.6 ) - 0.25, 0.0, 1.0 );
+    float t = 1.0 - clamp( e / wide, 0.0, 1.0 ), worn = smoothstep( 0.30, 0.78, t + ( f.h - 0.5 ) * 0.5 ) * seen * SURF_RIM[ l ];
+    diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 1.62, 1.56, 1.42 ) + vec3( 0.022, 0.018, 0.012 ), worn );
+    sFall = vec2( dFdx( e ), dFdy( e ) ) * t * seen * 0.85 * min( 1.0, SURF_RIM[ l ] * 2.2 );
+  }
+#endif
   if ( l == SURF_LAVA ) {
     // A faint glow in the paint means that it is still hot below: then the cracks show it, and nothing else does.
     float heat = smoothstep( 0.02, 0.18, vGlow ), deep = 1.0 - smoothstep( 0.05, 0.30, f.h ), breath = 0.82 + 0.18 * sin( uPulse * 0.9 + vTex.x * 1.7 + vTex.z * 1.3 );
@@ -426,11 +451,11 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${defines}${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nspin( objectNormal, 0.0 );')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGlow = aFx.x;\n#ifdef SURFACED\nvTex = aTex; vTexN = aTexN;\n#endif\n${SWAY_BODY}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGlow = aFx.x;\n#ifdef SURFACED\nvTex = aTex; vTexN = aTexN;\n${PAINTED ? 'vEdge = aEdge * 0.001;' : ''}\n#endif\n${SWAY_BODY}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = patchRamp(s.fragmentShader, true)
-      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${HAZE_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
+      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${HAZE_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\n${PAINTED ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
       .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );')
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${SHADE}`)

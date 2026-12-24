@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PAINTED } from './look.ts';
 import { PAL } from './palette.ts';
 
 /**
@@ -17,11 +18,26 @@ const FIRST = 14;
 export type Surface = (typeof SURFACES)[number] | 'none';
 
 /** Metres one picture covers, how deep its bumps are in metres, how strongly it colours, how it shines when wet. */
-const LOOK: Record<(typeof SURFACES)[number], readonly [tile: number, depth: number, colour: number, gloss: number]> = {
+type Laid = Record<(typeof SURFACES)[number], readonly [tile: number, depth: number, colour: number, gloss: number]>;
+const CLASSIC: Laid = {
   stone: [3.2, 0.085, 1.1, 0.35], brick: [2.6, 0.05, 1.15, 0.3], timber: [1.5, 0.014, 1.15, 0.16], bark: [1.5, 0.05, 1.1, 0.12], plaster: [3.0, 0.016, 1.0, 0.08],
   thatch: [2.4, 0.045, 1.1, 0.05], slate: [2.0, 0.03, 1.15, 0.6], cloth: [1.3, 0.012, 1.0, 0], metal: [1.6, 0.008, 1.0, 1.0], earth: [2.6, 0.045, 1.0, 0.4],
   turf: [2.2, 0.05, 0.95, 0.1], cobble: [2.8, 0.05, 1.1, 0.5], leaf: [1.7, 0.05, 0.9, 0.1], bone: [1.2, 0.012, 1.0, 0.2],
   snow: [4.2, 0.09, 0.8, 0.25], ice: [4.5, 0.05, 1.1, 1.3], sand: [4.4, 0.032, 0.5, 0], lava: [3.4, 0.14, 1.15, 0.45], moss: [1.6, 0.06, 1.0, 0.1], redrock: [4.6, 0.16, 1.0, 0.08], salt: [3.6, 0.06, 1.0, 0.3], scree: [3.0, 0.12, 1.05, 0.25], mud: [2.6, 0.05, 1.05, 0.3],
+};
+
+/** Laid on with a broad brush (scripts/surfaces/painted.py): everything larger, flatter and duller. */
+const BROAD: Laid = {
+  stone: [5.2, 0.075, 0.9, 0.06], brick: [2.9, 0.045, 0.85, 0.05], timber: [1.5, 0.008, 0.9, 0.04], bark: [2.7, 0.075, 0.95, 0.02], plaster: [4.6, 0.012, 1.0, 0],
+  thatch: [2.9, 0.075, 0.9, 0], slate: [3.1, 0.05, 0.85, 0.12], cloth: [2.6, 0.03, 1.0, 0], metal: [2.0, 0.006, 1.0, 0.5], earth: [5.2, 0.03, 0.9, 0.05],
+  turf: [5.0, 0.035, 0.9, 0], cobble: [4.0, 0.04, 0.8, 0.1], leaf: [2.8, 0.05, 0.9, 0], bone: [1.8, 0.012, 1.0, 0.1],
+  snow: [6, 0.08, 1.0, 0.1], ice: [6, 0.05, 1.0, 0.9], sand: [6.5, 0.03, 0.9, 0], lava: [4.6, 0.13, 0.9, 0.2], moss: [2.6, 0.06, 1.0, 0], redrock: [6.5, 0.14, 0.9, 0], salt: [5, 0.05, 0.9, 0.15], scree: [4.2, 0.10, 0.8, 0.08], mud: [5, 0.04, 0.9, 0.15],
+};
+const LOOK: Laid = PAINTED ? BROAD : CLASSIC;
+/** How brightly the edges of something catch the light, in the painted look: worn wood and hewn stone most, a plastered wall hardly. */
+const RIMS: Record<(typeof SURFACES)[number], number> = {
+  stone: 0.5, brick: 0.4, timber: 0.62, bark: 0.3, plaster: 0.12, thatch: 0.3, slate: 0.34, cloth: 0.25, metal: 0.7, earth: 0.1, turf: 0.1, cobble: 0.35, leaf: 0.1, bone: 0.5,
+  snow: 0.3, ice: 0.8, sand: 0.1, lava: 0.3, moss: 0.1, redrock: 0.4, salt: 0.3, scree: 0.2, mud: 0.1,
 };
 
 /** Pictures of foliage with holes in it, for flat cards. The order is that of make.py, then that of wild_cards.py. */
@@ -135,10 +151,10 @@ export async function surfaceArrays(colourUrl: string, heightUrl: string, layers
 
 async function load(): Promise<void> {
   const [{ tint, bump }, cards] = await Promise.all([
-    surfaceArrays(new URL('./surfaces/colour.webp', import.meta.url).href, new URL('./surfaces/height.webp', import.meta.url).href, LAYERS,
+    PAINTED ? surfaceArrays(new URL('./surfaces/painted/colour.webp', import.meta.url).href, new URL('./surfaces/painted/height.webp', import.meta.url).href, LAYERS) : surfaceArrays(new URL('./surfaces/colour.webp', import.meta.url).href, new URL('./surfaces/height.webp', import.meta.url).href, LAYERS,
       { colour: new URL('./surfaces/colour-wild.webp', import.meta.url).href, height: new URL('./surfaces/height-wild.webp', import.meta.url).href, from: FIRST }),
     // Cover on the left, brightness on the right.
-    pair(new URL('./surfaces/cards.webp', import.meta.url).href, FIRST_CARDS, new URL('./surfaces/cards-wild.webp', import.meta.url).href, CARDS.length - FIRST_CARDS, SIZE * 2),
+    pair(PAINTED ? new URL('./surfaces/painted/cards.webp', import.meta.url).href : new URL('./surfaces/cards.webp', import.meta.url).href, FIRST_CARDS, new URL('./surfaces/cards-wild.webp', import.meta.url).href, CARDS.length - FIRST_CARDS, SIZE * 2),
   ]);
   const sprays = new Uint8Array(SIZE * SIZE * CARDS.length * 2);
   for (let i = 0, y = 0; y < SIZE * CARDS.length; y++) for (let x = 0; x < SIZE; x++, i += 2) { sprays[i] = cards[(y * SIZE * 2 + SIZE + x) * 4]!; sprays[i + 1] = cards[(y * SIZE * 2 + x) * 4]!; }
@@ -176,10 +192,13 @@ const float SURF_TILE[${LAYERS}] = float[]( ${numbers(0)} );
 const float SURF_STEEP[${LAYERS}] = float[]( ${steep} );
 const float SURF_COLOUR[${LAYERS}] = float[]( ${numbers(2)} );
 const float SURF_GLOSS[${LAYERS}] = float[]( ${numbers(3)} );
+${PAINTED ? `#define PAINTED\nconst float SURF_RIM[${LAYERS}] = float[]( ${SURFACES.map((s) => RIMS[s].toFixed(2)).join(', ')} );` : ''}
 ${SURFACES.map((s, i) => `#define SURF_${s.toUpperCase()} ${i}`).join('\n')}
 struct Surf { vec3 tint; float h; float open; vec3 slope; };
 vec3 sPos = vec3( 0.0 ), sSlope = vec3( 0.0 );
 float sGloss = 0.0;
+/** Painted look: how the ground falls away towards the edge of a face, per pixel. */
+vec2 sFall = vec2( 0.0 );
 
 vec3 surfTint( vec3 c, int l ) { return pow( max( c * 2.0, vec3( 0.02 ) ), vec3( SURF_COLOUR[ l ] * 1.25 ) ); }
 
@@ -219,9 +238,9 @@ Surf surfOver( Surf a, Surf b, float t, float soft ) {
 float surfEdge( Surf a, Surf b, float t, float soft ) { return smoothstep( -soft, soft, ( b.h - a.h ) * 0.5 + ( t - 0.5 ) * ( 1.0 + soft * 2.0 ) ); }
 
 vec3 surfBend( vec3 n, float face ) {
-  if ( dot( sSlope, sSlope ) < 1e-8 ) return n;
+  if ( dot( sSlope, sSlope ) + dot( sFall, sFall ) < 1e-8 ) return n;
   vec3 px = dFdx( - vViewPosition ), py = dFdy( - vViewPosition );
-  vec2 dh = vec2( dot( sSlope, dFdx( sPos ) ), dot( sSlope, dFdy( sPos ) ) );
+  vec2 dh = vec2( dot( sSlope, dFdx( sPos ) ), dot( sSlope, dFdy( sPos ) ) ) + sFall;
   vec3 r1 = cross( py, n ), r2 = cross( n, px );
   float det = dot( px, r1 ) * face;
   return normalize( abs( det ) * n - sign( det ) * ( dh.x * r1 + dh.y * r2 ) );

@@ -2,7 +2,11 @@ import * as THREE from 'three';
 import { layBeast, layCrawler, type BeastPlan, type CrawlerPlan } from './plans.ts';
 import { layMore, type MoreDrive, type MorePlan } from './plansMore.ts';
 import { layFlyer } from './wings/plan.ts';
+import { PAINTED } from '../materials/look.ts';
 import { sendRows, type Card } from '../straight.ts';
+
+/** Painted look: people are read by head, hands and what is in them, so those are a size larger. Whoever goes on four legs stays as he is. */
+const LARGER: readonly (readonly [BoneName, number])[] = [['head', 1.16], ['handR', 1.2], ['handL', 1.2], ['footR', 1.12], ['footL', 1.12], ['padR', 1.1], ['padL', 1.1]];
 
 /**
  * Rest pose: standing straight, arms and legs hanging along -y, every bone axis-aligned. Limb
@@ -174,6 +178,7 @@ export function instantiateRig(rig: Rig): SkeletonInstance {
     if (p >= 0) position.set(rest[i * 3]! - rest[p * 3]!, rest[i * 3 + 1]! - rest[p * 3 + 1]!, rest[i * 3 + 2]! - rest[p * 3 + 2]!);
     bones[i] = { name: rig.names[i]!, parent: p >= 0 ? bones[p]! : null, position, quaternion: new THREE.Quaternion(), scale: new THREE.Vector3(1, 1, 1) };
   }
+  if (PAINTED && !rig.spec.plan) for (const [name, k] of LARGER) bones[B[name]]!.scale.setScalar(k);
   const skeleton = new PoseSkeleton(n), out = skeleton.boneMatrices as Float32Array;
   // Model-space joint origins; the rotation part is shared with `out`.
   const org = new Float32Array(n * 3);

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { FOOTPRINTS, TOWN, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
-import { viewFocus, worldUniforms } from '../../materials/index.ts';
+import { inLook, viewFocus, worldUniforms } from '../../materials/index.ts';
 import { kitSteps, worldBatchSteps, type Item } from '../frontier/batch.ts';
 import { groundMeshSteps } from '../frontier/groundMesh.ts';
 import { createPuffs } from '../frontier/puffs.ts';
@@ -98,7 +98,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const puffs = createPuffs(), lights = createLightRig(30), rnd = mulberry32(808), air = createAir(cover, rnd);
   const sky = createSky({ zenith: '#5c6973', mid: '#8a969a', horizon: '#8f9893', smoke: '#495058', furnace: '#c98a58', cover: 1 });
   // Leaves are thin: under the trees it is dim, not dark.
-  lights.sun.shadow.intensity = 0.7;
+  lights.sun.shadow.intensity = inLook(0.6, 0.7);
   sky.scale.setScalar(3.5);
   object.add(terrain.object, foliage.object, water.object, hills.object, batch.mesh, life.mesh, puffs.mesh, air.object, sky, lights.group);
 

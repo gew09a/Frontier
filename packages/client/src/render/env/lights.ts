@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { inLook } from '../materials/look.ts';
 
 export interface LightRig { sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; group: THREE.Group; follow(focus: THREE.Vector3): void; dispose(): void }
 
@@ -19,7 +20,7 @@ export function createLightRig(half = 21): LightRig {
   sun.shadow.mapSize.set(SHADOW_SIZE, SHADOW_SIZE);
   const c = sun.shadow.camera;
   c.left = c.bottom = -half; c.right = c.top = half; c.near = 5; c.far = 130;
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035; sun.shadow.radius = 1.6; sun.shadow.intensity = 0.85;
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035; sun.shadow.radius = inLook(3.6, 1.6); sun.shadow.intensity = 0.85;
   const hemi = new THREE.HemisphereLight('#b3bde2', '#a07f6c', 1.7);
   group.add(sun, sun.target, hemi);
 

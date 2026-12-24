@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Steps } from '../../../steps.ts';
 import type { Heightfield } from '@frontier/shared';
-import { createWorldMaterial } from '../../materials/index.ts';
+import { createWorldMaterial, inLook, PAINTED } from '../../materials/index.ts';
 import { dist, jitter } from '../noise.ts';
 import type { GroundData } from './ground.ts';
 
@@ -38,6 +38,15 @@ uniform vec4 uRect;
 vec4 maskAt( vec2 p ) { return texture2D( uMask, ( p - uRect.xy ) / uRect.zw ); }
 `;
 
+/** Painted look: two or three broad patches of a meadow's own colour, each with a soft edge, and nothing smaller than a pace. */
+const PATCHES = /* glsl */`
+  {
+    float a = smoothstep( 0.47, 0.57, n * 0.62 + drift.g * 0.38 + ( turf.h - 0.5 ) * 0.07 ), b = smoothstep( 0.60, 0.68, texture( uSurfTint, vec3( wp / 17.0 + 0.61, float( SURF_EARTH ) ) ).a + ( turf.h - 0.5 ) * 0.08 );
+    col = mix( col * vec3( 0.86, 0.93, 0.90 ), col * vec3( 1.10, 1.07, 0.98 ), a );
+    col = mix( col, col * vec3( 1.16, 1.09, 0.86 ), b * 0.8 );
+  }
+`;
+
 const FRAG = /* glsl */`
 #include <color_fragment>
 {
@@ -55,7 +64,8 @@ const FRAG = /* glsl */`
   Surf turf, soil, s;
   if ( bank ) { turf = surfRound( SURF_TURF, vWorld, side, 1.0 ); soil = surfRound( SURF_EARTH, vWorld, side, 1.2 ); }
   else { turf = surfFlat( SURF_TURF, wp, 1.0 ); soil = surfFlat( SURF_EARTH, wp, 1.2 ); }
-  vec3 col = diffuseColor.rgb * ( 0.72 + 0.56 * wide ), mud = mix( vec3( 0.108, 0.082, 0.060 ), col * 0.62, 0.45 ) ; mud = mix( mud, col * vec3( 0.86, 0.80, 0.74 ), KIND );
+  vec3 col = diffuseColor.rgb * ( ${inLook('0.90 + 0.20', '0.72 + 0.56')} * wide ), mud = mix( vec3( 0.108, 0.082, 0.060 ), col * 0.62, 0.45 ) ; mud = mix( mud, col * vec3( 0.86, 0.80, 0.74 ), KIND );
+  ${PAINTED ? PATCHES : ''}
   float gloss = 0.08, bare = smoothstep( 0.86, 1.22, n + wide * 0.75 );
   bare = surfEdge( turf, soil, bare, 0.16 ); s = surfOver( turf, soil, smoothstep( 0.86, 1.22, n + wide * 0.75 ), 0.16 );
   col = mix( col, mud, bare ); gloss = mix( gloss, 0.45, bare );
@@ -81,7 +91,7 @@ const FRAG = /* glsl */`
     dirt = mix( dirt, vec3( 0.070, 0.050, 0.068 ), evil * 0.85 );
     // Wheels have been here: two ruts, darker and always wet.
     float rut = ( 1.0 - smoothstep( 0.10, 0.42, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 18.0, 50.0, dist ) );
-    dirt *= 1.0 - 0.34 * rut;
+    dirt *= 1.0 - ${inLook('0.12', '0.34')} * rut;
     float t = surfEdge( s, soil, worn, 0.22 );
     Surf under = soil;
     float wet = 0.62 + 0.3 * rut;
@@ -89,6 +99,7 @@ const FRAG = /* glsl */`
       // Paving is the same stones, larger and better kept; soil swallows them where nobody sweeps.
       Surf stones = surfFlat( SURF_COBBLE, wp, grade > 0.84 ? 1.7 : 1.0 );
       vec3 st = mix( vec3( 0.178, 0.160, 0.136 ), vec3( 0.262, 0.238, 0.203 ), smoothstep( 0.6, 1.0, grade ) ) * ( 0.84 + 0.32 * wide );
+      ${PAINTED ? 'st = mix( vec3( 0.262, 0.238, 0.206 ), vec3( 0.372, 0.336, 0.286 ), smoothstep( 0.6, 1.0, grade ) ) * ( 0.92 + 0.16 * wide );' : ''}
       st = mix( st, st * vec3( 0.66, 0.62, 0.74 ), evil );
       float laid = smoothstep( 0.5, 0.62, grade ) * ( 1.0 - 0.8 * smoothstep( 0.62, 0.86, n ) ), up = surfEdge( soil, stones, 0.30 + 0.62 * laid, 0.10 );
       dirt = mix( dirt * 0.8, st, up ); under = surfOver( soil, stones, 0.30 + 0.62 * laid, 0.10 ); wet = mix( wet, 0.5, up );

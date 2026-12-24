@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { inLook, PAINTED } from './materials/look.ts';
 
 /**
  * What happens to a picture after it is drawn: shade gathers where things meet, light bleeds from
@@ -38,7 +39,7 @@ void main() {
   vec3 n = normalize( cross( abs( l.z ) < abs( r.z ) ? l : r, abs( d.z ) < abs( u.z ) ? d : u ) );
   float turn = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) * 6.2832, sum = 0.0;
   for ( int i = 0; i < 12; i ++ ) {
-    float k = ( float( i ) + 0.5 ) / 12.0, a = turn + float( i ) * 2.39996, reach = mix( 0.12, 1.5, k * k );
+    float k = ( float( i ) + 0.5 ) / 12.0, a = turn + float( i ) * 2.39996, reach = mix( ${inLook('0.18, 2.3', '0.12, 1.5')}, k * k );
     vec2 o = vec2( cos( a ), sin( a ) ) * min( reach * uScale / far, 0.16 );
     vec3 v = at( vUv + o * vec2( uTexel.x / uTexel.y, 1.0 ) ) - p;
     float vv = dot( v, v ), near = max( 1.0 - vv / ( reach * reach * 2.2 + 0.02 ), 0.0 );
@@ -109,17 +110,23 @@ void main() {
   float light = max( c.r, max( c.g, c.b ) );
   // Shade is where little light gets in; what shines by itself does not care.
   float shade = mix( 1.0, texture2D( tShade, vUv ).r, uLook.x * ( 1.0 - smoothstep( 0.82, 1.0, light ) ) );
-  c *= mix( vec3( shade ), vec3( 1.0 ), vec3( 0.0, 0.03, 0.10 ) * ( 1.0 - shade ) );
+  c *= mix( vec3( shade ), vec3( 1.0 ), ${inLook('vec3( 0.0, 0.10, 0.30 )', 'vec3( 0.0, 0.03, 0.10 )')} * ( 1.0 - shade ) );
   c += texture2D( tBloom, vUv ).rgb * uLook.y * ( 1.0 - c * 0.55 );
   float lum = dot( c, vec3( 0.30, 0.56, 0.14 ) );
-  vec3 g = mix( vec3( lum ), c, 0.94 );
+${PAINTED ? `
+  // Painted: colours a little fuller, shadows open and blue rather than black, light warm; nothing darker at the edges.
+  vec3 p = max( mix( vec3( lum ), c, 1.10 ), vec3( 0.0 ) );
+  p = mix( p, vec3( 0.13, 0.15, 0.24 ) + p * 0.80, 0.42 * ( 1.0 - smoothstep( 0.0, 0.42, lum ) ) );
+  p *= mix( vec3( 0.97, 1.0, 1.05 ), vec3( 1.035, 1.0, 0.95 ), smoothstep( 0.18, 0.70, lum ) );
+  c = mix( c, p, uLook.z );
+` : `  vec3 g = mix( vec3( lum ), c, 0.94 );
   // Cold in the dark, a breath of warmth in the light, and a little more between them.
   g *= mix( vec3( 0.90, 0.97, 1.08 ), vec3( 1.03, 1.00, 0.955 ), smoothstep( 0.05, 0.75, lum ) );
   vec3 s = clamp( g, 0.0, 1.0 );
   g = mix( g, s * s * ( 3.0 - 2.0 * s ), 0.2 );
   c = mix( c, g, uLook.z );
   vec2 q = ( vUv - vec2( 0.5, 0.52 ) ) * vec2( mix( uAspect, 1.0, 0.45 ), 1.0 );
-  c *= 1.0 - uLook.w * smoothstep( 0.28, 1.05, length( q ) * 1.25 );
+  c *= 1.0 - uLook.w * smoothstep( 0.28, 1.05, length( q ) * 1.25 );`}
   // Breaks up the bands a dark sky would show in eight bits.
   c += ( fract( 52.9829189 * fract( dot( gl_FragCoord.xy + uGrain, vec2( 0.06711056, 0.00583715 ) ) ) ) - 0.5 ) / 160.0;
   gl_FragColor = vec4( c, 1.0 );
@@ -145,7 +152,7 @@ export function createFinish(gl: THREE.WebGLRenderer): Finish {
   const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mCompose), stage = new THREE.Scene(), eye = new THREE.Camera();
   sheet.frustumCulled = false;
   stage.add(sheet);
-  const look: FinishLook = { shade: 0.72, bloom: 0.55, grade: 1, edges: 0.3 };
+  const look: FinishLook = PAINTED ? { shade: 0.62, bloom: 0.22, grade: 1, edges: 0 } : { shade: 0.72, bloom: 0.55, grade: 1, edges: 0.3 };
   const draw = (m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) => { sheet.material = m; gl.setRenderTarget(to); gl.render(stage, eye); };
   let frame = 0;
 

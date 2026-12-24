@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PAINTED } from './look.ts';
 
 /**
  * One palette for the whole game. Two families that never mix: the players' warm stone, wood,
@@ -31,10 +32,17 @@ export const PAL = {
 
 const cache = new Map<string, THREE.Color>();
 
+/** The painted look has the same paints, fuller and less dark: what was nearly black there is a colour here. */
+function fuller(c: THREE.Color): THREE.Color {
+  const q = { h: 0, s: 0, l: 0 };
+  c.getHSL(q, THREE.SRGBColorSpace);
+  return c.setHSL(q.h, q.s < 0.02 ? q.s : Math.min(Math.max(q.s, 0.74), q.s * 1.16 + 0.02), q.l < 0.52 ? q.l + (0.52 - q.l) * 0.24 : q.l, THREE.SRGBColorSpace);
+}
+
 /** Hex (sRGB) → cached linear colour. Callers must not mutate the result. */
 export function tone(hex: string): THREE.Color {
   let c = cache.get(hex);
-  if (!c) { c = new THREE.Color(hex); cache.set(hex, c); }
+  if (!c) { c = new THREE.Color(hex); if (PAINTED) fuller(c); cache.set(hex, c); }
   return c;
 }
 

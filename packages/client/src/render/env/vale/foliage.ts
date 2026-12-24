@@ -1,6 +1,6 @@
 import { mulberry32 } from '@frontier/shared';
 import { card, join, loft, tube, xf, type Poly, type V3 } from '../../materials/geo/index.ts';
-import { PAL } from '../../materials/index.ts';
+import { PAINTED, PAL } from '../../materials/index.ts';
 import { vine } from '../kit/curve.ts';
 import { createCover, type CoverKind, type Foliage } from '../frontier/foliage.ts';
 import { flower, grassTuft, pebble } from '../kit/nature.ts';
@@ -83,7 +83,19 @@ function bramble(): Prop {
 const OWN = 'uniform sampler2D uCoverA, uCoverB, uCoverC;\nuniform float uDim;';
 const A = 'vec4 ca = texture2D( uCoverA, uv ), cb = texture2D( uCoverB, uv ), cc = texture2D( uCoverC, uv );';
 
-const KINDS: CoverKind[] = [
+/** Painted look: a tuft of three broad blades' cards, a flower one can see, and most of the ground left alone. */
+interface Fewer { count: number; scale: readonly [number, number]; prop?: () => Prop; live?: string; tint?: string }
+/** Where tufts stand together: islands some paces across, with nothing between them. */
+const ISLANDS = (from: number): string => ` alive *= smoothstep( ${from.toFixed(2)}, ${(from + 0.05).toFixed(2)}, n1( b * 0.17 + 7.0 ) * 0.7 + n1( b * 0.52 ) * 0.3 );`;
+const SPARSE: Readonly<Record<string, Fewer>> = {
+  'vale-grass': { count: 1500, scale: [0.75, 1.35], prop: () => tussock(0.46, 0.72, 3, 0.4, 1.1), live: ISLANDS(0.46), tint: ' vColor.rgb = color.rgb * gc.rgb * ( 1.22 + 0.24 * h1( b ) );' },
+  tussock: { count: 520, scale: [0.9, 1.7], live: ISLANDS(0.52), tint: ' vColor.rgb = color.rgb * mix( gc.rgb * 1.38, vec3( 0.46, 0.50, 0.16 ), 0.25 * h1( b ) );' },
+  'vale-flower': { count: 620, scale: [1.5, 2.5], live: ' alive *= step( 0.60, n1( b * 0.23 + 21.0 ) );' }, 'vale-pebble': { count: 40, scale: [1.6, 3.2] }, kerb: { count: 110, scale: [2.6, 5.5] }, verge: { count: 420, scale: [0.9, 1.6], live: ISLANDS(0.50), tint: ' vColor.rgb = color.rgb * gc.rgb * ( 1.25 + 0.25 * h1( b ) );' },
+  wheat: { count: 1900, scale: [1.0, 1.4], tint: ' vColor.rgb = color.rgb * mix( vec3( 0.72, 0.50, 0.15 ), vec3( 0.93, 0.70, 0.26 ), n1( b * 0.23 ) ) * ( 0.94 + 0.12 * h1( b ) );' }, fern: { count: 280, scale: [1.2, 2.2] }, bracken: { count: 260, scale: [0.8, 1.3] }, bluebell: { count: 800, scale: [1.1, 1.8] }, heather: { count: 900, scale: [1.0, 1.9] }, moorgrass: { count: 480, scale: [0.9, 1.7] }, mushroom: { count: 90, scale: [1.5, 3] }, reeds: { count: 700, scale: [0.9, 1.6] }, glowcap: { count: 130, scale: [1.4, 3] },
+};
+const sparser = (k: CoverKind): CoverKind => { const f = SPARSE[k.name]; return !PAINTED || !f ? k : { ...k, count: f.count, scale: f.scale, prop: f.prop?.() ?? k.prop, live: k.live + (f.live ?? ''), tint: k.tint + (f.tint ?? '') }; };
+
+const KINDS: CoverKind[] = ([
   {
     name: 'vale-grass', prop: grassTuft(3, 0.46, 4), count: 4800, tile: 62, scale: [0.8, 1.8],
     live: `${A} alive = step( r, gc.a * ( 1.0 - smoothstep( 0.25, 0.4, m.b ) ) );`,
@@ -177,7 +189,7 @@ const KINDS: CoverKind[] = [
     live: `${A} float off = ( 1.0 - m.r ) * 8.0; alive = step( off, 3.9 ) * step( r, 0.62 );`,
     tint: 'vColor.rgb = color.rgb * mix( vec3( 1.25, 1.2, 1.1 ), gc.rgb * 1.7, 0.35 ) * ( 0.8 + 0.4 * h1( b ) );',
   },
-];
+] as CoverKind[]).map(sparser);
 /** Where shade is laid down beforehand, plants stand in it as well. */
 for (const k of KINDS) k.tint += ' vColor.rgb *= 1.0 - uDim * 0.9 * cc.b;';
 const at = (name: string) => KINDS.findIndex((k) => k.name === name);
