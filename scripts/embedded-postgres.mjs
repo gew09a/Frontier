@@ -13,14 +13,16 @@ import { dirname, join, resolve } from 'node:path';
 import { npmCli, portState, root, sleep } from './run-lib.mjs';
 
 /** Exact version, so everybody runs the same thing. The package marks all its releases as beta; the PostgreSQL inside is a regular 16.15. */
-const VERSION = '16.15.0-beta.19';
+export const PG_VERSION = '16.15.0-beta.19';
 const DEFAULT_PORT = 54329;
 const USER = 'frontier', PASSWORD = 'frontier', DATABASE = 'frontier';
 const WINDOWS = process.platform === 'win32';
 
 // Worked out when needed: .env is read after this file.
 const home = () => resolve(root, process.env.EMBEDDED_PG_DIR || '.pgdata');
-const tool = () => join(home(), 'tool'), data = () => join(home(), 'data'), log = () => join(home(), 'postgres.log');
+// The version for friends (scripts/pack) brings the program along, apart from the data.
+const brought = () => process.env.EMBEDDED_PG_TOOL || null;
+const tool = () => brought() ?? join(home(), 'tool'), data = () => join(home(), 'data'), log = () => join(home(), 'postgres.log');
 const wantedPort = () => Number(process.env.EMBEDDED_PG_PORT || DEFAULT_PORT);
 
 /** Windows virus scanners like to hold on to new files for a moment. */
@@ -66,8 +68,12 @@ function explain(what, { code, output }) {
 }
 
 async function install(say) {
+  if (brought()) {
+    if (!existsSync(bin('postgres'))) throw new EmbeddedError('Some files of the game are missing. Unpack the whole zip file again, into a new folder.');
+    return;
+  }
   const marker = join(tool(), 'installed.txt');
-  const wanted = `${packageName()}@${VERSION}`;
+  const wanted = `${packageName()}@${PG_VERSION}`;
   if (existsSync(bin('postgres')) && (await readFile(marker, 'utf8').catch(() => '')) === wanted) return;
   say(`Downloading PostgreSQL 16 (${wanted}, up to 115 MB on disk), only this once...`);
   const npm = npmCli();
@@ -95,7 +101,7 @@ async function linkLibraries() {
 
 async function createCluster(say) {
   if (existsSync(join(data(), 'PG_VERSION'))) return;
-  say('Creating the database in .pgdata/ ...');
+  say(`Creating the database in ${home()} ...`);
   const fresh = join(home(), 'data.new'), password = join(home(), 'password.tmp');
   await rm(fresh, PATIENTLY);
   await writeFile(password, `${PASSWORD}\n`, { mode: 0o600 });
