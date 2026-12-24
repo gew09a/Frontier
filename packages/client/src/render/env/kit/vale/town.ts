@@ -33,10 +33,10 @@ const barrel = (p: V3, k = 1): Prop => [part(xf(loft([{ y: 0, r: 0.27 * k }, { y
 const lantern = (p: V3): Prop => [part(xf(join(loft([{ y: -0.2, r: 0.11 }, { y: -0.16, r: 0.12 }], { n: 6 }), loft([{ y: 0.12, r: 0.15 }, { y: 0.28, r: 0.03 }], { n: 6 })), { p }), iron), part(xf(loft([{ y: -0.16, r: 0.085 }, { y: 0.12, r: 0.1 }], { n: 6 }), { p }), { c: '#ffb765', glow: 1, v: 0, surf: 'none' })];
 
 /** The Lark's Rest. A long house with a second one shoved through its front, and a porch that never empties. */
-export function inn(_v: number, d: Detail): Prop {
+export function inn(_v: number, d: Detail, open = false): Prop {
   const out = moved(house({
     w: 12.2, d: 6.6, wall: 5.3, rise: 3.5, floor: 2.9, jetty: 0.22, footing: 0.8, roof: { kind: 'shingle', color: TILE, over: 0.5, ends: 0.35 }, plaster: PLASTER_WARM, shutter: PAL.moss,
-    doorX: 1.5, doorW: 1.6, doorH: 2.55, windows: [[3.4, 1.95], [5.05, 1.95], [0.4, 4.2], [2.4, 4.2], [4.6, 4.2]], side: [[-1.4, 1.95], [1.2, 1.95], [-1.4, 4.2], [1.2, 4.2]], chimney: [4.6, -1.0, 9.9],
+    doorX: 1.5, doorW: 1.6, doorH: 2.55, windows: [[3.4, 1.95], [5.05, 1.95], [0.4, 4.2], [2.4, 4.2], [4.6, 4.2]], side: [[-1.4, 1.95], [1.2, 1.95], [-1.4, 4.2], [1.2, 4.2]], chimney: [4.6, -1.0, 9.9], open,
   }, d), { p: [0, 0, -1.05] });
   // The front wing: older, taller, leaning into the square. Its own door was walled up long ago.
   out.push(...moved(house({ w: 4.7, d: 8.3, wall: 5.7, rise: 3.6, floor: 3.0, jetty: 0.26, footing: 0.8, gableFront: true, noDoor: true, roof: { kind: 'shingle', color: TILE, over: 0.4, ends: 0.5 }, plaster: PLASTER, shutter: PAL.moss, windows: [[-1.05, 1.95], [0.95, 1.95], [-1.1, 4.3], [1.1, 4.3], [0, 6.6]], side: [[2.6, 4.4]] }, d), { p: [-3.7, 0, 0.05] }));

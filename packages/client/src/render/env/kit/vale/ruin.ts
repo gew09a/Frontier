@@ -1,9 +1,10 @@
-import { mulberry32 } from '@frontier/shared';
+import { RED_STAIR, mulberry32 } from '@frontier/shared';
 import { block, card, cloth, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
-import { crownTeeth, extrude, iron, merlons, plank, stone, timber, type Detail } from '../carpentry.ts';
+import { crownTeeth, extrude, iron, merlons, plank, stone, timber, type Detail, hollow } from '../carpentry.ts';
 import { vine } from '../curve.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
+import { flames } from '../wreck.ts';
 import { bony, sacking, steel, sword } from './street.ts';
 
 /** Bandits, the dead, and the castle: what is left when nobody mends anything. */
@@ -54,11 +55,25 @@ function shell(R: number, thick: number, y0: number, a0: number, a1: number, n: 
 }
 
 /** The tower Rusk holds: half of it still stands, the other half is what one climbs over to get in. */
-export function brokenTower(_v: number, d: Detail): Prop {
+export function brokenTower(_v: number, d: Detail, open = false): Prop {
   const n = d ? 18 : 36, top = (a: number): number => { const t = (Math.cos(a - 2.7) + 1) / 2; return Math.round((3.0 + 10.2 * t ** 1.3 + crumble(3, a * 2.4, 1.1)) / 0.8) * 0.8 + 0.25 * Math.sin(a * 13); };
   const out: Prop = [part(shell(4.15, 0.95, -0.5, 0.34, TAU - 0.34, n, top, 0.035), stone(9, '#7a7264', '#575147')), part(shell(4.4, 0.4, -0.5, 0.3, TAU - 0.3, d ? 10 : 20, () => 0.7, 0), stone(1, '#6a6357', '#4f4a41'))];
   // Doorway: an arch that no longer carries anything.
   out.push(part(join(...[-1, 1].map((s) => xf(block(0.95, 3.4, 1.25, { y0: -0.3 }), { p: [s * 1.65, 0, 3.75], r: [0, s * 0.36, 0] })), xf(block(1.6, 0.7, 1.1), { p: [-1.1, 3.35, 3.8], r: [0, -0.2, 0.42] })), stone(3, '#6f685a', '#504a41')));
+  if (open) {
+    // The stair still goes round the inside of the wall, and comes out where the wall has gone: from there they watch both roads. Feet: shared/vale/decks.ts.
+    const steps = d ? 8 : 30, F = RED_STAIR;
+    out.push(part(join(...Array.from({ length: steps }, (_, i) => { const t = (i + 0.5) / steps, a = F.from + (F.to - F.from) * t, y = F.top * ((i + 1) / steps); return xf(block(((F.to - F.from) / steps) * 3.35, d ? 0.7 : 0.34, 1.34), { p: [Math.sin(a) * 2.56, y - (d ? 0.35 : 0.17), Math.cos(a) * 2.56], r: [0, a, 0] }); })), stone(6, '#7d7566', '#5c554a')));
+    out.push(part(join(...Array.from({ length: d ? 3 : 7 }, (_, i) => { const n2 = d ? 3 : 7, a = F.to + ((F.end - F.to) * (i + 0.5)) / n2; return xf(block(((F.end - F.to) / n2) * 3.4, 0.12, 1.6), { p: [Math.sin(a) * 2.7, F.top - 0.06, Math.cos(a) * 2.7], r: [0, a, 0] }); })), plank), part(join(...[F.to + 0.1, (F.to + F.end) / 2, F.end - 0.1].flatMap((a) => [tube([[Math.sin(a) * 2.0, -0.2, Math.cos(a) * 2.0], [Math.sin(a) * 2.0, F.top - 0.1, Math.cos(a) * 2.0]], [0.13, 0.11], 5), tube([[Math.sin(a) * 1.95, F.top - 0.15, Math.cos(a) * 1.95], [Math.sin(a) * 3.4, F.top - 0.15, Math.cos(a) * 3.4]], [0.1, 0.1], 4)]), ...(d ? [] : [F.to + 0.5, F.end - 0.08].map((a) => tube([[Math.sin(a) * 1.96, F.top, Math.cos(a) * 1.96], [Math.sin(a) * 1.96, F.top + 0.75, Math.cos(a) * 1.96]], [0.06, 0.05], 4)))), timber));
+    out.push(part(xf(cloth({ w0: 1.7, w1: 1.5, len: 4.2, cols: d ? 2 : 5, rows: d ? 3 : 8, thick: 0.04, hem: (u) => 0.5 * Math.sin(u * 7) }), { p: [Math.sin(1.05) * 4.32, 6.6, Math.cos(1.05) * 4.32], r: [0, 1.05, 0] }), { c: SASH, v: 0.05, surf: 'cloth', sway: (_x, y) => Math.max(0, 6.6 - y) * 0.025 }));
+    // In the middle a fire basket; on the landing somebody's blankets, a crate, and a lantern to signal with.
+    out.push(part(join(loft([{ y: 0, r: 0.2 }, { y: 0.45, r: 0.12 }, { y: 0.55, r: 0.4 }, { y: 0.72, r: 0.44 }], { n: 9 })), iron), ...flames([0, 0.7, 0], 0.7, 21, d));
+    if (d) return out;
+    const r = mulberry32(14), a1 = F.to + 0.55, a2 = F.end - 0.35;
+    out.push(part(xf(block(0.62, 0.1, 1.35, { bev: 0.04, y0: 0 }), { p: [Math.sin(a1) * 2.75, F.top, Math.cos(a1) * 2.75], r: [0, a1 + 1.57, 0] }), { c: '#6d3a34', v: 0.08, surf: 'cloth' }), part(xf(block(0.5, 0.42, 0.42, { y0: 0 }), { p: [Math.sin(a2) * 2.95, F.top, Math.cos(a2) * 2.95], r: [0, a2, 0] }), plank), part(xf(loft([{ y: 0.42, r: 0.09 }, { y: 0.66, r: 0.1 }], { n: 6 }), { p: [Math.sin(a2) * 2.95, F.top, Math.cos(a2) * 2.95] }), { c: '#ff9a58', glow: 1, v: 0, surf: 'none' }));
+    out.push(part(join(...Array.from({ length: 15 }, (_, i) => { const a = 0.9 + i * 0.36, k = 0.3 + r() * 0.42; return xf(block(k * 1.3, k, k, { bev: 0.05 }), { p: [Math.sin(a) * (4.5 + r() * 0.5), k * 0.3, Math.cos(a) * (4.5 + r() * 0.5)], r: [r() - 0.5, r() * 6, r() - 0.5] }); })), stone(1.4, '#77705f', '#575147')));
+    return out;
+  }
   // Floors that are not there any more, a gallery that nearly is.
   out.push(part(join(...[-1.9, -0.7, 0.5, 1.6].map((x, i) => tube([[x, 5.4, -3.3], [x * 0.92, 5.3 - i * 0.12, -0.6 + (i % 2) * 1.5]], [0.17, 0.14], d ? 4 : 7)), ...(d ? [] : [-2.6, -2.0, -1.4].map((z) => xf(block(4.6, 0.1, 0.5), { p: [0, 5.58, z], r: [0, 0, 0.02 * z] })))), timber));
   out.push(part(xf(cloth({ w0: 1.7, w1: 1.5, len: 4.2, cols: d ? 2 : 5, rows: d ? 3 : 8, thick: 0.04, hem: (u) => 0.5 * Math.sin(u * 7) }), { p: [-3.15, 8.6, 2.05], r: [0.04, -1.0, 0] }), { c: SASH, v: 0.05, surf: 'cloth', sway: (_x, y) => Math.max(0, 8.6 - y) * 0.025 }));
@@ -84,11 +99,13 @@ export function lootPile(v: number, d: Detail): Prop {
 // ── The Barrowfield ─────────────────────────────────────────────────────────────
 
 /** A house for the dead, half in its mound. The door stands open a hand's breadth, and there is light in the gap. */
-export function crypt(_v: number, d: Detail): Prop {
+export function crypt(_v: number, d: Detail, open = false): Prop {
   const n = d ? 6 : 12, S = stone(4, '#6d6b64', '#504e4a'), out: Prop = [];
-  out.push(part(join(block(5.0, 3.4, 6.2, { y0: -0.4, tx: 0.97, tz: 0.98 }), xf(block(5.3, 0.5, 6.7, { y0: -0.35 }), {})), S), part(xf(extrude([[-2.75, 3.0], [2.75, 3.0], [2.75, 3.3], [0, 4.75], [-2.75, 3.3]], -3.35, 3.35), { r: [0, Math.PI / 2, 0] }), { ...S, c: (f) => (f.ny > 0.4 ? '#56584a' : '#6d6b64') }));
-  out.push(part(join(...[-1, 1].flatMap((s) => [1.05, 2.15].map((x) => xf(loft([{ y: 0.1, r: 0.33 }, { y: 0.3, r: 0.26 }, { y: 2.6, r: 0.22 }, { y: 2.8, r: 0.32 }, { y: 2.98, r: 0.34 }], { n }), { p: [s * x, 0, 3.12] }))), ...[0, 1].map((i) => xf(block(4.6 - i * 0.5, 0.18, 0.7 - i * 0.24, { y0: 0 }), { p: [0, i * 0.17, 3.45] }))), { ...S, surf: 'stone' }));
-  out.push(part(xf(block(1.5, 2.45, 0.16, { y0: 0.2 }), { p: [0, 0, 3.02] }), { c: '#7fb08a', glow: 0.75, v: 0.05, surf: 'none' }), part(join(xf(block(0.72, 2.45, 0.14, { y0: 0.2 }), { p: [-0.38, 0, 3.12] }), xf(block(0.72, 2.45, 0.14, { y0: 0.2 }), { p: [0.52, 0, 3.24], r: [0, -0.32, 0.02] })), { ...iron, c: '#3d4340' }));
+  out.push(part(open && !d ? join(hollow(5.0, 6.2, -0.4, 3.0, 0.38, [0, 1.8, 2.7]), hollow(5.3, 6.7, -0.35, 0.15, 0.5, [0, 1.8, 1])) : join(block(5.0, 3.4, 6.2, { y0: -0.4, tx: 0.97, tz: 0.98 }), xf(block(5.3, 0.5, 6.7, { y0: -0.35 }), {})), S), part(xf(extrude([[-2.75, 3.0], [2.75, 3.0], [2.75, 3.3], [0, 4.75], [-2.75, 3.3]], -3.35, 3.35), { r: [0, Math.PI / 2, 0] }), { ...S, c: (f) => (f.ny > 0.4 ? '#56584a' : '#6d6b64') }));
+  out.push(part(join(...[-1, 1].flatMap((s) => (open ? [1.36, 2.24] : [1.05, 2.15]).map((x) => xf(loft([{ y: 0.1, r: 0.33 }, { y: 0.3, r: 0.26 }, { y: 2.6, r: 0.22 }, { y: 2.8, r: 0.32 }, { y: 2.98, r: 0.34 }], { n }), { p: [s * x, 0, 3.12] }))), ...(open ? [] : [0, 1].map((i) => xf(block(4.6 - i * 0.5, 0.18, 0.7 - i * 0.24, { y0: 0 }), { p: [0, i * 0.17, 3.45] })))), { ...S, surf: 'stone' }));
+  // One leaf stands against the wall, the other has come off and lies where it fell.
+  if (open && !d) out.push(part(join(xf(block(0.86, 2.5, 0.12, { y0: 0.05 }), { p: [-1.16, 0, 3.56], r: [0, -1.25, 0.03] }), xf(block(0.86, 2.4, 0.12, { y0: 0 }), { p: [1.9, 0.12, 5.6], r: [Math.PI / 2 - 0.03, 0.4, 0] })), { ...iron, c: '#4a504c' }));
+  else out.push(part(xf(block(1.5, 2.45, 0.16, { y0: 0.2 }), { p: [0, 0, 3.02] }), { c: '#7fb08a', glow: 0.75, v: 0.05, surf: 'none' }), part(join(xf(block(0.72, 2.45, 0.14, { y0: 0.2 }), { p: [-0.38, 0, 3.12] }), xf(block(0.72, 2.45, 0.14, { y0: 0.2 }), { p: [0.52, 0, 3.24], r: [0, -0.32, 0.02] })), { ...iron, c: '#3d4340' }));
   out.push(part(join(xf(block(0.7, 0.86, 0.12), { p: [0, 3.72, 3.36] })), { c: '#3c3b39', surf: 'none' }), part(xf(rock(mulberry32(8), 0.24, { detail: 1, cuts: 1, squash: [0.85, 1, 0.7] }), { p: [0, 3.78, 3.42] }), bony));
   if (d) return out;
   const r = mulberry32(31);
