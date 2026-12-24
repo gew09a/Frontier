@@ -93,6 +93,8 @@ export function areaReach(id: AreaId, x: number, z: number): number {
 }
 
 /** The area somebody is in, the closest first. Null: open country. */
+/** Everybody who lives here is two levels above him, or more. */
+export const isOverHead = (x: number, z: number, level: number): boolean => { const a = areaAt(x, z), l = a && AREAS[a].levels; return !!l && l[0] >= level + 2; };
 export function areaAt(x: number, z: number): AreaId | null {
   let best: AreaId | null = null, bestD = Infinity;
   for (const id of AREA_IDS) {
