@@ -134,10 +134,18 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
     for (const r of rows) cover(r[2], r[3], REACH);
     for (const s of spots) s.stamp = -1;
   }
+  /** Still water one can stand in, nearest to where the raft lay. */
+  function afloat(x0: number, z0: number): { x: number; z: number } | null {
+    for (let d = 0; d < 1800; d += 9) for (let i = 0, m = Math.max(1, Math.round(d / 6)); i < m; i++) { const x = tenth(x0 + Math.sin((i / m) * Math.PI * 2) * d), z = tenth(z0 + Math.cos((i / m) * Math.PI * 2) * d), w = waterAt(x, z); if (w && w.kind !== 'lava' && w.depth > 0.35 && w.depth < 0.95 && Math.hypot(w.flowX, w.flowZ) < 1.2 && regionAt(x, z) === region && !shut(x, z) && far(x, z, APART) && reach(x, z, 20)) return { x, z }; }
+    return null;
+  }
   function rehouse(): void {
-    for (const name of wantedBy) {
+    // Where people have been already nothing goes at all: what has to make room moves aside and keeps its number.
+    const known = KNOWN.has(region) ? old.filter((r) => r[0] !== 'rope' && r[0] !== 'heart').map((r) => `${r[0]}_${r[1]}`) : [];
+    for (const name of new Set([...wantedBy, ...known])) {
       const [k, n] = name.split('_') as [FindKindId, string], was = old.find((r) => r[0] === k && r[1] === Number(n));
       if (!FIND_KINDS[k] || rows.some((r) => r[0] === k && r[1] === Number(n))) continue;
+      if (was && k === 'raft') { const p = afloat(was[2], was[3]); if (p) { put('raft', p.x, p.z, Number(n)); console.log(`  ${region}: ${name} drifted ${Math.round(Math.hypot(p.x - was[2], p.z - was[3]))} m`); } else console.log(`  ${region}: no water for ${name}`); continue; }
       if (!was || k === 'raft' || k === 'rope') { console.log(`  ${region}: a quest names ${name}, and there is none`); continue; }
       // Near where it was counts for more than how well it suits: the quest has said where to look.
       let to: Spot | undefined;
