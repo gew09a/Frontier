@@ -18,6 +18,8 @@ export interface Item {
   id: number;
   near: number; far: number;
   x: number; y: number; z: number; yaw: number;
+  /** By how much it rises per metre to its right and to its front: whatever stands on a slope follows it (shared/sense/lean.ts). */
+  right?: number; front?: number;
   sx: number; sy: number; sz: number;
   /** How the ground rises under it, per metre towards +x and +z, and how it leans, metres sideways per metre up. */
   gx: number; gz: number; lx: number; lz: number;
@@ -97,6 +99,8 @@ export interface WorldBatch {
   readonly items: ReadonlySet<Item>;
   add(id: KitId, variant: number, x: number, y: number, z: number, yaw: number, sx: number, sy: number, sz: number, lod: number, hide: number, lie?: Pick<Lie, 'gx' | 'gz'> | null, lean?: readonly [number, number]): Item;
   remove(item: Item): void;
+  /** Let it follow the ground. */
+  lean(item: Item, right: number, front: number): void;
   /** Is this damaged model already in the batch? */
   has(key: string, harm: Harm): boolean;
   /** Work on it for a couple of milliseconds; once a frame until `has` says it is there. */
@@ -152,6 +156,7 @@ export function* worldBatchSteps(capacity: number, kinds: readonly KitId[], spar
     if (it.id < 0) return;
     M.compose(P.set(it.x, it.y - sink, it.z), Q.setFromEuler(E.set(tilt, it.yaw, tilt * 0.6)), S.set(it.sx * spread, Math.max(0.001, it.sy * stretch), it.sz * spread));
     if (it.lx || it.lz) { M.elements[4]! += it.lx * it.sy; M.elements[6]! += it.lz * it.sy; }
+    if (it.right || it.front) { M.elements[1]! += (it.right ?? 0) * it.sx * spread; M.elements[9]! += (it.front ?? 0) * it.sz * spread; }
     mesh.setMatrixAt(it.id, M, it);
   };
 
@@ -174,6 +179,7 @@ export function* worldBatchSteps(capacity: number, kinds: readonly KitId[], spar
       pick(it);
       return it;
     },
+    lean(it, right, front) { it.right = right; it.front = front; pose(it, 1, 1, 0, 0); },
     remove(it) {
       if (it.id < 0) return;
       mesh.deleteInstance(it.id);

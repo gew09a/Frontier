@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { brookAt, FOOTPRINTS, KEEP, TOWN, VALE_BOUNDS as B, VALE_CELL, VALE_FIELD, VALE_ROADS, VALE_STRUCTURES, WATER_Y, lakeAt, plotAt, roomOf, townDistance, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, type ScatterKind, type StructureKind, type ValeGround } from '@frontier/shared';
+import { brookAt, FOOTPRINTS, KEEP, TOWN, VALE_BOUNDS as B, VALE_CELL, VALE_FIELD, VALE_ROADS, VALE_STRUCTURES, WATER_Y, lakeAt, plotAt, reachOf, roomOf, townDistance, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, type ScatterKind, type StructureKind, type ValeGround } from '@frontier/shared';
 import { tone as hex } from '../../materials/index.ts';
 import { PAINTED } from '../../materials/look.ts';
 import type { Steps } from '../../../steps.ts';
@@ -180,7 +180,7 @@ export function* landSteps(): Steps<ValeCover> {
       rgba[i] = c.r * 255; rgba[i + 1] = c.g * 255; rgba[i + 2] = c.b * 255;
       const drift = 0.3 + 0.9 * smoothstep(0.36, 0.62, fbm(x * 0.12 + 5, z * 0.12)), wheat = s(FARM) > 0.35 && p.id < RIPE ? smoothstep(1.2, 3.2, p.edge) * smoothstep(0.35, 0.6, s(FARM)) : 0;
       rgba[i + 3] = 255 * holds * Math.min(1, drift * (1 - 0.12 * s(FOREST)) * (1 - 0.62 * s(PINE)) * (1 - 0.8 * s(WEB)) * (1 - s(STONE)) * (1 - 0.85 * smoothstep(0.45, 0.9, s(SHORE))) * (1 - 0.35 * s(GRAVE)) * (1 - 0.85 * s(BLIGHT)) * (1 - wheat * 0.9)) * (y < WATER_Y + 0.12 ? 0 : 1);
-      coverA[i] = 255 * wheat; coverA[i + 1] = 255 * s(FOREST) * holds; coverA[i + 2] = 255 * s(WEB); coverA[i + 3] = 255 * s(SHORE);
+      coverA[i] = 255 * wheat; coverA[i + 1] = 255 * s(FOREST) * holds * (1 - smoothstep(0.3, 0.7, s(SHORE))); coverA[i + 2] = 255 * s(WEB); coverA[i + 3] = 255 * s(SHORE);
       coverB[i] = 255 * s(GRAVE); coverB[i + 1] = 255 * s(BLIGHT); coverB[i + 2] = 255 * s(STONE);
       coverC[i] = 255 * s(PINE) * holds; coverC[i + 1] = 255 * s(HEATH) * holds; coverC[i + 2] = 255 * shade[r * COLS + q]!;
       // Flowers: meadow only, in drifts.
@@ -188,14 +188,15 @@ export function* landSteps(): Steps<ValeCover> {
     }
     if (r % 12 === 11) yield 0.54 + (0.26 * r) / ROWS;
   }
-  // Nothing tall grows through a floor.
+  // Nothing grows through a floor, a table or a flight of steps, and no flowers where people walk or where the lake washes.
   for (const st of VALE_STRUCTURES) {
-    const f = FOOTPRINTS[st.kind], rad = (f.k === 'circle' ? f.r : f.k === 'none' ? (st.kind === 'field' ? 4.6 : 0) : Math.hypot(f.hx, f.hz)) * st.s + 1.5;
-    if (rad < 1.6) continue;
-    for (let r = Math.floor((st.z - rad - B.minZ) / VALE_CELL); r <= (st.z + rad - B.minZ) / VALE_CELL; r++) for (let q = Math.floor((st.x - rad - B.minX) / VALE_CELL); q <= (st.x + rad - B.minX) / VALE_CELL; q++) {
-      if (q >= 0 && r >= 0 && q < COLS && r < ROWS && Math.hypot(B.minX + q * VALE_CELL - st.x, B.minZ + r * VALE_CELL - st.z) < rad) { coverA[(r * COLS + q) * 4] = 0; if (HOMES.has(st.kind) || roomOf(st)) rgba[(r * COLS + q) * 4 + 3] = 0; }
+    const f = FOOTPRINTS[st.kind], q = reachOf(st.kind), k = f.k === 'box' ? 1 : st.s, floor = HOMES.has(st.kind) || FLOORS.test(st.kind) || roomOf(st) !== null, more = floor ? 1.1 : 0.4, c0 = Math.cos(st.yaw), n0 = Math.sin(st.yaw), rad = Math.hypot(Math.max(-q[0], q[1]) * st.s, Math.max(-q[2], q[3]) * k) + more; if (rad < 1.2 && !floor) continue;
+    for (let r = Math.max(0, Math.floor((st.z - rad - B.minZ) / VALE_CELL)); r <= Math.min(ROWS - 1, (st.z + rad - B.minZ) / VALE_CELL); r++) for (let q0 = Math.max(0, Math.floor((st.x - rad - B.minX) / VALE_CELL)); q0 <= Math.min(COLS - 1, (st.x + rad - B.minX) / VALE_CELL); q0++) {
+      const dx = B.minX + q0 * VALE_CELL - st.x, dz = B.minZ + r * VALE_CELL - st.z, u = dx * c0 - dz * n0, v = dx * n0 + dz * c0; if (u < q[0] * st.s - more || u > q[1] * st.s + more || v < q[2] * k - more || v > q[3] * k + more) continue;
+      const o = (r * COLS + q0) * 4; coverA[o] = 0; coverB[o + 3] = 0; if (floor) { rgba[o + 3] = 0; coverA[o + 1] = 0; coverC[o] = 0; coverC[o + 1] = 0; }
     }
   }
+  for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) { const o = (r * COLS + q) * 4 + 3, under = o - 2; if (coverB[o] === 0 && coverA[under] === 0) continue; const x = B.minX + q * VALE_CELL, z = B.minZ + r * VALE_CELL; if (lakeAt(x, z) < 1.06 || townDistance(x, z) < 1 || YARDS.some((y) => Math.abs(y.x - x) < y.r * 1.4 && Math.abs(y.z - z) < y.r * 1.4 && yardDistance(y, x, z) < 1)) { coverB[o] = 0; coverA[under] = 0; } }
   yield 0.82;
 
   const feet = feetTexture(PAINTED ? B : { minX: 0, maxX: 1, minZ: 0, maxZ: 1 }, PAINTED ? [...VALE_STRUCTURES.flatMap(footOf), ...valeScatter().map(trunkOf)] : []);
@@ -210,6 +211,8 @@ export function* landSteps(): Steps<ValeCover> {
 }
 const tmp2 = new THREE.Color();
 
+/** What else has boards or slabs under it. */
+const FLOORS = /table|tree_ring|market|well|fountain|step|dock|boardwalk|bridge|tent|roof|sail|cover|stair|wallow|dug_pit|host_|duckboard|statue|shrine|garden|bench|hut/;
 /** Houses people live in, or did. */
 const HOMES: ReadonlySet<StructureKind> = new Set(['cottage', 'longhouse', 'storehouse', 'chapel', 'barn', 'lodge', 'stables', 'warehouse', 'watch_house', 'harbour_house', 'smithy', 'townhouse', 'inn', 'windmill', 'fine_house']);
 /** Roads, yards and blight for the ground shader: red road, green settled, blue rot, alpha how finished the surface is. */

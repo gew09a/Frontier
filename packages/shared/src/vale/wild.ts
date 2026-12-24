@@ -70,10 +70,10 @@ export interface ValeSpawn extends EnemySpawn { /** Null: open country between t
 interface Pack extends Where { who: readonly EnemyId[]; n: number; level: number; roam?: number; /** Starts nothing. */ mild?: true }
 
 /** The water's edge, but not on Old Hesk's side of it. */
-const beyondWater = (x: number, z: number): boolean => shore(x, z) && (x > 244 || z < 6);
+const beyondWater = (x: number, z: number): boolean => shore(x, z) && (x > 246 || (z < 6 && x > 234));
 /** Nobody lies in wait where one can only stand in a row: on the docks one is shot at from the bank and cannot get there. */
 const byDock = (x: number, z: number): boolean => VALE_STRUCTURES.some((q) => (q.kind === 'dock' || q.kind === 'jetty' || q.kind === 'stilt_house') && Math.hypot(q.x - x, q.z - z) < 13);
-const hither = (x: number, z: number): boolean => shore(x, z) && !beyondWater(x, z) && !byDock(x, z);
+const hither = (x: number, z: number): boolean => { const l = lakeAt(x, z); return l > 0.93 && l < (z < 8 || z > 100 ? 1.62 : 1.42) && !beyondWater(x, z) && !(z < 6 && x > 234) && x < 247 && !byDock(x, z); };
 const strip = (x: number, z: number): boolean => { const l = lakeAt(x, z); return l > 0.94 && l < 1.3 && x > 236; };
 
 const PACKS: readonly Pack[] = [
@@ -92,9 +92,10 @@ const PACKS: readonly Pack[] = [
   { area: 'crossways', from: 11, to: 84, who: ['road_wolf'], n: 13, level: 2, roam: 5, gap: 15 },
   { area: 'crossways', from: 32, to: 96, who: ['road_wolf', 'road_wolf'], n: 6, level: 3, roam: 4, gap: 18, only: (_x, z) => z < 8 },
   // The callers first: there is a quest that asks for five of them on this side.
-  { area: 'stillmere', from: 21, to: 97, who: ['bogling', 'bogling_caller'], n: 7, level: 3, roam: 3, gap: 14.5, only: hither },
-  { area: 'stillmere', from: 21, to: 97, who: ['bogling_caller'], n: 3, level: 3, roam: 3, gap: 14.5, only: hither },
-  { area: 'stillmere', from: 21, to: 97, who: ['bogling'], n: 6, level: 3, roam: 4, gap: 15, only: hither },
+  // The hamlet has the shore between its docks, so they have what is left of it on either side: first those Hesk wants silenced.
+  { area: 'stillmere', from: 21, to: 100, who: ['bogling_caller'], n: 5, level: 3, roam: 3, gap: 12, road: 4, only: hither },
+  { area: 'stillmere', from: 21, to: 100, who: ['bogling', 'bogling_caller'], n: 5, level: 3, roam: 3, gap: 13, road: 4, only: hither },
+  { area: 'stillmere', from: 21, to: 100, who: ['bogling'], n: 6, level: 3, roam: 4, gap: 12, road: 4, only: hither },
   { area: 'farshore', from: 0, to: 158, who: ['bogling_caller'], n: 5, level: 3, roam: 3, gap: 13, road: 3, only: beyondWater },
   // Pairs far enough apart that a net can lie between them, out of reach of both.
   { area: 'farshore', from: 0, to: 148, who: ['bogling', 'bogling'], n: 2, level: 4, roam: 2, gap: 44, road: 3, only: strip },
@@ -286,7 +287,15 @@ export function valeSpawns(): readonly ValeSpawn[] {
   stepBack(out, doors);
   thinOut(out, doors);
   offTheRoads(out);
+  ownGround(out);
   return spawns = out;
+}
+/** Rock, houses and roads have pushed some of them about. Where two groups ended up in each other's lap, the one that came last is not there. */
+const LAP_M = 7;
+function ownGround(out: ValeSpawn[]): void {
+  const gone = new Set<number>();
+  for (const [i, a] of out.entries()) for (const b of out.slice(i + 1)) { if (a.camp === b.camp || a.night || b.night || gone.has(a.camp) || gone.has(b.camp) || Math.hypot(a.x - b.x, a.z - b.z) >= LAP_M) continue; const goes = b.route || b.habit ? a : b; if (!goes.route && !goes.habit) gone.add(goes.camp); }
+  for (let i = out.length - 1; i >= 0; i--) if (gone.has(out[i]!.camp)) out.splice(i, 1);
 }
 /**
  * Whoever comes out of a crypt is not to come out into somebody else's fight. A group that stands too near to one

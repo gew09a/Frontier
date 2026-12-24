@@ -1,11 +1,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { BOOKS, HOLDS, contRoadDistance, contSites, fedBy, holdLayout, planOf, regionAt, waterAt, waystoneAt, waystoneSites, settleRealm } from '@frontier/shared';
+import { BOOKS, HOLDS, contRoadDistance, contRoads, contSites, fedBy, holdLayout, planOf, regionAt, waterAt, waystoneAt, waystoneSites, settleRealm } from '@frontier/shared';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { STEP, layGrid, spread, wayBack, type Grid } from './grid.ts';
 
 /**
- * The ways the Host marches: from every hold to those it feeds, door to door, on roads where there are any, round
- * towns, waystones and other people's walls. Bakes them into packages/shared/assets/war/ways.json, where the server
+ * The ways the Host marches: from every hold to those it feeds, door to door, over open land, across roads by the shortest way and
+ * along them only where there is no other bridge; round towns, waystones and other people's walls. And for its patrols
+ * a way beside every road (`beside:…`), so far off that one sees them from it and is not seen (realm/quiet.ts). Bakes them into packages/shared/assets/war/ways.json, where the server
  * reads them. Again after holds, hubs or the land have changed: `npx tsx scripts/war/ways.ts` (two minutes). The
  * test packages/server/test/warWays.test.ts says when it is due.
  */
@@ -13,6 +14,9 @@ installRealLand();
 settleRealm();
 const t0 = Date.now(), grid = layGrid(), N = Math.round(Math.sqrt(grid.cost.length));
 type Spot = { x: number; z: number };
+/** Metres from the edge of a road which are the travellers' own. The land measures no further than forty. */
+const OFF_M = 35, DEAR = 7;
+for (let i = 0; i < grid.cost.length; i++) if (Number.isFinite(grid.cost[i]!) && contRoadDistance(grid.x(i), grid.z(i)) < OFF_M) grid.cost[i] = Math.max(1, grid.cost[i]!) * DEAR;
 interface Shut extends Spot { r: number; hold?: string }
 const shut: Shut[] = [
   ...waystoneSites().map((s) => ({ ...waystoneAt(s), r: 16 })),
@@ -35,13 +39,13 @@ function closing(but: readonly string[]): () => void {
 function onRoad(p: Spot): Spot {
   let d = contRoadDistance(p.x, p.z), at = p;
   if (d > 7) return p;
-  for (let r = 6; r > 0.6; r *= 0.62) for (let i = 0; i < 12; i++) { const q = { x: at.x + Math.sin(i * 0.5236) * r, z: at.z + Math.cos(i * 0.5236) * r }, e = contRoadDistance(q.x, q.z); if (e < d - 0.02) { d = e; at = q; } }
-  return Math.hypot(at.x - p.x, at.z - p.z) < 9 ? at : p;
+  for (let r = 6; r > 0.6; r *= 0.62) for (let i = 0; i < 12; i++) { const q = { x: at.x + Math.sin(i * 0.5236) * r, z: at.z + Math.cos(i * 0.5236) * r }, e = contRoadDistance(q.x, q.z); if (e < d - 0.02 && Math.hypot(q.x - p.x, q.z - p.z) < 9) { d = e; at = q; } }
+  return at;
 }
 const wet = (x: number, z: number): boolean => { const w = waterAt(x, z); return w !== null && (w.kind === 'lava' || w.depth > 1.05) && contRoadDistance(x, z) > 0.5; };
 function open(g: Grid, a: Spot, b: Spot, but: readonly string[]): boolean {
-  const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(l / 4)), road = contRoadDistance(a.x, a.z) < 1 && contRoadDistance(b.x, b.z) < 1;
-  for (let i = 0; i <= n; i++) { const x = a.x + ((b.x - a.x) * i) / n, z = a.z + ((b.z - a.z) * i) / n; if (!Number.isFinite(g.cost[g.at(x, z)]!) || wet(x, z) || (road && contRoadDistance(x, z) > 1.5) || shut.some((c) => !(c.hold && but.includes(c.hold)) && Math.hypot(c.x - x, c.z - z) < c.r - 2)) return false; }
+  const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(l / 1.5)), ends = Math.min(contRoadDistance(a.x, a.z), contRoadDistance(b.x, b.z)), road = Math.max(contRoadDistance(a.x, a.z), contRoadDistance(b.x, b.z)) < 1;
+  for (let i = 0; i <= n; i++) { const x = a.x + ((b.x - a.x) * i) / n, z = a.z + ((b.z - a.z) * i) / n; if (!Number.isFinite(g.cost[g.at(x, z)]!) || wet(x, z) || (road && contRoadDistance(x, z) > 1.5) || contRoadDistance(x, z) < Math.min(OFF_M, ends) - 3 || shut.some((c) => !(c.hold && but.includes(c.hold)) && Math.hypot(c.x - x, c.z - z) < c.r - 2)) return false; }
   return true;
 }
 const out: Record<string, number[]> = {};
@@ -62,7 +66,31 @@ for (const from of HOLDS) {
   }
   reopen();
 }
+// ── Beside the roads ──
+const BESIDE_LEAST_M = 440, LEAP_M = 64; let beside = 0, besideM = 0;
+contRoads().forEach((r, n) => {
+  const pts = r.points.filter((_, i) => i % 3 === 0 || i === r.points.length - 1), runs: { way: Spot[]; from: number; to: number; len: number }[] = [];
+  for (const side of [1, -1]) {
+    let way: Spot[] = [], from = 0, to = 0, len = 0;
+    const done = (): void => { if (len >= BESIDE_LEAST_M) runs.push({ way, from, to, len }); way = []; len = 0; };
+    pts.forEach((p, i) => {
+      const a = pts[Math.max(0, i - 1)]!, b = pts[Math.min(pts.length - 1, i + 1)]!, l = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = ((b.z - a.z) / l) * side, nz = (-(b.x - a.x) / l) * side, was = way.at(-1);
+      let q: Spot | null = null;
+      for (let d = OFF_M + r.half + 5; d <= 96 && !q; d += 4) { const x = p.x + nx * d, z = p.z + nz * d, c = grid.cost[grid.at(x, z)]!; if (c < 3.4 && contRoadDistance(x, z) >= OFF_M && !wet(x, z) && !shut.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + 8)) q = { x, z }; }
+      if (!q) { if (was && Math.hypot(p.x - was.x, p.z - was.z) > LEAP_M + 60) done(); return; }
+      if (was) { const d = Math.hypot(q.x - was.x, q.z - was.z); if (d < 10) return; if (d > LEAP_M || !open(grid, was, q, [])) done(); else { len += d; to = i; } }
+      if (!way.length) from = i;
+      way.push(q);
+    });
+    done();
+  }
+  const taken: { from: number; to: number }[] = [];
+  for (const q of runs.sort((a, b) => b.len - a.len)) {
+    if (taken.some((t) => Math.min(t.to, q.to) - Math.max(t.from, q.from) > (q.to - q.from) * 0.35)) continue;
+    taken.push(q); beside++; besideM += q.len; out[`beside:${n}:${taken.length}`] = q.way.flatMap((p) => [Math.round(p.x), Math.round(p.z)]);
+  }
+});
 void N; void regionAt;
 mkdirSync('packages/shared/assets/war', { recursive: true });
 writeFileSync('packages/shared/assets/war/ways.json', `{\n${Object.entries(out).map(([k, v]) => `"${k}":[${v.join()}]`).join(',\n')}\n}\n`);
-console.log(`${Object.keys(out).length} ways, ${Math.round(total / 1000)} km in all, the longest ${Math.round(longest)} m, ${Math.round((Date.now() - t0) / 1000)} s`);
+console.log(`${beside} ways beside roads, ${Math.round(besideM / 1000)} km; ${Object.keys(out).length - beside} ways, ${Math.round(total / 1000)} km in all, the longest ${Math.round(longest)} m, ${Math.round((Date.now() - t0) / 1000)} s`);

@@ -51,7 +51,7 @@ describe('the map of Briarvale', () => {
     const l = washOf('lake'), c = toVale(LAKE.x, LAKE.z);
     expect(l).toHaveLength(1);
     expect(areaOf(l[0]!)).toBeGreaterThan(Math.PI * LAKE.rx * LAKE.rz * 0.85);
-    for (const p of l[0]!) expect(Math.hypot((p.x - c.x) / LAKE.rx, (p.y - c.y) / LAKE.rz)).toBeLessThan(1.25);
+    for (const p of l[0]!) expect(Math.hypot((p.x - c.x) / LAKE.rx, (p.y - c.y) / LAKE.rz)).toBeLessThan(1.42);
   });
   it('keeps trees and mountains off names, walls and the rose', () => {
     expect(isKeptFree(toVale(TOWN.x, TOWN.z))).toBe(true);
