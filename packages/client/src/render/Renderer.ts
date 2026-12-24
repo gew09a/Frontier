@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { ClientSettings, EnvironmentView } from '../contracts.ts';
 import { createAdaptive } from './adaptive.ts';
+import { setBlades } from './env/blades.ts';
 import { createFinish, type Finish } from './finish.ts';
 import { applyRendererGrade, loadSurfaces, surfaceUniforms } from './materials/index.ts';
 
@@ -165,6 +166,8 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     backend.setShadows(shadows);
     e.sun.castShadow = shadows;
     backend.setFinish(opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'));
+    // Asked for by name it is all there; found out by itself, as much as the machine bears, and never more than two thirds without the finish.
+    setBlades(quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1);
     e.setDetail?.(quality === 'low' || !fit.shadows ? 0 : quality === 'high' ? 3 : fit.finish ? 2 : 1);
   };
 

@@ -3,7 +3,7 @@ import { collisionOf } from './collision.ts';
 import type { Errand } from './day.ts';
 import { VALE_STRUCTURES } from './layout.ts';
 import { roomOf, type Room } from './rooms.ts';
-import { TOWN } from './terrain.ts';
+import { TOWN, areaAt, type AreaId } from './terrain.ts';
 
 /**
  * Where the people of Larkwell are when they are not in the street: at the inn, or at home. Worked out from the houses
@@ -63,4 +63,19 @@ export function indoors(): { /** Seats at the inn. */ inn: readonly Errand[]; /*
     else if (HOMES.has(s.kind)) places(s, r, s.kind === 'longhouse' ? 3 : 2).forEach((q, i) => homes[i]!.push({ ...q, doing: i ? 'talk' : 'sweep', early: 0.8, day: 0.35, late: 0.5, home: true }));
   }
   return known = { inn, work, homes: homes.flat() };
+}
+
+/** Out in the villages one person belongs to a house, and is in it: goes from one thing to the next by day and sits down in the evening. Nobody does where the dead, the spiders or the Redsash are at home. */
+const VILLAGES: ReadonlySet<AreaId> = new Set(['goldmeadow', 'orchard', 'hives', 'stillmere', 'dawnroad', 'northwatch'] as const);
+const HOUSEFOLK: Readonly<Partial<Record<Structure['kind'], readonly [body: string, ...doing: Errand['doing'][]]>>> = {
+  cottage: ['folk_farmwife', 'sweep', 'warm'], barn: ['folk_farmer', 'sweep', 'watch'], windmill: ['folk_grocer', 'sweep', 'watch'], stables: ['folk_carter', 'sweep', 'watch'], harbour_house: ['folk_fisher', 'warm', 'sweep'], chapel: ['folk_monk', 'watch', 'sweep'], smithy: ['folk_smith', 'hammer', 'warm'],
+};
+let atHome: readonly { body: string; places: readonly Errand[] }[] | null = null;
+export function housefolk(): readonly { body: string; places: readonly Errand[] }[] {
+  return atHome ??= VALE_STRUCTURES.flatMap((s) => {
+    const r = roomOf(s), who = HOUSEFOLK[s.kind], area = areaAt(s.x, s.z);
+    if (!r || !who || !area || !VILLAGES.has(area)) return [];
+    const [body, ...doing] = who, all = places(s, r, 3).map((q, i): Errand => ({ ...q, doing: doing[i % doing.length]!, home: true, via: q.via && [q.via[1]!] }));
+    return all.length ? [{ body, places: all }] : [];
+  });
 }
