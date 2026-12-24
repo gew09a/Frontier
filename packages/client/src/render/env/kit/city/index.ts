@@ -4,17 +4,17 @@ import type { Detail } from '../carpentry.ts';
 import type { Prop } from '../prop.ts';
 import type { KitEntry, OpenKitId, Plume } from '../structures.ts';
 import { bench, boat, bridge, crane, footing, FOOTED, garden, jetty, lowWall, quay, steps } from './bits.ts';
-import { restyle, STYLES } from './culture.ts';
+import { restyle, STYLES, type StyleId } from './culture.ts';
 import * as mud from './foreign.ts';
 import { fineHouse, harbourHouse, stables, warehouse, watchHouse, worksite } from './houses.ts';
 import { alleyArch, stoneSheep, yardGate } from './street.ts';
 
 /** Everything a settlement is made of, in every culture. `structures.ts` takes it in with one line. */
-type Foreign = Exclude<CultureId, 'vale'>;
+type Foreign = StyleId;
 /** What is built differently elsewhere. The rest looks the same everywhere. */
-const STYLED = ['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'storehouse', 'smithy', 'chapel', 'armory', 'guildhall', 'stables', 'watch_house', 'warehouse', 'harbour_house', 'market', 'well', 'keep', 'grand_spire', 'stone_wall', 'stone_gate', 'round_tower', 'palisade_gate', 'watchtower', 'footing', 'steps', 'low_wall', 'fence', 'quay', 'windmill', 'banner', 'tent', 'store', 'lodge', 'mage_tower', 'alley_arch', 'yard_gate',
+const STYLED = ['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'storehouse', 'smithy', 'chapel', 'armory', 'guildhall', 'stables', 'watch_house', 'warehouse', 'harbour_house', 'market', 'well', 'keep', 'grand_spire', 'stone_wall', 'stone_gate', 'round_tower', 'palisade_gate', 'watchtower', 'footing', 'steps', 'low_wall', 'fence', 'quay', 'windmill', 'banner', 'tent', 'store', 'lodge', 'mage_tower', 'mead_hall', 'palisade', 'barn', 'alley_arch', 'yard_gate',
   // The same with the door open: whoever goes in finds the rooms of kit/vale.
-  'cottage_open', 'longhouse_open', 'townhouse_open', 'fine_house_open', 'inn_open', 'storehouse_open', 'smithy_open', 'chapel_open', 'armory_open', 'guildhall_open', 'stables_open', 'watch_house_open', 'warehouse_open', 'harbour_house_open', 'store_open', 'lodge_open'] as const;
+  'cottage_open', 'longhouse_open', 'townhouse_open', 'fine_house_open', 'inn_open', 'storehouse_open', 'smithy_open', 'chapel_open', 'armory_open', 'guildhall_open', 'stables_open', 'watch_house_open', 'warehouse_open', 'harbour_house_open', 'store_open', 'lodge_open', 'barn_open'] as const;
 type Styled = (typeof STYLED)[number];
 /** What stands in the middle of a town, in place of the founder that stands everywhere else. */
 export type MarkId = 'mark_sheep';
@@ -47,6 +47,6 @@ export function cityKit(base: Readonly<Partial<Record<StructureKind | OpenKitId,
 }
 const STYLED_SET: ReadonlySet<string> = new Set(STYLED);
 /** Which model stands for a thing in this country. */
-export const styledId = (kind: StructureKind | OpenKitId | 'footing', culture: CultureId): string => (culture !== 'vale' && STYLED_SET.has(kind) ? `${culture}.${kind}` : kind);
+export const styledId = (kind: StructureKind | OpenKitId | 'footing', culture: CultureId | StyleId): string => (culture !== 'vale' && STYLED_SET.has(kind) ? `${culture}.${kind}` : kind);
 /** The footing for what stands on it, or -1. */
 export const footingOf = (kind: StructureKind): number => FOOTED.indexOf(kind);

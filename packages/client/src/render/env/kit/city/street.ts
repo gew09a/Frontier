@@ -51,11 +51,12 @@ export function yardGate(v: number, d: Detail): Prop {
 // ── In the middle ───────────────────────────────────────────────────────────────
 
 /** A foot for something people are proud of: two steps to sit on, a block, a plate. 2.6 metres across. */
-const plinth = (h: number, d: Detail, c = '#8d8577', shade = '#6a6357'): Prop => [part(join(block(2.6, 0.56, 2.2, { y0: -0.3, bev: 0.06 }), block(2.2, 0.3, 1.8, { y0: 0.24, bev: 0.05 }), block(1.9, h - 0.5, 1.3, { y0: 0.5, tx: 0.95, tz: 0.95, bev: 0.05 }), block(2.1, 0.18, 1.5, { y0: h - 0.14, bev: 0.05 })), stone(4, c, shade)), ...(d ? [] : [part(xf(block(0.95, 0.42, 0.05), { p: [0, h * 0.6, 0.65] }), brass)])];
+const carved = (c: string, dark: string): Paint => ({ v: 0.05, top: 0.22, c: (f) => (f.g % 4 === 0 ? dark : c), surf: 'stone' });
+const plinth = (h: number, d: Detail, c = '#a39a88', shade = '#857c6c'): Prop => [part(join(block(2.6, 0.56, 2.2, { y0: -0.3, bev: 0.06 }), block(2.2, 0.3, 1.8, { y0: 0.24, bev: 0.05 }), block(1.9, h - 0.5, 1.3, { y0: 0.5, tx: 0.95, tz: 0.95, bev: 0.05 }), block(2.1, 0.18, 1.5, { y0: h - 0.14, bev: 0.05 })), stone(4, c, shade)), ...(d ? [] : [part(xf(block(0.95, 0.42, 0.05), { p: [0, h * 0.6, 0.65] }), brass)])];
 
 /** The stone sheep of Wethercross. She has carried a bell for four hundred years, and every child in town has sat on her. */
 export function stoneSheep(_v: number, d: Detail): Prop {
-  const top = 1.45, r = mulberry32(41), wool: Poly[] = [], y = top + 1.12, fleece = stone(9, '#b3ab99', '#9d9584'), body = xf(rock(r, 1, { detail: d ? 1 : 2, cuts: 0, rough: 0.05 }), { p: [-0.1, y, 0], s: [1.12, 0.68, 0.6] });
+  const top = 1.45, r = mulberry32(41), wool: Poly[] = [], y = top + 1.12, fleece = carved('#d3ccba', '#c1b9a6'), body = xf(rock(r, 1, { detail: d ? 1 : 2, cuts: 0, rough: 0.05 }), { p: [-0.1, y, 0], s: [1.12, 0.68, 0.6] });
   // Locks in rows, like tiles on a barrel.
   if (!d) for (let i = 0; i < 6; i++) for (let k = 0; k < 7; k++) { const x = -0.92 + i * 0.33, a = -1.95 + k * 0.65 + (i % 2) * 0.3, q = Math.sqrt(Math.max(0.12, 1 - (x / 1.16) ** 2)); wool.push(xf(rock(r, 0.2 + r() * 0.05, { detail: 0, cuts: 0, rough: 0.12 }), { p: [-0.1 + x, y + Math.cos(a) * 0.64 * q, Math.sin(a) * 0.56 * q] })); }
   const legs = join(...([[-0.78, -0.3], [-0.72, 0.32], [0.55, -0.32], [0.62, 0.28]] as const).map(([x, z], i) => tube([[x, y - 0.3, z], [x + 0.03 - (i % 2) * 0.08, top + 0.42, z], [x + 0.02, top + 0.02, z]], [0.21, 0.12, 0.14], d ? 4 : 6)));
@@ -63,7 +64,7 @@ export function stoneSheep(_v: number, d: Detail): Prop {
   const face = { p: [1.12, y + 0.62, 0.12] as V3, r: [0.1, 0.55, -0.35] as V3 }, neck = tube([[0.62, y + 0.1, 0], [0.95, y + 0.42, 0.06], [1.12, y + 0.66, 0.1]], [0.46, 0.36, 0.26], d ? 5 : 8);
   const head = xf(join(xf(loft([{ y: -0.3, r: 0.2 }, { y: 0, rx: 0.25, rz: 0.23 }, { y: 0.34, rx: 0.17, rz: 0.16 }, { y: 0.52, rx: 0.13, rz: 0.12 }, { y: 0.58, r: 0.05 }], { n: d ? 5 : 8 }), { r: [0, 0, -1.75] }), ...[-1, 1].map((s) => xf(rock(r, 0.14, { detail: 0, cuts: 0, squash: [0.7, 0.45, 1.6] }), { p: [-0.02, 0.06, s * 0.36], r: [s * 0.4, 0, 0] }))), face);
   const curl = (s: number): Poly => tube(Array.from({ length: d ? 6 : 11 }, (_, i): V3 => { const t = i / (d ? 5 : 10), a = 0.6 - t * 5.4, q = 0.33 - t * 0.19; return [Math.cos(a) * q - 0.1, Math.sin(a) * q + 0.06, s * (0.2 + t * 0.2)]; }), Array.from({ length: d ? 6 : 11 }, (_, i) => 0.115 * (1 - (i / (d ? 5 : 10)) * 0.72)), d ? 4 : 6);
-  const out: Prop = [...plinth(top, d), part(join(body, neck, ...wool), fleece), part(join(legs, head), stone(9, '#8f8878', '#7d7667')), part(xf(join(curl(-1), curl(1)), face), stone(9, '#a39a85', '#8d8471'))];
+  const out: Prop = [...plinth(top, d), part(join(body, neck, ...wool), fleece), part(join(legs, head), carved('#aea594', '#a19886')), part(xf(join(curl(-1), curl(1)), face), carved('#c4b99f', '#aa9f86'))];
   // The bell is real. So are the flowers, on most days.
   out.push(part(xf(loft([{ y: 0.24, r: 0.03 }, { y: 0.17, r: 0.13 }, { y: -0.08, r: 0.19 }, { y: -0.15, r: 0.23 }], { n: d ? 6 : 10 }), { p: [1.02, y - 0.16, 0.26] }), brass), part(tube([[0.72, y + 0.5, 0.38], [0.98, y + 0.16, 0.4], [1.2, y + 0.24, 0.16], [1.16, y + 0.5, -0.22], [0.86, y + 0.78, -0.3], [0.68, y + 0.8, 0.12], [0.72, y + 0.5, 0.38]], [0.035], 4), { c: PAL.leather, v: 0.05 }));
   if (!d) out.push(part(join(...Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2; return xf(rock(r, 0.07 + r() * 0.03, { detail: 0, cuts: 0 }), { p: [0.9 + Math.cos(a) * 0.34 - Math.sin(a) * 0.1, y + 0.42 + Math.cos(a) * -0.34, Math.sin(a) * 0.46] }); })), { c: (f) => ['#b8574c', '#d9c78f', '#c9b9c4', '#6d7a42'][f.g % 4]!, v: 0.08, surf: 'leaf' }));

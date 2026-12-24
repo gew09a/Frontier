@@ -51,7 +51,7 @@ const nameOf = (b: Built): string => `${b.look ?? b.kind}:${b.seed}:${b.x.toFixe
 
 export function createBuiltView(models: Models, height: (x: number, z: number) => number, homes: HomesView | null = null): BuiltView {
   const cells = new Map<number, Cell>(), queue: number[] = [], anims: Anim[] = [], standing = new Set<Thing>(), scale = { x: 1, y: 1, z: 1 }, at = new THREE.Vector3(1e9, 0, 0);
-  let version = 0;
+  let version = 0, trodden = structureFeed.trodden;
 
   /** The lowest ground under it: on a slope nothing may hang in the air. */
   const footing = (b: Built, w: number): number => { let y = height(b.x, b.z); if (w > 1.5) for (let i = 0; i < 4; i++) y = Math.min(y, height(b.x + Math.sin(i * 1.571 + b.yaw) * w * 0.7, b.z + Math.cos(i * 1.571 + b.yaw) * w * 0.7) + 0.35); return y + (b.lift ?? 0); };
@@ -128,6 +128,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
         cells.set(k, c); refill(c, false);
         if (performance.now() > until) return queue.length > 0;
       }
+      if (trodden !== structureFeed.trodden) { trodden = structureFeed.trodden; self.onYards?.(); }
       return false;
     },
     update(dt) {

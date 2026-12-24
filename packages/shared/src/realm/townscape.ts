@@ -64,10 +64,13 @@ export function townscapeOf(plan: RegionPlan, id: string, { hub }: Place): Towns
 
 function lay(plan: RegionPlan, id: string, hub: HubPlan, small: boolean): Townscape {
   const rng = mulberry32(hashString(`${id} townscape`)), { square } = hub, culture = cultureOf(plan.region), out: Structure[] = [], spots: { x: number; z: number; on: keyof Planted; roll: number }[] = [];
+  /** Sorted into squares of eight metres, each with all that is nearer to it than anybody asks for: a city has eight hundred things to look out for. */
+  const around = new Map<number, { boxes: (Box & { far: number })[]; keep: { x: number; z: number; r: number }[] }>(), key = (i: number, k: number): number => (i + 4096) * 8192 + k + 4096, REACH = 6.2;
+  const sort = (what: 'boxes' | 'keep', o: { x: number; z: number }, r: number): void => { const q = r + REACH; for (let i = Math.floor((o.x - q) / 8); i <= Math.floor((o.x + q) / 8); i++) for (let k = Math.floor((o.z - q) / 8); k <= Math.floor((o.z + q) / 8); k++) { const a = key(i, k); let l = around.get(a); if (!l) around.set(a, l = { boxes: [], keep: [] }); (l[what] as unknown[]).push(o); } };
   const near = (x: number, z: number, r: number): boolean => (x - square.x) ** 2 + (z - square.z) ** 2 < r * r;
   // Two hubs may share their houses, where one author has built what another one names.
   const there = plan.structures.filter((s) => near(s.x, s.z, hub.r + 26)), boxes: (Box & { far: number })[] = [], keep: { x: number; z: number; r: number }[] = [];
-  const block = (s: Pick<Structure, 'kind' | 'x' | 'z' | 'yaw' | 's'>): void => { const f = FOOTPRINTS[s.kind], gate = f.k === 'gate', { hx, hz } = gate ? { hx: f.hx, hz: f.hz } : s.kind === 'garden' ? { hx: 2.7, hz: 1.6 } : sizeOf(s.kind, s.s); boxes.push({ x: s.x, z: s.z, yaw: s.yaw, hx, hz, far: Math.hypot(hx, hz) }); };
+  const block = (s: Pick<Structure, 'kind' | 'x' | 'z' | 'yaw' | 's'>): void => { const f = FOOTPRINTS[s.kind], gate = f.k === 'gate', { hx, hz } = gate ? { hx: f.hx, hz: f.hz } : s.kind === 'garden' ? { hx: 2.7, hz: 1.6 } : sizeOf(s.kind, s.s); boxes.push({ x: s.x, z: s.z, yaw: s.yaw, hx, hz, far: Math.hypot(hx, hz) }); sort('boxes', boxes.at(-1)!, Math.hypot(hx, hz)); };
   for (const s of there) {
     block(s);
     // The way out of every door, and round the gates, where the guards are.
@@ -79,16 +82,19 @@ function lay(plan: RegionPlan, id: string, hub: HubPlan, small: boolean): Townsc
   for (const f of findsNear(square.x, square.z, hub.r + 20)) keep.push({ x: f.x, z: f.z, r: 5 });
   for (const l of hub.lanes) keep.push({ x: l.x, z: l.z, r: l.r + 0.3 });
   keep.push({ ...hub.wake, r: 2.6 }, { ...hub.stone, r: 3 }, ...(hub.chest ? [{ ...hub.chest, r: 1.8 }] : []));
+  for (const k of keep) sort('keep', k, k.r);
   /** Metres to whatever is nearest, up to `most`; the road counts from its edge. */
-  const room = (x: number, z: number, most: number): number => {
-    let m = Math.min(most, contRoadDistance(x, z) - 0.9);
-    for (const k of keep) { if (m <= 0) return 0; const dx = k.x - x, dz = k.z - z, q = m + k.r; if (dx * dx + dz * dz < q * q) m = Math.min(m, Math.hypot(dx, dz) - k.r); }
-    for (const b of boxes) { if (m <= 0) return 0; const dx = b.x - x, dz = b.z - z, q = m + b.far; if (dx * dx + dz * dz < q * q) m = Math.min(m, beyondBox(b, x, z)); }
-    return m;
+  const room = (x: number, z: number, most: number, road = true): number => {
+    const l = around.get(key(Math.floor(x / 8), Math.floor(z / 8))); let m = most;
+    if (l) {
+      for (const k of l.keep) { if (m <= 0) return 0; const dx = k.x - x, dz = k.z - z, q = m + k.r; if (dx * dx + dz * dz < q * q) m = Math.min(m, Math.hypot(dx, dz) - k.r); }
+      for (const b of l.boxes) { if (m <= 0) return 0; const dx = b.x - x, dz = b.z - z, q = m + b.far; if (dx * dx + dz * dz < q * q) m = Math.min(m, beyondBox(b, x, z)); }
+    }
+    return m <= 0 ? 0 : road ? Math.min(m, contRoadDistance(x, z) - 0.9) : m;
   };
   const put = (k: StructureKind, x: number, z: number, yaw: number, s = 1, seed = Math.floor(rng() * 1e9)): void => { const t = { kind: k, x, z, yaw, s, seed }; out.push(t); block(t); };
   /** Room for this, with so much round it to get past. */
-  const fits = (k: StructureKind, x: number, z: number, yaw: number, gap: number): boolean => { const f = sizeOf(k), b: Box = { x, z, yaw, hx: f.hx, hz: f.hz }, far = Math.hypot(f.hx, f.hz) + gap; return dry(x, z) && contRoadDistance(x, z) > Math.min(f.hx, f.hz) + 0.5 && !keep.some((q) => beyondBox(b, q.x, q.z) < q.r) && !boxes.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < (far + o.far) ** 2 && touch(b, o, gap)); };
+  const fits = (k: StructureKind, x: number, z: number, yaw: number, gap: number): boolean => { const f = sizeOf(k), b: Box = { x, z, yaw, hx: f.hx, hz: f.hz }, far = Math.hypot(f.hx, f.hz) + gap; const l = around.get(key(Math.floor(x / 8), Math.floor(z / 8))); return !l?.keep.some((q) => beyondBox(b, q.x, q.z) < q.r) && !l?.boxes.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < (far + o.far) ** 2 && touch(b, o, gap)) && contRoadDistance(x, z) > Math.min(f.hx, f.hz) + 0.5 && dry(x, z); };
 
   // ── From front to front ──
   const fronts = there.filter((s) => FRONTS.has(s.kind)), side: StructureKind = culture.id === 'vale' && plan.region === 'hollowdown' ? 'low_wall' : culture.fence;
@@ -129,18 +135,20 @@ function lay(plan: RegionPlan, id: string, hub: HubPlan, small: boolean): Townsc
   const cross = (ax: number, az: number, bx: number, bz: number, x: number, z: number): boolean => (bx - ax) * (z - az) - (bz - az) * (x - ax) > 0;
   const inside = (x: number, z: number): boolean => { const d = Math.hypot(x - square.x, z - square.z); return d > 7 && d < hub.r * (walls.length ? 1.1 : 0.94) && !walls.some((w) => cross(x, z, square.x, square.z, w.ax, w.az) !== cross(x, z, square.x, square.z, w.bx, w.bz) && cross(w.ax, w.az, w.bx, w.bz, x, z) !== cross(w.ax, w.az, w.bx, w.bz, square.x, square.z)); };
   const free: { x: number; z: number; m: number }[] = [], STEP = 2.3;
-  for (let i = -Math.ceil(hub.r / STEP); i <= hub.r / STEP; i++) for (let k = -Math.ceil(hub.r / STEP); k <= hub.r / STEP; k++) { const x = square.x + (i + (k % 2) * 0.5) * STEP, z = square.z + k * STEP; const m = room(x, z, 6); if (m > 1.3 && dry(x, z) && inside(x, z)) free.push({ x, z, m }); }
+  for (let i = -Math.ceil(hub.r / STEP); i <= hub.r / STEP; i++) for (let k = -Math.ceil(hub.r / STEP); k <= hub.r / STEP; k++) { const x = square.x + (i + (k % 2) * 0.5) * STEP, z = square.z + k * STEP; let m = room(x, z, 6, false); if (m > 1.3 && inside(x, z) && (m = Math.min(m, contRoadDistance(x, z) - 0.9)) > 1.3) free.push({ x, z, m }); }
   const chapel = there.find((s) => s.kind === 'chapel'), list: UseName[] = [...(chapel ? ['graves' as const] : []), ...(culture.id === 'desert' || culture.id === 'ash' ? BARE : WANTED[plan.region] ?? USUAL)], rounds = small ? 1 : Math.max(1, Math.round((hub.r / 60) ** 2 * 1.6));
   for (let round = 0; round < rounds; round++) for (const name of list) {
     if (name === 'graves' && round > 0) continue;
     const use: Use = USES[name], gap = 0.75; let best: (typeof free)[number] | null = null, score = Infinity;
     // As snug as it fits, so that the wide places stay for what needs them, and what belongs to the chapel by the chapel.
     for (const p of free) { if (p.m < use.r + gap) continue; const q = p.m - use.r + rng() * 1.4 + (name === 'graves' ? Math.hypot(p.x - chapel!.x, p.z - chapel!.z) * 0.5 : 0); if (q < score && room(p.x, p.z, use.r + gap) >= use.r + gap - 0.01) { best = p; score = q; } }
-    if (!best || (name === 'graves' && score > 11) || unevenness(best.x, best.z, use.r) > (use.r > 4 ? 2.2 : 1.6)) continue;
+    if (!best || (name === 'graves' && score > 11)) continue;
+    if (!dry(best.x, best.z)) { best.m = 0; continue; }
+    if (unevenness(best.x, best.z, use.r) > (use.r > 4 ? 2.2 : 1.6)) continue;
     const { x, z } = best; let by: Structure | null = null, d = 1e9; for (const s of fronts) { const q = (s.x - x) ** 2 + (s.z - z) ** 2; if (q < d) { d = q; by = s; } }
     // Square to the house it belongs to, and its back to whatever is behind it.
     const yaw = (by?.yaw ?? 0) + (by ? Math.round((Math.atan2(by.x - x, by.z - z) - by.yaw) / E) * E : rng() * 6), c = Math.cos(yaw), n = Math.sin(yaw);
-    for (const [k, dx, dz, turn = 0, s = 1] of use.pieces(side, rng)) { const px = x + dx * c + dz * n, pz = z - dx * n + dz * c; if (k === 't') { spots.push({ x: px, z: pz, on: name === 'orchard' ? 'rows' : 'about', roll: rng() }); boxes.push({ x: px, z: pz, yaw: 0, hx: 0.6, hz: 0.6, far: 0.85 }); } else put(k, px, pz, yaw + turn, s); }
+    for (const [k, dx, dz, turn = 0, s = 1] of use.pieces(side, rng)) { const px = x + dx * c + dz * n, pz = z - dx * n + dz * c; if (k === 't') { spots.push({ x: px, z: pz, on: name === 'orchard' ? 'rows' : 'about', roll: rng() }); boxes.push({ x: px, z: pz, yaw: 0, hx: 0.6, hz: 0.6, far: 0.85 }); sort('boxes', boxes.at(-1)!, 0.85); } else put(k, px, pz, yaw + turn, s); }
     for (const p of free) { const q = Math.hypot(p.x - x, p.z - z) - use.r; if (q < p.m) p.m = q; }
   }
 
@@ -176,6 +184,8 @@ export function openTownscapes(): void {
   byCell.clear();
   for (const b of BOOKS) { const plan = planOf(b.id); if (!plan) continue; for (const [id, place] of plan.places) { const { hub } = place; if (!hub) continue; const r = hub.r + 14; for (let x = Math.floor((hub.square.x - r) / CELL_M); x <= Math.floor((hub.square.x + r) / CELL_M); x++) for (let z = Math.floor((hub.square.z - r) / CELL_M); z <= Math.floor((hub.square.z + r) / CELL_M); z++) { const k = cellKey(x, z), l = byCell.get(k); if (l) l.push({ plan, id, place }); else byCell.set(k, [{ plan, id, place }]); } } }
 }
+/** One errand for each town, for whoever has a quiet moment before anybody comes: laying one out takes some hundredths of a second. */
+export const townsToLay = (): (() => void)[] => [...new Map([...byCell.values()].flat().map((t) => [t.id, t])).values()].map((t) => () => { townscapeOf(t.plan, t.id, t.place); });
 const inCell = (cx: number, cz: number) => (p: Spot): boolean => Math.floor(p.x / CELL_M) === cx && Math.floor(p.z / CELL_M) === cz;
 export const townPieces = (cx: number, cz: number): readonly Structure[] => { const l = byCell.get(cellKey(cx, cz)); return l ? l.flatMap((t) => townscapeOf(t.plan, t.id, t.place).structures.filter(inCell(cx, cz))) : NOTHING.structures; };
 export const townTrees = (cx: number, cz: number): readonly ScatterProp[] => { const l = byCell.get(cellKey(cx, cz)); return l ? l.flatMap((t) => townscapeOf(t.plan, t.id, t.place).trees.filter(inCell(cx, cz))) : NOTHING.trees; };
