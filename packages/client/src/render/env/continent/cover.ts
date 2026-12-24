@@ -33,7 +33,7 @@ const STONY: ReadonlySet<CoverId> = new Set<CoverId>(['pebbles', 'moss', 'glowca
 /** What stands high enough to be seen from further off. */
 const TALL: ReadonlySet<CoverId> = new Set<CoverId>(['tallgrass', 'plumes', 'heather', 'fern', 'reeds', 'flowers', 'bells', 'spires', 'grass']);
 /** Least and greatest depth of water a kind stands in. All others only grow on dry land. */
-const WET: Partial<Record<CoverId, readonly [number, number]>> = { reeds: [-0.35, 0.7], seagrass: [-0.1, 1.6] };
+const WET: Partial<Record<CoverId, readonly [number, number]>> = { reeds: [-0.35, 0.7], seagrass: [-0.1, 1.6], ...(PAINTED ? { pebbles: [-9, 0.3] as const } : {}) };
 const SCALE: Record<CoverId, readonly [number, number]> = { lawn: [0.75, 1.4], grass: [0.8, 1.7], turfgrass: [0.8, 1.5], tallgrass: [0.65, 1.6], plumes: [0.7, 1.4], flowers: [0.65, 1.35], bells: [0.8, 1.4], spires: [0.8, 1.5], fern: [0.8, 1.9], heather: [0.7, 1.4], reeds: [0.85, 1.5], moss: [0.8, 2.1], clover: [0.9, 1.9], litter: [0.7, 1.5], pebbles: [0.6, 2.4], thornweed: [0.7, 1.5], cinderweed: [0.7, 1.6], seagrass: [0.6, 1.2], glowcaps: [0.8, 1.7] };
 /** Petals are painted in this and nothing else is; the shader puts the country's own colour in its place. */
 const MARK = '#ff00ff';
@@ -63,6 +63,8 @@ ${PAINTED ? `
 uniform sampler2DArray uSurfTint;
 uniform vec4 uGrass;
 uniform float uGrassy;
+/** Stones are dark where water has been over them. */
+uniform float uStony;
 uniform vec2 uBlades;
 /** What share of the kind may stand. Whoever comes early in the list is there wherever little grows, so a kind that is rare here costs little. */
 uniform float uKeep;
@@ -111,7 +113,8 @@ const PLACE = /* glsl */`
   float shade = cHash( floor( b * 3.0 ) + 4.5 );
   vec3 paint = mix( dark.rgb * dark.rgb, light.rgb * light.rgb, shade * 0.7 + 0.3 * cHash( floor( b * 0.16 ) ) );
   paint = mix( paint, soil.rgb * soil.rgb * ( 1.05 + 0.3 * shade ), ${PAINTED ? 'max( light.a, uGrassy * 0.42 )' : 'light.a'} );
-  ${PAINTED ? `{
+  ${PAINTED ? `paint *= 1.0 - 0.42 * uStony * smoothstep( -0.42, -0.06, deep );
+  {
     float off = max( foot.x, 0.0 ), wide = textureLod( uSurfTint, vec3( b.yx / 97.0 + 0.37, ${SURFACES.indexOf('stone')}.0 ), 1.0 ).a; paint *= ( 1.0 - 0.34 * exp( - off * 4.2 ) - 0.18 * exp( - off * 1.1 ) ) * mix( 1.0, 0.78 + 0.44 * wide, uGrassy );
     // Pale at the tips where the wind goes over it.
     float up = smoothstep( 0.05, 0.34, position.y ), gust = smoothstep( 0.35, 1.0, sin( dot( b, vec2( 0.21, 0.09 ) ) - uTime * 1.1 + cHash( floor( b * 0.08 ) ) * 3.0 ) ) * smoothstep( 1.0, 2.0, uGrass.z );
@@ -148,7 +151,7 @@ export function createGroundCover(patch: Patch): Cover {
     const mat = createWorldMaterial({
       key: 'continent-cover', leafy: true,
       patch: (sh) => {
-        Object.assign(sh.uniforms, patchUniforms, { uCover: focus, uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uCrop: { value: crop }, uWideCrop: { value: mode } }, PAINTED ? { uKeep: keep, ...feetUniforms, ...bladeUniforms, uGrass: styleUniforms.uGrass, uGrassy: { value: id === 'plumes' ? 0.45 : id === 'tallgrass' ? 0.75 : GRASSY.has(id) ? 1 : 0 } } : {});
+        Object.assign(sh.uniforms, patchUniforms, { uCover: focus, uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uCrop: { value: crop }, uWideCrop: { value: mode } }, PAINTED ? { uKeep: keep, uStony: { value: STONY.has(id) ? 1 : 0 }, ...feetUniforms, ...bladeUniforms, uGrass: styleUniforms.uGrass, uGrassy: { value: id === 'plumes' ? 0.45 : id === 'tallgrass' ? 0.75 : GRASSY.has(id) ? 1 : 0 } } : {});
         // Lit from above whichever side one sees: a blade of grass has no dark side.
         if (PAINTED) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;');
         sh.vertexShader = sh.vertexShader

@@ -28,6 +28,10 @@ const PER = 3, LAYERS = COVERS.length * PER;
 /** Flowers have the colour of the country they stand in. */
 const PETALS = new Map((Object.entries(ACCENTS) as [RegionId, readonly string[]][]).map(([r, l]) => [r, l.map((c) => new THREE.Color(c))])), FLOWERS = PAINTED ? COVERS.indexOf('flowers') : -1;
 
+/** What lies and stands along water: stones it has washed, and rushes where it is fresh and the country mild. Dark, light. */
+const SHORE = { stones: { slot: COVERS.indexOf('pebbles'), dark: new THREE.Color('#6c685e'), light: new THREE.Color('#aca598') }, rushes: { slot: COVERS.indexOf('reeds'), dark: new THREE.Color('#58652f'), light: new THREE.Color('#a7a159') } };
+const MILD: ReadonlySet<RegionId> = new Set<RegionId>(['hollowdown', 'sallowfen', 'elderwood', 'skerrow', 'dawnreach', 'highmarch', 'jadewater', 'amberveldt']);
+
 interface Part { slot: number; share: number; dark: THREE.Color; light: THREE.Color; bloom: THREE.Color[]; ground: number; patch: number; patchM: number; salt: number }
 const PARTS = new Map<BiomeId, Part[]>();
 for (const [b, list] of Object.entries(BIOME_COVER) as [BiomeId, readonly CoverPart[]][]) PARTS.set(b, list.map((p, j) => ({ slot: COVERS.indexOf(p.id), share: p.n / COVER_MOST.get(p.id)!, dark: new THREE.Color(p.tint[0]), light: new THREE.Color(p.tint[1]), bloom: (p.bloom ?? ['#e8e0d0']).map((c) => new THREE.Color(c)), ground: p.ground ?? 0, patch: p.patch ?? 0, patchM: p.patchM ?? 8, salt: 60 + j * 5 })));
@@ -51,6 +55,8 @@ export interface Patch {
 
 export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, terrain: Pick<Terrain, 'arrays'>): Patch {
   const H = new Float32Array(FINE * FINE), C = new Uint8Array(FINE * FINE * 4), K = new Uint8Array(COARSE * COARSE * 4 * LAYERS), there = new Float32Array(COVERS.length), seen = new Float32Array(COVERS.length), mix = newBiomeMix();
+  /** Depth of open water at the corners of the coarse pictures, -9 on land; and where it is fresh. */
+  const wet = new Float32Array(COARSE * COARSE), fresh = new Uint8Array(COARSE * COARSE);
   const tex = <T extends THREE.Texture>(t: T, f: THREE.MagnificationTextureFilter): T => { t.minFilter = t.magFilter = f; t.needsUpdate = true; return t; };
   const hData = new Float32Array(FINE * FINE), cData = new Uint8Array(C.length), kData = new Uint8Array(K.length);
   const h = tex(new THREE.DataTexture(hData, FINE, FINE, THREE.RedFormat, THREE.FloatType), THREE.NearestFilter), c = tex(new THREE.DataTexture(cData, FINE, FINE, THREE.RGBAFormat), THREE.LinearFilter), k = tex(new THREE.DataArrayTexture(kData, COARSE, COARSE, LAYERS), THREE.LinearFilter);
@@ -75,7 +81,7 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
       }
       if (r % 8 === 7) yield 0.2;
     }
-    K.fill(0); seen.fill(0);
+    K.fill(0); seen.fill(0); wet.fill(-9);
     yield 0.25;
     for (let r = 0; r < COARSE; r++) {
       for (let q = 0; q < COARSE; q++) {
@@ -97,11 +103,24 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
             seen[p.slot] = Math.max(seen[p.slot]!, thick);
           }
         }
+        if (PAINTED && w && (w.kind === 'sea' || w.kind === 'lake' || w.kind === 'river')) { wet[r * COARSE + q] = deep; fresh[r * COARSE + q] = w.kind === 'sea' ? 0 : 1; }
         // Depth of water, two metres either way; for all kinds, whether they grow here or not.
         const d = Math.max(0, Math.min(255, 128 + deep * 64));
         for (let i = 0; i < COVERS.length; i++) K[(i * PER + 2) * page + o + 3] = d;
       }
       yield 0.3 + (0.7 * r) / COARSE;
+    }
+    // Where land and water meet, whatever else grows in the country.
+    if (PAINTED) for (let r = 1; r < COARSE - 1; r++) for (let q = 1; q < COARSE - 1; q++) {
+      const i = r * COARSE + q; let dry = wet[i]! < 0, near = dry ? -1 : i;
+      for (const j of [i - 1, i + 1, i - COARSE, i + COARSE]) if (wet[j]! < 0) dry = true; else near = j;
+      if (!dry || near < 0) continue;
+      const x = x0 + q * 4, z = z0 + r * 4, home = regionAt(x, z), put = (s: { slot: number; dark: THREE.Color; light: THREE.Color }, much: number): void => {
+        const l = s.slot * PER * page + i * 4, had = K[l + 3]! / 255; if (much <= had) return;
+        const part = 1 - had / much; blend(K, l, s.dark, part); blend(K, l + page, s.light, part); K[l + 3] = much * 255; K[l + page + 3] = K[l + page + 3]! + (80 - K[l + page + 3]!) * part; seen[s.slot] = Math.max(seen[s.slot]!, much);
+      };
+      put(SHORE.stones, 0.35 + 0.45 * patches(x, z, 11, 71));
+      if (fresh[near] && home && MILD.has(home)) put(SHORE.rushes, 0.7 * smoothstep(0.50, 0.70, patches(x, z, 17, 72)));
     }
     return { x0, z0 };
   }
