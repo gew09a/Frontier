@@ -56,7 +56,7 @@ export class Ground {
 const DOOR: Readonly<Partial<Record<StructureKind, readonly number[]>>> = { cottage: [-1.3, 1.4, -1.3], townhouse: [-0.95, 1.1, -0.95], fine_house: [-0.95, 1.05, -0.95], gable_house: [-1.45, 1.45], longhouse: [0, 0], inn: [1.5], store: [2.5], armory: [1.1], watch_house: [1.1], lodge: [-0.9], stables: [-1.25], harbour_house: [-1.6], mage_tower: [-1.77] };
 export const doorAt = (kind: StructureKind, seed: number, s = 1): number => { const d = DOOR[kind]; return d ? d[seed % d.length]! * s : 0; };
 
-interface Stood { u: number; v: number; turn: number; hx: number; hz: number; /** The step before the door, and where it is on the plot. */ door: Pt; du: number; dv: number }
+export interface Stood { u: number; v: number; turn: number; hx: number; hz: number; /** The step before the door, and where it is on the plot. */ door: Pt; du: number; dv: number }
 /** Puts a house on its plot, its middle `v` behind the front, turned by so much, and says where its door is. */
 function stand(g: Ground, p: Plot, kind: StructureKind, u: number, v: number, turn: number, o: { s?: number; seed: number; gap?: number; name?: string; mute?: boolean; /** This is what the plot is for. */ sure?: boolean; more?: Partial<Placed> }): Stood | null {
   const s = o.s ?? 1, { hx, hz } = halvesOf(kind, s), c = { ...from(p, u, -v), yaw: p.yaw + turn }; { const q = cornersOf({ ...c, hx, hz }), hs = q.map((k) => g.land.height(k.x, k.z)); if (q.some((k) => g.land.wet(k.x, k.z)) || Math.max(...hs) - Math.min(...hs) > 5.2) return null; }
@@ -86,11 +86,17 @@ function farmstead(g: Ground, p: Plot, o: TownInput, r: Rng): void {
   else if (way === 1) { h = stand(g, p, kind, side * (w / 2 - hx - 0.7), hz + 0.25 + r() * 0.8, lean, { seed }); end = hz * 2 + 8.6; entry = -side * (w / 2 - Math.max(1.6, (w - hx * 2 - 0.7) / 2)); byre = [-side * (w / 2 - 2.5), hz * 2 + 4.4, side * Math.PI / 2 - lean]; }
   else { const v = Math.min(p.d - hz - 2, 7.6 + r() * 2.2 + hz); h = stand(g, p, kind, side * Math.min(1.6, w / 2 - hx - 1.2), v, side * (0.16 + r() * 0.2), { seed }); end = v + hz + 1.6; entry = side * (w / 2 - 3.2); byre = [-side * (w / 2 - 2.4), 3.9, side * Math.PI / 2 + lean]; }
   if (!h) h = stand(g, p, 'cottage', 0, 4 + r() * 2, lean, { seed }); if (!h) { green(g, p, o, r); return; }
-  end = Math.min(p.d - 1, Math.max(end, 9)); const half = w / 2 - 0.2;
+  yardRound(g, p, o, r, y, h, Math.min(p.d - 1, Math.max(end, 9)), entry, byre, large, own !== null);
+}
+/** The same round a house that stands there already, wherever on its plot that is: `end` is where the yard stops and the garden begins, `entry` where one comes in from the lane. */
+export function homestead(g: Ground, p: Plot, o: TownInput, h: Stood, end: number, entry: number): void { const r = mulberry32(p.seed); yardRound(g, p, o, r, yardOf(g, p, r), h, end, entry, null, false, false); }
+
+function yardRound(g: Ground, p: Plot, o: TownInput, r: Rng, y: Yard, h: Stood, end: number, entry: number, byre: [number, number, number] | null, large: boolean, foreign: boolean): void {
+  const { at } = y, w = p.w, half = w / 2 - 0.2;
   g.patches.push({ ...at(0, end / 2 - 0.2), yaw: p.yaw, hx: half, hz: end / 2 + 0.3, of: 'mud' });
   // From the lane to the door nobody puts anything.
   for (const t of [0, 0.25, 0.5, 0.75]) { const c = at(entry + (h.du - entry) * t, h.dv * t); g.keep(c.x, c.z, 0.75); }
-  const stock = byre && (!large || r() < 0.4) && w > 12 ? stand(g, p, own ? o.homes![(p.id * 3 + 2) % o.homes!.length]! : 'byre', byre[0], byre[1], byre[2], { seed: y.seed(), gap: 0.25, mute: true }) : null, box = [-half + 1.4, half - 1.4, 1.6, end - 1.2] as const, near = stock ? [Math.min(stock.du, stock.u) - 2, Math.max(stock.du, stock.u) + 2, Math.min(stock.dv, stock.v) - 2, stock.dv + 2.5] as const : box;
+  const stock = byre && (!large || r() < 0.4) && w > 12 ? stand(g, p, foreign ? o.homes![(p.id * 3 + 2) % o.homes!.length]! : 'byre', byre[0], byre[1], byre[2], { seed: y.seed(), gap: 0.25, mute: true }) : null, box = [-half + 1.4, half - 1.4, 1.6, end - 1.2] as const, near = stock ? [Math.min(stock.du, stock.u) - 2, Math.max(stock.du, stock.u) + 2, Math.min(stock.dv, stock.v) - 2, stock.dv + 2.5] as const : box;
   // A few cabbages and something against coughs, right by the door.
   { const c = Math.cos(h.turn), q = Math.sin(h.turn), along = h.du < h.u + 0.01 ? 1 : -1; for (const k of [2.3, -2.4, 3.2]) { const u = h.du + c * k * along + q * -0.35, v = h.dv + q * k * along - c * -0.35; if (y.put('herb_patch', u, v, h.turn, 1, 0.05)) break; } }
   y.strew('dung_heap', near, undefined, 0.85 + r() * 0.3); y.strew('log_pile', box, h.turn + Math.PI / 2); if (r() < 0.62) y.strew(r() < 0.5 ? 'cart' : 'hand_cart', box); if (r() < 0.55) y.strew('haystack', box, 0, 0.72 + r() * 0.2); if (r() < 0.7) y.strew('hen_house', box); y.strew('chop_block', box); if (stock || r() < 0.4) y.strew('trough', near); if (r() < 0.5) y.strew('rain_barrel', box); if (r() < 0.35) y.strew('wash_line', box); if (r() < 0.3) y.strew('sack_heap', box);
