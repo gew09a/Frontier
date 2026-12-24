@@ -400,8 +400,14 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         if (bird) { if (far(bird) > 1.2) { s.input.yaw = Math.atan2(bird.move.x - p.move.x, bird.move.z - p.move.z); s.walkTo(bird.move.x, bird.move.z); yield 'walk'; } else { s.halt(); yield 'work'; } continue; }
         const runner = extrasOf(zone, run, 'runs')[0];
         if (runner) { if (far(runner) > 3) { s.input.yaw = Math.atan2(runner.move.x - p.move.x, runner.move.z - p.move.z); s.walkTo(runner.move.x, runner.move.z); yield 'walk'; } else { s.halt(); yield 'walk'; } continue; }
-        const cart = extrasOf(zone, run, 'cart')[0], flock = extrasOf(zone, run, 'out'), stand = { x: run.piece.stand!.x - 7, z: run.piece.stand!.z - 9 }, m = { x: flock.reduce((n, e) => n + e.move.x, 0) / (flock.length || 1), z: flock.reduce((n, e) => n + e.move.z, 0) / (flock.length || 1) }, d = dist(m, stand) || 1;
-        const to = cart?.move ?? (flock.length ? { x: m.x + ((m.x - stand.x) / d) * 6 + Math.sin(a.now / 1400) * 3 * ((m.z - stand.z) / d), z: m.z + ((m.z - stand.z) / d) * 6 - Math.sin(a.now / 1400) * 3 * ((m.x - stand.x) / d) } : run.piece.at);
+        const cart = extrasOf(zone, run, 'cart')[0], flock = extrasOf(zone, run, 'out'), gate = { x: run.piece.stand!.x - 7, z: run.piece.stand!.z - 9 };
+        let to: { x: number; z: number } = cart?.move ?? run.piece.at;
+        if (!cart && flock.length) {
+          // Behind whoever is furthest from the gate; and round them, not through them.
+          const m = { x: flock.reduce((n, e) => n + e.move.x, 0) / flock.length, z: flock.reduce((n, e) => n + e.move.z, 0) / flock.length }, back = flock.reduce((b, e) => (dist(e.move, gate) > dist(b.move, gate) ? e : b)).move;
+          const d = dist(back, gate) || 1, ux = (back.x - gate.x) / d, uz = (back.z - gate.z) / d, px = p.move.x - m.x, pz = p.move.z - m.z, side = px * -uz + pz * ux, k = side < 0 ? -14 : 14;
+          to = px * ux + pz * uz < 2 && Math.abs(side) < 12 ? { x: m.x - uz * k + ux * 6, z: m.z + ux * k + uz * 6 } : { x: back.x + ux * 5, z: back.z + uz * 5 };
+        }
         if (dist(p.move, to) > (cart ? 2.6 : 2)) { s.input.yaw = Math.atan2(to.x - p.move.x, to.z - p.move.z); s.walkTo(to.x, to.z); yield 'walk'; } else { s.halt(); yield 'work'; }
         continue;
       }

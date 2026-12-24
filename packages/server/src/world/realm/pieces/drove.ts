@@ -22,24 +22,37 @@ function gates(): { gate: P; pen: P } {
 }
 /** As they have been counted here since before there were numbers. After twenty one puts a stone in one's pocket and starts again. */
 const COUNT = ['Yan.', 'Tan.', 'Tethera.', 'Methera.', 'Pip.', 'Sethera.', 'Lethera.', 'Hovera.', 'Dovera.', 'Dik.', 'Yan-a-dik.', 'Tan-a-dik.', 'Tethera-dik.', 'Methera-dik.', 'Bumfit.', 'Yan-a-bumfit.', 'Tan-a-bumfit.', 'Tethera-bumfit.', 'Methera-bumfit.', 'Jiggit!'] as const;
-const SHY = 8.5, AFRAID = 11, CLOSE = 1.5, SEES = 13, KNOWS = 17, FASTEST = 4.3;
+const BACK = 0.3, HILL = 76, SHY = 8.5, AFRAID = 11, CLOSE = 1.5, SEES = 13, KNOWS = 17, FASTEST = 4.3;
 
 const out = (zone: Zone, run: Run): NpcEntity[] => extrasOf(zone, run, 'out');
 const middle = (l: readonly NpcEntity[]): P => ({ x: l.reduce((n, e) => n + e.move.x, 0) / l.length, z: l.reduce((n, e) => n + e.move.z, 0) / l.length });
+/** When the last one came in. Nobody waits for ever for a sheep that has made up its mind. */
+const cameIn = new WeakMap<Run, number>(), PATIENCE_MS = 35_000;
 const speeds = new WeakMap<Run, Map<number, { x: number; z: number; restless: number }>>();
 
 /** What moves a sheep: whoever comes too near, a wolf before anything else, the others, and home when it is close. */
 function drift(zone: Zone, run: Run, e: NpcEntity, flock: readonly NpcEntity[], people: readonly P[], wolves: readonly EnemyEntity[]): void {
   const all = speeds.get(run)!, v = all.get(e.id)!, { gate } = gates();
   let x = 0, z = 0, n = 0, cx = 0, cz = 0, fear = 0;
-  const from = (p: P, r: number, k: number): void => { const dx = e.move.x - p.x, dz = e.move.z - p.z, d = Math.hypot(dx, dz) || 0.1; if (d < r) { const f = (1 - d / r) * k; x += (dx / d) * f; z += (dz / d) * f; fear += f; } };
+  const gx = gate.x - e.move.x, gz = gate.z - e.move.z, gd = Math.hypot(gx, gz) || 0.1;
+  // They have just come down from there: whoever comes from the gate makes them step aside, and only a little back.
+  const from = (p: P, r: number, k: number): void => {
+    const dx = e.move.x - p.x, dz = e.move.z - p.z, d = Math.hypot(dx, dz) || 0.1; if (d >= r) return;
+    const f = (1 - d / r) * k, back = Math.max(0, -(dx * gx + dz * gz) / (d * gd)) * (1 - BACK);
+    x += (dx / d + (gx / gd) * back) * f; z += (dz / d + (gz / gd) * back) * f; fear += f;
+  };
   for (const p of people) from(p, SHY, 6.5);
   for (const w of wolves) from(w.move, AFRAID, 8);
   for (const o of flock) { if (o === e) continue; const dx = o.move.x - e.move.x, dz = o.move.z - e.move.z, d = Math.hypot(dx, dz) || 0.1; if (d < CLOSE) { x -= (dx / d) * 1.6; z -= (dz / d) * 1.6; } if (d < SEES) { n++; cx += o.move.x; cz += o.move.z; const u = all.get(o.id); if (u) { x += u.x * 0.09; z += u.z * 0.09; } } }
   if (n > 0) { const dx = cx / n - e.move.x, dz = cz / n - e.move.z, d = Math.hypot(dx, dz); if (d > 3) { x += (dx / d) * 0.9; z += (dz / d) * 0.9; } }
-  const gx = gate.x - e.move.x, gz = gate.z - e.move.z, gd = Math.hypot(gx, gz);
   // Near the gate they know where they are. Before that only when they are on the move anyway.
   if (gd < KNOWS) { x += (gx / gd) * 2.2; z += (gz / gd) * 2.2; }
+  // Alone they run for whichever other one is nearest.
+  if (n === 0 && flock.length > 1) { const o = flock.reduce<NpcEntity | null>((b, o) => (o !== e && (!b || Math.hypot(o.move.x - e.move.x, o.move.z - e.move.z) < Math.hypot(b.move.x - e.move.x, b.move.z - e.move.z)) ? o : b), null)!, dx = o.move.x - e.move.x, dz = o.move.z - e.move.z, d = Math.hypot(dx, dz) || 1; x += (dx / d) * 2.4; z += (dz / d) * 2.4; }
+  // Nobody wants to be the last one out there.
+  if (flock.length <= 3 && run.done >= ENOUGH) { x += (gx / gd) * 1.8; z += (gz / gd) * 1.8; }
+  // And nobody wants to go up that hill again.
+  if (gd > HILL) { const k = Math.min(4, (gd - HILL) * 0.35); x += (gx / gd) * k; z += (gz / gd) * k; }
   const want = Math.hypot(x, z), pace = want < 0.75 && fear < 0.2 ? 0 : Math.min(FASTEST, want);
   v.x += ((want > 0 ? (x / want) * pace : 0) - v.x) * 0.22; v.z += ((want > 0 ? (z / want) * pace : 0) - v.z) * 0.22;
   const go = Math.hypot(v.x, v.z);
@@ -81,7 +94,7 @@ export const DROVE: Piece = {
     const age = zone.now - run.stepAt, flock = out(zone, run), wild = castOf(zone, run).filter((e) => e.state !== 'dead'), people = [...run.crew].map((id) => zone.players.get(id)).filter((p) => p && p.state !== 'dead').map((p) => p!.move), { gate, pen } = gates();
     for (const e of flock) {
       drift(zone, run, e, flock, people, wild);
-      if (Math.hypot(e.move.x - gate.x, e.move.z - gate.z) < 4.6) { run.part.set(e.id, 'in'); calls(zone, GAFFER, COUNT[Math.min(COUNT.length - 1, run.done)]!); run.done++; }
+      if (Math.hypot(e.move.x - gate.x, e.move.z - gate.z) < 4.6) { run.part.set(e.id, 'in'); calls(zone, GAFFER, COUNT[Math.min(COUNT.length - 1, run.done)]!); run.done++; cameIn.set(run, zone.now); }
     }
     // Inside they go to the well, and look at everybody.
     for (const [k, e] of extrasOf(zone, run, 'in').entries()) { const a = k * 2.4, d = 1.5 + 0.9 * Math.sqrt(k); if (stepTo(zone, e, { x: pen.x + Math.sin(a) * d, z: pen.z + Math.cos(a) * d }, 2.4)) e.spd = 0; }
@@ -92,6 +105,7 @@ export const DROVE: Piece = {
     else if (run.step === 2 && age > 45_000 && flock.length > 3) { wolves(zone, run, flock, 2 + Math.min(3, run.crew.size)); next(zone, run, 'There are more of them'); }
     else if (run.step >= 2 && wild.length === 0 && age > 6000) run.text = 'Drive the flock in at the lower gate';
     if (flock.length === 0 && run.step < 5) { next(zone, run, lost > 0 ? `${run.done} in, and ${lost} for the wolves` : 'Jiggit. All of them'); run.step = 5; calls(zone, GAFFER, run.done >= FLOCK ? 'Jiggit! That\'s a stone in the pocket. I\'ve not had a stone in the pocket since spring.' : 'That\'ll do. I\'ve had worse counts with better dogs.'); return null; }
+    if (run.step < 5 && run.done >= ENOUGH && zone.now - (cameIn.get(run) ?? zone.now) > PATIENCE_MS) { next(zone, run, `${run.done} in, and the rest know the way`); run.step = 5; calls(zone, GAFFER, 'Shut the gate! Whoever\'s out is out. She\'ll be at the door by breakfast, pretending it was her idea.'); }
     if (run.step === 5) return age > 5000 ? (run.done >= ENOUGH ? 'good' : 'bad') : null;
     return zone.now - run.began > MOST_MS ? (run.done >= ENOUGH ? 'good' : 'bad') : null;
   },
