@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FOOTPRINTS, TOWN, VALE_CELL, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, leanAt, SPREAD, standsOn, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Stand, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
+import { FOOTPRINTS, TOWN, VALE_CELL, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, leanAt, leanOf, SPREAD, standsOn, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Stand, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
 import { PAINTED, viewFocus, worldUniforms } from '../../materials/index.ts';
@@ -28,7 +28,6 @@ import { createWater } from './water.ts';
 const REFRESH_M = 6;
 
 /** Gone from view long before the skyline is, and drawn in full only close by. */
-/** What of the dressing lies on the ground, and does not hang on something. */
 const SMALL: ReadonlySet<StructureKind> = new Set(['campfire', 'tent', 'well', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost', 'garden', 'net_rack', 'boat', 'worksite', 'chimney_stack', 'tree_ring', 'low_wall', 'horse_line', 'cut_stones']);
 const TINY: ReadonlySet<StructureKind> = new Set(['training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone', 'bench', 'tavern_table', 'f_hive']);
 
@@ -46,6 +45,8 @@ export interface ValeEnvironment extends EnvironmentView { /** Triangles per mod
 export const drawnAs = (s: Structure): KitId => (roomOf(s) ? OPEN[s.kind]![0] : s.kind === 'field' ? 'grain' : s.kind);
 /** How it stands: at the lake as high as the water says, elsewhere as the ground lies. */
 const footing = (s: Structure): Stand => { const y = standsOn(s); return y === valeLand(s.x, s.z) ? leanOf(s, valeLand) : { y, right: 0, front: 0 }; };
+/** What of the dressing lies on the ground, and does not hang on something. */
+const LAID: ReadonlySet<KitId> = new Set<KitId>(['fresh_grave', 'rails', 'mossstones', 'stones', 'driftwood', 'papyrus']);
 /** The same for what only lies about: as wide as it is long. */
 const lying = (kind: string, x: number, z: number, yaw: number, s: number): Stand => { const r = (SPREAD[kind] ?? 0.8) * s * 0.7; return leanAt(x, z, yaw, -r, r, -r, r, 0.6, valeHeight); };
 /** Everything Briarvale is built from, and nothing the frontier needs besides. */
