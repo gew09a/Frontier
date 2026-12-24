@@ -428,7 +428,7 @@ tale('sashes', 8, 'Red Sashes', 'vane', {
   },
   pay: { gear: { slot: 'weapon', ilvl: 9, rarity: 'uncommon' } },
 });
-tale('signal', 8, 'One Puff for a Man', 'vane', {
+tale('signal', 9, 'One Puff for a Man', 'vane', {
   weight: 1.3, after: ['sashes'],
   text: 'See that smoke? One puff when one of mine goes out, two for two. I\'ve buried eleven.\n\nGo and see who\'s so good at it.',
   calls: 'And mind the big fellow with the lantern! He\'s counted you already!',
