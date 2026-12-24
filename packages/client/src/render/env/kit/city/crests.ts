@@ -62,7 +62,7 @@ export function crest(style: StyleId, shell: Prop, v: number, d: Detail): Prop {
     case 'marsh': {
       // Bundles of reed tied along the ridge, and at one end what was in the trap this morning.
       const n = d ? 2 : Math.max(3, Math.round(half / 0.7)), out: Prop = [part(join(...Array.from({ length: n }, (_, i) => xf(loft([{ y: -0.5, r: 0.1 }, { y: 0, r: 0.13 }, { y: 0.5, r: 0.17 }], { n: 5 }), { p: at(((i + 0.5) / n - 0.5) * 2 * half, 0, 0.16), r: alongX ? [i % 2 ? 0.95 : -0.95, 0, 0] : [0, 0, i % 2 ? 0.95 : -0.95] }))), { ...straw, c: '#94854f' })];
-      if (!d) out.push(part(join(...[-0.4, 0, 0.4].map((t) => tube([at(half - 0.7 + t * 0.4, span * 1.04, eave - y + 0.1), at(half - 0.7 + t * 0.4, span * 1.06, eave - y - 0.75 - t * 0.3)], [0.055, 0.015], 4))), { c: '#4a5340', v: 0.06, top: 0.25 }));
+      if (!d) out.push(part(join(...[-0.4, 0, 0.4].map((t) => tube([at(half - 0.7 + t * 0.4, span * 1.04, eave - y + 0.1), at(half - 0.7 + t * 0.4, span * 1.06, eave - y - 0.52 - t * 0.2)], [0.055, 0.015], 4))), { c: '#4a5340', v: 0.06, top: 0.25 }));
       return out;
     }
     case 'jungle': {
