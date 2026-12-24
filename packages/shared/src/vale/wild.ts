@@ -110,7 +110,7 @@ const PACKS: readonly Pack[] = [
   { area: 'stillmere', from: 21, to: 100, who: ['bogling'], n: 7, level: 5, roam: 3, gap: 16, road: 4, only: hither },
   { area: 'candlepit', from: 46, to: 98, who: ['burrowkin'], n: 11, level: 6, roam: 4, gap: 15, only: (x, z) => above(x, z) && z < 88 },
   // One at a time at the foot of the ramp; those who stand in twos stand at the back.
-  { area: 'candlepit', from: 0, to: 60, who: ['fusetosser'], n: 6, level: 7, roam: 2.5, gap: 13, road: 0, only: back },
+  { area: 'candlepit', from: 0, to: 60, who: ['fusetosser'], n: 5, level: 7, roam: 2.5, gap: 17, road: 0, only: back },
   { area: 'candlepit', from: 0, to: 60, who: ['burrowkin'], n: 9, level: 7, roam: 2.5, gap: 12, road: 0, only: foot },
   { area: 'candlepit', from: 0, to: 60, who: ['burrowkin', 'fusetosser'], n: 2, level: 7, roam: 2.5, gap: 16, road: 0, only: back },
   { area: 'candlepit', from: 0, to: 60, who: ['burrowkin', 'burrowkin'], n: 1, level: 7, roam: 2.5, gap: 16, road: 0, only: back },
