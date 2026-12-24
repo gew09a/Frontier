@@ -187,7 +187,7 @@ tale('wolves', 2, 'Carts Stop Here', 'hobb', {
     { t: 'talk', who: 'dog', stage: 1, label: 'See what is at the wagon', says: 'She doesn\'t bark. She\'s lying beside a coat, and there\'s a carter in it.\n\nNine days, by the look of him, and not a wolf has been near. She looks at you, and at the stones by the road, and at you.' },
     { t: 'defend', thing: 'carters_coat', stage: 2, waves: [['road_wolf'], ['road_wolf', 'road_wolf']], level: 2, label: 'Lay stones over the carter', area: 'crossways' },
     { t: 'talk', who: 'dog', stage: 3, or: 'dog', mark: 'home', label: 'Take her home to Larkwell', say: 'Come on, then. There\'s a sergeant who could do with you.', says: 'She gets up, and goes round the stones once. Then she looks at you as if it was you who\'d been keeping everybody waiting.' },
-    { t: 'talk', who: 'dog', stage: 3, or: 'dog', mark: 'stays', label: 'Leave her your supper, and her road', say: 'Leave her your supper. It\'s her road.', says: 'She eats it with her back to you, and one eye on the bend.\n\nThen she lies down again, on the side where the carts come from.' },
+    { t: 'talk', who: 'dog', stage: 3, or: 'dog', mark: 'stays', label: 'Leave her on her road', say: 'Leave her your supper. It\'s her road.', says: 'She eats it with her back to you, and one eye on the bend.\n\nThen she lies down again, on the side where the carts come from.' },
     { t: 'escort', who: 'dog', to: 'larkwell', stage: 4, given: 'home', waves: [['road_wolf', 'road_wolf']], level: 2, label: 'Walk her to Larkwell', says: 'Wuff.' },
   ],
   ends: {

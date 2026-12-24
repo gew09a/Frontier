@@ -36,7 +36,7 @@ export function answer(zone: Zone, p: PlayerEntity, npc: number, tale: string, g
   const e = personInReach(zone, p, npc), says = e?.person && p.state !== 'dead' ? sayTo(p, e.person.id, tale, goal) : null;
   if (!e || says === null) return refuse(p, 'They have already gone on to something else.');
   // Whoever has just been asked along does not want to be asked twice.
-  if (!p.self.combat && openGoals(p, 'escort').some((o) => o.goal.who === e.person!.id)) beginEscort(zone, p, e.person!.id);
+  if (!p.self.combat && openGoals(p, 'escort').some((o) => o.goal.who === e.person!.id)) beginEscort(zone, p, e.person!.id, true);
   talkTo(zone, p, e, says || undefined);
 }
 

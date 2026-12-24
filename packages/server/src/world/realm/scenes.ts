@@ -25,7 +25,7 @@ export interface Scene {
   nextAt: number;
   /** Last time anybody of the crew was near and on their feet. */
   heldAt: number;
-  walker: { npc: number; who: PersonId; /** Null while they are still thinking about the way. */ search: Search | null; path: readonly { x: number; z: number }[]; next: number; walked: number; length: number; stuckAt: number; /** Closest to the next step so far, and to which one. */ best: number; bestOf: number } | null;
+  walker: { npc: number; who: PersonId; /** Null while they are still thinking about the way. */ search: Search | null; path: readonly { x: number; z: number }[]; next: number; walked: number; length: number; stuckAt: number; /** Closest to the next step so far, and to which one. */ best: number; bestOf: number; /** Has only just been asked: gives whoever asked time to hear the answer. */ hears: { by: number; until: number } | null } | null;
   thing: number | null;
   /** Over and done: still there for a moment, so that one sees them arrive. */
   goneAt: number | null;
@@ -36,6 +36,8 @@ export interface RealmLife { /** People who are on the road with somebody, and n
 const HOLD_M = 42, PATIENCE_MS = 12_000;
 /** Somebody who walks waits when their company is further behind than this. */
 const HEEL_M = 20;
+/** Whoever has said yes stays for as long as it takes to read that, or until the other one sets off. */
+const ANSWER_MS = 6500, LISTENS_M = 4.2;
 const WALK_MS = 3.7;
 /** Of every tick, while somebody looks for the way; and how deep they lie in the water when they have to swim. */
 const THINK_MS = 8, SWIM_M = 1.15;
@@ -60,7 +62,7 @@ export function beginDefence(zone: Zone, p: PlayerEntity, tale: TaleDef, i: numb
 }
 
 /** "Let us go." Whoever is asked leaves their place and walks. */
-export function beginEscort(zone: Zone, p: PlayerEntity, who: PersonId): boolean {
+export function beginEscort(zone: Zone, p: PlayerEntity, who: PersonId, answers = false): boolean {
   const open = openGoals(p, 'escort').find((o) => o.goal.who === who), realm = zone.realm;
   if (!open || !realm || realm.away.has(who)) return false;
   const home = [...zone.npcs.values()].find((e) => e.person?.id === who);
@@ -71,7 +73,7 @@ export function beginEscort(zone: Zone, p: PlayerEntity, who: PersonId): boolean
   // The continent puts corners to sleep, and whoever belongs to one with it. Briarvale does not, and there one goes on looking at the same face.
   const npc = zone.vale ? home : createNpc(zone.nextId(), 'person', d.name, null, home.move.x, home.move.z, home.move.yaw, zone.collision, { person: d });
   if (npc !== home) { removeEntity(zone, home.id); addEntity(zone, npc); }
-  s.walker = { npc: npc.id, who, search: searchWay(zone.collision, { x: home.move.x, z: home.move.z }, { x: end.x, z: end.z }), path: [], next: 1, walked: 0, length: 0, stuckAt: zone.now, best: Infinity, bestOf: 0 };
+  s.walker = { npc: npc.id, who, search: searchWay(zone.collision, { x: home.move.x, z: home.move.z }, { x: end.x, z: end.z }), path: [], next: 1, walked: 0, length: 0, stuckAt: zone.now, best: Infinity, bestOf: 0, hears: answers ? { by: p.id, until: zone.now + ANSWER_MS } : null };
   realm.scenes.push(s);
   tell(zone, s, `Stay with ${d.name}`);
   return true;
@@ -132,6 +134,7 @@ function walk(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): boolean {
     if (!path) return stop();
     w.search = null; w.path = path; w.length = lengthOf(path); w.stuckAt = zone.now;
   }
+  if (w.hears) { const by = zone.players.get(w.hears.by); if (by && zone.now < w.hears.until && Math.hypot(by.move.x - e.move.x, by.move.z - e.move.z) < LISTENS_M) return stop(); w.hears = null; }
   // Set upon after equal parts of the way, and nobody walks on through a fight.
   if (s.foes.size > 0 || crew.length === 0) return stop();
   if (s.waves < s.goal.waves.length && w.walked > (w.length * (s.waves + 1)) / (s.goal.waves.length + 1)) { sendWave(zone, s, crew); tell(zone, s, `They have found ${e.name}`); return stop(); }

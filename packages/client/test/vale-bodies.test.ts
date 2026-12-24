@@ -8,7 +8,7 @@ import { KNOWN_CHARACTERS, definitionFor } from '../src/render/characters/regist
 import { createRig, instantiateRig } from '../src/render/characters/rig.ts';
 
 const everybody = Object.keys(ENEMIES) as EnemyId[], regional = (id: string): boolean => id.includes(':');
-const enemies = everybody.filter((id) => !regional(id)), looks = [...new Set(VALE_PERSON_IDS.map((id) => PEOPLE[id].look))], things = Object.keys(THINGS).filter((id) => !regional(id) && !THINGS[id as keyof typeof THINGS].look);
+const enemies = everybody.filter((id) => !regional(id)), /* Whoever is dead looks like the dead: that body is counted with theirs. */ looks = [...new Set(VALE_PERSON_IDS.map((id) => PEOPLE[id].look))].filter((l) => !(enemies as readonly string[]).includes(l)), things = Object.keys(THINGS).filter((id) => !regional(id) && !THINGS[id as keyof typeof THINGS].look);
 /** The regions borrow bodies. One enemy per body, the one that can do most, stands for all who wear it. */
 const borrowed = [...everybody.filter(regional).reduce((m, id) => { const b = bodyOf(id), was = m.get(b); if (!was || ENEMIES[was].abilities.length < ENEMIES[id].abilities.length) m.set(b, id); return m; }, new Map<string, EnemyId>()).values()];
 function bodyOf(id: EnemyId): string { return (ENEMIES[id] as { body?: string }).body ?? id; }

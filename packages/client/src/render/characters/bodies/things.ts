@@ -206,6 +206,36 @@ const G = 1.5, GOOSE: RigSpec = {
   ...HEN, ...Object.fromEntries((['hipY', 'hipW', 'thigh', 'shin', 'ankle', 'toe', 'heel', 'spineY', 'chestY', 'neckY', 'neckZ', 'shoulderX', 'shoulderY', 'upperArm', 'foreArm'] as const).map((k) => [k, (HEN[k] as number) * G])),
   extras: (HEN.extras ?? []).filter((e) => e.name !== 'comb').map((e): ExtraBone => ({ ...e, pos: e.name === 'jaw' ? [0, 1.46, 0.5] : [e.pos[0] * G, e.pos[1] * G, e.pos[2] * G] })),
 };
+/** A coat on the ground, and a hat where a hat would be. What is laid on him stays on him. */
+export const lyingCoat: CharacterDefinition = {
+  ...still([bone('stones', [0, 0, 0], { k: 'left', after: 0.05, secs: 0.5 })]), height: 0.6, radius: 0.9,
+  build(b) {
+    const coat: Paint = { c: (f) => (f.ny > 0.7 ? '#7a5f43' : f.g % 5 === 0 ? '#4b3827' : '#604a34'), v: 0.08, top: 0.12 };
+    b.part('root', xf(rock(mulberry32(21), 0.4, { detail: 1, cuts: 0, rough: 0.07, squash: [0.78, 0.46, 1.75] }), { p: [0, 0.1, 0] }), coat);
+    // The skirts of it, spread out, and one sleeve that has slipped.
+    b.part('root', join(xf(rock(mulberry32(22), 0.4, { detail: 0, cuts: 0, rough: 0.1, squash: [1.15, 0.12, 1.5] }), { p: [0.04, 0.03, -0.12] }), tube([[0.24, 0.16, 0.34], [0.46, 0.08, 0.2], [0.58, 0.05, -0.02]], [0.1, 0.085, 0.07], 6)), { c: '#54402d', v: 0.08 });
+    b.part('root', xf(loft([{ y: 0, r: 0.27 }, { y: 0.03, r: 0.28 }, { y: 0.045, r: 0.15 }, { y: 0.17, r: 0.125 }, { y: 0.2, r: 0.04 }], { n: 10 }), { p: [-0.02, 0.17, 0.78], r: [0.34, 0, 0.08] }), { c: '#8a6b3f', v: 0.08, top: 0.14 });
+    b.part('root', tube([[-0.16, 0.24, 0.5], [0.02, 0.3, 0.52], [0.18, 0.22, 0.5], [0.3, 0.06, 0.62]], [0.05, 0.055, 0.05, 0.035], 6), { c: '#b83a34', v: 0.1 });
+    b.part('root', join(...[-0.12, 0.13].map((x) => join(xf(block(0.065, 0.13, 0.07), { p: [x, 0.13, -0.82], r: [0.1, 0, x] }), xf(block(0.068, 0.022, 0.085), { p: [x, 0.02, -0.8], r: [0, x, 0] })))), { c: '#2f2620', v: 0.06 });
+    b.part('stones', join(...([[-0.18, 0.28, 0.46, 0.17], [0.16, 0.3, 0.4, 0.16], [0.0, 0.36, 0.12, 0.19], [-0.24, 0.2, 0.04, 0.17], [0.25, 0.22, 0.02, 0.16], [0.02, 0.34, -0.26, 0.18], [-0.2, 0.2, -0.4, 0.16], [0.2, 0.2, -0.42, 0.17], [0.0, 0.24, -0.62, 0.14], [0.02, 0.5, 0.0, 0.13]] as const)
+      .map(([x, y, z, r], i) => xf(rock(mulberry32(40 + i), r, { detail: 0, cuts: 1, rough: 0.12, squash: [1.1, 0.75, 1] }), { p: [x, y, z] }))), { c: (f) => (f.ny > 0.5 ? '#9a978f' : '#74726d'), v: 0.12, top: 0.14 });
+  },
+};
+
+/** A pot on three sticks, and nothing in it. Somebody has kept the outside very clean. */
+export const cookPot: CharacterDefinition = {
+  ...still([bone('pot', [0, 1.42, 0], { k: 'twitch', amount: 0.03, rate: 0.5 })]), height: 1.5, radius: 0.55,
+  build(b) {
+    const feet = [0.2, 2.3, 4.4].map((a) => [Math.sin(a) * 0.66, 0, Math.cos(a) * 0.66] as V3);
+    b.part('root', join(...feet.map((p, i) => tube([p, [p[0] * 0.04, 1.5, p[2] * 0.04], [-p[0] * 0.14, 1.66 + i * 0.03, -p[2] * 0.14]], [0.034, 0.03, 0.024], 6))), { c: '#6d5238', v: 0.12, top: 0.1 });
+    b.part('pot', join(xf(loft([{ y: 0.24, r: 0.1 }, { y: 0.29, r: 0.27 }, { y: 0.46, r: 0.39 }, { y: 0.66, r: 0.36 }, { y: 0.74, r: 0.41 }, { y: 0.78, r: 0.4 }], { n: 12 }), { p: [0, -1.42, 0] }), tube([[-0.38, -0.68, 0], [-0.3, -0.36, 0], [0, -0.22, 0], [0.3, -0.36, 0], [0.38, -0.68, 0]], [0.018, 0.018, 0.02, 0.018, 0.018], 5), tube([[0, -0.22, 0], [0, 0.08, 0]], [0.016, 0.016], 4)), { c: (f) => (f.ny > 0.6 ? '#7d8189' : '#4a4d55'), v: 0.06, top: 0.16 });
+    // As far down as one can see. That is the bottom.
+    b.part('pot', xf(loft([{ y: 0, r: 0.355 }, { y: 0.012, r: 0.35 }], { n: 12 }), { p: [0, -0.665, 0] }), { c: '#15131a', line: 0, v: 0 });
+    b.part('root', stones([[0.3, 0.12, 0.09], [0.12, 0.34, 0.08], [-0.22, 0.26, 0.085], [-0.34, -0.06, 0.08], [-0.14, -0.32, 0.09], [0.2, -0.28, 0.08]], 61), { c: '#6b6964', v: 0.1 });
+    b.part('root', xf(rock(mulberry32(70), 0.2, { detail: 0, cuts: 0, rough: 0.2, squash: [1.3, 0.25, 1.2] }), { p: [0, 0.02, 0] }), { c: '#b9b4ab', v: 0.12 });
+  },
+};
+
 /** The one prisoner of Wethercross. She has the better bed. */
 export const goose: CharacterDefinition = {
   rig: GOOSE, anim: { ...henAnims, idle: { breath: 1.1, rate: 3, sway: 2 } }, rim: '#fff6e0', rimStrength: 1.1, height: 1.55, radius: 0.5, muzzle: { bone: 'head', at: [0, 0, 0.16] }, glows: [],

@@ -26,7 +26,7 @@ export const VALE_THINGS: Readonly<Record<ValeThingId, ThingDef>> = {
   buried_sack: thing('buried_sack', 'Sack Under Brambles', 'Feel whether it is dry', 'Feeling about in the brambles', 1800, 25_000, 'seed_sack'), shore_lamp: thing('shore_lamp', 'Shore Lamp', 'Light the lamp', 'Trimming the wick', 1800, 25_000, 'ember_brazier'),
   tithe_roll: thing('tithe_roll', 'The Tithe Roll', 'Change a line in it', 'Writing in somebody else\'s hand', 2600, 12_000, 'fixture_book'), signal_fire: thing('signal_fire', 'Signal Fire', 'Kick it out', 'Kicking it out', 2400, 90_000, 'ember_brazier'),
   fallen_bird: thing('fallen_bird', 'Small White Bundle', 'Cut the thread', 'Cutting it open, gently', 2000, 20_000, 'egg_sac'),
-  carters_coat: thing('carters_coat', 'A Coat, With Somebody Under It', 'Lay stones over him', 'Carrying stones', 3000, 12_000, 'seed_sack'),
-  supper_pot: thing('supper_pot', 'The Cook\'s Pot', 'Bang on it', 'Banging on the pot', 2200, 12_000, 'powder_keg'),
+  carters_coat: thing('carters_coat', 'A Coat, With Somebody Under It', 'Lay stones over him', 'Carrying stones', 3000, 12_000, 'lying_coat'),
+  supper_pot: thing('supper_pot', 'The Cook\'s Pot', 'Bang on it', 'Banging on the pot', 2200, 12_000, 'cook_pot'),
   strongbox: thing('strongbox', 'The Paymaster\'s Box', 'Take the receipts', 'Going through the papers', 2600, 12_000, 'storehouse_chest'),
 };
