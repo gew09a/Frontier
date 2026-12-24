@@ -51,6 +51,7 @@ Asked for by the owner on 24 December: levels go up quickly, most quests are for
 - No enemy of a quest stands more than one level below what the quest is meant for (shared/test/bounds.test.ts).
 - What is two levels below somebody has no golden mark any more and is not brought up; it is still in the list of whoever asks (`isPast`). Pages of the bounds never grow old, and what they wait for falls away two levels later (`isNext`), so nobody is sent back.
 - The arrow goes to the nearest work first, and when there is none to whoever has the next page.
+- **One at a time.** From level 6 on, whoever stands in the open stands alone nine times out of ten; pairs keep 27 m from everybody else, those with a skull beside the name have 27 m of room, and scenes send their people one after the other (`PAIRS_APART_NORTH` in vale/wild.ts). Until 24 December one came to the north two levels above it, and two at once were no trouble; now one meets everybody at one's own level. How a single fight goes has not changed.
 - What a quest pays is a share of what the same work pays elsewhere, from level 5 on about half (`SHARE` in data/tales.ts): there are more than forty of them, and nobody is to be past a place before he gets there. What happens by itself pays by the same measure.
 - Somebody from before there was a book goes on from the furthest page he has done.
 
