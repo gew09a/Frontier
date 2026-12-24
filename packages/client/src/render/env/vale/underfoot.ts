@@ -32,10 +32,10 @@ export const YARDS: readonly Yard[] = [
   { x: 236, z: 184, r: 15, grade: 0 }, { x: 250, z: 199, r: 11, grade: 0 }, { x: 262, z: 184, r: 9, grade: 0 }, { x: 242, z: 167, r: 9, grade: 0 }, { x: 146, z: -256, r: 13, grade: 0.12 }, { x: 173, z: -272, r: 9, grade: 0.12 }, { x: 173, z: -252, r: 8, grade: 0.12 }, { x: 271, z: 101, r: 7, grade: 0 },
   // The apron before Thornkeep's gate was paved once, for guests. So were the yard of the mill and Miners' Row, for boots.
   { x: -35, z: -217, r: 9, grade: 0.72 }, { x: -112, z: 180, r: 8.5, grade: 0.34 }, { x: -146, z: 68, r: 8.5, grade: 0.34 },
-  // Mud in the fold at Highfold and on the way to its arch; the drill ground of the Lookout.
-  { x: -224, z: -249, r: 7.5, grade: 0.06 }, { x: -223, z: -240, r: 4.4, grade: 0.16 }, { x: -216, z: -240.4, r: 4, grade: 0.16 }, { x: -210, z: -244, r: 5.5, grade: 0.16 }, { x: 196, z: -91, r: 11, grade: 0.12 }, { x: 188, z: -88, r: 7, grade: 0.12 }, { x: 206, z: -92, r: 7, grade: 0.12 },
+  // Nobody has ever paved any of this, so the grade stays under the one from which old cobbles show through. Mud in the fold at Highfold and on the way to its arch; the drill ground of the Lookout.
+  { x: -224, z: -249, r: 7.5, grade: 0.04 }, { x: -223, z: -240, r: 4.4, grade: 0.04 }, { x: -216, z: -240.4, r: 4, grade: 0.04 }, { x: -210, z: -244, r: 5.5, grade: 0.04 }, { x: 196, z: -91, r: 11, grade: 0.04 }, { x: 188, z: -88, r: 7, grade: 0.04 }, { x: 206, z: -92, r: 7, grade: 0.04 },
   // Redsash: the ground between the fires and under the tower, and what forty pairs of boots have made of the heather inside the gate.
-  { x: 99, z: -155, r: 10, grade: 0.1 }, { x: 89, z: -168, r: 8, grade: 0.12 },
+  { x: 99, z: -155, r: 10, grade: 0.04 }, { x: 89, z: -168, r: 8, grade: 0.04 },
   { x: 72, z: -162, r: 7, grade: 0.15 }, { x: 120, z: -158, r: 7, grade: 0.15 }, { x: 74, z: -198, r: 7, grade: 0.15 }, { x: 134, z: -186, r: 7, grade: 0.15 }, { x: 104, z: -188, r: 9, grade: 0.34 },
   { x: KEEP.x, z: KEEP.z, r: 32, grade: 1, out: (x, z) => keepDistance(x, z) + 1 },
 ];
