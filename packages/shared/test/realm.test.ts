@@ -27,6 +27,7 @@ describe('stages', () => {
   });
 });
 
+const bookTales = (id: string) => BOOKS.find((b) => b.id === id)!.tales;
 describe('numbers', () => {
   it('an enemy grows steadily, and ranks keep their distance', () => {
     const d = (level: number, rank?: EnemyDraft['rank']) => enemyFrom('skerrow', 'x', { name: 'X', kind: 'fighter', level, rank, body: 'wolf', abilities: [], carries: 'none' });
@@ -34,7 +35,16 @@ describe('numbers', () => {
     // Made at one level and met at the next it is what it would have been, made there.
     expect(d(20).hp + d(20).hpPerLevel * 3).toBeCloseTo(d(23).hp, -1);
   });
-  it('a quest is worth a share of its level, all the way up', () => { for (let l = 8; l < 50; l++) { const share = taleXp(l) / xpToNext(l); expect(share, `level ${l}`).toBeGreaterThan(0.05); expect(share, `level ${l}`).toBeLessThan(0.08); } });
+  it('a quest is worth a share of its level, all the way up, and never suddenly less: at first what Briarvale pays, seven to the level, and eighteen in the end', () => {
+    const share = (l: number): number => taleXp(l) / xpToNext(l);
+    for (let l = 8; l < 50; l++) { expect(share(l), `level ${l}`).toBeGreaterThan(0.05); expect(share(l), `level ${l}`).toBeLessThan(l < 19 ? 0.145 : 0.0605); if (l > 8) { expect(share(l) / share(l - 1), `level ${l}`).toBeGreaterThan(0.87); expect(share(l) / share(l - 1), `level ${l}`).toBeLessThan(1.01); } }
+    expect(taleXp(8)).toBe(110 + 115 * 8);
+  });
+  it('offers in Hollowdown can be read standing up', () => {
+    const words = (t: string): number => t.split(/\s+/).length, all = bookTales('hollowdown').filter((t) => !t.repeat);
+    for (const t of all) { expect(words(t.text), t.id).toBeLessThanOrEqual(44); expect(words(t.done), t.id).toBeLessThanOrEqual(46); expect(t.calls?.length ?? 0, t.id).toBeGreaterThan(8); expect(t.calls!.length, t.id).toBeLessThan(95); }
+    expect(all.reduce((n, t) => n + words(t.text), 0) / all.length).toBeLessThan(38);
+  });
 });
 
 describe('ground', () => {

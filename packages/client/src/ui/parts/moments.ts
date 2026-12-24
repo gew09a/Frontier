@@ -65,7 +65,7 @@ export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, ann
   };
   const push = (m: Moment) => lineUp(queue, m, here(), QUEUE);
 
-  ui.on('local:scene', (ev) => { if (ev.end) push({ node: null, tone: ev.end.how === 'good' ? 'good' : 'still', icon: iconClass('mk', 'done'), title: ev.end.title, text: ev.text ?? '', weight: 'heavy' }); });
+  ui.on('local:scene', (ev) => { if (ev.end) push({ node: null, tone: ev.end.how === 'good' ? 'good' : 'still', icon: iconClass('mk', ev.end.how === 'good' ? 'done' : 'over'), title: ev.end.title, text: ev.text ?? '', weight: 'heavy' }); });
 
   // ── The war ──
   const sieges = createSiegeNews(ui, push, announcer, calendar);

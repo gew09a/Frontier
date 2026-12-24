@@ -197,6 +197,8 @@ export type GameEvent =
   | { e: 'learned'; abil: string; rank: number }
   /** First time in a place. */
   | { e: 'discovered'; area: PlaceId }
+  /** First time inside, or on top of, something of the vale (vale/nooks.ts). */
+  | { e: 'nook'; id: string }
   | FindEvent
   /** `leap`: a wind-up that ends in this leap. It lands when the warning does, so it starts before the `fire`. */
   | { e: 'dash'; id: number; leap?: { abil: string; x: number; z: number; yaw: number } }

@@ -1,4 +1,4 @@
-import { AFFIXES, AURAS, CLASSES, nodeAt, PEOPLE, VENDORS, type ClassId, type MobAffix, type NodeId, type PersonId, type VendorId } from '@frontier/shared';
+import { AFFIXES, AURAS, CLASSES, ENEMIES, nodeAt, PEOPLE, VENDORS, type ClassId, type EnemyId, type MobAffix, type NodeId, type PersonId, type VendorId } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { div, flagOf, numberOf, oneOf, placeOf, shownOf, styleOf, textOf } from '../dom.ts';
 import { iconClass, shopIcon } from '../icons/index.ts';
@@ -18,6 +18,8 @@ import type { InterruptWatch } from './interrupt.ts';
 const HEADROOM = 0.32;
 /** Whoever one could fight is announced from further off than whoever one could talk to: that is what one looks for on the way. */
 const FOE_NEAR_M = 36, FOE_FAR_M = 54;
+/** Whoever only stands there is no news. */
+const STILL_NEAR_M = 13, STILL_FAR_M = 17;
 const SPEECH_MS = 4200;
 /** Effects worth a mark over the head: they change what the enemy can do, or are mine to refresh. */
 const MARKS = 3;
@@ -199,7 +201,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     p.trade(who && !sign ? tradeOf(p, e) : '');
     p.want(!dead && e.hostile && tracking.wants(e));
     // Names of bystanders would bury a town; the ones worth talking to are marked.
-    const mute = e.kind === 'npc' && !isTarget && !isHover && dist > (e.def === 'elder' ? 26 : who ? 15 : 9) || e.kind === 'object' && dist > 14;
+    const mute = e.kind === 'npc' && !isTarget && !isHover && (e.def === 'elder' ? dist > 26 : who ? dist > 15 : e.meta.use === 'talk' ? e.id !== state.interactId : dist > 24) || e.kind === 'object' && dist > 14;
     p.mute(mute);
     if (!who && typeof e.meta.find === 'string') p.title(!mute && typeof e.meta.title === 'string' ? e.meta.title : ''); else p.title(who && !mute && !dead ? (typeof e.meta.title === 'string' ? e.meta.title : who.title) : '');
     p.speech.shown(p.speech.until > now);
@@ -265,7 +267,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
           const dist = Math.hypot(e.x - me.x, e.z - me.z);
           const isTarget = state.targetId === e.id;
           // What I came for shows from across the town.
-          const sign = signOf(e), fade = isTarget ? 1 : sign && sign !== 'bank' && sign !== 'hand' ? plateFade(dist, 45, 65) : e.hostile && e.state !== 'dead' ? plateFade(dist, FOE_NEAR_M, FOE_FAR_M) : plateFade(dist);
+          const sign = signOf(e), fade = isTarget ? 1 : sign && sign !== 'bank' && sign !== 'hand' ? plateFade(dist, 45, 65) : e.hostile && e.state !== 'dead' ? (ENEMIES[e.def as EnemyId]?.still ? plateFade(dist, STILL_NEAR_M, STILL_FAR_M) : plateFade(dist, FOE_NEAR_M, FOE_FAR_M)) : plateFade(dist);
           if (fade <= 0 || !sight(e)) continue;
           const dead = e.state === 'dead';
           if (!ui.g.project(e.x, e.y + (dead ? 0.9 : (e.view?.height ?? 1.9) + HEADROOM), e.z, at)) continue;

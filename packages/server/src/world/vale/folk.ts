@@ -9,6 +9,7 @@ import { runScenes } from '../realm/scenes.ts';
 import { watch } from '../townsfolk.ts';
 import { runCalls } from './calls.ts';
 import { runDay, settleDay, type ValeDay } from './day.ts';
+import { lookInside } from './nooks.ts';
 import { runPieces } from './pieces.ts';
 import { runPip } from './pip.ts';
 import { runNight, wallClock } from './night.ts';
@@ -50,7 +51,7 @@ export function runVale(zone: Zone): void {
   for (const t of vale.things) if (t.state === 'dead' && zone.now >= t.backAt) t.state = 'idle';
   if (zone.tick % 40 === 13) leaveTraces(zone);
   if (zone.tick % 40 === 27) runNight(zone);
-  if (zone.tick % 10 === 0) for (const p of zone.players.values()) { discover(zone, p); if (p.state !== 'dead') creditPlaces(p); }
+  if (zone.tick % 10 === 0) for (const p of zone.players.values()) { discover(zone, p); lookInside(zone, p); if (p.state !== 'dead') creditPlaces(p); }
   runScenes(zone);
   runPieces(zone);
   runCalls(zone);

@@ -12,6 +12,8 @@ export const isTale = (id: string): boolean => id.startsWith('tale:');
 /** Nothing to do but to go and see somebody. Such a tale is ready from the moment it is accepted. */
 export const isErrand = (d: TaleDef): boolean => d.goals.every(isLastWord);
 
+/** Whoever is sent to "the trainer" wants to know what the trainer is called. */
+export const labelFor = (d: TaleDef, label: string, c: ClassId): string => (isErrand(d) && typeof d.ender === 'object' ? `Speak with ${PEOPLE[enderOf(d, c)].name}` : label);
 export interface GoalLine { readonly label: string; readonly have: number; readonly of: number; readonly done: boolean; /** Its turn has not come yet, and nobody has spoken of it. */ readonly later: boolean }
 export function goalLines(d: TaleDef, parts: readonly number[] = []): GoalLine[] {
   const stage = stageOf(d, parts);
@@ -22,7 +24,7 @@ export const countText = (l: Pick<GoalLine, 'have' | 'of'>): string => (l.of > 1
 
 /** What to do next, in a few words. */
 export function taleTask(t: WireTale, d: TaleDef, c: ClassId): string {
-  if (t.status === 'ready') return isErrand(d) ? d.goals[0]!.label : `Return to ${PEOPLE[enderOf(d, c)].name}`;
+  if (t.status === 'ready') return isErrand(d) ? labelFor(d, d.goals[0]!.label, c) : `Return to ${PEOPLE[enderOf(d, c)].name}`;
   return openLine(t, d).label;
 }
 /** The part of a tale the tracker counts: the first that is not finished. */

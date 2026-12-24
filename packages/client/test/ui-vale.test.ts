@@ -12,7 +12,7 @@ import { verdictOf } from '../src/ui/logic/gear.ts';
 import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
 import { areaBand, countText, goalLines, isErrand, markOver, nearestGoal, openLine, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
-import { favourite, firstPage, goOn, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
+import { favourite, firstPage, goOn, hasHall, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
 import { foeIcon, goodIcon, iconIds, shopIcon } from '../src/ui/icons/index.ts';
 
 const item = (base: string, ilvl: number, rarity: ItemInstance['rarity'] = 'common') => rollItem(base, ilvl, rarity, () => 0.5, `${base}${ilvl}${rarity}`);
@@ -211,7 +211,12 @@ describe('a conversation', () => {
     expect(firstPage(rows([['a', 'active']]))).toBe('a');
     expect(firstPage(rows([['a', 'available']], ['trade']))).toBeNull();
     expect(firstPage(rows([['a', 'available'], ['b', 'level']]))).toBeNull();
+    // Somebody comes back with what was asked: that is what they came for, whatever else there is to talk about.
+    expect(firstPage(rows([['a', 'ready']], ['trade']))).toBe('a');
+    expect(firstPage(rows([['a', 'ready'], ['b', 'available']]))).toBe('a');
+    expect(firstPage(rows([['a', 'ready'], ['b', 'ready']]))).toBeNull();
     expect(firstPage(rows([], ['trade']))).toBeNull();
+    expect([hasHall(rows([['a', 'ready']])), hasHall(rows([['a', 'ready']], ['trade'])), hasHall(rows([['a', 'ready'], ['b', 'level']]))]).toEqual([false, true, true]);
     expect(firstPage(rows([]))).toBeNull();
   });
   it('lists what is urgent first, then what they are there for', () => {
@@ -225,7 +230,8 @@ describe('a conversation', () => {
   it('goes on to the next thing, back to the hall, or ends', () => {
     expect(goOn(rows([['a', 'active'], ['b', 'available']]))).toEqual({ page: 'b' });
     expect(goOn(rows([['b', 'available'], ['c', 'available']]))).toEqual({ page: null });
-    expect(goOn(rows([['a', 'active']], ['trade']))).toEqual({ page: null });
+    expect(goOn(rows([['a', 'available']], ['train']))).toEqual({ page: 'a' });
+    expect(goOn(rows([['a', 'active']], ['trade']))).toBe('bye');
     expect(goOn(rows([['a', 'active']]))).toBe('bye');
     expect(goOn(rows([]))).toBe('bye');
   });
@@ -244,7 +250,7 @@ describe('a conversation', () => {
     expect(goOn(at('hobb'))).toEqual({ page: null });
     me = log([wire('lesson', 'ready')], ['welcome']);
     expect(goOn(at('hobb'))).toEqual({ page: 'tale:farm' });
-    expect(firstPage(at('quillon'))).toBeNull();
+    expect(firstPage(at('quillon'))).toBe('tale:lesson');
     expect(favourite(at('quillon'))).toBe(0);
   });
   it('breaks a speech where its writer did', () => { expect(paragraphs('One.\n\nTwo. \n\n')).toEqual(['One.', 'Two.']); });

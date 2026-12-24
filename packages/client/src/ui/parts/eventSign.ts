@@ -1,6 +1,7 @@
 import { animate, div, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import type { Part, Ui } from '../ui.ts';
+import { bearing, headingOf } from '../logic/compass.ts';
 import { createGauge } from './gauge.ts';
 import type { TopStack } from './topStack.ts';
 
@@ -16,7 +17,16 @@ export function createEventSign(ui: Ui, parent: HTMLElement, stack: TopStack, yi
   const shown = shownOf(el);
   div('sign__chain', el); div('sign__chain sign__chain--r', el);
   const board = div('sign__board', el);
-  div(`sign__art ${iconClass('mk', 'push')}`, board);
+  const art = div(`sign__art ${iconClass('mk', 'push')}`, board);
+  let turn = NaN;
+  /** Points to where it is, and once one is there it says so. */
+  const point = (at: { x: number; z: number; r: number } | null): void => {
+    const me = state.me, dx = at && me ? at.x - me.x : 0, dz = at && me ? at.z - me.z : 0, here = !at || !me || Math.hypot(dx, dz) <= Math.max(2.5, at.r * 0.8);
+    const deg = here ? Infinity : Math.round(((bearing(dx, dz) - headingOf(ui.g.camera.matrixWorld.elements)) * 90) / Math.PI) * 2;
+    if (deg === turn) return;
+    if (here !== (turn === Infinity)) art.className = `sign__art ${iconClass('mk', here ? 'goal' : 'arrow')}`;
+    turn = deg; art.style.rotate = here ? '' : `${deg}deg`;
+  };
   const text = div('sign__text', board), head = div('sign__head', text), name = textOf(div('sign__name', head)), count = textOf(div('sign__count', head));
   const lineEl = div('sign__line', text), line = textOf(lineEl), bar = createGauge('sign__bar', text, false), barShown = shownOf(bar.el);
   let on = false, last = '', done = 0;
@@ -35,6 +45,7 @@ export function createEventSign(ui: Ui, parent: HTMLElement, stack: TopStack, yi
       }
       if (!ev?.event || !on) return;
       stack.set('sign', PX);
+      point(ev.at);
       name(ev.event.title);
       count(ev.event.of ? `${ev.event.done} of ${ev.event.of}` : '');
       if (ev.text !== last) { last = ev.text; line(ev.text); if (!ui.calm) animate(lineEl, [{ opacity: 0, translate: '0 5px' }, { opacity: 1, translate: '0 0' }], 220); }
