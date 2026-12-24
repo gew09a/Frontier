@@ -8,7 +8,7 @@ import { VALE_RARES, VALE_RARE_ABILITIES, type ValeRareId } from './valeRares.ts
  * ask for all of it at once.
  */
 export type ValeEnemyId =
-  | 'straw_man' | 'boar' | 'old_sow' | 'wolf' | 'greymaw' | 'bear'
+  | 'straw_man' | 'heath_fire' | 'boar' | 'old_sow' | 'wolf' | 'greymaw' | 'bear'
   | 'bogling' | 'bogling_caller' | 'mudwallow'
   | 'burrowkin' | 'fusetosser' | 'tallowick'
   | 'spinner' | 'spiderling' | 'silkmother'
@@ -103,6 +103,9 @@ export const VALE_ENEMIES: Readonly<Record<ValeEnemyId, EnemyDef>> = {
   // Set up to scare the crows. The crows were the clever ones.
   scarecrow: enemy({ ...stay, id: 'scarecrow', name: 'Straw Guard', rank: 'normal', level: 2, body: 'hedge_strawman', hp: 134, hpPerLevel: 38, power: 11.4, powerPerLevel: 3.4, armor: 4, speed: 3.2, chaseSpeed: 7, radius: 0.5, scale: 1.05,
     aggroRadius: 4.5, assistRadius: 0, preferredRange: 2, auto: { range: 2.7, intervalMs: 2000, base: 2, coeff: 0.65, school: 'physical', impactDelayMs: 250 }, abilities: [], abilityGapMs: [1600, 3000], xp: 33, loot: 'common', spoils: 'undead' }),
+  // Sparks from Bet Ashlock's stack (server world/vale/pieces/stack.ts): one blow of any kind, and it is out.
+  heath_fire: enemy({ ...stay, id: 'heath_fire', name: 'Small Fire', rank: 'normal', level: 1, body: 'heath_fire', still: true, hp: 4, hpPerLevel: 0, power: 1, powerPerLevel: 0, armor: 0, speed: 0, chaseSpeed: 0, radius: 0.5, scale: 1,
+    aggroRadius: 0, assistRadius: 0, preferredRange: 2, auto: { range: 0, intervalMs: 9_000_000, base: 0, coeff: 0, school: 'fire', impactDelayMs: 200 }, abilities: [], abilityGapMs: [9_000_000, 9_000_000], xp: 0, loot: 'none', spoils: 'none', respawnMs: 0 }),
   // Beside each trainer in Larkwell (vale/straw.ts): something that does not hit back.
   straw_man: enemy({ ...stay, id: 'straw_man', name: 'Straw Man', title: 'Does Not Hit Back', rank: 'normal', level: 1, body: 'practice_dummy', still: true, hp: 96, hpPerLevel: 0, power: 1, powerPerLevel: 0, armor: 0, speed: 0, chaseSpeed: 0, radius: 0.55, scale: 1,
     aggroRadius: 0, assistRadius: 0, preferredRange: 2, auto: { range: 0, intervalMs: 60_000, base: 0, coeff: 0, school: 'physical', impactDelayMs: 0 }, abilities: [], abilityGapMs: [60_000, 60_000], xp: 10, loot: 'none', spoils: 'none', respawnMs: 6000 }),

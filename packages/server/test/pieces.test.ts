@@ -4,7 +4,9 @@ import { createBot } from '../../../tests/bots/client.ts';
 import { createArena, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
 import { PIECE_NAMES } from '../src/world/vale/pieces.ts';
 import { bootServer } from './helpers.ts';
+import { damage } from '../src/sim/combat/damage.ts';
 import { die } from '../src/sim/combat/death.ts';
+import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { castOf, extrasOf, runningPieces, tryPiece } from '../src/world/vale/pieces.ts';
 import { setTale } from '../src/world/vale/tales.ts';
@@ -148,10 +150,12 @@ describe('the evening service', () => {
     });
     expect(run.done).toBe(9);
     expect(said(a).filter((t) => t === 'Here.')).toHaveLength(8);
+    // The arrow on the board goes from one to the next.
+    expect(new Set(scenes(s).flatMap((m) => (m.at && m.at.r < 4 ? [`${m.at.x},${m.at.z}`] : []))).size).toBeGreaterThanOrEqual(8);
     expect(scenes(s).at(-1)).toMatchObject({ end: 'good' });
     expect([...a.zone.npcs.values()].some((e) => e.name === 'Aldous')).toBe(false);
   });
-  it('has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts', () => {
+  it('has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer', () => {
     const { a, s } = called('service'), run = runningPieces(a.zone)[0]!, wild = [...a.zone.enemies.values()].filter((e) => e.slot && !e.mild && Math.hypot(e.move.x - run.piece.at.x, e.move.z - run.piece.at.z) < 40);
     expect(wild.length).toBeGreaterThan(2);
     a.run(45_000);
@@ -159,6 +163,9 @@ describe('the evening service', () => {
     expect(said(a)).toContain('I was here. I was HERE.');
     a.run(200_000, () => runningPieces(a.zone).length === 0);
     expect(scenes(s).at(-1)).toMatchObject({ end: 'bad' });
+    // Time to walk away, and then they are themselves again.
+    expect(wild.every((e) => e.mild)).toBe(true);
+    a.run(27_000);
     expect(wild.some((e) => e.mild)).toBe(false);
   });
 });
@@ -188,6 +195,43 @@ describe('Thornkeep', () => {
   });
 });
 
+describe('the stack at the Smoulder', () => {
+  const heath = (): { a: Arena; s: SimPlayer } => { const a = createArena(BRIARVALE, 5, { start: 'briarvale' }), s = a.join('mage'); s.p.god = true; tryPiece(a.zone, s.p, 'stack'); a.run(300); return { a, s }; };
+  it('begins for whoever has said yes to Bet, and for nobody else', () => {
+    const a = createArena(BRIARVALE, 5, { start: 'briarvale' }), s = a.join('mage'); s.p.god = true;
+    teleportPlayer(a.zone, s.p, AREAS.smoulder.x + 2, AREAS.smoulder.z + 1);
+    a.run(5000);
+    expect(runningPieces(a.zone)).toHaveLength(0);
+    setTale(s.p, 'tale:crossed_out', 'ready');
+    a.run(2500);
+    expect(runningPieces(a.zone)[0]?.piece.id).toBe('piece:stack');
+  });
+  it('goes to sleep when its sparks are beaten out, each of them with one blow', () => {
+    const { a, s } = heath(), run = runningPieces(a.zone)[0]!;
+    let most = 0;
+    a.run(90_000, () => {
+      const burning = castOf(a.zone, run).filter((e) => e.state !== 'dead');
+      most = Math.max(most, burning.length);
+      // One blow a second, wherever the next one is.
+      if (a.now % 1000 < 50 && burning[0]) damage(a.zone, snapshotAttacker(s.p), burning[0], { base: 5, coeff: 0, school: 'physical', abil: null, kind: 'direct' });
+      return runningPieces(a.zone).length === 0;
+    });
+    expect(most).toBeGreaterThanOrEqual(3);
+    expect(run.of).toBe(16);
+    expect(run.done).toBe(16);
+    expect(scenes(s).at(-1)).toMatchObject({ end: 'good' });
+    expect([...a.zone.enemies.values()].filter((e) => e.def.id === 'heath_fire' && e.state !== 'dead')).toEqual([]);
+  });
+  it('is seen from Thornkeep when nobody does anything, and lies where one can get at it', () => {
+    const { a, s } = heath(), run = runningPieces(a.zone)[0]!, lay: { x: number; z: number }[] = [];
+    a.run(90_000, () => { for (const e of castOf(a.zone, run)) if (!lay.some((p) => p.x === e.move.x)) lay.push({ x: e.move.x, z: e.move.z }); return runningPieces(a.zone).length === 0; });
+    expect(lay.length).toBe(16);
+    for (const p of lay) expect(lay.filter((q) => q !== p && Math.hypot(q.x - p.x, q.z - p.z) < 0.5)).toEqual([]);
+    expect(scenes(s).at(-1)).toMatchObject({ end: 'bad' });
+    expect([...a.zone.npcs.values()].some((e) => e.name === 'Heather, Once')).toBe(false);
+  });
+});
+
 describe('over a real connection', () => {
   // The simulation alone does not show it: what comes along has to be told to somebody, too.
   it.each(PIECE_NAMES)('%s is seen by whoever is there, and throws nobody out', async (name) => {
@@ -197,7 +241,7 @@ describe('over a real connection', () => {
       const before = new Set(b.entities.keys());
       b.send({ t: 'dev', cmd: { k: 'god', on: true } });
       b.send({ t: 'dev', cmd: { k: 'event', name } });
-      const body = { stampede: 'boar', count: 'host_levy', lanterns: 'lake_lantern', service: 'skeleton', climb: 'guard', offduty: 'skeleton' }[name]!, come = (): number => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length;
+      const body = { stampede: 'boar', stack: 'heath_fire', count: 'host_levy', lanterns: 'lake_lantern', service: 'skeleton', climb: 'guard', offduty: 'skeleton' }[name]!, come = (): number => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length;
       await b.waitFor(`somebody of the ${name}`, () => come() >= (name === 'climb' ? 2 : 3), 25_000);
       expect(b.closed).toBeNull();
       await b.close();

@@ -44,7 +44,8 @@ export function createGuide(ui: Ui): Part {
   ui.on('xp', (ev) => { if (ev.reason === 'kill') v.kills++; else if (ev.reason !== 'discovery') v.handedIn++; });
   ui.on('loot', (ev) => { if (ev.from !== 'quest' && ev.from !== 'shop') v.looted = true; });
   ui.on('local:talk', () => { w.talked = true; });
-  ui.on('learned', () => { w.learned = true; });
+  // The first one is a present, and says nothing about where to get the others.
+  ui.on('learned', () => { if (state.trainer !== null) w.learned = true; });
   ui.on('local:shop', () => { if (state.shop) w.traded = true; });
   ui.on('local:zone', () => { v.kills = v.handedIn = 0; v.looted = false; });
   close.addEventListener('click', () => { if (place === 'frontier') for (const s of GUIDE) war.add(s); else for (const s of VALE_GUIDE) vale.add(s); });

@@ -106,7 +106,7 @@ import { createFindsWindow } from './windows/finds/book.ts';
 import { createMeetWindow } from './windows/finds/meet.ts';
 import { createWaysWindow } from './windows/ways.ts';
 
-const NARROW_W = 1275;
+const NARROW_W = 1390;
 
 export const createHud: CreateModule = (g): GameModule => {
   installIcons();

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { join, startServer, type Player } from './headless.ts';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { join, startServers, type Player, type TestServer } from './headless.ts';
 
 /**
  * The awkward moments: finger timing around casts, leaps and jumps, against the real server.
@@ -163,14 +163,16 @@ const RANGER: Scenario[] = [
 const RUNS = [0, 120, 200].flatMap((rtt) => [['mage', rtt, MAGE], ['ranger', rtt, RANGER]] as const);
 
 describe('edges', () => {
+  let servers: Map<string, TestServer>;
+  beforeAll(async () => { servers = await startServers(RUNS.map(([c, rtt]) => ({ key: `${c}|${rtt}`, simLatencyMs: rtt, simJitterMs: rtt > 0 ? 6 : 0 }))); }, 120_000);
+  afterAll(async () => { for (const s of servers.values()) await s.close(); });
   it.concurrent.each(RUNS)('%s at %d ms round trip', async (classId, rtt, scenarios) => {
-    const server = await startServer(rtt, rtt > 0 ? 6 : 0);
-    const p = await join(server, classId, `Edge ${classId}`);
+    const p = await join(servers.get(`${classId}|${rtt}`)!, classId, `Edge ${classId}`);
     p.dev({ k: 'level', level: 10 }); p.dev({ k: 'god', on: true });
     try {
       for (const [name, play] of scenarios) {
         try { await play(p, rtt); } catch (err) { throw new Error(`"${name}": ${err instanceof Error ? err.message : String(err)}\n${p.wire.slice(-16).join('\n')}`, { cause: err }); }
       }
-    } finally { p.close(); await server.close(); }
+    } finally { p.close(); }
   }, 60_000);
 });

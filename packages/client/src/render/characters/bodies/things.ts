@@ -200,3 +200,19 @@ export const practiceDummy: CharacterDefinition = {
     b.part('sack', join(...([[0.18, 0.3, 0.2, 0.5], [-0.12, 0.58, 0.22, -0.3], [0.62, 0.66, 0.03, 1.2], [0.1, 1.02, 0.14, 0.8]] as const).flatMap(([x, y, z, a]) => [0, 1, 2].map((i) => tube([[x, y, z], [x + Math.sin(a + i * 0.6) * 0.14, y - 0.05, z + 0.1]], [0.012, 0.006], 3)))), straw);
   },
 };
+
+/** What a spark makes of dry heather: a ring of black, and three tongues that lean on each other. Gone at a blow, and it smokes about it. `big`: the one nobody came to in time. */
+const heathFire = (big: number): CharacterDefinition => ({
+  ...still([
+    ...([['a', 0, 0, 0, 0], ['b', 0.2, 0.04, 0.1, 0.4], ['c', -0.18, 0.02, 0.12, 0.7], ['d', 0.02, 0, -0.2, 0.2]] as const).map(([n, x, y, z]): ExtraBone => bone(`fire${n}`, [x * big, y, z * big], { k: 'fire', dies: true })),
+    ...[0, 1, 2].map((i): ExtraBone => bone(`smoke${i}`, [(i - 1) * 0.12 * big, 0.5 * big, 0], { k: 'smoke', h: 1.5 * big, phase: i / 3 })),
+  ]), height: 1.05 * big, radius: 0.5,
+  build(b) {
+    b.part('root', xf(rock(mulberry32(41), 0.62 * big, { detail: 1, cuts: 0, rough: 0.12, squash: [1.15, 0.05, 1] }), { p: [0, 0.01, 0] }), { c: '#2c2427', v: 0.12, line: 0.4 });
+    b.part('root', join(...Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * Math.PI * 2 + (i % 3) * 0.2, r = (0.3 + (i % 2) * 0.16) * big; return tube([[Math.sin(a) * r, 0, Math.cos(a) * r], [Math.sin(a) * r * 1.25, 0.2 * big, Math.cos(a) * r * 1.25], [Math.sin(a + 0.3) * r * 1.5, 0.34 * big, Math.cos(a + 0.3) * r * 1.5]], [0.022, 0.016, 0.006], 4); })), { c: '#3b2a26', v: 0.14, line: 0.5 });
+    b.part('root', xf(rock(mulberry32(43), 0.3 * big, { detail: 1, cuts: 0, squash: [1.2, 0.2, 1.1] }), { p: [0, 0.04, 0] }), { c: '#ff7a2c', glow: 0.8, v: 0.06, line: 0 });
+    for (const [n, k] of [['a', 6.4], ['b', 4.4], ['c', 5], ['d', 4]] as const) b.part(`fire${n}`, flame(k * big), flamePaint(k * big));
+    for (const i of [0, 1, 2]) b.part(`smoke${i}`, rock(mulberry32(50 + i), 0.16 * big, { detail: 0, cuts: 0, rough: 0.12 }), { c: '#6a5f60', v: 0.04, line: 0 });
+  },
+});
+export const smallFire = heathFire(1), blaze = heathFire(1.9);

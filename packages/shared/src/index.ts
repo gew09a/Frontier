@@ -48,6 +48,7 @@ export * from './vale/views.ts';
 export * from './vale/collision.ts';
 export * from './vale/day.ts';
 export * from './vale/indoors.ts';
+export * from './vale/nooks.ts';
 export * from './vale/people.ts';
 export * from './vale/straw.ts';
 export * from './vale/things.ts';
