@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PAINTED } from '../look.ts';
 import { tone } from '../palette.ts';
 import { BLOOM_LAYER, CARD_LAYER, COURSED, GRAINED, surfaceId, surfaceOfPaint, type Surface } from '../surfaces.ts';
 import type { Facet, MeshBuilder, Paint } from './mesh.ts';
@@ -31,6 +32,24 @@ let root = new Int32Array(4096), start = new Int32Array(4097), fill = new Int32A
 let F = new Float64Array(12 * 4096);
 const NX = 0, NY = 1, NZ = 2, X = 3, Y = 4, Z = 5, AREA = 6, R = 7, G = 8, B = 9, GLOW = 10, FOLD = 11, ROW = 12;
 let paintOf = new Int32Array(4096), pieceOf = new Int32Array(4096), frameOf = new Int32Array(4096), count = new Int32Array(4096);
+
+/** Per facet: its two triangles, and half its size if the shader may round its edges off. Per piece: how low and how high it reaches. */
+let two = new Int32Array(8192), half = new Float32Array(8192), reach = new Float32Array(8192);
+const ring = [0, 0, 0, 0], ACROSS = [-1, 1, 1, -1], UP = [-1, -1, 1, 1];
+
+/** Round a face of two triangles: the corner only the first one has, a shared one, the far one, the other shared one. */
+function ringOf(f: readonly number[], a: number, b: number): boolean {
+  for (let i = 0; i < 3; i++) {
+    const v = f[a + i]!;
+    if (v === f[b] || v === f[b + 1] || v === f[b + 2]) continue;
+    const n = f[a + (i + 1) % 3]!, l = f[a + (i + 2) % 3]!;
+    let far = -1;
+    for (let j = 0; j < 3; j++) { const w = f[b + j]!; if (w !== n && w !== l) { if (far >= 0) return false; far = w; } }
+    ring[0] = v; ring[1] = n; ring[2] = far; ring[3] = l;
+    return far >= 0 && far !== v;
+  }
+  return false;
+}
 
 /** Which vertices hang together: every log of a pile, every slat of a fence. */
 function pieces(poly: Poly, n: number): void {
@@ -84,7 +103,7 @@ function mixed(h: number, s: number, l: number): void {
 }
 
 /** Numbers that go to the card, growing as they come. */
-class Heap<T extends Float32Array<ArrayBuffer> | Int8Array<ArrayBuffer> | Uint32Array<ArrayBuffer>> {
+class Heap<T extends Float32Array<ArrayBuffer> | Int16Array<ArrayBuffer> | Int8Array<ArrayBuffer> | Uint32Array<ArrayBuffer>> {
   n = 0;
   constructor(public a: T) {}
   need(more: number): void { if (this.n + more <= this.a.length) return; const b = new (this.a.constructor as new (n: number) => T)(Math.max(this.a.length * 2, this.n + more)); b.set(this.a); this.a = b; }
@@ -92,7 +111,7 @@ class Heap<T extends Float32Array<ArrayBuffer> | Int8Array<ArrayBuffer> | Uint32
 }
 
 export function createWorldMeshBuilder(): MeshBuilder {
-  const pos = new Heap(new Float32Array(3072)), nor = new Heap(new Float32Array(3072)), col = new Heap(new Float32Array(3072)), fx = new Heap(new Float32Array(3072)), tex = new Heap(new Float32Array(3072)), texN = new Heap(new Int8Array(4096)), idx = new Heap(new Uint32Array(6144));
+  const pos = new Heap(new Float32Array(3072)), nor = new Heap(new Float32Array(3072)), col = new Heap(new Float32Array(3072)), fx = new Heap(new Float32Array(3072)), tex = new Heap(new Float32Array(3072)), texN = new Heap(new Int8Array(4096)), idx = new Heap(new Uint32Array(6144)), edge = new Heap(new Int16Array(4096)), solid = new Heap(new Int8Array(1024));
   let parts = 0;
   const seen: { -readonly [K in keyof Facet]: Facet[K] } = { g: 0, x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 0 };
 
@@ -179,14 +198,39 @@ export function createWorldMeshBuilder(): MeshBuilder {
     for (let i = 0; i < verts; i++) { start[i + 1]! += start[i]!; fill[i] = start[i]!; }
     for (let q = 0; q < f.length; q++) { const l = facetOf[(q / 3) | 0]!; if (l >= 0) meets[fill[f[q]!]!++] = l; }
 
+    // ── Painted look: a flat four-cornered face that ends in hard corners on all sides knows how far it is to its own edges, so that the
+    // shader can round them off and let them catch the light. Faces with a real bevel do without: there the light finds the bevel itself. ──
+    const painted = PAINTED && !cards && !paint.flatUp, rimmed = painted && surf !== 'none';
+    if (rimmed) {
+      if (two.length < facets * 2) { two = room(facets * 2, two); half = new Float32Array(two.length); }
+      two.fill(-1, 0, facets * 2); half.fill(0, 0, facets * 2);
+      for (let q = 0; q < tris; q++) { const l = facetOf[q]!; if (l >= 0 && count[l] === 2) two[two[l * 2]! < 0 ? l * 2 : l * 2 + 1] = q * 3; }
+      for (let l = 0; l < facets; l++) {
+        if (count[l] !== 2 || !ringOf(f, two[l * 2]!, two[l * 2 + 1]!)) continue;
+        const e = l * ROW, fold = F[e + FOLD]!;
+        let bent = false;
+        for (let c = 0; c < 4 && !bent; c++) for (let i = start[ring[c]!]!, end = start[ring[c]! + 1]!; i < end; i++) { const m = meets[i]! * ROW; if (m !== e && F[m]! * F[e]! + F[m + 1]! * F[e + 1]! + F[m + 2]! * F[e + 2]! >= fold) { bent = true; break; } }
+        if (bent) continue;
+        const side = (i: number, j: number): number => Math.hypot(p[ring[i]! * 3]! - p[ring[j]! * 3]!, p[ring[i]! * 3 + 1]! - p[ring[j]! * 3 + 1]!, p[ring[i]! * 3 + 2]! - p[ring[j]! * 3 + 2]!);
+        half[l * 2] = (side(0, 1) + side(2, 3)) / 4; half[l * 2 + 1] = (side(1, 2) + side(3, 0)) / 4;
+      }
+    }
+    // … and each piece is a shade lighter at its upper end.
+    const high = (i: number): number => (turn ? turn[3]! * p[i * 3]! + turn[4]! * p[i * 3 + 1]! + turn[5]! * p[i * 3 + 2]! : p[i * 3 + 1]!);
+    if (painted) {
+      if (reach.length < verts * 2) reach = new Float32Array(verts * 4);
+      for (let i = 0; i < verts; i++) { reach[i * 2] = Infinity; reach[i * 2 + 1] = -Infinity; }
+      for (let i = 0; i < verts; i++) { const r = root[i]! * 2, h = high(i); if (h < reach[r]!) reach[r] = h; if (h > reach[r + 1]!) reach[r + 1] = h; }
+    }
+
     let mid: V3 | null = null;
     if (paint.round === true) { let x = 0, y = 0, z = 0; for (let i = 0; i < p.length; i += 3) { x += p[i]!; y += p[i + 1]!; z += p[i + 2]!; } mid = [x / verts, y / verts, z / verts]; } else if (paint.round) mid = paint.round;
 
     // ── Corners. Vertices already made from this one are shared where they came out the same: a chain per vertex, newest first. ──
     const base = pos.n / 3, most3 = f.length, link: number[] = [], linkFrame: number[] = [];
-    pos.need(most3 * 3); nor.need(most3 * 3); col.need(most3 * 3); fx.need(most3 * 3); tex.need(most3 * 3); texN.need(most3 * 4); idx.need(most3);
+    pos.need(most3 * 3); nor.need(most3 * 3); col.need(most3 * 3); fx.need(most3 * 3); tex.need(most3 * 3); texN.need(most3 * 4); idx.need(most3); if (PAINTED) { edge.need(most3 * 4); solid.need(most3); }
     made.fill(-1, 0, verts); last.fill(-1, 0, verts);
-    const P = pos.a, N = nor.a, C = col.a, E = fx.a, T = tex.a, W = texN.a, I = idx.a;
+    const P = pos.a, N = nor.a, C = col.a, E = fx.a, T = tex.a, W = texN.a, I = idx.a, D = edge.a, S = solid.a;
     let to = base;
     for (let q = 0; q < f.length; q++) {
       const li = facetOf[(q / 3) | 0]!;
@@ -215,8 +259,18 @@ export function createWorldMeshBuilder(): MeshBuilder {
         if (turn) { P[i] = turn[0]! * sx + turn[1]! * sy + turn[2]! * sz + o[0]; P[i + 1] = turn[3]! * sx + turn[4]! * sy + turn[5]! * sz + o[1]; P[i + 2] = turn[6]! * sx + turn[7]! * sy + turn[8]! * sz + o[2]; } else { P[i] = sx + o[0]; P[i + 1] = sy + o[1]; P[i + 2] = sz + o[2]; }
         N[i] = nx; N[i + 1] = ny; N[i + 2] = nz;
         let m = 1 / sum;
-        if (paint.fade) { const [y0, y1, k] = paint.fade; m *= k + (1 - k) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))); }
+        if (paint.fade) { const [y0, y1, deep] = paint.fade, k = PAINTED && !cards && deep < 1 ? 0.45 + 0.55 * deep : deep; m *= k + (1 - k) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))); }
+        if (painted && lit < 0.3) { const e = root[vi]! * 2, y0 = reach[e]!, y1 = reach[e + 1]!; if (y1 - y0 > 0.02) m *= 0.95 + 0.09 * ((high(vi) - y0) / (y1 - y0)); }
         C[i] = r * m; C[i + 1] = gr * m; C[i + 2] = b * m;
+        if (PAINTED) {
+          const j = out * 4;
+          D[j] = D[j + 1] = D[j + 2] = D[j + 3] = 0;
+          if (rimmed && half[li * 2]! > 0) {
+            ringOf(f, two[li * 2]!, two[li * 2 + 1]!);
+            for (let c = 0; c < 4; c++) if (ring[c] === vi) { D[j] = ACROSS[c]! * 1000; D[j + 1] = UP[c]! * 1000; D[j + 2] = Math.min(32000, Math.round(half[li * 2]! * k0 * 1000)); D[j + 3] = Math.min(32000, Math.round(half[li * 2 + 1]! * k0 * 1000)); break; }
+          }
+          S[out] = painted && !paint.sway && lit < 0.3 ? 1 : 0;
+        }
         E[i] = lit; E[i + 1] = paint.sway ? paint.sway(x, y, z) : paint.cast ?? 0; E[i + 2] = typeof paint.foot === 'function' ? paint.foot(x, y, z) : paint.foot ?? 1;
         const fr = layer > 0 ? frames[frame]! : null, j = out * 4;
         if (cards) { T[i] = cards[vi * 3]!; T[i + 1] = cards[vi * 3 + 1]!; T[i + 2] = cards[vi * 3 + 2]!; W[j] = petal ? petal[0]! : 0; W[j + 1] = petal ? petal[1]! : 127; W[j + 2] = petal ? petal[2]! : 0; W[j + 3] = petal ? BLOOM_LAYER : CARD_LAYER; } else if (!fr || lit >= 0.3) { T[i] = T[i + 1] = T[i + 2] = 0; W[j] = W[j + 1] = W[j + 2] = W[j + 3] = 0; } else {
@@ -228,7 +282,7 @@ export function createWorldMeshBuilder(): MeshBuilder {
       last[vi] = li; lastOut[vi] = out;
       I[idx.n++] = out;
     }
-    pos.n = nor.n = col.n = fx.n = tex.n = to * 3; texN.n = to * 4;
+    pos.n = nor.n = col.n = fx.n = tex.n = to * 3; texN.n = to * 4; if (PAINTED) { edge.n = to * 4; solid.n = to; }
   };
 
   return {
@@ -237,6 +291,13 @@ export function createWorldMeshBuilder(): MeshBuilder {
     add(poly, paint, at = [0, 0, 0]) { add(poly, paint, at, null); },
     build() {
       const geo = new THREE.BufferGeometry(), n = pos.n / 3;
+      if (PAINTED) {
+        // Whatever stands on the ground is darker and cooler where it stands: up to a man's height, or half its own.
+        const P = pos.a, C = col.a, S = solid.a;
+        let top = 0; for (let i = 0; i < n; i++) if (S[i] && P[i * 3 + 1]! > top) top = P[i * 3 + 1]!;
+        if (top > 0.7) { const up = Math.min(2.1, top * 0.55); for (let i = 0; i < n; i++) if (S[i]) { const t = Math.min(1, Math.max(0, (P[i * 3 + 1]! + 0.15) / up)), k = t * t * (3 - 2 * t); C[i * 3]! *= 0.74 + 0.26 * k; C[i * 3 + 1]! *= 0.75 + 0.25 * k; C[i * 3 + 2]! *= 0.82 + 0.18 * k; } }
+        geo.setAttribute('aEdge', new THREE.BufferAttribute(edge.cut(), 4));
+      }
       geo.setAttribute('position', new THREE.BufferAttribute(pos.cut(), 3));
       geo.setAttribute('normal', new THREE.BufferAttribute(nor.cut(), 3));
       geo.setAttribute('color', new THREE.BufferAttribute(col.cut(), 3));

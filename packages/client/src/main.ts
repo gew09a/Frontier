@@ -13,6 +13,7 @@ import { createCover, hasWebGL2, RELOAD, watchGraphics } from './game/cover.ts';
 import { createEntryScreen, rememberCharacter, type EntryScreen } from './game/entry.ts';
 import { createEntryScene, type Cast, type EntryScene } from './game/entryScene.ts';
 import { createGame, type Game } from './game/Game.ts';
+import { comingBack } from './game/looks.ts';
 import type { JoinRequest } from './game/Session.ts';
 import { readParams } from './game/params.ts';
 import { loadSettings } from './game/settings.ts';
@@ -118,7 +119,7 @@ const api = createAccountApi();
 const createFront = (ephemeral: boolean, zone: ZoneId): Front => (ephemeral ? createSandboxFront(zone) : createAccountFlow({
   root: uiRoot, api, store: createSessionStore(() => localStorage), cast,
   enter: (who, where) => enter({ ...who, scene: params.scene }, where),
-  abort: () => leave(),
+  abort: () => leave(), back: comingBack,
 }));
 
 /** Which kind of server is this? Everything after depends on it, so keep asking until it answers. */

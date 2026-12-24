@@ -3,6 +3,7 @@ import { mulberry32, type BiomeId, type ScatterKind } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { createMeshBuilder } from '../../materials/geo/index.ts';
 import { surfaceUniforms } from '../../materials/index.ts';
+import { PAINTED } from '../../materials/look.ts';
 import { SURFACE_GLSL } from '../../materials/surfaces.ts';
 import { HOME_FAR, wildEntry } from '../kit/biomes/index.ts';
 import { propGeometrySliced, stamp, type Prop } from '../kit/prop.ts';
@@ -66,6 +67,7 @@ in vec3 vN, vC, vTex, vP; in vec4 vTexN;
 layout( location = 0 ) out vec4 oColour;
 layout( location = 1 ) out vec4 oNormal;
 vec3 vViewPosition = vec3( 0.0 );
+${PAINTED ? 'uniform vec4 uPaint;' : ''}
 ${SURFACE_GLSL}
 void main() {
   vec3 c = vC;
