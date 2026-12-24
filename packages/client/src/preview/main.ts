@@ -17,6 +17,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=hall&at=nave|crossing|…                         a dungeon from inside; see hall-mode.ts
  *   ?mode=vale&at=town|farm|…, ?mode=valekit&list=inn:0   Briarvale; see vale-mode.ts
  *   ?mode=cells&cells=unit~anim~t~yaw~pitch~size;…  contact sheets and motion strips; see cells-mode.ts
+ *   ?mode=close&list=barrels:0~35~14~1.2;…        close-ups of models and people; see close-mode.ts
  *   ?mode=continent&at=hollowdown[&h=300]        the big land; see continent-mode.ts
  *   ?mode=wear&kind=mail, ?mode=wear&who=…        what players wear; see wear-mode.ts
  *   ?mode=wild&b=jungle, ?mode=wild&list=redwood:0   what grows on the continent; see wild-mode.ts
@@ -128,6 +129,9 @@ if (mode === 'unit') {
   (await import('./hall-mode.ts')).hallScene({ q, scene, camera, renderer });
 } else if (mode === 'cells') {
   (await import('./cells-mode.ts')).cellScene(q, renderer);
+  Object.assign(window, { __tiled: true });
+} else if (mode === 'close') {
+  (await import('./close-mode.ts')).closeScene(q, renderer);
   Object.assign(window, { __tiled: true });
 } else if (mode === 'vale' || mode === 'valekit') {
   const { valeKitScene, valeScene } = await import('./vale-mode.ts');

@@ -8,7 +8,7 @@ import { bramble, duckboard, dugPit, fallenOak, foldWall, hungFlock, queueRail, 
 import { boarded, handMark } from './marks.ts';
 import { FOOTPRINTS, isGrowth, mulberry32, type ScatterKind, type Structure, type StructureKind, type ValeStructureKind } from '@frontier/shared';
 import { PAL } from './palette.ts';
-import { rock, shard, xf, type V3 } from '../../materials/geo/index.ts';
+import { finely, rock, shard, xf, type V3 } from '../../materials/geo/index.ts';
 import type { Detail } from './carpentry.ts';
 import { campfire, campTent, chapel, cottage, field, guildhall, longhouse, market, smithy, statue, storehouse, townhouse, waystone, well, windmill } from './settlement.ts';
 import { grandSpire, keep, palisade, palisadeGate, roundTower, stoneGate, stoneWall, townBanner, watchtower } from './fortress.ts';
@@ -47,7 +47,7 @@ export interface Plume { at: V3; size: number; soot: number; /** Column height f
 export interface KitEntry {
   /** How many looks the seed picks from. */
   variants: number;
-  build(variant: number, detail: Detail): Prop;
+  build(variant: number, detail: Detail, /** Plain shapes even close by: for what is going to be cut to pieces. */ plain?: boolean): Prop;
   plume?: (variant: number) => Plume | null;
 }
 
@@ -144,7 +144,9 @@ const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
   obsidian: many(3, (v, d) => (d ? [part(shard(mulberry32(v + 5), 3.3, 0.6, 4, 0.12), { c: PAL.obsidian, v: 0.1, top: 0.3 })] : shards(3.2, 70 + v * 9, 5, v !== 1))),
 };
 
-export const KIT: Readonly<Record<KitId, KitEntry>> = { ...BASE, ...cityKit(BASE) };
+/** What is seen close by is built finely; its silhouette is not. */
+const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => finely(d === 0 && !plain ? 'near' : 'plain', () => e.build(v, d)) }])) as unknown as Record<KitId, KitEntry>;
+export const KIT: Readonly<Record<KitId, KitEntry>> = twice({ ...BASE, ...cityKit(BASE) });
 
 /** Kinds that never stand on the old frontier. */
 const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), ...(Object.keys(OPEN_KIT) as KitId[]), ...(Object.keys(PACK_KIT) as KitId[]), 'fresh_grave', 'shields', 'drowned_nave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', ...(Object.keys(DRESS_KIT) as KitId[]), ...(Object.keys(PLACE_KIT) as KitId[]), ...(Object.keys(HOST_KIT) as KitId[]), ...(Object.keys(FIND_KIT) as KitId[])]);

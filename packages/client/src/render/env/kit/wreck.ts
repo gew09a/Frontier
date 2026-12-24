@@ -80,7 +80,7 @@ function press(a: Poly, H: Surface, cloth: boolean, step: number): { stand: Poly
   const floor = new Float32Array(nv).fill(Infinity);
   for (let i = 0; i < nv; i++) { const r = find(i); floor[r] = Math.min(floor[r]!, a.p[i * 3 + 1]!); }
 
-  const stand: Poly = { p: a.p.slice(), f: [], g: [] }, cap: Poly = { p: [], f: [], g: [] };
+  const ids = a.h ?? a.g, stand: Poly = { p: a.p.slice(), f: [], g: [], h: [], crease: a.crease }, cap: Poly = { p: [], f: [], g: [] };
   let next = 1e5;
   const over = (x: number, y: number, z: number) => y > H(x, z) + 0.015;
   const cut = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, cx: number, cy: number, cz: number, base: number, depth: number): void => {
@@ -105,13 +105,13 @@ function press(a: Poly, H: Surface, cloth: boolean, step: number): { stand: Poly
     const up = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
     if (all && up <= 1e-5) return;
     const out = all ? cap : stand, i = out.p.length / 3;
-    out.p.push(ax, ya, az, bx, yb, bz, cx, yc, cz); out.f.push(i, i + 1, i + 2); out.g.push(next++);
+    out.p.push(ax, ya, az, bx, yb, bz, cx, yc, cz); out.f.push(i, i + 1, i + 2); out.g.push(next); out.h?.push(next); next++;
   };
   for (let t = 0; t < a.f.length; t += 3) {
     const [i, j, k] = [a.f[t]!, a.f[t + 1]!, a.f[t + 2]!], P = a.p;
     const v = [P[i * 3]!, P[i * 3 + 1]!, P[i * 3 + 2]!, P[j * 3]!, P[j * 3 + 1]!, P[j * 3 + 2]!, P[k * 3]!, P[k * 3 + 1]!, P[k * 3 + 2]!] as const;
     const hit = over(v[0], v[1], v[2]) || over(v[3], v[4], v[5]) || over(v[6], v[7], v[8]) || over((v[0] + v[3]) / 2, (v[1] + v[4]) / 2, (v[2] + v[5]) / 2) || over((v[3] + v[6]) / 2, (v[4] + v[7]) / 2, (v[5] + v[8]) / 2) || over((v[6] + v[0]) / 2, (v[7] + v[1]) / 2, (v[8] + v[2]) / 2) || over((v[0] + v[3] + v[6]) / 3, (v[1] + v[4] + v[7]) / 3, (v[2] + v[5] + v[8]) / 3);
-    if (!hit) { stand.f.push(i, j, k); stand.g.push(a.g[t / 3]!); continue; }
+    if (!hit) { stand.f.push(i, j, k); stand.g.push(a.g[t / 3]!); stand.h!.push(ids[t / 3]!); continue; }
     cut(...v, floor[find(i)]!, 6);
   }
   return { stand, cap };
@@ -227,5 +227,5 @@ export function* wreckSlices(prop: Prop, name: string, level: Harm, seed: number
 function torn(a: Poly, seed: number, level: Harm, h: number): Poly {
   const p = a.p.slice(), cut = h * [0, 0.5, 0.6, 0.72][level]!;
   for (let i = 0; i < p.length; i += 3) p[i + 1] = Math.max(p[i + 1]!, cut + (noise2(p[i]! * 5 + seed, seed) - 0.5) * h * 0.26);
-  return { p, f: a.f.slice(), g: a.g.slice() };
+  return { ...a, p };
 }

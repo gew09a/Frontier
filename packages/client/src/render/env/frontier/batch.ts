@@ -39,7 +39,7 @@ const wrecks = new Map<string, Model>();
 /** Builds one in steps of well under a millisecond or two. */
 function* wreckSteps(key: string, harm: Harm): Generator<undefined, Model> {
   const [id, v] = key.split(':') as [KitId, string], e = KIT[id], seed = Number(v) + 3;
-  const whole = e.build(Number(v), 0);
+  const whole = e.build(Number(v), 0, true);
   yield;
   const near = yield* wreckSlices(whole, id, harm, seed, 0), plain = e.build(Number(v), 1);
   yield;

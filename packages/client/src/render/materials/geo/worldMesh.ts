@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { tone } from '../palette.ts';
 import { BLOOM_LAYER, CARD_LAYER, COURSED, GRAINED, surfaceId, surfaceOfPaint, type Surface } from '../surfaces.ts';
 import type { Facet, MeshBuilder, Paint } from './mesh.ts';
-import { rotate, type Poly, type V3, type Xform } from './poly.ts';
+import { turning, type Poly, type V3, type Xform } from './poly.ts';
 
 /**
  * The mesh builder for everything that is not a character. Facets that meet at a shallow angle are
@@ -13,6 +13,8 @@ import { rotate, type Poly, type V3, type Xform } from './poly.ts';
 
 /** Facets closer than this are one surface, unless paint or shape say otherwise. Degrees. */
 const CREASE = 50;
+const folds = new Map<number, number>();
+const foldOf = (deg: number): number => { let c = folds.get(deg); if (c === undefined) folds.set(deg, (c = deg <= 0 ? 2 : Math.cos((deg * Math.PI) / 180) - 1e-6)); return c; };
 
 const hash = (n: number): number => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 type Frame = readonly [x: V3, y: V3, z: V3, off: V3];
@@ -21,29 +23,37 @@ const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[
 const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const unit = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
+// ── Room to work in, kept from one part to the next: a town has fifty thousand of them ──
+type Ints = Int32Array<ArrayBuffer>;
+const room = (n: number, was: Ints): Ints => (was.length >= n ? was : new Int32Array(Math.max(n, was.length * 2)));
+let root = new Int32Array(4096), start = new Int32Array(4097), fill = new Int32Array(4096), meets = new Int32Array(16384), facetOf = new Int32Array(8192), known = new Int32Array(8192), made = new Int32Array(4096), last = new Int32Array(4096), lastOut = new Int32Array(4096), framed = new Int32Array(4096);
+/** Per facet: normal, middle, area, colour, light, fold. */
+let F = new Float64Array(12 * 4096);
+const NX = 0, NY = 1, NZ = 2, X = 3, Y = 4, Z = 5, AREA = 6, R = 7, G = 8, B = 9, GLOW = 10, FOLD = 11, ROW = 12;
+let paintOf = new Int32Array(4096), pieceOf = new Int32Array(4096), frameOf = new Int32Array(4096), count = new Int32Array(4096);
+
 /** Which vertices hang together: every log of a pile, every slat of a fence. */
-function pieces(poly: Poly): Int32Array {
-  const root = new Int32Array(poly.p.length / 3).map((_, i) => i);
-  const find = (i: number): number => { while (root[i] !== i) { root[i] = root[root[i]!]!; i = root[i]!; } return i; };
-  for (let t = 0; t < poly.f.length; t += 3) { const a = find(poly.f[t]!); root[find(poly.f[t + 1]!)] = a; root[find(poly.f[t + 2]!)] = a; }
-  for (let i = 0; i < root.length; i++) root[i] = find(i);
-  return root;
+function pieces(poly: Poly, n: number): void {
+  const find = (i: number): number => { while (root[i] !== i) { root[i] = root[root[i]!]!; i = root[i]!; } return i; }, f = poly.f;
+  for (let i = 0; i < n; i++) root[i] = i;
+  for (let t = 0; t < f.length; t += 3) { const a = find(f[t]!); root[find(f[t + 1]!)] = a; root[find(f[t + 2]!)] = a; }
+  for (let i = 0; i < n; i++) root[i] = find(i);
 }
 
 /** The axes of a piece: y along its longest side, x along the next. Things about as long as they are wide stand upright. */
-function grainAxes(p: readonly number[], of: Int32Array, piece: number): readonly [V3, V3, V3] {
-  let n = 0, cx = 0, cy = 0, cz = 0;
-  for (let i = 0; i < of.length; i++) if (of[i] === piece) { n++; cx += p[i * 3]!; cy += p[i * 3 + 1]!; cz += p[i * 3 + 2]!; }
+function grainAxes(p: readonly number[], mine: Int32Array, from: number, to: number): readonly [V3, V3, V3] {
+  let cx = 0, cy = 0, cz = 0; const n = to - from;
   if (n < 4) return UPRIGHT;
+  for (let q = from; q < to; q++) { const i = mine[q]! * 3; cx += p[i]!; cy += p[i + 1]!; cz += p[i + 2]!; }
   cx /= n; cy /= n; cz /= n;
   let xx = 0, xy = 0, xz = 0, yy = 0, yz = 0, zz = 0;
-  for (let i = 0; i < of.length; i++) if (of[i] === piece) { const x = p[i * 3]! - cx, y = p[i * 3 + 1]! - cy, z = p[i * 3 + 2]! - cz; xx += x * x; xy += x * y; xz += x * z; yy += y * y; yz += y * z; zz += z * z; }
+  for (let q = from; q < to; q++) { const i = mine[q]! * 3, x = p[i]! - cx, y = p[i + 1]! - cy, z = p[i + 2]! - cz; xx += x * x; xy += x * y; xz += x * z; yy += y * y; yz += y * z; zz += z * z; }
   const turn = (v: V3): V3 => [xx * v[0] + xy * v[1] + xz * v[2], xy * v[0] + yy * v[1] + yz * v[2], xz * v[0] + yz * v[1] + zz * v[2]];
   let y: V3 = unit([xx + 0.01, yy + 0.02, zz + 0.015]);
   for (let i = 0; i < 14; i++) y = unit(turn(y));
   const long = dot(turn(y), y);
   let x: V3 = unit(cross(y, Math.abs(y[1]) > 0.8 ? [0, 0, 1] : [0, 1, 0]));
-  for (let i = 0; i < 10; i++) { const v = turn(x), k = dot(v, y), w: V3 = [v[0] - k * y[0], v[1] - k * y[1], v[2] - k * y[2]]; if (Math.hypot(...w) < 1e-9) break; x = unit(w); }
+  for (let i = 0; i < 10; i++) { const v = turn(x), k = dot(v, y), w: V3 = [v[0] - k * y[0], v[1] - k * y[1], v[2] - k * y[2]]; if (Math.hypot(w[0], w[1], w[2]) < 1e-9) break; x = unit(w); }
   if (dot(turn(x), x) * 1.7 > long) return UPRIGHT;
   return [x, y, cross(x, y)];
 }
@@ -55,136 +65,185 @@ function courseAxes(n: V3): readonly [V3, V3, V3] {
   return [cross(y, n), y, n];
 }
 
-interface Lit extends Facet { id: number; area: number; r: number; gr: number; b: number; glow: number; frame: number }
+/** A paint as numbers: hue, saturation, lightness, and what it is made of. */
+const tins = new Map<string, readonly [number, number, number, Surface, number, number, number]>();
+const pot = new THREE.Color(), hsl = { h: 0, s: 0, l: 0 };
+function tin(hex: string): readonly [number, number, number, Surface, number, number, number] {
+  let t = tins.get(hex);
+  if (!t) { pot.copy(tone(hex)); pot.getHSL(hsl); t = [hsl.h, hsl.s, hsl.l, surfaceOfPaint(hex), pot.r, pot.g, pot.b]; tins.set(hex, t); }
+  return t;
+}
+const rgb = [0, 0, 0];
+const shade = (p: number, q: number, t: number): number => { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * 6 * (2 / 3 - t) : p; };
+/** As THREE.Color does it, without the object. */
+function mixed(h: number, s: number, l: number): void {
+  h -= Math.floor(h); s = s < 0 ? 0 : s > 1 ? 1 : s; l = l < 0 ? 0 : l > 1 ? 1 : l;
+  if (s === 0) { rgb[0] = rgb[1] = rgb[2] = l; return; }
+  const q = l <= 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  rgb[0] = shade(p, q, h + 1 / 3); rgb[1] = shade(p, q, h); rgb[2] = shade(p, q, h - 1 / 3);
+}
+
+/** Numbers that go to the card, growing as they come. */
+class Heap<T extends Float32Array<ArrayBuffer> | Int8Array<ArrayBuffer> | Uint32Array<ArrayBuffer>> {
+  n = 0;
+  constructor(public a: T) {}
+  need(more: number): void { if (this.n + more <= this.a.length) return; const b = new (this.a.constructor as new (n: number) => T)(Math.max(this.a.length * 2, this.n + more)); b.set(this.a); this.a = b; }
+  cut(): T { return this.a.slice(0, this.n) as T; }
+}
 
 export function createWorldMeshBuilder(): MeshBuilder {
-  const pos: number[] = [], nor: number[] = [], col: number[] = [], fx: number[] = [], tex: number[] = [], texN: number[] = [], idx: number[] = [];
+  const pos = new Heap(new Float32Array(3072)), nor = new Heap(new Float32Array(3072)), col = new Heap(new Float32Array(3072)), fx = new Heap(new Float32Array(3072)), tex = new Heap(new Float32Array(3072)), texN = new Heap(new Int8Array(4096)), idx = new Heap(new Uint32Array(6144));
   let parts = 0;
-  const c = new THREE.Color(), hsl = { h: 0, s: 0, l: 0 };
+  const seen: { -readonly [K in keyof Facet]: Facet[K] } = { g: 0, x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 0 };
 
   const add = (poly: Poly, paint: Paint, at: V3, t: Xform | null): void => {
-    const { p, f, g } = poly, seed = ++parts * 17.13, k0 = (t?.s as number | undefined) ?? 1, turn = t?.r, o = t?.p ?? at;
-    const crease = paint.crease ?? poly.crease ?? CREASE, fold = Math.cos((crease * Math.PI) / 180) - 1e-6;
-    const of = pieces(poly);
+    const { p, f, g } = poly, ids = poly.h ?? g, seed = ++parts * 17.13, k0 = (t?.s as number | undefined) ?? 1, turn = t?.r ? turning(t.r) : null, o = t?.p ?? at, verts = p.length / 3, tris = f.length / 3;
+    const flatly = paint.crease === 0 || (paint.crease === undefined && !poly.k && poly.crease === 0), one = foldOf(paint.crease ?? poly.crease ?? CREASE), each = paint.crease === undefined ? poly.k : undefined;
+    if (root.length < verts + 1) { root = room(verts + 1, root); start = room(verts + 1, start); fill = room(verts + 1, fill); made = room(verts + 1, made); last = room(verts + 1, last); lastOut = room(verts + 1, lastOut); framed = room(verts + 1, framed); }
+    facetOf = room(tris, facetOf); meets = room(f.length, meets);
+    if (paintOf.length < tris) { paintOf = room(tris, paintOf); pieceOf = room(tris, pieceOf); frameOf = room(tris, frameOf); count = room(tris, count); }
+    if (F.length < tris * ROW) F = new Float64Array(tris * ROW * 2);
+    pieces(poly, verts);
 
     // ── Facets: normal, middle, colour ──
-    const facets: Lit[] = [], byGroup = new Map<number, Lit>(), facetOf = new Int32Array(f.length / 3).fill(-1);
-    for (let q = 0; q < f.length; q += 3) {
-      const a = f[q]! * 3, b = f[q + 1]! * 3, d = f[q + 2]! * 3;
-      const ux = p[b]! - p[a]!, uy = p[b + 1]! - p[a + 1]!, uz = p[b + 2]! - p[a + 2]!, vx = p[d]! - p[a]!, vy = p[d + 1]! - p[a + 1]!, vz = p[d + 2]! - p[a + 2]!;
-      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-      if (Math.hypot(nx, ny, nz) < 1e-9) continue;
-      const id = g[q / 3]!;
-      let l = byGroup.get(id);
-      if (!l) { l = { g: id, id: facets.length, x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 0, area: 0, r: 0, gr: 0, b: 0, glow: 0, frame: 0 }; byGroup.set(id, l); facets.push(l); }
-      facetOf[q / 3] = l.id;
-      l.nx += nx; l.ny += ny; l.nz += nz; l.area++;
-      l.x += (p[a]! + p[b]! + p[d]!) / 3; l.y += (p[a + 1]! + p[b + 1]! + p[d + 1]!) / 3; l.z += (p[a + 2]! + p[b + 2]! + p[d + 2]!) / 3;
-    }
-    const votes = new Map<Surface, number>(), firstOf = new Map<number, number>();
-    for (let q = 0; q < f.length; q += 3) { const l = facetOf[q / 3]!; if (l >= 0 && !firstOf.has(l)) firstOf.set(l, of[f[q]!]!); }
-    for (const l of facets) {
-      const len = Math.hypot(l.nx, l.ny, l.nz) || 1, n = l.area;
-      l.nx /= len; l.ny /= len; l.nz /= len; l.x /= n; l.y /= n; l.z /= n; l.area = len / 2;
-      const hex = typeof paint.c === 'string' ? paint.c : paint.c(l);
-      c.copy(tone(hex));
-      l.glow = typeof paint.glow === 'function' ? paint.glow(l) : paint.glow ?? 0;
-      // A faint glow is still painted stone; only real lights are flat.
-      if (l.glow < 0.3) {
-        const v = paint.v ?? 0.05, top = paint.top ?? 0.13;
-        c.getHSL(hsl);
-        // Mostly from piece to piece: one board is darker than the next, not one corner of it.
-        const j = (hash(seed + firstOf.get(l.id)! * 1.37) - 0.5) * 1.5 + (hash(seed + l.g * 3.7) - 0.5) * 0.5;
-        c.setHSL(hsl.h + (hash(seed + l.g * 9.1) - 0.5) * v * 0.12 + (l.ny < 0 ? 0.012 : 0), Math.min(1, hsl.s * (1 + j * v)), Math.min(0.96, hsl.l * (1 + j * v * 1.6) * (1 + l.ny * top)));
-        if (!paint.surf) { const s = surfaceOfPaint(hex); votes.set(s, (votes.get(s) ?? 0) + l.area); }
+    let facets = 0, most = 0;
+    for (let q = 0; q < tris; q++) if (ids[q]! > most) most = ids[q]!;
+    const many = most > tris * 8 + 4096 ? new Map<number, number>() : null;
+    if (!many) { known = room(most + 1, known); known.fill(-1, 0, most + 1); }
+    for (let q = 0; q < tris; q++) {
+      const a = f[q * 3]! * 3, b = f[q * 3 + 1]! * 3, d = f[q * 3 + 2]! * 3, ax = p[a]!, ay = p[a + 1]!, az = p[a + 2]!, bx = p[b]!, by = p[b + 1]!, bz = p[b + 2]!, dx = p[d]!, dy = p[d + 1]!, dz = p[d + 2]!;
+      const ux = bx - ax, uy = by - ay, uz = bz - az, vx = dx - ax, vy = dy - ay, vz = dz - az, nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      if (nx * nx + ny * ny + nz * nz < 1e-18) { facetOf[q] = -1; continue; }
+      const id = ids[q]!;
+      let l = many ? many.get(id) ?? -1 : known[id]!;
+      if (l < 0) {
+        l = facets++; if (many) many.set(id, l); else known[id] = l;
+        F.fill(0, l * ROW, l * ROW + ROW); paintOf[l] = g[q]!; pieceOf[l] = root[a / 3]!; count[l] = 0;
+        F[l * ROW + FOLD] = each ? foldOf(each[q]!) : one;
       }
-      l.r = c.r; l.gr = c.g; l.b = c.b;
+      facetOf[q] = l; count[l]!++;
+      const e = l * ROW;
+      F[e + NX]! += nx; F[e + NY]! += ny; F[e + NZ]! += nz;
+      F[e + X]! += (ax + bx + dx) / 3; F[e + Y]! += (ay + by + dy) / 3; F[e + Z]! += (az + bz + dz) / 3;
     }
-    let surf: Surface = paint.surf ?? 'none', most = 0;
-    if (!paint.surf) for (const [s, a] of votes) if (a > most) { surf = s; most = a; }
+    const votes = new Map<Surface, number>(), v = paint.v ?? 0.05, top = paint.top ?? 0.13;
+    for (let l = 0; l < facets; l++) {
+      const e = l * ROW, len = Math.hypot(F[e]!, F[e + 1]!, F[e + 2]!) || 1, n = count[l]!, id = paintOf[l]!;
+      seen.g = id; seen.nx = F[e] = F[e]! / len; seen.ny = F[e + 1] = F[e + 1]! / len; seen.nz = F[e + 2] = F[e + 2]! / len; seen.x = F[e + 3] = F[e + 3]! / n; seen.y = F[e + 4] = F[e + 4]! / n; seen.z = F[e + 5] = F[e + 5]! / n; F[e + AREA] = len / 2;
+      const [h, s, li, made0, r0, g0, b0] = tin(typeof paint.c === 'string' ? paint.c : paint.c(seen)), glow = typeof paint.glow === 'function' ? paint.glow(seen) : paint.glow ?? 0;
+      F[e + GLOW] = glow;
+      // A faint glow is still painted stone; only real lights are flat.
+      if (glow < 0.3) {
+        // Mostly from piece to piece: one board is darker than the next, not one corner of it.
+        const j = (hash(seed + pieceOf[l]! * 1.37) - 0.5) * 1.5 + (hash(seed + id * 3.7) - 0.5) * 0.5;
+        mixed(h + (hash(seed + id * 9.1) - 0.5) * v * 0.12 + (seen.ny < 0 ? 0.012 : 0), Math.min(1, s * (1 + j * v)), Math.min(0.96, li * (1 + j * v * 1.6) * (1 + seen.ny * top)));
+        F[e + R] = rgb[0]!; F[e + G] = rgb[1]!; F[e + B] = rgb[2]!;
+        if (!paint.surf) votes.set(made0, (votes.get(made0) ?? 0) + len / 2);
+      } else { F[e + R] = r0; F[e + G] = g0; F[e + B] = b0; }
+    }
+    let surf: Surface = paint.surf ?? 'none', big = 0;
+    if (!paint.surf) for (const [s, a] of votes) if (a > big) { surf = s; big = a; }
 
     // ── Where each facet lies in its texture ──
-    const frames: Frame[] = [], frameOf = new Map<string, number>();
-    const frameFor = (l: Lit, piece: number): number => {
-      const key = COURSED.has(surf) ? `${Math.round(l.nx * 40)},${Math.round(l.ny * 40)},${Math.round(l.nz * 40)}` : GRAINED.has(surf) || surf === 'stone' ? `${piece}` : '';
-      let i = frameOf.get(key);
-      if (i !== undefined) return i;
-      const axes = COURSED.has(surf) ? courseAxes([l.nx, l.ny, l.nz]) : GRAINED.has(surf) ? grainAxes(p, of, piece) : UPRIGHT, r = seed + piece * 2.31;
-      const off: V3 = key === '' || COURSED.has(surf) ? [0, 0, 0] : [hash(r) * 7, hash(r + 1.7) * 7, hash(r + 3.1) * 7];
-      i = frames.push([...axes, off]) - 1;
-      frameOf.set(key, i);
-      return i;
-    };
-    const cards = poly.uv, bloom = paint.bloom ? tone(paint.bloom) : null, petal = bloom ? [bloom.r, bloom.g, bloom.b].map((k) => Math.max(1, Math.round(Math.sqrt(k) * 127))) : null;
-    if (surf !== 'none' && !cards) for (const l of facets) l.frame = frameFor(l, firstOf.get(l.id)!);
-    const layer = cards ? 0 : surfaceId(surf);
+    const cards = poly.uv, layer = cards ? 0 : surfaceId(surf), frames: Frame[] = [], coursed = COURSED.has(surf), grained = GRAINED.has(surf);
+    if (surf !== 'none' && !cards) {
+      const byWay = new Map<number, number>();
+      framed.fill(-1, 0, verts);
+      if (grained) {
+        // Every piece with its own vertices, one after the other.
+        start.fill(0, 0, verts + 1);
+        for (let i = 0; i < verts; i++) start[root[i]! + 1]!++;
+        for (let i = 0; i < verts; i++) { start[i + 1]! += start[i]!; fill[i] = start[i]!; }
+        meets = room(Math.max(verts, f.length), meets);
+        for (let i = 0; i < verts; i++) meets[fill[root[i]!]!++] = i;
+      }
+      for (let l = 0; l < facets; l++) {
+        const e = l * ROW, piece = pieceOf[l]!, r = seed + piece * 2.31;
+        let i: number;
+        if (coursed) {
+          const key = ((Math.round(F[e]! * 40) + 64) * 256 + Math.round(F[e + 1]! * 40) + 64) * 256 + Math.round(F[e + 2]! * 40) + 64;
+          i = byWay.get(key) ?? -1;
+          if (i < 0) { i = frames.push([...courseAxes([F[e]!, F[e + 1]!, F[e + 2]!]), [0, 0, 0]]) - 1; byWay.set(key, i); }
+        } else if (grained || surf === 'stone') {
+          i = framed[piece]!;
+          if (i < 0) { i = frames.push([...(grained ? grainAxes(p, meets, start[piece]!, start[piece + 1]!) : UPRIGHT), [hash(r) * 7, hash(r + 1.7) * 7, hash(r + 3.1) * 7]]) - 1; framed[piece] = i; }
+        } else { if (!frames.length) frames.push([...UPRIGHT, [0, 0, 0]]); i = 0; }
+        frameOf[l] = i;
+      }
+    } else frameOf.fill(0, 0, facets);
+    const bloom = paint.bloom ? tone(paint.bloom) : null, petal = bloom ? [bloom.r, bloom.g, bloom.b].map((k) => Math.max(1, Math.round(Math.sqrt(k) * 127))) : null;
 
     // ── Which facets meet at each vertex ──
-    const count = p.length / 3, start = new Int32Array(count + 1);
+    start.fill(0, 0, verts + 1);
     for (let q = 0; q < f.length; q++) if (facetOf[(q / 3) | 0]! >= 0) start[f[q]! + 1]!++;
-    for (let i = 0; i < count; i++) start[i + 1]! += start[i]!;
-    const meets = new Int32Array(start[count]!), fill = start.slice(0, count);
+    for (let i = 0; i < verts; i++) { start[i + 1]! += start[i]!; fill[i] = start[i]!; }
     for (let q = 0; q < f.length; q++) { const l = facetOf[(q / 3) | 0]!; if (l >= 0) meets[fill[f[q]!]!++] = l; }
 
     let mid: V3 | null = null;
-    if (paint.round === true) { let x = 0, y = 0, z = 0; for (let i = 0; i < p.length; i += 3) { x += p[i]!; y += p[i + 1]!; z += p[i + 2]!; } mid = [x / count, y / count, z / count]; } else if (paint.round) mid = paint.round;
+    if (paint.round === true) { let x = 0, y = 0, z = 0; for (let i = 0; i < p.length; i += 3) { x += p[i]!; y += p[i + 1]!; z += p[i + 2]!; } mid = [x / verts, y / verts, z / verts]; } else if (paint.round) mid = paint.round;
 
-    // ── Corners. Vertices already made from this one, to be shared where they came out the same. ──
-    const made: (number[] | undefined)[] = new Array<number[] | undefined>(count), madeFrame: number[] = [], base = pos.length / 3;
+    // ── Corners. Vertices already made from this one are shared where they came out the same: a chain per vertex, newest first. ──
+    const base = pos.n / 3, most3 = f.length, link: number[] = [], linkFrame: number[] = [];
+    pos.need(most3 * 3); nor.need(most3 * 3); col.need(most3 * 3); fx.need(most3 * 3); tex.need(most3 * 3); texN.need(most3 * 4); idx.need(most3);
+    made.fill(-1, 0, verts); last.fill(-1, 0, verts);
+    const P = pos.a, N = nor.a, C = col.a, E = fx.a, T = tex.a, W = texN.a, I = idx.a;
+    let to = base;
     for (let q = 0; q < f.length; q++) {
       const li = facetOf[(q / 3) | 0]!;
       if (li < 0) continue;
-      const l = facets[li]!, vi = f[q]!, x = p[vi * 3]!, y = p[vi * 3 + 1]!, z = p[vi * 3 + 2]!;
+      const vi = f[q]!;
+      if (last[vi] === li) { I[idx.n++] = lastOut[vi]!; continue; }
+      const e = li * ROW, lx = F[e]!, ly = F[e + 1]!, lz = F[e + 2]!, lit = F[e + GLOW]!, fold = F[e + FOLD]!;
       let nx = 0, ny = 0, nz = 0, r = 0, gr = 0, b = 0, sum = 0;
-      for (let i = start[vi]!; i < start[vi + 1]!; i++) {
-        const m = facets[meets[i]!]!;
-        if (m !== l && (crease === 0 || m.nx * l.nx + m.ny * l.ny + m.nz * l.nz < fold || (m.glow >= 0.3) !== (l.glow >= 0.3))) continue;
-        const w = m.area;
-        nx += m.nx * w; ny += m.ny * w; nz += m.nz * w; r += m.r * w; gr += m.gr * w; b += m.b * w; sum += w;
+      if (flatly) { nx = lx; ny = ly; nz = lz; r = F[e + R]!; gr = F[e + G]!; b = F[e + B]!; sum = 1; } else for (let i = start[vi]!, end = start[vi + 1]!; i < end; i++) {
+        const mi = meets[i]!, m = mi * ROW, mx = F[m]!, my = F[m + 1]!, mz = F[m + 2]!;
+        if (mi !== li && (mx * lx + my * ly + mz * lz < fold || (F[m + GLOW]! >= 0.3) !== (lit >= 0.3))) continue;
+        const w = F[m + AREA]!;
+        nx += mx * w; ny += my * w; nz += mz * w; r += F[m + R]! * w; gr += F[m + G]! * w; b += F[m + B]! * w; sum += w;
       }
-      const smooth = Math.hypot(nx, ny, nz) || 1;
+      const smooth = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1, x = p[vi * 3]!, y = p[vi * 3 + 1]!, z = p[vi * 3 + 2]!;
       nx /= smooth; ny /= smooth; nz /= smooth;
       const tx = nx, ty = ny, tz = nz;
       if (mid) { const d = Math.hypot(x - mid[0], y - mid[1], z - mid[2]) || 1; nx = (x - mid[0]) / d; ny = (y - mid[1]) / d; nz = (z - mid[2]) / d; }
-      if (paint.flatUp) { nx = 0; ny = 1; nz = 0; }
-      const n: readonly number[] = turn && !paint.flatUp ? rotate([nx, ny, nz], turn) : [nx, ny, nz];
-      let out = -1;
-      const others = (made[vi] ??= []);
-      for (const v of others) if (madeFrame[v - base] === l.frame && nor[v * 3]! * n[0]! + nor[v * 3 + 1]! * n[1]! + nor[v * 3 + 2]! * n[2]! > 0.9998 && fx[v * 3] === l.glow) { out = v; break; }
+      if (paint.flatUp) { nx = 0; ny = 1; nz = 0; } else if (turn) { const ax = nx, ay = ny, az = nz; nx = turn[0]! * ax + turn[1]! * ay + turn[2]! * az; ny = turn[3]! * ax + turn[4]! * ay + turn[5]! * az; nz = turn[6]! * ax + turn[7]! * ay + turn[8]! * az; }
+      const frame = frameOf[li]!;
+      let out = made[vi]!;
+      while (out >= 0 && !(linkFrame[out - base] === frame && N[out * 3]! * nx + N[out * 3 + 1]! * ny + N[out * 3 + 2]! * nz > 0.9998 && E[out * 3] === Math.fround(lit))) out = link[out - base]!;
       if (out < 0) {
-        out = pos.length / 3;
-        others.push(out); madeFrame.push(l.frame);
-        const w = turn ? rotate([x * k0, y * k0, z * k0], turn) : [x * k0, y * k0, z * k0];
-        pos.push(w[0]! + o[0], w[1]! + o[1], w[2]! + o[2]);
-        nor.push(n[0]!, n[1]!, n[2]!);
+        out = to++; link.push(made[vi]!); linkFrame.push(frame); made[vi] = out;
+        const sx = x * k0, sy = y * k0, sz = z * k0, i = out * 3;
+        if (turn) { P[i] = turn[0]! * sx + turn[1]! * sy + turn[2]! * sz + o[0]; P[i + 1] = turn[3]! * sx + turn[4]! * sy + turn[5]! * sz + o[1]; P[i + 2] = turn[6]! * sx + turn[7]! * sy + turn[8]! * sz + o[2]; } else { P[i] = sx + o[0]; P[i + 1] = sy + o[1]; P[i + 2] = sz + o[2]; }
+        N[i] = nx; N[i + 1] = ny; N[i + 2] = nz;
         let m = 1 / sum;
         if (paint.fade) { const [y0, y1, k] = paint.fade; m *= k + (1 - k) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))); }
-        col.push(r * m, gr * m, b * m);
-        fx.push(l.glow, paint.sway ? paint.sway(x, y, z) : paint.cast ?? 0, 1);
-        const fr = layer > 0 ? frames[l.frame]! : null;
-        if (cards) { tex.push(cards[vi * 3]!, cards[vi * 3 + 1]!, cards[vi * 3 + 2]!); if (petal) texN.push(petal[0]!, petal[1]!, petal[2]!, BLOOM_LAYER); else texN.push(0, 127, 0, CARD_LAYER); } else if (!fr || l.glow >= 0.3) { tex.push(0, 0, 0); texN.push(0, 0, 0, 0); } else {
-          const v: V3 = [x * k0, y * k0, z * k0], w3: V3 = [tx, ty, tz], off = fr[3];
-          tex.push(dot(v, fr[0]) + off[0], dot(v, fr[1]) + off[1], dot(v, fr[2]) + off[2]);
-          texN.push(Math.round(dot(w3, fr[0]) * 127), Math.round(dot(w3, fr[1]) * 127), Math.round(dot(w3, fr[2]) * 127), layer);
+        C[i] = r * m; C[i + 1] = gr * m; C[i + 2] = b * m;
+        E[i] = lit; E[i + 1] = paint.sway ? paint.sway(x, y, z) : paint.cast ?? 0; E[i + 2] = 1;
+        const fr = layer > 0 ? frames[frame]! : null, j = out * 4;
+        if (cards) { T[i] = cards[vi * 3]!; T[i + 1] = cards[vi * 3 + 1]!; T[i + 2] = cards[vi * 3 + 2]!; W[j] = petal ? petal[0]! : 0; W[j + 1] = petal ? petal[1]! : 127; W[j + 2] = petal ? petal[2]! : 0; W[j + 3] = petal ? BLOOM_LAYER : CARD_LAYER; } else if (!fr || lit >= 0.3) { T[i] = T[i + 1] = T[i + 2] = 0; W[j] = W[j + 1] = W[j + 2] = W[j + 3] = 0; } else {
+          const [a, c, d, off] = fr;
+          T[i] = sx * a[0] + sy * a[1] + sz * a[2] + off[0]; T[i + 1] = sx * c[0] + sy * c[1] + sz * c[2] + off[1]; T[i + 2] = sx * d[0] + sy * d[1] + sz * d[2] + off[2];
+          W[j] = Math.round((tx * a[0] + ty * a[1] + tz * a[2]) * 127); W[j + 1] = Math.round((tx * c[0] + ty * c[1] + tz * c[2]) * 127); W[j + 2] = Math.round((tx * d[0] + ty * d[1] + tz * d[2]) * 127); W[j + 3] = layer;
         }
       }
-      idx.push(out);
+      last[vi] = li; lastOut[vi] = out;
+      I[idx.n++] = out;
     }
+    pos.n = nor.n = col.n = fx.n = tex.n = to * 3; texN.n = to * 4;
   };
 
   return {
-    get triangles() { return idx.length / 3; },
+    get triangles() { return idx.n / 3; },
     place(poly, paint, t) { add(poly, paint, [0, 0, 0], t); },
     add(poly, paint, at = [0, 0, 0]) { add(poly, paint, at, null); },
     build() {
-      const geo = new THREE.BufferGeometry(), n = pos.length / 3;
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-      geo.setAttribute('aFx', new THREE.Float32BufferAttribute(fx, 3));
-      geo.setAttribute('aTex', new THREE.Float32BufferAttribute(tex, 3));
-      geo.setAttribute('aTexN', new THREE.Int8BufferAttribute(texN, 4));
-      geo.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
+      const geo = new THREE.BufferGeometry(), n = pos.n / 3;
+      geo.setAttribute('position', new THREE.BufferAttribute(pos.cut(), 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(nor.cut(), 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col.cut(), 3));
+      geo.setAttribute('aFx', new THREE.BufferAttribute(fx.cut(), 3));
+      geo.setAttribute('aTex', new THREE.BufferAttribute(tex.cut(), 3));
+      geo.setAttribute('aTexN', new THREE.BufferAttribute(texN.cut(), 4));
+      geo.setIndex(new THREE.BufferAttribute(n > 65535 ? idx.cut() : Uint16Array.from(idx.a.subarray(0, idx.n)), 1));
       geo.computeBoundingSphere();
       return geo;
     },

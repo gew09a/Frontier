@@ -124,7 +124,7 @@ export function windowAt(w: number, h: number, p: V3, yaw: number, d: Detail, sh
 
 /** Four walls round nothing, with a gap in the front to walk through. */
 export function hollow(w: number, dd: number, y0: number, y1: number, th: number, gap: readonly [x: number, w: number, h: number]): Poly {
-  const [x, g, top] = gap, z = dd / 2 - th / 2, l = x - g / 2, r = x + g / 2, wall = (cx: number, cz: number, ww: number, d2: number, a: number, b: number): Poly => xf(block(ww, b - a, d2, { y0: 0 }), { p: [cx, a, cz] });
+  const [x, g, top] = gap, z = dd / 2 - th / 2, l = x - g / 2, r = x + g / 2, wall = (cx: number, cz: number, ww: number, d2: number, a: number, b: number): Poly => xf(block(ww, b - a, d2, { y0: 0, bev: 0 }), { p: [cx, a, cz] });
   return join(wall(0, -z, w, th, y0, y1), wall(-w / 2 + th / 2, 0, th, dd - th * 2, y0, y1), wall(w / 2 - th / 2, 0, th, dd - th * 2, y0, y1), wall((-w / 2 + l) / 2, z, l + w / 2, th, y0, y1), wall((r + w / 2) / 2, z, w / 2 - r, th, y0, y1), ...(top < y1 && y0 < top ? [wall(x, z, g, th, top, y1)] : []));
 }
 /** A door that stands open: the frame, the step, and the leaf against the wall. */
