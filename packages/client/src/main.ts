@@ -9,7 +9,7 @@ import { createShell } from './game/account/shell.ts';
 import { createSessionStore } from './game/account/store.ts';
 import { createArrival } from './game/arrival.ts';
 import { createConnectionNotice } from './game/connectionNotice.ts';
-import { createCover, hasWebGL2, RELOAD, watchGraphics } from './game/cover.ts';
+import { adviseGraphics, createCover, hasWebGL2, RELOAD, watchGraphics } from './game/cover.ts';
 import { createEntryScreen, rememberCharacter, type EntryScreen } from './game/entry.ts';
 import { createEntryScene, type Cast, type EntryScene } from './game/entryScene.ts';
 import { createGame, type Game } from './game/Game.ts';
@@ -41,6 +41,7 @@ const game: Game = createGame({
     entered = true;
     arrival.end();
     travel.hide();
+    advice.hide();
     front?.entered();
     backdrop?.dispose(); backdrop = null; calling = null;
   },
@@ -64,6 +65,7 @@ setInterval(() => arrival.check(performance.now()), 1000);
 overlay = createDebugOverlay(uiRoot, installGameDebug(game));
 devBar = createDevBar(uiRoot, game);
 watchGraphics(uiRoot, game.renderer);
+const advice = adviseGraphics(uiRoot, game.renderer.software);
 
 function leave(): void {
   entered = false;

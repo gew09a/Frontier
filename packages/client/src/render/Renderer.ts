@@ -116,6 +116,8 @@ export interface Renderer {
   /** The graphics card has forgotten everything (driver reset, laptop switching cards). Nothing is drawn until it is back. */
   readonly lost: boolean;
   onLost: ((lost: boolean) => void) | null;
+  /** No graphics card: a program paints the picture on the processor, a few pictures a second at best. */
+  readonly software: boolean;
   /** The environment has already moved its sun, sky and shadow frustum for this frame. */
   render(frameMs: number): void;
   dispose(): void;
@@ -172,7 +174,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   };
 
   const self: Renderer = {
-    scene, camera, onLost: null,
+    scene, camera, onLost: null, software: backend.software,
     get lost() { return lost; },
     stats: backend.stats,
     get width() { return width; },
