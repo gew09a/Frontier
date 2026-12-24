@@ -29,7 +29,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('toll_bar', 4, 'Toll bars pulled down', 'long_hedges'), kill(['tollman', 'toll_archer'], 6, 'Tollmen sent home', 'long_hedges')], pay: { gear: ['hands', 'waist'] },
   },
   small_change: {
-    level: 8, name: 'What They Took for It', giver: 'dorrie', after: ['arrivals'],
+    level: 9, name: 'What They Took for It', giver: 'dorrie', after: ['tollgate'], minLevel: 8,
     text: 'When people had no pennies left, they took rings. Then boots. A woman came in here Tuesday in her stockings.\n\nIt\'s all in their chests, down by the fires. Bring me five of those.',
     calls: 'Iron on the corners! They put their feet up on them!',
     wait: 'Iron on the corners. They put their feet up on them.',
@@ -86,7 +86,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Pot of Reddle', 'Marking him', 'weak', ['tollman', 'toll_archer'], 5, 'Tollmen marked red', 'long_hedges')], pay: { gear: 'ring', goods: { swift: 2 } },
   },
   bridge_lesson: {
-    level: 9, name: 'How One Holds a Bridge', giver: 'brandt', classId: 'warrior', after: ['arrivals'],
+    level: 9, name: 'How One Holds a Bridge', giver: 'brandt', classId: 'warrior', after: ['tollgate'],
     text: 'You hold a bridge by being hit, and not going anywhere, and being hit again. The hitting back is for company.\n\nThe boars in the hedges will show you. Take eight.',
     calls: 'Knees! I can see your knees from here!',
     wait: 'Knees. I can see your knees from here.',
@@ -94,7 +94,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('hedge_boar', 8, 'Hedge boars stood up to', 'long_hedges')], pay: { gear: ['weapon', 'chest'], ilvl: 11 }, weight: 1.2,
   },
   quiet_lesson: {
-    level: 10, name: 'A Little Quiet', giver: 'imogen', classId: 'mage', after: ['arrivals'],
+    level: 10, name: 'A Little Quiet', giver: 'imogen', classId: 'mage', after: ['downriver'],
     text: 'A spell is a sentence. The croakers in the Osiers hum one, and something always interrupts them.\n\nBe that something. When one is nearly done, catch its last note in this bottle. Four would do.',
     calls: 'Cork it at once! I had one get out in the bedroom, and the cat has not been the same!',
     wait: 'Cork it at once. I had one get out in the bedroom, and the cat has not been the same.',
@@ -102,7 +102,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Empty Bottle', 'Catching the last note', 'weak', 'osier_croaker', 4, 'Croakers bottled', 'osiers')], pay: { gear: ['weapon', 'offhand'], ilvl: 12 }, weight: 1.2,
   },
   wind_lesson: {
-    level: 10, name: 'An Hour Before You Meet It', giver: 'tam', classId: 'ranger', after: ['arrivals'],
+    level: 10, name: 'An Hour Before You Meet It', giver: 'tam', classId: 'ranger', after: ['headcount'],
     text: 'Anybody can hit what they\'re looking at. I want you to go and be looked at.\n\nThe bank above the Millrace, the top of Gallows Rise, the old hurdle on the Sheepwalks.',
     calls: 'Don\'t shoot it! Tell me which way the wind was!',
     wait: 'If you didn\'t see anything, go back. There was something.',

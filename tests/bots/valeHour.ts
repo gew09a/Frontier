@@ -157,15 +157,21 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   const boss = (at: Spot, r = 24): boolean => [...zone.enemies.values()].some((e) => e.state !== 'dead' && e.def.rank !== 'normal' && p.level < e.level + 2 && dist(e.home, at) < r);
   const attackers = (): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.state === 'combat' && e.target === p.id && far(e) < 40).sort((x, y) => far(x) - far(y));
 
+  let story = (): string => '';
   function* fight(first: EnemyEntity | null): Step {
     let foe = first;
     const from = a.now, down = new Set<EnemyEntity>();
+    // For whoever asks afterwards how it came to this: how fit one went in, and who joined when.
+    const hp0 = Math.round((p.hp / p.stats.maxHp) * 100), met = new Map<EnemyEntity, number>(), potions = p.inv.goods.potion ?? 0; let most = 0;
+    story = () => `began at ${hp0}%, ${((a.now - from) / 1000).toFixed(0)} s, most at once ${most}, potions ${potions}: ${[...met].map(([e, at]) => `${e.def.name} ${e.level} after ${((at - from) / 1000).toFixed(0)} s ${e.state === 'dead' ? 'dead' : `${Math.round((100 * e.hp) / e.stats.maxHp)}%`}`).join(', ')}`;
     for (;;) {
       if (p.state === 'dead') { yield* die(); return; }
       if (foe && (foe.state === 'dead' || !zone.enemies.has(foe.id))) { down.add(foe); foe = null; }
-      const near = attackers();
+      const near = attackers(); most = Math.max(most, near.length); for (const e of near) if (!met.has(e)) met.set(e, a.now);
       if (!foe || (near.length > 0 && (foe.state !== 'combat' || far(foe) > REACH[classId] + 4))) foe = near.sort((x, y) => x.hp - y.hp)[0] ?? null;
       if (!foe) break;
+      // Whoever stands before one is hit first; nobody waits for the bowman while a sword is out.
+      if (far(foe) > REACH[classId]) { const close = near.filter((o) => far(o) <= REACH[classId] - 1).sort((x, y) => x.hp - y.hp)[0]; if (close) foe = close; }
       if (a.now - from > 60_000 && (a.now - from) % 20_000 < 50) log(`${clock(now())}  long fight with ${foe.def.name}: ${foe.state}, ${Math.round((foe.hp / foe.stats.maxHp) * 100)}% left, ${far(foe).toFixed(1)} m, targets ${foe.target === p.id ? 'me' : foe.target}, at ${foe.move.x.toFixed(0)},${foe.move.z.toFixed(0)}, me ${p.move.x.toFixed(0)},${p.move.z.toFixed(0)}, ${near.length} on me, hp ${Math.round((p.hp / p.stats.maxHp) * 100)}%`);
       if (a.now - from > 150_000) break;
       if (p.hp < p.stats.maxHp * 0.38 && (p.inv.goods.potion ?? 0) > 0 && a.now % 1000 < 50) s.do({ t: 'useGood', id: 'potion' });
@@ -203,7 +209,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     }
     s.halt();
   }
-  function* die(): Step { out.deaths++; { const by = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && far(e) < 14); log(`${clock(now())}  fell at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}, beside ${by.map((e) => `${e.def.id} ${e.level}${e.target === p.id ? '!' : ''}`).join(', ')}`); } news('event', 'died', false); s.halt(); yield* wait(6000, 'dead'); s.do({ t: 'respawn' }); yield* wait(1000, 'dead'); }
+  function* die(): Step { out.deaths++; log(`        ${story()}`); { const by = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && far(e) < 14); log(`${clock(now())}  fell at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}, beside ${by.map((e) => `${e.def.id} ${e.level}${e.target === p.id ? '!' : ''}`).join(', ')}`); } news('event', 'died', false); s.halt(); yield* wait(6000, 'dead'); s.do({ t: 'respawn' }); yield* wait(1000, 'dead'); }
   /** Whatever is better goes on; what the dead had on them is worth a look. */
   function* wear(): Step {
     for (const item of [...p.inv.bag]) if (compare(p.inv.gear, item, classId).verdict === 'better') { s.do({ t: 'equip', uid: item.uid }); yield* wait(1500, 'read'); if (Object.values(p.inv.gear).some((g) => g?.uid === item.uid)) news('gear', `${item.name} (${item.rarity} ${item.slot} ${item.ilvl})`, false); }
