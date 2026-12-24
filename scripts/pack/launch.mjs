@@ -8,7 +8,7 @@
 import { spawn } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { arch, cpus, homedir, release, totalmem, version } from 'node:os';
+import { arch, constants, cpus, homedir, release, setPriority, totalmem, version } from 'node:os';
 import { dirname, join } from 'node:path';
 import { startEmbedded, stopEmbedded } from '../embedded-postgres.mjs';
 import { freePortAfter, isFree, root, sleep } from '../run-lib.mjs';
@@ -102,6 +102,9 @@ async function main() {
     },
   });
   closeSync(out);
+  // Windows gives the picture of a browser more right to the processor than us. Where a browser paints without a graphics card it takes
+  // all of it, and the world stands still for seconds. The server needs little, but that little in time.
+  if (WINDOWS) try { setPriority(server.pid, constants.priority.PRIORITY_HIGH); } catch { /* then as it is */ }
   server.once('error', (err) => void trouble(err.message));
   server.once('exit', async (code) => {
     if (stopping) return;
