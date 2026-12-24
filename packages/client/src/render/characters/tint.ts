@@ -41,7 +41,7 @@ export function tinted(geo: THREE.BufferGeometry, hex: string, k: number): THREE
 }
 
 /** Darks are raised by this power of what they were, and colours keep that much more of themselves. */
-const LIFT = 0.74, RICHER = 1.12;
+const LIFT = 0.8, RICHER = 1.04;
 const airedOf = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 /**
  * A coat that was mixed on a grey table is mud in front of a wood. Whoever one has to find before he finds one wears it
