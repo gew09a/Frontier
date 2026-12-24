@@ -1,4 +1,4 @@
-import { Grid, seenFrom, toPiece, toRim, type Pt } from './shape.ts';
+import { Grid, offPiece, seenFrom, toRim, type Pt } from './shape.ts';
 import type { Market, Patch, Path, Street, Town, TownStage } from './types.ts';
 
 /**
@@ -15,7 +15,7 @@ const BOW = 4.6;
 /** Laid stones and trodden ground lie so much over the grass. */
 export const PATH_UP = 0.05;
 
-interface Piece { a: Pt; b: Pt; s: Street; /** Beyond this end there is nothing: the gate. */ stop?: 'a' | 'b' }
+interface Piece { a: Pt; b: Pt; s: Street; /** Beyond this line there is nothing: the gate. */ stop?: { x: number; z: number; ux: number; uz: number } }
 export interface Surface {
   /** Metres to the kerb, negative on the carriageway, with the corners rounded. Nine is far away. */
   kerb(x: number, z: number): number;
@@ -27,19 +27,20 @@ export interface Surface {
   lift(x: number, z: number): number;
   readonly market: Market | null; readonly reach: number; readonly x: number; readonly z: number;
 }
+const endOf = (s: Street, end: 0 | 1): NonNullable<Piece['stop']> => { const p = s.line.on(end ? s.line.length : 0), d = s.line.dir(end ? s.line.length : 0, 4), k = end ? 1 : -1; return { x: p.x, z: p.z, ux: d.ux * k, uz: d.uz * k }; };
 const smin = (a: number, b: number): number => { const h = Math.max(BOW - Math.abs(a - b), 0) / BOW; return Math.min(a, b) - h * h * BOW * 0.25; };
 
 export function surfaceOf(t: Pick<Town, 'streets' | 'market' | 'paths' | 'x' | 'z' | 'r'> & { input: { stage: TownStage } }): Surface {
   const { stage } = t.input, grid = new Grid<Piece>(8), paved = t.streets.filter((s) => madeOf(s.kind, stage) === 2), market = stage >= 5 ? t.market : null, paths = new Grid<{ a: Pt; b: Pt; p: Path }>(8);
-  for (const s of paved) for (let i = 1; i < s.line.points.length; i++) { const a = s.line.points[i - 1]!, b = s.line.points[i]!, r = s.half + s.pave + 5.5; const stop = i === 1 && s.out[0] ? 'a' as const : i === s.line.points.length - 1 && s.out[1] ? 'b' as const : undefined; grid.add({ a, b, s, ...(stop ? { stop } : {}) }, Math.min(a.x, b.x) - r, Math.min(a.z, b.z) - r, Math.max(a.x, b.x) + r, Math.max(a.z, b.z) + r); }
+  for (const s of paved) for (let i = 1; i < s.line.points.length; i++) { const a = s.line.points[i - 1]!, b = s.line.points[i]!, r = s.half + s.pave + 5.5; const stop = s.out[0] && s.line.at[i]! < 16 ? endOf(s, 0) : s.out[1] && s.line.length - s.line.at[i - 1]! < 16 ? endOf(s, 1) : undefined; grid.add({ a, b, s, ...(stop ? { stop } : {}) }, Math.min(a.x, b.x) - r, Math.min(a.z, b.z) - r, Math.max(a.x, b.x) + r, Math.max(a.z, b.z) + r); }
   for (const p of t.paths) if (p.laid) for (let i = 1; i < p.points.length; i++) { const a = p.points[i - 1]!, b = p.points[i]!; paths.add({ a, b, p }, Math.min(a.x, b.x) - 1, Math.min(a.z, b.z) - 1, Math.max(a.x, b.x) + 1, Math.max(a.z, b.z) + 1); }
-  const past = (q: Piece, p: Pt): boolean => { if (!q.stop) return false; const [o, i] = q.stop === 'a' ? [q.a, q.b] : [q.b, q.a]; return (p.x - o.x) * (o.x - i.x) + (p.z - o.z) * (o.z - i.z) > 0; };
+  const past = (q: Piece, x: number, z: number): boolean => { const o = q.stop; return o !== undefined && (x - o.x) * o.ux + (z - o.z) * o.uz > 0; };
   const kerb = (x: number, z: number): number => {
-    let e = 9, of: Street | null = null, f = 9; const p = { x, z };
-    for (const q of grid.at(x, z)) { if (past(q, p)) continue; const d = toPiece(p, q.a, q.b).d - q.s.half; if (q.s === of) e = Math.min(e, d); else if (d < e) { if (of) f = Math.min(f, e); e = d; of = q.s; } else f = Math.min(f, d); }
+    let e = 9, of: Street | null = null, f = 9; const l = grid.at(x, z);
+    for (let i = 0; i < l.length; i++) { const q = l[i]!; if (past(q, x, z)) continue; const d = offPiece(x, z, q.a, q.b) - q.s.half; if (q.s === of) e = Math.min(e, d); else if (d < e) { if (of) f = Math.min(f, e); e = d; of = q.s; } else f = Math.min(f, d); }
     return f < 9 ? smin(e, f) : e;
   };
-  const beside = (x: number, z: number): number => { let e = 9; const p = { x, z }; for (const q of grid.at(x, z)) if (!past(q, p)) e = Math.min(e, toPiece(p, q.a, q.b).d - q.s.half - q.s.pave); return e; };
+  const beside = (x: number, z: number): number => { let e = 9; const l = grid.at(x, z); for (let i = 0; i < l.length; i++) { const q = l[i]!; if (past(q, x, z)) continue; const d = offPiece(x, z, q.a, q.b) - q.s.half - q.s.pave; if (d < e) e = d; } return e; };
   const edge = (x: number, z: number): number => { const e = beside(x, z), p = { x, z }; return market ? Math.min(e, toRim(market.rim, p)) : e; };
   const reach = t.r + 12;
   return {
@@ -52,7 +53,7 @@ export function surfaceOf(t: Pick<Town, 'streets' | 'market' | 'paths' | 'x' | '
       // Up the kerb within a hand's breadth or two, so that nobody stumbles, and down again on the far side.
       if (o < 0 || e < KERB_W) return e < 0.14 ? GUTTER + (KERB - GUTTER) * Math.max(0, (e + 0.16) / 0.3) : KERB;
       if (o < 0.3) return KERB * (1 - o / 0.3);
-      for (const q of paths.at(x, z)) if (toPiece({ x, z }, q.a, q.b).d < q.p.half) return PATH_UP;
+      for (const q of paths.at(x, z)) if (offPiece(x, z, q.a, q.b) < q.p.half) return PATH_UP;
       return 0;
     },
   };

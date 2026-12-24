@@ -20,6 +20,11 @@ export function toPiece(p: Pt, a: Pt, b: Pt): { d: number; t: number } {
   const dx = b.x - a.x, dz = b.z - a.z, l = dx * dx + dz * dz, t = l > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l)) : 0;
   return { d: Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t), t };
 }
+/** The same without the "how far along", for whoever asks a hundred thousand times. */
+export function offPiece(x: number, z: number, a: Pt, b: Pt): number {
+  const dx = b.x - a.x, dz = b.z - a.z, l = dx * dx + dz * dz; let t = l > 0 ? ((x - a.x) * dx + (z - a.z) * dz) / l : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const ex = x - a.x - dx * t, ez = z - a.z - dz * t; return Math.sqrt(ex * ex + ez * ez);
+}
 export function within(rim: readonly Pt[], x: number, z: number): boolean {
   let hit = false;
   for (let i = 0, k = rim.length - 1; i < rim.length; k = i++) { const a = rim[i]!, b = rim[k]!; if (a.z > z !== b.z > z && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) hit = !hit; }
@@ -28,19 +33,22 @@ export function within(rim: readonly Pt[], x: number, z: number): boolean {
 /** Metres to the edge of a closed outline, negative inside. */
 export function toRim(rim: readonly Pt[], p: Pt): number {
   let d = Infinity;
-  for (let i = 0, k = rim.length - 1; i < rim.length; k = i++) d = Math.min(d, toPiece(p, rim[k]!, rim[i]!).d);
+  for (let i = 0, k = rim.length - 1; i < rim.length; k = i++) { const e = offPiece(p.x, p.z, rim[k]!, rim[i]!); if (e < d) d = e; }
   return within(rim, p.x, p.z) ? -d : d;
 }
 export const areaOf = (rim: readonly Pt[]): number => { let a = 0; for (let i = 0, k = rim.length - 1; i < rim.length; k = i++) a += rim[k]!.x * rim[i]!.z - rim[i]!.x * rim[k]!.z; return Math.abs(a) / 2; };
 
 /** Do two convex outlines come closer than `gap`? Separating axes. A negative gap lets neighbours share a fence. */
 export function clash(a: readonly Pt[], b: readonly Pt[], gap: number): boolean {
-  for (const [p, q] of [[a, b], [b, a]] as const) for (let i = 0; i < p.length; i++) {
-    const u = p[i]!, v = p[(i + 1) % p.length]!, l = far(u, v); if (l < 0.01) continue;
-    const nx = (v.z - u.z) / l, nz = -(v.x - u.x) / l; let lo = Infinity, hi = -Infinity, lo2 = Infinity, hi2 = -Infinity;
-    for (const o of p) { const d = o.x * nx + o.z * nz; lo = Math.min(lo, d); hi = Math.max(hi, d); }
-    for (const o of q) { const d = o.x * nx + o.z * nz; lo2 = Math.min(lo2, d); hi2 = Math.max(hi2, d); }
-    if (lo2 > hi + gap || lo > hi2 + gap) return false;
+  for (let turn = 0; turn < 2; turn++) {
+    const p = turn ? b : a, q = turn ? a : b;
+    for (let i = 0; i < p.length; i++) {
+      const u = p[i]!, v = p[(i + 1) % p.length]!, ex = v.x - u.x, ez = v.z - u.z, l = Math.sqrt(ex * ex + ez * ez); if (l < 0.01) continue;
+      const nx = ez / l, nz = -ex / l; let lo = Infinity, hi = -Infinity, lo2 = Infinity, hi2 = -Infinity;
+      for (let k = 0; k < p.length; k++) { const d = p[k]!.x * nx + p[k]!.z * nz; if (d < lo) lo = d; if (d > hi) hi = d; }
+      for (let k = 0; k < q.length; k++) { const d = q[k]!.x * nx + q[k]!.z * nz; if (d < lo2) lo2 = d; if (d > hi2) hi2 = d; }
+      if (lo2 > hi + gap || lo > hi2 + gap) return false;
+    }
   }
   return true;
 }
@@ -66,9 +74,9 @@ export class Line {
   dir(s: number, over = 3): { ux: number; uz: number } { const a = this.on(Math.max(0, s - over)), b = this.on(Math.min(this.length, s + over)), l = far(a, b) || 1; return { ux: (b.x - a.x) / l, uz: (b.z - a.z) / l }; }
   /** Where on it somebody is who stands at p, and how far off. */
   near(p: Pt): { s: number; d: number } {
-    let d = Infinity, s = 0;
-    for (let i = 1; i < this.points.length; i++) { const q = toPiece(p, this.points[i - 1]!, this.points[i]!); if (q.d < d) { d = q.d; s = this.at[i - 1]! + q.t * (this.at[i]! - this.at[i - 1]!); } }
-    return { s, d };
+    const { points, at } = this; let d = Infinity, k = 1;
+    for (let i = 1; i < points.length; i++) { const q = offPiece(p.x, p.z, points[i - 1]!, points[i]!); if (q < d) { d = q; k = i; } }
+    return points.length < 2 ? { s: 0, d: far(p, points[0]!) } : { s: at[k - 1]! + toPiece(p, points[k - 1]!, points[k]!).t * (at[k]! - at[k - 1]!), d };
   }
 }
 /** The same line with a point every `step` metres. */

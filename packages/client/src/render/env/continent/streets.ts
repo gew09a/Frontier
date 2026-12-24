@@ -172,11 +172,11 @@ export function createStreets(): StreetsView {
     object,
     look(at) { eye.copy(at); for (const t of all) if (t.made && far(t) > GONE_M) drop(t); },
     work(until) {
-      while (performance.now() < until) {
-        if (!job) { const t = all.filter((q) => !q.made && far(q) < NEAR_M).sort((a, b) => far(a) - far(b))[0]; if (!t) return false; job = { of: t, steps: build(townOf(t.hub)!, surfaceIn(t.hub)!) }; }
+      do {
+        if (!job) { if (!all.length) return false; const t = all.filter((q) => !q.made && far(q) < NEAR_M).sort((a, b) => far(a) - far(b))[0]; if (!t) return false; job = { of: t, steps: build(townOf(t.hub)!, surfaceIn(t.hub)!) }; }
         const q = job.steps.next(); if (!q.done) continue;
         for (const m of q.value.children) (m as THREE.Mesh).material = material; job.of.made = q.value; object.add(q.value); job = null;
-      }
+      } while (performance.now() < until);
       return true;
     },
     dispose() { for (const t of all) drop(t); material.dispose(); },

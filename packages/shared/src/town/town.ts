@@ -9,7 +9,7 @@ import { HOMES, cutPlots, isPlaced } from './plots.ts';
 import { Line, cornersOf, evenly, far, from, mix, toPiece, toRim, within, type Pt, type Rect } from './shape.ts';
 import { layWays, type Net } from './streets.ts';
 import { plant } from './trees.ts';
-import type { Door, Plot, Street, Town, TownInput, TownLand } from './types.ts';
+import type { Door, Market, Plot, Street, Town, TownInput, TownLand } from './types.ts';
 
 /**
  * How a town is made. Streets first, then the market place, then plots, then whatever stands on them, then the wall round all of
@@ -38,7 +38,7 @@ export function buildTown(o: TownInput, land: TownLand, look: { culture: Culture
   } else for (const s of here.filter((q) => q.kind === 'main')) for (const end of [0, 1] as const) if (s.out[end]) { const at = lastHouse(plots, s, end, o), p = s.line.on(at), d = s.line.dir(at), k = end ? 1 : -1; gates.push({ x: p.x, z: p.z, yaw: Math.atan2(d.ux * k, d.uz * k) }); }
   for (const q of gates) { g.keep(q.x, q.z, 4.5); const p = from(q, 4.8, 4.4); g.put('signpost', p.x, p.z, q.yaw, { large: true, seed: hashString(o.id) % 97 }); }
   outskirts(g, o, wanted, rim ?? hullOf(o, r), missing, luck('fields'));
-  fill(g, o, net, plots, rim, luck('green'));
+  fill(g, o, net, plots, rim, market, luck('green'));
   const shown = here.map((s) => trimmed(s, plots, rim, o));
   return { input: o, x: o.x, z: o.z, streets: shown, market, plots, structures: g.structures, small: g.small, trees: g.trees.map((t) => plant(look.culture, look.region, t)), paths: g.paths, patches: g.patches, doors: g.doors, gates, ...{ wake: spots.wake, stone: spots.stone }, chest: chestOf(g, spots), r, missing };
 }
@@ -105,12 +105,12 @@ function lamps(g: Ground, net: Net, here: readonly Street[], o: TownInput): void
 const inTown = (g: Ground, x: number, z: number, _o: TownInput): boolean => g.structures.some((s) => s.plot !== undefined && Math.abs(s.x - x) < 24 && Math.abs(s.z - z) < 24);
 
 /** What is left between plots, streets and wall belongs to nobody, and so it grows: trees where there is room, bushes where there is less. */
-function fill(g: Ground, o: TownInput, net: Net, plots: readonly Plot[], rim: readonly Pt[] | null, r: () => number): void {
+function fill(g: Ground, o: TownInput, net: Net, plots: readonly Plot[], rim: readonly Pt[] | null, market: Market | null, r: () => number): void {
   if (o.stage < 3) return;
   const inside = (p: Pt): boolean => (rim ? within(rim, p.x, p.z) && toRim(rim, p) < -2 : plots.some((q) => far(boxOfPlot(q), p) < 16)), size = plots.reduce((m, p) => Math.max(m, far(p, o) + p.d), 20) + 8, step = 4.6;
   for (let i = -Math.ceil(size / step); i <= size / step; i++) for (let k = -Math.ceil(size / step); k <= size / step; k++) {
     const p = { x: o.x + (i + (k % 2) * 0.5) * step + (r() - 0.5) * 1.8, z: o.z + k * step + (r() - 0.5) * 1.8 }, roll = r();
-    if (!inside(p) || net.edge(p) < 0.9 || plots.some((q) => Math.abs(q.x - p.x) < 34 && Math.abs(q.z - p.z) < 34 && within(q.quad, p.x, p.z)) || g.land.wet(p.x, p.z)) continue;
+    if (!inside(p) || net.edge(p) < 0.9 || (market && toRim(market.rim, p) < 1) || plots.some((q) => Math.abs(q.x - p.x) < 34 && Math.abs(q.z - p.z) < 34 && within(q.quad, p.x, p.z)) || g.land.wet(p.x, p.z)) continue;
     if (roll < 0.62 && g.room(p.x, p.z, 1.9)) { if (!g.tree(p.x, p.z, 'about', roll / 0.62, 1.4)) continue; } else if (g.room(p.x, p.z, 0.8)) g.put('garden_bush', p.x, p.z, roll * 40, { s: 0.8 + roll * 0.5, seed: Math.floor(roll * 1e6), gap: 0.05 });
   }
 }

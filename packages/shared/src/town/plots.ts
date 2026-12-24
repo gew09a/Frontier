@@ -43,10 +43,11 @@ export function cutPlots(o: TownInput, ways: Ways, rng: Rng): Cut {
   const spot = (s: Side, at: number, back: number): Pt => { const p = s.line.on(at), d = s.address === 'market' ? p : s.line.dir(at, 4), w = s.off + back; return { x: p.x + d.uz * s.turn * w, z: p.z - d.ux * s.turn * w }; };
   const quadAt = (s: Side, a: number, b: number, deep: number): Quad => { const [l, r] = s.turn === 1 ? [a, b] : [b, a]; return [spot(s, l, 0), spot(s, r, 0), spot(s, r, deep), spot(s, l, deep)]; };
   const clear = (s: Side, q: Quad): boolean => {
-    const n = Math.max(2, Math.ceil(far(q[0], q[1]) / 3)), m = Math.max(2, Math.ceil(far(q[1], q[2]) / 3));
-    for (let i = 0; i <= n; i++) for (let k = 0; k <= m; k++) {
-      const p = mix(mix(q[0], q[1], i / n), mix(q[3], q[2], i / n), k / m);
-      if (net.edge(p) < -0.12 || land.wet(p.x, p.z) || land.taken?.(p.x, p.z) || (market && toRim(market.rim, p) < -0.12)) return false;
+    const n = Math.max(2, Math.ceil(far(q[0], q[1]) / 3)), m = Math.max(2, Math.ceil(far(q[1], q[2]) / 3)), [a, b, c0, d] = q, p = { x: 0, z: 0 };
+    // The far edge first: that is where most of them fail.
+    for (let k = m; k >= 0; k--) for (let i = 0; i <= n; i++) {
+      const u = i / n, v = k / m, w00 = (1 - u) * (1 - v), w10 = u * (1 - v), w11 = u * v, w01 = (1 - u) * v; p.x = a.x * w00 + b.x * w10 + c0.x * w11 + d.x * w01; p.z = a.z * w00 + b.z * w10 + c0.z * w11 + d.z * w01;
+      if (net.edge(p) < -0.12 || (market && toRim(market.rim, p) < -0.12) || land.wet(p.x, p.z) || land.taken?.(p.x, p.z)) return false;
     }
     // Neither folded nor so askew that no house would stand on it.
     if (far(q[3], q[2]) < far(q[0], q[1]) * 0.5) return false;

@@ -63,7 +63,8 @@ function* pavedYards(hub: HubPlan): Iterable<Yard> {
 export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
   for (const p of plan.places.values()) {
     if (!p.hub) continue;
-    if (p.hub.town) { yield* pavedYards(p.hub); continue; }
+    // Towns out of the builder are worked out when somebody comes near: showRealm asks for theirs then.
+    if (p.hub.town) continue;
     const town = p.hub.r > 48;
     yield { ...p.hub.square, r: town ? 12 : 8, grade: town ? 0.7 : 0.34 };
     // Flagstones round what stands in the middle.
@@ -95,14 +96,14 @@ const TROD: Readonly<Partial<Record<StructureKind, number>>> = { garden: 2.5, gr
 
 /** Shows it until the returned function is called. */
 export function showRealm(): () => void {
-  const cells = new Map<number, { s: Structure; region: RegionId }[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [], marks = new Set<Structure>(), builder = new Set<Structure>();
+  const cells = new Map<number, { s: Structure; region: RegionId }[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [], marks = new Set<Structure>(), builder = new Set<Structure>(), towns: HubPlan[] = [];
   for (const { id: region } of BOOKS) {
     const p = planOf(region);
     if (!p) continue;
     for (const s of p.structures) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k), one = { s, region }; if (l) l.push(one); else cells.set(k, [one]); }
     // A mark stands in a town: whoever stands in the middle of a maze is somebody else.
     for (const q of p.places.values()) for (const s of q.hub?.structures ?? []) if (s.kind === 'statue') marks.add(s);
-    for (const q of p.places.values()) if (q.hub?.town) for (const s of q.hub.structures) builder.add(s);
+    for (const q of p.places.values()) if (q.hub?.town) { towns.push(q.hub); for (const s of q.hub.structures) builder.add(s); }
     yards.push(...yardsOf(p), ...wonderFloors(p));
     for (const s of p.spans.flatMap(piecesOfSpan)) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k), one = { s, region }; if (l) l.push(one); else cells.set(k, [one]); }
   }
@@ -116,6 +117,7 @@ export function showRealm(): () => void {
   const build = (cx: number, cz: number): readonly Built[] => {
     const own = cells.get(cellKey(cx, cz)) ?? [], town = townPieces(cx, cz); if (own.length + town.length === 0) return none;
     for (const s of town) { const r = TROD[s.kind]; if (!r || builtOver(s.x, s.z)) continue; structureFeed.trodden++; for (const u of s.kind === 'garden' ? [-1.4, 1.4] : [0]) yards.push({ x: s.x + Math.cos(s.yaw) * u, z: s.z - Math.sin(s.yaw) * u, r, grade: s.kind === 'statue' ? 1 : 0.34 }); }
+    for (let i = towns.length - 1; i >= 0; i--) { const h = towns[i]!; if (Math.hypot(h.square.x - (cx + 0.5) * CELL_M, h.square.z - (cz + 0.5) * CELL_M) > h.r + CELL_M) continue; yards.push(...pavedYards(h)); structureFeed.trodden++; towns.splice(i, 1); }
     const here = own[0]?.region ?? regionAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) ?? 'hollowdown';
     return [...own, ...town.map((s) => ({ s, region: here }))].flatMap(({ s, region }): Built[] => { const mark = marks.has(s) || (s.kind === 'statue' && town.includes(s)) ? MARKS[region] : undefined; if (mark) return [{ ...s, look: mark, lift: liftAt(s.x, s.z) }];
       const bit = bitOf(s.kind, s.seed), up = liftAt(s.x, s.z), style = styleOf(region);

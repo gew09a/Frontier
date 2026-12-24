@@ -1,5 +1,5 @@
 import type { Rng } from '../rng.ts';
-import { Grid, Line, evenly, far, mix, rounded, toPiece, toRim, turnOf, type Pt, type Quad } from './shape.ts';
+import { Grid, Line, evenly, far, mix, offPiece, rounded, toRim, turnOf, type Pt, type Quad } from './shape.ts';
 import type { Market, Street, StreetKind, TownInput, TownLand, TownStage } from './types.ts';
 
 /**
@@ -32,9 +32,9 @@ export class Net {
     return s;
   }
   /** Metres to where the nearest street ends, pavement and all: negative on it. More than nine is far enough. */
-  edge(p: Pt, but?: Street): number { let d = 9; for (const q of this.grid.at(p.x, p.z)) if (q.street !== but) d = Math.min(d, toPiece(p, q.a, q.b).d - q.street.half - q.street.pave); return d; }
+  edge(p: Pt, but?: Street): number { let d = 9; const l = this.grid.at(p.x, p.z); for (let i = 0; i < l.length; i++) { const q = l[i]!; if (q.street === but) continue; const e = offPiece(p.x, p.z, q.a, q.b) - q.street.half - q.street.pave; if (e < d) d = e; } return d; }
   /** The nearest carriageway: metres to its kerb, negative on it. */
-  kerb(p: Pt): { d: number; street: Street | null } { let d = 9, street: Street | null = null; for (const q of this.grid.at(p.x, p.z)) { const e = toPiece(p, q.a, q.b).d - q.street.half; if (e < d) { d = e; street = q.street; } } return { d, street }; }
+  kerb(p: Pt): { d: number; street: Street | null } { let d = 9, street: Street | null = null; for (const q of this.grid.at(p.x, p.z)) { const e = offPiece(p.x, p.z, q.a, q.b) - q.street.half; if (e < d) { d = e; street = q.street; } } return { d, street }; }
 }
 
 export interface Ways { net: Net; market: Market | null; /** The two or three that everybody comes in on. */ mains: readonly Street[] }
