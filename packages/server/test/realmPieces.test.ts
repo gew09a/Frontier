@@ -177,6 +177,8 @@ describe('over a real connection', () => {
       b.send({ t: 'dev', cmd: { k: 'god', on: true } });
       b.send({ t: 'dev', cmd: { k: 'event', name } });
       await b.waitFor(`somebody of the ${name}`, () => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length >= n, 40_000);
+      // What one is told is what one sees: a man up a post is up a post, not in it.
+      if (name === 'post') { const man = [...b.entities.values()].find((e) => e.n === 'A Man Up a Post'); expect(man?.h).toBeGreaterThan(1.5); }
       expect(b.closed).toBeNull();
       await b.close();
     } finally { await s.close(); }
