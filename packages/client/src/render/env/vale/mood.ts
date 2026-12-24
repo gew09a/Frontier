@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { nightAt, areaReach, galleryDistance, quarryDistance, valeGround, type AreaId } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
-import { PAINTED, worldUniforms } from '../../materials/index.ts';
+import { PAINTED, style, worldUniforms } from '../../materials/index.ts';
 import { dayClock } from '../continent/day.ts';
 import type { LightRig } from '../lights.ts';
 import { smoothstep } from '../noise.ts';
@@ -28,21 +28,12 @@ const OLDWOOD: Mood = { fog: '#c5d4bd', mid: '#a9cacb', zenith: '#5089ab', smoke
 const FIRS: Mood = { fog: '#b7cddb', mid: '#a0c2da', zenith: '#4a7fae', smoke: '#a5b7c6', cloud: '#fbfcfa', sun: '#fff0cc', sunI: 4.4, sky: '#b8d4ec', ground: '#858f6c', hemiI: 2.7, near: 34, far: 560, gloom: 0, lamps: 0.9, cover: 0.46 };
 const MOOR: Mood = { fog: '#dccfd2', mid: '#b8c4de', zenith: '#6a8cbc', smoke: '#b4acbe', cloud: '#ffeede', sun: '#ffdda6', sunI: 4.2, sky: '#cccfe8', ground: '#988470', hemiI: 2.35, near: 55, far: 900, gloom: 0, lamps: 0.8, cover: 0.48 };
 
-/**
- * Painted look: one clear warm sun and a cool sky, wherever one is; the places differ less by murk and more by colour. The ground
- * throws back more light, so shade is a colour and not a hole.
- */
-function clear(m: Mood): Mood {
-  const to = (a: string, b: string, k: number): string => `#${new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString()}`;
-  return { ...m, fog: to(m.fog, '#cfe2ea', 0.35), mid: to(m.mid, '#a9d3e8', 0.4), zenith: to(m.zenith, '#4f94c8', 0.45), cloud: to(m.cloud, '#ffffff', 0.4), sun: to(m.sun, '#ffe6b8', 0.4), sky: to(m.sky, '#b4cdf2', 0.45), ground: to(m.ground, '#b39c74', 0.3), sunI: m.sunI * 0.86 + 0.35, hemiI: m.hemiI * 0.92, near: m.near * 1.5, far: m.far * 1.25, gloom: m.gloom * 0.55, cover: m.cover * 0.85 };
-}
-
 const PLACES: readonly { area: AreaId; mood: Mood; /** Full inside this share of the way to the area's edge, gone at the second. */ full: number; gone: number }[] = [
   { area: 'larkwell', mood: HOME, full: 0.7, gone: 1.3 }, { area: 'goldmeadow', mood: FARM, full: 0.6, gone: 1.2 }, { area: 'southwood', mood: WOOD, full: 0.62, gone: 1.12 }, { area: 'stillmere', mood: LAKE, full: 0.7, gone: 1.2 },
   { area: 'webwood', mood: WEB, full: 0.62, gone: 1.02 }, { area: 'barrowfield', mood: BARROW, full: 0.6, gone: 1.15 }, { area: 'thornkeep', mood: THORN, full: 0.62, gone: 1.3 },
 ];
 /** Shares: open country first, then PLACES, then the pit, then the woods, the firs and the moor. */
-const COUNT = PLACES.length + 5, MOODS = [DAY, ...PLACES.map((p) => p.mood), PIT, OLDWOOD, FIRS, MOOR].map((m) => (PAINTED ? clear(m) : m)), PIT_AT = PLACES.length + 1;
+const COUNT = PLACES.length + 5, MOODS = [DAY, ...PLACES.map((p) => p.mood), PIT, OLDWOOD, FIRS, MOOR], PIT_AT = PLACES.length + 1;
 
 const KEYS = ['fog', 'mid', 'zenith', 'smoke', 'sun', 'sky', 'ground', 'cloud'] as const, NUMS = ['sunI', 'hemiI', 'near', 'far', 'gloom', 'lamps', 'cover'] as const;
 type Live = Record<(typeof KEYS)[number], THREE.Color> & Record<(typeof NUMS)[number], number>;
@@ -63,6 +54,7 @@ export function moodShares(x: number, z: number, out: Float32Array): void {
   out[0] = rest - out[PIT_AT + 1]! - out[PIT_AT + 2]! - out[PIT_AT + 3]!;
 }
 export const MOOD_COUNT = COUNT;
+const tmp = new THREE.Color();
 
 // ── The hour ────────────────────────────────────────────────────────────────────
 /** What the low sun and the moon make of a country's own colour: towards what, and how far. Something of the country always stays. */
@@ -104,8 +96,14 @@ export function createValeMood(sky: THREE.Mesh, lights: LightRig, mood: Environm
       u.uHorizon!.value.copy(mood.fog); u.uMid!.value.copy(mood.sky); color('zenith', u.uZenith!.value); color('smoke', u.uSmoke!.value);
       color('sun', lights.sun.color); lights.sun.intensity = num('sunI') * (1 - 0.12 * hours.gold) * (1 - 0.42 * dark);
       color('sky', lights.hemi.color); color('ground', lights.hemi.groundColor); lights.hemi.intensity = num('hemiI') * (1 - 0.08 * hours.gold) * (1 - 0.44 * dark);
+      if (PAINTED) {
+        const s = style, day = 1 - 0.75 * dark, to = (c: THREE.Color, hex: string, k: number): void => { c.lerp(tmp.set(hex), k * day); };
+        to(mood.fog, s.air[2], s.air[3]); to(mood.sky, s.air[2], s.air[3] * 0.45); mood.fogNear *= s.air[0]; mood.fogFar *= s.air[1];
+        (u.uHorizon!.value as THREE.Color).copy(mood.fog); (u.uMid!.value as THREE.Color).copy(mood.sky); to(u.uZenith!.value as THREE.Color, s.air[2], s.air[3] * 0.22);
+        lights.sun.intensity *= s.light[0]; to(lights.sun.color, s.light[1], s.light[2]); lights.hemi.intensity *= s.light[3]; to(lights.hemi.color, s.light[4], s.light[5]);
+      }
       // No enemy horizon here: that belongs to the frontier.
-      u.uFoe!.value = 0; u.uGloom!.value = num('gloom'); u.uCover!.value = num('cover') * (1 - 0.45 * dark); color('cloud', u.uPale!.value); u.uFair!.value = 1; u.uNight!.value = dark;
+      u.uFoe!.value = 0; u.uGloom!.value = Math.min(1, num('gloom') + (PAINTED ? style.gloom * 0.6 : 0)); u.uCover!.value = Math.min(1, num('cover') + (PAINTED ? style.gloom * 0.5 : 0)) * (1 - 0.45 * dark); color('cloud', u.uPale!.value); u.uFair!.value = 1; u.uNight!.value = dark;
       worldUniforms.uFogNorth.value.w = 0; worldUniforms.uDark.value = dark;
       // Water shows the sky higher up than one looks oneself, so it is bluer than the haze over it.
       mirror.copy(u.uZenith!.value as THREE.Color).lerp(mood.sky, 0.55);

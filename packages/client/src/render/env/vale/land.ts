@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { brookAt, FOOTPRINTS, KEEP, TOWN, VALE_BOUNDS as B, VALE_CELL, VALE_FIELD, VALE_ROADS, VALE_STRUCTURES, WATER_Y, lakeAt, plotAt, roomOf, townDistance, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, type ScatterKind, type StructureKind, type ValeGround } from '@frontier/shared';
-import { inLook, PAINTED, tone as paintOf } from '../../materials/index.ts';
+import { tone as hex } from '../../materials/index.ts';
+import { PAINTED } from '../../materials/look.ts';
 import type { Steps } from '../../../steps.ts';
+import { feetTexture, footOf, trunkOf } from '../feet.ts';
 import type { GroundData } from '../frontier/ground.ts';
 import type { Land } from '../frontier/groundMesh.ts';
 import { byteTexture, heightTexture, MASK_CELL, stampRoads } from '../frontier/groundTextures.ts';
@@ -14,21 +16,13 @@ import { COBBLES, SQUARE, YARDS, squareDistance, yardDistance } from './underfoo
  * asked once per grid corner and read back from tables from then on, by the mesh, the grass, the
  * light and the drifting things alike.
  */
-/** Painted look: the same soils in clear colours. What is not in here stays as it is. */
-const CLEAR: Readonly<Record<string, string>> = {
-  '#8a9c4e': '#7b9449', '#a8a25e': '#94a354', '#6f8844': '#678645', '#b0a266': '#aea65c', '#7f6a4e': '#9b7b50',
-  '#7f9649': '#758f49', '#937647': '#8f8a4b', '#6c863f': '#638144', '#5b7638': '#557642', '#758b52': '#6a8554', '#8f7252': '#8f7e50', '#80694c': '#82764f', '#6b624a': '#667250',
-  '#b8a470': '#bfae6c', '#a08896': '#a2859a', '#927788': '#917590', '#989064': '#98995f', '#93954f': '#93a04e', '#caa24e': '#d5aa4c', '#ddb85c': '#e2be5c', '#b59c62': '#c4aa66', '#8d7150': '#9b7850',
-};
-const hex = (h: string): THREE.Color => paintOf(PAINTED ? CLEAR[h] ?? h : h);
-
 type Kind = Exclude<keyof ValeGround, 'town' | 'road'>;
 const KINDS: readonly Kind[] = ['farm', 'forest', 'web', 'stone', 'shore', 'grave', 'blight', 'pine', 'heath'];
 const N = KINDS.length, FARM = 0, FOREST = 1, WEB = 2, STONE = 3, SHORE = 4, GRAVE = 5, BLIGHT = 6, PINE = 7, HEATH = 8;
 const COLS = Math.round((B.maxX - B.minX) / VALE_CELL) + 1, ROWS = Math.round((B.maxZ - B.minZ) / VALE_CELL) + 1;
 
 export interface ValeCover {
-  readonly uniforms: GroundData['uniforms'] & { uCoverA: { value: THREE.DataTexture }; uCoverB: { value: THREE.DataTexture }; uCoverC: { value: THREE.DataTexture }; uDim: { value: number } };
+  readonly uniforms: GroundData['uniforms'] & { uCoverA: { value: THREE.DataTexture }; uCoverB: { value: THREE.DataTexture }; uCoverC: { value: THREE.DataTexture }; uDim: { value: number }; /** Where things meet the ground (feet.ts). */ uFeet: { value: THREE.DataTexture } };
   readonly land: Land;
   /** Shares of everything in SHARE at a point, into `out`. Cheap enough for every frame. */
   shares(x: number, z: number, out: Float32Array): void;
@@ -86,18 +80,6 @@ const CRAG = /* glsl */`
     rock = mix( rock, vec3( 0.165, 0.215, 0.085 ) * ( 0.6 + 0.8 * grit ), smoothstep( 0.50, 0.76, vUp.y ) * smoothstep( 0.25, 0.60, n + ( grit - 0.5 ) * 0.5 ) * 0.85 );
     dye = 0.30;
 `;
-
-/** The same, painted: a few broad beds with a light upper lip, planes instead of cracks, green on every ledge. */
-const CRAG_PAINTED = /* glsl */`
-    float lay = vWorld.y * 0.42 + vWorld.x * 0.030 - vWorld.z * 0.018 + ( n - 0.5 ) * 1.1 + wide * 1.2, bed = fract( lay ), dice = fract( sin( floor( lay ) * 43.7 ) * 917.3 );
-    vec2 face = vec2( ( abs( side.x ) > abs( side.z ) ? vWorld.z + vWorld.x * 0.3 : vWorld.x + vWorld.z * 0.3 ) * 0.045, vWorld.y * 0.016 );
-    float rib = texture( uSurfTint, vec3( face, float( SURF_EARTH ) ), 1.0 ).a;
-    rock = mix( vec3( 0.300, 0.262, 0.222 ), vec3( 0.415, 0.366, 0.300 ), dice * 0.6 + rib * 0.4 ) * ( 0.84 + 0.20 * smoothstep( 0.05, 0.95, bed ) + 0.22 * smoothstep( 0.86, 0.96, bed ) );
-    rock *= mix( vec3( 0.80, 0.84, 0.94 ), vec3( 1.08, 1.04, 0.98 ), smoothstep( 0.30, 0.66, rib ) );
-    rock = mix( rock, vec3( 0.200, 0.300, 0.105 ) * ( 0.85 + 0.3 * n ), smoothstep( 0.58, 0.74, vUp.y + ( n - 0.5 ) * 0.16 ) * 0.9 );
-    dye = 0.12;
-`;
-const DIRT_PAINTED = 'dirt = mix( vec3( 0.330, 0.226, 0.134 ), vec3( 0.500, 0.372, 0.232 ), smoothstep( 0.30, 0.70, n * 0.8 + wide * 0.3 ) ); dirt = mix( dirt, vec3( 0.470, 0.430, 0.360 ), 0.7 * smoothstep( 0.2, 0.6, vGround.y ) ); dirt *= 1.0 - 0.16 * smoothstep( 1.1, 2.2, road ) * ( 1.0 - settled ); dirt = mix( dirt, col, ( 1.0 - smoothstep( 0.10, 0.44, road ) ) * smoothstep( 0.50, 0.60, n ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 0.45, 0.6, grade ) ) * 0.7 ); dirt *= mix( 0.26, 1.0, smoothstep( 0.030, 0.085, dot( diffuseColor.rgb, vec3( 0.333 ) ) ) );';
 
 /** Everything in tables. The first thing built, and the only part that asks valeGround(). */
 export function* landSteps(): Steps<ValeCover> {
@@ -185,7 +167,7 @@ export function* landSteps(): Steps<ValeCover> {
     cols: [44, 40, 44, 44, 40, 44], rows: [44, 40, 44, 44, 40, 44],
     lods: [[1, 95], [2, 230], [4, Infinity]],
     // Dry earth, trodden pale down the middle; chalk by the quarry; and hardly a puddle: it has not rained here since the graves began.
-    paint: { key: 'vale', dry: 0.86, bite: inLook(1, 0.62), kind: 0.8, lamps: LAMPLIGHT, dim: { map: 'uCoverC', much: DIM }, soil: SOIL, dirt: PAINTED ? DIRT_PAINTED : 'dirt = mix( vec3( 0.290, 0.212, 0.132 ), vec3( 0.505, 0.392, 0.255 ), clamp( n * 0.9 + wide * 0.5 - 0.2, 0.0, 1.0 ) ); dirt = mix( dirt, mix( vec3( 0.330, 0.300, 0.250 ), vec3( 0.520, 0.480, 0.400 ), n ), smoothstep( 0.2, 0.6, vGround.y ) ); dirt *= 1.0 - 0.24 * smoothstep( 1.1, 2.2, road ) * ( 1.0 - settled ); dirt = mix( dirt, col * 0.96, ( 1.0 - smoothstep( 0.10, 0.44, road ) ) * smoothstep( 0.42, 0.62, n ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 0.45, 0.6, grade ) ) * 0.8 ); dirt *= mix( 0.26, 1.0, smoothstep( 0.030, 0.085, dot( diffuseColor.rgb, vec3( 0.333 ) ) ) );', crag: PAINTED ? CRAG_PAINTED : CRAG, bed: inLook([1.7, 1.1] as const, [2.5, 1.35] as const) },
+    paint: { key: 'vale', feet: true, dry: 0.86, bite: 0.62, kind: 0.8, lamps: LAMPLIGHT, dim: { map: 'uCoverC', much: DIM }, soil: SOIL, dirt: 'dirt = mix( vec3( 0.290, 0.212, 0.132 ), vec3( 0.505, 0.392, 0.255 ), clamp( n * 0.9 + wide * 0.5 - 0.2, 0.0, 1.0 ) ); dirt = mix( dirt, mix( vec3( 0.330, 0.300, 0.250 ), vec3( 0.520, 0.480, 0.400 ), n ), smoothstep( 0.2, 0.6, vGround.y ) ); dirt *= 1.0 - 0.24 * smoothstep( 1.1, 2.2, road ) * ( 1.0 - settled ); dirt = mix( dirt, col * 0.96, ( 1.0 - smoothstep( 0.10, 0.44, road ) ) * smoothstep( 0.42, 0.62, n ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 0.45, 0.6, grade ) ) * 0.8 ); dirt *= mix( 0.26, 1.0, smoothstep( 0.030, 0.085, dot( diffuseColor.rgb, vec3( 0.333 ) ) ) );', crag: CRAG, bed: [2.5, 1.35] },
   };
 
   // Colour and grass, per corner.
@@ -217,11 +199,13 @@ export function* landSteps(): Steps<ValeCover> {
   yield 0.82;
 
   const mask = yield* maskSteps();
+  const feet = feetTexture(PAINTED ? B : { minX: 0, maxX: 1, minZ: 0, maxZ: 1 }, PAINTED ? [...VALE_STRUCTURES.flatMap(footOf), ...valeScatter().map(trunkOf)] : []);
+  yield 0.97;
   const height = heightTexture(VALE_FIELD), color = byteTexture(rgba, COLS, ROWS, true), maskT = byteTexture(mask.data, mask.w, mask.h), a = byteTexture(coverA, COLS, ROWS), b = byteTexture(coverB, COLS, ROWS), third = byteTexture(coverC, COLS, ROWS);
   return {
     land, shares: look, roof: roofAt,
-    uniforms: { uHeight: { value: height }, uGroundColor: { value: color }, uMask: { value: maskT }, uRect: { value: new THREE.Vector4(B.minX, B.minZ, B.maxX - B.minX, B.maxZ - B.minZ) }, uCoverA: { value: a }, uCoverB: { value: b }, uCoverC: { value: third }, uDim: DIM },
-    dispose() { for (const t of [height, color, maskT, a, b, third]) t.dispose(); },
+    uniforms: { uHeight: { value: height }, uGroundColor: { value: color }, uMask: { value: maskT }, uRect: { value: new THREE.Vector4(B.minX, B.minZ, B.maxX - B.minX, B.maxZ - B.minZ) }, uCoverA: { value: a }, uCoverB: { value: b }, uCoverC: { value: third }, uDim: DIM, uFeet: { value: feet } },
+    dispose() { for (const t of [height, color, maskT, a, b, third, feet]) t.dispose(); },
   };
 }
 const tmp2 = new THREE.Color();

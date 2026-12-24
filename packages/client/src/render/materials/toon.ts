@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { PAINTED } from './look.ts';
+import { PAINTED, styleUniforms } from './look.ts';
+import { patchContact } from './contact.ts';
 import { patchSeeThrough } from '../seeThrough.ts';
 import { BLOOM_LAYER, CARD_LAYER, SURFACE_GLSL, surfaceUniforms } from './surfaces.ts';
 
@@ -25,7 +26,7 @@ export const worldUniforms = {
   /** Haze colour toward the enemy (north) and how much of it applies; matches the sky's own northern horizon. */
   uFogNorth: { value: new THREE.Vector4(0, 0, 0, 0) },
   /** The colours of the land, drained: a tint (rgb) and how much of its own colour everything keeps (w). Characters are not touched. */
-  uPall: { value: PAINTED ? new THREE.Vector4(1, 0.99, 0.965, 0.98) : new THREE.Vector4(0.86, 0.88, 0.92, 0.66) },
+  uPall: { value: new THREE.Vector4(0.86, 0.88, 0.92, 0.66) },
   /**
    * Air one can look through for kilometres, instead of a fog that ends the world: how thick it is per
    * metre, how thick what lies on the ground is, how fast that thins out with height, and up to which
@@ -54,11 +55,12 @@ vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
 }
 `;
 
-/** The painted look has no hard step on anybody: light rolls over a body in two broad tones. */
+/** Without hard steps light rolls over a body in two broad tones; how much of the steps is left is for the mood to say. */
 const BROAD_RAMP = /* glsl */`
+uniform vec4 uBodies;
 vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
   float t = dot( normal, lightDirection );
-  return vec3( smoothstep( -0.30, 0.42, t ) * 0.62 + smoothstep( 0.30, 1.0, t ) * 0.40 );
+  return vec3( mix( smoothstep( -0.30, 0.42, t ) * 0.62 + smoothstep( 0.30, 1.0, t ) * 0.40, max( 0.0, smoothstep( -0.05, 0.05, t ) * 0.62 + smoothstep( 0.46, 0.60, t ) * 0.32 + 0.10 * clamp( t, -0.4, 1.0 ) ), uBodies.y ) );
 }
 `;
 
@@ -67,9 +69,11 @@ vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
  * does under a heavy sky. The characters keep their hard steps and ink, and so stand out from it.
  */
 const SOFT_LIGHT = /* glsl */`
+${PAINTED ? 'uniform vec4 uPaint;' : ''}
 vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
   float t = dot( normal, lightDirection );
-  return vec3( mix( max( t, 0.0 ), smoothstep( -0.18, 0.95, t ), 0.55 ) );
+  float soft = mix( max( t, 0.0 ), smoothstep( -0.18, 0.95, t ), 0.55 );
+  return vec3( ${PAINTED ? 'mix( soft, 0.12 * clamp( t, 0.0, 1.0 ) + 0.74 * smoothstep( 0.02, 0.17, t ), uPaint.z )' : 'soft'} );
 }
 `;
 
@@ -82,7 +86,6 @@ varying vec4 vCast;
 varying vec4 vRim;
 varying vec4 vTint;
 varying vec4 vState;
-${PAINTED ? 'varying float vStand;' : ''}
 `;
 
 /** Column layout of the state "bone": cast rgb+intensity, rim rgb+strength, tint rgb+amount, flash/emissive/highlight/affix (id + 0..0.9 strength or phase, see AFFIX_LOOK) */
@@ -91,7 +94,6 @@ const SKIN_BODY = /* glsl */`
   mat4 st = getBoneMatrix( 0.0 );
   vCast = st[0]; vRim = st[1]; vTint = st[2]; vState = st[3];
   vFx = aFx;
-  ${PAINTED ? 'vStand = position.y;' : ''}
   vSmooth = normalize( normalMatrix * ( skinMatrix * vec4( aSmooth, 0.0 ) ).xyz );
 }
 `;
@@ -103,7 +105,6 @@ varying vec4 vCast;
 varying vec4 vRim;
 varying vec4 vTint;
 varying vec4 vState;
-${PAINTED ? 'varying float vStand;' : ''}
 `;
 
 /** Looks a dungeon master can put on any enemy. They change the paint, not the mesh, so they cost nothing to draw. */
@@ -138,8 +139,8 @@ const SKIN_FRAG_COLOR = /* glsl */`
       diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.80, 0.02, 0.02 ), vec3( 1.0, 0.09, 0.05 ), affixK ), step( 0.3, vFx.x ) );
     }
   }
+  ${PAINTED ? '{ float grey = dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ); diffuseColor.rgb = mix( mix( vec3( grey ), diffuseColor.rgb, uBodies.w ) * vec3( 1.0, 0.985, 0.95 ), diffuseColor.rgb, min( vFx.x, 1.0 ) ); }' : ''}
   diffuseColor.rgb = mix( diffuseColor.rgb, vCast.rgb, castMask );
-${PAINTED ? 'diffuseColor.rgb *= mix( vec3( 0.70, 0.73, 0.82 ), vec3( 1.06, 1.04, 1.0 ), smoothstep( -0.05, 1.25, vStand ) );' : ''}
 `;
 
 const SKIN_FRAG_OUT = /* glsl */`
@@ -164,7 +165,7 @@ const SKIN_FRAG_OUT = /* glsl */`
     float up = 0.55 + 0.45 * dot( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz, sn );
     // Forty metres off a body is a few dark pixels in front of dark leaves. The further away, the broader and paler its lit edge.
     float rim = smoothstep( 0.63 - 0.16 * farOff, 0.69 - 0.09 * farOff, f ) * up * ( 1.0 - clamp( glow, 0.0, 1.0 ) );
-    outgoingLight += vRim.rgb * rim * rimK * ( 0.22 + 0.05 * farOff + diffuseColor.rgb );
+    outgoingLight += vRim.rgb * rim * rimK * ${PAINTED ? 'uBodies.x' : '1.0'} * ( 0.22 + 0.05 * farOff + diffuseColor.rgb );
     outgoingLight += diffuseColor.rgb * vState.z * 0.35;
   }
   // Its own colour grows fuller with distance, away from the green and the grey behind it.
@@ -335,6 +336,7 @@ function createCharacterMaterial(): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });
   m.name = 'toon-character';
   m.onBeforeCompile = (s) => {
+    if (PAINTED) s.uniforms.uBodies = styleUniforms.uBodies;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${SKIN_PARS}\nvoid main() {`)
       .replace('#include <fog_vertex>', `#include <fog_vertex>\n${SKIN_BODY}`);
@@ -342,7 +344,7 @@ function createCharacterMaterial(): THREE.MeshToonMaterial {
       .replace('void main() {', `${SKIN_FRAG_PARS}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${SKIN_FRAG_COLOR}`)
       .replace('#include <opaque_fragment>', `${SKIN_FRAG_OUT}\n#include <opaque_fragment>`)
-      .replace('#include <normal_fragment_maps>', PAINTED ? '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, normalize( vSmooth ), 0.62 ) );' : '#include <normal_fragment_maps>')
+      .replace('#include <normal_fragment_maps>', PAINTED ? '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, normalize( vSmooth ), 0.72 - 0.35 * uBodies.y ) );' : '#include <normal_fragment_maps>')
       // The air swallows a hill before it swallows whoever stands in front of it.
       .replace('#include <fog_fragment>', SKIN_FOG);
   };
@@ -390,8 +392,8 @@ if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
     // How far it is to the nearest edge of this face, in metres. The last hand's breadth is rounded off and catches the light.
     vec2 q = vEdge.zw * ( 1.0 - abs( vEdge.xy ) );
     float e = min( q.x, q.y ), wide = clamp( min( vEdge.z, vEdge.w ) * 0.42, 0.012, 0.075 ), px = max( fwidth( e ), 1e-5 ), seen = clamp( wide / ( px * 1.6 ) - 0.25, 0.0, 1.0 );
-    float t = 1.0 - clamp( e / wide, 0.0, 1.0 ), worn = smoothstep( 0.30, 0.78, t + ( f.h - 0.5 ) * 0.5 ) * seen * SURF_RIM[ l ];
-    diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 1.62, 1.56, 1.42 ) + vec3( 0.022, 0.018, 0.012 ), worn );
+    float t = 1.0 - clamp( e / wide, 0.0, 1.0 ), worn = smoothstep( 0.30, 0.78, t + ( f.h - 0.5 ) * 0.5 ) * seen * min( SURF_RIM[ l ] * uPaint.y, 1.0 );
+    diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 1.50, 1.46, 1.38 ) + vec3( 0.010, 0.009, 0.007 ), worn );
     sFall = vec2( dFdx( e ), dFdy( e ) ) * t * seen * 0.85 * min( 1.0, SURF_RIM[ l ] * 2.2 );
   }
 #endif
@@ -404,8 +406,9 @@ if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
   }
 }
 #endif
+// CONTACT
 #ifndef NO_PALL
-diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w, 1.0, min( glowing, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( glowing, 1.0 ) );
+diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w${PAINTED ? ' * uPaint.w' : ''}, 1.0, min( glowing, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( glowing, 1.0 ) );
 #endif
 `;
 
@@ -430,6 +433,8 @@ export interface WorldVariant {
   surfaced?: boolean;
   /** False: the pall over the land does not touch it. */
   pall?: boolean;
+  /** It stands on the ground and takes up some of its colour there (contact.ts). */
+  grounded?: boolean;
   /** Extra shader edits, applied last. */
   patch?: (s: THREE.WebGLProgramParametersWithUniforms) => void;
 }
@@ -461,6 +466,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${SHADE}`)
       .replace('#include <opaque_fragment>', `${SHINE}\n${GLOW}\n#include <opaque_fragment>`)
       .replace('#include <fog_fragment>', FOG_FRAG);
+    if (v.grounded) patchContact(s);
     if (v.seeThrough) patchSeeThrough(s);
     v.patch?.(s);
   };
@@ -486,12 +492,12 @@ export function toonWorldMaterial(): THREE.MeshToonMaterial {
 
 /** For buildings, walls, gates, towers and trees: same look, but it opens up between the camera and the player. */
 export function toonStructureMaterial(): THREE.MeshToonMaterial {
-  return (structureMaterial ??= createWorldMaterial({ key: 'structure', seeThrough: true, fogBase: 0.3 }));
+  return (structureMaterial ??= createWorldMaterial({ key: 'structure', seeThrough: true, grounded: true, fogBase: 0.3 }));
 }
 
 /** The frontier's batched buildings: the structure material plus shaped glow. */
 export function toonBatchMaterial(): THREE.MeshToonMaterial {
-  return (batchMaterial ??= createWorldMaterial({ key: 'batch', seeThrough: true, fogBase: 0.3, patch: (s) => { s.fragmentShader = `#define GLOW_SHAPED\n${s.fragmentShader}`; } }));
+  return (batchMaterial ??= createWorldMaterial({ key: 'batch', seeThrough: true, grounded: true, fogBase: 0.3, patch: (s) => { s.fragmentShader = `#define GLOW_SHAPED\n${s.fragmentShader}`; } }));
 }
 
 /** Shadow pass for the same meshes, so sails and banners cast the shadow of where they are now. */

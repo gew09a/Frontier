@@ -1,7 +1,6 @@
 import { mulberry32, type Rng } from '@frontier/shared';
 import type { Card } from '../../../materials/surfaces.ts';
-import { PAINTED } from '../../../materials/look.ts';
-import { clearer, mass, type Leaves } from '../trees.ts';
+import type { Leaves } from '../trees.ts';
 import {
   TAU, above, add, along, blot, bole, crown, evenly, join, leaves, mix, mixV, part, polar, pole, puff, tube, type Crown, type Girth, type Paint, type Poly, type Prop, type Puff, type Ridges, type V3,
 } from './shapes.ts';
@@ -96,15 +95,6 @@ export function leafy(o: Leafy, seed: number, l: Level): Prop {
   if (l === 2) {
     blot(c, r, o.card, b.mid, b.half[0] + o.clump * 0.9, b.half[1] + o.clump * o.flat, 8, 1, o.bloom && [o.bloom[2] ?? 'blossom', o.bloom[1]]);
     return [pole(b.mid[1], o.girth, o.bark, (o.lean?.[0] ?? 0) * o.h * 0.5), ...leaves(c, o.leaf, { round, ...(o.bloom ? { bloom: o.bloom[0] } : {}) })];
-  }
-  if (PAINTED) {
-    // The same tree with fewer, larger and rounder parts: one mass on every living limb, and one on top.
-    const leaf = clearer(o.leaf), out: Prop = [part(join(...wood({ ...b, trunk: b.trunk.map((g) => ({ ...g, r: g.r * 1.22 })) }, l, o.ridge)), { c: o.bark, v: 0.05, top: 0.12, surf: o.surf ?? 'bark', sway: above(o.h * 0.45, 0.004) })], ends = b.tips.filter((t) => !t.dead && !t.side), R = Math.max(o.clump * 1.28, Math.min(b.half[0], b.half[2]) * 0.52), flat = Math.max(0.62, Math.min(0.95, o.flat * 1.05));
-    for (const t of ends) out.push(...mass(r, { at: [t.at[0], t.at[1] + R * flat * 0.2, t.at[2]], r: R * (0.86 + r() * 0.3), flat }, leaf, l ? 1 : 0, sway));
-    if (b.half[1] > 0.5) out.push(...mass(r, { at: [b.mid[0], b.mid[1] + b.half[1] * 0.72, b.mid[2]], r: R * 1.12, flat }, leaf, l ? 1 : 0, sway));
-    if (o.bloom) { const wears = crown(); for (const t of ends) puff(wears, r, [t.at[0], t.at[1] + R * 0.35, t.at[2]], [R * 1.06, R * flat * 1.06, R * 1.06], { card: o.bloom[2] ?? 'blossom', n: l ? 2 : 6, size: R * 0.8, bloom: [o.bloom[2] ?? 'blossom', 1], from: 0, deep: 0.85 }); out.push(...leaves(wears, leaf, { round, sway, bloom: o.bloom[0] })); }
-    if (o.extra && !l) out.push(...o.extra(b, r));
-    return out;
   }
   clothe(c, r, b, o, l);
   const out: Prop = [part(join(...wood(b, l, o.ridge)), { c: o.bark, v: 0.06, top: 0.12, fade: [0, o.h * 0.28, 0.66], surf: o.surf ?? 'bark', sway: above(o.h * 0.45, 0.004) }), ...leaves(c, o.leaf, { round, sway, ...(o.bloom ? { bloom: o.bloom[0] } : {}), ...(o.v ? { v: o.v } : {}) })];

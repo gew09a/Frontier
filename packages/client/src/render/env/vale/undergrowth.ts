@@ -1,5 +1,4 @@
 import { VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, mulberry32, valeRoadDistance, valeScatter, valeSlope, townDistance } from '@frontier/shared';
-import { inLook } from '../../materials/look.ts';
 import { noise2 } from '../noise.ts';
 import { SHARE, SHARES, type ValeCover } from './land.ts';
 
@@ -8,7 +7,7 @@ import { SHARE, SHARES, type ValeCover } from './land.ts';
  * space between the trunks, and give the moor and the meadows something that is neither tree nor grass.
  */
 export interface Bush { x: number; z: number; yaw: number; s: number; look: number }
-const MOST = inLook(850, 1500);
+const MOST = 1500;
 
 export function bushes(cover: ValeCover): Bush[] {
   const r = mulberry32(40419), out: Bush[] = [], share = new Float32Array(SHARES), cell = 6, taken = new Set<number>(), key = (x: number, z: number) => Math.floor((x - B.minX) / cell) * 1000 + Math.floor((z - B.minZ) / cell);
@@ -25,7 +24,7 @@ export function bushes(cover: ValeCover): Bush[] {
     if (taken.has(at) || solid.some((s) => Math.hypot(s.x - x, s.z - z) < s.r)) continue;
     taken.add(at);
     const look = moor > 0.5 ? (pick < 0.75 ? 3 : 2) : firs > 0.5 ? (pick < 0.7 ? 2 : 4) : g('grave') + g('blight') + g('web') > 0.4 ? 4 : pick < 0.68 ? 0 : pick < 0.86 ? 1 : 4;
-    out.push({ x, z, yaw, s: inLook(0.95 + size * 0.85, 0.65 + size * 0.75), look });
+    out.push({ x, z, yaw, s: 0.65 + size * 0.75, look });
   }
   return out;
 }

@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { FOOTPRINTS, TOWN, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
+import { FOOTPRINTS, TOWN, VALE_CELL, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
-import { inLook, viewFocus, worldUniforms } from '../../materials/index.ts';
+import { PAINTED, style, viewFocus, worldUniforms } from '../../materials/index.ts';
+import { noSoil, setSoil } from '../../materials/contact.ts';
 import { kitSteps, worldBatchSteps, type Item } from '../frontier/batch.ts';
 import { groundMeshSteps } from '../frontier/groundMesh.ts';
 import { createPuffs } from '../frontier/puffs.ts';
@@ -60,6 +61,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   object.name = `env:${zone.id}`;
   const terrain = yield* from(0.55, 0.78, groundMeshSteps(cover, cover.land));
   const foliage = createValeFoliage(cover);
+  { const u = cover.uniforms, r = u.uRect.value; if (PAINTED) setSoil(u.uHeight.value, u.uGroundColor.value, new THREE.Vector4(r.x, r.y, 1 / r.z, 1 / r.w), VALE_CELL, false); }
   yield 0.8;
   const water = createWater(cover);
   yield 0.82;
@@ -98,7 +100,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const puffs = createPuffs(), lights = createLightRig(30), rnd = mulberry32(808), air = createAir(cover, rnd);
   const sky = createSky({ zenith: '#5c6973', mid: '#8a969a', horizon: '#8f9893', smoke: '#495058', furnace: '#c98a58', cover: 1 });
   // Leaves are thin: under the trees it is dim, not dark.
-  lights.sun.shadow.intensity = inLook(0.6, 0.7);
+  lights.sun.shadow.intensity = 0.7;
   sky.scale.setScalar(3.5);
   object.add(terrain.object, foliage.object, water.object, hills.object, batch.mesh, life.mesh, puffs.mesh, air.object, sky, lights.group);
 
@@ -134,6 +136,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       fader.update(dt);
       worldUniforms.uTime.value = timeSec;
       worldUniforms.uWind.value.z = 0.7 + 0.4 * Math.sin(timeSec * 0.31) + 0.2 * Math.sin(timeSec * 0.83);
+      if (PAINTED) worldUniforms.uWind.value.z *= style.grass[2];
       worldUniforms.uFogLift.value = 0.8;
       viewFocus.on = true; viewFocus.x = x; viewFocus.z = z;
       if (dist(x - lastX, z - lastZ) > REFRESH_M) {
@@ -156,7 +159,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       air.update(x, z, weather.lamps, mood.fog, hours.night);
     },
     dispose() {
-      viewFocus.on = false; DIM.value = 0; fader.done();
+      viewFocus.on = false; DIM.value = 0; noSoil(); fader.done();
       worldUniforms.uFogLift.value = 0;
       object.removeFromParent();
       terrain.dispose(); foliage.dispose(); water.dispose(); hills.dispose(); batch.dispose(); life.dispose(); puffs.dispose(); air.dispose(); cover.dispose(); lights.dispose();

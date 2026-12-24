@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { inLook } from './look.ts';
+import { PAINTED, styleUniforms } from './look.ts';
 
 /**
  * Inverted-hull ink line. Width is a fraction of screen height (so it looks the same at any
@@ -9,6 +9,7 @@ import { inLook } from './look.ts';
 const PARS = /* glsl */`
 attribute vec3 aFx;
 attribute vec3 aSmooth;
+uniform vec4 uBodies;
 varying vec4 vInk;
 `;
 
@@ -21,7 +22,7 @@ const BODY = /* glsl */`
   float perScreen = depth / projectionMatrix[1][1];
   // Whoever can be fought (FOE in toon.ts) keeps a line one can see from far off; everybody else's grows thin.
   float foe = step( 5.0, st[1].w ), fade = mix( 1.0, mix( 0.45, 0.8, foe ), smoothstep( 12.0, 45.0, depth ) );
-  float w = min( perScreen * ${inLook('0.0032', '0.0052')} * fade, 0.045 + foe * 0.0020 * max( 0.0, depth - 12.0 ) ) * ( 1.0 + hl * 0.9 ) * aFx.z;
+  float w = min( perScreen * 0.0052 * fade, 0.045 + foe * 0.0020 * max( 0.0, depth - 12.0 ) ) * ( 1.0 + hl * 0.9 ) * aFx.z * ${PAINTED ? 'mix( uBodies.z, 1.0, hl )' : '1.0'};
   mvPosition.xyz += n * w;
   // Nudge the hull away from the eye: keeps ink on the silhouette and out of shallow creases.
   mvPosition.z -= w * 0.9;
@@ -34,6 +35,7 @@ function createOutlineMaterial(): THREE.MeshBasicMaterial {
   const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide });
   m.name = 'outline';
   m.onBeforeCompile = (s) => {
+    s.uniforms.uBodies = styleUniforms.uBodies;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${PARS}\nvoid main() {`)
       // MeshBasicMaterial already builds skinMatrix when USE_SKINNING is defined.
@@ -41,7 +43,7 @@ function createOutlineMaterial(): THREE.MeshBasicMaterial {
     s.fragmentShader = s.fragmentShader
       .replace('void main() {', 'varying vec4 vInk;\nvoid main() {')
       // Ink is a very dark version of the paint underneath, not flat black.
-      .replace('#include <color_fragment>', `diffuseColor.rgb = mix( vInk.rgb + vColor.rgb * ${inLook('0.16', '0.10')}, vInk.rgb, vInk.a );`);
+      .replace('#include <color_fragment>', 'diffuseColor.rgb = mix( vInk.rgb + vColor.rgb * 0.10, vInk.rgb, vInk.a );');
   };
   m.customProgramCacheKey = () => 'frontier-outline';
   return m;

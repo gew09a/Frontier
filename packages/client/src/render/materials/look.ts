@@ -1,21 +1,67 @@
+import * as THREE from 'three';
+
 /**
- * Two looks of the same world, so that they can be held against each other at any time: `classic`, and `painted`, with broad
- * soft surfaces, light along the edges, a clear light and far less lying about. Chosen in the settings, or with `?look=2` (or
- * `?look=1`) in the address. Models and textures are made for one of them, so a page keeps the look it was opened with.
+ * Two builds of the same world, so that they can be held against each other at any time: `classic`, and the one without grain, in
+ * which the ground is full and everything has grown into it. The second comes in five moods, A to E, which share every model and
+ * every picture and differ only in the numbers below: they can be changed while one looks. Chosen in the settings, or with
+ * `?look=a` … `?look=e` in the address (`?look=2` is A, `?look=1` classic).
  */
-export type Look = 'classic' | 'painted';
+export type Mood = 'a' | 'b' | 'c' | 'd' | 'e';
+export type Look = 'classic' | Mood;
 const KEY = 'frontier.look';
 
+export interface Style {
+  name: string;
+  /** How much of a surface's own drawing shows, 0..1.3; light along edges; how far light falls in two steps instead of rolling round, 0..1; how full the colours of things are. */
+  paint: readonly [drawing: number, edges: number, steps: number, colour: number];
+  /** Height, density, wind, and how pale and dry the tips are. */
+  grass: readonly [height: number, density: number, wind: number, dry: number];
+  /** People and beasts: a rim of light, how hard their shade is, how strong the line round them, how full their colours. */
+  bodies: readonly [rim: number, hard: number, line: number, colour: number];
+  /** Air: how much nearer it begins and ends, towards which colour, and how far. */
+  air: readonly [near: number, far: number, colour: string, much: number];
+  /** Sun and sky: strength and colour of each, and how far they go there. */
+  light: readonly [sun: number, sunTo: string, sunMuch: number, sky: number, skyTo: string, skyMuch: number];
+  /** The finished picture: how full, how contrasted, and how far the darks are lifted. */
+  grade: readonly [full: number, contrast: number, lift: number];
+  shadows: string; lights: string;
+  /** Broad brush strokes over all of it (pixels at 1080 lines), ink along the edges, paper and wash, darkness at the rims. */
+  brush: number; ink: number; wash: number; frame: number; /** Shade gathered in corners, light bleeding from lamps. */ shade: number; bloom: number; /** How overcast it is, 0..1, on top of the weather. */ gloom: number;
+}
+const A: Style = {
+  name: 'Weathered', paint: [1, 1, 0, 1], grass: [1, 1, 1, 0], bodies: [1, 0.35, 0.8, 0.68], air: [1, 1, '#d5e0e0', 0.12], light: [1.03, '#ffffff', 0, 1.1, '#ffffff', 0],
+  grade: [0.96, 0.18, 0.01], shadows: '#ffffff', lights: '#ffffff', brush: 0, ink: 0, wash: 0, frame: 0.22, shade: 0.7, bloom: 0.55, gloom: 0,
+};
+export const STYLES: Readonly<Record<Mood, Style>> = {
+  a: A,
+  b: { ...A, name: 'Windswept', paint: [0.55, 0.7, 0.85, 0.96], grass: [1.75, 1.2, 1.9, 0.75], bodies: [2.4, 0.85, 0.35, 0.7], air: [0.35, 0.62, '#cfe3ea', 0.55], light: [1.06, '#fff4de', 0.45, 1.12, '#cbe2f6', 0.55], grade: [0.98, 0.04, 0.04], shadows: '#eaf4ff', lights: '#fdfeff', frame: 0.08, shade: 0.55, bloom: 0.7 },
+  c: { ...A, name: 'Bold', paint: [0.28, 2.1, 0.35, 1.14], grass: [0.62, 1, 0.7, 0.1], bodies: [1.3, 0.7, 1.35, 0.82], air: [1.3, 1.2, '#cfdcd8', 0.1], light: [1.2, '#ffe2b4', 0.45, 0.95, '#b9cdea', 0.55], grade: [1.05, 0.30, 0], shadows: '#e6efff', lights: '#fffaf0', frame: 0.18, shade: 1.1, bloom: 0.45 },
+  d: { ...A, name: 'Dark painting', paint: [1.15, 0.8, 0, 0.8], grass: [1.1, 1, 1, 0.35], bodies: [1.5, 0.1, 0.5, 0.58], air: [0.12, 0.36, '#8d9698', 0.66], light: [0.92, '#ffd7a0', 0.55, 0.68, '#8396ae', 0.6], grade: [0.80, 0.42, 0.012], shadows: '#d7e6f2', lights: '#fff2d6', brush: 5.5, frame: 0.46, shade: 1.0, bloom: 1.5, gloom: 0.7 },
+  e: { ...A, name: 'Ink and wash', paint: [0.30, 0.3, 0.5, 0.78], grass: [0.95, 0.75, 0.8, 0.45], bodies: [0.4, 0.5, 0.45, 0.6], air: [0.5, 0.6, '#ece6d6', 0.85], light: [0.96, '#fff6e2', 0.7, 1.3, '#efe9dc', 0.6], grade: [0.78, 0, 0.11], shadows: '#eef0f4', lights: '#fffaf0', brush: 2.2, ink: 1, wash: 1, frame: 0, shade: 0.45, bloom: 0.2 },
+};
+
+const read = (v: string | null): Look | null => (v === null ? null : v === '1' || v === 'classic' ? 'classic' : v === '2' || v === 'painted' ? 'a' : v in STYLES ? (v as Mood) : null);
 function chosen(): Look {
   if (typeof location === 'undefined') return 'classic';
-  const asked = new URLSearchParams(location.search).get('look');
-  if (asked !== null) return asked === '2' || asked === 'painted' ? 'painted' : 'classic';
-  try { return localStorage.getItem(KEY) === 'painted' ? 'painted' : 'classic'; } catch { return 'classic'; }
+  const asked = read(new URLSearchParams(location.search).get('look'));
+  if (asked !== null) return asked;
+  try { return read(localStorage.getItem(KEY)) ?? 'classic'; } catch { return 'classic'; }
 }
+/** What this page was opened with. Models and textures are made either for the classic world or for the other, so between those two it takes a new page. */
 export const LOOK: Look = chosen();
-export const PAINTED = LOOK === 'painted';
-
-/** For the next time the page is opened. False if this browser keeps nothing. */
-export function chooseLook(v: Look): boolean { try { localStorage.setItem(KEY, v); return true; } catch { return false; } }
+export const PAINTED = LOOK !== 'classic';
 /** The first in the painted look, the second in the classic one. */
 export const inLook = <T>(painted: T, classic: T): T => (PAINTED ? painted : classic);
+/** For the next time the page is opened. False if this browser keeps nothing. */
+export function chooseLook(v: Look): boolean { try { localStorage.setItem(KEY, v); return true; } catch { return false; } }
+
+/** The mood of the moment, for shaders and for whoever mixes light and air. */
+export const style: Style = { ...STYLES[LOOK === 'classic' ? 'a' : LOOK] };
+export const styleUniforms = { uPaint: { value: new THREE.Vector4() }, uGrass: { value: new THREE.Vector4() }, uBodies: { value: new THREE.Vector4() } };
+/** At once, without a new page. Does nothing in the classic world. */
+export function setStyle(v: Look): void {
+  if (!PAINTED || v === 'classic') return;
+  Object.assign(style, STYLES[v]);
+  styleUniforms.uPaint.value.set(...style.paint); styleUniforms.uGrass.value.set(...style.grass); styleUniforms.uBodies.value.set(...style.bodies);
+}
+setStyle(LOOK);

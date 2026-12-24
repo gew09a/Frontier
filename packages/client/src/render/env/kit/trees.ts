@@ -1,6 +1,5 @@
 import { mulberry32, type Rng } from '@frontier/shared';
 import { card, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
-import { PAINTED } from '../../materials/look.ts';
 import type { Detail } from './carpentry.ts';
 import { vine } from './curve.ts';
 import { part, type Prop } from './prop.ts';
@@ -24,41 +23,10 @@ const BARK = '#6b5a48', BARK_DARK = '#56473c';
 /** Halfway from one colour to the other. */
 const between = (a: string, b: string): string => `#${[1, 3, 5].map((i) => Math.round((parseInt(a.slice(i, i + 2), 16) + parseInt(b.slice(i, i + 2), 16)) / 2).toString(16).padStart(2, '0')).join('')}`;
 
-/** Painted look: greens that are green. Each wood keeps its own, but a crown runs from a cool deep tone to a warm light one. */
-const CLEARER = new Map<string, Leaves>([
-  ['#36402a', ['#3b5836', '#5a7f40', '#8aa84e']], ['#4a3426', ['#7d4a2c', '#b26e34', '#d59a48']], ['#263330', ['#2b4a43', '#3f6750', '#668f5c']], ['#45432e', ['#5a6336', '#87923f', '#b4b457']],
-  ['#34452a', ['#3a603a', '#5e8c42', '#97b352']], ['#4b3a26', ['#7f5f2c', '#ad8838', '#d2b052']], ['#22302c', ['#264545', '#365f55', '#588663']],
-]);
-export const clearer = (l: Leaves): Leaves => CLEARER.get(l[0]) ?? l;
-
-export interface Clump { at: V3; r: number; flat: number }
-
-/**
- * Painted look: a clump is a few round lumps grown together, light on their shoulders and cool below, with whole tufts of broad
- * leaves lying on them and standing out over the rim. Every lump is shaded for itself, so a crown is a dozen soft shapes and not
- * ten thousand small ones, and none of them is a ball.
- */
-export function mass(r: Rng, c: Clump, leaf: Leaves, d: Detail, sway: Paint['sway'], thin = 1): Prop {
-  const ry = c.r * Math.min(0.9, c.flat * 1.12), tones: Poly[] = [0, 1, 2].map(() => ({ p: [], f: [], g: [], uv: [], crease: 0 })), n = Math.max(5, Math.round((d ? 8 : 20) * (thin < 0.9 ? 0.75 : 1))), turn = r() * TAU;
-  const lump = (x: number, y: number, z: number, k: number, detail: number): Poly => xf(rock(r, 1, { detail, cuts: 0, rough: 0.075 }), { s: [c.r * k, ry * k * 0.95, c.r * k], r: [0, r() * 6, 0], p: [c.at[0] + x * c.r, c.at[1] + y * ry, c.at[2] + z * c.r] });
-  const lumps = [lump(0, -0.06, 0, 0.72, 1)], more = d ? 3 : 5;
-  for (let i = 0; i < more; i++) { const a = turn + (i / more) * TAU + (r() - 0.5) * 0.5, high = i % 2 ? 0.34 : -0.04; lumps.push(lump(Math.sin(a) * 0.5, high + (r() - 0.5) * 0.2, Math.cos(a) * 0.5, 0.40 + r() * 0.12, d ? 0 : 1)); }
-  const deep = c.at[1] - ry * 0.35, crest = c.at[1] + ry * 0.35;
-  const out: Prop = [part({ ...join(...lumps), crease: 180 }, { c: (f) => (f.ny > 0.35 && f.y > deep ? leaf[2] : f.ny > -0.35 && f.y > deep ? leaf[1] : leaf[0]), v: 0.02, top: 0.08, sway, surf: 'leaf' })];
-  for (let i = 0; i < n; i++) {
-    const y = 1 - (1.66 * (i + 0.5)) / n, q = Math.sqrt(Math.max(0, 1 - y * y)), a = turn + i * 2.39996 + (r() - 0.5) * 0.6, X = Math.sin(a) * q, Z = Math.cos(a) * q, s = c.r * (0.72 + r() * 0.34) * (d ? 1.25 : 1), edge = i % 2 === 0;
-    // Half of them lie on the hull and look outwards; the others stand across it, for the edge against the sky.
-    const up: V3 = edge ? [X + (r() - 0.5) * 0.4, y * 0.8 + 0.2, Z + (r() - 0.5) * 0.4] : [-X * y * 0.9, q + 0.15, -Z * y * 0.9], face: V3 = edge ? [Z + (r() - 0.5) * 0.8, 0.5 * (r() - 0.5), -X + (r() - 0.5) * 0.8] : [X + (r() - 0.5) * 0.6, y + 0.1, Z + (r() - 0.5) * 0.6], k = edge ? 0.5 : 0.82, l = Math.hypot(up[0], up[1], up[2]) || 1, back = edge ? 0 : s * 0.5;
-    const p: V3 = [c.at[0] + X * c.r * k - (up[0] / l) * back, c.at[1] + y * ry * k - (up[1] / l) * back, c.at[2] + Z * c.r * k - (up[2] / l) * back];
-    card(d ? 'canopy' : 'broadleaf', p, up, face, s, s, tones[p[1] + s * 0.4 > crest ? 2 : p[1] + s * 0.4 > deep ? 1 : 0]);
-  }
-  tones.forEach((t, i) => { if (t.f.length) out.push(part(t, { c: leaf[i as 0 | 1 | 2], v: 0.06, top: 0, sway, round: [c.at[0], c.at[1] - ry * 0.4, c.at[2]] })); });
-  return out;
-}
+interface Clump { at: V3; r: number; flat: number }
 
 /** Leaves of one clump: many small sprays at every angle, darker underneath, over a heart that only stops the sky from showing through. */
 function leafage(r: Rng, c: Clump, middle: V3, leaf: Leaves, d: Detail, sway: Paint['sway'], thin = 1, old = false): Prop {
-  if (PAINTED) return mass(r, c, clearer(leaf), d, sway, thin);
   const size = c.r * (d ? 1.05 : 0.8) * (old ? 1.16 : 1), n = Math.max(4, Math.round((d ? 13 : 27) * thin)), ry = c.r * c.flat, kind = old ? 'canopy' : thin < 0.6 ? 'twigs' : 'broadleaf', out: Prop = [], tones: Poly[] = [0, 1, 2].map(() => ({ p: [], f: [], g: [], uv: [], crease: 0 }));
   if (thin > 0.85 && !d) out.push(part(xf(rock(r, c.r * 0.5, { detail: 0, cuts: 0, rough: 0.14, squash: [1, c.flat, 1] }), { p: c.at }), { c: leaf[1], v: 0.02, top: 0.08, sway, round: middle, surf: 'leaf' }));
   const turn = r() * TAU;
@@ -90,9 +58,7 @@ export interface Growth {
 }
 
 /** One tree. The near version has twigs and roots; the far one keeps trunk, limbs and the torn outline. */
-export function grow(raw: Growth, seed: number, d: Detail): Prop {
-  // Painted: a thick trunk, two thirds of the limbs, and on each of them a mass of leaves half as big again.
-  const o: Growth = PAINTED ? { ...raw, trunk: raw.trunk * 1.28, limbs: Math.max(3, Math.round(raw.limbs * 0.62)), clump: raw.clump * 1.52, reach: raw.reach * 0.98, stubs: Math.min(1, raw.stubs ?? 0) } : raw;
+export function grow(o: Growth, seed: number, d: Detail): Prop {
   const r = mulberry32(seed), { h } = o, gnarl = o.gnarl ?? 0.5, wood: Poly[] = [], out: Prop = [], sway = (_x: number, y: number) => Math.max(0, y - h * 0.4) * 0.016;
   const lean: V3 = [(r() - 0.5) * 0.5 * gnarl, 0, (r() - 0.5) * 0.5 * gnarl], N = d ? 3 : 6, path: V3[] = [[0, -0.3, 0]], rad = [o.trunk * 1.9];
   for (let i = 1; i <= N; i++) {
@@ -141,7 +107,6 @@ const TALL: Mast = { from: 0.37, wide: 0.155, whorls: 14, girth: 0.027, stubs: 7
 
 /** Conifer: whorls of hanging boughs round a mast, gaps where the wind has been. */
 export function pine(h: number, seed: number, leaf: Leaves = NEEDLES, d: Detail = 0, bare = 0.12, o: Mast = COMMON): Prop {
-  if (PAINTED) return tiers(h, seed, clearer(leaf), d, bare, o);
   const r = mulberry32(seed), N = d ? Math.max(4, Math.round(o.whorls * 0.45)) : o.whorls, sway = (_x: number, y: number) => y * 0.006, inner: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, light: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, dark: Poly[] = [], snags: Poly[] = [], lean = (r() - 0.5) * 0.05 * h;
   const mast = tube([[0, -0.4, 0], [0, h * 0.06, 0], [lean * 0.4, h * 0.5, 0], [lean, h * 0.97, 0]], [h * o.girth, h * o.girth * 0.64, h * o.girth * 0.4, 0.01], d ? 5 : 8);
   for (let i = 0; i < N; i++) {
@@ -163,25 +128,6 @@ export function pine(h: number, seed: number, leaf: Leaves = NEEDLES, d: Detail 
     part(join(mast, ...snags), { c: BARK_DARK, v: 0.05, fade: [0, h * 0.2, 0.7], surf: 'bark' }), part(join(...dark), { c: o.stubs ? between(leaf[0], leaf[1]) : leaf[0], v: 0.05, top: 0.05, sway, surf: 'leaf' }),
     part(light, { c: leaf[2], v: 0.16, top: 0, sway, round }), part(inner, { c: leaf[1], v: 0.14, top: 0, sway, round }),
   ];
-}
-
-/** The painted conifer: broad skirts one over the other, each with a scalloped hem of fat boughs, light on the shoulder and cool beneath. */
-function tiers(h: number, seed: number, leaf: Leaves, d: Detail, bare: number, o: Mast): Prop {
-  const r = mulberry32(seed), N = d ? Math.max(4, Math.round(o.whorls * 0.45)) : Math.max(5, Math.round(o.whorls * 0.62)), sway = (_x: number, y: number) => y * 0.006, lean = (r() - 0.5) * 0.05 * h, wide = o.wide * 1.16, out: Prop = [];
-  const skirts: Poly[] = [], boughs: Poly[] = [0, 1].map(() => ({ p: [], f: [], g: [], uv: [], crease: 0 })), step = (h * (0.94 - o.from)) / N;
-  const mast = tube([[0, -0.4, 0], [0, h * 0.05, 0], [lean * 0.4, h * 0.5, 0], [lean, h * 0.95, 0]], [h * o.girth * 1.5, h * o.girth * 0.95, h * o.girth * 0.55, 0.02], d ? 5 : 9);
-  for (let i = 0; i < N; i++) {
-    const t = i / (N - 1), y = h * o.from + step * i, R = h * (wide - (wide - 0.05 * (wide / 0.27)) * t ** 0.9) * (0.92 + r() * 0.16), x = lean * t, up = step * 1.55, m = d ? 7 : 12;
-    // Nothing is missing from a painted fir but a bough here and there.
-    skirts.push(xf(loft([{ y: up * 0.10, r: R * 0.42 }, { y: 0, r: R * 0.92 }, { y: up * 0.22, r: R * 0.86 }, { y: up * 0.6, r: R * 0.45 }, { y: up, r: R * 0.10 }], { n: m, capTop: false, phase: r() }), { p: [x, y, 0] }));
-    if (d && i % 2) continue;
-    const n = d ? 5 : Math.max(5, Math.round(9 - 3 * t));
-    for (let k = 0; k < n; k++) { if (r() < bare * 0.6) continue; const a = ((k + (r() - 0.5) * 0.4) / n) * TAU + i * 0.9, L = R * (0.62 + r() * 0.16), X = Math.sin(a), Z = Math.cos(a), sag = 0.46 + r() * 0.18; card('conifer', [x + X * R * 0.44, y + up * 0.46, Z * R * 0.44], [X, -sag, Z], [X * sag, 1, Z * sag], L * 1.15, L * 1.12, boughs[k % 2]); }
-  }
-  const round: V3 = [0, h * 0.2, 0];
-  out.push(part(mast, { c: '#7a5c40', v: 0.04, surf: 'bark' }), part(join(...skirts), { c: (f) => (f.ny < -0.2 ? leaf[0] : f.ny > 0.45 ? leaf[2] : leaf[1]), v: 0.05, top: 0.12, sway, surf: 'leaf', crease: 85 }));
-  boughs.forEach((b, i) => { if (b.f.length) out.push(part(b, { c: leaf[i ? 2 : 1], v: 0.08, top: 0, sway, round })); });
-  return out;
 }
 
 /** Fir of the upland: a mast one could build a ship from. */

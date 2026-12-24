@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { AREAS, LAKE, VALE_BOUNDS as B, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeHeight, type Rng, type StructureKind } from '@frontier/shared';
-import { worldUniforms } from '../../materials/index.ts';
+import { PAINTED, worldUniforms } from '../../materials/index.ts';
 import { HOST_LIT } from '../kit/host/lit.ts';
 import { SUN_DIR } from '../lights.ts';
 import { hours } from './mood.ts';
@@ -53,7 +53,7 @@ varying float vSilk;
 varying float vTurn;
 void main() {
   vec2 q = gl_PointCoord - 0.5, a2 = abs( q );
-  float a = 1.0 - smoothstep( 0.32, 0.5, a2.x + a2.y );
+  float a = ${PAINTED ? '0.6 * ( 1.0 - smoothstep( 0.05, 0.5, length( q ) ) )' : '1.0 - smoothstep( 0.32, 0.5, a2.x + a2.y )'};
   if ( vSilk > 0.5 ) {
     // One long thread, curled.
     float c = cos( vTurn ), s = sin( vTurn );

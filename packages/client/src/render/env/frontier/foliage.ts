@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mulberry32 } from '@frontier/shared';
-import { createWorldMaterial } from '../../materials/index.ts';
+import { createWorldMaterial, PAINTED, styleUniforms } from '../../materials/index.ts';
 import { flower, grassTuft, pebble, propGeometry, type Prop } from '../kit/index.ts';
 import type { GroundData } from './ground.ts';
 import { tube } from '../../materials/geo/index.ts';
@@ -18,6 +18,7 @@ const PARS = (k: CoverKind, own: string) => /* glsl */`
 uniform sampler2D uHeight, uGroundColor, uMask;
 uniform vec4 uRect;
 uniform vec2 uFocus;
+${k.grass ? 'uniform vec4 uGrass;' : ''}
 const float TILE = ${k.tile.toFixed(1)};
 float hgt( vec2 p ) {
   // Exactly Heightfield.height(): same grid, same diagonal.
@@ -42,13 +43,19 @@ const PLACE = (k: CoverKind) => /* glsl */`
   vec4 m = texture2D( uMask, uv ), gc = texture2D( uGroundColor, uv );
   float r = h1( floor( b * 3.0 ) + 0.5 ), alive;
   ${k.live}
-  alive *= step( m.g, 0.4 ) * step( ( 1.0 - m.r ) * 8.0, 60.0 ) * step( 2.7 + r * 0.8, ( 1.0 - m.r ) * 8.0 );
+  ${k.anywhere ? '' : 'alive *= step( m.g, 0.4 ) * step( ( 1.0 - m.r ) * 8.0, 60.0 ) * step( 2.7 + r * 0.8, ( 1.0 - m.r ) * 8.0 );'}
   alive *= step( 0.0, uv.x ) * step( uv.x, 1.0 ) * step( 0.0, uv.y ) * step( uv.y, 1.0 );
+  ${k.grass ? 'alive *= step( h1( b * 1.7 + 11.0 ) * 1.25, uGrass.y );' : ''}
   // Shrink toward the edge of the tile, so nothing pops in.
   float edge = 1.0 - smoothstep( 0.36, 0.49, length( b - uFocus ) / TILE );
   vSpot = vec3( b, alive * edge );
   vPos = vec3( b.x, hgt( b ), b.y );
   ${k.tint}
+  ${k.grass ? `{
+    // Pale at the tips where the wind goes over it.
+    float up = smoothstep( 0.05, 0.34, position.y ), gust = smoothstep( 0.35, 1.0, sin( dot( b, vec2( 0.21, 0.09 ) ) - uTime * 1.1 + n1( b * 0.09 ) * 5.0 ) ) * smoothstep( 1.0, 2.0, uGrass.z );
+    vColor.rgb = mix( vColor.rgb, vColor.rgb * vec3( 1.55, 1.38, 1.02 ) + vec3( 0.03, 0.03, 0.012 ), up * ( uGrass.w * 0.6 + gust * 0.55 ) );
+  }` : ''}
 }
 `;
 
@@ -56,7 +63,7 @@ const PLACE = (k: CoverKind) => /* glsl */`
  * One sort of plant. `live` sets `alive` from `b` (where it stands), `r` (its dice), `gc` (ground colour,
  * grass density) and `m` (road, settled, rot, grade); `tint` may repaint it.
  */
-export interface CoverKind { name: string; prop: Prop; count: number; tile: number; scale: readonly [number, number]; live: string; tint: string }
+export interface CoverKind { name: string; prop: Prop; count: number; tile: number; scale: readonly [number, number]; live: string; tint: string; /** It says itself what it thinks of roads and yards. */ anywhere?: boolean; /** Single leaves, to be seen from below as well. */ thin?: boolean; /** Grass: as high, as thick and as dry as the mood wants it. */ grass?: boolean }
 
 /** How far into the scorched north a tuft stands. */
 const ASH = 'float ashOf( vec2 p ) { float w = sin( p.x * 0.045 + 0.9 ) * 14.0 + sin( p.x * 0.013 - p.y * 0.02 ) * 12.0; return 1.0 - smoothstep( -95.0, 5.0, p.y + w ); }';
@@ -114,16 +121,19 @@ export function createCover(uniforms: GroundData['uniforms'], kinds: readonly Co
     const mat = createWorldMaterial({
       key: `cover-${k.name}`,
       patch: (sh) => {
-        Object.assign(sh.uniforms, uniforms, { uFocus: focus });
+        Object.assign(sh.uniforms, uniforms, { uFocus: focus }, PAINTED ? { uGrass: styleUniforms.uGrass } : {});
         sh.vertexShader = sh.vertexShader
           .replace('void main() {', `${PARS(k, own)}\nvoid main() {`)
           .replace('#include <color_vertex>', `#include <color_vertex>\n${PLACE(k)}`)
-          .replace('#include <project_vertex>', 'vec3 wpos = mat3( instanceMatrix ) * transformed * vSpot.z + vPos;\nvec4 mvPosition = viewMatrix * vec4( wpos, 1.0 );\ngl_Position = projectionMatrix * mvPosition;')
+          .replace('#include <project_vertex>', `vec3 wpos = mat3( instanceMatrix ) * transformed * vSpot.z${k.grass ? ' * vec3( 1.0, uGrass.x, 1.0 )' : ''} + vPos;\nvec4 mvPosition = viewMatrix * vec4( wpos, 1.0 );\ngl_Position = projectionMatrix * mvPosition;`)
           .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4( wpos, 1.0 );')
           // Wind phase must come from the wrapped position, not from the tile.
           .replace('vec3 wp = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;', 'vec3 wp = vPos + transformed;');
+        // Lit from above whichever side one sees: a blade of grass has no dark side.
+        if (k.thin) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;');
       },
     });
+    if (k.thin) mat.side = THREE.DoubleSide;
     const mesh = new THREE.InstancedMesh(propGeometry(k.prop), mat, k.count);
     for (let i = 0; i < k.count; i++) {
       const size = k.scale[0] + (k.scale[1] - k.scale[0]) * rnd() ** 1.5;

@@ -13,7 +13,7 @@ import { rotate, type Poly, type V3, type Xform } from './poly.ts';
  */
 
 /** Facets closer than this are one surface, unless paint or shape say otherwise. Degrees. */
-const CREASE = PAINTED ? 40 : 50;
+const CREASE = 50;
 
 const hash = (n: number): number => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 type Frame = readonly [x: V3, y: V3, z: V3, off: V3];
@@ -185,7 +185,7 @@ export function createWorldMeshBuilder(): MeshBuilder {
         nor.push(n[0]!, n[1]!, n[2]!);
         let m = 1 / sum;
         if (paint.fade) { const [y0, y1, deep] = paint.fade, k = PAINTED && !cards && deep < 1 ? 0.45 + 0.55 * deep : deep; m *= k + (1 - k) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))); }
-        if (span) { const [y0, y1] = span.get(of[vi]!)!; if (y1 - y0 > 0.02 && l.glow < 0.3) m *= 0.89 + 0.2 * ((high(vi) - y0) / (y1 - y0)); }
+        if (span) { const [y0, y1] = span.get(of[vi]!)!; if (y1 - y0 > 0.02 && l.glow < 0.3) m *= 0.95 + 0.09 * ((high(vi) - y0) / (y1 - y0)); }
         col.push(r * m, gr * m, b * m);
         if (PAINTED) { const rim = rimmed?.get(li), at = rim?.[0].get(vi), mm = (v: number): number => Math.min(32000, Math.round(v * k0 * 1000)); if (rim && at) edge.push(at[0] * 1000, at[1] * 1000, mm(rim[1]), mm(rim[2])); else edge.push(0, 0, 0, 0); solid.push(!cards && !paint.flatUp && !paint.sway && l.glow < 0.3); }
         fx.push(l.glow, paint.sway ? paint.sway(x, y, z) : paint.cast ?? 0, 1);

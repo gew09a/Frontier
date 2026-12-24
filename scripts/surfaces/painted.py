@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
 """
-The surfaces of the painted look: the same layers as make.py and wild.py make, laid on with a broad brush.
-Large soft shapes, light along their upper edges, a few strokes, and hardly any grain.
+The surfaces without grain: the same layers as make.py and wild.py make, in the same colours and as light as those,
+but painted. Things in their real sizes, soft within, no speckle and no fine dark line that would flicker when one moves.
 
     python3 scripts/surfaces/painted.py            needs numpy, scipy, opencv-python
     SHEET=/tmp/sheet.png python3 scripts/surfaces/painted.py
 
-Writes packages/client/src/render/materials/surfaces/painted/{colour,height,cards}.webp.
+Writes packages/client/src/render/materials/surfaces/painted/{colour,height}.webp.
 """
 import os
 import cv2
 import numpy as np
 from scipy.spatial import cKDTree
-from make import N, OUT, X, Y, bend, blur, cells, grid_points, lerp, lift, noise, rgb, ridges, rng, spray, ss
+from make import N, OUT, X, Y, bend, blur, cells, grid_points, lerp, lift, noise, rgb, ridges, rng, ss
 
 HERE = os.path.join(OUT, 'painted')
 # The number of the layer: the same list as SURFACES in surfaces.ts.
 ORDER = ['stone', 'brick', 'timber', 'bark', 'plaster', 'thatch', 'slate', 'cloth', 'metal', 'earth', 'turf', 'cobble', 'leaf', 'bone',
          'snow', 'ice', 'sand', 'lava', 'moss', 'redrock', 'salt', 'scree', 'mud']
 
-WARM, COOL = np.array((1.04, 1.0, 0.93)), np.array((0.96, 0.995, 1.04))
+WARM, COOL = np.array((1.03, 1.0, 0.95)), np.array((0.975, 0.997, 1.025))
 
 
 def tint(v, t):
@@ -74,127 +74,134 @@ def blocks(seed, rows, across, gap=5.0, round_=16.0, wild=0.35, shift=0.5):
     return dist, label, u_, v_, n
 
 
+def drift(name, soft=22, much=1.0):
+    """What the grained picture of the same surface looks like from far away: moss here, soot there, one stone redder than the next. Its colours are the colours of this land."""
+    i = ORDER.index(name); f, k = ('colour', i) if i < 14 else ('colour-wild', i - 14)
+    c = cv2.imread(os.path.join(OUT, f + '.webp'))[k * N:(k + 1) * N, :, ::-1] / 255.0
+    c = np.stack([blur(c[..., j], soft) for j in range(3)], 2)
+    return 1 + (c / c.reshape(-1, 3).mean(0) - 1) * much
+
+
 def masonry(seed, rows, across, joint, wild=0.35, round_=16.0, spread=0.10):
-    d, i, u, v, n = blocks(seed, rows, across, 5.0, round_, wild)
+    d, i, u, v, n = blocks(seed, rows, across, 3.0, round_, wild)
     r = rng(seed + 9); tone = r.uniform(1 - spread, 1 + spread, n)[i]; hue = r.random(n)[i]
-    face, broad, stroke = ss(-1.0, 3.5, d), noise(seed + 3, 1, 5, 1.2), dabs(seed + 4, 70, 60, 13, 0.5, 0.2, 3.0)[0]
-    # Lighter towards the top of every block, a light edge along it, a soft dark one below.
-    top, foot = ss(16, 2, d) * ss(0.42, 0.05, v), ss(18, 2, d) * ss(0.55, 0.95, v)
-    c = tint(tone * (1.0 + 0.10 * (0.5 - v) + 0.10 * (broad - 0.5) + 0.07 * (stroke - 0.5)) * (1 + 0.20 * top - 0.14 * foot), hue)
-    h = face * (0.72 + 0.2 * ss(0, 16, d) + 0.08 * tone)
-    return lerp(rgb(np.full((N, N), joint), 1.0, 0.97, 0.95), c, face[..., None]), blur(h, 1.4)
+    face, broad, stroke = ss(-1.5, 3.0, d), noise(seed + 3, 1, 7, 1.2), dabs(seed + 4, 130, 30, 9, 0.5, 0.2, 3.0)[0]
+    # Lighter towards the top of every block, a soft dark edge below.
+    top, foot = ss(10, 1, d) * ss(0.45, 0.05, v), ss(11, 1, d) * ss(0.5, 0.95, v)
+    c = tint(tone * (1.0 + 0.08 * (0.5 - v) + 0.14 * (broad - 0.5) + 0.08 * (stroke - 0.5)) * (1 + 0.09 * top - 0.10 * foot), hue)
+    h = face * (0.72 + 0.2 * ss(0, 10, d) + 0.08 * tone)
+    return lerp(rgb(np.full((N, N), joint), 1.0, 0.985, 0.96), c, face[..., None]) * drift('brick', 26, 0.8), blur(h, 1.6)
 
 
 def stone():
-    # Rock: a few big planes leaning against each other, each with one tone and a light upper edge.
-    wx, wy = (noise(1, 1, 5) - 0.5) * 0.16, (noise(2, 1, 5) - 0.5) * 0.16
-    pts = grid_points(3, 4, 4, 0.9); d1, d2, i = cells(pts)
+    # Rock: planes leaning against each other, one tone running into the next, soft clefts here and there.
+    wx, wy = (noise(1, 1, 7) - 0.5) * 0.14, (noise(2, 1, 7) - 0.5) * 0.14
+    pts = grid_points(3, 5, 6, 0.95); d1, d2, i = cells(pts)
     ii = np.rint(cv2.remap(i.astype(np.float32), ((X + wx) % 1 * N).astype(np.float32), ((Y + wy) % 1 * N).astype(np.float32), cv2.INTER_NEAREST, borderMode=cv2.BORDER_WRAP)).astype(int)
     edge = bend(d2 - d1, wx, wy); r = rng(4); tone = r.random(len(pts))
-    plane = blur(tone[ii], 5); broad = noise(5, 1, 6, 1.3); st = dabs(6, 90, 62, 15, 0.6, 0.6, 3.5)[0]
+    plane = blur(tone[ii], 9); broad = noise(5, 1, 7, 1.2); st = dabs(6, 150, 40, 11, 0.6, 0.6, 3.5)[0]
     h = lift(0.55 * plane + 0.65 * broad)
-    seam = ss(0.030, 0.004, edge) * ss(0.42, 0.62, noise(7, 1, 4))
-    light = np.clip(rim(blur(tone[ii], 2.2), 5) * 1.5, -0.5, 0.8)
-    c = tint((0.92 + 0.20 * plane + 0.10 * (broad - 0.5) + 0.09 * (st - 0.5)) * (1 + 0.16 * light) * (1 - 0.20 * seam), plane * 0.6 + broad * 0.4)
-    return c, h
+    seam = ss(0.040, 0.0, edge) * ss(0.40, 0.62, noise(7, 1, 5))
+    light = np.clip(rim(blur(tone[ii], 3.5), 6) * 1.3, -0.5, 0.6)
+    c = tint((0.93 + 0.17 * plane + 0.14 * (broad - 0.5) + 0.08 * (st - 0.5)) * (1 + 0.10 * light) * (1 - 0.24 * blur(seam, 1.5)), plane * 0.6 + broad * 0.4)
+    return c * drift('stone', 16, 1.0), blur(h - 0.12 * seam, 1.5)
 
 
-def brick(): return masonry(20, 5, 4, 0.76)
+def brick(): return masonry(20, 9, 6, 0.74, 0.32, 9.0, 0.13)
 
 
 def timber():
-    # One broad board after another: a tone each, long soft strokes, a few dark lines that taper out.
-    w = 3; k = np.floor(X * w).astype(int) % w; u = X * w - np.floor(X * w)
-    r = rng(31); tone = np.array([0.98, 1.05, 0.94])[k]
-    long = noise(32, 1, 9, 1.0, 1.0, 7.0); wave = noise(33, 1, 4, 1.0, 1.0, 5.0)
-    grain = np.abs(np.sin(np.pi * (2.0 * u + wave * 2.6 + k * 0.37)))
-    line = ss(0.90, 0.99, ridges(34, 2, 11, 1.0, 1.0, 11.0)) * ss(0.45, 0.7, noise(35, 1, 4))
-    c = tint(tone * (0.90 + 0.13 * grain + 0.14 * (long - 0.5) * 2) * (1 - 0.20 * line), 0.35 + 0.5 * long)
-    h = lift(0.5 * blur(grain, 2) + 0.7 * long - 0.35 * line)
-    return c, h
+    # Weathered wood: long soft strokes along the grain, now and then a check that tapers out.
+    long, mid = noise(32, 1, 12, 1.0, 1.0, 8.0), noise(33, 4, 34, 0.9, 1.0, 16.0)
+    line = blur(ss(0.93, 0.995, ridges(34, 2, 12, 1.0, 1.0, 12.0)) * ss(0.50, 0.72, noise(35, 1, 5)), 1.4)
+    c = tint((0.96 + 0.24 * (long - 0.5) + 0.15 * (mid - 0.5)) * (1 - 0.22 * line), 0.30 + 0.6 * long)
+    return c * drift('timber', 20, 0.8), blur(lift(0.7 * long + 0.35 * mid - 0.3 * line), 1.5)
 
 
 def bark():
-    # Broad ribs up the trunk, lit from one side.
-    wave = noise(41, 1, 5, 1.2, 1.0, 2.2); rib = X * 4 + (wave - 0.5) * 1.5
-    f = rib - np.floor(rib); body = np.sin(np.pi * f) ** 0.6
-    cut = ss(0.52, 0.66, noise(42, 1, 9, 1.0, 1.0, 2.0)) * ss(0.35, 0.1, np.abs(f - 0.5)) * 0.35
-    long = noise(43, 1, 8, 1.0, 1.0, 5.0)
-    c = tint((0.84 + 0.20 * body + 0.10 * (0.5 - f) + 0.12 * (long - 0.5)) * (1 - 0.2 * cut), 0.35 + 0.5 * body)
-    return c, blur(lift(body - cut), 5)
+    # Ribs up the trunk that part and meet again, a hand wide, soft in the furrows; moss where the weather comes from.
+    wave = noise(41, 1, 7, 1.0, 1.0, 4.5); two = noise(42, 1, 7, 1.0, 1.0, 5.0)
+    a, b = np.abs(np.sin(np.pi * (X * 9 + (wave - 0.5) * 2.6))), np.abs(np.sin(np.pi * (X * 6 + (two - 0.5) * 3.2)))
+    body = blur(np.minimum(a, 0.35 + 0.65 * b) ** 0.75, 1.8); long = noise(43, 1, 14, 1.0, 1.0, 5.0)
+    c = tint(0.76 + 0.30 * body + 0.22 * (long - 0.5), 0.35 + 0.4 * body)
+    return c * drift('bark', 18, 1.1), blur(lift(body + 0.3 * long), 1.6)
 
 
 def plaster():
-    broad = noise(51, 1, 5, 1.4); st = dabs(52, 120, 58, 17, 0.45, 0.35, 5.0)[0]
-    c = tint(0.97 + 0.10 * (broad - 0.5) + 0.075 * (st - 0.5), 0.35 + 0.5 * broad)
-    return c, lift(blur(st, 4) * 0.5 + broad)
+    broad = noise(51, 1, 6, 1.3); st = dabs(52, 200, 40, 14, 0.45, 0.35, 5.0)[0]; run = noise(53, 1, 12, 1.1, 1.0, 6.0)
+    c = tint(0.97 + 0.11 * (broad - 0.5) + 0.06 * (st - 0.5) + 0.10 * (run - 0.5), 0.35 + 0.5 * broad)
+    return c * drift('plaster', 34, 0.55), lift(blur(st, 4) * 0.4 + broad)
 
 
 def thatch():
-    # Fat bundles in three courses, cut off straight at the lower end.
-    rows = 3; y = Y * rows + (noise(61, 1, 6, 1.0) - 0.5) * 0.20; k = np.floor(y); t = y - k
-    m = 9; x = X * m + (k % 2) * 0.5 + (noise(62, 1, 4) - 0.5) * 0.5; i = np.floor(x); f = x - i
-    tone = rng(63).random((rows, m)); tone = tone[(k % rows).astype(int), (i % m).astype(int)]
-    body = np.sin(np.pi * np.clip(f, 0, 1)) ** 0.5; straw = noise(64, 3, 46, 0.5, 1.0, 12.0)
-    lip, under = ss(0.80, 0.93, t) * ss(1.0, 0.95, t), 1 - ss(0.0, 0.22, t)
-    c = tint((0.86 + 0.14 * body + 0.10 * tone + 0.12 * (straw - 0.5) + 0.10 * t) * (1 + 0.16 * lip) * (1 - 0.30 * under), 0.45 + 0.5 * t)
-    return c, blur(lift(0.7 * t + 0.35 * body + 0.1 * straw), 1.6)
+    # Courses of straw, combed downwards, the lower end of each a little ragged and lit; soft shade under it.
+    rows = 4; y = Y * rows + (noise(61, 1, 14, 0.8) - 0.5) * 0.24; k = np.floor(y); t = y - k
+    straw, wisps = noise(64, 6, 60, 0.7, 1.0, 14.0), noise(65, 2, 16, 0.9, 1.0, 5.0)
+    lip, under = ss(0.76, 0.92, t) * ss(1.0, 0.95, t), 1 - ss(0.0, 0.26, t)
+    c = tint((0.92 + 0.17 * (straw - 0.5) + 0.20 * (wisps - 0.5) + 0.08 * t) * (1 + 0.07 * lip) * (1 - 0.26 * under), 0.45 + 0.4 * t)
+    return c * drift('thatch', 20, 1.1), blur(lift(0.75 * t + 0.25 * straw + 0.2 * wisps), 1.5)
 
 
 def slate():
-    # Big shingles, no two of one width, round at the lower edge.
-    rows, cols, r = 4, 5, rng(70)
-    y = (Y * rows + (noise(71, 1, 6) - 0.5) * 0.10) % rows; k = np.floor(y).astype(int) % rows; t = y - np.floor(y)
-    x = (X * cols + (k % 2) * 0.5 + r.uniform(-0.12, 0.12, rows)[k]) % cols; i = np.floor(x).astype(int) % cols; f = x - np.floor(x)
-    drop = r.uniform(0.0, 0.09, (rows, cols))[k, i]; side = np.minimum(f, 1 - f)
-    # The lower end is at t = 1; its corners are cut round.
-    end = 1 - drop - 0.16 * ss(0.30, 0.0, side) ** 1.6
-    on = ss(0.012, 0.035, side) * ss(end + 0.012, end - 0.012, t); tone = r.uniform(0.90, 1.12, (rows, cols))[k, i]; hue = r.random((rows, cols))[k, i]
-    edge = ss(0.13, 0.02, end - t) * on; under = ss(0.26, 0.02, t)
-    broad = noise(72, 1, 5)
-    face = (tone * (0.93 + 0.14 * t + 0.08 * (broad - 0.5))) * (1 + 0.20 * edge) * (1 - 0.26 * under)
-    c = lerp(rgb(np.full((N, N), 0.60), 0.97, 0.98, 1.05), tint(face, hue), on[..., None])
-    return c, blur(on * (0.35 + 0.6 * t), 1.5)
+    # Shingles a hand and a half wide, no two of one width or one tone.
+    rows, cols, r = 8, 9, rng(70)
+    y = (Y * rows + (noise(71, 1, 9) - 0.5) * 0.12) % rows; k = np.floor(y).astype(int) % rows; t = y - np.floor(y)
+    cuts = np.sort((np.arange(cols) + r.uniform(-0.28, 0.28, (rows, cols))) / cols, 1); xs = (X + (k % 2) * 0.5 / cols) % 1
+    i = np.zeros((N, N), int); f = np.zeros((N, N)); side = np.zeros((N, N))
+    for q in range(rows):
+        on = k == q; c0 = cuts[q]; j = np.searchsorted(c0, xs[on], 'right') - 1; a = c0[j % cols] - (j < 0); b = np.where(j == cols - 1, c0[0] + 1, c0[(j + 1) % cols])
+        i[on] = j % cols; side[on] = np.minimum(xs[on] - a, b - xs[on]) * cols
+    drop = r.uniform(0.0, 0.10, (rows, cols))[k, i]; end = 1 - drop - 0.05 * ss(0.16, 0.0, side)
+    on = ss(0.010, 0.055, side) * ss(end + 0.02, end - 0.03, t); tone = r.uniform(0.86, 1.13, (rows, cols))[k, i]; hue = r.random((rows, cols))[k, i]
+    edge = ss(0.18, 0.02, end - t) * on; under = ss(0.30, 0.0, t); broad, run = noise(72, 1, 7), noise(73, 3, 18, 1.0, 1.0, 5.0)
+    face = tone * (0.95 + 0.10 * t + 0.10 * (broad - 0.5) + 0.10 * (run - 0.5)) * (1 + 0.07 * edge) * (1 - 0.22 * under)
+    return lerp(rgb(np.full((N, N), 0.64), 0.98, 0.99, 1.03), tint(face, hue), on[..., None]) * drift('slate', 14, 0.9), blur(on * (0.35 + 0.6 * t), 1.5)
 
 
 def cloth():
-    fold = noise(81, 1, 4, 1.3, 1.0, 2.6); st = dabs(82, 60, 80, 14, 0.2, np.pi / 2, 5.0)[0]
-    return tint(0.94 + 0.17 * (fold - 0.5) * 2 + 0.05 * (st - 0.5), fold), fold
+    fold = noise(81, 1, 5, 1.2, 1.0, 2.6); st = dabs(82, 60, 80, 14, 0.2, np.pi / 2, 5.0)[0]
+    return tint(0.95 + 0.16 * (fold - 0.5) + 0.05 * (st - 0.5), fold) * drift('cloth', 26, 0.6), fold
 
 
 def metal():
-    broad = noise(91, 1, 4, 1.3); st = dabs(92, 60, 70, 7, 0.3, 0.9, 2.2)[0]
-    return tint(0.95 + 0.14 * (broad - 0.5) + 0.13 * (st - 0.5), 0.5 * broad + 0.2), lift(broad)
+    broad = noise(91, 1, 5, 1.2); st = dabs(92, 90, 50, 7, 0.3, 0.9, 2.6)[0]
+    return tint(0.95 + 0.12 * (broad - 0.5) + 0.12 * (st - 0.5), 0.5 * broad + 0.2) * drift('metal', 13, 0.55), lift(broad)
+
+
+def pebbles(seed, n, lo, hi):
+    """Stones trodden into something: how much of a stone there is at a point, how it is lit from above, and its number."""
+    p, size = rng(seed).random((n, 2)), rng(seed + 1).uniform(lo, hi, n); w = (noise(seed + 2, 2, 12) - 0.5) * 0.012
+    d, i = cKDTree(p, boxsize=1.0).query(np.stack([((X + w) % 1).ravel(), ((Y - w) % 1).ravel()], 1)); d, i = d.reshape(N, N), i.reshape(N, N)
+    s = d / size[i]; return ss(1.05, 0.80, s), ((Y - p[i, 1] + 0.5) % 1 - 0.5) / size[i], i
 
 
 def earth():
-    # Trodden ground: overlapping dabs, here and there a flat stone. Its height is what other shaders wander along: broad and smooth.
-    broad = noise(101, 1, 7, 1.15); v, _ = dabs(102, 170, 34, 17, 0.7, 0.0, 3.2)
-    p = rng(105).random((26, 2)); size = rng(106).uniform(0.012, 0.026, 26)
-    d, i = cKDTree(p, boxsize=1.0).query(np.stack([((X + (broad - 0.5) * 0.03) % 1).ravel(), Y.ravel()], 1)); d, i = d.reshape(N, N), i.reshape(N, N)
-    s = d / size[i]; on = ss(1.05, 0.88, s); up = ((Y - p[i, 1] + 0.5) % 1 - 0.5) / size[i]
-    c = tint(0.95 + 0.13 * (broad - 0.5) + 0.14 * (v - 0.5), 0.35 + 0.5 * broad)
-    c = lerp(c * (1 - 0.16 * ss(1.5, 1.0, s))[..., None], tint(1.10 - 0.13 * up, np.full((N, N), 0.4)), (on * 0.75)[..., None])
-    return c, np.clip(lift(broad) + on * 0.10, 0, 1)
+    # Trodden ground: broad stains, small stones half sunk in it that hardly stand out. Its height is what other shaders wander along: broad and smooth.
+    broad = noise(101, 1, 8, 1.05); v, _ = dabs(102, 420, 19, 10, 0.9, 0.0, 3.0)
+    on, up, i = pebbles(105, 300, 0.006, 0.017); tone = rng(107).uniform(0.93, 1.12, 300)[i]; bed = blur(on, 4)
+    c = tint((0.95 + 0.17 * (broad - 0.5) + 0.11 * (v - 0.5)) * (1 - 0.10 * bed), 0.35 + 0.5 * broad)
+    c = lerp(c, tint(tone * (1.0 - 0.07 * up), np.full((N, N), 0.35)), (on * 0.5)[..., None])
+    return c * drift('earth', 24, 1.0), np.clip(lift(broad) * 0.9 + blur(on, 1.2) * 0.10, 0, 1)
 
 
 def turf():
     # A meadow is one colour with other colours in it: soft tufts, no blades.
-    broad = noise(111, 1, 6, 1.2); v, h = dabs(112, 620, 17, 7.5, 0.75, np.pi / 2, 2.0)
-    c = tint(0.95 + 0.12 * (broad - 0.5) + 0.17 * (v - 0.5) * (0.55 + 0.9 * broad), 0.3 + 0.55 * v)
-    return c, lift(0.8 * blur(h, 2) + 0.6 * broad)
+    broad = noise(111, 1, 8, 1.1); v, h = dabs(112, 1500, 12, 4.2, 0.8, np.pi / 2, 2.0)
+    c = tint(0.95 + 0.14 * (broad - 0.5) + 0.20 * (v - 0.5) * (0.6 + 0.8 * broad), 0.3 + 0.5 * v)
+    return c * drift('turf', 12, 0.8), lift(0.7 * blur(h, 2) + 0.7 * broad)
 
 
 def cobble():
-    # Big worn setts in earth: one tone each, light from above, wide soft joints.
-    wx, wy = (noise(121, 1, 6) - 0.5) * 0.045, (noise(122, 1, 6) - 0.5) * 0.045
-    pts = grid_points(123, 6, 6, 0.50); d1, d2, i = cells(pts); edge = bend(d2 - d1, wx, wy)
+    # Worn setts a span across, in earth: one tone each, a soft light from above, soft joints with a little green in them.
+    wx, wy = (noise(121, 1, 9) - 0.5) * 0.03, (noise(122, 1, 9) - 0.5) * 0.03
+    pts = grid_points(123, 14, 14, 0.62); d1, d2, i = cells(pts); edge = bend(d2 - d1, wx, wy)
     ii = np.rint(cv2.remap(i.astype(np.float32), ((X + wx) % 1 * N).astype(np.float32), ((Y + wy) % 1 * N).astype(np.float32), cv2.INTER_NEAREST, borderMode=cv2.BORDER_WRAP)).astype(int)
-    r = rng(124); tone, hue = r.uniform(0.92, 1.09, len(pts))[ii], r.random(len(pts))[ii]
-    on = ss(0.006, 0.030, edge); dome = ss(0.008, 0.080, edge)
-    up = rim(blur(dome, 2), 6); broad = noise(125, 1, 6); st = dabs(126, 100, 26, 10, 0.5, 0.3, 3.0)[0]
-    face = tint(tone * (0.95 + 0.09 * dome + 0.08 * (broad - 0.5) + 0.06 * (st - 0.5)) * (1 + 0.24 * np.clip(up, -0.6, 0.8)), hue)
-    return lerp(rgb(0.845 + 0.10 * (broad - 0.5), 1.03, 0.99, 0.92), face, on[..., None]), blur(0.12 + 0.8 * on * (0.6 + 0.4 * dome), 1.6)
+    r = rng(124); tone, hue = r.uniform(0.87, 1.12, len(pts))[ii], r.random(len(pts))[ii]
+    on = ss(0.003, 0.016, edge); dome = blur(ss(0.004, 0.040, edge), 1)
+    up = rim(dome, 3); broad = noise(125, 1, 7); st = dabs(126, 260, 13, 6, 0.6, 0.3, 2.6)[0]
+    face = tint(tone * (0.93 + 0.12 * dome + 0.12 * (broad - 0.5) + 0.07 * (st - 0.5)) * (1 + 0.12 * np.clip(up, -0.6, 0.8)), hue)
+    joint = lerp(rgb(0.80 + 0.12 * (broad - 0.5), 1.03, 0.99, 0.92), rgb(0.80 + 0.1 * (st - 0.5), 0.94, 1.05, 0.80), (ss(0.5, 0.75, noise(127, 1, 6)) * 0.7)[..., None])
+    return lerp(joint, face, on[..., None]) * drift('cobble', 20, 0.9), blur(0.12 + 0.8 * on * (0.6 + 0.4 * dome), 1.4)
 
 
 def petals(seed, count, l, w, soft=1.0):
@@ -210,7 +217,7 @@ def petals(seed, count, l, w, soft=1.0):
                 if not (-l * 2 < cx < N + l * 2 and -l * 2 < cy < N + l * 2): continue
                 t = np.linspace(0, 1, 9); half = p * np.sin(np.pi * t ** 0.75) ** 0.8
                 mid = np.stack([cx + np.cos(a) * q * (t - 0.5) * 2, cy + np.sin(a) * q * (t - 0.5) * 2], 1); side = np.array([-np.sin(a), np.cos(a)])
-                for sg, b in ((1, 1.0), (-1, 0.86)):
+                for sg, b in ((1, 1.0), (-1, 0.90)):
                     i = [(np.concatenate([mid, (mid + sg * side * half[:, None])[::-1]]) * s * 8).astype(np.int32)]
                     cv2.fillPoly(v, i, float(tone * b), cv2.LINE_8, 3); cv2.fillPoly(h, i, float(z), cv2.LINE_8, 3)
     down = lambda i: blur(cv2.resize(i, (N, N), interpolation=cv2.INTER_AREA).astype(float), soft)
@@ -218,134 +225,98 @@ def petals(seed, count, l, w, soft=1.0):
 
 
 def leaf():
-    v, h = petals(131, 360, 24, 15, 1.6)
-    return tint(0.84 + 0.27 * v, 0.25 + 0.75 * v), lift(blur(h, 2))
+    v, h = petals(131, 900, 14, 7, 1.7)
+    return tint(0.80 + 0.32 * v, 0.25 + 0.75 * v) * drift('leaf', 16, 0.6), lift(blur(h, 2))
 
 
 def bone():
-    long, broad = noise(141, 1, 9, 1.0, 1.0, 5.0), noise(142, 1, 4)
-    return tint(0.94 + 0.14 * (long - 0.5) + 0.12 * (broad - 0.5), broad), long
+    long, broad = noise(141, 1, 12, 1.0, 1.0, 5.0), noise(142, 1, 5)
+    return tint(0.94 + 0.14 * (long - 0.5) + 0.12 * (broad - 0.5), broad) * drift('bone', 22, 0.6), long
 
 
 def snow():
-    broad, drift = noise(151, 1, 4, 1.4), noise(152, 1, 8, 1.2, 1.0, 2.6)
-    return tint(0.97 + 0.08 * (drift - 0.5) + 0.05 * (broad - 0.5), 0.2 + 0.5 * drift), lift(0.6 * drift + broad)
+    broad, waves = noise(151, 1, 4, 1.4), noise(152, 1, 9, 1.2, 1.0, 2.6)
+    return tint(0.97 + 0.08 * (waves - 0.5) + 0.05 * (broad - 0.5), 0.2 + 0.5 * waves) * drift('snow', 22), lift(0.6 * waves + broad)
 
 
 def ice():
-    pts = grid_points(161, 4, 4, 0.9); d1, d2, i = cells(pts); tone = rng(162).random(len(pts))[i]; edge = d2 - d1; broad = noise(163, 1, 4)
-    return tint((0.92 + 0.12 * tone + 0.10 * (broad - 0.5)) * (1 + 0.20 * ss(0.020, 0.003, edge)), 0.2 * broad), blur(0.5 + 0.35 * tone - 0.25 * ss(0.03, 0.0, edge), 2)
+    pts = grid_points(161, 5, 5, 0.9); d1, d2, i = cells(pts); tone = rng(162).random(len(pts))[i]; edge = d2 - d1; broad = noise(163, 1, 5)
+    return tint((0.92 + 0.12 * blur(tone, 3) + 0.10 * (broad - 0.5)) * (1 + 0.12 * ss(0.020, 0.003, edge)), 0.2 * broad) * drift('ice', 20), blur(0.5 + 0.35 * tone - 0.25 * ss(0.03, 0.0, edge), 2)
 
 
 def sand():
-    broad = noise(171, 1, 4, 1.3); w = np.sin(2 * np.pi * (Y * 7 + (noise(172, 1, 4) - 0.5) * 2.4)) * 0.5 + 0.5
-    return tint(0.96 + 0.09 * (broad - 0.5) + 0.06 * (w - 0.5), broad), lift(0.4 * blur(w, 3) + broad)
+    broad = noise(171, 1, 5, 1.3); w = np.sin(2 * np.pi * (Y * 9 + (noise(172, 1, 4) - 0.5) * 2.4)) * 0.5 + 0.5
+    return tint(0.96 + 0.09 * (broad - 0.5) + 0.05 * (w - 0.5), broad) * drift('sand', 22), lift(0.4 * blur(w, 3) + broad)
 
 
 def lava():
-    pts = grid_points(181, 5, 5, 0.9); d1, d2, i = cells(pts); wx, wy = (noise(182, 1, 6) - 0.5) * 0.08, (noise(183, 1, 6) - 0.5) * 0.08
-    edge = bend(d2 - d1, wx, wy); dome = ss(0.012, 0.075, edge); broad = noise(184, 1, 5)
-    return tint(0.70 + 0.34 * dome + 0.14 * (broad - 0.5) + 0.12 * np.clip(rim(blur(dome, 2), 6), -0.5, 0.8), broad), blur(dome * (0.8 + 0.2 * broad), 1.5)
+    pts = grid_points(181, 6, 6, 0.9); d1, d2, i = cells(pts); wx, wy = (noise(182, 1, 6) - 0.5) * 0.08, (noise(183, 1, 6) - 0.5) * 0.08
+    edge = bend(d2 - d1, wx, wy); dome = ss(0.006, 0.060, edge); broad = noise(184, 1, 5)
+    return tint(0.74 + 0.30 * dome + 0.14 * (broad - 0.5) + 0.08 * np.clip(rim(blur(dome, 2), 5), -0.5, 0.8), broad) * drift('lava', 24), blur(dome * (0.8 + 0.2 * broad), 1.5)
 
 
 def moss():
-    broad = noise(191, 1, 6, 1.1); v, h = dabs(192, 420, 13, 10, np.pi, 0, 2.6)
-    return tint(0.92 + 0.14 * (broad - 0.5) + 0.20 * (v - 0.5), 0.3 + 0.5 * v), lift(blur(h, 3) + 0.5 * broad)
+    broad = noise(191, 1, 7, 1.1); v, h = dabs(192, 700, 9, 7, np.pi, 0, 2.6)
+    return tint(0.92 + 0.14 * (broad - 0.5) + 0.16 * (v - 0.5), 0.3 + 0.5 * v) * drift('moss', 14), lift(blur(h, 3) + 0.5 * broad)
 
 
 def redrock():
-    # Layers, each a tone, with a light lip.
-    y = Y * 5 + (noise(201, 1, 5) - 0.5) * 0.7; k = np.floor(y); t = y - k; tone = np.array([0.95, 1.08, 0.90, 1.04, 0.98])[(k % 5).astype(int)]; broad = noise(202, 1, 5)
-    return tint(tone * (0.97 + 0.12 * (broad - 0.5)) * (1 + 0.14 * ss(0.22, 0.04, t) * ss(0.0, 0.03, t) - 0.18 * ss(0.80, 0.98, t)), broad), blur(lift(0.6 * (1 - t) + 0.5 * broad + 0.2 * tone), 2.5)
+    # Layers, each a tone, one running into the next.
+    y = Y * 6 + (noise(201, 1, 6) - 0.5) * 0.9; k = np.floor(y); t = y - k; tone = np.array([0.95, 1.06, 0.92, 1.03, 0.98, 1.05])[(k % 6).astype(int)]; broad = noise(202, 1, 6)
+    return tint(blur(tone, 2) * (0.97 + 0.14 * (broad - 0.5)) * (1 + 0.06 * ss(0.22, 0.04, t) * ss(0.0, 0.03, t) - 0.14 * ss(0.75, 0.98, t)), broad) * drift('redrock', 18), blur(lift(0.6 * (1 - t) + 0.5 * broad + 0.2 * tone), 2.5)
 
 
 def salt():
-    pts = grid_points(211, 4, 4, 0.7); d1, d2, i = cells(pts); edge = d2 - d1; broad = noise(212, 1, 5)
-    return tint(0.95 + 0.08 * (broad - 0.5) + 0.12 * ss(0.035, 0.008, edge), 0.4 + 0.3 * broad), blur(0.4 + 0.5 * ss(0.045, 0.0, edge) + 0.2 * broad, 2)
+    pts = grid_points(211, 5, 5, 0.7); d1, d2, i = cells(pts); edge = d2 - d1; broad = noise(212, 1, 5)
+    return tint(0.95 + 0.08 * (broad - 0.5) + 0.09 * ss(0.035, 0.008, edge), 0.4 + 0.3 * broad) * drift('salt', 20), blur(0.4 + 0.5 * ss(0.045, 0.0, edge) + 0.2 * broad, 2)
 
 
 def scree():
-    pts = grid_points(221, 8, 8, 0.8); d1, d2, i = cells(pts); edge = d2 - d1; r = rng(222); dome = ss(0.006, 0.05, edge); tone = r.uniform(0.88, 1.12, len(pts))[i]
-    return tint((0.70 + 0.30 * dome) * tone * (1 + 0.24 * np.clip(rim(blur(dome, 1.6), 5), -0.6, 0.8)), r.random(len(pts))[i]), blur(dome * tone * 0.85, 1.4)
+    pts = grid_points(221, 13, 13, 0.8); d1, d2, i = cells(pts); edge = d2 - d1; r = rng(222); dome = ss(0.003, 0.032, edge); tone = r.uniform(0.90, 1.10, len(pts))[i]
+    return tint((0.78 + 0.22 * dome) * tone * (1 + 0.12 * np.clip(rim(blur(dome, 1.6), 3), -0.6, 0.8)), r.random(len(pts))[i]) * drift('scree', 20), blur(dome * tone * 0.85, 1.4)
 
 
 def mud():
-    c, h = earth(); broad = noise(231, 1, 4)
-    return c * (0.96 + 0.10 * (broad - 0.5))[..., None], lift(blur(h, 4) + 0.4 * broad)
+    c, h = earth(); broad = noise(231, 1, 5)
+    return c / drift('earth', 24) * drift('mud', 20) * (0.96 + 0.10 * (broad - 0.5))[..., None], lift(blur(h, 4) + 0.4 * broad)
 
 
-# ── Foliage ──
-def crown(r, line, blade, cx, cy, rx, ry, n, size, up=0.32):
-    """A round mass of broad leaves: dark and cool below, bright above, its edge made of whole leaves."""
-    spots = []
-    for k in range(n):
-        q, a = np.sqrt((k + 0.5) / n), k * 2.39996 + r.random() * 0.6
-        spots.append((np.cos(a) * q, np.sin(a) * q, q))
-    # From below upwards, so that the lit ones lie on top.
-    for x, y, q in sorted(spots, key=lambda s: -s[1] + 0.35 * s[2]):
-        light = np.clip(0.50 - 0.42 * y - 0.10 * (1 - q) + r.normal() * 0.07, 0.10, 0.98)
-        a = np.arctan2(y, x + 1e-6) if q > 0.45 else r.uniform(0, 2 * np.pi)
-        a = a + r.normal() * 0.45; l = size * r.uniform(0.85, 1.2)
-        px, py = cx + x * rx - np.cos(a) * l * 0.4, cy + y * ry - np.sin(a) * l * 0.4
-        blade(px, py, a, l, l * up, light, False)
+# ── How light it comes out ──
+def lit(c, h, power, floor, deep):
+    """Mean of what a shader makes of a picture: tint and openness, as surfaces.ts works them out."""
+    at = lambda x, y: np.roll(np.roll(h, -y, 0), -x, 1)
+    around = (at(5, 0) + at(-5, 0) + at(0, 5) + at(0, -5) + at(11, 11) + at(-11, -11)) / 6
+    return (np.maximum(c * 2, 0.02) ** (power * 1.25) * np.clip(1 - np.maximum(0, around - h) * deep, floor, 1)[..., None]).reshape(-1, 3).mean(0)
 
 
-def broadleaf(r, line, blade): crown(r, line, blade, 0.5, 0.52, 0.33, 0.31, 74, 0.165)
+# How strongly the grained picture of a layer colours: the third number of CLASSIC in surfaces.ts. The painted one uses the same.
+POWER = dict(stone=1.1, brick=1.15, timber=1.15, bark=1.1, plaster=1.0, thatch=1.1, slate=1.15, cloth=1.0, metal=1.0, earth=1.0, turf=0.95, cobble=1.1, leaf=0.9, bone=1.0,
+             snow=0.8, ice=1.1, sand=0.5, lava=1.15, moss=1.0, redrock=1.0, salt=1.0, scree=1.05, mud=1.05)
 
 
-def canopy(r, line, blade):
-    # Three masses that belong together.
-    for x, y, q, n in ((0.33, 0.62, 0.21, 40), (0.68, 0.60, 0.20, 38), (0.50, 0.40, 0.25, 54)): crown(r, line, blade, x, y, q, q * 0.92, n, 0.125)
-
-
-def conifer(r, line, blade):
-    # A bough of fat fingers, bright at the tips.
-    for i in range(8):
-        y = 0.94 - i * 0.105; l = 0.43 * (1 - (i / 9.5) ** 1.5)
-        for s in (-1, 1):
-            a = -1.57 + s * r.uniform(1.02, 1.18)
-            for j in range(4):
-                t = (j + 0.6) / 4; blade(0.5 + np.cos(a) * l * t * 0.78, y + np.sin(a) * l * t * 0.78, a + s * r.uniform(-0.35, 0.22), l * 0.42 + 0.05, 0.040, 0.30 + 0.50 * t + r.normal() * 0.05, False)
-    for j in range(4): blade(0.5, 0.9 - j * 0.2, -1.57 + r.normal() * 0.06, 0.26, 0.045, 0.45 + 0.13 * j, False)
-
-
-def twigs(r, line, blade):
-    for a, l in ((-1.57, 0.62), (-2.15, 0.52), (-1.0, 0.52), (-2.65, 0.40), (-0.5, 0.40)):
-        p = [(0.5 + np.cos(a) * l * t, 0.95 + np.sin(a + 0.25 * (t - 0.5)) * l * t) for t in np.linspace(0, 1, 7)]; line(p, 0.014, 0.28)
-        for t in (0.45, 0.65, 0.82, 1.0):
-            for s in (-1, 1): blade(p[int(t * 6)][0], p[int(t * 6)][1], a + s * r.uniform(0.35, 0.9), r.uniform(0.10, 0.14), 0.036, 0.40 + 0.45 * t + r.normal() * 0.06, False)
-
-
-def tussock(r, line, blade):
-    # A tuft: a dozen broad blades that bend outwards, dark at the root and bright where the light gets.
-    n = 17; order = sorted(range(n), key=lambda i: -abs(i - (n - 1) / 2) + r.random() * 5)
-    for i in order:
-        x = (i - (n - 1) / 2) / ((n - 1) / 2); a = -1.57 + x * 0.78 + r.normal() * 0.10; l = r.uniform(0.62, 0.92) * (1 - 0.34 * abs(x)); w = r.uniform(0.026, 0.038)
-        t = np.linspace(0, 1, 9); bow = x * 0.55 + r.normal() * 0.18; root = np.array([0.5 + x * 0.17, 0.985])
-        mid = np.stack([root[0] + np.cos(a + bow * t * 0.7) * l * t, root[1] + np.sin(a + bow * t * 0.7) * l * t], 1); v = r.uniform(0.62, 0.95)
-        for a0, b0, k in zip(mid, mid[1:], np.linspace(0, 1, 8)): line([a0, b0], w * (1 - k ** 1.7 * 0.93), v * (0.52 + 0.55 * k))
-
-
-SPRAYS = [broadleaf, conifer, twigs, tussock, canopy]
+def level(name, c, h):
+    """As light and of the same colour as the grained picture is on average, so that no wall and no field changes its value."""
+    i = ORDER.index(name); f, k = ('', i) if i < 14 else ('-wild', i - 14)
+    old = [cv2.imread(os.path.join(OUT, w + f + '.webp'))[k * N:(k + 1) * N, :, ::-1] / 255.0 for w in ('colour', 'height')]
+    want = lit(old[0], old[1][..., 0], POWER[name], 70 / 255, 420 / 255)
+    c = np.clip(c / c.reshape(-1, 3).mean(0) * 0.5, 0, 1)
+    for _ in range(4): c = np.clip(c * (want / lit(c, h, POWER[name], 205 / 255, 130 / 255)) ** (1 / (POWER[name] * 1.25)), 0, 1)
+    return c
 
 
 def main():
     colour, height = [], []
     for name in ORDER:
-        c, h = globals()[name](); c = np.clip(c, 0, None)
-        c = np.clip(c / c.reshape(-1, 3).mean(0) * 0.5, 0, 1)
+        c, h = globals()[name](); h = np.clip(h, 0, 1); c = level(name, np.clip(c, 0, None), h)
         colour.append((c * 255 + 0.5).astype(np.uint8)); height.append((np.clip(h, 0, 1) * 255 + 0.5).astype(np.uint8))
         print(name, 'spread %.3f' % (c.mean(2).std() * 2), 'height %.2f +- %.2f' % (h.mean(), h.std()))
     os.makedirs(HERE, exist_ok=True)
     cv2.imwrite(os.path.join(HERE, 'colour.webp'), np.vstack(colour)[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 90])
     cv2.imwrite(os.path.join(HERE, 'height.webp'), np.vstack(height), [cv2.IMWRITE_WEBP_QUALITY, 92])
-    sprays = [spray(f, 300 + i) for i, f in enumerate(SPRAYS)]
-    cv2.imwrite(os.path.join(HERE, 'cards.webp'), np.vstack([np.hstack(s) for s in sprays]), [cv2.IMWRITE_WEBP_QUALITY, 92])
     if os.environ.get('SHEET'):
         tiles = [np.vstack([a[..., ::-1], np.repeat(b[..., None], 3, 2)]) for a, b in zip(colour, height)]
         while len(tiles) % 8: tiles.append(np.zeros_like(tiles[0]))
         cv2.imwrite(os.environ['SHEET'], cv2.resize(np.vstack([np.hstack(tiles[i:i + 8]) for i in range(0, len(tiles), 8)]), None, fx=0.45, fy=0.45, interpolation=cv2.INTER_AREA))
-        cv2.imwrite(os.environ['SHEET'].replace('.png', '-cards.png'), cv2.resize(np.hstack([np.vstack(s) for s in sprays]), None, fx=0.6, fy=0.6, interpolation=cv2.INTER_AREA))
 
 
 if __name__ == '__main__':
