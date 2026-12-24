@@ -57,7 +57,7 @@ export function drownedSpire(_v: number, d: Detail): Prop {
   const out: Prop = [], W = 2.35, wet = 3.6, r = mulberry32(77), lean = (p: Poly): Poly => xf(p, { r: [0.045, 0, -0.075] });
   const course = (y0: number, y1: number, w0: number, w1: number): Poly => loft([{ y: y0, rx: w0, rz: w0, sq: 1 }, { y: y1, rx: w1, rz: w1, sq: 1 }], { n: 4 });
   // Shaft with a string course, then the belfry: four corner piers and air between them.
-  const tower: Poly[] = [course(-1.2, 7.6, W * 1.3, W * 1.24), course(7.6, 8.0, W * 1.36, W * 1.36)];
+  const tower: Poly[] = [course(-1.2, 1.2, W * 1.3, W * 1.3), course(1.2, 7.6, W * 1.3, W * 1.24), course(7.6, 8.0, W * 1.36, W * 1.36)];
   for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) tower.push(xf(block(1.05, 4.1, 1.05, { y0: 0 }), { p: [x * 1.78, 8.0, z * 1.78] }));
   tower.push(course(12.1, 12.7, W * 1.34, W * 1.4)); for (const s of [-1, 1]) tower.push(extrude([[-1.3, 11.2], [-0.8, 11.75], [0, 12.0], [0.8, 11.75], [1.3, 11.2], [1.3, 12.15], [-1.3, 12.15]], s * 1.78 - 0.4, s * 1.78 + 0.4), xf(extrude([[-1.3, 11.2], [-0.8, 11.75], [0, 12.0], [0.8, 11.75], [1.3, 11.2], [1.3, 12.15], [-1.3, 12.15]], s * 1.78 - 0.4, s * 1.78 + 0.4), { r: [0, Math.PI / 2, 0] }));
   out.push(part(lean(join(...tower)), tide(wet)));
@@ -100,15 +100,15 @@ export function facelessLord(_v: number, d: Detail): Prop {
   out.push(part(join(loft([{ y: 7.35, r: 0.4 }, { y: 7.7, rx: 0.56, rz: 0.6 }, { y: 8.3, rx: 0.62, rz: 0.66 }, { y: 8.75, rx: 0.56, rz: 0.6 }, { y: 9.0, r: 0.3 }], { n }), xf(block(0.86, 1.12, 0.3), { p: [0, 8.1, 0.52] })), { ...PALE, c: (f) => (f.nz > 0.9 ? '#cfc7b1' : f.g % 6 === 1 ? '#a9a18e' : '#b8af9a') }));
   const teeth = d ? 5 : 9; out.push(part(join(loft([{ y: 8.62, r: 0.72 }, { y: 8.98, r: 0.75 }], { n, arc: [0, TAU], thick: 0.1 }), ...Array.from({ length: teeth }, (_, i) => xf(block(0.2, 0.5, 0.12), { p: polar((i / teeth) * TAU, 0.72, 9.14), r: [0, (i / teeth) * TAU, 0] }))), PALE));
   // The scaffold on his left, which nobody has come back for.
-  const post = (x: number, z: number, h: number): Poly => tube([[x, -0.5, z], [x + (r() - 0.5) * 0.12, h, z]], [0.1, 0.075], d ? 4 : 5), poles = [post(2.5, -1.5, 9.2), post(2.5, 1.7, 8.7), post(4.1, -1.4, 7.0), post(4.1, 1.6, 9.6)];
-  const rails = [2.6, 5.2, 7.6].flatMap((y) => [tube([[2.5, y, -1.8], [2.5, y, 2.0]], [0.06], 4), tube([[4.1, y - 0.03, -1.7], [4.1, y, 1.9]], [0.06], 4), tube([[2.2, y, 1.65], [4.4, y, 1.65]], [0.06], 4), tube([[2.2, y, -1.45], [4.4, y, -1.45]], [0.06], 4)]);
-  out.push(part(join(...poles, ...(d ? rails.slice(0, 8) : rails), tube([[2.5, 0, 1.75], [4.1, 5.0, 1.75]], [0.055], 4)), timber), part(join(...[2.7, 5.3, 7.7].flatMap((y, i) => [-0.55, 0.05, 0.6].map((x, k) => (i === 2 && k === 1 ? block(0.01, 0.01, 0.01) : xf(block(0.5, 0.07, 3.5 - i * 0.5), { p: [3.3 + x, y, 0.1 + (r() - 0.5) * 0.3], r: [0, (r() - 0.5) * 0.04, 0] }))))), plank));
+  const post = (x: number, z: number, h: number): Poly => tube([[x, -0.5, z], [x + (r() - 0.5) * 0.12, h, z]], [0.1, 0.075], d ? 4 : 5), poles = [post(2.4, -1.5, 9.2), post(2.4, 1.7, 8.7), post(3.7, -1.4, 7.0), post(3.7, 1.6, 9.6)];
+  const rails = [2.6, 5.2, 7.6].flatMap((y) => [tube([[2.4, y, -1.8], [2.4, y, 2.0]], [0.06], 4), tube([[3.7, y - 0.03, -1.7], [3.7, y, 1.9]], [0.06], 4), tube([[2.1, y, 1.65], [3.95, y, 1.65]], [0.06], 4), tube([[2.1, y, -1.45], [3.95, y, -1.45]], [0.06], 4)]);
+  out.push(part(join(...poles, ...(d ? rails.slice(0, 8) : rails), tube([[2.4, 0, 1.75], [3.7, 5.0, 1.75]], [0.055], 4)), timber), part(join(...[2.7, 5.3, 7.7].flatMap((y, i) => [-0.55, 0.05, 0.6].map((x, k) => (i === 2 && k === 1 ? block(0.01, 0.01, 0.01) : xf(block(0.5, 0.07, 3.5 - i * 0.5), { p: [3.05 + x * 0.9, y, 0.1 + (r() - 0.5) * 0.3], r: [0, (r() - 0.5) * 0.04, 0] }))))), plank));
   if (d) return out;
   // Ladder, a bucket on its rope, chips, and the chalk line down the middle of nothing.
-  const rungs = Array.from({ length: 9 }, (_, i) => tube([[4.5, 0.3 + i * 0.58, 1.0 + i * 0.05], [4.5, 0.3 + i * 0.58, 1.55 + i * 0.05]], [0.035], 3)); rungs.push(tube([[4.5, -0.1, 0.96], [4.5, 5.5, 1.46]], [0.05], 4), tube([[4.5, -0.1, 1.51], [4.5, 5.5, 2.01]], [0.05], 4));
+  const rungs = Array.from({ length: 9 }, (_, i) => tube([[3.95, 0.3 + i * 0.58, 0.6 + i * 0.05], [3.95, 0.3 + i * 0.58, 1.15 + i * 0.05]], [0.035], 3)); rungs.push(tube([[3.95, -0.1, 0.56], [3.95, 5.5, 1.06]], [0.05], 4), tube([[3.95, -0.1, 1.11], [3.95, 5.5, 1.61]], [0.05], 4));
   out.push(part(join(...rungs), timber), part(tube([[2.3, 7.6, 1.9], [2.28, 4.1, 1.95]], [0.02], 3), CORD), part(xf(loft([{ y: 0, r: 0.17 }, { y: 0.34, r: 0.23 }], { n: 8 }), { p: [2.28, 3.78, 1.95] }), plank));
   out.push(part(xf(join(block(0.025, 0.92, 0.012), xf(block(0.56, 0.025, 0.012), { p: [0, 0.12, 0] })), { p: [0, 8.1, 0.68] }), { c: '#6a4034', surf: 'none' }));
-  out.push(part(join(...Array.from({ length: 16 }, () => { const a = r() * TAU, q = 2.5 + r() * 1.5, s = 0.12 + r() * 0.26; return xf(rock(r, s, { detail: 0, cuts: 3, squash: [1.2, 0.7, 1] }), { p: polar(a, q, s * 0.2) }); })), PALE));
+  out.push(part(join(...Array.from({ length: 16 }, () => { const a = r() * TAU, q = 2.5 + r() * 1.2, s = 0.12 + r() * 0.26; return xf(rock(r, s, { detail: 0, cuts: 3, squash: [1.2, 0.7, 1] }), { p: polar(a, q, s * 0.2) }); })), PALE));
   return out;
 }
 

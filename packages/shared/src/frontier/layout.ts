@@ -69,7 +69,7 @@ export const FOOTPRINTS: Readonly<Record<StructureKind, Footprint>> = {
   bandit_tent: { k: 'circle', r: 2, h: 2.8 }, barricade: { k: 'box', hx: 2, hz: 0.5, h: 1.5 }, broken_tower: { k: 'circle', r: 4.2, h: 13 }, loot_pile: { k: 'circle', r: 1.1, h: 1.1 },
   crypt: { k: 'box', hx: 2.6, hz: 3.4, h: 5 }, gravestone: { k: 'circle', r: 0.35, h: 1.1 }, iron_fence: { k: 'box', hx: 2, hz: 0.12, h: 1.4 }, angel_statue: { k: 'circle', r: 0.8, h: 3.6 },
   ...CITY_FOOTPRINTS,
-  straw_king: { k: 'circle', r: 2.5, h: 8 }, drowned_spire: { k: 'circle', r: 3.4, h: 20 }, faceless_lord: { k: 'circle', r: 2.8, h: 9 }, watch_beacon: { k: 'circle', r: 2.9, h: 13 }, thorn_arch: { k: 'gate', open: 3.4, hx: 5.8, hz: 1.4, h: 8 },
+  straw_king: { k: 'circle', r: 2.5, h: 8 }, drowned_spire: { k: 'circle', r: 3.4, h: 20 }, faceless_lord: { k: 'circle', r: 3, h: 9 }, watch_beacon: { k: 'circle', r: 2.9, h: 13 }, thorn_arch: { k: 'gate', open: 3.4, hx: 5.8, hz: 1.4, h: 8 },
   castle_wall: { k: 'box', hx: 3, hz: 0.9, h: 6 }, castle_tower: { k: 'circle', r: 2.8, h: 12 }, castle_gate: { k: 'gate', open: 3, hx: 4.8, hz: 1.4, h: 8 }, throne_ruin: { k: 'box', hx: 2.6, hz: 1, h: 5 }, thorn_wall: { k: 'circle', r: 1.6, h: 3 },
 };
 
