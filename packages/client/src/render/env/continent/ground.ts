@@ -189,8 +189,8 @@ const FRAG = /* glsl */`
   if ( uFigureN > 0 && fig.x < uFigureBox.z && fig.y < uFigureBox.w ) {
     float best = 1e6;
     for ( int i = 0; i < uFigureN; i ++ ) { vec4 g = uFigure[ i ]; vec2 ba = g.zw - g.xy, pa = wp - g.xy, q = pa - ba * clamp( dot( pa, ba ) / max( dot( ba, ba ), 0.001 ), 0.0, 1.0 ); best = min( best, dot( q, q ) ); }
-    // Two paces wide, ragged where the turf leans over it; from afar the edge is as soft as one point of the picture.
-    float soft = max( 0.16, fwidth( wp.x ) + fwidth( wp.y ) ), k = 1.0 - smoothstep( 1.25 - soft * 0.5, 1.25 + soft, sqrt( best ) + ( n - 0.5 ) * 0.7 * near_ );
+    // Four paces wide, ragged where the turf leans over it; from afar the edge is as soft as one point of the picture.
+    float soft = max( 0.16, fwidth( wp.x ) + fwidth( wp.y ) ), k = 1.0 - smoothstep( 1.8 - soft * 0.5, 1.8 + soft, sqrt( best ) + ( n - 0.5 ) * 0.7 * near_ );
     col = mix( col, vec3( 0.80, 0.78, 0.70 ) * ( 0.86 + 0.2 * n ), k * 0.94 ); gloss *= 1.0 - k; landGlow *= 1.0 - k; s.tint = mix( s.tint, vec3( 1.0 ), k * 0.6 ); s.open = mix( s.open, 1.0, k * 0.5 );
   }
   // The shore: dark and shining where water has just been.
