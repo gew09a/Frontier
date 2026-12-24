@@ -8,7 +8,7 @@ const list = (m: THREE.BatchedMesh): number[][] => { const s = m as unknown as S
 /** A card that keeps what it is sent, row by row: in the end it must have the same list as the batch. */
 const card = (() => {
   const has = new Map<THREE.DataTexture, { __webglTexture?: object; copy?: Uint32Array }>(); let bound: THREE.DataTexture | null = null, rows = 0;
-  const gl = { TEXTURE_2D: 1, RGBA: 2, FLOAT: 3, NONE: 0, RED_INTEGER: 5, UNSIGNED_INT: 6, texSubImage2D: (_t: number, _l: number, _x: number, y: number, w: number, h: number, f: number, k: number, data: Uint32Array, from: number) => { expect([f, k]).toEqual([5, 6]); has.get(bound!)!.copy!.set(data.subarray(from, from + w * h), y * w); rows += h; } };
+  const gl = { TEXTURE_2D: 1, RGBA: 2, FLOAT: 3, NONE: 0, RED_INTEGER: 5, UNSIGNED_INT: 6, TEXTURE0: 100, texSubImage2D: (_t: number, _l: number, _x: number, y: number, w: number, h: number, f: number, k: number, data: Uint32Array, from: number) => { expect([f, k]).toEqual([5, 6]); has.get(bound!)!.copy!.set(data.subarray(from, from + w * h), y * w); rows += h; } };
   return {
     properties: { get: (t: THREE.DataTexture) => { let p = has.get(t); if (!p) has.set(t, p = {}); return p; } }, getContext: () => gl,
     state: { bindTexture: (_k: number, tex: object) => { bound = [...has].find(([, p]) => p.__webglTexture === tex)![0]; }, pixelStorei() {} },
@@ -45,6 +45,20 @@ function plain(m: THREE.BatchedMesh): { shadow: number[][]; picture: number[][] 
 const alike = (a: THREE.BatchedMesh, b: THREE.BatchedMesh): number => { const want = plain(a), got = frame(b); expect(got.shadow ?? []).toEqual(want.shadow); expect(got.picture ?? []).toEqual(want.picture); return want.picture.length; };
 
 describe('a batch that knows where its things are', () => {
+  it('leaves the textures of a material in their slots when its list changes between two batches', () => {
+    // three.js sets the matrices and the list for every batch, but the material only for the first one that wears it.
+    const slots = new Map<number, unknown>(), known = new Map<object, { __webglTexture?: object }>(), of = (t: object): { __webglTexture?: object } => { let p = known.get(t); if (!p) known.set(t, p = {}); return p; }; let active = 100, straight = 0;
+    const bind = (t: unknown, slot = active): void => { if (slots.get(slot) !== t) { active = slot; slots.set(slot, t); } }, gl = { TEXTURE_2D: 1, RGBA: 2, FLOAT: 3, NONE: 0, RED_INTEGER: 5, UNSIGNED_INT: 6, TEXTURE0: 100, texSubImage2D() { straight++; } };
+    const renderer = { properties: { get: of }, getContext: () => gl, state: { bindTexture: (_k: number, t: object, slot?: number) => bind(t, slot), pixelStorei() {} } }, paint = {}, other = {};
+    const draw = (m: THREE.BatchedMesh, first: boolean): void => {
+      m.intersectsFrustum(see(eye, planes.eye)); (m as unknown as Hooks).onBeforeRender(renderer, null, eye, m.geometry, m.material, null);
+      const q = m as unknown as Seen & { _matricesTexture: THREE.DataTexture }; for (const [i, t] of [q._matricesTexture, q._indirectTexture].entries()) { of(t).__webglTexture ??= {}; bind(of(t).__webglTexture, 100 + i); }
+      if (first) bind(paint, 102); expect(slots.get(102)).toBe(paint);
+    };
+    const all = Array.from({ length: 4 }, () => { const b = pair(40)[1]; for (let i = 0; i < 40; i++) b.setMatrixAt(b.addInstance(i % 3), place()); return b; });
+    for (let round = 0; round < 12; round++) { turn(eye); bind(other, 102); all.forEach((b, i) => draw(b, i === 0)); }
+    expect(straight).toBeGreaterThan(20);
+  });
   it('draws what three.js would draw, in the same order, whatever happens to the things', () => {
     const [a, b] = pair(300), ids: number[] = []; let drawn = 0;
     const all = (f: (m: THREE.BatchedMesh) => number | void): number => { const x = f(a), y = f(b); expect(y).toEqual(x); return x as number; };

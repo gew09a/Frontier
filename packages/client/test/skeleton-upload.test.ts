@@ -6,7 +6,7 @@ import type { Card } from '../src/render/straight.ts';
 /** A graphics card that remembers what it was sent, and can lose its memory. */
 function card() {
   const known = new Map<object, { __webglTexture?: object }>(), sent: { w: number; h: number; data: Float32Array }[] = [];
-  const gl = { TEXTURE_2D: 1, RGBA: 2, FLOAT: 3, NONE: 0, texSubImage2D: (_t: number, _l: number, _x: number, _y: number, w: number, h: number, _f: number, _k: number, data: Float32Array) => { sent.push({ w, h, data }); } };
+  const gl = { TEXTURE_2D: 1, RGBA: 2, FLOAT: 3, NONE: 0, TEXTURE0: 100, texSubImage2D: (_t: number, _l: number, _x: number, _y: number, w: number, h: number, _f: number, _k: number, data: Float32Array) => { sent.push({ w, h, data }); } };
   const c = { properties: { get: (o: object) => { let p = known.get(o); if (!p) known.set(o, p = {}); return p; } }, state: { bindTexture() {}, pixelStorei() {} }, getContext: () => gl } as unknown as Card;
   return { c, sent, learn: (o: object) => { known.set(o, { __webglTexture: {} }); }, forget: () => known.clear() };
 }

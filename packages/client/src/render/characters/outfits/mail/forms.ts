@@ -5,8 +5,8 @@ import type { Tailor } from '../types.ts';
 
 /** Armour, by the part. Drawn for the broad frame; `kit.ts` has what it is laid over. */
 
-/** Woven rings: neighbouring facets a shade apart, so a sheet of them glitters instead of shining. `n` sides round. */
-export const rings = (p: Palette, n: number, o: Partial<Paint> = {}): Paint => { const a = mix(p.metal, p.metalDark, 0.72), c = mix(p.metalDark, '#1d1822', 0.16); return { v: 0.05, top: 0.12, line: 0.8, c: (f: Facet) => ((Math.floor(f.g / n) + (f.g % n)) & 1 ? a : c), ...o }; };
+/** Woven rings: one row a shade darker than the next, so that they hang as mail does. `n` sides round. */
+export const rings = (p: Palette, n: number, o: Partial<Paint> = {}): Paint => { const a = mix(p.metal, p.metalDark, 0.74), c = mix(p.metalDark, '#1d1822', 0.04); return { v: 0.05, top: 0.12, line: 0.8, c: (f: Facet) => (Math.floor(f.g / n) & 1 ? a : c), ...o }; };
 /** Quilted cloth: stitched channels run up and down. */
 export const quilt = (poly: Poly, k = 12, d = 0.035): Poly => warp(poly, (x, y, z) => { const m = 1 + d * Math.abs(Math.sin(Math.atan2(x, z) * k * 0.5)) - d * 0.5; return [x * m, y, z * m]; });
 /** Cut into points all round. */
