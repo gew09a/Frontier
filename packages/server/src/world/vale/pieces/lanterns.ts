@@ -27,7 +27,7 @@ function float(zone: Zone, run: Run, e: NpcEntity): void {
 }
 
 export const LANTERNS: Piece = {
-  id: 'piece:lanterns', title: 'For the Ones It Kept', at: { x: 207, z: 74 }, r: 60, everyMs: 13 * 60_000,
+  id: 'piece:lanterns', title: 'For the Ones It Kept', at: { x: 207, z: 74 }, r: 60, hush: 50, everyMs: 13 * 60_000,
   meant: (p) => ['tale:nets', 'tale:boglings', 'tale:lamps'].some((t) => p.tales.done.includes(t)),
   begin(zone, run) { run.text = 'A bell at the water'; calls(zone, 'hesk', 'That\'s the bell. Come down to the water, if you\'re coming.'); },
   tick(zone, run) {

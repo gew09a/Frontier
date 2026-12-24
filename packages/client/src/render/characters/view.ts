@@ -49,6 +49,8 @@ export interface FrontierCharacter extends CharacterView {
   readonly wings: string;
   /** Count of foot touchdowns; a change means "play a footstep now". */
   readonly footfalls: number;
+  /** Count of loud moments in what it is busy with (`setDoing`). */
+  readonly blows: number;
 }
 
 const built = new Map<CharacterDefinition, BuiltBody>();
@@ -145,7 +147,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     get triangles() { return clothes?.triangles ?? body?.triangles ?? 0; },
     get dressing() { return fitting !== null; },
     setGear(gear, now = false) { looks = gear; tailor(now); },
-    get footfalls() { return anim.footfalls; },
+    get footfalls() { return anim.footfalls; }, get blows() { return anim.blows; },
     get wingbeats() { return anim.flight?.beats ?? 0; }, wings: desc.def,
     play(action: CharacterAction, ms?: number) { anim.play(action, ms); },
     strike(action, contactIn, raised = false) { anim.strike(action, contactIn, raised); },

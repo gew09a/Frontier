@@ -5,6 +5,7 @@ import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
 import { inTown } from '../safe.ts';
 import { girth, type Zone } from '../zone.ts';
 import { continueCast, tryAbility } from './abilities.ts';
+import { losesNerve, noticed } from './nerve.ts';
 import { currentFoe } from './senses.ts';
 import { steerToward } from './steering.ts';
 import { stopMoving, type AiState, type AiStateId } from './types.ts';
@@ -87,6 +88,7 @@ export const alertState: AiState = {
     e.ai.lookYaw = yawTo(e, foe);
     e.ai.usefulAt = zone.now;
     if (zone.now < e.ai.reactAt) return null;
+    noticed(zone, e, foe);
     // Nobody opens with everything at once: abilities and first swings start a little apart.
     e.nextAbilityAt = Math.max(e.nextAbilityAt, zone.now + 200 + zone.rng() * 600);
     e.nextSwingAt = Math.max(e.nextSwingAt, zone.now + zone.rng() * 300);
@@ -130,6 +132,7 @@ function workUp(zone: Zone, e: EnemyEntity, foe: PlayerEntity, reached: boolean)
 function act(zone: Zone, e: EnemyEntity): AiStateId | PlayerEntity {
   const foe = currentFoe(zone, e);
   if (!foe) return 'evade';
+  if (losesNerve(zone, e)) return 'break';
   // Whoever is inside a town cannot be hurt from outside either.
   if (inTown(zone, foe.move.x, foe.move.z)) return foe;
   const cast = tryAbility(zone, e, foe);

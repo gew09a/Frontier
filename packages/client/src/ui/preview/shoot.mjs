@@ -10,6 +10,7 @@ mkdirSync(dir, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium' });
 const page = await browser.newPage({ viewport: { width, height } });
 // Somebody saving a file meanwhile must not reload the page under the camera.
+page.setDefaultTimeout(120_000);
 await page.routeWebSocket(/.*/, () => {});
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(`[${m.type()}] ${m.text().slice(0, 800)}`); });
 page.on('pageerror', (e) => console.log('[pageerror]', e.message, e.stack?.split('\n')[1] ?? ''));

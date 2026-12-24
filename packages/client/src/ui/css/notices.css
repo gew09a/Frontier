@@ -23,14 +23,27 @@
 .zone__sub:empty { display: none; }
 .zone__name::before { left: 3px; } .zone__name::after { right: 3px; }
 
-.lvup { position: relative; width: 460px; text-align: center; }
-.lvup__rays { position: absolute; left: 50%; top: -76px; width: 280px; height: 280px; margin-left: -140px; background: repeating-conic-gradient(rgb(255 201 92 / .5) 0 9deg, transparent 0 22.5deg); mask: radial-gradient(closest-side, #000 30%, transparent 96%); }
-.lvup__title { position: relative; font: 700 62px/1.1 var(--serif); color: #ffdf8a; -webkit-text-stroke-width: 9px; }
-.lvup__gains { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-size: 18px; color: #fff6dc; -webkit-text-stroke-width: 4px; }
-.lvup__new { flex-basis: 100%; display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 10px; text-align: left; }
+/* ── Given to me: an ability, a level ─────────────────────────────────────── */
+.feat { position: relative; box-sizing: border-box; width: 468px; display: flex; align-items: center; gap: 15px; padding: 5px 9px 7px 6px; border: 13px solid transparent; border-image: var(--frame-wood) 18 fill / 15px stretch; font-family: var(--sans); color: var(--bone); }
+.feat::before { content: ""; position: absolute; left: 6px; right: 6px; top: -8px; height: 3px; background: linear-gradient(90deg, transparent, #ffd98a 18%, #ffd98a 82%, transparent); }
+.feat__art { flex: none; width: 76px; height: 76px; border: 3px solid var(--ink); outline: 3px solid var(--brass-hi); background-size: cover; }
+.feat__body { flex: 1; min-width: 0; }
+.feat__tag { font: 700 13px/1.1 var(--sans); letter-spacing: .04em; color: #e9c377; }
+.feat__name { margin-top: 1px; font: 700 29px/1.12 var(--serif); color: #ffe9b4; }
+.feat__text { margin-top: 3px; font: 400 15px/1.35 var(--sans); color: var(--bone); }
+.feat__foot { margin-top: 8px; padding-top: 7px; border-top: 2px solid rgb(255 233 180 / .2); font: 700 15px/1.55 var(--sans); color: #ffe08a; }
+.feat__foot .keycap { display: inline-block; margin: 0 2px; vertical-align: 1px; }
+.feat.is-done .feat__foot { color: #b7e08a; }
+.feat--ability { order: 3; }
+
+.lvup { display: block; width: 430px; padding: 34px 10px 9px; margin-top: 30px; text-align: center; }
+.lvup__rays { position: absolute; left: 50%; top: -128px; z-index: -1; width: 300px; height: 300px; margin-left: -140px; background: repeating-conic-gradient(rgb(255 201 92 / .5) 0 9deg, transparent 0 22.5deg); mask: radial-gradient(closest-side, #000 30%, transparent 96%); }
+.lvup__title { position: absolute; left: 0; right: 0; top: -44px; font: 700 62px/1.1 var(--serif); color: #ffdf8a; -webkit-text-stroke: 9px var(--ink); paint-order: stroke fill; }
+.lvup__gains { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font: 700 17px/1.3 var(--sans); color: #fff6dc; }
+.lvup__new { flex-basis: 100%; padding-inline: 14px; display: flex; align-items: center; gap: 12px; margin-top: 8px; padding-top: 9px; border-top: 2px solid rgb(255 233 180 / .2); text-align: left; }
 .lvup__icon { width: 52px; height: 52px; border: 3px solid var(--ink); outline: 3px solid var(--brass-hi); }
-.lvup__what { font: 700 22px/1.2 var(--serif); }
-.lvup__how { font-size: 15px; color: var(--bone-dim); }
+.lvup__what { font: 700 21px/1.2 var(--serif); color: #ffe9b4; }
+.lvup__how { font: 400 14.5px/1.35 var(--sans); color: var(--bone); }
 
 /* ── Death ────────────────────────────────────────────────────────────────── */
 .dead { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 90px; background: radial-gradient(ellipse at 50% 45%, rgb(27 19 34 / .5), rgb(27 13 24 / .93) 75%); animation: dead-in .5s ease-out; }

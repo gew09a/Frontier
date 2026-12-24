@@ -85,7 +85,7 @@ const NORTH = Math.PI, EAST = Math.PI / 2, WEST = -Math.PI / 2, SOUTH = 0;
   t('weapon_rack', -31, -22, SOUTH); t('pelt_rack', -37.4, -12.9, NORTH); t('barrels', -29.2, -4.6); t('crates', -37, 4.6); t('cart', -44.6, 14.6, 0.15);
   // Hammer Row, to the east: iron, horses, and people who hit things so that other things do not get hit.
   house('stables', 39.4, -13.7, SOUTH); t('cart', 36, -7.2, WEST); t('log_pile', 24.5, -20.5, 0.4); t('barrels', 25, -14.5); t('crates', 44.4, -8); t('haystack', 42, -19.4, 0, 0.8);
-  for (const [x, z] of [[33, 9], [36.5, 11], [40, 9]] as const) t('training_dummy', x, z, NORTH);
+  // Their straw men can be hit, so they are no buildings: vale/straw.ts.
   t('weapon_rack', 31, 15, NORTH); row('fence', TOWN.x + 30, TOWN.z + 18, TOWN.x + 42, TOWN.z + 18); t('banner', 29.6, 5); t('banner', 42.4, 6.6); t('weapon_rack', 41.6, 14.6, -2.6);
   // The Close, to the south: gardens, a churchyard, and nobody in a hurry.
   house('cottage', -37, 19); house('cottage', -12, 39); house('cottage', 12, 40); house('cottage', -25.5, 34.5); house('cottage', 32, 30.5);

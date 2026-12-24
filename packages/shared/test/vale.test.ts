@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ABILITIES, AREAS, AREA_IDS, AURAS, BRIARVALE, CLASS_IDS, ENEMIES, ENEMY_ABILITIES, FOOTPRINTS, GOODS, LAKE, LESSONS, LOOT_TABLES, PEOPLE, VALE_PERSON_IDS as PERSON_IDS, PLAYER_RADIUS, SPOILS, STARTING_ABILITIES, TALES, VALE_TALES, THINGS, TOWN, VALE_BOUNDS, VALE_CLIMB, VALE_GUARDS, VALE_RESPAWNS, VALE_ROADS,
-  QUARRY, GALLERY, MAGE, OAK_STAIR, PLAYER_SPEED, STAIR, createMoveState, galleryDistance, isValeRare, onFloor, stepMovement, valeLand, roomOf, quarryDistance, VALE_ENEMIES, VALE_SPAWN, VALE_STRUCTURES, beyondBeginners, VALE_VILLAGERS, VENDORS, canEquip, collisionForZone, enderOf, goalCountOf, itemPrice, itemWorth, lakeAt, rollSpoils, mulberry32, resolveCollisions, taleGear, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, valeSpawns, valeThings, vendorGear, type VendorId,
+  QUARRY, GALLERY, MAGE, OAK_STAIR, PLAYER_SPEED, STAIR, createMoveState, galleryDistance, isValeRare, onFloor, stepMovement, valeLand, roomOf, quarryDistance, VALE_ENEMIES, VALE_SPAWN, VALE_STRUCTURES, beyondBeginners, VALE_VILLAGERS, VENDORS, canEquip, collisionForZone, enderOf, goalCountOf, itemPrice, itemWorth, lakeAt, rollSpoils, mulberry32, resolveCollisions, taleGear, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, VALE_STRAW, valeSpawns, valeThings, vendorGear, type VendorId,
 } from '../src/index.ts';
 
 /** Those of Briarvale. The regions have their own tests. */
@@ -142,7 +142,8 @@ describe('who and what is where', () => {
   });
   it('leaves beginners alone: nobody strong near the farm, nets out of reach of two, one at a time at the foot of the ramp', () => {
     const list = valeSpawns(), size = (camp: number) => list.filter((o) => o.camp === camp).length;
-    for (const s of list) expect(beyondBeginners(s.x, s.z, s.level!, 1) && !VALE_ENEMIES[s.enemy as keyof typeof VALE_ENEMIES]?.crowd, `${s.enemy} ${s.level} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBe(false);
+    // Whoever starts nothing may be as strong as he likes: one walks past him.
+    for (const s of list) expect(!s.mild && beyondBeginners(s.x, s.z, s.level!, 1) && !VALE_ENEMIES[s.enemy as keyof typeof VALE_ENEMIES]?.crowd, `${s.enemy} ${s.level} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBe(false);
     const nets = valeThings().filter((t) => t.id === 'fishing_net'), kegs = valeThings().filter((t) => t.id === 'powder_keg');
     // The quest asks for five.
     expect(nets.length).toBeGreaterThanOrEqual(6); expect(kegs.length).toBe(8);
@@ -155,7 +156,7 @@ describe('who and what is where', () => {
 describe('tales', () => {
   it('there are about thirty, and each can be finished', () => {
     expect(TALE_IDS.length).toBeGreaterThanOrEqual(28);
-    const spawns = valeSpawns(), things = valeThings();
+    const spawns = [...valeSpawns(), ...VALE_STRAW.map((s) => ({ ...s, area: undefined }))], things = valeThings();
     for (const id of TALE_IDS) {
       const t = TALES[id]!;
       for (const a of t.after) expect(TALES[a], `${id} after ${a}`).toBeDefined();

@@ -141,7 +141,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
   if (state.me) enterZone();
 
   // ── Level up ──
-  const lvEl = div('lvup', top);
+  const lvEl = div('lvup feat', top);
   lvEl.setAttribute('role', 'status');
   const lvShown = shownOf(lvEl);
   lvShown(false);

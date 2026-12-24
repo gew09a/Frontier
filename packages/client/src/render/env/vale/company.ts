@@ -17,25 +17,25 @@ export interface CompanyLand {
   who(x: number, z: number): readonly Species[];
   clear(x: number, z: number, r: number): boolean;
 }
-/** `still`, `low` and `moving` are names of models in the batch. */
+/** `still`, `low` and `moving` are names of models in the batch. `size` is larger than life throughout: a squirrel as big as a squirrel is two pixels in the grass. */
 interface Kind { n: number; still: string; low: string; moving: string; size: number; /** Metres it stands apart from the others. */ spread: number; /** Closer than this and it is off. */ shy: number; pace: number; bound: number; hop: number; flies?: boolean }
 export const SPECIES: Readonly<Record<Species, Kind>> = {
-  rabbit: { n: 3, still: 'rabbit', low: 'rabbit', moving: 'rabbitRun', size: 1.5, spread: 3.2, shy: 7.5, pace: 6.4, bound: 11, hop: 0.26 },
-  squirrel: { n: 2, still: 'squirrel', low: 'squirrelEat', moving: 'squirrelRun', size: 1.7, spread: 2.4, shy: 6.5, pace: 6, bound: 13, hop: 0.16 },
-  frog: { n: 4, still: 'frog', low: 'frog', moving: 'frogLeap', size: 1.7, spread: 2.6, shy: 3.6, pace: 3.4, bound: 7, hop: 0.42 },
-  deer: { n: 3, still: 'deer', low: 'deer', moving: 'deerRun', size: 1.05, spread: 5, shy: 17, pace: 9.5, bound: 7.5, hop: 0.42 },
-  sparrow: { n: 6, still: 'sparrow', low: 'sparrow', moving: 'sparrowFly', size: 1.35, spread: 2.2, shy: 5.5, pace: 8, bound: 0, hop: 0, flies: true },
-  jay: { n: 2, still: 'jay', low: 'jay', moving: 'jayFly', size: 1.3, spread: 3, shy: 8, pace: 8.5, bound: 0, hop: 0, flies: true },
-  crow: { n: 5, still: 'crow', low: 'crow', moving: 'crowFly', size: 1.25, spread: 3, shy: 8, pace: 8.5, bound: 0, hop: 0, flies: true },
-  pigeon: { n: 5, still: 'pigeon', low: 'pigeon', moving: 'pigeonFly', size: 1.2, spread: 2, shy: 5, pace: 8.5, bound: 0, hop: 0, flies: true },
-  gull: { n: 4, still: 'gull', low: 'gull', moving: 'gullFly', size: 1.2, spread: 3, shy: 7, pace: 9, bound: 0, hop: 0, flies: true },
-  hen: { n: 4, still: 'hen', low: 'henPeck', moving: 'hen', size: 1.12, spread: 2, shy: 2.2, pace: 3, bound: 12, hop: 0.06 },
+  rabbit: { n: 3, still: 'rabbit', low: 'rabbit', moving: 'rabbitRun', size: 2.1, spread: 3.2, shy: 7.5, pace: 6.4, bound: 11, hop: 0.26 },
+  squirrel: { n: 2, still: 'squirrel', low: 'squirrelEat', moving: 'squirrelRun', size: 2.6, spread: 2.4, shy: 6.5, pace: 6, bound: 13, hop: 0.16 },
+  frog: { n: 4, still: 'frog', low: 'frog', moving: 'frogLeap', size: 2.4, spread: 2.6, shy: 3.6, pace: 3.4, bound: 7, hop: 0.42 },
+  deer: { n: 3, still: 'deer', low: 'deer', moving: 'deerRun', size: 1.15, spread: 5, shy: 17, pace: 9.5, bound: 7.5, hop: 0.42 },
+  sparrow: { n: 6, still: 'sparrow', low: 'sparrow', moving: 'sparrowFly', size: 1.9, spread: 2.2, shy: 5.5, pace: 8, bound: 0, hop: 0, flies: true },
+  jay: { n: 2, still: 'jay', low: 'jay', moving: 'jayFly', size: 1.9, spread: 3, shy: 8, pace: 8.5, bound: 0, hop: 0, flies: true },
+  crow: { n: 5, still: 'crow', low: 'crow', moving: 'crowFly', size: 1.55, spread: 3, shy: 8, pace: 8.5, bound: 0, hop: 0, flies: true },
+  pigeon: { n: 5, still: 'pigeon', low: 'pigeon', moving: 'pigeonFly', size: 1.5, spread: 2, shy: 5, pace: 8.5, bound: 0, hop: 0, flies: true },
+  gull: { n: 4, still: 'gull', low: 'gull', moving: 'gullFly', size: 1.45, spread: 3, shy: 7, pace: 9, bound: 0, hop: 0, flies: true },
+  hen: { n: 4, still: 'hen', low: 'henPeck', moving: 'hen', size: 1.25, spread: 2, shy: 2.2, pace: 3, bound: 12, hop: 0.06 },
 };
 /** Groups, and the most there are of one: six times six bodies to move, and seldom more than twenty of them there. */
 const GROUPS = 7, MOST = 6;
 export const COMPANY_SIZE = GROUPS * MOST;
 /** Settles so far away, and is given up beyond that. Nearer in front than behind: behind nobody looks. */
-const FROM = 22, TO = 46, LOST = 58, APART = 13;
+const FROM = 15, TO = 38, LOST = 54, APART = 12;
 const GROWS_S = 0.5;
 
 interface Beast { id: number; x: number; z: number; y: number; yaw: number; tx: number; tz: number; t: number; state: 'idle' | 'low' | 'walk' | 'flee' | 'gone'; age: number; seed: number; shown: string | null }

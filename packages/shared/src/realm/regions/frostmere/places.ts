@@ -108,6 +108,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
 export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['shore_wolf', 'shore_wolf'], share: 3 }, { who: ['rime_hog'], share: 2 }, { who: ['rag_elk'], share: 2 }, { who: ['gut_crow', 'gut_crow'], share: 2, want: 'open' }, { who: ['lake_bear'], share: 1 }, { who: ['stove_crab'], share: 1, want: 'shore' }],
   every: 60,
+  landmarks: ['broch', 'beacon', 'chapel_ruin', 'broch', 'beacon', 'ice_ruin', 'beacon'],
   grounds: ['burnt_farm*4', 'burnt_hamlet*3', 'farm*2', 'fields*4', 'wall_run*6', 'clan_camp*4', 'ice_ruin*3', 'cairns*4', 'wood_yard*3', 'convoy*2', 'battle*3', 'bone_field*2', 'toll*2'],
 };
 
