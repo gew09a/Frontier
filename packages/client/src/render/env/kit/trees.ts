@@ -68,14 +68,14 @@ function root(trunk: number, a: number, k: number, i: number): Poly {
  * in clods between the grass, with moss on it, a tuft or two and last year's leaves. It lies in the ground as it is, whatever the
  * slope, and more than 1 of `foot` says that it is earth: towards its rim it breaks up (toon.ts), so that it never has an edge.
  */
-export function earth(trunk: number, feet: readonly (readonly [number, number])[], needles: boolean): Prop {
+export function earth(trunk: number, feet: readonly (readonly [number, number])[], needles: boolean, high = 1): Prop {
   const r = mulberry32(Math.round(trunk * 977 + feet[0]![0] * 100)), n = 16, wide = Array.from({ length: n }, () => 0.8 + r() * 0.45), tuft: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, dead: Poly = { p: [], f: [], g: [], uv: [], crease: 0 };
   const near = (a: number): number => { let m = 0; for (const [at] of feet) m = Math.max(m, Math.exp(-(((Math.abs(((a - at + Math.PI * 7) % TAU) - Math.PI)) / 0.36) ** 2))); return m; };
-  const OUT = [0.9, 1.35, 1.95, 2.8, 3.9], mound = skin(n, 4, (i, j) => { const a = ((i % n) / n) * TAU, on = near(a), q = OUT[j]! * (j > 1 ? wide[i % n]! * (0.88 + 0.3 * on) : 1), y = [0.46, 0.31, 0.15, 0.07, 0.035][j]! * (j < 3 ? 0.8 + 0.5 * on : 1); return [Math.sin(a) * trunk * q, trunk * y + 0.05, Math.cos(a) * trunk * q]; }, 75, true);
+  const OUT = [0.9, 1.3, 1.8, 2.5, 3.3], mound = skin(n, 4, (i, j) => { const a = ((i % n) / n) * TAU, on = near(a), q = OUT[j]! * (j > 1 ? wide[i % n]! * (0.88 + 0.3 * on) : 1), y = [0.46, 0.31, 0.15, 0.07, 0.035][j]! * (j < 3 ? 0.8 + 0.5 * on : 1); return [Math.sin(a) * trunk * q, trunk * y * high + 0.05, Math.cos(a) * trunk * q]; }, 75, true);
   for (let i = 0; i < 8; i++) { const a = i * 2.4 + r(), q = trunk * (1.3 + r() * 1.5), s = 0.3 + trunk * 0.32 + r() * 0.2, at: V3 = [Math.sin(a) * q, trunk * Math.max(0.03, 0.3 - 0.14 * (q / trunk - 1)), Math.cos(a) * q], yaw = r() * TAU; for (const k of i % 3 ? [0, 1.5] : [0]) card(i % 3 ? 'tussock' : 'clover', at, [Math.sin(a) * 0.5, i % 3 ? 1 : 0.2, Math.cos(a) * 0.5], [Math.sin(yaw + k), i % 3 ? 0 : 2, Math.cos(yaw + k)], s * 1.3, s, tuft); }
   for (let i = 0; i < 5; i++) { const a = i * 1.7 + r(), q = trunk * (1.3 + r() * 1.6), z = 0.6 + trunk * 0.45, yaw = r() * TAU; card('litter', [Math.sin(a) * q - Math.sin(yaw) * z * 0.5, trunk * Math.max(0.06, 0.34 - 0.13 * (q / trunk)) + 0.09, Math.cos(a) * q - Math.cos(yaw) * z * 0.5], [Math.sin(yaw), 0, Math.cos(yaw)], [0, 1, 0], z, z, dead); }
   return [
-    part(mound, { c: (f) => (f.g % 5 === 1 || f.g % 7 === 3 ? '#5a6039' : needles ? '#574632' : '#54482f'), v: 0.05, top: 0.06, surf: 'earth', foot: (x, _y, z) => 1.02 + 0.98 * Math.min(1, Math.max(0, (3.35 - Math.hypot(x, z) / trunk) / 1.75)) }),
+    part(mound, { c: (f) => (f.g % 5 === 1 || f.g % 7 === 3 ? '#5a6039' : needles ? '#574632' : '#54482f'), v: 0.05, top: 0.06, surf: 'earth', foot: (x, _y, z) => 1.02 + 0.98 * Math.min(1, Math.max(0, (3.0 - Math.hypot(x, z) / trunk) / 1.5)) }),
     part(tuft, { c: needles ? '#6a6c48' : '#66753f', v: 0.16, top: 0, flatUp: true, sway: (_x, y) => Math.max(0, y) * 0.12, foot: 1 }), part(dead, { c: needles ? '#6b5236' : '#7a5c34', v: 0.2, top: 0, flatUp: true, foot: 1 }),
   ];
 }

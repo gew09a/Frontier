@@ -163,7 +163,7 @@ const EARTHY: Readonly<Partial<Record<string, boolean>>> = { redwood: true, moss
 function planted(id: string, v: number, p: Prop, near: boolean): Prop {
   const r = UPRIGHT.get(id); if (!r) return p;
   const foot = rooted(r), up = p.map((q) => part(q.poly, { ...q.paint, foot: q.paint.foot ?? foot })), needles = EARTHY[id];
-  return near && needles !== undefined ? [...up, ...earth(r * 1.22, Array.from({ length: 6 }, (_, i): [number, number] => [i * 1.05 + ((v * 7 + i * 5) % 6) * 0.08, 1]), needles)] : up;
+  return near && needles !== undefined ? [...up, ...earth(r * 1.05, Array.from({ length: 6 }, (_, i): [number, number] => [i * 1.05 + ((v * 7 + i * 5) % 6) * 0.08, 1]), needles, 0.6)] : up;
 }
 /** What is seen close by is built finely; its silhouette is not. */
 const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => planted(id, v, d === 0 && !plain ? settled(id, v, finely('near', () => e.build(v, d))) : e.build(v, d), d === 0 && !plain) }])) as unknown as Record<KitId, KitEntry>;
