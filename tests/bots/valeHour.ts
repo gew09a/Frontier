@@ -164,7 +164,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   const never = new WeakSet<EnemyEntity>();
   /** Somebody with a skull beside the name, too close to this spot for comfort. */
   const boss = (at: Spot, r = 24): boolean => [...zone.enemies.values()].some((e) => e.state !== 'dead' && e.def.rank !== 'normal' && p.level < e.level + 2 && dist(e.home, at) < r);
-  const attackers = (): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.state === 'combat' && e.target === p.id && far(e) < 40).sort((x, y) => far(x) - far(y));
+  const attackers = (): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.state === 'combat' && e.target === p.id && far(e) < 40 && !(never.has(e) && far(e) > 5)).sort((x, y) => far(x) - far(y));
 
   let story = (): string => '';
   function* fight(first: EnemyEntity | null): Step {
