@@ -1,12 +1,12 @@
 import { FOOTPRINTS, contHeight, contRoadDistance, realmHomes, type Home, type StructureKind } from '@frontier/shared';
-import type { KitId } from '../kit/structures.ts';
 
 /**
  * What people hang on their houses once a roof is on: tubs by the door, something green up a corner, flags from one front to
  * the one across the street, washing over the lane. None of it is in anybody's way, so nobody but the picture knows of it.
  * It follows from where the houses stand, and is the same for everybody.
  */
-export interface Hanging { kind: KitId; look: number; x: number; y: number; z: number; yaw: number; s: number }
+export interface Hanging { kind: Trim; look: number; x: number; y: number; z: number; yaw: number; s: number }
+type Trim = 'planter' | 'ivy' | 'bunting' | 'washing';
 const PROUD: ReadonlySet<StructureKind> = new Set(['townhouse', 'fine_house', 'inn', 'guildhall', 'store', 'cottage']);
 /** Fronts high enough for a line of flags a cart can pass under. */
 const TALL: ReadonlySet<StructureKind> = new Set(['townhouse', 'fine_house', 'inn', 'guildhall', 'store']);
@@ -25,7 +25,7 @@ function across(h: Home): Home | null {
   }
   return best;
 }
-function line(kind: KitId, look: number, a: readonly [number, number], b: readonly [number, number]): Hanging {
+function line(kind: Trim, look: number, a: readonly [number, number], b: readonly [number, number]): Hanging {
   const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2;
   // It hangs from two walls, and between them the street may lie lower or higher than either.
   return { kind, look, x, z, y: Math.max(contHeight(x, z), (contHeight(a[0], a[1]) + contHeight(b[0], b[1])) / 2), yaw: Math.atan2(-(b[1] - a[1]), b[0] - a[0]), s: Math.hypot(b[0] - a[0], b[1] - a[1]) / LINE };
