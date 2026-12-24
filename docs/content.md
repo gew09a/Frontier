@@ -102,11 +102,11 @@ There are 48, in `grounds.ts`: `farm`, `burnt_farm`, `hamlet`, `burnt_hamlet`, `
 What makes one place different from the next is said by three more words of an area (see all of `hollowdown/places.ts`):
 
     long_hedges: { …, heart: 'hedge_maze', growth: { along: 'hawthorn', about: [['fieldelm', 26]] } }
-    white_ewe: { …, heart: 'offerings', figure: 'ewe', growth: { about: [['menhir', 7, 'high'], ['hawthorn', 12, 'low']] } }
+    white_ewe: { …, heart: 'offerings', figure: { of: 'ewe', top: 'w', drawn: 2.4 }, growth: { about: [['menhir', 7, 'high'], ['hawthorn', 12, 'low']] } }
 
 - `heart`: the one thing the place is known for and nobody else has, eighty to a hundred metres of it, laid by hand in `hearts.ts` and put down first, near the middle. What the blurb promises stands here. The wood keeps eleven metres away from it, or as many as `open` says, so that one sees it from outside. A new one is written like a ground: pieces round a middle, `gates` where a track comes in, `crew` where the enemies stand, `trees` that somebody has planted, `spot` where one puts one's hand on what there is to do. That is a find of the kind `heart` (docs/finds.md) and wants a text in `finds/lore/<region>.ts` with `place`: every heart has one, finds.test.ts holds it.
 - `growth`: trees and stones. `along`: a row beside every track. `about`: so many of a kind, in groups of three to six, where that kind likes to stand (`high`, `low`, `shore`). They are planted in the plan, so everybody runs into the same tree.
-- `figure`: a picture cut into the turf of a slope (`figures.ts`, strokes in metres). Nothing grows or stands on it. One on the whole land so far; a second needs the client to choose the nearer one (`env/continent/realm.ts`).
+- `figure`: a picture cut into the turf of a slope (`figures.ts`, strokes in metres), its middle where the place has its own. `top` is where the ground rises, `drawn` how much longer than it is meant to look, since one sees it from below (1.6 to 2.4): give it a hillside of 0.25 and more that looks at where people come from, or nobody ever sees it (`npx tsx scripts/realm/figure.ts` says from how many places one does). Nothing grows or stands on it, the wood stays out of a fan of 290 m before it, and the heart of the place lies where one looks at it. One on the whole land so far; a second needs the client to choose the nearer one (`env/continent/realm.ts`).
 
 `npx tsx scripts/realm/views.ts <region> <kind@area:metres>` says where to stand to see one well.
 
@@ -295,7 +295,7 @@ export const SKERROW = region({
 | `grow.ts`, `grounds.ts`, `filling.ts`, `remains.ts`, `landmarks.ts` | larger places: how far an area spreads, what it is made of, how that is laid and joined by tracks, small remains, what is tall and from where one sees it |
 | `open.ts` | the second layer of enemies: an even grid of 38 m over all ground, for every spot that has nobody within 21 m. Its camps are numbered from `OPEN_CAMPS` on |
 | `plan.ts` | a region put on the land, once, always the same |
-| `bake.ts` | the same written down; believed only while land and draft still say what they said then. `PLAN_VERSION` goes up when a layout rule changes, `GROUNDS_VERSION` when growing, grounds, tracks or landmarks do. After it: `scripts/finds/lay.ts` twice (the second run must change nothing, and no find may be lost), `scripts/war/ways.ts` |
+| `bake.ts` | the same written down; believed only while land and draft still say what they said then. `PLAN_VERSION` goes up when a layout rule changes, `GROUNDS_VERSION` when growing, grounds, tracks or landmarks do. The finds are part of the key: bake and `scripts/finds/lay.ts` take turns until neither changes anything, usually twice (the second run must change nothing, and no find may be lost), `scripts/war/ways.ts` |
 | `cell.ts` | `realmCell(cx, cz)`: structures, trees, people, things, spawns of 64 m |
 | `tables.ts` | `PEOPLE TALES PLACES THINGS` of Briarvale and all regions; `placeAt`, `talesOf` |
 | `tale.ts` | what a tale is, stages, when it is ready |
