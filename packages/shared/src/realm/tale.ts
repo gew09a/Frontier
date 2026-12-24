@@ -87,8 +87,11 @@ export const TOOL = { weak: 0.35, reachWeak: 9, reachDead: 5 } as const;
 /**
  * Briarvale moves on quickly (asked for by the owner on 2026-12-24: "I was level 4 and still getting quests to kill lvl1
  * creatures"). What is meant for somebody two levels below is still there for whoever asks; nobody calls it after him.
+ * On the continent likewise: whoever comes out of Briarvale at ten is not sent back to eight. Only errands never grow old
+ * there: a word from one town to the next costs nobody a blow, and shows the way.
  */
-export const isPast = (t: Pick<TaleDef, 'region' | 'page' | 'level'>, level: number): boolean => t.region === null && t.page === undefined && level >= t.level + 2;
+export const isPast = (t: Pick<TaleDef, 'region' | 'page' | 'level' | 'goals'>, level: number): boolean => t.page === undefined && isOutgrown(t, level) && (t.region === null || !t.goals.every((g) => g.t === 'talk'));
+export const isOutgrown = (t: Pick<TaleDef, 'level'>, level: number): boolean => level >= t.level + 2;
 export const enderOf = (t: TaleDef, c: ClassId): PersonId => (typeof t.ender === 'string' ? t.ender : t.ender[c]);
 export const goalCountOf = (g: TaleGoal): number => ('count' in g ? g.count : 1);
 /** The one who finishes a quest is no goal to be counted: seeing them is handing it in. */

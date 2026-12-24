@@ -87,7 +87,7 @@ export function nextOffer(me: TaleLog, level: number, c: ClassId, country: Regio
   const has = (id: string): boolean => me.done.has(id); let best: TaleDef | null = null, least = Infinity;
   for (const d of byCountry(country)) {
     if (d.page || d.repeat || (d.classId && d.classId !== c) || d.minLevel > level || has(d.id) || me.log.some((t) => t.id === d.id) || isPast(d, level) || PEOPLE[d.giver].seen || !isNext(d, has, level) || closedDungeon(d)) continue;
-    const who = PEOPLE[d.giver], off = Math.abs(d.level - level), far = Math.hypot(who.x - x, who.z - z) + (off <= 1 ? 0 : off * 400);
+    const who = PEOPLE[d.giver], off = isErrand(d) ? 0 : Math.abs(d.level - level), far = Math.hypot(who.x - x, who.z - z) + (off <= 1 ? 0 : off * 400);
     if (far < least) { least = far; best = d; }
   }
   return best;
