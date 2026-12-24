@@ -1,0 +1,50 @@
+import { BOOKS, CONTINENT, HUB_BODIES, PEOPLE, SKY_DAY_MS, hubErrands, hubFolk, planOf, resolveCollisions } from '@frontier/shared';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { NpcEntity, PlayerEntity } from '../src/sim/entities.ts';
+import { teleportPlayer } from '../src/sim/teleport.ts';
+import { createWorld, spawnPlayer, tickWorld, type World } from '../src/sim/world.ts';
+import type { Zone } from '../src/sim/zone.ts';
+import { installRealLand } from '../src/world/land.ts';
+import { wallClock } from '../src/world/vale/night.ts';
+
+let world: World, zone: Zone, p: PlayerEntity, share = 0.5;
+const step = (n: number): void => { for (let i = 0; i < n; i++) tickWorld(world, world.now + 50); };
+const hub = () => planOf('hollowdown')!.places.get('hollowdown:wethercross')!.hub!;
+const folk = (): NpcEntity[] => { const h = hub(); return [...zone.npcs.values()].filter((e) => e.role === 'villager' && Math.hypot(e.move.x - h.square.x, e.move.z - h.square.z) < h.r + 15); };
+beforeAll(() => {
+  installRealLand(); wallClock.now = () => share * SKY_DAY_MS;
+  world = createWorld([CONTINENT], 3, 0, { start: 'continent' }); zone = [...world.zones.values()][0]!; p = spawnPlayer(zone, 'Una', 'ranger'); p.god = true; p.mods = { ...p.mods, taken: 0 };
+  teleportPlayer(zone, p, hub().square.x + 3, hub().square.z + 3);
+}, 120_000);
+afterAll(() => { wallClock.now = () => Date.now(); });
+
+describe('every town of the continent', () => {
+  it('has people, and places for them to go to', () => {
+    for (const b of BOOKS) for (const [id, pl] of planOf(b.id)!.places) if (pl.hub) {
+      const who = hubFolk(id, b.id, pl.hub), to = hubErrands(pl.hub);
+      expect(who.length, id).toBeGreaterThan(2); expect(to.length, id).toBeGreaterThan(who.length * 0.7); expect(new Set(who.map((w) => w.key)).size).toBe(who.length);
+      for (const w of who) expect(HUB_BODIES, `${id} ${w.body}`).toContain(w.body);
+    }
+  });
+});
+
+describe('Wethercross', () => {
+  it('is up and about at noon, in the streets and not in the walls', () => {
+    step(500); const was = new Map(folk().map((e) => [e.id, { ...e.move }]));
+    expect(was.size).toBeGreaterThan(15); step(2400);
+    const now = folk().filter((e) => was.has(e.id));
+    expect(now.filter((e) => Math.hypot(e.move.x - was.get(e.id)!.x, e.move.z - was.get(e.id)!.z) > 2).length).toBeGreaterThan(now.length * 0.6);
+    expect(now.filter((e) => e.doing || e.spd > 0).length).toBeGreaterThan(now.length * 0.7);
+    for (const e of now) { const q = resolveCollisions(zone.collision, e.move.x, e.move.z, 0.25); expect(Math.hypot(q.x - e.move.x, q.z - e.move.z), `${e.move.x.toFixed(1)}, ${e.move.z.toFixed(1)}`).toBeLessThan(0.3); }
+    expect(zone.faults).toEqual([]);
+  }, 60_000);
+  it('has its smith at work, until somebody comes', () => {
+    const smith = [...zone.npcs.values()].find((e) => e.person?.look === 'folk_smith' && Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) < 60)!;
+    expect(smith, Object.values(PEOPLE).filter((q) => q.id.startsWith('hollowdown') && q.look === 'folk_smith').map((q) => q.area).join()).toBeDefined(); expect(smith.doing).toBe('hammer');
+    teleportPlayer(zone, p, smith.move.x + 2, smith.move.z + 1); step(12); expect(smith.doing).toBeNull(); teleportPlayer(zone, p, hub().square.x + 3, hub().square.z + 3); step(12);
+  });
+  it('goes home after dark, all but a few, and comes out again in the morning', () => {
+    const all = folk().length; share = 0.95; step(3600); expect(folk().length).toBeLessThan(all * 0.65); expect(folk().length).toBeGreaterThan(2);
+    share = 0.3; step(2400); expect(folk().length).toBe(all); expect(zone.faults).toEqual([]);
+  }, 60_000);
+});

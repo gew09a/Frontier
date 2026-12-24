@@ -1,9 +1,9 @@
-import { ENEMIES, ERRANDS, PASTIMES, SKY_DAY_MS, TRADES, kindOfBody } from '@frontier/shared';
+import { ENEMIES, ERRANDS, HUB_BODIES, PASTIMES, SKY_DAY_MS, TRADES, TRADE_OF, kindOfBody } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { songAt } from '../src/audio/doings.ts';
 import { pastimeClips } from '../src/render/characters/clips/pastimes.ts';
 import { CHANNEL_COUNT } from '../src/render/characters/channels.ts';
-import { definitionFor } from '../src/render/characters/registry.ts';
+import { KNOWN_CHARACTERS, definitionFor } from '../src/render/characters/registry.ts';
 
 /** What the server says somebody is doing has to be something his body can show. */
 describe('pastimes', () => {
@@ -28,6 +28,12 @@ describe('pastimes', () => {
   it('of townspeople can be shown by people', () => {
     const clips = pastimeClips(definitionFor('villager', 'npc').rig);
     for (const doing of [...ERRANDS.map((q) => q.doing), ...Object.values(TRADES)]) if (doing !== 'dig') expect(clips[doing!], doing).toBeDefined();
+  });
+});
+describe('the people of the towns out there', () => {
+  it('have bodies, and those can show what they are at', () => {
+    for (const body of [...HUB_BODIES, ...Object.keys(TRADE_OF)]) expect(KNOWN_CHARACTERS, body).toContain(body);
+    for (const body of HUB_BODIES) { const clips = pastimeClips(definitionFor(body, 'npc').rig); for (const doing of ['talk', 'watch', 'sweep', 'chop', 'sit', 'warm'] as const) expect(clips[doing], `${body} ${doing}`).toBeDefined(); }
   });
 });
 describe('the inn by ear', () => {
