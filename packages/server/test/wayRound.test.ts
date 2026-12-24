@@ -36,6 +36,10 @@ describe('getting round what stands in the way', () => {
     }
     expect(stuck).toEqual([]);
   }, 60_000);
+  it('and whoever comes out of one does not come out into a pair of others', () => {
+    const all = valeSpawns(), inside = all.filter((e) => e.area === 'barrowfield' && e.habit?.doing === 'sway'); expect(inside.length).toBeGreaterThanOrEqual(5);
+    for (const d of inside) for (const o of all) if (o.camp !== d.camp && !o.route) expect(Math.hypot(o.x - d.x, o.z - d.z), `${o.enemy} at ${o.x.toFixed(0)},${o.z.toFixed(0)}`).toBeGreaterThan(14.9);
+  });
   it('one search costs little, found or not', () => {
     g.go(155, 268); let worst = 0;
     for (const to of [{ x: 163.4, z: 269.2 }, { x: 155, z: 283 }, { x: 400, z: 400 }]) { wayRound(zone, p.move, to, 0.6, 1.4); const t = performance.now(); for (let i = 0; i < 10; i++) wayRound(zone, p.move, to, 0.6, 1.4); worst = Math.max(worst, (performance.now() - t) / 10); }

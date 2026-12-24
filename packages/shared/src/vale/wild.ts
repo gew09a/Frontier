@@ -217,12 +217,14 @@ export function valeSpawns(): readonly ValeSpawn[] {
     });
     camp++;
   }
+  const doors = new Set<number>();
   for (const p of WITHIN) for (const s of VALE_STRUCTURES) {
     if (s.kind !== p.kind || !roomOf(s)) continue;
     const at = (u: number, v: number): Spot => { const c = Math.cos(s.yaw), n = Math.sin(s.yaw); return { x: s.x + u * c + v * n, z: s.z - u * n + v * c }; }, spots = p.at.map(([u, v]) => at(u, v)), to = at(p.to[0], p.to[1]);
     // Whoever happens to stand right behind the wall was there first.
     if (areaAt(s.x, s.z) !== p.area || out.some((o) => spots.some((q) => Math.hypot(o.x - q.x, o.z - q.z) < 7))) continue;
     for (const [i, q] of spots.entries()) { taken.push({ ...q, gap: 9 }); out.push({ enemy: p.who[i]!, ...collisionOf().settle(q.x, q.z, 0.5), roam: 0, level: p.level, area: p.area, camp, habit: { doing: p.doing, ...to } }); }
+    if (p.kind === 'crypt') doors.add(camp);
     camp++;
   }
   if (!out.some((o) => CHAMBER.at.some(([x, z]) => Math.hypot(o.x - x, o.z - z) < 7))) { for (const [x, z] of CHAMBER.at) { taken.push({ x, z, gap: 12 }); out.push({ enemy: CHAMBER.who, ...collisionOf().settle(x, z, 0.5), roam: 0, level: CHAMBER.level, area: 'candlepit', camp, habit: { doing: 'warm', ...CHAMBER.to } }); } camp++; }
@@ -263,7 +265,23 @@ export function valeSpawns(): readonly ValeSpawn[] {
     taken.push({ x, z, gap: 24 });
     out.push({ enemy: level <= 2 ? (pick < 0.6 ? 'boar' : 'wolf') : pick < 0.25 ? 'bear' : pick < 0.6 ? 'boar' : 'wolf', x, z, roam: 7, level, area: null, camp: camp++ });
   }
+  stepBack(out, doors);
   return spawns = out;
+}
+/**
+ * Whoever comes out of a crypt is not to come out into somebody else's fight. A group that stands too near to one
+ * steps back, as far as it must. Last of all and without dice, so that nobody else moves because of it.
+ */
+const DOORSTEP_M = 15;
+function stepBack(out: ValeSpawn[], doors: ReadonlySet<number>): void {
+  const inside = out.filter((o) => doors.has(o.camp)), late = new Set([...new Set(out.map((o) => o.camp))].filter((c) => !doors.has(c) && out.some((o) => o.camp === c && !o.route && inside.some((d) => Math.hypot(o.x - d.x, o.z - d.z) < DOORSTEP_M))));
+  for (const c of late) {
+    const own = out.filter((o) => o.camp === c), rest = out.filter((o) => o.camp !== c);
+    const good = (dx: number, dz: number): boolean => own.every((o) => open(o.x + dx, o.z + dz) && areaAt(o.x + dx, o.z + dz) === o.area && rest.every((r) => Math.hypot(r.x - o.x - dx, r.z - o.z - dz) >= (doors.has(r.camp) ? DOORSTEP_M : 14)));
+    let to: Spot | null = null;
+    for (let r = 2; r < 26 && !to; r += 1.5) for (let k = 0; k < 20 && !to; k++) { const a = (k / 20) * Math.PI * 2, dx = Math.sin(a) * r, dz = Math.cos(a) * r; if (good(dx, dz)) to = { x: dx, z: dz }; }
+    if (to) for (const o of own) out[out.indexOf(o)] = { ...o, x: o.x + to.x, z: o.z + to.z };
+  }
 }
 /** By the road these mind their own business until somebody else does not. */
 const GRAZES: ReadonlySet<EnemyId> = new Set<EnemyId>(['boar']);
