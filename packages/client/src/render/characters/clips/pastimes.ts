@@ -5,6 +5,7 @@ import { fitFor, fitKeys } from '../fit.ts';
 import type { RigSpec } from '../rig.ts';
 import { legTop } from '../plans.ts';
 import { maker, type BeastFit } from './fourlegs.ts';
+import { strangerPastimes } from './pastimesMore.ts';
 
 /**
  * What bodies do while nobody disturbs them, by their build: four legs, eight legs, two. Each clip is a loop:
@@ -20,6 +21,8 @@ function round(base: PoseSpec, beats: readonly (PoseSpec & { t: number; e?: Key[
   return [{ t: 0, ...rest }, ...beats.map((b) => ({ ...b })), { t: 1, ...rest }];
 }
 const LOOP = { out: 1 } as const;
+/** The loud moments of a loop, as shares of it: what is heard of it is heard then (audio/doings.ts). */
+export const BEATS: Readonly<Partial<Record<Doing, readonly number[]>>> = { hammer: [0.58], chop: [0.56], sweep: [0.3, 0.8], drill: [0.19, 0.51], dig: [0.3], howl: [0.12], feed: [0.4], fish: [0.54], squabble: [0.24], play: [0.24] };
 
 // ── Four legs ──
 function fourLegs(s: RigSpec): Set {
@@ -90,7 +93,7 @@ const made = new WeakMap<RigSpec, Set>();
 /** One set per skeleton, made when somebody first has nothing to do. */
 export function pastimeClips(s: RigSpec): Set {
   let set = made.get(s);
-  if (!set) made.set(s, set = s.plan?.k === 'beast' ? s.plan.flyer ? {} : fourLegs(s) : s.plan?.k === 'crawler' ? eightLegs : s.plan ? {} : twoLegs(s));
+  if (!set) made.set(s, set = strangerPastimes(s) ?? (s.plan?.k === 'beast' ? fourLegs(s) : s.plan?.k === 'crawler' ? eightLegs : twoLegs(s)));
   return set;
 }
 

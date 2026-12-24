@@ -1,5 +1,6 @@
 import { createCollisionWorld, type Bounds, type Collider, type MutableCollisionWorld } from './world.ts';
 import type { EnemyId } from './data/enemies.ts';
+import type { Doing } from './data/pastimes.ts';
 import { CONTINENT_BOUNDS, CONTINENT_CLIMB, contHeight, createLandCollision, siteById, waterAt } from './continent/index.ts';
 import { NODES } from './data/nodes.ts';
 import { FRONTIER_BOUNDS, frontierHeight } from './frontier/terrain.ts';
@@ -27,6 +28,8 @@ export interface EnemySpawn {
   route?: readonly { x: number; z: number }[];
   /** A rare one: each time at one of these. */
   haunts?: readonly { x: number; z: number }[];
+  /** What this one does here most of the time, turned towards this point: guards a gate, warms his hands at an idol. */
+  habit?: { doing: Doing; x: number; z: number };
 }
 
 export interface ZoneDef {

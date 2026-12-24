@@ -96,7 +96,11 @@ export function* lifeSteps(): Steps<Life> {
   for (const k of Object.keys(MODELS) as Model[]) { geos.push([k, propGeometry(MODELS[k]())]); yield 0.2 + (0.7 * geos.length) / 25; }
   let verts = 0, idx = 0;
   for (const [, g] of geos) { verts += g.getAttribute('position').count; idx += g.index!.count; }
-  const mat = createWorldMaterial({ key: 'life', patch: (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `${PATCH}\n#include <project_vertex>`); } });
+  const mat = createWorldMaterial({ key: 'life', patch: (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `${PATCH}\n#include <project_vertex>`);
+    // Fur and feathers are the colour of leaves and earth, which is what they are for. Here somebody has to see them.
+    s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = min( vec3( 1.0 ), diffuseColor.rgb * 1.38 + 0.045 );');
+  } });
   const mesh = new THREE.BatchedMesh(beasts.length + COMPANY_SIZE + FISH * 2, verts, idx, mat);
   mesh.name = 'life'; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.sortObjects = false;
   for (const [k, g] of geos) { ids[k] = mesh.addGeometry(g); g.dispose(); }
@@ -194,7 +198,7 @@ export function whoLives(x: number, z: number): readonly Species[] {
   return g.forest > 0.4 ? WOOD : MEADOW;
 }
 const NOBODY: readonly Species[] = [], SHORE: readonly Species[] = ['frog', 'gull', 'sparrow'], STREET: readonly Species[] = ['pigeon', 'sparrow'], GRIM: readonly Species[] = ['crow'], ROCK: readonly Species[] = ['crow', 'rabbit'];
-const FIELD: readonly Species[] = ['sparrow', 'crow', 'rabbit', 'hen'], WOOD: readonly Species[] = ['squirrel', 'jay', 'rabbit', 'deer', 'sparrow'], MEADOW: readonly Species[] = ['rabbit', 'sparrow', 'deer', 'jay'];
+const FIELD: readonly Species[] = ['sparrow', 'crow', 'rabbit', 'hen'], WOOD: readonly Species[] = ['deer', 'jay', 'squirrel', 'rabbit', 'sparrow'], MEADOW: readonly Species[] = ['rabbit', 'sparrow', 'deer', 'jay'];
 
 /** Fish that jump, each with a ring where it left the water and one where it comes back. */
 const FISH = 3, LEAP_S = 0.75, RING_S = 2.6;

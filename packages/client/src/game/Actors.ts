@@ -145,7 +145,7 @@ export function createActors(d: ActorsDeps): Actors {
   };
 
   /** Wing beats already heard, per view: a view that is built again starts over. */
-  const beats = new WeakMap<FrontierCharacter, number>();
+  const beats = new WeakMap<FrontierCharacter, number>(), blows = new WeakMap<FrontierCharacter, number>();
   /** The animation knows when a foot lands; sound and dust follow it. */
   const footsteps = (e: GameEntity, v: FrontierCharacter) => {
     if (v.wingbeats !== (beats.get(v) ?? 0)) {
@@ -153,6 +153,7 @@ export function createActors(d: ActorsDeps): Actors {
       const p = state.me;
       if (e.state !== 'dead' && (!p || (e.x - p.x) ** 2 + (e.z - p.z) ** 2 < WINGBEAT_RANGE ** 2)) bus.emit({ e: 'local:wingbeat', id: e.id, def: v.wings, size: v.height, x: e.x, y: e.y + v.height * 0.6, z: e.z });
     }
+    if (v.blows !== (blows.get(v) ?? 0)) { blows.set(v, v.blows); bus.emit({ e: 'local:work', id: e.id }); }
     if (v.footfalls === e.footfalls) return;
     e.footfalls = v.footfalls;
     const me = state.me;

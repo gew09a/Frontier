@@ -15,7 +15,7 @@ export type ValeEnemyId =
   | 'cutthroat' | 'poacher' | 'rusk'
   | 'skeleton' | 'wight' | 'barrow_guard' | 'hollow_king'
   // Their cousins further off, and those who are paid to be here.
-  | ValeRareId | 'late_walker'
+  | ValeRareId | 'late_walker' | 'straw_man'
   | 'road_wolf' | 'nailed_captain' | 'levyman' | 'levy_bow' | 'grole' | 'dole';
 
 const base = { desc: '', gcd: true, cost: 0, projectileSpeed: 0, impactDelayMs: 0, interruptible: false } as const;
@@ -100,6 +100,9 @@ export const VALE_ENEMIES: Readonly<Record<ValeEnemyId, EnemyDef>> = {
   // On the roads after dark, and only then. It was late when they set out, and it has not got any earlier.
   late_walker: enemy({ ...stay, id: 'late_walker', name: 'Late Walker', rank: 'normal', level: 2, body: 'shade', tint: ['#9fb4c8', 0.35], hp: 138, hpPerLevel: 41, power: 12.4, powerPerLevel: 3.7, armor: 6, speed: 3.4, chaseSpeed: 7.2, radius: 0.5, scale: 1.1,
     aggroRadius: 7, assistRadius: 0, preferredRange: 2, auto: { range: 2.7, intervalMs: 1900, base: 2, coeff: 0.6, school: 'shadow', impactDelayMs: 250 }, abilities: ['e_cold_hand'], abilityGapMs: [1600, 3000], xp: 34, loot: 'common', spoils: 'undead' }),
+  // Set up to scare the crows. The crows were the clever ones.
+  straw_man: enemy({ ...stay, id: 'straw_man', name: 'Straw Man', rank: 'normal', level: 2, body: 'hedge_strawman', hp: 134, hpPerLevel: 38, power: 11.4, powerPerLevel: 3.4, armor: 4, speed: 3.2, chaseSpeed: 7, radius: 0.5, scale: 1.05,
+    aggroRadius: 4.5, assistRadius: 0, preferredRange: 2, auto: { range: 2.7, intervalMs: 2000, base: 2, coeff: 0.65, school: 'physical', impactDelayMs: 250 }, abilities: [], abilityGapMs: [1600, 3000], xp: 33, loot: 'common', spoils: 'undead' }),
   boar: enemy({ ...stay, id: 'boar', name: 'Briar Boar', rank: 'normal', level: 1, hp: 107, hpPerLevel: 31, power: 8.4, powerPerLevel: 2.8, armor: 10, speed: 3.2, chaseSpeed: 7.1, radius: 0.6, scale: 1.25,
     aggroRadius: 5.5, assistRadius: 0, preferredRange: 2, auto: { range: 2.7, intervalMs: 2000, base: 2, coeff: 0.7, school: 'physical', impactDelayMs: 240 }, abilities: ['e_boar_charge'], abilityGapMs: [1500, 2600], xp: 26, loot: 'scant', spoils: 'boar' }),
   // Only when the hollow comes up the track (server world/vale/pieces/stampede.ts).

@@ -48,6 +48,12 @@ export function takeUp(zone: Zone, e: EnemyEntity): boolean {
     ai.errand = null; ai.doing = doing; ai.until = until; ai.lookYaw = yaw; ai.nextLookAt = Infinity;
     return true;
   }
+  const habit = e.march ? undefined : e.slot?.spawn.habit;
+  if (habit && (e.roam === 0 || dice(e, 4) < 0.75)) {
+    ai.doing = habit.doing; ai.until = zone.now + 9000 + dice(e, 3) * 12_000; ai.nextLookAt = Infinity;
+    ai.lookYaw = Math.atan2(habit.x - e.move.x, habit.z - e.move.z);
+    return true;
+  }
   if (list.length === 0 || e.march || e.summoner !== null || zone.dungeon || dice(e, 1) < IDLE_SHARE) return false;
   const pack = packAt(zone, e), water = list.some((p) => p.toward === 'water') ? waterFrom(zone, e) : null;
   // Nobody sits round a fire alone, and nobody fishes in the grass. What is left shares the dice.
