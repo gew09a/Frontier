@@ -103,7 +103,8 @@ describe('a new face in Larkwell', () => {
     put(a, s, far.x + 12, far.z);
     die();
     expect(Math.hypot(s.p.move.x - far.x, s.p.move.z - far.z)).toBeLessThan(8);
-    // A beginner who has strayed that far wakes up among things they can fight.
+    // A beginner who has strayed that far wakes up among things they can fight. (Nobody can be hurt just after waking.)
+    a.run(12_000);
     setLevel(a.zone, s.p, 1);
     put(a, s, far.x + 12, far.z);
     die();
