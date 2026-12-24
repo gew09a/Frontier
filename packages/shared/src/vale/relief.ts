@@ -1,5 +1,5 @@
 import { createHeightfield } from '../heightfield.ts';
-import { FOOTPRINTS } from '../frontier/layout.ts';
+import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import { BROOK_DEEP, brookAt } from './brook.ts';
 import { VALE_STRUCTURES } from './built.ts';
 import { valeDecks } from './decks.ts';
@@ -176,11 +176,15 @@ const PIT_Y = 7;
 export const VALE_FIELD = createHeightfield(VALE_BOUNDS, VALE_CELL, rawHeight);
 /** The land alone, without the boards that lie over it: what a building stands on. */
 export const valeLand = VALE_FIELD.height;
+/** What floats or stands on posts takes its height from the water and not from what lies under it: how far over the surface its own zero is. */
+const AFLOAT: Readonly<Partial<Record<StructureKind, number>>> = { dock: 0.35, boardwalk: 0.35, stilt_house: -0.55, stilt_hut: -0.55, rowboat: -0.3, boat: -0.3, candle_boats: 0.1 };
+/** The height a thing is set on: the land, or the lake for what belongs to it. */
+export const standsOn = (s: { readonly kind: StructureKind; readonly x: number; readonly z: number }): number => { const up = AFLOAT[s.kind]; return up !== undefined && lakeAt(s.x, s.z) < 1.5 ? WATER_Y + up : valeLand(s.x, s.z); };
 let boards: { x: number; z: number; reach: number; base: number; over(x: number, z: number): number | null }[] | null = null;
 /** What carries somebody at a point: the land, or whatever has been laid over it. */
 export function valeHeight(x: number, z: number): number {
   const land = valeLand(x, z);
-  if (!boards) { boards = []; boards = valeDecks().map((d) => ({ ...d, base: valeLand(d.x, d.z) })); }
+  if (!boards) { boards = []; boards = valeDecks().map((d) => ({ ...d, base: standsOn(d) })); }
   for (let i = 0; i < boards.length; i++) { const d = boards[i]!; if (x - d.x > d.reach || d.x - x > d.reach || z - d.z > d.reach || d.z - z > d.reach) continue; const up = d.over(x, z); if (up !== null && d.base + up > land) return d.base + up; }
   return land;
 }

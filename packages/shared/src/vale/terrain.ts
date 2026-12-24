@@ -210,25 +210,37 @@ export function valeRoadLevel(x: number, z: number): number | null {
   return weight > 0 ? sum / weight : null;
 }
 
+export const smooth = (a: number, b: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+
 // ── Water ───────────────────────────────────────────────────────────────────────
 
 /** Height of the lake's surface. */
 export const WATER_Y = 0;
 export const LAKE = { x: 232, z: 48, rx: 46, rz: 56 } as const;
+/** Where the water ends before Stillmere, from the north round to the south: the bay the hamlet was built on, with its docks in it and the Lark running into it. */
+const BAY: readonly (readonly [x: number, z: number])[] = [[188.4, 24], [187.4, 31], [185.4, 41], [184, 51], [183.6, 60], [184, 70], [183.8, 80], [186.4, 88], [190.6, 97], [196.4, 104], [206, 108.4], [218, 110.4]];
+/** The water's edge lies where lakeAt() says this. */
+const EDGE = 0.907;
+const bay = BAY.map(([x, z]) => ({ a: Math.atan2(x - LAKE.x, z - LAKE.z), w: Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) / EDGE }));
+/** How far the shore is pushed out in this direction before the hamlet, and how much that counts there: all of it in the bay, nothing a little beside it. */
+function inBay(a: number, wobble: number): number {
+  const first = bay[0]!, last = bay[bay.length - 1]!; if (a < first.a - 0.24 || a > last.a + 0.24) return wobble;
+  if (a <= first.a) return wobble + (first.w - wobble) * smooth(first.a - 0.24, first.a, a); if (a >= last.a) return wobble + (last.w - wobble) * (1 - smooth(last.a, last.a + 0.24, a));
+  let i = 1; while (bay[i]!.a < a) i++; const p = bay[i - 1]!, q = bay[i]!; return p.w + (q.w - p.w) * smooth(p.a, q.a, a);
+}
 /** 0 in the middle of the lake, 1 at its shore. The shore wobbles, so it reads as one. */
 export function lakeAt(x: number, z: number): number {
   const a = Math.atan2(x - LAKE.x, z - LAKE.z);
   // Coves and headlands everywhere but at the hamlet, where the docks have to reach the water.
   const wild = 1 - Math.exp(-(((a + 1.5) / 0.62) ** 2));
   const wobble = 1 + 0.07 * Math.sin(a * 3 + 1.1) + 0.05 * Math.sin(a * 5 - 0.6) + 0.03 * Math.sin(a * 9 + 2) + wild * (0.17 * Math.sin(a * 2 + 0.5) + 0.1 * Math.sin(a * 4 + 2.4));
-  return Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) / wobble;
+  return Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) / inBay(a, wobble);
 }
 /** Beyond this it is too deep to wade. Closed off by colliders tagged 'deepwater', which show as nothing but water. */
 export const DEEP = 0.8;
 
 // ── Shapes other parts of the vale are cut to ───────────────────────────────────
 
-export const smooth = (a: number, b: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** The floor of the quarry: they followed the good stone wherever it went. The road comes down from the east. */
 const QUARRY_FLOOR: Outline = [[27, 3], [29, 22], [21, 33], [18, 49], [3, 56], [-14, 47], [-18, 31], [-31, 17], [-34, -6], [-24, -23], [-28, -38], [-13, -51], [4, -47], [10, -32], [24, -21], [31, -9]];

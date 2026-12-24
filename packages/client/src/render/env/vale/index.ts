@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FOOTPRINTS, TOWN, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
+import { FOOTPRINTS, TOWN, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, standsOn, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
 import { viewFocus, worldUniforms } from '../../materials/index.ts';
@@ -36,14 +36,14 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
 const ROOM_M = 30;
 /** How much sooner everything turns into its silhouette where the computer is slow; and how far small things are seen there. */
 const PLAIN_LOD = 0.62, PLAIN_HIDE = 0.7;
-export interface ValeEnvironment extends EnvironmentView { /** Triangles per model: [id:variant, near, far]. For budgets. */ kitStats(): [string, number, number][] }
+export interface ValeEnvironment extends EnvironmentView { /** Triangles per model: [id:variant, near, far]. For budgets. */ kitStats(): [string, number, number][]; /** Everything that stands in it, as it stands there: for whoever checks that it makes sense (shared/sense). */ readonly standing: ReadonlySet<Item> }
 
 /** What stands for a structure here. */
 export const drawnAs = (s: Structure): KitId => (roomOf(s) ? OPEN[s.kind]![0] : s.kind === 'field' ? 'grain' : s.kind);
 const ROWS = /wall|fence|hedge|palisade|barricade|stakes/;
 /** How high something stands. A piece of a wall that runs uphill goes down to its lower end, or that end would hang in the air. */
 function footing(s: Structure): number {
-  const y = valeLand(s.x, s.z), f = FOOTPRINTS[s.kind]; if (f.k !== 'box' || !ROWS.test(s.kind)) return y;
+  const y = standsOn(s), f = FOOTPRINTS[s.kind]; if (f.k !== 'box' || !ROWS.test(s.kind)) return y;
   const hx = f.hx * s.s, a = valeLand(s.x + Math.cos(s.yaw) * hx, s.z - Math.sin(s.yaw) * hx), b = valeLand(s.x - Math.cos(s.yaw) * hx, s.z + Math.sin(s.yaw) * hx);
   return Math.min(y, Math.min(a, b) + 0.2 * Math.abs(a - b));
 }
@@ -112,7 +112,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   return {
     object, mood,
     sun: lights.sun,
-    kitStats: () => batch.stats(),
+    kitStats: () => batch.stats(), standing: batch.items,
     // Without real shadows the ground carries painted ones, and everything is a shade darker: light without shadow bleaches.
     setDetail(level) {
       if (plain !== (level === 0)) { for (const it of batch.items) { const o = full.get(it) ?? { lod: it.lod, hide: it.hide }; full.set(it, o); const small = o.hide < 200 && o.hide !== ROOM_M; it.lod = level === 0 ? o.lod * PLAIN_LOD : o.lod; if (small && it.hide > 0) it.hide = level === 0 ? o.hide * PLAIN_HIDE : o.hide; } lastX = Infinity; }
