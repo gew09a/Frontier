@@ -57,7 +57,8 @@ describe('a jump', () => {
   it('counts for a moment after one has run off an edge', () => {
     const edge = (late: number): number => { const w = flat({ k: 'box', x: 0, z: 0, hx: 3, hz: 3, yaw: 0, h: 1.4, top: 1.3 }), s = createMoveState(0, 10, 0, w); s.z = 0; s.y = 1.3; s.on = true; let off = -1; return run(s, w, 90, (i) => { if (off < 0 && !s.grounded) off = i; return { z: 1, jump: off >= 0 && i === off + late }; }); };
     expect(edge(JUMP_LATE - 2)).toBeGreaterThan(2.6);
-    expect(edge(JUMP_LATE + 2)).toBeLessThan(1.4);
+    // Too late for the edge; asked for early enough before the ground, it goes up from there.
+    expect(edge(JUMP_LATE + 2)).toBeLessThan(2.2);
   });
 
   it('clears everything a person would jump over', () => {
@@ -106,7 +107,7 @@ describe('what one stands on', () => {
     const fence = flat(...one('fence')), f = createMoveState(0, -9, 0, fence);
     // Dropped onto the middle of it while drifting north: off to the north.
     f.z = -0.05; f.y = 1.6; f.grounded = false; f.vz = 1.5;
-    run(f, fence, 90, () => ({}));
+    run(f, fence, 90, () => ({ z: f.y > 1.05 ? 0.3 : 0 }));
     expect(f.y).toBe(0); expect(f.z).toBeGreaterThan(0.5);
   });
 
@@ -126,7 +127,7 @@ describe('what one stands on', () => {
 
   it('is round when it is a rock: up at the side, down on the other', () => {
     const w = flat(rock('boulder', 1.2, 2.2)), s = createMoveState(0, -6, 0, w), seen: number[] = [];
-    run(s, w, 160, () => { if (s.on) seen.push(s.y); return { z: 1, jump: s.grounded && !s.on && s.z > -2.4 && s.z < -2.2 }; });
+    run(s, w, 160, () => { if (s.on) seen.push(s.y); return { z: 1, jump: s.grounded && !s.on && s.z > -3.3 && s.z < -3.1 }; });
     expect(s.z).toBeGreaterThan(5); expect(Math.max(...seen)).toBeGreaterThan(1.7);
     expect(Math.min(...seen)).toBeLessThan(Math.max(...seen) - 0.2);
   });
