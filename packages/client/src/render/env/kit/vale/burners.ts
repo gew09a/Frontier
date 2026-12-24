@@ -82,7 +82,7 @@ export function windHurdle(v: number, d: Detail): Prop {
 }
 
 // ── The Paymaster's Camp ────────────────────────────────────────────────────────
-const pale: Paint = { c: '#d8ccae', v: 0.03, surf: 'none' };
+const pale: Paint = { c: '#b3a47c', v: 0.03, surf: 'none' };
 const wheel = (x: number, y: number, z: number, R: number, d: Detail): Prop => [part(xf(join(loft([{ y: -0.07, r: R }, { y: 0.07, r: R }], { n: d ? 8 : 14, capTop: false, capBot: false }), loft([{ y: 0.07, r: R * 0.86 }, { y: -0.07, r: R * 0.86 }], { n: d ? 8 : 14, capTop: false, capBot: false }), loft([{ y: -0.14, r: 0.17 }, { y: 0.14, r: 0.15 }], { n: 7 }), ...Array.from({ length: d ? 3 : 5 }, (_, i) => xf(block(R * 1.8, 0.08, 0.09), { r: [0, (i / (d ? 3 : 5)) * Math.PI, 0] }))), { p: [x, y, z], r: [0, 0, Math.PI / 2] }), timber)];
 /**
  * The pay wagon: an iron chest on four wheels, with a flap that comes down and becomes a counter. Behind the bars sits a man who

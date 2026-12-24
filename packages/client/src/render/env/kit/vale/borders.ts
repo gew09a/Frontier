@@ -6,7 +6,7 @@ import { part, type Prop } from '../prop.ts';
 /** The Lookout, Redsash Hold, the Barrowfield, Northwatch and Stillmere: where one looks out, what one shows, what one leaves standing. */
 const TAU = Math.PI * 2;
 const red: Paint = { c: (f) => (f.g % 5 ? '#a3302a' : '#7d2420'), v: 0.08, top: 0.14, surf: 'cloth' }, old: Paint = { c: (f) => (f.g % 4 ? '#6f665a' : '#5d554b'), v: 0.1, top: 0.16, surf: 'timber' }, tar: Paint = { c: (f) => (f.g % 3 ? '#2f2924' : '#3b332c'), v: 0.08, top: 0.16, surf: 'timber' };
-const lichen: Paint = { c: (f) => (f.ny > 0.62 ? '#8f9464' : f.g % 5 === 0 ? '#8d8a7a' : f.g % 3 ? '#757369' : '#64625a'), v: 0.09, top: 0.16, fade: [0, 1.4, 0.7], surf: 'stone' }, bone: Paint = { c: '#c4b898', v: 0.06, top: 0.15 }, pale: Paint = { c: '#d8ccae', v: 0.04, surf: 'none' };
+const lichen: Paint = { c: (f) => (f.ny > 0.62 ? '#8f9464' : f.g % 5 === 0 ? '#8d8a7a' : f.g % 3 ? '#757369' : '#64625a'), v: 0.09, top: 0.16, fade: [0, 1.4, 0.7], surf: 'stone' }, bone: Paint = { c: '#c4b898', v: 0.06, top: 0.15 }, pale: Paint = { c: '#b3a47c', v: 0.05, surf: 'none' };
 
 // ── The Lookout ─────────────────────────────────────────────────────────────────
 /**

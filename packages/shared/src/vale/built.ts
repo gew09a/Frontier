@@ -340,18 +340,19 @@ dice(1039);
   const doors = [11, 4, 13].map((side) => { const [ax, az] = floor[side]!, [bx, bz] = floor[(side + 1) % floor.length]!; return [cx + (ax + bx) / 2, cz + (az + bz) / 2] as const; });
   floor.forEach(([ax, az], side) => {
     const [bx, bz] = floor[(side + 1) % floor.length]!, len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len, nz = (bx - ax) / len, out = quarryDistance(cx + (ax + bx) / 2 + nx, cz + (az + bz) / 2 + nz) > 0 ? 1 : -1;
-    for (const [step, off, room] of [[0, 1.9, 0], [1, 4.3, 1.6]] as const) for (let k = 0, n = Math.max(1, Math.round((len + room) / 7.2)); k < n; k++) {
+    for (const [step, off, room] of [[0, 1.9, 0], [1, 3.7, 1.4]] as const) for (let k = 0, n = Math.max(1, Math.round((len + room) / 7.2)); k < n; k++) {
       const t = (k + 0.5) / n, x = cx + ax + (bx - ax) * t + nx * off * out, z = cz + az + (bz - az) * t + nz * off * out;
       if (onRamp(x, z) > 0.02 || galleryDistance(x, z) < 5.2 || (step === 0 && doors.some(([mx, mz]) => Math.hypot(x - mx, z - mz) < 6.4))) continue;
-      put1('cut_face', (side + k + step) % 3, x, z, Math.atan2(-nx * out, -nz * out), Math.max(0.8, len / n / 7.2));
+      put1('cut_face', (side + k + step) % 3, x, z, Math.atan2(-nx * out, -nz * out), Math.max(0.8, len / n / 7.2) * (step ? 0.92 : 1));
     }
   });
   // And one across every corner, or somebody who comes down from above would sit there between two steps for good.
   floor.forEach(([ax, az], i) => {
     const [px, pz] = floor[(i + floor.length - 1) % floor.length]!, [nx, nz] = floor[(i + 1) % floor.length]!, a = Math.hypot(ax - px, az - pz), b = Math.hypot(ax - nx, az - nz), bx = (ax - px) / a + (ax - nx) / b, bz = (az - pz) / a + (az - nz) / b, l = Math.hypot(bx, bz) || 1;
     if (quarryDistance(cx + ax + bx / l, cz + az + bz / l) <= 0) return;
-    for (const [off, s] of [[2.5, 0.6], [5, 0.8]] as const) { const x = cx + ax + (bx / l) * off, z = cz + az + (bz / l) * off; if (onRamp(x, z) < 0.02 && galleryDistance(x, z) > 5.2 && !doors.some(([mx, mz]) => Math.hypot(x - mx, z - mz) < 5)) put1('cut_face', i % 3, x, z, Math.atan2(-bx, -bz), s); }
+    for (const [off, s] of [[2.5, 0.6], [4.5, 0.9]] as const) { const x = cx + ax + (bx / l) * off, z = cz + az + (bz / l) * off; if (onRamp(x, z) < 0.02 && galleryDistance(x, z) > 5.2 && !doors.some(([mx, mz]) => Math.hypot(x - mx, z - mz) < 5)) put1('cut_face', i % 3, x, z, Math.atan2(-bx, -bz), s); }
   });
+  put1('cut_face', 1, -199.8, 38.8, -EAST - 0.2, 0.62);
   // The ramp was cut too: rock on both hands at the bottom, and further up, where the ground is only ground, logs that hold it back.
   const { mouth: [rx, rz], up: [ux, uz] } = QUARRY, ramp = (kind: StructureKind, along: number, side: number, off: number, s = 1): void => put(kind, cx + rx + ux * along + uz * side * off, cz + rz + uz * along - ux * side * off, Math.atan2(-uz * side, ux * side), s);
   for (const side of [-1, 1]) { for (const a of [-7.6, -0.6]) ramp('cut_face', a, side, 5.8, 0.98); for (const a of [5.2, 9.4, 13.6]) ramp('crib_wall', a, side, 5.4); }
