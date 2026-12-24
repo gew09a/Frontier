@@ -55,6 +55,16 @@ describe('the stampede at Goldmeadow', () => {
     expect(runningPieces(a.zone)).toHaveLength(0);
   });
 
+  it('goes on when somebody runs down the track to meet them', () => {
+    const { a, s } = yard();
+    setTale(s.p, 'tale:boars', 'done');
+    a.run(4000);
+    teleportPlayer(a.zone, s.p, AREAS.sowhollow.x + 6, AREAS.sowhollow.z - 4);
+    a.run(9000);
+    expect(runningPieces(a.zone)).toHaveLength(1);
+    expect(scenes(s).at(-1)!.text).toBe('One blow turns a boar round');
+  });
+
   it('runs through the yard when nobody does anything, and hurts nobody who only looks', () => {
     const { a, s } = yard(20, -20);
     s.p.god = false;

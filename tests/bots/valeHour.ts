@@ -127,6 +127,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
 
   // ── Small things ──
   function* wait(ms: number, what: What): Step { const until = a.now + ms; s.halt(); while (a.now < until) yield what; }
+  /** Those one cannot get at from where one is. */
+  const never = new WeakSet<EnemyEntity>();
   /** Somebody with a skull beside the name, too close to this spot for comfort. */
   const boss = (at: Spot, r = 24): boolean => [...zone.enemies.values()].some((e) => e.state !== 'dead' && e.def.rank !== 'normal' && p.level < e.level + 2 && dist(e.home, at) < r);
   const attackers = (): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.state === 'combat' && e.target === p.id && far(e) < 40).sort((x, y) => far(x) - far(y));
@@ -147,6 +149,9 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (far(at) > REACH[classId] && !p.casting) { yield* approach(at, REACH[classId] - 1); if ((p.state as string) !== 'dead' && far(at) > REACH[classId] + 6) { foe = null; if (attackers().length === 0) break; } yield 'fight'; continue; }
       // A tree between us, or the edge of a pit: nobody shoots at what they cannot see.
       if (classId !== 'warrior' && !p.casting && lineOfSightBlocked(zone.collision, p.move.x, p.move.z, at.move.x, at.move.z)) { yield* approach(at, Math.max(3, far(at) - 4)); yield 'fight'; continue; }
+      // Round the fence, not into it.
+      if (classId === 'warrior' && far(at) > 3 && !p.casting && !ways.straight(p.move, at.move)) { yield* approach(at, 2.6); yield 'fight'; continue; }
+      if (a.now - from > 25_000 && at.hp >= at.stats.maxHp) { never.add(at); foe = null; if (attackers().length === 0) break; }
       PLAY[classId](a, s, { target: () => at }, PERSON);
       yield 'fight';
     }
@@ -226,7 +231,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   }
 
   // ── Errands ──
-  const alive = (foes: readonly EnemyId[], r: number): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && foes.includes(e.def.id) && far(e) < r && (e.def.rank !== 'normal' || !boss(e.home))).sort((x, y) => far(x) - far(y));
+  const alive = (foes: readonly EnemyId[], r: number): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && !never.has(e) && foes.includes(e.def.id) && far(e) < r && (e.def.rank !== 'normal' || !boss(e.home))).sort((x, y) => far(x) - far(y));
   function* pursue(t: TaleDef, i: number): Step {
     const g = t.goals[i]!, open = (): boolean => goalOpen(t, wire(t.id)?.parts ?? [], i), at = (): Spot | undefined => { const all = wire(t.id)?.goals ?? []; return g.t === 'use' ? all.find((o) => !boss(o)) ?? all[0] : all[0]; };
     const hunt = function* (foes: readonly EnemyId[]): Step {

@@ -45,8 +45,9 @@ function calm(e: EnemyEntity): void {
   if (e.ai.state !== 'march') requestState(e, 'march');
 }
 
+/** All of the track is part of it: some will want to meet them half-way. */
 export const STAMPEDE: Piece = {
-  id: 'piece:stampede', title: 'Out of Sowhollow', at: { x: X + 3, z: Z + 8 }, r: 62, everyMs: 12 * 60_000,
+  id: 'piece:stampede', title: 'Out of Sowhollow', at: { x: X - 30, z: Z + 32 }, r: 88, stand: { x: X + 3, z: Z + 10 }, everyMs: 12 * 60_000,
   meant: (p) => p.tales.done.includes('tale:boars'),
   begin(zone, run) { run.text = 'The ground is shaking'; calls(zone, 'odo', 'No. That\'s not quiet. That\'s all of them.'); },
   tick(zone, run) {

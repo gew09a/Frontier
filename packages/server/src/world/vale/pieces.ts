@@ -20,6 +20,8 @@ export interface Piece {
   id: string; title: string;
   /** Its middle, and how near one has to be to be part of it. */
   at: { x: number; z: number }; r: number;
+  /** Where one sees it best, for whoever has it called (`/event`). */
+  stand?: { x: number; z: number };
   /** Whether it is meant for this player, now that they are here. */
   meant(p: PlayerEntity): boolean;
   /** For those who know it already: not sooner again than this. */
@@ -89,7 +91,7 @@ export function runPieces(zone: Zone): void {
   const s = stageOf(zone);
   if (zone.tick % 20 === 0) for (const piece of PIECES) {
     if (s.runs.some((r) => r.piece === piece)) continue;
-    const by = [...zone.players.values()].filter((p) => here(piece, p, piece.r * 0.7) && piece.meant(p)), fresh = by.some((p) => !knows(s, p, piece.id));
+    const by = [...zone.players.values()].filter((p) => here(piece, p, piece.r * 0.85) && piece.meant(p)), fresh = by.some((p) => !knows(s, p, piece.id));
     if (by.length > 0 && (fresh ? zone.now >= s.quietUntil : zone.now >= (s.last.get(piece.id) ?? 0) + piece.everyMs)) startPiece(zone, piece);
   }
   for (const run of s.runs) step(zone, s, run);
@@ -143,7 +145,7 @@ export function tryPiece(zone: Zone, p: PlayerEntity, name?: string): string {
   const piece = pieceNamed(name);
   if (!piece) return `There is no event "${name}". ${all}`;
   const s = stageOf(zone);
-  if (!here(piece, p, piece.r * 0.6)) teleportPlayer(zone, p, piece.at.x, piece.at.z + 3);
+  if (Math.hypot(p.move.x - (piece.stand ?? piece.at).x, p.move.z - (piece.stand ?? piece.at).z) > 30) { const at = piece.stand ?? { x: piece.at.x, z: piece.at.z + 3 }; teleportPlayer(zone, p, at.x, at.z); }
   if (s.runs.some((r) => r.piece === piece)) return `${piece.title}: already going on.`;
   s.seen.get(p.name)?.delete(piece.id);
   startPiece(zone, piece);
