@@ -1,90 +1,74 @@
-   70:40 15% life 27% to spend, at -2971,55: host:levy17 2 m 91%, host:pike17 2 m 16%, host:potter_boy17 12 m 100%
-   70:42 5% life 20% to spend, at -2971,58: host:levy17 2 m 78%, host:potter_boy17 13 m 100%
-        began at 76%, 17 s, most at once 4, potions 0: Host Crossbow 17 after 0 s dead, Handprint Pike 17 after 2 s dead, Fire-Pot Boy 17 after 2 s 100%, Ash Levy 17 after 3 s 70%
-70:43  fell at -2971, 58, beside host:potter_boy 17, host:levy 17
-70:43  L16  event   died
-71:00  L16          the arrow: Ines of the Wet Alder (579 m) has I Saw Ground
-73:23  L16          -> The Stool With One Leg: The fifth night sat out (847 m)
-74:15  L16          by waystone from Rootholm to Five Nights
-track -3248,1452 -3216,1449 -3183,1444 -3166,1440 -3166,1440 -3164,1440 -3147,1440 -3140,1439 -3141,1439 -3169,1440 -3176,1440 -3183,1440 -3189,1441 -3196,1441 -3203,1441 -3209,1442 -3216,1443 -3222,1444 -3229,1445 -3236,1447 -3240,1447 -3211,1438 -3178,1437 -3145,1437 -3120,1422 -3113,1391 -3111,13
 
-warrior: level 16 after 75 min, 17 deaths, 104 kills, 9 quests, 29919 coins; xp discovery 6545, kill 20515, objective 1070, quest 16105
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 19:25  16 at 61:35
-more than 3 min without news: 6:43-10:03 after It Has Fooled Two Magistrates; 57:22-61:35 after died; 61:47-65:26 after But You'd Have More Bark; 70:43-75:00 after died
-time: walk 49%, fight 25%, read 9%, rest 6%, work 4%, idle 5%, dead 3%; words 5% of it all, the rest of the reading is buttons and lessons (offers 2.9%, buttons 2.4%, rewards 2.0%, scenes 0.4%, lessons 0.4%, shops 0.3%, clothes 0.3%); walking with nobody and nothing near 333 s
-min  walk fight read rest work  alone  where | new
-  0    25   14    0    0   21     1  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Rootholm; level level 2; place Third Milestone; person Ilse Garrod; foe Hedge Boar; foe Toll Archer; foe Tollman; place The Long Hedges
-  1    28    0    0    0   31     0  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
-  2    60    0    0    0    0     0  The Long Hedges, The Nine Aunts, The Windfalls | place The Nine Aunts; foe Harpy Scold; foe Tor Ram; foe Stone Harpy; place The Windfalls; foe Mast Boar; foe Fern Wolf; foe Walking Windfall
-  3    60    0    0    0    0     4  The Windfalls, Thornglade | foe Old Stagger; place Thornglade
-  4    42    0   11    0    4    31  Thornglade | person Bettany of the Bent Thorn; quest By Your Leave
-  5    20    0   40    0    0    16  Thornglade | done By Your Leave; quest The One With the Nail In; quest If the Road's In
-  6    28    0   26    0    0     9  Thornglade, The Windfalls | quest Which Side Is In; person Hedge Gate Board; quest Pigs at the Roots; person Dunstan of the Wet Alder; quest It Has Fooled Two Magistrates
-  7    51    0    0    0    8     0  The Windfalls | 
-  8    14   34    0    4    7     0  The Windfalls | 
-  9    11   30    0   13    4     0  The Windfalls | 
- 10    19   27    0    0    3     0  The Windfalls | event died
- 11    27   20    0    0   10     0  The Windfalls | 
- 12    33    2   14    0    6     1  The Windfalls, Thornglade | 
- 13    22    0   33    0    0    10  Thornglade | done It Has Fooled Two Magistrates; person Agnes of the Low Elm; quest Look at the Smoke; done The One With the Nail In; gear Ringed Chausses of the West Wind (uncommon legs 14); gear Ringed Chausses of the West Wind (uncommon legs 14)
- 14    40    0   16    0    0    18  Thornglade, The Windfalls | quest Like a Man Going to Bed; quest Road, Clearing Of
- 15    28   22    0    0    9     0  The Windfalls | 
- 16     4   47    0    0    5     0  The Windfalls | event died
- 17    12   38    0    0    0     0  The Windfalls | 
- 18    14   13   12   15    1     0  The Windfalls, Thornglade | gear Coldfingered Chausses (rare legs 17); gear Riveted Pauldrons of the West Wind (uncommon shoulders 17)
- 19    38    0   20    0    0    18  Thornglade | level level 15; done Like a Man Going to Bed; person Iven of the Nettle Oak; person Hew of the Nettle Oak
- 20    23   19   14    0    0     9  Thornglade, The Ringed Acre | quest One Hand Wide; quest We Have Kept Your Tree; foe Bark Stripper; place The Ringed Acre; foe Ringer; foe Deathwatch Beetle; event died
- 21    39   13    0    0    1    11  The Ringed Acre, Thornglade | 
- 22    37   15    0    0    0    12  The Ringed Acre, Thornglade | event died
- 23    45   14    0    0    1     0  Five Nights | foe Moss Bear; foe Small Change; person Jessamy Sleight; place Five Nights; person A Plank; person Nolly Sleight
- 24    25   11   22    0    0     0  Five Nights, The Burning Ground | done Look at the Smoke; quest The Stool With One Leg; place The Burning Ground
- 25    18   20    0    4    2     1  The Burning Ground, Five Nights | event The Stool With One Leg: They are coming; event The Stool With One Leg: Wave 1 of 3; event The Stool With One Leg: Wave 2 of 3; event died
- 26    51    8    0    0    1     0   | foe Crowned Stag; foe Lamp Moth
- 27    60    0    0    0    0     0   | foe Host Crossbow; foe Twice-Fired; foe Toll Captain; foe Sapper; foe Handprint Pike; foe Ash Hound; foe Rain Toad
- 28    45    0   15    0    0     1  Rootholm | person Perrin of the Long Lime; person Tove of the Twice-Struck; person Yarrow of the Three Sisters; person Marl of the Twice-Struck; person Linnet of the Quiet Holly; person Ysmay of the Quiet Holly; person Mab of the Long Lime; person Knocking Post; 
- 29    19    0   36    0    0     0  Rootholm | quest A Twig, Bent Double; skill Shield Slam 3; skill Put Down 1; skill Headlong Rush 2; skill Savage Strike 4
- 30    26    0   29    0    0     6  Rootholm | done A Twig, Bent Double; person Garn of the Hollow Beech; person Tansy of the Split Ash; quest Somebody Drinks the Lamps
- 31    18   25    0   16    1    11  Rootholm | 
- 32    14   31    0   13    2     0  The Leaffall | place The Leaffall
- 33     4   42    0    4    1     0  The Leaffall | event died; person Ines of the Wet Alder
- 34    13   26    0   20    1     2  The Leaffall | foe Ash Levy
- 35    23   19    2   11    2     2  The Leaffall | gear Bronze Ember Core of the Whetstone (uncommon trinket 17)
- 36    34    3   22    0    0    17  The Leaffall, Rootholm | done Somebody Drinks the Lamps; gear Bronze Band of the Whetstone (uncommon finger 16); gear Bronze Band of the Whetstone (uncommon finger 16); quest You've Missed One
- 37    54    0    2    0    0    10  Rootholm, Thornglade, The Ringed Acre | 
- 38    23   22    0   14    1     0  The Ringed Acre | 
- 39     8   29    2   16    1     0  The Ringed Acre | gear Riveted Gauntlets of the Whetstone (uncommon hands 16); event died
- 40    25   22    2    0    3     0  The Ringed Acre, Thornglade, Five Nights, The Burning Ground | 
- 41    35    7    0    3    1     0  The Burning Ground, Five Nights, The Deep Fern | event died; place The Deep Fern
- 42    60    0    0    0    0     0  The Deep Fern, The Weeping Rows | foe Fairlight Cooper; place The Weeping Rows; foe Fairlight Tapper
- 43    30   24    2    3    1     0  The Weeping Rows | foe Fairlight Lampman; foe Quick Resin; foe Fairlight Marksman; gear Brandished Warboots (rare feet 17)
- 44    14   32    0   13    1     2  The Weeping Rows | 
- 45    29   23    0    0    0    16  The Weeping Rows, Mossmouth, Moss Gate | event died; place Mossmouth; person Coll Tarrant; person Tide Board; place Moss Gate
- 46    48    2    2    0    1    23  Moss Gate, Mossmouth, Thornglade | 
- 47    32   21    0    3    4    13  Thornglade, The Ringed Acre | 
- 48    24   18    2    0    4     0  The Ringed Acre, Thornglade, Five Nights, The Burning Ground | event died
- 49    12   18    5    4    2     0  The Burning Ground, Five Nights | event died
- 50    57    0    1    0    0     0  Five Nights, The Deep Fern | person Hollis of the Long Lime
- 51    38    0   11    0    0     0  The Deep Fern, Five Nights, Rootholm | 
- 52    37    0    7    0    0    10  Rootholm, Mossmouth | person Wilmot Dace; person Odger Tull
- 53    54    1    1    0    0    13  Mossmouth, The Weeping Rows | person Petra Vell
- 54    14   31    0   14    1     0  The Weeping Rows | 
- 55    11   35    0   13    1     0  The Weeping Rows | 
- 56    22   15    2    0    1     0  The Weeping Rows, Mossmouth, Five Nights, The Burning Ground | event died
- 57    20   15    2    3    3     5  The Burning Ground, Five Nights, Thornglade | event died
- 58    34   19    0    3    4     8  Thornglade, The Ringed Acre | 
- 59    10   31    0   14    5     0  The Ringed Acre | 
- 60    24    9    0   18    6     0  The Ringed Acre | 
- 61    35    0   24    0    0    11  The Ringed Acre, Thornglade | level level 16; done One Hand Wide; gear Ringed Armguards of the Whetstone (uncommon wrists 15); gear Ringed Armguards of the Whetstone (uncommon wrists 15); quest But You'd Have More Bark
- 62    49    0    3    0    1    14  Thornglade | 
- 63    40   19    0    0    1     3  Five Nights, The Burning Ground | 
- 64    13   27    0   18    2     0  The Burning Ground | 
- 65    16   18    2    3    2     1  The Burning Ground, Five Nights, Thornglade | event died
- 66    48   12    0    0    0     9  Thornglade, The Ringed Acre | foe Rafe Coyle
- 67    14   35    0    0    1     0  The Ringed Acre, The Listening Stones | event died; foe Landlord; place The Listening Stones
- 68    25   24    0   10    1     0  The Listening Stones, The Ringed Acre | 
- 69    25   25    0    0    1     0  The Ringed Acre, The Listening Stones, The Leaffall | event died; foe Hollow-Tree Bats
- 70    18   25    0    0    1     0  The Leaffall, The Listening Stones | foe Fire-Pot Boy; foe Camp Sergeant; foe Stoker; event died
- 71    43   15    0    0    1     0  The Listening Stones, The Leaffall | 
- 72    28   19    0   13    1     0  The Leaffall | 
- 73    49    8    1    0    0     5  The Leaffall, Rootholm | 
- 74    37   14    2    0    3    10  Rootholm, Five Nights, The Burning Ground | 
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 301ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 10 begun, 6 caught, 4 got away
+
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 16558ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 6237ms
+     ✓ wolves hunt, and now and then they really catch something 877ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 646ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2827ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 500ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 943ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 2144ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 123ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 128ms
+ ✓ packages/client/test/beasts-bodies.test.ts (104 tests) 5346ms
+   ✓ the bestiary (97)
+     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 340ms
+ ✓ packages/client/test/vale-bodies.test.ts (230 tests) 5043ms
+   ✓ everybody in Briarvale has a body of their own (225)
+     ✓ stays inside the triangle budget 1410ms
+ ✓ packages/client/test/account.test.ts (15 tests) 34ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 19939ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 19918ms
+ ✓ packages/shared/test/hills.test.ts (12 tests) 2248ms
+   ✓ hills (7)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2216ms
+stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > is worth between a third and a half more damage at 50, and all of them end up close together
+Red Harvest 636 (+45%), Stormblood 630 (+43%), Cinderwright 613 (+48%), Starless 639 (+54%), Deadeye 666 (+40%), Briarfoot 666 (+40%), Packbond 673 (+42%)
+
+stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > makes a guard last a third to a half longer, and hit no softer
+Bulwark lasts +37%
+
+stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > lets a healer keep up: a sixth of a warrior a second at 5, not more than a third at 50
+a healer mends 18% of a warrior a second at 5, 36% at 50
+
+stdout | packages/server/test/talentPower.test.ts > enemies answer above level 10 > an everyday fight takes about five seconds at 8 and six from the teens on, at every level
+4.9 s, 87% left | 5.5 s, 85% left | 6.0 s, 84% left | 5.9 s, 87% left
+
+ ✓ packages/server/test/talentPower.test.ts (5 tests) 4199ms
+   ✓ the power of a finished tree (4)
+     ✓ is worth between a third and a half more damage at 50, and all of them end up close together 1650ms
+     ✓ grows with the points: little at 10, a good part at 30, never backwards 1402ms
+     ✓ makes a guard last a third to a half longer, and hit no softer 483ms
+   ✓ enemies answer above level 10 (1)
+     ✓ an everyday fight takes about five seconds at 8 and six from the teens on, at every level 484ms
+ ✓ packages/server/test/login.test.ts (6 tests) 15ms
+stdout | packages/server/test/wayRound.test.ts > getting round what stands in the way > one search costs little, found or not
+way round: 0.95 ms at worst
+
+ ✓ packages/server/test/wayRound.test.ts (5 tests) 6268ms
+   ✓ getting round what stands in the way (5)
+     ✓ the wolves Greymaw calls come round his log 5845ms
+     ✓ nobody in the Barrowfield is a prisoner in his own crypt 370ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 360ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 8ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 7ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 45ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 5ms
+
+ Test Files  17 passed (17)
+      Tests  478 passed (478)
+   Start at  13:44:55
+   Duration  85.52s (tests 72%, import 18%, transform 9%)
+
