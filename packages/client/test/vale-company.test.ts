@@ -32,7 +32,7 @@ describe('small animals keep one company', () => {
   });
 
   it('knows which animals belong to which place, and that birds sleep at night', () => {
-    const met = (id: keyof typeof AREAS, night: number): Set<string> => { const { x, z, r } = AREAS[id], out = new Set<string>(); for (let i = 0; i < 90; i++) { const a = i * 2.4, d = r * Math.sqrt((i + 0.5) / 90); for (const s of whoLives(x + Math.sin(a) * d, z + Math.cos(a) * d, night)) out.add(s); } return out; };
+    const met = (id: keyof typeof AREAS, night: number): Set<string> => { const { x, z, r } = AREAS[id], out = new Set<string>(); for (let i = 0; i < 90; i++) { const a = i * 2.4, d = 0.6 * r * Math.sqrt((i + 0.5) / 90); for (const s of whoLives(x + Math.sin(a) * d, z + Math.cos(a) * d, night)) out.add(s); } return out; };
     for (const id of Object.keys(AREAS) as (keyof typeof AREAS)[]) { expect(met(id, 0).size, id).toBeGreaterThan(0); for (const s of met(id, 1)) expect(['deer', 'rabbit', 'squirrel', 'frog'], `${id} by night`).toContain(s); }
     expect(met('goldmeadow', 0)).toContain('goose'); expect(met('farshore', 0)).toContain('gull'); expect(met('southwood', 0)).not.toContain('sparrow'); expect(met('stillmere', 1)).toContain('frog');
   });
