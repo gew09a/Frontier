@@ -1,15 +1,59 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 30276ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 25799ms
-     ✓ remembers who was killed, also while nobody is there 373ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3479ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 151ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 53ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 68ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 6 begun, 4 caught, 2 got away
 
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  05:11:44
-   Duration  33.64s (tests 90%, transform 8%, import 2%)
+ ✓ packages/server/test/pastimes.test.ts (13 tests) 6543ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 3121ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1041ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 420ms
+ ✓ packages/client/test/vale-bodies.test.ts (230 tests) 2870ms
+   ✓ everybody in Briarvale has a body of their own (225)
+     ✓ stays inside the triangle budget 795ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 10943ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 10931ms
+stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > is worth between a third and a half more damage at 50, and all of them end up close together
+Red Harvest 636 (+45%), Stormblood 630 (+43%), Cinderwright 613 (+48%), Starless 639 (+54%), Deadeye 666 (+40%), Briarfoot 666 (+40%), Packbond 673 (+42%)
+
+stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > makes a guard last a third to a half longer, and hit no softer
+Bulwark lasts +37%
+
+stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > lets a healer keep up: a sixth of a warrior a second at 5, not more than a third at 50
+a healer mends 18% of a warrior a second at 5, 36% at 50
+
+stdout | packages/server/test/talentPower.test.ts > enemies answer above level 10 > an everyday fight takes about five seconds at 8 and six from the teens on, at every level
+4.9 s, 87% left | 5.5 s, 85% left | 6.0 s, 84% left | 5.9 s, 87% left
+
+ ✓ packages/server/test/talentPower.test.ts (5 tests) 1822ms
+   ✓ the power of a finished tree (4)
+     ✓ is worth between a third and a half more damage at 50, and all of them end up close together 720ms
+     ✓ grows with the points: little at 10, a good part at 30, never backwards 586ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 372ms
+ ✓ packages/server/test/login.test.ts (6 tests) 9ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1034ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 1032ms
+stdout | packages/server/test/wayRound.test.ts > getting round what stands in the way > one search costs little, found or not
+way round: 0.52 ms at worst
+
+ ✓ packages/server/test/wayRound.test.ts (5 tests) 3191ms
+   ✓ getting round what stands in the way (5)
+     ✓ the wolves Greymaw calls come round his log 2980ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 5ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 6ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 4ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 33ms
+
+ Test Files  15 passed (15)
+      Tests  348 passed (348)
+   Start at  05:11:40
+   Duration  41.48s (tests 67%, import 22%, transform 11%)
 
