@@ -1,12 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/nooks.test.ts (4 tests) 1884ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1864ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 11758ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 5488ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1315ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 474ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 4251ms
 
  Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  03:24:22
-   Duration  7.10s (transform 43%, import 30%, tests 27%)
+      Tests  11 passed (11)
+   Start at  03:24:24
+   Duration  18.00s (tests 66%, transform 18%, import 17%)
 
