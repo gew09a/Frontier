@@ -1,69 +1,7 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/vale.test.ts (28 tests) 8163ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 7553ms
- ✓ packages/shared/test/items.test.ts (36 tests) 1736ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 544ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 328ms
- ✓ packages/server/test/server.test.ts (15 tests) 45831ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 4131ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4327ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3322ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20301ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4676ms
-     ✓ shows other players running, jumping and stopping 1265ms
-     ✓ bounds a client that sends commands 10x too fast 4328ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 522ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 565ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 441ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 482ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 429ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 245ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 121ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 71ms
- ✓ packages/client/test/living-world.test.ts (15 tests) 119ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46230ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 528ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9583ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 906ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 10ms
- ✓ packages/client/test/stones.test.ts (5 tests) 666ms
- ✓ packages/client/test/places.test.ts (5 tests) 1208ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1163ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 43305ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5063ms
-     ✓ see garrisons only where a hold stands on them 726ms
-     ✓ are crossed by the Host, and not used by it 359ms
-     ✓ are walked from end to end, and nobody goes for the traveller 21454ms
-     ✓ are ridden as well, and nobody goes for the rider 15083ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 391ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
- ✓ packages/server/test/ready.test.ts (5 tests) 4169ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 3632ms
- ✓ packages/client/test/crests.test.ts (1 test) 478ms
-   ✓ roofs (1)
-     ✓ every country has something on every one of its houses, where the ridge is 477ms
-
- Test Files  16 passed (16)
-      Tests  223 passed (223)
-   Start at  18:04:28
-   Duration  164.90s (tests 93%, import 4%, transform 3%)
-
+to do 16
+ready 13177
+done 107116
+amberveldtT    1.15 1.20 1.32 1.38 plants 315 
+wyrmspineT     1.25 1.18 1.19 1.39 plants 307 
+highmarch1     1.06 1.13 1.25 1.06 plants 311 
+sunscar1       0.99 0.81 0.94 1.07 plants 295 
