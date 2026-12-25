@@ -1,30 +1,18 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+  38.0 in
+  45.4 gathered row 36 -6 55
+  66.3 picture row-day -6,6.8,55 bodies 181, on screen 63, afar 51; heights by distance 30 m 46, 40 m 28, 62 m 23, 67 m 17, 90 m 17, 94 m 16, 120 m 13, 130 m 16, 142 m 13, 148 m 11, 153 m 11; 156 calls, 1216k
+  86.6 picture row-close -6,6.4,30 bodies 192, on screen 70, afar 50; heights by distance 5 m 117, 15 m 58, 37 m 38, 44 m 10, 65 m 24, 90 m 19, 95 m 16, 121 m 16, 123 m 13, 126 m 12, 133 m 11, 147 m 11; 175 calls, 1280k
+  93.0 gathered square 60 4 111
+ 115.7 picture square 4,8.1,132 bodies 202, on screen 110, afar 12; heights by distance 5 m 120, 9 m 111, 12 m 95, 16 m 39, 20 m 73, 24 m 57, 27 m 52, 31 m 42, 34 m 43, 40 m 38, 111 m 14; 386 calls, 2469k
+ 122.1 gathered road 60 -6 8
+ 181.8 picture road -1,7.1,57 bodies 206, on screen 89, afar 27; heights by distance 4 m 187, 7 m 141, 11 m 94, 17 m 65, 20 m 63, 20 m 61, 32 m 40, 50 m 30, 77 m 21, 108 m 14, 144 m 11, 198 m 9; 271 calls, 2197k
+ 188.5 gathered fight 60 -174 -106
+ 210.0 picture fight -174,11.8,-85 bodies 171, on screen 66, afar 25; heights by distance 5 m 184, 35 m 40, 35 m 38, 37 m 37, 47 m 30, 55 m 28, 58 m 27, 68 m 20, 89 m 8, 109 m 13, 131 m 11; 164 calls, 1017k
+ 210.2 | 8:04:16 PM [vite] ws proxy error:
+Error: read ECONNRESET
+    at TCP.onStreamRead (node:internal/stream_base_commons:216:20)
 
-Running 6 tests using 1 worker
+ 210.2 | 8:04:16 PM [vite] ws proxy socket error:
+Error: read ECONNRESET
+    at TCP.onStreamRead (node:internal/stream_base_commons:216:20)
 
-(node:2963) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (39.8s)
-  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (17.5s)
-  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (18.7s)
-  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (30.4s)
-  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (3.3s)
-  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (37.1s)
-
-  6 passed (3.1m)
