@@ -1,26 +1,70 @@
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-4 processors,  AMD EPYC 9V74 80-Core Processor
-a              q=auto    27 s  login: painter 2395 ms of processor per picture, 1014 ms between two (15); 704x396: 10 calls 137k
-a              q=auto    39 s  painter: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver); 2026-12-25T16:07:20.145Z
-a              q=auto    76 s  first: painter 9089 ms of processor per picture, 2449 ms between two (7); 704x396: 85 calls 516k
-a              q=auto    91 s  second: painter 9345 ms of processor per picture, 2523 ms between two (6); 704x396: 102 calls 571k
-b              q=auto    26 s  login: painter 3294 ms of processor per picture, 1109 ms between two (14); 704x396: 15 calls 139k
-b              q=auto    65 s  first: painter 5884 ms of processor per picture, 1603 ms between two (10); 704x396: 82 calls 504k
-b              q=auto    81 s  second: painter 7395 ms of processor per picture, 2005 ms between two (8); 704x396: 98 calls 558k
-b:three        q=auto    26 s  login: painter 3422 ms of processor per picture, 1172 ms between two (13); 704x396: 15 calls 139k; 70 places changed
-b:three        q=auto    67 s  first: painter 7850 ms of processor per picture, 2117 ms between two (8); 704x396: 82 calls 505k; 70 places changed
-b:three        q=auto    82 s  second: painter 8189 ms of processor per picture, 2214 ms between two (7); 704x396: 95 calls 549k; 70 places changed
-a              q=auto    26 s  login: painter 2616 ms of processor per picture, 851 ms between two (18); 704x396: 10 calls 137k
-a              q=auto    65 s  first: painter 7977 ms of processor per picture, 2167 ms between two (7); 704x396: 80 calls 500k
-a              q=auto    83 s  second: painter 9234 ms of processor per picture, 2482 ms between two (7); 704x396: 93 calls 540k
-b              q=auto    26 s  login: painter 3412 ms of processor per picture, 1418 ms between two (11); 704x396: 15 calls 139k
-b              q=auto    65 s  first: painter 7291 ms of processor per picture, 1991 ms between two (8); 704x396: 83 calls 507k
-b              q=auto    81 s  second: painter 7396 ms of processor per picture, 2002 ms between two (8); 704x396: 97 calls 555k
-b:three        q=auto    26 s  login: painter 3361 ms of processor per picture, 1098 ms between two (14); 704x396: 15 calls 139k; 70 places changed
-b:three        q=auto    67 s  first: painter 7746 ms of processor per picture, 2121 ms between two (8); 704x396: 82 calls 504k; 70 places changed
-b:three        q=auto    82 s  second: painter 8170 ms of processor per picture, 2204 ms between two (7); 704x396: 95 calls 548k; 70 places changed
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+
+ ✓ packages/server/test/sieges.test.ts (14 tests) 505ms
+ ✓ packages/server/test/living.test.ts (13 tests) 879ms
+ ✓ packages/client/test/quick-batch.test.ts (8 tests) 184ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1327ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 711ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 135ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 185ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 1971ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 987ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 817ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1744ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 759ms
+     ✓ draws the whole of it as one well-formed picture 965ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 560ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 5213ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 2869ms
+     ✓ wear the colours of their country, walls and roof 1834ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 508ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 855ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 419ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 235ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 7ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 8ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 7ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 922ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 920ms
+
+ Test Files  16 passed (16)
+      Tests  142 passed (142)
+   Start at  16:15:42
+   Duration  30.40s (tests 51%, import 29%, transform 20%)
+
