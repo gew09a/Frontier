@@ -1,0 +1,184 @@
+   9 the server is up
+  31 in the world
+  53 # 001-00.00-level-10.jpg L10 100% at 193,35.2,-147 barrowfield near 11 | 
+  53      quests: The Dawnhold Road See Reeve Alda Marrin 330 m
+  53      news: The Evening Service A bell, and nobody at the rope || The Barrowfield Discovered. +182 experience
+  59 # 002-00.00-area-barrowfield.jpg L10 100% at 193,35.2,-147 barrowfield near 21 | 
+  59      quests: The Dawnhold Road See Reeve Alda Marrin 330 m
+  59      news: The Evening Service 0 of 9 He is calling Edric Marrin
+  67 # 003-00.00-new-work.jpg L10 100% at 193,35.2,-147 barrowfield near 20 | to Reeve Alda Marrin
+  67      quests: The Dawnhold Road See Reeve Alda Marrin 330 m
+  67      news: The Evening Service 0 of 9 He is calling Edric Marrin
+  81 # 004-00.05-area-redsash.jpg L10 100% at 164,32.9,-140 redsash near 10 | to Reeve Alda Marrin
+  81      quests: The Dawnhold Road See Reeve Alda Marrin 310 m
+  81      news: The Evening Service 0 of 9 He is calling Aldous
+ 110 # 005-00.23-area-northwatch.jpg L10 100% at 49,26.6,-121 northwatch near 12 | to Reeve Alda Marrin
+ 110      quests: The Dawnhold Road See Reeve Alda Marrin 250 m
+ 110      prompt: F Talk to A Man in a Good Shirt
+ 131 # 006-00.33-area-crossways.jpg L10 100% at 7,19.7,-72 crossways near 13 | to Reeve Alda Marrin
+ 131      quests: The Dawnhold Road See Reeve Alda Marrin 200 m
+ 165 # 007-00.55-area-larkwell.jpg L10 100% at 1,7.8,70 larkwell near 16 | to Reeve Alda Marrin
+ 165      quests: The Dawnhold Road See Reeve Alda Marrin 55 m
+ 185 # 008-01.03-talk.jpg L10 100% at 3,8.1,123 larkwell near 57 | to Reeve Alda Marrin
+ 185      quests: The Dawnhold Road See Reeve Alda Marrin You are here
+ 185      news: Larkwell Safe ground
+ 185      window: Reeve Alda Marrin Reeve of Larkwell The Dawnhold Road You're going to outgrow us. I've seen the look before. In Dawnhold whole towns are built in a season and burned in a night. Find Carter Bram on the Dawnhold Road The Dawnhold Road, safe ground Reward +355 experience 2 23 4 2 AcceptEnter
+ 217 # 009-01.25-on-the-way.jpg L10 100% at 142,6.3,106  near 10 | to Carter Bram
+ 217      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 150 m
+ 217      news: Half Price A Man With a Boot wants a word
+ 232 # 010-01.29-area-stillmere.jpg L10 100% at 166,6.0,109 stillmere near 12 | to Carter Bram
+ 232      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 130 m
+ 232      news: Half Price You are thinking about it
+ 254 # 011-01.40-area-dawnroad.jpg L10 100% at 236,11.1,137 dawnroad near 9 | to Carter Bram
+ 254      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 55 m
+ 271 # 012-01.48-talk.jpg L10 100% at 289,15.6,143 dawnroad near 5 | to Carter Bram
+ 271      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road You are here
+ 271      news: The Dawnhold Road Safe ground
+ 271      window: Carter Bram The Dawnhold Coach The Dawnhold Road Larkwell pays, does it? That'd be a first. Reward +355 experience 2 23 4 2 I came as askedEnter BackEsc
+ 279 # 013-01.49-new-work.jpg L10 100% at 289,15.6,143 dawnroad near 6 | to Brother Cassian
+ 279      quests: The Hollow King See Brother Cassian 310 m
+ 279      prompt: F Talk to Carter Bram
+ 279      news: The Dawnhold Road Safe ground
+ 317 # 014-02.10-on-the-way.jpg L10 100% at 176,1.7,78 stillmere near 7 | to Brother Cassian
+ 317      quests: The Hollow King See Brother Cassian 230 m
+ 317      news: Stillmere Levels 5 to 6
+ 350 # 015-02.33-area-lookout.jpg L10 100% at 180,23.6,-52 lookout near 15 | to Brother Cassian
+ 350      quests: The Hollow King See Brother Cassian 100 m
+ 389 # 016-03.03-on-the-way.jpg L10 66% at 196,32.7,-123 lookout near 14 | to Brother Cassian
+ 389      quests: The Hollow King See Brother Cassian 25 m
+ 389      news: The Lookout Level 8 || 19 Red Sash
+ 401 # 017-03.07-talk.jpg L10 100% at 197,35.4,-148 barrowfield near 9 | to Brother Cassian
+ 401      quests: The Hollow King See Brother Cassian You are here
+ 401      news: The Barrowfield Levels 9 to 10 The dead of three wars. Somebody is calling the roll.
+ 401      window: Brother Cassian Keeper of the Barrows The Hollow King He's in his chair up there, with a hole where they took his heart out, to be sure. When it's done, tell the Reeve. The Hollow King slain Thornkeep, levels 9 to 10 Better with a friend Reward +1060 experience 6 70 One of these, when it is done AcceptEnter
+ 434 # 018-03.33-on-the-way.jpg L10 100% at 42,29.1,-150 redsash near 6 | to The Hollow King
+ 434      quests: The Hollow King The Hollow King slain 150 m
+ 434      news: The Relief A man of the Host is running towards you, waving
+ 450 # 019-03.40-area-thornkeep.jpg L10 100% at 9,39.6,-182 thornkeep near 5 | to The Hollow King
+ 450      quests: The Hollow King The Hollow King slain 100 m
+ 468 # 020-03.48-fight-skeleton.jpg L10 94% at -18,47.2,-206 thornkeep near 5 | fighting Barrow Skeleton 357/614, my life 94%
+ 468      quests: The Hollow King The Hollow King slain 70 m
+ 468      news: Thornkeep Levels 9 to 10
+ 506 # 021-04.18-on-the-way.jpg L10 100% at -36,54.0,-243 thornkeep near 7 | fighting The Hollow King 2215/2215, my life 100%
+ 506      quests: The Hollow King The Hollow King slain 30 m
+ 506      news: Thornkeep Levels 9 to 10
+ 523 # 022-04.26-fight-barrow_guard.jpg L10 84% at -35,54.0,-244 thornkeep near 6 | fighting Barrow Guardian 853/1448, my life 84%
+ 523      quests: The Hollow King The Hollow King slain 30 m
+ 523      news: Thornkeep Levels 9 to 10
+ 564 # 023-04.56-on-the-way.jpg L10 50% at -40,54.0,-276 thornkeep near 8 | fighting The Hollow King 681/2215, my life 50%
+ 564      quests: The Hollow King The Hollow King slain Right here
+ 564      news: Thornkeep Levels 9 to 10
+ 564      CUT OFF: ec__name: Sweeping Blade; uf__title: Last Lord of Thornkeep
+ 567      HELPED: nearly dead, healed: Barrow Skeleton 7, The Hollow King 9, Barrow Skeleton 7
+ 583 # 024-05.05-fight-skeleton.jpg L10 47% at -40,54.0,-276 thornkeep near 7 | fighting Barrow Skeleton 115/434, my life 47%
+ 583      quests: The Hollow King Go and see Reeve Alda Marrin 400 m
+ 583      prompt: F Loot The Hollow King
+ 583      news: Off Duty It is very quiet || The Hollow King Done. Go and see Reeve Alda Marrin
+ 623 # 025-05.35-on-the-way.jpg L10 100% at -6,27.8,-146  near 6 | to Reeve Alda Marrin
+ 623      quests: The Hollow King Go and see Reeve Alda Marrin 270 m
+ 662 # 026-06.05-on-the-way.jpg L10 100% at -2,5.3,47 crossways near 5 | to Reeve Alda Marrin
+ 662      quests: The Hollow King Go and see Reeve Alda Marrin 80 m
+ 662      news: The Old North Road Level 6
+ 686 # 027-06.16-talk.jpg L10 100% at 3,8.1,123 larkwell near 57 | to Reeve Alda Marrin
+ 686      quests: The Hollow King Go and see Reeve Alda Marrin You are here
+ 686      news: Larkwell Safe ground
+ 686      window: Reeve Alda Marrin Reeve of Larkwell The Hollow King "Thornkeep, last lord of." My grandmother left that line open, and my mother, and I've had the pen in my hand for forty years. There. Reward +1060 experience 6 70 Choose one 1 2 3 On you Swarmlord's Axe −2 Power, −7 Health, +7 Critical Hand it inEnter
+ 694 # 028-06.17-talk.jpg L10 100% at 3,8.1,123 larkwell near 55 | to Reeve Alda Marrin
+ 694      quests: The Hollow King Go and see Reeve Alda Marrin You are here
+ 694      news: Larkwell Safe ground
+ 694      window: Reeve Alda Marrin Reeve of Larkwell The book of the bounds, page 11 of 11 Once Round: The Last Page That's everybody in the vale, and they've all signed. There's one page left over. There always is. It isn't for signing. Show it to Pip. Show Pip the last page Larkwell, safe ground Bring the book back to Alda Larkwell, safe ground Reward +1060 experience 6 70 Twice Round, Nailed +8 Armor, +9 Health, −2 Critical AcceptEnter
+ 703 # 029-06.17-loot.jpg L10 100% at 3,8.1,123 larkwell near 54 | to Reeve Alda Marrin
+ 703      quests: Once Round: The Last Page See Reeve Alda Marrin You are here
+ 703      news: Larkwell Safe ground
+ 703      window: Reward Swarmlord's Axe −2 Power, −7 Health, +7 Critical Wear
+ 711 # 030-06.17-settings.jpg L10 100% at 3,8.1,123 larkwell near 54 | to Pip
+ 711      quests: Once Round: The Last Page Show Pip the last page 8 m
+ 711      prompt: F Talk to Reeve Alda Marrin
+ 711      news: Larkwell Safe ground
+ 711      window: Settings Sound Volume 80% Effects 100% Look F · Frontier As before A · Weathered B · Windswept C · Bold D · Dark painting E · Ink and wash Grass in the wind, clear warm colours, weathered walls. "As before" loads the game again. View Camera shake Reduce flashing Softer hits, steady warnings Shadows Turn off for more speed Soft shade and glow Turn off for more speed Weather Showers, snow and dust that come and go HUD size 100% Mouse Sensitivity 1.0× Game Leave world Back to your characters. Everything is saved. If you leave in the middle of a fight, your character stands there for a few more seconds. Keys Move W A S D Move, the other hand ↑ ← ↓ → Jump Space Turn the camera Shift ← → ↑ ↓ Action bar 1 – = Second bar Shift 1 – = Use on yourself Alt 1 – = Fly down X Horse: on, and off again H Mount up and fly (dev) F9 Auto-attack T Interact / loot F Next enemy Tab Previous enemy Shift Tab Target yourself F1 Target party member 2 F2 Target party member 3 F3 Target party member 4 F4 Target party member 5 F5 Stop cast / clear target Esc Character C Bag B I Abilities P Talents N Map M Quests L Settlement U Finds J Chat Enter Rise again when dead R Enter Close window, open settings Esc
+ 711      ON TOP OF EACH OTHER: compass "N NE E SE S SW W NW N NE E" x win.win--settings "Settings Sound Volume 80% "; sign.sign--area "Larkwell Safe ground" x win.win--settings "Settings Sound Volume 80% "; chat "God mode on. God mode off." x win.win--settings "Settings Sound Volume 80% "; uf.uf--me "Osric 478 478 0 Rage 10" x win.win--settings "Settings Sound Volume 80% "; hb "⇧1 ⇧2 ⇧3 ⇧4 ⇧5 ⇧6 ⇧7 ⇧8 ⇧9" x win.win--settings "Settings Sound Volume 80% "; xp "+1,060 experience" x win.win--settings "Settings Sound Volume 80% "; prompt "F Talk to Reeve Alda Marri" x win.win--settings "Settings Sound Volume 80% "
+ 719 # 031-06.17-new-work.jpg L10 100% at 3,8.1,123 larkwell near 56 | to Pip
+ 719      quests: Once Round: The Last Page Show Pip the last page 8 m
+ 719      prompt: F Talk to Reeve Alda Marrin
+ 719      news: Larkwell Safe ground
+ 731 # 032-06.18-talk.jpg L10 100% at -3,8.1,126 larkwell near 56 | to Pip
+ 731      quests: Once Round: The Last Page Bring the book back to Alda 6 m
+ 731      news: Larkwell Safe ground
+ 731      window: Pip Nobody's Apprentice He turns every one of them over. He does Odo's O in the air with his finger. He smells the thumb. "What's on this one?" Nothing, yet. "Then that's mine," he says. 1 What the Fox Left Level 1
+ 744 # 033-06.19-talk.jpg L10 100% at 1,8.1,125 larkwell near 55 | to Reeve Alda Marrin
+ 744      quests: Once Round: The Last Page Bring the book back to Alda You are here
+ 744      news: Larkwell Safe ground
+ 744      window: Reeve Alda Marrin Reeve of Larkwell The book of the bounds, page 11 of 11 Once Round: The Last Page Then I'll keep it for him, until he's bigger than the book. You're on the other page now, with the ones who did dragons. You're the only one on it who walked. Reward +1060 experience 6 70 On you Twice Round, Nailed +8 Armor, +9 Health, −2 Critical Hand it in and put it onEnter Hand it in
+ 752 # 034-06.20-loot.jpg L10 98% at 1,8.1,125 larkwell near 56 | to Reeve Alda Marrin
+ 752      quests: Once Round: The Last Page Bring the book back to Alda You are here
+ 752      news: Larkwell Safe ground
+ 752      window: Reward Twice Round, Nailed You are wearing this Worn
+ 761 # 035-06.20-new-work.jpg L10 100% at 1,8.1,125 larkwell near 56 | to Corporal Vane
+ 761      quests: Never a Penny Out See Corporal Vane 230 m
+ 761      prompt: F Talk to Reeve Alda Marrin
+ 761      news: Larkwell Safe ground
+ 787 # 036-06.35-on-the-way.jpg L10 100% at -0,7.6,28 crossways near 6 | to Corporal Vane
+ 787      quests: Never a Penny Out See Corporal Vane 130 m
+ 787      news: His First Day Somebody steps out from behind a tree
+ 816 # 037-06.54-talk.jpg L10 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+ 816      quests: Never a Penny Out See Corporal Vane You are here
+ 816      news: Northwatch Camp Safe ground What's left of the town watch holds the road here.
+ 816      window: Corporal Vane Northwatch Never a Penny Out There's a man in that camp called Dole who pays by the head, and writes a receipt. I want the receipts. Paymaster Dole slain The Paymaster's Camp, level 9 Better with a friend Receipts taken The Paymaster's Camp, level 9 Reward +795 experience 5 2 One of these, when it is done AcceptEnter
+ 834 # 038-07.05-on-the-way.jpg L10 100% at 66,28.3,-134 redsash near 7 | to Never a Penny Out
+ 834      quests: Never a Penny Out Paymaster Dole slain 150 m
+ 834      news: Redsash Hold Levels 8 to 9 Deserters in an old border fort, wearing what they took from the dead.
+ 863 # 039-07.24-area-wagonroad.jpg L10 100% at 148,37.9,-204 wagonroad near 11 | at work on The Paymaster's Box
+ 863      quests: Never a Penny Out Paymaster Dole slain 50 m
+ 902 # 040-07.55-on-the-way.jpg L10 43% at 143,45.1,-259 wagonroad near 14 | fighting Paymaster Dole 287/2048, my life 43%
+ 902      quests: Never a Penny Out Paymaster Dole slain 5 m
+ 902      news: The Paymaster's Camp Level 9 || Not enough Rage
+ 902      ON TOP OF EACH OTHER: chat "Host Sentry: You're late. " x err "Not enough Rage"
+ 902      CUT OFF: uf__title: Exact Change
+ 942 # 041-08.25-on-the-way.jpg L10 100% at 91,29.8,-134 redsash near 4 | to Foreman Dunn
+ 942      quests: Never a Penny Out Go and see Foreman Dunn 330 m
+ 942      news: The Relief A man of the Host is running towards you, waving
+ 980 # 042-08.52-area-tithepost.jpg L10 100% at -44,19.4,-47 tithepost near 6 | to Foreman Dunn
+ 980      quests: Never a Penny Out Go and see Foreman Dunn 170 m
+1002 # 043-09.04-fight-levyman.jpg L10 96% at -94,23.4,-15 tithepost near 11 | fighting Host Levyman 93/374, my life 96%
+1002      quests: Never a Penny Out Go and see Foreman Dunn 110 m
+1002      news: The Tithe Post Levels 6 to 7
+1028 # 044-09.20-area-candlepit.jpg L10 68% at -137,16.7,24 candlepit near 8 | to Foreman Dunn
+1028      quests: Never a Penny Out Go and see Foreman Dunn 50 m
+1046 # 045-09.28-talk.jpg L10 100% at -175,16.8,57 candlepit near 6 | to Foreman Dunn
+1046      quests: Never a Penny Out Go and see Foreman Dunn You are here
+1046      news: Candlepit Quarry Levels 6 to 7
+1046      window: Foreman Dunn Candlepit Quarry Never a Penny Out "Quarrymen, nineteen, sound. Delivered to Hollowdown, at four silver." Reward +795 experience 5 2 Choose one 1 2 3 On you Charburner's Cuirass +3 Power, +6 Armor, +4 Health Hand it in and put it onEnter Hand it in BackEsc
+1053 # 046-09.28-talk.jpg L10 99% at -175,16.8,57 candlepit near 6 | to Foreman Dunn
+1053      quests: Never a Penny Out Go and see Foreman Dunn You are here
+1053      news: Candlepit Quarry Levels 6 to 7
+1053      window: Foreman Dunn Candlepit Quarry Nineteen Kitchens The same nineteen kitchens, again. In Hollowdown there's a woman by the milestone who writes down whatever comes by. Take her the list. Take the list to the milestone in Hollowdown Third Milestone, safe ground Reward +440 experience 2 79 One of these, when it is done 4 3 AcceptEnter BackEsc
+1061 # 047-09.28-new-work.jpg L10 100% at -175,16.8,57 candlepit near 6 | to Carter Bram
+1061      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 470 m
+1061      prompt: F Talk to Foreman Dunn
+1061      news: Candlepit Quarry Levels 6 to 7
+1096 # 048-09.50-on-the-way.jpg L10 100% at -50,7.8,118 larkwell near 27 | to Carter Bram
+1096      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 340 m
+1096      news: Toll Stand still, or walk on
+1138 # 049-10.20-on-the-way.jpg L10 100% at 146,6.2,106  near 9 | to Carter Bram
+1138      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 150 m
+1169 # 050-10.43-talk.jpg L10 100% at 290,15.6,143 dawnroad near 6 | to Carter Bram
+1169      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+1169      news: The Dawnhold Road Safe ground
+1169      window: Carter Bram The Dawnhold Coach Dawnhold and back, twice a week, if the road's still there. I don't take the horses past the third milestone after dark. 1 Take me down the Dawnhold Road Out of the vale, into Hollowdown 2 Drop me at the Drowned Abbey A shortcut for trying things out. Only on servers that take commands
+1183 # 051-10.50-on-the-way.jpg L10 100% at 290,15.6,143 dawnroad near 6 | to Carter Bram
+1183      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+1183      prompt: F Talk to Carter Bram
+1183      news: The Dawnhold Road Safe ground
+1219 # 052-11.20-on-the-way.jpg L10 100% at 290,15.6,143 dawnroad near 4 | to Carter Bram
+1219      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+1219      prompt: F Talk to Carter Bram
+1219      news: The Dawnhold Road Safe ground
+1256 # 053-11.50-on-the-way.jpg L10 100% at 290,15.6,143 dawnroad near 6 | to Carter Bram
+1256      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+1256      prompt: F Talk to Carter Bram
+1256      news: The Dawnhold Road Safe ground
+1292 # 054-12.20-on-the-way.jpg L10 100% at 290,15.6,143 dawnroad near 5 | to Carter Bram
+1292      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+1292      prompt: F Talk to Carter Bram
+1292      news: The Dawnhold Road Safe ground
+1292 the end {"played":740533.3333333151,"deaths":0,"level":10,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:spinners","tale:birds","tale:north","tale:sashes","tale:signal","tale:barrows","tale:bones","tale:words","tale:crown","tale:deserter","tale:eggs","tale:levy","tale:orders","tale:stolen","tale:rusk","tale:grole","tale:crossed_out","tale:roll","tale:code","tale:road","tale:king","tale:book","tale:receipts"],"log":["tale:nineteen ready 0"]}

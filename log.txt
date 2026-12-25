@@ -1,354 +1,184 @@
-   6 the server is up
-  17 # 001-00.00-login.jpg  near 0 | 
-  17      window: Log in Username Password Show Log in New here?Create an account
-  20 # 002-00.00-account.jpg  near 0 | 
-  20      window: Create an account Username Password Show At least 8 characters Create account Already have one?Log in instead
-  23 # 003-00.00-new-character.jpg  near 0 | 
-  23      window: New character new.c02ea0b8 Log out Choose a class Warrior Melee / Tank Open them up and wade through the rest. Later, if you care to, stand between them and your friends. Mage Magic DPS Fire from afar, frost up close, and a step through nothing when neither was enough. Ranger Ranged Physical DPS Build focus on the move, then plant your feet for the shot that matters. Name 2 to 16 letters Create
-  26 # 004-00.00-class-and-name.jpg  near 0 | 
-  26      window: New character new.c02ea0b8 Log out Choose a class Warrior Melee / Tank Open them up and wade through the rest. Later, if you care to, stand between them and your friends. Mage Magic DPS Fire from afar, frost up close, and a step through nothing when neither was enough. Ranger Ranged Physical DPS Build focus on the move, then plant your feet for the shot that matters. Name 2 to 16 letters Create
-  28 # 005-00.00-my-characters.jpg  near 0 | 
-  28      window: Your characters new.c02ea0b8 Log out Isolde Level 1 Mage New New character Delete Isolde 1 of 6 places used
-  38 # 006-00.00-on-the-way-in.jpg L1 100% at 0,8.1,131  near 51 | 
-  38      window: Your characters new.c02ea0b8 Log out Entering the world… Isolde Level 1 Mage New New character Delete Isolde 1 of 6 places used
-  38 in the world
-  46 # 007-00.00-first-sight.jpg L1 100% at 0,8.1,131 larkwell near 54 | 
-  46      quests: A New Name in the Ledger See Reeve Alda Marrin 7 m
-  46      hint: × Look around Walk with WASD or the arrow keys. Hold the right mouse button and move the mouse to turn.
-  46      news: Larkwell Safe ground
-  50 # 008-00.00-area-larkwell.jpg L1 100% at 0,8.1,131 larkwell near 54 | 
-  50      quests: A New Name in the Ledger See Reeve Alda Marrin 7 m
-  50      hint: × Look around Walk with WASD or the arrow keys. Hold the right mouse button and move the mouse to turn.
-  50      news: Larkwell Safe ground
-  57 # 009-00.00-new-work.jpg L1 100% at 0,8.1,131 larkwell near 52 | to Reeve Alda Marrin
-  57      quests: A New Name in the Ledger See Reeve Alda Marrin 7 m
-  57      hint: × Look around Walk with WASD or the arrow keys. Hold the right mouse button and move the mouse to turn.
-  57      news: Larkwell Safe ground
-  64 # 010-00.00-talk.jpg L1 100% at 2,8.1,126 larkwell near 54 | to Reeve Alda Marrin
-  64      quests: A New Name in the Ledger See Reeve Alda Marrin You are here
-  64      news: Larkwell Safe ground
-  64      window: Reeve Alda Marrin Reeve of Larkwell A New Name in the Ledger Put your name there, under the others. The ones with a line through them won't be needing theirs. Then go and see Sergeant Hobb. Speak with Sergeant Hobb Larkwell, safe ground Reward +55 experience 5 AcceptEnter
-  74 # 011-00.03-talk.jpg L1 100% at 3,8.1,111 larkwell near 56 | to Sergeant Hobb
-  74      quests: A New Name in the Ledger Speak with Sergeant Hobb You are here
-  74      news: Larkwell Safe ground || A New Name in the Ledger Speak with Sergeant Hobb || Reeve Alda Marrin Up by the fountain! He needs somebody with both boots!
-  74      window: Sergeant Hobb Town Watch A New Name in the Ledger So Alda's still writing names. I'd begun to think we'd run out of ink before we ran out of trouble. Reward +55 experience 5 I came as askedEnter
-  81 # 012-00.04-talk.jpg L1 100% at 3,8.1,111 larkwell near 56 | to Sergeant Hobb
-  81      quests: A New Name in the Ledger Speak with Sergeant Hobb You are here
-  81      news: Larkwell Safe ground || Reeve Alda Marrin When you've learnt something, come back to me!
-  81      window: Sergeant Hobb Town Watch Ask Somebody Who Knows The last three I sent out had courage. We found two of them. So you'll see your trainer first. Speak with Magister Quillon Larkwell, safe ground Reward +70 experience 6 2 4 AcceptEnter
-  87 # 013-00.04-new-work.jpg L1 100% at 3,8.1,111 larkwell near 58 | to Magister Quillon
-  87      quests: Ask Somebody Who Knows Speak with Magister Quillon 35 m
-  87      prompt: F Talk to Sergeant Hobb
-  87      news: Larkwell Safe ground
-  99 # 014-00.10-talk.jpg L1 100% at -17,8.0,139 larkwell near 45 | to Magister Quillon
-  99      quests: Ask Somebody Who Knows Speak with Magister Quillon You are here
-  99      news: Larkwell Safe ground
-  99      window: Magister Quillon Mage Trainer Ask Somebody Who Knows You know two things and do both of them badly. That's more than most bring. Reward +70 experience 6 2 4 I came as askedEnter BackEsc
- 104 # 015-00.10-talk.jpg L1 100% at -17,8.0,139 larkwell near 45 | to Magister Quillon
- 104      quests: Once Round: Goldmeadow See Reeve Alda Marrin 25 m
- 104      news: Larkwell Safe ground
- 104      window: Magister Quillon Mage Trainer He Has Never Complained The first one's free. It's the second that people regret. There's a straw man by the door. He's been on fire eleven times, and he has never once complained. Set about the straw man Larkwell, safe ground Reward +80 experience 8 One of these, when it is done AcceptEnter BackEsc
- 111 # 016-00.11-new-work.jpg L1 100% at -16,8.0,138 larkwell near 46 | fighting Straw Man 96/96, my life 100%
- 111      quests: He Has Never Complained Set about the straw man Right here || Once Round: Goldmeadow 25 m
- 111      prompt: F Talk to Magister Quillon
- 111      news: Larkwell Safe ground || New ability Arcane Blast Instantly rupture the target for 36–40 damage. That is the one.
- 111      CUT OFF: quest__name: Once Round: Goldmeadow; uf__title: Does Not Hit Back
- 116 # 017-00.11-fight-straw_man.jpg L1 100% at -16,8.0,138 larkwell near 46 | fighting Straw Man 41/96, my life 100%
- 116      quests: He Has Never Complained Set about the straw man Right here || Once Round: Goldmeadow 25 m
- 116      hint: × Fight A golden sign on a name means it counts. Tab picks an enemy, 12 are your attacks. Step out of red ground.
- 116      prompt: F Talk to Magister Quillon
- 116      news: Larkwell Safe ground || He Has Never Complained Set about the straw man
- 116      CUT OFF: quest__name: Once Round: Goldmeadow; uf__title: Does Not Hit Back
- 134 # 018-00.22-talk.jpg L1 100% at -17,8.0,139 larkwell near 41 | to Magister Quillon
- 134      quests: He Has Never Complained Return to Magister Quillon You are here || Once Round: Goldmeadow 25 m
- 134      news: Larkwell Safe ground
- 134      window: Magister Quillon Mage Trainer He Has Never Complained Hm. He's lost the hat. That was a good hat. Take this, it belonged to somebody with ambitions. Reward +80 experience 8 Choose one 1 2 3 On you Crooked Crook of the Whetstone +2 Power, +7 Health, +3 Critical Hand it in and put it onEnter Hand it in BackEsc
- 134      CUT OFF: quest__name: Once Round: Goldmeadow
- 138 # 019-00.22-loot.jpg L2 100% at -17,8.0,139 larkwell near 40 | to Magister Quillon
- 138      quests: Once Round: Goldmeadow See Reeve Alda Marrin 25 m
- 138      hint: × Collect what you are owed The work is done. Follow the arrow back.
- 138      prompt: F Talk to Magister Quillon
- 138      news: Larkwell Safe ground
- 138      window: Reward Crooked Crook of the Whetstone You are wearing this Worn
- 143 # 020-00.22-settings.jpg L2 100% at -17,8.0,139 larkwell near 40 | to Magister Quillon
- 143      quests: Once Round: Goldmeadow See Reeve Alda Marrin 25 m
- 143      prompt: F Talk to Magister Quillon
- 143      news: Larkwell Safe ground || Level 2 +16 Health +3 Power +2 Armor Blink Press 5
- 143      window: Settings Sound Volume 80% Effects 100% Look F · Frontier As before A · Weathered B · Windswept C · Bold D · Dark painting E · Ink and wash Grass in the wind, clear warm colours, weathered walls. "As before" loads the game again. View Camera shake Reduce flashing Softer hits, steady warnings Shadows Turn off for more speed Soft shade and glow Turn off for more speed Weather Showers, snow and dust that come and go HUD size 100% Mouse Sensitivity 1.0× Game Leave world Back to your characters. Everything is saved. If you leave in the middle of a fight, your character stands there for a few more seconds. Keys Move W A S D Move, the other hand ↑ ← ↓ → Jump Space Turn the camera Shift ← → ↑ ↓ Action bar 1 – = Second bar Shift 1 – = Use on yourself Alt 1 – = Fly down X Horse: on, and off again H Mount up and fly (dev) F9 Auto-attack T Interact / loot F Next enemy Tab Previous enemy Shift Tab Target yourself F1 Target party member 2 F2 Target party member 3 F3 Target party member 4 F4 Target party member 5 F5 Stop cast / clear target Esc Character C Bag B I Abilities P Talents N Map M Quests L Settlement U Finds J Chat Enter Rise again when dead R Enter Close window, open settings Esc
- 143      ON TOP OF EACH OTHER: compass "N NE E SE S SW W NW N NE E" x win.win--settings "Settings Sound Volume 80% "; sign.sign--area "Larkwell Safe ground" x win.win--settings "Settings Sound Volume 80% "; lvup.feat "Level 2 +16 Health +3 Powe" x win.win--settings "Settings Sound Volume 80% "; chat "God mode on. God mode off." x win.win--settings "Settings Sound Volume 80% "; uf.uf--me "Isolde 121 121 120 Mana 2" x win.win--settings "Settings Sound Volume 80% "; hb "T 1 2 3 4 5 6 2 7 4 8 9 0 " x win.win--settings "Settings Sound Volume 80% "; xp "+80 experience" x win.win--settings "Settings Sound Volume 80% "; prompt "F Talk to Magister Quillon" x win.win--settings "Settings Sound Volume 80% "
- 147 # 021-00.22-level-2.jpg L2 100% at -17,8.0,139 larkwell near 40 | to Magister Quillon
- 147      quests: Once Round: Goldmeadow See Reeve Alda Marrin 25 m
- 147      prompt: F Talk to Magister Quillon
- 147      news: Larkwell Safe ground || He Has Never Complained Complete. +80 experience, 8c
- 153 # 022-00.22-new-work.jpg L2 100% at -17,8.0,139 larkwell near 41 | to Reeve Alda Marrin
- 153      quests: Once Round: Goldmeadow See Reeve Alda Marrin 25 m
- 153      prompt: F Talk to Magister Quillon
- 153      news: Larkwell Safe ground
- 163 # 023-00.26-talk.jpg L2 100% at 1,8.1,126 larkwell near 53 | to Reeve Alda Marrin
- 163      quests: Once Round: Goldmeadow See Reeve Alda Marrin You are here
- 163      news: Larkwell Safe ground
- 163      window: Reeve Alda Marrin Reeve of Larkwell The book of the bounds, page 1 of 11 Once Round: Goldmeadow Everybody new walks the bounds: once round the vale, and at every door you ask who needs help. It's how we start heroes. The ones who started with a dragon are on another page. Odo first, at Goldmeadow. Ask at Goldmeadow who needs help Goldmeadow Farms, levels 1 to 2 Reward +90 experience 9 AcceptEnter
- 185 # 024-00.41-area-goldmeadow.jpg L2 100% at -93,6.3,121 goldmeadow near 10 | to Odo Brannock
- 185      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help 80 m
- 204 # 025-00.53-talk.jpg L2 100% at -147,4.8,181 goldmeadow near 12 | to Odo Brannock
- 204      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help You are here
- 204      news: Goldmeadow Farms Levels 1 to 2
- 204      window: Odo Brannock Farmer The book of the bounds, page 1 of 11 Once Round: Goldmeadow Walking the bounds, are you? Just the one of you. No, I'm not complaining. Reward +90 experience 9 I came as askedEnter
- 208 # 026-00.54-talk.jpg L2 100% at -147,4.8,181 goldmeadow near 12 | to Odo Brannock
- 208      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help You are here
- 208      news: Goldmeadow Farms Levels 1 to 2
- 208      window: Odo Brannock Farmer Rooting Out Trouble They were in the family plot first. My father, my brother, turned up like turnips. They sleep down in Sowhollow. Briar Boars slain Sowhollow, levels 2 to 3 6 Reward +340 experience 37 Homespun Vestment +1 Power, +1 Armor AcceptEnter
- 214 # 027-00.55-new-work.jpg L2 100% at -146,4.8,182 goldmeadow near 12 | fighting Briar Boar 107/107, my life 100%
- 214      quests: Rooting Out Trouble Briar Boars slain 0/6 18 m
- 214      prompt: F Talk to Odo Brannock
- 214      news: Goldmeadow Farms Levels 1 to 2
- 237 # 028-01.11-on-the-way.jpg L2 100% at -154,5.0,176 goldmeadow near 12 | fighting Briar Boar 107/107, my life 100%
- 237      quests: Rooting Out Trouble Briar Boars slain 1/6 19 m
- 237      hint: × Search the dead A beam of light marks what is yours. Stand close and press F.
- 237      news: Goldmeadow Farms Levels 1 to 2 || Something is in the way
- 237      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Something is in the way"
- 254 # 029-01.21-fight-boar.jpg L2 94% at -151,5.2,205 goldmeadow near 14 | fighting Briar Boar 22/107, my life 94%
- 254      quests: Rooting Out Trouble Briar Boars slain 2/6 19 m
- 254      news: Goldmeadow Farms Levels 1 to 2 || Coarse Bristles
- 285 # 030-01.46-fight-boar.jpg L2 100% at -145,5.0,232 goldmeadow near 11 | fighting Briar Boar 51/107, my life 100%
- 285      quests: Rooting Out Trouble Briar Boars slain 5/6 17 m
- 285      news: Goldmeadow Farms Levels 1 to 2 || Something is in the way
- 285      ON TOP OF EACH OTHER: chat "God mode off. God mode on." x err "Something is in the way"
- 300 # 031-01.57-talk.jpg L2 100% at -147,4.8,185 goldmeadow near 10 | to Odo Brannock
- 300      quests: Rooting Out Trouble Return to Odo Brannock You are here
- 300      news: Goldmeadow Farms Levels 1 to 2
- 300      window: Odo Brannock Farmer Rooting Out Trouble Take this, it was my brother's. I'd sooner see it on somebody breathing. Reward +340 experience 37 On you Homespun Vestment +1 Power, +1 Armor Hand it in and put it onEnter Hand it in
- 305 # 032-01.57-loot.jpg L3 88% at -147,4.8,185 goldmeadow near 10 | to Odo Brannock
- 305      quests: Rooting Out Trouble Return to Odo Brannock You are here
- 305      news: Goldmeadow Farms Levels 1 to 2
- 305      window: Reward Homespun Vestment You are wearing this Worn
- 310 # 033-01.57-level-3.jpg L3 100% at -147,4.8,185 goldmeadow near 10 | to Odo Brannock
- 310      quests: Next Year's Bread See Marta Brannock 13 m
- 310      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 310      prompt: F Talk to Odo Brannock
- 310      news: Out of Sowhollow Get to the track
- 315 # 034-01.57-new-work.jpg L3 100% at -147,4.8,185 goldmeadow near 10 | to Marta Brannock
- 315      quests: Next Year's Bread See Marta Brannock 13 m
- 315      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 315      prompt: F Talk to Odo Brannock
- 315      news: Out of Sowhollow 0 of 12 One blow turns a boar round || Rooting Out Trouble Complete. +340 experience, 37c
- 323 # 035-01.59-talk.jpg L3 100% at -155,5.0,193 goldmeadow near 14 | to Marta Brannock
- 323      quests: Next Year's Bread See Marta Brannock You are here
- 323      news: Out of Sowhollow 0 of 12 One blow turns a boar round
- 323      window: Marta Brannock Farmer Next Year's Bread Odo ran when they came. I don't blame him for running, I blame him for dropping the seed. That's next year, lying out there. Seed sacks recovered Goldmeadow Farms, levels 1 to 2 6 Reward +340 experience 37 5 Homespun Handwraps +1 Armor, +3 Health AcceptEnter
- 359 # 036-02.27-on-the-way.jpg L3 87% at -74,7.6,210 goldmeadow near 10 | at work on Seed Sack
- 359      quests: Next Year's Bread Seed sacks recovered 2/6 20 m
- 359      hint: × Sell what you carry Tusks and rags are worth coin. Talk to any merchant and ask to see their wares.
- 359      news: Out of Sowhollow 0 of 12 Agnes is in the yard || 8
- 397 # 037-02.58-on-the-way.jpg L3 100% at -115,6.0,201 goldmeadow near 9 | at work on Seed Sack
- 397      quests: Next Year's Bread Seed sacks recovered 5/6 65 m
- 397      news: Out of Sowhollow 0 of 12 Agnes is in the yard || Next Year's Bread Seed sacks recovered 5/6
- 434 # 038-03.28-on-the-way.jpg L3 100% at -100,6.8,169 goldmeadow near 6 | to Marta Brannock
- 434      quests: Next Year's Bread Return to Marta Brannock 60 m
- 434      news: Out of Sowhollow 0 of 12 Agnes is in the yard
- 450 # 039-03.38-talk.jpg L3 100% at -155,5.0,193 goldmeadow near 12 | to Marta Brannock
- 450      quests: Next Year's Bread Return to Marta Brannock You are here
- 450      news: Out of Sowhollow 0 of 12 Agnes is in the yard
- 450      window: Marta Brannock Farmer Next Year's Bread Six. Two of them wet through, but we'll dry them on the stove and say nothing to anybody. Reward +340 experience 37 5 On you Homespun Handwraps +1 Armor, +3 Health Hand it in and put it onEnter Hand it in
- 455 # 040-03.39-talk.jpg L3 98% at -155,5.0,193 goldmeadow near 12 | to Marta Brannock
- 455      quests: Next Year's Bread Return to Marta Brannock You are here
- 455      news: Out of Sowhollow 0 of 12 Agnes is in the yard
- 455      window: Marta Brannock Farmer Sixteen Sacks Shut the door. I told the grey men twenty-four sacks. It was forty. The rest are in Sowhollow, under the brambles. Are they dry? Sacks found dry Sowhollow, levels 2 to 3 5 Reward +410 experience 56 One of these, when it is done AcceptEnter
- 460 # 041-03.39-new-work.jpg L3 100% at -155,5.0,193 goldmeadow near 11 | to Sixteen Sacks
- 460      quests: Sixteen Sacks Sacks found dry 0/5 65 m || Once Round: The Orchard 12 m
- 460      prompt: F Talk to Marta Brannock
- 460      news: Goldmeadow Farms Levels 1 to 2 The last wheat in the vale, a mill, and a lane of cottages. Boars have been at the graves behind the barn.
- 460      CUT OFF: quest__name: Once Round: The Orchard
- 484 # 042-03.57-area-sowhollow.jpg L3 100% at -203,6.4,240 sowhollow near 18 | at work on Sack Under Brambles
- 484      quests: Sixteen Sacks Sacks found dry 1/5 30 m || Once Round: The Orchard 80 m
- 484      news: Sixteen Sacks Sacks found dry 1/5
- 484      CUT OFF: quest__name: Once Round: The Orchard
- 508 # 043-04.14-fight-boar.jpg L3 100% at -245,7.5,227 sowhollow near 16 | fighting Briar Boar 72/138, my life 100%
- 508      quests: Sixteen Sacks Sacks found dry 3/5 13 m || Once Round: The Orchard 110 m
- 508      news: Sowhollow Levels 2 to 3 || Sixteen Sacks Sacks found dry 3/5
- 508      CUT OFF: quest__name: Once Round: The Orchard
- 544 # 044-04.44-on-the-way.jpg L3 100% at -186,6.3,228 goldmeadow near 13 | to Marta Brannock
- 544      quests: Sixteen Sacks Return to Marta Brannock 45 m || Once Round: The Orchard 60 m
- 544      news: Goldmeadow Farms Levels 1 to 2 The last wheat in the vale, a mill, and a lane of cottages. Boars have been at the graves behind the barn.
- 544      CUT OFF: quest__name: Once Round: The Orchard
- 559 # 045-04.53-talk.jpg L3 100% at -154,5.1,196 goldmeadow near 14 | to Marta Brannock
- 559      quests: Sixteen Sacks Return to Marta Brannock You are here || Once Round: The Orchard 15 m
- 559      news: Goldmeadow Farms Levels 1 to 2
- 559      window: Marta Brannock Farmer Sixteen Sacks Dry. They hanged a man at Barrow Cross for nine. Reward +410 experience 56 Choose one 1 2 3 On you Homespun Sash of the Kiln +1 Power, +1 Armor Hand it in and put it onEnter Hand it in
- 559      CUT OFF: quest__name: Once Round: The Orchard
- 564 # 046-04.53-loot.jpg L4 90% at -154,5.1,196 goldmeadow near 15 | to Marta Brannock
- 564      quests: Sixteen Sacks Return to Marta Brannock You are here || Once Round: The Orchard 15 m
- 564      news: Goldmeadow Farms Levels 1 to 2
- 564      window: Reward Homespun Sash of the Kiln You are wearing this Worn
- 564      CUT OFF: quest__name: Once Round: The Orchard
- 569 # 047-04.53-level-4.jpg L4 100% at -154,5.1,196 goldmeadow near 15 | to Marta Brannock
- 569      quests: Once Round: The Orchard See Odo Brannock 15 m
- 569      prompt: F Talk to Marta Brannock
- 569      news: Goldmeadow Farms Levels 1 to 2
- 576 # 048-04.53-new-work.jpg L4 100% at -154,5.1,196 goldmeadow near 15 | to Odo Brannock
- 576      quests: Once Round: The Orchard See Odo Brannock 15 m
- 576      prompt: F Talk to Marta Brannock
- 576      news: Goldmeadow Farms Levels 1 to 2 || Sixteen Sacks Complete. +410 experience, 56c
- 585 # 049-04.56-talk.jpg L4 100% at -148,4.8,185 goldmeadow near 17 | to Odo Brannock
- 585      quests: Once Round: The Orchard See Odo Brannock You are here
- 585      news: Goldmeadow Farms Levels 1 to 2
- 585      window: Odo Brannock Farmer The book of the bounds, page 2 of 11 Once Round: The Orchard Dilys Cobb's next in the book. Apples, and five husbands, all of them under the trees. She wants bees. Go round by Ambrose Fell, and carry her some. Ask Ambrose Fell for a swarm Fell's Hives, level 3 Carry the basket to Dilys Cobb Cobb's Orchard, level 3 Reward +410 experience 56 2 Threadbare Drape +1 Armor, +4 Health AcceptEnter
- 607 # 050-05.11-area-hives.jpg L4 91% at -227,9.9,162 hives near 8 | to Ambrose Fell
- 607      quests: Once Round: The Orchard Ask Ambrose Fell for a swarm 35 m
- 617 # 051-05.16-talk.jpg L4 100% at -255,14.0,149 hives near 12 | to Ambrose Fell
- 617      quests: Once Round: The Orchard Carry the basket to Dilys Cobb Right here
- 617      news: Fell's Hives Level 3
- 617      window: Ambrose Fell Keeps Bees For Dilys? For Harold? Yes. That's wax, and that's my thumb. Take the basket. If it starts to sound like a kettle, stand still, and tell them something nice. 1 They Have Been at the Wax
- 622 # 052-05.18-talk.jpg L4 100% at -255,14.0,149 hives near 12 | to Ambrose Fell
- 622      quests: Once Round: The Orchard Carry the basket to Dilys Cobb 270 m
- 622      news: Fell's Hives Level 3 || Once Round: The Orchard Carry the basket to Dilys Cobb
- 622      window: Ambrose Fell Keeps Bees They Have Been at the Wax Lower, please. Somebody took the wax, and left the honey on the step, like washing. Small feet all round it, and a candle end. Lumps of beeswax Fell's Hives, level 3 5 Reward +410 experience 56 2 AcceptEnter
- 627 # 053-05.19-new-work.jpg L4 100% at -255,14.0,149 hives near 12 | fighting Burrowkin Digger 203/203, my life 100%
- 627      quests: Once Round: The Orchard 270 m || They Have Been at the Wax Lumps of beeswax 0/5 20 m
- 627      prompt: F Talk to Ambrose Fell
- 627      news: Fell's Hives Level 3
- 627      CUT OFF: quest__name: Once Round: The Orchard
- 631 # 054-05.19-fight-burrowkin.jpg L4 92% at -255,14.0,149 hives near 12 | fighting Burrowkin Digger 106/203, my life 92%
- 631      quests: Once Round: The Orchard 270 m || They Have Been at the Wax Lumps of beeswax 0/5 Right here
- 631      prompt: F Talk to Ambrose Fell
- 631      news: Fell's Hives Level 3 || They Have Been at the Wax Lumps of beeswax
- 631      CUT OFF: quest__name: Once Round: The Orchard
- 668 # 055-05.49-on-the-way.jpg L4 100% at -253,15.5,163 hives near 8 | fighting Burrowkin Digger 203/203, my life 100%
- 668      quests: Once Round: The Orchard 260 m || They Have Been at the Wax Lumps of beeswax 1/5 15 m
- 668      news: Fell's Hives Level 3 || Something is in the way
- 668      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Something is in the way"
- 668      CUT OFF: quest__name: Once Round: The Orchard
- 706 # 056-06.19-on-the-way.jpg L4 80% at -256,17.0,176 hives near 11 | fighting Burrowkin Digger 194/203, my life 82%
- 706      quests: Once Round: The Orchard 260 m || They Have Been at the Wax Lumps of beeswax 1/5 17 m
- 706      news: Fell's Hives Level 3
- 706      CUT OFF: quest__name: Once Round: The Orchard
- 721 # 057-06.29-fight-burrowkin.jpg L4 73% at -266,18.5,188 hives near 12 | fighting Burrowkin Digger 113/203, my life 73%
- 721      quests: Once Round: The Orchard 260 m || They Have Been at the Wax Lumps of beeswax 1/5 20 m
- 721      news: Fell's Hives Level 3
- 721      CUT OFF: quest__name: Once Round: The Orchard
- 757 # 058-06.59-on-the-way.jpg L4 65% at -248,14.0,142 hives near 8 | fighting Burrowkin Digger 203/203, my life 65%
- 757      quests: Once Round: The Orchard 260 m || They Have Been at the Wax Lumps of beeswax 4/5 25 m
- 757      news: Fell's Hives Level 3
- 757      CUT OFF: quest__name: Once Round: The Orchard
- 793 # 059-07.29-on-the-way.jpg L4 68% at -257,14.0,146 hives near 6 | to Ambrose Fell
- 793      quests: Once Round: The Orchard 270 m || They Have Been at the Wax Return to Ambrose Fell You are here
- 793      prompt: F Talk to Ambrose Fell
- 793      news: Fell's Hives Level 3
- 793      CUT OFF: quest__name: Once Round: The Orchard
- 803 # 060-07.32-talk.jpg L4 100% at -257,14.0,146 hives near 6 | to Ambrose Fell
- 803      quests: Once Round: The Orchard 270 m || They Have Been at the Wax Return to Ambrose Fell You are here
- 803      news: Fell's Hives Level 3
- 803      window: Ambrose Fell Keeps Bees They Have Been at the Wax Put your hand there. They won't mind it now. Reward +410 experience 56 2 Hand it inEnter
- 803      CUT OFF: quest__name: Once Round: The Orchard
- 808 # 061-07.32-new-work.jpg L4 100% at -257,14.0,146 hives near 6 | to Dilys Cobb
- 808      quests: Once Round: The Orchard Carry the basket to Dilys Cobb 270 m
- 808      prompt: F Talk to Ambrose Fell
- 808      news: Fell's Hives Level 3
- 841 # 062-07.59-on-the-way.jpg L4 100% at -94,6.3,174 goldmeadow near 8 | to Dilys Cobb
- 841      quests: Once Round: The Orchard Carry the basket to Dilys Cobb 120 m
- 841      news: Goldmeadow Farms Levels 1 to 2
- 857 # 063-08.09-area-orchard.jpg L4 100% at -51,8.4,221 orchard near 7 | to Dilys Cobb
- 857      quests: Once Round: The Orchard Carry the basket to Dilys Cobb 50 m
- 872 # 064-08.16-talk.jpg L4 100% at -11,11.9,252 orchard near 9 | to Dilys Cobb
- 872      quests: Once Round: The Orchard Carry the basket to Dilys Cobb You are here
- 872      news: Cobb's Orchard Level 3
- 872      window: Dilys Cobb Cider, and Widowed The book of the bounds, page 2 of 11 Once Round: The Orchard Harold, you've got visitors. There, dear. I've signed for all six of us. Reward +410 experience 56 2 On you Threadbare Drape +1 Armor, +4 Health Hand it in and put it onEnter Hand it in
- 877 # 065-08.17-talk.jpg L4 98% at -11,11.9,252 orchard near 9 | to Dilys Cobb
- 877      quests: Once Round: The Orchard Carry the basket to Dilys Cobb You are here
- 877      news: Cobb's Orchard Level 3
- 877      window: Dilys Cobb Cider, and Widowed Windfalls They've been at the windfalls, and they're drunk, dear. They've been through Edwin twice. Edwin never could stand singing. Boars, none of them sober Cobb's Orchard, level 3 4 Reward +410 experience 56 One of these, when it is done AcceptEnter
- 883 # 066-08.17-new-work.jpg L4 100% at -11,11.9,252 orchard near 10 | fighting Briar Boar 102/169, my life 100%
- 883      quests: Windfalls Boars, none of them sober 0/4 19 m
- 883      prompt: F Talk to Dilys Cobb
- 883      news: Cobb's Orchard Level 3
- 887 # 067-08.17-fight-boar.jpg L4 100% at -11,11.9,252 orchard near 10 | fighting Briar Boar 63/169, my life 100%
- 887      quests: Windfalls Boars, none of them sober 0/4 Right here
- 887      prompt: F Talk to Dilys Cobb
- 887      news: Cobb's Orchard Level 3 || Windfalls Boars, none of them sober
- 914 # 068-08.37-fight-boar.jpg L4 84% at -18,11.9,229 orchard near 9 | fighting Briar Boar 86/169, my life 84%
- 914      quests: Windfalls Boars, none of them sober 3/4 18 m
- 914      news: Cobb's Orchard Level 3 || Windfalls Boars, none of them sober 3/4 || Stand still to cast
- 914      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Stand still to cast"; toast "Windfalls Boars, none of t" x err "Stand still to cast"
- 927 # 069-08.44-talk.jpg L4 74% at -10,11.9,251 orchard near 7 | to Dilys Cobb
- 927      quests: Windfalls Return to Dilys Cobb You are here
- 927      news: Cobb's Orchard Level 3 || 2 2 || Tin Signet of the Kiln +3 Health
- 927      window: Dilys Cobb Cider, and Widowed Windfalls Have his hat, dear. He's not wearing it. There's a tree in the way. Reward +410 experience 56 Choose one 1 2 3 On you Homespun Hood of the Whetstone +1 Power, +1 Armor, +2 Health Hand it in and put it onEnter Hand it in
- 931 # 070-08.45-talk.jpg L4 100% at -10,11.9,251 orchard near 6 | to Dilys Cobb
- 931      quests: Once Round: The Southwood See Dilys Cobb You are here
- 931      news: Cobb's Orchard Level 3
- 931      window: Dilys Cobb Cider, and Widowed The book of the bounds, page 3 of 11 Once Round: The Southwood Jory Wick's next, dear. He's missed two weddings, but he's never missed his cider, and it's been nine days. Take him a jug, and the book. Find Jory Wick in the Southwood The Southwood, levels 4 to 5 Reward +255 experience 47 AcceptEnter
- 937 # 071-08.47-new-work.jpg L4 100% at -8,12.0,251 orchard near 6 | to Jory Wick
- 937      quests: Once Round: The Southwood Find Jory Wick in the Southwood 140 m
- 937      prompt: F Talk to Dilys Cobb
- 937      news: Cobb's Orchard Level 3 || Windfalls Complete. +410 experience, 56c
- 952 # 072-08.57-area-southwood.jpg L5 100% at 55,13.0,251 southwood near 8 | to Jory Wick
- 952      quests: Once Round: The Southwood Find Jory Wick in the Southwood 90 m
- 952      news: Dilys Cobb Along the cart track, and into the trees! If you don't find him, drink it yourself!
- 957 # 073-08.57-level-5.jpg L5 100% at 55,13.0,251 southwood near 8 | to Jory Wick
- 957      quests: Once Round: The Southwood Find Jory Wick in the Southwood 90 m
- 957      news: The Southwood Levels 4 to 5 Old oaks and no birdsong, and one tree older than the vale. Wolves hunt under them, bears further in. || Level 5 +16 Health +3 Power +2 Armor +1 Talent point 2 new lessons Meteor, Firebolt II. See your trainer Your first talent point Press N to decide what becomes of you
- 984 # 074-09.18-talk.jpg L5 79% at 118,13.2,188 southwood near 9 | to Jory Wick
- 984      quests: Once Round: The Southwood Find Jory Wick in the Southwood You are here
- 984      news: The Southwood Levels 4 to 5
- 984      window: Jory Wick Trapper The book of the bounds, page 3 of 11 Once Round: The Southwood Nine days, and it's Dilys who sends somebody. Where do I sign? That's blood. It'll dry. Reward +255 experience 47 I came as askedEnter
- 989 # 075-09.18-talk.jpg L5 100% at 118,13.2,188 southwood near 8 | to Jory Wick
- 989      quests: Once Round: The Southwood Find Jory Wick in the Southwood You are here
- 989      news: The Southwood Levels 4 to 5
- 989      window: Jory Wick Trapper Quiet. Hear that? No. Not a bird, not since the new moon. 1 What the Snares Caught 2 Measured Twice
- 994 # 076-09.18-talk.jpg L5 100% at 118,13.2,188 southwood near 6 | to Jory Wick
- 994      quests: What the Snares Caught See Jory Wick You are here
- 994      news: The Southwood Levels 4 to 5 || Once Round: The Southwood Complete. +255 experience, 47c
- 994      window: Jory Wick Trapper What the Snares Caught Six of my snares have gone off with nothing in them. Something's been springing them with a stick, to see how they work. Snares reset The Southwood, levels 4 to 5 6 Reward +430 experience 79 One of these, when it is done 4 AcceptEnter BackEsc
- 999 # 077-09.18-talk.jpg L5 100% at 118,13.2,188 southwood near 6 | to Jory Wick
- 999      quests: What the Snares Caught Snares reset 0/6 55 m
- 999      news: The Southwood Levels 4 to 5
- 999      window: Jory Wick Trapper Measured Twice Greta Ashhand wants wolf. Six hides, and the necks whole. I asked who it was for, and she went on measuring something very small. Wolf hides The Southwood, levels 4 to 5 6 Reward +430 experience 79 One of these, when it is done AcceptEnter BackEsc
-1005 # 078-09.19-new-work.jpg L5 100% at 118,13.2,188 southwood near 6 | fighting Southwood Wolf 206/206, my life 100%
-1005      quests: What the Snares Caught 0/6 55 m || Measured Twice Wolf hides 0/6 30 m
-1005      prompt: F Talk to Jory Wick
-1005      news: The Southwood Levels 4 to 5 || What the Snares Caught Snares reset
-1005      CUT OFF: quest__name: What the Snares Caught
-1019 # 079-09.27-on-the-way.jpg L5 81% at 105,13.4,192 southwood near 6 | fighting Southwood Wolf 206/206, my life 81%
-1019      quests: What the Snares Caught 0/6 45 m || Measured Twice Wolf hides 0/6 25 m
-1019      news: The Southwood Levels 4 to 5
-1019      CUT OFF: quest__name: What the Snares Caught
-1055 # 080-09.57-on-the-way.jpg L5 61% at 145,16.7,222 southwood near 8 | fighting Southwood Wolf 206/206, my life 61%
-1055      quests: What the Snares Caught 0/6 25 m || Measured Twice Wolf hides 1/6 Right here
-1055      news: The Southwood Levels 4 to 5
-1055      CUT OFF: quest__name: What the Snares Caught
-1089 # 081-10.27-on-the-way.jpg L5 75% at 130,16.2,244 southwood near 5 | fighting Southwood Wolf 25/206, my life 75%
-1089      quests: What the Snares Caught 0/6 15 m || Measured Twice Wolf hides 2/6 Right here
-1089      news: The Southwood Levels 4 to 5
-1089      CUT OFF: quest__name: What the Snares Caught
-1124 # 082-10.57-on-the-way.jpg L5 100% at 137,16.7,240 southwood near 4 | to Measured Twice
-1124      quests: What the Snares Caught 0/6 13 m || Measured Twice Wolf hides 4/6 40 m
-1124      news: The Southwood Levels 4 to 5
-1124      CUT OFF: quest__name: What the Snares Caught
-1160 # 083-11.27-on-the-way.jpg L5 100% at 136,16.5,238 southwood near 4 | there, and nothing to be seen
-1160      quests: What the Snares Caught 0/6 16 m || Measured Twice Wolf hides 4/6 40 m
-1160      news: The Southwood Levels 4 to 5
-1160      CUT OFF: quest__name: What the Snares Caught
-1194 # 084-11.57-on-the-way.jpg L5 100% at 134,16.5,235 southwood near 4 | there, and nothing to be seen
-1194      quests: What the Snares Caught 0/6 19 m || Measured Twice Wolf hides 4/6 40 m
-1194      news: The Southwood Levels 4 to 5
-1194      CUT OFF: quest__name: What the Snares Caught
-1229 # 085-12.26-fight-wolf.jpg L5 100% at 124,14.5,215 southwood near 4 | fighting Southwood Wolf 117/206, my life 100%
-1229      quests: What the Snares Caught 0/6 40 m || Measured Twice Wolf hides 4/6 17 m
-1229      news: The Southwood Levels 4 to 5
-1229      CUT OFF: quest__name: What the Snares Caught
-1251      in the way: 151.8,243.1 towards 22,115
-1266 # 086-12.56-on-the-way.jpg L5 100% at 117,13.5,193 southwood near 6 | to Greta Ashhand
-1266      quests: What the Snares Caught 0/6 55 m || Measured Twice Go and see Greta Ashhand 120 m
-1266      news: The Southwood Levels 4 to 5
-1266      CUT OFF: quest__name: What the Snares Caught
-1295 # 087-13.18-talk.jpg L5 100% at 25,8.0,114 larkwell near 44 | to Greta Ashhand
-1295      quests: What the Snares Caught 0/6 75 m || Measured Twice Go and see Greta Ashhand You are here
-1295      news: Larkwell Safe ground A walled town holding out. Trainers, merchants, an inn, and fresh graves by the gate.
-1295      window: Greta Ashhand Armourer Measured Twice I'm making them small. The big ones have all got something by now. Reward +430 experience 79 Choose one 1 2 3 On you Homespun Vestment of the Bell Rope +1 Armor, +2 Haste, +2 Spirit Hand it in and put it onEnter Hand it in BackEsc
-1295      CUT OFF: quest__name: What the Snares Caught
-1300 # 088-13.18-loot.jpg L5 100% at 25,8.0,114 larkwell near 47 | to Greta Ashhand
-1300      quests: What the Snares Caught 0/6 75 m || Measured Twice Go and see Greta Ashhand You are here
-1300      news: Larkwell Safe ground
-1300      window: Reward Homespun Vestment of the Bell Rope You are wearing this Worn
-1300      CUT OFF: quest__name: What the Snares Caught
-1301 the end {"played":798999.9999999984,"deaths":0,"level":5,"done":["tale:welcome","tale:lesson","tale:drill_mage","tale:farm","tale:boars","tale:seed","tale:sacks","tale:wax","tale:bees","tale:windfalls","tale:trapper","tale:pelts"],"log":["tale:snares active 0"]}
+   9 the server is up
+  31 in the world
+  53 # 001-00.00-level-10.jpg L10 100% at 193,35.2,-147 barrowfield near 11 | 
+  53      quests: The Dawnhold Road See Reeve Alda Marrin 330 m
+  53      news: The Evening Service A bell, and nobody at the rope || The Barrowfield Discovered. +182 experience
+  59 # 002-00.00-area-barrowfield.jpg L10 100% at 193,35.2,-147 barrowfield near 21 | 
+  59      quests: The Dawnhold Road See Reeve Alda Marrin 330 m
+  59      news: The Evening Service 0 of 9 He is calling Edric Marrin
+  67 # 003-00.00-new-work.jpg L10 100% at 193,35.2,-147 barrowfield near 20 | to Reeve Alda Marrin
+  67      quests: The Dawnhold Road See Reeve Alda Marrin 330 m
+  67      news: The Evening Service 0 of 9 He is calling Edric Marrin
+  81 # 004-00.05-area-redsash.jpg L10 100% at 164,32.9,-140 redsash near 10 | to Reeve Alda Marrin
+  81      quests: The Dawnhold Road See Reeve Alda Marrin 310 m
+  81      news: The Evening Service 0 of 9 He is calling Aldous
+ 110 # 005-00.23-area-northwatch.jpg L10 100% at 49,26.6,-121 northwatch near 12 | to Reeve Alda Marrin
+ 110      quests: The Dawnhold Road See Reeve Alda Marrin 250 m
+ 110      prompt: F Talk to A Man in a Good Shirt
+ 131 # 006-00.33-area-crossways.jpg L10 100% at 7,19.7,-72 crossways near 13 | to Reeve Alda Marrin
+ 131      quests: The Dawnhold Road See Reeve Alda Marrin 200 m
+ 165 # 007-00.55-area-larkwell.jpg L10 100% at 1,7.8,70 larkwell near 16 | to Reeve Alda Marrin
+ 165      quests: The Dawnhold Road See Reeve Alda Marrin 55 m
+ 185 # 008-01.03-talk.jpg L10 100% at 3,8.1,123 larkwell near 57 | to Reeve Alda Marrin
+ 185      quests: The Dawnhold Road See Reeve Alda Marrin You are here
+ 185      news: Larkwell Safe ground
+ 185      window: Reeve Alda Marrin Reeve of Larkwell The Dawnhold Road You're going to outgrow us. I've seen the look before. In Dawnhold whole towns are built in a season and burned in a night. Find Carter Bram on the Dawnhold Road The Dawnhold Road, safe ground Reward +355 experience 2 23 4 2 AcceptEnter
+ 217 # 009-01.25-on-the-way.jpg L10 100% at 142,6.3,106  near 10 | to Carter Bram
+ 217      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 150 m
+ 217      news: Half Price A Man With a Boot wants a word
+ 232 # 010-01.29-area-stillmere.jpg L10 100% at 166,6.0,109 stillmere near 12 | to Carter Bram
+ 232      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 130 m
+ 232      news: Half Price You are thinking about it
+ 254 # 011-01.40-area-dawnroad.jpg L10 100% at 236,11.1,137 dawnroad near 9 | to Carter Bram
+ 254      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 55 m
+ 271 # 012-01.48-talk.jpg L10 100% at 289,15.6,143 dawnroad near 5 | to Carter Bram
+ 271      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road You are here
+ 271      news: The Dawnhold Road Safe ground
+ 271      window: Carter Bram The Dawnhold Coach The Dawnhold Road Larkwell pays, does it? That'd be a first. Reward +355 experience 2 23 4 2 I came as askedEnter BackEsc
+ 279 # 013-01.49-new-work.jpg L10 100% at 289,15.6,143 dawnroad near 6 | to Brother Cassian
+ 279      quests: The Hollow King See Brother Cassian 310 m
+ 279      prompt: F Talk to Carter Bram
+ 279      news: The Dawnhold Road Safe ground
+ 317 # 014-02.10-on-the-way.jpg L10 100% at 176,1.7,78 stillmere near 7 | to Brother Cassian
+ 317      quests: The Hollow King See Brother Cassian 230 m
+ 317      news: Stillmere Levels 5 to 6
+ 350 # 015-02.33-area-lookout.jpg L10 100% at 180,23.6,-52 lookout near 15 | to Brother Cassian
+ 350      quests: The Hollow King See Brother Cassian 100 m
+ 389 # 016-03.03-on-the-way.jpg L10 66% at 196,32.7,-123 lookout near 14 | to Brother Cassian
+ 389      quests: The Hollow King See Brother Cassian 25 m
+ 389      news: The Lookout Level 8 || 19 Red Sash
+ 401 # 017-03.07-talk.jpg L10 100% at 197,35.4,-148 barrowfield near 9 | to Brother Cassian
+ 401      quests: The Hollow King See Brother Cassian You are here
+ 401      news: The Barrowfield Levels 9 to 10 The dead of three wars. Somebody is calling the roll.
+ 401      window: Brother Cassian Keeper of the Barrows The Hollow King He's in his chair up there, with a hole where they took his heart out, to be sure. When it's done, tell the Reeve. The Hollow King slain Thornkeep, levels 9 to 10 Better with a friend Reward +1060 experience 6 70 One of these, when it is done AcceptEnter
+ 434 # 018-03.33-on-the-way.jpg L10 100% at 42,29.1,-150 redsash near 6 | to The Hollow King
+ 434      quests: The Hollow King The Hollow King slain 150 m
+ 434      news: The Relief A man of the Host is running towards you, waving
+ 450 # 019-03.40-area-thornkeep.jpg L10 100% at 9,39.6,-182 thornkeep near 5 | to The Hollow King
+ 450      quests: The Hollow King The Hollow King slain 100 m
+ 468 # 020-03.48-fight-skeleton.jpg L10 94% at -18,47.2,-206 thornkeep near 5 | fighting Barrow Skeleton 357/614, my life 94%
+ 468      quests: The Hollow King The Hollow King slain 70 m
+ 468      news: Thornkeep Levels 9 to 10
+ 506 # 021-04.18-on-the-way.jpg L10 100% at -36,54.0,-243 thornkeep near 7 | fighting The Hollow King 2215/2215, my life 100%
+ 506      quests: The Hollow King The Hollow King slain 30 m
+ 506      news: Thornkeep Levels 9 to 10
+ 523 # 022-04.26-fight-barrow_guard.jpg L10 84% at -35,54.0,-244 thornkeep near 6 | fighting Barrow Guardian 853/1448, my life 84%
+ 523      quests: The Hollow King The Hollow King slain 30 m
+ 523      news: Thornkeep Levels 9 to 10
+ 564 # 023-04.56-on-the-way.jpg L10 50% at -40,54.0,-276 thornkeep near 8 | fighting The Hollow King 681/2215, my life 50%
+ 564      quests: The Hollow King The Hollow King slain Right here
+ 564      news: Thornkeep Levels 9 to 10
+ 564      CUT OFF: ec__name: Sweeping Blade; uf__title: Last Lord of Thornkeep
+ 567      HELPED: nearly dead, healed: Barrow Skeleton 7, The Hollow King 9, Barrow Skeleton 7
+ 583 # 024-05.05-fight-skeleton.jpg L10 47% at -40,54.0,-276 thornkeep near 7 | fighting Barrow Skeleton 115/434, my life 47%
+ 583      quests: The Hollow King Go and see Reeve Alda Marrin 400 m
+ 583      prompt: F Loot The Hollow King
+ 583      news: Off Duty It is very quiet || The Hollow King Done. Go and see Reeve Alda Marrin
+ 623 # 025-05.35-on-the-way.jpg L10 100% at -6,27.8,-146  near 6 | to Reeve Alda Marrin
+ 623      quests: The Hollow King Go and see Reeve Alda Marrin 270 m
+ 662 # 026-06.05-on-the-way.jpg L10 100% at -2,5.3,47 crossways near 5 | to Reeve Alda Marrin
+ 662      quests: The Hollow King Go and see Reeve Alda Marrin 80 m
+ 662      news: The Old North Road Level 6
+ 686 # 027-06.16-talk.jpg L10 100% at 3,8.1,123 larkwell near 57 | to Reeve Alda Marrin
+ 686      quests: The Hollow King Go and see Reeve Alda Marrin You are here
+ 686      news: Larkwell Safe ground
+ 686      window: Reeve Alda Marrin Reeve of Larkwell The Hollow King "Thornkeep, last lord of." My grandmother left that line open, and my mother, and I've had the pen in my hand for forty years. There. Reward +1060 experience 6 70 Choose one 1 2 3 On you Swarmlord's Axe −2 Power, −7 Health, +7 Critical Hand it inEnter
+ 694 # 028-06.17-talk.jpg L10 100% at 3,8.1,123 larkwell near 55 | to Reeve Alda Marrin
+ 694      quests: The Hollow King Go and see Reeve Alda Marrin You are here
+ 694      news: Larkwell Safe ground
+ 694      window: Reeve Alda Marrin Reeve of Larkwell The book of the bounds, page 11 of 11 Once Round: The Last Page That's everybody in the vale, and they've all signed. There's one page left over. There always is. It isn't for signing. Show it to Pip. Show Pip the last page Larkwell, safe ground Bring the book back to Alda Larkwell, safe ground Reward +1060 experience 6 70 Twice Round, Nailed +8 Armor, +9 Health, −2 Critical AcceptEnter
+ 703 # 029-06.17-loot.jpg L10 100% at 3,8.1,123 larkwell near 54 | to Reeve Alda Marrin
+ 703      quests: Once Round: The Last Page See Reeve Alda Marrin You are here
+ 703      news: Larkwell Safe ground
+ 703      window: Reward Swarmlord's Axe −2 Power, −7 Health, +7 Critical Wear
+ 711 # 030-06.17-settings.jpg L10 100% at 3,8.1,123 larkwell near 54 | to Pip
+ 711      quests: Once Round: The Last Page Show Pip the last page 8 m
+ 711      prompt: F Talk to Reeve Alda Marrin
+ 711      news: Larkwell Safe ground
+ 711      window: Settings Sound Volume 80% Effects 100% Look F · Frontier As before A · Weathered B · Windswept C · Bold D · Dark painting E · Ink and wash Grass in the wind, clear warm colours, weathered walls. "As before" loads the game again. View Camera shake Reduce flashing Softer hits, steady warnings Shadows Turn off for more speed Soft shade and glow Turn off for more speed Weather Showers, snow and dust that come and go HUD size 100% Mouse Sensitivity 1.0× Game Leave world Back to your characters. Everything is saved. If you leave in the middle of a fight, your character stands there for a few more seconds. Keys Move W A S D Move, the other hand ↑ ← ↓ → Jump Space Turn the camera Shift ← → ↑ ↓ Action bar 1 – = Second bar Shift 1 – = Use on yourself Alt 1 – = Fly down X Horse: on, and off again H Mount up and fly (dev) F9 Auto-attack T Interact / loot F Next enemy Tab Previous enemy Shift Tab Target yourself F1 Target party member 2 F2 Target party member 3 F3 Target party member 4 F4 Target party member 5 F5 Stop cast / clear target Esc Character C Bag B I Abilities P Talents N Map M Quests L Settlement U Finds J Chat Enter Rise again when dead R Enter Close window, open settings Esc
+ 711      ON TOP OF EACH OTHER: compass "N NE E SE S SW W NW N NE E" x win.win--settings "Settings Sound Volume 80% "; sign.sign--area "Larkwell Safe ground" x win.win--settings "Settings Sound Volume 80% "; chat "God mode on. God mode off." x win.win--settings "Settings Sound Volume 80% "; uf.uf--me "Osric 478 478 0 Rage 10" x win.win--settings "Settings Sound Volume 80% "; hb "⇧1 ⇧2 ⇧3 ⇧4 ⇧5 ⇧6 ⇧7 ⇧8 ⇧9" x win.win--settings "Settings Sound Volume 80% "; xp "+1,060 experience" x win.win--settings "Settings Sound Volume 80% "; prompt "F Talk to Reeve Alda Marri" x win.win--settings "Settings Sound Volume 80% "
+ 719 # 031-06.17-new-work.jpg L10 100% at 3,8.1,123 larkwell near 56 | to Pip
+ 719      quests: Once Round: The Last Page Show Pip the last page 8 m
+ 719      prompt: F Talk to Reeve Alda Marrin
+ 719      news: Larkwell Safe ground
+ 731 # 032-06.18-talk.jpg L10 100% at -3,8.1,126 larkwell near 56 | to Pip
+ 731      quests: Once Round: The Last Page Bring the book back to Alda 6 m
+ 731      news: Larkwell Safe ground
+ 731      window: Pip Nobody's Apprentice He turns every one of them over. He does Odo's O in the air with his finger. He smells the thumb. "What's on this one?" Nothing, yet. "Then that's mine," he says. 1 What the Fox Left Level 1
+ 744 # 033-06.19-talk.jpg L10 100% at 1,8.1,125 larkwell near 55 | to Reeve Alda Marrin
+ 744      quests: Once Round: The Last Page Bring the book back to Alda You are here
+ 744      news: Larkwell Safe ground
+ 744      window: Reeve Alda Marrin Reeve of Larkwell The book of the bounds, page 11 of 11 Once Round: The Last Page Then I'll keep it for him, until he's bigger than the book. You're on the other page now, with the ones who did dragons. You're the only one on it who walked. Reward +1060 experience 6 70 On you Twice Round, Nailed +8 Armor, +9 Health, −2 Critical Hand it in and put it onEnter Hand it in
+ 752 # 034-06.20-loot.jpg L10 98% at 1,8.1,125 larkwell near 56 | to Reeve Alda Marrin
+ 752      quests: Once Round: The Last Page Bring the book back to Alda You are here
+ 752      news: Larkwell Safe ground
+ 752      window: Reward Twice Round, Nailed You are wearing this Worn
+ 761 # 035-06.20-new-work.jpg L10 100% at 1,8.1,125 larkwell near 56 | to Corporal Vane
+ 761      quests: Never a Penny Out See Corporal Vane 230 m
+ 761      prompt: F Talk to Reeve Alda Marrin
+ 761      news: Larkwell Safe ground
+ 787 # 036-06.35-on-the-way.jpg L10 100% at -0,7.6,28 crossways near 6 | to Corporal Vane
+ 787      quests: Never a Penny Out See Corporal Vane 130 m
+ 787      news: His First Day Somebody steps out from behind a tree
+ 816 # 037-06.54-talk.jpg L10 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+ 816      quests: Never a Penny Out See Corporal Vane You are here
+ 816      news: Northwatch Camp Safe ground What's left of the town watch holds the road here.
+ 816      window: Corporal Vane Northwatch Never a Penny Out There's a man in that camp called Dole who pays by the head, and writes a receipt. I want the receipts. Paymaster Dole slain The Paymaster's Camp, level 9 Better with a friend Receipts taken The Paymaster's Camp, level 9 Reward +795 experience 5 2 One of these, when it is done AcceptEnter
+ 834 # 038-07.05-on-the-way.jpg L10 100% at 66,28.3,-134 redsash near 7 | to Never a Penny Out
+ 834      quests: Never a Penny Out Paymaster Dole slain 150 m
+ 834      news: Redsash Hold Levels 8 to 9 Deserters in an old border fort, wearing what they took from the dead.
+ 863 # 039-07.24-area-wagonroad.jpg L10 100% at 148,37.9,-204 wagonroad near 11 | at work on The Paymaster's Box
+ 863      quests: Never a Penny Out Paymaster Dole slain 50 m
+ 902 # 040-07.55-on-the-way.jpg L10 43% at 143,45.1,-259 wagonroad near 14 | fighting Paymaster Dole 287/2048, my life 43%
+ 902      quests: Never a Penny Out Paymaster Dole slain 5 m
+ 902      news: The Paymaster's Camp Level 9 || Not enough Rage
+ 902      ON TOP OF EACH OTHER: chat "Host Sentry: You're late. " x err "Not enough Rage"
+ 902      CUT OFF: uf__title: Exact Change
+ 942 # 041-08.25-on-the-way.jpg L10 100% at 91,29.8,-134 redsash near 4 | to Foreman Dunn
+ 942      quests: Never a Penny Out Go and see Foreman Dunn 330 m
+ 942      news: The Relief A man of the Host is running towards you, waving
+ 980 # 042-08.52-area-tithepost.jpg L10 100% at -44,19.4,-47 tithepost near 6 | to Foreman Dunn
+ 980      quests: Never a Penny Out Go and see Foreman Dunn 170 m
+1002 # 043-09.04-fight-levyman.jpg L10 96% at -94,23.4,-15 tithepost near 11 | fighting Host Levyman 93/374, my life 96%
+1002      quests: Never a Penny Out Go and see Foreman Dunn 110 m
+1002      news: The Tithe Post Levels 6 to 7
+1028 # 044-09.20-area-candlepit.jpg L10 68% at -137,16.7,24 candlepit near 8 | to Foreman Dunn
+1028      quests: Never a Penny Out Go and see Foreman Dunn 50 m
+1046 # 045-09.28-talk.jpg L10 100% at -175,16.8,57 candlepit near 6 | to Foreman Dunn
+1046      quests: Never a Penny Out Go and see Foreman Dunn You are here
+1046      news: Candlepit Quarry Levels 6 to 7
+1046      window: Foreman Dunn Candlepit Quarry Never a Penny Out "Quarrymen, nineteen, sound. Delivered to Hollowdown, at four silver." Reward +795 experience 5 2 Choose one 1 2 3 On you Charburner's Cuirass +3 Power, +6 Armor, +4 Health Hand it in and put it onEnter Hand it in BackEsc
+1053 # 046-09.28-talk.jpg L10 99% at -175,16.8,57 candlepit near 6 | to Foreman Dunn
+1053      quests: Never a Penny Out Go and see Foreman Dunn You are here
+1053      news: Candlepit Quarry Levels 6 to 7
+1053      window: Foreman Dunn Candlepit Quarry Nineteen Kitchens The same nineteen kitchens, again. In Hollowdown there's a woman by the milestone who writes down whatever comes by. Take her the list. Take the list to the milestone in Hollowdown Third Milestone, safe ground Reward +440 experience 2 79 One of these, when it is done 4 3 AcceptEnter BackEsc
+1061 # 047-09.28-new-work.jpg L10 100% at -175,16.8,57 candlepit near 6 | to Carter Bram
+1061      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 470 m
+1061      prompt: F Talk to Foreman Dunn
+1061      news: Candlepit Quarry Levels 6 to 7
+1096 # 048-09.50-on-the-way.jpg L10 100% at -50,7.8,118 larkwell near 27 | to Carter Bram
+1096      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 340 m
+1096      news: Toll Stand still, or walk on
+1138 # 049-10.20-on-the-way.jpg L10 100% at 146,6.2,106  near 9 | to Carter Bram
+1138      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 150 m
+1169 # 050-10.43-talk.jpg L10 100% at 290,15.6,143 dawnroad near 6 | to Carter Bram
+1169      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+1169      news: The Dawnhold Road Safe ground
+1169      window: Carter Bram The Dawnhold Coach Dawnhold and back, twice a week, if the road's still there. I don't take the horses past the third milestone after dark. 1 Take me down the Dawnhold Road Out of the vale, into Hollowdown 2 Drop me at the Drowned Abbey A shortcut for trying things out. Only on servers that take commands
+1183 # 051-10.50-on-the-way.jpg L10 100% at 290,15.6,143 dawnroad near 6 | to Carter Bram
+1183      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+1183      prompt: F Talk to Carter Bram
+1183      news: The Dawnhold Road Safe ground
+1219 # 052-11.20-on-the-way.jpg L10 100% at 290,15.6,143 dawnroad near 4 | to Carter Bram
+1219      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+1219      prompt: F Talk to Carter Bram
+1219      news: The Dawnhold Road Safe ground
+1256 # 053-11.50-on-the-way.jpg L10 100% at 290,15.6,143 dawnroad near 6 | to Carter Bram
+1256      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+1256      prompt: F Talk to Carter Bram
+1256      news: The Dawnhold Road Safe ground
+1292 # 054-12.20-on-the-way.jpg L10 100% at 290,15.6,143 dawnroad near 5 | to Carter Bram
+1292      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+1292      prompt: F Talk to Carter Bram
+1292      news: The Dawnhold Road Safe ground
+1292 the end {"played":740533.3333333151,"deaths":0,"level":10,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:spinners","tale:birds","tale:north","tale:sashes","tale:signal","tale:barrows","tale:bones","tale:words","tale:crown","tale:deserter","tale:eggs","tale:levy","tale:orders","tale:stolen","tale:rusk","tale:grole","tale:crossed_out","tale:roll","tale:code","tale:road","tale:king","tale:book","tale:receipts"],"log":["tale:nineteen ready 0"]}
