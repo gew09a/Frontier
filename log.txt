@@ -1,15 +1,22 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/aldermark.test.ts (12 tests) 33422ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 28492ms
-     ✓ remembers who was killed, also while nobody is there 416ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3850ms
-
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  13:43:07
-   Duration  37.24s (tests 90%, transform 8%, import 2%)
-
+gudgeon    mage L13 ordinary: won 31 of 32, 55 s, low 40 %, potions 0.8 | hurt by, % of all health: blow:gudgeon 28, e_tail_sweep 11, e_belly_flop 10, e_silt_spit 10, e_undertow 10, blow:gudgeon_fry 5, blow:gone 2
+   seed 24: boss at 32 %, last: 35.0 e_undertow 19, 39.4 e_tail_sweep 10, 46.5 e_silt_spit 8, 47.0 blow:gudgeon 2, 51.0 e_tail_sweep 11, 62.9 e_undertow 19, 66.8 e_silt_spit 9, 69.3 blow:gudgeon 2, 70.8 e_tail_sweep 11
+scrivener  mage L13 ordinary: won 27 of 32, 67 s, low 31 %, potions 1.0 | hurt by, % of all health: h_pages 50, e_margin_note 28, e_ink_rain 9, e_quill_cut 9, e_read_name 4, inked 2, blow:blotted_copy 0
+   seed 1: boss at 18 %, last: 50.3 h_pages 12, 51.1 h_pages 12, 52.0 h_pages 12, 53.0 h_pages 11, 53.9 h_pages 12, 54.8 h_pages 11, 55.6 h_pages 12, 59.3 h_pages 11, 60.2 h_pages 12
+   seed 3: boss at 17 %, last: 33.0 inked 1, 34.4 e_margin_note 4, 34.5 inked 1, 37.5 e_margin_note 4, 38.1 e_quill_cut 10, 39.2 e_margin_note 4, 50.3 h_pages 11, 50.5 h_pages 11, 54.1 h_pages 12
+   seed 13: boss at 13 %, last: 50.3 e_margin_note 4, 60.4 h_pages 12, 61.3 h_pages 11, 62.2 h_pages 12, 63.1 h_pages 12, 64.0 h_pages 11, 64.9 h_pages 12, 65.8 h_pages 12, 66.7 h_pages 12
+   seed 15: boss at 1 %, last: 38.2 e_margin_note 5, 42.9 e_margin_note 5, 46.7 h_pages 12, 51.4 h_pages 12, 52.3 h_pages 11, 53.2 h_pages 12, 54.1 h_pages 12, 55.0 h_pages 11, 55.9 h_pages 12
+precentor  mage L13 ordinary: won 32 of 32, 78 s, low 37 %, potions 0.8 | hurt by, % of all health: e_sour_note 55, h_procession 14, e_open_throat 5, blow:precentor 1
+cellarer   mage L13 ordinary: won 30 of 32, 59 s, low 46 %, potions 0.7 | hurt by, % of all health: e_stave_in 34, blow:cellarer 29, e_last_orders 3, h_keg 3
+   seed 13: boss at 22 %, last: 41.0 blow:cellarer 2, 44.6 e_stave_in 15, 56.3 e_stave_in 19, 68.0 e_stave_in 15, 79.7 e_stave_in 14, 91.4 e_stave_in 18, 103.1 e_stave_in 15, 114.8 e_stave_in 13, 126.5 e_stave_in 19
+   seed 24: boss at 18 %, last: 46.0 blow:cellarer 3, 48.1 e_stave_in 32, 59.9 e_stave_in 14, 71.5 e_stave_in 14, 83.3 e_stave_in 19, 95.0 e_stave_in 14, 106.7 e_stave_in 14, 118.3 e_stave_in 19, 130.1 e_stave_in 14
+abbot      mage L13 ordinary: won 28 of 32, 76 s, low 30 %, potions 1.0 | hurt by, % of all health: blow:abbot 30, e_absolution 16, e_crozier 15, h_toll 13, blow:gone 8, e_last_rites 7, e_high_water 5, e_cold_hands 2, e_answer_bell 2
+   seed 5: boss at 30 %, last: 29.9 e_high_water 21, 30.4 blow:abbot 2, 32.8 blow:abbot 2, 35.2 blow:abbot 2, 37.6 blow:abbot 2, 40.1 e_absolution 10, 40.5 blow:abbot 2, 43.0 blow:abbot 2, 44.9 e_crozier 11
+   seed 16: boss at 31 %, last: 27.4 blow:abbot 2, 29.9 blow:abbot 2, 32.3 blow:abbot 2, 34.6 blow:abbot 2, 37.0 blow:abbot 2, 37.4 e_cold_hands 3, 37.5 blow:drowned_novice 1, 45.5 h_toll 15, 46.5 e_crozier 13
+   seed 30: boss at 16 %, last: 41.8 e_absolution 9, 42.5 e_cold_hands 2, 42.6 blow:drowned_novice 1, 43.2 h_toll 15, 43.7 blow:abbot 2, 46.1 blow:abbot 2, 48.5 blow:abbot 2, 50.2 h_toll 15, 51.4 h_toll 15
+   seed 31: boss at 18 %, last: 56.1 e_absolution 10, 57.1 h_toll 16, 58.6 h_toll 16, 59.2 e_crozier 12, 59.6 blow:abbot 2, 59.8 e_cold_hands 2, 59.9 blow:drowned_novice 1, 62.0 blow:abbot 2, 72.8 e_absolution 10
+gudgeon    mage L14 ordinary: won 32 of 32, 49 s, low 45 %, potions 0.5 | hurt by, % of all health: blow:gudgeon 21, e_belly_flop 10, e_silt_spit 9, e_tail_sweep 8, e_undertow 7, blow:gudgeon_fry 4, blow:gone 2
+scrivener  mage L14 ordinary: won 31 of 32, 61 s, low 35 %, potions 0.8 | hurt by, % of all health: h_pages 42, e_margin_note 23, e_ink_rain 8, e_quill_cut 7, e_read_name 5, inked 2, blow:blotted_copy 0, blow:scrivener 0, blow:gone 0
+   seed 12: boss at 20 %, last: 34.5 e_margin_note 6, 37.4 e_quill_cut 7, 37.8 e_margin_note 3, 40.8 e_margin_note 3, 44.3 h_pages 10, 45.2 h_pages 11, 46.1 h_pages 11, 47.0 h_pages 11, 47.9 h_pages 10
+precentor  mage L14 ordinary: won 32 of 32, 69 s, low 44 %, potions 0.6 | hurt by, % of all health: e_sour_note 42, h_procession 15, e_open_throat 3, blow:precentor 2
+cellarer   mage L14 ordinary: won 32 of 32, 43 s, low 66 %, potions 0.1 | hurt by, % of all health: blow:cellarer 23, e_stave_in 9, e_last_orders 2, h_keg 2
+abbot      mage L14 ordinary: won 32 of 32, 70 s, low 33 %, potions 0.9 | hurt by, % of all health: blow:abbot 24, e_absolution 21, e_crozier 13, h_toll 10, e_high_water 7, blow:gone 6, e_last_rites 5, e_answer_bell 2, e_cold_hands 2
