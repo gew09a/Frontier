@@ -1,90 +1,40 @@
-74:48  L14          nothing to do, looking for a fight
-74:50  L14          nothing to do, looking for a fight
-74:51  L14          nothing to do, looking for a fight
-74:53  L14          nothing to do, looking for a fight
-74:55  L14          nothing to do, looking for a fight
-74:57  L14          nothing to do, looking for a fight
-74:57  no way to -3248, 1452
-74:59  L14          nothing to do, looking for a fight
-track -3248,1452 -3216,1449 -3183,1444 -3166,1440 -3163,1440 -3165,1440 -3143,1440 -3140,1439 -3154,1440 -3172,1440 -3179,1440 -3185,1440 -3192,1441 -3199,1441 -3206,1442 -3211,1442 -3218,1443 -3225,1444 -3232,1446 -3238,1447 -3250,1451 -3250,1451 -3250,1451 -3268,1438 -3292,1415 -3320,1397 -3345,13
-
-warrior: level 14 after 75 min, 2 deaths, 94 kills, 1 quests, 24342 coins; xp discovery 1200, kill 2165, objective 2305, quest 685
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00
-more than 3 min without news: 10:04-15:13 after Four Dozen Candles; 16:38-75:00 after The Nine Aunts
-time: walk 16%, fight 8%, read 1%, rest 0%, work 3%, idle 71%, dead 0%; words 1% of it all, the rest of the reading is buttons and lessons (offers 0.7%, buttons 0.3%, lessons 0.3%, rewards 0.2%, shops 0.0%); walking with nobody and nothing near 44 s
-min  walk fight read rest work  alone  where | new
-  0    25   12    0    0   22     2  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; foe Toll Archer; foe Tollman; place The Long Hedges
-  1    18    0   10    0   29     2  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); quest Two Wagons, Nailed
-  2    47   13    0    0    0     2   | foe Down Wolf; foe Ash Hound; foe Ash Levy; foe Handprint Pike; foe Host Crossbow; foe Fire-Pot Boy; foe Drafted Ogre
-  3    34   17    0    0    2     0  Third Milestone | foe Ganger; event died
-  4    27   23    0    0    1     0  Third Milestone | foe Stoker; event died
-  5    58    0    0    0    0     1  Third Milestone, The Long Hedges | event cold_shears falls after 3:08; event She Followed Him Home
-  6    60    0    0    0    0     0  The Long Hedges, Wethercross | event She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good); person Perkin; place Wethercross; person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; person Tam Fletcher;
-  7    14    0   44    0    0     0  Wethercross | person Lettie Tansley; person Maud Tansley; person Clemency Strake; done Two Wagons, Nailed; quest Six Foot Four, Timid; quest The Assessor of the Downs; event At Large; skill Shield Slam 3; skill Put Down 1; skill Headlong Rush 2
-  8    60    0    0    0    0     0  Wethercross | 
-  9    52    0    6    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
- 10    15    5    8    0    1     0  Wethercross, Third Milestone | quest Four Dozen Candles
- 11    20   24    0    0    4     0  The Long Hedges | 
- 12    33   17    0    0    3     7  The Long Hedges, Third Milestone | 
- 13    24   13    0    0    1    10  Third Milestone | 
- 14    16   10    0    0   34     0  The Long Hedges, Third Milestone | 
- 15    22   16    0    0   13     0  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
- 16    16   25    0    0    4     3  The Nine Aunts, The Long Hedges | place The Nine Aunts
- 17    31   17    0    0    2     7  The Long Hedges, Third Milestone | 
- 18    10   13    0    0    2     1  The Long Hedges | 
- 19     1    0    0    0    0     1  The Long Hedges | 
- 20    13   15    0    0    2     1  The Long Hedges | 
- 21     5    7    0    0    1     0  The Long Hedges | 
- 22     1    0    0    0    0     1  The Long Hedges | 
- 23     1    0    0    0    0     1  The Long Hedges | 
- 24     1    0    0    0    0     0  The Long Hedges | 
- 25     1    0    0    0    0     0  The Long Hedges | 
- 26     3    1    0    0    0     0  The Long Hedges | 
- 27    13   23    0    9    4     0  The Long Hedges | 
- 28     4    4    0    6    1     1  The Long Hedges | 
- 29     1    0    0    0    0     1  The Long Hedges | 
- 30     1    0    0    0    0     1  The Long Hedges | 
- 31    13   15    0    0    2     0  The Long Hedges | 
- 32     6   11    0    0    2     0  The Long Hedges | 
- 33     1    0    0    0    0     0  The Long Hedges | 
- 34     3    3    0    0    1     0  The Long Hedges | 
- 35    10    9    0    0    2     0  The Long Hedges | 
- 36     1    0    0    0    0     0  The Long Hedges | 
- 37     1    0    0    0    0     0  The Long Hedges | 
- 38     1    0    0    0    0     0  The Long Hedges | 
- 39     1    0    0    0    0     0  The Long Hedges | 
- 40     3    4    0    0    1     0  The Long Hedges | 
- 41     1    0    0    0    0     0  The Long Hedges | 
- 42     1    0    0    0    0     0  The Long Hedges | 
- 43     1    0    0    0    0     0  The Long Hedges | 
- 44     1    0    0    0    0     0  The Long Hedges | 
- 45     1    0    0    0    0     0  The Long Hedges | 
- 46     1    3    0    0    1     0  The Long Hedges | 
- 47    20   19    0    0    1     1  The Long Hedges | 
- 48     4    5    0    0    0     0  The Long Hedges | 
- 49     1    0    0    0    0     0  The Long Hedges | 
- 50     1    0    0    0    0     0  The Long Hedges | 
- 51     1    0    0    0    0     0  The Long Hedges | 
- 52     1    0    0    0    0     0  The Long Hedges | 
- 53     1    4    0    0    1     0  The Long Hedges | 
- 54     1    3    0    0    1     0  The Long Hedges | 
- 55     1    0    0    0    0     0  The Long Hedges | 
- 56     1    0    0    0    0     0  The Long Hedges | 
- 57     1    0    0    0    0     0  The Long Hedges | 
- 58     1    0    0    0    0     0  The Long Hedges | 
- 59     1    3    0    0    0     0  The Long Hedges | 
- 60     1    4    0    0    0     0  The Long Hedges | 
- 61     1    0    0    0    0     0  The Long Hedges | 
- 62     1    0    0    0    0     0  The Long Hedges | 
- 63     1    0    0    0    0     0  The Long Hedges | 
- 64     1    0    0    0    0     0  The Long Hedges | 
- 65     1    3    0    0    0     0  The Long Hedges | 
- 66     1    4    0    0    1     0  The Long Hedges | 
- 67     1    0    0    0    0     0  The Long Hedges | 
- 68     1    0    0    0    0     0  The Long Hedges | 
- 69     1    0    0    0    0     0  The Long Hedges | 
- 70     1    0    0    0    0     0  The Long Hedges | 
- 71     1    0    0    0    0     0  The Long Hedges | 
- 72     1    7    0    0    1     0  The Long Hedges | 
- 73     1    0    0    0    0     0  The Long Hedges | 
- 74     1    0    0    0    0     0  The Long Hedges | 
+  seed 1 no fall
+  seed 2 no fall
+  seed 3 no fall
+  seed 4 no fall
+  seed 5 no fall
+  seed 6 no fall
+  seed 7 at 3.6 min, after 55 s, began 86% hp 60% res at 33,-1: scrivener12[scrivener] at 0s 10%, blotted_copy11[add] at 28s dead, blotted_copy11[add] at 28s dead | h_pages 65, e_ink_rain 32, e_margin_note 16, e_quill_cut 9, inked 4, blow 1
+  seed 8 no fall
+  seed 9 no fall
+  seed 10 no fall
+  seed 11 no fall
+  seed 12 no fall
+  seed 13 no fall
+  seed 14 no fall
+  seed 15 at 3.7 min, after 56 s, began 88% hp 84% res at 33,-1: scrivener12[scrivener] at 0s 5%, blotted_copy11[add] at 33s dead, blotted_copy11[add] at 33s dead | h_pages 65, e_margin_note 26, e_read_name 20, e_ink_rain 18, inked 4
+  seed 16 no fall
+  seed 17 no fall
+  seed 18 at 3.5 min, after 48 s, began 90% hp 73% res at 33,-1: scrivener12[scrivener] at 0s 15%, blotted_copy11[add] at 30s dead, blotted_copy11[add] at 30s dead | h_pages 54, e_ink_rain 24, e_read_name 18, e_margin_note 15, e_quill_cut 8, inked 7
+  seed 19 no fall
+  seed 20 at 1.7 min, after 51 s, began 87% hp 44% res at 44,49: gudgeon11[gudgeon] at 0s 12%, gudgeon_fry10[add] at 13s dead, gudgeon_fry10[add] at 13s dead, gudgeon_fry10[add] at 33s dead, gudgeon_fry10[add] at 33s dead, gudgeon_fry10[add] at 33s dead | e_undertow 51, e_tail_sweep 33, blow 33, e_silt_spit 8
+  seed 21 no fall
+  seed 22 no fall
+  seed 23 at 11.8 min, after 44 s, began 100% hp 100% res at -12,-8: abbot13[abbot] at 0s 25%, bell_thrall12[add] at 9s dead, drowned_novice10[add] at 33s 69% | e_absolution 45, blow 29, e_crozier 21, e_high_water 18, e_last_rites 14, h_toll 14, e_cold_hands 2
+  seed 24 no fall
+mage L14 ordinary, falls in 24 runs by who was there: add+scrivener 3, add+gudgeon 1, abbot+add 1
+  won, but against two groups at once: rest_walk+rest_west 5
+  seed 1 no fall
+  seed 2 no fall
+  seed 3 at 11.6 min, after 52 s, began 100% hp 100% res at -0,1: abbot13[abbot] at 0s 23%, bell_thrall12[add] at 12s dead, drowned_novice10[add] at 42s dead | e_high_water 38, blow 34, e_absolution 31, e_last_rites 17, e_answer_bell 12, e_crozier 11, e_cold_hands 2
+  seed 4 at 10.9 min, after 44 s, began 100% hp 100% res at -4,-14: abbot13[abbot] at 0s 28%, bell_thrall12[add] at 16s dead, drowned_novice10[add] at 37s dead | e_absolution 58, blow 35, e_crozier 22, e_high_water 20, e_cold_hands 2
+  seed 5 at 4.1 min, after 58 s, began 76% hp 70% res at 32,-1: scrivener12[scrivener] at 0s 25%, blotted_copy11[add] at 35s dead, blotted_copy11[add] at 35s dead | h_pages 91, e_margin_note 26
+  seed 6 no fall
+  seed 7 no fall
+  seed 8 no fall
+  seed 9 no fall
+  seed 10 at 1.9 min, after 54 s, began 79% hp 59% res at 38,36: gudgeon11[gudgeon] at 0s 16%, gudgeon_fry10[add] at 10s dead, gudgeon_fry10[add] at 10s dead, gudgeon_fry10[add] at 37s dead, gudgeon_fry10[add] at 37s dead, gudgeon_fry10[add] at 37s dead | blow 44, e_silt_spit 25, e_tail_sweep 20, e_undertow 20, e_belly_flop 13
+  seed 11 no fall
+  seed 12 no fall
+mage L13 ordinary, falls in 12 runs by who was there: abbot+add 2, add+scrivener 1, add+gudgeon 1
+  won, but against two groups at once: never
