@@ -685,7 +685,7 @@ const PERSON_OUT = /* glsl */`
 {
   vec3 V = normalize( vViewPosition ), up = ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz, sky = hemisphereLights[ 0 ].skyColor * 0.36, earth = hemisphereLights[ 0 ].groundColor * 0.20;
   float open = mix( 1.0, who.w, uPerson2.y ), nv = max( dot( normal, V ), 0.0 ), fres = pow( 1.0 - nv, 5.0 );
-  outgoingLight = reflectedLight.directDiffuse * mix( 1.0, open, 0.35 ) * uPerson2.x + reflectedLight.indirectDiffuse * open * 1.25;
+  outgoingLight = reflectedLight.directDiffuse * mix( 1.0, open, 0.35 ) * uPerson2.x * 0.82 + reflectedLight.indirectDiffuse * open * 1.12;
   // As a painter mixes it: warm where the light lies, a step towards blue where it does not.
   { float got = clamp( dot( reflectedLight.directDiffuse, vec3( 0.34 ) ) / max( 0.01, dot( diffuseColor.rgb, vec3( 0.34 ) ) * 0.8 ), 0.0, 1.0 ); outgoingLight *= mix( vec3( 0.93, 0.98, 1.13 ), vec3( 1.05, 1.0, 0.93 ), got ); }
   vec3 r = reflect( - V, normal ); float ry = dot( r, up ), blur = 1.0 - sheen;
@@ -696,8 +696,8 @@ const PERSON_OUT = /* glsl */`
   vec3 L = directionalLights[ 0 ].direction, H = normalize( V + L ); float sun = max( dot( normal, H ), 0.0 ), hard = exp2( 2.0 + 7.0 * sheen ), lit = max( dot( normal, L ), 0.0 );
   vec3 spot = directionalLights[ 0 ].color * pow( sun, hard ) * ( hard + 8.0 ) * 0.022 * smoothstep( 0.0, 0.2, lit ) * min( 1.0, dot( reflectedLight.directDiffuse, vec3( 1.0 ) ) / max( 0.02, dot( diffuseColor.rgb, vec3( 1.0 ) ) * lit ) );
   float metal = who.z, strands = step( 5.5, who.x ) * step( who.x, 6.5 );
-  vec3 f0 = mix( vec3( 0.04 ), diffuseColor.rgb * 1.35 * uPerson2.z, metal ), f = f0 + ( max( vec3( 1.0 - blur ), f0 ) - f0 ) * fres;
-  outgoingLight *= 1.0 - 0.72 * metal;
+  vec3 f0 = mix( vec3( 0.04 ), diffuseColor.rgb * 1.10 * uPerson2.z, metal ), f = f0 + ( max( vec3( 1.0 - blur ), f0 ) - f0 ) * fres;
+  outgoingLight *= 1.0 - 0.60 * metal;
   outgoingLight += ( world * f * ( metal > 0.1 ? 2.0 : 1.0 ) * open + spot * f * open ) * mix( smoothstep( 0.04, 0.5, sheen ), 1.0, metal ) * ( 1.0 - 0.75 * strands );
   // Nap of wool and down of skin: a breath of light at the very edge.
   if ( who.x > 0.5 && who.x < 2.5 ) outgoingLight += diffuseColor.rgb * sky * pow( 1.0 - nv, 3.0 ) * 0.9 * open;

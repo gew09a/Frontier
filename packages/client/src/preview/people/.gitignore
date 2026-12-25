@@ -1,2 +1,5 @@
 *.bin
 *.png
+!A_*.bin
+!A_*.png
+!grain.png

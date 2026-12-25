@@ -4,8 +4,9 @@ import numpy as np, bpy, view
 from people import OUT
 def load(name):
     b = open(f'{OUT}/{name}.bin', 'rb').read(); n = struct.unpack('<I', b[:4])[0]; h = json.loads(b[4:4 + n]); o = 4 + n; r = []
-    for k, t in ((3, '<f4'), (3, '<f4'), (3, '<f4'), (4, '<f4'), (2, '<f4'), (4, '<f4'), (4, '<u2')): c = h['n'] * k; a = np.frombuffer(b, t, c, o).reshape(-1, k); o += a.nbytes; r.append(a)
-    r.append(np.frombuffer(b, '<u4', h['t'] * 3, o).reshape(-1, 3)); return h, r
+    for k, t in ((4, '<u2'), (4, 'i1'), (4, 'u1'), (4, 'u1'), (2, '<u2'), (4, 'u1'), (4, 'u1')): c = h['n'] * k; a = np.frombuffer(b, t, c, o).reshape(-1, k); o += a.nbytes; r.append(a.astype(float))
+    r[0] = r[0][:, :3] / 65535 * h['size'] + h['lo']; r[1] = r[1][:, :3] / 127; r[2] = (r[2][:, :3] / 255) ** 2; r[3][:, 1:] /= 255; r[4] = np.where(r[4] == 65535, -1, r[4] / 65534); r[5] /= 255
+    r.append(np.frombuffer(b, '<u4' if h['n'] > 65535 else '<u2', h['t'] * 3, o).reshape(-1, 3)); return h, r
 def show(name, at=(0, 0, 0), pose=None):
     h, (pos, nor, col, mat, uv, wei, idx, tri) = load(name); at_, F = np.array(h['at']), np.array(h['F']).reshape(-1, 3, 3)
     v = np.c_[pos[:, 0], -pos[:, 2], pos[:, 1]] + [at[0], -at[2], at[1]]; me = bpy.data.meshes.new(name); me.from_pydata(v.tolist(), [], tri.tolist()); me.update(); me.shade_smooth(); me.normals_split_custom_set_from_vertices(np.c_[nor[:, 0], -nor[:, 2], nor[:, 1]].tolist())

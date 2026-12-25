@@ -76,9 +76,11 @@ class Round:
         return s.a + (s.b - s.a) * t[..., None] + (s.F[:, 0] * np.sin(u)[..., None] + s.F[:, 2] * np.cos(u)[..., None]) * r[..., None]
 
 def fn(x): return x if callable(x) else (lambda q: np.full_like(np.asarray(q, float), x))
+import os
+DENS = float(os.environ.get('DENS', .78))  # how finely plates are divided
 def grid(R, u, t, nu, nt, out=.006, closed=False):
     """Points on R: `u` = (from, to), may depend on t; `t` = (from, to), may depend on u; `out(u, t, p, q)` in metres, p and q 0..1 across the patch."""
-    p = np.linspace(0, 1, nu + 1)[:nu if closed else nu + 1]; q = np.linspace(0, 1, nt + 1); Pp, Q = np.meshgrid(p, q); u0, u1 = fn(u[0]), fn(u[1]); t0, t1 = fn(t[0]), fn(t[1]); T = Q.copy(); Uu = Pp * 0
+    nu, nt = (max(4, round(nu * DENS)) if nu > 6 else nu), (max(3, round(nt * DENS)) if nt > 3 else nt); p = np.linspace(0, 1, nu + 1)[:nu if closed else nu + 1]; q = np.linspace(0, 1, nt + 1); Pp, Q = np.meshgrid(p, q); u0, u1 = fn(u[0]), fn(u[1]); t0, t1 = fn(t[0]), fn(t[1]); T = Q.copy(); Uu = Pp * 0
     for _ in range(4): Uu = u0(T) + (u1(T) - u0(T)) * Pp; T = t0(Uu) + (t1(Uu) - t0(Uu)) * Q
     o = out(Uu, T, Pp, Q) if callable(out) else out
     return R.at(Uu, T, o)
@@ -101,15 +103,15 @@ def plate(g, w, paint, thick=.004, rim=0., high=None, closed=False, trim=None, f
         I = np.array([a for a, _ in lp]); K = np.array([b for _, b in lp]); p = g[I, K]; no = n[I, K]; m = len(lp); tg = np.roll(p, -1, 0) - np.roll(p, 1, 0); out = np.cross(tg, no); out = out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9)
         # `out` leads away from the sheet
         inner = g[np.clip(I, 1, nt - 2) if nt > 2 else I, K if closed else np.clip(K, 1, nu - 2) if nu > 2 else K]; s = np.sign(((p - inner) * out).sum(1)); s = np.where(s == 0, 1, s); out *= (1 if s.sum() >= 0 else -1)
-        rows = ([(-rim, .0005), (-rim * .82, high), (-rim * .1, high), (.0, high * .4)] if rim > 0 else []) + [(0, -thick)] + ([(-max(rim, thick * 3), -thick)])
+        rows = ([(-rim, .0005), (-rim * .80, high), (.0, high * .7)] if rim > 0 else []) + [(0, -thick)] + ([(-max(rim, thick * 3), -thick)])
         prev = None if rim > 0 else np.array([at(a, b) for a, b in lp])
         for r, (o, h) in enumerate(rows):
-            v.append(p + out * o + no * h); ups.append(no if rim > 0 and r in (1, 2) else no * 0); ww.append(W[I, K]); cc.append(np.tile(tc if rim > 0 and r < 4 else c * .8, (m, 1))); cur = np.arange(base, base + m); base += m
+            v.append(p + out * o + no * h); ups.append(no if rim > 0 and r in (1, 2) else no * 0); ww.append(W[I, K]); cc.append(np.tile(tc if rim > 0 and r < 3 else c * .8, (m, 1))); cur = np.arange(base, base + m); base += m
             if prev is not None:
                 for j in range(m): q = (j + 1) % m; f.append([prev[q], prev[j], cur[j], cur[q]])
             prev = cur
     V = np.concatenate(v); up = np.concatenate(ups); P = Piece(V, f, np.concatenate(ww), np.concatenate(cc), **k); knit(P)
-    if trimmat and rim > 0: tr = np.concatenate([np.zeros(nt * nu, bool)] + [np.full(len(x), r % len(rows) < 4) for r, x in enumerate(v[1:])]); P.m = np.where(tr[:, None], [LAYER[trimmat[0]], trimmat[1], trimmat[2]], [LAYER[P.layer], P.gloss, P.metal])
+    if trimmat and rim > 0: tr = np.concatenate([np.zeros(nt * nu, bool)] + [np.full(len(x), r % len(rows) < 3) for r, x in enumerate(v[1:])]); P.m = np.where(tr[:, None], [LAYER[trimmat[0]], trimmat[1], trimmat[2]], [LAYER[P.layer], P.gloss, P.metal])
     # every connected part is turned so that what lies on top looks up
     return face_up(P, up)
 

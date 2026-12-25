@@ -67,7 +67,7 @@ class Tailor(Dressed):
         R = s.round('neck'); o = []
         for i in range(lames):
             a, b = i * high / lames - .12 * (i == 0), (i + 1) * high / lames + .06; g = grid(R, (0, 2 * np.pi), (a, b), 26, 3, lambda u, t, p, q, i=i: pad + .004 * (lames - i) + (flare * (1 - q) ** 2 if i == 0 else 0) + (.006 * q ** 2 if i == lames - 1 else 0), closed=True)
-            o.append(plate(g, only({'chest': 1 - .3 * i, 'head': .3 * i}), paint, thick, rim if i == lames - 1 else .0, closed=True, trim=trim, layer='steel', gloss=gloss, metal=1., name='gorget'))
+            o.append(plate(g, only({'chest': 1 - .3 * i, 'head': .3 * i}), paint, thick, rim if i in (0, lames - 1) else .0, closed=True, trim=trim, layer='steel', gloss=gloss, metal=1., name='gorget'))
         return o
     def pauldron(s, paint, trim=None, lames=4, pad=.022, size=1., rim=.009, gloss=.55, spread=1.75, ridge=.0, top=-.02, end=.52, flare=.012, crest=0., thick=.003, rims=False):
         """Lames over the point of the shoulder; the upper ones ride the shoulder, the last ones the arm."""
@@ -76,7 +76,7 @@ class Tailor(Dressed):
             q0, q1 = top + (end - top) * i / lames, top + (end - top) * (i + 1.35) / lames; c = 1.42
             def out(u, t, p, q, i=i): d = (u - c); return pad * size + (lames - i) * max(.0032, thick * 1.15) + flare * q ** 3 + ridge * np.exp(-(d / .2) ** 2) + (-.055 * (1 - q) ** 2 * size if i == 0 else 0) + crest * np.exp(-((u - .55) / .16) ** 2) * (i == 0) * q
             nr = spread * (1 - .1 * i); g = grid(R, (c - nr, c + nr * .92), (q0, q1), 18, 5 if i == 0 else 3, out)
-            k = i / max(1, lames - 1); o.append(plate(g, only({'pad' + 'L': 1 - k * .85, 'armL': k * .85 + .01, 'chest': .18 * (1 - k)}), paint, thick, rim if (i in (0, lames - 1) or lames < 3 or rims) else .0, trim=trim, layer='steel', gloss=gloss, metal=1., name='pauldron').both())
+            k = i / max(1, lames - 1); o.append(plate(g, only({'pad' + 'L': (1 - k * .75) * .62, 'armL': k * .5 + .01, 'chest': .55 * (1 - k * .8)}), paint, thick, rim if (i in (0, lames - 1) or lames < 3 or rims) else .0, trim=trim, layer='steel', gloss=gloss, metal=1., name='pauldron').both())
         return sum(o, [])
     def tube_plate(s, where, t0, t1, w, paint, trim=None, pad=.008, rim=.008, u=None, nu=18, nt=7, gloss=.55, extra=None, thick=None, layer='steel', metal=1., name=''):
         R = s.round(where); f = (lambda uu, t, p, q: pad + (extra(uu, t, p, q) if extra else 0)); thick = thick or s.solid; cl = u is None; g = grid(R, (0, 2 * np.pi) if cl else u, (t0, t1), nu, nt, f, closed=cl); ww = w(g) if callable(w) else only(w); return plate(g, ww, paint, thick, rim, closed=cl, trim=trim, layer=layer, gloss=gloss, metal=metal, name=name).both()
@@ -134,6 +134,7 @@ class Tailor(Dressed):
         R = s.round('foot'); nu, nt = 18, 12; low = .006
         def out(u, t, p, q): return pad + toe * sm(t, .72, 1.) * np.cos(np.clip(u, -1.5, 1.5)) * .5
         g = grid(R, (0, 2 * np.pi), (0.0, 1.0), nu, nt, out, closed=True)
+        nt, nu = g.shape[0] - 1, g.shape[1]
         # the arch fills up, the sole is flat, the toe has room
         y = g[..., 1]; m = y < .02; g[..., 1] = np.where(m, np.maximum(.012, y * .25 + .010), y); ax = s.P.F[BI['footL']][:, 2]; qq = np.linspace(0, 1, nt + 1)[:, None]; g[..., 1] = np.where(g[..., 1] > .03, .03 + (g[..., 1] - .03) * (1 - .30 * sm(qq, .70, 1.)), g[..., 1]); tip = g[-1].mean(0) + ax * (.012 + point) * 1.; tip[1] = .03; hl = g[0].mean(0) - ax * .010; hl[1] = .035
         cut = g[:, :, 1].copy(); v = np.concatenate([g.reshape(-1, 3), [tip, hl]]); f = [[i * nu + j, i * nu + (j + 1) % nu, (i + 1) * nu + (j + 1) % nu, (i + 1) * nu + j] for i in range(nt) for j in range(nu)] + [[nt * nu + j, nt * nu + (j + 1) % nu, (nt + 1) * nu] for j in range(nu)] + [[(j + 1) % nu, j, (nt + 1) * nu + 1] for j in range(nu)]
@@ -146,7 +147,7 @@ class Tailor(Dressed):
         for q in np.linspace(0, 1, 9): z = lo + (hi - lo) * q; m = abs(zz - z) < .03; a, b = (xx[m].min(), xx[m].max()) if m.any() else (0, 0); e = np.sqrt(max(0, 1 - max(0, (q - .82) / .18) ** 2)) * np.sqrt(max(0, 1 - max(0, (.1 - q) / .1) ** 2)); mid = (a + b) / 2; h = (b - a) / 2 * .93 * wide * max(e, .3); L.append(c + ax * z + side * (mid - h)); Rr.append(c + ax * z + side * (mid + h))
         ring = np.array(L + Rr[::-1]); ring[:, 1] = 0; m = len(ring); up = ring + [0, solid, 0]; ct = ring.mean(0); v = np.concatenate([ring, up]); f = [[j, (j + 1) % m, m + (j + 1) % m, m + j] for j in range(m)] + [list(range(m))[::-1], [m + j for j in range(m)]]; S = knit(Piece(v, f, np.tile(only('footL'), (len(v), 1)), sole, 'leather', .15, 0., 30, 'sole')); n = np.cross(S.v[S.f[0][1]] - S.v[S.f[0][0]], S.v[S.f[0][2]] - S.v[S.f[0][0]]); S.f = [q[::-1] for q in S.f] if n @ (S.v[S.f[0][0]] - ct) < 0 else S.f; o += S.both()
         if lames:
-            for i in range(lames): q = .28 + i * .60 / lames; g = grid(R, (-1.75, 1.75), (q, q + .74 / lames), 14, 2, lambda u, t, p, z, i=i: pad + .004 + .0025 * (lames - i) + out(u, t, p, z) - pad); g[..., 1] = np.maximum(g[..., 1], .010); o += plate(g, only('footL'), paint, .002, 0, layer=layer, gloss=gloss, metal=metal, name='sabaton').both()
+            for i in range(lames): q = .28 + i * .60 / lames; g = grid(R, (-1.75, 1.75), (q, q + .74 / lames), 14, 2, lambda u, t, p, z, i=i: pad + .003 + .0030 * (lames - i) + out(u, t, p, z) - pad); tt = np.linspace(q, q + .74 / lames, g.shape[0])[:, None]; g[..., 1] = np.where(g[..., 1] > .03, .03 + (g[..., 1] - .03) * (1 - .30 * sm(tt, .70, 1.)) + .002, g[..., 1]); g[..., 1] = np.maximum(g[..., 1], .010); o += plate(g, only('footL'), paint, .003, .006 if solid > .02 else 0, trim=trim, layer=layer, gloss=gloss, metal=metal, name='sabaton').both()
         return o
     def shaft(s, paint, top=.12, pad=.010, folds=.004, cuff=0., layer='leather', gloss=.3, cuffpaint=None):
         """The leg of a boot: pushed down a little, so it lies in folds over the ankle."""

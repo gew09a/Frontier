@@ -7,9 +7,9 @@ from PIL import Image
 OUT = os.environ.get("FIG_OUT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../packages/client/src/preview/people")
 
 def hand_frame(P): i = BI['handR']; return P.F[i], P.at[i]
-def sword(T, long=.98, wide=.052, blade='#a9adb0', hilt='#8d7a52', grip='#3a2620', guard=.21, taper=.55, fuller=True, thick=1.):
+def sword(T, long=.98, wide=.052, blade='#a9adb0', hilt='#8d7a52', grip='#3a2620', guard=.21, taper=.55, fuller=True, thick=1., roll=0.):
     """In the right hand: lies across the palm, blade forward."""
-    P = T.P; F, a = hand_frame(P); x, y, z = F[:, 0], F[:, 1], F[:, 2]; c = a + x * P.palm + y * P.grip[1]; w = only('handR'); o = []
+    P = T.P; F, a = hand_frame(P); x, y, z = F[:, 0], F[:, 1], F[:, 2]; c = a + x * P.palm + y * P.grip[1]; x, y = x * np.cos(roll) + y * np.sin(roll), y * np.cos(roll) - x * np.sin(roll); w = only('handR'); o = []
     # diamond section, flat of the blade to the side
     qs = np.r_[np.linspace(0, .86, 9), .93, .975, 1.]; v, f = [], []; n = 8
     for q in qs:
@@ -24,9 +24,9 @@ def pale(tint):
     def on(g, n, W):
         k = g.shape[1] // 2; q = g[1:-1, k - 2:k + 3] + n[1:-1, k - 2:k + 3] * .0022; o = plate(q, W, tint, .001, 0, layer='linen', gloss=.3, name='pale'); return [o]
     return on
-def shield(T, w=.50, h=.68, face_c='#6d2724', rim_c='#77797b', boss='#8d7a52', device=None, wood='#5b4632', rim=.020, thick=.012):
+def shield(T, w=.50, h=.68, face_c='#6d2724', rim_c='#77797b', boss='#8d7a52', device=None, wood='#5b4632', rim=.020, thick=.012, gap=.080):
     """A heater on the left forearm, curved round it."""
-    P = T.P; i = BI['foreL']; F = P.F[i]; e, wr = T.j('l-elbow'), T.j('l-hand'); d = unit(wr - e); out = F[:, 0]; up = np.cross(out, d) * -1; c = e + (wr - e) * .55 + out * .075; nu, nt = 14, 12; g = np.zeros((nt + 1, nu + 1, 3)); W = only({'foreL': .6, 'twistL': .4})
+    P = T.P; i = BI['foreL']; F = P.F[i]; e, wr = T.j('l-elbow'), T.j('l-hand'); d = unit(wr - e); out = F[:, 0]; up = np.cross(out, d) * -1; c = e + (wr - e) * .55 + out * gap; nu, nt = 14, 12; g = np.zeros((nt + 1, nu + 1, 3)); W = only({'foreL': .6, 'twistL': .4})
     # upright once the arm is bent: its long side runs across the forearm
     lng, wid = up, d
     for a in range(nt + 1):
@@ -57,6 +57,12 @@ def finish(T, name, folk=None, skin='#c99a7c', hair='#4a3324', eye='#5d6f78', gr
             tt = unit(np.cross(n[i], [0, 1, .01])); M3 = np.c_[tt, np.cross(n[i], tt), n[i]]; seen[i] = any(tr.ray_cast(Vector(P.v[i] - n[i] * .012), Vector(d), .11)[0] is None for d in (R @ M3.T))
     hands = P.w[:, BI['handL']] + P.w[:, BI['handR']] > .5
     if getattr(T, 'gloved', False): seen &= ~hands
+    u_, t_ = face.polar(P.v, face.skull(P)); haired = any(p.name in ('hair', 'helmet', 'headcloth', 'hat') for p in T.pieces); hd = P.w[:, BI['head']] > .85
+    # what the hair covers, and what lies inside the mouth, is nobody's to see
+    if haired: seen &= ~(hd & (t_ > face.hairline(u_) + .07))
+    own = BVHTree.FromPolygons([tuple(x) for x in P.v], [tuple(q) for q in P.faces]); Rr = bake.sphere(10)
+    for i in P.body:
+        if hd[i] and seen[i]: tt = unit(np.cross(n[i], [.1, 1, .2])); M3 = np.c_[tt, np.cross(n[i], tt), n[i]]; seen[i] = any(own.ray_cast(Vector(P.v[i] + n[i] * .0008), Vector(d), .05)[0] is None for d in (Rr @ M3.T))
     F, U = [], []
     from human import base as B
     inner = set(); 
@@ -70,31 +76,31 @@ def finish(T, name, folk=None, skin='#c99a7c', hair='#4a3324', eye='#5d6f78', gr
 
 CAST = {}
 def cast(f): CAST[f.__name__] = f; return f
-RED, STEEL, BRASS, LEATHER = '#a02820', '#98a1ab', '#bd8f3a', '#6e4527'
+RED, STEEL, BRASS, LEATHER = '#7d1f1e', '#838a93', '#86683a', '#5e3d20'
 def strong(**k):
     """Heroic, but a body: what the anatomy has, more of it."""
-    m = {'armslegs/%-lowerarm-muscle-incr': .8, 'armslegs/%-lowerarm-scale-horiz-incr': .5, 'armslegs/%-lowerarm-scale-depth-incr': .5, 'armslegs/%-upperarm-muscle-incr': .5, 'armslegs/%-upperarm-shoulder-muscle-incr': .5, 'torso/torso-muscle-dorsi-incr': .5, 'neck/neck-scale-horiz-incr': .5, 'neck/neck-scale-depth-incr': .4, 'chin/chin-width-incr': .6, 'chin/chin-bones-incr': .6, 'chin/chin-prominent-incr': .4, 'head/head-square': .4, 'armslegs/%-lowerleg-muscle-incr': .5, 'armslegs/%-foot-scale-incr': .5}; m.update(k); return m
+    m = {'armslegs/%-lowerarm-muscle-incr': .8, 'armslegs/%-lowerarm-scale-horiz-incr': .5, 'armslegs/%-lowerarm-scale-depth-incr': .5, 'armslegs/%-upperarm-muscle-incr': .5, 'armslegs/%-upperarm-shoulder-muscle-incr': .5, 'torso/torso-muscle-dorsi-incr': .5, 'neck/neck-scale-horiz-incr': 1., 'neck/neck-scale-depth-incr': .8, 'measure/measure-neck-circ-incr': .5, 'chin/chin-width-incr': .6, 'chin/chin-bones-incr': .6, 'chin/chin-prominent-incr': .4, 'head/head-square': .4, 'armslegs/%-lowerleg-muscle-incr': .5, 'armslegs/%-foot-scale-incr': .5}; m.update(k); return m
 @cast
 def A_warrior(helm=False):
     """Red and steel: broad plate with brass rims, a heavy cloak, a tabard between the thighs."""
-    P = Person(tall=1.98, heads=6.95, hands=1.20, broad=.045, deep=.12, muscle=.95, weight=.58, height=.5, ideal=.8, age=.60, more=strong()); T = Tailor(P, solid=.007); h = P.at[BI['hips']][1]; st, br, red = STEEL, BRASS, RED
+    P = Person(tall=1.98, heads=6.62, hands=1.20, broad=.045, deep=.12, muscle=.95, weight=.58, height=.5, ideal=.8, age=.60, more=strong()); T = Tailor(P, solid=.007); h = P.at[BI['hips']][1]; st, br, red = STEEL, BRASS, RED
     shirt(T, '#4a2622', sleeve=.70, pad=.012, grow=.07, tris=1800); trousers(T, '#41322b', end=.22, tris=1500, pad=.014)
     m = shirt(T, '#7f858c', sleeve=.44, pad=.024, grow=.02, layer='mail', gloss=.5, tris=1500, name='mail'); m.metal = .85
     m = skirt(T, '#7f858c', h + .10, h - .26, flare=1.10, pleats=7, amp=.004, layer='mail', gloss=.5, tris=900, pad=.026, name='mailskirt'); m.metal = .85
-    T.add(T.cuirass(st, br, neck=.95, pad=.036, keel=.022, waist=.006, rim=.018, thick=.008), T.gorget(st, br, pad=.020, lames=2, high=.50, rim=.012, flare=.034, thick=.006), T.pauldron(st, br, lames=3, pad=.056, size=1.25, rim=.018, spread=1.9, top=-.06, end=.62, flare=.018, ridge=.012, thick=.007, rims=True))
+    T.add(T.cuirass(st, br, neck=1.0, pad=.036, keel=.022, waist=.006, rim=.018, thick=.008), T.gorget(st, br, pad=.034, lames=2, high=.50, rim=.012, flare=.040, thick=.006), T.pauldron(st, br, lames=3, pad=.056, size=1.25, rim=.018, spread=1.9, top=-.06, end=.62, flare=.018, ridge=.012, thick=.007, rims=True))
     T.add(T.tube_plate('elbow', .18, .82, {'armL': .55, 'foreL': .45}, st, br, .022, .012, u=(.72, 4.0), nu=16, nt=8, extra=lambda u, t, p, q: .016 * np.sin(q * np.pi) + .022 * np.exp(-((u - 3.0) / .5) ** 2) * np.sin(q * np.pi) + .030 * np.exp(-((u - 1.45) / .42) ** 2) * np.sin(q * np.pi) ** 1.5, name='couter'))
     T.add(T.gauntlet(st, br, cuff=.044, up=.26, big=1.35, rim=.013)); T.add(T.fauld(st, br, lames=2, a=-.02, b=.40, pad=.030, thick=.006, rim=.013, flare=.022, dip=.03)); T.add(T.tassets(st, br, t0=.06, t1=.40, u=(.05, 1.75), pad=.052, rim=.015, ridge=.016, point=.06))
     T.add(T.tube_plate('leg', .42, .86, 'legL', st, br, .022, .013, u=(-1.35, 2.1), nu=18, nt=6, extra=lambda u, t, p, q: .008 * np.exp(-(u / .16) ** 2), name='cuisse'))
     T.add(T.tube_plate('knee', .16, .84, {'legL': .5, 'shinL': .5}, st, br, .024, .013, u=(-1.5, 1.9), nu=18, nt=9, extra=lambda u, t, p, q: .018 * np.sin(q * np.pi) + .020 * np.exp(-(u / .5) ** 2) * np.sin(q * np.pi) + .008 * np.exp(-(u / .13) ** 2) + .026 * np.exp(-((u - 1.4) / .4) ** 2) * np.sin(q * np.pi) ** 1.5, name='poleyn'))
     T.add(T.tube_plate('shin', .12, .86, 'shinL', st, br, .020, .014, nu=20, nt=9, extra=lambda u, t, p, q: .012 * np.exp(-(((u + np.pi) % (2 * np.pi) - np.pi) / .15) ** 2) + .014 * sm(q, .3, 0) + .010 * sm(q, .7, 1), name='greave')); T.add(T.shoe(st, pad=.014, toe=.010, solid=.028, wide=1.06, layer='steel', metal=1., gloss=.55, lames=3))
     skirt(T, red, h + .08, .44, u=(-.44, .44), flare=1.05, pleats=6, amp=.010, nu=30, nt=16, tris=4000, pad=.066, trim=br, trimw=.030, more=by(T, 'fauld', 'mailskirt'), thick=.007, name='tabard')
-    T.add(T.belt(LEATHER, h + .105, w=.078, pad=.046, thick=.009, metal=br, tail=0, buckle=1.15)); cape(T, red, length=1.36, width=.70, folds=4.2, amp=.055, flare=1.45, more=by(T, 'back', 'pauldron', 'gorget'), thick=.009, back=.05, tris=2800)
+    T.add(T.belt(LEATHER, h + .105, w=.078, pad=.046, thick=.009, metal=br, tail=0, buckle=1.15)); cape(T, red, length=1.36, width=.60, folds=4.2, amp=.052, flare=1.62, wrap=1.25, more=by(T, 'back', 'gorget'), thick=.009, back=.05, tris=2800)
     for sx in (-1, 1): p = T.round('trunk').at(np.array([sx * .62]), np.array([.93]), .050)[0]; T.add(tube([p, p + [0, .002, .010], p + [0, .003, .016]], [.030, .030, .012], only('chest'), br, n=12, up=[0, 1, 0], layer='steel', gloss=.6, metal=1.))
-    sword(T, long=1.02, wide=.074, blade='#b4bcc4', hilt=br, grip='#4a2a1c', guard=.25, thick=1.5); shield(T, w=.60, h=.80, face_c=red, rim_c=st, boss=br, device=pale('#d8c79a'), rim=.034, thick=.020)
+    sword(T, long=1.02, wide=.082, blade='#9ea6ae', hilt=br, grip='#4a2a1c', guard=.25, thick=2.1, roll=.55); shield(T, w=.60, h=.80, face_c=red, rim_c=st, boss=br, device=pale('#c2ae80'), rim=.034, thick=.020, gap=.150)
     if helm: helmet(T, st, br, pad=.030, rim=.014, comb=.026)
     else: hair(T, '#5a3420', 'short', big=1.45, thick=1.35)
     if not helm: beard(T, '#5a3420', length=.016)
-    finish(T, 'A_warrior' + ('_helm' if helm else ''), hair='#4f2e1d', skin='#c98f6b', eye='#4f7390', stubble=.7, years=.35, look=[.45, .30, 1., 1.06], look2=[1.05, .9, 1.1, 0], grime=.20, mud=.35, scars=[(-.052, .035, -.030, -.012, .0013)])
+    finish(T, 'A_warrior' + ('_helm' if helm else ''), hair='#4f2e1d', skin='#c98f6b', eye='#4f7390', stubble=.7, years=.35, look=[.45, .30, 1., 1.06], look2=[1.05, .9, 1.1, 0], grime=.50, mud=.45, scars=[(-.052, .035, -.030, -.012, .0013)])
 def by(T, *names): return [p for p in T.pieces if p.name in names]
 @cast
 def B_warrior(helm=False):
@@ -129,5 +135,96 @@ def C_warrior(helm=False):
     if helm: helmet(T, st, br, kind='barbute', comb=.024, rim=.005, gloss=.42)
     else: hair(T, '#241d1b', 'long')
     finish(T, 'C_warrior' + ('_helm' if helm else ''), hair='#241d1b', skin='#a98975', eye='#7d8c92', stubble=.75, years=.75, look=[.5, .12, 1.1, .72], look2=[1.12, 1.2, .8, 0], grime=.62, mud=.8, red=.6, lips=.6, scars=[(.012, .050, .034, -.034, .0013)], dust=(.20, .15, .11))
+def grip_at(T, side='R'):
+    """Middle of what a hand holds, and its axes: x across the palm, y up the arm, z along the shaft."""
+    P = T.P; i = BI['hand' + side]; F, a = P.F[i], P.at[i]; return a + F[:, 0] * P.palm * (1 if side == 'R' else -1) + F[:, 1] * P.grip[1], F
+def on(c, F, pts): return np.asarray(c) + np.asarray(pts, float) @ F.T
+def staff(T, wood='#6b4a30', gold=BRASS, gem='#5fb4e8', low=.80, high=.92):
+    c, F = grip_at(T); w = only('handR'); z = np.linspace(-low, high, 12); wob = .010; T.add(tube(on(c, F, [[wob * np.sin(q * 5), wob * np.cos(q * 4) - wob, q] for q in z]), np.interp(z, [-low, 0, high], [.015, .019, .021]), w, wood, n=8, up=F[:, 0], layer='wood', gloss=.3))
+    k = dict(layer='steel', gloss=.6, metal=1.); T.add(tube(on(c, F, [[0, 0, -low - .03], [0, 0, -low + .07]]), .021, w, gold, n=8, up=F[:, 0], **k)); T.add(tube(on(c, F, [[0, 0, high - .10], [0, 0, high - .06], [0, 0, high - .02], [0, 0, high + .02]]), [.024, .032, .026, .036], w, gold, n=10, up=F[:, 0], **k))
+    # four arms hold a cut stone
+    for q in range(4): a = q * np.pi / 2 + .4; d = np.array([np.cos(a), np.sin(a), 0]); T.add(tube(on(c, F, [d * r + [0, 0, high + h] for r, h in ((.024, .0), (.060, .05), (.074, .12), (.058, .19), (.030, .235), (.052, .275))]), [.012, .012, .0105, .009, .0075, .002], w, gold, n=6, up=d @ F.T, flat=.7, **k))
+    v = [[0, 0, high + .035]] + [[.036 * np.cos(q), .036 * np.sin(q), high + .10] for q in np.arange(6) * np.pi / 3] + [[.036 * np.cos(q), .036 * np.sin(q), high + .15] for q in np.arange(6) * np.pi / 3] + [[0, 0, high + .215]]; f = [[0, 1 + (i + 1) % 6, 1 + i] for i in range(6)] + [[1 + i, 1 + (i + 1) % 6, 7 + (i + 1) % 6, 7 + i] for i in range(6)] + [[7 + i, 7 + (i + 1) % 6, 13] for i in range(6)]
+    g = Piece(on(c, F, v), f, np.tile(w, (14, 1)), gem, 'skin', .95, 0., 20, 'gem', dirt=0); n = vnormals(g.v, g.f); g.f = [q[::-1] for q in g.f] if (n * (g.v - g.v.mean(0))).sum() < 0 else g.f; T.add(g)
+def bow(T, wood='#7a5230', wrap=LEATHER):
+    c, F = grip_at(T, 'L'); w = only('handL'); path = [[0, -.015, .0], [0, -.045, .16], [0, -.062, .34], [0, -.020, .56], [0, .075, .75], [0, .150, .88], [0, .135, .96], [0, .100, 1.0]]; r = [.019, .021, .020, .017, .0135, .011, .010, .005]
+    for s_ in (-1, 1): T.add(tube(on(c, F, [[x, y, z * s_] for x, y, z in path]), r, w, wood, n=8, up=F[:, 0], flat=.72, layer='wood', gloss=.35)); T.add(tube(on(c, F, [[0, .128, s_ * .92], [0, .150, s_ * .885]]), .016, w, wrap, n=7, up=F[:, 0], layer='leather', gloss=.3))
+    T.add(tube(on(c, F, [[0, -.02, -.085], [0, -.012, 0], [0, -.02, .085]]), [.022, .025, .022], w, wrap, n=8, up=F[:, 0], layer='leather', gloss=.3)); T.add(tube(on(c, F, [[0, .128, -.925], [0, .128, .925]]), .0022, w, '#cdbf9e', n=4, up=F[:, 0], layer='linen'))
+def baldric(T, paint, high=0., pad=.02, w=.05, metal=BRASS, more=()):
+    """A strap from one shoulder to the other hip."""
+    R = T.round('trunk'); u = np.linspace(0, 2 * np.pi, 41); t = .57 + .38 * np.cos(u - high); p = R.at(u, t, pad); p = relax_line(p, 3); n = unit(p - np.array([0, 1, 0]) * p[:, 1:2] - [0, 0, -.005]); W = T.torso_w(p); return T.add(ribbon(p, w, n, W, paint, thick=.006, layer='leather', gloss=.35, name='strap'))
+def quiver(T, paint=LEATHER, feather='#c9c0a8'):
+    P = T.P; c = P.at[BI['chest']]; W = only('chest'); a = np.array([-.17, P.J['l-shoulder'][1] + .06, -.235]); b = np.array([.13, P.at[BI['spine']][1] - .06, -.225]); d = unit(b - a); T.add(tube([a, a + (b - a) * .08, a + (b - a) * .5, b, b + d * .02], [.056, .053, .050, .044, .030], W, paint, n=10, up=[0, 0, 1], flat=.8, layer='leather', gloss=.35)); T.add(tube([a + d * .015, a + d * .055], [.0595, .0585], W, BRASS, n=10, up=[0, 0, 1], flat=.8, layer='steel', gloss=.55, metal=1.))
+    rng = np.random.default_rng(2); s_ = unit(np.cross(d, [0, 0, 1.])); q = np.cross(s_, d)
+    for i in range(8): o = s_ * rng.uniform(-.034, .034) + q * rng.uniform(-.024, .024); e = a + o - d * rng.uniform(.10, .17); T.add(tube([a + o, e], .0032, W, '#a5814f', n=5, up=[0, 0, 1], layer='wood')); [T.add(ribbon([e + d * .005, e + d * .035, e + d * .075], .030, np.cos(k) * s_ + np.sin(k) * q, W, feather if i % 3 else RED, thick=.0015, taper=[.3, 1., .5], layer='linen')) for k in (0, 1.57)]
+def book(T, at, F, w, cover='#5a2030'):
+    T.add(box(at, (.105, .145, .040), F, w, cover, bev=.15, layer='leather', gloss=.4)); T.add(box(at + F[:, 0] * .006, (.108, .130, .028), F, w, '#d6c8a2', bev=.05, layer='linen')); [T.add(box(at + F[:, 1] * y + F[:, 2] * .0, (.112, .012, .044), F, w, BRASS, bev=.2, layer='steel', gloss=.55, metal=1.)) for y in (-.045, .045)]
+def potlid(T, paint):
+    """A cooking pot upside down, a little crooked: straight sides, flat bottom, a lip, one ear left."""
+    B = T.round('head'); c = B.c + [0, .058, -.012]; W = only('head'); k = dict(layer='steel', gloss=.38, metal=1.); nu = 30; a = np.linspace(0, 2 * np.pi, nu, endpoint=False); dent = 1 + .035 * np.sin(a * 2 + .4) + .02 * np.sin(a * 5); tilt = turn([1, 0, .4], -.10); rows = [(.150, -.020), (.146, -.012), (.134, -.006), (.136, .05), (.133, .095), (.118, .122), (.090, .131)]; g = np.array([[c + tilt @ np.array([np.sin(q) * r * d_ * .93, y, np.cos(q) * r * d_]) for q, d_ in zip(a, dent)] for r, y in rows]); T.add(plate(g, W, paint, .006, .010, closed=True, name='helmet', **k), dome_cap(g, W, paint, k))
+    e = np.linspace(0, np.pi, 7); T.add(tube([c + tilt @ np.array([.134 + .030 * np.sin(q), .045 + .030 * np.cos(q), 0]) for q in e], .008, W, paint, n=6, up=[0, 0, 1], **k)); [T.add(rivet(c + tilt @ np.array([np.sin(q) * .131, .012, np.cos(q) * .139]), np.array([np.sin(q), 0, np.cos(q)]), W, paint, k)) for q in np.arange(8) * np.pi / 4]
+def hipF(a): return np.c_[[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]]
+
+BLUE, GOLD, GREEN = '#24386b', '#93723a', '#38512f'
+@cast
+def A_mage():
+    """Deep blue and gold: a long coat open over a pale gown, a stiff mantle, wide sleeves, a book, a staff with a cut stone."""
+    P = Person(tall=1.93, heads=7.0, hands=1.12, broad=.018, muscle=.55, weight=.48, height=.5, ideal=.7, age=.78, more={'neck/neck-scale-horiz-incr': .2, 'chin/chin-prominent-incr': .4, 'nose/nose-hump-incr': .5, 'cheek/%-cheek-bones-incr': .5, 'chin/chin-height-incr': .3}); T = Tailor(P, solid=.005); h = P.at[BI['hips']][1]
+    shirt(T, '#c9bfa6', sleeve=.99, pad=.010, grow=.06, tris=1600); shirt(T, BLUE, sleeve=.90, wide=.052, pad=.024, frames=0, layer='wool', tris=2600, name='surcoat', trim=GOLD, trimr=.011)
+    skirt(T, '#b9b096', h + .10, .055, flare=1.45, pleats=9, amp=.014, pad=.020, tris=1500, layer='linen', legs=.85, name='robe'); skirt(T, BLUE, h + .11, .085, u=(.30, 2 * np.pi - .30), flare=1.62, pleats=7, amp=.026, pad=.038, tris=2400, legs=.85, trim=GOLD, trimw=.055, thick=.007, name='skirt', nu=100, nt=26)
+    T.add(T.shoe('#4a3324', pad=.010, solid=.020)); T.add(T.belt(LEATHER, h + .105, w=.070, pad=.056, thick=.008, metal=GOLD, tail=0, buckle=1.1)); skirt(T, '#8f2f2a', h + .07, .50, u=(-.17, .17), flare=1.0, pleats=4, amp=.004, nu=10, nt=14, tris=4000, pad=.072, trim=GOLD, trimw=.022, thick=.005, name='tabard')
+    cape(T, BLUE, length=.36, width=.60, wrap=2.62, folds=7, amp=.010, flare=1.25, thick=.008, trim=GOLD, trimw=.030, more=by(T, 'surcoat'), tris=2200, name='mantle'); T.add(T.gorget(GOLD, None, pad=.020, lames=1, high=.42, rim=.010, flare=.030, thick=.006)); hood_down(T, '#1f3368', size=1.05)
+    F = hipF(1.15); book(T, np.array([.262, h - .06, .085]), F, only({'hips': .6, 'legL': .4})); T.add(T.pouch(np.array([-.235, h - .01, .11]), (.10, .12, .055), hipF(-1.0), only({'hips': .7, 'legR': .3}), LEATHER, '#7f5533'))
+    staff(T); hair(T, '#8d8a86', 'swept', big=1.35, thick=1.3); beard(T, '#96938e', length=.040); finish(T, 'A_mage', grip='staff', hair='#85827d', skin='#c4906f', eye='#4f86ad', stubble=.6, years=.8, look=[.45, .30, 1., 1.06], look2=[1.05, .9, 1.1, 0], grime=.14, mud=.30)
+@cast
+def A_ranger():
+    """Forest green and brown: hooded short cloak, leather over wool, high boots, quiver and a long bow. A woman of thirty, strong in the shoulders."""
+    P = Person(tall=1.86, heads=6.95, hands=1.14, broad=.018, sex=0, muscle=.80, weight=.44, height=.5, ideal=.85, age=.55, more={'armslegs/%-lowerarm-muscle-incr': .5, 'armslegs/%-lowerleg-muscle-incr': .4, 'chin/chin-width-incr': .3, 'cheek/%-cheek-bones-incr': .6, 'neck/neck-scale-horiz-incr': .3, 'mouth/mouth-lowerlip-volume-incr': .3}); T = Tailor(P, solid=.006); h = P.at[BI['hips']][1]; hide = '#74492a'
+    shirt(T, GREEN, sleeve=.80, pad=.014, grow=.09, layer='wool', tris=2200); trousers(T, '#574534', end=.42, tris=1500, pad=.010, grow=.06)
+    T.add(T.cuirass(hide, '#54331d', neck=.88, pad=.022, keel=.006, rim=.014, thick=.007, gloss=.35)); [setattr(p, 'layer', 'leather') or setattr(p, 'metal', 0.) for p in by(T, 'breast', 'back')]
+    skirt(T, hide, h + .10, h - .20, flare=1.25, pleats=6, amp=.006, pad=.030, layer='leather', gloss=.35, tris=1200, trim='#54331d', trimw=.022, thick=.007, name='skirt'); skirt(T, GREEN, h + .09, h - .30, flare=1.30, pleats=8, amp=.012, pad=.016, tris=1200, name='robe', thick=.006)
+    T.add(T.belt('#4d2f1b', h + .115, w=.062, pad=.046, thick=.008, metal=BRASS, tail=.20, buckle=1.0)); T.add(T.tube_plate('fore', .16, .92, lambda g: T.fore_w(g), hide, '#54331d', .014, .012, layer='leather', gloss=.4, metal=0., name='bracer')); [T.add(T.tube_plate('fore', q, q + .10, lambda g: T.fore_w(g), '#4d2f1b', None, .022, 0, nt=1, layer='leather', gloss=.4, metal=0., name='strap')) for q in (.30, .62)]
+    T.add(T.glove('#5e3d25')); T.add(T.pauldron(hide, '#54331d', lames=2, pad=.034, size=1., rim=.012, spread=1.6, end=.44, thick=.007, rims=True, gloss=.35)); [setattr(p, 'layer', 'leather') or setattr(p, 'metal', 0.) for p in by(T, 'pauldron')]
+    T.add(T.shoe('#5a3a22', pad=.012, solid=.022), T.shaft('#5a3a22', top=.02, pad=.014, folds=.005)); T.add(T.tube_plate('knee', .10, .52, {'legL': .6, 'shinL': .4}, '#6d4729', None, .020, 0, nu=22, nt=4, extra=lambda u, t, p, q: .012 * (1 - q), layer='leather', gloss=.3, metal=0., name='bootcuff'))
+    baldric(T, '#4d2f1b', high=-.75, pad=.030); cape(T, '#35502d', length=.92, width=.56, folds=4.5, amp=.036, flare=1.4, thick=.008, back=.045, more=by(T, 'back', 'pauldron'), tris=2200); hood_down(T, '#35502d', size=1.25); quiver(T); bow(T)
+    T.add(T.pouch(np.array([-.205, h + .0, .11]), (.10, .11, .055), hipF(-1.0), only({'hips': .7, 'legR': .3}), hide, '#8a5c37'))
+    hair(T, '#7a3f22', 'tied', big=1.3, thick=1.2); finish(T, 'A_ranger', grip='bow', hair='#6a361e', skin='#cf9873', eye='#5b7a4c', brow=.75, years=.12, lips=1., look=[.45, .30, 1., 1.06], look2=[1.05, .9, 1.1, 0], grime=.18, mud=.35)
+@cast
+def A_townswoman():
+    """Kirtle, rolled sleeves, apron, a kerchief: forty, used to carrying."""
+    P = Person(tall=1.76, heads=6.85, hands=1.12, broad=.010, sex=0, muscle=.62, weight=.62, height=.45, ideal=.55, age=.66, more={'neck/neck-scale-horiz-incr': .2, 'armslegs/%-lowerarm-muscle-incr': .3}); T = Tailor(P, solid=.005); h = P.at[BI['hips']][1]; W1 = '#7c3f45'
+    shirt(T, '#d9ceb4', sleeve=.60, pad=.018, grow=.12, tris=1900); shirt(T, W1, sleeve=.20, pad=.024, grow=.05, layer='wool', tris=1600, name='surcoat', open_=.075); skirt(T, W1, h + .13, .075, flare=1.62, pleats=8, amp=.026, pad=.026, tris=2300, legs=.85, thick=.007, name='skirt', trim='#5c2c33', trimw=.05)
+    skirt(T, '#d3c8ac', h + .12, .34, u=(-.92, .92), flare=1.35, pleats=5, amp=.012, pad=.050, nu=40, nt=20, tris=4000, legs=.85, layer='linen', thick=.005, name='apron'); T.add(T.belt('#d3c8ac', h + .125, w=.040, pad=.052, thick=.005, metal='#d3c8ac', tail=0, buckle=.01)); T.add(T.belt(LEATHER, h + .095, w=.030, pad=.058, thick=.006, metal=BRASS, tail=.16, buckle=1.))
+    cape(T, '#55606a', length=.30, width=.50, wrap=2.35, folds=6, amp=.010, flare=1.15, thick=.007, more=by(T, 'surcoat'), tris=1600, name='shawl'); T.add(T.shoe('#4a3324', pad=.010, solid=.018)); T.add(T.pouch(np.array([.215, h - .03, .10]), (.09, .10, .05), hipF(1.0), only({'hips': .6, 'legL': .4}), LEATHER, '#7f5533'))
+    hair(T, '#6b4a30', 'short', big=1.3); headcloth(T, '#d9ceb4', pad=.024); finish(T, 'A_townswoman', folk=dict(relax=dict(rx=-.20, ry=-.02, rz=.30, rp=-.2, rh=.9, re=.25, lx=.20, ly=-.02, lz=.32, lh=-.9, lp=-.2, le=.25, spRx=.03)), hair='#5d3f28', skin='#cd9774', eye='#6d5a3e', brow=.8, years=.42, look=[.45, .30, 1., 1.02], look2=[1.05, .9, 1., 0], grime=.16, mud=.3)
+@cast
+def A_farmer():
+    """Seventy, bent, with hands that have held a spade all his life."""
+    P = Person(tall=1.80, heads=6.8, hands=1.26, broad=.022, muscle=.50, weight=.46, height=.45, ideal=.35, age=.96, more={'armslegs/%-lowerarm-muscle-incr': .6, 'nose/nose-scale-horiz-incr': .5, 'nose/nose-volume-incr': .4, 'ears/%-ear-scale-incr': .5}); T = Tailor(P, solid=.005); h = P.at[BI['hips']][1]
+    shirt(T, '#c4b48f', sleeve=.72, pad=.020, grow=.13, tris=2200); trousers(T, '#5b5142', end=.26, tris=1700, pad=.020, grow=.14); shirt(T, '#74583a', sleeve=.10, pad=.032, grow=.05, layer='leather', gloss=.25, tris=1500, name='surcoat', open_=.13); skirt(T, '#74583a', h + .10, h - .20, u=(.16, 2 * np.pi - .16), flare=1.28, pleats=5, amp=.010, pad=.032, layer='leather', gloss=.25, tris=1200, thick=.007, name='skirt'); skirt(T, '#c4b48f', h + .10, h - .26, flare=1.25, pleats=9, amp=.012, pad=.020, layer='linen', tris=1100, name='robe')
+    T.add(T.belt('#4d3421', h + .105, w=.052, pad=.046, thick=.007, metal='#8a8478', tail=.20)); T.add(T.shoe('#4d3726', pad=.014, solid=.024), T.shaft('#4d3726', top=.42, pad=.016, folds=.006)); T.add(T.tube_plate('shin', .40, .52, 'shinL', '#6a4e36', None, .024, 0, nu=20, nt=2, layer='leather', gloss=.3, metal=0., name='bootcuff'))
+    cape(T, '#6d6a54', length=.26, width=.52, wrap=2.5, folds=6, amp=.008, flare=1.15, thick=.007, more=by(T, 'surcoat'), tris=1400, name='shawl')
+    c, F = grip_at(T); z = np.linspace(-.80, .86, 9); T.add(tube(on(c, F, [[.004 * np.sin(q * 6), .006 * np.cos(q * 3), q] for q in z]), .0165, only('handR'), '#8a6a44', n=8, up=F[:, 0], layer='wood', gloss=.2)); k = dict(layer='steel', gloss=.45, metal=1.); T.add(tube(on(c, F, [[0, 0, .80], [0, 0, .875]]), .022, only('handR'), '#6b6a68', n=8, up=F[:, 0], **k)); T.add(tube(on(c, F, [[0, 0, .86], [0, -.03, .885], [0, -.06, .87]]), .010, only('handR'), '#6b6a68', n=6, up=F[:, 0], **k)); T.add(box(on(c, F, [[0, -.075, .80]])[0], (.15, .010, .15), F, only('handR'), '#7b7975', bev=.2, **k))
+    brimhat(T, '#8f7c4e', brim=.100, crown=.018, droop=.034); hair(T, '#b9b4aa', 'short', big=1.3); beard(T, '#c2beb5', length=.032); finish(T, 'A_farmer', folk=dict(relax=dict(hipY=-.05, spRx=.24, chRx=.18, hdRx=-.30, rx=-.30, ry=.02, rz=.36, rp=-1.55, lx=.24, ly=-.12, lz=.22, lh=-.5, le=.2), gait=dict(stride=.8, lean=.12)), hair='#aaa59b', skin='#bf8562', eye='#64707a', stubble=.4, years=1., red=1.5, look=[.45, .30, 1., 1.02], look2=[1.05, .9, 1., 0], grime=.26, mud=.5)
+@cast
+def A_host():
+    """One of the Host: a quilted coat the colour of cold ash, a white hand on the front, a mask of fired clay, a pot for a helmet."""
+    P = Person(tall=1.98, heads=7.1, hands=1.22, broad=.050, deep=.10, muscle=.85, weight=.40, height=.6, ideal=.6, age=.6, more=strong()); T = Tailor(P, solid=.007); h = P.at[BI['hips']][1]; ash, dark, iron = '#8b8880', '#4b4844', '#5b5a5a'
+    shirt(T, ash, sleeve=.86, pad=.030, grow=.10, tris=2300); trousers(T, '#4a443c', end=.22, tris=1500, pad=.018); skirt(T, ash, h + .11, .40, u=(.10, 2 * np.pi - .10), flare=1.30, pleats=6, amp=.014, pad=.032, ragged=.06, tris=1900, thick=.012, name='skirt', legs=.85)
+    for q in range(5): T.add(T.tube_plate('arm', .12 + q * .16, .14 + q * .16, 'armL', dark, None, .040, 0, nt=1, nu=22, thick=.004, layer='leather', gloss=.2, metal=0., name='strap'))
+    T.add(T.cuirass(iron, None, neck=.80, low=.42, pad=.046, keel=.010, rim=.012, thick=.008, gloss=.4)); skirt(T, '#3b3a3c', h + .52, .52, u=(-.40, .40), flare=1.02, pleats=4, amp=.006, pad=.075, nu=18, nt=24, tris=4000, ragged=.10, thick=.006, name='tabard', more=by(T, 'breast')); by(T, 'tabard')[-1].w = np.array([T.torso_w(p[None])[0] if p[1] > h else x for p, x in zip(by(T, 'tabard')[-1].v, by(T, 'tabard')[-1].w)])
+    # the hand: a palm and five fingers, dragged on with paint
+    R = T.round('trunk'); cy = h + .33; 
+    def dab(pts, wd): q = np.array(pts, float); g = []; tr = BVHTree.FromPolygons([tuple(x) for x in by(T, 'tabard')[-1].v], [tuple(f) for f in by(T, 'tabard')[-1].f]); z = [(lambda k: k[0][2] + .0035 if k[0] is not None else .2)(tr.ray_cast(Vector((x, y, .6)), Vector((0, 0, -1)), .8)) for x, y in q]; p = np.c_[q, z]; T.add(ribbon(p, 1., [0, 0, 1], T.torso_w(p), '#d8d3c6', thick=.0015, taper=wd, layer='linen', gloss=.1, name='sign'))
+    dab([(0, cy - .085), (0, cy - .05), (0, cy), (0, cy + .025)], [.05, .088, .100, .092]); [dab([(x, cy + .015), (x * 1.15, cy + .055), (x * 1.3, cy + .055 + l * .6), (x * 1.38, cy + .055 + l)], [.020, .021, .019, .008]) for x, l in ((-.036, .055), (-.012, .078), (.013, .074), (.037, .050))]; dab([(.040, cy - .045), (.070, cy - .020), (.092, cy + .012), (.098, cy + .034)], [.022, .024, .021, .009])
+    T.add(T.pauldron(iron, None, lames=2, pad=.056, size=1.15, rim=.014, spread=1.7, end=.46, thick=.008, rims=True, gloss=.4)); T.add(T.gauntlet(iron, None, cuff=.034, up=.30, big=1.3, rim=.011, gloss=.4)); T.add(T.belt('#3d3129', h + .11, w=.080, pad=.066, thick=.010, metal=iron, tail=.22, buckle=1.15)); T.add(T.shoe('#3f342b', pad=.014, solid=.028, wide=1.05), T.shaft('#3f342b', top=.10, pad=.020, folds=.005)); [T.add(T.tube_plate('shin', q, q + .07, 'shinL', '#5d4a38', None, .032, 0, nt=1, nu=20, thick=.004, layer='leather', gloss=.2, metal=0., name='strap')) for q in (.22, .45, .68)]
+    # the mask, pressed in a mould; two holes and a line
+    B = T.round('head'); ey = P.J['l-eye'][1]; clay = '#a9583a'; g = grid(B, (-1.02, 1.02), (lambda u: .235 + .02 * np.cos(u * 3), lambda u: .69 - .05 * (u / 1.02) ** 2), 26, 24, lambda u, t, p, q: .020 + .026 * np.exp(-(u / .16) ** 2) * sm(t, .36, .46) * (1 - sm(t, .52, .60)) - .009 * np.exp(-((np.abs(u) - .36) / .16) ** 2 - ((t - .555) / .035) ** 2) + .006 * np.exp(-((t - .625) / .025) ** 2) + .008 * np.exp(-(u / .30) ** 2 - ((t - .30) / .05) ** 2)); T.add(plate(g, only('head'), clay, .007, .010, trim='#8a4630', layer='linen', gloss=.25, metal=0., name='mask'))
+    for s_ in (-1, 1): e = np.linspace(-1, 1, 7); T.add(plate(np.stack([B.at(s_ * .36 + e * .19, .553 + .026 * np.sqrt(np.maximum(0, 1 - e ** 2)) * k - .010 * e * s_, .0215 + .0) for k in (-.8, 1.)]), only('head'), '#0d0b0b', .001, 0, layer='skin', gloss=.1, metal=0., name='hole'))
+    e = np.linspace(-1, 1, 9); T.add(plate(np.stack([B.at(e * .30, .372 + .010 * e ** 2 + .0055 * k, .0275) for k in (-1, 1)]), only('head'), '#1a1210', .001, 0, layer='skin', gloss=.1, metal=0., name='hole'))
+    potlid(T, iron); hood_down(T, '#5d5a54', size=1.35, layer='wool'); shirt(T, '#5d5a54', sleeve=0., low=P.J['neck'][1] - .10, pad=.02, frames=0, tris=400, name='hood') if False else None
+    c, F = grip_at(T); k = dict(layer='steel', gloss=.45, metal=1.); T.add(tube(on(c, F, [[0, 0, -.30], [0, .006, 0], [0, 0, .62]]), [.017, .019, .018], only('handR'), '#5a4231', n=8, up=F[:, 0], layer='wood', gloss=.2)); T.add(tube(on(c, F, [[0, 0, .44], [0, 0, .60]]), .028, only('handR'), iron, n=8, up=F[:, 0], **k))
+    ax = np.array([[.02, .47], [-.02, .57], [-.12, .62], [-.19, .66], [-.215, .53], [-.20, .39], [-.12, .43], [-.03, .46]]); v = np.concatenate([[[x_, y, z] for y, z in ax] for x_ in (-.010, .010)]); v[[3, 4, 5, 11, 12, 13], 0] *= .12; n_ = len(ax); f = [list(range(n_)), [n_ + i for i in range(n_)][::-1]] + [[i, (i + 1) % n_, n_ + (i + 1) % n_, n_ + i][::-1] for i in range(n_)]; b_ = knit(Piece(on(c, F, v), f, np.tile(only('handR'), (len(v), 1)), '#6d6c6b', 'steel', .5, 1., 25, 'axe')); T.add(b_)
+    finish(T, 'A_host', grip='one', hair='#2a2624', skin='#8f8379', eye='#40464c', stubble=.4, years=.4, look=[.45, .30, 1., .96], look2=[1.05, 1., 1., 0], grime=.42, mud=.55, dust=(.26, .24, .22))
 if __name__ == '__main__':
     for n in sys.argv[1:]: CAST[n.replace('_helm', '')](**({'helm': True} if n.endswith('_helm') else {}))

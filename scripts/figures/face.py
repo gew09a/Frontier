@@ -100,7 +100,7 @@ def eye_colours(P, iris, white='#d8cfc6'):
     J = P.J; o = []
     for sd, s in (('l', 1), ('r', -1)):
         i = np.unique([c[0] for f in base().group[f'helper-{sd}-eye'] for c in f]); v = P.v[i]; c = (v.max(0) + v.min(0)) / 2; r = (v.max(0) - v.min(0)).max() / 2 * 1.0; o.append((c, r, s))
-    V, F, C = [], [], []; rings = [0, .10, .165, .19, .33, .43, .50, .56, .75, 1.05, 1.5]; nu = 20; ir = lin(rgb(iris)); wh = lin(rgb(white)); cols = [ir * .02, ir * .02, ir * .03, ir * 1.35, ir * 1.0, ir * .45, ir * .16, wh * .72, wh * .80, wh * .55 * [1, .82, .78], wh * .4 * [1, .7, .65]]
+    V, F, C = [], [], []; rings = [0, .10, .165, .19, .33, .43, .50, .56, .75, 1.05, 1.5]; nu = 14; ir = lin(rgb(iris)); wh = lin(rgb(white)); cols = [ir * .02, ir * .02, ir * .03, ir * 1.35, ir * 1.0, ir * .45, ir * .16, wh * .72, wh * .80, wh * .55 * [1, .82, .78], wh * .4 * [1, .7, .65]]
     for c, r, s in o:
         base_i = len(V); look = unit(np.array([s * .02, -.02, 1.]))
         q = np.c_[unit(np.cross([0, 1, 0], look)), unit(np.cross(look, np.cross([0, 1, 0], look))), look]
