@@ -5,6 +5,6 @@
   ############################################################
 
 [server] listening on http://127.0.0.1:8943 (ws at /ws), dev commands on, saving nothing
-[server] Una joined as mage
+[server] Una joined as warrior
 [server] Una left
 [server] SIGTERM, shutting down
