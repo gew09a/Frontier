@@ -45,7 +45,9 @@ const short = (p: PlayerEntity, cost: number): boolean => { if (p.inv.coins >= c
 function buyGoods(zone: Zone, p: PlayerEntity, shop: OpenShop, id: string, n: number): void {
   const def = GOODS[id]!;
   if (!vendorGood(shop.vendor, id)) return refuse(p, 'That is not for sale here.');
-  const count = Math.min(n, GOOD_STACK - goodsOf(p.inv, id));
+  if (def.kind === 'horse' && p.level < def.minLevel) return refuse(p, `Come back at level ${def.minLevel}. A horse has to look up to somebody.`);
+  if (def.kind === 'horse' && goodsOf(p.inv, id) > 0) return refuse(p, 'You have that one already.');
+  const count = Math.min(n, (def.kind === 'horse' ? 1 : GOOD_STACK) - goodsOf(p.inv, id));
   if (count < 1) return refuse(p, `You cannot carry more than ${GOOD_STACK} of those.`);
   const cost = askedAt(def.price, shop.rate) * count;
   if (short(p, cost)) return;
@@ -80,6 +82,7 @@ function buyBack(p: PlayerEntity, shop: OpenShop, uid: string): void {
 }
 
 function sellGoods(p: PlayerEntity, id: string, n: number): void {
+  if (GOODS[id]!.kind === 'horse') return refuse(p, 'Nobody here buys a friend.');
   const count = Math.min(n, goodsOf(p.inv, id));
   if (count < 1) return;
   p.inv = changePurse(p.inv, GOODS[id]!.worth * count, { [id]: -count });

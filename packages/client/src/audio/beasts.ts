@@ -1,3 +1,4 @@
+import { STEEDS } from '@frontier/shared';
 import type { SoundDef, SoundName } from './bank.ts';
 import * as R from './recipes/beasts.ts';
 
@@ -27,6 +28,7 @@ export const BEAST_VOICES: Readonly<Record<string, Voice>> = {
   bone_archer: bones(), bone_mage: bones({ bark: 'bark_wight' }), revenant: { hit: 'hit_armor', bark: 'bark_revenant', death: 'death_revenant', swing: 'swing_heavy' }, charnel_hulk: dead('bark_hulk', { death: 'death_big', swing: 'swing_huge', pain: 'pain_drowned' }),
   bog_wraith: dead('bark_wight', { death: 'death_shade', pain: 'pain_shade' }), pale_regent: { hit: 'hit_slate', bark: 'bark_regent', death: 'death_regent', swing: 'swing_huge' }, frost_dead: dead('bark_ghoul', { hit: 'hit_slate', swing: 'swing_heavy', pitch: 0.72 }),
   shade: gloam('bark_shade'), gloam_stalker: gloam('bark_stalker', { swing: 'bite', step: 'step_paw' }), lantern_eater: gloam('bark_eater', { swing: 'swing_heavy', death: 'death_big' }), umbral_cultist: { hit: 'hit_flesh', bark: 'bark_cultist', death: 'death_enemy', swing: 'swing_light' }, hollow_choir: gloam('bark_choir', { death: 'death_choir', pain: 'pain_choir' }), eclipse_horror: gloam('bark_eclipse', { death: 'death_eclipse', swing: 'swing_huge' }),
+  ...Object.fromEntries(STEEDS.map((s, i): [string, Voice] => [s.body, { hit: 'hit_flesh', bark: 'horse_snort', death: 'death_beast', swing: 'swing_light', step: 'step_hoof', pitch: 1.05 - i * 0.08 }])),
   mount_wyvern: scaled({ pitch: 1.08 }), drakeling: scaled({ bark: 'bark_drakeling', swing: 'bite', step: 'step_paw', pitch: 1.1 }), drake: scaled(), drake_crested: scaled({ pitch: 1.08 }), drake_spined: scaled({ pitch: 1.05 }), wyrm: scaled({ hit: 'hit_stone', bark: 'bark_wyrm', death: 'death_wyrm' }), wyrm_horned: scaled({ hit: 'hit_stone', bark: 'bark_wyrm', death: 'death_wyrm', pitch: 0.94 }),
   bone_dragon: { ...bones({ bark: 'bark_wyrm', death: 'death_king', swing: 'dragon_bite', wing: 'wing_skin', pitch: 0.86 }) }, wyrmkin: scaled({ wing: undefined, swing: 'swing_huge', pitch: 1.18 }), wyrmkin_seer: scaled({ wing: undefined, bark: 'bark_drakeling', swing: 'swing_light', pitch: 0.8 }),
   roc: bird('bark_roc', { death: 'death_big', swing: 'dragon_bite' }), carrion_bird: bird('bark_carrion'), marchwing: bird('bark_marchwing', { death: 'death_beast' }), harpy: bird('bark_harpy', { swing: 'swing_light' }), bat_swarm: bird('bark_bats', { death: 'death_bats', wing: undefined, pain: undefined }), moth_giant: bird('bark_moth', { death: 'death_spider', pain: undefined }),

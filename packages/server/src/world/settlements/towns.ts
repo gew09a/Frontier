@@ -1,4 +1,4 @@
-import { hashString, regionAt } from '@frontier/shared';
+import { hashString, isSteed, regionAt } from '@frontier/shared';
 import {
   aThing,
   DAY_MS, advanceWorks, awayFrom, credit, decay, fitBuildings, foundingSites, handsOf, nameFor, neighboursOf, newSettlement, peopleBuild, seatAt, settleAccounts, setStage, stageDef, stageName, surveyCountry,
@@ -103,7 +103,7 @@ export function onExplored(w: Towns): void {
   const day = today(w);
   if (w.trodden.day !== day) w.trodden = { day, by: new Map() };
   for (const p of w.zone.players.values()) {
-    if (p.state === 'dead' || p.mount !== null || !isActive(w.zone, p)) continue;
+    if (p.state === 'dead' || (p.mount !== null && !isSteed(p.mount)) || !isActive(w.zone, p)) continue;
     const id = idOf(p), key = Math.floor(p.move.x / SQUARE_M) * 1000 + Math.floor(p.move.z / SQUARE_M);
     let been = w.trodden.by.get(id);
     if (!been) { w.trodden.by.set(id, new Set([key])); continue; }

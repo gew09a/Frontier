@@ -43,7 +43,7 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
       if (me && e !== me && (ev.x - me.x) ** 2 + (ev.z - me.z) ** 2 > STEPS_ALL_M ** 2) { const t = performance.now(); if (t < nextStep) return; nextStep = t + STEPS_EVERY_MS; }
       spot.x = ev.x; spot.y = ev.y; spot.z = ev.z;
       const heavy = (e.view?.radius ?? 0.5) > 0.8, own = e === me;
-      const name: SoundName = (e.kind === 'enemy' ? stepOf(e.def) : null) ?? (heavy ? 'step_heavy' : hall.wades(ev.x, ev.z) || (state.zone === 'briarvale' && wading(ev)) ? 'step_wet' : `step_${surfaceAt(state.zone, ev.x, ev.z)}`);
+      const name: SoundName = (e.kind === 'enemy' ? stepOf(e.def) : e.mount ? stepOf(e.mount) : null) ?? (heavy ? 'step_heavy' : hall.wades(ev.x, ev.z) || (state.zone === 'briarvale' && wading(ev)) ? 'step_wet' : `step_${surfaceAt(state.zone, ev.x, ev.z)}`);
       mix.play(name, { at: own ? null : spot, gain: (own ? 0.85 : 0.7) * Math.min(1, 0.45 + e.speed / 11), rate: own ? 1 : 0.96 });
     }),
     bus.on('local:wingbeat', (ev) => {

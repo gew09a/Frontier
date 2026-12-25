@@ -1,5 +1,6 @@
 import { AURAS, GCD_MS, INPUT_RATE, SLIDE_CAST_MS, SPELL_QUEUE_MS, empowering, hasted, needsAgreement, resolveAbility, type Ability, type AbilityDef, type CastFailReason } from '@frontier/shared';
 import { finishWork } from '../../world/interact.ts';
+import { getOff } from '../../world/riding.ts';
 import type { CastIntent } from '../control.ts';
 import type { PlayerEntity } from '../entities.ts';
 import { forEach } from '../faults.ts';
@@ -30,7 +31,7 @@ const MS_PER_COMMAND = 1000 / INPUT_RATE;
 
 export function handleCast(zone: Zone, p: PlayerEntity, msg: CastIntent, at: number): void {
   if (!resolveAbility(msg.abil, p.build)) return reply(p, msg.req, 'unknown');
-  if (p.mount !== null) return reply(p, msg.req, 'mounted');
+  if (p.mount !== null && !getOff(zone, p)) return reply(p, msg.req, 'mounted');
   advanceCasting(zone, p, at);
   const def = inHand(p, msg.abil, msg.using ?? []);
   if (!def) return reply(p, msg.req, 'changed');
@@ -171,7 +172,7 @@ function startAutoAttack(zone: Zone, p: PlayerEntity, def: Ability, target: numb
 
 /** Begin working on an object: the same cast bar, interrupted by the same things, plus damage. */
 export function startWork(zone: Zone, p: PlayerEntity, def: AbilityDef, objectId: number, at: number): void {
-  if (p.mount !== null) { emitAt(zone, { e: 'castStop', src: p.id, abil: def.id, reason: 'cancelled' }, p.move.x, p.move.z, p.id); return; }
+  if (p.mount !== null && !getOff(zone, p)) { emitAt(zone, { e: 'castStop', src: p.id, abil: def.id, reason: 'cancelled' }, p.move.x, p.move.z, p.id); return; }
   const start = Math.max(at, p.busyUntil), end = start + def.castMs;
   p.casting = { def, target: null, using: objectId, start, end, startSeq: p.control.ackSeq };
   p.cast = { abil: def.id, start: round1(start), end: round1(end), target: objectId, interruptible: true };

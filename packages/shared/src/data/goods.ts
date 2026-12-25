@@ -1,19 +1,22 @@
 import { FIND_SPOILS } from '../finds/beasts.ts';
 import { FIND_GOODS } from '../finds/goods.ts';
 import { BOOKS } from '../realm/books.ts';
+import { RIDE, STEEDS } from '../riding.ts';
 import type { Rng } from '../rng.ts';
 
 /**
  * Everything that is carried by the handful: food, draughts, and what merchants pay a few coins for.
  * Goods stack and take no room in the bag. Money is counted in copper: 100 make a silver, 100 silver a gold.
  */
-export type GoodKind = 'food' | 'potion' | 'junk';
+export type GoodKind = 'food' | 'potion' | 'junk' | /** One of each is enough, and it is never used up. */ 'horse';
 export type GoodEffect =
   /** Over the length of the aura 'eating', as a share of full health. */
   | { t: 'eat'; share: number }
   /** At once, also in a fight. */
   | { t: 'heal'; share: number; flat: number }
-  | { t: 'aura'; aura: string };
+  | { t: 'aura'; aura: string }
+  /** Up on it, or down from it. */
+  | { t: 'ride'; body: string };
 export interface GoodDef {
   id: string;
   name: string;
@@ -44,6 +47,7 @@ const list: GoodDef[] = [
   good('silk', 'Spider Silk', 'junk', 'Tailors ask no questions.', 0, 14), good('venom', 'Venom Sac', 'junk', 'Carry it upright.', 0, 18),
   good('sash', 'Red Sash', 'junk', 'The watch pays by the piece.', 0, 16), good('dice', 'Loaded Dice', 'junk', 'Always sixes.', 0, 20), good('trinket', 'Stolen Brooch', 'junk', 'There is a name on the back.', 0, 38),
   good('bone', 'Old Bone', 'junk', 'Nobody asks whose.', 0, 14), good('coinage', 'Dead King\'s Penny', 'junk', 'The face on it is gone.', 0, 28), good('ashrag', 'Scorched Rag', 'junk', 'It was a banner once.', 0, 10),
+  ...STEEDS.map((h) => good(h.good, h.name, 'horse', h.desc, h.price, 0, { t: 'ride', body: h.body }, RIDE.level)),
   ...BOOKS.flatMap((b) => Object.values(b.goods)), ...FIND_GOODS,
 ];
 export const GOODS: Readonly<Record<string, GoodDef>> = Object.fromEntries(list.map((g) => [g.id, g]));

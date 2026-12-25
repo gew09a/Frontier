@@ -24,7 +24,7 @@ const CONFIRM_MS = 1200;
  */
 export class WorldChannel {
   cast: PredictedCast | null = null;
-  private wanted: { id: number; abil: string; ms: number; until: number } | null = null;
+  private wanted: { id: number; abil: string; ms: number; until: number; use: () => void } | null = null;
   private readonly env: ChannelEnv;
 
   constructor(env: ChannelEnv) { this.env = env; }
@@ -32,9 +32,10 @@ export class WorldChannel {
   /** While this lies ahead, abilities have to wait or queue, exactly as behind a spell. */
   get busyUntil(): number { return this.cast?.end ?? 0; }
 
-  press(id: number, abil: string, ms: number): void {
+  /** `use`: how it is told to the server, where that is not simply using the thing. */
+  press(id: number, abil: string, ms: number, use = (): void => this.env.use(id)): void {
     if (this.cast || !this.env.alive() || !this.env.free()) return;
-    this.wanted = { id, abil, ms, until: this.env.now() + STILL_GRACE_MS };
+    this.wanted = { id, abil, ms, until: this.env.now() + STILL_GRACE_MS, use };
     this.update();
   }
 
@@ -45,7 +46,7 @@ export class WorldChannel {
     if (this.env.movingFor() === 0) {
       this.wanted = null;
       this.cast = { abil: w.abil, start: now, end: now + w.ms, confirmed: false };
-      this.env.use(w.id);
+      w.use();
     } else if (now >= w.until) {
       this.wanted = null;
       this.env.refuse();

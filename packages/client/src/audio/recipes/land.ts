@@ -167,3 +167,15 @@ export const stepBone = (t: Track): void => {
   knock(t, t.vary(0.05, 0.3), 0.3, 1.1);
   t.noise({ dur: 0.05, f: 900, q: 0.8, amp: (x) => 0.35 * perc(0.002, 0.03)(x) });
 };
+/** An iron shoe: a knock with a hollow behind it, and the weight that comes down with it. */
+export const stepHoof = (t: Track): void => {
+  t.tone({ dur: 0.05, f: glide(t.vary(620, 0.08), 430, 0.02), amp: (x) => 0.42 * perc(0.002, 0.018)(x) });
+  t.tone({ dur: 0.09, f: glide(t.vary(118, 0.1), 62, 0.04), amp: (x) => 0.85 * perc(0.003, 0.045)(x) });
+  t.noise({ dur: 0.06, f: t.vary(1500, 0.15), q: 0.8, amp: (x) => 0.3 * bell(0.06, 0.2, 1.2)(x) });
+};
+/** Through the nose, with loose lips. Said to mean contentment. */
+export const horseSnort = (t: Track): void => {
+  const d = 0.62; let p = 0;
+  t.noise({ dur: d, f: (x) => 780 - 380 * (x / d), q: 1.1, amp: (x) => { p += (31 - 15 * (x / d)) / 44100; return 0.8 * bell(d, 0.16, 0.8)(x) * (0.45 + 0.55 * Math.abs(Math.sin(p * Math.PI))); } });
+  t.tone({ dur: 0.3, f: glide(t.vary(96, 0.08), 70, 0.25), amp: (x) => 0.35 * bell(0.3, 0.2, 1)(x) });
+};
