@@ -5,7 +5,7 @@ import type { GoalDraft, TaleDraft } from '../../../draft.ts';
 const within = (enemy: string, label: string): GoalDraft => kill(enemy, 1, label, 'silk_water', { inside: 'silkfall' });
 export const SILK: Readonly<Record<string, TaleDraft>> = {
   eleven_short: {
-    level: 16, name: 'Eleven Stools', giver: 'mab', ender: 'cade', after: ['notice'], weight: 0.5,
+    level: 17, name: 'Eleven Stools', giver: 'mab', ender: 'cade', after: ['notice'], minLevel: 16, weight: 0.5,
     text: 'Eleven gone, up by the lake, and every one had hurt himself first.\n\nThere\'s one came back. Cade. He\'s in a tent on the lake road. He won\'t talk to me, and everybody talks to me.',
     calls: 'He could drink six! Now he asks for hot water!',
     wait: 'He was a woodcutter. He could drink six. Now he asks for hot water.',
