@@ -1,15 +1,65 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/feel.test.ts (4 tests) 25477ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 24746ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 24973ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 25263ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 25474ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  04:11:17
-   Duration  28.57s (tests 89%, transform 9%, import 2%)
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 276 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 7702ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 2211ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 2668ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 1369ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 28ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2209ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1006ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1060ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 158ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 16ms
+ ✓ packages/shared/test/dungeons.test.ts (11 tests) 2119ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1416ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 12ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 17122ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 9974ms
+     ✓ whoever has to appear where a house stands appears in the street before it 5784ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 493ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 18689ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1462ms
+     ✓ holds its rules whatever the land is like (stage 4) 2629ms
+     ✓ holds its rules whatever the land is like (stage 5) 5633ms
+     ✓ holds its rules whatever the land is like (stage 6) 6868ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1892ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 60ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 58 ns, height 146 ns, water 305 ns, one movement step 8.0 us, planting a cell 2.1 ms (worst 268.2), wild cell 0.34 ms
+
+ ✓ packages/server/test/realGround.test.ts (2 tests) 12855ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1906ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 9547ms
+ ✓ packages/client/test/hall-env.test.ts (3 tests) 2342ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 588ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1688ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 94ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 13713ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 12762ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 606ms
+   ✓ telegraph geometry (3)
+     ✓ covers every enemy telegraph with its ground patch 446ms
+ ✓ packages/client/test/party.test.ts (4 tests) 20ms
+
+ Test Files  16 passed (16)
+      Tests  173 passed (173)
+   Start at  04:10:13
+   Duration  94.82s (tests 84%, import 11%, transform 5%)
 
