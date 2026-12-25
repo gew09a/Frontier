@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { brookAt, FOOTPRINTS, KEEP, TOWN, VALE_BOUNDS as B, VALE_CELL, VALE_FIELD, VALE_ROADS, VALE_STRUCTURES, WATER_Y, lakeAt, plotAt, reachOf, roomOf, townDistance, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, type ScatterKind, type StructureKind, type ValeGround } from '@frontier/shared';
+import { brookAt, FOOTPRINTS, KEEP, TOWN, VALE_BOUNDS as B, VALE_CELL, VALE_FIELD, VALE_ROADS, VALE_STRUCTURES, WATER_Y, lakeAt, plotAt, reachOf, roomOf, townDistance, valeGround, valeHeight, valeRoadDistance, scatterSteps, valeScatter, valeSlope, type ScatterKind, type StructureKind, type ValeGround } from '@frontier/shared';
 import { tone as hex } from '../../materials/index.ts';
 import { PAINTED } from '../../materials/look.ts';
 import type { Steps } from '../../../steps.ts';
@@ -83,7 +83,9 @@ const CRAG = /* glsl */`
 
 /** Everything in tables. The first thing built, and the only part that asks valeGround(). */
 export function* landSteps(): Steps<ValeCover> {
+  for (const job = VALE_FIELD.bake(); !job.next().done;) yield 0.04;
   const { data } = VALE_FIELD.grid();
+  for (const job = scatterSteps(); !job.next().done;) yield 0.1;
   yield 0.12;
   const share = new Float32Array(COLS * ROWS * N);
   for (let r = 0; r < ROWS; r++) {

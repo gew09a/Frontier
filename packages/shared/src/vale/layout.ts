@@ -59,7 +59,12 @@ let scattered: ScatterProp[] | null = null;
 /** Trees at most. */
 const MOST = 3400;
 export function valeScatter(): readonly ScatterProp[] {
-  if (scattered) return scattered;
+  if (!scattered) for (const job = scatterSteps(); !job.next().done;);
+  return scattered!;
+}
+/** The same in small pieces: ninety thousand throws take a second and more, and the browser throws them while somebody is typing his password. */
+export function* scatterSteps(): Generator<void, void, void> {
+  if (scattered) return;
   const r = mulberry32(77031), out: ScatterProp[] = [], b = VALE_BOUNDS, CELL = 7;
   const near = new Map<number, ScatterProp[]>(), key = (x: number, z: number) => Math.floor((x + 400) / CELL) * 1000 + Math.floor((z + 400) / CELL);
   // Old trees keep their distance from each other; young ones stand wherever two bodies still pass between.
@@ -67,7 +72,9 @@ export function valeScatter(): readonly ScatterProp[] {
   // What somebody planted stood there before the wind had its turn: Dilys Cobb's rows, and the Old Oak, which planted itself.
   for (const [i, p] of VALE_PLANTED.entries()) { const base = girth(p.kind); out.push({ kind: p.kind, x: p.x, z: p.z, r: base.r * p.s, h: base.h * p.s, s: p.s, yaw: i * 1.3, seed: 7000 + i }); }
   const solid = VALE_STRUCTURES.map((s) => { const f = FOOTPRINTS[s.kind], q = reachOf(s.kind); return { x: s.x, z: s.z, r: Math.max(((q[1] - q[0]) * 0.45), (q[3] - q[2]) * 0.45, f.k === 'circle' ? f.r : f.k === 'none' ? (s.kind === 'field' ? 5.5 : s.kind === 'dock' ? 5 : 2) : Math.hypot(f.hx, f.hz)) * s.s + (HOMELY.has(s.kind) ? 3.6 : 0) }; });
+  const stands = (x: number, z: number, room: number): boolean => { for (const s of solid) { const q = s.r + room, dx = s.x - x, dz = s.z - z; if (dx < q && dx > -q && dz < q && dz > -q && Math.hypot(dx, dz) < q) return true; } return false; };
   for (let i = 0; i < 90_000 && out.length < MOST; i++) {
+    if (i % 600 === 599) yield;
     // Every throw takes the same number of dice, whether something grows there or not: who moves a house changes what grows round it and nothing else.
     const x = b.minX + 3 + r() * (b.maxX - b.minX - 6), z = b.minZ + 3 + r() * (b.maxZ - b.minZ - 6), roll = r(), size = r(), yaw = r() * Math.PI * 2, seed = Math.floor(r() * 1e9);
     let pick = r();
@@ -88,7 +95,7 @@ export function valeScatter(): readonly ScatterProp[] {
     if (z < -284 && Math.abs(x + 36) < 78 && !LOW.has(kind) && kind !== 'snag' && kind !== 'deadtree') continue;
     // Nor does anything whose branches begin at a rider's height hang over a road: the lens would sit in it.
     if (way < 6.5 && HANGING.has(kind)) continue;
-    if (crowded(x, z, YOUNG.has(kind), 6.2 + 6.4 * hall) || VALE_OPEN.some((c) => Math.hypot(c.x - x, c.z - z) < c.r) || solid.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + girth(kind).r + 1.2) || steep > (LOW.has(kind) ? 0.62 : 1)) continue;
+    if (crowded(x, z, YOUNG.has(kind), 6.2 + 6.4 * hall) || VALE_OPEN.some((c) => Math.hypot(c.x - x, c.z - z) < c.r) || stands(x, z, girth(kind).r + 1.2) || steep > (LOW.has(kind) ? 0.62 : 1)) continue;
     const s = kind === 'tor' || kind === 'log' || kind === 'stump' ? 0.55 + size * 0.4 : YOUNG.has(kind) ? 0.8 + size * 0.5 : 0.92 + size * 0.36, base = girth(kind);
     const p: ScatterProp = { kind, x, z, r: base.r * s, h: base.h * s, s, yaw, seed };
     if (!clearOf(kind, s, way)) continue;
@@ -97,7 +104,12 @@ export function valeScatter(): readonly ScatterProp[] {
   }
   // Whose crown would grow through a roof or a tower does not stand there.
   const high = VALE_STRUCTURES.flatMap((s) => { const f = FOOTPRINTS[s.kind], q = reachOf(s.kind); return (f.k === 'none' ? 0 : f.h * (f.k === 'circle' ? s.s : 1)) < 4 || /cliff|cut_face|(?<!castle_|stone_)wall|fence/.test(s.kind) ? [] : [{ x: s.x, z: s.z, r: Math.min(q[1] - q[0], q[3] - q[2]) * 0.5 * s.s + 1.8 }]; });
-  return scattered = openViews(out.filter((p, i) => i < VALE_PLANTED.length || !high.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < s.r + (CROWN[p.kind]?.[0] ?? 0) * p.h * 1.35)), VALE_PLANTED.length);
+  yield;
+  const clear = out.filter((p, i) => i < VALE_PLANTED.length || !high.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < s.r + (CROWN[p.kind]?.[0] ?? 0) * p.h * 1.35));
+  yield;
+  const open = openViews(clear, VALE_PLANTED.length);
+  // Somebody may have been in a hurry and done all of it in the meantime: the trees are the same, but there is one list of them.
+  scattered ??= open;
 }
 
 /**
