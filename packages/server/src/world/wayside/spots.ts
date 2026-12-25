@@ -1,4 +1,4 @@
-import { AOI_ENTER, AREAS, ENEMIES, VALE_ROADS, contRoads, lakeAt, regionAt, regionOf, PLACES, placeAt, planOf, valeSlope, contSlope, type WaysideDef, type WaysideLand } from '@frontier/shared';
+import { AOI_ENTER, AREAS, ENEMIES, VALE_ROADS, contRoads, lakeAt, regionAt, regionOf, PLACES, placeAt, planOf, valeRoadDistance, valeSlope, contSlope, type WaysideDef, type WaysideLand } from '@frontier/shared';
 import { isClear } from '../../sim/ai/steering.ts';
 import { isAloft, type Entity, type PlayerEntity } from '../../sim/entities.ts';
 import type { Zone } from '../../sim/zone.ts';
@@ -13,8 +13,8 @@ export interface Spot extends Way { x: number; z: number; yaw: number; land: Way
 const NEAR_M = AOI_ENTER + 4, FAR_M = 104, /** Between any two of them. */ APART_M = 150, /** From gates and safe ground. */ GATE_M = 26, /** From anybody one talks to. */ PERSON_M = 34, /** From whoever lives there anyway. */ CAMP_M = 17;
 const CELL = 64, key = (x: number, z: number): number => (Math.floor(x / CELL) + 4096) * 8192 + Math.floor(z / CELL) + 4096;
 type Road = readonly { x: number; z: number }[];
-/** So far from the edge of a road things happen, and those who walk along it. */
-const ASIDE_M = 5, BESIDE_M = 2.2;
+/** So far from the edge of a road things happen, the first of these where there is room; and those who walk along it. A hedge or a ditch beside it, and it is the other side, or behind the hedge. */
+const ASIDES_M = [5, 4, 6.5, 8.5], BESIDE_M = 2.2;
 interface Step { road: Road; i: number; half: number }
 const maps = new WeakMap<object, Map<number, Step[]>>();
 /** Every step of every road, by squares: worked out when somebody first wants to know. */
@@ -49,12 +49,12 @@ export const foesAt = (def: WaysideDef, land: WaysideLand, level: number): reado
 };
 
 /** The six who come up to somebody by the road have it to themselves (vale/pieces/meetings.ts), and so has whatever somebody is sent to pick up. */
-const MEETING_M = 48, THING_M = 16;
+const MEETING_M = 42, THING_M = 14;
 export const taken = (zone: Zone, x: number, z: number): boolean => !!zone.vale && MEETINGS.some((m) => (m.at.x - x) ** 2 + (m.at.z - z) ** 2 < MEETING_M ** 2);
 /** How far the nearest player is. */
 export const nearest = (zone: Zone, x: number, z: number): number => { let d = Infinity; for (const p of zone.players.values()) d = Math.min(d, Math.hypot(p.move.x - x, p.move.z - z)); return d; };
 /** Nobody quarrels over a post, or buries a hen, where something looks on from the grass. */
-const QUIET_M = 25;
+const QUIET_M = 21;
 export const quietAt = (zone: Zone, x: number, z: number): boolean => !zone.grid.query(x, z, QUIET_M, about).some((o) => o.kind === 'enemy' && o.state !== 'dead' && Math.hypot(o.move.x - x, o.move.z - z) < QUIET_M);
 
 /** May something begin here? `others`: the middles of what is going on already. */
@@ -72,6 +72,8 @@ export function fits(zone: Zone, x: number, z: number, others: readonly { x: num
   return true;
 }
 
+/** Nobody lies in wait in the middle of another road. */
+export const offRoad = (zone: Zone, x: number, z: number): boolean => !zone.vale || valeRoadDistance(x, z) > 1.2;
 /** Can one go straight from here to there: no wall, no water, no bank too steep for paws? */
 export function openWay(zone: Zone, ax: number, az: number, bx: number, bz: number): boolean {
   const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 1.5)); let was = zone.collision.height(ax, az);
@@ -107,18 +109,18 @@ export function spotOn(zone: Zone, road: Road, i: number, want: 1 | -1, half = 2
   if (!to || !land) return null;
   const open = (x: number, z: number): boolean => isClear(zone.collision, x, z, 0.8) && (zone.collision.water?.(x, z)?.depth ?? 0) < 0.3 && !(zone.vale && lakeAt(x, z) < 1.05);
   // Beside the road and not on it: whoever travels goes past, and stops if he wants to.
-  for (const s of [hand, -hand]) {
-    const aside = s * (half + ASIDE_M), p = beside(road, i, aside), y = zone.collision.height(o.x, o.z);
+  for (const m of ASIDES_M) for (const s of [hand, -hand]) {
+    const aside = s * (half + m), p = beside(road, i, aside), y = zone.collision.height(o.x, o.z);
     if (!isClear(zone.collision, p.x, p.z, 2) || Math.abs(zone.collision.height(p.x, p.z) - y) > 2.2 || [-3, 3].some((m) => { const d = along(road, i); return !open(p.x + d.x * m, p.z + d.z * m); })) continue;
     return { points: road, i, dir, half, aside, open, x: p.x, z: p.z, yaw: Math.atan2(to.x - o.x, to.z - o.z), land, level: levelAt(zone, o.x, o.z) };
   }
   return null;
 }
 /** The road nearest to here, for whoever wants something to happen right now. */
-export function nearestSpot(zone: Zone, x: number, z: number, away: number): Spot | null {
+export function nearestSpot(zone: Zone, x: number, z: number, away: number, good: (s: Spot) => boolean = () => true): Spot | null {
   const all: { q: Step; d: number }[] = [];
   for (const list of roadsOf(zone).values()) for (const q of list) { const o = q.road[q.i]!, d = Math.abs(Math.hypot(o.x - x, o.z - z) - away); if (d < 60) all.push({ q, d }); }
-  for (const { q } of all.sort((m, n) => m.d - n.d)) { const s = spotOn(zone, q.road, q.i, 1, q.half); if (s) return s; }
+  for (const { q } of all.sort((m, n) => m.d - n.d)) { const s = spotOn(zone, q.road, q.i, 1, q.half); if (s && good(s)) return s; }
   return null;
 }
 /** The next `metres` along the road from there, a point every few steps: beside it, and where there is no room for that, along its edge. */

@@ -128,7 +128,8 @@ function clear(zone: Zone, h: Happening): void {
 export function tryWayside(zone: Zone, p: PlayerEntity, name?: string): string | null {
   const def = name ? waysideNamed(name) : undefined;
   if (!def) return null;
-  const spot = nearestSpot(zone, p.move.x, p.move.z, 22), h = spot && startWayside(zone, def, spot);
+  // Where it belongs, if that is near; and if somebody wants to see it here, then here.
+  const right = nearestSpot(zone, p.move.x, p.move.z, 22, (s) => foesAt(def, s.land, s.level) !== null), any = right ? null : nearestSpot(zone, p.move.x, p.move.z, 22), most = any && def.foes[any.land]?.at(-1)?.upto, spot = right ?? (any && most ? { ...any, level: Math.max(def.from?.[any.land] ?? 0, Math.min(any.level, most)) } : null), h = spot && startWayside(zone, def, spot);
   if (!spot || !h) return 'Not here: there is no road near, or nobody of that kind lives there.';
   // Near enough to see it, on the road behind it.
   if (Math.hypot(spot.x - p.move.x, spot.z - p.move.z) > 30) { const back = ahead({ ...spot, dir: spot.dir === 1 ? -1 : 1 }, 14).at(-1)!; teleportPlayer(zone, p, back.x, back.z); }

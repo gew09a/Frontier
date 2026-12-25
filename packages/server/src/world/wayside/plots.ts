@@ -5,7 +5,7 @@ import { openAir } from '../../sim/openAir.ts';
 import { addEntity, emitAt, type Zone } from '../../sim/zone.ts';
 import { watch } from '../townsfolk.ts';
 import { stepTo } from '../vale/pieces.ts';
-import { ahead, levelFor, nearest, openWay, type Spot } from './spots.ts';
+import { ahead, levelFor, nearest, offRoad, openWay, type Spot } from './spots.ts';
 
 /** What the plots of the wayside do (shared/data/wayside.ts). Who they are, what they say and what it is worth is none of their business. */
 export interface Happening {
@@ -120,7 +120,7 @@ const SIEGE: Plot = {
         const b = h.spot.yaw + s * off, x = h.spot.x + Math.sin(b) * far, z = h.spot.z + Math.cos(b) * far;
         // Not where somebody sees them come out of nothing, if it can be helped.
         if (shy && [...zone.players.values()].some((p) => Math.hypot(p.move.x - x, p.move.z - z) < AOI_ENTER)) continue;
-        if (taken.some((t) => Math.abs(t - b) < 0.12) || !openWay(zone, x, z, h.spot.x + Math.sin(b) * LAST_M, h.spot.z + Math.cos(b) * LAST_M)) continue;
+        if (taken.some((t) => Math.abs(t - b) < 0.12) || !offRoad(zone, x, z) || !openWay(zone, x, z, h.spot.x + Math.sin(b) * LAST_M, h.spot.z + Math.cos(b) * LAST_M)) continue;
         a = b; d = far; break look;
       }
       taken.push(a);

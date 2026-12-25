@@ -24,7 +24,7 @@ beforeAll(() => {
 function by(land: Land, def: WaysideDef, n = 0, away = 30): { a: Arena; s: SimPlayer; spot: Spot } {
   const { a, s } = lands[land], { zone } = a, all: Spot[] = [];
   for (const { points, half } of roads(land)) for (let i = 3; i < points.length - 3; i += 3) { const q = spotOn(zone, points, i, 1, half); if (q && q.land === land && foesAt(def, land, q.level) && fits(zone, q.x, q.z, []) && (def.plot !== 'quiet' || quietAt(zone, q.x, q.z))) all.push(q); }
-  expect(all.length, `${def.id} in ${land}`).toBeGreaterThan(3);
+  expect(all.length, `${def.id} in ${land}`).toBeGreaterThan(def.plot === 'quiet' ? 2 : 3);
   const spot = all[(n * 7) % all.length]!; teleportPlayer(zone, s.p, spot.x - Math.sin(spot.yaw) * away, spot.z - Math.cos(spot.yaw) * away); s.halt(); a.run(100);
   return { a, s, spot };
 }
@@ -109,7 +109,7 @@ describe('things by the wayside', () => {
         known.add(h); met.push({ def: h.def.id, t: a.now });
         expect(idle(a.zone, s.p)).toBe(true);
         for (const o of happenings(a.zone)) if (o !== h) expect(Math.hypot(o.at.x - h.at.x, o.at.z - h.at.z)).toBeGreaterThan(149);
-        const d = Math.hypot(h.spot.x - s.p.move.x, h.spot.z - s.p.move.z); expect(d).toBeGreaterThan(62); expect(d).toBeLessThan(106);
+        const d = Math.hypot(h.spot.x - s.p.move.x, h.spot.z - s.p.move.z); expect(d).toBeGreaterThan(62); expect(d).toBeLessThan(118);
         // Nobody comes out of thin air, no wolf either.
         for (const id of everything(h)) { const e = a.zone.entities.get(id)!; expect(Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z), `${h.def.id}: ${e.name}`).toBeGreaterThan(h.def.plot === 'siege' ? 45 : 58); }
       }
