@@ -127,10 +127,13 @@ function dress(p: Place): Village {
   }
   // ── Nobody shows a lane a bare wall ──
   // Wood under the eaves, a barrel at the corner, what the shop has no room for: whatever people lean against the back of a house where others go by.
-  for (const { c, plot } of stood) {
-    const q = mulberry32(plot.seed + 31), things: readonly StructureKind[] = c.home ? ['log_pile', 'rain_barrel', 'garden_bush', 'planter_box', 'bench'] : ['crates', 'log_pile', 'barrels', 'rain_barrel', 'garden_bush', 'sack_heap'];
+  const walls = [...stood.map(({ c, plot }) => ({ ...c, seed: plot.seed })), ...here.filter((s) => s.kind === 'gable_house').map((s) => ({ s, home: true, yaw: s.yaw, ...halvesOf(s.kind, s.s), seed: hashString(`${Math.round(s.x)} ${Math.round(s.z)}`) }))];
+  for (const c of walls) {
+    const q = mulberry32(c.seed + 31), things: readonly StructureKind[] = c.home ? ['log_pile', 'rain_barrel', 'garden_bush', 'planter_box', 'bench'] : ['crates', 'log_pile', 'barrels', 'rain_barrel', 'garden_bush', 'sack_heap'];
     for (const [w, d, half, turn] of [[0, -c.hz, c.hx, Math.PI], [c.hx, 0, c.hz, Math.PI / 2], [-c.hx, 0, c.hz, -Math.PI / 2]] as const) {
       if (edge(from(c.s, w, d)) > 6.2) continue; const wall = { ...from(c.s, w, d), yaw: c.yaw + turn };
+      // Where it is long, somebody has built a shed against it.
+      const shed = half > 4 ? from(wall, (q() - 0.5) * half, halvesOf('shed').hz + 0.1) : null; if (shed) g.put('shed', shed.x, shed.z, wall.yaw, { seed: Math.floor(q() * 1e6), gap: 0.01 });
       for (let u = -half + 0.7 + q() * 0.5, i = Math.floor(q() * 9); u < half - 0.5; i++) { const kind = things[i % things.length]!, h = halvesOf(kind, 1), at = from(wall, u + h.hx, h.hz + 0.07); u += h.hx * 2 + (g.put(kind, at.x, at.z, wall.yaw, { seed: Math.floor(q() * 1e6), gap: 0.01 }) ? 0.35 + q() * 1.9 : 0.4); }
     }
   }
@@ -171,6 +174,8 @@ let made: readonly Village[] | null = null;
 export const valeVillages = (): readonly Village[] => (made ??= PLACES.map(dress));
 /** Everything small that has grown round the houses. */
 export const valeSmall = (): readonly Placed[] => valeVillages().flatMap((v) => v.town.small);
+/** The lanes and paths between the houses, which are no roads of the land: for whoever paints the ground. */
+export const valeLanes = (): readonly { readonly points: readonly Pt[]; readonly half: number }[] => PLACES.flatMap((p) => (p.ways ?? []).map(([, half, ...pts]) => ({ points: lineOf(pts), half })));
 /** Laid by hand once, and in the way of somebody's yard now. */
 export const hasYielded = (s: Structure): boolean => valeVillages().some((v) => v.gone.includes(s));
 
