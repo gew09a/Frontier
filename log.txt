@@ -1,12 +1,32 @@
-st1-p {"calls":83,"triangles":2186554,"programs":38,"geometries":69,"createMs":4384,"updateMs":0.208}
-st2-p {"calls":65,"triangles":1208232,"createMs":4384,"updateMs":0.292}
-st3-p {"calls":60,"triangles":1399526,"createMs":4384,"updateMs":0.192}
-st4-p {"calls":63,"triangles":1409370,"createMs":4384,"updateMs":0.188}
-st5-p {"calls":62,"triangles":1296068,"createMs":4384,"updateMs":0.193}
-st6-p {"calls":50,"triangles":1113184,"createMs":4384,"updateMs":0.187}
-wide1-p {"calls":81,"triangles":2038015,"createMs":4384,"updateMs":0.187}
-wide2-p {"calls":75,"triangles":2011018,"createMs":4384,"updateMs":0.182}
-farm1-p {"calls":46,"triangles":1227049,"createMs":4384,"updateMs":0.14}
-band-p {"calls":46,"triangles":1229531,"createMs":4384,"updateMs":0.118}
-dusk-p {"calls":65,"triangles":1210602,"createMs":4384,"updateMs":0.17}
-wood1-p {"calls":44,"triangles":1300239,"createMs":4384,"updateMs":0.115}
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 8 tests using 1 worker
+
+(node:3255) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m3-accounts.spec.ts:57:3 › M3 accounts and characters › register, create, play, leave, log in again: it is all still there @smoke (38.4s)
+  ✓  2 tests/e2e/m3-accounts.spec.ts:116:3 › M3 accounts and characters › mistakes are answered next to the field they are in (12.8s)
+  ✓  3 tests/e2e/m3-accounts.spec.ts:146:3 › M3 accounts and characters › caps lock is pointed out (2.1s)
+  ✓  4 tests/e2e/m3-accounts.spec.ts:155:3 › M3 accounts and characters › a reload keeps the login; a second window takes the character over (31.5s)
+  ✓  5 tests/e2e/m3-accounts.spec.ts:176:3 › M3 accounts and characters › the server crashes in the middle of play: the same character comes back @smoke (25.9s)
+  ✓  6 tests/e2e/m3-accounts.spec.ts:190:3 › M3 accounts and characters › no server: says so, keeps trying, carries on by itself (24.6s)
+  ✓  7 tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form (3.2s)
+  ✓  8 tests/e2e/m3-accounts.spec.ts:214:3 › M3 accounts and characters › delete asks for the name, and only then deletes (14.6s)
+
+  8 passed (3.1m)
