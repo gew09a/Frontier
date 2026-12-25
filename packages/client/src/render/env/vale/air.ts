@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { AREAS, LAKE, VALE_BOUNDS as B, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeHeight, type Rng, type StructureKind } from '@frontier/shared';
 import { PAINTED, worldUniforms } from '../../materials/index.ts';
 import { HOST_LIT } from '../kit/host/lit.ts';
-import { SUN_DIR } from '../lights.ts';
+import { sunNow } from '../lights.ts';
 import { hours } from './mood.ts';
 import { SHARE, SHARES, type ValeCover } from './land.ts';
 
@@ -239,7 +239,7 @@ export function createAir(cover: ValeCover, rnd: Rng): Air {
   const lamps = new THREE.Points(lg, new THREE.ShaderMaterial({ name: 'vale-lamps', vertexShader: LAMP_VERT, fragmentShader: LAMP_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: worldUniforms.uTime, uLamps: lampU, uFar: farU } }));
 
   const beam = { value: new THREE.Color('#ffe9a8') }, beamU = { value: 1 };
-  const beams = new THREE.Mesh(sunbeams(cover), new THREE.ShaderMaterial({ name: 'vale-beams', vertexShader: SHAFT_VERT, fragmentShader: SHAFT_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: worldUniforms.uTime, uBeams: beamU, uSunDir: { value: SUN_DIR }, uTint: beam } }));
+  const beams = new THREE.Mesh(sunbeams(cover), new THREE.ShaderMaterial({ name: 'vale-beams', vertexShader: SHAFT_VERT, fragmentShader: SHAFT_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: worldUniforms.uTime, uBeams: beamU, uSunDir: { value: sunNow }, uTint: beam } }));
 
   for (const [i, m] of [mist, lamps, motes, beams].entries()) { m.frustumCulled = false; m.renderOrder = 9 + i; m.matrixAutoUpdate = false; object.add(m); }
   mist.renderOrder = 8;

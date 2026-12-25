@@ -7,7 +7,7 @@ import { lightUniforms } from './light.ts';
 import { clouded, createMoodMix, type MoodMix } from './moods.ts';
 import { noWeather, weatherOver } from '../showers.ts';
 import { createContinentSky } from './sky.ts';
-import { shadowField, WIDE_M, WIDE_SIZE } from '../lights.ts';
+import { shadowField, sunNow, WIDE_M, WIDE_SIZE } from '../lights.ts';
 import { smoothstep } from '../noise.ts';
 
 /**
@@ -51,17 +51,18 @@ export function createAtmosphere(inside: () => boolean = () => false): Atmospher
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; sun.shadow.radius = 1.6; sun.shadow.intensity = 0.78;
   object.add(sky.mesh, sun, sun.target, hemi);
   const mood: EnvironmentView['mood'] = { sky: new THREE.Color(), fog: new THREE.Color(), fogNear: 60, fogFar: 2000, exposure: 1, viewFar: 14_000, viewNear: 0.2 };
-  const right = new THREE.Vector3(), up = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), haze = new THREE.Color(), c = new THREE.Color(), home = { half: HALF, size: SHADOW };
+  const right = new THREE.Vector3(), up = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), haze = new THREE.Color(), c = new THREE.Color(), home = { half: HALF, size: SHADOW, high: 95 };
   let flash = 0, nextFlash = 6, seed = 1, base = -1e9, drift = 0;
   const dice = (): number => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
   /** Whole texels of the shadow map, or its edges crawl as the player walks. */
   const follow = (f: THREE.Vector3): void => {
     const d = hour.light, texel = (home.half * 2) / home.size;
+    sunNow.copy(d);
     right.crossVectors(UP, d).normalize(); up.crossVectors(d, right);
     const a = Math.round(f.dot(right) / texel) * texel, b = Math.round(f.dot(up) / texel) * texel, w = f.dot(d);
     sun.target.position.set(0, 0, 0).addScaledVector(right, a).addScaledVector(up, b).addScaledVector(d, w);
-    sun.position.copy(sun.target.position).addScaledVector(d, 95);
+    sun.position.copy(sun.target.position).addScaledVector(d, home.high);
   };
 
   return {
@@ -126,7 +127,7 @@ export function createAtmosphere(inside: () => boolean = () => false): Atmospher
       mood.fog.copy(haze); mood.sky.copy(haze);
       const total = (m.sight + m.mist * 0.8) * thick; mood.fogNear = 0.05 / total; mood.fogFar = 2.1 / total;
     },
-    shadows(wide) { home.half = wide ? WIDE_M : HALF; home.size = wide ? WIDE_SIZE : SHADOW; shadowField(sun, home.half, home.size); },
+    shadows(wide) { home.half = wide ? WIDE_M : HALF; home.size = wide ? WIDE_SIZE : SHADOW; home.high = wide ? 170 : 95; shadowField(sun, home.half, home.size, home.high, wide ? 130 : 95); },
     dispose() { noWeather(); sky.dispose(); sun.shadow.map?.dispose(); sun.dispose(); hemi.dispose(); object.removeFromParent(); },
   };
 }

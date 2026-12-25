@@ -103,7 +103,7 @@ export async function popsScene({ q, scene, camera, renderer }: EnvModeContext):
       camera.fov = 58; camera.near = env.mood.viewNear ?? 0.1; camera.far = env.mood.viewFar ?? 900; camera.updateProjectionMatrix();
       env.setDetail?.(level); env.sun.castShadow = level > 0; place(0); probe.after = null;
       const c = env as ContinentEnvironment; if (land === 'continent') { await runSteps(c.settle(focus, camera.position), () => 60, () => {}); while (c.portraits.waiting) c.portraits.paint(renderer); }
-      for (let i = 0; i < 40; i++) env.update(0.1, T, focus, camera);
+      for (let i = 0; i < 160; i++) env.update(0.1, T, focus, camera);
       air(); draw(old); first(); return path.length;
     },
     /** One step further, and what snapped on it; then once round on the spot; null: there. */

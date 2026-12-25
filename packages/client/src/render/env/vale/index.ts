@@ -10,7 +10,9 @@ import { kitSteps, worldBatchSteps, type Item } from '../frontier/batch.ts';
 import { groundMeshSteps } from '../frontier/groundMesh.ts';
 import { createPuffs } from '../frontier/puffs.ts';
 import { ASIDE, BASE_ASIDE, KIT, OPENED as OPEN, structureScale, type KitId } from '../kit/structures.ts';
+import { dayClock, hourAt, newHour } from '../continent/day.ts';
 import { createLightRig, WIDE_M, WIDE_SIZE } from '../lights.ts';
+import { FAR_END_M, farUniforms } from '../../materials/sunShade.ts';
 import { createFader } from '../kit/fade.ts';
 import { footOf, leaning, lieOf } from '../lie.ts';
 import { dist } from '../noise.ts';
@@ -123,6 +125,8 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   // Leaves are thin: under the trees it is dim, not dark.
   lights.sun.shadow.intensity = 0.7;
   sky.scale.setScalar(3.5);
+  // The sun one sees goes under the hills; the one that gives light stays high enough for shadows.
+  const hour = newHour(), seen = (sky.material as THREE.ShaderMaterial).uniforms.uSun!.value = new THREE.Vector3();
   const sunk = createSunk(), over = [sky, air.object, puffs.mesh];
   object.add(terrain.object, ways.object, foliage.object, water.object, hills.object, batch.mesh, life.mesh, puffs.mesh, air.object, rain.mesh, sky, lights.group, sunk.object);
 
@@ -166,6 +170,8 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     update(dt, timeSec, focus, camera) {
       const { x, z } = focus;
       begun = true; if (sliding.size) { slid = Math.min(1, slid + dt / SLIDES_S); slide(); }
+      // Painted shade stands in for the real one where that ends.
+      if (step > 1) DIM.value.y = farUniforms.uFarOf.value.y > 0 ? FAR_END_M * 0.9 : 48;
       lookFrom(camera?.position ?? focus, dt); probe.after?.('things');
       // Whoever goes in takes the roof off for himself: the house gives way to its room, and comes back behind him.
       if (home !== null && !onFloor(home.s, home.room, x, z, 0.25)) { fader.back(home.shell); home = null; noRoof(); }
@@ -201,9 +207,10 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       (puffs.mesh.material as THREE.MeshLambertMaterial).color.setScalar(1 - 0.62 * hours.night);
       life.update(dt, timeSec, x, z); probe.after?.('animals');
       sky.position.set(x, 0, z);
-      lights.follow(focus);
+      hourAt(dayClock.now(), hour); seen.copy(hour.sun.y < -0.03 ? hour.moon : hour.sun); lights.follow(focus, hour.light);
       const w = weatherOver(dt, 'briarvale', home !== null || below !== 0);
       weather.update(dt, x, z, w);
+      lights.sun.intensity *= hour.whole; lights.hemi.intensity *= 1.12 - 0.12 * hour.whole;
       worldUniforms.uWind.value.z *= 1 + 0.5 * w.fall;
       // Down in the mine nothing falls but dust.
       eye.copy(camera ? camera.position : focus);

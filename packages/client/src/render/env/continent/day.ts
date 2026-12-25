@@ -22,8 +22,10 @@ export interface Hour {
   day: number; glow: number; strength: number;
   /** 0..1: the golden quarter of an hour before dusk, and a shorter one after dawn. The same minutes as in Briarvale (vale/mood.ts). */
   gold: number;
+  /** 0 for the moment in which the light changes from the sun to the moon and back, else 1: nobody is to see every shadow jump to the other side. */
+  whole: number;
 }
-export const newHour = (): Hour => ({ sun: new THREE.Vector3(), moon: new THREE.Vector3(), light: new THREE.Vector3(), day: 1, glow: 0, strength: 1, gold: 0 });
+export const newHour = (): Hour => ({ sun: new THREE.Vector3(), moon: new THREE.Vector3(), light: new THREE.Vector3(), day: 1, glow: 0, strength: 1, gold: 0, whole: 1 });
 
 /** Share of the day the sun is up. */
 const UP = 0.68;
@@ -43,6 +45,7 @@ export function hourAt(t: number, out: Hour): Hour {
   out.gold = Math.max(Math.exp(-(((t - 0.785) / 0.055) ** 2)), 0.75 * Math.exp(-(((t - 0.22) / 0.045) ** 2)));
   const moonlit = h < -0.03, from = moonlit ? out.moon : out.sun;
   // Between sunset and moonrise there is a moment without either: that is when the light changes sides.
+  out.whole = smoothstep(0, 0.06, Math.abs(h + 0.03));
   out.strength = moonlit ? smoothstep(-0.03, -0.16, h) * 0.58 : smoothstep(-0.03, 0.16, h);
   const q = Math.round(Math.atan2(from.x, from.z) / STEP) * STEP, e = Math.round(Math.max(0.34, Math.asin(from.y)) / STEP) * STEP;
   out.light.set(Math.sin(q) * Math.cos(e), Math.sin(e), Math.cos(q) * Math.cos(e));

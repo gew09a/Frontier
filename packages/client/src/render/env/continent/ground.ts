@@ -252,7 +252,7 @@ const FRAG = /* glsl */`
   // Under trees less of the sky gets through. Beyond the player's surroundings this is all the shadow there is.
   if ( dist < uUnderEnd ) {
     vec2 sq = floor( wp / ${NEAR_M.toFixed(1)} );
-    col *= 1.0 - 0.56 * texture( uUnder, vec3( wp / ${NEAR_M.toFixed(1)} - sq, mod( sq.x, 8.0 ) + 8.0 * mod( sq.y, 8.0 ) ) ).r * smoothstep( 8.0, 60.0, dist ) * ( 1.0 - smoothstep( uUnderEnd * 0.75, uUnderEnd, dist ) );
+    col *= 1.0 - 0.56 * texture( uUnder, vec3( wp / ${NEAR_M.toFixed(1)} - sq, mod( sq.x, 8.0 ) + 8.0 * mod( sq.y, 8.0 ) ) ).r * smoothstep( 8.0, 60.0, dist ) * mix( 0.3, 1.0, pastFar( dist ) ) * ( 1.0 - smoothstep( uUnderEnd * 0.75, uUnderEnd, dist ) );
   }
   // Lamps and fires: by day one hardly sees what they throw on the ground, at night it is all there is.
   col += ( col + 0.012 ) * vec3( 2.6, 1.15, 0.24 ) * way.a * way.a * ( 0.7 + 3.4 * uNight );

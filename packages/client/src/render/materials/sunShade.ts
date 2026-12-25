@@ -37,7 +37,10 @@ float farShade( const in vec3 near, const in vec3 normal ) {
   if ( uFarOf.x > 0.0 ) s = mix( s, farHalf( 1, p, turn ), uFarOf.x );
   return 1.0 - k * ( 1.0 - s );
 }
+/** Where no shadow reaches any more: only there anything painted may stand in for one. */
+float pastFar( const in float d ) { return uFarOf.y > 0.0 ? smoothstep( ${(FAR_END_M * 0.76).toFixed(1)}, ${FAR_END_M.toFixed(1)}, d ) : 1.0; }
 #else
+float pastFar( const in float d ) { return 1.0; }
 float farShade( const in vec3 near, const in vec3 normal ) { return 1.0; }
 #endif
 `;
