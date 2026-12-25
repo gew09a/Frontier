@@ -17,7 +17,7 @@ test.describe('M1 sandbox', () => {
 
     await page.getByLabel('Name').fill('7');
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('status')).toContainText('2 to 16 letters');
+    await expect(page.locator('.entry__message')).toContainText('2 to 16 letters');
     await page.getByLabel('Name').fill('Isolde');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => window.__GAME_DEBUG__?.ready, null, { timeout: 60_000 });
