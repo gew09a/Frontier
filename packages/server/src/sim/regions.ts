@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { AOI_LEAVE, CELL_M, FLYING, regionAt, type EnemySpawn, type RegionId } from '@frontier/shared';
+import { CELL_M, FLYING, OUT_OF_SIGHT_M, regionAt, type EnemySpawn, type RegionId } from '@frontier/shared';
 import type { Entity, NpcEntity, PlayerEntity } from './entities.ts';
 import { addEntity, createSlot, removeEntity, type SpawnSlot, type Zone } from './zone.ts';
 
@@ -54,8 +54,9 @@ export interface RegionLife {
   /** The one that fills what nobody owns. It is asked last. */
   wild: LifeSource | null;
   cells: Map<number, LiveCell>;
-  /** Cells somebody is waiting for, nearest first. */
+  /** Cells somebody is waiting for, nearest first; `mixed`: more have been added since they were last put in order. */
   queue: number[];
+  mixed: boolean;
   queued: Set<number>;
   /** Who was killed and is not back yet: full key → server time. Outlives the cell. */
   graves: Map<string, number>;
@@ -65,8 +66,8 @@ export interface RegionLife {
   seenAt: Map<number, number>;
 }
 
-/** Alive before anybody can see it: the interest radius and a little more. */
-const REACH = AOI_LEAVE + 22;
+/** Alive before anybody can see it: the edge of sight and a little more. */
+const REACH = OUT_OF_SIGHT_M + 16;
 /** A cell stays this long after the last one has left: whoever only went around the hill finds it as it was. */
 const STAY_MS = 25_000;
 const LOOK_EVERY_TICKS = 10, CLEAN_EVERY_TICKS = 40;
@@ -83,7 +84,7 @@ const keyOf = (cx: number, cz: number): number => (cx + 4096) * 8192 + (cz + 409
 const cxOf = (key: number): number => Math.floor(key / 8192) - 4096, czOf = (key: number): number => (key % 8192) - 4096;
 const cellOf = (v: number): number => Math.floor(v / CELL_M);
 
-export const createRegionLife = (wild: LifeSource | null = null): RegionLife => ({ sources: [], hooks: [], wild, cells: new Map(), queue: [], queued: new Set(), graves: new Map(), leftovers: new Set(), seenAt: new Map() });
+export const createRegionLife = (wild: LifeSource | null = null): RegionLife => ({ sources: [], hooks: [], wild, cells: new Map(), queue: [], mixed: false, queued: new Set(), graves: new Map(), leftovers: new Set(), seenAt: new Map() });
 
 /** From now on this source is asked as well. Cells that are alive already are asked again. */
 export function addLife(zone: Zone, source: LifeSource): void {
@@ -134,8 +135,18 @@ export function runLife(zone: Zone): void {
   if (zone.tick % TIDY_EVERY_TICKS === 11) zone.land?.tidy(TIDY_KEEP);
 }
 
+/** Whoever has just been set down somewhere else does not wait for the edge of the place he has left. */
+function putInOrder(zone: Zone, life: RegionLife): void {
+  const far = (key: number): number => { let d = Infinity; for (const p of zone.players.values()) d = Math.min(d, distanceTo(cxOf(key), czOf(key), p.move.x, p.move.z)); return d; };
+  const all = life.queue.map((key) => ({ key, d: far(key) })).sort((a, b) => a.d - b.d);
+  life.queue = [];
+  for (const { key, d } of all) if (d <= REACH) life.queue.push(key); else life.queued.delete(key);
+  life.mixed = false;
+}
+
 /** The trees first, one cell at a time, and what lives between them when they stand. What does not fit into this tick waits for the next. */
 function openSome(zone: Zone, life: RegionLife): void {
+  if (life.mixed) putInOrder(zone, life);
   const end = performance.now() + OPEN_MS, rest: number[] = [];
   let i = 0;
   for (; i < life.queue.length && performance.now() < end; i++) {
@@ -164,7 +175,7 @@ function look(zone: Zone, life: RegionLife, p: PlayerEntity): void {
     }
   }
   wanted.sort((a, b) => a.d - b.d);
-  for (const w of wanted) { life.queue.push(w.key); life.queued.add(w.key); }
+  for (const w of wanted) { life.queue.push(w.key); life.queued.add(w.key); life.mixed = true; }
 }
 
 function open(zone: Zone, life: RegionLife, key: number): void {
@@ -217,7 +228,7 @@ function retire(life: RegionLife, slot: SpawnSlot): void {
 }
 
 const near: Entity[] = [];
-const watched = (zone: Zone, x: number, z: number): boolean => zone.grid.query(x, z, AOI_LEAVE, near).some((e) => e.kind === 'player');
+const watched = (zone: Zone, x: number, z: number): boolean => zone.grid.query(x, z, OUT_OF_SIGHT_M, near).some((e) => e.kind === 'player');
 
 /** Put away what nobody has been near for a while. Whoever is still in a fight, or in somebody's sight, holds the cell a little longer. */
 function clean(zone: Zone, life: RegionLife): void {

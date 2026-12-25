@@ -28,7 +28,7 @@ function stage(others: { id: number; z: number }[]) {
       dressed.push(worn);
       const noop = () => {};
       return {
-        object: new THREE.Group(), height: 1.8, radius: 0.45, footfalls: 0, setDead: noop, setCombat: noop, setStunned: noop, setCasting: noop, dispose: noop, setGear(g: unknown) { worn.looks.push(g); },
+        object: new THREE.Group(), height: 1.8, radius: 0.45, footfalls: 0, setDead: noop, setCombat: noop, setStunned: noop, setCasting: noop, setHighlight: noop, setThere: noop, dispose: noop, setGear(g: unknown) { worn.looks.push(g); },
         update(dt: number) { n.calls++; n.sec += dt; n.longest = Math.max(n.longest, dt); },
       } as unknown as FrontierCharacter;
     },
