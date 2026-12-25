@@ -1,14 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/hubDay.test.ts (7 tests) 4623ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 1073ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 728ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1070ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 141ms
 
  Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  19:26:03
-   Duration  8.20s (tests 57%, transform 36%, import 7%)
+      Tests  12 passed (12)
+   Start at  19:26:09
+   Duration  3.95s (transform 78%, import 19%, tests 4%)
 
