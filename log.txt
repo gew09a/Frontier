@@ -1,14 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 19561ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 15126ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 4315ms
+ ✓ packages/server/test/pieces.test.ts (36 tests) 32176ms
+   ✓ the stampede at Goldmeadow (5)
+     ✓ leaves somebody alone who has done nothing about the boars yet 3509ms
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 391ms
+     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 3688ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 352ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 350ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1111ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 4266ms
+   ✓ over a real connection (14)
+     ✓ stack is seen by whoever is there, and throws nobody out 5305ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
 
  Test Files  1 passed (1)
-      Tests  15 passed (15)
-   Start at  03:57:45
-   Duration  23.07s (tests 85%, transform 12%, import 3%)
+      Tests  36 passed (36)
+   Start at  03:57:38
+   Duration  35.94s (tests 90%, transform 8%, import 2%)
 
