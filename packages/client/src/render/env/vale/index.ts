@@ -83,7 +83,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const batch = yield* from(0.925, 0.95, worldBatchSteps(VALE_STRUCTURES.length * 2 + valeSmall().length + trees.length + DRESSING.length + low.length + about.length, kinds));
   yield 0.95;
 
-  const houses: { s: Structure; room: Room; shell: Item; inner: Item; y: number; /** What hangs on its walls, and how far each of them is seen while the walls are there. */ hung: { it: Item; hide: number }[]; bare: boolean; closed: Closed | null }[] = [];
+  const houses: { s: Structure; room: Room; shell: Item; inner: Item; y: number; /** What hangs on its walls, and how far each of them is seen while the walls are there. */ hung: { it: Item; hide: number }[]; bare: boolean; closed: Closed }[] = [];
   const scale = { x: 1, y: 1, z: 1 }, share = new Float32Array(SHARES);
   for (const s of valeStanding()) {
     structureScale(s, scale);

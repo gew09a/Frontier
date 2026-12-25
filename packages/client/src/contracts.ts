@@ -3,7 +3,7 @@
  * its neighbours, so rendering, UI, audio and netcode can evolve independently.
  */
 import type * as THREE from 'three';
-import type { CollisionWorld, Room, Structure, Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleAnswer, TaleOffer, VendorId, WireTale,
+import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleAnswer, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, PartyCommand, WireDungeon,
   FindServerMsg, FindState, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch,
 } from '@frontier/shared';
@@ -346,12 +346,12 @@ export interface CharacterDesc {
 /** render/characters/index.ts exports `createCharacter: CreateCharacter`. */
 export type CreateCharacter = (desc: CharacterDesc) => CharacterView;
 
-/** A closed space, for the camera (render/closed.ts, render/env/closed.ts). */
+/** What is round somebody who is not under the open sky, for the camera (render/env/closed.ts): one or the other. */
 export interface Closed {
-  /** How low and how high a lens of this thickness may be over a place. lo > hi: rock, wall. */
-  air(world: CollisionWorld, x: number, z: number, thick: number, out: { lo: number; hi: number }): void;
-  /** It is somebody's house: its walls stay, what stands in it makes way. */
-  home?: { s: Structure; room: Room; y: number; scale: number };
+  /** Rock and vaults, which stay where they are, and so the camera stays inside: how low and how high a lens of this thickness may be over a place. lo > hi: rock, wall. */
+  air?(world: CollisionWorld, x: number, z: number, thick: number, out: { lo: number; hi: number }): void;
+  /** A house, whose walls make way: how high the ceiling hangs over a place, minus infinity beyond the walls. The camera comes nearer as far as it helps. */
+  ceiling?(x: number, z: number): number;
 }
 
 // ── Environment ─────────────────────────────────────────────────────────────────

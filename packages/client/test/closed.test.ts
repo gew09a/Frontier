@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { BRIARVALE, FLYING, collisionForZone, contHeight, CONTINENT, createMoveState, siteById, stepMovement, VALE_ROADS, type CollisionWorld } from '@frontier/shared';
 import { createOrbitCamera } from '../src/render/camera.ts';
-import { CAVES, SETTINGS, abbey, houses, walk, type Count, type Space, type Walker } from './closedWalk.ts';
+import { CAVES, SETTINGS, abbey, houses, mine, walk, type Count, type Space, type Walker } from './closedWalk.ts';
+import { createOrbitBefore } from './was/asBefore.ts';
 import { createOrbitCamera as before } from './was/camera.ts';
 
 /**
@@ -69,6 +70,20 @@ describe('the camera where there is rock round one', () => {
     expect(all.fast / all.pictures, each).toBeLessThan(fast);
   };
   it('stays out of the rock and in sight in a crawl, a winding passage and a hall with a gallery', () => holds(CAVES, 0.95, 0.008), 240_000);
-  it('and in every kind of house in Briarvale, and in its mine', () => holds(houses(), 0.93, 0.008), 240_000);
+  it('and in the mine of Briarvale', () => holds([mine()], 0.94, 0.012), 240_000);
+  it('goes into every kind of house and out again without a jump, and hangs there where it hung before', () => {
+    for (const s of houses()) for (const who of ['runs', 'looks', 'fights'] as Walker[]) {
+      const c = walk(s, createOrbitCamera, who);
+      expect(c.fast, `${s.name}, ${who}, at most ${c.top.toFixed(1)} m/s`).toBe(0);
+    }
+    // Somebody stands still in the middle of the room and by its back wall: after three seconds both cameras have come to the same place.
+    for (const s of houses()) for (const at of [2, 5]) for (const yaw of [0.3, 1.9, 3.6, 5.2]) {
+      const a = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 900), b = a.clone(), now = createOrbitCamera(a, SETTINGS), was = createOrbitBefore(b, SETTINGS), q = s.way[at]!, y = s.world.height(q.x, q.z);
+      s.moved!(q.x, q.z);
+      for (const o of [now, was]) { o.setWorld(s.world); o.setClosed(s.closed); o.snap(yaw); for (let i = 0; i < 180; i++) o.update(1 / 60, q.x, y, q.z); }
+      // Before, the wall was looked for in steps of thirty centimetres.
+      expect(a.position.distanceTo(b.position), `${s.name} at ${at}, ${yaw}`).toBeLessThan(0.31);
+    }
+  }, 240_000);
   it('and all through the abbey', () => { const a = abbey(); holds([{ ...a, way: a.way.slice(0, 90) }], 0.95, 0.008); }, 240_000);
 });

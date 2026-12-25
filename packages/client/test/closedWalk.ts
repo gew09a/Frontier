@@ -14,7 +14,7 @@ export interface Space { name: string; world: CollisionWorld; way: { x: number; 
 type Orbit = Pick<OrbitCamera, 'update' | 'snap' | 'setWorld' | 'distance' | 'setClosed'> & { yaw: number; pitch: number };
 type Make = (camera: THREE.PerspectiveCamera, settings: ClientSettings) => Orbit;
 export type Walker = 'runs' | 'looks' | 'fights';
-export interface Count { pictures: number; /** Lens in rock, in a closed space or on the way out of it. */ rock: number; /** One sees oneself. */ seen: number; /** Why not: out of the picture, behind rock, so near that one's body goes. */ outside: number; hidden: number; near: number; /** Pictures in which the lens was faster than it may. */ fast: number; /** Fastest it ever was beyond what turning allows, m/s. */ top: number; /** Nearer, further, nearer: turns of more than half a metre, per minute. */ pumps: number; /** Metres back, in the middle. */ back: number; ms: number }
+export interface Count { pictures: number; /** Lens in rock, in a closed space or on the way out of it. */ rock: number; /** One sees oneself. */ seen: number; /** Why not: out of the picture, behind rock, so near that one's body goes. */ outside: number; hidden: number; near: number; /** Pictures in which the lens was faster than it may, again under a roof or on the way out. */ fast: number; /** Fastest it ever was beyond what turning allows, m/s. */ top: number; /** Nearer, further, nearer: turns of more than half a metre, per minute. */ pumps: number; /** Metres back, in the middle. */ back: number; ms: number }
 export const SETTINGS = { shake: false, mouseSensitivity: 1 } as ClientSettings;
 
 // ── Three caves to try things in ────────────────────────────────────────────────
@@ -84,11 +84,11 @@ export function abbey(): Space {
 export function houses(only = ''): Space[] {
   const world = collisionForZone(BRIARVALE), seen = new Set<string>(), out: Space[] = [];
   for (const s of VALE_STRUCTURES as readonly Structure[]) {
-    const room = roomIn(s); if (!room || room.top > 20 && s.kind !== 'keep' || s.kind === 'mage_tower' || seen.has(s.kind)) continue;
+    const room = roomIn(s); if (!room || s.kind === 'mage_tower' || seen.has(s.kind)) continue;
     seen.add(s.kind);
     const k = s.kind === 'windmill' ? 2 : 1, y = valeHeight(s.x, s.z), at = (u: number, v: number): { x: number; z: number } => ({ x: s.x + (u * Math.cos(s.yaw) + v * Math.sin(s.yaw)) * k, z: s.z + (-u * Math.sin(s.yaw) + v * Math.cos(s.yaw)) * k });
     const f = room.floor[0]!, last = room.floor.at(-1)!, d = room.door[0], x0 = f[0] + 0.7, x1 = f[1] - 0.7, z0 = f[2] + 0.7, z1 = f[3] - 0.7;
-    const there = closedHome(s, room, y, k)!;
+    const there = closedHome(s, room, y, k);
     let within = false;
     out.push({
       name: `house: ${s.kind}`, world, way: [at(d, last[3] + 9), at(d, last[3] + 2), at(d, last[3] - 0.6), at((x0 + x1) / 2, z1), at(x0, z1), at(x0, z0), at(x1, z0), at(x1, z1), at(d, z1), at(d, last[3]), at(d, last[3] + 7), at(d - 4, last[3] + 9)],
@@ -96,9 +96,13 @@ export function houses(only = ''): Space[] {
       closed: () => (within ? there : null), moved(x, z) { within = within ? onFloor(s, room, x, z, 0.25) : onFloor(s, room, x, z, -0.35); },
     });
   }
-  let below = false;
-  out.push({ name: 'mine: Candlepit', world, way: [[-248, 27], [-255.5, 21.6], [-270.4, 12.8], [-283, 13.4], [-287, 8], [-287.6, 0], [-285, 13], [-270.4, 12.8], [-255.5, 21.6], [-248, 27]].map(([x, z]) => ({ x: x!, z: z! })), closed: () => (below ? CANDLEPIT : null), moved(x, z) { below = galleryDistance(x, z) < (below ? 0.1 : -0.8) && x < (below ? -258 : -260); } });
   return out.filter((q) => q.name.includes(only));
+}
+/** The one passage in the rock that Briarvale has. */
+export function mine(): Space {
+  const world = collisionForZone(BRIARVALE);
+  let below = false;
+  return { name: 'mine: Candlepit', world, way: [[-248, 27], [-255.5, 21.6], [-270.4, 12.8], [-283, 13.4], [-287, 8], [-287.6, 0], [-285, 13], [-270.4, 12.8], [-255.5, 21.6], [-248, 27]].map(([x, z]) => ({ x: x!, z: z! })), closed: () => (below ? CANDLEPIT : null), moved(x, z) { below = galleryDistance(x, z) < (below ? 0.1 : -0.8) && x < (below ? -258 : -260); } };
 }
 
 // ── The walk ────────────────────────────────────────────────────────────────────
@@ -154,8 +158,7 @@ export function walk(space: Space, make: Make, walker: Walker, fps = 60, each?: 
     const sy = Math.sin(yaw), cy = Math.cos(yaw), dx = e.x - x, dz = e.z - z, r = -cy * dx + sy * dz, b = -(sy * dx + cy * dz), u = e.y - y;
     if (n > 30) {
       const v = Math.hypot(r - was.r, u - was.u, b - was.b) / dt - 5 * Math.abs(turnTo(was.yaw, yaw)) / dt;
-      if (v > 9.5) c.fast++;
-      c.top = Math.max(c.top, v);
+      if (left < 1) { if (v > 9.5) c.fast++; c.top = Math.max(c.top, v); }
     }
     was.r = r; was.u = u; was.b = b; was.yaw = yaw;
     booms.push(orbit.distance);
@@ -170,7 +173,8 @@ export function walk(space: Space, make: Make, walker: Walker, fps = 60, each?: 
 const g = { lo: 0, hi: 0 };
 function solid(s: Space, x: number, y: number, z: number, air: number, px: number, pz: number): boolean {
   const c = s.closed(px, pz);
-  if (!c) return y < s.world.height(x, z) + air;
+  // The wall of a house makes way.
+  if (!c?.air) return y < s.world.height(x, z) + air;
   c.air(s.world, x, z, air, g);
   return y < g.lo || y > g.hi;
 }

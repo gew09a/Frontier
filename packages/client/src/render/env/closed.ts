@@ -1,38 +1,20 @@
-import { galleryDistance, within, type CollisionWorld, type Room, type Structure } from '@frontier/shared';
+import { galleryDistance, onFloor, type CollisionWorld, type Room, type Structure } from '@frontier/shared';
 import type { Closed } from '../../contracts.ts';
 import { SOLID_INSIDE, touches, type Gap } from '../closed.ts';
 
-/**
- * What the camera has to know about rooms, mines and halls: where there is air. Each of these answers for one place how low and how
- * high a lens of a certain thickness may be there.
- */
+/** What the camera has to know about rooms, mines and halls: where there is air, or where the ceiling hangs. */
 const no = (out: Gap): void => { out.lo = 1; out.hi = 0; };
-/** Behind the wall of a room and in front of the door: how thick walls are, how high a door is, and how much further apart a wall may stand than the floor says. */
-const WALL_M = 0.6, DOOR_M = 2.4, SPARE_M = 0.05;
-/** As high as anybody wants to look down into the street from. */
+/** As high as anybody wants to look down into the pit from. */
 const SKY_M = 60;
-/** No roof on it: the open sky, and its walls make way as they do from outside. */
-const ROOFLESS_M = 20;
 
 /** The highest floor under a lens: a gallery, a stair and a step have sides. */
 const floorUnder = (world: CollisionWorld, x: number, z: number, thick: number): number => Math.max(world.height(x, z), world.height(x + thick, z), world.height(x - thick, z), world.height(x, z + thick), world.height(x, z - thick));
 
-/** A room in a house: inside its four walls, through the door, and out in the street before it. Furniture makes way (seeThrough.ts). Null for ruins. */
-export function closedHome(s: Structure, room: Room, y: number, scale = 1): Closed | null {
-  if (room.top > ROOFLESS_M && s.kind !== 'keep') return null;
-  const [door, wide] = room.door, sill = Math.max(...room.floor.filter(([x0, x1]) => door > x0 - 0.2 && door < x1 + 0.2).map((f) => f[3]), room.floor[0]![3]), lintel = wide > 2.6 ? room.top - 0.3 : Math.min(room.top, DOOR_M);
-  const on = (u: number, v: number): boolean => { for (const f of room.floor) if (u > f[0] - SPARE_M && u < f[1] + SPARE_M && v > f[2] - SPARE_M && v < f[3] + SPARE_M) return true; return false; };
-  return {
-    home: { s, room, y, scale },
-    air(world, x, z, thick, out) {
-      const [u, v] = within(s, x, z), t = thick / scale, corner = t * 0.7;
-      out.lo = floorUnder(world, x, z, thick) + thick;
-      if (on(u - t, v) && on(u + t, v) && on(u, v - t) && on(u, v + t) && on(u - corner, v - corner) && on(u + corner, v - corner) && on(u - corner, v + corner) && on(u + corner, v + corner)) { out.hi = y + room.top * scale - thick; return; }
-      const through = Math.abs(u - door) < wide / 2 - t;
-      if (v > sill + WALL_M + t) out.hi = y + SKY_M; else if (through && v > sill - t - SPARE_M * 2) out.hi = y + lintel * scale - thick; else no(out);
-    },
-  };
-}
+/**
+ * A room in a house. With one's back to the wall of a cottage there is no place in it from which one would see more than one's own helmet, and
+ * its walls can go: so the lens may stand outside and look in, as through the open side of a doll's house. In a larger room it stays inside by itself.
+ */
+export const closedHome = (s: Structure, room: Room, y: number, scale = 1): Closed => ({ ceiling: (x, z) => (onFloor(s, room, x, z, 0.1) ? y + room.top * scale : -Infinity) });
 
 /** The first gallery of the Candlepit: a passage and a chamber in the rock, open towards the pit. */
 const GALLERY_HIGH = 4.5, GALLERY_MOUTH = -259;

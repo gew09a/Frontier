@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { onFloor, type Collider, type CollisionWorld } from '@frontier/shared';
+import type { Collider, CollisionWorld } from '@frontier/shared';
 import type { ClientSettings, Closed } from '../contracts.ts';
 import { LENS_SPEED, SOLID_INSIDE, createClosedLens, sheetOf, touches, type Room } from './closed.ts';
 import { BLOCKERS, type Blocker } from './seeThrough.ts';
@@ -48,8 +48,10 @@ const GATE_REACH = 4.5;
 /** One missing piece of a town wall is a keyhole. Its neighbours within this distance open with it. */
 const WALL_REACH = 6.5;
 const WALL = /(wall|palisade|gate)$/;
-/** Under a roof the camera is never further back than this, and it stays in the room (closed.ts). */
-const INDOOR_MOST = 11.5;
+/** Under a roof the camera is never further back than this. Between rock it stays inside (closed.ts); in a house it stays in the room if it can, but never closer than the least: then the wall makes way. */
+const INDOOR_LEAST = 4.4, INDOOR_MOST = 11.5;
+/** Back again, outside a house: slower than it came. */
+const BACK_SPEED = 6;
 /** Nearer than from ... to ..., indoors, the view widens by so many degrees: there is less room to stand back than there is to see. */
 const WIDE_FROM = 4.6, WIDE_FULL = 1.6, WIDER = 13;
 /** That near one's own body goes. */
@@ -60,6 +62,8 @@ const OFF_MIDDLE = 0.5;
 const NOD = 0.55, NOD_MOST = 0.38;
 /** One's own chest stays within so many radians of the middle, sideways and up and down, whatever the lens is up to; it is so far under the pivot. */
 const KEEP_SIDE = 0.45, KEEP_UP = 0.36, CHEST_M = 0.4;
+/** Except right behind one's neck, from ... to ... metres: there one's body goes, and what counts is what lies ahead, not one's own boots. */
+const AHEAD_FROM = 1.5, AHEAD_FULL = 0.8, AHEAD = 1.2;
 /** Room the lens needs around it: the picture begins this much in front of it, and in the corners further. */
 const lensOf = (near: number): number => 0.16 + near * 1.8;
 
@@ -82,7 +86,7 @@ export interface OrbitCamera {
   /** 0..1: how much of one's own body is gone because the lens stands so near to it. Only in closed spaces. */
   readonly faded: number;
   /** In a room, a cave: the lens stays inside, and nothing opens up for it. */
-  readonly closed: Closed | null;
+  readonly closed: boolean;
   /**
    * 0..1: how much stands between the camera and the character. Buildings never move the camera,
    * which in a town would jam it into the player's back at every corner; they open up instead
@@ -144,6 +148,8 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   /** Closed spaces: where the lens is, the room it is in, and how far over the shoulder. */
   const lens = createClosedLens();
   let closed: Closed | null = null, room: Room | null = null, exact: Room = () => {}, shoulder = 0, faded = 0;
+  /** The lens is on its way into a house or out of one. */
+  let paced = false, housed = false;
   /** Lens and aim, seen over the shoulder: right, up, back of the pivot. `rest`: what is left of the pose of the room one has just left. */
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), restEye = new THREE.Vector3(), restAim = new THREE.Vector3();
   /** Degrees the view is wider, and what it is without that. */
@@ -156,6 +162,21 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     const step = Math.max(PROBE_STEP, length / PROBES), land = surface !== null && world.under ? world.under : world;
     for (let d = step; d <= length; d += step) {
       if (pivot.y + dy * d < land.height(pivot.x + dx * d, pivot.z + dz * d) + CLEARANCE) return Math.max(0.6, d - step);
+    }
+    return length;
+  };
+
+  /** In a house: how far back there is room, before the wall or the roof. */
+  const roomBehind = (ceiling: (x: number, z: number) => number, pitch: number, length: number): number => {
+    const dx = -Math.sin(self.yaw) * Math.cos(pitch), dy = Math.sin(pitch), dz = -Math.cos(self.yaw) * Math.cos(pitch);
+    const over = (d: number): boolean => pivot.y + dy * d > ceiling(pivot.x + dx * d, pivot.z + dz * d) - CLEARANCE;
+    for (let d = PROBE_STEP; d <= length; d += PROBE_STEP) {
+      if (!over(d)) continue;
+      if (d <= INDOOR_LEAST) return Math.min(length, INDOOR_LEAST);
+      // To a centimetre, or it would come and go in steps.
+      let free = d - PROBE_STEP, shut = d;
+      while (shut - free > 0.01) { const m = (free + shut) / 2; if (over(m)) shut = m; else free = m; }
+      return Math.min(length, Math.max(INDOOR_LEAST, free));
     }
     return length;
   };
@@ -173,13 +194,12 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   };
   const isOpen = (c: Collider): boolean => { for (const s of slots) if (same(s.of, c)) return true; return false; };
 
-  /** Part of the room one is in: that stays as it is. */
-  const isHome = (c: Collider): boolean => { const h = closed?.home; return h ? Math.abs(c.x - h.s.x) < 9 * h.scale && Math.abs(c.z - h.s.z) < 9 * h.scale && onFloor(h.s, h.room, c.x, c.z, 0.7) : c.tag !== undefined && SOLID_INSIDE.test(c.tag); };
+  const isWall = (c: Collider): boolean => c.tag !== undefined && SOLID_INSIDE.test(c.tag);
   /** Under a roof: which room, and the lens goes on from where it is. */
   const enter = (into: Closed): void => {
     const thick = lensOf(camera.near), here = world!;
     closed = into;
-    exact = (x, z, gap) => into.air(here, x, z, thick, gap);
+    exact = (x, z, gap) => into.air!(here, x, z, thick, gap);
     room = sheetOf(exact, () => time);
     const back = Math.max(0.05, Math.hypot(eye.x - shoulder, eye.z));
     lens.begin(back, Math.atan2(eye.x - shoulder, eye.z), eye.y / back);
@@ -198,12 +218,12 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     // Which way it looks, as angles: the one who is followed never leaves the picture.
     const deep = Math.max(0.3, eye.z + 1.1), body = Math.atan2(-eye.x, Math.max(0.15, back)), chest = Math.atan2(-CHEST_M - eye.y, Math.max(0.3, Math.hypot(eye.x, back)));
     const turn = Math.max(body - KEEP_SIDE, Math.min(body + KEEP_SIDE, Math.atan2(-beside * (1 - OFF_MIDDLE), deep)));
-    const lift = Math.max(chest - KEEP_UP, Math.min(chest + KEEP_UP, Math.atan2(0.25 + 0.4 * (1 - near) + giant * GIANT_UP - eye.y, deep) - nod));
+    const lift = Math.max(chest - KEEP_UP, Math.min(chest + KEEP_UP + AHEAD * Math.max(0, Math.min(1, (AHEAD_FROM - boom) / (AHEAD_FROM - AHEAD_FULL))), Math.atan2(0.25 + 0.4 * (1 - near) + giant * GIANT_UP - eye.y, deep) - nod));
     aim.set(eye.x + Math.tan(Math.max(-1.3, Math.min(1.3, turn))) * deep, eye.y + (Math.tan(lift) * deep) / Math.cos(Math.max(-1.3, Math.min(1.3, turn))), back - deep);
   };
   /** From over-the-shoulder to the world. */
   const place = (v: THREE.Vector3, out: THREE.Vector3): void => { const sy = Math.sin(self.yaw), cy = Math.cos(self.yaw); out.set(pivot.x - cy * v.x - sy * v.z, pivot.y + v.y, pivot.z + sy * v.x - cy * v.z); };
-  /** Out of a room: what the lens still has to go it goes no faster than it may. */
+  /** Out of the rock: what the lens still has to go it goes no faster than it may. */
   const out = (dt: number): void => {
     const long = restEye.length(), left = Math.max(0, long - Math.min(LENS_SPEED * dt, long * damp(0.14, dt) + 0.15 * dt)), k = long > 0 ? left / long : 1 - damp(0.14, dt);
     restEye.multiplyScalar(k); restAim.multiplyScalar(k);
@@ -232,7 +252,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     for (let i = 1; i <= steps; i++) {
       const t = i / steps, x = pivot.x + dx * t, y = pivot.y + dy * t, z = pivot.z + dz * t;
       for (const c of world!.query(x, z, BLOCK_FAR)) {
-        if (c.h < TALL_M || (c.tag !== undefined && WILD.has(c.tag)) || (room && isHome(c))) continue;
+        if (c.h < TALL_M || (c.tag !== undefined && WILD.has(c.tag)) || (room && isWall(c))) continue;
         const least = c.tag !== undefined && TRUNKS.has(c.tag) ? TRUNK_NEAR : BLOCK_NEAR;
         // The wider margin grows with the distance: a wall in front of my nose is not behind my back.
         const margin = isOpen(c) ? Math.max(least, Math.min(least + BLOCK_FAR - BLOCK_NEAR, i * PROBE_STEP)) : least;
@@ -245,7 +265,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       }
     }
     // Small things right before the lens, whoever they hide. Under a roof the room is what it is.
-    if (steps > 0 && !room) {
+    if (steps > 0 && !room && !housed) {
       const long = Math.hypot(dx, dy, dz), reach = Math.min(LENS_M, long * 0.6);
       for (let e = 0.4; e <= reach; e += 0.6) {
         const t = 1 - e / long, x = pivot.x + dx * t, y = pivot.y + dy * t, z = pivot.z + dz * t, wide = LENS_NEAR + LENS_WIDE * e;
@@ -282,7 +302,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     pitch: 0.24,
     get distance() { return boom; },
     get faded() { return faded; },
-    get closed() { return closed; },
+    get closed() { return closed !== null; },
     get blocked() { return blocked; },
     blockers: slots,
     look(dx, dy) {
@@ -320,8 +340,9 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       if (sunk < 1e-3 && surface === null) sunk = 0;
       if (airTarget === 0 && surface === null) self.pitch += (Math.max(MIN_PITCH, Math.min(MAX_PITCH, self.pitch)) - self.pitch) * damp(0.12, dt);
       // Only somebody under a roof has to stay close.
-      const inside = world !== null && ask !== null && air === 0 ? ask(x, z) : null;
-      let reach = Math.min(inside ? INDOOR_MOST : Infinity, zoomed + (wantedAir - zoomed) * air + pull + giant * GIANT_BACK + mourning * Math.max(0, MOURNING_DISTANCE - zoomed));
+      const under = world !== null && ask !== null && air === 0 ? ask(x, z) : null, inside = under?.air ? under : null, ceiling = under?.ceiling ?? null;
+      housed = ceiling !== null;
+      let reach = Math.min(under ? INDOOR_MOST : Infinity, zoomed + (wantedAir - zoomed) * air + pull + giant * GIANT_BACK + mourning * Math.max(0, MOURNING_DISTANCE - zoomed));
       const sy = Math.sin(self.yaw), cy = Math.cos(self.yaw);
       // Closing in, the pivot rises to the head and the view levels out over the shoulder.
       const near = 1 - Math.min(1, (zoomed - MIN_DISTANCE) / 6);
@@ -350,10 +371,14 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       } else {
         const cp = Math.cos(pitch), sp = Math.sin(pitch);
         const bx = -sy * cp, by = sp, bz = -cy * cp;
-        const free = freeLength(pitch, reach) / reach;
+        const free = Math.min(freeLength(pitch, reach), ceiling ? roomBehind(ceiling, pitch, reach) : reach) / reach;
         // Come in at once so a slope never cuts the view, ease back out so a bump does not pump.
         clear = free < clear ? clear + (free - clear) * damp(0.02, dt) : clear + (free - clear) * damp(0.16, dt);
-        const d = (boom = reach * clear);
+        let d = reach * clear;
+        // In at a door and out of it again: the lens takes its time, however suddenly the room says something else.
+        if (ceiling) paced = true;
+        if (paced) { const to = d; d = Math.max(boom - LENS_SPEED * dt, Math.min(boom + BACK_SPEED * dt, to)); if (!ceiling && Math.abs(to - d) < 1e-3) paced = false; }
+        boom = d;
         const side = near * 0.35;
         camera.position.set(pivot.x + bx * d - cy * side, pivot.y + by * d, pivot.z + bz * d + sy * side);
         // Aim past the character: what matters is in front of it, not on top of it.
@@ -392,7 +417,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       giant = giantTarget = 0;
       mourning = mourningTarget = 0;
       trauma = 0;
-      closed = room = null; shoulder = wider = faded = 0;
+      closed = room = null; paced = false; shoulder = wider = faded = 0;
       eye.set(0, 0.6, 2.5); restEye.set(0, 0, 0); restAim.set(0, 0, 0);
     },
   };

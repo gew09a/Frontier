@@ -55,8 +55,8 @@ const DUCK_M = 0.7;
 const LOST_S = 0.4, ROUND = 1, FACE = 1.3;
 /** It climbs over what stands behind one's back only if that is so much steeper than one looks, or so many metres higher; else that is a wall. */
 const CLIMB = 0.35, CLIMB_M = 1.1;
-/** With one's back to the wall it goes over one's head instead: so many metres up, the nearer it is. */
-const OVER_M = 0.9, OVER = [0.35, 1.7] as const;
+/** With one's back to the wall it goes up a little, to look over one's head at what is ahead: so many metres, the nearer it is. */
+const OVER_M = 0.45, OVER = [0.35, 1.7] as const;
 /** Air it likes to have over and under itself besides its own thickness. */
 const EASE = 0.12;
 /** It goes nowhere where it would have less than so much to move up and down in: along the foot of a wall the roof comes down like a shutter. */

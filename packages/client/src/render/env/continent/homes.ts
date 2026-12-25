@@ -25,7 +25,7 @@ const STEP_UP = 0.22;
 /** Nothing climbs a wall where it is this hot, this cold, or on fire. */
 const BARREN: ReadonlySet<string> = new Set(['desert', 'ash', 'ice', 'north', 'drake']);
 
-interface Kept { h: Home; shell: Thing; look: number; more: Thing[]; inner: Thing | null; hidden: boolean; closed?: Closed | null }
+interface Kept { h: Home; shell: Thing; look: number; more: Thing[]; inner: Thing | null; hidden: boolean; closed?: Closed }
 export interface HomesView {
   /** The open shell and what it stands on, or null for a house that stays shut. */
   put(b: Built, lod: number, hide: number): Thing | null;

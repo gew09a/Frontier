@@ -10,9 +10,9 @@ export const createOrbitBefore = (camera: THREE.PerspectiveCamera, settings: Cli
   const o = before(camera, settings), update = o.update.bind(o), setWorld = o.setWorld.bind(o);
   let px = 0, pz = 0, world: CollisionWorld | null = null;
   return Object.assign(o, {
-    faded: 0, closed: null,
+    faded: 0, closed: false,
     update(dt: number, x: number, y: number, z: number) { px = x; pz = z; update(dt, x, y, z); },
     setWorld(w: CollisionWorld | null) { world = w; setWorld(w); },
-    setClosed(ask: ((x: number, z: number) => Closed | null) | null) { o.setIndoors(ask && ((x, z) => { const c = ask(px, pz); if (!c || !world) return Infinity; c.air(world, x, z, 0, g); return g.lo > g.hi ? -Infinity : g.hi; })); },
+    setClosed(ask: ((x: number, z: number) => Closed | null) | null) { o.setIndoors(ask && ((x, z) => { const c = ask(px, pz); if (!c || !world) return Infinity; if (c.ceiling) return c.ceiling(x, z); c.air!(world, x, z, 0, g); return g.lo > g.hi ? -Infinity : g.hi; })); },
   });
 };

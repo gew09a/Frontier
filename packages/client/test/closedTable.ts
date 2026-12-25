@@ -1,10 +1,10 @@
 import { createOrbitCamera } from '../src/render/camera.ts';
-import { CAVES, abbey, houses, walk, type Walker } from './closedWalk.ts';
+import { CAVES, abbey, houses, mine, walk, type Walker } from './closedWalk.ts';
 import { createOrbitBefore } from './was/asBefore.ts';
 
 declare const process: { argv: string[] };
-/** The table of the measuring walk: `npx tsx packages/client/test/closedTable.ts [caves|houses|abbey] [before]`. */
-const what = process.argv[2] ?? 'caves', spaces = what === 'caves' ? CAVES : what.startsWith('houses') ? houses(what.slice(7)) : [abbey()];
+/** The table of the measuring walk: `npx tsx packages/client/test/closedTable.ts [caves|houses|mine|abbey] [before]`. */
+const what = process.argv[2] ?? 'caves', spaces = what === 'caves' ? CAVES : what.startsWith('houses') ? houses(what.slice(7)) : what === 'mine' ? [mine()] : [abbey()];
 console.log('space                    who     pictures  in rock  sees himself (outside, hidden, too near)  too fast  fastest  turns/min  back   ms');
 for (const s of spaces) for (const w of ['runs', 'looks', 'fights'] as Walker[]) for (const fps of process.argv.includes('30') ? [30] : [60]) {
   const c = walk(s, process.argv.includes('before') ? createOrbitBefore : createOrbitCamera, w, fps), pc = (v: number): string => `${((v / c.pictures) * 100).toFixed(1)} %`;
