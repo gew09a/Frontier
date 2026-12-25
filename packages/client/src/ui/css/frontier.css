@@ -90,8 +90,9 @@
 .quest__steps > div { flex: 1; height: 9px; background: #150e1b; border: 2px solid var(--ink); }
 .quest__steps > .is-done { background: linear-gradient(#ffe9a8 0 30%, #ffc94d 30%); }
 .is-followed .quest__far { font-size: 13px; color: #ffe08a; margin-left: auto; white-space: nowrap; }
-.quest__count--foot { display: none; }
-.is-followed .quest__count { display: none; } .is-followed .quest__count--foot { display: block; } .is-followed.is-ready .quest__count--foot, .quest__count--foot:empty { display: none; }
+/* In the list the count stands beside the metres, so that the name has the whole line. */
+.quest:not(.is-followed) .quest__head .quest__count, .quest__count--foot:empty { display: none; }
+.is-followed .quest__head .quest__count { display: none; } .is-followed.is-ready .quest__count--foot { display: none; }
 .is-followed .quest__steps:empty ~ .quest__far { margin-left: 0; }
 
 /* ── News: a cloth pulled across the top ──────────────────────────────────── */
