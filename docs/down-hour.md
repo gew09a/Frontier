@@ -9,7 +9,7 @@ What somebody meets who gets off the coach from Briarvale: levels 11 to 14. The 
 - He is sent against nothing that is two levels below him, but for the rest of a story he is in the middle of. The levels of the places stay as they are; only who is sent where may change.
 - From the last page of Once Round to the first work in Hollowdown the arrow always has something to say.
 - Something happens that nobody ordered at least every ten minutes; no walk of more than two minutes with nobody and nothing in sight.
-- At most one death in ten minutes.
+- At most one death in twelve minutes, for every class.
 
 ## The three worst things, measured on 24 December
 
@@ -19,27 +19,46 @@ What somebody meets who gets off the coach from Briarvale: levels 11 to 14. The 
 
 ## Before and now
 
-One run for each class with one seed. "Before" is 4549ac8e. Another seed moves the deaths by several, so one run says little about them.
+One run for each class with one seed. "Before" is 4549ac8e. Another seed moves the deaths by several, so they have a table of their own below.
 
 | warrior, mage, ranger | before | now |
 |---|---|---|
-| quests offered, without errands | 26, 20, 20 | 16, -, - |
-| - of these two levels or more below him | 23, 17, 17 | 1, -, - |
-| - three or more | 20, 16, 14 | 0, -, - |
-| quests done | 15, 14, 14 | 14, -, - |
-| kills | 183, 173, 154 | 113, -, - |
-| deaths in 75 minutes | 0, 3, 0 | 1, -, - |
-| level 13 after | 35:59, 34:56, 36:33 | 35:49, -, - |
-| level 14 after | 72:39, 67:12, 74:06 | 68:49, -, - |
-| different things that nobody ordered | 5, 5, 5 | 9, -, - |
-| longest without one | 21 min (53 to 75), 18 min (49 to 67), 18 min (56 to 75) | 15 min (10 to 26), -, - |
-| stretches over 3 min without news | 7, longest 7:06, 6, longest 4:30, 7, longest 7:16 | 4, longest 5:46, -, - |
-| walking, % | 61, 59, 57 | 64, -, - |
-| fighting, % | 17, 17, 17 | 15, -, - |
-| reading, % | 10, 9, 9 | 8, -, - |
-| by waystone | 0, 0, 0 | 2, -, - |
+| quests offered, without errands | 26, 20, 20 | 15, 17, 18 |
+| - of these two levels or more below him | 23, 17, 17 | 1, 1, 3 |
+| - three or more | 20, 16, 14 | 0, 0, 0 |
+| quests done | 15, 14, 14 | 12, 14, 15 |
+| kills | 183, 173, 154 | 117, 106, 100 |
+| deaths in 75 minutes | 0, 3, 0 | 1, 2, 1 |
+| level 13 after | 35:59, 34:56, 36:33 | 34:07, 33:35, 33:02 |
+| level 14 after | 72:39, 67:12, 74:06 | 69:27, 71:03, 66:44 |
+| different things that nobody ordered | 5, 5, 5 | 8, 10, 8 |
+| longest without one | 21 min (53 to 75), 18 min (49 to 67), 18 min (56 to 75) | 15 min (10 to 26), 14 min (11 to 25), 16 min (58 to 75) |
+| stretches over 3 min without news | 7, longest 7:06, 6, longest 4:30, 7, longest 7:16 | 5, longest 5:23, 2, longest 4:09, 6, longest 4:40 |
+| walking, % | 61, 59, 57 | 66, 63, 66 |
+| fighting, % | 17, 17, 17 | 16, 14, 14 |
+| reading, % | 10, 9, 9 | 7, 9, 9 |
+| by waystone | 0, 0, 0 | 2, 3, 4 |
 
 "By waystone": how often the arrow sent him to a stone.
+
+## Deaths
+
+Sent against people of his own level he died more often: in 75 minutes the mage fell 6 to 8 times. Two of the same level at once are more than she can do, and most of what stood about there stood in pairs. No fight number was touched:
+
+- Up to level twelve whoever stands about in the open stands alone. Pairs keep to the camps, and to the river below the ferry.
+- Whoever has a name has thirty metres to himself (`NAMED_ROOM`, realm/cell.ts, in every country). Mag Harrow has sent her man away.
+- "Rung Once for the Living" brings four visitors in three waves, one, one and two, where it brought seven.
+- The marksman of a toll gate stands out of his captain's earshot. "It Fits", which is for level 13, is offered from level 12, and not from 11.
+
+Three runs for each class, 75 minutes each:
+
+| deaths | before (a4a7da96) | now |
+|---|---|---|
+| warrior | 2, 2, 0 | 1, 1, 0 |
+| mage | 8, 6, 6 | 2, 1, 0 |
+| ranger | 2, 3, 3 | 1, 0, 0 |
+
+Level 14 is reached within the 75 minutes in all eighteen. Two of the six who still fell did so in Cold Shears, which is meant for three.
 
 ## The way
 
