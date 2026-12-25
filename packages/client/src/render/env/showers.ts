@@ -29,7 +29,7 @@ export function weatherOver(dt: number, place: WeatherPlace | null, inside: bool
   const kind = now?.kind ?? (place ? weatherAt(place, 0).kind : null) ?? 'shower'; if (kind !== over.kind && over.fall < 0.02) over.kind = kind; else if (kind !== over.kind) fall = 0;
   if (kind === 'dust' && !held) wet = 0;
   const k = fresh ? 1e9 : dt; fresh = false;
-  over.sky = towards(over.sky, sky, k / 14); over.fall = towards(over.fall, over.sky < 0.45 && sky > over.sky ? 0 : fall, k / 9); over.wet = towards(over.wet, over.kind === 'dust' ? 0 : wet, k / (wet > over.wet ? 14 : 45));
+  over.sky = towards(over.sky, sky, k / 14); over.fall = towards(over.fall, over.sky < 0.45 && sky > over.sky ? 0 : fall, k / 9); over.wet = towards(over.wet, over.kind === 'dust' ? 0 : wet > over.wet && over.fall < 0.15 ? over.wet : wet, k / (wet > over.wet ? 14 : 45));
   if (held) { over.sky = sky; over.fall = fall; over.wet = wet; }
   over.indoors = inside; dry = towards(dry, inside ? 1 : 0, held ? 1 : k / 1.2);
   // One's own floor stays dry. Seen through the door the street dries a little with it; nobody has ever looked at both.

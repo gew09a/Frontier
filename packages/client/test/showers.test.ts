@@ -20,6 +20,8 @@ describe('weather over the player', () => {
   it('comes over a few seconds when somebody asks for it, and goes again', () => {
     weatherOver(0.016, 'briarvale', false); wishWeather('clear'); for (let t = 0; t < 60; t += 0.1) weatherOver(0.1, 'briarvale', false); expect(over.sky + over.fall + over.wet).toBe(0);
     wishWeather('rain'); weatherOver(0.1, 'briarvale', false); expect(over.sky).toBeLessThan(0.05); expect(over.fall).toBe(0);
+    // Nothing is wet before the first drop.
+    for (let t = 0; t < 40 && over.fall < 0.1; t += 0.1) { weatherOver(0.1, 'briarvale', false); if (over.fall < 0.1) expect(over.wet).toBe(0); }
     for (let t = 0; t < 30; t += 0.1) weatherOver(0.1, 'briarvale', false); expect([over.sky, over.fall, over.wet]).toEqual([1, 1, 1]); expect(over.kind).toBe('shower');
     wishWeather('clear'); for (let t = 0; t < 16; t += 0.1) weatherOver(0.1, 'briarvale', false); expect(over.fall).toBe(0); expect(over.wet).toBeGreaterThan(0.3);
   });
