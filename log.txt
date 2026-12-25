@@ -1,41 +1,112 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (26 tests) 11375ms
+ ✓ packages/server/test/vale.test.ts (26 tests) 11469ms
    ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 10553ms
- ✓ packages/shared/test/vale.test.ts (24 tests) 3619ms
+     ✓ nobody shoots from a place enemies cannot reach 10648ms
+ ✓ packages/shared/test/vale.test.ts (24 tests) 3646ms
    ✓ the lie of the land (7)
-     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 455ms
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 446ms
    ✓ who and what is where (9)
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 2647ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 2656ms
 stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 6 begun, 4 caught, 2 got away
+hunts: 10 begun, 6 caught, 4 got away
 
- ✓ packages/server/test/pastimes.test.ts (13 tests) 13796ms
+ ❯ packages/server/test/pastimes.test.ts (15 tests | 1 failed) 14793ms
    ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 6068ms
-     ✓ wolves hunt, and now and then they really catch something 595ms
+     ✓ is something for four out of five of them, everywhere in the vale 6082ms
+     ✓ is told to the client, and dropped when somebody attacks 48ms
+     ✓ every kind in the vale has something to do, but nobody finds a king asleep 4ms
+     ✓ wolves hunt, and now and then they really catch something 900ms
    ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 634ms
+     ✓ has people on errands, at work, and with something to say 624ms
    ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2685ms
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2777ms
+   ✓ Larkwell from door to door (2)
+     ✓ has seats at the inn, work in the workshops, and a place in every house where somebody is in 0ms
+     ✓ has a way to every place people go to 11ms
+   ✓ the dog (2)
+     ✓ comes to whoever stands still, and lies down there 85ms
+     ✓ gets round the fountain to whoever stands right behind it, from every side 39ms
    ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 435ms
+     ✓ breaks in some of them, for a moment, and they never run home for it 491ms
+   ✓ the rare ones (1)
+     ✓ stand on dry ground at one of their haunts, and whoever comes near notices something first 29ms
    ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 1026ms
- ✓ packages/server/test/homes.test.ts (6 tests) 17006ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 9906ms
-     ✓ whoever has to appear where a house stands appears in the street before it 5773ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 482ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 349ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 2427ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 2389ms
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 914ms
+   ✓ the day of the town passes once a tick, not twice 3ms
+   ❯ the lamplighters (1)
+     × go up and down the two roads after dark, and sleep by day 515ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 39451ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 833ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 525ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 1246ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 1179ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3448ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 517ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1351ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 1173ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1131ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 563ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 546ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 441ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 456ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 399ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 466ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 355ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 369ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2187ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 4887ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3293ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 422ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 425ms
+     ✓ leave the road to whoever travels, and him alone: taken_along 356ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 343ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 452ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 383ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 342ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 387ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 357ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 357ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 419ms
+     ✓ stay away by themselves where nobody has watched them yet 1258ms
+     ✓ leave somebody alone who stands about 805ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 24331ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 18877ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 5294ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 20564ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 20544ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
 
- Test Files  6 passed (6)
-      Tests  79 passed (79)
-   Start at  03:27:23
-   Duration  68.38s (tests 72%, import 22%, transform 6%)
+ ✓ packages/client/test/vale-company.test.ts (6 tests) 1183ms
+   ✓ small animals keep one company (4)
+     ✓ is there along every road of the vale, and changes with the ground 1074ms
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 5793ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1285ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 939ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1526ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 109ms
 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/pastimes.test.ts > the lamplighters > go up and down the two roads after dark, and sleep by day
+AssertionError: -114, 160: expected 6.635164865555951 to be less than 6
+ ❯ packages/server/test/pastimes.test.ts:202:328
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 155 passed (156)
+   Start at  03:26:12
+   Duration  142.21s (tests 86%, import 9%, transform 5%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/pastimes.test.ts,title=packages/server/test/pastimes.test.ts > the lamplighters > go up and down the two roads after dark%2C and sleep by day,line=202,column=328::AssertionError: -114, 160: expected 6.635164865555951 to be less than 6%0A ❯ packages/server/test/pastimes.test.ts:202:328%0A%0A
