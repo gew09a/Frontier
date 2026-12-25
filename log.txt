@@ -1,5 +1,2 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":14.05599999999999
-{"kind":"pack","name":"wheel_guard","crew":"warrior","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":23.039999999999
-{"kind":"pack","name":"rest_walk","crew":"warrior","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":17.80799999999999
-{"kind":"pack","name":"rest_west","crew":"warrior","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":16.972,"low":0.49
-{"kind":"pack","name":"rest_guard","crew":"warrior","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":24.4660000000000
+nave-f {"calls":56,"triangles":107120,"programs":21,"geometries":42,"createMs":949,"updateMs":0.015}
+cloister-f {"calls":51,"triangles":106885,"createMs":949,"updateMs":0.015}
