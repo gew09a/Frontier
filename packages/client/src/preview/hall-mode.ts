@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { DUNGEONS, dungeonZone, groundOf, type DungeonId } from '@frontier/shared';
+import { DUNGEONS, collisionForZone, dungeonZone, groundOf, type CollisionWorld, type DungeonId } from '@frontier/shared';
+import { createOrbitCamera } from '../render/camera.ts';
 import { createDungeon } from '../render/env/dungeon/index.ts';
 import { updateSeeThrough } from '../render/seeThrough.ts';
 import type { EnvModeContext } from './env-mode.ts';
@@ -23,7 +24,7 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
   scene.add(env.object);
   const fog = new THREE.Fog(0, 1, 2), focus = new THREE.Vector3(), cast = new THREE.Group();
   scene.fog = fog; scene.add(cast);
-  let clock = 10;
+  let clock = 10, world: CollisionWorld | null = null;
 
   const look = (s: URLSearchParams): object => {
     const num = (k: string, d: number) => Number(s.get(k) ?? d), v = VIEWS[s.get('at') ?? 'nave'] ?? VIEWS.nave!;
@@ -41,6 +42,15 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
     focus.set(x, y, z);
     for (let t = 0; t < 7; t += 0.1) env.update(0.1, (clock += 0.1), focus, camera);
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.fog; renderer.toneMappingExposure = env.mood.exposure;
+    // &orbit: through the game's own camera, after a few steps on the spot. `pitch` in radians then.
+    if (s.has('orbit')) {
+      world ??= collisionForZone(dungeonZone(def));
+      const orbit = createOrbitCamera(camera, { shake: false, mouseSensitivity: 1 } as Parameters<typeof createOrbitCamera>[1]);
+      orbit.setWorld(world); orbit.setClosed(env.closed ?? null); orbit.yaw = yaw; orbit.pitch = num('pitch', 0.24);
+      for (let i = 0; i < 40; i++) { if (s.has('back')) orbit.zoom(Math.sign(num('back', 9) - 9)); orbit.update(0.05, x, y, z); }
+      env.update(0.1, (clock += 0.1), focus, camera);
+      updateSeeThrough(camera, x, y, z, 1, orbit.blockers, orbit.closed, orbit.faded);
+    }
     const t1 = performance.now();
     for (let i = 0; i < 60; i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
     return { createMs: created, updateMs: +((performance.now() - t1) / 60).toFixed(3) };

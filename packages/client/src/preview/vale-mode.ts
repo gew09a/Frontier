@@ -103,9 +103,9 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
     if (orbiting) {
       world ??= createCollisionWorld(BRIARVALE.bounds, valeColliders(), valeHeight);
       const orbit = createOrbitCamera(camera, { shake: false, mouseSensitivity: 1 } as Parameters<typeof createOrbitCamera>[1]); camera.fov = num('fov', 58); camera.updateProjectionMatrix();
-      orbit.setWorld(world); orbit.setIndoors((a, b) => env.ceiling?.(a, b) ?? Infinity); orbit.yaw = yaw; orbit.pitch = num('pitch', 0.24); if (s.has('back')) for (let i = 0; i < 40; i++) orbit.zoom(orbit.distance > num('back', 9) ? -0.4 : 0.4), orbit.update(0.2, x, y, z);
+      orbit.setWorld(world); orbit.setClosed(env.closed ?? null); orbit.yaw = yaw; orbit.pitch = num('pitch', 0.24); if (s.has('back')) for (let i = 0; i < 40; i++) orbit.zoom(orbit.distance > num('back', 9) ? -0.4 : 0.4), orbit.update(0.2, x, y, z);
       for (let i = 0; i < 30; i++) { orbit.update(0.1, x, y, z); env.update(0.1, (clock += 0.1), focus, camera); }
-      updateSeeThrough(camera, x, y, z, 1, orbit.blockers); smokeEye.copy(camera.position);
+      updateSeeThrough(camera, x, y, z, 1, orbit.blockers, orbit.closed, orbit.faded); smokeEye.copy(camera.position);
     }
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure;
     // What the scenery costs per frame, without the drawing.

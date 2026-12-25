@@ -33,6 +33,7 @@ uniform vec4 uLampHue[${LAMPS}];
 uniform vec4 uAlarm;
 #ifdef HALL_OPEN
 uniform float uOpen;
+uniform float uSeeIn;
 uniform vec4 uSeeThrough;
 float hallDither( vec2 p ) { return fract( 52.9829189 * fract( dot( floor( p ), vec2( 0.06711056, 0.00583715 ) ) ) ); }
 #endif
@@ -48,7 +49,8 @@ const OPEN = /* glsl */`
     open = max( open, smoothstep( 4.2, 2.0, length( vViewPosition ) ) );
   #endif
   open = max( open, uSeeThrough.w * smoothstep( 0.95, 0.86, share ) * smoothstep( 1.5, 1.0, length( off ) / max( share, 0.02 ) ) );
-  if ( open > hallDither( gl_FragCoord.xy ) ) discard;
+  // The camera that stays inside never needs any of it. (Pictures from elsewhere do.)
+  if ( uSeeIn < 0.5 && open > hallDither( gl_FragCoord.xy ) ) discard;
 }
 #endif
 `;
@@ -85,7 +87,7 @@ vec3 outgoingLight;
 
 function hall(o: { form: string; near: string; open?: { value: number }; roof?: boolean }): (s: THREE.WebGLProgramParametersWithUniforms) => void {
   return (s) => {
-    Object.assign(s.uniforms, lampUniforms, o.open ? { uOpen: o.open, uSeeThrough: seeThroughUniforms.uSeeThrough } : {});
+    Object.assign(s.uniforms, lampUniforms, o.open ? { uOpen: o.open, uSeeThrough: seeThroughUniforms.uSeeThrough, uSeeIn: seeThroughUniforms.uSeeIn } : {});
     const defines = `#define HALL_FORM ${o.form}\n#define HALL_NEAR ${o.near}\n${o.open ? '#define HALL_OPEN\n' : ''}${o.roof ? '#define HALL_ROOF\n' : ''}`;
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vHallAt;\nvoid main() {').replace('#include <project_vertex>', `${VERT}\n#include <project_vertex>`);
     const cut = s.fragmentShader.replace(/vec3 outgoingLight = [^;]+;/, LIT);

@@ -3,6 +3,7 @@ import { DUNGEONS, groundOf, isDungeon, type DungeonDef, type DungeonId, type Wi
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
 import { surfaceUniforms, viewFocus, worldUniforms } from '../../materials/index.ts';
+import { closedHall } from '../closed.ts';
 import { createLightRig } from '../lights.ts';
 import { createSky } from '../sky.ts';
 import { createAir } from './air.ts';
@@ -68,6 +69,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   below.position.y = -34; rock.add(below);
   object.add(rock, things.mesh, gates.object, water.object, air.object, sky, rig.group, live.object);
 
+  const inside = closedHall((x, z) => roofOver(roofs, x, z)?.height(x, z) ?? g.roomAt(x, z)?.top ?? 30);
   const first = styleOf(def.rooms[0]!.style), mood: EnvironmentView['mood'] = { sky: new THREE.Color(first.haze), fog: new THREE.Color(first.haze), fogNear: first.near, fogFar: first.far, exposure: 1 };
   const all: ReadonlySet<string> = new Set(def.rooms.map((r) => r.id)), haze = new THREE.Color(), eye = new THREE.Vector3(), bell = def.bosses.find((b) => b.last);
   let room = def.rooms[0]!.id, seen = all, lastX = Infinity, lastZ = Infinity, begun = false, state: WireDungeon | null = null, clock: () => number = () => 0, hasEye = false;
@@ -81,7 +83,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   };
   return {
     object, mood, sun: rig.sun,
-    ceiling: (x, z) => roofOver(roofs, x, z)?.height(x, z) ?? g.roomAt(x, z)?.top ?? 30,
+    closed: () => inside,
     setDungeon(next, now) {
       // On coming in everything already is as it is; later one watches it change.
       gates.set(next ? next.open : def.gates.filter((d) => d.open).map((d) => d.id), !state || !next);

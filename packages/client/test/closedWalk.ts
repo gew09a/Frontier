@@ -1,18 +1,18 @@
 import * as THREE from 'three';
-import { BRIARVALE, DUNGEONS, PLAYER_SPEED, VALE_STRUCTURES, buildNav, collisionForZone, createMoveState, dungeonZone, groundOf, navField, onFloor, roomOf as roomIn, stepMovement, valeHeight, wayPoint, type CollisionWorld, type Structure } from '@frontier/shared';
-import type { ClientSettings } from '../src/contracts.ts';
+import { BRIARVALE, DUNGEONS, PLAYER_SPEED, VALE_STRUCTURES, buildNav, collisionForZone, createMoveState, dungeonZone, galleryDistance, groundOf, navField, onFloor, roomOf as roomIn, stepMovement, valeHeight, wayPoint, type CollisionWorld, type Structure } from '@frontier/shared';
+import type { ClientSettings, Closed } from '../src/contracts.ts';
 import type { OrbitCamera } from '../src/render/camera.ts';
-import { SOLID_INSIDE, touches, type Room } from '../src/render/closed.ts';
+import { CANDLEPIT, closedHall, closedHome } from '../src/render/env/closed.ts';
 import { roofOver, roofsOf } from '../src/render/env/dungeon/roofs.ts';
-import { roofOfHome } from '../src/render/underRoof.ts';
 
 /**
  * The measuring walk: somebody goes through a closed space, looks about and fights there, and every picture is asked whether the lens
  * is in the rock, whether one sees oneself, and how fast the lens moved of itself. `npx tsx packages/client/test/closedWalk.ts` prints
  * the table; closed.test.ts holds the camera to it.
  */
-export interface Space { name: string; world: CollisionWorld; ceiling(x: number, z: number): number; way: { x: number; z: number }[]; /** Where the air is, if feet are stopped before the wall one sees. */ room?: Room; /** The same without the thickness of the lens. */ bare?: Room; /** The whole of a house one is in at (x, z). */ home?(x: number, z: number): readonly [number, number] | null }
-type Make = (camera: THREE.PerspectiveCamera, settings: ClientSettings) => Pick<OrbitCamera, 'update' | 'snap' | 'setWorld' | 'distance'> & { setIndoors(ceiling: ((x: number, z: number) => number) | null, air?: Room): void } & { yaw: number; pitch: number };
+export interface Space { name: string; world: CollisionWorld; way: { x: number; z: number }[]; /** As the scenery answers it. */ closed(x: number, z: number): Closed | null; /** Houses: he has gone there. */ moved?(x: number, z: number): void }
+type Orbit = Pick<OrbitCamera, 'update' | 'snap' | 'setWorld' | 'distance' | 'setClosed'> & { yaw: number; pitch: number };
+type Make = (camera: THREE.PerspectiveCamera, settings: ClientSettings) => Orbit;
 export type Walker = 'runs' | 'looks' | 'fights';
 export interface Count { pictures: number; /** Lens in rock. */ rock: number; /** One sees oneself. */ seen: number; /** Why not: out of the picture, behind rock, so near that one's body goes. */ outside: number; hidden: number; near: number; /** Pictures in which the lens was faster than it may. */ fast: number; /** Fastest it ever was beyond what turning allows, m/s. */ top: number; /** Nearer, further, nearer: turns of more than half a metre, per minute. */ pumps: number; /** Metres back, in the middle. */ back: number; ms: number }
 export const SETTINGS = { shake: false, mouseSensitivity: 1 } as ClientSettings;
@@ -49,8 +49,8 @@ function cave(name: string, arms: readonly (readonly Knot[])[], way: readonly (r
   // Feet are stopped by a cliff half a metre before the wall one sees: nobody stands with his shoulder in it.
   const tight = (x: number, z: number): number => { let least = Infinity; for (let i = 0; i < 9; i++) { const d = i === 8 ? 0 : i < 4 ? 0.45 : 0.32, a = (i * Math.PI) / 2 + (i > 3 ? Math.PI / 4 : 0), px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d; least = Math.min(least, of(roofs, px, pz) - of(floors, px, pz)); } return least; };
   const world: CollisionWorld = { bounds: { minX: -60, maxX: 60, minZ: -90, maxZ: 20 }, query: () => [], height: (x, z) => of(floors, x, z) + Math.max(0, 1.7 - tight(x, z)) * 6, climb: 1.1 };
-  const L = 0.3, room: Room = (x, z, out) => { let lo = of(floors, x, z), hi = of(roofs, x, z); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, px = x + Math.sin(a) * L, pz = z + Math.cos(a) * L; lo = Math.max(lo, of(floors, px, pz)); hi = Math.min(hi, of(roofs, px, pz)); } out.lo = lo + L; out.hi = hi - L; };
-  return { name, world, room, bare: (x, z, out) => { out.lo = of(floors, x, z); out.hi = of(roofs, x, z); }, ceiling: (x, z) => of(roofs, x, z), way: way.map(([x, z]) => ({ x, z })) };
+  const inside: Closed = { air: (_w, x, z, thick, out) => { let lo = of(floors, x, z), hi = of(roofs, x, z); if (thick > 0) for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, px = x + Math.sin(a) * thick, pz = z + Math.cos(a) * thick; lo = Math.max(lo, of(floors, px, pz)); hi = Math.min(hi, of(roofs, px, pz)); } out.lo = lo + thick; out.hi = hi - thick; } };
+  return { name, world, closed: () => inside, way: way.map(([x, z]) => ({ x, z })) };
 }
 const crawl: Knot[] = [[0, 0, 0, 1.6, 2.3], [0, -9, 0.2, 1.3, 2.1], [4, -17, 0.9, 1.25, 2.05], [11, -21, 1.2, 1.5, 2.2], [19, -19, 0.6, 2.6, 2.6], [26, -23, 0.2, 1.3, 2.1], [29, -32, -0.6, 1.25, 2.1], [25, -41, -1, 1.7, 2.4]];
 const bends: Knot[] = [[0, 0, 0, 2.2, 3.4], [0, -10, 0, 1.7, 3], [9, -14, 1.4, 1.6, 3.2], [12, -5, 2.4, 2.3, 4.6], [21, -4, 2.2, 1.6, 2.9], [23, -14, 0.6, 1.9, 3.4], [15, -21, -0.8, 1.7, 3.8], [18, -31, -2.4, 2.4, 4.4], [29, -30, -3, 1.6, 2.8], [34, -21, -2.2, 2, 3.6], [43, -22, -1, 3, 5]];
@@ -68,7 +68,7 @@ export function abbey(): Space {
   const def = DUNGEONS.drowned_abbey, g = groundOf('drowned_abbey'), world = collisionForZone(dungeonZone(def)), roofs = roofsOf(def), nav = buildNav(world, g.inside), way: { x: number; z: number }[] = [];
   let at = { x: def.checkpoints[0]!.x, z: def.checkpoints[0]!.z };
   // Through every room, the nearest one next.
-  const left = def.rooms.map((r) => { const f = def.floors.filter((q) => q.room === r.id && !q.steps); const s = f[f.length >> 1]!.shape; return { x: s.reduce((n, p) => n + p[0], 0) / s.length, z: s.reduce((n, p) => n + p[1], 0) / s.length }; });
+  const left = def.rooms.map((r) => { const f = def.floors.filter((q) => q.room === r.id); const s = f[f.length >> 1]!.shape; return { x: s.reduce((n, p) => n + p[0], 0) / s.length, z: s.reduce((n, p) => n + p[1], 0) / s.length }; });
   while (left.length) {
     const field = navField(nav, at.x, at.z, 900); let best = -1, near = Infinity;
     left.forEach((q, i) => { const k = Math.hypot(q.x - at.x, q.z - at.z); if (k < near) { near = k; best = i; } });
@@ -76,32 +76,36 @@ export function abbey(): Space {
     const f = navField(nav, to!.x, to!.z, 900);
     for (let i = 0; i < 400; i++) { const p = wayPoint(f, at.x, at.z, 5); if (!p) break; at = { x: p.x, z: p.z }; way.push(at); }
   }
-  return { name: 'abbey', world, ceiling: (x, z) => roofOver(roofs, x, z)?.height(x, z) ?? g.roomAt(x, z)?.top ?? 30, way };
+  const inside = closedHall((x, z) => roofOver(roofs, x, z)?.height(x, z) ?? g.roomAt(x, z)?.top ?? 30);
+  return { name: 'abbey', world, closed: () => inside, way };
 }
 /** In at the door, round the room and out again, in one house of each kind. */
-export function houses(): Space[] {
+/** `only`: that one. */
+export function houses(only = ''): Space[] {
   const world = collisionForZone(BRIARVALE), seen = new Set<string>(), out: Space[] = [];
   for (const s of VALE_STRUCTURES as readonly Structure[]) {
-    const room = roomIn(s); if (!room || room.top > 20 || s.kind === 'mage_tower' || seen.has(s.kind)) continue;
+    const room = roomIn(s); if (!room || room.top > 20 && s.kind !== 'keep' || s.kind === 'mage_tower' || seen.has(s.kind)) continue;
     seen.add(s.kind);
     const k = s.kind === 'windmill' ? 2 : 1, y = valeHeight(s.x, s.z), at = (u: number, v: number): { x: number; z: number } => ({ x: s.x + (u * Math.cos(s.yaw) + v * Math.sin(s.yaw)) * k, z: s.z + (-u * Math.sin(s.yaw) + v * Math.cos(s.yaw)) * k });
     const f = room.floor[0]!, last = room.floor.at(-1)!, d = room.door[0], x0 = f[0] + 0.7, x1 = f[1] - 0.7, z0 = f[2] + 0.7, z1 = f[3] - 0.7;
-    const roof = roofOfHome(s, room, y, s.kind === 'windmill' ? 2 : 1);
+    const there = closedHome(s, room, y, k)!;
     let within = false;
     out.push({
       name: `house: ${s.kind}`, world, way: [at(d, last[3] + 9), at(d, last[3] + 2), at(d, last[3] - 0.6), at((x0 + x1) / 2, z1), at(x0, z1), at(x0, z0), at(x1, z0), at(x1, z1), at(d, z1), at(d, last[3]), at(d, last[3] + 7), at(d - 4, last[3] + 9)],
       // As the scenery does it: somebody is in once he stands well inside, and out when he has left the floor.
-      ceiling: Object.assign((x: number, z: number) => (within ? roof(x, z) : Infinity), { moved(x: number, z: number) { within = within ? onFloor(s, room, x, z, 0.25) : onFloor(s, room, x, z, -0.35); } }),
+      closed: () => (within ? there : null), moved(x, z) { within = within ? onFloor(s, room, x, z, 0.25) : onFloor(s, room, x, z, -0.35); },
     });
   }
-  return out;
+  let below = false;
+  out.push({ name: 'mine: Candlepit', world, way: [[-248, 27], [-255.5, 21.6], [-270.4, 12.8], [-283, 13.4], [-287, 8], [-287.6, 0], [-285, 13], [-270.4, 12.8], [-255.5, 21.6], [-248, 27]].map(([x, z]) => ({ x: x!, z: z! })), closed: () => (below ? CANDLEPIT : null), moved(x, z) { below = galleryDistance(x, z) < (below ? 0.1 : -0.8) && x < (below ? -258 : -260); } });
+  return out.filter((q) => q.name.includes(only));
 }
 
 // ── The walk ────────────────────────────────────────────────────────────────────
 const turnTo = (from: number, to: number): number => { const d = to - from; return d - Math.round(d / (Math.PI * 2)) * Math.PI * 2; };
 export function walk(space: Space, make: Make, walker: Walker, fps = 60, each?: (n: number, cam: THREE.PerspectiveCamera, x: number, y: number, z: number, orbit: ReturnType<Make>) => void): Count {
-  const cam = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 900), orbit = make(cam, SETTINGS), { world, way } = space, dt = 1 / fps, moved = (space.ceiling as { moved?(x: number, z: number): void }).moved;
-  orbit.setWorld(world); orbit.setIndoors(space.ceiling, space.room);
+  const cam = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 900), orbit = make(cam, SETTINGS), { world, way } = space, dt = 1 / fps, moved = space.moved;
+  orbit.setWorld(world); orbit.setClosed(space.closed);
   // The very feet of the game, sixty steps a second.
   const me = createMoveState(way[0]!.x, way[0]!.z, 0, world);
   let { x, y, z } = me, next = 1, spin = 0, n = 0, time = 0, fight = 0, foe = { x: 0, z: 0 }, since = 0, steps = 0, tried = 0;
@@ -144,7 +148,7 @@ export function walk(space: Space, make: Make, walker: Walker, fps = 60, each?: 
     p.set(x, y + 1.25, z).project(cam);
     const framed = Math.abs(p.x) < 0.98 && Math.abs(p.y) < 0.98 && p.z < 1; let clear = true; const parts = Math.ceil(Math.hypot(e.x - x, e.z - z, e.y - y - 1.25) / 0.1);
     for (let i = 1; i < parts && clear; i++) { const t = i / parts; if (solid(space, x + (e.x - x) * t, y + 1.25 + (e.y - y - 1.25) * t, z + (e.z - z) * t, 0, x, z)) clear = false; }
-    if (!framed) c.outside++; else if (!clear) c.hidden++; else if (orbit.distance < 0.95) c.near++; else c.seen++;
+    if (!framed) c.outside++; else if (!clear) c.hidden++; else if (orbit.distance < 0.75) c.near++; else c.seen++;
     const sy = Math.sin(yaw), cy = Math.cos(yaw), dx = e.x - x, dz = e.z - z, r = -cy * dx + sy * dz, b = -(sy * dx + cy * dz), u = e.y - y;
     if (n > 30) {
       const v = Math.hypot(r - was.r, u - was.u, b - was.b) / dt - 5 * Math.abs(turnTo(was.yaw, yaw)) / dt;
@@ -163,14 +167,16 @@ export function walk(space: Space, make: Make, walker: Walker, fps = 60, each?: 
 /** Is this in the rock, in a wall, over the roof? The house next door does not count, it opens up. */
 const g = { lo: 0, hi: 0 };
 function solid(s: Space, x: number, y: number, z: number, air: number, px: number, pz: number): boolean {
-  if (s.bare) { s.bare(x, z, g); return y < g.lo + air || y > g.hi - air; }
-  if (y < s.world.height(x, z) + air) return true;
-  const in_ = s.ceiling(px, pz) < Infinity;
-  if (in_ && y > s.ceiling(x, z) - air) return true;
-  if (!in_) return false;
-  for (const c of s.world.query(x, z, 0.1)) {
-    if (c.whole ? Math.hypot(c.whole[0] - px, c.whole[1] - pz) > 7 : c.tag === undefined || !SOLID_INSIDE.test(c.tag)) continue;
-    if (touches(c, x, z, air) && y < s.world.height(c.x, c.z) + c.h) return true;
-  }
-  return false;
+  const c = s.closed(px, pz);
+  if (!c) return y < s.world.height(x, z) + air;
+  c.air(s.world, x, z, air, g);
+  return y < g.lo || y > g.hi;
 }
+/** The camera of before, which asked for ceilings. */
+export const asBefore = (make: (camera: THREE.PerspectiveCamera, settings: ClientSettings) => Omit<Orbit, 'setClosed'> & { setIndoors(c: ((x: number, z: number) => number) | null): void }, world: () => CollisionWorld): Make => (camera, settings) => {
+  const o = make(camera, settings);
+  let px = 0, pz = 0;
+  const update = o.update.bind(o);
+  o.update = (dt, x, y, z) => { px = x; pz = z; update(dt, x, y, z); };
+  return Object.assign(o, { setClosed(ask: ((x: number, z: number) => Closed | null) | null) { o.setIndoors(ask && ((x, z) => { const c = ask(px, pz); if (!c) return Infinity; c.air(world(), x, z, 0, g); return g.lo > g.hi ? -Infinity : g.hi; })); } });
+};

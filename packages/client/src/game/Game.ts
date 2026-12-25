@@ -160,7 +160,7 @@ export function createGame(o: GameOptions) {
     },
   });
   /** Tell a scenery that has just been put up what the world looks like now. */
-  const dressZone = () => { env?.setSieges?.(state.sieges); if (state.world) env?.setNodes?.(state.world.nodes); env?.setDungeon?.(state.dungeon, serverNow); orbit.setIndoors(env?.ceiling ?? null); };
+  const dressZone = () => { env?.setSieges?.(state.sieges); if (state.world) env?.setNodes?.(state.world.nodes); env?.setDungeon?.(state.dungeon, serverNow); orbit.setClosed(env?.closed ?? null); };
   const showZone = (z: ZoneDef) => {
     zone = z;
     env = loader.environment(z);
@@ -292,9 +292,9 @@ export function createGame(o: GameOptions) {
       orbit.setFlight(me.mode === FLYING, Math.hypot(me.vx, me.vy, me.vz));
       watchProps();
       orbit.update(dt, me.x, me.y, me.z);
-      updateSeeThrough(camera, me.x, me.y, me.z, 1, orbit.blockers);
+      updateSeeThrough(camera, me.x, me.y, me.z, 1, orbit.blockers, orbit.closed, orbit.faded);
       // Looking up from the ground pulls the camera into the body; first person beats seeing teeth.
-      if (me.view) me.view.object.visible = orbit.distance > FIRST_PERSON_M;
+      if (me.view) me.view.object.visible = orbit.closed ? orbit.faded < 0.98 : orbit.distance > FIRST_PERSON_M;
       hover();
       const t = state.target;
       ring.update(dt, t, t ? Math.max(0.75, (t.view?.radius ?? t.radius) * 1.25) : 1, t ? ringColor(t) : 0);

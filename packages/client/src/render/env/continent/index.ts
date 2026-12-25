@@ -119,7 +119,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   const self: ContinentEnvironment = {
     object, terrain, air, models, woods, portraits, labour, sun: air.sun, mood: air.mood,
     get arrived() { return arrived; },
-    ceiling: homes.ceiling,
+    closed: () => homes.closed,
     setDetail(l) {
       if (l === level) return;
       level = l; fine = FINESSE[l]!;

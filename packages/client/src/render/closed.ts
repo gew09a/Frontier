@@ -1,4 +1,4 @@
-import type { Collider, CollisionWorld, Whole } from '@frontier/shared';
+import type { Collider } from '@frontier/shared';
 
 /**
  * Where the lens goes when there is rock, wall or roof round somebody: in a house, in the abbey, in a cave. Numbers only, no
@@ -29,26 +29,6 @@ export function touches(c: Collider, x: number, z: number, margin: number): bool
   return Math.abs((x - c.x) * co - (z - c.z) * s) < c.hx + margin && Math.abs((x - c.x) * s + (z - c.z) * co) < c.hz + margin;
 }
 
-/**
- * The room somebody is in, for a lens this thick: floor, roof and walls of a collision world. `home`: the middle of the house one is
- * in, if it is a house: its walls and tables are solid, those of the house next door make way as they do outside.
- */
-export function roomOf(world: CollisionWorld, ceiling: (x: number, z: number) => number, thick: number, home: Whole | null): Room {
-  const slant = thick * 0.7;
-  return (x, z, out) => {
-    let lo = world.height(x, z), hi = ceiling(x, z);
-    if (hi > lo) for (let i = 0; i < 8; i++) {
-      const d = i < 4 ? thick : slant, px = x + (i === 0 || i === 4 || i === 5 ? d : i === 1 || i === 6 || i === 7 ? -d : 0), pz = z + (i === 2 || i === 4 || i === 6 ? d : i === 3 || i === 5 || i === 7 ? -d : 0);
-      lo = Math.max(lo, world.height(px, pz)); hi = Math.min(hi, ceiling(px, pz));
-    }
-    if (hi > lo) for (const c of world.query(x, z, thick)) {
-      if (c.whole !== undefined ? home === null || c.whole[0] !== home[0] || c.whole[1] !== home[1] : c.tag === undefined || !SOLID_INSIDE.test(c.tag)) continue;
-      if (touches(c, x, z, thick)) lo = Math.max(lo, world.height(c.x, c.z) + c.h);
-    }
-    out.lo = lo + thick; out.hi = hi - thick;
-  };
-}
-
 /** Metres per second the lens moves of itself, at most: what comes from walking and from turning the head is not counted. */
 export const LENS_SPEED = 9;
 /** Turning, it has to follow the walls as they come round: so much more for every radian per second. */
@@ -71,10 +51,12 @@ const REST_S = [0.12, 0.85] as const, BACK_SPEED = [4.4, 2.2] as const, LAZY = [
 const STRIDE = 0.4;
 /** Under a low roof the line of sight begins so much lower at most. */
 const DUCK_M = 0.7;
-/** So long it may be without sight of the one it follows. */
-const LOST_S = 0.4;
+/** So long it may be without sight of the one it follows. Further round than that it would soon look him in the face: there it waits less, and beyond the second not at all. */
+const LOST_S = 0.4, ROUND = 1, FACE = 1.3;
+/** It climbs over what stands behind one's back only if that is so much steeper than one looks, or so many metres higher; else that is a wall. */
+const CLIMB = 0.35, CLIMB_M = 1.1;
 /** With one's back to the wall it goes over one's head instead: so many metres up, the nearer it is. */
-const OVER_M = 0.75, OVER = [0.35, 1.7] as const;
+const OVER_M = 0.9, OVER = [0.35, 1.7] as const;
 /** Air it likes to have over and under itself besides its own thickness. */
 const EASE = 0.12;
 /** It goes nowhere where it would have less than so much to move up and down in: along the foot of a wall the roof comes down like a shutter. */
@@ -137,7 +119,7 @@ export function createClosedLens(): ClosedLens {
   let h = 1, a = 0, s = 0, side = 0, offX = 0, offZ = 0, rested = 0, lost = 0, lastX = NaN, lastZ = NaN, lastYaw = 0, vx = 0, vz = 0, turning = 0;
   const from = { x: 0, y: 0, z: 0 };
   /** How steep the line may be to get this far: set by `free`. */
-  let least = -Infinity, most = Infinity;
+  let least = -Infinity, most = Infinity, steepest = Infinity;
   /** The same where the line is as long as it is now. */
   let leastHere = -Infinity, mostHere = Infinity;
   const far = new Float64Array(FAN.length), top = new Float64Array(FAN.length);
@@ -151,14 +133,14 @@ export function createClosedLens(): ClosedLens {
       const d = Math.min(reach, was + step);
       room(x + dx * d, z + dz * d, gap);
       const lo = Math.max(least, (gap.lo - y) / d), hi = Math.min(most, (gap.hi - y) / d);
-      if (lo + play / d <= hi) { least = lo; most = hi; if (d <= h + STRIDE) { leastHere = lo; mostHere = hi; } was = d; continue; }
+      if (lo + play / d <= hi && lo <= Math.max(steepest, CLIMB_M / d)) { least = lo; most = hi; if (d <= h + STRIDE) { leastHere = lo; mostHere = hi; } was = d; continue; }
       // Somewhere in this stretch it ends: to a centimetre, or it would come and go in steps.
       let a0 = was, b0 = d;
       while (b0 - a0 > 0.01) {
         const m = (a0 + b0) / 2;
         room(x + dx * m, z + dz * m, gap);
         const l = Math.max(least, (gap.lo - y) / m), t = Math.min(most, (gap.hi - y) / m);
-        if (l + play / m <= t) { a0 = m; least = l; most = t; } else b0 = m;
+        if (l + play / m <= t && l <= Math.max(steepest, CLIMB_M / m)) { a0 = m; least = l; most = t; } else b0 = m;
       }
       return a0;
     }
@@ -191,6 +173,7 @@ export function createClosedLens(): ClosedLens {
       turning += (clamp(turned / dt, -5, 5) - turning) * k;
       lastX = x; lastZ = z; lastYaw = yaw;
 
+      steepest = rise + CLIMB;
       // Which way there is room.
       let best = 0, value = -Infinity;
       for (let i = 0; i < FAN.length; i++) {
@@ -259,7 +242,7 @@ export function createClosedLens(): ClosedLens {
         if (least < Infinity) { px = qx; pz = qz; py = qy; may -= least; } else { px = tx; pz = tz; py = ty; }
       }
       const way = Math.hypot(tx - px, ty - py, tz - pz);
-      if (way <= may || lost > LOST_S) { px = tx; pz = tz; py = ty; }
+      if (way <= may || lost > LOST_S || Math.abs(Math.atan2(px, pz)) > FACE) { px = tx; pz = tz; py = ty; }
       else if (may > 0) for (let i = 4; i > 0; i--) {
         const q = (may / way) * (i / 4), u = px + (tx - px) * q, v = pz + (tz - pz) * q, w = lift(u, v, py + (ty - py) * q);
         if (Math.hypot(u - px, w - py, v - pz) > may * 1.001) continue;
@@ -267,7 +250,7 @@ export function createClosedLens(): ClosedLens {
       }
       h1 = Math.max(0.02, Math.hypot(px, pz)); a1 = Math.atan2(px, pz); s1 = py / h1;
       // Behind a corner it does not stay: if there is no way round, it goes there at once.
-      lost = free(room, x, y, z, yaw + a1, h1) < h1 - 0.02 || s1 < least - 0.03 || s1 > most + 0.03 ? lost + dt : 0;
+      lost = free(room, x, y, z, yaw + a1, h1) < h1 - 0.02 || s1 < least - 0.03 || s1 > most + 0.03 || Math.abs(a1) > ROUND ? lost + dt * (Math.abs(a1) > ROUND ? 3 : 1) : 0;
       h = h1; a = a1; s = s1;
     },
   };

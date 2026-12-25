@@ -2,7 +2,7 @@ import { createLiveLamps } from '../src/render/env/dungeon/live.ts';
 import { createLightRig } from '../src/render/env/lights.ts';
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { DUNGEONS, DUNGEON_IDS, dungeonZone, groundOf, type WireDungeon } from '@frontier/shared';
+import { DUNGEONS, DUNGEON_IDS, collisionForZone, dungeonZone, groundOf, type WireDungeon } from '@frontier/shared';
 import { createDungeon } from '../src/render/env/dungeon/index.ts';
 import { roofOver, roofsOf } from '../src/render/env/dungeon/roofs.ts';
 import { sightSteps } from '../src/render/env/dungeon/sight.ts';
@@ -50,7 +50,7 @@ describe.each(DUNGEON_IDS)('the building of %s', (id) => {
     const camera = new THREE.PerspectiveCamera(); camera.position.copy(focus);
     for (now = 0; now < 2500; now += 50) env.update(0.05, now / 1000, focus, camera);
     for (const p of def.pools) { const m = env.object.getObjectByName(`water:${p.id}`)!; expect(m.position.y).toBeCloseTo(p.levels[p.start]! - 1, 3); }
-    expect(env.ceiling!(focus.x, focus.z)).toBeGreaterThan(3);
+    const air = { lo: 0, hi: 0 }; env.closed!(focus.x, focus.z)!.air(collisionForZone(dungeonZone(def)), focus.x, focus.z, 0.3, air); expect(air.hi - air.lo).toBeGreaterThan(3 - 0.6);
     env.dispose();
     expect(env.object.parent).toBeNull();
   }, 60_000);

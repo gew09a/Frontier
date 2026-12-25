@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { within } from '@frontier/shared';
+import type { Closed } from '../contracts.ts';
 import { CARD_LAYER, surfaceId } from './materials/surfaces.ts';
 
 /**
@@ -30,7 +32,20 @@ export const seeThroughUniforms = {
   uSeeCut: { value: Array.from({ length: BLOCKERS }, () => new THREE.Vector4()) },
   /** One building that comes or goes as a whole, foundations and all: x, z, radius, how much of it is gone. Whoever fades a house writes it. */
   uSeeFade: { value: new THREE.Vector4(0, 0, -1, 0) },
+  /** Where one is: 0 outside, 1 in somebody's house, 2 in a hall or a cave. In there the camera stays with one, and walls stay as they are. */
+  uSeeIn: { value: 0 },
+  /** From view space to the room one is in: x and z as its floor is written down, y over the boards. */
+  uSeeRoom: { value: new THREE.Matrix4() },
+  /** Its floor, one rectangle or two: middle, half sizes. And how high whatever stands on it may be: over that hangs the ceiling. */
+  uSeeBox: { value: [new THREE.Vector4(), new THREE.Vector4()] },
+  uSeeTop: { value: 0 },
+  /** Oneself: x, z, how far round that, and how much of one's body is gone because the lens has come so near. */
+  uSeeSelf: { value: new THREE.Vector4(0, 0, -1, 0) },
 };
+/** Nearer to a wall than this it belongs to the wall, metres. */
+const HUNG = 0.1;
+/** What moves within this of one's own feet is oneself: body, weapon, cloak. */
+const SELF_M = 0.3;
 
 /** Radius of the small opening at the character, in metres, and its fully open part. */
 const NARROW = 1.35;
@@ -73,6 +88,10 @@ varying float vSeeCut;
 varying float vSeeFade;
 uniform vec4 uSeeThrough;
 uniform vec4 uSeeUp;
+uniform float uSeeIn;
+uniform mat4 uSeeRoom;
+uniform vec4 uSeeBox[2];
+uniform float uSeeTop;
 float seeThroughDither( vec2 p ) {
   // Interleaved gradient noise: even coverage without a visible grid.
   return fract( 52.9829189 * fract( dot( floor( p ), vec2( 0.06711056, 0.00583715 ) ) ) );
@@ -102,6 +121,12 @@ if ( uSeeThrough.w > 0.0 ) {
 #endif
     seeOpen = max( seeOpen, seeFront * smoothstep( ${f(NARROW)}, ${f(NARROW_CORE)}, length( seeOff ) / max( seeShare, 0.02 ) / seeWide ) );
   }
+  if ( uSeeIn > 0.5 && uSeeIn < 1.5 ) {
+    // In a house the table makes way, and not the wall behind it.
+    vec3 seeAt = ( uSeeRoom * vec4( - vViewPosition, 1.0 ) ).xyz;
+    vec2 seeA = abs( seeAt.xz - uSeeBox[0].xy ) - uSeeBox[0].zw, seeB = abs( seeAt.xz - uSeeBox[1].xy ) - uSeeBox[1].zw;
+    if ( min( max( seeA.x, seeA.y ), max( seeB.x, seeB.y ) ) > 0.0 || seeAt.y < 0.1 || seeAt.y > uSeeTop ) seeOpen = 0.0;
+  }
   seeOpen = max( max( seeOpen, vSeeCut * seeStub ), vSeeFade );
   if ( seeOpen * uSeeThrough.w > seeThroughDither( gl_FragCoord.xy ) ) discard;
 }
@@ -126,10 +151,11 @@ export function patchSeeThrough(shader: { uniforms: Record<string, THREE.IUnifor
 const LENS_VERT = /* glsl */`
 vLensCut = 0.0;
 for ( int i = 0; i < ${BLOCKERS}; i ++ ) if ( distance( modelMatrix[3].xz, uSeeCut[i].xy ) < min( uSeeCut[i].z, 0.3 ) ) vLensCut = max( vLensCut, uSeeCut[i].w );
+if ( distance( modelMatrix[3].xz, uSeeSelf.xy ) < uSeeSelf.z ) vLensSelf = uSeeSelf.w; else vLensSelf = 0.0;
 vLensRise = dot( mvPosition.xyz, uSeeUp.xyz ) - uSeeUp.w;
 `;
 const LENS = /* glsl */`
-if ( uSeeThrough.w > 0.0 && max( vLensCut * smoothstep( ${f(STUB)}, ${f(STUB + 0.35)}, vLensRise ), smoothstep( ${f(NEAR_START)}, ${f(NEAR_END)}, 1.0 / ( gl_FragCoord.w * max( - uSeeThrough.z, 0.1 ) ) ) ) > fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) ) ) discard;
+if ( uSeeThrough.w > 0.0 && max( max( vLensSelf, vLensCut * smoothstep( ${f(STUB)}, ${f(STUB + 0.35)}, vLensRise ) ), smoothstep( ${f(NEAR_START)}, ${f(NEAR_END)}, 1.0 / ( gl_FragCoord.w * max( - uSeeThrough.z, 0.1 ) ) ) ) > fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) ) ) discard;
 `;
 const cleared = new WeakSet<THREE.Material>();
 
@@ -142,20 +168,29 @@ export function clearLens(material: THREE.Material): void {
     compile(shader, renderer);
     Object.assign(shader.uniforms, seeThroughUniforms);
     shader.vertexShader = shader.vertexShader
-      .replace('void main() {', `uniform vec4 uSeeUp;\nuniform vec4 uSeeCut[${BLOCKERS}];\nvarying float vLensCut;\nvarying float vLensRise;\nvoid main() {`)
+      .replace('void main() {', `uniform vec4 uSeeUp;\nuniform vec4 uSeeCut[${BLOCKERS}];\nvarying float vLensCut;\nuniform vec4 uSeeSelf;\nvarying float vLensSelf;\nvarying float vLensRise;\nvoid main() {`)
       .replace('#include <clipping_planes_vertex>', `#include <clipping_planes_vertex>\n${LENS_VERT}`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', 'uniform vec4 uSeeThrough;\nvarying float vLensCut;\nvarying float vLensRise;\nvoid main() {')
+      .replace('void main() {', 'uniform vec4 uSeeThrough;\nvarying float vLensSelf;\nvarying float vLensCut;\nvarying float vLensRise;\nvoid main() {')
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${LENS}`);
   };
   material.customProgramCacheKey = () => `${key()}-lens`;
   material.needsUpdate = true;
 }
 
-const v = new THREE.Vector3();
+const v = new THREE.Vector3(), toRoom = new THREE.Matrix4();
 
 /** Once per frame after the camera has moved. (x, y, z) are the character's feet; `blockers` comes from the orbit camera. */
-export function updateSeeThrough(camera: THREE.Camera, x: number, y: number, z: number, strength: number, blockers: readonly Blocker[] = []): void {
+export function updateSeeThrough(camera: THREE.Camera, x: number, y: number, z: number, strength: number, blockers: readonly Blocker[] = [], closed: Closed | null = null, faded = 0): void {
+  const u = seeThroughUniforms, home = closed?.home;
+  u.uSeeSelf.value.set(x, z, faded > 0 ? SELF_M : -1, faded);
+  u.uSeeIn.value = home ? 1 : closed ? 2 : 0;
+  if (home) {
+    const { s, room, scale: k } = home, c = Math.cos(s.yaw), n = Math.sin(s.yaw), wide = within(s, s.x + c, s.z - n)[0];
+    u.uSeeRoom.value.set(c * wide, 0, -n * wide, 0, 0, 1 / k, 0, 0, n / k, 0, c / k, 0, 0, 0, 0, 1).multiply(toRoom.makeTranslation(-s.x, -home.y, -s.z)).multiply(camera.matrixWorld);
+    for (let i = 0; i < 2; i++) { const f = room.floor[i] ?? room.floor[0]!; u.uSeeBox.value[i]!.set((f[0] + f[1]) / 2, (f[2] + f[3]) / 2, (f[1] - f[0]) / 2 - HUNG, (f[3] - f[2]) / 2 - HUNG); }
+    u.uSeeTop.value = room.top - 0.35;
+  }
   const view = camera.matrixWorldInverse;
   v.set(x, y + 1.05, z).applyMatrix4(view);
   seeThroughUniforms.uSeeThrough.value.set(v.x, v.y, v.z, strength);
@@ -170,4 +205,4 @@ export function updateSeeThrough(camera: THREE.Camera, x: number, y: number, z: 
 }
 
 /** Nobody to look at (character select, previews): leave everything whole. */
-export function closeSeeThrough(): void { seeThroughUniforms.uSeeThrough.value.w = 0; }
+export function closeSeeThrough(): void { seeThroughUniforms.uSeeThrough.value.w = 0; seeThroughUniforms.uSeeIn.value = 0; }
