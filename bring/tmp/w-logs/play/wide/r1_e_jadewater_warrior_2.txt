@@ -1,0 +1,158 @@
+0:00  L26  level   level 26
+0:00  L26  place   Low Palms
+0:00  L26  place   Verdance
+0:00  L26  person  Marjory off the Lark
+0:00  L26  person  The Keel
+0:00  L26  person  Zilla off the Goodwife
+0:01  L26          -> a golden mark: Marjory off the Lark (3 m)
+0:20  L26  quest   Off What?
+        offered at level 26, meant for 26
+0:22  L26          -> Off What?: Have your notch cut (77 m)
+0:32  L26  person  Benno off the Patience
+0:45  L26          -> a golden mark: Ignace Poll (191 m)
+0:53  L26  foe     Barking Frog
+0:54  L26  place   The Knuckles
+1:03  L26  person  Ignace Poll
+1:20  L26  foe     Plank Spider
+1:28  L26  quest   Only Tidying Up
+        offered at level 26, meant for 28
+1:30  L26          -> Off What?: Crab claws (437 m)
+2:31  stuck at -656, 4079
+2:50  stuck at -631, 4045
+3:14  L26  place   The Drowned Gardens
+3:17  L26  foe     Mirejaw
+3:18  L26  foe     Stilt Crab
+3:19  L26  place   The Stilt Roots
+3:39  something in the way at -692.6, 4191.2 towards -693.4, 4192.4
+3:41  something in the way at -690.8, 4192.3 towards -691.8, 4194.0
+3:44  something in the way at -687.8, 4194.5 towards -688.6, 4195.6
+3:46  something in the way at -686.0, 4195.8 towards -687.0, 4197.2
+3:48  something in the way at -684.1, 4197.4 towards -685.4, 4198.8
+3:50  something in the way at -682.5, 4198.9 towards -683.8, 4200.4
+3:50  nobody gets at Stilt Crab at -694, 4196
+4:13  L26  foe     Root Leech
+6:27  L26  foe     Tide Salvor
+   6:02 94% life 27% to spend, at -627,4299: jadewater:stilt_crab27 3 m 76%
+   6:04 89% life 43% to spend, at -627,4299: jadewater:stilt_crab27 2 m 62%
+   6:06 83% life 22% to spend, at -627,4299: jadewater:stilt_crab27 2 m 45%
+   6:08 77% life 7% to spend, at -627,4299: jadewater:stilt_crab27 2 m 32%
+   6:10 71% life 24% to spend, at -627,4299: jadewater:stilt_crab27 2 m 10%
+   6:12 71% life 12% to spend, at -625,4300: nobody
+   6:14 66% life 15% to spend, at -630,4307: nobody
+   6:16 66% life 15% to spend, at -638,4317: nobody
+   6:18 66% life 27% to spend, at -646,4327: jadewater:leech26 4 m 100%, jadewater:leech26 11 m 100%, jadewater:leech26 13 m 100%
+   6:20 56% life 51% to spend, at -647,4328: jadewater:leech26 1 m 83%, jadewater:leech26 2 m 34%, jadewater:leech26 3 m 100%
+   6:22 45% life 33% to spend, at -647,4328: jadewater:leech26 1 m 48%, jadewater:leech26 2 m 62%
+   6:24 73% life 51% to spend, at -647,4328: jadewater:leech26 2 m 4%, jadewater:leech26 2 m 44%
+   6:26 70% life 34% to spend, at -647,4328: jadewater:leech26 2 m 19%
+   6:28 68% life 47% to spend, at -654,4336: nobody
+   6:30 68% life 47% to spend, at -654,4349: nobody
+   6:32 58% life 84% to spend, at -660,4355: jadewater:salvor27 1 m 92%, jadewater:stilt_crab28 8 m 100%
+   6:34 42% life 75% to spend, at -660,4355: jadewater:salvor27 2 m 79%, jadewater:stilt_crab28 2 m 100%
+   6:36 37% life 53% to spend, at -664,4356: jadewater:salvor27 3 m 53%, jadewater:stilt_crab28 5 m 84%
+   6:38 27% life 85% to spend, at -664,4356: jadewater:salvor27 2 m 36%, jadewater:stilt_crab28 3 m 79%
+   6:40 16% life 67% to spend, at -664,4356: jadewater:salvor27 2 m 17%, jadewater:stilt_crab28 3 m 70%
+   6:42 6% life 91% to spend, at -664,4356: jadewater:stilt_crab28 3 m 60%
+   6:44 6% life 67% to spend, at -664,4356: jadewater:stilt_crab28 3 m 45%
+        began at 68%, 16 s, most at once 2, potions 8: Tide Salvor 27 after 2 s dead, Stilt Crab 28 after 3 s 45%
+6:44  fell at -664, 4356, beside jadewater:stilt_crab 28
+6:44  L26  event   died
+6:50  L26  person  Ferdy Sallis
+6:50  L26  foe     Blood Midges
+6:50  L26  place   The Leaning House
+6:53  L26          -> a golden mark: Ferdy Sallis (2 m)
+7:18  L26  quest   Nine to One
+        offered at level 26, meant for 27
+7:20  L26          -> Nine to One: Stones looked at (15 m)
+7:21  L26  foe     One Who Stayed
+9:01  L26          -> Nine to One: The back of it cleared (15 m)
+10:25  L26          -> Off What?: Crab claws (131 m)
+11:31  L26  foe     The Leech Wife
+11:50  L26  foe     Uncle Barnacle
+12:16  L26          -> to Ferdy Sallis with Nine to One (232 m)
+13:37  L26  done    Nine to One
+13:38  L26          -> to Marjory off the Lark with Off What? (511 m)
+13:55  L26  foe     Strangler
+13:59  L26  foe     Hooded Serpent
+16:16  stuck at -623, 3995
+16:48  L26  done    Off What?
+17:11  L26  quest   Imported Goods
+        offered at level 26, meant for 27
+17:13  L26          -> a golden mark: The Keel (5 m)
+17:21  L26  quest   Next One's Supper
+        offered at level 26, meant for 27
+17:23  L26          -> a golden mark: Kesh Eight-Fathom (15 m)
+17:23  L26  person  Kesh Eight-Fathom
+17:51  L26  quest   A Fair Price for Rain
+        offered at level 26, meant for 27
+17:54  L26          -> a golden mark: Zilla off the Goodwife (25 m)
+18:22  L26  quest   Fish on the Step
+        offered at level 26, meant for 28
+18:25  L26          -> a golden mark: Benno off the Patience (130 m)
+19:00  L26  quest   That's How You Know It's Working
+        offered at level 26, meant for 27
+19:26  L26  quest   What's Behind You, Benno?
+        offered at level 26, meant for 28
+19:27  L26          -> That's How You Know It's Working: The beacon kept burning (180 m)
+20:08  L26  event   That's How You Know It's Working: They are coming
+20:09  L26  event   That's How You Know It's Working: Wave 1 of 3
+20:23  L26  event   That's How You Know It's Working: It has gone quiet. Sit down for a moment
+20:30  L26  event   That's How You Know It's Working: Wave 2 of 3
+20:30  L26  foe     Tide Gunner
+20:56  L26  event   That's How You Know It's Working: Wave 3 of 3
+21:25  L26          -> to Benno off the Patience with That's How You Know It's Working (112 m)
+22:03  L26  done    That's How You Know It's Working
+22:04  L26          -> Imported Goods: Bales above the tide (300 m)
+22:47  L26  foe     Peg Second-Hand
+22:49  L26  place   The Punctual Shore
+26:15  L26  gear    Marksman's Lodestone (rare trinket 28)
+26:22  L26          -> to Marjory off the Lark with Imported Goods (269 m)
+27:52  L26  done    Imported Goods
+28:12  L26  quest   Twice Sold
+        offered at level 26, meant for 28
+28:14  L26          -> a golden mark: The Keel (10 m)
+28:25  L26  quest   Finest Overseas
+        offered at level 26, meant for 27
+28:26  L26          -> a golden mark: Benno off the Patience (144 m)
+29:02  L26  quest   Nine Years Late
+        offered at level 26, meant for 28
+29:04  L26          -> Next One's Supper: Crab claws (330 m)
+29:22  L26  person  Mr. Averill
+29:47  stuck at -659, 4081
+track -686,3973 -686,3972 -686,3972 -686,3972 -686,3972 -674,3962 -660,3932 -647,3903 -647,3903 -647,3903 -638,3876 -623,3846 -606,3818 -600,3786 -599,3783 -599,3783 -599,3783 -599,3783 -599,3783 -600,3810 -614,3840 -630,3869 -642,3899 -658,3928 -669,3959 -661,3987 -648,4017 -645,4037 -644,4060 -646,4074 -654,4077 -640,4070 -637,4062 -634,4053 -631,4045 -633,4045 -647,4064 -659,4072 -673,4088 -681,4119 -690,4151 -690,4168 -691,4170 -691,4171 -692,4192 -686,4196 -682,4199 -657,4196 -656,4194 -656,4194 -646,4213 -661,4232 -660,4234 -660,4234 -665,4238 -667,4238 -667,4238 -667,4238 -667,4238 -666,4259 -667,4268 -665,4266 -666,4267 -639,4272 -631,4271 -631,4271 -631,4271 -631,4271 -631,4271 -631,4271 -631,4271 -629,4275 -628,4299 -627,4299 -627,4299 -634,4312 -647,4328 -647,4328 -654,4349 -660,4358 -664,4356 -664,4356 -664,4356 -458,4615 -458,4615 -458,4615 -458,4615 -458,4615 -458,4615 -436,4593 -435,4586 -433,4584 -431,4584 -450,4596 -474,4618 -505,4625 -518,4642 -514,4654 -524,4642 -523,4643 -521,4643 -527,4646 -549,4635 -560,4631 -573,4639 -590,4665 -591,4665 -591,4665 -591,4665 -585,4686 -582,4689 -582,4689 -581,4688 -588,4690 -588,4690 -587,4693 -590,4695 -590,4695 -589,4696 -589,4696 -589,4696 -589,4696 -607,4695 -620,4693 -620,4697 -620,4697 -623,4668 -626,4664 -626,4664 -626,4664 -626,4664 -626,4653 -631,4634 -634,4607 -634,4608 -634,4607 -640,4574 -650,4543 -652,4510 -650,4477 -649,4455 -649,4436 -649,4418 -649,4399 -654,4370 -654,4371 -654,4371 -654,4373 -659,4394 -649,4409 -634,4426 -611,4449 -589,4474 -569,4500 -546,4524 -522,4546 -500,4567 -490,4570 -487,4578 -466,4602 -461,4613 -461,4613 -461,4613 -461,4613 -461,4606 -464,4573 -466,4540 -468,4507 -469,4474 -470,4441 -473,4409 -474,4376 -477,4367 -482,4361 -503,4336 -522,4311 -528,4278 -527,4261 -533,4250 -555,4226 -578,4202 -601,4178 -607,4177 -607,4177 -606,4168 -606,4168 -606,4168 -606,4168 -606,4162 -613,4130 -624,4099 -626,4066 -628,4039 -625,4031 -620,4018 -623,3996 -610,3975 -634,3987 -664,3984 -687,3973 -687,3973 -687,3973 -687,3973 -687,3973 -687,3973 -687,3973 -687,3973 -686,3976 -686,3976 -694,3980 -697,3982 -697,3982 -697,3982 -697,3982 -697,3982 -692,3980 -682,3962 -682,3962 -682,3962 -682,3962 -682,3962 -682,3962 -666,3944 -652,3913 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -657,3895 -684,3877 -692,3880 -697,3888 -708,3890 -735,3872 -763,3857 -794,3848 -801,3842 -789,3848 -789,3848 -787,3849 -787,3849 -810,3858 -810,3858 -812,3860 -812,3860 -812,3860 -794,3845 -785,3841 -782,3839 -782,3839 -782,3839 -782,3839 -756,3843 -725,3856 -693,3861 -668,3882 -646,3900 -646,3900 -646,3900 -646,3899 -667,3875 -691,3852 -714,3828 -739,3806 -764,3785 -780,3757 -800,3732 -824,3710 -849,3688 -865,3663 -861,3657 -861,3657 -873,3652 -875,3650 -875,3650 -875,3650 -875,3650 -881,3655 -903,3657 -930,3675 -958,3676 -956,3673 -956,3673 -979,3674 -1005,3682 -1005,3684 -1005,3684 -1005,3684 -1005,3684 -1010,3689 -1009,3700 -1009,3703 -1013,3700 -1014,3716 -1014,3720 -1014,3720 -1012,3733 -1012,3735 -1012,3735 -1012,3735 -1012,3735 -1015,3738 -1015,3743 -998,3758 -990,3766 -990,3766 -984,3767 -973,3779 -970,3780 -969,3778 -982,3767 -969,3779 -958,3777 -946,3786 -936,3783 -936,3785 -925,3789 -902,3811 -878,3835 -855,3858 -830,3879 -806,3901 -783,3925 -760,3948 -729,3959 -698,3967 -688,3968 -688,3968 -688,3968 -688,3968 -688,3968 -688,3968 -688,3968 -686,3973 -686,3976 -686,3976 -674,3961 -660,3931 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -649,3908 -662,3938 -673,3970 -687,3999 -697,4030 -695,4061 -683,4076 -677,4079 -662,4082 -659,4063 -686,4067
+
+warrior: level 26 after 30 min, 1 deaths, 46 kills, 4 quests, 36270 coins; xp discovery 4355, kill 13031, quest 13725
+levels: 26 at 0:00  26 at 0:00
+more than 3 min without news: 7:21-11:31 after One Who Stayed; 22:49-26:15 after The Punctual Shore
+time: walk 45%, fight 23%, read 18%, rest 7%, work 3%, idle 3%, dead 0%; words 16% of it all, the rest of the reading is buttons and lessons (offers 12.5%, rewards 3.0%, buttons 2.0%, scenes 0.4%, shops 0.1%, clothes 0.1%); walking with nobody and nothing near 226 s
+min  walk fight read rest work  alone  where | new
+  0    27    0   28    0    0     8  Low Palms, The Knuckles | level level 26; place Low Palms; place Verdance; person Marjory off the Lark; person The Keel; person Zilla off the Goodwife; quest Off What?; person Benno off the Patience; foe Barking Frog; place The Knuckles
+  1    35    0   24    0    0     8  The Knuckles, Low Palms | person Ignace Poll; foe Plank Spider; quest Only Tidying Up
+  2    58    0    0    0    0    54  Low Palms | 
+  3    41   17    0    0    1    10  Low Palms, The Drowned Gardens, The Stilt Roots | place The Drowned Gardens; foe Mirejaw; foe Stilt Crab; place The Stilt Roots
+  4    13   33    0   12    2     0  The Stilt Roots | foe Root Leech
+  5     9   31    0   20    0     1  The Stilt Roots | 
+  6     9   35    6    0    1     0  The Stilt Roots, The Leaning House | foe Tide Salvor; event died; person Ferdy Sallis; foe Blood Midges; place The Leaning House
+  7    25   11   19    0    3     0  The Leaning House | quest Nine to One; foe One Who Stayed
+  8    23   17    0    0   17     0  The Leaning House | 
+  9     4   45    0    7    2     0  The Leaning House | 
+ 10    15   23    0   19    1     2  The Leaning House | 
+ 11    47   12    0    0    1     0  The Leaning House, The Stilt Roots | foe The Leech Wife; foe Uncle Barnacle
+ 12    43   15    0    0    0     0  The Stilt Roots, The Leaning House | 
+ 13    30    8   20    0    0     0  The Leaning House | done Nine to One; foe Strangler; foe Hooded Serpent
+ 14    46   13    0    0    1     0  The Stilt Roots, The Drowned Gardens | 
+ 15    28   19    0   12    1    10  The Drowned Gardens, Low Palms | 
+ 16    34    0   26    0    0    30  Low Palms | done Off What?
+ 17     7    0   48    0    0     0  Low Palms | quest Imported Goods; quest Next One's Supper; person Kesh Eight-Fathom; quest A Fair Price for Rain
+ 18    11    0   47    0    0     4  Low Palms | quest Fish on the Step
+ 19    32    0   26    0    0    26  Low Palms | quest That's How You Know It's Working; quest What's Behind You, Benno?
+ 20    16   22    0   10    3     0   | event That's How You Know It's Working: They are coming; event That's How You Know It's Working: Wave 1 of 3; event That's How You Know It's Working: It has gone quiet. Sit down for a moment; event That's How You Know It's Working: Wave 2 of 3; foe Tide Gunner; event That's How You Know It's Working: Wave 3 of 3
+ 21    26    9   11   13    1    12  Low Palms | 
+ 22    50    5    3    0    0     7  Low Palms, The Punctual Shore | done That's How You Know It's Working; foe Peg Second-Hand; place The Punctual Shore
+ 23    16   28    0   12    4     0  The Punctual Shore | 
+ 24    14   28    0   11    7     0  The Punctual Shore | 
+ 25     9   30    0   13    7     0  The Punctual Shore | 
+ 26    31   22    2    0    4     0  The Punctual Shore | gear Marksman's Lodestone (rare trinket 28)
+ 27    37    0   24    0    0    18  Low Palms | done Imported Goods
+ 28    14    0   43    0    0     4  Low Palms | quest Twice Sold; quest Finest Overseas
+ 29    56    0    2    0    0    32  Low Palms | quest Nine Years Late; person Mr. Averill
