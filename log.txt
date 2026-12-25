@@ -1,122 +1,81 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 1809ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 560ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 339ms
- ❯ packages/server/test/pieces.test.ts (36 tests | 1 failed) 31724ms
-   ❯ the stampede at Goldmeadow (5)
-     ✓ leaves somebody alone who has done nothing about the boars yet 3253ms
-     × comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 208ms
-     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 3689ms
-     ✓ goes on when somebody runs down the track to meet them 73ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 350ms
-   ✓ the count at the table (2)
-     ✓ comes out right when somebody stands in the gap 170ms
-     ✓ comes out wrong when nobody does, and is over all the same 156ms
-   ✓ lanterns on the lake (1)
-     ✓ get stuck in the reeds where one can wade, go across at a push, and are counted on the other side 175ms
-   ✓ the evening service (2)
-     ✓ lets everybody lie down again beside whom somebody stands 89ms
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 346ms
-   ✓ Thornkeep (2)
-     ✓ has two of the watch come along to the gate 80ms
-     ✓ is relieved when somebody takes the watch 89ms
-   ✓ the stack at the Smoulder (3)
-     ✓ begins for whoever has said yes to Bet, and for nobody else 22ms
-     ✓ goes to sleep when its sparks are beaten out, each of them with one blow 82ms
-     ✓ is seen from Thornkeep when nobody does anything, and lies where one can get at it 112ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1038ms
-     ✓ let whoever walks on walk on, and have an answer to it 180ms
-     ✓ has somebody in a web follow one's steps as far as Elsbeth 59ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 4315ms
-     ✓ leave somebody alone who is fighting, or for whom they are not meant 30ms
-   ✓ two at the same event (2)
-     ✓ who walks off has it no longer on the board, is not paid, and does not count for the other one; who comes back is part of it again 85ms
-     ✓ who opens the game in a second window reads there what is going on 12ms
-   ✓ over a real connection (14)
-     ✓ stampede is seen by whoever is there, and throws nobody out 118ms
-     ✓ count is seen by whoever is there, and throws nobody out 205ms
-     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10405ms
-     ✓ service is seen by whoever is there, and throws nobody out 110ms
-     ✓ supper is seen by whoever is there, and throws nobody out 107ms
-     ✓ climb is seen by whoever is there, and throws nobody out 106ms
-     ✓ offduty is seen by whoever is there, and throws nobody out 107ms
-     ✓ toll is seen by whoever is there, and throws nobody out 107ms
-     ✓ webbed is seen by whoever is there, and throws nobody out 107ms
-     ✓ firstday is seen by whoever is there, and throws nobody out 106ms
-     ✓ relief is seen by whoever is there, and throws nobody out 107ms
-     ✓ boot is seen by whoever is there, and throws nobody out 106ms
-     ✓ late is seen by whoever is there, and throws nobody out 107ms
- ✓ packages/client/test/ui-frontier.test.ts (31 tests) 16ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 253ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 69ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8988ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5067ms
-     ✓ predicts Disengage to the centimetre 1864ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/server/test/robust.test.ts (5 tests) 23712ms
-   ✓ raw connections (2)
-     ✓ an upgrade that is reset right away does not end the process, on any path 5887ms
-     ✓ one address cannot take all places, nor sit on many without joining 10295ms
-   ✓ one broken thing (3)
-     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1170ms
-     ✓ so is an enemy, and another one takes its place 1104ms
-     ✓ when every tick fails the server says so and stops, instead of pretending 5254ms
- ✓ packages/client/test/sense.test.ts (9 tests) 14082ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 14067ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 7ms
- ✓ packages/server/test/townPaper.test.ts (3 tests) 2357ms
-   ✓ a town on paper and a town worked out (3)
-     ✓ are the same to the millimetre 731ms
-     ✓ come out the same when they are worked out a second time 658ms
-     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 363ms
-stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
-company: somebody within 45 m at 100 % of 545 places, at most 39, pigeon sparrow deer jay rabbit squirrel crow hen frog gull
+ ✓ packages/server/test/realm.test.ts (47 tests) 144546ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 5240ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1633ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1487ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10894ms
+     ✓ has something for the other two classes as well 1123ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7139ms
+     ✓ has something for the other two classes as well 1211ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7153ms
+     ✓ has something for the other two classes as well 847ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6127ms
+     ✓ has something for the other two classes as well 903ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8100ms
+     ✓ has something for the other two classes as well 1693ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6544ms
+     ✓ has something for the other two classes as well 1294ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7901ms
+     ✓ has something for the other two classes as well 1671ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11159ms
+     ✓ has something for the other two classes as well 973ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 4981ms
+     ✓ has something for the other two classes as well 915ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7445ms
+     ✓ has something for the other two classes as well 896ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5530ms
+     ✓ has something for the other two classes as well 865ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 4595ms
+     ✓ has something for the other two classes as well 940ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6889ms
+     ✓ has something for the other two classes as well 823ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5681ms
+     ✓ has something for the other two classes as well 847ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 4828ms
+     ✓ has something for the other two classes as well 740ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6659ms
+     ✓ has something for the other two classes as well 1006ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2162ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 545ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 492ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 487ms
+   ✓ a place to hold and somebody to walk with (2)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 731ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 647ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 482ms
+     ✓ gives nobody the quest of another class 447ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 613ms
+     ✓ a stable takes one to every stone one has touched, its own included 575ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 472ms
 
- ✓ packages/client/test/vale-company.test.ts (3 tests) 762ms
-   ✓ small animals keep one company (3)
-     ✓ is there along every road of the vale, and changes with the ground 752ms
- ✓ packages/client/test/finds.test.ts (3 tests) 7ms
- ✓ packages/server/test/names.test.ts (4 tests) 129ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 5ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 716ms
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  03:36:25
+   Duration  147.90s (tests 98%, transform 2%)
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/server/test/pieces.test.ts > the stampede at Goldmeadow > comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full
-AssertionError: expected 11 to be 12 // Object.is equality
-
-- Expected
-+ Received
-
-- 12
-+ 11
-
- ❯ packages/server/test/pieces.test.ts:51:22
-     49|     });
-     50|     expect(most).toBeGreaterThan(5);
-     51|     expect(run.done).toBe(12);
-       |                      ^
-     52|     const sow = castOf(a.zone, run).find((e) => e.def.id === 'old_sow'…
-     53|     expect(Math.hypot(sow.move.x - AREAS.goldmeadow.x, sow.move.z - AR…
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed | 14 passed (15)
-      Tests  1 failed | 200 passed (201)
-   Start at  03:37:12
-   Duration  97.23s (tests 88%, import 6%, transform 6%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/pieces.test.ts,title=packages/server/test/pieces.test.ts > the stampede at Goldmeadow > comes when the boars are handed in%2C turns at a blow%2C ends with Agnes and pays once in full,line=51,column=22::AssertionError: expected 11 to be 12 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 12%0A+ 11%0A%0A ❯ packages/server/test/pieces.test.ts:51:22%0A%0A
