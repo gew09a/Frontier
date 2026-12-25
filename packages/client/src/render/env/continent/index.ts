@@ -37,7 +37,7 @@ import { createTerrain, type Terrain } from './terrain.ts';
 import { createSkyline } from './war/skyline.ts';
 import { createSmalls } from './smalls.ts';
 import { createStreets } from './streets.ts';
-import { createWays, type Yard } from './ways.ts';
+import { createWays } from './ways.ts';
 import { createWeather } from './weather.ts';
 import { createWoods, woodUniforms, type Woods } from './woods.ts';
 import { createWorkshop } from './workshop.ts';
@@ -99,7 +99,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   object.add(samples);
   // Portraits need the renderer; the sky is drawn in every picture.
   air.sky.onBeforeRender = (gl) => { portraits.paint(gl); };
-  const yards = (): void => { const all: Yard[] = []; for (const s of structureFeed.all()) if (s.yards) all.push(...s.yards()); ways.setYards(all); };
+  const yards = (): void => { ways.setYards(structureFeed.yards()); };
   yards();
   built.onYards = yards;
   built.onDust = (x, y, z, size) => puffs.dust(x, y, z, size, 0.2);

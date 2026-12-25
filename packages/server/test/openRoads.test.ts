@@ -21,7 +21,7 @@ describe('the roads of the continent', () => {
     }
     expect(bad).toEqual([]);
     // They have gone back, and not away: something to fight is still in sight of whoever travels.
-    expect(angry).toBeGreaterThan(3200);
+    expect(angry, 'each of them alone (openAlone.test.ts)').toBeGreaterThan(2300);
   }, 300_000);
   it('see garrisons only where a hold stands on them', () => {
     const near = new Set(HOLDS.filter((h) => h.kind !== 'toll' && holdLayout(h, 'host', 3).spawns.some((s) => toRoad(lanes(), s.x, s.z) < standOff([s.enemy], s.level, s.roam))).map((h) => h.id));

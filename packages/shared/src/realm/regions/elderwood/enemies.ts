@@ -65,7 +65,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
 /** For help, and only when there is more than one against them: mostly one comes alone. */
 const call = (name: string, enemy: string, count: number, belowHp = 0.55): AbilityDraft => ({
   name, school: 'physical', target: 'none', area: { k: 'single' }, range: 30, castMs: 1300, cooldownMs: 60_000, gcd: true, cost: 0, projectileSpeed: 0, impactDelayMs: 0, interruptible: false,
-  effects: [{ t: 'summon', enemy: `elderwood:${enemy}`, count }], fx: { cast: 'shout', tier: 'large' }, ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true, minFoes: 2 },
+  effects: [{ t: 'summon', enemy: `elderwood:${enemy}`, count }], fx: { cast: 'shout', tier: 'large' }, ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true },
 });
 export const ABILITIES: Readonly<Record<string, AbilityDraft>> = {
   call_brushwood: call('Get Up', 'windfall', 1), call_sawyers: call('Lads!', 'bark_stripper', 1), call_strippers: call('All Round Him', 'bark_stripper', 2),
