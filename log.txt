@@ -1,3 +1,3 @@
-mage: level 47 after 30 min, 5 deaths, 43 kills, 4 quests, 70276 coins; xp discovery 5890, quest 30150, kill 27943
-mage: level 47 after 30 min, 6 deaths, 39 kills, 5 quests, 76231 coins; xp discovery 5890, quest 36705, kill 25033
-mage: level 47 after 30 min, 5 deaths, 35 kills, 5 quests, 75806 coins; xp discovery 5890, quest 36705, kill 22897
+mage: level 30 after 30 min, 5 deaths, 56 kills, 3 quests, 40384 coins; xp discovery 3965, quest 12065, kill 18640
+mage: level 30 after 30 min, 6 deaths, 62 kills, 5 quests, 45740 coins; xp discovery 3965, quest 22370, kill 19112
+mage: level 30 after 30 min, 8 deaths, 50 kills, 4 quests, 39581 coins; xp discovery 4850, quest 15790, kill 17208
