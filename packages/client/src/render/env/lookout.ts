@@ -21,16 +21,16 @@ import { buildTerrain } from './terrain.ts';
 /** From where the light comes, low and golden: on the faces, and on the walls that look this way. */
 const SUN = new THREE.Vector3(0.60, 0.50, 0.62).normalize();
 /** The way down to the town: x, z. */
-const WAY: readonly (readonly [number, number])[] = [[3.4, 14], [1.6, 4], [-1.4, -3.5], [-3.2, -14], [2, -34], [-16, -66], [-40, -104], [-58, -140], [-66, -168]];
-const TOWN = { x: -62, z: -156 }, CASTLE = { x: -118, z: -232 };
+const WAY: readonly (readonly [number, number])[] = [[3.4, 14], [1.6, 4], [-1.4, -3.5], [-4.6, -12], [-3, -28], [-20, -56], [-48, -92], [-84, -124], [-112, -150]];
+const TOWN = { x: -110, z: -148 }, CASTLE = { x: -130, z: -236 }, MILL = { x: 6, z: -128 };
 const wayFrom = (x: number, z: number): number => { let best = 1e9; for (let i = 0; i + 1 < WAY.length; i++) { const [ax, az] = WAY[i]!, [bx, bz] = WAY[i + 1]!, dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return best; };
 
 export function lookoutHeight(x: number, z: number): number {
   const r = Math.hypot(x, z) || 1, down = smoothstep(-0.15, 0.6, (-0.42 * x - 0.91 * z) / r), roll = fbm(x * 0.012 + 3, z * 0.012 - 7) - 0.5;
-  // Off the knoll it goes down to the valley, and from the valley up again, softly, further than one can see.
-  const valley = -30 * smoothstep(9, 118, r) * down, back = (1 - down) * smoothstep(10, 90, r) * 7;
-  const far = smoothstep(235, 620, r), hills = far * (46 + 170 * fbm(x * 0.0052 + 20, z * 0.0052 + 4) * smoothstep(0, 0.7, far + 0.25)) * (0.65 + 0.35 * down);
-  const mound = 23 * Math.exp(-((Math.hypot(x - CASTLE.x, z - CASTLE.z) / 42) ** 2)), square = Math.exp(-((Math.hypot(x - TOWN.x, z - TOWN.z) / 44) ** 2));
+  // Off the knoll it goes down to the valley at once, so that one looks into it, and from there up again, softly, further than one can see.
+  const valley = -21 * (1 - Math.exp(-Math.max(0, r - 3.2) / 26)) * down, back = (1 - down) * smoothstep(10, 90, r) * 7;
+  const far = smoothstep(270, 760, r), hills = far * (24 + 190 * fbm(x * 0.0046 + 20, z * 0.0046 + 4) * smoothstep(0, 0.8, far + 0.15)) * (0.65 + 0.35 * down) + 13 * smoothstep(60, 12, Math.hypot(x - MILL.x, z - MILL.z));
+  const mound = 27 * Math.exp(-((Math.hypot(x - CASTLE.x, z - CASTLE.z) / 42) ** 2)), square = Math.exp(-((Math.hypot(x - TOWN.x, z - TOWN.z) / 44) ** 2));
   const tufty = (fbm(x * 0.21, z * 0.21) - 0.5) * 0.5 * smoothstep(2, 9, r);
   return valley + back + hills + mound + roll * 15 * smoothstep(30, 110, r) * (1 - 0.85 * square) + tufty;
 }
@@ -39,7 +39,7 @@ function tone(x: number, z: number, _y: number, slope: number, out: THREE.Color)
   const n = fbm(x * 0.07 + 9, z * 0.07), wide = noise2(x * 0.017 - 4, z * 0.017), r = Math.hypot(x, z);
   out.copy(hex('#55703a')).lerp(hex('#8f9a4c'), smoothstep(0.3, 0.72, n * 0.7 + wide * 0.35)).lerp(hex('#a9a458'), 0.45 * smoothstep(0.55, 0.8, wide));
   // Woods on the far hills are only their colour; higher up there is heath, and above it bare rock.
-  out.lerp(hex(noise2(x * 0.03, z * 0.03) > 0.5 ? '#4b6a3e' : '#61763e'), smoothstep(150, 330, r) * 0.7).lerp(hex('#8b8478'), smoothstep(0.16, 0.42, slope) * 0.6);
+  out.lerp(hex(noise2(x * 0.03, z * 0.03) > 0.5 ? '#3f5c38' : '#566c3a'), smoothstep(210, 380, r) * 0.85).lerp(hex('#8b8478'), smoothstep(0.16, 0.42, slope) * 0.5);
   return 0;
 }
 
@@ -89,11 +89,11 @@ const put = (mb: MeshBuilder, id: KitId, v: number, detail: 0 | 1, x: number, z:
 
 /** What stands on the knoll. */
 function near(mb: MeshBuilder): void {
-  put(mb, 'oak', 0, 0, -8.4, -8.2, 0.7, 1, 0.12); put(mb, 'birch', 1, 0, 6.4, -9.6, 2, 0.95, 0.1); put(mb, 'birch', 0, 0, 8.6, -8.2, 4, 0.8, 0.1);
+  put(mb, 'oak', 0, 0, -10.6, -4.4, 0.7, 1, 0.14); put(mb, 'birch', 1, 0, 7.6, -7.6, 2, 0.95, 0.12); put(mb, 'birch', 0, 0, 9.6, -5.6, 4, 0.8, 0.12);
   put(mb, 'boulder', 0, 0, 2.9, -2.7, 0.8, 0.72, 0.12); put(mb, 'boulder', 2, 0, 3.8, -2.0, 2.1, 0.42, 0.06); put(mb, 'boulder', 1, 0, -5.6, -3.6, 0.3, 0.55, 0.1);
-  for (const [x, z, yaw] of [[-4.6, -9.2, -1.75], [-5.0, -12.6, -1.62], [-4.4, -16.1, -1.3]] as const) put(mb, 'fence', 1, 0, x, z, yaw);
-  put(mb, 'signpost', 0, 0, 0.6, -6.4, 0.35); put(mb, 'lamp_post', 0, 0, -3.0, -5.6, 0.6);
-  for (const [x, z, s, v] of [[-7, -5.4, 0.9, 0], [-10.4, -6.2, 1.2, 1], [5.4, -8, 1.1, 2], [7.8, -5.8, 0.8, 4], [4.6, -4.1, 0.55, 0], [-12, -10, 1.3, 2], [10, -10, 1.2, 1]] as const) put(mb, 'bush', v, 0, x, z, v * 1.3, s, 0.1);
+  for (const [x, z, yaw] of [[-7.6, -7.2, -1.2], [-9.0, -10.3, -1.1]] as const) put(mb, 'fence', 1, 0, x, z, yaw);
+  put(mb, 'signpost', 0, 0, 2.5, -4.9, 0.35);
+  for (const [x, z, s, v] of [[-8.8, -2.6, 0.9, 0], [-12.4, -3.2, 1.2, 1], [6.2, -6.2, 1.0, 2], [8.6, -4.0, 0.8, 4], [4.9, -3.4, 0.5, 0], [-13.4, -7, 1.2, 2], [10.6, -7, 1.2, 1]] as const) put(mb, 'bush', v, 0, x, z, v * 1.3, s, 0.1);
 }
 
 /** The valley: a town round its square, a castle over it, a mill, and trees wherever nobody ploughs. */
@@ -104,17 +104,17 @@ function valley(mb: MeshBuilder): void {
   house('chapel', 0.4, 9, 5); house('guildhall', 3.6, 11, 5.5); house('inn', 1.9, 12, 6);
   const HOUSES: readonly KitId[] = ['gable_house', 'townhouse', 'cottage', 'high_house', 'gable_house', 'longhouse', 'cottage'];
   for (let ring = 0, i = 0; ring < 4; ring++) for (let k = 0, n = 9 + ring * 5; k < n; k++, i++) house(HOUSES[i % HOUSES.length]!, (k / n) * Math.PI * 2 + ring * 0.4 + (rnd() - 0.5) * 0.18, 14 + ring * 8.2 + rnd() * 2.4, 3.7);
-  put(mb, 'windmill', 0, 1, -18, -128, 0.6, 1.5, 0.4); put(mb, 'barn', 0, 1, -104, -150, 1.1, 1, 0.3); put(mb, 'haystack', 0, 1, -96, -143, 0); put(mb, 'haystack', 1, 1, -92.5, -146, 1);
+  put(mb, 'windmill', 0, 1, MILL.x, MILL.z, 0.3, 1.7, 0.4); put(mb, 'cottage', 1, 1, MILL.x + 13, MILL.z + 4, 0.4, 1, 0.3); put(mb, 'barn', 0, 1, -62, -112, 1.1, 1, 0.3); put(mb, 'haystack', 0, 1, -54, -106, 0); put(mb, 'haystack', 1, 1, -50.5, -109, 1);
   // The castle turns its good side this way.
   const { x, z } = CASTLE, wall = (dx: number, dz: number, yaw: number): void => put(mb, 'castle_wall', 0, 1, x + dx, z + dz, yaw, 1.5, 1.2);
   put(mb, 'keep', 0, 1, x, z - 4, 0.45, 1.7, 0.6); for (const [dx, dz] of [[-17, 12], [17, 12], [-17, -15], [17, -15]] as const) put(mb, 'castle_tower', 0, 1, x + dx, z + dz, 0, 1.5, 1.2);
   for (const dx of [-9.5, 9.5]) wall(dx, 12.5, 0); put(mb, 'castle_gate', 0, 1, x, z + 13, 0, 1.3, 1.2); for (const s of [-1, 1]) for (const dz of [-8, 0, 7]) wall(s * 17.5, dz, Math.PI / 2);
   const TREES: readonly KitId[] = ['oak', 'beech', 'birch', 'tree', 'fir', 'pine', 'beech'];
-  for (let i = 0, tries = 0; i < 210 && tries < 5000; tries++) {
-    const a = -2.75 + rnd() * 2.6, r = 24 + 300 * rnd() ** 0.8, tx = Math.cos(a) * r, tz = Math.sin(a) * r, d = Math.hypot(tx - TOWN.x, tz - TOWN.z), wood = noise2(tx * 0.022 + 50, tz * 0.022);
+  for (let i = 0, tries = 0; i < 460 && tries < 12000; tries++) {
+    const a = -2.75 + rnd() * 1.75, r = 30 + 440 * rnd() ** 0.62, tx = Math.cos(a) * r, tz = Math.sin(a) * r, d = Math.hypot(tx - TOWN.x, tz - TOWN.z), wood = noise2(tx * 0.022 + 50, tz * 0.022);
     // In copses, along the edges, and none before the town or it could not be seen.
-    if (d < 47 || (d < 84 && rnd() > 0.10) || Math.hypot(tx - CASTLE.x, tz - CASTLE.z) < 36 || wood < 0.50 - (r > 190 ? 0.14 : 0) || wayFrom(tx, tz) < 6 || (r < 95 && Math.abs(Math.atan2(tx, -tz) + 0.38) < 0.30)) continue;
-    const cold = r > 170 && noise2(tx * 0.01, tz * 0.01 + 8) > 0.5; put(mb, cold ? (i % 2 ? 'fir' : 'pine') : TREES[i % 5]!, i, 1, tx, tz, rnd() * 6.28, 0.8 + rnd() * 0.45, 0.3); i++;
+    if (d < 47 || (d < 88 && rnd() > 0.08) || Math.hypot(tx - CASTLE.x, tz - CASTLE.z) < 34 || Math.hypot(tx - MILL.x, tz - MILL.z) < 24 || wood < 0.52 - (r > 230 ? 0.22 : 0) || wayFrom(tx, tz) < 6 || (r < 120 && Math.abs(Math.atan2(tx, -tz) + 0.52) < 0.34)) continue;
+    const cold = r > 170 && noise2(tx * 0.01, tz * 0.01 + 8) > 0.5; put(mb, cold ? (i % 2 ? 'fir' : 'pine') : TREES[i % 5]!, i, 1, tx, tz, rnd() * 6.28, (0.8 + rnd() * 0.45) * (r > 260 ? 1.35 : 1), 0.3); i++;
   }
 }
 
@@ -126,7 +126,7 @@ function sown(prop: Prop, mat: THREE.Material, count: number, reach: number, siz
     // Only where the camera ever looks.
     const a = -2.95 + rnd() * 3.5, r = reach * rnd() ** 0.62, x = 1.6 + Math.cos(a) * r, z = 4.6 + Math.sin(a) * r;
     if (wayFrom(x, z) + (noise2(x * 0.6, z * 0.6) - 0.5) * 1.3 < 1.5 + rnd() * 0.5 || rnd() > where(x, z, r)) continue;
-    const k = size[0] + (size[1] - size[0]) * rnd() ** 1.5; m.compose(p.set(x, lookoutHeight(x, z), z), q.setFromAxisAngle(up, rnd() * 6.283), s.set(k, k * high, k)); mesh.setMatrixAt(n, m);
+    const k = size[0] + (size[1] - size[0]) * rnd() ** 1.5; m.compose(p.set(x, lookoutHeight(x, z), z), q.setFromAxisAngle(up, rnd() * 6.283), s.set(k, k * high * (1 - 0.42 * smoothstep(6.5, 9.5, r)), k)); mesh.setMatrixAt(n, m);
     tone(x, z, 0, 0, soil); c.copy(hex(dark)).lerp(hex(light), rnd() * 0.75 + 0.25 * noise2(x * 0.2, z * 0.2)).lerp(soil.multiplyScalar(1.2), 0.38); mesh.setColorAt(n++, c);
   }
   mesh.count = n; mesh.receiveShadow = true; mesh.computeBoundingSphere(); return mesh;
@@ -141,7 +141,7 @@ export function createLookout(): EnvironmentView & { readonly height: H } {
   const leaves = own(leafMaterial()), patches = (x: number, z: number, m: number, from: number): number => smoothstep(from, from + 0.12, noise2(x * m + 31, z * m - 12));
   for (const mesh of [
     sown(sward(3, 7, 0.32, 0.015, 0.25, 0.5, 3), leaves, 9000, 19, [0.75, 1.4], 1, '#4a682e', '#94a24c', 1.35), sown(sward(11, 7, 0.41, 0.026, 0.38, 0.55, 5), leaves, 6500, 70, [0.95, 1.9], 2, '#4a682e', '#94a24c', 1.3, (_x, _z, r) => smoothstep(9, 17, r)),
-    sown(rank(9, 0.66), leaves, 620, 34, [0.7, 1.4], 3, '#66783a', '#bdb262', 1.25, (x, z) => patches(x, z, 0.12, 0.48)), sown(clover(31), leaves, 500, 14, [0.8, 1.5], 4, '#3f6330', '#6f8c42'), sown(fern(8, 7, 0.82), leaves, 70, 17, [0.7, 1.3], 5, '#3c5c26', '#879a40', 1, (x, z) => (Math.hypot(x + 8.4, z + 8.2) < 5.5 || Math.hypot(x - 7, z + 9) < 4 ? 1 : 0)),
+    sown(rank(9, 0.66), leaves, 620, 34, [0.7, 1.4], 3, '#66783a', '#bdb262', 1.25, (x, z) => patches(x, z, 0.12, 0.48)), sown(clover(31), leaves, 500, 14, [0.8, 1.5], 4, '#3f6330', '#6f8c42'), sown(fern(8, 7, 0.82), leaves, 70, 17, [0.7, 1.3], 5, '#3c5c26', '#879a40', 1, (x, z) => (Math.hypot(x + 10.6, z + 4.4) < 5.5 || Math.hypot(x - 8, z + 7) < 4 ? 1 : 0)),
     sown(shrub(3), leaves, 26, 22, [0.6, 1.2], 6, '#4c6630', '#7c8f42', 1, (x, z) => patches(x, z, 0.2, 0.62)),
     ...(['#c83a28', '#ece2c8', '#5b64c0'] as const).map((petal, i) => sown(blossoms(23 + i, 12, 1.7, 1.3, petal), leaves, 190, 24, [0.8, 1.3], 10 + i, '#ffffff', '#ffffff', 1.1, (x, z) => patches(x + i * 40, z, 0.16, 0.56))),
   ]) { own(mesh); owned.push(mesh.geometry); still(mesh); }
@@ -156,7 +156,7 @@ export function createLookout(): EnvironmentView & { readonly height: H } {
 
   return {
     object, sun, height: lookoutHeight,
-    mood: { sky: new THREE.Color('#b4ccd2'), fog: new THREE.Color('#ecd3aa'), fogNear: 45, fogFar: 1150, exposure: 1, viewFar: 1600 },
+    mood: { sky: new THREE.Color('#b4ccd2'), fog: new THREE.Color('#ecd3aa'), fogNear: 60, fogFar: 780, exposure: 1, viewFar: 1600 },
     update(_dt, timeSec) {
       worldUniforms.uTime.value = timeSec; viewFocus.on = true; viewFocus.x = viewFocus.z = 0;
       worldUniforms.uWind.value.z = 0.7 + 0.4 * Math.sin(timeSec * 0.31) + 0.2 * Math.sin(timeSec * 0.83); styledWind();
