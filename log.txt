@@ -1,1 +1,11 @@
-continent /home/claude/frontier 61104 walks of 10 s: 36 corrections above 5 cm, worst 223 cm | low_wall 7, hedge 6, boulder 6, stump 5, barricade 4, snowrock 2, rubble 2, gravestone 2, fence 2
+briarvale 79386 walks of 15 s: 103 corrections above 5 cm, worst 203 cm mode 0 g true on false: 76 | mode 0 g false on false: 23 | mode 0 g true on true: 4
+   briarvale 152.5725, 108.8477 y 7.26995/7.27002 -> 7.26606/7.26617, moved 0.1480/0.1467 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 7.26995 water undefined
+   briarvale 265.0992, 93.2147 y 0.17744/0.17744 -> 0.17355/0.16917, moved 0.0560/0.1100 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 0.17744 water undefined
+   briarvale 265.0432, 93.2147 y 0.17355/0.16917 -> 0.16927/0.16488, moved 0.0560/0.0560 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 0.17355 water undefined
+   briarvale 264.9872, 93.2147 y 0.16927/0.16488 -> 0.16361/0.15922, moved 0.0560/0.0560 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 0.16927 water undefined
+   briarvale 264.9312, 93.2147 y 0.16361/0.15922 -> 0.15795/0.15357, moved 0.0560/0.0560 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 0.16361 water undefined
+   briarvale 265.0992, 93.2147 y 0.17744/0.17744 -> 0.17355/0.16917, moved 0.0560/0.1100 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 0.17744 water undefined
+   briarvale 265.0432, 93.2147 y 0.17355/0.16917 -> 0.16927/0.16488, moved 0.0560/0.0560 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 0.17355 water undefined
+   briarvale 264.9872, 93.2147 y 0.16927/0.16488 -> 0.16361/0.15922, moved 0.0560/0.0560 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 0.16927 water undefined
+   briarvale 264.9312, 93.2147 y 0.16361/0.15922 -> 0.15795/0.15357, moved 0.0560/0.0560 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 0.16361 water undefined
+   briarvale 264.8752, 93.2147 y 0.15795/0.15357 -> 0.15230/0.14791, moved 0.0560/0.0560 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 0.15795 water undefined
