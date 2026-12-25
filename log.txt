@@ -1,42 +1,40 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/settlements.test.ts (0 test)
- ❯ packages/client/test/castpredictor.test.ts (0 test)
- ❯ packages/server/test/valeChoices.test.ts (0 test)
- ❯ packages/client/test/outfits.test.ts (0 test)
- ❯ packages/server/test/dmMock.test.ts (0 test)
- ❯ packages/server/test/frontierWire.test.ts (0 test)
- ❯ packages/shared/test/movement.test.ts (0 test)
- ❯ packages/client/test/vfx-flight.test.ts (0 test)
- ❯ packages/shared/test/dungeons.test.ts (0 test)
- ✓ packages/client/test/steering.test.ts (15 tests) 10ms
- ❯ packages/client/test/frontier-live.test.ts (0 test)
- ✓ packages/client/test/adaptive.test.ts (12 tests) 30ms
- ✓ packages/shared/test/town.test.ts (6 tests) 15145ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1155ms
-     ✓ holds its rules whatever the land is like (stage 4) 2174ms
-     ✓ holds its rules whatever the land is like (stage 5) 4487ms
-     ✓ holds its rules whatever the land is like (stage 6) 5625ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1522ms
- ❯ packages/server/test/openRoads.test.ts (0 test)
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 11ms
- ❯ packages/server/test/ready.test.ts (0 test)
+ ❯ packages/server/test/siegeArmy.test.ts (0 test)
+ ❯ packages/client/test/admin-logic.test.ts (0 test)
+ ❯ packages/server/test/dmOpenAi.test.ts (0 test)
+ ❯ packages/shared/test/nodes.test.ts (0 test)
+ ❯ packages/client/test/ui-logic.test.ts (0 test)
+ ❯ packages/server/test/homes.test.ts (0 test)
+ ❯ packages/client/test/climb.test.ts (0 test)
+ ❯ packages/shared/test/vale-villages.test.ts (0 test)
+ ❯ packages/client/test/stones.test.ts (0 test)
+ ❯ packages/server/test/realGround.test.ts (0 test)
+ ❯ packages/client/test/hall-env.test.ts (0 test)
+ ✓ packages/server/test/validate.test.ts (7 tests) 77ms
+ ❯ packages/server/test/openTowns.test.ts (0 test)
+ ❯ packages/client/test/vfx-telegraph.test.ts (0 test)
+ ❯ packages/client/test/party.test.ts (0 test)
+ ✓ packages/shared/test/exact.test.ts (2 tests) 1172ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 1169ms
 
-⎯⎯⎯⎯⎯⎯ Failed Suites 12 ⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯ Failed Suites 14 ⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/client/test/castpredictor.test.ts [ packages/client/test/castpredictor.test.ts ]
- FAIL  packages/client/test/frontier-live.test.ts [ packages/client/test/frontier-live.test.ts ]
- FAIL  packages/client/test/outfits.test.ts [ packages/client/test/outfits.test.ts ]
- FAIL  packages/client/test/vfx-flight.test.ts [ packages/client/test/vfx-flight.test.ts ]
- FAIL  packages/server/test/dmMock.test.ts [ packages/server/test/dmMock.test.ts ]
- FAIL  packages/server/test/frontierWire.test.ts [ packages/server/test/frontierWire.test.ts ]
- FAIL  packages/server/test/openRoads.test.ts [ packages/server/test/openRoads.test.ts ]
- FAIL  packages/server/test/ready.test.ts [ packages/server/test/ready.test.ts ]
- FAIL  packages/server/test/valeChoices.test.ts [ packages/server/test/valeChoices.test.ts ]
- FAIL  packages/shared/test/dungeons.test.ts [ packages/shared/test/dungeons.test.ts ]
- FAIL  packages/shared/test/movement.test.ts [ packages/shared/test/movement.test.ts ]
+ FAIL  packages/client/test/admin-logic.test.ts [ packages/client/test/admin-logic.test.ts ]
+ FAIL  packages/client/test/climb.test.ts [ packages/client/test/climb.test.ts ]
+ FAIL  packages/client/test/hall-env.test.ts [ packages/client/test/hall-env.test.ts ]
+ FAIL  packages/client/test/party.test.ts [ packages/client/test/party.test.ts ]
+ FAIL  packages/client/test/stones.test.ts [ packages/client/test/stones.test.ts ]
+ FAIL  packages/client/test/ui-logic.test.ts [ packages/client/test/ui-logic.test.ts ]
+ FAIL  packages/client/test/vfx-telegraph.test.ts [ packages/client/test/vfx-telegraph.test.ts ]
+ FAIL  packages/server/test/dmOpenAi.test.ts [ packages/server/test/dmOpenAi.test.ts ]
+ FAIL  packages/server/test/homes.test.ts [ packages/server/test/homes.test.ts ]
+ FAIL  packages/server/test/openTowns.test.ts [ packages/server/test/openTowns.test.ts ]
+ FAIL  packages/server/test/realGround.test.ts [ packages/server/test/realGround.test.ts ]
+ FAIL  packages/shared/test/nodes.test.ts [ packages/shared/test/nodes.test.ts ]
+ FAIL  packages/shared/test/vale-villages.test.ts [ packages/shared/test/vale-villages.test.ts ]
 Error: Transform failed with 1 error:
 
 [PARSE_ERROR] Encountered diff marker
@@ -72,7 +70,7 @@ Error: Transform failed with 1 error:
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
 
- FAIL  packages/server/test/settlements.test.ts [ packages/server/test/settlements.test.ts ]
+ FAIL  packages/server/test/siegeArmy.test.ts [ packages/server/test/siegeArmy.test.ts ]
 Error: Transform failed with 1 error:
 
 [PARSE_ERROR] Encountered diff marker
@@ -108,11 +106,11 @@ Error: Transform failed with 1 error:
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 
 
- Test Files  12 failed | 4 passed (16)
-      Tests  43 passed (43)
-   Start at  03:34:12
-   Duration  17.67s (tests 97%, transform 2%, import 1%)
+ Test Files  14 failed | 2 passed (16)
+      Tests  9 passed (9)
+   Start at  03:34:28
+   Duration  5.82s (transform 46%, tests 40%, import 12%, worker 2%)
 
-    Isolate  16 workers spawned · ~77ms startup each (spawn + environment, per file)
-             at least ~1.16s faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  16 workers spawned · ~97ms startup each (spawn + environment, per file)
+             at least ~1.46s faster with isolate: false — reuses workers across files instead of one per file
 
