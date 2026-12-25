@@ -1,56 +1,37 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/vale.test.ts (24 tests) 2074ms
-   ✓ who and what is where (9)
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 1493ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 172ms
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 12 begun, 4 caught, 8 got away
+ ✓ packages/server/test/realmPieces.test.ts (24 tests) 47250ms
+   ✓ the fourth milestone (2)
+     ✓ is stopped, pushed to Ilse, defended once more, and pays 1386ms
+     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 584ms
+   ✓ four dogs short (2)
+     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 560ms
+     ✓ graze where they are when nobody drives them 360ms
+   ✓ the prisoner of Wethercross (2)
+     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 712ms
+     ✓ is let go when nobody runs 822ms
+   ✓ the man with one boot (2)
+     ✓ gets to Wethercross when somebody gets between them and him 481ms
+     ✓ is taken back when nobody does, and nobody is hit for standing aside 593ms
+   ✓ since tuesday (3)
+     ✓ is over when he has run into the post often enough, past somebody who steps aside 301ms
+     ✓ does not get better for standing still, and nobody is hurt by it 453ms
+   ✓ those one meets on the ways of Hollowdown (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 2867ms
+     ✓ get to one wherever on the road one is 3194ms
+     ✓ leave alone whoever is not meant 2258ms
+   ✓ those one meets on the ways of the Elderwood (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 4800ms
+     ✓ get to one wherever on the road one is 4867ms
+     ✓ leave alone whoever is not meant 3270ms
+   ✓ over a real connection (5)
+     ✓ fourth is seen by whoever is there, and throws nobody out 8438ms
+     ✓ hue is seen by whoever is there, and throws nobody out 8286ms
+     ✓ drove is seen by whoever is there, and throws nobody out 2192ms
 
- ✓ packages/server/test/pastimes.test.ts (15 tests) 8508ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 3451ms
-     ✓ wolves hunt, and now and then they really catch something 487ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 304ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1171ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 497ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 1017ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 61ms
- ✓ packages/server/test/casting.test.ts (20 tests) 71ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3358ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 1992ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 469ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 1120ms
- ✓ packages/client/test/vale-bodies.test.ts (230 tests) 3202ms
-   ✓ everybody in Briarvale has a body of their own (225)
-     ✓ stays inside the triangle budget 905ms
- ✓ packages/client/test/account.test.ts (15 tests) 20ms
- ✓ packages/client/test/sense.test.ts (9 tests) 12126ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 12112ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 375ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 2144ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 813ms
-     ✓ keeps its distance across the borders of cells 1189ms
- ✓ packages/server/test/login.test.ts (6 tests) 9ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 6619ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 750ms
-     ✓ keep out of towns and off waystones, and out of deep water 5381ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 4ms
- ✓ packages/client/test/turns.test.ts (2 tests) 37ms
- ✓ packages/client/test/flash.test.ts (4 tests) 3ms
-
- Test Files  17 passed (17)
-      Tests  507 passed (507)
-   Start at  14:50:04
-   Duration  56.35s (tests 74%, import 16%, transform 10%)
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+   Start at  14:50:13
+   Duration  50.76s (tests 93%, transform 5%, import 1%)
 
