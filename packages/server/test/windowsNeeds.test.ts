@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+// @ts-expect-error a script without types
 import { againAsAdministrator, ask, isRefused, lacksRuntime } from '../../../scripts/windows-needs.mjs';
 
 describe('what a Windows may lack', () => {
