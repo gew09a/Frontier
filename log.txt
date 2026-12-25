@@ -1,38 +1,38 @@
-  40.5 into Briarvale: 55 built, 3 of them in the open
+  42.1 into Briarvale: 55 built, 3 of them in the open
          view MeshDepthMaterial structure-depth | OPAQUE SHADOWMAP_TYPE_PCF USE_BATCHING USE_SHADOWMAP | 
          view MeshDepthMaterial ? | OPAQUE SHADOWMAP_TYPE_PCF USE_BATCHING USE_SHADOWMAP | 
          view MeshDepthMaterial ? | OPAQUE SHADOWMAP_TYPE_PCF USE_SHADOWMAP USE_SKINNING | 
-  44.5 a level gained: 0 built, 0 of them in the open
-  48.5 to the farm: 0 built, 0 of them in the open
-  52.5 to the fields: 0 built, 0 of them in the open
-  56.5 to the wood: 0 built, 0 of them in the open
-  60.6 to the mine: 0 built, 0 of them in the open
-  64.6 to the keep: 0 built, 0 of them in the open
-  68.6 to the hollow: 0 built, 0 of them in the open
-  72.6 to the hills: 0 built, 0 of them in the open
-  99.9 fighting: 0 built, 0 of them in the open
- 103.2 window character: 3 built, 3 of them in the open
+  47.9 a level gained: 0 built, 0 of them in the open
+  53.4 to the farm: 0 built, 0 of them in the open
+  57.4 to the fields: 0 built, 0 of them in the open
+  62.0 to the wood: 0 built, 0 of them in the open
+  66.0 to the mine: 0 built, 0 of them in the open
+  70.0 to the keep: 0 built, 0 of them in the open
+  74.0 to the hollow: 0 built, 0 of them in the open
+  78.0 to the hills: 0 built, 0 of them in the open
+ 106.3 fighting: 0 built, 0 of them in the open
+ 109.6 window character: 3 built, 3 of them in the open
          doll__figure MeshToonMaterial toon-character | OPAQUE TONE_MAPPING USE_COLOR USE_SKINNING | 
          doll__figure MeshBasicMaterial outline | OPAQUE TONE_MAPPING USE_COLOR USE_SKINNING | 
          doll__figure MeshBasicMaterial ? | TONE_MAPPING | 
- 105.7 window bag: 0 built, 0 of them in the open
- 108.2 window abilities: 0 built, 0 of them in the open
- 110.8 window talents: 0 built, 0 of them in the open
- 113.3 window quests: 0 built, 0 of them in the open
- 115.9 window map: 0 built, 0 of them in the open
- 129.9 rain: 0 built, 0 of them in the open
- 146.5 to the continent: 21 built, 0 of them in the open
- 180.4 to wethercross: 0 built, 0 of them in the open
- 213.5 to dawnhold: 0 built, 0 of them in the open
- 231.0 fighting there: 0 built, 0 of them in the open
- 268.5 to hearthmere: 0 built, 0 of them in the open
- 289.8 to saltgate: 0 built, 0 of them in the open
- 331.7 to reedwick: 0 built, 0 of them in the open
- 357.4 to verdance: 0 built, 0 of them in the open
- 394.2 to slagholm: 0 built, 0 of them in the open
- 428.8 to candlecross: 0 built, 0 of them in the open
- 462.3 to haven: 0 built, 0 of them in the open
- 501.1 to highanvil: 0 built, 0 of them in the open
- 530.6 to haysend: 0 built, 0 of them in the open
- 559.9 to rootholm: 0 built, 0 of them in the open
- 559.9 errors 0
+ 112.1 window bag: 0 built, 0 of them in the open
+ 114.6 window abilities: 0 built, 0 of them in the open
+ 117.2 window talents: 0 built, 0 of them in the open
+ 119.7 window quests: 0 built, 0 of them in the open
+ 122.4 window map: 0 built, 0 of them in the open
+ 136.5 rain: 0 built, 0 of them in the open
+ 159.3 to the continent: 21 built, 0 of them in the open
+ 214.4 to wethercross: 0 built, 0 of them in the open
+ 273.2 to dawnhold: 0 built, 0 of them in the open
+ 290.7 fighting there: 0 built, 0 of them in the open
+ 355.2 to hearthmere: 0 built, 0 of them in the open
+ 417.6 to saltgate: 0 built, 0 of them in the open
+ 489.0 to reedwick: 0 built, 0 of them in the open
+ 537.2 to verdance: 0 built, 0 of them in the open
+ 593.3 to slagholm: 0 built, 0 of them in the open
+ 666.6 to candlecross: 0 built, 0 of them in the open
+ 712.8 to haven: 0 built, 0 of them in the open
+ 792.3 to highanvil: 0 built, 0 of them in the open
+ 851.2 to haysend: 0 built, 0 of them in the open
+ 908.4 to rootholm: 0 built, 0 of them in the open
+ 908.4 errors 0
