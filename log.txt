@@ -1,15 +1,15 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/aldermark.test.ts (12 tests) 75500ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 69119ms
-     ✓ remembers who was killed, also while nobody is there 622ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4853ms
-
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  16:58:07
-   Duration  80.36s (tests 94%, transform 5%, import 1%)
-
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+4 processors,  Intel(R) Xeon(R) 6973P-C
+a              q=auto    35 s  login: painter 2242 ms of processor per picture, 805 ms between two (19); 704x396: 10 calls 137k
+b              q=auto    26 s  login: painter 2175 ms of processor per picture, 849 ms between two (18); 704x396: 15 calls 139k
+b:-continent-sky q=auto    26 s  login: painter 1934 ms of processor per picture, 757 ms between two (20); 704x396: 14 calls 138k; 28 draws left out
+b:-toon-lookout q=auto    26 s  login: painter 1572 ms of processor per picture, 609 ms between two (25); 704x396: 14 calls 121k; 34 draws left out
+b:-toon-lookout-leaves q=auto    25 s  login: painter 1785 ms of processor per picture, 685 ms between two (22); 704x396: 6 calls 94k; 261 draws left out
+b:-toon-structure q=auto    25 s  login: painter 1171 ms of processor per picture, 540 ms between two (28); 704x396: 13 calls 75k; 76 draws left out
+a              q=auto    26 s  login: painter 2255 ms of processor per picture, 689 ms between two (22); 704x396: 10 calls 137k
+b              q=auto    26 s  login: painter 1953 ms of processor per picture, 752 ms between two (20); 704x396: 15 calls 139k
