@@ -1,91 +1,91 @@
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 32:35  19 at 61:07  20 at 95:25
- 60    30   14    2   12    1     0  The Silk Water, The Moth Lofts | 
- 61    38    0   20    0    0     0  The Moth Lofts, The Silk Water | level level 19; done Three Scars; gear Quickhand Handwraps (rare hands 19); gear Quickhand Handwraps (rare hands 19); quest A Man 
- 62    13    0   44    0    0     0  The Silk Water, The Last Sill | person Osk Threadgold; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window; done The Other One o
- 63    29    8   21    0    1     1  The Last Sill, The Silk Water | quest Where the Light Stops; quest In Time With Me
- 64    42   14    0    0    4     0  The Silk Water, The Moth Lofts | foe Hollow-Tree Bats
- 65    31   11    0   11    6     0  The Moth Lofts | 
- 66    14   27    0   12    3     1  The Moth Lofts | 
- 67    36    9    0   11    3     3  The Moth Lofts, The Dim Edge | foe Thin Shade; place The Dim Edge; foe Dusk Stalker
- 68     9   26    0   24    1     0  The Dim Edge | 
- 69    41    5    0    0   11     3  The Dim Edge | 
- 70    30   20    0    9    1     0  The Dim Edge, The Silk Water | 
- 71    19    0   38    0    0     2  The Silk Water, The Last Sill | done A Fly, Having a Lovely Day; gear Bronze Band of the West Wind (uncommon finger 19); gear Bronze Band of the West Wind (uncommo
- 72    20   19   15    0    2     0  The Silk Water, The Last Sill, The Dim Edge | done Where the Light Stops; quest Big Cats, No Faces
- 73    39   11    0    8    2     7  The Dim Edge | 
- 74     8   25    0   23    2     0  The Dim Edge | 
- 75    16   21    0   22    1    11  The Dim Edge | 
- 76    23   18    0   18    1     4  The Dim Edge | 
- 77    28    9    0   20    1     3  The Dim Edge, The Silk Water | 
- 78    15    3   36    0    0     0  The Silk Water, The Last Sill, The Dim Edge | done Up Late for the Fireworks; quest More at the Window; quest Does Anybody Want Anything
- 79    22   19    0   16    2     2  The Dim Edge | 
- 80    34   21    0    0    3     4  The Dim Edge | 
- 81    46    8    4    0    0     8  The Dim Edge, The Silk Water, The Last Sill | foe Edric
- 82     7   43    0    0    0     1  The Dim Edge, The Last Sill, The Silk Water | event died
- 83    30   30    0    0    0     3  The Dim Edge | 
- 84    33   11    2   11    1     0  The Dim Edge | gear Bronze Brazier Stone of Hail (uncommon trinket 22)
- 85    39    6   13    0    1     3  The Dim Edge, The Silk Water, The Last Sill | done Does Anybody Want Anything; gear Knifegrinder's Shawl (rare shoulders 21); gear Knifegrinder's Shawl (rare shoul
- 86    37   16    0    2    4     0  The Silk Water, The Moth Lofts | 
- 87    31    8    0   10    8     0  The Moth Lofts | 
- 88    52    8    0    0    1     0  The Moth Lofts, The Silk Water | 
- 89    33   18    7    0    1     0  The Silk Water, The Last Sill | 
- 90    24   19    0   13    4     0  The Silk Water | 
- 91    36   24    0    0    1     1  The Silk Water | foe Letter Crow
- 92    41   16    2    0    1     0  Ivy Court | foe Hop Boar; place Ivy Court; foe Let-Go Hound; person Matthias Serle
- 93    21   15   18    0    3     0  Ivy Court | done One of Everything; quest The Respondent Grew Over It; foe The Bailiff
- 94    44    0    0    0   13     0  Ivy Court | 
- 95    23   13   20    0    1     0  Ivy Court | level level 20; done The Respondent Grew Over It; quest Stones Are Admissible
- 96    39   17    0    0    2     0  Ivy Court | 
- 97    35   22    0    0    1     1  Ivy Court, The Listening Stones | place The Listening Stones
- 98    37   21    0    0    2     0  The Listening Stones, The Leaffall | event Very Dull; event Very Dull: He has pulled his hat down over his own. (good); foe Camp Sergeant; foe Stoker; person Oswin
- 99     6   38    0   13    3     0  The Leaffall | 
-100    15   33    0    9    3     1  The Leaffall | 
-101    18   31    0    8    2     9  The Leaffall | 
-102    17   20    0   10    1     5  The Leaffall | 
-103     0    0    0    0    0     0  The Leaffall | 
-104    15   23    0    0    1     8  The Leaffall | 
-105    39    0   12    0    0     5  The Leaffall | event rootpit falls after 8:02; foe Spoons; done I Saw Ground
-106    51    9    0    0    1    14  The Leaffall, Rootholm, The Heart's Ground | event About a Beech: He has crossed out the beech. (good)
-107    41   18    0    0    1     0  The Heart's Ground, The Weeping Rows | 
-108    25   10   20    0    3     0  The Weeping Rows, The Rent Table | person Wenna of the Bent Thorn; done Behind the Spiders; quest A Minute and a Bit of Clay
-109    22   23    0    9    6     1  The Weeping Rows | 
-110    33   15    0    0   10     0  The Weeping Rows | 
-111    36   10   10    0    1     0  The Weeping Rows, The Rent Table | 
-112    27    0   31    0    0     0  The Rent Table | done A Minute and a Bit of Clay; quest You Only Get the One; quest The Right Side of the Bed; quest The First Tap
-113    26   33    0    0    1     0  The Rent Table, The Stumps | 
-114    31   25    0    2    2     0  The Stumps | 
-115    42   17    0    0    1     1  The Stumps | 
-116    34   25    0    0    2     0  The Stumps | 
-117    39   19    0    0    2     3  The Stumps | 
-118    44   15    0    0    1     3  The Stumps | 
-119    37   20    0    0    1     1  The Stumps | 
-120    44   15    0    0    1     2  The Stumps, The Heart's Ground, The Rent Table | 
-121    34   12   12    0    1     0  The Rent Table | done The Right Side of the Bed
-122    48   11    0    0    1     0  The Rent Table, The Named Wood | 
-123    14   21    0   20    3     0  The Named Wood | event You Only Get the One: They are coming; event You Only Get the One: Wave 1 of 3
-124    24   16    0    0    2     0  The Named Wood | event You Only Get the One: It has gone quiet. Sit down for a moment; event You Only Get the One: Wave 2 of 3; event You Only Get the One: Wave 3 
-125    48   11    0    0    1     1  The Named Wood, The Rent Table | 
-126    38    8   11    0    1     2  The Rent Table, The Weeping Rows | done You Only Get the One
-127    38   16    2    0    1     4  The Weeping Rows, Mossmouth, The Last Sill | 
-128    19   26    0   12    2     0  The Silk Water | foe Drafted Ogre; foe Overseer
-129     4   42    0   12    2     0   | 
-130     7   26    0   25    2     0   | 
-131    18   16    0   14    1     7   | person Fenn Hedges; person Dunstan Pike; person Kester Fuller; person Tilda Lock
-132     0    0    0    0    0     0   | 
-133     0    0    0    0    0     0   | 
-134    35    3    8    0    0     1  The Silk Water, The Last Sill | event barkstrip falls after 8:06
-135    45    0    9    0    0     1  The Last Sill, Rootholm | done Quiet on the Wrong Side
-136    60    0    0    0    0     7  Thornglade | person Clemence Ashcombe; event Mind the Step; place Thornglade; person Bettany of the Bent Thorn; person Hedge Gate Board; person Dunstan of the Wet 
-137    35    0   22    0    0     8  Thornglade | person Iven of the Nettle Oak; person Hew of the Nettle Oak; quest Say Good Evening; quest We Have Kept Your Tree
-138    42    0   15    0    1     0   | 
-139    38    0   19    0    1     0  Rootholm | 
-140    37    0   20    0    1     6  Rootholm | 
-141    31    0   25    0    0     9  Rootholm | done We Have Kept Your Tree; quest Paid in Teeth
-142    28    6   21    0    0     0  Rootholm | skill Ember Brand 3; skill Meteor 4; skill Hoarfrost 1; skill Firebolt 5
-143    45    0   11    0    2     0  The Deep Fern | person Hollis of the Long Lime; quest A Very Large Hare
-144    38    9    0    0   10     0  The Deep Fern | 
-145    40   18    0    0    2     1  The Deep Fern | 
-146    34   23    0    0    2     0  The Deep Fern | 
-147    45    0   12    0    0     0  The Deep Fern | foe The Gardener; done A Very Large Hare
-148    42   13    2    0    1     4  Rootholm, The Heart's Ground | foe Ganger
-149     2   40    0   16    3     0   | 
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 29:44  19 at 60:31  20 at 86:39  21 at 141:11
+ 60    20   20    0   16    4     0  The Moth Lofts | level level 19
+ 61    32   10    0    7    8     0  The Moth Lofts | 
+ 62    28   18    0   11    1     2  The Moth Lofts, The Dim Edge | foe Thin Shade; place The Dim Edge; foe Dusk Stalker
+ 63    20   20    0   14    6     0  The Dim Edge | 
+ 64    29   10    0   12    8     1  The Dim Edge | 
+ 65    50    7    0    0    1     1  The Dim Edge, The Silk Water, The Last Sill | 
+ 66     6    0   50    0    0     0  The Last Sill, The Silk Water | done A Fly, Having a Lovely Day; quest Up Late for the Fireworks; quest Quiet on the Wrong Side; quest Only What's Fallen
+ 67    18   13   20    3    2     1  The Silk Water, The Last Sill, The Dim Edge | done Where the Light Stops; quest In Time With Me; quest Big Cats, No Faces
+ 68    35   16    0    6    2     7  The Dim Edge | 
+ 69     8   27    0   19    3     0  The Dim Edge | 
+ 70     9   18    0   32    1     6  The Dim Edge | 
+ 71    34   15    0    9    1     6  The Dim Edge | 
+ 72    32    8    3   14    1     2  The Dim Edge, The Silk Water, The Last Sill | 
+ 73    15    5   33    0    0     0  The Last Sill, The Silk Water, The Dim Edge | done Up Late for the Fireworks; quest More at the Window; quest Does Anybody Want Anything
+ 74    28   20    0   10    3     9  The Dim Edge | 
+ 75    45    5    4    0    2     4  The Dim Edge, The Silk Water, The Last Sill | 
+ 76    26   34    0    0    0     4  The Dim Edge | foe Edric
+ 77    39    0   16    2    1     6  The Dim Edge, The Silk Water, The Last Sill | gear Lastmile Gloves (epic hands 22); gear Stonebreaker's Armguards (rare wrists 22); done Does Anybody Want Anything
+ 78    17   35    2    0    2     0  The Silk Water, The Last Sill | person Garrick Lock
+ 79    24    4   17   14    1     0   | gear Bronze Amulet of the Kiln (uncommon neck 20); done Lift a Corner
+ 80    26    7   23    0    2     0  The Moth Lofts | quest Behind the Spiders; quest Three Scars; quest A Man With a Splinter
+ 81    33   16    0    0    8     0  The Moth Lofts | 
+ 82    25   23    2    8    1     0  The Moth Lofts, The Silk Water | foe Sister Bodkin; gear Headsman's Bracers (epic wrists 20)
+ 83    42    0   14    0    0     1  The Silk Water, The Last Sill | 
+ 84    42    8    7    0    1     0  The Silk Water, Ivy Court | done Three Scars; gear Quickhand Band (rare finger 19); gear Quickhand Band (rare finger 19); place Ivy Court
+ 85    31   19    0   10    1     1  Ivy Court | 
+ 86    14   12   20   12    0     0  Ivy Court | person Matthias Serle; level level 20; done One of Everything; quest The Respondent Grew Over It; foe The Bailiff
+ 87    23   19    0   10    7     0  Ivy Court | 
+ 88    41    0    8    0    9     0  Ivy Court | 
+ 89    22   22   13    0    2     0  Ivy Court | done The Respondent Grew Over It; quest Stones Are Admissible
+ 90    41   14    0    0    1     0  Ivy Court, The Listening Stones | place The Listening Stones
+ 91    39   19    0    0    2     0  The Listening Stones, The Leaffall | event Very Dull
+ 92    16   31    0   12    2     0  The Leaffall | event Very Dull: He has pulled his hat down over his own. (good); foe Camp Sergeant; foe Stoker; person Oswin Pound; person Elspet Yarrow; foe Sappe
+ 93    17   39    0    0    4     0  The Leaffall | 
+ 94    14   32    0   12    2     4  The Leaffall | 
+ 95     2    0    0    0    0     2  The Leaffall | 
+ 96    20   20    0    0    2     5  The Leaffall | 
+ 97     2    0    0    0    0     0  The Leaffall | 
+ 98    16   16    0    0    2     0  The Leaffall | event rootpit falls after 8:05
+ 99    48    0   12    0    0     0  The Leaffall | done I Saw Ground
+100    49    9    0    0    1    10  The Leaffall, Rootholm, The Heart's Ground | 
+101    43   17    0    0    1     0  The Heart's Ground, The Weeping Rows | 
+102    28    7   20    0    2     0  The Weeping Rows, The Rent Table | person Wenna of the Bent Thorn; done Behind the Spiders; quest A Minute and a Bit of Clay
+103    27   23    2    0    8     0  The Weeping Rows | gear Coalwalker's Arrowcase (rare offhand 18)
+104    37   14    0    0    8     1  The Weeping Rows | 
+105    21    0   35    0    2     0  The Weeping Rows, The Rent Table | done A Minute and a Bit of Clay; quest You Only Get the One; quest The Right Side of the Bed
+106    37   13    7    0    1     0  The Rent Table, The Stumps | quest The First Tap
+107    32   18    0   10    0     0  The Stumps | 
+108    35   23    0    0    2     1  The Stumps | 
+109    47   12    0    0    1     0  The Stumps | 
+110    41   18    0    0    1     4  The Stumps | 
+111    40   19    0    0    1     0  The Stumps | 
+112    43   14    0    0    1     0  The Stumps | 
+113    43   16    0    0    1     1  The Stumps, The Heart's Ground, The Rent Table | 
+114    35    9   13    0    1     0  The Rent Table | done The Right Side of the Bed; gear Boiled Leggings of the Kiln (uncommon legs 18); gear Boiled Leggings of the Kiln (uncommon legs 18)
+115    39   20    0    0    1     0  The Rent Table, The Named Wood | 
+116    10   22    0   13    3     0  The Named Wood | event You Only Get the One: They are coming; event You Only Get the One: Wave 1 of 3; event You Only Get the One: It has gone quiet. Sit down for 
+117    13   19    0   24    2     0  The Named Wood | event You Only Get the One: Wave 3 of 3
+118    39   20    0    0    1     1  The Named Wood, The Rent Table | 
+119    37    8   13    0    1     0  The Rent Table, The Weeping Rows | done You Only Get the One; gear Bronze Ember Core of Hail (uncommon trinket 17); gear Bronze Ember Core of Hail (uncommon trinke
+120    23   26    0   11    1     0  The Weeping Rows | 
+121    37   17    2    0    2     4  The Weeping Rows, Mossmouth, The Last Sill, The Silk Water | 
+122    15   32    0   11    2     0   | foe Drafted Ogre; foe Overseer; person Fenn Hedges
+123     3   42    2   11    3     0   | gear Oxblood Boots (rare feet 19)
+124    17   26    0   16    1     5   | 
+125    13    5    0    0    1     3   | person Dunstan Pike; person Kester Fuller; person Tilda Lock
+126     0    0    0    0    0     0   | 
+127    21    0    8    0    0     4  The Silk Water, The Last Sill | person Imke Yarrow; event barkstrip falls after 8:02
+128    50    0    5    0    0     1  The Last Sill, Rootholm | done Quiet on the Wrong Side
+129    60    0    0    0    0     8  Thornglade | event Mind the Step; event Mind the Step: She has leant it against a tree. It is not one that she knows. (good); place Thornglade; person Bettany of t
+130    32    0   25    0    0     7  Thornglade | quest Say Good Evening; quest We Have Kept Your Tree; event In Arrears
+131    45    0   12    0    1     0   | event In Arrears: You are one button short. You have a receipt for it, and change. (good); person Clemence Ashcombe
+132    38    0   19    0    1     0   | 
+133    43    5   11    0    0     6  Rootholm | person Tansy of the Split Ash
+134    29    0   27    0    1    10  Rootholm | done We Have Kept Your Tree
+135    30    0   24    0    0     0  Rootholm | quest Paid in Teeth; skill Jaw Trap 2; skill Rattling Shot 3; skill Quick Shot 5
+136    40    0   11    0    7     0  The Deep Fern | person Hollis of the Long Lime; quest A Very Large Hare
+137    45    6    0    0    5     0  The Deep Fern | 
+138    47   12    0    0    1     1  The Deep Fern | 
+139    53    6    0    0    1     0  The Deep Fern | 
+140    47   10    0    0    1     5  The Deep Fern | 
+141    41    0   15    0    0     0  The Deep Fern, Rootholm | level level 21; done A Very Large Hare
+142    28   20    0   10    2     3  Rootholm, The Heart's Ground | foe Ganger
+143     7   42    0    9    3     0   | person Garrick Osier
+144     7   40    0   10    2     0   | person Ysa Sallow; person Quent Joiner; person Oswin Pike
+145    16   24    0   20    1     0   | person Garrick Thorne; person Tilda Dray; person Rikard Inkpen
+146    11   35    0   12    2     1   | 
+147    16   20    0   20    2     4   | 
+148     0    0    0    0    0     0   | 
+149    35    0    6    0    0     7  The Heart's Ground, Rootholm | person Garrick Grist; person Imke Joiner; person Liss Slater; event long_saw_yard falls after 8:02
