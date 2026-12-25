@@ -183,6 +183,6 @@ wilds laid the hearts, the decisions and the people; the large things, the woods
 2. **Done.** Levels: the zone runs quickly from 1 to 10, most quests for the higher levels; nobody of level 4 is sent after level 1.
 3. **Done.** "Once Round" is the tradition at the start that leads from hub to hub.
 4. Roads relatively safe. **Done**, in Briarvale and on the continent (`shared/realm/quiet.ts`).
-5. **Done in Briarvale** (`shared/src/sense/`), the continent follows. Common sense: nothing in roads, most houses shut, a shop sign only where there is a shop, nothing through anything, docks in the water, rivers into their lake.
+5. **Done**, in Briarvale (`shared/src/sense/`) and on the continent (`shared/realm/sense.ts`). Common sense: nothing in roads, most houses shut, a shop sign only where there is a shop, nothing through anything, docks in the water, rivers into their lake.
 6. The look: palette, mood and feel stay. Grain, hard edges and empty ground go; things mesh together. Several directions to choose from. **Chosen at 9:02 and done in Briarvale:** Windswept's plants, Bold's colours, Weathered's buildings.
-7. Towns: made by rules that let a town grow (`docs/TOWNS.md`). Not suburbia (his word, 9:23) but how a village and a market town of the Middle Ages worked.
+7. **Done on the continent**; Larkwell, Goldmeadow and Stillmere follow. Towns: made by rules that let a town grow (`docs/TOWNS.md`). Not suburbia (his word, 9:23) but how a village and a market town of the Middle Ages worked.

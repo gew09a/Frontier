@@ -64,6 +64,16 @@ Checked: 1,208 client tests, all green; 1,815 of 1,818 of shared, server and int
 
 **A character of the morning in the version of 15:00, 2026-12-24, 15:35.** Five characters of version 5e5c51eb (levels 4 to 8) written into PostgreSQL by its own server and read by today's: nothing is lost. Four things were wrong and are repaired: the arrow led to quests that are three levels higher now; one woke up among people two to four levels above one; pages of the book behind one kept their mark; whoever was level 10 before Red Sashes never got the page to the Barrowfield. `tests/integration/morning.test.ts`. 189 tests of the vale, its quests, saving and Briarvale told from the first quest to the last: green. Not looked at in the client.
 
+**Towns by medieval rules, common sense for the whole continent (M12, round six, third part), 2026-12-24, evening.** Points 5 and 7 of his list for the continent.
+- **All 54 villages and towns come out of rules** (`shared/src/town/`, in plain words `docs/TOWNS.md`): what a place is for, then lanes, green, farms round their yards, crofts and strips; in a market town gables wall to wall, a high street that widens into the market, one gutter, no kerbs, workshops in the yards. Each country builds in its own manner (tents, stilts, tree houses, clay). Dawnhold is a city: three and four storeys, narrow streets, rooms over the lanes. Flags over main streets, washing over lanes, ivy. Shops, inns and people with a name stand by the doors they are said to stand by.
+- **Common sense between the towns:** nothing in roads, boats on water, nothing through anything; hamlets round a well, crofts, orchards; every country shows at its border whose land it is.
+- **Briarvale:** six meetings that nobody ordered between minute 40 and 75; level 10 after 77 minutes (warrior, scripted), reading 14 % of the time.
+- **Creatures** stand out from the ground they walk on; only the grass in sight is handed to the graphics card (18 to 22 % fewer triangles).
+- **Repaired on the way:** in every browser one country (the Sallowfen) was worked out anew at the start, 5 seconds here, because a cosine differs in its last digit between browser and server; now 0.15 seconds for all sixteen. After every login the arrow stood on the last quest of the log. Seven inns and halls of three countries could not be entered (never delivered).
+
+Checked, on the state itself or on one that differs from it only in the plans baked last: shared 365 of 365; client 1,212 of 1,214 (the two repaired since and green); server 890 of 896 (repaired and green since, but for the gibbet below); after the last bake again: quests of all sixteen countries and Briarvale told by each class 47 of 47, finds 93 of 93, homes, towns, travel and events 74, common sense of the land and characters of the morning 30 of 30; M8 and M11 in the browser 7 of 7.
+Known: a town that a player founds at one place in the Gloamwood builds on a gibbet from its fifth stage on. Nobody of the Host walks to Tremor Beacon any more, the town of the Edge fills the pass. Seven small finds are gone where towns stand now. Not measured on a graphics card.
+
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
 - A lone mage loses to two of the abbey's bosses and a lone ranger to the last (scripted players).
