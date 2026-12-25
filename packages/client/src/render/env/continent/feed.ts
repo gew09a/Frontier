@@ -1,4 +1,4 @@
-import { CELL_M, type Home, type Structure } from '@frontier/shared';
+import { addAll, CELL_M, type Home, type Structure } from '@frontier/shared';
 import type { StyleId } from '../kit/city/culture.ts';
 import type { KitId } from '../kit/structures.ts';
 import type { Yard } from './ways.ts';
@@ -50,6 +50,6 @@ export const structureFeed = {
   invalidateAround(x: number, z: number, r: number): void { for (let j = Math.floor((z - r) / CELL_M); j <= Math.floor((z + r) / CELL_M); j++) for (let i = Math.floor((x - r) / CELL_M); i <= Math.floor((x + r) / CELL_M); i++) structureFeed.invalidate(i, j); },
   watch(fn: (c: FeedChange) => void): () => void { watching.add(fn); return () => { watching.delete(fn); }; },
   all: (): Iterable<StructureSource> => sources.values(),
-  /** All of it from everybody. One by one: the ways through sixteen countries are more than a hundred thousand of them, and handed over as the arguments of one call they burst it. */
-  yards(): Yard[] { const all: Yard[] = []; for (const s of sources.values()) if (s.yards) for (const y of s.yards()) all.push(y); return all; },
+  /** All of it from everybody: more than a hundred thousand. */
+  yards(): Yard[] { const all: Yard[] = []; for (const s of sources.values()) if (s.yards) addAll(all, s.yards()); return all; },
 };

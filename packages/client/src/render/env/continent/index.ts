@@ -120,6 +120,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
     object, terrain, air, models, woods, portraits, labour, sun: air.sun, mood: air.mood,
     get arrived() { return arrived; },
     ceiling: homes.ceiling,
+    standsWithin(x, z, r) { let n = 0; for (const t of models.items) if (t.made && t.mesh !== null && Math.hypot(t.x - x, t.z - z) < r) n++; return n; },
     setDetail(l) {
       if (l === level) return;
       level = l; fine = FINESSE[l]!;
