@@ -1,4 +1,4 @@
-import { GOODS, THINGS, abilitiesForClass, type Rarity, type ThingId } from '@frontier/shared';
+import { GOODS, THINGS, WATER_Y, abilitiesForClass, brookAt, lakeAt, type Rarity, type ThingId } from '@frontier/shared';
 import type { GameContext } from '../contracts.ts';
 import { surfaceAt } from '../render/vfx/surface.ts';
 import { createAmbience } from './ambience.ts';
@@ -21,6 +21,9 @@ const ERROR_GAP_MS = 260;
 /** Of steps further away than this, one in so many milliseconds. */
 const STEPS_ALL_M = 7, STEPS_EVERY_MS = 110;
 
+/** Up to the ankles in the Lark or the lake, and not on a bridge over it. */
+export function wading(at: { x: number; y: number; z: number }): boolean { const b = brookAt(at.x, at.z); return (b.d < 3 && at.y < b.y - 0.06) || (at.y < WATER_Y - 0.06 && lakeAt(at.x, at.z) < 1); }
+
 export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
   const { state, bus } = ctx;
   const spot = { x: 0, y: 0, z: 0 };
@@ -40,7 +43,7 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
       if (me && e !== me && (ev.x - me.x) ** 2 + (ev.z - me.z) ** 2 > STEPS_ALL_M ** 2) { const t = performance.now(); if (t < nextStep) return; nextStep = t + STEPS_EVERY_MS; }
       spot.x = ev.x; spot.y = ev.y; spot.z = ev.z;
       const heavy = (e.view?.radius ?? 0.5) > 0.8, own = e === me;
-      const name: SoundName = (e.kind === 'enemy' ? stepOf(e.def) : null) ?? (heavy ? 'step_heavy' : hall.wades(ev.x, ev.z) ? 'step_wet' : `step_${surfaceAt(state.zone, ev.x, ev.z)}`);
+      const name: SoundName = (e.kind === 'enemy' ? stepOf(e.def) : null) ?? (heavy ? 'step_heavy' : hall.wades(ev.x, ev.z) || (state.zone === 'briarvale' && wading(ev)) ? 'step_wet' : `step_${surfaceAt(state.zone, ev.x, ev.z)}`);
       mix.play(name, { at: own ? null : spot, gain: (own ? 0.85 : 0.7) * Math.min(1, 0.45 + e.speed / 11), rate: own ? 1 : 0.96 });
     }),
     bus.on('local:wingbeat', (ev) => {

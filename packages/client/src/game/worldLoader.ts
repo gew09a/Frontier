@@ -5,7 +5,7 @@ import { structureFeed } from '../render/env/continent/feed.ts';
 import { findStore } from './findStore.ts';
 import type { SettlementScenery } from '../render/env/settlements/source.ts';
 import { loadSurfaces } from '../render/materials/index.ts';
-import { runSteps, type Steps } from '../steps.ts';
+import { createTurns, runSteps, type Steps } from '../steps.ts';
 import type { showHolds, WarFeed } from '../render/env/continent/war/feed.ts';
 import { holdGround } from './holdGround.ts';
 import { townGround } from './townGround.ts';
@@ -17,7 +17,7 @@ import { townGround } from './townGround.ts';
  * to a zone nobody has seen yet goes through the same door.
  */
 export interface WorldLoader {
-  /** Begin quietly with the zone players will probably enter. */
+  /** Begin quietly with the zone players will probably enter. Another one that has been begun stands still from then on: whoever lives in the Aldermark does not wait for Briarvale as well. */
   begin(zone: ZoneId): void;
   /** Resolves when entering that zone will not stall. Rejects when a download failed; calling again retries. */
   ready(zone: ZoneId, onProgress: (share: number) => void): Promise<void>;
@@ -82,18 +82,20 @@ export function createWorldLoader(d: WorldLoaderDeps): WorldLoader {
   const works = new Map<ZoneId, Work>();
   let modules: readonly CreateModule[] = [];
   let hurry = 0;
+  const turns = createTurns<ZoneId>();
 
   const load = async (id: ZoneId, progress: (v: number) => void): Promise<void> => {
     const [steps, m] = await Promise.all([SCENERY[id]?.(), import('./modules.ts'), loadSurfaces()]);
     modules = m.MODULES;
     if (!steps || environments.has(id)) { progress(1); return; }
     progress(LOADED);
-    const env = await runSteps(steps(ZONES[id]), () => (hurry > 0 ? HURRY_MS : Math.max(QUIET_MS, d.frameMs() * QUIET_SHARE)), (v) => progress(LOADED + (BUILT - LOADED) * v));
+    const env = await runSteps(steps(ZONES[id]), () => (hurry > 0 ? HURRY_MS : Math.max(QUIET_MS, d.frameMs() * QUIET_SHARE)), (v) => progress(LOADED + (BUILT - LOADED) * v), () => turns.hold(id));
     environments.set(id, env);
     await d.prepare(env);
     progress(1);
   };
   const start = (id: ZoneId): Work => {
+    if (!environments.has(id)) turns.take(id);
     const known = works.get(id);
     if (known) return known;
     const job: Work = { share: 0, tell: null, promise: Promise.resolve() };
@@ -104,6 +106,8 @@ export function createWorldLoader(d: WorldLoaderDeps): WorldLoader {
 
   return {
     begin(zone) {
+      // Not while somebody waits for another one.
+      if (hurry > 0) return;
       // A failure is reported to whoever asks for the world; until then it may still heal.
       start(zone).promise.catch(() => {});
     },

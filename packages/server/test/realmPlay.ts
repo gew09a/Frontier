@@ -82,6 +82,8 @@ export function play(region: RegionId | 'briarvale', classId: ClassId, name = 'U
       if (!open()) return null;
       if (n === spots.length) run(300_000);
       go(s.x, s.z + 3);
+      // A corner of the land takes a moment to come alive, and longer on a busy machine.
+      for (let t = 0; t < 8 && alive(foes).length === 0; t++) run(250);
       if (spots.length < 8) for (let t = 0; t < 60 && alive(foes).length === 0; t++) run(6000);
       for (const e of alive(foes)) { if (!open()) return null; go(e.move.x, e.move.z + e.def.radius + 1.2); each(e); }
     }

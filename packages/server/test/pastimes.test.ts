@@ -1,4 +1,4 @@
-import { BRIARVALE, ENEMIES, ERRANDS, TOWN, TOWNSPEOPLE, RARE_TRACES, SKY_DAY_MS, VALE_HAS_NIGHT, beyondBeginners, housefolk, indoors, isValeRare, lakeAt, pastimesOf, resolveCollisions, valeSlope, valeSpawns, onFloor, roomOf, VALE_STRUCTURES } from '@frontier/shared';
+import { BRIARVALE, ENEMIES, ERRANDS, TOWN, TOWNSPEOPLE, RARE_TRACES, SKY_DAY_MS, VALE_HAS_NIGHT, beyondBeginners, housefolk, indoors, isValeRare, lakeAt, pastimesOf, resolveCollisions, valeSlope, valeSpawns, onFloor, roomOf, valeRoadDistance, VALE_STRUCTURES } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { begin } from '../src/sim/ai/hunt.ts';
 import { addThreatTo } from '../src/sim/combat/threat.ts';
@@ -44,7 +44,7 @@ describe('what they do while nobody disturbs them', () => {
 
   it('wolves hunt, and now and then they really catch something', () => {
     let began = 0, caught = 0, away = 0;
-    for (const [x, z] of [[118, 236], [70, 40], [-20, 6], [60, 0], [150, 230], [30, -20], [-60, 10], [90, 200], [170, 200], [40, 170], [-40, 60], [96, 60]] as const) {
+    for (const [x, z] of [[118, 236], [70, 40], [-20, 6], [60, 0], [150, 230], [30, -20], [-60, 10], [90, 200], [170, 200], [40, 170], [-40, 60], [96, 60], [130, 212], [20, 30], [100, 250], [-10, -30]] as const) {
       teleportPlayer(zone, p, x, z); unseen(); step(120);
       const prey = begin(zone, p);
       if (!prey) continue;
@@ -119,6 +119,18 @@ describe('the dog', () => {
     for (let i = 0; i < 400; i++) { step(1); lay ||= w.after === p.id && w.e.doing !== null && Math.hypot(w.e.move.x - p.move.x, w.e.move.z - p.move.z) < 3; }
     expect(lay).toBe(true);
   });
+  it('gets round the fountain to whoever stands right behind it, from every side', () => {
+    const w = zone.vale!.day.walkers.find((q) => q.kind === 'dog')!;
+    for (const a of [0.3, 1.9, 3.4, 5]) {
+      // Both of them at the rim, he on this side and I on that.
+      const at = (q: number, r: number): { x: number; z: number } => ({ ...resolveCollisions(zone.collision, TOWN.x + Math.sin(q) * r, TOWN.z + Math.cos(q) * r, 0.5) }), me = at(a + Math.PI, 0.6), his = at(a, 0.6);
+      Object.assign(w.e.move, his); zone.grid.update(w.e); teleportPlayer(zone, p, me.x, me.z); w.until = 0; w.to = null;
+      // At my heels already, when the fountain comes between us: further off than he would notice a stranger.
+      w.after = p.id; w.tired = zone.now + 40_000; unseen(); let near = false;
+      for (let i = 0; i < 300 && !near; i++) { step(1); near = w.after === p.id && w.e.doing !== null && Math.hypot(w.e.move.x - p.move.x, w.e.move.z - p.move.z) < 2.5; }
+      expect(near, `from ${a}`).toBe(true);
+    }
+  });
 });
 
 describe('nerve', () => {
@@ -157,7 +169,7 @@ describe('after dark', () => {
     // Not before the light does it too: until then it is always day.
     wallClock.hasNight = false; wallClock.now = () => at(0.95); step(200); expect(walkers()).toEqual([]); wallClock.hasNight = true;
     wallClock.now = () => at(0.5); teleportPlayer(zone, p, 4, 116); unseen(); step(200);
-    expect(walkers()).toEqual([]); expect(z.walkers.filter((w) => w.inside).length).toBe(0);
+    expect(walkers()).toEqual([]); expect(z.walkers.filter((w) => w.inside && !w.owl).length).toBe(0);
     wallClock.now = () => at(0.95); step(2400);
     expect(walkers().length).toBeGreaterThan(6); expect(z.walkers.filter((w) => w.inside).length).toBeGreaterThan(8);
     // They really sit there: at the inn, and not in the street before it.
@@ -175,4 +187,21 @@ it('the day of the town passes once a tick, not twice', async () => {
   // It came back with two merges: everybody ran at double pace.
   const source = await (await import('node:fs/promises')).readFile(new URL('../src/world/vale/folk.ts', import.meta.url), 'utf8');
   expect(source.match(/\brunDay\(/g)).toHaveLength(1);
+});
+
+describe('the lamplighters', () => {
+  it('go up and down the two roads after dark, and sleep by day', () => {
+    const them = zone.vale!.day.walkers.filter((w) => w.owl), was = wallClock.now; expect(them).toHaveLength(2);
+    try {
+      wallClock.now = () => 0.5 * SKY_DAY_MS; teleportPlayer(zone, p, 0, 300); unseen(); step(60);
+      for (const w of them) { expect(w.inside).toBe(true); const s = VALE_STRUCTURES.find((q) => { const r = roomOf(q); return r && onFloor(q, r, w.e.move.x, w.e.move.z, 0.3); }); expect(s, 'in a house').toBeDefined(); }
+      wallClock.now = () => 0.95 * SKY_DAY_MS; step(60);
+      for (const w of them) {
+        expect(w.inside).toBe(false); expect(Math.hypot(w.e.move.x - TOWN.x, w.e.move.z - TOWN.z)).toBeGreaterThan(38); let most = 0;
+        // Six minutes with him: he gets to the end of it and turns round, and never leaves the road for long.
+        for (let i = 0; i < 7200; i++) { if (i % 40 === 0) teleportPlayer(zone, p, w.e.move.x + 12, w.e.move.z + 3); step(1); if (i % 100 === 0) { most = Math.max(most, Math.hypot(w.e.move.x - TOWN.x, w.e.move.z - TOWN.z)); expect(valeRoadDistance(w.e.move.x, w.e.move.z), `${w.e.move.x.toFixed(0)}, ${w.e.move.z.toFixed(0)}`).toBeLessThan(6); } }
+        expect(most).toBeGreaterThan(150);
+      }
+    } finally { wallClock.now = was; }
+  }, 120_000);
 });

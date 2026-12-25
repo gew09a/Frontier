@@ -32,6 +32,8 @@ export interface AccountFlowDeps {
   /** Who stands in the scene behind the panel. */
   cast(who: Cast): void;
   enter(who: { token: string; characterId: string }, zone: ZoneId): void;
+  /** This is where they will probably go: the world there can be made ready while they look at their characters. */
+  prepare?(zone: ZoneId): void;
   /** The page was only loaded again for another look: straight back into the world with whoever was there. */
   back?(): boolean;
   /** Give up on a connection that did not come about. */
@@ -134,13 +136,14 @@ export function createAccountFlow(d: AccountFlowDeps): Front {
     };
     const screen = createRosterScreen({
       roster, selected, note, username: session!.username,
-      onSelect: (c) => d.cast(c),
+      onSelect: (c) => { d.cast(c); d.prepare?.(c.zone); },
       onPlay: play,
       onCreate: () => create(true),
       onDelete: remove,
       onLogout: logout,
     });
     d.cast(selected);
+    d.prepare?.(selected.zone);
     s.show(screen);
     if (note === null && d.back?.()) play(selected);
   };

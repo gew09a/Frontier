@@ -18,6 +18,7 @@ import { siegesFor, wholeWar } from '../world/siegeWire.ts';
 import { forgetTold } from '../world/questLog.ts';
 import { tellFinds } from '../world/finds/log.ts';
 import { forgetTales } from '../world/vale/tales.ts';
+import { wallClock } from '../world/vale/night.ts';
 import { tellPieces } from '../world/vale/pieces.ts';
 import { tellScenes } from '../world/realm/scenes.ts';
 import { forgetTowns } from '../world/settlements/run.ts';
@@ -192,7 +193,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     forgetTowns(player);
     forgetWar(player);
     send(s, {
-      t: 'welcome', id: player.id, zone: zone.def.id, time: performance.now(), tick: zone.tick,
+      t: 'welcome', id: player.id, zone: zone.def.id, time: performance.now(), wall: wallClock.now(), tick: zone.tick,
       self: player.self, you: player.wire, inv: player.inv, dev: opts.devCommands, ephemeral: persistence === null,
     });
     if (player.ways.length > 0) send(s, { t: 'ways', known: [...player.ways] });

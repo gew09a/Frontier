@@ -23,9 +23,23 @@ export const breathe = (): Promise<void> => new Promise((r) => {
   port.postMessage(0);
 });
 
-/** Run `steps`, stopping for breath whenever `budgetMs()` is used up. */
-export async function runSteps<T>(steps: Steps<T>, budgetMs: () => number, onProgress: (share: number) => void): Promise<T> {
+/**
+ * Several of them at once would each take as long as all of them together, and only one is what somebody is waiting for: whichever
+ * was wanted last works, the others stand still where they are until somebody wants them after all.
+ */
+export interface Turns<K> { /** From now on it is this one's turn. */ take(key: K): void; /** Null: go on. Otherwise it is somebody else's turn, and this resolves when that has changed. */ hold(key: K): Promise<void> | null }
+export function createTurns<K>(): Turns<K> {
+  let whose: K | null = null, waiting: (() => void)[] = [];
+  return {
+    take(key) { if (key === whose) return; whose = key; const all = waiting; waiting = []; for (const go of all) go(); },
+    hold: (key) => (whose === null || whose === key ? null : new Promise((go) => { waiting.push(go); })),
+  };
+}
+
+/** Run `steps`, stopping for breath whenever `budgetMs()` is used up, and for longer while `hold` says so. */
+export async function runSteps<T>(steps: Steps<T>, budgetMs: () => number, onProgress: (share: number) => void, hold: () => Promise<void> | null = () => null): Promise<T> {
   for (;;) {
+    for (let other = hold(); other; other = hold()) await other;
     const stop = performance.now() + budgetMs();
     do {
       const s = steps.next();

@@ -38,6 +38,12 @@ export const WATCH_ROUNDS: readonly (readonly (readonly [x: number, z: number])[
   [[AREAS.northwatch.x + 2, AREAS.northwatch.z + 14], [AREAS.northwatch.x + 10, AREAS.northwatch.z + 2], [AREAS.northwatch.x - 2, AREAS.northwatch.z - 12], [AREAS.northwatch.x - 10, AREAS.northwatch.z + 3]],
 ];
 
+/** They see to the lamps outside the walls, one on the road to the lake and one on the road to the farms: out when it gets dark, up the road and down it again until morning. */
+export const LAMPLIGHTER = 'Lamplighter';
+export const LAMPLIGHTERS: readonly string[] = [
+  'Thirty-seven lamps. I count them out, and I count them in.', 'That one there went out by itself. I don\'t like it when they go out by themselves.', 'Walk on the lit side. They\'re both the lit side, if I\'ve done it right.',
+  'Somebody blew one out once, up by the bend. We never found the breath.', 'Good evening. I say it first. That way I know who doesn\'t say it back.', 'It\'s not the dark I mind. It\'s when the dark\'s got a cough.',
+];
 /** To whoever comes past, now and then. */
 export const GREETINGS: readonly string[] = [
   'Morning. If it is one.', 'Still alive? Good. Keep at it.', 'Mind the third cobble.', 'You\'re letting the wind in, standing there.', 'Lovely weather for something else.',

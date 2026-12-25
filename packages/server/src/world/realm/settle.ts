@@ -11,6 +11,7 @@ import { runCalls } from '../vale/calls.ts';
 import { folkIn, runHubs } from './day.ts';
 import { runLeavers } from './leavers.ts';
 import { runScenes } from './scenes.ts';
+import { runWayside } from '../wayside/index.ts';
 import { runPieces } from '../vale/pieces.ts';
 
 /** Fills the regions of the continent with the people, things and enemies their books speak of, cell by cell, and keeps them going. */
@@ -86,6 +87,7 @@ export function runRealm(zone: Zone): void {
   runPieces(zone);
   runCalls(zone);
   runHubs(zone);
+  runWayside(zone);
 }
 
 /** What a first visit is worth: more where it takes courage. */

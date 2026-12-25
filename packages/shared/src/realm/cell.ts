@@ -215,7 +215,8 @@ function whoAt(gx: number, gz: number): Standing | null {
 /** Neither beside people, nor beside a camp of the author's, nor beside somebody who lives out here alone and has peace. */
 function roomFor(plan: RegionPlan, x: number, z: number): boolean {
   for (const s of plan.safe) if (hypot(s.x - x, s.z - z) < s.r + (s.town ? 16 : 13)) return false;
-  for (const s of plan.spawns) if (hypot(s.x - x, s.z - z) < 17) return false;
+  // Whoever has a name is fought alone: a spell that goes round, or two steps back, must not bring the neighbours.
+  for (const s of plan.spawns) if (hypot(s.x - x, s.z - z) < (s.named ? NAMED_ROOM : 17)) return false;
   for (const f of findsNear(x, z, 26)) { const k = FIND_KINDS[f.kind], d = hypot(f.x - x, f.z - z); if (d < (k.calm || k.guards || f.kind === 'beast' ? 25 : 9)) return false; }
   return true;
 }
@@ -242,6 +243,7 @@ function fell(gx: number, gz: number): Standing | null {
   const mild = way < OFF_ROAD_M || track < LANE_CALM_M || baseOf(who.who) > cap || luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : calmer(plan.book, who.who.length === 1 ? 0.55 : 0.27));
   return { ...p, mild, who, level: Math.max(level, ...who.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
 }
+const NAMED_ROOM = 32;
 /** Two groups closer than this would become one fight. */
 const APART = 17;
 /**

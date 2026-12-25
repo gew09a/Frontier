@@ -44,11 +44,18 @@ export async function setNode(page: Page, id: NodeId, wish: Omit<Extract<DevComm
 
 /** Distances only. Everything that matters is done on foot and by hand afterwards. */
 export async function travel(page: Page, x: number, z: number): Promise<void> {
-  await page.evaluate(({ x, z }) => { const d = window.__GAME_DEBUG__!; d.setMove(0, 0); d.dev({ k: 'teleport', x, z }); }, { x, z });
-  await page.waitForFunction(({ x, z }) => {
-    const p = window.__GAME_DEBUG__!.player;
-    return p && Math.hypot(p.x - x, p.z - z) < 4 && Math.hypot(p.server.x - x, p.server.z - z) < 4;
+  // Whoever stands a few steps off already is "there" before the server has answered, and would then be moved in the middle of what comes next.
+  const from = await page.evaluate(({ x, z }) => {
+    const d = window.__GAME_DEBUG__!, p = d.player!, from = { was: Math.hypot(p.x - x, p.z - z), at: performance.now() };
+    d.setMove(0, 0); d.dev({ k: 'teleport', x, z });
+    return from;
   }, { x, z });
+  await page.waitForFunction(({ x, z, was, at }) => {
+    const p = window.__GAME_DEBUG__!.player;
+    if (!p) return false;
+    const left = Math.max(Math.hypot(p.x - x, p.z - z), Math.hypot(p.server.x - x, p.server.z - z));
+    return left < 4 && (was < 1 || left < was / 2 || performance.now() > at + 3000);
+  }, { x, z, ...from });
   await page.waitForTimeout(300);
 }
 

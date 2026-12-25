@@ -10,6 +10,7 @@ import { runForty } from './forty.ts';
 import { runScenes } from '../realm/scenes.ts';
 import { watch } from '../townsfolk.ts';
 import { runCalls } from './calls.ts';
+import { runWayside } from '../wayside/index.ts';
 import { runDay, settleDay, type ValeDay } from './day.ts';
 import { lookInside } from './nooks.ts';
 import { runPieces } from './pieces.ts';
@@ -59,6 +60,7 @@ export function runVale(zone: Zone): void {
   runLeavers(zone);
   runPieces(zone);
   runCalls(zone);
+  runWayside(zone);
   runPip(zone);
   runDay(zone, vale.day, wallClock.now());
 }

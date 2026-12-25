@@ -81,6 +81,18 @@ export function guildhall(v: number, d: Detail, open = false): Prop {
   return out;
 }
 
+/** Boards aslant in an opening of the tower, to let the bell out and keep the rain from it, and the stone they are set in. */
+function belfry(a: number): Prop {
+  const at = { p: [Math.sin(a) * 1.7, 7.5, 3.1 + Math.cos(a) * 1.62] as V3, r: [0, a, 0] as V3 };
+  return [part(xf(join(...[-0.72, -0.36, 0, 0.36, 0.72].map((y) => xf(block(1.08, 0.05, 0.24), { p: [0, y, 0.06], r: [0.7, 0, 0] }))), at), timber), part(xf(join(...[-1, 1].map((q) => xf(block(0.16, 2.0, 0.22), { p: [q * 0.62, 0, 0.04] })), xf(block(1.4, 0.18, 0.26), { p: [0, 1.0, 0.04] }), xf(block(1.5, 0.14, 0.32), { p: [0, -1.0, 0.06] })), at), { c: PAL.stoneShade, v: 0.05, top: 0.14, surf: 'stone' })];
+}
+/** What holds the glass: a wheel of stone in the rose with eight spokes to it, and lead in the lancets. */
+function tracery(): Prop {
+  const n = 16, rim = Array.from({ length: n }, (_, i) => { const q = (i / n) * Math.PI * 2; return xf(block(0.34, 0.2, 0.2), { p: [Math.sin(q) * 0.78, 4.6 + Math.cos(q) * 0.78, 4.82], r: [0, 0, -q] }); });
+  const spokes = Array.from({ length: 4 }, (_, i) => xf(block(0.07, 1.44, 0.08), { p: [0, 4.6, 4.87], r: [0, 0, (i * Math.PI) / 4] })), hub = xf(loft([{ y: 0, r: 0.2 }, { y: 0.1, r: 0.17 }], { n: 10 }), { r: [Math.PI / 2, 0, 0], p: [0, 4.6, 4.83] });
+  const lead = [-1, 1].flatMap((s) => [-3.6, -1.9, -0.2].flatMap((z) => [xf(block(0.05, 1.7, 0.05), { p: [s * 2.89, 2.1, z] }), ...[-0.45, 0, 0.45].map((y) => xf(block(0.05, 0.04, 0.55), { p: [s * 2.89, 2.1 + y, z] })), xf(block(0.16, 0.1, 0.72), { p: [s * 2.88, 1.2, z] }), xf(block(0.14, 0.12, 0.7), { p: [s * 2.87, 3.0, z] })]));
+  return [part(join(...rim, ...spokes, hub), { c: PAL.stoneShade, v: 0.05, top: 0.14, surf: 'stone' }), part(join(...lead), { c: '#3a3634', v: 0.05, surf: 'stone' })];
+}
 /** Nave with a west tower. The steeple is the Town's signature on the skyline. */
 export function chapel(_v: number, d: Detail, open = false): Prop {
   const out: Prop = [], S = stone(5, '#80786a', '#615a4e');
@@ -93,7 +105,8 @@ export function chapel(_v: number, d: Detail, open = false): Prop {
   out.push(part(xf(loft([{ y: 0, r: 2.45 }, { y: 0.5, r: 2.0 }, { y: 6.6, r: 0.05 }], { n: 4 }), { p: [0, 9.2, 3.1] }), { c: '#33474b', v: 0.07, top: 0.16, surf: 'slate' }));
   out.push(part(join(xf(loft([{ y: 0, r: 0.05 }, { y: 1.3, r: 0.05 }], { n: 4 }), { p: [0, 15.6, 3.1] }), xf(dome([[0, -0.42], [0.42, 0], [0, 0.42], [-0.42, 0]], [{ s: 1, z: 0.06 }, { s: 0.5, z: 0.1 }], 0.16), { p: [0, 16.6, 3.1] })), { ...brass, glow: 0.3 }));
   // Belfry openings with the bell catching light.
-  for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; out.push(part(xf(block(1.1, 1.8, 0.14), { p: [Math.sin(a) * 1.66, 7.5, 3.1 + Math.cos(a) * 1.58], r: [0, a, 0] }), { c: i % 2 ? '#3a2c34' : WARM, glow: i % 2 ? 0 : 0.45 })); }
+  for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; out.push(part(xf(block(1.1, 1.8, 0.14), { p: [Math.sin(a) * 1.66, 7.5, 3.1 + Math.cos(a) * 1.58], r: [0, a, 0] }), d ? { c: i % 2 ? '#3a2c34' : WARM, glow: i % 2 ? 0 : 0.45 } : { c: i % 2 ? '#2c2430' : '#8a6236', glow: i % 2 ? 0 : 0.2, v: 0.04 })); if (!d) out.push(...belfry(a)); }
+  if (!d) out.push(...tracery());
   // Rose window and lancets.
   out.push(part(xf(loft([{ y: 0, r: 0.72 }, { y: 0.12, r: 0.72 }], { n: 8 }), { r: [Math.PI / 2, 0, 0], p: [0, 4.6, 4.72] }), { c: (f) => (f.g % 2 ? '#7fd3c8' : '#ffd27a'), glow: 0.7 }));
   for (const s of [-1, 1]) for (const z of [-3.6, -1.9, -0.2]) out.push(part(xf(block(0.12, 1.7, 0.55), { p: [s * 2.82, 2.1, z] }), { c: '#ffd27a', glow: 0.65, v: 0.05 }));

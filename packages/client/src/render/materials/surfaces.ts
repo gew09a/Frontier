@@ -263,7 +263,7 @@ vec3 surfBend( vec3 n, float face ) {
 export const PUDDLE_GLSL = /* glsl */`
 float puddleAt( vec2 p, float worn, float up, float far ) {
   float low = texture( uSurfTint, vec3( p / 11.0 + 0.2, float( SURF_EARTH ) ) ).a * 0.62 + texture( uSurfTint, vec3( p.yx / 4.3, float( SURF_STONE ) ) ).a * 0.38;
-  float stands = smoothstep( 0.0, 0.035, uRained.x * mix( 0.265, 0.405, worn ) - low ) * smoothstep( 0.965, 0.99, up ) * ( 1.0 - smoothstep( 70.0, 160.0, far ) );
+  float stands = smoothstep( 0.0, 0.035, uRained.x * mix( 0.235, 0.405, worn ) - low ) * smoothstep( 0.965, 0.99, up ) * ( 1.0 - smoothstep( 70.0, 160.0, far ) );
   if ( uRained.y > 0.02 && far < 22.0 ) {
     // One drop to a hand's breadth, each on its own clock: a ring that runs out and is gone.
     vec2 q = p * 3.7, c = floor( q ); vec3 h = fract( vec3( c.xyx ) * 0.1031 ); h += dot( h, h.yzx + 33.33 ); vec2 off = fract( ( h.xx + h.yz ) * h.zy );
