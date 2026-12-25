@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Steps } from '../../../steps.ts';
 import type { Heightfield } from '@frontier/shared';
-import { createWorldMaterial, inLook, PAINTED } from '../../materials/index.ts';
+import { createWorldMaterial, inLook, PAINTED, PUDDLE_GLSL } from '../../materials/index.ts';
 import { FEET_GLSL } from '../feet.ts';
 import { dist, jitter } from '../noise.ts';
 import type { GroundData } from './ground.ts';
@@ -145,6 +145,7 @@ const FRAG = /* glsl */`
   // Pictures blur into their average far away; the bumps would only shimmer.
   float near_ = 1.0 - smoothstep( 40.0, 110.0, dist );
   diffuseColor.rgb = col * mix( vec3( 1.0 ), s.tint * s.open, ( 0.45 + 0.55 * near_ ) * BITE );
+  ${PAINTED ? 'if ( uRained.x > 0.01 ) sPuddle = puddleAt( wp, max( way, settled ), vUp.y, dist );' : ''}
   sPos = vWorld; sSlope = s.slope * near_; sGloss = gloss;
 }
 `;
@@ -160,7 +161,7 @@ export function createGroundMaterial(g: Pick<GroundData, 'uniforms'>, paint?: La
       if (paint?.lamps) s.uniforms.uLampK = paint.lamps;
       if (PAINTED && paint?.feet) s.uniforms.uFeet = (g.uniforms as unknown as Record<string, THREE.IUniform>).uFeet!;
       const frag = FRAG.replace('// LAMPWARM', paint?.lamps ? 'col.gb *= 1.0 - vec2( 0.10, 0.80 ) * clamp( vGround.z * uLampK * 0.55, 0.0, 1.0 );' : '').replace('LAMPS', paint?.lamps ? 'uLampK' : '1.5').replace('KIND', (paint?.kind ?? 0).toFixed(2)).replace('BITE', (paint?.bite ?? 1).toFixed(2)).replace('WETNESS', (1 - (paint?.dry ?? 0)).toFixed(2)).replace('// SOIL', paint?.soil ?? '').replace('// FEET', PAINTED && paint?.feet ? AT_FEET : '').replace('// DIRT', paint?.dirt ?? '').replace('// CRAG', paint?.crag ?? '').replace('CRAG_AS', `vec3( 1.0, ${(paint?.bed?.[1] ?? 1).toFixed(2)}, 1.0 )`).replace('CRAG_TILE', (paint?.bed?.[0] ?? 1.6).toFixed(2));
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${FRAG_PARS}\n${PAINTED ? WAY_GLSL : ''}\n${PAINTED && paint?.feet ? FEET_GLSL : ''}\n${paint?.dim ? 'uniform sampler2D uDimMap;\nuniform float uDim;' : ''}${paint?.lamps ? '\nuniform float uLampK;' : ''}\nvoid main() {`).replace('#include <color_fragment>', paint?.dim ? frag.replace('  sPos = vWorld;', '  if ( uDim > 0.0 ) diffuseColor.rgb *= 1.0 - uDim * texture2D( uDimMap, ( wp - uRect.xy ) / uRect.zw ).b * vec3( 1.0, 0.92, 0.78 );\n  sPos = vWorld;') : frag);
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${FRAG_PARS}\n${PAINTED ? PUDDLE_GLSL + WAY_GLSL : ''}\n${PAINTED && paint?.feet ? FEET_GLSL : ''}\n${paint?.dim ? 'uniform sampler2D uDimMap;\nuniform float uDim;' : ''}${paint?.lamps ? '\nuniform float uLampK;' : ''}\nvoid main() {`).replace('#include <color_fragment>', paint?.dim ? frag.replace('  sPos = vWorld;', '  if ( uDim > 0.0 ) diffuseColor.rgb *= 1.0 - uDim * texture2D( uDimMap, ( wp - uRect.xy ) / uRect.zw ).b * vec3( 1.0, 0.92, 0.78 );\n  sPos = vWorld;') : frag);
     },
   });
 }
