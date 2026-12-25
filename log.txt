@@ -1,3 +1,2 @@
-Frostmere: 7030 buildings, 43 people, 235 spawns, 436 kB, for a browser 90.1 kB, 9600 ms
-The Gloam: 8066 buildings, 41 people, 297 spawns, 435 kB, for a browser 90.6 kB, 8951 ms
-The Pale Waste: 7177 buildings, 35 people, 263 spawns, 411 kB, for a browser 84.9 kB, 8866 ms
+The Wyrmspine: 3710 buildings, 40 people, 192 spawns, 259 kB, for a browser 52.2 kB, 9055 ms
+The Riven: 5741 buildings, 42 people, 227 spawns, 357 kB, for a browser 76.6 kB, 10177 ms
