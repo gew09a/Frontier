@@ -45,7 +45,8 @@ void main() {
     sum += gone * uHue * ( 0.80 + 0.30 * lit ); through -= gone; sun_ += lit * dt; all_ += dt;
   }
   float share = sun_ / max( all_, 0.01 );
-  if ( sunny ) sum += uShaft * facing * ( 1.0 - exp( - sun_ * 0.012 ) ) * ( 1.0 - 0.85 * smoothstep( 0.55, 1.0, share ) );
+  // Never more than a third of white: whoever looks towards the sun still has to see what comes from there.
+  if ( sunny ) { vec3 ray = uShaft * facing * ( 1.0 - exp( - sun_ * 0.035 ) ) * ( 1.0 - 0.9 * smoothstep( 0.50, 1.0, share ) ); sum += ray * min( 1.0, 0.30 / max( max( ray.r, max( ray.g, ray.b ) ), 0.001 ) ); }
   // Round a flame the air shines: as much as there is of it along the line of sight. Daylight through a window is no flame.
   for ( int i = 0; i < ${LAMPS}; i ++ ) if ( uLampHue[ i ].r > uLampHue[ i ].b * 1.4 ) {
     vec3 to = uLampAt[ i ].xyz - from; float b = dot( to, way ), c = sqrt( max( dot( to, to ) - b * b, 0.0 ) + 0.35 );
@@ -66,7 +67,7 @@ void main() {
 export interface AirPass { readonly texture: THREE.Texture; setSize(w: number, h: number): void; draw(paint: (m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget) => void, camera: THREE.Camera): void; dispose(): void }
 
 /** What the pass has to know of the land one is in; told once a picture. */
-export const airNow = { sun: null as THREE.DirectionalLight | null, open: false, hue: new THREE.Color(), x: 0, y: 0, z: 0, level: NaN, time: 0, /** How much of the mist there is at this hour, 0..1, and by how much it is mist at all: a wood keeps it. */ early: 0 };
+export const airNow = { sun: null as THREE.DirectionalLight | null, open: false, hue: new THREE.Color(), x: 0, y: 0, z: 0, level: NaN, time: 0, /** How much of the mist there is at this hour, 0..1, and by how much it is mist at all: a wood keeps it. */ early: 0, /** 0 by day, 1 at night. */ dark: 0 };
 
 /** How low the ground lies round here: the mist fills the hollows up to a little over it. */
 function lowGround(): number {
@@ -79,8 +80,10 @@ function lowGround(): number {
 
 export function createAirPass(depth: THREE.DepthTexture, shade: THREE.Texture): AirPass {
   const make = (): THREE.WebGLRenderTarget => new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }), raw = make(), out = make();
-  const u = { tDepth: { value: depth }, uInverse: { value: new THREE.Matrix4() }, uWorld: { value: new THREE.Matrix4() }, uNearAt: { value: new THREE.Matrix4() }, uNearMap: { value: null as THREE.Texture | null }, uMist: { value: new THREE.Vector4() }, uShaft: { value: new THREE.Color() }, uHue: { value: new THREE.Color() }, uTime: { value: 0 }, uSunTo: richUniforms.uSunTo, uLampAt: lampUniforms.uLampAt, uLampHue: lampUniforms.uLampHue, ...farUniforms };
+  const u = { tDepth: { value: depth }, uInverse: { value: new THREE.Matrix4() }, uWorld: { value: new THREE.Matrix4() }, uNearAt: { value: new THREE.Matrix4() }, uNearMap: { value: null as THREE.Texture | null }, uMist: { value: new THREE.Vector4() }, uShaft: { value: new THREE.Color() }, uHue: { value: new THREE.Color() }, uTime: { value: 0 }, uSunTo: richUniforms.uSunTo, uLampAt: { value: lampUniforms.uLampAt.value }, uLampHue: { value: lampUniforms.uLampHue.value }, ...farUniforms };
   const m = new THREE.ShaderMaterial({ name: 'air', vertexShader: VERT, fragmentShader: FRAG, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false }), b = new THREE.ShaderMaterial({ name: 'air-blur', vertexShader: VERT, fragmentShader: BLUR, uniforms: { tAir: { value: raw.texture }, tShade: { value: shade }, uTexel: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false, toneMapped: false });
+  // Under the open sky the fires of the land take the places of the torches in a hall.
+  const outAt = lampUniforms.uLampAt.value.map(() => new THREE.Vector4(0, -100, 0, 1)), outHue = outAt.map(() => new THREE.Vector4());
   return {
     texture: out.texture,
     setSize(w, h) { raw.setSize(w, h); out.setSize(w, h); b.uniforms.uTexel!.value.set(1 / w, 1 / h); },
@@ -89,6 +92,8 @@ export function createAirPass(depth: THREE.DepthTexture, shade: THREE.Texture): 
       u.uInverse.value.copy(camera.projectionMatrixInverse); u.uWorld.value.copy(camera.matrixWorld); u.uTime.value = airNow.time;
       const low = airNow.open ? lowGround() : airNow.y - 0.5; airNow.level = Number.isNaN(airNow.level) || Math.abs(airNow.level - low) > 25 ? low : airNow.level + (low - airNow.level) * 0.01;
       u.uMist.value.set(airNow.open ? s.mist[0] * airNow.early : s.mist[0] * 0.5, 1 / s.mist[1], airNow.level, airNow.open ? 75 : 14);
+      if (airNow.open) for (const [i, a] of outAt.entries()) { const f = richUniforms.uFire.value[i], h = richUniforms.uFireHue.value[i]; if (f && h) { a.copy(f); outHue[i]!.set(h.x * 0.14, h.y * 0.14, h.z * 0.14, 0); } }
+      u.uLampAt.value = airNow.open ? outAt : lampUniforms.uLampAt.value; u.uLampHue.value = airNow.open ? outHue : lampUniforms.uLampHue.value;
       u.uHue.value.copy(airNow.hue);
       const near = sun?.shadow.map?.depthTexture ?? null, on = airNow.open && sun !== null && near !== null;
       u.uNearMap.value = near; if (sun) u.uNearAt.value.copy(sun.shadow.matrix);
