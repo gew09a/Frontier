@@ -1,12 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/hills.test.ts (10 tests) 1665ms
-   ✓ hills (7)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1641ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 5137ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 604ms
+     ✓ mage against one of its own level: wins, and notices 325ms
+     ✓ ranger against one of its own level: wins, and notices 314ms
+     ✓ the first enemy forgives everything, an elite does not 1203ms
 
  Test Files  1 passed (1)
-      Tests  10 passed (10)
-   Start at  02:25:04
-   Duration  4.78s (transform 53%, tests 36%, import 12%)
+      Tests  20 passed (20)
+   Start at  02:26:21
+   Duration  9.60s (tests 54%, transform 38%, import 8%)
 
