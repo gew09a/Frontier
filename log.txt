@@ -1,7 +1,7 @@
-street-p {"calls":197,"triangles":4848875,"programs":49,"geometries":83,"createMs":5150,"updateMs":0.242}
-gate-p {"calls":86,"triangles":1844958,"createMs":5150,"updateMs":0.522}
-farm-p {"calls":61,"triangles":1329795,"createMs":5150,"updateMs":0.232}
-wood-p {"calls":59,"triangles":1440137,"createMs":5150,"updateMs":0.158}
-lake-p {"calls":70,"triangles":1448330,"createMs":5150,"updateMs":0.148}
-hill-p {"calls":108,"triangles":1803091,"createMs":5150,"updateMs":0.142}
-hold-p {"calls":50,"triangles":911672,"createMs":5150,"updateMs":0.117}
+camp-h {"calls":170,"triangles":3158083,"programs":46,"geometries":70,"createMs":7260,"updateMs":0.245}
+outwork-h {"calls":61,"triangles":1310019,"createMs":7260,"updateMs":0.222}
+frost-h {"calls":84,"triangles":1552491,"createMs":7260,"updateMs":0.392}
+elder-h {"calls":25,"triangles":682723,"createMs":7260,"updateMs":0.285}
+down-h {"calls":25,"triangles":673929,"createMs":7260,"updateMs":0.172}
+nave-h {"calls":82,"triangles":1587730,"createMs":7260,"updateMs":0.35}
+crossing-h {"calls":82,"triangles":1587908,"createMs":7260,"updateMs":0.358}
