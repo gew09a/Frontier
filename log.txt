@@ -1,19 +1,54 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3708 m up, 1528 m swum, worst correction 251.945 mm
+ ✓ packages/server/test/living.test.ts (13 tests) 1126ms
+   ✓ spawns follow the node (2)
+     ✓ replaces the garrison, leaves unrelated camps alone, and never appears on top of players 365ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1739ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 922ms
+ ✓ packages/client/test/quick-batch.test.ts (6 tests) 232ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 3302ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 754ms
+     ✓ a commander alone does not bring the walls down, and the chance passes 300ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 1910ms
+ ✓ packages/client/test/director.test.ts (13 tests) 10ms
+ ✓ packages/shared/test/hills.test.ts (12 tests) 2204ms
+   ✓ hills (7)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2170ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 244ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
 
- ✓ packages/client/test/aldermark.test.ts (7 tests) 42657ms
-   ✓ prediction on the continent (4)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 38204ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 4427ms
+ ✓ packages/server/test/refuge.test.ts (5 tests) 2332ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1189ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 937ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2086ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 872ms
+     ✓ draws the whole of it as one well-formed picture 1186ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 682ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 9931ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1238ms
+     ✓ keep out of towns and off waystones, and out of deep water 7879ms
+ ✓ packages/client/test/town-houses.test.ts (2 tests) 5183ms
+   ✓ the houses of a town (2)
+     ✓ turn no wall without a window to anybody 3128ms
+     ✓ wear the colours of their country, walls and roof 2053ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 8ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 335ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 7ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 57ms
 
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  04:46:37
-   Duration  46.14s (tests 93%, transform 4%, import 3%)
+ Test Files  16 passed (16)
+      Tests  123 passed (123)
+   Start at  04:46:39
+   Duration  45.49s (tests 67%, import 19%, transform 13%)
 
