@@ -63,7 +63,9 @@ const NOD = 0.55, NOD_MOST = 0.38;
 /** One's own chest stays within so many radians of the middle, sideways and up and down, whatever the lens is up to; it is so far under the pivot. */
 const KEEP_SIDE = 0.45, KEEP_UP = 0.36, CHEST_M = 0.4;
 /** Except right behind one's neck, from ... to ... metres: there one's body goes, and what counts is what lies ahead, not one's own boots. */
-const AHEAD_FROM = 1.5, AHEAD_FULL = 0.8, AHEAD = 1.2;
+const AHEAD_FROM = 1.05, AHEAD_FULL = 0.7, AHEAD = 1.2;
+/** With the wider view there is more room at the lower edge for him: so much more than KEEP_UP, radians. */
+const KEEP_WIDER = 0.16;
 /** Room the lens needs around it: the picture begins this much in front of it, and in the corners further. */
 const lensOf = (near: number): number => 0.16 + near * 1.8;
 
@@ -218,7 +220,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     // Which way it looks, as angles: the one who is followed never leaves the picture.
     const deep = Math.max(0.3, eye.z + 1.1), body = Math.atan2(-eye.x, Math.max(0.15, back)), chest = Math.atan2(-CHEST_M - eye.y, Math.max(0.3, Math.hypot(eye.x, back)));
     const turn = Math.max(body - KEEP_SIDE, Math.min(body + KEEP_SIDE, Math.atan2(-beside * (1 - OFF_MIDDLE), deep)));
-    const lift = Math.max(chest - KEEP_UP, Math.min(chest + KEEP_UP + AHEAD * Math.max(0, Math.min(1, (AHEAD_FROM - boom) / (AHEAD_FROM - AHEAD_FULL))), Math.atan2(0.25 + 0.4 * (1 - near) + giant * GIANT_UP - eye.y, deep) - nod));
+    const lift = Math.max(chest - KEEP_UP, Math.min(chest + KEEP_UP + KEEP_WIDER * (wider / WIDER) + AHEAD * Math.max(0, Math.min(1, (AHEAD_FROM - boom) / (AHEAD_FROM - AHEAD_FULL))), Math.atan2(0.25 + 0.4 * (1 - near) + giant * GIANT_UP - eye.y, deep) - nod));
     aim.set(eye.x + Math.tan(Math.max(-1.3, Math.min(1.3, turn))) * deep, eye.y + (Math.tan(lift) * deep) / Math.cos(Math.max(-1.3, Math.min(1.3, turn))), back - deep);
   };
   /** From over-the-shoulder to the world. */
