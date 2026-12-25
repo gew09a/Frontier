@@ -6,6 +6,7 @@ import { createWorld, spawnPlayer, tickWorld, type World } from '../src/sim/worl
 import type { Zone } from '../src/sim/zone.ts';
 import { installRealLand } from '../src/world/land.ts';
 import { townForTests } from '../src/world/realm/day.ts';
+import { pickErrand } from '../src/world/day/walkers.ts';
 import { wallClock } from '../src/world/vale/night.ts';
 
 let world: World, zone: Zone, p: PlayerEntity, share = 0.5;
@@ -26,6 +27,13 @@ describe('every town of the continent', () => {
       expect(who.length, id).toBeGreaterThan(2); expect(to.length, id).toBeGreaterThan(who.length * 0.7); expect(new Set(who.map((w) => w.key)).size).toBe(who.length);
       for (const w of who) expect(HUB_BODIES, `${id} ${w.body}`).toContain(w.body);
     }
+  });
+});
+
+describe('an errand', () => {
+  const q = (x: number) => ({ x, z: 0, yaw: 0, doing: 'talk' as const, early: 1, day: 1, late: 1 }), all = [q(0), q(1), q(2)];
+  it('is never one that does not suit at all: nobody walks to where he does not know the way', () => {
+    for (const dice of [0, 0.5, 0.999999]) { expect(pickErrand(all, [], () => 0, () => dice)).toBeNull(); expect(pickErrand(all, [], (o) => (o === all[1] ? 3 : 0), () => dice)).toBe(all[1]); }
   });
 });
 
@@ -55,5 +63,13 @@ describe('Wethercross', () => {
   it('goes home after dark, all but a few, and comes out again in the morning', () => {
     const all = folk().length; share = 0.95; step(3600); expect(folk().length).toBeLessThan(all * 0.65); expect(folk().length).toBeGreaterThan(2);
     share = 0.3; step(2400); expect(folk().length).toBe(all); expect(zone.faults).toEqual([]);
+  }, 60_000);
+  it('is forgotten, all its ways, when nobody has been there for a while, and learned again', () => {
+    const t = townForTests(zone, 'hollowdown:wethercross')!, { lost, streets } = t, n = lost.size;
+    expect(t.learning).toBe(t.errands.length);
+    teleportPlayer(zone, p, hub().square.x + 900, hub().square.z); step(5000); expect(t.streets).toBe(streets);
+    step(1100); expect(t.streets).not.toBe(streets); expect(t.learning).toBe(0);
+    teleportPlayer(zone, p, hub().square.x + 3, hub().square.z + 3); step(2400);
+    expect(t.learning).toBe(t.errands.length); expect(t.lost.size).toBe(n); expect(folk().some((e) => e.spd > 0)).toBe(true); expect(zone.faults).toEqual([]);
   }, 60_000);
 });
