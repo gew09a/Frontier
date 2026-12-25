@@ -1,60 +1,15 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  1 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (1.0m)
+ ✓ packages/client/test/feel.test.ts (4 tests) 23313ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 22663ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 22923ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 23074ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 23311ms
 
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  12:47:15
+   Duration  25.84s (tests 91%, transform 8%, import 2%)
 
-  1) tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave 
-
-    Error: expect(locator).toBeHidden() failed
-
-    Locator:  locator('.win--bank')
-    Expected: hidden
-    Received: visible
-    Timeout:  30000ms
-
-    Call log:
-      - Expect "toBeHidden" locator('.win--bank') with timeout 30000ms
-      - waiting for locator('.win--bank')
-        63 × locator resolved to <section class="win win--bank" aria-label="Storehouse">…</section>
-           - unexpected value "visible"
-
-
-      51 |   // Closed by hand it stays closed, and F opens it again.
-      52 |   await page.keyboard.press('Escape');
-    > 53 |   await expect(bank).toBeHidden();
-         |                      ^
-      54 |   await expect(bag).toBeHidden();
-      55 |   await page.waitForTimeout(400);
-      56 |   await expect(bank).toBeHidden();
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-bank.spec.ts:53:22
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m7-bank-the-storehouse-ope-90d35-ems-and-closes-when-I-leave/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m7-bank-the-storehouse-ope-90d35-ems-and-closes-when-I-leave/error-context.md
-
-    Error Context: test-results/m7-bank-the-storehouse-ope-90d35-ems-and-closes-when-I-leave/error-context.md
-
-  1 failed
-    tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave 
