@@ -19,7 +19,7 @@ const LOOKS: readonly (readonly [RegExp, string])[] = [
 export function artOfGood(d: Pick<GoodDef, 'id' | 'name' | 'kind'>, has: (id: string) => boolean): string {
   if (has(d.id)) return d.id;
   const hit = LOOKS.find(([re, art]) => re.test(d.name) && has(art));
-  if (d.kind === 'potion' || d.kind === 'horse') return d.kind;
+  if (d.kind === 'potion') return 'potion';
   return hit && (d.kind === 'food' ? hit[1] === 'trout' || hit[1] === 'stew' : true) ? hit[1] : d.kind === 'food' ? 'bread' : 'trinket';
 }
 

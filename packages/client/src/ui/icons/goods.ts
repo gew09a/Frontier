@@ -5,6 +5,10 @@ const GLASS = '#d9eef0', CORK = '#c08a52', CORK_D = '#8a5c30', CREAM = '#fff3d2'
 /** Four bottles, four outlines: in a fight nobody reads a label. */
 const cork = (x: number, y: number, w: number): string => p(CORK, `M${x} ${y}h${w}v9h${-w}z`) + p(CORK_D, `M${x + w * 0.6} ${y}h${w * 0.4}v9h${-w * 0.4}z`);
 
+/** A horse, from the neck up: they are told apart by their colour. */
+const head = (coat: string, shade: string, mane: string, nose: string, strap: string): string => inked(p(coat, 'M20 62C22 50 18 44 12 43L4 41C1 38 3 31 8 26L24 12L27 3L34 10C48 14 58 30 60 62z') + p(shade, 'M34 10C48 14 58 30 60 62H44C46 44 42 26 30 14z') + p(mane, 'M27 3L34 10C46 12 56 22 60 38L53 34L55 46L46 38L46 48C44 34 38 20 28 13z'))
+  + p(nose, 'M4 41C1 38 3 31 8 26L14 31C13 37 11 41 12 43z') + dot(INK, 24, 24, 2.6) + dot(INK, 6, 35, 1.4) + line(strap, 3.4, 'M13 28L18 42M16 29L34 24') + dot('#ffd15c', 17, 30, 2.6);
+
 /** Food, draughts and what is left of the inhabitants. */
 export const GOOD_ICONS: Readonly<Record<string, string>> = {
   // ── Food ───────────────────────────────────────────────────────────────────────
@@ -13,7 +17,7 @@ export const GOOD_ICONS: Readonly<Record<string, string>> = {
   stew: inked(line('#fff3d2', 4, 'M24 15C20 11 28 8 24 3M38 15C34 11 42 8 38 3'), 5) + inked(line('#cfd3d6', 5, 'M46 26L60 9') + p('#b0733f', 'M4 28H60C60 46 50 57 42 58H22C14 57 4 46 4 28z') + p('#7c4c29', 'M34 28H60C60 46 50 57 42 58H34C42 50 44 40 42 28z')) + p('#7a3a1a', 'M8 28H56L52 34H12z') + p('#e8872e', 'M11 28H53L50 32H14z') + dot('#ffd36b', 22, 30, 3) + dot('#9ed05c', 35, 30, 2.800) + dot('#ffd36b', 44, 30, 2.300),
   trout: at('translate(4 5) scale(.88) rotate(-24 32 32)', inked(p('#c97a35', 'M2 32C10 19 24 15 38 20C45 23 49 28 51 31L63 20C60 28 60 36 63 45L51 34C48 38 44 42 38 45C24 49 10 45 2 32z') + p('#8f4c22', 'M2 32C16 37 36 37 51 32L63 45L51 34C48 38 44 42 38 45C24 49 10 45 2 32z')) + p('#f0b36a', 'M9 28C17 21 27 20 36 23C28 25 18 26 13 31z') + line('#8f4c22', 2.500, 'M20 24C23 29 23 35 20 41') + dot(INK, 11, 30, 2.400)),
   // ── On four legs ───────────────────────────────────────────────────────────────
-  horse: inked(p('#8a5a34', 'M20 62C22 50 18 44 12 43L4 41C1 38 3 31 8 26L24 12L27 3L34 10C48 14 58 30 60 62z') + p('#5e3a20', 'M34 10C48 14 58 30 60 62H44C46 44 42 26 30 14z') + p('#3a2418', 'M27 3L34 10C46 12 56 22 60 38L53 34L55 46L46 38L46 48C44 34 38 20 28 13z')) + p('#c9a27a', 'M4 41C1 38 3 31 8 26L14 31C13 37 11 41 12 43z') + dot(INK, 24, 24, 2.6) + dot('#3a2418', 6, 35, 1.4) + line('#c8402f', 3.4, 'M13 28L18 42M16 29L34 24') + dot('#ffd15c', 17, 30, 2.6),
+  horse_brown: head('#8a5a34', '#5e3a20', '#3a2418', '#c9a27a', '#c8402f'), horse_grey: head('#c4c8ca', '#8d9298', '#f2f0e8', '#8a868e', '#1f7f7c'), horse_black: head('#3d3945', '#1f1d24', '#14121a', '#5a5058', '#c8402f'),
   // ── Draughts ───────────────────────────────────────────────────────────────────
   potion: inked(cork(25, 2, 14) + p(GLASS, 'M24 11H40V22C51 26 57 33 57 42C57 54 46 62 32 62C18 62 7 54 7 42C7 33 13 26 24 22z')) + p('#e2383a', 'M12 38C15 34 23 38 32 36C41 34 49 34 52 37C54 50 45 57 32 57C19 57 10 50 12 38z') + p('#a51d33', 'M52 37C54 50 45 57 32 57C28 57 25 56 22 55C38 53 46 46 46 35C49 35 51 36 52 37z') + p('#ffffff', 'M29 41H35V45H39V50H35V54H29V50H25V45H29z') + line('#ffffff', 3.500, 'M16 32C18 29 21 27 24 26'),
   swift: inked(cork(27, 1, 10) + p(GLASS, 'M26 10H38V20L47 48C49 56 44 62 36 62H28C20 62 15 56 17 48L26 20z')) + p('#36b7d8', 'M25 32H39L44 49C45 54 42 58 36 58H28C22 58 19 54 20 49z') + p('#1f7f9c', 'M34 32H39L44 49C45 54 42 58 36 58H32C39 52 38 42 34 32z') + p('#f2fdff', 'M34 34L25 47H31L29 56L39 43H33z') + line('#ffffff', 3, 'M28 14V20L25 28'),

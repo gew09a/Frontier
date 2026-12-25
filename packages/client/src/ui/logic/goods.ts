@@ -1,4 +1,4 @@
-import { AURAS, GOODS, type GoodDef, type Goods } from '@frontier/shared';
+import { AURAS, GOODS, RIDE, type GoodDef, type Goods } from '@frontier/shared';
 
 /** The two quick slots beside the abilities. */
 export type Quick = 'potion' | 'food';
@@ -31,7 +31,7 @@ export function useRefusal(d: GoodDef, me: Eater): string | null {
 /** What it does, in one short line. */
 export function goodLine(d: GoodDef): string {
   const e = d.effect;
-  return e?.t === 'heal' ? `Heals ${Math.round(e.share * 100)}% at once` : e?.t === 'eat' ? `Heals ${Math.round(e.share * 100)}% over ${Math.round(AURAS.eating!.durationMs / 1000)} sec` : d.desc.replace(/\.$/, '');
+  return e?.t === 'ride' ? `${Math.round((RIDE.pace - 1) * 100)}% faster than on foot` : e?.t === 'heal' ? `Heals ${Math.round(e.share * 100)}% at once` : e?.t === 'eat' ? `Heals ${Math.round(e.share * 100)}% over ${Math.round(AURAS.eating!.durationMs / 1000)} sec` : d.desc.replace(/\.$/, '');
 }
 
 export const KIND_NAMES = { horse: 'Horse', food: 'Food', potion: 'Draught', junk: 'Odds and ends' } as const;
