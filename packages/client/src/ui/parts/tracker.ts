@@ -24,8 +24,8 @@ const LOG_KEY = 'L';
 const BOXES = 8;
 /** A line in the list, the card of the followed one, and what hangs below: the news and the buttons in the corner. */
 const LINE_PX = 38, CARD_PX = 96, KEEP_PX = 224;
-/** From the bottom of the screen to the top of the column of buttons in the corner. On a small screen the lines stand beside it, and not under it. */
-const MENU_PX = 452;
+/** Between the tracker and the column of buttons in the corner. On a small screen the lines stand beside it, and not under it. */
+const MENU_GAP_PX = 8;
 
 /** What I am doing, how far along, and which way. The followed task in full, the others in a line each. */
 export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): Part {
@@ -38,7 +38,9 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
   const loadShown = shownOf(load);
   loadShown(false);
 
-  const list = div('quests', parent), beside = flagOf(list, 'is-beside');
+  const list = div('quests', parent), beside = flagOf(list, 'is-beside'), aside = flagOf(list, 'is-aside');
+  /** Where the column of buttons begins: out on the continent there are more of them. */
+  const menuTop = (): number => { const m = parent.closest('.hud')?.querySelector<HTMLElement>('.menu'); return m ? m.offsetTop - MENU_GAP_PX : Infinity; };
   const rows: Row[] = Array.from({ length: MOST_TRACKED + 1 }, () => {
     const el = h('button', 'quest', list, { type: 'button', tabindex: '-1' });
     el.hidden = true;
@@ -118,7 +120,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
       // As many as fit between the map in the corner and the news below it. The followed one is always among them.
       if (slow) next = now + 200;
       // Asking where it stands makes the browser lay out the page there and then: not five times a second.
-      if (now >= measure) { measure = now + 1500; fits = Math.max(2, Math.floor((ui.h - parent.offsetTop - KEEP_PX - CARD_PX) / LINE_PX) + 1); beside(parent.offsetTop + CARD_PX + fits * LINE_PX > ui.h - MENU_PX); }
+      if (now >= measure) { measure = now + 1500; fits = Math.max(2, Math.floor((ui.h - parent.offsetTop - KEEP_PX - CARD_PX) / LINE_PX) + 1); const top = menuTop(), low = parent.offsetTop + CARD_PX; aside(low > top); beside(low + fits * LINE_PX > top); }
       const heading = headingOf(camera.matrixWorld.elements);
       let n = 0, left = tasks.length;
       for (let i = 0; i < tasks.length && n < rows.length; i++) {

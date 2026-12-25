@@ -1,6 +1,7 @@
 export * from './types.ts';
 export * from './kinds.ts';
-export { buildTown } from './town.ts';
+export { buildTown, planSteps, townSteps, type TownBase } from './town.ts';
+export type { Places } from './growing.ts';
 export { faultsOf } from './check.ts';
 export { TOWN_FOOTPRINTS } from './kinds.ts';
 export { PATH_UP, STONES_UP, madeOf, surfaceOf, toPatch, type Surface } from './surface.ts';

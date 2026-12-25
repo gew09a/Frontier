@@ -201,6 +201,8 @@ describe('a place to hold and somebody to walk with', () => {
     g.run(6000);
     const gone = Math.hypot(walker.move.x - home.x, walker.move.z - home.z);
     expect(gone).toBeGreaterThan(4);
+    // The arrow goes where they are by now, and not where they set out from.
+    const arrow = g.last('tales')!.log.find((x) => x.id === t.id)!.goals[0]!; expect(Math.hypot(arrow.x - walker.move.x, arrow.z - walker.move.z)).toBeLessThan(7); expect(Math.hypot(arrow.x - home.x, arrow.z - home.z)).toBeGreaterThan(3);
     g.go(walker.move.x + 30, walker.move.z); g.run(2000);
     const { x, z } = walker.move;
     g.run(3000);

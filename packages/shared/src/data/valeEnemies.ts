@@ -8,7 +8,7 @@ import { VALE_RARES, VALE_RARE_ABILITIES, type ValeRareId } from './valeRares.ts
  * ask for all of it at once.
  */
 export type ValeEnemyId =
-  | 'straw_man' | 'heath_fire' | 'boar' | 'old_sow' | 'wolf' | 'greymaw' | 'bear'
+  | 'straw_man' | 'heath_fire' | 'boar' | 'orchard_goat' | 'old_sow' | 'wolf' | 'greymaw' | 'bear'
   | 'bogling' | 'bogling_caller' | 'mudwallow'
   | 'burrowkin' | 'fusetosser' | 'tallowick'
   | 'spinner' | 'spiderling' | 'silkmother'
@@ -95,6 +95,12 @@ export const VALE_ENEMY_ABILITIES: readonly EnemyAbilityDef[] = [
 const stay = { leashRadius: 32, respawnMs: 210_000 } as const;
 const enemy = (d: EnemyDef): EnemyDef => d;
 
+/** What a boar is in a fight. The goat shares it, to the last number. */
+const BOAR_FIGHT: Pick<EnemyDef, 'hp' | 'hpPerLevel' | 'power' | 'powerPerLevel' | 'armor' | 'speed' | 'chaseSpeed' | 'aggroRadius' | 'assistRadius' | 'preferredRange' | 'auto' | 'abilities' | 'abilityGapMs' | 'xp'> = {
+  hp: 107, hpPerLevel: 31, power: 8.4, powerPerLevel: 2.8, armor: 10, speed: 3.2, chaseSpeed: 7.1,
+  aggroRadius: 5.5, assistRadius: 0, preferredRange: 2, auto: { range: 2.7, intervalMs: 2000, base: 2, coeff: 0.7, school: 'physical', impactDelayMs: 240 }, abilities: ['e_boar_charge'], abilityGapMs: [1500, 2600], xp: 26,
+};
+
 export const VALE_ENEMIES: Readonly<Record<ValeEnemyId, EnemyDef>> = {
   ...VALE_RARES,
   // On the roads after dark, and only then. It was late when they set out, and it has not got any earlier.
@@ -109,8 +115,9 @@ export const VALE_ENEMIES: Readonly<Record<ValeEnemyId, EnemyDef>> = {
   // Beside each trainer in Larkwell (vale/straw.ts): something that does not hit back.
   straw_man: enemy({ ...stay, id: 'straw_man', name: 'Straw Man', title: 'Does Not Hit Back', rank: 'normal', level: 1, body: 'practice_dummy', still: true, hp: 96, hpPerLevel: 0, power: 1, powerPerLevel: 0, armor: 0, speed: 0, chaseSpeed: 0, radius: 0.55, scale: 1,
     aggroRadius: 0, assistRadius: 0, preferredRange: 2, auto: { range: 0, intervalMs: 60_000, base: 0, coeff: 0, school: 'physical', impactDelayMs: 0 }, abilities: [], abilityGapMs: [60_000, 60_000], xp: 10, loot: 'none', spoils: 'none', respawnMs: 6000 }),
-  boar: enemy({ ...stay, id: 'boar', name: 'Briar Boar', rank: 'normal', level: 1, hp: 107, hpPerLevel: 31, power: 8.4, powerPerLevel: 2.8, armor: 10, speed: 3.2, chaseSpeed: 7.1, radius: 0.6, scale: 1.25,
-    aggroRadius: 5.5, assistRadius: 0, preferredRange: 2, auto: { range: 2.7, intervalMs: 2000, base: 2, coeff: 0.7, school: 'physical', impactDelayMs: 240 }, abilities: ['e_boar_charge'], abilityGapMs: [1500, 2600], xp: 26, loot: 'scant', spoils: 'boar' }),
+  boar: enemy({ ...stay, ...BOAR_FIGHT, id: 'boar', name: 'Briar Boar', rank: 'normal', level: 1, radius: 0.6, scale: 1.25, loot: 'scant', spoils: 'boar' }),
+  // In the orchard, for the apples and the washing (vale/wild.ts). Whoever can fight a boar can fight this: it is the same fight, with horns.
+  orchard_goat: enemy({ ...stay, ...BOAR_FIGHT, id: 'orchard_goat', name: 'Stray Goat', rank: 'normal', level: 1, body: 'ram', tint: ['#b9a68a', 0.4], radius: 0.55, scale: 0.8, loot: 'scant', spoils: 'goat' }),
   // Only when the hollow comes up the track (server world/vale/pieces/stampede.ts).
   old_sow: enemy({ ...stay, id: 'old_sow', name: 'Agnes', title: 'The Old Sow of Sowhollow', rank: 'normal', level: 2, body: 'boar', hp: 260, hpPerLevel: 60, power: 8.4, powerPerLevel: 2.6, armor: 14, speed: 3.6, chaseSpeed: 7.1, radius: 0.95, scale: 2,
     aggroRadius: 12, assistRadius: 0, preferredRange: 2.4, auto: { range: 3.3, intervalMs: 2200, base: 3, coeff: 0.7, school: 'physical', impactDelayMs: 280 }, abilities: ['e_boar_charge', 'e_maul_swipe'], abilityGapMs: [1800, 3000], xp: 70, loot: 'elite', spoils: 'boar' }),

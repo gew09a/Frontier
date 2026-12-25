@@ -44,11 +44,11 @@ export class Net {
   readonly streets: Street[] = [];
   private readonly grid = new Grid<Piece>(COARSE);
   /** The land's own roads, a cart wide: mostly a street lies on them, and where none does nobody builds there either. */
-  private readonly roads = new Grid<readonly [Pt, Pt]>(COARSE);
+  private readonly roads = new Grid<readonly [Pt, Pt, number]>(COARSE);
   readonly land: TownLand; readonly most: TownStage;
   constructor(land: TownLand, most: TownStage, mid: Pt) {
     this.land = land; this.most = most;
-    for (const w of land.roads) if (w.points.some((p) => far(p, mid) < 260)) { const l = rounded(w.points, 1); for (let i = 1; i < l.length; i++) { const a = l[i - 1]!, b = l[i]!; if (far(a, mid) < 260) this.roads.add([a, b], Math.min(a.x, b.x) - 9, Math.min(a.z, b.z) - 9, Math.max(a.x, b.x) + 9, Math.max(a.z, b.z) + 9); } }
+    for (const w of land.roads) if (w.points.some((p) => far(p, mid) < 260)) { const l = rounded(w.points, 1); for (let i = 1; i < l.length; i++) { const a = l[i - 1]!, b = l[i]!; if (far(a, mid) < 260) this.roads.add([a, b, w.half], Math.min(a.x, b.x) - 9, Math.min(a.z, b.z) - 9, Math.max(a.x, b.x) + 9, Math.max(a.z, b.z) + 9); } }
   }
   add(kind: StreetKind, points: readonly Pt[], from: TownStage, out: [boolean, boolean] = [false, false]): Street {
     const [half, more] = WIDTH(kind, this.most), s: Street = { id: this.streets.length, kind, line: new Line(points), half, more, from, out };
@@ -71,6 +71,11 @@ export class Net {
   private nearby(i: number, k: number): Float64Array {
     const ci = Math.floor(i / 4), ck = Math.floor(k / 4), out = sifted(this.rough.get((ci + 32768) * 65536 + ck + 32768) ?? this.around(ci, ck), (i + 0.5) * FINE, (k + 0.5) * FINE, FINE * 0.7072);
     this.close.set((i + 32768) * 65536 + k + 32768, out); return out;
+  }
+  /** On one of the land's roads that has not become a street of ours: there it is still as wide as carts have made it. */
+  onRoad(p: Pt): boolean {
+    let on = false; const l = this.roads.at(p.x, p.z); for (let i = 0; i < l.length && !on; i++) { const [a, b, half] = l[i]!; on = offPiece(p.x, p.z, a, b) < half + 0.2; } if (!on) return false;
+    const m = this.grid.at(p.x, p.z); for (let i = 0; i < m.length; i++) if (offPiece(p.x, p.z, m[i]!.a, m[i]!.b) - m[i]!.half < 4.5) return false; return true;
   }
   /** Metres to where the nearest street ends: negative on it. More than nine is far enough. */
   edge(p: Pt, but?: Street): number {
@@ -106,7 +111,7 @@ export function rooted(o: TownInput, land: TownLand): TownInput {
 }
 
 /** The land's roads where they pass, each from the middle outwards; what is missing people have trodden themselves. */
-function arms(o: TownInput, land: TownLand, reach: number, rng: Rng): { points: Pt[]; road?: true }[] {
+function* arms(o: TownInput, land: TownLand, reach: number, rng: Rng): Steps<{ points: Pt[]; road?: true }[]> {
   const mid = { x: o.x, z: o.z }, out: { points: Pt[]; road?: true }[] = [];
   let near: { p: Pt; d: number } | null = null;
   for (const road of land.roads) {
@@ -134,7 +139,8 @@ function arms(o: TownInput, land: TownLand, reach: number, rng: Rng): { points: 
   for (let i = out.length - 1; i > 0; i--) if (out.slice(0, i).some((a) => Math.abs(turnOf(angle(a) - angle(out[i]!))) < 0.62)) out.splice(i, 1);
   if (out.length === 0) {
     // Nobody has built a road here: people go where it is easiest, along the brook, round the hill, and to where the next road is.
-    const ways = Array.from({ length: 14 }, (_, i) => { const t = o.yaw + (i / 14) * Math.PI * 2, points = tread(t, reach + 60); return { points, t: points.length > 4 ? angle({ points }) : t, long: Math.min(points.length * 4, reach + 40), to: near ? cos(t - atan2(near.p.x - mid.x, near.p.z - mid.z)) * 14 : 0 }; }).filter((w) => w.points.length > 4);
+    const all: { points: Pt[]; t: number; long: number; to: number }[] = []; for (let i = 0; i < 14; i++) { yield; const t = o.yaw + (i / 14) * Math.PI * 2, points = tread(t, reach + 60); all.push({ points, t: points.length > 4 ? angle({ points }) : t, long: Math.min(points.length * 4, reach + 40), to: near ? cos(t - atan2(near.p.x - mid.x, near.p.z - mid.z)) * 14 : 0 }); }
+    const ways = all.filter((w) => w.points.length > 4);
     let best: (typeof ways)[number][] = ways.slice(0, 1), most = -Infinity;
     for (const v of ways) for (const w of ways) { const apart = Math.abs(turnOf(v.t - w.t)), score = v.long + w.long + v.to - Math.max(0, 2.2 - apart) * 90; if (score > most && apart > 1.4) { most = score; best = [v, w]; } }
     out.push(...best.map((w) => ({ points: w.points })));
@@ -142,7 +148,7 @@ function arms(o: TownInput, land: TownLand, reach: number, rng: Rng): { points: 
   for (let want = (o.most >= 4 ? 3 : 2) - out.length; want > 0; want--) {
     const s = out.map((a) => turnOf(angle(a))).sort((a, b) => a - b); let at = o.yaw, wide = 0;
     s.forEach((a, i) => { const gap = (i + 1 < s.length ? s[i + 1]! : s[0]! + Math.PI * 2) - a; if (gap > wide) { wide = gap; at = a + gap / 2; } });
-    const p = tread(at, reach + 60); if (p.length < 8) break;
+    yield; const p = tread(at, reach + 60); if (p.length < 8) break;
     out.push({ points: p });
   }
   return out;
@@ -183,7 +189,7 @@ function passing(land: TownLand, net: Net, reach: number, wall: boolean, mid: Pt
 }
 
 export function* layWays(o: TownInput, land: TownLand, rng: Rng): Steps<Ways> {
-  const reach = REACH[o.most]!, net = new Net(land, o.most, o), mid = { x: o.x, z: o.z }, all = arms(o, land, reach, rng), [half, more] = WIDTH('main', o.most);
+  const reach = REACH[o.most]!, net = new Net(land, o.most, o), mid = { x: o.x, z: o.z }, all = yield* arms(o, land, reach, rng), [half, more] = WIDTH('main', o.most);
   /** How far feet have strayed from the line: never so far that the land's own road would run through somebody's hedge. */
   const strays = (...of: { road?: true }[]): number => Math.min(o.most >= 5 ? 2.3 : 2.9, of.some((a) => a.road) ? half + more * 0.2 - 0.3 : 9);
   /** In a city the last stretch before a gate runs as the road has always run: the gate is what one is meant to see at the end of it. */

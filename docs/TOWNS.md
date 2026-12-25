@@ -88,6 +88,12 @@ The same rules where ground is dearest of all, so that even the air over the str
   that somebody has built is ever moved.
 - A town that becomes a city builds upwards: on the same plot, with its front where it was, a house of three storeys takes the place of
   the old one, here and there one at a time. A plot may lose its house that way, never its place.
+- **Places that people found grow this way** (`docs/cities.md`). Their plan is made on the first day for the largest size (`planSteps`), and `growing.ts` gives
+  everything in the middle its place for good: the fire of the first evening burns where the fountain will stand, the pond lies where the hall will be, the
+  tents stand on the green. The ground the steward will want is kept for him (`TownInput.lots`); until he builds there somebody makes hay on it.
+- A hamlet has about eight farms, a village about twenty-four (`FARMS`). Of the narrow plots the town will want, two or three together make one farm until
+  then. Beside ground kept for the steward there is either room for a farm or nothing is left over; and where the first road has no room for six families,
+  they live along the second one, too.
 - The nearest to the middle comes first. Ground nobody lives on yet, next to somebody's house, is an orchard or a piece of corn.
 
 ## Round houses that stand already
@@ -137,4 +143,6 @@ a fire and no sign. Below a house in a city work is done with the flap let down;
 | Landing place, lamps, open field, trees in the gaps | `town.ts` |
 | What the ground is made of and how high one stands on it | `surface.ts`; how it is drawn: `client/render/env/continent/paving.ts` |
 | Houses that stand already (Briarvale) | `vale/dress.ts` |
+| The middle of a town that grows, and its camp | `growing.ts` |
+| How far a model really goes, with its eaves | `spans.ts` |
 | Which hub of the realm is built this way | `realm/builtTown.ts` (`isBuilt`); then raise `TOWN_VERSION` in `bake.ts` and bake the country |

@@ -1,14 +1,15 @@
 import { atan2, cos, sin } from '../exact.ts';
 import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import type { RegionId } from '../continent/api.ts';
-import { enclose } from '../realm/walls.ts';
+import { encloseSteps } from '../realm/walls.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import type { CultureId } from '../settlements/cultures.ts';
 import { Ground, fence, furnish, green, halvesOf, overgrown } from './furnish.ts';
 import { ON_MARKET, setCamp, setMarket, type MarketSpots } from './market.ts';
-import { CORNERED, ELSEWHERE, HOMES, askedFor, cutPlots, isPlaced, undivided } from './plots.ts';
+import { CORNERED, ELSEWHERE, HOMES, THIN, askedFor, cutPlots, isPlaced, undivided } from './plots.ts';
 import { hypot, Grid, Line, clash, deepIn, cornersOf, evenly, far, from, mix, offPiece, seenFrom, toPiece, toRim, within, type Pt, type Rect } from './shape.ts';
-import { REACH, halfAt, layWays, rooted, type Net } from './streets.ts';
+import { placesOf, setPlaces, type Places } from './growing.ts';
+import { REACH, halfAt, layWays, rooted, type Net, type Ways } from './streets.ts';
 import { plant } from './trees.ts';
 import type { Door, Market, Placed, Plot, Steps, Street, Strip, Town, TownInput, TownLand } from './types.ts';
 
@@ -19,35 +20,51 @@ import type { Door, Market, Placed, Plot, Steps, Street, Strip, Town, TownInput,
  * docs/TOWNS.md.
  */
 export function buildTown(o: TownInput, land: TownLand, look: { culture: CultureId; region: RegionId | null }): Town { for (const job = townSteps(o, land, look); ;) { const q = job.next(); if (q.done) return q.value; } }
+/** What never changes in a town that grows, worked out once: where it lies, its ways, everybody's ground, and what stands where in the middle. */
+export interface TownBase { readonly x: number; readonly z: number; readonly ways: Ways; readonly plots: Plot[]; readonly missing: readonly string[]; readonly places: Places | null }
+/** For the largest it may ever become. Whoever asks for it at another stage, or with other buildings, gets the same. */
+export function* planSteps(asked: TownInput, land: TownLand): Steps<TownBase> {
+  const o: TownInput = { ...asked, stage: asked.most, wall: 'palisade' }, base = yield* laid(o, land), { net, market } = base.ways; yield;
+  const g = new Ground(land, (p) => net.edge(p)); for (const s of net.streets) blockStreet(g, s);
+  if (market) for (const s of net.streets) for (const at of [0, s.line.length]) { const p = s.line.on(at); if (toRim(market.rim, p) < 3) g.keep(p.x, p.z, s.half + s.more + 0.4); }
+  for (const p of base.plots) if (!market || far(p, market) < market.hx + 24) g.block(boxOfPlot(p));
+  yield; return { ...base, places: placesOf({ ...o, x: base.x, z: base.z }, market, g, net.streets.filter((s) => s.kind === 'main')) };
+}
+function* laid(asked: TownInput, land: TownLand): Steps<TownBase> {
+  const o = asked.here ? asked : rooted(asked, land), luck = (what: string) => mulberry32(hashString(`${o.id}:${what}`)), ways = yield* layWays(o, land, luck('ways')); yield;
+  const { plots, missing } = yield* cutPlots(o, ways, luck('plots')); return { x: o.x, z: o.z, ways, plots, missing, places: null };
+}
 /** The same in small pieces, for whoever must not be kept waiting: a browser that has a picture to draw, a server with a tick to keep. */
-export function* townSteps(asked: TownInput, given: TownLand, look: { culture: CultureId; region: RegionId | null }): Steps<Town> {
+export function* townSteps(asked: TownInput, given: TownLand, look: { culture: CultureId; region: RegionId | null }, plan?: TownBase): Steps<Town> {
   // Two that lie close together have settled long ago whose field ends where.
   const theirs = asked.beside, land: TownLand = theirs?.length ? { ...given, taken: (x, z) => theirs.some((s) => hypot(s.x - x, s.z - z) < hypot(asked.x - x, asked.z - z) * s.share) || !!given.taken?.(x, z) } : given;
-  const o = rooted(asked, land), luck = (what: string) => mulberry32(hashString(`${o.id}:${what}`)), ways = yield* layWays(o, land, luck('ways')), { net, market } = ways, wanted = askedFor(o).filter((q) => q.from <= o.stage).map((q) => q.kind);
-  yield; const { plots: all, missing } = yield* cutPlots(o, ways, luck('plots')), g = new Ground(land, (p) => net.edge(p)), here = net.streets.filter((s) => s.from <= Math.max(3, o.stage));
+  const luck = (what: string) => mulberry32(hashString(`${asked.id}:${what}`)), base = plan ?? (yield* laid(asked, land)), o: TownInput = { ...asked, x: base.x, z: base.z }, { net, market: place } = base.ways, wanted = askedFor(o).filter((q) => q.from <= o.stage).map((q) => q.kind);
+  // A town that grows has its plan for good; what stands on it, and that its green is a green still, belongs to the day.
+  const market = place && base.places ? { ...place, green: o.stage <= 4 } : place, missing = [...base.missing], all = base.places ? base.plots.map((p): Plot => { const s = p.lot === undefined ? undefined : o.stands?.[p.lot]; return { ...p, ...(p.lot === undefined ? {} : { state: s ? s.state : 'free' }), kind: s?.kind ?? p.kind }; }) : base.plots;
+  yield; const g = new Ground(land, (p) => net.edge(p)), here = net.streets.filter((s) => s.from <= Math.max(3, o.stage));
   for (const s of here) blockStreet(g, s);
   // Where a street comes out on the market place one has to get past.
   if (market) for (const s of here) for (const at of [0, s.line.length]) { const p = s.line.on(at); if (toRim(market.rim, p) < 3) g.keep(p.x, p.z, s.half + s.more + 0.4); }
   // What people live in: every plot somebody has moved into by now, and next to them the ones that are only used.
-  const now = o.stage < 3 ? [] : all.filter((p) => p.from <= o.stage), lived = o.most >= 5 && o.stage <= 4 ? undivided(now) : now, close = (p: Plot): boolean => lived.some((q) => far(p, q) < 46), used = o.stage < 3 ? [] : all.filter((p) => p.from > o.stage && net.streets[p.street] !== undefined && net.streets[p.street]!.from <= o.stage && close(p)), plots = [...lived, ...used];
+  const now = o.stage < 3 ? [] : all.filter((p) => p.from <= o.stage), farms = o.most >= 5 && o.stage <= 4 ? undivided(now) : now, /* In a village nobody lives on five paces of ground: what is too narrow for a farm is a garden until the town comes. */ thin = (p: Plot): boolean => base.places !== null && o.stage <= 4 && p.lot === undefined && p.kind === null && p.w < THIN, lived = farms.filter((p) => !thin(p)), close = (p: Plot): boolean => lived.some((q) => far(p, q) < 46), used = o.stage < 3 ? [] : [...farms.filter(thin), ...all.filter((p) => p.from > o.stage && net.streets[p.street] !== undefined && net.streets[p.street]!.from <= o.stage && close(p))], plots = [...lived, ...used];
   for (const p of lived) { furnish(g, p, { input: o, stage: o.stage }); yield; }
   for (const p of used) { p.use = 'orchard'; green(g, p, o); }
   // The market comes last: whoever sells there has to leave the doors free.
-  const spots: MarketSpots = o.stage < 3 ? setCamp(g, o, luck('camp')) : market ? setMarket(g, market, o, wanted.filter((k) => ON_MARKET.has(k)), luck('market'), here) : bare(o);
+  const spots: MarketSpots = base.places ? setPlaces(g, base.places, market, o, new Set(wanted.filter((k) => ON_MARKET.has(k))), luck('market')) : o.stage < 3 ? setCamp(g, o, luck('camp')) : market ? setMarket(g, market, o, wanted.filter((k) => ON_MARKET.has(k)), luck('market'), here) : bare(o);
   yield;
   // Whoever has a corner takes it before anybody plants a hedge there or leaves a barrel.
-  if (o.stage >= 6) corners(g, o);
+  if (o.stage >= 6) yield* corners(g, o);
   yield;
   for (const p of plots) { yield; if (p.kind !== 'chapel') fence(g, p, o, o.most >= 5 && p.address !== 'lane' ? back(g, p) : 0.5, !plots.some((q) => q !== p && p.street === q.street && far(p.quad[1], q.quad[0]) < 0.6)); }
-  for (const p of plots) overgrown(g, p, mulberry32(p.seed + 77)); yield;
+  for (const p of plots) { overgrown(g, p, mulberry32(p.seed + 77)); yield; }
   if (o.stage >= 3) named(g, wanted, missing); else missing.length = 0;
-  if (o.stage >= 6) arches(g, here, o);
+  if (o.stage >= 6) yield* arches(g, here, o);
   lamps(g, o);
   yield;
   // ── Round it, and at the gates ──
   const mid: Pt = market ?? o, boxes: Rect[] = plots.map(boxOfPlot), open = market ? hypot(market.hx, market.hz) : 8, gates: Door[] = []; let rim: readonly Pt[] | null = null, r = plots.reduce((m, p) => Math.max(m, ...p.quad.map((q) => far(q, o))), open + 4);
   if (o.wall && plots.length > 0) {
-    const wall = enclose(o.wall, mid, boxes, here.map((s) => ({ points: s.line.points as Pt[], half: s.half + s.more, inner: s.kind !== 'main' })), open, luck('wall'));
+    const wall = yield* encloseSteps(o.wall, mid, boxes, here.map((s) => ({ points: s.line.points as Pt[], half: s.half + s.more, inner: s.kind !== 'main' })), open, luck('wall'));
     yield;
     for (const w of wall.pieces) { g.structures.push(w); g.block({ x: w.x, z: w.z, yaw: w.yaw, ...halvesOf(w.kind, w.s) }); } gates.push(...wall.gates); rim = wall.line; r = Math.max(r, ...wall.line.map((p) => far(p, o)));
   } else for (const s of here.filter((q) => q.kind === 'main')) for (const end of [0, 1] as const) if (s.out[end]) { const at = lastHouse(plots, s, end, o), p = s.line.on(at), d = s.line.dir(at), k = end ? 1 : -1; gates.push({ x: p.x, z: p.z, yaw: atan2(d.ux * k, d.uz * k) }); }
@@ -61,27 +78,33 @@ export function* townSteps(asked: TownInput, given: TownLand, look: { culture: C
   const strips = yield* furlongs(g, o, net.streets, plots, rim, luck('furlongs'));
   for (const [i, k] of wanted.filter((q) => q === 'field').entries()) { const q = strips[(i * 5 + 2) % Math.max(1, strips.length)]; if (q) g.door(k, { ...q.points[0]!, yaw: 0 }); else missing.push(k); }
   yield* fill(g, o, net, plots, rim, market, luck('green'));
-  yield; tidy(g); yield;
-  const shown = here.map((s) => trimmed(s, here, plots, rim, o));
+  yield; yield* tidy(g); yield;
+  const shown: Street[] = []; for (const s of here) { shown.push(...trimmed(s, here, plots, rim, o)); yield; }
   return { input: asked, x: o.x, z: o.z, streets: shown, market: o.stage >= 3 ? market : null, plots, structures: g.structures, small: g.small, trees: g.trees.map((t) => plant(look.culture, look.region, t)), paths: g.paths, patches: g.patches, strips, doors: g.doors, gates, ...{ wake: spots.wake, stone: spots.stone }, chest: chestOf(g, spots), r, out: Math.max(r, ...strips.flatMap((q) => q.points.map((p) => far(p, o)))), missing };
 }
 
 /** The last look round, for what one plot has put into another or a wall into the street. */
-function tidy(g: Ground): void {
+function* tidy(g: Ground): Steps<void> {
   const houses = g.structures.filter((s) => s.plot !== undefined).map((s) => ({ s, q: cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }, -0.1) })), solid = (s: Placed): boolean => FOOTPRINTS[s.kind].k !== 'none' && FOOTPRINTS[s.kind].k !== 'gate';
   const bad = (s: Placed): boolean => solid(s) && ((g.edge(s) < -0.26 || cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }, -0.05).some((p) => g.edge(p) < -0.26)) && !STANDS_THERE.has(s.kind) || houses.some((h) => h.s !== s && Math.abs(h.s.x - s.x) < 12 && Math.abs(h.s.z - s.z) < 12 && clash(cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }), h.q, 0) && !WALLS.has(s.kind)));
-  for (const l of [g.small, g.structures]) for (let i = l.length - 1; i >= 0; i--) if (l[i]!.plot === undefined && bad(l[i]!)) l.splice(i, 1);
+  for (const l of [g.small, g.structures]) for (let i = l.length - 1; i >= 0; i--) { if (i % 40 === 0) yield; if (l[i]!.plot === undefined && bad(l[i]!)) l.splice(i, 1); }
 }
 /** What may stand on a street, and what may touch a house. */
 const STANDS_THERE: ReadonlySet<StructureKind> = new Set<StructureKind>(['lamp_post', 'signpost', 'rain_barrel', 'sack_heap', 'ale_pole', 'bollard', 'lane_arch', 'corner_front', 'outer_stair']), WALLS: ReadonlySet<StructureKind> = new Set<StructureKind>(['low_wall', 'wattle', 'hedge', 'fence', 'palisade', 'stone_wall', 'ale_pole']);
 
-/** A main street is one as far as the town goes. Beyond its gate it is the road it was before. */
-function trimmed(s: Street, here: readonly Street[], plots: readonly Plot[], rim: readonly Pt[] | null, o: TownInput): Street {
-  if (s.kind !== 'main') return s;
-  let lo = 0, hi = s.line.length; const mid = s.line.near(o).s, met = here.filter((q) => q !== s).flatMap((q) => [0, q.line.length].map((at) => s.line.near(q.line.on(at))).filter((n) => n.d < 2.5).map((n) => n.s));
-  if (s.out[0]) { if (rim) { for (let d = mid; d >= 0; d -= 1) { const p = s.line.on(d); if (!within(rim, p.x, p.z)) { lo = Math.max(0, d - 0.4); break; } } } else lo = Math.min(lastHouse(plots, s, 0, o), ...met); }
-  if (s.out[1]) { if (rim) { for (let d = mid; d <= hi; d += 1) { const p = s.line.on(d); if (!within(rim, p.x, p.z)) { hi = Math.min(hi, d + 0.4); break; } } } else hi = Math.max(lastHouse(plots, s, 1, o), ...met); }
-  const a = s.line.on(lo), b = s.line.on(hi); return { ...s, skip: lo, line: new Line([a, ...s.line.points.filter((_, i) => s.line.at[i]! > lo + 0.5 && s.line.at[i]! < hi - 0.5), b].map(({ x, z }) => ({ x, z }))) };
+/** A main street is one as far as the town goes. Beyond its gate it is the road it was before, and where it comes in by another gate, a street again. */
+function trimmed(s: Street, here: readonly Street[], plots: readonly Plot[], rim: readonly Pt[] | null, o: TownInput): Street[] {
+  if (s.kind !== 'main') return [s];
+  const end = s.line.length, mid = s.line.near(o).s, piece = (lo: number, hi: number): Street => { const a = s.line.on(lo), b = s.line.on(hi); return { ...s, skip: lo, out: [lo > 0 || s.out[0], hi < end || s.out[1]], line: new Line([a, ...s.line.points.filter((_, i) => s.line.at[i]! > lo + 0.5 && s.line.at[i]! < hi - 0.5), b].map(({ x, z }) => ({ x, z }))) }; };
+  if (!rim) {
+    const met = here.filter((q) => q !== s).flatMap((q) => [0, q.line.length].map((at) => s.line.near(q.line.on(at))).filter((n) => n.d < 2.5).map((n) => n.s));
+    return [piece(s.out[0] ? Math.min(lastHouse(plots, s, 0, o), ...met) : 0, s.out[1] ? Math.max(lastHouse(plots, s, 1, o), ...met) : end)];
+  }
+  const runs: [number, number][] = [], inside = (d: number): boolean => { const p = s.line.on(d); return within(rim, p.x, p.z); };
+  // Where the wall cuts a corner the road is outside for a few paces only: that is still the same street.
+  for (let d = mid % 1; d <= end; d++) if ((d < mid && !s.out[0]) || (d > mid && !s.out[1]) || inside(d)) { const run = runs[runs.length - 1]; if (run && d - run[1] < 25) run[1] = d; else runs.push([d, d]); }
+  const own = runs.find(([a, b]) => a <= mid && b >= mid) ?? [mid + 1, mid - 1], cut = ([a, b]: readonly [number, number]): Street => piece(a < 1 ? 0 : a - 1.4, b > end - 1 ? end : Math.min(end, b + 1.4));
+  return [cut(own as [number, number]), ...runs.filter((r) => r !== own && r[1] - r[0] > 12).map(cut)];
 }
 const hullOf = (o: TownInput, r: number): Pt[] => Array.from({ length: 16 }, (_, i) => ({ x: o.x + sin((i / 16) * 6.283) * (r + 3), z: o.z + cos((i / 16) * 6.283) * (r + 3) }));
 /** Fields side by side where the ground outside is level, a barn by them, and the mill where the wind is. */
@@ -123,9 +146,10 @@ function named(g: Ground, wanted: readonly StructureKind[], missing: string[]): 
 }
 
 /** Where a lane leaves a street somebody has built a room over it, from his house to the one across: it costs no ground, and the lane is dry there. */
-function arches(g: Ground, here: readonly Street[], o: TownInput): void {
+function* arches(g: Ground, here: readonly Street[], o: TownInput): Steps<void> {
   const r = mulberry32(hashString(`${o.id}:arches`)), steps = [...g.doors.values()], houses = g.structures.filter((s) => s.plot !== undefined).map((s) => ({ s, q: cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }) }));
   for (const s of here) if (s.kind !== 'main') for (const end of [0, 1] as const) {
+    yield;
     const roll = r(); if (s.out[end] || s.line.length < 14) continue; const tip = s.line.on(end ? s.line.length : 0), met = here.find((q) => q !== s && q.line.near(tip).d < 0.6); if (!met || roll > (met.kind === 'main' ? 0.94 : 0.55)) continue;
     // As far in as the first houses that stand to both sides of it.
     for (let d = met.half + met.more + 1.9; d < Math.min(met.half + 17, s.line.length * 0.6); d += 0.8) {
@@ -144,9 +168,10 @@ function arches(g: Ground, here: readonly Street[], o: TownInput): void {
  * Whoever has a corner turns to both streets. A side wall that looks at a street gets a front of its own: a counter let down, a door
  * with steps, or stairs outside to whoever lives above. A bare gable is money left lying in the street.
  */
-function corners(g: Ground, o: TownInput): void {
+function* corners(g: Ground, o: TownInput): Steps<void> {
   const r = mulberry32(hashString(`${o.id}:corners`));
   for (const s of g.structures.filter((q) => q.plot !== undefined && CORNERED.has(q.kind))) for (const k of [1, -1] as const) {
+    if (k > 0) yield;
     const { hx, hz } = halvesOf(s.kind, s.s), at = (u: number, v: number): Pt => from(s, k * (hx + u), v), v = hz - 2.5, roll = r();
     if ([-1.4, 0, 1.4].filter((q) => g.edge(at(1.2, v + q)) < 1.3).length < 2) continue;
     // As high as the floor of the house, which stands on the highest ground under it.

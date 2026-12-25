@@ -1,3 +1,4 @@
+import { atan2, hypot } from '../../exact.ts';
 import { contRoadDistance } from '../../continent/index.ts';
 import type { Rng } from '../../rng.ts';
 import { Buckets, corner, groundUnder, inside, isDry, overlaps, type Pt, type Rect } from './ground.ts';
@@ -55,7 +56,7 @@ export class Lots {
     this.queue.sort((a, b) => a.key - b.key);
   }
   /** Partly as the crow flies: a place fills up round its middle before it runs out along the road. */
-  private distance(s: Street, at: number): number { const p = pointOn(s.points, at); return 0.72 * Math.hypot(p.x - this.square.x, p.z - this.square.z) + 0.28 * (s.start + at); }
+  private distance(s: Street, at: number): number { const p = pointOn(s.points, at); return 0.72 * hypot(p.x - this.square.x, p.z - this.square.z) + 0.28 * (s.start + at); }
   /** How far out the next free lot lies. */
   get nextAt(): number { return this.queue[0]?.key ?? Infinity; }
 
@@ -103,7 +104,7 @@ export class Lots {
         for (let at = w / 2 + 1; at < len - w / 2; at += 3) {
           const along = s.start + (loop ? 0 : at), c: Candidate = { street: s, side, at, w, d, kind, key: 0 };
           if (along > o.far || along < (o.near ?? 0)) continue;
-          const r = this.boxAt(c, w, d), away = o.at ? Math.hypot(r.x - o.at.x, r.z - o.at.z) * 2 : along;
+          const r = this.boxAt(c, w, d), away = o.at ? hypot(r.x - o.at.x, r.z - o.at.z) * 2 : along;
           if (best && away >= best.score) continue;
           if (!this.fits(r, ROLL[kind])) continue;
           const score = away + spanOf(r) * 9;
@@ -118,9 +119,9 @@ export class Lots {
   private count(kind: string): number { const n = (this.counts.get(kind) ?? 0) + 1; this.counts.set(kind, n); return n; }
   private boxAt(c: Candidate, w: number, d: number, push = 0): Rect {
     // The chord of the bend, not its tangent, or corners would stand in the street.
-    const { points } = c.street, a = pointOn(points, c.at - w * 0.4), b = pointOn(points, c.at + w * 0.4), m = pointOn(points, c.at), len = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = (-(b.z - a.z) / len) * c.side, nz = ((b.x - a.x) / len) * c.side;
+    const { points } = c.street, a = pointOn(points, c.at - w * 0.4), b = pointOn(points, c.at + w * 0.4), m = pointOn(points, c.at), len = hypot(b.x - a.x, b.z - a.z) || 1, nx = (-(b.z - a.z) / len) * c.side, nz = ((b.x - a.x) / len) * c.side;
     const bulge = Math.max(0, (m.x - (a.x + b.x) / 2) * nx + (m.z - (a.z + b.z) / 2) * nz), off = c.street.half + VERGE + bulge + push + d / 2;
-    return { x: m.x + nx * off, z: m.z + nz * off, hx: w / 2, hz: d / 2, yaw: Math.atan2(-nx, -nz) };
+    return { x: m.x + nx * off, z: m.z + nz * off, hx: w / 2, hz: d / 2, yaw: atan2(-nx, -nz) };
   }
   fits(r: Rect, roll: number): boolean {
     const { net } = this, { g } = net;
@@ -143,7 +144,7 @@ export class Lots {
     const loop = c.street.points[0] === c.street.points[c.street.points.length - 1];
     const lot: Lot = { ...r, kind, from, along: c.street.start + (loop ? 0 : c.at), ...g, name: `${named}${this.count(named)}`, seed: Math.floor(this.rng() * 1e9), street: c.street, at: c.at };
     list.push(lot);
-    this.grid.add(lot, r.x, r.z, Math.hypot(r.hx, r.hz) + 1);
+    this.grid.add(lot, r.x, r.z, hypot(r.hx, r.hz) + 1);
     // Nobody runs a street through a kitchen.
     for (let u = -1; u <= 1.001; u += 2 / Math.max(2, Math.ceil(r.hx / 1.6))) for (let v = -1; v <= 1.001; v += 2 / Math.max(2, Math.ceil(r.hz / 1.6))) { const p = corner(r, u, v); net.block[net.g.index(p.x, p.z)] = 1; }
     return lot;

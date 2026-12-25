@@ -35,9 +35,9 @@ export function placeCity(q: URLSearchParams): CitySpots | null {
     ...plan.centre,
     stand(name) {
       const k = Number(name.match(/\d+$/)?.[0] ?? 0);
-      if (name.startsWith('gate')) { const ring = [...plan.rings].reverse().find((r) => r.from <= s.stage), g = ring?.gates[k % ring.gates.length]; return g ? back(g.x, g.z, g.yaw + Math.PI, -17) : null; }
+      if (name.startsWith('gate')) { const gates = l.town?.gates ?? [], g = gates[k % Math.max(1, gates.length)]; return g ? back(g.x, g.z, g.yaw + Math.PI, -17) : null; }
       if (name.startsWith('street') || name.startsWith('lane')) {
-        const list = l.streets.filter((r) => (name.startsWith('street') ? r.kind === 'main' || r.kind === 'road' : r.kind === 'street' || r.kind === 'lane') && r.points.length > 8 && r.points[0] !== r.points[r.points.length - 1]), r = list[k % list.length];
+        const list = l.streets.filter((r) => (name.startsWith('street') ? r.kind === 'main' : r.kind !== 'main') && r.points.length > 8 && r.points[0] !== r.points[r.points.length - 1]), r = list[k % list.length];
         if (!r) return null;
         const i = Math.min(r.points.length - 1, Math.round(r.points.length * 0.6)), a = r.points[i]!, b = r.points[Math.max(0, i - 4)]!;
         return { x: a.x, z: a.z, yaw: Math.atan2(b.x - a.x, b.z - a.z) };

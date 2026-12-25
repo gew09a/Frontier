@@ -123,12 +123,23 @@ export function* villageSteps(all: readonly Town[], high: (x: number, z: number)
 /** For whoever wants to see it without a browser. */
 export function streetsNow(t: Town, s: Surface): THREE.Group { for (const job = build(t, s); ;) { const q = job.next(); if (q.done) return q.value; } }
 
+/** Towns that grow are there one day and larger the next: whoever lays them out says so here, and whoever draws streets looks here. */
+interface Grown { readonly town: Town; readonly surface: Surface }
+const grown = new Map<string, Grown>(), told = new Set<(id: string) => void>();
+export function growTown(id: string, town: Town | null, surface: Surface | null): void { if (town && surface && town.streets.length > 0) grown.set(id, { town, surface }); else grown.delete(id); for (const f of told) f(id); }
+
 export function createStreets(): StreetsView {
-  const object = new THREE.Group(), all: { hub: HubPlan; x: number; z: number; r: number; made: THREE.Group | null; laid?: boolean }[] = [], material = createPavingMaterial(); let job: { of: (typeof all)[number]; steps: Steps<THREE.Group> } | null = null; let laying: { hub: HubPlan; steps: Generator<void, void, void> } | null = null;
+  const object = new THREE.Group(), all: { hub?: HubPlan; id?: string; x: number; z: number; r: number; made: THREE.Group | null; laid?: boolean }[] = [], material = createPavingMaterial(); let job: { of: (typeof all)[number]; steps: Steps<THREE.Group> } | null = null; let laying: { hub: HubPlan; steps: Generator<void, void, void> } | null = null;
   object.name = 'streets';
   for (const b of BOOKS) for (const p of planOf(b.id)?.places.values() ?? []) if (p.hub?.town) all.push({ hub: p.hub, x: p.hub.square.x, z: p.hub.square.z, r: p.hub.far ?? p.hub.r, made: null });
   const eye = new THREE.Vector3(1e9, 0, 0), far = (t: (typeof all)[number]): number => Math.hypot(t.x - eye.x, t.z - eye.z) - t.r;
   const drop = (t: (typeof all)[number]): void => { t.made?.removeFromParent(); for (const m of t.made?.children ?? []) (m as THREE.Mesh).geometry.dispose(); t.made = null; };
+  // The old streets stay until somebody comes to lay the new ones; what is half laid is of no use to anybody.
+  const news = (id: string): void => {
+    const i = all.findIndex((t) => t.id === id), was = all[i], g = grown.get(id); if (job && was && job.of === was) job = null;
+    if (was) { drop(was); all.splice(i, 1); } if (g) all.push({ id, x: g.town.x, z: g.town.z, r: g.town.out, made: null, laid: true });
+  };
+  for (const id of grown.keys()) news(id); told.add(news);
   return {
     object,
     look(at) { eye.copy(at); for (const t of all) if (t.made && far(t) > GONE_M) drop(t); },
@@ -137,15 +148,15 @@ export function createStreets(): StreetsView {
         // Whoever comes near finds the town laid out: long before anything of it can be seen it is worked out, a little in every picture.
         // Unless one stands in front of it already: then its stones come first, and the towns beyond the hills can wait.
         const first = !job && all.some((q) => !q.made && far(q) < SEEN_M);
-        if (!job && !laying && !first) { const t = all.filter((q) => !q.laid && far(q) < AHEAD_M).sort((a, b) => far(a) - far(b))[0]; if (t) { t.laid = true; const steps = layTown(t.hub); if (steps) laying = { hub: t.hub, steps }; } }
+        if (!job && !laying && !first) { const t = all.filter((q) => !q.laid && far(q) < AHEAD_M).sort((a, b) => far(a) - far(b))[0]; if (t?.hub) { t.laid = true; const steps = layTown(t.hub); if (steps) laying = { hub: t.hub, steps }; } }
         if (laying && !job && !first) { if (laying.steps.next().done) laying = null; continue; }
-        if (!job) { if (!all.length) return false; const t = all.filter((q) => !q.made && far(q) < NEAR_M).sort((a, b) => far(a) - far(b))[0]; if (!t) return false; job = { of: t, steps: build(townOf(t.hub)!, surfaceIn(t.hub)!) }; }
+        if (!job) { if (!all.length) return false; const t = all.filter((q) => !q.made && far(q) < NEAR_M).sort((a, b) => far(a) - far(b))[0]; if (!t) return false; const g = t.id === undefined ? null : grown.get(t.id)!; job = { of: t, steps: g ? build(g.town, g.surface) : build(townOf(t.hub!)!, surfaceIn(t.hub!)!) }; }
         const q = job.steps.next(); if (!q.done) continue;
         for (const m of q.value.children) (m as THREE.Mesh).material = material; job.of.made = q.value; object.add(q.value); job = null;
       } while (performance.now() < until);
       return true;
     },
     wants: () => all.some((q) => !q.made && far(q) < SEEN_M),
-    dispose() { for (const t of all) drop(t); material.dispose(); },
+    dispose() { told.delete(news); for (const t of all) drop(t); material.dispose(); },
   };
 }

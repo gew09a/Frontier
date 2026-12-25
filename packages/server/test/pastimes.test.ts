@@ -50,8 +50,8 @@ describe('what they do while nobody disturbs them', () => {
       if (!prey) continue;
       began++;
       const hunters = [...zone.enemies.values()].filter((e) => e.ai.state === 'hunt' && Math.hypot(e.move.x - prey.move.x, e.move.z - prey.move.z) < 45), from = { ...prey.move };
-      // Remembered while it happens: who has eaten may be after the next one by the time anybody asks.
-      let fed = false; for (let i = 0; i < 230; i++) { step(1); fed ||= hunters.some((e) => e.ai.doing === 'feed'); }
+      // Remembered while it happens: who has eaten may be after the next one by the time anybody asks. Caught in the last moment, it is eaten in the next one.
+      let fed = false; for (let i = 0; i < 230 || (!fed && (prey.state as string) === 'dead' && i < 260); i++) { step(1); fed ||= hunters.some((e) => e.ai.doing === 'feed'); }
       const now = prey.state as string;
       if (now !== 'dead') expect(Math.hypot(prey.move.x - from.x, prey.move.z - from.z)).toBeGreaterThan(4);
       if (now === 'dead') { caught++; expect(fed).toBe(true); } else away++;
