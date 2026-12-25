@@ -1,10 +1,94 @@
-  34.4 in
-  61.8 picture n1-road 20,38.2,-190 people 0 foes 8
-  84.8 picture n2-gold 151,1.9,57 people 6 foes 6
- 115.2 picture n3-lark 0,6.9,20 people 1 foes 4
- 315.2 FAILED n4 page.waitForFunction: Timeout 200000ms exceeded.
- 342.8 picture n5-farms -1849,27.8,1561 people 0 foes 19
- 372.9 picture n6-town -2200,21.5,1395 people 0 foes 3
- 405.0 picture n7-frost -1074,63.3,1588 people 3 foes 20
- 405.4 | [server] Una left
 
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/server/test/crafts.test.ts (17 tests | 1 failed) 9677ms
+   ❯ at a vein (6)
+     ✓ two at once for whoever stands there, and it is still there for the next one 3610ms
+     ✓ has grown again after a while, by the clock on the wall, and not by coming back 50ms
+     ✓ gives nothing from afar, on the move, dead, or twice for one bar 69ms
+     × is not taken from across the road, nor through the palisade it grows along 36ms
+     ✓ a blow in between, and the work is for nothing 21ms
+     ✓ can be reached: somebody can stand beside every one of them 11ms
+   ✓ a hide (3)
+     ✓ is not offered to whoever has never asked for one: then a body goes as it always went 4993ms
+     ✓ comes after the loot, one for everybody who fought, and the body waits for it 74ms
+     ✓ is not there on what has none, for strangers, or from afar 49ms
+   ✓ at the anvil (6)
+     ✓ makes what the window has shown, with the maker's name on it, for its price and once 41ms
+     ✓ takes nothing and makes nothing for whoever goes away, falls, or is hit in the middle of it 120ms
+     ✓ asks again when the hammer has come down: what has gone meanwhile is not there 40ms
+     ✓ a second wish while the first is on the anvil changes nothing 22ms
+     ✓ has rules, and says which 120ms
+     ✓ teaches whoever asks there, two trades at most 10ms
+   ✓ the first order (1)
+     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 409ms
+   ✓ nothing of all this stands on the training ground, and every material is somewhere 1ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 8 begun, 5 caught, 3 got away
+
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 13183ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 5469ms
+     ✓ wolves hunt, and now and then they really catch something 608ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 487ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2008ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 385ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 788ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 1684ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 77ms
+ ✓ packages/client/test/living-world.test.ts (16 tests) 119ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 2902ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 653ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 1685ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 126ms
+ ✓ packages/shared/test/dungeons.test.ts (12 tests) 1674ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1123ms
+ ✓ packages/client/test/director.test.ts (13 tests) 9ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 9ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 10ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 16586ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1128ms
+     ✓ holds its rules whatever the land is like (stage 4) 2142ms
+     ✓ holds its rules whatever the land is like (stage 5) 4215ms
+     ✓ holds its rules whatever the land is like (stage 6) 6847ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2096ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1164ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1120ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 12ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 8270ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1004ms
+     ✓ keep out of towns and off waystones, and out of deep water 6580ms
+ ✓ packages/server/test/fightLength.test.ts (15 tests) 856ms
+ ✓ packages/server/test/loop.test.ts (1 test) 1203ms
+   ✓ the loop after a pause (1)
+     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1202ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 47ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/crafts.test.ts > at a vein > is not taken from across the road, nor through the palisade it grows along
+AssertionError: expected 0 to be greater than 0
+ ❯ packages/server/test/crafts.test.ts:81:17
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 180 passed (181)
+   Start at  20:13:01
+   Duration  70.98s (tests 80%, import 13%, transform 7%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/crafts.test.ts,title=packages/server/test/crafts.test.ts > at a vein > is not taken from across the road%2C nor through the palisade it grows along,line=81,column=17::AssertionError: expected 0 to be greater than 0%0A ❯ packages/server/test/crafts.test.ts:81:17%0A%0A
