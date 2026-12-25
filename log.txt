@@ -1,90 +1,25 @@
-73:05  L19  person  Garn of the Hollow Beech
-73:06  L19  person  Tansy of the Split Ash
-73:49  L19  foe     Ganger
-73:50  L19  foe     Overseer
-74:35  L19  person  Garrick Osier
-74:35  L19  person  Ysa Sallow
-74:36  L19  person  Quent Joiner
-74:36  L19  person  Oswin Pike
-track -3519,-202 -3528,-207 -3528,-207 -3528,-207 -3528,-192 -3529,-160 -3511,-134 -3479,-133 -3447,-130 -3414,-128 -3381,-127 -3348,-124 -3315,-119 -3303,-111 -3302,-109 -3302,-109 -3298,-106 -3298,-106 -3292,-127 -3290,-126 -3291,-133 -3291,-133 -3291,-133 -3291,-133 -3289,-146 -3284,-165 -3284,-1
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-warrior: level 19 after 75 min, 5 deaths, 136 kills, 15 quests, 47481 coins; xp discovery 7490, kill 25617, objective 2697, quest 35655
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 33:20  19 at 70:40
-more than 3 min without news: 9:58-13:10 after Lift a Corner; 23:21-26:53 after A Minute and a Bit of Clay; 43:01-46:07 after Bungs; 48:42-52:34 after Emptied Oak; 65:56-70:17 after The Named Wood
-time: walk 50%, fight 28%, read 9%, rest 4%, work 4%, idle 3%, dead 1%; words 7% of it all, the rest of the reading is buttons and lessons (rewards 3.3%, offers 3.3%, buttons 1.7%, lessons 0.4%, clothes 0.3%, shops 0.1%); walking with nobody and nothing near 216 s
-min  walk fight read rest work  alone  where | new
-  0    45    0   11    0    0    14  Rootholm, The Leaffall | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; quest For My Lamp
-  1     6   39    0   13    2     0  The Leaffall | event About a Beech: He has crossed out the beech. (good)
-  2    32   24    0    0    1     6  The Leaffall, Rootholm | 
-  3    53    0    6    0    0    24  Rootholm | 
-  4    51    9    0    0    0     0   | foe Deathwatch Beetle; foe Host Crossbow; foe Ash Levy; foe Fire-Pot Boy; foe Toll Captain; foe Twice-Fired; person Garrick Lock; foe Handprint Pike; foe Ash Hound
-  5    27    8   22    0    1     0  The Silk Water | person Cade of the Hollow Beech; done Eleven Stools; quest Nobody Signs Them Out; foe Swaddler; foe Stitcher; place The Silk Water
-  6    29   28    0    0    3     0  The Silk Water | foe Bobbin
-  7    27   23    2    3    6     0  The Silk Water | gear Boiled Cap (common head 18); foe Sister Bodkin
-  8    10   21    0    0   24     0  The Silk Water | 
-  9    38    0   20    0    0     0  The Silk Water, The Moth Lofts | place The Moth Lofts; done Nobody Signs Them Out; quest Lift a Corner
- 10    38   19    0    0    3     0  The Silk Water | 
- 11    42    2    0    0   14     0  The Silk Water | 
- 12    24   30    0    0    4     0  The Silk Water | 
- 13    48   12    0    0    1     0  The Silk Water | foe Rain Toad
- 14    60    0    0    0    0     0  The Leaffall | foe Camp Sergeant; foe Stoker
- 15    27   26    0    0    0     0  The Leaffall, The Listening Stones | person Elspet Yarrow; person Oswin Pound; event died; foe Landlord; place The Listening Stones; foe Hollow-Tree Bats
- 16    12   44    0    0    0     0  The Leaffall | foe Sapper; event died
- 17    41   11    0    0    1     3  The Leaffall, The Listening Stones | event rootpit falls after 4:39
- 18    31   18    0   11    0     0  The Leaffall | 
- 19    45    0   14    0    0     2  The Leaffall | person Ines of the Wet Alder; done I Saw Ground; gear Riveted Chausses of the Whetstone (uncommon legs 17); gear Riveted Chausses of the Whetstone (uncommon legs 17); event About a Beech: He has crossed out the beech. (good)
- 20    37   17    0    5    1    15  Rootholm, The Heart's Ground | foe Quick Resin; foe Fairlight Tapper; place The Heart's Ground; foe Fairlight Cooper; foe Fairlight Lampman
- 21    42   12    0    5    1     0  The Heart's Ground, The Weeping Rows | foe Fairlight Marksman; place The Weeping Rows
- 22    22   25    0   12    1     0  The Weeping Rows, The Rent Table | foe Distrainer; place The Rent Table; person Wenna of the Bent Thorn
- 23    12   22   21    2    1     0  The Rent Table, The Weeping Rows | done Lift a Corner; quest A Minute and a Bit of Clay
- 24    21   24    0    9    6     0  The Weeping Rows | 
- 25    29   21    0    0   10     0  The Weeping Rows | 
- 26    35   19    0    0    4     0  The Weeping Rows, The Deep Fern | place The Deep Fern
- 27    31   28    0    0    1     1  The Deep Fern | 
- 28    32   12   11    0    1     1  The Deep Fern | person Hollis of the Long Lime; quest A Very Large Hare
- 29    39    8    0    0   11     0  The Deep Fern | 
- 30    34   22    0    0    2     0  The Deep Fern | 
- 31    37   21    0    0    1     0  The Deep Fern | foe The Gardener
- 32    16   23    0   18    1     4  The Deep Fern | 
- 33    46    0   12    0    0     0  The Deep Fern | level level 18; done A Very Large Hare
- 34    22   29    0    0    0     0  The Deep Fern, The Swallowed Tower, Mossmouth | foe Stump Light; place The Swallowed Tower; foe Fired Man; event died; person Coll Tarrant; person Tide Board; place Mossmouth; person Wilmot Dace
- 35    22    0   33    0    0     0  Mossmouth | person Odger Tull; person Petra Vell; done Till Your Eyes Water; quest Oil From No Fish; quest Washing in the Pits
- 36    37   20    0    0    1     8  Mossmouth, The Spill | place The Spill
- 37    16   31    0   10    2     0  The Spill | 
- 38    13   30    0   14    2     0  The Spill | 
- 39    24   29    0    1    6     0  The Spill | person Ambrose Finch
- 40    26   16    0   10    6     0  The Spill | foe Factor Prewett; foe Bark Stripper
- 41    25   16    0   13    1     1  The Spill, Moss Gate | place Moss Gate
- 42    28    0   28    0    0     6  The Spill, Mossmouth | person Sculley Dace; done Oil From No Fish
- 43    52    1    2    0    0    37  Mossmouth, The Spill | quest Bungs
- 44    23   31    0    0    5     0  The Spill | 
- 45    46    1    4    0    6     0  The Spill | 
- 46    20   29    8    0    1     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch
- 47    36    2    6   12    1     0  The Spill, Mossmouth | 
- 48    32    5   21    0    0     6  Mossmouth, The Spill | done Lost in Transit; quest Somebody Said Yes; foe Emptied Oak
- 49    12   28    0   11    8     0  The Spill | 
- 50    11   36    0   11    2     0  The Spill | 
- 51    41   16    0    0    1    18  The Spill, Mossmouth | 
- 52    37    0   21    0    0    20  Mossmouth | done Somebody Said Yes; quest An O That Doesn't Close
- 53    38   10   11    0    0     9  Mossmouth, The Spill | quest The Company Regrets
- 54    15   38    3    0    1     0  The Spill | gear Riveted Warboots of the West Wind (uncommon feet 20); gear Sergeant's Keepsake (rare trinket 20)
- 55    44    0   14    0    0    25  The Spill, Mossmouth, The Weeping Rows | done The Company Regrets; gear Coalwalker's Sledge (rare twohand 19); gear Coalwalker's Sledge (rare twohand 19); foe Walking Windfall
- 56    39   20    0    0    1     0  The Weeping Rows | 
- 57    19    9   23    0    7     0  The Weeping Rows, The Rent Table | done A Minute and a Bit of Clay; gear Riveted Handguards of the Kiln (uncommon hands 17); gear Riveted Handguards of the Kiln (uncommon hands 17); quest The Right Side of the Bed
- 58    20   29    2    0    9     0  The Rent Table | gear Brandished Brazier Stone (rare trinket 17)
- 59    28   25    0    0    5     0  The Rent Table | 
- 60    38   20    0    0    1     0  The Rent Table, The Stumps | place The Stumps
- 61    22   26    0    3    1     6  The Stumps | foe The Mother of the Rows; event died
- 62    19   31    0    0    1     0  The Stumps, The Heart's Ground | event died
- 63    10   28    2   11    4     1  The Stumps | event Leaning on the House: They are coming; event Leaning on the House: Wave 1 of 3; event Leaning on the House: It has gone quiet. Sit down for a moment; gear Worsted Cowl of the Kiln (uncommon head 18); event Leaning on the House: Wave 2 of 3
- 64    40   10    0    0    1     0  The Stumps | event Leaning on the House: Wave 3 of 3
- 65    37   18    0    0    1     0  The Stumps, The Speaking Stones, The Named Wood | place The Speaking Stones; place The Named Wood
- 66    23   24    0   13    1     0  The Named Wood | 
- 67    48    6    0    0    5     0  The Named Wood, The Rent Table | 
- 68    37   22    0    0    1     0  The Rent Table, The Heart's Ground | 
- 69    40   19    0    0    1     0  The Heart's Ground | 
- 70    29    7   22    0    1     1  The Heart's Ground, Rootholm | person Maris of the Leaner; level level 19; done Leaning on the House; quest Through the House; person Oda of the Split Ash
- 71    13    0   42    0    0     0  Rootholm | done An O That Doesn't Close; quest Ready to Go Home; quest Clay; quest Paid in Teeth
- 72     8    0   48    0    0     0  Rootholm | done Under the Chin; skill Grit Your Teeth 1; skill Shield Slam 4; skill Put Down 2; skill Headlong Rush 3; done Within Talking Distance; quest Eye Level
- 73    51    9    0    0    0     7  Rootholm, The Heart's Ground | person Garn of the Hollow Beech; person Tansy of the Split Ash; foe Ganger; foe Overseer
- 74     4   42    0   11    2     0   | person Garrick Osier; person Ysa Sallow; person Quent Joiner; person Oswin Pike
+Running 1 test using 1 worker
+
+(node:3716) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (31.5s)
+
+  1 passed (59.5s)
