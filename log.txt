@@ -1,2 +1,100 @@
-levels: 16 at 0:00  16 at 0:00  2 at 0:00  16 at 0:00  17 at 1:07  18 at 37:18  19 at 67:04  20 at 94:30  21 at 123:44  22 at 149:47
-levels: 16 at 0:00  16 at 0:00  2 at 0:00  16 at 0:00  17 at 0:57  18 at 37:11  19 at 65:05  20 at 92:59  21 at 124:26  22 at 145:47
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/ui-vale.test.ts (46 tests) 6856ms
+   ✓ a conversation (13)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 6714ms
+ ✓ packages/server/test/vale.test.ts (28 tests) 8656ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 7956ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 15ms
+ ✓ packages/server/test/server.test.ts (15 tests) 46049ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 4510ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4318ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3321ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20331ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4684ms
+     ✓ shows other players running, jumping and stopping 1248ms
+     ✓ bounds a client that sends commands 10x too fast 4324ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 498ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 545ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 389ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 450ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 398ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 262ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 492ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 460ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1451ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1145ms
+ ✓ packages/client/test/route.test.ts (10 tests) 6065ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1672ms
+   ✓ the Aldermark (6)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 670ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 2882ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 551ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 54ms
+stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
+42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
+mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
+ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
+warrior, level 9, alone against Morghul: wins 0 of 10
+mage, level 9, alone against Morghul: wins 0 of 10
+ranger, level 9, alone against Morghul: wins 0 of 10
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
+room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
+
+ ✓ packages/server/test/balance.test.ts (22 tests) 10066ms
+   ✓ balance at level 1 without gear (8)
+     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 858ms
+   ✓ balance of the frontier, typical gear (4)
+     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 5680ms
+   ✓ running away is a skill, not a strategy (6)
+     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 360ms
+     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 379ms
+     ✓ Morghul beats most who come alone, whatever they play 883ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 12735ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 7512ms
+     ✓ whoever has to appear where a house stands appears in the street before it 4179ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 301ms
+ ✓ packages/client/test/adaptive.test.ts (13 tests) 27ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 604ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 593ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 43411ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5264ms
+     ✓ see garrisons only where a hold stands on them 782ms
+     ✓ are crossed by the Host, and not used by it 428ms
+     ✓ are walked from end to end, and nobody goes for the traveller 21104ms
+     ✓ are ridden as well, and nobody goes for the rider 15151ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2133ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2067ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 5ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 4599ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 3888ms
+
+ Test Files  17 passed (17)
+      Tests  250 passed (250)
+   Start at  19:04:33
+   Duration  156.25s (tests 93%, import 4%, transform 3%)
+
