@@ -1,90 +1,32 @@
-   71:50 25% life 100% to spend, at -4065,13: elderwood:lampman18 4 m 26%
-   71:52 7% life 100% to spend, at -4065,13: elderwood:lampman18 4 m 23%
-        began at 100%, 32 s, most at once 1, potions 4: Fairlight Lampman 18 after 0 s 19%
-71:53  fell at -4065, 13, beside elderwood:lampman 18
-71:53  L18  event   died
-72:02  L18          -> Clay: Holes packed with clay (77 m)
-73:36  L18          -> Eye Level: Taps pulled (324 m)
-74:37  L18  foe     Ringer
-track -3519,-202 -3529,-184 -3526,-152 -3503,-131 -3470,-134 -3438,-129 -3406,-128 -3373,-126 -3340,-123 -3316,-120 -3313,-116 -3312,-114 -3339,-119 -3372,-125 -3404,-127 -3437,-128 -3470,-133 -3502,-131 -3526,-151 -3531,-184 -3528,-207 -3528,-207 -3533,-181 -3553,-173 -3553,-173 -3553,-173 -3551,-1
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-mage: level 18 after 75 min, 6 deaths, 129 kills, 10 quests, 40402 coins; xp discovery 7100, objective 2662, kill 27107, quest 23370
-levels: 16 at 0:00  16 at 0:00  2 at 0:00  16 at 0:00  17 at 1:43  18 at 40:23
-more than 3 min without news: 8:55-13:59 after Lift a Corner; 21:48-30:05 after A Minute and a Bit of Clay; 30:05-34:45 after Worsted Cowl of the West Wind (uncommon head 18); 45:49-53:29 after Lost in Transit: They have found Ambrose Finch
-time: walk 51%, fight 32%, read 7%, rest 3%, work 4%, idle 2%, dead 1%; words 5% of it all, the rest of the reading is buttons and lessons (offers 2.5%, rewards 2.3%, buttons 1.3%, lessons 0.3%, clothes 0.2%, shops 0.1%); walking with nobody and nothing near 172 s
-min  walk fight read rest work  alone  where | new
-  0    46    9    0    0    1    10  Rootholm, The Leaffall | level level 16; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Marl of the Twice-Struck; person Yarrow of 
-  1    46    0   12    0    0     5  The Leaffall, Rootholm | person Ysmay of the Quiet Holly; level level 17; person Quennel Ashby-Low; skill Rime Lance 3; skill Frost Nova 4
-  2    29    0   26    0    0     3  Rootholm | person Maris of the Leaner; quest Leaning on the House; person Oda of the Split Ash; person Garn of the Hollow Beech; person Tansy of the Split Ash; quest You've Missed One
-  3    60    0    0    0    0    13  Rootholm | foe Deathwatch Beetle
-  4    36    0   22    0    0     0   | foe Host Crossbow; foe Ash Levy; foe Fire-Pot Boy; foe Toll Captain; foe Twice-Fired; person Garrick Lock; foe Handprint Pike; foe Ash Hound; person Cade of the Hollow Beech; done Eleven Stools; quest Nobody Signs Them Out
-  5    45   11    0    0    4     0  The Silk Water | foe Swaddler; foe Stitcher; place The Silk Water; foe Bobbin
-  6    25   22    0    0    4     0  The Silk Water | event died
-  7    39    6    0    0   12     0  The Silk Water | 
-  8    38    0   20    0    0     0  The Silk Water, The Moth Lofts | place The Moth Lofts; done Nobody Signs Them Out; quest Lift a Corner
-  9    46    5    0    0    8     0  The Silk Water | 
- 10    24   31    0    0    5     0  The Silk Water | 
- 11    30   18    0    0    9     1  The Silk Water | 
- 12    52    8    0    0    1     0  The Silk Water | 
- 13    57    3    0    0    0     0  The Leaffall | foe Camp Sergeant
- 14    32   21    0    0    0     0  The Leaffall, The Listening Stones | foe Stoker; event died; foe Landlord; place The Listening Stones; foe Hollow-Tree Bats
- 15    30   18    2    0    1     0  The Leaffall, The Listening Stones | foe Sapper; event died; event rootpit falls after 4:08
- 16    33   24    2    0    1     7  The Listening Stones, The Leaffall | gear Bronze Lodestone of the Whetstone (uncommon trinket 17)
- 17    45   11    3    0    1     0  The Leaffall | foe Spoons; person Ines of the Wet Alder
- 18    48    0   11    0    0    14  The Leaffall, Rootholm | done I Saw Ground; gear Worsted Trousers of the Quarry (uncommon legs 17); gear Worsted Trousers of the Quarry (uncommon legs 17); event About a Beech: He has crossed out the beech. (good)
- 19    27   23    0   10    1     3  Rootholm, The Heart's Ground | foe Quick Resin; foe Fairlight Tapper; place The Heart's Ground; foe Fairlight Cooper; foe Fairlight Lampman; foe Fairlight Marksman
- 20    40   16    0    4    1     0  The Heart's Ground, The Weeping Rows | place The Weeping Rows
- 21    23   14   21    0    1     0  The Weeping Rows, The Rent Table | foe Distrainer; place The Rent Table; person Wenna of the Bent Thorn; done Lift a Corner; quest A Minute and a Bit of Clay
- 22    24   34    0    0    3     2  The Rent Table | 
- 23    40   16    0    0    4     3  The Rent Table | 
- 24    44   13    0    0    2     1  The Rent Table | 
- 25    31   23    0    5    2     1  The Rent Table | 
- 26    21   30    0    7    2     0  The Rent Table | 
- 27    33   15    0    0    9     3  The Rent Table | 
- 28    42    8    0    0    8     5  The Rent Table | 
- 29    21   28    0   10    1     0  The Rent Table, The Weeping Rows | 
- 30    22   27    2    7    2     1  The Weeping Rows | gear Worsted Cowl of the West Wind (uncommon head 18)
- 31    48    8    0    3    1     0  The Weeping Rows | 
- 32    28   27    0    0    5     0  The Weeping Rows | 
- 33    35   14    0    0   11     0  The Weeping Rows | 
- 34    52    3    0    0    3    11  The Weeping Rows, Mossmouth | place Mossmouth; person Coll Tarrant; person Tide Board
- 35    21    0   34    0    0     0  Mossmouth | person Wilmot Dace; person Odger Tull; person Petra Vell; done Till Your Eyes Water; quest Oil From No Fish; quest Washing in the Pits
- 36    40   19    0    0    1    16  Mossmouth, The Spill | place The Spill
- 37    12   35    0   10    2     1  The Spill | 
- 38    14   26    0   18    1     1  The Spill | foe Factor Prewett; person Ambrose Finch
- 39    28   25    0    0    5     2  The Spill | 
- 40    21   29    0    0    8     0  The Spill | level level 18
- 41    45   10    0    0    1     1  The Spill, The Swallowed Tower, Mossmouth | foe Stump Light; place The Swallowed Tower; foe Emptied Oak
- 42    24    0   31    0    0     5  Mossmouth | done Oil From No Fish; quest Bungs
- 43    38   19    0    0    3    12  Mossmouth, The Spill | 
- 44    40    9    0    0    8     0  The Spill | 
- 45    37    8   13    0    0     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch
- 46    17   42    0    0    1     0  The Spill | 
- 47     1   59    0    0    0     0  The Spill | 
- 48     0   60    0    0    0     0  The Spill | 
- 49     0   60    0    0    0     0  The Spill | 
- 50     0   60    0    0    0     0  The Spill | 
- 51     0   60    0    0    0     0  The Spill | 
- 52    17   41    0    0    0     7  The Spill, Mossmouth | 
- 53    40    9    6    0    1    16  Mossmouth, Moss Gate | foe Walking Windfall; place Moss Gate
- 54    46    9    5    0    1     0  Moss Gate, The Weeping Rows, The Rent Table | 
- 55    26   14   18    0    1     1  The Rent Table | done A Minute and a Bit of Clay; gear Worsted Gloves of Hail (uncommon hands 17); gear Worsted Gloves of Hail (uncommon hands 17); quest The Right Side of the Bed; foe Bark Stripper
- 56    27   13    0   14    5     0  The Rent Table, The Named Wood | place The Named Wood
- 57    33   25    0    0    2     0  The Named Wood, The Rent Table | 
- 58    37   22    0    0    2     0  The Rent Table, The Stumps | place The Stumps
- 59    19   32    0    0    1     0  The Stumps | foe The Mother of the Rows; event died
- 60    14   29    0   15    2     5  The Stumps | 
- 61    15   26    0   13    3     0  The Stumps | event Leaning on the House: They are coming
- 62    10   29    0   18    2     0  The Stumps | event Leaning on the House: Wave 1 of 3; event Leaning on the House: It has gone quiet. Sit down for a moment; event Leaning on the House: Wave 2 of 3; event Leaning on the House: Wave 3 of 3
- 63    14   32    0    0    1     0  The Stumps, The Heart's Ground | event died
- 64    41   18    0    0    1     1  The Heart's Ground, The Rent Table | 
- 65    21   13   23    0    1     0  The Rent Table | done The Right Side of the Bed; gear Worsted Trousers of the Whetstone (uncommon legs 18); gear Worsted Trousers of the Whetstone (uncommon legs 18); quest The First Tap
- 66    34   24    0    0    2     0  The Rent Table, The Weeping Rows | 
- 67    38   21    0    0    1     3  The Weeping Rows, The Heart's Ground | 
- 68    18    0   39    0    0     6  Rootholm | done The Second Candle; gear Smoky Orb of the Kiln (uncommon offhand 18); gear Smoky Orb of the Kiln (uncommon offhand 18); skill Hush 4; done Within Talking Distance; quest Eye Level
- 69    40    0   18    0    0     6  Rootholm, The Heart's Ground | quest Ready to Go Home; quest Clay
- 70    49    8    0    0    3     1  The Heart's Ground, The Weeping Rows | 
- 71    11   39    0    0    3     0  The Weeping Rows, The Rent Table | event died
- 72    31   18    0    2    6     2  The Rent Table, The Weeping Rows | 
- 73    34   13    0    5    5     2  The Weeping Rows | 
- 74    56    4    0    0    1     1  The Rent Table, Moss Gate, The Named Wood | foe Ringer
+Running 7 tests using 1 worker
+
+(node:3474) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (45.4s)
+gate run: slowest half seconds 6.3, 6.2, 6.2, 6.4, 6.6, 6.2 m/s
+  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (30.0s)
+  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (50.3s)
+  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (26.7s)
+  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (9.8s)
+  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (21.3s)
+  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (14.3s)
+
+  7 passed (3.8m)
