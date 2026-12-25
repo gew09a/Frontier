@@ -1,90 +1,196 @@
-74:28  L14  done    Other People's Pennies
-74:39  L14  quest   Where the River Was
-        offered at level 14, meant for 12
-74:41  L14          -> a golden mark: Piers Lannock (17 m)
-74:54  L14  quest   Low Water
-        offered at level 14, meant for 12
-74:56  L14          -> to Clemency Strake with Two Wagons, Nailed (468 m)
-74:58  L14          by waystone from Nether Staithe to Stone west of Bristle Copse
-track -3248,1452 -3216,1449 -3183,1444 -3167,1440 -3167,1440 -3167,1440 -3167,1440 -3161,1440 -3165,1440 -3139,1440 -3139,1440 -3139,1440 -3164,1440 -3173,1440 -3180,1440 -3187,1440 -3192,1441 -3200,1
-
-warrior: level 14 after 75 min, 2 deaths, 136 kills, 16 quests, 25260 coins, 31 rides, off again for a fight 18 times; xp discovery 5985, kill 13825, objective 4630, quest 23355
-levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 1:55  13 at 32:35  14 at 65:02
-more than 3 min without news: 14:56-19:28 after Ringed Gauntlets of Hail (uncommon hands 13); 37:56-42:09 after Paid in Full; 53:06-56:20 after The Men: The men have arrived, and would like to know wh
-time: walk 56%, fight 18%, read 9%, rest 3%, work 7%, idle 7%, dead 0%; words 7% of it all, the rest of the reading is buttons and lessons (offers 3.9%, rewards 2.7%, buttons 1.9%, clothes 0.5%, lesso
-min  walk fight read rest work  alone  where | new
-  0    21   19    2   10    8     1  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
-  1    14    0    1    0   44     2  The Long Hedges, Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); level level 12
-  2    44    0   14    0    0     2  Third Milestone, The Long Hedges | done Nineteen Kitchens; gear Redhanded Cloak (rare back 11); gear Redhanded Cloak (rare back 11); quest The Fourth One Was Stole
-  3    31    0   27    0    2     0  The Long Hedges, Wethercross | person Perkin; person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; person Tam Fletcher; event At 
-  4     0    0    0    0   60     0  Wethercross | 
-  5     0    0    0    0   60     0  Wethercross | 
-  6     8    0   10    0   38     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); skill Split Plate 1; skill Shield Bash 3
-  7    27    0   30    0    0     8  Wethercross | quest It Fits; quest Once a Month, on Foot; person Abel Crouch; quest Digging the Wrong Way
-  8    51    4    0    0    2    23  Wethercross | foe Down Wolf; foe Tor Ram; foe Downs Ghoul; foe Osier Bogling
-  9    39    0   10    0    0     0  Gallows Rise | place Gallows Rise; person Josse Tully; foe Gorged Ghoul; event Twenty; foe Ash Levy; foe Handprint Pike; foe Ash Hound; foe Mother Midden
- 10    30   10    0    0    1     0  Gallows Rise | event Twenty: By the books of the Host you have served for one day, with distinction. (good)
- 11    42   11    0    0    2     5  The Home Farms | place The Home Farms; foe Unclaimed Dead; foe Bell Walker; foe Toll Captain; foe Host Crossbow; foe Fire-Pot Boy; person Sander Quill
- 12    13   39    2    4    2     0   | gear Oxhide Bracers of Hail (uncommon wrists 13)
- 13    18   28    0   12    2     7   | 
- 14    15   31    2   10    3     2   | gear Ringed Gauntlets of Hail (uncommon hands 13)
- 15    19   28    0   11    2    10   | 
- 16     5    0    0    0    0     3   | 
- 17    11   12    0    0    1     0   | 
- 18    18   21    0   13    1     7   | 
- 19    42   13    0    0    1     4  Gallows Rise | event pennygate falls after 8:01; person Colm Slater; person Rikard Ashcombe; person Orrin Eastman
- 20    60    0    0    0    0     0  Gallows Rise | 
- 21    60    0    0    0    0     4  Gallows Rise, Wethercross | person Ned Ostler
- 22    39    0   21    0    0     2  Wethercross | done Digging the Wrong Way; gear Ringed Warbelt of the Whetstone (uncommon waist 11); gear Ringed Warbelt of the Whetstone (uncommon waist 11); quest
- 23    60    0    0    0    0     0  Wethercross | 
- 24    44    0   12    0    0     1  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); done It Fits; gear Ringed Shoulderplates of Hail (uncommon shoulders 13)
- 25    50    0    0    0    0    27  Wethercross, The Millrace | place The Millrace; foe Osier Croaker; event The Men
- 26    32    0    0    0    0    10  The Millrace, Nether Staithe | event The Men: The men have arrived, and would like to know where the men are to sleep. (good); place Nether Staithe
- 27    14    0   43    0    0     5  Nether Staithe | person Joan Keel; person Ferry Post; done Write Down What Floats; quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl
- 28    37    0   15    0    3     5  Nether Staithe | quest Lamps on the Wrong Bank; quest The Second Book; person Sister Philippa; person Tibb Arkle
- 29    42   14    0    0    3    13  Nether Staithe, The Osiers | place The Osiers; event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave 1 of 3; event Rung Once for th
- 30    20   24    0    0    2     6  The Osiers, Nether Staithe | event Rung Once for the Living: Wave 2 of 3; foe Drowned Pilgrim; event Rung Once for the Living: Wave 3 of 3
- 31    47    0   12    0    0    19  Nether Staithe, Pennyfield | done Rung Once for the Living; gear Copper Ring of the Kiln (uncommon finger 11); gear Copper Ring of the Kiln (uncommon finger 11); e
- 32    31   20    0    0    8     1  Pennyfield | level level 13
- 33    33   10    0    0   15     0  Pennyfield | 
- 34    52    4    0    0    1     0  Pennyfield | foe Tor Ogre
- 35    35   22    0    0    3     0  Pennyfield | foe Camp Sergeant; person Colm Quill; person Bertha Kettle; person Nele Pound
- 36    54    5    0    0    1     0  Pennyfield, The Osiers | 
- 37    25    0   31    0    0    16  Nether Staithe | done Very Full, and Very Light; quest Paid in Full
- 38    38   19    0    0    2     9  Nether Staithe, Pennyfield | 
- 39    25   32    0    0    2     3  Pennyfield | 
- 40    40   18    0    0    1     0  Pennyfield | 
- 41    50    8    0    0    1     0  Pennyfield | 
- 42    37   19    0    0    2     2  Pennyfield | foe The Almoner
- 43    44   14    0    0    2     0  Pennyfield, The Sheepwalks | place The Sheepwalks
- 44    24   27    0    7    2     0  The Sheepwalks, The Barge Graves | foe Low Water Man; place The Barge Graves; foe Low Water Netter; foe Jess Low-Water
- 45    21   28    0    4    6     0  The Barge Graves | 
- 46    37    0    0   10    7     0  The Barge Graves, The White Ewe | event The Other End; event The Other End: He has taken it in the other hand. (good); place The White Ewe
- 47    41   12    0    0    2     0  The White Ewe, The Barge Graves | 
- 48    49   10    0    0    1    18  The Sheepwalks, High Fold | place High Fold
- 49    27    0   31    0    0    18  High Fold | person Gaffer Noakes; done Up to High Fold; quest Shepherd of the Tor; person Rosamund Noakes; quest The Man With the Tape
- 50    42    0   16    0    0    16  High Fold | quest Shorn in January; quest As If You Were Late; person Hob Marrable
- 51    13    0   41    0    0     0  Third Milestone, Nether Staithe | person Wat Sparrow; done Lamps on the Wrong Bank; gear Ringed Chausses of the Kiln (uncommon legs 11); gear Ringed Chausses of th
- 52    35    4    0    0    8    10  Nether Staithe, The Millrace | 
- 53    46    0    0    0    3     0  The Millrace | event The Men: The men have arrived, and would like to know where the men are to sleep. (good)
- 54    55    4    0    0    1     0  Gallows Rise | 
- 55    45    9    0    0    4     0  Gallows Rise | 
- 56    42    0   13    0    0     2  Gallows Rise, Nether Staithe | event Twenty: He is putting a hat on a bush. (good); done The Second Book; gear Ringed Handguards of the West Wind (uncommon hands 1
- 57    42   16    0    0    2     8  Nether Staithe, Pennyfield | 
- 58    15   39    0    5    1     0  Pennyfield | 
- 59    46    5    0    6    1     0  Pennyfield, Wether Tor | place Wether Tor
- 60    24   30    3    0    1     1  Wether Tor | foe Grumbald; gear Gravedigger's Coif (rare head 14); gear Cutpurse's Sabatons (rare feet 14)
- 61    47   12    0    0    1     5  Wether Tor, The Sheepwalks, The Barge Graves | 
- 62    11   33    0   12    4     0  The Barge Graves | 
- 63    19   27    0   11    2     0  The Barge Graves | 
- 64    39   14    5    0    2     2  The Barge Graves | person Lucian Frye
- 65    35   18    3    0    2     0  The Barge Graves | level level 14; done The Man With the Tape
- 66    38   19    0    0    2     0  The Barge Graves | 
- 67    39   17    2    0    2     1  The Barge Graves, The Sheepwalks | gear Furnaceman's Handguards (rare hands 12)
- 68    48    4    8    0    1    25  The Sheepwalks, High Fold | 
- 69    55    0    3    0    0     2  High Fold | done Shepherd of the Tor; gear Brandished Hauberk (rare chest 13); gear Brandished Hauberk (rare chest 13)
- 70    31   21    0    0    1     0  Third Milestone | foe Drafted Ogre; foe Ganger; event died
- 71    26   32    0    0    3     0   | foe Stoker
- 72    32    6   10    0    1     0  Third Milestone, High Fold | event died; event cold_shears falls after 3:10; quest Two Wagons, Nailed
- 73    45    0   13    0    0    16  High Fold | done Shorn in January; gear Twice-Forged Hauberk (epic chest 15); gear Twice-Forged Hauberk (epic chest 15)
- 74    10    0   43    0    0     0  Third Milestone, Nether Staithe | done Forty Hundredweight; done Other People's Pennies; quest Where the River Was; quest Low Water
+   9 the server is up
+  30 in the world
+  55 # 001-00.00-level-9.jpg L9 100% at 193,35.2,-147 barrowfield near 11 | 
+  55      quests: Never a Penny Out See Corporal Vane 180 m
+  55      news: The Evening Service A bell, and nobody at the rope || The Barrowfield Discovered. +182 experience
+  60 # 002-00.00-area-barrowfield.jpg L9 100% at 193,35.2,-147 barrowfield near 20 | 
+  60      quests: Never a Penny Out See Corporal Vane 180 m
+  60      news: The Evening Service 0 of 9 He is calling Edric Marrin
+  66 # 003-00.00-new-work.jpg L9 100% at 193,35.2,-147 barrowfield near 20 | to Corporal Vane
+  66      quests: Never a Penny Out See Corporal Vane 180 m
+  66      news: The Evening Service 0 of 9 He is calling Edric Marrin
+  80 # 004-00.05-area-redsash.jpg L9 100% at 164,32.9,-140 redsash near 10 | to Corporal Vane
+  80      quests: Never a Penny Out See Corporal Vane 150 m
+  80      news: The Evening Service 0 of 9 He is calling Aldous
+ 108 # 005-00.23-area-northwatch.jpg L9 100% at 49,26.7,-121 northwatch near 12 | to Corporal Vane
+ 108      quests: Never a Penny Out See Corporal Vane 35 m
+ 108      prompt: F Talk to A Man in a Good Shirt
+ 122 # 006-00.28-talk.jpg L9 100% at 19,24.2,-101 northwatch near 14 | to Corporal Vane
+ 122      quests: Never a Penny Out See Corporal Vane You are here
+ 122      news: Northwatch Camp Safe ground
+ 122      window: Corporal Vane Northwatch Never a Penny Out There's a man in that camp called Dole who pays by the head, and writes a receipt. I want the receipts. Paymaster Dole slain The Paymaster's Camp, level 9 Better with a friend or at level 10 Receipts taken The Paymaster's Camp, level 9 Reward +795 experience 5 2 One of these, when it is done AcceptEnter
+ 155 # 007-00.53-on-the-way.jpg L9 100% at 144,32.8,-174 redsash near 6 | to Never a Penny Out
+ 155      quests: Never a Penny Out Paymaster Dole slain 85 m
+ 155      news: Redsash Hold Levels 8 to 9
+ 167 # 008-00.57-area-wagonroad.jpg L9 100% at 148,37.8,-204 wagonroad near 6 | at work on The Paymaster's Box
+ 167      quests: Never a Penny Out Paymaster Dole slain 50 m
+ 197 # 009-01.18-fight-dole.jpg L9 73% at 143,45.1,-260 wagonroad near 16 | fighting Paymaster Dole 1226/2048, my life 73%
+ 197      quests: Never a Penny Out Paymaster Dole slain 6 m
+ 197      news: The Paymaster's Camp Level 9
+ 197      CUT OFF: ec__name: Sweeping Blade; uf__title: Exact Change
+ 213 # 010-01.26-fight-dole.jpg L9 40% at 143,45.1,-260 wagonroad near 18 | fighting Paymaster Dole 542/2048, my life 40%
+ 213      quests: Never a Penny Out Paymaster Dole slain 7 m
+ 213      news: The Paymaster's Camp Level 9
+ 213      CUT OFF: uf__title: Exact Change
+ 252 # 011-01.57-on-the-way.jpg L9 100% at 140,35.3,-192 redsash near 11 | to Foreman Dunn
+ 252      quests: Never a Penny Out Go and see Foreman Dunn 400 m
+ 252      news: Redsash Hold Levels 8 to 9 Deserters in an old border fort, wearing what they took from the dead.
+ 291 # 012-02.27-on-the-way.jpg L9 100% at 9,20.8,-77 northwatch near 15 | to Foreman Dunn
+ 291      quests: Never a Penny Out Go and see Foreman Dunn 230 m
+ 291      news: Northwatch Camp Safe ground What's left of the town watch holds the road here.
+ 302 # 013-02.28-area-crossways.jpg L9 100% at 6,19.7,-72 crossways near 13 | to Foreman Dunn
+ 302      quests: Never a Penny Out Go and see Foreman Dunn 220 m
+ 322 # 014-02.38-area-tithepost.jpg L9 100% at -43,19.4,-47 tithepost near 6 | to Foreman Dunn
+ 322      quests: Never a Penny Out Go and see Foreman Dunn 170 m
+ 361 # 015-03.08-on-the-way.jpg L9 78% at -122,15.4,36  near 8 | fighting Burrowkin Digger 227/344, my life 78%
+ 361      quests: Never a Penny Out Go and see Foreman Dunn 60 m
+ 374 # 016-03.10-area-candlepit.jpg L9 72% at -128,14.8,48 candlepit near 7 | to Foreman Dunn
+ 374      quests: Never a Penny Out Go and see Foreman Dunn 50 m
+ 374      news: Scrap Handguards +1 Power, −3 Armor, −7 Health || 12 || Out of range
+ 374      ON TOP OF EACH OTHER: chat "Everything learned up to r" x err "Out of range"; toast.toast--spoils "12" x err "Out of range"
+ 392 # 017-03.18-talk.jpg L9 100% at -174,16.8,58 candlepit near 7 | to Foreman Dunn
+ 392      quests: Never a Penny Out Go and see Foreman Dunn You are here
+ 392      news: Candlepit Quarry Levels 6 to 7
+ 392      window: Foreman Dunn Candlepit Quarry Never a Penny Out "Quarrymen, nineteen, sound. Delivered to Hollowdown, at four silver." Reward +795 experience 5 2 Choose one 1 2 3 On you Charburner's Cuirass +2 Power, +7 Armor, +7 Health Hand it in and put it onEnter Hand it in
+ 398 # 018-03.19-talk.jpg L9 98% at -174,16.8,58 candlepit near 7 | to Foreman Dunn
+ 398      quests: Never a Penny Out Go and see Foreman Dunn You are here
+ 398      news: Candlepit Quarry Levels 6 to 7
+ 398      window: Foreman Dunn Candlepit Quarry Nineteen Kitchens The same nineteen kitchens, again. In Hollowdown there's a woman by the milestone who writes down whatever comes by. Take her the list. Take the list to the milestone in Hollowdown Third Milestone, safe ground Reward +440 experience 2 79 One of these, when it is done 4 3 AcceptEnter
+ 405 # 019-03.19-new-work.jpg L9 100% at -174,16.8,58 candlepit near 7 | to Carter Bram
+ 405      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 470 m
+ 405      prompt: F Talk to Foreman Dunn
+ 405      news: Candlepit Quarry Levels 6 to 7
+ 436 # 020-03.39-area-larkwell.jpg L9 100% at -58,7.5,118 larkwell near 14 | to Carter Bram
+ 436      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 350 m
+ 436      news: Toll Stand still, or walk on
+ 477 # 021-04.09-on-the-way.jpg L9 100% at 139,6.4,106  near 9 | to Carter Bram
+ 477      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 160 m
+ 491 # 022-04.14-area-stillmere.jpg L9 100% at 167,6.0,110 stillmere near 14 | to Carter Bram
+ 491      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 130 m
+ 512 # 023-04.25-area-dawnroad.jpg L9 100% at 236,11.1,137 dawnroad near 9 | to Carter Bram
+ 512      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 55 m
+ 528 # 024-04.33-talk.jpg L9 100% at 290,15.6,143 dawnroad near 5 | to Carter Bram
+ 528      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+ 528      news: The Dawnhold Road Safe ground
+ 528      window: Carter Bram The Dawnhold Coach Dawnhold and back, twice a week, if the road's still there. I don't take the horses past the third milestone after dark. 1 Take me down the Dawnhold Road Out of the vale, into Hollowdown 2 Drop me at the Drowned Abbey A shortcut for trying things out. Only on servers that take commands
+ 549 # 025-04.36-arrival.jpg L9 100% at -3253,39.8,1449 hollowdown:milestone near 10 | to Carter Bram
+ 549      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+ 549      prompt: F Talk to Ilse Garrod
+ 549      news: The Fourth One They have the fourth milestone. Stop the cart || The Aldermark
+ 555 # 026-04.36-area-hollowdown_milestone.jpg L9 100% at -3253,39.8,1449 hollowdown:milestone near 10 | to Carter Bram
+ 555      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+ 555      prompt: F Talk to Ilse Garrod
+ 555      news: The Fourth One They have the fourth milestone. Stop the cart
+ 567 # 027-04.36-talk.jpg L9 100% at -3253,39.8,1450 hollowdown:milestone near 10 | to Ilse Garrod
+ 567      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+ 567      news: The Fourth One They have the fourth milestone. Stop the cart
+ 567      window: Ilse Garrod Keeper of the Milestone Nineteen Kitchens "Two wagons, nailed. Singing." I thought that it was drink. Reward +440 experience 2 79 Choose one 1 2 3 4 3 On you Redhanded Cloak +1 Armor, +5 Health, +1 Critical Hand it in and put it onEnter Hand it in BackEsc
+ 574 # 028-04.36-talk.jpg L9 99% at -3253,39.8,1450 hollowdown:milestone near 10 | to Ilse Garrod
+ 574      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+ 574      news: The Fourth One They have the fourth milestone. Stop the cart
+ 574      window: Ilse Garrod Keeper of the Milestone The Fourth One Was Stolen There used to be a fourth milestone. Somebody stole it, which tells you what kind of a country this is. Ask for Maud Tansley, in Wethercross. She'll want to know how many sheep you saw. Speak with Maud Tansley Wethercross, safe ground Reward +410 experience 80 AcceptEnter
+ 581 # 029-04.36-new-work.jpg L9 100% at -3253,39.8,1450 hollowdown:milestone near 12 | to Maud Tansley
+ 581      quests: The Fourth One Was Stolen Speak with Maud Tansley 740 m
+ 581      prompt: F Talk to Ilse Garrod
+ 581      news: The Fourth One They have the fourth milestone. Stop the cart
+ 604 # 030-04.49-area-hollowdown_long_hedges.jpg L9 100% at -3166,41.4,1452 hollowdown:long_hedges near 8 | to Maud Tansley
+ 604      quests: The Fourth One Was Stolen Speak with Maud Tansley 650 m
+ 604      news: The Fourth One They are putting up the toll
+ 645 # 031-05.19-on-the-way.jpg L9 100% at -2974,53.0,1452 hollowdown:long_hedges near 8 | to Maud Tansley
+ 645      quests: The Fourth One Was Stolen Speak with Maud Tansley 460 m
+ 645      news: The Long Hedges Levels 8 to 9
+ 686 # 032-05.49-on-the-way.jpg L9 65% at -2872,52.8,1444 hollowdown:long_hedges near 9 | to Maud Tansley
+ 686      quests: The Fourth One Was Stolen Speak with Maud Tansley 360 m
+ 686      news: The Long Hedges Levels 8 to 9 || 20 Toll Token
+ 704 # 033-05.57-fight-hollowdown_tollman.jpg L9 83% at -2846,49.6,1438 hollowdown:long_hedges near 11 | fighting Tollman 234/482, my life 87%
+ 704      quests: The Fourth One Was Stolen Speak with Maud Tansley 330 m
+ 704      news: The Long Hedges Levels 8 to 9
+ 745 # 034-06.28-on-the-way.jpg L9 72% at -2810,45.4,1441 hollowdown:long_hedges near 4 | fighting Tollman 11/482, my life 76%
+ 745      quests: The Fourth One Was Stolen Speak with Maud Tansley 300 m
+ 745      prompt: F Loot Tollman
+ 745      news: The Long Hedges Levels 8 to 9
+ 752 # 035-06.28-loot.jpg L9 81% at -2810,45.4,1441 hollowdown:long_hedges near 4 | looting
+ 752      quests: The Fourth One Was Stolen Speak with Maud Tansley 300 m
+ 752      prompt: F Loot Tollman
+ 752      news: The Long Hedges Levels 8 to 9
+ 752      window: Loot 22 Copper Brazier Stone −3 Health Wear
+ 774 # 036-06.39-fight-hollowdown_hedge_boar.jpg L9 100% at -2744,41.3,1443 hollowdown:long_hedges near 5 | fighting Hedge Boar 288/499, my life 100%
+ 774      quests: The Fourth One Was Stolen Speak with Maud Tansley 230 m
+ 774      news: The Long Hedges Levels 8 to 9 || Out of range
+ 774      ON TOP OF EACH OTHER: chat "God mode off. God mode on." x err "Out of range"
+ 806 # 037-07.00-area-hollowdown_wethercross.jpg L9 100% at -2625,34.7,1472 hollowdown:wethercross near 5 | to Maud Tansley
+ 806      quests: The Fourth One Was Stolen Speak with Maud Tansley 110 m
+ 838 # 038-07.17-talk.jpg L9 100% at -2515,36.3,1486 hollowdown:wethercross near 22 | to Maud Tansley
+ 838      quests: The Fourth One Was Stolen Speak with Maud Tansley You are here
+ 838      news: Wethercross Safe ground
+ 838      window: Maud Tansley Bailiff of Hollowdown The Fourth One Was Stolen None. No, that's all right. The last three said "a few", and looked at the floor. You came past the hedges with your purse still on. I can use somebody like that. Reward +410 experience 80 I came as askedEnter
+ 848 # 039-07.17-talk.jpg L9 100% at -2515,36.3,1486 hollowdown:wethercross near 24 | to Maud Tansley
+ 848      quests: The Fourth One Was Stolen Speak with Maud Tansley You are here
+ 848      news: Wethercross Safe ground
+ 848      window: Maud Tansley Bailiff of Hollowdown Up to High Fold Gaffer Noakes has counted sheep at High Fold for fifty years. This summer the number he sent me was a word. It means "some". Go up and see him. Take him this tobacco. Speak with Gaffer Noakes High Fold, safe ground Reward +410 experience 80 AcceptEnter
+ 858 # 040-07.18-new-work.jpg L9 100% at -2515,36.3,1486 hollowdown:wethercross near 27 | to Gaffer Noakes
+ 858      quests: Up to High Fold Speak with Gaffer Noakes 780 m
+ 858      prompt: F Talk to Maud Tansley
+ 858      news: Wethercross Safe ground
+ 884 # 041-07.30-on-the-way.jpg L9 100% at -2594,35.4,1473 hollowdown:wethercross near 6 | to Gaffer Noakes
+ 884      quests: Up to High Fold Speak with Gaffer Noakes 720 m
+ 884      news: Wethercross Safe ground
+ 925 # 042-08.00-on-the-way.jpg L9 100% at -2747,24.5,1588 hollowdown:long_hedges near 7 | to Gaffer Noakes
+ 925      quests: Up to High Fold Speak with Gaffer Noakes 530 m
+ 925      news: The Long Hedges Levels 8 to 9
+ 965 # 043-08.30-on-the-way.jpg L9 69% at -2868,31.8,1677 hollowdown:long_hedges near 8 | fighting Tollman 111/539, my life 69%
+ 965      quests: Up to High Fold Speak with Gaffer Noakes 390 m
+ 965      news: The Long Hedges Levels 8 to 9
+ 971      in the way: -2867.3,1677.0 towards -2868,1679
+1001 # 044-08.56-fight-hollowdown_toll_archer.jpg L9 67% at -2932,25.3,1701 hollowdown:long_hedges near 5 | fighting Toll Archer 246/485, my life 67%
+1001      quests: Up to High Fold Speak with Gaffer Noakes 320 m
+1001      news: The Long Hedges Levels 8 to 9
+1042 # 045-09.26-on-the-way.jpg L9 100% at -3024,25.9,1716 hollowdown:long_hedges near 6 | to Gaffer Noakes
+1042      quests: Up to High Fold Speak with Gaffer Noakes 230 m
+1042      news: The Long Hedges Levels 8 to 9
+1077 # 046-09.50-area-hollowdown_high_fold.jpg L9 98% at -3142,37.3,1727 hollowdown:high_fold near 1 | to Gaffer Noakes
+1077      quests: Up to High Fold Speak with Gaffer Noakes 110 m
+1090      in the way: -3173.0,1727.1 towards -3251,1757
+1092      in the way: -3175.4,1726.6 towards -3251,1757
+1111 # 047-10.13-talk.jpg L9 100% at -3249,42.3,1758 hollowdown:high_fold near 15 | to Gaffer Noakes
+1111      quests: Up to High Fold Speak with Gaffer Noakes You are here
+1111      news: High Fold Safe ground
+1111      window: Gaffer Noakes Shepherd Up to High Fold From Maud? She'll be wanting a number. I'll give her one when there's one to give. That's Rosamund's chair, but she's out whistling. There's nothing left to come, but she does it. Reward +410 experience 80 I came as askedEnter
+1122 # 048-10.13-talk.jpg L9 100% at -3249,42.3,1758 hollowdown:high_fold near 15 | to Gaffer Noakes
+1122      quests: Up to High Fold Speak with Gaffer Noakes You are here
+1122      news: High Fold Safe ground
+1122      window: Gaffer Noakes Shepherd Yan. Tan. Then I stop. There's no use learning the long words again till I need them. 1 Nine Hundred Short 2 Yan, Tan, Tethera
+1131 # 049-10.13-talk.jpg L9 100% at -3249,42.3,1758 hollowdown:high_fold near 13 | to Gaffer Noakes
+1131      quests: Nine Hundred Short See Gaffer Noakes You are here
+1131      news: High Fold Safe ground
+1131      window: Gaffer Noakes Shepherd Nine Hundred Short There's a post at every fold. One notch in, one notch out. Maud's nine hundred short, and she wants them read. Six of them, for her. She'd have sent her clerk. She did send her clerk. Tally posts read The Sheepwalks, levels 8 to 10 6 Reward +1030 experience 1 99 One of these, when it is done AcceptEnter BackEsc
+1140 # 050-10.13-talk.jpg L9 100% at -3249,42.3,1758 hollowdown:high_fold near 16 | to Gaffer Noakes
+1140      quests: Nine Hundred Short See Gaffer Noakes You are here
+1140      news: High Fold Safe ground
+1140      window: Gaffer Noakes Shepherd Yan, Tan, Tethera A lost sheep stands on the last bit of grass she understood, and waits for it to make sense again. Get in front, talk quietly, and turn her head for home. Eight would do me. Ewes turned home The Sheepwalks, levels 8 to 10 8 Reward +1145 experience 2 38 One of these, when it is done AcceptEnter BackEsc
+1150 # 051-10.13-new-work.jpg L9 100% at -3249,42.3,1758 hollowdown:high_fold near 15 | to Nine Hundred Short
+1150      quests: Nine Hundred Short Tally posts read 0/6 260 m
+1150      news: High Fold Safe ground
+1161 # 052-10.13-new-work.jpg L9 100% at -3249,42.3,1758 hollowdown:high_fold near 13 | to Yan, Tan, Tethera
+1161      quests: Nine Hundred Short 0/6 260 m || Yan, Tan, Tethera Ewes turned home 0/8 200 m
+1161      prompt: F Talk to Gaffer Noakes
+1161      news: High Fold Safe ground
+1181 # 053-10.20-on-the-way.jpg L9 100% at -3237,42.3,1793 hollowdown:high_fold near 23 | to Yan, Tan, Tethera
+1181      quests: Nine Hundred Short 0/6 220 m || Yan, Tan, Tethera Ewes turned home 0/8 160 m
+1181      prompt: F Open your storehouse
+1181      news: High Fold: this stone knows you now.
+1202      in the way: -3213.1,1879.4 towards -3199,1951
+1215 # 054-10.42-area-hollowdown_sheepwalks.jpg L9 100% at -3199,49.3,1909 hollowdown:sheepwalks near 3 | at work on Stray Ewe
+1215      quests: Nine Hundred Short 0/6 100 m || Yan, Tan, Tethera Ewes turned home 0/8 45 m
+1255 # 055-11.12-on-the-way.jpg L9 72% at -3249,54.9,2027 hollowdown:sheepwalks near 8 | fighting Down Wolf 334/513, my life 77%
+1255      quests: Nine Hundred Short 0/6 60 m || Yan, Tan, Tethera Ewes turned home 2/8 13 m
+1255      news: The Sheepwalks Levels 8 to 10
+1273 # 056-11.20-fight-hollowdown_down_wolf.jpg L9 38% at -3249,54.9,2027 hollowdown:sheepwalks near 7 | fighting Down Wolf 147/513, my life 38%
+1273      quests: Nine Hundred Short 0/6 60 m || Yan, Tan, Tethera Ewes turned home 2/8 13 m
+1273      prompt: F Loot Down Wolf
+1273      news: The Sheepwalks Levels 8 to 10
+1286 # 057-11.21-loot.jpg L9 66% at -3249,54.9,2027 hollowdown:sheepwalks near 5 | looting
+1286      quests: Nine Hundred Short 0/6 60 m || Yan, Tan, Tethera Ewes turned home 2/8 13 m
+1286      news: The Sheepwalks Levels 8 to 10
+1286      window: Loot Ragged Pelt Copper Pendant of the Anvil +3 Health, −1 Critical, −1 Haste Wear
+1290 the end {"played":681933.3333333276,"deaths":0,"level":9,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:spinners","tale:birds","tale:north","tale:sashes","tale:signal","tale:barrows","tale:orders","tale:grole","tale:stolen","tale:deserter","tale:eggs","tale:levy","tale:rusk","tale:moonpetal","tale:silkmother","tale:tallowick","tale:wicks","tale:crossed_out","tale:roll","tale:code","tale:short","tale:receipts","tale:nineteen","tale:hollowdown:arrivals","tale:hollowdown:to_the_fold"],"log":["tale:hollowdown:headcount active 0","tale:hollowdown:yan_tan active 2"]}
