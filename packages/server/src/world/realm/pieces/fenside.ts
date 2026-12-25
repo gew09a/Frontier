@@ -42,7 +42,7 @@ const CHAIR: Piece = meeting({
 
 /** The Dry Land Company sells by the acre. */
 const ACRE: Piece = meeting({
-  id: 'acre', title: 'It Has an Aspect', body: 'folk_reeve', name: 'A Gentleman With a Mallet', comes: 'A gentleman with a mallet and a bundle of stakes is coming towards you, lifting his feet very high',
+  id: 'acre', title: 'It Has an Aspect', body: 'folk_peddler', name: 'A Gentleman With a Mallet', comes: 'A gentleman with a mallet and a bundle of stakes is coming towards you, lifting his feet very high',
   opens: [['Mind the wall, please. You\'re in the parlour.', 3000], ['Eleven acres. Sold on Monday, to a gentleman in Dawnhold. He has seen a drawing.', 4200], ['The sea comes as far as the pantry. We put that it has an aspect.', 3800]],
   goes: 'Through the WALL! Well! One can have that moved!', left: 'He has moved the wall.',
   stands: 'He is looking at you as if you were furniture',
@@ -106,7 +106,7 @@ const FACE: Piece = meeting({
 
 /** What comes is dried, and dusted, and put on a shelf. Now and then nobody has asked for it. */
 const NEARLY: Piece = meeting({
-  id: 'nearly', title: 'Nearly', body: 'folk_fisher', name: 'A Man Who Has Been Kept', comes: 'A man without shoes is coming towards you. He is very clean', meant: (p) => here(p) && p.level >= 14,
+  id: 'nearly', title: 'Nearly', body: 'folk_fisher', name: 'A Man Who Has Been Kept', comes: 'A man is coming towards you, one step at a time. He has been dusted', meant: (p) => here(p) && p.level >= 14,
   opens: [['What day is it? No, that\'s no good. What YEAR?', 3400], ['I only fell in. She dried me, and I had a place on a shelf, between two clocks.', 4200], ['Neither of them went. It was ever so quiet.', 3200]],
   goes: 'As late as THAT? Then she\'ll have eaten without me!', left: 'He is counting it out on his fingers.',
   stands: 'He is showing you his label',
