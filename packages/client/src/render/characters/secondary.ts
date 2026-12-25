@@ -16,6 +16,8 @@ export interface SecondaryInput {
   fwd: number; side: number; vy: number; yaw: number;
   /** 0 alive … 1 dead: cloth falls limp and floats sink. */
   dead: number;
+  /** 0 upright … 1 stretched out in the water: skirts close round the legs, or one would look up into them from behind. */
+  lying?: number;
   cast: number;
   /** Per extra joint, by slot: 0 = nothing hangs from it, leave it alone. */
   used: Uint8Array | null;
@@ -87,6 +89,7 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
         else if (dr.face === 'B') tx = Math.max(0, -rz, -lz) * dr.amount + i.fwd * 0.018 + flap + (i.seated ? 0.3 : 0);
         else if (dr.face === 'R') { tz = Math.min(0, rx) * wide - Math.abs(flap); tx = -(rz) * fore; }
         else { tz = Math.max(0, lx) * wide + Math.abs(flap); tx = -(lz) * fore; }
+        const k = i.lying ?? 0; if (k > 0) { const shut = 0.2 * k, stay = 1 - 0.75 * k; tx *= stay; tz *= stay; if (dr.face === 'F') tx += shut; else if (dr.face === 'B') tx -= shut; else tz += dr.face === 'R' ? shut : -shut; }
         const s = 1 - Math.exp(-dt * 26);
         a[o] = a[o]! + (tx - a[o]!) * s; a[o + 2] = a[o + 2]! + (tz - a[o + 2]!) * s;
         b.quaternion.setFromEuler(E.set(a[o]!, 0, a[o + 2]!));
