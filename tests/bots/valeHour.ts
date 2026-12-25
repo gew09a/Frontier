@@ -138,7 +138,7 @@ const words = (t: string): number => t.split(/\s+/).length;
 export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: string) => void = () => {}, land: Country = VALE, atTheEnd?: (o: Saved) => void): Hour {
   const a: Arena = createArena(land.zone, seed, { start: land.start }), s: SimPlayer = a.join(classId, land.from?.x, land.from?.z), { p } = s, zone = a.zone, ways = new Ways(zone.collision, land);
   // Getting ready sends one off to one's country; from there to the person with whom it begins.
-  if (land.level > 1) { makeReady(a.world, p, land.level); a.run(5000); }
+  if (land.level > 1) { makeReady(a.world, p, land.level); /* That takes him to the country's town first. Nobody there has seen him, and he has not seen it. */ if (land.as) p.level = 1; a.run(5000); if (land.from) p.ways = []; }
   if (land.done) p.tales = { active: [], done: [...land.done] };
   if (land.as) { const o = land.as; setLevel(zone, p, o.level); Object.assign(p, { tales: o.tales, inv: o.inv, skills: o.skills, finds: o.finds }); p.self.xp = o.xp; refreshBuild(p); recalcStats(p); }
   if (land.from) { teleportPlayer(zone, p, land.from.x, land.from.z); a.run(3000); }
