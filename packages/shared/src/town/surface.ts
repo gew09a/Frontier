@@ -1,4 +1,4 @@
-import { Grid, offPiece, seenFrom, toRim, type Pt } from './shape.ts';
+import { hypot, Grid, offPiece, seenFrom, toRim, type Pt } from './shape.ts';
 import { halfAt } from './streets.ts';
 import type { Patch, Path, Street, Town, TownStage } from './types.ts';
 
@@ -65,4 +65,4 @@ export function surfaceOf(t: Pick<Town, 'streets' | 'market' | 'paths' | 'strips
   };
 }
 /** Metres to the edge of a patch, negative inside. */
-export function toPatch(p: Patch, x: number, z: number): number { const [u, v] = seenFrom(p, { x, z }), a = Math.abs(u) - p.hx, b = Math.abs(v) - p.hz; return a > 0 && b > 0 ? Math.hypot(a, b) : Math.max(a, b); }
+export function toPatch(p: Patch, x: number, z: number): number { const [u, v] = seenFrom(p, { x, z }), a = Math.abs(u) - p.hx, b = Math.abs(v) - p.hz; return a > 0 && b > 0 ? hypot(a, b) : Math.max(a, b); }

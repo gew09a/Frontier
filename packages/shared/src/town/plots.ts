@@ -1,6 +1,6 @@
 import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import type { Rng } from '../rng.ts';
-import { Grid, Line, clash, evenly, far, from, mix, toRim, type Pt, type Quad } from './shape.ts';
+import { Grid, Line, clash, deepIn, evenly, far, from, mix, toRim, type Pt, type Quad } from './shape.ts';
 import { REACH, halfAt, type Net, type Ways } from './streets.ts';
 import type { Address, Plot, Steps, Street, TownInput, TownStage, Use } from './types.ts';
 
@@ -83,11 +83,12 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
   /** `set`: so far behind the edge of the street, because that bends and a front does not. */
   const quadAt = (s: Side, a: number, b: number, deep: number, set = 0): Quad => { const [l, r] = s.turn === 1 ? [a, b] : [b, a]; return [spot(s, l, set), spot(s, r, set), spot(s, r, deep), spot(s, l, deep)]; };
   /** How far one would have to go into the market place; nobody asks who is not near it. */
-  const reachM = market ? Math.max(...market.rim.map((c) => far(c, market))) + 1 : 0, inMarket = (p: Pt): boolean => market !== null && (p.x - market.x) ** 2 + (p.z - market.z) ** 2 < reachM * reachM && toRim(market.rim, p) < -0.12;
-  const clear = (s: Side, q: Quad): boolean => {
+  const reachM = market ? Math.max(...market.rim.map((c) => far(c, market))) + 1 : 0, inMarket = (p: Pt): boolean => market !== null && (p.x - market.x) ** 2 + (p.z - market.z) ** 2 < reachM * reachM && deepIn(market.rim, p, 0.12);
+  /** `sides`: along both sides somebody has looked already. */
+  const clear = (s: Side, q: Quad, sides = false): boolean => {
     const n = Math.max(2, Math.ceil(far(q[0], q[1]) / 3)), m = Math.max(2, Math.ceil(far(q[1], q[2]) / 3)), [a, b, c0, d] = q, p = { x: 0, z: 0 };
     // The far edge first: that is where most of them fail.
-    for (let k = m; k >= 0; k--) for (let i = 0; i <= n; i++) {
+    for (let k = m; k >= 0; k--) for (let i = sides ? 1 : 0; i <= (sides ? n - 1 : n); i++) {
       const u = i / n, v = k / m, w00 = (1 - u) * (1 - v), w10 = u * (1 - v), w11 = u * v, w01 = (1 - u) * v; p.x = a.x * w00 + b.x * w10 + c0.x * w11 + d.x * w01; p.z = a.z * w00 + b.z * w10 + c0.z * w11 + d.z * w01;
       if (net.edge(p) < -0.12 || inMarket(p) || land.wet(p.x, p.z) || land.taken?.(p.x, p.z)) return false;
     }
@@ -97,6 +98,8 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
     let lo = Infinity, hi = -Infinity; for (const p of q) { const h = land.height(p.x, p.z); lo = Math.min(lo, h); hi = Math.max(hi, h); }
     return hi - lo < (o.most <= 4 ? 8 : 6.5);
   };
+  /** Something on the way from the front of a slab to its back, where `clear` would look too. */
+  const blocked = (a: Pt, b: Pt): boolean => { const m = Math.max(2, Math.ceil(far(a, b) / 3)); for (let k = m; k >= 0; k--) { const v = k / m, p = { x: a.x * (1 - v) + b.x * v, z: a.z * (1 - v) + b.z * v }; if (net.edge(p) < -0.12 || inMarket(p) || land.wet(p.x, p.z) || land.taken?.(p.x, p.z)) return true; } return false; };
   /** The same for a plot that is there already and wants to be larger. */
   const alone = (p: Plot, q: Quad): boolean => {
     for (let i = 0; i < 4; i++) for (const t of [0, 0.34, 0.67]) { const o = mix(q[i]!, q[(i + 1) % 4]!, t); if (net.edge(o) < -0.12 || land.wet(o.x, o.z) || land.taken?.(o.x, o.z) || inMarket(o)) return false; for (const u of grid.at(o.x, o.z)) if (u !== p && clash(u.quad, q, -0.14)) return false; }
@@ -124,7 +127,11 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
   };
   const stretches = (s: Side): void => { s.free = []; let begin = -1; for (let i = 0; i <= s.ok.length; i++) { const ok = i < s.ok.length && s.ok[i]!; if (ok && begin < 0) begin = i; if (!ok && begin >= 0) { if (i - begin > NARROW) s.free.push([begin, i]); begin = -1; } } };
   /** Where along a side anything could stand at all. */
-  const survey = (s: Side): void => { s.slab = Array.from({ length: Math.floor(s.line.length) }, (_, i) => quadAt(s, i, i + 1, SHALLOW)); s.ok = s.slab.map((q) => clear(s, q)); stretches(s); };
+  const survey = (s: Side): void => { s.slab = Array.from({ length: Math.floor(s.line.length) }, (_, i) => quadAt(s, i, i + 1, SHALLOW)); let last: Pt | null = null, bad = false; s.ok = s.slab.map((q) => {
+    // One metre beside the next: where the last one ended this one begins, and what is wrong there has been found already.
+    const [a, d, e, f] = s.turn === 1 ? [q[0], q[3], q[1], q[2]] : [q[1], q[2], q[0], q[3]], begun = last !== null && last.x === a.x && last.z === a.z ? bad : blocked(a, d);
+    last = e; bad = blocked(e, f); return !begun && !bad && clear(s, q, true);
+  }); stretches(s); };
   for (const s of sides) { survey(s); yield; }
   // Along the road out of town there are fields, not fronts.
   for (const s of sides) if (s.street?.kind === 'main') { s.ok = s.ok.map((v, i) => v && far(spot(s, i + 0.5, 0), o) < REACH[o.most]! + 9); stretches(s); }

@@ -1,3 +1,4 @@
+import { hypot } from '../town/shape.ts';
 import { FOOTPRINTS, type Structure, type StructureKind } from '../frontier/layout.ts';
 import type { Rng } from '../rng.ts';
 import { beside, beyondBox, sizeOf, type Box, type Street } from './boxes.ts';
@@ -24,7 +25,7 @@ const GATES: Readonly<Record<Kind, StructureKind | null>> = { palisade: 'palisad
 const TOWERS: Readonly<Record<Kind, { kind: StructureKind; apart: number } | null>> = { palisade: { kind: 'watchtower', apart: 30 }, stone_wall: { kind: 'round_tower', apart: 24 }, fence: null, hedge: null };
 
 const cross = (a: Spot, b: Spot, p: Spot): number => (b.x - a.x) * (p.z - a.z) - (b.z - a.z) * (p.x - a.x);
-const far = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.z - b.z);
+const far = (a: Spot, b: Spot): number => hypot(a.x - b.x, a.z - b.z);
 const mod = (i: number, n: number): number => ((i % n) + n) % n;
 
 /** Does somebody stand inside these corners? */
@@ -49,11 +50,12 @@ export function enclose(kind: Kind, middle: Spot, boxes: readonly Box[], streets
   for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; points.push({ x: middle.x + Math.sin(a) * (open + 5), z: middle.z + Math.cos(a) * (open + 5) }); }
   for (const s of inner) for (let i = 0; i < s.points.length; i += 3) for (const d of [-1, 1]) points.push({ x: s.points[i]!.x + (s.half + 3) * d, z: s.points[i]!.z }, { x: s.points[i]!.x, z: s.points[i]!.z + (s.half + 3) * d });
   const trodden = outer.flatMap((s) => s.points);
+  const wide = boxes.map((o) => ({ o, r: hypot(o.hx, o.hz) }));
   /** May a wall run here? Not through a house, not through a yard, not over the square. */
   const clear = (a: Spot, b: Spot, room = 1.7): boolean => {
     for (let i = 0, n = Math.ceil(far(a, b)); i <= n; i++) {
       const x = a.x + ((b.x - a.x) * i) / n, z = a.z + ((b.z - a.z) * i) / n;
-      if (Math.hypot(x - middle.x, z - middle.z) < open + 3 || boxes.some((o) => beyondBox(o, x, z) < room)) return false;
+      if (hypot(x - middle.x, z - middle.z) < open + 3 || wide.some(({ o, r }) => (o.x - x) ** 2 + (o.z - z) ** 2 < (r + room + 0.01) ** 2 && beyondBox(o, x, z) < room)) return false;
     }
     return true;
   };
@@ -86,7 +88,7 @@ export function enclose(kind: Kind, middle: Spot, boxes: readonly Box[], streets
 
   // ── Out to better ground ──
   for (let i = 0; i < line.length; i++) {
-    const n = line.length, v = line[i]!, a = line[mod(i - 1, n)]!, b = line[(i + 1) % n]!, la = far(a, v), lb = far(v, b), ox = (v.x - a.x) / la - (b.x - v.x) / lb, oz = (v.z - a.z) / la - (b.z - v.z) / lb, l = Math.hypot(ox, oz);
+    const n = line.length, v = line[i]!, a = line[mod(i - 1, n)]!, b = line[(i + 1) % n]!, la = far(a, v), lb = far(v, b), ox = (v.x - a.x) / la - (b.x - v.x) / lb, oz = (v.z - a.z) / la - (b.z - v.z) / lb, l = hypot(ox, oz);
     if (l < 0.25 || cross(a, v, b) <= 0) continue;
     let best = v, worst = Infinity;
     for (let k = 0; k <= 6; k += 1.5) {
@@ -110,7 +112,7 @@ export function enclose(kind: Kind, middle: Spot, boxes: readonly Box[], streets
       const w = far(p, q) || 1, turn = -(q.z - p.z) * ux + (q.x - p.x) * uz > 0 ? 1 : -1;
       let tx = (-(q.z - p.z) / w) * turn, tz = ((q.x - p.x) / w) * turn;
       // A street that leaves at a slant: half way between the two, or the wall would have to fold.
-      if (tx * ux + tz * uz < 0.8) { tx += ux; tz += uz; const m = Math.hypot(tx, tz); tx /= m; tz /= m; }
+      if (tx * ux + tz * uz < 0.8) { tx += ux; tz += uz; const m = hypot(tx, tz); tx /= m; tz /= m; }
       const from: Corner = { x: c.x - tx * half, z: c.z - tz * half, gate: true }, to: Corner = { x: c.x + tx * half, z: c.z + tz * half };
       line.splice(i + 1, 0, from, to);
       gates.push({ ...c, yaw: Math.atan2(tz, -tx) });

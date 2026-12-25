@@ -1,3 +1,4 @@
+import { hypot } from '../town/shape.ts';
 import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import type { Spot } from './ground.ts';
 
@@ -13,7 +14,7 @@ export const sizeOf = (kind: StructureKind, s = 1): { hx: number; hz: number } =
 
 /** Do two turned boxes come closer than `gap`? Separating axes, the way it has always been done. */
 export function touch(a: Box, b: Box, gap: number): boolean {
-  const dx = b.x - a.x, dz = b.z - a.z, far = Math.hypot(a.hx, a.hz) + Math.hypot(b.hx, b.hz) + gap;
+  const dx = b.x - a.x, dz = b.z - a.z, far = hypot(a.hx, a.hz) + hypot(b.hx, b.hz) + gap;
   if (dx * dx + dz * dz > far * far) return false;
   for (const [p, q] of [[a, b], [b, a]] as const) {
     const c = Math.cos(p.yaw), s = Math.sin(p.yaw), t = q.yaw - p.yaw, ct = Math.abs(Math.cos(t)), st = Math.abs(Math.sin(t));
@@ -24,7 +25,7 @@ export function touch(a: Box, b: Box, gap: number): boolean {
 /** Metres from a point to a box, 0 inside. */
 export function beyondBox(b: Box, x: number, z: number): number {
   const c = Math.cos(b.yaw), s = Math.sin(b.yaw), dx = x - b.x, dz = z - b.z;
-  return Math.hypot(Math.max(0, Math.abs(dx * c - dz * s) - b.hx), Math.max(0, Math.abs(dx * s + dz * c) - b.hz));
+  return hypot(Math.max(0, Math.abs(dx * c - dz * s) - b.hx), Math.max(0, Math.abs(dx * s + dz * c) - b.hz));
 }
 /** A point given in the box's own terms: `right` of its middle, `before` its middle. */
 export const beside = (b: Box, right: number, before: number): Spot => ({ x: b.x + Math.cos(b.yaw) * right + Math.sin(b.yaw) * before, z: b.z - Math.sin(b.yaw) * right + Math.cos(b.yaw) * before });
@@ -39,7 +40,7 @@ export function outOf(list: readonly { kind: StructureKind; x: number; z: number
       const f = FOOTPRINTS[o.kind];
       if (f.k !== 'box' && f.k !== 'circle') continue;
       const dx = x - o.x, dz = z - o.z;
-      if (f.k === 'circle') { const d = Math.hypot(dx, dz), want = f.r * o.s + r; if (d < want) { const k = d < 0.05 ? 0 : want / d; x = o.x + (k ? dx * k : want); z = o.z + (k ? dz * k : 0); hit = true; } continue; }
+      if (f.k === 'circle') { const d = hypot(dx, dz), want = f.r * o.s + r; if (d < want) { const k = d < 0.05 ? 0 : want / d; x = o.x + (k ? dx * k : want); z = o.z + (k ? dz * k : 0); hit = true; } continue; }
       const c = Math.cos(o.yaw), n = Math.sin(o.yaw), right = dx * c - dz * n, before = dx * n + dz * c, hx = f.hx * o.s + r, hz = f.hz + r;
       if (Math.abs(right) >= hx || Math.abs(before) >= hz) continue;
       const side = hx - Math.abs(right) < hz - Math.abs(before), a = side ? (right < 0 ? -hx : hx) : right, b = side ? before : before < 0 ? -hz : hz;
