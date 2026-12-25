@@ -1,17 +1,87 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/edges.test.ts (6 tests) 37047ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17826ms
-     ✓ ranger at 0 ms round trip 14301ms
-     ✓ mage at 120 ms round trip 19546ms
-     ✓ ranger at 120 ms round trip 15182ms
-     ✓ mage at 200 ms round trip 20611ms
-     ✓ ranger at 200 ms round trip 15523ms
+ ✓ packages/server/test/vale.test.ts (28 tests) 12407ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 11519ms
+ ✓ packages/shared/test/items.test.ts (36 tests) 3192ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 976ms
+   ✓ what enemies drop (5)
+     ✓ every enemy names a table, and every table can be rolled for everybody 468ms
+   ✓ merchants (2)
+     ✓ sell each class what was made for it, plain things first, and never at a loss 473ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 594ms
+ ✓ packages/server/test/server.test.ts (15 tests) 49175ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 6235ms
+     ✓ serves static files without ever leaving the folder 441ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4486ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3453ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20469ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4790ms
+     ✓ shows other players running, jumping and stopping 1371ms
+     ✓ bounds a client that sends commands 10x too fast 4327ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 605ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 656ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 503ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 568ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 512ms
+ ✓ packages/client/test/quick-batch.test.ts (8 tests) 257ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 388ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 14ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 5669ms
+   ✓ the bestiary (106)
+     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 337ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 94ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 26643ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7341ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6176ms
+     ✓ a rush at the target lands where the server says (0 ms) 4014ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3278ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4534ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5440ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7433ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6359ms
+     ✓ a rush at the target lands where the server says (140 ms) 4036ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3266ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3975ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5659ms
+ ✓ packages/client/test/account.test.ts (15 tests) 33ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 17383ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 10245ms
+     ✓ whoever has to appear where a house stands appears in the street before it 5684ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 484ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 59450ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7353ms
+     ✓ see garrisons only where a hold stands on them 1110ms
+     ✓ are crossed by the Host, and not used by it 597ms
+     ✓ are walked from end to end, and nobody goes for the traveller 29132ms
+     ✓ are ridden as well, and nobody goes for the rider 20381ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 66ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2163ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2082ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 12ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 6532ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 5623ms
+     ✓ makes a mage of 5, 20 and 50 348ms
+     ✓ makes a ranger of 5, 20 and 50 350ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 5ms
 
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  18:58:04
-   Duration  40.32s (tests 92%, transform 6%, import 1%)
+ Test Files  17 passed (17)
+      Tests  320 passed (320)
+   Start at  18:55:24
+   Duration  201.55s (tests 92%, import 4%, transform 4%)
 
