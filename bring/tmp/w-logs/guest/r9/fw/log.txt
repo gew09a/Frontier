@@ -1,0 +1,122 @@
+   6 the server is up
+  22 # 001-00.00-login.jpg  near 0 | 
+  22      window: Log in Username Password Show Log in New here?Create an account
+  26 # 002-00.00-account.jpg  near 0 | 
+  26      window: Create an account Username Password Show At least 8 characters Create account Already have one?Log in instead
+  30 # 003-00.00-new-character.jpg  near 0 | 
+  30      window: New character new.e85cbb36 Log out Choose a class Warrior Melee / Tank Open them up and wade through the rest. Later, if you care to, stand between them and your friends. Mage Magic DPS Fire from afar, frost up close, and a step through nothing when neither was enough. Ranger Ranged Physical DPS Build focus on the move, then plant your feet for the shot that matters. Name 2 to 16 letters Create
+  33 # 004-00.00-class-and-name.jpg  near 0 | 
+  33      window: New character new.e85cbb36 Log out Choose a class Warrior Melee / Tank Open them up and wade through the rest. Later, if you care to, stand between them and your friends. Mage Magic DPS Fire from afar, frost up close, and a step through nothing when neither was enough. Ranger Ranged Physical DPS Build focus on the move, then plant your feet for the shot that matters. Name 2 to 16 letters Create
+  36 # 005-00.00-my-characters.jpg  near 0 | 
+  36      window: Your characters new.e85cbb36 Log out Osric Level 1 Warrior New New character Delete Osric 1 of 6 places used
+  44 # 006-00.00-on-the-way-in.jpg L1 100% at 0,8.1,131 larkwell near 51 | 
+  44      window: Your characters new.e85cbb36 Log out Entering the world… Osric Level 1 Warrior New New character Delete Osric 1 of 6 places used
+  45 in the world
+  52 # 007-00.00-first-sight.jpg L1 100% at 0,8.1,131 larkwell near 54 | 
+  52      quests: A New Name in the Ledger See Reeve Alda Marrin 7 m
+  52      hint: × Look around Walk with WASD or the arrow keys. Hold the right mouse button and move the mouse to turn.
+  60 # 008-00.00-area-larkwell.jpg L1 100% at 0,8.1,131 larkwell near 54 | 
+  60      quests: A New Name in the Ledger See Reeve Alda Marrin 7 m
+  60      hint: × Look around Walk with WASD or the arrow keys. Hold the right mouse button and move the mouse to turn.
+  60      news: Larkwell Safe ground
+  71 # 009-00.00-new-work.jpg L1 100% at 0,8.1,131 larkwell near 52 | to Reeve Alda Marrin
+  71      quests: A New Name in the Ledger See Reeve Alda Marrin 7 m
+  71      hint: × Look around Walk with WASD or the arrow keys. Hold the right mouse button and move the mouse to turn.
+  71      news: Larkwell Safe ground
+  85 # 010-00.01-talk.jpg L1 100% at 2,8.1,127 larkwell near 55 | to Reeve Alda Marrin
+  85      quests: A New Name in the Ledger See Reeve Alda Marrin You are here
+  85      news: Larkwell Safe ground
+  85      window: Reeve Alda Marrin Reeve of Larkwell A New Name in the Ledger Put your name there, under the others. The ones with a line through them won't be needing theirs. Then go and see Sergeant Hobb. Speak with Sergeant Hobb Larkwell, safe ground Reward +55 experience 5 AcceptEnter
+ 100 # 011-00.04-talk.jpg L1 100% at 3,8.1,110 larkwell near 57 | to Sergeant Hobb
+ 100      quests: A New Name in the Ledger Speak with Sergeant Hobb You are here
+ 100      news: Larkwell Safe ground || Reeve Alda Marrin Up by the fountain! He needs somebody with both boots!
+ 100      window: Sergeant Hobb Town Watch A New Name in the Ledger So Alda's still writing names. I'd begun to think we'd run out of ink before we ran out of trouble. Reward +55 experience 5 I came as askedEnter
+ 112 # 012-00.04-talk.jpg L1 100% at 3,8.1,110 larkwell near 57 | to Sergeant Hobb
+ 112      quests: A New Name in the Ledger Speak with Sergeant Hobb You are here
+ 112      news: Larkwell Safe ground
+ 112      window: Sergeant Hobb Town Watch Ask Somebody Who Knows The last three I sent out had courage. We found two of them. So you'll see your trainer first. Speak with Dame Ysolde Kerr Larkwell, safe ground Reward +70 experience 6 2 4 AcceptEnter
+ 120 # 013-00.04-new-work.jpg L1 100% at 3,8.1,110 larkwell near 57 | to Dame Ysolde Kerr
+ 120      quests: Ask Somebody Who Knows See Sergeant Hobb You are here
+ 120      news: Larkwell Safe ground
+ 137 # 014-00.08-on-the-way.jpg L1 100% at 22,8.0,121 larkwell near 51 | to Dame Ysolde Kerr
+ 137      quests: Ask Somebody Who Knows Speak with Dame Ysolde Kerr 12 m
+ 137      news: Larkwell Safe ground
+ 151 # 015-00.09-talk.jpg L1 100% at 32,7.9,124 larkwell near 41 | to Dame Ysolde Kerr
+ 151      quests: Ask Somebody Who Knows Speak with Dame Ysolde Kerr You are here
+ 151      news: Larkwell Safe ground
+ 151      window: Dame Ysolde Kerr Warrior Trainer Ask Somebody Who Knows You know two things and do both of them badly. That's more than most bring. Reward +70 experience 6 2 4 I came as askedEnter BackEsc
+ 158 # 016-00.10-talk.jpg L1 100% at 32,7.9,124 larkwell near 43 | to Dame Ysolde Kerr
+ 158      quests: Ask Somebody Who Knows Speak with Dame Ysolde Kerr You are here
+ 158      news: Larkwell Safe ground
+ 158      window: Dame Ysolde Kerr Warrior Trainer He Does Not Hit Back The first one's free. That's a shield, and it isn't for hiding behind. Show me, on him. He's stuffed with straw and he's still won more than you have. Knock the straw out of him Larkwell, safe ground Reward +80 experience 8 One of these, when it is done AcceptEnter BackEsc
+ 167 # 017-00.10-new-work.jpg L1 100% at 32,7.9,124 larkwell near 40 | to Reeve Alda Marrin
+ 167      quests: He Does Not Hit Back Knock the straw out of him Right here || Goldmeadow 30 m
+ 167      prompt: F Talk to Dame Ysolde Kerr
+ 167      news: Larkwell Safe ground || New ability Shield Bash Interrupt the target's cast and stun it for 2 sec. Deals 7–8 damage. Tab picks the Straw Man, 3 does the rest
+ 179 # 018-00.10-new-work.jpg L1 100% at 32,7.9,124 larkwell near 39 | fighting Straw Man 96/96, my life 100%
+ 179      quests: He Does Not Hit Back Knock the straw out of him Right here || Goldmeadow 30 m
+ 179      hint: × Fight A golden sign on a name means it counts. Tab picks an enemy, 12 are your attacks. Step out of red ground.
+ 179      prompt: F Talk to Dame Ysolde Kerr
+ 179      news: Larkwell Safe ground || New ability Shield Bash Interrupt the target's cast and stun it for 2 sec. Deals 7–8 damage. Tab picks the Straw Man, 3 does the rest || Out of range
+ 179      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Out of range"
+ 198 # 019-00.16-on-the-way.jpg L1 100% at 33,7.9,127 larkwell near 38 | to Dame Ysolde Kerr
+ 198      quests: He Does Not Hit Back Return to Dame Ysolde Kerr You are here || Goldmeadow 30 m
+ 198      hint: × Fight A golden sign on a name means it counts. Tab picks an enemy, 12 are your attacks. Step out of red ground.
+ 198      prompt: F Talk to Dame Ysolde Kerr
+ 198      news: Larkwell Safe ground || He Does Not Hit Back Done. Return to Dame Ysolde Kerr || Not enough Rage
+ 198      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Not enough Rage"; toast.is-gold "He Does Not Hit Back Done." x err "Not enough Rage"
+ 198      CUT OFF: uf__title: Does Not Hit Back
+ 212 # 020-00.16-talk.jpg L1 100% at 33,7.9,127 larkwell near 39 | to Dame Ysolde Kerr
+ 212      quests: He Does Not Hit Back Return to Dame Ysolde Kerr You are here || Goldmeadow 30 m
+ 212      news: Larkwell Safe ground
+ 212      window: Dame Ysolde Kerr Warrior Trainer He Does Not Hit Back You shut your eyes. Everybody does, the first time. Take a proper one. He won't be back for it. Reward +80 experience 8 Choose one 1 2 3 On you Crude Warhammer of the Kiln +3 Power, +6 Health Hand it in and put it onEnter Hand it in BackEsc
+ 221 # 021-00.16-loot.jpg L2 82% at 33,7.9,127 larkwell near 40 | to Dame Ysolde Kerr
+ 221      quests: He Does Not Hit Back Return to Dame Ysolde Kerr You are here || Goldmeadow 30 m
+ 221      news: Larkwell Safe ground
+ 221      window: Reward Crude Warhammer of the Kiln You are wearing this Worn
+ 230 # 022-00.16-settings.jpg L2 100% at 33,7.9,127 larkwell near 38 | to Dame Ysolde Kerr
+ 230      quests: Once Round: Goldmeadow See Reeve Alda Marrin 30 m
+ 230      prompt: F Talk to Dame Ysolde Kerr
+ 230      news: Larkwell Safe ground || He Does Not Hit Back Complete. +80 experience, 8c
+ 230      window: Settings Sound Volume 80% Effects 100% Look F · Frontier As before A · Weathered B · Windswept C · Bold D · Dark painting E · Ink and wash Grass in the wind, clear warm colours, weathered walls. "As before" loads the game again. View Camera shake Reduce flashing Softer hits, steady warnings Shadows Turn off for more speed Soft shade and glow Turn off for more speed Weather Showers, snow and dust that come and go HUD size 100% Mouse Sensitivity 1.0× Game Leave world Back to your characters. Everything is saved. If you leave in the middle of a fight, your character stands there for a few more seconds. Keys Move W A S D Move, the other hand ↑ ← ↓ → Jump Space Turn the camera Shift ← → ↑ ↓ Action bar 1 – = Second bar Shift 1 – = Use on yourself Alt 1 – = Fly down X Horse: on, and off again H Mount up and fly (dev) F9 Auto-attack T Interact / loot F Next enemy Tab Previous enemy Shift Tab Target yourself F1 Target party member 2 F2 Target party member 3 F3 Target party member 4 F4 Target party member 5 F5 Stop cast / clear target Esc Character C Bag B I Abilities P Talents N Map M Quests L Settlement U Finds J Chat Enter Rise again when dead R Enter Close window, open settings Esc
+ 230      ON TOP OF EACH OTHER: compass "N NE E SE S SW W NW N NE E" x win.win--settings "Settings Sound Volume 80% "; sign.sign--area "Larkwell Safe ground" x win.win--settings "Settings Sound Volume 80% "; moment.is-quest "He Does Not Hit Back Compl" x win.win--settings "Settings Sound Volume 80% "; chat "God mode on. God mode off." x win.win--settings "Settings Sound Volume 80% "; uf.uf--me "Osric 174 174 0 Rage 2" x win.win--settings "Settings Sound Volume 80% "; hb "T 1 2 3 4 5 6 2 7 4 8 9 0 " x win.win--settings "Settings Sound Volume 80% "; xp "+80 experience" x win.win--settings "Settings Sound Volume 80% "; prompt "F Talk to Dame Ysolde Kerr" x win.win--settings "Settings Sound Volume 80% "
+ 238 # 023-00.16-level-2.jpg L2 100% at 33,7.9,127 larkwell near 39 | to Dame Ysolde Kerr
+ 238      quests: Once Round: Goldmeadow See Reeve Alda Marrin 30 m
+ 238      prompt: F Talk to Dame Ysolde Kerr
+ 238      news: Larkwell Safe ground
+ 247 # 024-00.16-new-work.jpg L2 100% at 33,7.9,127 larkwell near 35 | to Reeve Alda Marrin
+ 247      quests: Once Round: Goldmeadow See Reeve Alda Marrin 30 m
+ 247      prompt: F Talk to Dame Ysolde Kerr
+ 247      news: Larkwell Safe ground
+ 397 # 025-00.21-talk.jpg L2 100% at 5,8.1,124 larkwell near 57 | to Reeve Alda Marrin
+ 397      quests: Once Round: Goldmeadow See Reeve Alda Marrin You are here
+ 397      news: Larkwell Safe ground
+ 397      window: Reeve Alda Marrin Reeve of Larkwell The book of the bounds, page 1 of 11 Once Round: Goldmeadow Everybody new walks the bounds: once round the vale, and at every door you ask who needs help. It's how we start heroes. The ones who started with a dragon are on another page. Odo first, at Goldmeadow. Ask at Goldmeadow who needs help Goldmeadow Farms, levels 1 to 2 Reward +90 experience 9 AcceptEnter
+ 459 # 026-00.24-on-the-way.jpg L2 100% at -12,8.1,120 larkwell near 54 | to Odo Brannock
+ 459      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help 150 m
+ 459      prompt: F Talk to Pip
+ 459      news: Larkwell Safe ground
+ 685 # 027-00.32-on-the-way.jpg L2 100% at -64,7.2,114  near 14 | to Odo Brannock
+ 685      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help 110 m
+ 831 # 028-00.37-area-goldmeadow.jpg L2 100% at -93,6.3,121 goldmeadow near 9 | to Odo Brannock
+ 831      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help 85 m
+1016 # 029-00.45-on-the-way.jpg L2 100% at -130,5.0,159 goldmeadow near 9 | to Odo Brannock
+1016      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help 30 m
+1016      news: Goldmeadow Farms Levels 1 to 2
+1103 # 030-00.49-talk.jpg L2 100% at -147,4.8,181 goldmeadow near 14 | to Odo Brannock
+1103      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help You are here
+1103      prompt: F Talk to Odo Brannock
+1103      news: Goldmeadow Farms Levels 1 to 2
+1103      window: Odo Brannock Farmer The book of the bounds, page 1 of 11 Once Round: Goldmeadow Walking the bounds, are you? Just the one of you. No, I'm not complaining. Reward +90 experience 9 I came as askedEnter
+1110 # 031-00.49-talk.jpg L2 100% at -147,4.8,181 goldmeadow near 14 | to Odo Brannock
+1110      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help You are here
+1110      news: Goldmeadow Farms Levels 1 to 2
+1110      window: Odo Brannock Farmer Rooting Out Trouble They were in the family plot first. My father, my brother, turned up like turnips. They sleep down in Sowhollow. Briar Boars slain Sowhollow, levels 2 to 3 6 Reward +340 experience 37 Scrap Cuirass +3 Armor, +5 Health AcceptEnter
+1119 # 032-00.49-new-work.jpg L2 100% at -147,4.8,181 goldmeadow near 14 | fighting Briar Boar 107/107, my life 100%
+1119      quests: Rooting Out Trouble Briar Boars slain 0/6 25 m
+1119      prompt: F Talk to Odo Brannock
+1119      news: Goldmeadow Farms Levels 1 to 2
+1192 # 033-00.53-on-the-way.jpg L2 100% at -156,5.0,164 goldmeadow near 14 | fighting Briar Boar 107/107, my life 100%
+1192      quests: Rooting Out Trouble Briar Boars slain 0/6 Right here
+1192      news: Goldmeadow Farms Levels 1 to 2
+1291 the end {"played":56383.333333333074,"deaths":0,"level":2,"done":["tale:welcome","tale:lesson","tale:drill_warrior","tale:farm"],"log":["tale:boars active 1"]}
