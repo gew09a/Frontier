@@ -1,12 +1,107 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/gear-migration.test.ts (2 tests) 623ms
-   ✓ gear from the first version (2)
-     ✓ is all still there: worn, in the bag and in the bank, with every point it had 460ms
+ ✓ packages/client/test/ui-vale.test.ts (46 tests) 10370ms
+   ✓ a conversation (13)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 10104ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 24ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2235ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1009ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1060ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 871ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 729ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1912ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1611ms
+ ✓ packages/client/test/route.test.ts (10 tests) 8242ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2383ms
+   ✓ the Aldermark (6)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 873ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3766ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 809ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46267ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 546ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9597ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 908ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35107ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 140ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 2449ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2411ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 6324ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 6218ms
+ ❯ packages/server/test/afar.test.ts (4 tests | 1 failed) 13841ms
+   ❯ somebody far away (4)
+     × is always in exactly one list, from the edge of sight to arm's length and back 9527ms
+     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2953ms
+     ✓ comes near with everything there is to know, in the very snapshot in which he does 1005ms
+     ✓ is not given away while he hides in the ground; and big ones are seen from further off 354ms
+ ✓ packages/client/test/adaptive.test.ts (13 tests) 41ms
+ ✓ packages/server/test/openAlone.test.ts (19 tests) 16077ms
+   ✓ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 1114ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 832ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 930ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 630ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 1105ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 1013ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 1114ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 949ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 909ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 759ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 685ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 715ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 1085ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 719ms
+     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 498ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 589ms
+     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1478ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 13714ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 7194ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1566ms
+     ✓ one gets through on the road 3461ms
+     ✓ a browser, which knows less, lays out the same 588ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 363ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 7ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 8ms
+ ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 6ms
 
- Test Files  1 passed (1)
-      Tests  2 passed (2)
-   Start at  19:25:28
-   Duration  4.37s (transform 70%, import 16%, tests 15%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/afar.test.ts > somebody far away > is always in exactly one list, from the edge of sight to arm's length and back
+AssertionError: expected [ 'nowhere at 146.8' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "nowhere at 146.8",
++ ]
+
+ ❯ packages/server/test/afar.test.ts:45:19
+     43|     b.input.mx = 1; await b.waitFor('back again', () => was === 'near'…
+     44|     a.onSnap = null;
+     45|     expect(wrong).toEqual([]);
+       |                   ^
+     46|     expect(near).toBeGreaterThan(5); expect(afar).toBeGreaterThan(40);…
+     47|     // Heard of twice and a half times a second, he is never drawn fur…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 17 passed (18)
+      Tests  1 failed | 228 passed (229)
+   Start at  19:23:21
+   Duration  141.50s (tests 88%, import 7%, transform 5%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/afar.test.ts,title=packages/server/test/afar.test.ts > somebody far away > is always in exactly one list%2C from the edge of sight to arm's length and back,line=45,column=19::AssertionError: expected [ 'nowhere at 146.8' ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "nowhere at 146.8",%0A+ ]%0A%0A ❯ packages/server/test/afar.test.ts:45:19%0A%0A
