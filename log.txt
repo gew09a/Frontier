@@ -1,2 +1,17 @@
-levels: 16 at 0:00  16 at 0:00  2 at 0:00  16 at 0:00  17 at 1:54  18 at 38:08  19 at 86:15  20 at 116:13
-levels: 16 at 0:00  16 at 0:00  2 at 0:00  16 at 0:00  17 at 1:41  18 at 36:43  19 at 80:45  20 at 102:18  21 at 141:54
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/edges.test.ts (6 tests) 39611ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17921ms
+     ✓ ranger at 0 ms round trip 14378ms
+     ✓ mage at 120 ms round trip 19689ms
+     ✓ ranger at 120 ms round trip 15267ms
+     ✓ mage at 200 ms round trip 20680ms
+     ✓ ranger at 200 ms round trip 15475ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  19:51:05
+   Duration  43.90s (tests 90%, transform 8%, import 2%)
+
