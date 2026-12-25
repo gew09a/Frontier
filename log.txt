@@ -1,90 +1,68 @@
-68:39  L14          -> More Names: Names read out (445 m)
-71:01  L14          -> to Ferry Post with More Names (389 m)
-72:36  L14          -> to Gaffer Noakes with Shepherd of the Tor (579 m)
-72:38  L14          by waystone from Nether Staithe to Third Milestone
-73:56  L14  done    Shepherd of the Tor
-73:56  L14  gear    Brandished Hauberk (rare chest 13)
-73:57  L14  gear    Brandished Hauberk (rare chest 13)
-73:59  L14          -> Shorn in January: Cold Shears taken (533 m)
-track -3248,1452 -3216,1449 -3183,1444 -3168,1440 -3168,1440 -3168,1440 -3168,1440 -3161,1440 -3166,1440 -3139,1439 -3139,1439 -3142,1440 -3168,1440 -3175,1440 -3182,1440 -3188,1441 -3195,1441 -3202,1
 
-warrior: level 14 after 75 min, 0 deaths, 117 kills, 17 quests, 24202 coins; xp discovery 6455, kill 13751, objective 5175, quest 23745
-levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 1:54  13 at 24:42  14 at 56:58
-more than 3 min without news: 37:28-40:57 after The Old Bed; 53:30-56:45 after The White Ewe; 62:18-65:22 after Coldfingered Ring (rare finger 14); 67:45-73:56 after The Men: She is writing you down. 
-time: walk 63%, fight 16%, read 11%, rest 3%, work 4%, idle 4%, dead 0%; words 8% of it all, the rest of the reading is buttons and lessons (offers 4.9%, rewards 2.8%, buttons 2.1%, clothes 0.3%, less
-min  walk fight read rest work  alone  where | new
-  0    22   19    0   10    9     0  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
-  1    13    0    2    0   43     2  The Long Hedges, Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); level level 12
-  2    45    0   13    0    0     3  Third Milestone, The Long Hedges | done Nineteen Kitchens; gear Redhanded Cloak (rare back 11); gear Redhanded Cloak (rare back 11); quest The Fourth One Was Stole
-  3    60    0    0    0    0     0  The Long Hedges, Wethercross | person Perkin; event One Short; foe Ash Levy; foe Ash Hound; person Osric Penn
-  4    18    0   39    0    0     0  Wethercross | person Imogen Vetch; person Brandt Holloway; event One Short: They have their number again. One boot is still lying in the road. (bad); person Perpet
-  5    30    0   27    0    0     0  Wethercross | quest Four Dozen Candles; quest Once a Month, on Foot; event At Large; person Abel Crouch
-  6    57    0    3    0    0     0  Wethercross | quest Digging the Wrong Way
-  7    58    0    0    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
-  8    60    0    0    0    0    45  Wethercross | foe Down Wolf
-  9    41    4    9    0    3     0  Gallows Rise | foe Tor Ram; foe Downs Ghoul; foe Osier Bogling; place Gallows Rise; person Josse Tully
- 10    35    0    1    0    0     0  Gallows Rise | foe Gorged Ghoul; event Twenty; foe Mother Midden; event Twenty: By the books of the Host you have served for one day, with distinction. (good)
- 11    31    4   22    0    1     0  Gallows Rise | done Digging the Wrong Way; gear Ringed Warbelt of the Whetstone (uncommon waist 11); gear Ringed Warbelt of the Whetstone (uncommon waist 11); ques
- 12    18   22    0   15    4     0  Gallows Rise | 
- 13    31    4   21    0    1     0  Gallows Rise | done The Same Salt; quest Who Wastes Nothing
- 14    10   39    2    9    1     0  Gallows Rise | gear Coldfingered Vambraces (rare wrists 14)
- 15    45    0   12    0    0     2  Gallows Rise | done Who Wastes Nothing; gear Duelist's Legguards (rare legs 13); gear Duelist's Legguards (rare legs 13)
- 16    42   18    0    0    1     0  Gallows Rise | 
- 17    39   14    0    0    2     5  Gallows Rise, The Home Farms | place The Home Farms; foe Bell Walker
- 18    59    1    0    0    0    11  The Home Farms, The Millrace | foe Osier Croaker; place The Millrace
- 19    37   21    0    0    2     1  The Millrace | 
- 20    58    0    2    0    0    17  The Millrace, Nether Staithe | place Nether Staithe; person Joan Keel; person Ferry Post
- 21     8    0   49    0    0     0  Nether Staithe | done Write Down What Floats; quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl; person Goody Marsh; quest Dear Hest
- 22    30    6   18    0    2    13  Nether Staithe, The Osiers | quest Paid in Full; person Piers Lannock; quest Lamps on the Wrong Bank; foe Unclaimed Dead; place The Osiers
- 23    18   25    0    0    3     0  The Osiers | event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave 1 of 3; event Rung Once for the Living: It has gone quiet. Sit d
- 24    31    6   21    0    1    16  The Osiers, Nether Staithe | level level 13; done Rung Once for the Living; gear Copper Ring of the Kiln (uncommon finger 11); gear Copper Ring of the Kiln (uncomm
- 25    52    0    0    0    1    10  Nether Staithe | 
- 26    60    0    0    0    0    25  Nether Staithe | 
- 27    49   10    0    0    1    11  Nether Staithe, The Osiers, Pennyfield | event Move Along a Little; foe Penny Shade; place Pennyfield; event Move Along a Little: It has moved up one, to make room
- 28    16   29    0   11    3     0  Pennyfield | 
- 29    39   19    0    0    2     4  Pennyfield | 
- 30    49   10    0    0    1     1  Pennyfield | foe Host Crossbow
- 31    19   27    0   12    2     0  Pennyfield | 
- 32    46   11    0    0    1     0  Pennyfield | 
- 33    53    4    0    0    0     0  Pennyfield | foe Tor Ogre
- 34    47   12    0    0    1     0  Pennyfield | 
- 35    49    8    2    0    1    15  The Osiers, Nether Staithe | 
- 36    41    0   17    0    0     9  Nether Staithe | done Paid in Full; quest Where the River Was
- 37    44   15    0    0    1     0  The Old Bed | place The Old Bed
- 38    32   23    0    0    5     0  The Old Bed | 
- 39    39    9    0    0    9     0  The Old Bed | 
- 40    31   26    1    0    2     1  The Old Bed | person Nan Withy
- 41    14   12   31    0    2     1  The Old Bed | done Where the River Was; quest Read Them Their Names; quest If You Don't Mean It
- 42    26   21    0    8    4     0  The Old Bed | 
- 43    37    3   12    4    1     1  The Old Bed | done Read Them Their Names; gear Ringed Pauldrons of the Quarry (uncommon shoulders 13); gear Ringed Pauldrons of the Quarry (uncommon shoulders 13)
- 44    45   14    0    0    1     0   | 
- 45    55    0    2    0    0     5  Nether Staithe, Third Milestone | person Tibb Arkle; person Wat Sparrow
- 46    39    0   19    0    0    11  High Fold | place High Fold; person Hob Marrable; person Gaffer Noakes; done Up to High Fold; quest Shepherd of the Tor
- 47    57    0    0    0    0    13  High Fold | 
- 48    30    0   28    0    0    21  High Fold, The Sheepwalks | person Rosamund Noakes; quest The Man With the Tape; quest Shorn in January; quest As If You Were Late; event Four Dogs Short; place Th
- 49    60    0    0    0    0     0  The Sheepwalks, The Barge Graves | event Four Dogs Short: Rosamund looks at you for a while, and then she whistles, and you find that you have turned round. (good)
- 50    18   27    0   10    4     0  The Barge Graves | foe Low Water Netter; foe Jess Low-Water
- 51    39   11    0    0    9     0  The Barge Graves | event The Other End
- 52    31    4    0    0    1     0  The Barge Graves | event The Other End: Ninety paces, and a person. It will be in the book. (good)
- 53    41    0   18    0    0     0  The White Ewe | person Lucian Frye; done The Man With the Tape; quest The One Who Said Something; place The White Ewe
- 54    38   17    0    0    2     0  The White Ewe, The Barge Graves | 
- 55    36   13    0   10    1     0  The Barge Graves | 
- 56    26   20   13    0    2     1  The Barge Graves, The Sheepwalks | person Enoch Trow; level level 14; done Lamps on the Wrong Bank
- 57    14   18   20    5    2     0  The Sheepwalks, The Barge Graves | quest Forty Hundredweight; quest Low Water; foe Keelback
- 58    18   31    0    9    2     0  The Barge Graves | 
- 59    24   29    2    0    1     2  The Barge Graves | gear Gravedigger's Pauldrons (rare shoulders 14)
- 60    28   16   12    0    2     0  The Barge Graves, The Sheepwalks | done Low Water; gear Galerider Coif (rare head 13); gear Galerider Coif (rare head 13); foe Handprint Pike
- 61    48   12    0    0    0     0  The Sheepwalks, Wether Tor | place Wether Tor; foe Grumbald
- 62    42   14    2    0    1     1  Wether Tor, Pennyfield | gear Coldfingered Ring (rare finger 14)
- 63    50    9    0    0    1     0  Pennyfield | 
- 64    48   10    0    0    2    12  Pennyfield, Nether Staithe | 
- 65    16    0   40    0    0     5  Nether Staithe | done Forty Hundredweight; quest More Names; quest Still on His Round
- 66    53    4    1    0    1    25  Nether Staithe, The Millrace | quest Further Than the Ferry; event The Men
- 67    22   14    0    0   18     0  The Millrace | event The Men: She is writing you down. There is no column for it. (good)
- 68    52    5    0    0    0     0  The Millrace | 
- 69    47   10    0    0    3     0  The Millrace, The Old Bed | 
- 70    19   20    0   15    4     0  The Old Bed | 
- 71    55    4    0    0    1     0  The Old Bed, The Millrace | 
- 72    48    0    7    0    0    14  Nether Staithe, Third Milestone | 
- 73    48    0   11    0    0     5  High Fold | done Shepherd of the Tor; gear Brandished Hauberk (rare chest 13); gear Brandished Hauberk (rare chest 13)
- 74    60    0    0    0    0     4  High Fold | 
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlements.test.ts (21 tests) 9397ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1438ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 913ms
+   ✓ running it (6)
+     ✓ lets somebody run one place only 612ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 398ms
+     ✓ sends coaches between places that have stables 591ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 524ms
+     ✓ leave something to mend when nobody holds them 326ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 477ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 10655ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 7546ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 423ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1771ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2173ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1007ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
+ ✓ packages/shared/test/jump.test.ts (17 tests) 500ms
+   ✓ says the same to a server and to a browser that has every number off the wire 408ms
+ ✓ packages/client/test/living-world.test.ts (15 tests) 116ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 46ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 2787ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2772ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 30ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 11958ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 7044ms
+     ✓ whoever has to appear where a house stands appears in the street before it 4002ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1147ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1112ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 44 ns, height 100 ns, water 224 ns, one movement step 5.1 us, planting a cell 1.5 ms (worst 185.8), wild cell 0.23 ms
+
+ ✓ packages/server/test/realGround.test.ts (2 tests) 9314ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1305ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6972ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 9765ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 9098ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
+ ✓ packages/client/test/crests.test.ts (1 test) 464ms
+   ✓ roofs (1)
+     ✓ every country has something on every one of its houses, where the ridge is 463ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 5148ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 1000ms
+
+ Test Files  16 passed (16)
+      Tests  158 passed (158)
+   Start at  15:40:12
+   Duration  75.54s (tests 86%, import 8%, transform 6%)
+
