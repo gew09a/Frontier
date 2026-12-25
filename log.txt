@@ -1,50 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 11325ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 4916ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1201ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 381ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 4576ms
- ✓ packages/client/test/beasts-bodies.test.ts (104 tests) 3682ms
- ✓ packages/shared/test/jump.test.ts (16 tests) 93ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 3752ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 1633ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1286ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 85ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 37ms
- ✓ packages/server/test/saving.test.ts (8 tests) 4349ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 4262ms
- ✓ packages/client/test/account.test.ts (15 tests) 24ms
- ✓ packages/shared/test/bounds.test.ts (6 tests) 2935ms
-   ✓ once round the bounds (6)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2921ms
- ✓ packages/server/test/control.test.ts (9 tests) 13ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 9715ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 5206ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1096ms
-     ✓ one gets through on the road 2397ms
-     ✓ a browser, which knows less, lays out the same 420ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1733ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1702ms
- ✓ packages/server/test/planter.test.ts (2 tests) 3164ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 1545ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1458ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
- ✓ packages/client/test/flash.test.ts (4 tests) 4ms
- ✓ packages/server/test/filenames.test.ts (1 test) 7ms
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6010ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1312ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 1041ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1598ms
 
- Test Files  16 passed (16)
-      Tests  311 passed (311)
-   Start at  03:51:29
-   Duration  59.77s (tests 70%, import 19%, transform 10%)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  03:52:20
+   Duration  10.51s (tests 58%, transform 35%, import 7%)
 
