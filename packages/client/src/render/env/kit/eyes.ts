@@ -7,7 +7,7 @@ import { part, type Prop } from './prop.ts';
  * every side. So whatever wall of a house has none gets two small ones: where the wall is, is asked of the model itself, by a straight
  * look at it from outside.
  */
-const LIVED: ReadonlySet<string> = new Set(['cottage', 'longhouse', 'townhouse', 'fine_house', 'gable_house', 'high_house', 'inn', 'store', 'storehouse', 'smithy', 'chapel', 'armory', 'guildhall', 'stables', 'watch_house', 'warehouse', 'harbour_house', 'lodge', 'mead_hall', 'mage_tower']);
+const LIVED: ReadonlySet<string> = new Set(['cottage', 'longhouse', 'townhouse', 'fine_house', 'gable_house', 'high_house', 'merchant_house', 'inn', 'store', 'storehouse', 'smithy', 'chapel', 'armory', 'guildhall', 'stables', 'watch_house', 'warehouse', 'harbour_house', 'lodge', 'mead_hall', 'mage_tower']);
 /** Where corn and cattle are: a hole to let the air in, and no light. */
 const STORED: ReadonlySet<string> = new Set(['barn', 'tithe_barn', 'byre', 'stables', 'warehouse', 'storehouse', 'smithy']);
 const kindOf = (id: string): string => id.replace(/^.*\./, '').replace(/_open$/, '');

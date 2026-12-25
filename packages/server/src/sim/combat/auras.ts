@@ -4,7 +4,7 @@ import { forEach } from '../faults.ts';
 import { emitAt, rouse, type Zone } from '../zone.ts';
 import { damage, heal } from './damage.ts';
 import { NEUTRAL_MODS, type ActiveAura, type Attacker } from './model.ts';
-import { inCircle } from './rules.ts';
+import { heightOf, inCircle } from './rules.ts';
 import { stopCasting } from './stopCasting.ts';
 
 /** Republish after any change: modifiers for the simulation, a fresh array for snapshots. */
@@ -115,7 +115,7 @@ function tickAuras(zone: Zone, e: Entity): void {
     while (pulse && a.nextTick <= zone.now && a.nextTick <= a.end && e.state !== 'dead') {
       a.nextTick += pulse.everyMs;
       const hit = { base: pulse.base * a.by.skill, coeff: pulse.coeff * a.by.skill, abil: a.def.id, school: a.def.school, kind: 'direct' } as const;
-      for (const foe of inCircle(zone, e.kind === 'enemy' ? 'player' : 'enemy', e.move.x, e.move.z, pulse.r, pulse.max)) damage(zone, a.by, foe, hit);
+      for (const foe of inCircle(zone, e.kind === 'enemy' ? 'player' : 'enemy', e.move.x, e.move.z, pulse.r, pulse.max, heightOf(e))) damage(zone, a.by, foe, hit);
     }
   }
   if (e.activeAuras.some((a) => a.end <= zone.now)) removeAuras(zone, e, (a) => a.end <= zone.now);

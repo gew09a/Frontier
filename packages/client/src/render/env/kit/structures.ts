@@ -43,9 +43,10 @@ import { FIND_KIT } from '../continent/finds/models/index.ts';
 import { PLACE_KIT } from './places/index.ts';
 import { HOST_KIT } from './host/index.ts';
 import { eyes, hasEyes } from './eyes.ts';
-import { highHouse, highOf, laneArch } from './town/high.ts';
+import { highHouse, highOf, laneArch, merchantHouse, merchantOf } from './town/high.ts';
 import { cornerFront, outerStair } from './town/corners.ts';
 import { byre, gableHouse, titheBarn, tolbooth } from './town/houses.ts';
+import { greatGate, greatTower, minster, townHall } from './town/landmarks.ts';
 import { BITS, BIT_LOOKS, townBit, type BitKind } from './town/bits.ts';
 
 /** Column of smoke or steam a structure gives off: local position, puff size, how dark. */
@@ -59,7 +60,7 @@ export interface KitEntry {
 }
 
 /** Things only the client distinguishes: a watchtower held by the enemy is not the same tower. */
-export type KitId = StructureKind | 'fresh_grave' | /** On doors and walls, laid flat against them. */ 'boarded' | 'hand_mark' | 'shields' | 'drowned_nave' | /** Houses one can walk into, and what is in them (vale/rooms.ts). */ OpenKitId | PackId | 'ash_tower' | 'bush' | ScatterKind | DressKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | CityKitId | /** Everything small in a town, in one box (town/bits.ts). */ 'town_bits';
+export type KitId = StructureKind | 'fresh_grave' | /** On doors and walls, laid flat against them. */ 'boarded' | 'hand_mark' | 'shields' | 'drowned_nave' | /** Houses one can walk into, and what is in them (vale/rooms.ts). */ OpenKitId | PackId | 'ash_tower' | 'bush' | ScatterKind | DressKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | 'metro_town_hall' | 'metro_minster' | 'metro_great_tower' | 'metro_great_gate' | CityKitId | /** Everything small in a town, in one box (town/bits.ts). */ 'town_bits';
 export type OpenKitId = /** Hung up, never in anybody's way. */ 'bunting' | 'washing' | 'tree_lights' | 'shop_sign' | 'ivy' | 'planter' | 'rosette' | 'thorn_hall' | 'red_tower' | 'thorn_hall_in' | 'stook' | 'crop_row' | 'grain' | 'gallery_frame' | 'rails' | 'gallery_vault' | 'cottage_open' | 'cottage_room' | 'inn_open' | 'inn_room' | 'barn_open' | 'barn_room' | 'mill' | 'mill_room' | 'lodge_open' | 'lodge_room' | 'crypt_open' | 'crypt_room' | 'chapel_open' | 'chapel_room' | 'longhouse_open' | 'longhouse_room' | 'mage_base' | 'mage_top' | 'mage_room' | `${Shut}_open` | `${Shut}_room`;
 /** Houses of a town, which one can walk into wherever they stand. */
 type Shut = 'townhouse' | 'fine_house' | 'smithy' | 'store' | 'armory' | 'guildhall' | 'storehouse' | 'warehouse' | 'stables' | 'watch_house' | 'harbour_house';
@@ -133,7 +134,7 @@ const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
   // What grows on the continent, and the small things that lie about there.
   ...GROWTH_KIT, ...DRESS_KIT, ...PLACE_KIT, ...HOST_KIT, ...FIND_KIT,
   ...(Object.fromEntries((Object.keys(BITS) as BitKind[]).map((k) => [k, many(BITS[k][0], BITS[k][1])])) as Record<BitKind, KitEntry>), town_bits: many(BIT_LOOKS, townBit),
-  gable_house: many(8, gableHouse, (v) => smoke(v % 2 ? -1.5 : 1.5, (v % 3 === 1 ? 7.1 : 4.7) + 3.7, -2.2, 0.5, 0.25)), byre: many(3, byre), tithe_barn: one(titheBarn), tolbooth: one(tolbooth), high_house: many(8, highHouse, (v) => smoke(v % 2 ? -1.55 : 1.55, highOf(v) + 4.7 + (v % 3) * 0.3, -1.9, 0.5, 0.3)), corner_front: many(6, cornerFront), outer_stair: many(4, outerStair), lane_arch: many(3, laneArch),
+  gable_house: many(8, gableHouse, (v) => smoke(v % 2 ? -1.5 : 1.5, (v % 3 === 1 ? 7.1 : 4.7) + 3.7, -2.2, 0.5, 0.25)), byre: many(3, byre), tithe_barn: one(titheBarn), tolbooth: one(tolbooth), town_hall: one(townHall), minster: one(minster), great_tower: one(greatTower), great_gate: one(greatGate), merchant_house: many(4, merchantHouse, (v) => smoke(v % 2 ? -1.55 : 1.55, merchantOf(v) + 4.7 + (v % 3) * 0.3, -1.9, 0.5, 0.3)), high_house: many(8, highHouse, (v) => smoke(v % 2 ? -1.55 : 1.55, highOf(v) + 4.7 + (v % 3) * 0.3, -1.9, 0.5, 0.3)), corner_front: many(6, cornerFront), outer_stair: many(4, outerStair), lane_arch: many(3, laneArch),
   ...VALE_KIT, ...OPEN_KIT, ...PACK_KIT, fresh_grave: many(3, freshGrave), boarded: many(2, boarded), hand_mark: many(3, handMark), shields: many(3, shields), drowned_nave: one(drownedNave),
   waystone: one(waystone), campfire: one(campfire, smoke(0, 1.5, 0, 0.13, 0.2)), tent: many(3, campTent),
   cottage: many(3, cottage, (v) => smoke(v === 1 ? -2.1 : 2.1, 5.6, -0.9)), longhouse: many(2, longhouse, () => smoke(2.2, 7.3, 0, 0.6)), storehouse: one(storehouse),
@@ -142,7 +143,7 @@ const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
   palisade: many(3, palisade), palisade_gate: one(palisadeGate), stone_wall: many(3, stoneWall), stone_gate: one(stoneGate), watchtower: one(watchtower), round_tower: many(3, roundTower),
   keep: many(2, keep), grand_spire: one(grandSpire), statue: many(2, statue), banner: many(2, townBanner),
   metro_wall: many(3, metroWall), metro_gate: one(metroGate), metro_tower: many(3, metroTower), metro_house: many(3, metroHouse, (v) => smoke(v === 1 ? -1.6 : 1.7, [13.2, 14.4, 12.2][v]!, -1.4)),
-  metro_keep: many(2, (v, d) => gild(keep(v, d))), metro_guildhall: many(2, (v, d) => gild(guildhall(v, d)), () => smoke(-3.6, 10.4, -1.6, 0.55)), metro_chapel: one((v, d) => gild(chapel(v, d))),
+  metro_keep: many(2, (v, d) => gild(keep(v, d))), metro_guildhall: many(2, (v, d) => gild(guildhall(v, d)), () => smoke(-3.6, 10.4, -1.6, 0.55)), metro_chapel: one((v, d) => gild(chapel(v, d))), metro_town_hall: one((v, d) => gild(townHall(v, d))), metro_minster: one((v, d) => gild(minster(v, d))), metro_great_tower: one((v, d) => gild(greatTower(v, d))), metro_great_gate: one((v, d) => gild(greatGate(v, d))),
   ruin_wall: many(3, ruinWall), ruin_house: many(3, ruinHouse), rubble: many(3, rubble),
   war_tent: many(3, warTent), spike_wall: many(3, spikeWall), spike_gate: one(spikeGate), ember_brazier: one(emberBrazier, smoke(0, 2.9, 0, 0.17, 0.85)), war_banner: many(2, warBannerPole), bone_totem: many(3, boneTotem),
   obsidian_wall: many(3, obsidianWall), obsidian_gate: one(obsidianGate), obsidian_tower: many(2, obsidianTower), dark_keep: many(2, darkKeep, () => smoke(0, 24, 0, 1.6, 0.95)),
@@ -189,7 +190,7 @@ export const FRONTIER_KINDS: readonly KitId[] = (Object.keys(BASE) as KitId[]).f
 
 /** Kinds a siege can visibly hurt. Waystone and storehouse always stand: respawn and quests depend on them. */
 const HURT: ReadonlySet<StructureKind> = new Set(['cottage', 'longhouse', 'smithy', 'market', 'chapel', 'townhouse', 'guildhall', 'windmill', 'field', 'well', 'palisade', 'palisade_gate', 'stone_wall', 'stone_gate', 'watchtower', 'round_tower', 'keep', 'grand_spire', 'statue', 'banner']);
-const SKYLINE: ReadonlySet<StructureKind> = new Set(['keep', 'grand_spire', 'palisade_gate', 'stone_gate']);
+const SKYLINE: ReadonlySet<StructureKind> = new Set(['keep', 'grand_spire', 'palisade_gate', 'stone_gate', 'great_gate', 'minster', 'great_tower', 'town_hall', 'merchant_house']);
 /** Share of buildings at levels 1, 2 and 3 for each stage of town damage. */
 const SPREAD = [[0, 0, 0], [0.45, 0, 0], [0.42, 0.46, 0], [0.1, 0.36, 0.54]] as const;
 
