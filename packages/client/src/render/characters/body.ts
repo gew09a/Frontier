@@ -31,6 +31,8 @@ export interface CharacterDefinition {
   glows?: readonly string[];
   /** Somebody who puts things on: the body comes from the wardrobe (outfits/), `build` is not asked. */
   wears?: ClassId;
+  /** A body that comes ready made, with its own rig, material and no ink line unless it says so. */
+  made?: { built: BuiltBody; material: THREE.Material; ink: boolean };
   /** Colour of that glow, where the school's own would tell the wrong story: the barrow dead burn cold. */
   castTint?: string;
 }

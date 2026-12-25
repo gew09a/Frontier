@@ -594,3 +594,112 @@ export function structureDepthMaterial(): THREE.MeshDepthMaterial {
   m.customProgramCacheKey = () => 'frontier-structure-depth';
   return (structureDepth = m);
 }
+
+// ── People made of flesh, cloth and iron ────────────────────────────────────────
+
+/** The small pictures of what they wear (eight layers), how the light falls on them, and how much of a line and a lit edge is left. */
+export const personUniforms = {
+  uGrain: { value: null as THREE.DataArrayTexture | null },
+  /** How hard the edge of the shade is, light on the rim, how strong the grain is, how full the colours are. */
+  uPerson: { value: new THREE.Vector4(0.15, 0.12, 1, 0.95) },
+  /** Contrast between light and shade; how much is lost in the dark corners; how bright iron is; how much brushwork. */
+  uPerson2: { value: new THREE.Vector4(1, 1, 1, 0) },
+};
+/** Metres that one repeat of each layer covers: skin, linen, wool, leather, steel, mail, hair, wood. */
+const GRAIN_M = [0.05, 0.075, 0.11, 0.20, 0.42, 0.115, 0.11, 0.25];
+const PERSON_RAMP = /* glsl */`
+uniform vec4 uPerson;
+uniform vec4 uPerson2;
+vec4 who = vec4( 0.0, 0.3, 0.0, 1.0 );
+vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
+  float t = dot( normal, lightDirection );
+  // Light goes a little way into skin and comes out red; cloth and iron end where they end.
+  vec3 soft = who.x < 0.5 ? clamp( ( vec3( t ) + vec3( 0.30, 0.13, 0.08 ) ) / vec3( 1.30, 1.13, 1.08 ), 0.0, 1.0 ) : vec3( clamp( ( t + 0.05 ) / 1.05, 0.0, 1.0 ) );
+  float planes = smoothstep( -0.04, 0.10, t ) * 0.56 + smoothstep( 0.38, 0.62, t ) * 0.36;
+  return mix( soft, vec3( planes ), uPerson.x );
+}
+`;
+const PERSON_VERT_PARS = /* glsl */`
+attribute vec4 aMat;
+attribute vec2 aSkin;
+varying vec4 vWho;
+varying vec2 vSkin;
+varying vec3 vBind;
+varying vec3 vBindN;
+varying mat3 vTurn;
+`;
+const PERSON_VERT = /* glsl */`
+{ vWho = aMat; vSkin = aSkin; vBind = position; vBindN = normal; vTurn = normalMatrix * mat3( skinMatrix ); }
+`;
+const PERSON_FRAG_PARS = /* glsl */`
+varying vec4 vWho;
+varying vec2 vSkin;
+varying vec3 vBind;
+varying vec3 vBindN;
+varying mat3 vTurn;
+uniform highp sampler2DArray uGrain;
+uniform sampler2D uHead;
+vec3 bend = vec3( 0.0 );
+float sheen = 0.0;
+`;
+const PERSON_COLOR = /* glsl */`
+{
+  who = vec4( floor( vWho.x + 0.5 ), vWho.yzw );
+  int l = int( who.x );
+  float size = 1.0 / ( ${GRAIN_M.map((m, i) => `l == ${i} ? ${m.toFixed(3)} : `).join('')}0.1 );
+  vec3 w = pow( abs( normalize( vBindN ) ), vec3( 5.0 ) ); w /= w.x + w.y + w.z;
+  vec3 q = vBind * size;
+  vec4 a = texture( uGrain, vec3( q.zy, who.x ) ), b = texture( uGrain, vec3( q.xz, who.x ) ), c = texture( uGrain, vec3( q.xy, who.x ) );
+  float tint = ( a.b * w.x + b.b * w.y + c.b * w.z ) * 2.0;
+  bend = vec3( 0.0, a.g - 0.5, a.r - 0.5 ) * w.x + vec3( b.r - 0.5, 0.0, b.g - 0.5 ) * w.y + vec3( c.r - 0.5, c.g - 0.5, 0.0 ) * w.z;
+  if ( l == 0 && vSkin.x >= 0.0 ) { diffuseColor.rgb = texture2D( uHead, vSkin ).rgb * vColor.rgb; }
+  diffuseColor.rgb *= mix( 1.0, tint, l == 0 ? 0.6 : 1.0 ) ;
+  // Seen from far away the pattern is only a tone.
+  bend *= 2.0 * uPerson.z;
+  sheen = clamp( who.y * ( 0.65 + 0.7 * ( tint - 0.65 ) ), 0.0, 1.0 );
+  float grey = dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) );
+  diffuseColor.rgb = max( vec3( 0.0 ), mix( vec3( grey ), diffuseColor.rgb, uPerson.w ) );
+}
+`;
+const PERSON_OUT = /* glsl */`
+{
+  vec3 V = normalize( vViewPosition ), up = ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz, sky = hemisphereLights[ 0 ].skyColor * 0.36, earth = hemisphereLights[ 0 ].groundColor * 0.20;
+  float open = mix( 1.0, who.w, uPerson2.y ), nv = max( dot( normal, V ), 0.0 ), fres = pow( 1.0 - nv, 5.0 );
+  outgoingLight = reflectedLight.directDiffuse * mix( 1.0, open, 0.35 ) * uPerson2.x + reflectedLight.indirectDiffuse * open;
+  vec3 r = reflect( - V, normal ); float ry = dot( r, up ), blur = 1.0 - sheen;
+  // What iron mirrors out of doors: the ground, a dark line of trees and walls, the bright foot of the sky, the sky.
+  vec3 world = mix( earth, vec3( 0.045, 0.050, 0.052 ), smoothstep( -0.30 - blur * 0.5, 0.02, ry ) );
+  world = mix( world, sky * vec3( 1.25, 1.18, 1.08 ), smoothstep( 0.10 - blur * 0.25, 0.26 + blur * 0.5, ry ) );
+  world = mix( world, sky * vec3( 0.62, 0.70, 0.84 ), smoothstep( 0.45, 1.0 + blur, ry ) );
+  vec3 L = directionalLights[ 0 ].direction, H = normalize( V + L ); float sun = max( dot( normal, H ), 0.0 ), hard = exp2( 2.0 + 7.0 * sheen ), lit = max( dot( normal, L ), 0.0 );
+  vec3 spot = directionalLights[ 0 ].color * pow( sun, hard ) * ( hard + 8.0 ) * 0.022 * smoothstep( 0.0, 0.2, lit ) * min( 1.0, dot( reflectedLight.directDiffuse, vec3( 1.0 ) ) / max( 0.02, dot( diffuseColor.rgb, vec3( 1.0 ) ) * lit ) );
+  float metal = who.z;
+  vec3 f0 = mix( vec3( 0.04 ), diffuseColor.rgb * 1.35 * uPerson2.z, metal ), f = f0 + ( max( vec3( 1.0 - blur ), f0 ) - f0 ) * fres;
+  outgoingLight *= 1.0 - 0.72 * metal;
+  outgoingLight += ( world * f * ( metal > 0.1 ? 2.0 : 1.0 ) * open + spot * f * open ) * mix( smoothstep( 0.04, 0.5, sheen ), 1.0, metal );
+  // Nap of wool and down of skin: a breath of light at the very edge.
+  if ( who.x > 0.5 && who.x < 2.5 ) outgoingLight += diffuseColor.rgb * sky * pow( 1.0 - nv, 3.0 ) * 0.9 * open;
+}
+`;
+function createPersonMaterial(head: THREE.Texture): THREE.MeshToonMaterial {
+  const m = new THREE.MeshToonMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });
+  m.name = 'person';
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uSunk = worldUniforms.uSunk; s.uniforms.uBodies = styleUniforms.uBodies; s.uniforms.uAround = aroundUniforms.uAround; Object.assign(s.uniforms, personUniforms); s.uniforms.uHead = { value: head };
+    s.vertexShader = s.vertexShader
+      .replace('void main() {', `${SKIN_PARS}${PERSON_VERT_PARS}\nvoid main() {`)
+      .replace('#include <fog_vertex>', `#include <fog_vertex>\n${SKIN_BODY}${PERSON_VERT}`);
+    const tail = SKIN_FRAG_OUT.replace('rim * rimK', 'rim * rimK * uPerson.y');
+    s.fragmentShader = s.fragmentShader.replace('#include <gradientmap_pars_fragment>', PERSON_RAMP).replace('#include <lights_fragment_begin>', SOFT_LIGHTS)
+      .replace('void main() {', `${SKIN_FRAG_PARS}\n${PERSON_FRAG_PARS}${SUNK_GLSL}uniform vec4 uAround;\nuniform vec4 uBodies;\nvoid main() {`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${PERSON_COLOR}\n${SKIN_FRAG_COLOR.replace('uBodies.w )', '1.0 )').replace('( 1.0 - 0.34 * smoothstep( 0.30, 0.85, grey ) )', '1.0')}`)
+      .replace('#include <normal_fragment_maps>', 'normal = normalize( vTurn * normalize( normalize( vBindN ) - ( bend - vBindN * dot( bend, vBindN ) ) * 1.0 ) );')
+      .replace('#include <opaque_fragment>', `${PERSON_OUT}\n${tail}\n#include <opaque_fragment>`)
+      .replace('#include <fog_fragment>', SKIN_FOG);
+  };
+  m.customProgramCacheKey = () => 'frontier-person';
+  return m;
+}
+const persons = new Map<THREE.Texture, THREE.MeshToonMaterial>();
+/** One program for all of them; in the game the heads would lie in one array of pictures, so that it is one material too. */
+export function personMaterial(head: THREE.Texture): THREE.MeshToonMaterial { let m = persons.get(head); if (!m) { m = createPersonMaterial(head); persons.set(head, m); } return m; }

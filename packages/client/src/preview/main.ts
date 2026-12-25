@@ -41,6 +41,8 @@ renderer.info.autoReset = false;
 if (q.has('thrift')) bePainted();
 if (!q.has('plain')) await loadSurfaces();
 
+if (q.has('people')) await (await import('./people.ts')).loadPeople(q.get('people')!.split(','));
+
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, 0.1, 600);
 const aspect = innerWidth / innerHeight;

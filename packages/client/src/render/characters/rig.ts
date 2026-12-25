@@ -61,6 +61,8 @@ export interface RigSpec {
   spineY: number; chestY: number; neckY: number; neckZ?: number;
   shoulderX: number; shoulderY: number; shoulderZ?: number;
   upperArm: number; foreArm: number;
+  /** Hands with a wrist: the joint is the wrist, and the middle of what they hold lies so far towards the palm and towards the fingers. Left out: the joint is the grip. */
+  palm?: readonly [side: number, down: number];
   /** Knees bend this way: 1 forward (default), -1 digitigrade look handled by foot geometry. */
   extras?: readonly ExtraBone[];
   /** Four or eight legs: joints are laid out from this instead, and another motor drives them. See plans.ts. */
@@ -77,6 +79,8 @@ export interface Rig {
   extras: { bone: number; drive: Drive; slot: number }[];
   /** Every bone after its parent. A long neck puts a base bone, the head, behind bones that came later. */
   order: Int16Array;
+  /** A body modelled in another stance than ours (arms held off): where its joints are there, and how they are turned (rows of 9). */
+  bind?: { at: Float32Array; turn: Float32Array };
 }
 
 function parentsFirst(parents: readonly number[]): Int16Array {
@@ -176,7 +180,7 @@ export function instantiateRig(rig: Rig): SkeletonInstance {
   }
   const skeleton = new PoseSkeleton(n), out = skeleton.boneMatrices as Float32Array;
   // Model-space joint origins; the rotation part is shared with `out`.
-  const org = new Float32Array(n * 3);
+  const org = new Float32Array(n * 3), { bind } = rig, own = bind ? new Float32Array(n * 16) : out;
   // Not bone 0: its last number is the affix, and nobody is born with one.
   for (let i = 1; i < n; i++) out[i * 16 + 15] = 1;
 
@@ -201,14 +205,25 @@ export function instantiateRig(rig: Rig): SkeletonInstance {
         org[i * 3] = tx; org[i * 3 + 1] = ty; org[i * 3 + 2] = tz;
         // Vertices are stored in the rest pose, so take the joint's own rest position off first.
         const rx = rest[i * 3]!, ry = rest[i * 3 + 1]!, rz = rest[i * 3 + 2]!;
+        if (bind) {
+          // `out` holds the joint as it is; what is drawn was modelled in the stance of `bind`.
+          own.set(out.subarray(o, o + 12), o); own[o + 12] = tx - (own[o]! * rx + own[o + 4]! * ry + own[o + 8]! * rz); own[o + 13] = ty - (own[o + 1]! * rx + own[o + 5]! * ry + own[o + 9]! * rz); own[o + 14] = tz - (own[o + 2]! * rx + own[o + 6]! * ry + own[o + 10]! * rz);
+        }
         out[o + 12] = tx - (out[o]! * rx + out[o + 4]! * ry + out[o + 8]! * rz);
         out[o + 13] = ty - (out[o + 1]! * rx + out[o + 5]! * ry + out[o + 9]! * rz);
         out[o + 14] = tz - (out[o + 2]! * rx + out[o + 6]! * ry + out[o + 10]! * rz);
       }
+      if (bind) for (let i = 1; i < n; i++) {
+        const o = i * 16, j = i * 9, f = bind.turn, x = bind.at[i * 3]!, y = bind.at[i * 3 + 1]!, z = bind.at[i * 3 + 2]!;
+        for (let r = 0; r < 3; r++) {
+          const a = own[o + r]!, b = own[o + 4 + r]!, c = own[o + 8 + r]!, u = a * f[j]! + b * f[j + 1]! + c * f[j + 2]!, v = a * f[j + 3]! + b * f[j + 4]! + c * f[j + 5]!, w = a * f[j + 6]! + b * f[j + 7]! + c * f[j + 8]!;
+          out[o + r] = u; out[o + 4 + r] = v; out[o + 8 + r] = w; out[o + 12 + r] = org[i * 3 + r]! - (u * x + v * y + w * z);
+        }
+      }
       skeleton.dirty = true;
     },
     carry(i, x, y, z, v) {
-      const o = i * 16;
+      const o = i * 16, out = own;
       return v.set(out[o]! * x + out[o + 4]! * y + out[o + 8]! * z + out[o + 12]!, out[o + 1]! * x + out[o + 5]! * y + out[o + 9]! * z + out[o + 13]!, out[o + 2]! * x + out[o + 6]! * y + out[o + 10]! * z + out[o + 14]!);
     },
   };

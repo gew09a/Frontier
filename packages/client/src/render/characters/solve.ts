@@ -68,6 +68,8 @@ export function solvePose(rig: Rig, inst: SkeletonInstance, p: Pose, plant?: Flo
       to.lerp(tmpDir, t);
       qh.slerp(qHand, t);
     }
+    // A hand with a wrist holds things in front of it: the arm reaches for the wrist.
+    if (s.palm) to.add(tmpDir.set(side * s.palm[0], s.palm[1], 0).applyQuaternion(qh));
     // Elbow: hangs down-back by default; lifting swings it out to the side and up.
     const e = p[o + 6]!;
     front.set(-side * (0.35 + 0.75 * e), 0.62 - 1.0 * e, 0.62 - 0.3 * e);
@@ -77,6 +79,9 @@ export function solvePose(rig: Rig, inst: SkeletonInstance, p: Pose, plant?: Flo
     bones[pad]!.quaternion.slerpQuaternions(IDENT, qa, 0.42);
     bones[pad + 2]!.quaternion.copy(qa).invert().multiply(qb);
     bones[pad + 3]!.quaternion.copy(qb).invert().multiply(qh);
+    // The forearm takes up half of the hand's turn, as two bones over each other do.
+    const tw = rig.index[side < 0 ? 'twistR' : 'twistL'];
+    if (tw !== undefined) { const q = bones[pad + 3]!.quaternion, l = Math.hypot(q.y, q.w) || 1; bones[tw]!.quaternion.set(0, q.y / l, 0, q.w / l).slerp(IDENT, 0.5); }
   }
 
   // Legs. Feet are pinned in root space; hips move over them.

@@ -74,3 +74,5 @@ export function setStyle(v: Look): void {
   styleUniforms.uPaint.value.set(...style.paint); styleUniforms.uLeaf.value.set(...style.leaf); styleUniforms.uGrass.value.set(...style.grass); styleUniforms.uBodies.value.set(...style.bodies); styleUniforms.uInkless.value = style.ink;
 }
 setStyle(LOOK);
+// &bodies=rim,hard,line,colour: how people are lit, for proposals only.
+if (typeof location !== 'undefined') { const b = new URLSearchParams(location.search).get('bodies'); if (b) styleUniforms.uBodies.value.fromArray(b.split(',').map(Number)); }

@@ -23,7 +23,7 @@ export interface Frame {
 type Bones = Omit<RigSpec, 'extras'>;
 
 /** Everything about a hero that swings, floats or lights up. Unused joints cost nothing: see `used` in dress.ts. */
-function extras(s: Bones, hip: readonly [number, number], chest: readonly [number, number], head: number): ExtraBone[] {
+export function extras(s: Bones, hip: readonly [number, number], chest: readonly [number, number], head: number): ExtraBone[] {
   const x = s.shoulderX, handY = s.shoulderY - s.upperArm - s.foreArm, low = s.hipY + 0.05, cz = -(chest[1] + 0.03), cy = s.shoulderY + 0.02, link = capeLink(s);
   return [
     { name: 'carry', parent: 'chest', pos: [0, s.shoulderY - 0.01, -(chest[1] + 0.07)], drive: { k: 'glow' } },

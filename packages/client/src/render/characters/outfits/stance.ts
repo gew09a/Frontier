@@ -21,7 +21,7 @@ export function gripOf(classId: ClassId, main: WeaponType | undefined, off: Weap
   return main ? 'one' : 'fists';
 }
 
-const MAKE: Readonly<Record<Grip, (s: RigSpec) => AnimSet>> = { fists: fistAnims, one: oneHandAnims, shield: shieldAnims, pair: pairAnims, two: twoHandAnims, staff: staffAnims, wand: wandAnims, bow: bowAnims };
+export const MAKE: Readonly<Record<Grip, (s: RigSpec) => AnimSet>> = { fists: fistAnims, one: oneHandAnims, shield: shieldAnims, pair: pairAnims, two: twoHandAnims, staff: staffAnims, wand: wandAnims, bow: bowAnims };
 /** Where things hang while somebody swims, `d` metres behind the middle of the chest: blades over the right shoulder and down across the back, staff and bow with the head up beside the neck, a shield flat between the shoulders, small things at the hips. */
 const HALF = Math.PI / 2;
 const STOWED: Readonly<Record<Grip, (d: number) => NonNullable<AnimSet['stowed']>>> = (() => {

@@ -11,6 +11,7 @@ import { cancel, giveBack, order, rigOf, warmClassic, work, type Clothes, type F
 import type { Looks } from './outfits/types.ts';
 import { B, instantiateRig } from './rig.ts';
 import { aired, tinted } from './tint.ts';
+import { SOBER, soberBody, soberRig, soberShape } from './slim.ts';
 
 /** CharacterView plus what the base contract does not name. */
 export interface FrontierCharacter extends CharacterView {
@@ -57,6 +58,7 @@ export interface FrontierCharacter extends CharacterView {
 
 const built = new Map<CharacterDefinition, BuiltBody>();
 function bodyFor(def: CharacterDefinition): BuiltBody {
+  if (def.made) return def.made.built;
   let b = built.get(def);
   if (!b) { b = buildBody(def); built.set(def, b); }
   return b;
@@ -77,7 +79,7 @@ const FUSE_S = 1.4;
 
 /** `tint` as in EnemyDef: a colour and how much of it, 0..1. For bodies; clothes have palettes of their own. */
 export function createCharacterView(def: CharacterDefinition, desc: CharacterDesc, tint?: readonly [hex: string, k: number]): FrontierCharacter {
-  const body = def.wears ? null : bodyFor(def), rig = body?.rig ?? rigOf(def.wears!), inst = instantiateRig(rig), paint = body && desc.kind === 'enemy' ? aired(body.geometry) : body?.geometry, geometry = !paint ? NOBODY : tint ? tinted(paint, tint[0], tint[1]) : paint;
+  const drawn = def.wears ? null : bodyFor(def), slim = SOBER && !def.made, body = drawn && slim ? soberBody(drawn) : drawn, rig = body?.rig ?? (slim ? soberRig(rigOf(def.wears!)) : rigOf(def.wears!)), fits = (g: THREE.BufferGeometry): THREE.BufferGeometry => (slim ? soberShape(rigOf(def.wears!), g) : g), inst = instantiateRig(rig), paint = body && desc.kind === 'enemy' && !def.made ? aired(body.geometry) : body?.geometry, geometry = !paint ? NOBODY : tint ? tinted(paint, tint[0], tint[1]) : paint;
   const seed = (desc.seed ^ hashString(desc.def)) >>> 0;
   // A few percent of size variation keeps a pack from looking stamped out.
   const jitter = desc.kind === 'player' || desc.scale > 1.3 ? 1 : 0.97 + (seed % 61) / 1000;
@@ -89,9 +91,9 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   model.scale.setScalar(scale);
   object.add(model);
 
-  const mesh = new THREE.SkinnedMesh(geometry, toonCharacterMaterial());
+  const mesh = new THREE.SkinnedMesh(geometry, def.made?.material ?? toonCharacterMaterial());
   const ink = new THREE.SkinnedMesh(geometry, outlineMaterial());
-  model.add(mesh, ink);
+  model.add(mesh); if (!def.made || def.made.ink) model.add(ink);
   // The skeleton works in model space ('detached'), so a character that only moves needs no new matrices.
   const id = new THREE.Matrix4();
   const send = (gl: THREE.WebGLRenderer): void => inst.skeleton.send(gl);
@@ -120,7 +122,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   const putOn = (c: Clothes): void => {
     const old = clothes;
     clothes = c; reach = c.reach; glows = glowing(c.reach.glows);
-    mesh.geometry = ink.geometry = c.near;
+    mesh.geometry = ink.geometry = fits(c.near);
     mesh.visible = ink.visible = true;
     anim.restyle(c.anims, c.used);
     if (old) giveBack(old);
@@ -220,7 +222,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
         // An enemy keeps its line much longer: in front of bright grass it is what one sees of him.
         ink.visible = d < (foe ? 58 : 33) + (ink.visible ? 3 : 0) && mesh.visible;
         mesh.castShadow = d < 26;
-        if (clothes) { const g = d < (mesh.geometry === clothes.near ? FINE_M + 2 : FINE_M) ? clothes.near : clothes.far; if (mesh.geometry !== g) mesh.geometry = ink.geometry = g; }
+        if (clothes) { const g = d < (mesh.geometry === fits(clothes.near) ? FINE_M + 2 : FINE_M) ? fits(clothes.near) : fits(clothes.far); if (mesh.geometry !== g) mesh.geometry = ink.geometry = g; }
       }
       flash = Math.max(0, flash - dt * 9 * (0.35 + flash));
       highlight += (highlightTarget - highlight) * Math.min(1, dt * 18);
