@@ -128,13 +128,15 @@ function dress(p: Place): Village {
   // ── Nobody shows a lane a bare wall ──
   // Wood under the eaves, a barrel at the corner, what the shop has no room for: whatever people lean against the back of a house where others go by.
   const walls = [...stood.map(({ c, plot }) => ({ ...c, seed: plot.seed })), ...here.filter((s) => s.kind === 'gable_house').map((s) => ({ s, home: true, yaw: s.yaw, ...halvesOf(s.kind, s.s), seed: hashString(`${Math.round(s.x)} ${Math.round(s.z)}`) }))];
+  /** Between two houses that stand close, nothing: whoever goes in there has to come out again. */
+  const past = (wall: Pt & { yaw: number }, u: number, h: { hx: number; hz: number }): boolean => g.free({ ...from(wall, u, h.hz * 2 + 0.75), yaw: wall.yaw, hx: h.hx + 0.3, hz: 0.6 }, 0, true);
   for (const c of walls) {
     const q = mulberry32(c.seed + 31), things: readonly StructureKind[] = c.home ? ['log_pile', 'rain_barrel', 'garden_bush', 'planter_box', 'bench'] : ['crates', 'log_pile', 'barrels', 'rain_barrel', 'garden_bush', 'sack_heap'];
     for (const [w, d, half, turn] of [[0, -c.hz, c.hx, Math.PI], [c.hx, 0, c.hz, Math.PI / 2], [-c.hx, 0, c.hz, -Math.PI / 2]] as const) {
       if (edge(from(c.s, w, d)) > 6.2) continue; const wall = { ...from(c.s, w, d), yaw: c.yaw + turn };
       // Where it is long, somebody has built a shed against it.
-      const shed = half > 4 ? from(wall, (q() - 0.5) * half, halvesOf('shed').hz + 0.1) : null; if (shed) g.put('shed', shed.x, shed.z, wall.yaw, { seed: Math.floor(q() * 1e6), gap: 0.01 });
-      for (let u = -half + 0.7 + q() * 0.5, i = Math.floor(q() * 9); u < half - 0.5; i++) { const kind = things[i % things.length]!, h = halvesOf(kind, 1), at = from(wall, u + h.hx, h.hz + 0.07); u += h.hx * 2 + (g.put(kind, at.x, at.z, wall.yaw, { seed: Math.floor(q() * 1e6), gap: 0.01 }) ? 0.35 + q() * 1.9 : 0.4); }
+      const su = (q() - 0.5) * half, shed = half > 4 && past(wall, su, halvesOf('shed')) ? from(wall, su, halvesOf('shed').hz + 0.1) : null; if (shed) g.put('shed', shed.x, shed.z, wall.yaw, { seed: Math.floor(q() * 1e6), gap: 0.01 });
+      for (let u = -half + 0.7 + q() * 0.5, i = Math.floor(q() * 9); u < half - 0.5; i++) { const kind = things[i % things.length]!, h = halvesOf(kind, 1), at = from(wall, u + h.hx, h.hz + 0.07); u += h.hx * 2 + (past(wall, u + h.hx, h) && g.put(kind, at.x, at.z, wall.yaw, { seed: Math.floor(q() * 1e6), gap: 0.01 }) ? 0.35 + q() * 1.9 : 0.4); }
     }
   }
   for (const { c, plot } of stood) if (c.home) { fence(g, plot, input, TOWNLY.has(c.s.kind) ? c.front + c.hz : Math.min(plot.d * 0.5, c.front * 0.6), !plots.some((o) => o !== plot && far(o.quad[0], plot.quad[1]) < 1.2)); overgrown(g, plot, mulberry32(plot.seed + 77)); }
