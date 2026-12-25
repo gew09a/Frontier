@@ -16,18 +16,15 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 8 tests using 1 worker
+Running 6 tests using 1 worker
 
-(node:3756) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3443) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m2-world.spec.ts:57:3 › M2 telegraphs at 120 ms round trip › standing in the circle hurts (7.9s)
-  ✓  2 tests/e2e/m2-world.spec.ts:61:3 › M2 telegraphs at 120 ms round trip › walking out of it 300 ms after the warning saves you (7.5s)
-  ✓  3 tests/e2e/m2-world.spec.ts:80:3 › M2 world rules › picture: a telegraph on the ground (17.5s)
-  ✓  4 tests/e2e/m2-world.spec.ts:87:3 › M2 world rules › a right click starts the fight, and after the kill Tab finds the one still on me (5.7s)
-  ✓  5 tests/e2e/m2-world.spec.ts:120:3 › M2 world rules › a kill gives experience and frees the target; loot, wear, and the numbers change (22.3s)
-  ✓  6 tests/e2e/m2-world.spec.ts:159:3 › M2 world rules › the character still walks while Settings is open and a slider has the focus (1.1s)
-  ✓  7 tests/e2e/m2-world.spec.ts:173:3 › M2 world rules › dying pulls the camera back; rising again puts me at the safe spot with full health (21.1s)
-    champion down; I cast 20, rolled back: none
-  ✓  8 tests/e2e/m2-world.spec.ts:193:3 › M2 world rules › three players bring down the champion (25.0s)
+  ✓  1 tests/e2e/m2-warrior.spec.ts:17:3 › M2 warrior › Savage Strike: answers inside the key event, then hurts, bleeds and builds rage @smoke (2.2s)
+  ✓  2 tests/e2e/m2-warrior.spec.ts:37:3 › M2 warrior › Cleave hits everything in front @smoke (3.5s)
+  ✓  3 tests/e2e/m2-warrior.spec.ts:58:3 › M2 warrior › Shield Bash interrupts the Cultist and stuns it (2.5s)
+  ✓  4 tests/e2e/m2-warrior.spec.ts:84:3 › M2 warrior › Taunt pulls an enemy off a friend (5.3s)
+  ✓  5 tests/e2e/m2-warrior.spec.ts:112:3 › M2 warrior › Defensive Stance switches on and off (2.2s)
+  ✓  6 tests/e2e/m2-warrior.spec.ts:121:3 › M2 warrior › picture: the blow, the number and the flash share one frame (5.8s)
 
-  8 passed (2.6m)
+  6 passed (52.0s)
