@@ -167,7 +167,7 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
       for (const [x, y] of s.free) for (let a = x; a + need.w <= y + 0.01; a += Math.min(2.5, Math.max(0.5, y - x - need.w))) {
         const m = spot(s, a + need.w / 2, 0), d = far(m, mid), end = need.gate ? REACH[then]! - 8 - d : 0;
         // A corner is worth something to whoever sells, and the second smith goes where the first one is not.
-        const other = plots.reduce((n, p) => (!size && p.kind === kind ? Math.min(n, far(p, m)) : n), 80), corner = Math.min(a - x, y - a - need.w) < 0.6 ? 2 : 0, left = Math.min(a - x || 9, y - a - need.w || 9), waste = left < NARROW ? 4 : 0;
+        const other = plots.reduce((n, p) => (!size && p.kind === kind ? Math.min(n, far(p, m)) : n), 80), corner = Math.min(a - x, y - a - need.w) < 0.6 ? 2 : 0, left = Math.min(a - x || 9, y - a - need.w || 9), waste = size && left > 0.5 && left < 9 ? 9 : left < NARROW ? 4 : 0; // Beside ground that is kept there has to be room for a farm, or none at all.
         const score = rank * 14 + (need.gate ? Math.abs(end) * 0.8 : Math.abs(d - seat.near) * 0.5) + (80 - other) * 0.4 - corner + waste + rng() * 3 - (mark ? Math.min(60, straightAhead(ways.net.streets, spot(s, a + need.w / 2, -need.d / 2))) * 1.4 : 0);
         if (score >= worst) continue;
         const q = fit(s, a, a + need.w, need.d - (o.most <= 4 ? 5 : 2), need.d + 3); if (!q) continue;
@@ -221,7 +221,7 @@ const rank = (s: Street): number => (s.kind === 'main' ? 0 : s.kind === 'side' ?
 /** So many houses stand at each stage; the nearest to the market came first. Of narrow plots that will be a town, two or three make one farm (`undivided`). */
 const HOUSES: readonly number[] = [0, 0, 0, 6, 17, 96, 210, 480];
 /** What is narrower than this feeds no family: in a village it is somebody's garden, until a town house stands on it. */
-export const THIN = 8.6;
+export const THIN = 6.9;
 /** So many farms make a hamlet, and so many a village, where a place grows (settlements/stages.ts counts on them). */
 const FARMS: Readonly<Record<3 | 4, number>> = { 3: 8, 4: 24 };
 function settle(plots: Plot[], mid: Pt, cloth: Cloth, grows: boolean): void {
