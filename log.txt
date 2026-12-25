@@ -1,4 +1,21 @@
-frost-s {"calls":595,"triangles":2836949,"programs":32,"geometries":480,"x":-550,"y":74,"z":-2360,"fetchMs":288,"createMs":8006,"helped":true,"settleMs":1052,"built":0,"updateMs":0.152,"slots":125,"kinds":336,"items":25999,"vertices":3261074,"near":44,"far":38,"cards":41641,"portraits":68,"home":"frostmere"}
-frostwood-s {"calls":520,"triangles":2025905,"spent":{"land":1282,"rivers":100,"bridges":10,"foliage":254,"things":339,"woods":79,"air":1,"drift":11,"cloudsea":31,"streets":35,"smalls":5},"x":145,"y":153,"z":-2233,"fetchMs":288,"createMs":8006,"helped":true,"settleMs":1499,"built":36,"updateMs":0.132,"slots":161,"kinds":357,"items":23744,"vertices":3502614,"near":46,"far":40,"cards":39412,"portraits":93,"home":"frostmere"}
-elder-s {"calls":577,"triangles":2106949,"spent":{"land":1360,"rivers":100,"bridges":5,"foliage":256,"things":508,"woods":97,"air":1,"cloudsea":31,"smalls":2},"x":-3157,"y":57,"z":-690,"fetchMs":288,"createMs":8006,"helped":true,"settleMs":3687,"built":104,"updateMs":0.118,"slots":176,"kinds":485,"items":26207,"vertices":4976373,"near":43,"far":37,"cards":48685,"portraits":113,"home":"elderwood"}
-down-s {"calls":577,"triangles":1964666,"spent":{"land":1352,"rivers":100,"bridges":30,"foliage":255,"things":647,"woods":110,"air":1,"cloudsea":31,"streets":50,"smalls":5},"x":-1219,"y":51,"z":1927,"fetchMs":288,"createMs":8006,"helped":true,"settleMs":3670,"built":96,"updateMs":0.135,"slots":176,"kinds":593,"items":29777,"vertices":6255253,"near":44,"far":42,"cards":55090,"portraits":131,"home":"hollowdown"}
+  time is up after 20 of 129 m
+
+road (20 m), low: 547k triangles, 206 calls at its end; 504 s
+  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
+  grass                5119               60             126     14 m       0.30 %                   4 %
+  things               4994               75             130      1 m       0.29 %                   5 %
+  light                 241                0              27     13 m       0.05 %                   5 %
+  time is up after 13 of 129 m
+
+road (13 m), auto: 960k triangles, 266 calls at its end; 498 s
+  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
+  grass               35462              100             566      9 m       1.16 %                   5 %   too much
+  things               5224               92              80      3 m       0.19 %                   4 %
+  light                 287                0              27     13 m       0.05 %                   5 %
+  time is up after 9 of 129 m
+
+road (9 m), high: 1462k triangles, 376 calls at its end; 531 s
+  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
+  grass               33331              100             632      9 m       1.33 %                   5 %   too much
+  things               4121               44             138      3 m       0.29 %                   5 %
+  light                 122                0              11      4 m       0.02 %                   4 %
