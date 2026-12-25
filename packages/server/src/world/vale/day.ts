@@ -53,7 +53,7 @@ export function settleDay(zone: Zone): ValeDay {
   // The lamps outside: from either gate along the road, a step beside the middle of it, to the lake and to the farms.
   for (const [i, [gate, turn]] of ([[-12, [-86, 106]], [12, [150, 102]]] as const).entries()) {
     const way = from(gate), near = (l: readonly { x: number; z: number }[]): number => l.reduce((b, p, k) => (Math.hypot(p.x - turn[0], p.z - turn[1]) < Math.hypot(l[b]!.x - turn[0], l[b]!.z - turn[1]) ? k : b), 0), branch = VALE_ROADS.find((r) => Math.hypot(r.points[0]!.x - turn[0], r.points[0]!.z - turn[1]) < 4)?.points ?? [];
-    const points = [...way.slice(0, near(way) + 1), ...branch], round = points.flatMap((p, k): (readonly [number, number])[] => { const q = points[k + 1]; if (!q || k % 2 || Math.hypot(p.x - TOWN.x, p.z - TOWN.z) < 40) return []; const l = Math.hypot(q.x - p.x, q.z - p.z) || 1; return [[p.x + ((q.z - p.z) / l) * 1.5, p.z - ((q.x - p.x) / l) * 1.5]]; });
+    const points = [...way.slice(0, near(way) + 1), ...branch], round = points.flatMap((p, k): (readonly [number, number])[] => { const q = points[k + 1]; if (!q || Math.hypot(p.x - TOWN.x, p.z - TOWN.z) < 40) return []; const l = Math.hypot(q.x - p.x, q.z - p.z) || 1, x = p.x + (q.z - p.z) / l, z = p.z - (q.x - p.x) / l; return [isClear(zone.collision, x, z, BODY_R) ? [x, z] : [p.x, p.z]]; });
     walker('elder', 'villager', round[0]![0], round[0]![1], { kind: 'round', pace: 1.3, round, i: 1, owl: true, door: homes[inn.length + i] ?? null });
   }
   for (const { body, places } of housefolk()) { const [at] = places as [Errand]; walker(body, 'villager', at.x, at.z, { kind: 'home', own: places, at, door: places.find((q) => q.doing === 'seated') ?? at, until: rng() * 9000 }); walkers.at(-1)!.e.doing = at.doing; }
