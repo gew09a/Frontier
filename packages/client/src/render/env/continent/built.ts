@@ -34,7 +34,7 @@ const BIG_M = 1650, PLAIN_M = 1000, SMALL_M = 210, TINY_M = 115;
 const CLOSE_M = 520, AGAIN_M = 160;
 /** Cells from the middle of the land to beyond its shores. Further out nobody builds, and a cell's number would be that of another. */
 const EDGE = 90;
-const onlyNear = (b: Built): boolean => (TINY.has(b.kind) || SMALL.has(b.kind) || FLAGS.has(b.kind)) && !shines(b.look ?? b.kind);
+const onlyNear = (b: Built): boolean => (TINY.has(b.kind) || SMALL.has(b.kind)) && !FLAGS.has(b.kind) && !shines(b.look ?? b.kind);
 
 interface Standing { b: Built; t: Thing }
 interface Cell { cx: number; cz: number; things: Map<string, Standing>; /** The small things, too. */ whole: boolean }

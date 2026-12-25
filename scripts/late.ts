@@ -43,7 +43,7 @@ for (const route of args.filter((a) => !a.startsWith('--')).length ? args.filter
   const labour = createLabour(shop, () => worker as unknown as Worker); worker.onmessage!({ data: { ready: true } });
   const answer = (to: number): void => { for (;;) { let b: (typeof box)[number] | null = null; for (const q of box) if (q.at <= to && (!b || q.at < b.at)) b = q; if (!b) break; box.splice(box.indexOf(b), 1); worker.onmessage!({ data: b.m }); } while (casts.length && casts[0]!.at <= to) caster.onmessage!({ data: casts.shift()!.m }); };
   const c0 = cpu(), steps = continentSteps({ ...ZONES.continent, spawn: { x: x0, z: z0, yaw: 0 } }, { land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter, labour, foundry });
-  let s = steps.next(); while (!s.done) { now += 4; answer(now); const t = cpu(); s = steps.next(); now += (cpu() - t) / quick; }
+  let s = steps.next(); while (!s.done) { now += 0.1; answer(now); const t = cpu(); s = steps.next(); now += (cpu() - t) / quick; }
   const env = s.value, camera = new THREE.PerspectiveCamera(58, 1.95, 0.2, 14000), focus = new THREE.Vector3(), way = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / way, uz = (z1 - z0) / way;
   let mark = 0;
   const frame = (d: number): number => {
