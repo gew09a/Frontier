@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { FOOTPRINTS, weatherAt, type Structure, type WeatherKind, type WeatherPlace } from '@frontier/shared';
 import type { Room } from '@frontier/shared';
 import { PAINTED, surfaceUniforms } from '../materials/index.ts';
+import { roofUniforms } from '../materials/contact.ts';
 
 /**
  * The weather over the player's head right now. What falls where and when is worked out from the clock (shared/weather.ts); here it
@@ -51,7 +52,7 @@ export const HEAVY: Readonly<Record<WeatherKind, Air & { sunI: number; hemiI: nu
 };
 
 // ── The roof over one's own head keeps the rain out of the room, whatever stands open. ──
-export const roofUniforms = { /** Middle, half width and half depth; nothing: no roof. */ uRoof: { value: new THREE.Vector4() }, /** Cosine and sine of its turn; between which heights it is dry. */ uRoofAt: { value: new THREE.Vector4(1, 0, 0, 0) } };
+export { roofUniforms };
 export function noRoof(): void { roofUniforms.uRoof.value.set(0, 0, 0, 0); }
 export function underRoof(s: Structure, room: Room, y: number, up = 1): void {
   const box = FOOTPRINTS[s.kind].k === 'box', wide = s.s, deep = box ? 1 : s.s; let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
