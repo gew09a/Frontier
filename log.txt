@@ -1,90 +1,15 @@
-   74:08 42% life 65% to spend, at -2951,-713: elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:swaddler17 15 m 100%
-   74:10 26% life 40% to spend, at -2951,-713: elderwood:bobbin17 2 m 1%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:swaddler17 15 m 100%
-   74:12 7% life 74% to spend, at -2951,-713: elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 93%, elderwood:bobbin17 2 m 100%, elderwood:swaddler17 15 m 100%
-        began at 100%, 12 s, most at once 7, potions 11: Swaddler 17 after 0 s 100%, Bobbin 17 after 0 s dead, Bobbin 17 after 0 s dead, Bobbin 17 after 0 s 100%, Bobbin 17 after 0 s 100%, Bobbin 17 after 0 s dead, Bobbin 17 after 0 s 37%
-74:13  fell at -2951, -713, beside elderwood:bobbin 17, elderwood:bobbin 17, elderwood:bobbin 17
-74:13  L17  event   died
-74:22  L17          -> Lift a Corner: Dressings looked under (150 m)
-74:50  off the horse at -2947, -710, 40 m from a road, 100%, by elderwood:bobbin 17 from 16 m, elderwood:bobbin 17 from 13 m, elderwood:bobbin 17 from 16 m
-track -3248,1452 -3216,1449 -3183,1444 -3179,1443 -3170,1441 -3161,1440 -3152,1440 -3156,1440 -3165,1440 -3172,1440 -3179,1440 -3186,1440 -3192,1441 -3199,1441 -3206,1442 -3213,1442 -3219,1443 -3225,1444 -3232,1446 -3239,1447 -3239,1447 -3188,1437 -3135,1437 -3113,1394 -3109,1341 -3097,1290 -3083,12
 
-ranger: level 17 after 75 min, 3 deaths, 133 kills, 18 quests, 37263 coins, 51 rides, off again for a fight 21 times; xp discovery 6050, kill 23392, objective 7023, quest 41280
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 18:38  16 at 34:42  17 at 62:16
-more than 3 min without news: 6:13-11:25 after Kindly Tick One: In the opinion of those asked, it was hardly. (good); 13:52-18:38 after Deathwatch Beetle; 29:08-32:15 after The Burning Ground; 63:29-67:26 after Leaning on the House
-time: walk 45%, fight 22%, read 15%, rest 8%, work 6%, idle 4%, dead 0%; words 10% of it all, the rest of the reading is buttons and lessons (offers 6.1%, rewards 4.0%, buttons 2.8%, lessons 0.8%, clothes 0.4%, scenes 0.4%, shops 0.3%); walking with nobody and nothing near 238 s
-min  walk fight read rest work  alone  where | new
-  0    24   13    0    0   24     3  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; foe Tollman; foe Toll Archer; place The Long Hedges
-  1    30    0    0    0   29     0  Third Milestone, The Long Hedges, The Nine Aunts | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); place The Nine Aunts
-  2    60    0    0    0    0     1  The Nine Aunts, The Windfalls, Thornglade | foe Harpy Scold; foe Tor Ram; foe Stone Harpy; foe Mast Boar; place The Windfalls; foe Fern Wolf; foe Walking Windfall; foe Old Stagger; place Thornglade
-  3    42    0   11    0    4    27  Thornglade | person Bettany of the Bent Thorn; quest By Your Leave
-  4    16    0   41    0    0    10  Thornglade | done By Your Leave; quest The One With the Nail In; quest If the Road's In; person Hedge Gate Board; quest Pigs at the Roots
-  5    32    0   24    0    0     6  Thornglade, The Windfalls | person Dunstan of the Wet Alder; quest It Has Fooled Two Magistrates; person Agnes of the Low Elm; quest Look at the Smoke; event Kindly Tick One
-  6    38   10    0    0   11     0  The Windfalls | event Kindly Tick One: In the opinion of those asked, it was hardly. (good)
-  7    11   25    0   17    5     0  The Windfalls | 
-  8     8   31    0   16    2     0  The Windfalls | 
-  9    21   14    0   16    6     0  The Windfalls | 
- 10    42    7    0    0    8     2  The Windfalls, Thornglade | 
- 11    24    0   30    0    0     7  Thornglade | done It Has Fooled Two Magistrates; person Iven of the Nettle Oak; person Hew of the Nettle Oak; quest One Hand Wide
- 12    29   12    0   18    1     5  Thornglade, The Ringed Acre | event Much Better, Thank You; foe Ringer; place The Ringed Acre; foe Bark Stripper; event Much Better, Thank You: He is holding his thumb up to the light. (good)
- 13    21   25    0    9    4     0  The Ringed Acre | foe Deathwatch Beetle
- 14    27   15    0   17    1     0  The Ringed Acre | 
- 15    43   16    0    0    1     0  The Ringed Acre | 
- 16    32   21    0    0    6     1  The Ringed Acre | 
- 17    29    6    0   13    9     0  The Ringed Acre | 
- 18    30    5   22    0    1    12  The Ringed Acre, Thornglade | level level 15; done One Hand Wide; quest But You'd Have More Bark
- 19    18    0   40    0    0    11  Thornglade | done The One With the Nail In; quest Like a Man Going to Bed; quest Which Side Is In; quest Road, Clearing Of
- 20    38    7    4    0    8     6  Thornglade, The Windfalls | quest Rings
- 21     4   39    2    9    4     0  The Windfalls | gear Weathervane Amulet (rare neck 17)
- 22    42    0   15    0    0    12  The Windfalls, Thornglade | event Kindly Tick One: He has ticked it for you. (good)
- 23    39    8    4    0    6    14  Thornglade, The Ringed Acre | done Like a Man Going to Bed; gear Hornet-Sting Warbow (rare mainhand 16); gear Hornet-Sting Warbow (rare mainhand 16)
- 24    32   16    0    0    9     0  The Ringed Acre | foe Rafe Coyle
- 25    26   29    3    0    1     2  The Ringed Acre | gear Boiled Shoulders of the Whetstone (uncommon shoulders 18); gear Blizzardcall Amulet (epic neck 18)
- 26    26    4   16   12    1    12  The Ringed Acre, Thornglade | done But You'd Have More Bark; gear Marksman's Recurve (rare mainhand 17); gear Marksman's Recurve (rare mainhand 17)
- 27    51    7    0    0    1     8  Thornglade, Five Nights | event In Arrears; foe Moss Bear; event In Arrears: It has written that down. (good); foe Small Change; person Jessamy Sleight; place Five Nights
- 28     5    0   51    0    0     0  Five Nights | person A Plank; person Nolly Sleight; done Look at the Smoke; quest The Stool With One Leg; quest Not Ours, the Ones Moving; quest Eighty to the Minute
- 29    23   16    2   16    1     0  Five Nights, The Burning Ground | quest It Screams; place The Burning Ground
- 30    19   23    0   18    1     0  The Burning Ground | 
- 31    36   19    0    0    2    14  The Burning Ground | 
- 32     3   24    0   15    6     0  The Burning Ground | event The Stool With One Leg: They are coming; event The Stool With One Leg: Wave 1 of 3; event The Stool With One Leg: It has gone quiet. Sit down for a moment; event The Stool With One Leg: Wave 2 of 3
- 33    21   16    3   16    1     0  The Burning Ground, Five Nights | event The Stool With One Leg: Wave 3 of 3
- 34     4    0   49    0    0     0  Five Nights | done The Stool With One Leg; gear Oxhide Strap of Hail (uncommon waist 15); gear Oxhide Strap of Hail (uncommon waist 15); quest Stool Free; level level 16; done Eighty to the Minute; quest With a Hat Glued On
- 35    24   19    0    0   15     0  Five Nights, The Burning Ground | 
- 36    24   12    0    0   16     0  The Burning Ground | event Stool Free: They are coming; event Stool Free: Wave 1 of 2; event Stool Free: Wave 2 of 2
- 37    26   14   16    0    1     0  The Burning Ground, Five Nights | 
- 38    41    2   14    0    0     0  Five Nights, The Burning Ground | done With a Hat Glued On; quest The Dresser of Stumps; foe Tobit Crane
- 39    28   28    2    0    1     0  The Burning Ground | gear Duelist's Strap (rare waist 18); foe Handprint Pike; foe Ash Levy; foe Ash Hound
- 40    44    0   14    0    0     0  The Burning Ground, Five Nights | done The Dresser of Stumps; gear Restless Shoulders (rare shoulders 17); gear Restless Shoulders (rare shoulders 17); event Not at Home
- 41    23   34    0    0    3     0  The Burning Ground | event Not at Home: He is writing "moved" on it. (good); foe Fire-Pot Boy; foe Camp Sergeant; foe Stoker; person Garrick Osier; foe Host Crossbow; person Wendel Eastman; person Rikard Dray; foe Sapper
- 42    37   16    0    0    0     0  Five Nights, The Burning Ground | event died
- 43    13   33    2   10    3     0   | gear Bronze Ring of Hail (uncommon finger 17)
- 44    14   23    0   18    2     2   | 
- 45    27   26    0    0    3    13   | foe Down Wolf
- 46    11   28    0   14    1     2   | foe Crowned Stag
- 47    16   19    0   25    1     5   | 
- 48    10   24    0   21    2     0   | event stump_camp falls after 8:17
- 49    45    0   14    0    0     2  The Burning Ground, Five Nights | done It Screams; gear Boiled Gloves of the Kiln (uncommon hands 16); gear Boiled Gloves of the Kiln (uncommon hands 16)
- 50    51    8    0    0    1     0   | event Mind the Step; foe Lamp Moth; event Mind the Step: She has leant it against a tree. It is not one that she knows. (good)
- 51    60    0    0    0    0     0   | foe Twice-Fired; foe Toll Captain; foe Rain Toad
- 52    38    0   20    0    0     2  Rootholm | person Perrin of the Long Lime; person Tove of the Twice-Struck; person Yarrow of the Three Sisters; person Marl of the Twice-Struck; person Linnet of the Quiet Holly; person Ysmay of the Quiet Holly; person Mab of the Long Lime; person Knocking Post; 
- 53     5    0   51    0    0     0  Rootholm | quest What No Sounds Like; skill Volley 3; skill Jaw Trap 1; skill Rattling Shot 2; skill Quick Shot 4; skill Pinning Shot 3; skill Aimed Shot 4
- 54    15    0   38    0    0     0  Rootholm | done A Twig, Bent Double; person Garn of the Hollow Beech; person Tansy of the Split Ash; quest Somebody Drinks the Lamps; quest Being From Away
- 55    13    0   41    0    0     1  Rootholm | quest Till Your Eyes Water; quest Eleven Stools; quest One of Everything; quest Within Talking Distance
- 56    24   34    0    0    2     3  Rootholm, The Leaffall | event About a Beech; place The Leaffall
- 57     6   30    0   23    1     0  The Leaffall | event About a Beech: Somewhere in the Named Wood there is a small tree with your name on it. (good)
- 58    25    6   22    0    4     2  The Leaffall | person Ines of the Wet Alder; quest Brown; quest I Saw Ground
- 59    26   20    0    4    9     0  The Leaffall | event While I Blink; event While I Blink: He is looking at all of them, one after the other, very quickly. (good)
- 60    40    7    0    0   10     0  The Leaffall | foe Spoons
- 61    35   12   12    0    0    15  The Leaffall, Rootholm | done Brown; gear Bronze Brazier Stone of the Quarry (uncommon trinket 17); gear Bronze Brazier Stone of the Quarry (uncommon trinket 17)
- 62    17    0   40    0    0     3  Rootholm | level level 17; done Somebody Drinks the Lamps; quest You've Missed One; skill Field Dressing 1; skill Poison Arrow 4
- 63    43    0   14    0    0     8  Rootholm, The Leaffall | quest For My Lamps; person Maris of the Leaner; quest Leaning on the House
- 64    10   36    0   11    2     1  The Leaffall | 
- 65    26   21    0   10    1     3  The Leaffall | 
- 66    53    0    6    0    0    22  Rootholm | 
- 67    40    0   20    0    0     0   | person Garrick Lock; person Cade of the Hollow Beech; done Eleven Stools
- 68    20   24    2   10    2     0  The Silk Water | quest Nobody Signs Them Out; foe Swaddler; foe Bobbin; place The Silk Water; foe Stitcher
- 69    23   31    0    0    6     0  The Silk Water | 
- 70    14   33    0    0    8     0  The Silk Water | event died
- 71    38    8    0    0    7     0  The Silk Water | 
- 72    36    1   21    0    1     0  The Silk Water, The Moth Lofts | place The Moth Lofts; done Nobody Signs Them Out; gear Boiled Tunic of the Whetstone (uncommon chest 17); gear Boiled Tunic of the Whetstone (uncommon chest 17)
- 73    30   15    1    9    3     0  The Silk Water | quest Lift a Corner
- 74    26   21    0    0    3     0  The Silk Water | event died
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 5241ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 595ms
+     ✓ mage against one of its own level: wins, and notices 336ms
+     ✓ ranger against one of its own level: wins, and notices 318ms
+     ✓ the first enemy forgives everything, an elite does not 1271ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  14:18:34
+   Duration  9.71s (tests 55%, transform 38%, import 8%)
+
