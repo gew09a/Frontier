@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import type { Rng } from '@frontier/shared';
-import { GATHER_BEATS, WORK_BEATS, WORK_REACH, materialOf, nodeById } from '@frontier/shared/crafts';
+import { GATHER_BEATS, WORK_BEATS, WORK_REACH, materialOf, nodeById, nodesNear, type CraftNode } from '@frontier/shared/crafts';
 import type { ClientEntity, GameContext } from '../../contracts.ts';
+import { craftStore } from '../../game/craftStore.ts';
 import { clamp01 } from './core/ease.ts';
 import { RAMP_ID, type RampName } from './core/ramps.ts';
 import type { Seq, Stage } from './core/stage.ts';
@@ -29,6 +30,9 @@ const BLOWS: Readonly<Record<string, readonly [Seq, Seq]>> = {
   leatherworker: [[puff('bone', 2, 0.06)], [puff('bone', 5, 0.09), chips('leaf', 5, 0.14)]],
 };
 const RAMP_OF: Readonly<Record<string, RampName>> = { bloom: 'ember', candle_iron: 'brass', ewe_iron: 'steel', lark_ash: 'leaf', ridge_fir: 'leaf', hedge_elm: 'leaf', nettle: 'nature', heath_flax: 'nature', down_wool: 'silk' };
+/** Now and then the light catches what is there to be taken: seen from the road, and gone before one can stare at it. */
+const GLINT_M = 62, GLINT_EVERY_MS = 2600, GLINT_HIGH: Readonly<Record<string, number>> = { metal: 0.95, timber: 0.62, fibre: 0.98, herb: 0.6 };
+const glint = (ramp: RampName, size: number): Seq => [{ k: 'glyph', glyph: 'glint', ramp, stage: [0, 1.4], ms: 520, size: [size * 0.25, size], ease: 'outQ', hold: 0.45 }];
 /** How high above its foot a thing is struck. */
 const HEIGHT: Readonly<Record<string, number>> = { metal: 0.62, timber: 0.46, fibre: 0.42, hide: 0.35, smith: 0.98, leatherworker: 1.02 };
 
@@ -36,6 +40,21 @@ interface Flight { ramp: number; x: number; y: number; z: number; t: number; dur
 export interface Handiwork { /** Where my last blow has landed: what comes of it comes from there. */ readonly at: { x: number; z: number }; got(goods: Readonly<Record<string, number>>, x: number, z: number): void; update(dt: number): void; clear(): void }
 export function createHandiwork(ctx: GameContext, stage: Stage, shake: (amount: number, x: number, z: number) => void, rng: Rng): Handiwork {
   const { state, bus } = ctx, seen = new Map<number, { abil: string; p: number }>(), flights: Flight[] = [], q = new THREE.Quaternion(), e3 = new THREE.Euler(), mine = { x: 0, z: 0 };
+  let about: CraftNode[] = [], nextLook = 0, last = 0;
+  /** Each at its own moment of the round, by its number: never two in step, and nothing to remember. */
+  const shine = (now: number): void => {
+    const me = state.me!;
+    if (now >= nextLook) { nextLook = now + 700; about = nodesNear(state.zone ?? '', me.x, me.z, GLINT_M).filter((n) => craftStore.grown(n.id, now)); }
+    for (const n of about) {
+      const every = GLINT_EVERY_MS + (n.seed % 1300), off = n.seed % every;
+      if (Math.floor((now + off) / every) === Math.floor((last + off) / every)) continue;
+      const dx = me.x - n.x, dz = me.z - n.z, d = Math.hypot(dx, dz) || 1, side = ((Math.floor((now + off) / every) * 7 + n.seed) % 11) / 11 - 0.5, k = Math.min(0.75, d * 0.3);
+      if (d < 1.6) continue;
+      const x = n.x + (dx / d) * k + (dz / d) * side, z = n.z + (dz / d) * k - (dx / d) * side, p = stage.aim(x, ctx.groundHeight(n.x, n.z) + (GLINT_HIGH[n.material.family] ?? 0.7) * n.size, z);
+      p.yaw = 0; p.scale = 1; p.dx = 0; p.dy = 1; p.dz = 0; stage.play(glint(RAMP_OF[n.material.id] ?? 'brass', 0.42 + Math.min(0.5, d * 0.011)), p);
+    }
+    last = now;
+  };
 
   /** Where the blow lands: on the near side of the thing, so that one sees it past whoever strikes. */
   const landOn = (e: ClientEntity, target: number | null, key: string): { x: number; y: number; z: number; key: string; node?: string } | null => {
@@ -43,7 +62,7 @@ export function createHandiwork(ctx: GameContext, stage: Stage, shake: (amount: 
     const ahead = 0.9, at = o ? { x: o.x, z: o.z } : { x: e.x + Math.sin(e.yaw) * ahead, z: e.z + Math.cos(e.yaw) * ahead };
     // Whoever gave me leave to work here is not what I hit.
     if (o && o.kind === 'npc' && !node) { at.x = e.x + Math.sin(e.yaw) * ahead; at.z = e.z + Math.cos(e.yaw) * ahead; }
-    const d = Math.hypot(at.x - e.x, at.z - e.z) || 1, k = node ? Math.min(0.55, d * 0.4) : 0;
+    const d = Math.hypot(at.x - e.x, at.z - e.z) || 1, k = !node ? 0 : node.material.family === 'timber' ? Math.min(0.2, d * 0.3) : Math.min(0.95, d * 0.5);
     if (d > WORK_REACH + 3) return null;
     const x = at.x + ((e.x - at.x) / d) * k, z = at.z + ((e.z - at.z) / d) * k;
     return { x, y: ctx.groundHeight(x, z) + (HEIGHT[key] ?? 0.5), z, key: node ? (node.material.family === 'timber' ? 'timber' : node.material.id) : key, ...(node ? { node: node.id } : {}) };
@@ -77,6 +96,7 @@ export function createHandiwork(ctx: GameContext, stage: Stage, shake: (amount: 
         for (let n = 0; n < beats.length; n++) if (from < beats[n]! && p >= beats[n]!) beat(e, abil, n, n === beats.length - 1, e.cast?.target ?? (e.isSelf ? state.interactId : null));
       }
       if (!me) { flights.length = 0; return; }
+      shine(performance.now());
       for (let i = flights.length - 1; i >= 0; i--) {
         const f = flights[i]!; f.t += dt / f.dur;
         if (f.t >= 1) { flights[i] = flights[flights.length - 1]!; flights.pop(); continue; }
@@ -86,6 +106,6 @@ export function createHandiwork(ctx: GameContext, stage: Stage, shake: (amount: 
         stage.solids.put('chunk', f.x + dx * k - (dz / d) * w, f.y + (my - f.y) * k + up, f.z + dz * k + (dx / d) * w, q, s, s, s, f.ramp, 0.8, 0.25);
       }
     },
-    clear() { seen.clear(); flights.length = 0; },
+    clear() { seen.clear(); flights.length = 0; about = []; nextLook = 0; },
   };
 }

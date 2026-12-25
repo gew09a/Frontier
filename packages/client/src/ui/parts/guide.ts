@@ -1,4 +1,6 @@
 import type { ActionId } from '../../input/bindings.ts';
+import { nodesNear } from '@frontier/shared/crafts';
+import { craftStore } from '../../game/craftStore.ts';
 import { AREAS, HORSES, HORSE_DEALERS, PEOPLE, STEEDS, TALES, isSteed, trainerOf } from '@frontier/shared';
 import { animate, div, h, keepFocusOut, shownOf } from '../dom.ts';
 import { GUIDE, HINTS, nextStep, type GuideView, type StepId } from '../logic/guide.ts';
@@ -10,7 +12,7 @@ import type { Part, Ui } from '../ui.ts';
 const KEYS = { frontier: 'frontier.guide', briarvale: 'frontier.guide.vale' } as const;
 /** From this level on nobody is new any more. */
 const GROWN_UP = { frontier: 4, briarvale: 6 } as const;
-const FOE_M = 24, LOOT_M = 14;
+const FOE_M = 24, LOOT_M = 14, VEIN_M = 13;
 /** A step that was done in passing should not flash by, and the next one should not trip over it. */
 const CALM_MS = 900;
 /** What can wait (a lesson, a counter) is said for so long, and then again when one is near the person. It used to stand in the corner for a quarter of an hour. */
@@ -48,7 +50,7 @@ export function createGuide(ui: Ui): Part {
   /** How long these two have been up. */
   const up = { trainer: 0, junk: 0 };
   const v: GuideView = { walked: 0, log: [], handedIn: 0, kills: 0, foeNear: false, lootNear: false, looted: false, sawMap: false };
-  const w: ValeView = { walked: 0, talked: false, tales: 0, ready: 0, hunts: 0, told: 0, kills: 0, foeNear: false, lootNear: false, looted: false, lessons: 0, learned: false, junk: 0, traded: false };
+  const w: ValeView = { walked: 0, talked: false, tales: 0, ready: 0, hunts: 0, told: 0, kills: 0, foeNear: false, lootNear: false, looted: false, lessons: 0, learned: false, junk: 0, traded: false, vein: null, took: false };
   ui.on('xp', (ev) => { if (ev.reason === 'kill') v.kills++; else if (ev.reason !== 'discovery') v.handedIn++; });
   ui.on('loot', (ev) => { if (ev.from !== 'quest' && ev.from !== 'shop') v.looted = true; });
   ui.on('local:talk', () => { w.talked = true; });
@@ -63,7 +65,7 @@ export function createGuide(ui: Ui): Part {
   const keys: Readonly<Record<string, () => string[]>> = {
     walk: () => (['forward', 'strafeLeft', 'back', 'strafeRight'] as ActionId[]).map((a) => ui.key(a)),
     interact: () => [ui.key('interact')], targetNext: () => [ui.key('targetNext')],
-    ride: () => [ui.key('ride')], slots: () => [ui.key('slot1'), ui.key('slot2')], book: () => ['P'], talents: () => ['N'], map: () => ['M'], enter: () => ['Enter'],
+    ride: () => [ui.key('ride')], slots: () => [ui.key('slot1'), ui.key('slot2')], book: () => ['P'], talents: () => ['N'], map: () => ['M'], stores: () => ['K'], enter: () => ['Enter'],
   };
   const write = (hint: { title: string; text: string }) => {
     title.textContent = hint.title;
@@ -85,6 +87,8 @@ export function createGuide(ui: Ui): Part {
     for (const t of state.tales.log) { const d = TALES[t.id]; if (!d || d.goals.every((g) => g.t === 'talk')) continue; if (t.status === 'ready') w.ready++; else if (d.goals.some((g) => g.t === 'kill')) w.hunts++; }
     w.lessons = cls && state.self ? lessonRows(cls, state.self.known, me.level, state.inv?.coins ?? 0).now.filter((r) => r.state === 'open').length : 0;
     w.junk = junkOf(state.inv?.goods ?? {}).n;
+    w.took ||= Object.keys(craftStore.state.taken).length > 0 || state.crafts.now.length > 0;
+    w.vein = w.took ? null : nodesNear('briarvale', me.x, me.z, VEIN_M)[0]?.material.name ?? null;
     const near = (p: { x: number; z: number }): boolean => Math.hypot(p.x - me.x, p.z - me.z) < NEAR_M;
     if (up.trainer > SAID_MS && !(cls && near(PEOPLE[trainerOf(cls)]))) w.lessons = 0;
     if (up.junk > SAID_MS && !TRADERS.some(near)) w.junk = 0;
@@ -143,7 +147,7 @@ export function createGuide(ui: Ui): Part {
       changeAt = 0;
       step = next;
       if (!step) { shown(false); return; }
-      write(zone === 'frontier' ? HINTS[step as StepId] : valeHint(step as ValeStepId, state.classId ?? 'warrior'));
+      write(zone === 'frontier' ? HINTS[step as StepId] : valeHint(step as ValeStepId, state.classId ?? 'warrior', w.vein ?? undefined));
       animate(card, ui.calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: '-24px 0' }, { opacity: 1, translate: '0 0' }], 260);
     },
   };

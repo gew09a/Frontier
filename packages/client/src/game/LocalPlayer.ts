@@ -16,6 +16,8 @@ const ACT_TURN_RATE = 30;
 const LOOK_TURN_RATE = 32;
 /** After an instant attack the character keeps facing its victim this long, even on the run. */
 const ENGAGE_MS = 420;
+/** Near enough to begin; from here on he slows down; and whoever is held up by something begins where he is. */
+const THERE_M = 0.13, SHORT_M = 0.45, STEP_MS = 750;
 
 export interface LocalPlayer {
   /** Movement keys held, airborne or dashing. Interrupts casting. */
@@ -33,6 +35,8 @@ export interface LocalPlayer {
   /** Turn to a target because we are attacking it. `holdMs` 0 = until release(). */
   engage(targetId: number, nowMs: number, holdMs?: number): void;
   release(nowMs: number): void;
+  /** Go to that place, a step or two off, and then do it. Any key of one's own ends it, and it is not done. */
+  stepTo(x: number, z: number, nowMs: number, then: () => void): void;
   /**
    * Simulate the next command now instead of at its due time (the clock is debited, so nobody
    * gains speed). Used when an ability depends on the heading: the server judges it by the yaw
@@ -85,6 +89,8 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
   let engagedUntil = 0;
   let lastX = 0, lastZ = 0;
   let resuming = false;
+  /** The step or two to where the hands are needed. */
+  let going: { x: number; z: number; until: number; then: () => void } | null = null;
   /** First command of the current stretch of movement, or -1. */
   let movingSeq = -1;
 
@@ -101,7 +107,15 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
     if (!alive) { dir.x = dir.z = 0; return; }
     if (override) { dir.x = override.x; dir.z = override.z; up = override.up; fast = override.fast; return; }
     const { flying, diving, swimming } = prediction;
-    if (!flying && !diving && !swimming) { moveDirection(input.forward, input.right, course.yaw, dir); return; }
+    if (!flying && !diving && !swimming) {
+      moveDirection(input.forward, input.right, course.yaw, dir);
+      if (!going) return;
+      if (dir.x !== 0 || dir.z !== 0 || pressed) { going = null; return; }
+      const dx = going.x - prediction.state.x, dz = going.z - prediction.state.z, d = Math.hypot(dx, dz);
+      // The last step is as short as it has to be.
+      if (d > THERE_M) { const k = Math.min(1, d / SHORT_M) / d; dir.x = dx * k; dir.z = dz * k; }
+      return;
+    }
     // Forward is where the camera looks, up and down included. On the surface only a look well down counts, or the key for it: a glance at the water drowns nobody.
     const climb = climbAngle(camera.pitch ?? 0), level = input.forward * Math.cos(climb);
     if (swimming && input.forward * Math.sin(climb) + (input.rise ?? 0) > -GO_UNDER) { moveDirection(input.forward, input.right, course.yaw, dir); return; }
@@ -152,6 +166,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
       engagedId = id;
       engagedUntil = holdMs === 0 ? Infinity : nowMs + holdMs;
     },
+    stepTo(x, z, nowMs, then) { if (prediction.flying || prediction.diving || prediction.swimming) { then(); return; } going = { x, z, until: nowMs + STEP_MS, then }; },
     release(nowMs) { if (engagedUntil === Infinity) engagedUntil = nowMs; },
     stepNow(nowMs) {
       if (acc <= -INPUT_DT * 0.5) return;
@@ -179,6 +194,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
         if (prediction.unsent >= 2 || turned || resumed) d.flush();
         lastX = dir.x; lastZ = dir.z;
       }
+      if (going && steps > 0 && ((dir.x === 0 && dir.z === 0) || nowMs > going.until)) { const { then } = going; going = null; dir.x = dir.z = 0; then(); }
       prediction.sample(acc / INPUT_DT, dt, pose);
       visualYaw = turnToward(visualYaw, facing, (facingIn.mouselook ? LOOK_TURN_RATE : facingIn.engaged ? ACT_TURN_RATE : TURN_RATE) * dt);
     },
@@ -197,7 +213,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
       acc = 0;
       resuming = true;
       pressed = false;
-      engagedId = -1; engagedUntil = 0;
+      engagedId = -1; engagedUntil = 0; going = null;
       prediction.sample(1, 0, pose);
     },
   };

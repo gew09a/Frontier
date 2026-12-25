@@ -1,9 +1,9 @@
 import { WORLD_ABILITIES, type AbilityDef } from '@frontier/shared';
-import { NODE_GIVES, hideOf, isGrown, takeNode, type CraftNode } from '@frontier/shared/crafts';
+import { NODE_GIVES, NODE_REACH, REACH_SLACK, hideOf, isGrown, takeNode, type CraftNode } from '@frontier/shared/crafts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import { startWork } from '../../sim/combat/playerCasts.ts';
 import { sendInventory } from '../../sim/combat/loot.ts';
-import { edgeDistance } from '../../sim/combat/rules.ts';
+import { canSee, edgeDistance } from '../../sim/combat/rules.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
 import { changePurse } from '../purse.ts';
 import { INTERACT_RANGE } from '../questGiver.ts';
@@ -35,6 +35,9 @@ export const grownFor = (p: PlayerEntity, n: CraftNode): boolean => isGrown(p.cr
 export function gatherAt(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): void {
   const n = e.craft!.node!;
   if (!grownFor(p, n)) return refuse(p, 'You have been here. Give it time.');
+  if (Math.hypot(p.move.x - n.x, p.move.z - n.z) > NODE_REACH + REACH_SLACK) return refuse(p, 'Too far away.');
+  // Nettles grow along the outside of a wall, too.
+  if (!canSee(zone, p, e)) return refuse(p, 'There is something in the way.');
   if (p.engaged) return refuse(p, 'Not with that on your heels.');
   begin(zone, p, WORLD_ABILITIES[abilOf(n.material.family)], e.id, at);
 }

@@ -4,6 +4,7 @@ import type { Fake } from './fake.ts';
 import { FRONTIER_SCENES } from './frontierScenes.ts';
 import { PARTY_SCENES } from './partyScenes.ts';
 import { LAND_SCENES } from './landScenes.ts';
+import { CRAFT_SCENES } from './craftScenes.ts';
 import { GEAR_SCENES } from './gearScenes.ts';
 import { SIEGE_SCENES } from './siegeScenes.ts';
 import { TOWN_SCENES } from './townScenes.ts';
@@ -34,6 +35,7 @@ export const SCENES: Record<string, Scene> = {
   ...TOWN_SCENES,
   ...TALENT_SCENES,
   ...GEAR_SCENES,
+  ...CRAFT_SCENES,
   /** Nothing going on: how quiet is quiet? */
   idle: { freeze: 5200, run(f) {
     f.player('warrior', 1); f.state.self.combat = false; f.state.self.auto = false; f.state.self.res = 0;

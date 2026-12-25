@@ -14,18 +14,19 @@ const TAU = Math.PI * 2;
 // ── Metal ──
 interface Rock { stone: string; shade: string; top: string; ore: string; glow: number }
 const ROCKS: Readonly<Record<string, Rock>> = {
-  bloom: { stone: '#6f6252', shade: '#5a4e42', top: '#6c7048', ore: '#a8482a', glow: 0.1 },
-  candle_iron: { stone: '#6a6a6c', shade: '#525357', top: '#7c7c74', ore: '#c9a15a', glow: 0.16 },
-  ewe_iron: { stone: '#c2bca8', shade: '#9f9a88', top: '#8f9a68', ore: '#5d6470', glow: 0.04 },
+  bloom: { stone: '#6f6252', shade: '#5a4e42', top: '#6c7048', ore: '#c4532c', glow: 0.2 },
+  candle_iron: { stone: '#6a6a6c', shade: '#525357', top: '#7c7c74', ore: '#e0b45c', glow: 0.24 },
+  ewe_iron: { stone: '#c2bca8', shade: '#9f9a88', top: '#8f9a68', ore: '#4d5a72', glow: 0.1 },
 };
 function outcrop(r: Rnd, k: Rock, taken: boolean): Prop {
   // Three slabs that lean on each other, and a seam that runs through all of them on one slant.
   const slabs: readonly (readonly [number, number, number, number, number])[] = [[-0.42, 0.62, -0.08, 0.72, -0.16], [0.38, 0.46, 0.02, 0.58, 0.22], [0.02, 0.24, 0.42, 0.44, 0.1]], stone: Paint = { c: (f) => (f.ny > 0.72 ? k.top : f.g % 3 ? k.stone : k.shade), v: 0.07, top: 0.16, fade: [-0.2, 0.7, 0.62], surf: 'stone' };
   const out: Prop = [part(join(...slabs.map(([x, y, z, s, lean]) => xf(rock(r, s, { detail: 1, cuts: 7, rough: 0.07, depth: 0.62 }), { s: [0.95, 1.12, 0.8], p: [x, y, z], r: [0.06, r() * TAU, lean] }))), stone)];
   const seam: Poly[] = [], holes: Poly[] = [];
-  for (let i = 0; i < 15; i++) {
-    const t = i / 14, x = -0.95 + 1.8 * t, y = 0.86 - 0.52 * t + (r() - 0.5) * 0.13, z = 0.6 - Math.abs(x) * 0.18 - (y - 0.4) * 0.34 + (r() - 0.5) * 0.06, size = 0.085 + r() * 0.075;
-    if (taken) { if (i % 3 !== 1) holes.push(xf(rock(r, size * 1.15, { detail: 0, cuts: 4 }), { s: [1.2, 0.8, 0.5], p: [x, y, z - 0.03], r: [r() * 3, r() * 3, 0] })); } else seam.push(xf(rock(r, size, { detail: 0, cuts: 5 }), { s: [1.25, 0.85, 0.8], p: [x, y, z], r: [r() * 3, r() * 3, -0.28] }));
+  // It runs right through, so that it shows on both sides, and it stands out from the stone.
+  for (let i = 0; i < 28; i++) {
+    const back = i > 14, t = back ? (i - 15) / 12 : i / 14, x = -0.95 + 1.8 * t, y = 0.86 - 0.52 * t + (r() - 0.5) * 0.13, z = back ? -0.44 + Math.abs(x) * 0.16 + (y - 0.4) * 0.3 - (r() - 0.5) * 0.06 : 0.6 - Math.abs(x) * 0.18 - (y - 0.4) * 0.34 + (r() - 0.5) * 0.06, size = 0.1 + r() * 0.085;
+    if (taken) { if (i % 3 !== 1) holes.push(xf(rock(r, size * 1.15, { detail: 0, cuts: 4 }), { s: [1.2, 0.8, 0.5], p: [x, y, z - (back ? -0.03 : 0.03)], r: [r() * 3, r() * 3, 0] })); } else seam.push(xf(rock(r, size, { detail: 0, cuts: 5 }), { s: [1.25, 0.85, 0.8], p: [x, y, z], r: [r() * 3, r() * 3, -0.28] }));
   }
   if (seam.length) out.push(part(join(...seam), { c: k.ore, glow: k.glow, v: 0.13, top: 0.32, surf: 'metal' }));
   if (holes.length) out.push(part(join(...holes), { c: '#2b2622', v: 0.05, top: 0 }));

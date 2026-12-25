@@ -17,15 +17,19 @@ export function likelyStuff(p: PatternDef, hand: number, goods: Goods): Material
   const all = stuffFor(p), can = all.filter((m) => m.needs <= Math.max(1, hand));
   return can.findLast((m) => billOf(p, m, goods).every((l) => l.have >= l.need)) ?? can.findLast((m) => (goods[m.id] ?? 0) > 0) ?? can.at(-1) ?? all[0]!;
 }
-/** The cut that would do me the most good, for whoever has not chosen one. */
-export function likelyCut(p: PatternDef, m: MaterialDef, hand: number, inv: InventoryState | null, c: ClassId): Profile {
-  const all = cutsFor(p, forMe(p, c) ? c : null);
-  if (!inv) return all[0]!;
-  const score = (x: Profile): number => { const it = madeItem(p, m, x.id, hand, ''), { off } = swapFor(inv.gear, it); return worthOf(gearChange(Object.values(inv.gear), it, off.map((o) => inv.gear[o]!)), 'damage', c); };
-  return all.reduce((a, b) => (score(b) > score(a) + 0.01 ? b : a));
+/** The cuts, the one that would do me the most good first: against what I wear, or by their own worth. */
+export function rankCuts(p: PatternDef, m: MaterialDef, cuts: readonly Profile[], hand: number, inv: InventoryState | null, c: ClassId): Profile[] {
+  if (!inv) return [...cuts];
+  const gear = Object.values(inv.gear), score = new Map(cuts.map((x) => { const it = madeItem(p, m, x.id, hand, ''), { off } = swapFor(inv.gear, it); return [x.id, worthOf(gearChange(gear, it, off.map((o) => inv.gear[o]!)), x.role, c)]; }));
+  return [...cuts].sort((a, b) => score.get(b.id)! - score.get(a.id)!);
 }
-/** "Power, critical hits": what most of its points go into. */
-export const cutWords = (x: Profile): string => Object.entries(x.shares).filter(([, v]) => v >= 0.14).sort((a, b) => b[1] - a[1]).map(([k]) => STAT_NAMES[k as keyof typeof STAT_NAMES].toLowerCase()).join(', ').replace(/^./, (s) => s.toUpperCase());
+/** The one for whoever has not chosen: `role` for what he is after, else to hurt things, else what there is. */
+export function likelyCut(p: PatternDef, m: MaterialDef, hand: number, inv: InventoryState | null, c: ClassId, role: Profile['role'] = 'damage'): Profile {
+  const every = cutsFor(p, forMe(p, c) ? c : null), some = every.filter((x) => x.role === role);
+  return rankCuts(p, m, some.length ? some : every, hand, inv, c)[0]!;
+}
+/** What it would be, in numbers: "4 power, 8 health". */
+export const cutPoints = (p: PatternDef, m: MaterialDef, x: Profile, hand: number): string => Object.entries(madeItem(p, m, x.id, Math.max(hand, m.needs), '').stats).filter(([k, v]) => k !== 'armor' && v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} ${STAT_NAMES[k as keyof typeof STAT_NAMES].toLowerCase()}`).join(', ');
 export const PURPOSE: Readonly<Record<Profile['role'], string>> = { damage: 'To hurt things', tank: 'To stand in front', heal: 'To keep others standing' };
 export const cutName = (id: string): string => PROFILES[id as keyof typeof PROFILES]?.suffix ?? '';
 
@@ -38,9 +42,11 @@ export interface Plan { item: ItemInstance; bill: Line[]; fee: number; first: bo
 export function planOf(p: PatternDef, m: MaterialDef, cut: Profile, me: { crafts: CraftState; inv: InventoryState | null; name: string; near: boolean; room: number }, forOrder: boolean): Plan {
   const hand = Math.max(m.needs, handIn(me.crafts, p.trade)), item = madeItem(p, m, cut.id, hand, me.name), goods = me.inv?.goods ?? {}, bill = billOf(p, m, goods), fee = forOrder ? 0 : workshopFee(item);
   const fail = craftProblem({ pattern: p.id, of: m.id, cut: cut.id, crafts: me.crafts, goods, coins: forOrder ? Infinity : me.inv?.coins ?? 0, room: forOrder ? 1 : me.room }), why = fail ?? (me.near ? null : 'away'), short = bill.findIndex((l) => l.have < l.need);
-  const words = why === null ? '' : why === 'short' ? `${bill[short]!.need - bill[short]!.have} more ${lineName(bill[short]!, m, short)}` : why === 'coins' ? `The place costs ${coinText(fee)}` : why === 'full' ? 'Your bag is full' : why === 'away' ? `Step up to ${TRADES[p.trade].place}` : why === 'hand' ? `Takes hand ${m.needs}` : why === 'trade' ? `Take up ${TRADES[p.trade].name.toLowerCase()} first` : 'That cannot be made';
+  const words = why === null ? '' : why === 'short' ? `${bill[short]!.need - bill[short]!.have} more ${lineName(bill[short]!, m, short)}` : why === 'coins' ? `You need ${coinText(fee)} for the coal and the place` : why === 'full' ? 'Your bag is full' : why === 'away' ? `Step up to ${TRADES[p.trade].place}` : why === 'hand' ? `Takes hand ${m.needs}` : why === 'trade' ? `Take up ${TRADES[p.trade].name.toLowerCase()} first` : 'That cannot be made';
   return { item, bill, fee, first: !me.crafts.made.includes(madeKey(p, m)), why, words, next: nextLevelAt(m, hand) };
 }
+/** What I have been sent for, and have not brought yet. */
+export const gatherWants = (tales: TaleView): Set<string> => new Set(tales.log.flatMap((w) => { const d = TALES[w.id]; return d && w.status === 'active' ? d.goals.flatMap((g, i) => (g.t === 'gather' && goalOpen(d, w.parts, i) ? [...g.of] : [])) : []; }));
 /** From when on somebody can wear it, if not today. */
 export const wearsIt = (i: ItemInstance, c: ClassId, level: number): boolean => wearProblem(i, c, level) === null;
 

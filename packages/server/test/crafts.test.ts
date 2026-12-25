@@ -1,4 +1,4 @@
-import { AREAS, BRIARVALE, INVENTORY_SIZE, SANDBOX, TALES, rollItem, type EnemyId, type ServerMsg } from '@frontier/shared';
+import { AREAS, BRIARVALE, INVENTORY_SIZE, lineOfSightBlocked, SANDBOX, TALES, rollItem, type EnemyId, type ServerMsg } from '@frontier/shared';
 import { CRAFT_NODES, GATHER_MS, MATERIAL_LIST, NODE_GIVES, NODE_REST_MS, NO_CRAFTS, TRADES, WORK_REACH, handOf, madeItem, materialOf, patternOf, pointsFor, valeStations, workshopFee, type TradeId } from '@frontier/shared/crafts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { die } from '../src/sim/combat/death.ts';
@@ -72,6 +72,13 @@ describe('at a vein', () => {
     put(a, s, n.move.x + 30, n.move.z); a.run(GATHER_MS); expect(s.p.inv.goods).toEqual({});
     put(a, s, n.move.x + 1, n.move.z); for (let i = 0; i < 4; i++) s.do({ t: 'interact', id: n.id }); a.run(GATHER_MS + 200); expect(s.p.inv.goods).toEqual({ bloom: NODE_GIVES });
     const o = nodeOf(a, 'bloom', 1); put(a, s, o.move.x + 1, o.move.z); s.do({ t: 'interact', id: o.id }); a.run(300); die(a.zone, s.p, null); a.run(GATHER_MS); expect(s.p.inv.goods).toEqual({ bloom: NODE_GIVES });
+  });
+  it('is not taken from across the road, nor through the palisade it grows along', () => {
+    const { a, s } = setup(), n = nodeOf(a, 'bloom'); calm(a);
+    put(a, s, n.move.x + 4.3, n.move.z); s.do({ t: 'interact', id: n.id }); a.run(GATHER_MS + 200); expect(s.p.inv.goods).toEqual({}); expect(notices(s).at(-1)).toMatch(/Too far/);
+    const wall = [...a.zone.npcs.values()].find((e) => e.craft?.node?.id === 'briarvale:nettle_2')!; let hid = 0;
+    for (let i = 0; i < 24; i++) { const x = wall.move.x + Math.sin(i * 0.262) * 2.4, z = wall.move.z + Math.cos(i * 0.262) * 2.4; if (!lineOfSightBlocked(a.zone.collision, x, z, wall.move.x, wall.move.z)) continue; hid++; put(a, s, x, z); if (!lineOfSightBlocked(a.zone.collision, s.p.move.x, s.p.move.z, wall.move.x, wall.move.z)) continue; s.do({ t: 'interact', id: wall.id }); a.run(GATHER_MS + 200); expect(s.p.inv.goods).toEqual({}); }
+    expect(hid).toBeGreaterThan(0);
   });
   it('a blow in between, and the work is for nothing', () => {
     const { a, s } = setup(), n = nodeOf(a, 'candle_iron'); calm(a);

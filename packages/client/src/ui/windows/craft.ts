@@ -2,7 +2,7 @@ import { INVENTORY_SIZE, type Profile } from '@frontier/shared';
 import { OPEN_TRADES, MOST_TRADES, TEACHES, TRADES, WORK_REACH, cutsFor, handIn, handOf, lineName, madeItem, madeKey, materialOf, patternOf, type MaterialDef, type PatternDef, type TradeId } from '@frontier/shared/crafts';
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
 import { goodIcon, iconClass, itemIcon } from '../icons/index.ts';
-import { PURPOSE, WHERE, cutName, cutWords, forMe, likelyCut, likelyStuff, ordersFor, patternsOf, planOf, storesOf, stuffFor, type Order } from '../logic/crafts.ts';
+import { PURPOSE, WHERE, cutName, cutPoints, forMe, likelyCut, likelyStuff, ordersFor, patternsOf, planOf, rankCuts, storesOf, stuffFor, type Order } from '../logic/crafts.ts';
 import { coinRow } from '../parts/coins.ts';
 import { tipFacts, tipText, tipTitle } from '../parts/tooltip.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -16,6 +16,7 @@ import { createItemCell, itemTip, verdictFor, type ItemCell } from './items.ts';
  */
 export interface CraftWindow extends Part, Dialog { toggle(): void; /** The stores, from the bag. */ stores(): void }
 type Page = TradeId | 'stores';
+const FEW_CUTS = 3;
 
 export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): CraftWindow {
   const { state, intents } = ui.g;
@@ -29,11 +30,12 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   // ── Middle: of what, and what for ──
   const mid = div('craft__mid', work), name = textOf(h('h3', 'craft__name', mid)), what = textOf(div('craft__what', mid));
   div('craft__h', mid, 'Made of'); const stuff = div('craft__stuff', mid), said = textOf(div('craft__said', mid));
-  div('craft__h', mid, 'Cut for'); const cuts = div('craft__cuts', mid);
   div('craft__h', mid, 'It takes'); const bill = div('craft__bill', mid);
+  div('craft__h', mid, 'Cut for'); const aims = div('craft__aims', mid), cuts = div('craft__cuts', mid), more = h('button', 'craft__lay craft__more', mid, { type: 'button', tabindex: '-1' });
   // ── Right: the thing itself ──
   const right = div('craft__right', work), shown = div('craft__thing', right), foot = div('craft__foot', right), make = h('button', 'btn btn--big craft__make', foot, { type: 'button', tabindex: '-1' }), makeText = textOf(h('span', '', make)), note = textOf(div('craft__note', foot));
-  for (const b of [make, lay]) keepFocusOut(b);
+  for (const b of [make, lay, more]) keepFocusOut(b);
+  let all_ = false; more.addEventListener('click', () => { all_ = true; dirty = true; });
 
   const near = (t: TradeId): number | null => { const me = state.me; if (!me) return null; for (const e of state.entities.values()) if (e.meta.station === t && Math.hypot(e.x - me.x, e.z - me.z) <= WORK_REACH + 0.3) return e.id; return null; };
   const cells: ItemCell[] = [];
@@ -103,8 +105,13 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     }));
     said(`${m.name}. ${m.good}${plan.next !== null ? ` One item level more from hand ${plan.next}.` : ''}`);
     // What for: by what one wants to do with it.
-    const usable = cutsFor(p, forMe(p, cls) ? cls : null), roles = [...new Set(usable.map((x) => x.role))];
-    cuts.replaceChildren(...roles.flatMap((r) => [...(roles.length > 1 ? [div('craft__role', null, PURPOSE[r])] : []), ...usable.filter((x) => x.role === r).map((x) => { const b = h('button', `craft__cut ${x.id === cut.id ? 'is-chosen' : ''}`, null, { type: 'button', tabindex: '-1' }); keepFocusOut(b); div('craft__cutName', b, cutWords(x)); div('craft__cutSub', b, cutName(x.id)); b.addEventListener('click', () => { chosen[t] = { ...chosen[t], pattern: p.id, of: m.id, cut: x.id }; dirty = true; }); return b; })]));
+    const usable = cutsFor(p, forMe(p, cls) ? cls : null), roles = [...new Set(usable.map((x) => x.role))], take = (id: string): void => { chosen[t] = { ...chosen[t], pattern: p.id, of: m.id, cut: id }; dirty = true; };
+    aims.hidden = roles.length < 2;
+    aims.replaceChildren(...roles.map((r) => { const b = h('button', `pick ${r === cut.role ? 'is-on' : ''}`, null, { type: 'button', tabindex: '-1', text: PURPOSE[r] }); keepFocusOut(b); b.addEventListener('click', () => { if (r !== cut.role) take(likelyCut(p, m, Math.max(1, hand.hand), state.inv ?? null, cls, r).id); }); return b; }));
+    // The best few of them first. Whoever wants to weigh all of them against each other asks for the rest.
+    const some = usable.filter((x) => x.role === cut.role), rank = new Map(rankCuts(p, m, some, Math.max(1, hand.hand), state.inv ?? null, cls).map((x, i) => [x.id, i])), few = all_ ? some : some.filter((x) => rank.get(x.id)! < FEW_CUTS || x === cut);
+    more.hidden = all_ || few.length === some.length; more.textContent = `${some.length - few.length} more ways to cut it`;
+    cuts.replaceChildren(...few.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!).map((x) => { const b = h('button', `craft__cut ${x.id === cut.id ? 'is-chosen' : ''}`, null, { type: 'button', tabindex: '-1' }); keepFocusOut(b); const n = div('craft__cutName', b, cutName(x.id).replace(/^of (the )?/, '')); if (rank.get(x.id) === 0) div('craft__best', n, 'suits you'); div('craft__cutSub', b, cutPoints(p, m, x, hand.hand)); b.addEventListener('click', () => take(x.id)); return b; }));
     bill.replaceChildren(...plan.bill.map((l, i) => { const id = l.of[0]?.[0] ?? '', r = div(`craft__line ${l.have < l.need ? 'is-short' : ''}`); div(`craft__pic ${goodIcon(id || (i === 0 ? m.id : idOf(lineName(l, m, i))))}`, r); div('craft__lineName', r, l.of.length > 1 ? l.of.map(([x, n]) => `${n} ${materialOf(x)!.name}`).join(', ') : materialOf(id)?.name ?? lineName(l, m, i)); div('craft__have', r, `${Math.min(l.have, 999)} / ${l.need}`); return r; }));
     if (plan.fee > 0) { const r = div(`craft__line ${plan.why === 'coins' ? 'is-short' : ''}`, bill); div('craft__pic ic', r); div('craft__lineName', r, 'Coal, thread, and the place'); coinRow(r, plan.fee); }
     // The thing.

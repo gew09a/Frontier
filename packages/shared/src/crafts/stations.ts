@@ -5,6 +5,8 @@ import type { TradeId } from './types.ts';
 export interface Station { id: string; zone: 'briarvale' | 'continent'; trade: TradeId; name: string; /** On the key prompt. */ verb: string; x: number; z: number; yaw: number }
 /** One stands this near while one works, metres from its middle. */
 export const WORK_REACH = 3.2;
+/** And this near before one is asked in: from here the hammer lands on the iron. */
+export const WORK_NEAR = 2;
 const KIND: Readonly<Record<string, readonly [TradeId, string, string]>> = { smithy: ['smith', 'Anvil', 'Work at the anvil'], armory: ['leatherworker', 'Bench', 'Work at the bench'] };
 
 let vale: readonly Station[] | null = null;

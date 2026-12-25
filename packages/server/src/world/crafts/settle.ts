@@ -1,5 +1,5 @@
 import { CONTINENT } from '@frontier/shared';
-import { CRAFT_NODES, GATHER, GATHER_MS, nodeName, nodesInCell, valeStations, type CraftNode, type Station } from '@frontier/shared/crafts';
+import { CRAFT_NODES, GATHER_MS, nodeName, nodeVerb, nodesInCell, valeStations, type CraftNode, type Station } from '@frontier/shared/crafts';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addLife } from '../../sim/regions.ts';
 import { addEntity, type Zone } from '../../sim/zone.ts';
@@ -26,6 +26,6 @@ export function craftMeta(p: PlayerEntity, e: NpcEntity): Meta {
   const { node, station } = e.craft!;
   if (station) { let m = stations.get(station.id); if (!m) stations.set(station.id, m = { use: 'craft', usable: true, ms: 0, quest: null, mark: null, prompt: station.verb, station: station.trade, ghost: true }); return m; }
   let m = metas.get(node!.id);
-  if (!m) { const all: Meta = { quest: null, mark: null, node: node!.id, ghost: true }; metas.set(node!.id, m = { on: { ...all, use: 'gather', usable: true, ms: GATHER_MS, prompt: GATHER[node!.material.family].verb }, off: { ...all, use: null, usable: false, ms: 0 } }); }
+  if (!m) { const all: Meta = { quest: null, mark: null, node: node!.id, ghost: true }; metas.set(node!.id, m = { on: { ...all, use: 'gather', usable: true, ms: GATHER_MS, prompt: nodeVerb(node!) }, off: { ...all, use: null, usable: false, ms: 0 } }); }
   return grownFor(p, node!) ? m.on : m.off;
 }

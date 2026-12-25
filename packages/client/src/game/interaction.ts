@@ -1,4 +1,5 @@
 import { apart } from '@frontier/shared';
+import { NODE_REACH, WORK_NEAR } from '@frontier/shared/crafts';
 import type { InteractMeta } from '@frontier/shared';
 import type { GameEntity, GameState } from './State.ts';
 import { toolFor } from './tools.ts';
@@ -43,7 +44,7 @@ export function reachTo(e: GameEntity, me: GameEntity): number {
 }
 
 /** The one thing F would act on now. The prompt shows the same answer. `facing` is where the camera looks. */
-export function findInteractable(state: GameState, facing: number): number | null {
+export function findInteractable(state: GameState, facing: number, /** Is there a wall between me and that place? */ walled: (x: number, z: number) => boolean = () => false): number | null {
   const me = state.me;
   if (!me || me.state === 'dead') return null;
   const fx = Math.sin(facing), fz = Math.cos(facing);
@@ -58,6 +59,8 @@ export function findInteractable(state: GameState, facing: number): number | nul
     if (!use || (use === 'travel' && reach > TRAVEL_RANGE)) continue;
     if (use === 'talk' && !e.meta.who && !e.meta.mark && (awaited || reach > NOBODY_RANGE || (e.x - me.x) * fx + (e.z - me.z) * fz < 0)) continue;
     const dx = e.x - me.x, dz = e.z - me.z, len = Math.hypot(dx, dz) || 1;
+    // Work is done with the hands: one stands before it, and on the same side of the wall.
+    if ((use === 'gather' || use === 'craft') && (len > (use === 'craft' ? WORK_NEAR : NODE_REACH) || (use === 'gather' && walled(e.x, e.z)))) continue;
     let score = reach - ((dx * fx + dz * fz) / len) * FACING_M * 0.5;
     score -= WORTH_M[use] ?? WORTH_QUEST_M;
     if (use === 'talk') score += e.meta.mark ? -MARK_M : e.meta.who ? 0 : NOBODY_M;
