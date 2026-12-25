@@ -1,102 +1,90 @@
+73:44  L16  quest   The Living Too
+        offered at level 16, meant for 16
+73:54  L16  quest   Fine as Flour
+        offered at level 16, meant for 16
+73:56  L16          -> a golden mark: The List (11 m)
+74:05  L16  quest   Matching Up
+        offered at level 16, meant for 16
+74:07  L16          -> Matching Up: Labels (199 m)
+track -3248,1452 -3216,1449 -3183,1444 -3166,1440 -3166,1440 -3164,1440 -3147,1440 -3140,1439 -3154,1440 -3172,1440 -3179,1440 -3185,1440 -3192,1441 -3199,1441 -3206,1442 -3211,1442 -3218,1443 -3225,1
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
-stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
-Highmoor: enemy pressure rises from 0 to 30 of 100.
-Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
-Ashen Ford: the land passes from nobody to the enemy.
-Ashen Ford: the enemy builds an Outpost.
-Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
-Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
-Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
-Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
-Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
-Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
-Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
-Millbrook: all enemies there except bosses move 20% faster for 2 game days.
-Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
-A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
-
- ✓ packages/server/test/dm.test.ts (24 tests) 1402ms
-   ✓ the levers (4)
-     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 562ms
- ✓ packages/server/test/quests.test.ts (8 tests) 595ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 496ms
- ✓ packages/server/test/open.test.ts (52 tests) 28373ms
-   ✓ the open country of hollowdown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 988ms
-   ✓ the open country of sallowfen (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 409ms
-   ✓ the open country of skerrow (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 418ms
-   ✓ the open country of dawnreach (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 435ms
-   ✓ the open country of highmarch (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 327ms
-   ✓ the open country of amberveldt (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 355ms
-   ✓ the open country of jadewater (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 345ms
-   ✓ the open country of sunscar (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 332ms
-   ✓ the open country of frostmere (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 366ms
-   ✓ the open country of gloamwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 334ms
-   ✓ the open country of palewaste (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 371ms
-   ✓ the open country of cinderlands (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 416ms
-   ✓ the open country of stormcrown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 404ms
-   ✓ the open country of riven (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 385ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 966ms
-     ✓ put nobody into a wall, a rock or a house 2343ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 770ms
-     ✓ leave the places of a much weaker neighbour in peace 14033ms
-     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 303ms
- ✓ packages/server/test/saving.test.ts (8 tests) 4554ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 4478ms
- ✓ packages/shared/test/realm.test.ts (11 tests) 507ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 476ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 9ms
- ✓ packages/client/test/steering.test.ts (15 tests) 8ms
- ✓ packages/server/test/firstSteps.test.ts (4 tests) 4465ms
-   ✓ the first five minutes of a warrior (1)
-     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 3799ms
-   ✓ Pip (1)
-     ✓ runs along to the gate and no further, and is there when one comes back 392ms
- ✓ packages/shared/test/host.test.ts (3 tests) 681ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 666ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 10182ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 5379ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1164ms
-     ✓ one gets through on the road 2605ms
-     ✓ a browser, which knows less, lays out the same 417ms
- ✓ packages/server/test/wonders.test.ts (7 tests) 2428ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 472ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 726ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 363ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 831ms
- ✓ packages/client/test/host.test.ts (4 tests) 647ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 621ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 12ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 288ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 11ms
- ✓ packages/client/test/party.test.ts (4 tests) 16ms
-
- Test Files  16 passed (16)
-      Tests  173 passed (173)
-   Start at  15:07:55
-   Duration  69.53s (tests 80%, import 12%, transform 9%)
-
+warrior: level 16 after 75 min, 3 deaths, 134 kills, 11 quests, 32861 coins; xp discovery 8765, kill 19555, objective 4375, quest 19315
+levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 29:10  16 at 54:40
+more than 3 min without news: 12:18-15:48 after Elver; 21:14-29:10 after Kettle Toad; 60:03-63:33 after Weatherbeaten Keepsake (rare trinket 14); 70:22-73:26 after Hurdle Man
+time: walk 57%, fight 23%, read 9%, rest 4%, work 3%, idle 3%, dead 0%; words 6% of it all, the rest of the reading is buttons and lessons (offers 4.0%, rewards 2.2%, buttons 1.8%, lessons 0.5%, cloth
+min  walk fight read rest work  alone  where | new
+  0    25   12    0    0   22     1  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Rootholm; level level 2; place Third Milestone; person Ilse Garrod; foe Hedge Boar; 
+  1    29    0    0    0   29     2  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); person Wat Sparrow; foe Down Wolf
+  2    60    0    0    0    0    23  High Fold, The Sheepwalks | foe Tor Ram; place High Fold; person Hob Marrable; person Barn Door; person Diggory Rudd; place The Sheepwalks
+  3    60    0    0    0    0     0  The Sheepwalks | foe Grey Nan; foe Low Water Man; foe Low Water Netter
+  4    60    0    0    0    0     0  The Sheepwalks, Pennyfield, Wether Tor | foe Penny Shade; place Pennyfield; foe Downs Ghoul; foe Unclaimed Dead; foe Tor Ogre; place Wether Tor
+  5    51    0    9    0    0     6  Wether Tor, Reedwick | place Reedwick; person Nib Lantern
+  6    16    0   39    0    0     0  Reedwick | done The Ones I Don't Catch; quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person The Keep Door; person Lysb
+  7     7    0   46    0    0     0  Reedwick | person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door; quest Entered as Timber
+  8    21    0   35    0    0     6  Reedwick | quest The Wrong Window; person Jessamy Boot; person Hew Mast; quest An Agreement With the Mud; skill Shield Slam 3; skill Put Down 1; skill Headlong Rus
+  9    58    0    0    0    0    52  Reedwick | foe Driftjaw
+ 10    58    0    0    0    0    58  Reedwick | 
+ 11    36   22    0    1    1    20  Reedwick, The Drift | foe Bull Bittern; place The Drift; foe Hurrier
+ 12    36   13    0    9    2     4  The Drift | foe Elver
+ 13    51    9    0    0    0     4  The Drift | 
+ 14    19   35    0    5    1     0  The Drift | 
+ 15    31   16    0    7    3     1  The Drift | event An Agreement With the Mud: They are coming; event An Agreement With the Mud: Wave 1 of 3
+ 16    10   31    0    2    2     0  The Drift | event An Agreement With the Mud: It has gone quiet. Sit down for a moment; event An Agreement With the Mud: Wave 2 of 3; foe Hurry Grappler
+ 17     8   36    0    2    0     0  The Drift | event An Agreement With the Mud: Wave 3 of 3; event died
+ 18    58    2    0    0    1    27  The Drift, Reedwick | person Dob Saddle
+ 19    12    0   46    0    0     0  Reedwick | done Entered as Timber; gear Ringed Armguards of the Long Road (uncommon wrists 13); gear Ringed Armguards of the Long Road (uncommon wrists 13); quest 
+ 20    57    0    1    0    0    54  Reedwick | quest One Out Since Thursday
+ 21    26   22    0   13    0    10  Reedwick, Longreed | place Longreed; foe Kettle Toad
+ 22    15   25    0   18    1     0  Longreed | 
+ 23    34   15    0    0    8     0  Longreed | 
+ 24    35   15    0    0    8     0  Longreed | 
+ 25    41   16    0    1    2     6  Longreed, Reedwick | 
+ 26    45    0   11    0    0    13  Reedwick | 
+ 27    50    7    0    0    2    11  Reedwick, The Drift | 
+ 28     7   32    0   10    2     0  The Drift | 
+ 29    14   23    0   18    2     0  The Drift | level level 15; foe Item Forty
+ 30    14   40    3    0    1     0  The Drift | gear Cutpurse's Armguards (rare wrists 16); gear Marksman's Cuirass (rare chest 16)
+ 31    48    0   12    0    0     8  The Drift, Reedwick | done An Agreement With the Mud; skill Savage Strike 4
+ 32    43    0   13    0    0     9  Reedwick | done Item Forty; gear Barrowman's Charm (rare trinket 15); gear Barrowman's Charm (rare trinket 15)
+ 33    60    0    0    0    0     0  Lantern Island | place Lantern Island; foe Lantern Moth; foe Pew Bogling; foe Bogling Deacon
+ 34    28   24    0    0    1     0  The Reeve's Folly | foe Marsh Light; foe Fire-Pot Boy; foe Ash Levy; foe Ash Hound; foe Handprint Pike; foe Ganger; foe Stoker; foe Host Crossbow; foe Captain Tarn
+ 35    51    9    0    0    1     7  The Reeve's Folly | foe Long Eel; foe Sapper
+ 36    27   32    0    0    1     2   | 
+ 37    26   34    0    0    0     0   | 
+ 38    16   30    2    7    5     0   | gear Riveted Helm of the Anvil (uncommon head 16); person Oswin Weir
+ 39     5   49    0    5    1     0   | person Fenn Farrow; person Petra Loftus
+ 40    15   25    2   13    1     6   | gear Quickhand Choker (rare neck 16); person Ysa Kettle; person Gerrit Thorne; person Ulric Joiner; person Ivo Farrow; person Hilde Sallow; event fort_leech fal
+ 41    49    6    0    0    1     1  The Reeve's Folly, Lantern Island | 
+ 42    27   23    0   10    1     0  Lantern Island | 
+ 43    40   14    0    0    6     0  Lantern Island, Hurry Bend | place Hurry Bend
+ 44    43    8    0    0    6     0  Hurry Bend | 
+ 45    60    0    0    0    0     7  The Drift | foe Toll Captain; person Nele Pound
+ 46    35    0   21    0    0     8  Reedwick | done Helped to Rest; quest It's Bound to Be Blackmail
+ 47    46    0   12    0    0     5  Reedwick | done One to Ten
+ 48    58    2    0    0    0     2  The Drift, Hurry Bend | 
+ 49    22   27    0    0    2     0  Hurry Bend | event died
+ 50    29   22    0    4    5     0  Hurry Bend | foe Pike Hurry
+ 51    34   16    0    3    5     1  Hurry Bend | 
+ 52    52    8    0    0    0     0  Hurry Bend | foe Peat Man
+ 53    17   36    0    0    2     0  The Posts | place The Posts
+ 54    32   14    0   12    2     2  The Posts | level level 16
+ 55    17   29    0   12    2     0  The Posts | foe Staked Man
+ 56    40   16    0    0    2     0  The Posts | 
+ 57    48    8    0    0    1     0  The Posts, The Drowned Oak | place The Drowned Oak; foe Walking Root
+ 58    49    0    0    0    4     0  The Posts | 
+ 59    31   28    0    0    1     0  The Posts | 
+ 60    48    8    2    0    2     1  The Posts, The Drift | gear Weatherbeaten Keepsake (rare trinket 14)
+ 61    54    5    0    0    1     6  The Drift | 
+ 62    60    0    0    0    0    51  Reedwick | 
+ 63    15    0   40    0    0     0  Reedwick | done It's Bound to Be Blackmail; quest The Same Day; quest From Nobody in Particular
+ 64    53    0    6    0    0     8  Reedwick, The Drift | skill Cleave 4
+ 65    45   15    0    0    0     0  Hurry Bend | 
+ 66    19   32    0    8    2     3  Hurry Bend | 
+ 67    16   16    2   23    1     1  Hurry Bend | gear Redhanded Warbelt (rare waist 16)
+ 68    46    0   14    0    0     4  Hurry Bend, The Waiting | place The Waiting; person The List; person Tilda Roan; person Corporal Fenn; person Ines Marchbanks; person Josiah Pole; done From Nobody
+ 69     7    0   46    0    0     0  The Waiting | quest Kept; quest Go On, Laugh; quest Looking, Per Head; quest Anybody Further On; quest It Is Leaning Again
+ 70    32   26    0    0    2     0  The Waiting, The Keeping | foe Settled Dead; foe Fen Hag; place The Keeping; foe Hurdle Man
+ 71    11   43    0    0    3     0  The Keeping | 
+ 72    20   28    0   10    2     0  The Keeping | 
+ 73    18    0   40    0    0     0  The Waiting | done Kept; quest A Bow With a Tuck; quest The Living Too; quest Fine as Flour
+ 74    35   17    5    0    1     0  The Waiting, The Keeping | quest Matching Up
