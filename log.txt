@@ -1,73 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 12544ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 2187ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 3044ms
-   ✓ running it (6)
-     ✓ lets somebody run one place only 606ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 420ms
-     ✓ sends coaches between places that have stables 702ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 564ms
-     ✓ leave something to mend when nobody holds them 388ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 531ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 10906ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 7603ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 516ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1770ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 163ms
- ✓ packages/client/test/flora.test.ts (10 tests) 1494ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1248ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46230ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 528ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9585ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 906ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 128ms
- ✓ packages/client/test/camera.test.ts (12 tests) 79ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 11ms
- ✓ packages/shared/test/dungeons.test.ts (11 tests) 1672ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 1122ms
- ✓ packages/shared/test/town.test.ts (6 tests) 14527ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1138ms
-     ✓ holds its rules whatever the land is like (stage 4) 2125ms
-     ✓ holds its rules whatever the land is like (stage 5) 4209ms
-     ✓ holds its rules whatever the land is like (stage 6) 5363ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1521ms
- ✓ packages/client/test/actors.test.ts (2 tests) 11ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 540ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 503ms
- ✓ packages/server/test/openRoads.test.ts (4 tests) 28420ms
-   ✓ the roads of the continent (4)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5259ms
-     ✓ see garrisons only where a hold stands on them 835ms
-     ✓ are crossed by the Host, and not used by it 446ms
-     ✓ are walked from end to end, and nobody goes for the traveller 21258ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 12ms
- ✓ packages/server/test/ready.test.ts (5 tests) 4921ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 4266ms
- ✓ packages/client/test/stall.test.ts (1 test) 405ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
+ ✓ packages/server/test/hubDay.test.ts (5 tests) 2981ms
+   ✓ Wethercross (4)
+     ✓ is up and about at noon, in the streets and not in the walls 1059ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 591ms
 
- Test Files  16 passed (16)
-      Tests  171 passed (171)
-   Start at  03:09:37
-   Duration  137.55s (tests 90%, import 5%, transform 5%)
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  03:11:49
+   Duration  6.27s (tests 48%, transform 42%, import 9%)
 
