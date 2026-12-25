@@ -1,90 +1,28 @@
-71:59  L14  foe     Jess Low-Water
-72:27  L14  gear    Galerider Drape (rare back 14)
-72:57  off the horse at -3444, 2253, 40 m from a road, 100%, by hollowdown:low_water_netter 11 from 15 m, hollowdown:low_water_man 11 from 20 m
-73:46  off the horse at -3505, 2300, 40 m from a road, 100%, by hollowdown:low_water_netter 11 from 13 m, hollowdown:low_water_man 11 from 16 m
-74:10  L14  event   The Other End
-74:41  L14  event   The Other End: Ninety paces, and a person. It will be in the book. (good)
-74:43  L14          -> to Lucian Frye with The Man With the Tape (150 m)
-74:58  off the horse at -3676, 2435, 40 m from a road, 100%, by hollowdown:down_wolf 10 from 10 m
-track -3248,1452 -3216,1449 -3183,1444 -3179,1443 -3179,1443 -3166,1441 -3162,1440 -3152,1440 -3161,1441 -3161,1441 -3169,1440 -3176,1440 -3182,1440 -3189,1441 -3196,1441 -3203,1441 -3208,1442 -3215,1
-
-ranger: level 14 after 75 min, 10 deaths, 132 kills, 11 quests, 22798 coins, 31 rides, off again for a fight 19 times; xp discovery 6550, kill 16638, objective 5812, quest 13075
-levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 1:43  13 at 33:39  14 at 62:51
-more than 3 min without news: 22:50-26:03 after died; 27:54-31:23 after Copper Ember Core of the West Wind (uncommon trinket 11); 33:39-38:54 after level 13; 40:56-45:23 after Redhanded Leggings (rare
-time: walk 52%, fight 23%, read 8%, rest 4%, work 3%, idle 8%, dead 2%; words 6% of it all, the rest of the reading is buttons and lessons (offers 4.1%, rewards 1.7%, buttons 1.7%, clothes 0.3%, lesso
-min  walk fight read rest work  alone  where | new
-  0    19   23    0    0   18     1  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
-  1    11    0   13    0   35     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); level level 12; done Nineteen Kitchens; gear Marksma
-  2    56    0    2    0    0     2  Third Milestone, The Long Hedges | quest The Fourth One Was Stolen; person Perkin
-  3    33    0   27    0    0     0  The Long Hedges, Wethercross | person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; person Tam Fletcher; event At Large; person D
-  4    60    0    0    0    0     0  Wethercross | 
-  5    33    0   21    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); skill Mark the Prey 1; skill Poison Arrow 3; quest Four Dozen Candles
-  6    27    0   29    0    0     0  Wethercross | person Abel Crouch; quest Digging the Wrong Way; quest It Fits; quest Once a Month, on Foot; person Clemency Strake
-  7    51    5    0    0    2     5  Wethercross, Gallows Rise | person Ned Ostler; foe Downs Ghoul; foe Tor Ram; foe Osier Bogling; place Gallows Rise
-  8    32    5   10    0    0     0  Gallows Rise | person Josse Tully; foe Gorged Ghoul; event Twenty; foe Mother Midden; foe Handprint Pike
-  9    19    0   22    0    0     0  Gallows Rise | event Twenty: By the books of the Host you have served for one day, with distinction. (good); done Digging the Wrong Way; gear Oxhide Strap of the K
- 10    11   27    9    0    3     0  Gallows Rise | quest The Same Salt; quest Left Over Right; event died
- 11    29   19    0    0    3     1  Gallows Rise | event died
- 12    55    0    0    0    3     9  Wethercross | event One Short
- 13    40    0    0    0    0    21  Wethercross | event One Short: They have their number again. One boot is still lying in the road. (bad); person Bess Cutler
- 14    39    7   11    0    1     6  Wethercross, The Millrace | person Old Fitch; quest Very Full, and Very Light; place The Millrace; foe Osier Croaker; foe Ash Levy; foe Host Crossbow
- 15    54    3    3    0    1    23  The Millrace, Nether Staithe | event The Men; place Nether Staithe; person Joan Keel; person Ferry Post
- 16     8    0   49    0    0     0  Nether Staithe | done Write Down What Floats; quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl; person Goody Marsh; quest Dear Hest
- 17    22    0   35    0    0     4  Nether Staithe | quest Paid in Full; quest Ask the Corn Lady; person Piers Lannock; quest Lamps on the Wrong Bank; quest The Second Book; person Tibb Arkle
- 18    43   11    0    0    4     0   | foe Unclaimed Dead
- 19    20   26    0    0    0     0  The Abbey Water | foe Bell Walker; foe Sister of the Hook; place The Abbey Water; foe Drowned Lay Brother; event died; person Nan Withy
- 20    20   26    0    0    1     0  The Abbey Water | event died; person Martin Slype
- 21    15   37    0    5    1     0  The Abbey Water | event died
- 22    16   23    0    0    1     1  The Abbey Water | event died
- 23    23   32    0    0    1     0  The Abbey Water | 
- 24    25   17    0   17    1     0  The Abbey Water | 
- 25    25   23    0   11    2     0  The Abbey Water | 
- 26    39   15    0    0    3     1  The Osiers | place The Osiers; event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave 1 of 3; event Rung Once for the Living: Wave 2
- 27    27   12   13    0    2     9  The Osiers, Nether Staithe | event Rung Once for the Living: Wave 3 of 3; gear Oxhide Cap of the West Wind (uncommon head 11); done Rung Once for the Living; gear 
- 28    50   10    0    0    1     5  Nether Staithe, The Abbey Water | 
- 29    31   27    0    0    2     1  The Abbey Water | 
- 30    21   20    0   18    1     0  The Abbey Water | 
- 31    14   31    0    1    1     0  The Abbey Water | event died
- 32    14   32    0    0    1     0  The Abbey Water | event died
- 33    15   22    2   19    2     0  The Abbey Water, The Old Bed | gear Copper Band of the Quarry (uncommon finger 13); place The Old Bed; level level 13
- 34    28   31    0    0    1     0  The Old Bed | 
- 35    27   26    0    5    3     1  The Old Bed, The Millrace | 
- 36    50    9    0    0    1     1  The Millrace | 
- 37    43    9    0    0    3     2  The Millrace | 
- 38    33    9   17    0    1     2  Gallows Rise | done The Same Salt
- 39    23   27    6    0    1     0  Gallows Rise | quest Who Wastes Nothing; gear Oldsoldier's Bracers (rare wrists 14)
- 40    23    0   12    0    0     0  Gallows Rise | event Twenty: By the books of the Host you have served for one day, with distinction. (good); done Who Wastes Nothing; gear Redhanded Leggings (rare
- 41    49    5    0    0    4     0  Gallows Rise | 
- 42    55    5    0    0    1     0   | 
- 43    24   24    0   11    1     1   | 
- 44    42   10    0    0    1     0   | 
- 45    26   33    0    0    2     0   | foe Toll Captain; foe Ash Hound; foe Fire-Pot Boy; person Sander Quill
- 46    16   29    0   12    3     1   | 
- 47    18   30    0   10    3    10   | 
- 48     1    0    0    0    0     0   | 
- 49     5   10    0    0    0     0   | 
- 50    28   27    0    0    4     6   | 
- 51    10   24    0   24    2     7   | 
- 52    22   13    0    0    1     5   | person Rikard Ashcombe; person Colm Slater; event pennygate falls after 8:02
- 53    35   24    0    0    1     1   | 
- 54    52    7    0    0    1     0   | 
- 55    53    3    0    0    1     0   | 
- 56    60    0    0    0    0     3  Long Quern | foe Letter Crow; foe Hop Boar; place Long Quern; foe Provost's Man
- 57    60    0    0    0    0     0  Gallows Rise | 
- 58    41    0   14    0    0     0  Gallows Rise, Wethercross | event Twenty: He is putting a hat on a bush. (good); done It Fits
- 59    15    0   39    0    0     4  Wethercross, Nether Staithe | skill Volley 3; quest Six Foot Four, Timid; quest The Last Column; quest The Horse Came Back
- 60    45    0   11    0    0    11  Nether Staithe | done The Second Book; gear Oxhide Grips of the Kiln (uncommon hands 11); gear Oxhide Grips of the Kiln (uncommon hands 11)
- 61    32   26    0    0    1     0  The Abbey Water | 
- 62    11   29    0   19    2     0  The Abbey Water | level level 14
- 63    16   30    0    0    1     3  The Abbey Water | event died
- 64    28   17    0    0    1     1  The Abbey Water | event died
- 65    28   13    0   18    1     0  The Abbey Water | 
- 66    55    0    2    0    0     8  Nether Staithe, Third Milestone | person Wat Sparrow
- 67    46    0   10    0    0    17  High Fold | place High Fold; person Gaffer Noakes; done Up to High Fold
- 68    39    0   19    0    0    35  High Fold | person Rosamund Noakes; quest The Man With the Tape; quest Shorn in January; event Four Dogs Short; event Four Dogs Short: Rosamund looks at you for a 
- 69    51    7    0    0    2    26  High Fold, The Sheepwalks | place The Sheepwalks
- 70    41   18    0    0    1     0  The Sheepwalks, The Barge Graves | foe Keelback; foe Low Water Man; place The Barge Graves; foe Low Water Netter
- 71    39   19    0    0    2     0  The Barge Graves | foe Jess Low-Water
- 72    22   33    2    0    4     0  The Barge Graves | gear Galerider Drape (rare back 14)
- 73    34   21    0    0    5     0  The Barge Graves | 
- 74    30    2    0    0    5     0  The Barge Graves | event The Other End; event The Other End: Ninety paces, and a person. It will be in the book. (good)
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+4 processors,  AMD EPYC 9V74 80-Core Processor
+a              q=low     27 s  painter: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver); 2026-12-25T14:53:38.657Z
+a              q=low     63 s  first: painter 4794 ms of processor per picture, 1325 ms between two (12); 640x360: 106 calls 610k
+a              q=low     79 s  second: painter 4955 ms of processor per picture, 1343 ms between two (12); 640x360: 127 calls 667k
+b              q=low     50 s  first: painter 4909 ms of processor per picture, 1366 ms between two (11); 640x360: 92 calls 569k
+b              q=low     65 s  second: painter 5105 ms of processor per picture, 1382 ms between two (11); 640x360: 119 calls 650k
+a              q=low     50 s  first: painter 4747 ms of processor per picture, 1335 ms between two (12); 640x360: 97 calls 582k
+a              q=low     66 s  second: painter 4913 ms of processor per picture, 1332 ms between two (12); 640x360: 125 calls 663k
+b              q=low     50 s  first: painter 4869 ms of processor per picture, 1374 ms between two (11); 640x360: 95 calls 578k
+b              q=low     66 s  second: painter 5173 ms of processor per picture, 1415 ms between two (11); 640x360: 127 calls 675k
+b:all          q=low     50 s  first: painter 4524 ms of processor per picture, 1288 ms between two (12); 640x360: 94 calls 577k; 38 places changed
+b:all          q=low     66 s  second: painter 4928 ms of processor per picture, 1333 ms between two (12); 640x360: 125 calls 667k; 38 places changed
+b:film         q=low     51 s  first: painter 4671 ms of processor per picture, 1326 ms between two (12); 640x360: 95 calls 577k; 35 places changed
+b:film         q=low     67 s  second: painter 5024 ms of processor per picture, 1383 ms between two (11); 640x360: 124 calls 665k; 35 places changed
+b:puddles      q=low     51 s  first: painter 4580 ms of processor per picture, 1292 ms between two (12); 640x360: 92 calls 569k; 1 places changed
+b:puddles      q=low     67 s  second: painter 5138 ms of processor per picture, 1405 ms between two (11); 640x360: 126 calls 671k; 1 places changed
+b:roof         q=low     51 s  first: painter 4584 ms of processor per picture, 1299 ms between two (12); 640x360: 93 calls 571k; 2 places changed
+b:roof         q=low     67 s  second: painter 5150 ms of processor per picture, 1412 ms between two (11); 640x360: 124 calls 666k; 2 places changed
+a              q=low     51 s  first: painter 4688 ms of processor per picture, 1348 ms between two (12); 640x360: 97 calls 583k
+a              q=low     67 s  second: painter 4965 ms of processor per picture, 1349 ms between two (12); 640x360: 127 calls 668k
+b              q=low     51 s  first: painter 4949 ms of processor per picture, 1418 ms between two (11); 640x360: 98 calls 586k
+b              q=low     67 s  second: painter 5206 ms of processor per picture, 1418 ms between two (11); 640x360: 130 calls 685k
