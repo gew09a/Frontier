@@ -5,7 +5,7 @@ import type { Finesse } from './detail.ts';
 import type { Labour } from './labour.ts';
 import type { Models, Thing } from './models.ts';
 import { footOf, leaning, lieOf } from '../lie.ts';
-import { cardFrom, heightFor } from './planting.ts';
+import { cardFrom, heightFor, MODELS_M } from './planting.ts';
 
 /**
  * Trees, rocks and the small things between them as real models, cell by cell, as far as one could
@@ -13,7 +13,7 @@ import { cardFrom, heightFor } from './planting.ts';
  * same list and the same eye, so a tree is as much of the one as it is not of the other. They are asked for
  * before they are seen: somebody on a horse is ten metres further on by the time they are there.
  */
-const TREES_M = 152, DRESS_M = 90, AHEAD_M = 22;
+const DRESS_M = 90, AHEAD_M = 22;
 /** What has no card: how far it is seen. */
 const LOW_M = 120;
 /** Cells under way at once. */
@@ -36,7 +36,7 @@ const keyOf = (cx: number, cz: number): number => (cx + 128) * 256 + cz + 128;
 /** `trees`: what stands in a cell that is known already. `fine`: how much of it all to draw now. */
 export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleGrid'>, labour: Labour, trees: (cx: number, cz: number) => readonly ScatterProp[], fine: () => Pick<Finesse, 'dress' | 'trees' | 'strewn'>, /** Has nobody built there since? No fern comes up between the stones of a market place. */ free: (x: number, z: number, r: number) => boolean = () => true, /** Since when a tree has its card further out (woods.ts); Infinity while it has not. */ since: (p: ScatterProp) => number = () => -Infinity): Cells {
   const cells = new Map<number, Cell>(), queue: { c: Cell; dress: boolean; d: number }[] = [], eye = new THREE.Vector3(1e9, 0, 0);
-  let under = 0, treesTo = TREES_M + AHEAD_M, dressTo = DRESS_M + AHEAD_M / 2;
+  let under = 0, treesTo = MODELS_M + AHEAD_M, dressTo = DRESS_M + AHEAD_M / 2;
   const ground = (x: number, z: number): number => heightFor(land, x, z);
 
   const reach = (cx: number, cz: number): number => {
@@ -67,7 +67,7 @@ export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleG
     get count() { return cells.size; }, get waiting() { return queue.length > 0 || under > 0; },
     look(e) {
       for (const [t, p] of alone) { t.card = since(p); if (t.card !== Infinity) alone.delete(t); }
-      eye.copy(e); treesTo = TREES_M * fine().trees[1] + AHEAD_M; dressTo = DRESS_M * fine().strewn + AHEAD_M / 2;
+      eye.copy(e); treesTo = MODELS_M * fine().trees[1] + AHEAD_M; dressTo = DRESS_M * fine().strewn + AHEAD_M / 2;
       const r = Math.ceil(treesTo / CELL_M), cx = Math.floor(e.x / CELL_M), cz = Math.floor(e.z / CELL_M);
       for (const [k, c] of cells) {
         const d = reach(c.cx, c.cz);
