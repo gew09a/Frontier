@@ -1,15 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/feel.test.ts (4 tests) 26023ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 25339ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 25565ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 25671ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 26018ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3639 m up, 1535 m swum, worst correction 0.684 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 47663ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 41472ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 6168ms
 
  Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  19:27:03
-   Duration  30.34s (tests 86%, transform 12%, import 2%)
+      Tests  7 passed (7)
+   Start at  19:27:14
+   Duration  50.76s (tests 94%, transform 4%, import 2%)
 
