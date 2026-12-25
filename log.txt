@@ -1,45 +1,12 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-[WebServer] [PLUGIN_TIMINGS] JavaScript callbacks ran for 2.4s of the 3.2s build (75%).
-[WebServer] 
-[WebServer]   total  %build  calls  avg  max  callback
-[WebServer]       -       -     18    -    -  plugin vite:asset · load
-[WebServer]       -       -     25    -    -  plugin vite:css · transform
-[WebServer]       -       -      3    -    -  plugin vite:worker-import-meta-url · transform
-[WebServer]   … and 1 more callback without a time
-[WebServer] 
-[WebServer] A "-" means calls of that hook overlapped, so their times include other work.
-[WebServer] To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
-[WebServer] 
-[WebServer] Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
-[WebServer] 
-
-Running 7 tests using 1 worker
-
-(node:3024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (41.0s)
-gate run: slowest half seconds 6.4, 6.3, 6.2, 6.3, 6.4, 6.4 m/s
-  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (26.9s)
-  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (51.3s)
-  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (20.7s)
-  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (8.4s)
-  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (17.0s)
-  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (11.6s)
-
-  7 passed (3.6m)
+holdA-0 {"calls":72,"triangles":1560788,"programs":44,"geometries":48,"createMs":5773,"updateMs":0.208}
+holdA-s {"calls":57,"triangles":1238206,"createMs":5773,"updateMs":0.222}
+holdA-g {"calls":57,"triangles":1238526,"createMs":5773,"updateMs":0.158}
+holdA-p {"calls":57,"triangles":1238134,"createMs":5773,"updateMs":0.17}
+campA-0 {"calls":59,"triangles":1217019,"createMs":5773,"updateMs":0.283}
+campA-s {"calls":59,"triangles":1216995,"createMs":5773,"updateMs":0.148}
+campA-g {"calls":59,"triangles":1217053,"createMs":5773,"updateMs":0.155}
+campA-p {"calls":59,"triangles":1217067,"createMs":5773,"updateMs":0.152}
+holdB-0 {"calls":50,"triangles":897968,"createMs":5773,"updateMs":0.132}
+holdB-s {"calls":50,"triangles":898684,"createMs":5773,"updateMs":0.205}
+holdB-g {"calls":50,"triangles":896892,"createMs":5773,"updateMs":0.12}
+holdB-p {"calls":50,"triangles":898322,"createMs":5773,"updateMs":0.117}

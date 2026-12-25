@@ -1,0 +1,12 @@
+holdA-0 {"calls":72,"triangles":1560788,"programs":44,"geometries":48,"createMs":5773,"updateMs":0.208}
+holdA-s {"calls":57,"triangles":1238206,"createMs":5773,"updateMs":0.222}
+holdA-g {"calls":57,"triangles":1238526,"createMs":5773,"updateMs":0.158}
+holdA-p {"calls":57,"triangles":1238134,"createMs":5773,"updateMs":0.17}
+campA-0 {"calls":59,"triangles":1217019,"createMs":5773,"updateMs":0.283}
+campA-s {"calls":59,"triangles":1216995,"createMs":5773,"updateMs":0.148}
+campA-g {"calls":59,"triangles":1217053,"createMs":5773,"updateMs":0.155}
+campA-p {"calls":59,"triangles":1217067,"createMs":5773,"updateMs":0.152}
+holdB-0 {"calls":50,"triangles":897968,"createMs":5773,"updateMs":0.132}
+holdB-s {"calls":50,"triangles":898684,"createMs":5773,"updateMs":0.205}
+holdB-g {"calls":50,"triangles":896892,"createMs":5773,"updateMs":0.12}
+holdB-p {"calls":50,"triangles":898322,"createMs":5773,"updateMs":0.117}
