@@ -23,7 +23,7 @@ import { evenly } from './ways.ts';
  * it leaves the road.
  */
 const G = 6, /** Shorter than this one sees where it goes on. */ LEAST_M = 13, TREAD_M = 1.7, /** Farther apart than this two places are no neighbours. */ NEXT_M = 750, /** Nobody lives so far from a road if there is another way. */ FAR_M = 700;
-const ROAD = 2, TRODDEN = 1, /** Rise a metre that one still walks, along the track; and how steep the hillside may be that it goes across. */ CLIMB = CONTINENT_CLIMB * 0.86, CLIFF = 1.7, STEEP = 0.75;
+const ROAD = 2, TRODDEN = 1, /** Rise a metre that one still walks, along the track; and how steep the hillside may be that it goes across. */ CLIMB = CONTINENT_CLIMB * 0.92, CLIFF = 3.2, STEEP = 0.75;
 
 export interface Joining {
   region: RegionId; places: ReadonlyMap<string, Place>; towns: readonly HubPlan[]; hearts: readonly Heart[]; spawns: readonly RealmSpawn[];
@@ -114,7 +114,7 @@ export function joinPlaces(o: Joining): Spot[][] {
     let all = true;
     for (let a = 1; a < path.length; a++) {
       if (what[path[a]!]) continue; let b = a; while (b < path.length - 1 && !what[path[b]!]) b++;
-      const piece = path.slice(a - 1, b + 1), begins = what[piece[0]!] === ROAD; a = b; if ((piece.length - 2) * G < LEAST_M) continue; if (!tread(piece.map(at), begins, id)) { all = false; for (const i of piece) if (deep(i)) shut(i); continue; } for (const i of piece) if (!what[i]) { what[i] = TRODDEN; again(i); }
+      const piece = path.slice(a - 1, b + 1), begins = what[piece[0]!] === ROAD; a = b; if ((piece.length - 2) * G < LEAST_M && !piece.some(deep)) continue; if (!tread(piece.map(at), begins, id)) { all = false; for (const i of piece) if (deep(i)) shut(i); continue; } for (const i of piece) if (!what[i]) { what[i] = TRODDEN; again(i); }
     }
     return all;
   };

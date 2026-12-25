@@ -99,7 +99,7 @@ export const bears = (s: Structure): boolean => steepUnder(s) <= mostUnder(s) &&
 /** Where the hill is too steep for it, a few paces aside; and where it is steep all round, nobody has put it up. */
 function flatter(s: Structure, ok: (x: number, z: number) => boolean): Structure[] {
   if (s.kind === 'waystone' || s.kind === 'spring_head' || BOATS.has(s.kind) || bears(s)) return [s];
-  if (!ROWS.test(s.kind)) for (let r = 1; r <= 5; r += 1) for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + r, t = { ...s, x: s.x + sin(a) * r, z: s.z + cos(a) * r }; if (ok(t.x, t.z) && steepUnder(t) <= mostUnder(t)) return [t]; }
+  if (!ROWS.test(s.kind) && s.kind !== 'pond') for (let r = 1; r <= 5; r += 1) for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + r, t = { ...s, x: s.x + sin(a) * r, z: s.z + cos(a) * r }; if (ok(t.x, t.z) && steepUnder(t) <= mostUnder(t)) return [t]; }
   return isHouse(s.kind) ? [s] : [];
 }
 
