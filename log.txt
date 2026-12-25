@@ -1,90 +1,80 @@
-        offered at level 16, meant for 16
-69:39  L16          -> a golden mark: The List (12 m)
-69:48  L16  quest   Matching Up
-        offered at level 16, meant for 16
-69:50  L16          -> Matching Up: Labels (199 m)
-71:32  L16          -> The Living Too: Coops cut open (152 m)
-74:10  L16          -> The Living Too: Goody Lack stopped (155 m)
-74:39  L16  gear    Boiled Spaulders of the Quarry (uncommon shoulders 17)
-track -3248,1452 -3216,1449 -3183,1444 -3179,1443 -3179,1443 -3160,1440 -3164,1440 -3158,1440 -3152,1441 -3167,1440 -3174,1440 -3181,1440 -3188,1441 -3195,1441 -3201,1441 -3208,1442 -3215,1443 -3222,1
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 924ms
+     ✓ is complete, reachable, readable and fair 1356ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2629ms
+     ✓ is complete, reachable, readable and fair 2199ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2514ms
+     ✓ is complete, reachable, readable and fair 1723ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2969ms
+     ✓ is complete, reachable, readable and fair 2100ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2377ms
+     ✓ is complete, reachable, readable and fair 1931ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1551ms
+     ✓ is complete, reachable, readable and fair 1473ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2327ms
+     ✓ is complete, reachable, readable and fair 1767ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 964ms
+     ✓ is complete, reachable, readable and fair 1316ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1100ms
+     ✓ is complete, reachable, readable and fair 1266ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2018ms
+     ✓ is complete, reachable, readable and fair 1657ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1799ms
+     ✓ is complete, reachable, readable and fair 1410ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 985ms
+     ✓ is complete, reachable, readable and fair 1238ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1569ms
+     ✓ is complete, reachable, readable and fair 1575ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 563ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 409ms
+ ✓ packages/shared/test/guardrails.test.ts (8 tests) 9ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 3259ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1163ms
+     ✓ keeps its distance across the borders of cells 1861ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 20552ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1386ms
+     ✓ holds its rules whatever the land is like (stage 4) 2733ms
+     ✓ holds its rules whatever the land is like (stage 5) 5283ms
+     ✓ holds its rules whatever the land is like (stage 6) 8365ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2577ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 583ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 412ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 804ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 789ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1777ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 1775ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 313ms
+ ✓ packages/client/test/stones.test.ts (4 tests) 907ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 423ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 16ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 330ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 7ms
+ ✓ packages/shared/test/pace.test.ts (5 tests) 5ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 1040ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 1037ms
+ ✓ packages/shared/test/continent.test.ts (2 tests) 54ms
 
-ranger: level 16 after 75 min, 2 deaths, 124 kills, 12 quests, 31246 coins; xp discovery 8715, kill 18166, objective 7508, quest 21895
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 21:58  16 at 50:44
-more than 3 min without news: 12:09-19:03 after Item Forty; 21:58-26:33 after level 15; 43:33-46:52 after Brandished Jerkin (rare chest 16); 51:03-56:42 after Walking Root; 69:48-74:39 after Matching 
-time: walk 64%, fight 19%, read 9%, rest 2%, work 4%, idle 3%, dead 0%; words 7% of it all, the rest of the reading is buttons and lessons (offers 3.9%, rewards 2.4%, buttons 1.8%, lessons 0.6%, cloth
-min  walk fight read rest work  alone  where | new
-  0    24   15    0    0   21     2  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; 
-  1    27    0    0    0   31     1  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); person Wat Sparrow; foe Down Wolf
-  2    60    0    0    0    0    23  High Fold, The Sheepwalks | foe Tor Ram; place High Fold; person Hob Marrable; person Barn Door; person Diggory Rudd; place The Sheepwalks
-  3    60    0    0    0    0     0  The Sheepwalks | foe Grey Nan; foe Low Water Man
-  4    60    0    0    0    0     0  The Sheepwalks, Pennyfield, Wether Tor | foe Penny Shade; place Pennyfield; foe Unclaimed Dead; foe Downs Ghoul; foe Tor Ogre; place Wether Tor; event Whatever Com
-  5    54    0    6    0    0     6  Wether Tor, Reedwick | event Whatever Comes Down: He has gone back to look at the puddle. (good); place Reedwick; person Nib Lantern
-  6    15    0   41    0    0     0  Reedwick | done The Ones I Don't Catch; quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person The Keep Door; person Lysb
-  7     7    0   45    0    0     0  Reedwick | quest A Green Door; person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door
-  8    32    0   23    0    0     0  Reedwick | quest Entered as Timber; person Kit Wicket; quest The Other Half; skill Volley 3; skill Jaw Trap 1; skill Rattling Shot 2
-  9    46    0   11    0    0    28  Reedwick | quest The Wrong Window; person Jessamy Boot; event A Year and a Day; event A Year and a Day: He is changing arms. (good)
- 10    43   16    0    0    0    12  Reedwick, The Drift | foe Driftjaw; foe Bull Bittern; place The Drift; foe Elver
- 11    24   22    0   13    1     0  The Drift | foe Hurrier
- 12    60    0    0    0    0     3  The Drift | foe Item Forty
- 13    42   16    0    0    1     2  The Drift | 
- 14    23   18    0   12    3     0  The Drift | 
- 15    37   17    0    0    5     7  The Drift | 
- 16    48    5    0    0    5     2  The Drift | 
- 17    42   16    0    0    2    12  The Drift | 
- 18    53    5    0    0    1    23  The Drift, Reedwick | 
- 19    31    0   27    0    0     3  Reedwick | person Dob Saddle; person Hew Mast; done Entered as Timber; quest Item Forty; quest To Be Kept, in Case
- 20    47    0   11    0    0    39  Reedwick | done The Other Half; gear Tooled Quiver of Hail (uncommon offhand 16); gear Tooled Quiver of Hail (uncommon offhand 16); person Olwen Inkhorn; event It 
- 21    52    6    0    0    1    31  Reedwick, Longreed | foe Kettle Toad; place Longreed; level level 15
- 22    22   36    0    0    2     1  Longreed | 
- 23    40    8    0    0    8     3  Longreed | 
- 24    22   18    0   10    7     0  Longreed | 
- 25    60    0    0    0    0    16  Longreed, Reedwick | 
- 26    37    0   17    0    0     2  Reedwick | skill Quick Shot 4
- 27    40    0   18    0    0    36  Reedwick | quest One to Ten; quest One Out Since Thursday
- 28    60    0    0    0    0    33  Reedwick, The Drift | event A Year and a Day: He is changing arms. (good)
- 29    20   34    3    0    1     0  The Drift | gear Stormchaser's Longbow (epic mainhand 16); gear Bronze Brazier Stone of the West Wind (uncommon trinket 16)
- 30    60    0    0    0    0     8  The Drift, Reedwick | 
- 31    48    0   11    0    0     8  Reedwick | done Item Forty; gear Stonebreaker's Lodestone (rare trinket 15); gear Stonebreaker's Lodestone (rare trinket 15); foe Host Crossbow; foe Handprint Pike
- 32    57    3    0    0    0     0  The Drift, Hurry Bend | person Nele Pound; event Never Stop; foe Ash Hound; event Never Stop: He is very pleased with you. (good); place Hurry Bend; foe Hurry Grap
- 33    41    9    0    0    9     0  Hurry Bend | 
- 34    43   12    0    0    3     0  Hurry Bend, Lantern Island | foe Bogling Deacon; foe Pew Bogling; place Lantern Island; foe Lantern Moth
- 35    44   11    0    0    1     0  Lantern Island, The Reeve's Folly | foe Marsh Light; place The Reeve's Folly
- 36    41   17    0    0    1     5  The Reeve's Folly | event Not Yet Collected; foe Fire-Pot Boy; event Not Yet Collected: She has left the line empty. (good); foe Ganger
- 37    24   26    2    0    2     8  The Reeve's Folly | gear Charburner's Signet (rare finger 15); foe Stoker; event died; person Dribble
- 38    29   31    0    0    0     0  The Reeve's Folly | foe Long Eel; foe Sapper
- 39    13   30    2    3    2     0  The Reeve's Folly | gear Quickhand Belt (rare waist 15); event died; event fort_leech falls after 3:59
- 40    49   11    0    0    1     0  The Reeve's Folly, Lantern Island | 
- 41    47   12    0    0    2     0  Lantern Island | 
- 42    27    0   30    0    0     8  Reedwick | done Helped to Rest
- 43    42    0   15    0    0     0  Reedwick | quest It's Bound to Be Blackmail; done One to Ten; gear Brandished Jerkin (rare chest 16); gear Brandished Jerkin (rare chest 16)
- 44    60    0    0    0    0     7  Reedwick, The Drift, Hurry Bend | 
- 45    36   16    0    0    7     0  Hurry Bend | 
- 46    34   16    0    0    7     0  Hurry Bend | foe Peat Man
- 47    43   10    0    0    2     0   | 
- 48    58    2    0    0    0     0  The Posts | place The Posts; person Ansel Oar; foe Staked Man
- 49    17   27    2   10    2     0  The Posts | gear Brandished Breeches (rare legs 16)
- 50    51    8    0    0    1     2  The Posts, The Drowned Oak | place The Drowned Oak; level level 16
- 51    51    0    0    0    3     0  The Drowned Oak, The Posts | foe Walking Root
- 52    27   27    0    0    2     0  The Posts | 
- 53    28   30    0    0    2     0  The Posts | 
- 54    46   13    0    0    1     0  The Posts | 
- 55    52    7    0    0    1     0  The Posts, The Drift | 
- 56    60    0    0    0    0    17  The Drift, Reedwick | event A Year and a Day: He is changing arms. (good)
- 57    58    0    0    0    0    55  Reedwick | 
- 58    23    0   34    0    0     5  Reedwick | done It's Bound to Be Blackmail; done To Be Kept, in Case; gear Oxhide Bracers of the Whetstone (uncommon wrists 14); gear Oxhide Bracers of the Whetsto
- 59    39    0   17    0    0    14  Reedwick | quest From Nobody in Particular; skill Pinning Shot 3; skill Aimed Shot 4
- 60    55    4    0    0    1     0  Lantern Island | 
- 61    55    4    0    0    1     0  Lantern Island | 
- 62    17    0   40    0    0     4  The Waiting | place The Waiting; person Corporal Fenn; person Tilda Roan; person Josiah Pole; person The List; person Ines Marchbanks; done From Nobody in Particul
- 63    29    7   20    0    1     0  The Waiting, The Keeping | quest Looking, Per Head; quest Anybody Further On; quest It Is Leaning Again; foe Settled Dead; place The Keeping; foe Fen Hag
- 64    24   32    2    0    2     0  The Keeping | person Prudence Halfdoor; foe Hurdle Man; gear Bronze Ring of Hail (uncommon finger 16)
- 65    22   34    0    0    3     0  The Keeping | foe Goody Lack
- 66    14   33    0   10    2     0  The Keeping | 
- 67    30   25    2    0    2     3  The Keeping | gear Boiled Hood (common head 17)
- 68    52    7    0    0    1     0  The Keeping, The Waiting | 
- 69    11    0   45    0    0     0  The Waiting | done Kept; quest A Bow With a Tuck; quest The Living Too; quest Fine as Flour; quest Matching Up
- 70    29   28    0    0    2     0  The Keeping | 
- 71    28   28    0    0    2     0  The Keeping | 
- 72    24   30    0    0    5     0  The Keeping | 
- 73    27   26    0    0    6     0  The Keeping | 
- 74    12   31    2   10    4     0  The Keeping | gear Boiled Spaulders of the Quarry (uncommon shoulders 17)
+ Test Files  31 passed (31)
+      Tests  489 passed (489)
+   Start at  15:59:34
+   Duration  153.00s (tests 84%, import 13%, transform 3%)
+
