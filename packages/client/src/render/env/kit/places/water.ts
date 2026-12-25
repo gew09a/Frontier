@@ -65,6 +65,22 @@ function pier(v: number, d: Detail): Prop {
   const s = PLACE_SPAN.long_pier, r = rnd(571 + v), w = s.wide / 2, L = s.long / 2, zs = [-6.4, -3.2, 0, 3.2, 6.4], out: Prop = [part(join(...piles(r, [-w + 0.1, w - 0.1], zs, 0.05, d, 0.15), ...[-1, 1].map((q) => xf(block(0.18, 0.2, s.long), { p: [q * (w - 0.35), -0.16, 0] })), ...zs.filter((_, i) => i % 2 === 0).map((z) => tube([[w - 0.1, 0, z], [w - 0.06, 0.95, z]], [0.15, 0.13], d ? 4 : 8))), PILE), part(join(...deck(r, -w, w, -L, L, 0.02, d, 0.34)), plank)]; if (d) return out;
   return [...out, part(join(...[0, 1, 2].map((k) => tube(Array.from({ length: 13 }, (_, i): V3 => { const a = (i / 12) * TAU; return [-0.7 + Math.sin(a) * (0.3 - k * 0.02), 0.1 + k * 0.07, 4.2 + Math.cos(a) * (0.3 - k * 0.02)]; }), [0.04], 5)), rope([[w - 0.06, 0.7, -6.4], [w + 0.05, 0.35, -4.8], [w - 0.06, 0.7, -3.2]].map((p): V3 => [p[0]!, p[1]!, p[2]!]), 0.03)), { c: '#a08c5c', v: 0.08, surf: 'none' }), part(join(xf(loft([{ y: 0, r: 0.3 }, { y: 0.4, r: 0.36 }, { y: 0.8, r: 0.3 }], { n: 12 }), { p: [-0.75, 0.06, -5.6] }), xf(block(0.7, 0.55, 0.7, { y0: 0 }), { p: [0.55, 0.06, -5.8], r: [0, 0.4, 0] })), timber), ...lantern([w - 0.06, 1.0, 6.4])];
 }
+/**
+ * What a lane goes over where a brook crosses it, in lengths of `long_pier` and as wide: 0 boards on trestles with a rail on both sides; 1 where wood would
+ * burn or rot, slabs from pier to pier, laid by people who had stone and time. Nothing stands on it. Its boards lie at y = 0.
+ */
+export function laneBridge(v: number, d: Detail): Prop {
+  const s = PLACE_SPAN.long_pier, r = rnd(577 + v), w = s.wide / 2, L = s.long / 2, at = [-1, -0.5, 0, 0.5, 1].map((t) => t * (L - 0.7)), n = d ? 4 : 7;
+  if (v % 2 === 0) {
+    const rail = (x: number, y: number, q: number): Poly => tube([-1, -0.34, 0.33, 1].map((t): V3 => [x, y + (t === -0.34 ? -0.03 : 0), t * L]), [q], d ? 4 : 6);
+    return [part(join(...piles(r, [-w + 0.12, w - 0.12], at, 0, d, 0.13), ...(d ? [] : at.map((z) => tube([[-w + 0.1, -1.1, z], [w - 0.1, -0.2, z]], [0.06], 5))), ...[-0.62, 0.62].map((x) => xf(block(0.2, 0.22, s.long), { p: [x, -0.17, 0] })), ...at.flatMap((z) => [-1, 1].map((q) => xf(block(0.13, 1.2, 0.13, { y0: -0.2 }), { p: [q * (w + 0.04), 0, z] }))), ...[-1, 1].flatMap((q) => [rail(q * (w + 0.04), 0.96, 0.055), ...(d ? [] : [rail(q * (w + 0.04), 0.52, 0.04)])])), PILE), part(join(...deck(r, -w, w, -L, L, 0, d, 0.32)), plank)];
+  }
+  const G: Paint = { c: (f) => (f.g % 4 === 1 ? '#7d776b' : f.g % 3 === 2 ? '#665f55' : '#716a5f'), v: 0.07, top: 0.1, fade: [-2.2, 0, 0.6], surf: 'stone' }, one = s.long / 4;
+  return [part(join(...at.map((z) => xf(block(s.wide * 0.86, 2.6, 0.92, { y0: -2.75, tx: 0.9, bev: d ? 0 : 0.06 }), { p: [0, 0, z], r: [0, (r() - 0.5) * 0.08, 0] })),
+    // Four lengths, two slabs beside each other, none quite level with its neighbour.
+    ...[0, 1, 2, 3].flatMap((i) => [-1, 1].map((q) => xf(block(w * 0.98, 0.26, one * 0.985, { y0: -0.26, bev: d ? 0 : 0.035 }), { p: [q * w * 0.5, (r() - 0.6) * 0.03, -L + (i + 0.5) * one], r: [0, (r() - 0.5) * 0.012, 0] }))),
+    ...[-1, 1].flatMap((q) => Array.from({ length: n }, (_, i) => xf(block(0.26, 0.4 + r() * 0.08, (s.long / n) * 0.93, { y0: -0.1, bev: d ? 0 : 0.03 }), { p: [q * (w - 0.02), 0, -L + ((i + 0.5) * s.long) / n] })))), G)];
+}
 const many = (variants: number, build: KitEntry['build'], plume?: KitEntry['plume']): KitEntry => ({ variants, build, ...(plume ? { plume } : {}) });
 export const WATERSIDE = {
   stilt_house: many(3, (v, d) => fenHouse(true, v, d), () => ({ at: [1.2, 6, -0.7], size: 0.3, soot: 0.2 })), stilt_hut: many(3, (v, d) => fenHouse(false, v, d)), net_rack: many(2, netRack), marsh_lantern: many(3, marshLantern), plank_walk: many(3, walk),
