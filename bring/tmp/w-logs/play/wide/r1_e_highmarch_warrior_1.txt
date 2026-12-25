@@ -1,0 +1,232 @@
+0:00  L20  level   level 20
+0:00  L20  place   Stanmoor
+0:00  L20  person  Morrit Varrick
+0:00  L20  person  Hedda Brask
+0:00  L20  person  Stig Half-Ear
+0:00  L20  person  Perrock
+0:00  L20  person  The Boasting Post
+0:01  L20          -> a golden mark: Morrit Varrick (1 m)
+0:12  L20  quest   Sit! Are You Sitting?
+        offered at level 20, meant for 20
+0:14  L20          -> Sit! Are You Sitting?: Ask Stig how it ended (1 m)
+0:25  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (3 m)
+0:25  no way to -402, 604
+0:35  L20          -> a golden mark: The Boasting Post (2 m)
+0:45  L20  quest   Said: "I Could Take Eight"
+        offered at level 20, meant for 20
+0:53  L20  quest   Said: "What Wolves?"
+        offered at level 20, meant for 21
+0:55  L20          -> Sit! Are You Sitting?: Ask Perrock how it ended (120 m)
+1:02  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (128 m)
+1:02  no way to -402, 604
+1:04  L20  person  Jutta Pell-Mell
+1:16  L20          -> Said: "I Could Take Eight": Rams argued with (236 m)
+1:53  L20  foe     Scree Wolf
+1:54  L20  foe     Tolm Raider
+1:57  L20  place   The Home Grass
+2:13  L20  foe     March Ram
+2:33  L20  foe     Host Crossbow
+2:35  L20  foe     Sapper
+2:36  L20  foe     Old Argument
+2:38  something in the way at -198.2, 818.6 towards -197.2, 820.6
+2:40  something in the way at -196.9, 818.1 towards -195.6, 819.0
+2:41  L20  foe     Tolm Slinger
+2:43  L20  foe     Ash Levy
+2:43  something in the way at -190.1, 823.8 towards -189.2, 825.4
+2:47  something in the way at -193.2, 825.0 towards -192.4, 827.0
+2:50  something in the way at -196.5, 826.7 towards -195.6, 828.6
+7:55  L20          -> to The Boasting Post with Said: "I Could Take Eight" (288 m)
+9:09  L20  person  Tobi Rasp
+9:16  L20  person  Urs Holloway-Up
+9:33  L20          -> Said: "What Wolves?": Scree wolves slain (368 m)
+9:38  L20  person  Ketta Brask
+9:38  L20  person  Ottild Crane-Foot
+10:11  stuck at -476, 646
+11:04  L20  foe     Handprint Pike
+11:04  L20  foe     Twice-Fired
+11:31  L20  foe     Roof Crow
+12:04  L20  foe     Shaggy Bull
+12:07  L20  place   The Broken Broch
+13:36  L20  foe     Royal Stag
+13:44  L20          -> to The Boasting Post with Said: "What Wolves?" (202 m)
+14:42  L20          the arrow: Barto Ledder (1218 m) has Two Sixty-Fours
+15:13  L20  foe     Old Draught
+   15:06 100% life 0% to spend, at -402,731: nobody
+   15:08 100% life 0% to spend, at -402,744: nobody
+   15:10 100% life 0% to spend, at -402,757: nobody
+   15:12 100% life 0% to spend, at -403,771: nobody
+   15:14 100% life 0% to spend, at -407,783: nobody
+   15:16 100% life 0% to spend, at -413,795: nobody
+   15:18 100% life 0% to spend, at -407,804: highmarch:f_old_draught25 12 m 100%
+   15:20 81% life 42% to spend, at -397,810: highmarch:f_old_draught25 3 m 97%
+   15:22 81% life 39% to spend, at -396,810: highmarch:f_old_draught25 3 m 92%
+   15:24 81% life 11% to spend, at -397,809: highmarch:f_old_draught25 4 m 86%
+   15:26 77% life 45% to spend, at -395,809: highmarch:f_old_draught25 3 m 82%
+   15:28 64% life 30% to spend, at -395,809: highmarch:f_old_draught25 3 m 77%
+   15:30 59% life 4% to spend, at -394,812: highmarch:f_old_draught25 3 m 67%
+   15:32 68% life 32% to spend, at -394,812: highmarch:f_old_draught25 3 m 61%
+   15:34 68% life 16% to spend, at -394,812: highmarch:f_old_draught25 3 m 55%
+   15:36 50% life 63% to spend, at -392,815: highmarch:f_old_draught25 3 m 48%
+   15:38 50% life 35% to spend, at -392,815: highmarch:f_old_draught25 3 m 42%
+   15:40 32% life 18% to spend, at -392,814: highmarch:f_old_draught25 4 m 37%
+   15:42 32% life 49% to spend, at -391,815: highmarch:f_old_draught25 3 m 33%
+   15:44 32% life 26% to spend, at -391,815: highmarch:f_old_draught25 3 m 27%
+   15:46 27% life 0% to spend, at -391,818: highmarch:f_old_draught25 3 m 17%
+   15:48 11% life 21% to spend, at -391,818: highmarch:f_old_draught25 3 m 11%
+        began at 100%, 33 s, most at once 1, potions 8: Old Draught 25 after 0 s 6%
+15:49  fell at -391, 818, beside highmarch:f_old_draught 25
+15:49  L20  event   died
+16:06  L20          the arrow: Lisbet Ledder (1057 m) has Omitted, No Funds
+17:28  L20  foe     Sung Dead
+17:30  L20  foe     Sung Archer
+17:30  L20  place   The Seven Cairns
+   17:20 100% life 0% to spend, at -271,1149: nobody
+   17:22 100% life 0% to spend, at -271,1162: nobody
+   17:24 100% life 0% to spend, at -271,1175: nobody
+   17:26 100% life 0% to spend, at -271,1188: nobody
+   17:28 100% life 0% to spend, at -272,1201: nobody
+   17:30 100% life 0% to spend, at -274,1214: nobody
+   17:32 100% life 0% to spend, at -274,1227: nobody
+   17:34 100% life 0% to spend, at -274,1240: nobody
+   17:36 100% life 0% to spend, at -274,1254: nobody
+   17:38 100% life 0% to spend, at -274,1267: nobody
+   17:40 100% life 0% to spend, at -274,1280: nobody
+   17:42 100% life 0% to spend, at -274,1293: nobody
+   17:44 79% life 43% to spend, at -269,1300: highmarch:sung_dead23 1 m 93%, highmarch:sung_dead23 3 m 100%, highmarch:sung_archer23 15 m 100%
+   17:46 74% life 43% to spend, at -269,1308: highmarch:sung_dead23 6 m 96%, highmarch:sung_dead23 7 m 81%, highmarch:sung_archer23 10 m 100%
+   17:48 65% life 21% to spend, at -269,1306: highmarch:sung_dead23 2 m 88%, highmarch:sung_dead23 2 m 65%, highmarch:sung_archer23 9 m 100% hidden at -260.5,1308.9
+   17:50 55% life 38% to spend, at -269,1306: highmarch:sung_dead23 2 m 84%, highmarch:sung_dead23 2 m 53%, highmarch:sung_archer23 10 m 100%
+   17:52 74% life 57% to spend, at -269,1306: highmarch:sung_dead23 2 m 79%, highmarch:sung_dead23 2 m 40%, highmarch:sung_archer23 9 m 100%
+   17:54 47% life 64% to spend, at -269,1306: highmarch:sung_dead23 2 m 25%, highmarch:sung_dead23 2 m 79%, highmarch:sung_archer23 12 m 100%
+   17:56 35% life 44% to spend, at -268,1305: highmarch:sung_dead23 0 m 71%, highmarch:sung_dead23 2 m 6%, highmarch:sung_archer23 14 m 100% hidden at -255.8,1310.8
+   17:58 26% life 21% to spend, at -268,1304: highmarch:sung_dead23 2 m 57%, highmarch:sung_archer23 9 m 100%
+   18:00 14% life 64% to spend, at -268,1304: highmarch:sung_dead23 2 m 43%, highmarch:sung_archer23 11 m 100%
+   18:02 9% life 39% to spend, at -267,1308: highmarch:sung_dead23 2 m 31%, highmarch:sung_archer23 7 m 100%
+        began at 100%, 21 s, most at once 3, potions 7: Sung Dead 23 after 0 s dead, Sung Dead 23 after 0 s 17%, Sung Archer 23 after 0 s 100%
+18:03  fell at -267, 1308, beside highmarch:sung_dead 23, highmarch:sung_archer 23
+18:03  L20  event   died
+18:09  L20  person  Tobber
+18:20  L20          nothing to do, looking for a fight
+18:35  L20          nothing to do, looking for a fight
+18:49  L20          nothing to do, looking for a fight
+18:51  something in the way at -448.3, 1205.0 towards -446.8, 1206.2
+18:53  something in the way at -449.7, 1206.5 towards -448.4, 1207.8
+18:56  something in the way at -451.3, 1208.2 towards -450.0, 1209.4
+18:58  something in the way at -452.8, 1209.9 towards -451.6, 1211.0
+19:01  something in the way at -443.4, 1198.7 towards -442.0, 1199.8
+19:03  something in the way at -442.1, 1196.9 towards -440.4, 1198.2
+19:06  something in the way at -436.9, 1190.6 towards -435.6, 1191.8
+19:08  something in the way at -435.4, 1188.9 towards -434.0, 1190.2
+19:13  something in the way at -422.6, 1175.8 towards -421.2, 1177.4
+19:15  something in the way at -421.0, 1174.3 towards -419.6, 1175.8
+19:15  nobody gets at Roof Crow at -435, 1204
+19:16  L20          nothing to do, looking for a fight
+19:19  something in the way at -419.3, 1172.8 towards -418.0, 1174.2
+19:31  L20          nothing to do, looking for a fight
+19:52  L20          nothing to do, looking for a fight
+20:06  L20          nothing to do, looking for a fight
+20:18  L20          nothing to do, looking for a fight
+20:30  L20          nothing to do, looking for a fight
+20:58  L20          nothing to do, looking for a fight
+21:12  L20          nothing to do, looking for a fight
+21:30  L20          nothing to do, looking for a fight
+21:44  L20          nothing to do, looking for a fight
+21:52  L20  foe     Ash Hound
+22:04  L20  foe     Beacon Keeper
+23:22  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (9 m)
+23:22  no way to -402, 604
+23:36  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (159 m)
+23:36  no way to -402, 604
+23:51  L20          nothing to do, looking for a fight
+23:55  L20  foe     Let-Go Hound
+23:57  something in the way at -371.0, 566.1 towards -370.0, 564.6
+24:05  something in the way at -346.1, 546.0 towards -344.4, 545.4
+24:11  something in the way at -352.5, 528.4 towards -350.8, 527.8
+24:17  something in the way at -358.9, 510.8 towards -357.2, 510.2
+24:20  something in the way at -361.9, 503.4 towards -360.4, 502.2
+24:24  L20          nothing to do, looking for a fight
+24:26  something in the way at -368.3, 495.4 towards -366.8, 494.2
+24:31  something in the way at -374.8, 487.4 towards -373.2, 486.2
+24:33  something in the way at -376.2, 485.7 towards -374.8, 484.6
+24:36  something in the way at -382.5, 477.9 towards -381.2, 476.6
+24:38  something in the way at -388.3, 476.5 towards -389.2, 475.0
+24:42  something in the way at -396.3, 481.3 towards -397.2, 479.8
+24:43  L20          nothing to do, looking for a fight
+24:47  something in the way at -404.3, 486.1 towards -405.2, 484.6
+24:49  something in the way at -407.4, 487.9 towards -408.4, 486.2
+24:52  something in the way at -415.4, 492.6 towards -416.4, 491.0
+24:54  something in the way at -418.3, 494.4 towards -419.6, 492.6
+24:56  something in the way at -423.4, 497.4 towards -424.4, 495.8
+24:56  L20  person  Brannick Varrick
+24:59  something in the way at -431.4, 502.2 towards -432.4, 500.6
+25:01  L20          nothing to do, looking for a fight
+25:02  L20  foe     Hop Boar
+25:21  L20          nothing to do, looking for a fight
+25:35  L20          nothing to do, looking for a fight
+25:58  L20          nothing to do, looking for a fight
+26:12  L20          nothing to do, looking for a fight
+26:21  L20          nothing to do, looking for a fight
+26:23  L20  foe     Standing Water
+26:38  L20          nothing to do, looking for a fight
+27:12  L20          nothing to do, looking for a fight
+27:13  L20  foe     Letter Crow
+27:23  L20          nothing to do, looking for a fight
+27:47  L20          nothing to do, looking for a fight
+28:22  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (9 m)
+28:22  no way to -402, 604
+28:34  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (127 m)
+28:34  no way to -402, 604
+28:49  L20          nothing to do, looking for a fight
+29:07  nobody gets at Let-Go Hound at -352, 546
+29:09  L20          nothing to do, looking for a fight
+29:13  something in the way at -346.1, 546.0 towards -344.4, 545.4
+29:19  something in the way at -352.5, 528.4 towards -350.8, 527.8
+29:24  something in the way at -358.9, 510.8 towards -357.2, 510.2
+29:28  something in the way at -361.9, 503.4 towards -360.4, 502.2
+29:31  L20          nothing to do, looking for a fight
+29:34  something in the way at -368.3, 495.4 towards -366.8, 494.2
+29:39  something in the way at -374.8, 487.4 towards -373.2, 486.2
+29:41  something in the way at -376.2, 485.7 towards -374.8, 484.6
+29:44  something in the way at -382.5, 477.9 towards -381.2, 476.6
+29:46  something in the way at -388.3, 476.5 towards -389.2, 475.0
+29:49  something in the way at -396.3, 481.3 towards -397.2, 479.8
+29:51  L20          nothing to do, looking for a fight
+29:54  something in the way at -404.3, 486.1 towards -405.2, 484.6
+29:56  something in the way at -407.4, 487.9 towards -408.4, 486.2
+track -395,594 -395,594 -395,594 -397,598 -401,597 -401,597 -408,594 -408,594 -408,594 -408,594 -408,594 -408,594 -408,593 -408,580 -404,579 -404,579 -407,599 -391,622 -371,647 -350,669 -358,673 -370,680 -358,692 -334,714 -309,736 -286,759 -262,782 -240,806 -230,815 -230,816 -230,816 -206,814 -197,818 -195,826 -197,827 -189,829 -183,824 -153,830 -120,833 -87,833 -60,848 -56,849 -56,849 -75,850 -98,872 -94,897 -100,915 -125,924 -152,942 -169,949 -169,949 -180,946 -191,943 -195,944 -195,944 -195,944 -193,950 -195,944 -195,944 -195,944 -205,944 -238,949 -243,950 -243,950 -249,958 -251,971 -251,971 -248,974 -245,975 -249,971 -249,971 -249,971 -227,976 -202,996 -201,998 -192,1000 -159,1000 -128,1007 -115,1014 -115,1014 -113,1016 -114,1038 -113,1059 -113,1059 -112,1056 -113,1057 -113,1057 -113,1039 -124,1008 -132,977 -132,944 -132,911 -138,878 -138,868 -138,868 -138,868 -149,840 -174,820 -159,820 -145,824 -162,806 -186,782 -208,759 -237,744 -261,722 -286,701 -301,692 -304,690 -309,677 -325,656 -318,628 -341,615 -371,602 -399,590 -407,592 -409,602 -415,635 -423,666 -435,695 -445,689 -456,676 -466,657 -473,647 -491,632 -483,641 -489,625 -490,610 -465,623 -437,640 -423,665 -403,684 -381,687 -401,712 -415,741 -422,768 -419,770 -422,769 -423,769 -423,771 -438,799 -456,827 -478,830 -478,830 -483,816 -482,810 -490,822 -511,846 -532,872 -562,879 -565,880 -565,880 -565,880 -565,880 -568,877 -582,864 -582,864 -582,864 -582,864 -582,864 -582,864 -569,856 -563,849 -563,849 -558,824 -556,818 -556,817 -530,798 -501,782 -477,760 -454,740 -433,734 -410,710 -385,689 -382,660 -388,628 -408,604 -407,596 -405,610 -386,635 -383,667 -388,696 -401,724 -402,757 -410,789 -397,810 -396,807 -394,812 -394,812 -392,814 -391,818 -391,818 -391,818 -264,774 -264,774 -265,798 -266,831 -268,864 -268,890 -271,908 -270,941 -269,974 -268,1007 -265,1025 -265,1025 -268,1025 -268,1050 -270,1083 -271,1116 -271,1149 -271,1182 -274,1214 -274,1247 -274,1280 -269,1303 -269,1306 -269,1306 -268,1304 -267,1308 -475,1179 -475,1179 -475,1179 -472,1205 -472,1205 -472,1205 -450,1203 -450,1203 -448,1205 -451,1208 -445,1200 -437,1191 -431,1183 -421,1174 -415,1174 -414,1179 -414,1179 -412,1182 -412,1182 -412,1182 -412,1182 -401,1173 -392,1164 -392,1164 -379,1160 -379,1160 -376,1163 -376,1163 -376,1163 -391,1139 -391,1140 -391,1140 -391,1140 -391,1140 -390,1131 -390,1127 -390,1127 -378,1121 -361,1119 -361,1119 -361,1119 -354,1120 -354,1120 -354,1119 -357,1086 -369,1064 -369,1064 -372,1051 -373,1018 -372,985 -372,952 -372,919 -371,886 -371,854 -369,832 -368,802 -367,769 -375,737 -380,704 -381,672 -384,640 -401,613 -401,590 -385,580 -382,565 -382,565 -378,586 -385,593 -385,593 -374,571 -365,557 -346,546 -352,529 -361,513 -362,503 -368,495 -375,487 -382,479 -394,481 -402,486 -412,491 -421,497 -431,502 -451,495 -452,480 -452,480 -452,480 -444,455 -440,445 -440,445 -436,441 -436,441 -436,441 -436,441 -449,439 -466,433 -466,433 -471,441 -471,441 -470,421 -470,401 -469,398 -463,399 -436,404 -436,404 -436,404 -436,404 -436,404 -436,404 -423,411 -423,411 -413,405 -404,401 -404,401 -404,401 -404,401 -406,417 -417,447 -426,477 -432,506 -407,527 -404,560 -398,591 -410,591 -410,596 -410,598 -414,630 -414,631 -413,625 -407,593 -400,561 -373,554 -354,547 -355,543 -354,527 -359,510 -371,497 -374,493 -376,486 -385,477 -396,481 -405,487
+
+warrior: level 20 after 30 min, 2 deaths, 52 kills, 0 quests, 24011 coins; xp discovery 3840, kill 14437, quest 4125
+levels: 20 at 0:00  20 at 0:00
+more than 3 min without news: 2:43-9:09 after Ash Levy; 18:09-21:52 after Tobber
+time: walk 52%, fight 29%, read 5%, rest 6%, work 1%, idle 6%, dead 1%; words 4% of it all, the rest of the reading is buttons and lessons (scenes 3.0%, offers 1.2%, buttons 0.7%, rewards 0.3%); walking with nobody and nothing near 235 s
+min  walk fight read rest work  alone  where | new
+  0     4    0   47    0    0     0  Stanmoor | level level 20; place Stanmoor; person Morrit Varrick; person Hedda Brask; person Stig Half-Ear; person Perrock; person The Boasting Post; quest Sit! Are You Sitting?; quest Said: "I Could Take Eight"; quest Said: "What Wolves?"
+  1    48    0    8    0    0    28  Stanmoor, The Home Grass | person Jutta Pell-Mell; foe Scree Wolf; foe Tolm Raider; place The Home Grass
+  2    39   20    0    0    1     0  The Home Grass | foe March Ram; foe Host Crossbow; foe Sapper; foe Old Argument; foe Tolm Slinger; foe Ash Levy
+  3    38   20    0    0    1     0  The Home Grass | 
+  4     7   37    0   13    3     0  The Home Grass | 
+  5    11   33    0   14    1     0  The Home Grass | 
+  6    22   37    0    0    1     0  The Home Grass | 
+  7    34   12    0   12    1     0  The Home Grass | 
+  8    48   11    0    0    1     1  The Home Grass | 
+  9    53    0    5    0    0    24  Stanmoor | person Tobi Rasp; person Urs Holloway-Up; person Ketta Brask; person Ottild Crane-Foot
+ 10    60    0    0    0    0    54  Stanmoor | 
+ 11    27   31    0    0    2     0  Stanmoor | foe Handprint Pike; foe Twice-Fired; foe Roof Crow
+ 12    20   28    0   11    1     0  The Broken Broch | foe Shaggy Bull; place The Broken Broch
+ 13    23   23    0   11    1     0  The Broken Broch | foe Royal Stag
+ 14    54    0    5    0    0    29  Stanmoor | 
+ 15    19   31    0    0    0     4  Stanmoor, The Home Grass | foe Old Draught; event died
+ 16    41   13    0    0    0     0  The Home Grass | 
+ 17    41   18    0    0    1     0  The Home Grass, The Seven Cairns | foe Sung Dead; foe Sung Archer; place The Seven Cairns
+ 18    17   22    0    0    1     0  The Seven Cairns, The Broken Broch | event died; person Tobber
+ 19    22   21    0   11    1     0  The Broken Broch | 
+ 20     6   33    0   11    2     0  The Broken Broch | 
+ 21    14   39    0    0    2     0  The Broken Broch | foe Ash Hound
+ 22    57    2    0    0    1     6  The Broken Broch, The Home Grass, Stanmoor | foe Beacon Keeper
+ 23    40    0   14    0    0    13  Stanmoor | foe Let-Go Hound
+ 24    55    1    0    0    0    31   | person Brannick Varrick
+ 25    12   29    0   11    1     1   | foe Hop Boar
+ 26    13   39    0    1    2     2   | foe Standing Water
+ 27    17   16    0   21    0     6   | foe Letter Crow
+ 28    40    0   14    0    0     5  Stanmoor | 
+ 29    53    1    0    0    0    32  Stanmoor | 
