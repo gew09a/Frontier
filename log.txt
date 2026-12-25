@@ -1,102 +1,32 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 8 tests using 1 worker
 
- ✓ packages/client/test/ui-vale.test.ts (46 tests) 9432ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 9226ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+(node:3322) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m3-accounts.spec.ts:57:3 › M3 accounts and characters › register, create, play, leave, log in again: it is all still there @smoke (32.8s)
+  ✓  2 tests/e2e/m3-accounts.spec.ts:116:3 › M3 accounts and characters › mistakes are answered next to the field they are in (12.7s)
+  ✓  3 tests/e2e/m3-accounts.spec.ts:146:3 › M3 accounts and characters › caps lock is pointed out (2.0s)
+  ✓  4 tests/e2e/m3-accounts.spec.ts:155:3 › M3 accounts and characters › a reload keeps the login; a second window takes the character over (31.9s)
+  ✓  5 tests/e2e/m3-accounts.spec.ts:176:3 › M3 accounts and characters › the server crashes in the middle of play: the same character comes back @smoke (24.1s)
+  ✓  6 tests/e2e/m3-accounts.spec.ts:190:3 › M3 accounts and characters › no server: says so, keeps trying, carries on by itself (19.4s)
+  ✓  7 tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form (3.7s)
+  ✓  8 tests/e2e/m3-accounts.spec.ts:214:3 › M3 accounts and characters › delete asks for the name, and only then deletes (16.1s)
 
- ✓ packages/client/test/continent.test.ts (19 tests) 39026ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10864ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 9482ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 16608ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1245ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2211ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1008ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
- ✓ packages/server/test/quests.test.ts (8 tests) 733ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 605ms
- ✓ packages/client/test/route.test.ts (11 tests) 7791ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2228ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 897ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3604ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 690ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46255ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 544ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9589ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 908ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 67ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 4913ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 2117ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1697ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 2153ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2121ms
- ✓ packages/server/test/saving.test.ts (8 tests) 5596ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 5495ms
- ✓ packages/server/test/afar.test.ts (4 tests) 13826ms
-   ✓ somebody far away (4)
-     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9515ms
-     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2952ms
-     ✓ comes near with everything there is to know, in the very snapshot in which he does 1004ms
-     ✓ is not given away while he hides in the ground; and big ones are seen from further off 353ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 68728ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 7347ms
-     ✓ never disagrees with the server about a town that grows around a running player 21389ms
-     ✓ slides out from under a house that goes up right where I stand 6461ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2141ms
-     ✓ never disagrees with the server about a town that grows around a running player 23258ms
-     ✓ slides out from under a house that goes up right where I stand 8130ms
- ✓ packages/server/test/openAlone.test.ts (19 tests) 14720ms
-   ✓ in the open (19)
-     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 1055ms
-     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 684ms
-     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 801ms
-     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 577ms
-     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 1039ms
-     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 922ms
-     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 1006ms
-     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 885ms
-     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 822ms
-     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 709ms
-     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 629ms
-     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 667ms
-     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 1011ms
-     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 679ms
-     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 460ms
-     ✓ riven: whoever attacks stands alone, or in a camp of three and more 560ms
-     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1349ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 12686ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 6753ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1343ms
-     ✓ one gets through on the road 3221ms
-     ✓ a browser, which knows less, lays out the same 524ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 333ms
- ✓ packages/client/test/animator.test.ts (8 tests) 129ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 7ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 5ms
-
- Test Files  18 passed (18)
-      Tests  299 passed (299)
-   Start at  19:38:27
-   Duration  250.92s (tests 92%, import 4%, transform 4%)
-
+  8 passed (3.0m)
