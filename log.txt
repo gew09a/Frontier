@@ -1,8 +1,45 @@
-frostA-0 {"calls":270,"triangles":1139788,"programs":30,"geometries":424,"x":145,"y":153,"z":-2233,"fetchMs":295,"createMs":3567,"helped":true,"settleMs":2832,"built":0,"updateMs":0.143,"slots":121,"kinds":299,"items":22373,"vertices":1759034,"near":44,"far":37,"cards":35505,"portraits":79,"home":"frostmere"}
-frostA-s {"calls":520,"triangles":1978235,"spent":{"land":1282,"rivers":100,"bridges":10,"foliage":254,"things":210,"woods":71,"air":1,"drift":11,"cloudsea":31,"streets":35,"smalls":3},"x":145,"y":153,"z":-2233,"fetchMs":295,"createMs":3567,"helped":true,"settleMs":16,"built":0,"updateMs":0.187,"slots":121,"kinds":299,"items":22373,"vertices":1759034,"near":44,"far":37,"cards":35505,"portraits":79,"home":"frostmere"}
-frostA-g {"calls":557,"triangles":2148497,"spent":{"land":1282,"rivers":100,"bridges":10,"foliage":254,"things":211,"woods":71,"air":1,"drift":11,"cloudsea":31,"streets":35,"smalls":3},"x":145,"y":153,"z":-2233,"fetchMs":295,"createMs":3567,"helped":true,"settleMs":17,"built":0,"updateMs":0.103,"slots":121,"kinds":299,"items":22373,"vertices":1759034,"near":44,"far":37,"cards":35505,"portraits":79,"home":"frostmere"}
-frostA-p {"calls":554,"triangles":2100553,"spent":{"land":1282,"rivers":100,"bridges":10,"foliage":254,"things":211,"woods":71,"air":1,"drift":11,"cloudsea":31,"streets":35,"smalls":3},"x":145,"y":153,"z":-2233,"fetchMs":295,"createMs":3567,"helped":true,"settleMs":12,"built":0,"updateMs":0.112,"slots":121,"kinds":299,"items":22373,"vertices":1759034,"near":44,"far":37,"cards":35505,"portraits":79,"home":"frostmere"}
-frostB-0 {"calls":281,"triangles":1297168,"spent":{"land":1340,"rivers":100,"bridges":15,"foliage":256,"things":441,"woods":87,"air":1,"drift":11,"cloudsea":31,"streets":76,"smalls":3},"x":-550,"y":74,"z":-2360,"fetchMs":295,"createMs":3567,"helped":true,"settleMs":2203,"built":40,"updateMs":0.167,"slots":161,"kinds":357,"items":27752,"vertices":2405677,"near":49,"far":39,"cards":43370,"portraits":93,"home":"frostmere"}
-frostB-s {"calls":596,"triangles":2382508,"spent":{"land":1340,"rivers":100,"bridges":15,"foliage":256,"things":435,"woods":87,"air":1,"drift":11,"cloudsea":31,"streets":76,"smalls":3},"x":-550,"y":74,"z":-2360,"fetchMs":295,"createMs":3567,"helped":true,"settleMs":78,"built":0,"updateMs":0.328,"slots":161,"kinds":357,"items":27752,"vertices":2405677,"near":49,"far":39,"cards":43370,"portraits":93,"home":"frostmere"}
-frostB-g {"calls":643,"triangles":2641514,"spent":{"land":1340,"rivers":100,"bridges":15,"foliage":256,"things":443,"woods":87,"air":1,"drift":11,"cloudsea":31,"streets":76,"smalls":3},"x":-550,"y":74,"z":-2360,"fetchMs":295,"createMs":3567,"helped":true,"settleMs":74,"built":0,"updateMs":0.118,"slots":161,"kinds":357,"items":27752,"vertices":2405677,"near":49,"far":39,"cards":43370,"portraits":93,"home":"frostmere"}
-frostB-p {"calls":644,"triangles":2621474,"spent":{"land":1340,"rivers":100,"bridges":15,"foliage":256,"things":435,"woods":87,"air":1,"drift":11,"cloudsea":31,"streets":76,"smalls":3},"x":-550,"y":74,"z":-2360,"fetchMs":295,"createMs":3567,"helped":true,"settleMs":59,"built":0,"updateMs":0.117,"slots":161,"kinds":357,"items":27752,"vertices":2405677,"near":49,"far":39,"cards":43370,"portraits":93,"home":"frostmere"}
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] [PLUGIN_TIMINGS] JavaScript callbacks ran for 2.4s of the 3.2s build (75%).
+[WebServer] 
+[WebServer]   total  %build  calls  avg  max  callback
+[WebServer]       -       -     18    -    -  plugin vite:asset · load
+[WebServer]       -       -     25    -    -  plugin vite:css · transform
+[WebServer]       -       -      3    -    -  plugin vite:worker-import-meta-url · transform
+[WebServer]   … and 1 more callback without a time
+[WebServer] 
+[WebServer] A "-" means calls of that hook overlapped, so their times include other work.
+[WebServer] To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+[WebServer] 
+[WebServer] Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+[WebServer] 
+
+Running 7 tests using 1 worker
+
+(node:3024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (41.0s)
+gate run: slowest half seconds 6.4, 6.3, 6.2, 6.3, 6.4, 6.4 m/s
+  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (26.9s)
+  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (51.3s)
+  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (20.7s)
+  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (8.4s)
+  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (17.0s)
+  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (11.6s)
+
+  7 passed (3.6m)
