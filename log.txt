@@ -1,30 +1,90 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+71:41  L13  person  Kester Eastman
+73:03  L13  person  Little Arthur
+73:15  L13  done    Six Foot Four, Timid
+73:17  L13          -> to Enoch Trow with Lamps on the Wrong Bank (392 m)
+73:23  off the horse at -3456, 2696, 40 m from a road, 100%, by hollowdown:tor_ram 11 from 10 m
+73:52  stuck at -3479, 2643
+74:06  L13          -> to Enoch Trow with Lamps on the Wrong Bank (344 m)
+74:38  off the horse at -3411, 2371, 40 m from a road, 100%, by hollowdown:low_water_man 11 from 12 m
+track -3248,1452 -3216,1449 -3183,1444 -3178,1443 -3168,1441 -3161,1440 -3151,1440 -3151,1440 -3151,1440 -3151,1440 -3155,1440 -3170,1440 -3177,1440 -3184,1440 -3191,1441 -3197,1441 -3203,1441 -3211,1
 
-Running 6 tests using 1 worker
-
-(node:3000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.0m)
-  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (28.9s)
-  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (29.1s)
-  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (50.2s)
-  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (5.1s)
-  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.1m)
-
-  6 passed (4.7m)
+mage: level 13 after 75 min, 0 deaths, 105 kills, 12 quests, 18189 coins, 33 rides, off again for a fight 19 times; xp discovery 7370, kill 10707, objective 5075, quest 15335
+levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 9:45  13 at 33:11
+more than 3 min without news: 37:54-41:07 after The Horse Came Back; 41:12-48:45 after Sander Quill; 51:02-54:50 after The Nine Aunts; 60:56-69:07 after Tor Ogre
+time: walk 61%, fight 14%, read 9%, rest 3%, work 4%, idle 9%, dead 0%; words 7% of it all, the rest of the reading is buttons and lessons (offers 4.5%, rewards 2.1%, buttons 1.9%, lessons 0.3%, cloth
+min  walk fight read rest work  alone  where | new
+  0    20   15    0   11   15     2  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
+  1    12    0    9    0   38     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+  2    57    0    1    0    0     1  Third Milestone, The Long Hedges | quest The Fourth One Was Stolen; person Perkin
+  3    33    0   27    0    0     0  The Long Hedges, Wethercross | person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; person Tam Fletcher; person Dorrie Whitlock; 
+  4    60    0    0    0    0     0  Wethercross | 
+  5    37    0   20    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); quest Four Dozen Candles
+  6    36    0   20    0    0    18  Wethercross | quest The Keeper of Tolls; quest Once a Month, on Foot; person Abel Crouch; quest Digging the Wrong Way
+  7    51    4    0    0    3    13  Wethercross, Gallows Rise | foe Down Wolf; foe Tor Ram; foe Downs Ghoul; foe Osier Bogling; place Gallows Rise
+  8    32    3   10    0    1     0  Gallows Rise | person Josse Tully; foe Gorged Ghoul; event Twenty; foe Mother Midden; foe Handprint Pike; foe Ash Levy; foe Fire-Pot Boy
+  9    20    0   22    0    0     0  Gallows Rise | event Twenty: By the books of the Host you have served for one day, with distinction. (good); level level 12; done Digging the Wrong Way; gear Fusti
+ 10    10   24    0   22    4     0  Gallows Rise | 
+ 11    13    8   13   22    2     6  Gallows Rise | done The Same Salt; gear Fustian Hood of the Kiln (uncommon head 11); gear Fustian Hood of the Kiln (uncommon head 11)
+ 12    21   29    9    0    0     0  Gallows Rise | quest Who Wastes Nothing
+ 13    41    2   13    0    1     0  Gallows Rise | gear Copper Ring of the Bell Rope (uncommon finger 14); done Who Wastes Nothing; gear Charburner's Gown (rare chest 13); gear Charburner's Gown (rar
+ 14    60    0    0    0    0     0  Gallows Rise | foe Letter Crow; foe Meadow Toad; foe Hop Boar; foe Let-Go Hound; foe Provost's Man
+ 15    56    0    0    0    1     3  Long Quern | place Long Quern
+ 16    48    0    0    0    0     0   | foe Unclaimed Dead; foe Bell Walker
+ 17    60    0    0    0    0     1  The Home Farms | place The Home Farms
+ 18    60    0    0    0    0     0  The Millrace | foe Osier Croaker; place The Millrace
+ 19    54    5    0    0    1    12  The Millrace, Nether Staithe | place Nether Staithe
+ 20    18    0   38    0    0     7  Nether Staithe | person Joan Keel; person Ferry Post; done Write Down What Floats; quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl
+ 21    17    0   39    0    0     2  Nether Staithe | done Four Dozen Candles; quest Paid in Full; person Piers Lannock; quest Lamps on the Wrong Bank; quest The Second Book; person Tibb Arkle
+ 22    54    0    0    0    3    15  Nether Staithe, The Osiers | place The Osiers
+ 23    19   25    0    0    4     0  The Osiers | event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave 1 of 3; event Rung Once for the Living: Wave 2 of 3; foe Drowned
+ 24    36   13    8    0    2    16  The Osiers, Nether Staithe | 
+ 25    38   15    4    0    1     9  Nether Staithe, Pennyfield | done Rung Once for the Living; gear Copper Lodestone of the Kiln (uncommon trinket 11); gear Copper Lodestone of the Kiln (uncommon tr
+ 26    22   35    0    0    3     1  Pennyfield | 
+ 27    36   19    2    0    1    14  Pennyfield | gear Ashwood Stave of the Quarry (uncommon twohand 12)
+ 28    54    0    2    0    1    19  Pennyfield, Nether Staithe, Third Milestone | 
+ 29    43    0   14    0    0    10  Third Milestone, High Fold | person Wat Sparrow; place High Fold; person Gaffer Noakes; done Up to High Fold
+ 30    25    0   29    0    0    11  High Fold | quest A Better Shepherd; person Barn Door; person Diggory Rudd; quest From the Top; person Rosamund Noakes; quest The Man With the Tape; quest As If Yo
+ 31    57    0    0    0    0    46  High Fold | event Four Dogs Short
+ 32    49   11    0    0    1     9  High Fold, The Long Hedges | foe Mag Harrow
+ 33    44   12    2    0    1     0  The Long Hedges | level level 13; gear Ashwood Crook of the West Wind (uncommon twohand 12); event One Short; foe Ash Hound
+ 34    21    0   35    0    0     0  The Long Hedges, Wethercross | event One Short: They have their number again. One boot is still lying in the road. (bad); done The Keeper of Tolls; gear Courier's 
+ 35    41    0   19    0    0     0  Wethercross | person Clemency Strake; quest Six Foot Four, Timid; quest The Last Column
+ 36    60    0    0    0    0     0  Wethercross | 
+ 37    31    0   23    0    0     2  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); quest Very Full, and Very Light; person Ned Ostler; quest The Horse Came
+ 38    55    0    0    0    3    13  Wethercross | 
+ 39    54    5    0    0    1     0  Gallows Rise | 
+ 40    45    9    0    0    4     1  Gallows Rise | 
+ 41    15   31    0   11    3     0   | foe Toll Captain; foe Host Crossbow; person Sander Quill
+ 42    27   29    0    0    3     0   | 
+ 43     6    0    0    0    0     5   | 
+ 44     0    0    0    0    0     0   | 
+ 45     0    0    0    0    0     0   | 
+ 46    10    7    0    0    1     2   | 
+ 47    22   24    0   11    3     6   | 
+ 48    19   22    0   14    1     9   | event pennygate falls after 8:09
+ 49    60    0    0    0    0     0  Gallows Rise | 
+ 50    43    0   13    0    0     0  Gallows Rise, Wethercross, The Long Hedges | event Twenty: He is putting a hat on a bush. (good); done It Fits; foe Stone Harpy
+ 51    29   27    0    0    4     0  The Nine Aunts | foe Harpy Scold; place The Nine Aunts
+ 52    22   22    0    3   11     0  The Nine Aunts | 
+ 53    52    8    0    0    0     0  The Nine Aunts, The Long Hedges | 
+ 54    42    0    0   17    1     2  The Long Hedges, Third Milestone | event The Fourth One: There are three milestones. There have always been three. Do not ask. (bad)
+ 55    42    0   16    0    0     9  High Fold | person Hob Marrable; quest Shorn in January
+ 56    49    8    0    0    1     9  High Fold, The Sheepwalks | place The Sheepwalks; event Since Tuesday
+ 57    33   21    0    0    6     0  The Sheepwalks, The Barge Graves | foe Low Water Man; place The Barge Graves; foe Low Water Netter; foe Jess Low-Water
+ 58    33   19    0    0    7     0  The Barge Graves | event The Other End
+ 59    25    4    6    0    1     2  The Barge Graves | event The Other End: Ninety paces, and a person. It will be in the book. (good); person Lucian Frye
+ 60    39    7   11    0    1     0  The Barge Graves, Wether Tor | done The Man With the Tape; quest The One Who Said Something; place Wether Tor; foe Tor Ogre
+ 61    60    0    0    0    0     0  Wether Tor, The Sheepwalks, Pennyfield | 
+ 62    48    5    0    0    4     0  Pennyfield, The Sheepwalks | 
+ 63    39   14    0    0    7     0  Pennyfield | 
+ 64    27   15    0    0   16     0  Pennyfield | 
+ 65    54    0    0    0    6     0  Pennyfield, Wether Tor | 
+ 66    31   23    0    0    5     0  Wether Tor | 
+ 67    56    0    0    0    2     0  Wether Tor, Pennyfield | 
+ 68    45   14    0    0    1     0  Wether Tor, The Barge Graves | 
+ 69    57    0    0    0    1     0  The Barge Graves, The White Ewe | place The White Ewe
+ 70    15   23    0    0   18     0  The White Ewe | 
+ 71    34   23    0    0    1     2   | foe Ganger; person Dorrit Ashcombe; foe Overseer; person Bertha Sallow; person Wim Bell; person Kester Eastman
+ 72    24   23    0   10    3     0   | 
+ 73    38    6   11    0    1     0  Wether Tor | person Little Arthur; done Six Foot Four, Timid
+ 74    49    4    0    0    1     1  Wether Tor, The Barge Graves | 
