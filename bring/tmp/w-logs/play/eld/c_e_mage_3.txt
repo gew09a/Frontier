@@ -1,0 +1,808 @@
+0:00  L14  event   The Fourth One
+0:00  L14  level   level 14
+0:00  L14  place   Rootholm
+0:00  L14  level   level 2
+0:00  L14  place   Third Milestone
+0:00  L14  person  Ilse Garrod
+0:03  L14  foe     Hedge Boar
+0:08  L14  foe     Toll Archer
+0:09  L14  foe     Tollman
+0:18  L14  place   The Long Hedges
+1:45  L14  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+1:47  L14          the arrow: Bettany of the Bent Thorn (883 m) has By Your Leave
+2:16  L14  place   The Nine Aunts
+2:20  L14  foe     Harpy Scold
+2:24  L14  foe     Tor Ram
+2:43  L14  foe     Stone Harpy
+2:53  L14  foe     Mast Boar
+2:53  L14  place   The Windfalls
+3:00  L14  foe     Fern Wolf
+3:03  L14  foe     Walking Windfall
+3:21  L14  foe     Old Stagger
+3:55  L14  place   Thornglade
+4:24  L14  person  Bettany of the Bent Thorn
+4:36  L14  quest   By Your Leave
+        offered at level 14, meant for 14
+4:38  L14          -> By Your Leave: Knocked, and waited (130 m)
+5:05  L14          -> to Bettany of the Bent Thorn with By Your Leave (99 m)
+5:39  L14  done    By Your Leave
+5:48  L14  quest   The One With the Nail In
+        offered at level 14, meant for 14
+5:57  L14  quest   If the Road's In
+        offered at level 14, meant for 14
+5:59  L14          -> a golden mark: Hedge Gate Board (154 m)
+6:13  L14  person  Hedge Gate Board
+6:25  L14  quest   Pigs at the Roots
+        offered at level 14, meant for 14
+6:27  L14          -> a golden mark: Dunstan of the Wet Alder (16 m)
+6:28  L14  person  Dunstan of the Wet Alder
+6:40  L14  quest   It Has Fooled Two Magistrates
+        offered at level 14, meant for 14
+6:43  L14          -> a golden mark: Agnes of the Low Elm (20 m)
+6:44  L14  person  Agnes of the Low Elm
+6:56  L14  quest   Look at the Smoke
+        offered at level 14, meant for 14
+6:59  L14          -> The One With the Nail In: Boughs dragged off the road (97 m)
+9:00  L14          -> The One With the Nail In: Boars and wolves driven off (0 m)
+   9:34 23% life 57% to spend, at -3095,912: nobody
+   9:36 18% life 65% to spend, at -3095,912: nobody
+   9:38 18% life 73% to spend, at -3095,912: nobody
+   9:40 18% life 81% to spend, at -3095,912: nobody
+   9:42 27% life 100% to spend, at -3095,912: nobody
+   9:44 39% life 100% to spend, at -3095,912: nobody
+   9:46 51% life 100% to spend, at -3095,912: nobody
+   9:48 63% life 100% to spend, at -3095,912: nobody
+   9:50 75% life 100% to spend, at -3095,912: nobody
+   9:52 87% life 100% to spend, at -3094,913: nobody
+   9:54 99% life 100% to spend, at -3083,919: nobody
+   9:56 100% life 93% to spend, at -3078,921: elderwood:mast_boar14 15 m 65%
+   9:58 86% life 76% to spend, at -3078,921: elderwood:mast_boar14 3 m 65%
+   10:00 73% life 64% to spend, at -3078,921: elderwood:mast_boar14 3 m 46%
+   10:02 50% life 63% to spend, at -3078,921: elderwood:mast_boar14 3 m 35%
+   10:04 72% life 52% to spend, at -3078,921: elderwood:mast_boar14 3 m 4%
+   10:06 69% life 34% to spend, at -3077,918: nobody
+   10:08 67% life 42% to spend, at -3072,908: nobody
+   10:10 67% life 40% to spend, at -3072,908: elderwood:mast_boar14 19 m 89%
+   10:12 67% life 30% to spend, at -3072,908: elderwood:mast_boar14 12 m 78%
+   10:14 30% life 14% to spend, at -3072,908: elderwood:mast_boar14 2 m 47%
+   10:16 9% life 13% to spend, at -3072,908: elderwood:mast_boar14 2 m 25%
+        began at 69%, 13 s, most at once 1, potions 11: Mast Boar 14 after 4 s 13%
+10:18  fell at -3072, 908, beside elderwood:mast_boar 14
+10:18  L14  event   died
+10:27  L14          -> The One With the Nail In: Boars and wolves driven off (0 m)
+   10:26 100% life 35% to spend, at -3072,998: nobody
+   10:28 100% life 59% to spend, at -3075,1001: nobody
+   10:30 100% life 83% to spend, at -3085,1010: nobody
+   10:32 100% life 81% to spend, at -3085,1010: elderwood:mast_boar14 13 m 79%
+   10:34 75% life 63% to spend, at -3085,1010: elderwood:mast_boar14 3 m 79%
+   10:36 66% life 52% to spend, at -3085,1010: elderwood:mast_boar14 3 m 49%
+   10:38 50% life 41% to spend, at -3085,1010: elderwood:mast_boar14 2 m 26%
+   10:40 72% life 40% to spend, at -3085,1010: elderwood:mast_boar14 2 m 15%
+   10:42 68% life 22% to spend, at -3089,1004: nobody
+   10:44 68% life 30% to spend, at -3094,1001: nobody
+   10:46 68% life 19% to spend, at -3094,1001: elderwood:mast_boar14 12 m 80%
+   10:48 41% life 18% to spend, at -3094,1001: elderwood:mast_boar14 3 m 57%
+   10:50 19% life 9% to spend, at -3094,1001: elderwood:mast_boar14 3 m 32%
+   10:52 14% life 7% to spend, at -3094,1001: elderwood:mast_boar14 3 m 20%
+        began at 70%, 11 s, most at once 1, potions 10: Mast Boar 14 after 4 s 20%
+10:52  fell at -3094, 1001, beside elderwood:mast_boar 14
+10:52  L14  event   died
+11:01  L14          -> Pigs at the Roots: Boars and wolves slain (0 m)
+12:01  L14          -> It Has Fooled Two Magistrates: Oak tongues cut (47 m)
+13:15  L14          -> to Hedge Gate Board with Pigs at the Roots (136 m)
+13:52  L14          -> to Dunstan of the Wet Alder with It Has Fooled Two Magistrates (12 m)
+14:06  L14  done    It Has Fooled Two Magistrates
+14:09  L14          -> a golden mark: Iven of the Nettle Oak (42 m)
+14:14  L14  person  Iven of the Nettle Oak
+14:14  L14  person  Hew of the Nettle Oak
+14:26  L14  quest   One Hand Wide
+        offered at level 14, meant for 15
+14:29  L14          -> One Hand Wide: Rings bridged (92 m)
+14:45  L14  foe     Ringer
+14:45  L14  foe     Bark Stripper
+14:45  L14  place   The Ringed Acre
+14:57  L14  foe     Deathwatch Beetle
+   15:30 37% life 46% to spend, at -2869,414: nobody
+   15:32 37% life 54% to spend, at -2869,414: nobody
+   15:34 49% life 78% to spend, at -2869,414: nobody
+   15:36 61% life 100% to spend, at -2869,414: nobody
+   15:38 73% life 100% to spend, at -2869,414: nobody
+   15:40 85% life 100% to spend, at -2869,414: nobody
+   15:42 97% life 100% to spend, at -2860,405: nobody
+   15:44 100% life 100% to spend, at -2850,397: nobody
+   15:46 100% life 100% to spend, at -2840,388: nobody
+   15:48 100% life 100% to spend, at -2830,379: nobody
+   15:50 100% life 100% to spend, at -2818,374: nobody
+   15:52 100% life 100% to spend, at -2806,368: nobody
+   15:54 100% life 100% to spend, at -2795,361: nobody
+   15:56 88% life 92% to spend, at -2795,360: elderwood:bark_stripper15 2 m 80%
+   15:58 57% life 65% to spend, at -2796,361: elderwood:bark_stripper15 2 m 55%
+   16:00 45% life 64% to spend, at -2796,361: elderwood:bark_stripper15 2 m 43%
+   16:02 71% life 53% to spend, at -2796,361: elderwood:bark_stripper15 2 m 9%
+   16:04 55% life 52% to spend, at -2792,361: nobody
+   16:06 55% life 59% to spend, at -2779,359: nobody
+   16:08 55% life 52% to spend, at -2772,356: elderwood:bark_stripper15 11 m 80%
+   16:10 33% life 51% to spend, at -2772,356: elderwood:bark_stripper15 2 m 69%
+   16:12 12% life 28% to spend, at -2772,356: elderwood:bark_stripper15 2 m 30%
+        began at 55%, 6 s, most at once 1, potions 11: Bark Stripper 15 after 0 s 30%
+16:12  fell at -2772, 356, beside elderwood:bark_stripper 15
+16:12  L14  event   died
+16:18  L14  foe     Crowned Stag
+16:18  L14  foe     Landlord
+16:18  L14  foe     Moss Bear
+16:18  L14  place   The Listening Stones
+16:21  L14          -> One Hand Wide: Rings bridged (132 m)
+19:29  L14          -> to Iven of the Nettle Oak with One Hand Wide (321 m)
+19:38  L14  foe     Rafe Coyle
+22:00  L14  done    One Hand Wide
+22:02  L14  gear    Fustian Wraps of the Bell Rope (uncommon wrists 15)
+22:11  L14  quest   But You'd Have More Bark
+        offered at level 14, meant for 16
+22:14  L14          -> to Bettany of the Bent Thorn with The One With the Nail In (99 m)
+22:49  L15  level   level 15
+22:50  L15  done    The One With the Nail In
+22:50  L15  gear    Fustian Trousers of the West Wind (uncommon legs 14)
+22:51  L15  gear    Fustian Trousers of the West Wind (uncommon legs 14)
+23:00  L15  quest   Like a Man Going to Bed
+        offered at level 15, meant for 15
+23:10  L15  quest   Which Side Is In
+        offered at level 15, meant for 16
+23:11  L15          -> a golden mark: Hedge Gate Board (154 m)
+23:35  L15  quest   Road, Clearing Of
+        offered at level 15, meant for 14
+23:41  L15  quest   Rings
+        offered at level 15, meant for 15
+23:42  L15          -> Road, Clearing Of: Boughs dragged off the road (157 m)
+24:55  L15          -> Like a Man Going to Bed: Old Stagger laid down (21 m)
+   24:46 100% life 79% to spend, at -3148,894: elderwood:windfall14 9 m 50%
+   24:48 100% life 78% to spend, at -3148,894: elderwood:windfall14 4 m 31%
+   24:50 88% life 68% to spend, at -3148,894: nobody
+   24:52 88% life 76% to spend, at -3148,898: nobody
+   24:54 88% life 84% to spend, at -3148,898: nobody
+   24:56 95% life 100% to spend, at -3145,901: nobody
+   24:58 100% life 100% to spend, at -3136,910: nobody
+   25:00 100% life 95% to spend, at -3136,913: elderwood:old_stagger15 16 m 94%
+   25:02 100% life 100% to spend, at -3136,917: elderwood:old_stagger15 7 m 94%
+   25:04 87% life 61% to spend, at -3137,914: elderwood:old_stagger15 5 m 85%
+   25:06 87% life 62% to spend, at -3138,913: elderwood:old_stagger15 5 m 81%
+   25:08 79% life 60% to spend, at -3138,913: elderwood:old_stagger15 3 m 77%
+   25:10 79% life 44% to spend, at -3141,912: elderwood:old_stagger15 6 m 68%
+   25:12 71% life 43% to spend, at -3141,912: elderwood:old_stagger15 3 m 65%
+   25:14 63% life 33% to spend, at -3141,912: elderwood:old_stagger15 3 m 58%
+   25:16 63% life 31% to spend, at -3144,910: elderwood:old_stagger15 6 m 55%
+   25:18 56% life 30% to spend, at -3144,910: elderwood:old_stagger15 2 m 52%
+   25:20 73% life 2% to spend, at -3146,907: elderwood:mast_boar14 3 m 90%, elderwood:old_stagger15 6 m 47%
+   25:22 63% life 12% to spend, at -3146,907: elderwood:mast_boar14 3 m 90%, elderwood:old_stagger15 3 m 40%
+   25:24 48% life 11% to spend, at -3146,907: elderwood:mast_boar14 3 m 90%, elderwood:old_stagger15 3 m 37%
+   25:26 23% life 11% to spend, at -3146,907: elderwood:old_stagger15 2 m 34%, elderwood:mast_boar14 3 m 90%
+   25:28 4% life 10% to spend, at -3147,904: elderwood:old_stagger15 3 m 30%, elderwood:mast_boar14 3 m 90%
+        began at 91%, 34 s, most at once 2, potions 7: Old Stagger 15 after 3 s 25%, Mast Boar 14 after 23 s 90%
+25:29  fell at -3147, 904, beside elderwood:old_stagger 15, elderwood:mast_boar 14
+25:29  L15  event   died
+25:38  L15          -> Like a Man Going to Bed: Old Stagger laid down (76 m)
+   25:44 100% life 100% to spend, at -3093,974: nobody
+   25:46 100% life 100% to spend, at -3102,964: nobody
+   25:48 100% life 100% to spend, at -3111,955: nobody
+   25:50 100% life 100% to spend, at -3117,944: nobody
+   25:52 100% life 95% to spend, at -3118,943: elderwood:old_stagger15 14 m 94%
+   25:54 81% life 100% to spend, at -3119,943: elderwood:old_stagger15 11 m 94%
+   25:56 73% life 66% to spend, at -3119,943: elderwood:old_stagger15 2 m 87%
+   25:58 73% life 65% to spend, at -3119,947: elderwood:old_stagger15 4 m 87%
+   26:00 66% life 48% to spend, at -3119,947: elderwood:old_stagger15 3 m 74%
+   26:02 66% life 56% to spend, at -3120,950: elderwood:old_stagger15 2 m 73%
+   26:04 58% life 46% to spend, at -3120,950: elderwood:old_stagger15 2 m 65%
+   26:06 51% life 45% to spend, at -3120,950: elderwood:old_stagger15 2 m 59%
+   26:08 51% life 45% to spend, at -3120,954: elderwood:old_stagger15 4 m 55%
+   26:10 43% life 23% to spend, at -3120,954: elderwood:old_stagger15 2 m 47%
+   26:12 73% life 16% to spend, at -3120,957: elderwood:old_stagger15 6 m 42%
+   26:14 66% life 15% to spend, at -3120,957: elderwood:old_stagger15 3 m 38%
+   26:16 59% life 14% to spend, at -3120,957: elderwood:old_stagger15 3 m 35%
+   26:18 59% life 14% to spend, at -3120,961: elderwood:old_stagger15 5 m 29%
+   26:20 51% life 13% to spend, at -3120,961: elderwood:old_stagger15 3 m 23%
+   26:22 43% life 14% to spend, at -3120,961: elderwood:old_stagger15 3 m 19%
+   26:24 24% life 12% to spend, at -3118,963: elderwood:windfall14 3 m 100%, elderwood:old_stagger15 4 m 14%
+   26:26 12% life 10% to spend, at -3117,964: elderwood:windfall14 4 m 94%, elderwood:old_stagger15 4 m 10%
+        began at 100%, 40 s, most at once 2, potions 6: Old Stagger 15 after 3 s 6%, Walking Windfall 14 after 34 s 94%
+26:27  fell at -3117, 966, beside elderwood:old_stagger 15
+26:27  L15  event   died
+26:37  L15          -> to Hedge Gate Board with Road, Clearing Of (299 m)
+26:37  L15          by waystone from Stone northwest of Three Aunts to Thornglade
+26:51  L15          -> Rings: Rings bridged (177 m)
+28:58  L15          -> But You'd Have More Bark: Rafe Coyle slain (89 m)
+   28:56 100% life 100% to spend, at -2877,404: nobody
+   28:58 100% life 100% to spend, at -2877,404: nobody
+   29:00 100% life 100% to spend, at -2870,398: nobody
+   29:02 100% life 100% to spend, at -2860,389: nobody
+   29:04 100% life 100% to spend, at -2852,380: nobody
+   29:06 100% life 100% to spend, at -2842,370: nobody
+   29:08 100% life 100% to spend, at -2834,361: nobody
+   29:10 100% life 86% to spend, at -2828,351: elderwood:rafe_coyle16 17 m 100%
+   29:12 100% life 94% to spend, at -2828,354: elderwood:rafe_coyle16 18 m 94%
+   29:14 100% life 77% to spend, at -2828,354: elderwood:rafe_coyle16 6 m 94%
+   29:16 100% life 87% to spend, at -2828,357: elderwood:rafe_coyle16 4 m 84%
+   29:18 94% life 74% to spend, at -2828,357: elderwood:rafe_coyle16 2 m 78%
+   29:20 82% life 47% to spend, at -2828,357: elderwood:rafe_coyle16 2 m 64%
+   29:22 76% life 47% to spend, at -2828,357: elderwood:rafe_coyle16 2 m 57%
+   29:24 70% life 46% to spend, at -2828,356: elderwood:rafe_coyle16 2 m 54%
+   29:26 64% life 35% to spend, at -2826,355: elderwood:rafe_coyle16 2 m 42%
+   29:28 58% life 34% to spend, at -2826,355: elderwood:rafe_coyle16 2 m 37%
+   29:30 52% life 7% to spend, at -2826,355: elderwood:rafe_coyle16 2 m 20%
+   29:32 74% life 8% to spend, at -2826,355: elderwood:bark_stripper15 2 m 100%, elderwood:rafe_coyle16 2 m 17%
+   29:34 46% life 6% to spend, at -2826,353: elderwood:bark_stripper15 1 m 100%, elderwood:rafe_coyle16 2 m 13%
+   29:36 28% life 5% to spend, at -2827,352: elderwood:bark_stripper15 2 m 100%, elderwood:rafe_coyle16 3 m 13%
+   29:38 9% life 6% to spend, at -2827,352: elderwood:bark_stripper15 2 m 100%, elderwood:rafe_coyle16 2 m 6%
+        began at 100%, 31 s, most at once 2, potions 5: Rafe Coyle 16 after 2 s 6%, Bark Stripper 15 after 23 s 100%
+29:38  fell at -2827, 352, beside elderwood:rafe_coyle 16
+29:38  L15  event   died
+29:48  L15          -> But You'd Have More Bark: Rafe Coyle slain (265 m)
+   31:12 100% life 100% to spend, at -2806,251: nobody
+   31:14 100% life 100% to spend, at -2806,264: nobody
+   31:16 100% life 100% to spend, at -2806,277: nobody
+   31:18 100% life 100% to spend, at -2806,291: nobody
+   31:20 100% life 100% to spend, at -2806,304: nobody
+   31:22 100% life 100% to spend, at -2810,316: nobody
+   31:24 100% life 100% to spend, at -2813,328: nobody
+   31:26 94% life 93% to spend, at -2809,336: elderwood:rafe_coyle16 7 m 97%
+   31:28 94% life 86% to spend, at -2806,327: elderwood:rafe_coyle16 8 m 91%
+   31:30 94% life 85% to spend, at -2806,330: elderwood:rafe_coyle16 4 m 88%
+   31:32 88% life 83% to spend, at -2806,330: elderwood:rafe_coyle16 2 m 85%
+   31:34 82% life 82% to spend, at -2806,333: elderwood:rafe_coyle16 2 m 79%
+   31:36 70% life 81% to spend, at -2806,333: elderwood:rafe_coyle16 2 m 76%
+   31:38 64% life 65% to spend, at -2806,333: elderwood:rafe_coyle16 2 m 67%
+   31:40 58% life 43% to spend, at -2803,335: elderwood:rafe_coyle16 6 m 59%
+   31:42 58% life 51% to spend, at -2800,334: elderwood:rafe_coyle16 3 m 59%
+   31:44 46% life 40% to spend, at -2800,334: elderwood:rafe_coyle16 3 m 50%
+   31:46 40% life 24% to spend, at -2800,337: elderwood:rafe_coyle16 2 m 39%
+   31:48 72% life 23% to spend, at -2800,337: elderwood:rafe_coyle16 2 m 35%
+   31:50 66% life 12% to spend, at -2800,337: elderwood:rafe_coyle16 2 m 29%
+   31:52 59% life 11% to spend, at -2800,337: elderwood:rafe_coyle16 2 m 26%, elderwood:bark_stripper15 2 m 100%
+   31:54 15% life 12% to spend, at -2800,337: elderwood:bark_stripper15 2 m 100%, elderwood:rafe_coyle16 2 m 22%
+        began at 100%, 35 s, most at once 2, potions 3: Rafe Coyle 16 after 4 s 20%, Bark Stripper 15 after 30 s 94%
+31:55  fell at -2799, 340, beside elderwood:rafe_coyle 16
+31:55  L15  event   died
+32:04  L15          -> to Hedge Gate Board with Rings (480 m)
+34:45  L15          -> Like a Man Going to Bed: Old Stagger laid down (314 m)
+34:47  L15          by waystone from Thornglade to Stone northwest of Three Aunts
+   34:58 100% life 100% to spend, at -3095,973: nobody
+   35:00 100% life 100% to spend, at -3103,962: nobody
+   35:02 100% life 100% to spend, at -3110,951: nobody
+   35:04 100% life 87% to spend, at -3118,942: nobody
+   35:06 100% life 97% to spend, at -3118,944: elderwood:old_stagger15 17 m 95%
+   35:08 80% life 100% to spend, at -3118,944: elderwood:old_stagger15 9 m 94%
+   35:10 73% life 61% to spend, at -3118,947: elderwood:old_stagger15 5 m 84%
+   35:12 65% life 60% to spend, at -3118,947: elderwood:old_stagger15 3 m 80%
+   35:14 65% life 42% to spend, at -3120,949: elderwood:old_stagger15 5 m 66%
+   35:16 58% life 42% to spend, at -3120,951: elderwood:old_stagger15 3 m 62%
+   35:18 58% life 32% to spend, at -3120,951: elderwood:old_stagger15 3 m 56%
+   35:20 50% life 31% to spend, at -3120,951: elderwood:old_stagger15 3 m 48%
+   35:22 50% life 30% to spend, at -3120,953: elderwood:old_stagger15 8 m 44%
+   35:24 43% life 13% to spend, at -3120,953: elderwood:old_stagger15 3 m 32%
+   35:26 43% life 12% to spend, at -3120,957: elderwood:old_stagger15 6 m 26%
+   35:28 73% life 13% to spend, at -3120,957: elderwood:old_stagger15 3 m 22%
+   35:30 73% life 11% to spend, at -3120,957: elderwood:old_stagger15 3 m 19%
+   35:32 65% life 12% to spend, at -3120,957: elderwood:old_stagger15 3 m 15%, elderwood:windfall14 3 m 100%
+   35:34 65% life 10% to spend, at -3120,961: elderwood:windfall14 5 m 94%, elderwood:old_stagger15 6 m 13%
+   35:36 46% life 9% to spend, at -3120,961: elderwood:windfall14 3 m 94%, elderwood:old_stagger15 3 m 10%
+   35:38 34% life 18% to spend, at -3120,964: elderwood:windfall14 3 m 94%, elderwood:old_stagger15 6 m 10%
+   35:40 14% life 8% to spend, at -3120,964: elderwood:old_stagger15 3 m 6%, elderwood:windfall14 3 m 94%
+        began at 100%, 40 s, most at once 2, potions 1: Old Stagger 15 after 3 s 0%, Walking Windfall 14 after 29 s 94%
+35:41  fell at -3120, 964, beside elderwood:windfall 14, elderwood:old_stagger 15
+35:41  L15  event   died
+35:51  L15          -> to Nolly Sleight with Look at the Smoke (457 m)
+37:06  L15  place   The Burning Ground
+37:23  L15  place   Five Nights
+37:24  L15  person  Jessamy Sleight
+37:25  L15  person  Nolly Sleight
+37:25  L15  person  A Plank
+37:39  L15  done    Look at the Smoke
+37:48  L15  quest   The Stool With One Leg
+        offered at level 15, meant for 15
+37:50  L15          -> a golden mark: A Plank (6 m)
+38:01  L15  quest   Not Ours, the Ones Moving
+        offered at level 15, meant for 15
+38:03  L15          -> something to drink from Jessamy Sleight (8 m)
+38:14  L15  quest   Eighty to the Minute
+        offered at level 15, meant for 15
+38:23  L15  quest   It Screams
+        offered at level 15, meant for 15
+38:27  L15          -> Not Ours, the Ones Moving: Beetles cleared out (89 m)
+38:46  something in the way at -3565.0, 670.2 towards -3564.8, 671.8
+38:48  something in the way at -3568.0, 670.4 towards -3568.0, 671.8
+   38:26 100% life 100% to spend, at -3537,614: nobody
+   38:28 100% life 100% to spend, at -3538,615: nobody
+   38:30 100% life 100% to spend, at -3548,623: nobody
+   38:32 100% life 100% to spend, at -3557,633: nobody
+   38:34 100% life 100% to spend, at -3566,643: nobody
+   38:36 100% life 100% to spend, at -3571,654: nobody
+   38:38 100% life 93% to spend, at -3571,661: elderwood:deathwatch14 16 m 70%
+   38:40 100% life 75% to spend, at -3571,661: elderwood:deathwatch14 13 m 70%
+   38:42 89% life 74% to spend, at -3571,661: elderwood:deathwatch14 3 m 26%
+   38:44 81% life 52% to spend, at -3570,664: nobody
+   38:46 81% life 60% to spend, at -3565,670: nobody
+   38:48 81% life 68% to spend, at -3568,670: nobody
+   38:50 91% life 91% to spend, at -3561,671: nobody
+   38:52 100% life 91% to spend, at -3558,678: elderwood:deathwatch14 17 m 69%
+   38:54 100% life 90% to spend, at -3558,678: elderwood:deathwatch14 3 m 39%
+   38:56 72% life 80% to spend, at -3558,678: elderwood:deathwatch14 2 m 4%
+   38:58 61% life 79% to spend, at -3555,677: nobody
+   39:00 59% life 87% to spend, at -3542,673: nobody
+   39:02 55% life 79% to spend, at -3542,673: elderwood:deathwatch14 12 m 69%
+   39:04 73% life 62% to spend, at -3542,673: elderwood:deathwatch14 2 m 44%
+   39:06 29% life 51% to spend, at -3542,673: elderwood:deathwatch14 2 m 11%, elderwood:mast_boar14 3 m 95%
+   39:08 23% life 52% to spend, at -3536,669: elderwood:mast_boar14 9 m 95%
+        began at 61%, 12 s, most at once 2, potions 5: Deathwatch Beetle 14 after 3 s dead, Mast Boar 14 after 7 s 92%
+39:09  fell at -3536, 669, beside elderwood:mast_boar 14
+39:09  L15  event   died
+39:17  L15          -> Not Ours, the Ones Moving: Beetles cleared out (80 m)
+39:44  something in the way at -3635.4, 666.8 towards -3635.2, 665.4
+39:46  L15  foe     Rain Toad
+41:35  L15          -> Eighty to the Minute: Beetles that still tick (0 m)
+41:47  L15          -> The Stool With One Leg: The fifth night sat out (63 m)
+41:58  L15  event   The Stool With One Leg: They are coming
+42:00  L15  event   The Stool With One Leg: Wave 1 of 3
+42:11  L15  event   The Stool With One Leg: Wave 2 of 3
+   41:36 100% life 100% to spend, at -3677,748: nobody
+   41:38 100% life 100% to spend, at -3664,747: nobody
+   41:40 100% life 94% to spend, at -3659,747: elderwood:deathwatch14 15 m 50%
+   41:42 73% life 76% to spend, at -3659,747: elderwood:deathwatch14 2 m 50%
+   41:44 56% life 65% to spend, at -3659,747: elderwood:deathwatch14 2 m 21%
+   41:46 54% life 64% to spend, at -3659,747: nobody
+   41:48 52% life 72% to spend, at -3659,742: nobody
+   41:50 48% life 80% to spend, at -3659,729: nobody
+   41:52 48% life 88% to spend, at -3659,716: nobody
+   41:54 48% life 96% to spend, at -3659,703: nobody
+   41:56 56% life 100% to spend, at -3661,690: nobody
+   41:58 68% life 100% to spend, at -3662,684: nobody
+   42:00 80% life 100% to spend, at -3662,684: nobody
+   42:02 83% life 91% to spend, at -3662,684: elderwood:deathwatch15 11 m 59%
+   42:04 53% life 62% to spend, at -3662,678: elderwood:deathwatch15 7 m 31%
+   42:06 53% life 63% to spend, at -3662,675: elderwood:deathwatch15 5 m 12%
+   42:08 72% life 62% to spend, at -3662,675: nobody
+   42:10 68% life 69% to spend, at -3662,675: nobody
+   42:12 65% life 77% to spend, at -3663,681: elderwood:mast_boar15 18 m 100% hidden at -3667.3,699.0
+   42:14 50% life 70% to spend, at -3661,691: elderwood:mast_boar15 3 m 80%
+   42:16 27% life 69% to spend, at -3661,691: elderwood:mast_boar15 3 m 70%
+   42:18 2% life 68% to spend, at -3661,691: elderwood:mast_boar15 3 m 60%
+        began at 68%, 8 s, most at once 1, potions 2: Mast Boar 15 after 1 s 45%
+42:18  fell at -3661, 687, beside elderwood:mast_boar 14, elderwood:mast_boar 15
+42:18  L15  event   died
+42:32  L15          -> to A Plank with Not Ours, the Ones Moving (5 m)
+42:40  L15          -> to Jessamy Sleight with Eighty to the Minute (7 m)
+42:54  L15  done    Eighty to the Minute
+42:54  L15  gear    Copper Signet of the Long Road (uncommon finger 15)
+42:56  L15  gear    Copper Signet of the Long Road (uncommon finger 15)
+42:59  L15          -> The Stool With One Leg: The fifth night sat out (140 m)
+44:22  L15  event   The Stool With One Leg: Wave 3 of 3
+   43:42 34% life 99% to spend, at -3669,683: nobody
+   43:44 45% life 100% to spend, at -3669,683: nobody
+   43:46 57% life 100% to spend, at -3669,683: nobody
+   43:48 69% life 100% to spend, at -3669,683: nobody
+   43:50 81% life 100% to spend, at -3669,683: nobody
+   43:52 93% life 100% to spend, at -3665,682: nobody
+   43:54 100% life 100% to spend, at -3665,682: nobody
+   43:56 100% life 100% to spend, at -3660,678: elderwood:deathwatch15 12 m 100% hidden at -3650.9,670.6
+   43:58 79% life 78% to spend, at -3661,681: elderwood:deathwatch15 7 m 60%
+   44:00 79% life 79% to spend, at -3663,683: elderwood:deathwatch15 5 m 43%
+   44:02 62% life 77% to spend, at -3663,683: elderwood:deathwatch15 2 m 29%
+   44:04 49% life 67% to spend, at -3663,683: elderwood:deathwatch15 2 m 1%
+   44:06 37% life 66% to spend, at -3663,683: nobody
+   44:08 35% life 74% to spend, at -3663,683: nobody
+   44:10 73% life 67% to spend, at -3662,681: elderwood:mast_boar15 14 m 80%
+   44:12 59% life 38% to spend, at -3663,682: elderwood:mast_boar15 4 m 75%
+   44:14 38% life 46% to spend, at -3671,684: elderwood:mast_boar15 8 m 46%
+   44:16 38% life 56% to spend, at -3675,681: elderwood:mast_boar15 7 m 42%
+   44:18 38% life 56% to spend, at -3675,681: elderwood:mast_boar15 6 m 28%
+   44:20 38% life 38% to spend, at -3675,681: nobody
+   44:22 38% life 46% to spend, at -3675,681: nobody
+   44:24 27% life 54% to spend, at -3675,681: elderwood:deathwatch15 2 m 100%, elderwood:deathwatch15 7 m 100%
+        began at 38%, 2 s, most at once 2, potions 4: Deathwatch Beetle 15 after 0 s 76%, Deathwatch Beetle 15 after 0 s 100%
+44:24  fell at -3675, 681, beside elderwood:deathwatch 15, elderwood:deathwatch 15
+44:24  L15  event   died
+44:38  L15          -> It Screams: The fires at Stump Camp put out (347 m)
+45:29  L15  foe     Ash Hound
+45:29  L15  foe     Fire-Pot Boy
+45:29  L15  foe     Ash Levy
+45:30  L15  foe     Host Crossbow
+45:31  L15  foe     Stoker
+45:32  L15  foe     Camp Sergeant
+45:35  L15  foe     Sapper
+45:36  L15  person  Garrick Osier
+   45:14 100% life 100% to spend, at -3525,848: nobody
+   45:16 100% life 100% to spend, at -3525,861: nobody
+   45:18 100% life 100% to spend, at -3525,874: nobody
+   45:20 100% life 100% to spend, at -3524,887: nobody
+   45:22 100% life 100% to spend, at -3520,900: nobody
+   45:24 100% life 100% to spend, at -3521,913: nobody
+   45:26 100% life 100% to spend, at -3522,926: nobody
+   45:28 100% life 100% to spend, at -3522,940: nobody
+   45:30 100% life 100% to spend, at -3522,953: nobody
+   45:32 100% life 88% to spend, at -3522,962: host:potter_boy15 17 m 64%
+   45:34 100% life 96% to spend, at -3522,965: host:potter_boy15 13 m 64%
+   45:36 100% life 70% to spend, at -3522,965: host:potter_boy15 13 m 11%
+   45:38 100% life 77% to spend, at -3519,975: nobody
+   45:40 100% life 85% to spend, at -3519,976: host:levy15 14 m 100%, host:crossbow15 18 m 100%
+   45:42 78% life 60% to spend, at -3519,976: host:levy15 2 m 100%, host:levy15 12 m 100%, host:crossbow15 18 m 25%
+   45:44 48% life 59% to spend, at -3519,976: host:levy15 2 m 100%, host:levy15 2 m 100%, host:crossbow15 18 m 25%
+   45:46 74% life 46% to spend, at -3519,976: host:levy15 2 m 85%, host:levy15 2 m 91%
+   45:48 62% life 46% to spend, at -3519,976: host:levy15 2 m 64%, host:levy15 2 m 91%
+   45:50 44% life 45% to spend, at -3519,976: host:levy15 2 m 46%, host:levy15 2 m 91%
+   45:52 38% life 18% to spend, at -3519,976: host:levy15 2 m 91%
+   45:54 26% life 17% to spend, at -3519,976: host:levy15 2 m 58%, host:hound15 12 m 100%
+   45:56 9% life 7% to spend, at -3519,976: host:hound15 2 m 100%, host:levy15 2 m 40%
+        began at 100%, 19 s, most at once 3, potions 4: Host Crossbow 15 after 0 s dead, Ash Levy 15 after 0 s dead, Ash Levy 15 after 3 s 19%, Ash Hound 15 after 15 s 100%
+45:57  fell at -3519, 976, beside host:levy 15, host:hound 15
+45:57  L15  event   died
+47:05  L15  gear    Cutpurse's Cuffs (rare wrists 15)
+47:21  L15  person  Wendel Eastman
+47:31  L15  foe     Handprint Pike
+47:38  L15  person  Rikard Dray
+   46:58 100% life 100% to spend, at -3522,966: nobody
+   47:00 100% life 90% to spend, at -3522,971: host:levy15 8 m 67%
+   47:02 88% life 61% to spend, at -3519,968: host:levy15 6 m 30%
+   47:04 88% life 62% to spend, at -3520,968: nobody
+   47:06 88% life 69% to spend, at -3520,969: nobody
+   47:08 88% life 77% to spend, at -3518,982: nobody
+   47:10 88% life 70% to spend, at -3518,983: host:levy15 5 m 100%, host:stoker15 17 m 66%
+   47:12 77% life 53% to spend, at -3518,983: host:levy15 2 m 100%, host:stoker15 17 m 28%
+   47:14 64% life 51% to spend, at -3518,983: host:levy15 2 m 81%, host:stoker15 16 m 9% hidden at -3530.5,993.5
+   47:16 58% life 29% to spend, at -3517,980: host:levy15 5 m 22% hidden at -3520.1,984.4, host:stoker15 19 m 9% hidden at -3530.1,993.2
+   47:18 58% life 22% to spend, at -3517,983: host:stoker15 17 m 9%
+   47:20 58% life 20% to spend, at -3518,983: nobody
+   47:22 45% life 28% to spend, at -3525,989: nobody
+   47:24 43% life 37% to spend, at -3529,995: host:camp_sergeant16 4 m 100%
+   47:26 71% life 36% to spend, at -3529,995: host:camp_sergeant16 2 m 86%
+   47:28 55% life 18% to spend, at -3530,992: host:camp_sergeant16 3 m 64%
+   47:30 48% life 7% to spend, at -3530,992: host:camp_sergeant16 2 m 53%
+   47:32 41% life 7% to spend, at -3530,992: host:camp_sergeant16 2 m 39%
+   47:34 26% life 6% to spend, at -3530,992: host:camp_sergeant16 2 m 31%
+   47:36 19% life 15% to spend, at -3529,994: host:camp_sergeant16 2 m 30%
+   47:38 11% life 14% to spend, at -3530,992: host:camp_sergeant16 2 m 24%
+   47:40 11% life 12% to spend, at -3528,984: host:camp_sergeant16 7 m 19%
+        began at 43%, 19 s, most at once 2, potions 3: Camp Sergeant 16 after 0 s 13%, Ash Hound 15 after 18 s 100%
+47:41  fell at -3526, 979, beside host:camp_sergeant 16, host:hound 15
+47:41  L15  event   died
+47:48  stump_camp taken with friends
+47:50  L15  event   stump_camp falls after 3:12
+47:52  L15          -> to Jessamy Sleight with It Screams (8 m)
+48:04  L15  done    It Screams
+48:08  L15          -> Like a Man Going to Bed: Old Stagger laid down (501 m)
+48:09  L15          by waystone from Five Nights to Stone northwest of Three Aunts
+   48:20 100% life 100% to spend, at -3096,972: nobody
+   48:22 100% life 100% to spend, at -3103,961: nobody
+   48:24 100% life 100% to spend, at -3111,951: nobody
+   48:26 100% life 100% to spend, at -3119,940: nobody
+   48:28 100% life 96% to spend, at -3119,941: elderwood:old_stagger15 15 m 94%
+   48:30 83% life 100% to spend, at -3120,943: elderwood:old_stagger15 11 m 93%
+   48:32 76% life 60% to spend, at -3120,945: elderwood:old_stagger15 5 m 80%
+   48:34 69% life 59% to spend, at -3120,945: elderwood:old_stagger15 3 m 79%
+   48:36 69% life 40% to spend, at -3120,947: elderwood:old_stagger15 5 m 67%
+   48:38 61% life 41% to spend, at -3120,948: elderwood:old_stagger15 2 m 63%
+   48:40 61% life 39% to spend, at -3120,948: elderwood:old_stagger15 2 m 60%
+   48:42 54% life 29% to spend, at -3120,948: elderwood:old_stagger15 2 m 51%
+   48:44 54% life 27% to spend, at -3120,952: elderwood:old_stagger15 3 m 48%
+   48:46 47% life 11% to spend, at -3120,952: elderwood:old_stagger15 3 m 33%
+   48:48 39% life 9% to spend, at -3120,955: elderwood:old_stagger15 6 m 30%
+   48:50 39% life 10% to spend, at -3120,955: elderwood:old_stagger15 5 m 26%
+   48:52 70% life 8% to spend, at -3120,955: elderwood:old_stagger15 2 m 23%
+   48:54 51% life 8% to spend, at -3120,955: elderwood:old_stagger15 2 m 16%, elderwood:windfall14 3 m 100%
+   48:56 44% life 16% to spend, at -3120,958: elderwood:windfall14 2 m 100%, elderwood:old_stagger15 3 m 16%
+   48:58 25% life 16% to spend, at -3120,961: elderwood:windfall14 3 m 100%, elderwood:old_stagger15 3 m 12%
+   49:00 14% life 6% to spend, at -3120,962: elderwood:windfall14 3 m 100%, elderwood:old_stagger15 3 m 6%
+   49:02 3% life 15% to spend, at -3120,964: elderwood:windfall14 3 m 100%, elderwood:old_stagger15 3 m 5%
+        began at 100%, 38 s, most at once 2, potions 5: Old Stagger 15 after 3 s 5%, Walking Windfall 14 after 29 s 100%
+49:02  fell at -3120, 964, beside elderwood:windfall 14, elderwood:old_stagger 15
+49:02  L15  event   died
+49:11  L15          -> But You'd Have More Bark: Rafe Coyle slain (709 m)
+49:11  L15          by waystone from Stone northwest of Three Aunts to Thornglade
+   50:40 100% life 100% to spend, at -2851,394: nobody
+   50:42 100% life 100% to spend, at -2842,384: nobody
+   50:44 100% life 100% to spend, at -2833,375: nobody
+   50:46 100% life 100% to spend, at -2830,362: nobody
+   50:48 100% life 100% to spend, at -2824,351: nobody
+   50:50 100% life 88% to spend, at -2824,343: elderwood:rafe_coyle16 7 m 95%
+   50:52 94% life 97% to spend, at -2824,343: elderwood:rafe_coyle16 2 m 93%
+   50:54 94% life 84% to spend, at -2828,349: elderwood:rafe_coyle16 9 m 89%
+   50:56 89% life 84% to spend, at -2827,352: elderwood:rafe_coyle16 3 m 85%
+   50:58 83% life 83% to spend, at -2827,352: elderwood:rafe_coyle16 3 m 82%
+   51:00 77% life 74% to spend, at -2827,349: elderwood:rafe_coyle16 2 m 76%
+   51:02 71% life 63% to spend, at -2827,349: elderwood:rafe_coyle16 2 m 70%
+   51:04 65% life 62% to spend, at -2827,349: elderwood:rafe_coyle16 2 m 64%
+   51:06 54% life 51% to spend, at -2827,349: elderwood:rafe_coyle16 2 m 57%
+   51:08 54% life 38% to spend, at -2822,346: elderwood:rafe_coyle16 8 m 53%
+   51:10 54% life 31% to spend, at -2820,346: elderwood:rafe_coyle16 6 m 44%
+   51:12 54% life 29% to spend, at -2820,349: elderwood:rafe_coyle16 7 m 40%
+   51:14 49% life 19% to spend, at -2820,349: elderwood:rafe_coyle16 2 m 35%
+   51:16 43% life 17% to spend, at -2820,349: elderwood:rafe_coyle16 2 m 26%, elderwood:bark_stripper15 3 m 100%
+   51:18 57% life 7% to spend, at -2820,349: elderwood:bark_stripper15 2 m 100%, elderwood:rafe_coyle16 2 m 18%
+   51:20 28% life 7% to spend, at -2817,350: elderwood:bark_stripper15 2 m 100%, elderwood:rafe_coyle16 2 m 17%
+   51:22 11% life 6% to spend, at -2817,350: elderwood:bark_stripper15 2 m 100%, elderwood:rafe_coyle16 2 m 9%
+        began at 100%, 37 s, most at once 2, potions 4: Rafe Coyle 16 after 4 s 8%, Bark Stripper 15 after 30 s 100%
+51:23  fell at -2817, 350, beside elderwood:rafe_coyle 16
+51:23  L15  event   died
+51:32  L15          -> to Oda of the Split Ash with If the Road's In (655 m)
+   51:30 100% life 21% to spend, at -2732,88: nobody
+   51:32 100% life 45% to spend, at -2732,88: nobody
+   51:34 100% life 34% to spend, at -2732,87: elderwood:landlord17 17 m 100%, elderwood:landlord17 18 m 82%
+   51:36 83% life 17% to spend, at -2732,87: elderwood:landlord17 17 m 100%, elderwood:landlord17 17 m 80%
+   51:38 65% life 15% to spend, at -2732,87: elderwood:landlord17 17 m 53%, elderwood:landlord17 17 m 84%
+   51:40 65% life 14% to spend, at -2732,87: elderwood:landlord17 17 m 34%, elderwood:landlord17 17 m 83%
+   51:42 46% life 14% to spend, at -2732,87: elderwood:landlord17 17 m 24%, elderwood:landlord17 17 m 81%
+   51:44 49% life 14% to spend, at -2732,87: elderwood:landlord17 17 m 7%, elderwood:landlord17 17 m 80%
+   51:46 32% life 13% to spend, at -2732,87: elderwood:landlord17 17 m 80%
+   51:48 15% life 13% to spend, at -2732,87: elderwood:landlord17 17 m 71%
+        began at 100%, 17 s, most at once 2, potions 3: Landlord 17 after 0 s dead, Landlord 17 after 0 s 58%
+51:49  fell at -2732, 87, beside 
+51:49  L15  event   died
+52:06  L15          -> to Oda of the Split Ash with If the Road's In (655 m)
+52:13  L15  foe     Hollow-Tree Bats
+52:22  L15  foe     Lamp Moth
+52:23  L15  foe     Small Change
+52:24  L15  place   The Leaffall
+54:06  L15  foe     Spoons
+54:37  L15  person  Ines of the Wet Alder
+55:30  L15  person  Idony Pask
+55:30  L15  person  Thursday
+55:33  L15  person  Oda of the Split Ash
+55:46  L15  done    If the Road's In
+55:56  L15  quest   A Twig, Bent Double
+        offered at level 15, meant for 15
+55:57  L15          -> a lesson (44 m)
+56:02  L15  person  Knocking Post
+56:03  L15  person  Mab of the Long Lime
+56:04  L15  person  Ysmay of the Quiet Holly
+56:05  L15  person  Linnet of the Quiet Holly
+56:07  L15  person  Marl of the Twice-Struck
+56:08  L15  person  Yarrow of the Three Sisters
+56:10  L15  person  Quennel Ashby-Low
+56:23  L15  quest   The Second Candle
+        offered at level 15, meant for 16
+56:23  L15  skill   Hush 3
+56:28  L15  skill   Ember Brand 2
+56:32  L15  skill   Meteor 3
+56:37  L15  skill   Clear Mind 1
+56:41  L15  skill   Firebolt 4
+56:47  L15          -> A Twig, Bent Double: Ask Linnet about the rent (17 m)
+57:04  L15          -> A Twig, Bent Double: Ask Yarrow about the dead (22 m)
+57:07  L15  person  Tove of the Twice-Struck
+57:20  L15          -> to Oda of the Split Ash with A Twig, Bent Double (57 m)
+57:44  L15  done    A Twig, Bent Double
+57:44  L15  gear    Copper Pendant of the Whetstone (uncommon neck 15)
+57:45  L15  gear    Copper Pendant of the Whetstone (uncommon neck 15)
+57:47  L15          -> a golden mark: Tansy of the Split Ash (24 m)
+57:48  L15  person  Garn of the Hollow Beech
+57:49  L15  person  Tansy of the Split Ash
+58:01  L15  quest   Somebody Drinks the Lamps
+        offered at level 15, meant for 16
+58:02  L15          -> a golden mark: Idony Pask (110 m)
+58:20  L15  quest   Being From Away
+        offered at level 15, meant for 18
+58:24  L15          -> a golden mark: Mab of the Long Lime (13 m)
+58:40  L15  quest   Till Your Eyes Water
+        offered at level 15, meant for 16
+58:49  L15  quest   Eleven Stools
+        offered at level 15, meant for 16
+58:52  L15          -> a golden mark: Linnet of the Quiet Holly (9 m)
+59:04  L15  quest   One of Everything
+        offered at level 15, meant for 16
+59:05  L15          -> a golden mark: Yarrow of the Three Sisters (29 m)
+59:20  L15  quest   Within Talking Distance
+        offered at level 15, meant for 16
+59:22  L15          -> Somebody Drinks the Lamps: Wings looked at for soot (251 m)
+59:23  L15  person  Perrin of the Long Lime
+61:28  L15          -> to Tansy of the Split Ash with Somebody Drinks the Lamps (200 m)
+62:22  L15  done    Somebody Drinks the Lamps
+62:23  L15          -> a golden mark: Knocking Post (116 m)
+62:43  L15  quest   For My Lamps
+        offered at level 15, meant for 16
+62:45  L15          -> For My Lamps: Twists of moth dust (265 m)
+   64:42 87% life 88% to spend, at -3251,-103: elderwood:lamp_moth16 8 m 72%
+   64:44 87% life 88% to spend, at -3251,-101: elderwood:lamp_moth16 5 m 56%
+   64:46 87% life 96% to spend, at -3251,-97: elderwood:lamp_moth16 7 m 56%
+   64:48 79% life 85% to spend, at -3251,-97: elderwood:lamp_moth16 2 m 29%
+   64:50 70% life 67% to spend, at -3251,-97: nobody
+   64:52 70% life 50% to spend, at -3251,-97: nobody
+   64:54 55% life 50% to spend, at -3251,-95: elderwood:lamp_moth16 1 m 63%
+   64:56 46% life 37% to spend, at -3250,-90: elderwood:lamp_moth16 5 m 42%
+   64:58 46% life 46% to spend, at -3248,-82: elderwood:lamp_moth16 5 m 38%
+   65:00 46% life 38% to spend, at -3248,-77: elderwood:lamp_moth16 4 m 17%
+   65:02 75% life 27% to spend, at -3248,-77: nobody
+   65:04 75% life 25% to spend, at -3248,-77: nobody
+   65:06 75% life 24% to spend, at -3248,-74: elderwood:lamp_moth16 3 m 64%
+   65:08 56% life 8% to spend, at -3248,-74: elderwood:lamp_moth16 2 m 16%
+   65:10 56% life 4% to spend, at -3254,-77: elderwood:lamp_moth16 6 m 10%
+   65:12 56% life 13% to spend, at -3257,-78: elderwood:lamp_moth16 3 m 8%
+   65:14 47% life 12% to spend, at -3255,-71: nobody
+   65:16 47% life 12% to spend, at -3255,-71: elderwood:lamp_moth16 15 m 85%
+   65:18 47% life 10% to spend, at -3255,-67: elderwood:lamp_moth16 2 m 72%
+   65:20 29% life 11% to spend, at -3255,-67: elderwood:lamp_moth16 2 m 56%
+   65:22 29% life 9% to spend, at -3253,-68: elderwood:lamp_moth16 2 m 42%
+   65:24 4% life 9% to spend, at -3253,-68: elderwood:lamp_moth16 2 m 16%
+        began at 47%, 12 s, most at once 1, potions 2: Lamp Moth 16 after 3 s 16%
+65:24  fell at -3253, -68, beside elderwood:lamp_moth 16, elderwood:lamp_moth 16
+65:24  L15  event   died
+65:34  L15          -> For My Lamps: Twists of moth dust (15 m)
+65:48  L15          -> to Knocking Post with For My Lamps (191 m)
+66:38  L16  level   level 16
+66:41  L16          -> a lesson (26 m)
+66:51  L16  skill   Glass Ward 2
+66:55  L16  skill   Arcane Blast 4
+67:01  L16          -> The Second Candle: Sparks that came by themselves (455 m)
+67:12  L16  foe     Emptied Oak
+67:14  L16  place   The Heart's Ground
+67:15  L16  foe     Fairlight Marksman
+67:20  L16  foe     Fairlight Cooper
+67:21  L16  foe     Fairlight Tapper
+67:24  L16  foe     Fairlight Lampman
+   66:54 100% life 100% to spend, at -3553,-173: nobody
+   66:56 100% life 100% to spend, at -3553,-173: nobody
+   66:58 100% life 100% to spend, at -3553,-173: nobody
+   67:00 100% life 100% to spend, at -3553,-173: nobody
+   67:02 100% life 100% to spend, at -3558,-175: nobody
+   67:04 100% life 100% to spend, at -3571,-176: nobody
+   67:06 100% life 100% to spend, at -3582,-182: nobody
+   67:08 100% life 100% to spend, at -3591,-190: nobody
+   67:10 100% life 100% to spend, at -3604,-192: nobody
+   67:12 100% life 100% to spend, at -3617,-192: nobody
+   67:14 100% life 100% to spend, at -3630,-192: nobody
+   67:16 100% life 100% to spend, at -3643,-192: nobody
+   67:18 100% life 100% to spend, at -3656,-194: nobody
+   67:20 100% life 100% to spend, at -3669,-194: nobody
+   67:22 100% life 100% to spend, at -3683,-196: nobody
+   67:24 100% life 100% to spend, at -3696,-197: nobody
+   67:26 100% life 85% to spend, at -3709,-197: elderwood:tapper20 16 m 100%, elderwood:cooper20 17 m 100%
+   67:28 100% life 93% to spend, at -3709,-195: elderwood:tapper20 8 m 87%, elderwood:cooper20 16 m 100%
+   67:30 100% life 91% to spend, at -3709,-192: elderwood:tapper20 5 m 79%, elderwood:tapper19 7 m 100%, elderwood:cooper20 10 m 100%
+   67:32 69% life 98% to spend, at -3707,-195: elderwood:tapper20 3 m 79%, elderwood:cooper20 4 m 100%, elderwood:tapper19 6 m 100%
+   67:34 34% life 94% to spend, at -3707,-195: elderwood:tapper19 2 m 100%, elderwood:tapper20 2 m 72%, elderwood:cooper20 3 m 100%
+   67:36 3% life 66% to spend, at -3707,-195: elderwood:tapper19 2 m 100%, elderwood:tapper20 2 m 43%, elderwood:cooper20 3 m 100%
+        began at 100%, 10 s, most at once 3, potions 2: Fairlight Tapper 20 after 0 s 36%, Fairlight Cooper 20 after 0 s 100%, Fairlight Tapper 19 after 2 s 100%
+67:36  fell at -3707, -195, beside elderwood:tapper 19, elderwood:cooper 20, elderwood:tapper 20
+67:36  L16  event   died
+67:46  L16          -> to Cade of the Hollow Beech with Eleven Stools (430 m)
+69:00  L16  foe     Toll Captain
+69:01  L16  foe     Twice-Fired
+69:03  L16  person  Garrick Lock
+   68:44 100% life 100% to spend, at -3216,-403: nobody
+   68:46 100% life 100% to spend, at -3211,-415: nobody
+   68:48 100% life 100% to spend, at -3207,-427: nobody
+   68:50 100% life 100% to spend, at -3203,-440: nobody
+   68:52 100% life 100% to spend, at -3199,-453: nobody
+   68:54 100% life 100% to spend, at -3195,-465: nobody
+   68:56 100% life 100% to spend, at -3190,-477: nobody
+   68:58 100% life 100% to spend, at -3186,-490: nobody
+   69:00 100% life 100% to spend, at -3183,-503: nobody
+   69:02 100% life 100% to spend, at -3180,-516: nobody
+   69:04 100% life 100% to spend, at -3179,-529: nobody
+   69:06 100% life 100% to spend, at -3178,-539: nobody
+   69:08 100% life 100% to spend, at -3176,-544: nobody
+   69:10 100% life 100% to spend, at -3176,-557: nobody
+   69:12 100% life 100% to spend, at -3176,-570: nobody
+   69:14 100% life 100% to spend, at -3176,-583: nobody
+   69:16 100% life 90% to spend, at -3174,-587: host:hound19 10 m 72%, host:pike19 14 m 100%
+   69:18 71% life 61% to spend, at -3174,-589: host:hound19 2 m 25%, elderwood:mast_boar18 3 m 84%, host:pike19 8 m 60%
+   69:20 43% life 61% to spend, at -3174,-589: elderwood:mast_boar18 3 m 83%, host:pike19 4 m 59%
+   69:22 54% life 60% to spend, at -3174,-589: host:pike19 2 m 44%, elderwood:mast_boar18 3 m 82%
+   69:24 29% life 49% to spend, at -3174,-589: host:pike19 2 m 15%, elderwood:mast_boar18 3 m 80%
+   69:26 4% life 31% to spend, at -3174,-589: elderwood:mast_boar18 3 m 80%
+        began at 100%, 13 s, most at once 3, potions 1: Ash Hound 19 after 0 s dead, Handprint Pike 19 after 0 s dead, Mast Boar 18 after 3 s 72%
+69:27  fell at -3174, -589, beside elderwood:mast_boar 18, elderwood:mast_boar 18
+69:27  L16  event   died
+69:33  L16  person  Cade of the Hollow Beech
+69:47  L16  done    Eleven Stools
+69:57  L16  quest   Nobody Signs Them Out
+        offered at level 16, meant for 17
+69:59  L16          -> Nobody Signs Them Out: Bundles cut down (198 m)
+70:05  L16  foe     Swaddler
+70:05  L16  foe     Bobbin
+70:36  L16  foe     Stitcher
+70:36  L16  place   The Silk Water
+   72:06 35% life 38% to spend, at -3003,-836: nobody
+   72:08 35% life 46% to spend, at -3003,-836: nobody
+   72:10 45% life 67% to spend, at -3003,-836: nobody
+   72:12 57% life 91% to spend, at -3003,-836: nobody
+   72:14 69% life 100% to spend, at -3003,-836: nobody
+   72:16 81% life 100% to spend, at -3003,-836: nobody
+   72:18 93% life 100% to spend, at -3003,-836: nobody
+   72:20 100% life 100% to spend, at -3003,-836: nobody
+   72:22 100% life 100% to spend, at -3013,-842: nobody
+   72:24 100% life 100% to spend, at -3024,-849: nobody
+   72:26 100% life 100% to spend, at -3034,-858: nobody
+   72:28 100% life 100% to spend, at -3046,-864: nobody
+   72:30 100% life 100% to spend, at -3058,-868: nobody
+   72:32 100% life 100% to spend, at -3071,-873: nobody
+   72:34 100% life 100% to spend, at -3078,-876: nobody
+   72:36 100% life 100% to spend, at -3078,-876: nobody
+   72:38 100% life 88% to spend, at -3081,-877: elderwood:bobbin18 9 m 100%, elderwood:stitcher18 12 m 100%, elderwood:bobbin18 14 m 49%
+   72:40 52% life 59% to spend, at -3080,-877: elderwood:bobbin18 2 m 89%, elderwood:bobbin18 3 m 37%, elderwood:stitcher18 3 m 96%
+   72:42 39% life 69% to spend, at -3075,-870: elderwood:bobbin18 6 m 13%, elderwood:stitcher18 7 m 80%
+   72:44 24% life 67% to spend, at -3075,-870: elderwood:stitcher18 2 m 79%
+   72:46 20% life 56% to spend, at -3075,-870: elderwood:stitcher18 2 m 51%
+   72:48 5% life 32% to spend, at -3075,-870: elderwood:stitcher18 2 m 23%
+        began at 100%, 12 s, most at once 3, potions 0: Stitcher 18 after 0 s 23%, Bobbin 18 after 0 s dead, Bobbin 18 after 0 s dead
+72:48  fell at -3075, -870, beside elderwood:stitcher 18, elderwood:stitcher 18
+72:48  L16  event   died
+72:58  L16          -> Nobody Signs Them Out: Bundles cut down (194 m)
+73:52  L16          -> to Cade of the Hollow Beech with Nobody Signs Them Out (170 m)
+74:36  L16  place   The Moth Lofts
+track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3162,1441 -3163,1440 -3151,1440 -3151,1440 -3151,1440 -3151,1440 -3166,1440 -3173,1440 -3180,1440 -3187,1440 -3193,1441 -3200,1441 -3207,1442 -3213,1442 -3219,1443 -3226,1445 -3233,1446 -3240,1447 -3225,1441 -3192,1437 -3159,1437 -3127,1435 -3115,1404 -3112,1372 -3109,1339 -3102,1306 -3093,1275 -3084,1243 -3081,1210 -3076,1178 -3071,1145 -3066,1113 -3063,1080 -3059,1047 -3064,1015 -3079,986 -3099,959 -3116,931 -3133,903 -3138,870 -3138,837 -3136,804 -3132,772 -3130,739 -3130,706 -3137,674 -3137,641 -3145,611 -3171,591 -3195,569 -3200,566 -3200,566 -3192,573 -3167,595 -3142,616 -3138,646 -3135,678 -3135,679 -3138,653 -3138,620 -3162,599 -3187,578 -3200,566 -3200,566 -3200,566 -3200,566 -3200,566 -3200,566 -3199,568 -3174,589 -3146,606 -3115,603 -3115,603 -3115,603 -3102,603 -3102,603 -3102,603 -3103,610 -3105,620 -3105,620 -3106,620 -3129,643 -3137,675 -3130,706 -3131,739 -3135,772 -3136,805 -3132,811 -3154,787 -3154,779 -3127,763 -3128,777 -3131,809 -3133,842 -3141,873 -3146,898 -3148,894 -3148,898 -3118,910 -3094,910 -3101,912 -3101,912 -3101,912 -3092,909 -3090,909 -3097,913 -3097,913 -3097,913 -3097,913 -3092,919 -3095,912 -3095,912 -3095,912 -3095,912 -3095,912 -3078,921 -3078,921 -3078,921 -3072,908 -3072,908 -3072,908 -3072,998 -3085,1010 -3085,1010 -3085,1010 -3094,1001 -3094,1001 -3094,1001 -3072,998 -3059,1009 -3058,1007 -3058,1007 -3058,1007 -3060,1008 -3056,1035 -3057,1034 -3057,1034 -3057,1034 -3036,1033 -3037,1030 -3037,1030 -3034,1007 -3050,984 -3050,961 -3056,929 -3062,912 -3062,879 -3079,878 -3104,890 -3118,872 -3130,858 -3155,837 -3180,816 -3199,799 -3188,778 -3181,770 -3161,749 -3137,726 -3132,695 -3137,663 -3130,631 -3116,603 -3115,603 -3102,603 -3102,603 -3102,603 -3101,601 -3078,578 -3073,575 -3073,575 -3070,571 -3046,548 -3020,529 -2994,512 -2978,500 -2978,500 -2957,497 -2933,484 -2907,463 -2880,445 -2870,432 -2870,432 -2869,414 -2869,414 -2869,414 -2845,392 -2818,374 -2795,360 -2796,361 -2786,360 -2772,356 -2772,356 -2732,88 -2737,108 -2743,141 -2747,174 -2747,186 -2746,192 -2746,221 -2749,253 -2748,261 -2748,261 -2748,261 -2748,261 -2749,278 -2753,274 -2759,275 -2761,275 -2777,285 -2778,290 -2778,290 -2778,290 -2778,290 -2778,290 -2789,289 -2765,276 -2755,288 -2731,311 -2728,314 -2728,314 -2715,329 -2712,340 -2703,370 -2705,367 -2702,371 -2695,384 -2715,361 -2736,336 -2744,305 -2763,278 -2763,278 -2791,293 -2818,311 -2846,327 -2868,352 -2868,350 -2868,350 -2868,350 -2868,350 -2871,355 -2893,380 -2911,400 -2904,405 -2904,405 -2904,405 -2904,405 -2917,416 -2940,440 -2964,462 -2981,477 -2979,477 -2979,477 -2979,477 -2979,477 -2982,479 -3005,503 -3026,528 -3049,551 -3070,572 -3070,572 -3070,572 -3070,572 -3070,572 -3071,573 -3100,589 -3127,607 -3159,601 -3184,579 -3200,566 -3200,566 -3200,566 -3200,566 -3200,566 -3200,566 -3200,566 -3184,580 -3159,601 -3128,606 -3115,603 -3115,603 -3115,603 -3124,612 -3132,644 -3137,677 -3130,709 -3129,742 -3126,761 -3149,776 -3156,779 -3134,803 -3130,815 -3132,848 -3138,881 -3146,898 -3148,894 -3148,898 -3136,913 -3138,913 -3141,912 -3141,912 -3146,907 -3146,907 -3147,904 -3147,904 -3076,994 -3097,969 -3117,944 -3119,943 -3119,947 -3120,950 -3120,954 -3120,957 -3120,961 -3117,963 -3117,966 -3072,998 -3124,610 -3115,603 -3115,603 -3098,593 -3073,572 -3048,550 -3024,528 -2995,516 -2978,504 -2978,504 -2967,498 -2959,490 -2953,475 -2957,469 -2932,447 -2922,440 -2898,418 -2880,403 -2875,407 -2875,407 -2867,421 -2867,421 -2864,421 -2842,419 -2838,416 -2832,416 -2855,408 -2877,404 -2870,398 -2847,375 -2828,351 -2828,357 -2828,357 -2826,355 -2826,355 -2827,352 -2827,352 -2732,88 -2731,87 -2731,87 -2731,87 -2731,87 -2731,87 -2730,86 -2721,73 -2721,73 -2721,73 -2728,86 -2752,110 -2765,138 -2771,170 -2773,175 -2782,182 -2791,209 -2803,239 -2806,271 -2806,304 -2813,335 -2806,330 -2806,333 -2803,335 -2800,337 -2800,337 -2799,340 -2799,340 -2732,88 -2756,111 -2779,134 -2799,160 -2819,185 -2819,218 -2832,248 -2837,257 -2836,255 -2836,255 -2836,255 -2840,268 -2859,295 -2879,320 -2902,344 -2913,375 -2914,377 -2914,377 -2914,377 -2914,377 -2916,382 -2935,408 -2958,431 -2981,455 -2990,462 -2990,461 -3004,477 -3028,499 -3051,523 -3074,547 -3088,576 -3110,600 -3112,601 -3123,608 -3082,988 -3103,962 -3118,942 -3118,947 -3120,951 -3120,951 -3120,953 -3120,957 -3120,961 -3120,964 -3120,964 -3072,998 -3088,980 -3110,955 -3128,929 -3143,900 -3165,875 -3191,857 -3224,856 -3257,851 -3283,833 -3309,813 -3334,792 -3358,769 -3384,750 -3408,727 -3432,704 -3459,685 -3485,666 -3510,644 -3536,624 -3546,618 -3546,618 -3546,618 -3546,618 -3546,618 -3545,614 -3545,614 -3537,614 -3537,614 -3537,614 -3537,614 -3537,614 -3548,623 -3570,648 -3571,661 -3567,670 -3561,671 -3558,678 -3542,673 -3542,673 -3536,669 -3536,669 -3556,626 -3582,646 -3608,667 -3623,669 -3626,668 -3640,666 -3642,656 -3649,662 -3649,662 -3649,662 -3651,675 -3670,700 -3670,700 -3670,700 -3670,700 -3670,700 -3671,704 -3679,733 -3680,725 -3681,726 -3681,726 -3682,726 -3680,750 -3680,748 -3680,748 -3680,748 -3680,748 -3680,748 -3659,747 -3659,747 -3659,729 -3660,697 -3662,684 -3662,675 -3662,675 -3661,691 -3661,687 -3545,618 -3545,618 -3545,614 -3545,614 -3537,614 -3537,614 -3537,614 -3538,614 -3565,632 -3591,652 -3618,668 -3642,674 -3661,681 -3670,683 -3669,683 -3669,683 -3669,683 -3669,683 -3664,682 -3663,683 -3663,683 -3662,681 -3671,682 -3675,681 -3675,681 -3675,681 -3545,618 -3542,628 -3541,661 -3531,691 -3530,724 -3525,756 -3525,789 -3525,822 -3525,855 -3524,887 -3522,920 -3522,953 -3522,965 -3519,976 -3519,976 -3519,976 -3519,976 -3519,976 -3544,622 -3541,654 -3533,685 -3531,717 -3525,749 -3525,782 -3525,815 -3525,848 -3525,881 -3521,913 -3522,946 -3522,971 -3520,968 -3518,983 -3518,983 -3518,983 -3529,995 -3530,992 -3529,994 -3528,984 -3526,979 -3545,618 -3537,614 -3537,614 -3537,614 -3544,619 -3074,997 -3096,972 -3115,945 -3120,943 -3120,945 -3120,948 -3120,952 -3120,955 -3120,958 -3120,962 -3120,964 -3072,998 -3124,610 -3105,596 -3081,574 -3054,555 -3031,533 -3005,512 -2981,491 -2979,491 -2958,492 -2935,468 -2914,443 -2892,419 -2880,415 -2875,416 -2870,419 -2870,419 -2870,419 -2851,394 -2831,368 -2824,343 -2827,352 -2827,349 -2827,349 -2820,346 -2820,349 -2817,350 -2817,350 -2732,88 -2732,87 -2732,87 -2732,87 -2732,87 -2732,87 -2732,88 -2732,88 -2756,86 -2788,83 -2821,81 -2854,81 -2887,81 -2920,81 -2939,83 -2937,83 -2937,83 -2937,83 -2947,83 -2965,85 -2966,89 -2966,89 -2973,87 -3001,72 -3028,56 -3058,44 -3070,46 -3067,46 -3079,37 -3105,17 -3130,0 -3155,-21 -3183,-33 -3216,-36 -3236,-32 -3236,-23 -3246,-32 -3271,-53 -3296,-74 -3321,-95 -3352,-104 -3380,-119 -3405,-141 -3429,-162 -3456,-181 -3480,-202 -3504,-224 -3514,-241 -3515,-229 -3532,-242 -3537,-244 -3537,-244 -3537,-244 -3537,-244 -3528,-237 -3531,-204 -3538,-176 -3553,-173 -3553,-173 -3553,-173 -3553,-173 -3553,-173 -3553,-173 -3553,-173 -3536,-176 -3524,-192 -3524,-192 -3526,-190 -3533,-169 -3533,-169 -3533,-169 -3532,-197 -3530,-230 -3537,-244 -3537,-244 -3537,-244 -3529,-259 -3527,-263 -3527,-263 -3526,-250 -3517,-221 -3517,-216 -3517,-216 -3521,-217 -3522,-200 -3522,-202 -3522,-202 -3522,-202 -3522,-202 -3523,-194 -3523,-194 -3523,-194 -3533,-169 -3533,-169 -3533,-169 -3527,-153 -3505,-131 -3472,-134 -3440,-129 -3407,-127 -3374,-125 -3341,-123 -3314,-119 -3310,-109 -3308,-104 -3306,-103 -3304,-101 -3304,-101 -3300,-106 -3291,-113 -3289,-114 -3289,-110 -3287,-110 -3287,-110 -3287,-110 -3288,-127 -3293,-126 -3293,-133 -3291,-145 -3288,-145 -3296,-153 -3321,-175 -3345,-197 -3369,-220 -3395,-237 -3428,-244 -3461,-245 -3491,-251 -3521,-264 -3524,-265 -3524,-265 -3525,-257 -3527,-224 -3528,-210 -3528,-210 -3528,-210 -3530,-179 -3523,-148 -3498,-130 -3465,-135 -3434,-129 -3401,-128 -3368,-126 -3335,-122 -3303,-120 -3275,-104 -3282,-105 -3279,-106 -3268,-117 -3269,-119 -3269,-119 -3269,-119 -3269,-119 -3258,-122 -3254,-116 -3250,-113 -3250,-113 -3250,-113 -3250,-113 -3251,-97 -3251,-97 -3251,-95 -3248,-77 -3248,-77 -3254,-77 -3255,-71 -3255,-67 -3253,-68 -3253,-68 -3287,-86 -3297,-101 -3297,-98 -3309,-101 -3339,-113 -3367,-125 -3400,-126 -3433,-128 -3465,-133 -3498,-132 -3523,-148 -3531,-179 -3528,-207 -3528,-207 -3533,-185 -3553,-173 -3553,-173 -3553,-173 -3577,-177 -3604,-192 -3637,-192 -3669,-194 -3702,-197 -3709,-192 -3707,-195 -3707,-195 -3525,-229 -3504,-229 -3471,-231 -3439,-231 -3408,-240 -3385,-263 -3362,-287 -3338,-309 -3308,-323 -3280,-340 -3251,-356 -3228,-379 -3213,-409 -3203,-440 -3192,-471 -3183,-503 -3178,-535 -3176,-557 -3174,-587 -3174,-589 -3174,-589 -3174,-589 -3129,-647 -3129,-646 -3129,-646 -3129,-646 -3129,-646 -3126,-649 -3097,-665 -3076,-682 -3076,-682 -3076,-682 -3076,-682 -3076,-682 -3076,-682 -3056,-700 -3033,-723 -3011,-725 -3013,-725 -3013,-725 -3002,-719 -2972,-727 -2968,-732 -2984,-760 -2987,-766 -2987,-766 -2986,-771 -2986,-777 -2992,-809 -3003,-828 -3005,-823 -3005,-823 -3004,-830 -3003,-836 -3003,-836 -3003,-836 -3029,-853 -3058,-868 -3078,-876 -3080,-877 -3075,-870 -3075,-870 -3127,-649 -3117,-654 -3090,-670 -3064,-690 -3039,-713 -3010,-725 -2977,-726 -2966,-728 -2982,-755 -2999,-783 -3001,-815 -3003,-833 -3016,-831 -3029,-830 -3029,-830 -3029,-830 -3043,-822 -3074,-821 -3091,-792 -3106,-763 -3123,-735 -3133,-704 -3133,-671 -3130,-645 -3130,-645
+
+mage: level 16 after 75 min, 20 deaths, 94 kills, 11 quests, 25517 coins; xp discovery 6025, kill 16675, objective 1070, quest 24560
+levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 22:49  16 at 66:38
+more than 3 min without news: 6:56-10:18 after Look at the Smoke; 10:52-14:06 after died; 16:18-19:38 after The Listening Stones; 26:27-29:38 after died; 31:55-35:41 after died
+time: walk 47%, fight 22%, read 11%, rest 9%, work 4%, idle 4%, dead 3%; words 8% of it all, the rest of the reading is buttons and lessons (offers 4.6%, rewards 2.8%, buttons 2.3%, lessons 0.7%, scenes 0.4%, shops 0.3%, clothes 0.2%); walking with nobody and nothing near 239 s
+min  walk fight read rest work  alone  where | new
+  0    20   13    0   10   16     0  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Rootholm; level level 2; place Third Milestone; person Ilse Garrod; foe Hedge Boar; foe Toll Archer; foe Tollman; place The Long Hedges
+  1    22    0    0    0   36     0  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+  2    60    0    0    0    0     0  The Long Hedges, The Nine Aunts, The Windfalls | place The Nine Aunts; foe Harpy Scold; foe Tor Ram; foe Stone Harpy; foe Mast Boar; place The Windfalls
+  3    60    0    0    0    0     4  The Windfalls, Thornglade | foe Fern Wolf; foe Walking Windfall; foe Old Stagger; place Thornglade
+  4    48    0   11    0    0    31  Thornglade | person Bettany of the Bent Thorn; quest By Your Leave
+  5    22    0   30    0    4    16  Thornglade | done By Your Leave; quest The One With the Nail In; quest If the Road's In
+  6    20    0   35    0    0     9  Thornglade | person Hedge Gate Board; quest Pigs at the Roots; person Dunstan of the Wet Alder; quest It Has Fooled Two Magistrates; person Agnes of the Low Elm; quest Look at the Smoke
+  7    51    0    0    0    8     8  Thornglade, The Windfalls | 
+  8    25   14    0   12    7     0  The Windfalls | 
+  9     6   23    0   29    1     0  The Windfalls | 
+ 10     7   34    0    0    1     0  The Windfalls | event died; event died
+ 11    13   21    0   21    2     0  The Windfalls | 
+ 12    48    0    0    0   10     0  The Windfalls | 
+ 13    41    0   11    0    4     9  The Windfalls, Thornglade | 
+ 14    29    8   19    0    0    11  Thornglade, The Ringed Acre | done It Has Fooled Two Magistrates; person Iven of the Nettle Oak; person Hew of the Nettle Oak; quest One Hand Wide; foe Ringer; foe Bark Stripper; place The Ringed Acre; foe Deathwatch Beetle
+ 15    34   15    0   10    1     0  The Ringed Acre | 
+ 16    31   19    0    0    1     0  The Ringed Acre, The Listening Stones | event died; foe Crowned Stag; foe Landlord; foe Moss Bear; place The Listening Stones
+ 17     8   21    0   23    7     0  The Ringed Acre | 
+ 18    25   19    0    5   10     0  The Ringed Acre | 
+ 19    42    8    0    1    6     0  The Ringed Acre | foe Rafe Coyle
+ 20    23   10    0   27    1     0  The Ringed Acre | 
+ 21    25    8   11   16    1    13  The Ringed Acre, Thornglade | 
+ 22    24    0   35    0    0     9  Thornglade | done One Hand Wide; gear Fustian Wraps of the Bell Rope (uncommon wrists 15); quest But You'd Have More Bark; level level 15; done The One With the Nail In; gear Fustian Trousers of the West Wind (uncommon legs 14); gear Fustian Trousers of the West Wind (uncommon legs 14)
+ 23    32    0   24    0    0    14  Thornglade | quest Like a Man Going to Bed; quest Which Side Is In; quest Road, Clearing Of; quest Rings
+ 24    38    9    0    0   11     4  Thornglade, The Windfalls | 
+ 25    12   38    0    0    0     0  The Windfalls | event died
+ 26    10   28    9    0    0     0  The Windfalls, Thornglade | event died
+ 27    45    8    0    0    6    12  Thornglade, The Ringed Acre | 
+ 28    23   15    0    9   10     0  The Ringed Acre | 
+ 29    10   40    0    0    0     0  The Ringed Acre, The Listening Stones | event died
+ 30    23   22    0   14    1     0  The Listening Stones, The Ringed Acre | 
+ 31    25   30    0    0    1     0  The Ringed Acre | event died
+ 32    34    7    0   13    1     0  The Ringed Acre, The Listening Stones | 
+ 33    37    7    0   15    1     1  The Ringed Acre | 
+ 34    40    9    6    0    1    14  The Ringed Acre, Thornglade, The Windfalls | 
+ 35    13   38    0    0    0     0  The Windfalls | event died
+ 36    60    0    0    0    0     0  The Windfalls | 
+ 37    27    0   31    0    0     0  The Burning Ground, Five Nights | place The Burning Ground; place Five Nights; person Jessamy Sleight; person Nolly Sleight; person A Plank; done Look at the Smoke; quest The Stool With One Leg
+ 38    21   13   23    0    0     0  Five Nights, The Burning Ground | quest Not Ours, the Ones Moving; quest Eighty to the Minute; quest It Screams
+ 39    22   23    0    6    1     1  The Burning Ground, Five Nights | event died; foe Rain Toad
+ 40    13   15    0   32    1     0  The Burning Ground | 
+ 41    17   13    0   22    3     0  The Burning Ground | event The Stool With One Leg: They are coming
+ 42     4   12   22    0    1     0  The Burning Ground, Five Nights | event The Stool With One Leg: Wave 1 of 3; event The Stool With One Leg: Wave 2 of 3; event died; done Eighty to the Minute; gear Copper Signet of the Long Road (uncommon finger 15); gear Copper Signet of the Long Road (uncommon finger 15)
+ 43    27   12    0   16    3     0  Five Nights, The Burning Ground | 
+ 44    23   15    0    8    0     0  The Burning Ground, Five Nights | event The Stool With One Leg: Wave 3 of 3; event died
+ 45    33   24    0    0    1     0  The Burning Ground | foe Ash Hound; foe Fire-Pot Boy; foe Ash Levy; foe Host Crossbow; foe Stoker; foe Camp Sergeant; foe Sapper; person Garrick Osier; event died
+ 46    54    1    0    0    0     0  Five Nights, The Burning Ground | 
+ 47     7   33    8    0    2     0  Five Nights | gear Cutpurse's Cuffs (rare wrists 15); person Wendel Eastman; foe Handprint Pike; person Rikard Dray; event died; event stump_camp falls after 3:12
+ 48    13   34    9    0    0     0  Five Nights, The Windfalls | done It Screams
+ 49    37    8    2    0    1    10  The Windfalls, Thornglade, The Ringed Acre | event died
+ 50    28   20    0   11    1     0  The Ringed Acre | 
+ 51     0   40    0    0    0     0  The Ringed Acre, The Listening Stones | event died; event died
+ 52    33    9    0   11    1     0  The Listening Stones, The Leaffall | foe Hollow-Tree Bats; foe Lamp Moth; foe Small Change; place The Leaffall
+ 53    33   25    0    0    2     0  The Leaffall | 
+ 54    50    9    0    0    1     0  The Leaffall | foe Spoons; person Ines of the Wet Alder
+ 55    38    0   20    0    0    13  Rootholm | person Idony Pask; person Thursday; person Oda of the Split Ash; done If the Road's In; quest A Twig, Bent Double
+ 56    18    0   40    0    0     0  Rootholm | person Knocking Post; person Mab of the Long Lime; person Ysmay of the Quiet Holly; person Linnet of the Quiet Holly; person Marl of the Twice-Struck; person Yarrow of the Three Sisters; person Quennel Ashby-Low; quest The Second Candle; skill Hush 3; skill Ember Brand 2; skill Meteor 3; skill Clear Mind 1; skill Firebolt 4
+ 57    20    0   35    0    0     0  Rootholm | person Tove of the Twice-Struck; done A Twig, Bent Double; gear Copper Pendant of the Whetstone (uncommon neck 15); gear Copper Pendant of the Whetstone (uncommon neck 15); person Garn of the Hollow Beech; person Tansy of the Split Ash
+ 58    15    0   40    0    0     0  Rootholm | quest Somebody Drinks the Lamps; quest Being From Away; quest Till Your Eyes Water; quest Eleven Stools
+ 59    41    1   15    0    0     8  Rootholm, The Leaffall | quest One of Everything; quest Within Talking Distance; person Perrin of the Long Lime
+ 60     3   35    0   20    2     0  The Leaffall | 
+ 61    39   17    0    2    1     6  The Leaffall, Rootholm | 
+ 62    34    0   23    0    0     9  Rootholm | done Somebody Drinks the Lamps; quest For My Lamps
+ 63    39   18    0    3    0     8  Rootholm, The Leaffall | 
+ 64     2   33    0   24    1     0  The Leaffall | 
+ 65    17   30    0    0    1     0  The Leaffall | event died
+ 66    42    0   16    0    0     8  Rootholm | level level 16; skill Glass Ward 2; skill Arcane Blast 4
+ 67    38   10    0    0    0    17  Rootholm, The Heart's Ground | foe Emptied Oak; place The Heart's Ground; foe Fairlight Marksman; foe Fairlight Cooper; foe Fairlight Tapper; foe Fairlight Lampman; event died
+ 68    60    0    0    0    0     4  Rootholm | 
+ 69    16   13   22    0    0     0   | foe Toll Captain; foe Twice-Fired; person Garrick Lock; event died; person Cade of the Hollow Beech; done Eleven Stools; quest Nobody Signs Them Out
+ 70    22   22    0   15    2     0  The Silk Water | foe Swaddler; foe Bobbin; foe Stitcher; place The Silk Water
+ 71    25   30    0    0    5     0  The Silk Water | 
+ 72    17   15    0   10    8     0  The Silk Water | event died
+ 73    48    3    0    0    7     0  The Silk Water | 
+ 74    37   11   11    0    1     0  The Silk Water, The Moth Lofts | place The Moth Lofts
