@@ -1,8 +1,85 @@
-elderA-0 {"calls":296,"triangles":1339491,"programs":32,"geometries":452,"x":-3157,"y":57,"z":-690,"fetchMs":453,"createMs":4197,"helped":true,"settleMs":4368,"built":4,"updateMs":0.145,"slots":137,"kinds":308,"items":26181,"vertices":1910203,"near":43,"far":33,"cards":45215,"portraits":70,"home":"elderwood"}
-elderA-s {"calls":575,"triangles":2070371,"spent":{"land":1360,"rivers":100,"bridges":5,"foliage":256,"things":206,"woods":90,"air":1,"cloudsea":31,"smalls":3},"x":-3157,"y":57,"z":-690,"fetchMs":453,"createMs":4197,"helped":true,"settleMs":33,"built":0,"updateMs":0.123,"slots":137,"kinds":308,"items":26181,"vertices":1910203,"near":43,"far":33,"cards":45215,"portraits":70,"home":"elderwood"}
-elderA-g {"calls":614,"triangles":2244749,"spent":{"land":1360,"rivers":100,"bridges":5,"foliage":256,"things":206,"woods":90,"air":1,"cloudsea":31,"smalls":3},"x":-3157,"y":57,"z":-690,"fetchMs":453,"createMs":4197,"helped":true,"settleMs":21,"built":0,"updateMs":0.118,"slots":137,"kinds":308,"items":26181,"vertices":1910203,"near":43,"far":33,"cards":45215,"portraits":70,"home":"elderwood"}
-elderA-p {"calls":586,"triangles":2110558,"spent":{"land":1360,"rivers":100,"bridges":5,"foliage":256,"things":206,"woods":90,"air":1,"cloudsea":31,"smalls":3},"x":-3157,"y":57,"z":-690,"fetchMs":453,"createMs":4197,"helped":true,"settleMs":24,"built":0,"updateMs":0.155,"slots":137,"kinds":308,"items":26181,"vertices":1910203,"near":43,"far":33,"cards":45215,"portraits":70,"home":"elderwood"}
-elderS-0 {"calls":304,"triangles":1185265,"spent":{"land":1326,"rivers":100,"bridges":5,"foliage":268,"things":272,"woods":90,"air":1,"drift":1,"cloudsea":31,"smalls":1},"x":-3157,"y":57,"z":-690,"fetchMs":453,"createMs":4197,"helped":true,"settleMs":18,"built":0,"updateMs":0.112,"slots":137,"kinds":308,"items":26181,"vertices":1910203,"near":43,"far":33,"cards":45215,"portraits":70,"home":"elderwood"}
-elderS-s {"calls":621,"triangles":2308229,"spent":{"land":1326,"rivers":100,"bridges":5,"foliage":268,"things":275,"woods":90,"air":1,"cloudsea":31,"smalls":1},"x":-3157,"y":57,"z":-690,"fetchMs":453,"createMs":4197,"helped":true,"settleMs":19,"built":0,"updateMs":0.112,"slots":137,"kinds":308,"items":26181,"vertices":1910203,"near":43,"far":33,"cards":45215,"portraits":70,"home":"elderwood"}
-elderS-g {"calls":621,"triangles":2308209,"spent":{"land":1326,"rivers":100,"bridges":5,"foliage":268,"things":275,"woods":90,"air":1,"cloudsea":31,"smalls":1},"x":-3157,"y":57,"z":-690,"fetchMs":453,"createMs":4197,"helped":true,"settleMs":20,"built":0,"updateMs":0.112,"slots":137,"kinds":308,"items":26181,"vertices":1910203,"near":43,"far":33,"cards":45215,"portraits":70,"home":"elderwood"}
-elderS-p {"calls":621,"triangles":2308217,"spent":{"land":1326,"rivers":100,"bridges":5,"foliage":268,"things":275,"woods":90,"air":1,"cloudsea":31,"smalls":1},"x":-3157,"y":57,"z":-690,"fetchMs":453,"createMs":4197,"helped":true,"settleMs":20,"built":0,"updateMs":0.13,"slots":137,"kinds":308,"items":26181,"vertices":1910203,"near":43,"far":33,"cards":45215,"portraits":70,"home":"elderwood"}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/vale.test.ts (28 tests) 10073ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 9284ms
+ ✓ packages/server/test/server.test.ts (15 tests) 47924ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 5429ms
+     ✓ serves static files without ever leaving the folder 386ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4398ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3399ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20411ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4765ms
+     ✓ shows other players running, jumping and stopping 1336ms
+     ✓ bounds a client that sends commands 10x too fast 4326ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 583ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 633ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 479ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 536ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 488ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 4848ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2550ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 352ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 714ms
+     ✓ abbot kills whoever just stands there 306ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 4443ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 1299ms
+ ✓ packages/server/test/land.test.ts (12 tests) 9856ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1222ms
+     ✓ is the same land every time 509ms
+     ✓ holds its water: no lake or river stands above the land beside it 1094ms
+     ✓ has roads one can walk from end to end 779ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2764ms
+     ✓ has no pit one falls into and never leaves 2781ms
+ ✓ packages/client/test/director.test.ts (13 tests) 9ms
+ ✓ packages/client/test/account.test.ts (15 tests) 27ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 207ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 21ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 578ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 420ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 61707ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5774ms
+     ✓ see garrisons only where a hold stands on them 880ms
+     ✓ are crossed by the Host, and not used by it 485ms
+     ✓ are walked from end to end, and nobody goes for the traveller 31466ms
+     ✓ are ridden as well, and nobody goes for the rider 22359ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1916ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 1913ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 3100ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 535ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 515ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 387ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1089ms
+   ✓ what each place in elderwood is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 394ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 12ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 5472ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 4668ms
+     ✓ makes a mage of 5, 20 and 50 306ms
+     ✓ makes a ranger of 5, 20 and 50 303ms
+ ✓ packages/client/test/party.test.ts (4 tests) 18ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 41ms
+
+ Test Files  18 passed (18)
+      Tests  494 passed (494)
+   Start at  23:23:48
+   Duration  172.89s (tests 89%, import 7%, transform 4%)
+
