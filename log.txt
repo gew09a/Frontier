@@ -1,30 +1,122 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 6 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3226) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.1m)
-  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (29.7s)
-  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (29.4s)
-  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (47.7s)
-  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (4.6s)
-  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.1m)
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
 
-  6 passed (4.9m)
+ ✓ packages/server/test/dm.test.ts (24 tests) 1967ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 795ms
+     ✓ spawn_world_boss: in the open, under his own name, measured by the crowd, slain or gone after two days 410ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
+
+ ✓ packages/client/test/continent.test.ts (19 tests) 42777ms
+   ✓ a chunk (4)
+     ✓ near the eye is exactly the ground feet stand on 436ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11358ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 10466ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 18393ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 1395ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 849ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 715ms
+ ✓ packages/server/test/open.test.ts (52 tests) 39115ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 1200ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 504ms
+   ✓ the open country of elderwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 323ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 532ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 547ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 430ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 471ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 456ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 455ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 485ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 442ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 505ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 530ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 536ms
+   ✓ the open country of wyrmspine (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 360ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 504ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1302ms
+     ✓ put nobody into a wall, a rock or a house 3005ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 3002ms
+     ✓ leave the places of a much weaker neighbour in peace 18503ms
+     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 338ms
+     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 315ms
+     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 382ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 398ms
+     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 369ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 5950ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 5861ms
+ ✓ packages/shared/test/realm.test.ts (11 tests) 683ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 640ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 12ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 11ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 6008ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 5014ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 652ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 924ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 907ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 13110ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 6902ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1528ms
+     ✓ one gets through on the road 3343ms
+     ✓ a browser, which knows less, lays out the same 535ms
+ ✓ packages/server/test/wonders.test.ts (7 tests) 3089ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 621ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 614ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 483ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1323ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 15ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 85ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 17ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 157ms
+
+ Test Files  16 passed (16)
+      Tests  199 passed (199)
+   Start at  18:08:10
+   Duration  135.67s (tests 86%, import 8%, transform 7%)
+
