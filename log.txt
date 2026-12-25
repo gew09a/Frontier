@@ -1,19 +1,40 @@
-node:internal/modules/run_main:123
-    triggerUncaughtException(
-    ^
-
-locator.waitFor: Timeout 300000ms exceeded.
-Call log:
-  - waiting for getByRole('button', { name: 'Create an account' }) to be visible
-
-    at /home/runner/work/Frontier/Frontier/zz-login.mjs:6:90 {
-  log: [
-    "  - waiting for getByRole('button', { name: 'Create an account' }) to be visible"
-  ],
-  name: 'TimeoutError'
-}
-
-Node.js v22.23.5
-  ############################################################
-
-[server] listening on http://127.0.0.1:8961 (ws at /ws), dev commands on, saving nothing
+  seed 1 no fall
+  seed 2 no fall
+  seed 3 no fall
+  seed 4 no fall
+  seed 5 no fall
+  seed 6 no fall
+  seed 7 no fall
+  seed 8 no fall
+  seed 9 no fall
+  seed 10 no fall
+  seed 11 no fall
+  seed 12 no fall
+  seed 13 no fall
+  seed 14 no fall
+  seed 15 no fall
+  seed 16 no fall
+  seed 17 no fall
+  seed 18 no fall
+  seed 19 no fall
+  seed 20 at 3.0 min, after 55 s, began 73% hp 35% res at 33,-1: scrivener12[scrivener] at 0s 12%, blotted_copy11[add] at 32s dead, blotted_copy11[add] at 32s dead | h_pages 77, e_read_name 21, e_margin_note 10, blow 7
+  seed 21 no fall
+  seed 22 no fall
+  seed 23 no fall
+  seed 24 no fall
+warrior L14 ordinary, falls in 24 runs by who was there: add+scrivener 1
+  won, but against two groups at once: copyists+rubricators 2
+  seed 1 no fall
+  seed 2 no fall
+  seed 3 no fall
+  seed 4 no fall
+  seed 5 no fall
+  seed 6 no fall
+  seed 7 no fall
+  seed 8 no fall
+  seed 9 no fall
+  seed 10 no fall
+  seed 11 no fall
+  seed 12 no fall
+warrior L13 ordinary, falls in 12 runs by who was there: none
+  won, but against two groups at once: copyists+rubricators 2
