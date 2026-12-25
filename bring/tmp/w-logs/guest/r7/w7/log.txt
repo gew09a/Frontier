@@ -1,0 +1,254 @@
+  10 the server is up
+  31 in the world
+  54 # 001-00.00-level-8.jpg L8 100% at 14,23.0,-92 northwatch near 13 | 
+  54      quests: One Puff for a Man See Corporal Vane 9 m
+  54      news: Northwatch Camp Discovered. +20 experience
+  60 # 002-00.00-area-northwatch.jpg L8 100% at 14,23.0,-92 northwatch near 13 | 
+  60      quests: One Puff for a Man See Corporal Vane 9 m
+  60      news: Northwatch Camp Safe ground
+  67 # 003-00.00-new-work.jpg L8 100% at 14,23.0,-92 northwatch near 13 | to Corporal Vane
+  67      quests: One Puff for a Man See Corporal Vane 9 m
+  67      news: Northwatch Camp Safe ground
+  76 # 004-00.01-talk.jpg L8 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+  76      quests: One Puff for a Man See Corporal Vane You are here
+  76      prompt: F Talk to Corporal Vane
+  76      news: Northwatch Camp Safe ground
+  76      window: Corporal Vane Northwatch Two dozen men, one road. We stopped digging single graves in October. 1 One Puff for a Man 2 Somebody Pays Them
+  82 # 005-00.01-talk.jpg L8 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+  82      quests: One Puff for a Man See Corporal Vane You are here
+  82      news: Northwatch Camp Safe ground
+  82      window: Corporal Vane Northwatch One Puff for a Man See that smoke? One puff for one of mine, two for two. I've buried eleven. Go and see who's so good at it. Find whoever makes the smoke The Lookout, level 8 What comes after that, one will see then. Reward +1010 experience 3 9 One of these, when it is done AcceptEnter BackEsc
+  87 # 006-00.01-talk.jpg L8 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+  87      quests: One Puff for a Man See Corporal Vane You are here
+  87      news: Northwatch Camp Safe ground
+  87      window: Corporal Vane Northwatch Somebody Pays Them A deserter doesn't buy new boots. Somebody's paying them. If there's anything written, take it to Hobb. Find who carries the money Redsash Hold, levels 8 to 9 What comes after that, one will see then. Reward +780 experience 2 38 One of these, when it is done AcceptEnter BackEsc
+  94 # 007-00.01-new-work.jpg L8 100% at 17,24.0,-99 northwatch near 13 | to Wilf Halfpenny
+  94      quests: One Puff for a Man 170 m || Somebody Pays Them Find who carries the money 170 m
+  94      prompt: F Talk to Corporal Vane
+  94      news: Northwatch Camp Safe ground
+ 108 # 008-00.07-area-redsash.jpg L8 100% at 44,26.4,-125 redsash near 10 | to Wilf Halfpenny
+ 108      quests: One Puff for a Man 150 m || Somebody Pays Them Find who carries the money 140 m
+ 108      news: The Relief A man of the Host is running towards you, waving
+ 133 # 009-00.26-area-barrowfield.jpg L8 100% at 165,33.2,-146 barrowfield near 8 | to Wilf Halfpenny
+ 133      quests: One Puff for a Man 70 m || Somebody Pays Them Find who carries the money 20 m
+ 143 # 010-00.29-talk.jpg L8 100% at 181,34.5,-150 barrowfield near 12 | to Wilf Halfpenny
+ 143      quests: One Puff for a Man 70 m || Somebody Pays Them Stop the money, or send him on, to count them Right here
+ 143      news: The Barrowfield Levels 9 to 10 The dead of three wars. Somebody is calling the roll.
+ 143      window: Wilf Halfpenny Carries It That's the bag, and that's the letter. I can't read. What's it say? "Let no priest pass north." Oh. But Cassian gives me half his bread. 1 Then this is as far as it goes. Sit on the bag. 2 Carry on, as if you'd never met me. And count them for us.
+ 149 # 011-00.29-talk.jpg L8 100% at 181,34.5,-150 barrowfield near 12 | to Wilf Halfpenny
+ 149      quests: One Puff for a Man 70 m || Somebody Pays Them Nobody gets paid Right here
+ 149      news: The Barrowfield Levels 9 to 10 || Somebody Pays Them Stop the money
+ 149      window: Wilf Halfpenny Carries It I'm good at sitting. Only they can see the road from up there. And it's pay day.
+ 168 # 012-00.39-fight-poacher.jpg L8 98% at 179,33.3,-130 barrowfield near 11 | fighting Redsash Poacher 230/454, my life 98%
+ 168      quests: One Puff for a Man 50 m || Somebody Pays Them Nobody gets paid. Wave 1 of 3 You are here
+ 168      news: The Barrowfield Levels 9 to 10
+ 177 # 013-00.39-area-lookout.jpg L8 91% at 180,33.3,-130 lookout near 10 | fighting Redsash Poacher 110/454, my life 98%
+ 177      quests: One Puff for a Man 50 m || Somebody Pays Them Nobody gets paid. Wave 1 of 3 You are here
+ 206 # 014-01.00-fight-cutthroat.jpg L8 57% at 195,34.7,-133 barrowfield near 11 | fighting Redsash Cutthroat 274/486, my life 57%
+ 206      quests: One Puff for a Man 50 m || Somebody Pays Them Nobody gets paid. Wave 2 of 3 You are here
+ 206      news: The Barrowfield Levels 9 to 10
+ 236 # 015-01.22-new-work.jpg L8 79% at 197,35.4,-140 barrowfield near 12 | to Nat Pilling
+ 236      quests: One Puff for a Man Find whoever makes the smoke 60 m || Somebody Pays Them Done 320 m
+ 236      news: The Barrowfield Levels 9 to 10 || Somebody Pays Them Done. Go and see Sergeant Hobb || 29
+ 255 # 016-01.30-on-the-way.jpg L8 100% at 190,32.1,-85 lookout near 16 | to Nat Pilling
+ 255      quests: One Puff for a Man Find whoever makes the smoke Right here || Somebody Pays Them Done 270 m
+ 255      prompt: F Talk to Nat Pilling
+ 255      news: The Lookout Level 8
+ 263 # 017-01.30-talk.jpg L8 100% at 190,32.1,-85 lookout near 16 | to Nat Pilling
+ 263      quests: One Puff for a Man Find whoever makes the smoke Right here || Somebody Pays Them Done 270 m
+ 263      prompt: F Talk to Nat Pilling
+ 263      news: The Lookout Level 8
+ 263      window: Nat Pilling Does the Smoke Round as a plate! Thirty years I did chimneys, and nobody ever looked up. One for a man, two for two. What IS it for? 1 It's for shooting them. Eleven, so far. 2 It's for shooting them. Could you do me forty?
+ 270 # 018-01.31-talk.jpg L8 100% at 190,32.1,-85 lookout near 16 | to Nat Pilling
+ 270      quests: One Puff for a Man Tell him, and put it out, or tell him, and ask for forty Right here || Somebody Pays Them Done 270 m
+ 270      news: The Lookout Level 8 || One Puff for a Man Find whoever makes the smoke
+ 270      window: Nat Pilling Does the Smoke I did eleven. They were good ones, too. Kick it out. They'll come. I'll stand in the way, I'm wide enough.
+ 307 # 019-01.59-fight-levy_bow.jpg L8 74% at 200,32.4,-101 lookout near 15 | fighting Host Bowman 232/456, my life 74%
+ 307      quests: One Puff for a Man The fire kept out. Wave 2 of 3 You are here || Somebody Pays Them Done 290 m
+ 307      news: The Lookout Level 8
+ 326      HELPED: nearly dead, healed: Lantern-Sergeant Grole 8
+ 346 # 020-02.29-on-the-way.jpg L8 41% at 214,32.1,-114 lookout near 13 | fighting Host Levyman 284/486, my life 41%
+ 346      quests: One Puff for a Man The fire kept out. Wave 3 of 3 You are here || Somebody Pays Them Done 310 m
+ 346      prompt: F Loot Lantern-Sergeant Grole
+ 346      news: The Lookout Level 8
+ 376 # 021-02.48-fight-levy_bow.jpg L8 84% at 170,31.5,-82 lookout near 14 | fighting Host Bowman 238/456, my life 84%
+ 376      quests: One Puff for a Man Return to Corporal Vane 150 m || Somebody Pays Them Done 250 m
+ 376      news: The Lookout Level 8
+ 417 # 022-03.18-talk.jpg L8 100% at 19,24.2,-101 northwatch near 15 | to Corporal Vane
+ 417      quests: One Puff for a Man Return to Corporal Vane You are here || Somebody Pays Them Done 210 m
+ 417      news: Northwatch Camp Safe ground
+ 417      window: Corporal Vane Northwatch One Puff for a Man A wide man came by, with soot on him. He counted the graves. He left his hat. Reward +1010 experience 3 9 Choose one 1 2 3 On you Ringed Shoulderplates of the Whetstone +1 Armor, +1 Health, +1 Critical Hand it in and put it onEnter Hand it in BackEsc
+ 424 # 023-03.18-talk.jpg L8 100% at 19,24.2,-101 northwatch near 15 | to Corporal Vane
+ 424      quests: One Puff for a Man Return to Corporal Vane You are here || Somebody Pays Them Done 210 m
+ 424      news: Northwatch Camp Safe ground
+ 424      window: Corporal Vane Northwatch Two dozen men, one road. We stopped digging single graves in October. 1 Good Eyes 2 A Square Fire 3 Once Round: The Barrowfield 4 Somebody Pays Them Under way
+ 430 # 024-03.18-talk.jpg L8 100% at 19,24.2,-101 northwatch near 15 | to Corporal Vane
+ 430      quests: Somebody Pays Them Done 210 m || Once Round: The Barrowfield See Corporal Vane You are here
+ 430      news: Northwatch Camp Safe ground
+ 430      window: Corporal Vane Northwatch Good Eyes There's a big fellow up on that hill, with a lantern he doesn't need. I'd send the lads. He knows how many that is. Lantern-Sergeant Grole slain The Lookout, level 8 Better with a friend or at level 9 Reward +1170 experience 3 56 One of these, when it is done AcceptEnter BackEsc
+ 436 # 025-03.18-talk.jpg L8 100% at 19,24.2,-101 northwatch near 15 | to Corporal Vane
+ 436      quests: Somebody Pays Them Done 210 m || Once Round: The Barrowfield See Corporal Vane You are here
+ 436      news: Northwatch Camp Safe ground
+ 436      window: Corporal Vane Northwatch Two dozen men, one road. We stopped digging single graves in October. 1 Good Eyes Done 2 A Square Fire 3 Once Round: The Barrowfield 4 Somebody Pays Them Under way
+ 442 # 026-03.18-talk.jpg L8 100% at 19,24.2,-101 northwatch near 15 | to Corporal Vane
+ 442      quests: Somebody Pays Them Done 210 m || Good Eyes Return to Corporal Vane You are here || The Barrowfield You are here
+ 442      news: Northwatch Camp Safe ground
+ 442      window: Corporal Vane Northwatch Good Eyes What number were you? "One." Out loud. Well, he was right. Reward +1170 experience 3 56 Choose one 1 2 3 On you Iron Slab of Hail +1 Power, −5 Health, +1 Critical Hand it in and put it onEnter Hand it in BackEsc
+ 450 # 027-03.18-talk.jpg L8 101% at 19,24.2,-101 northwatch near 15 | to Corporal Vane
+ 450      quests: Somebody Pays Them Done 210 m || Good Eyes Return to Corporal Vane You are here || The Barrowfield You are here
+ 450      news: Northwatch Camp Safe ground
+ 450      window: Corporal Vane Northwatch Two dozen men, one road. We stopped digging single graves in October. 1 A Square Fire 2 Once Round: The Barrowfield 3 Somebody Pays Them Under way
+ 457 # 028-03.18-talk.jpg L8 100% at 19,24.2,-101 northwatch near 15 | to Corporal Vane
+ 457      quests: Somebody Pays Them Done 210 m || Once Round: The Barrowfield See Corporal Vane You are here
+ 457      news: Northwatch Camp Safe ground
+ 457      window: Corporal Vane Northwatch A Square Fire There's a fire at Highfold. Small, square, and out at ten. That's a soldier's. I've seen my lads looking at the rope. Find whoever is at Highfold Highfold, level 8 Reward +545 experience 1 66 AcceptEnter BackEsc
+ 464 # 029-03.18-talk.jpg L8 100% at 19,24.2,-101 northwatch near 15 | to Corporal Vane
+ 464      quests: Somebody Pays Them Done 210 m || Once Round: The Barrowfield See Corporal Vane You are here
+ 464      news: Northwatch Camp Safe ground
+ 464      window: Corporal Vane Northwatch The book of the bounds, page 10 of 11 Once Round: The Barrowfield The last name's a monk. He prays for the dead every night. Yesterday my sentry heard the answer. From a great many people. Find Brother Cassian at the Barrowfield The Barrowfield, levels 9 to 10 Reward +780 experience 2 38 AcceptEnter BackEsc
+ 472 # 030-03.18-on-the-way.jpg L8 100% at 19,24.2,-101 northwatch near 15 | to Corporal Vane
+ 472      quests: Somebody Pays Them Done 210 m || A Square Fire 270 m || Once Round: The Barrowfield See Corporal Vane You are here
+ 472      news: Northwatch Camp Safe ground || A Square Fire Find whoever is at Highfold
+ 479 # 031-03.18-new-work.jpg L8 100% at 19,24.2,-101 northwatch near 15 | to Brother Cassian
+ 479      quests: Somebody Pays Them Done 210 m || A Square Fire 270 m || Once Round: The Barrowfield Find Brother Cassian at the Barrowfield 180 m
+ 479      prompt: F Talk to Corporal Vane
+ 479      news: Northwatch Camp Safe ground
+ 515 # 032-03.47-talk.jpg L8 100% at 196,35.4,-151 barrowfield near 11 | to Brother Cassian
+ 515      quests: Somebody Pays Them Done 320 m || A Square Fire 410 m || Once Round: The Barrowfield Find Brother Cassian at the Barrowfield You are here
+ 515      news: The Barrowfield Levels 9 to 10 The dead of three wars. Somebody is calling the roll.
+ 515      window: Brother Cassian Keeper of the Barrows The book of the bounds, page 10 of 11 Once Round: The Barrowfield It'll be a change to write in one where they're alive. Reward +780 experience 2 38 I came as askedEnter
+ 521 # 033-03.48-new-work.jpg L8 100% at 196,35.4,-151 barrowfield near 10 | to Sergeant Hobb
+ 521      quests: Somebody Pays Them Go and see Sergeant Hobb 320 m || A Square Fire 420 m
+ 521      prompt: F Talk to Brother Cassian
+ 528 # 034-03.48-on-the-way.jpg L8 100% at 196,35.4,-151 barrowfield near 19 | to Sergeant Hobb
+ 528      quests: Somebody Pays Them Go and see Sergeant Hobb 320 m || A Square Fire 420 m
+ 528      prompt: F Talk to Brother Cassian
+ 528      news: The Evening Service A bell, and nobody at the rope
+ 568 # 035-04.18-on-the-way.jpg L8 100% at 17,23.9,-98 northwatch near 14 | to Sergeant Hobb
+ 568      quests: Somebody Pays Them Go and see Sergeant Hobb 210 m || A Square Fire 270 m
+ 568      prompt: F Talk to Corporal Vane
+ 568      news: Northwatch Camp Safe ground
+ 581 # 036-04.22-area-crossways.jpg L8 100% at 7,19.7,-72 crossways near 14 | to Sergeant Hobb
+ 581      quests: Somebody Pays Them Go and see Sergeant Hobb 180 m || A Square Fire 280 m
+ 614 # 037-04.44-area-larkwell.jpg L8 100% at 1,7.7,69 larkwell near 12 | to Sergeant Hobb
+ 614      quests: Somebody Pays Them Go and see Sergeant Hobb 40 m || A Square Fire 380 m
+ 631 # 038-04.50-talk.jpg L8 100% at 3,8.1,107 larkwell near 56 | to Sergeant Hobb
+ 631      quests: Somebody Pays Them Go and see Sergeant Hobb You are here || A Square Fire 410 m
+ 631      news: Larkwell Safe ground
+ 631      window: Sergeant Hobb Town Watch Somebody Pays Them "Hold the road until the King has risen." There's been no king here in two hundred years. Reward +780 experience 2 38 Choose one 1 2 3 On you Ringed Cuirass of the Kiln +2 Power, +5 Armor, −3 Health Hand it in and put it onEnter Hand it in
+ 638 # 039-04.50-talk.jpg L8 101% at 3,8.1,107 larkwell near 54 | to Sergeant Hobb
+ 638      quests: Somebody Pays Them Go and see Sergeant Hobb You are here || A Square Fire 410 m
+ 638      news: Larkwell Safe ground
+ 638      window: Sergeant Hobb Town Watch The Captain's Price I knew Rusk. He gave me his share the winter we ate the horses. Now he takes money to let something wake up. Captain Rusk slain Redsash Hold, levels 8 to 9 Better with a friend or at level 9 Reward +1325 experience 4 4 One of these, when it is done AcceptEnter
+ 645 # 040-04.50-new-work.jpg L8 100% at 3,8.1,107 larkwell near 55 | to Sim Luddock
+ 645      quests: A Square Fire 410 m || The Captain's Price Captain Rusk slain 310 m
+ 645      prompt: F Talk to Sergeant Hobb
+ 645      news: Larkwell Safe ground
+ 653 # 041-04.50-new-work.jpg L8 100% at 3,8.1,107 larkwell near 55 | to The Captain's Price
+ 653      quests: A Square Fire 410 m || The Captain's Price Captain Rusk slain 310 m
+ 653      prompt: F Talk to Sergeant Hobb
+ 653      news: Larkwell Safe ground
+ 686 # 042-05.14-on-the-way.jpg L8 100% at 6,14.9,-48 crossways near 10 | to The Captain's Price
+ 686      quests: A Square Fire 290 m || The Captain's Price Captain Rusk slain 170 m
+ 686      news: His First Day A Highwayman wants a word
+ 726 # 043-05.44-on-the-way.jpg L8 86% at 102,31.9,-172 redsash near 5 | fighting Captain Rusk 1959/2080, my life 86%
+ 726      quests: A Square Fire 320 m || The Captain's Price Captain Rusk slain Right here
+ 726      news: Redsash Hold Levels 8 to 9
+ 726      CUT OFF: uf__title: The Red Sash
+ 750      HELPED: nearly dead, healed: Redsash Cutthroat 7, Captain Rusk 9
+ 766 # 044-06.14-on-the-way.jpg L8 61% at 97,31.2,-147 redsash near 4 | to Sergeant Hobb
+ 766      quests: A Square Fire 320 m || The Captain's Price Return to Sergeant Hobb 270 m
+ 766      news: Redsash Hold Levels 8 to 9 || 4 15 || Galerider Sabatons +1 Power, +4 Armor, −1 Critical
+ 806 # 045-06.44-on-the-way.jpg L8 100% at -1,8.4,0 crossways near 9 | to Sergeant Hobb
+ 806      quests: A Square Fire 320 m || The Captain's Price Return to Sergeant Hobb 110 m
+ 806      news: The Count A drum on the western road
+ 832 # 046-07.00-talk.jpg L8 100% at 3,8.1,107 larkwell near 54 | to Sergeant Hobb
+ 832      quests: A Square Fire 410 m || The Captain's Price Return to Sergeant Hobb You are here
+ 832      news: Larkwell Safe ground
+ 832      window: Sergeant Hobb Town Watch The Captain's Price His sash. No, leave it there. He won it off me at dice. Reward +1325 experience 4 4 Choose one 1 2 3 On you Oxblood Sledge +2 Power, +36 Health, −6 Critical Hand it in and put it onEnter Hand it in
+ 839 # 047-07.01-loot.jpg L9 86% at 3,8.1,107 larkwell near 54 | to Sergeant Hobb
+ 839      quests: A Square Fire 410 m || The Captain's Price Return to Sergeant Hobb You are here
+ 839      news: Larkwell Safe ground
+ 839      window: Reward Oxblood Sledge You are wearing this Worn
+ 845 # 048-07.01-settings.jpg L9 100% at 3,8.1,107 larkwell near 54 | to Sergeant Hobb
+ 845      quests: A Square Fire Find whoever is at Highfold 410 m
+ 845      prompt: F Talk to Sergeant Hobb
+ 845      window: Settings Sound Volume 80% Effects 100% Look F · Frontier As before A · Weathered B · Windswept C · Bold D · Dark painting E · Ink and wash Grass in the wind, clear warm colours, weathered walls. "As before" loads the game again. View Camera shake Reduce flashing Softer hits, steady warnings Shadows Turn off for more speed Soft shade and glow Turn off for more speed Weather Showers, snow and dust that come and go HUD size 100% Mouse Sensitivity 1.0× Game Leave world Back to your characters. Everything is saved. If you leave in the middle of a fight, your character stands there for a few more seconds. Keys Move W A S D Move, the other hand ↑ ← ↓ → Jump Space Turn the camera Shift ← → ↑ ↓ Action bar 1 – = Second bar Shift 1 – = Use on yourself Alt 1 – = Fly down X Horse: on, and off again H Mount up and fly (dev) F9 Auto-attack T Interact / loot F Next enemy Tab Previous enemy Shift Tab Target yourself F1 Target party member 2 F2 Target party member 3 F3 Target party member 4 F4 Target party member 5 F5 Stop cast / clear target Esc Character C Bag B I Abilities P Talents N Map M Quests L Settlement U Finds J Chat Enter Rise again when dead R Enter Close window, open settings Esc
+ 845      ON TOP OF EACH OTHER: compass "N NE E SE S SW W NW N NE E" x win.win--settings "Settings Sound Volume 80% "; chat "God mode off. God mode on." x win.win--settings "Settings Sound Volume 80% "; uf.uf--me "Osric 443 443 0 Rage 9" x win.win--settings "Settings Sound Volume 80% "; hb "⇧1 ⇧2 ⇧3 ⇧4 ⇧5 ⇧6 ⇧7 ⇧8 ⇧9" x win.win--settings "Settings Sound Volume 80% "; xp "+1,325 experience" x win.win--settings "Settings Sound Volume 80% "; prompt "F Talk to Sergeant Hobb" x win.win--settings "Settings Sound Volume 80% "
+ 852 # 049-07.01-level-9.jpg L9 100% at 3,8.1,107 larkwell near 54 | to Sergeant Hobb
+ 852      quests: A Square Fire Find whoever is at Highfold 410 m
+ 852      prompt: F Talk to Sergeant Hobb
+ 852      news: Larkwell Safe ground
+ 860 # 050-07.01-new-work.jpg L9 100% at 3,8.1,107 larkwell near 55 | to Sim Luddock
+ 860      quests: A Square Fire Find whoever is at Highfold 410 m
+ 860      prompt: F Talk to Sergeant Hobb
+ 860      news: Larkwell Safe ground
+ 900 # 051-07.31-on-the-way.jpg L9 100% at 10,22.5,-88 northwatch near 14 | to Sim Luddock
+ 900      quests: A Square Fire Find whoever is at Highfold 270 m
+ 900      prompt: F Travel to Larkwell
+ 900      news: Northwatch Camp Safe ground What's left of the town watch holds the road here.
+ 921 # 052-07.43-area-thornkeep.jpg L9 100% at -23,30.6,-159 thornkeep near 4 | to Sim Luddock
+ 921      quests: A Square Fire Find whoever is at Highfold 210 m
+ 950 # 053-08.05-area-highfold.jpg L9 100% at -146,27.5,-227 highfold near 9 | to Sim Luddock
+ 950      quests: A Square Fire Find whoever is at Highfold 65 m
+ 967 # 054-08.15-talk.jpg L9 100% at -207,25.4,-246 highfold near 15 | to Sim Luddock
+ 967      quests: A Square Fire Find whoever is at Highfold You are here
+ 967      news: Highfold Level 8
+ 967      window: Sim Luddock Third Levy, Formerly A Square Fire Luddock, Third Levy, number four-one-one! Can I get my boots on? Reward +545 experience 1 66 I came as askedEnter
+ 972 # 055-08.16-talk.jpg L9 100% at -207,25.4,-246 highfold near 15 | to Sim Luddock
+ 972      quests: A Square Fire Find whoever is at Highfold You are here
+ 972      news: Highfold Level 8
+ 972      window: Sim Luddock Third Levy, Formerly Before They Hatch I thought they were barrels. I was a cooper. They tick. I'd burn them, only then somebody sees the smoke, and it's me. Clutches burned Highfold, level 8 7 Reward +780 experience 2 38 One of these, when it is done 2 2 AcceptEnter
+ 978 # 056-08.16-new-work.jpg L9 100% at -207,25.4,-246 highfold near 15 | at work on Spider Eggs
+ 978      quests: Before They Hatch Clutches burned 0/7 19 m
+ 978      prompt: F Talk to Sim Luddock
+ 978      news: Highfold Level 8 || A Square Fire Complete. +545 experience, 1s 66c
+ 992 # 057-08.25-fight-spinner.jpg L9 100% at -214,25.6,-272 highfold near 11 | fighting Webwood Spinner 233/482, my life 100%
+ 992      quests: Before They Hatch Clutches burned 1/7 6 m
+ 992      news: Highfold Level 8 || Before They Hatch Clutches burned 1/7 || Out of range
+ 992      ON TOP OF EACH OTHER: chat "Brother Cassian: Stand wit" x err "Out of range"; toast "Before They Hatch Clutches" x err "Out of range"
+1032 # 058-08.56-on-the-way.jpg L9 100% at -184,25.5,-251 highfold near 16 | at work on Spider Eggs
+1032      quests: Before They Hatch Clutches burned 5/7 19 m
+1032      news: Highfold Level 8 || Before They Hatch Clutches burned 5/7
+1040      in the way: -168.9,-244.0 towards -165,-251
+1071 # 059-09.26-on-the-way.jpg L9 100% at -166,26.7,-228 highfold near 13 | to Sim Luddock
+1071      quests: Before They Hatch Return to Sim Luddock 45 m
+1071      news: Highfold Level 8 || Before They Hatch Done. Return to Sim Luddock
+1087 # 060-09.33-talk.jpg L9 100% at -207,25.4,-246 highfold near 13 | to Sim Luddock
+1087      quests: Before They Hatch Return to Sim Luddock You are here
+1087      news: Highfold Level 8
+1087      window: Sim Luddock Third Levy, Formerly Before They Hatch Seven smokes. I heard them, too. I slept right in the middle of that. Reward +780 experience 2 38 Choose one 1 2 3 2 2 On you Ringed Warboots of the Kiln −1 Power, −2 Armor, +5 Health Hand it inEnter
+1091 # 061-09.34-talk.jpg L9 100% at -207,25.4,-246 highfold near 14 | to Sim Luddock
+1091      quests: Before They Hatch Return to Sim Luddock You are here
+1091      news: Highfold Level 8
+1091      window: Sim Luddock Third Levy, Formerly Four-One-One I never did any harm. That's not true. When they empty a house, somebody's got to hold the lamp. I know where the wagons go. Luddock brought to Northwatch Northwatch Camp, safe ground Reward +1090 experience 3 33 One of these, when it is done AcceptEnter
+1096 # 062-09.34-loot.jpg L9 100% at -207,25.4,-246 highfold near 13 | to Sim Luddock
+1096      quests: Four-One-One Luddock brought to Northwatch Right here
+1096      prompt: F Talk to Sim Luddock
+1096      news: Highfold Level 8 || Before They Hatch Complete. +780 experience, 2s 38c, 2 × Swift Draught, 2 × Healing Draught
+1096      window: Reward Ringed Warboots of the Kiln −1 Power, −2 Armor, +5 Health Wear
+1102 # 063-09.34-new-work.jpg L9 100% at -207,25.4,-246 highfold near 14 | to Four-One-One
+1102      quests: Four-One-One Luddock brought to Northwatch Right here
+1102      prompt: F Talk to Sim Luddock
+1102      news: Highfold Level 8
+1134 # 064-09.56-on-the-way.jpg L9 100% at -208,25.4,-246 highfold near 14 | there, and nothing to be seen
+1134      quests: Four-One-One Luddock brought to Northwatch Right here
+1134      prompt: F Talk to Sim Luddock
+1134      news: Highfold Level 8
+1174 # 065-10.26-on-the-way.jpg L9 100% at -209,25.4,-246 highfold near 13 | there, and nothing to be seen
+1174      quests: Four-One-One Luddock brought to Northwatch Right here
+1174      prompt: F Talk to Sim Luddock
+1174      news: Highfold Level 8
+1214 # 066-10.56-on-the-way.jpg L9 100% at -209,25.4,-247 highfold near 14 | there, and nothing to be seen
+1214      quests: Four-One-One Luddock brought to Northwatch Right here
+1214      prompt: F Talk to Sim Luddock
+1214      news: Highfold Level 8
+1252 # 067-11.26-on-the-way.jpg L9 100% at -210,25.4,-246 highfold near 13 | to Four-One-One
+1252      quests: Four-One-One Luddock brought to Northwatch Right here
+1252      prompt: F Talk to Sim Luddock
+1252      news: Highfold Level 8
+1290 # 068-11.56-on-the-way.jpg L9 100% at -210,25.4,-247 highfold near 16 | to Four-One-One
+1290      quests: Four-One-One Luddock brought to Northwatch Right here
+1290      prompt: F Talk to Sim Luddock
+1290      news: Highfold Level 8
+1290 the end {"played":716366.6666666365,"deaths":0,"level":9,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:spinners","tale:birds","tale:north","tale:sashes","tale:moonpetal","tale:silkmother","tale:tallowick","tale:wicks","tale:crossed_out","tale:roll","tale:code","tale:short","tale:signal","tale:signal#out","tale:grole","tale:barrows","tale:orders","tale:orders#bag","tale:rusk","tale:deserter","tale:eggs"],"log":["tale:levy active 0"]}
