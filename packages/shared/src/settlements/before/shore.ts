@@ -1,3 +1,4 @@
+import { atan2, cos, hypot, sin } from '../../exact.ts';
 import { contHeight, waterAt } from '../../continent/index.ts';
 import { Wet, corner, isDry, overlaps, type Ground, type Pt, type Rect } from './ground.ts';
 import type { Net } from './streets.ts';
@@ -27,7 +28,7 @@ export function shoreNear(g: Ground, centre: Pt): (Shore & { edge: Pt }) | null 
   for (let r = 4; r < n - 4; r++) for (let c = 4; c < n - 4; c++) {
     const i = r * n + c;
     if (g.wet[i] || g.taken[i] || g.grade[i]! > 0.45) continue;
-    const away = Math.hypot(g.x(i) - centre.x, g.z(i) - centre.z);
+    const away = hypot(g.x(i) - centre.x, g.z(i) - centre.z);
     if (away > 170 || away < 22 || away >= bestScore) continue;
     if (g.wet[i + 1] !== Wet.Dry || g.wet[i - 1] !== Wet.Dry || g.wet[i + n] !== Wet.Dry || g.wet[i - n] !== Wet.Dry) {
       // Deep enough for a keel within a jetty's length.
@@ -42,8 +43,8 @@ export function shoreNear(g: Ground, centre: Pt): (Shore & { edge: Pt }) | null 
   if (best < 0) return null;
   // Towards the water: away from the dry cells round about.
   let ox = 0, oz = 0;
-  for (let dr = -6; dr <= 6; dr++) for (let dc = -6; dc <= 6; dc++) { const k = best + dr * n + dc; if (g.wet[k]) { const d = Math.hypot(dr, dc) || 1; ox += dc / d; oz += dr / d; } }
-  const len = Math.hypot(ox, oz);
+  for (let dr = -6; dr <= 6; dr++) for (let dc = -6; dc <= 6; dc++) { const k = best + dr * n + dc; if (g.wet[k]) { const d = hypot(dr, dc) || 1; ox += dc / d; oz += dr / d; } }
+  const len = hypot(ox, oz);
   if (len < 1) return null;
   ox /= len; oz /= len;
   const base = { x: g.x(best), z: g.z(best) }, edge = waterline(base, ox, oz);
@@ -58,7 +59,7 @@ export function shoreNear(g: Ground, centre: Pt): (Shore & { edge: Pt }) | null 
     const p = line[Math.round((line.length - 1) * at)]!;
     let reach = 0;
     for (let d = 4; d <= long; d += 2) { const w = waterAt(p.x + ox * d, p.z + oz * d); if (!w) break; reach = d; }
-    if (reach > 7) shore.jetties.push({ x: p.x, z: p.z, yaw: Math.atan2(ox, oz), long: reach, from });
+    if (reach > 7) shore.jetties.push({ x: p.x, z: p.z, yaw: atan2(ox, oz), long: reach, from });
   }
   return shore;
 }
@@ -83,10 +84,10 @@ export function patches(g: Ground, centre: Pt, seedAt: (i: number) => number, bu
   const out: Patch[] = [];
   let k = 0;
   for (let ring = 1; ring < 13; ring++) for (let i = 0; i < ring * 6; i++, k++) {
-    const s = seedAt(k), a = (i / (ring * 6)) * Math.PI * 2 + s * 0.8, d = ring * 19 + ((s * 7.3) % 1) * 9, x = centre.x + Math.sin(a) * d, z = centre.z + Math.cos(a) * d, j = g.index(x, z);
+    const s = seedAt(k), a = (i / (ring * 6)) * Math.PI * 2 + s * 0.8, d = ring * 19 + ((s * 7.3) % 1) * 9, x = centre.x + sin(a) * d, z = centre.z + cos(a) * d, j = g.index(x, z);
     if (d > 226 || g.grade[j]! > 0.24) continue;
     // Furrows run along the slope, not down it.
-    const gx = contHeight(x + 3, z) - contHeight(x - 3, z), gz = contHeight(x, z + 3) - contHeight(x, z - 3), yaw = Math.hypot(gx, gz) > 0.3 ? Math.atan2(gx, gz) : s * 6.28;
+    const gx = contHeight(x + 3, z) - contHeight(x - 3, z), gz = contHeight(x, z + 3) - contHeight(x, z - 3), yaw = hypot(gx, gz) > 0.3 ? atan2(gx, gz) : s * 6.28;
     const r = { x, z, hx: 7.6, hz: 5 + ((s * 3.7) % 1) * 3, yaw };
     let free = true;
     for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) { const p = corner(r, u, v), q = g.index(p.x, p.z); if (g.wet[q] || g.taken[q] || g.road[q]! < 2.5 || Math.abs(p.x - g.cx) > 240 || Math.abs(p.z - g.cz) > 240) free = false; }
