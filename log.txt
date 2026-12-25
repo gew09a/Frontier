@@ -1,14 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (4 tests) 49275ms
-   ✓ settlements on the real land (4)
-     ✓ there are some forty places the land suggests, and every one has room for a town 18684ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 29424ms
-     ✓ is the same every time, on both sides 346ms
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 51612ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 47173ms
+     ✓ remembers who was killed, also while nobody is there 365ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3460ms
 
  Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  15:25:00
-   Duration  52.98s (tests 93%, transform 6%, import 1%)
+      Tests  12 passed (12)
+   Start at  15:25:03
+   Duration  55.03s (tests 94%, transform 5%, import 1%)
 
