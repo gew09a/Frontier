@@ -12,7 +12,7 @@ import { heightFor } from './planting.ts';
  */
 const LEVEL = 312, STEP = 40;
 /** How high the heaps stand over the troughs, metres, and how far the clouds reach beyond the country they belong to. */
-const SWELL = 46, BEYOND = 900;
+const SWELL = 46, BEYOND = 900, /** From so far outside of it the clouds are drawn with a quarter of the corners. */ PLAIN_M = 2200;
 
 const NOISE = /* glsl */`
 uniform float uTime;
@@ -94,7 +94,7 @@ export function createCloudSea(land: Pick<Land, 'height' | 'region' | 'sampleGri
   let i0 = N, i1 = 0, j0 = N, j1 = 0; const m = Math.ceil(BEYOND / STEP);
   for (let q = 0; q < inside.length; q += 2) { i0 = Math.min(i0, inside[q]! - m); i1 = Math.max(i1, inside[q]! + m); j0 = Math.min(j0, inside[q + 1]! - m); j1 = Math.max(j1, inside[q + 1]! + m); }
   i0 = Math.max(0, i0); j0 = Math.max(0, j0); i1 = Math.min(N - 1, i1); j1 = Math.min(N - 1, j1);
-  const w = i1 - i0 + 1, h = j1 - j0 + 1, far = new Float32Array(w * h).fill(1e6), pos = new Float32Array(w * h * 3), room = new Float32Array(w * h * 2), idx: number[] = [];
+  const w = i1 - i0 + 1, h = j1 - j0 + 1, far = new Float32Array(w * h).fill(1e6), pos = new Float32Array(w * h * 3), room = new Float32Array(w * h * 2), idx: number[] = [], plain: number[] = [];
   for (let q = 0; q < inside.length; q += 2) far[(inside[q + 1]! - j0) * w + inside[q]! - i0] = 0;
   const relax = (q: number, a: number, d: number): void => { if (far[a]! + d < far[q]!) far[q] = far[a]! + d; };
   for (let j = 1; j < h; j++) for (let i = 1; i < w - 1; i++) { const q = j * w + i; relax(q, q - 1, 1); relax(q, q - w, 1); relax(q, q - w - 1, 1.41); relax(q, q - w + 1, 1.41); }
@@ -103,9 +103,12 @@ export function createCloudSea(land: Pick<Land, 'height' | 'region' | 'sampleGri
     const q = j * w + i, x = -5120 + (i0 + i) * STEP, z = -5120 + (j0 + j) * STEP;
     pos.set([x, 0, z], q * 3); room[q * 2] = 1 - smoothstep(100, BEYOND, far[q]! * STEP); room[q * 2 + 1] = LEVEL - heightFor(land, x, z);
     if (i > 0 && j > 0 && Math.max(room[q * 2]!, room[(q - 1) * 2]!, room[(q - w) * 2]!, room[(q - w - 1) * 2]!) > 0.05) idx.push(q - w - 1, q, q - w, q - w - 1, q - 1, q);
+    // From another country one heap is as large as a thumbnail: every second corner will do.
+    if (i > 1 && j > 1 && !(i & 1) && !(j & 1) && Math.max(room[q * 2]!, room[(q - 2) * 2]!, room[(q - w * 2) * 2]!, room[(q - w * 2 - 2) * 2]!) > 0.05) plain.push(q - w * 2 - 2, q, q - w * 2, q - w * 2 - 2, q - 2, q);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aRoom', new THREE.BufferAttribute(room, 2)); g.setIndex(idx); g.computeBoundingSphere();
+  const far_ = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) far_.setAttribute(k, a); far_.setIndex(plain); far_.boundingSphere = g.boundingSphere; const box = new THREE.Box2(new THREE.Vector2(-5120 + i0 * STEP + BEYOND, -5120 + j0 * STEP + BEYOND), new THREE.Vector2(-5120 + i1 * STEP - BEYOND, -5120 + j1 * STEP - BEYOND)), at = new THREE.Vector2();
   const shared = { uTime: worldUniforms.uTime, uHaze: worldUniforms.uHaze, uHazeSun: worldUniforms.uHazeSun, uHazeDir: worldUniforms.uHazeDir, uSunDir: lightUniforms.uSunDir, uSunCol: lightUniforms.uSunCol, uLight: { value: new THREE.Color() }, uShade: { value: new THREE.Color() }, uFog: { value: new THREE.Color() } };
   const sheets = [0, 1].map((veil) => {
     const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ name: 'continent-cloudsea', vertexShader: VERT, fragmentShader: FRAG, defines: veil ? { VEIL: 1 } : {}, transparent: true, depthWrite: !veil, side: THREE.DoubleSide, uniforms: shared }));
@@ -119,12 +122,13 @@ export function createCloudSea(land: Pick<Land, 'height' | 'region' | 'sampleGri
     over(x, z) { const ci = Math.round((x + 5120) / STEP) - i0, cj = Math.round((z + 5120) / STEP) - j0; return ci < 0 || cj < 0 || ci >= w || cj >= h ? 0 : smoothstep(0.02, 0.2, room[(cj * w + ci) * 2]!); },
     update(eye, lit, shade, fog) {
       shared.uLight.value.copy(lit); shared.uShade.value.copy(shade); shared.uFog.value.copy(fog).convertLinearToSRGB();
+      { const shown = box.distanceToPoint(at.set(eye.x, eye.z)) > PLAIN_M ? far_ : g; if (sheets[0]!.geometry !== shown) for (const s of sheets) s.geometry = shown; }
       // The far one first, seen from whichever side one is on.
       const up = eye.y > LEVEL + 20;
       if (up !== above) { above = up; sheets.forEach((s, i) => { s.renderOrder = up ? 3 + i * 0.1 : 3.5 - i * 0.1; }); }
       const ci = Math.round((eye.x + 5120) / STEP) - i0, cj = Math.round((eye.z + 5120) / STEP) - j0, q = cj * w + ci;
       within = ci < 0 || cj < 0 || ci >= w || cj >= h ? 0 : smoothstep(0.3, 0.8, room[q * 2]!) * smoothstep(4, 40, room[q * 2 + 1]!) * (1 - smoothstep(14, 40, Math.abs(eye.y - LEVEL)));
     },
-    dispose() { object.removeFromParent(); g.dispose(); for (const s of sheets) (s.material as THREE.Material).dispose(); },
+    dispose() { object.removeFromParent(); g.dispose(); far_.dispose(); for (const s of sheets) (s.material as THREE.Material).dispose(); },
   };
 }

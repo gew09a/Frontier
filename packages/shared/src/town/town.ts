@@ -11,6 +11,7 @@ import { hypot, Grid, Line, clash, deepIn, cornersOf, evenly, far, from, mix, of
 import { placesOf, setPlaces, type Places } from './growing.ts';
 import { ASIDE, gateAt, signsOf } from './landmarks.ts';
 import { REACH, halfAt, layWays, rooted, type Net, type Ways } from './streets.ts';
+import { outward } from './outward.ts';
 import { plant } from './trees.ts';
 import type { Door, Market, Placed, Plot, Steps, Street, Strip, Town, TownInput, TownLand } from './types.ts';
 
@@ -79,6 +80,8 @@ export function* townSteps(asked: TownInput, given: TownLand, look: { culture: C
   if (o.stage >= 3) landing(g, wanted, here, market ?? o, missing, luck('landing'));
   const strips = yield* furlongs(g, o, net.streets, plots, rim, luck('furlongs'));
   for (const [i, k] of wanted.filter((q) => q === 'field').entries()) { const q = strips[(i * 5 + 2) % Math.max(1, strips.length)]; if (q) g.door(k, { ...q.points[0]!, yaw: 0 }); else missing.push(k); }
+  // A town of the realm gets the ways to its gates from the country (realm/approach.ts). Where people found one there is nobody else to tread them.
+  if (base.places) for (const q of gates) { const s = here.filter((v) => v.kind === 'main').map((v) => ({ v, n: v.line.near(q) })).sort((a, b) => a.n.d - b.n.d)[0]; if (!s || s.n.d > 4) continue; const l = s.v.line, off = (d: number): number => far(l.on(Math.max(0, Math.min(l.length, s.n.s + d))), mid); for (const p of outward(land, l, s.n.s, off(8) > off(-8) ? 1 : -1, strips, (c) => (far(c, q) > 5 && !!rim && within(rim, c.x, c.z)) || plots.some((k) => Math.abs(k.x - c.x) < 40 && Math.abs(k.z - c.z) < 40 && toRim(k.quad, c) < 1))) { g.paths.push(p); for (const c of p.points) g.keep(c.x, c.z, p.half + 0.8); } yield; }
   yield* fill(g, o, net, plots, rim, market, luck('green'));
   yield; yield* tidy(g); yield;
   const shown: Street[] = []; for (const s of here) { shown.push(...trimmed(s, here, plots, rim, o)); yield; }

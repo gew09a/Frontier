@@ -212,6 +212,8 @@ function settle(book: RegionContent): RegionPlan {
     for (const q of evenly(best.lane, 3)) { worn.push({ x: q.x, z: q.z, r: 2.1 }); taken.push({ x: q.x, z: q.z, r: 3 }); clearings.push({ x: q.x, z: q.z, r: 3 }); }
     return [best.lane];
   });
+  // A lane of a town that comes to a brook too deep for a cart goes on over boards.
+  for (const { hub } of places.values()) if (hub?.town) for (const s of townOf(hub)!.streets) spans.push(...bridged(evenly(s.line.points, 2))?.spans ?? []);
   // Whoever lives where no road comes by has trodden one, and needs nobody to write that down for him. Only who is somewhere else next week leaves none.
   const lonely = [...places].flatMap(([id, p]) => { const h = p.hub, name = id.slice(region.length + 1); if (!h || draft.hubs[name]!.roving) return []; const gates = h.gates.length ? h.gates.map((g) => ({ x: g.x + sin(g.yaw) * 3, z: g.z + cos(g.yaw) * 3 })) : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: h.square.x + sin(i * 0.785) * (h.r + 2), z: h.square.z + cos(i * 0.785) * (h.r + 2) })); return [h.square, ...gates].some((g) => contRoadDistance(g.x, g.z) < NEAR_ROAD_M || (lanes.length > 0 && toLines(lanes, g.x, g.z, NEAR_ROAD_M + 1) < NEAR_ROAD_M)) ? [] : [{ name, gates }]; });
   const climbs: Spot[][] = [];
