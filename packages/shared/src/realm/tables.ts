@@ -103,6 +103,12 @@ export function placeAt(zone: ZoneId, x: number, z: number): PlaceId | null {
   const region = zone === 'continent' ? regionAt(x, z) : null, plan = region ? planOf(region) : null;
   return plan ? placeIn(plan, x, z)?.row.id ?? null : null;
 }
+/** What people are sent to around here: the levels of the nearest place that has any. */
+export function levelsNear(x: number, z: number): readonly [number, number] | null {
+  const region = regionAt(x, z), plan = region ? planOf(region) : null; let best: readonly [number, number] | null = null, least = Infinity;
+  for (const p of plan?.places.values() ?? []) { if (!p.row.levels) continue; const d = Math.hypot(p.outline.x - x, p.outline.z - z) - p.outline.r; if (d < least) { least = d; best = p.row.levels; } }
+  return best;
+}
 /** 0 in the middle of a place, 1 at its edge. */
 export function placeReach(id: PlaceId, x: number, z: number): number {
   const p = placeOfRegion(id);
