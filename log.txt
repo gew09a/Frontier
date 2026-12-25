@@ -1,3 +1,15 @@
-warrior: level 20 after 30 min, 1 deaths, 42 kills, 4 quests, 30193 coins; xp discovery 2025, quest 16690, kill 13357
-warrior: level 20 after 30 min, 1 deaths, 45 kills, 5 quests, 32227 coins; xp discovery 2635, quest 19840, kill 15178, objective 760
-warrior: level 20 after 30 min, 1 deaths, 41 kills, 4 quests, 30528 coins; xp discovery 2025, quest 16690, kill 13630
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 5451ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 629ms
+     ✓ mage against one of its own level: wins, and notices 350ms
+     ✓ ranger against one of its own level: wins, and notices 333ms
+     ✓ the first enemy forgives everything, an elite does not 1291ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  19:17:37
+   Duration  10.37s (tests 53%, transform 39%, import 8%)
+
