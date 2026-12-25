@@ -311,7 +311,19 @@ export function valeSpawns(): readonly ValeSpawn[] {
   offTheRoads(out);
   ownGround(out);
   goats(out);
+  callersBehind(out);
   return spawns = out;
+}
+/**
+ * On the far shore everybody has to pass along the water. Whoever throws from twelve metres away stands back at the cliff there, and
+ * not beside another one: somebody with a sword went after the first and stood between the second and the third. The places stay, only
+ * who has which one changes.
+ */
+const CALLERS_APART_M = 20;
+function callersBehind(out: ValeSpawn[]): void {
+  const all = out.filter((o) => o.area === 'farshore' && (o.enemy === 'bogling' || o.enemy === 'bogling_caller')), back: ValeSpawn[] = [], n = all.filter((o) => o.enemy === 'bogling_caller').length;
+  for (const o of [...all].sort((a, b) => lakeAt(b.x, b.z) - lakeAt(a.x, a.z))) if (back.length < n && back.every((q) => hypot(q.x - o.x, q.z - o.z) > CALLERS_APART_M)) back.push(o);
+  if (back.length === n) for (const o of all) o.enemy = back.includes(o) ? 'bogling_caller' : 'bogling';
 }
 /** Until the orchard one has fought nothing but boars. Every third one there is a goat; without dice, so that nobody else stands anywhere else because of it. */
 function goats(out: ValeSpawn[]): void {
