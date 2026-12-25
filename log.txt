@@ -1,5 +1,12 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":16.0849999999999
-{"kind":"pack","name":"wheel_guard","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":21.37,"low":0.
-{"kind":"pack","name":"rest_walk","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":16.7599999999999
-{"kind":"pack","name":"rest_west","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":14.645,"low":0.6
-{"kind":"pack","name":"rest_guard","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":23.385,"low":0.
+streetA-0 {"calls":98,"triangles":2226585,"programs":47,"geometries":71,"createMs":5842,"updateMs":0.28}
+streetA-s {"calls":83,"triangles":1775314,"createMs":5842,"updateMs":0.492}
+streetA-g {"calls":84,"triangles":1798967,"createMs":5842,"updateMs":0.312}
+streetA-p {"calls":84,"triangles":1795737,"createMs":5842,"updateMs":0.292}
+streetB-0 {"calls":86,"triangles":1678106,"createMs":5842,"updateMs":0.293}
+streetB-s {"calls":86,"triangles":1678048,"createMs":5842,"updateMs":0.293}
+streetB-g {"calls":86,"triangles":1700743,"createMs":5842,"updateMs":0.287}
+streetB-p {"calls":88,"triangles":1703889,"createMs":5842,"updateMs":0.278}
+farmE-0 {"calls":62,"triangles":1368425,"createMs":5842,"updateMs":0.188}
+farmE-s {"calls":62,"triangles":1368103,"createMs":5842,"updateMs":0.18}
+farmE-g {"calls":62,"triangles":1368027,"createMs":5842,"updateMs":0.187}
+farmE-p {"calls":62,"triangles":1367195,"createMs":5842,"updateMs":0.178}
