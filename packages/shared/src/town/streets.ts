@@ -1,5 +1,5 @@
 import type { Rng } from '../rng.ts';
-import { Grid, Line, evenly, far, mix, offPiece, rounded, seenFrom, toRim, turnOf, type Pt } from './shape.ts';
+import { hypot, Grid, Line, evenly, far, mix, offPiece, rounded, seenFrom, toRim, turnOf, type Pt } from './shape.ts';
 import type { Market, Steps, Street, StreetKind, TownInput, TownLand, TownStage } from './types.ts';
 
 /**
@@ -23,12 +23,27 @@ const MARKET: readonly (readonly [number, number])[] = [[0, 0], [14, 12], [16, 1
 const STEP = 2;
 
 interface Piece { a: Pt; b: Pt; street: Street; half: number }
+/** The coarse grid of `Net`, and squares that divide it, or one of them would lie in two of its cells. */
+const COARSE = 10, FINE = 2.5;
+let SCRATCH = new Float64Array(256);
+/** Of these pieces those that somebody within `R` metres of a spot can have nearest to him. More than nine is far enough for everybody. */
+function sifted(l: Float64Array, x: number, z: number, R: number): Float64Array {
+  const n = l.length / 6, off = SCRATCH.length < n ? (SCRATCH = new Float64Array(n * 2)) : SCRATCH; let least = 9, many = 0, at = 0;
+  for (let q = 0; q < n; q++) {
+    const o = q * 6, px = x - l[o]!, pz = z - l[o + 1]!, dx = l[o + 2]!, dz = l[o + 3]!, ll = l[o + 4]!; let t = ll > 0 ? (px * dx + pz * dz) / ll : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const ex = px - dx * t, ez = pz - dz * t, e = Math.sqrt(ex * ex + ez * ez) - l[o + 5]!; off[q] = e; if (e + R < least) least = e + R;
+  }
+  for (let q = 0; q < n; q++) if (off[q]! - R <= least + 1e-6) many++;
+  if (many === n) return l; const out = new Float64Array(many * 6);
+  for (let q = 0; q < n; q++) if (off[q]! - R <= least + 1e-6) for (let c = 0; c < 6; c++) out[at++] = l[q * 6 + c]!;
+  return out;
+}
 /** All the streets there are so far, and how far it is to them. */
 export class Net {
   readonly streets: Street[] = [];
-  private readonly grid = new Grid<Piece>(10);
+  private readonly grid = new Grid<Piece>(COARSE);
   /** The land's own roads, a cart wide: mostly a street lies on them, and where none does nobody builds there either. */
-  private readonly roads = new Grid<readonly [Pt, Pt]>(10);
+  private readonly roads = new Grid<readonly [Pt, Pt]>(COARSE);
   readonly land: TownLand; readonly most: TownStage;
   constructor(land: TownLand, most: TownStage, mid: Pt) {
     this.land = land; this.most = most;
@@ -36,12 +51,37 @@ export class Net {
   }
   add(kind: StreetKind, points: readonly Pt[], from: TownStage, out: [boolean, boolean] = [false, false]): Street {
     const [half, more] = WIDTH(kind, this.most), s: Street = { id: this.streets.length, kind, line: new Line(points), half, more, from, out };
-    this.streets.push(s); const p = s.line.points, r = half + more + 9;
+    this.streets.push(s); this.close.clear(); this.rough.clear(); const p = s.line.points, r = half + more + 9;
     for (let i = 1; i < p.length; i++) { const a = p[i - 1]!, b = p[i]!; this.grid.add({ a, b, street: s, half: halfAt(s, (s.line.at[i - 1]! + s.line.at[i]!) / 2) }, Math.min(a.x, b.x) - r, Math.min(a.z, b.z) - r, Math.max(a.x, b.x) + r, Math.max(a.z, b.z) + r); }
     return s;
   }
+  /**
+   * Squares, and in each only what can be the nearest somewhere in it: everything else has been compared once and for all. First of ten metres, out of
+   * those of two and a half. Six numbers a piece: where it begins, how it runs, the square of its length, and half its width.
+   */
+  private readonly rough = new Map<number, Float64Array>(); private readonly close = new Map<number, Float64Array>();
+  private around(i: number, k: number): Float64Array {
+    const l = this.grid.at((i + 0.5) * COARSE, (k + 0.5) * COARSE), m = this.roads.at((i + 0.5) * COARSE, (k + 0.5) * COARSE), all = new Float64Array((l.length + m.length) * 6); let at = 0;
+    const put = (a: Pt, b: Pt, half: number): void => { const dx = b.x - a.x, dz = b.z - a.z; all[at++] = a.x; all[at++] = a.z; all[at++] = dx; all[at++] = dz; all[at++] = dx * dx + dz * dz; all[at++] = half; };
+    for (let q = 0; q < l.length; q++) put(l[q]!.a, l[q]!.b, l[q]!.half);
+    for (let q = 0; q < m.length; q++) put(m[q]![0], m[q]![1], 1);
+    const out = sifted(all, (i + 0.5) * COARSE, (k + 0.5) * COARSE, COARSE * 0.7072); this.rough.set((i + 32768) * 65536 + k + 32768, out); return out;
+  }
+  private nearby(i: number, k: number): Float64Array {
+    const ci = Math.floor(i / 4), ck = Math.floor(k / 4), out = sifted(this.rough.get((ci + 32768) * 65536 + ck + 32768) ?? this.around(ci, ck), (i + 0.5) * FINE, (k + 0.5) * FINE, FINE * 0.7072);
+    this.close.set((i + 32768) * 65536 + k + 32768, out); return out;
+  }
   /** Metres to where the nearest street ends: negative on it. More than nine is far enough. */
-  edge(p: Pt, but?: Street): number { let d = 9; const l = this.grid.at(p.x, p.z); for (let i = 0; i < l.length; i++) { const q = l[i]!; if (q.street === but) continue; const e = offPiece(p.x, p.z, q.a, q.b) - q.half; if (e < d) d = e; } if (!but) for (const [a, b] of this.roads.at(p.x, p.z)) { const e = offPiece(p.x, p.z, a, b) - 1; if (e < d) d = e; } return d; }
+  edge(p: Pt, but?: Street): number {
+    const { x, z } = p; let d = 9;
+    if (but) { const l = this.grid.at(x, z); for (let i = 0; i < l.length; i++) { const q = l[i]!; if (q.street === but) continue; const e = offPiece(x, z, q.a, q.b) - q.half; if (e < d) d = e; } return d; }
+    const i = Math.floor(x / FINE), k = Math.floor(z / FINE), l = this.close.get((i + 32768) * 65536 + k + 32768) ?? this.nearby(i, k);
+    for (let n = 0; n < l.length; n += 6) {
+      const px = x - l[n]!, pz = z - l[n + 1]!, dx = l[n + 2]!, dz = l[n + 3]!, ll = l[n + 4]!; let t = ll > 0 ? (px * dx + pz * dz) / ll : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ex = px - dx * t, ez = pz - dz * t, e = Math.sqrt(ex * ex + ez * ez) - l[n + 5]!; if (e < d) d = e;
+    }
+    return d;
+  }
 }
 
 export interface Ways { net: Net; market: Market | null; /** The two or three that everybody comes in on. */ mains: readonly Street[] }
@@ -50,7 +90,7 @@ export interface Ways { net: Net; market: Market | null; /** The two or three th
 const soaked = (land: TownLand, p: Pt, r: number): boolean => land.wet(p.x, p.z) || (r > 0 && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => land.wet(p.x + Math.sin(i * 0.785) * r, p.z + Math.cos(i * 0.785) * r)));
 /** Where the ways meet: not on the bank, but as far from it as boats, nets and baskets need. */
 function dryFoot(o: Pt, land: TownLand): Pt {
-  let p: Pt = { x: o.x, z: o.z }; for (let k = 0; k < 10; k++) { let dx = 0, dz = 0; for (let i = 0; i < 16; i++) for (const r of [2, 5, 8, 11]) { const a = i * 0.3927, x = Math.sin(a), z = Math.cos(a); if (land.wet(p.x + x * r, p.z + z * r)) { dx -= x * (13 - r); dz -= z * (13 - r); break; } } const l = Math.hypot(dx, dz); if (l < 1) break; p = { x: p.x + (dx / l) * 1.8, z: p.z + (dz / l) * 1.8 }; }
+  let p: Pt = { x: o.x, z: o.z }; for (let k = 0; k < 10; k++) { let dx = 0, dz = 0; for (let i = 0; i < 16; i++) for (const r of [2, 5, 8, 11]) { const a = i * 0.3927, x = Math.sin(a), z = Math.cos(a); if (land.wet(p.x + x * r, p.z + z * r)) { dx -= x * (13 - r); dz -= z * (13 - r); break; } } const l = hypot(dx, dz); if (l < 1) break; p = { x: p.x + (dx / l) * 1.8, z: p.z + (dz / l) * 1.8 }; }
   return p;
 }
 

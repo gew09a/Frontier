@@ -132,6 +132,12 @@ export function createLocator(book: RegionContent, complain: (text: string) => v
   return { site: (name) => (!itself(name) && (draft.hubs[name] || draft.areas[name]) ? undefined : siteNamed(id, name)), find };
 }
 
+/** It is somebody's now, and no building of this place any more. Whatever counts the buildings counts one less from there on. */
+function goes(hub: HubPlan, s: Structure): void {
+  const at = hub.structures.indexOf(s); if (at < 0) return; const moved = (i: number): number => (i > at ? i - 1 : i);
+  hub.structures.splice(at, 1); if (hub.open) hub.open = hub.open.filter((i) => i !== at).map(moved); if (hub.sills) hub.sills = hub.sills.map(([i, up]) => [moved(i), up] as const);
+}
+
 /** Outside its last hedge a village is open country: whoever comes from the next one walks up to the first house. */
 function throughOf(hub: HubPlan): (x: number, z: number) => boolean { const t = townOf(hub)!; return (x, z) => !t.plots.some((p) => toRim(p.quad, { x, z }) < 2.5) && !t.strips.some((q) => q.points.some((p) => Math.hypot(p.x - x, p.z - z) < q.half + 2)) && (!t.input.wall || t.gates.some((g) => { const [u, v] = seenFrom(g, { x, z }); return v > 2.5 && v < 60 && Math.abs(u) < v * 1.2 + 3; })); }
 
@@ -251,7 +257,7 @@ function settle(book: RegionContent): RegionPlan {
       // A board where work is posted is the board that stands there, not a second one beside it.
       if (d.board && door) {
         const near = structures.findIndex((s) => s.kind === 'notice_board' && Math.hypot(s.x - door.x, s.z - door.z) < 4);
-        if (near >= 0) { const [s] = structures.splice(near, 1); at = { x: s!.x, z: s!.z, yaw: s!.yaw }; }
+        if (near >= 0) { const [s] = structures.splice(near, 1); at = { x: s!.x, z: s!.z, yaw: s!.yaw }; goes(hub, s!); }
       }
       if (door && !at) for (const off of [1.7, -1.7, 3.6, -3.6, 0, 5.2, -5.2]) { for (const out of [0, 1.2, 2.4]) { const x = door.x + Math.cos(door.yaw) * off + Math.sin(door.yaw) * out, z = door.z - Math.sin(door.yaw) * off + Math.cos(door.yaw) * out; if (free(x, z)) { at = { x, z, yaw: door.yaw + (rng() - 0.5) * 0.5 }; break; } } if (at) break; }
       const gate = hub.gates[n % Math.max(1, hub.gates.length)], about: Spot = d.by === 'gate' && gate ? { x: gate.x - Math.sin(gate.yaw) * 7, z: gate.z - Math.cos(gate.yaw) * 7 } : door ?? hub.square;
