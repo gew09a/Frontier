@@ -1,0 +1,348 @@
+0:00  L11  event   The Fourth One
+0:00  L11  level   level 11
+0:00  L11  place   Third Milestone
+0:00  L11  place   Wethercross
+0:00  L11  level   level 2
+0:00  L11  person  Ilse Garrod
+0:06  L11  foe     Hedge Boar
+0:09  L11  foe     Tollman
+0:09  L11  foe     Toll Archer
+0:36  L11  place   The Long Hedges
+1:54  L11  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+1:56  L11          -> a golden mark: Ilse Garrod (13 m)
+2:08  L11  quest   The Fourth One Was Stolen
+        offered at level 11, meant for 8
+2:09  L11          -> to Maud Tansley with The Fourth One Was Stolen (553 m)
+3:27  L11  person  Perkin
+3:28  L11  event   One Short
+3:28  L11  foe     Ash Levy
+3:28  L11  foe     Ash Hound
+3:50  L11  person  Osric Penn
+3:56  L11  person  Imogen Vetch
+3:57  L11  person  Brandt Holloway
+3:59  L11  event   One Short: They have their number again. One boot is still lying in the road. (bad)
+4:00  L11  person  Perpetua Gaunt
+4:01  L11  person  Tam Fletcher
+4:02  L11  person  Dorrie Whitlock
+4:03  L11  person  Market Board
+4:03  L11  person  Maud Tansley
+4:04  L11  person  Lettie Tansley
+4:15  L11  done    The Fourth One Was Stolen
+4:24  L11  quest   Write Down What Floats
+        offered at level 11, meant for 9
+4:32  L11  quest   Up to High Fold
+        offered at level 11, meant for 8
+4:34  L11          -> a golden mark: Abel Crouch (42 m)
+4:40  L11  person  Abel Crouch
+4:52  L11  quest   Digging the Wrong Way
+        offered at level 11, meant for 11
+4:54  L11          -> a golden mark: Osric Penn (183 m)
+5:25  L11  quest   The Keeper of Tolls
+        offered at level 11, meant for 10
+5:34  L11  quest   Once a Month, on Foot
+        offered at level 11, meant for 11
+5:36  L11          -> The Keeper of Tolls: Mag Harrow stopped (328 m)
+6:12  L11  event   She Followed Him Home
+6:27  L11  event   She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good)
+6:28  L11  foe     Mag Harrow
+6:29  L11  foe     Fire-Pot Boy
+6:29  L11  foe     Sapper
+7:02  L11  gear    Fustian Handwraps of Hail (uncommon hands 12)
+7:20  L11          -> to Osric Penn with The Keeper of Tolls (235 m)
+8:21  L12  level   level 12
+8:22  L12  done    The Keeper of Tolls
+8:22  L12  gear    Courier's Staff (rare twohand 11)
+8:24  L12  gear    Courier's Staff (rare twohand 11)
+8:33  L12  quest   It Fits
+        offered at level 12, meant for 13
+8:35  L12          -> a lesson (25 m)
+8:43  L12  skill   Rime Lance 2
+8:47  L12  skill   Frost Nova 3
+8:53  L12          -> Once a Month, on Foot: The lookout's seat (308 m)
+8:56  L12  event   At Large
+9:01  L12  person  Clemency Strake
+9:11  L12  person  Ned Ostler
+9:21  L12  foe     Down Wolf
+9:41  L12  foe     Downs Ghoul
+9:46  L12  foe     Tor Ram
+10:38  L12          -> Digging the Wrong Way: Ask Josse Tully (191 m)
+10:48  L12  foe     Osier Bogling
+10:56  L12  place   Gallows Rise
+11:12  L12  person  Josse Tully
+11:25  L12          -> Digging the Wrong Way: Stand under the gallows (172 m)
+11:46  L12  foe     Gorged Ghoul
+11:47  L12  event   Twenty
+11:55  L12  foe     Mother Midden
+12:22  L12  event   Twenty: By the books of the Host you have served for one day, with distinction. (good)
+12:24  L12          -> Once a Month, on Foot: The bell, and its sock (317 m)
+13:20  L12  foe     Letter Crow
+13:23  L12  foe     Meadow Toad
+13:28  L12  foe     Hop Boar
+13:35  L12  foe     Provost's Man
+13:35  L12  foe     Let-Go Hound
+14:09  L12  place   Long Quern
+15:23  L12          -> Once a Month, on Foot: The bell, and its sock (120 m)
+15:26  L12          -> It Fits: Pennygate opened (606 m)
+15:43  L12  foe     Bell Walker
+15:49  L12  foe     Unclaimed Dead
+16:44  stuck at -1391, 1288
+17:52  L12  foe     Toll Captain
+17:53  L12  foe     Handprint Pike
+17:53  L12  foe     Host Crossbow
+18:40  L12  gear    Fustian Cowl of the Bell Rope (uncommon head 13)
+18:58  L12  person  Sander Quill
+19:16  something in the way at -1680.0, 1237.8 towards -1679.2, 1237.4
+19:18  something in the way at -1681.4, 1237.2 towards -1680.8, 1235.8
+19:59  L12  gear    Fustian Sash of the Kiln (uncommon waist 13)
+23:27  pennygate taken with friends
+23:29  L12  event   pennygate falls after 8:02
+23:30  L12          -> to Abel Crouch with Digging the Wrong Way (612 m)
+23:31  L12  person  Colm Slater
+23:31  L12  person  Orrin Eastman
+23:32  L12  person  Rikard Ashcombe
+23:59  L12  foe     Straw Settler
+24:03  L12  foe     Vat Slough
+24:36  L12          by waystone from Stone southwest of Long Quern to Wethercross
+24:58  L12  done    Digging the Wrong Way
+24:58  L12  gear    Fustian Cuffs of the West Wind (uncommon wrists 11)
+25:00  L12  gear    Fustian Cuffs of the West Wind (uncommon wrists 11)
+25:09  L12  quest   Very Full, and Very Light
+        offered at level 12, meant for 11
+26:50  L12  event   At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+26:51  L12          -> to Osric Penn with It Fits (78 m)
+27:24  L12  done    It Fits
+27:25  L12          -> to Joan Keel with Write Down What Floats (447 m)
+27:54  stuck at -2572, 1572
+28:07  L12          -> to Joan Keel with Write Down What Floats (368 m)
+28:50  L12  place   The Millrace
+28:57  stuck at -2505, 1725
+29:11  L12          -> to Joan Keel with Write Down What Floats (278 m)
+29:17  L12  foe     Osier Croaker
+29:21  L12  event   The Men
+29:35  L12  event   The Men: She is writing you down. There is no column for it. (good)
+30:00  L12  place   Nether Staithe
+30:23  L12  person  Joan Keel
+30:25  L12  person  Ferry Post
+30:33  L12  done    Write Down What Floats
+30:42  L12  quest   Rung Once for the Living
+        offered at level 12, meant for 11
+30:52  L12  quest   The Ones I Don't Catch
+        offered at level 12, meant for 12
+30:54  L12          -> a golden mark: Anstey Marl (16 m)
+30:54  L12  person  Anstey Marl
+30:56  L12  person  Goody Marsh
+31:06  L12  quest   Dear Hester
+        offered at level 12, meant for 11
+31:09  L12          -> a golden mark: Piers Lannock (35 m)
+31:13  L12  person  Piers Lannock
+31:24  L12  quest   Lamps on the Wrong Bank
+        offered at level 12, meant for 11
+31:34  L12  quest   The Second Book
+        offered at level 12, meant for 11
+31:36  L12          -> The Second Book: The boat nobody has claimed (176 m)
+31:36  L12  person  Sister Philippa
+31:46  L12  person  Tibb Arkle
+32:15  L12          -> Rung Once for the Living: The landing held (314 m)
+32:55  L12  place   The Osiers
+33:18  L12  event   Rung Once for the Living: They are coming
+33:20  L12  event   Rung Once for the Living: Wave 1 of 3
+33:30  L12  event   Rung Once for the Living: Wave 2 of 3
+33:30  L12  foe     Drowned Pilgrim
+33:41  L12  event   Rung Once for the Living: Wave 3 of 3
+34:09  L12          -> to Joan Keel with Rung Once for the Living (148 m)
+34:52  L12  done    Rung Once for the Living
+34:52  L12  gear    Copper Signet of the West Wind (uncommon finger 11)
+34:54  L12  gear    Copper Signet of the West Wind (uncommon finger 11)
+34:55  L12          -> Very Full, and Very Light: Graves opened (475 m)
+35:35  L12  event   Move Along a Little
+35:39  L12  foe     Penny Shade
+35:43  L13  place   Pennyfield
+35:43  L13  level   level 13
+37:51  L13  gear    Fustian Gown (common chest 11)
+38:03  L13          -> Dear Hester: A letter, near the Fold (289 m)
+38:51  L13  place   The Sheepwalks
+39:30  L13  foe     Grey Nan
+39:52  L13  event   Four Dogs Short
+40:04  L13  place   High Fold
+40:17  L13  event   Four Dogs Short: Rosamund looks at you for a while, and then she whistles, and you find that you have turned round. (good)
+40:20  L13  person  Barn Door
+40:21  L13  person  Diggory Rudd
+40:27  L13  person  Gaffer Noakes
+41:00  L13          -> to Gaffer Noakes with Up to High Fold (125 m)
+41:37  L13  done    Up to High Fold
+41:47  L13  quest   Shepherd of the Tor
+        offered at level 13, meant for 12
+41:48  L13          -> a golden mark: Rosamund Noakes (165 m)
+42:08  L13  person  Rosamund Noakes
+42:20  L13  quest   The Man With the Tape
+        offered at level 13, meant for 8
+42:29  L13  quest   Shorn in January
+        offered at level 13, meant for 14
+42:38  L13  quest   As If You Were Late
+        offered at level 13, meant for 12
+42:39  L13          -> Lamps on the Wrong Bank: Lamps put out (331 m)
+43:12  stuck at -3199, 1885
+44:00  L13  foe     Low Water Man
+44:13  L13  place   The Barge Graves
+44:27  L13  foe     Low Water Netter
+44:37  L13  foe     Jess Low-Water
+45:41  L13  event   The Other End
+45:54  L13  event   The Other End: He has taken it in the other hand. (good)
+45:56  L13          -> to Lucian Frye with The Man With the Tape (154 m)
+46:45  L13  person  Lucian Frye
+46:55  L13  done    The Man With the Tape
+47:04  L13  quest   The One Who Said Something
+        offered at level 13, meant for 12
+47:06  L13          -> Dear Hester: A letter, out by the tor (272 m)
+47:12  L13  place   The White Ewe
+48:02  L13          -> Dear Hester: A letter, out by the tor (120 m)
+48:05  L13          -> Shepherd of the Tor: Grumbald slain (711 m)
+49:46  L13  place   Wether Tor
+49:47  L13  foe     Tor Ogre
+50:27  L13  foe     Grumbald
+51:04  L13  gear    Fustian Cowl of the Quarry (uncommon head 14)
+51:06  L13  gear    Pilgrim's Band (rare finger 14)
+51:16  L13          -> to Piers Lannock with Lamps on the Wrong Bank (658 m)
+55:07  stuck at -2571, 2101
+55:43  L13  done    Lamps on the Wrong Bank
+55:52  L13  quest   Forty Hundredweight
+        offered at level 13, meant for 11
+55:53  L13          -> to Sister Philippa with Very Full, and Very Light (14 m)
+56:08  L13  done    Very Full, and Very Light
+56:08  L13  gear    Fustian Shawl of the Lantern (uncommon shoulders 11)
+56:09  L13  gear    Fustian Shawl of the Lantern (uncommon shoulders 11)
+56:18  L13  quest   Paid in Full
+        offered at level 13, meant for 12
+56:20  L13          -> As If You Were Late: The shepherd in the cage (276 m)
+57:36  L13  event   The Men: She is writing you down. There is no column for it. (good)
+57:38  L13          -> The One Who Said Something: The last thing she said (194 m)
+57:38  no way to -1427, 3014
+57:47  no way to -1427, 3014
+57:54  no way to -1427, 3014
+58:00  no way to -1427, 3014
+58:03  L13          -> The One Who Said Something: The last thing she said (320 m)
+58:03  no way to -1427, 3014
+58:10  L13          -> The Second Book: The raft on a rope (394 m)
+59:18  L13          -> The Second Book: The broken lighter (372 m)
+61:24  L13          -> to Piers Lannock with The Second Book (778 m)
+62:13  L13  event   Twenty: He is putting a hat on a bush. (good)
+62:26  L13          by waystone from Stone west of Bristle Copse to Nether Staithe
+62:44  L13  done    The Second Book
+62:46  L13          -> Paid in Full: Slips, paid in full (318 m)
+65:34  something in the way at -2799.4, 2383.2 towards -2799.2, 2384.6
+67:37  stuck at -2970, 2462
+67:44  L13          -> Forty Hundredweight: Bills of lading (314 m)
+70:48  L14  level   level 14
+70:51  L14          -> to Gaffer Noakes with Shepherd of the Tor (367 m)
+71:09  L14  foe     Keelback
+72:51  L14  done    Shepherd of the Tor
+72:51  L14  gear    Quickhand Vestment (rare chest 13)
+72:53  L14  gear    Quickhand Vestment (rare chest 13)
+72:55  L14          -> Shorn in January: Cold Shears taken (534 m)
+73:04  L14  person  Hob Marrable
+   74:00 100% life 100% to spend, at -3409,1424: nobody
+   74:02 100% life 100% to spend, at -3419,1415: nobody
+   74:04 100% life 100% to spend, at -3428,1405: nobody
+   74:06 100% life 100% to spend, at -3438,1396: nobody
+   74:08 100% life 100% to spend, at -3447,1387: nobody
+   74:10 100% life 100% to spend, at -3457,1378: nobody
+   74:12 100% life 100% to spend, at -3466,1369: nobody
+   74:14 100% life 100% to spend, at -3476,1360: nobody
+   74:16 100% life 100% to spend, at -3484,1352: nobody
+   74:18 100% life 100% to spend, at -3488,1352: nobody
+   74:20 100% life 100% to spend, at -3497,1344: nobody
+   74:22 100% life 100% to spend, at -3501,1343: nobody
+   74:24 100% life 100% to spend, at -3510,1334: nobody
+   74:26 100% life 100% to spend, at -3519,1324: nobody
+   74:28 100% life 100% to spend, at -3528,1315: nobody
+   74:30 100% life 100% to spend, at -3538,1305: nobody
+   74:32 95% life 92% to spend, at -3538,1305: host:levy14 2 m 63%, host:levy14 8 m 100%, host:levy14 12 m 100%, host:crossbow14 18 m 100%
+   74:34 53% life 65% to spend, at -3536,1303: host:levy14 2 m 72%, host:levy14 3 m 62%, host:levy14 3 m 21%, host:crossbow14 18 m 100%
+   74:36 63% life 64% to spend, at -3536,1303: host:levy14 2 m 70%, host:levy14 2 m 60%, host:crossbow14 18 m 100%
+   74:38 46% life 53% to spend, at -3536,1303: host:levy14 2 m 65%, host:levy14 2 m 17%, host:crossbow14 18 m 100%
+   74:40 31% life 35% to spend, at -3536,1303: host:levy14 2 m 63%, host:crossbow14 18 m 100%
+   74:42 10% life 34% to spend, at -3536,1303: host:levy14 2 m 44%, host:crossbow14 18 m 100%
+        began at 100%, 13 s, most at once 4, potions 13: Ash Levy 14 after 0 s dead, Ash Levy 14 after 0 s dead, Host Crossbow 14 after 1 s 100%, Ash Levy 14 after 1 s 12%
+74:42  fell at -3536, 1303, beside host:levy 14
+74:42  L14  event   died
+
+mage: level 14 after 75 min, 1 deaths, 118 kills, 12 quests, 19378 coins; xp discovery 6740, kill 12463, objective 6579, quest 15895
+levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 8:21  13 at 35:43  14 at 70:48
+more than 3 min without news: 19:59-23:29 after Fustian Sash of the Kiln (uncommon waist 13); 51:06-55:43 after Pilgrim's Band (rare finger 14); 57:36-62:13 after The Men: She is writing you down. There is no column for it. (good); 62:44-70:48 after The Second Book
+time: walk 62%, fight 16%, read 8%, rest 4%, work 4%, idle 6%, dead 0%; words 6% of it all, the rest of the reading is buttons and lessons (offers 3.5%, rewards 1.9%, buttons 1.5%, clothes 0.4%, lessons 0.2%, scenes 0.2%, shops 0.0%); walking with nobody and nothing near 333 s
+min  walk fight read rest work  alone  where | new
+  0    19   17    0   15   10     3  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boar; foe Tollman; foe Toll Archer; place The Long Hedges
+  1    13    0    2    0   43     1  The Long Hedges, Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+  2    50    0    8    0    0     1  Third Milestone, The Long Hedges | quest The Fourth One Was Stolen
+  3    60    0    0    0    0     0  The Long Hedges, Wethercross | person Perkin; event One Short; foe Ash Levy; foe Ash Hound; person Osric Penn; person Imogen Vetch; person Brandt Holloway; event One Short: They have their number again. One boot is still lying in the road. (bad)
+  4    19    0   37    0    0     0  Wethercross | person Perpetua Gaunt; person Tam Fletcher; person Dorrie Whitlock; person Market Board; person Maud Tansley; person Lettie Tansley; done The Fourth One Was Stolen; quest Write Down What Floats; quest Up to High Fold; person Abel Crouch; quest Digging the Wrong Way
+  5    39    0   19    0    0     0  Wethercross, The Long Hedges | quest The Keeper of Tolls; quest Once a Month, on Foot
+  6    33   27    0    0    1     0  The Long Hedges | event She Followed Him Home; event She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good); foe Mag Harrow; foe Fire-Pot Boy; foe Sapper
+  7    40    0    2   16    1     0  The Long Hedges | gear Fustian Handwraps of Hail (uncommon hands 12)
+  8    26    0   31    0    0     0  The Long Hedges, Wethercross | level level 12; done The Keeper of Tolls; gear Courier's Staff (rare twohand 11); gear Courier's Staff (rare twohand 11); quest It Fits; skill Rime Lance 2; skill Frost Nova 3; event At Large
+  9    52    6    0    0    1     8  Wethercross | person Clemency Strake; person Ned Ostler; foe Down Wolf; foe Downs Ghoul; foe Tor Ram
+ 10    23   14    0   11   10     5  Gallows Rise | foe Osier Bogling; place Gallows Rise
+ 11    41    4   10    0    1     0  Gallows Rise | person Josse Tully; foe Gorged Ghoul; event Twenty; foe Mother Midden
+ 12    35    0    0    0    0     0  Gallows Rise | event Twenty: By the books of the Host you have served for one day, with distinction. (good)
+ 13    60    0    0    0    0     0  Gallows Rise | foe Letter Crow; foe Meadow Toad; foe Hop Boar; foe Provost's Man; foe Let-Go Hound
+ 14    60    0    0    0    0     3  Long Quern | place Long Quern
+ 15    54    0    0    0    1     0   | foe Bell Walker; foe Unclaimed Dead
+ 16    44   14    0    0    1     0   | 
+ 17    46   13    0    0    1     0   | foe Toll Captain; foe Handprint Pike; foe Host Crossbow
+ 18     7   29    4   17    2     0   | gear Fustian Cowl of the Bell Rope (uncommon head 13); person Sander Quill
+ 19    20   34    2    1    4     3   | gear Fustian Sash of the Kiln (uncommon waist 13)
+ 20    14   25    0   20    2     3   | 
+ 21    11    0    0    0    0     7   | 
+ 22     0    0    0    0    0     0   | 
+ 23    22    7    0    0    1     2   | event pennygate falls after 8:02; person Colm Slater; person Orrin Eastman; person Rikard Ashcombe; foe Straw Settler
+ 24    44    0   13    0    0     2  Wethercross | foe Vat Slough; done Digging the Wrong Way; gear Fustian Cuffs of the West Wind (uncommon wrists 11)
+ 25    50    0   10    0    0     0  Wethercross | gear Fustian Cuffs of the West Wind (uncommon wrists 11); quest Very Full, and Very Light
+ 26    58    0    0    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+ 27    45    0   10    0    0     7  Wethercross | done It Fits
+ 28    53    0    0    0    0    29  Wethercross, The Millrace | place The Millrace
+ 29    43    6    0    0    1     1  The Millrace | foe Osier Croaker; event The Men; event The Men: She is writing you down. There is no column for it. (good)
+ 30    28    0   30    0    0    21  Nether Staithe | place Nether Staithe; person Joan Keel; person Ferry Post; done Write Down What Floats; quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl; person Goody Marsh
+ 31    29    0   28    0    0     7  Nether Staithe | quest Dear Hester; person Piers Lannock; quest Lamps on the Wrong Bank; quest The Second Book; person Sister Philippa; person Tibb Arkle
+ 32    49    6    0    0    3    13  Nether Staithe, The Osiers | place The Osiers
+ 33    22   26    0    1    5     0  The Osiers | event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave 1 of 3; event Rung Once for the Living: Wave 2 of 3; foe Drowned Pilgrim; event Rung Once for the Living: Wave 3 of 3
+ 34    34    2   12    7    1    16  The Osiers, Nether Staithe | done Rung Once for the Living; gear Copper Signet of the West Wind (uncommon finger 11); gear Copper Signet of the West Wind (uncommon finger 11)
+ 35    50    9    0    0    0    15  Nether Staithe, Pennyfield | event Move Along a Little; foe Penny Shade; place Pennyfield; level level 13
+ 36    35   12    0    4    8     0  Pennyfield | 
+ 37    22   12    2   12   13     0  Pennyfield | gear Fustian Gown (common chest 11)
+ 38    35   19    0    0    4     0  Pennyfield, The Sheepwalks | place The Sheepwalks
+ 39    60    0    0    0    0     0  The Sheepwalks | foe Grey Nan; event Four Dogs Short
+ 40    57    0    0    0    0    28  The Sheepwalks, High Fold | place High Fold; event Four Dogs Short: Rosamund looks at you for a while, and then she whistles, and you find that you have turned round. (good); person Barn Door; person Diggory Rudd; person Gaffer Noakes
+ 41    39    0   19    0    0    18  High Fold | done Up to High Fold; quest Shepherd of the Tor
+ 42    30    0   28    0    0    23  High Fold | person Rosamund Noakes; quest The Man With the Tape; quest Shorn in January; quest As If You Were Late
+ 43    60    0    0    0    0    23  High Fold, The Sheepwalks | 
+ 44    35   21    0    0    4     0  The Sheepwalks, The Barge Graves | foe Low Water Man; place The Barge Graves; foe Low Water Netter; foe Jess Low-Water
+ 45    30   18    0    0    9     0  The Barge Graves | event The Other End; event The Other End: He has taken it in the other hand. (good)
+ 46    31   15   13    0    1     0  The Barge Graves | person Lucian Frye; done The Man With the Tape
+ 47    47    6    4    0    0     0  The White Ewe | quest The One Who Said Something; place The White Ewe
+ 48    37   16    0    1    2     0  The White Ewe, The Barge Graves | 
+ 49    46    3    0   10    1     0  The Barge Graves, Wether Tor | place Wether Tor; foe Tor Ogre
+ 50    30   30    0    0    0     0  Wether Tor | foe Grumbald
+ 51    25   20    3    8    1     0  Wether Tor | gear Fustian Cowl of the Quarry (uncommon head 14); gear Pilgrim's Band (rare finger 14)
+ 52    40   18    0    0    2     0  Wether Tor, Pennyfield | 
+ 53    22   22    0   15    2     0  Pennyfield | 
+ 54    58    2    0    0    1    11  Pennyfield, Nether Staithe | 
+ 55    37    0   21    0    0    27  Nether Staithe | done Lamps on the Wrong Bank; quest Forty Hundredweight
+ 56    38    2   19    0    0    15  Nether Staithe, The Millrace | done Very Full, and Very Light; gear Fustian Shawl of the Lantern (uncommon shoulders 11); gear Fustian Shawl of the Lantern (uncommon shoulders 11); quest Paid in Full
+ 57    21   23    0    0    9     0  The Millrace | event The Men: She is writing you down. There is no column for it. (good)
+ 58    50    1    0    0    0     1  The Millrace | 
+ 59    55    0    0    0    3     0  The Millrace, Gallows Rise | 
+ 60    35   15    0    9    1     0  Gallows Rise | 
+ 61    43    6    0    4    4     2  Gallows Rise | 
+ 62    44    0   12    0    0     8  Gallows Rise, Nether Staithe | event Twenty: He is putting a hat on a bush. (good); done The Second Book
+ 63    38   20    0    0    2     6  Nether Staithe, Pennyfield | 
+ 64    20   26    0   10    3     0  Pennyfield | 
+ 65    31   27    0    0    2     0  Pennyfield | 
+ 66    37   20    0    0    2     0  Pennyfield | 
+ 67    36   21    0    0    2     0  Pennyfield | 
+ 68    56    3    0    0    0     0  Pennyfield, The Sheepwalks | 
+ 69    14   32    0   11    3     2  The Sheepwalks, The Barge Graves | 
+ 70    23   31    0    1    3     0  The Barge Graves | level level 14
+ 71    37   22    0    0    1     0  The Barge Graves, The Sheepwalks | foe Keelback
+ 72    46    0   11    0    1    20  The Sheepwalks, High Fold | done Shepherd of the Tor; gear Quickhand Vestment (rare chest 13); gear Quickhand Vestment (rare chest 13)
+ 73    60    0    0    0    0     2  High Fold | person Hob Marrable
+ 74    40   13    0    0    0     0  Third Milestone | event died

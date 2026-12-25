@@ -1,25 +1,90 @@
-gudgeon    mage+ranger L13 ordinary: won 14 of 16, 73 s, low 16 %, potions 0.9 | hurt by, % of all health: blow:gudgeon 79, e_undertow 49, e_silt_spit 40, e_tail_sweep 25, e_belly_flop 15, blow:gudgeon_fry 11, blow:gone 9
-   seed 15: boss at 14 %, last: 68.7 e_tail_sweep 14, 69.2 blow:gudgeon 4, 71.5 blow:gudgeon 4, 75.7 e_undertow 29, 77.2 blow:gudgeon 6, 81.0 blow:gudgeon 4, 84.5 e_tail_sweep 15, 95.0 e_tail_sweep 15, 98.5 e_undertow 27
-   seed 16: boss at 4 %, last: 48.3 blow:gudgeon 4, 50.5 blow:gudgeon 4, 53.6 e_silt_spit 12, 54.1 blow:gudgeon 4, 56.4 blow:gudgeon 4, 58.7 blow:gudgeon 4, 61.0 blow:gudgeon 4, 63.3 blow:gudgeon 4, 66.7 e_undertow 26
-scrivener  mage+ranger L13 ordinary: won 15 of 16, 81 s, low 21 %, potions 1.1 | hurt by, % of all health: h_pages 79, e_ink_rain 48, e_margin_note 48, e_quill_cut 21, inked 13, e_read_name 8, blow:scrivener 2, blow:gone 0, blow:blotted_copy 0
-   seed 2: boss at 25 %, last: 58.5 e_margin_note 4, 61.1 h_pages 15, 63.3 e_margin_note 4, 64.7 h_pages 15, 65.5 h_pages 16, 66.5 h_pages 16, 67.3 h_pages 16, 68.3 h_pages 16, 69.2 h_pages 15
-precentor  mage+ranger L13 ordinary: won 15 of 16, 100 s, low 16 %, potions 1.3 | hurt by, % of all health: e_sour_note 85, h_procession 78, e_open_throat 35, blow:precentor 9
-   seed 9: boss at 5 %, last: 64.8 e_open_throat 16, 69.3 e_sour_note 6, 70.5 h_procession 24, 83.3 e_sour_note 6, 89.0 e_sour_note 6, 92.5 e_open_throat 17, 95.8 e_sour_note 6, 101.5 e_sour_note 6, 105.2 e_open_throat 29
-cellarer   mage+ranger L13 ordinary: won 16 of 16, 65 s, low 24 %, potions 1.0 | hurt by, % of all health: blow:cellarer 77, e_stave_in 45, h_keg 20, e_last_orders 6
-abbot      mage+ranger L13 ordinary: won 3 of 16, 91 s, low 6 %, potions 1.1 | hurt by, % of all health: blow:abbot 78, e_absolution 61, e_last_rites 37, e_crozier 37, blow:gone 31, h_toll 20, e_high_water 16, blow:drowned_novice 14, e_cold_hands 8
-   seed 1: boss at 12 %, last: 66.5 h_toll 21, 66.8 blow:abbot 3, 69.2 blow:abbot 5, 72.0 e_crozier 12, 73.7 blow:abbot 3, 78.2 blow:abbot 3, 83.0 blow:abbot 3, 85.3 h_toll 18, 86.0 e_crozier 12
-   seed 2: boss at 17 %, last: 65.2 blow:abbot 3, 65.3 blow:drowned_novice 1, 66.7 h_toll 22, 67.0 blow:drowned_novice 1, 69.8 blow:abbot 3, 72.6 e_absolution 20, 73.0 blow:abbot 3, 78.8 blow:abbot 3, 84.2 e_last_rites 19
-   seed 3: boss at 30 %, last: 64.0 e_cold_hands 2, 64.2 blow:drowned_novice 2, 64.5 blow:drowned_novice 2, 65.3 e_cold_hands 2, 65.3 blow:drowned_novice 1, 66.1 blow:abbot 3, 66.3 blow:drowned_novice 2, 67.0 blow:drowned_novice 2, 67.5 e_absolution 12
-   seed 4: boss at 19 %, last: 62.0 blow:drowned_novice 2, 63.0 blow:drowned_novice 2, 63.3 blow:abbot 3, 64.7 blow:drowned_novice 2, 65.7 blow:abbot 3, 68.0 blow:abbot 4, 70.5 blow:abbot 3, 73.5 blow:abbot 4, 78.5 blow:abbot 4
-gudgeon    mage+ranger L14 ordinary: won 16 of 16, 62 s, low 27 %, potions 0.8 | hurt by, % of all health: blow:gudgeon 59, e_undertow 40, e_silt_spit 33, e_tail_sweep 16, e_belly_flop 13, blow:gudgeon_fry 10, blow:gone 5
-scrivener  mage+ranger L14 ordinary: won 13 of 16, 78 s, low 22 %, potions 0.9 | hurt by, % of all health: h_pages 94, e_margin_note 36, e_ink_rain 34, e_quill_cut 21, e_read_name 10, inked 9, blow:scrivener 2, blow:blotted_copy 0, blow:gone 0
-   seed 3: boss at 20 %, last: 56.3 h_pages 17, 56.4 h_pages 13, 57.1 h_pages 17, 58.0 h_pages 18, 59.0 h_pages 17, 60.7 h_pages 13, 61.6 h_pages 14, 62.5 h_pages 14, 62.7 h_pages 16
-   seed 4: boss at 20 %, last: 53.0 h_pages 12, 53.6 h_pages 15, 53.9 h_pages 14, 54.8 h_pages 13, 55.6 h_pages 13, 57.5 h_pages 16, 58.5 h_pages 17, 59.4 h_pages 17, 60.3 h_pages 16
-   seed 5: boss at 3 %, last: 61.0 h_pages 13, 61.0 h_pages 16, 61.9 h_pages 13, 61.9 h_pages 16, 62.8 h_pages 16, 63.6 h_pages 16, 64.5 h_pages 17, 75.7 e_margin_note 5, 78.6 e_quill_cut 9
-precentor  mage+ranger L14 ordinary: won 16 of 16, 91 s, low 18 %, potions 1.3 | hurt by, % of all health: h_procession 81, e_sour_note 68, e_open_throat 26, blow:precentor 9
-cellarer   mage+ranger L14 ordinary: won 16 of 16, 56 s, low 33 %, potions 0.8 | hurt by, % of all health: blow:cellarer 62, e_stave_in 35, h_keg 11, e_last_orders 3
-abbot      mage+ranger L14 ordinary: won 12 of 16, 92 s, low 9 %, potions 1.1 | hurt by, % of all health: blow:abbot 70, e_absolution 52, e_last_rites 36, e_crozier 33, blow:gone 28, e_high_water 15, h_toll 12, e_cold_hands 7, blow:drowned_novice 5
-   seed 6: boss at 7 %, last: 63.5 blow:abbot 3, 65.9 blow:abbot 3, 72.2 blow:abbot 3, 74.5 blow:abbot 3, 77.0 blow:abbot 3, 79.5 blow:abbot 3, 80.7 e_crozier 11, 81.8 blow:abbot 3, 87.6 e_last_rites 18
-   seed 10: boss at 11 %, last: 71.3 blow:abbot 3, 75.3 blow:abbot 3, 79.0 blow:abbot 3, 81.5 blow:abbot 3, 84.0 blow:abbot 3, 86.4 blow:abbot 3, 88.5 h_toll 19, 89.5 blow:abbot 3, 90.5 h_toll 18
-   seed 13: boss at 26 %, last: 49.6 blow:abbot 3, 49.8 blow:drowned_novice 1, 50.6 blow:drowned_novice 1, 52.4 blow:drowned_novice 1, 53.6 e_cold_hands 2, 54.0 blow:drowned_novice 1, 55.5 e_last_rites 19, 55.8 blow:abbot 3, 59.4 e_absolution 11
-   seed 14: boss at 13 %, last: 53.4 blow:drowned_novice 1, 53.8 blow:abbot 3, 56.2 blow:abbot 3, 57.5 e_crozier 11, 58.6 blow:abbot 3, 62.0 blow:abbot 3, 66.8 blow:abbot 3, 69.3 blow:abbot 3, 70.8 e_crozier 11
+74:34  L14          nothing to do, looking for a fight
+74:36  L14          nothing to do, looking for a fight
+74:38  L14          nothing to do, looking for a fight
+74:40  L14          nothing to do, looking for a fight
+74:42  L14          nothing to do, looking for a fight
+74:42  no way to -3248, 1452
+74:43  L14          nothing to do, looking for a fight
+74:53  L14          nothing to do, looking for a fight
+track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3163,1441 -3163,1440 -3151,1440 -3151,1440 -3165,1440 -3172,1440 -3178,1440 -3186,1440 -3193,1441 -3199,1441 -3206,1442 -3212,1442 -3219,1443 -3226,1444 -3232,1446 -3239,1447 -3250,1451 -3250,1451 -3250,1451 -3270,1435 -3294,1411 -3317,1388 -3318,13
+
+mage: level 14 after 75 min, 2 deaths, 263 kills, 1 quests, 20262 coins; xp discovery 955, kill 5695, objective 4320, quest 685
+levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00
+more than 3 min without news: 11:50-15:15 after One Short: He is in somebody's hay loft, asleep. Nobody can say whose. (good); 15:15-23:49 after The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); 24:13-30:26 after The Nine Aunts; 30:26-45:13 after The Fourth One: 
+time: walk 36%, fight 20%, read 1%, rest 1%, work 7%, idle 35%, dead 0%; words 1% of it all, the rest of the reading is buttons and lessons (offers 0.7%, buttons 0.3%, lessons 0.3%, rewards 0.2%, shops 0.0%); walking with nobody and nothing near 286 s
+min  walk fight read rest work  alone  where | new
+  0    23   13    0    0   24     1  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; foe Toll Archer; foe Tollman; place The Long Hedges
+  1    18    0   10    0   29     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); quest Two Wagons, Nailed
+  2    43   15    0    0    2     0   | foe Down Wolf; foe Ash Hound; foe Handprint Pike; foe Ash Levy; foe Host Crossbow
+  3    35   17    0    0    1     0  Third Milestone | foe Fire-Pot Boy; foe Drafted Ogre; foe Ganger; event died
+  4    31   19    0    0    1     3  Third Milestone | event died; event cold_shears falls after 2:58
+  5    60    0    0    0    0     0  The Long Hedges | event She Followed Him Home; event She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good)
+  6    53    0    6    0    0     0  The Long Hedges, Wethercross | person Perkin; place Wethercross; person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; person Tam Fletcher; person Dorrie Whitlock; person Market Board; person Lettie Tansley; person Maud Tansley; p
+  7    21    0   37    0    0     0  Wethercross | done Two Wagons, Nailed; quest Six Foot Four, Timid; quest The Assessor of the Downs; event At Large; skill Hush 3; skill Ember Brand 2; skill Meteor 3
+  8    60    0    0    0    0     0  Wethercross | 
+  9    45    0   11    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); quest Four Dozen Candles
+ 10    25   21    0    0    3     2  Wethercross, The Long Hedges | 
+ 11    36   18    0    0    3     0  The Long Hedges, Wethercross | event One Short; event One Short: He is in somebody's hay loft, asleep. Nobody can say whose. (good)
+ 12    41    9    0    0    2     4  The Long Hedges, Wethercross | 
+ 13    27   16    2    0    4     1  Wethercross, Third Milestone, The Long Hedges | 
+ 14    14    7    0    0   39     2  The Long Hedges | 
+ 15    19   17    0    0   15     2  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+ 16    30   19    0    0    2    16  The Long Hedges, Third Milestone | 
+ 17    23   10    0    0    3    10  Third Milestone | 
+ 18    22   21    0    0    4     3   | 
+ 19    34   13    0    0    2    12  Third Milestone | 
+ 20    20   11    0    0    2     3  Third Milestone | 
+ 21    20   23    0    0    4     2  The Long Hedges | 
+ 22    36   13    0    0    2     5  The Long Hedges, Third Milestone | 
+ 23    28   18    0    0    4     0  The Long Hedges | foe Stone Harpy
+ 24    33   17    0    0    2     0  The Nine Aunts | foe Harpy Scold; place The Nine Aunts
+ 25    21   25    0    0    2     6  Third Milestone | 
+ 26    28   12    0    0    2    13  Third Milestone | 
+ 27    21   26    0    0    3     6   | 
+ 28    40   13    0    0    2    27  Third Milestone | 
+ 29    15   12    0    9   25     0  The Long Hedges | 
+ 30    20   12    0    0   22     4  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+ 31    19   25    0    0    2     4  The Long Hedges | 
+ 32    37   12    0    0    2     3  Third Milestone | 
+ 33    21   25    0    0    2     1   | 
+ 34    40   10    0    0    1    20  Third Milestone | 
+ 35    17   28    0    0    2     3  The Long Hedges | 
+ 36    26   20    0    0    3     3  The Long Hedges, Third Milestone | 
+ 37    29   18    0    0    3     7  Third Milestone | 
+ 38    25   21    0    0    3     4  The Nine Aunts | 
+ 39    35   13    0    0    2    14  Third Milestone | 
+ 40    18   25    0    0    4     2  The Long Hedges | 
+ 41    34   12    0    0    3     3  The Long Hedges, Third Milestone | 
+ 42    22   22    0    0    4     0  The Nine Aunts | 
+ 43    43    9    0    0    6     7  The Nine Aunts, Third Milestone | 
+ 44    12    6    0   15   27     3  The Long Hedges, Third Milestone | 
+ 45    23   15    0    0   13     8  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+ 46    19   23    0    0    4     2   | 
+ 47    34   16    0    0    1    10  Third Milestone | 
+ 48    21   25    0    0    3     4  The Long Hedges | 
+ 49    32   15    0    0    2     6  The Long Hedges, Third Milestone | 
+ 50    18   24    0    0    4     2  The Long Hedges | 
+ 51    45    8    0    0    1    15  The Nine Aunts, The Long Hedges, Third Milestone | 
+ 52    19   25    0    0    3     3   | 
+ 53    39   10    0    0    2    22  Third Milestone | 
+ 54    14   23    0    0    2     1  Third Milestone | 
+ 55     3    3    0    0    1     1   | 
+ 56     1    0    0    0    0     0   | 
+ 57     1    7    0    0    1     0   | 
+ 58     1    0    0    0    0     1   | 
+ 59     2    0    0    0    0     1   | 
+ 60     1    4    0    0    1     0   | 
+ 61     3    9    0    0    1     1   | 
+ 62     1    0    0    0    0     1   | 
+ 63     1    0    0    0    0     1   | 
+ 64     1    0    0    0    0     1   | 
+ 65     8   10    0    0    2     0   | 
+ 66     1    0    0    0    0     1   | 
+ 67     1    0    0    0    0     1   | 
+ 68     1    0    0    0    0     1   | 
+ 69     5    7    0    0    1     1   | 
+ 70     1    4    0    0    0     1   | 
+ 71     1    0    0    0    0     1   | 
+ 72     5   17    0    0    2     1   | 
+ 73     1    0    0    0    0     1   | 
+ 74     6    8    0    0    0     2   | 
