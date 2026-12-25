@@ -1,5 +1,5 @@
 import {
-  ENEMIES, FINDS, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isBehind, isMeant, isNext, isPast, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
+  ENEMIES, FINDS, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, roomTaken, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isBehind, isMeant, isNext, isPast, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonDef, type PersonId, type TaleAnswer, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
@@ -116,7 +116,7 @@ const SOON_LEVELS = 2;
 /** What this person has for this player, most urgent first. */
 export function talesAt(p: PlayerEntity, who: PersonId): TaleOffer[] {
   const ready: TaleOffer[] = [], open: TaleOffer[] = [], active: TaleOffer[] = [], past: TaleOffer[] = [], later: TaleOffer[] = [];
-  const full = p.tales.active.length >= MAX_ACTIVE_TALES, done = (a: string): boolean => p.tales.done.includes(a), has = (a: string): boolean => done(a) || !!findTale(p, a);
+  const full = roomTaken(p.tales.active, p.level) >= MAX_ACTIVE_TALES, done = (a: string): boolean => p.tales.done.includes(a), has = (a: string): boolean => done(a) || !!findTale(p, a);
   for (const t of talesOf(who)) {
     const { id } = t, mine = findTale(p, id);
     if (mine) {

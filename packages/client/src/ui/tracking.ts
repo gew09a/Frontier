@@ -1,4 +1,4 @@
-import { byStone, countryOf, isMeant, leavesHome, MAX_ACTIVE_TALES, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { byStone, countryOf, isMeant, leavesHome, MAX_ACTIVE_TALES, roomTaken, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
@@ -76,7 +76,7 @@ export function createTracking(ui: Ui): Tracking {
   const whoNext = (mine: readonly Task[]): TaleDef | null => {
     const me = state.me, vale = zone === 'briarvale', c = state.classId ?? 'warrior';
     // Nobody is sent to people whose work he could not take on.
-    if (!me || (!vale && zone !== 'continent') || tales.log.length >= MAX_ACTIVE_TALES) return null;
+    if (!me || (!vale && zone !== 'continent') || roomTaken(tales.log, level) >= MAX_ACTIVE_TALES) return null;
     // The first one of all is Alda, whoever happens to stand half a step nearer.
     if (vale && tales.done.size === 0 && tales.log.length === 0) return TALES['tale:welcome']!;
     const page = vale ? openPage(tales, level) : null;
