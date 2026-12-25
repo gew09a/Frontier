@@ -21,7 +21,7 @@ export { settleRealm, showStage } from './install.ts';
 export { homeOf, insideHouse, realmHomes, type Home } from './homes.ts';
 export { clearOfWonders, wonderFloors, wonderPieces, wondersOf } from './wonders.ts';
 export { placeIn } from './cell.ts';
-export { besideTown, townPieces, townsToLay, townTrees, townscapeOf, type Townscape } from './townscape.ts';
+export { besideTown, layTownsAt, townPieces, townsToLay, townTrees, townscapeOf, type Townscape } from './townscape.ts';
 export * from './tables.ts';
 export * from './things.ts';
 export { lengthOf, wayBetween } from './ways.ts';
