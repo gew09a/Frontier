@@ -1,59 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/talents.test.ts (116 tests) 356ms
- ✓ packages/server/test/pieces.test.ts (34 tests) 33364ms
-   ✓ the stampede at Goldmeadow (5)
-     ✓ leaves somebody alone who has done nothing about the boars yet 3692ms
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 508ms
-     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 4202ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 405ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 414ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1236ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 4473ms
-   ✓ over a real connection (14)
-     ✓ stack is seen by whoever is there, and throws nobody out 5305ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10307ms
- ✓ packages/server/test/combat.test.ts (14 tests) 151ms
- ✓ packages/client/test/audio-bank.test.ts (12 tests) 17169ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 13079ms
-   ✓ the land (3)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 3977ms
- ✓ packages/client/test/vale-bodies.test.ts (230 tests) 4050ms
-   ✓ everybody in Briarvale has a body of their own (225)
-     ✓ stays inside the triangle budget 1172ms
- ✓ packages/client/test/prediction.test.ts (14 tests) 44ms
- ✓ packages/shared/test/realm.test.ts (11 tests) 518ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 479ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 18ms
- ✓ packages/shared/test/host.test.ts (3 tests) 707ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 689ms
- ✓ packages/server/test/wonders.test.ts (7 tests) 1809ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 455ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 361ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 685ms
- ✓ packages/server/test/roads.test.ts (3 tests) 5721ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 5699ms
- ✓ packages/client/test/town-houses.test.ts (2 tests) 4354ms
-   ✓ the houses of a town (2)
-     ✓ turn no wall without a window to anybody 2582ms
-     ✓ wear the colours of their country, walls and roof 1770ms
- ✓ packages/client/test/crop.test.ts (3 tests) 744ms
-   ✓ what is planted round the player (3)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 733ms
- ✓ packages/server/test/names.test.ts (4 tests) 140ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 825ms
+ ✓ packages/server/test/hubDay.test.ts (5 tests) 13140ms
+   ✓ Wethercross (4)
+     ✓ is up and about at noon, in the streets and not in the walls 1027ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 665ms
 
- Test Files  15 passed (15)
-      Tests  483 passed (483)
-   Start at  02:41:53
-   Duration  100.94s (tests 70%, import 23%, transform 7%)
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  02:43:32
+   Duration  16.33s (tests 81%, transform 16%, import 3%)
 
