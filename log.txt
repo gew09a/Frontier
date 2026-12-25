@@ -1,149 +1,98 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/finds.test.ts (93 tests | 1 failed) 156793ms
-   ✓ what is written on finds (7)
-     ✓ reads as it should, and names only what there is 31ms
-     ✓ every set has a place for each of its parts, once 3ms
-     ✓ ids are one of a kind, and every map leads to a hole of its own 2ms
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 685ms
-     ✓ every basket hangs on a line with another at its end 2ms
-     ✓ whoever is told to look for a pole finds something tall 207ms
-     ✓ there is a piece of gear for every class wherever one is promised 52ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1981ms
-     ✓ give at least nine tenths of the country a reason within 100 m 120ms
-     ✓ neither hang in the air nor sink into the hill 5ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1621ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 457ms
-     ✓ give at least nine tenths of the country a reason within 100 m 115ms
-     ✓ neither hang in the air nor sink into the hill 2ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 670ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 968ms
-     ✓ give at least nine tenths of the country a reason within 100 m 112ms
-     ✓ neither hang in the air nor sink into the hill 1ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1066ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 760ms
-     ✓ give at least nine tenths of the country a reason within 100 m 112ms
-     ✓ neither hang in the air nor sink into the hill 3ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 627ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2104ms
-     ✓ give at least nine tenths of the country a reason within 100 m 72ms
-     ✓ neither hang in the air nor sink into the hill 3ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1384ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2037ms
-     ✓ give at least nine tenths of the country a reason within 100 m 126ms
-     ✓ neither hang in the air nor sink into the hill 2ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1492ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2319ms
-     ✓ give at least nine tenths of the country a reason within 100 m 89ms
-     ✓ neither hang in the air nor sink into the hill 3ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 885ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1784ms
-     ✓ give at least nine tenths of the country a reason within 100 m 167ms
-     ✓ neither hang in the air nor sink into the hill 3ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 3943ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1371ms
-     ✓ give at least nine tenths of the country a reason within 100 m 132ms
-     ✓ neither hang in the air nor sink into the hill 3ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 791ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1858ms
-     ✓ give at least nine tenths of the country a reason within 100 m 52ms
-     ✓ neither hang in the air nor sink into the hill 2ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 703ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 786ms
-     ✓ give at least nine tenths of the country a reason within 100 m 34ms
-     ✓ neither hang in the air nor sink into the hill 1ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 582ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 540ms
-     ✓ give at least nine tenths of the country a reason within 100 m 137ms
-     ✓ neither hang in the air nor sink into the hill 1ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 402ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1454ms
-     ✓ give at least nine tenths of the country a reason within 100 m 186ms
-     ✓ neither hang in the air nor sink into the hill 2ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 639ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1405ms
-     ✓ give at least nine tenths of the country a reason within 100 m 25ms
-     ✓ neither hang in the air nor sink into the hill 1ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 406ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 533ms
-     ✓ give at least nine tenths of the country a reason within 100 m 39ms
-     ✓ neither hang in the air nor sink into the hill 1ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 285ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1148ms
-     ✓ give at least nine tenths of the country a reason within 100 m 148ms
-     ✓ neither hang in the air nor sink into the hill 1ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 523ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 949ms
-     ✓ know the pieces as walls 5ms
-   ❯ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 3643ms
-     ✓ finds and settles everything there is in hollowdown 10593ms
-     ✓ finds and settles everything there is in sallowfen 4366ms
-     ✓ finds and settles everything there is in elderwood 6477ms
-     ✓ finds and settles everything there is in skerrow 4801ms
-     ✓ finds and settles everything there is in dawnreach 9525ms
-     ✓ finds and settles everything there is in highmarch 8020ms
-     ✓ finds and settles everything there is in amberveldt 9459ms
-     × finds and settles everything there is in jadewater 13674ms
-     ✓ finds and settles everything there is in sunscar 6886ms
-     ✓ finds and settles everything there is in frostmere 6977ms
-     ✓ finds and settles everything there is in gloamwood 5380ms
-     ✓ finds and settles everything there is in palewaste 4688ms
-     ✓ finds and settles everything there is in cinderlands 6856ms
-     ✓ finds and settles everything there is in stormcrown 4215ms
-     ✓ finds and settles everything there is in wyrmspine 3004ms
-     ✓ finds and settles everything there is in riven 4503ms
-     ✓ is told by whoever knew the name on a stone, once 1018ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1346ms
-   ✓ saving (1)
-     ✓ drops what makes no sense and keeps the rest 0ms
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ ✓ packages/server/test/sieges.test.ts (14 tests) 723ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1618ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 880ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 246ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 5046ms
+ ✓ packages/client/test/living-world.test.ts (15 tests) 153ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 2741ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 2057ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 629ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 45ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 9000ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5069ms
+     ✓ predicts Disengage to the centimetre 1873ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/client/test/account.test.ts (15 tests) 30ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
 
- FAIL  packages/server/test/finds.test.ts > somebody who goes to see > finds and settles everything there is in jadewater
-AssertionError: expected [ Array(1) ] to deeply equal []
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
 
-- Expected
-+ Received
+ ✓ packages/server/test/refuge.test.ts (5 tests) 2294ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1130ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 965ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
 
-- []
-+ [
-+   "find:jadewater:beast_2: nobody is at home",
-+ ]
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
 
- ❯ packages/server/test/finds.test.ts:157:19
-    155|       if (g.zone.faults.length) { wrong.push(`${f.id}: ${String(g.zone…
-    156|     }
-    157|     expect(wrong).toEqual([]);
-       |                   ^
-    158|     for (const s of Object.values(FIND_SETS)) if (s.region === region)…
-    159|   }, 600_000);
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
 
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
 
- Test Files  1 failed (1)
-      Tests  1 failed | 92 passed (93)
-   Start at  19:36:24
-   Duration  161.44s (tests 97%, transform 2%)
+ ✓ packages/client/test/diving.test.ts (5 tests) 36447ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2388ms
+     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 370ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 451ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 576ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 32661ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1565ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1515ms
+ ✓ packages/server/test/login.test.ts (6 tests) 14ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 1130ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 609ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 6ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 426ms
+ ✓ packages/server/test/env.test.ts (3 tests) 10ms
+ ✓ packages/client/test/stall.test.ts (1 test) 406ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
 
+ Test Files  18 passed (18)
+      Tests  356 passed (356)
+   Start at  19:37:49
+   Duration  82.28s (tests 77%, import 13%, transform 10%)
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/finds.test.ts,title=packages/server/test/finds.test.ts > somebody who goes to see > finds and settles everything there is in jadewater,line=157,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "find:jadewater:beast_2: nobody is at home",%0A+ ]%0A%0A ❯ packages/server/test/finds.test.ts:157:19%0A%0A
