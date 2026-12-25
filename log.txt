@@ -1,414 +1,351 @@
-   7 the server is up
-  37 in the world
-  58 # 001-00.00-level-5.jpg L5 100% at 112,12.8,184 southwood near 8 | 
-  58      quests: Once Round: Stillmere See Jory Wick 7 m
-  58      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
-  58      news: The Southwood Discovered. +92 experience
-  67 # 002-00.00-area-southwood.jpg L5 100% at 112,12.8,184 southwood near 8 | 
-  67      quests: Once Round: Stillmere See Jory Wick 7 m
-  67      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
-  67      news: The Southwood Levels 4 to 5
-  73 # 003-00.00-new-work.jpg L5 100% at 113,12.8,184 southwood near 11 | to Jory Wick
-  73      quests: Once Round: Stillmere See Jory Wick 7 m
-  73      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
-  73      news: The Southwood Levels 4 to 5
-  83 # 004-00.01-talk.jpg L5 100% at 117,13.0,186 southwood near 9 | to Jory Wick
-  83      quests: Once Round: Stillmere See Jory Wick You are here
-  83      news: The Southwood Levels 4 to 5
-  83      window: Jory Wick Trapper The book of the bounds, page 4 of 11 Once Round: Stillmere Old Hesk's next, at the lake. He's two carts late with the fish. Go by the Smoulder, and see whose smoke that is. See whose smoke it is The Smoulder, level 4 Find Old Hesk at Stillmere Stillmere, levels 5 to 6 Reward +255 experience 47 AcceptEnter
- 106 # 005-00.15-area-smoulder.jpg L5 100% at 207,20.8,195 smoulder near 11 | to Bet Ashlock
- 106      quests: Once Round: Stillmere See whose smoke it is 30 m
- 106      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
- 118 # 006-00.19-talk.jpg L5 100% at 233,22.0,195 smoulder near 12 | to Bet Ashlock
- 118      quests: Once Round: Stillmere Return to Old Hesk Right here
- 118      news: The Smoulder Level 4
- 118      window: Bet Ashlock Charcoal That's far enough. It doesn't go to the grey ones? Then I'll put a cross. I can write. I'd sooner nobody knew it. 1 Three Bowls
- 123 # 007-00.19-talk.jpg L5 100% at 233,22.0,195 smoulder near 13 | to Bet Ashlock
- 123      quests: Once Round: Stillmere Return to Old Hesk 150 m
- 123      news: The Smoulder Level 4 || Once Round: Stillmere Done. Return to Old Hesk
- 123      window: Bet Ashlock Charcoal Three Bowls You saw three bowls. The grey ones take anybody over fifteen. Ned's sixteen in May. There's a woman in Larkwell who writes down who's dead. Ask the Reeve to tell a lie Larkwell, safe ground Reward +300 experience 55 AcceptEnter
- 133 # 008-00.19-new-work.jpg L5 100% at 233,22.0,195 smoulder near 12 | to Reeve Alda Marrin
- 133      quests: Once Round: Stillmere Done 150 m || Three Bowls Ask the Reeve to tell a lie 240 m
- 133      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
- 133      prompt: F Talk to Bet Ashlock
- 170 # 009-00.45-on-the-way.jpg L5 100% at 96,10.0,135  near 6 | to Reeve Alda Marrin
- 170      quests: Once Round: Stillmere Done 100 m || Three Bowls Ask the Reeve to tell a lie 95 m
- 170      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
- 187 # 010-00.52-area-larkwell.jpg L5 100% at 57,8.1,121 larkwell near 14 | to Dame Ysolde Kerr
- 187      quests: Once Round: Stillmere Done 130 m || Three Bowls Ask the Reeve to tell a lie 55 m
- 187      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
- 201 # 011-00.55-talk.jpg L5 100% at 36,7.9,125 larkwell near 34 | to Dame Ysolde Kerr
- 201      quests: Once Round: Stillmere Done 150 m || Three Bowls Ask the Reeve to tell a lie 35 m
- 201      prompt: F Talk to Dame Ysolde Kerr
- 201      news: Larkwell Safe ground
- 201      window: Dame Ysolde Kerr Warrior Trainer Feet first, then the shield. The sword's for whoever's still standing after that. 1 He Does Not Hit Back Level 1 2 Teach me One lesson is open to you
- 216 # 012-00.58-trainer.jpg L5 100% at 36,7.9,125 larkwell near 27 | to Dame Ysolde Kerr
- 216      quests: Once Round: Stillmere Done 150 m || Three Bowls Ask the Reeve to tell a lie 35 m
- 216      news: Larkwell Safe ground
- 216      window: Dame Ysolde Kerr Lessons for a warrior 1 Savage Strike II Damage 31–35 34–38 Damage over time 24 26 Learn 1 50 Later Cleave II Level 6 Shield Bash II Level 7 Shield Slam II Level 8 Headlong Rush II Level 14 Split Plate II Level 17 Put Down II Level 19 Hobble II Level 27 Reaping Wheel II Level 31 You have 3 Talents: 1 to spend
- 227 # 013-00.59-trainer.jpg L5 100% at 36,7.9,125 larkwell near 35 | to Dame Ysolde Kerr
- 227      quests: Once Round: Stillmere Done 150 m || Three Bowls Ask the Reeve to tell a lie 35 m
- 227      news: Larkwell Safe ground
- 227      window: Dame Ysolde Kerr Lessons for a warrior Savage Strike II is yours 1 Savage Strike II Damage 31–35 34–38 Damage over time 24 26 Learn 1 50 Later Cleave II Level 6 Shield Bash II Level 7 Shield Slam II Level 8 Headlong Rush II Level 14 Split Plate II Level 17 Put Down II Level 19 Hobble II Level 27 Reaping Wheel II Level 31 You have 3 Talents: 1 to spend
- 243 # 014-01.04-talk.jpg L5 100% at 5,8.1,124 larkwell near 57 | to Reeve Alda Marrin
- 243      quests: Once Round: Stillmere Done 170 m || Three Bowls Ask the Reeve to tell a lie You are here
- 243      news: Larkwell Safe ground
- 243      window: Reeve Alda Marrin Reeve of Larkwell Three Bowls Shut the door first. Edmund. Ashlock. There. "Of a fever." Reward +300 experience 55 I came as askedEnter
- 250 # 015-01.05-new-work.jpg L5 100% at 5,8.1,124 larkwell near 57 | to Old Hesk
- 250      quests: Once Round: Stillmere Return to Old Hesk 170 m
- 250      prompt: F Talk to Reeve Alda Marrin
- 250      news: Larkwell Safe ground
- 278 # 016-01.22-on-the-way.jpg L5 100% at 117,7.5,101  near 6 | to Old Hesk
- 278      quests: Once Round: Stillmere Return to Old Hesk 65 m
- 294 # 017-01.28-area-stillmere.jpg L5 100% at 155,3.9,95 stillmere near 12 | to Old Hesk
- 294      quests: Once Round: Stillmere Return to Old Hesk 35 m
- 310 # 018-01.33-talk.jpg L5 100% at 168,1.8,65 stillmere near 8 | to Old Hesk
- 310      quests: Once Round: Stillmere Return to Old Hesk You are here
- 310      news: Stillmere Levels 5 to 6
- 310      window: Old Hesk Fisher The book of the bounds, page 4 of 11 Once Round: Stillmere I've not had a line in since they took my nephew off the dock. Boglings. Reward +255 experience 47 Hand it inEnter BackEsc
- 316 # 019-01.34-talk.jpg L5 100% at 168,1.8,65 stillmere near 8 | to Old Hesk
- 316      quests: Once Round: Stillmere Return to Old Hesk You are here
- 316      news: Stillmere Levels 5 to 6
- 316      window: Old Hesk Fisher Sixty years I've taken from this lake. I suppose it was keeping count. 1 Cut Loose 2 It Washed Up 3 Show me your wares
- 322 # 020-01.34-talk.jpg L5 100% at 168,1.8,65 stillmere near 9 | to Old Hesk
- 322      quests: Cut Loose See Old Hesk You are here
- 322      news: Stillmere Levels 5 to 6 || Once Round: Stillmere Complete. +255 experience, 47c
- 322      window: Old Hesk Fisher Cut Loose Four nets, gone over to the far side. My nephew went under with them, and I'd like to know he's not still in one. Nets hauled in The Far Shore, level 5 3 What comes after that, one will see then. Reward +450 experience 1 4 One of these, when it is done AcceptEnter BackEsc
- 330 # 021-01.34-talk.jpg L5 100% at 168,1.8,65 stillmere near 9 | to Old Hesk
- 330      quests: Cut Loose See Old Hesk You are here
- 330      news: Stillmere Levels 5 to 6 || Old Hesk You could see the bottom, the year I walked the bounds!
- 330      window: Old Hesk Fisher It Washed Up There's a woman stuck on the far side. She had the ferry. Give her this. Smoked eel, and dry socks. Find somebody on the Far Shore The Far Shore, level 5 Reward +315 experience 73 AcceptEnter BackEsc
- 336 # 022-01.34-new-work.jpg L5 100% at 168,1.8,65 stillmere near 9 | to Cut Loose
- 336      quests: Cut Loose 0/3 75 m || It Washed Up Find somebody on the Far Shore 110 m
- 336      prompt: F Talk to Old Hesk
- 336      news: Stillmere Levels 5 to 6 || Cut Loose Nets hauled in
- 344 # 023-01.34-new-work.jpg L5 100% at 168,1.8,65 stillmere near 8 | to Moll Harrow
- 344      quests: Cut Loose 0/3 75 m || It Washed Up Find somebody on the Far Shore 110 m
- 344      prompt: F Talk to Old Hesk
- 344      news: Stillmere Levels 5 to 6 || It Washed Up Find somebody on the Far Shore
- 373 # 024-01.54-area-farshore.jpg L5 100% at 260,0.4,103 farshore near 11 | to Moll Harrow
- 373      quests: Cut Loose 0/3 20 m || It Washed Up Find somebody on the Far Shore 9 m
- 373      prompt: F Talk to Something in a Net
- 381 # 025-01.55-talk.jpg L5 100% at 267,0.5,101 farshore near 13 | to Moll Harrow
- 381      quests: Cut Loose 0/3 18 m || It Washed Up Find somebody on the Far Shore You are here
- 381      news: The Far Shore Level 5
- 381      window: Moll Harrow Ferry, on the Wrong Side It Washed Up Washed up, did it? With the socks rolled in a pair? Reward +315 experience 73 I came as askedEnter
- 386 # 026-01.56-talk.jpg L5 100% at 267,0.5,101 farshore near 13 | to Moll Harrow
- 386      quests: Cut Loose 0/3 18 m || It Washed Up Find somebody on the Far Shore You are here
- 386      news: The Far Shore Level 5
- 386      window: Moll Harrow Ferry, on the Wrong Side It's nice and quiet over here. I hate it. 1 What the Lake Dragged In 2 For the Boats
- 391 # 027-01.56-talk.jpg L5 100% at 267,0.5,101 farshore near 13 | to Moll Harrow
- 391      quests: Cut Loose Nets hauled in 0/3 18 m
- 391      news: The Far Shore Level 5 || It Washed Up Complete. +315 experience, 73c
- 391      window: Moll Harrow Ferry, on the Wrong Side What the Lake Dragged In They sit along here in rows, looking over at his side, the way people wait in church. Boglings slain The Far Shore, level 5 8 Reward +450 experience 1 4 One of these, when it is done 6 AcceptEnter BackEsc
- 396 # 028-01.56-talk.jpg L5 100% at 267,0.5,101 farshore near 13 | to Moll Harrow
- 396      quests: Cut Loose Nets hauled in 0/3 18 m
- 396      news: The Far Shore Level 5
- 396      window: Moll Harrow Ferry, on the Wrong Side For the Boats The boglings won't have a light, it shows them what they look like. Light me five. It's for the boats. Lamps lit round the water Stillmere, levels 5 to 6 5 Reward +450 experience 1 4 5 AcceptEnter BackEsc
- 403 # 029-01.56-new-work.jpg L5 100% at 267,0.5,101 farshore near 13 | fighting Bogling Tidecaller 288/288, my life 100%
- 403      quests: Cut Loose 0/3 18 m || What the Lake Dragged In 0/8 25 m || For the Boats Lamps lit round the water 0/5 Right here
- 403      hint: × Fight A golden sign on a name means it counts. Tab picks an enemy, 12 are your attacks. Step out of red ground.
- 403      prompt: F Light the lamp
- 403      news: The Far Shore Level 5 || What the Lake Dragged In Boglings slain || Moll Harrow He's got thin. Tell him the eel was dry.
- 403      CUT OFF: quest__name: What the Lake Dragged In
- 417 # 030-02.02-fight-bogling_caller.jpg L5 100% at 273,0.5,79 farshore near 15 | fighting Bogling Tidecaller 141/288, my life 100%
- 417      quests: Cut Loose 0/3 6 m || What the Lake Dragged In 0/8 Right here || For the Boats Lamps lit round the water 0/5 25 m
- 417      hint: × Fight A golden sign on a name means it counts. Tab picks an enemy, 12 are your attacks. Step out of red ground.
- 417      news: The Far Shore Level 5
- 417      CUT OFF: quest__name: What the Lake Dragged In
- 443 # 031-02.21-fight-bogling_caller.jpg L5 37% at 296,1.0,63 farshore near 12 | fighting Bogling Tidecaller 141/288, my life 37%
- 443      quests: Cut Loose 0/3 17 m || What the Lake Dragged In 3/8 Right here || For the Boats Lamps lit round the water 0/5 25 m
- 443      hint: × Search the dead A beam of light marks what is yours. Stand close and press F.
- 443      news: The Far Shore Level 5 || What the Lake Dragged In Boglings slain 3/8
- 443      CUT OFF: quest__name: What the Lake Dragged In
- 453      in the way: 283.3,67.5 towards 298,66
- 458 # 032-02.29-fight-bogling_caller.jpg L5 23% at 283,0.8,67 farshore near 15 | fighting Bogling Tidecaller 44/288, my life 23%
- 458      quests: Cut Loose 0/3 16 m || What the Lake Dragged In 3/8 15 m || For the Boats Lamps lit round the water 0/5 12 m
- 458      hint: × Search the dead A beam of light marks what is yours. Stand close and press F.
- 458      news: The Far Shore Level 5
- 458      CUT OFF: quest__name: What the Lake Dragged In
- 460      HELPED: nearly dead, healed: Bogling Tidecaller 5
- 497 # 033-02.59-on-the-way.jpg L5 100% at 237,0.3,115 stillmere near 10 | fighting Bogling Tidecaller 288/288, my life 100%
- 497      quests: Cut Loose 0/3 45 m || What the Lake Dragged In 4/8 Right here || For the Boats Lamps lit round the water 3/5 Right here
- 497      prompt: F Light the lamp
- 497      news: Stillmere Levels 5 to 6 || For the Boats Lamps lit round the water 3/5
- 497      CUT OFF: quest__name: What the Lake Dragged In
- 535 # 034-03.26-talk.jpg L5 100% at 169,1.7,65 stillmere near 8 | to Old Hesk
- 535      quests: Cut Loose 0/3 75 m || What the Lake Dragged In 5/8 45 m || For the Boats Return to Old Hesk You are here
- 535      news: Stillmere Levels 5 to 6
- 535      window: Old Hesk Fisher For the Boats She's put hers out, look, and lit it again. That's "goodnight". Reward +450 experience 1 4 5 Hand it inEnter BackEsc
- 535      CUT OFF: quest__name: What the Lake Dragged In
- 541 # 035-03.26-new-work.jpg L5 100% at 169,1.7,65 stillmere near 8 | to Cut Loose
- 541      quests: Cut Loose Nets hauled in 0/3 75 m || What the Lake Dragged In 5/8 45 m
- 541      hint: × Collect what you are owed The work is done. Follow the arrow back.
- 541      prompt: F Talk to Old Hesk
- 541      CUT OFF: quest__name: What the Lake Dragged In
- 554 # 036-03.29-on-the-way.jpg L5 100% at 174,1.8,47 stillmere near 11 | at work on Tangled Net
- 554      quests: Cut Loose Nets hauled in 0/3 55 m || What the Lake Dragged In 5/8 45 m
- 554      news: For the Ones It Kept 0 of 12 A lantern for each of them || Old Hesk We never settled on that. She just started doing it.
- 554      CUT OFF: quest__name: What the Lake Dragged In
- 593 # 037-04.00-on-the-way.jpg L5 100% at 256,-0.2,16 stillmere near 9 | at work on Tangled Net
- 593      quests: Cut Loose Look into the heavy one 90 m || What the Lake Dragged In 5/8 Right here
- 593      news: Stillmere Levels 5 to 6 || Cut Loose Nets hauled in 3/3
- 593      CUT OFF: quest__name: What the Lake Dragged In
- 616 # 038-04.13-fight-bogling.jpg L5 56% at 270,0.2,39 farshore near 10 | fighting Stillmere Bogling 165/299, my life 56%
- 616      quests: Cut Loose Look into the heavy one 65 m || What the Lake Dragged In 6/8 Right here
- 616      news: The Far Shore Level 5 || What the Lake Dragged In Boglings slain 6/8 || 10
- 616      CUT OFF: quest__name: What the Lake Dragged In
- 655 # 039-04.44-on-the-way.jpg L5 94% at 275,-0.1,59 farshore near 9 | fighting Bogling Tidecaller 169/288, my life 94%
- 655      quests: Cut Loose Look into the heavy one 45 m || What the Lake Dragged In Done 40 m
- 655      hint: × Collect what you are owed The work is done. Follow the arrow back.
- 655      news: The Far Shore Level 5
- 655      CUT OFF: quest__name: What the Lake Dragged In
- 672 # 040-04.52-talk.jpg L5 95% at 263,0.4,102 farshore near 10 | to Something in a Net
- 672      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 672      news: The Far Shore Level 5
- 672      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 672      CUT OFF: quest__name: What the Lake Dragged In
- 681 a window that does not close
- 689 # 041-04.58-window-stays.jpg L5 100% at 263,0.4,102 farshore near 10 | to Something in a Net
- 689      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 689      news: The Far Shore Level 5
- 689      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 689      CUT OFF: quest__name: What the Lake Dragged In
- 698 a window that does not close
- 704 # 042-05.04-window-stays.jpg L5 100% at 263,0.4,102 farshore near 10 | to Something in a Net
- 704      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 704      news: The Far Shore Level 5
- 704      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 704      CUT OFF: quest__name: What the Lake Dragged In
- 714 a window that does not close
- 720 # 043-05.10-window-stays.jpg L5 100% at 263,0.4,102 farshore near 10 | to Something in a Net
- 720      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 720      news: The Far Shore Level 5
- 720      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 720      CUT OFF: quest__name: What the Lake Dragged In
- 729 a window that does not close
- 736 # 044-05.15-window-stays.jpg L5 100% at 263,0.4,102 farshore near 10 | to Something in a Net
- 736      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 736      news: The Far Shore Level 5
- 736      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 736      CUT OFF: quest__name: What the Lake Dragged In
+   9 the server is up
+  31 in the world
+  57 # 001-00.00-level-8.jpg L8 100% at 3,8.1,112 larkwell near 55 | 
+  57      quests: Once Round: Northwatch See Sergeant Hobb You are here
+  57      prompt: F Talk to Sergeant Hobb
+  57      news: Larkwell Safe ground
+  66 # 002-00.00-area-larkwell.jpg L8 100% at 3,8.1,112 larkwell near 54 | 
+  66      quests: Once Round: Northwatch See Sergeant Hobb You are here
+  66      prompt: F Talk to Sergeant Hobb
+  66      news: Larkwell Safe ground
+  75 # 003-00.00-new-work.jpg L8 100% at 3,8.1,112 larkwell near 55 | to Sergeant Hobb
+  75      quests: Once Round: Northwatch See Sergeant Hobb You are here
+  75      prompt: F Talk to Sergeant Hobb
+  75      news: Larkwell Safe ground
+  88 # 004-00.00-talk.jpg L8 100% at 3,8.1,110 larkwell near 55 | to Sergeant Hobb
+  88      quests: Once Round: Northwatch See Sergeant Hobb You are here
+  88      news: Larkwell Safe ground
+  88      window: Sergeant Hobb Town Watch The book of the bounds, page 9 of 11 Once Round: Northwatch My corporal had three dozen men in autumn. It's two dozen now. I'm sending him the best I have, which is a letter and you. Report to Corporal Vane at Northwatch Northwatch Camp, safe ground Reward +825 experience 1 99 3 AcceptEnter
+ 107 # 005-00.08-area-crossways.jpg L8 100% at -2,7.6,67 crossways near 10 | to Corporal Vane
+ 107      quests: Once Round: Northwatch Report to Corporal Vane at Northwatch 170 m
+ 138 # 006-00.29-area-northwatch.jpg L8 100% at 12,19.8,-72 northwatch near 13 | to Corporal Vane
+ 138      quests: Once Round: Northwatch Report to Corporal Vane at Northwatch 30 m
+ 152 # 007-00.33-talk.jpg L8 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+ 152      quests: Once Round: Northwatch Report to Corporal Vane at Northwatch You are here
+ 152      news: Northwatch Camp Safe ground
+ 152      window: Corporal Vane Northwatch The book of the bounds, page 9 of 11 Once Round: Northwatch Reinforcements! With a letter saying there are no reinforcements. Reward +825 experience 1 99 3 I came as askedEnter
+ 158 # 008-00.34-talk.jpg L8 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+ 158      quests: Once Round: Northwatch Report to Corporal Vane at Northwatch You are here
+ 158      news: Northwatch Camp Safe ground
+ 158      window: Corporal Vane Northwatch Red Sashes They were ours once. They buried me, and one of them kept my shirt. Thin them out. Don't put a hole in the shirt. Redsash bandits slain Redsash Hold, levels 8 to 9 4 What comes after that, one will see then. Reward +825 experience 1 99 One of these, when it is done AcceptEnter
+ 164 # 009-00.34-new-work.jpg L8 100% at 17,24.0,-99 northwatch near 13 | to Red Sashes
+ 164      quests: Red Sashes Redsash bandits slain 0/4 60 m
+ 164      prompt: F Talk to Corporal Vane
+ 164      news: Northwatch Camp Safe ground
+ 179 # 010-00.39-area-redsash.jpg L8 100% at 44,26.4,-125 redsash near 9 | to Red Sashes
+ 179      quests: Red Sashes Redsash bandits slain 0/4 40 m
+ 179      news: Corporal Vane When an archer draws a line on the ground, step off the line!
+ 217 # 011-01.08-fight-cutthroat.jpg L8 38% at 58,32.0,-184 redsash near 7 | fighting Redsash Cutthroat 282/486, my life 38%
+ 217      quests: Red Sashes Redsash bandits slain 2/4 Right here
+ 217      news: Redsash Hold Levels 8 to 9 || Red Sashes Redsash bandits slain 2/4
+ 222      HELPED: nearly dead, healed: Redsash Cutthroat 8
+ 257 # 012-01.38-on-the-way.jpg L8 25% at 99,35.0,-192 redsash near 6 | fighting Captain Rusk 1352/2080, my life 25%
+ 257      quests: Red Sashes Find the man in the shirt 85 m
+ 257      news: Redsash Hold Levels 8 to 9
+ 257      CUT OFF: uf__title: The Red Sash
+ 260      HELPED: nearly dead, healed: Captain Rusk 9
+ 283      HELPED: nearly dead, healed: 
+ 298 # 013-02.09-on-the-way.jpg L8 100% at 96,31.0,-144 redsash near 2 | to A Man in a Good Shirt
+ 298      quests: Red Sashes Find the man in the shirt 50 m
+ 298      news: Redsash Hold Levels 8 to 9
+ 316 # 014-02.16-talk.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 316      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 316      news: The Relief A man of the Host is running towards you, waving
+ 316      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 325 a window that does not close
+ 333 # 015-02.20-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 333      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 333      news: The Relief Stand your watch, or walk on
+ 333      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 343 a window that does not close
+ 350 # 016-02.24-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 11 | to A Man in a Good Shirt
+ 350      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 350      news: Redsash Hold Levels 8 to 9 Deserters in an old border fort, wearing what they took from the dead. || The Relief You are on duty until somebody relieves you. Nobody will.
+ 350      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 350      ON TOP OF EACH OTHER: quest.is-followed "Red Sashes Send them home," x moment.is-good "The Relief You are on duty"
+ 359 a window that does not close
+ 366 # 017-02.30-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 366      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 366      news: Redsash Hold Levels 8 to 9
+ 366      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 375 a window that does not close
+ 382 # 018-02.35-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+ 382      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 382      news: Redsash Hold Levels 8 to 9
+ 382      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 392 a window that does not close
+ 398 # 019-02.41-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 398      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 398      news: Redsash Hold Levels 8 to 9
+ 398      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 408 a window that does not close
+ 415 # 020-02.46-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 415      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 415      news: Redsash Hold Levels 8 to 9
+ 415      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 424 a window that does not close
+ 431 # 021-02.52-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+ 431      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 431      news: Redsash Hold Levels 8 to 9
+ 431      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 440 a window that does not close
+ 447 # 022-02.57-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 447      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 447      news: Redsash Hold Levels 8 to 9
+ 447      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 457 a window that does not close
+ 464 # 023-03.03-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 464      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 464      news: Redsash Hold Levels 8 to 9
+ 464      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 473 a window that does not close
+ 480 # 024-03.08-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 480      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 480      news: Redsash Hold Levels 8 to 9
+ 480      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 489 a window that does not close
+ 496 # 025-03.14-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+ 496      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 496      news: Redsash Hold Levels 8 to 9
+ 496      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 506 a window that does not close
+ 513 # 026-03.19-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 513      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 513      news: Redsash Hold Levels 8 to 9
+ 513      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 522 a window that does not close
+ 529 # 027-03.25-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 529      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 529      news: Redsash Hold Levels 8 to 9
+ 529      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 538 a window that does not close
+ 545 # 028-03.30-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 545      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 545      news: Redsash Hold Levels 8 to 9
+ 545      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 555 a window that does not close
+ 565 # 029-03.36-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 565      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 565      news: Redsash Hold Levels 8 to 9
+ 565      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 575 a window that does not close
+ 584 # 030-03.44-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+ 584      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 584      news: Redsash Hold Levels 8 to 9
+ 584      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 593 a window that does not close
+ 600 # 031-03.49-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 600      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 600      news: Redsash Hold Levels 8 to 9
+ 600      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 610 a window that does not close
+ 617 # 032-03.53-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 617      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 617      news: Redsash Hold Levels 8 to 9
+ 617      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 627 a window that does not close
+ 634 # 033-03.57-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 634      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 634      news: Redsash Hold Levels 8 to 9
+ 634      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 643 a window that does not close
+ 652 # 034-04.01-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 652      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 652      news: Redsash Hold Levels 8 to 9
+ 652      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 661 a window that does not close
+ 669 # 035-04.05-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 669      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 669      news: Redsash Hold Levels 8 to 9
+ 669      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 678 a window that does not close
+ 685 # 036-04.10-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 685      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 685      news: Redsash Hold Levels 8 to 9
+ 685      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 695 a window that does not close
+ 702 # 037-04.15-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+ 702      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 702      news: Redsash Hold Levels 8 to 9
+ 702      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 712 a window that does not close
+ 719 # 038-04.21-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 719      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 719      news: Redsash Hold Levels 8 to 9
+ 719      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 728 a window that does not close
+ 736 # 039-04.26-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 736      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 736      news: Redsash Hold Levels 8 to 9
+ 736      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
  745 a window that does not close
- 751 # 045-05.21-window-stays.jpg L5 100% at 263,0.4,102 farshore near 10 | to Something in a Net
- 751      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 751      news: The Far Shore Level 5
- 751      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 751      CUT OFF: quest__name: What the Lake Dragged In
- 761 a window that does not close
- 767 # 046-05.27-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
- 767      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 767      news: The Far Shore Level 5
- 767      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 767      CUT OFF: quest__name: What the Lake Dragged In
- 776 a window that does not close
- 783 # 047-05.33-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
- 783      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 783      news: The Far Shore Level 5
- 783      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 783      CUT OFF: quest__name: What the Lake Dragged In
- 792 a window that does not close
- 798 # 048-05.39-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
- 798      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 798      news: The Far Shore Level 5
- 798      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 798      CUT OFF: quest__name: What the Lake Dragged In
- 808 a window that does not close
- 813 # 049-05.45-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
- 813      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 813      news: The Far Shore Level 5
- 813      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 813      CUT OFF: quest__name: What the Lake Dragged In
- 822 a window that does not close
- 828 # 050-05.51-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
- 828      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 828      news: The Far Shore Level 5
- 828      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 828      CUT OFF: quest__name: What the Lake Dragged In
- 838 a window that does not close
- 844 # 051-05.57-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
- 844      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 844      news: The Far Shore Level 5
- 844      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 844      CUT OFF: quest__name: What the Lake Dragged In
- 853 a window that does not close
- 859 # 052-06.03-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
- 859      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 859      news: The Far Shore Level 5
- 859      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 859      CUT OFF: quest__name: What the Lake Dragged In
- 869 a window that does not close
- 875 # 053-06.09-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
- 875      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 875      news: The Far Shore Level 5
- 875      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 875      CUT OFF: quest__name: What the Lake Dragged In
- 884 a window that does not close
- 891 # 054-06.15-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
- 891      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 891      news: The Far Shore Level 5
- 891      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 891      CUT OFF: quest__name: What the Lake Dragged In
- 900 a window that does not close
- 906 # 055-06.21-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
- 906      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 906      news: The Far Shore Level 5
- 906      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 906      CUT OFF: quest__name: What the Lake Dragged In
- 916 a window that does not close
- 922 # 056-06.27-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
- 922      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 922      news: The Far Shore Level 5
- 922      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 922      CUT OFF: quest__name: What the Lake Dragged In
- 931 a window that does not close
- 937 # 057-06.33-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
- 937      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 937      news: The Far Shore Level 5
- 937      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 937      CUT OFF: quest__name: What the Lake Dragged In
- 947 a window that does not close
- 953 # 058-06.39-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
- 953      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 953      news: The Far Shore Level 5
- 953      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 953      CUT OFF: quest__name: What the Lake Dragged In
- 962 a window that does not close
- 967 # 059-06.45-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
- 967      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 967      news: The Far Shore Level 5
- 967      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 967      CUT OFF: quest__name: What the Lake Dragged In
- 977 a window that does not close
- 983 # 060-06.50-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
- 983      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 983      news: The Far Shore Level 5
- 983      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 983      CUT OFF: quest__name: What the Lake Dragged In
- 992 a window that does not close
- 998 # 061-06.56-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
- 998      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
- 998      news: The Far Shore Level 5
- 998      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 998      CUT OFF: quest__name: What the Lake Dragged In
-1008 a window that does not close
-1014 # 062-07.02-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1014      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1014      news: The Far Shore Level 5
-1014      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1014      CUT OFF: quest__name: What the Lake Dragged In
-1023 a window that does not close
-1029 # 063-07.08-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1029      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1029      news: The Far Shore Level 5
-1029      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1029      CUT OFF: quest__name: What the Lake Dragged In
-1039 a window that does not close
-1043 # 064-07.14-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1043      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1043      news: The Far Shore Level 5
-1043      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1043      CUT OFF: quest__name: What the Lake Dragged In
-1053 a window that does not close
-1058 # 065-07.20-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1058      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1058      news: The Far Shore Level 5
-1058      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1058      CUT OFF: quest__name: What the Lake Dragged In
-1067 a window that does not close
-1073 # 066-07.26-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1073      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1073      news: The Far Shore Level 5
-1073      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1073      CUT OFF: quest__name: What the Lake Dragged In
-1083 a window that does not close
-1089 # 067-07.32-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1089      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1089      news: The Far Shore Level 5
-1089      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1089      CUT OFF: quest__name: What the Lake Dragged In
-1098 a window that does not close
-1104 # 068-07.38-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1104      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1104      news: The Far Shore Level 5
-1104      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1104      CUT OFF: quest__name: What the Lake Dragged In
-1114 a window that does not close
-1120 # 069-07.44-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1120      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1120      news: The Far Shore Level 5
-1120      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1120      CUT OFF: quest__name: What the Lake Dragged In
-1129 a window that does not close
-1135 # 070-07.50-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1135      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1135      news: The Far Shore Level 5
-1135      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1135      CUT OFF: quest__name: What the Lake Dragged In
-1144 a window that does not close
-1150 # 071-07.56-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1150      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1150      news: The Far Shore Level 5
-1150      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1150      CUT OFF: quest__name: What the Lake Dragged In
-1160 a window that does not close
-1166 # 072-08.02-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1166      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1166      news: The Far Shore Level 5
-1166      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1166      CUT OFF: quest__name: What the Lake Dragged In
-1175 a window that does not close
-1182 # 073-08.08-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1182      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1182      news: The Far Shore Level 5
-1182      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1182      CUT OFF: quest__name: What the Lake Dragged In
-1192 a window that does not close
-1197 # 074-08.14-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1197      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1197      news: The Far Shore Level 5
-1197      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1197      CUT OFF: quest__name: What the Lake Dragged In
-1206 a window that does not close
-1212 # 075-08.20-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1212      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1212      news: The Far Shore Level 5
-1212      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1212      CUT OFF: quest__name: What the Lake Dragged In
-1222 a window that does not close
-1226 # 076-08.26-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1226      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1226      news: The Far Shore Level 5
-1226      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1226      CUT OFF: quest__name: What the Lake Dragged In
-1236 a window that does not close
-1242 # 077-08.33-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1242      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1242      news: The Far Shore Level 5
-1242      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1242      CUT OFF: quest__name: What the Lake Dragged In
-1251 a window that does not close
-1257 # 078-08.39-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1257      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1257      news: The Far Shore Level 5
-1257      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1257      CUT OFF: quest__name: What the Lake Dragged In
-1267 a window that does not close
-1272 # 079-08.45-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1272      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1272      news: The Far Shore Level 5
-1272      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1272      CUT OFF: quest__name: What the Lake Dragged In
-1282 a window that does not close
-1288 # 080-08.51-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1288      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1288      news: The Far Shore Level 5
-1288      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1288      CUT OFF: quest__name: What the Lake Dragged In
+ 752 # 040-04.31-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 752      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 752      news: Redsash Hold Levels 8 to 9
+ 752      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 762 a window that does not close
+ 769 # 041-04.36-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 769      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 769      news: Redsash Hold Levels 8 to 9
+ 769      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 779 a window that does not close
+ 786 # 042-04.41-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 786      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 786      news: Redsash Hold Levels 8 to 9
+ 786      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 795 a window that does not close
+ 803 # 043-04.46-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 803      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 803      news: Redsash Hold Levels 8 to 9
+ 803      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 812 a window that does not close
+ 819 # 044-04.52-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 819      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 819      news: Redsash Hold Levels 8 to 9
+ 819      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 829 a window that does not close
+ 836 # 045-04.57-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 836      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 836      news: Redsash Hold Levels 8 to 9
+ 836      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 845 a window that does not close
+ 853 # 046-05.02-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 853      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 853      news: Redsash Hold Levels 8 to 9
+ 853      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 862 a window that does not close
+ 870 # 047-05.07-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 870      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 870      news: Redsash Hold Levels 8 to 9
+ 870      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 879 a window that does not close
+ 886 # 048-05.13-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 886      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 886      news: Redsash Hold Levels 8 to 9
+ 886      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 896 a window that does not close
+ 903 # 049-05.18-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 903      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 903      news: Redsash Hold Levels 8 to 9
+ 903      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 913 a window that does not close
+ 920 # 050-05.23-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 920      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 920      news: Redsash Hold Levels 8 to 9
+ 920      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 929 a window that does not close
+ 936 # 051-05.28-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 936      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 936      news: Redsash Hold Levels 8 to 9
+ 936      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 946 a window that does not close
+ 953 # 052-05.33-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+ 953      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 953      news: Redsash Hold Levels 8 to 9
+ 953      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 963 a window that does not close
+ 970 # 053-05.39-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 970      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 970      news: Redsash Hold Levels 8 to 9
+ 970      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 979 a window that does not close
+ 986 # 054-05.44-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+ 986      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 986      news: Redsash Hold Levels 8 to 9
+ 986      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 996 a window that does not close
+1003 # 055-05.49-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+1003      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1003      news: Redsash Hold Levels 8 to 9
+1003      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1012 a window that does not close
+1019 # 056-05.55-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+1019      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1019      news: Redsash Hold Levels 8 to 9
+1019      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1029 a window that does not close
+1036 # 057-06.00-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+1036      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1036      news: Redsash Hold Levels 8 to 9
+1036      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1045 a window that does not close
+1051 # 058-06.05-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+1051      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1051      news: Redsash Hold Levels 8 to 9
+1051      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1060 a window that does not close
+1066 # 059-06.11-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+1066      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1066      news: Redsash Hold Levels 8 to 9
+1066      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1075 a window that does not close
+1082 # 060-06.17-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 10 | to A Man in a Good Shirt
+1082      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1082      news: Redsash Hold Levels 8 to 9
+1082      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1092 a window that does not close
+1099 # 061-06.22-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+1099      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1099      news: Redsash Hold Levels 8 to 9
+1099      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1108 a window that does not close
+1115 # 062-06.28-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+1115      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1115      news: Redsash Hold Levels 8 to 9
+1115      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1125 a window that does not close
+1132 # 063-06.33-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+1132      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1132      news: Redsash Hold Levels 8 to 9
+1132      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1141 a window that does not close
+1148 # 064-06.38-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 10 | to A Man in a Good Shirt
+1148      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1148      news: Redsash Hold Levels 8 to 9
+1148      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1157 a window that does not close
+1164 # 065-06.44-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+1164      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1164      news: Redsash Hold Levels 8 to 9
+1164      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1174 a window that does not close
+1181 # 066-06.49-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+1181      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1181      news: Redsash Hold Levels 8 to 9
+1181      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1190 a window that does not close
+1199 # 067-06.53-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+1199      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1199      news: Redsash Hold Levels 8 to 9
+1199      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1208 a window that does not close
+1216 # 068-06.57-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+1216      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1216      news: Redsash Hold Levels 8 to 9
+1216      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1226 a window that does not close
+1234 # 069-07.01-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+1234      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1234      news: Redsash Hold Levels 8 to 9
+1234      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1244 a window that does not close
+1252 # 070-07.05-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+1252      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1252      news: Redsash Hold Levels 8 to 9
+1252      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1261 a window that does not close
+1269 # 071-07.10-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+1269      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1269      news: Redsash Hold Levels 8 to 9
+1269      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1279 a window that does not close
+1287 # 072-07.14-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+1287      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1287      news: Redsash Hold Levels 8 to 9
+1287      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
 1297 a window that does not close
-1302 # 081-08.57-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
-1302      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
-1302      news: The Far Shore Level 5
-1302      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
-1302      CUT OFF: quest__name: What the Lake Dragged In
-1302 the end {"played":538050.0000000279,"deaths":0,"level":5,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:pelts","tale:greymaw","tale:hens","tale:sacks","tale:wax","tale:crossed_out","tale:lake","tale:across","tale:lamps"],"log":["tale:nets active 3,1,0,0,0","tale:boglings ready 8"]}
+1305 # 073-07.18-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+1305      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1305      news: Redsash Hold Levels 8 to 9
+1305      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1305 the end {"played":439300.0000000108,"deaths":0,"level":8,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:spinners","tale:birds","tale:moonpetal","tale:silkmother","tale:tallowick","tale:wicks","tale:crossed_out","tale:roll","tale:code","tale:short","tale:north"],"log":["tale:sashes active 4,1,0,0,0,0"]}

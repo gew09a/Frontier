@@ -1,0 +1,351 @@
+   9 the server is up
+  31 in the world
+  57 # 001-00.00-level-8.jpg L8 100% at 3,8.1,112 larkwell near 55 | 
+  57      quests: Once Round: Northwatch See Sergeant Hobb You are here
+  57      prompt: F Talk to Sergeant Hobb
+  57      news: Larkwell Safe ground
+  66 # 002-00.00-area-larkwell.jpg L8 100% at 3,8.1,112 larkwell near 54 | 
+  66      quests: Once Round: Northwatch See Sergeant Hobb You are here
+  66      prompt: F Talk to Sergeant Hobb
+  66      news: Larkwell Safe ground
+  75 # 003-00.00-new-work.jpg L8 100% at 3,8.1,112 larkwell near 55 | to Sergeant Hobb
+  75      quests: Once Round: Northwatch See Sergeant Hobb You are here
+  75      prompt: F Talk to Sergeant Hobb
+  75      news: Larkwell Safe ground
+  88 # 004-00.00-talk.jpg L8 100% at 3,8.1,110 larkwell near 55 | to Sergeant Hobb
+  88      quests: Once Round: Northwatch See Sergeant Hobb You are here
+  88      news: Larkwell Safe ground
+  88      window: Sergeant Hobb Town Watch The book of the bounds, page 9 of 11 Once Round: Northwatch My corporal had three dozen men in autumn. It's two dozen now. I'm sending him the best I have, which is a letter and you. Report to Corporal Vane at Northwatch Northwatch Camp, safe ground Reward +825 experience 1 99 3 AcceptEnter
+ 107 # 005-00.08-area-crossways.jpg L8 100% at -2,7.6,67 crossways near 10 | to Corporal Vane
+ 107      quests: Once Round: Northwatch Report to Corporal Vane at Northwatch 170 m
+ 138 # 006-00.29-area-northwatch.jpg L8 100% at 12,19.8,-72 northwatch near 13 | to Corporal Vane
+ 138      quests: Once Round: Northwatch Report to Corporal Vane at Northwatch 30 m
+ 152 # 007-00.33-talk.jpg L8 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+ 152      quests: Once Round: Northwatch Report to Corporal Vane at Northwatch You are here
+ 152      news: Northwatch Camp Safe ground
+ 152      window: Corporal Vane Northwatch The book of the bounds, page 9 of 11 Once Round: Northwatch Reinforcements! With a letter saying there are no reinforcements. Reward +825 experience 1 99 3 I came as askedEnter
+ 158 # 008-00.34-talk.jpg L8 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+ 158      quests: Once Round: Northwatch Report to Corporal Vane at Northwatch You are here
+ 158      news: Northwatch Camp Safe ground
+ 158      window: Corporal Vane Northwatch Red Sashes They were ours once. They buried me, and one of them kept my shirt. Thin them out. Don't put a hole in the shirt. Redsash bandits slain Redsash Hold, levels 8 to 9 4 What comes after that, one will see then. Reward +825 experience 1 99 One of these, when it is done AcceptEnter
+ 164 # 009-00.34-new-work.jpg L8 100% at 17,24.0,-99 northwatch near 13 | to Red Sashes
+ 164      quests: Red Sashes Redsash bandits slain 0/4 60 m
+ 164      prompt: F Talk to Corporal Vane
+ 164      news: Northwatch Camp Safe ground
+ 179 # 010-00.39-area-redsash.jpg L8 100% at 44,26.4,-125 redsash near 9 | to Red Sashes
+ 179      quests: Red Sashes Redsash bandits slain 0/4 40 m
+ 179      news: Corporal Vane When an archer draws a line on the ground, step off the line!
+ 217 # 011-01.08-fight-cutthroat.jpg L8 38% at 58,32.0,-184 redsash near 7 | fighting Redsash Cutthroat 282/486, my life 38%
+ 217      quests: Red Sashes Redsash bandits slain 2/4 Right here
+ 217      news: Redsash Hold Levels 8 to 9 || Red Sashes Redsash bandits slain 2/4
+ 222      HELPED: nearly dead, healed: Redsash Cutthroat 8
+ 257 # 012-01.38-on-the-way.jpg L8 25% at 99,35.0,-192 redsash near 6 | fighting Captain Rusk 1352/2080, my life 25%
+ 257      quests: Red Sashes Find the man in the shirt 85 m
+ 257      news: Redsash Hold Levels 8 to 9
+ 257      CUT OFF: uf__title: The Red Sash
+ 260      HELPED: nearly dead, healed: Captain Rusk 9
+ 283      HELPED: nearly dead, healed: 
+ 298 # 013-02.09-on-the-way.jpg L8 100% at 96,31.0,-144 redsash near 2 | to A Man in a Good Shirt
+ 298      quests: Red Sashes Find the man in the shirt 50 m
+ 298      news: Redsash Hold Levels 8 to 9
+ 316 # 014-02.16-talk.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 316      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 316      news: The Relief A man of the Host is running towards you, waving
+ 316      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 325 a window that does not close
+ 333 # 015-02.20-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 333      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 333      news: The Relief Stand your watch, or walk on
+ 333      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 343 a window that does not close
+ 350 # 016-02.24-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 11 | to A Man in a Good Shirt
+ 350      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 350      news: Redsash Hold Levels 8 to 9 Deserters in an old border fort, wearing what they took from the dead. || The Relief You are on duty until somebody relieves you. Nobody will.
+ 350      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 350      ON TOP OF EACH OTHER: quest.is-followed "Red Sashes Send them home," x moment.is-good "The Relief You are on duty"
+ 359 a window that does not close
+ 366 # 017-02.30-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 366      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 366      news: Redsash Hold Levels 8 to 9
+ 366      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 375 a window that does not close
+ 382 # 018-02.35-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+ 382      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 382      news: Redsash Hold Levels 8 to 9
+ 382      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 392 a window that does not close
+ 398 # 019-02.41-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 398      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 398      news: Redsash Hold Levels 8 to 9
+ 398      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 408 a window that does not close
+ 415 # 020-02.46-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 415      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 415      news: Redsash Hold Levels 8 to 9
+ 415      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 424 a window that does not close
+ 431 # 021-02.52-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+ 431      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 431      news: Redsash Hold Levels 8 to 9
+ 431      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 440 a window that does not close
+ 447 # 022-02.57-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 447      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 447      news: Redsash Hold Levels 8 to 9
+ 447      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 457 a window that does not close
+ 464 # 023-03.03-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 464      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 464      news: Redsash Hold Levels 8 to 9
+ 464      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 473 a window that does not close
+ 480 # 024-03.08-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 480      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 480      news: Redsash Hold Levels 8 to 9
+ 480      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 489 a window that does not close
+ 496 # 025-03.14-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+ 496      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 496      news: Redsash Hold Levels 8 to 9
+ 496      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 506 a window that does not close
+ 513 # 026-03.19-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 513      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 513      news: Redsash Hold Levels 8 to 9
+ 513      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 522 a window that does not close
+ 529 # 027-03.25-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 529      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 529      news: Redsash Hold Levels 8 to 9
+ 529      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 538 a window that does not close
+ 545 # 028-03.30-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 545      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 545      news: Redsash Hold Levels 8 to 9
+ 545      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 555 a window that does not close
+ 565 # 029-03.36-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 565      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 565      news: Redsash Hold Levels 8 to 9
+ 565      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 575 a window that does not close
+ 584 # 030-03.44-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+ 584      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 584      news: Redsash Hold Levels 8 to 9
+ 584      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 593 a window that does not close
+ 600 # 031-03.49-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 600      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 600      news: Redsash Hold Levels 8 to 9
+ 600      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 610 a window that does not close
+ 617 # 032-03.53-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 617      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 617      news: Redsash Hold Levels 8 to 9
+ 617      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 627 a window that does not close
+ 634 # 033-03.57-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 634      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 634      news: Redsash Hold Levels 8 to 9
+ 634      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 643 a window that does not close
+ 652 # 034-04.01-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 652      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 652      news: Redsash Hold Levels 8 to 9
+ 652      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 661 a window that does not close
+ 669 # 035-04.05-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 669      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 669      news: Redsash Hold Levels 8 to 9
+ 669      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 678 a window that does not close
+ 685 # 036-04.10-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 685      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 685      news: Redsash Hold Levels 8 to 9
+ 685      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 695 a window that does not close
+ 702 # 037-04.15-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+ 702      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 702      news: Redsash Hold Levels 8 to 9
+ 702      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 712 a window that does not close
+ 719 # 038-04.21-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 719      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 719      news: Redsash Hold Levels 8 to 9
+ 719      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 728 a window that does not close
+ 736 # 039-04.26-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 736      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 736      news: Redsash Hold Levels 8 to 9
+ 736      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 745 a window that does not close
+ 752 # 040-04.31-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 752      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 752      news: Redsash Hold Levels 8 to 9
+ 752      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 762 a window that does not close
+ 769 # 041-04.36-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 769      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 769      news: Redsash Hold Levels 8 to 9
+ 769      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 779 a window that does not close
+ 786 # 042-04.41-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 786      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 786      news: Redsash Hold Levels 8 to 9
+ 786      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 795 a window that does not close
+ 803 # 043-04.46-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 803      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 803      news: Redsash Hold Levels 8 to 9
+ 803      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 812 a window that does not close
+ 819 # 044-04.52-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 819      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 819      news: Redsash Hold Levels 8 to 9
+ 819      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 829 a window that does not close
+ 836 # 045-04.57-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 836      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 836      news: Redsash Hold Levels 8 to 9
+ 836      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 845 a window that does not close
+ 853 # 046-05.02-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 853      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 853      news: Redsash Hold Levels 8 to 9
+ 853      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 862 a window that does not close
+ 870 # 047-05.07-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 870      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 870      news: Redsash Hold Levels 8 to 9
+ 870      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 879 a window that does not close
+ 886 # 048-05.13-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 886      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 886      news: Redsash Hold Levels 8 to 9
+ 886      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 896 a window that does not close
+ 903 # 049-05.18-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+ 903      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 903      news: Redsash Hold Levels 8 to 9
+ 903      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 913 a window that does not close
+ 920 # 050-05.23-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 920      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 920      news: Redsash Hold Levels 8 to 9
+ 920      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 929 a window that does not close
+ 936 # 051-05.28-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 936      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 936      news: Redsash Hold Levels 8 to 9
+ 936      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 946 a window that does not close
+ 953 # 052-05.33-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+ 953      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 953      news: Redsash Hold Levels 8 to 9
+ 953      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 963 a window that does not close
+ 970 # 053-05.39-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+ 970      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 970      news: Redsash Hold Levels 8 to 9
+ 970      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 979 a window that does not close
+ 986 # 054-05.44-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+ 986      quests: Red Sashes Send them home, or send him home, and finish it Right here
+ 986      news: Redsash Hold Levels 8 to 9
+ 986      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+ 996 a window that does not close
+1003 # 055-05.49-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+1003      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1003      news: Redsash Hold Levels 8 to 9
+1003      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1012 a window that does not close
+1019 # 056-05.55-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+1019      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1019      news: Redsash Hold Levels 8 to 9
+1019      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1029 a window that does not close
+1036 # 057-06.00-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+1036      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1036      news: Redsash Hold Levels 8 to 9
+1036      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1045 a window that does not close
+1051 # 058-06.05-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+1051      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1051      news: Redsash Hold Levels 8 to 9
+1051      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1060 a window that does not close
+1066 # 059-06.11-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+1066      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1066      news: Redsash Hold Levels 8 to 9
+1066      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1075 a window that does not close
+1082 # 060-06.17-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 10 | to A Man in a Good Shirt
+1082      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1082      news: Redsash Hold Levels 8 to 9
+1082      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1092 a window that does not close
+1099 # 061-06.22-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+1099      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1099      news: Redsash Hold Levels 8 to 9
+1099      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1108 a window that does not close
+1115 # 062-06.28-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+1115      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1115      news: Redsash Hold Levels 8 to 9
+1115      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1125 a window that does not close
+1132 # 063-06.33-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+1132      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1132      news: Redsash Hold Levels 8 to 9
+1132      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1141 a window that does not close
+1148 # 064-06.38-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 10 | to A Man in a Good Shirt
+1148      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1148      news: Redsash Hold Levels 8 to 9
+1148      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1157 a window that does not close
+1164 # 065-06.44-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+1164      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1164      news: Redsash Hold Levels 8 to 9
+1164      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1174 a window that does not close
+1181 # 066-06.49-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+1181      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1181      news: Redsash Hold Levels 8 to 9
+1181      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1190 a window that does not close
+1199 # 067-06.53-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+1199      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1199      news: Redsash Hold Levels 8 to 9
+1199      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1208 a window that does not close
+1216 # 068-06.57-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+1216      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1216      news: Redsash Hold Levels 8 to 9
+1216      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1226 a window that does not close
+1234 # 069-07.01-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 7 | to A Man in a Good Shirt
+1234      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1234      news: Redsash Hold Levels 8 to 9
+1234      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1244 a window that does not close
+1252 # 070-07.05-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+1252      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1252      news: Redsash Hold Levels 8 to 9
+1252      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1261 a window that does not close
+1269 # 071-07.10-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+1269      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1269      news: Redsash Hold Levels 8 to 9
+1269      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1279 a window that does not close
+1287 # 072-07.14-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 9 | to A Man in a Good Shirt
+1287      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1287      news: Redsash Hold Levels 8 to 9
+1287      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1297 a window that does not close
+1305 # 073-07.18-window-stays.jpg L8 100% at 52,26.9,-125 redsash near 8 | to A Man in a Good Shirt
+1305      quests: Red Sashes Send them home, or send him home, and finish it Right here
+1305      news: Redsash Hold Levels 8 to 9
+1305      window: A Man in a Good Shirt Not Fighting I dug him out! I only took it because it was wet, and then there was never a good moment. There's more of us who'd go back. 1 Give me the shirt. I'll show it to them. 2 You go home. The others have burnt too many carts.
+1305 the end {"played":439300.0000000108,"deaths":0,"level":8,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:spinners","tale:birds","tale:moonpetal","tale:silkmother","tale:tallowick","tale:wicks","tale:crossed_out","tale:roll","tale:code","tale:short","tale:north"],"log":["tale:sashes active 4,1,0,0,0,0"]}
