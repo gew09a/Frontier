@@ -1,21 +1,5 @@
-  time is up after 15 of 129 m
-
-town (15 m), low: 743k triangles, 206 calls at its end; 512 s
-  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
-  things              67863              100            1367      2 m       2.05 %                   7 %   too much
-  grass                1933                0              37     15 m       0.09 %                   4 %
-  light                 477                0              22      7 m       0.02 %                   9 %
-  time is up after 9 of 129 m
-
-town (9 m), auto: 1376k triangles, 282 calls at its end; 514 s
-  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
-  things              30515               89             681      1 m       1.24 %                   5 %   too much
-  grass               14169              100             230      1 m       0.46 %                   5 %   too much
-  light                 798                0              23      7 m       0.02 %                   9 %
-  time is up after 6 of 129 m
-
-town (6 m), high: 2161k triangles, 411 calls at its end; 526 s
-  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
-  grass               19683              100             260      2 m       0.50 %                   5 %   too much
-  things               3794               33              85      2 m       0.19 %                   5 %
-  light                 819                0              18      5 m       0.04 %                   5 %
+street-h {"calls":197,"triangles":4663742,"programs":49,"geometries":83,"createMs":8304,"updateMs":0.652}
+gate-h {"calls":86,"triangles":1775926,"createMs":8304,"updateMs":0.388}
+market-h {"calls":78,"triangles":1289624,"createMs":8304,"updateMs":0.438}
+farm-h {"calls":62,"triangles":1284183,"createMs":8304,"updateMs":0.295}
+farmhouse-h {"calls":58,"triangles":1238667,"createMs":8304,"updateMs":0.23}
