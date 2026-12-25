@@ -96,7 +96,7 @@ function population(): Beast[] {
 export function* lifeSteps(): Steps<Life> {
   const beasts = population(), geos: [Model, THREE.BufferGeometry][] = [], ids = {} as Record<Model, number>;
   yield 0.2;
-  for (const k of Object.keys(MODELS) as Model[]) { geos.push([k, propGeometry(MODELS[k]())]); yield 0.2 + (0.7 * geos.length) / 25; }
+  for (const k of Object.keys(MODELS) as Model[]) { geos.push([k, propGeometry(MODELS[k]())]); yield 0.2 + (0.7 * geos.length) / Object.keys(MODELS).length; }
   let verts = 0, idx = 0;
   for (const [, g] of geos) { verts += g.getAttribute('position').count; idx += g.index!.count; }
   const mat = createWorldMaterial({ key: 'life', patch: (s) => {
