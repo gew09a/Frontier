@@ -16,17 +16,58 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 6 tests using 1 worker
+Running 1 test using 1 worker
 
-(node:3739) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.3m)
-  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (37.4s)
-  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (41.1s)
-  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (1.0m)
-  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (5.2s)
-  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.5m)
+round 0
+before       {"t":21217,"toHer":34.49,"server":34.49,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":147.4}
+travelled    {"t":21960,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":147.4}
+walked       {"t":22904,"toHer":0.52,"server":0.52,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":77}
+pressed      {"t":22922,"toHer":0.52,"server":0.52,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":77}
+1.5 s later  {"t":24438,"toHer":0.52,"server":0.52,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":50.8}
+taught       {"t":25438,"toHer":0.52,"server":0.52,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":50.8}
+closed       {"t":26388,"toHer":0.52,"server":0.52,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":50.8}
+round 1
+before       {"t":26395,"toHer":0.52,"server":0.52,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":50.8}
+travelled    {"t":26821,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":45.6}
+walked       {"t":27574,"toHer":1.07,"server":1.07,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":45.6}
+pressed      {"t":27580,"toHer":1.07,"server":1.07,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":45.6}
+1.5 s later  {"t":29099,"toHer":1.07,"server":1.07,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":39.8}
+taught       {"t":30041,"toHer":1.07,"server":1.07,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":39.8}
+closed       {"t":30885,"toHer":1.07,"server":1.07,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":32.2}
+round 2
+before       {"t":30900,"toHer":1.07,"server":1.07,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":32.2}
+travelled    {"t":31235,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":32.2}
+walked       {"t":31770,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":32.2}
+pressed      {"t":31788,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":32.2}
+1.5 s later  {"t":33301,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":31.2}
+taught       {"t":34216,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":32.2}
+closed       {"t":35049,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":31.2}
+round 3
+before       {"t":35051,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":31.2}
+travelled    {"t":35366,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":31.2}
+walked       {"t":36034,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":28.1}
+pressed      {"t":36043,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":28.1}
+1.5 s later  {"t":37550,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":26.9}
+taught       {"t":38480,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":25}
+closed       {"t":39311,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":23.5}
+round 4
+before       {"t":39313,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":23.5}
+travelled    {"t":39633,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":23.5}
+walked       {"t":40301,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":20.3}
+pressed      {"t":40318,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":20.3}
+1.5 s later  {"t":41823,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":17.5}
+taught       {"t":42751,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":20.3}
+closed       {"t":43597,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":17.5}
+round 5
+before       {"t":43600,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":17.5}
+travelled    {"t":43911,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":17.5}
+walked       {"t":44573,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":17.5}
+pressed      {"t":44582,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":17.5}
+1.5 s later  {"t":46090,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":17.1}
+taught       {"t":46970,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":17.1}
+closed       {"t":47809,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":16.5}
+  ✓  1 tests/e2e/zz-diag.spec.ts:5:1 › diag (48.1s)
 
-  Slow test file: tests/e2e/m8-briarvale.spec.ts (5.2m)
-  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
-  6 passed (6.1m)
+  1 passed (1.3m)
