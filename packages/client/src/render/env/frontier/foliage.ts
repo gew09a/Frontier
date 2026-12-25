@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mulberry32 } from '@frontier/shared';
 import { createWorldMaterial, PAINTED, styleUniforms } from '../../materials/index.ts';
 import { bladeShare, bladeUniforms } from '../blades.ts';
-import { createCrop, View, type Crop } from '../crop.ts';
+import { createCrop, spotted, View, type Crop } from '../crop.ts';
 import { flower, grassTuft, pebble, propGeometry, type Prop } from '../kit/index.ts';
 import type { GroundData } from './ground.ts';
 import { tube } from '../../materials/geo/index.ts';
@@ -134,9 +134,9 @@ export const createFoliage = (g: GroundData): Foliage => createCover(g.uniforms,
 
 /** `own`: GLSL the kinds may call, and whatever uniforms it needs are taken from `uniforms`. */
 export function createCover(uniforms: GroundData['uniforms'], kinds: readonly CoverKind[], own: string): Foliage {
-  const object = new THREE.Group(), view = new View(), made: { crop: Crop; mat: THREE.Material; n: number; /** What share is wanted, and how far that is by now. */ k: number; now: number; much: { value: number }; thin: boolean; /** Goes on from the one of this number. */ of: number; side: number; from: { value: number }; plant(by: number): { crop: Crop; n: number } }[] = [];
+  const object = new THREE.Group(), view = new View(), made: { crop: Crop; mat: THREE.Material; n: number; /** What share is wanted, and how far that is by now. */ k: number; now: number; much: { value: number }; thin: boolean; /** Goes on from the one of this number. */ of: number; side: number; geo: THREE.BufferGeometry; from: { value: number }; plant(by: number): { crop: Crop; n: number } }[] = [];
   object.name = 'foliage';
-  const rnd = mulberry32(31337), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
+  const rnd = mulberry32(31337);
   let further = 0, spanned = 1;
   const all = [...kinds.map((k) => ({ k, of: -1 })), ...kinds.flatMap((k, i) => (k.far ? [{ k: { ...k, name: `${k.name}-far`, count: k.far, tile: FAR_TILE, from: k.tile }, of: i }] : []))];
   for (const { k, of } of all) {
@@ -145,7 +145,7 @@ export function createCover(uniforms: GroundData['uniforms'], kinds: readonly Co
       key: `cover-${k.name}`, leafy: true,
       patch: (sh) => {
         Object.assign(sh.uniforms, uniforms, { uFocus: focus, uMuch: much, uTile: tile, uFrom: from }, bladeUniforms, PAINTED ? { uGrass: styleUniforms.uGrass } : {});
-        sh.vertexShader = sh.vertexShader
+        sh.vertexShader = spotted(sh.vertexShader)
           .replace('void main() {', `${PARS(k, own)}\nvoid main() {`)
           .replace('#include <color_vertex>', `#include <color_vertex>\n${PLACE(k)}`)
           .replace('#include <project_vertex>', `vec3 wpos = mat3( instanceMatrix ) * transformed * vSpot.z${k.grass ? ' * vec3( uBlades.x, uGrass.x, uBlades.x )' : ''} + vPos;\nvec4 mvPosition = viewMatrix * vec4( wpos, 1.0 );\ngl_Position = projectionMatrix * mvPosition;`)
@@ -158,15 +158,15 @@ export function createCover(uniforms: GroundData['uniforms'], kinds: readonly Co
     });
     if (k.thin) mat.side = THREE.DoubleSide;
     const geo = propGeometry(k.prop), plant = (by: number): { crop: Crop; n: number } => {
-      const n = Math.round(k.count * by * by), side = (tile.value = k.tile * by), spots = new Float32Array(n * 16);
+      const n = Math.round(k.count * by * by), side = (tile.value = k.tile * by), spots = new Float32Array(n * 4);
       for (let i = 0; i < n; i++) {
         const size = k.scale[0] + (k.scale[1] - k.scale[0]) * rnd() ** 1.5;
-        m.compose(p.set((rnd() - 0.5) * side, 0, (rnd() - 0.5) * side), q.setFromAxisAngle(up, rnd() * 6.283), s.setScalar(size)).toArray(spots, i * 16);
+        spots.set([(rnd() - 0.5) * side, (rnd() - 0.5) * side, rnd() * 6.283, size], i * 4);
       }
       const crop = createCrop(geo, mat, spots, side, k.from ? k.from * 0.33 * 0.72 : 0, side * 0.49); crop.mesh.name = k.name; object.add(crop.mesh);
       return { crop, n };
     };
-    made.push({ ...plant(1), mat, k: 1, now: -1, much, thin: k.thin === true, of, side: k.tile, from, plant });
+    made.push({ ...plant(1), mat, k: 1, now: -1, much, thin: k.thin === true, of, side: k.tile, from, plant, geo });
   }
   return {
     object,
@@ -183,8 +183,8 @@ export function createCover(uniforms: GroundData['uniforms'], kinds: readonly Co
     beyond(k) { further = k; },
     span(by) {
       if (by === spanned) return; spanned = by; const of = (side: number): number => Math.max(1, Math.min(by, SPAN_MOST / side));
-      for (const f of made) if (f.of < 0) { f.crop.mesh.removeFromParent(); f.crop.mesh.dispose(); Object.assign(f, f.plant(of(f.side))); } else f.from.value = made[f.of]!.side * of(made[f.of]!.side);
+      for (const f of made) if (f.of < 0) { f.crop.dispose(); Object.assign(f, f.plant(of(f.side))); } else f.from.value = made[f.of]!.side * of(made[f.of]!.side);
     },
-    dispose() { for (const f of made) { f.crop.mesh.geometry.dispose(); f.crop.mesh.dispose(); f.mat.dispose(); } },
+    dispose() { for (const f of made) { f.crop.dispose(); f.geo.dispose(); f.mat.dispose(); } },
   };
 }

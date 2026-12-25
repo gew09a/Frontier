@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { worldUniforms } from '../../materials/index.ts';
 import { DOWNS_LIT } from '../kit/downs.ts';
 import { FENS_LIT } from '../kit/fens.ts';
+import { WOODS_LIT } from '../kit/woods.ts';
 import { HOST_LIT } from '../kit/host/lit.ts';
 import { lightUniforms } from './light.ts';
 import type { Thing } from './models.ts';
@@ -17,10 +18,12 @@ const LIT: Readonly<Record<string, { at: readonly [number, number, number]; size
   // Between the houses, and in the middle of them; and where one comes in.
   palisade_gate: { at: [0, 3.2, 0], size: 0.95, warm: 1, k: 0.9, reach: 8 }, stone_gate: { at: [0, 4.1, -0.45], size: 1, warm: 1, k: 0.9, reach: 8.5 },
   lane_arch: { at: [0, 2.5, 0], size: 0.7, warm: 1, k: 0.9, reach: 7 }, alley_arch: { at: [0, 2.3, 0], size: 0.6, warm: 1, k: 0.8, reach: 5.5 }, mark_door: { at: [1.2, 3.02, 0.1], size: 0.7, warm: 1, k: 0.9, reach: 7 }, mark_stump: { at: [0, 1.72, 1], size: 0.6, warm: 1, k: 0.7, reach: 5 }, mark_hearth: { at: [0, 0.85, 0.2], size: 1.6, warm: 1, k: 1, reach: 11 }, mark_candle: { at: [0, 4, 0], size: 2, warm: 1, k: 1, reach: 13 }, mark_jug: { at: [0, 3.5, 0], size: 1, warm: 1, k: 0.8, reach: 7 }, mark_anvil: { at: [-0.3, 2.4, 0], size: 1.1, warm: 0, k: 0.7, reach: 0 }, mark_half: { at: [0, 2.8, 0], size: 1.5, warm: 0, k: 0.6, reach: 0 },
-  ...HOST_LIT, ...DOWNS_LIT, ...FENS_LIT,
+  ...HOST_LIT, ...DOWNS_LIT, ...FENS_LIT, ...WOODS_LIT,
 };
 /** `ash.inn_open` shines like an inn. */
 const litAs = (kind: string): (typeof LIT)[string] | undefined => { const own = kind.slice(kind.indexOf('.') + 1); return LIT[own] ?? (own.endsWith('_open') ? LIT[own.slice(0, -5)] : undefined); };
+/** A light of its own, that one sees at night from very far. */
+export const shines = (kind: string): boolean => litAs(kind) !== undefined;
 const VERT = /* glsl */`
 attribute vec4 aLamp; // size, phase, warm 1 .. cold 0, strength
 uniform float uTime, uNight;
@@ -41,7 +44,7 @@ void main() {
   gl_FragColor = vec4( vGlow.rgb, a * vGlow.a );
   #include <colorspace_fragment>
 }`;
-const ROOM = 600;
+const ROOM = 1600;
 
 export interface Lamps { readonly object: THREE.Points; /** Look again at what stands. Hands back what lights the ground. */ light(things: Iterable<Thing>): Lamp[]; dispose(): void }
 

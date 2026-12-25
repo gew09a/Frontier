@@ -2,11 +2,16 @@ import * as THREE from 'three';
 import type { ClientSettings, EnvironmentView } from '../contracts.ts';
 import { createAdaptive } from './adaptive.ts';
 import { wantBlades } from './env/blades.ts';
+import { expected } from './env/continent/detail.ts';
 import { createFinish, type Finish } from './finish.ts';
 import { createGpuClock, type GpuClock } from './gpuClock.ts';
-import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms } from './materials/index.ts';
+import { createPrimer, type Primer } from './priming.ts';
+import { breathe } from '../steps.ts';
+import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms, viewFocus } from './materials/index.ts';
 
 const MAX_DPR = 2;
+/** The field of shadows is a square seen from the sun: on the ground it reaches this much further than half its side. */
+const SHADE_ROOM = 1.45;
 /** How far one sees where the scenery does not say otherwise. */
 const VIEW_FAR = 900, VIEW_NEAR = 0.1;
 /** Parts of a scenery that are not in the same place in the next picture, or are only painted on the sky. */
@@ -15,7 +20,7 @@ const PASSING: ReadonlySet<string> = new Set(['sky', 'skyline', 'puffs', 'drift'
 export interface RenderStats { drawCalls: number; triangles: number }
 
 export type RenderQuality = 'auto' | 'low' | 'high';
-export interface RendererOptions { quality: RenderQuality; settings: ClientSettings }
+export interface RendererOptions { quality: RenderQuality; settings: ClientSettings; /** See `Renderer.ahead`. */ prime?: boolean }
 
 /** Everything that is specific to one graphics API lives behind this, so WebGPU can be a second factory. */
 export interface GraphicsBackend {
@@ -23,6 +28,8 @@ export interface GraphicsBackend {
   render(scene: THREE.Scene, camera: THREE.Camera): void;
   /** Build the shaders of everything in `scene`, seen or not, without drawing it. */
   compile(scene: THREE.Scene, camera: THREE.Camera): Promise<void>;
+  /** Draw what has never been drawn once, out of sight, for about so many ms; true when there is nothing left (see priming.ts). */
+  prime(root: THREE.Object3D, fog: THREE.Fog, camera: THREE.Camera, ms: number): boolean;
   upload(textures: readonly THREE.Texture[]): void;
   setSize(width: number, height: number, pixelRatio: number): void;
   setShadows(on: boolean): void;
@@ -51,7 +58,7 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
   applyRendererGrade(gl);
   const stats: RenderStats = { drawCalls: 0, triangles: 0 };
   // Made when first wanted. Null after a failure: the game goes on without.
-  let finish: Finish | null | undefined, finished = false;
+  let finish: Finish | null | undefined, finished = false, primer: Primer | null = null;
   const px = new THREE.Vector2();
   gl.info.autoReset = false;
   const context = gl.getContext() as WebGL2RenderingContext, about = context.getExtension('WEBGL_debug_renderer_info');
@@ -73,6 +80,7 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
       // Without this extension there is nothing to wait for, and three.js complains about being asked to.
       if (gl.extensions.has('KHR_parallel_shader_compile')) await gl.compileAsync(scene, camera); else gl.compile(scene, camera);
     },
+    prime(root, fog, camera, ms) { return (primer ??= createPrimer(gl)).work(root, fog, camera, ms); },
     upload(textures) { for (const t of textures) gl.initTexture(t); },
     setSize(w, h, ratio) {
       gl.setPixelRatio(ratio);
@@ -101,7 +109,7 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
       return out;
     },
     stats,
-    dispose() { finish?.dispose(); gl.dispose(); },
+    dispose() { finish?.dispose(); primer?.dispose(); gl.dispose(); },
   };
 }
 
@@ -116,8 +124,14 @@ export interface Renderer {
   setQuality(q: RenderQuality): void;
   /** Show this scenery instead of the last one. The caller owns both. */
   setEnvironment(env: EnvironmentView | null): void;
-  /** Compile a scenery that is not on screen yet, with the characters and lights it will be seen with. */
-  prepare(env: EnvironmentView, extras: readonly THREE.Object3D[]): Promise<void>;
+  /** Compile a scenery that is not on screen yet, with the characters and lights it will be seen with, and send it to the card, `sliceMs` at a time. */
+  prepare(env: EnvironmentView, extras: readonly THREE.Object3D[], sliceMs?: () => number): Promise<void>;
+  /** The same for whatever is in the scene by now, for about so many ms: called behind a cover until it says true. */
+  prime(ms: number): boolean;
+  /** Whether anything is sent to the card before it is seen. Where there is no card it would only be painted twice. */
+  readonly ahead: boolean;
+  /** Shaders for everything are being built, and until then the last picture stays. */
+  readonly building: boolean;
   /** Compile whatever is in the scene now and has not been drawn, such as effects waiting for their first use. */
   warm(): void;
   /** For tests and tools: how high the land and what is built on it reach into the sky, per column, as a share of the picture. */
@@ -144,6 +158,8 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   // To the graphics card at once, not in the middle of the first step into the world.
   void loadSurfaces().then((ok) => { if (ok && !lost) backend.upload([surfaceUniforms.uSurfTint.value, surfaceUniforms.uSurfBump.value, surfaceUniforms.uCards.value]); });
   const scene = new THREE.Scene();
+  // It never moves. Left on, it would tell everything below it in every picture that it has, and all of that would be worked out again.
+  scene.matrixAutoUpdate = false;
   const fog = new THREE.Fog(0x1b1f2a, 30, 120);
   const background = new THREE.Color(0x1b1f2a);
   scene.background = background;
@@ -183,10 +199,12 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   canvas.addEventListener('webglcontextlost', onContextLost);
   canvas.addEventListener('webglcontextrestored', onContextRestored);
 
+  const ahead = !backend.software || opts.prime === true;
   const shadowed = (): boolean => opts.settings.shadows && quality !== 'low' && (fit.shadows || quality === 'high');
   /** What the shaders on the card were built for, and whether new ones are being built. */
   let builtFor: boolean | null = null, building = false;
   const detail = (): 0 | 1 | 2 | 3 => (quality === 'low' ? 0 : quality === 'high' ? 3 : fit.slow ? 0 : fit.rich ? 3 : fit.finish ? 2 : 1);
+  expected.level = detail();
   const mood = (e: EnvironmentView) => {
     const shadows = shadowed();
     backend.setShadows(shadows);
@@ -194,7 +212,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     backend.setFinish(opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'));
     // Asked for by name it is all there; found out by itself, as much as the machine bears, and never more than two thirds without the finish.
     wantBlades(quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1);
-    e.setDetail?.(detail());
+    expected.level = detail(); e.setDetail?.(expected.level);
   };
 
   const self: Renderer = {
@@ -208,7 +226,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     get pixelRatio() { return ratio; },
     setQuality(q) {
       quality = q;
-      fit.reset();
+      fit.reset(); expected.level = detail();
       applySize();
     },
     setEnvironment(next) {
@@ -217,7 +235,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
       env = next; fit.excuse(ARRIVING_MS);
       if (next) scene.add(next.object);
     },
-    async prepare(next, extras) {
+    async prepare(next, extras, sliceMs = () => 40) {
       // A stage of its own: the login scene goes on in front of it. Fog and shadows are part of a shader.
       const stage = new THREE.Scene();
       stage.fog = new THREE.Fog(0, 1, 2);
@@ -226,7 +244,11 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
       mood(next);
       await backend.compile(stage, camera);
       stage.clear();
+      if (ahead) while (!lost && !backend.prime(next.object, stage.fog as THREE.Fog, camera, sliceMs())) await breathe();
     },
+    ahead,
+    prime(ms) { return !ahead || lost || backend.prime(scene, fog, camera, ms); },
+    get building() { return building; },
     warm() { void backend.compile(scene, camera); },
     skyline(columns) {
       const rows = Math.round(columns / camera.aspect), hidden: THREE.Object3D[] = [];
@@ -254,6 +276,8 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
         }
         builtFor = shadowed();
         mood(env);
+        // Bodies throw a shadow as far as the field of shadows goes, corner to corner; where that ends, and how, is for the light to say.
+        viewFocus.shade = env.sun.shadow.camera.right * SHADE_ROOM;
         background.copy(env.mood.sky);
         fog.color.copy(env.mood.fog);
         fog.near = env.mood.fogNear;

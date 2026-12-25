@@ -157,7 +157,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
         step = level; slid = begun ? 0 : 1; if (!begun) slide();
       }
       if (plain !== (level === 0)) { foliage.sparse(level === 0); lastX = Infinity; }
-      foliage.beyond(level > 2 ? 1 : level > 1 ? 0.6 : 0); foliage.span(level > 2 ? 1.75 : 1);
+      foliage.beyond(level > 2 ? 1 : level > 1 ? 0.6 : 0); foliage.span(level > 2 ? 1.5 : 1);
       if (level > 0) lights.reach(level > 1 ? WIDE_M : 30, level > 1 ? WIDE_SIZE : undefined);
       // Shadows may be switched off where everything else is there.
       const bare = level === 0 || !lights.sun.castShadow; plain = level === 0; DIM.value.set(bare ? 0.62 : 0, level > 1 ? 48 : 28); mood.exposure = bare ? 0.88 : 1; },

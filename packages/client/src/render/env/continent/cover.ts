@@ -4,7 +4,7 @@ import { createWorldMaterial, PAINTED, styleUniforms } from '../../materials/ind
 import { BLOOM_LAYER, SURFACES } from '../../materials/surfaces.ts';
 import { WAY_GLSL } from '../frontier/way.ts';
 import { bladeShare, bladeUniforms } from '../blades.ts';
-import { createCrop, View, type Crop as Planted } from '../crop.ts';
+import { createCrop, spotted, View, type Crop as Planted } from '../crop.ts';
 import { FEET_NEAR_GLSL, feetUniforms } from './feetNear.ts';
 import { coverProp, LAWN_MOST, type CoverId } from '../kit/biomes/index.ts';
 import { propGeometry } from '../kit/prop.ts';
@@ -151,7 +151,7 @@ export interface Cover {
 export function createGroundCover(patch: Patch): Cover {
   const object = new THREE.Group(), view = new View(), made: { crop: Planted; mat: THREE.Material; n: number; slot: number; keep: { value: number }; tris: number; blades: boolean; /** What keeps the soil covered gives way last. */ lawn: boolean; /** The same tufts once more: they cost nothing beyond the near ones. */ twin: boolean; edge: boolean }[] = [], missing: { slot: number; wide: Crop }[] = [];
   object.name = 'foliage';
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(), geos = new Map<string, THREE.BufferGeometry>();
+  const geos = new Map<string, THREE.BufferGeometry>();
   const plan = (): void => { COVERS.forEach((id, slot) => { for (const wide of (id === 'lawn' ? ['lawn', 'yard'] : TALL.has(id) ? (PAINTED ? ['near', 'mid', 'wide', 'edge'] : ['full', 'wide']) : [PAINTED ? 'low' : 'full']) as Crop[]) missing.push({ slot, wide }); }); };
   plan();
 
@@ -167,7 +167,7 @@ export function createGroundCover(patch: Patch): Cover {
         Object.assign(sh.uniforms, patchUniforms, { uCover: focus, uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uCrop: { value: crop }, uWideCrop: { value: mode }, uSpan: { value: far } }, PAINTED ? { uKeep: keep, uStony: { value: STONY.has(id) ? 1 : 0 }, ...feetUniforms, ...bladeUniforms, uGrass: styleUniforms.uGrass, uGrassy: { value: id === 'plumes' ? 0.45 : id === 'tallgrass' ? 0.75 : GRASSY.has(id) ? 1 : 0 } } : {});
         // Lit from above whichever side one sees: a blade of grass has no dark side.
         if (PAINTED) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;');
-        sh.vertexShader = sh.vertexShader
+        sh.vertexShader = spotted(sh.vertexShader)
           .replace('void main() {', `${PARS}\nvec3 vCoverPetal;\nvoid main() {`)
           .replace('#include <color_vertex>', `#include <color_vertex>\n${PLACE}`)
           .replace('vTex = aTex; vTexN = aTexN;', `vTex = aTex; vTexN = aTexN; if ( aTexN.w > ${(BLOOM_LAYER - 0.5).toFixed(1)} ) vTexN.xyz = max( vCoverPetal * 127.0, vec3( 1.0 ) );`)
@@ -180,8 +180,8 @@ export function createGroundCover(patch: Patch): Cover {
     if (PAINTED) mat.side = THREE.DoubleSide;
     const plainer = PAINTED && (wide === 'yard' || wide === 'wide' || wide === 'mid' || wide === 'edge'), model = `${id}${plainer ? ':far' : ''}`; let g = geos.get(model);
     if (!g) { g = propGeometry(coverProp(id, MARK, plainer)); geos.set(model, g); }
-    const spots = new Float32Array(n * 16);
-    for (let i = 0; i < n; i++) m.compose(p.set((rnd() - 0.5) * tile, 0, (rnd() - 0.5) * tile), q.setFromAxisAngle(up, rnd() * 6.283), s.setScalar(lo + (hi - lo) * rnd() ** 1.5)).toArray(spots, i * 16);
+    const spots = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) spots.set([(rnd() - 0.5) * tile, (rnd() - 0.5) * tile, rnd() * 6.283, lo + (hi - lo) * rnd() ** 1.5], i * 4);
     const planted = createCrop(g, mat, spots, tile, REACH[wide][0] * (outer ? 1 : far), outer ? tile * 0.49 : REACH[wide][1] * far); planted.mesh.name = `cover-${id}`;
     object.add(planted.mesh);
     made.push({ crop: planted, mat, n, slot, keep, tris: (g.index?.count ?? g.getAttribute('position').count) / 3, blades: PAINTED && !STONY.has(id), lawn: id === 'lawn', twin: wide === 'mid', edge: wide === 'edge' });
@@ -206,13 +206,13 @@ export function createGroundCover(patch: Patch): Cover {
     },
     span(k) {
       if (k === far || !PAINTED) return; far = k;
-      for (const f of made) { f.crop.mesh.removeFromParent(); f.crop.mesh.dispose(); f.mat.dispose(); }
+      for (const f of made) { f.crop.dispose(); f.mat.dispose(); }
       made.length = 0; missing.length = 0; plan(); this.ripen();
     },
     ripen() {
       for (let i = missing.length - 1; i >= 0; i--) if (patch.there[missing[i]!.slot]! > 0.02 && (missing[i]!.wide !== 'edge' || far > 1)) { const w = missing.splice(i, 1)[0]!; make(w.slot, w.wide); }
       settled = false;
     },
-    dispose() { object.removeFromParent(); for (const f of made) { f.crop.mesh.dispose(); f.mat.dispose(); } for (const g of geos.values()) g.dispose(); },
+    dispose() { object.removeFromParent(); for (const f of made) { f.crop.dispose(); f.mat.dispose(); } for (const g of geos.values()) g.dispose(); },
   };
 }
