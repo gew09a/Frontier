@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AREAS, CLASS_IDS, ENEMIES, PEOPLE, TALES, applyXp, canEquip, enderOf, goalClosed, goalCountOf, isBehind, isNext, isPast, taleGear, valeSpawns, xpForKill, type AreaId, type ClassId, type EnemyId, type TaleDef } from '../src/index.ts';
+import { AREAS, CLASS_IDS, ENEMIES, PEOPLE, TALES, applyXp, canEquip, enderOf, goalClosed, goalCountOf, isBehind, isMeant, isNext, isPast, taleGear, valeSpawns, xpForKill, type AreaId, type ClassId, type EnemyId, type TaleDef } from '../src/index.ts';
 
 /** "Level scaling needs to be adjusted … the majority of the quests being for higher levels … it should work you through several levels of questing hubs" (the owner, 24 December). */
 const vale = Object.values(TALES).filter((t) => t.region === null), pages = vale.filter((t) => t.page).sort((a, b) => a.page! - b.page!), of = (area: string): number[] => valeSpawns().filter((s) => s.area === area && !s.mild).map((s) => s.level!);
@@ -33,6 +33,19 @@ describe('once round the bounds', () => {
       const foes = g.t === 'kill' || g.t === 'useOn' ? g.enemies : g.t === 'collect' ? g.from : null, there = foes ? valeSpawns().filter((s) => s.area === g.area && foes.includes(s.enemy)).map((s) => s.level!) : of(g.area);
       expect(Math.min(...there), `${t.name}: ${g.label}`).toBeGreaterThanOrEqual(t.level - 1); expect(Math.min(...there), `${t.name}: ${g.label}`).toBeLessThanOrEqual(t.level + 1);
     }
+  });
+  it('means those of its own level by the golden sign, and no others of the same name', () => {
+    const boars = TALES['tale:boars']!, windfalls = TALES['tale:windfalls']!, wax = TALES['tale:wax']!;
+    expect([1, 2, 4].every((l) => isMeant(boars, 'boar', l))).toBe(true); expect(isMeant(boars, 'boar', 6), 'the moor above the farm').toBe(false); expect(isMeant(windfalls, 'boar', 1), 'the field of level one').toBe(false); expect(isMeant(wax, 'burrowkin', 7), 'the quarry').toBe(false);
+    expect(isMeant(boars, 'greymaw', 9), 'whoever has a name').toBe(true);
+    // In the place a quest leads to there are enough of them, and all but a few by the wayside count.
+    for (const t of vale) for (const g of t.goals) {
+      const foes = g.t === 'kill' || g.t === 'useOn' ? g.enemies : g.t === 'collect' ? g.from : null; if (!foes || foes.includes('straw_man')) continue;
+      const there = valeSpawns().filter((s) => s.area === g.area && foes.includes(s.enemy)), meant = there.filter((s) => isMeant(t, s.enemy, s.level!));
+      expect(meant.length, `${t.name}: ${g.label}`).toBeGreaterThanOrEqual(Math.min(there.length * 0.9, 5));
+    }
+    // And no grazing pair that looks like the first quest's, but is of level six, in sight of the farm.
+    const farm = AREAS.goldmeadow; expect(valeSpawns().filter((s) => s.enemy === 'boar' && s.level! > 3 && Math.hypot(s.x - farm.x, s.z - farm.z) < farm.r + 32)).toEqual([]);
   });
   it('is as short as a person talks', () => { for (const t of pages) for (const w of says(t)) expect(w.split(/\s+/).length, `${t.name}: ${w}`).toBeLessThanOrEqual(46); });
 

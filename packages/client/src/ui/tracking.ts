@@ -1,4 +1,4 @@
-import { byStone, countryOf, ENEMIES, leavesHome, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { byStone, countryOf, isMeant, leavesHome, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
@@ -41,7 +41,7 @@ export interface Tracking {
   aim(task: Task): Goal;
   /** On the continent it can be a long way there. When a waystone spares me most of it, the arrow goes to the stone, and this is the one to ask it for. */
   by(task: Task): Site | null;
-  /** This enemy counts for something I am doing, and is not far too strong for me. */
+  /** This enemy counts for something I am doing. */
   wants(e: ClientEntity): boolean;
   follow(id: string): void;
   giveUp(id: string): void;
@@ -123,7 +123,7 @@ export function createTracking(ui: Ui): Tracking {
     if (!e) return false;
     if (e.kind === 'object') return task.things.has(e.def) && e.meta.use === 'work';
     if (!e.hostile || e.state === 'dead') return false;
-    return task.kind === 'quest' ? questWants(task.q, e) : task.foes.has(e.def);
+    return task.kind === 'quest' ? questWants(task.q, e) : task.foes.has(e.def) && isMeant(task.d, e.def as EnemyId, e.level);
   };
   /** F asks a stone only from close by (game/interaction.ts). */
   const STONE_M = 2.4, stone: Goal = { x: 0, z: 0, r: STONE_M };
@@ -154,8 +154,7 @@ export function createTracking(ui: Ui): Tracking {
     get quest() { fresh(); return followed?.kind === 'quest' ? followed.q : null; },
     aim,
     by: (task) => way(goalNow(task))?.to ?? null,
-    // The same for the golden sign: whoever is new takes it for "this one is for you". One with a name of his own keeps it.
-    wants(e) { if (e.hostile && e.level >= (state.me?.level ?? 99) + TOO_STRONG && ENEMIES[e.def as keyof typeof ENEMIES]?.rank === 'normal') return false; for (let i = 0; i < tasks.length; i++) if (counts(tasks[i]!, e)) return true; return false; },
+    wants(e) { for (let i = 0; i < tasks.length; i++) if (counts(tasks[i]!, e)) return true; return false; },
     get pinned() { fresh(); return pinned; },
     pin(which, on) { pinned = on ? pin(pinned, which, id) : unpin(pinned, which); savePins(store, pinsOf, pinned); },
     // Whatever the arrow follows belongs in the corner as well.

@@ -1,5 +1,5 @@
 import {
-  BRIARVALE, PEOPLE, TALES, collisionForZone, compare, goalOpen, insideShape, trainerOf, valeRoadDistance, wearProblem,
+  BRIARVALE, PEOPLE, TALES, collisionForZone, compare, goalOpen, insideShape, isMeant, trainerOf, valeRoadDistance, wearProblem,
   type ClassId, type EnemyId, type GameEvent, type TaleDef, type WireTale,
 } from '../../packages/shared/src/index.ts';
 import { NOWHERE, buildNav, cellAt, wayPoint, type NavField, type NavGrid } from '../../packages/shared/src/dungeons/nav.ts';
@@ -77,7 +77,6 @@ export function play(every = 20_000): Newcomer {
   };
   const picture = (what: string): void => { if (!me.ask) { me.ask = what; askedAt = me.played; stand(); } };
 
-  const levelOf = (e: DebugEntity): number => e.level;
   /** Out of the red. */
   const dodge = (): boolean => {
     for (const { at: t, ev } of d.events) { if (t <= heard) continue; heard = t; if (ev.e === 'tele') teles.set(ev.id, ev); else if (ev.e === 'teleStop') teles.delete(ev.id); }
@@ -145,11 +144,11 @@ export function play(every = 20_000): Newcomer {
     const foes = d.entities.filter((e) => e.kind === 'enemy' && e.hostile && e.state !== 'dead' && e.hp > 0), on = foes.filter((e) => e.target === p.id && e.distance < 30).sort((a, b) => a.distance - b.distance);
     if (p.combat && p.hp < p.maxHp * 0.4 && at - looted > 31_000 && (d.inventory?.goods.potion ?? 0) > 0) { looted = at; press('Digit7'); }
     if (dodge()) { me.note = 'out of the red'; return; }
-    if (p.combat && p.hp < p.maxHp * 0.18 && at - healedAt > 20_000) { healedAt = at; me.helped.push(`nearly dead, healed: ${on.map((e) => `${e.name || e.def} ${levelOf(e)}`).join(', ')}`); d.dev({ k: 'heal' }); }
+    if (p.combat && p.hp < p.maxHp * 0.18 && at - healedAt > 20_000) { healedAt = at; me.helped.push(`nearly dead, healed: ${on.map((e) => `${e.name || e.def} ${e.level}`).join(', ')}`); d.dev({ k: 'heal' }); }
     let prey = foes.find((e) => e.id === foe && e.distance < 45);
     if (on.length > 0 && (!prey || prey.distance > on[0]!.distance + 4)) prey = on[0];
     if (!prey && !resting) {
-      prey = foes.filter((e) => want.foes.has(e.def as EnemyId) && e.distance < 34 && levelOf(e) <= p.level + 2 && !(shy.get(e.id)! > at)).sort((a, b) => a.distance - b.distance)[0];
+      prey = foes.filter((e) => want.foes.has(e.def) && isMeant(mine!.d, e.def as EnemyId, e.level) && e.distance < 34 && !(shy.get(e.id)! > at)).sort((a, b) => a.distance - b.distance)[0];
     }
     if (prey) {
       if (prey.id !== foe) { foe = prey.id; foeAt = at; hits = prey.hp; me.fights++; }
