@@ -4,6 +4,8 @@ import { diffTales, seenFrom, taleLogFrom, type TaleRow } from '../src/db/tales.
 import { setLevel } from '../src/sim/combat/progression.ts';
 import { onActivity, type Activity } from '../src/world/realm/activity.ts';
 import { installRealLand } from '../src/world/land.ts';
+import { requestState } from '../src/sim/ai/types.ts';
+import { nearbySafe } from '../src/sim/safe.ts';
 import { spawnPlayer } from '../src/sim/world.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { tickZone } from '../src/sim/tick.ts';
@@ -182,6 +184,31 @@ describe('a place to hold and somebody to walk with', () => {
     const [first, second] = foes();
     expect(far(first!), 'the first is here').toBeLessThan(8); expect(far(second!), 'the second is still thinking about it').toBeGreaterThan(12);
   });
+  it('whoever gives up on the way comes to where they are now, and not to where they were', () => {
+    const t = having((x) => x.goals.some((q) => q.t === 'escort')), g = ready(t), goal = t.goals.find((q) => q.t === 'escort')! as Extract<TaleDef['goals'][number], { t: 'escort' }>;
+    g.p.god = true; const e = g.meet(goal.who); g.say({ t: 'service', npc: e.id, what: 'lead' });
+    const s = g.zone.realm!.scenes[0]!, walker = () => g.zone.npcs.get(s.walker!.npc)!, foes = () => [...s.foes].map((id) => g.zone.enemies.get(id)!).filter((o) => o && o.state !== 'dead');
+    for (let i = 0; i < 400 && foes().length === 0; i++) { g.go(walker().move.x + 1.5, walker().move.z); g.run(250); }
+    const foe = foes()[0]!; expect(foe).toBeDefined();
+    // They have gone on without him.
+    s.at.x = walker().move.x += 14; g.go(walker().move.x + 1.5, walker().move.z); foe.move.x -= 12; requestState(foe, 'evade');
+    g.run(1000); expect(foe.state).toBe('evade');
+    for (let i = 0; i < 60 && foe.state !== 'combat'; i++) g.run(250);
+    expect(foe.state).toBe('combat'); expect(Math.hypot(foe.move.x - walker().move.x, foe.move.z - walker().move.z)).toBeLessThan(14);
+  }, 60_000);
+  it('nobody is set upon among the houses, where nothing hostile can follow', () => {
+    // Somebody who is brought home to a village.
+    const t = having((x) => x.goals.some((q) => q.t === 'escort' && PLACES[q.to].hub)), g = ready(t), goal = t.goals.find((q) => q.t === 'escort')! as Extract<TaleDef['goals'][number], { t: 'escort' }>;
+    g.p.god = true; const e = g.meet(goal.who); g.say({ t: 'service', npc: e.id, what: 'lead' });
+    const s = g.zone.realm!.scenes[0]!, walker = g.zone.npcs.get(s.walker!.npc)!, met: number[] = [];
+    for (let i = 0; i < 1600 && g.zone.realm!.scenes.includes(s) && s.goneAt === null; i++) {
+      g.go(walker.move.x + 1.5, walker.move.z); g.run(250);
+      const foes = [...s.foes].map((id) => g.zone.enemies.get(id)!).filter((o) => o && o.state !== 'dead'); if (!foes.length) continue;
+      met.push(foes.length); expect(nearbySafe(g.zone, walker.move.x, walker.move.z, 18), `${met.length}. time`).toBeUndefined();
+      for (const o of foes) { o.hp = 0; o.state = 'dead'; }
+    }
+    expect(met).toEqual(goal.waves.map((w) => w.length)); expect(nearbySafe(g.zone, walker.move.x, walker.move.z, 0)).toBeDefined();
+  }, 120_000);
   it('a wave has somebody for each of those who are there', () => {
     const t = having((x) => x.goals.some((q) => q.t === 'defend' && q.waves[0]!.length === 1)), g = ready(t), at = g.wire(t.id)!.goals[0]!, goal = t.goals.find((q) => q.t === 'defend')! as Extract<TaleDef['goals'][number], { t: 'defend' }>;
     const friends = ['Ann', 'Ben'].map((name, i) => { const f = spawnPlayer(g.zone, name, 'mage'); f.tales = g.p.tales; f.god = true; teleportPlayer(g.zone, f, at.x + 2 + i, at.z + 2); return f; });
@@ -215,14 +242,15 @@ describe('a place to hold and somebody to walk with', () => {
 describe('the log', () => {
   it('has room for so many and no more', () => {
     const g = play(R, 'warrior'), all = book.tales.filter((t) => !t.classId);
-    setLevel(g.zone, g.p, 14);
-    g.p.tales = { done: [], active: all.slice(0, MAX_ACTIVE_TALES).map((t) => ({ id: t.id, parts: t.goals.map(() => 0) })) };
-    const next = all.slice(MAX_ACTIVE_TALES).find((t) => t.after.length > 0)!;
-    g.p.tales = { ...g.p.tales, done: before(next) };
-    g.meet(next.giver);
-    expect(g.last('talk')!.tales.find((o) => o.id === next.id)?.status).toBe('full');
-    g.accept(next.id);
-    expect(g.wire(next.id)).toBeUndefined();
+    setLevel(g.zone, g.p, 12);
+    const mine = all.filter((t) => t.level >= 11), old = all.filter((t) => t.level <= 10), next = mine.slice(MAX_ACTIVE_TALES).find((t) => t.after.length > 0 && t.minLevel <= 12)!;
+    const carries = (l: readonly TaleDef[]): void => { g.p.tales = { done: before(next), active: l.map((t) => ({ id: t.id, parts: t.goals.map(() => 0) })) }; };
+    const status = (): string | undefined => { g.meet(next.giver); return g.last('talk')!.tales.find((o) => o.id === next.id)?.status; };
+    carries(mine.slice(0, MAX_ACTIVE_TALES)); expect(status()).toBe('full');
+    g.accept(next.id); expect(g.wire(next.id)).toBeUndefined();
+    // What he has outgrown takes up no room, but there is an end to that too.
+    carries([...mine.slice(0, MAX_ACTIVE_TALES - 1), ...old.slice(0, 8)]); expect(status()).toBe('available');
+    carries([...mine.slice(0, MAX_ACTIVE_TALES - 1), ...old.slice(0, 15), ...mine.slice(-6).filter((t) => t !== next)]); expect(status()).toBe('full');
   });
   it('gives nobody the quest of another class', () => {
     const t = book.tales.find((x) => x.classId)!, other = CLASS_IDS.find((c) => c !== t.classId)!, g = play(R, other);
