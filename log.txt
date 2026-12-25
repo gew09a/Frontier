@@ -1,91 +1,14 @@
-levels: 16 at 0:00  16 at 0:00  2 at 0:00  16 at 0:00  17 at 0:55  18 at 35:11  19 at 70:44  20 at 120:40
- 60    44   13    0    0    1     9  The Ringed Acre, Thornglade | event Much Better, Thank You; event Much Better, Thank You: He is holding his thumb up to the light. (good); place Thornglade
- 61    33    0   24    0    0    14  Thornglade | person Hew of the Nettle Oak; person Iven of the Nettle Oak; done But You'd Have More Bark; gear Courier's Brazier Stone (rare trinket 17); gear Couri
- 62    54    0    0    0    1     2  Thornglade | 
- 63    50   10    0    0    1     0  The Leaffall | foe Stitcher
- 64    60    0    0    0    0     3  The Leaffall, The Listening Stones | event Very Dull; foe Hollow-Tree Bats; place The Listening Stones; event Very Dull: He has pulled his hat down over his own. (
- 65    56    3    0    0    0     0  The Listening Stones, Ivy Court | place Ivy Court; foe The Bailiff
- 66    17   25   17    0    2     0  Ivy Court | gear Riveted Chausses of the Kiln (uncommon legs 18); person Matthias Serle; done One of Everything
- 67    13   17   14   12    3     0  Ivy Court | quest The Respondent Grew Over It; quest Served by Hand
- 68    35    9    0    9    7     0  Ivy Court | 
- 69    40    0   11    0    6     0  Ivy Court | done The Respondent Grew Over It
- 70    29   19    9    0    1     0  Ivy Court | quest Stones Are Admissible; level level 19
- 71    22   27    0   11    1     0  Ivy Court | foe Beacon Keeper
- 72    13   36    2    6    4     0   | gear Oilskin Drape of the Quarry (uncommon back 18)
- 73    11   27    0   20    2     0   | 
- 74     6   33    0   18    2     0   | 
- 75    21    0    0    7    0    21   | 
- 76     6    4    0    0    0     2   | 
- 77    32   26    0    0    2    24   | 
- 78    25   23    0    0    1     5  Ivy Court | event high_stand falls after 8:12
- 79    29    8   14    9    0     0  Ivy Court | done Served by Hand; gear Riveted Vambraces of the Kiln (uncommon wrists 17); gear Riveted Vambraces of the Kiln (uncommon wrists 17)
- 80    15   31   10    0    2     0  Ivy Court | quest He May Stand
- 81    24   26    0    9    2     0  Ivy Court | 
- 82    35   20    0    0    1     2  Ivy Court, The Listening Stones | 
- 83    49    9    0    0    1     0  The Listening Stones | 
- 84    38   16    0    0    1     0  The Listening Stones, The Ringed Acre | 
- 85    29   19    0   11    1     0  The Listening Stones | 
- 86    38   22    0    0    0     0  The Listening Stones, Ivy Court | 
- 87    11   23   12   11    1     0  Ivy Court | 
- 88    30   16   12    0    1     0  Ivy Court | done Stones Are Admissible; foe Hop Boar; foe Let-Go Hound
- 89    39   17    0    0    4     0  Ivy Court, The Silk Water | foe Letter Crow; place The Silk Water; foe Swaddler; foe Bobbin
- 90    30   10    0   13    7     4  The Silk Water | 
- 91    45    9    0    0    4     0  The Silk Water | 
- 92    32    0   28    0    0     0  The Silk Water, The Moth Lofts | place The Moth Lofts; person Cade of the Hollow Beech; done Nobody Signs Them Out; quest Lift a Corner
- 93    11   38    2    6    1     2   | quest A Man With a Splinter
- 94     7   33    2   16    2     0   | foe Twice-Fired; foe Toll Captain; gear Galerider Helm (rare head 19)
- 95    17   34    0    0    1     5   | person Garrick Lock; event died
- 96    20   34    0    4    2     1   | 
- 97    14   28    0   16    2     2   | 
- 98    11   36    0   11    2     0   | 
- 99    16   21    0   22    1     1   | 
-100     4   33    0   21    1     0   | 
-101    24   16    0   16    1     9   | event bracken_bar falls after 8:21
-102    35    9   11    0    3     0  The Silk Water | done A Man With a Splinter
-103    37   16    0    0    7     1  The Silk Water | 
-104    38    8    0    0   12     0  The Silk Water | 
-105    42   15    0    0    2     0  The Silk Water, The Moth Lofts | 
-106    60    0    0    0    0     2  The Moth Lofts | person Kester Inkpen; person Maud Mercer; person Ulric Ashcombe
-107    60    0    0    0    0    25  Rootholm | 
-108    50   10    0    0    1     6  Rootholm, The Heart's Ground, The Weeping Rows | 
-109    32   18    8    0    1     0  The Weeping Rows, The Rent Table | gear Bronze Ring of the West Wind (uncommon finger 17); person Wenna of the Bent Thorn
-110    27   11   14    0    5     1  The Rent Table, The Weeping Rows | done Lift a Corner; quest A Minute and a Bit of Clay
-111    30   20    0    0    9     0  The Weeping Rows | 
-112    48    0    0    0    2     0  The Weeping Rows, The Rent Table | event died
-113    22   19    2    9    4     0  The Rent Table, The Weeping Rows | 
-114    25   14   19    0    1     3  The Rent Table | done A Minute and a Bit of Clay; quest The Right Side of the Bed
-115    35   22    0    0    3     0  The Rent Table, The Named Wood | 
-116    19   21    0    9   10     0  The Named Wood | 
-117    15   19    0   16    7     0  The Named Wood | 
-118    49    7    0    0    1     0  The Named Wood, The Speaking Stones | place The Speaking Stones
-119    28   30    0    0    2     0  The Speaking Stones, The Stumps | place The Stumps
-120    33   26    0    0    1     1  The Stumps | level level 20
-121    51    9    0    0    1     1  The Stumps | foe The Mother of the Rows
-122    42   17    0    0    1     0  The Stumps | 
-123    25   30    0    0    2     0  The Stumps | event died
-124    32   21    0    0    1     0  The Stumps | 
-125    40   14    0    4    2     2  The Stumps | 
-126    36   23    0    0    1     0  The Stumps | 
-127    34   22    0    0    2     0  The Stumps | 
-128    11   25    0   10    3     0  The Stumps | event Leaning on the House: They are coming; event Leaning on the House: Wave 1 of 3; event Leaning on the House: It has gone quiet. Sit down for a mo
-129    28   29    0    0    2     0  The Stumps, The Rent Table | 
-130    37    0   21    0    0     0  The Rent Table | event Third From the End: She is going home on one shoe. (good); done The Right Side of the Bed; quest The First Tap
-131    40   18    2    0    1     0  The Rent Table, The Weeping Rows | gear Restless Pauldrons (rare shoulders 17)
-132    29   21    0    9    1     0  The Heart's Ground | 
-133    35    0   23    0    0     5  Rootholm | done Leaning on the House; gear Riveted Girdle of the Quarry (uncommon waist 18); gear Riveted Girdle of the Quarry (uncommon waist 18); quest Through t
-134     7    0   49    0    0     0  Rootholm | skill Put Down 2; skill Headlong Rush 3; skill Savage Strike 5; done Eye Level; quest You Only Get the One; quest A Contested Service
-135    31    0   27    0    0     6  Rootholm, The Heart's Ground | done A Contested Service; gear Marksman's Cuirass (rare chest 19); gear Marksman's Cuirass (rare chest 19); quest The Other One of E
-136    24   33    0    0    3     0   | foe Ganger; foe Overseer
-137     6   31    0   21    2     0   | person Garrick Osier; person Ysa Sallow; person Quent Joiner; person Oswin Pike
-138    12   35    0   12    2     0  The Heart's Ground | 
-139    10   37    0   11    2     2   | 
-140     7   34    0   19    1     0   | 
-141     6   32    0   21    1     0   | person Tilda Dray; person Garrick Thorne; person Rikard Inkpen
-142    10   35    0   13    2     0   | 
-143    41   11    0    0    1    11   | person Garrick Grist; event long_saw_yard falls after 8:01
-144    47    0   11    0    0     9  The Heart's Ground, Rootholm | done Paid in Teeth
-145    46   13    0    0    1     0   | 
-146    15   31    0   11    2     0   | person Clemence Ashcombe
-147    16   29    0   13    2     7   | 
-148    20   28    0   11    1     0   | 
-149    15   22    0   13    2     8   | 
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 4791ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1113ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 750ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1192ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  18:04:25
+   Duration  8.82s (tests 55%, transform 37%, import 8%)
+
