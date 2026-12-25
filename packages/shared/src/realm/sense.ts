@@ -90,6 +90,8 @@ const BUMP_M = 0.22;
 /** And how much of that it bears: a fence follows a bank, a tent leans, a house has a footing, a statue stands or falls. */
 function mostUnder(s: Structure): number {
   if (LIES.test(s.kind)) return Infinity; const p = plateOf(s), long = Math.max(p.hx, p.hz) * 1.7;
+  // Water lies level, or it runs out on one side.
+  if (s.kind === 'pond') return 0.45;
   if (ROWS.test(s.kind)) return 0.2 + long * 0.45; if (isHouse(s.kind)) return 2.6; if (CLOTH.test(s.kind)) return 0.3 + long * 0.2; if (FRAME.test(s.kind)) return 0.12 + long * 0.08; return isLevel(s.kind) ? 0.55 : 0.12 + long * 0.36;
 }
 /** Whether the ground takes it as it lies there. */

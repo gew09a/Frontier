@@ -25,7 +25,7 @@ export const fensGrounds = ({ E, W, N, S, j, any, line, some }: typeof TOOLS) =>
     ] },
     /** Sea in at the top, sun, and scrape. Whoever has done it for a year has hands like a gate. */
     salt_pans: { want: ['low', 'flat'], crew: [[0, 7], [-13, 6]], worn: [[-17, 6, 2.6], [-11, 6.4, 2.6], [-5, 6.4, 2.6], [1, 6.4, 2.6], [7, 6.4, 2.6], [13, 6, 2.6], [0, 12, 3]], gates: [[0, 17]], open: 10, pieces: (r): Piece[] => [
-      ...[-14.6, 0, 14.6].flatMap((x) => [-10.4, -0.6].map((z): Piece => ['pond', x, z, S, 0.98])), ...[-7.4, 7.4].flatMap((x) => line('duckboard', x, -14, x, 2.4, r, 0.06)), ['sluice', 0, -5.4, E, 0.55], ['sack_heap', -4, 8.8, any(r), 1.2], ['sack_heap', -2.4, 9.6, any(r)], ['sack_heap', 4.4, 9, any(r), 1.1], ['shed', 11.6, 10.4, N + 0.3], ['drawn_clamp', 18.6, 9.4, any(r), 0.7], ['cord_wood', 16.6, 13.4, 0.3], ['hand_cart', 7.6, 8.6, any(r)], ['tool_rack', -9.6, 9.6, N], ['bench', -13, 9.8, N],
+      ...[-14.6, 0, 14.6].flatMap((x) => [-11.6, -0.8].map((z): Piece => ['pond', x, z, S, 0.94])), ...[-7.4, 7.4].flatMap((x) => line('duckboard', x, -14, x, 2.4, r, 0.06)), ['sluice', 0, -6.2, E, 0.55], ['sack_heap', -4, 8.8, any(r), 1.2], ['sack_heap', -2.4, 9.6, any(r)], ['sack_heap', 4.4, 9, any(r), 1.1], ['shed', 11.6, 10.4, N + 0.3], ['drawn_clamp', 18.6, 9.4, any(r), 0.7], ['cord_wood', 16.6, 13.4, 0.3], ['hand_cart', 7.6, 8.6, any(r)], ['tool_rack', -9.6, 9.6, N], ['bench', -13, 9.8, N],
     ] },
     /** Rows of sticks at low water, and behind every row a woman with a rake and no time to talk. */
     cockle_rows: { want: ['shore', 'flat'], crew: [[0, 2], [10, -5]], worn: [[0, -9, 4.6], [-7, -9, 3], [8, -9, 3]], gates: [[0, -17]], pieces: (r): Piece[] => [
