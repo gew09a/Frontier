@@ -1,159 +1,112 @@
-   6 the server is up
-  35 in the world
-  92 # 001-00.00-here.jpg L11 100% at -2546,19.7,2070 hollowdown:staithe near 17 | 
-  92      quests: Two Wagons, Nailed See Ilse Garrod 940 m
-  92      prompt: F Talk to Joan Keel
-  92      news: Nether Staithe Safe ground
-  98 # 002-00.00-level-11.jpg L11 100% at -2546,19.7,2070 hollowdown:staithe near 18 | 
-  98      quests: Two Wagons, Nailed See Ilse Garrod 940 m
-  98      prompt: F Talk to Joan Keel
-  98      news: Nether Staithe Safe ground
- 103 # 003-00.00-area-hollowdown_staithe.jpg L11 100% at -2546,19.7,2070 hollowdown:staithe near 21 | 
- 103      quests: Two Wagons, Nailed See Ilse Garrod 940 m
- 103      prompt: F Talk to Joan Keel
- 103      news: Nether Staithe Safe ground
- 108 # 004-00.00-new-work.jpg L11 100% at -2546,19.7,2070 hollowdown:staithe near 27 | to Reeve Alda Marrin
- 108      quests: Two Wagons, Nailed See Ilse Garrod 940 m
- 108      prompt: F Talk to Joan Keel
- 108      news: Nether Staithe Safe ground
- 138 # 005-00.20-area-hollowdown_millrace.jpg L11 100% at -2468,15.4,1968 hollowdown:millrace near 3 | to Reeve Alda Marrin
- 138      quests: Two Wagons, Nailed See Ilse Garrod. By waystone to Third Milestone 130 m
- 175 # 006-00.50-on-the-way.jpg L11 100% at -2359,15.8,1862 hollowdown:millrace near 5 | to Reeve Alda Marrin
- 175      quests: Two Wagons, Nailed See Ilse Garrod. By waystone to Third Milestone 280 m
- 175      news: The Millrace Levels 9 to 10
- 200 # 007-01.06-fight-hollowdown_osier_croaker.jpg L11 91% at -2294,15.7,1796 hollowdown:millrace near 7 | fighting Osier Croaker 281/548, my life 91%
- 200      quests: Two Wagons, Nailed See Ilse Garrod. By waystone to Third Milestone 370 m
- 200      news: The Millrace Levels 9 to 10
- 239 # 008-01.36-on-the-way.jpg L11 84% at -2235,15.5,1742 hollowdown:millrace near 9 | fighting Osier Bogling 596/596, my life 84%
- 239      quests: Two Wagons, Nailed See Ilse Garrod. By waystone to Third Milestone 450 m
- 239      news: The Millrace Levels 9 to 10 || 25 Bogling Slime
- 278 # 009-02.07-on-the-way.jpg L11 100% at -2151,16.0,1661 hollowdown:millrace near 5 | to Reeve Alda Marrin
- 278      quests: Two Wagons, Nailed See Ilse Garrod. By waystone to Third Milestone 560 m
- 278      news: The Millrace Levels 9 to 10
- 316 # 010-02.37-on-the-way.jpg L11 100% at -2030,26.6,1531  near 3 | to Reeve Alda Marrin
- 316      quests: Two Wagons, Nailed See Ilse Garrod. By waystone to Third Milestone 740 m
- 321      in the way: -2026.9,1527.3 towards 2,126
- 324 [page error] RangeError: Maximum call stack size exceeded
-    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
-    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
-    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
-    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
-    at fr
- 329      in the way: -2032.7,1519.4 towards 2,126
- 334      in the way: -2032.7,1519.4 towards 2,126
- 354 # 011-03.07-on-the-way.jpg L11 100% at -1961,19.8,1450  near 7 | to Reeve Alda Marrin
- 354      quests: Two Wagons, Nailed See Ilse Garrod. By waystone to Third Milestone 850 m
- 366 [page error] RangeError: Maximum call stack size exceeded
-    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
-    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
-    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
-    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
-    at fr
- 392 # 012-03.37-on-the-way.jpg L11 100% at -1856,19.1,1347  near 6 | to Reeve Alda Marrin
- 392      quests: Two Wagons, Nailed See Ilse Garrod. By waystone to Third Milestone 1000 m
- 404 [page error] RangeError: Maximum call stack size exceeded
-    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
-    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
-    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
-    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
-    at fr
- 430 # 013-04.07-on-the-way.jpg L11 100% at -1791,20.0,1276  near 8 | to Reeve Alda Marrin
- 430      quests: Two Wagons, Nailed See Ilse Garrod. By waystone to Third Milestone 1090 m
- 470 # 014-04.37-on-the-way.jpg L11 100% at -1692,23.3,1170  near 9 | to Reeve Alda Marrin
- 470      quests: Two Wagons, Nailed See Ilse Garrod. By waystone to Third Milestone 1240 m
- 496 # 015-04.53-died.jpg L11 0% at -1682,24.6,1143  near 9 | dead
- 496      quests: Two Wagons, Nailed See Ilse Garrod. By waystone to Third Milestone 1260 m
- 505 # 016-04.53-area-dawnreach_long_leave.jpg L11 100% at -1597,24.5,875 dawnreach:long_leave near 8 | resting
- 505      news: You are in perfect health.
- 505      ON TOP OF EACH OTHER: chat "Everything learned up to r" x err "You are in perfect health."
- 513 # 017-04.53-new-work.jpg L11 100% at -1597,24.5,875 dawnreach:long_leave near 8 | to Reeve Alda Marrin
- 521 [page error] RangeError: Maximum call stack size exceeded
-    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
-    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
-    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
-    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
-    at fr
- 529      HELPED: nearly dead, healed: Provost's Man 19, Forager Bowman 19
- 544 # 018-05.14-died.jpg L11 0% at -1565,25.1,861 dawnreach:long_leave near 8 | dead
- 544      news: The Long Leave Levels 19 to 20
- 562      HELPED: nearly dead, healed: Provost's Man 19, Forager Bowman 19
- 576 # 019-05.37-died.jpg L11 17% at -1564,25.2,862 dawnreach:long_leave near 8 | dead
- 576      news: The Long Leave Levels 19 to 20
- 592      HELPED: nearly dead, healed: Provost's Man 19, Forager Bowman 19
- 600 # 020-05.51-fight-dawnreach_forager_bow.jpg L11 83% at -1560,25.1,858 dawnreach:long_leave near 7 | fighting Forager Bowman 869/1471, my life 83%
- 600      news: The Long Leave Levels 19 to 20
- 618 # 021-05.58-died.jpg L11 10% at -1553,25.0,854 dawnreach:long_leave near 7 | dead
- 618      news: The Long Leave Levels 19 to 20
- 635      HELPED: nearly dead, healed: Provost's Man 19, Forager Bowman 19
- 643 # 022-06.13-fight-dawnreach_forager_bow.jpg L11 79% at -1562,25.1,860 dawnreach:long_leave near 7 | fighting Forager Bowman 854/1471, my life 79%
- 643      news: The Long Leave Levels 19 to 20
- 657 # 023-06.17-died.jpg L11 0% at -1562,25.1,859 dawnreach:long_leave near 7 | dead
- 657      news: The Long Leave Levels 19 to 20
- 680 # 024-06.31-died.jpg L11 5% at -1560,25.2,861 dawnreach:long_leave near 8 | dead
- 680      news: The Long Leave Levels 19 to 20
- 695      HELPED: nearly dead, healed: Provost's Man 19, Forager Bowman 19
- 711 # 025-06.51-died.jpg L11 0% at -1561,25.1,858 dawnreach:long_leave near 8 | dead
- 711      news: The Long Leave Levels 19 to 20
- 726      HELPED: nearly dead, healed: Provost's Man 19, Forager Bowman 19
- 736 # 026-07.06-fight-dawnreach_forager_bow.jpg L11 64% at -1560,25.5,866 dawnreach:long_leave near 7 | fighting Forager Bowman 880/1471, my life 64%
- 736      news: The Long Leave Levels 19 to 20
- 749 # 027-07.09-died.jpg L11 2% at -1557,25.5,865 dawnreach:long_leave near 7 | dead
- 749      news: The Long Leave Levels 19 to 20
- 772 # 028-07.22-died.jpg L11 0% at -1561,25.1,861 dawnreach:long_leave near 7 | dead
- 772      news: The Long Leave Levels 19 to 20
- 786      HELPED: nearly dead, healed: Forager Bowman 19, Provost's Man 19
- 801 # 029-07.42-died.jpg L11 0% at -1556,25.1,861 dawnreach:long_leave near 6 | dead
- 801      news: The Long Leave Levels 19 to 20
- 817      HELPED: nearly dead, healed: Provost's Man 19, Forager Bowman 19
- 831 # 030-08.02-died.jpg L11 0% at -1556,25.1,856 dawnreach:long_leave near 6 | dead
- 831      news: The Long Leave Levels 19 to 20
- 854 # 031-08.14-died.jpg L11 0% at -1562,25.1,859 dawnreach:long_leave near 8 | dead
- 854      news: The Long Leave Levels 19 to 20
- 869      HELPED: nearly dead, healed: Provost's Man 19, Forager Bowman 19
- 885 # 032-08.36-died.jpg L11 0% at -1555,25.0,853 dawnreach:long_leave near 6 | dead
- 885      news: The Long Leave Levels 19 to 20
- 901      HELPED: nearly dead, healed: Provost's Man 19, Forager Bowman 19
- 910 # 033-08.51-fight-dawnreach_forager_bow.jpg L11 75% at -1559,25.2,861 dawnreach:long_leave near 7 | fighting Forager Bowman 849/1471, my life 75%
- 910      news: The Long Leave Levels 19 to 20
- 925 # 034-08.56-died.jpg L11 0% at -1556,25.1,860 dawnreach:long_leave near 6 | dead
- 925      news: The Long Leave Levels 19 to 20
- 941      HELPED: nearly dead, healed: Forager Bowman 19, Provost's Man 19
- 950 # 035-09.09-fight-dawnreach_forager_bow.jpg L11 90% at -1557,25.1,856 dawnreach:long_leave near 6 | fighting Forager Bowman 842/1471, my life 90%
- 950      news: The Long Leave Levels 19 to 20
- 965 # 036-09.14-died.jpg L11 0% at -1553,25.0,854 dawnreach:long_leave near 6 | dead
- 965      news: The Long Leave Levels 19 to 20
- 987 # 037-09.26-died.jpg L11 0% at -1560,25.2,861 dawnreach:long_leave near 8 | dead
- 987      news: The Long Leave Levels 19 to 20
- 995      in the way: -1579.3,865.7 towards -1566,860
-1005      HELPED: nearly dead, healed: Provost's Man 19, Forager Bowman 19
-1020 # 038-09.49-died.jpg L11 0% at -1564,24.7,851 dawnreach:long_leave near 7 | dead
-1020      news: The Long Leave Levels 19 to 20
-1035      HELPED: nearly dead, healed: Forager Bowman 19, Provost's Man 19
-1051 # 039-10.10-died.jpg L11 0% at -1556,25.0,854 dawnreach:long_leave near 7 | dead
-1051      news: The Long Leave Levels 19 to 20
-1066      HELPED: nearly dead, healed: Provost's Man 19, Forager Bowman 19
-1080 # 040-10.30-died.jpg L11 0% at -1557,25.0,854 dawnreach:long_leave near 6 | dead
-1080      news: The Long Leave Levels 19 to 20
-1096      HELPED: nearly dead, healed: Provost's Man 19, Forager Bowman 19
-1105 # 041-10.44-fight-dawnreach_forager_bow.jpg L11 75% at -1557,25.2,861 dawnreach:long_leave near 7 | fighting Forager Bowman 873/1471, my life 75%
-1105      news: The Long Leave Levels 19 to 20
-1119 # 042-10.48-died.jpg L11 0% at -1557,25.2,861 dawnreach:long_leave near 7 | dead
-1119      news: The Long Leave Levels 19 to 20
-1135      HELPED: nearly dead, healed: Forager Bowman 19, Provost's Man 19
-1150 # 043-11.09-died.jpg L11 0% at -1557,25.0,855 dawnreach:long_leave near 7 | dead
-1150      news: The Long Leave Levels 19 to 20
-1167      HELPED: nearly dead, healed: Forager Bowman 19, Provost's Man 19
-1181 # 044-11.31-died.jpg L11 0% at -1559,25.2,861 dawnreach:long_leave near 7 | dead
-1181      news: The Long Leave Levels 19 to 20
-1197      HELPED: nearly dead, healed: Provost's Man 19, Forager Bowman 19
-1205 # 045-11.45-fight-dawnreach_forager_bow.jpg L11 74% at -1559,25.2,861 dawnreach:long_leave near 7 | fighting Forager Bowman 876/1471, my life 74%
-1205      news: The Long Leave Levels 19 to 20
-1219 # 046-11.48-died.jpg L11 9% at -1556,25.1,860 dawnreach:long_leave near 7 | dead
-1219      news: The Long Leave Levels 19 to 20
-1242 # 047-12.02-died.jpg L11 0% at -1563,25.1,860 dawnreach:long_leave near 7 | dead
-1242      news: The Long Leave Levels 19 to 20
-1257      HELPED: nearly dead, healed: Provost's Man 19, Forager Bowman 19
-1271 # 048-12.22-died.jpg L11 7% at -1553,25.0,853 dawnreach:long_leave near 7 | dead
-1271      news: The Long Leave Levels 19 to 20
-1288      HELPED: nearly dead, healed: Forager Bowman 19, Provost's Man 19
-1290 the end {"played":757516.6666666694,"deaths":25,"level":11,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:spinners","tale:birds","tale:north","tale:sashes","tale:signal","tale:barrows","tale:bones","tale:words","tale:crown","tale:king","tale:book","tale:road","tale:deserter","tale:eggs","tale:levy","tale:orders","tale:stolen","tale:receipts","tale:rusk","tale:grole","tale:code","tale:crossed_out","tale:roll","tale:moonpetal","tale:silkmother","tale:tallowick","tale:wicks","tale:short","tale:mudwallow","tale:well","tale:boglings","tale:greymaw","tale:pelts","tale:hens","tale:sacks","tale:wax","tale:nineteen","tale:hollowdown:arrivals","tale:hollowdown:tollgate","tale:hollowdown:tokens","tale:hollowdown:ninety_three","tale:hollowdown:to_the_fold","tale:hollowdown:headcount","tale:hollowdown:downriver","tale:hollowdown:face_up","tale:hollowdown:yan_tan","tale:hollowdown:dogs_wont","tale:hollowdown:churchgoers","tale:hollowdown:red_hands","tale:hollowdown:man_with_tape"],"log":[]}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 4420ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1172ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 1731ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 683ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 161ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 8ms
+ ✓ packages/server/test/land.test.ts (12 tests) 6737ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 854ms
+     ✓ is the same land every time 342ms
+     ✓ holds its water: no lake or river stands above the land beside it 740ms
+     ✓ has roads one can walk from end to end 517ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 1961ms
+     ✓ has no pit one falls into and never leaves 1804ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 31ms
+ ✓ packages/client/test/director.test.ts (13 tests) 7ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 21236ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7051ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 5772ms
+     ✓ a rush at the target lands where the server says (0 ms) 3918ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3434ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4441ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5077ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7019ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 5827ms
+     ✓ a rush at the target lands where the server says (140 ms) 3562ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 2990ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3995ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5682ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 44753ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 9415ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 611ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1280ms
+     ✓ is complete, reachable, readable and fair 1291ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 464ms
+     ✓ is complete, reachable, readable and fair 1011ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1026ms
+     ✓ is complete, reachable, readable and fair 927ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 576ms
+     ✓ is complete, reachable, readable and fair 842ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1696ms
+     ✓ is complete, reachable, readable and fair 1374ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1600ms
+     ✓ is complete, reachable, readable and fair 1103ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1761ms
+     ✓ is complete, reachable, readable and fair 1340ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1492ms
+     ✓ is complete, reachable, readable and fair 1234ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 955ms
+     ✓ is complete, reachable, readable and fair 936ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1418ms
+     ✓ is complete, reachable, readable and fair 1168ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 583ms
+     ✓ is complete, reachable, readable and fair 860ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 647ms
+     ✓ is complete, reachable, readable and fair 815ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1256ms
+     ✓ is complete, reachable, readable and fair 1075ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1117ms
+     ✓ is complete, reachable, readable and fair 928ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 601ms
+     ✓ is complete, reachable, readable and fair 794ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 997ms
+     ✓ is complete, reachable, readable and fair 981ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 42ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2123ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2065ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 262ms
+ ✓ packages/client/test/ways.test.ts (2 tests) 21ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 775ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 771ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 17ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 34ms
+ ✓ packages/shared/test/continent.test.ts (2 tests) 33ms
+
+ Test Files  16 passed (16)
+      Tests  313 passed (313)
+   Start at  16:43:06
+   Duration  91.48s (tests 89%, import 6%, transform 5%)
+
