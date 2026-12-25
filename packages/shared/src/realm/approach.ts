@@ -20,7 +20,7 @@ import { evenly } from './ways.ts';
  * beans, holds or a camp. What is left without a track gets one, with boards where there is a brook, and a post with arms where
  * it leaves the road.
  */
-const G = 6, /** Shorter than this one sees where it goes on. */ LEAST_M = 13, TREAD_M = 1.7;
+const G = 6, /** Shorter than this one sees where it goes on. */ LEAST_M = 13, TREAD_M = 1.7, /** Farther apart than this two places are no neighbours. */ NEXT_M = 750;
 const ROAD = 2, TRODDEN = 1;
 
 export interface Joining {
@@ -58,18 +58,31 @@ export function joinPlaces(o: Joining): void {
     const steep = contSlope(p.x, p.z, 4); if (steep > 0.75) return Infinity; const wet = Math.max(...[[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]].map(([a, b]) => waterAt(p.x + a!, p.z + b!)?.depth ?? 0));
     return 1 + steep * 5 + (wet > TOO_DEEP ? 16 : wet * 20) + (solid[i] === 1 ? 7 : solid[i] === 2 ? 4 : 0) + (o.tilled(p.x, p.z, 2) ? 24 : 0) + (besideFind(p.x, p.z) ? 9 : 0);
   };
-  const open = heap(); for (let i = 0; i < n; i++) if (what[i] === ROAD && regionAt(at(i).x, at(i).z) === region) { cost[i] = 0; open.push(0, i); }
-  while (open.size()) {
-    const i = open.pop(), c = cost[i]!; if (done[i]) continue; done[i] = 1; const cx = i % w, cz = Math.floor(i / w);
-    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { const nx = cx + dx, nz = cz + dz, k = nz * w + nx; if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= w || nz >= h || done[k]) continue; const d = (price[k] ||= dear(k)); if (d === Infinity) continue; const e = c + d * G * (dx && dz ? 1.414 : 1); if (e < cost[k]!) { cost[k] = e; back[k] = i; open.push(e, k); } }
-  }
-  // The dearest last: the way to a place far off runs along what the nearer ones have trodden.
-  for (const g of goals.map((q) => ({ ...q, i: of(q.x, q.z) })).filter((q) => q.i >= 0 && cost[q.i]! < Infinity).sort((a, b) => cost[a.i]! - cost[b.i]!)) {
-    const path: number[] = []; for (let i = g.i; i !== -1; i = back[i]!) path.push(i); path.reverse();
+  /** From here to wherever one wants, or, without a goal, to everywhere. `least`: what a metre costs at the least; the lower, the longer a way round people take to stay on a road. */
+  const search = (starts: readonly number[], goal = -1, least = 0): void => {
+    cost.fill(Infinity); back.fill(-1); done.fill(0); const open = heap(); for (const i of starts) { cost[i] = 0; open.push(0, i); }
+    while (open.size()) {
+      const i = open.pop(), c = cost[i]!; if (done[i]) continue; done[i] = 1; if (i === goal) return; const cx = i % w, cz = Math.floor(i / w);
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { const nx = cx + dx, nz = cz + dz, k = nz * w + nx; if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= w || nz >= h || done[k]) continue; const d = (price[k] ||= dear(k)); if (d === Infinity) continue; const e = c + Math.max(least, d) * G * (dx && dz ? 1.414 : 1); if (e < cost[k]!) { cost[k] = e; back[k] = i; open.push(e, k); } }
+    }
+  };
+  const pathTo = (i: number): number[] => { const l: number[] = []; for (; i !== -1; i = back[i]!) l.push(i); return l.reverse(); };
+  /** What there is no track on yet gets one. */
+  const join = (path: readonly number[], id: string): void => {
     for (let a = 1; a < path.length; a++) {
       if (what[path[a]!]) continue; let b = a; while (b < path.length - 1 && !what[path[b]!]) b++;
-      const piece = path.slice(a - 1, b + 1), begins = what[piece[0]!] === ROAD; a = b; if ((piece.length - 2) * G < LEAST_M) continue; tread(piece.map(at), begins, g.id); for (const i of piece) if (!what[i]) what[i] = TRODDEN;
+      const piece = path.slice(a - 1, b + 1), begins = what[piece[0]!] === ROAD; a = b; if ((piece.length - 2) * G < LEAST_M) continue; tread(piece.map(at), begins, id); for (const i of piece) if (!what[i]) { what[i] = TRODDEN; price[i] = 0; }
     }
+  };
+  search(Array.from({ length: n }, (_, i) => i).filter((i) => what[i] === ROAD && regionAt(at(i).x, at(i).z) === region));
+  const ends = goals.map((q) => ({ ...q, i: of(q.x, q.z) })).filter((q) => q.i >= 0 && cost[q.i]! < Infinity);
+  // The dearest last: the way to a place far off runs along what the nearer ones have trodden.
+  for (const { id, path } of ends.sort((a, b) => cost[a.i]! - cost[b.i]!).map((g) => ({ id: g.id, path: pathTo(g.i) }))) join(path, id);
+  // And whoever is done with one of them sees where it goes on: to the nearest of the others, if that would mostly be grass.
+  const told = new Set<string>();
+  for (const g of ends) {
+    const next = ends.filter((o) => o !== g).sort((a, b) => Math.hypot(a.x - g.x, a.z - g.z) - Math.hypot(b.x - g.x, b.z - g.z))[0]; if (!next || Math.hypot(next.x - g.x, next.z - g.z) > NEXT_M || told.has(`${next.id} ${g.id}`)) continue; told.add(`${g.id} ${next.id}`);
+    search([g.i], next.i, 0.62); if (cost[next.i] === Infinity) continue; const path = pathTo(next.i); if (path.filter((i) => !what[i]).length > path.length * 0.25) join(path, `${g.id} ${next.id}`);
   }
 
   function tread(way: Spot[], fromRoad: boolean, id: string): void {

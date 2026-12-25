@@ -14,7 +14,7 @@ import type { HeartName } from './hearts.ts';
 import type { HubPlan } from './hubs.ts';
 import type { RegionPlan } from './plan.ts';
 import { toLines } from './quiet.ts';
-import { asTheyWillStand, wondersOf } from './wonders.ts';
+import { asTheyWillStand, avenuesOf, wondersOf } from './wonders.ts';
 
 /**
  * Common sense for a country, last of all, when every place has been filled (sense/tidy.ts does the work): nothing in a road, on a
@@ -41,7 +41,7 @@ export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: S
   const onFeet = (s: Structure): boolean => { for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const p of feet.get(`${Math.floor(s.x / G) + i},${Math.floor(s.z / G) + k}`) ?? []) if (covers(s, p.x, p.z, 0.7)) return true; return false; };
   const boats: Structure[] = [];
   // Every piece keeps its number on the way, so that what belongs to it can go along.
-  const numbered = own.map((s, i): Structure & { no: number } => ({ ...s, no: i })), laid = tidy(numbered.filter((s) => s.kind === 'waystone' || !theirs(s.x, s.z, 0.6)).flatMap((s) => afloat(asMeant(s), o, boats, others)).flatMap((s) => flatter(s, (x, z) => dry(x, z) && regionAt(x, z) === region && !besideFind(x, z))), {
+  const numbered = clearViews(own, avenuesOf(o as Laid as RegionPlan)).map((s, i): Structure & { no: number } => ({ ...s, no: i })), laid = tidy(numbered.filter((s) => s.kind === 'waystone' || !theirs(s.x, s.z, 0.6)).flatMap((s) => afloat(asMeant(s), o, boats, others)).flatMap((s) => flatter(s, (x, z) => dry(x, z) && regionAt(x, z) === region && !besideFind(x, z))), {
     others,
     road: (x, z) => Math.min(contRoadDistance(x, z), lanes.length ? toLines(lanes, x, z, 14) - LANE_HALF_M : Infinity, ways.length ? toLines(ways, x, z, 12) - PATH_HALF_M : Infinity),
     stays: (s) => s.kind === 'waystone' || s.kind === 'spring_head' || (BOATS.has(s.kind) && !dry(s.x, s.z)),
@@ -51,6 +51,24 @@ export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: S
   own.forEach((from, i) => { if (!left.has(i)) went.push({ from, to: null }); });
   // Half a decimetre is exact enough for what has stepped aside, and shorter to write down.
   return { town, others, went, own: laid.map((q) => { const { no, seed, ...o } = q as Structure & { no: number }, s: Structure = { ...o, seed: seed % LOOKS }, from = own[no]!; if (s.x === from.x && s.z === from.z) return s; const to = { ...s, x: exact(s.x), z: exact(s.z), yaw: Math.round(s.yaw * 100) / 100 }; went.push({ from, to }); return to; }) };
+}
+
+// ── What one comes for ─
+
+/** Metres before its gate, and to each side of that line, which belong to the view of it. */
+const VIEW_M = 48, VIEW_HALF_M = 6.5, CAMPING = /tent$|campfire|barricade|crates|barrels|loot_pile|^cart$|log_pile|horse_line|^bench$|^well$|cage|bone_pile|haystack|rubble/;
+/** Whoever has made camp right before the gate of such a place has put his tent up beside the way. A camp moves as one, to the side it is nearer to. */
+function clearViews(own: readonly Structure[], views: readonly (Spot & { yaw: number })[]): Structure[] {
+  const out = [...own];
+  for (const v of views) {
+    const c = Math.cos(v.yaw), n = Math.sin(v.yaw), seen = (s: Structure): { right: number; before: number } => { const x = s.x - v.x, z = s.z - v.z; return { right: x * c - z * n, before: x * n + z * c }; };
+    const camp = out.map((s, i) => ({ s, i, ...seen(s) })).filter((q) => q.before > -3 && q.before < VIEW_M + 12 && Math.abs(q.right) < VIEW_HALF_M + 12 && CAMPING.test(q.s.kind)), left = new Set(camp.filter((q) => q.before < VIEW_M && Math.abs(q.right) < VIEW_HALF_M));
+    while (left.size) {
+      const group = [[...left][0]!]; left.delete(group[0]!); for (let k = 0; k < group.length; k++) for (const q of camp) if (!group.includes(q) && Math.hypot(q.s.x - group[k]!.s.x, q.s.z - group[k]!.s.z) < 6.5) { group.push(q); left.delete(q); }
+      const mean = group.reduce((a, q) => a + q.right, 0) / group.length, side = mean < 0 ? -1 : 1, by = Math.max(...group.map((q) => VIEW_HALF_M + Math.min(3, plateOf(q.s).r) - q.right * side)); if (by > 0 && by < 22) for (const q of group) out[q.i] = { ...q.s, x: q.s.x + side * by * c, z: q.s.z - side * by * n };
+    }
+  }
+  return out;
 }
 
 // ── Slopes ──────────────────────────────────────────────────────────────────────

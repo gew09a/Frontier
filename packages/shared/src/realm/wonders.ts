@@ -31,6 +31,9 @@ export function wondersOf(plan: RegionPlan): { area: string; name: string; middl
   });
 }
 
+/** The way up to each of them, from its gate outwards: where that begins, and which way it looks. One sees the place from there, and nothing else may stand in between. */
+export const avenuesOf = (plan: RegionPlan): (Spot & { yaw: number })[] => plan.hearts.flatMap((h) => { const name = heartOf(plan, h); if (!name) return []; const m = middleOf(h, name), g = (HEARTS as Record<string, { gates?: readonly (readonly [number, number])[] }>)[name]?.gates?.[0] ?? [0, 20], out = Math.atan2(g[0], g[1]); return [{ ...m.at(g[0], g[1]), yaw: h.yaw + out }]; });
+
 /** What one walks on there, for whoever paints the ground. */
 export const wonderFloors = (plan: RegionPlan): { x: number; z: number; r: number; grade: number }[] => plan.hearts.flatMap((h) => { const name = heartOf(plan, h), floor = name && WONDERS[name]?.floor; if (!name || !floor) return []; const m = middleOf(h, name); return floor.map(([right, before, r, grade]) => ({ ...m.at(right, before), r, grade })); });
 
