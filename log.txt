@@ -1,13 +1,83 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 3475ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 423ms
-     ✓ the first enemy forgives everything, an elite does not 822ms
+ ✓ packages/server/test/pieces.test.ts (41 tests) 29999ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 5658ms
+   ✓ the stampede at Goldmeadow (5)
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 315ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 968ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 3718ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5304ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10405ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 291ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 14ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 22272ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 462ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 642ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 596ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2038ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 641ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 534ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 593ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 338ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 665ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 612ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 713ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 563ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 574ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 580ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1202ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 2163ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 1529ms
+     ✓ stay away by themselves where nobody has watched them yet 539ms
+     ✓ leave somebody alone who stands about 424ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 9416ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 3935ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1093ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 369ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 3822ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8989ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5065ms
+     ✓ predicts Disengage to the centimetre 1868ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 68ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 1366ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1347ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 65781ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 5207ms
+     ✓ never disagrees with the server about a town that grows around a running player 21299ms
+     ✓ slides out from under a house that goes up right where I stand 6303ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2021ms
+     ✓ never disagrees with the server about a town that grows around a running player 23063ms
+     ✓ slides out from under a house that goes up right where I stand 7887ms
+ ✓ packages/client/test/adaptive.test.ts (13 tests) 21ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 404ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 377ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 4446ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 4418ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
+ ✓ packages/server/test/names.test.ts (4 tests) 100ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 198ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 4ms
+ ✓ packages/server/test/fightLength.test.ts (15 tests) 627ms
 
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  15:08:46
-   Duration  6.81s (tests 52%, transform 40%, import 8%)
+ Test Files  17 passed (17)
+      Tests  339 passed (339)
+   Start at  15:06:14
+   Duration  161.18s (tests 90%, import 7%, transform 3%)
 
