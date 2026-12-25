@@ -11,6 +11,8 @@ import type { TopStack } from './topStack.ts';
 
 /** Long enough to read two short lines. */
 const FULL_MS = 5500;
+/** The word that this is a new place comes a moment after I have set foot in it. Until then nobody knows which of the two boards it will be. */
+const NEWS_MS = 450;
 
 /** The board that hangs from the compass in Briarvale and on the continent: where I am, and whether I should be. */
 export function createAreaSign(ui: Ui, parent: HTMLElement, stack: TopStack, announcer: Announcer, elsewhere: () => boolean = () => false): Part {
@@ -39,7 +41,7 @@ export function createAreaSign(ui: Ui, parent: HTMLElement, stack: TopStack, ann
         level = -1;
         if (a) {
           // The big title of a new place has just said the name: wait for it. In a fight the small board has to do.
-          from = Math.max(now, announcer.titleUntil);
+          from = Math.max(now + NEWS_MS, announcer.titleUntil);
           until = state.self?.combat ? 0 : from + FULL_MS;
           art.className = `sign__art ${iconClass(...iconOfPlace(a))}`;
           name(PLACES[a].name);

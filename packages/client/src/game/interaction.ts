@@ -19,6 +19,8 @@ const WORTH_QUEST_M = 2;
 const MARK_M = 1.5;
 /** Somebody without a name of their own has nothing but small talk. */
 const NOBODY_M = 1.6;
+/** They have to stand right before me: or the first thing F ever offers is a dog behind my back. */
+const NOBODY_RANGE = 2.2;
 /** Everyone arrives a few steps from the waystone. The first F of a new player must not send them away again. */
 const TRAVEL_RANGE = 2;
 
@@ -49,6 +51,7 @@ export function findInteractable(state: GameState, facing: number): number | nul
     if (!tool && (reach > INTERACT_RANGE || (e.kind === 'enemy' && !e.lootable))) continue;
     const use = tool ? 'tool' : useOf(e, state);
     if (!use || (use === 'travel' && reach > TRAVEL_RANGE)) continue;
+    if (use === 'talk' && !e.meta.who && !e.meta.mark && (reach > NOBODY_RANGE || (e.x - me.x) * fx + (e.z - me.z) * fz < 0)) continue;
     const dx = e.x - me.x, dz = e.z - me.z, len = Math.hypot(dx, dz) || 1;
     let score = reach - ((dx * fx + dz * fz) / len) * FACING_M * 0.5;
     score -= WORTH_M[use] ?? WORTH_QUEST_M;

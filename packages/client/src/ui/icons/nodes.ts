@@ -75,6 +75,8 @@ export const MARK_ICONS: Readonly<Record<string, string>> = {
   crate: inked(p('#c98b45', 'M6 18L34 8L58 18V48L32 59L6 48z') + p('#e0ab62', 'M6 18L34 8L58 18L32 28z') + p('#8f5f28', 'M32 28L58 18V48L32 59z') + line(DOOR, 4, 'M9 24L29 52M9 46L29 32M36 32L55 46M36 52L55 24'), 6),
   hand: inked(p('#ffe9bd', 'M18 60C13 50 6 42 8 36C10 32 15 34 19 39V13C19 7 27 7 27 13V28V8C27 2 35 2 35 8V28V11C35 5 43 5 43 11V30V18C43 12 51 12 51 18V40C51 50 47 54 46 60z') + p('#d9b98a', 'M43 30V18C43 12 51 12 51 18V40C51 50 47 54 46 60H38C40 48 43 44 43 30z'), 6),
   /** Points up; turned with CSS. */
+  /** The way to go. With a shaft: a bare head has three sharp corners, and small as it is one takes the wrong one for its point. */
+  way: inked(poly(GOLD, '32 3L58 33H43V60H21V33H6') + poly(GOLD_D, '32 3L58 33H43V60H32') + poly('#fff6d0', '32 11L43 25H21'), 8),
   arrow: inked(poly('#ffe9bd', '32 4L56 56L32 44') + poly('#fff8e6', '32 4L32 44L8 56'), 8),
   town: inked(house(16, 56, 33, 23, ROOF, ROOF_D), 8) + p(DOOR, 'M22 56V43H30V56z'),
   goal: inked(p(GOLD, 'M32 3L58 32L32 61L6 32z') + p(GOLD_D, 'M32 3L58 32L32 61z') + p('#fff6d0', 'M32 20L43 32L32 44L21 32z'), 7),
