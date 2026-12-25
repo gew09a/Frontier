@@ -16,17 +16,293 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 7 tests using 1 worker
+Running 28 tests using 1 worker
 
-(node:3262) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3538) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (52.5s)
-gate run: slowest half seconds 6.3, 6.3, 6.2, 6.6, 6.4, 6.3 m/s
-  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (30.4s)
-  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (54.5s)
-  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (26.6s)
-  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (10.9s)
-  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (21.0s)
-  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (13.7s)
+    freeze 300 ms: recon max 11.00 cm, corrections 1
+  ✘   1 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (12.4s)
+(node:3824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓   2 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (10.1s)
+(node:4051) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 11.00 cm, corrections 1
+  ✘   3 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.4s)
+(node:4273) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓   4 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (9.1s)
+(node:4512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   5 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.2s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓   6 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.4s)
+(node:4816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 11.00 cm, corrections 1
+  ✘   7 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.4s)
+(node:5038) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓   8 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (9.3s)
+(node:5284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.0s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
+(node:5589) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.2s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  12 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
+(node:5892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  13 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.2s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  14 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
+(node:6219) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 11.00 cm, corrections 1
+  ✘  15 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.3s)
+(node:6442) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  16 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (9.2s)
+(node:6663) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 11.00 cm, corrections 1
+  ✘  17 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.5s)
+(node:6886) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  18 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (9.3s)
+(node:7129) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  19 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.4s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  20 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
+(node:7433) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  21 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.1s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  22 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
+(node:7753) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  23 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.3s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  24 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
+(node:8059) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  25 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.4s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  26 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
+(node:8361) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  27 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.3s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  28 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.4s)
 
-  7 passed (4.1m)
+
+  1) tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 0.05
+    Received:   0.11000433871210948
+
+      160 |       const net = await read(page, (d) => d.net);
+      161 |       console.log(`    freeze ${ms} ms: recon max ${(net.reconError.max * 100).toFixed(2)} cm, corrections ${net.corrections}`);
+    > 162 |       expect(net.reconError.max).toBeLessThan(0.05);
+          |                                  ^
+      163 |     });
+      164 |   }
+      165 |
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m1.spec.ts:162:34
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band/error-context.md
+
+  2) tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 0.05
+    Received:   0.1100128066107093
+
+      160 |       const net = await read(page, (d) => d.net);
+      161 |       console.log(`    freeze ${ms} ms: recon max ${(net.reconError.max * 100).toFixed(2)} cm, corrections ${net.corrections}`);
+    > 162 |       expect(net.reconError.max).toBeLessThan(0.05);
+          |                                  ^
+      163 |     });
+      164 |   }
+      165 |
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m1.spec.ts:162:34
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band-repeat1/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band-repeat1/error-context.md
+
+  3) tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 0.05
+    Received:   0.11000637291818463
+
+      160 |       const net = await read(page, (d) => d.net);
+      161 |       console.log(`    freeze ${ms} ms: recon max ${(net.reconError.max * 100).toFixed(2)} cm, corrections ${net.corrections}`);
+    > 162 |       expect(net.reconError.max).toBeLessThan(0.05);
+          |                                  ^
+      163 |     });
+      164 |   }
+      165 |
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m1.spec.ts:162:34
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band-repeat3/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band-repeat3/error-context.md
+
+  4) tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 0.05
+    Received:   0.11000850418544256
+
+      160 |       const net = await read(page, (d) => d.net);
+      161 |       console.log(`    freeze ${ms} ms: recon max ${(net.reconError.max * 100).toFixed(2)} cm, corrections ${net.corrections}`);
+    > 162 |       expect(net.reconError.max).toBeLessThan(0.05);
+          |                                  ^
+      163 |     });
+      164 |   }
+      165 |
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m1.spec.ts:162:34
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band-repeat7/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band-repeat7/error-context.md
+
+  5) tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 0.05
+    Received:   0.110014899400459
+
+      160 |       const net = await read(page, (d) => d.net);
+      161 |       console.log(`    freeze ${ms} ms: recon max ${(net.reconError.max * 100).toFixed(2)} cm, corrections ${net.corrections}`);
+    > 162 |       expect(net.reconError.max).toBeLessThan(0.05);
+          |                                  ^
+      163 |     });
+      164 |   }
+      165 |
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m1.spec.ts:162:34
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band-repeat8/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band-repeat8/error-context.md
+
+  5 failed
+    tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
+    tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
+    tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
+    tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
+    tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
+  23 passed (4.7m)
+DROP 1
+  36448 q5 bank8.2 grace0 late3 el3.0 lastcmd30
+  36498 q4 bank7.3 grace0 late2 el3.0 lastcmd39
+  36548 q4 bank7.3 grace0 late2 el3.0 lastcmd34
+  36598 q4 bank7.4 grace0 late0 el3.0 lastcmd37
+  36648 q4 bank7.4 grace0 late3 el3.0 lastcmd18
+  36698 q4 bank7.4 grace0 late0 el3.0 lastcmd15
+  36748 q4 bank7.5 grace0 late1 el3.0 lastcmd42
+  36798 q1 bank7.5 grace0 late3 el3.0 lastcmd92
+  36848 q0 bank9.5 grace0 late0 el3.0 lastcmd142
+  36898 q0 bank12.5 grace0 late0 el3.0 lastcmd192
+  36948 q0 bank15.5 grace0 late0 el3.0 lastcmd242
+  36998 q0 bank18.0 grace0 late10 el3.0 lastcmd292
+  37048 q0 bank18.0 grace0 late0 el3.0 lastcmd342
+  37098 q20 bank18.0 grace0 late0 el3.0 lastcmd7
+DROP 1
+  57448 q4 bank10.0 grace0 late0 el3.0 lastcmd33
+  57498 q4 bank10.0 grace0 late1 el3.0 lastcmd27
+  57548 q3 bank10.0 grace0 late2 el3.0 lastcmd37
+  57598 q5 bank10.0 grace0 late0 el3.0 lastcmd14
+  57648 q4 bank9.0 grace0 late0 el3.0 lastcmd7
+  57698 q4 bank9.0 grace0 late0 el3.0 lastcmd13
+  57748 q4 bank9.0 grace0 late0 el3.0 lastcmd13
+  57798 q1 bank9.0 grace0 late0 el3.0 lastcmd63
+  57848 q0 bank11.0 grace0 late0 el3.0 lastcmd113
+  57898 q0 bank14.0 grace0 late0 el3.0 lastcmd163
+  57948 q0 bank17.0 grace0 late0 el3.0 lastcmd213
+  57998 q0 bank18.0 grace0 late0 el3.0 lastcmd263
+  58048 q0 bank18.0 grace0 late0 el3.0 lastcmd313
+  58098 q20 bank18.0 grace0 late0 el3.0 lastcmd13
+DROP 1
+  93798 q4 bank9.0 grace0 late0 el3.0 lastcmd10
+  93848 q3 bank9.0 grace0 late0 el3.0 lastcmd28
+  93898 q3 bank9.0 grace0 late0 el3.0 lastcmd31
+  93948 q2 bank9.0 grace0 late0 el3.0 lastcmd41
+  93998 q5 bank10.0 grace0 late0 el3.0 lastcmd14
+  94048 q3 bank9.0 grace0 late0 el3.0 lastcmd23
+  94098 q4 bank9.0 grace0 late0 el3.0 lastcmd15
+  94148 q1 bank9.0 grace0 late0 el3.0 lastcmd65
+  94198 q0 bank11.0 grace0 late0 el3.0 lastcmd115
+  94248 q0 bank14.0 grace0 late0 el3.0 lastcmd165
+  94298 q0 bank17.0 grace0 late0 el3.0 lastcmd215
+  94348 q0 bank18.0 grace0 late0 el3.0 lastcmd265
+  94398 q0 bank18.0 grace0 late0 el3.0 lastcmd315
+  94448 q20 bank18.0 grace0 late1 el3.0 lastcmd-1
+DROP 1
+  163598 q1 bank9.0 grace0 late0 el3.0 lastcmd67
+  163648 q5 bank11.0 grace0 late0 el3.0 lastcmd25
+  163698 q4 bank10.0 grace0 late0 el3.0 lastcmd24
+  163748 q1 bank10.0 grace0 late0 el3.0 lastcmd74
+  163798 q6 bank12.0 grace0 late0 el3.0 lastcmd30
+  163848 q6 bank11.0 grace0 late0 el3.0 lastcmd14
+  163898 q4 bank10.0 grace0 late0 el3.0 lastcmd18
+  163948 q1 bank10.0 grace0 late0 el3.0 lastcmd68
+  163998 q0 bank12.0 grace0 late0 el3.0 lastcmd118
+  164048 q0 bank15.0 grace0 late0 el3.0 lastcmd168
+  164098 q0 bank18.0 grace0 late1 el3.0 lastcmd218
+  164148 q0 bank18.0 grace0 late0 el3.0 lastcmd268
+  164198 q0 bank18.0 grace0 late0 el3.0 lastcmd318
+  164248 q20 bank18.0 grace0 late0 el3.0 lastcmd3
+DROP 1
+  183748 q4 bank12.0 grace0 late0 el3.0 lastcmd30
+  183798 q5 bank12.0 grace0 late1 el3.0 lastcmd15
+  183848 q4 bank11.0 grace0 late0 el3.0 lastcmd19
+  183898 q3 bank11.0 grace0 late0 el3.0 lastcmd45
+  183948 q3 bank11.0 grace0 late0 el3.0 lastcmd41
+  183998 q3 bank11.0 grace0 late0 el3.0 lastcmd46
+  184048 q2 bank11.0 grace0 late0 el3.0 lastcmd43
+  184098 q0 bank12.0 grace0 late0 el3.0 lastcmd93
+  184148 q0 bank15.0 grace0 late0 el3.0 lastcmd143
+  184198 q0 bank18.0 grace0 late0 el3.0 lastcmd193
+  184248 q0 bank18.0 grace0 late0 el3.0 lastcmd243
+  184298 q0 bank18.0 grace0 late0 el3.0 lastcmd293
+  184348 q18 bank18.0 grace0 late1 el3.0 lastcmd34
+  184398 q17 bank15.0 grace0 late0 el3.0 lastcmd2
