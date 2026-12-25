@@ -1,5 +1,5 @@
-{"kind":"pack","name":"ossuary_2","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":11.471999999999998,"low":0.88
-{"kind":"pack","name":"wheel_guard","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":15.688000000000004,"low":0.
-{"kind":"pack","name":"rest_walk","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":9.304000000000002,"low":0.927
-{"kind":"pack","name":"rest_west","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":10.848000000000003,"low":0.82
-{"kind":"pack","name":"rest_guard","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":23.402,"low":0.7451581136791
+{"kind":"pack","name":"ossuary_2","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":12.06,"low":0.8775981890195
+{"kind":"pack","name":"wheel_guard","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":16.538,"low":0.9077778048
+{"kind":"pack","name":"rest_walk","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":12.870000000000005,"low":0.
+{"kind":"pack","name":"rest_west","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":10.524,"low":0.828970942438
+{"kind":"pack","name":"rest_guard","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":22.518,"low":0.81690589563
