@@ -76,7 +76,7 @@ export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
 
 const SHUT: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'lodge', 'barn', 'inn', 'store', 'smithy', 'armory', 'chapel', 'guildhall', 'storehouse', 'warehouse', 'stables', 'watch_house', 'harbour_house', 'gable_house', 'high_house', 'byre', 'tithe_barn']);
 /** Long and low: they lie along the slope as it is. */
-const LONG: ReadonlySet<StructureKind> = new Set<StructureKind>(['veg_bed', 'flower_border', 'bean_row', 'fruit_wall', 'wash_line', 'wattle', 'corn', 'herb_patch']);
+const LONG: ReadonlySet<StructureKind> = new Set<StructureKind>(['veg_bed', 'flower_border', 'bean_row', 'fruit_wall', 'wash_line', 'wattle', 'corn', 'herb_patch', 'duckboard', 'reed_stand']);
 const sloped = (s: Structure): Pick<Built, 'y' | 'lean' | 'tilt'> => { const c = Math.cos(s.yaw), n = Math.sin(s.yaw), at = (u: number, v: number): number => contHeight(s.x + u * c + v * n, s.z - u * n + v * c); return { y: contHeight(s.x, s.z), lean: (at(1.4, 0) - at(-1.4, 0)) / 2.8, tilt: (at(0, 0.6) - at(0, -0.6)) / 1.2 }; };
 
 /** Planted for a maze, not for a field: one row of hedge is as high as a boy, two are as high as a man on tiptoe. */
