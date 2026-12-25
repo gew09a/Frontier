@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { BRIARVALE, DUNGEONS, PLAYER_SPEED, VALE_STRUCTURES, buildNav, collisionForZone, createMoveState, dungeonZone, galleryDistance, groundOf, navField, onFloor, roomOf as roomIn, stepMovement, valeHeight, wayPoint, type CollisionWorld, type Structure } from '@frontier/shared';
+import { BRIARVALE, DUNGEONS, PLAYER_SPEED, VALE_STRUCTURES, buildNav, collisionForZone, createMoveState, dungeonZone, groundOf, navField, onFloor, roomOf as roomIn, stepMovement, valeHeight, wayPoint, type CollisionWorld, type Structure } from '@frontier/shared';
 import type { ClientSettings, Closed } from '../src/contracts.ts';
 import type { OrbitCamera } from '../src/render/camera.ts';
-import { CANDLEPIT, closedHall, closedHome } from '../src/render/env/closed.ts';
+import { CANDLEPIT, closedHall, closedHome, inMine, roundPit } from '../src/render/env/closed.ts';
 import { roofOver, roofsOf } from '../src/render/env/dungeon/roofs.ts';
 
 /**
@@ -102,7 +102,7 @@ export function houses(only = ''): Space[] {
 export function mine(): Space {
   const world = collisionForZone(BRIARVALE);
   let below = false;
-  return { name: 'mine: Candlepit', world, way: [[-248, 27], [-255.5, 21.6], [-270.4, 12.8], [-283, 13.4], [-287, 8], [-287.6, 0], [-285, 13], [-270.4, 12.8], [-255.5, 21.6], [-248, 27]].map(([x, z]) => ({ x: x!, z: z! })), closed: () => (below ? CANDLEPIT : null), moved(x, z) { below = galleryDistance(x, z) < (below ? 0.1 : -0.8) && x < (below ? -258 : -260); } };
+  return { name: 'mine: Candlepit', world, way: [[-248, 27], [-255.5, 21.6], [-270.4, 12.8], [-283, 13.4], [-287, 8], [-287.6, 0], [-285, 13], [-270.4, 12.8], [-255.5, 21.6], [-248, 27]].map(([x, z]) => ({ x: x!, z: z! })), closed: (x, z) => (below ? CANDLEPIT : roundPit(x, z)), moved(x, z) { below = inMine(below, x, z); } };
 }
 
 // ── The walk ────────────────────────────────────────────────────────────────────
@@ -116,7 +116,7 @@ export function walk(space: Space, make: Make, walker: Walker, fps = 60, each?: 
   let yaw = Math.atan2(way[1]!.x - x, way[1]!.z - z);
   orbit.snap(yaw);
   const c: Count = { pictures: 0, rock: 0, seen: 0, outside: 0, hidden: 0, near: 0, fast: 0, top: 0, pumps: 0, back: 0, ms: 0 }, booms: number[] = [], p = new THREE.Vector3(), was = { r: 0, u: 0, b: 0, yaw, y: 0 };
-  let turnAt = 0, turning = 0, left = 9;
+  let turnAt = 0, turning = 0, left = 9, sky = 9;
   while (next < way.length && time < 900) {
     time += dt; n++;
     const to = way[next]!, d = Math.hypot(to.x - x, to.z - z), heading = Math.atan2(to.x - x, to.z - z);
@@ -149,7 +149,7 @@ export function walk(space: Space, make: Make, walker: Walker, fps = 60, each?: 
     let rock = solid(space, e.x, e.y, e.z, 0, x, z);
     for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) { p.set(a * near * cam.aspect, b * near, -cam.near).applyMatrix4(cam.matrixWorld); rock ||= solid(space, p.x, p.y, p.z, 0, x, z); }
     // Under the open sky it is as it was before; the first second out of the door is ours.
-    left = space.closed(x, z) ? 0 : left + dt;
+    const round = space.closed(x, z); left = round ? 0 : left + dt; sky = round && !round.firm ? 0 : sky + dt;
     if (rock && left < 1) c.rock++;
     p.set(x, y + 1.25, z).project(cam);
     const framed = Math.abs(p.x) < 0.98 && Math.abs(p.y) < 0.98 && p.z < 1; let clear = true; const parts = Math.ceil(Math.hypot(e.x - x, e.z - z, e.y - y - 1.25) / 0.15);
@@ -158,7 +158,7 @@ export function walk(space: Space, make: Make, walker: Walker, fps = 60, each?: 
     const sy = Math.sin(yaw), cy = Math.cos(yaw), dx = e.x - x, dz = e.z - z, r = -cy * dx + sy * dz, b = -(sy * dx + cy * dz), u = e.y - y;
     if (n > 30) {
       const v = Math.hypot(r - was.r, u - was.u, b - was.b) / dt - 5 * Math.abs(turnTo(was.yaw, yaw)) / dt;
-      if (left < 1) { if (v > 9.5) c.fast++; c.top = Math.max(c.top, v); }
+      if (sky < 1) { if (v > 9.5) c.fast++; c.top = Math.max(c.top, v); }
     }
     was.r = r; was.u = u; was.b = b; was.yaw = yaw;
     booms.push(orbit.distance);

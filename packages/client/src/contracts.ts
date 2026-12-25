@@ -346,12 +346,14 @@ export interface CharacterDesc {
 /** render/characters/index.ts exports `createCharacter: CreateCharacter`. */
 export type CreateCharacter = (desc: CharacterDesc) => CharacterView;
 
-/** What is round somebody who is not under the open sky, for the camera (render/env/closed.ts): one or the other. */
+/** What is round somebody, for the camera (render/env/closed.ts): one of these. */
 export interface Closed {
   /** Rock and vaults, which stay where they are, and so the camera stays inside: how low and how high a lens of this thickness may be over a place. lo > hi: rock, wall. */
   air?(world: CollisionWorld, x: number, z: number, thick: number, out: { lo: number; hi: number }): void;
   /** A house, whose walls make way: how high the ceiling hangs over a place, minus infinity beyond the walls. The camera comes nearer as far as it helps. */
   ceiling?(x: number, z: number): number;
+  /** The open sky, but a cliff stands right beside one. The lens hangs where it hangs outside, only it does not cut into the rock, not for one picture. */
+  firm?: true;
 }
 
 // ── Environment ─────────────────────────────────────────────────────────────────

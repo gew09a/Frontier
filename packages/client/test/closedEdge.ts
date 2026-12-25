@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import { DUNGEONS, ZONES, dungeonZone, groundOf, type CollisionWorld, type DungeonId, type WireDungeon } from '@frontier/shared';
+import { DUNGEONS, ZONES, dungeonZone, galleryDistance, groundOf, type CollisionWorld, type DungeonId, type WireDungeon } from '@frontier/shared';
 import type { Closed } from '../src/contracts.ts';
 import { createDungeonCollision } from '../src/game/party/dungeonCollision.ts';
 import { createOrbitCamera } from '../src/render/camera.ts';
 import { SOLID_INSIDE, touches } from '../src/render/closed.ts';
 import { createDungeon } from '../src/render/env/dungeon/index.ts';
-import { SETTINGS } from './closedWalk.ts';
+import { SETTINGS, type Space } from './closedWalk.ts';
 
 /**
  * Is a picture taken from outside the walls? Not asked of what the camera believes about them, but of what is drawn: rays through the
@@ -86,26 +86,33 @@ export function alongWalls(h: Hall, step: number): { x: number; z: number; out: 
   return list;
 }
 
-export interface Edge { places: number; pictures: number; /** From behind a wall, a floor or a roof. */ outside: number; /** The same, but only somewhere at the edge of the picture: a gap in what is built. */ gaps: number; /** Stone between him and the lens. */ hidden: number; /** One's own body gone. */ faded: number; where: string[] }
+export interface Edge {
+  places: number; pictures: number;
+  /** Taken from outside: drawn stone between him and the lens, or between the lens and a corner of what it looks through, or no floor under it. */
+  outside: number;
+  /** Taken from inside, but something in them is seen from behind: a kerb, the end of a vault, half a pillar the lens is in. */
+  backs: number;
+  /** One's own body gone. */
+  faded: number;
+  where: string[];
+}
 /**
  * He backs into the wall, turns right round as fast as a hand can throw the mouse, back again the other way, and looks up and down meanwhile.
  */
 export function edge(h: Hall, places: readonly { x: number; z: number; out: number }[], fps = 60, aspect = 16 / 9, turns: readonly number[] = [16, -16, 7]): Edge {
-  const cam = new THREE.PerspectiveCamera(58, aspect, 0.1, 900), orbit = createOrbitCamera(cam, SETTINGS), dt = 1 / fps, r: Edge = { places: places.length, pictures: 0, outside: 0, gaps: 0, hidden: 0, faded: 0, where: [] }, d = new THREE.Vector3();
+  const cam = new THREE.PerspectiveCamera(58, aspect, 0.1, 900), orbit = createOrbitCamera(cam, SETTINGS), dt = 1 / fps, r: Edge = { places: places.length, pictures: 0, outside: 0, backs: 0, faded: 0, where: [] }, d = new THREE.Vector3(), g = groundOf(h.id);
   orbit.setWorld(h.world); orbit.setClosed(h.closed);
+  const between = (ax: number, ay: number, az: number, bx: number, by: number, bz: number): boolean => { const x = bx - ax, y = by - ay, z = bz - az, l = Math.hypot(x, y, z); return l > 1e-3 && h.stone.hit(ax, ay, az, x / l, y / l, z / l, 0, l) !== 0; };
   const look = (x: number, y: number, z: number, what: string): void => {
     r.pictures++;
     const e = cam.position, up = Math.tan((cam.fov * Math.PI) / 360);
-    let behind = 0, first = '', all = 0;
-    for (let i = -4; i <= 4; i++) for (let j = -3; j <= 3; j++) {
-      const a = (i / 4) * 0.998 * up * cam.aspect, b = (j / 3) * 0.998 * up; d.set(a, b, -1).transformDirection(cam.matrixWorld);
-      const s = Math.hypot(a, b, 1); all++;
-      if (h.stone.hit(e.x, e.y, e.z, d.x, d.y, d.z, cam.near * s, 60) < 0) { behind++; first ||= `${h.stone.name} at ${h.stone.at.toFixed(2)} m, ray ${i},${j}`; }
-    }
-    const lx = e.x - x, ly = e.y - y - 1.3, lz = e.z - z, l = Math.hypot(lx, ly, lz);
-    if (l > 0.01 && h.stone.hit(x, y + 1.3, z, lx / l, ly / l, lz / l, 0, l) !== 0) r.hidden++;
+    let why = between(x, y + 1.3, z, e.x, e.y, e.z) ? `behind ${h.stone.name}` : g.inside(e.x, e.z) ? '' : 'over no floor';
+    for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) { d.set(a * up * cam.aspect, b * up, -1).multiplyScalar(cam.near).applyMatrix4(cam.matrixWorld); if (!why && between(e.x, e.y, e.z, d.x, d.y, d.z)) why = `a corner behind ${h.stone.name}`; }
+    let behind = 0;
+    for (let i = -4; i <= 4; i += 2) for (let j = -3; j <= 3; j += 2) { const a = (i / 4) * 0.998 * up * cam.aspect, b = (j / 3) * 0.998 * up; d.set(a, b, -1).transformDirection(cam.matrixWorld); if (h.stone.hit(e.x, e.y, e.z, d.x, d.y, d.z, cam.near * Math.hypot(a, b, 1), 60) < 0) behind++; }
+    if (behind) r.backs++;
     if (orbit.faded > 0.5) r.faded++;
-    if (behind > 0) { if (behind > 3) r.outside++; else r.gaps++; if (r.where.length < 4000) r.where.push(`${behind > 3 ? 'OUTSIDE' : 'gap'} ${behind}/${all} ${what}: he ${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)} yaw ${orbit.yaw.toFixed(2)} pitch ${orbit.pitch.toFixed(2)}, lens ${e.x.toFixed(2)},${e.y.toFixed(2)},${e.z.toFixed(2)} back ${orbit.distance.toFixed(2)}: ${first}`); }
+    if (why) { r.outside++; if (r.where.length < 4000) r.where.push(`${why}, ${what}: he ${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)} yaw ${orbit.yaw.toFixed(2)} pitch ${orbit.pitch.toFixed(2)}, lens ${e.x.toFixed(2)},${e.y.toFixed(2)},${e.z.toFixed(2)} back ${orbit.distance.toFixed(2)}`); }
   };
   let n = 0;
   for (const p of places) {
@@ -127,4 +134,35 @@ function walks(h: Hall, p: { x: number; z: number }, x: number, z: number): bool
   const g = groundOf(h.id), n = Math.ceil(Math.hypot(x - p.x, z - p.z) / 0.3);
   for (let i = 0; i <= n; i++) { const u = p.x + ((x - p.x) * i) / Math.max(1, n), v = p.z + ((z - p.z) * i) / Math.max(1, n); if (!g.inside(u, v)) return false; for (const c of h.world.query(u, v, 0.4)) if (touches(c, u, v, 0.4)) return false; }
   return true;
+}
+
+/** The same along the rock of the mine and of the pit before it. There it is asked of the heights: the ground is drawn from the very same ones, and the roof hangs where the camera thinks it does. */
+export function edgeOfMine(s: Space, step: number, every = 1, turns: readonly number[] = [16, -16, 7]): Edge {
+  const cam = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 900), orbit = createOrbitCamera(cam, SETTINGS), dt = 1 / 60, r: Edge = { places: 0, pictures: 0, outside: 0, backs: 0, faded: 0, where: [] }, q = new THREE.Vector3(), g = { lo: 0, hi: 0 }, { world } = s;
+  orbit.setWorld(world); orbit.setClosed(s.closed);
+  const deep = (x: number, y: number, z: number, px: number, pz: number): boolean => { const c = s.closed(px, pz); if (!c?.air) return y < world.height(x, z); c.air(world, x, z, 0, g); return y < g.lo || y > g.hi; };
+  let n = 0;
+  for (let x = -297; x < -250; x += step) for (let z = -10; z < 32; z += step) {
+    const d = galleryDistance(x, z), slope = (u: number, v: number): number => Math.abs(world.height(x + u, z + v) - world.height(x, z));
+    // Where one can stand, not further than a metre and a half from rock.
+    if ((d > -0.15 && x < -256.5) || Math.max(slope(0.4, 0), slope(-0.4, 0), slope(0, 0.4), slope(0, -0.4)) > 0.7) continue;
+    let sx = 0, sz = 0; for (let i = 0; i < 16; i++) { const u = Math.sin((i * Math.PI) / 8), v = Math.cos((i * Math.PI) / 8); if (world.height(x + u * 1.5, z + v * 1.5) > world.height(x, z) + 1.6) { sx += u; sz += v; } }
+    if ((sx === 0 && sz === 0) || n++ % every !== 0) continue;
+    r.places++;
+    const out = Math.atan2(-sx, -sz), y = world.height(x, z), wheel = [0, -9, 9][n % 3]!;
+    s.moved!(-200, 200); s.moved!(x, z); orbit.snap(out); orbit.pitch = 0.24; orbit.zoom(wheel);
+    let yaw = out, i = 0;
+    for (const v of [0, ...turns]) {
+      const m = v ? Math.ceil((Math.PI * 120) / Math.abs(v)) : 20, k0 = yaw, up0 = orbit.pitch, up1 = v ? [-0.35, 1.35, 0.24, 0.7][(n + Math.round(v)) & 3]! : 0.24;
+      for (i = 1; i <= m + 6; i++) {
+        orbit.yaw = yaw = k0 + v * dt * Math.min(i, m); orbit.pitch = up0 + (up1 - up0) * Math.min(1, i / m); orbit.update(dt, x, y, z);
+        const e = cam.position, up = Math.tan((cam.fov * Math.PI) / 360) * cam.near; let rock = deep(e.x, e.y, e.z, x, z);
+        for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) { q.set(a * up * cam.aspect, b * up, -cam.near).applyMatrix4(cam.matrixWorld); rock ||= deep(q.x, q.y, q.z, x, z); }
+        r.pictures++; if (rock) { r.outside++; r.where.push(`turns ${v}: he ${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)} yaw ${yaw.toFixed(2)} pitch ${orbit.pitch.toFixed(2)}, lens ${e.x.toFixed(2)},${e.y.toFixed(2)},${e.z.toFixed(2)}, ${s.closed(x, z)?.air ? 'in the mine' : 'in the pit'}`); }
+        if (orbit.faded > 0.5) r.faded++;
+      }
+    }
+    orbit.zoom(-wheel);
+  }
+  return r;
 }

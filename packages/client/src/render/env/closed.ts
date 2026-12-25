@@ -1,4 +1,4 @@
-import { galleryDistance, onFloor, type CollisionWorld, type Room, type Structure } from '@frontier/shared';
+import { galleryDistance, onFloor, quarryDistance, type CollisionWorld, type Room, type Structure } from '@frontier/shared';
 import type { Closed } from '../../contracts.ts';
 import { SOLID_INSIDE, touches, type Gap } from '../closed.ts';
 
@@ -21,9 +21,17 @@ const GALLERY_HIGH = 4.5, GALLERY_MOUTH = -259;
 export const CANDLEPIT: Closed = {
   air(world, x, z, thick, out) {
     out.lo = floorUnder(world, x, z, thick) + thick;
-    if (galleryDistance(x, z) < -thick - 0.1) out.hi = out.lo + GALLERY_HIGH - 2 * thick; else if (x > GALLERY_MOUTH + thick) out.hi = out.lo + SKY_M; else no(out);
+    // Before the mouth the roof ends in the air: half under it is under it. Further in, half in the rock is in the rock.
+    const beside = galleryDistance(x, z) + 0.1, before = x > GALLERY_MOUTH + thick;
+    if (beside < (before ? thick : -thick)) out.hi = out.lo + GALLERY_HIGH - 2 * thick; else if (before) out.hi = out.lo + SKY_M; else no(out);
   },
 };
+
+/** Is somebody down in the mine, who was (or was not) a moment ago? Whoever keeps to its wall still is. */
+export const inMine = (was: boolean, x: number, z: number): boolean => galleryDistance(x, z) < (was ? 0.1 : -0.8) && x < (was ? -258 : -260);
+/** The pit before it: its walls go up right behind whoever stands there. */
+const PIT: Closed = { firm: true }, PIT_M = 6;
+export const roundPit = (x: number, z: number): Closed | null => (quarryDistance(x, z) < PIT_M || galleryDistance(x, z) < PIT_M ? PIT : null);
 
 /** A building as docs/party.md makes them: roofs over its rooms, walls and shut doors as one bumps into them. `inside`: is there floor? Where there is none is no room, however thin the wall before it. */
 export const closedHall = (inside: (x: number, z: number) => boolean, ceiling: (x: number, z: number) => number): Closed => ({
