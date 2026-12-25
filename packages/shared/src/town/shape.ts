@@ -1,3 +1,4 @@
+import { atan2, cos, hypot, sin } from '../exact.ts';
 /** Points, lines and boxes on the ground: all the geometry a town is laid out with. +z is the front of everything, yaw 0 looks along +z. */
 export interface Pt { x: number; z: number }
 /** A box on the ground. `yaw`: where its front looks. */
@@ -5,20 +6,21 @@ export interface Rect extends Pt { hx: number; hz: number; yaw: number }
 /** Four corners: front left, front right, back right, back left, as somebody sees them who stands in the plot and looks at the street. */
 export type Quad = readonly [Pt, Pt, Pt, Pt];
 
-export const far = (a: Pt, b: Pt): number => Math.hypot(a.x - b.x, a.z - b.z);
+export { hypot };
+export const far = (a: Pt, b: Pt): number => hypot(a.x - b.x, a.z - b.z);
 export const mix = (a: Pt, b: Pt, t: number): Pt => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t });
 /** From a point, `right` along its front and `out` the way it looks. */
-export const from = (o: Pt & { yaw: number }, right: number, out: number): Pt => { const c = Math.cos(o.yaw), s = Math.sin(o.yaw); return { x: o.x + c * right + s * out, z: o.z - s * right + c * out }; };
+export const from = (o: Pt & { yaw: number }, right: number, out: number): Pt => { const c = cos(o.yaw), s = sin(o.yaw); return { x: o.x + c * right + s * out, z: o.z - s * right + c * out }; };
 /** The same backwards: where a point lies, seen from there. */
-export const seenFrom = (o: Pt & { yaw: number }, p: Pt): [right: number, out: number] => { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), dx = p.x - o.x, dz = p.z - o.z; return [dx * c - dz * s, dx * s + dz * c]; };
-export const turnOf = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+export const seenFrom = (o: Pt & { yaw: number }, p: Pt): [right: number, out: number] => { const c = cos(o.yaw), s = sin(o.yaw), dx = p.x - o.x, dz = p.z - o.z; return [dx * c - dz * s, dx * s + dz * c]; };
+export const turnOf = (a: number): number => atan2(sin(a), cos(a));
 /** Which way +z looks for something that stands along the line a, b with its front to the left or right of it. */
-export const alongYaw = (a: Pt, b: Pt): number => Math.atan2(-(b.z - a.z), b.x - a.x);
+export const alongYaw = (a: Pt, b: Pt): number => atan2(-(b.z - a.z), b.x - a.x);
 
 /** Metres from a point to a piece of line, and how far along it (0..1). */
 export function toPiece(p: Pt, a: Pt, b: Pt): { d: number; t: number } {
   const dx = b.x - a.x, dz = b.z - a.z, l = dx * dx + dz * dz, t = l > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l)) : 0;
-  return { d: Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t), t };
+  return { d: hypot(p.x - a.x - dx * t, p.z - a.z - dz * t), t };
 }
 /** The same without the "how far along", for whoever asks a hundred thousand times. */
 export function offPiece(x: number, z: number, a: Pt, b: Pt): number {
@@ -36,6 +38,12 @@ export function toRim(rim: readonly Pt[], p: Pt): number {
   for (let i = 0, k = rim.length - 1; i < rim.length; k = i++) { const e = offPiece(p.x, p.z, rim[k]!, rim[i]!); if (e < d) d = e; }
   return within(rim, p.x, p.z) ? -d : d;
 }
+/** Inside, and more than so many metres from the edge? The same as `toRim(rim, p) < -by`, and mostly known after the first look. */
+export function deepIn(rim: readonly Pt[], p: Pt, by: number): boolean {
+  if (!within(rim, p.x, p.z)) return false;
+  for (let i = 0, k = rim.length - 1; i < rim.length; k = i++) if (!(offPiece(p.x, p.z, rim[k]!, rim[i]!) > by)) return false;
+  return true;
+}
 export const areaOf = (rim: readonly Pt[]): number => { let a = 0; for (let i = 0, k = rim.length - 1; i < rim.length; k = i++) a += rim[k]!.x * rim[i]!.z - rim[i]!.x * rim[k]!.z; return Math.abs(a) / 2; };
 
 /** Do two convex outlines come closer than `gap`? Separating axes. A negative gap lets neighbours share a fence. */
@@ -52,9 +60,12 @@ export function clash(a: readonly Pt[], b: readonly Pt[], gap: number): boolean 
   }
   return true;
 }
-export const cornersOf = (r: Rect, more = 0): Quad => [from(r, -r.hx - more, r.hz + more), from(r, r.hx + more, r.hz + more), from(r, r.hx + more, -r.hz - more), from(r, -r.hx - more, -r.hz - more)];
+export function cornersOf(r: Rect, more = 0): Quad {
+  const c = cos(r.yaw), s = sin(r.yaw), at = (right: number, out: number): Pt => ({ x: r.x + c * right + s * out, z: r.z - s * right + c * out });
+  return [at(-r.hx - more, r.hz + more), at(r.hx + more, r.hz + more), at(r.hx + more, -r.hz - more), at(-r.hx - more, -r.hz - more)];
+}
 /** Metres from a point to a box, 0 inside. */
-export function beyond(r: Rect, p: Pt): number { const [u, v] = seenFrom(r, p); return Math.hypot(Math.max(0, Math.abs(u) - r.hx), Math.max(0, Math.abs(v) - r.hz)); }
+export function beyond(r: Rect, p: Pt): number { const [u, v] = seenFrom(r, p); return hypot(Math.max(0, Math.abs(u) - r.hx), Math.max(0, Math.abs(v) - r.hz)); }
 
 /** A line one can ask for the point so many metres along it, and for its direction there. */
 export class Line {

@@ -1,3 +1,4 @@
+import { cos, hypot, sin, sq } from '../exact.ts';
 import { CELL_M, type RegionId } from '../continent/api.ts';
 import { contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
 import { ENEMIES, type EnemyId } from '../data/enemies.ts';
@@ -67,11 +68,11 @@ function calmMap(): Map<number, Circle[]> {
   }
   return calm;
 }
-const peaceful = (x: number, z: number): boolean => (calmMap().get(nodeKey(cellOf(x), cellOf(z))) ?? []).some((c) => (c.x - x) ** 2 + (c.z - z) ** 2 < c.r * c.r);
+const peaceful = (x: number, z: number): boolean => (calmMap().get(nodeKey(cellOf(x), cellOf(z))) ?? []).some((c) => sq(c.x - x) + sq(c.z - z) < c.r * c.r);
 function stands(x: number, z: number, steep: boolean): Node | null {
   const region = regionAt(x, z), plan = region && planOf(region), road = Math.min(contRoadDistance(x, z), plan ? laneDistance(plan.lanes, x, z) - LANE_CLEAR_M + VERGE : Infinity);
   if (!plan || road < VERGE || !dry(x, z) || contSlope(x, z, 3) > (steep ? STEEP : LEVEL) || (!steep && contSlope(x, z, 5) > 0.9) || peaceful(x, z) || holdOn(x, z, PEACE)) return null;
-  for (const f of findsNear(x, z, PEACE)) { const k = FIND_KINDS[f.kind], d = Math.hypot(f.x - x, f.z - z); if (d < (k.calm || k.guards || f.kind === 'beast' ? PEACE : 9)) return null; }
+  for (const f of findsNear(x, z, PEACE)) { const k = FIND_KINDS[f.kind], d = hypot(f.x - x, f.z - z); if (d < (k.calm || k.guards || f.kind === 'beast' ? PEACE : 9)) return null; }
   return { x, z, steep, region: region!, plan, area: placeIn(plan, x, z), road };
 }
 /** The spot of the grid, or the nearest one that will do. Says nothing yet about who is there already. */
@@ -81,20 +82,20 @@ function nodeAt(gx: number, gz: number): Node | null {
   const x = (gx + 0.5) * STEP + (luck(gx, gz, 11) - 0.5) * 2 * SHIFT, z = (gz + 0.5) * STEP + (luck(gx, gz, 12) - 0.5) * 2 * SHIFT, turn = luck(gx, gz, 13) * Math.PI * 2;
   let node: Node | null = null;
   // Level ground first; where there is none, a ledge for somebody who does not mind.
-  for (const steep of [false, true]) for (let i = 0; i < ASIDE.length && !node; i++) { const a = turn + i * 2.399; node = stands(x + Math.sin(a) * ASIDE[i]!, z + Math.cos(a) * ASIDE[i]!, steep); }
+  for (const steep of [false, true]) for (let i = 0; i < ASIDE.length && !node; i++) { const a = turn + i * 2.399; node = stands(x + sin(a) * ASIDE[i]!, z + cos(a) * ASIDE[i]!, steep); }
   if (nodes.size > 12_000) nodes.clear();
   nodes.set(key, node);
   return node;
 }
 /** Somebody of the first layer is at home here. */
 function taken(n: Spot): boolean {
-  for (let i = cellOf(n.x - CLEAR); i <= cellOf(n.x + CLEAR); i++) for (let k = cellOf(n.z - CLEAR); k <= cellOf(n.z + CLEAR); k++) for (const s of settledIn(i, k)) if ((s.x - n.x) ** 2 + (s.z - n.z) ** 2 < CLEAR * CLEAR) return true;
+  for (let i = cellOf(n.x - CLEAR); i <= cellOf(n.x + CLEAR); i++) for (let k = cellOf(n.z - CLEAR); k <= cellOf(n.z + CLEAR); k++) for (const s of settledIn(i, k)) if (sq(s.x - n.x) + sq(s.z - n.z) < CLEAR * CLEAR) return true;
   return false;
 }
 
 /** Somebody who attacks stands so near that both would come at once (ONE_FIGHT in cell.ts). */
 function fightNear(n: Spot): boolean {
-  for (let i = cellOf(n.x - 26); i <= cellOf(n.x + 26); i++) for (let k = cellOf(n.z - 26); k <= cellOf(n.z + 26); k++) for (const s of settledIn(i, k)) if (!s.mild && (s.x - n.x) ** 2 + (s.z - n.z) ** 2 < 26 * 26) return true;
+  for (let i = cellOf(n.x - 26); i <= cellOf(n.x + 26); i++) for (let k = cellOf(n.z - 26); k <= cellOf(n.z + 26); k++) for (const s of settledIn(i, k)) if (!s.mild && sq(s.x - n.x) + sq(s.z - n.z) < 26 * 26) return true;
   return false;
 }
 
@@ -104,7 +105,7 @@ function whoFor(n: Node, level: number): readonly Pack[] {
   if (n.area && n.area.row.packs.length > 0) { const own = n.area.row.packs.filter((p) => ordinary(p) && (!p.want || fits(p.want, n.x, n.z) > 0.3)); if (own.length > 0) return own; }
   const out = n.plan.book.wild.packs.filter(right);
   for (const a of n.plan.places.values()) {
-    if (a === n.area || a.hub || Math.hypot(a.outline.x - n.x, a.outline.z - n.z) > a.outline.r + STRAY) continue;
+    if (a === n.area || a.hub || hypot(a.outline.x - n.x, a.outline.z - n.z) > a.outline.r + STRAY) continue;
     for (const p of a.row.packs) if (p.who.every((id) => !AT_HOME.has(bodyOf(id))) && right(p)) out.push({ ...p, share: p.share * 0.7 });
   }
   return out.length > 0 ? out : n.plan.book.wild.packs.filter(ordinary);
@@ -119,7 +120,7 @@ export function openIn(cx: number, cz: number, land: unknown): RealmSpawn[] {
     if (!n || cellOf(n.x) !== cx || cellOf(n.z) !== cz || taken(n)) continue;
     const mine = luck(gx, gz, 14);
     let crowded = false;
-    for (let i = -2; i <= 2 && !crowded; i++) for (let k = -2; k <= 2 && !crowded; k++) { if (i === 0 && k === 0) continue; const o = nodeAt(gx + i, gz + k); crowded = o !== null && Math.hypot(o.x - n.x, o.z - n.z) < APART && luck(gx + i, gz + k, 14) > mine && !taken(o); }
+    for (let i = -2; i <= 2 && !crowded; i++) for (let k = -2; k <= 2 && !crowded; k++) { if (i === 0 && k === 0) continue; const o = nodeAt(gx + i, gz + k); crowded = o !== null && hypot(o.x - n.x, o.z - n.z) < APART && luck(gx + i, gz + k, 14) > mine && !taken(o); }
     if (crowded) continue;
     out.push(...settle(n, gx, gz));
   }
@@ -146,7 +147,7 @@ function settle(n: Node, gx: number, gz: number): RealmSpawn[] {
   const camp = OPEN_CAMPS + (hashString(`open ${gx} ${gz}`) % 800_000_000);
   return who.map((enemy, i): RealmSpawn => {
     // Closer together where the ground falls away or the water begins, and at the worst shoulder to shoulder.
-    const a = turn + (i / who.length) * Math.PI * 2, firm = (r: number): boolean => { const x = n.x + Math.sin(a) * r, z = n.z + Math.cos(a) * r; return dry(x, z) && contSlope(x, z, 3) <= 0.8; }, d = [wide, wide * 0.6, wide * 0.35].find(firm) ?? Math.min(wide, 0.5);
-    return { enemy, x: n.x + Math.sin(a) * d, z: n.z + Math.cos(a) * d, level, roam: pack.roam ?? (mild ? 6 : 5), camp, area: n.area?.row.id ?? null, ...(mild ? { mild: true } : {}) };
+    const a = turn + (i / who.length) * Math.PI * 2, firm = (r: number): boolean => { const x = n.x + sin(a) * r, z = n.z + cos(a) * r; return dry(x, z) && contSlope(x, z, 3) <= 0.8; }, d = [wide, wide * 0.6, wide * 0.35].find(firm) ?? Math.min(wide, 0.5);
+    return { enemy, x: n.x + sin(a) * d, z: n.z + cos(a) * d, level, roam: pack.roam ?? (mild ? 6 : 5), camp, area: n.area?.row.id ?? null, ...(mild ? { mild: true } : {}) };
   });
 }

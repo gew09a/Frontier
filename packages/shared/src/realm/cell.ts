@@ -1,3 +1,4 @@
+import { cos, hypot, sin, sq } from '../exact.ts';
 import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
 import { growthDef } from '../continent/growth.ts';
 import { cellScatter, contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
@@ -107,7 +108,7 @@ function outside(cx: number, cz: number, list: readonly RealmSpawn[]): readonly 
 /** The trees of the country, and those of a place where a place has its own (woods.ts). */
 function grown(list: readonly ScatterProp[], cx: number, cz: number): readonly ScatterProp[] {
   const x = (cx + 0.5) * CELL_M, z = (cz + 0.5) * CELL_M, here: Place[] = [];
-  for (const plan of plansNear(cx, cz)) for (const p of plan.places.values()) if (WOODS[p.row.id] && Math.hypot(p.outline.x - x, p.outline.z - z) < farthest(p.outline) * 1.15 + CELL_M) here.push(p);
+  for (const plan of plansNear(cx, cz)) for (const p of plan.places.values()) if (WOODS[p.row.id] && hypot(p.outline.x - x, p.outline.z - z) < farthest(p.outline) * 1.15 + CELL_M) here.push(p);
   if (here.length === 0) return list;
   return list.flatMap((t) => { let best: Place | null = null, d = 1.12; for (const p of here) { const r = reachIn(p.outline, t.x, t.z); if (r < d) { d = r; best = p; } } if (!best) return [t]; const n = treeOf(t, best.row.id, best.outline); return n ? [n] : []; });
 }
@@ -134,7 +135,7 @@ export function realmCell(cx: number, cz: number): RealmCell {
   const cell: RealmCell = { cx, cz, ...c,
     // Only the server asks who lives here.
     get spawns() { return everybody ??= neighbourly(outside(cx, cz, [...settledIn(cx, cz), ...openIn(cx, cz, cachedFor)]), cx, cz, cachedFor); },
-    get scatter() { if (!trees) { trees = grown(cellScatter(cx, cz), cx, cz); if (near.length > 0) trees = trees.filter((t) => !near.some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (n.r + t.r) ** 2)); if (c.planted.length > 0) trees = [...trees, ...c.planted.map(asTree)]; } return trees; } };
+    get scatter() { if (!trees) { trees = grown(cellScatter(cx, cz), cx, cz); if (near.length > 0) trees = trees.filter((t) => !near.some((n) => sq(n.x - t.x) + sq(n.z - t.z) < sq(n.r + t.r))); if (c.planted.length > 0) trees = [...trees, ...c.planted.map(asTree)]; } return trees; } };
   if (cache.size >= KEEP) cache.delete(cache.keys().next().value!);
   cache.set(key, cell);
   return cell;
@@ -161,7 +162,7 @@ export function placeIn(plan: RegionPlan, x: number, z: number): Place | null {
 /** Between the areas it is about as dangerous as in the nearest ones, and a little less. */
 export function wildLevelOf(plan: RegionPlan, x: number, z: number, roll: number): number {
   let sum = 0, weight = 0;
-  for (const a of areasOf(plan)) { const d = Math.max(20, Math.hypot(a.outline.x - x, a.outline.z - z) - a.outline.r), w = 1 / d ** 2, [lo, hi] = a.row.levels!; sum += w * (lo + (hi - lo) * 0.3); weight += w; }
+  for (const a of areasOf(plan)) { const d = Math.max(20, hypot(a.outline.x - x, a.outline.z - z) - a.outline.r), w = 1 / sq(d), [lo, hi] = a.row.levels!; sum += w * (lo + (hi - lo) * 0.3); weight += w; }
   const [lo, hi] = plan.book.def.levels;
   return Math.max(lo, Math.min(hi, Math.floor((weight > 0 ? sum / weight : lo) + roll)));
 }
@@ -198,7 +199,7 @@ function whoAt(gx: number, gz: number): Standing | null {
     const by: Standing[] = []; for (let i = -4; i <= 4; i++) for (let k = -4; k <= 4; k++) if (i || k) { const o = whoFell(gx + i, gz + k); if (o) by.push(o); }
     const q = furtherBack(me, BACK_M, (x, z) => {
       if (toRoad(plan.lanes, x, z) < need || fromTowns(towns(), x, z) < off || !dry(x, z) || contSlope(x, z, 3) > 0.6 || regionAt(x, z) !== me.region || placeIn(plan, x, z) !== me.area) return false;
-      if (by.some((o) => Math.hypot(o.x - x, o.z - z) < (o.mild ? APART : ONE_FIGHT + 1.5)) || !roomFor(plan, x, z)) return false;
+      if (by.some((o) => hypot(o.x - x, o.z - z) < (o.mild ? APART : ONE_FIGHT + 1.5)) || !roomFor(plan, x, z)) return false;
       const { cap, shut } = wayIn(plan, x, z); return !shut && me.level <= cap;
     });
     return q ? { ...me, ...q } : { ...me, mild: true };
@@ -206,9 +207,9 @@ function whoAt(gx: number, gz: number): Standing | null {
 }
 /** Neither beside people, nor beside a camp of the author's, nor beside somebody who lives out here alone and has peace. */
 function roomFor(plan: RegionPlan, x: number, z: number): boolean {
-  for (const s of plan.safe) if (Math.hypot(s.x - x, s.z - z) < s.r + (s.town ? 16 : 13)) return false;
-  for (const s of plan.spawns) if (Math.hypot(s.x - x, s.z - z) < 17) return false;
-  for (const f of findsNear(x, z, 26)) { const k = FIND_KINDS[f.kind], d = Math.hypot(f.x - x, f.z - z); if (d < (k.calm || k.guards || f.kind === 'beast' ? 25 : 9)) return false; }
+  for (const s of plan.safe) if (hypot(s.x - x, s.z - z) < s.r + (s.town ? 16 : 13)) return false;
+  for (const s of plan.spawns) if (hypot(s.x - x, s.z - z) < 17) return false;
+  for (const f of findsNear(x, z, 26)) { const k = FIND_KINDS[f.kind], d = hypot(f.x - x, f.z - z); if (d < (k.calm || k.guards || f.kind === 'beast' ? 25 : 9)) return false; }
   return true;
 }
 /** Where the dice have thrown whom. Asks only about the spot itself, so a neighbour can ask as well. */
@@ -217,7 +218,7 @@ function fell(gx: number, gz: number): Standing | null {
   const p = at(gx, gz), region = regionAt(p.x, p.z), plan = region && planOf(region);
   if (!plan) return null;
   const area = placeIn(plan, p.x, p.z), every = area ? area.row.every : plan.book.wild.every, packs = area ? area.row.packs : plan.book.wild.packs;
-  if (packs.length === 0 || luck(gx, gz, 3) > (GRID / every) ** 2) return null;
+  if (packs.length === 0 || luck(gx, gz, 3) > sq(GRID / every)) return null;
   if (!dry(p.x, p.z) || contSlope(p.x, p.z, 3) > 0.6 || contRoadDistance(p.x, p.z) < (area ? 7 : 11)) return null;
   const track = plan.lanes.length ? laneDistance(plan.lanes, p.x, p.z) : Infinity;
   if (track < LANE_CLEAR_M) return null;
@@ -245,11 +246,11 @@ const ONE_FIGHT = 24;
 function joins(me: Standing, plan: RegionPlan, gx: number, gz: number): boolean {
   if (me.mild) return false;
   const many = me.who.who.length > 1;
-  for (const s of plan.spawns) if (!s.mild && Math.hypot(s.x - me.x, s.z - me.z) < ONE_FIGHT + 1.5) return true;
+  for (const s of plan.spawns) if (!s.mild && hypot(s.x - me.x, s.z - me.z) < ONE_FIGHT + 1.5) return true;
   const mine = luck(gx, gz, 6);
   for (let i = -4; i <= 4; i++) for (let k = -4; k <= 4; k++) {
     if (i === 0 && k === 0) continue;
-    const o = whoAt(gx + i, gz + k); if (!o || Math.hypot(o.x - me.x, o.z - me.z) >= ONE_FIGHT + 1.5 || o.mild || !(many || o.who.who.length > 1)) continue;
+    const o = whoAt(gx + i, gz + k); if (!o || hypot(o.x - me.x, o.z - me.z) >= ONE_FIGHT + 1.5 || o.mild || !(many || o.who.who.length > 1)) continue;
     // The larger one stays what it is; of two alike, the one with more luck.
     if (o.who.who.length > me.who.who.length || (o.who.who.length === me.who.who.length && luck(gx + i, gz + k, 6) > mine)) return true;
   }
@@ -264,13 +265,13 @@ function wildIn(cx: number, cz: number): RealmSpawn[] {
     if (!me || cellOf(me.x) !== cx || cellOf(me.z) !== cz) continue;
     const mine = luck(gx, gz, 6);
     let crowded = false;
-    for (let i = -4; i <= 4 && !crowded; i++) for (let k = -4; k <= 4 && !crowded; k++) { if (i === 0 && k === 0) continue; const o = whoAt(gx + i, gz + k); crowded = o !== null && Math.hypot(o.x - me.x, o.z - me.z) < APART && luck(gx + i, gz + k, 6) > mine; }
+    for (let i = -4; i <= 4 && !crowded; i++) for (let k = -4; k <= 4 && !crowded; k++) { if (i === 0 && k === 0) continue; const o = whoAt(gx + i, gz + k); crowded = o !== null && hypot(o.x - me.x, o.z - me.z) < APART && luck(gx + i, gz + k, 6) > mine; }
     if (crowded) continue;
     // Camps of the author are numbered from one; these get a number nobody else is likely to have.
     const camp = 100_000 + (hashString(`${gx} ${gz}`) % 1_000_000_000), turn = luck(gx, gz, 7) * Math.PI * 2, plan = planOf(me.region)!, alone = joins(me, plan, gx, gz), who = alone ? [me.who.who[0]!] : me.who.who, mild = me.mild || alone, n = who.length;
     who.forEach((enemy, i) => {
-      const a = turn + (i / n) * Math.PI * 2, full = n === 1 ? 0 : 1.7 + n * 0.25, d = full > 0 && !dry(me.x + Math.sin(a) * full, me.z + Math.cos(a) * full) ? full * 0.35 : full;
-      out.push({ enemy, x: me.x + Math.sin(a) * d, z: me.z + Math.cos(a) * d, level: me.level, roam: me.roam, camp, area: me.area?.row.id ?? null, ...(mild ? { mild: true } : {}) });
+      const a = turn + (i / n) * Math.PI * 2, full = n === 1 ? 0 : 1.7 + n * 0.25, d = full > 0 && !dry(me.x + sin(a) * full, me.z + cos(a) * full) ? full * 0.35 : full;
+      out.push({ enemy, x: me.x + sin(a) * d, z: me.z + cos(a) * d, level: me.level, roam: me.roam, camp, area: me.area?.row.id ?? null, ...(mild ? { mild: true } : {}) });
     });
   }
   return out;

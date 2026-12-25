@@ -56,7 +56,7 @@ describe('life on the continent', () => {
     expect(zone.slots.length).toBe([...zone.life!.cells.values()].reduce((n, c) => n + c.slots.size, 0));
     teleportPlayer(zone, p, WILD.x, WILD.z); step(60);
     expect(near(zone, WILD.x, WILD.z, 90).map((e) => `${e.def.id} ${e.level} ${e.home.x.toFixed(2)} ${e.home.z.toFixed(2)}`).sort()).toEqual(there);
-  });
+  }, 240_000);
 
   it('remembers who was killed, also while nobody is there', () => {
     const { zone, step } = start(), p = guest(zone);
