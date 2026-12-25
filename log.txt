@@ -1,14 +1,90 @@
+72:32  nobody gets at Fairlight Cooper at -4536, 228
+72:51  nobody gets at Fairlight Cooper at -4536, 228
+73:11  nobody gets at Fairlight Cooper at -4536, 228
+73:30  nobody gets at Fairlight Cooper at -4536, 228
+73:49  nobody gets at Fairlight Cooper at -4536, 228
+74:09  nobody gets at Fairlight Cooper at -4536, 228
+74:28  nobody gets at Fairlight Cooper at -4536, 228
+74:47  nobody gets at Fairlight Cooper at -4536, 228
+track -3519,-202 -3525,-185 -3513,-176 -3485,-181 -3453,-184 -3427,-202 -3407,-229 -3390,-257 -3368,-281 -3344,-304 -3315,-318 -3287,-336 -3258,-352 -3233,-373 -3217,-401 -3205,-432 -3195,-463 -3185,-495 -3179,-527 -3176,-549 -3176,-582 -3159,-609 -3137,-634 -3130,-642 -3130,-642 -3130,-642 -3130,-6
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/hubDay.test.ts (7 tests) 3907ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 875ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 625ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1030ms
-
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  15:06:38
-   Duration  7.21s (tests 55%, transform 37%, import 8%)
-
+ranger: level 18 after 75 min, 17 deaths, 144 kills, 7 quests, 46630 coins; xp discovery 6605, quest 14090, kill 28558, objective 2480
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 28:42
+more than 3 min without news: 9:05-13:20 after died; 23:29-28:08 after A Minute and a Bit of Clay; 38:34-42:10 after The Speaking Stones; 64:55-75:00 after Bronze Amulet of the Whetstone (uncommon neck 17)
+time: walk 37%, fight 43%, read 4%, rest 6%, work 4%, idle 4%, dead 3%; words 3% of it all, the rest of the reading is buttons and lessons (rewards 1.5%, offers 1.4%, buttons 0.7%, clothes 0.1%, shops 0.1%); walking with nobody and nothing near 115 s
+min  walk fight read rest work  alone  where | new
+  0    58    0    0    0    0    15  Rootholm | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; foe Moss Bear; foe Mast Boar; foe Lamp Moth; foe Crowned Stag
+  1    52    0    8    0    0     0   | foe Deathwatch Beetle; foe Host Crossbow; foe Ash Levy; foe Fire-Pot Boy; foe Toll Captain; foe Twice-Fired; person Garrick Lock; foe Handprint Pike; foe Ash Hound; foe Fern Wolf; foe Small Change; person Cade of the Hollow Beech
+  2    23   18   14    2    2     0  The Silk Water | done Eleven Stools; quest Nobody Signs Them Out; foe Swaddler; foe Bobbin; place The Silk Water; foe Stitcher
+  3    19   35    0    0    6     0  The Silk Water | 
+  4    23   28    0    0    8     0  The Silk Water | 
+  5    18   16    0   16    1     0  The Silk Water | event died
+  6    32   19    0    0    7     0  The Silk Water | 
+  7    36    2   20    0    1     0  The Silk Water, The Moth Lofts | place The Moth Lofts; done Nobody Signs Them Out; quest Lift a Corner
+  8    34   20    0    0    5     0  The Silk Water | 
+  9    33   15    0    0    3     0  The Silk Water | event died
+ 10    30   19    0    0   11     0  The Silk Water | 
+ 11    32   18    0    0    7     0  The Silk Water | 
+ 12    33   15    0   10    2     0  The Silk Water | 
+ 13    60    0    0    0    0     0  The Leaffall | foe Distrainer; foe Landlord; place The Leaffall
+ 14    32   21    0    0    0     0  The Leaffall, The Listening Stones | foe Camp Sergeant; foe Stoker; person Elspet Yarrow; event died; place The Listening Stones
+ 15    24   26    0    0    0     0  The Listening Stones | foe Hollow-Tree Bats; event died; event rootpit falls after 4:31
+ 16    50   10    0    0    1     3  The Listening Stones, The Leaffall | 
+ 17    18   25    0   18    0     0  The Leaffall | 
+ 18    45    0   14    0    0     0  The Leaffall | person Ines of the Wet Alder; done I Saw Ground; gear Boiled Leggings of the West Wind (uncommon legs 17); gear Boiled Leggings of the West Wind (uncommon legs 17); event About a Beech; event About a Beech: He has crossed out the beech. (good)
+ 19    38   22    0    0    0    18  Rootholm, The Heart's Ground | foe Emptied Oak; foe Fairlight Cooper; place The Heart's Ground; foe Fairlight Tapper; foe Fairlight Marksman
+ 20    28    3   10    0    0     6  The Heart's Ground, Rootholm | event died; quest Ready to Go Home; person Ysmay of the Quiet Holly; person Marl of the Twice-Struck; person Yarrow of the Three Sisters; person Quennel Ashby-Low
+ 21    32   27    0    0    1     0  The Heart's Ground, The Weeping Rows | foe Fairlight Lampman; place The Weeping Rows; foe Quick Resin
+ 22    14   37    0    8    1     0  The Weeping Rows | 
+ 23    27    4   21    0    0     0  The Weeping Rows, The Rent Table | event died; person Wenna of the Bent Thorn; place The Rent Table; done Lift a Corner; quest A Minute and a Bit of Clay
+ 24    10   37    0   12    1     0  The Weeping Rows | 
+ 25    29   17    0    0   12     0  The Weeping Rows | 
+ 26    18   29    0    8    5     1  The Weeping Rows | 
+ 27    31   19    3    0    5     1  The Weeping Rows, The Rent Table | 
+ 28    14   20   18    0    6     0  The Rent Table | done A Minute and a Bit of Clay; quest The Right Side of the Bed; level level 18
+ 29    27   24    0    0    9     0  The Rent Table | 
+ 30    14   29    0   11    4     0  The Rent Table | 
+ 31    20   38    0    0    2     2  The Rent Table, The Stumps | foe Stump Light; place The Stumps
+ 32    15   35    0    0    2     0  The Stumps | event died
+ 33    11   39    0    0    2     0  The Stumps, The Heart's Ground | event died
+ 34    24   22    0   11    1     0  The Stumps | 
+ 35     5   45    0    0    3     0  The Stumps | event Leaning on the House: They are coming; event Leaning on the House: Wave 1 of 3; event Leaning on the House: It has gone quiet. Sit down for a moment; event Leaning on the House: Wave 2 of 3
+ 36    23   22    0    0    1     0  The Stumps | event died
+ 37    23   25    0   11    1     1  The Stumps | 
+ 38    37   18    0    0    1     0  The Stumps, The Speaking Stones | place The Speaking Stones
+ 39    33   21    0    5    1     0  The Speaking Stones, The Stumps | 
+ 40    21   19    0   18    1     0  The Stumps | 
+ 41     7   37    0    9    4     0  The Stumps | 
+ 42    11   36    0    9    1     0  The Stumps | event Leaning on the House: Wave 3 of 3
+ 43    22   35    0    0    2     0  The Stumps | 
+ 44     3   27    0    0    0     0  The Stumps, The Heart's Ground | event died; event died
+ 45     4   33    0    0    0     0  The Stumps, The Heart's Ground | event died; event died
+ 46     8   27    0   11    1     0  The Stumps, The Heart's Ground | 
+ 47     9   18    2   14    1     0  The Heart's Ground, The Stumps | gear Bronze Brazier Stone of the Whetstone (uncommon trinket 20); event died
+ 48    24   19    0    0    0     0  The Heart's Ground, The Stumps | event died
+ 49    27   19    0   13    1     0  The Stumps | 
+ 50    43   11    0    0    5     0  The Stumps, The Rent Table, The Named Wood | foe Rain Toad; place The Named Wood
+ 51    18   26    0   11    0     0  The Named Wood | foe Bark Stripper; foe Ringer; event died
+ 52    34   10    0    0    0     0  The Named Wood, Moss Gate | place Moss Gate; foe Walking Windfall
+ 53    60    0    0    0    0    13  Moss Gate, The Spill, Mossmouth | place The Spill; place Mossmouth; person Sculley Dace; person Odger Tull; person Wilmot Dace; person Coll Tarrant
+ 54    21    0   34    0    0     0  Mossmouth | person Petra Vell; done Till Your Eyes Water; quest Oil From No Fish; person Tide Board; quest Washing in the Pits
+ 55    38   21    0    0    1    16  Mossmouth, The Spill | 
+ 56     6   38    0   14    2     0  The Spill | 
+ 57     9   22    0   25    2     2  The Spill | foe Factor Prewett
+ 58    25   23    0    0    2     2  The Spill | person Ambrose Finch; event died
+ 59    22   20    0   13    5     1  The Spill | 
+ 60    31   20    0    1    5     5  The Spill | 
+ 61    24    0   31    0    0    16  The Spill, Mossmouth | done Oil From No Fish; quest Bungs
+ 62    35   21    0    0    3    12  Mossmouth, The Spill | 
+ 63    16   26    0   15    3     0  The Spill | 
+ 64    12   28    2   13    6     0  The Spill | gear Bronze Amulet of the Whetstone (uncommon neck 17)
+ 65     3   57    0    0    0     0  The Spill | 
+ 66     0   60    0    0    0     0  The Spill | 
+ 67     0   60    0    0    0     0  The Spill | 
+ 68     0   60    0    0    0     0  The Spill | 
+ 69     0   60    0    0    0     0  The Spill | 
+ 70     0   60    0    0    0     0  The Spill | 
+ 71     2   44    0   12    1     0  The Spill | 
+ 72     0   60    0    0    0     0  The Spill | 
+ 73     0   60    0    0    0     0  The Spill | 
+ 74     0   60    0    0    0     0  The Spill | 
