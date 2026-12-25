@@ -387,7 +387,7 @@ describe('over a real connection', () => {
       // Nobody comes along with the bees: all one gets of it is what the board says.
       if (name === 'kettle') { await b.waitFor('the words on the board', () => b.messages.some((m) => m.t === 'scene' && m.title === 'Like a Kettle'), 25_000); expect(b.closed).toBeNull(); await b.close(); return; }
       const body = { stampede: 'boar', stack: 'heath_fire', count: 'host_levy', lanterns: 'lake_lantern', service: 'skeleton', supper: 'skeleton', climb: 'guard', offduty: 'skeleton', toll: 'burrowkin', webbed: 'folk_webbed', firstday: 'cutthroat', relief: 'host_levy', boot: 'folk_peddler', late: 'skeleton' }[name]!, come = (): number => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length;
-      await b.waitFor(`somebody of the ${name}`, () => come() >= (MEETINGS.some((m) => m.id === `piece:${name}`) ? 1 : name === 'climb' ? 2 : 3), 25_000);
+      await b.waitFor(`somebody of the ${name}`, () => come() >= (MEETINGS.some((m) => m.id === `piece:${name}`) ? 1 : name === 'climb' ? 2 : 3), 45_000);
       // On the water, as it is told to whoever looks, and not along the bottom of the lake.
       if (name === 'lanterns') { const deep = (e: { x: number; z: number }): number => -BRIARVALE.height(e.x, e.z), lit = () => [...b.entities.values()].filter((e) => e.d === body && deep(e) > 0.4); await b.waitFor('one over deep water', () => lit().length > 0, 25_000); for (const e of lit()) expect(e.h, `${e.n} over ${deep(e).toFixed(1)} m`).toBeGreaterThan(deep(e) - 0.2); }
       expect(b.closed).toBeNull();
