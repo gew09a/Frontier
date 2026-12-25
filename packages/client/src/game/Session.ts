@@ -44,8 +44,8 @@ export interface SessionDeps {
   onNodes(nodes: ReadonlyMap<NodeId, WireNode>): void;
   /** state.dungeon has been replaced: doors and water on screen must follow what we collide with. */
   onDungeon(): void;
-  /** What has to be there before a zone can be entered at all: the ground of a continent. Null: nothing. */
-  ready?(zone: ZoneId): Promise<unknown> | null;
+  /** What has to be there before a zone can be entered at all, and at that spot: the ground of a continent, the town one arrives in. Null: nothing. */
+  ready?(zone: ZoneId, at: { x: number; z: number }): Promise<unknown> | null;
   onRemove(e: GameEntity): void;
   onStatus(status: ConnectionStatus, attempt: number): void;
   /** The server refused to let us in, or ended the session; retrying will not help. */
@@ -271,7 +271,7 @@ export function createSession(d: SessionDeps): Session {
   const receive = (m: ServerMsg): void => {
     if (m.t === 'pong') return onMessage(m);
     if (held) { held.push(m); return; }
-    const coming = m.t === 'welcome' || m.t === 'zone' ? d.ready?.(m.zone) ?? null : null;
+    const coming = m.t === 'welcome' ? d.ready?.(m.zone, m.you) ?? null : m.t === 'zone' ? d.ready?.(m.zone, m) ?? null : null;
     if (!coming) return onMessage(m);
     held = [m];
     waiting++;
