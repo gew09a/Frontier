@@ -1,13 +1,13 @@
-  18.5 in
-  34.2 picture 1-surface-still 206,-1.3,62 people 4 foes 0
-  42.6 picture 2-surface-swim 207,-1.3,62 people 4 foes 0
-  48.7 picture 3-under-just 207,-1.3,62 people 4 foes 0
-  56.5 picture 4-under-swim 208,-1.3,62 people 3 foes 0
-  62.5 picture 5-down-look 208,-1.3,62 people 3 foes 0
-  72.3 picture 6-bed 208,-6.1,62 people 3 foes 0
-  78.7 picture 7-up-look 208,-6.1,62 people 3 foes 0
-  86.6 picture 8-rising 208,-6.0,62 people 3 foes 0
-  99.7 picture 9-dock 194,-1.3,62 people 5 foes 0
- 111.1 picture 10-out 194,-1.3,62 people 5 foes 0
- 111.2 | [server] Una left
+  24.6 in
+  38.1 picture 1-surface-still 206,-1.3,62 people 4 foes 0
+  47.5 picture 2-surface-swim 206,-1.3,62 people 4 foes 0
+  57.6 picture 3-under-just 206,-1.3,62 people 4 foes 0
+  65.1 picture 4-under-swim 207,-1.3,62 people 4 foes 0
+  70.8 picture 5-down-look 207,-1.3,62 people 4 foes 0
+  80.3 picture 6-bed 207,-2.9,62 people 4 foes 0
+  86.9 picture 7-up-look 207,-2.9,62 people 4 foes 0
+  93.5 picture 8-rising 207,-2.7,62 people 4 foes 0
+ 104.3 picture 9-dock 194,-1.3,62 people 5 foes 0
+ 119.1 picture 10-out 194,-1.3,62 people 5 foes 0
+ 119.2 | [server] Una left
 
