@@ -1,2 +1,2 @@
 1
-abbot      mage+ranger L14 ordinary: won 140 of 160, 85 s, low 14 %, potions 1.0 | hurt by, % of all health: e_absolution 53, blow:abbot 51,
+abbot      mage+ranger L14 ordinary: won 147 of 160, 89 s, low 13 %, potions 1.0 | hurt by, % of all health: blow:abbot 55, e_absolution 44,
