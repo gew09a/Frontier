@@ -564,8 +564,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   const life = live(), blank = (): Record<What, number> => ({ walk: 0, fight: 0, read: 0, rest: 0, work: 0, idle: 0, dead: 0 });
   let sat = false;
   a.run(minutes * 60_000, () => {
-    // Thrown, and not got off: where, how far from a road, and by whom.
-    if (sat && !p.mount && p.state !== 'dead' && attackers().length) { out.thrown = (out.thrown ?? 0) + 1; log(`${clock(now())}  thrown at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}, ${land.road(p.move.x, p.move.z).toFixed(0)} m from a road, ${Math.round(p.hp / p.stats.maxHp * 100)}%, by ${attackers().map((e) => `${e.def.id} ${e.level} from ${dist(e.home, { x: p.move.x, z: p.move.z }).toFixed(0)} m`).join(', ')}`); } sat = !!p.mount;
+    // Off it with somebody at him: to fight, or thrown (then he has lost some health): where, how far from a road, and whose doing.
+    if (sat && !p.mount && p.state !== 'dead' && attackers().length) { out.thrown = (out.thrown ?? 0) + 1; log(`${clock(now())}  off the horse at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}, ${land.road(p.move.x, p.move.z).toFixed(0)} m from a road, ${Math.round(p.hp / p.stats.maxHp * 100)}%, by ${attackers().map((e) => `${e.def.id} ${e.level} from ${dist(e.home, { x: p.move.x, z: p.move.z }).toFixed(0)} m`).join(', ')}`); } sat = !!p.mount;
     const m = Math.floor(now() / 60_000);
     while (out.spent.length <= m) { out.spent.push(blank()); out.empty.push(0); out.where.push(''); }
     listen();
@@ -596,7 +596,7 @@ function main(): void {
   const [cls = 'warrior', mins = '60'] = process.argv.slice(2).filter((x) => !x.startsWith('--')), quiet = process.argv.includes('--gaps'), given = (k: string): string | undefined => process.argv.find((x) => x.startsWith(`--${k}=`))?.slice(k.length + 3), seed = Number(given('seed') ?? 1), minutes = Number(mins), as = given('as') ? (JSON.parse(readFileSync(given('as')!, 'utf8')) as Saved) : undefined, land = given('land') ? { ...countryOf(given('land') as RegionId, as?.level ?? Number(given('level') ?? 8)), ...(as ? { as, from: beforeStone(siteById('briarvale_gate')!) } : {}) } : given('at') ? { ...VALE, level: Number(given('level') ?? 6), from: { x: Number(given('at')!.split(',')[0]), z: Number(given('at')!.split(',')[1]) }, done: (given('done') ?? '').split(',').filter(Boolean).map((x) => `tale:${x}` as TaleId) } : VALE;
   for (const c of cls === 'all' ? (['warrior', 'mage', 'ranger'] as const) : [cls as ClassId]) {
     const h = playHour(c, minutes, seed, quiet ? undefined : (t) => console.log(t), land, given('save') ? (o) => writeFileSync(given('save')!, JSON.stringify(o)) : undefined);
-    console.log(`\n${c}: level ${h.levels.at(-1)!.level} after ${minutes} min, ${h.deaths} deaths, ${h.kills} kills, ${h.done.length} quests, ${h.coins} coins${h.rides ? `, ${h.rides} rides, thrown ${h.thrown ?? 0} times` : ''}; xp ${Object.entries(h.xp).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+    console.log(`\n${c}: level ${h.levels.at(-1)!.level} after ${minutes} min, ${h.deaths} deaths, ${h.kills} kills, ${h.done.length} quests, ${h.coins} coins${h.rides ? `, ${h.rides} rides, off again for a fight ${h.thrown ?? 0} times` : ''}; xp ${Object.entries(h.xp).map(([k, v]) => `${k} ${v}`).join(', ')}`);
     console.log(`levels: ${h.levels.map((l) => `${l.level} at ${clock(l.at)}`).join('  ')}`);
     console.log(`more than 3 min without news: ${gaps(h, minutes).map((g) => `${clock(g.from)}-${clock(g.to)} after ${g.before}`).join('; ') || 'none'}`);
     const sum = (w: What): number => Math.round((h.spent.reduce((n, x) => n + x[w], 0) / (minutes * 60)) * 100);
