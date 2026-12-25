@@ -1,0 +1,361 @@
+0:00  L14  event   The Fourth One
+0:00  L14  level   level 14
+0:00  L14  place   Rootholm
+0:00  L14  level   level 2
+0:00  L14  place   Third Milestone
+0:00  L14  person  Ilse Garrod
+0:05  L14  foe     Hedge Boar
+0:08  L14  foe     Toll Archer
+0:09  L14  foe     Tollman
+0:12  L14  place   The Long Hedges
+1:37  L14  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+1:38  L14          the arrow: Bettany of the Bent Thorn (883 m) has By Your Leave
+2:07  L14  place   The Nine Aunts
+2:12  L14  foe     Harpy Scold
+2:16  L14  foe     Tor Ram
+2:35  L14  foe     Stone Harpy
+2:44  L14  place   The Windfalls
+2:44  L14  foe     Mast Boar
+2:51  L14  foe     Fern Wolf
+2:51  L14  foe     Walking Windfall
+3:13  L14  foe     Old Stagger
+3:46  L14  place   Thornglade
+4:15  L14  person  Bettany of the Bent Thorn
+4:27  L14  quest   By Your Leave
+        offered at level 14, meant for 14
+4:29  L14          -> By Your Leave: Knocked, and waited (130 m)
+4:57  L14          -> to Bettany of the Bent Thorn with By Your Leave (99 m)
+5:30  L14  done    By Your Leave
+5:40  L14  quest   The One With the Nail In
+        offered at level 14, meant for 14
+5:49  L14  quest   If the Road's In
+        offered at level 14, meant for 14
+5:51  L14          -> a golden mark: Hedge Gate Board (154 m)
+6:04  L14  person  Hedge Gate Board
+6:17  L14  quest   Pigs at the Roots
+        offered at level 14, meant for 14
+6:19  L14          -> a golden mark: Dunstan of the Wet Alder (16 m)
+6:19  L14  person  Dunstan of the Wet Alder
+6:32  L14  quest   It Has Fooled Two Magistrates
+        offered at level 14, meant for 14
+6:35  L14          -> a golden mark: Agnes of the Low Elm (20 m)
+6:36  L14  person  Agnes of the Low Elm
+6:48  L14  quest   Look at the Smoke
+        offered at level 14, meant for 14
+6:51  L14          -> The One With the Nail In: Boughs dragged off the road (97 m)
+6:54  L14          by waystone from Thornglade to Stone northwest of Three Aunts
+7:28  L14  event   Kindly Tick One
+7:46  L14  event   Kindly Tick One: He has ticked it for you. (good)
+8:45  L14          -> The One With the Nail In: Boars and wolves driven off (0 m)
+10:27  L14          -> Pigs at the Roots: Boars and wolves slain (0 m)
+11:02  L14          -> It Has Fooled Two Magistrates: Oak tongues cut (17 m)
+12:16  L14          -> to Dunstan of the Wet Alder with It Has Fooled Two Magistrates (218 m)
+13:16  L14  done    It Has Fooled Two Magistrates
+13:19  L14          -> to Hedge Gate Board with Pigs at the Roots (9 m)
+13:28  L14          -> a golden mark: Iven of the Nettle Oak (49 m)
+13:33  L14  person  Iven of the Nettle Oak
+13:34  L14  person  Hew of the Nettle Oak
+13:45  L14  quest   One Hand Wide
+        offered at level 14, meant for 15
+13:48  L14          -> One Hand Wide: Rings bridged (92 m)
+13:59  L14  event   Much Better, Thank You
+14:05  L14  foe     Ringer
+14:05  L14  place   The Ringed Acre
+14:09  L14  foe     Bark Stripper
+14:24  L14  foe     Deathwatch Beetle
+14:32  L14  event   Much Better, Thank You: He is holding his thumb up to the light. (good)
+16:05  L14  gear    Galerider Cloak (rare back 15)
+19:11  L14  gear    Restless Ring (rare finger 15)
+20:56  L14          -> One Hand Wide: Rings bridged (61 m)
+21:08  L14          -> to Iven of the Nettle Oak with One Hand Wide (194 m)
+22:03  L14  done    One Hand Wide
+22:03  L14  gear    Ringed Armguards of the Whetstone (uncommon wrists 15)
+22:05  L14  gear    Ringed Armguards of the Whetstone (uncommon wrists 15)
+22:14  L14  quest   But You'd Have More Bark
+        offered at level 14, meant for 16
+22:17  L14          -> to Bettany of the Bent Thorn with The One With the Nail In (99 m)
+22:51  L15  level   level 15
+22:53  L15  done    The One With the Nail In
+22:53  L15  gear    Ringed Chausses of the West Wind (uncommon legs 14)
+22:54  L15  gear    Ringed Chausses of the West Wind (uncommon legs 14)
+23:02  L15  quest   Like a Man Going to Bed
+        offered at level 15, meant for 15
+23:12  L15  quest   Which Side Is In
+        offered at level 15, meant for 16
+23:14  L15          -> a golden mark: Hedge Gate Board (154 m)
+23:38  L15  quest   Road, Clearing Of
+        offered at level 15, meant for 14
+23:43  L15  quest   Rings
+        offered at level 15, meant for 15
+23:45  L15          -> Road, Clearing Of: Boughs dragged off the road (157 m)
+24:19  L15  event   Kindly Tick One: He has ticked it for you. (good)
+25:01  L15          -> Like a Man Going to Bed: Old Stagger laid down (18 m)
+25:54  L15  gear    Ditchfighter's Maul (rare twohand 17)
+25:56  L15  gear    Riveted Helm of the Whetstone (uncommon head 17)
+25:58  L15          -> to Hedge Gate Board with Road, Clearing Of (248 m)
+26:10  L15          by waystone from Stone northwest of Three Aunts to Thornglade
+26:25  L15          -> to Bettany of the Bent Thorn with Like a Man Going to Bed (71 m)
+26:51  L15  done    Like a Man Going to Bed
+26:53  L15          -> Rings: Rings bridged (233 m)
+27:19  L15  foe     Ash Levy
+27:20  L15  foe     Host Crossbow
+27:20  L15  foe     Sapper
+29:23  L15          -> to Hedge Gate Board with Rings (160 m)
+30:02  L15          -> to Nolly Sleight with Look at the Smoke (327 m)
+30:26  L15  event   In Arrears
+30:34  L15  event   In Arrears: It has written that down. (good)
+30:39  L15  foe     Moss Bear
+31:07  L15  foe     Small Change
+31:19  L15  person  Jessamy Sleight
+31:19  L15  place   Five Nights
+31:21  L15  person  A Plank
+31:21  L15  person  Nolly Sleight
+31:35  L15  done    Look at the Smoke
+31:45  L15  quest   The Stool With One Leg
+        offered at level 15, meant for 15
+31:47  L15          -> a golden mark: A Plank (4 m)
+31:57  L15  quest   Not Ours, the Ones Moving
+        offered at level 15, meant for 15
+31:59  L15          -> a golden mark: Jessamy Sleight (10 m)
+32:11  L15  quest   Eighty to the Minute
+        offered at level 15, meant for 15
+32:20  L15  quest   It Screams
+        offered at level 15, meant for 15
+32:23  L15          -> Not Ours, the Ones Moving: Beetles cleared out (89 m)
+32:28  L15  place   The Burning Ground
+32:44  something in the way at -3569.6, 670.4 towards -3569.6, 671.8
+32:46  something in the way at -3566.6, 670.4 towards -3566.4, 671.8
+34:50  L15          -> The Stool With One Leg: The fifth night sat out (99 m)
+35:17  L15  event   The Stool With One Leg: They are coming
+35:18  L15  event   The Stool With One Leg: Wave 1 of 3
+35:29  L15  event   The Stool With One Leg: It has gone quiet. Sit down for a moment
+35:38  L15  event   The Stool With One Leg: Wave 2 of 3
+36:04  L15  event   The Stool With One Leg: Wave 3 of 3
+36:16  L15          -> to Nolly Sleight with The Stool With One Leg (91 m)
+36:47  L15  done    The Stool With One Leg
+36:49  L15          -> to A Plank with Not Ours, the Ones Moving (6 m)
+36:57  L15          -> a golden mark: A Plank (2 m)
+37:07  L15  quest   Stool Free
+        offered at level 15, meant for 15
+37:09  L15          -> to Jessamy Sleight with Eighty to the Minute (8 m)
+37:23  L15  done    Eighty to the Minute
+37:33  L15  quest   With a Hat Glued On
+        offered at level 15, meant for 15
+37:36  L15          -> With a Hat Glued On: Butt ends scraped clean (121 m)
+39:05  L15          -> Stool Free: The late watch sat out (65 m)
+39:27  L15  event   Stool Free: They are coming
+39:28  L15  event   Stool Free: Wave 1 of 2
+39:38  L15  event   Stool Free: It has gone quiet. Sit down for a moment
+39:48  L15  event   Stool Free: Wave 2 of 2
+39:59  L15          -> to A Plank with Stool Free (111 m)
+40:07  L15  foe     Rain Toad
+40:18  L15  place   The Deep Fern
+40:47  L15          -> to Jessamy Sleight with With a Hat Glued On (8 m)
+41:00  L15  done    With a Hat Glued On
+41:00  L15  gear    Ringed Shoulderplates of the Whetstone (uncommon shoulders 15)
+41:02  L15  gear    Ringed Shoulderplates of the Whetstone (uncommon shoulders 15)
+41:05  L15          -> a golden mark: Nolly Sleight (11 m)
+41:17  L15  quest   The Dresser of Stumps
+        offered at level 15, meant for 16
+41:19  L15          -> The Dresser of Stumps: Tobit Crane slain (302 m)
+42:05  L15  foe     Tobit Crane
+42:50  L16  level   level 16
+42:52  L16          -> to Nolly Sleight with The Dresser of Stumps (224 m)
+43:56  L16  done    The Dresser of Stumps
+43:56  L16  gear    Marksman's Pauldrons (rare shoulders 17)
+43:57  L16  gear    Marksman's Pauldrons (rare shoulders 17)
+43:59  L16          -> It Screams: The fires at Stump Camp put out (347 m)
+44:23  L16  event   Not at Home
+44:45  L16  event   Not at Home: He is writing "moved" on it. (good)
+44:53  L16  foe     Ash Hound
+44:55  L16  foe     Fire-Pot Boy
+44:56  L16  foe     Stoker
+44:56  L16  foe     Camp Sergeant
+44:56  L16  person  Garrick Osier
+44:57  L16  person  Wendel Eastman
+44:57  L16  person  Rikard Dray
+        began at 74%, 17 s, most at once 5, potions 18: Ash Levy 15 after 0 s dead, Stoker 15 after 0 s 14%, Camp Sergeant 16 after 0 s 79%, Host Crossbow 15 after 0 s 100%, Ash Levy 15 after 0 s dead
+45:26  fell at -3529, 997, beside host:camp_sergeant 16, host:stoker 15!
+45:26  L16  event   died
+47:17  L16  gear    Hornet-Sting Band (rare finger 17)
+47:21  something in the way at -3544.9, 977.7 towards -3547.2, 977.4
+47:24  something in the way at -3545.1, 979.2 towards -3547.2, 979.0
+48:39  L16  foe     Crowned Stag
+52:01  stump_camp taken with friends
+52:02  L16  event   stump_camp falls after 8:02
+52:04  L16          -> to Jessamy Sleight with It Screams (284 m)
+53:19  L16  done    It Screams
+53:19  L16  gear    Riveted Handguards of the Kiln (uncommon hands 16)
+53:20  L16  gear    Riveted Handguards of the Kiln (uncommon hands 16)
+53:23  L16          -> to Oda of the Split Ash with If the Road's In (645 m)
+53:59  L16  event   Mind the Step
+54:02  L16  foe     Lamp Moth
+54:17  L16  event   Mind the Step: She has leant it against a tree. It is not one that she knows. (good)
+54:28  L16  foe     Twice-Fired
+54:30  L16  foe     Toll Captain
+54:35  L16  foe     Handprint Pike
+55:33  L16  person  Perrin of the Long Lime
+55:34  L16  person  Tove of the Twice-Struck
+55:35  L16  person  Yarrow of the Three Sisters
+55:38  L16  person  Marl of the Twice-Struck
+55:40  L16  person  Linnet of the Quiet Holly
+55:40  L16  person  Ysmay of the Quiet Holly
+55:41  L16  person  Mab of the Long Lime
+55:42  L16  person  Knocking Post
+55:43  L16  person  Thursday
+55:44  L16  person  Idony Pask
+55:49  L16  person  Oda of the Split Ash
+56:02  L16  done    If the Road's In
+56:12  L16  quest   A Twig, Bent Double
+        offered at level 16, meant for 15
+56:14  L16          -> a lesson (40 m)
+56:36  L16  quest   Under the Chin
+        offered at level 16, meant for 16
+56:36  L16  skill   Shield Slam 3
+56:41  L16  skill   Put Down 1
+56:45  L16  skill   Headlong Rush 2
+56:49  L16  skill   Savage Strike 4
+56:54  L16  skill   Cleave 4
+57:00  L16          -> A Twig, Bent Double: Ask Linnet about the rent (9 m)
+57:14  L16          -> A Twig, Bent Double: Ask Yarrow about the dead (22 m)
+57:30  L16          -> to Oda of the Split Ash with A Twig, Bent Double (57 m)
+57:54  L16  done    A Twig, Bent Double
+57:55  L16          -> a golden mark: Tansy of the Split Ash (24 m)
+57:56  L16  person  Garn of the Hollow Beech
+57:57  L16  person  Tansy of the Split Ash
+58:09  L16  quest   Somebody Drinks the Lamps
+        offered at level 16, meant for 16
+58:11  L16          -> a golden mark: Idony Pask (110 m)
+58:28  L16  quest   Being From Away
+        offered at level 16, meant for 18
+58:31  L16          -> a golden mark: Mab of the Long Lime (13 m)
+58:47  L16  quest   Till Your Eyes Water
+        offered at level 16, meant for 16
+58:57  L16  quest   Eleven Stools
+        offered at level 16, meant for 17
+59:00  L16          -> a golden mark: Linnet of the Quiet Holly (9 m)
+59:11  L16  quest   One of Everything
+        offered at level 16, meant for 16
+59:13  L16          -> a golden mark: Yarrow of the Three Sisters (29 m)
+59:28  L16  quest   Within Talking Distance
+        offered at level 16, meant for 16
+59:30  L16          -> Somebody Drinks the Lamps: Wings looked at for soot (236 m)
+59:52  L16  event   About a Beech
+60:01  L16  place   The Leaffall
+60:56  L16  event   About a Beech: He has crossed out the beech. (good)
+61:49  L16  gear    Bronze Choker of Hail (uncommon neck 16)
+62:44  L16          -> a golden mark: Ines of the Wet Alder (128 m)
+62:52  L16  person  Ines of the Wet Alder
+63:06  L16  quest   Brown
+        offered at level 16, meant for 17
+63:17  L16  quest   I Saw Ground
+        offered at level 16, meant for 17
+63:18  L16          -> Brown: Drifts raked (116 m)
+63:44  L16  event   While I Blink
+64:04  L16  event   While I Blink: He is looking at all of them, one after the other, very quickly. (good)
+65:03  L16          -> to Ines of the Wet Alder with Brown (111 m)
+65:09  L16  foe     Spoons
+65:36  L16  done    Brown
+65:36  L16  gear    Riveted Armguards of the Whetstone (uncommon wrists 17)
+65:37  L16  gear    Riveted Armguards of the Whetstone (uncommon wrists 17)
+65:39  L16          -> to Tansy of the Split Ash with Somebody Drinks the Lamps (229 m)
+66:44  L16  done    Somebody Drinks the Lamps
+66:46  L16          -> a golden mark: Knocking Post (116 m)
+67:06  L16  quest   For My Lamps
+        offered at level 16, meant for 16
+67:08  L16          -> For My Lamps: Twists of moth dust (250 m)
+70:27  L16          -> to Knocking Post with For My Lamps (221 m)
+71:31  L16          -> to Cade of the Hollow Beech with Eleven Stools (442 m)
+72:49  L16  person  Garrick Lock
+73:36  L16  person  Cade of the Hollow Beech
+73:49  L17  level   level 17
+73:50  L17  done    Eleven Stools
+73:52  L17  gear    Bronze Charm (common trinket 19)
+74:01  L17  quest   Nobody Signs Them Out
+        offered at level 17, meant for 17
+74:03  L17          -> Nobody Signs Them Out: Bundles cut down (184 m)
+74:10  L17  foe     Bobbin
+74:10  L17  foe     Swaddler
+74:14  L17  place   The Silk Water
+74:32  L17  foe     Stitcher
+
+warrior: level 17 after 75 min, 1 deaths, 119 kills, 16 quests, 36288 coins; xp discovery 5975, kill 20588, objective 7023, quest 36155
+levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 22:51  16 at 42:50  17 at 73:49
+more than 3 min without news: 7:46-13:16 after Kindly Tick One: He has ticked it for you. (good); 16:05-19:11 after Galerider Cloak (rare back 15); 27:20-30:26 after Sapper; 48:39-52:02 after Crowned Stag; 67:06-72:49 after For My Lamps
+time: walk 49%, fight 21%, read 13%, rest 6%, work 5%, idle 6%, dead 0%; words 10% of it all, the rest of the reading is buttons and lessons (offers 5.5%, rewards 3.6%, buttons 2.6%, lessons 0.5%, clothes 0.4%, scenes 0.4%, shops 0.3%); walking with nobody and nothing near 281 s
+min  walk fight read rest work  alone  where | new
+  0    25   13    0    0   22     2  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Rootholm; level level 2; place Third Milestone; person Ilse Garrod; foe Hedge Boar; foe Toll Archer; foe Tollman; place The Long Hedges
+  1    29    0    0    0   29     1  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+  2    60    0    0    0    0     0  The Long Hedges, The Nine Aunts, The Windfalls | place The Nine Aunts; foe Harpy Scold; foe Tor Ram; foe Stone Harpy; place The Windfalls; foe Mast Boar; foe Fern Wolf; foe Walking Windfall
+  3    60    0    0    0    0     6  The Windfalls, Thornglade | foe Old Stagger; place Thornglade
+  4    42    0   11    0    4    30  Thornglade | person Bettany of the Bent Thorn; quest By Your Leave
+  5    28    0   30    0    0    22  Thornglade | done By Your Leave; quest The One With the Nail In; quest If the Road's In
+  6    17    0   37    0    0     3  Thornglade, The Windfalls | person Hedge Gate Board; quest Pigs at the Roots; person Dunstan of the Wet Alder; quest It Has Fooled Two Magistrates; person Agnes of the Low Elm; quest Look at the Smoke
+  7    51    0    0    0    8     0  The Windfalls | event Kindly Tick One; event Kindly Tick One: He has ticked it for you. (good)
+  8    27   23    0    0    7     0  The Windfalls | 
+  9     7   36    0   15    2     0  The Windfalls | 
+ 10    13   26    0   18    1     0  The Windfalls | 
+ 11    34   12    0    0   11     0  The Windfalls | 
+ 12    54    0    0    0    4     9  The Windfalls, Thornglade | 
+ 13    24    0   30    0    0     6  Thornglade | done It Has Fooled Two Magistrates; person Iven of the Nettle Oak; person Hew of the Nettle Oak; quest One Hand Wide; event Much Better, Thank You
+ 14    49   11    0    0    1     5  Thornglade, The Ringed Acre | foe Ringer; place The Ringed Acre; foe Bark Stripper; foe Deathwatch Beetle; event Much Better, Thank You: He is holding his thumb up to the light. (good)
+ 15    39   17    0    0    4     2  The Ringed Acre | 
+ 16    14   15    2   28    1     0  The Ringed Acre | gear Galerider Cloak (rare back 15)
+ 17    55    4    0    0    0     0  The Ringed Acre | 
+ 18    26   21    0   12    1     0  The Ringed Acre | 
+ 19    28    9    2   11    9     0  The Ringed Acre | gear Restless Ring (rare finger 15)
+ 20    15   22    0   18    4     0  The Ringed Acre | 
+ 21    47    0    8    0    3    14  The Ringed Acre, Thornglade | 
+ 22    24    0   35    0    0     9  Thornglade | done One Hand Wide; gear Ringed Armguards of the Whetstone (uncommon wrists 15); gear Ringed Armguards of the Whetstone (uncommon wrists 15); quest But You'd Have More Bark; level level 15; done The One With the Nail In; gear Ringed Chausses of the West Wind (uncommon legs 14); gear Ringed Chausses of the West Wind (uncommon legs 14)
+ 23    30    0   27    0    0    14  Thornglade | quest Like a Man Going to Bed; quest Which Side Is In; quest Road, Clearing Of; quest Rings
+ 24    38    9    0    0   12     4  Thornglade, The Windfalls | event Kindly Tick One: He has ticked it for you. (good)
+ 25     6   47    3    0    1     0  The Windfalls | gear Ditchfighter's Maul (rare twohand 17); gear Riveted Helm of the Whetstone (uncommon head 17)
+ 26    34    0   20    0    0    12  The Windfalls, Thornglade | done Like a Man Going to Bed
+ 27    25   24    0    9    2    18  Thornglade, The Ringed Acre | foe Ash Levy; foe Host Crossbow; foe Sapper
+ 28    28   21    0    0   10     0  The Ringed Acre | 
+ 29    49    0    3    0    6    11  The Ringed Acre, Thornglade | 
+ 30    50    7    1    0    0    13  Thornglade | event In Arrears; event In Arrears: It has written that down. (good); foe Moss Bear
+ 31    23    1   32    0    1     0  Five Nights | foe Small Change; person Jessamy Sleight; place Five Nights; person A Plank; person Nolly Sleight; done Look at the Smoke; quest The Stool With One Leg; quest Not Ours, the Ones Moving
+ 32    22   14   21    0    1     0  Five Nights, The Burning Ground | quest Eighty to the Minute; quest It Screams; place The Burning Ground
+ 33    25   23    0   10    1     0  The Burning Ground | 
+ 34    20   23    0   13    1     0  The Burning Ground | 
+ 35     9   28    0    7    4     0  The Burning Ground | event The Stool With One Leg: They are coming; event The Stool With One Leg: Wave 1 of 3; event The Stool With One Leg: It has gone quiet. Sit down for a moment; event The Stool With One Leg: Wave 2 of 3
+ 36    22   10   19    4    0     0  The Burning Ground, Five Nights | event The Stool With One Leg: Wave 3 of 3; done The Stool With One Leg
+ 37    18    7   32    0    0     0  Five Nights, The Burning Ground | quest Stool Free; done Eighty to the Minute; quest With a Hat Glued On
+ 38    25   15    0    0   18     0  The Burning Ground | 
+ 39    15   25    0    0    5     0  The Burning Ground | event Stool Free: They are coming; event Stool Free: Wave 1 of 2; event Stool Free: It has gone quiet. Sit down for a moment; event Stool Free: Wave 2 of 2
+ 40    26   16   16    0    1     0  The Burning Ground, The Deep Fern, Five Nights | foe Rain Toad; place The Deep Fern
+ 41    42    0   14    0    0     0  Five Nights, The Burning Ground | done With a Hat Glued On; gear Ringed Shoulderplates of the Whetstone (uncommon shoulders 15); gear Ringed Shoulderplates of the Whetstone (uncommon shoulders 15); quest The Dresser of Stumps
+ 42    17   40    0    0    1     0  The Burning Ground | foe Tobit Crane; level level 16
+ 43    44    0   14    0    0     0  The Burning Ground, Five Nights | done The Dresser of Stumps; gear Marksman's Pauldrons (rare shoulders 17); gear Marksman's Pauldrons (rare shoulders 17)
+ 44    57    3    0    0    0     0  Five Nights, The Burning Ground | event Not at Home; event Not at Home: He is writing "moved" on it. (good); foe Ash Hound; foe Fire-Pot Boy; foe Stoker; foe Camp Sergeant; person Garrick Osier; person Wendel Eastman; person Rikard Dray
+ 45    26   26    0    0    1     0  Five Nights, The Burning Ground | event died
+ 46    34   25    0    0    1     0  The Burning Ground | 
+ 47    12   33    2   11    2     0   | gear Hornet-Sting Band (rare finger 17)
+ 48    24   33    0    0    3     5   | foe Crowned Stag
+ 49     9   24    0   26    1     1   | 
+ 50     7    8    0    0    1     7   | 
+ 51     0    0    0    0    0     0   | 
+ 52    49    7    0    0    0     0  The Burning Ground | event stump_camp falls after 8:02
+ 53    45    0   14    0    0     1  The Burning Ground, Five Nights | done It Screams; gear Riveted Handguards of the Kiln (uncommon hands 16); gear Riveted Handguards of the Kiln (uncommon hands 16); event Mind the Step
+ 54    60    0    0    0    0     0   | foe Lamp Moth; event Mind the Step: She has leant it against a tree. It is not one that she knows. (good); foe Twice-Fired; foe Toll Captain; foe Handprint Pike
+ 55    52    0    8    0    0     2  Rootholm | person Perrin of the Long Lime; person Tove of the Twice-Struck; person Yarrow of the Three Sisters; person Marl of the Twice-Struck; person Linnet of the Quiet Holly; person Ysmay of the Quiet Holly; person Mab of the Long Lime; person Knocking Post; person Thursday; person Idony Pask; person Oda of the Split Ash
+ 56    12    0   45    0    0     0  Rootholm | done If the Road's In; quest A Twig, Bent Double; quest Under the Chin; skill Shield Slam 3; skill Put Down 1; skill Headlong Rush 2; skill Savage Strike 4; skill Cleave 4
+ 57    23    0   32    0    0     0  Rootholm | done A Twig, Bent Double; person Garn of the Hollow Beech; person Tansy of the Split Ash
+ 58    14    0   41    0    0     0  Rootholm | quest Somebody Drinks the Lamps; quest Being From Away; quest Till Your Eyes Water; quest Eleven Stools
+ 59    35    0   21    0    0    14  Rootholm | quest One of Everything; quest Within Talking Distance; event About a Beech
+ 60    11   39    0    8    2     0  The Leaffall | place The Leaffall; event About a Beech: He has crossed out the beech. (good)
+ 61     8   33    2   15    2     0  The Leaffall | gear Bronze Choker of Hail (uncommon neck 16)
+ 62    15   24    5   12    2     0  The Leaffall | person Ines of the Wet Alder
+ 63    34    0   17    0    7     0  The Leaffall | quest Brown; quest I Saw Ground; event While I Blink
+ 64    29   18    0    0   12     0  The Leaffall | event While I Blink: He is looking at all of them, one after the other, very quickly. (good)
+ 65    40    3   12    0    2     0  The Leaffall | foe Spoons; done Brown; gear Riveted Armguards of the Whetstone (uncommon wrists 17); gear Riveted Armguards of the Whetstone (uncommon wrists 17)
+ 66    37    5   17    0    0    19  Rootholm | done Somebody Drinks the Lamps
+ 67    44    8    6    0    0    13  Rootholm, The Leaffall | quest For My Lamps
+ 68     6   38    0   14    2     0  The Leaffall | 
+ 69    11   35    0   13    1     1  The Leaffall | 
+ 70    29   28    0    0    1     7  The Leaffall | 
+ 71    53    0    6    0    0    31  Rootholm | 
+ 72    59    1    0    0    0     0   | person Garrick Lock
+ 73    13   14   22   10    1     0   | person Cade of the Hollow Beech; level level 17; done Eleven Stools; gear Bronze Charm (common trinket 19)
+ 74    26   29    2    0    2     0  The Silk Water | quest Nobody Signs Them Out; foe Bobbin; foe Swaddler; place The Silk Water; foe Stitcher
