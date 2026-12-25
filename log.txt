@@ -1,102 +1,80 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 2593ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 807ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 388ms
-   ✓ merchants (2)
-     ✓ sell each class what was made for it, plain things first, and never at a loss 312ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 434ms
- ✓ packages/server/test/settlements.test.ts (21 tests) 14058ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1786ms
-     ✓ counts the quests of the regions, and the work from their boards 367ms
-     ✓ only counts what happens in its own country 346ms
-     ✓ empties again when nobody comes, and a chartered one disappears altogether 310ms
-     ✓ is one where nobody hostile walks about between the houses 444ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 345ms
-     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 346ms
-     ✓ plants a camp there, in one go with the coins it took 682ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 480ms
-     ✓ is for the steward, a little for helpers, and for nobody else 327ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 578ms
-     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 336ms
-     ✓ lets somebody run one place only 1017ms
-     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 328ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 586ms
-     ✓ counts what is hostile in its country for a notice 325ms
-     ✓ is where one wakes up, once one has moved in 359ms
-     ✓ sends coaches between places that have stables 1995ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 787ms
-     ✓ leave something to mend when nobody holds them 416ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 688ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 14596ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 10840ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 590ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1779ms
- ✓ packages/server/test/dungeon.test.ts (13 tests) 2805ms
-   ✓ strength follows the number of players (1)
-     ✓ at the door, and when somebody leaves, but never in the middle of a fight 397ms
-   ✓ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 818ms
-     ✓ abbot kills whoever just stands there 356ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 105ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 3899ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3879ms
- ✓ packages/server/test/land.test.ts (12 tests) 10885ms
-   ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 1324ms
-     ✓ is the same land every time 586ms
-     ✓ holds its water: no lake or river stands above the land beside it 1191ms
-     ✓ has roads one can walk from end to end 830ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 3059ms
-     ✓ has no pit one falls into and never leaves 3149ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 5074ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 2205ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1725ms
- ✓ packages/client/test/sense.test.ts (9 tests) 20750ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 20730ms
- ✓ packages/server/test/bank.test.ts (6 tests) 261ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2242ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 951ms
-     ✓ draws the whole of it as one well-formed picture 1265ms
- ✓ packages/client/test/town-houses.test.ts (3 tests) 6402ms
-   ✓ the houses of a town (3)
-     ✓ turn no wall without a window to anybody 3449ms
-     ✓ wear the colours of their country, walls and roof 2288ms
-     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 664ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 62 ns, height 125 ns, water 276 ns, one movement step 7.5 us, planting a cell 2.0 ms (worst 306.5), wild cell 0.31 ms
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 13048ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1835ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 9689ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 13669ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 12621ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 353ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 10ms
- ✓ packages/client/test/frame-log.test.ts (3 tests) 6ms
+ ✓ packages/server/test/sieges.test.ts (14 tests) 578ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1337ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 740ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 196ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 18022ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 13011ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 4874ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 2237ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1697ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 495ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 39ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8992ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5070ms
+     ✓ predicts Disengage to the centimetre 1864ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 1812ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 903ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 752ms
+ ✓ packages/server/test/login.test.ts (6 tests) 11ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 918ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 498ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 12ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 75ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
+ ✓ packages/client/test/crop.test.ts (3 tests) 681ms
+   ✓ what is planted round the player (3)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 670ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 357ms
+ ✓ packages/server/test/env.test.ts (3 tests) 9ms
+ ✓ packages/client/test/stall.test.ts (1 test) 405ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
 
  Test Files  17 passed (17)
-      Tests  289 passed (289)
-   Start at  19:24:23
-   Duration  134.01s (tests 84%, import 9%, transform 7%)
+      Tests  237 passed (237)
+   Start at  19:25:48
+   Duration  50.71s (tests 72%, import 16%, transform 12%)
 
