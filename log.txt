@@ -1,3 +1,102 @@
-warrior: level 30 after 30 min, 0 deaths, 51 kills, 5 quests, 45395 coins; xp discovery 6495, quest 36200, kill 16230
-warrior: level 30 after 30 min, 1 deaths, 50 kills, 5 quests, 44892 coins; xp discovery 7945, quest 31935, kill 17509
-warrior: level 30 after 30 min, 0 deaths, 49 kills, 5 quests, 45775 coins; xp discovery 6495, quest 36200, kill 15442
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/realmPieces.test.ts (29 tests) 84940ms
+   ✓ the fourth milestone (3)
+     ✓ is stopped, pushed to Ilse, defended once more, and pays 1793ms
+     ✓ waits until whoever has just got off the coach can see, and has given Ilse the list 332ms
+     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 601ms
+   ✓ four dogs short (2)
+     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 667ms
+     ✓ graze where they are when nobody drives them 443ms
+   ✓ the prisoner of Wethercross (2)
+     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 841ms
+     ✓ is let go when nobody runs 775ms
+   ✓ the man with one boot (2)
+     ✓ gets to Wethercross when somebody gets between them and him 594ms
+     ✓ is taken back when nobody does, and nobody is hit for standing aside 710ms
+   ✓ since tuesday (3)
+     ✓ is over when he has run into the post often enough, past somebody who steps aside 390ms
+     ✓ does not get better for standing still, and nobody is hurt by it 567ms
+   ✓ those one meets on the ways of Hollowdown (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 3684ms
+     ✓ get to one wherever on the road one is 5112ms
+     ✓ leave alone whoever is not meant 2561ms
+   ✓ those one meets on the ways of the Elderwood (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 8761ms
+     ✓ get to one wherever on the road one is 10656ms
+     ✓ leave alone whoever is not meant 5814ms
+   ✓ those one meets on the ways of the Sallowfen (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 6919ms
+     ✓ get to one wherever on the road one is 7744ms
+     ✓ leave alone whoever is not meant 4781ms
+   ✓ over a real connection (5)
+     ✓ fourth is seen by whoever is there, and throws nobody out 9643ms
+     ✓ goose is seen by whoever is there, and throws nobody out 380ms
+     ✓ hue is seen by whoever is there, and throws nobody out 8261ms
+     ✓ drove is seen by whoever is there, and throws nobody out 2271ms
+     ✓ post is seen by whoever is there, and throws nobody out 374ms
+stdout | packages/server/test/war.test.ts > what comes of it > costs next to nothing with nobody near
+war: 0.0039 ms a tick, 168 columns
+
+ ✓ packages/server/test/war.test.ts (12 tests) 8987ms
+   ✓ a hold (2)
+     ✓ stands there with soldiers in it, and falls when its captain and its fire do 1283ms
+   ✓ the Host (5)
+     ✓ comes back, and nobody has to be there for it 791ms
+     ✓ is seen marching, storms the place, and loses if somebody stands in the way 701ms
+     ✓ has patrols and wagons on its roads, only as long as both ends are its own 1243ms
+     ✓ a patrol is at most one level above the place it walks past, whoever has sent it 761ms
+   ✓ what comes of it (5)
+     ✓ no settlement begins at a founding site before the camp there is gone; then it takes the place over 1304ms
+     ✓ does not kill whoever comes back into the middle of it before they can see anything 431ms
+     ✓ is the same world after a restart, down to who is on the road 563ms
+     ✓ costs next to nothing with nobody near 581ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 192ms
+ ✓ packages/server/test/living.test.ts (13 tests) 818ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 127ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 10905ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 4626ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1192ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 409ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 4457ms
+ ✓ packages/shared/test/jump.test.ts (17 tests) 558ms
+   ✓ says the same to a server and to a browser that has every number off the wire 462ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 83ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 25ms
+ ✓ packages/server/test/siegeWire.test.ts (2 tests) 3345ms
+   ✓ a siege, played (1)
+     ✓ relief reaches the storehouse, the meter moves, and the outcome comes with a reward 3056ms
+ ✓ packages/server/test/pace.test.ts (9 tests) 22238ms
+   ✓ a change of speed at 0 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 2764ms
+     ✓ is not felt when it is taken back before it was due 1652ms
+   ✓ a change of speed at 120 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3140ms
+     ✓ is not felt when it is taken back before it was due 2641ms
+   ✓ a change of speed at 200 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3357ms
+     ✓ is not felt when it is taken back before it was due 3206ms
+   ✓ a leap (1)
+     ✓ pressed again before the first answer has come is predicted once, as the server does it once 2524ms
+   ✓ what cannot wait (2)
+     ✓ a stun inside the notice of a slow holds at once and forgets the slow 1085ms
+     ✓ a teleport inside the notice of a slow starts clean at the speed that is true there 1866ms
+ ✓ packages/client/test/host.test.ts (4 tests) 635ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 608ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 38ms
+ ✓ packages/client/test/crests.test.ts (1 test) 472ms
+   ✓ roofs (1)
+     ✓ every country has something on every one of its houses, where the ridge is 470ms
+ ✓ packages/client/test/party.test.ts (4 tests) 15ms
+ ✓ packages/shared/test/continent.test.ts (2 tests) 38ms
+
+ Test Files  17 passed (17)
+      Tests  170 passed (170)
+   Start at  19:18:15
+   Duration  151.29s (tests 89%, import 7%, transform 4%)
+
