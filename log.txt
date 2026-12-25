@@ -1,90 +1,155 @@
-73:30  L17  done    Eleven Stools
-73:39  L17  quest   Nobody Signs Them Out
-        offered at level 17, meant for 17
-73:41  L17          -> Nobody Signs Them Out: Bundles cut down (184 m)
-73:47  L17  foe     Swaddler
-73:48  L17  foe     Bobbin
-73:58  L17  place   The Silk Water
-74:01  L17  foe     Stitcher
-track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3161,1441 -3165,1440 -3151,1440 -3151,1440 -3168,1440 -3175,1440 -3182,1440 -3189,1441 -3195,1441 -3202,1441 -3209,1442 -3216,1443 -3222,1444 -3228,1445 -3235,1446 -3240,1447 -3215,1438 -3182,1437 -3149,1437 -3122,1426 -3114,1394 -3111,1361 -3107,13
 
-mage: level 17 after 75 min, 3 deaths, 106 kills, 17 quests, 28739 coins; xp discovery 6040, kill 20932, objective 4733, quest 39275
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 22:37  16 at 44:24  17 at 70:26
-more than 3 min without news: 10:11-13:22 after died; 15:07-21:49 after Rafe Coyle; 33:42-38:14 after The Burning Ground; 65:52-70:26 after For My Lamps
-time: walk 49%, fight 18%, read 15%, rest 9%, work 5%, idle 4%, dead 0%; words 10% of it all, the rest of the reading is buttons and lessons (offers 5.9%, rewards 3.8%, buttons 2.9%, lessons 0.9%, scenes 0.4%, clothes 0.3%, shops 0.3%); walking with nobody and nothing near 254 s
-min  walk fight read rest work  alone  where | new
-  0    23   12    0    0   26     1  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Rootholm; level level 2; place Third Milestone; person Ilse Garrod; foe Hedge Boar; foe Toll Archer; foe Tollman; place The Long Hedges
-  1    31    0    0    0   27     1  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
-  2    60    0    0    0    0     0  The Long Hedges, The Nine Aunts, The Windfalls | place The Nine Aunts; foe Harpy Scold; foe Tor Ram; foe Stone Harpy; place The Windfalls; foe Mast Boar; foe Walking Windfall; foe Fern Wolf
-  3    60    0    0    0    0     9  The Windfalls, Thornglade | foe Old Stagger; place Thornglade
-  4    42    0   11    0    4    29  Thornglade | person Bettany of the Bent Thorn; quest By Your Leave
-  5    28    0   30    0    0    22  Thornglade | done By Your Leave; quest The One With the Nail In; quest If the Road's In
-  6    17    0   37    0    0     0  Thornglade, The Windfalls | person Hedge Gate Board; quest Pigs at the Roots; person Dunstan of the Wet Alder; quest It Has Fooled Two Magistrates; person Agnes of the Low Elm; quest Look at the Smoke
-  7    51    0    0    0    8     0  The Windfalls | event Kindly Tick One; event Kindly Tick One: He has ticked it for you. (good)
-  8    20   20    0   11    7     0  The Windfalls | 
-  9     4   27    0   27    1     0  The Windfalls | 
- 10    13   24    0   10    1     0  The Windfalls | event died
- 11    27    8    0   16    6     1  The Windfalls | 
- 12    40    8    0    0    8     0  The Windfalls | 
- 13    19    0   33    0    0     1  The Windfalls, Thornglade | done It Has Fooled Two Magistrates; person Iven of the Nettle Oak; person Hew of the Nettle Oak; quest One Hand Wide
- 14    52    7    0    0    1     9  Thornglade, The Ringed Acre | event Much Better, Thank You; foe Ringer; place The Ringed Acre; foe Bark Stripper; foe Deathwatch Beetle; event Much Better, Thank You: He is holding his thumb up to the light. (good)
- 15    50    9    0    0    1     0  The Ringed Acre | foe Rafe Coyle
- 16    40   10    0   10    1     5  The Ringed Acre | 
- 17    43   16    0    0    1     0  The Ringed Acre | 
- 18    41   17    0    0    2     1  The Ringed Acre | 
- 19    23    9    0   16   11     1  The Ringed Acre | 
- 20    42    6    0    0    9     0  The Ringed Acre | 
- 21    31    7   22    0    1    12  The Ringed Acre, Thornglade | done One Hand Wide; gear Fustian Wraps of the Bell Rope (uncommon wrists 15); gear Fustian Wraps of the Bell Rope (uncommon wrists 15)
- 22    24    0   33    0    0     9  Thornglade | quest But You'd Have More Bark; level level 15; done The One With the Nail In; gear Fustian Trousers of the West Wind (uncommon legs 14); gear Fustian Trousers of the West Wind (uncommon legs 14); quest Like a Man Going to Bed; quest Which Side Is In
- 23    41    0   14    0    3    18  Thornglade, The Windfalls | quest Road, Clearing Of; quest Rings
- 24    30   19    0    0    9     0  The Windfalls | event Kindly Tick One: He has ticked it for you. (good)
- 25    15   27    2   11    1     0  The Windfalls, Thornglade | 
- 26    37    0   19    0    0    26  Thornglade | done Like a Man Going to Bed; gear Coalwalker's Drape (rare back 16); gear Coalwalker's Drape (rare back 16)
- 27    32    7    0   13    6     5  Thornglade, The Ringed Acre | 
- 28    39    9    0    0    9     0  The Ringed Acre | 
- 29    18   29    2    9    1     0  The Ringed Acre | gear Bellwrought Sash (epic waist 18)
- 30    41    7   11    0    1    13  The Ringed Acre, Thornglade | done But You'd Have More Bark; gear Marksman's Handwraps (rare hands 17)
- 31    51    0    5    0    0    13  Thornglade | gear Marksman's Handwraps (rare hands 17); foe Moss Bear
- 32    31    6   22    0    1     0  Five Nights | foe Small Change; person Jessamy Sleight; place Five Nights; person A Plank; person Nolly Sleight; done Look at the Smoke
- 33    19    5   31    0    0     0  Five Nights, The Burning Ground | quest The Stool With One Leg; quest Not Ours, the Ones Moving; quest Eighty to the Minute; quest It Screams; place The Burning Ground
- 34    15   26    0   17    2     0  The Burning Ground | 
- 35    12   26    0   21    1     0  The Burning Ground | 
- 36    20   18    0   20    1     0  The Burning Ground | 
- 37     3   17    0   37    1     0  The Burning Ground | 
- 38    14   15    0   12    3     0  The Burning Ground | event The Stool With One Leg: They are coming; event The Stool With One Leg: Wave 1 of 3; event The Stool With One Leg: It has gone quiet. Sit down for a moment; event The Stool With One Leg: Wave 2 of 3
- 39    23    7    0   27    1     0  The Burning Ground, Five Nights | event The Stool With One Leg: Wave 3 of 3
- 40     3    0   51    0    0     0  Five Nights | done The Stool With One Leg; quest Stool Free; done Eighty to the Minute; gear Copper Signet of the Long Road (uncommon finger 15); gear Copper Signet of the Long Road (uncommon finger 15); quest With a Hat Glued On
- 41    27   16    1    0   12     0  Five Nights, The Burning Ground | 
- 42    29   13    0    0   15     0  The Burning Ground | 
- 43     7   13    2   32    3     0  The Burning Ground | event Stool Free: They are coming; event Stool Free: Wave 1 of 2; event Stool Free: It has gone quiet. Sit down for a moment; event Stool Free: Wave 2 of 2; gear Copper Ring (common finger 15)
- 44    24    0   31    0    0     0  The Burning Ground, Five Nights | level level 16; done With a Hat Glued On; gear Fustian Mantle of the Kiln (uncommon shoulders 15); gear Fustian Mantle of the Kiln (uncommon shoulders 15); quest The Dresser of Stumps
- 45    46   14    0    0    0     0  Five Nights, The Burning Ground | foe Tobit Crane
- 46    24   18    0   16    1     2  The Burning Ground | 
- 47    22    9   14   16    1     0  The Burning Ground, Five Nights | done The Dresser of Stumps; gear Ditchfighter's Crook (rare twohand 17)
- 48    55    3    0    0    0     0  Five Nights, The Burning Ground | gear Ditchfighter's Crook (rare twohand 17); event Not at Home; event Not at Home: He is writing "moved" on it. (good); foe Ash Hound; foe Ash Levy; foe Fire-Pot Boy; foe Stoker; foe Camp Sergeant; person Garrick Osier
- 49    31   21    0    0    1     0  Five Nights, The Burning Ground | foe Host Crossbow; person Wendel Eastman; person Rikard Dray; foe Sapper; event died
- 50    30   16    3    0    1     0  The Burning Ground, Five Nights | foe Handprint Pike; event died; event stump_camp falls after 2:51
- 51    49    0    9    0    0     1  Five Nights | done It Screams; foe Crowned Stag; event Mind the Step; foe Lamp Moth
- 52    60    0    0    0    0     0   | event Mind the Step: She has leant it against a tree. It is not one that she knows. (good); foe Twice-Fired; foe Toll Captain
- 53    40    0   20    0    0     2  Rootholm | foe Rain Toad; person Perrin of the Long Lime; person Tove of the Twice-Struck; person Yarrow of the Three Sisters; person Marl of the Twice-Struck; person Linnet of the Quiet Holly; person Ysmay of the Quiet Holly; person Mab of the Long Lime; person 
- 54    14    0   42    0    0     0  Rootholm | quest A Twig, Bent Double; person Quennel Ashby-Low; quest The Second Candle; skill Hush 3; skill Ember Brand 2; skill Meteor 3; skill Clear Mind 1; skill Firebolt 4; skill Glass Ward 2; skill Arcane Blast 4
- 55    24    0   31    0    0     0  Rootholm | done A Twig, Bent Double; person Garn of the Hollow Beech
- 56    16    0   41    0    0     0  Rootholm | person Tansy of the Split Ash; quest Somebody Drinks the Lamps; quest Being From Away; quest Till Your Eyes Water; quest Eleven Stools
- 57    33    0   22    0    0    15  Rootholm | quest One of Everything; quest Within Talking Distance; event About a Beech
- 58    12   35    0   12    1     0  The Leaffall | place The Leaffall
- 59     8   27    0   24    1     0  The Leaffall | event About a Beech: Somewhere in the Named Wood there is a small tree with your name on it. (good)
- 60     9   35    0   14    2     2  The Leaffall | 
- 61    10   25   22    0    1     0  The Leaffall | person Ines of the Wet Alder; quest Brown
- 62    45    0    0    0   12     6  The Leaffall | quest I Saw Ground; event While I Blink; event While I Blink: He is looking at all of them, one after the other, very quickly. (good)
- 63    27   20    0    1    9     0  The Leaffall | 
- 64    42    5   12    0    0     0  The Leaffall, Rootholm | done Brown; gear Bronze Ember Core of the Whetstone (uncommon trinket 17); gear Bronze Ember Core of the Whetstone (uncommon trinket 17)
- 65    34    0   23    0    0    16  Rootholm | done Somebody Drinks the Lamps; quest For My Lamps
- 66    39   21    0    0    0     7  Rootholm, The Leaffall | 
- 67     8   38    0   11    2     1  The Leaffall | 
- 68     8   35    0   14    2     0  The Leaffall | 
- 69    38   10    0   10    1     0  The Leaffall | 
- 70    41    0   16    0    0    11  Rootholm | level level 17; skill Rime Lance 3; skill Frost Nova 4
- 71    34    0   22    0    0    14  Rootholm | person Maris of the Leaner; quest Leaning on the House; quest You've Missed One
- 72    60    0    0    0    0     0   | person Garrick Lock
- 73    30    5   22    0    1     0  The Silk Water | person Cade of the Hollow Beech; done Eleven Stools; quest Nobody Signs Them Out; foe Swaddler; foe Bobbin; place The Silk Water
- 74    27   28    0    0    5     0  The Silk Water | foe Stitcher
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/server/test/pieces.test.ts (41 tests | 1 failed) 66266ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 10093ms
+     ✓ and says what it thinks to somebody who walks on 147ms
+     ✓ is only for whoever has it in his hands 29ms
+   ✓ the moment an event begins (1)
+     ✓ waits until whoever is holding out against three waves has his hands free 177ms
+   ✓ the stampede at Goldmeadow (5)
+     ✓ leaves somebody alone who has done nothing about the boars yet 112ms
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 613ms
+     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 300ms
+     ✓ goes on when somebody runs down the track to meet them 108ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 619ms
+   ✓ the count at the table (2)
+     ✓ comes out right when somebody stands in the gap 219ms
+     ✓ comes out wrong when nobody does, and is over all the same 254ms
+   ✓ lanterns on the lake (1)
+     ✓ get stuck in the reeds where one can wade, go across at a push, and are counted on the other side 303ms
+   ✓ the evening service (2)
+     ✓ lets everybody lie down again beside whom somebody stands 113ms
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 578ms
+   ✓ Thornkeep (2)
+     ✓ has two of the watch come along to the gate 144ms
+     ✓ is relieved when somebody takes the watch 130ms
+   ✓ the stack at the Smoulder (3)
+     ✓ begins for whoever has said yes to Bet, and for nobody else 30ms
+     ✓ goes to sleep when its sparks are beaten out, each of them with one blow 131ms
+     ✓ is seen from Thornkeep when nobody does anything, and lies where one can get at it 172ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1869ms
+     ✓ let whoever walks on walk on, and have an answer to it 281ms
+     ✓ has somebody in a web follow one's steps as far as Elsbeth 97ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 7337ms
+     ✓ leave somebody alone who is fighting, or for whom they are not meant 45ms
+   ✓ two at the same event (2)
+     ✓ who walks off has it no longer on the board, is not paid, and does not count for the other one; who comes back is part of it again 137ms
+     ✓ who opens the game in a second window reads there what is going on 13ms
+   ❯ over a real connection (15)
+     ✓ stampede is seen by whoever is there, and throws nobody out 119ms
+     × kettle is seen by whoever is there, and throws nobody out 25071ms
+     ✓ count is seen by whoever is there, and throws nobody out 207ms
+     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
+     ✓ service is seen by whoever is there, and throws nobody out 113ms
+     ✓ supper is seen by whoever is there, and throws nobody out 110ms
+     ✓ climb is seen by whoever is there, and throws nobody out 109ms
+     ✓ offduty is seen by whoever is there, and throws nobody out 109ms
+     ✓ toll is seen by whoever is there, and throws nobody out 110ms
+     ✓ webbed is seen by whoever is there, and throws nobody out 109ms
+     ✓ firstday is seen by whoever is there, and throws nobody out 109ms
+     ✓ relief is seen by whoever is there, and throws nobody out 113ms
+     ✓ boot is seen by whoever is there, and throws nobody out 111ms
+     ✓ late is seen by whoever is there, and throws nobody out 108ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 507ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 23ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 42520ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 795ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 485ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 1245ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 1241ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3448ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 550ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1376ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 1234ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1107ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 553ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1264ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1208ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1146ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1042ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 553ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 1099ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 1064ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2277ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 4342ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3210ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 429ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 355ms
+     ✓ leave the road to whoever travels, and him alone: taken_along 306ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 478ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 402ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 443ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 431ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 335ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 321ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 353ms
+     ✓ stay away by themselves where nobody has watched them yet 1149ms
+     ✓ leave somebody alone who stands about 757ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 15228ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 6445ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1704ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 591ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 6147ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8996ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5071ms
+     ✓ predicts Disengage to the centimetre 1867ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 131ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 2326ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2291ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 69491ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 7693ms
+     ✓ never disagrees with the server about a town that grows around a running player 21579ms
+     ✓ slides out from under a house that goes up right where I stand 6469ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2191ms
+     ✓ never disagrees with the server about a town that grows around a running player 23404ms
+     ✓ slides out from under a house that goes up right where I stand 8152ms
+ ✓ packages/client/test/adaptive.test.ts (13 tests) 39ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 709ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 658ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 8158ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 8119ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 6ms
+ ✓ packages/server/test/names.test.ts (4 tests) 168ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 361ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 7ms
+ ✓ packages/server/test/fightLength.test.ts (15 tests) 1282ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/pieces.test.ts > over a real connection > kettle is seen by whoever is there, and throws nobody out
+Error: timed out waiting for somebody of the kettle
+ ❯ Timeout.<anonymous> tests/bots/client.ts:334:41
+    332|     const done = (err?: Error): void => { clearTimeout(limit); waiters…
+    333|     const check = (): void => { if (predicate()) done(); else if (clos…
+    334|     const limit = setTimeout(() => done(new Error(`timed out waiting f…
+       |                                         ^
+    335|     waiters.add(check);
+    336|     check();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 338 passed (339)
+   Start at  14:42:10
+   Duration  243.74s (tests 89%, import 7%, transform 3%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/tests/bots/client.ts,title=packages/server/test/pieces.test.ts > over a real connection > kettle is seen by whoever is there%2C and throws nobody out,line=334,column=41::Error: timed out waiting for somebody of the kettle%0A ❯ Timeout.<anonymous> tests/bots/client.ts:334:41%0A%0A
