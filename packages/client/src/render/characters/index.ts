@@ -4,6 +4,7 @@ import { definitionFor } from './registry.ts';
 import { createCharacterView, type FrontierCharacter } from './view.ts';
 
 export type { FrontierCharacter } from './view.ts';
+export { hurryTailors } from './outfits/dress.ts';
 export { KNOWN_CHARACTERS } from './registry.ts';
 
 type Look = { body?: string; tint?: readonly [hex: string, k: number] };

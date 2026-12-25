@@ -44,7 +44,13 @@ export const worldUniforms = {
 };
 
 /** Where the player is, so characters can drop outline and shadow far away. The environment keeps it current. */
-export const viewFocus = { on: false, x: 0, z: 0 };
+export const viewFocus = {
+  on: false, x: 0, z: 0,
+  /** So far from there bodies throw a shadow: as far as the field of shadows reaches. The renderer keeps it current. */
+  shade: 26,
+};
+/** So far off bodies have an ink line, metres: people, and whoever can be fought. It has grown thin to nothing there, so nobody sees it end. */
+export const INK_M = { folk: 34, foe: 60 };
 
 const RAMP = /* glsl */`
 vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
@@ -80,7 +86,17 @@ vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
 }
 `;
 
+/**
+ * Whoever appears or goes does not do it from one picture to the next: he is woven in, pixel by pixel. No sorting, no blending, and
+ * the shadow and the ink know nothing of it. It travels with the tint: a whole number of steps, two apiece, on top of a share below one.
+ */
+export const GONE_STEPS = 31;
+export const GONE_FRAG = /* glsl */`
+varying float vGone;
+void comeOrGo() { if ( vGone > 0.0 && fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) < vGone ) discard; }
+`;
 const SKIN_PARS = /* glsl */`
+#define GONE_STEPS ${GONE_STEPS}.0
 attribute vec4 aFx;
 attribute vec3 aSmooth;
 varying vec4 vFx;
@@ -89,13 +105,15 @@ varying vec4 vCast;
 varying vec4 vRim;
 varying vec4 vTint;
 varying vec4 vState;
+varying float vGone;
 `;
 
-/** Column layout of the state "bone": cast rgb+intensity, rim rgb+strength, tint rgb+amount, flash/emissive/highlight/affix (id + 0..0.9 strength or phase, see AFFIX_LOOK) */
+/** Column layout of the state "bone": cast rgb+intensity, rim rgb+strength, tint rgb+amount (plus two for every GONE_STEPS-th of it that is not there, see THERE_GLSL), flash/emissive/highlight/affix (id + 0..0.9 strength or phase, see AFFIX_LOOK) */
 const SKIN_BODY = /* glsl */`
 {
   mat4 st = getBoneMatrix( 0.0 );
   vCast = st[0]; vRim = st[1]; vTint = st[2]; vState = st[3];
+  float gone = floor( vTint.w * 0.5 + 0.01 ); vTint.w -= gone * 2.0; vGone = gone / GONE_STEPS;
   vFx = aFx;
   vSmooth = normalize( normalMatrix * ( skinMatrix * vec4( aSmooth, 0.0 ) ).xyz );
 }
@@ -108,13 +126,14 @@ varying vec4 vCast;
 varying vec4 vRim;
 varying vec4 vTint;
 varying vec4 vState;
-`;
+${GONE_FRAG}`;
 
 /** Looks a dungeon master can put on any enemy. They change the paint, not the mesh, so they cost nothing to draw. */
 export const AFFIX_LOOK = { swift: 1, burning: 2, armored: 3, frenzied: 4 } as const;
 /** Added to the rim strength of whoever can be fought; the strength itself never comes near it. Column 1, w, of the state bone. */
 export const FOE = 8;
 const SKIN_FRAG_COLOR = /* glsl */`
+  comeOrGo();
   float castMask = vFx.y, affixGlow = 0.0;
   int affix = int( floor( vState.w + 0.02 ) );
   float affixK = clamp( ( vState.w - float( affix ) ) / 0.9, 0.0, 1.0 );
@@ -336,7 +355,8 @@ vec3 underWater( vec3 c, vec3 p, float facing ) {
   vec2 q = p.xz + p.y * 0.35;
   float net = 1.0 - 3.4 * abs( sunkNoise( q * 0.85 + vec2( uSunk.z * 0.30, uSunk.z * 0.07 ) ) - sunkNoise( q * 0.85 + vec2( 4.0 - uSunk.z * 0.11, 9.0 + uSunk.z * 0.26 ) ) );
   net = smoothstep( 0.45, 0.95, net ) * uSunk.x * exp( - d * 0.13 ) * smoothstep( 0.05, 0.6, d ) * facing;
-  return c * exp( - d * uSunk.w * vec3( 1.0, 0.34, 0.26 ) ) * ( 1.0 + 0.95 * net ) + vec3( 0.020, 0.032, 0.026 ) * net;
+  // Deeper than that nothing gets any redder or darker: one still has to see what one is doing.
+  return c * exp( - min( d, 13.0 ) * uSunk.w * vec3( 1.0, 0.34, 0.26 ) ) * ( 1.0 + 0.95 * net ) + vec3( 0.020, 0.032, 0.026 ) * net;
 }
 `;
 /** Soft patches some hundred metres across. Only the light of the sun is kept off, never that of the sky. */

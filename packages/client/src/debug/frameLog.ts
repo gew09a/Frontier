@@ -1,6 +1,6 @@
 import { FRAME_PARTS, type FramePart, type FrameReport } from '@frontier/shared';
 
-type Times = Pick<FrameReport, 'seconds' | 'frames' | 'median' | 'worst' | 'longest' | 'hitchIn' | 'hitchPart' | 'own' | 'gpu'>;
+type Times = Pick<FrameReport, 'seconds' | 'frames' | 'median' | 'worst' | 'longest' | 'hitchIn' | 'hitchPart' | 'own' | 'peak' | 'gpu'>;
 
 /**
  * Remembers a minute of pictures: how long each one lasted and where our part of it went. Pure arithmetic, no allocation while
@@ -26,16 +26,16 @@ const ENOUGH = 30;
 const round = (v: number, digits = 100): number => Math.round(v * digits) / digits;
 
 export function createFrameMeter(): FrameMeter {
-  const times = new Float32Array(ROOM), gpu = new Float32Array(GPU_ROOM), laps = new Float64Array(FRAME_PARTS.length), sums = new Float64Array(FRAME_PARTS.length);
+  const times = new Float32Array(ROOM), gpu = new Float32Array(GPU_ROOM), laps = new Float64Array(FRAME_PARTS.length), sums = new Float64Array(FRAME_PARTS.length), peaks = new Float64Array(FRAME_PARTS.length);
   let n = 0, g = 0, total = 0, longest = 0, hitchIn: Times['hitchIn'] = 'outside', hitchPart = 0;
-  const forget = (): void => { n = g = total = longest = hitchPart = 0; hitchIn = 'outside'; laps.fill(0); sums.fill(0); };
+  const forget = (): void => { n = g = total = longest = hitchPart = 0; hitchIn = 'outside'; laps.fill(0); sums.fill(0); peaks.fill(0); };
   return {
     lap(part, ms) { laps[FRAME_PARTS.indexOf(part)]! += ms; },
     frame(elapsed) {
       if (elapsed > 0 && elapsed < AWAY_MS && n < ROOM) {
         times[n++] = elapsed; total += elapsed;
         let most = 0;
-        for (let i = 0; i < laps.length; i++) { sums[i]! += laps[i]!; if (laps[i]! > laps[most]!) most = i; }
+        for (let i = 0; i < laps.length; i++) { sums[i]! += laps[i]!; peaks[i] = Math.max(peaks[i]!, laps[i]!); if (laps[i]! > laps[most]!) most = i; }
         // Of a long picture that was not mostly ours, somebody else is the reason.
         if (elapsed > longest) { longest = elapsed; hitchPart = laps[most]!; hitchIn = hitchPart > elapsed * 0.4 ? FRAME_PARTS[most]! : 'outside'; }
       }
@@ -50,6 +50,7 @@ export function createFrameMeter(): FrameMeter {
       const out: Times = {
         seconds: round(total / 1000), frames: n, median: round(sorted[n >> 1]!), worst: round(worst / slow), longest: round(longest), hitchIn, hitchPart: round(hitchPart),
         own: Object.fromEntries(FRAME_PARTS.map((p, i) => [p, round(sums[i]! / n)])) as Times['own'],
+        peak: Object.fromEntries(FRAME_PARTS.map((p, i) => [p, round(peaks[i]!)])) as Times['peak'],
         gpu: cards.length > 0 ? { median: round(cards[cards.length >> 1]!), longest: round(cards[cards.length - 1]!) } : null,
       };
       forget();

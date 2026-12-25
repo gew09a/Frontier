@@ -8,6 +8,7 @@ import type { BurstSpec } from './core/particles.ts';
 import { RAMP_ID } from './core/ramps.ts';
 import type { Stage } from './core/stage.ts';
 import type { CastFx } from './data/types.ts';
+import type { Matter } from './matter.ts';
 import { heft, type Place } from './place.ts';
 
 /**
@@ -38,7 +39,7 @@ function specsFor(fx: CastFx): { gather: BurstSpec; rise: BurstSpec | null } {
   return s;
 }
 
-export function createCasting(ctx: GameContext, stage: Stage, place: Place, fxFor: (abil: string) => CastFx | undefined, rng: Rng): Casting {
+export function createCasting(ctx: GameContext, stage: Stage, place: Place, fxFor: (abil: string) => CastFx | undefined, rng: Rng, matter: Pick<Matter, 'of'> | null = null): Casting {
   const tracks: Track[] = [];
   const at = new THREE.Vector3(), q = new THREE.Quaternion(), dir = new THREE.Vector3();
   let frame = 0;
@@ -117,16 +118,17 @@ export function createCasting(ctx: GameContext, stage: Stage, place: Place, fxFo
         const spec = specsFor(fx), k = heft(place.radius(e)), floor = fx.sigil ? k : 1;
         if (!place.anchor(e.id, fx.anchor, at)) continue;
 
-        t.gather += lerp(fx.gather.rate[0], fx.gather.rate[1], p) * dt;
+        const m = matter?.of(e.id) ?? 1;
+        t.gather += lerp(fx.gather.rate[0], fx.gather.rate[1], p) * dt * (0.3 + 0.7 * m);
         if (t.gather >= 1 && p < 0.94) {
           const play = stage.aim(at.x, at.y, at.z);
           play.frame = stage.frames.acquire(e.id, fx.anchor);
-          play.scale = k;
+          play.scale = k; play.matter = m;
           while (t.gather >= 1) { t.gather--; stage.particles.burst(spec.gather, play, rng); }
         }
-        if (spec.rise && fx.rise) {
+        if (spec.rise && fx.rise && m > 0.3) {
           t.rise += lerp(fx.rise.rate[0], fx.rise.rate[1], p) * dt;
-          while (t.rise >= 1) { t.rise--; const up = stage.aim(e.x, e.y, e.z); up.scale = floor; stage.particles.burst(spec.rise, up, rng); }
+          while (t.rise >= 1) { t.rise--; const up = stage.aim(e.x, e.y, e.z); up.scale = floor; up.matter = m; stage.particles.burst(spec.rise, up, rng); }
         }
         drawCore(fx, p, time, k);
         if (fx.focus) {
@@ -135,7 +137,7 @@ export function createCasting(ctx: GameContext, stage: Stage, place: Place, fxFo
           // Four ticks turn into place as the draw completes; full draw flashes once on the point.
           if (p > 0.86) { const g = 0.5 + 1.4 * Math.sin(Math.min(1, (p - 0.86) / 0.14) * Math.PI); stage.glyphs.put(Glyph.glint, at.x, at.y, at.z, g, g, time * 2, RAMP_ID[f.ramp], 0, 0, 1, 0.5, 0); }
         }
-        if (fx.sigil) {
+        if (fx.sigil && (m > 0.3 || t.slot >= 0)) {
           const s = fx.sigil;
           if (t.slot < 0) { t.slot = stage.decals.claim(); t.sx = Infinity; }
           if (t.slot >= 0) {
