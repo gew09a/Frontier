@@ -1,45 +1,68 @@
-30 players in the world after 12 s, round trips 0 to 200 ms, playing for 5 min on database frontier_load_2932
-4.5 min left: 30 online, 1 quests, 72 kills, 0 deaths, 4 reconnects, 0 desyncs, tick p95 2.4 ms, heap 173 MB
-4.0 min left: 30 online, 28 quests, 120 kills, 0 deaths, 8 reconnects, 0 desyncs, tick p95 2.6 ms, heap 186 MB
-3.5 min left: 30 online, 37 quests, 170 kills, 2 deaths, 12 reconnects, 0 desyncs, tick p95 2.3 ms, heap 186 MB
-3.0 min left: 29 online, 50 quests, 204 kills, 2 deaths, 17 reconnects, 0 desyncs, tick p95 2.1 ms, heap 186 MB
-2.5 min left: 30 online, 59 quests, 281 kills, 4 deaths, 21 reconnects, 0 desyncs, tick p95 2.4 ms, heap 187 MB
-2.0 min left: 30 online, 76 quests, 336 kills, 6 deaths, 25 reconnects, 0 desyncs, tick p95 2.7 ms, heap 187 MB
-1.5 min left: 30 online, 86 quests, 384 kills, 8 deaths, 29 reconnects, 0 desyncs, tick p95 2.8 ms, heap 187 MB
-1.0 min left: 29 online, 100 quests, 420 kills, 10 deaths, 34 reconnects, 0 desyncs, tick p95 2.8 ms, heap 187 MB
-0.5 min left: 29 online, 105 quests, 466 kills, 11 deaths, 38 reconnects, 0 desyncs, tick p95 2.9 ms, heap 187 MB
--0.0 min left: 30 online, 109 quests, 529 kills, 12 deaths, 41 reconnects, 0 desyncs, tick p95 2.9 ms, heap 188 MB
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-played: 41.2 km walked, 1579 abilities, 529 kill credits, 109 quests, 12 deaths, 11 respawns, 0 heals on others, 24 interrupts, 202 dodges, 418 times loot, 3 things stored
-traffic per client: down 14.6 KB/s (most 15.9), up 2.2 KB/s
-corrections nobody can predict: 4 x rebuilt (up to 0.75 m), 1 x died (up to 0.79 m)
-    9 s: mean 1.1, p95 2.4, max 16 ms, cpu 61.0 ms, skipped 0, heap 172.7 MB, rss 558 MB
-    30 s: mean 1.5, p95 2.6, max 16 ms, cpu 13.8 ms, skipped 0, heap 185.8 MB, rss 697 MB
-    30 s: mean 1.5, p95 2.3, max 6 ms, cpu 4.8 ms, skipped 0, heap 186.2 MB, rss 697 MB
-    30 s: mean 1.5, p95 2.1, max 5 ms, cpu 5.3 ms, skipped 0, heap 186.5 MB, rss 698 MB
-    30 s: mean 1.8, p95 2.4, max 11 ms, cpu 5.7 ms, skipped 0, heap 186.8 MB, rss 698 MB
-    30 s: mean 2.1, p95 2.7, max 11 ms, cpu 5.8 ms, skipped 0, heap 187.1 MB, rss 698 MB
-    30 s: mean 2.2, p95 2.8, max 9 ms, cpu 5.9 ms, skipped 0, heap 187.3 MB, rss 698 MB
-    30 s: mean 2.3, p95 2.8, max 9 ms, cpu 6.1 ms, skipped 0, heap 187.4 MB, rss 699 MB
-    30 s: mean 2.3, p95 2.9, max 5 ms, cpu 5.9 ms, skipped 0, heap 187.5 MB, rss 699 MB
-    30 s: mean 2.4, p95 2.9, max 5 ms, cpu 5.9 ms, skipped 0, heap 187.8 MB, rss 699 MB
-    30 s: mean 2.4, p95 2.9, max 5 ms, cpu 6.0 ms, skipped 0, heap 187.9 MB, rss 699 MB
-    0 s: mean 2.4, p95 2.9, max 5 ms, cpu 19.6 ms, skipped 0, heap 187.7 MB, rss 699 MB
-machine: load 0.4 on 4 cores at the end. Above one per core, times and corrections also measure whatever else is running here.
+Running 6 tests using 1 worker
 
-PASS  server stayed up                 yes
-PASS  server log without errors        0 of 158 lines
-PASS  unexpected disconnects           0, 30 of 30 players online at the end, 41 deliberate reconnects
-PASS  protocol errors                  0
-PASS  prediction                       worst correction 0.06 cm, 0 of 178668 snapshots above 5 cm
-PASS  mirror equals server             0 differences in 48842 entities, 1456 views
-PASS  every bot moved                  least 714 m
-PASS  every bot fought                 least 26 abilities
-PASS  bots with a finished quest       30 of 30, at least 24 wanted
-PASS  tick interval mean               49.89 ms over 6177 ticks
-PASS  tick p95                         worst minute 2.9 ms, mean 2.0 ms
-PASS  memory                           heap 172.7 -> 187.7 MB, rss 558 -> 699 MB
-PASS  graceful stop, everything saved  exit code 0, 0 characters unsaved
-PASS  database equals memory           0 differences in 30 characters, 201 items, 121 quests
+(node:2985) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.0m)
+  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (23.9s)
+  ✘  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (54.7s)
+  -  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do
+  -  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted
+  -  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture
 
-passed: 30 players for 5 min, 14 checks PASS, 0 FAIL
+
+  1) tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('.win--talk')
+    Expected: visible
+    Received: hidden
+    Timeout:  30000ms
+
+    Call log:
+      - Expect "toBeVisible" locator('.win--talk') with timeout 30000ms
+      - waiting for locator('.win--talk')
+        62 × locator resolved to <section hidden="" aria-label="Somebody" class="win win--talk is-waiting">…</section>
+           - unexpected value "hidden"
+
+
+      29 |     await expect(page.locator('.prompt')).toContainText(p.name);
+      30 |     await page.keyboard.press('KeyF');
+    > 31 |     await expect(page.locator('.win--talk')).toBeVisible();
+         |                                              ^
+      32 |     await expect(page.locator('.win--talk')).toContainText(p.name);
+      33 |   };
+      34 |
+        at speak (/home/runner/work/Frontier/Frontier/tests/e2e/m8-briarvale.spec.ts:31:46)
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m8-briarvale.spec.ts:108:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m8-briarvale-M8-Briarvale--c0c9b-nd-the-lesson-is-on-the-bar/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m8-briarvale-M8-Briarvale--c0c9b-nd-the-lesson-is-on-the-bar/error-context.md
+
+    Error Context: test-results/m8-briarvale-M8-Briarvale--c0c9b-nd-the-lesson-is-on-the-bar/error-context.md
+
+  1 failed
+    tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar 
+  3 did not run
+  2 passed (3.1m)
