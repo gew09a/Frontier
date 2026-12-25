@@ -1,3 +1,137 @@
-warrior: level 36 after 30 min, 0 deaths, 49 kills, 6 quests, 65461 coins; xp discovery 9365, kill 22330, quest 39295
-warrior: level 36 after 30 min, 0 deaths, 50 kills, 6 quests, 65123 coins; xp discovery 9365, kill 23030, quest 39295
-warrior: level 36 after 30 min, 0 deaths, 46 kills, 6 quests, 65024 coins; xp discovery 9365, kill 21216, quest 39295
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/ui-vale.test.ts (47 tests) 12940ms
+   ✓ a conversation (14)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 8966ms
+     ✓ leads somebody alone past a camp of the Host while there is other work, and there at once when he has company 3747ms
+ ✓ packages/server/test/vale.test.ts (28 tests) 11367ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 10498ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 21ms
+ ✓ packages/server/test/server.test.ts (15 tests) 48284ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 5785ms
+     ✓ serves static files without ever leaving the folder 386ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4390ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3418ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20429ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 753ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4770ms
+     ✓ shows other players running, jumping and stopping 1321ms
+     ✓ bounds a client that sends commands 10x too fast 4315ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 583ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 634ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 484ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 529ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 480ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 375ms
+ ❯ packages/shared/test/realm.test.ts (15 tests | 1 failed) 602ms
+   ✓ names (2)
+     ✓ carry their region, and what has one already is left alone 2ms
+     ✓ a region means its own things first, and shared ones otherwise 1ms
+   ✓ alone or not (4)
+     ✓ whoever is sent into a camp of three is told to bring somebody, and a camp of two is none 1ms
+     ✓ unless somebody is sent there alone after the same people: then they stand one by one 1ms
+     ✓ a call for help is for two and more, unless its author wants more still 0ms
+     ✓ a fight is one of them, or three of the small ones 0ms
+   ✓ stages (1)
+     ✓ one after the other, and all of the last one at once 1ms
+   ❯ numbers (3)
+     ✓ an enemy grows steadily, and ranks keep their distance 4ms
+     ✓ a quest is worth a share of its level, all the way up, and never suddenly less: at first what Briarvale pays, seven to the level, and eighteen in the end 2ms
+     × offers can be read standing up 10ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 571ms
+     ✓ no outline is a circle 1ms
+     ✓ a way keeps its length when it is cut into even steps 0ms
+   ✓ Briarvale is still Briarvale (1)
+     ✓ its people, places and tales go by their old names, in the same book as everybody else 1ms
+   ✓ words (1)
+     ✓ knows whose names they are, and does not mind ordinary words 4ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1840ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1565ms
+ ✓ packages/client/test/route.test.ts (10 tests) 7883ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2221ms
+   ✓ the Aldermark (6)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 876ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3734ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 694ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 70ms
+stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
+42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
+mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
+ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
+warrior, level 9, alone against Morghul: wins 0 of 10
+mage, level 9, alone against Morghul: wins 0 of 10
+ranger, level 9, alone against Morghul: wins 0 of 10
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
+room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
+
+ ✓ packages/server/test/balance.test.ts (22 tests) 14918ms
+   ✓ balance at level 1 without gear (8)
+     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1280ms
+   ✓ balance of the frontier, typical gear (4)
+     ✓ warrior takes on-level raiders at 5, 10, 15 and 20 even with nothing but the first lessons 318ms
+     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 8482ms
+   ✓ running away is a skill, not a strategy (6)
+     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 377ms
+     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 512ms
+     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 530ms
+     ✓ Morghul beats most who come alone, whatever they play 1375ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 17550ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 10395ms
+     ✓ whoever has to appear where a house stands appears in the street before it 5723ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 496ms
+ ✓ packages/client/test/adaptive.test.ts (13 tests) 39ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 839ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 822ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 61309ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7043ms
+     ✓ see garrisons only where a hold stands on them 1079ms
+     ✓ are crossed by the Host, and not used by it 592ms
+     ✓ are walked from end to end, and nobody goes for the traveller 31172ms
+     ✓ are ridden as well, and nobody goes for the rider 20549ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2166ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2084ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 7ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 5852ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 5060ms
+     ✓ makes a mage of 5, 20 and 50 302ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/shared/test/realm.test.ts > numbers > offers can be read standing up
+AssertionError: tale:elderwood:north_road: expected 46 to be less than or equal to 44
+ ❯ packages/shared/test/realm.test.ts:63:58
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 250 passed (251)
+   Start at  19:26:37
+   Duration  203.22s (tests 92%, import 4%, transform 3%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/shared/test/realm.test.ts,title=packages/shared/test/realm.test.ts > numbers > offers can be read standing up,line=63,column=58::AssertionError: tale:elderwood:north_road: expected 46 to be less than or equal to 44%0A ❯ packages/shared/test/realm.test.ts:63:58%0A%0A
