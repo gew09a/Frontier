@@ -232,12 +232,21 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     return def;
   };
 
+  let lastTruth: SelfMove | null = null, paceWas: Pace = { spd: 0, next: null }, told = 0;
   let lastAck = 0, lastSnapAt = 0, was: Pick<SelfMove, 'spd' | 'nx' | 'dT' | 'g'> | null = null;
   const reconcile = (m: SelfMove): void => {
     truth = m;
     pace = { spd: m.spd, next: m.nx ?? null };
     if (!state || !world) return;
-    let drop = 0;
+    let drop = 0; const before = lastTruth, acked = pending.filter((c) => c.seq <= m.ack && c.seq > lastAck);
+    if (before && acked.length === m.ack - lastAck && before.m !== FLYING && m.m !== FLYING && Math.hypot(before.x - m.x, before.z - m.z) < 3) {
+      const t = {} as MoveState; copyMoveState({ x: before.x, y: before.y, z: before.z, vx: before.vx, vy: before.vy, vz: before.vz, yaw: state.yaw, grounded: before.g, dashT: before.dT, dashVx: before.dx, dashVz: before.dz, mode: before.m ?? ON_FOOT, on: false, want: 0, late: 0 }, t); unpackFeet(before.f ?? 0, t);
+      const steps: string[] = []; for (const c of acked) { stepMovement(t, c, paceAt(paceWas, c.seq), world); steps.push(`${c.seq}:${c.mx},${c.mz}${c.jump ? 'J' : ''} -> ${t.x.toFixed(4)},${t.y.toFixed(3)},${t.z.toFixed(4)}`); }
+      const d = Math.hypot(t.x - m.x, t.z - m.z, t.y - m.y);
+      if (d > 0.02 && told++ < 12) { const near: string[] = []; for (const q of [before, m]) for (const c of world.query(q.x, q.z, 0.5)) { const k = JSON.stringify(c); if (Math.hypot(c.x - q.x, c.z - q.z) < 6 && !near.includes(k)) near.push(k); }
+        console.log(`WORLD ${opts.name ?? ''} ${d.toFixed(3)} m: server ${JSON.stringify(before)} => ${JSON.stringify(m)} | mine ${steps.join('; ')} | pace ${JSON.stringify(paceWas)} | near ${near.join(' ')} | bodies ${[...entities.values()].filter((e) => e.id !== id && Math.hypot(e.x - m.x, e.z - m.z) < 4).map((e) => `${e.k}/${e.d}`).join()}`); }
+    }
+    lastTruth = m; paceWas = { spd: m.spd, next: m.nx ?? null };
     while (drop < pending.length && pending[drop]!.seq <= m.ack) drop++;
     pending.splice(0, drop);
     const x = state.x, y = state.y, z = state.z;
