@@ -1,97 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-vale.test.ts (46 tests) 6691ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 6547ms
- ✓ packages/server/test/settlements.test.ts (21 tests) 10979ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1458ms
-     ✓ only counts what happens in its own country 301ms
-     ✓ is one where nobody hostile walks about between the houses 346ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 572ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 384ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 461ms
-     ✓ lets somebody run one place only 740ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 475ms
-     ✓ sends coaches between places that have stables 1396ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 633ms
-     ✓ leave something to mend when nobody holds them 341ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 556ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 10833ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 7675ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 420ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1776ms
- ✓ packages/client/test/quick-batch.test.ts (8 tests) 170ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 507ms
-   ✓ says the same to a server and to a browser that has every number off the wire 405ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3618ms
- ✓ packages/server/test/dungeon.test.ts (13 tests) 1957ms
-   ✓ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 579ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 49ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+ ✓ packages/client/test/edges.test.ts (6 tests) 38166ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17946ms
+     ✓ ranger at 0 ms round trip 14390ms
+     ✓ mage at 120 ms round trip 19631ms
+     ✓ ranger at 120 ms round trip 15284ms
+     ✓ mage at 200 ms round trip 20641ms
+     ✓ ranger at 200 ms round trip 15455ms
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 10968ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 772ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 6773ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 346ms
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 362ms
-     ✓ Morghul beats most who come alone, whatever they play 914ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 2750ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2735ms
- ✓ packages/server/test/land.test.ts (12 tests) 7994ms
-   ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 967ms
-     ✓ is the same land every time 419ms
-     ✓ holds its water: no lake or river stands above the land beside it 892ms
-     ✓ has roads one can walk from end to end 625ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 2242ms
-     ✓ has no pit one falls into and never leaves 2304ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 24ms
- ✓ packages/client/test/account.test.ts (15 tests) 23ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 44 ns, height 95 ns, water 198 ns, one movement step 5.6 us, planting a cell 1.6 ms (worst 212.1), wild cell 0.24 ms
-
- ✓ packages/server/test/realGround.test.ts (2 tests) 9621ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1403ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6997ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 10030ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 9226ms
- ✓ packages/client/test/looks.test.ts (4 tests) 6ms
- ✓ packages/client/test/flash.test.ts (4 tests) 4ms
-
- Test Files  17 passed (17)
-      Tests  332 passed (332)
-   Start at  18:38:30
-   Duration  90.94s (tests 85%, import 8%, transform 7%)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  18:39:21
+   Duration  41.94s (tests 91%, transform 7%, import 2%)
 
