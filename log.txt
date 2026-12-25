@@ -1,17 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 78455ms
-   ✓ settlements on the real land (6)
-     ✓ there are some forty places the land suggests, and every one has room for a town 9395ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 45246ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 5051ms
-     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 15827ms
-     ✓ is worked out in pieces that no tick feels 1128ms
-     ✓ is the same every time, on both sides 1125ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 4145ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 462ms
+     ✓ the first enemy forgives everything, an elite does not 1002ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  20:18:51
-   Duration  81.86s (tests 96%, transform 3%, import 1%)
+      Tests  20 passed (20)
+   Start at  20:20:29
+   Duration  7.53s (tests 56%, transform 37%, import 8%)
 
