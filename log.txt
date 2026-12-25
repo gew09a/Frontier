@@ -1,15 +1,90 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 49340ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 45055ms
-     ✓ remembers who was killed, also while nobody is there 370ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3310ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2213ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1008ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1060ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 930ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 769ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 14ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 5602ms
+   ✓ the bestiary (106)
+     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 336ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46250ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 541ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9589ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 908ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 59ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 26534ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7292ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6248ms
+     ✓ a rush at the target lands where the server says (0 ms) 3988ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3327ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4699ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5450ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7633ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6210ms
+     ✓ a rush at the target lands where the server says (140 ms) 3960ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3251ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4009ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5619ms
+ ✓ packages/client/test/account.test.ts (15 tests) 33ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 6004ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 5898ms
+ ✓ packages/server/test/openAlone.test.ts (19 tests) 14741ms
+   ✓ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 1084ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 744ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 861ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 595ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 1021ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 976ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 1055ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 915ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 858ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 733ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 653ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 708ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 1046ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 693ms
+     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 466ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 558ms
+     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 927ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 688ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 475ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 13298ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 6884ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1590ms
+     ✓ one gets through on the road 3418ms
+     ✓ a browser, which knows less, lays out the same 541ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 2423ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 2420ms
+ ✓ packages/server/test/wonders.test.ts (7 tests) 3020ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 645ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 628ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 468ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1229ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 67ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 9ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 1209ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1203ms
 
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  18:49:29
-   Duration  52.72s (tests 94%, transform 5%, import 1%)
+ Test Files  17 passed (17)
+      Tests  263 passed (263)
+   Start at  18:47:54
+   Duration  147.11s (tests 85%, import 10%, transform 6%)
 
