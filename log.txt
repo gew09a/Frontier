@@ -1,37 +1,43 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realmPieces.test.ts (24 tests) 44268ms
-   ✓ the fourth milestone (2)
-     ✓ is stopped, pushed to Ilse, defended once more, and pays 1308ms
-     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 518ms
-   ✓ four dogs short (2)
-     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 479ms
-     ✓ graze where they are when nobody drives them 332ms
-   ✓ the prisoner of Wethercross (2)
-     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 634ms
-     ✓ is let go when nobody runs 540ms
-   ✓ the man with one boot (2)
-     ✓ gets to Wethercross when somebody gets between them and him 418ms
-     ✓ is taken back when nobody does, and nobody is hit for standing aside 475ms
-   ✓ since tuesday (3)
-     ✓ does not get better for standing still, and nobody is hurt by it 384ms
-   ✓ those one meets on the ways of Hollowdown (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 2507ms
-     ✓ get to one wherever on the road one is 2913ms
-     ✓ leave alone whoever is not meant 1905ms
-   ✓ those one meets on the ways of the Elderwood (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 4392ms
-     ✓ get to one wherever on the road one is 4426ms
-     ✓ leave alone whoever is not meant 3279ms
-   ✓ over a real connection (5)
-     ✓ fourth is seen by whoever is there, and throws nobody out 8295ms
-     ✓ hue is seen by whoever is there, and throws nobody out 8195ms
-     ✓ drove is seen by whoever is there, and throws nobody out 2201ms
-     ✓ post is seen by whoever is there, and throws nobody out 303ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 43145ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 862ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 481ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 1227ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 1193ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3404ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 537ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1327ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 1039ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1156ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 580ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1233ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1336ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1057ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1048ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 440ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 1265ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 1269ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2404ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 4523ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3487ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 440ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 459ms
+     ✓ leave the road to whoever travels, and him alone: taken_along 397ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 335ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 655ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 345ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 330ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 314ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 335ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 333ms
+     ✓ stay away by themselves where nobody has watched them yet 1020ms
+     ✓ leave somebody alone who stands about 727ms
 
  Test Files  1 passed (1)
-      Tests  24 passed (24)
-   Start at  14:21:43
-   Duration  47.69s (tests 93%, transform 5%, import 2%)
+      Tests  48 passed (48)
+   Start at  14:21:42
+   Duration  48.09s (tests 90%, transform 8%, import 2%)
 
