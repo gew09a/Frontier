@@ -29,6 +29,9 @@ export class View {
   private ex = 0; private ey = 0; private ez = 0; private open = true;
   private readonly sights = new Map<number, Sight>();
 
+  /** Squares on which nothing can grow, whatever is planted. */
+  constructor(private readonly barren: ((x: number, z: number, half: number) => boolean) | null = null) {}
+
   /** `camera`: nothing when nobody knows it; then everything is in sight. */
   look(x: number, z: number, camera: THREE.Camera | null | undefined): this {
     this.x = x; this.z = z; this.frame++;
@@ -62,7 +65,7 @@ export class View {
       let v = 0;
       for (let i = bx; i <= ax && v < 2; i++) for (let j = bz; j <= az && v < 2; j++) {
         const x = x0 + wide / 2 + i * tile, z = z0 + wide / 2 + j * tile, d = Math.hypot(x - this.x, z - this.z);
-        if (d - r - 1 >= to || d + r + 1 <= from || !this.sees(x, z, r, true)) continue;
+        if (d - r - 1 >= to || d + r + 1 <= from || !this.sees(x, z, r, true) || this.barren?.(x, z, wide / 2)) continue;
         v = d - r < to && d + r > from && this.sees(x, z, r, false) ? 2 : Math.max(v, 1);
       }
       s.seen[c] = v; if (v === 2) s.count++;

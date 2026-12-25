@@ -1,0 +1,35 @@
+import * as THREE from 'three';
+import { FEET_IN, FEET_OUT } from '../feet.ts';
+import { feetUniforms } from './feetNear.ts';
+import { landUniforms } from './ground.ts';
+
+/**
+ * Where nothing at all can grow: paving and trodden ways from edge to edge, and no wall near enough for weeds at its foot. In the
+ * middle of a town that is half of the ground, and every tuft that would fall on it is one nobody has to hand to the graphics card.
+ * It asks the same two pictures as the shader of the cover does (cover.ts, PLACE), and is always on the safe side.
+ */
+/** From here on the ground counts as worn through: g of the ways, and their r on a road. */
+const WORN = 175, ROAD = 226, STEP = 1.25;
+const NIGH = Math.ceil(((1.9 + FEET_IN) / (FEET_IN + FEET_OUT)) * 255);
+const pixels = (t: unknown): { data: Uint8Array; n: number } | null => { const i = (t as THREE.DataTexture | null)?.image as { data?: unknown; width: number } | undefined; return i?.data instanceof Uint8Array ? { data: i.data, n: i.width } : null; };
+
+/** `half`: of a square round x, z. What it has once been asked is kept until one of the pictures is another. */
+export function createBarren(): (x: number, z: number, half: number) => boolean {
+  const known = new Map<number, boolean>(); let ways = -1, feet = -1, wx = 0, fx = 0;
+  return (x, z, half) => {
+    const w = landUniforms.uNear.value as THREE.DataTexture | null, f = feetUniforms.uFeet.value as THREE.DataTexture | null, wa = landUniforms.uNearAt.value, fa = feetUniforms.uFeetAt.value;
+    if (!w || !f) return false;
+    if (w.version !== ways || f.version !== feet || wa.x !== wx || fa.x !== fx) { known.clear(); ways = w.version; feet = f.version; wx = wa.x; fx = fa.x; }
+    const key = Math.round((x + 6000) * 4) * 65536 + Math.round((z + 6000) * 4) + (half > 2.6 ? 0.5 : 0), had = known.get(key); if (had !== undefined) return had;
+    const W = pixels(w), F = pixels(f); let bare = W !== null && F !== null;
+    // A tuft may be moved to a trunk, and the edge of a way frays by a metre.
+    const r = half + 2.4 + 1;
+    for (let dx = -r; bare && dx <= r; dx += STEP) for (let dz = -r; dz <= r; dz += STEP) {
+      const a = Math.floor((x + dx - wa.x) * wa.w * W!.n), b = Math.floor((z + dz - wa.y) * wa.w * W!.n), c = Math.floor((x + dx - fa.x) * fa.z * F!.n), d = Math.floor((z + dz - fa.y) * fa.z * F!.n);
+      if (a < 1 || b < 1 || a >= W!.n - 1 || b >= W!.n - 1 || c < 1 || d < 1 || c >= F!.n - 1 || d >= F!.n - 1) { bare = false; break; }
+      const i = (b * W!.n + a) * 4, j = (d * F!.n + c) * 4;
+      if ((W!.data[i + 1]! < WORN && W!.data[i]! < ROAD) || F!.data[j]! < NIGH) { bare = false; break; }
+    }
+    known.set(key, bare); return bare;
+  };
+}
