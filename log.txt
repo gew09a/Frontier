@@ -1,60 +1,60 @@
-   29:14 100% life 100% to spend, at -2083,457: nobody
-   29:16 100% life 100% to spend, at -2073,457: nobody
-   29:18 100% life 100% to spend, at -2060,457: nobody
-   29:20 100% life 100% to spend, at -2047,460: nobody
-   29:22 100% life 100% to spend, at -2034,463: nobody
-   29:24 100% life 100% to spend, at -2022,467: nobody
-   29:26 100% life 100% to spend, at -2010,472: nobody
-   29:28 100% life 100% to spend, at -1997,475: nobody
-   29:30 100% life 100% to spend, at -1985,469: nobody
-   29:32 100% life 100% to spend, at -1976,460: nobody
-   29:34 100% life 100% to spend, at -1967,451: nobody
-   29:36 100% life 100% to spend, at -1957,442: nobody
-   29:38 100% life 100% to spend, at -1947,433: nobody
-   29:40 100% life 91% to spend, at -1946,431: dawnreach:straw_recruit18 9 m 100%, dawnreach:straw_recruit18 12 m 100%, dawnreach:straw_slinger18 20 m 73%
-   29:42 65% life 65% to spend, at -1948,430: dawnreach:straw_recruit18 4 m 77%, dawnreach:straw_recruit18 4 m 58%, dawnreach:straw_slinger18 21 m 73%
-   29:44 50% life 73% to spend, at -1949,435: dawnreach:straw_recruit18 5 m 57%, dawnreach:straw_recruit18 6 m 76%, dawnreach:straw_slinger18 20 m 73% hidden at -1928.9,432.8
-   29:46 72% life 72% to spend, at -1949,435: dawnreach:straw_recruit18 2 m 44%, dawnreach:straw_recruit18 2 m 74%, dawnreach:straw_slinger18 11 m 73%
-   29:48 47% life 46% to spend, at -1949,435: dawnreach:straw_recruit18 2 m 71%, dawnreach:straw_slinger18 15 m 73%
-   29:50 29% life 47% to spend, at -1949,435: dawnreach:straw_recruit18 2 m 71%, dawnreach:straw_slinger18 17 m 70%
-   29:52 12% life 46% to spend, at -1949,435: dawnreach:straw_recruit18 2 m 71%, dawnreach:straw_slinger18 20 m 34%
-        began at 100%, 15 s, most at once 3, potions 2: Straw Recruit 18 after 0 s 71%, Straw Skirmisher 18 after 0 s 20%, Straw Recruit 18 after 0 s dead
-29:53  fell at -1949, 435, beside dawnreach:straw_recruit 18!
-29:53  L18  event   died
-track -2104,452 -2105,451 -2105,451 -2100,450 -2086,455 -2086,455 -2077,456 -2045,460 -2014,471 -1983,482 -1951,489 -1928,502 -1930,505 -1926,500 -1915,484 -1915,487 -1915,487 -1915,487 -1913,486 -191
+   28:50 100% life 90% to spend, at 1770,-2198: wyrmspine:weathercock46 13 m 95%
+   28:52 94% life 88% to spend, at 1768,-2187: wyrmspine:weathercock46 8 m 94%
+   28:54 94% life 87% to spend, at 1768,-2187: wyrmspine:weathercock46 4 m 90%
+   28:56 89% life 80% to spend, at 1772,-2188: wyrmspine:weathercock46 2 m 87%
+   28:58 83% life 70% to spend, at 1772,-2188: wyrmspine:weathercock46 2 m 78%
+   29:00 78% life 63% to spend, at 1774,-2189: wyrmspine:weathercock46 2 m 69%
+   29:02 73% life 54% to spend, at 1774,-2189: wyrmspine:weathercock46 2 m 63%
+   29:04 73% life 61% to spend, at 1779,-2186: wyrmspine:weathercock46 3 m 63%
+   29:06 62% life 40% to spend, at 1782,-2184: wyrmspine:weathercock46 5 m 56%
+   29:08 62% life 25% to spend, at 1785,-2181: wyrmspine:weathercock46 4 m 55%
+   29:10 62% life 32% to spend, at 1792,-2176: wyrmspine:weathercock46 8 m 48%
+   29:12 62% life 31% to spend, at 1793,-2174: wyrmspine:weathercock46 6 m 42%
+   29:14 51% life 9% to spend, at 1793,-2174: nobody
+   29:16 51% life 16% to spend, at 1793,-2174: nobody
+   29:18 51% life 24% to spend, at 1783,-2174: nobody
+   29:20 58% life 40% to spend, at 1770,-2175: nobody
+   29:22 64% life 41% to spend, at 1763,-2179: wyrmspine:tender_drakeling47 13 m 84%, wyrmspine:tender_drakeling47 17 m 100%
+   29:24 38% life 29% to spend, at 1765,-2177: wyrmspine:tender_drakeling47 4 m 60%, wyrmspine:tender_drakeling47 5 m 93%
+   29:26 8% life 30% to spend, at 1765,-2177: wyrmspine:tender_drakeling47 2 m 93%, wyrmspine:tender_drakeling47 2 m 48%
+        began at 64%, 5 s, most at once 2, potions 0: Tender Drakeling 47 after 0 s 48%, Tender Drakeling 47 after 0 s 93%
+29:26  fell at 1765, -2177, beside wyrmspine:tender_drakeling 47, wyrmspine:tender_drakeling 47
+29:26  L45  event   died
+29:36  L45          -> WANTED! SKINS! OLD ONES!: Old skins fetched (239 m)
+track 1627,-2862 1627,-2862 1627,-2862 1627,-2862 1627,-2862 1619,-2858 1623,-2861 1652,-2867 1684,-2859 1692,-2867 1692,-2867 1692,-2867 1692,-2867 1692,-2867 1692,-2867 1698,-2857 1698,-2857 1698,-2
 
-mage: level 18 after 30 min, 8 deaths, 33 kills, 4 quests, 24982 coins; xp discovery 3270, kill 8730, quest 9890
-levels: 18 at 0:00  18 at 0:00
-more than 3 min without news: none
-time: walk 51%, fight 19%, read 14%, rest 8%, work 2%, idle 4%, dead 3%; words 10% of it all, the rest of the reading is buttons and lessons (offers 7.3%, buttons 3.1%, rewards 2.3%, scenes 0.6%, shop
+mage: level 45 after 30 min, 6 deaths, 32 kills, 1 quests, 50357 coins; xp discovery 14045, quest 2475, kill 22159
+levels: 45 at 0:00  45 at 0:00
+more than 3 min without news: 17:02-20:21 after The Tallow Alderman; 24:26-28:46 after The Rope-Walk
+time: walk 52%, fight 20%, read 16%, rest 4%, work 3%, idle 3%, dead 2%; words 15% of it all, the rest of the reading is buttons and lessons (offers 13.5%, buttons 1.6%, rewards 1.0%, shops 0.2%); wal
 min  walk fight read rest work  alone  where | new
-  0    29    6   20    0    0     5  Fairlode, The Muster Fields | level level 18; place Fairlode; place Dawnhold; person Barnaby Stiles; quest Fine Body of Men; person Toll House Shutter; person Tans
-  1    10   37    0   11    2     1  The Muster Fields | 
-  2     7   33    0   18    2     1  The Muster Fields | foe Sergeant Stook
-  3    20    5   15   16    1    11  The Muster Fields | done Fine Body of Men
-  4    20   20    7    0    2     0  The Muster Fields | quest Absent From Parade; foe Straw Skirmisher; event died
-  5    24   23    0   11    2     0  The Muster Fields | 
-  6    31   13    5    0    0     7  The Muster Fields, Fairlode | event died; person Humphrey Bale
-  7    48    0   11    0    0    13  Fairlode, The Muster Fields | person Hester Pole; quest Beautifully Spelled
-  8    57    3    0    0    0     0  The Muster Fields | foe Fire-Pot Boy; foe Ash Levy; foe Toll Captain; foe Handprint Pike; foe Ash Hound
-  9     8   33    0    0    2     0  The Hop Gardens, The Long Leave | foe Hop Boar; place The Hop Gardens; event died; foe Provost's Man; foe Meadow Toad; person Will Rooke; place The Long Leave
- 10    29   19    0   11    1     1  The Long Leave | foe Forager Bowman
- 11    60    0    0    0    0     0  The Long Leave, The Hop Gardens, The Muster Fields | foe Forager; foe Letter Crow; foe Paper Runner
- 12    60    0    0    0    0    14  Dawnhold | foe Let-Go Hound
- 13    21    0   33    0    0     1  Dawnhold | person Gerard Tamm; person Peregrine Loy; person Guildhall Doors; person Rosa Quayle; person Jonquil Bray; person Ottoline Crabbe; person Septimus Goodg
- 14    25    0   29    0    0     4  Dawnhold | quest Notice: Counterfeit Paper; quest Practice Is in the Yard; person Marten Ives; person Dame Isaura Flint; person Dame Honor Lisle; quest A Small For
- 15    47    0   12    0    0    23  Dawnhold | quest Salt Uphill; person Tobit Nayle
- 16    36    9    0   14    1    12  The Drip, The Old Customs House | place The Drip; place The Old Customs House
- 17     6   25    0   27    2     1  The Old Customs House | foe Press Hand
- 18    18   17    0   16    1     9  The Old Customs House, The Drip | event died; person Hanna Latch; person Noll Ember; person The Wet Wall
- 19    25   24    0    0    1    12  The Old Customs House, The Drip | event died; person Gaff Mullins; person Ivo Catchpole
- 20    20    0   35    0    0     7  The Drip | quest Contra the College; person Ma Thimble; quest For the Good of the Quays; person Merrial Dunstan; quest One Previous Owner
- 21    32    0   25    0    0     9  The Drip | person Sip Harker; done One Previous Owner
- 22    33   15    2    0    1     3  The Drip, The Old Customs House | event died
- 23    33    0   19    0    0     8  Dawnhold, Fairlode | quest Not Enough Postage
- 24    33   14    0   13    0    22  Fairlode | 
- 25    43    9    0    3    4     0  The Letter Elm | place The Letter Elm
- 26    36   16    0    0    8     0  The Letter Elm | 
- 27    44    3    0    0    2     8  The Letter Elm, Fairlode | event died
- 28    36    0   22    0    0    16  Fairlode | done Not Enough Postage; quest The Second Post
- 29    26   15   10    0    0     9  Fairlode, The Muster Fields | quest Post, Assorted; event died
+  0    19    0   36    0    0     0  Ribgate | level level 45; place Drakewatch; place Ribgate; person Gerda Latchet; quest Whose Are You; person The Reader; person Solly Crewe; person Third Door; per
+  1     4    0   52    0    0     0  Ribgate | quest One's Hand Might Slip; quest WANTED! SKINS! OLD ONES!; quest WANTED! QUILLS!; person Cosima Penniman
+  2    15    0   42    0    0     0  Ribgate | quest A Cheerful Prospect; person Jud Lamm; person Hanne Brock; quest A Large Family
+  3    42    0   17    0    0     1  Ribgate, The Last of Her | quest Kindly Settle Up; foe Terrace Ram; foe Bone Beetle; place The Last of Her; foe Twice-Fired; foe Ash Hound; foe Toll Captain; foe H
+  4    60    0    0    0    0     4  The Last of Her, Drakewatch | foe Marrow Man; foe Marrow Worm; foe Provident Nurse; foe Provident Man
+  5    32    0   28    0    0    22  Drakewatch, The Open Hand | place The Open Hand; person Harbottle Shin; person Winnie Stock; person Nothing Yet; person The Carving Board; person Marjory Kell; per
+  6     3    0   53    0    0     0  Drakewatch | quest What There Is Left; quest Never Been Out; person Mungo Fatt
+  7    14    0   43    0    0     0  Drakewatch | quest Soap, Lamps, and a Bishop; quest The Everlasting Pot
+  8    46    8    0    0    6     8  Drakewatch, The Last of Her | foe Marrow Slinger
+  9    29   26    0    0    1     0  The Last of Her | event died
+ 10    28    0   26    0    0     0  The Last of Her, Drakewatch | person Father Osgood Rume; person Corisande Weld; person Thessaly Burr; quest What She Dreams
+ 11    44    9    0    0    6     8  Drakewatch, The Last of Her | 
+ 12    50    9    0    0    1     4  The Last of Her | 
+ 13    26   23    0    0    1    10  The Last of Her, Ribgate | foe Quill Cat; event died
+ 14    13   34    0   12    1     5  Ribgate, The Marrow Run | foe Walking Tallow; place The Marrow Run
+ 15    13   45    0    0    2     4  The Marrow Run | 
+ 16    43    8    0    0    0    23  The Marrow Run, Ribgate | event died
+ 17    18   26    0   15    1     0  The Marrow Run | foe The Tallow Alderman
+ 18    48   11    0    0    1     0  The Marrow Run | 
+ 19    59    0    0    0    0     2  The Marrow Run | 
+ 20    34   17    0    0    0     0  The Marrow Run, The Long Jaw | event died; person Spindle; place The Long Jaw; foe Ridge Drake; foe Hoodoo; foe Rib Bats; foe Beacon Keeper
+ 21    50    8    0    0    1     0  The Long Jaw, The Ribs | foe Rib Giant; place The Ribs
+ 22    60    0    0    0    0     0  The Ribs, The Scorched Tents, The Molt | foe Carrion Judge; place The Scorched Tents; foe Tender Drakeling; place The Molt
+ 23    22   26    0   11    1     0  The Molt | 
+ 24    23   21    0    0    5     0  The Molt, The Red Terraces, The Rope-Walk | event died; person Ploughshare; place The Red Terraces; place The Rope-Walk
+ 25    24   11    0   16    8     0  The Rope-Walk, The Red Terraces | 
+ 26    30   20    0    0    9     4  The Red Terraces | 
+ 27    35   20    0    0    3     1  The Red Terraces, The Molt | 
+ 28    18   26    0   15    1     0  The Molt | foe Weathercock
+ 29    29   19    0    0    1     2  The Molt, The Red Terraces | event died
