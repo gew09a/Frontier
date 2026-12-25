@@ -74,6 +74,18 @@ Checked: 1,208 client tests, all green; 1,815 of 1,818 of shared, server and int
 Checked, on the state itself or on one that differs from it only in the plans baked last: shared 365 of 365; client 1,212 of 1,214 (the two repaired since and green); server 890 of 896 (repaired and green since, but for the gibbet below); after the last bake again: quests of all sixteen countries and Briarvale told by each class 47 of 47, finds 93 of 93, homes, towns, travel and events 74, common sense of the land and characters of the morning 30 of 30; M8 and M11 in the browser 7 of 7.
 Known: a town that a player founds at one place in the Gloamwood builds on a gibbet from its fifth stage on. Nobody of the Host walks to Tremor Beacon any more, the town of the Edge fills the pass. Seven small finds are gone where towns stand now. Not measured on a graphics card.
 
+**Water, rain, the button, the arrow's way out, and maths of our own (M12, round six, fourth part), 2026-12-24, 21:00.**
+- **Water and sky** are painted with the same brush as the land: lakes with a colour of their own, stones and rushes along the shore, clouds without rings. Rain and blown sand can be seen on the continent (Skerrow, Jadewater, Stormcrown). Meadows with more flowers. Plants cost about half of what they did.
+- **"Hand it in and put it on"**, with Enter, when the reward is better than what one wears.
+- **Nobody is sent back below himself on the continent either:** quests three and more levels behind one lose their mark, but for a story one is in the middle of.
+- **The arrow goes on after Briarvale** (Alda, the coach, Garrod, Maud) and knows the waystones: where one spares 200 metres or more it leads to the stone and says which other one to ask for. Nine towns were missing from the list of the waystones.
+- **Five people come up on the long ways of Hollowdown** (`/event ewe`, `tape`, `men`, `pew`, `twenty`).
+- **Land and towns are worked out with sines, cosines and powers of our own** (`shared/src/exact.ts`): the same to the last digit in every browser and on the server. Towns twice as fast. The gibbet of the Gloamwood is out of the way of whoever founds a town there.
+- **Repaired:** the board of an event stayed on the screen until the next login if one left by coach meanwhile, and whoever came back or joined in the middle of one was told nothing; the version for friends, started twice, stopped the database of the first one.
+
+Checked on GitHub's machines (`docs`: none yet; the owner allowed the source in his public repository, branch `source`): CHECKED_HERE
+Known: nobody has drawn it on a graphics card. Towns of the continent at the best detail step (`high`) still cost 1.6 to 2 million triangles.
+
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
 - A lone mage loses to two of the abbey's bosses and a lone ranger to the last (scripted players).
