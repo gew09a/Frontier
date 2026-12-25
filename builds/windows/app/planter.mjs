@@ -3386,7 +3386,7 @@ var person = (id, name, title, look, area2, dx, dz, yaw, extra, ...lines) => {
   const c2 = area2 === "larkwell" ? TOWN : AREAS[area2];
   list.push({ id, name, title, look, area: area2, x: c2.x + dx, z: c2.z + dz, yaw, ...extra, lines });
 };
-person("alda", "Reeve Alda Marrin", "Reeve of Larkwell", "folk_reeve", "larkwell", 4.6, 14.2, -2.5, {}, "Forty years I've kept this ledger. I used to write births in it.", "If something howls, digs or wears a red sash, I want to hear about it before I hear it.");
+person("alda", "Reeve Alda Marrin", "Reeve of Larkwell", "folk_reeve", "larkwell", 2.8, 4.8, -0.41, {}, "Forty years I've kept this ledger. I used to write births in it.", "If something howls, digs or wears a red sash, I want to hear about it before I hear it.");
 person("hobb", "Sergeant Hobb", "Town Watch", "folk_sergeant", "larkwell", 3.4, -11.4, 0.3, {}, "The gate opens at dawn and shuts at dusk. If you're outside at dusk, make yourself small.", "The board behind me fills up faster than I can find people to send.");
 person("ysolde", "Dame Ysolde Kerr", "Warrior Trainer", "folk_knight", "larkwell", 34, 5.2, NORTH, { trainer: "warrior" }, "Feet first, then the shield. The sword's for whoever's still standing after that.", "Don't look at the scar, look at my hands. That's how I got the scar.");
 person("quillon", "Magister Quillon", "Mage Trainer", "folk_magister", "larkwell", -17.5, 20.5, 2.5, { trainer: "mage" }, "Don't touch the third shelf. My last apprentice is on the third shelf.", "Any fool can start a fire. I had a colleague who couldn't stop one. This tower used to have a twin.");
@@ -7621,8 +7621,9 @@ function* fill(g2, o, net, plots, rim, market, r) {
 var t2 = (dx, dz, yaw, doing, early, day, late) => ({ x: TOWN.x + dx, z: TOWN.z + dz, yaw, doing, early, day, late });
 var ERRANDS = [
   // In twos and threes round the fountain and under the lime tree: that is where one sees everybody.
-  t2(3.4, 3.2, -2.3, "talk", 2, 6, 5),
-  t2(1.9, 4.4, 2, "talk", 2, 6, 5),
+  // Not where the reeve stands with her ledger.
+  t2(6.6, 1, 2.2, "talk", 2, 6, 5),
+  t2(7.9, 0, -0.9, "talk", 2, 6, 5),
   t2(-3.6, 2.6, 1.2, "talk", 2, 6, 5),
   t2(-4.8, 1.2, 0.6, "talk", 2, 5, 4),
   t2(3.2, -3.6, -0.7, "talk", 2, 5, 4),
@@ -7663,7 +7664,8 @@ var ERRANDS = [
   t2(-12.4, 7, 3.1, "dig", 4, 2, 2)
 ];
 var WATCH_ROUNDS = [
-  [[3, -38], [0, -14], [-13, -3], [-36, 0.5], [-14, 4], [0, 14], [12, 5], [36, 0.6], [13, -3], [3, -14]].map(([x, z]) => [TOWN.x + x, TOWN.z + z]),
+  // Past the notice board on the side of the fountain: Hobb stands on the other, and whoever talks to him.
+  [[3, -38], [-2, -14], [-13, -3], [-36, 0.5], [-14, 4], [0, 16.5], [12, 5], [36, 0.6], [12, -4], [0, -7.5], [-1, -16]].map(([x, z]) => [TOWN.x + x, TOWN.z + z]),
   // Two of them see to the beacon: somebody has to be sitting there on the night it is needed.
   [[AREAS.northwatch.x + 8, AREAS.northwatch.z + 4], [36, -90], [38.5, -89], [36, -90], [AREAS.northwatch.x + 10, AREAS.northwatch.z + 1]],
   [[AREAS.northwatch.x + 2, AREAS.northwatch.z + 14], [AREAS.northwatch.x + 10, AREAS.northwatch.z + 2], [AREAS.northwatch.x - 2, AREAS.northwatch.z - 12], [AREAS.northwatch.x - 10, AREAS.northwatch.z + 3]]
@@ -9668,7 +9670,8 @@ var ABBEY_ENEMIES = {
     speed: 3.8,
     radius: 0.75,
     scale: 1.5,
-    aggroRadius: 7.5,
+    /* He does not look up from his page until somebody stands at the desk: whoever is still busy with his scribes has them to himself. */
+    aggroRadius: 5,
     assistRadius: 0,
     preferredRange: 9,
     auto: { range: 3.4, intervalMs: 2100, base: 4, coeff: 0.5, school: "arcane", impactDelayMs: 300 },
@@ -18869,9 +18872,9 @@ var ENEMIES4 = {
   thin_shade: { name: "Thin Shade", kind: "caster", level: 19, body: "shade", scale: 0.95, abilities: ["e_shadow_bolt", "e_dread"], school: "shadow", hide: "bare", carries: "dusk" },
   dusk_stalker: { name: "Dusk Stalker", kind: "swift", level: 19, body: "gloam_stalker", scale: 0.9, abilities: ["e_pounce", "e_rend"], school: "shadow", carries: "dusk" },
   // ── Those with a name ──
-  old_stagger: { name: "Old Stagger", title: "Across the Road Again", kind: "brute", rank: "champion", level: 15, body: "treant", scale: 1.15, tint: ["#8d8a7c", 0.45], abilities: ["e_ground_slam", "e_sweep_round", "e_hurl_rock", "elderwood:call_brushwood"], hide: "stone", carries: "chief" },
-  tobit_crane: { name: "Tobit Crane", title: "Dresser of Stumps", kind: "fighter", rank: "champion", level: 16, body: "rusk", scale: 1.15, tint: [FERN, 0.45], abilities: ["e_sweeping_blade", "e_heavy_blow", "e_dirty_cut", "elderwood:call_sawyers"], hide: "leather", carries: "chief" },
-  rafe_coyle: { name: "Rafe Coyle", title: "Who Takes It All Round", kind: "fighter", rank: "champion", level: 16, body: "rusk", scale: 1.2, tint: [BARK, 0.5], abilities: ["e_sabre_rush", "e_sweeping_blade", "e_net", "elderwood:call_strippers"], hide: "leather", carries: "chief" },
+  old_stagger: { name: "Old Stagger", title: "Across the Road Again", kind: "brute", rank: "champion", level: 15, body: "treant", scale: 1.15, tint: ["#8d8a7c", 0.45], abilities: ["e_ground_slam", "e_sweep_round", "e_hurl_rock"], hide: "stone", carries: "chief" },
+  tobit_crane: { name: "Tobit Crane", title: "Dresser of Stumps", kind: "fighter", rank: "champion", level: 16, body: "rusk", scale: 1.15, tint: [FERN, 0.45], abilities: ["e_sweeping_blade", "e_heavy_blow", "e_dirty_cut"], hide: "leather", carries: "chief" },
+  rafe_coyle: { name: "Rafe Coyle", title: "Who Takes It All Round", kind: "fighter", rank: "champion", level: 16, body: "rusk", scale: 1.2, tint: [BARK, 0.5], abilities: ["e_sabre_rush", "e_sweeping_blade", "e_net"], hide: "leather", carries: "chief" },
   factor_prewett: { name: "Factor Prewett", title: "Yours Faithfully", kind: "caster", rank: "champion", level: 18, body: "cultist", scale: 1.25, tint: [COAT, 0.6], abilities: ["e_firebolt", "e_cinderfall", "e_fire_breath", "elderwood:call_staff"], school: "fire", hide: "mail", carries: "chief" },
   sister_bodkin: { name: "Sister Bodkin", title: "Who Has Run Out of Wounds", kind: "swift", rank: "champion", level: 18, body: "silkmother", scale: 0.85, tint: ["#b9a7a0", 0.45], abilities: ["e_pounce", "e_venom_spray", "e_web_shot", "elderwood:call_orderlies"], school: "nature", carries: "chief" },
   bailiff: { name: "The Bailiff", title: "With Reluctance", kind: "fighter", rank: "champion", level: 18, body: "osier", scale: 1.7, tint: [BARK, 0.45], abilities: ["e_thunderclap", "e_hook", "e_kings_ring", "elderwood:call_witnesses"], hide: "stone", carries: "chief" },
@@ -18906,9 +18909,7 @@ var call4 = (name, enemy3, count, belowHp = 0.55) => ({
   ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true }
 });
 var ABILITIES4 = {
-  call_brushwood: call4("Get Up", "windfall", 1),
-  call_sawyers: call4("Lads!", "bark_stripper", 1),
-  call_strippers: call4("All Round Him", "bark_stripper", 2),
+  // Those of the first strand call nobody: they are asked for at fifteen and sixteen, and one mostly comes alone.
   call_staff: call4("Kindly Attend", "tapper", 1),
   call_orderlies: call4("Orderlies", "bobbin", 4),
   call_witnesses: call4("Before Witnesses", "small_change", 4),
@@ -19083,7 +19084,7 @@ var AREAS5 = {
     at: by("waystone#4", "nw", 90),
     r: 195,
     every: 38,
-    packs: [{ who: ["fern_wolf", "fern_wolf"], share: 3 }, { who: ["mast_boar"], share: 3, levels: [14, 14] }, { who: ["windfall"], share: 3 }],
+    packs: [{ who: ["fern_wolf"], share: 3 }, { who: ["mast_boar"], share: 3, levels: [14, 14] }, { who: ["windfall"], share: 3 }],
     grounds: ["windfall*5", "wood_yard*2", "den", "burnt_hamlet", "charcoal"]
   },
   moss_gate: {
@@ -19093,7 +19094,7 @@ var AREAS5 = {
     at: by("ruin#3"),
     r: 165,
     every: 40,
-    packs: [{ who: ["bark_stripper"], share: 2 }, { who: ["fern_wolf", "fern_wolf"], share: 2 }, { who: ["windfall"], share: 2 }, { who: ["moss_bear"], share: 2 }],
+    packs: [{ who: ["bark_stripper"], share: 2 }, { who: ["fern_wolf"], share: 2 }, { who: ["windfall"], share: 2 }, { who: ["moss_bear"], share: 2 }],
     grounds: ["grove*2", "chapel_ruin", "robbers", "windfall*2", "wood_yard"]
   },
   burning_ground: {
@@ -19103,7 +19104,7 @@ var AREAS5 = {
     at: by("five_nights", "sw", 300, { want: "flat", within: 60 }),
     r: 185,
     every: 38,
-    packs: [{ who: ["deathwatch", "deathwatch"], share: 3 }, { who: ["deathwatch"], share: 2 }, { who: ["mast_boar"], share: 2 }, { who: ["bark_stripper"], share: 1, levels: [15, 15] }],
+    packs: [{ who: ["deathwatch"], share: 5 }, { who: ["mast_boar"], share: 2 }, { who: ["bark_stripper"], share: 1, levels: [15, 15] }],
     grounds: ["charcoal*6", "wood_yard*2", "hamlet", "windfall"]
   },
   ringed_acre: {
@@ -19113,7 +19114,7 @@ var AREAS5 = {
     at: by("landmark#4"),
     r: 190,
     every: 38,
-    packs: [{ who: ["bark_stripper", "bark_stripper"], share: 3 }, { who: ["bark_stripper", "ringer"], share: 3 }, { who: ["deathwatch", "deathwatch"], share: 2, levels: [15, 15] }, { who: ["windfall"], share: 1 }],
+    packs: [{ who: ["bark_stripper"], share: 4 }, { who: ["ringer"], share: 2 }, { who: ["deathwatch"], share: 2, levels: [15, 15] }, { who: ["windfall"], share: 1 }],
     grounds: ["wood_yard*3", "robbers*2", "windfall*2", "charcoal", "burnt_farm"]
   },
   deep_fern: {
@@ -19123,7 +19124,7 @@ var AREAS5 = {
     at: by("camp#2"),
     r: 200,
     every: 39,
-    packs: [{ who: ["rain_toad"], share: 3 }, { who: ["moss_bear"], share: 3 }, { who: ["crowned_stag"], share: 2, levels: [16, 16] }, { who: ["fern_wolf", "fern_wolf", "fern_wolf"], share: 1 }],
+    packs: [{ who: ["rain_toad"], share: 3 }, { who: ["moss_bear"], share: 3 }, { who: ["crowned_stag"], share: 2, levels: [16, 16] }, { who: ["fern_wolf"], share: 1 }],
     grounds: ["den*3", "windfall*2", "grove*2", "stone_row", "cairns"]
   },
   greenfall: {
@@ -19133,7 +19134,7 @@ var AREAS5 = {
     at: by("founding#3", "w", 190, { want: "flat", within: 60 }),
     r: 185,
     every: 39,
-    packs: [{ who: ["lamp_moth"], share: 4 }, { who: ["lamp_moth", "lamp_moth"], share: 2 }, { who: ["crowned_stag"], share: 2 }, { who: ["small_change", "small_change", "small_change"], share: 1 }],
+    packs: [{ who: ["lamp_moth"], share: 6 }, { who: ["crowned_stag"], share: 2 }, { who: ["small_change", "small_change", "small_change"], share: 1 }],
     grounds: ["grove*4", "windfall*2", "chapel_ruin", "hamlet"]
   },
   spill: {
@@ -19143,7 +19144,7 @@ var AREAS5 = {
     at: by("harbour#1", "ne", 90, { want: "flat", within: 60 }),
     r: 170,
     every: 37,
-    packs: [{ who: ["tapper"], share: 3 }, { who: ["tapper", "company_shot"], share: 3 }, { who: ["cooper"], share: 2, levels: [17, 17] }, { who: ["rain_toad"], share: 1 }],
+    packs: [{ who: ["tapper"], share: 4 }, { who: ["company_shot"], share: 2 }, { who: ["cooper"], share: 2, levels: [17, 17] }, { who: ["rain_toad"], share: 1 }],
     grounds: ["boats*2", "wreck_line", "robbers", "wood_yard*2", "burnt_hamlet"]
   },
   named_wood: {
@@ -19153,7 +19154,7 @@ var AREAS5 = {
     at: by("landmark#1", { want: "flat", within: 60 }),
     r: 200,
     every: 40,
-    packs: [{ who: ["tapper", "tapper"], share: 3 }, { who: ["small_change", "small_change", "small_change", "small_change"], share: 2 }, { who: ["crowned_stag"], share: 2 }, { who: ["rain_toad"], share: 1 }],
+    packs: [{ who: ["tapper"], share: 3 }, { who: ["small_change", "small_change", "small_change"], share: 2 }, { who: ["crowned_stag"], share: 2 }, { who: ["rain_toad"], share: 1 }],
     grounds: ["posts*3", "grove*2", "burial", "windfall*2", "hamlet"]
   },
   rent_table: {
@@ -19163,7 +19164,7 @@ var AREAS5 = {
     at: by("gate#1"),
     r: 150,
     every: 37,
-    packs: [{ who: ["landlord"], share: 3 }, { who: ["landlord", "small_change", "small_change"], share: 3 }, { who: ["distrainer"], share: 2, levels: [17, 17] }],
+    packs: [{ who: ["landlord"], share: 5 }, { who: ["small_change", "small_change", "small_change"], share: 1 }, { who: ["distrainer"], share: 2, levels: [17, 17] }],
     grounds: ["grove", "stone_row", "den", "hamlet", "windfall"]
   },
   ivy_court: {
@@ -19270,13 +19271,13 @@ var AREAS5 = {
 var ENTRY4 = [{ from: "hollowdown", to: "thornglade" }];
 var WILD4 = {
   packs: [
-    { who: ["fern_wolf", "fern_wolf"], share: 3, levels: [14, 16] },
+    { who: ["fern_wolf"], share: 3, levels: [14, 16] },
     { who: ["mast_boar"], share: 3, levels: [14, 16] },
     { who: ["moss_bear"], share: 2 },
     { who: ["crowned_stag"], share: 2, want: "open" },
     { who: ["crowned_stag"], share: 1 },
     { who: ["rain_toad"], share: 2, want: "shore" },
-    { who: ["deathwatch", "deathwatch"], share: 1 },
+    { who: ["deathwatch"], share: 1 },
     { who: ["small_change", "small_change", "small_change"], share: 1 }
   ],
   every: 58,
@@ -19284,16 +19285,16 @@ var WILD4 = {
   grounds: ["wood_yard*5", "windfall*6", "hamlet*2", "burnt_hamlet*3", "charcoal*3", "grove*4", "den*3", "robbers*2", "battle*2", "burnt_farm*2", "chapel_ruin", "toll*2"]
 };
 var CAMPS4 = [
-  { area: "windfalls", look: [["log_pile", 0, 0], ["log_pile", 2.6, 1.8, 0.8], ["log_pile", -2.2, 2.4, 2.2], ["cart", 4.8, -2.6, 0.4]], n: 4, who: ["windfall", "mast_boar"], things: { fallen_bough: 1 }, at: by("windfalls", { want: "road" }) },
+  { area: "windfalls", look: [["log_pile", 0, 0], ["log_pile", 2.6, 1.8, 0.8], ["log_pile", -2.2, 2.4, 2.2], ["cart", 4.8, -2.6, 0.4]], n: 4, who: ["windfall"], things: { fallen_bough: 1 }, at: by("windfalls", { want: "road" }) },
   { area: "moss_gate", look: [["castle_gate", 0, 0], ["ruin_wall", 9.5, 0.4], ["rubble", -7.6, 1.2]], n: 1, at: by("ruin#3", { want: "flat" }) },
   { area: "moss_gate", look: "bandits", n: 2, who: ["bark_stripper", "ringer"] },
-  { area: "burning_ground", look: [["log_pile", -3, 0], ["log_pile", 3, 0.6, 1.2], ["candle_cluster", 0, 0], ["cart", 0.6, 4.4, 1.4]], n: 5, who: ["deathwatch", "deathwatch"], things: { cord_wood: 2 }, apart: 60 },
-  { area: "ringed_acre", look: "bandits", n: 4, who: ["bark_stripper", "bark_stripper", "ringer"], things: { ringed_tree: 1 } },
+  { area: "burning_ground", look: [["log_pile", -3, 0], ["log_pile", 3, 0.6, 1.2], ["candle_cluster", 0, 0], ["cart", 0.6, 4.4, 1.4]], n: 5, who: ["deathwatch"], things: { cord_wood: 2 }, apart: 60 },
+  { area: "ringed_acre", look: "bandits", n: 4, who: ["ringer"], things: { ringed_tree: 1 } },
   { area: "ringed_acre", look: [["pelt_rack", 0, 0], ["pelt_rack", 2.8, 1.4, 0.5], ["log_pile", -2.4, 1.8]], n: 3, who: ["bark_stripper"], things: { ringed_tree: 1 } },
   { area: "deep_fern", look: "nest", n: 3, who: ["moss_bear"] },
   { area: "deep_fern", look: "stones", n: 1 },
   { area: "greenfall", look: "shrine", n: 1 },
-  { area: "greenfall", look: [["crates", 0, 0], ["barrels", 2.2, 1], ["candle_cluster", -1.6, 1.4]], n: 4, who: ["lamp_moth", "lamp_moth"] },
+  { area: "greenfall", look: [["crates", 0, 0], ["barrels", 2.2, 1], ["candle_cluster", -1.6, 1.4]], n: 4, who: ["lamp_moth"] },
   { area: "spill", look: [["barrels", 0, 0], ["barrels", 2, 0.6], ["barrels", 0.8, 2.2], ["crates", -2.4, 1.2], ["cart", -4.6, -1.8, 0.9]], n: 6, who: ["tapper", "cooper"], levels: [17, 17], things: { oil_barrel: 1 }, at: by("spill", { want: "shore" }) },
   { area: "spill", look: "tents", n: 2, who: ["tapper", "company_shot"], things: { strongbox: 2 } },
   { area: "named_wood", look: [["gravestone", 0, 0, 0, 0.7], ["flower_bed", 1.6, 0.8], ["gravestone", 3.4, -0.4, 0.3, 0.6], ["gravestone", -3, 0.6, -0.2, 0.7]], n: 5, who: ["tapper", "tapper"], things: { family_tap: 1 } },
@@ -19314,8 +19315,8 @@ var CAMPS4 = [
 ];
 var NAMED4 = [
   { enemy: "old_stagger", level: 15, area: "windfalls", look: [["log_pile", 5, 0], ["log_pile", -4.6, 1.4, 1.3]], at: by("windfalls", { want: "road" }) },
-  { enemy: "tobit_crane", level: 16, area: "burning_ground", look: "tents", guards: ["bark_stripper"] },
-  { enemy: "rafe_coyle", level: 16, area: "ringed_acre", look: "bandits", guards: ["ringer"] },
+  { enemy: "tobit_crane", level: 16, area: "burning_ground", look: "tents" },
+  { enemy: "rafe_coyle", level: 16, area: "ringed_acre", look: "bandits" },
   { enemy: "factor_prewett", level: 18, area: "spill", look: [["war_tent", 0, -4], ["crates", 3, -1], ["banner", -3, -1.4], ["campfire", 0.4, 2]], guards: ["cooper"] },
   { enemy: "sister_bodkin", level: 18, area: "silk_water", look: [["web_wall", -3, -3, 0.5], ["web_wall", 3, -3, -0.5], ["cocoon", 0, -4], ["cocoon", 2.2, -4.4], ["cocoon", -2.2, -4.2]] },
   { enemy: "bailiff", level: 18, area: "ivy_court", look: "stones", at: by("ivy_court", { want: "flat" }) },
@@ -19326,7 +19327,7 @@ var NAMED4 = [
   { enemy: "long_tick", level: 19, area: "swallowed_tower", places: 3 }
 ];
 var PATROLS4 = [
-  { who: ["bark_stripper", "ringer"], level: 15, from: "ringed_acre", to: "greenfall" },
+  { who: ["bark_stripper"], level: 15, from: "ringed_acre", to: "greenfall" },
   { who: ["tapper", "company_shot"], level: 17, from: "spill", to: "moss_gate" },
   { who: ["cooper", "lampman"], level: 18, from: "weeping_rows", to: "stumps" },
   { who: ["distrainer", "landlord"], level: 17, from: "rent_table", to: "named_wood" },
@@ -19352,8 +19353,9 @@ var COURT = {
     level: 15,
     name: "It Screams",
     giver: "jessamy",
-    minLevel: 13,
+    minLevel: 14,
     weight: 1.2,
+    hard: true,
     text: "Can you hear that? Green wood makes this noise. It's only steam. I know that it's only steam.\n\nThey burn it all night at Stump Camp, off to the south. Go and put them out.",
     calls: "If I'm asleep when you come back, kick the stool!",
     wait: "If I'm asleep when you come back, kick the stool.",
@@ -19570,7 +19572,7 @@ var HARBOUR = {
     calls: "I shall protest a little as we go! Kindly take no notice!",
     wait: "I shall protest a little as we go. Kindly take no notice.",
     done: "He's round the back with his feet in a bucket, telling my girls about double entry. They're spellbound.\n\nHe's got a ledger, and he went pink. He says it'd be better if we had it from the paper.",
-    goals: [escort("ambrose", "mossmouth", [["tapper", "company_shot"], ["tapper", "tapper"]], 17, "Ambrose Finch stolen", "That is a tan pit. That is really the most dreadful smell. I don't believe I have ever been so glad of anything.")],
+    goals: [escort("ambrose", "mossmouth", [["tapper"], ["company_shot"], ["tapper"]], 17, "Ambrose Finch stolen", "That is a tan pit. That is really the most dreadful smell. I don't believe I have ever been so glad of anything.")],
     pay: { gear: ["back", "wrists"] }
   },
   in_writing: {
@@ -19692,7 +19694,7 @@ She thinks we did it, and she's sent salve. She'd hang you, but she'd want you i
     calls: "Blue smoke, stop it up! White smoke, leave it be! Have I told you that?",
     wait: "Blue smoke, stop it up. White smoke, leave it be. I've told you that. Have I told you that?",
     done: "There's a bird. It's morning, there's a bird!\n\nWhite smoke, like milk. Wood used to fight you, you'd hear it in there, arguing. This lot just goes. It goes like paper. I thought I'd got good at it.",
-    goals: [defend("clamp", [["deathwatch", "deathwatch"], ["deathwatch", "mast_boar"], ["deathwatch", "deathwatch", "deathwatch"]], 15, "The fifth night sat out", "burning_ground")],
+    goals: [defend("clamp", [["deathwatch"], ["mast_boar"], ["deathwatch", "deathwatch"]], 15, "The fifth night sat out", "burning_ground")],
     pay: { gear: ["chest", "waist"] }
   },
   ticking: {
@@ -19801,7 +19803,7 @@ var LEAVES = {
     name: "Which Side Is In",
     giver: "bettany",
     after: ["by_your_leave"],
-    minLevel: 14,
+    minLevel: 15,
     weight: 1.6,
     text: "Moss Gate's got no wall to it. You ask, and you're in. Only what if you were in already?\n\nAnd there's men who strip the bark, and just go round! See to six. And try it from both sides.",
     calls: "Rootholm, then left, and keep on! If it creaks first, that's only manners!",
@@ -19817,7 +19819,7 @@ I went out past my own gate this morning, and turned round, and knocked. So I sa
     name: "We Have Kept Your Tree",
     giver: "hew",
     after: ["by_your_leave"],
-    minLevel: 14,
+    minLevel: 16,
     weight: 1.5,
     text: `We wrote to Linden. "Come home, we have kept your tree." That's a year ago.
 
@@ -19847,7 +19849,7 @@ He got as far as the road. Ask the drover. And ask the Door in the Oak, up past 
     name: "You've Missed One",
     giver: "tansy",
     after: ["window_oil"],
-    minLevel: 15,
+    minLevel: 17,
     weight: 1.6,
     text: "I do sixty-four windows. And Perrin says I've missed one! There's a tower, down southwest, and a tree's eaten it, and there's a window inside. And it's lit!\n\nI've got a pint left over. Would you?",
     calls: "There's empty people walk about there! They get in front of the door!",
@@ -20077,7 +20079,7 @@ var PLANTED2 = {
     calls: "Don't say what you want! He'll know what! It's whether, that's the question!",
     wait: "Don't say what you want. He'll know what. It's whether, that's the question.",
     done: "An acorn. Take what falls.\n\nBut there's no mast on any oak from here to the sea. So he's had that one put by. And it's warm, feel. I'd call that being spoken to. I'll find it a pot.",
-    goals: [defend("grandfather_root", [["tapper", "tapper"], ["tapper", "company_shot"], ["tapper", "cooper"]], 17, "Stood there till he answered", "named_wood")],
+    goals: [defend("grandfather_root", [["tapper"], ["company_shot"], ["tapper", "tapper"]], 17, "Stood there till he answered", "named_wood")],
     pay: { gear: ["trinket", "ring"] }
   },
   good_evening: {
@@ -20369,7 +20371,7 @@ var TASKS4 = {
   t_bridges: { board: "hedge_board", level: 15, name: "Rings", text: "Five trees in the Acre. You know how. If you don't, ask, and I'll say it once. I.", wait: "Five. Thin end up.", done: 'Paid. "Four took. Fifth might. I."', goals: [use("ringed_tree", 5, "Rings bridged", "ringed_acre")], weight: 0.8, after: ["bridge_graft"] },
   // ── Five Nights ──
   t_stacks: { board: "stack_board", level: 15, name: "Not Ours, the Ones Moving", text: "if the stack is ticking thats drying. if the stack is ticking and WALKING thats beetles. eight. i have written this down so i dont have to say it again. have i said it", wait: 'Under it, in another hand: "Yes, Nolly."', done: "A hot potato, in a sock, with the money. The sock is wanted back.", goals: [kill("deathwatch", 8, "Beetles cleared out", "burning_ground")], weight: 0.8 },
-  t_stool: { board: "stack_board", level: 15, name: "Stool Free", text: "Somebody to sit the late watch. No experience needed. If you had experience you wouldn't. The stool is where it always is, and it only has the one leg, that isn't a fault. J.S.", wait: '"Blue smoke, stop it up." It is written on the back of the plank as well.', done: 'Paid. "Slept till four. Both of us. At the same time! J.S."', goals: [defend("clamp", [["deathwatch", "deathwatch"], ["deathwatch", "deathwatch", "deathwatch"]], 15, "The late watch sat out", "burning_ground")], weight: 0.9, after: ["one_legged"] },
+  t_stool: { board: "stack_board", level: 15, name: "Stool Free", text: "Somebody to sit the late watch. No experience needed. If you had experience you wouldn't. The stool is where it always is, and it only has the one leg, that isn't a fault. J.S.", wait: '"Blue smoke, stop it up." It is written on the back of the plank as well.', done: 'Paid. "Slept till four. Both of us. At the same time! J.S."', goals: [defend("clamp", [["deathwatch"], ["deathwatch", "deathwatch"]], 15, "The late watch sat out", "burning_ground")], weight: 0.9, after: ["one_legged"] },
   // ── Rootholm ──
   t_wings: { board: "root_board", level: 16, name: "For My Lamps", text: "The dust off the big moths makes a wick go nicely. I asked at the store and she said yes it does. So six twists please, from the Leaffall, and you mustn't pull the wings off, only shake them. Tansy.", wait: "The writing goes uphill.", done: "There is a biscuit with the money. A corner of it has been tried.", goals: [collect("lamp_moth", 6, "Twists of moth dust", "greenfall", 0.55)], weight: 0.8, after: ["window_oil"] },
   t_recount: { board: "root_board", level: 17, name: "Recount", text: "The Rent Clerk would be grateful for a fresh reading of the lots at the Rent Table. Five will do. She is aware that the figure has not changed. She would like to be aware of it again.", wait: "Please do not tidy.", done: 'Paid, with thanks. "It has gone down by one. Did you leave something there? A button? L."', goals: [use("laid_out", 5, "Lots read again", "rent_table")], weight: 0.7, after: ["one_of_each"] },
@@ -26265,9 +26267,8 @@ I've known people buried with six horses who never had it said to them so nicely
     ender: "maud",
     after: ["forty_one"],
     hard: true,
-    group: 3,
     weight: 2.4,
-    text: "Corvane was a very good abbot. The roof never leaked. Go in by the porter's lodge, with people you trust, and tie up the bell when it's over.\n\nThen tell Maud Tansley how many.",
+    text: "Corvane was a very good abbot. The roof never leaked. Go in by the porter's lodge, with people you trust, or with nobody, and tie up the bell when it's over.\n\nThen tell Maud Tansley how many.",
     calls: "If you see a pair of shoes in there, quite dry, touch them for luck!",
     wait: "If you see a pair of shoes in there, quite dry, touch them for luck. They were hers.",
     done: "Forty-one, and one more. Give me the names slowly.\n\nPhilippa will check it twice, and she'll say it's one short, and I'll tell her: no, love. We've stopped there.",
@@ -27013,6 +27014,21 @@ Go and ask Joan Keel what the word is.`,
     goals: [{ t: "explore", area: "millrace", at: by("millrace", { want: "high" }), r: 24, label: "The bank above the mill" }, { t: "explore", area: "gallows_rise", at: by("gallows_rise", { want: "high" }), r: 24, label: "The top of Gallows Rise" }, { t: "explore", area: "sheepwalks", r: 26, label: "The old hurdle" }],
     pay: { gear: ["weapon", "offhand"], ilvl: 12 },
     weight: 1.2
+  },
+  // The way out, to the north: without it nobody here ever said that there is a wood up there, with work in it.
+  horse_came_back: {
+    level: 13,
+    name: "The Horse Came Back",
+    giver: "ned",
+    ender: "elderwood:bettany",
+    minLevel: 13,
+    weight: 0.5,
+    text: "The post for the Elderwood went up on Thursday. Cart, driver, horse. Friday the horse came home by himself, with the reins tied up, ever so neat.\n\nThey don't come home like that. Would you go up to Thornglade, and ask?",
+    calls: "He's not hurt! He just won't look north!",
+    wait: "North, past the third milestone, till you can't see the sky. He's eating again. He stands with his back to the door.",
+    done: "The horse! Is he all right? He bowed to me, when he went past.\n\nThe post's all right as well, it's going round on foot. It's only the cart. That's under a tree. It wasn't under it when it stopped.",
+    goals: [see("Ask at the gate of Thornglade")],
+    pay: { goods: { potion: 2, stew: 1 } }
   }
 };
 
@@ -42976,7 +42992,7 @@ function valeSpawns() {
     for (const s of [side, -side]) {
       const x = p.x - (q.z - p.z) / l * s * off, z = p.z + (q.x - p.x) / l * s * off;
       if (!open2(x, z) || taken2.some((o) => hypot(o.x - x, o.z - z) < 12)) continue;
-      const beasts = z > -60 ? ["boar", "boar"] : ["bear"], level2 = Math.max(beasts[0] === "bear" ? 4 : 1, wildLevel(x, z));
+      const beasts = z > -60 ? ["boar", "boar"] : ["bear"], wild = Math.max(beasts[0] === "bear" ? 4 : 1, wildLevel(x, z)), level2 = beyondBeginners(x, z, wild, 1) || outside("goldmeadow", x, z) < 62 ? Math.min(2, wild) : wild;
       beasts.forEach((enemy3, m) => {
         const w = collisionOf().settle(x + m * 2.4, z + m * 1.1, 0.8);
         out3.push({ enemy: enemy3, x: w.x, z: w.z, roam: 4, level: level2, area: null, camp: camp2, mild: true });
@@ -43810,16 +43826,16 @@ var W = -Math.PI / 2;
 var PACKS2 = [
   // The parlour: one blow to step out of, and one of the small ones to finish first.
   { id: "parlour_1", room: "parlour", x: 15, z: 63.4, yaw: W, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 1.8, dz: 1.6 }, { enemy: "drowned_novice", dx: 1.8, dz: -1.6, from: 2 }, { enemy: "drowned_brother", dx: -0.4, dz: 2.6, from: 4 }] },
-  { id: "parlour_2", room: "parlour", x: 22, z: 59, yaw: W, members: [{ enemy: "drowned_cantor", dx: 1, dz: 0 }, { enemy: "drowned_novice", dx: -1.2, dz: 1.4 }, { enemy: "drowned_brother", dx: -1.4, dz: -1.2, from: 3 }] },
+  { id: "parlour_2", room: "parlour", x: 23.2, z: 58.2, yaw: W, members: [{ enemy: "drowned_cantor", dx: 1, dz: 0 }, { enemy: "drowned_novice", dx: -1.2, dz: 1.4 }, { enemy: "drowned_brother", dx: -1.4, dz: -1.2, from: 3 }] },
   // The cloister: things come out of the water here.
   { id: "walk_south", room: "cloister", x: 32, z: 49, yaw: W, roam: 1.5, members: [{ enemy: "cloister_lurker", dx: 0, dz: 0 }, { enemy: "cloister_lurker", dx: 2, dz: 1.4 }, { enemy: "cloister_lurker", dx: 2.2, dz: -1.4, from: 3 }] },
-  { id: "walk_round", room: "cloister", x: 21, z: 40, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 0, from: 3 }], path: [[21, 43], [21, 19], [45, 19]] },
+  { id: "walk_round", room: "cloister", x: 21, z: 40, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 0, from: 3 }], path: [[21, 43], [21, 19], [28, 19]] },
   { id: "walk_east", room: "cloister", x: 51, z: 43, yaw: N3, members: [{ enemy: "drowned_cantor", dx: 0, dz: 1.6 }, { enemy: "drowned_brother", dx: 0, dz: -1.4 }, { enemy: "drowned_novice", dx: 1.6, dz: 0, from: 2 }] },
   // The refectory: supper is still on the table.
   { id: "supper_1", room: "refectory", x: 63, z: 38, yaw: W, members: [{ enemy: "drowned_novice", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 0.4, dz: 2.4 }, { enemy: "drowned_brother", dx: 0, dz: -2.6 }, { enemy: "drowned_novice", dx: 1.8, dz: 1.2, from: 3 }] },
   { id: "supper_2", room: "refectory", x: 69, z: 47, yaw: N3, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 2.2 }, { enemy: "drowned_novice", dx: 1.6, dz: 0.8, from: 2 }] },
   { id: "high_table", room: "refectory", x: 66, z: 20, yaw: S, members: [{ enemy: "crypt_warden", dx: 0, dz: 0, level: 11 }, { enemy: "vigil_flame", dx: -3, dz: -0.6 }, { enemy: "vigil_flame", dx: 3, dz: -0.6, from: 3 }] },
-  { id: "cellar_rats", room: "cellar", x: 92, z: 42, yaw: W, members: [{ enemy: "cloister_lurker", dx: 0, dz: -1.4, level: 12 }, { enemy: "cloister_lurker", dx: 0, dz: 1.4, level: 12 }, { enemy: "cloister_lurker", dx: 1.6, dz: 0, level: 12, from: 3 }], roam: 2 },
+  { id: "cellar_rats", room: "cellar", x: 91, z: 42, yaw: W, members: [{ enemy: "cloister_lurker", dx: 0, dz: -1.4, level: 12 }, { enemy: "cloister_lurker", dx: 0, dz: 1.4, level: 12 }, { enemy: "cloister_lurker", dx: 1.6, dz: 0, level: 12, from: 3 }], roam: 2 },
   // One floor up: warnings that stay on one's clothes, and candles that make everything worse.
   { id: "stair_top", room: "day_stair", x: 50.4, z: -2, yaw: S, members: [{ enemy: "ink_scribe", dx: 0, dz: -1.4 }, { enemy: "drowned_brother", dx: 0, dz: 1.2 }, { enemy: "ink_scribe", dx: 1.8, dz: -0.4, from: 3 }] },
   { id: "copyists", room: "scriptorium", x: 39.6, z: 6.6, yaw: N3, members: [{ enemy: "ink_scribe", dx: -1.6, dz: 0 }, { enemy: "vigil_flame", dx: 1.4, dz: 0.6 }, { enemy: "drowned_novice", dx: 0, dz: -1.8 }, { enemy: "ink_scribe", dx: 0.4, dz: 1.8, from: 3 }] },
@@ -43829,14 +43845,14 @@ var PACKS2 = [
   { id: "rim_south", room: "crossing", x: -8, z: 3.8, yaw: E2, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: -1.8, dz: 0.8, level: 12 }, { enemy: "drowned_novice", dx: -1.8, dz: -0.8, level: 12 }, { enemy: "bell_thrall", dx: -3.4, dz: 0, from: 3 }] },
   { id: "choir_guard", room: "choir", x: 0, z: -34, yaw: S, members: [{ enemy: "crypt_warden", dx: 0, dz: 0 }, { enemy: "vigil_flame", dx: -3.6, dz: -2.4, level: 12 }, { enemy: "vigil_flame", dx: 3.6, dz: -2.4, level: 12, from: 2 }, { enemy: "drowned_cantor", dx: 0, dz: -3.6, level: 12, from: 4 }] },
   { id: "aisle_west", room: "nave", x: -9.4, z: 15.5, yaw: N3, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0.6, dz: 2.4, level: 12 }, { enemy: "bell_thrall", dx: 1.6, dz: 0.4, from: 3 }] },
-  { id: "aisle_east", room: "nave", x: 9.4, z: 18.5, yaw: N3, members: [{ enemy: "drowned_brother", dx: 0, dz: 0, level: 12 }, { enemy: "drowned_novice", dx: -1.4, dz: 1.4, level: 12 }, { enemy: "drowned_novice", dx: 0.4, dz: 2, level: 12 }, { enemy: "drowned_brother", dx: -1.6, dz: -0.6, level: 12, from: 3 }] },
+  { id: "aisle_east", room: "nave", x: 9.4, z: 27.9, yaw: N3, members: [{ enemy: "drowned_brother", dx: 0, dz: 0, level: 12 }, { enemy: "drowned_novice", dx: -1.4, dz: 1.4, level: 12 }, { enemy: "drowned_novice", dx: 0.4, dz: 2, level: 12 }, { enemy: "drowned_brother", dx: -1.6, dz: -0.6, level: 12, from: 3 }] },
   // Under it.
   { id: "ossuary_1", room: "ossuary", x: -36, z: 14, yaw: E2, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_brother", dx: -1.6, dz: 1.6, level: 12 }, { enemy: "drowned_novice", dx: -1.6, dz: -1.4, level: 12, from: 2 }, { enemy: "drowned_cantor", dx: -3, dz: 0, level: 12, from: 3 }] },
   { id: "ossuary_2", room: "ossuary", x: -41, z: 26, yaw: N3, members: [{ enemy: "drowned_cantor", dx: 0, dz: 1.4, level: 12 }, { enemy: "drowned_novice", dx: -1.6, dz: 0, level: 12 }, { enemy: "drowned_novice", dx: 1.6, dz: 0, level: 12 }, { enemy: "bell_thrall", dx: 0, dz: -1.4, from: 3 }] },
   { id: "wheel_guard", room: "ossuary", x: -48.6, z: 20, yaw: E2, members: [{ enemy: "crypt_warden", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 1.2, dz: 2, level: 12, from: 3 }, { enemy: "drowned_novice", dx: 1.2, dz: -2, level: 12, from: 3 }] },
-  { id: "rest_walk", room: "tombs", x: -31, z: -14, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 0, level: 13, from: 3 }], path: [[-30, -9.5], [-30, -24], [-45, -24]] },
-  { id: "rest_west", room: "tombs", x: -45, z: -13, yaw: E2, members: [{ enemy: "drowned_brother", dx: 0, dz: 0, level: 13 }, { enemy: "vigil_flame", dx: -1.8, dz: 1.8, level: 13 }, { enemy: "drowned_cantor", dx: -2, dz: -1.4, level: 13, from: 2 }] },
-  { id: "rest_guard", room: "tombs", x: -38, z: -27, yaw: S, members: [{ enemy: "crypt_warden", dx: -2, dz: 0, level: 13 }, { enemy: "drowned_novice", dx: 1.6, dz: 0, level: 13 }, { enemy: "crypt_warden", dx: 2.4, dz: 0, level: 13, from: 4 }] }
+  { id: "rest_walk", room: "tombs", x: -28.8, z: -14, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 0, level: 13, from: 3 }], path: [[-28.8, -8.6], [-28.8, -21.5]] },
+  { id: "rest_west", room: "tombs", x: -47.2, z: -21.2, yaw: E2, members: [{ enemy: "drowned_brother", dx: 0, dz: 0, level: 13 }, { enemy: "vigil_flame", dx: -1.8, dz: 1.8, level: 13 }, { enemy: "drowned_cantor", dx: -2, dz: -1.4, level: 13, from: 2 }] },
+  { id: "rest_guard", room: "tombs", x: -38, z: -30, yaw: S, members: [{ enemy: "crypt_warden", dx: -2, dz: 0, level: 13 }, { enemy: "drowned_novice", dx: 1.6, dz: 0, level: 13 }, { enemy: "crypt_warden", dx: 2.4, dz: 0, level: 13, from: 4 }] }
 ];
 var FIXTURES = [
   { id: "exit", kind: "exit", name: "The Way Out", x: 0, z: 69, yaw: N3, verb: "Leave the abbey", ms: 0, again: true },
@@ -43912,7 +43928,7 @@ var BOSSES3 = [
     enemy: "precentor",
     room: "nave",
     x: 0,
-    z: 32,
+    z: 40,
     yaw: N3,
     seals: ["rood_middle", "rood_west", "rood_east", "great_door"],
     enrageMs: [46e4, 36e4, 32e4],
@@ -43956,7 +43972,7 @@ var BOSSES3 = [
     phases: [
       { below: 1, every: [{ ms: [19e3, 17e3, 15e3], first: 1e4, do: [{ t: "hazard", runs: [{ hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700 }] }] }] },
       { below: 0.66, enter: [{ t: "say", text: "It held the river. It holds you. Rise." }, { t: "summon", enemy: "bell_thrall", count: [1, 2, 4], at: ["pit_w", "pit_e", "pit_s", "pit_n"] }], every: [{ ms: [34e3, 31e3, 28e3], first: 9e3, do: [{ t: "say", text: "Higher." }, HIGH_WATER] }, { ms: [34e3, 31e3, 28e3], first: 24e3, do: [{ t: "hazard", runs: [{ hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700 }] }] }] },
-      { below: 0.33, enter: [{ t: "say", text: "Forty-one stayed. I counted. I rang, and they stayed!" }, { t: "summon", enemy: "drowned_novice", count: [2, 4, 6], at: ["pit_s", "pit_e", "pit_w", "pit_n"] }], every: [{ ms: [2e4, 18e3, 16e3], first: 7e3, do: [{ t: "hazard", runs: [{ hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700 }, { hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700, delayMs: 1500 }] }] }, { ms: [4e4, 36e3, 32e3], first: 18e3, do: [HIGH_WATER] }] }
+      { below: 0.33, enter: [{ t: "say", text: "Forty-one stayed. I counted. I rang, and they stayed!" }, { t: "summon", enemy: "drowned_novice", count: [1, 4, 6], at: ["pit_s", "pit_e", "pit_w", "pit_n"] }], every: [{ ms: [2e4, 18e3, 16e3], first: 7e3, do: [{ t: "hazard", runs: [{ hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700 }, { hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700, delayMs: 1500 }] }] }, { ms: [4e4, 36e3, 32e3], first: 18e3, do: [HIGH_WATER] }] }
     ]
   }
 ];
@@ -47109,6 +47125,7 @@ tale("seed", 2, "Next Year's Bread", "marta", {
 });
 tale("hens", 1, "What the Fox Left", "pip", {
   weight: 0.7,
+  after: ["lesson"],
   ender: "marta",
   text: "I was meant to watch the hens. Then something came under the door and I watched it.\n\nFour got out alive.",
   calls: "They're in the wheat! I don't go in the wheat any more!",
@@ -47161,7 +47178,7 @@ tale("windfalls", 3, "Windfalls", "dilys", {
   wait: "Up and down the rows. You'll hear them first. One of them's got a favourite.",
   done: "Have his hat, dear. He's not wearing it. There's a tree in the way.",
   cheers: "That's Edwin settled!\n\nIt suits you! It never suited Edwin!",
-  goals: [{ t: "kill", enemies: ["boar"], count: 6, label: "Boars, none of them sober", area: "orchard" }],
+  goals: [{ t: "kill", enemies: ["boar"], count: 4, label: "Boars, none of them sober", area: "orchard" }],
   pay: { gear: { slot: "head", ilvl: 4, rarity: "uncommon" } }
 });
 tale("half", 5, "Once Round: Half Way", "hesk", {
@@ -47396,7 +47413,7 @@ tale("burrowkin", 7, "Candles in the Dark", "dunn", {
   wait: "Down the ramp. You'll smell it. It smells like cooking.",
   done: "Ten fewer lights. I count them every night, one for each of mine.",
   cheers: "I've stopped looking for whoever that belonged to.",
-  goals: [{ t: "kill", enemies: ["burrowkin", "fusetosser"], count: 10, label: "Burrowkin slain", area: "candlepit" }],
+  goals: [{ t: "kill", enemies: ["burrowkin", "fusetosser"], count: 8, label: "Burrowkin slain", area: "candlepit" }],
   pay: { gear: { slot: "feet", ilvl: 7, rarity: "uncommon" } }
 });
 tale("powder", 7, "A Short Fuse", "dunn", {

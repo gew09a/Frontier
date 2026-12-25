@@ -9806,9 +9806,10 @@ function slip(s, edge) {
 }
 function sureFooted(world2, x, z2) {
   if (world2.climb === void 0) return true;
-  const g2 = slopeAt(world2, x, z2);
-  return Math.hypot(g2.x, g2.z) <= world2.climb * 1.1;
+  const g2 = slopeAt(world2, x, z2), steep3 = Math.hypot(g2.x, g2.z), most3 = world2.climb * 1.1;
+  return steep3 <= most3 || Math.abs(world2.height(x, z2) - world2.height(x - g2.x / steep3 * FOOT, z2 - g2.z / steep3 * FOOT)) <= most3 * FOOT;
 }
+var FOOT = 0.35;
 var headingOf = (cmd3) => Math.abs(cmd3.mx) + Math.abs(cmd3.mz) > 0.01 ? Math.atan2(cmd3.mx, cmd3.mz) : cmd3.yaw;
 function startDash(s, dx, dz, distance2, seconds, hop = 0) {
   if (s.mode === FLYING) return;
@@ -10812,7 +10813,7 @@ function groveAt(biome2, x, z2, fold2) {
 }
 var FOLD_M = 32;
 var FOLD_DEEP = 5;
-var foldOf = (here5, a, b2, c2, d) => Math.max(0, Math.min(1, 0.5 + ((a + b2 + c2 + d) / 4 - here5) / FOLD_DEEP));
+var foldOf = (here6, a, b2, c2, d) => Math.max(0, Math.min(1, 0.5 + ((a + b2 + c2 + d) / 4 - here6) / FOLD_DEEP));
 function foldsRound(land3, cx, cz) {
   const margin = REACH2 * ROUNDS, i0 = Math.floor((cx * CELL_M - margin) / FOLD_M) - 1, j0 = Math.floor((cz * CELL_M - margin) / FOLD_M) - 1, n2 = Math.ceil((CELL_M + 2 * margin) / FOLD_M) + 4;
   let h = null;
@@ -10879,9 +10880,9 @@ function growCell(land3, cx, cz, clear5) {
       q.state = next3[j7];
     });
   }
-  const out6 = [], here5 = (x, z2) => Math.floor(x / CELL_M) === cx && Math.floor(z2 / CELL_M) === cz;
-  for (const q of all6) if (q.state === 1 && here5(q.x, q.z)) out6.push(prop(q.kind, q.x, q.z, q.s, roll(q.ix, q.iz, 8) * Math.PI * 2, hash(q.ix, q.iz, 9)));
-  for (const q of sets) for (const p of q.parts) if (here5(p.x, p.z) && canStand(land3, p.kind, p.x, p.z, p.s)) out6.push(p);
+  const out6 = [], here6 = (x, z2) => Math.floor(x / CELL_M) === cx && Math.floor(z2 / CELL_M) === cz;
+  for (const q of all6) if (q.state === 1 && here6(q.x, q.z)) out6.push(prop(q.kind, q.x, q.z, q.s, roll(q.ix, q.iz, 8) * Math.PI * 2, hash(q.ix, q.iz, 9)));
+  for (const q of sets) for (const p of q.parts) if (here6(p.x, p.z) && canStand(land3, p.kind, p.x, p.z, p.s)) out6.push(p);
   return out6;
 }
 var GROWTH_SETS = {
@@ -12456,8 +12457,8 @@ function worldScatter() {
     const x = b2.minX + 4 + rng2() * (b2.maxX - b2.minX - 8), z2 = b2.minZ + 4 + rng2() * (b2.maxZ - b2.minZ - 8);
     if (roadDistance(x, z2) < 5.5) continue;
     if (NODE_IDS.some((id4) => hypot(NODES[id4].x - x, NODES[id4].z - z2) < NODES[id4].radius + 7)) continue;
-    const wood = sin(x * 0.052 + 2) + cos(z2 * 0.047 - 1) + sin((x + z2) * 0.031);
-    if (rng2() > 0.25 + wood * 0.35) continue;
+    const wood2 = sin(x * 0.052 + 2) + cos(z2 * 0.047 - 1) + sin((x + z2) * 0.031);
+    if (rng2() > 0.25 + wood2 * 0.35) continue;
     if (out6.some((o) => sq(o.x - x) + sq(o.z - z2) < 12)) continue;
     const ash = ashAt(x, z2), roll4 = rng2();
     const kind3 = ash > 0.6 ? roll4 < 0.5 ? "deadtree" : roll4 < 0.8 ? "obsidian" : "boulder" : ash > 0.25 ? roll4 < 0.45 ? "pine" : roll4 < 0.75 ? "deadtree" : "boulder" : roll4 < 0.5 ? "tree" : roll4 < 0.82 ? "pine" : "boulder";
@@ -13561,7 +13562,7 @@ var person = (id4, name3, title, look4, area2, dx, dz, yaw, extra2, ...lines) =>
   const c2 = area2 === "larkwell" ? TOWN : AREAS[area2];
   list.push({ id: id4, name: name3, title, look: look4, area: area2, x: c2.x + dx, z: c2.z + dz, yaw, ...extra2, lines });
 };
-person("alda", "Reeve Alda Marrin", "Reeve of Larkwell", "folk_reeve", "larkwell", 4.6, 14.2, -2.5, {}, "Forty years I've kept this ledger. I used to write births in it.", "If something howls, digs or wears a red sash, I want to hear about it before I hear it.");
+person("alda", "Reeve Alda Marrin", "Reeve of Larkwell", "folk_reeve", "larkwell", 2.8, 4.8, -0.41, {}, "Forty years I've kept this ledger. I used to write births in it.", "If something howls, digs or wears a red sash, I want to hear about it before I hear it.");
 person("hobb", "Sergeant Hobb", "Town Watch", "folk_sergeant", "larkwell", 3.4, -11.4, 0.3, {}, "The gate opens at dawn and shuts at dusk. If you're outside at dusk, make yourself small.", "The board behind me fills up faster than I can find people to send.");
 person("ysolde", "Dame Ysolde Kerr", "Warrior Trainer", "folk_knight", "larkwell", 34, 5.2, NORTH, { trainer: "warrior" }, "Feet first, then the shield. The sword's for whoever's still standing after that.", "Don't look at the scar, look at my hands. That's how I got the scar.");
 person("quillon", "Magister Quillon", "Mage Trainer", "folk_magister", "larkwell", -17.5, 20.5, 2.5, { trainer: "mage" }, "Don't touch the third shelf. My last apprentice is on the third shelf.", "Any fool can start a fire. I had a colleague who couldn't stop one. This tower used to have a twin.");
@@ -16633,11 +16634,11 @@ function manor(g2, p, o, r) {
   croft(g2, p, 21, p.d - 0.6, 0, r, y, false);
 }
 function overgrown(g2, p, r) {
-  const here5 = (l) => {
+  const here6 = (l) => {
     let n2 = 0;
     for (const s of l) if (Math.abs(s.x - p.x) < 45 && Math.abs(s.z - p.z) < 45 && far(s, p) < 45 && within(p.quad, s.x, s.z)) n2++;
     return n2;
-  }, has4 = here5(g2.structures) + here5(g2.small) + g2.trees.filter((t3) => within(p.quad, t3.x, t3.z)).length;
+  }, has4 = here6(g2.structures) + here6(g2.small) + g2.trees.filter((t3) => within(p.quad, t3.x, t3.z)).length;
   let more2 = Math.ceil(areaOf(p.quad) / 60) - has4;
   for (let i = 0; i < 24 && more2 > 0; i++) {
     const u = 0.08 + r() * 0.84, v = 0.12 + r() * 0.8, q = mix2(mix2(p.quad[0], p.quad[1], u), mix2(p.quad[3], p.quad[2], u), v);
@@ -17386,9 +17387,9 @@ function* townSteps(asked2, given, look4) {
   const theirs = asked2.beside, land3 = theirs?.length ? { ...given, taken: (x, z2) => theirs.some((s) => hypot(s.x - x, s.z - z2) < hypot(asked2.x - x, asked2.z - z2) * s.share) || !!given.taken?.(x, z2) } : given;
   const o = rooted(asked2, land3), luck3 = (what) => mulberry32(hashString(`${o.id}:${what}`)), ways2 = yield* layWays(o, land3, luck3("ways")), { net, market } = ways2, wanted = askedFor(o).filter((q) => q.from <= o.stage).map((q) => q.kind);
   yield;
-  const { plots: all6, missing } = yield* cutPlots(o, ways2, luck3("plots")), g2 = new Ground(land3, (p) => net.edge(p)), here5 = net.streets.filter((s) => s.from <= Math.max(3, o.stage));
-  for (const s of here5) blockStreet(g2, s);
-  if (market) for (const s of here5) for (const at9 of [0, s.line.length]) {
+  const { plots: all6, missing } = yield* cutPlots(o, ways2, luck3("plots")), g2 = new Ground(land3, (p) => net.edge(p)), here6 = net.streets.filter((s) => s.from <= Math.max(3, o.stage));
+  for (const s of here6) blockStreet(g2, s);
+  if (market) for (const s of here6) for (const at9 of [0, s.line.length]) {
     const p = s.line.on(at9);
     if (toRim(market.rim, p) < 3) g2.keep(p.x, p.z, s.half + s.more + 0.4);
   }
@@ -17401,7 +17402,7 @@ function* townSteps(asked2, given, look4) {
     p.use = "orchard";
     green(g2, p, o);
   }
-  const spots2 = o.stage < 3 ? setCamp(g2, o, luck3("camp")) : market ? setMarket(g2, market, o, wanted.filter((k) => ON_MARKET.has(k)), luck3("market"), here5) : bare(o);
+  const spots2 = o.stage < 3 ? setCamp(g2, o, luck3("camp")) : market ? setMarket(g2, market, o, wanted.filter((k) => ON_MARKET.has(k)), luck3("market"), here6) : bare(o);
   yield;
   if (o.stage >= 6) corners(g2, o);
   yield;
@@ -17413,13 +17414,13 @@ function* townSteps(asked2, given, look4) {
   yield;
   if (o.stage >= 3) named(g2, wanted, missing);
   else missing.length = 0;
-  if (o.stage >= 6) arches(g2, here5, o);
+  if (o.stage >= 6) arches(g2, here6, o);
   lamps(g2, o);
   yield;
   const mid3 = market ?? o, boxes = plots.map(boxOfPlot), open6 = market ? hypot(market.hx, market.hz) : 8, gates3 = [];
   let rim = null, r = plots.reduce((m, p) => Math.max(m, ...p.quad.map((q) => far(q, o))), open6 + 4);
   if (o.wall && plots.length > 0) {
-    const wall2 = enclose(o.wall, mid3, boxes, here5.map((s) => ({ points: s.line.points, half: s.half + s.more, inner: s.kind !== "main" })), open6, luck3("wall"));
+    const wall2 = enclose(o.wall, mid3, boxes, here6.map((s) => ({ points: s.line.points, half: s.half + s.more, inner: s.kind !== "main" })), open6, luck3("wall"));
     yield;
     for (const w of wall2.pieces) {
       g2.structures.push(w);
@@ -17428,7 +17429,7 @@ function* townSteps(asked2, given, look4) {
     gates3.push(...wall2.gates);
     rim = wall2.line;
     r = Math.max(r, ...wall2.line.map((p) => far(p, o)));
-  } else for (const s of here5.filter((q) => q.kind === "main")) for (const end2 of [0, 1]) if (s.out[end2]) {
+  } else for (const s of here6.filter((q) => q.kind === "main")) for (const end2 of [0, 1]) if (s.out[end2]) {
     const at9 = lastHouse(plots, s, end2, o), p = s.line.on(at9), d = s.line.dir(at9), k = end2 ? 1 : -1;
     gates3.push({ x: p.x, z: p.z, yaw: atan2(d.ux * k, d.uz * k) });
   }
@@ -17438,11 +17439,11 @@ function* townSteps(asked2, given, look4) {
     g2.put("signpost", p.x, p.z, q.yaw, { large: true, seed: hashString(o.id) % 97 });
   }
   yield;
-  outskirts(g2, o, wanted, rim ?? hullOf2(o, r), here5, missing, luck3("fields"));
+  outskirts(g2, o, wanted, rim ?? hullOf2(o, r), here6, missing, luck3("fields"));
   yield;
-  if (o.stage >= 3) about(g2, wanted, here5, market, rim, o, missing, luck3("about"));
+  if (o.stage >= 3) about(g2, wanted, here6, market, rim, o, missing, luck3("about"));
   yield;
-  if (o.stage >= 3) landing(g2, wanted, here5, market ?? o, missing, luck3("landing"));
+  if (o.stage >= 3) landing(g2, wanted, here6, market ?? o, missing, luck3("landing"));
   const strips2 = yield* furlongs(g2, o, net.streets, plots, rim, luck3("furlongs"));
   for (const [i, k] of wanted.filter((q) => q === "field").entries()) {
     const q = strips2[(i * 5 + 2) % Math.max(1, strips2.length)];
@@ -17453,7 +17454,7 @@ function* townSteps(asked2, given, look4) {
   yield;
   tidy(g2);
   yield;
-  const shown = here5.map((s) => trimmed(s, here5, plots, rim, o));
+  const shown = here6.map((s) => trimmed(s, here6, plots, rim, o));
   return { input: asked2, x: o.x, z: o.z, streets: shown, market: o.stage >= 3 ? market : null, plots, structures: g2.structures, small: g2.small, trees: g2.trees.map((t3) => plant2(look4.culture, look4.region, t3)), paths: g2.paths, patches: g2.patches, strips: strips2, doors: g2.doors, gates: gates3, ...{ wake: spots2.wake, stone: spots2.stone }, chest: chestOf(g2, spots2), r, out: Math.max(r, ...strips2.flatMap((q) => q.points.map((p) => far(p, o)))), missing };
 }
 function tidy(g2) {
@@ -17463,10 +17464,10 @@ function tidy(g2) {
 }
 var STANDS_THERE = /* @__PURE__ */ new Set(["lamp_post", "signpost", "rain_barrel", "sack_heap", "ale_pole", "bollard", "lane_arch", "corner_front", "outer_stair"]);
 var WALLS = /* @__PURE__ */ new Set(["low_wall", "wattle", "hedge", "fence", "palisade", "stone_wall", "ale_pole"]);
-function trimmed(s, here5, plots, rim, o) {
+function trimmed(s, here6, plots, rim, o) {
   if (s.kind !== "main") return s;
   let lo = 0, hi = s.line.length;
-  const mid3 = s.line.near(o).s, met = here5.filter((q) => q !== s).flatMap((q) => [0, q.line.length].map((at9) => s.line.near(q.line.on(at9))).filter((n2) => n2.d < 2.5).map((n2) => n2.s));
+  const mid3 = s.line.near(o).s, met = here6.filter((q) => q !== s).flatMap((q) => [0, q.line.length].map((at9) => s.line.near(q.line.on(at9))).filter((n2) => n2.d < 2.5).map((n2) => n2.s));
   if (s.out[0]) {
     if (rim) {
       for (let d = mid3; d >= 0; d -= 1) {
@@ -17493,9 +17494,9 @@ function trimmed(s, here5, plots, rim, o) {
   return { ...s, skip: lo, line: new Line([a, ...s.line.points.filter((_, i) => s.line.at[i] > lo + 0.5 && s.line.at[i] < hi - 0.5), b2].map(({ x, z: z2 }) => ({ x, z: z2 }))) };
 }
 var hullOf2 = (o, r) => Array.from({ length: 16 }, (_, i) => ({ x: o.x + sin(i / 16 * 6.283) * (r + 3), z: o.z + cos(i / 16 * 6.283) * (r + 3) }));
-function outskirts(g2, o, wanted, rim, here5, missing, r) {
+function outskirts(g2, o, wanted, rim, here6, missing, r) {
   const afoot = (p) => {
-    const q = here5.map((s) => {
+    const q = here6.map((s) => {
       const n3 = s.line.near(p);
       return { ...s.line.on(n3.s), d: n3.d };
     }).sort((a, b2) => a.d - b2.d)[0];
@@ -17583,12 +17584,12 @@ function named(g2, wanted, missing) {
     }
   }
 }
-function arches(g2, here5, o) {
+function arches(g2, here6, o) {
   const r = mulberry32(hashString(`${o.id}:arches`)), steps3 = [...g2.doors.values()], houses2 = g2.structures.filter((s) => s.plot !== void 0).map((s) => ({ s, q: cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }) }));
-  for (const s of here5) if (s.kind !== "main") for (const end2 of [0, 1]) {
+  for (const s of here6) if (s.kind !== "main") for (const end2 of [0, 1]) {
     const roll4 = r();
     if (s.out[end2] || s.line.length < 14) continue;
-    const tip = s.line.on(end2 ? s.line.length : 0), met = here5.find((q) => q !== s && q.line.near(tip).d < 0.6);
+    const tip = s.line.on(end2 ? s.line.length : 0), met = here6.find((q) => q !== s && q.line.near(tip).d < 0.6);
     if (!met || roll4 > (met.kind === "main" ? 0.94 : 0.55)) continue;
     for (let d = met.half + met.more + 1.9; d < Math.min(met.half + 17, s.line.length * 0.6); d += 0.8) {
       const at9 = end2 ? s.line.length - d : d, c2 = s.line.on(at9), w = s.line.dir(at9, 3), half = Math.max(halfAt(s, at9 - 1.4), halfAt(s, at9 + 1.4)), yaw = atan2(w.ux, w.uz), by5 = (k) => houses2.some((h) => [-0.9, 0.9].every((v) => within(h.q, c2.x + w.uz * k * (half + 1.3) + w.ux * v, c2.z - w.ux * k * (half + 1.3) + w.uz * v)));
@@ -17639,7 +17640,7 @@ function lamps(g2, o) {
     }
   }
 }
-function about(g2, wanted, here5, market, rim, o, missing, r) {
+function about(g2, wanted, here6, market, rim, o, missing, r) {
   const rest2 = wanted.filter((k) => !isPlaced(k) && !HOMES2.has(k) && !ELSEWHERE.has(k) && !ON_MARKET.has(k) && !OUT.has(k) && !AT_WATER.has(k) && k !== "field");
   if (rest2.length === 0) return;
   const mid3 = market ?? o, spots2 = [], look4 = (p) => atan2(mid3.x - p.x, mid3.z - p.z);
@@ -17650,7 +17651,7 @@ function about(g2, wanted, here5, market, rim, o, missing, r) {
       spots2.push({ p, yaw: look4(p), d: far(p, mid3) * 0.4 + r() * 6 });
     }
   }
-  for (const s of here5) for (let at9 = 3; at9 < s.line.length - 2; at9 += 3.1) for (const side2 of [1, -1]) {
+  for (const s of here6) for (let at9 = 3; at9 < s.line.length - 2; at9 += 3.1) for (const side2 of [1, -1]) {
     const a = s.line.on(at9), d = s.line.dir(at9, 4), out6 = halfAt(s, at9) + 1.5, p = { x: a.x + d.uz * side2 * out6, z: a.z - d.ux * side2 * out6 };
     spots2.push({ p, yaw: atan2(-d.uz * side2, d.ux * side2), d: far(p, mid3) + r() * 14 });
   }
@@ -17677,11 +17678,11 @@ function about(g2, wanted, here5, market, rim, o, missing, r) {
     g2.keep(step6(q).x, step6(q).z, 0.7);
   }
 }
-function landing(g2, wanted, here5, mid3, missing, r) {
+function landing(g2, wanted, here6, mid3, missing, r) {
   const want = wanted.filter((k) => AT_WATER.has(k));
   if (want.length === 0) return;
   const { land: land3 } = g2, banks = [];
-  for (const s of here5) for (let at9 = 2; at9 < s.line.length; at9 += 2.5) for (const side2 of [1, -1]) {
+  for (const s of here6) for (let at9 = 2; at9 < s.line.length; at9 += 2.5) for (const side2 of [1, -1]) {
     const a = s.line.on(at9), d = s.line.dir(at9, 5), ux = d.uz * side2, uz = -d.ux * side2;
     if (land3.wet(a.x, a.z)) continue;
     for (let w = 3; w < 26; w += 1) {
@@ -17819,8 +17820,9 @@ var TRADES = {
 var t2 = (dx, dz, yaw, doing, early, day, late) => ({ x: TOWN.x + dx, z: TOWN.z + dz, yaw, doing, early, day, late });
 var ERRANDS = [
   // In twos and threes round the fountain and under the lime tree: that is where one sees everybody.
-  t2(3.4, 3.2, -2.3, "talk", 2, 6, 5),
-  t2(1.9, 4.4, 2, "talk", 2, 6, 5),
+  // Not where the reeve stands with her ledger.
+  t2(6.6, 1, 2.2, "talk", 2, 6, 5),
+  t2(7.9, 0, -0.9, "talk", 2, 6, 5),
   t2(-3.6, 2.6, 1.2, "talk", 2, 6, 5),
   t2(-4.8, 1.2, 0.6, "talk", 2, 5, 4),
   t2(3.2, -3.6, -0.7, "talk", 2, 5, 4),
@@ -17863,7 +17865,8 @@ var ERRANDS = [
 var TOWNSPEOPLE = ["folk_priestess", "folk_peddler", "villager", "folk_farmer", "folk_farmwife", "folk_monk", "folk_farmwife", "villager", "folk_carter", "folk_grocer", "folk_farmer", "villager", "folk_fisher", "folk_farmwife", "folk_miner", "villager", "folk_trapper", "folk_farmwife", "villager", "folk_grocer", "folk_farmer", "folk_miner", "folk_peddler", "folk_farmwife"];
 var CHILDREN = 3;
 var WATCH_ROUNDS = [
-  [[3, -38], [0, -14], [-13, -3], [-36, 0.5], [-14, 4], [0, 14], [12, 5], [36, 0.6], [13, -3], [3, -14]].map(([x, z2]) => [TOWN.x + x, TOWN.z + z2]),
+  // Past the notice board on the side of the fountain: Hobb stands on the other, and whoever talks to him.
+  [[3, -38], [-2, -14], [-13, -3], [-36, 0.5], [-14, 4], [0, 16.5], [12, 5], [36, 0.6], [12, -4], [0, -7.5], [-1, -16]].map(([x, z2]) => [TOWN.x + x, TOWN.z + z2]),
   // Two of them see to the beacon: somebody has to be sitting there on the night it is needed.
   [[AREAS.northwatch.x + 8, AREAS.northwatch.z + 4], [36, -90], [38.5, -89], [36, -90], [AREAS.northwatch.x + 10, AREAS.northwatch.z + 1]],
   [[AREAS.northwatch.x + 2, AREAS.northwatch.z + 14], [AREAS.northwatch.x + 10, AREAS.northwatch.z + 2], [AREAS.northwatch.x - 2, AREAS.northwatch.z - 12], [AREAS.northwatch.x - 10, AREAS.northwatch.z + 3]]
@@ -18636,9 +18639,9 @@ var BUSH = 1.66;
 var TOLD = 0.2;
 var TOUCH2 = 0.05;
 var BOARDS = /table|market|well$|fountain|bench|cart|crates|barrels|boat|campfire|step|tent|cover|dock/;
-function lookRound(here5, mine, trees) {
+function lookRound(here6, mine, trees) {
   const near22 = new Grid(12), kept5 = [], file2 = (s) => near22.round(s, s, Math.max(...spanOf(s.kind).map(Math.abs)) * 1.5 + 1), foot2 = (s) => boxOf2(s);
-  for (const s of here5) file2(s);
+  for (const s of here6) file2(s);
   const fits5 = (s) => {
     const about5 = near22.at(s.x, s.z).filter((o) => o !== s);
     if (s.kind === "garden_bush") {
@@ -18668,7 +18671,7 @@ function lookRound(here5, mine, trees) {
     }
   }
   for (let again = true; again; ) {
-    const alone = new Set(lonePieces([...here5, ...kept5])), n2 = kept5.length;
+    const alone = new Set(lonePieces([...here6, ...kept5])), n2 = kept5.length;
     for (let i = kept5.length - 1; i >= 0; i--) if (alone.has(kept5[i])) kept5.splice(i, 1);
     again = kept5.length < n2;
   }
@@ -18682,14 +18685,14 @@ function lookRound(here5, mine, trees) {
 }
 function dress(p) {
   const input2 = { id: `vale:${p.id}`, x: p.x, z: p.z, yaw: 0, stage: p.stage, most: p.stage, style: { front: "low_wall", side: "wattle" }, wanted: [], wall: null };
-  const edge = wayTo(p), g2 = new Ground(LAND2, edge), all6 = claims(p), quads = all6.map(quadOf), here5 = VALE_STRUCTURES.filter((s) => far(s, p) < p.r + 40), gone3 = here5.filter((s) => YIELDS.has(s.kind) && quads.some((q, i) => all6[i].home && toRim(q, s) < 0.8));
-  for (const s of here5) if (!gone3.includes(s)) g2.block({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) });
+  const edge = wayTo(p), g2 = new Ground(LAND2, edge), all6 = claims(p), quads = all6.map(quadOf), here6 = VALE_STRUCTURES.filter((s) => far(s, p) < p.r + 40), gone3 = here6.filter((s) => YIELDS.has(s.kind) && quads.some((q, i) => all6[i].home && toRim(q, s) < 0.8));
+  for (const s of here6) if (!gone3.includes(s)) g2.block({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) });
   for (const t3 of VALE_PLANTED) if (far(t3, p) < p.r + 40) {
     const h = isSoft(t3.kind) ? 1.5 : 0.6;
     g2.block({ x: t3.x, z: t3.z, yaw: 0, hx: h, hz: h });
   }
   for (const k of [...keptSpots(), ...GRAVES]) if (far(k, p) < p.r + 40) g2.keep(k.x, k.z, k.r);
-  const { open: open6 } = doorsOf(here5.filter((s) => hasDoor(s.kind)), VALE_KEEPERS), plots = [], stood = all6.map((c2, i) => {
+  const { open: open6 } = doorsOf(here6.filter((s) => hasDoor(s.kind)), VALE_KEEPERS), plots = [], stood = all6.map((c2, i) => {
     const q = quads[i], m = mix2(q[0], q[1], 0.5), plot3 = { id: i, quad: q, address: "lane", x: m.x, z: m.z, yaw: c2.yaw, w: c2.left + c2.right, d: c2.front + c2.back, from: 3, seed: hashString(`${p.id} ${c2.s.kind} ${Math.round(c2.s.x)} ${Math.round(c2.s.z)}`), use: c2.home ? "house" : "yard", kind: null, street: 0 };
     plots.push(plot3);
     const [u, out6] = seenFrom(plot3, c2.s), door = from(c2.s, doorAt(c2.s.kind, c2.s.seed, c2.s.s), c2.hz + 1.05), [du, dout] = seenFrom(plot3, door);
@@ -18707,7 +18710,7 @@ function dress(p) {
       g2.keep(o.x, o.z, half + 0.25);
     }
   };
-  const clearWay = (a, b2) => !here5.some((s) => FOOTPRINTS[s.kind].k !== "none" && !gone3.includes(s) && Array.from({ length: 12 }, (_, i) => mix2(a, b2, (i + 1) / 13)).some((q) => Math.abs(q.x - s.x) < 14 && Math.abs(q.z - s.z) < 14 && toRim(boxOf2(s), q) < 0.4));
+  const clearWay = (a, b2) => !here6.some((s) => FOOTPRINTS[s.kind].k !== "none" && !gone3.includes(s) && Array.from({ length: 12 }, (_, i) => mix2(a, b2, (i + 1) / 13)).some((q) => Math.abs(q.x - s.x) < 14 && Math.abs(q.z - s.z) < 14 && toRim(boxOf2(s), q) < 0.4));
   for (const { c: c2, h } of stood) {
     const to = lanes.map((l) => {
       const n3 = l.near(h.door), q = l.on(n3.s);
@@ -18748,7 +18751,7 @@ function dress(p) {
     };
     strew({ barn: ["haystack", "cart", "sack_heap", "dung_heap", "trough"], stables: ["dung_heap", "trough", "haystack", "horse_line"], windmill: ["sack_heap", "hand_cart", "sack_heap"], harbour_house: ["net_rack", "barrels", "crates", "rain_barrel"], warehouse: ["crates", "barrels", "sack_heap", "hand_cart"] }[c2.s.kind] ?? ["sack_heap", "barrels", "rain_barrel", "hand_cart"], 3);
   }
-  const walls = [...stood.map(({ c: c2, plot: plot3 }) => ({ ...c2, seed: plot3.seed })), ...here5.filter((s) => s.kind === "gable_house").map((s) => ({ s, home: true, yaw: s.yaw, ...halvesOf(s.kind, s.s), seed: hashString(`${Math.round(s.x)} ${Math.round(s.z)}`) }))];
+  const walls = [...stood.map(({ c: c2, plot: plot3 }) => ({ ...c2, seed: plot3.seed })), ...here6.filter((s) => s.kind === "gable_house").map((s) => ({ s, home: true, yaw: s.yaw, ...halvesOf(s.kind, s.s), seed: hashString(`${Math.round(s.x)} ${Math.round(s.z)}`) }))];
   const past = (wall2, u, h) => g2.free({ ...from(wall2, u, h.hz * 2 + 0.75), yaw: wall2.yaw, hx: h.hx + 0.3, hz: 0.6 }, 0, true);
   for (const c2 of walls) {
     const q = mulberry32(c2.seed + 31), things3 = c2.home ? ["log_pile", "rain_barrel", "garden_bush", "planter_box", "bench"] : ["crates", "log_pile", "barrels", "rain_barrel", "garden_bush", "sack_heap"];
@@ -18808,7 +18811,7 @@ function dress(p) {
     corn.push(...out6.structures, ...out6.small);
   }
   const none5 = { x: p.x, z: p.z, yaw: 0 }, seen2 = lookRound(VALE_STRUCTURES.filter((s) => far(s, p) < p.r + 90 && !gone3.includes(s)), [...g2.structures, ...g2.small, ...corn], g2.trees.map((t3) => plant2("vale", null, t3)));
-  return { gone: gone3, town: { input: input2, x: p.x, z: p.z, streets: streets2, market, plots, structures: here5.filter((q) => p.stage >= 5 && (q.kind === "fountain" || q.kind === "well") && far(q, p) < SQUARE), small: seen2.small, trees: seen2.trees.filter((t3) => !steep(t3)), paths: [...trodden, ...g2.paths].filter((q) => !q.points.some(steep)), patches: g2.patches.filter((q) => !cornersOf(q).some(steep)), strips: strips2, doors: doors3, gates: [], wake: none5, stone: none5, chest: null, r: p.r, out: p.r, missing: [] } };
+  return { gone: gone3, town: { input: input2, x: p.x, z: p.z, streets: streets2, market, plots, structures: here6.filter((q) => p.stage >= 5 && (q.kind === "fountain" || q.kind === "well") && far(q, p) < SQUARE), small: seen2.small, trees: seen2.trees.filter((t3) => !steep(t3)), paths: [...trodden, ...g2.paths].filter((q) => !q.points.some(steep)), patches: g2.patches.filter((q) => !cornersOf(q).some(steep)), strips: strips2, doors: doors3, gates: [], wake: none5, stone: none5, chest: null, r: p.r, out: p.r, missing: [] } };
 }
 var made = null;
 var valeVillages = () => made ??= PLACES.map(dress);
@@ -18875,8 +18878,8 @@ function plotAt(x, z2) {
 }
 function farmAt(x, z2) {
   if (Math.abs(x - AREAS.goldmeadow.x) > 130 || Math.abs(z2 - AREAS.goldmeadow.z) > 130) return 0;
-  const p = plotAt(x, z2), dug = areaReach("goldmeadow", p.x, p.z) < 1 ? 1 : 0, here5 = 1 - smooth5(0.72, 0.98, areaReach("goldmeadow", x, z2));
-  return Math.max(here5, dug * smooth5(0, 1.4, p.edge));
+  const p = plotAt(x, z2), dug = areaReach("goldmeadow", p.x, p.z) < 1 ? 1 : 0, here6 = 1 - smooth5(0.72, 0.98, areaReach("goldmeadow", x, z2));
+  return Math.max(here6, dug * smooth5(0, 1.4, p.edge));
 }
 var TREELINE = [14.5, 21];
 function lark(x, z2, wobble) {
@@ -18896,7 +18899,7 @@ function valeGround(x, z2) {
   const free3 = (1 - web) * (1 - grave) * (1 - blight) * (1 - stone2) * (1 - smooth5(0.55, 0.95, farm));
   const rim = 1 - smooth5(18, 58, edge + wobble), deep2 = Math.max(rim, south);
   const sunny = Math.max(within8("hives", 14), within8("orchard", 5)), bare2 = within8("highfold", 16);
-  const wood = Math.max(deep2, 1 - smooth5(0.66, 0.84, d)) * smooth5(4, 15, town2 + wobble * 0.5) * (1 - 0.92 * sunny), moor = Math.max(smooth5(0.4, 0.6, d) * (1 - rim), 0.9 * bare2);
+  const wood2 = Math.max(deep2, 1 - smooth5(0.66, 0.84, d)) * smooth5(4, 15, town2 + wobble * 0.5) * (1 - 0.92 * sunny), moor = Math.max(smooth5(0.4, 0.6, d) * (1 - rim), 0.9 * bare2);
   return {
     town: 1 - smooth5(-5, 1, town2),
     road: Math.max(1 - smooth5(-0.6, 1.4, way2), troddenAt(x, z2)),
@@ -18905,7 +18908,7 @@ function valeGround(x, z2) {
     stone: stone2,
     grave,
     blight,
-    forest: free3 * (1 - high) * wood,
+    forest: free3 * (1 - high) * wood2,
     pine: free3 * high * (1 - moor),
     heath: free3 * high * moor,
     shore: Math.max(1 - smooth5(1.02, 1.32, lakeAt(x, z2)), lark(x, z2, wobble))
@@ -19963,7 +19966,8 @@ var ABBEY_ENEMIES = {
     speed: 3.8,
     radius: 0.75,
     scale: 1.5,
-    aggroRadius: 7.5,
+    /* He does not look up from his page until somebody stands at the desk: whoever is still busy with his scribes has them to himself. */
+    aggroRadius: 5,
     assistRadius: 0,
     preferredRange: 9,
     auto: { range: 3.4, intervalMs: 2100, base: 4, coeff: 0.5, school: "arcane", impactDelayMs: 300 },
@@ -29164,9 +29168,9 @@ var ENEMIES4 = {
   thin_shade: { name: "Thin Shade", kind: "caster", level: 19, body: "shade", scale: 0.95, abilities: ["e_shadow_bolt", "e_dread"], school: "shadow", hide: "bare", carries: "dusk" },
   dusk_stalker: { name: "Dusk Stalker", kind: "swift", level: 19, body: "gloam_stalker", scale: 0.9, abilities: ["e_pounce", "e_rend"], school: "shadow", carries: "dusk" },
   // ── Those with a name ──
-  old_stagger: { name: "Old Stagger", title: "Across the Road Again", kind: "brute", rank: "champion", level: 15, body: "treant", scale: 1.15, tint: ["#8d8a7c", 0.45], abilities: ["e_ground_slam", "e_sweep_round", "e_hurl_rock", "elderwood:call_brushwood"], hide: "stone", carries: "chief" },
-  tobit_crane: { name: "Tobit Crane", title: "Dresser of Stumps", kind: "fighter", rank: "champion", level: 16, body: "rusk", scale: 1.15, tint: [FERN, 0.45], abilities: ["e_sweeping_blade", "e_heavy_blow", "e_dirty_cut", "elderwood:call_sawyers"], hide: "leather", carries: "chief" },
-  rafe_coyle: { name: "Rafe Coyle", title: "Who Takes It All Round", kind: "fighter", rank: "champion", level: 16, body: "rusk", scale: 1.2, tint: [BARK, 0.5], abilities: ["e_sabre_rush", "e_sweeping_blade", "e_net", "elderwood:call_strippers"], hide: "leather", carries: "chief" },
+  old_stagger: { name: "Old Stagger", title: "Across the Road Again", kind: "brute", rank: "champion", level: 15, body: "treant", scale: 1.15, tint: ["#8d8a7c", 0.45], abilities: ["e_ground_slam", "e_sweep_round", "e_hurl_rock"], hide: "stone", carries: "chief" },
+  tobit_crane: { name: "Tobit Crane", title: "Dresser of Stumps", kind: "fighter", rank: "champion", level: 16, body: "rusk", scale: 1.15, tint: [FERN, 0.45], abilities: ["e_sweeping_blade", "e_heavy_blow", "e_dirty_cut"], hide: "leather", carries: "chief" },
+  rafe_coyle: { name: "Rafe Coyle", title: "Who Takes It All Round", kind: "fighter", rank: "champion", level: 16, body: "rusk", scale: 1.2, tint: [BARK, 0.5], abilities: ["e_sabre_rush", "e_sweeping_blade", "e_net"], hide: "leather", carries: "chief" },
   factor_prewett: { name: "Factor Prewett", title: "Yours Faithfully", kind: "caster", rank: "champion", level: 18, body: "cultist", scale: 1.25, tint: [COAT, 0.6], abilities: ["e_firebolt", "e_cinderfall", "e_fire_breath", "elderwood:call_staff"], school: "fire", hide: "mail", carries: "chief" },
   sister_bodkin: { name: "Sister Bodkin", title: "Who Has Run Out of Wounds", kind: "swift", rank: "champion", level: 18, body: "silkmother", scale: 0.85, tint: ["#b9a7a0", 0.45], abilities: ["e_pounce", "e_venom_spray", "e_web_shot", "elderwood:call_orderlies"], school: "nature", carries: "chief" },
   bailiff: { name: "The Bailiff", title: "With Reluctance", kind: "fighter", rank: "champion", level: 18, body: "osier", scale: 1.7, tint: [BARK, 0.45], abilities: ["e_thunderclap", "e_hook", "e_kings_ring", "elderwood:call_witnesses"], hide: "stone", carries: "chief" },
@@ -29201,9 +29205,7 @@ var call4 = (name3, enemy3, count2, belowHp = 0.55) => ({
   ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true }
 });
 var ABILITIES4 = {
-  call_brushwood: call4("Get Up", "windfall", 1),
-  call_sawyers: call4("Lads!", "bark_stripper", 1),
-  call_strippers: call4("All Round Him", "bark_stripper", 2),
+  // Those of the first strand call nobody: they are asked for at fifteen and sixteen, and one mostly comes alone.
   call_staff: call4("Kindly Attend", "tapper", 1),
   call_orderlies: call4("Orderlies", "bobbin", 4),
   call_witnesses: call4("Before Witnesses", "small_change", 4),
@@ -29378,7 +29380,7 @@ var AREAS5 = {
     at: by("waystone#4", "nw", 90),
     r: 195,
     every: 38,
-    packs: [{ who: ["fern_wolf", "fern_wolf"], share: 3 }, { who: ["mast_boar"], share: 3, levels: [14, 14] }, { who: ["windfall"], share: 3 }],
+    packs: [{ who: ["fern_wolf"], share: 3 }, { who: ["mast_boar"], share: 3, levels: [14, 14] }, { who: ["windfall"], share: 3 }],
     grounds: ["windfall*5", "wood_yard*2", "den", "burnt_hamlet", "charcoal"]
   },
   moss_gate: {
@@ -29388,7 +29390,7 @@ var AREAS5 = {
     at: by("ruin#3"),
     r: 165,
     every: 40,
-    packs: [{ who: ["bark_stripper"], share: 2 }, { who: ["fern_wolf", "fern_wolf"], share: 2 }, { who: ["windfall"], share: 2 }, { who: ["moss_bear"], share: 2 }],
+    packs: [{ who: ["bark_stripper"], share: 2 }, { who: ["fern_wolf"], share: 2 }, { who: ["windfall"], share: 2 }, { who: ["moss_bear"], share: 2 }],
     grounds: ["grove*2", "chapel_ruin", "robbers", "windfall*2", "wood_yard"]
   },
   burning_ground: {
@@ -29398,7 +29400,7 @@ var AREAS5 = {
     at: by("five_nights", "sw", 300, { want: "flat", within: 60 }),
     r: 185,
     every: 38,
-    packs: [{ who: ["deathwatch", "deathwatch"], share: 3 }, { who: ["deathwatch"], share: 2 }, { who: ["mast_boar"], share: 2 }, { who: ["bark_stripper"], share: 1, levels: [15, 15] }],
+    packs: [{ who: ["deathwatch"], share: 5 }, { who: ["mast_boar"], share: 2 }, { who: ["bark_stripper"], share: 1, levels: [15, 15] }],
     grounds: ["charcoal*6", "wood_yard*2", "hamlet", "windfall"]
   },
   ringed_acre: {
@@ -29408,7 +29410,7 @@ var AREAS5 = {
     at: by("landmark#4"),
     r: 190,
     every: 38,
-    packs: [{ who: ["bark_stripper", "bark_stripper"], share: 3 }, { who: ["bark_stripper", "ringer"], share: 3 }, { who: ["deathwatch", "deathwatch"], share: 2, levels: [15, 15] }, { who: ["windfall"], share: 1 }],
+    packs: [{ who: ["bark_stripper"], share: 4 }, { who: ["ringer"], share: 2 }, { who: ["deathwatch"], share: 2, levels: [15, 15] }, { who: ["windfall"], share: 1 }],
     grounds: ["wood_yard*3", "robbers*2", "windfall*2", "charcoal", "burnt_farm"]
   },
   deep_fern: {
@@ -29418,7 +29420,7 @@ var AREAS5 = {
     at: by("camp#2"),
     r: 200,
     every: 39,
-    packs: [{ who: ["rain_toad"], share: 3 }, { who: ["moss_bear"], share: 3 }, { who: ["crowned_stag"], share: 2, levels: [16, 16] }, { who: ["fern_wolf", "fern_wolf", "fern_wolf"], share: 1 }],
+    packs: [{ who: ["rain_toad"], share: 3 }, { who: ["moss_bear"], share: 3 }, { who: ["crowned_stag"], share: 2, levels: [16, 16] }, { who: ["fern_wolf"], share: 1 }],
     grounds: ["den*3", "windfall*2", "grove*2", "stone_row", "cairns"]
   },
   greenfall: {
@@ -29428,7 +29430,7 @@ var AREAS5 = {
     at: by("founding#3", "w", 190, { want: "flat", within: 60 }),
     r: 185,
     every: 39,
-    packs: [{ who: ["lamp_moth"], share: 4 }, { who: ["lamp_moth", "lamp_moth"], share: 2 }, { who: ["crowned_stag"], share: 2 }, { who: ["small_change", "small_change", "small_change"], share: 1 }],
+    packs: [{ who: ["lamp_moth"], share: 6 }, { who: ["crowned_stag"], share: 2 }, { who: ["small_change", "small_change", "small_change"], share: 1 }],
     grounds: ["grove*4", "windfall*2", "chapel_ruin", "hamlet"]
   },
   spill: {
@@ -29438,7 +29440,7 @@ var AREAS5 = {
     at: by("harbour#1", "ne", 90, { want: "flat", within: 60 }),
     r: 170,
     every: 37,
-    packs: [{ who: ["tapper"], share: 3 }, { who: ["tapper", "company_shot"], share: 3 }, { who: ["cooper"], share: 2, levels: [17, 17] }, { who: ["rain_toad"], share: 1 }],
+    packs: [{ who: ["tapper"], share: 4 }, { who: ["company_shot"], share: 2 }, { who: ["cooper"], share: 2, levels: [17, 17] }, { who: ["rain_toad"], share: 1 }],
     grounds: ["boats*2", "wreck_line", "robbers", "wood_yard*2", "burnt_hamlet"]
   },
   named_wood: {
@@ -29448,7 +29450,7 @@ var AREAS5 = {
     at: by("landmark#1", { want: "flat", within: 60 }),
     r: 200,
     every: 40,
-    packs: [{ who: ["tapper", "tapper"], share: 3 }, { who: ["small_change", "small_change", "small_change", "small_change"], share: 2 }, { who: ["crowned_stag"], share: 2 }, { who: ["rain_toad"], share: 1 }],
+    packs: [{ who: ["tapper"], share: 3 }, { who: ["small_change", "small_change", "small_change"], share: 2 }, { who: ["crowned_stag"], share: 2 }, { who: ["rain_toad"], share: 1 }],
     grounds: ["posts*3", "grove*2", "burial", "windfall*2", "hamlet"]
   },
   rent_table: {
@@ -29458,7 +29460,7 @@ var AREAS5 = {
     at: by("gate#1"),
     r: 150,
     every: 37,
-    packs: [{ who: ["landlord"], share: 3 }, { who: ["landlord", "small_change", "small_change"], share: 3 }, { who: ["distrainer"], share: 2, levels: [17, 17] }],
+    packs: [{ who: ["landlord"], share: 5 }, { who: ["small_change", "small_change", "small_change"], share: 1 }, { who: ["distrainer"], share: 2, levels: [17, 17] }],
     grounds: ["grove", "stone_row", "den", "hamlet", "windfall"]
   },
   ivy_court: {
@@ -29565,13 +29567,13 @@ var AREAS5 = {
 var ENTRY4 = [{ from: "hollowdown", to: "thornglade" }];
 var WILD4 = {
   packs: [
-    { who: ["fern_wolf", "fern_wolf"], share: 3, levels: [14, 16] },
+    { who: ["fern_wolf"], share: 3, levels: [14, 16] },
     { who: ["mast_boar"], share: 3, levels: [14, 16] },
     { who: ["moss_bear"], share: 2 },
     { who: ["crowned_stag"], share: 2, want: "open" },
     { who: ["crowned_stag"], share: 1 },
     { who: ["rain_toad"], share: 2, want: "shore" },
-    { who: ["deathwatch", "deathwatch"], share: 1 },
+    { who: ["deathwatch"], share: 1 },
     { who: ["small_change", "small_change", "small_change"], share: 1 }
   ],
   every: 58,
@@ -29579,16 +29581,16 @@ var WILD4 = {
   grounds: ["wood_yard*5", "windfall*6", "hamlet*2", "burnt_hamlet*3", "charcoal*3", "grove*4", "den*3", "robbers*2", "battle*2", "burnt_farm*2", "chapel_ruin", "toll*2"]
 };
 var CAMPS4 = [
-  { area: "windfalls", look: [["log_pile", 0, 0], ["log_pile", 2.6, 1.8, 0.8], ["log_pile", -2.2, 2.4, 2.2], ["cart", 4.8, -2.6, 0.4]], n: 4, who: ["windfall", "mast_boar"], things: { fallen_bough: 1 }, at: by("windfalls", { want: "road" }) },
+  { area: "windfalls", look: [["log_pile", 0, 0], ["log_pile", 2.6, 1.8, 0.8], ["log_pile", -2.2, 2.4, 2.2], ["cart", 4.8, -2.6, 0.4]], n: 4, who: ["windfall"], things: { fallen_bough: 1 }, at: by("windfalls", { want: "road" }) },
   { area: "moss_gate", look: [["castle_gate", 0, 0], ["ruin_wall", 9.5, 0.4], ["rubble", -7.6, 1.2]], n: 1, at: by("ruin#3", { want: "flat" }) },
   { area: "moss_gate", look: "bandits", n: 2, who: ["bark_stripper", "ringer"] },
-  { area: "burning_ground", look: [["log_pile", -3, 0], ["log_pile", 3, 0.6, 1.2], ["candle_cluster", 0, 0], ["cart", 0.6, 4.4, 1.4]], n: 5, who: ["deathwatch", "deathwatch"], things: { cord_wood: 2 }, apart: 60 },
-  { area: "ringed_acre", look: "bandits", n: 4, who: ["bark_stripper", "bark_stripper", "ringer"], things: { ringed_tree: 1 } },
+  { area: "burning_ground", look: [["log_pile", -3, 0], ["log_pile", 3, 0.6, 1.2], ["candle_cluster", 0, 0], ["cart", 0.6, 4.4, 1.4]], n: 5, who: ["deathwatch"], things: { cord_wood: 2 }, apart: 60 },
+  { area: "ringed_acre", look: "bandits", n: 4, who: ["ringer"], things: { ringed_tree: 1 } },
   { area: "ringed_acre", look: [["pelt_rack", 0, 0], ["pelt_rack", 2.8, 1.4, 0.5], ["log_pile", -2.4, 1.8]], n: 3, who: ["bark_stripper"], things: { ringed_tree: 1 } },
   { area: "deep_fern", look: "nest", n: 3, who: ["moss_bear"] },
   { area: "deep_fern", look: "stones", n: 1 },
   { area: "greenfall", look: "shrine", n: 1 },
-  { area: "greenfall", look: [["crates", 0, 0], ["barrels", 2.2, 1], ["candle_cluster", -1.6, 1.4]], n: 4, who: ["lamp_moth", "lamp_moth"] },
+  { area: "greenfall", look: [["crates", 0, 0], ["barrels", 2.2, 1], ["candle_cluster", -1.6, 1.4]], n: 4, who: ["lamp_moth"] },
   { area: "spill", look: [["barrels", 0, 0], ["barrels", 2, 0.6], ["barrels", 0.8, 2.2], ["crates", -2.4, 1.2], ["cart", -4.6, -1.8, 0.9]], n: 6, who: ["tapper", "cooper"], levels: [17, 17], things: { oil_barrel: 1 }, at: by("spill", { want: "shore" }) },
   { area: "spill", look: "tents", n: 2, who: ["tapper", "company_shot"], things: { strongbox: 2 } },
   { area: "named_wood", look: [["gravestone", 0, 0, 0, 0.7], ["flower_bed", 1.6, 0.8], ["gravestone", 3.4, -0.4, 0.3, 0.6], ["gravestone", -3, 0.6, -0.2, 0.7]], n: 5, who: ["tapper", "tapper"], things: { family_tap: 1 } },
@@ -29609,8 +29611,8 @@ var CAMPS4 = [
 ];
 var NAMED4 = [
   { enemy: "old_stagger", level: 15, area: "windfalls", look: [["log_pile", 5, 0], ["log_pile", -4.6, 1.4, 1.3]], at: by("windfalls", { want: "road" }) },
-  { enemy: "tobit_crane", level: 16, area: "burning_ground", look: "tents", guards: ["bark_stripper"] },
-  { enemy: "rafe_coyle", level: 16, area: "ringed_acre", look: "bandits", guards: ["ringer"] },
+  { enemy: "tobit_crane", level: 16, area: "burning_ground", look: "tents" },
+  { enemy: "rafe_coyle", level: 16, area: "ringed_acre", look: "bandits" },
   { enemy: "factor_prewett", level: 18, area: "spill", look: [["war_tent", 0, -4], ["crates", 3, -1], ["banner", -3, -1.4], ["campfire", 0.4, 2]], guards: ["cooper"] },
   { enemy: "sister_bodkin", level: 18, area: "silk_water", look: [["web_wall", -3, -3, 0.5], ["web_wall", 3, -3, -0.5], ["cocoon", 0, -4], ["cocoon", 2.2, -4.4], ["cocoon", -2.2, -4.2]] },
   { enemy: "bailiff", level: 18, area: "ivy_court", look: "stones", at: by("ivy_court", { want: "flat" }) },
@@ -29621,7 +29623,7 @@ var NAMED4 = [
   { enemy: "long_tick", level: 19, area: "swallowed_tower", places: 3 }
 ];
 var PATROLS4 = [
-  { who: ["bark_stripper", "ringer"], level: 15, from: "ringed_acre", to: "greenfall" },
+  { who: ["bark_stripper"], level: 15, from: "ringed_acre", to: "greenfall" },
   { who: ["tapper", "company_shot"], level: 17, from: "spill", to: "moss_gate" },
   { who: ["cooper", "lampman"], level: 18, from: "weeping_rows", to: "stumps" },
   { who: ["distrainer", "landlord"], level: 17, from: "rent_table", to: "named_wood" },
@@ -29647,8 +29649,9 @@ var COURT = {
     level: 15,
     name: "It Screams",
     giver: "jessamy",
-    minLevel: 13,
+    minLevel: 14,
     weight: 1.2,
+    hard: true,
     text: "Can you hear that? Green wood makes this noise. It's only steam. I know that it's only steam.\n\nThey burn it all night at Stump Camp, off to the south. Go and put them out.",
     calls: "If I'm asleep when you come back, kick the stool!",
     wait: "If I'm asleep when you come back, kick the stool.",
@@ -29865,7 +29868,7 @@ var HARBOUR = {
     calls: "I shall protest a little as we go! Kindly take no notice!",
     wait: "I shall protest a little as we go. Kindly take no notice.",
     done: "He's round the back with his feet in a bucket, telling my girls about double entry. They're spellbound.\n\nHe's got a ledger, and he went pink. He says it'd be better if we had it from the paper.",
-    goals: [escort("ambrose", "mossmouth", [["tapper", "company_shot"], ["tapper", "tapper"]], 17, "Ambrose Finch stolen", "That is a tan pit. That is really the most dreadful smell. I don't believe I have ever been so glad of anything.")],
+    goals: [escort("ambrose", "mossmouth", [["tapper"], ["company_shot"], ["tapper"]], 17, "Ambrose Finch stolen", "That is a tan pit. That is really the most dreadful smell. I don't believe I have ever been so glad of anything.")],
     pay: { gear: ["back", "wrists"] }
   },
   in_writing: {
@@ -29987,7 +29990,7 @@ She thinks we did it, and she's sent salve. She'd hang you, but she'd want you i
     calls: "Blue smoke, stop it up! White smoke, leave it be! Have I told you that?",
     wait: "Blue smoke, stop it up. White smoke, leave it be. I've told you that. Have I told you that?",
     done: "There's a bird. It's morning, there's a bird!\n\nWhite smoke, like milk. Wood used to fight you, you'd hear it in there, arguing. This lot just goes. It goes like paper. I thought I'd got good at it.",
-    goals: [defend("clamp", [["deathwatch", "deathwatch"], ["deathwatch", "mast_boar"], ["deathwatch", "deathwatch", "deathwatch"]], 15, "The fifth night sat out", "burning_ground")],
+    goals: [defend("clamp", [["deathwatch"], ["mast_boar"], ["deathwatch", "deathwatch"]], 15, "The fifth night sat out", "burning_ground")],
     pay: { gear: ["chest", "waist"] }
   },
   ticking: {
@@ -30096,7 +30099,7 @@ var LEAVES = {
     name: "Which Side Is In",
     giver: "bettany",
     after: ["by_your_leave"],
-    minLevel: 14,
+    minLevel: 15,
     weight: 1.6,
     text: "Moss Gate's got no wall to it. You ask, and you're in. Only what if you were in already?\n\nAnd there's men who strip the bark, and just go round! See to six. And try it from both sides.",
     calls: "Rootholm, then left, and keep on! If it creaks first, that's only manners!",
@@ -30112,7 +30115,7 @@ I went out past my own gate this morning, and turned round, and knocked. So I sa
     name: "We Have Kept Your Tree",
     giver: "hew",
     after: ["by_your_leave"],
-    minLevel: 14,
+    minLevel: 16,
     weight: 1.5,
     text: `We wrote to Linden. "Come home, we have kept your tree." That's a year ago.
 
@@ -30142,7 +30145,7 @@ He got as far as the road. Ask the drover. And ask the Door in the Oak, up past 
     name: "You've Missed One",
     giver: "tansy",
     after: ["window_oil"],
-    minLevel: 15,
+    minLevel: 17,
     weight: 1.6,
     text: "I do sixty-four windows. And Perrin says I've missed one! There's a tower, down southwest, and a tree's eaten it, and there's a window inside. And it's lit!\n\nI've got a pint left over. Would you?",
     calls: "There's empty people walk about there! They get in front of the door!",
@@ -30372,7 +30375,7 @@ var PLANTED2 = {
     calls: "Don't say what you want! He'll know what! It's whether, that's the question!",
     wait: "Don't say what you want. He'll know what. It's whether, that's the question.",
     done: "An acorn. Take what falls.\n\nBut there's no mast on any oak from here to the sea. So he's had that one put by. And it's warm, feel. I'd call that being spoken to. I'll find it a pot.",
-    goals: [defend("grandfather_root", [["tapper", "tapper"], ["tapper", "company_shot"], ["tapper", "cooper"]], 17, "Stood there till he answered", "named_wood")],
+    goals: [defend("grandfather_root", [["tapper"], ["company_shot"], ["tapper", "tapper"]], 17, "Stood there till he answered", "named_wood")],
     pay: { gear: ["trinket", "ring"] }
   },
   good_evening: {
@@ -30664,7 +30667,7 @@ var TASKS4 = {
   t_bridges: { board: "hedge_board", level: 15, name: "Rings", text: "Five trees in the Acre. You know how. If you don't, ask, and I'll say it once. I.", wait: "Five. Thin end up.", done: 'Paid. "Four took. Fifth might. I."', goals: [use("ringed_tree", 5, "Rings bridged", "ringed_acre")], weight: 0.8, after: ["bridge_graft"] },
   // ── Five Nights ──
   t_stacks: { board: "stack_board", level: 15, name: "Not Ours, the Ones Moving", text: "if the stack is ticking thats drying. if the stack is ticking and WALKING thats beetles. eight. i have written this down so i dont have to say it again. have i said it", wait: 'Under it, in another hand: "Yes, Nolly."', done: "A hot potato, in a sock, with the money. The sock is wanted back.", goals: [kill("deathwatch", 8, "Beetles cleared out", "burning_ground")], weight: 0.8 },
-  t_stool: { board: "stack_board", level: 15, name: "Stool Free", text: "Somebody to sit the late watch. No experience needed. If you had experience you wouldn't. The stool is where it always is, and it only has the one leg, that isn't a fault. J.S.", wait: '"Blue smoke, stop it up." It is written on the back of the plank as well.', done: 'Paid. "Slept till four. Both of us. At the same time! J.S."', goals: [defend("clamp", [["deathwatch", "deathwatch"], ["deathwatch", "deathwatch", "deathwatch"]], 15, "The late watch sat out", "burning_ground")], weight: 0.9, after: ["one_legged"] },
+  t_stool: { board: "stack_board", level: 15, name: "Stool Free", text: "Somebody to sit the late watch. No experience needed. If you had experience you wouldn't. The stool is where it always is, and it only has the one leg, that isn't a fault. J.S.", wait: '"Blue smoke, stop it up." It is written on the back of the plank as well.', done: 'Paid. "Slept till four. Both of us. At the same time! J.S."', goals: [defend("clamp", [["deathwatch"], ["deathwatch", "deathwatch"]], 15, "The late watch sat out", "burning_ground")], weight: 0.9, after: ["one_legged"] },
   // ── Rootholm ──
   t_wings: { board: "root_board", level: 16, name: "For My Lamps", text: "The dust off the big moths makes a wick go nicely. I asked at the store and she said yes it does. So six twists please, from the Leaffall, and you mustn't pull the wings off, only shake them. Tansy.", wait: "The writing goes uphill.", done: "There is a biscuit with the money. A corner of it has been tried.", goals: [collect("lamp_moth", 6, "Twists of moth dust", "greenfall", 0.55)], weight: 0.8, after: ["window_oil"] },
   t_recount: { board: "root_board", level: 17, name: "Recount", text: "The Rent Clerk would be grateful for a fresh reading of the lots at the Rent Table. Five will do. She is aware that the figure has not changed. She would like to be aware of it again.", wait: "Please do not tidy.", done: 'Paid, with thanks. "It has gone down by one. Did you leave something there? A button? L."', goals: [use("laid_out", 5, "Lots read again", "rent_table")], weight: 0.7, after: ["one_of_each"] },
@@ -36560,9 +36563,8 @@ I've known people buried with six horses who never had it said to them so nicely
     ender: "maud",
     after: ["forty_one"],
     hard: true,
-    group: 3,
     weight: 2.4,
-    text: "Corvane was a very good abbot. The roof never leaked. Go in by the porter's lodge, with people you trust, and tie up the bell when it's over.\n\nThen tell Maud Tansley how many.",
+    text: "Corvane was a very good abbot. The roof never leaked. Go in by the porter's lodge, with people you trust, or with nobody, and tie up the bell when it's over.\n\nThen tell Maud Tansley how many.",
     calls: "If you see a pair of shoes in there, quite dry, touch them for luck!",
     wait: "If you see a pair of shoes in there, quite dry, touch them for luck. They were hers.",
     done: "Forty-one, and one more. Give me the names slowly.\n\nPhilippa will check it twice, and she'll say it's one short, and I'll tell her: no, love. We've stopped there.",
@@ -37308,6 +37310,21 @@ Go and ask Joan Keel what the word is.`,
     goals: [{ t: "explore", area: "millrace", at: by("millrace", { want: "high" }), r: 24, label: "The bank above the mill" }, { t: "explore", area: "gallows_rise", at: by("gallows_rise", { want: "high" }), r: 24, label: "The top of Gallows Rise" }, { t: "explore", area: "sheepwalks", r: 26, label: "The old hurdle" }],
     pay: { gear: ["weapon", "offhand"], ilvl: 12 },
     weight: 1.2
+  },
+  // The way out, to the north: without it nobody here ever said that there is a wood up there, with work in it.
+  horse_came_back: {
+    level: 13,
+    name: "The Horse Came Back",
+    giver: "ned",
+    ender: "elderwood:bettany",
+    minLevel: 13,
+    weight: 0.5,
+    text: "The post for the Elderwood went up on Thursday. Cart, driver, horse. Friday the horse came home by himself, with the reins tied up, ever so neat.\n\nThey don't come home like that. Would you go up to Thornglade, and ask?",
+    calls: "He's not hurt! He just won't look north!",
+    wait: "North, past the third milestone, till you can't see the sky. He's eating again. He stands with his back to the door.",
+    done: "The horse! Is he all right? He bowed to me, when he went past.\n\nThe post's all right as well, it's going round on foot. It's only the cart. That's under a tree. It wasn't under it when it stopped.",
+    goals: [see("Ask at the gate of Thornglade")],
+    pay: { goods: { potion: 2, stew: 1 } }
   }
 };
 
@@ -53282,7 +53299,7 @@ function valeSpawns() {
     for (const s of [side2, -side2]) {
       const x = p.x - (q.z - p.z) / l * s * off, z2 = p.z + (q.x - p.x) / l * s * off;
       if (!open2(x, z2) || taken4.some((o) => hypot(o.x - x, o.z - z2) < 12)) continue;
-      const beasts = z2 > -60 ? ["boar", "boar"] : ["bear"], level4 = Math.max(beasts[0] === "bear" ? 4 : 1, wildLevel2(x, z2));
+      const beasts = z2 > -60 ? ["boar", "boar"] : ["bear"], wild2 = Math.max(beasts[0] === "bear" ? 4 : 1, wildLevel2(x, z2)), level4 = beyondBeginners(x, z2, wild2, 1) || outside("goldmeadow", x, z2) < 62 ? Math.min(2, wild2) : wild2;
       beasts.forEach((enemy3, m) => {
         const w = collisionOf().settle(x + m * 2.4, z2 + m * 1.1, 0.8);
         out6.push({ enemy: enemy3, x: w.x, z: w.z, roam: 4, level: level4, area: null, camp: camp3, mild: true });
@@ -53470,9 +53487,9 @@ var placeWithEnemies = (x, z2) => {
   return a && AREAS[a].levels ? a : null;
 };
 function wayside(x, z2, dice5) {
-  const area2 = areaAt(x, z2), here5 = area2 === null ? [] : PACKS.filter((p) => p.area === area2 && p.who.length < 3);
-  if (here5.length > 0) {
-    const p = here5[Math.floor(dice5 * Math.min(2, here5.length))];
+  const area2 = areaAt(x, z2), here6 = area2 === null ? [] : PACKS.filter((p) => p.area === area2 && p.who.length < 3);
+  if (here6.length > 0) {
+    const p = here6[Math.floor(dice5 * Math.min(2, here6.length))];
     return { who: [p.who[Math.floor(dice5 * 97) % p.who.length]], level: p.level };
   }
   const [lo, hi] = area2 && AREAS[area2].levels || [1, 9], level4 = Math.max(lo, Math.min(hi, wildLevel2(x, z2)));
@@ -54182,16 +54199,16 @@ var W = -Math.PI / 2;
 var PACKS2 = [
   // The parlour: one blow to step out of, and one of the small ones to finish first.
   { id: "parlour_1", room: "parlour", x: 15, z: 63.4, yaw: W, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 1.8, dz: 1.6 }, { enemy: "drowned_novice", dx: 1.8, dz: -1.6, from: 2 }, { enemy: "drowned_brother", dx: -0.4, dz: 2.6, from: 4 }] },
-  { id: "parlour_2", room: "parlour", x: 22, z: 59, yaw: W, members: [{ enemy: "drowned_cantor", dx: 1, dz: 0 }, { enemy: "drowned_novice", dx: -1.2, dz: 1.4 }, { enemy: "drowned_brother", dx: -1.4, dz: -1.2, from: 3 }] },
+  { id: "parlour_2", room: "parlour", x: 23.2, z: 58.2, yaw: W, members: [{ enemy: "drowned_cantor", dx: 1, dz: 0 }, { enemy: "drowned_novice", dx: -1.2, dz: 1.4 }, { enemy: "drowned_brother", dx: -1.4, dz: -1.2, from: 3 }] },
   // The cloister: things come out of the water here.
   { id: "walk_south", room: "cloister", x: 32, z: 49, yaw: W, roam: 1.5, members: [{ enemy: "cloister_lurker", dx: 0, dz: 0 }, { enemy: "cloister_lurker", dx: 2, dz: 1.4 }, { enemy: "cloister_lurker", dx: 2.2, dz: -1.4, from: 3 }] },
-  { id: "walk_round", room: "cloister", x: 21, z: 40, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 0, from: 3 }], path: [[21, 43], [21, 19], [45, 19]] },
+  { id: "walk_round", room: "cloister", x: 21, z: 40, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 0, from: 3 }], path: [[21, 43], [21, 19], [28, 19]] },
   { id: "walk_east", room: "cloister", x: 51, z: 43, yaw: N3, members: [{ enemy: "drowned_cantor", dx: 0, dz: 1.6 }, { enemy: "drowned_brother", dx: 0, dz: -1.4 }, { enemy: "drowned_novice", dx: 1.6, dz: 0, from: 2 }] },
   // The refectory: supper is still on the table.
   { id: "supper_1", room: "refectory", x: 63, z: 38, yaw: W, members: [{ enemy: "drowned_novice", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 0.4, dz: 2.4 }, { enemy: "drowned_brother", dx: 0, dz: -2.6 }, { enemy: "drowned_novice", dx: 1.8, dz: 1.2, from: 3 }] },
   { id: "supper_2", room: "refectory", x: 69, z: 47, yaw: N3, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 2.2 }, { enemy: "drowned_novice", dx: 1.6, dz: 0.8, from: 2 }] },
   { id: "high_table", room: "refectory", x: 66, z: 20, yaw: S, members: [{ enemy: "crypt_warden", dx: 0, dz: 0, level: 11 }, { enemy: "vigil_flame", dx: -3, dz: -0.6 }, { enemy: "vigil_flame", dx: 3, dz: -0.6, from: 3 }] },
-  { id: "cellar_rats", room: "cellar", x: 92, z: 42, yaw: W, members: [{ enemy: "cloister_lurker", dx: 0, dz: -1.4, level: 12 }, { enemy: "cloister_lurker", dx: 0, dz: 1.4, level: 12 }, { enemy: "cloister_lurker", dx: 1.6, dz: 0, level: 12, from: 3 }], roam: 2 },
+  { id: "cellar_rats", room: "cellar", x: 91, z: 42, yaw: W, members: [{ enemy: "cloister_lurker", dx: 0, dz: -1.4, level: 12 }, { enemy: "cloister_lurker", dx: 0, dz: 1.4, level: 12 }, { enemy: "cloister_lurker", dx: 1.6, dz: 0, level: 12, from: 3 }], roam: 2 },
   // One floor up: warnings that stay on one's clothes, and candles that make everything worse.
   { id: "stair_top", room: "day_stair", x: 50.4, z: -2, yaw: S, members: [{ enemy: "ink_scribe", dx: 0, dz: -1.4 }, { enemy: "drowned_brother", dx: 0, dz: 1.2 }, { enemy: "ink_scribe", dx: 1.8, dz: -0.4, from: 3 }] },
   { id: "copyists", room: "scriptorium", x: 39.6, z: 6.6, yaw: N3, members: [{ enemy: "ink_scribe", dx: -1.6, dz: 0 }, { enemy: "vigil_flame", dx: 1.4, dz: 0.6 }, { enemy: "drowned_novice", dx: 0, dz: -1.8 }, { enemy: "ink_scribe", dx: 0.4, dz: 1.8, from: 3 }] },
@@ -54201,14 +54218,14 @@ var PACKS2 = [
   { id: "rim_south", room: "crossing", x: -8, z: 3.8, yaw: E2, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: -1.8, dz: 0.8, level: 12 }, { enemy: "drowned_novice", dx: -1.8, dz: -0.8, level: 12 }, { enemy: "bell_thrall", dx: -3.4, dz: 0, from: 3 }] },
   { id: "choir_guard", room: "choir", x: 0, z: -34, yaw: S, members: [{ enemy: "crypt_warden", dx: 0, dz: 0 }, { enemy: "vigil_flame", dx: -3.6, dz: -2.4, level: 12 }, { enemy: "vigil_flame", dx: 3.6, dz: -2.4, level: 12, from: 2 }, { enemy: "drowned_cantor", dx: 0, dz: -3.6, level: 12, from: 4 }] },
   { id: "aisle_west", room: "nave", x: -9.4, z: 15.5, yaw: N3, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0.6, dz: 2.4, level: 12 }, { enemy: "bell_thrall", dx: 1.6, dz: 0.4, from: 3 }] },
-  { id: "aisle_east", room: "nave", x: 9.4, z: 18.5, yaw: N3, members: [{ enemy: "drowned_brother", dx: 0, dz: 0, level: 12 }, { enemy: "drowned_novice", dx: -1.4, dz: 1.4, level: 12 }, { enemy: "drowned_novice", dx: 0.4, dz: 2, level: 12 }, { enemy: "drowned_brother", dx: -1.6, dz: -0.6, level: 12, from: 3 }] },
+  { id: "aisle_east", room: "nave", x: 9.4, z: 27.9, yaw: N3, members: [{ enemy: "drowned_brother", dx: 0, dz: 0, level: 12 }, { enemy: "drowned_novice", dx: -1.4, dz: 1.4, level: 12 }, { enemy: "drowned_novice", dx: 0.4, dz: 2, level: 12 }, { enemy: "drowned_brother", dx: -1.6, dz: -0.6, level: 12, from: 3 }] },
   // Under it.
   { id: "ossuary_1", room: "ossuary", x: -36, z: 14, yaw: E2, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_brother", dx: -1.6, dz: 1.6, level: 12 }, { enemy: "drowned_novice", dx: -1.6, dz: -1.4, level: 12, from: 2 }, { enemy: "drowned_cantor", dx: -3, dz: 0, level: 12, from: 3 }] },
   { id: "ossuary_2", room: "ossuary", x: -41, z: 26, yaw: N3, members: [{ enemy: "drowned_cantor", dx: 0, dz: 1.4, level: 12 }, { enemy: "drowned_novice", dx: -1.6, dz: 0, level: 12 }, { enemy: "drowned_novice", dx: 1.6, dz: 0, level: 12 }, { enemy: "bell_thrall", dx: 0, dz: -1.4, from: 3 }] },
   { id: "wheel_guard", room: "ossuary", x: -48.6, z: 20, yaw: E2, members: [{ enemy: "crypt_warden", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 1.2, dz: 2, level: 12, from: 3 }, { enemy: "drowned_novice", dx: 1.2, dz: -2, level: 12, from: 3 }] },
-  { id: "rest_walk", room: "tombs", x: -31, z: -14, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 0, level: 13, from: 3 }], path: [[-30, -9.5], [-30, -24], [-45, -24]] },
-  { id: "rest_west", room: "tombs", x: -45, z: -13, yaw: E2, members: [{ enemy: "drowned_brother", dx: 0, dz: 0, level: 13 }, { enemy: "vigil_flame", dx: -1.8, dz: 1.8, level: 13 }, { enemy: "drowned_cantor", dx: -2, dz: -1.4, level: 13, from: 2 }] },
-  { id: "rest_guard", room: "tombs", x: -38, z: -27, yaw: S, members: [{ enemy: "crypt_warden", dx: -2, dz: 0, level: 13 }, { enemy: "drowned_novice", dx: 1.6, dz: 0, level: 13 }, { enemy: "crypt_warden", dx: 2.4, dz: 0, level: 13, from: 4 }] }
+  { id: "rest_walk", room: "tombs", x: -28.8, z: -14, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 0, level: 13, from: 3 }], path: [[-28.8, -8.6], [-28.8, -21.5]] },
+  { id: "rest_west", room: "tombs", x: -47.2, z: -21.2, yaw: E2, members: [{ enemy: "drowned_brother", dx: 0, dz: 0, level: 13 }, { enemy: "vigil_flame", dx: -1.8, dz: 1.8, level: 13 }, { enemy: "drowned_cantor", dx: -2, dz: -1.4, level: 13, from: 2 }] },
+  { id: "rest_guard", room: "tombs", x: -38, z: -30, yaw: S, members: [{ enemy: "crypt_warden", dx: -2, dz: 0, level: 13 }, { enemy: "drowned_novice", dx: 1.6, dz: 0, level: 13 }, { enemy: "crypt_warden", dx: 2.4, dz: 0, level: 13, from: 4 }] }
 ];
 var FIXTURES = [
   { id: "exit", kind: "exit", name: "The Way Out", x: 0, z: 69, yaw: N3, verb: "Leave the abbey", ms: 0, again: true },
@@ -54284,7 +54301,7 @@ var BOSSES3 = [
     enemy: "precentor",
     room: "nave",
     x: 0,
-    z: 32,
+    z: 40,
     yaw: N3,
     seals: ["rood_middle", "rood_west", "rood_east", "great_door"],
     enrageMs: [46e4, 36e4, 32e4],
@@ -54328,7 +54345,7 @@ var BOSSES3 = [
     phases: [
       { below: 1, every: [{ ms: [19e3, 17e3, 15e3], first: 1e4, do: [{ t: "hazard", runs: [{ hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700 }] }] }] },
       { below: 0.66, enter: [{ t: "say", text: "It held the river. It holds you. Rise." }, { t: "summon", enemy: "bell_thrall", count: [1, 2, 4], at: ["pit_w", "pit_e", "pit_s", "pit_n"] }], every: [{ ms: [34e3, 31e3, 28e3], first: 9e3, do: [{ t: "say", text: "Higher." }, HIGH_WATER] }, { ms: [34e3, 31e3, 28e3], first: 24e3, do: [{ t: "hazard", runs: [{ hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700 }] }] }] },
-      { below: 0.33, enter: [{ t: "say", text: "Forty-one stayed. I counted. I rang, and they stayed!" }, { t: "summon", enemy: "drowned_novice", count: [2, 4, 6], at: ["pit_s", "pit_e", "pit_w", "pit_n"] }], every: [{ ms: [2e4, 18e3, 16e3], first: 7e3, do: [{ t: "hazard", runs: [{ hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700 }, { hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700, delayMs: 1500 }] }] }, { ms: [4e4, 36e3, 32e3], first: 18e3, do: [HIGH_WATER] }] }
+      { below: 0.33, enter: [{ t: "say", text: "Forty-one stayed. I counted. I rang, and they stayed!" }, { t: "summon", enemy: "drowned_novice", count: [1, 4, 6], at: ["pit_s", "pit_e", "pit_w", "pit_n"] }], every: [{ ms: [2e4, 18e3, 16e3], first: 7e3, do: [{ t: "hazard", runs: [{ hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700 }, { hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700, delayMs: 1500 }] }] }, { ms: [4e4, 36e3, 32e3], first: 18e3, do: [HIGH_WATER] }] }
     ]
   }
 ];
@@ -58050,7 +58067,7 @@ function siegeQuest(siegeId, seq, template, node4, custom2) {
 }
 var SIEGE_KIND_TO_CONTRIBUTION = { siege_supply: "supply", siege_sabotage: "sabotage", siege_clear: "clear" };
 var MAX_ACTIVE_QUESTS = 5;
-var MAX_ACTIVE_TALES = 12;
+var MAX_ACTIVE_TALES = 20;
 var CARRY_SPEED = 0.85;
 var QUEST_COOLDOWN_MS = 5 * 6e4;
 
@@ -59359,6 +59376,7 @@ tale("seed", 2, "Next Year's Bread", "marta", {
 });
 tale("hens", 1, "What the Fox Left", "pip", {
   weight: 0.7,
+  after: ["lesson"],
   ender: "marta",
   text: "I was meant to watch the hens. Then something came under the door and I watched it.\n\nFour got out alive.",
   calls: "They're in the wheat! I don't go in the wheat any more!",
@@ -59411,7 +59429,7 @@ tale("windfalls", 3, "Windfalls", "dilys", {
   wait: "Up and down the rows. You'll hear them first. One of them's got a favourite.",
   done: "Have his hat, dear. He's not wearing it. There's a tree in the way.",
   cheers: "That's Edwin settled!\n\nIt suits you! It never suited Edwin!",
-  goals: [{ t: "kill", enemies: ["boar"], count: 6, label: "Boars, none of them sober", area: "orchard" }],
+  goals: [{ t: "kill", enemies: ["boar"], count: 4, label: "Boars, none of them sober", area: "orchard" }],
   pay: { gear: { slot: "head", ilvl: 4, rarity: "uncommon" } }
 });
 tale("half", 5, "Once Round: Half Way", "hesk", {
@@ -59646,7 +59664,7 @@ tale("burrowkin", 7, "Candles in the Dark", "dunn", {
   wait: "Down the ramp. You'll smell it. It smells like cooking.",
   done: "Ten fewer lights. I count them every night, one for each of mine.",
   cheers: "I've stopped looking for whoever that belonged to.",
-  goals: [{ t: "kill", enemies: ["burrowkin", "fusetosser"], count: 10, label: "Burrowkin slain", area: "candlepit" }],
+  goals: [{ t: "kill", enemies: ["burrowkin", "fusetosser"], count: 8, label: "Burrowkin slain", area: "candlepit" }],
   pay: { gear: { slot: "feet", ilvl: 7, rarity: "uncommon" } }
 });
 tale("powder", 7, "A Short Fuse", "dunn", {
@@ -60727,6 +60745,11 @@ function housefolk() {
     return all6.length ? [{ body, places: all6 }] : [];
   });
 }
+
+// packages/shared/src/realm/meant.ts
+var BELOW2 = 1;
+var ABOVE = 2;
+var isMeant = (d, enemy3, level4) => d.region !== null || ENEMIES17[enemy3].rank !== "normal" || level4 >= d.level - BELOW2 && level4 <= d.level + ABOVE;
 
 // packages/shared/src/finds/lore/common.ts
 var COMMON2 = {
@@ -65401,12 +65424,12 @@ function outside2(cx, cz, list14) {
   });
 }
 function grown(list14, cx, cz) {
-  const x = (cx + 0.5) * CELL_M, z2 = (cz + 0.5) * CELL_M, here5 = [];
-  for (const plan2 of plansNear(cx, cz)) for (const p of plan2.places.values()) if (WOODS2[p.row.id] && hypot(p.outline.x - x, p.outline.z - z2) < farthest(p.outline) * 1.15 + CELL_M) here5.push(p);
-  if (here5.length === 0) return list14;
+  const x = (cx + 0.5) * CELL_M, z2 = (cz + 0.5) * CELL_M, here6 = [];
+  for (const plan2 of plansNear(cx, cz)) for (const p of plan2.places.values()) if (WOODS2[p.row.id] && hypot(p.outline.x - x, p.outline.z - z2) < farthest(p.outline) * 1.15 + CELL_M) here6.push(p);
+  if (here6.length === 0) return list14;
   return list14.flatMap((t3) => {
     let best = null, d = 1.12;
-    for (const p of here5) {
+    for (const p of here6) {
       const r = reachIn(p.outline, t3.x, t3.z);
       if (r < d) {
         d = r;
@@ -65654,10 +65677,10 @@ function sees(x, z2, t3) {
   const y = contHeight(x, z2) + 1.9;
   if (atan2(t3.top - Math.max(y, contHeight(t3.x, t3.z)), d) < OVER2) return false;
   const aim = t3.top - t3.h * 0.34, n2 = Math.ceil(d / 7);
-  let wood = 0;
+  let wood2 = 0;
   for (let i = 1; i < n2; i++) {
     const k = i / n2, px = x + (t3.x - x) * k, pz = z2 + (t3.z - z2) * k, ray = y + (aim - y) * k, g2 = contHeight(px, pz);
-    if (g2 > ray || ray < g2 + 9 && tree(px, pz) && ++wood > 2) return false;
+    if (g2 > ray || ray < g2 + 9 && tree(px, pz) && ++wood2 > 2) return false;
   }
   return true;
 }
@@ -66706,8 +66729,8 @@ function across3(s, line5, door) {
   const { p } = s;
   let at9 = 0;
   for (let i = 0; i + 1 < line5.length; i++) {
-    const [r0, a0] = line5[i], [r12, a1] = line5[i + 1], L = hypot(r12 - r0, a1 - a0), yaw = p.at.yaw + atan2(-(a1 - a0), r12 - r0), here5 = door >= at9 && door < at9 + L, d = door - at9, spans = here5 ? [[0, d - 16.6], [d + 16.6, L]] : [[0, L]];
-    if (here5) {
+    const [r0, a0] = line5[i], [r12, a1] = line5[i + 1], L = hypot(r12 - r0, a1 - a0), yaw = p.at.yaw + atan2(-(a1 - a0), r12 - r0), here6 = door >= at9 && door < at9 + L, d = door - at9, spans = here6 ? [[0, d - 16.6], [d + 16.6, L]] : [[0, L]];
+    if (here6) {
       const r = r0 + (r12 - r0) * d / L, a = a0 + (a1 - a0) * d / L, q = p.spot(r, a);
       p.set("kiln_gate", q.x, q.z, yaw);
       s.gates.push({ x: q.x, z: q.z, yaw, half: 17 });
@@ -67071,7 +67094,7 @@ function sensible(o, ways2) {
   const { region: region4, places: places3, lanes } = o, all6 = asTheyWillStand(o), ofTown = new Set([...places3.values()].flatMap((p) => p.hub?.structures ?? [])), town2 = all6.filter((s) => ofTown.has(s)), own4 = all6.filter((s) => !ofTown.has(s));
   const box5 = own4.reduce((b2, s) => ({ x0: Math.min(b2.x0, s.x), x1: Math.max(b2.x1, s.x), z0: Math.min(b2.z0, s.z), z1: Math.max(b2.z1, s.z) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
   const near22 = (p) => p.x > box5.x0 - AROUND_M && p.x < box5.x1 + AROUND_M && p.z > box5.z0 - AROUND_M && p.z < box5.z1 + AROUND_M;
-  const here5 = new Set([...places3.values()].map((p) => p.hub)), over3 = o.towns.filter((h) => !here5.has(h)), tilled = tilledIn(o.towns), theirs = tilledIn(over3);
+  const here6 = new Set([...places3.values()].map((p) => p.hub)), over3 = o.towns.filter((h) => !here6.has(h)), tilled = tilledIn(o.towns), theirs = tilledIn(over3);
   const others = [...town2, ...over3.flatMap((h) => h.structures), ...o.towns.flatMap((h) => townOf(h)?.small ?? []), ...HOLDS.filter(near22).flatMap((h) => holdLayout(h, "host", 3).structures), ...FIND_LIST.filter((f) => f.kind !== "heart" && near22(f)).flatMap((f) => piecesAt(f)), ...wondersOf(o).flatMap((w) => w.pieces)];
   const feet = /* @__PURE__ */ new Map(), G3 = 16;
   for (const p of [...o.people.values(), ...o.things, ...o.wakes, ...o.guards, ...o.chests, ...o.hearts, ...Object.values(o.stones)]) {
@@ -67636,7 +67659,7 @@ var PEACE3 = 21;
 var LEVEL7 = 2.6;
 function createLocator(book, complain2) {
   const places3 = /* @__PURE__ */ new Map(), busy2 = /* @__PURE__ */ new Set(), { id: id4, draft: draft2 } = book;
-  const here5 = (x, z2) => dry(x, z2) && regionAt(x, z2) === id4 && contSlope(x, z2, 3) < 0.5;
+  const here6 = (x, z2) => dry(x, z2) && regionAt(x, z2) === id4 && contSlope(x, z2, 3) < 0.5;
   const named4 = (name3) => {
     const known6 = places3.get(name3);
     if (known6) return known6;
@@ -67656,7 +67679,7 @@ function createLocator(book, complain2) {
     places3.set(name3, spot5);
     return spot5;
   };
-  const find4 = (at9, ok = here5, within8 = at9.within ?? 120) => {
+  const find4 = (at9, ok = here6, within8 = at9.within ?? 120) => {
     const from5 = named4(at9.by);
     let { x, z: z2 } = from5;
     if (at9.dir) {
@@ -69320,8 +69343,8 @@ function days(env, name3, fallback) {
 function apiAddress(env, name3, fallback) {
   const raw = env[name3];
   if (!raw) return fallback;
-  const url2 = URL.parse(raw), here5 = url2 !== null && ["localhost", "127.0.0.1", "[::1]"].includes(url2.hostname);
-  if (!url2 || !(url2.protocol === "https:" || url2.protocol === "http:" && here5)) throw new ConfigError(`${name3} must be an https:// address (http:// only on this machine)`);
+  const url2 = URL.parse(raw), here6 = url2 !== null && ["localhost", "127.0.0.1", "[::1]"].includes(url2.hostname);
+  if (!url2 || !(url2.protocol === "https:" || url2.protocol === "http:" && here6)) throw new ConfigError(`${name3} must be an https:// address (http:// only on this machine)`);
   return raw;
 }
 function positive(env, name3, fallback, max) {
@@ -94747,9 +94770,9 @@ function takesTurnIn(w, node4, def2) {
   return def2.giver === node4 || w.states[def2.giver].owner === "ai";
 }
 function offersAt(w, p, node4) {
-  const here5 = questsAt(w, node4, p);
-  const old = p.quests.active.filter((q) => q.status === "ready" && takesTurnIn(w, node4, q.def) && !here5.some((d) => d.id === q.def.id));
-  return [...old.map((q) => ({ def: q.def, status: "ready" })), ...here5.map((def2) => ({ def: def2, ...offerStatus(w, p, def2) }))];
+  const here6 = questsAt(w, node4, p);
+  const old = p.quests.active.filter((q) => q.status === "ready" && takesTurnIn(w, node4, q.def) && !here6.some((d) => d.id === q.def.id));
+  return [...old.map((q) => ({ def: q.def, status: "ready" })), ...here6.map((def2) => ({ def: def2, ...offerStatus(w, p, def2) }))];
 }
 function sendOffers(w, p, npc) {
   if (npc.node) p.outbox.push({ t: "offers", npc: npc.id, node: npc.node, quests: offersAt(w, p, npc.node) });
@@ -94764,8 +94787,8 @@ function questAction(zone2, p, action, id4) {
     if (!findQuest(p, id4)) return;
     replaceActive(p, p.quests.active.filter((q) => q.def.id !== id4));
     if (p.carrying === id4) dropCrate(p);
-    const here5 = w ? elderInReach(zone2, p) : null;
-    if (w && here5) sendOffers(w, p, here5);
+    const here6 = w ? elderInReach(zone2, p) : null;
+    if (w && here6) sendOffers(w, p, here6);
     return;
   }
   if (!w || p.state === "dead") return;
@@ -94953,12 +94976,12 @@ function grantKillXp(zone2, e, earners) {
 // packages/server/src/world/siegeRewards.ts
 function rewardDefenders(w, s) {
   const { id: id4, nodeId: node4, outcome } = s.record;
-  const here5 = /* @__PURE__ */ new Map();
-  for (const zone2 of w.zones()) for (const p of zone2.players.values()) here5.set(p.characterId ?? `${NAMELESS}${p.id}`, { zone: zone2, p });
+  const here6 = /* @__PURE__ */ new Map();
+  for (const zone2 of w.zones()) for (const p of zone2.players.values()) here6.set(p.characterId ?? `${NAMELESS}${p.id}`, { zone: zone2, p });
   for (const [key12, c2] of s.tally) {
     const bracket = siegeBracket(c2.effort);
     if (!bracket || !outcome) continue;
-    const payload = { siegeId: id4, node: node4, outcome, bracket }, one5 = here5.get(key12);
+    const payload = { siegeId: id4, node: node4, outcome, bracket }, one5 = here6.get(key12);
     if (one5 && pay(one5.zone, one5.p, payload)) {
       saveTogether(w, one5.p.characterId);
       continue;
@@ -95784,9 +95807,9 @@ function keepsNear(x, z2) {
   const found4 = /* @__PURE__ */ new Map();
   for (const k of thingsNear(x, z2, SIGHT_M)) {
     if (Math.hypot(k.x - x, k.z - z2) > SIGHT_M) continue;
-    const at9 = `${Math.round(k.x / GRAIN_M)},${Math.round(k.z / GRAIN_M)}`, one5 = { x: Math.round(k.x), z: Math.round(k.z), r: Math.round((k.r + 0.5) * 2) / 2 }, here5 = found4.get(at9) ?? [], holds = (a, b2) => Math.hypot(a.x - b2.x, a.z - b2.z) + b2.r <= a.r + 0.5;
-    if (here5.some((o) => holds(o, one5))) continue;
-    found4.set(at9, [...here5.filter((o) => !holds(one5, o)), one5]);
+    const at9 = `${Math.round(k.x / GRAIN_M)},${Math.round(k.z / GRAIN_M)}`, one5 = { x: Math.round(k.x), z: Math.round(k.z), r: Math.round((k.r + 0.5) * 2) / 2 }, here6 = found4.get(at9) ?? [], holds = (a, b2) => Math.hypot(a.x - b2.x, a.z - b2.z) + b2.r <= a.r + 0.5;
+    if (here6.some((o) => holds(o, one5))) continue;
+    found4.set(at9, [...here6.filter((o) => !holds(one5, o)), one5]);
   }
   return [...found4.values()].flat();
 }
@@ -96200,10 +96223,10 @@ function dropTask(w, p, id4) {
   setFolk(w, { ...f, tasks: f.tasks.filter((a) => a.task.id !== id4) });
   tellWork(w, p);
 }
-function handIn(zone2, w, p, here5, id4) {
+function handIn(zone2, w, p, here6, id4) {
   const f = folkOf(w, p), a = f.tasks.find((q) => q.task.id === id4);
   if (!a) return refuse6(p, "You have not taken that on.");
-  const { task: task2 } = a, giver = placeOf2(w, task2.town), there = task2.kind === "deliver" ? task2.to === here5.s.id : task2.town === here5.s.id;
+  const { task: task2 } = a, giver = placeOf2(w, task2.town), there = task2.kind === "deliver" ? task2.to === here6.s.id : task2.town === here6.s.id;
   if (!there) return refuse6(p, task2.kind === "deliver" ? "That goes somewhere else." : "Tell them about it where you took it on.");
   if (task2.kind !== "deliver" && a.have < task2.need) return refuse6(p, "It is not done yet.");
   const { pay: pay4, xp: xp2 } = wireTask(w, p, f, task2), now = clockOf2(w);
@@ -96216,8 +96239,8 @@ function handIn(zone2, w, p, here5, id4) {
   w.saveSoon = true;
   giveActivity(w, p, giver ?? null, task2.kind === "deliver" ? 10 : 18);
   if (task2.kind === "deliver") {
-    giveActivity(w, p, here5, 8);
-    if (giver) note(w, here5, `${p.name} brought something from ${giver.s.name}.`);
+    giveActivity(w, p, here6, 8);
+    if (giver) note(w, here6, `${p.name} brought something from ${giver.s.name}.`);
   }
   tellWork(w, p);
 }
@@ -96421,11 +96444,11 @@ function openSome(zone2, life) {
   life.queue = [...rest2, ...life.queue.slice(i)];
 }
 function look(zone2, life, p) {
-  const { x, z: z2 } = p.move, here5 = keyOf7(cellOf3(x), cellOf3(z2)), moved3 = life.seenAt.get(p.id) !== here5;
+  const { x, z: z2 } = p.move, here6 = keyOf7(cellOf3(x), cellOf3(z2)), moved3 = life.seenAt.get(p.id) !== here6;
   if (!moved3 && (zone2.tick + p.id) % LOOK_EVERY_TICKS2 !== 0) return;
   if (p.move.mode === FLYING && Math.hypot(p.move.vx, p.move.vz) > RACING && p.wire.h < LOW3) zone2.land?.warm(x + p.move.vx, z2 + p.move.vz, 0, 1);
   if (p.move.mode === FLYING && (Math.hypot(p.move.vx, p.move.vz) > RACING || p.move.y - zone2.collision.height(x, z2) > FAR_UP)) return;
-  life.seenAt.set(p.id, here5);
+  life.seenAt.set(p.id, here6);
   const until = zone2.now + STAY_MS, wanted = [];
   for (let cx = cellOf3(x - REACH6); cx <= cellOf3(x + REACH6); cx++) {
     for (let cz = cellOf3(z2 - REACH6); cz <= cellOf3(z2 + REACH6); cz++) {
@@ -97089,11 +97112,11 @@ function takeWay(zone2, p, to) {
     p.outbox.push({ t: "notice", text: text4, kind: "error" });
   };
   if (p.state === "dead") return;
-  const here5 = [...zone2.npcs.values()].find((e) => e.way !== null && inReach(p, e)), site2 = wayById(to);
-  if (!here5) return refuse19("You have to stand at a waystone.");
+  const here6 = [...zone2.npcs.values()].find((e) => e.way !== null && inReach(p, e)), site2 = wayById(to);
+  if (!here6) return refuse19("You have to stand at a waystone.");
   if (p.self.combat) return refuse19("The waystone stays silent while you are fighting.");
   if (!site2 || !p.ways.includes(to)) return refuse19("You have never been there.");
-  if (here5.way === to) return refuse19("You are there already.");
+  if (here6.way === to) return refuse19("You are there already.");
   setOut(zone2, { player: p, to: zone2.def.id, at: beforeStone(site2) });
 }
 
@@ -97349,7 +97372,7 @@ var FIRST2 = ["Out. It is out! Who did that? $? Somebody write that down.", "$. 
 function gossip(zone2, x, z2, n2) {
   const w = zone2.war, region4 = w ? regionAt(x, z2) : null;
   if (!w || !region4) return null;
-  const now = clockOf(w), here5 = holdsOf(region4).map((d) => w.holds.get(d.id)), fresh2 = here5.filter((h) => h.s.since > 0 && now - h.s.since < 6 * 36e5).sort((a, b2) => b2.s.since - a.s.since)[0], march = w.columns.find((c2) => c2.party && c2.party.to.def.region === region4), grip = gripOn(region4, ownerIn(w)), out6 = [];
+  const now = clockOf(w), here6 = holdsOf(region4).map((d) => w.holds.get(d.id)), fresh2 = here6.filter((h) => h.s.since > 0 && now - h.s.since < 6 * 36e5).sort((a, b2) => b2.s.since - a.s.since)[0], march = w.columns.find((c2) => c2.party && c2.party.to.def.region === region4), grip = gripOn(region4, ownerIn(w)), out6 = [];
   if (march) out6.push(`They are marching on ${march.party.to.def.name}. My cousin counted ${march.men.length} of them, and he only counts what is there.`);
   if (fresh2?.s.owner === "free") out6.push(fresh2.by[0] ? `The fire at ${fresh2.def.name} is out. ${fresh2.by[0]} did that, they say. I would have liked to see it, from here.` : `The fire at ${fresh2.def.name} is out. Nobody knows who, and everybody has an uncle who was there.`, `People have gone up to ${fresh2.def.name} with pitchforks and a cheese. We will see which of the two runs out first.`);
   if (fresh2?.s.owner === "host") out6.push(`They have ${fresh2.def.name} back. It was nice while it lasted.`);
@@ -98529,11 +98552,11 @@ function searchWay(world2, a, b2) {
           for (let k2 = at9; k2 !== void 0; k2 = back3.get(k2)) way2.push(spot5(k2));
           return done3 = pulled(way2.reverse());
         }
-        const i = Math.floor(at9 / 4096) - 2048, k = at9 % 4096 - 2048, here5 = cost3.get(at9);
+        const i = Math.floor(at9 / 4096) - 2048, k = at9 % 4096 - 2048, here6 = cost3.get(at9);
         for (const [di, dk] of DIRS2) {
           const to = key12(i + di, k + dk), q = spot5(to);
           if (Math.abs(i + di) > 2e3 || Math.abs(k + dk) > 2e3 || closed2.has(to)) continue;
-          const c2 = here5 + Math.hypot(di, dk) * GRID2 * (deep2(q.x, q.z) ? SWIMMING2 : contRoadDistance(q.x, q.z) < 0 ? ROAD2 : 1);
+          const c2 = here6 + Math.hypot(di, dk) * GRID2 * (deep2(q.x, q.z) ? SWIMMING2 : contRoadDistance(q.x, q.z) < 0 ? ROAD2 : 1);
           if (c2 >= (cost3.get(to) ?? Infinity) || Math.hypot(q.x - a.x, q.z - a.z) > DOOR2 && !open6(p, q, false)) continue;
           cost3.set(to, c2);
           back3.set(to, at9);
@@ -98554,7 +98577,10 @@ var LISTENS_M = 4.2;
 var WALK_MS = 3.7;
 var THINK_MS = 8;
 var SWIM_M = 1.15;
+var SECOND_MS = 12e3;
 var BREATH_MS = 4e3;
+var REST_MS2 = 18e3;
+var HURT = 0.75;
 var WAVE_MS = 4e4;
 var near12 = (zone2, s, r) => [...s.crew].map((id4) => zone2.players.get(id4)).filter((p) => !!p && p.state !== "dead" && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < r);
 var same = (p, s) => openGoals(p, TALES[s.tale.id].goals[s.i].t).some((o) => o.tale.id === s.tale.id && o.i === s.i);
@@ -98571,7 +98597,7 @@ function tellOne2(p, s) {
 function tellScenes(zone2, p) {
   for (const s of zone2.realm?.scenes ?? []) if (s.text && s.crew.has(p.id)) tellOne2(p, s);
 }
-var create = (zone2, p, tale2, i, goal2, at9) => ({ tale: tale2, i, goal: goal2, crew: /* @__PURE__ */ new Set([p.id]), at: { x: at9.x, z: at9.z }, waves: 0, foes: /* @__PURE__ */ new Set(), nextAt: zone2.now + 1800, heldAt: zone2.now, walker: null, thing: null, text: null, goneAt: null });
+var create = (zone2, p, tale2, i, goal2, at9) => ({ tale: tale2, i, goal: goal2, crew: /* @__PURE__ */ new Set([p.id]), at: { x: at9.x, z: at9.z }, waves: 0, foes: /* @__PURE__ */ new Set(), nextAt: zone2.now + 1800, quietAt: null, rests: false, heldAt: zone2.now, walker: null, thing: null, text: null, goneAt: null });
 function beginDefence(zone2, p, tale2, i, thing2) {
   if (!zone2.realm || zone2.realm.scenes.some((s2) => s2.thing === thing2.id)) return;
   const s = create(zone2, p, tale2, i, tale2.goals[i], thing2.move);
@@ -98601,6 +98627,8 @@ function sendWave(zone2, s, crew) {
   const wave2 = s.goal.waves[s.waves], from5 = zone2.rng() * Math.PI * 2;
   s.waves++;
   s.nextAt = zone2.now + WAVE_MS;
+  s.quietAt = null;
+  s.rests = false;
   wave2.forEach((id4, k) => {
     const def2 = ENEMIES17[id4], a = from5 + (k - (wave2.length - 1) / 2) * 0.28, d = 17 + zone2.rng() * 3, p = openAir(zone2, s.at.x + Math.sin(a) * d, s.at.z + Math.cos(a) * d, def2.radius);
     const e = createEnemy(zone2.nextId(), def2, s.goal.level, p.x, p.z, a + Math.PI, 0, null, zone2.collision);
@@ -98610,7 +98638,7 @@ function sendWave(zone2, s, crew) {
       addThreat(e.threat, c2.id, 1 + zone2.rng());
       e.credit.add(c2.id);
     }
-    e.ai.reactAt = zone2.now + 300 + k * 200;
+    e.ai.reactAt = zone2.now + 300 + k * (crew.length === 1 ? SECOND_MS : 200);
     requestState(e, "alert");
     e.awakeUntil = zone2.now + 5e3;
     addEntity(zone2, e);
@@ -98657,8 +98685,18 @@ function step3(zone2, s) {
 }
 function hold3(zone2, s, crew) {
   if (s.foes.size === 0 && s.waves === s.goal.waves.length) return succeed(zone2, s);
-  if (s.foes.size === 0 && s.waves > 0 && s.nextAt > zone2.now + BREATH_MS) s.nextAt = zone2.now + BREATH_MS;
-  if (crew.length > 0 && zone2.now >= s.nextAt && s.waves < s.goal.waves.length) {
+  let due = s.nextAt;
+  if (s.foes.size > 0) s.quietAt = null;
+  else if (s.waves > 0) {
+    s.quietAt ??= zone2.now;
+    const hurt2 = crew.length > 0 && crew.every((p) => p.hp < p.stats.maxHp * HURT);
+    due = Math.min(due, s.quietAt + (hurt2 ? REST_MS2 : BREATH_MS));
+    if (hurt2 && !s.rests) {
+      s.rests = true;
+      tell4(zone2, s, "It has gone quiet. Sit down for a moment");
+    }
+  }
+  if (crew.length > 0 && zone2.now >= due && s.waves < s.goal.waves.length) {
     sendWave(zone2, s, crew);
     tell4(zone2, s, s.goal.waves.length > 1 ? `Wave ${s.waves} of ${s.goal.waves.length}` : "Hold your ground");
   }
@@ -98801,6 +98839,7 @@ var WORDS3 = ["One.", "Two.", "Three.", "Four.", "Five.", "Six.", "Seven.", "Eig
 var inGap = (zone2, run2) => [...run2.crew].map((id4) => zone2.players.get(id4)).find((p) => !!p && p.state !== "dead" && Math.hypot(p.move.x - GAP2.x, p.move.z - GAP2.z) < STANDS_M);
 var levies = (zone2, run2) => extrasOf(zone2, run2, "levy");
 var seat = (k) => k < EMPTY2 ? k : k + 1;
+var atTheWagon = (p) => p.tales.active.some((t3) => t3.id === "tale:wolves" && (t3.parts[0] ?? 0) >= 4 && (t3.parts[2] ?? 0) < 1);
 var COUNT3 = {
   id: "piece:count",
   title: "The Count",
@@ -98808,7 +98847,7 @@ var COUNT3 = {
   r: 46,
   hush: 42,
   everyMs: 11 * 6e4,
-  meant: (p) => p.tales.done.includes("tale:assessor") || p.tales.active.some((t3) => t3.id === "tale:assessor"),
+  meant: (p) => !atTheWagon(p) && (p.tales.done.includes("tale:assessor") || p.tales.active.some((t3) => t3.id === "tale:assessor")),
   begin(zone2, run2) {
     run2.text = "A drum on the western road";
     const first = ROAD3[0];
@@ -100473,10 +100512,11 @@ function trackBetween(lanes, from5, to) {
   }
   return null;
 }
-function roadFrom2(a, b2, metres2) {
-  let line5 = roads.get(`${a}|${b2}`);
+function wayFrom(region4, from5, to, metres2) {
+  const key12 = `${region4}|${from5.x},${from5.z}|${to.x},${to.z}`;
+  let line5 = roads.get(key12);
   if (!line5) {
-    const p = planOf("hollowdown"), from5 = p.places.get(`hollowdown:${a}`).hub.square, to = p.places.get(`hollowdown:${b2}`).hub.square, way2 = trackBetween(p.lanes, from5, to) ?? wayBetween(from5, to), out6 = [];
+    const way2 = trackBetween(planOf(region4).lanes, from5, to) ?? wayBetween(from5, to), out6 = [];
     for (let s = 0; s <= Math.min(MOST5, lengthOf(way2)); s++) {
       let left = s;
       for (let i = 1; i < way2.length; i++) {
@@ -100488,10 +100528,12 @@ function roadFrom2(a, b2, metres2) {
         left -= l;
       }
     }
-    roads.set(`${a}|${b2}`, line5 = out6);
+    roads.set(key12, line5 = out6);
   }
   return line5[Math.max(0, Math.min(line5.length - 1, Math.round(metres2)))];
 }
+var squareOf2 = (region4, hub) => planOf(region4).places.get(`${region4}:${hub}`).hub.square;
+var roadFrom2 = (a, b2, metres2) => wayFrom("hollowdown", squareOf2("hollowdown", a), squareOf2("hollowdown", b2), metres2);
 function gateFrom(a, b2) {
   const { gates: gates3 } = planOf("hollowdown").places.get(`hollowdown:${a}`).hub;
   let best = 44, near22 = 9;
@@ -101054,8 +101096,278 @@ var TUESDAY = {
   pay: (p, how) => ({ xp: taleXp(Math.min(p.level, 12), how === "good" ? 0.75 : 0.25), coins: how === "good" ? taleCoins(Math.min(p.level, 12), 0.6) : 0, ...how === "good" ? { goods: { stew: 1, potion: 1 } } : {} })
 };
 
+// packages/server/src/world/realm/pieces/woodside.ts
+var meeting4 = (d, at9) => meeting({ ...d, get at() {
+  return at9();
+}, r: 70 }, (level4) => taleXp(Math.min(level4, 20)));
+var here3 = (p) => p.level >= 13 && p.level <= 23;
+var did2 = (p, ...ids) => ids.some((id4) => p.tales.done.includes(`tale:elderwood:${id4}`) || p.tales.active.some((t3) => t3.id === `tale:elderwood:${id4}`));
+var wood = (hub) => squareOf2("elderwood", hub);
+var LETTER = meeting4({
+  id: "letter",
+  title: "Not at Home",
+  body: "folk_carter",
+  name: "A Postman Without a Cart",
+  comes: "A man with a sack on each shoulder is trying to catch up with you",
+  meant: here3,
+  tick(m) {
+    const { zone: zone2, run: run2, e, p, age } = m;
+    switch (run2.step) {
+      case 1:
+        keepUp2(zone2, e, p);
+        if (speak(m, [["Ho! Are you Lisle? Lisle of the Low Elm?", 3e3], ["The cart's under a tree. The horse went home. I've still got the post.", 3800], ["I've brought him one a week for two years, and he's never in.", 3400]])) return on(m, 2, "Stand still, or walk on");
+        return null;
+      case 2:
+        look2(e, p.move);
+        if (far4(e, p) > 9) {
+          says(zone2, e, "I'll put that you've moved!");
+          run2.last = 'He is writing "moved" on it.';
+          return on(m, 4);
+        }
+        return p.spd < 0.5 && age > 3e3 ? on(m, 3, "He is opening it") : null;
+      case 3:
+        look2(e, p.move);
+        if (speak(m, [["You'll do. I only want somebody to have HAD it.", 3200], ['"Are you eating. It has rained. The dog asks after you."', 3800], ["That's all. It's always that. I read them, so that they've been read.", 3800], ["There was this in it. It'd only go back.", 2800]])) return on(m, 4);
+        return null;
+      default:
+        return leaves(m) ? "good" : null;
+    }
+  },
+  end: { good: "You have been written to. It has rained there, too.", bad: "Behind you somebody is calling a name into the wood, and waiting." },
+  share: 0.3,
+  coins: 20,
+  goods: { stew: 1 }
+}, () => {
+  const { x, z: z2 } = wood("five_nights");
+  return { x: x + 25, z: z2 + 185 };
+});
+var LINEN2 = meeting4({
+  id: "linen",
+  title: "Much Better, Thank You",
+  body: "folk_smith",
+  name: "A Man With a Clean Thumb",
+  comes: "Somebody is walking towards you, very upright. One of his thumbs is wrapped up in white",
+  meant: (p) => here3(p) && did2(p, "bridge_graft", "eleven_short", "to_rootholm"),
+  tick(m) {
+    const { zone: zone2, run: run2, e, p, age } = m;
+    switch (run2.step) {
+      case 1:
+        keepUp2(zone2, e, p);
+        if (speak(m, [["I feel much better, thank you.", 2800], ["They had me for a fortnight. I'd only cut my thumb.", 3200], ["It's very clean up there. One hangs quite still, and somebody hums.", 3800]])) return on(m, 2, "Stand still, or walk on");
+        return null;
+      case 2:
+        look2(e, p.move);
+        if (far4(e, p) > 9) {
+          says(zone2, e, "They'll find you! They're very good like that!");
+          run2.last = "He is holding his thumb up to the light.";
+          return on(m, 4);
+        }
+        return p.spd < 0.5 && age > 3e3 ? on(m, 3, "He has seen the cut on your hand") : null;
+      case 3:
+        look2(e, p.move);
+        if (speak(m, [["Oh. You want to have that looked at.", 3e3], ["I could show you where. No? It's no trouble. They'd come to YOU.", 3800], ["Put this on it, then. So that it doesn't smell of anything.", 3400]])) return on(m, 4);
+        return null;
+      default:
+        return leaves(m) ? "good" : null;
+    }
+  },
+  end: { good: "You have a salve, and you have looked up into the branches twice.", bad: "He feels much better, and is saying so to a tree." },
+  share: 0.3,
+  coins: 6,
+  goods: { potion: 2 }
+}, () => {
+  const a = wood("thornglade"), b2 = PLACES4["elderwood:ringed_acre"], k = 175 / Math.hypot(b2.x - a.x, b2.z - a.z);
+  return { x: a.x + (b2.x - a.x) * k, z: a.z + (b2.z - a.z) * k };
+});
+var TICK = meeting4({
+  id: "tick",
+  title: "Kindly Tick One",
+  body: "folk_magister",
+  name: "A Gentleman From the Company",
+  comes: "Somebody with a board and a pencil is picking his way towards you",
+  meant: (p) => here3(p) && did2(p, "fallen_twice", "oak_tongue", "old_stagger"),
+  tick(m) {
+    const { zone: zone2, run: run2, e, p, age } = m;
+    switch (run2.step) {
+      case 1:
+        keepUp2(zone2, e, p);
+        if (speak(m, [["The Fairlight Company thanks you for your patience.", 3e3], ["Have you been inconvenienced by the felling? One, not at all. Two, hardly.", 4200], ["There is no three.", 2e3]])) return on(m, 2, "Stand still, or walk on");
+        return null;
+      case 2:
+        look2(e, p.move);
+        if (far4(e, p) > 9) {
+          says(zone2, e, "Not at all! Thank you!");
+          run2.last = "He has ticked it for you.";
+          return on(m, 4);
+        }
+        return p.spd < 0.5 && age > 3e3 ? on(m, 3, "A long way off something comes down") : null;
+      case 3:
+        look2(e, p.move);
+        if (speak(m, [["That was the wind.", 2600], ["We are to say that it was the wind.", 2800], ["Hardly, then? You have a very honest face. It does me good when they say hardly.", 4200], ["There is a small sum for taking part. Kindly do not mention it.", 3200]])) return on(m, 4);
+        return null;
+      default:
+        return leaves(m) ? "good" : null;
+    }
+  },
+  end: { good: "In the opinion of those asked, it was hardly.", bad: "In the opinion of those asked, it was not at all." },
+  share: 0.3,
+  coins: 34
+}, () => {
+  const a = wood("thornglade"), b2 = PLACES4["elderwood:windfalls"];
+  return wayFrom("elderwood", a, { x: b2.x, z: b2.z }, 170);
+});
+var ARREARS = meeting4({
+  id: "arrears",
+  title: "In Arrears",
+  body: "osier",
+  name: "Something With a Light in It",
+  comes: "Something made of twigs has stepped out of the fern, and is keeping up",
+  meant: (p) => here3(p) && did2(p, "black_and_poor", "to_rootholm"),
+  tick(m) {
+    const { zone: zone2, run: run2, e, p, age } = m;
+    switch (run2.step) {
+      case 1:
+        keepUp2(zone2, e, p);
+        if (speak(m, [["Tk.", 1800], ["Tk. Tk.", 2e3]])) return on(m, 2, "It is counting your buttons. Stand still, or walk on");
+        return null;
+      case 2:
+        look2(e, p.move);
+        if (far4(e, p) > 9) {
+          says(zone2, e, "Tk! Tk! Tk!");
+          run2.last = "It has written that down.";
+          return on(m, 4);
+        }
+        return p.spd < 0.5 && age > 4e3 ? on(m, 3, "It has taken one of them. The second from the top") : null;
+      case 3:
+        look2(e, p.move);
+        if (speak(m, [["Tk.", 3200], ["Tk, tk, tk, tk.", 3600]])) return on(m, 5, "It is writing you a receipt");
+        return null;
+      case 5:
+        look2(e, p.move);
+        return age > 3800 ? on(m, 4) : null;
+      default:
+        return leaves(m) ? "good" : null;
+    }
+  },
+  end: { good: "You are one button short. You have a receipt for it, and change.", bad: "There is a bent twig in your hood. You did not feel it being put there." },
+  share: 0.35,
+  coins: 9
+}, () => wayFrom("elderwood", wood("thornglade"), wood("five_nights"), 215));
+var DOOR4 = meeting4({
+  id: "door",
+  title: "Mind the Step",
+  body: "folk_farmwife",
+  name: "A Woman Carrying a Door",
+  comes: "A woman is coming along the way with a front door on her back",
+  meant: (p) => here3(p) && did2(p, "to_rootholm"),
+  tick(m) {
+    const { zone: zone2, run: run2, e, p, age } = m;
+    switch (run2.step) {
+      case 1:
+        keepUp2(zone2, e, p);
+        if (speak(m, [["It's only the door. The rest of it got up on Monday, and went.", 3600], ["I was in the garden. It's the one day in the year I weed.", 3400], ["Would you stand there? No. On the outside.", 2800]])) return on(m, 2, "Stand still, or walk on");
+        return null;
+      case 2:
+        look2(e, p.move);
+        if (far4(e, p) > 9) {
+          says(zone2, e, "I'll say you called!");
+          run2.last = "She has leant it against a tree. It is not one that she knows.";
+          return on(m, 4);
+        }
+        return p.spd < 0.5 && age > 3e3 ? on(m, 3, "She has put the door up between you") : null;
+      case 3:
+        look2(e, p.move);
+        if (speak(m, [["Now you knock.", 2400], ["Who is it?", 2400], ["Oh! It's YOU. Come in, come in. Mind the step.", 3400], ["There. That's all I wanted. One does miss it.", 3200]])) return on(m, 4);
+        return null;
+      default:
+        return leaves(m) ? "good" : null;
+    }
+  },
+  end: { good: "You have been inside. It was nice. There was a draught.", bad: "Behind you somebody is knocking, and nobody is in." },
+  share: 0.3,
+  coins: 14,
+  goods: { stew: 1 }
+}, () => wayFrom("elderwood", wood("five_nights"), wood("rootholm"), 350));
+var BLINK = meeting4({
+  id: "blink",
+  title: "While I Blink",
+  body: "host_levy",
+  name: "A Levyman Walking Backwards",
+  comes: "A soldier of the Host is coming along the way, the wrong way round",
+  meant: (p) => here3(p) && p.level >= 14 && did2(p, "notice"),
+  tick(m) {
+    const { zone: zone2, run: run2, e, p, age } = m;
+    switch (run2.step) {
+      case 1:
+        keepUp2(zone2, e, p);
+        if (speak(m, [["Don't turn round! I've got this side.", 2800], ["They don't do it while you look at them. On Sunday we were eleven.", 3800], ["Could you take the big one? Only while I blink.", 3e3]])) return on(m, 2, "Stand still, or walk on");
+        return null;
+      case 2:
+        look2(e, p.move);
+        if (far4(e, p) > 9) {
+          says(zone2, e, "Not BOTH of us! Somebody has to look!");
+          run2.last = "He is looking at all of them, one after the other, very quickly.";
+          return on(m, 4);
+        }
+        return p.spd < 0.5 && age > 3e3 ? on(m, 3, "You are looking at a tree") : null;
+      case 3:
+        look2(e, p.move);
+        if (speak(m, [["Have you got him? Have you GOT him?", 2800], ["Oh, that's good. Oh, that's lovely. One more.", 3200], ["Right. I've got him again. Did he do anything?", 3200], ["He's nearer, isn't he. No. Don't tell me.", 3200]])) return on(m, 4);
+        return null;
+      default:
+        return leaves(m) ? "good" : null;
+    }
+  },
+  end: { good: "He has blinked twice. That has to last him until tomorrow.", bad: "There are a great many trees." },
+  share: 0.35,
+  coins: 12,
+  goods: { might: 1 }
+}, () => {
+  const { x, z: z2 } = PLACES4["elderwood:greenfall"];
+  return { x, z: z2 - 140 };
+});
+var BEECH = meeting4({
+  id: "beech",
+  title: "About a Beech",
+  body: "folk_farmer",
+  name: "A Man With a Young Tree",
+  comes: "A man with a small tree under his arm is looking you up and down",
+  meant: (p) => here3(p) && did2(p, "notice"),
+  tick(m) {
+    const { zone: zone2, run: run2, e, p, age } = m;
+    switch (run2.step) {
+      case 1:
+        keepUp2(zone2, e, p);
+        if (speak(m, [["Don't tell me. I like to guess.", 2600], ["You stoop a bit, and you've slept badly. About a beech.", 3400], ["It isn't for NOW! One likes to have them in the ground in good time.", 3600]])) return on(m, 2, "Stand still, or walk on");
+        return null;
+      case 2:
+        look2(e, p.move);
+        if (far4(e, p) > 9) {
+          says(zone2, e, "Birch, then! They never hold still, either!");
+          run2.last = "He has crossed out the beech.";
+          return on(m, 4);
+        }
+        return p.spd < 0.5 && age > 3e3 ? on(m, 3, "He is measuring you with his eyes shut") : null;
+      case 3:
+        look2(e, p.move);
+        if (speak(m, [["Shoulders of an oak. But an oak takes ninety years, and people can't always wait.", 4200], ["I've a place by the stream. You'd hear the water. Well. You wouldn't.", 3800], ["Drink this, if it gets near. I'd sooner it had time to root.", 3400]])) return on(m, 4);
+        return null;
+      default:
+        return leaves(m) ? "good" : null;
+    }
+  },
+  end: { good: "Somewhere in the Named Wood there is a small tree with your name on it.", bad: "He has put you down for a birch." },
+  share: 0.3,
+  coins: 10,
+  goods: { potion: 1 }
+}, () => {
+  const a = wood("rootholm"), b2 = PLACES4["elderwood:greenfall"], k = 200 / Math.hypot(b2.x - a.x, b2.z - a.z);
+  return { x: a.x + (b2.x - a.x) * k, z: a.z + (b2.z - a.z) * k };
+});
+var WOODSIDE = [LETTER, LINEN2, TICK, ARREARS, DOOR4, BLINK, BEECH];
+
 // packages/server/src/world/realm/pieces/index.ts
-var REALM_PIECES = [FOURTH, GOOSE, HUE, DROVE, TUESDAY, ...ROADSIDE2];
+var REALM_PIECES = [FOURTH, GOOSE, HUE, DROVE, TUESDAY, ...ROADSIDE2, ...WOODSIDE];
 
 // packages/server/src/world/vale/pieces.ts
 var PIECE_TICKS = 2;
@@ -101063,7 +101375,7 @@ var PIECES = [STAMPEDE, COUNT3, STACK_FIRE, LANTERNS2, SERVICE2, SUPPER, CLIMB, 
 var piecesOf3 = (zone2) => zone2.vale ? PIECES : zone2.realm ? REALM_PIECES : [];
 var pieceNamed = (name3, zone2) => (zone2 ? piecesOf3(zone2) : PIECES).find((p) => p.id === `piece:${name3}`);
 var PIECE_NAMES = PIECES.map((p) => p.id.slice(6));
-var REST_MS2 = 9e4;
+var REST_MS3 = 9e4;
 var AGAIN = 0.35;
 var GRACE_MS2 = 25e3;
 var AWAY2 = 1.5;
@@ -101076,7 +101388,7 @@ var stageOf2 = (zone2) => {
 };
 var runningPieces = (zone2) => stages.get(zone2)?.runs ?? [];
 var knows = (s, p, id4) => s.seen.get(p.name)?.has(id4) ?? false;
-var here3 = (piece2, p, r = piece2.r) => p.state !== "dead" && Math.hypot(p.move.x - piece2.at.x, p.move.z - piece2.at.z) <= r;
+var here4 = (piece2, p, r = piece2.r) => p.state !== "dead" && Math.hypot(p.move.x - piece2.at.x, p.move.z - piece2.at.z) <= r;
 function next(zone2, run2, text4) {
   run2.step++;
   run2.stepAt = zone2.now;
@@ -101143,7 +101455,7 @@ function runPieces(zone2) {
   const s = stageOf2(zone2);
   if (zone2.tick % 20 === 0 && zone2.players.size > 0) for (const piece2 of piecesOf3(zone2)) {
     if (s.runs.some((r) => r.piece === piece2 || Math.hypot(r.piece.at.x - piece2.at.x, r.piece.at.z - piece2.at.z) < r.piece.r + piece2.r * 0.5)) continue;
-    const by5 = [...zone2.players.values()].filter((p) => here3(piece2, p, piece2.r * 0.85) && piece2.meant(p)), fresh2 = by5.some((p) => !knows(s, p, piece2.id));
+    const by5 = [...zone2.players.values()].filter((p) => here4(piece2, p, piece2.r * 0.85) && piece2.meant(p) && (piece2.atOnce || !zone2.realm?.scenes.some((q) => q.goneAt === null && q.crew.has(p.id)))), fresh2 = by5.some((p) => !knows(s, p, piece2.id));
     if (by5.length > 0 && (fresh2 ? piece2.atOnce || zone2.now >= s.quietUntil : zone2.now >= (s.last.get(piece2.id) ?? 0) + piece2.everyMs)) startPiece(zone2, piece2);
   }
   for (const run2 of s.runs) step4(zone2, s, run2);
@@ -101158,7 +101470,7 @@ function startPiece(zone2, piece2) {
 }
 function step4(zone2, s, run2) {
   const { piece: piece2 } = run2;
-  for (const p of zone2.players.values()) if (!run2.crew.has(p.id) && here3(piece2, p)) {
+  for (const p of zone2.players.values()) if (!run2.crew.has(p.id) && here4(piece2, p)) {
     run2.crew.add(p.id);
     s.told.delete(run2);
   }
@@ -101169,7 +101481,7 @@ function step4(zone2, s, run2) {
       run2.strayed.delete(id4);
       continue;
     }
-    if (p.state === "dead" || here3(piece2, p, piece2.r * AWAY2)) {
+    if (p.state === "dead" || here4(piece2, p, piece2.r * AWAY2)) {
       run2.strayed.delete(id4);
       continue;
     }
@@ -101183,7 +101495,7 @@ function step4(zone2, s, run2) {
   }
   const left = [...run2.crew].some((id4) => {
     const p = zone2.players.get(id4);
-    return p && here3(piece2, p, piece2.r * AWAY2);
+    return p && here4(piece2, p, piece2.r * AWAY2);
   });
   if (piece2.hush && zone2.tick % 10 === 0) {
     for (const e of zone2.enemies.values()) if ((!e.mild || s.waking.some((w) => w.who.has(e))) && e.slot && e.threat.entries.size === 0 && Math.hypot(e.move.x - piece2.at.x, e.move.z - piece2.at.z) < piece2.hush) {
@@ -101204,7 +101516,7 @@ function step4(zone2, s, run2) {
   }
   else for (const id4 of run2.crew) zone2.players.get(id4)?.outbox.push(over2(piece2));
   s.last.set(piece2.id, zone2.now);
-  s.quietUntil = zone2.now + REST_MS2;
+  s.quietUntil = zone2.now + REST_MS3;
   run2.step = -1;
 }
 var over2 = (piece2) => ({ t: "scene", tale: piece2.id, text: null });
@@ -101324,12 +101636,12 @@ function taleAction(zone2, p, action, id4, rewardChoice = 0) {
   if (action === "abandon") {
     if (!findTale(p, id4)) return;
     abandonTale(p, id4);
-    const here6 = personInReach(zone2, p);
-    if (here6) talkTo(zone2, p, here6);
+    const here7 = personInReach(zone2, p);
+    if (here7) talkTo(zone2, p, here7);
     return;
   }
   if (p.state === "dead") return;
-  const here5 = [...zone2.npcs.values()].filter((e) => e.person && inReach(p, e) && isThereFor(p, e.person)), one5 = here5.find((e) => talesAt(p, e.person.id).some((o) => o.id === id4 && (action === "accept" ? o.status === "available" || o.status === "past" : o.status === "ready"))) ?? here5[0];
+  const here6 = [...zone2.npcs.values()].filter((e) => e.person && inReach(p, e) && isThereFor(p, e.person)), one5 = here6.find((e) => talesAt(p, e.person.id).some((o) => o.id === id4 && (action === "accept" ? o.status === "available" || o.status === "past" : o.status === "ready"))) ?? here6[0];
   if (!one5) return refuse10(p, "There is no one here to talk to about that.");
   const t3 = TALES[id4], cheers = t3 && endOf2(t3, findTale(p, id4)?.parts ?? []).cheers;
   if (action === "accept" ? acceptTale(p, one5.person.id, id4) : finishTale(zone2, p, one5.person.id, id4, rewardChoice)) callAfter(zone2, p, one5.person.id, action === "accept" ? t3.calls : cheers);
@@ -101837,9 +102149,9 @@ function creditTales(zone2, p, e) {
     const all6 = slain.get(p) ?? /* @__PURE__ */ new Set();
     slain.set(p, all6.add(e.def.id));
   }
-  for (const { tale: tale2, i, goal: goal2 } of openGoals(p, "kill")) if (goal2.enemies.includes(e.def.id)) advance(p, tale2.id, i);
+  for (const { tale: tale2, i, goal: goal2 } of openGoals(p, "kill")) if (goal2.enemies.includes(e.def.id) && isMeant(tale2, e.def.id, e.level)) advance(p, tale2.id, i);
   for (const { tale: tale2, i, goal: goal2 } of openGoals(p, "collect")) {
-    if (!goal2.from.includes(e.def.id)) continue;
+    if (!goal2.from.includes(e.def.id) || !isMeant(tale2, e.def.id, e.level)) continue;
     const misses = unlucky.get(p) ?? /* @__PURE__ */ new Map(), n2 = misses.get(tale2.id) ?? 0, found4 = n2 >= PATIENCE2 || zone2.rng() < goal2.chance;
     misses.set(tale2.id, found4 ? 0 : n2 + 1);
     unlucky.set(p, misses);
@@ -102082,10 +102394,10 @@ var figure = (key12, make2) => ({ key: key12, make: make2 });
 var LIFE = {
   id: "finds",
   cell(cx, cz, zone2) {
-    const here5 = findsIn(cx, cz);
-    if (here5.length === 0) return null;
+    const here6 = findsIn(cx, cz);
+    if (here6.length === 0) return null;
     const w = zone2.collision, figures = [], spawns2 = [];
-    for (const f of here5) {
+    for (const f of here6) {
       const at9 = standOf(f), who3 = f.text.who;
       if (f.kind === "beast") {
         const foe3 = f.text.foe ?? foeFor(f, "@beast", 0), p = outOf2(f, 0.5, 2);
@@ -102282,8 +102594,9 @@ function metaFor(zone2, p, e) {
       return questForChest(p, e) ? intern("deliver") : p.carrying === null && isBank(zone2, e) ? intern("bank") : intern(null);
     case "siege_engine":
       return questForEngine(p, e) ? intern("burn", WORLD_ABILITIES.use_engine.castMs) : intern(null);
-    case "merchant":
     case "villager":
+      return e.wire.d === "hound" ? intern("talk", 0, null, { prompt: `Pat ${e.name}` }) : TALK;
+    case "merchant":
       return TALK;
     case "waystone":
       return e.to ? intern("travel", 0, null, { prompt: e.to.prompt }) : e.way !== null ? WAYSTONE : NOTHING4;
@@ -104199,10 +104512,10 @@ function createWorldSaver({ db, rows: rows5, saver, world: world2, log: log2, fl
     const minutes = Math.min(now - sampledAt, 3 * sampleMs) / 6e4;
     sampledAt = now;
     const hour = Math.floor(Date.now() / HOUR2) * HOUR2;
-    const here5 = /* @__PURE__ */ new Set();
+    const here6 = /* @__PURE__ */ new Set();
     for (const p of saver.players) {
       const id4 = p.characterId;
-      here5.add(id4);
+      here6.add(id4);
       if (!present2.has(id4)) add2("sessions", null, "", 1);
       if (p.zoneId === "frontier") add2("player_minutes", nodeAt(p.move.x, p.move.z), "", minutes);
       const key12 = `${hour}${SEP}${id4}`;
@@ -104211,7 +104524,7 @@ function createWorldSaver({ db, rows: rows5, saver, world: world2, log: log2, fl
         seen2.set(key12, { hour, id: id4 });
       }
     }
-    present2 = here5;
+    present2 = here6;
     if (known6.size > 5e4) known6 = new Set(seen2.keys());
   };
   const takeBatch = () => {
@@ -107121,9 +107434,9 @@ function settleTowns(zone2, o) {
 function* everybodyIn(zones) {
   for (const z2 of zones) yield* z2.players.values();
 }
-var here4 = /* @__PURE__ */ new WeakMap();
+var here5 = /* @__PURE__ */ new WeakMap();
 var forgetTowns2 = (p) => {
-  here4.delete(p);
+  here5.delete(p);
 };
 function runTowns(zone2) {
   const w = zone2.towns;
@@ -107132,8 +107445,8 @@ function runTowns(zone2) {
   w.lastAt = zone2.now;
   w.clockMs += dt;
   for (const p of zone2.players.values()) {
-    if (here4.get(p) !== zone2.tick - 1) tellTowns(w, p);
-    here4.set(p, zone2.tick);
+    if (here5.get(p) !== zone2.tick - 1) tellTowns(w, p);
+    here5.set(p, zone2.tick);
   }
   if (zone2.now >= w.stepAt) {
     const days4 = Math.min(6e4, w.stepAt === 0 ? 0 : zone2.now - w.stepAt + STEP_MS2) / DAY_MS;
@@ -107253,8 +107566,8 @@ function createStreets(cx, cz, half, free3) {
       return k < 0 ? 0 : fields2.get(k)?.n ?? 0;
     },
     exit(x, z2, toX, toZ, r) {
-      const goal2 = stand3(toX, toZ), here5 = stand3(x, z2), f = goal2 < 0 ? void 0 : fields2.get(goal2);
-      if (!f?.done || here5 >= 0 && f.far[here5] !== NONE12) return null;
+      const goal2 = stand3(toX, toZ), here6 = stand3(x, z2), f = goal2 < 0 ? void 0 : fields2.get(goal2);
+      if (!f?.done || here6 >= 0 && f.far[here6] !== NONE12) return null;
       let best = -1, near22 = Infinity;
       const n2 = Math.ceil(r);
       for (let dv = -n2; dv <= n2; dv++) for (let du = -n2; du <= n2; du++) {
@@ -107267,13 +107580,13 @@ function createStreets(cx, cz, half, free3) {
       return best < 0 ? null : { x: cx + best % W6 - half, z: cz + Math.floor(best / W6) - half };
     },
     next(x, z2, toX, toZ) {
-      const goal2 = stand3(toX, toZ), here5 = stand3(x, z2);
-      if (goal2 < 0 || here5 < 0) return null;
+      const goal2 = stand3(toX, toZ), here6 = stand3(x, z2);
+      if (goal2 < 0 || here6 < 0) return null;
       const f = begin3(goal2);
       if (!f.done) work5(f, Infinity);
       const { far: far6 } = f;
-      if (far6[here5] === NONE12) return null;
-      let k = here5;
+      if (far6[here6] === NONE12) return null;
+      let k = here6;
       for (let n2 = 0; n2 < 2 && k !== goal2; n2++) {
         let best = k;
         const m = waysFrom2(k);
@@ -107735,7 +108048,7 @@ function levelAt2(zone2, x, z2) {
     }
     return level4;
   }
-  const here5 = placeAt("continent", x, z2), l = here5 && PLACES4[here5].levels, region4 = here5 ? regionOf(here5) : regionAt(x, z2);
+  const here6 = placeAt("continent", x, z2), l = here6 && PLACES4[here6].levels, region4 = here6 ? regionOf(here6) : regionAt(x, z2);
   return l ? l[0] : region4 ? planOf(region4)?.book.def.levels[0] ?? 8 : 8;
 }
 var about3 = [];
@@ -108466,12 +108779,12 @@ var discoveryXp = (id4) => {
   return levels ? taleXp(levels[0], 0.22) : taleXp(region4 ? planOf(region4).book.def.levels[0] : 1, 0.12);
 };
 function discover(zone2, p) {
-  const here5 = placeAt(zone2.def.id, p.move.x, p.move.z);
-  if (here5 === null || p.seen.includes(here5)) return;
-  p.seen = [...p.seen, here5];
+  const here6 = placeAt(zone2.def.id, p.move.x, p.move.z);
+  if (here6 === null || p.seen.includes(here6)) return;
+  p.seen = [...p.seen, here6];
   p.outbox.push({ t: "places", seen: [...p.seen] });
-  emitAt(zone2, { e: "discovered", area: here5 }, p.move.x, p.move.z, p.id);
-  grantXp(zone2, p, discoveryXp(here5), "discovery");
+  emitAt(zone2, { e: "discovered", area: here6 }, p.move.x, p.move.z, p.id);
+  grantXp(zone2, p, discoveryXp(here6), "discovery");
 }
 
 // packages/server/src/world/vale/ways.ts
@@ -108509,7 +108822,7 @@ function settleDay(zone2) {
     const at9 = street[Math.floor(rng2() * street.length)];
     walker(body, "villager", at9.x, at9.z, { until: rng2() * 9e3, door: beds[i] ?? null });
   }
-  for (let i = 0; i < CHILDREN; i++) walker("folk_child", "villager", TOWN.x + 3 + i * 1.3, TOWN.z + 5, { kind: "child", pace: 3.3 - i * 0.12, door: homes2[homes2.length - 1 - i] ?? null });
+  for (let i = 0; i < CHILDREN; i++) walker("folk_child", "villager", TOWN.x - 6.4 + i * 1.3, TOWN.z + 9.5, { kind: "child", pace: 3.3 - i * 0.12, door: homes2[homes2.length - 1 - i] ?? null });
   walker("hound", "villager", TOWN.x - 2, TOWN.z + 6, { kind: "dog", pace: 3.6 });
   for (const [k, round15] of WATCH_ROUNDS.entries()) for (let i = 0; i < 2; i++) walker("guard", "guard", round15[0][0] + i * 1.1, round15[0][1], { kind: "round", pace: 1.45, round: round15, i: 1, until: i * 900 + k });
   const from5 = (x) => VALE_ROADS.find((r) => Math.hypot(r.points[0].x - TOWN.x - x, r.points[0].z - TOWN.z) < 3)?.points ?? [];
@@ -108953,12 +109266,12 @@ function runVale(zone2) {
 }
 var discoveryXp2 = (id4) => AREAS[id4].levels ? 20 + 18 * AREAS[id4].levels[0] : 20;
 function discover2(zone2, p) {
-  const here5 = p.state === "dead" ? null : areaAt(p.move.x, p.move.z);
-  if (here5 === null || p.seen.includes(here5)) return;
-  p.seen = [...p.seen, here5];
+  const here6 = p.state === "dead" ? null : areaAt(p.move.x, p.move.z);
+  if (here6 === null || p.seen.includes(here6)) return;
+  p.seen = [...p.seen, here6];
   p.outbox.push({ t: "places", seen: [...p.seen] });
-  emitAt(zone2, { e: "discovered", area: here5 }, p.move.x, p.move.z, p.id);
-  grantXp(zone2, p, discoveryXp2(here5), "discovery");
+  emitAt(zone2, { e: "discovered", area: here6 }, p.move.x, p.move.z, p.id);
+  grantXp(zone2, p, discoveryXp2(here6), "discovery");
 }
 
 // packages/server/src/sim/ai/abilities.ts
@@ -111041,8 +111354,8 @@ function whichTown(w, p, id4) {
     const want = id4.toLowerCase().replace(/[_-]/g, " ");
     return w.all.get(id4) ?? [...w.all.values()].find((t3) => t3.s.name.toLowerCase() === want) ?? [...w.all.values()].find((t3) => t3.s.name.toLowerCase().startsWith(want)) ?? null;
   }
-  const { x, z: z2 } = p.move, here5 = townHere(w, x, z2, 60) ?? townAt(w, x, z2);
-  if (here5) return here5;
+  const { x, z: z2 } = p.move, here6 = townHere(w, x, z2, 60) ?? townAt(w, x, z2);
+  if (here6) return here6;
   let best = null, d = Infinity;
   for (const t3 of w.all.values()) {
     const q = Math.hypot(t3.s.x - x, t3.s.z - z2);
