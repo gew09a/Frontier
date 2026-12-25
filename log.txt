@@ -1,32 +1,5 @@
-  .. shore low 21 m, 111 s
-  .. shore low 42 m, 200 s
-  .. shore low 64 m, 287 s
-
-shore (76 m), low: 488k triangles, 38 calls at its end; 374 s
-  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
-  animals             42413               28            7005     41 m       2.21 %                  32 %
-  light                1575               14             158     70 m       0.22 %                   7 %
-  turning              1014                5             513     76 m       0.61 %                   8 %
-  land                 1144                1             870     42 m       0.72 %                  12 %   too much
-  grass                 775                1              55     58 m       0.11 %                   5 %
-  things                233                0              27     63 m       0.06 %                   4 %
-  .. shore auto 21 m, 206 s
-  .. shore auto 42 m, 394 s
-  time is up after 53 of 76 m
-
-shore (53 m), auto: 1203k triangles, 52 calls at its end; 484 s
-  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
-  light               35361               26            7159     11 m       6.01 %                  12 %   too much
-  animals             33128               34            2709     24 m       1.19 %                  23 %
-  grass               20364               23            6052      3 m       5.68 %                  11 %   too much
-  things                429                0              17     51 m       0.04 %                   4 %
-  .. shore high 21 m, 234 s
-  .. shore high 42 m, 438 s
-  time is up after 47 of 76 m
-
-shore (47 m), high: 1352k triangles, 52 calls at its end; 482 s
-  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
-  light               38912               30            7174     11 m       6.03 %                  12 %   too much
-  grass                2239               21             184      9 m       0.21 %                   9 %
-  things                255                0              17     45 m       0.04 %                   4 %
-  animals               172                2              51      9 m       0.10 %                   5 %
+{"kind":"boss","name":"gudgeon","crew":"mage","skill":"person","level":14,"rarity":"rare","n":25,"won":25,"secs":44.96999999999999,"low":0.55508508189
+{"kind":"boss","name":"scrivener","crew":"mage","skill":"person","level":14,"rarity":"rare","n":25,"won":22,"secs":57.55681818181818,"low":0.426110046
+{"kind":"boss","name":"precentor","crew":"mage","skill":"person","level":14,"rarity":"rare","n":25,"won":25,"secs":62.35199999999999,"low":0.515607982
+{"kind":"boss","name":"cellarer","crew":"mage","skill":"person","level":14,"rarity":"rare","n":25,"won":23,"secs":38.42391304347827,"low":0.7081099404
+{"kind":"boss","name":"abbot","crew":"mage","skill":"person","level":14,"rarity":"rare","n":25,"won":25,"secs":62.43199999999999,"low":0.4422340131098
