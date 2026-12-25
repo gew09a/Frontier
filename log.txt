@@ -1,60 +1,60 @@
-19:39  L16  done    Something for the Stomach
-19:40  L16          -> a golden mark: Florrie Skell (122 m)
-19:49  L16  person  Florrie Skell
-20:01  L16  quest   A Whale on the Lid
-        offered at level 16, meant for 18
-20:03  L16          -> Not a Pet: Rope goats untied for good (336 m)
-20:04  L16  person  Hild Stay
-20:30  something in the way at -3359.8, -2491.4 towards -3358.4, -2492.0
-20:43  L16  place   The Dimming
-21:16  L16  foe     Borrower
-22:48  L16          -> She Looked Me in the Eye: Rope ends (149 m)
-24:57  L16          -> A Respectable Weight: Round stones (70 m)
-26:19  L16  foe     Ash Hound
-27:27  L16          -> to Agnes Thole with A Respectable Weight (369 m)
-29:16  L16  done    A Respectable Weight
-29:18  L16          -> to Una Cleat with She Looked Me in the Eye (21 m)
-29:34  L16  done    She Looked Me in the Eye
-29:44  L16  quest   Forty Foot, Straight
-        offered at level 16, meant for 18
-29:45  L16          -> to Net Shed with Not a Pet (5 m)
-29:52  L16          -> a golden mark: Net Shed (2 m)
-29:59  L16  quest   For Thursday
-        offered at level 16, meant for 17
-track -3620,-2261 -3621,-2262 -3621,-2262 -3621,-2262 -3621,-2262 -3616,-2278 -3611,-2311 -3603,-2342 -3602,-2375 -3602,-2408 -3595,-2439 -3594,-2472 -3592,-2505 -3571,-2529 -3548,-2554 -3526,-2578 -3
+   26:46 70% life 10% to spend, at 3642,-254: riven:spark48 2 m 23%
+   26:48 64% life 9% to spend, at 3648,-254: nobody
+   26:50 63% life 16% to spend, at 3661,-254: nobody
+   26:52 61% life 24% to spend, at 3673,-251: nobody
+   26:54 61% life 16% to spend, at 3684,-256: nobody
+   26:56 61% life 15% to spend, at 3684,-256: riven:line_cutter47 10 m 83%, riven:cutter_bow47 19 m 100%
+   26:58 34% life 15% to spend, at 3684,-256: riven:line_cutter47 2 m 63%, riven:cutter_bow47 20 m 100%
+   27:00 9% life 5% to spend, at 3684,-256: riven:line_cutter47 2 m 44%, riven:cutter_bow47 20 m 100%
+        began at 62%, 10 s, most at once 2, potions 3: Line-Cutter 47 after 3 s 24%, Line-Cutter Lookout 47 after 3 s 100%
+27:01  fell at 3684, -256, beside riven:line_cutter 47
+27:01  L47  event   died
+27:11  L47          -> What Was Left to Say: Show Goodwin the tag (105 m)
+27:42  L47          -> to Ivo Tarn with What Was Left to Say (68 m)
+28:15  L47  done    What Was Left to Say
+28:15  L47  gear    Moonsilver Lodestone of the West Wind (uncommon trinket 47)
+28:17  L47  gear    Moonsilver Lodestone of the West Wind (uncommon trinket 47)
+28:19  L47          -> a golden mark: The Loose Ends (42 m)
+28:44  L47  quest   Has Not Been Visited
+        offered at level 47, meant for 48
+28:46  L47          -> a golden mark: Dunstan Fell (9 m)
+29:12  L47  quest   Guests of the House
+        offered at level 47, meant for 48
+29:15  L47          -> Weight on the Line: Line vultures driven off (125 m)
+track 3319,-260 3318,-261 3318,-261 3318,-261 3318,-261 3318,-261 3337,-279 3358,-305 3369,-336 3384,-365 3404,-391 3423,-418 3452,-429 3481,-412 3513,-405 3545,-397 3551,-390 3551,-390 3551,-390 3551
 
-mage: level 16 after 30 min, 3 deaths, 40 kills, 7 quests, 23738 coins; xp discovery 2550, quest 17195, kill 6993
-levels: 16 at 0:00  16 at 0:00
-more than 3 min without news: 21:16-26:19 after Borrower
-time: walk 48%, fight 19%, read 15%, rest 6%, work 5%, idle 5%, dead 1%; words 11% of it all, the rest of the reading is buttons and lessons (offers 7.8%, buttons 3.7%, rewards 3.6%, clothes 0.1%, sho
+mage: level 47 after 30 min, 8 deaths, 33 kills, 6 quests, 74686 coins; xp discovery 5890, quest 36705, kill 21079
+levels: 47 at 0:00  47 at 0:00
+more than 3 min without news: none
+time: walk 42%, fight 18%, read 25%, rest 4%, work 4%, idle 4%, dead 3%; words 22% of it all, the rest of the reading is buttons and lessons (offers 15.0%, rewards 4.9%, buttons 2.7%, scenes 1.8%, sho
 min  walk fight read rest work  alone  where | new
-  0    38    0   18    0    0     0  The Goat Rigs | level level 16; place The Goat Rigs; place Gannet Haven; foe Rope Goat; foe Bonxie; person Barnaby Quince; quest Twelve in a Year; quest Sails, Sig
-  1    28    0   30    0    0    12  Gannet Haven | person Bet Halyard; person Ffion Glass; person Petra Locker; person Una Cleat; person Net Shed; person Perran Skell; person Corwen Daw; done Twelve 
-  2    16    0   22    0   15     0  Gannet Haven | quest Not a Pet; quest Not the Brown; quest One for Each; person Nell Tarry; person Morwen Oakum
-  3    14    0   27    0   13     0  Gannet Haven | done One for Each; quest She Looked Me in the Eye; quest Fresh Tonight; person Hester Thwart
-  4    25    0   26    0    3     1  Gannet Haven | person Agnes Thole; quest A Respectable Weight; quest That Isn't Weather
-  5    27    0   27    0    0    10  Gannet Haven, The Hard | place The Hard; person Tib Ledger; quest One for the Bird; person Isa Rowan; quest His Share; person Fish Scale; quest Fewer Legs
-  6    26   32    0    0    0    14  The Hard, The Wrack Line | place The Wrack Line; foe Rock Conger; foe The Constant Heart; foe Crabling; event died
-  7    52    0    0    0    0    47  The Wrack Line, The Hard | 
-  8    46   14    0    0    0    30  The Hard, The Wrack Line | foe Wrack Crab
-  9    10   31    0   12    4     0  The Wrack Line | 
- 10    38   13    0    0    8     0  The Wrack Line | foe Twice-Fired; foe Fire-Pot Boy
- 11    31   13    0    0   12     0  The Wrack Line | 
- 12    28   15    0   13    2     0  The Wrack Line, The Egg Ledges | place The Egg Ledges
- 13    22   15   11    0    0     1  The Egg Ledges, Wrackstead | event died; person Joan Bilge; person A Ship's Bottom; place Wrackstead; person Merrin Vane; quest Two Plates on a Tuesday
- 14    41   17    0    0    0    24  Wrackstead, The Egg Ledges | person Tamsin Rudder; event died
- 15    37    0   11    0    1     8  The Egg Ledges, Wrackstead | person Hob Keelson; quest It Had a Dog on Monday
- 16    29   18    2    4    7     0  The Egg Ledges | foe Handprint Pike; foe Ash Levy; gear Bronze Signet of the Kiln (uncommon finger 19)
- 17    49    0    1    0    7     8  The Egg Ledges, Wrackstead | 
- 18    29    0   23    0    0    15  Wrackstead, The Hard, Gannet Haven | done His Share; quest Whoever's They Are
- 19    24    0   32    0    0     0  Gannet Haven | done Not the Brown; done Something for the Stomach; person Florrie Skell
- 20    36   19    1    0    1    18  Gannet Haven, The Dimming | quest A Whale on the Lid; person Hild Stay; place The Dimming
- 21    15   28    0   16    1     0  The Dimming | foe Borrower
- 22    10   29    0   18    1     2  The Dimming | 
- 23    26   33    0    0    2     0  The Dimming, The Goat Rigs | 
- 24    13   22    0   21    2     0  The Goat Rigs | 
- 25    24   17    0    9    8     0  The Goat Rigs | 
- 26    14   20    0   20    6     0  The Goat Rigs | foe Ash Hound
- 27    53    0    0    0    5     0  The Goat Rigs | 
- 28    49   10    0    0    1    15  The Goat Rigs, Gannet Haven | 
- 29    10    0   44    0    0     0  Gannet Haven | done A Respectable Weight; done She Looked Me in the Eye; quest Forty Foot, Straight; quest For Thursday
+  0    34    0   22    0    0     2  First Knot, The Hawsers, Edge | level level 47; place Edge; place First Knot; person Perrin Shale; quest Mind the Step; place The Hawsers; foe Ledge Goat; foe Line
+  1    17    0   41    0    0     0  Edge | person Anselm Wray; person Tamsel; person Bec; person Hesper Loam; person The Loose Ends; person Os; person Dunstan Fell; person Berengaria Post; done Mind 
+  2    24    0   26    0    8     0  Edge | quest Included in the Price
+  3    28    0   21    0    8     0  Edge | done Included in the Price
+  4    24    0   19    0   13     0  Edge | quest Tonight: You; quest Weight on the Line
+  5    21    0   36    0    0     0  Edge | quest Rye, Cut in Two; person Ivo Tarn
+  6    25    0   34    0    0     4  Edge | quest Did Anybody Ask Them?; person Verity Sable
+  7    26   14   17    0    1     7  Edge, The Arches | quest One, Two, Three, Four; person Linnet Sharpe; foe Hauled-Up Dead; place The Arches
+  8    10   26    0   16    1     0  The Arches, Edge | foe Line Vulture; event died
+  9    38   16    0    2    1     9  Edge, The Arches | 
+ 10    11   30    0    8    1     0  The Arches, Edge | event died
+ 11    49   10    0    0    1    10  Edge, The Arches | 
+ 12    43   14    0    0    1     0  The Arches | foe Midmost Sleeper
+ 13    20   15    0   17    7     0  The Arches | 
+ 14    21   26    0    0    4     2  The Arches, Edge | event died
+ 15    35    8    0    0   13     5  Edge, The Arches | 
+ 16    24   27    0    0    5     0  The Arches | event died
+ 17     5    0   48    0    0     0  The Arches, Edge | done Hold This a Moment; quest One Stroke
+ 18    26    0   31    0    0     0  Edge | done Rye, Cut in Two; quest Let Down Gently
+ 19    32    0   25    0    0    13  Edge, The Arches | quest The Other Person's Lines
+ 20    15   29    0   14    2     0  The Arches | 
+ 21    24   26    0    0    0     8  The Arches, Edge | event died
+ 22    37   14    0    0    0    10  The Arches, Edge | event died
+ 23    21   24    0   11    2     0  The Arches | 
+ 24    16   11   25    0    0     0  The Arches, Edge | event died; done Let Down Gently
+ 25    26    0   31    0    0     1  Edge | quest What Was Left to Say; person Hild Garrow
+ 26    27   26    4    1    1    12  Edge, The Last Fire | place The Last Fire; foe Stray Spark
+ 27    33    2   14    0    0     0  The Last Fire, Edge | event died
+ 28    14    0   42    0    0     0  Edge | done What Was Left to Say; gear Moonsilver Lodestone of the West Wind (uncommon trinket 47); gear Moonsilver Lodestone of the West Wind (uncommon trinket 47
+ 29    34   10   14    0    0     8  Edge, The Arches | quest Guests of the House
