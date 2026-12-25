@@ -354,9 +354,9 @@ function settle(book: RegionContent): RegionPlan {
     spawns[i] = { ...s, enemy, level: Math.max(baseOf([enemy]), Math.min(s.level, cap)), ...(d < OFF_ROAD_M ? { mild: true } : {}) };
   });
   const towns = [...[...places.values()].flatMap((p) => (p.hub ? [p.hub] : [])), ...townsOver(region)];
-  if (spreads(book)) joinPlaces({ region, places, towns, hearts, spawns, structures, planted, clearings, worn, lanes, ways, spans, tilled: tilledIn(towns) });
+  const tracks = !spreads(book) ? [] : joinPlaces({ region, places, towns, hearts, spawns, structures, planted, clearings, worn, lanes, ways, spans, tilled: tilledIn(towns) });
   if (spreads(book)) arrive({
-    region, tilled: tilledIn(towns), towns: towns.map((t) => ({ x: t.square.x, z: t.square.z, r: t.r })), structures, planted, clearings, lanes, ways, bare,
+    region, tilled: tilledIn(towns), towns: towns.map((t) => ({ x: t.square.x, z: t.square.z, r: t.r })), structures, planted, clearings, lanes, ways, tracks, bare,
     feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests, ...hearts, ...Object.values(stones), ...sitesOf(region), ...spawns, ...spawns.flatMap((s) => (s.route ? evenly(s.route, 3) : []))],
   });
   const heads = headsOf(region, [...people.values(), ...wakes, ...things, ...structures.filter((q) => q.kind === 'waystone'), ...sitesOf(region).filter((q) => q.kind === 'waystone' || q.kind === 'bridge')]); structures.push(...heads.springs); for (const s of heads.springs) clearings.push({ x: s.x, z: s.z, r: 6 * s.s });

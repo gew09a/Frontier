@@ -21,7 +21,7 @@ import { evenly } from './ways.ts';
  */
 export const ARRIVE_M = 200;
 const STEP_M = 4, POINTS = ARRIVE_M / STEP_M;
-export interface Arrival { /** The country one walks in, */ into: RegionId; /** and the one one comes from: null out of a town. */ from: RegionId | null; half: number; /** Every four metres, away from the border or the town. */ pts: readonly Spot[] }
+export interface Arrival { /** The country one walks in, */ into: RegionId; /** and the one one comes from: null out of a town. */ from: RegionId | null; half: number; /** Every four metres, away from the border or the town. */ pts: readonly Spot[]; /** No road, but a track over the open country to a place. */ track?: true }
 
 interface Told { pts: Spot[]; of: (RegionId | null)[] }
 const told = new WeakMap<RoadLine, Told>();
@@ -128,21 +128,22 @@ export const MANNERS: Readonly<Record<RegionId, Manner>> = {
 
 export interface Arriving {
   region: RegionId; towns: readonly { x: number; z: number; r: number }[]; structures: Structure[]; planted: Planted[]; clearings: Clearing[];
-  lanes: readonly (readonly Spot[])[]; ways: readonly (readonly Spot[])[]; /** Turf with a picture in it. */ bare: readonly Clearing[];
+  lanes: readonly (readonly Spot[])[]; ways: readonly (readonly Spot[])[]; /** Those of the ways that lead over open country to a place. */ tracks: readonly (readonly Spot[])[]; /** Turf with a picture in it. */ bare: readonly Clearing[];
   /** Everybody who stands or walks about here, and everything one has to reach. */ feet: readonly Spot[]; /** Within so many metres of a plot, a street or a strip of a town. */ tilled(x: number, z: number, r: number): boolean;
 }
 /** Nobody walks farther than this along a road here without something beside it that is worth a look; so far one sees it beside the road; and so far before a town the open field begins, which belongs to it. */
-const BARE_M = 40, BESIDE_M = 20, BEFORE_TOWN_M = 46;
+const BARE_M = 40, BESIDE_M = 20, BEFORE_TOWN_M = 46, /** Half a track, and how much of it is worth the trouble. */ TRACK_HALF = 1.9, TRACK_M = 48;
 
 export function arrive(o: Arriving): void {
   const { region } = o, m = MANNERS[region], homes = homesOf(region), G = 24, cells = new Map<string, { x: number; z: number; r: number }[]>(), cm = (v: number): number => Math.round(v * 20) / 20;
   const book = (x: number, z: number, r: number): void => { const k = `${Math.floor(x / G)},${Math.floor(z / G)}`, l = cells.get(k); if (l) l.push({ x, z, r }); else cells.set(k, [{ x, z, r }]); };
   const near = (x: number, z: number, far: number): boolean => { for (let i = Math.floor((x - far - 12) / G); i <= Math.floor((x + far + 12) / G); i++) for (let k = Math.floor((z - far - 12) / G); k <= Math.floor((z + far + 12) / G); k++) for (const q of cells.get(`${i},${k}`) ?? []) if (Math.hypot(q.x - x, q.z - z) < far + q.r) return true; return false; };
   for (const s of o.structures) { const p = plateOf(s); book(p.cx, p.cz, p.r * 0.85); }
+  let ways = o.ways;
   const feet = o.feet.filter((f) => contRoadDistance(f.x, f.z) > -0.6);
   /** Firm ground of this country on which nothing stands yet, nobody goes (whoever goes on the road itself is in nobody's way) and nobody has laid out anything. */
   const room = (x: number, z: number, r: number): boolean => dry(x, z) && regionAt(x, z) === region && contSlope(x, z, 3) < 0.45 && !o.tilled(x, z, r * 0.8) && (r < 2 || unevenness(x, z, r * 0.7) < 0.8 + r * 0.16) && !near(x, z, r) && !holdOn(x, z, 20 + r) && !besideFind(x, z) && findsNear(x, z, 12 + r).length === 0
-    && o.towns.every((t) => Math.hypot(t.x - x, t.z - z) > t.r + BEFORE_TOWN_M - 10) && !feet.some((f) => Math.abs(f.x - x) < r + 2 && Math.abs(f.z - z) < r + 2) && !o.bare.some((b) => Math.hypot(b.x - x, b.z - z) < b.r + r) && (o.lanes.length === 0 || toLines(o.lanes, x, z, r + 6) > r + 2.4) && (o.ways.length === 0 || toLines(o.ways, x, z, r + 6) > r + 1.2);
+    && o.towns.every((t) => Math.hypot(t.x - x, t.z - z) > t.r + BEFORE_TOWN_M - 10) && !feet.some((f) => Math.abs(f.x - x) < r + 2 && Math.abs(f.z - z) < r + 2) && !o.bare.some((b) => Math.hypot(b.x - x, b.z - z) < b.r + r) && (o.lanes.length === 0 || toLines(o.lanes, x, z, r + 6) > r + 2.4) && (ways.length === 0 || toLines(ways, x, z, r + 6) > r + 1.2);
   const put = (kind: StructureKind, x: number, z: number, yaw: number, s: number, rng: Rng, like?: number): void => { const t: Structure = { kind, x: cm(x), z: cm(z), yaw: Math.round(Math.atan2(Math.sin(yaw), Math.cos(yaw)) * 100) / 100, s: Math.round(s * 100) / 100, seed: like ?? Math.floor(rng() * 256) }, p = plateOf(t); o.structures.push(t); book(p.cx, p.cz, p.r * 0.85); };
   const plant = (x: number, z: number, s: number, rng: Rng): void => { const kind = m.tree[Math.floor(rng() * m.tree.length)]!, d = growthDef(kind), r = d.r * s; if (!dry(x, z) || contSlope(x, z, 3) > d.slope || contRoadDistance(x, z) < r + 1.8 || near(x, z, r + 1) || o.tilled(x, z, r)) return; o.planted.push({ kind, x: cm(x), z: cm(z), s: Math.round(s * 100) / 100, seed: Math.floor(rng() * 4096) }); book(x, z, r + 0.5); };
   /** Lays out one of them at point `i` of the way, on the side `side`; false where there is no room for it. */
@@ -150,7 +151,7 @@ export function arrive(o: Arriving): void {
     const at = (k: number, v: number): { x: number; z: number; yaw: number } | null => { const q = a.pts[k]; if (!q) return null; const p = a.pts[Math.max(0, k - 1)]!, n = a.pts[Math.min(a.pts.length - 1, k + 1)]!, l = Math.hypot(n.x - p.x, n.z - p.z) || 1; const nx = ((n.z - p.z) / l) * side, nz = (-(n.x - p.x) / l) * side; return { x: q.x + nx * (a.half + v), z: q.z + nz * (a.half + v), yaw: Math.atan2(-nx, -nz) }; };
     const o0 = at(i, 0); if (!o0) return false; const c = Math.cos(o0.yaw), n = Math.sin(o0.yaw), spot = (u: number, v: number): Spot => ({ x: o0.x + u * c - v * n, z: o0.z - u * n - v * c }), row = w.row;
     if (row) { const step = row.every ?? 1, k0 = Math.max(0, Math.min(a.pts.length - 1 - (row.n - 1) * step, i - Math.floor(((row.n - 1) * step) / 2))), l = Array.from({ length: row.n }, (_, k) => at(k0 + k * step, row.off)); if (l.some((q) => !q || !room(q.x, q.z, 1.2) || contRoadDistance(q.x, q.z) < 0.7)) return false; }
-    if (w.pieces || !row) { const deep = w.deep / 2, mid = spot(0, deep + 0.6); if (!seen && !room(mid.x, mid.z, Math.max(deep, Math.min(w.wide, 6)) * 0.9)) return false; if (contRoadDistance(mid.x, mid.z) < deep * 0.7) return false; }
+    if (w.pieces || !row) { const deep = w.deep / 2, mid = spot(0, deep + 0.6); if (!seen && !room(mid.x, mid.z, Math.max(deep, Math.min(w.wide, 6)) * 0.9)) return false; if (contRoadDistance(mid.x, mid.z) < deep * 0.7 || (a.track && toLines([a.pts], mid.x, mid.z, deep + 6) < deep + 1)) return false; }
     if (row) { const step = row.every ?? 1, k0 = Math.max(0, Math.min(a.pts.length - 1 - (row.n - 1) * step, i - Math.floor(((row.n - 1) * step) / 2))), kind = row.of === 'wall' ? homes.wall : row.of === 'hedge' ? homes.hedge : row.of, gap = 1 + Math.floor(rng() * (row.n - 2)); for (let k = 0; k < row.n; k++) { if (step === 1 && k === gap && rng() < 0.6) continue; const q = at(k0 + k * step, row.off)!; put(kind, q.x, q.z, q.yaw + (step === 1 ? (rng() - 0.5) * 0.08 : 0), kind === 'hedge' ? 0.94 : 1, rng); } }
     for (const [kind, u, v, yaw = 0, s = 1] of w.pieces?.(rng, homes) ?? []) { const q = spot(u, v); if (dry(q.x, q.z) && regionAt(q.x, q.z) === region && !besideFind(q.x, q.z) && !o.tilled(q.x, q.z, 1)) put(kind, q.x, q.z, o0.yaw + yaw, s, rng, kind === m.mark ? Math.abs(Math.round(a.pts[0]!.x)) % 256 : undefined); }
     for (const [u, v, s] of w.trees?.(rng) ?? []) { const q = spot(u, v); plant(q.x, q.z, s, rng); }
@@ -160,15 +161,17 @@ export function arrive(o: Arriving): void {
     return true;
   };
   const marked: Spot[] = [];
-  for (const a of arrivalsIn(region, o.towns)) {
-    const b = a.pts[0]!, rng = mulberry32(hashString(`${region} arrives ${Math.round(b.x)} ${Math.round(b.z)}`)); let from = 0;
+  // A track over the open country is told the same way as a road, only that it has no border to mark.
+  const tracks = o.tracks.filter((l) => l.length * STEP_M > TRACK_M).map((l): Arrival => ({ into: region, from: null, half: TRACK_HALF, pts: l, track: true }));
+  for (const a of [...arrivalsIn(region, o.towns), ...tracks]) {
+    ways = a.track ? o.ways.filter((l) => l !== a.pts) : o.ways; const b = a.pts[0]!, rng = mulberry32(hashString(`${region} arrives ${Math.round(b.x)} ${Math.round(b.z)}`)); let from = 0;
     if (a.from) {
       // Two roads may cross the same border side by side: one pair of stones will do.
       if (!marked.some((q) => Math.hypot(q.x - b.x, q.z - b.z) < 45)) for (const side of [1, -1] as const) for (const i of [2, 3, 1, 4, 5, 7, 9]) {
         const pieces: Piece[] = [[m.mark, 0, 1.6, 0, m.s ?? 1], ...(side > 0 ? m.with : [])]; if (!lay(a, i, side, { wide: 2, deep: 2.4, pieces: () => pieces }, rng)) continue; marked.push(b); break;
       }
       from = 6;
-    } else from = Math.ceil(BEFORE_TOWN_M / STEP_M);
+    } else from = a.track ? 4 : Math.ceil(BEFORE_TOWN_M / STEP_M);
     const bag = [...m.road]; let side: 1 | -1 = rng() < 0.5 ? 1 : -1;
     for (let i = from, bare = 0; i < a.pts.length; i++) {
       const q = a.pts[i]!; bare = near(q.x, q.z, BESIDE_M - 6) ? 0 : bare + STEP_M; if (bare < BARE_M / 2) continue;

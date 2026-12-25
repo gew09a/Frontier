@@ -88,8 +88,10 @@ export function waysHome(region: RegionId, homes: readonly { name: string; gates
   });
 }
 
-export function joinPlaces(o: Joining): void {
-  const { region } = o, goals = [...o.places].flatMap(([id, p]) => (p.hub ? [] : [{ id, ...(o.hearts.find((h) => h.area === id) ?? { x: p.outline.x, z: p.outline.z }) }])); if (!goals.length) return;
+/** Gives back what it has trodden, for whoever puts something beside it. */
+export function joinPlaces(o: Joining): Spot[][] {
+  const trodden: Spot[][] = [];
+  const { region } = o, goals = [...o.places].flatMap(([id, p]) => (p.hub ? [] : [{ id, ...(o.hearts.find((h) => h.area === id) ?? { x: p.outline.x, z: p.outline.z }) }])); if (!goals.length) return trodden;
   const { of, at, what, cost, search, pathTo, again, roads } = fieldOf({ ...o, about: [...goals, ...[...o.places.values()].map((p) => p.outline)], roads: roadsOf(region, o.lanes, o.towns) });
   /** What there is no track on yet gets one. */
   const join = (path: readonly number[], id: string): void => {
@@ -108,12 +110,13 @@ export function joinPlaces(o: Joining): void {
     const next = ends.filter((o) => o !== g).sort((a, b) => Math.hypot(a.x - g.x, a.z - g.z) - Math.hypot(b.x - g.x, b.z - g.z))[0]; if (!next || Math.hypot(next.x - g.x, next.z - g.z) > NEXT_M || told.has(`${next.id} ${g.id}`)) continue; told.add(`${g.id} ${next.id}`);
     search([g.i], next.i, 0.62); if (cost[next.i] === Infinity) continue; const path = pathTo(next.i); if (path.filter((i) => !what[i]).length > path.length * 0.25) join(path, `${g.id} ${next.id}`);
   }
+  return trodden;
 
   function tread(way: Spot[], fromRoad: boolean, id: string): void {
     way = smooth(way);
     const laid = bridged(evenly(way, 4)); if (!laid) return;
     const rng = mulberry32(hashString(`${id} approach ${Math.round(way[0]!.x)} ${Math.round(way[0]!.z)}`)), fifth = (v: number): number => Math.round(v * 5) / 5, { lane } = laid;
-    o.spans.push(...laid.spans); o.ways.push(lane);
+    o.spans.push(...laid.spans); o.ways.push(lane); trodden.push(lane);
     for (const q of lane) { if (contRoadDistance(q.x, q.z) > 0.5 && (waterAt(q.x, q.z)?.depth ?? 0) <= TOO_DEEP) o.worn.push({ x: fifth(q.x + (rng() - 0.5) * 0.7), z: fifth(q.z + (rng() - 0.5) * 0.7), r: fifth(TREAD_M + rng() * 0.4) }); }
     for (let i = 0; i < lane.length; i += 2) o.clearings.push({ x: fifth(lane[i]!.x), z: fifth(lane[i]!.z), r: TREAD_M + 2 });
     for (let i = o.planted.length - 1; i >= 0; i--) { const t = o.planted[i]!; if (lane.some((q) => Math.abs(q.x - t.x) < 3 && Math.abs(q.z - t.z) < 3)) o.planted.splice(i, 1); }
