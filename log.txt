@@ -16,53 +16,35 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 2 tests using 1 worker
+Running 6 tests using 1 worker
 
-(node:2995) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:2974) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-    outlines (width x height of the difference): tier 0/tier 1 0% x 0.0%, tier 0/tier 2 0% x 0.0%, tier 0/tier 3 4% x 6.1%, tier 0/tier 4 26% x 10.6%, tier 1/tier 2 0% x 0.0%, tier 1/tier 3 4% x 6.1%, tier 1/tier 4 26% x 10.6%, tier 2/tier 3 4% x 6.1%, tier 2/tier 4 26% x 10.6%, tier 3/tier 4 26% x 9.7%
-  ✘  1 tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette (1.8m)
-(node:3897) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  ✓  1 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (38.9s)
+(node:3532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-    outlines (width x height of the difference): level 1/level 2 28% x 9.9%, level 1/level 3 39% x 13.1%, level 1/none 20% x 8.1%, level 2/level 3 36% x 11.5%, level 2/none 36% x 11.3%, level 3/none 47% x 13.7%
-  ✓  2 tests/e2e/m4-places.spec.ts:48:1 › every stronghold level has its own silhouette (1.4m)
+  ✓  2 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (36.7s)
+(node:4028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (34.9s)
+(node:4523) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  4 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (35.6s)
+(node:4995) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  5 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (34.3s)
+(node:5493) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  6 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (35.2s)
 
+  6 passed (4.7m)
 
-  1) tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ────────────────
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-    Error: pairs that look alike from afar
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 20ms
 
-    expect(received).toEqual(expected) // deep equality
+ Test Files  1 passed (1)
+      Tests  31 passed (31)
+   Start at  12:55:11
+   Duration  2.88s (transform 82%, import 17%, tests 1%)
 
-    - Expected  - 1
-    + Received  + 8
-
-    - Array []
-    + Array [
-    +   "tier 0/tier 1 0% x 0.0%",
-    +   "tier 0/tier 2 0% x 0.0%",
-    +   "tier 0/tier 3 4% x 6.1%",
-    +   "tier 1/tier 2 0% x 0.0%",
-    +   "tier 1/tier 3 4% x 6.1%",
-    +   "tier 2/tier 3 4% x 6.1%",
-    + ]
-
-      21 |   }
-      22 |   console.log(`    outlines (width x height of the difference): ${lines.join(', ')}`);
-    > 23 |   expect(alike, 'pairs that look alike from afar').toEqual([]);
-         |                                                    ^
-      24 | }
-      25 |
-      26 | test('every tier of a town has its own silhouette', async ({ page }) => {
-        at expectOwnOutlines (/home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:23:52)
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:44:3
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/error-context.md
-
-  1 failed
-    tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ─────────────────
-  1 passed (3.6m)
