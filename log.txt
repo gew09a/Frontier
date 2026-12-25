@@ -1,0 +1,59 @@
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/client/test/edges.test.ts (6 tests | 1 failed) 33777ms
+   ❯ edges (6)
+     ✓ mage at 0 ms round trip 18031ms
+     ✓ ranger at 0 ms round trip 14453ms
+     ✓ mage at 120 ms round trip 19675ms
+     ✓ ranger at 120 ms round trip 15354ms
+     × mage at 200 ms round trip 8932ms
+     ✓ ranger at 200 ms round trip 15435ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/client/test/edges.test.ts > edges > mage at 200 ms round trip
+Error: "lets a spell finish when the step comes in its last moments": expected [ { e: 'local:castEnd', …(2) } ] to deeply equal [ { e: 'local:castEnd', …(2) } ]
+16442 -> {"t":"cast","req":1,"abil":"firebolt","target":1016,"seq":145}
+16442    {"e":"local:cast","abil":"firebolt","target":1016,"instant":false}
+16711 <- result 1 ok
+17986    {"e":"local:castEnd","abil":"firebolt","completed":true}
+19886 -> {"t":"cast","req":2,"abil":"firebolt","target":1023,"seq":348}
+19886    {"e":"local:cast","abil":"firebolt","target":1023,"instant":false}
+20195 <- result 2 ok
+21238    {"e":"local:castEnd","abil":"firebolt","completed":false}
+ ❯ packages/client/test/edges.test.ts:175:57
+    173|     try {
+    174|       for (const [name, play] of scenarios) {
+    175|         try { await play(p, rtt); } catch (err) { throw new Error(`"${…
+       |                                                         ^
+    176|       }
+    177|     } finally { p.close(); }
+
+Caused by: AssertionError: expected [ { e: 'local:castEnd', …(2) } ] to deeply equal [ { e: 'local:castEnd', …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "abil": "firebolt",
+-     "completed": true,
++     "completed": false,
+      "e": "local:castEnd",
+    },
+  ]
+
+ ❯ packages/client/test/edges.test.ts:45:35
+ ❯ packages/client/test/edges.test.ts:175:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  03:19:10
+   Duration  37.81s (tests 90%, transform 8%, import 2%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/edges.test.ts,title=packages/client/test/edges.test.ts > edges > mage at 200 ms round trip,line=175,column=57::Error: "lets a spell finish when the step comes in its last moments": expected [ { e: 'local:castEnd', …(2) } ] to deeply equal [ { e: 'local:castEnd', …(2) } ]%0A16442 -> {"t":"cast","req":1,"abil":"firebolt","target":1016,"seq":145}%0A16442    {"e":"local:cast","abil":"firebolt","target":1016,"instant":false}%0A16711 <- result 1 ok%0A17986    {"e":"local:castEnd","abil":"firebolt","completed":true}%0A19886 -> {"t":"cast","req":2,"abil":"firebolt","target":1023,"seq":348}%0A19886    {"e":"local:cast","abil":"firebolt","target":1023,"instant":false}%0A20195 <- result 2 ok%0A21238    {"e":"local:castEnd","abil":"firebolt","completed":false}%0A ❯ packages/client/test/edges.test.ts:175:57%0A%0ACaused by: Caused by: AssertionError: expected [ { e: 'local:castEnd', …(2) } ] to deeply equal [ { e: 'local:castEnd', …(2) } ]%0A%0A- Expected%0A+ Received%0A%0A  [%0A    {%0A      "abil": "firebolt",%0A-     "completed": true,%0A+     "completed": false,%0A      "e": "local:castEnd",%0A    },%0A  ]%0A%0A ❯ packages/client/test/edges.test.ts:45:35%0A ❯ packages/client/test/edges.test.ts:175:15%0A%0A
