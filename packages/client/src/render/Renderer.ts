@@ -8,6 +8,9 @@ import { createFinish, type Finish } from './finish.ts';
 import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { createPrimer, type Primer } from './priming.ts';
 import { richByHand } from './rich.ts';
+import { beforePicture } from './richLight.ts';
+import { asked, light, USUAL_LIGHT } from './materials/lightSet.ts';
+import { setLight } from './materials/look.ts';
 import { breathe } from '../steps.ts';
 import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms, viewFocus } from './materials/index.ts';
 
@@ -171,6 +174,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   scene.fog = fog;
   const camera = new THREE.PerspectiveCamera(58, 1, VIEW_NEAR, VIEW_FAR);
 
+  if (asked() === null) setLight(USUAL_LIGHT, false);
   const shade = createFarShade(pieceFor(window.innerHeight * Math.min(MAX_DPR, window.devicePixelRatio || 1), backend.largest));
   scene.add(shade.object);
   let env: EnvironmentView | null = null;
@@ -291,7 +295,9 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
         fog.color.copy(env.mood.fog);
         fog.near = env.mood.fogNear;
         fog.far = env.mood.fogFar;
-        backend.setExposure(env.mood.exposure);
+        // Behind the login somebody has set the light by hand.
+        if (light.id) setLight(light.id, env.open !== undefined && richly());
+        backend.setExposure(beforePicture({ sun: env.sun, open: env.open === true, fog, exposure: env.mood.exposure, time: performance.now() / 1000 }));
         const far = env.mood.viewFar ?? VIEW_FAR, near = env.mood.viewNear ?? VIEW_NEAR;
         if (camera.far !== far || camera.near !== near) { camera.far = far; camera.near = near; camera.updateProjectionMatrix(); }
       }

@@ -80,7 +80,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
     things.refresh(x, z, seen); gates.refresh(seen); water.refresh(seen); air.refresh(seen);
   };
   return {
-    object, mood, sun: rig.sun,
+    object, mood, sun: rig.sun, open: false,
     ceiling: (x, z) => roofOver(roofs, x, z)?.height(x, z) ?? g.roomAt(x, z)?.top ?? 30,
     setDungeon(next, now) {
       // On coming in everything already is as it is; later one watches it change.

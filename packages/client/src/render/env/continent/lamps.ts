@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { worldUniforms } from '../../materials/index.ts';
+import { tellFires } from '../../materials/lightSet.ts';
 import { DOWNS_LIT } from '../kit/downs.ts';
 import { FENS_LIT } from '../kit/fens.ts';
 import { WOODS_LIT } from '../kit/woods.ts';
@@ -66,9 +67,10 @@ export function createLamps(): Lamps {
         pos.set([x, t.y + l.at[1], z], n * 3); lamp.set([l.size, ((t.x * 7.3 + t.z * 3.1) % 100) / 100, l.warm, l.k], n * 4); n++;
         if (l.reach && l.warm) out.push({ x, z, r: l.reach });
       }
+      tellFires(pos, lamp, n);
       g.setDrawRange(0, n); a.needsUpdate = b.needsUpdate = true; object.visible = n > 0;
       return out;
     },
-    dispose() { object.removeFromParent(); g.dispose(); mat.dispose(); },
+    dispose() { tellFires([], [], 0); object.removeFromParent(); g.dispose(); mat.dispose(); },
   };
 }

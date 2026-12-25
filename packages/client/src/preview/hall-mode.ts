@@ -3,7 +3,7 @@ import { DUNGEONS, dungeonZone, groundOf, type DungeonId } from '@frontier/share
 import { createDungeon } from '../render/env/dungeon/index.ts';
 import { updateSeeThrough } from '../render/seeThrough.ts';
 import type { EnvModeContext } from './env-mode.ts';
-import { simulate, spawnUnit } from './simulate.ts';
+import { litBy, simulate, spawnUnit } from './simulate.ts';
 
 /**
  * Dungeon previews, seen as in the game: somebody stands there, the camera hangs behind.
@@ -26,6 +26,7 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
   let clock = 10;
 
   const look = (s: URLSearchParams): object => {
+    litBy(s);
     const num = (k: string, d: number) => Number(s.get(k) ?? d), v = VIEWS[s.get('at') ?? 'nave'] ?? VIEWS.nave!;
     const x = num('x', v[0]), z = num('z', v[1]), yaw = (num('yaw', v[2]) * Math.PI) / 180, d = num('d', v[3] ?? 6.4), h = num('h', v[4] ?? 3.1), pitch = (num('pitch', v[5] ?? -10) * Math.PI) / 180, y = g.inside(x, z) ? g.height(x, z) : 0, dx = Math.sin(yaw), dz = Math.cos(yaw);
     camera.fov = num('fov', 58); camera.near = 0.1; camera.far = 900;

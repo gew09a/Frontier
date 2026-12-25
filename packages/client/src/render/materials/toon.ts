@@ -4,6 +4,7 @@ import { aroundUniforms, patchContact } from './contact.ts';
 import { patchSeeThrough } from '../seeThrough.ts';
 import { SHARE_GLSL } from './share.ts';
 import { FAR_GLSL, farUniforms, withFar } from './sunShade.ts';
+import { RICH_DECL, RICH_FOLK, RICH_LIT, RICH_PARS, RICH_SHINE, richUniforms } from './lightSet.ts';
 import { BLOOM_LAYER, CARD_LAYER, SURFACE_GLSL, surfaceUniforms, thrift } from './surfaces.ts';
 
 /**
@@ -70,6 +71,7 @@ const BROAD_RAMP = /* glsl */`
 uniform vec4 uBodies;
 vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
   float t = dot( normal, lightDirection );
+  if ( uRich.x > 0.0 ) return vec3( mix( max( t, 0.0 ), smoothstep( -0.30, 0.95, t ), 0.30 + uRich.y ) );
   return vec3( mix( smoothstep( -0.30, 0.42, t ) * 0.62 + smoothstep( 0.30, 1.0, t ) * 0.40, max( 0.0, smoothstep( -0.05, 0.05, t ) * 0.62 + smoothstep( 0.46, 0.60, t ) * 0.32 + 0.10 * clamp( t, -0.4, 1.0 ) ), uBodies.y ) );
 }
 `;
@@ -82,7 +84,7 @@ const SOFT_LIGHT = /* glsl */`
 ${PAINTED ? 'uniform vec4 uPaint;\nuniform vec2 uLeaf;\n// 1 for whatever grows.\nfloat grown = 0.0;' : ''}
 vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
   float t = dot( normal, lightDirection );
-  float soft = mix( max( t, 0.0 ), smoothstep( -0.18, 0.95, t ), 0.55 );
+  float soft = mix( max( t, 0.0 ), smoothstep( -0.18, 0.95, t ), mix( 0.55, uRich.y, uRich.x ) );
   return vec3( ${PAINTED ? 'mix( soft, 0.12 * clamp( t, 0.0, 1.0 ) + 0.74 * smoothstep( 0.02, 0.17, t ), mix( uPaint.z, uLeaf.y, grown ) )' : 'soft'} );
 }
 `;
@@ -162,7 +164,7 @@ const SKIN_FRAG_COLOR = /* glsl */`
       diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.80, 0.02, 0.02 ), vec3( 1.0, 0.09, 0.05 ), affixK ), step( 0.3, vFx.x ) );
     }
   }
-  ${PAINTED ? `{ float grey = dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ); diffuseColor.rgb = mix( mix( vec3( grey ), diffuseColor.rgb, uBodies.w ) * vec3( 0.97, 0.965, 0.95 ) * ( 1.0 - 0.34 * smoothstep( 0.30, 0.85, grey ) ), diffuseColor.rgb, min( vFx.x, 1.0 ) ); }
+  ${PAINTED ? `{ float grey = dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ); diffuseColor.rgb = mix( mix( vec3( grey ), diffuseColor.rgb, uBodies.w ) * vec3( 0.97, 0.965, 0.95 ) * ( 1.0 - ( 0.34 + 0.24 * uRich.x ) * smoothstep( 0.30 - 0.12 * uRich.x, 0.85, grey ) ), diffuseColor.rgb, min( vFx.x, 1.0 ) ); }
   // Whoever can be fought is told from the ground: what is nearly as light as the earth under him turns darker on pale land and paler on
   // dark, and away from its hue. More of it the further off he is; at arm's length he has his own colours.
   if ( uAround.w > 0.0 && vRim.a > 5.0 ) {
@@ -202,6 +204,7 @@ const SKIN_FRAG_OUT = /* glsl */`
   outgoingLight = max( vec3( 0.0 ), mix( vec3( dot( outgoingLight, vec3( 0.3, 0.55, 0.15 ) ) ), outgoingLight, 1.0 + 0.12 * lifted ) );
   // And what is dark on it is lifted, what is light stays: more of its own colour, never a glow. Close by nothing changes.
   outgoingLight *= 1.0 + lifted * 0.6 * ( 1.0 - smoothstep( 0.04, 0.30, dot( outgoingLight, vec3( 0.3, 0.55, 0.15 ) ) ) );
+  ${RICH_FOLK}
   if ( affix == 3 ) {
     // A hard highlight, one facet at a time: this is plate, not skin.
     vec3 H = normalize( normalize( vViewPosition ) + normalize( ( viewMatrix * vec4( -0.35, 0.80, 0.48, 0.0 ) ).xyz ) );
@@ -372,7 +375,7 @@ float underClouds( vec2 at ) {
 }
 `;
 const SHADE = /* glsl */`
-if ( uShade.x > 0.0 ) reflectedLight.directDiffuse *= underClouds( ( cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz ).xz );
+if ( uShade.x > 0.0 ) { float cloud_ = underClouds( ( cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz ).xz ); reflectedLight.directDiffuse *= cloud_; litBySun *= cloud_; }
 `;
 const FOG_FRAG = `#ifdef USE_FOG
 if ( uHaze.x > 0.0 ) {
@@ -389,13 +392,13 @@ ${PLAIN_FOG}
  * facets. On facets the light only grazes, the ramp already darkens and the shadow map only adds
  * stair-stepped acne, so it is faded out there.
  */
-const STEPPED_LIGHTS = withFar(THREE.ShaderChunk.lights_fragment_begin).replace(/\? (\(? ?(?:getShadow|nearShade)\([^;]*\)(?: \+ [^;]*)?) : 1\.0;/g, '? mix( 1.0, smoothstep( 0.30, 0.62, $1 ), smoothstep( 0.10, 0.40, dot( geometryNormal, directLight.direction ) ) ) : 1.0;');
+const STEPPED_LIGHTS = withFar(THREE.ShaderChunk.lights_fragment_begin).replace(/\? (\(? ?(?:getShadow|nearShade)\([^;]*\)(?: \+ [^;]*)?) : 1\.0;/g, '? mix( 1.0, smoothstep( 0.30, 0.62, $1 ), smoothstep( 0.10, 0.40, dot( geometryNormal, directLight.direction ) ) ) : 1.0;\nlitBySun = directLight.color;');
 
 /** Grazing light is where shadow maps go wrong; the falloff is dark there anyway. */
-const SOFT_LIGHTS = withFar(THREE.ShaderChunk.lights_fragment_begin).replace(/\? (\(? ?(?:getShadow|nearShade)\([^;]*\)(?: \+ [^;]*)?) : 1\.0;/g, '? mix( 1.0, $1, smoothstep( 0.02, 0.30, dot( geometryNormal, directLight.direction ) ) ) : 1.0;');
+const SOFT_LIGHTS = withFar(THREE.ShaderChunk.lights_fragment_begin).replace(/\? (\(? ?(?:getShadow|nearShade)\([^;]*\)(?: \+ [^;]*)?) : 1\.0;/g, '? mix( 1.0, $1, smoothstep( 0.02, 0.30, dot( geometryNormal, directLight.direction ) ) ) : 1.0;\nlitBySun = directLight.color;');
 
 function patchRamp(fragment: string, soft: boolean): string {
-  return fragment.replace('#include <gradientmap_pars_fragment>', soft ? SOFT_LIGHT : PAINTED ? BROAD_RAMP : RAMP).replace('#include <lights_fragment_begin>', soft || PAINTED ? SOFT_LIGHTS : STEPPED_LIGHTS).replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>\n${FAR_GLSL}`);
+  return fragment.replace('#include <gradientmap_pars_fragment>', RICH_DECL + (soft ? SOFT_LIGHT : PAINTED ? BROAD_RAMP : RAMP)).replace('#include <lights_fragment_begin>', soft || PAINTED ? SOFT_LIGHTS : STEPPED_LIGHTS).replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>\n${FAR_GLSL}${RICH_PARS}`).replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${soft ? RICH_LIT : RICH_LIT.replace('GROWN', 'NEVER')}`);
 }
 
 const SKIN_FOG = `if ( uSunk.w > 0.0 ) gl_FragColor.rgb = underWater( gl_FragColor.rgb, cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz, clamp( ( vec4( normal, 0.0 ) * viewMatrix ).y * 0.8 + 0.35, 0.0, 1.0 ) );\n${THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor *= 0.55;\n\tgl_FragColor.rgb = mix(')}`;
@@ -404,7 +407,7 @@ function createCharacterMaterial(): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });
   m.name = 'toon-character';
   m.onBeforeCompile = (s) => {
-    s.uniforms.uSunk = worldUniforms.uSunk; Object.assign(s.uniforms, farUniforms);
+    s.uniforms.uSunk = worldUniforms.uSunk; Object.assign(s.uniforms, farUniforms, richUniforms);
     if (PAINTED) { s.uniforms.uBodies = styleUniforms.uBodies; s.uniforms.uAround = aroundUniforms.uAround; }
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${SKIN_PARS}\nvoid main() {`)
@@ -455,7 +458,7 @@ if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
   } else {
   int l = int( vTexN.w - 0.5 );
   ${PAINTED ? 'if ( l == SURF_LEAF || l == SURF_MOSS ) grown = 1.0;' : ''}
-  sPos = vTex;
+  sPos = vTex; sMetal = l == SURF_METAL ? 1.0 : 0.0;
   Surf f = surfRound( l, vTex, vTexN.xyz, 1.0 );
   // Earth thrown up round a foot ends in clods, not in a line: the thinner it lies, the fewer of them are left.
   #ifdef EARTHY
@@ -508,7 +511,7 @@ if ( uRained.x > 0.01 ) {
   outgoingLight += overhead * sSplash * 0.42;
 }
 #endif
-` : ''}if ( sGloss * uWet > 0.01 ) {
+` : ''}if ( sGloss * uWet > 0.01 && uRich.x < 0.5 ) {
   vec3 eye = normalize( vViewPosition ), h = normalize( eye + directionalLights[ 0 ].direction );
   float up = max( dot( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ), 0.0 ), rim = pow( 1.0 - max( dot( normal, eye ), 0.0 ), 4.0 );
   outgoingLight += sGloss * uWet * ( directionalLights[ 0 ].color * pow( max( dot( normal, h ), 0.0 ), 36.0 ) * 0.10 + hemisphereLights[ 0 ].skyColor * rim * ( 0.25 + 0.75 * up ) * 0.13 );
@@ -546,7 +549,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     s.uniforms.uFogNorth = worldUniforms.uFogNorth;
     s.uniforms.uPall = worldUniforms.uPall; s.uniforms.uSunk = worldUniforms.uSunk;
     s.uniforms.uHaze = worldUniforms.uHaze; s.uniforms.uHazeSun = worldUniforms.uHazeSun; s.uniforms.uHazeDir = worldUniforms.uHazeDir; s.uniforms.uShade = worldUniforms.uShade;
-    Object.assign(s.uniforms, surfaceUniforms, farUniforms); s.uniforms.uInkless = styleUniforms.uInkless; s.uniforms.uLeaf = styleUniforms.uLeaf;
+    Object.assign(s.uniforms, surfaceUniforms, farUniforms, richUniforms, aroundUniforms); s.uniforms.uInkless = styleUniforms.uInkless; s.uniforms.uLeaf = styleUniforms.uLeaf;
     const defines = `${thrift.on ? '#define THRIFTY\n' : ''}${PAINTED ? `#define GROWN ${v.leafy ? '1.0' : '0.0'}\n` : ''}${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}${v.seeThrough ? '#define EARTHY\n#define SHARED\nvarying float vShare;\n' : ''}`;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${defines}${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
@@ -556,11 +559,11 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = `${defines}${patchRamp(s.fragmentShader, true)}`
-      .replace('void main() {', `varying float vGlow;\nfloat glowing = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${PAINTED ? 'uniform float uInkless;' : ''}\n${HAZE_GLSL}\n${SUNK_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\nvarying float vEarth;\n${PAINTED ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
+      .replace('void main() {', `varying float vGlow;\nfloat glowing = 0.0, sMetal = 0.0;\nuniform vec4 uAround;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${PAINTED ? 'uniform float uInkless;' : ''}\n${HAZE_GLSL}\n${SUNK_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\nvarying float vEarth;\n${PAINTED ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
       .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );')
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${SHADE}`)
-      .replace('#include <opaque_fragment>', `${SHINE}\n${GLOW}\n#include <opaque_fragment>`)
+      .replace('#include <opaque_fragment>', `${SHINE}\n${PAINTED ? RICH_SHINE : ''}\n${GLOW}\n#include <opaque_fragment>`)
       .replace('#include <fog_fragment>', PAINTED ? `${FOG_FRAG}\n#ifdef SURFACED\nif ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)} ) gl_FragColor.a = 1.0 - 0.8 * uInkless;\n#endif${v.leafy ? '\ngl_FragColor.a = 1.0 - uInkless;' : v.seeThrough ? '\n// No line round every pixel of what is coming or going.\nif ( vShare < 1.5 ) gl_FragColor.a = 1.0 - uInkless;' : ''}` : FOG_FRAG);
     if (v.seeThrough) s.fragmentShader = s.fragmentShader.replace('void main() {', `void main() {\n${SHARE_GLSL}`);
     if (v.grounded) patchContact(s);

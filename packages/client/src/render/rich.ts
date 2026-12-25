@@ -8,5 +8,5 @@ export function richBook(b: { get(): boolean; set(on: boolean): void }): void { 
 /** Null: the other way round. Says what it is now. */
 export function wishRich(on: boolean | null): boolean { const now = on ?? !(book?.get() ?? true); book?.set(now); return now; }
 
-/** `?rich=1` in the address: also where a program paints the picture, for pictures of it. It takes minutes. */
-export const richByHand = (): boolean => typeof location !== 'undefined' && new URLSearchParams(location.search).get('rich') === '1';
+/** `?rich=1` or `?light=` with a name in the address: also where a program paints the picture, for pictures of it. It takes minutes. */
+export const richByHand = (): boolean => typeof location !== 'undefined' && (new URLSearchParams(location.search).get('rich') === '1' || !['off', null].includes(new URLSearchParams(location.search).get('light')));
