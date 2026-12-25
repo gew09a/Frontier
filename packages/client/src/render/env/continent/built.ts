@@ -22,7 +22,7 @@ const IN_ROWS: ReadonlyMap<string, number> = new Map(Object.entries(TOWN_FOOTPRI
 const TINY: ReadonlySet<string> = new Set([...Object.keys(TOWN_FOOTPRINTS).filter((k) => !IN_ROWS.has(k)), 'training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone', 'bench', 'f_spill', 'f_cloak', 'f_trapdoor', 'f_strongbox', 'f_dugout', 'f_lookout', 'f_page', 'f_grave', 'f_bottle', 'f_basin', 'f_snare', 'f_herb', 'f_ore', 'f_fruit', 'f_rod', 'f_goat', 'f_dice']);
 /** Tall and thin: what it is there for is to be seen from afar. */
 /** Houses grown out of roots and branches have five times the shapes of any other, and among trees nobody sees them whole from far off. */
-const HEAVY: ReadonlySet<string> = new Set(['tree_house', 'root_house']);
+const HEAVY: ReadonlySet<string> = new Set(['tree_house', 'root_house', /* And a town wall is long: thirty lengths of it, one like the other. */ 'stone_wall', 'palisade']);
 const FLAGS: ReadonlySet<string> = new Set(['f_pennant']), FLAG_M = 420;
 /** Seen as a town from the back of a griffon. */
 const FAR_M = 1700, BIG_M = 1650, PLAIN_M = 1000, SMALL_M = 210, TINY_M = 115;

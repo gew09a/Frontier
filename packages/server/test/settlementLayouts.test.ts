@@ -133,7 +133,7 @@ describe('settlements on the real land', () => {
       if (n('town_hall') !== (stage >= 5 ? 1 : 0)) say(`${n('town_hall')} town halls`);
       // At the edge of a cliff nobody builds a church, there the tower is finished sooner.
       if (stage < 6 ? n('minster') + n('great_tower') > 0 : n('minster') + n('great_tower') < 1) say(`${n('minster')} minsters, ${n('great_tower')} towers`);
-      if (stage === 7) { if (n('great_tower') !== 1) say('no great tower'); if (n('merchant_house') < 4) say(`${n('merchant_house')} rich houses`); if (n('great_gate')) gates++; if (!n('minster')) without++; } else if (n('great_gate') + n('merchant_house')) say('too grand for its stage');
+      if (stage === 7) { if (n('great_tower') !== 1) say('no great tower'); if (n('merchant_house') < (site.id === 'wyrmspine_founding_1' ? 2 : 4) /* On the pass there is little room round the market. */) say(`${n('merchant_house')} rich houses`); if (n('great_gate')) gates++; if (!n('minster')) without++; } else if (n('great_gate') + n('merchant_house')) say('too grand for its stage');
       if (stage < 5) continue;
       // From where one can stand, over the roofs between: is a quarter of it to be seen?
       const tall = l.structures.filter((s) => { const f = FOOTPRINTS[s.kind]; return f.k !== 'none' && f.h > 3; }).map((s) => { const f = FOOTPRINTS[s.kind] as { h: number }, h = halfOf(s.kind); return { s, hx: h.hx * s.s, hz: h.hz * s.s, top: contHeight(s.x, s.z) + f.h * s.s, c: Math.cos(s.yaw), n: Math.sin(s.yaw) }; });
