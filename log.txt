@@ -1,42 +1,270 @@
-gudgeon    warrior L12 clumsy: won 24 of 24, 55 s, low 49 %, potions 0.4 | hurt by, % of all health: blow:gudgeon 18, e_tail_sweep 12, e_silt_spit 11, e_undertow 7, blow:gudgeon_fry 2, blow:gone 1, e_belly_flop 1
-scrivener  warrior L12 clumsy: won 11 of 24, 71 s, low 21 %, potions 1.0 | hurt by, % of all health: h_pages 59, e_read_name 27, e_margin_note 15, e_ink_rain 9, blow:scrivener 8, e_quill_cut 6, inked 2, blow:blotted_copy 2, blow:gone 0
-   seed 2: boss at 8 %, last: 40.1 blow:blotted_copy 1, 41.0 e_margin_note 3, 42.1 blow:blotted_copy 1, 44.0 blow:blotted_copy 1, 44.3 e_read_name 14, 52.0 h_pages 12, 56.4 h_pages 12, 60.9 h_pages 12, 63.7 e_margin_note 3
-   seed 3: boss at 21 %, last: 47.9 blow:blotted_copy 1, 49.1 e_margin_note 3, 50.0 e_margin_note 5, 50.3 blow:blotted_copy 1, 59.8 h_pages 12, 60.7 h_pages 12, 63.8 h_pages 11, 64.7 h_pages 11, 65.0 h_pages 11
-   seed 5: boss at 6 %, last: 40.6 blow:blotted_copy 1, 40.7 e_margin_note 3, 42.5 e_margin_note 3, 43.1 blow:blotted_copy 1, 48.4 e_read_name 14, 51.9 h_pages 12, 56.4 h_pages 11, 60.8 h_pages 13, 64.0 e_ink_rain 6
-   seed 6: boss at 20 %, last: 45.5 blow:blotted_copy 1, 47.0 inked 1, 47.9 e_margin_note 3, 48.5 inked 1, 56.1 h_pages 11, 57.0 h_pages 13, 60.1 h_pages 12, 61.0 h_pages 12, 61.5 h_pages 13
-precentor  warrior L12 clumsy: won 16 of 24, 94 s, low 21 %, potions 1.7 | hurt by, % of all health: h_procession 56, e_sour_note 38, e_open_throat 25, blow:precentor 21
-   seed 1: boss at 10 %, last: 55.6 e_sour_note 3, 61.9 e_sour_note 3, 64.7 e_open_throat 8, 65.0 blow:precentor 1, 67.2 blow:precentor 1, 68.8 e_sour_note 3, 69.4 blow:precentor 1, 69.7 h_procession 19, 73.3 h_procession 18
-   seed 3: boss at 37 %, last: 63.1 e_sour_note 4, 64.3 h_procession 17, 66.5 e_open_throat 9, 66.8 blow:precentor 1, 69.0 blow:precentor 1, 70.5 e_sour_note 3, 71.2 blow:precentor 1, 77.7 blow:precentor 1, 82.2 e_sour_note 4
-   seed 7: boss at 92 %, last: 329.8 e_sour_note 3, 335.4 e_sour_note 3, 341.1 e_sour_note 3, 346.9 e_sour_note 3, 352.6 e_sour_note 3, 358.3 e_sour_note 3, 363.9 e_sour_note 3, 369.6 e_sour_note 3, 375.4 h_procession 18
-   seed 9: boss at 22 %, last: 65.9 h_procession 19, 66.5 e_sour_note 3, 66.7 blow:precentor 1, 68.9 blow:precentor 1, 78.2 e_sour_note 3, 81.2 blow:precentor 1, 84.5 e_sour_note 3, 84.7 blow:precentor 1, 85.7 h_procession 17
-cellarer   warrior L12 clumsy: won 24 of 24, 57 s, low 46 %, potions 0.3 | hurt by, % of all health: blow:cellarer 26, e_stave_in 21, h_keg 6, e_last_orders 0
-abbot      warrior L12 clumsy: won 17 of 24, 75 s, low 24 %, potions 1.0 | hurt by, % of all health: h_toll 31, e_last_rites 20, blow:abbot 19, e_absolution 17, e_crozier 15, e_high_water 6, blow:gone 5, e_cold_hands 3, blow:drowned_novice 2
-   seed 3: boss at 17 %, last: 44.4 e_cold_hands 2, 44.5 blow:drowned_novice 1, 45.1 blow:abbot 1, 46.1 blow:drowned_novice 1, 47.5 blow:abbot 1, 49.9 blow:abbot 1, 51.1 h_toll 16, 52.2 h_toll 16, 52.8 e_crozier 6
-   seed 5: boss at 18 %, last: 41.8 e_cold_hands 2, 41.9 blow:drowned_novice 1, 42.4 blow:drowned_novice 1, 42.4 blow:abbot 1, 43.5 blow:drowned_novice 1, 45.7 blow:abbot 1, 47.8 h_toll 16, 48.1 blow:abbot 1, 49.3 h_toll 15
-   seed 6: boss at 10 %, last: 45.0 e_crozier 7, 45.5 blow:abbot 1, 46.3 blow:drowned_novice 1, 47.9 blow:abbot 1, 50.6 h_toll 15, 52.1 h_toll 16, 52.6 e_last_rites 11, 53.0 blow:abbot 1, 56.4 e_absolution 11
-   seed 12: boss at 24 %, last: 43.7 blow:abbot 1, 44.5 e_cold_hands 2, 44.6 blow:drowned_novice 1, 45.0 blow:drowned_novice 1, 46.1 blow:abbot 1, 46.3 blow:drowned_novice 1, 47.4 e_crozier 6, 48.5 blow:abbot 1, 50.5 h_toll 16
-gudgeon    warrior L13 clumsy: won 24 of 24, 49 s, low 58 %, potions 0.2 | hurt by, % of all health: blow:gudgeon 14, e_silt_spit 10, e_undertow 10, e_tail_sweep 6, blow:gudgeon_fry 2, blow:gone 1, e_belly_flop 1
-scrivener  warrior L13 clumsy: won 16 of 24, 67 s, low 21 %, potions 1.0 | hurt by, % of all health: h_pages 66, e_read_name 23, e_margin_note 12, e_ink_rain 7, blow:scrivener 7, e_quill_cut 5, inked 1, blow:blotted_copy 1, blow:gone 0
-   seed 5: boss at 16 %, last: 38.0 e_margin_note 2, 39.0 e_margin_note 3, 40.7 blow:blotted_copy 1, 45.1 e_margin_note 3, 49.2 h_pages 12, 52.5 h_pages 11, 53.5 h_pages 12, 54.4 h_pages 12, 57.5 h_pages 11
-   seed 6: boss at 21 %, last: 47.3 inked 0, 47.5 h_pages 11, 48.4 h_pages 11, 48.8 inked 0, 49.3 h_pages 11, 52.9 h_pages 11, 53.8 h_pages 11, 56.8 h_pages 12, 57.6 h_pages 12
-   seed 11: boss at 14 %, last: 42.6 blow:scrivener 1, 46.5 h_pages 11, 47.5 h_pages 11, 48.4 h_pages 11, 51.4 h_pages 12, 52.3 h_pages 12, 55.4 h_pages 12, 56.3 h_pages 12, 56.9 h_pages 11
-   seed 12: boss at 19 %, last: 46.5 inked 0, 48.0 inked 0, 49.5 inked 0, 51.0 inked 0, 54.4 h_pages 11, 55.3 h_pages 12, 58.5 h_pages 11, 59.4 h_pages 12, 60.1 h_pages 12
-precentor  warrior L13 clumsy: won 20 of 24, 81 s, low 33 %, potions 1.6 | hurt by, % of all health: h_procession 48, e_sour_note 43, e_open_throat 16, blow:precentor 15
-   seed 1: boss at 26 %, last: 66.3 blow:precentor 1, 69.2 e_sour_note 3, 79.9 e_sour_note 3, 81.5 blow:precentor 1, 83.7 blow:precentor 1, 86.0 e_sour_note 5, 86.2 blow:precentor 1, 89.5 h_procession 17, 89.7 h_procession 18
-   seed 3: boss at 94 %, last: 411.8 e_sour_note 3, 417.5 e_sour_note 3, 423.2 e_sour_note 3, 428.9 e_sour_note 3, 434.6 e_sour_note 3, 440.3 e_sour_note 3, 446.0 e_sour_note 3, 451.7 e_sour_note 5, 452.3 h_procession 17
-   seed 17: boss at 19 %, last: 44.5 blow:precentor 1, 47.5 e_open_throat 9, 47.9 blow:precentor 1, 56.9 e_sour_note 3, 57.1 blow:precentor 1, 60.7 e_open_throat 9, 61.0 blow:precentor 1, 64.5 h_procession 18, 65.0 e_sour_note 3
-   seed 19: boss at 95 %, last: 441.6 e_sour_note 3, 447.3 e_sour_note 3, 452.6 h_procession 18, 453.1 e_sour_note 3, 458.6 e_sour_note 3, 464.4 e_sour_note 7, 470.1 e_sour_note 6, 475.8 e_sour_note 7, 478.1 h_procession 40
-cellarer   warrior L13 clumsy: won 24 of 24, 49 s, low 60 %, potions 0.0 | hurt by, % of all health: blow:cellarer 19, e_stave_in 17, h_keg 4
-abbot      warrior L13 clumsy: won 24 of 24, 69 s, low 30 %, potions 1.0 | hurt by, % of all health: h_toll 24, e_last_rites 18, blow:abbot 16, e_absolution 12, e_crozier 12, e_high_water 5, blow:gone 4, e_cold_hands 3, blow:drowned_novice 2
-gudgeon    warrior L14 clumsy: won 24 of 24, 45 s, low 64 %, potions 0.0 | hurt by, % of all health: blow:gudgeon 12, e_undertow 9, e_silt_spit 7, e_tail_sweep 6, blow:gudgeon_fry 2, blow:gone 1
-scrivener  warrior L14 clumsy: won 21 of 24, 62 s, low 32 %, potions 1.0 | hurt by, % of all health: h_pages 56, e_read_name 20, e_margin_note 9, blow:scrivener 6, e_ink_rain 4, e_quill_cut 4, inked 1, blow:blotted_copy 1, blow:gone 0
-   seed 6: boss at 15 %, last: 41.6 e_margin_note 2, 41.9 blow:scrivener 1, 46.9 h_pages 11, 47.8 h_pages 11, 51.6 h_pages 11, 52.5 h_pages 10, 55.5 h_pages 10, 56.5 h_pages 11, 56.9 h_pages 11
-   seed 21: boss at 14 %, last: 45.1 h_pages 11, 46.0 h_pages 11, 46.9 h_pages 11, 47.9 h_pages 11, 50.1 h_pages 11, 51.0 h_pages 11, 54.3 h_pages 11, 55.2 h_pages 11, 55.8 h_pages 12
-   seed 23: boss at 2 %, last: 46.1 h_pages 11, 47.0 h_pages 11, 47.9 h_pages 11, 51.1 h_pages 11, 52.0 h_pages 11, 55.0 h_pages 11, 56.0 h_pages 11, 56.5 h_pages 11, 61.5 e_read_name 11
-precentor  warrior L14 clumsy: won 19 of 24, 74 s, low 36 %, potions 2.0 | hurt by, % of all health: e_sour_note 58, h_procession 50, e_open_throat 15, blow:precentor 13
-   seed 1: boss at 12 %, last: 76.0 e_sour_note 2, 77.0 blow:precentor 1, 79.5 e_open_throat 7, 79.9 blow:precentor 1, 83.2 e_sour_note 2, 83.4 blow:precentor 1, 85.0 h_procession 16, 85.6 blow:precentor 1, 88.7 h_procession 18
-   seed 9: boss at 96 %, last: 464.4 e_sour_note 6, 470.1 e_sour_note 6, 475.9 e_sour_note 6, 477.2 h_procession 38, 481.6 e_sour_note 6, 487.3 e_sour_note 6, 492.9 e_sour_note 6, 498.6 e_sour_note 6, 503.2 h_procession 35
-   seed 14: boss at 98 %, last: 433.6 e_sour_note 2, 439.3 e_sour_note 4, 444.9 e_sour_note 3, 450.6 e_sour_note 3, 456.4 e_sour_note 3, 462.1 e_sour_note 6, 467.8 e_sour_note 6, 473.4 e_sour_note 6, 479.1 e_sour_note 6
-   seed 19: boss at 97 %, last: 504.8 e_sour_note 6, 510.5 e_sour_note 6, 516.2 e_sour_note 6, 521.9 e_sour_note 6, 527.8 e_sour_note 6, 533.3 e_sour_note 6, 539.0 e_sour_note 6, 544.7 e_sour_note 6, 550.4 e_sour_note 6
-cellarer   warrior L14 clumsy: won 24 of 24, 44 s, low 66 %, potions 0.0 | hurt by, % of all health: blow:cellarer 16, e_stave_in 14, h_keg 4
-abbot      warrior L14 clumsy: won 24 of 24, 63 s, low 37 %, potions 0.9 | hurt by, % of all health: h_toll 26, blow:abbot 12, e_absolution 12, e_last_rites 12, e_crozier 11, e_high_water 5, e_cold_hands 3, blow:gone 2, blow:drowned_novice 1
+
+mage level 14 seed 1: finished after 11.4 min, 0 deaths (2 s to work out)
+  pack:parlour_1        6 s  low  98 %
+  pack:parlour_2       10 s  low  91 %
+  pack:walk_south      12 s  low  83 %
+  pack:walk_round       8 s  low  81 %
+  pack:walk_east       13 s  low  65 %
+  boss:gudgeon         61 s  low  42 %
+  pack:stair_top       30 s  low  51 %
+  pack:copyists        16 s  low  58 %
+  pack:rubricators     22 s  low  58 %
+  boss:scrivener       71 s  low  35 %
+  pack:rim_east        28 s  low  51 %
+  pack:rim_south       13 s  low  73 %
+  pack:aisle_west      24 s  low  48 %
+  pack:aisle_east      23 s  low  48 %
+  boss:precentor       78 s  low  39 %
+  use:great_bar        13 s  low  72 %
+  pack:ossuary_1       21 s  low  74 %
+  pack:ossuary_2       16 s  low  47 %
+  pack:wheel_guard     32 s  low  47 %
+  use:wheel_crypt      14 s  low  83 %
+  pack:rest_walk       25 s  low  60 %
+  pack:rest_west       22 s  low  60 %
+  pack:rest_guard      31 s  low  49 %
+  use:wheel_bell       22 s  low  49 %
+  boss:abbot           76 s  low  11 %
+
+mage level 14 seed 2: finished after 19.8 min, 11 deaths (3 s to work out)
+  pack:parlour_1        6 s  low  98 %
+  pack:parlour_2       11 s  low  82 %
+  pack:walk_south      11 s  low  75 %
+  pack:walk_round       8 s  low  73 %
+  pack:walk_east       11 s  low  63 %
+  boss:gudgeon         74 s  low  39 %
+  pack:stair_top       27 s  low  66 %
+  pack:copyists        17 s  low  42 %
+  pack:rubricators     76 s  low   1 %  1 deaths  2 tries
+  boss:scrivener       93 s  low  36 %
+  pack:rim_east        30 s  low  35 %
+  pack:rim_south       11 s  low  73 %
+  pack:aisle_west      40 s  low  22 %
+  pack:aisle_east       0 s  low  22 %
+  boss:precentor       90 s  low  22 %
+  use:great_bar        17 s  low  51 %
+  pack:ossuary_1       21 s  low  85 %
+  pack:ossuary_2       16 s  low  58 %
+  pack:wheel_guard     31 s  low  58 %
+  use:wheel_crypt      14 s  low  84 %
+  pack:rest_walk       52 s  low   6 %
+  pack:rest_west       25 s  low   6 %  1 deaths  2 tries
+  pack:rest_guard       0 s  low  62 %
+  use:wheel_bell       37 s  low   6 %  1 deaths  2 tries
+  boss:abbot          474 s  low   1 %  8 deaths  9 tries
+
+mage level 14 seed 3: finished after 11.5 min, 1 deaths (1 s to work out)
+  pack:parlour_1        9 s  low  97 %
+  pack:parlour_2        9 s  low  89 %
+  pack:walk_south      10 s  low  81 %
+  pack:walk_round      12 s  low  70 %
+  pack:walk_east       17 s  low  70 %
+  boss:gudgeon         49 s  low  29 %
+  pack:stair_top       25 s  low  61 %
+  pack:copyists        14 s  low  75 %
+  pack:rubricators     11 s  low  70 %
+  boss:scrivener       72 s  low  41 %
+  pack:rim_east        27 s  low  45 %
+  pack:rim_south       11 s  low  78 %
+  pack:aisle_west     113 s  low  33 %
+  pack:aisle_east       0 s  low  49 %
+  boss:precentor        0 s  low  49 %
+  use:great_bar        17 s  low  49 %
+  pack:ossuary_1       16 s  low  91 %
+  pack:ossuary_2       12 s  low  66 %
+  pack:wheel_guard     27 s  low  66 %
+  use:wheel_crypt      13 s  low  90 %
+  pack:rest_walk       20 s  low  80 %
+  pack:rest_west       13 s  low  59 %
+  pack:rest_guard      31 s  low  59 %
+  use:wheel_bell       17 s  low  81 %
+  boss:abbot          147 s  low  18 %  1 deaths  2 tries
+
+mage level 14 seed 4: finished after 11.7 min, 2 deaths (1 s to work out)
+  pack:parlour_1        8 s  low 100 %
+  pack:parlour_2        9 s  low  91 %
+  pack:walk_south      12 s  low  81 %
+  pack:walk_round       7 s  low  78 %
+  pack:walk_east       15 s  low  72 %
+  boss:gudgeon         54 s  low  42 %
+  pack:stair_top       28 s  low  65 %
+  pack:copyists        13 s  low  67 %
+  pack:rubricators     21 s  low  62 %
+  boss:scrivener       70 s  low  37 %
+  pack:rim_east        25 s  low  75 %
+  pack:rim_south       14 s  low  67 %
+  pack:aisle_west      27 s  low  66 %
+  pack:aisle_east      14 s  low  54 %
+  boss:precentor       84 s  low  28 %
+  use:great_bar        20 s  low  52 %
+  pack:ossuary_1       24 s  low  78 %
+  pack:ossuary_2       13 s  low  54 %
+  pack:wheel_guard     25 s  low  54 %
+  use:wheel_crypt       7 s  low  75 %
+  pack:rest_walk       23 s  low  41 %
+  pack:rest_west       45 s  low  11 %  1 deaths  2 tries
+  pack:rest_guard      50 s  low   7 %  1 deaths  2 tries
+  use:wheel_bell       19 s  low  66 %
+  boss:abbot           79 s  low  26 %
+
+mage level 14 seed 5: finished after 11.8 min, 3 deaths (1 s to work out)
+  pack:parlour_1        6 s  low  97 %
+  pack:parlour_2       10 s  low  90 %
+  pack:walk_south      11 s  low  74 %
+  pack:walk_round       7 s  low  72 %
+  pack:walk_east       25 s  low  71 %
+  boss:gudgeon         51 s  low  40 %
+  pack:stair_top       24 s  low  77 %
+  pack:copyists        14 s  low  62 %
+  pack:rubricators     92 s  low  39 %
+  boss:scrivener        0 s  low  77 %
+  pack:rim_east        24 s  low  77 %
+  pack:rim_south       15 s  low  68 %
+  pack:aisle_west      60 s  low   4 %  1 deaths  2 tries
+  pack:aisle_east       9 s  low  98 %
+  boss:precentor       80 s  low  38 %
+  use:great_bar        13 s  low  72 %
+  pack:ossuary_1       21 s  low  84 %
+  pack:ossuary_2       10 s  low  73 %
+  pack:wheel_guard     27 s  low  63 %
+  use:wheel_crypt       7 s  low  90 %
+  pack:rest_walk       21 s  low  66 %
+  pack:rest_west       44 s  low  10 %  1 deaths  2 tries
+  pack:rest_guard      50 s  low   0 %  1 deaths  2 tries
+  use:wheel_bell       20 s  low  61 %
+  boss:abbot           68 s  low  40 %
+
+mage level 14 seed 6: finished after 11.5 min, 1 deaths (1 s to work out)
+  pack:parlour_1        7 s  low  97 %
+  pack:parlour_2        9 s  low  97 %
+  pack:walk_south      11 s  low  82 %
+  pack:walk_round       7 s  low  82 %
+  pack:walk_east       16 s  low  53 %
+  boss:gudgeon         60 s  low  44 %
+  pack:stair_top       29 s  low  44 %
+  pack:copyists        18 s  low  75 %
+  pack:rubricators      9 s  low  68 %
+  boss:scrivener       73 s  low  24 %
+  pack:rim_east        30 s  low  32 %
+  pack:rim_south       11 s  low  71 %
+  pack:aisle_west     129 s  low  14 %
+  pack:aisle_east       0 s  low  14 %
+  boss:precentor        0 s  low  14 %
+  use:great_bar        23 s  low  14 %
+  pack:ossuary_1       17 s  low  83 %
+  pack:ossuary_2       19 s  low  73 %
+  pack:wheel_guard     20 s  low  61 %
+  use:wheel_crypt      18 s  low  61 %
+  pack:rest_walk       20 s  low  58 %
+  pack:rest_west       26 s  low  47 %
+  pack:rest_guard      45 s  low   2 %  1 deaths  2 tries
+  use:wheel_bell       18 s  low  72 %
+  boss:abbot           76 s  low  13 %
+
+mage level 13 seed 1: finished after 24.0 min, 12 deaths (4 s to work out)
+  pack:parlour_1        6 s  low  98 %
+  pack:parlour_2       14 s  low  81 %
+  pack:walk_south      21 s  low  66 %
+  pack:walk_round      11 s  low  87 %
+  pack:walk_east       12 s  low  76 %
+  boss:gudgeon         71 s  low  41 %
+  pack:stair_top       35 s  low  49 %
+  pack:copyists        15 s  low  75 %
+  pack:rubricators     97 s  low  24 %
+  boss:scrivener        0 s  low  24 %
+  pack:rim_east        38 s  low   6 %
+  pack:rim_south       14 s  low  60 %
+  pack:aisle_west      29 s  low  60 %
+  pack:aisle_east      21 s  low  66 %
+  boss:precentor       97 s  low   4 %
+  use:great_bar        21 s  low  26 %
+  pack:ossuary_1       18 s  low  87 %
+  pack:ossuary_2       18 s  low  45 %
+  pack:wheel_guard     53 s  low  45 %
+  use:wheel_crypt      16 s  low  72 %
+  pack:rest_walk       58 s  low  28 %
+  pack:rest_west       36 s  low  28 %
+  pack:rest_guard       0 s  low  48 %
+  use:wheel_bell       35 s  low   4 %  1 deaths  2 tries
+  boss:abbot          705 s  low   0 %  11 deaths  12 tries
+
+mage level 13 seed 2: finished after 68.7 min, 63 deaths (15 s to work out)
+  pack:parlour_1        6 s  low  98 %
+  pack:parlour_2       11 s  low  80 %
+  pack:walk_south      12 s  low  70 %
+  pack:walk_round       8 s  low  59 %
+  pack:walk_east       24 s  low  57 %
+  boss:gudgeon         72 s  low  42 %
+  pack:stair_top       29 s  low  49 %
+  pack:copyists        13 s  low  63 %
+  pack:rubricators    105 s  low  32 %
+  boss:scrivener        0 s  low  66 %
+  pack:rim_east        29 s  low  66 %
+  pack:rim_south       16 s  low  60 %
+  pack:aisle_west      28 s  low  60 %
+  pack:aisle_east      15 s  low  50 %
+  boss:precentor       99 s  low  39 %
+  use:great_bar        15 s  low  63 %
+  pack:ossuary_1       23 s  low  75 %
+  pack:ossuary_2       15 s  low  52 %
+  pack:wheel_guard     34 s  low  52 %
+  use:wheel_crypt      17 s  low  67 %
+  pack:rest_walk       28 s  low  41 %
+  pack:rest_west       48 s  low   1 %  1 deaths  2 tries
+  pack:rest_guard      56 s  low   6 %  1 deaths  2 tries
+  use:wheel_bell       20 s  low  60 %
+  boss:abbot         3397 s  low   0 %  61 deaths  62 tries
+
+mage level 13 seed 3: STUCK after 90.0 min, 91 deaths (25 s to work out)
+  pack:parlour_1        9 s  low  96 %
+  pack:parlour_2       12 s  low  75 %
+  pack:walk_south      12 s  low  62 %
+  pack:walk_round      21 s  low  62 %
+  pack:walk_east       14 s  low  75 %
+  boss:gudgeon         61 s  low  41 %
+  pack:stair_top       32 s  low  46 %
+  pack:copyists        15 s  low  71 %
+  pack:rubricators     20 s  low  71 %
+  boss:scrivener      216 s  low   1 %  2 deaths  3 tries
+  pack:rim_east        34 s  low  19 %
+  pack:rim_south       15 s  low  63 %
+  pack:aisle_west      41 s  low  10 %
+  pack:aisle_east       0 s  low  10 %
+  boss:precentor      107 s  low  10 %
+  use:great_bar        12 s  low  75 %
+  pack:ossuary_1       20 s  low  84 %
+  pack:ossuary_2       16 s  low  49 %
+  pack:wheel_guard     32 s  low  49 %
+  use:wheel_crypt      14 s  low  85 %
+  pack:rest_walk       24 s  low  41 %
+  pack:rest_west       47 s  low  11 %  1 deaths  2 tries
+  pack:rest_guard      54 s  low   8 %  1 deaths  2 tries
+  use:wheel_bell       23 s  low  41 %
+  boss:abbot         4551 s  low   0 %  87 deaths  88 tries
+
+mage level 13 seed 4: finished after 14.3 min, 4 deaths (2 s to work out)
+  pack:parlour_1        9 s  low  92 %
+  pack:parlour_2        7 s  low  92 %
+  pack:walk_south      12 s  low  71 %
+  pack:walk_round       8 s  low  66 %
+  pack:walk_east       23 s  low  64 %
+  boss:gudgeon         58 s  low  41 %
+  pack:stair_top       32 s  low  41 %
+  pack:copyists        15 s  low  63 %
+  pack:rubricators     93 s  low   3 %
+  boss:scrivener        0 s  low   3 %
+  pack:rim_east        36 s  low   3 %
+  pack:rim_south       14 s  low  62 %
+  pack:aisle_west      95 s  low   3 %  1 deaths  2 tries
+  pack:aisle_east       0 s  low 100 %
+  boss:precentor       74 s  low  56 %
+  use:great_bar        16 s  low  56 %
+  pack:ossuary_1       26 s  low  72 %
+  pack:ossuary_2       13 s  low  37 %
+  pack:wheel_guard     32 s  low  64 %
+  use:wheel_crypt      15 s  low  83 %
+  pack:rest_walk       41 s  low   3 %  1 deaths  2 tries
+  pack:rest_west       22 s  low  38 %
+  pack:rest_guard      45 s  low   4 %  1 deaths  2 tries
+  use:wheel_bell       18 s  low  72 %
+  boss:abbot          152 s  low   1 %  1 deaths  2 tries
