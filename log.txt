@@ -1,94 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+ ✓ packages/server/test/settlementLayouts.test.ts (4 tests) 60033ms
+   ✓ settlements on the real land (4)
+     ✓ there are some forty places the land suggests, and every one has room for a town 18128ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 30338ms
+     ✓ is the same every time, on both sides 327ms
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 680ms
- ✓ packages/server/test/living.test.ts (13 tests) 1210ms
-   ✓ spawns follow the node (2)
-     ✓ replaces the garrison, leaves unrelated camps alone, and never appears on top of players 425ms
- ✓ packages/server/test/party.test.ts (17 tests) 1740ms
-   ✓ private copies (10)
-     ✓ show whoever has left the party the door 301ms
-     ✓ leave nothing behind 916ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 15ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 16705ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1464ms
-     ✓ out of the stance a warrior hits nearly as hard as the other two; mana lasts 25-40 s 397ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ warrior takes on-level raiders at 5, 10, 15 and 20 even with nothing but the first lessons 376ms
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 9149ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 496ms
-     ✓ a level 1 ranger who kites a brute perfectly still bleeds for it 354ms
-     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 594ms
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 661ms
-     ✓ Morghul beats most who come alone, whatever they play 1506ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 2738ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1369ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1145ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 793ms
- ✓ packages/shared/test/guardrails.test.ts (8 tests) 10ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 15585ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 15072ms
- ✓ packages/client/test/host.test.ts (4 tests) 842ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 807ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 8ms
- ✓ packages/client/test/pastime-clips.test.ts (5 tests) 78ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 365ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 11ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 6ms
-
- Test Files  15 passed (15)
-      Tests  145 passed (145)
-   Start at  02:41:49
-   Duration  59.65s (tests 70%, import 17%, transform 13%)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  02:41:59
+   Duration  63.12s (tests 95%, transform 4%, import 1%)
 
