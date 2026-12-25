@@ -1,0 +1,11 @@
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+farm {"calls":49,"triangles":1043212,"programs":34,"geometries":33,"createMs":5856,"updateMs":0.125}
+farm2 {"calls":58,"triangles":1274691,"createMs":5856,"updateMs":0.117}
+orch {"calls":71,"triangles":1525888,"createMs":5856,"updateMs":0.128}
+hives {"calls":48,"triangles":1512351,"createMs":5856,"updateMs":0.103}
+south {"calls":38,"triangles":1176771,"createMs":5856,"updateMs":0.09}
+far {"calls":70,"triangles":1470187,"createMs":5856,"updateMs":0.097}
+farmn {"calls":34,"triangles":1026469,"createMs":5856,"updateMs":0.102}
+brook {"calls":53,"triangles":1330705,"createMs":5856,"updateMs":0.127}
+brook2 {"calls":53,"triangles":1444990,"createMs":5856,"updateMs":0.127}
+brook3 {"calls":53,"triangles":1403095,"createMs":5856,"updateMs":0.108}
