@@ -13,6 +13,8 @@ const AIR_DISTANCE = 21, AIR_MIN = 8, AIR_MAX = 75;
 const AIR_PULL = 0.09, AIR_PULL_MAX = 12;
 /** Up and down as far as the neck goes: forward is where one looks. */
 const AIR_MIN_PITCH = -1.2, AIR_MAX_PITCH = 1.45;
+/** Under water one lies: the pivot is this much lower. The lens stays so far below the surface, and rather sinks behind the diver than comes nearer than this. */
+const DIVE_SINK = 0.55, DIVE_SKIN = 0.35, DIVE_LEAST = 4.6;
 /** Above this nothing stands between the camera and the rider. */
 const NOTHING_ABOVE_M = 90;
 /** Up to this height the ordinary view shows an enemy from head to toe at any zoom. */
@@ -97,6 +99,8 @@ export interface OrbitCamera {
   setGiant(height: number): void;
   /** On a flying mount, at this speed: further back, and free to look straight up and down. Comes and goes gently. */
   setFlight(on: boolean, speed: number): void;
+  /** Below water whose surface lies this high; null: not there. The lens goes under with whoever dives, stays there with him, and may look straight up and down. */
+  setDiving(surface: number | null): void;
   /** Defeated: drift back and up from the body until told otherwise. */
   setMourning(on: boolean): void;
   /** Put everything where it wants to be without easing (spawn, teleport). */
@@ -122,6 +126,8 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   let mourning = 0, mourningTarget = 0;
   /** What the wheel asks for in the air; on foot it stays as it was. */
   let wantedAir = AIR_DISTANCE, air = 0, airTarget = 0, pull = 0, pullTarget = 0;
+  /** How much of the view is that of a diver, 0..1, and how high the water stands over him. */
+  let sunk = 0, surface: number | null = null, lastSurface = 0;
   let trauma = 0;
   let ceiling: ((x: number, z: number) => number) | null = null;
   let time = 0;
@@ -132,9 +138,9 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   const freeLength = (pitch: number, length: number): number => {
     if (!world) return length;
     const dx = -Math.sin(self.yaw) * Math.cos(pitch), dy = Math.sin(pitch), dz = -Math.cos(self.yaw) * Math.cos(pitch);
-    const step = Math.max(PROBE_STEP, length / PROBES);
+    const step = Math.max(PROBE_STEP, length / PROBES), land = surface !== null && world.under ? world.under : world;
     for (let d = step; d <= length; d += step) {
-      if (pivot.y + dy * d < world.height(pivot.x + dx * d, pivot.z + dz * d) + CLEARANCE) return Math.max(0.6, d - step);
+      if (pivot.y + dy * d < land.height(pivot.x + dx * d, pivot.z + dz * d) + CLEARANCE) return Math.max(0.6, d - step);
     }
     return length;
   };
@@ -216,7 +222,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     }
   };
 
-  const minPitch = (): number => (airTarget > 0 ? AIR_MIN_PITCH : MIN_PITCH), maxPitch = (): number => (airTarget > 0 ? AIR_MAX_PITCH : MAX_PITCH);
+  const minPitch = (): number => (airTarget > 0 || surface !== null ? AIR_MIN_PITCH : MIN_PITCH), maxPitch = (): number => (airTarget > 0 || surface !== null ? AIR_MAX_PITCH : MAX_PITCH);
 
   const self: OrbitCamera = {
     yaw: 0,
@@ -245,6 +251,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     setObstacles(list) { obstacles = list; },
     setGiant(height) { giantTarget = Math.min(3, Math.max(0, height - GIANT_FROM)); },
     setFlight(on, speed) { airTarget = on ? 1 : 0; pullTarget = on ? Math.min(AIR_PULL_MAX, speed * AIR_PULL) : 0; },
+    setDiving(level) { surface = level; if (level !== null) lastSurface = level; },
     setMourning(on) { mourningTarget = on ? 1 : 0; },
     update(dt, x, y, z) {
       time += dt;
@@ -255,15 +262,25 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       if (air < 1e-3 && airTarget === 0) air = 0;
       pull += (pullTarget - pull) * damp(0.5, dt);
       // Back on the ground the neck finds its way back by itself.
-      if (airTarget === 0) self.pitch += (Math.max(MIN_PITCH, Math.min(MAX_PITCH, self.pitch)) - self.pitch) * damp(0.12, dt);
+      sunk += ((surface === null ? 0 : 1) - sunk) * damp(0.14, dt);
+      if (sunk < 1e-3 && surface === null) sunk = 0;
+      if (airTarget === 0 && surface === null) self.pitch += (Math.max(MIN_PITCH, Math.min(MAX_PITCH, self.pitch)) - self.pitch) * damp(0.12, dt);
       // A ceiling without end is the sky: only somebody under a roof has to stay close.
-      const reach = Math.min(ceiling && ceiling(pivot.x, pivot.z) < Infinity ? INDOOR_MOST : Infinity, zoomed + (wantedAir - zoomed) * air + pull + giant * GIANT_BACK + mourning * Math.max(0, MOURNING_DISTANCE - zoomed));
+      let reach = Math.min(ceiling && ceiling(pivot.x, pivot.z) < Infinity ? INDOOR_MOST : Infinity, zoomed + (wantedAir - zoomed) * air + pull + giant * GIANT_BACK + mourning * Math.max(0, MOURNING_DISTANCE - zoomed));
       const sy = Math.sin(self.yaw), cy = Math.cos(self.yaw);
       // Closing in, the pivot rises to the head and the view levels out over the shoulder.
       const near = 1 - Math.min(1, (zoomed - MIN_DISTANCE) / 6);
-      pivot.set(x, y + PIVOT_HEIGHT + near * 0.15, z);
+      pivot.set(x, y + PIVOT_HEIGHT + near * 0.15 - sunk * DIVE_SINK, z);
 
-      const pitch = Math.min(maxPitch(), self.pitch + mourning * 0.28);
+      let pitch = Math.min(maxPitch(), self.pitch + mourning * 0.28);
+      if (sunk > 0) {
+        // The surface is a ceiling: nearer first, then flatter, so that one goes down looking ahead into the water and not at its skin from above.
+        const room = lastSurface - DIVE_SKIN - pivot.y, up = Math.sin(pitch);
+        if (up * reach > room) {
+          const near = Math.min(reach, Math.max(DIVE_LEAST, up > 0.01 ? room / up : reach)), flat = Math.min(pitch, Math.asin(Math.max(-0.4, Math.min(1, room / near))));
+          reach += (near - reach) * sunk; pitch += (flat - pitch) * sunk;
+        }
+      }
       const cp = Math.cos(pitch), sp = Math.sin(pitch);
       const bx = -sy * cp, by = sp, bz = -cy * cp;
 
@@ -300,6 +317,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       blocked = 0;
       for (const s of slots) { s.of = null; s.w = 0; }
       air = airTarget; pull = pullTarget;
+      sunk = surface === null ? 0 : 1;
       giant = giantTarget = 0;
       mourning = mourningTarget = 0;
       trauma = 0;

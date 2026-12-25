@@ -7,7 +7,7 @@ import {
 const BOUNDS = { minX: -100, maxX: 100, minZ: -100, maxZ: 100 };
 /** A lake with its surface at 0: a shore that falls gently from z = 0 to `deep` metres. */
 const lake = (deep: number, o: { colliders?: Collider[]; flow?: number; steep?: number; kind?: WaterAt['kind'] } = {}): CollisionWorld => {
-  const height = (_x: number, z: number): number => (z < 0 ? 0.5 : Math.max(-deep, 0.5 - z * (o.steep ?? 0.5)));
+  const height = (_x: number, z: number): number => (z < 0.1 ? 0.5 : Math.max(-deep, 0.5 - z * (o.steep ?? 0.5)));
   return { ...createCollisionWorld(BOUNDS, o.colliders ?? [], height, 1.1), water: (x, z) => (height(x, z) >= 0 ? null : { kind: o.kind ?? 'lake', level: 0, depth: -height(x, z), flowX: o.flow ?? 0, flowZ: 0 }) };
 };
 let seq = 0;

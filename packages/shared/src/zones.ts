@@ -134,6 +134,8 @@ export const CONTINENT: ZoneDef = {
   spawns: [],
   height: contHeight,
   climb: CONTINENT_CLIMB,
+  water: waterAt,
+  under: { height: contHeight, water: waterAt },
   makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB }),
 };
 

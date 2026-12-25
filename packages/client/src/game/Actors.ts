@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ABILITIES, AURAS, ENEMY_ABILITIES, FLYING, WORLD_ABILITIES, hashString, isDoing, type AbilityDef, type School } from '@frontier/shared';
+import { ABILITIES, AURAS, DIVING, ENEMY_ABILITIES, FLYING, SWIMMING, WORLD_ABILITIES, hashString, isDoing, type AbilityDef, type School } from '@frontier/shared';
 import type { CharacterDesc, EventBus } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { mountUp, type Mounted } from '../render/characters/mounted.ts';
@@ -40,7 +40,7 @@ export interface ActorsDeps {
 
 export function createActors(d: ActorsDeps): Actors {
   const { scene, state, bus } = d;
-  const motion = { speed: 0, moveAngle: 0, grounded: true, vy: 0, flying: false };
+  const motion = { speed: 0, moveAngle: 0, grounded: true, vy: 0, flying: false, swim: 0 };
   const castPose: { school: School; kind: string } = { school: 'physical', kind: '' };
   const frozen = new Map<number, number>();
   const frustum = new THREE.Frustum();
@@ -185,6 +185,7 @@ export function createActors(d: ActorsDeps): Actors {
         motion.grounded = e.grounded;
         motion.vy = e.vy;
         motion.flying = e.mode === FLYING && !e.grounded;
+        motion.swim = e.mode === SWIMMING ? 1 : e.mode === DIVING ? 2 : 0;
         v.update(pose, motion);
         footsteps(e, v);
       }

@@ -1,5 +1,5 @@
 import {
-  FLYING, INPUT_DT, ON_FOOT, PLAYER_RADIUS, STEP_UP, copyMoveState, createMoveState, createPace, endFlight, headingOf, paceAt, resolveCollisions, startDash, startFlight, stepMovement, unpackFeet,
+  DIVING, FLYING, INPUT_DT, ON_FOOT, PLAYER_RADIUS, SWIMMING, STEP_UP, copyMoveState, createMoveState, createPace, endFlight, headingOf, paceAt, resolveCollisions, startDash, startFlight, stepMovement, unpackFeet,
   type CollisionWorld, type MoveCommand, type MoveState, type Pace, type SelfMove, type WireCommand,
 } from '@frontier/shared';
 
@@ -71,6 +71,9 @@ export class Prediction {
   get speed(): number { return paceAt(this.pace, this.seqValue + 1); }
   get dashing(): boolean { return this.state.dashT > 0; }
   get flying(): boolean { return this.state.mode === FLYING; }
+  /** On the surface of deep water, and below it. */
+  get swimming(): boolean { return this.state.mode === SWIMMING; }
+  get diving(): boolean { return this.state.mode === DIVING; }
   /** Total visible corrections so far; the metrics layer turns it into a rate. */
   get correctionCount(): number { return this.corrections; }
 
@@ -109,7 +112,7 @@ export class Prediction {
     this.offZ += oldZ - this.renderZ();
   }
 
-  /** Simulate one 1/60 s command now and remember it for sending and replay. `my` and `fast` count only in the air. */
+  /** Simulate one 1/60 s command now and remember it for sending and replay. `my` counts only in the air and in deep water, `fast` only in the air. */
   step(mx: number, mz: number, yaw: number, jump: boolean, my = 0, fast = false): void {
     const cmd = this.ring[++this.seqValue % RING]!;
     cmd.seq = this.seqValue;
@@ -117,13 +120,15 @@ export class Prediction {
     cmd.mz = quantize(mz);
     cmd.yaw = quantize(yaw);
     cmd.jump = jump;
-    cmd.my = this.flying ? quantize(my) : 0;
+    cmd.my = this.state.mode !== ON_FOOT ? quantize(my) : 0;
     cmd.fast = this.flying && fast;
     this.markPrev();
-    const s = this.state, stood = s.grounded, was = s.on;
+    const s = this.state, stood = s.grounded, was = s.on, swam = s.mode === SWIMMING;
     stepMovement(s, cmd, paceAt(this.pace, cmd.seq), this.world);
     // Onto a stone or down from it in one step: the feet are there at once, the eye follows.
     if (s.grounded && (s.on || was) && (stood || s.y > this.prevY)) { const up = s.y - this.prevY; if (Math.abs(up) > (s.on === was ? STEP_STEEP_M : STEP_SEEN_M)) { this.offY -= up; this.prevY = s.y; } }
+    // Out of the water onto a bank or a jetty: two metres up in one step for the feet, a pull and a swing for the eye.
+    if (swam && s.mode === ON_FOOT && s.grounded && s.y - this.prevY > STEP_SEEN_M) { this.offY -= s.y - this.prevY; this.prevY = s.y; }
     if (this.pending >= RING) this.ackedSeq = this.seqValue - RING + 1;
   }
 

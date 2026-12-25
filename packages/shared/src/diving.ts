@@ -11,6 +11,15 @@ import { resolveCollisions, type Beneath, type CollisionWorld } from './world.ts
  */
 /** From the surface one goes under only when more than this share of the wish points down: X, or a look well below the horizon and on. */
 export const GO_UNDER = 0.6;
+/**
+ * Breath, as data: `seconds` of it, `back` seconds won for each one with the head in the air; once it is gone a blow of `share` of all
+ * health every `hurtMs`, which leaves time to come up from anywhere, but not to go on looking.
+ */
+export const BREATH = { seconds: 60, back: 15, hurtMs: 2000, share: 0.08, /** The head is under when the feet hang this much lower than a swimmer's. */ head: 0.3 } as const;
+/** What the wire says about it: so many seconds were left at a moment, and so many more (or fewer) a second since. Null: all of it, and nobody asks. */
+export interface Air { readonly left: number; readonly at: number; readonly rate: number; readonly max: number }
+export const airLeft = (a: Air, now: number): number => Math.max(0, Math.min(a.max, a.left + (a.rate * (now - a.at)) / 1000));
+
 /** So much water there has to be below somebody who swims, or there is nothing to dive into. */
 const ROOM = 0.35;
 /** Any wish downwards keeps one under. */

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createSunk } from '../sunk.ts';
 import { cellGround, theLand, type Land, type ScatterProp, type WaterAt, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
@@ -66,7 +67,6 @@ const LEAP_M = 320;
 /** Whoever arrives may look round when this much is there, metres. The rest comes in behind the haze. */
 const ROUND_M = 420;
 /** What one sees with one's head under water, by what kind it is. */
-const SUNK: Readonly<Record<string, THREE.Color>> = { sea: new THREE.Color('#1b5663'), lake: new THREE.Color('#1f5a5c'), river: new THREE.Color('#2b5a50'), swamp: new THREE.Color('#38411f'), lava: new THREE.Color('#a8300a') };
 /** What one frame may spend while a cover hides the picture: ms, or half of what a picture takes anyway where that is more. */
 const HASTE_MS = 26, HASTE_MOST = 400;
 
@@ -87,7 +87,8 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   const air = createAtmosphere(() => homes.inside), models = createModels(), portraits = createPortraits(CARD_LAYER - 0.5), homes = createHomes(models, () => { last.set(1e9, 0, 0); }), built = createBuiltView(models, high, homes), puffs = createPuffs();
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
   const cells = createCells(models, land, labour, trees, () => fine, built.free), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), feet = PAINTED ? createFeetNear(trees) : null, weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null, dropFinds = land === theLand() ? showFinds() : null, signs = createFindSigns(high), streets = land === theLand() ? createStreets() : null, skyline = createSkyline(high);
-  object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object, signs.object, skyline.object);
+  const sunk = createSunk();
+  object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object, signs.object, skyline.object, sunk.object);
   if (streets) object.add(streets.object);
   const smalls = createSmalls(land, trees, built.free);
   object.add(smalls.mesh);
@@ -155,11 +156,10 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       weather.update(eye, air.mix.now, ground, air.hour.strength * (1 - air.mix.now.cover * 0.5));
       clouds.update(eye, air.cloud, air.under, air.mood.fog);
       skyline.update(dt, clouds.over, eye, air.cloud, air.under, air.mood.fog);
-      const sunk = pool !== null && eye.y < pool.level - 0.05;
-      air.sky.visible = !sunk;
-      if (sunk) { const c = SUNK[pool!.kind]!, k = 0.12 + 0.88 * air.hour.day; air.mood.fog.copy(c).multiplyScalar(k); air.mood.sky.copy(air.mood.fog); worldUniforms.uHaze.value.set(0.075, 0, 0, 0); worldUniforms.uHazeSun.value.w = 0; }
+      // The lens moves on between two looks at the land, and a shore is where it matters.
+      sunk.update({ eye, water: pool || focus.y < 2 || eye.y < land.height(eye.x, eye.z) + 12 ? land.water(eye.x, eye.z) : null, day: air.hour.day, mood: air.mood, sun: air.sun, hemi: air.hemi, sky: air.sky });
       // In the middle of a cloud one sees one's own hand.
-      if (clouds.within > 0) worldUniforms.uHaze.value.x += clouds.within * 0.035;
+      if (clouds.within > 0 && !sunk.on) worldUniforms.uHaze.value.x += clouds.within * 0.035;
     },
     *settle(focus, at, round = Infinity) {
       eye.copy(at); stood.copy(focus);
@@ -176,7 +176,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       cover.ripen();
     },
     dispose() {
-      viewFocus.on = false;
+      viewFocus.on = false; sunk.dispose();
       worldUniforms.uHaze.value.set(0, 0, 0, 0); worldUniforms.uHazeSun.value.set(0, 0, 0, 0); worldUniforms.uShade.value.x = 0; worldUniforms.uPall.value.set(0.86, 0.88, 0.92, 0.66);
       object.removeFromParent();
       if (!source.labour) labour.dispose();

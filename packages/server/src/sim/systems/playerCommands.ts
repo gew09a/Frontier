@@ -1,4 +1,4 @@
-import { FLYING, INPUT_DT, headingOf, paceAt, paceNotice, planPace, settlePace, stepMovement } from '@frontier/shared';
+import { DIVING, FLYING, INPUT_DT, headingOf, paceAt, paceNotice, planPace, settlePace, stepMovement } from '@frontier/shared';
 import { runAction } from '../actions.ts';
 import { noteCommand } from '../activity.ts';
 import { endGuard } from '../combat/arrival.ts';
@@ -34,7 +34,7 @@ function runCommands(zone: Zone, p: PlayerEntity): void {
     c.heading = headingOf(cmd);
     noteCommand(p, cmd);
     settlePace(c.pace, cmd.seq);
-    c.moving = Math.abs(cmd.mx) + Math.abs(cmd.mz) > 0.01 || !p.move.grounded || p.move.dashT > 0;
+    c.moving = Math.abs(cmd.mx) + Math.abs(cmd.mz) + (p.move.mode === DIVING ? Math.abs(cmd.my ?? 0) : 0) > 0.01 || !p.move.grounded || p.move.dashT > 0;
     recordTrail(p.trail, cmd.at, p.move.x, p.move.z);
     // Pressed a key, not merely set down on the ground.
     if (p.activeAuras.length > 0 && (cmd.mx !== 0 || cmd.mz !== 0)) endGuard(zone, p);
