@@ -1,0 +1,266 @@
+   6 the server is up
+  27 in the world
+  81 # 001-00.00-here.jpg L11 100% at -2546,19.7,2070 hollowdown:staithe near 15 | 
+  81      quests: Two Wagons, Nailed See Ilse Garrod 940 m
+  81      prompt: F Talk to Joan Keel
+  81      news: Nether Staithe Safe ground
+  86 # 002-00.00-level-11.jpg L11 100% at -2546,19.7,2070 hollowdown:staithe near 16 | 
+  86      quests: Two Wagons, Nailed See Ilse Garrod 940 m
+  86      prompt: F Talk to Joan Keel
+  86      news: Nether Staithe Safe ground
+  90 # 003-00.00-area-hollowdown_staithe.jpg L11 100% at -2546,19.7,2070 hollowdown:staithe near 20 | 
+  90      quests: Two Wagons, Nailed See Ilse Garrod 940 m
+  90      prompt: F Talk to Joan Keel
+  90      news: Nether Staithe Safe ground
+  97 # 004-00.00-new-work.jpg L11 100% at -2546,19.7,2070 hollowdown:staithe near 23 | to Ilse Garrod
+  97      quests: Two Wagons, Nailed See Ilse Garrod 940 m
+  97      prompt: F Talk to Joan Keel
+  97      news: Nether Staithe Safe ground
+ 128 # 005-00.24-fight-hollowdown_down_wolf.jpg L11 85% at -2656,28.6,1972  near 7 | fighting Down Wolf 247/415, my life 85%
+ 128      quests: Two Wagons, Nailed See Ilse Garrod 790 m
+ 143 # 006-00.34-area-hollowdown_long_hedges.jpg L11 65% at -2665,30.2,1963 hollowdown:long_hedges near 7 | to Ilse Garrod
+ 143      quests: Two Wagons, Nailed See Ilse Garrod 780 m
+ 143      news: 2
+ 180 # 007-01.04-on-the-way.jpg L11 100% at -2780,26.8,1847 hollowdown:long_hedges near 5 | fighting Toll Archer 434/434, my life 100%
+ 180      quests: Two Wagons, Nailed See Ilse Garrod 620 m
+ 180      news: The Long Hedges Levels 8 to 9
+ 180      CUT OFF: ec__name: Piercing Shot
+ 214 # 008-01.30-fight-hollowdown_tollman.jpg L11 56% at -2863,23.3,1774 hollowdown:long_hedges near 13 | fighting Tollman 250/482, my life 56%
+ 214      quests: Two Wagons, Nailed See Ilse Garrod 510 m
+ 214      prompt: F Loot Tollman
+ 214      news: The Long Hedges Levels 8 to 9 || Not enough Rage
+ 214      ON TOP OF EACH OTHER: chat "Everything learned up to r" x err "Not enough Rage"
+ 253 # 009-02.00-on-the-way.jpg L11 100% at -2924,23.3,1727 hollowdown:long_hedges near 8 | to Ilse Garrod
+ 253      quests: Two Wagons, Nailed See Ilse Garrod 430 m
+ 253      news: The Long Hedges Levels 8 to 9
+ 283 # 010-02.23-fight-hollowdown_toll_archer.jpg L11 100% at -2992,30.9,1677 hollowdown:long_hedges near 5 | fighting Toll Archer 273/485, my life 100%
+ 283      quests: Two Wagons, Nailed See Ilse Garrod 340 m
+ 283      news: The Long Hedges Levels 8 to 9
+ 321 # 011-02.53-on-the-way.jpg L11 100% at -3133,52.5,1542 hollowdown:long_hedges near 4 | to Ilse Garrod
+ 321      quests: Two Wagons, Nailed See Ilse Garrod 150 m
+ 321      news: The Long Hedges Levels 8 to 9
+ 354 # 012-03.18-area-hollowdown_milestone.jpg L11 100% at -3222,39.8,1456 hollowdown:milestone near 8 | to Ilse Garrod
+ 354      quests: Two Wagons, Nailed See Ilse Garrod 30 m
+ 365 # 013-03.23-talk.jpg L11 100% at -3250,39.8,1452 hollowdown:milestone near 10 | to Ilse Garrod
+ 365      quests: Two Wagons, Nailed See Ilse Garrod You are here
+ 365      news: Third Milestone Safe ground
+ 365      window: Ilse Garrod Keeper of the Milestone Two Wagons, Nailed "Two wagons, at night. Nailed. Singing." And under it, in my own hand, "Drink?" Nobody nails up a drunk. Clemency Strake signs for them, in Wethercross. Go and sit down next to her. Sit next to Clemency Strake Wethercross, safe ground Reward +685 experience 1 43 AcceptEnter
+ 398 # 014-03.48-on-the-way.jpg L11 100% at -3085,47.3,1462 hollowdown:long_hedges near 4 | to Clemency Strake
+ 398      quests: Two Wagons, Nailed Sit next to Clemency Strake 590 m
+ 398      prompt: F Put a shoulder to it
+ 398      news: Carter Found, 1 of 128 in Hollowdown. +245 experience
+ 435 # 015-04.18-on-the-way.jpg L11 89% at -2934,53.1,1442 hollowdown:long_hedges near 6 | fighting Hedge Boar 76/499, my life 89%
+ 435      quests: Two Wagons, Nailed Sit next to Clemency Strake 440 m
+ 435      news: The Long Hedges Levels 8 to 9 || Not enough Rage
+ 435      ON TOP OF EACH OTHER: chat "Everything learned up to r" x err "Not enough Rage"
+ 449 # 016-04.26-fight-hollowdown_tollman.jpg L11 89% at -2899,54.4,1442 hollowdown:long_hedges near 6 | fighting Tollman 266/482, my life 89%
+ 449      quests: Two Wagons, Nailed Sit next to Clemency Strake 400 m
+ 449      news: The Long Hedges Levels 8 to 9
+ 484 # 017-04.55-fight-hollowdown_tollman.jpg L11 57% at -2810,45.3,1441 hollowdown:long_hedges near 4 | fighting Tollman 229/482, my life 57%
+ 484      quests: Two Wagons, Nailed Sit next to Clemency Strake 310 m
+ 484      news: The Long Hedges Levels 8 to 9 || 29
+ 522 # 018-05.25-on-the-way.jpg L11 96% at -2745,41.6,1441 hollowdown:long_hedges near 6 | fighting Hedge Boar 288/499, my life 96%
+ 522      quests: Two Wagons, Nailed Sit next to Clemency Strake 250 m
+ 522      news: One Short 1 of 10 Get between them and him
+ 551 # 019-05.45-area-hollowdown_wethercross.jpg L11 100% at -2625,34.7,1467 hollowdown:wethercross near 5 | to Clemency Strake
+ 551      quests: Two Wagons, Nailed Sit next to Clemency Strake 130 m
+ 551      news: One Short They have their number again. One boot is still lying in the road.
+ 580 # 020-06.04-talk.jpg L11 100% at -2501,36.7,1469 hollowdown:wethercross near 16 | to Clemency Strake
+ 580      quests: Two Wagons, Nailed Sit next to Clemency Strake You are here
+ 580      news: Wethercross: this stone knows you now.
+ 580      window: Clemency Strake Does the Host's Sums Two Wagons, Nailed You've sat down. Nobody sits down. I sign for four wagons a week. If it wasn't me it'd be somebody who can't add. Nineteen. Yes, I remember those. One of them held the door for me. Reward +685 experience 1 43 I came as askedEnter
+ 580      ON TOP OF EACH OTHER: mini "N" x zone "Wethercross: this stone kn"
+ 586 # 021-06.05-talk.jpg L11 100% at -2501,36.7,1469 hollowdown:wethercross near 17 | to Clemency Strake
+ 586      quests: Two Wagons, Nailed Sit next to Clemency Strake You are here
+ 586      news: Wethercross Safe ground
+ 586      window: Clemency Strake Does the Host's Sums Four Columns to a Sheep "Nineteen, sound. To the Vats." That's the tannery, south-west, past the tor. Maud's sheep went there as well. Put the overseer down and put his fire out, and they'll all walk. The Stinking Vats shut down The Stinking Vats, levels 11 to 12 Better with a friend Reward +1925 experience 4 53 One of these, when it is done AcceptEnter
+ 593 # 022-06.05-new-work.jpg L11 100% at -2501,36.7,1469 hollowdown:wethercross near 25 | to Four Columns to a Sheep
+ 593      quests: Four Columns to a Sheep The Stinking Vats shut down. By waystone to Third Milestone Right here
+ 593      prompt: F Lay a hand on the waystone
+ 593      news: Wethercross Safe ground
+ 611 # 023-06.15-on-the-way.jpg L11 100% at -2529,34.7,1524 hollowdown:wethercross near 10 | to Four Columns to a Sheep
+ 611      quests: Four Columns to a Sheep The Stinking Vats shut down. By waystone to Third Milestone 60 m
+ 611      news: Wethercross Safe ground
+ 627      in the way: -2568.5,1575.6 towards -3550,2650
+ 629      in the way: -2568.3,1575.8 towards -3550,2650
+ 631      in the way: -2568.6,1575.5 towards -3550,2650
+ 637      in the way: -2568.6,1575.6 towards -3550,2650
+ 640      in the way: -2568.6,1575.6 towards -3550,2650
+ 641      in the way: -2568.2,1575.9 towards -3550,2650
+ 648 # 024-06.45-on-the-way.jpg L11 100% at -2579,28.6,1566 hollowdown:wethercross near 2 | to Four Columns to a Sheep
+ 648      quests: Four Columns to a Sheep The Stinking Vats shut down 1460 m
+ 648      news: Wethercross Safe ground
+ 655      in the way: -2568.5,1575.6 towards -3550,2650
+ 658      in the way: -2568.5,1575.6 towards -3550,2650
+ 660      in the way: -2569.0,1575.1 towards -3550,2650
+ 662      in the way: -2567.1,1576.9 towards -3550,2650
+ 664      in the way: -2568.4,1575.7 towards -3550,2650
+ 667      in the way: -2568.5,1575.6 towards -3550,2650
+ 673      in the way: -2568.5,1575.6 towards -3550,2650
+ 675      in the way: -2568.4,1575.7 towards -3550,2650
+ 677      in the way: -2569.1,1575.1 towards -3550,2650
+ 685 # 025-07.15-on-the-way.jpg L11 100% at -2573,28.5,1570 hollowdown:wethercross near 3 | to Four Columns to a Sheep
+ 685      quests: Four Columns to a Sheep The Stinking Vats shut down 1460 m
+ 685      news: Wethercross Safe ground
+ 690      in the way: -2568.4,1575.7 towards -3550,2650
+ 692      in the way: -2568.6,1575.5 towards -3550,2650
+ 695      in the way: -2568.7,1575.5 towards -3550,2650
+ 701      in the way: -2568.4,1575.7 towards -3550,2650
+ 702      in the way: -2568.5,1575.6 towards -3550,2650
+ 704      in the way: -2568.5,1575.6 towards -3550,2650
+ 710      in the way: -2568.5,1575.6 towards -3550,2650
+ 712      in the way: -2568.9,1575.2 towards -3550,2650
+ 714      in the way: -2568.1,1575.9 towards -3550,2650
+ 723 # 026-07.45-on-the-way.jpg L11 100% at -2569,28.5,1574 hollowdown:wethercross near 1 | to Four Columns to a Sheep
+ 723      quests: Four Columns to a Sheep The Stinking Vats shut down 1460 m
+ 723      news: Wethercross Safe ground
+ 727      in the way: -2568.4,1575.7 towards -3550,2650
+ 729      in the way: -2568.5,1575.6 towards -3550,2650
+ 731      in the way: -2568.6,1575.6 towards -3550,2650
+ 738      in the way: -2568.6,1575.6 towards -3550,2650
+ 741      in the way: -2568.5,1575.6 towards -3550,2650
+ 743      in the way: -2568.6,1575.6 towards -3550,2650
+ 750      in the way: -2568.7,1575.5 towards -3550,2650
+ 752      in the way: -2568.0,1576.0 towards -3550,2650
+ 754      in the way: -2568.5,1575.6 towards -3550,2650
+ 759 # 027-08.15-on-the-way.jpg L11 100% at -2570,28.4,1574 hollowdown:wethercross near 1 | to Four Columns to a Sheep
+ 759      quests: Four Columns to a Sheep The Stinking Vats shut down 1460 m
+ 759      news: Wethercross Safe ground
+ 765      in the way: -2568.4,1575.7 towards -3550,2650
+ 766      in the way: -2568.4,1575.7 towards -3550,2650
+ 768      in the way: -2568.1,1576.0 towards -3550,2650
+ 775      in the way: -2568.4,1575.7 towards -3550,2650
+ 776      in the way: -2568.5,1575.6 towards -3550,2650
+ 778      in the way: -2569.0,1575.2 towards -3550,2650
+ 781      HELPED: no further with Four Columns to a Sheep (0), done for him
+ 797 # 028-08.45-on-the-way.jpg L11 100% at -2528,34.5,1531 hollowdown:wethercross near 7 | to Clemency Strake
+ 797      quests: Four Columns to a Sheep Return to Clemency Strake 70 m
+ 797      news: Wethercross Safe ground
+ 819 # 029-08.57-talk.jpg L11 100% at -2501,36.7,1469 hollowdown:wethercross near 21 | to Clemency Strake
+ 819      quests: Four Columns to a Sheep Return to Clemency Strake You are here
+ 819      news: At Large 0 of 3 Get hold of her
+ 819      window: Clemency Strake Does the Host's Sums Four Columns to a Sheep Sixty-one walked out. I've put them down as dead of fever. Nobody ever queries fever. Your nineteen had been moved on. All but one, who didn't fit in the wagon and ran for it. Reward +1925 experience 4 53 Choose one 1 2 3 On you Ringed Legguards of the West Wind +1 Power, −1 Health, −3 Critical Hand it inEnter
+ 825 # 030-08.57-talk.jpg L11 100% at -2501,36.7,1469 hollowdown:wethercross near 27 | to Clemency Strake
+ 825      quests: Four Columns to a Sheep Return to Clemency Strake You are here
+ 825      news: At Large 0 of 3 Get hold of her
+ 825      window: Clemency Strake Does the Host's Sums Thirty-one, carry three. No, go on. I can do both. 1 Six Foot Four, Timid 2 The Last Column
+ 831 # 031-08.57-talk.jpg L11 100% at -2501,36.7,1469 hollowdown:wethercross near 29 | to Clemency Strake
+ 831      quests: Six Foot Four, Timid See Clemency Strake You are here
+ 831      news: At Large 0 of 3 Get hold of her || Four Columns to a Sheep Complete. +1925 experience, 4s 53c
+ 831      window: Clemency Strake Does the Host's Sums Six Foot Four, Timid "Six foot four. Timid." He'll not have got far, he's never seen so much sky. Try north of Sodden Row, between the tor and the water. And listen. They sing when they're frightened, that lot. Find the one who got away Wether Tor, levels 11 to 12 Reward +825 experience 1 94 AcceptEnter BackEsc
+ 831      ON TOP OF EACH OTHER: quest.is-followed "Six Foot Four, Timid See C" x moment.is-quest "Four Columns to a Sheep Co"
+ 837 # 032-08.57-talk.jpg L11 100% at -2501,36.7,1469 hollowdown:wethercross near 29 | to Clemency Strake
+ 837      quests: Six Foot Four, Timid See Clemency Strake You are here
+ 837      news: At Large 0 of 3 Get hold of her
+ 837      window: Clemency Strake Does the Host's Sums The Last Column "Cleared." I've written it three hundred times, and never asked what it looks like. Two of those farms are near. Go and see. And ask after Eben Notch, out there. He taught me to carry. The farm with its door on Farm With Its Door On, levels 10 to 11 The farm out by the tor Nobody's Farm, levels 9 to 10 Eben Notch, asked if he is well The Man Who Counts Backwards, levels 10 to 11 Reward +2235 experience 5 57 One of these, when it is done AcceptEnter BackEsc
+ 843 # 033-08.57-new-work.jpg L11 100% at -2501,36.7,1469 hollowdown:wethercross near 30 | to The Last Column
+ 843      quests: Six Foot Four, Timid You are here || The Last Column The farm with its door on 790 m
+ 843      prompt: F Lay a hand on the waystone
+ 843      news: At Large 0 of 3 Get hold of her || Six Foot Four, Timid Find the one who got away
+ 868 # 034-09.15-on-the-way.jpg L11 100% at -2555,32.7,1555 hollowdown:wethercross near 1 | to The Last Column
+ 868      quests: Six Foot Four, Timid 1500 m || The Last Column The farm with its door on 690 m
+ 868      news: Wethercross Safe ground Two roads, one stone sheep, and a market every day there is something left to sell.
+ 876      in the way: -2567.1,1576.9 towards -2870,2164
+ 878      in the way: -2567.1,1576.9 towards -2870,2164
+ 880      in the way: -2567.1,1576.9 towards -2870,2164
+ 881      in the way: -2567.1,1576.9 towards -2870,2164
+ 883      in the way: -2567.1,1576.9 towards -2870,2164
+ 885      in the way: -2567.1,1576.9 towards -2870,2164
+ 892      in the way: -2567.1,1576.9 towards -2870,2164
+ 895      in the way: -2567.1,1576.9 towards -2870,2164
+ 896      in the way: -2567.1,1576.9 towards -2870,2164
+ 905 # 035-09.45-on-the-way.jpg L11 100% at -2570,28.5,1573 hollowdown:wethercross near 1 | to The Last Column
+ 905      quests: Six Foot Four, Timid 1470 m || The Last Column The farm with its door on 660 m
+ 905      news: Wethercross Safe ground
+ 909      in the way: -2567.1,1576.9 towards -2870,2164
+ 911      in the way: -2567.1,1576.9 towards -2870,2164
+ 912      in the way: -2567.1,1576.9 towards -2870,2164
+ 914      in the way: -2567.1,1576.9 towards -2870,2164
+ 915      in the way: -2567.1,1576.9 towards -2870,2164
+ 917      in the way: -2567.1,1576.9 towards -2870,2164
+ 924      in the way: -2567.1,1576.9 towards -2870,2164
+ 925      in the way: -2567.1,1576.9 towards -2870,2164
+ 928      in the way: -2567.1,1576.9 towards -2870,2164
+ 935      in the way: -2567.1,1576.9 towards -2870,2164
+ 936      in the way: -2567.1,1576.9 towards -2870,2164
+ 941 # 036-10.15-on-the-way.jpg L11 100% at -2567,28.5,1577 hollowdown:wethercross near 1 | to The Last Column
+ 941      quests: Six Foot Four, Timid 1470 m || The Last Column The farm with its door on 660 m
+ 941      news: Wethercross Safe ground
+ 945      in the way: -2567.1,1576.9 towards -2870,2164
+ 946      in the way: -2567.1,1576.9 towards -2870,2164
+ 948      in the way: -2567.1,1576.9 towards -2870,2164
+ 949      in the way: -2567.2,1576.9 towards -2870,2164
+ 956      in the way: -2567.1,1576.9 towards -2870,2164
+ 958      in the way: -2567.1,1576.9 towards -2870,2164
+ 960      in the way: -2567.1,1576.9 towards -2870,2164
+ 967      in the way: -2567.1,1576.9 towards -2870,2164
+ 968      in the way: -2567.1,1576.9 towards -2870,2164
+ 971      in the way: -2567.1,1576.9 towards -2870,2164
+ 972      in the way: -2567.1,1576.9 towards -2870,2164
+ 977 # 037-10.45-on-the-way.jpg L11 100% at -2567,28.5,1577 hollowdown:wethercross near 1 | to The Last Column
+ 977      quests: Six Foot Four, Timid 1470 m || The Last Column The farm with its door on 660 m
+ 977      news: Wethercross Safe ground
+ 981      in the way: -2567.1,1576.9 towards -2870,2164
+ 982      in the way: -2567.1,1576.9 towards -2870,2164
+ 989      in the way: -2567.1,1576.9 towards -2870,2164
+ 990      in the way: -2567.1,1576.9 towards -2870,2164
+ 993      in the way: -2567.1,1576.9 towards -2870,2164
+ 999      in the way: -2567.1,1576.9 towards -2870,2164
+1002      in the way: -2567.1,1576.9 towards -2870,2164
+1003      in the way: -2567.1,1576.9 towards -2870,2164
+1009      in the way: -2567.1,1576.9 towards -2870,2164
+1014 # 038-11.15-on-the-way.jpg L11 100% at -2567,30.4,1577 hollowdown:wethercross near 1 | to The Last Column
+1014      quests: Six Foot Four, Timid 1470 m || The Last Column The farm with its door on 660 m
+1014      news: Wethercross Safe ground
+1018      in the way: -2567.1,1576.9 towards -2870,2164
+1020      in the way: -2567.1,1576.9 towards -2870,2164
+1027      in the way: -2567.1,1576.9 towards -2870,2164
+1029      HELPED: no further with The Last Column (0,0,0), done for him
+1054 # 039-11.45-on-the-way.jpg L11 100% at -2518,36.2,1489 hollowdown:wethercross near 19 | to Clemency Strake
+1054      quests: Six Foot Four, Timid 25 m || The Last Column Return to Clemency Strake 30 m
+1054      prompt: F Talk to Maud Tansley
+1054      news: Wethercross Safe ground
+1071 # 040-11.50-talk.jpg L11 100% at -2501,36.7,1469 hollowdown:wethercross near 22 | to Clemency Strake
+1071      quests: Six Foot Four, Timid You are here || The Last Column Return to Clemency Strake You are here
+1071      news: Wethercross Safe ground
+1071      window: Clemency Strake Does the Host's Sums The Last Column They'd labelled the jars. For next winter. And he's counting them all, backwards. Three hundred in there are mine. I think I'd better go up on Sundays and do them with him. Reward +2235 experience 5 57 Choose one 1 2 3 On you Copper Talisman of the Threshold −4 Health, +3 Guard Hand it inEnter BackEsc
+1078 # 041-11.50-loot.jpg L11 100% at -2501,36.7,1469 hollowdown:wethercross near 26 | to Clemency Strake
+1078      quests: Six Foot Four, Timid You are here || The Last Column Return to Clemency Strake You are here
+1078      news: Wethercross Safe ground
+1078      window: Reward Copper Talisman of the Threshold −4 Health, +3 Guard Wear
+1084 # 042-11.50-new-work.jpg L11 100% at -2501,36.7,1469 hollowdown:wethercross near 25 | to Abel Crouch
+1084      quests: Six Foot Four, Timid You are here || Digging the Wrong Way See Abel Crouch 45 m
+1084      prompt: F Talk to Clemency Strake
+1084      news: Wethercross Safe ground
+1099 # 043-11.57-talk.jpg L11 100% at -2483,36.0,1507 hollowdown:wethercross near 15 | to Abel Crouch
+1099      quests: Six Foot Four, Timid 45 m || Digging the Wrong Way See Abel Crouch You are here
+1099      news: Wethercross Safe ground
+1099      window: Abel Crouch Sexton Digging the Wrong Way When a grave falls in I look where the soil's gone. It's gone sideways, toward Gallows Rise. Ask old Tully what's got fat. Then stand under the ropes, and tell him I'm wrong. Ask Josse Tully Gallows Rise, levels 10 to 11 What comes after that, one will see then. Reward +1375 experience 3 24 One of these, when it is done AcceptEnter
+1119      in the way: -2424.1,1441.9 towards -2238,1256
+1126 # 044-12.15-on-the-way.jpg L11 100% at -2424,34.3,1442 hollowdown:wethercross near 1 | to Josse Tully
+1126      quests: Six Foot Four, Timid 80 m || Digging the Wrong Way Ask Josse Tully 260 m
+1126      news: Wethercross Safe ground
+1131      in the way: -2424.1,1441.9 towards -2238,1256
+1133      in the way: -2424.1,1441.9 towards -2238,1256
+1140      in the way: -2424.1,1441.9 towards -2238,1256
+1142      in the way: -2424.1,1441.9 towards -2238,1256
+1145      in the way: -2424.1,1441.9 towards -2238,1256
+1151      in the way: -2424.1,1441.9 towards -2238,1256
+1153      in the way: -2424.1,1441.9 towards -2238,1256
+1154      in the way: -2424.1,1441.9 towards -2238,1256
+1164 # 045-12.45-on-the-way.jpg L11 100% at -2426,34.5,1442 hollowdown:wethercross near 2 | to Josse Tully
+1164      quests: Six Foot Four, Timid 80 m || Digging the Wrong Way Ask Josse Tully 270 m
+1164      news: Wethercross Safe ground
+1202 # 046-13.15-on-the-way.jpg L11 100% at -2425,34.4,1442 hollowdown:wethercross near 1 | to Josse Tully
+1202      quests: Six Foot Four, Timid 80 m || Digging the Wrong Way Ask Josse Tully 270 m
+1202      news: Wethercross Safe ground
+1210      in the way: -2426.0,1442.1 towards -2238,1256
+1226      in the way: -2425.9,1441.5 towards -2238,1256
+1239 # 047-13.45-on-the-way.jpg L11 100% at -2425,34.4,1442 hollowdown:wethercross near 1 | to Josse Tully
+1239      quests: Six Foot Four, Timid 80 m || Digging the Wrong Way Ask Josse Tully 270 m
+1239      news: Wethercross Safe ground
+1278 # 048-14.16-on-the-way.jpg L11 100% at -2425,34.3,1442 hollowdown:wethercross near 1 | to Josse Tully
+1278      quests: Six Foot Four, Timid 80 m || Digging the Wrong Way Ask Josse Tully 270 m
+1278      news: Wethercross Safe ground
+1286      in the way: -2426.1,1441.4 towards -2238,1256
+1290 the end {"played":864649.9999999643,"deaths":0,"level":11,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:spinners","tale:birds","tale:north","tale:sashes","tale:signal","tale:barrows","tale:bones","tale:words","tale:crown","tale:king","tale:book","tale:road","tale:deserter","tale:eggs","tale:levy","tale:orders","tale:stolen","tale:receipts","tale:rusk","tale:grole","tale:code","tale:crossed_out","tale:roll","tale:moonpetal","tale:silkmother","tale:tallowick","tale:wicks","tale:short","tale:mudwallow","tale:well","tale:boglings","tale:greymaw","tale:pelts","tale:hens","tale:sacks","tale:wax","tale:nineteen","tale:hollowdown:arrivals","tale:hollowdown:tollgate","tale:hollowdown:tokens","tale:hollowdown:ninety_three","tale:hollowdown:to_the_fold","tale:hollowdown:headcount","tale:hollowdown:downriver","tale:hollowdown:face_up","tale:hollowdown:yan_tan","tale:hollowdown:dogs_wont","tale:hollowdown:churchgoers","tale:hollowdown:red_hands","tale:hollowdown:man_with_tape","tale:hollowdown:singing","tale:hollowdown:vats","tale:hollowdown:cleared"],"log":["tale:hollowdown:little ready 0","tale:hollowdown:wrong_way active 0,0"]}
