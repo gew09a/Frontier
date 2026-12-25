@@ -1,70 +1,68 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 304ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 117ms
- ✓ packages/server/test/casting.test.ts (20 tests) 187ms
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 6 begun, 4 caught, 2 got away
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- ✓ packages/server/test/pastimes.test.ts (13 tests) 13656ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 6087ms
-     ✓ wolves hunt, and now and then they really catch something 615ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 604ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2694ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 463ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 971ms
- ✓ packages/client/test/vale-bodies.test.ts (230 tests) 4992ms
-   ✓ everybody in Briarvale has a body of their own (225)
-     ✓ stays inside the triangle budget 1408ms
- ✓ packages/client/test/sense.test.ts (9 tests) 19704ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 19685ms
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > is worth between a third and a half more damage at 50, and all of them end up close together
-Red Harvest 636 (+45%), Stormblood 630 (+43%), Cinderwright 613 (+48%), Starless 639 (+54%), Deadeye 666 (+40%), Briarfoot 666 (+40%), Packbond 673 (+42%)
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 276 s, 55839 health
 
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > makes a guard last a third to a half longer, and hit no softer
-Bulwark lasts +37%
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 4239ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1119ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 1654ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 682ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
 
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > lets a healer keep up: a sixth of a warrior a second at 5, not more than a third at 50
-a healer mends 18% of a warrior a second at 5, 36% at 50
+ ✓ packages/client/test/continent.test.ts (19 tests) 20660ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 9102ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 4435ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 5803ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 787ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2174ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1006ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1057ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 43ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 102ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 10643ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 6337ms
+     ✓ whoever has to appear where a house stands appears in the street before it 3460ms
+ ✓ packages/client/test/places.test.ts (5 tests) 916ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 879ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 190ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 11ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 4ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 36 ns, height 89 ns, water 176 ns, one movement step 4.6 us, planting a cell 1.3 ms (worst 168.6), wild cell 0.18 ms
 
-stdout | packages/server/test/talentPower.test.ts > enemies answer above level 10 > an everyday fight takes about five seconds at 8 and six from the teens on, at every level
-4.9 s, 87% left | 5.5 s, 85% left | 6.0 s, 84% left | 5.9 s, 87% left
+ ✓ packages/server/test/realGround.test.ts (2 tests) 8066ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1150ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6003ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 49ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 8355ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 7757ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 73ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 778ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 776ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 4697ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 996ms
 
- ✓ packages/server/test/talentPower.test.ts (5 tests) 4032ms
-   ✓ the power of a finished tree (4)
-     ✓ is worth between a third and a half more damage at 50, and all of them end up close together 1621ms
-     ✓ grows with the points: little at 10, a good part at 30, never backwards 1370ms
-     ✓ makes a guard last a third to a half longer, and hit no softer 456ms
-   ✓ enemies answer above level 10 (1)
-     ✓ an everyday fight takes about five seconds at 8 and six from the teens on, at every level 426ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 705ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 489ms
- ✓ packages/server/test/login.test.ts (6 tests) 15ms
- ✓ packages/shared/test/hops.test.ts (1 test) 1971ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 1969ms
-stdout | packages/server/test/wayRound.test.ts > getting round what stands in the way > one search costs little, found or not
-way round: 0.85 ms at worst
-
- ✓ packages/server/test/wayRound.test.ts (5 tests) 6107ms
-   ✓ getting round what stands in the way (5)
-     ✓ the wolves Greymaw calls come round his log 5679ms
-     ✓ nobody in the Barrowfield is a prisoner in his own crypt 378ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 9ms
- ✓ packages/client/test/finds.test.ts (3 tests) 11ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 7ms
- ✓ packages/client/test/turns.test.ts (2 tests) 45ms
-
- Test Files  15 passed (15)
-      Tests  348 passed (348)
-   Start at  04:46:39
-   Duration  77.68s (tests 68%, import 22%, transform 10%)
+ Test Files  16 passed (16)
+      Tests  153 passed (153)
+   Start at  04:46:37
+   Duration  74.73s (tests 83%, import 9%, transform 8%)
 
