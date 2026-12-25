@@ -1,80 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/vale.test.ts (24 tests) 2699ms
-   ✓ the lie of the land (7)
-     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 360ms
-   ✓ who and what is where (9)
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 1962ms
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3704 m up, 1528 m swum, worst correction 0.684 mm
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 537ms
- ✓ packages/server/test/living.test.ts (13 tests) 897ms
- ✓ packages/client/test/quick-batch.test.ts (8 tests) 184ms
- ✓ packages/server/test/party.test.ts (17 tests) 1308ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 696ms
- ✓ packages/server/test/bank.test.ts (6 tests) 190ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 485ms
-   ✓ out in the world (7)
-     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 346ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
 
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 64288ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 57170ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 7082ms
 
- ✓ packages/server/test/refuge.test.ts (5 tests) 1963ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 970ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 819ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1753ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 745ms
-     ✓ draws the whole of it as one well-formed picture 987ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 598ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 2886ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1046ms
-     ✓ keeps its distance across the borders of cells 1643ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 870ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 427ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 7ms
- ✓ packages/client/test/town-houses.test.ts (2 tests) 4775ms
-   ✓ the houses of a town (2)
-     ✓ turn no wall without a window to anybody 2887ms
-     ✓ wear the colours of their country, walls and roof 1886ms
- ✓ packages/client/test/looks.test.ts (4 tests) 6ms
- ✓ packages/client/test/finds.test.ts (3 tests) 7ms
-
- Test Files  16 passed (16)
-      Tests  144 passed (144)
-   Start at  14:04:18
-   Duration  35.59s (tests 56%, import 27%, transform 17%)
-
-     Import  1101 modules were evaluated 2180 times · 9.24s total, 27% of tracked time
-             ~4.58s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
-             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  14:03:54
+   Duration  69.52s (tests 93%, transform 4%, import 3%)
 
