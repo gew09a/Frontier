@@ -1,4 +1,5 @@
 import type { CollisionWorld, NodeId, WireNode, ZoneDef, ZoneId } from '@frontier/shared';
+import { WORLD_ABILITIES, isSteed } from '@frontier/shared';
 import type { Input } from '../input/Input.ts';
 import { createClockSync } from '../net/ClockSync.ts';
 import type { ConnectionStatus } from '../net/Connection.ts';
@@ -135,6 +136,8 @@ export function createCore(o: CoreOptions) {
           if (state.zone === 'continent') { keepLandReady(state.me.x, state.me.z, state.me.vx, state.me.vz); townGround.work(state.me.x, state.me.z, Math.min(400, elapsed)); holdGround.work(state.me.x, state.me.z); }
           o.beforeMove?.(dt);
           local.update(dt, now);
+          // In the saddle: then he has got on, whatever the clock on a slow line says.
+          if (isSteed(state.me.mount)) channel.onCastStop(WORLD_ABILITIES.mount_up.id);
           channel.update();
           caster.update();
           state.spend(caster.pendingCost);
