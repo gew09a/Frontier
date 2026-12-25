@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RAMP_COUNT, RAMP_STEPS, rampUniform } from './ramps.ts';
-import { SUN_DIR } from '../../env/lights.ts';
+import { sunNow } from '../../env/lights.ts';
 
 /** The player's own feet, in the world; w = 0 while there are none to protect. */
 export const legs = { value: new THREE.Vector4(0, 0, 0, 0) };
@@ -49,7 +49,7 @@ export const OUTPUT = /* glsl */`
 `;
 
 export function effectUniforms(extra: Record<string, THREE.IUniform> = {}): Record<string, THREE.IUniform> {
-  return { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uRamp: rampUniform, uLegs: legs, uSun: { value: SUN_DIR }, ...extra };
+  return { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uRamp: rampUniform, uLegs: legs, uSun: { value: sunNow }, ...extra };
 }
 
 /** Premultiplied "over", so one draw can mix solid paint (alpha 1) and light (alpha 0). */

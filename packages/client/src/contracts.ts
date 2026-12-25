@@ -353,6 +353,8 @@ export interface EnvironmentView {
   readonly sun: THREE.DirectionalLight;
   /** Fog/background/ambient mood; may be sampled by the renderer each frame. */
   readonly mood: { sky: THREE.Color; fog: THREE.Color; fogNear: number; fogFar: number; exposure: number; /** How far the camera sees, metres. Left out: 900. */ viewFar?: number; /** And from where on. Left out: 0.1. */ viewNear?: number };
+  /** Under the open sky: the sun throws shadows as far as one sees them. */
+  readonly open?: boolean;
   /** Zones with nodes: build or rebuild what changed. Called with the full map every time it changes. */
   setNodes?(nodes: ReadonlyMap<NodeId, WireNode>): void;
   /** Running sieges: sky, haze and camp smoke. Call whenever the list changes. */
@@ -395,7 +397,7 @@ export interface GameContext {
   settings: ClientSettings;
 }
 
-export interface ClientSettings { master: number; sfx: number; shake: boolean; reduceFlashing: boolean; shadows: boolean; /** The last pass over the picture: soft shade in corners, glow around fire. */ effects: boolean; /** Showers, snow and dust that come and go. */ weather: boolean; mouseSensitivity: number }
+export interface ClientSettings { master: number; sfx: number; shake: boolean; reduceFlashing: boolean; shadows: boolean; /** The last pass over the picture: soft shade in corners, glow around fire. */ effects: boolean; /** Rich light (render/rich.ts), where the card can. */ light: boolean; /** Showers, snow and dust that come and go. */ weather: boolean; mouseSensitivity: number }
 
 export interface GameModule {
   update(dt: number, nowMs: number): void;

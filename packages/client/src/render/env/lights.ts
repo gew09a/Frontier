@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 
-export interface LightRig { sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; group: THREE.Group; follow(focus: THREE.Vector3): void; /** How far shadows reach now, metres to each side. */ reach(half: number, size?: number): void; dispose(): void }
+export interface LightRig { sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; group: THREE.Group; /** `from`: where the light comes from, if not from where it always does. */ follow(focus: THREE.Vector3, from?: THREE.Vector3): void; /** How far shadows reach now, metres to each side. */ reach(half: number, size?: number): void; dispose(): void }
 
-/** Late afternoon, sun low in the south-west: enemies facing the players catch the key light. */
+/** Late afternoon, sun low in the south-west: enemies facing the players catch the key light. For whatever stands outside of the hours; under the open sky see continent/day.ts. */
 export const SUN_DIR = new THREE.Vector3(-0.62, 0.72, 0.5).normalize();
+/** Where the light comes from just now, wherever one is: for sky, beams and effects. */
+export const sunNow = SUN_DIR.clone();
 
 const SHADOW_SIZE = 2048;
 /** With a card that draws the whole finish they reach so far, on a map as fine as that. Where they end they fade out (materials/share.ts). */
@@ -34,16 +36,18 @@ export function createLightRig(half = 21): LightRig {
   const hemi = new THREE.HemisphereLight('#b3bde2', '#a07f6c', 1.7);
   group.add(sun, sun.target, hemi);
 
-  const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), SUN_DIR).normalize(), up = new THREE.Vector3().crossVectors(SUN_DIR, right);
+  const UP = new THREE.Vector3(0, 1, 0), right = new THREE.Vector3(), up = new THREE.Vector3();
   let texel = (half * 2) / SHADOW_SIZE, high = 60;
   return {
     sun, hemi, group,
     reach(wide, size = SHADOW_SIZE) { high = wide > 34 ? 130 : 60; shadowField(sun, wide, size, high, wide > 34 ? 110 : 70); texel = (wide * 2) / size; },
-    follow(focus) {
+    follow(focus, from = SUN_DIR) {
+      sunNow.copy(from);
+      right.crossVectors(UP, from).normalize(); up.crossVectors(from, right);
       // Snap to whole shadow texels, otherwise edges crawl as the player moves.
-      const u = Math.round(focus.dot(right) / texel) * texel, v = Math.round(focus.dot(up) / texel) * texel, w = focus.dot(SUN_DIR);
-      sun.target.position.set(0, 0, 0).addScaledVector(right, u).addScaledVector(up, v).addScaledVector(SUN_DIR, w);
-      sun.position.copy(sun.target.position).addScaledVector(SUN_DIR, high);
+      const u = Math.round(focus.dot(right) / texel) * texel, v = Math.round(focus.dot(up) / texel) * texel, w = focus.dot(from);
+      sun.target.position.set(0, 0, 0).addScaledVector(right, u).addScaledVector(up, v).addScaledVector(from, w);
+      sun.position.copy(sun.target.position).addScaledVector(from, high);
     },
     dispose() { sun.shadow.map?.dispose(); sun.dispose(); hemi.dispose(); group.removeFromParent(); },
   };

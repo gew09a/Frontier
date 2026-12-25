@@ -68,6 +68,7 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
   check(view, 'Reduce flashing', 'Softer hits, steady warnings', () => s.reduceFlashing, (v) => { s.reduceFlashing = v; });
   check(view, 'Shadows', 'Turn off for more speed', () => s.shadows, (v) => { s.shadows = v; });
   check(view, 'Soft shade and glow', 'Turn off for more speed', () => s.effects, (v) => { s.effects = v; });
+  check(view, 'Rich light', 'Far shadows and finer light. Only with a graphics card that has room for it', () => s.light, (v) => { s.light = v; });
   check(view, 'Weather', 'Showers, snow and dust that come and go', () => s.weather, (v) => { s.weather = v; });
   const size = slider(view, 'HUD size', SCALE_MIN, SCALE_MAX, 0.05, () => ui.prefs.scale, (v) => { ui.prefs.scale = v; }, pct);
   // Resizing under the cursor would drag the slider away from the mouse: apply on release.

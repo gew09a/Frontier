@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import type { Land, ScatterProp } from '@frontier/shared';
-import { createWorldMaterial } from '../../materials/index.ts';
+import { createWorldMaterial, worldUniforms } from '../../materials/index.ts';
 import { SHARE_GLSL } from '../../materials/share.ts';
+import { throwsFar } from '../../materials/sunShade.ts';
 import { probe } from '../probe.ts';
 import { MODEL_SHARE, sight, sightUniforms } from '../sight.ts';
 import { landUniforms, SLIDE } from './ground.ts';
@@ -148,6 +149,13 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
     m.vertexColors = false; m.side = THREE.DoubleSide;
     return m;
   };
+  const shadow = new THREE.MeshDepthMaterial();
+  shadow.name = 'trees-depth'; shadow.customProgramCacheKey = () => 'frontier-trees-depth';
+  shadow.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, woodUniforms, sightUniforms, portraits.uniforms, { uEye: landUniforms.uEye, uReach: landUniforms.uReach, uTime: worldUniforms.uTime });
+    s.vertexShader = s.vertexShader.replace('void main() {', `uniform float uTime;\n${VERT_PARS}\nvoid main() {`).replace('#include <begin_vertex>', `vec3 transformed;\n${VERT}`);
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform sampler2D uSheet;\nvarying vec2 vUvA;\nvarying float vShare;\nvoid main() {\n${SHARE_GLSL}\nif ( textureLod( uSheet, vUvA, 1.0 ).a < 0.4 ) discard;`);
+  };
   const mats = [material(false), material(true)] as const, quad = new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3), quadN = new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), 3), quadI = new THREE.BufferAttribute(new Uint16Array([0, 1, 2, 0, 2, 3]), 1);
 
   const shade = new THREE.DataArrayTexture(new Uint8Array(SHADE_N * SHADE_N * UNDER_N * UNDER_N), SHADE_N, SHADE_N, UNDER_N * UNDER_N);
@@ -168,6 +176,8 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
     geo.instanceCount = 0; geo.boundingSphere = new THREE.Sphere();
     const mesh = new THREE.Mesh(geo, mats[far ? 1 : 0]);
     mesh.name = far ? 'groves' : 'trees'; mesh.matrixAutoUpdate = false; mesh.visible = false; mesh.receiveShadow = false;
+    // Seen from the sun a card turns to the sun: what it shows there is what it keeps from the ground.
+    if (!far) { mesh.castShadow = true; mesh.customDepthMaterial = shadow; throwsFar(mesh); }
     object.add(mesh);
     return { far, key: 0, i: 0, j: 0, mesh, geo, at, what, foot, owners: [], own: new Uint8Array(first.what.length / 4), count: 0, stale: true, busy: false, since: Infinity, gone: false };
   };
@@ -256,7 +266,7 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
       return wanted.length > 0 || labour.under('near') + labour.under('far') > 0;
     },
     stir(x, z) { const s = squares.get(keyOf(false, Math.floor(x / NEAR_M), Math.floor(z / NEAR_M))); if (s && !s.busy) { s.stale = true; wanted.push({ far: false, i: s.i, j: s.j, d: 0 }); } },
-    dispose() { over = true; object.removeFromParent(); for (const s of [...squares.values(), ...spare.near, ...spare.far]) s.geo.dispose(); for (const m of mats) m.dispose(); shade.dispose(); ready.dispose(); woodUniforms.uReady.value = null; landUniforms.uUnder.value = null; squares.clear(); portraits.onReady = null; },
+    dispose() { over = true; object.removeFromParent(); for (const s of [...squares.values(), ...spare.near, ...spare.far]) s.geo.dispose(); for (const m of mats) m.dispose(); shadow.dispose(); shade.dispose(); ready.dispose(); woodUniforms.uReady.value = null; landUniforms.uUnder.value = null; squares.clear(); portraits.onReady = null; },
   };
   return self;
 }

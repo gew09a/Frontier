@@ -7,6 +7,7 @@ import { wreckSlices, type Harm } from '../kit/wreck.ts';
 import type { Lie } from '../lie.ts';
 import { dist } from '../noise.ts';
 import { QuickBatch } from '../quickBatch.ts';
+import { throwsFar } from '../../materials/sunShade.ts';
 
 /**
  * Every building, wall, tree and rock of the world in ONE draw call. BatchedMesh culls per instance
@@ -129,7 +130,7 @@ export function* worldBatchSteps(capacity: number, kinds: readonly KitId[], spar
   const mesh = new QuickBatch(capacity, Math.ceil(verts * (1 + spare)), Math.ceil(idx * (1 + spare)), toonBatchMaterial());
   mesh.name = 'world';
   mesh.customDepthMaterial = structureDepthMaterial();
-  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.castShadow = mesh.receiveShadow = true; throwsFar(mesh);
   const ids = new Map<string, { near: number; far: number; plume: Plume | null }>();
   for (const [key, m] of kit) { ids.set(key, { near: mesh.addGeometry(m.near), far: mesh.addGeometry(m.far), plume: m.plume }); if (ids.size % 12 === 0) yield ids.size / kit.size; }
 
