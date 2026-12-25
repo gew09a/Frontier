@@ -1,0 +1,25 @@
+  .. farm low 21 m, 384 s
+  time is up after 28 of 109 m
+
+farm (28 m), low: 590k triangles, 48 calls at its end; 506 s
+  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
+  grass                5487               64             111     11 m       0.19 %                   6 %
+  things               1963               14              45     12 m       0.10 %                   4 %
+  light                1646                4              46     28 m       0.06 %                   7 %
+  land                   24                0               7     14 m       0.01 %                   5 %
+  animals                17                0               5     20 m       0.01 %                   4 %
+  time is up after 15 of 109 m
+
+farm (15 m), auto: 1381k triangles, 61 calls at its end; 511 s
+  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
+  grass               12977              100             218      8 m       0.34 %                   6 %   too much
+  light                4359               53             121     13 m       0.21 %                   6 %
+  things               1153                0              35      8 m       0.09 %                   4 %
+  animals                31                0               5     14 m       0.01 %                   4 %
+  time is up after 13 of 109 m
+
+farm (13 m), high: 1613k triangles, 61 calls at its end; 500 s
+  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
+  grass               16398              100             256      8 m       0.37 %                   7 %   too much
+  light                4035               54             111     13 m       0.19 %                   6 %
+  things                457                0              15      6 m       0.04 %                   4 %
