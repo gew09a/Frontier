@@ -1,68 +1,78 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/vale.test.ts (26 tests) 3125ms
-   ✓ the lie of the land (7)
-     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 397ms
-   ✓ who and what is where (11)
-     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1747ms
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 509ms
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 19ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 258ms
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 13 begun, 5 caught, 8 got away
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
- ✓ packages/server/test/pastimes.test.ts (15 tests) 13679ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 6303ms
-     ✓ wolves hunt, and now and then they really catch something 750ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 478ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1744ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 392ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 683ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 1353ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 85ms
- ✓ packages/server/test/casting.test.ts (20 tests) 112ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 3286ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 761ms
-     ✓ a commander alone does not bring the walls down, and the chance passes 307ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 1891ms
- ✓ packages/client/test/flora.test.ts (10 tests) 1748ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1406ms
- ✓ packages/client/test/vale-bodies.test.ts (231 tests) 4724ms
-   ✓ everybody in Briarvale has a body of their own (226)
-     ✓ stays inside the triangle budget 1351ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 4859ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 2166ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1646ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 571ms
-   ✓ out in the world (7)
-     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 410ms
- ✓ packages/client/test/showers.test.ts (8 tests) 23ms
- ✓ packages/client/test/adaptive.test.ts (13 tests) 37ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 3216ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1161ms
-     ✓ keeps its distance across the borders of cells 1836ms
- ✓ packages/server/test/login.test.ts (6 tests) 13ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 9875ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1188ms
-     ✓ keep out of towns and off waystones, and out of deep water 7944ms
- ✓ packages/client/test/turns.test.ts (2 tests) 45ms
+ ✓ packages/server/test/sieges.test.ts (14 tests) 690ms
+ ✓ packages/server/test/living.test.ts (13 tests) 1384ms
+   ✓ spawns follow the node (2)
+     ✓ replaces the garrison, leaves unrelated camps alone, and never appears on top of players 468ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1797ms
+   ✓ private copies (10)
+     ✓ show whoever has left the party the door 320ms
+     ✓ leave nothing behind 937ms
+ ✓ packages/client/test/camera.test.ts (15 tests) 2644ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 2466ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 179ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 21574ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 21554ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 263ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 2838ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1428ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1187ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2368ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 987ms
+     ✓ draws the whole of it as one well-formed picture 1353ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 794ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 6853ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 3698ms
+     ✓ wear the colours of their country, walls and roof 2443ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 710ms
+ ✓ packages/client/test/actors.test.ts (2 tests) 19ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 1151ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 577ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 339ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 8ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 1274ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 1270ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 6ms
 
  Test Files  17 passed (17)
-      Tests  541 passed (541)
-   Start at  19:03:25
-   Duration  68.15s (tests 69%, import 20%, transform 11%)
+      Tests  152 passed (152)
+   Start at  19:03:47
+   Duration  66.75s (tests 68%, import 19%, transform 13%)
 
