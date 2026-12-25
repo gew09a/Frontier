@@ -1,13 +1,11 @@
-server stood still for 884 ms at tick 1
+server stood still for 1079 ms at tick 1
 4 s: ground ready
-17 s: everybody is there
-80 people on 10 km by 10 km, 12 of them flying, 0 to 200 ms, 4 min
-min 1: tick mean 17.7, p95 27.7, max 50 ms, cpu per tick 30.9 (p95 65.9) ms, skipped 0; heap 300, rss 1248 MB; 80 players, 7139 enemies (989 awake), 1575 cells, 2839 blocks; load 1.6
-min 2: tick mean 13.8, p95 20.6, max 73 ms, cpu per tick 22.5 (p95 33.7) ms, skipped 0; heap 309, rss 1336 MB; 80 players, 6617 enemies (955 awake), 1435 cells, 2473 blocks; load 0.9
-min 3: tick mean 14.0, p95 19.5, max 53 ms, cpu per tick 21.1 (p95 30.5) ms, skipped 0; heap 316, rss 1371 MB; 80 players, 5926 enemies (849 awake), 1365 cells, 2308 blocks; load 0.8
-min 4: tick mean 13.4, p95 18.6, max 58 ms, cpu per tick 20.5 (p95 27.1) ms, skipped 0; heap 315, rss 1386 MB; 80 players, 6011 enemies (926 awake), 1334 cells, 2061 blocks; load 1.0
-79.7 km on foot, 2.5 of them swimming, 151.1 km in the air
-384863 snapshots, 2 corrections above 5 cm, worst 27.9 cm; this process froze 1 times; 0 disconnected; traffic down 9.7 KB/s each
-   3 walking at 3903, 799 18.4 cm: ack 12222 (+3), 6 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off 0.07/-0.16/-0.05, input -0.28/0.96, dashes 0
-   3 walking at 3904, 800 27.9 cm: ack 12229 (+4), 6 pending, 57 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.07/0.27/0.04, input -0.28/0.96, dashes 0
-heap from minute 2 to the end: +6.2 MB on 4 cores
+14 s: everybody is there
+60 people on 10 km by 10 km, 9 of them flying, 0 to 200 ms, 4 min
+min 1: tick mean 15.8, p95 28.5, max 56 ms, cpu per tick 31.8 (p95 92.5) ms, skipped 0; heap 280, rss 1085 MB; 60 players, 5780 enemies (704 awake), 1212 cells, 2274 blocks; load 1.1
+min 2: tick mean 11.7, p95 16.6, max 43 ms, cpu per tick 19.6 (p95 30.4) ms, skipped 0; heap 279, rss 972 MB; 60 players, 4763 enemies (722 awake), 1036 cells, 1710 blocks; load 1.1
+min 3: tick mean 10.2, p95 14.9, max 32 ms, cpu per tick 16.4 (p95 24.8) ms, skipped 0; heap 284, rss 1037 MB; 60 players, 5047 enemies (817 awake), 1070 cells, 1630 blocks; load 1.0
+min 4: tick mean 10.5, p95 15.6, max 33 ms, cpu per tick 17.0 (p95 26.2) ms, skipped 0; heap 291, rss 1006 MB; 60 players, 4687 enemies (627 awake), 1032 cells, 1536 blocks; load 0.7
+62.5 km on foot, 1.8 of them swimming, 102.9 km in the air
+288814 snapshots, 0 corrections above 5 cm, worst 2.3 cm; this process froze 2 times; 0 disconnected; traffic down 10.1 KB/s each
+heap from minute 2 to the end: +11.9 MB on 4 cores
