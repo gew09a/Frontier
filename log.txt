@@ -1,5 +1,18 @@
-{"kind":"pack","name":"ossuary_2","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":11.33,"low":0.869137795720224
-{"kind":"pack","name":"wheel_guard","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":16.768,"low":0.841967757097
-{"kind":"pack","name":"rest_walk","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":13.304,"low":0.88831230116247
-{"kind":"pack","name":"rest_west","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":10.726,"low":0.79907837523229
-{"kind":"pack","name":"rest_guard","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":22.379999999999995,"low":0.7
+  30.4 in
+ 118.9 picture n5-farms -1849,27.8,1561 people 0 foes 20
+ 148.6 picture n6-town -2200,21.5,1395 people 0 foes 3
+ 177.1 picture n7-frost -1074,63.3,1588 people 3 foes 20
+ 204.5 picture p1-elder -3525,31.8,-229 people 33 foes 0
+ 216.8 picture p2-elder2 -3525,31.8,-229 people 36 foes 0
+ 217.0 | [server] Una left
+
+ 217.0 | 8:39:10 PM [vite] ws proxy error:
+Error: write EPIPE
+    at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+    at writeGeneric (node:internal/stream_base_commons:150:3)
+    at Socket._writeGeneric (node:net:967:11)
+    at Socket._write (node:net:979:8)
+    at writeOrBuffer (node:internal/streams/writable:572:12)
+    at _write (node:internal/streams/writable:501:10)
+    at Writable.write (node:internal/streams/writable:510:10)
+    at Socket.ondata (node:internal/streams/readable:
