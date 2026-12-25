@@ -7,7 +7,7 @@ import { VALE_OPEN, VALE_PLANTED, VALE_STRUCTURES } from './built.ts';
 import { valeGround, type ValeGround } from './ground.ts';
 import { valeLand, valeSlope } from './relief.ts';
 import { valeDecks } from './decks.ts';
-import { hasYielded, inToft, valeSmall, valeVillages } from './dress.ts';
+import { besideSmall, hasYielded, inToft, valeSmall, valeVillages } from './dress.ts';
 import { clearOf, lonePieces, reachOf } from '../sense/clear.ts';
 import { roomColliders, roomOf } from './rooms.ts';
 import { CROWN, openViews } from './views.ts';
@@ -90,7 +90,7 @@ export function valeScatter(): readonly ScatterProp[] {
     if (z < -284 && Math.abs(x + 36) < 78 && !LOW.has(kind) && kind !== 'snag' && kind !== 'deadtree') continue;
     // Nor does anything whose branches begin at a rider's height hang over a road: the lens would sit in it.
     if (way < 6.5 && HANGING.has(kind)) continue;
-    if (crowded(x, z, YOUNG.has(kind), 6.2 + 6.4 * hall) || inToft(x, z) || VALE_OPEN.some((c) => hypot(c.x - x, c.z - z) < c.r) || solid.some((s) => hypot(s.x - x, s.z - z) < s.r + girth(kind).r + 1.2) || steep > (LOW.has(kind) ? 0.62 : 1)) continue;
+    if (crowded(x, z, YOUNG.has(kind), 6.2 + 6.4 * hall) || inToft(x, z) || besideSmall(x, z, 0.9) || VALE_OPEN.some((c) => hypot(c.x - x, c.z - z) < c.r) || solid.some((s) => hypot(s.x - x, s.z - z) < s.r + girth(kind).r + 1.2) || steep > (LOW.has(kind) ? 0.62 : 1)) continue;
     const s = kind === 'tor' || kind === 'log' || kind === 'stump' ? 0.55 + size * 0.4 : YOUNG.has(kind) ? 0.8 + size * 0.5 : 0.92 + size * 0.36, base = girth(kind);
     const p: ScatterProp = { kind, x, z, r: base.r * s, h: base.h * s, s, yaw, seed };
     if (!clearOf(kind, s, way)) continue;
