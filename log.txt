@@ -1,12 +1,5 @@
-b            q=low     12.5 s  the form is there
-b            q=low     18.7 s  login: 172 ms between two pictures (36: 153 107 153 121 56 25 12 23); processor per picture: painter 301, game 201; 39k triangles, 2 calls; new: 6 programs, 97.2 MB
-b            q=low     24.5 s  login, later: 1141 ms between two pictures (5: 1171 1370 178 1369 1618); processor per picture: painter 2420, game 1378; 350k triangles, 15 calls; new: 0 programs, 0.0 MB
-b            q=low     40.3 s  login, much later: 840 ms between two pictures (10: 1 2 1341 1170 1129 1096 960 931); processor per picture: painter 3010, game 21; 350k triangles, 15 calls; new: 0 programs, 0.0 MB
-b            q=low     42.3 s  a class chosen
-b            q=low     42.3 s  typed
-b            q=low     45.8 s  in the world
-b            q=low     52.8 s  world, at once: 3496 ms between two pictures (2: 99 6892); processor per picture: painter 5870, game 4070; 487k triangles, 67 calls; new: 0 programs, 0.6 MB
-b            q=low     69.1 s  world, 15 s later: 1660 ms between two pictures (5: 1577 1823 1876 1594 1431); processor per picture: painter 4936, game 1264; 530k triangles, 80 calls; new: 0 programs, 0.2 MB
-b            q=low     91.4 s  world, 35 s later: 1363 ms between two pictures (9: 904 1423 1456 1378 1337 1355 1481 1394); processor per picture: painter 5000, game 122; 605k triangles, 104 calls; new: 0 programs, 0.6 MB
-[server] Wilmot joined as mage
-[server] Wilmot left
+1
+abbot      mage+ranger L14 ordinary: won 35 of 40, 89 s, low 12 %, potions 0.9 | hurt by, % of all health: blow:abbot 55, e_absolution 51, h
+abbot      ranger+ranger L14 ordinary: won 40 of 40, 81 s, low 23 %, potions 0.8 | hurt by, % of all health: blow:abbot 39, e_absolution 34,
+abbot      mage+mage L14 ordinary: won 40 of 40, 105 s, low 38 %, potions 0.6 | hurt by, % of all health: blow:abbot 69, e_absolution 60, h_
+abbot      warrior+mage L14 ordinary: won 40 of 40, 104 s, low 49 %, potions 0.1 | hurt by, % of all health: h_toll 33, blow:abbot 24, blow:
