@@ -39,7 +39,7 @@ export const RENT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('laid_out', 6, 'Lots read', 'rent_table')], pay: { gear: ['legs', 'offhand'] },
   },
   clauses: {
-    level: 17, name: 'The Respondent Grew Over It', giver: 'serle', after: ['one_of_each'],
+    level: 17, name: 'The Respondent Grew Over It', giver: 'serle', after: ['notice'],
     text: 'Everybody knows there is a lease, and nobody has it. On Monday I leaned on this court, and the wall had letters on!\n\nDraw back the ivy in five places, and copy what is there.',
     calls: 'Gently! And do try not to be served!',
     wait: 'If a leaf should fall on your head, an objection has been noted.',
