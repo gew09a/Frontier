@@ -1,5 +1,88 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":16.2866
-{"kind":"pack","name":"wheel_guard","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":21.64
-{"kind":"pack","name":"rest_walk","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":17.6833
-{"kind":"pack","name":"rest_west","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0.02222222222222
-{"kind":"pack","name":"rest_guard","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":23.433
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/vale.test.ts (28 tests) 12606ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 11559ms
+ ✓ packages/server/test/server.test.ts (15 tests) 49260ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 6175ms
+     ✓ serves static files without ever leaving the folder 420ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4483ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3480ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20459ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4823ms
+     ✓ shows other players running, jumping and stopping 1363ms
+     ✓ bounds a client that sends commands 10x too fast 4322ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 641ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 683ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 547ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 579ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 527ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 5869ms
+   ✓ the bestiary (106)
+     ✓ mount_wyvern: a parent before every child, weights that add up, and a skin that is closed over its bones 311ms
+     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 331ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2983ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 403ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 863ms
+     ✓ abbot kills whoever just stands there 369ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 5348ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 1487ms
+ ✓ packages/server/test/land.test.ts (12 tests) 11895ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1420ms
+     ✓ is the same land every time 596ms
+     ✓ holds its water: no lake or river stands above the land beside it 1300ms
+     ✓ has roads one can walk from end to end 915ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 3359ms
+     ✓ has no pit one falls into and never leaves 3445ms
+ ✓ packages/client/test/account.test.ts (15 tests) 31ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 261ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 26ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 726ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 510ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 74516ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7384ms
+     ✓ see garrisons only where a hold stands on them 1103ms
+     ✓ are crossed by the Host, and not used by it 608ms
+     ✓ are walked from end to end, and nobody goes for the traveller 37728ms
+     ✓ are ridden as well, and nobody goes for the rider 26800ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 2234ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 2230ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 3664ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 660ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 618ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 453ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1274ms
+   ✓ what each place in elderwood is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 447ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 14ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 12ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 6437ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 5494ms
+     ✓ makes a mage of 5, 20 and 50 360ms
+     ✓ makes a ranger of 5, 20 and 50 356ms
+ ✓ packages/client/test/party.test.ts (4 tests) 22ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 46ms
+
+ Test Files  18 passed (18)
+      Tests  485 passed (485)
+   Start at  23:26:42
+   Duration  198.91s (tests 89%, import 7%, transform 4%)
+
