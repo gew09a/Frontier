@@ -136,7 +136,7 @@ const itemlessPrice = GOODS.potion!.price;
 const words = (t: string): number => t.split(/\s+/).length;
 
 export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: string) => void = () => {}, land: Country = VALE, atTheEnd?: (o: Saved) => void): Hour {
-  const a: Arena = createArena(land.zone, seed, { start: land.start }), s: SimPlayer = a.join(classId), { p } = s, zone = a.zone, ways = new Ways(zone.collision, land);
+  const a: Arena = createArena(land.zone, seed, { start: land.start }), s: SimPlayer = a.join(classId, land.from?.x, land.from?.z), { p } = s, zone = a.zone, ways = new Ways(zone.collision, land);
   // Getting ready sends one off to one's country; from there to the person with whom it begins.
   if (land.level > 1) { makeReady(a.world, p, land.level); a.run(5000); }
   if (land.done) p.tales = { active: [], done: [...land.done] };
