@@ -1,97 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 14058ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 2006ms
-     ✓ counts the quests of the regions, and the work from their boards 343ms
-     ✓ only counts what happens in its own country 340ms
-     ✓ empties again when nobody comes, and a chartered one disappears altogether 314ms
-     ✓ is one where nobody hostile walks about between the houses 439ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 348ms
-     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 331ms
-     ✓ plants a camp there, in one go with the coins it took 660ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 500ms
-     ✓ is for the steward, a little for helpers, and for nobody else 332ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 559ms
-     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 327ms
-     ✓ lets somebody run one place only 980ms
-     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 318ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 540ms
-     ✓ counts what is hostile in its country for a notice 319ms
-     ✓ is where one wakes up, once one has moved in 350ms
-     ✓ sends coaches between places that have stables 1939ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 788ms
-     ✓ leave something to mend when nobody holds them 399ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 647ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 14374ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 10638ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 617ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1777ms
- ✓ packages/server/test/casting.test.ts (20 tests) 110ms
- ✓ packages/server/test/dungeon.test.ts (13 tests) 2775ms
-   ✓ strength follows the number of players (1)
-     ✓ at the door, and when somebody leaves, but never in the middle of a fight 388ms
-   ✓ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 792ms
-     ✓ abbot kills whoever just stands there 365ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 630ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 586ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 3836ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3816ms
- ✓ packages/client/test/vale-bodies.test.ts (231 tests) 4834ms
-   ✓ everybody in Briarvale has a body of their own (226)
-     ✓ stays inside the triangle budget 1375ms
- ✓ packages/server/test/land.test.ts (12 tests) 10846ms
-   ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 1344ms
-     ✓ is the same land every time 560ms
-     ✓ holds its water: no lake or river stands above the land beside it 1187ms
-     ✓ has roads one can walk from end to end 826ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 3063ms
-     ✓ has no pit one falls into and never leaves 3134ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 68614ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 7334ms
-     ✓ never disagrees with the server about a town that grows around a running player 21431ms
-     ✓ slides out from under a house that goes up right where I stand 6438ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2141ms
-     ✓ never disagrees with the server about a town that grows around a running player 23210ms
-     ✓ slides out from under a house that goes up right where I stand 8059ms
- ✓ packages/client/test/showers.test.ts (8 tests) 22ms
- ✓ packages/shared/test/host.test.ts (3 tests) 796ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 780ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 638ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 595ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 60 ns, height 125 ns, water 289 ns, one movement step 7.1 us, planting a cell 2.0 ms (worst 271.6), wild cell 0.30 ms
+ ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 83829ms
+   ✓ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 10650ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 49388ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 5125ms
+     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 15367ms
+     ✓ is worked out in pieces that no tick feels 1172ms
+     ✓ is the same every time, on both sides 1219ms
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 12501ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1775ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 9286ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 13197ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 12173ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 339ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 10ms
- ✓ packages/client/test/turns.test.ts (2 tests) 43ms
-
- Test Files  17 passed (17)
-      Tests  378 passed (378)
-   Start at  20:15:11
-   Duration  166.94s (tests 89%, import 6%, transform 4%)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  20:16:31
+   Duration  88.47s (tests 95%, transform 4%, import 1%)
 
