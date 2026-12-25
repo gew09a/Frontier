@@ -18,56 +18,56 @@
 
 Running 1 test using 1 worker
 
-(node:3220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3133) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 round 0
-before       {"t":21217,"toHer":34.49,"server":34.49,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":147.4}
-travelled    {"t":21960,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":147.4}
-walked       {"t":22904,"toHer":0.52,"server":0.52,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":77}
-pressed      {"t":22922,"toHer":0.52,"server":0.52,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":77}
-1.5 s later  {"t":24438,"toHer":0.52,"server":0.52,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":50.8}
-taught       {"t":25438,"toHer":0.52,"server":0.52,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":50.8}
-closed       {"t":26388,"toHer":0.52,"server":0.52,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":50.8}
+before       {"t":14412,"toHer":34.49,"server":34.49,"she":0,"f":210,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":72.5}
+travelled    {"t":14813,"toHer":5,"server":5,"she":0,"f":220,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":72.5}
+walked       {"t":15443,"toHer":1.63,"server":1.62,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":72.5}
+pressed      {"t":15461,"toHer":1.63,"server":1.62,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":72.5}
+1.5 s later  {"t":16966,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":46.2}
+taught       {"t":17968,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":46.2}
+closed       {"t":18882,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":43.8}
 round 1
-before       {"t":26395,"toHer":0.52,"server":0.52,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":50.8}
-travelled    {"t":26821,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":45.6}
-walked       {"t":27574,"toHer":1.07,"server":1.07,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":45.6}
-pressed      {"t":27580,"toHer":1.07,"server":1.07,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":45.6}
-1.5 s later  {"t":29099,"toHer":1.07,"server":1.07,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":39.8}
-taught       {"t":30041,"toHer":1.07,"server":1.07,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":39.8}
-closed       {"t":30885,"toHer":1.07,"server":1.07,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":32.2}
+before       {"t":18892,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":43.8}
+travelled    {"t":19203,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":43.8}
+walked       {"t":20202,"toHer":0.19,"server":0.28,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":38.3}
+pressed      {"t":20211,"toHer":0.19,"server":0.28,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":38.3}
+1.5 s later  {"t":21720,"toHer":0.19,"server":0.19,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":38.3}
+taught       {"t":22680,"toHer":0.19,"server":0.19,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":32.7}
+closed       {"t":23524,"toHer":0.19,"server":0.19,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":32.7}
 round 2
-before       {"t":30900,"toHer":1.07,"server":1.07,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":32.2}
-travelled    {"t":31235,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":32.2}
-walked       {"t":31770,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":32.2}
-pressed      {"t":31788,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":32.2}
-1.5 s later  {"t":33301,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":31.2}
-taught       {"t":34216,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":32.2}
-closed       {"t":35049,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":31.2}
+before       {"t":23529,"toHer":0.19,"server":0.19,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":32.7}
+travelled    {"t":24000,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":32.7}
+walked       {"t":24649,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":27.3}
+pressed      {"t":24655,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":27.3}
+1.5 s later  {"t":26161,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":27.3}
+taught       {"t":27035,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":24.3}
+closed       {"t":27862,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":24.3}
 round 3
-before       {"t":35051,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":31.2}
-travelled    {"t":35366,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":31.2}
-walked       {"t":36034,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":28.1}
-pressed      {"t":36043,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":28.1}
-1.5 s later  {"t":37550,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":26.9}
-taught       {"t":38480,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":25}
-closed       {"t":39311,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":23.5}
+before       {"t":27864,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":24.3}
+travelled    {"t":28171,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":24.3}
+walked       {"t":28829,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":24}
+pressed      {"t":28874,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":24}
+1.5 s later  {"t":30379,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":18.3}
+taught       {"t":31239,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":18.3}
+closed       {"t":32061,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":18.1}
 round 4
-before       {"t":39313,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":23.5}
-travelled    {"t":39633,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":23.5}
-walked       {"t":40301,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":20.3}
-pressed      {"t":40318,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":20.3}
-1.5 s later  {"t":41823,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":17.5}
-taught       {"t":42751,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":20.3}
-closed       {"t":43597,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":17.5}
+before       {"t":32064,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":18.1}
+travelled    {"t":32381,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":15.1}
+walked       {"t":33044,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":15.1}
+pressed      {"t":33055,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":15.1}
+1.5 s later  {"t":34559,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":12.3}
+taught       {"t":35430,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":12.3}
+closed       {"t":36262,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":12.3}
 round 5
-before       {"t":43600,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":17.5}
-travelled    {"t":43911,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":17.5}
-walked       {"t":44573,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":17.5}
-pressed      {"t":44582,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":17.5}
-1.5 s later  {"t":46090,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":17.1}
-taught       {"t":46970,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":17.1}
-closed       {"t":47809,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":16.5}
-  ✓  1 tests/e2e/zz-diag.spec.ts:5:1 › diag (48.1s)
+before       {"t":36268,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":12.3}
+travelled    {"t":36584,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":12.3}
+walked       {"t":37230,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":12.3}
+pressed      {"t":37238,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":12.3}
+1.5 s later  {"t":38750,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":12.3}
+taught       {"t":39605,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":12.9}
+closed       {"t":40431,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":12.9}
+  ✓  1 tests/e2e/zz-diag.spec.ts:5:1 › diag (41.6s)
 
-  1 passed (1.3m)
+  1 passed (1.2m)
