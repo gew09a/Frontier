@@ -1,74 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/living.test.ts (13 tests) 937ms
-   ✓ spawns follow the node (2)
-     ✓ replaces the garrison, leaves unrelated camps alone, and never appears on top of players 302ms
- ✓ packages/server/test/party.test.ts (17 tests) 1389ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 772ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 11ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 2967ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 728ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 1676ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3708 m up, 1528 m swum, worst correction 251.945 mm
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 63429ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 56732ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 6663ms
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 11910ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1009ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 6805ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 319ms
-     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 421ms
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 442ms
-     ✓ Morghul beats most who come alone, whatever they play 1045ms
- ✓ packages/shared/test/hills.test.ts (10 tests) 1641ms
-   ✓ hills (7)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1615ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 2028ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1011ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 841ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 576ms
- ✓ packages/client/test/host.test.ts (4 tests) 641ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 614ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 6ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 8915ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1037ms
-     ✓ keep out of towns and off waystones, and out of deep water 7212ms
- ✓ packages/client/test/pastime-clips.test.ts (5 tests) 63ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 294ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 8ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 6ms
-
- Test Files  15 passed (15)
-      Tests  138 passed (138)
-   Start at  02:26:19
-   Duration  47.98s (tests 67%, import 18%, transform 15%)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  02:26:16
+   Duration  68.15s (tests 93%, transform 4%, import 3%)
 
