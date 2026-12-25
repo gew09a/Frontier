@@ -1,79 +1,104 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/finds.test.ts (93 tests) 92819ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 418ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1484ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1031ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 346ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 484ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 722ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 759ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 536ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 400ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1488ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 938ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1422ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1026ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1623ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 585ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1273ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 2746ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 963ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 518ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1340ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 461ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 556ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 409ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 396ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1037ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 466ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1033ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 394ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 827ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 344ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 725ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 2005ms
-     ✓ finds and settles everything there is in hollowdown 5902ms
-     ✓ finds and settles everything there is in sallowfen 2554ms
-     ✓ finds and settles everything there is in elderwood 3564ms
-     ✓ finds and settles everything there is in skerrow 2635ms
-     ✓ finds and settles everything there is in dawnreach 4862ms
-     ✓ finds and settles everything there is in highmarch 4573ms
-     ✓ finds and settles everything there is in amberveldt 5223ms
-     ✓ finds and settles everything there is in jadewater 7921ms
-     ✓ finds and settles everything there is in sunscar 3820ms
-     ✓ finds and settles everything there is in frostmere 3512ms
-     ✓ finds and settles everything there is in gloamwood 3083ms
-     ✓ finds and settles everything there is in palewaste 2586ms
-     ✓ finds and settles everything there is in cinderlands 3563ms
-     ✓ finds and settles everything there is in stormcrown 2475ms
-     ✓ finds and settles everything there is in wyrmspine 1711ms
-     ✓ finds and settles everything there is in riven 2544ms
-     ✓ is told by whoever knew the name on a stone, once 563ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 705ms
+ ❯ packages/server/test/realm.test.ts (51 tests | 1 failed) 177361ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 6445ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2305ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2119ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12962ms
+     ✓ has something for the other two classes as well 1255ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8238ms
+     ✓ has something for the other two classes as well 1298ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7670ms
+     ✓ has something for the other two classes as well 1049ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7359ms
+     ✓ has something for the other two classes as well 1083ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9239ms
+     ✓ has something for the other two classes as well 2050ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8007ms
+     ✓ has something for the other two classes as well 1599ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9663ms
+     ✓ has something for the other two classes as well 1926ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14030ms
+     ✓ has something for the other two classes as well 1238ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6495ms
+     ✓ has something for the other two classes as well 1134ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8833ms
+     ✓ has something for the other two classes as well 1252ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6782ms
+     ✓ has something for the other two classes as well 1228ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5745ms
+     ✓ has something for the other two classes as well 1148ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8518ms
+     ✓ has something for the other two classes as well 1034ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6409ms
+     ✓ has something for the other two classes as well 1079ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6286ms
+     ✓ has something for the other two classes as well 906ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7601ms
+     ✓ has something for the other two classes as well 1270ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2733ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 665ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 587ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 593ms
+   ❯ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 866ms
+     × to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 504ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 785ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 940ms
+     ✓ a wave has somebody for each of those who are there 636ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 737ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 598ms
+     ✓ gives nobody the quest of another class 537ms
+     ✓ keeps everything in the database and finds it there again, old rows as well 1ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 507ms
+     ✓ a stable takes one to every stone one has touched, its own included 682ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 560ms
 
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  16:58:25
-   Duration  96.27s (tests 97%, transform 3%, import 1%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/realm.test.ts > a place to hold and somebody to walk with > to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt
+TypeError: Cannot read properties of undefined (reading 'minLevel')
+ ❯ ready packages/server/test/realm.test.ts:86:36
+     84| function ready(t: TaleDef, classId: ClassId = 'warrior'): Played {
+     85|   const g = play(R, classId);
+     86|   setLevel(g.zone, g.p, Math.max(t.minLevel, t.level));
+       |                                    ^
+     87|   g.p.tales = { ...g.p.tales, done: before(t) };
+     88|   g.meet(t.giver); g.accept(t.id);
+ ❯ packages/server/test/realm.test.ts:172:143
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 50 passed (51)
+   Start at  16:56:55
+   Duration  182.01s (tests 98%, transform 2%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/realm.test.ts,title=packages/server/test/realm.test.ts > a place to hold and somebody to walk with > to somebody alone one of them comes%2C to two all who are written down%2C and nobody new comes while he is hurt,line=86,column=36::TypeError: Cannot read properties of undefined (reading 'minLevel')%0A ❯ ready packages/server/test/realm.test.ts:86:36%0A ❯ packages/server/test/realm.test.ts:172:143%0A%0A
