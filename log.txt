@@ -16,15 +16,17 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 4 tests using 1 worker
+Running 8 tests using 1 worker
 
-(node:3016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3167) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  -  1 tests/e2e/m4-places.spec.ts:28:6 › every tier of a town has its own silhouette
-    outlines (width x height of the difference): level 1/level 2 29% x 9.6%, level 1/level 3 39% x 12.9%, level 1/none 19% x 7.5%, level 2/level 3 36% x 11.5%, level 2/none 36% x 11.0%, level 3/none 48% x 13.3%
-  ✓  2 tests/e2e/m4-places.spec.ts:50:1 › every stronghold level has its own silhouette (1.4m)
-  ✓  3 tests/e2e/m4-places.spec.ts:71:1 › the scenes put you where they say (42.9s)
-  ✓  4 tests/e2e/m4-places.spec.ts:101:1 › walls open up instead of pushing the camera into my back (24.2s)
+  ✓  1 tests/e2e/m5-siege.spec.ts:59:3 › M5 a siege › breaks over a town that shows its wounds (48.9s)
+  ✓  2 tests/e2e/m5-siege.spec.ts:110:3 › M5 a siege › is pushed back by a kill (1.0s)
+  ✓  3 tests/e2e/m5-siege.spec.ts:117:3 › M5 a siege › is pushed back by burning engines and by a supply run (28.0s)
+  ✓  4 tests/e2e/m5-siege.spec.ts:159:3 › M5 a siege › cannot be won on day two: the meter stops at the ceiling of its stage (4.3s)
+  ✓  5 tests/e2e/m5-siege.spec.ts:174:3 › M5 a siege › moves on with the clock, and at the climax the boss comes (18.9s)
+  ✓  6 tests/e2e/m5-siege.spec.ts:201:3 › M5 a siege › survives a server that crashes in the middle of it (17.8s)
+  ✓  7 tests/e2e/m5-siege.spec.ts:218:3 › M5 a siege › won in the final push, by my own hands: a counter-offensive, and the stronghold behind it loses a level (22.9s)
+  ✓  8 tests/e2e/m5-siege.spec.ts:235:3 › M5 a siege › lost: the town drops a tier and I keep everything I own (8.2s)
 
-  1 skipped
-  3 passed (3.1m)
+  8 passed (3.2m)
