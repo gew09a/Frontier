@@ -1,73 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 7014ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 872ms
+     ✓ mage against one of its own level: wins, and notices 411ms
+     ✓ ranger against one of its own level: wins, and notices 394ms
+     ✓ the first enemy forgives everything, an elite does not 1660ms
+     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 348ms
+     ✓ rusk can be beaten alone two levels late, and lasts longer than a moment against three 349ms
+     ✓ dole can be beaten alone two levels late, and lasts longer than a moment against three 312ms
+     ✓ the Hollow King falls to two who know what they are doing 350ms
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 687ms
- ✓ packages/server/test/party.test.ts (17 tests) 1697ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 894ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 241ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 22496ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 16400ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 5951ms
- ✓ packages/shared/test/diving.test.ts (11 tests) 2838ms
-   ✓ Stillmere's lake (3)
-     ✓ can be waded into, swum across, dived to its bed and left again, from every side 2140ms
-     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 644ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 45ms
- ✓ packages/server/test/control.test.ts (10 tests) 20ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 2280ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1148ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 943ms
- ✓ packages/server/test/login.test.ts (6 tests) 14ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 1116ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 590ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 15ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 87ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 6ms
- ✓ packages/client/test/crop.test.ts (3 tests) 879ms
-   ✓ what is planted round the player (3)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 865ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 422ms
- ✓ packages/server/test/env.test.ts (3 tests) 10ms
- ✓ packages/client/test/stall.test.ts (1 test) 406ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
-
- Test Files  17 passed (17)
-      Tests  243 passed (243)
-   Start at  20:10:48
-   Duration  51.09s (tests 67%, import 19%, transform 14%)
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  20:11:42
+   Duration  12.01s (tests 59%, transform 35%, import 6%)
 
