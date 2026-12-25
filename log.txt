@@ -1,5 +1,13 @@
-{"kind":"pack","name":"ossuary_2","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":12.06,"low":0.8775981890195
-{"kind":"pack","name":"wheel_guard","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":16.538,"low":0.9077778048
-{"kind":"pack","name":"rest_walk","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":12.870000000000005,"low":0.
-{"kind":"pack","name":"rest_west","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":10.524,"low":0.828970942438
-{"kind":"pack","name":"rest_guard","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":22.518,"low":0.81690589563
+  20.6 in
+  30.2 picture bloom_road
+  38.6 picture bloom_near
+  41.9 strip bloom_strip
+  44.4 picture bloom_taken
+  50.7 picture nettle_road
+  56.9 picture nettle_near
+  61.2 strip nettle_strip
+  64.0 picture nettle_taken
+  70.5 picture lark_ash_road
+  76.0 picture lark_ash_near
+  80.2 strip lark_ash_strip
+  82.2 picture lark_ash_taken
