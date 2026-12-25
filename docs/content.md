@@ -118,7 +118,16 @@ What makes one place different from the next is said by three more words of an a
 
 `lanes` (beside `wild`) are cart tracks between two hubs that no road of the land joins: `[{ from: 'wethercross', to: 'staithe' }]`, or from a hub `to: 'road'`, the nearest one on foot. The land itself is frozen; the way is looked for (`lanes.ts`) from gate to gate, round water, holds and steep ground, trodden, kept free, and drawn on the map. No group stands within 12 m of it, and nobody attacks who stands within 24 m.
 
-Two groups that attack keep 24 m apart where one of them is a camp or more than one: of two such neighbours the lesser becomes a single one who lets people pass (`ONE_FIGHT` in `cell.ts`). And whoever is five levels stronger than a neighbouring country's place lets people pass within 70 m of it (`borders.ts`).
+**The world can be played alone.** One fight is one of them, or up to three of a `swarm` (`fightsOf` in `archetypes.ts`): two of one's own level are more than any class is a match for from level eleven on. You write groups as you like to see them, and the framework takes care of it (`alone.ts`, `cell.ts`, `open.ts`):
+
+- In the open a pack stands there as you wrote it while it lets people pass, and nobody in it minds what happens to a neighbour. If it attacks, it is one of them.
+- A camp of two comes apart: one sits by the fire, the other keeps watch 19 m and more away. So do the guards of somebody with a name (28 m), and the second of a patrol comes from the other end.
+- A camp of three and more stays together: that is for two. A quest for something that lies only there gets `hard` by itself. But if any quest sends somebody there alone after just these people, they stand one by one as well.
+- Whoever calls for help does so against two and more (`minFoes: 2`, unless you say otherwise). To somebody alone one of every wave comes, and at a find one after the other.
+
+None of this is baked: it happens when a plan is unpacked. `packages/server/test/openAlone.test.ts` watches over it, and `docs/alone.md` has what it did for the thirteen countries it was made for.
+
+Two groups that attack keep 17 m apart, and 24 m where one of them is a camp (`ONE_FIGHT` in `cell.ts`). And whoever is five levels stronger than a neighbouring country's place lets people pass within 70 m of it (`borders.ts`).
 
 `entry` (beside `wild`) names the way newcomers take: `[{ from: 'milestone', to: 'wethercross' }]`, from a hub of your own or from the neighbour whose road comes in, to the first houses. Within 120 m of it nobody is stronger than the country begins, within 240 m one level more at most, and nobody attacks who stands within 24 m of the way itself. Camps whose people begin stronger than that are given to somebody weaker from the same area; who has a name keeps their strength. So does, from 120 m on, any kind that a tale sends people to this very area for, and it lets everybody pass. `npx tsx scripts/realm/entries.ts [region]` says who stands there; open.test.ts holds it for every country.
 
@@ -168,7 +177,7 @@ Two abilities for ordinary ones, three or four for champions. Every ability asks
 | shrug it off, but notice | `e_lunge e_hamstring e_boar_charge e_bog_leap e_leap_at e_candle_flick e_venom_bite e_dirty_cut e_rend e_loose e_rock_toss e_hook` |
 | hurry up | `e_rally` (below half health), and calling for friends |
 
-Your own: `abilities` in the region, in the shape of `AbilityDraft` (see `realm/abilities.ts`, and `call(...)` in Hollowdown's `enemies.ts` for summoning; with `minFoes: 2` somebody calls for help only when there is more than one against him). They get effects and sounds by their school and tier; one made out of a shared ability (`{ ...REALM_ABILITIES.e_rend, name: '...' }`) looks and sounds like that one.
+Your own: `abilities` in the region, in the shape of `AbilityDraft` (see `realm/abilities.ts`, and `call(...)` in Hollowdown's `enemies.ts` for summoning). They get effects and sounds by their school and tier; one made out of a shared ability (`{ ...REALM_ABILITIES.e_rend, name: '...' }`) looks and sounds like that one.
 
 ### What they carry
 
@@ -216,7 +225,7 @@ Merchants: `vendors: { arms: { title: 'Cutler and Daughter', goods: ['potion'], 
 | `use('mill_grate', 5, 'Grates cleared', 'millrace')` | things |
 | `explore('wether_tor', 'The top of the Tor', { at: by('wether_tor', { want: 'high' }), r: 26 })` | be there |
 | `useOn('Bag of Salt', 'Salting it', 'dead', ['ghoul'], 7, 'Ghouls salted', 'gallows_rise')` | a tool on an enemy that is `'dead'`, or `'weak'` (below a third of its health) |
-| `defend('ferry_bell', [['dead', 'dead'], ['dead', 'pilgrim']], 11, 'The landing held', 'osiers')` | working on the thing brings waves, and one has to stand there. To somebody alone those of one wave come one after the other, and the next wave waits a little while everybody is hurt; for a crew a wave has at least one for each of them. So write it for somebody alone: up to level sixteen one, one and one is enough |
+| `defend('ferry_bell', [['dead', 'dead'], ['dead', 'pilgrim']], 11, 'The landing held', 'osiers')` | working on the thing brings waves, and one has to stand there. To somebody alone one of each wave comes, the strongest or each time another, and the next wave waits a little while he is hurt; to two and more come all who are written down, and at least one for each of them. So write a wave as you want it for two |
 | `escort('perkin', 'town', [['tollman'], ['tollman', 'archer']], 8, 'Perkin brought home', 'What he says when he is there.')` | somebody walks, and is set upon as often as there are waves |
 
 A list of goals counts all at once. A list of lists is stages: the second begins when the first is done. `kill('abbot', 1, 'The Abbot laid to rest', 'abbey_water', { inside: 'drowned_abbey' })` is about somebody in a dungeon; the area is where one goes in. As long as there is no zone of that name, the quest is not offered, nor anything that comes after it; the check says which ones that are. So let no more than a handful hang on a dungeon.

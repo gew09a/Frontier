@@ -31,7 +31,7 @@ import { PLAY, type Skill } from './rotations.ts';
 const WORDS_A_SECOND = 4.5, /** Finding the button, closing the window. */ CLICK_MS = 1200, /** Looking up where to go next. */ THINK_MS = 1800;
 /** Not a master: sees things a moment late, and does get out of most of them. */
 const PERSON: Skill = { dodge: true, interrupt: true, reactionMs: 600 };
-const REST_AT = 0.5, RESTED = 0.85;
+const REST_AT = 0.6, RESTED = 0.85;
 /** After two defeats he does something else, for so long, or until he has grown. */
 const AGAIN_MS = 360_000;
 const REACH: Record<ClassId, number> = { warrior: 9, mage: 18, ranger: 20 };
@@ -65,6 +65,8 @@ const ROAD = 0.6;
 /** So far round the camp of somebody with a name: he has a tower and tents, and one sees them from further off than that. */
 const CAMP_M = 26;
 const between = (o: Spot, a: Spot, b: Spot): number => { const dx = b.x - a.x, dz = b.z - a.z, k = Math.max(0, Math.min(1, ((o.x - a.x) * dx + (o.z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(o.x - a.x - dx * k, o.z - a.z - dz * k); };
+/** One sees it glow, and goes round it. */
+const glows = (world: CollisionWorld, x: number, z: number): boolean => world.water?.(x, z)?.kind === 'lava';
 class Ways {
   private readonly W: number; private readonly CELL: number; private readonly size: number;
   private readonly free: Int8Array;
@@ -77,7 +79,7 @@ class Ways {
   private at(k: number): Spot { const { W, CELL, land: { bounds } } = this; return { x: bounds.minX + (k % W) * CELL, z: bounds.minZ + Math.floor(k / W) * CELL }; }
   private key(p: Spot): number { const { W, CELL, land: { bounds } } = this; return Math.round((p.x - bounds.minX) / CELL) + Math.round((p.z - bounds.minZ) / CELL) * W; }
   private open(k: number): boolean {
-    if (this.free[k] === 0) { const p = this.at(k); this.free[k] = isClear(this.world, p.x, p.z, PLAYER_RADIUS + 0.15) ? 1 : 2; this.cost[k] = this.land.road(p.x, p.z) < 2.5 ? ROAD : 1; }
+    if (this.free[k] === 0) { const p = this.at(k); this.free[k] = isClear(this.world, p.x, p.z, PLAYER_RADIUS + 0.15) && !glows(this.world, p.x, p.z) ? 1 : 2; this.cost[k] = this.land.road(p.x, p.z) < 2.5 ? ROAD : 1; }
     return this.free[k] === 1;
   }
   /** Camps with somebody in them whom one had better not meet: round them, if there is a way round. */
@@ -97,7 +99,7 @@ class Ways {
   straight(a: Spot, b: Spot): boolean {
     if (!this.climbs(a, b)) return false;
     const n = Math.ceil(dist(a, b) / 0.5);
-    for (let i = 1; i <= n; i++) if (!isClear(this.world, a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n, PLAYER_RADIUS + 0.1)) return false;
+    for (let i = 1; i <= n; i++) { const x = a.x + ((b.x - a.x) * i) / n, z = a.z + ((b.z - a.z) * i) / n; if (!isClear(this.world, x, z, PLAYER_RADIUS + 0.1) || glows(this.world, x, z)) return false; }
     return true;
   }
   private search(from: Spot, to: Spot, reach: number): Spot[] | null {
@@ -229,11 +231,13 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     yield* rest();
   }
   function* rest(): Step {
-    if (p.state === 'dead' || p.hp >= p.stats.maxHp * REST_AT || attackers().length > 0) return;
+    // Whoever lives by spells sits down when there are none left as well.
+    const spent = (share: number): boolean => classId === 'mage' && p.self.res < p.self.mres * share;
+    if (p.state === 'dead' || (p.hp >= p.stats.maxHp * REST_AT && !spent(0.25)) || attackers().length > 0) return;
     const food = ['stew', 'bread'].find((g) => (p.inv.goods[g as 'bread'] ?? 0) > 0);
     if (food) s.do({ t: 'useGood', id: food });
     s.halt();
-    while (p.hp < p.stats.maxHp * RESTED && (p.state as string) !== 'dead') { if (attackers().length > 0) { yield* fight(null); return; } yield 'rest'; }
+    while ((p.hp < p.stats.maxHp * RESTED || spent(RESTED)) && (p.state as string) !== 'dead') { if (attackers().length > 0) { yield* fight(null); return; } yield 'rest'; }
   }
   /** Where he has stood for how long, in the middle of a fight. */
   let stood: Spot = { x: 0, z: 0 }, stoodAt = 0;
@@ -318,7 +322,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   const missed = new Map<string, number>();
   const sells = (e: NpcEntity): boolean => !!e.person?.vendor && VENDORS[e.person.vendor].goods.includes('potion');
   function* visit(e: NpcEntity): Step {
-    yield* go(e.move, 2.4);
+    // Some stand behind their counter: then three steps are near enough, as they are for everybody who presses F.
+    yield* go(e.move, ways.find(p.move, e.move, 2.4) ? 2.4 : 3.6);
     // Whoever has come through a brook does not stop to talk in the middle of it.
     if ((zone.collision.water?.(p.move.x, p.move.z)?.depth ?? 0) > 0.3) yield* go(e.move, 1);
     if (p.state === 'dead') return;
