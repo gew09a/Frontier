@@ -1,20 +1,16 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 7024ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 822ms
-     ✓ mage against one of its own level: wins, and notices 428ms
-     ✓ ranger against one of its own level: wins, and notices 399ms
-     ✓ the first enemy forgives everything, an elite does not 1649ms
-     ✓ tallowick can be beaten alone two levels late, and lasts longer than a moment against three 331ms
-     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 343ms
-     ✓ rusk can be beaten alone two levels late, and lasts longer than a moment against three 315ms
-     ✓ dole can be beaten alone two levels late, and lasts longer than a moment against three 331ms
-     ✓ the Hollow King falls to two who know what they are doing 382ms
-
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  20:43:10
-   Duration  11.65s (tests 61%, transform 33%, import 6%)
-
+streetA-p {"calls":82,"triangles":2345482,"programs":46,"geometries":66,"createMs":7620,"updateMs":0.303}
+streetB-p {"calls":71,"triangles":1707630,"createMs":7620,"updateMs":0.348}
+streetC-p {"calls":61,"triangles":1403321,"createMs":7620,"updateMs":0.358}
+farmA-p {"calls":46,"triangles":1205261,"createMs":7620,"updateMs":0.282}
+farmB-p {"calls":67,"triangles":1423524,"createMs":7620,"updateMs":0.205}
+farmC-p {"calls":44,"triangles":1153627,"createMs":7620,"updateMs":0.205}
+woodA-p {"calls":43,"triangles":1310376,"createMs":7620,"updateMs":0.268}
+woodB-p {"calls":54,"triangles":1448763,"createMs":7620,"updateMs":0.212}
+woodC-p {"calls":44,"triangles":1285327,"createMs":7620,"updateMs":0.188}
+lakeA-p {"calls":54,"triangles":1330941,"createMs":7620,"updateMs":0.192}
+lakeB-p {"calls":64,"triangles":1410903,"createMs":7620,"updateMs":0.192}
+holdA-p {"calls":41,"triangles":1105796,"createMs":7620,"updateMs":0.25}
+holdB-p {"calls":36,"triangles":803173,"createMs":7620,"updateMs":0.143}
+campA-p {"calls":43,"triangles":1150969,"createMs":7620,"updateMs":0.282}
+campB-p {"calls":53,"triangles":1329174,"createMs":7620,"updateMs":0.158}
+objects-p {"calls":83,"triangles":2017601,"createMs":7620,"updateMs":0.3}
