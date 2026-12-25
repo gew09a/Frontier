@@ -1,90 +1,56 @@
-72:41  L16          -> a golden mark: The List (11 m)
-72:49  L16  quest   Matching Up
-        offered at level 16, meant for 16
-72:51  L16          -> Matching Up: Labels (199 m)
-74:41  L16  gear    Boiled Cap of the Anvil (uncommon head 16)
-74:54  something in the way at -3200.9, 3846.1 towards -3202.7, 3846.9
-74:57  something in the way at -3202.6, 3843.0 towards -3204.3, 3845.3
-74:59  something in the way at -3202.0, 3844.1 towards -3204.3, 3845.3
-track -3248,1452 -3216,1449 -3183,1444 -3166,1440 -3166,1440 -3164,1440 -3147,1440 -3140,1439 -3145,1440 -3170,1440 -3176,1440 -3183,1440 -3190,1441 -3197,1441 -3203,1441 -3210,1442 -3217,1443 -3223,1
 
-warrior: level 16 after 75 min, 4 deaths, 130 kills, 12 quests, 32433 coins; xp discovery 8325, kill 17711, objective 4375, quest 21035
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 29:09  16 at 56:39
-more than 3 min without news: 12:07-15:34 after Elver; 21:33-27:06 after Kettle Toad; 48:46-52:05 after Hurry Bend; 53:14-56:39 after It's Bound to Be Blackmail; 59:44-64:11 after Heavyset Handguards 
-time: walk 59%, fight 20%, read 9%, rest 5%, work 4%, idle 3%, dead 1%; words 6% of it all, the rest of the reading is buttons and lessons (offers 4.0%, rewards 2.2%, buttons 1.8%, lessons 0.5%, cloth
-min  walk fight read rest work  alone  where | new
-  0    25   14    0    0   21     2  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; 
-  1    28    0    0    0   30     1  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); person Wat Sparrow; foe Down Wolf
-  2    60    0    0    0    0    23  High Fold, The Sheepwalks | foe Tor Ram; place High Fold; person Hob Marrable; person Barn Door; person Diggory Rudd; place The Sheepwalks
-  3    60    0    0    0    0     0  The Sheepwalks | foe Grey Nan; foe Low Water Man; foe Low Water Netter
-  4    60    0    0    0    0     0  The Sheepwalks, Pennyfield, Wether Tor | foe Penny Shade; place Pennyfield; foe Unclaimed Dead; foe Downs Ghoul; foe Tor Ogre; place Wether Tor
-  5    52    0    8    0    0     6  Wether Tor, Reedwick | place Reedwick; person Nib Lantern
-  6    15    0   40    0    0     0  Reedwick | done The Ones I Don't Catch; quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person The Keep Door; person Lysb
-  7     7    0   46    0    0     0  Reedwick | person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door; quest Entered as Timber
-  8    21    0   35    0    0     5  Reedwick | quest The Wrong Window; person Jessamy Boot; person Hew Mast; quest An Agreement With the Mud; skill Shield Slam 3; skill Put Down 1; skill Headlong Rus
-  9    58    0    0    0    0    53  Reedwick | foe Driftjaw
- 10    58    0    0    0    0    58  Reedwick | 
- 11    41   18    0    0    1    20  Reedwick, The Drift | foe Bull Bittern; place The Drift; foe Hurrier
- 12    46   12    0    0    2     2  The Drift | foe Elver
- 13    43   17    0    0    0     4  The Drift | 
- 14    28   20    0   12    1     3  The Drift | 
- 15    24   29    0    0    4     2  The Drift | event An Agreement With the Mud: They are coming; event An Agreement With the Mud: Wave 1 of 3; event An Agreement With the Mud: It has gone quiet. Sit
- 16    10   32    0   15    2     1  The Drift | event An Agreement With the Mud: Wave 2 of 3; foe Hurry Grappler; event An Agreement With the Mud: Wave 3 of 3
- 17    27   19    0    0    0    13  The Drift, Reedwick | event died
- 18    35    0   25    0    0    15  Reedwick | person Dob Saddle; done Entered as Timber; gear Ringed Armguards of the Long Road (uncommon wrists 13); gear Ringed Armguards of the Long Road (uncommon
- 19    34    0   23    0    0    19  Reedwick | quest To Be Kept, in Case; quest One to Ten; quest One Out Since Thursday
- 20    50    9    0    0    1    40  Reedwick, Longreed | place Longreed
- 21    29   29    0    0    2     0  Longreed | foe Kettle Toad
- 22    12   29    0   16    2     0  Longreed | 
- 23    23   20    0   17    0     5  Longreed | 
- 24     9   18    0   30    1     0  Longreed | 
- 25    35   13    0    0   11     6  Longreed | 
- 26    54    0    0    0    4    10  Longreed | 
- 27    34   19    0    0    0     0  Longreed, The Reeve's Folly | foe Pew Bogling; foe Ash Levy; foe Handprint Pike; foe Host Crossbow; foe Lantern Moth; foe Fire-Pot Boy; foe Ash Hound; foe Ganger; 
- 28    43   16    0    0    1     5  The Reeve's Folly | foe Long Eel; foe Captain Tarn
- 29    17   23    2    0    6     0  The Reeve's Folly | event died; level level 15; event fort_leech falls after 2:26; gear Copper Brazier Stone of the West Wind (uncommon trinket 14)
- 30    40    8    2    0    8     0  The Reeve's Folly, The Keeping | foe Hurdle Man; foe Fen Hag; gear Courier's Cuirass (rare chest 14); foe Settled Dead; place The Keeping
- 31    60    0    0    0    0     0  The Reeve's Folly, Lantern Island | place Lantern Island
- 32    54    0    6    0    0     8  Lantern Island, Reedwick | foe Bogling Deacon
- 33    29    0   24    0    0     0  Reedwick | done The Wrong Window; skill Savage Strike 4
- 34    46    0   12    0    0     8  Reedwick | done One to Ten
- 35    30   19    0    6    3     0  The Drift | 
- 36     9   35    0    5    1     0  The Drift | event died
- 37    22   28    0    0    1     7  The Drift | foe Item Forty
- 38    31   16    3    7    1     0  The Drift | gear Unburied Pauldrons (epic shoulders 16); gear Bronze Band of the Kiln (uncommon finger 16)
- 39    49    0    9    0    0     9  The Drift, Reedwick | done Item Forty
- 40    56    4    0    0    0    14  Reedwick, The Drift | 
- 41    41    7    0   11    1     1  The Drift | 
- 42    47   10    0    0    1     0  The Posts | foe Peat Man; place The Posts
- 43    49    8    0    0    1     0  The Posts, The Drowned Oak | place The Drowned Oak; foe Walking Root
- 44    34   15    0    0    4     0  The Posts | foe Staked Man
- 45    14   33    0   11    2     0  The Posts | 
- 46    24   23    2   10    2     0  The Posts | gear Bronze Signet of the Long Road (uncommon finger 16)
- 47    39   19    0    0    1     0  The Posts | 
- 48    44   10    0    0    2     0  Hurry Bend | place Hurry Bend
- 49    30   24    0    0    6     0  Hurry Bend | 
- 50    37   14    0    0    7     0  Hurry Bend | 
- 51    60    0    0    0    0     1  Hurry Bend, The Drift | 
- 52    51    0    9    0    0     8  The Drift, Reedwick | foe Toll Captain; person Nele Pound
- 53    44    0   13    0    0    20  Reedwick | done Helped to Rest; quest It's Bound to Be Blackmail
- 54    57    1    0    0    0    38  Reedwick, The Drift | 
- 55    15   28    0   11    4     1  The Drift | 
- 56    13   34    0    7    3     1  The Drift | level level 16
- 57    55    0    5    0    0    28  The Drift, Reedwick | 
- 58    49    0    9    0    0     7  Reedwick, The Drift, Hurry Bend | done An Agreement With the Mud; skill Cleave 4
- 59    24   20    2   11    4     0  Hurry Bend | gear Heavyset Handguards (rare hands 14)
- 60    11   35    0   13    1     0  Hurry Bend | 
- 61    18   25    0   11    5     0  Hurry Bend | 
- 62    51    2    0    0    4     0  Hurry Bend | 
- 63    59    0    1    0    0     7  The Drift, Reedwick | 
- 64    29    0   28    0    0     7  Reedwick | done It's Bound to Be Blackmail; quest The Same Day; quest From Nobody in Particular
- 65    51    8    0    0    1     1  Lantern Island | 
- 66    40   19    0    0    1     0  Lantern Island | 
- 67    41    7    0   10    2     4  Lantern Island, The Waiting | place The Waiting; person Corporal Fenn
- 68     4    0   50    0    0     0  The Waiting | person Tilda Roan; person Josiah Pole; person The List; person Ines Marchbanks; done From Nobody in Particular; quest Kept; quest Go On, Laugh; quest
- 69    33   15    9    0    1     0  The Waiting, The Keeping | quest It Is Leaning Again
- 70    12   34    2   10    2     0  The Keeping | gear Furnaceman's Girdle (rare waist 15)
- 71    41   16    0    0    1     0  The Keeping, The Waiting | 
- 72    11    0   45    0    0     0  The Waiting | done Kept; quest A Bow With a Tuck; quest The Living Too; quest Fine as Flour; quest Matching Up
- 73    31   27    0    0    1     0  The Keeping | 
- 74    12   36    2    9    2     0  The Keeping | gear Boiled Cap of the Anvil (uncommon head 16)
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 18ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 4880ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 759ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 392ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 439ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 33ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 23766ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 5864ms
+     ✓ one address cannot take all places, nor sit on many without joining 10370ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1165ms
+     ✓ so is an enemy, and another one takes its place 1112ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5253ms
+ ✓ packages/server/test/control.test.ts (9 tests) 14ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1755ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 463ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1244ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 435ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 301ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 46ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1301ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 1299ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 2553ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 817ms
+     ✓ come out the same when they are worked out a second time 718ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 453ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 5717ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 3813ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1343ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1688ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1661ms
+ ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 3ms
+ ✓ packages/client/test/stall.test.ts (1 test) 405ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 403ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 7ms
+
+ Test Files  16 passed (16)
+      Tests  298 passed (298)
+   Start at  15:09:35
+   Duration  59.10s (tests 74%, import 18%, transform 9%)
+
