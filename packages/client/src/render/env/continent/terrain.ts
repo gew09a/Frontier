@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { newArrays, type ChunkArrays } from './build.ts';
 import { LEVELS, NODES, ORIGIN, QUADS, VERTS, chunkGrid, chunkIndex, columnOf, levelOf, rowOf, sizeOf } from './grid.ts';
-import { createLandMaterial, landUniforms } from './ground.ts';
+import { createLandDepth, createLandMaterial, landUniforms } from './ground.ts';
 import type { Labour } from './labour.ts';
 import { createSelection, type Selection } from './select.ts';
 import { createWaterMaterial } from './water.ts';
+import { throwsFar } from '../../materials/sunShade.ts';
 
 /**
  * The land and its water, chunk by chunk. Buffers are made once and handed on from chunk to chunk;
@@ -50,7 +51,7 @@ export interface Terrain {
 }
 
 export function createTerrain(labour: Labour): Terrain {
-  const object = new THREE.Group(), mat = createLandMaterial(), wet = createWaterMaterial(), select = createSelection(() => landUniforms.uReach.value);
+  const object = new THREE.Group(), mat = createLandMaterial(), dark = createLandDepth(), wet = createWaterMaterial(), select = createSelection(() => landUniforms.uReach.value);
   object.name = 'land';
   const index = new THREE.BufferAttribute(chunkIndex(), 1), grids = Array.from({ length: LEVELS }, (_, l) => new THREE.BufferAttribute(chunkGrid(l), 3));
   const slots: Slot[] = [], ponds: Pond[] = [], slotOf = new Int16Array(NODES).fill(-1), last = new THREE.Vector3(1e9, 0, 0), eye = new THREE.Vector3();
@@ -64,7 +65,7 @@ export function createTerrain(labour: Labour): Terrain {
     for (const [name, field, size] of OWN) { const b = new THREE.BufferAttribute(arrays[field], size, field !== 'h'); b.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(name, b); }
     geo.boundingSphere = new THREE.Sphere();
     const land = new THREE.Mesh(geo, mat);
-    land.name = 'terrain'; land.receiveShadow = true; land.matrixAutoUpdate = false; land.visible = false;
+    land.name = 'terrain'; land.castShadow = land.receiveShadow = true; land.customDepthMaterial = dark; throwsFar(land); land.matrixAutoUpdate = false; land.visible = false;
     object.add(land);
     const s: Slot = { id: -1, arrays, sunk: false, land, geo, pond: null };
     slots.push(s); stats.slots = slots.length;
@@ -167,7 +168,7 @@ water: wet,
       object.removeFromParent();
       for (const s of slots) s.geo.dispose();
       for (const p of ponds) p.geo.dispose();
-      mat.dispose(); wet.dispose(); slots.length = ponds.length = 0;
+      mat.dispose(); dark.dispose(); wet.dispose(); slots.length = ponds.length = 0;
     },
   };
   return self;

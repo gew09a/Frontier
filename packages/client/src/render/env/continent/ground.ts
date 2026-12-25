@@ -283,6 +283,22 @@ export function createLandMaterial(): THREE.MeshToonMaterial {
     },
   });
   m.vertexColors = false;
+  // A hill throws the shadow of the side that lies in the dark already: so no slope shades itself in stripes.
+  m.shadowSide = THREE.BackSide;
+  return m;
+}
+/** The same shape for the sun, without the paint. */
+export function createLandDepth(): THREE.MeshDepthMaterial {
+  const m = new THREE.MeshDepthMaterial();
+  m.name = 'land-depth';
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uEye = landUniforms.uEye; s.uniforms.uReach = landUniforms.uReach;
+    s.vertexShader = s.vertexShader.replace('void main() {', `attribute vec2 aH;\n${SLIDE}\nvoid main() {`)
+      .replace('#include <begin_vertex>', `float cell = abs( position.y );
+vec3 w = vec3( modelMatrix[3][0] + position.x, aH.x, modelMatrix[3][2] + position.z );
+vec3 transformed = vec3( position.x, mix( aH.x, aH.y, slide( w, cell ) ) - step( position.y, 0.0 ) * ( cell * 1.6 + 0.6 ), position.z );`);
+  };
+  m.customProgramCacheKey = () => 'frontier-land-depth';
   return m;
 }
 /** Metres of the smallest square, for whoever has to stand on it. */

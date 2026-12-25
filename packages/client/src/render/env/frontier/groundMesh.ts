@@ -6,6 +6,7 @@ import { FEET_GLSL } from '../feet.ts';
 import { dist, jitter } from '../noise.ts';
 import type { GroundData } from './ground.ts';
 import { WAY_GLSL } from './way.ts';
+import { throwsFar } from '../../materials/sunShade.ts';
 
 /** A piece of land as the mesh sees it: its shape, its soil, and how it is cut up for drawing. */
 export interface Land {
@@ -151,7 +152,7 @@ const FRAG = /* glsl */`
 `;
 
 export function createGroundMaterial(g: Pick<GroundData, 'uniforms'>, paint?: Land['paint']): THREE.MeshToonMaterial {
-  return createWorldMaterial({
+  const m = createWorldMaterial({
     key: paint ? `ground-${paint.key}` : 'ground',
     patch: (s) => {
       if (paint?.dim) { s.uniforms.uDimMap = (g.uniforms as unknown as Record<string, THREE.IUniform>)[paint.dim.map]!; s.uniforms.uDim = paint.dim.much; }
@@ -164,6 +165,9 @@ export function createGroundMaterial(g: Pick<GroundData, 'uniforms'>, paint?: La
       s.fragmentShader = s.fragmentShader.replace('void main() {', `${FRAG_PARS}\n${PAINTED ? PUDDLE_GLSL + WAY_GLSL : ''}\n${PAINTED && paint?.feet ? FEET_GLSL : ''}\n${paint?.dim ? 'uniform sampler2D uDimMap;\nuniform vec2 uDim;' : ''}${paint?.lamps ? '\nuniform float uLampK;' : ''}\nvoid main() {`).replace('#include <color_fragment>', paint?.dim ? frag.replace('  sPos = vWorld;', '  float dim_ = max( uDim.x, 0.5 * smoothstep( uDim.y - 9.0, uDim.y + 7.0, distance( vWorld, cameraPosition ) ) ); if ( dim_ > 0.0 ) diffuseColor.rgb *= 1.0 - dim_ * texture2D( uDimMap, ( wp - uRect.xy ) / uRect.zw ).b * vec3( 1.0, 0.92, 0.78 );\n  sPos = vWorld;') : frag);
     },
   });
+  // A hill throws the shadow of the side that lies in the dark already: so no slope shades itself in stripes.
+  m.shadowSide = THREE.BackSide;
+  return m;
 }
 
 interface Corners { normal: Float32Array; color: Float32Array; extra: Float32Array }
@@ -238,7 +242,7 @@ export function* groundMeshSteps(g: Pick<GroundData, 'uniforms'>, land: Land): S
       const levels: THREE.Mesh[] = [];
       for (const [i, [step]] of land.lods.entries()) {
         const m = new THREE.Mesh(chunkGeometry(land, corners, c0, r0, nc, nr, step), mat);
-        m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'terrain'; object.add(m); levels.push(m);
+        m.castShadow = m.receiveShadow = true; throwsFar(m); m.matrixAutoUpdate = false; m.name = 'terrain'; object.add(m); levels.push(m);
         yield 0.6 + (0.4 * (chunks.length + (i + 1) / land.lods.length)) / total;
       }
       chunks.push({ levels, x0: minX + c0 * cell, x1: minX + (c0 + nc) * cell, z0: minZ + r0 * cell, z1: minZ + (r0 + nr) * cell });

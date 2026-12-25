@@ -9,6 +9,8 @@ import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
 import { createOrbitCamera } from '../render/camera.ts';
 import { createCharacter, hurryTailors } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
+import { richBook } from '../render/rich.ts';
+import { saveSettings } from './settings.ts';
 import { createRenderer } from '../render/Renderer.ts';
 import { outlineMaterial, toonCharacterMaterial } from '../render/materials/index.ts';
 import { clearLens, closeSeeThrough, updateSeeThrough } from '../render/seeThrough.ts';
@@ -65,6 +67,7 @@ export function createGame(o: GameOptions) {
   const { settings } = o;
   const renderer = createRenderer(o.canvas, { quality: o.params.quality, settings, prime: o.params.prime });
   const { scene, camera } = renderer;
+  richBook({ get: () => settings.light, set: (on) => { settings.light = on; saveSettings(settings); } });
   allowWeather(() => settings.weather); spareWeather(() => (state.me?.level ?? 1) < FAIR_UNTIL_LEVEL);
   const orbit = createOrbitCamera(camera, settings);
   // A war standard or a raider behind my back must not fill the screen.

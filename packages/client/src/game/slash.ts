@@ -6,11 +6,11 @@ import type { WeatherWish } from '../render/env/showers.ts';
 
 /**
  * Lines in the chat that begin with a slash: tools for whoever builds the world. They only work where
- * the server allows dev commands; `/look` and `/weather` change only one's own picture and work everywhere.
+ * the server allows dev commands; `/look`, `/light` and `/weather` change only one's own picture and work everywhere.
  */
-export type Slash = { t: 'dev'; cmd: DevCommand } | { t: 'fly'; on: boolean | null } | { t: 'look'; to: Look } | { t: 'weather'; to: WeatherWish } | { t: 'say'; text: string; error?: boolean };
+export type Slash = { t: 'dev'; cmd: DevCommand } | { t: 'fly'; on: boolean | null } | { t: 'look'; to: Look } | { t: 'weather'; to: WeatherWish } | { t: 'light'; on: boolean | null } | { t: 'say'; text: string; error?: boolean };
 
-const HELP = '/look f|before|a|b|c|d|e: how the game looks. /weather rain|clear|auto: over your own head, for this visit. /ready <level> [talent tree]: somebody who has played that far, dressed, taught and in the right country. /xp <1 to 100>: that many times the experience. /event <name>: a set piece of Briarvale, now (stampede, count, lanterns, service, climb, offduty). /fly (or F9): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. /hold list|goto|free|lose|march|captain <name>. /town goto|found|claim|stage <0 to 7>|activity <points>|treasury <copper>|days <n>|standing <points>|finish|raid|remove [name]: settlements. ' + GEAR_HELP;
+const HELP = '/look f|before|a|b|c|d|e: how the game looks. /light on|off: rich light, to compare. /weather rain|clear|auto: over your own head, for this visit. /ready <level> [talent tree]: somebody who has played that far, dressed, taught and in the right country. /xp <1 to 100>: that many times the experience. /event <name>: a set piece of Briarvale, now (stampede, count, lanterns, service, climb, offduty). /fly (or F9): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. /hold list|goto|free|lose|march|captain <name>. /town goto|found|claim|stage <0 to 7>|activity <points>|treasury <copper>|days <n>|standing <points>|finish|raid|remove [name]: settlements. ' + GEAR_HELP;
 const bad = (text: string): Slash => ({ t: 'say', text, error: true });
 
 /** Null: not a command, just something to say. */
@@ -21,6 +21,7 @@ export function readSlash(line: string): Slash | null {
   switch (name.toLowerCase()) {
     case 'help': case 'dev': return { t: 'say', text: HELP };
     case 'look': { const to = lookCalled(rest); return to ? { t: 'look', to } : bad('/look takes f (the usual one), before, a (weathered), b (windswept), c (bold), d (dark painting) or e (ink and wash)'); }
+    case 'light': { const on = ({ on: true, off: false, '': null } as Record<string, boolean | null>)[rest.toLowerCase()]; return on === undefined ? bad('/light takes on or off') : { t: 'light', on }; }
     case 'weather': { const to = ({ rain: 'rain', on: 'rain', clear: 'clear', off: 'clear', dry: 'clear', auto: 'auto', '': 'auto' } as const)[rest.toLowerCase()]; return to ? { t: 'weather', to } : bad('/weather takes rain, clear or auto'); }
     case 'fly': case 'mount': return { t: 'fly', on: rest === 'on' ? true : rest === 'off' ? false : null };
     case 'goto': case 'go': return rest ? { t: 'dev', cmd: { k: 'goto', to: rest.slice(0, 60) } } : bad('Where to? A region or a place: /goto sunscar');

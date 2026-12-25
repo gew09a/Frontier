@@ -141,7 +141,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   let below = 0;
 
   return {
-    object, mood,
+    object, mood, open: true,
     sun: lights.sun,
     kitStats: () => batch.stats(), standing: batch.items,
     // Without real shadows the ground carries painted ones, and everything is a shade darker: light without shadow bleaches.
