@@ -1,70 +1,15 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 4 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3325) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    outlines (width x height of the difference): tier 0/tier 1 0% x 0.0%, tier 0/tier 2 0% x 0.0%, tier 0/tier 3 4% x 6.1%, tier 0/tier 4 26% x 10.6%, tier 1/tier 2 0% x 0.0%, tier 1/tier 3 4% x 6.1%, tier 1/tier 4 26% x 10.6%, tier 2/tier 3 4% x 6.1%, tier 2/tier 4 26% x 10.6%, tier 3/tier 4 26% x 9.7%
-  ✘  1 tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette (2.2m)
-(node:4461) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    outlines (width x height of the difference): level 1/level 2 28% x 9.9%, level 1/level 3 39% x 13.1%, level 1/none 14% x 8.3%, level 2/level 3 36% x 11.5%, level 2/none 33% x 11.7%, level 3/none 44% x 14.0%
-  ✓  2 tests/e2e/m4-places.spec.ts:48:1 › every stronghold level has its own silhouette (1.7m)
-  ✓  3 tests/e2e/m4-places.spec.ts:69:1 › the scenes put you where they say (1.0m)
-  ✓  4 tests/e2e/m4-places.spec.ts:99:1 › walls open up instead of pushing the camera into my back (33.5s)
+ ✓ packages/client/test/feel.test.ts (4 tests) 24791ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 24096ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 24443ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 24553ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 24788ms
 
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  04:46:43
+   Duration  28.24s (tests 88%, transform 10%, import 2%)
 
-  1) tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ────────────────
-
-    Error: pairs that look alike from afar
-
-    expect(received).toEqual(expected) // deep equality
-
-    - Expected  - 1
-    + Received  + 8
-
-    - Array []
-    + Array [
-    +   "tier 0/tier 1 0% x 0.0%",
-    +   "tier 0/tier 2 0% x 0.0%",
-    +   "tier 0/tier 3 4% x 6.1%",
-    +   "tier 1/tier 2 0% x 0.0%",
-    +   "tier 1/tier 3 4% x 6.1%",
-    +   "tier 2/tier 3 4% x 6.1%",
-    + ]
-
-      21 |   }
-      22 |   console.log(`    outlines (width x height of the difference): ${lines.join(', ')}`);
-    > 23 |   expect(alike, 'pairs that look alike from afar').toEqual([]);
-         |                                                    ^
-      24 | }
-      25 |
-      26 | test('every tier of a town has its own silhouette', async ({ page }) => {
-        at expectOwnOutlines (/home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:23:52)
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:44:3
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/error-context.md
-
-  1 failed
-    tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ─────────────────
-  3 passed (6.0m)
