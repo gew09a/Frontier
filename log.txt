@@ -1,15 +1,80 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 75452ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 69095ms
-     ✓ remembers who was killed, also while nobody is there 631ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4754ms
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  18:24:50
-   Duration  80.19s (tests 94%, transform 5%, import 1%)
+ ✓ packages/server/test/sieges.test.ts (14 tests) 725ms
+   ✓ a week of siege (3)
+     ✓ an empty server loses nothing asleep, an idle crowd does, and effort turns it 303ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 344ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 143ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1686ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 877ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1905ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1626ms
+ ✓ packages/client/test/camera.test.ts (15 tests) 2454ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 2294ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 172ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 5057ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 1400ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 5269ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 2124ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1973ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 2748ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1342ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1189ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 30ms
+ ✓ packages/server/test/login.test.ts (6 tests) 15ms
+ ✓ packages/client/test/actors.test.ts (2 tests) 15ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 1164ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 623ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 322ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 46ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 1177ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 1174ms
+
+ Test Files  17 passed (17)
+      Tests  497 passed (497)
+   Start at  18:25:37
+   Duration  45.06s (tests 54%, import 28%, transform 18%)
+
+     Import  1193 modules were evaluated 1985 times · 12.27s total, 28% of tracked time
+             ~4.89s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
 
