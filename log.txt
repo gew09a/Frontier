@@ -1,2 +1,5 @@
-nave-h {"calls":58,"triangles":107124,"programs":23,"geometries":42,"createMs":1047,"updateMs":0.017}
-cloister-h {"calls":53,"triangles":106889,"createMs":1047,"updateMs":0.01}
+street-s {"calls":195,"triangles":4732205,"programs":49,"geometries":83,"createMs":6009,"updateMs":0.272}
+gate-s {"calls":85,"triangles":1815335,"createMs":6009,"updateMs":0.447}
+market-s {"calls":77,"triangles":1314838,"createMs":6009,"updateMs":0.328}
+farm-s {"calls":62,"triangles":1281399,"createMs":6009,"updateMs":0.197}
+farmhouse-s {"calls":57,"triangles":1235627,"createMs":6009,"updateMs":0.177}
