@@ -1,105 +1,12 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/outfits.test.ts (201 tests) 7219ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 1156ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 537ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 624ms
-     ✓ is shared by everybody who looks the same, and thrown away in the end 343ms
- ✓ packages/server/test/quests.test.ts (8 tests) 737ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 614ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 14242ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1169ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 8144ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 386ms
-     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 503ms
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 570ms
-     ✓ Morghul beats most who come alone, whatever they play 1259ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 2157ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2126ms
- ✓ packages/server/test/saving.test.ts (8 tests) 5620ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 5535ms
- ✓ packages/client/test/sense.test.ts (9 tests) 19204ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 19185ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2107ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 908ms
-     ✓ draws the whole of it as one well-formed picture 1173ms
- ✓ packages/server/test/homes.test.ts (6 tests) 16700ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 9886ms
-     ✓ whoever has to appear where a house stands appears in the street before it 5398ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 452ms
- ✓ packages/server/test/openAlone.test.ts (19 tests) 14442ms
-   ✓ in the open (19)
-     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 1012ms
-     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 673ms
-     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 778ms
-     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 575ms
-     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 987ms
-     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 898ms
-     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 989ms
-     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 852ms
-     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 830ms
-     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 694ms
-     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 642ms
-     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 685ms
-     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 988ms
-     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 666ms
-     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 442ms
-     ✓ riven: whoever attacks stands alone, or in a camp of three and more 542ms
-     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1318ms
- ✓ packages/client/test/town-houses.test.ts (3 tests) 6165ms
-   ✓ the houses of a town (3)
-     ✓ turn no wall without a window to anybody 3387ms
-     ✓ wear the colours of their country, walls and roof 2125ms
-     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 650ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 12621ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 6691ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1369ms
-     ✓ one gets through on the road 3146ms
-     ✓ a browser, which knows less, lays out the same 533ms
- ✓ packages/client/test/host.test.ts (4 tests) 808ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 776ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 8ms
- ✓ packages/client/test/crowd.test.ts (4 tests) 11ms
- ✓ packages/server/test/door.test.ts (2 tests) 2165ms
-   ✓ the game started twice (2)
-     ✓ takes over from one that was cut off, and waits for one that is only just saving 2086ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 331ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 7ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 7ms
-
- Test Files  18 passed (18)
-      Tests  335 passed (335)
-   Start at  23:22:54
-   Duration  124.27s (tests 85%, import 8%, transform 7%)
-
+farmA-0 {"calls":75,"triangles":1590433,"programs":40,"geometries":49,"createMs":7757,"updateMs":0.298}
+farmA-s {"calls":60,"triangles":1286557,"createMs":7757,"updateMs":0.348}
+farmA-g {"calls":61,"triangles":1312951,"createMs":7757,"updateMs":0.363}
+farmA-p {"calls":61,"triangles":1298773,"createMs":7757,"updateMs":0.33}
+lakeA-0 {"calls":70,"triangles":1424158,"createMs":7757,"updateMs":0.25}
+lakeA-s {"calls":70,"triangles":1424354,"createMs":7757,"updateMs":0.228}
+lakeA-g {"calls":70,"triangles":1432378,"createMs":7757,"updateMs":0.248}
+lakeA-p {"calls":70,"triangles":1424618,"createMs":7757,"updateMs":0.232}
+lakeB-0 {"calls":77,"triangles":1483554,"createMs":7757,"updateMs":0.225}
+lakeB-s {"calls":77,"triangles":1483464,"createMs":7757,"updateMs":0.225}
+lakeB-g {"calls":78,"triangles":1491510,"createMs":7757,"updateMs":0.232}
+lakeB-p {"calls":77,"triangles":1483782,"createMs":7757,"updateMs":0.222}
