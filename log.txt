@@ -1,76 +1,111 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 691ms
- ✓ packages/server/test/living.test.ts (13 tests) 1228ms
-   ✓ spawns follow the node (2)
-     ✓ replaces the garrison, leaves unrelated camps alone, and never appears on top of players 411ms
- ✓ packages/client/test/quick-batch.test.ts (8 tests) 246ms
- ✓ packages/server/test/party.test.ts (17 tests) 1764ms
-   ✓ private copies (10)
-     ✓ show whoever has left the party the door 311ms
-     ✓ leave nothing behind 894ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 179ms
- ✓ packages/server/test/bank.test.ts (6 tests) 252ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 2815ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1374ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1195ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2258ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 924ms
-     ✓ draws the whole of it as one well-formed picture 1308ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 792ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 1116ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 551ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 348ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 10ms
- ✓ packages/client/test/town-houses.test.ts (2 tests) 5808ms
-   ✓ the houses of a town (2)
-     ✓ turn no wall without a window to anybody 3529ms
-     ✓ wear the colours of their country, walls and roof 2277ms
- ✓ packages/client/test/looks.test.ts (4 tests) 8ms
- ✓ packages/client/test/finds.test.ts (3 tests) 10ms
- ✓ packages/shared/test/exact.test.ts (2 tests) 1212ms
-   ✓ sines of our own (2)
-     ✓ are sines: as good as the ones of the language, to the last digits 1209ms
+ ✓ packages/server/test/dm.test.ts (24 tests) 1919ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 805ms
+     ✓ spawn_world_boss: in the open, under his own name, measured by the crowd, slain or gone after two days 384ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 849ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 709ms
+ ✓ packages/server/test/open.test.ts (52 tests) 39285ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 1300ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 518ms
+   ✓ the open country of elderwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 341ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 597ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 563ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 430ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 478ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 452ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 443ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 500ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 437ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 501ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 537ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 534ms
+   ✓ the open country of wyrmspine (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 361ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 513ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1305ms
+     ✓ put nobody into a wall, a rock or a house 2998ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2816ms
+     ✓ leave the places of a much weaker neighbour in peace 18624ms
+     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 346ms
+     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 320ms
+     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 383ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 404ms
+     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 370ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 6106ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 6018ms
+ ✓ packages/shared/test/realm.test.ts (11 tests) 710ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 665ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 12ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 11ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 5872ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 4910ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 627ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 906ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 887ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 13048ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 6737ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1533ms
+     ✓ one gets through on the road 3385ms
+     ✓ a browser, which knows less, lays out the same 570ms
+ ✓ packages/server/test/wonders.test.ts (7 tests) 3078ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 644ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 640ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 481ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1264ms
+ ✓ packages/client/test/host.test.ts (4 tests) 891ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 857ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 16ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 370ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 12ms
+ ✓ packages/client/test/party.test.ts (4 tests) 22ms
 
  Test Files  16 passed (16)
-      Tests  141 passed (141)
-   Start at  15:25:27
-   Duration  38.94s (tests 50%, import 29%, transform 20%)
-
-     Import  1111 modules were evaluated 2202 times · 10.85s total, 29% of tracked time
-             ~5.37s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
-             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+      Tests  173 passed (173)
+   Start at  15:24:58
+   Duration  92.79s (tests 80%, import 11%, transform 8%)
 
