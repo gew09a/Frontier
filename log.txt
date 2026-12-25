@@ -1,7 +1,16 @@
-camp-s {"calls":170,"triangles":3245104,"programs":46,"geometries":70,"createMs":7244,"updateMs":0.228}
-outwork-s {"calls":61,"triangles":1334701,"createMs":7244,"updateMs":0.217}
-frost-s {"calls":83,"triangles":1562569,"createMs":7244,"updateMs":0.38}
-elder-s {"calls":25,"triangles":696347,"createMs":7244,"updateMs":0.23}
-down-s {"calls":25,"triangles":687746,"createMs":7244,"updateMs":0.17}
-nave-s {"calls":81,"triangles":1600251,"createMs":7244,"updateMs":0.368}
-crossing-s {"calls":81,"triangles":1600429,"createMs":7244,"updateMs":0.36}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 5699ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 738ms
+     ✓ mage against one of its own level: wins, and notices 373ms
+     ✓ ranger against one of its own level: wins, and notices 352ms
+     ✓ the first enemy forgives everything, an elite does not 1347ms
+     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 301ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  23:07:07
+   Duration  10.61s (tests 54%, transform 38%, import 7%)
+
