@@ -1,15 +1,15 @@
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5325ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5682ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5340ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5650ms
       Tests  151 passed (151)
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5061ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5672ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5236ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5673ms
       Tests  151 passed (151)
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5205ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5266ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5586ms
+      Tests  151 passed (151)
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5283ms
      ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5688ms
       Tests  151 passed (151)
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5080ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5691ms
-      Tests  151 passed (151)
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5112ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5691ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5236ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5673ms
       Tests  151 passed (151)
