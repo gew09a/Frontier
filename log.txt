@@ -1,310 +1,56 @@
-   7 the server is up
-  24 in the world
-  45 # 001-00.00-level-5.jpg L5 100% at 166,1.8,70 stillmere near 10 | 
-  45      quests: Cut Loose See Old Hesk 7 m
-  45      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-  45      news: Stillmere Discovered. +110 experience
-  51 # 002-00.00-area-stillmere.jpg L5 100% at 166,1.8,70 stillmere near 10 | 
-  51      quests: Cut Loose See Old Hesk 7 m
-  51      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-  51      news: Stillmere Levels 5 to 6
-  58 # 003-00.00-new-work.jpg L5 100% at 166,1.8,70 stillmere near 11 | to Old Hesk
-  58      quests: Cut Loose See Old Hesk 7 m
-  58      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-  58      news: Stillmere Levels 5 to 6
-  68 # 004-00.01-talk.jpg L5 100% at 169,1.7,65 stillmere near 8 | to Old Hesk
-  68      quests: Cut Loose See Old Hesk You are here
-  68      news: Stillmere Levels 5 to 6
-  68      window: Old Hesk Fisher Sixty years I've taken from this lake. I suppose it was keeping count. 1 Cut Loose 2 It Washed Up 3 Show me your wares
-  74 # 005-00.01-talk.jpg L5 100% at 169,1.7,65 stillmere near 9 | to Old Hesk
-  74      quests: Cut Loose See Old Hesk You are here
-  74      news: Stillmere Levels 5 to 6
-  74      window: Old Hesk Fisher Cut Loose Four nets, gone over to the far side. My nephew went under with them, and I'd like to know he's not still in one. Nets hauled in The Far Shore, level 5 3 What comes after that, one will see then. Reward +450 experience 1 4 One of these, when it is done AcceptEnter BackEsc
-  80 # 006-00.01-talk.jpg L5 100% at 169,1.7,65 stillmere near 10 | to Old Hesk
-  80      quests: Cut Loose See Old Hesk You are here
-  80      news: Stillmere Levels 5 to 6
-  80      window: Old Hesk Fisher It Washed Up There's a woman stuck on the far side. She had the ferry. Give her this. Smoked eel, and dry socks. Find somebody on the Far Shore The Far Shore, level 5 Reward +315 experience 73 AcceptEnter BackEsc
- 116 # 007-00.30-on-the-way.jpg L5 100% at 249,-1.2,6 stillmere near 10 | at work on Tangled Net
- 116      quests: Cut Loose Nets hauled in 2/3 13 m || It Washed Up 95 m
- 116      news: Stillmere Levels 5 to 6
- 131 # 008-00.38-fight-bogling.jpg L5 81% at 259,0.4,19 stillmere near 9 | fighting Stillmere Bogling 138/299, my life 81%
- 131      quests: Cut Loose Look into the heavy one 85 m || It Washed Up 80 m
- 131      news: Stillmere Levels 5 to 6 || Cut Loose Nets hauled in 3/3
- 140 # 009-00.40-area-farshore.jpg L5 81% at 265,0.4,29 farshore near 12 | to Something in a Net
- 140      quests: Cut Loose Look into the heavy one 75 m || It Washed Up 70 m
- 140      hint: × Search the dead A beam of light marks what is yours. Stand close and press F.
- 140      news: 13
- 177 # 010-01.10-on-the-way.jpg L5 88% at 270,-0.9,53 farshore near 15 | to Something in a Net
- 177      quests: Cut Loose Look into the heavy one 50 m || It Washed Up 50 m
- 177      news: The Far Shore Level 5
- 214 # 011-01.40-on-the-way.jpg L5 34% at 275,0.1,62 farshore near 13 | resting
- 214      quests: Cut Loose Look into the heavy one 45 m || It Washed Up 40 m
- 214      news: The Far Shore Level 5
- 230 # 012-01.48-talk.jpg L5 100% at 262,0.4,103 farshore near 10 | to Something in a Net
- 230      quests: Cut Loose Look into the heavy one Right here || It Washed Up 8 m
- 230      prompt: F Talk to Something in a Net
- 230      news: The Far Shore Level 5 || 16 Bogling Slime
- 230      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
- 234 # 013-01.49-talk.jpg L5 100% at 262,0.4,103 farshore near 10 | to Something in a Net
- 234      quests: Cut Loose Return to Old Hesk 100 m || It Washed Up 8 m
- 234      news: The Far Shore Level 5 || Cut Loose Done. Return to Old Hesk
- 234      window: Something in a Net Quite Still It doesn't struggle. It only moves the boot round to the side where you aren't.
- 263 # 014-02.10-talk.jpg L5 100% at 169,1.7,65 stillmere near 10 | to Old Hesk
- 263      quests: Cut Loose Return to Old Hesk You are here || It Washed Up 110 m
- 263      news: Stillmere Levels 5 to 6
- 263      window: Old Hesk Fisher Cut Loose It won't give up his boot. Well. Hold that edge. We'll do it slowly. Reward +450 experience 1 4 Choose one 1 2 3 On you Tin Pendant of the West Wind +4 Health, −1 Critical Hand it inEnter BackEsc
- 269 # 015-02.10-talk.jpg L5 100% at 169,1.7,65 stillmere near 10 | to Old Hesk
- 269      quests: Cut Loose Return to Old Hesk You are here || It Washed Up 110 m
- 269      news: Stillmere Levels 5 to 6
- 269      window: Old Hesk Fisher Lake in the Well Taste that. No, spit it out, I should have said. That's Larkwell's well. It's the ones who talk to water. Tidecallers silenced Stillmere, levels 5 to 6 5 Reward +450 experience 1 4 One of these, when it is done 4 2 AcceptEnter BackEsc
- 275 # 016-02.10-loot.jpg L5 100% at 169,1.7,65 stillmere near 10 | to Old Hesk
- 275      quests: It Washed Up Find somebody on the Far Shore 110 m
- 275      news: For the Ones It Kept 0 of 12 A lantern for each of them || Cut Loose Complete. +450 experience, 1s 4c
- 275      window: Reward Tin Pendant of the West Wind +4 Health, −1 Critical Wear
- 280 # 017-02.10-settings.jpg L5 100% at 169,1.7,65 stillmere near 12 | to Old Hesk
- 280      quests: It Washed Up 110 m || Lake in the Well Tidecallers silenced 0/5 45 m
- 280      prompt: F Talk to Old Hesk
- 280      news: For the Ones It Kept 0 of 12 A lantern for each of them || Lake in the Well Tidecallers silenced
- 280      window: Settings Sound Volume 80% Effects 100% Look F · Frontier As before A · Weathered B · Windswept C · Bold D · Dark painting E · Ink and wash Grass in the wind, clear warm colours, weathered walls. "As before" loads the game again. View Camera shake Reduce flashing Softer hits, steady warnings Shadows Turn off for more speed Soft shade and glow Turn off for more speed Weather Showers, snow and dust that come and go HUD size 100% Mouse Sensitivity 1.0× Game Leave world Back to your characters. Everything is saved. If you leave in the middle of a fight, your character stands there for a few more seconds. Keys Move W A S D Move, the other hand ↑ ← ↓ → Jump Space Turn the camera Shift ← → ↑ ↓ Action bar 1 – = Second bar Shift 1 – = Use on yourself Alt 1 – = Fly down X Horse: on, and off again H Mount up and fly (dev) F9 Auto-attack T Interact / loot F Next enemy Tab Previous enemy Shift Tab Target yourself F1 Target party member 2 F2 Target party member 3 F3 Target party member 4 F4 Target party member 5 F5 Stop cast / clear target Esc Character C Bag B I Abilities P Talents N Map M Quests L Settlement U Finds J Chat Enter Rise again when dead R Enter Close window, open settings Esc
- 280      ON TOP OF EACH OTHER: compass "N NE E SE S SW W NW N NE E" x win.win--settings "Settings Sound Volume 80% "; sign.sign--event "For the Ones It Kept 0 of " x win.win--settings "Settings Sound Volume 80% "; chat "Everything learned up to r" x win.win--settings "Settings Sound Volume 80% "; toast "Lake in the Well Tidecalle" x win.win--settings "Settings Sound Volume 80% "; uf.uf--me "Isolde 193 193 120 Mana 5" x win.win--settings "Settings Sound Volume 80% "; hb "⇧1 ⇧2 ⇧3 ⇧4 ⇧5 ⇧6 ⇧7 ⇧8 ⇧9" x win.win--settings "Settings Sound Volume 80% "; xp "+450 experience" x win.win--settings "Settings Sound Volume 80% "; prompt "F Talk to Old Hesk" x win.win--settings "Settings Sound Volume 80% "
- 286 # 018-02.10-on-the-way.jpg L5 100% at 169,1.7,65 stillmere near 13 | to Old Hesk
- 286      quests: It Washed Up 110 m || Lake in the Well Tidecallers silenced 0/5 45 m
- 286      prompt: F Talk to Old Hesk
- 286      news: For the Ones It Kept 0 of 12 A lantern for each of them
- 291 # 019-02.10-new-work.jpg L5 100% at 169,1.7,65 stillmere near 14 | to Lake in the Well
- 291      quests: It Washed Up 110 m || Lake in the Well Tidecallers silenced 0/5 45 m
- 291      prompt: F Talk to Old Hesk
- 291      news: For the Ones It Kept 0 of 12 The reeds have them. Wade in, they only want a push
- 299      in the way: 188.3,60.1 towards 204,54
- 300      in the way: 188.3,60.1 towards 204,54
- 302      in the way: 191.5,61.4 towards 204,54
- 329 # 020-02.40-on-the-way.jpg L5 100% at 195,-1.6,46 stillmere near 10 | there, and nothing to be seen
- 329      quests: It Washed Up 95 m || Lake in the Well Tidecallers silenced 0/5 50 m
- 329      news: For the Ones It Kept 3 of 12 The reeds have them. Wade in, they only want a push
- 366 # 021-03.10-on-the-way.jpg L5 100% at 195,-1.6,46 stillmere near 9 | there, and nothing to be seen
- 366      quests: It Washed Up 95 m || Lake in the Well Tidecallers silenced 0/5 50 m
- 366      news: For the Ones It Kept 4 of 12 The reeds have them. Wade in, they only want a push
- 404 # 022-03.40-on-the-way.jpg L5 100% at 194,-1.5,46 stillmere near 9 | there, and nothing to be seen
- 404      quests: It Washed Up 95 m || Lake in the Well Tidecallers silenced 0/5 50 m
- 404      news: For the Ones It Kept 4 of 12 The reeds have them. Wade in, they only want a push
- 441 # 023-04.10-on-the-way.jpg L5 100% at 193,-1.3,46 stillmere near 7 | there, and nothing to be seen
- 441      quests: It Washed Up 95 m || Lake in the Well Tidecallers silenced 0/5 50 m
- 441      news: Stillmere Levels 5 to 6 A fishing village with its feet in a cold lake, and an empty dock. Boglings sit along the shore at dusk. || For the Ones It Kept Some of them went out in the reeds. Hesk will fetch them in the morning.
- 474      HELPED: no further with Lake in the Well (0), done for him
- 480 # 024-04.40-on-the-way.jpg L5 100% at 192,-1.2,46 stillmere near 8 | to Posy Larkin
- 480      quests: It Washed Up 95 m || Lake in the Well Go and see Posy Larkin 220 m
- 480      news: Stillmere Levels 5 to 6 || Lake in the Well Done. Go and see Posy Larkin
- 514 # 025-05.05-area-larkwell.jpg L5 100% at 58,8.1,118 larkwell near 14 | to Posy Larkin
- 514      quests: It Washed Up 210 m || Lake in the Well Go and see Posy Larkin 80 m
- 536 # 026-05.18-talk.jpg L5 100% at -16,8.0,140 larkwell near 44 | to Magister Quillon
- 536      quests: It Washed Up 290 m || Lake in the Well Go and see Posy Larkin 40 m
- 536      news: Larkwell Safe ground
- 536      window: Magister Quillon Mage Trainer Any fool can start a fire. I had a colleague who couldn't stop one. This tower used to have a twin. 1 He Has Never Complained Level 1 2 Teach me One lesson is open to you
- 548 # 027-05.21-trainer.jpg L5 100% at -16,8.0,140 larkwell near 45 | to Magister Quillon
- 548      quests: It Washed Up 290 m || Lake in the Well Go and see Posy Larkin 40 m
- 548      news: Larkwell Safe ground
- 548      window: Magister Quillon Lessons for a mage 1 Firebolt II Damage 50–56 53–60 Learn 1 50 Later Arcane Blast II Level 6 Frost Nova II Level 7 Hush II Level 8 Meteor II Level 9 Rime Lance II Level 12 Ember Brand II Level 14 Glass Ward II Level 16 Hoarfrost II Level 25 You have 4 58 Talents: 1 to spend
- 556 # 028-05.22-trainer.jpg L5 100% at -16,8.0,140 larkwell near 45 | to Magister Quillon
- 556      quests: It Washed Up 290 m || Lake in the Well Go and see Posy Larkin 40 m
- 556      news: Larkwell Safe ground
- 556      window: Magister Quillon Lessons for a mage Firebolt II is yours 1 Firebolt II Damage 50–56 53–60 Learn 1 50 Later Arcane Blast II Level 6 Frost Nova II Level 7 Hush II Level 8 Meteor II Level 9 Rime Lance II Level 12 Ember Brand II Level 14 Glass Ward II Level 16 Hoarfrost II Level 25 You have 4 58 Talents: 1 to spend
- 577 # 029-05.32-talk.jpg L5 100% at -22,8.0,97 larkwell near 39 | to Posy Larkin
- 577      quests: It Washed Up 290 m || Lake in the Well Go and see Posy Larkin You are here
- 577      news: Larkwell Safe ground
- 577      window: Posy Larkin Innkeeper Lake in the Well It's coming up clear. Reward +450 experience 1 4 Choose one 1 2 3 4 2 On you Homespun Gloves of the Kiln +1 Armor, +3 Health Hand it in and put it onEnter Hand it in BackEsc
- 584 # 030-05.32-loot.jpg L5 98% at -22,8.0,97 larkwell near 39 | to Posy Larkin
- 584      quests: It Washed Up 290 m || Lake in the Well Go and see Posy Larkin You are here
- 584      news: Larkwell Safe ground
- 584      window: Reward Homespun Gloves of the Kiln You are wearing this Worn
- 591 # 031-05.32-new-work.jpg L5 100% at -22,8.0,97 larkwell near 36 | to Moll Harrow
- 591      quests: It Washed Up Find somebody on the Far Shore 290 m
- 591      prompt: F Talk to Posy Larkin
- 591      news: Larkwell Safe ground
- 603 # 032-05.36-on-the-way.jpg L5 100% at -39,8.0,107 larkwell near 24 | to Moll Harrow
- 603      quests: It Washed Up Find somebody on the Far Shore 310 m
- 603      news: Larkwell Safe ground
- 641 # 033-06.06-on-the-way.jpg L5 100% at 146,6.2,106  near 9 | to Moll Harrow
- 641      quests: It Washed Up Find somebody on the Far Shore 120 m
- 666 # 034-06.23-fight-bogling_caller.jpg L5 100% at 236,7.0,124 stillmere near 8 | fighting Bogling Tidecaller 129/288, my life 100%
- 666      quests: It Washed Up Find somebody on the Far Shore 40 m
- 666      news: Stillmere Levels 5 to 6
- 682 # 035-06.31-talk.jpg L5 92% at 267,0.5,101 farshore near 12 | to Moll Harrow
- 682      quests: It Washed Up Find somebody on the Far Shore You are here
- 682      news: The Far Shore Level 5 A strip of shingle under the cliffs. The ferry stopped here, and so did the ferrywoman.
- 682      window: Moll Harrow Ferry, on the Wrong Side It Washed Up Washed up, did it? With the socks rolled in a pair? Reward +315 experience 73 I came as askedEnter
- 686 # 036-06.32-talk.jpg L5 100% at 267,0.5,101 farshore near 12 | to Moll Harrow
- 686      quests: What the Lake Dragged In See Moll Harrow You are here
- 686      news: The Far Shore Level 5
- 686      window: Moll Harrow Ferry, on the Wrong Side Can you see him? Little grey thing, by the fish racks. He's pretending to mend a net. He's had that net since Easter. 1 What the Lake Dragged In 2 For the Boats
- 690 # 037-06.34-talk.jpg L5 100% at 267,0.5,101 farshore near 12 | to Moll Harrow
- 690      quests: What the Lake Dragged In See Moll Harrow You are here
- 690      news: The Far Shore Level 5 || It Washed Up Complete. +315 experience, 73c
- 690      window: Moll Harrow Ferry, on the Wrong Side What the Lake Dragged In They sit along here in rows, looking over at his side, the way people wait in church. Boglings slain The Far Shore, level 5 8 Reward +450 experience 1 4 One of these, when it is done 6 AcceptEnter BackEsc
- 695 # 038-06.36-talk.jpg L5 100% at 267,0.5,101 farshore near 12 | to Moll Harrow
- 695      quests: What the Lake Dragged In Boglings slain 0/8 25 m
- 695      news: The Far Shore Level 5
- 695      window: Moll Harrow Ferry, on the Wrong Side For the Boats The boglings won't have a light, it shows them what they look like. Light me five. It's for the boats. Lamps lit round the water Stillmere, levels 5 to 6 5 Reward +450 experience 1 4 5 AcceptEnter BackEsc
- 700 # 039-06.37-new-work.jpg L5 100% at 268,0.5,99 farshore near 12 | fighting Bogling Tidecaller 288/288, my life 100%
- 700      quests: What the Lake Dragged In 0/8 25 m || For the Boats Lamps lit round the water 0/5 Right here
- 700      prompt: F Light the lamp
- 700      news: The Far Shore Level 5 || What the Lake Dragged In Boglings slain
- 700      CUT OFF: quest__name: What the Lake Dragged In
- 723 # 040-06.53-on-the-way.jpg L5 39% at 274,0.5,76 farshore near 15 | fighting Bogling Tidecaller 134/288, my life 39%
- 723      quests: What the Lake Dragged In 1/8 18 m || For the Boats Lamps lit round the water 0/5 14 m
- 723      news: The Far Shore Level 5
- 723      CUT OFF: quest__name: What the Lake Dragged In
- 737 # 041-06.59-loot.jpg L5 84% at 275,0.0,60 farshore near 14 | looting
- 737      quests: What the Lake Dragged In 2/8 12 m || For the Boats Lamps lit round the water 1/5 40 m
- 737      news: The Far Shore Level 5 || 6 || For the Boats Lamps lit round the water 1/5
- 737      window: Loot 17 Clouded Pearl Homespun Robe +3 Health, −2 Critical Wear
- 737      ON TOP OF EACH OTHER: toast.toast--spoils "6" x win.win--loot "Loot 17 Clouded Pearl Home"; toast "For the Boats Lamps lit ro" x win.win--loot "Loot 17 Clouded Pearl Home"
- 737      CUT OFF: quest__name: What the Lake Dragged In
- 744 # 042-07.01-fight-bogling.jpg L5 48% at 275,0.0,60 farshore near 13 | fighting Stillmere Bogling 168/299, my life 48%
- 744      quests: What the Lake Dragged In 2/8 Right here || For the Boats Lamps lit round the water 1/5 40 m
- 744      news: The Far Shore Level 5
- 744      CUT OFF: quest__name: What the Lake Dragged In
- 746      HELPED: nearly dead, healed: Stillmere Bogling 5, Bogling Tidecaller 5
- 778 # 043-07.31-on-the-way.jpg L5 68% at 277,0.2,59 farshore near 11 | resting
- 778      quests: What the Lake Dragged In 5/8 25 m || For the Boats Lamps lit round the water 1/5 5 m
- 778      prompt: F Light the lamp
- 778      news: The Far Shore Level 5
- 778      CUT OFF: quest__name: What the Lake Dragged In
- 816 # 044-08.01-on-the-way.jpg L5 100% at 217,7.9,122 stillmere near 6 | to Old Hesk
- 816      quests: What the Lake Dragged In 5/8 80 m || For the Boats Go and see Old Hesk 75 m
- 816      news: Stillmere Levels 5 to 6 || For the Boats Done. Go and see Old Hesk
- 816      CUT OFF: quest__name: What the Lake Dragged In
- 836 # 045-08.13-talk.jpg L5 100% at 169,1.7,65 stillmere near 9 | to Old Hesk
- 836      quests: What the Lake Dragged In 5/8 40 m || For the Boats Go and see Old Hesk You are here
- 836      news: Stillmere Levels 5 to 6
- 836      window: Old Hesk Fisher For the Boats She's put hers out, look, and lit it again. That's "goodnight". Reward +450 experience 1 4 5 Hand it inEnter BackEsc
- 836      CUT OFF: quest__name: What the Lake Dragged In
- 843 # 046-08.14-talk.jpg L5 100% at 169,1.7,65 stillmere near 8 | to Old Hesk
- 843      quests: What the Lake Dragged In 5/8 45 m || For the Boats Go and see Old Hesk You are here
- 843      news: Stillmere Levels 5 to 6
- 843      window: Old Hesk Fisher She was late with it last night. I'd got one boot on. Then it went out and came on again, and I took the boot off. 1 Once Round: Half Way 2 Drinker of the Lake 3 Show me your wares Your odds and ends are worth coin here
- 843      CUT OFF: quest__name: What the Lake Dragged In
- 849 # 047-08.14-talk.jpg L5 100% at 169,1.7,65 stillmere near 8 | to Old Hesk
- 849      quests: What the Lake Dragged In 5/8 45 m || Once Round: Half Way See Old Hesk You are here
- 849      news: Stillmere Levels 5 to 6
- 849      window: Old Hesk Fisher The book of the bounds, page 5 of 11 Once Round: Half Way That's my name, and hers under it. Hers is bigger. Take it home to Alda. She likes to see who's still writing. Bring the book home to Alda Larkwell, safe ground Reward +360 experience 83 One of these, when it is done 3 AcceptEnter BackEsc
- 849      CUT OFF: quest__name: What the Lake Dragged In
- 856 # 048-08.14-talk.jpg L5 100% at 169,1.7,65 stillmere near 8 | to Old Hesk
- 856      quests: What the Lake Dragged In 5/8 45 m || Once Round: Half Way See Old Hesk You are here
- 856      news: Stillmere Levels 5 to 6
- 856      window: Old Hesk Fisher Drinker of the Lake They're waiting for him. North shore, the size of a barn. Every night they walk something out to him, still kicking. Old Mudwallow slain Stillmere, levels 5 to 6 Better with a friend or at level 6 Reward +840 experience 1 99 One of these, when it is done AcceptEnter BackEsc
- 856      CUT OFF: quest__name: What the Lake Dragged In
- 862 # 049-08.14-new-work.jpg L5 100% at 169,1.7,65 stillmere near 8 | to What the Lake Dragged In
- 862      quests: What the Lake Dragged In 5/8 40 m || Once Round: Half Way 180 m || Drinker of the Lake Old Mudwallow slain 110 m
- 862      prompt: F Talk to Old Hesk
- 862      news: Stillmere Levels 5 to 6
- 862      CUT OFF: quest__name: What the Lake Dragged In; quest__name: Once Round: Half Way
- 868 # 050-08.14-new-work.jpg L5 100% at 169,1.7,65 stillmere near 9 | to Drinker of the Lake
- 868      quests: What the Lake Dragged In 5/8 40 m || Once Round: Half Way 180 m || Drinker of the Lake Old Mudwallow slain 110 m
- 868      prompt: F Talk to Old Hesk
- 868      news: Stillmere Levels 5 to 6 || Drinker of the Lake Old Mudwallow slain
- 868      CUT OFF: quest__name: What the Lake Dragged In; quest__name: Once Round: Half Way
- 892 # 051-08.31-on-the-way.jpg L5 100% at 235,0.4,-13 stillmere near 10 | fighting Old Mudwallow 1242/1326, my life 100%
- 892      quests: What the Lake Dragged In 5/8 20 m || Once Round: Half Way 270 m || Drinker of the Lake Old Mudwallow slain 17 m
- 892      news: Stillmere Levels 5 to 6
- 892      CUT OFF: quest__name: What the Lake Dragged In; quest__name: Once Round: Half Way; uf__title: Drinker of the Lake
- 906 # 052-08.39-fight-mudwallow.jpg L5 53% at 235,0.4,-13 stillmere near 10 | fighting Old Mudwallow 666/1326, my life 53%
- 906      quests: What the Lake Dragged In 5/8 20 m || Once Round: Half Way 270 m || Drinker of the Lake Old Mudwallow slain Right here
- 906      news: Stillmere Levels 5 to 6
- 906      CUT OFF: quest__name: What the Lake Dragged In; quest__name: Once Round: Half Way; uf__title: Drinker of the Lake
- 909      HELPED: nearly dead, healed: Old Mudwallow 6
- 919 # 053-08.47-fight-mudwallow.jpg L5 76% at 235,0.4,-13 stillmere near 10 | fighting Old Mudwallow 116/1326, my life 76%
- 919      quests: What the Lake Dragged In 5/8 19 m || Once Round: Half Way 270 m || Drinker of the Lake Old Mudwallow slain Right here
- 919      news: Stillmere Levels 5 to 6
- 919      CUT OFF: quest__name: What the Lake Dragged In; quest__name: Once Round: Half Way; uf__title: Drinker of the Lake
- 924 # 054-08.48-level-6.jpg L6 70% at 235,0.4,-13 stillmere near 10 | fighting Old Mudwallow 37/1326, my life 76%
- 924      quests: What the Lake Dragged In 5/8 19 m || Once Round: Half Way 270 m || Drinker of the Lake Old Mudwallow slain Right here
- 924      news: Stillmere Levels 5 to 6
- 924      CUT OFF: quest__name: What the Lake Dragged In; quest__name: Once Round: Half Way; uf__title: Drinker of the Lake
- 948 # 055-09.04-talk.jpg L6 100% at 169,1.7,61 stillmere near 10 | to Old Hesk
- 948      quests: What the Lake Dragged In 5/8 45 m || Once Round: Half Way 180 m || Drinker of the Lake Return to Old Hesk You are here
- 948      news: Stillmere Levels 5 to 6
- 948      window: Old Hesk Fisher Drinker of the Lake This came out with the rest. It's too good to put back. Reward +840 experience 1 99 Choose one 1 2 3 On you Crooked Crook of the Kiln +4 Power, +1 Health, −6 Haste Hand it in and put it onEnter Hand it in BackEsc
- 948      CUT OFF: quest__name: What the Lake Dragged In; quest__name: Once Round: Half Way
- 954 # 056-09.05-loot.jpg L6 100% at 169,1.7,61 stillmere near 10 | to Old Hesk
- 954      quests: What the Lake Dragged In 5/8 45 m || Once Round: Half Way 180 m || Drinker of the Lake Return to Old Hesk You are here
- 954      news: Stillmere Levels 5 to 6
- 954      window: Reward Crooked Crook of the Kiln You are wearing this Worn
- 954      CUT OFF: quest__name: What the Lake Dragged In; quest__name: Once Round: Half Way
- 961 # 057-09.05-new-work.jpg L6 100% at 169,1.7,61 stillmere near 10 | to What the Lake Dragged In
- 961      quests: What the Lake Dragged In Boglings slain 5/8 45 m || Once Round: Half Way 180 m
- 961      prompt: F Talk to Old Hesk
- 961      news: Stillmere Levels 5 to 6
- 961      CUT OFF: quest__name: Once Round: Half Way
- 982 # 058-09.18-on-the-way.jpg L6 74% at 199,5.3,116 stillmere near 16 | fighting Stillmere Bogling 85/299, my life 83%
- 982      quests: What the Lake Dragged In Boglings slain 5/8 Right here || Once Round: Half Way 200 m
- 982      news: Stillmere Levels 5 to 6
- 982      CUT OFF: quest__name: Once Round: Half Way
-1019 # 059-09.47-loot.jpg L6 100% at 225,1.7,117 stillmere near 9 | looting
-1019      quests: What the Lake Dragged In Return to Moll Harrow 45 m || Once Round: Half Way 220 m
-1019      news: Stillmere Levels 5 to 6
-1019      window: Loot 12 Bogling Slime Notched Dirk −6 Power, +3 Health Wear
-1019      CUT OFF: quest__name: Once Round: Half Way
-1026 # 060-09.48-on-the-way.jpg L6 100% at 226,1.0,116 stillmere near 8 | to Moll Harrow
-1026      quests: What the Lake Dragged In Return to Moll Harrow 45 m || Once Round: Half Way 220 m
-1026      news: Stillmere Levels 5 to 6
-1026      CUT OFF: quest__name: Once Round: Half Way
-1039 # 061-09.55-talk.jpg L6 100% at 267,0.5,101 farshore near 12 | to Moll Harrow
-1039      quests: What the Lake Dragged In Return to Moll Harrow You are here || Once Round: Half Way 270 m
-1039      news: The Far Shore Level 5 A strip of shingle under the cliffs. The ferry stopped here, and so did the ferrywoman.
-1039      window: Moll Harrow Ferry, on the Wrong Side What the Lake Dragged In There's the shore again. Take the fish, he sent far too much of it. Reward +450 experience 1 4 Choose one 1 2 3 6 On you Homespun Sash of the Whetstone −1 Armor, +1 Critical, −2 Spirit Hand it inEnter
-1039      CUT OFF: quest__name: Once Round: Half Way
-1044 # 062-09.56-loot.jpg L6 100% at 267,0.5,101 farshore near 12 | to Moll Harrow
-1044      quests: Once Round: Half Way Bring the book home to Alda 270 m
-1044      prompt: F Talk to Moll Harrow
-1044      news: The Far Shore Level 5
-1044      window: Reward Homespun Sash of the Whetstone −1 Armor, +1 Critical, −2 Spirit Wear
-1050 # 063-09.57-new-work.jpg L6 100% at 266,0.5,102 farshore near 10 | to Reeve Alda Marrin
-1050      quests: Once Round: Half Way Bring the book home to Alda 260 m
-1050      prompt: F Talk to Moll Harrow
-1050      news: The Far Shore Level 5 || What the Lake Dragged In Complete. +450 experience, 1s 4c, 6 × Smoked Trout
-1079 # 064-10.18-on-the-way.jpg L6 100% at 143,6.3,106  near 9 | to Reeve Alda Marrin
-1079      quests: Once Round: Half Way Bring the book home to Alda 140 m
-1110 # 065-10.40-talk.jpg L6 100% at 5,8.1,124 larkwell near 59 | to Reeve Alda Marrin
-1110      quests: Once Round: Half Way Bring the book home to Alda You are here
-1110      news: Larkwell Safe ground
-1110      window: Reeve Alda Marrin Reeve of Larkwell The book of the bounds, page 5 of 11 Once Round: Half Way Good. That was the kind half. Sit down before I show you the other one. Reward +360 experience 83 Choose one 1 2 3 3 On you Homespun Shawl of the Whetstone +1 Armor, +2 Health Hand it in and put it onEnter Hand it in
-1116 # 066-10.40-loot.jpg L6 99% at 5,8.1,124 larkwell near 59 | to Reeve Alda Marrin
-1116      quests: Once Round: Half Way Bring the book home to Alda You are here
-1116      news: Larkwell Safe ground
-1116      window: Reward Homespun Shawl of the Whetstone You are wearing this Worn
-1122 # 067-10.40-new-work.jpg L6 100% at 5,8.1,124 larkwell near 59 | to Sergeant Hobb
-1122      quests: A Man With a Table See Sergeant Hobb 15 m
-1122      prompt: F Talk to Reeve Alda Marrin
-1122      news: Larkwell Safe ground
-1134 # 068-10.42-talk.jpg L6 100% at 3,8.1,110 larkwell near 57 | to Sergeant Hobb
-1134      quests: A Man With a Table See Sergeant Hobb You are here
-1134      news: Larkwell Safe ground
-1134      window: Sergeant Hobb Town Watch The gate opens at dawn and shuts at dusk. If you're outside at dusk, make yourself small. 1 A Man With a Table 2 Carts Stop Here
-1140 # 069-10.43-talk.jpg L6 100% at 3,8.1,110 larkwell near 57 | to Sergeant Hobb
-1140      quests: A Man With a Table See Sergeant Hobb You are here
-1140      news: Larkwell Safe ground
-1140      window: Sergeant Hobb Town Watch A Man With a Table There's a man by the north road with a table. It's got a cloth on it. Be civil. Ask the man at the table what Larkwell owes The Old North Road, level 6 Tell Hobb what he said Larkwell, safe ground Reward +560 experience 1 33 One of these, when it is done AcceptEnter BackEsc
-1147 # 070-10.43-talk.jpg L6 100% at 3,8.1,110 larkwell near 57 | to Sergeant Hobb
-1147      quests: A Man With a Table See Sergeant Hobb You are here
-1147      news: Larkwell Safe ground
-1147      window: Sergeant Hobb Town Watch Carts Stop Here There's one wagon on the north road the wolves won't go near, and nor will my lads. Go and have a look. Road Wolves slain The Old North Road, level 6 4 What comes after that, one will see then. Reward +670 experience 1 59 One of these, when it is done AcceptEnter BackEsc
-1155 # 071-10.43-new-work.jpg L6 100% at 3,8.1,110 larkwell near 58 | to Carts Stop Here
-1155      quests: A Man With a Table 160 m || Carts Stop Here Road Wolves slain 0/4 110 m
-1155      prompt: F Talk to Sergeant Hobb
-1155      news: Larkwell Safe ground || A Man With a Table Ask the man at the table what Larkwell owes
-1170 # 072-10.48-on-the-way.jpg L6 100% at -1,8.1,77 larkwell near 23 | to Carts Stop Here
-1170      quests: A Man With a Table 130 m || Carts Stop Here Road Wolves slain 0/4 80 m
-1170      news: Larkwell Safe ground
-1180 # 073-10.49-area-crossways.jpg L6 100% at -2,7.6,67 crossways near 11 | to Carts Stop Here
-1180      quests: A Man With a Table 120 m || Carts Stop Here Road Wolves slain 0/4 60 m
-1211 # 074-11.12-fight-road_wolf.jpg L6 68% at 9,7.8,17 crossways near 6 | fighting Road Wolf 157/272, my life 68%
-1211      quests: A Man With a Table 70 m || Carts Stop Here Road Wolves slain 1/4 Right here
-1211      news: The Old North Road Level 6 || Something is in the way
-1211      ON TOP OF EACH OTHER: chat "God mode on. Old Hesk: And" x err "Something is in the way"
-1249 # 075-11.42-on-the-way.jpg L6 100% at 12,9.1,-3 crossways near 5 | fighting Road Wolf 272/272, my life 100%
-1249      quests: A Man With a Table 55 m || Carts Stop Here Road Wolves slain 2/4 25 m
-1249      news: The Count A drum on the western road
-1286 # 076-12.12-on-the-way.jpg L6 100% at 9,8.9,2 crossways near 7 | there, and nothing to be seen
-1286      quests: A Man With a Table 55 m || Carts Stop Here Road Wolves slain 3/4 60 m
-1286      news: The Count 4 of 9 Four, and a hole
-1290 the end {"played":733433.333333328,"deaths":0,"level":6,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:greymaw","tale:pelts","tale:hens","tale:sacks","tale:wax","tale:crossed_out","tale:nets","tale:nets#sack","tale:well","tale:across","tale:lamps","tale:mudwallow","tale:boglings","tale:half"],"log":["tale:assessor active 0,0","tale:wolves active 3,0,0,0,0,0"]}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 21ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 5924ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 992ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 423ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 520ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 39ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 24777ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 6411ms
+     ✓ one address cannot take all places, nor sit on many without joining 10791ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1178ms
+     ✓ so is an enemy, and another one takes its place 1144ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5252ms
+ ✓ packages/server/test/control.test.ts (9 tests) 15ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1852ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 478ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1323ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 523ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 377ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 49ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1565ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 1563ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 3023ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 942ms
+     ✓ come out the same when they are worked out a second time 966ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 463ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 6523ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 4402ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1509ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1930ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1897ms
+ ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 4ms
+ ✓ packages/client/test/stall.test.ts (1 test) 405ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 8ms
+
+ Test Files  16 passed (16)
+      Tests  298 passed (298)
+   Start at  14:43:29
+   Duration  65.33s (tests 73%, import 18%, transform 9%)
+
