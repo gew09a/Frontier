@@ -4413,15 +4413,15 @@ var require_pg_pool = __commonJS({
       });
       return { callback: cb, result };
     }
-    function makeIdleListener(pool2, client) {
+    function makeIdleListener(pool3, client) {
       return function idleListener(err) {
         err.client = client;
         client.removeListener("error", idleListener);
         client.on("error", () => {
-          pool2.log("additional client error after disconnection due to error", err);
+          pool3.log("additional client error after disconnection due to error", err);
         });
-        pool2._remove(client);
-        pool2.emit("error", err, client);
+        pool3._remove(client);
+        pool3.emit("error", err, client);
       };
     }
     var Pool2 = class extends EventEmitter {
@@ -9329,7 +9329,7 @@ var ROUND_OUT = 1.15;
 
 // packages/shared/src/world.ts
 var CELL = 8;
-function createCollisionWorld(bounds, colliders2, height2, climb, storey) {
+function createCollisionWorld(bounds, colliders2, height2, climb, storey, wet4 = {}) {
   const cells5 = /* @__PURE__ */ new Map();
   const key12 = (cx, cz) => (cx + 4096) * 8192 + (cz + 4096);
   const eachCell = (c2, visit2) => {
@@ -9353,6 +9353,7 @@ function createCollisionWorld(bounds, colliders2, height2, climb, storey) {
     height: height2,
     ...climb === void 0 ? {} : { climb },
     ...storey === void 0 ? {} : { storey },
+    ...wet4,
     query: (x, z2) => cells5.get(key12(Math.floor(x / CELL), Math.floor(z2 / CELL))) ?? none5,
     swap(remove2, fresh2) {
       const gone3 = new Set(remove2);
@@ -9504,10 +9505,29 @@ function hillBetween(world2, ax, az, bx, bz, len) {
   }
   return false;
 }
-function lineOfSightBlocked(world2, ax, az, bx, bz) {
+var BODY = 1;
+function bedBetween(world2, ax, ya, az, bx, yb, bz, len) {
+  const land3 = world2.under ?? world2, a = ya + BODY, b2 = yb + BODY, n2 = Math.max(2, Math.ceil(len / 0.6));
+  for (let i = 1; i < n2; i++) {
+    const t3 = i / n2, x = ax + (bx - ax) * t3, z2 = az + (bz - az) * t3, y = a + (b2 - a) * t3;
+    if (land3.height(x, z2) > y + CREST) return true;
+    for (const c2 of world2.query(x, z2, 0)) {
+      if (c2.h < 1.6 || land3.height(c2.x, c2.z) + c2.h < y || isUnder(c2, ax, az) || isUnder(c2, bx, bz)) continue;
+      if (c2.k === "circle") {
+        if ((x - c2.x) ** 2 + (z2 - c2.z) ** 2 < c2.r * c2.r) return true;
+        continue;
+      }
+      const s = Math.sin(c2.yaw), co = Math.cos(c2.yaw);
+      if (Math.abs((x - c2.x) * co - (z2 - c2.z) * s) < c2.hx && Math.abs((x - c2.x) * s + (z2 - c2.z) * co) < c2.hz) return true;
+    }
+  }
+  return false;
+}
+function lineOfSightBlocked(world2, ax, az, bx, bz, ya, yb) {
   const dx = bx - ax, dz = bz - az;
   const len = Math.hypot(dx, dz);
   if (len < 0.01) return false;
+  if (ya !== void 0 && yb !== void 0) return bedBetween(world2, ax, ya, az, bx, yb, bz, len);
   if (world2.storey !== void 0 && Math.abs(world2.height(ax, az) - world2.height(bx, bz)) > world2.storey) return true;
   if (world2.climb !== void 0 && hillBetween(world2, ax, az, bx, bz, len)) return true;
   const steps4 = Math.ceil(len / 0.4);
@@ -9529,6 +9549,136 @@ function lineOfSightBlocked(world2, ax, az, bx, bz) {
   return false;
 }
 
+// packages/shared/src/diving.ts
+var GO_UNDER = 0.5;
+var BREATH = {
+  seconds: 60,
+  back: 15,
+  hurtMs: 2e3,
+  share: 0.08,
+  /** The head is under when the feet hang this much lower than a swimmer's. */
+  head: 0.3
+};
+var airLeft = (a, now) => Math.max(0, Math.min(a.max, a.left + a.rate * (now - a.at) / 1e3));
+var ROOM = 0.35;
+var DOWN = 0.02;
+var EASE = 1 - Math.exp(-INPUT_DT / 0.2);
+var LIFT_FROM = 0.7;
+var LIFT = 0.8;
+var BOARDS = 0.6;
+var FALLS_AWAY = 0.5;
+var CLIMB = 3;
+var HOP_M = 0.45;
+function apart(a, b2) {
+  const dx = b2.x - a.x, dz = b2.z - a.z;
+  if (a.mode !== DIVING && b2.mode !== DIVING) return Math.hypot(dx, dz);
+  return Math.hypot(dx, b2.y - a.y, dz);
+}
+var beneath = (world2) => world2.under ?? world2;
+var covered = false;
+function ceiling(world2, x, z2, level4) {
+  covered = world2.under !== void 0 && world2.water(x, z2) === null;
+  return level4 - SWIM_DEPTH - (covered ? BOARDS : 0);
+}
+function goesUnder(s, cmd3, speed, world2) {
+  if (s.mode !== SWIMMING || !(cmd3.my !== void 0 && cmd3.my <= -GO_UNDER) || speed <= 0 || s.dashT > 0 || !world2.water) return false;
+  const u = beneath(world2), w = u.water(s.x, s.z);
+  if (w === null || w.kind === "lava" || w.level - SWIM_DEPTH - u.height(s.x, s.z) < ROOM) return false;
+  s.mode = DIVING;
+  s.grounded = true;
+  return true;
+}
+function shut(s, world2, u, x, z2) {
+  const bed = u.height(x, z2);
+  if (bed > s.y + (world2.climb ?? CLIMB) * Math.hypot(x - s.x, z2 - s.z) + 1e-4) return true;
+  const w = u.water(x, z2);
+  if (w === null) return false;
+  const top = ceiling(world2, x, z2, w.level);
+  return covered && bed > top;
+}
+function glide(s, dx, dz, world2, u, radius) {
+  let p = resolveCollisions(world2, s.x + dx, s.z + dz, radius, s.y), x = p.x, z2 = p.z;
+  if (shut(s, world2, u, x, z2)) {
+    const e = 0.35, px = s.x + dx, pz = s.z + dz, gx = (u.height(px + e, pz) - u.height(px - e, pz)) / (2 * e), gz = (u.height(px, pz + e) - u.height(px, pz - e)) / (2 * e), up = (dx * gx + dz * gz) / (gx * gx + gz * gz + 1e-9);
+    if (up <= 0) return;
+    p = resolveCollisions(world2, px - gx * up, pz - gz * up, radius, s.y);
+    x = p.x;
+    z2 = p.z;
+    if (shut(s, world2, u, x, z2)) return;
+  }
+  s.x = x;
+  s.z = z2;
+}
+function stepDive(s, cmd3, speed, world2, radius) {
+  const dt = INPUT_DT, u = beneath(world2), at10 = world2.water ? u.water(s.x, s.z) : null;
+  if (at10 === null || at10.kind === "lava" || s.y > at10.level - SWIM_DEPTH + FALLS_AWAY) {
+    s.mode = ON_FOOT;
+    s.grounded = false;
+    return false;
+  }
+  const { level: level4, flowX, flowZ } = at10, flow = Math.hypot(flowX, flowZ), push4 = flow * PUSH > PUSH_MAX ? PUSH_MAX / flow : PUSH;
+  let mx = cmd3.mx, my = cmd3.my ?? 0, mz = cmd3.mz;
+  const m = Math.sqrt(mx * mx + my * my + mz * mz);
+  if (m > 1) {
+    mx /= m;
+    my /= m;
+    mz /= m;
+  }
+  if (s.dashT > 0) {
+    s.vx = s.dashVx;
+    s.vz = s.dashVz;
+    s.dashT = Math.max(0, s.dashT - dt);
+    if (s.dashT === 0) {
+      s.vx *= 0.2;
+      s.vy *= 0.2;
+      s.vz *= 0.2;
+    }
+  } else {
+    const pace = speed * SWIM_PACE, lift3 = m < 0.05 && level4 - SWIM_DEPTH - s.y < LIFT_FROM ? LIFT : 0;
+    s.vx += (mx * pace - s.vx) * EASE;
+    s.vy += (my * pace + lift3 - s.vy) * EASE;
+    s.vz += (mz * pace - s.vz) * EASE;
+    if (m < 0.01 && lift3 === 0 && Math.abs(s.vx) + Math.abs(s.vy) + Math.abs(s.vz) < 0.03) s.vx = s.vy = s.vz = 0;
+  }
+  const dx = s.vx * dt + flowX * push4 * dt, dz = s.vz * dt + flowZ * push4 * dt, hops2 = Math.max(1, Math.ceil(Math.hypot(dx, dz) / HOP_M));
+  if (dx !== 0 || dz !== 0) for (let i = 0; i < hops2; i++) glide(s, dx / hops2, dz / hops2, world2, u, radius);
+  s.y += s.vy * dt;
+  const bed = u.height(s.x, s.z), here7 = u.water(s.x, s.z);
+  if (s.y < bed) {
+    s.y = bed;
+    s.vy = Math.max(0, s.vy);
+  }
+  s.grounded = true;
+  if (here7 === null) {
+    s.mode = ON_FOOT;
+    s.vy = 0;
+    return true;
+  }
+  const top = ceiling(world2, s.x, s.z, here7.level);
+  if (covered) {
+    if (s.y > top) {
+      s.y = Math.max(bed, top);
+      s.vy = Math.min(0, s.vy);
+    }
+    return true;
+  }
+  if (s.y < top - SKIN) return true;
+  if (bed >= top - SKIN) {
+    s.y = bed;
+    s.vy = 0;
+    s.mode = ON_FOOT;
+    return true;
+  }
+  s.y = Math.min(s.y, top);
+  if (my < -DOWN) s.vy = Math.min(0, s.vy);
+  else {
+    s.y = top;
+    s.vy = 0;
+    s.mode = SWIMMING;
+  }
+  return true;
+}
+
 // packages/shared/src/flight.ts
 var FLYING_MOUNT = "mount_wyvern";
 var FLY_SPEED = 30;
@@ -9536,7 +9686,7 @@ var FLY_FAST = 4;
 var FLY_MAX = 480;
 var FLY_CEILING = 1400;
 var TAKE_OFF = 7;
-var EASE = 1 - Math.exp(-INPUT_DT / 0.3);
+var EASE2 = 1 - Math.exp(-INPUT_DT / 0.3);
 var EASE_FAST = 1 - Math.exp(-INPUT_DT / 0.6);
 var SKIM = 1.4;
 var OVER_WATER = 1.1;
@@ -9544,7 +9694,7 @@ var AHEAD = 0.45;
 var TOUCH_DOWN = 2.5;
 var CLUTTER_M = 60;
 var BODY_RADIUS = 0.9;
-var HOP_M = 0.45;
+var HOP_M2 = 0.45;
 var MAX_HOPS = 18;
 function lowest(world2, x, z2) {
   const ground = world2.height(x, z2), w = world2.water ? world2.water(x, z2) : null;
@@ -9577,7 +9727,7 @@ function stepFlight(s, cmd3, speed, world2) {
     my /= m;
     mz /= m;
   }
-  const ease2 = cmd3.fast || Math.abs(s.vx) + Math.abs(s.vz) > FLY_SPEED * 1.5 ? EASE_FAST : EASE;
+  const ease2 = cmd3.fast || Math.abs(s.vx) + Math.abs(s.vz) > FLY_SPEED * 1.5 ? EASE_FAST : EASE2;
   s.vx += (mx * top - s.vx) * ease2;
   s.vy += (my * top - s.vy) * ease2;
   s.vz += (mz * top - s.vz) * ease2;
@@ -9594,7 +9744,7 @@ function stepFlight(s, cmd3, speed, world2) {
     s.x = Math.max(b2.minX + BODY_RADIUS, Math.min(b2.maxX - BODY_RADIUS, s.x + dx));
     s.z = Math.max(b2.minZ + BODY_RADIUS, Math.min(b2.maxZ - BODY_RADIUS, s.z + dz));
   } else {
-    const hops2 = Math.min(MAX_HOPS, Math.max(1, Math.ceil(Math.sqrt(dx * dx + dz * dz) / HOP_M)));
+    const hops2 = Math.min(MAX_HOPS, Math.max(1, Math.ceil(Math.sqrt(dx * dx + dz * dz) / HOP_M2)));
     for (let i = 0; i < hops2; i++) {
       const p = resolveCollisions(world2, s.x + dx / hops2, s.z + dz / hops2, BODY_RADIUS, s.y);
       s.x = p.x;
@@ -9618,12 +9768,14 @@ function stepFlight(s, cmd3, speed, world2) {
 var ON_FOOT = 0;
 var SWIMMING = 1;
 var FLYING = 2;
+var DIVING = 3;
 var packFeet = (s) => (s.on ? 1 : 0) | s.want << 1 | s.late << 5;
 var SWIM_DEPTH = 1.3;
 var SWIM_PACE = 0.55;
 var LAVA_PACE = 0.35;
 var SWIM_HOP = 4.6;
-var LEDGE = 0.6;
+var LEDGE = 0.8;
+var HAULS = 0.4;
 var PUSH = 0.7;
 var PUSH_FROM = 0.4;
 var PUSH_MAX = 2.4;
@@ -9688,6 +9840,11 @@ function stepMovement(s, cmd3, speed, world2, radius = PLAYER_RADIUS) {
     stepFlight(s, cmd3, speed, world2);
     return;
   }
+  if (s.mode === DIVING || goesUnder(s, cmd3, speed, world2)) {
+    s.on = false;
+    s.want = s.late = 0;
+    if (stepDive(s, cmd3, speed, world2, radius)) return;
+  }
   if (cmd3.jump) s.want = JUMP_EARLY;
   else if (s.want > 0) s.want--;
   const w = world2.water ? world2.water(s.x, s.z) : null, level4 = w ? w.level : -Infinity;
@@ -9744,7 +9901,7 @@ function stepMovement(s, cmd3, speed, world2, radius = PLAYER_RADIUS) {
   for (let i = 0; i < hops2; i++) {
     const dx = (s.vx * dt + pushX) / hops2, dz = (s.vz * dt + pushZ) / hops2;
     if (climb !== void 0) {
-      over3 = step(s, dx, dz, world2, climb, swims ? level4 + LEDGE : -Infinity, radius, hold4) || over3;
+      over3 = step(s, dx, dz, world2, climb, wet4 > HAULS ? level4 + LEDGE : -Infinity, radius, hold4) || over3;
       continue;
     }
     const p = resolveCollisions(world2, s.x + dx, s.z + dz, radius, -Infinity, hold4);
@@ -9811,14 +9968,17 @@ function sureFooted(world2, x, z2) {
 }
 var FOOT = 0.35;
 var headingOf = (cmd3) => Math.abs(cmd3.mx) + Math.abs(cmd3.mz) > 0.01 ? Math.atan2(cmd3.mx, cmd3.mz) : cmd3.yaw;
-function startDash(s, dx, dz, distance2, seconds, hop = 0) {
+var DIPS = 0.6;
+function startDash(s, dx, dz, distance2, seconds, hop = 0, rise = 0) {
   if (s.mode === FLYING) return;
   const m = Math.hypot(dx, dz) || 1;
   const steps4 = Math.max(1, Math.round(seconds / INPUT_DT)), v = distance2 / (steps4 * INPUT_DT);
   s.dashVx = dx / m * v;
   s.dashVz = dz / m * v;
   s.dashT = (steps4 + 0.5) * INPUT_DT;
-  if (hop > 0) {
+  if (s.mode === SWIMMING && rise < -DIPS) s.mode = DIVING;
+  if (s.mode === DIVING) s.vy = rise / (steps4 * INPUT_DT);
+  else if (hop > 0) {
     s.vy = hop;
     s.grounded = s.on = false;
   }
@@ -9841,7 +10001,6 @@ var MAX_NOTICE = 18;
 function paceNotice(oneWayMs) {
   return Math.max(MIN_NOTICE, Math.min(MAX_NOTICE, Math.ceil((2 * oneWayMs + NOTICE_MARGIN_MS) * INPUT_RATE / 1e3)));
 }
-var SECOND_THOUGHTS = 3;
 function planPace(pace, want, ack, notice2) {
   settlePace(pace, ack);
   if (want === 0) {
@@ -9853,7 +10012,7 @@ function planPace(pace, want, ack, notice2) {
     if (want !== pace.spd) pace.next = [ack + notice2, want];
     return;
   }
-  if (want === pace.next[1] || pace.next[0] - ack < notice2 - SECOND_THOUGHTS) return;
+  if (want === pace.next[1] || pace.next[0] - ack < notice2) return;
   pace.next = want === pace.spd ? null : [pace.next[0], want];
 }
 
@@ -10173,7 +10332,7 @@ var STEP = 4;
 var HALF = 248;
 var N = HALF * 2 / STEP + 1;
 var Wet = { Dry: 0, Shallow: 1, Deep: 2 };
-var ROOM = 6;
+var ROOM2 = 6;
 function readGround(cx, cz, self2, keeps = []) {
   for (const job = readSteps(cx, cz, self2, keeps); ; ) {
     const q = job.next();
@@ -10200,7 +10359,7 @@ function* readSteps(cx, cz, self2, keeps = []) {
   }
   for (const s of contSites()) {
     if (s.id === self2 || s.kind === "founding" || s.kind === "bridge" || Math.abs(s.x - cx) > HALF + 60 || Math.abs(s.z - cz) > HALF + 60) continue;
-    const r = (s.kind === "waystone" ? 5 : Math.min(s.r, 45)) + ROOM;
+    const r = (s.kind === "waystone" ? 5 : Math.min(s.r, 45)) + ROOM2;
     for (let i = 0; i < size; i++) if (sq(X6(i) - s.x) + sq(Z6(i) - s.z) < r * r) taken4[i] = 1;
   }
   for (const k of keeps) {
@@ -10444,6 +10603,7 @@ function createLandCollision(o) {
     height: height2,
     water: water2,
     climb,
+    under: { height: land3, water: (x, z2) => o.water(x, z2) },
     warm(x, z2, r, budget) {
       const cx = cellOf(x), cz = cellOf(z2);
       let took = 0, ordered = 0;
@@ -10567,7 +10727,7 @@ function wildSpawns(cx, cz) {
 
 // packages/shared/src/continent/ways.ts
 var HAS_WAYSTONE = /* @__PURE__ */ new Set(["waystone", "gate", "capital", "town", "village", "harbour"]);
-var apart = (list14) => {
+var apart2 = (list14) => {
   const out6 = [];
   for (const s of list14) if (out6.every((o) => hypot(o.x - s.x, o.z - s.z) >= 40)) out6.push(s);
   return out6;
@@ -10582,7 +10742,7 @@ function raiseSites(list14) {
 function waystoneSites() {
   if (allOf !== contSites()) {
     allOf = contSites();
-    all = apart([...allOf.filter((s) => HAS_WAYSTONE.has(s.kind)), ...raised]);
+    all = apart2([...allOf.filter((s) => HAS_WAYSTONE.has(s.kind)), ...raised]);
   }
   return all;
 }
@@ -11491,11 +11651,11 @@ function createLand(meta3, layers) {
     return true;
   };
   const sites2 = meta3.sites.map((s) => s.kind === "bridge" || s.kind === "waystone" ? { ...s, region: region4(s.x, s.z) ?? s.region } : s);
-  const heightOf = ground.height;
+  const heightOf2 = ground.height;
   const land3 = {
-    height: heightOf,
+    height: heightOf2,
     water(x, z2) {
-      const h = heightOf(x, z2), k = wetAt2(x, z2, h);
+      const h = heightOf2(x, z2), k = wetAt2(x, z2, h);
       return k ? { kind: WATER_KINDS[k], level: wet4.level, depth: wet4.level - h, flowX: wet4.x, flowZ: wet4.z } : null;
     },
     biome: (x, z2) => names2[mixAt(x, z2).a],
@@ -11520,7 +11680,7 @@ function createLand(meta3, layers) {
     sampleGrid(x0, z0, step6, n2, out6) {
       const near22 = step6 <= 4 && step6 % GROUND_CELL === 0 && x0 % GROUND_CELL === 0 && z0 % GROUND_CELL === 0;
       for (let r = 0; r < n2; r++) for (let c2 = 0; c2 < n2; c2++) {
-        const i = r * n2 + c2, x = x0 + c2 * step6, z2 = z0 + r * step6, h = near22 ? heightOf(x, z2) : ground.node(x < -HALF_M ? -HALF_M : x > HALF_M ? HALF_M : x, z2 < -HALF_M ? -HALF_M : z2 > HALF_M ? HALF_M : z2, step6 < 8);
+        const i = r * n2 + c2, x = x0 + c2 * step6, z2 = z0 + r * step6, h = near22 ? heightOf2(x, z2) : ground.node(x < -HALF_M ? -HALF_M : x > HALF_M ? HALF_M : x, z2 < -HALF_M ? -HALF_M : z2 > HALF_M ? HALF_M : z2, step6 < 8);
         out6.height[i] = h;
         if (out6.waterKind || out6.waterLevel) {
           const k = wetAt2(x, z2, h);
@@ -12019,6 +12179,11 @@ var TOWN_FOOTPRINTS = {
   dung_heap: { k: "circle", r: 1.2, h: 0.8 },
   wattle: { k: "box", hx: 1.5, hz: 0.08, h: 1.15 },
   pond: { k: "none" },
+  town_hall: { k: "gate", open: 3.45, hx: 4.2, hz: 2.8, h: 23 },
+  minster: { k: "box", hx: 5.4, hz: 9.7, h: 32 },
+  great_tower: { k: "box", hx: 3.6, hz: 3.6, h: 28 },
+  great_gate: { k: "gate", open: 3, hx: 6.2, hz: 2.4, h: 19 },
+  merchant_house: { k: "box", hx: 2.4, hz: 4.3, h: 18 },
   gable_house: { k: "box", hx: 2.4, hz: 4.3, h: 9 },
   byre: { k: "box", hx: 3.1, hz: 2, h: 4.4 },
   tithe_barn: { k: "box", hx: 7, hz: 3.9, h: 8 },
@@ -12796,7 +12961,6 @@ function lakeAt(x, z2) {
   const wobble = 1 + 0.07 * sin(a * 3 + 1.1) + 0.05 * sin(a * 5 - 0.6) + 0.03 * sin(a * 9 + 2) + wild2 * (0.17 * sin(a * 2 + 0.5) + 0.1 * sin(a * 4 + 2.4));
   return hypot((x - LAKE.x) / LAKE.rx, (z2 - LAKE.z) / LAKE.rz) / inBay(a, wobble);
 }
-var DEEP = 0.76;
 var QUARRY_FLOOR = [[27, 3], [29, 22], [21, 33], [18, 49], [3, 56], [-14, 47], [-18, 31], [-31, 17], [-34, -6], [-24, -23], [-28, -38], [-13, -51], [4, -47], [10, -32], [24, -21], [31, -9]];
 var QUARRY = {
   x: -230,
@@ -13000,6 +13164,8 @@ var REACH3 = {
   grave_light: [-0.35, 0.36, -0.35, 0.37],
   gravestone: [-0.31, 0.52, -0.23, 0.77],
   great_bell: [-2.75, 2.75, -2.25, 2.25],
+  great_gate: [-6.14, 6.14, -2.31, 2.28],
+  great_tower: [-3.48, 3.48, -3.48, 3.72],
   grind_stone: [-0.3, 0.44, -0.37, 0.37],
   guildhall: [-5.04, 5.04, -4.04, 5.53],
   hand_cart: [-0.44, 0.44, -1.1, 1.51],
@@ -13093,8 +13259,10 @@ var REACH3 = {
   market_cross: [-1.74, 1.74, -1.74, 1.72],
   marsh_lantern: [-0.39, 0.76, -0.1, 0.1],
   mead_hall: [-4.5, 4.5, -8.5, 8.5],
+  merchant_house: [-2.52, 2.52, -4.37, 5.13],
   mill_wheel: [-1.45, 1.45, -5.93, 3.54],
   mine_entrance: [-3.5, 3.59, -2.01, 2.7],
+  minster: [-5.42, 5.42, -9.98, 9.53],
   mother_hive: [-2.11, 2.11, -2.12, 2.32],
   mud_house: [-2.98, 2.98, -2.58, 4.09],
   name_wall: [-2.3, 2.5, -0.2, 0.32],
@@ -13213,6 +13381,7 @@ var REACH3 = {
   tool_rack: [-0.9, 0.9, -0.05, 0.2],
   topiary: [-2.48, 1.92, -1.01, 1.01],
   tor_stack: [-7.24, 6.98, -5.41, 5.21],
+  town_hall: [-4.16, 4.16, -2.76, 2.76],
   townhouse: [-2.7, 2.75, -2.66, 3.62],
   training_dummy: [-0.97, 0.76, -0.24, 0.31],
   tread_crane: [-1.62, 1.63, -3.3, 1.5],
@@ -13349,10 +13518,14 @@ var SPREAD = {
   mesarock: 2.98,
   metro_chapel: 4.95,
   metro_gate: 4.82,
+  metro_great_gate: 6.1,
+  metro_great_tower: 4.69,
   metro_guildhall: 6.43,
   metro_house: 3.7,
   metro_keep: 8,
+  metro_minster: 9.98,
   metro_tower: 2.23,
+  metro_town_hall: 3.32,
   metro_wall: 2.09,
   mill: 3.16,
   mossoak: 1.84,
@@ -13536,8 +13709,8 @@ function doorsOf(houses2, keepers, town2 = () => null) {
     }
   }
   for (const list14 of towns3.values()) {
-    const free3 = Math.max(1, Math.round(list14.length / ONE_IN)), shut = list14.filter((s) => !open6.has(s)).sort((a, b2) => dice(a) - dice(b2));
-    for (const s of shut.slice(0, Math.max(0, free3))) open6.add(s);
+    const free3 = Math.max(1, Math.round(list14.length / ONE_IN)), shut2 = list14.filter((s) => !open6.has(s)).sort((a, b2) => dice(a) - dice(b2));
+    for (const s of shut2.slice(0, Math.max(0, free3))) open6.add(s);
   }
   return { open: open6, signs };
 }
@@ -15426,8 +15599,8 @@ function* arms(o, land3, reach, rng2) {
     const ways2 = all6.filter((w) => w.points.length > 4);
     let best = ways2.slice(0, 1), most3 = -Infinity;
     for (const v of ways2) for (const w of ways2) {
-      const apart3 = Math.abs(turnOf(v.t - w.t)), score = v.long + w.long + v.to - Math.max(0, 2.2 - apart3) * 90;
-      if (score > most3 && apart3 > 1.4) {
+      const apart4 = Math.abs(turnOf(v.t - w.t)), score = v.long + w.long + v.to - Math.max(0, 2.2 - apart4) * 90;
+      if (score > most3 && apart4 > 1.4) {
         most3 = score;
         best = [v, w];
       }
@@ -15767,6 +15940,256 @@ function straightAhead(streets2, p, most3 = 110, open6) {
   return best;
 }
 
+// packages/shared/src/town/market.ts
+var STALLS = [0, 0, 0, 0, 1, 5, 8, 11];
+var ON_MARKET = /* @__PURE__ */ new Set(["fountain", "well", "statue", "notice_board", "market", "campfire", "banner", "gibbet", "waystone", "market_cross", "tolbooth", "cistern", "altar_stone"]);
+function over(m) {
+  const n2 = (m.wedge ? m.rim.length - 2 : m.rim.length) / 2, front = m.rim.slice(0, n2 + 1), back3 = !m.wedge ? [front[0], ...m.rim.slice(n2 + 1).reverse(), front[n2]] : m.rim.slice(n2 + 1).reverse(), flip = far(front[0], back3[0]) > far(front[n2], back3[n2]);
+  const on2 = (l, t3) => {
+    const k = Math.max(0, Math.min(n2 - 1e-6, t3 * n2)), i = Math.floor(k);
+    return mix2(l[i], l[i + 1], k - i);
+  };
+  return (t3, f) => {
+    const u = flip ? 1 - t3 : t3;
+    return mix2(on2(front, u), on2(back3, u), f);
+  };
+}
+function setMarket(g2, m, o, wanted, r, streets2 = []) {
+  const at10 = over(m), { yaw } = m, seed = () => Math.floor(r() * 1e8), has4 = (k) => wanted.includes(k);
+  const put3 = (k, t3, f, turn3 = 0, opt = {}) => {
+    const p = at10(t3, f);
+    return g2.put(k, p.x, p.z, yaw + turn3, { seed: seed(), ...opt }) ? p : null;
+  };
+  const first = (k, spots3, turn3 = 0, opt = {}) => {
+    for (const [t3, f] of spots3) {
+      const p = put3(k, t3, f, turn3, opt);
+      if (p) return p;
+    }
+    return null;
+  };
+  const door = (k, p, out6, turn3) => {
+    g2.door(k, { ...from({ ...p, yaw: yaw + turn3 }, 0, out6), yaw: yaw + turn3 });
+  };
+  const anywhere = (k, spots3) => first(k, spots3, 0, { large: true, gap: 0.3 }) ?? first(k, Array.from({ length: 60 }, (_, i) => [0.1 + i % 12 * 0.073, 0.12 + Math.floor(i / 12) * 0.19]), 0, { large: true, gap: 0.08 });
+  const spot5 = (t3, f, turn3 = 0) => ({ ...at10(t3, f), yaw: yaw + turn3 });
+  const spots2 = m.green ? { stone: spot5(0.16, 0.3, 0.4), wake: spot5(0.24, 0.42), chest: spot5(0.5, 0.92, Math.PI) } : { stone: spot5(0.95, 0.24, -0.6), wake: spot5(0.88, 0.32), chest: spot5(0.97, 0.7, 1.2) };
+  g2.keep(spots2.stone.x, spots2.stone.z, 1.9);
+  g2.keep(spots2.wake.x, spots2.wake.z, 1.3);
+  for (const w of g2.land.roads) if (w.points.some((p) => far(p, m) < 70)) {
+    for (const p of evenly(w.points, 2)) if (far(p, m) < 45 && toRim(m.rim, p) < 1) g2.keep(p.x, p.z, 1.15);
+  }
+  const worn2 = (a, b2, half = 0.5) => {
+    const l = far(a, b2);
+    if (l < 2) return;
+    const k = (r() - 0.5) * 0.3, c2 = mix2(a, b2, 0.5);
+    g2.paths.push({ points: [a, { x: c2.x + (b2.z - a.z) * k, z: c2.z - (b2.x - a.x) * k }, b2], half, laid: false });
+  };
+  if (m.green) {
+    const s = Math.min(1, m.hz / 9), level4 = (t3, f) => {
+      const c2 = at10(t3, f), hs = [0, 1, 2, 3, 4, 5].map((i) => g2.land.height(c2.x + sin(i * 1.05) * 4.2 * s, c2.z + cos(i * 1.05) * 3.6 * s));
+      return Math.max(...hs) - Math.min(...hs);
+    };
+    const [pt, pf] = (m.wedge ? [[0.8, 0.52], [0.76, 0.55], [0.84, 0.5]] : [[0.7, 0.56], [0.66, 0.5], [0.74, 0.5], [0.7, 0.44], [0.62, 0.6]]).reduce((a, b2) => level4(b2[0], b2[1]) < level4(a[0], a[1]) - 0.1 ? b2 : a), pond = level4(pt, pf) < 1.1 ? put3("pond", pt, pf, r() * 6, { s: 0.94 * s, any: true }) : null;
+    if (pond) g2.block({ ...pond, yaw, hx: 4.6 * s, hz: 3.6 * s });
+    const fire = has4("campfire") ? first("campfire", [[0.36, 0.46], [0.42, 0.5], [0.3, 0.6], [0.52, 0.5]], 0, { large: true }) : null;
+    if (fire) {
+      door("campfire", fire, 1.8, 0);
+      g2.keep(fire.x, fire.z, 1.7);
+      g2.patches.push({ ...fire, yaw, hx: 2.3, hz: 2.2, of: "mud" });
+    }
+    const wet4 = has4("cistern") ? "cistern" : "well", well = has4("well") || has4("cistern") || !fire ? anywhere(wet4, [[0.3, 0.5], [0.24, 0.55], [0.44, 0.4]]) : null;
+    if (well) {
+      door(wet4, well, 1.9, 0.5);
+      g2.patches.push({ ...well, yaw: yaw + 0.4, hx: 2.5, hz: 2.3, of: "yard" });
+      const c2 = from({ ...well, yaw }, 2.5, -0.6);
+      g2.put("trough", c2.x, c2.z, yaw + 1.3, { seed: seed(), gap: 0.1 });
+    }
+    for (const [k, t3, f] of [["statue", 0.46, 0.4], ["altar_stone", 0.46, 0.4], ["fountain", 0.46, 0.4], ["market_cross", 0.47, 0.34]]) if (has4(k)) {
+      const p = put3(k, t3, f, 0, { large: true, gap: 0.3 });
+      if (p) door(k, p, 2.4, 0);
+    }
+    {
+      const p = at10(0.46, 0.76);
+      if (g2.tree(p.x, p.z, "square", 0.97, 1.3)) for (const a of [0.2, 2.4, 4.4]) {
+        const b2 = from({ ...p, yaw: yaw + a }, 0, 1.75);
+        g2.put("bench", b2.x, b2.z, yaw + a, { gap: 0 });
+      }
+    }
+    const oven = o.stage >= 3 ? first("bread_oven", [[0.16, 0.72], [0.22, 0.8], [0.86, 0.74]], Math.PI * 0.12, { gap: 0.4 }) : null;
+    if (oven) {
+      const c2 = from({ ...oven, yaw }, 2.2, -0.4);
+      g2.put("log_pile", c2.x, c2.z, yaw + 1.4, { seed: seed(), gap: 0.05 });
+      g2.patches.push({ ...from({ ...oven, yaw }, 0, 1.4), yaw, hx: 2, hz: 1.6, of: "mud" });
+    }
+    if (has4("notice_board")) {
+      const p = anywhere("notice_board", [[0.52, 0.12], [0.42, 0.14], [0.6, 0.16]]);
+      if (p) door("notice_board", p, 1.6, 0);
+    }
+    if (o.stage >= 4) {
+      first("stocks", [[0.57, 0.24], [0.4, 0.2], [0.3, 0.2]], 0.3, { gap: 0.3 });
+      const c2 = { ...at10(0.9, 0.42), yaw: yaw + 0.25 }, q = 2.3;
+      if (g2.room(c2.x, c2.z, 2.4)) {
+        for (const [u, v, u1, v1] of [[-q, -q, q, -q], [q, -q, q, q], [-q, q, -q, -q], [q, q, 0.4, q]]) g2.run("wattle", from(c2, u, v), from(c2, u1, v1), seed() % 1e3);
+        g2.patches.push({ ...c2, hx: q, hz: q, of: "mud" });
+        const t3 = from(c2, 1.1, -1.4);
+        g2.put("trough", t3.x, t3.z, c2.yaw, { s: 0.7, gap: 0 });
+      }
+    }
+    const n3 = Math.max(STALLS[o.stage], wanted.filter((k) => k === "market").length);
+    for (let i = 0; i < n3; i++) {
+      const p = anywhere("market", [[0.4 + i * 0.13, 0.16], [0.25 + i * 0.13, 0.2]]);
+      if (p) door("market", p, 2.2, 0);
+    }
+    const inn2 = at10(0.12, 0.05), mid3 = well ?? fire ?? at10(0.4, 0.5);
+    worn2(at10(0.36, -0.1), mid3);
+    if (oven) worn2(mid3, from({ ...oven, yaw }, 0, 2));
+    worn2(inn2, at10(0.52, 1.02), 0.42);
+    worn2(at10(0.54, -0.05), mid3, 0.36);
+    return spots2;
+  }
+  const deep2 = (t3) => far(at10(t3, 0), at10(t3, 1));
+  const hall2 = o.stage >= 5 ? first("tolbooth", [[0.8, 0.52], [0.76, 0.54], [0.84, 0.5], [0.72, 0.55], [0.86, 0.62], [0.8, 0.68], [0.7, 0.66], [0.86, 0.4], [0.78, 0.4]], 0, { gap: 0.4, large: true }) : null;
+  if (hall2) {
+    door("tolbooth", hall2, 4, 0);
+    g2.block({ ...hall2, yaw, hx: 4.2, hz: 2.8 });
+  }
+  const free3 = (p) => (g2.edge(p) < -0.2 || within(m.rim, p.x, p.z)) && !(hall2 && far(p, hall2) < 3.4);
+  const seen2 = o.stage >= 6 && streets2.length > 0, axis = !seen2 ? [] : Array.from({ length: 65 }, (_, i) => [0.24 + i % 13 * 0.05, 0.28 + Math.floor(i / 13) * 0.12]).map((q) => {
+    const p = at10(q[0], q[1]);
+    return { q, v: straightAhead(streets2, p, 110, free3) + straightAhead(streets2, p) * 0.2 - Math.abs(q[0] - 0.55) * 8 };
+  }).sort((a, b2) => b2.v - a.v).map((c2) => c2.q);
+  const proud = seen2 && has4("fountain") ? "fountain" : has4("statue") ? "statue" : has4("altar_stone") ? "altar_stone" : has4("fountain") ? "fountain" : "market_cross", cross2 = first(proud, [...axis, [0.58, 0.5], [0.56, 0.52]], 0, { large: true, gap: 0.2 });
+  if (cross2) {
+    const wide2 = proud === "fountain" ? 3.3 : 2.7;
+    door(proud, cross2, wide2, 0);
+    g2.keep(cross2.x, cross2.z, wide2);
+  }
+  for (const k of ["statue", "altar_stone"]) if (seen2 && k !== proud && has4(k)) {
+    const c2 = first(k, axis, 0, { large: true, gap: 1.4 });
+    if (c2) {
+      door(k, c2, 2.7, 0);
+      g2.keep(c2.x, c2.z, 2.7);
+    }
+  }
+  if (proud !== "market_cross") {
+    const c2 = first("market_cross", [[0.36, 0.46], [0.4, 0.45]], 0, { gap: 0.2 });
+    if (c2) g2.keep(c2.x, c2.z, 2.6);
+  }
+  const water2 = has4("cistern") ? "cistern" : has4("well") ? "well" : has4("fountain") && proud !== "fountain" && !seen2 ? "fountain" : has4("campfire") ? "campfire" : null;
+  if (water2) {
+    const p = anywhere(water2, [[0.67, 0.8], [0.7, 0.2], [0.94, 0.78], [0.66, 0.2]]);
+    if (p) {
+      door(water2, p, 2, 0);
+      const c2 = from({ ...p, yaw }, -2.6, 0.2);
+      g2.put("trough", c2.x, c2.z, yaw + 1.5, { seed: seed(), gap: 0.1 });
+    }
+  }
+  const n2 = Math.max(STALLS[o.stage], wanted.filter((k) => k === "market").length);
+  let stood = 0;
+  const long2 = m.hx * 2;
+  for (const row4 of [0, 1, 2]) for (let t3 = 0.24; t3 < 0.98 && stood < n2; t3 += 4.7 / long2) {
+    const d = deep2(t3);
+    if (d < (row4 === 0 ? 6 : row4 === 1 ? 11 : 12)) continue;
+    const f = row4 === 0 ? 1 - 3.3 / d : row4 === 1 ? 1.4 / d : 0.5, turn3 = row4 === 1 ? Math.PI : 0, before2 = from({ ...at10(t3, f), yaw: yaw + turn3 }, 0, 2.9);
+    if (!g2.room(before2.x, before2.z, 0.65)) continue;
+    const p = put3("market", t3, f, turn3 + (r() - 0.5) * 0.16, { large: true, gap: 0.35 });
+    if (!p) continue;
+    stood++;
+    door("market", p, 2.9, turn3);
+    const c2 = from({ ...p, yaw: yaw + turn3 }, (r() < 0.5 ? 1 : -1) * 1.2, 1.75), e = from({ ...p, yaw: yaw + turn3 }, 2.6, -0.5);
+    if (r() < 0.8) g2.put("produce", c2.x, c2.z, yaw + turn3, { seed: seed(), gap: 0 });
+    g2.put(["crates", "barrels", "sack_heap"][stood % 3], e.x, e.z, r() * 6, { seed: seed(), gap: 0.05 });
+  }
+  if (stood === 0 && has4("market")) {
+    const p = anywhere("market", [[0.4, 0.5], [0.3, 0.5]]);
+    if (p) door("market", p, 2.2, 0);
+  }
+  if (has4("notice_board")) {
+    const p = anywhere("notice_board", [[0.68, 0.16], [0.62, 0.14], [0.5, 0.14], [0.9, 0.12]]);
+    if (p) door("notice_board", p, 1.7, 0);
+  }
+  if (o.stage >= 5) first("stocks", [[0.69, 0.4], [0.7, 0.62], [0.5, 0.75]], 0.2, { gap: 0.3 });
+  if (has4("banner")) for (const t3 of [0.71, 0.89]) put3("banner", t3, 0.2, 0, { large: true });
+  if (has4("gibbet")) first("gibbet", [[0.3, 0.7], [0.92, 0.8]], 0, { large: true, gap: 0.5 });
+  {
+    const p = at10(0.955, 0.52);
+    g2.tree(p.x, p.z, "square", 0.6, 1);
+  }
+  first("cart", [[0.46, 0.7], [0.5, 0.25], [0.62, 0.3]], 1.1, { gap: 0.3 });
+  first("hand_cart", [[0.3, 0.3], [0.44, 0.3]], 2, { gap: 0.3 });
+  for (const [t3, f] of [[0.52, 0.86], [0.74, 0.88], [0.9, 0.84]]) put3(r() < 0.5 ? "barrels" : "crates", t3, f, r() * 6, { gap: 0.3 });
+  if (o.stage >= 5) {
+    put3("lamp_post", 0.71, 0.2, 0, { large: true, gap: 0.1 });
+    put3("lamp_post", 0.3, 0.18, 0, { large: true, gap: 0.1 });
+  }
+  return spots2;
+}
+function setCamp(g2, o, r) {
+  const mid3 = { x: o.x, z: o.z, yaw: o.yaw }, at10 = (a, d) => ({ x: o.x + sin(a) * d, z: o.z + cos(a) * d }), seed = () => Math.floor(r() * 1e8), tents2 = o.stage === 1 ? 2 : 6, wind = r() * 6.28;
+  let from0 = mid3;
+  for (let i = 0; i < 40; i++) {
+    const p = at10(i * 2.4, 3 + i * 0.35);
+    if (g2.edge(p) > 5.5) {
+      from0 = { ...p, yaw: o.yaw };
+      break;
+    }
+  }
+  const on2 = (a, d) => ({ x: from0.x + sin(a) * d, z: from0.z + cos(a) * d });
+  g2.put("campfire", from0.x, from0.z, 0, { large: true, any: true });
+  g2.door("campfire", { ...on2(wind, 1.8), yaw: wind + Math.PI });
+  g2.keep(from0.x, from0.z, 1.6);
+  g2.patches.push({ x: from0.x, z: from0.z, yaw: wind, hx: o.stage === 1 ? 2.4 : 3.8, hz: o.stage === 1 ? 2.2 : 3.6, of: "yard" });
+  for (let i = 0, k = 0; k < tents2 && i < 30; i++) {
+    const a = wind + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (o.stage === 1 ? 0.8 : 0.62) + (r() - 0.5) * 0.2, p = on2(a, (o.stage === 1 ? 4.6 : 6.4) + r() * 1.6);
+    if (g2.put("tent", p.x, p.z, a + Math.PI + (r() - 0.5) * 0.4, { large: true, seed: seed(), gap: 0.5 })) {
+      g2.door("tent", { ...on2(a, 3.4), yaw: a + Math.PI });
+      k++;
+    }
+  }
+  const lay2 = (k, a, d, turn3 = 0) => {
+    const p = on2(wind + a, d);
+    g2.put(k, p.x, p.z, wind + a + turn3, { seed: seed(), gap: 0.2 });
+  };
+  lay2("log_pile", 2.7, 3.2, 1.2);
+  lay2("bench", 0.5, 2.3, Math.PI);
+  lay2("bench", -0.7, 2.4, Math.PI);
+  lay2("chop_block", 2.2, 3.4);
+  if (o.stage > 1) {
+    lay2("cart", 3.1, 6.6, 0.5);
+    lay2("barrels", 2.4, 5.4);
+    lay2("crates", 2.1, 6.2);
+    lay2("wash_line", -2.5, 8.2, 0.3);
+    lay2("horse_line", 3.7, 9.2);
+    lay2("sack_heap", 2.7, 5);
+    const b2 = on2(wind + 3.4, 4.6);
+    if (g2.put("notice_board", b2.x, b2.z, wind + 3.4 + Math.PI, { large: true, gap: 0.2 })) g2.door("notice_board", { ...on2(wind + 3.4, 2.9), yaw: wind + 3.4 });
+  }
+  return { stone: { ...on2(wind + 4.2, 5), yaw: wind + 4.2 + Math.PI }, wake: { ...on2(wind + 1.2, 2.6), yaw: wind }, chest: { ...on2(wind + 3, 4), yaw: wind } };
+}
+
+// packages/shared/src/town/landmarks.ts
+var HALL = { 1: null, 2: null, 3: null, 4: null, 5: "town_hall", 6: "town_hall", 7: "town_hall" };
+var TOWER = { w: 9.6, d: 7.8 };
+function signsOf(plots, mid3, stage2, level4) {
+  const out6 = /* @__PURE__ */ new Map();
+  if (stage2 < 6) return out6;
+  const barn2 = plots.find((p) => p.kind === "tithe_barn" && level4(p, 11.4, 21.6));
+  if (barn2) out6.set(barn2.id, { kind: "minster" });
+  const corner4 = plots.filter((p) => p.kind === "tree_ring" && p.w >= TOWER.w && p.d >= TOWER.d).sort((a, b2) => far(a, mid3) - far(b2, mid3))[0];
+  if (corner4) out6.set(corner4.id, stage2 >= 7 || !barn2 ? { kind: "great_tower" } : { kind: "great_tower", state: "works" });
+  return out6;
+}
+var RICH_M = 56;
+var richAt = (p, mid3, stage2) => stage2 < 7 || far(p, mid3) > RICH_M ? 0 : { market: 1, main: 0.75, side: 0.3, lane: 0 }[p.address];
+var gateAt = (kind3, at10, roads3, stage2) => stage2 < 6 || kind3 !== "palisade_gate" && kind3 !== "stone_gate" || !roads3.some((l) => l.near(at10).d < 4) ? kind3 : stage2 >= 7 ? "great_gate" : "stone_gate";
+function colours(g2, m, seed) {
+  const at10 = over(m);
+  for (let i = 0; i < 7; i++) for (const f of [0.045, 0.955]) for (const t3 of [0.13, 0.15, 0.11]) {
+    const p = at10(t3 + i * 0.125, f);
+    if (g2.put("banner", p.x, p.z, m.yaw + (f > 0.5 ? Math.PI : 0), { seed: seed + i, gap: 0.35 })) break;
+  }
+}
+
 // packages/shared/src/town/plots.ts
 var TOWN2 = { front: { market: [4.95, 6.1], main: [4.95, 6.3], side: [5.2, 8.6], lane: [9.5, 15] }, deep: { market: 45, main: 45, side: 17, lane: 21 }, least: 9.6, narrow: 4.75 };
 var CITY = { front: { market: [4.9, 5.9], main: [4.9, 5.9], side: [4.9, 6.2], lane: [5, 7] }, deep: { market: 32, main: 30, side: 15, lane: 15 }, least: 9.6, narrow: 4.75 };
@@ -15802,7 +16225,7 @@ var NEEDS = {
   tithe_barn: { land: [28, 30], w: 24, d: 26, at: ["lane", "main", "market"], near: 44, use: "yard" }
 };
 var LANDMARKS = ["mage_tower", "keep", "chapel", "guildhall"];
-var CORNERED = /* @__PURE__ */ new Set(["high_house", "gable_house", "townhouse", "fine_house"]);
+var CORNERED = /* @__PURE__ */ new Set(["high_house", "merchant_house", "gable_house", "townhouse", "fine_house"]);
 var KEPT2 = {
   s: { w: 9.8, d: 12.5, at: ["main", "side", "market"], near: 34, step: 17 },
   m: { w: 15.6, d: 17.5, at: ["market", "main", "side"], near: 14, step: 9 },
@@ -16283,7 +16706,7 @@ var Ground = class {
     }
   }
 };
-var DOOR = { cottage: [-1.3, 1.4, -1.3], townhouse: [-0.95, 1.1, -0.95], fine_house: [-0.95, 1.05, -0.95], gable_house: [-1.45, 1.45], high_house: [-1.45, 1.45], longhouse: [0, 0], inn: [1.5], store: [2.5], armory: [1.1], watch_house: [1.1], lodge: [-0.9], stables: [-1.25], harbour_house: [-1.6], mage_tower: [-1.77] };
+var DOOR = { cottage: [-1.3, 1.4, -1.3], townhouse: [-0.95, 1.1, -0.95], fine_house: [-0.95, 1.05, -0.95], gable_house: [-1.45, 1.45], high_house: [-1.45, 1.45], longhouse: [0, 0], inn: [1.5], store: [2.5], armory: [1.1], watch_house: [1.1], lodge: [-0.9], stables: [-1.25], harbour_house: [-1.6], mage_tower: [-1.77], merchant_house: [-1.45, 1.45] };
 var doorAt = (kind3, seed, s = 1) => {
   const d = DOOR[kind3];
   return d ? d[seed % d.length] * s : 0;
@@ -16400,13 +16823,13 @@ function croft(g2, p, since2, end2, way2, r, y, town2) {
   if (half < 1.1) return;
   g2.paths.push({ points: [at10(way2, since2 - 0.8), at10(way2 * 0.7 + 0.3, since2 + l * 0.5), at10(way2, end2 - 0.3)], half: 0.34, laid: false });
   g2.block({ ...at10(way2, (since2 + end2) / 2), yaw: p.yaw, hx: 0.36, hz: l / 2 }, true);
-  const pool2 = town2 ? ["beds", "orchard", "beds", "beans", "beds", "pigs"] : ["beds", "orchard", "corn", "pigs", "beds", "beans", "orchard", "grass"];
-  let k = Math.floor(r() * pool2.length);
+  const pool3 = town2 ? ["beds", "orchard", "beds", "beans", "beds", "pigs"] : ["beds", "orchard", "corn", "pigs", "beds", "beans", "orchard", "grass"];
+  let k = Math.floor(r() * pool3.length);
   for (const [a, b2] of [[-half, way2 - 0.5], [way2 + 0.5, half]]) {
     if (b2 - a < 1.2) continue;
     const n2 = Math.max(1, Math.round((b2 - a) / 3.1)), sw = (b2 - a) / n2;
     for (let i = 0; i < n2; i++) {
-      const u = a + sw * (i + 0.5), use3 = pool2[k++ % pool2.length], soil = (from0, to) => {
+      const u = a + sw * (i + 0.5), use3 = pool3[k++ % pool3.length], soil = (from0, to) => {
         const m = at10(u, (from0 + to) / 2);
         g2.patches.push({ ...m, yaw: p.yaw, hx: sw / 2 - 0.12, hz: (to - from0) / 2, of: "soil" });
       };
@@ -16448,7 +16871,7 @@ function burgage(g2, p, o, r) {
   let look4 = (p.id * 3 + p.seed % 2) % 8;
   if (look4 === 5 && p.address !== "market") look4 = 6;
   if (low && look4 % 3 === 1) look4 = 3;
-  const u = side2 * (pass / 2), seed = Math.floor(r() * 1e6) * 8 + look4, h = (tall ? house(g2, p, "high_house", u, back3, { s: scale("high_house"), seed }) : null) ?? house(g2, p, kind3, u, back3, { s: scale(kind3), seed }) ?? house(g2, p, "gable_house", u, back3, { s: 0.9, seed: look4 });
+  const u = side2 * (pass / 2), seed = Math.floor(r() * 1e6) * 8 + look4, rich = o.lots !== void 0 && mulberry32(p.seed + 78)() < richAt(p, o, o.stage), h = (rich ? house(g2, p, "merchant_house", u, back3, { s: scale("merchant_house"), seed: p.address === "market" ? seed - seed % 2 : seed }) : null) ?? (tall ? house(g2, p, "high_house", u, back3, { s: scale("high_house"), seed }) : null) ?? house(g2, p, kind3, u, back3, { s: scale(kind3), seed }) ?? house(g2, p, "gable_house", u, back3, { s: 0.9, seed: look4 });
   if (!h) {
     green(g2, p, o, r);
     return;
@@ -16539,7 +16962,7 @@ function trade(g2, p, o, r) {
     return;
   }
   const kind3 = p.kind, { hx, hz } = halvesOf(kind3), at10 = (u, v) => from(p, u, -v), yaw = p.yaw, seed = () => Math.floor(r() * 1e6), side2 = p.seed % 2 ? 1 : -1, spare = Math.max(0, p.w / 2 - hx - 0.25);
-  const land3 = o.most <= 4, home2 = p.use === "house", free3 = kind3 === "chapel" ? 0 : home2 || kind3 === "stables" || kind3 === "smithy" || kind3 === "inn" ? side2 * spare : 0, room3 = p.lot === void 0 ? 99 : Math.max(0.12, p.d - hz * 2 - 0.2), deep2 = Math.min(room3, kind3 === "chapel" ? 4.4 : land3 ? 1.2 + r() * 1.6 : 0.12 + r() * 0.5), look4 = seed(), h = [0, 1.4, 2.8, -1, 4.2].reduce((got, back3) => got ?? house(g2, p, kind3, back3 < 0 ? 0 : free3, Math.min(room3, deep2 + Math.max(0, back3)), { seed: look4, sure: true, more: home2 ? {} : { open: true } }), null);
+  const land3 = o.most <= 4, home2 = p.use === "house", free3 = kind3 === "chapel" ? 0 : home2 || kind3 === "stables" || kind3 === "smithy" || kind3 === "inn" ? side2 * spare : 0, room3 = p.lot === void 0 ? 99 : Math.max(0.12, p.d - hz * 2 - 0.2), deep2 = Math.min(room3, kind3 === "chapel" ? 4.4 : kind3 === "minster" ? Math.max(0.5, Math.min(3, p.d - hz * 2 - 0.5)) : kind3 === "great_tower" ? 0.25 : land3 ? 1.2 + r() * 1.6 : 0.12 + r() * 0.5), look4 = seed(), h = [0, 1.4, 2.8, -1, 4.2].reduce((got, back3) => got ?? house(g2, p, kind3, back3 < 0 ? 0 : free3, Math.min(room3, deep2 + Math.max(0, back3)), { seed: look4, sure: true, more: home2 ? {} : { open: true } }), null);
   if (!h) {
     green(g2, p, o, r);
     return;
@@ -16612,7 +17035,16 @@ function trade(g2, p, o, r) {
       break;
     }
     case "chapel":
+    case "minster":
       churchyard(g2, p, o, h, r);
+      return;
+    case "great_tower":
+      g2.patches.push({ ...at10(0, p.d / 2), yaw, hx: p.w / 2 - 0.2, hz: p.d / 2 - 0.1, of: "yard" });
+      for (const s of [-1, 1]) {
+        const b2 = at10(s * (hx + 0.75), 0.9);
+        g2.put("lamp_post", b2.x, b2.z, yaw, { large: true, gap: 0.05 });
+      }
+      put3("stone_bench", hx + 1.1, p.d * 0.5, -Math.PI / 2);
       return;
     case "guildhall":
       last2();
@@ -17246,240 +17678,13 @@ function* encloseSteps(kind3, middle2, boxes, streets2, open6, rng2) {
   return { pieces, gates: gates3, line: line5, r: Math.max(...line5.map((v) => far2(v, middle2))) + 1 };
 }
 
-// packages/shared/src/town/market.ts
-var STALLS = [0, 0, 0, 0, 1, 5, 8, 11];
-var ON_MARKET = /* @__PURE__ */ new Set(["fountain", "well", "statue", "notice_board", "market", "campfire", "banner", "gibbet", "waystone", "market_cross", "tolbooth", "cistern", "altar_stone"]);
-function over(m) {
-  const n2 = (m.wedge ? m.rim.length - 2 : m.rim.length) / 2, front = m.rim.slice(0, n2 + 1), back3 = !m.wedge ? [front[0], ...m.rim.slice(n2 + 1).reverse(), front[n2]] : m.rim.slice(n2 + 1).reverse(), flip = far(front[0], back3[0]) > far(front[n2], back3[n2]);
-  const on2 = (l, t3) => {
-    const k = Math.max(0, Math.min(n2 - 1e-6, t3 * n2)), i = Math.floor(k);
-    return mix2(l[i], l[i + 1], k - i);
-  };
-  return (t3, f) => {
-    const u = flip ? 1 - t3 : t3;
-    return mix2(on2(front, u), on2(back3, u), f);
-  };
-}
-function setMarket(g2, m, o, wanted, r, streets2 = []) {
-  const at10 = over(m), { yaw } = m, seed = () => Math.floor(r() * 1e8), has4 = (k) => wanted.includes(k);
-  const put3 = (k, t3, f, turn3 = 0, opt = {}) => {
-    const p = at10(t3, f);
-    return g2.put(k, p.x, p.z, yaw + turn3, { seed: seed(), ...opt }) ? p : null;
-  };
-  const first = (k, spots3, turn3 = 0, opt = {}) => {
-    for (const [t3, f] of spots3) {
-      const p = put3(k, t3, f, turn3, opt);
-      if (p) return p;
-    }
-    return null;
-  };
-  const door = (k, p, out6, turn3) => {
-    g2.door(k, { ...from({ ...p, yaw: yaw + turn3 }, 0, out6), yaw: yaw + turn3 });
-  };
-  const anywhere = (k, spots3) => first(k, spots3, 0, { large: true, gap: 0.3 }) ?? first(k, Array.from({ length: 60 }, (_, i) => [0.1 + i % 12 * 0.073, 0.12 + Math.floor(i / 12) * 0.19]), 0, { large: true, gap: 0.08 });
-  const spot5 = (t3, f, turn3 = 0) => ({ ...at10(t3, f), yaw: yaw + turn3 });
-  const spots2 = m.green ? { stone: spot5(0.16, 0.3, 0.4), wake: spot5(0.24, 0.42), chest: spot5(0.5, 0.92, Math.PI) } : { stone: spot5(0.95, 0.24, -0.6), wake: spot5(0.88, 0.32), chest: spot5(0.97, 0.7, 1.2) };
-  g2.keep(spots2.stone.x, spots2.stone.z, 1.9);
-  g2.keep(spots2.wake.x, spots2.wake.z, 1.3);
-  for (const w of g2.land.roads) if (w.points.some((p) => far(p, m) < 70)) {
-    for (const p of evenly(w.points, 2)) if (far(p, m) < 45 && toRim(m.rim, p) < 1) g2.keep(p.x, p.z, 1.15);
-  }
-  const worn2 = (a, b2, half = 0.5) => {
-    const l = far(a, b2);
-    if (l < 2) return;
-    const k = (r() - 0.5) * 0.3, c2 = mix2(a, b2, 0.5);
-    g2.paths.push({ points: [a, { x: c2.x + (b2.z - a.z) * k, z: c2.z - (b2.x - a.x) * k }, b2], half, laid: false });
-  };
-  if (m.green) {
-    const s = Math.min(1, m.hz / 9), level4 = (t3, f) => {
-      const c2 = at10(t3, f), hs = [0, 1, 2, 3, 4, 5].map((i) => g2.land.height(c2.x + sin(i * 1.05) * 4.2 * s, c2.z + cos(i * 1.05) * 3.6 * s));
-      return Math.max(...hs) - Math.min(...hs);
-    };
-    const [pt, pf] = (m.wedge ? [[0.8, 0.52], [0.76, 0.55], [0.84, 0.5]] : [[0.7, 0.56], [0.66, 0.5], [0.74, 0.5], [0.7, 0.44], [0.62, 0.6]]).reduce((a, b2) => level4(b2[0], b2[1]) < level4(a[0], a[1]) - 0.1 ? b2 : a), pond = level4(pt, pf) < 1.1 ? put3("pond", pt, pf, r() * 6, { s: 0.94 * s, any: true }) : null;
-    if (pond) g2.block({ ...pond, yaw, hx: 4.6 * s, hz: 3.6 * s });
-    const fire = has4("campfire") ? first("campfire", [[0.36, 0.46], [0.42, 0.5], [0.3, 0.6], [0.52, 0.5]], 0, { large: true }) : null;
-    if (fire) {
-      door("campfire", fire, 1.8, 0);
-      g2.keep(fire.x, fire.z, 1.7);
-      g2.patches.push({ ...fire, yaw, hx: 2.3, hz: 2.2, of: "mud" });
-    }
-    const wet4 = has4("cistern") ? "cistern" : "well", well = has4("well") || has4("cistern") || !fire ? anywhere(wet4, [[0.3, 0.5], [0.24, 0.55], [0.44, 0.4]]) : null;
-    if (well) {
-      door(wet4, well, 1.9, 0.5);
-      g2.patches.push({ ...well, yaw: yaw + 0.4, hx: 2.5, hz: 2.3, of: "yard" });
-      const c2 = from({ ...well, yaw }, 2.5, -0.6);
-      g2.put("trough", c2.x, c2.z, yaw + 1.3, { seed: seed(), gap: 0.1 });
-    }
-    for (const [k, t3, f] of [["statue", 0.46, 0.4], ["altar_stone", 0.46, 0.4], ["fountain", 0.46, 0.4], ["market_cross", 0.47, 0.34]]) if (has4(k)) {
-      const p = put3(k, t3, f, 0, { large: true, gap: 0.3 });
-      if (p) door(k, p, 2.4, 0);
-    }
-    {
-      const p = at10(0.46, 0.76);
-      if (g2.tree(p.x, p.z, "square", 0.97, 1.3)) for (const a of [0.2, 2.4, 4.4]) {
-        const b2 = from({ ...p, yaw: yaw + a }, 0, 1.75);
-        g2.put("bench", b2.x, b2.z, yaw + a, { gap: 0 });
-      }
-    }
-    const oven = o.stage >= 3 ? first("bread_oven", [[0.16, 0.72], [0.22, 0.8], [0.86, 0.74]], Math.PI * 0.12, { gap: 0.4 }) : null;
-    if (oven) {
-      const c2 = from({ ...oven, yaw }, 2.2, -0.4);
-      g2.put("log_pile", c2.x, c2.z, yaw + 1.4, { seed: seed(), gap: 0.05 });
-      g2.patches.push({ ...from({ ...oven, yaw }, 0, 1.4), yaw, hx: 2, hz: 1.6, of: "mud" });
-    }
-    if (has4("notice_board")) {
-      const p = anywhere("notice_board", [[0.52, 0.12], [0.42, 0.14], [0.6, 0.16]]);
-      if (p) door("notice_board", p, 1.6, 0);
-    }
-    if (o.stage >= 4) {
-      first("stocks", [[0.57, 0.24], [0.4, 0.2], [0.3, 0.2]], 0.3, { gap: 0.3 });
-      const c2 = { ...at10(0.9, 0.42), yaw: yaw + 0.25 }, q = 2.3;
-      if (g2.room(c2.x, c2.z, 2.4)) {
-        for (const [u, v, u1, v1] of [[-q, -q, q, -q], [q, -q, q, q], [-q, q, -q, -q], [q, q, 0.4, q]]) g2.run("wattle", from(c2, u, v), from(c2, u1, v1), seed() % 1e3);
-        g2.patches.push({ ...c2, hx: q, hz: q, of: "mud" });
-        const t3 = from(c2, 1.1, -1.4);
-        g2.put("trough", t3.x, t3.z, c2.yaw, { s: 0.7, gap: 0 });
-      }
-    }
-    const n3 = Math.max(STALLS[o.stage], wanted.filter((k) => k === "market").length);
-    for (let i = 0; i < n3; i++) {
-      const p = anywhere("market", [[0.4 + i * 0.13, 0.16], [0.25 + i * 0.13, 0.2]]);
-      if (p) door("market", p, 2.2, 0);
-    }
-    const inn2 = at10(0.12, 0.05), mid3 = well ?? fire ?? at10(0.4, 0.5);
-    worn2(at10(0.36, -0.1), mid3);
-    if (oven) worn2(mid3, from({ ...oven, yaw }, 0, 2));
-    worn2(inn2, at10(0.52, 1.02), 0.42);
-    worn2(at10(0.54, -0.05), mid3, 0.36);
-    return spots2;
-  }
-  const deep2 = (t3) => far(at10(t3, 0), at10(t3, 1));
-  const hall2 = o.stage >= 5 ? first("tolbooth", [[0.8, 0.52], [0.76, 0.54], [0.84, 0.5], [0.72, 0.55], [0.86, 0.62], [0.8, 0.68], [0.7, 0.66], [0.86, 0.4], [0.78, 0.4]], 0, { gap: 0.4, large: true }) : null;
-  if (hall2) {
-    door("tolbooth", hall2, 4, 0);
-    g2.block({ ...hall2, yaw, hx: 4.2, hz: 2.8 });
-  }
-  const free3 = (p) => (g2.edge(p) < -0.2 || within(m.rim, p.x, p.z)) && !(hall2 && far(p, hall2) < 3.4);
-  const seen2 = o.stage >= 6 && streets2.length > 0, axis = !seen2 ? [] : Array.from({ length: 65 }, (_, i) => [0.24 + i % 13 * 0.05, 0.28 + Math.floor(i / 13) * 0.12]).map((q) => {
-    const p = at10(q[0], q[1]);
-    return { q, v: straightAhead(streets2, p, 110, free3) + straightAhead(streets2, p) * 0.2 - Math.abs(q[0] - 0.55) * 8 };
-  }).sort((a, b2) => b2.v - a.v).map((c2) => c2.q);
-  const proud = seen2 && has4("fountain") ? "fountain" : has4("statue") ? "statue" : has4("altar_stone") ? "altar_stone" : has4("fountain") ? "fountain" : "market_cross", cross2 = first(proud, [...axis, [0.58, 0.5], [0.56, 0.52]], 0, { large: true, gap: 0.2 });
-  if (cross2) {
-    const wide2 = proud === "fountain" ? 3.3 : 2.7;
-    door(proud, cross2, wide2, 0);
-    g2.keep(cross2.x, cross2.z, wide2);
-  }
-  for (const k of ["statue", "altar_stone"]) if (seen2 && k !== proud && has4(k)) {
-    const c2 = first(k, axis, 0, { large: true, gap: 1.4 });
-    if (c2) {
-      door(k, c2, 2.7, 0);
-      g2.keep(c2.x, c2.z, 2.7);
-    }
-  }
-  if (proud !== "market_cross") {
-    const c2 = first("market_cross", [[0.36, 0.46], [0.4, 0.45]], 0, { gap: 0.2 });
-    if (c2) g2.keep(c2.x, c2.z, 2.6);
-  }
-  const water2 = has4("cistern") ? "cistern" : has4("well") ? "well" : has4("fountain") && proud !== "fountain" && !seen2 ? "fountain" : has4("campfire") ? "campfire" : null;
-  if (water2) {
-    const p = anywhere(water2, [[0.67, 0.8], [0.7, 0.2], [0.94, 0.78], [0.66, 0.2]]);
-    if (p) {
-      door(water2, p, 2, 0);
-      const c2 = from({ ...p, yaw }, -2.6, 0.2);
-      g2.put("trough", c2.x, c2.z, yaw + 1.5, { seed: seed(), gap: 0.1 });
-    }
-  }
-  const n2 = Math.max(STALLS[o.stage], wanted.filter((k) => k === "market").length);
-  let stood = 0;
-  const long2 = m.hx * 2;
-  for (const row4 of [0, 1, 2]) for (let t3 = 0.24; t3 < 0.98 && stood < n2; t3 += 4.7 / long2) {
-    const d = deep2(t3);
-    if (d < (row4 === 0 ? 6 : row4 === 1 ? 11 : 12)) continue;
-    const f = row4 === 0 ? 1 - 3.3 / d : row4 === 1 ? 1.4 / d : 0.5, turn3 = row4 === 1 ? Math.PI : 0, before2 = from({ ...at10(t3, f), yaw: yaw + turn3 }, 0, 2.9);
-    if (!g2.room(before2.x, before2.z, 0.65)) continue;
-    const p = put3("market", t3, f, turn3 + (r() - 0.5) * 0.16, { large: true, gap: 0.35 });
-    if (!p) continue;
-    stood++;
-    door("market", p, 2.9, turn3);
-    const c2 = from({ ...p, yaw: yaw + turn3 }, (r() < 0.5 ? 1 : -1) * 1.2, 1.75), e = from({ ...p, yaw: yaw + turn3 }, 2.6, -0.5);
-    if (r() < 0.8) g2.put("produce", c2.x, c2.z, yaw + turn3, { seed: seed(), gap: 0 });
-    g2.put(["crates", "barrels", "sack_heap"][stood % 3], e.x, e.z, r() * 6, { seed: seed(), gap: 0.05 });
-  }
-  if (stood === 0 && has4("market")) {
-    const p = anywhere("market", [[0.4, 0.5], [0.3, 0.5]]);
-    if (p) door("market", p, 2.2, 0);
-  }
-  if (has4("notice_board")) {
-    const p = anywhere("notice_board", [[0.68, 0.16], [0.62, 0.14], [0.5, 0.14], [0.9, 0.12]]);
-    if (p) door("notice_board", p, 1.7, 0);
-  }
-  if (o.stage >= 5) first("stocks", [[0.69, 0.4], [0.7, 0.62], [0.5, 0.75]], 0.2, { gap: 0.3 });
-  if (has4("banner")) for (const t3 of [0.71, 0.89]) put3("banner", t3, 0.2, 0, { large: true });
-  if (has4("gibbet")) first("gibbet", [[0.3, 0.7], [0.92, 0.8]], 0, { large: true, gap: 0.5 });
-  {
-    const p = at10(0.955, 0.52);
-    g2.tree(p.x, p.z, "square", 0.6, 1);
-  }
-  first("cart", [[0.46, 0.7], [0.5, 0.25], [0.62, 0.3]], 1.1, { gap: 0.3 });
-  first("hand_cart", [[0.3, 0.3], [0.44, 0.3]], 2, { gap: 0.3 });
-  for (const [t3, f] of [[0.52, 0.86], [0.74, 0.88], [0.9, 0.84]]) put3(r() < 0.5 ? "barrels" : "crates", t3, f, r() * 6, { gap: 0.3 });
-  if (o.stage >= 5) {
-    put3("lamp_post", 0.71, 0.2, 0, { large: true, gap: 0.1 });
-    put3("lamp_post", 0.3, 0.18, 0, { large: true, gap: 0.1 });
-  }
-  return spots2;
-}
-function setCamp(g2, o, r) {
-  const mid3 = { x: o.x, z: o.z, yaw: o.yaw }, at10 = (a, d) => ({ x: o.x + sin(a) * d, z: o.z + cos(a) * d }), seed = () => Math.floor(r() * 1e8), tents2 = o.stage === 1 ? 2 : 6, wind = r() * 6.28;
-  let from0 = mid3;
-  for (let i = 0; i < 40; i++) {
-    const p = at10(i * 2.4, 3 + i * 0.35);
-    if (g2.edge(p) > 5.5) {
-      from0 = { ...p, yaw: o.yaw };
-      break;
-    }
-  }
-  const on2 = (a, d) => ({ x: from0.x + sin(a) * d, z: from0.z + cos(a) * d });
-  g2.put("campfire", from0.x, from0.z, 0, { large: true, any: true });
-  g2.door("campfire", { ...on2(wind, 1.8), yaw: wind + Math.PI });
-  g2.keep(from0.x, from0.z, 1.6);
-  g2.patches.push({ x: from0.x, z: from0.z, yaw: wind, hx: o.stage === 1 ? 2.4 : 3.8, hz: o.stage === 1 ? 2.2 : 3.6, of: "yard" });
-  for (let i = 0, k = 0; k < tents2 && i < 30; i++) {
-    const a = wind + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (o.stage === 1 ? 0.8 : 0.62) + (r() - 0.5) * 0.2, p = on2(a, (o.stage === 1 ? 4.6 : 6.4) + r() * 1.6);
-    if (g2.put("tent", p.x, p.z, a + Math.PI + (r() - 0.5) * 0.4, { large: true, seed: seed(), gap: 0.5 })) {
-      g2.door("tent", { ...on2(a, 3.4), yaw: a + Math.PI });
-      k++;
-    }
-  }
-  const lay2 = (k, a, d, turn3 = 0) => {
-    const p = on2(wind + a, d);
-    g2.put(k, p.x, p.z, wind + a + turn3, { seed: seed(), gap: 0.2 });
-  };
-  lay2("log_pile", 2.7, 3.2, 1.2);
-  lay2("bench", 0.5, 2.3, Math.PI);
-  lay2("bench", -0.7, 2.4, Math.PI);
-  lay2("chop_block", 2.2, 3.4);
-  if (o.stage > 1) {
-    lay2("cart", 3.1, 6.6, 0.5);
-    lay2("barrels", 2.4, 5.4);
-    lay2("crates", 2.1, 6.2);
-    lay2("wash_line", -2.5, 8.2, 0.3);
-    lay2("horse_line", 3.7, 9.2);
-    lay2("sack_heap", 2.7, 5);
-    const b2 = on2(wind + 3.4, 4.6);
-    if (g2.put("notice_board", b2.x, b2.z, wind + 3.4 + Math.PI, { large: true, gap: 0.2 })) g2.door("notice_board", { ...on2(wind + 3.4, 2.9), yaw: wind + 3.4 });
-  }
-  return { stone: { ...on2(wind + 4.2, 5), yaw: wind + 4.2 + Math.PI }, wake: { ...on2(wind + 1.2, 2.6), yaw: wind }, chest: { ...on2(wind + 3, 4), yaw: wind } };
-}
-
 // packages/shared/src/town/growing.ts
-var ROOM2 = { fountain: [2.9, 2.9], hall: [4.3, 3.1], statue: [1.9, 1.9], stone: [1.6, 1.6], well: [1.8, 1.8], board: [1.4, 1.1], stocks: [1.3, 0.9], tree: [1.5, 1.5], wake: [1.1, 1.1], chest: [0.9, 0.9], stall: [2, 1.6] };
+var ROOM3 = { fountain: [2.9, 2.9], hall: [4.3, 3.1], statue: [1.9, 1.9], stone: [1.6, 1.6], well: [1.8, 1.8], board: [1.4, 1.1], stocks: [1.3, 0.9], tree: [1.5, 1.5], wake: [1.1, 1.1], chest: [0.9, 0.9], stall: [2, 1.6] };
 function placesOf(o, m, g2, streets2) {
   const yaw = m ? m.yaw : o.yaw, at10 = m ? over(m) : (t3, f) => ({ x: o.x + sin(t3 * 6.283 + 1) * (4 + f * 16), z: o.z + cos(t3 * 6.283 + 1) * (4 + f * 16) }), wide2 = m ? m.hx * 2 : 40;
   const sweep = Array.from({ length: 95 }, (_, i) => [0.07 + i % 19 * 0.048, 0.14 + Math.floor(i / 19) * 0.18]);
   const put3 = (what, spots2, turn3 = 0, any8 = true) => {
-    const [hx, hz] = ROOM2[what];
+    const [hx, hz] = ROOM3[what];
     for (const gap of [0.25, 0]) for (const [t3, f] of any8 ? [...spots2, ...sweep] : spots2) {
       const p = at10(t3, f), box5 = { ...p, yaw: yaw + turn3, hx, hz };
       if (m && !deepIn(m.rim, p, Math.min(hx, hz) * 0.6)) continue;
@@ -17519,7 +17724,7 @@ function setPlaces(g2, q, m, o, here7, r) {
     g2.put(k, p.x, p.z, yaw + turn3, { seed: seed(), gap });
   };
   const room3 = (p, what) => {
-    const [hx, hz] = ROOM2[what];
+    const [hx, hz] = ROOM3[what];
     g2.keep(p.x, p.z, Math.max(hx, hz) * 0.9);
   };
   g2.keep(q.stone.x, q.stone.z, 1.9);
@@ -17577,9 +17782,10 @@ function setPlaces(g2, q, m, o, here7, r) {
   if (stage2 >= 4) put3("stocks", q.stocks);
   if (stage2 >= 5) {
     if (q.hall) {
-      put3("tolbooth", q.hall);
+      put3(HALL[stage2] ?? "tolbooth", q.hall);
       step6("tolbooth", q.hall, 4);
     }
+    if (stage2 >= 7 && m) colours(g2, m, seed());
     for (const p of [from(q.board, -2.4, 0.2), from(q.stone, 2.6, -0.6)]) g2.put("lamp_post", p.x, p.z, yaw, { large: true, gap: 0.1, seed: seed() });
   } else if (q.hall) {
     const h = q.hall, hs = [0, 1, 2, 3, 4, 5].map((i) => g2.land.height(h.x + sin(i * 1.05) * 3.8, h.z + cos(i * 1.05) * 3.2));
@@ -17697,9 +17903,15 @@ function* laid(asked2, land3) {
 function* townSteps(asked2, given, look4, plan2) {
   const theirs = asked2.beside, land3 = theirs?.length ? { ...given, taken: (x, z2) => theirs.some((s) => hypot(s.x - x, s.z - z2) < hypot(asked2.x - x, asked2.z - z2) * s.share) || !!given.taken?.(x, z2) } : given;
   const luck4 = (what) => mulberry32(hashString(`${asked2.id}:${what}`)), base12 = plan2 ?? (yield* laid(asked2, land3)), o = { ...asked2, x: base12.x, z: base12.z }, { net, market: place7 } = base12.ways, wanted = askedFor(o).filter((q) => q.from <= o.stage).map((q) => q.kind);
-  const market = place7 && base12.places ? { ...place7, green: o.stage <= 4 } : place7, missing = [...base12.missing], all6 = base12.places ? base12.plots.map((p) => {
-    const s = p.lot === void 0 ? void 0 : o.stands?.[p.lot];
-    return { ...p, ...p.lot === void 0 ? {} : { state: s ? s.state : "free" }, kind: s?.kind ?? p.kind };
+  const market = place7 && base12.places ? { ...place7, green: o.stage <= 4 } : place7, missing = [...base12.missing], signs = signsOf(base12.places ? base12.plots : [], place7 ?? o, o.stage, (p, w, d) => {
+    const hs = [-0.5, 0, 0.5].flatMap((u) => [0.02, 0.35, 0.7, 1].map((v) => {
+      const c2 = from(p, u * w, -v * d);
+      return land3.wet(c2.x, c2.z) ? NaN : land3.height(c2.x, c2.z);
+    }));
+    return Math.max(...hs) - Math.min(...hs) < 5;
+  }), all6 = base12.places ? base12.plots.map((p) => {
+    const s = p.lot === void 0 ? signs.get(p.id) : o.stands?.[p.lot];
+    return { ...p, ...p.lot === void 0 ? s?.state ? { state: s.state } : {} : { state: s ? s.state : "free" }, kind: s?.kind ?? p.kind };
   }) : base12.plots;
   yield;
   const g2 = new Ground(land3, (p) => net.edge(p)), here7 = net.streets.filter((s) => s.from <= Math.max(3, o.stage));
@@ -17739,7 +17951,9 @@ function* townSteps(asked2, given, look4, plan2) {
   if (o.wall && plots.length > 0) {
     const wall = yield* encloseSteps(o.wall, mid3, boxes, here7.map((s) => ({ points: s.line.points, half: s.half + s.more, inner: s.kind !== "main" })), open6, luck4("wall"));
     yield;
-    for (const w of wall.pieces) {
+    const roads3 = here7.filter((s) => s.kind === "main").map((s) => s.line);
+    for (const q of wall.pieces) {
+      const w = base12.places ? { ...q, kind: gateAt(q.kind, q, roads3, o.stage) } : q;
       g2.structures.push(w);
       g2.block({ x: w.x, z: w.z, yaw: w.yaw, ...halvesOf(w.kind, w.s) });
     }
@@ -17888,7 +18102,7 @@ function lastHouse(plots, s, end2, o) {
   const mid3 = s.line.near(o).s, ats = plots.map((p) => s.line.near(p)).filter((n2) => n2.d < 9).map((n2) => n2.s);
   return end2 ? Math.min(s.line.length - 1, Math.max(mid3 + 12, ...ats) + 9) : Math.max(1, Math.min(mid3 - 12, ...ats) - 9);
 }
-var HOUSE_DOOR = /* @__PURE__ */ new Set(["cottage", "townhouse", "fine_house", "longhouse", "gable_house", "high_house", ...ELSEWHERE]);
+var HOUSE_DOOR = /* @__PURE__ */ new Set(["cottage", "townhouse", "fine_house", "longhouse", "gable_house", "high_house", "merchant_house", ...ELSEWHERE]);
 function named(g2, wanted, missing) {
   for (const kind3 of [...HOMES2, ...ELSEWHERE]) {
     const want = wanted.filter((k) => k === kind3).length;
@@ -18782,6 +18996,7 @@ function rawHeight2(x, z2) {
     if (ledges > 0.01) h = mix3(h, stepped(h + 1.5 * sin(x * 0.09 + 1.2) + 1.1 * sin(z2 * 0.12 + x * 0.05), 5.5) - 0.4, ledges);
   }
   if (l < 1.08) h = mix3(WATER_Y - 3.2, WATER_Y + 0.55, smooth5(0.42, 1.08, l));
+  if (l < 0.76) h -= deepOf(x, z2) * smooth5(0.76, 0.3, l) * smooth5(5, 16, hypot(x - 224, z2 - 20));
   const level4 = valeRoadLevel(x, z2);
   const bank = 15 - 9.5 * (1 - smooth5(0.93, 1.04, l));
   if (level4 !== null && way2 < bank) h = mix3(level4, h, smooth5(1.2, bank, way2)) - 0.18 * (1 - smooth5(-1, 2.5, way2)) * smooth5(-6, 0, townDistance(x, z2));
@@ -18828,6 +19043,10 @@ function rawHeight2(x, z2) {
   return h;
 }
 var PIT_Y = 7;
+function deepOf(x, z2) {
+  const old = LAKE.x - 6 + 11 * sin(z2 * 0.062 + 0.7) + 4 * sin(z2 * 0.15), d = Math.abs(x - old);
+  return 4.6 + 1.7 * sin(x * 0.13 + 1.3) * cos(z2 * 0.1 - 0.4) + 0.8 * sin((x + z2) * 0.21) + 3.6 * (1 - smooth5(2, 10.5, d));
+}
 var VALE_FIELD = createHeightfield(VALE_BOUNDS, VALE_CELL, rawHeight2);
 var valeLand = VALE_FIELD.height;
 var AFLOAT = { dock: 0.35, boardwalk: 0.35, stilt_house: -0.55, stilt_hut: -0.55, rowboat: -0.3, boat: -0.3, candle_boats: 0.1 };
@@ -18850,6 +19069,20 @@ function valeHeight(x, z2) {
   }
   return land3;
 }
+var LAKE_FAR = 1.3;
+var pool = { kind: "lake", level: WATER_Y, depth: 0, flowX: 0, flowZ: 0 };
+function lakeWater(x, z2) {
+  if (Math.abs(x - LAKE.x) > 78 || Math.abs(z2 - LAKE.z) > 86 || lakeAt(x, z2) > LAKE_FAR) return null;
+  const bed = valeLand(x, z2);
+  if (bed >= WATER_Y) return null;
+  pool.depth = WATER_Y - bed;
+  return pool;
+}
+var valeWater = (x, z2) => {
+  const w = lakeWater(x, z2);
+  return w && valeHeight(x, z2) >= WATER_Y ? null : w;
+};
+var VALE_UNDER = { height: (x, z2) => valeLand(x, z2) + stonesUp(x, z2), water: lakeWater };
 var VALE_CLIMB = 1.1;
 function valeSlope(x, z2, e = 1.6) {
   return hypot(valeHeight(x + e, z2) - valeHeight(x - e, z2), valeHeight(x, z2 + e) - valeHeight(x, z2 - e)) / (2 * e);
@@ -18957,14 +19190,14 @@ var EAVES2 = 1.9;
 var BUSH = 1.66;
 var TOLD = 0.2;
 var TOUCH2 = 0.05;
-var BOARDS = /table|market|well$|fountain|bench|cart|crates|barrels|boat|campfire|step|tent|cover|dock/;
+var BOARDS2 = /table|market|well$|fountain|bench|cart|crates|barrels|boat|campfire|step|tent|cover|dock/;
 function lookRound(here7, mine2, trees) {
   const near22 = new Grid(12), kept5 = [], file2 = (s) => near22.round(s, s, Math.max(...spanOf(s.kind).map(Math.abs)) * 1.5 + 1), foot2 = (s) => boxOf2(s);
   for (const s of here7) file2(s);
   const fits5 = (s) => {
     const about5 = near22.at(s.x, s.z).filter((o) => o !== s);
     if (s.kind === "garden_bush") {
-      const d = about5.reduce((m, o) => highOf(o) > EAVES2 || BOARDS.test(o.kind) ? Math.min(m, toRim(foot2(o), s)) : m, 99), most3 = Math.min((d + TOLD) / BUSH, (valeRoadDistance(s.x, s.z) - VERGE - 0.05) / BUSH);
+      const d = about5.reduce((m, o) => highOf(o) > EAVES2 || BOARDS2.test(o.kind) ? Math.min(m, toRim(foot2(o), s)) : m, 99), most3 = Math.min((d + TOLD) / BUSH, (valeRoadDistance(s.x, s.z) - VERGE - 0.05) / BUSH);
       return most3 < 0.36 ? null : most3 < s.s ? { ...s, s: most3 } : s;
     }
     const box5 = drawnBox(s), tall = highOf(s) > EAVES2;
@@ -19449,25 +19682,6 @@ function* scatterSteps() {
   const open6 = openViews(clear5, VALE_PLANTED.length);
   scattered2 ??= [...open6, ...valeVillages().flatMap((v) => v.town.trees)];
 }
-function deepWater() {
-  const out6 = [], away2 = (x, z2) => valeDecks().reduce((m, d) => Math.min(m, d.away(x, z2)), 99);
-  const sink = (x, z2, sizes, room3) => {
-    for (const r of sizes) {
-      if (r + 0.3 > room3 || ![0, 1, 2, 3, 4, 5, 6, 7].every((k) => lakeAt(x + sin(k * 0.785) * r, z2 + cos(k * 0.785) * r) < DEEP)) continue;
-      out6.push({ k: "circle", x, z: z2, r, h: 0.2, tag: "deepwater" });
-      return;
-    }
-  };
-  for (let x = LAKE.x - LAKE.rx - 8; x <= LAKE.x + LAKE.rx + 8; x += 6) for (let z2 = LAKE.z - LAKE.rz - 8; z2 <= LAKE.z + LAKE.rz + 8; z2 += 6) {
-    const room3 = away2(x, z2);
-    sink(x, z2, [7, 5, 3.4], room3);
-    if (room3 < 12) for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) {
-      const px = x - 2.4 + i * 1.2, pz = z2 - 2.4 + k * 1.2;
-      sink(px, pz, [1.6, 1, 0.6], away2(px, pz));
-    }
-  }
-  return out6;
-}
 var standing = null;
 var valeStanding = () => {
   if (standing) return standing;
@@ -19487,8 +19701,7 @@ var valeColliders = () => colliders ??= [
   ...VALE_STRUCTURES.flatMap((s) => {
     const r = roomOf(s);
     return r ? roomColliders(s, r) : [];
-  }),
-  ...deepWater()
+  })
 ];
 var VALE_ROAD_ENDS = VALE_ROADS.map((r) => r.points.at(-1));
 var rooms = null;
@@ -25488,10 +25701,10 @@ var SPOILS = {
   mammoth: { coins: "none", goods: [["mammoth_wool", 0.9]] },
   ash: { coins: "none", goods: [["warm_scale", 0.55]] }
 };
-var BODY = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
+var BODY2 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
 var VENDORS = {
   slake: { title: "Slake, Quenched Steel", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 24, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 27, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 26, rarity: "uncommon" }, { slots: ["weapon"], ilvl: 29, rarity: "uncommon" }] },
-  tilt: { title: "Joss Tilt, Coats and Leather", goods: [], racks: [{ slots: BODY, ilvl: 24, rarity: "common" }, { slots: BODY, ilvl: 27, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 28, rarity: "uncommon" }] },
+  tilt: { title: "Joss Tilt, Coats and Leather", goods: [], racks: [{ slots: BODY2, ilvl: 24, rarity: "common" }, { slots: BODY2, ilvl: 27, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 28, rarity: "uncommon" }] },
   wisp: { title: "Wisp's, Nothing That Sparks", goods: ["bread", "potion", "swift", "bark", "might"], racks: [{ slots: ["back", "neck"], ilvl: 25, rarity: "common" }] },
   cold_plate: { title: "The Cold Plate", goods: ["bread", "cold_pie", "sour_curd"] },
   brona: { title: "Second of Two, Iron", goods: ["potion", "might"], racks: [{ slots: ["weapon", "offhand"], ilvl: 26, rarity: "uncommon" }, { slots: ["hands", "feet", "waist"], ilvl: 26, rarity: "uncommon" }] },
@@ -27528,13 +27741,13 @@ var SPOILS2 = {
   sluiceman: { coins: "more", goods: [["gate_badge", 0.45], ["dice", 0.12], ["potion", 0.06]] },
   stoker: { coins: "some", goods: [["stoker_bead", 0.6]] }
 };
-var BODY2 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
+var BODY3 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
 var VENDORS2 = {
   spurr: { title: "Spurr, Hoes and Otherwise", goods: ["potion", "bark"], racks: [{ slots: ["weapon", "offhand"], ilvl: 40, rarity: "common" }, { slots: ["chest", "legs", "feet"], ilvl: 40, rarity: "common" }, { slots: ["weapon"], ilvl: 41, rarity: "uncommon" }] },
   upturned_bowl: { title: "The Upturned Bowl", goods: ["black_crust", "acre_squash", "potion"] },
   second_storey: { title: "The Second Storey", goods: ["bread", "black_crust", "acre_squash"] },
   holm: { title: "Holm's Forge", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 43, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 43, rarity: "uncommon" }, { slots: ["weapon"], ilvl: 45, rarity: "uncommon" }] },
-  maddern: { title: "Maddern, Fireproofed", goods: [], racks: [{ slots: BODY2, ilvl: 43, rarity: "common" }, { slots: ["chest", "legs", "head", "shoulders"], ilvl: 43, rarity: "uncommon" }, { slots: ["hands", "feet", "waist", "wrists"], ilvl: 45, rarity: "uncommon" }] },
+  maddern: { title: "Maddern, Fireproofed", goods: [], racks: [{ slots: BODY3, ilvl: 43, rarity: "common" }, { slots: ["chest", "legs", "head", "shoulders"], ilvl: 43, rarity: "uncommon" }, { slots: ["hands", "feet", "waist", "wrists"], ilvl: 45, rarity: "uncommon" }] },
   pound: { title: "Pound, Sundries by Weight", goods: ["bread", "potion", "swift", "bark", "might"], racks: [{ slots: ["back", "neck"], ilvl: 42, rarity: "uncommon" }] },
   beads: { title: "Amity Bede, Beads", goods: [], racks: [{ slots: ["ring", "trinket", "neck"], ilvl: 43, rarity: "uncommon" }, { slots: ["ring", "trinket"], ilvl: 45, rarity: "rare" }] },
   last_bed: { title: "The Last Cheap Bed", goods: ["trout", "black_crust", "acre_squash", "potion"] },
@@ -29421,11 +29634,11 @@ var SPOILS3 = {
   ninth: { coins: "more", goods: [["button_ninth", 0.5], ["victory_pie", 0.05], ["potion", 0.06]] },
   cat: { coins: "none", goods: [["dusk_pelt", 0.5]] }
 };
-var BODY3 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
+var BODY4 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
 var VENDORS3 = {
   // ── The capital has everything, and has it in three sizes ──
   tamm: { title: "Tamm, Blades to the Army", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 18, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 21, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 23, rarity: "uncommon" }, { slots: ["weapon"], ilvl: 24, rarity: "uncommon" }] },
-  kole: { title: "Kole and Kole, Outfitters", goods: [], racks: [{ slots: BODY3, ilvl: 18, rarity: "common" }, { slots: BODY3, ilvl: 21, rarity: "common" }, { slots: ["chest", "legs", "head", "shoulders"], ilvl: 23, rarity: "uncommon" }] },
+  kole: { title: "Kole and Kole, Outfitters", goods: [], racks: [{ slots: BODY4, ilvl: 18, rarity: "common" }, { slots: BODY4, ilvl: 21, rarity: "common" }, { slots: ["chest", "legs", "head", "shoulders"], ilvl: 23, rarity: "uncommon" }] },
   groat: { title: "Groat, Assayer and Jeweller", goods: [], racks: [{ slots: ["ring", "neck", "trinket"], ilvl: 20, rarity: "uncommon" }, { slots: ["ring", "neck"], ilvl: 23, rarity: "uncommon" }, { slots: ["ring", "trinket"], ilvl: 24, rarity: "rare" }] },
   plum: { title: "Plum's Dispensary", goods: ["potion", "swift", "bark", "might"] },
   victory: { title: "The Victory", goods: ["bread", "stew", "victory_pie"] },
@@ -29435,7 +29648,7 @@ var VENDORS3 = {
   catchpole: { title: "Catchpole's Remedies", goods: ["potion", "swift", "bark", "might"] },
   dry_corner: { title: "The Dry Corner", goods: ["bread", "gutter_perch", "stew"] },
   // ── Fairlode, Long Quern, Aldercote ──
-  bale: { title: "Bale's Stores", goods: ["bread", "potion", "swift", "bark"], racks: [{ slots: ["weapon", "offhand"], ilvl: 18, rarity: "common" }, { slots: BODY3, ilvl: 18, rarity: "common" }] },
+  bale: { title: "Bale's Stores", goods: ["bread", "potion", "swift", "bark"], racks: [{ slots: ["weapon", "offhand"], ilvl: 18, rarity: "common" }, { slots: BODY4, ilvl: 18, rarity: "common" }] },
   coach_inn: { title: "The Coach and Four Thousand", goods: ["bread", "stew", "victory_pie"] },
   quern_smithy: { title: "Oakes, Iron", goods: ["potion", "might"], racks: [{ slots: ["weapon", "offhand"], ilvl: 19, rarity: "uncommon" }, { slots: ["chest", "hands", "waist"], ilvl: 20, rarity: "uncommon" }] },
   quern_inn: { title: "The Turning Stone", goods: ["bread", "stew", "victory_pie"] },
@@ -31082,15 +31295,15 @@ var SPOILS4 = {
   company: { coins: "more", goods: [["company_pencil", 0.4], ["resin_drop", 0.2], ["acorn_cake", 0.08], ["potion", 0.05]] },
   dusk: { coins: "some", goods: [["dark_scrap", 0.5]] }
 };
-var BODY4 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
+var BODY5 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
 var VENDORS4 = {
   dry_shirt: { title: "The Dry Shirt", goods: ["bread", "stew", "acorn_cake", "oak_steak"] },
-  peelers_rack: { title: "Iven, Knives and Hides", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 14, rarity: "common" }, { slots: BODY4, ilvl: 14, rarity: "common" }, { slots: ["weapon", "hands", "feet"], ilvl: 16, rarity: "uncommon" }] },
+  peelers_rack: { title: "Iven, Knives and Hides", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 14, rarity: "common" }, { slots: BODY5, ilvl: 14, rarity: "common" }, { slots: ["weapon", "hands", "feet"], ilvl: 16, rarity: "uncommon" }] },
   simples: { title: "Agnes, Simples", goods: ["potion", "swift", "bark", "might"], racks: [{ slots: ["neck", "trinket"], ilvl: 15, rarity: "uncommon" }] },
   colliers: { title: "Out of the Hut", goods: ["acorn_cake", "potion", "bark"], racks: [{ slots: ["back", "hands"], ilvl: 15, rarity: "uncommon" }] },
   low_door: { title: "The Low Door", goods: ["bread", "stew", "acorn_cake", "oak_steak"] },
   cold_iron: { title: "Tove, Cold Iron", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 15, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 18, rarity: "common" }, { slots: ["weapon"], ilvl: 17, rarity: "uncommon" }, { slots: ["weapon", "offhand"], ilvl: 20, rarity: "uncommon" }] },
-  shed_coats: { title: "Garn, Shed Coats", goods: [], racks: [{ slots: BODY4, ilvl: 16, rarity: "common" }, { slots: BODY4, ilvl: 19, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 18, rarity: "uncommon" }, { slots: ["shoulders", "waist", "wrists"], ilvl: 20, rarity: "uncommon" }] },
+  shed_coats: { title: "Garn, Shed Coats", goods: [], racks: [{ slots: BODY5, ilvl: 16, rarity: "common" }, { slots: BODY5, ilvl: 19, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 18, rarity: "uncommon" }, { slots: ["shoulders", "waist", "wrists"], ilvl: 20, rarity: "uncommon" }] },
   by_cart: { title: "Pask, By Cart", goods: ["bread", "potion", "swift", "bark", "might"], racks: [{ slots: ["ring", "trinket", "neck", "back"], ilvl: 17, rarity: "uncommon" }] },
   odgers: { title: "Tull, Cooper", goods: ["potion", "bark", "might"], racks: [{ slots: ["offhand", "waist"], ilvl: 17, rarity: "uncommon" }, { slots: ["legs", "feet"], ilvl: 18, rarity: "uncommon" }] },
   low_tide: { title: "The Open Window", goods: ["bread", "trout", "acorn_cake", "oak_steak", "potion"] },
@@ -32963,13 +33176,13 @@ var SPOILS5 = {
   weevil: { coins: "none", goods: [["weevil_wing", 0.5]] },
   parish: { coins: "some", goods: [["hymn_page", 0.5], ["bone", 0.3]] }
 };
-var BODY5 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
+var BODY6 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
 var VENDORS5 = {
   saws: { title: "Nill, Saws and Edges", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 30, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 33, rarity: "common" }, { slots: ["weapon"], ilvl: 33, rarity: "uncommon" }, { slots: ["weapon"], ilvl: 35, rarity: "uncommon" }] },
-  furs: { title: "Marrow, Furs and Mail", goods: [], racks: [{ slots: BODY5, ilvl: 30, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 32, rarity: "uncommon" }, { slots: ["hands", "feet", "waist"], ilvl: 34, rarity: "uncommon" }] },
+  furs: { title: "Marrow, Furs and Mail", goods: [], racks: [{ slots: BODY6, ilvl: 30, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 32, rarity: "uncommon" }, { slots: ["hands", "feet", "waist"], ilvl: 34, rarity: "uncommon" }] },
   quilts: { title: "Crumm, Blankets and Oil", goods: ["bread", "potion", "swift", "bark", "might", "frozen_stew"], racks: [{ slots: ["back", "neck"], ilvl: 31, rarity: "uncommon" }] },
   guests_chair: { title: "The Guest's Chair", goods: ["bread", "frozen_stew", "pike_pie"] },
-  carriers: { title: "The Carriers' Shelf", goods: ["potion", "swift", "bark", "might", "frozen_stew"], racks: [{ slots: ["shoulders", "back", "waist"], ilvl: 33, rarity: "uncommon" }, { slots: BODY5, ilvl: 33, rarity: "common" }] },
+  carriers: { title: "The Carriers' Shelf", goods: ["potion", "swift", "bark", "might", "frozen_stew"], racks: [{ slots: ["shoulders", "back", "waist"], ilvl: 33, rarity: "uncommon" }, { slots: BODY6, ilvl: 33, rarity: "common" }] },
   oil_and_line: { title: "Oil and Line", goods: ["pike_pie", "potion", "bark"], racks: [{ slots: ["hands", "feet"], ilvl: 34, rarity: "uncommon" }, { slots: ["offhand"], ilvl: 34, rarity: "uncommon" }] },
   stove: { title: "Two's Stove", goods: ["pike_pie", "frozen_stew", "potion", "swift"], racks: [{ slots: ["head", "chest", "legs"], ilvl: 35, rarity: "uncommon" }] },
   felt: { title: "Felt, Horn and Knots", goods: ["potion", "might"], racks: [{ slots: ["ring", "trinket", "neck"], ilvl: 33, rarity: "uncommon" }, { slots: ["ring", "trinket"], ilvl: 36, rarity: "rare" }] }
@@ -34486,17 +34699,17 @@ var SPOILS6 = {
   unlit: { coins: "more", goods: [["tin_key", 0.35], ["potion", 0.05]] },
   chandlery: { coins: "more", goods: [["good_wax", 0.45], ["grey_bun", 0.06], ["potion", 0.05]] }
 };
-var BODY6 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
+var BODY7 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
 var VENDORS6 = {
   full_hour: { title: "The Full Hour", goods: ["bread", "stew", "white_perch", "grey_bun"] },
   buns: { title: "Tarn, Buns and Sundries", goods: ["grey_bun", "potion", "swift", "bark", "might"], racks: [{ slots: ["neck", "ring"], ilvl: 36, rarity: "uncommon" }] },
-  stubbs: { title: "Stubbs, Orange While You Wait", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 35, rarity: "common" }, { slots: BODY6, ilvl: 35, rarity: "common" }, { slots: ["weapon", "chest", "legs"], ilvl: 37, rarity: "uncommon" }] },
+  stubbs: { title: "Stubbs, Orange While You Wait", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 35, rarity: "common" }, { slots: BODY7, ilvl: 35, rarity: "common" }, { slots: ["weapon", "chest", "legs"], ilvl: 37, rarity: "uncommon" }] },
   lorimers: { title: "Off the Cart", goods: ["white_perch", "potion", "swift"], racks: [{ slots: ["back", "hands"], ilvl: 36, rarity: "uncommon" }] },
   bakehouse: { title: "Fifty-Two, Bread", goods: ["bread", "stew", "grey_bun"] },
   chandlery: { title: "The Chandlery", goods: ["potion", "swift", "bark", "might"], racks: [{ slots: ["offhand", "trinket"], ilvl: 38, rarity: "uncommon" }] },
   the_snug: { title: "The Snug", goods: ["bread", "stew", "white_perch", "grey_bun"] },
   number_sixteen: { title: "Keep, Blacked Blades", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 37, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 40, rarity: "common" }, { slots: ["weapon"], ilvl: 39, rarity: "uncommon" }, { slots: ["weapon", "offhand"], ilvl: 41, rarity: "uncommon" }] },
-  number_twenty: { title: "Tallis, Bells Extra", goods: [], racks: [{ slots: BODY6, ilvl: 37, rarity: "common" }, { slots: BODY6, ilvl: 40, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 39, rarity: "uncommon" }, { slots: ["shoulders", "waist", "wrists"], ilvl: 41, rarity: "uncommon" }] },
+  number_twenty: { title: "Tallis, Bells Extra", goods: [], racks: [{ slots: BODY7, ilvl: 37, rarity: "common" }, { slots: BODY7, ilvl: 40, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 39, rarity: "uncommon" }, { slots: ["shoulders", "waist", "wrists"], ilvl: 41, rarity: "uncommon" }] },
   ropewalk: { title: "The Ropewalk", goods: ["potion", "swift", "bark"], racks: [{ slots: ["waist", "wrists", "back"], ilvl: 39, rarity: "uncommon" }] },
   warm_end: { title: "The Warm End", goods: ["bread", "stew", "white_perch", "grey_bun"] },
   by_ear: { title: "Thrum, by Ear", goods: ["might"], racks: [{ slots: ["weapon", "offhand"], ilvl: 39, rarity: "common" }, { slots: ["feet", "hands", "head"], ilvl: 39, rarity: "uncommon" }] },
@@ -35269,7 +35482,7 @@ And seven! You send one, in a dead fish, that's the custom. I'll need to sit dow
 };
 
 // packages/shared/src/realm/regions/highmarch/tales/hall.ts
-var HALL = {
+var HALL2 = {
   whole_song: {
     level: 20,
     name: "Sit! Are You Sitting?",
@@ -36086,11 +36299,11 @@ var SPOILS7 = {
   ogre: { coins: "some", goods: [["ogre_chisel", 0.6]] },
   giant: { coins: "more", goods: [["giant_shoelace", 0.7]] }
 };
-var BODY7 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
+var BODY8 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
 var VENDORS7 = {
   last_word: { title: "The Last Word", goods: ["bread", "stew", "hard_cheese", "hall_beef"] },
   brask_steel: { title: "Brask, Blunt and Sharp", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 20, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 23, rarity: "common" }, { slots: ["weapon"], ilvl: 22, rarity: "uncommon" }, { slots: ["weapon", "offhand"], ilvl: 25, rarity: "uncommon" }] },
-  urs_hides: { title: "Urs, Coats That Turned Spears", goods: [], racks: [{ slots: BODY7, ilvl: 20, rarity: "common" }, { slots: BODY7, ilvl: 23, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 22, rarity: "uncommon" }, { slots: ["shoulders", "waist", "wrists"], ilvl: 25, rarity: "uncommon" }] },
+  urs_hides: { title: "Urs, Coats That Turned Spears", goods: [], racks: [{ slots: BODY8, ilvl: 20, rarity: "common" }, { slots: BODY8, ilvl: 23, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 22, rarity: "uncommon" }, { slots: ["shoulders", "waist", "wrists"], ilvl: 25, rarity: "uncommon" }] },
   everything: { title: "Jutta, Everything Else", goods: ["bread", "potion", "swift", "bark", "might"], racks: [{ slots: ["ring", "neck", "back"], ilvl: 21, rarity: "uncommon" }] },
   pole_side: { title: "By the Pole", goods: ["hard_cheese", "potion", "swift"], racks: [{ slots: ["head", "back"], ilvl: 22, rarity: "uncommon" }] },
   the_prop: { title: "The Prop", goods: ["bread", "stew", "hard_cheese", "hall_beef"] },
@@ -36119,7 +36332,7 @@ var HIGHMARCH = region3({
   goods: GOODS7,
   spoils: SPOILS7,
   vendors: VENDORS7,
-  tales: { ...HALL, ...FEUD, ...VERSES, ...SKARN, ...CAIRNS, ...EXACT, ...PASS, ...SO, ...LESSONS4, ...THIRD, ...OUT5 },
+  tales: { ...HALL2, ...FEUD, ...VERSES, ...SKARN, ...CAIRNS, ...EXACT, ...PASS, ...SO, ...LESSONS4, ...THIRD, ...OUT5 },
   tasks: TASKS7
 });
 
@@ -37743,10 +37956,10 @@ var SPOILS8 = {
   abbey: { coins: "some", goods: [["bead", 0.45], ["river_weed", 0.3]] },
   ogre: { coins: "more", goods: [["ogre_button", 0.7], ["wool", 0.5]] }
 };
-var BODY8 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
+var BODY9 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
 var VENDORS8 = {
   arms: { title: "Cutler and Daughter", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 8, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 10, rarity: "common" }, { slots: ["weapon"], ilvl: 10, rarity: "uncommon" }, { slots: ["weapon"], ilvl: 12, rarity: "uncommon" }] },
-  armour: { title: "Fitch, Leather and Mail", goods: [], racks: [{ slots: BODY8, ilvl: 8, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 10, rarity: "uncommon" }, { slots: ["hands", "feet", "waist"], ilvl: 12, rarity: "uncommon" }] },
+  armour: { title: "Fitch, Leather and Mail", goods: [], racks: [{ slots: BODY9, ilvl: 8, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 10, rarity: "uncommon" }, { slots: ["hands", "feet", "waist"], ilvl: 12, rarity: "uncommon" }] },
   sundries: { title: "Gaunt's Necessities", goods: ["bread", "potion", "swift", "bark", "might"], racks: [{ slots: ["back", "neck"], ilvl: 9, rarity: "common" }] },
   bellwethers: { title: "The Three Bellwethers", goods: ["bread", "stew", "pasty"] },
   ox_smithy: { title: "Beckett's Forge", goods: ["potion", "bark", "might"], racks: [{ slots: ["weapon", "offhand"], ilvl: 13, rarity: "common" }, { slots: ["chest", "legs", "shoulders"], ilvl: 13, rarity: "uncommon" }, { slots: ["weapon"], ilvl: 14, rarity: "uncommon" }] },
@@ -39609,12 +39822,12 @@ var SPOILS9 = {
   bell: { coins: "more", goods: [["bell_cord", 0.45], ["jade_chip", 0.15], ["potion", 0.05]] },
   water: { coins: "none", goods: [["still_drop", 0.55]] }
 };
-var BODY9 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
+var BODY10 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
 var VENDORS9 = {
   dry_hat: { title: "The Dry Hat", goods: ["leaf_crab", "eel_skewer", "potion"] },
   averills: { title: "Averill's, Rope and Sundries", goods: ["potion", "swift", "bark", "might", "eel_skewer"], racks: [{ slots: ["back", "neck"], ilvl: 27, rarity: "common" }, { slots: ["trinket"], ilvl: 28, rarity: "uncommon" }] },
   kettleby: { title: "Kettleby, Arms", goods: ["might"], racks: [{ slots: ["weapon", "offhand"], ilvl: 26, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 29, rarity: "common" }, { slots: ["weapon"], ilvl: 28, rarity: "uncommon" }, { slots: ["weapon"], ilvl: 31, rarity: "uncommon" }] },
-  ferrant: { title: "Ferrant, Leather and Mail", goods: ["bark"], racks: [{ slots: BODY9, ilvl: 26, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 28, rarity: "uncommon" }, { slots: BODY9, ilvl: 29, rarity: "common" }] },
+  ferrant: { title: "Ferrant, Leather and Mail", goods: ["bark"], racks: [{ slots: BODY10, ilvl: 26, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 28, rarity: "uncommon" }, { slots: BODY10, ilvl: 29, rarity: "common" }] },
   guesthouse: { title: "The Guesthouse Kitchen", goods: ["leaf_crab", "eel_skewer", "stew"] },
   nobodys: { title: "Nobody's Feast, Dealer", goods: ["potion", "swift", "bark", "might"], racks: [{ slots: ["weapon", "offhand"], ilvl: 32, rarity: "common" }, { slots: ["chest", "legs", "shoulders", "feet"], ilvl: 31, rarity: "uncommon" }, { slots: ["weapon"], ilvl: 32, rarity: "uncommon" }] },
   palm_wine: { title: "Palm Wine by the Jug", goods: ["swift", "might", "potion"] },
@@ -41115,15 +41328,15 @@ var SPOILS10 = {
   glue: { coins: "more", goods: [["glue_brush", 0.45], ["potion", 0.05], ["kitchen_broth", 0.06]] },
   digger: { coins: "some", goods: [["ration_book", 0.5], ["bone", 0.25]] }
 };
-var BODY10 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
+var BODY11 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
 var VENDORS10 = {
   boots: { title: "Boots and Blades", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 36, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 38, rarity: "uncommon" }, { slots: ["weapon"], ilvl: 41, rarity: "uncommon" }] },
-  tickets: { title: "Coats, With Tickets", goods: [], racks: [{ slots: BODY10, ilvl: 36, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 38, rarity: "uncommon" }, { slots: ["hands", "feet", "waist"], ilvl: 40, rarity: "uncommon" }] },
+  tickets: { title: "Coats, With Tickets", goods: [], racks: [{ slots: BODY11, ilvl: 36, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 38, rarity: "uncommon" }, { slots: ["hands", "feet", "waist"], ilvl: 40, rarity: "uncommon" }] },
   parsley: { title: "Eleven Kinds of Parsley", goods: ["potion", "swift", "bark", "might", "kitchen_broth"], racks: [{ slots: ["back", "neck"], ilvl: 37, rarity: "uncommon" }] },
   backsoon: { title: "Backsoon, Pastry", goods: ["bread", "kitchen_broth"] },
   dog_out: { title: "The Dog Wants Out", goods: ["bread", "kitchen_broth", "seal_pudding"] },
   mess: { title: "The Mess", goods: ["bread", "kitchen_broth", "seal_pudding"] },
-  stores: { title: "Stores. Sign Here", goods: ["potion", "bark", "might", "kitchen_broth"], racks: [{ slots: BODY10, ilvl: 38, rarity: "common" }, { slots: ["shoulders", "offhand"], ilvl: 39, rarity: "uncommon" }] },
+  stores: { title: "Stores. Sign Here", goods: ["potion", "bark", "might", "kitchen_broth"], racks: [{ slots: BODY11, ilvl: 38, rarity: "common" }, { slots: ["shoulders", "offhand"], ilvl: 39, rarity: "uncommon" }] },
   last_orders: { title: "Last Orders", goods: ["kitchen_broth", "seal_pudding"] },
   secondhand: { title: "One Careful Owner", goods: ["potion", "swift", "might"], racks: [{ slots: ["ring", "trinket", "neck"], ilvl: 39, rarity: "uncommon" }, { slots: ["chest", "back", "wrists"], ilvl: 41, rarity: "uncommon" }, { slots: ["ring", "trinket"], ilvl: 41, rarity: "rare" }] },
   overboard: { title: "Overboard", goods: ["seal_pudding", "potion", "swift", "bark"], racks: [{ slots: ["hands", "feet", "waist"], ilvl: 41, rarity: "uncommon" }] }
@@ -42914,10 +43127,10 @@ var SPOILS11 = {
   eel: { coins: "none", goods: [["eel_skin", 0.55]] },
   drake: { coins: "none", goods: [["drake_scale", 0.7], ["cut_end", 0.5]] }
 };
-var BODY11 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
+var BODY12 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
 var VENDORS11 = {
   arms: { title: "Hild, Edges and Handles", goods: ["might"], racks: [{ slots: ["weapon", "offhand"], ilvl: 47, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 48, rarity: "uncommon" }, { slots: ["weapon"], ilvl: 50, rarity: "uncommon" }] },
-  armour: { title: "Tamsel, Harness", goods: ["bark"], racks: [{ slots: BODY11, ilvl: 47, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 48, rarity: "uncommon" }, { slots: ["hands", "feet", "waist"], ilvl: 50, rarity: "uncommon" }] },
+  armour: { title: "Tamsel, Harness", goods: ["bark"], racks: [{ slots: BODY12, ilvl: 47, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 48, rarity: "uncommon" }, { slots: ["hands", "feet", "waist"], ilvl: 50, rarity: "uncommon" }] },
   sundries: { title: "The Ropewalk Shop", goods: ["ledge_cheese", "potion", "swift", "bark", "might"], racks: [{ slots: ["back", "neck"], ilvl: 47, rarity: "common" }] },
   better_half: { title: "The Better Half", goods: ["half_loaf", "ledge_cheese", "stew"] },
   odd_shoes: { title: "Lost and Found", goods: ["potion", "swift"], racks: [{ slots: ["feet", "hands", "head"], ilvl: 49, rarity: "uncommon" }, { slots: ["trinket"], ilvl: 50, rarity: "uncommon" }] },
@@ -44623,17 +44836,17 @@ var SPOILS12 = {
   hag: { coins: "some", goods: [["label", 0.6], ["shroud_pin", 0.2]] },
   withy: { coins: "none", goods: [["withy_hand", 0.55]] }
 };
-var BODY12 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
+var BODY13 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
 var VENDORS12 = {
   anvil: { title: "Anvil, Iron and Edges", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 12, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 14, rarity: "common" }, { slots: ["weapon"], ilvl: 14, rarity: "uncommon" }, { slots: ["weapon"], ilvl: 16, rarity: "uncommon" }] },
-  waders: { title: "Boot and Wader", goods: [], racks: [{ slots: BODY12, ilvl: 12, rarity: "common" }, { slots: ["feet", "legs", "waist"], ilvl: 14, rarity: "uncommon" }, { slots: ["chest", "hands", "head"], ilvl: 16, rarity: "uncommon" }] },
+  waders: { title: "Boot and Wader", goods: [], racks: [{ slots: BODY13, ilvl: 12, rarity: "common" }, { slots: ["feet", "legs", "waist"], ilvl: 14, rarity: "uncommon" }, { slots: ["chest", "hands", "head"], ilvl: 16, rarity: "uncommon" }] },
   nothings: { title: "Nothing's", goods: ["bread", "potion", "swift", "bark", "might", "cockles"], racks: [{ slots: ["back", "neck"], ilvl: 13, rarity: "common" }] },
   year_and_day: { title: "The Year and a Day", goods: ["bread", "stew", "eel_pie"] },
   company_cart: { title: "Company Stores", goods: ["bread", "potion", "bark", "might"] },
   half_price: { title: "Half-Price Moll", goods: ["cockles", "potion", "swift"], racks: [{ slots: ["feet", "hands", "offhand"], ilvl: 15, rarity: "uncommon" }, { slots: ["ring", "neck"], ilvl: 14, rarity: "uncommon" }] },
   low_tide: { title: "The Low Tide", goods: ["bread", "cockles", "eel_pie"] },
   top_step: { title: "The Top Step", goods: ["bread", "eel_pie", "cockles"] },
-  chandlery: { title: "Over the Side", goods: ["potion", "swift", "bark", "might"], racks: [{ slots: BODY12, ilvl: 16, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 16, rarity: "common" }, { slots: ["shoulders", "chest", "legs"], ilvl: 17, rarity: "uncommon" }, { slots: ["weapon"], ilvl: 18, rarity: "uncommon" }] },
+  chandlery: { title: "Over the Side", goods: ["potion", "swift", "bark", "might"], racks: [{ slots: BODY13, ilvl: 16, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 16, rarity: "common" }, { slots: ["shoulders", "chest", "legs"], ilvl: 17, rarity: "uncommon" }, { slots: ["weapon"], ilvl: 18, rarity: "uncommon" }] },
   sutler: { title: "Out of the Tent", goods: ["bread", "eel_pie", "potion", "might", "bark"] },
   ducks: { title: "Wooden Ducks", goods: ["swift"], racks: [{ slots: ["trinket", "ring"], ilvl: 15, rarity: "uncommon" }, { slots: ["trinket"], ilvl: 17, rarity: "rare" }] }
 };
@@ -46146,14 +46359,14 @@ var SPOILS13 = {
   glass: { coins: "none", goods: [["glass_splinter", 0.55]] },
   dim: { coins: "some", goods: [["borrowed_wick", 0.55]] }
 };
-var BODY13 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
+var BODY14 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
 var VENDORS13 = {
   thwart: { title: "Thwart, Edges", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 16, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 18, rarity: "common" }, { slots: ["weapon"], ilvl: 18, rarity: "uncommon" }, { slots: ["weapon"], ilvl: 20, rarity: "uncommon" }] },
-  oilskins: { title: "Oakum, Oilskins", goods: [], racks: [{ slots: BODY13, ilvl: 16, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 18, rarity: "uncommon" }, { slots: ["hands", "feet", "waist"], ilvl: 20, rarity: "uncommon" }] },
+  oilskins: { title: "Oakum, Oilskins", goods: [], racks: [{ slots: BODY14, ilvl: 16, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 18, rarity: "uncommon" }, { slots: ["hands", "feet", "waist"], ilvl: 20, rarity: "uncommon" }] },
   late_arrival: { title: "The Late Arrival", goods: ["bread", "suet_pudding", "boiled_egg"] },
   locker: { title: "The Locker", goods: ["bread", "potion", "swift", "bark", "might", "boiled_egg"], racks: [{ slots: ["back", "neck"], ilvl: 17, rarity: "common" }] },
   upside_down: { title: "The Upside Down", goods: ["bread", "suet_pudding", "boiled_egg"] },
-  keelson: { title: "Keelson and Nails", goods: ["potion", "bark", "might"], racks: [{ slots: BODY13, ilvl: 20, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 20, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 22, rarity: "uncommon" }] },
+  keelson: { title: "Keelson and Nails", goods: ["potion", "bark", "might"], racks: [{ slots: BODY14, ilvl: 20, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 20, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 22, rarity: "uncommon" }] },
   dead_reckoning: { title: "The Dead Reckoning", goods: ["bread", "boiled_egg"] },
   effects: { title: "Personal Effects", goods: ["potion", "swift", "might", "bark"], racks: [{ slots: ["shoulders", "chest", "legs", "head"], ilvl: 21, rarity: "uncommon" }, { slots: ["ring", "neck"], ilvl: 20, rarity: "uncommon" }, { slots: ["ring"], ilvl: 22, rarity: "rare" }] },
   slack: { title: "Fell Off a Ship", goods: ["swift", "potion"], racks: [{ slots: ["trinket", "waist"], ilvl: 19, rarity: "uncommon" }] }
@@ -47677,10 +47890,10 @@ var SPOILS14 = {
   drake: { coins: "none", goods: [["drake_scale", 0.8]] },
   giant: { coins: "more", goods: [["snowball", 0.7]] }
 };
-var BODY14 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
+var BODY15 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
 var VENDORS14 = {
   rook_blades: { title: "Rook, Wooden Grips", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 42, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 45, rarity: "common" }, { slots: ["weapon"], ilvl: 44, rarity: "uncommon" }, { slots: ["weapon", "offhand"], ilvl: 46, rarity: "uncommon" }] },
-  pitch_coats: { title: "Pitch, Wooden Buttons", goods: [], racks: [{ slots: BODY14, ilvl: 42, rarity: "common" }, { slots: BODY14, ilvl: 45, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 44, rarity: "uncommon" }, { slots: ["shoulders", "waist", "wrists"], ilvl: 46, rarity: "uncommon" }] },
+  pitch_coats: { title: "Pitch, Wooden Buttons", goods: [], racks: [{ slots: BODY15, ilvl: 42, rarity: "common" }, { slots: BODY15, ilvl: 45, rarity: "common" }, { slots: ["chest", "legs", "head"], ilvl: 44, rarity: "uncommon" }, { slots: ["shoulders", "waist", "wrists"], ilvl: 46, rarity: "uncommon" }] },
   not_yet: { title: "Tiller, Not Yet", goods: ["bread", "potion", "swift", "bark", "might"], racks: [{ slots: ["ring", "neck", "back"], ilvl: 43, rarity: "uncommon" }] },
   earth_wire: { title: "The Earth Wire", goods: ["bread", "stew", "cloud_cheese", "watch_soup"] },
   soup: { title: "Soup", goods: ["watch_soup", "potion", "bark"], racks: [{ slots: ["hands", "feet"], ilvl: 43, rarity: "uncommon" }] },
@@ -49294,18 +49507,18 @@ var SPOILS15 = {
   tomb: { coins: "some", goods: [["blue_paint", 0.5], ["coinage", 0.25]] },
   frog: { coins: "none", goods: [["frog_leg", 0.55]] }
 };
-var BODY15 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
+var BODY16 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
 var VENDORS15 = {
   fourth_tree: { title: "The Fourth Tree", goods: ["date_goat", "flat_bread", "potion"] },
-  two_fathom: { title: "Two-Fathom, Blades and Straps", goods: ["potion", "swift", "bark"], racks: [{ slots: ["weapon", "offhand"], ilvl: 28, rarity: "common" }, { slots: BODY15, ilvl: 28, rarity: "common" }, { slots: ["weapon"], ilvl: 30, rarity: "uncommon" }] },
+  two_fathom: { title: "Two-Fathom, Blades and Straps", goods: ["potion", "swift", "bark"], racks: [{ slots: ["weapon", "offhand"], ilvl: 28, rarity: "common" }, { slots: BODY16, ilvl: 28, rarity: "common" }, { slots: ["weapon"], ilvl: 30, rarity: "uncommon" }] },
   covered_cup: { title: "The Covered Cup", goods: ["date_goat", "flat_bread", "potion"] },
   pavo: { title: "Pavo, Swords and Hats", goods: ["might"], racks: [{ slots: ["weapon", "offhand"], ilvl: 31, rarity: "common" }, { slots: ["head"], ilvl: 32, rarity: "uncommon" }, { slots: ["weapon"], ilvl: 33, rarity: "uncommon" }] },
-  sela: { title: "Sela, Cloth, Leather, Mail", goods: ["bark"], racks: [{ slots: BODY15, ilvl: 31, rarity: "common" }, { slots: ["chest", "legs", "back"], ilvl: 32, rarity: "uncommon" }] },
+  sela: { title: "Sela, Cloth, Leather, Mail", goods: ["bark"], racks: [{ slots: BODY16, ilvl: 31, rarity: "common" }, { slots: ["chest", "legs", "back"], ilvl: 32, rarity: "uncommon" }] },
   mirel: { title: "Mirel, All Sealed", goods: ["potion", "swift", "bark", "might"], racks: [{ slots: ["neck", "trinket"], ilvl: 32, rarity: "uncommon" }] },
   long_awning: { title: "Under the Awning", goods: ["date_goat", "flat_bread", "potion", "swift"], racks: [{ slots: ["hands", "feet", "waist"], ilvl: 32, rarity: "uncommon" }] },
   storm_glass: { title: "Storm Glass", goods: ["swift"], racks: [{ slots: ["weapon"], ilvl: 34, rarity: "uncommon" }, { slots: ["ring", "trinket"], ilvl: 33, rarity: "uncommon" }, { slots: ["ring"], ilvl: 34, rarity: "rare" }] },
   bitter_end: { title: "The Bitter End", goods: ["date_goat", "flat_bread", "potion"] },
-  gerda: { title: "Gerda, Hooks and Blades", goods: ["potion", "bark", "might"], racks: [{ slots: ["weapon", "offhand"], ilvl: 34, rarity: "common" }, { slots: BODY15, ilvl: 34, rarity: "common" }, { slots: ["weapon", "chest", "legs"], ilvl: 36, rarity: "uncommon" }] }
+  gerda: { title: "Gerda, Hooks and Blades", goods: ["potion", "bark", "might"], racks: [{ slots: ["weapon", "offhand"], ilvl: 34, rarity: "common" }, { slots: BODY16, ilvl: 34, rarity: "common" }, { slots: ["weapon", "chest", "legs"], ilvl: 36, rarity: "uncommon" }] }
 };
 
 // packages/shared/src/realm/regions/sunscar/index.ts
@@ -50941,13 +51154,13 @@ var SPOILS16 = {
   wyrmkin: { coins: "some", goods: [["white_glove", 0.5], ["potion", 0.05]] },
   provident: { coins: "more", goods: [["leaflet", 0.4], ["dice", 0.12], ["potion", 0.06]] }
 };
-var BODY16 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
+var BODY17 = ["head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet"];
 var VENDORS16 = {
   pot: { title: "The Everlasting Pot", goods: ["pot_soup", "tooth_loaf", "potion"] },
   bakery: { title: "Oster, Bread", goods: ["bread", "tooth_loaf"] },
   fatt: { title: "Fatt, Everything From Her", goods: ["potion", "swift", "bark", "might"], racks: [{ slots: ["back", "neck"], ilvl: 46, rarity: "uncommon" }] },
   shin: { title: "Shin, Long Bone and Edge", goods: [], racks: [{ slots: ["weapon", "offhand"], ilvl: 46, rarity: "common" }, { slots: ["weapon", "offhand"], ilvl: 47, rarity: "uncommon" }, { slots: ["weapon"], ilvl: 49, rarity: "uncommon" }] },
-  weld: { title: "Weld, Scale and Hide", goods: [], racks: [{ slots: BODY16, ilvl: 46, rarity: "common" }, { slots: ["chest", "legs", "head", "shoulders"], ilvl: 47, rarity: "uncommon" }, { slots: ["hands", "feet", "waist", "wrists"], ilvl: 49, rarity: "uncommon" }] },
+  weld: { title: "Weld, Scale and Hide", goods: [], racks: [{ slots: BODY17, ilvl: 46, rarity: "common" }, { slots: ["chest", "legs", "head", "shoulders"], ilvl: 47, rarity: "uncommon" }, { slots: ["hands", "feet", "waist", "wrists"], ilvl: 49, rarity: "uncommon" }] },
   short_rib: { title: "The Short Rib", goods: ["stew", "tooth_loaf", "pot_soup", "potion"] },
   brock: { title: "Brock, Edges", goods: ["potion"], racks: [{ slots: ["weapon", "offhand"], ilvl: 45, rarity: "common" }, { slots: ["chest", "legs", "feet"], ilvl: 45, rarity: "common" }] },
   fife: { title: "Fife, Bone and Better", goods: [], racks: [{ slots: ["ring", "trinket", "neck"], ilvl: 46, rarity: "uncommon" }, { slots: ["ring", "trinket"], ilvl: 48, rarity: "rare" }] },
@@ -54015,15 +54228,15 @@ function buildGround(def2, solid) {
     if (!under2) throw new Error(`steps in ${p.def.room} lead nowhere`);
     p.base = heightIn(under2, (e.ax + e.bx) / 2, (e.az + e.bz) / 2);
   }
-  const heightOf = (p, x, z2) => {
+  const heightOf2 = (p, x, z2) => {
     const h = heightIn(p, x, z2);
     if (!p.def.steps || p.def.y < p.base) return h;
     const under2 = pieceAt(x, z2, p.i);
-    return under2 ? Math.max(h, heightOf(under2, x, z2)) : h;
+    return under2 ? Math.max(h, heightOf2(under2, x, z2)) : h;
   };
   const height2 = (x, z2) => {
     const p = pieceAt(x, z2);
-    return p ? heightOf(p, x, z2) : low;
+    return p ? heightOf2(p, x, z2) : low;
   };
   const roomAt = (x, z2) => {
     const p = pieceAt(x, z2);
@@ -55174,7 +55387,9 @@ var BRIARVALE = {
     return [...valeSpawns(), ...VALE_STRAW];
   },
   height: valeHeight,
-  climb: VALE_CLIMB
+  climb: VALE_CLIMB,
+  water: valeWater,
+  under: VALE_UNDER
 };
 var CONTINENT = {
   id: "continent",
@@ -55188,6 +55403,8 @@ var CONTINENT = {
   spawns: [],
   height: contHeight,
   climb: CONTINENT_CLIMB,
+  water: waterAt,
+  under: { height: contHeight, water: waterAt },
   makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB })
 };
 var ZONES = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT, drowned_abbey: dungeonZone(DUNGEONS.drowned_abbey) };
@@ -55197,7 +55414,7 @@ function collisionForZone(zone2, extra2 = []) {
     if (extra2.length > 0) w.swap([], extra2);
     return w;
   }
-  return createCollisionWorld(zone2.bounds, extra2.length ? [...zone2.colliders, ...extra2] : zone2.colliders, zone2.height, zone2.climb, zone2.storey);
+  return createCollisionWorld(zone2.bounds, extra2.length ? [...zone2.colliders, ...extra2] : zone2.colliders, zone2.height, zone2.climb, zone2.storey, { ...zone2.water ? { water: zone2.water } : {}, ...zone2.under ? { under: zone2.under } : {} });
 }
 
 // packages/shared/src/data/classes.ts
@@ -55815,9 +56032,9 @@ var fits3 = (b2, place7) => {
 };
 function fullSet(c2, ilvl, rarity2, rng2, uid, o = {}) {
   const role = o.role ?? "damage", two = o.twoHanded ?? (c2 !== "ranger" && role !== "tank"), out6 = {};
-  const pool2 = BASE_LIST.filter((b2) => o.armor && b2.armor ? b2.armor === o.armor && usableBy(b2, c2) : madeFor(b2, c2));
+  const pool3 = BASE_LIST.filter((b2) => o.armor && b2.armor ? b2.armor === o.armor && usableBy(b2, c2) : madeFor(b2, c2));
   for (const place7 of GEAR_SLOTS) {
-    const can = pool2.filter((b2) => fits3(b2, place7) && (place7 !== "mainhand" || b2.slot === "twohand" === two) && (b2.slot !== "offhand" || !two && !(c2 === "warrior" && b2.weapon === "shield" !== (role === "tank"))));
+    const can = pool3.filter((b2) => fits3(b2, place7) && (place7 !== "mainhand" || b2.slot === "twohand" === two) && (b2.slot !== "offhand" || !two && !(c2 === "warrior" && b2.weapon === "shield" !== (role === "tank"))));
     out6[place7] = can.length === 0 ? null : rollItem(one2(can, rng2).id, ilvl, rarity2, rng2, uid(place7), { classId: c2, role, ...o.palette ? { palette: o.palette } : {} });
   }
   return out6;
@@ -58033,8 +58250,8 @@ function auraMods(auras2) {
 }
 var CHARGE_GAP_M = 0.6;
 function chargeAt(from5, to, bodies, f) {
-  const x = to.x - from5.x, z2 = to.z - from5.z, far6 = Math.hypot(x, z2) || 1, distance2 = Math.max(0.2, Math.min(f.distance, far6 - bodies - CHARGE_GAP_M));
-  return { dx: x / far6, dz: z2 / far6, distance: distance2, seconds: Math.max(0.1, f.seconds * distance2 / f.distance) };
+  const x = to.x - from5.x, z2 = to.z - from5.z, flat = Math.hypot(x, z2) || 1, far6 = apart(from5, to) || 1, distance2 = Math.max(0.2, Math.min(f.distance, far6 - bodies - CHARGE_GAP_M)), deep2 = from5.mode === DIVING || to.mode === DIVING, k = distance2 / far6;
+  return { dx: x / flat, dz: z2 / flat, distance: deep2 ? Math.hypot(x, z2) * k : distance2, seconds: Math.max(0.1, f.seconds * distance2 / f.distance), rise: deep2 ? (to.y - from5.y) * k : 0 };
 }
 function arrivalMs(effects, from5, to, bodies) {
   for (const e of effects) if (e.t === "dash" && e.dir === "target") return chargeAt(from5, to, bodies, e).seconds * 1e3;
@@ -58324,10 +58541,10 @@ function pickNamed(ids, c2, had) {
   const best = mine2.filter((id4) => {
     const a = ITEM_BASES[UNIQUES[id4].base].armor;
     return !a || basesFor(c2.classId).some((b2) => b2.armor === a);
-  }), pool2 = best.length > 0 ? best : mine2.length > 0 ? mine2 : left;
-  if (pool2.length === 0) return null;
-  const worn2 = c2.gear ? new Set(Object.values(c2.gear).map((i) => i?.unique)) : null, fresh2 = worn2 ? pool2.filter((id4) => !worn2.has(id4)) : pool2;
-  return one3(fresh2.length > 0 ? fresh2 : pool2, c2.rng);
+  }), pool3 = best.length > 0 ? best : mine2.length > 0 ? mine2 : left;
+  if (pool3.length === 0) return null;
+  const worn2 = c2.gear ? new Set(Object.values(c2.gear).map((i) => i?.unique)) : null, fresh2 = worn2 ? pool3.filter((id4) => !worn2.has(id4)) : pool3;
+  return one3(fresh2.length > 0 ? fresh2 : pool3, c2.rng);
 }
 function rollTable(tableId, c2) {
   const table2 = Object.hasOwn(LOOT_TABLES, tableId) ? LOOT_TABLES[tableId] : void 0;
@@ -58349,8 +58566,8 @@ function rollTable(tableId, c2) {
   return out6;
 }
 function rollReward(c2, ilvl, rarity2, rng2, uid) {
-  const pool2 = basesFor(c2);
-  return rollItem(one3(pool2, rng2).id, ilvl, rarity2, rng2, uid, { classId: c2, bind: rarity2 === "common" ? "none" : "pickup" });
+  const pool3 = basesFor(c2);
+  return rollItem(one3(pool3, rng2).id, ilvl, rarity2, rng2, uid, { classId: c2, bind: rarity2 === "common" ? "none" : "pickup" });
 }
 
 // packages/shared/src/items/starter.ts
@@ -60600,6 +60817,8 @@ var COVER = {
   grave_light: [-0.43, 0.41, -0.44, 0.43],
   gravestone: [-0.43, 0.52, -0.25, 1.88],
   great_bell: [-2.78, 2.78, -2.3, 2.3],
+  great_gate: [-6.15, 6.15, -2.32, 2.29],
+  great_tower: [-3.5, 3.5, -3.5, 3.72],
   grind_stone: [-0.3, 0.44, -0.38, 0.38],
   guildhall: [-5.29, 5.33, -4.16, 5.53],
   hand_cart: [-0.44, 0.44, -1.1, 1.51],
@@ -60693,8 +60912,10 @@ var COVER = {
   market_cross: [-1.75, 1.75, -1.76, 1.73],
   marsh_lantern: [-0.39, 0.76, -0.1, 0.1],
   mead_hall: [-4.5, 4.5, -8.5, 8.5],
+  merchant_house: [-2.52, 2.72, -4.37, 5.82],
   mill_wheel: [-1.45, 1.45, -5.93, 3.57],
   mine_entrance: [-3.5, 3.59, -2.02, 2.7],
+  minster: [-5.42, 5.42, -9.98, 9.83],
   mother_hive: [-2.17, 2.17, -2.17, 2.35],
   mud_house: [-2.99, 2.99, -2.59, 4.09],
   name_wall: [-2.3, 2.51, -0.2, 0.33],
@@ -60813,6 +61034,7 @@ var COVER = {
   tool_rack: [-0.9, 0.9, -0.05, 0.2],
   topiary: [-2.48, 1.92, -1.01, 1.01],
   tor_stack: [-7.24, 7.07, -5.43, 5.23],
+  town_hall: [-4.25, 4.25, -2.76, 4.56],
   townhouse: [-2.81, 2.99, -2.88, 4.07],
   training_dummy: [-0.97, 0.76, -0.38, 0.38],
   tread_crane: [-1.64, 1.65, -3.3, 1.5],
@@ -60979,11 +61201,11 @@ var out3 = (s, u, v) => {
   const c2 = cos(s.yaw), n2 = sin(s.yaw), k = FOOTPRINTS[s.kind].k === "box" ? 1 : s.s;
   return { x: s.x + (u * c2 + v * n2) * k, z: s.z + (-u * n2 + v * c2) * k };
 };
-var BODY17 = 0.36;
+var BODY18 = 0.36;
 var inTheWay = (r, u, v) => (r.low ?? []).some(([x, z2, hx, hz]) => Math.abs(u - x) < hx + 0.26 && Math.abs(v - z2) < hz + 0.26);
 var straight = (a, b2) => {
   const n2 = Math.ceil(hypot(b2.x - a.x, b2.z - a.z) / 0.25);
-  for (let i = 0; i <= n2; i++) if (!collisionOf().free(a.x + (b2.x - a.x) * i / n2, a.z + (b2.z - a.z) * i / n2, BODY17)) return false;
+  for (let i = 0; i <= n2; i++) if (!collisionOf().free(a.x + (b2.x - a.x) * i / n2, a.z + (b2.z - a.z) * i / n2, BODY18)) return false;
   return true;
 };
 function wayIn(s, r) {
@@ -61004,7 +61226,7 @@ function places(s, r, n2, others = []) {
   const free3 = [];
   for (const [x0, x1, z0, z1] of r.floor) for (let u = x0 + 0.45; u < x1; u += 0.45) for (let v = z0 + 0.45; v < z1; v += 0.45) {
     const p = out3(s, u, v);
-    if (hypot(p.x - way2.sill.x, p.z - way2.sill.z) > 1.3 && !inTheWay(r, u, v) && !others.some((o) => hypot(o.x - p.x, o.z - p.z) < 0.95) && collisionOf().free(p.x, p.z, BODY17) && straight(way2.sill, p)) free3.push({ ...p, u, v });
+    if (hypot(p.x - way2.sill.x, p.z - way2.sill.z) > 1.3 && !inTheWay(r, u, v) && !others.some((o) => hypot(o.x - p.x, o.z - p.z) < 0.95) && collisionOf().free(p.x, p.z, BODY18) && straight(way2.sill, p)) free3.push({ ...p, u, v });
   }
   const taken4 = [];
   while (taken4.length < n2 && free3.length > 0) {
@@ -63330,6 +63552,11 @@ function reachIn(o, x, z2) {
   return d > farthest(o) ? 2 : d / edgeAt(o, atan2(dx, dz));
 }
 
+// packages/shared/src/lists.ts
+function addAll(to, from5) {
+  for (const x of from5) to.push(x);
+}
+
 // packages/shared/src/realm/camps.ts
 var ring3 = (kind3, n2, d, from5 = 0) => Array.from({ length: n2 }, (_, i) => {
   const a = from5 + i / n2 * Math.PI * 2;
@@ -64104,15 +64331,15 @@ var ROUND2 = 300;
 var LANE_CLEAR_M = 12;
 var LANE_CALM_M = 24;
 var wet3 = (x, z2) => Math.max(...[[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]].map(([dx, dz]) => waterAt(x + dx, z2 + dz)?.depth ?? 0));
-var BOARDS2 = 16;
+var BOARDS3 = 16;
 function laneBetween(a, b2, free3) {
   const x0 = Math.min(a.x, b2.x) - ROUND2, z0 = Math.min(a.z, b2.z) - ROUND2, w = Math.ceil((Math.abs(a.x - b2.x) + 2 * ROUND2) / STEP5), h = Math.ceil((Math.abs(a.z - b2.z) + 2 * ROUND2) / STEP5), n2 = w * h;
   const at10 = (i) => ({ x: x0 + i % w * STEP5, z: z0 + Math.floor(i / w) * STEP5 }), of = (p) => Math.round((p.z - z0) / STEP5) * w + Math.round((p.x - x0) / STEP5);
-  const cost3 = new Float64Array(n2).fill(Infinity), back3 = new Int32Array(n2).fill(-1), shut = new Int8Array(n2), dear = new Float32Array(n2), from5 = of(a), to = of(b2), open6 = /* @__PURE__ */ new Set([from5]);
+  const cost3 = new Float64Array(n2).fill(Infinity), back3 = new Int32Array(n2).fill(-1), shut2 = new Int8Array(n2), dear = new Float32Array(n2), from5 = of(a), to = of(b2), open6 = /* @__PURE__ */ new Set([from5]);
   const price = (i) => {
     if (!dear[i]) {
       const p = at10(i), ends = i === from5 || i === to || hypot(p.x - a.x, p.z - a.z) < 14 || hypot(p.x - b2.x, p.z - b2.z) < 14;
-      dear[i] = ends || free3(p.x, p.z) && !holdOn(p.x, p.z, 26) && contSlope(p.x, p.z, 4) < 0.6 ? 1 + contSlope(p.x, p.z, 6) * 5 + (wet3(p.x, p.z) > TOO_DEEP ? BOARDS2 : wet3(p.x, p.z) * 25) - (contRoadDistance(p.x, p.z) < 5 ? 0.35 : 0) : 1e6;
+      dear[i] = ends || free3(p.x, p.z) && !holdOn(p.x, p.z, 26) && contSlope(p.x, p.z, 4) < 0.6 ? 1 + contSlope(p.x, p.z, 6) * 5 + (wet3(p.x, p.z) > TOO_DEEP ? BOARDS3 : wet3(p.x, p.z) * 25) - (contRoadDistance(p.x, p.z) < 5 ? 0.35 : 0) : 1e6;
     }
     return dear[i];
   };
@@ -64128,12 +64355,12 @@ function laneBetween(a, b2, free3) {
       }
     }
     open6.delete(i);
-    shut[i] = 1;
+    shut2[i] = 1;
     if (i === to) break;
     const cx = i % w, cz = Math.floor(i / w);
     for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
       const nx = cx + dx, nz = cz + dz, k = nz * w + nx;
-      if (dx === 0 && dz === 0 || nx < 0 || nz < 0 || nx >= w || nz >= h || shut[k]) continue;
+      if (dx === 0 && dz === 0 || nx < 0 || nz < 0 || nx >= w || nz >= h || shut2[k]) continue;
       const c2 = cost3[i] + hypot(dx, dz) * STEP5 * price(k);
       if (c2 < cost3[k] && c2 < 1e6) {
         cost3[k] = c2;
@@ -64217,19 +64444,19 @@ function askedFor2(book, area2, who3) {
   return !!area2 && who3.some((id4) => l.has(`${area2} ${id4}`));
 }
 function weakest(own4, all6, x, z2) {
-  let cap = Infinity, d = Infinity, shut = false;
+  let cap = Infinity, d = Infinity, shut2 = false;
   for (const p of all6) {
     if (!p.entry.length) continue;
     const w = toEntry(p.entry, x, z2), c2 = capAt(p.book, w);
     if (c2 === Infinity) continue;
     if (c2 < lowestOf(own4)) {
-      shut ||= w < NEAR_M + WIDE_M;
+      shut2 ||= w < NEAR_M + WIDE_M;
       continue;
     }
     cap = Math.min(cap, c2);
     d = Math.min(d, w);
   }
-  return { cap, d, shut };
+  return { cap, d, shut: shut2 };
 }
 
 // packages/shared/src/realm/grounds/crown.ts
@@ -66597,8 +66824,8 @@ function openIn(cx, cz, land3) {
   return out6;
 }
 function settle2(n2, gx, gz) {
-  const { cap, d: way2, shut } = wayIn2(n2.plan, n2.x, n2.z), at10 = Math.min(cap, levelAt(n2.plan, n2.area, n2.x, n2.z, luck2(gx, gz, 15))), beside4 = n2.road < BESIDE2 || way2 < OFF_ROAD_M || n2.area !== null && n2.area.row.packs.length === 0;
-  if (shut) return [];
+  const { cap, d: way2, shut: shut2 } = wayIn2(n2.plan, n2.x, n2.z), at10 = Math.min(cap, levelAt(n2.plan, n2.area, n2.x, n2.z, luck2(gx, gz, 15))), beside4 = n2.road < BESIDE2 || way2 < OFF_ROAD_M || n2.area !== null && n2.area.row.packs.length === 0;
+  if (shut2) return [];
   let from5 = whoFor(n2, at10);
   if (cap < Infinity) {
     const weak2 = from5.filter((p) => baseOf(p.who) <= cap);
@@ -67057,8 +67284,8 @@ function whoAt(gx, gz) {
     const q = furtherBack(me, BACK_M, (x, z2) => {
       if (toRoad(plan2.lanes, x, z2) < need || fromTowns(towns(), x, z2) < off || !dry(x, z2) || contSlope(x, z2, 3) > 0.6 || regionAt(x, z2) !== me.region || placeIn(plan2, x, z2) !== me.area) return false;
       if (by5.some((o) => hypot(o.x - x, o.z - z2) < (o.mild ? APART3 : ONE_FIGHT + 1.5)) || !roomFor(plan2, x, z2)) return false;
-      const { cap, shut } = wayIn2(plan2, x, z2);
-      return !shut && me.level <= cap;
+      const { cap, shut: shut2 } = wayIn2(plan2, x, z2);
+      return !shut2 && me.level <= cap;
     });
     return q ? { ...me, ...q } : { ...me, mild: true };
   });
@@ -67082,8 +67309,8 @@ function fell(gx, gz) {
   const track3 = plan2.lanes.length ? laneDistance(plan2.lanes, p.x, p.z) : Infinity;
   if (track3 < LANE_CLEAR_M) return null;
   if (!roomFor(plan2, p.x, p.z)) return null;
-  const { cap, d: way2, shut } = wayIn2(plan2, p.x, p.z);
-  if (shut) return null;
+  const { cap, d: way2, shut: shut2 } = wayIn2(plan2, p.x, p.z);
+  if (shut2) return null;
   const fit = packs.filter((k) => (!k.want || fits2(k.want, p.x, p.z) > 0.3) && (baseOf(k.who) <= cap || way2 >= NEAR_M + WIDE_M && askedFor2(plan2.book, area2?.row.id, k.who)));
   let roll4 = luck2(gx, gz, 4) * fit.reduce((s, k) => s + k.share, 0);
   const who3 = fit.find((k) => (roll4 -= k.share) <= 0);
@@ -67275,10 +67502,10 @@ function fill2(o) {
     o.clearings.push({ x: cm(x), z: cm(z2), r: r + 2 });
     room3.add({ x, z: z2, r: thin ? 2 : r * 0.8 + 1.4 });
   };
-  const plant3 = (kind3, x, z2, s, rng2, apart3 = 1.2) => {
+  const plant3 = (kind3, x, z2, s, rng2, apart4 = 1.2) => {
     const r = growthDef(kind3).r * s;
     if (bare2.some((b2) => sq(b2.x - x) + sq(b2.z - z2) < b2.r * b2.r)) return false;
-    if (!dry(x, z2) || !steady(x, z2) || contRoadDistance(x, z2) < r + 1.6 || !room3.free(x, z2, r + apart3) || !outOfTown(x, z2, 3) || holdOn(x, z2, 16)) return false;
+    if (!dry(x, z2) || !steady(x, z2) || contRoadDistance(x, z2) < r + 1.6 || !room3.free(x, z2, r + apart4) || !outOfTown(x, z2, 3) || holdOn(x, z2, 16)) return false;
     o.planted.push({ kind: kind3, x: cm(x), z: cm(z2), s: hundredth(s), seed: Math.floor(rng2() * 4096) });
     room3.add({ x, z: z2, r: r + 0.6 });
     return true;
@@ -68014,10 +68241,10 @@ function tread(s, line5, r) {
   }
   for (const b2 of s.p.boxes) s.clears.push({ x: b2.x, z: b2.z, r: hypot(b2.hx, b2.hz) + 1.4 });
 }
-function clutter(s, kinds, n2, R, apart3) {
+function clutter(s, kinds, n2, R, apart4) {
   for (let i = 0, put3 = 0; put3 < n2 && i < n2 * 7; i++) {
     const r = near4(s.rng, R), a = near4(s.rng, R), q = s.p.spot(r, a), kind3 = kinds[Math.floor(s.rng() * kinds.length)], yaw = s.rng() * 6;
-    if (!s.p.yard || !inside3(s.p.yard, q.x, q.z) || s.p.boxes.some((b2) => hypot(b2.x - q.x, b2.z - q.z) < apart3)) continue;
+    if (!s.p.yard || !inside3(s.p.yard, q.x, q.z) || s.p.boxes.some((b2) => hypot(b2.x - q.x, b2.z - q.z) < apart4)) continue;
     if (s.p.put(kind3, r, a, { yaw, slack: 1, gap: 2.2, steep: 3 })) put3++;
   }
 }
@@ -68650,7 +68877,7 @@ function steepUnder(s) {
   }
   return hi - lo;
 }
-var BOARDS3 = /^(duckboard|open_shelf|stone_sled|reed_stand)$/;
+var BOARDS4 = /^(duckboard|open_shelf|stone_sled|reed_stand)$/;
 var HANG_M = 0.12;
 var SLEEPERS_M = 0.1;
 function hangsBy(s) {
@@ -68678,12 +68905,12 @@ function mostUnder(s) {
   if (FRAME.test(s.kind)) return 0.12 + long2 * 0.08;
   return isLevel(s.kind) ? 0.55 : 0.12 + long2 * 0.36;
 }
-var bears = (s) => steepUnder(s) <= mostUnder(s) && bumpUnder(s) <= BUMP_M && (!BOARDS3.test(s.kind) || hangsBy(s) <= HANG_M);
+var bears = (s) => steepUnder(s) <= mostUnder(s) && bumpUnder(s) <= BUMP_M && (!BOARDS4.test(s.kind) || hangsBy(s) <= HANG_M);
 function flatter(s, ok) {
   if (s.kind === "waystone" || s.kind === "spring_head" || BOATS.has(s.kind) || bears(s)) return [s];
   if (!ROWS5.test(s.kind) && s.kind !== "pond") for (let r = 1; r <= (s.kind === "duckboard" ? 1 : 5); r += 1) for (let k = 0; k < 10; k++) {
     const a = k / 10 * Math.PI * 2 + r, t3 = { ...s, x: s.x + sin(a) * r, z: s.z + cos(a) * r };
-    if (ok(t3.x, t3.z) && steepUnder(t3) <= mostUnder(t3) && (!BOARDS3.test(s.kind) || hangsBy(t3) <= HANG_M)) return [t3];
+    if (ok(t3.x, t3.z) && steepUnder(t3) <= mostUnder(t3) && (!BOARDS4.test(s.kind) || hangsBy(t3) <= HANG_M)) return [t3];
   }
   return isHouse(s.kind) ? [s] : [];
 }
@@ -68771,9 +68998,9 @@ function between5(o) {
     o.clearings.push({ x: t3.x, z: t3.z, r: hypot(f.hx, f.hz) + 2 });
     return true;
   };
-  const plant3 = (kinds, x, z2, s, rng2, apart3 = 2.2) => {
+  const plant3 = (kinds, x, z2, s, rng2, apart4 = 2.2) => {
     const kind3 = kinds[Math.floor(rng2() * kinds.length)], r = growthDef(kind3).r * s;
-    if (!book.open(x, z2, r + apart3, r + 1.5) || contSlope(x, z2, 3) > growthDef(kind3).slope) return false;
+    if (!book.open(x, z2, r + apart4, r + 1.5) || contSlope(x, z2, 3) > growthDef(kind3).slope) return false;
     o.planted.push({ kind: kind3, x: cm(x), z: cm(z2), s: Math.round(s * 100) / 100, seed: Math.floor(rng2() * 4096) });
     book.tree(x, z2, r);
     return true;
@@ -68949,7 +69176,7 @@ var NEXT_M = 750;
 var SIGHT_M = 46;
 var ROAD2 = 2;
 var TRODDEN = 1;
-var CLIMB = CONTINENT_CLIMB * 0.92;
+var CLIMB2 = CONTINENT_CLIMB * 0.92;
 var EASY = [CONTINENT_CLIMB * 0.72, CONTINENT_CLIMB * 0.84];
 var CLIFF = 3.2;
 var STEEP2 = 0.75;
@@ -69058,7 +69285,7 @@ function fieldOf(o) {
         const nx = cx + dx, nz = cz + dz, k = nz * w + nx;
         if (!dx && !dz || nx < 0 || nz < 0 || nx >= w || nz >= h || done3[k]) continue;
         const d = price[k] ||= dear(k);
-        if (d === Infinity || d > 1 + STEEP2 * 5 && Math.abs(up(k) - up(i)) > (o.climb ?? CLIMB) * G3 * (dx && dz ? 1.414 : 1)) continue;
+        if (d === Infinity || d > 1 + STEEP2 * 5 && Math.abs(up(k) - up(i)) > (o.climb ?? CLIMB2) * G3 * (dx && dz ? 1.414 : 1)) continue;
         const e = c2 + Math.max(least, d) * G3 * (dx && dz ? 1.414 : 1);
         if (e < cost3[k]) {
           cost3[k] = e;
@@ -69122,7 +69349,7 @@ function joinPlaces(o) {
   const trodden = [];
   const { region: region4 } = o, goals = [...o.places].flatMap(([id4, p]) => p.hub ? [] : [{ id: id4, ...o.gates.get(id4) ?? o.hearts.find((h) => h.area === id4) ?? { x: p.outline.x, z: p.outline.z } }]);
   if (!goals.length) return trodden;
-  const { of, at: at10, what, cost: cost3, search, pathTo, again, shut, roads: roads3 } = fieldOf({ ...o, structures: [...o.structures, ...o.coming], about: [...goals, ...[...o.places.values()].map((p) => p.outline)], roads: roadsOf2(region4, o.lanes, o.towns) });
+  const { of, at: at10, what, cost: cost3, search, pathTo, again, shut: shut2, roads: roads3 } = fieldOf({ ...o, structures: [...o.structures, ...o.coming], about: [...goals, ...[...o.places.values()].map((p) => p.outline)], roads: roadsOf2(region4, o.lanes, o.towns) });
   const deep2 = (i) => {
     const p = at10(i);
     return (waterAt(p.x, p.z)?.depth ?? 0) > TOO_DEEP;
@@ -69138,7 +69365,7 @@ function joinPlaces(o) {
       if ((piece2.length - 2) * G3 < LEAST_M && !piece2.some(deep2)) continue;
       if (!tread2(piece2.map(at10), begins, id4)) {
         all6 = false;
-        for (const i of piece2) if (deep2(i)) shut(i);
+        for (const i of piece2) if (deep2(i)) shut2(i);
         continue;
       }
       for (const i of piece2) if (!what[i]) {
@@ -69541,9 +69768,9 @@ function settle3(book) {
   for (const o of hubs2) {
     const { name: name3, h } = o, { id: id4, site: site3, exact, plan: plan2 } = hubAt(book, find4, o, hubs2);
     places3.set(id4, { row: book.places[id4], outline: { ...outlineOf(id4, plan2.square, plan2.r + 10, { ragged: 0.08 }), long: 1.06 }, hub: plan2 });
-    structures2.push(...plan2.structures);
-    guards.push(...plan2.guards);
-    villagers.push(...plan2.villagers);
+    addAll(structures2, plan2.structures);
+    addAll(guards, plan2.guards);
+    addAll(villagers, plan2.villagers);
     const milestone = exact.id === id4 ? sitesOf(region4).find((s) => s.kind === "waystone" && !stones2[s.id] && hypot(s.x - plan2.square.x, s.z - plan2.square.z) < 60) : void 0;
     if (exact.id === id4 && !milestone) sites2.push({ id: id4, kind: h.kind === "camp" ? "camp" : "village", region: region4, x: plan2.square.x, z: plan2.square.z, yaw: plan2.stone.yaw, r: Math.round(plan2.r), name: h.name });
     stones2[milestone?.id ?? exact.id] = plan2.stone;
@@ -69594,7 +69821,7 @@ function settle3(book) {
       complain2(`lanes: no way on foot from "${from5}" to "${to}"`);
       return [];
     }
-    spans.push(...best.spans);
+    addAll(spans, best.spans);
     for (const q of evenly2(best.lane, 3)) {
       worn2.push({ x: q.x, z: q.z, r: 2.1 });
       taken4.push({ x: q.x, z: q.z, r: 3 });
@@ -69612,7 +69839,7 @@ function settle3(book) {
   if (lonely.length) {
     const own4 = [...places3.values()].flatMap((p) => p.hub ? [p.hub] : []), home2 = waysHome(region4, lonely, lanes, own4, tilledIn(own4));
     for (const w of home2) {
-      spans.push(...w.spans);
+      addAll(spans, w.spans);
       if (w.steep) climbs.push(w.lane);
       else lanes.push(w.lane);
       for (const q of own4) for (const t3 of q.structures) if (t3.kind === "signpost") {
@@ -69768,8 +69995,8 @@ function settle3(book) {
   };
   book.camps.forEach((c2, k) => {
     for (let i = 0; i < (c2.n ?? 1); i++) {
-      const rng2 = mulberry32(hashString(`${region4} camp ${k} ${c2.area} ${i}`)), room3 = Math.max(9, roomOf2(piecesOf2(c2.look, mulberry32(1)))), hostile = c2.who.length > 0, apart3 = (c2.apart ?? 34) - room3;
-      const at10 = c2.at && i === 0 ? find4.find(c2.at, (x, z2) => steady(x, z2) && roomy2(x, z2, room3 * 0.7) && (!hostile || outOfTown(x, z2, 14))) : somewhere(c2.area, rng2, Math.max(room3, apart3), { peace: hostile, flat: true, want: wants(c2.at?.want) }) ?? somewhere(c2.area, rng2, room3, { peace: hostile, want: wants(c2.at?.want) });
+      const rng2 = mulberry32(hashString(`${region4} camp ${k} ${c2.area} ${i}`)), room3 = Math.max(9, roomOf2(piecesOf2(c2.look, mulberry32(1)))), hostile = c2.who.length > 0, apart4 = (c2.apart ?? 34) - room3;
+      const at10 = c2.at && i === 0 ? find4.find(c2.at, (x, z2) => steady(x, z2) && roomy2(x, z2, room3 * 0.7) && (!hostile || outOfTown(x, z2, 14))) : somewhere(c2.area, rng2, Math.max(room3, apart4), { peace: hostile, flat: true, want: wants(c2.at?.want) }) ?? somewhere(c2.area, rng2, room3, { peace: hostile, want: wants(c2.at?.want) });
       if (!at10) {
         complain2(`no room for camp ${i + 1} (${typeof c2.look === "string" ? c2.look : "own layout"}) in ${c2.area}`);
         continue;
@@ -69869,7 +70096,7 @@ function settle3(book) {
     feet: [...people.values(), ...things3, ...wakes, ...guards, ...villagers, ...chests, ...hearts, ...Object.values(stones2), ...sitesOf(region4), ...spawns2, ...spawns2.flatMap((s) => s.route ? evenly2(s.route, 3) : [])]
   });
   const heads = headsOf(region4, [...people.values(), ...wakes, ...things3, ...structures2.filter((q) => q.kind === "waystone"), ...sitesOf(region4).filter((q) => q.kind === "waystone" || q.kind === "bridge"), ...lanes.flatMap((l) => evenly2(l, 4))]);
-  structures2.push(...heads.springs);
+  addAll(structures2, heads.springs);
   for (const s of heads.springs) clearings.push({ x: s.x, z: s.z, r: 6 * s.s });
   for (const s of heads.stones) {
     planted3.push({ kind: "boulder", x: s.x, z: s.z, s: Math.round(s.s * 100) / 100, seed: Math.abs(Math.round(s.x * 7 + s.z)) % 4096 });
@@ -69892,7 +70119,7 @@ function settle3(book) {
     if (w.to) clearings[i] = { x: w.to.x, z: w.to.z, r: c2.r };
     else clearings.splice(i, 1);
   }
-  if (spreads(book)) all6.push(...between5({ region: region4, places: places3, towns: towns3, standing: [...all6, ...laid3.others], own: laid3.own, planted: planted3, clearings, worn: worn2, lanes, ways: ways2, bare: bare2, spawns: spawns2, feet: [...people.values(), ...things3, ...wakes, ...guards, ...villagers, ...chests], hearts }));
+  if (spreads(book)) addAll(all6, between5({ region: region4, places: places3, towns: towns3, standing: [...all6, ...laid3.others], own: laid3.own, planted: planted3, clearings, worn: worn2, lanes, ways: ways2, bare: bare2, spawns: spawns2, feet: [...people.values(), ...things3, ...wakes, ...guards, ...villagers, ...chests], hearts }));
   const fifth = (v) => Math.round(v * 5) / 5;
   worn2.forEach((q, i) => {
     worn2[i] = { x: fifth(q.x), z: fifth(q.z), r: fifth(q.r) };
@@ -70132,7 +70359,7 @@ function unpackPlan(b2, book) {
   structures2.forEach((s, i) => {
     if (!bare2.has(i)) clearings.push(roundIt(s));
   });
-  clearings.push(...rows4(b2.clear).map(circle2));
+  addAll(clearings, rows4(b2.clear).map(circle2));
   const places3 = new Map(b2.places.map(({ id: id4, outline, hub }) => {
     if (!hub) return [id4, { row: book.places[id4], outline, hub }];
     const { from: from5, n: n2, doors: doors3, ...more2 } = hub;
@@ -70245,14 +70472,14 @@ function openHomes(plans4) {
   near5 = /* @__PURE__ */ new Map();
   all4 = [];
   const known6 = /* @__PURE__ */ new Set();
-  const hubs2 = plans4.flatMap((p) => [...p.places.values()].flatMap((q) => q.hub ? [q.hub] : [])), shut = new Set(hubs2.flatMap((h) => h.town ? h.structures.filter((_, i) => !h.open?.includes(i)) : []));
+  const hubs2 = plans4.flatMap((p) => [...p.places.values()].flatMap((q) => q.hub ? [q.hub] : [])), shut2 = new Set(hubs2.flatMap((h) => h.town ? h.structures.filter((_, i) => !h.open?.includes(i)) : []));
   openSurfaces(hubs2);
   hangSigns(plans4);
   const sills = new Map(hubs2.flatMap((h) => (h.sills ?? []).flatMap(([i, up]) => {
     const s = h.structures[i];
     return s ? [[s, up]] : [];
   })));
-  for (const p of plans4) for (const s of [...[...p.places.values()].flatMap((q) => q.hub?.structures.filter((o) => !shut.has(o)) ?? []), ...p.structures.filter((o) => KINDS3.has(o.kind) && p.hearts.some((h) => hypot(h.x - o.x, h.z - o.z) < HEART_M))]) {
+  for (const p of plans4) for (const s of [...[...p.places.values()].flatMap((q) => q.hub?.structures.filter((o) => !shut2.has(o)) ?? []), ...p.structures.filter((o) => KINDS3.has(o.kind) && p.hearts.some((h) => hypot(h.x - o.x, h.z - o.z) < HEART_M))]) {
     const room3 = KINDS3.has(s.kind) && !known6.has(s) ? roomOf(s) : null;
     if (!room3) continue;
     known6.add(s);
@@ -71377,7 +71604,7 @@ function sqlState(err) {
 var FAULTS = /* @__PURE__ */ new Set(["0A", "21", "22", "23", "42"]);
 var BUSY = /* @__PURE__ */ new Set(["40", "55"]);
 function openDatabase(opts) {
-  const pool2 = new esm_default.Pool({
+  const pool3 = new esm_default.Pool({
     connectionString: opts.url,
     max: 10,
     connectionTimeoutMillis: CONNECT_MS,
@@ -71408,7 +71635,7 @@ function openDatabase(opts) {
   };
   const check4 = async () => {
     try {
-      await pool2.query("select 1");
+      await pool3.query("select 1");
     } catch (err) {
       if (downSince === null) return down(err);
       later2(wait);
@@ -71428,7 +71655,7 @@ function openDatabase(opts) {
     if (state === null || !BUSY.has(state.slice(0, 2))) down(err);
     return new DatabaseUnavailable(reason(err), { cause: err });
   };
-  pool2.on("error", down);
+  pool3.on("error", down);
   later2(CHECK_EVERY_MS);
   const bind = (target) => async (text4, params) => {
     try {
@@ -71439,11 +71666,11 @@ function openDatabase(opts) {
     }
   };
   return {
-    query: bind(pool2),
+    query: bind(pool3),
     async tx(fn) {
       let client;
       try {
-        client = await pool2.connect();
+        client = await pool3.connect();
       } catch (err) {
         throw translate(err);
       }
@@ -71481,7 +71708,7 @@ function openDatabase(opts) {
     async close() {
       closed2 = true;
       clearTimeout(timer);
-      await pool2.end();
+      await pool3.end();
     }
   };
 }
@@ -90617,10 +90844,10 @@ function checkArrayGuards(arraySchema, guards) {
     }
     if (guards.containsSchema) {
       const minContains = guards.minContains ?? 1;
-      const ceiling = guards.maxContains !== void 0 ? guards.maxContains + 1 : Number.POSITIVE_INFINITY;
+      const ceiling2 = guards.maxContains !== void 0 ? guards.maxContains + 1 : Number.POSITIVE_INFINITY;
       let matches2 = 0;
       for (const item2 of items) {
-        if (guards.containsSchema.safeParse(item2).success && ++matches2 >= ceiling)
+        if (guards.containsSchema.safeParse(item2).success && ++matches2 >= ceiling2)
           break;
       }
       if (matches2 < minContains) {
@@ -91829,6 +92056,8 @@ var frameReportSchema = external_exports.strictObject({
   blades: external_exports.number().min(0).max(1),
   shadows: external_exports.boolean(),
   finish: external_exports.boolean(),
+  detail: external_exports.number().int().min(0).max(3),
+  wantsShadows: external_exports.boolean(),
   seconds: ms,
   frames: count,
   median: ms,
@@ -92472,7 +92701,7 @@ import { randomUUID as randomUUID5 } from "node:crypto";
 // packages/shared/src/settlements/stages.ts
 var STAGES2 = [0, 1, 2, 3, 4, 5, 6, 7];
 var TOP_STAGE = 7;
-var stage = (name3, xp2, lively, reach, apart3, residents, houses2, claim3, upkeep, works2) => ({ name: name3, a: `${/^[AEIOU]/.test(name3) ? "an" : "a"} ${name3.toLowerCase()}`, xp: xp2, lively, reach, apart: apart3, residents, houses: houses2, claim: claim3, upkeep, works: works2 });
+var stage = (name3, xp2, lively, reach, apart4, residents, houses2, claim3, upkeep, works2) => ({ name: name3, a: `${/^[AEIOU]/.test(name3) ? "an" : "a"} ${name3.toLowerCase()}`, xp: xp2, lively, reach, apart: apart4, residents, houses: houses2, claim: claim3, upkeep, works: works2 });
 var STAGE_DEFS = [
   stage("Wild ground", 0, 0, 420, 0, 0, 0, 0, 0, 0),
   stage("Campfire", 20, 3, 460, 0, 0, 0, 0, 0, 0),
@@ -92550,8 +92779,8 @@ function worthOf2(kind3, o = {}) {
 var DAY_BANDS = [[300, 1], [600, 0.5], [1200, 0.25], [Infinity, 0.1]];
 function countsToday(today2, points) {
   let at10 = today2, left = points, out6 = 0;
-  for (const [upTo, share] of DAY_BANDS) {
-    const take = Math.min(left, Math.max(0, upTo - at10));
+  for (const [upTo2, share] of DAY_BANDS) {
+    const take = Math.min(left, Math.max(0, upTo2 - at10));
     out6 += take * share;
     at10 += take;
     left -= take;
@@ -92803,14 +93032,14 @@ var neighboursOf = (s, all6) => {
 var KINDS4 = /* @__PURE__ */ new Set(["cottage", "longhouse", "inn", "chapel", "townhouse", "fine_house", "smithy", "store", "armory", "guildhall", "storehouse", "warehouse", "stables", "watch_house", "harbour_house"]);
 var opensHere = (kind3, culture, stage2) => KINDS4.has(kind3) && culture !== "desert" && !(culture === "steppe" && kind3 === "cottage") && !(stage2 >= 7 && culture === "vale" && (kind3 === "guildhall" || kind3 === "chapel"));
 var roomBehind = (s) => s.open ? roomOf(s) : null;
-var BOARDS4 = 0.06;
+var BOARDS5 = 0.06;
 var FALL3 = 0.19 / 0.3;
 var STEPS_LONG2 = 3.3;
 var STEP_HALF2 = 0.95;
 var SILL2 = 0.15;
 var wallsOf = (s, r) => roomColliders(s, r);
 function floorsOf(s, r, front) {
-  const c2 = cos(s.yaw), n2 = sin(s.yaw), y = s.y + BOARDS4, slab = (u, v, hu, hv, h, tilt) => deckOf(s.x + u * c2 + v * n2, s.z - u * n2 + v * c2, hu, hv, s.yaw, h, tilt), [door, w] = r.door;
+  const c2 = cos(s.yaw), n2 = sin(s.yaw), y = s.y + BOARDS5, slab = (u, v, hu, hv, h, tilt) => deckOf(s.x + u * c2 + v * n2, s.z - u * n2 + v * c2, hu, hv, s.yaw, h, tilt), [door, w] = r.door;
   return [
     ...r.floor.map(([x0, x1, z0, z1]) => slab((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2 + 0.25, (z1 - z0) / 2 + 0.25, y, 0)),
     slab(door, (front + SILL2) / 2, w / 2 + 0.1, (front + SILL2) / 2, y, 0),
@@ -93455,7 +93684,7 @@ function townInput(s, plan2) {
 }
 var RUNS = /^(stone_wall|palisade|low_wall|wattle|hedge|fence|fruit_wall)$/;
 var LIES2 = /* @__PURE__ */ new Set(["veg_bed", "flower_border", "bean_row", "wash_line", "corn", "herb_patch", "garden", "cold_frame"]);
-var HOUSE7 = /* @__PURE__ */ new Set(["cottage", "townhouse", "fine_house", "longhouse", "lodge", "barn", "inn", "store", "smithy", "armory", "chapel", "guildhall", "storehouse", "warehouse", "stables", "watch_house", "harbour_house", "gable_house", "high_house", "byre", "tithe_barn", "keep", "grand_spire", "windmill"]);
+var HOUSE7 = /* @__PURE__ */ new Set(["cottage", "townhouse", "fine_house", "longhouse", "lodge", "barn", "inn", "store", "smithy", "armory", "chapel", "guildhall", "storehouse", "warehouse", "stables", "watch_house", "harbour_house", "gable_house", "high_house", "merchant_house", "minster", "great_tower", "byre", "tithe_barn", "keep", "grand_spire", "windmill"]);
 var DOORLESS = /* @__PURE__ */ new Set(["byre", "windmill"]);
 var PUBLIC2 = /* @__PURE__ */ new Set(["inn", "store", "smithy", "armory", "chapel", "guildhall", "storehouse", "warehouse", "stables", "watch_house", "harbour_house"]);
 function* laySteps(s) {
@@ -93577,18 +93806,18 @@ function wallsOfTown(l) {
       room3(((a.x + b2.x) * (1 - v) + (c2.x + d.x) * v) / 2, ((a.z + b2.z) * (1 - v) + (c2.z + d.z) * v) / 2, p.w * 0.55);
     }
   }
-  const shut = [], colliders2 = [], decks2 = [...l.decks];
+  const shut2 = [], colliders2 = [], decks2 = [...l.decks];
   for (const s of l.structures) {
     const r = roomBehind(s), f = FOOTPRINTS[s.kind];
     if (!r) {
-      shut.push(s);
+      shut2.push(s);
       continue;
     }
     colliders2.push(...wallsOf(s, r));
     decks2.push(...floorsOf(s, r, f.k === "box" ? f.hz : 3));
   }
   for (const p of l.trees) if (p.r > 0) colliders2.push({ k: "circle", x: p.x, z: p.z, r: p.r, h: p.h, tag: "town" });
-  return { colliders: [...structureColliders(shut).map((c2) => ({ ...c2, tag: "town" })), ...colliders2], clears, decks: decks2, ...l.paving ? { paving: l.paving } : {} };
+  return { colliders: [...structureColliders(shut2).map((c2) => ({ ...c2, tag: "town" })), ...colliders2], clears, decks: decks2, ...l.paving ? { paving: l.paving } : {} };
 }
 
 // packages/shared/src/settlements/founding.ts
@@ -93596,7 +93825,7 @@ var CHARTER_COST = 6e3;
 var CHARTER_POINTS = 90;
 var FOUNDER_DAYS = 14;
 var FOUND_APART = 560;
-var ROOM3 = { capital: 760, town: 520, village: 380, harbour: 380, camp: 150, dungeon: 190, gate: 170, ruin: 110, landmark: 90, waystone: 60, bridge: 45 };
+var ROOM4 = { capital: 760, town: 520, village: 380, harbour: 380, camp: 150, dungeon: 190, gate: 170, ruin: 110, landmark: 90, waystone: 60, bridge: 45 };
 var no = (problem2, text4) => ({ ok: false, problem: problem2, text: text4 });
 var RINGS = [8, 16, 26, 38, 50];
 function canFound(x, z2, others) {
@@ -93604,7 +93833,7 @@ function canFound(x, z2, others) {
   if (x < b2.minX + 260 || x > b2.maxX - 260 || z2 < b2.minZ + 260 || z2 > b2.maxZ - 260 || regionAt(x, z2) === null) return no("edge", "Nobody would come out here.");
   for (const o of others) if (o.stage > 0 && hypot(o.x - x, o.z - z2) < FOUND_APART * 1.6 && awayFrom({ id: "~", x, z: z2 }, o) < FOUND_APART) return no("settlement", `Too close to ${o.name}. People would only move from one to the other.`);
   for (const s of contSites()) {
-    const room3 = ROOM3[s.kind];
+    const room3 = ROOM4[s.kind];
     if (room3 !== void 0 && hypot(s.x - x, s.z - z2) < room3) return no("place", "This ground belongs to somebody, or to something.");
   }
   if (waterAt(x, z2)) return no("water", "You are standing in it.");
@@ -93940,14 +94169,14 @@ var turnsLeft = (pts) => {
 var RAYS2 = 90;
 var WAYS = 6;
 var SHIFT3 = 3;
-var ROOM4 = 6;
+var ROOM5 = 6;
 var OPENING = 4.9;
 function ringAround(net, lots, from5, inner) {
   const { g: g2 } = net, pts = [];
   for (const l of lots) if (l.from <= from5) for (const [u, v] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) pts.push(corner(l, u, v));
   for (const st of net.streets) {
-    const upTo = Math.max(0, ...lots.filter((l) => l.street === st && l.from <= from5).map((l) => l.at));
-    if (upTo > 0) for (const p of evenly3(st.points, 5).slice(0, Math.ceil(upTo / 5) + 1)) pts.push(p);
+    const upTo2 = Math.max(0, ...lots.filter((l) => l.street === st && l.from <= from5).map((l) => l.at));
+    if (upTo2 > 0) for (const p of evenly3(st.points, 5).slice(0, Math.ceil(upTo2 / 5) + 1)) pts.push(p);
   }
   if (inner) for (const p of inner.line) pts.push(p);
   if (pts.length < 12) return null;
@@ -93961,7 +94190,7 @@ function ringAround(net, lots, from5, inner) {
     const r2 = hypot(p.x - c2.x, p.z - c2.z), a = atan2(p.x - c2.x, p.z - c2.z), wide2 = Math.ceil(7 / Math.max(10, r2) / (Math.PI * 2) * RAYS2), k = Math.round(a / (Math.PI * 2) * RAYS2);
     for (let i = -wide2; i <= wide2; i++) {
       const q = (k + i + RAYS2 * 2) % RAYS2;
-      need[q] = Math.max(need[q], r2 + ROOM4);
+      need[q] = Math.max(need[q], r2 + ROOM5);
     }
   }
   let r = need.map((_, k) => {
@@ -95047,21 +95276,21 @@ var livingEnemy = (zone2, id4) => {
   const e = id4 === null ? void 0 : zone2.enemies.get(id4);
   return e && e.state !== "dead" ? e : null;
 };
-function distance(a, b2) {
-  return Math.hypot(a.move.x - b2.move.x, a.move.z - b2.move.z);
-}
+var distance = (a, b2) => apart(a.move, b2.move);
+var heightOf = (e) => e.move.mode === DIVING ? e.move.y : void 0;
 var edgeDistance = (from5, to) => distance(from5, to) - to.radius;
 var VIEW_LAG_S = 0.17;
 function inPlayerRange(p, target, range) {
   return edgeDistance(p, target) <= range + RANGE_TOLERANCE + Math.min(1, target.spd * VIEW_LAG_S);
 }
 function canSee(zone2, a, b2) {
-  return a === b2 || !lineOfSightBlocked(zone2.collision, a.move.x, a.move.z, b2.move.x, b2.move.z);
+  const deep2 = a.move.mode === DIVING || b2.move.mode === DIVING;
+  return a === b2 || !lineOfSightBlocked(zone2.collision, a.move.x, a.move.z, b2.move.x, b2.move.z, deep2 ? a.move.y : void 0, deep2 ? b2.move.y : void 0);
 }
 var MAX_TRIP_MS = 300;
 function hadInSight(zone2, p, target) {
   if (canSee(zone2, p, target)) return true;
-  if (target.spd <= 0) return false;
+  if (target.spd <= 0 || p.move.mode === DIVING || target.move.mode === DIVING) return false;
   const { x, z: z2, yaw } = target.move, ran2 = target.spd * (Math.min(MAX_TRIP_MS, p.oneWayMs * 2) + INTERP_DELAY_MS) / 1e3;
   return [1, 0.5].some((k) => !lineOfSightBlocked(zone2.collision, p.move.x, p.move.z, x - Math.sin(yaw) * ran2 * k, z2 - Math.cos(yaw) * ran2 * k));
 }
@@ -95104,8 +95333,14 @@ function against(e, vs) {
   return k;
 }
 var found2 = [];
-function inCircle(zone2, side2, x, z2, r, max) {
-  const hits = zone2.grid.query(x, z2, r + 2, found2).filter((e) => e.kind === side2 && e.state !== "dead" && !isAloft(e) && Math.hypot(e.move.x - x, e.move.z - z2) <= r + e.radius);
+var TALL2 = 0.9;
+function offLevel(zone2, e, y) {
+  if (y === void 0 && e.move.mode !== DIVING) return 0;
+  const { collision: c2 } = zone2, at10 = y ?? ((c2.under ?? c2).water?.(e.move.x, e.move.z)?.level ?? e.move.y + SWIM_DEPTH) - SWIM_DEPTH;
+  return Math.max(0, Math.abs(e.move.y - at10) - TALL2);
+}
+function inCircle(zone2, side2, x, z2, r, max, y) {
+  const hits = zone2.grid.query(x, z2, r + 2, found2).filter((e) => e.kind === side2 && e.state !== "dead" && !isAloft(e) && Math.hypot(e.move.x - x, e.move.z - z2, offLevel(zone2, e, y)) <= r + e.radius);
   if (hits.length > 1) hits.sort((a, b2) => Math.hypot(a.move.x - x, a.move.z - z2) - Math.hypot(b2.move.x - x, b2.move.z - z2));
   if (hits.length > max) hits.length = max;
   return hits;
@@ -95146,7 +95381,7 @@ function createZone(def2, rng2, nextId, now, key12 = def2.id) {
     key: key12,
     def: def2,
     collision,
-    scramble: def2.storey !== void 0 ? collision : { bounds: collision.bounds, height: collision.height, query: collision.query, ...collision.water ? { water: collision.water } : {} },
+    scramble: def2.storey !== void 0 ? collision : { bounds: collision.bounds, height: collision.height, query: collision.query, ...collision.water ? { water: collision.water } : {}, ...collision.under ? { under: collision.under } : {} },
     entities,
     players: /* @__PURE__ */ new Map(),
     enemies,
@@ -95410,10 +95645,10 @@ function payloadFor(def2, abil, finale = false) {
   if (!p) mine2.set(key12, p = { abil, school: def2.school, effects: finale ? def2.finale : def2.effects, kind: "direct" });
   return p;
 }
-function placeField(zone2, by5, id4, abil, x, z2) {
+function placeField(zone2, by5, id4, abil, x, z2, y) {
   const def2 = resolveField(id4, by5.build, abil);
   for (const old of zone2.fields.filter((f2) => f2.by.id === by5.id && f2.def.id === id4)) endField(zone2, old, false);
-  const f = { id: zone2.nextId(), def: def2, by: by5, abil, payload: payloadFor(def2, abil), x, z: z2, nextAt: zone2.now + (def2.trap?.armMs ?? def2.everyMs), end: zone2.now + def2.ms };
+  const f = { id: zone2.nextId(), def: def2, by: by5, abil, payload: payloadFor(def2, abil), x, z: z2, ...y === void 0 ? {} : { y }, nextAt: zone2.now + (def2.trap?.armMs ?? def2.everyMs), end: zone2.now + def2.ms };
   zone2.fields.push(f);
   emitAt(zone2, { e: "field", id: f.id, src: by5.id, field: id4, x: round32(x), z: round32(z2), r: def2.r, start: round22(zone2.now), end: round22(f.end) }, x, z2);
 }
@@ -95427,7 +95662,7 @@ function runFields(zone2) {
     const side2 = f.def.for === "allies" ? "player" : "enemy";
     while (f.nextAt <= zone2.now && f.nextAt <= f.end) {
       f.nextAt += f.def.everyMs;
-      const inside4 = inCircle(zone2, side2, f.x, f.z, f.def.r, f.def.max).filter((e) => e.state !== "evade");
+      const inside4 = inCircle(zone2, side2, f.x, f.z, f.def.r, f.def.max, f.y).filter((e) => e.state !== "evade");
       if (inside4.length === 0) continue;
       if (f.def.trap) {
         endField(zone2, f, true);
@@ -95438,7 +95673,7 @@ function runFields(zone2) {
     }
     if (f.end > zone2.now || !zone2.fields.includes(f)) continue;
     zone2.fields = zone2.fields.filter((o) => o !== f);
-    if (f.def.finale) launch(zone2, { at: zone2.now, by: f.by, payload: payloadFor(f.def, f.abil, true), targets: [], zone: { x: f.x, z: f.z, r: f.def.r, max: f.def.max } });
+    if (f.def.finale) launch(zone2, { at: zone2.now, by: f.by, payload: payloadFor(f.def, f.abil, true), targets: [], zone: { x: f.x, z: f.z, ...f.y === void 0 ? {} : { y: f.y }, r: f.def.r, max: f.def.max } });
   }
 }
 
@@ -95656,18 +95891,18 @@ function impactDelay(src, target, def2) {
   return Math.max(0, distance(src, target) - target.radius) / def2.projectileSpeed * 1e3;
 }
 function areaTargets(zone2, src, def2, target) {
-  const { x, z: z2, yaw } = src.move;
+  const { x, z: z2, yaw } = src.move, y = heightOf(src);
   const foe3 = src.kind === "player" === (def2.allies === true) ? "player" : "enemy";
   switch (def2.area.k) {
     case "line": {
       const { r, width, maxTargets } = def2.area, toward = target ? Math.atan2(target.move.x - x, target.move.z - z2) : yaw;
-      return inCircle(zone2, foe3, x, z2, r, Infinity).filter((e) => insideShape({ k: "line", len: r, width }, x, z2, toward, e.move.x, e.move.z, e.radius)).slice(0, maxTargets);
+      return inCircle(zone2, foe3, x, z2, r, Infinity, y).filter((e) => insideShape({ k: "line", len: r, width }, x, z2, toward, e.move.x, e.move.z, e.radius)).slice(0, maxTargets);
     }
     case "aroundSelf":
-      return inCircle(zone2, foe3, x, z2, def2.area.r, def2.area.maxTargets);
+      return inCircle(zone2, foe3, x, z2, def2.area.r, def2.area.maxTargets, y);
     case "frontCone": {
       const { r, angle, maxTargets } = def2.area;
-      return inCircle(zone2, foe3, x, z2, r, Infinity).filter((e) => insideShape({ k: "cone", r, angle }, x, z2, yaw, e.move.x, e.move.z, e.radius)).slice(0, maxTargets);
+      return inCircle(zone2, foe3, x, z2, r, Infinity, y).filter((e) => insideShape({ k: "cone", r, angle }, x, z2, yaw, e.move.x, e.move.z, e.radius)).slice(0, maxTargets);
     }
     default:
       return [];
@@ -95697,7 +95932,7 @@ function fireAbility(zone2, src, def2, targetId) {
   }
   const target = targetId === null ? null : zone2.entities.get(targetId) ?? null;
   const hitAt = zone2.now + impactDelay(src, target, def2);
-  const ground = def2.area.k === "aroundTarget" && target ? { x: target.move.x, z: target.move.z, r: def2.area.r, max: def2.area.maxTargets, ...def2.allies ? { allies: true } : {} } : null;
+  const ground = def2.area.k === "aroundTarget" && target ? { x: target.move.x, z: target.move.z, ...heightOf(target) === void 0 ? {} : { y: target.move.y }, r: def2.area.r, max: def2.area.maxTargets, ...def2.allies ? { allies: true } : {} } : null;
   emitFire(zone2, src, def2.id, targetId, hitAt, ground?.x, ground?.z);
   runSelfEffects(zone2, src, by5, def2, target);
   const targets = def2.area.k === "single" ? target ? [target.id] : [] : areaTargets(zone2, src, def2, target).map((e) => e.id);
@@ -95738,7 +95973,7 @@ function runSelfEffects(zone2, src, by5, def2, target, leapt = false) {
 function ownBusiness(zone2, p, by5, abil, f, target) {
   switch (f.t) {
     case "field":
-      placeField(zone2, by5, f.field, abil, (target ?? p).move.x, (target ?? p).move.z);
+      placeField(zone2, by5, f.field, abil, (target ?? p).move.x, (target ?? p).move.z, heightOf(target ?? p));
       break;
     case "recover":
       giveHealth(zone2, by5, p, f.share * p.stats.maxHp, abil, "hot");
@@ -95773,13 +96008,15 @@ function dash(zone2, src, f, target) {
   if (f.dir === "target") {
     if (!target) return;
     const c2 = chargeAt(src.move, target.move, src.radius + target.radius, f);
-    startDash(src.move, c2.dx, c2.dz, c2.distance, c2.seconds, f.hop);
+    startDash(src.move, c2.dx, c2.dz, c2.distance, c2.seconds, f.hop, c2.rise);
     emitAt(zone2, { e: "dash", id: src.id }, src.move.x, src.move.z);
     return;
   }
   const yaw = f.dir === "heading" && src.kind === "player" ? src.control.heading : src.move.yaw + (f.dir === "back" ? Math.PI : 0);
   const reach = f.dir === "forward" && target ? Math.max(0.5, distance(src, target) - src.radius - target.radius - 0.3) : Infinity;
-  startDash(src.move, Math.sin(yaw), Math.cos(yaw), Math.min(f.distance, reach), f.seconds, f.hop);
+  const far6 = Math.min(f.distance, reach), deep2 = f.dir === "forward" && target !== null && (src.move.mode === DIVING || target.move.mode === DIVING);
+  const rise = deep2 ? (target.move.y - src.move.y) * far6 / Math.max(1, distance(src, target)) : 0;
+  startDash(src.move, Math.sin(yaw), Math.cos(yaw), deep2 ? Math.sqrt(Math.max(0, far6 * far6 - rise * rise)) : far6, f.seconds, f.hop, rise);
   emitAt(zone2, { e: "dash", id: src.id }, src.move.x, src.move.z);
 }
 function leapAt(zone2, src, abil, f, to) {
@@ -95797,7 +96034,7 @@ function runImpacts(zone2) {
 function land2(zone2, i) {
   if (i.zone) {
     const foe3 = i.by.kind === "player" === (i.zone.allies === true) ? "player" : "enemy";
-    for (const e of inCircle(zone2, foe3, i.zone.x, i.zone.z, i.zone.r, i.zone.max)) applyEffects(zone2, i.by, i.payload, e);
+    for (const e of inCircle(zone2, foe3, i.zone.x, i.zone.z, i.zone.r, i.zone.max, i.zone.y)) applyEffects(zone2, i.by, i.payload, e);
     return;
   }
   for (const id4 of i.targets) {
@@ -95872,7 +96109,7 @@ function applyEffects(zone2, by5, payload, dst, amount2 = 0) {
 function splash(zone2, by5, payload, dst, amount2, r, max) {
   if (amount2 < 1) return;
   const plain = { ...by5, power: 0, crit: 0, done: 1, skill: 1, echo: true };
-  for (const e of inCircle(zone2, dst.kind, dst.move.x, dst.move.z, r, max + 1)) if (e !== dst) damage(zone2, plain, e, { base: amount2, coeff: 0, school: payload.school, abil: payload.abil, kind: "direct" });
+  for (const e of inCircle(zone2, dst.kind, dst.move.x, dst.move.z, r, max + 1, heightOf(dst))) if (e !== dst) damage(zone2, plain, e, { base: amount2, coeff: 0, school: payload.school, abil: payload.abil, kind: "direct" });
 }
 function mostHurt(zone2, id4, r) {
   const me = zone2.players.get(id4);
@@ -95897,14 +96134,16 @@ function startTelegraphs(zone2, src, def2, target, start, end2) {
   const count3 = t3.at === "scatter" ? t3.count ?? 1 : 1;
   const players = [...zone2.players.values()].filter((p) => src.threat.entries.has(p.id) && p.state !== "dead");
   for (let i = 0; i < count3; i++) {
-    let x = src.move.x, z2 = src.move.z;
+    let x = src.move.x, z2 = src.move.z, y = heightOf(src);
     if (t3.at === "target") {
       x = target.move.x;
       z2 = target.move.z;
+      y = heightOf(target);
     } else if (t3.at === "scatter") {
       const p = players[i % Math.max(1, players.length)] ?? target;
       const a = zone2.rng() * Math.PI * 2, d = i < Math.max(1, players.length) ? 0 : 2 + zone2.rng() * (SCATTER_RADIUS - 2);
       const b2 = zone2.def.bounds;
+      y = heightOf(p);
       x = Math.max(b2.minX, Math.min(b2.maxX, p.move.x + Math.sin(a) * d));
       z2 = Math.max(b2.minZ, Math.min(b2.maxZ, p.move.z + Math.cos(a) * d));
     }
@@ -95917,6 +96156,7 @@ function startTelegraphs(zone2, src, def2, target, start, end2) {
       shape: t3.shape,
       x,
       z: z2,
+      ...y === void 0 ? {} : { y },
       yaw: src.move.yaw,
       start: start + delay,
       end: end2 + delay,
@@ -95980,7 +96220,7 @@ function runTelegraphs(zone2) {
       if (dueAt > zone2.now || t3.judged.has(p.id)) continue;
       t3.judged.add(p.id);
       try {
-        if (p.state !== "dead" && !isAloft(p) && wasCaught(t3, p, dueAt)) applyEffects(zone2, t3.by, t3.payload, p);
+        if (p.state !== "dead" && !isAloft(p) && offLevel(zone2, p, t3.y) <= upTo(t3.shape) && wasCaught(t3, p, dueAt)) applyEffects(zone2, t3.by, t3.payload, p);
       } catch (err) {
         takeOut(zone2, p, `${t3.abil} landing`, err);
       }
@@ -95988,6 +96228,7 @@ function runTelegraphs(zone2) {
   }
   zone2.telegraphs = zone2.telegraphs.filter((t3) => !t3.committed || t3.end + MAX_COMPENSATION_MS > zone2.now);
 }
+var upTo = (s) => s.k === "line" ? s.width : "r" in s ? Math.min(s.r, 5) : 5;
 function wasCaught(t3, p, since2) {
   const inside4 = (x, z2) => insideShape(t3.shape, t3.x, t3.z, t3.yaw, x, z2);
   return inside4(p.move.x, p.move.z) && everySince(p.trail, since2, inside4);
@@ -97307,14 +97548,14 @@ function usable(zone2, p, f) {
   return restsFor(p.finds, f.id) === 0;
 }
 function show(p, e, f, says2, got, whole2) {
-  const open6 = [], shut = {};
+  const open6 = [], shut2 = {};
   choicesOf(f).forEach((_, i) => {
     const no5 = against2(p, f, i);
     if (no5 === null) open6.push(i);
-    else shut[i] = no5;
+    else shut2[i] = no5;
   });
   const some5 = got && (got.coins || got.told || got.items.length || Object.keys(got.goods).length);
-  p.outbox.push({ t: "meet", npc: e.id, id: f.id, says: says2, open: open6, shut, ...some5 ? { got: { ...got.coins ? { coins: got.coins } : {}, ...Object.keys(got.goods).length ? { goods: got.goods } : {}, ...got.items.length ? { items: got.items } : {}, ...got.told ? { told: got.told } : {} } } : {}, ...whole2 ? { whole: whole2 } : {} });
+  p.outbox.push({ t: "meet", npc: e.id, id: f.id, says: says2, open: open6, shut: shut2, ...some5 ? { got: { ...got.coins ? { coins: got.coins } : {}, ...Object.keys(got.goods).length ? { goods: got.goods } : {}, ...got.items.length ? { items: got.items } : {}, ...got.told ? { told: got.told } : {} } } : {}, ...whole2 ? { whole: whole2 } : {} });
 }
 var say = (says2, got) => [says2, ...got.lines].filter(Boolean).join("\n\n");
 function meetFind(zone2, p, e, at10) {
@@ -100312,7 +100553,7 @@ function tickAuras(zone2, e) {
     while (pulse && a.nextTick <= zone2.now && a.nextTick <= a.end && e.state !== "dead") {
       a.nextTick += pulse.everyMs;
       const hit5 = { base: pulse.base * a.by.skill, coeff: pulse.coeff * a.by.skill, abil: a.def.id, school: a.def.school, kind: "direct" };
-      for (const foe3 of inCircle(zone2, e.kind === "enemy" ? "player" : "enemy", e.move.x, e.move.z, pulse.r, pulse.max)) damage(zone2, a.by, foe3, hit5);
+      for (const foe3 of inCircle(zone2, e.kind === "enemy" ? "player" : "enemy", e.move.x, e.move.z, pulse.r, pulse.max, heightOf(e))) damage(zone2, a.by, foe3, hit5);
     }
   }
   if (e.activeAuras.some((a) => a.end <= zone2.now)) removeAuras(zone2, e, (a) => a.end <= zone2.now);
@@ -100421,7 +100662,7 @@ function runLeavers(zone2) {
 
 // packages/server/src/world/realm/path.ts
 var GRID2 = 3;
-var ROOM5 = 0.45;
+var ROOM6 = 0.45;
 var LOOK = 0.95;
 var WADE2 = 0.9;
 var SWIMMING2 = 7;
@@ -100431,7 +100672,7 @@ var MOST3 = 4e4;
 var DIRS2 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 function searchWay(world2, a, b2) {
   const free3 = (x, z2) => {
-    const p = resolveCollisions(world2, x, z2, ROOM5);
+    const p = resolveCollisions(world2, x, z2, ROOM6);
     return Math.hypot(p.x - x, p.z - z2) < 0.03;
   };
   const deep2 = (x, z2) => {
@@ -101863,7 +102104,7 @@ var GATE_WORD_MS = 2600;
 var SHOT_MS = 1700;
 var SHARE3 = 0.34;
 var AT_GATE_MS = 8e3;
-var CLIMB2 = {
+var CLIMB3 = {
   id: "piece:climb",
   title: "The Climb",
   at: { x: -20, z: -192 },
@@ -102367,7 +102608,7 @@ var ACRE = meeting3({
   share: 0.3,
   coins: 30
 }, () => across4(fen("reedwick"), place4("longreed"), 125));
-var BOARDS5 = meeting3({
+var BOARDS6 = meeting3({
   id: "boards",
   title: "Never Stop",
   body: "folk_fisher",
@@ -102452,7 +102693,7 @@ var NEARLY = meeting3({
   coins: 6,
   goods: { potion: 1 }
 }, () => across4(fen("waiting"), place4("keeping"), 165));
-var FENSIDE = [NAME2, CHAIR2, ACRE, BOARDS5, TOES2, EARS, FACE, NEARLY];
+var FENSIDE = [NAME2, CHAIR2, ACRE, BOARDS6, TOES2, EARS, FACE, NEARLY];
 
 // packages/server/src/world/realm/pieces/fourth.ts
 var KEEPER = "hollowdown:garrod";
@@ -103650,7 +103891,7 @@ var REALM_PIECES = [FOURTH, GOOSE, HUE, DROVE, TUESDAY, ...ROADSIDE2, ...WOODSID
 
 // packages/server/src/world/vale/pieces.ts
 var PIECE_TICKS = 2;
-var PIECES = [STAMPEDE, KETTLE, COUNT3, STACK_FIRE, LANTERNS2, SERVICE2, SUPPER, CLIMB2, OFF_DUTY, ...MEETINGS];
+var PIECES = [STAMPEDE, KETTLE, COUNT3, STACK_FIRE, LANTERNS2, SERVICE2, SUPPER, CLIMB3, OFF_DUTY, ...MEETINGS];
 var piecesOf3 = (zone2) => zone2.vale ? PIECES : zone2.realm ? REALM_PIECES : [];
 var pieceNamed = (name3, zone2) => (zone2 ? piecesOf3(zone2) : PIECES).find((p) => p.id === `piece:${name3}`);
 var PIECE_NAMES = PIECES.map((p) => p.id.slice(6));
@@ -106288,13 +106529,13 @@ function createSaver(o) {
     tales: diffTales(e.stored?.tales ?? null, state.tales),
     claims: e.stored?.claimed === state.claimed ? [] : state.claimed
   });
-  const confirm = (e, state, upTo) => {
+  const confirm = (e, state, upTo2) => {
     e.stored = state;
-    e.confirmed = upTo;
+    e.confirmed = upTo2;
     e.failures = 0;
     e.failingSince = null;
     e.waiters = e.waiters.filter((w) => {
-      if (w.upTo > upTo) return true;
+      if (w.upTo > upTo2) return true;
       w.resolve();
       return false;
     });
@@ -106319,11 +106560,11 @@ function createSaver(o) {
   };
   const work5 = async (e) => {
     while (e.next && !e.linked && db.up && !stopped) {
-      const state = e.next, upTo = e.captured;
+      const state = e.next, upTo2 = e.captured;
       e.next = null;
       try {
         if (!await store.save(toSave(e, state))) return superseded(e);
-        confirm(e, state, upTo);
+        confirm(e, state, upTo2);
       } catch (err) {
         return failed(e, state, err);
       }
@@ -106422,9 +106663,9 @@ function createSaver(o) {
       return {
         saves: claimed.map((c2) => c2.save),
         done(outcome) {
-          claimed.forEach(({ e, state, upTo }, i) => {
+          claimed.forEach(({ e, state, upTo: upTo2 }, i) => {
             const mine2 = "failed" in outcome ? outcome : outcome[i];
-            if (mine2 === "stored") confirm(e, state, upTo);
+            if (mine2 === "stored") confirm(e, state, upTo2);
             else if (mine2 === "superseded") superseded(e);
             else if ("refused" in mine2) failed(e, state, mine2.refused);
             else {
@@ -106559,7 +106800,7 @@ async function readSettlements(sql, log2) {
         policy: s.policy,
         study: s.study,
         news: s.news,
-        built: s.built.map(({ kind: kind3, lot: at10, shut, harmed }) => ({ kind: kind3, lot: at10, ...shut ? { shut } : {}, ...harmed ? { harmed } : {} })),
+        built: s.built.map(({ kind: kind3, lot: at10, shut: shut2, harmed }) => ({ kind: kind3, lot: at10, ...shut2 ? { shut: shut2 } : {}, ...harmed ? { harmed } : {} })),
         // Deleted while no server was running, or by hand.
         steward: r.here ? s.steward : null,
         helpers: s.helpers.filter((h) => alive.has(h.id))
@@ -106870,7 +107111,7 @@ function createWorldSaver({ db, rows: rows5, saver, world: world2, log: log2, fl
   };
   const saveWorld = async () => {
     for (let busy2 = saver.linkedBusy(); busy2; busy2 = saver.linkedBusy()) await busy2;
-    const change2 = pending2, upTo = captured, claim3 = saver.claimLinked();
+    const change2 = pending2, upTo2 = captured, claim3 = saver.claimLinked();
     pending2 = null;
     try {
       const r = await rows5.save({
@@ -106899,10 +107140,10 @@ function createWorldSaver({ db, rows: rows5, saver, world: world2, log: log2, fl
         return false;
       }
       claim3.done(r.characters);
-      confirmed = upTo;
-      for (const [id4, at10] of owed) if (at10 <= upTo) owed.delete(id4);
+      confirmed = upTo2;
+      for (const [id4, at10] of owed) if (at10 <= upTo2) owed.delete(id4);
       waiters = waiters.filter((w) => {
-        if (w.upTo > upTo) return true;
+        if (w.upTo > upTo2) return true;
         w.resolve();
         return false;
       });
@@ -108902,9 +109143,9 @@ function runTrap(life, t3) {
 
 // packages/server/src/world/instances/waters.ts
 var floods = /* @__PURE__ */ new WeakMap();
-function turnWater(life, pool2, level4, seconds, alarm) {
-  const p = life.pools[pool2], def2 = life.def.pools.find((x) => x.id === pool2), { now } = life.zone, from5 = levelNow(life, pool2);
-  life.pools[pool2] = { from: from5, to: def2.levels[level4], start: now, end: now + seconds * 1e3, level: level4, told: false, ...alarm ? { alarm } : {} };
+function turnWater(life, pool3, level4, seconds, alarm) {
+  const p = life.pools[pool3], def2 = life.def.pools.find((x) => x.id === pool3), { now } = life.zone, from5 = levelNow(life, pool3);
+  life.pools[pool3] = { from: from5, to: def2.levels[level4], start: now, end: now + seconds * 1e3, level: level4, told: false, ...alarm ? { alarm } : {} };
   void p;
   life.version++;
 }
@@ -108951,14 +109192,14 @@ function runWaters(life) {
   for (const p of zone2.players.values()) {
     if (p.state === "dead") continue;
     let depth = 0;
-    for (const pool2 of def2.pools) if (pool2.shapes.some((s) => inConvex(s, p.move.x, p.move.z))) depth = Math.max(depth, levelNow(life, pool2.id) - zone2.collision.height(p.move.x, p.move.z));
+    for (const pool3 of def2.pools) if (pool3.shapes.some((s) => inConvex(s, p.move.x, p.move.z))) depth = Math.max(depth, levelNow(life, pool3.id) - zone2.collision.height(p.move.x, p.move.z));
     const wading = p.activeAuras.some((a) => a.def.id === "wading");
     if (depth > WAIST_M && !wading) applyAura(zone2, p, "wading", snapshotAttacker(p), zone2.now);
     else if (wading && depth < WAIST_M - 0.12) removeAuras(zone2, p, (a) => a.def.id === "wading");
   }
 }
-function wetFeet(life, p, pool2, level4) {
-  const def2 = life.def.pools.find((x2) => x2.id === pool2), { x, z: z2 } = p.move;
+function wetFeet(life, p, pool3, level4) {
+  const def2 = life.def.pools.find((x2) => x2.id === pool3), { x, z: z2 } = p.move;
   return life.zone.collision.height(x, z2) < level4 - 0.03 && def2.shapes.some((s) => inConvex(s, x, z2));
 }
 function strike2(life, f) {
@@ -109363,8 +109604,8 @@ function commandBoss(life, e) {
 var FIELDS3 = 16;
 var REACH_M3 = 120;
 function createLife(zone2, def2) {
-  const ground = groundOf(def2.id), shut = def2.gates.filter((g2) => !g2.open);
-  zone2.collision.swap([], shut.map((g2) => gateColliderOf(def2.id, g2.id)));
+  const ground = groundOf(def2.id), shut2 = def2.gates.filter((g2) => !g2.open);
+  zone2.collision.swap([], shut2.map((g2) => gateColliderOf(def2.id, g2.id)));
   let nav = null;
   const softer = /* @__PURE__ */ new Map();
   const fields2 = /* @__PURE__ */ new Map(), told5 = /* @__PURE__ */ new WeakMap();
@@ -109497,7 +109738,7 @@ function wireOf(life, p) {
   }
   return { id: life.def.id, size: life.size, startedAt: life.startedAt, endedAt: life.endedAt, open: [...life.open], pools: pools2, used: [...life.used, ...life.emptied.get(whoIs(p)) ?? []], bosses, checkpoint: life.point.id };
 }
-var levelNow = (life, pool2) => poolLevel(life.pools[pool2], life.zone.now);
+var levelNow = (life, pool3) => poolLevel(life.pools[pool3], life.zone.now);
 function roomSpot(def2, room3) {
   const f = def2.floors.find((x) => x.room === room3);
   if (!f) return null;
@@ -110219,7 +110460,7 @@ var FIRST_WAYS = 5;
 var FORGETS_MS = 5 * 6e4;
 var DOORS2 = 3;
 var DOOR_TICKS = 70;
-var BODY18 = 0.42;
+var BODY19 = 0.42;
 var LOOKS_UP_M = 4.2;
 var towns2 = /* @__PURE__ */ new WeakMap();
 var hubs = /* @__PURE__ */ new WeakMap();
@@ -110228,7 +110469,7 @@ function hubsOf(zone2) {
   if (!list14) hubs.set(zone2, list14 = BOOKS.flatMap((b2) => [...planOf(b2.id).places].flatMap(([id4, p]) => p.hub ? [{ id: id4, region: b2.id, hub: p.hub }] : [])));
   return list14;
 }
-var streetsOf = (zone2, hub) => createStreets(Math.round(hub.square.x), Math.round(hub.square.z), Math.ceil(hub.r) + 8, (x, z2) => isClear2(zone2.collision, x, z2, BODY18));
+var streetsOf = (zone2, hub) => createStreets(Math.round(hub.square.x), Math.round(hub.square.z), Math.ceil(hub.r) + 8, (x, z2) => isClear2(zone2.collision, x, z2, BODY19));
 function townOf2(zone2, h) {
   let all6 = towns2.get(zone2);
   if (!all6) towns2.set(zone2, all6 = /* @__PURE__ */ new Map());
@@ -111197,9 +111438,9 @@ function discover(zone2, p) {
 }
 
 // packages/server/src/world/vale/ways.ts
-var BODY19 = 0.44;
+var BODY20 = 0.44;
 var streets = null;
-var larkwell = () => streets ??= createStreets(TOWN.x, TOWN.z, 60, (x, z2) => collisionOf().free(x, z2, BODY19));
+var larkwell = () => streets ??= createStreets(TOWN.x, TOWN.z, 60, (x, z2) => collisionOf().free(x, z2, BODY20));
 function learnWay(x, z2) {
   const s = larkwell();
   if (s.knows(x, z2)) return false;
@@ -111697,22 +111938,22 @@ function usable2(zone2, e, def2, dist3, sees2) {
   if ((e.cooldowns.get(def2.id) ?? 0) > zone2.now) return false;
   return sees2 || def2.target === "none";
 }
-var pool = [];
+var pool2 = [];
 function choose2(zone2, e, foe3) {
   if (e.def.abilities.length === 0 || zone2.now < e.nextAbilityAt) return null;
   const dist3 = edgeDistance(e, foe3), sees2 = canSee(zone2, e, foe3);
-  pool.length = 0;
+  pool2.length = 0;
   let total2 = 0;
   for (const id4 of e.def.abilities) {
     const def2 = ENEMY_ABILITIES[id4];
     if (!def2) throw new Error(`enemy ${e.def.id} has unknown ability ${id4}`);
     if (usable2(zone2, e, def2, dist3, sees2)) {
-      pool.push(def2);
+      pool2.push(def2);
       total2 += def2.ai.weight;
     }
   }
   let roll4 = zone2.rng() * total2;
-  for (const def2 of pool) {
+  for (const def2 of pool2) {
     roll4 -= def2.ai.weight;
     if (roll4 < 0) return def2;
   }
@@ -111813,7 +112054,7 @@ var free = (e, kind3) => {
   const k = kindOfBody(e.def);
   return kind3 === "hunter" ? k === "pack" : k === "rooter" || k === "grazer";
 };
-var apart2 = (a, b2) => Math.hypot(a.move.x - b2.move.x, a.move.z - b2.move.z);
+var apart3 = (a, b2) => Math.hypot(a.move.x - b2.move.x, a.move.z - b2.move.z);
 var huntOf = (zone2, id4) => hunts.get(zone2)?.get(id4);
 function runHunts(zone2) {
   if (zone2.tick % 20 !== 7 || !zone2.sleeps || zone2.dungeon) return;
@@ -111835,13 +112076,13 @@ function begin2(zone2, p) {
   let asked2 = 0;
   for (const e of zone2.grid.query(p.move.x, p.move.z, SEEN_TO, near16)) {
     if (!free(e, "hunter")) continue;
-    const d = apart2(e, p);
+    const d = apart3(e, p);
     if (d < SEEN_FROM || d > SEEN_TO) continue;
     if (++asked2 > 5) break;
     let prey2 = null, best = PREY_TO;
-    for (const o of zone2.grid.query(e.move.x, e.move.z, PREY_TO, [])) if (free(o, "prey") && o.level <= e.level + 2 && apart2(o, e) > PREY_FROM && apart2(o, e) < best && apart2(o, p) > SEEN_FROM * 0.7 && apart2(o, p) < SEEN_TO) {
+    for (const o of zone2.grid.query(e.move.x, e.move.z, PREY_TO, [])) if (free(o, "prey") && o.level <= e.level + 2 && apart3(o, e) > PREY_FROM && apart3(o, e) < best && apart3(o, p) > SEEN_FROM * 0.7 && apart3(o, p) < SEEN_TO) {
       prey2 = o;
-      best = apart2(o, e);
+      best = apart3(o, e);
     }
     if (!prey2) continue;
     pack.length = 0;
@@ -111892,7 +112133,7 @@ var huntState = {
       stopMoving(e.ai);
       return "roam";
     }
-    const d = apart2(e, prey2), reach = BITE_M + prey2.radius;
+    const d = apart3(e, prey2), reach = BITE_M + prey2.radius;
     if (d > reach) {
       run(zone2, e, prey2.move.x, prey2.move.z, h.escapes && d < 6 ? 0.8 : 1);
       return null;
@@ -111918,9 +112159,9 @@ var fleeState = {
     let hunter = null, d = Infinity;
     for (const id4 of h?.pack ?? []) {
       const o = zone2.enemies.get(id4);
-      if (o && o.ai.state === "hunt" && apart2(o, e) < d) {
+      if (o && o.ai.state === "hunt" && apart3(o, e) < d) {
         hunter = o;
-        d = apart2(o, e);
+        d = apart3(o, e);
       }
     }
     if (!h || !hunter || zone2.now > h.until) {
@@ -111934,7 +112175,7 @@ var fleeState = {
     }
     const dx = (e.move.x - hunter.move.x) / Math.max(0.1, d), dz = (e.move.z - hunter.move.z) / Math.max(0.1, d), bend = Math.sin(zone2.now / 700 + e.id) * 0.5;
     let ax = dx - dz * bend, az = dz + dx * bend;
-    const p = zone2.players.get(h.by), out6 = p ? apart2(e, p) : 0;
+    const p = zone2.players.get(h.by), out6 = p ? apart3(e, p) : 0;
     if (p && out6 > BENDS_M) {
       const k = Math.min(1.4, (out6 - BENDS_M) / 10);
       ax += (p.move.x - e.move.x) / out6 * k;
@@ -112571,7 +112812,7 @@ function packAt(zone2, e) {
   return n2 ? { x: x / n2, z: z2 / n2 } : null;
 }
 function waterFrom(zone2, e) {
-  const { collision: c2 } = zone2, wet4 = c2.water ? (x, z2) => (c2.water(x, z2)?.depth ?? 0) > 0.05 : zone2.vale ? (x, z2) => zone2.vale.wet(x, z2) : null;
+  const { collision: c2 } = zone2, wet4 = zone2.vale ? (x, z2) => zone2.vale.wet(x, z2) : c2.water ? (x, z2) => (c2.water(x, z2)?.depth ?? 0) > 0.05 : null;
   if (!wet4 || zone2.vale && zone2.vale.dry(e.move.x, e.move.z)) return null;
   for (const d of [2, 4, WATER_M]) for (let i = 0; i < 8; i++) {
     const a = i / 8 * Math.PI * 2;
@@ -113336,7 +113577,7 @@ function runCommands(zone2, p) {
     c2.heading = headingOf(cmd3);
     noteCommand(p, cmd3);
     settlePace(c2.pace, cmd3.seq);
-    c2.moving = Math.abs(cmd3.mx) + Math.abs(cmd3.mz) > 0.01 || !p.move.grounded || p.move.dashT > 0;
+    c2.moving = Math.abs(cmd3.mx) + Math.abs(cmd3.mz) + (p.move.mode === DIVING ? Math.abs(cmd3.my ?? 0) : 0) > 0.01 || !p.move.grounded || p.move.dashT > 0;
     recordTrail(p.trail, cmd3.at, p.move.x, p.move.z);
     if (p.activeAuras.length > 0 && (cmd3.mx !== 0 || cmd3.mz !== 0)) endGuard(zone2, p);
     if (c2.moving && p.casting) onMoveWhileCasting(zone2, p, cmd3.seq, cmd3.at);
@@ -113356,14 +113597,44 @@ function runActions(zone2, p) {
 var BURN_EVERY_TICKS = 10;
 var BURN_SHARE = 0.1;
 var HEAT_M = 0.4;
+var DROWNING = "drowning";
 function runWaters2(zone2) {
-  if (zone2.collision.water && zone2.tick % BURN_EVERY_TICKS === 4) forEach(zone2, zone2.players, "burning", burn);
+  if (!zone2.collision.water) return;
+  if (zone2.tick % BURN_EVERY_TICKS === 4) forEach(zone2, zone2.players, "burning", burn);
+  forEach(zone2, zone2.players, "breathing", breathe);
 }
 function burn(zone2, p) {
   if (p.state === "dead") return;
   const w = zone2.collision.water(p.move.x, p.move.z);
   if (!w || w.kind !== "lava" || p.move.y > w.level + HEAT_M) return;
   damage(zone2, nobody(p.level), p, { base: p.stats.maxHp * BURN_SHARE, coeff: 0, school: "fire", abil: null, kind: "dot" });
+}
+var nextGasp = /* @__PURE__ */ new WeakMap();
+function isUnder2(zone2, p) {
+  if (p.move.mode !== DIVING) return false;
+  const { collision: c2 } = zone2, w = (c2.under ?? c2).water(p.move.x, p.move.z);
+  return w !== null && p.move.y < w.level - SWIM_DEPTH - BREATH.head;
+}
+function breathe(zone2, p) {
+  const { air = null } = p.self, under2 = p.state !== "dead" && isUnder2(zone2, p);
+  if (air === null && !under2) return;
+  if (p.state === "dead") {
+    p.self.air = null;
+    nextGasp.delete(p);
+    return;
+  }
+  const left = air ? airLeft(air, zone2.now) : BREATH.seconds, rate = under2 ? -1 : BREATH.back;
+  if (!under2) nextGasp.delete(p);
+  if (!under2 && left >= BREATH.seconds) {
+    p.self.air = null;
+    return;
+  }
+  if (!air || air.rate !== rate) p.self.air = { left, at: zone2.now, rate, max: BREATH.seconds };
+  if (!under2 || left > 0) return;
+  const due = nextGasp.get(p) ?? zone2.now;
+  if (zone2.now < due) return;
+  nextGasp.set(p, due + BREATH.hurtMs);
+  damage(zone2, nobody(p.level), p, { base: p.stats.maxHp * BREATH.share, coeff: 0, school: "frost", abil: DROWNING, kind: "dot" });
 }
 
 // packages/server/src/sim/tick.ts

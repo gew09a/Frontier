@@ -126,7 +126,7 @@ var ROUND_OUT = 1.15;
 
 // packages/shared/src/world.ts
 var CELL = 8;
-function createCollisionWorld(bounds, colliders2, height2, climb, storey) {
+function createCollisionWorld(bounds, colliders2, height2, climb, storey, wet3 = {}) {
   const cells5 = /* @__PURE__ */ new Map();
   const key5 = (cx, cz) => (cx + 4096) * 8192 + (cz + 4096);
   const eachCell = (c2, visit) => {
@@ -150,6 +150,7 @@ function createCollisionWorld(bounds, colliders2, height2, climb, storey) {
     height: height2,
     ...climb === void 0 ? {} : { climb },
     ...storey === void 0 ? {} : { storey },
+    ...wet3,
     query: (x, z) => cells5.get(key5(Math.floor(x / CELL), Math.floor(z / CELL))) ?? none5,
     swap(remove, fresh2) {
       const gone2 = new Set(remove);
@@ -240,8 +241,11 @@ function resolveCollisions(world, x, z, r, feet = -Infinity, hold3 = -Infinity) 
   return out;
 }
 
+// packages/shared/src/diving.ts
+var EASE = 1 - Math.exp(-INPUT_DT / 0.2);
+
 // packages/shared/src/flight.ts
-var EASE = 1 - Math.exp(-INPUT_DT / 0.3);
+var EASE2 = 1 - Math.exp(-INPUT_DT / 0.3);
 var EASE_FAST = 1 - Math.exp(-INPUT_DT / 0.6);
 
 // packages/shared/src/exact.ts
@@ -728,6 +732,7 @@ function createLandCollision(o) {
     height: height2,
     water: water2,
     climb,
+    under: { height: land2, water: (x, z) => o.water(x, z) },
     warm(x, z, r, budget) {
       const cx = cellOf(x), cz = cellOf(z);
       let took = 0, ordered = 0;
@@ -2045,6 +2050,11 @@ var TOWN_FOOTPRINTS = {
   dung_heap: { k: "circle", r: 1.2, h: 0.8 },
   wattle: { k: "box", hx: 1.5, hz: 0.08, h: 1.15 },
   pond: { k: "none" },
+  town_hall: { k: "gate", open: 3.45, hx: 4.2, hz: 2.8, h: 23 },
+  minster: { k: "box", hx: 5.4, hz: 9.7, h: 32 },
+  great_tower: { k: "box", hx: 3.6, hz: 3.6, h: 28 },
+  great_gate: { k: "gate", open: 3, hx: 6.2, hz: 2.4, h: 19 },
+  merchant_house: { k: "box", hx: 2.4, hz: 4.3, h: 18 },
   gable_house: { k: "box", hx: 2.4, hz: 4.3, h: 9 },
   byre: { k: "box", hx: 3.1, hz: 2, h: 4.4 },
   tithe_barn: { k: "box", hx: 7, hz: 3.9, h: 8 },
@@ -2613,7 +2623,6 @@ function lakeAt(x, z) {
   const wobble = 1 + 0.07 * sin(a * 3 + 1.1) + 0.05 * sin(a * 5 - 0.6) + 0.03 * sin(a * 9 + 2) + wild * (0.17 * sin(a * 2 + 0.5) + 0.1 * sin(a * 4 + 2.4));
   return hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) / inBay(a, wobble);
 }
-var DEEP = 0.76;
 var QUARRY_FLOOR = [[27, 3], [29, 22], [21, 33], [18, 49], [3, 56], [-14, 47], [-18, 31], [-31, 17], [-34, -6], [-24, -23], [-28, -38], [-13, -51], [4, -47], [10, -32], [24, -21], [31, -9]];
 var QUARRY = {
   x: -230,
@@ -2817,6 +2826,8 @@ var REACH3 = {
   grave_light: [-0.35, 0.36, -0.35, 0.37],
   gravestone: [-0.31, 0.52, -0.23, 0.77],
   great_bell: [-2.75, 2.75, -2.25, 2.25],
+  great_gate: [-6.14, 6.14, -2.31, 2.28],
+  great_tower: [-3.48, 3.48, -3.48, 3.72],
   grind_stone: [-0.3, 0.44, -0.37, 0.37],
   guildhall: [-5.04, 5.04, -4.04, 5.53],
   hand_cart: [-0.44, 0.44, -1.1, 1.51],
@@ -2910,8 +2921,10 @@ var REACH3 = {
   market_cross: [-1.74, 1.74, -1.74, 1.72],
   marsh_lantern: [-0.39, 0.76, -0.1, 0.1],
   mead_hall: [-4.5, 4.5, -8.5, 8.5],
+  merchant_house: [-2.52, 2.52, -4.37, 5.13],
   mill_wheel: [-1.45, 1.45, -5.93, 3.54],
   mine_entrance: [-3.5, 3.59, -2.01, 2.7],
+  minster: [-5.42, 5.42, -9.98, 9.53],
   mother_hive: [-2.11, 2.11, -2.12, 2.32],
   mud_house: [-2.98, 2.98, -2.58, 4.09],
   name_wall: [-2.3, 2.5, -0.2, 0.32],
@@ -3030,6 +3043,7 @@ var REACH3 = {
   tool_rack: [-0.9, 0.9, -0.05, 0.2],
   topiary: [-2.48, 1.92, -1.01, 1.01],
   tor_stack: [-7.24, 6.98, -5.41, 5.21],
+  town_hall: [-4.16, 4.16, -2.76, 2.76],
   townhouse: [-2.7, 2.75, -2.66, 3.62],
   training_dummy: [-0.97, 0.76, -0.24, 0.31],
   tread_crane: [-1.62, 1.63, -3.3, 1.5],
@@ -3166,10 +3180,14 @@ var SPREAD = {
   mesarock: 2.98,
   metro_chapel: 4.95,
   metro_gate: 4.82,
+  metro_great_gate: 6.1,
+  metro_great_tower: 4.69,
   metro_guildhall: 6.43,
   metro_house: 3.7,
   metro_keep: 8,
+  metro_minster: 9.98,
   metro_tower: 2.23,
+  metro_town_hall: 3.32,
   metro_wall: 2.09,
   mill: 3.16,
   mossoak: 1.84,
@@ -5242,8 +5260,8 @@ function* arms(o, land2, reach, rng2) {
     const ways2 = all5.filter((w) => w.points.length > 4);
     let best = ways2.slice(0, 1), most3 = -Infinity;
     for (const v of ways2) for (const w of ways2) {
-      const apart = Math.abs(turnOf(v.t - w.t)), score = v.long + w.long + v.to - Math.max(0, 2.2 - apart) * 90;
-      if (score > most3 && apart > 1.4) {
+      const apart2 = Math.abs(turnOf(v.t - w.t)), score = v.long + w.long + v.to - Math.max(0, 2.2 - apart2) * 90;
+      if (score > most3 && apart2 > 1.4) {
         most3 = score;
         best = [v, w];
       }
@@ -5583,6 +5601,256 @@ function straightAhead(streets, p, most3 = 110, open3) {
   return best;
 }
 
+// packages/shared/src/town/market.ts
+var STALLS = [0, 0, 0, 0, 1, 5, 8, 11];
+var ON_MARKET = /* @__PURE__ */ new Set(["fountain", "well", "statue", "notice_board", "market", "campfire", "banner", "gibbet", "waystone", "market_cross", "tolbooth", "cistern", "altar_stone"]);
+function over(m) {
+  const n2 = (m.wedge ? m.rim.length - 2 : m.rim.length) / 2, front = m.rim.slice(0, n2 + 1), back3 = !m.wedge ? [front[0], ...m.rim.slice(n2 + 1).reverse(), front[n2]] : m.rim.slice(n2 + 1).reverse(), flip = far(front[0], back3[0]) > far(front[n2], back3[n2]);
+  const on = (l, t3) => {
+    const k = Math.max(0, Math.min(n2 - 1e-6, t3 * n2)), i = Math.floor(k);
+    return mix2(l[i], l[i + 1], k - i);
+  };
+  return (t3, f) => {
+    const u = flip ? 1 - t3 : t3;
+    return mix2(on(front, u), on(back3, u), f);
+  };
+}
+function setMarket(g2, m, o, wanted, r, streets = []) {
+  const at4 = over(m), { yaw } = m, seed = () => Math.floor(r() * 1e8), has = (k) => wanted.includes(k);
+  const put3 = (k, t3, f, turn2 = 0, opt = {}) => {
+    const p = at4(t3, f);
+    return g2.put(k, p.x, p.z, yaw + turn2, { seed: seed(), ...opt }) ? p : null;
+  };
+  const first = (k, spots2, turn2 = 0, opt = {}) => {
+    for (const [t3, f] of spots2) {
+      const p = put3(k, t3, f, turn2, opt);
+      if (p) return p;
+    }
+    return null;
+  };
+  const door = (k, p, out3, turn2) => {
+    g2.door(k, { ...from({ ...p, yaw: yaw + turn2 }, 0, out3), yaw: yaw + turn2 });
+  };
+  const anywhere = (k, spots2) => first(k, spots2, 0, { large: true, gap: 0.3 }) ?? first(k, Array.from({ length: 60 }, (_, i) => [0.1 + i % 12 * 0.073, 0.12 + Math.floor(i / 12) * 0.19]), 0, { large: true, gap: 0.08 });
+  const spot2 = (t3, f, turn2 = 0) => ({ ...at4(t3, f), yaw: yaw + turn2 });
+  const spots = m.green ? { stone: spot2(0.16, 0.3, 0.4), wake: spot2(0.24, 0.42), chest: spot2(0.5, 0.92, Math.PI) } : { stone: spot2(0.95, 0.24, -0.6), wake: spot2(0.88, 0.32), chest: spot2(0.97, 0.7, 1.2) };
+  g2.keep(spots.stone.x, spots.stone.z, 1.9);
+  g2.keep(spots.wake.x, spots.wake.z, 1.3);
+  for (const w of g2.land.roads) if (w.points.some((p) => far(p, m) < 70)) {
+    for (const p of evenly(w.points, 2)) if (far(p, m) < 45 && toRim(m.rim, p) < 1) g2.keep(p.x, p.z, 1.15);
+  }
+  const worn2 = (a, b2, half = 0.5) => {
+    const l = far(a, b2);
+    if (l < 2) return;
+    const k = (r() - 0.5) * 0.3, c2 = mix2(a, b2, 0.5);
+    g2.paths.push({ points: [a, { x: c2.x + (b2.z - a.z) * k, z: c2.z - (b2.x - a.x) * k }, b2], half, laid: false });
+  };
+  if (m.green) {
+    const s = Math.min(1, m.hz / 9), level2 = (t3, f) => {
+      const c2 = at4(t3, f), hs = [0, 1, 2, 3, 4, 5].map((i) => g2.land.height(c2.x + sin(i * 1.05) * 4.2 * s, c2.z + cos(i * 1.05) * 3.6 * s));
+      return Math.max(...hs) - Math.min(...hs);
+    };
+    const [pt, pf] = (m.wedge ? [[0.8, 0.52], [0.76, 0.55], [0.84, 0.5]] : [[0.7, 0.56], [0.66, 0.5], [0.74, 0.5], [0.7, 0.44], [0.62, 0.6]]).reduce((a, b2) => level2(b2[0], b2[1]) < level2(a[0], a[1]) - 0.1 ? b2 : a), pond = level2(pt, pf) < 1.1 ? put3("pond", pt, pf, r() * 6, { s: 0.94 * s, any: true }) : null;
+    if (pond) g2.block({ ...pond, yaw, hx: 4.6 * s, hz: 3.6 * s });
+    const fire = has("campfire") ? first("campfire", [[0.36, 0.46], [0.42, 0.5], [0.3, 0.6], [0.52, 0.5]], 0, { large: true }) : null;
+    if (fire) {
+      door("campfire", fire, 1.8, 0);
+      g2.keep(fire.x, fire.z, 1.7);
+      g2.patches.push({ ...fire, yaw, hx: 2.3, hz: 2.2, of: "mud" });
+    }
+    const wet3 = has("cistern") ? "cistern" : "well", well = has("well") || has("cistern") || !fire ? anywhere(wet3, [[0.3, 0.5], [0.24, 0.55], [0.44, 0.4]]) : null;
+    if (well) {
+      door(wet3, well, 1.9, 0.5);
+      g2.patches.push({ ...well, yaw: yaw + 0.4, hx: 2.5, hz: 2.3, of: "yard" });
+      const c2 = from({ ...well, yaw }, 2.5, -0.6);
+      g2.put("trough", c2.x, c2.z, yaw + 1.3, { seed: seed(), gap: 0.1 });
+    }
+    for (const [k, t3, f] of [["statue", 0.46, 0.4], ["altar_stone", 0.46, 0.4], ["fountain", 0.46, 0.4], ["market_cross", 0.47, 0.34]]) if (has(k)) {
+      const p = put3(k, t3, f, 0, { large: true, gap: 0.3 });
+      if (p) door(k, p, 2.4, 0);
+    }
+    {
+      const p = at4(0.46, 0.76);
+      if (g2.tree(p.x, p.z, "square", 0.97, 1.3)) for (const a of [0.2, 2.4, 4.4]) {
+        const b2 = from({ ...p, yaw: yaw + a }, 0, 1.75);
+        g2.put("bench", b2.x, b2.z, yaw + a, { gap: 0 });
+      }
+    }
+    const oven = o.stage >= 3 ? first("bread_oven", [[0.16, 0.72], [0.22, 0.8], [0.86, 0.74]], Math.PI * 0.12, { gap: 0.4 }) : null;
+    if (oven) {
+      const c2 = from({ ...oven, yaw }, 2.2, -0.4);
+      g2.put("log_pile", c2.x, c2.z, yaw + 1.4, { seed: seed(), gap: 0.05 });
+      g2.patches.push({ ...from({ ...oven, yaw }, 0, 1.4), yaw, hx: 2, hz: 1.6, of: "mud" });
+    }
+    if (has("notice_board")) {
+      const p = anywhere("notice_board", [[0.52, 0.12], [0.42, 0.14], [0.6, 0.16]]);
+      if (p) door("notice_board", p, 1.6, 0);
+    }
+    if (o.stage >= 4) {
+      first("stocks", [[0.57, 0.24], [0.4, 0.2], [0.3, 0.2]], 0.3, { gap: 0.3 });
+      const c2 = { ...at4(0.9, 0.42), yaw: yaw + 0.25 }, q = 2.3;
+      if (g2.room(c2.x, c2.z, 2.4)) {
+        for (const [u, v, u1, v1] of [[-q, -q, q, -q], [q, -q, q, q], [-q, q, -q, -q], [q, q, 0.4, q]]) g2.run("wattle", from(c2, u, v), from(c2, u1, v1), seed() % 1e3);
+        g2.patches.push({ ...c2, hx: q, hz: q, of: "mud" });
+        const t3 = from(c2, 1.1, -1.4);
+        g2.put("trough", t3.x, t3.z, c2.yaw, { s: 0.7, gap: 0 });
+      }
+    }
+    const n3 = Math.max(STALLS[o.stage], wanted.filter((k) => k === "market").length);
+    for (let i = 0; i < n3; i++) {
+      const p = anywhere("market", [[0.4 + i * 0.13, 0.16], [0.25 + i * 0.13, 0.2]]);
+      if (p) door("market", p, 2.2, 0);
+    }
+    const inn2 = at4(0.12, 0.05), mid = well ?? fire ?? at4(0.4, 0.5);
+    worn2(at4(0.36, -0.1), mid);
+    if (oven) worn2(mid, from({ ...oven, yaw }, 0, 2));
+    worn2(inn2, at4(0.52, 1.02), 0.42);
+    worn2(at4(0.54, -0.05), mid, 0.36);
+    return spots;
+  }
+  const deep2 = (t3) => far(at4(t3, 0), at4(t3, 1));
+  const hall2 = o.stage >= 5 ? first("tolbooth", [[0.8, 0.52], [0.76, 0.54], [0.84, 0.5], [0.72, 0.55], [0.86, 0.62], [0.8, 0.68], [0.7, 0.66], [0.86, 0.4], [0.78, 0.4]], 0, { gap: 0.4, large: true }) : null;
+  if (hall2) {
+    door("tolbooth", hall2, 4, 0);
+    g2.block({ ...hall2, yaw, hx: 4.2, hz: 2.8 });
+  }
+  const free = (p) => (g2.edge(p) < -0.2 || within(m.rim, p.x, p.z)) && !(hall2 && far(p, hall2) < 3.4);
+  const seen = o.stage >= 6 && streets.length > 0, axis = !seen ? [] : Array.from({ length: 65 }, (_, i) => [0.24 + i % 13 * 0.05, 0.28 + Math.floor(i / 13) * 0.12]).map((q) => {
+    const p = at4(q[0], q[1]);
+    return { q, v: straightAhead(streets, p, 110, free) + straightAhead(streets, p) * 0.2 - Math.abs(q[0] - 0.55) * 8 };
+  }).sort((a, b2) => b2.v - a.v).map((c2) => c2.q);
+  const proud = seen && has("fountain") ? "fountain" : has("statue") ? "statue" : has("altar_stone") ? "altar_stone" : has("fountain") ? "fountain" : "market_cross", cross2 = first(proud, [...axis, [0.58, 0.5], [0.56, 0.52]], 0, { large: true, gap: 0.2 });
+  if (cross2) {
+    const wide2 = proud === "fountain" ? 3.3 : 2.7;
+    door(proud, cross2, wide2, 0);
+    g2.keep(cross2.x, cross2.z, wide2);
+  }
+  for (const k of ["statue", "altar_stone"]) if (seen && k !== proud && has(k)) {
+    const c2 = first(k, axis, 0, { large: true, gap: 1.4 });
+    if (c2) {
+      door(k, c2, 2.7, 0);
+      g2.keep(c2.x, c2.z, 2.7);
+    }
+  }
+  if (proud !== "market_cross") {
+    const c2 = first("market_cross", [[0.36, 0.46], [0.4, 0.45]], 0, { gap: 0.2 });
+    if (c2) g2.keep(c2.x, c2.z, 2.6);
+  }
+  const water2 = has("cistern") ? "cistern" : has("well") ? "well" : has("fountain") && proud !== "fountain" && !seen ? "fountain" : has("campfire") ? "campfire" : null;
+  if (water2) {
+    const p = anywhere(water2, [[0.67, 0.8], [0.7, 0.2], [0.94, 0.78], [0.66, 0.2]]);
+    if (p) {
+      door(water2, p, 2, 0);
+      const c2 = from({ ...p, yaw }, -2.6, 0.2);
+      g2.put("trough", c2.x, c2.z, yaw + 1.5, { seed: seed(), gap: 0.1 });
+    }
+  }
+  const n2 = Math.max(STALLS[o.stage], wanted.filter((k) => k === "market").length);
+  let stood = 0;
+  const long2 = m.hx * 2;
+  for (const row4 of [0, 1, 2]) for (let t3 = 0.24; t3 < 0.98 && stood < n2; t3 += 4.7 / long2) {
+    const d = deep2(t3);
+    if (d < (row4 === 0 ? 6 : row4 === 1 ? 11 : 12)) continue;
+    const f = row4 === 0 ? 1 - 3.3 / d : row4 === 1 ? 1.4 / d : 0.5, turn2 = row4 === 1 ? Math.PI : 0, before = from({ ...at4(t3, f), yaw: yaw + turn2 }, 0, 2.9);
+    if (!g2.room(before.x, before.z, 0.65)) continue;
+    const p = put3("market", t3, f, turn2 + (r() - 0.5) * 0.16, { large: true, gap: 0.35 });
+    if (!p) continue;
+    stood++;
+    door("market", p, 2.9, turn2);
+    const c2 = from({ ...p, yaw: yaw + turn2 }, (r() < 0.5 ? 1 : -1) * 1.2, 1.75), e = from({ ...p, yaw: yaw + turn2 }, 2.6, -0.5);
+    if (r() < 0.8) g2.put("produce", c2.x, c2.z, yaw + turn2, { seed: seed(), gap: 0 });
+    g2.put(["crates", "barrels", "sack_heap"][stood % 3], e.x, e.z, r() * 6, { seed: seed(), gap: 0.05 });
+  }
+  if (stood === 0 && has("market")) {
+    const p = anywhere("market", [[0.4, 0.5], [0.3, 0.5]]);
+    if (p) door("market", p, 2.2, 0);
+  }
+  if (has("notice_board")) {
+    const p = anywhere("notice_board", [[0.68, 0.16], [0.62, 0.14], [0.5, 0.14], [0.9, 0.12]]);
+    if (p) door("notice_board", p, 1.7, 0);
+  }
+  if (o.stage >= 5) first("stocks", [[0.69, 0.4], [0.7, 0.62], [0.5, 0.75]], 0.2, { gap: 0.3 });
+  if (has("banner")) for (const t3 of [0.71, 0.89]) put3("banner", t3, 0.2, 0, { large: true });
+  if (has("gibbet")) first("gibbet", [[0.3, 0.7], [0.92, 0.8]], 0, { large: true, gap: 0.5 });
+  {
+    const p = at4(0.955, 0.52);
+    g2.tree(p.x, p.z, "square", 0.6, 1);
+  }
+  first("cart", [[0.46, 0.7], [0.5, 0.25], [0.62, 0.3]], 1.1, { gap: 0.3 });
+  first("hand_cart", [[0.3, 0.3], [0.44, 0.3]], 2, { gap: 0.3 });
+  for (const [t3, f] of [[0.52, 0.86], [0.74, 0.88], [0.9, 0.84]]) put3(r() < 0.5 ? "barrels" : "crates", t3, f, r() * 6, { gap: 0.3 });
+  if (o.stage >= 5) {
+    put3("lamp_post", 0.71, 0.2, 0, { large: true, gap: 0.1 });
+    put3("lamp_post", 0.3, 0.18, 0, { large: true, gap: 0.1 });
+  }
+  return spots;
+}
+function setCamp(g2, o, r) {
+  const mid = { x: o.x, z: o.z, yaw: o.yaw }, at4 = (a, d) => ({ x: o.x + sin(a) * d, z: o.z + cos(a) * d }), seed = () => Math.floor(r() * 1e8), tents2 = o.stage === 1 ? 2 : 6, wind = r() * 6.28;
+  let from0 = mid;
+  for (let i = 0; i < 40; i++) {
+    const p = at4(i * 2.4, 3 + i * 0.35);
+    if (g2.edge(p) > 5.5) {
+      from0 = { ...p, yaw: o.yaw };
+      break;
+    }
+  }
+  const on = (a, d) => ({ x: from0.x + sin(a) * d, z: from0.z + cos(a) * d });
+  g2.put("campfire", from0.x, from0.z, 0, { large: true, any: true });
+  g2.door("campfire", { ...on(wind, 1.8), yaw: wind + Math.PI });
+  g2.keep(from0.x, from0.z, 1.6);
+  g2.patches.push({ x: from0.x, z: from0.z, yaw: wind, hx: o.stage === 1 ? 2.4 : 3.8, hz: o.stage === 1 ? 2.2 : 3.6, of: "yard" });
+  for (let i = 0, k = 0; k < tents2 && i < 30; i++) {
+    const a = wind + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (o.stage === 1 ? 0.8 : 0.62) + (r() - 0.5) * 0.2, p = on(a, (o.stage === 1 ? 4.6 : 6.4) + r() * 1.6);
+    if (g2.put("tent", p.x, p.z, a + Math.PI + (r() - 0.5) * 0.4, { large: true, seed: seed(), gap: 0.5 })) {
+      g2.door("tent", { ...on(a, 3.4), yaw: a + Math.PI });
+      k++;
+    }
+  }
+  const lay2 = (k, a, d, turn2 = 0) => {
+    const p = on(wind + a, d);
+    g2.put(k, p.x, p.z, wind + a + turn2, { seed: seed(), gap: 0.2 });
+  };
+  lay2("log_pile", 2.7, 3.2, 1.2);
+  lay2("bench", 0.5, 2.3, Math.PI);
+  lay2("bench", -0.7, 2.4, Math.PI);
+  lay2("chop_block", 2.2, 3.4);
+  if (o.stage > 1) {
+    lay2("cart", 3.1, 6.6, 0.5);
+    lay2("barrels", 2.4, 5.4);
+    lay2("crates", 2.1, 6.2);
+    lay2("wash_line", -2.5, 8.2, 0.3);
+    lay2("horse_line", 3.7, 9.2);
+    lay2("sack_heap", 2.7, 5);
+    const b2 = on(wind + 3.4, 4.6);
+    if (g2.put("notice_board", b2.x, b2.z, wind + 3.4 + Math.PI, { large: true, gap: 0.2 })) g2.door("notice_board", { ...on(wind + 3.4, 2.9), yaw: wind + 3.4 });
+  }
+  return { stone: { ...on(wind + 4.2, 5), yaw: wind + 4.2 + Math.PI }, wake: { ...on(wind + 1.2, 2.6), yaw: wind }, chest: { ...on(wind + 3, 4), yaw: wind } };
+}
+
+// packages/shared/src/town/landmarks.ts
+var HALL = { 1: null, 2: null, 3: null, 4: null, 5: "town_hall", 6: "town_hall", 7: "town_hall" };
+var TOWER = { w: 9.6, d: 7.8 };
+function signsOf(plots, mid, stage, level2) {
+  const out3 = /* @__PURE__ */ new Map();
+  if (stage < 6) return out3;
+  const barn2 = plots.find((p) => p.kind === "tithe_barn" && level2(p, 11.4, 21.6));
+  if (barn2) out3.set(barn2.id, { kind: "minster" });
+  const corner2 = plots.filter((p) => p.kind === "tree_ring" && p.w >= TOWER.w && p.d >= TOWER.d).sort((a, b2) => far(a, mid) - far(b2, mid))[0];
+  if (corner2) out3.set(corner2.id, stage >= 7 || !barn2 ? { kind: "great_tower" } : { kind: "great_tower", state: "works" });
+  return out3;
+}
+var RICH_M = 56;
+var richAt = (p, mid, stage) => stage < 7 || far(p, mid) > RICH_M ? 0 : { market: 1, main: 0.75, side: 0.3, lane: 0 }[p.address];
+var gateAt = (kind2, at4, roads, stage) => stage < 6 || kind2 !== "palisade_gate" && kind2 !== "stone_gate" || !roads.some((l) => l.near(at4).d < 4) ? kind2 : stage >= 7 ? "great_gate" : "stone_gate";
+function colours(g2, m, seed) {
+  const at4 = over(m);
+  for (let i = 0; i < 7; i++) for (const f of [0.045, 0.955]) for (const t3 of [0.13, 0.15, 0.11]) {
+    const p = at4(t3 + i * 0.125, f);
+    if (g2.put("banner", p.x, p.z, m.yaw + (f > 0.5 ? Math.PI : 0), { seed: seed + i, gap: 0.35 })) break;
+  }
+}
+
 // packages/shared/src/town/plots.ts
 var TOWN2 = { front: { market: [4.95, 6.1], main: [4.95, 6.3], side: [5.2, 8.6], lane: [9.5, 15] }, deep: { market: 45, main: 45, side: 17, lane: 21 }, least: 9.6, narrow: 4.75 };
 var CITY = { front: { market: [4.9, 5.9], main: [4.9, 5.9], side: [4.9, 6.2], lane: [5, 7] }, deep: { market: 32, main: 30, side: 15, lane: 15 }, least: 9.6, narrow: 4.75 };
@@ -5618,7 +5886,7 @@ var NEEDS = {
   tithe_barn: { land: [28, 30], w: 24, d: 26, at: ["lane", "main", "market"], near: 44, use: "yard" }
 };
 var LANDMARKS = ["mage_tower", "keep", "chapel", "guildhall"];
-var CORNERED = /* @__PURE__ */ new Set(["high_house", "gable_house", "townhouse", "fine_house"]);
+var CORNERED = /* @__PURE__ */ new Set(["high_house", "merchant_house", "gable_house", "townhouse", "fine_house"]);
 var KEPT2 = {
   s: { w: 9.8, d: 12.5, at: ["main", "side", "market"], near: 34, step: 17 },
   m: { w: 15.6, d: 17.5, at: ["market", "main", "side"], near: 14, step: 9 },
@@ -6099,7 +6367,7 @@ var Ground = class {
     }
   }
 };
-var DOOR = { cottage: [-1.3, 1.4, -1.3], townhouse: [-0.95, 1.1, -0.95], fine_house: [-0.95, 1.05, -0.95], gable_house: [-1.45, 1.45], high_house: [-1.45, 1.45], longhouse: [0, 0], inn: [1.5], store: [2.5], armory: [1.1], watch_house: [1.1], lodge: [-0.9], stables: [-1.25], harbour_house: [-1.6], mage_tower: [-1.77] };
+var DOOR = { cottage: [-1.3, 1.4, -1.3], townhouse: [-0.95, 1.1, -0.95], fine_house: [-0.95, 1.05, -0.95], gable_house: [-1.45, 1.45], high_house: [-1.45, 1.45], longhouse: [0, 0], inn: [1.5], store: [2.5], armory: [1.1], watch_house: [1.1], lodge: [-0.9], stables: [-1.25], harbour_house: [-1.6], mage_tower: [-1.77], merchant_house: [-1.45, 1.45] };
 var doorAt = (kind2, seed, s = 1) => {
   const d = DOOR[kind2];
   return d ? d[seed % d.length] * s : 0;
@@ -6216,13 +6484,13 @@ function croft(g2, p, since, end, way, r, y, town2) {
   if (half < 1.1) return;
   g2.paths.push({ points: [at4(way, since - 0.8), at4(way * 0.7 + 0.3, since + l * 0.5), at4(way, end - 0.3)], half: 0.34, laid: false });
   g2.block({ ...at4(way, (since + end) / 2), yaw: p.yaw, hx: 0.36, hz: l / 2 }, true);
-  const pool = town2 ? ["beds", "orchard", "beds", "beans", "beds", "pigs"] : ["beds", "orchard", "corn", "pigs", "beds", "beans", "orchard", "grass"];
-  let k = Math.floor(r() * pool.length);
+  const pool2 = town2 ? ["beds", "orchard", "beds", "beans", "beds", "pigs"] : ["beds", "orchard", "corn", "pigs", "beds", "beans", "orchard", "grass"];
+  let k = Math.floor(r() * pool2.length);
   for (const [a, b2] of [[-half, way - 0.5], [way + 0.5, half]]) {
     if (b2 - a < 1.2) continue;
     const n2 = Math.max(1, Math.round((b2 - a) / 3.1)), sw = (b2 - a) / n2;
     for (let i = 0; i < n2; i++) {
-      const u = a + sw * (i + 0.5), use3 = pool[k++ % pool.length], soil = (from0, to) => {
+      const u = a + sw * (i + 0.5), use3 = pool2[k++ % pool2.length], soil = (from0, to) => {
         const m = at4(u, (from0 + to) / 2);
         g2.patches.push({ ...m, yaw: p.yaw, hx: sw / 2 - 0.12, hz: (to - from0) / 2, of: "soil" });
       };
@@ -6264,7 +6532,7 @@ function burgage(g2, p, o, r) {
   let look = (p.id * 3 + p.seed % 2) % 8;
   if (look === 5 && p.address !== "market") look = 6;
   if (low && look % 3 === 1) look = 3;
-  const u = side * (pass / 2), seed = Math.floor(r() * 1e6) * 8 + look, h = (tall ? house(g2, p, "high_house", u, back3, { s: scale("high_house"), seed }) : null) ?? house(g2, p, kind2, u, back3, { s: scale(kind2), seed }) ?? house(g2, p, "gable_house", u, back3, { s: 0.9, seed: look });
+  const u = side * (pass / 2), seed = Math.floor(r() * 1e6) * 8 + look, rich = o.lots !== void 0 && mulberry32(p.seed + 78)() < richAt(p, o, o.stage), h = (rich ? house(g2, p, "merchant_house", u, back3, { s: scale("merchant_house"), seed: p.address === "market" ? seed - seed % 2 : seed }) : null) ?? (tall ? house(g2, p, "high_house", u, back3, { s: scale("high_house"), seed }) : null) ?? house(g2, p, kind2, u, back3, { s: scale(kind2), seed }) ?? house(g2, p, "gable_house", u, back3, { s: 0.9, seed: look });
   if (!h) {
     green(g2, p, o, r);
     return;
@@ -6355,7 +6623,7 @@ function trade(g2, p, o, r) {
     return;
   }
   const kind2 = p.kind, { hx, hz } = halvesOf(kind2), at4 = (u, v) => from(p, u, -v), yaw = p.yaw, seed = () => Math.floor(r() * 1e6), side = p.seed % 2 ? 1 : -1, spare = Math.max(0, p.w / 2 - hx - 0.25);
-  const land2 = o.most <= 4, home = p.use === "house", free = kind2 === "chapel" ? 0 : home || kind2 === "stables" || kind2 === "smithy" || kind2 === "inn" ? side * spare : 0, room3 = p.lot === void 0 ? 99 : Math.max(0.12, p.d - hz * 2 - 0.2), deep2 = Math.min(room3, kind2 === "chapel" ? 4.4 : land2 ? 1.2 + r() * 1.6 : 0.12 + r() * 0.5), look = seed(), h = [0, 1.4, 2.8, -1, 4.2].reduce((got, back3) => got ?? house(g2, p, kind2, back3 < 0 ? 0 : free, Math.min(room3, deep2 + Math.max(0, back3)), { seed: look, sure: true, more: home ? {} : { open: true } }), null);
+  const land2 = o.most <= 4, home = p.use === "house", free = kind2 === "chapel" ? 0 : home || kind2 === "stables" || kind2 === "smithy" || kind2 === "inn" ? side * spare : 0, room3 = p.lot === void 0 ? 99 : Math.max(0.12, p.d - hz * 2 - 0.2), deep2 = Math.min(room3, kind2 === "chapel" ? 4.4 : kind2 === "minster" ? Math.max(0.5, Math.min(3, p.d - hz * 2 - 0.5)) : kind2 === "great_tower" ? 0.25 : land2 ? 1.2 + r() * 1.6 : 0.12 + r() * 0.5), look = seed(), h = [0, 1.4, 2.8, -1, 4.2].reduce((got, back3) => got ?? house(g2, p, kind2, back3 < 0 ? 0 : free, Math.min(room3, deep2 + Math.max(0, back3)), { seed: look, sure: true, more: home ? {} : { open: true } }), null);
   if (!h) {
     green(g2, p, o, r);
     return;
@@ -6428,7 +6696,16 @@ function trade(g2, p, o, r) {
       break;
     }
     case "chapel":
+    case "minster":
       churchyard(g2, p, o, h, r);
+      return;
+    case "great_tower":
+      g2.patches.push({ ...at4(0, p.d / 2), yaw, hx: p.w / 2 - 0.2, hz: p.d / 2 - 0.1, of: "yard" });
+      for (const s of [-1, 1]) {
+        const b2 = at4(s * (hx + 0.75), 0.9);
+        g2.put("lamp_post", b2.x, b2.z, yaw, { large: true, gap: 0.05 });
+      }
+      put3("stone_bench", hx + 1.1, p.d * 0.5, -Math.PI / 2);
       return;
     case "guildhall":
       last();
@@ -7062,233 +7339,6 @@ function* encloseSteps(kind2, middle, boxes, streets, open3, rng2) {
   return { pieces, gates, line: line5, r: Math.max(...line5.map((v) => far2(v, middle))) + 1 };
 }
 
-// packages/shared/src/town/market.ts
-var STALLS = [0, 0, 0, 0, 1, 5, 8, 11];
-var ON_MARKET = /* @__PURE__ */ new Set(["fountain", "well", "statue", "notice_board", "market", "campfire", "banner", "gibbet", "waystone", "market_cross", "tolbooth", "cistern", "altar_stone"]);
-function over(m) {
-  const n2 = (m.wedge ? m.rim.length - 2 : m.rim.length) / 2, front = m.rim.slice(0, n2 + 1), back3 = !m.wedge ? [front[0], ...m.rim.slice(n2 + 1).reverse(), front[n2]] : m.rim.slice(n2 + 1).reverse(), flip = far(front[0], back3[0]) > far(front[n2], back3[n2]);
-  const on = (l, t3) => {
-    const k = Math.max(0, Math.min(n2 - 1e-6, t3 * n2)), i = Math.floor(k);
-    return mix2(l[i], l[i + 1], k - i);
-  };
-  return (t3, f) => {
-    const u = flip ? 1 - t3 : t3;
-    return mix2(on(front, u), on(back3, u), f);
-  };
-}
-function setMarket(g2, m, o, wanted, r, streets = []) {
-  const at4 = over(m), { yaw } = m, seed = () => Math.floor(r() * 1e8), has = (k) => wanted.includes(k);
-  const put3 = (k, t3, f, turn2 = 0, opt = {}) => {
-    const p = at4(t3, f);
-    return g2.put(k, p.x, p.z, yaw + turn2, { seed: seed(), ...opt }) ? p : null;
-  };
-  const first = (k, spots2, turn2 = 0, opt = {}) => {
-    for (const [t3, f] of spots2) {
-      const p = put3(k, t3, f, turn2, opt);
-      if (p) return p;
-    }
-    return null;
-  };
-  const door = (k, p, out3, turn2) => {
-    g2.door(k, { ...from({ ...p, yaw: yaw + turn2 }, 0, out3), yaw: yaw + turn2 });
-  };
-  const anywhere = (k, spots2) => first(k, spots2, 0, { large: true, gap: 0.3 }) ?? first(k, Array.from({ length: 60 }, (_, i) => [0.1 + i % 12 * 0.073, 0.12 + Math.floor(i / 12) * 0.19]), 0, { large: true, gap: 0.08 });
-  const spot2 = (t3, f, turn2 = 0) => ({ ...at4(t3, f), yaw: yaw + turn2 });
-  const spots = m.green ? { stone: spot2(0.16, 0.3, 0.4), wake: spot2(0.24, 0.42), chest: spot2(0.5, 0.92, Math.PI) } : { stone: spot2(0.95, 0.24, -0.6), wake: spot2(0.88, 0.32), chest: spot2(0.97, 0.7, 1.2) };
-  g2.keep(spots.stone.x, spots.stone.z, 1.9);
-  g2.keep(spots.wake.x, spots.wake.z, 1.3);
-  for (const w of g2.land.roads) if (w.points.some((p) => far(p, m) < 70)) {
-    for (const p of evenly(w.points, 2)) if (far(p, m) < 45 && toRim(m.rim, p) < 1) g2.keep(p.x, p.z, 1.15);
-  }
-  const worn2 = (a, b2, half = 0.5) => {
-    const l = far(a, b2);
-    if (l < 2) return;
-    const k = (r() - 0.5) * 0.3, c2 = mix2(a, b2, 0.5);
-    g2.paths.push({ points: [a, { x: c2.x + (b2.z - a.z) * k, z: c2.z - (b2.x - a.x) * k }, b2], half, laid: false });
-  };
-  if (m.green) {
-    const s = Math.min(1, m.hz / 9), level2 = (t3, f) => {
-      const c2 = at4(t3, f), hs = [0, 1, 2, 3, 4, 5].map((i) => g2.land.height(c2.x + sin(i * 1.05) * 4.2 * s, c2.z + cos(i * 1.05) * 3.6 * s));
-      return Math.max(...hs) - Math.min(...hs);
-    };
-    const [pt, pf] = (m.wedge ? [[0.8, 0.52], [0.76, 0.55], [0.84, 0.5]] : [[0.7, 0.56], [0.66, 0.5], [0.74, 0.5], [0.7, 0.44], [0.62, 0.6]]).reduce((a, b2) => level2(b2[0], b2[1]) < level2(a[0], a[1]) - 0.1 ? b2 : a), pond = level2(pt, pf) < 1.1 ? put3("pond", pt, pf, r() * 6, { s: 0.94 * s, any: true }) : null;
-    if (pond) g2.block({ ...pond, yaw, hx: 4.6 * s, hz: 3.6 * s });
-    const fire = has("campfire") ? first("campfire", [[0.36, 0.46], [0.42, 0.5], [0.3, 0.6], [0.52, 0.5]], 0, { large: true }) : null;
-    if (fire) {
-      door("campfire", fire, 1.8, 0);
-      g2.keep(fire.x, fire.z, 1.7);
-      g2.patches.push({ ...fire, yaw, hx: 2.3, hz: 2.2, of: "mud" });
-    }
-    const wet3 = has("cistern") ? "cistern" : "well", well = has("well") || has("cistern") || !fire ? anywhere(wet3, [[0.3, 0.5], [0.24, 0.55], [0.44, 0.4]]) : null;
-    if (well) {
-      door(wet3, well, 1.9, 0.5);
-      g2.patches.push({ ...well, yaw: yaw + 0.4, hx: 2.5, hz: 2.3, of: "yard" });
-      const c2 = from({ ...well, yaw }, 2.5, -0.6);
-      g2.put("trough", c2.x, c2.z, yaw + 1.3, { seed: seed(), gap: 0.1 });
-    }
-    for (const [k, t3, f] of [["statue", 0.46, 0.4], ["altar_stone", 0.46, 0.4], ["fountain", 0.46, 0.4], ["market_cross", 0.47, 0.34]]) if (has(k)) {
-      const p = put3(k, t3, f, 0, { large: true, gap: 0.3 });
-      if (p) door(k, p, 2.4, 0);
-    }
-    {
-      const p = at4(0.46, 0.76);
-      if (g2.tree(p.x, p.z, "square", 0.97, 1.3)) for (const a of [0.2, 2.4, 4.4]) {
-        const b2 = from({ ...p, yaw: yaw + a }, 0, 1.75);
-        g2.put("bench", b2.x, b2.z, yaw + a, { gap: 0 });
-      }
-    }
-    const oven = o.stage >= 3 ? first("bread_oven", [[0.16, 0.72], [0.22, 0.8], [0.86, 0.74]], Math.PI * 0.12, { gap: 0.4 }) : null;
-    if (oven) {
-      const c2 = from({ ...oven, yaw }, 2.2, -0.4);
-      g2.put("log_pile", c2.x, c2.z, yaw + 1.4, { seed: seed(), gap: 0.05 });
-      g2.patches.push({ ...from({ ...oven, yaw }, 0, 1.4), yaw, hx: 2, hz: 1.6, of: "mud" });
-    }
-    if (has("notice_board")) {
-      const p = anywhere("notice_board", [[0.52, 0.12], [0.42, 0.14], [0.6, 0.16]]);
-      if (p) door("notice_board", p, 1.6, 0);
-    }
-    if (o.stage >= 4) {
-      first("stocks", [[0.57, 0.24], [0.4, 0.2], [0.3, 0.2]], 0.3, { gap: 0.3 });
-      const c2 = { ...at4(0.9, 0.42), yaw: yaw + 0.25 }, q = 2.3;
-      if (g2.room(c2.x, c2.z, 2.4)) {
-        for (const [u, v, u1, v1] of [[-q, -q, q, -q], [q, -q, q, q], [-q, q, -q, -q], [q, q, 0.4, q]]) g2.run("wattle", from(c2, u, v), from(c2, u1, v1), seed() % 1e3);
-        g2.patches.push({ ...c2, hx: q, hz: q, of: "mud" });
-        const t3 = from(c2, 1.1, -1.4);
-        g2.put("trough", t3.x, t3.z, c2.yaw, { s: 0.7, gap: 0 });
-      }
-    }
-    const n3 = Math.max(STALLS[o.stage], wanted.filter((k) => k === "market").length);
-    for (let i = 0; i < n3; i++) {
-      const p = anywhere("market", [[0.4 + i * 0.13, 0.16], [0.25 + i * 0.13, 0.2]]);
-      if (p) door("market", p, 2.2, 0);
-    }
-    const inn2 = at4(0.12, 0.05), mid = well ?? fire ?? at4(0.4, 0.5);
-    worn2(at4(0.36, -0.1), mid);
-    if (oven) worn2(mid, from({ ...oven, yaw }, 0, 2));
-    worn2(inn2, at4(0.52, 1.02), 0.42);
-    worn2(at4(0.54, -0.05), mid, 0.36);
-    return spots;
-  }
-  const deep2 = (t3) => far(at4(t3, 0), at4(t3, 1));
-  const hall2 = o.stage >= 5 ? first("tolbooth", [[0.8, 0.52], [0.76, 0.54], [0.84, 0.5], [0.72, 0.55], [0.86, 0.62], [0.8, 0.68], [0.7, 0.66], [0.86, 0.4], [0.78, 0.4]], 0, { gap: 0.4, large: true }) : null;
-  if (hall2) {
-    door("tolbooth", hall2, 4, 0);
-    g2.block({ ...hall2, yaw, hx: 4.2, hz: 2.8 });
-  }
-  const free = (p) => (g2.edge(p) < -0.2 || within(m.rim, p.x, p.z)) && !(hall2 && far(p, hall2) < 3.4);
-  const seen = o.stage >= 6 && streets.length > 0, axis = !seen ? [] : Array.from({ length: 65 }, (_, i) => [0.24 + i % 13 * 0.05, 0.28 + Math.floor(i / 13) * 0.12]).map((q) => {
-    const p = at4(q[0], q[1]);
-    return { q, v: straightAhead(streets, p, 110, free) + straightAhead(streets, p) * 0.2 - Math.abs(q[0] - 0.55) * 8 };
-  }).sort((a, b2) => b2.v - a.v).map((c2) => c2.q);
-  const proud = seen && has("fountain") ? "fountain" : has("statue") ? "statue" : has("altar_stone") ? "altar_stone" : has("fountain") ? "fountain" : "market_cross", cross2 = first(proud, [...axis, [0.58, 0.5], [0.56, 0.52]], 0, { large: true, gap: 0.2 });
-  if (cross2) {
-    const wide2 = proud === "fountain" ? 3.3 : 2.7;
-    door(proud, cross2, wide2, 0);
-    g2.keep(cross2.x, cross2.z, wide2);
-  }
-  for (const k of ["statue", "altar_stone"]) if (seen && k !== proud && has(k)) {
-    const c2 = first(k, axis, 0, { large: true, gap: 1.4 });
-    if (c2) {
-      door(k, c2, 2.7, 0);
-      g2.keep(c2.x, c2.z, 2.7);
-    }
-  }
-  if (proud !== "market_cross") {
-    const c2 = first("market_cross", [[0.36, 0.46], [0.4, 0.45]], 0, { gap: 0.2 });
-    if (c2) g2.keep(c2.x, c2.z, 2.6);
-  }
-  const water2 = has("cistern") ? "cistern" : has("well") ? "well" : has("fountain") && proud !== "fountain" && !seen ? "fountain" : has("campfire") ? "campfire" : null;
-  if (water2) {
-    const p = anywhere(water2, [[0.67, 0.8], [0.7, 0.2], [0.94, 0.78], [0.66, 0.2]]);
-    if (p) {
-      door(water2, p, 2, 0);
-      const c2 = from({ ...p, yaw }, -2.6, 0.2);
-      g2.put("trough", c2.x, c2.z, yaw + 1.5, { seed: seed(), gap: 0.1 });
-    }
-  }
-  const n2 = Math.max(STALLS[o.stage], wanted.filter((k) => k === "market").length);
-  let stood = 0;
-  const long2 = m.hx * 2;
-  for (const row4 of [0, 1, 2]) for (let t3 = 0.24; t3 < 0.98 && stood < n2; t3 += 4.7 / long2) {
-    const d = deep2(t3);
-    if (d < (row4 === 0 ? 6 : row4 === 1 ? 11 : 12)) continue;
-    const f = row4 === 0 ? 1 - 3.3 / d : row4 === 1 ? 1.4 / d : 0.5, turn2 = row4 === 1 ? Math.PI : 0, before = from({ ...at4(t3, f), yaw: yaw + turn2 }, 0, 2.9);
-    if (!g2.room(before.x, before.z, 0.65)) continue;
-    const p = put3("market", t3, f, turn2 + (r() - 0.5) * 0.16, { large: true, gap: 0.35 });
-    if (!p) continue;
-    stood++;
-    door("market", p, 2.9, turn2);
-    const c2 = from({ ...p, yaw: yaw + turn2 }, (r() < 0.5 ? 1 : -1) * 1.2, 1.75), e = from({ ...p, yaw: yaw + turn2 }, 2.6, -0.5);
-    if (r() < 0.8) g2.put("produce", c2.x, c2.z, yaw + turn2, { seed: seed(), gap: 0 });
-    g2.put(["crates", "barrels", "sack_heap"][stood % 3], e.x, e.z, r() * 6, { seed: seed(), gap: 0.05 });
-  }
-  if (stood === 0 && has("market")) {
-    const p = anywhere("market", [[0.4, 0.5], [0.3, 0.5]]);
-    if (p) door("market", p, 2.2, 0);
-  }
-  if (has("notice_board")) {
-    const p = anywhere("notice_board", [[0.68, 0.16], [0.62, 0.14], [0.5, 0.14], [0.9, 0.12]]);
-    if (p) door("notice_board", p, 1.7, 0);
-  }
-  if (o.stage >= 5) first("stocks", [[0.69, 0.4], [0.7, 0.62], [0.5, 0.75]], 0.2, { gap: 0.3 });
-  if (has("banner")) for (const t3 of [0.71, 0.89]) put3("banner", t3, 0.2, 0, { large: true });
-  if (has("gibbet")) first("gibbet", [[0.3, 0.7], [0.92, 0.8]], 0, { large: true, gap: 0.5 });
-  {
-    const p = at4(0.955, 0.52);
-    g2.tree(p.x, p.z, "square", 0.6, 1);
-  }
-  first("cart", [[0.46, 0.7], [0.5, 0.25], [0.62, 0.3]], 1.1, { gap: 0.3 });
-  first("hand_cart", [[0.3, 0.3], [0.44, 0.3]], 2, { gap: 0.3 });
-  for (const [t3, f] of [[0.52, 0.86], [0.74, 0.88], [0.9, 0.84]]) put3(r() < 0.5 ? "barrels" : "crates", t3, f, r() * 6, { gap: 0.3 });
-  if (o.stage >= 5) {
-    put3("lamp_post", 0.71, 0.2, 0, { large: true, gap: 0.1 });
-    put3("lamp_post", 0.3, 0.18, 0, { large: true, gap: 0.1 });
-  }
-  return spots;
-}
-function setCamp(g2, o, r) {
-  const mid = { x: o.x, z: o.z, yaw: o.yaw }, at4 = (a, d) => ({ x: o.x + sin(a) * d, z: o.z + cos(a) * d }), seed = () => Math.floor(r() * 1e8), tents2 = o.stage === 1 ? 2 : 6, wind = r() * 6.28;
-  let from0 = mid;
-  for (let i = 0; i < 40; i++) {
-    const p = at4(i * 2.4, 3 + i * 0.35);
-    if (g2.edge(p) > 5.5) {
-      from0 = { ...p, yaw: o.yaw };
-      break;
-    }
-  }
-  const on = (a, d) => ({ x: from0.x + sin(a) * d, z: from0.z + cos(a) * d });
-  g2.put("campfire", from0.x, from0.z, 0, { large: true, any: true });
-  g2.door("campfire", { ...on(wind, 1.8), yaw: wind + Math.PI });
-  g2.keep(from0.x, from0.z, 1.6);
-  g2.patches.push({ x: from0.x, z: from0.z, yaw: wind, hx: o.stage === 1 ? 2.4 : 3.8, hz: o.stage === 1 ? 2.2 : 3.6, of: "yard" });
-  for (let i = 0, k = 0; k < tents2 && i < 30; i++) {
-    const a = wind + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (o.stage === 1 ? 0.8 : 0.62) + (r() - 0.5) * 0.2, p = on(a, (o.stage === 1 ? 4.6 : 6.4) + r() * 1.6);
-    if (g2.put("tent", p.x, p.z, a + Math.PI + (r() - 0.5) * 0.4, { large: true, seed: seed(), gap: 0.5 })) {
-      g2.door("tent", { ...on(a, 3.4), yaw: a + Math.PI });
-      k++;
-    }
-  }
-  const lay2 = (k, a, d, turn2 = 0) => {
-    const p = on(wind + a, d);
-    g2.put(k, p.x, p.z, wind + a + turn2, { seed: seed(), gap: 0.2 });
-  };
-  lay2("log_pile", 2.7, 3.2, 1.2);
-  lay2("bench", 0.5, 2.3, Math.PI);
-  lay2("bench", -0.7, 2.4, Math.PI);
-  lay2("chop_block", 2.2, 3.4);
-  if (o.stage > 1) {
-    lay2("cart", 3.1, 6.6, 0.5);
-    lay2("barrels", 2.4, 5.4);
-    lay2("crates", 2.1, 6.2);
-    lay2("wash_line", -2.5, 8.2, 0.3);
-    lay2("horse_line", 3.7, 9.2);
-    lay2("sack_heap", 2.7, 5);
-    const b2 = on(wind + 3.4, 4.6);
-    if (g2.put("notice_board", b2.x, b2.z, wind + 3.4 + Math.PI, { large: true, gap: 0.2 })) g2.door("notice_board", { ...on(wind + 3.4, 2.9), yaw: wind + 3.4 });
-  }
-  return { stone: { ...on(wind + 4.2, 5), yaw: wind + 4.2 + Math.PI }, wake: { ...on(wind + 1.2, 2.6), yaw: wind }, chest: { ...on(wind + 3, 4), yaw: wind } };
-}
-
 // packages/shared/src/town/growing.ts
 var ROOM = { fountain: [2.9, 2.9], hall: [4.3, 3.1], statue: [1.9, 1.9], stone: [1.6, 1.6], well: [1.8, 1.8], board: [1.4, 1.1], stocks: [1.3, 0.9], tree: [1.5, 1.5], wake: [1.1, 1.1], chest: [0.9, 0.9], stall: [2, 1.6] };
 function setPlaces(g2, q, m, o, here, r) {
@@ -7357,9 +7407,10 @@ function setPlaces(g2, q, m, o, here, r) {
   if (stage >= 4) put3("stocks", q.stocks);
   if (stage >= 5) {
     if (q.hall) {
-      put3("tolbooth", q.hall);
+      put3(HALL[stage] ?? "tolbooth", q.hall);
       step("tolbooth", q.hall, 4);
     }
+    if (stage >= 7 && m) colours(g2, m, seed());
     for (const p of [from(q.board, -2.4, 0.2), from(q.stone, 2.6, -0.6)]) g2.put("lamp_post", p.x, p.z, yaw, { large: true, gap: 0.1, seed: seed() });
   } else if (q.hall) {
     const h = q.hall, hs = [0, 1, 2, 3, 4, 5].map((i) => g2.land.height(h.x + sin(i * 1.05) * 3.8, h.z + cos(i * 1.05) * 3.2));
@@ -7464,9 +7515,15 @@ function* laid(asked2, land2) {
 function* townSteps(asked2, given, look, plan) {
   const theirs = asked2.beside, land2 = theirs?.length ? { ...given, taken: (x, z) => theirs.some((s) => hypot(s.x - x, s.z - z) < hypot(asked2.x - x, asked2.z - z) * s.share) || !!given.taken?.(x, z) } : given;
   const luck3 = (what) => mulberry32(hashString(`${asked2.id}:${what}`)), base12 = plan ?? (yield* laid(asked2, land2)), o = { ...asked2, x: base12.x, z: base12.z }, { net, market: place } = base12.ways, wanted = askedFor(o).filter((q) => q.from <= o.stage).map((q) => q.kind);
-  const market = place && base12.places ? { ...place, green: o.stage <= 4 } : place, missing = [...base12.missing], all5 = base12.places ? base12.plots.map((p) => {
-    const s = p.lot === void 0 ? void 0 : o.stands?.[p.lot];
-    return { ...p, ...p.lot === void 0 ? {} : { state: s ? s.state : "free" }, kind: s?.kind ?? p.kind };
+  const market = place && base12.places ? { ...place, green: o.stage <= 4 } : place, missing = [...base12.missing], signs = signsOf(base12.places ? base12.plots : [], place ?? o, o.stage, (p, w, d) => {
+    const hs = [-0.5, 0, 0.5].flatMap((u) => [0.02, 0.35, 0.7, 1].map((v) => {
+      const c2 = from(p, u * w, -v * d);
+      return land2.wet(c2.x, c2.z) ? NaN : land2.height(c2.x, c2.z);
+    }));
+    return Math.max(...hs) - Math.min(...hs) < 5;
+  }), all5 = base12.places ? base12.plots.map((p) => {
+    const s = p.lot === void 0 ? signs.get(p.id) : o.stands?.[p.lot];
+    return { ...p, ...p.lot === void 0 ? s?.state ? { state: s.state } : {} : { state: s ? s.state : "free" }, kind: s?.kind ?? p.kind };
   }) : base12.plots;
   yield;
   const g2 = new Ground(land2, (p) => net.edge(p)), here = net.streets.filter((s) => s.from <= Math.max(3, o.stage));
@@ -7506,7 +7563,9 @@ function* townSteps(asked2, given, look, plan) {
   if (o.wall && plots.length > 0) {
     const wall = yield* encloseSteps(o.wall, mid, boxes, here.map((s) => ({ points: s.line.points, half: s.half + s.more, inner: s.kind !== "main" })), open3, luck3("wall"));
     yield;
-    for (const w of wall.pieces) {
+    const roads = here.filter((s) => s.kind === "main").map((s) => s.line);
+    for (const q of wall.pieces) {
+      const w = base12.places ? { ...q, kind: gateAt(q.kind, q, roads, o.stage) } : q;
       g2.structures.push(w);
       g2.block({ x: w.x, z: w.z, yaw: w.yaw, ...halvesOf(w.kind, w.s) });
     }
@@ -7655,7 +7714,7 @@ function lastHouse(plots, s, end, o) {
   const mid = s.line.near(o).s, ats = plots.map((p) => s.line.near(p)).filter((n2) => n2.d < 9).map((n2) => n2.s);
   return end ? Math.min(s.line.length - 1, Math.max(mid + 12, ...ats) + 9) : Math.max(1, Math.min(mid - 12, ...ats) - 9);
 }
-var HOUSE_DOOR = /* @__PURE__ */ new Set(["cottage", "townhouse", "fine_house", "longhouse", "gable_house", "high_house", ...ELSEWHERE]);
+var HOUSE_DOOR = /* @__PURE__ */ new Set(["cottage", "townhouse", "fine_house", "longhouse", "gable_house", "high_house", "merchant_house", ...ELSEWHERE]);
 function named(g2, wanted, missing) {
   for (const kind2 of [...HOMES2, ...ELSEWHERE]) {
     const want = wanted.filter((k) => k === kind2).length;
@@ -8446,6 +8505,7 @@ function rawHeight2(x, z) {
     if (ledges > 0.01) h = mix3(h, stepped(h + 1.5 * sin(x * 0.09 + 1.2) + 1.1 * sin(z * 0.12 + x * 0.05), 5.5) - 0.4, ledges);
   }
   if (l < 1.08) h = mix3(WATER_Y - 3.2, WATER_Y + 0.55, smooth5(0.42, 1.08, l));
+  if (l < 0.76) h -= deepOf(x, z) * smooth5(0.76, 0.3, l) * smooth5(5, 16, hypot(x - 224, z - 20));
   const level2 = valeRoadLevel(x, z);
   const bank = 15 - 9.5 * (1 - smooth5(0.93, 1.04, l));
   if (level2 !== null && way < bank) h = mix3(level2, h, smooth5(1.2, bank, way)) - 0.18 * (1 - smooth5(-1, 2.5, way)) * smooth5(-6, 0, townDistance(x, z));
@@ -8492,6 +8552,10 @@ function rawHeight2(x, z) {
   return h;
 }
 var PIT_Y = 7;
+function deepOf(x, z) {
+  const old = LAKE.x - 6 + 11 * sin(z * 0.062 + 0.7) + 4 * sin(z * 0.15), d = Math.abs(x - old);
+  return 4.6 + 1.7 * sin(x * 0.13 + 1.3) * cos(z * 0.1 - 0.4) + 0.8 * sin((x + z) * 0.21) + 3.6 * (1 - smooth5(2, 10.5, d));
+}
 var VALE_FIELD = createHeightfield(VALE_BOUNDS, VALE_CELL, rawHeight2);
 var valeLand = VALE_FIELD.height;
 var AFLOAT = { dock: 0.35, boardwalk: 0.35, stilt_house: -0.55, stilt_hut: -0.55, rowboat: -0.3, boat: -0.3, candle_boats: 0.1 };
@@ -8514,6 +8578,20 @@ function valeHeight(x, z) {
   }
   return land2;
 }
+var LAKE_FAR = 1.3;
+var pool = { kind: "lake", level: WATER_Y, depth: 0, flowX: 0, flowZ: 0 };
+function lakeWater(x, z) {
+  if (Math.abs(x - LAKE.x) > 78 || Math.abs(z - LAKE.z) > 86 || lakeAt(x, z) > LAKE_FAR) return null;
+  const bed = valeLand(x, z);
+  if (bed >= WATER_Y) return null;
+  pool.depth = WATER_Y - bed;
+  return pool;
+}
+var valeWater = (x, z) => {
+  const w = lakeWater(x, z);
+  return w && valeHeight(x, z) >= WATER_Y ? null : w;
+};
+var VALE_UNDER = { height: (x, z) => valeLand(x, z) + stonesUp(x, z), water: lakeWater };
 var VALE_CLIMB = 1.1;
 function valeSlope(x, z, e = 1.6) {
   return hypot(valeHeight(x + e, z) - valeHeight(x - e, z), valeHeight(x, z + e) - valeHeight(x, z - e)) / (2 * e);
@@ -9113,25 +9191,6 @@ function* scatterSteps() {
   const open3 = openViews(clear2, VALE_PLANTED.length);
   scattered ??= [...open3, ...valeVillages().flatMap((v) => v.town.trees)];
 }
-function deepWater() {
-  const out3 = [], away = (x, z) => valeDecks().reduce((m, d) => Math.min(m, d.away(x, z)), 99);
-  const sink = (x, z, sizes, room3) => {
-    for (const r of sizes) {
-      if (r + 0.3 > room3 || ![0, 1, 2, 3, 4, 5, 6, 7].every((k) => lakeAt(x + sin(k * 0.785) * r, z + cos(k * 0.785) * r) < DEEP)) continue;
-      out3.push({ k: "circle", x, z, r, h: 0.2, tag: "deepwater" });
-      return;
-    }
-  };
-  for (let x = LAKE.x - LAKE.rx - 8; x <= LAKE.x + LAKE.rx + 8; x += 6) for (let z = LAKE.z - LAKE.rz - 8; z <= LAKE.z + LAKE.rz + 8; z += 6) {
-    const room3 = away(x, z);
-    sink(x, z, [7, 5, 3.4], room3);
-    if (room3 < 12) for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) {
-      const px = x - 2.4 + i * 1.2, pz = z - 2.4 + k * 1.2;
-      sink(px, pz, [1.6, 1, 0.6], away(px, pz));
-    }
-  }
-  return out3;
-}
 var standing = null;
 var valeStanding = () => {
   if (standing) return standing;
@@ -9151,8 +9210,7 @@ var valeColliders = () => colliders ??= [
   ...VALE_STRUCTURES.flatMap((s) => {
     const r = roomOf(s);
     return r ? roomColliders(s, r) : [];
-  }),
-  ...deepWater()
+  })
 ];
 var VALE_ROAD_ENDS = VALE_ROADS.map((r) => r.points.at(-1));
 
@@ -24916,7 +24974,7 @@ And seven! You send one, in a dead fish, that's the custom. I'll need to sit dow
 };
 
 // packages/shared/src/realm/regions/highmarch/tales/hall.ts
-var HALL = {
+var HALL2 = {
   whole_song: {
     level: 20,
     name: "Sit! Are You Sitting?",
@@ -25766,7 +25824,7 @@ var HIGHMARCH = region3({
   goods: GOODS7,
   spoils: SPOILS7,
   vendors: VENDORS7,
-  tales: { ...HALL, ...FEUD, ...VERSES, ...SKARN, ...CAIRNS, ...EXACT, ...PASS, ...SO, ...LESSONS4, ...THIRD, ...OUT5 },
+  tales: { ...HALL2, ...FEUD, ...VERSES, ...SKARN, ...CAIRNS, ...EXACT, ...PASS, ...SO, ...LESSONS4, ...THIRD, ...OUT5 },
   tasks: TASKS7
 });
 
@@ -44513,7 +44571,9 @@ var BRIARVALE = {
     return [...valeSpawns(), ...VALE_STRAW];
   },
   height: valeHeight,
-  climb: VALE_CLIMB
+  climb: VALE_CLIMB,
+  water: valeWater,
+  under: VALE_UNDER
 };
 var CONTINENT = {
   id: "continent",
@@ -44527,6 +44587,8 @@ var CONTINENT = {
   spawns: [],
   height: contHeight,
   climb: CONTINENT_CLIMB,
+  water: waterAt,
+  under: { height: contHeight, water: waterAt },
   makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB })
 };
 var ZONES = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT, drowned_abbey: dungeonZone(DUNGEONS.drowned_abbey) };
@@ -48288,6 +48350,8 @@ var COVER = {
   grave_light: [-0.43, 0.41, -0.44, 0.43],
   gravestone: [-0.43, 0.52, -0.25, 1.88],
   great_bell: [-2.78, 2.78, -2.3, 2.3],
+  great_gate: [-6.15, 6.15, -2.32, 2.29],
+  great_tower: [-3.5, 3.5, -3.5, 3.72],
   grind_stone: [-0.3, 0.44, -0.38, 0.38],
   guildhall: [-5.29, 5.33, -4.16, 5.53],
   hand_cart: [-0.44, 0.44, -1.1, 1.51],
@@ -48381,8 +48445,10 @@ var COVER = {
   market_cross: [-1.75, 1.75, -1.76, 1.73],
   marsh_lantern: [-0.39, 0.76, -0.1, 0.1],
   mead_hall: [-4.5, 4.5, -8.5, 8.5],
+  merchant_house: [-2.52, 2.72, -4.37, 5.82],
   mill_wheel: [-1.45, 1.45, -5.93, 3.57],
   mine_entrance: [-3.5, 3.59, -2.02, 2.7],
+  minster: [-5.42, 5.42, -9.98, 9.83],
   mother_hive: [-2.17, 2.17, -2.17, 2.35],
   mud_house: [-2.99, 2.99, -2.59, 4.09],
   name_wall: [-2.3, 2.51, -0.2, 0.33],
@@ -48501,6 +48567,7 @@ var COVER = {
   tool_rack: [-0.9, 0.9, -0.05, 0.2],
   topiary: [-2.48, 1.92, -1.01, 1.01],
   tor_stack: [-7.24, 7.07, -5.43, 5.23],
+  town_hall: [-4.25, 4.25, -2.76, 4.56],
   townhouse: [-2.81, 2.99, -2.88, 4.07],
   training_dummy: [-0.97, 0.76, -0.38, 0.38],
   tread_crane: [-1.64, 1.65, -3.3, 1.5],
@@ -50831,6 +50898,11 @@ function farthest(o) {
 function reachIn(o, x, z) {
   const dx = x - o.x, dz = z - o.z, d = hypot(dx, dz);
   return d > farthest(o) ? 2 : d / edgeAt(o, atan2(dx, dz));
+}
+
+// packages/shared/src/lists.ts
+function addAll(to, from3) {
+  for (const x of from3) to.push(x);
 }
 
 // packages/shared/src/realm/camps.ts
@@ -54766,10 +54838,10 @@ function fill2(o) {
     o.clearings.push({ x: cm(x), z: cm(z), r: r + 2 });
     room3.add({ x, z, r: thin ? 2 : r * 0.8 + 1.4 });
   };
-  const plant3 = (kind2, x, z, s, rng2, apart = 1.2) => {
+  const plant3 = (kind2, x, z, s, rng2, apart2 = 1.2) => {
     const r = growthDef(kind2).r * s;
     if (bare2.some((b2) => sq(b2.x - x) + sq(b2.z - z) < b2.r * b2.r)) return false;
-    if (!dry(x, z) || !steady(x, z) || contRoadDistance(x, z) < r + 1.6 || !room3.free(x, z, r + apart) || !outOfTown(x, z, 3) || holdOn(x, z, 16)) return false;
+    if (!dry(x, z) || !steady(x, z) || contRoadDistance(x, z) < r + 1.6 || !room3.free(x, z, r + apart2) || !outOfTown(x, z, 3) || holdOn(x, z, 16)) return false;
     o.planted.push({ kind: kind2, x: cm(x), z: cm(z), s: hundredth(s), seed: Math.floor(rng2() * 4096) });
     room3.add({ x, z, r: r + 0.6 });
     return true;
@@ -55499,10 +55571,10 @@ function tread(s, line5, r) {
   }
   for (const b2 of s.p.boxes) s.clears.push({ x: b2.x, z: b2.z, r: hypot(b2.hx, b2.hz) + 1.4 });
 }
-function clutter(s, kinds, n2, R, apart) {
+function clutter(s, kinds, n2, R, apart2) {
   for (let i = 0, put3 = 0; put3 < n2 && i < n2 * 7; i++) {
     const r = near4(s.rng, R), a = near4(s.rng, R), q = s.p.spot(r, a), kind2 = kinds[Math.floor(s.rng() * kinds.length)], yaw = s.rng() * 6;
-    if (!s.p.yard || !inside2(s.p.yard, q.x, q.z) || s.p.boxes.some((b2) => hypot(b2.x - q.x, b2.z - q.z) < apart)) continue;
+    if (!s.p.yard || !inside2(s.p.yard, q.x, q.z) || s.p.boxes.some((b2) => hypot(b2.x - q.x, b2.z - q.z) < apart2)) continue;
     if (s.p.put(kind2, r, a, { yaw, slack: 1, gap: 2.2, steep: 3 })) put3++;
   }
 }
@@ -56256,9 +56328,9 @@ function between5(o) {
     o.clearings.push({ x: t3.x, z: t3.z, r: hypot(f.hx, f.hz) + 2 });
     return true;
   };
-  const plant3 = (kinds, x, z, s, rng2, apart = 2.2) => {
+  const plant3 = (kinds, x, z, s, rng2, apart2 = 2.2) => {
     const kind2 = kinds[Math.floor(rng2() * kinds.length)], r = growthDef(kind2).r * s;
-    if (!book.open(x, z, r + apart, r + 1.5) || contSlope(x, z, 3) > growthDef(kind2).slope) return false;
+    if (!book.open(x, z, r + apart2, r + 1.5) || contSlope(x, z, 3) > growthDef(kind2).slope) return false;
     o.planted.push({ kind: kind2, x: cm(x), z: cm(z), s: Math.round(s * 100) / 100, seed: Math.floor(rng2() * 4096) });
     book.tree(x, z, r);
     return true;
@@ -57026,9 +57098,9 @@ function settle3(book) {
   for (const o of hubs) {
     const { name, h } = o, { id, site: site3, exact, plan } = hubAt(book, find3, o, hubs);
     places.set(id, { row: book.places[id], outline: { ...outlineOf(id, plan.square, plan.r + 10, { ragged: 0.08 }), long: 1.06 }, hub: plan });
-    structures.push(...plan.structures);
-    guards.push(...plan.guards);
-    villagers.push(...plan.villagers);
+    addAll(structures, plan.structures);
+    addAll(guards, plan.guards);
+    addAll(villagers, plan.villagers);
     const milestone = exact.id === id ? sitesOf(region4).find((s) => s.kind === "waystone" && !stones2[s.id] && hypot(s.x - plan.square.x, s.z - plan.square.z) < 60) : void 0;
     if (exact.id === id && !milestone) sites.push({ id, kind: h.kind === "camp" ? "camp" : "village", region: region4, x: plan.square.x, z: plan.square.z, yaw: plan.stone.yaw, r: Math.round(plan.r), name: h.name });
     stones2[milestone?.id ?? exact.id] = plan.stone;
@@ -57079,7 +57151,7 @@ function settle3(book) {
       complain(`lanes: no way on foot from "${from3}" to "${to}"`);
       return [];
     }
-    spans.push(...best.spans);
+    addAll(spans, best.spans);
     for (const q of evenly2(best.lane, 3)) {
       worn2.push({ x: q.x, z: q.z, r: 2.1 });
       taken2.push({ x: q.x, z: q.z, r: 3 });
@@ -57097,7 +57169,7 @@ function settle3(book) {
   if (lonely.length) {
     const own3 = [...places.values()].flatMap((p) => p.hub ? [p.hub] : []), home = waysHome(region4, lonely, lanes, own3, tilledIn(own3));
     for (const w of home) {
-      spans.push(...w.spans);
+      addAll(spans, w.spans);
       if (w.steep) climbs.push(w.lane);
       else lanes.push(w.lane);
       for (const q of own3) for (const t3 of q.structures) if (t3.kind === "signpost") {
@@ -57253,8 +57325,8 @@ function settle3(book) {
   };
   book.camps.forEach((c2, k) => {
     for (let i = 0; i < (c2.n ?? 1); i++) {
-      const rng2 = mulberry32(hashString(`${region4} camp ${k} ${c2.area} ${i}`)), room3 = Math.max(9, roomOf2(piecesOf2(c2.look, mulberry32(1)))), hostile = c2.who.length > 0, apart = (c2.apart ?? 34) - room3;
-      const at4 = c2.at && i === 0 ? find3.find(c2.at, (x, z) => steady(x, z) && roomy(x, z, room3 * 0.7) && (!hostile || outOfTown(x, z, 14))) : somewhere(c2.area, rng2, Math.max(room3, apart), { peace: hostile, flat: true, want: wants(c2.at?.want) }) ?? somewhere(c2.area, rng2, room3, { peace: hostile, want: wants(c2.at?.want) });
+      const rng2 = mulberry32(hashString(`${region4} camp ${k} ${c2.area} ${i}`)), room3 = Math.max(9, roomOf2(piecesOf2(c2.look, mulberry32(1)))), hostile = c2.who.length > 0, apart2 = (c2.apart ?? 34) - room3;
+      const at4 = c2.at && i === 0 ? find3.find(c2.at, (x, z) => steady(x, z) && roomy(x, z, room3 * 0.7) && (!hostile || outOfTown(x, z, 14))) : somewhere(c2.area, rng2, Math.max(room3, apart2), { peace: hostile, flat: true, want: wants(c2.at?.want) }) ?? somewhere(c2.area, rng2, room3, { peace: hostile, want: wants(c2.at?.want) });
       if (!at4) {
         complain(`no room for camp ${i + 1} (${typeof c2.look === "string" ? c2.look : "own layout"}) in ${c2.area}`);
         continue;
@@ -57354,7 +57426,7 @@ function settle3(book) {
     feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests, ...hearts, ...Object.values(stones2), ...sitesOf(region4), ...spawns2, ...spawns2.flatMap((s) => s.route ? evenly2(s.route, 3) : [])]
   });
   const heads = headsOf(region4, [...people.values(), ...wakes, ...things, ...structures.filter((q) => q.kind === "waystone"), ...sitesOf(region4).filter((q) => q.kind === "waystone" || q.kind === "bridge"), ...lanes.flatMap((l) => evenly2(l, 4))]);
-  structures.push(...heads.springs);
+  addAll(structures, heads.springs);
   for (const s of heads.springs) clearings.push({ x: s.x, z: s.z, r: 6 * s.s });
   for (const s of heads.stones) {
     planted3.push({ kind: "boulder", x: s.x, z: s.z, s: Math.round(s.s * 100) / 100, seed: Math.abs(Math.round(s.x * 7 + s.z)) % 4096 });
@@ -57377,7 +57449,7 @@ function settle3(book) {
     if (w.to) clearings[i] = { x: w.to.x, z: w.to.z, r: c2.r };
     else clearings.splice(i, 1);
   }
-  if (spreads(book)) all5.push(...between5({ region: region4, places, towns: towns2, standing: [...all5, ...laid3.others], own: laid3.own, planted: planted3, clearings, worn: worn2, lanes, ways: ways2, bare: bare2, spawns: spawns2, feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests], hearts }));
+  if (spreads(book)) addAll(all5, between5({ region: region4, places, towns: towns2, standing: [...all5, ...laid3.others], own: laid3.own, planted: planted3, clearings, worn: worn2, lanes, ways: ways2, bare: bare2, spawns: spawns2, feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests], hearts }));
   const fifth = (v) => Math.round(v * 5) / 5;
   worn2.forEach((q, i) => {
     worn2[i] = { x: fifth(q.x), z: fifth(q.z), r: fifth(q.r) };
@@ -57603,7 +57675,7 @@ function unpackPlan(b2, book) {
   structures.forEach((s, i) => {
     if (!bare2.has(i)) clearings.push(roundIt(s));
   });
-  clearings.push(...rows4(b2.clear).map(circle2));
+  addAll(clearings, rows4(b2.clear).map(circle2));
   const places = new Map(b2.places.map(({ id, outline, hub }) => {
     if (!hub) return [id, { row: book.places[id], outline, hub }];
     const { from: from3, n: n2, doors: doors3, ...more } = hub;
