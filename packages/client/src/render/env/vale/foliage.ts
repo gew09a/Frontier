@@ -297,7 +297,9 @@ const CLASSIC: CoverKind[] = [
 ];
 /** Ferns are fronds, not swords. */
 const softer = (k: CoverKind): CoverKind => (k.name === 'fern' ? { ...k, prop: softFern(6, 6), count: 520, scale: [0.6, 1.25], thin: true } : k.name === 'bluebell' ? { ...k, prop: blossoms(61, 11, 1.3, 0.95), count: 1600, scale: [0.85, 1.3], thin: true } : k.name === 'bracken' ? { ...k, prop: softFern(14, 7, 0.8), count: 420, scale: [0.55, 1.2], thin: true } : k);
-export const COVER_KINDS: CoverKind[] = PAINTED ? [...CLASSIC.filter((k) => !GONE.has(k.name) && !LUSH.some((l) => l.name === k.name)).map(softer), ...LUSH] : CLASSIC;
+/** What is tall or bright enough to be missed further out, and how many of each: the tile there is seven times as large. */
+const FAR: Readonly<Record<string, number>> = { 'vale-grass': 9000, tussock: 5200, 'vale-flower': 1500, wheat: 5200, fern: 900, bracken: 800, heather: 3000, moorgrass: 2200, reeds: 1600 };
+export const COVER_KINDS: CoverKind[] = PAINTED ? [...CLASSIC.filter((k) => !GONE.has(k.name) && !LUSH.some((l) => l.name === k.name)).map(softer), ...LUSH].map((k) => ({ ...k, far: FAR[k.name] })) : CLASSIC;
 /** Where shade is laid down beforehand, plants stand in it as well. */
 for (const k of COVER_KINDS) k.tint += ' vColor.rgb *= 1.0 - uDim * 0.9 * cc.b;';
 const at = (name: string) => COVER_KINDS.findIndex((k) => k.name === name);

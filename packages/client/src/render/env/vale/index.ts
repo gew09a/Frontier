@@ -46,6 +46,8 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
 const ROOM_M = 30;
 /** How much sooner everything turns into its silhouette where the computer is slow; and how far small things are seen there. */
 const PLAIN_LOD = 0.44, PLAIN_HIDE = 0.7;
+/** And how much further out where the card has room to spare; so many seconds from the one to the other. */
+const RICH_LOD = 1.4, RICH_HIDE = 1.7, SLIDES_S = 3;
 /** From one end of the vale one sees to the other. */
 const VALE_M = 900;
 export interface ValeEnvironment extends EnvironmentView { /** Triangles per model: [id:variant, near, far]. For budgets. */ kitStats(): [string, number, number][]; /** Everything that stands in it, as it stands there: for whoever checks that it makes sense (shared/sense). */ readonly standing: ReadonlySet<Item> }
@@ -128,6 +130,13 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const weather = createValeMood(sky, lights, mood, water.sky);
   let lastX = Infinity, lastZ = Infinity, plain = false, home: (typeof houses)[number] | null = null;
   const full = new Map<Item, { lod: number; hide: number }>(), fader = createFader(() => { lastX = Infinity; });
+  /** From one step of detail to the next nothing jumps: over some seconds everything goes from the distances it had to those it gets. */
+  const sliding = new Map<Item, { from: { lod: number; hide: number }; to: { lod: number; hide: number } }>();
+  let step = 2, slid = 1, begun = false;
+  const slide = (): void => {
+    for (const [it, { from, to }] of sliding) { it.lod = from.lod + (to.lod - from.lod) * slid; if (it.hide > 0) it.hide = from.hide > 0 ? from.hide + (to.hide - from.hide) * slid : to.hide; }
+    batch.refresh(); if (slid === 1) sliding.clear();
+  };
   /** Height of the floor of the mine, while one is in it; else nothing. */
   let below = 0;
 
@@ -137,14 +146,25 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     kitStats: () => batch.stats(), standing: batch.items,
     // Without real shadows the ground carries painted ones, and everything is a shade darker: light without shadow bleaches.
     setDetail(level) {
-      if (plain !== (level === 0)) { for (const it of batch.items) { const o = full.get(it) ?? { lod: it.lod, hide: it.hide }, less = poor.get(it) ?? o; full.set(it, o); const small = less.hide < 200 && o.hide !== ROOM_M; it.lod = level === 0 ? less.lod * PLAIN_LOD : o.lod; if (it.hide > 0) it.hide = level > 0 ? o.hide : small ? less.hide * PLAIN_HIDE : less.hide; } lastX = Infinity; }
+      if (level !== step) {
+        const was = new Map([...batch.items].map((it) => [it, { lod: it.lod, hide: it.hide }]));
+        for (const [it, o] of was) {
+          const o0 = full.get(it) ?? o, less = poor.get(it) ?? o0; full.set(it, o0);
+          const lod = level === 0 ? less.lod * PLAIN_LOD : level === 3 && o0.hide !== ROOM_M ? o0.lod * RICH_LOD : o0.lod;
+          const small = (h: number): boolean => h < 200 && h !== ROOM_M, hide = level === 0 ? less.hide * (small(less.hide) ? PLAIN_HIDE : 1) : o0.hide * (level === 3 && small(o0.hide) ? RICH_HIDE : 1);
+          sliding.set(it, { from: o, to: { lod, hide } });
+        }
+        step = level; slid = begun ? 0 : 1; if (!begun) slide();
+      }
       if (plain !== (level === 0)) { foliage.sparse(level === 0); lastX = Infinity; }
+      foliage.beyond(level > 2 ? 1 : level > 1 ? 0.6 : 0);
       if (level > 0) lights.reach(level > 1 ? WIDE_M : 30, level > 1 ? WIDE_SIZE : undefined);
       plain = level === 0; DIM.value = plain ? 0.62 : 0; mood.exposure = plain ? 0.88 : 1; },
     // Under somebody's roof the camera stays in the room if it can. Outside there is no ceiling.
     ceiling: (x, z) => (home === null ? (below ? (galleryDistance(x, z) < -0.2 ? below + 4.5 : -Infinity) : Infinity) : onFloor(home.s, home.room, x, z, 0.1) ? home.y + home.room.top * (home.s.kind === 'windmill' ? 2 : 1) : -Infinity),
     update(dt, timeSec, focus, camera) {
       const { x, z } = focus;
+      begun = true; if (sliding.size) { slid = Math.min(1, slid + dt / SLIDES_S); slide(); }
       lookFrom(camera?.position ?? focus, dt); probe.after?.('things');
       // Whoever goes in takes the roof off for himself: the house gives way to its room, and comes back behind him.
       if (home !== null && !onFloor(home.s, home.room, x, z, 0.25)) { fader.back(home.shell); home = null; noRoof(); }

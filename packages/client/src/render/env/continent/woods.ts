@@ -20,6 +20,8 @@ export const woodUniforms = {
   uWoodEye: { value: new THREE.Vector3() },
   /** Where single trees give way to groves, and where the last grove stands. */
   uWoodEnd: { value: new THREE.Vector2(760, 3000) },
+  /** So many times further out than planting.ts says a tree is still a model (detail.ts). */
+  uWoodFrom: { value: 1 },
 };
 
 /** Over so many metres single trees give way to groves. */
@@ -33,6 +35,7 @@ const vec3 aFx = vec3( 0.0 );
 uniform sampler2D uFrames;
 uniform vec3 uWoodEye;
 uniform vec2 uWoodEnd;
+uniform float uWoodFrom;
 varying vec2 vUvA;
 varying vec3 vR, vU, vF;
 varying float vShade;
@@ -57,7 +60,7 @@ const VERT = /* glsl */`
     float size = aAt.w * ( 1.0 + 0.42 * thin );
   #else
     // What the model has of the pixels the card leaves out, by the same reckoning as in env/quickBatch.ts.
-    float from = aWhat.w * 4.0, come = floor( clamp( ( from - d ) / clamp( from * 0.2, 6.0, 120.0 ), 0.0, 1.0 ) * 127.0 + 0.5 ) / 127.0, stay = clamp( ( uWoodEnd.x * ( 0.90 + 0.14 * dice ) - d ) / GOES_M, 0.0, 1.0 );
+    float from = aWhat.w * 4.0 * uWoodFrom, come = floor( clamp( ( from - d ) / clamp( from * 0.2, 6.0, 120.0 ), 0.0, 1.0 ) * 127.0 + 0.5 ) / 127.0, stay = clamp( ( uWoodEnd.x * ( 0.90 + 0.14 * dice ) - d ) / GOES_M, 0.0, 1.0 );
     float size = aAt.w;
     // The ground gets coarser with the distance, so the foot goes a little deeper into it.
     c.y -= 0.55 * smoothstep( 170.0, 640.0, d );

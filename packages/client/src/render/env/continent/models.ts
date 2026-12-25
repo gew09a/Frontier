@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Steps } from '../../../steps.ts';
 import { structureDepthMaterial, toonBatchMaterial } from '../../materials/index.ts';
 import type { Item } from '../frontier/batch.ts';
+import type { Finesse } from './detail.ts';
 import type { Lie } from '../lie.ts';
 import { propGeometrySliced } from '../kit/prop.ts';
 import { KIT, type KitId } from '../kit/structures.ts';
@@ -12,13 +13,13 @@ import { QuickBatch } from '../quickBatch.ts';
  * first of its kind comes near and given up when nobody has needed it for a while: the whole land
  * has far more kinds than would fit on a card at once, any one place has a dozen.
  */
-export interface Thing extends Item { readonly kind: KitId; readonly variant: number; /** Brightness, so that no two trees are twins. */ readonly shade: number; /** Rise per metre along its own x and z. Change them, then `pose`. */ lean: number; tilt: number; mesh: QuickBatch | null; /** Built, not grown: what has no brightness of its own. */ readonly made: boolean }
+export interface Thing extends Item { readonly kind: KitId; readonly variant: number; /** Brightness, so that no two trees are twins. */ readonly shade: number; /** Rise per metre along its own x and z. Change them, then `pose`. */ lean: number; tilt: number; mesh: QuickBatch | null; /** Which of the shares in detail.ts holds for it. */ readonly sort: Sort }
 export interface Models {
   readonly object: THREE.Group;
   /** Whether a kind that stands somewhere has no model yet. */
   readonly waiting: boolean;
   /** Stand something somewhere. It is seen as soon as its model is there. */
-  add(kind: KitId, variant: number, x: number, y: number, z: number, yaw: number, sx: number, sy: number, sz: number, lod: number, hide: number, shade?: number, lie?: Pick<Lie, 'gx' | 'gz'> | null, leans?: readonly [number, number]): Thing;
+  add(kind: KitId, variant: number, x: number, y: number, z: number, yaw: number, sx: number, sy: number, sz: number, lod: number, hide: number, shade?: number, lie?: Pick<Lie, 'gx' | 'gz'> | null, leans?: readonly [number, number], sort?: Sort): Thing;
   remove(t: Thing): void;
   /** Temporary pose while something rises or falls: vertical stretch, spread, sinking, tilt. */
   pose(t: Thing, stretch: number, spread: number, sink: number, tilt: number): void;
@@ -26,8 +27,8 @@ export interface Models {
   refresh(): void;
   /** While nobody can look, things are there at once; otherwise what comes late comes up. Says how it was before. */
   hush(on: boolean): boolean;
-  /** For slower machines: what people have built loses its detail sooner, and its small things are left out sooner. Shares of the distances. */
-  finesse(lod: number, small: number): void;
+  /** For slower and for quicker machines: shares of the distances up to which something is there in full, and up to which it is there at all. */
+  finesse(f: Pick<Finesse, 'things' | 'trees' | 'strewn'>): void;
   /** Build missing models until the clock says so. True while something is missing. */
   work(until: number): boolean;
   readonly items: ReadonlySet<Thing>;
@@ -40,6 +41,8 @@ interface Batch { kind: KitId; mesh: QuickBatch | null; near: number[]; far: num
 const IDLE = 10, MOST_VERTICES = 2_600_000;
 /** Whatever is gone from view this near is a small thing: a bench, a barrel, a string of flags. */
 const SMALL = 270;
+/** Which of the shares in detail.ts holds for it. */
+type Sort = 'built' | 'large' | 'tree' | 'strewn' | 'room';
 /** Triangles made in one go. */
 const SLICE = 160;
 
@@ -55,12 +58,15 @@ function* geometryOf(kind: KitId, v: number, d: 0 | 1): Steps<THREE.BufferGeomet
 export function createModels(): Models {
   const object = new THREE.Group(), batches = new Map<KitId, Batch>(), queue: Batch[] = [], items = new Set<Thing>(), stats = { kinds: 0, items: 0, vertices: 0 };
   object.name = 'things';
-  let job: Steps<void> | null = null, clock = 0, finer = 1, nearer = 1;
+  const shares: Record<Sort, [full: number, far: number]> = { built: [1, 1], large: [1, 1], tree: [1, 1], strewn: [1, 1], room: [1, 1] };
+  let job: Steps<void> | null = null, clock = 0;
   /** Nobody is looking: a cover hides the land. */
   let quiet = true;
 
   const pick = (t: Thing): void => {
-    if (t.mesh) t.mesh.setRange(t.id, t.near, t.far, t.made ? t.lod * finer : t.lod, t.made && t.hide < SMALL ? t.hide * nearer : t.hide, !quiet);
+    if (!t.mesh) return;
+    const k = shares[t.sort];
+    t.mesh.setRange(t.id, t.near, t.far, t.lod * k[0], t.hide * k[1], !quiet);
   };
   const pose: Models['pose'] = (t, stretch, spread, sink, tilt) => {
     if (!t.mesh) return;
@@ -106,10 +112,10 @@ export function createModels(): Models {
 
   return {
     object, items, pose, stats, get waiting() { return job !== null || queue.length > 0; },
-    add(kind, variant, x, y, z, yaw, sx, sy, sz, lod, hide, shade = 1, lie, leans) {
+    add(kind, variant, x, y, z, yaw, sx, sy, sz, lod, hide, shade = 1, lie, leans, sort = kind === 'home_rooms' ? 'room' : hide < SMALL ? 'built' : 'large') {
       let b = batches.get(kind);
       if (!b) { b = { kind, mesh: null, near: [], far: [], room: 0, items: new Set(), used: clock, vertices: 0 }; batches.set(kind, b); queue.push(b); }
-      const v = variant % KIT[kind].variants, t: Thing = { kind, variant: v, shade, lean: 0, tilt: 0, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, gx: lie?.gx ?? 0, gz: lie?.gz ?? 0, lx: leans?.[0] ?? 0, lz: leans?.[1] ?? 0, lod, hide, plume: KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false, made: shade === 1 && kind !== 'home_rooms' };
+      const v = variant % KIT[kind].variants, t: Thing = { kind, variant: v, shade, lean: 0, tilt: 0, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, gx: lie?.gx ?? 0, gz: lie?.gz ?? 0, lx: leans?.[0] ?? 0, lz: leans?.[1] ?? 0, lod, hide, plume: KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false, sort };
       b.items.add(t); items.add(t); stats.items = items.size;
       if (b.mesh) stand(b, t);
       return t;
@@ -121,7 +127,10 @@ export function createModels(): Models {
       b?.items.delete(t); items.delete(t); stats.items = items.size;
       t.id = -1; t.mesh = null;
     },
-    finesse(lod, small) { finer = lod; nearer = small; for (const t of items) pick(t); },
+    finesse({ things: [full, small], trees: [leaves, model], strewn }) {
+      shares.built = [full, small]; shares.large = [full, 1]; shares.tree = [leaves, model]; shares.strewn = [strewn, strewn];
+      for (const t of items) pick(t);
+    },
     hush(on) { const was = quiet; quiet = on; return was; },
     refresh() {
       clock++;
