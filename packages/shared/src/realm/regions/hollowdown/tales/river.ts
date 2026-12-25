@@ -57,7 +57,7 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     calls: 'You may have to tell them more than once!',
     wait: 'Once, and then stand your ground. Ringing it twice is only rude.',
     done: 'I sat in the boat with the oars up, and I heard the whole thing.\n\nI think I\'ll leave a lamp out there. They needn\'t come over, but they needn\'t stand in the dark.',
-    goals: [defend('ferry_bell', [['unclaimed', 'unclaimed'], ['unclaimed', 'drowned_pilgrim'], ['unclaimed', 'unclaimed', 'drowned_pilgrim']], 11, 'The landing held', 'osiers')], pay: { gear: ['ring', 'trinket'] }, weight: 1.2,
+    goals: [defend('ferry_bell', [['unclaimed'], ['drowned_pilgrim'], ['unclaimed', 'drowned_pilgrim']], 11, 'The landing held', 'osiers')], pay: { gear: ['ring', 'trinket'] }, weight: 1.2,
   },
   jess: {
     level: 12, name: 'Low Water', giver: 'lannock', after: ['forty_hundredweight'], hard: true, weight: 1.7,
