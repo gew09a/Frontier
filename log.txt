@@ -1,65 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/vale.test.ts (24 tests) 3622ms
-   ✓ the lie of the land (7)
-     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 512ms
-   ✓ who and what is where (9)
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 2560ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 270ms
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 12 begun, 4 caught, 8 got away
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3716 m up, 1528 m swum, worst correction 0.684 mm
 
- ✓ packages/server/test/pastimes.test.ts (15 tests) 14793ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 5885ms
-     ✓ wolves hunt, and now and then they really catch something 852ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 541ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2238ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 464ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 828ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 1650ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 94ms
- ✓ packages/server/test/casting.test.ts (20 tests) 118ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 5521ms
-   ✓ the bestiary (106)
-     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 313ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 3684ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 841ms
-     ✓ a commander alone does not bring the walls down, and the chance passes 337ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 2134ms
- ✓ packages/client/test/vale-bodies.test.ts (230 tests) 5010ms
-   ✓ everybody in Briarvale has a body of their own (225)
-     ✓ stays inside the triangle budget 1408ms
- ✓ packages/client/test/account.test.ts (15 tests) 32ms
- ✓ packages/client/test/sense.test.ts (9 tests) 20202ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 20183ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 610ms
-   ✓ out in the world (7)
-     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 439ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 3556ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1272ms
-     ✓ keeps its distance across the borders of cells 2051ms
- ✓ packages/server/test/login.test.ts (6 tests) 14ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 10500ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1250ms
-     ✓ keep out of towns and off waystones, and out of deep water 8453ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 7ms
- ✓ packages/client/test/turns.test.ts (2 tests) 46ms
- ✓ packages/client/test/flash.test.ts (4 tests) 5ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
 
- Test Files  17 passed (17)
-      Tests  507 passed (507)
-   Start at  14:41:04
-   Duration  91.40s (tests 76%, import 15%, transform 8%)
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 62666ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 56148ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 6481ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  14:41:34
+   Duration  67.57s (tests 93%, transform 4%, import 3%)
 
