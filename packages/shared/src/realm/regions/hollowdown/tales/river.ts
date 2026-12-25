@@ -45,7 +45,7 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
   },
   forty_hundredweight: {
     level: 11, name: 'Forty Hundredweight', giver: 'trow', ender: 'philippa', after: ['false_lamps', 'pennies'],
-    text: 'A wrecker takes wine. These left the brandy and took my papers.\n\nGet five of the bills off them. Not for me, I know what I was carrying. Show the Sister at the staithe, because one word keeps coming up on them, and it\'s "Orla".',
+    text: 'Wreckers take wine. These left the brandy and took my papers.\n\nGet five of the bills off them. Not for me, I know what I was carrying. Show the Sister at the staithe, because one word keeps coming up on them, and it\'s "Orla".',
     calls: 'Folded small! Try the hats!',
     wait: 'Folded small. Try the hats.',
     done: 'Lead. Forty hundredweight, to the Abbey. And we never had a roof mended in my time.\n\nIt weighs as much as not burying people. He had them sewn up with it. And he kept the pennies.',

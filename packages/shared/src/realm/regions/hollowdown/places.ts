@@ -146,7 +146,7 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'wether_tor', look: 'fold', n: 3, who: ['tor_ogre'], things: { sheep_bell: 3 }, apart: 70 },
   { area: 'millrace', look: [['mine_entrance', 0, -3], ['log_pile', -3.6, 1, 0.6], ['crates', 3.4, 0.4]], n: 3, who: ['osier_bogling', 'osier_croaker'], things: { mill_grate: 2 }, at: by('millrace', { want: 'shore' }) },
   { area: 'gallows_rise', look: 'gallows', n: 4, who: ['ghoul', 'ghoul'] },
-  { area: 'barge_graves', look: 'wreck', n: 5, who: ['low_water_man', 'low_water_netter'], things: { false_lamp: 1 }, at: by('barge_graves', { want: 'shore' }) },
+  { area: 'barge_graves', look: 'wreck', n: 5, who: ['low_water_man'], things: { false_lamp: 1 }, at: by('barge_graves', { want: 'shore' }) },
   { area: 'pennyfield', look: 'graves', n: 5, who: ['penny_shade'], things: { pauper_grave: 2 }, apart: 56 },
   { area: 'old_bed', look: 'wreck', n: 4, who: ['drowned_pilgrim'] },
   { area: 'abbey_water', look: 'ruin', n: 4, who: ['sister_of_the_hook'], things: { chapel_candle: 1 } },
@@ -172,7 +172,7 @@ export const NAMED: readonly NamedDraft[] = [
 
 export const PATROLS: readonly PatrolDraft[] = [
   { who: ['tollman', 'tollman'], level: 9, from: 'long_hedges', to: 'sheepwalks' },
-  { who: ['low_water_man', 'low_water_netter'], level: 11, from: 'barge_graves', to: 'osiers' },
-  { who: ['ghoul', 'ghoul'], level: 12, from: 'home_farms', to: 'old_bed' },
+  { who: ['low_water_man'], level: 11, from: 'barge_graves', to: 'osiers' },
+  { who: ['ghoul'], level: 12, from: 'home_farms', to: 'old_bed' },
   { who: ['bell_walker'], level: 13, from: 'abbey_water', to: 'old_bed' },
 ];

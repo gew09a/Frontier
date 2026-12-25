@@ -83,11 +83,12 @@ export function region(draft: RegionDraft): RegionContent {
     return typeof p.gear === 'string' ? { gear: one(p.gear) } : { choice: p.gear.map(one) };
   };
   const tale = (name: string, t: Omit<TaleDraft, 'giver'> & { giver: string }, repeat?: number): TaleDef => {
-    const goalList = stages(t.goals), pay = goods(t.pay?.goods);
+    // A hold of the Host has ten men and a captain in it, whatever else a quest may say: that is for two or three, it says so, and nobody hears of it before he is as old as they are.
+    const goalList = stages(t.goals), pay = goods(t.pay?.goods), hold = goalList.some((g) => g.t === 'hold');
     return {
-      id: realmTaleId(id, name), kind: 'tale', name: t.name, region: id, giver: who(t.giver), ender: who(t.ender ?? t.giver), level: t.level, minLevel: t.minLevel ?? Math.max(1, t.level - 2), after: (t.after ?? []).map((a) => realmTaleId(id, a)),
+      id: realmTaleId(id, name), kind: 'tale', name: t.name, region: id, giver: who(t.giver), ender: who(t.ender ?? t.giver), level: t.level, minLevel: Math.max(t.minLevel ?? Math.max(1, t.level - 2), hold ? t.level : 0), after: (t.after ?? []).map((a) => realmTaleId(id, a)),
       text: t.text, wait: t.wait, done: t.done, ...(t.calls ? { calls: t.calls } : {}), ...(t.cheers ? { cheers: t.cheers } : {}), goals: goalList, rewards: { xp: taleXp(t.level, t.weight), coins: taleCoins(t.level, t.weight), ...gearOf(t.pay, t.level, !!t.hard), ...(pay ? { goods: pay } : {}) },
-      ...(t.hard ? { hard: true } : {}), ...(t.group ? { group: t.group } : {}), ...(t.classId ? { classId: t.classId } : {}), ...(repeat ? { repeat } : {}),
+      ...(t.hard || hold ? { hard: true } : {}), ...(t.group ? { group: t.group } : {}), ...(t.classId ? { classId: t.classId } : {}), ...(repeat ? { repeat } : {}),
     };
   };
 

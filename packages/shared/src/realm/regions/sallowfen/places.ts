@@ -20,8 +20,8 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
 };
 
 /**
- * In the first half, up to the Posts and Stringtown, whoever is about is about alone, in the open and in the camps: one comes here at
- * twelve to fourteen, and two of one's own level at once are more than anybody can do. A long eel costs a mage half her life even
+ * Whoever is about here is about alone, in the open and in the camps: one comes here at twelve to fourteen, and two of one's own level
+ * at once are more than anybody can do. A long eel costs a mage half her life even
  * alone, a staked man or a root two thirds: so there are few of those. The small ones come in threes.
  */
 export const AREAS: Readonly<Record<string, AreaDraft>> = {
@@ -112,41 +112,41 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   old_reedwick: {
     name: 'Old Reedwick', blurb: 'The first one. They left it a room at a time, going upstairs.', levels: [15, 17], at: by('sallowfen_camp_3'), r: 160,
-    packs: [{ who: ['settled', 'settled'], share: 3 }, { who: ['settled', 'late_passenger'], share: 3 }, { who: ['late_passenger'], share: 1, levels: [16, 17] }, { who: ['cockle_crab'], share: 1 }], every: 40,
+    packs: [{ who: ['settled'], share: 5 }, { who: ['late_passenger'], share: 2, levels: [16, 17] }, { who: ['cockle_crab'], share: 1 }], every: 36,
     heart: 'upstairs',
     growth: { about: [['willow', 20, 'shore'], ['snag', 20, 'low']] },
     grounds: ['patched_houses*3', 'stilts*2', 'ditch_gardens', 'paupers'],
   },
   keeping: {
     name: 'The Keeping', blurb: 'Shelves in the open, dusted. Forty chairs, a font, nine clocks, and everything has a label.', levels: [15, 17], at: by('hagmother_mound'), r: 205,
-    packs: [{ who: ['fen_hag'], share: 3 }, { who: ['hurdle_man'], share: 3 }, { who: ['hurdle_man', 'fen_hag'], share: 2, levels: [16, 17] }, { who: ['settled'], share: 2 }], every: 42,
+    packs: [{ who: ['fen_hag'], share: 3 }, { who: ['hurdle_man'], share: 3 }, { who: ['settled'], share: 3 }], every: 38,
     heart: 'shelves',
     growth: { along: 'willow', about: [['bogcypress', 30, 'low'], ['willow', 16]] },
     grounds: ['sorted_goods*3', 'posts', 'stilts', 'withies*2', 'burial', 'ditch_gardens'],
   },
   millpool: {
     name: 'The Millpool', blurb: 'The wheel is forty feet down. If you stand quite still you can feel it in your teeth.', levels: [15, 17], at: by('sunken_mill'), r: 185,
-    packs: [{ who: ['settled'], share: 2 }, { who: ['grist_man'], share: 3, levels: [16, 17] }, { who: ['settled', 'grist_man'], share: 2, levels: [16, 17] }, { who: ['slub'], share: 2 }], every: 41,
+    packs: [{ who: ['settled'], share: 3 }, { who: ['grist_man'], share: 4, levels: [16, 17] }, { who: ['slub'], share: 2 }], every: 37,
     heart: 'above_the_wheel',
     growth: { along: 'poplar', about: [['willow', 20, 'shore'], ['poplar', 12]] },
     grounds: ['mill*2', 'patched_houses', 'reed_harvest', 'burnt_farm', 'smokehouses', 'dyke'],
   },
   the_bar: {
     name: 'The Bar', blurb: 'A river ends here, and there is a beach, and on the beach there is nothing at all.', levels: [16, 17], at: by('sallowfen_landmark_1', 'nw', 200), r: 185,
-    packs: [{ who: ['driftjaw'], share: 3 }, { who: ['late_passenger', 'settled'], share: 3 }, { who: ['settled', 'settled'], share: 1 }, { who: ['cockle_crab', 'cockle_crab'], share: 2, want: 'shore' }], every: 41,
+    packs: [{ who: ['driftjaw'], share: 3 }, { who: ['late_passenger'], share: 2 }, { who: ['settled'], share: 3 }, { who: ['cockle_crab'], share: 3, want: 'shore' }], every: 37,
     heart: 'ninety_stones',
     grounds: ['wreck_line*2', 'hull_row', 'boats', 'sorted_goods', 'dead_wood'],
   },
   hundred_mouths: {
     name: 'The Stopped Mouths', blurb: 'A hundred of them, and ninety-nine are full of hurdles. The water stands there and leans.', levels: [16, 18], at: by('sallowfen_founding_2', 'ne', 270), r: 195,
-    packs: [{ who: ['hurdle_man', 'hurdle_man'], share: 3 }, { who: ['fen_hag', 'hurdle_man'], share: 3 }, { who: ['standing_water'], share: 3, levels: [17, 18] }, { who: ['elder_hand'], share: 1, levels: [17, 18] }], every: 41,
+    packs: [{ who: ['hurdle_man'], share: 4 }, { who: ['fen_hag'], share: 2 }, { who: ['standing_water'], share: 3, levels: [17, 18] }, { who: ['elder_hand'], share: 1, levels: [17, 18] }], every: 37,
     heart: 'nineteen_hurdles',
     growth: { about: [['snag', 26, 'low'], ['mangrove', 18, 'shore']] },
     grounds: ['hurdles*4', 'dyke*2', 'eel_weir', 'withies', 'dead_wood'],
   },
   swallow: {
     name: 'The Swallow', blurb: 'It boils, and it is cold. The river has found somewhere to go, and it is down.', levels: [17, 18], at: by('sallowfen_gate_1', 'n', 150), r: 170,
-    packs: [{ who: ['standing_water'], share: 3 }, { who: ['oak_root'], share: 2 }, { who: ['slub', 'slub'], share: 2 }], every: 41,
+    packs: [{ who: ['standing_water'], share: 4 }, { who: ['oak_root'], share: 1 }, { who: ['slub'], share: 3 }], every: 38,
     heart: 'way_down',
     growth: { about: [['snag', 30, 'low'], ['deadtree', 16]] },
     grounds: ['dead_wood*3', 'hurdles*2', 'salt_pans', 'den'],
@@ -194,17 +194,17 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'posts', look: [['chapel', 0, -7, 0.1], ['angel_statue', -6, 1], ['gravestone', 5, 2, 0.3], ['gravestone', 6.6, 4, -0.3], ['scaffold', 5, -5, 1.4]], at: by('sallowfen_ruin_1') },
   { area: 'stringtown', look: [['fountain', 0, 0], ['signpost', 4, 4], ['signpost', -4, 4], ['signpost', 4, -4], ['signpost', -4, -4], ['scaffold', 7, 0, 1.4], ['log_pile', -7, 1, 0.2]], who: ['leveller'], levels: [16, 16], at: by('stringtown', { want: 'flat' }) },
   { area: 'stringtown', look: 'watch', n: 3, who: ['sapper'], levels: [15, 16], things: { line_stake: 2 } },
-  { area: 'old_reedwick', look: 'ruin', n: 6, who: ['settled', 'settled'], things: { sunk_shelf: 1 } },
-  { area: 'old_reedwick', look: [['ruin_house', -5, 0, 0.3], ['ruin_house', 5, -1, -0.3], ['well', 0, 3], ['ruin_wall', 0, -6]], n: 2, who: ['late_passenger', 'settled'], things: { sunk_shelf: 1 } },
-  { area: 'keeping', look: [['barrels', -4, 0], ['barrels', -2, 0], ['crates', 0, 0], ['crates', 2, 0], ['cart', 5, 0, 1.5], ['lamp_post', 0, -3]], n: 5, who: ['fen_hag', 'hurdle_man'], things: { wicker_coop: 1 } },
+  { area: 'old_reedwick', look: 'ruin', n: 6, who: ['settled'], things: { sunk_shelf: 1 } },
+  { area: 'old_reedwick', look: [['ruin_house', -5, 0, 0.3], ['ruin_house', 5, -1, -0.3], ['well', 0, 3], ['ruin_wall', 0, -6]], n: 2, who: ['late_passenger'], things: { sunk_shelf: 1 } },
+  { area: 'keeping', look: [['barrels', -4, 0], ['barrels', -2, 0], ['crates', 0, 0], ['crates', 2, 0], ['cart', 5, 0, 1.5], ['lamp_post', 0, -3]], n: 5, who: ['hurdle_man'], things: { wicker_coop: 1 } },
   // Nine places laid, and a jug. Nobody has ever sat down at it.
   { area: 'keeping', look: [['market', 0, 0], ['market', 3.7, 0], ...chairs(9, 5.4), ['lamp_post', 0, 7]] },
-  { area: 'millpool', look: [['windmill', 0, -5, 0, 0.8], ['crates', 4, 1], ['ore_cart', -4, 1, 0.7]], n: 3, who: ['grist_man', 'grist_man'], levels: [16, 17], things: { silt_sack: 1 }, apart: 70 },
-  { area: 'millpool', look: 'wreck', n: 3, who: ['settled', 'settled'] },
-  { area: 'the_bar', look: 'wreck', n: 3, who: ['late_passenger', 'settled', 'settled'] },
-  { area: 'hundred_mouths', look: [['barricade', -4, 0, 0.1], ['barricade', 0, 0], ['barricade', 4, 0, -0.1], ['log_pile', 0, -3], ['lamp_post', 5.6, 2]], n: 7, who: ['hurdle_man', 'fen_hag'], things: { hurdle_rope: 1 }, at: by('hundred_mouths', { want: 'low' }) },
+  { area: 'millpool', look: [['windmill', 0, -5, 0, 0.8], ['crates', 4, 1], ['ore_cart', -4, 1, 0.7]], n: 3, who: ['grist_man'], levels: [16, 17], things: { silt_sack: 1 }, apart: 70 },
+  { area: 'millpool', look: 'wreck', n: 3, who: ['settled'] },
+  { area: 'the_bar', look: 'wreck', n: 3, who: ['late_passenger'] },
+  { area: 'hundred_mouths', look: [['barricade', -4, 0, 0.1], ['barricade', 0, 0], ['barricade', 4, 0, -0.1], ['log_pile', 0, -3], ['lamp_post', 5.6, 2]], n: 7, who: ['fen_hag'], things: { hurdle_rope: 1 }, at: by('hundred_mouths', { want: 'low' }) },
   { area: 'hundred_mouths', look: doors },
-  { area: 'swallow', look: [['bone_pile', 0, 0], ['cart', 4, 2, 0.4], ['barrels', -3, 2]], n: 3, who: ['standing_water', 'standing_water'], levels: [17, 18] },
+  { area: 'swallow', look: [['bone_pile', 0, 0], ['cart', 4, 2, 0.4], ['barrels', -3, 2]], n: 3, who: ['standing_water'], levels: [17, 18] },
 ];
 
 export const NAMED: readonly NamedDraft[] = [
@@ -212,7 +212,7 @@ export const NAMED: readonly NamedDraft[] = [
   { enemy: 'item_forty', level: 14, area: 'drift', look: [['log_pile', -3, 0], ['log_pile', -3, 2.4], ['log_pile', 2, -3, 0.4]], at: by('drift', { want: 'shore', within: 150 }) },
   { enemy: 'old_compline', level: 14, area: 'bellwater', look: [['log_pile', -5, 4], ['log_pile', 0, 5.4], ['log_pile', 5, 4], ['crates', 3, -3], ['barrels', -3, -3]], at: by('bellwater', { want: 'low' }) },
   { enemy: 'first_nay', level: 15, area: 'posts', look: 'stones', at: by('posts') },
-  { enemy: 'goody_lack', level: 16, area: 'keeping', look: [['cage', -4, -2], ['cage', 4, -2], ['cage', 0, -5], ['campfire', 0, 1], ['burrow_hut', -6, 3, 0.8]], guards: ['hurdle_man'] },
+  { enemy: 'goody_lack', level: 16, area: 'keeping', look: [['cage', -4, -2], ['cage', 4, -2], ['cage', 0, -5], ['campfire', 0, 1], ['burrow_hut', -6, 3, 0.8]] },
   { enemy: 'captain_flatt', level: 16, area: 'stringtown', look: 'tents' },
   { enemy: 'reeve_tobias', level: 17, area: 'old_reedwick', look: [['ruin_house', -5, -4, 0.5], ['guildhall', 7, -7, -0.6], ['lamp_post', 0, 3]], at: by('old_reedwick') },
   { enemy: 'nineteenth_hurdle', level: 17, area: 'hundred_mouths', look: [['barricade', -5, 0, 0.1, 1.4], ['barricade', 5, 0, -0.1, 1.4], ['log_pile', 0, -4]], at: by('hundred_mouths') },
@@ -227,5 +227,5 @@ export const PATROLS: readonly PatrolDraft[] = [
   { who: ['bogling_deacon'], level: 13, from: 'lantern_island', to: 'bellwater' },
   { who: ['leveller'], level: 15, from: 'stringtown', to: 'give' },
   { who: ['settled'], level: 16, from: 'old_reedwick', to: 'folly' },
-  { who: ['fen_hag', 'hurdle_man'], level: 17, from: 'keeping', to: 'the_bar' },
+  { who: ['hurdle_man'], level: 17, from: 'keeping', to: 'the_bar' },
 ];
