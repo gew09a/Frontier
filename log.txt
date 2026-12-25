@@ -1,57 +1,72 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 21ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 5833ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 865ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 465ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 496ms
-     ✓ is shared by everybody who looks the same, and thrown away in the end 301ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 38ms
- ✓ packages/server/test/robust.test.ts (5 tests) 24597ms
-   ✓ raw connections (2)
-     ✓ an upgrade that is reset right away does not end the process, on any path 6332ms
-     ✓ one address cannot take all places, nor sit on many without joining 10734ms
-   ✓ one broken thing (3)
-     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1164ms
-     ✓ so is an enemy, and another one takes its place 1111ms
-     ✓ when every tick fails the server says so and stops, instead of pretending 5252ms
- ✓ packages/server/test/control.test.ts (9 tests) 14ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 1890ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 472ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1366ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 518ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 370ms
- ✓ packages/client/test/climb.test.ts (18 tests) 48ms
- ✓ packages/shared/test/hops.test.ts (1 test) 1527ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 1525ms
- ✓ packages/server/test/townPaper.test.ts (3 tests) 2853ms
-   ✓ a town on paper and a town worked out (3)
-     ✓ are the same to the millimetre 896ms
-     ✓ come out the same when they are worked out a second time 869ms
-     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 477ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
- ✓ packages/server/test/planter.test.ts (2 tests) 6418ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 4220ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1570ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1866ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1835ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 4ms
- ✓ packages/client/test/stall.test.ts (1 test) 405ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
- ✓ packages/server/test/filenames.test.ts (1 test) 8ms
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+
+ ✓ packages/server/test/sieges.test.ts (14 tests) 643ms
+ ✓ packages/server/test/living.test.ts (13 tests) 1112ms
+   ✓ spawns follow the node (2)
+     ✓ replaces the garrison, leaves unrelated camps alone, and never appears on top of players 358ms
+ ✓ packages/client/test/quick-batch.test.ts (8 tests) 244ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1682ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 884ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 173ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 240ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 2545ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1267ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1073ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2197ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 918ms
+     ✓ draws the whole of it as one well-formed picture 1251ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 748ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 6738ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 3690ms
+     ✓ wear the colours of their country, walls and roof 2385ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 661ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 1110ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 546ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 316ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 9ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 11ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 9ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 1171ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 1168ms
 
  Test Files  16 passed (16)
-      Tests  298 passed (298)
-   Start at  16:08:26
-   Duration  64.54s (tests 73%, import 18%, transform 9%)
+      Tests  142 passed (142)
+   Start at  16:09:05
+   Duration  38.74s (tests 51%, import 29%, transform 19%)
 
