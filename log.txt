@@ -1,106 +1,75 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/outfits.test.ts (201 tests) 3987ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 590ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 391ms
- ✓ packages/server/test/quests.test.ts (8 tests) 415ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 346ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 13739ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 10149ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 3505ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 26ms
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
+ ✓ packages/server/test/sieges.test.ts (14 tests) 785ms
+   ✓ a week of siege (3)
+     ✓ an empty server loses nothing asleep, an idle crowd does, and effort turns it 346ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1892ms
+   ✓ private copies (10)
+     ✓ show whoever has left the party the door 366ms
+     ✓ leave nothing behind 962ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 320ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 3375ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 2516ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 788ms
+ ✓ packages/client/test/adaptive.test.ts (17 tests) 60ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 63ms
+ ✓ packages/server/test/control.test.ts (10 tests) 21ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 12ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 12ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 8190ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 691ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 4657ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 301ms
-     ✓ Morghul beats most who come alone, whatever they play 718ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1226ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1206ms
- ✓ packages/server/test/saving.test.ts (8 tests) 3349ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 3283ms
- ✓ packages/client/test/sense.test.ts (9 tests) 11334ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 11321ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1412ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 585ms
-     ✓ draws the whole of it as one well-formed picture 810ms
- ✓ packages/server/test/homes.test.ts (6 tests) 11341ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 6801ms
-     ✓ whoever has to appear where a house stands appears in the street before it 3587ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 307ms
- ✓ packages/server/test/openAlone.test.ts (19 tests) 9292ms
-   ✓ in the open (19)
-     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 642ms
-     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 442ms
-     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 499ms
-     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 352ms
-     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 617ms
-     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 595ms
-     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 622ms
-     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 535ms
-     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 497ms
-     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 434ms
-     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 414ms
-     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 424ms
-     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 622ms
-     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 414ms
-     ✓ riven: whoever attacks stands alone, or in a camp of three and more 344ms
-     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 963ms
- ✓ packages/client/test/town-houses.test.ts (3 tests) 3826ms
-   ✓ the houses of a town (3)
-     ✓ turn no wall without a window to anybody 2165ms
-     ✓ wear the colours of their country, walls and roof 1280ms
-     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 381ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 7708ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 3973ms
-     ✓ is not where anybody lives, sells, guards or wakes up 909ms
-     ✓ one gets through on the road 1980ms
-     ✓ a browser, which knows less, lays out the same 317ms
- ✓ packages/client/test/host.test.ts (4 tests) 441ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 419ms
- ✓ packages/client/test/crop.test.ts (3 tests) 538ms
-   ✓ what is planted round the player (3)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 530ms
- ✓ packages/server/test/door.test.ts (2 tests) 2112ms
-   ✓ the game started twice (2)
-     ✓ takes over from one that was cut off, and waits for one that is only just saving 2059ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 194ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 4ms
+ ✓ packages/server/test/refuge.test.ts (5 tests) 2845ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1392ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1214ms
+ ✓ packages/server/test/login.test.ts (6 tests) 16ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 1277ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 679ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 17ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 495ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 1335ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1328ms
+ ✓ packages/server/test/fightLength.test.ts (15 tests) 1459ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 6ms
 
  Test Files  18 passed (18)
-      Tests  341 passed (341)
-   Start at  20:31:36
-   Duration  91.69s (tests 87%, import 7%, transform 6%)
+      Tests  316 passed (316)
+   Start at  20:33:00
+   Duration  32.77s (tests 46%, import 30%, transform 24%)
+
+     Import  962 modules were evaluated 2246 times · 9.16s total, 30% of tracked time
+             ~5.24s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
 
