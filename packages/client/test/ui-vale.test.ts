@@ -132,9 +132,9 @@ describe('tales in the log', () => {
     expect(taleTask(wire('bees', 'ready', [1, 0]), tale('bees'), 'mage')).toBe('Carry the basket to Dilys Cobb'); expect([tale('bees'), tale('welcome'), tale('boars'), tale('assessor')].map(isOnTheWay)).toEqual([true, true, false, false]);
   });
   it('counts, and leaves out the count of one', () => {
-    expect(countText(openLine(wire('boglings', 'active', [3]), tale('boglings')))).toBe('3/8');
+    expect(countText(openLine(wire('boglings', 'active', [3]), tale('boglings')))).toBe('3/6');
     expect(countText(goalLines(tale('greymaw'))[0]!)).toBe('');
-    expect(goalLines(tale('boglings'), [11])[0]).toMatchObject({ have: 8, done: true });
+    expect(goalLines(tale('boglings'), [11])[0]).toMatchObject({ have: 6, done: true });
   });
   it('knows whom and what it still needs', () => {
     expect([...wantedBy(wire('boglings', 'active', [2]), tale('boglings')).foes]).toEqual(['bogling', 'bogling_caller']);

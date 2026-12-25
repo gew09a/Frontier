@@ -254,7 +254,7 @@ tale('boglings', 5, 'What the Lake Dragged In', 'moll', {
   calls: 'They jump! Don\'t stand where you stood!',
   wait: 'All along here. If you hear laughing, that\'s them, or it\'s me.',
   done: 'There\'s the shore again. Take the fish, he sent far too much of it.',
-  goals: [{ t: 'kill', enemies: ['bogling', 'bogling_caller'], count: 8, label: 'Boglings slain', area: 'farshore' }], pay: { goods: { trout: 6 }, gear: { slot: 'waist', ilvl: 6, rarity: 'uncommon' } },
+  goals: [{ t: 'kill', enemies: ['bogling', 'bogling_caller'], count: 6, label: 'Boglings slain', area: 'farshore' }], pay: { goods: { trout: 6 }, gear: { slot: 'waist', ilvl: 6, rarity: 'uncommon' } },
 });
 tale('nets', 5, 'Cut Loose', 'hesk', {
   after: ['lake'],
