@@ -86,6 +86,8 @@ export interface GameDebug {
   readonly fps: number;
   readonly frameMs: number;
   readonly cpu: DebugCpu;
+  /** How many built things stand within r metres of the player and are drawn. Only in the big land; elsewhere 0. */
+  stands(r: number): number;
   readonly drawCalls: number;
   readonly triangles: number;
   readonly pixelRatio: number;

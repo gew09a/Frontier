@@ -112,6 +112,7 @@ export function installGameDebug(game: Game): GameDebug {
     get fps() { return game.fps; },
     get frameMs() { return game.frameMs; },
     get cpu() { return { ...game.cpu }; },
+    stands(r) { const p = state.me; return p ? game.standsWithin(p.x, p.z, r) : 0; },
     get drawCalls() { return renderer.stats.drawCalls; },
     get triangles() { return renderer.stats.triangles; },
     get pixelRatio() { return renderer.pixelRatio; },

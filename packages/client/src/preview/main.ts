@@ -25,6 +25,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=wild&b=jungle, ?mode=wild&list=redwood:0   what grows on the continent; see wild-mode.ts
  *   ?mode=print                                what this browser makes of all towns, to compare with the server; see print-mode.ts
  *   ?mode=surfaces[&cards=1]                     what the world is made of; see surface-mode.ts
+ *   ?mode=pops&route=farm                         what snaps while one walks; see pops-mode.ts and scripts/pops.mjs
  *   ?mode=kit[&set=ashen]                        the reusable prop kit on a line
  */
 const q = new URLSearchParams(location.search);
@@ -146,6 +147,8 @@ if (mode === 'unit') {
 } else if (mode === 'vale' || mode === 'valekit') {
   const { valeKitScene, valeScene } = await import('./vale-mode.ts');
   (mode === 'vale' ? valeScene : valeKitScene)({ q, scene, camera, renderer });
+} else if (mode === 'pops') {
+  await (await import('./pops-mode.ts')).popsScene({ q, scene, camera, renderer });
 } else if (mode === 'continent') {
   await (await import('./continent-mode.ts')).continentScene({ q, scene, camera, renderer });
 } else if (mode === 'wear') {

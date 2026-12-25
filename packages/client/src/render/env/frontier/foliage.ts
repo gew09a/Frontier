@@ -22,6 +22,7 @@ uniform vec4 uRect;
 uniform vec2 uFocus;
 ${k.grass ? 'uniform vec4 uGrass;' : ''}
 uniform vec2 uBlades;
+uniform float uMuch;
 const float TILE = ${k.tile.toFixed(1)};
 float hgt( vec2 p ) {
   // Exactly Heightfield.height(): same grid, same diagonal.
@@ -49,8 +50,12 @@ const PLACE = (k: CoverKind) => /* glsl */`
   ${k.anywhere ? '' : 'alive *= step( m.g, 0.4 ) * step( ( 1.0 - m.r ) * 8.0, 60.0 ) * step( 2.7 + r * 0.8, ( 1.0 - m.r ) * 8.0 );'}
   alive *= step( 0.0, uv.x ) * step( uv.x, 1.0 ) * step( 0.0, uv.y ) * step( uv.y, 1.0 );
   ${k.grass ? 'alive *= step( h1( b * 1.7 + 11.0 ) * 1.25, uGrass.y );' : ''}
+  // Where less grows, the last ones in the list (their place in it stands in the matrix, see crop.ts) are small, and smaller, and then gone.
+  alive *= clamp( ( uMuch * 1.1 - instanceMatrix[3].y ) * 10.0, 0.0, 1.0 );
   // Shrink toward the edge of the tile, so nothing pops in.
-  float edge = 1.0 - smoothstep( 0.36 * uBlades.y, 0.49 * uBlades.y, length( b - uFocus ) / TILE );
+  float edge = 1.0 - smoothstep( ${k.from ? '0.32' : '0.36'} * uBlades.y, 0.49 * uBlades.y, length( b - uFocus ) / TILE );
+  ${k.from ? `// Each comes up at another moment where the thick of it ends, and sinks at another where nobody can tell a tuft from the ground any more.
+  edge = smoothstep( 0.0, 0.3, edge * smoothstep( ${(k.from * 0.33).toFixed(1)}, ${(k.from * 0.47).toFixed(1)}, length( b - uFocus ) / uBlades.y ) - 0.7 * h1( b * 2.3 + 7.0 ) ) * 1.5;` : ''}
   vSpot = vec3( b, alive * edge );
   vPos = vec3( b.x, hgt( b ), b.y );
   ${k.tint}
@@ -66,7 +71,7 @@ const PLACE = (k: CoverKind) => /* glsl */`
  * One sort of plant. `live` sets `alive` from `b` (where it stands), `r` (its dice), `gc` (ground colour,
  * grass density) and `m` (road, settled, rot, grade); `tint` may repaint it.
  */
-export interface CoverKind { name: string; prop: Prop; count: number; tile: number; scale: readonly [number, number]; live: string; tint: string; /** It says itself what it thinks of roads and yards. */ anywhere?: boolean; /** Single leaves, to be seen from below as well. */ thin?: boolean; /** Grass: as high, as thick and as dry as the mood wants it. */ grass?: boolean }
+export interface CoverKind { name: string; prop: Prop; count: number; tile: number; /** It goes on beyond its tile, sparser and in larger tufts: how many of them. */ far?: number; /** Side of the tile this one goes on from. */ from?: number; scale: readonly [number, number]; live: string; tint: string; /** It says itself what it thinks of roads and yards. */ anywhere?: boolean; /** Single leaves, to be seen from below as well. */ thin?: boolean; /** Grass: as high, as thick and as dry as the mood wants it. */ grass?: boolean }
 
 /** How far into the scorched north a tuft stands. */
 const ASH = 'float ashOf( vec2 p ) { float w = sin( p.x * 0.045 + 0.9 ) * 14.0 + sin( p.x * 0.013 - p.y * 0.02 ) * 12.0; return 1.0 - smoothstep( -95.0, 5.0, p.y + w ); }';
@@ -110,21 +115,31 @@ export interface Foliage {
   update(x: number, z: number, density: number, camera?: THREE.Camera | null): void;
   /** Share of one kind to draw from now on, on top of the density. 0 costs nothing at all. */
   share(kind: number, k: number): void;
+  /** Share of what stands beyond the tiles, for a machine that has room for it. */
+  beyond(k: number): void;
   dispose(): void;
 }
+
+/** Side of the tile of what stands further out. */
+const FAR_TILE = 170;
+/** So much more or less of a kind from one picture to the next, at most. */
+const GROWS = 0.012;
 
 export const createFoliage = (g: GroundData): Foliage => createCover(g.uniforms, KINDS, ASH);
 
 /** `own`: GLSL the kinds may call, and whatever uniforms it needs are taken from `uniforms`. */
 export function createCover(uniforms: GroundData['uniforms'], kinds: readonly CoverKind[], own: string): Foliage {
-  const object = new THREE.Group(), view = new View(), made: { crop: Crop; mat: THREE.Material; n: number; k: number; thin: boolean }[] = [];
+  const object = new THREE.Group(), view = new View(), made: { crop: Crop; mat: THREE.Material; n: number; /** What share is wanted, and how far that is by now. */ k: number; now: number; much: { value: number }; thin: boolean; /** Goes on from the one of this number. */ of: number }[] = [];
   object.name = 'foliage';
   const rnd = mulberry32(31337), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
-  for (const k of kinds) {
+  let further = 0;
+  const all = [...kinds.map((k) => ({ k, of: -1 })), ...kinds.flatMap((k, i) => (k.far ? [{ k: { ...k, name: `${k.name}-far`, count: k.far, tile: FAR_TILE, from: k.tile }, of: i }] : []))];
+  for (const { k, of } of all) {
+    const much = { value: 1 };
     const mat = createWorldMaterial({
       key: `cover-${k.name}`, leafy: true,
       patch: (sh) => {
-        Object.assign(sh.uniforms, uniforms, { uFocus: focus }, bladeUniforms, PAINTED ? { uGrass: styleUniforms.uGrass } : {});
+        Object.assign(sh.uniforms, uniforms, { uFocus: focus, uMuch: much }, bladeUniforms, PAINTED ? { uGrass: styleUniforms.uGrass } : {});
         sh.vertexShader = sh.vertexShader
           .replace('void main() {', `${PARS(k, own)}\nvoid main() {`)
           .replace('#include <color_vertex>', `#include <color_vertex>\n${PLACE(k)}`)
@@ -142,18 +157,23 @@ export function createCover(uniforms: GroundData['uniforms'], kinds: readonly Co
       const size = k.scale[0] + (k.scale[1] - k.scale[0]) * rnd() ** 1.5;
       m.compose(p.set((rnd() - 0.5) * k.tile, 0, (rnd() - 0.5) * k.tile), q.setFromAxisAngle(up, rnd() * 6.283), s.setScalar(size)).toArray(spots, i * 16);
     }
-    const crop = createCrop(propGeometry(k.prop), mat, spots, k.tile, 0, k.tile * 0.49); crop.mesh.name = k.name;
+    const crop = createCrop(propGeometry(k.prop), mat, spots, k.tile, k.from ? k.from * 0.33 * 0.72 : 0, k.tile * 0.49); crop.mesh.name = k.name;
     object.add(crop.mesh);
-    made.push({ crop, mat, n: k.count, k: 1, thin: k.thin === true });
+    made.push({ crop, mat, n: k.count, k: 1, now: -1, much, thin: k.thin === true, of });
   }
   return {
     object,
     update(x, z, density, camera) {
       focus.value.set(x, z); view.look(x, z, camera);
       // Instances are in random order, so drawing fewer thins evenly. Used inside walls, where little grows anyway.
-      for (const f of made) f.crop.show(Math.round(f.n * density * f.k * (f.thin ? bladeShare() : 1)), view);
+      for (const f of made) {
+        const want = f.of < 0 ? f.k : made[f.of]!.k * further;
+        f.now = f.now < 0 ? want : f.now + Math.max(-GROWS, Math.min(GROWS, want - f.now)); f.much.value = density * f.now * (f.thin ? bladeShare() : 1);
+        f.crop.show(Math.min(f.n, Math.round(f.n * f.much.value * 1.1)), view);
+      }
     },
     share(kind, k) { made[kind]!.k = k; },
+    beyond(k) { further = k; },
     dispose() { for (const f of made) { f.crop.mesh.geometry.dispose(); f.crop.mesh.dispose(); f.mat.dispose(); } },
   };
 }

@@ -22,7 +22,7 @@ export interface Land {
   /** Cells per triangle pair, and up to which distance from the player. Nearest first, the last one reaches everywhere. */
   readonly lods: readonly (readonly [step: number, within: number])[];
   /** GLSL of the zone's own: `soil` changes `col` before roads are laid over it, `dirt` the colour of trodden earth, `crag` that of bare `rock`. `bed`: how large its stones are, and how much wider than high. */
-  readonly paint?: { key: string; soil: string; dirt: string; crag?: string; bed?: readonly [tile: number, flat: number]; /** The zone has a picture of where things meet the ground (feet.ts), as uFeet. */ feet?: boolean; /** 0 as wet as the frontier, 1 no puddle anywhere. */ dry?: number; /** How much of the pictures' own light and dark shows close by, 0..1. */ bite?: number; /** How little bare earth stands out from what grows round it, 0..1. */ kind?: number; /** Shade laid down beforehand, in the blue of one of the zone's own maps, and how much of it to show. */ dim?: { map: string; much: { value: number } }; /** How much lamps do for the ground round them. */ lamps?: { value: number } };
+  readonly paint?: { key: string; soil: string; dirt: string; crag?: string; bed?: readonly [tile: number, flat: number]; /** The zone has a picture of where things meet the ground (feet.ts), as uFeet. */ feet?: boolean; /** 0 as wet as the frontier, 1 no puddle anywhere. */ dry?: number; /** How much of the pictures' own light and dark shows close by, 0..1. */ bite?: number; /** How little bare earth stands out from what grows round it, 0..1. */ kind?: number; /** Shade laid down beforehand, in the blue of one of the zone's own maps, and how much of it to show. */ dim?: { map: string; much: { value: THREE.Vector2 } }; /** How much lamps do for the ground round them. */ lamps?: { value: number } };
 }
 
 /**
@@ -161,7 +161,7 @@ export function createGroundMaterial(g: Pick<GroundData, 'uniforms'>, paint?: La
       if (paint?.lamps) s.uniforms.uLampK = paint.lamps;
       if (PAINTED && paint?.feet) s.uniforms.uFeet = (g.uniforms as unknown as Record<string, THREE.IUniform>).uFeet!;
       const frag = FRAG.replace('// LAMPWARM', paint?.lamps ? 'col.gb *= 1.0 - vec2( 0.10, 0.80 ) * clamp( vGround.z * uLampK * 0.55, 0.0, 1.0 );' : '').replace('LAMPS', paint?.lamps ? 'uLampK' : '1.5').replace('KIND', (paint?.kind ?? 0).toFixed(2)).replace('BITE', (paint?.bite ?? 1).toFixed(2)).replace('WETNESS', (1 - (paint?.dry ?? 0)).toFixed(2)).replace('// SOIL', paint?.soil ?? '').replace('// FEET', PAINTED && paint?.feet ? AT_FEET : '').replace('// DIRT', paint?.dirt ?? '').replace('// CRAG', paint?.crag ?? '').replace('CRAG_AS', `vec3( 1.0, ${(paint?.bed?.[1] ?? 1).toFixed(2)}, 1.0 )`).replace('CRAG_TILE', (paint?.bed?.[0] ?? 1.6).toFixed(2));
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${FRAG_PARS}\n${PAINTED ? PUDDLE_GLSL + WAY_GLSL : ''}\n${PAINTED && paint?.feet ? FEET_GLSL : ''}\n${paint?.dim ? 'uniform sampler2D uDimMap;\nuniform float uDim;' : ''}${paint?.lamps ? '\nuniform float uLampK;' : ''}\nvoid main() {`).replace('#include <color_fragment>', paint?.dim ? frag.replace('  sPos = vWorld;', '  if ( uDim > 0.0 ) diffuseColor.rgb *= 1.0 - uDim * texture2D( uDimMap, ( wp - uRect.xy ) / uRect.zw ).b * vec3( 1.0, 0.92, 0.78 );\n  sPos = vWorld;') : frag);
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${FRAG_PARS}\n${PAINTED ? PUDDLE_GLSL + WAY_GLSL : ''}\n${PAINTED && paint?.feet ? FEET_GLSL : ''}\n${paint?.dim ? 'uniform sampler2D uDimMap;\nuniform vec2 uDim;' : ''}${paint?.lamps ? '\nuniform float uLampK;' : ''}\nvoid main() {`).replace('#include <color_fragment>', paint?.dim ? frag.replace('  sPos = vWorld;', '  float dim_ = max( uDim.x, 0.5 * smoothstep( uDim.y - 9.0, uDim.y + 7.0, distance( vWorld, cameraPosition ) ) ); if ( dim_ > 0.0 ) diffuseColor.rgb *= 1.0 - dim_ * texture2D( uDimMap, ( wp - uRect.xy ) / uRect.zw ).b * vec3( 1.0, 0.92, 0.78 );\n  sPos = vWorld;') : frag);
     },
   });
 }
@@ -223,7 +223,7 @@ function chunkGeometry(land: Land, at: Corners, c0: number, r0: number, nc: numb
   return g;
 }
 
-export interface GroundMesh { readonly object: THREE.Group; refresh(x: number, z: number): void; dispose(): void }
+export interface GroundMesh { readonly object: THREE.Group; /** `further`: so many times as far out before the ground gets coarser. */ refresh(x: number, z: number, further?: number): void; dispose(): void }
 
 export function* groundMeshSteps(g: Pick<GroundData, 'uniforms'>, land: Land): Steps<GroundMesh> {
   const object = new THREE.Group(), mat = createGroundMaterial(g, land.paint), { minX, minZ } = land.field.bounds, cell = land.field.cell;
@@ -248,11 +248,11 @@ export function* groundMeshSteps(g: Pick<GroundData, 'uniforms'>, land: Land): S
   }
   return {
     object,
-    refresh(x, z) {
+    refresh(x, z, further = 1) {
       for (const c of chunks) {
         const d = dist(Math.max(c.x0 - x, 0, x - c.x1), Math.max(c.z0 - z, 0, z - c.z1));
         let shown = 0;
-        while (shown + 1 < land.lods.length && d >= land.lods[shown]![1]) shown++;
+        while (shown + 1 < land.lods.length && d >= land.lods[shown]![1] * further) shown++;
         for (let i = 0; i < c.levels.length; i++) c.levels[i]!.visible = i === shown;
       }
     },

@@ -56,7 +56,7 @@ function depth(a: Placed, b: Placed, enough: number): number {
 /** Together on purpose: a wall and its gate, a tree and the bench round it, a house and what hangs on it. Both ways round. */
 const ROW = 'wall|fence|hedge|palisade|gate|_arch|tower|stakes|barricade|_rail|bee_bole|cord_wood|cut_face|cliff|castle|crib|boulder|^tor$|menhir|mine_entrance|barrow_door|bastion|thorn_hall|bramble';
 /** Crowns grow into each other; that is what makes a wood of them. */
-const TREE = /^(fir|spruce|larch|pine|snag|birch|oak|beech|chestnut|mossoak|fieldelm|poplar|willow|rowan|webtree|tree|deadtree|burnttree|appletree|stump|log|felled)$/;
+const TREE = /^(fir|spruce|larch|pine|snag|birch|oak|beech|chestnut|mossoak|fieldelm|poplar|willow|rowan|webtree|tree|deadtree|burnttree|appletree|stump|log|felled|ringed_trunk|named_tree|gold_tree|moth_tree|great_stump|heart_oak|oak_tower)$/;
 const TOGETHER: readonly (readonly [RegExp, RegExp])[] = [
   [TREE, TREE], [TREE, /cliff|boulder|^tor$|cut_face|silk_tree|tree_house/],
   [new RegExp(ROW), new RegExp(ROW)],
@@ -70,7 +70,7 @@ const TOGETHER: readonly (readonly [RegExp, RegExp])[] = [
 ];
 export const belongTogether = (a: string, b: string): boolean => TOGETHER.some(([p, q]) => (p.test(a) && q.test(b)) || (p.test(b) && q.test(a)));
 /** Leaves give way, and what one walks through does too. */
-const SOFT = /^(bush|fernclump|berrybush|hazel|gorse|heatherbush|thornbush|blightbush|mushrooms|gloomshrooms|twigs|papyrus|shells|skull|bones|stones|mossstones|blackstones|crop_row|stook|grain|corn|bean_row|herb_patch|veg_bed|flower_border|garden_bush|reed_stand|driftwood|field|lavender|flower_bed)$/;
+const SOFT = /^(bush|fernclump|berrybush|hazel|gorse|heatherbush|thornbush|blightbush|mushrooms|gloomshrooms|twigs|papyrus|shells|skull|bones|stones|mossstones|blackstones|crop_row|stook|grain|corn|bean_row|herb_patch|veg_bed|flower_border|garden_bush|reed_stand|driftwood|field|lavender|flower_bed|tall_fern|leaf_drift|char_ring)$/;
 export const isSoft = (kind: string): boolean => SOFT.test(kind);
 const MOST = 0.25;
 /** No two things run into each other by more than a hand's length unless they belong together. */

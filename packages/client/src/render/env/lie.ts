@@ -1,4 +1,4 @@
-import { FOOTPRINTS, growthDef, type ScatterKind, type StructureKind } from '@frontier/shared';
+import { FOOTPRINTS, GROWN, growthDef, type ScatterKind, type StructureKind } from '@frontier/shared';
 
 /**
  * How the ground lies under something. Whatever stands on a slope stands in it: its foot follows the land and only its body is
@@ -32,10 +32,14 @@ export function leaning(l: Lie, tall: boolean): readonly [number, number] {
 
 /** Wide things and what is taller than a man stay level: only a skewed crate goes unnoticed, a skewed notice board does not. */
 const STIFF = new Set<string>(['well', 'market', 'statue', 'fountain', 'banner', 'war_banner', 'lamp_post', 'signpost', 'notice_board', 'angel_statue', 'gibbet', 'scarecrow', 'dock', 'jetty', 'boardwalk', 'bridge', 'stone_bridge', 'plank_bridge', 'throne_ruin']);
+/** What lies flat on the ground and is wider than one thinks: metres from its middle to its edge. */
+const WIDE: Readonly<Partial<Record<StructureKind, number>>> = { char_ring: 4, leaf_drift: 2.6, tall_fern: 1.4 };
 /** Small things somebody has put down lie as the ground does, up to a slope on which they would slide away. */
 export function lieOfThing(height: Height, kind: StructureKind, x: number, z: number, s: number): Lie | null {
   const f = FOOTPRINTS[kind];
   if (STIFF.has(kind) || !f) return null;
+  if (f.k === 'circle' && GROWN.test(kind)) return lieOf(height, x, z, Math.min(7, f.r * s * 1.9), 0.7);
+  if (f.k === 'none' && WIDE[kind]) return lieOf(height, x, z, WIDE[kind]! * s, 0.7);
   const r = f.k === 'none' ? 0.7 : f.k === 'circle' ? f.r : f.k === 'box' ? Math.max(f.hx, f.hz) : 9, h = f.k === 'none' ? 1 : f.k === 'gate' ? 9 : f.h;
   return r * s > 2.7 || h * s > 2.6 ? null : lieOf(height, x, z, Math.max(0.5, r * s), 0.36);
 }

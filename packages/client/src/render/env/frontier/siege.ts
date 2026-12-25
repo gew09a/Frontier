@@ -22,7 +22,7 @@ export interface SiegeSky {
 export function createSiegeSky(): SiegeSky {
   const stage = new Map<NodeId, number>();
   let plumes: Item[] = [], key = '';
-  const column = (x: number, z: number, size: number): Item => ({ id: -1, near: 0, far: 0, x, y: frontierHeight(x, z), z, yaw: 0, sx: 1, sy: 1, sz: 1, gx: 0, gz: 0, lx: 0, lz: 0, lod: 0, hide: 0, shown: 0, plume: { at: [0, 1.5, 0], size, soot: 0.95, tall: 2.4 }, key: '', harm: 0, quiet: false });
+  const column = (x: number, z: number, size: number): Item => ({ id: -1, near: 0, far: 0, x, y: frontierHeight(x, z), z, yaw: 0, sx: 1, sy: 1, sz: 1, gx: 0, gz: 0, lx: 0, lz: 0, lod: 0, hide: 0, plume: { at: [0, 1.5, 0], size, soot: 0.95, tall: 2.4 }, key: '', harm: 0, quiet: false });
   return {
     get plumes() { return plumes; },
     set(sieges) {

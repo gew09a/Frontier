@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { PAINTED, styleUniforms } from './look.ts';
 import { aroundUniforms, patchContact } from './contact.ts';
 import { patchSeeThrough } from '../seeThrough.ts';
+import { SHARE_GLSL } from './share.ts';
 import { BLOOM_LAYER, CARD_LAYER, SURFACE_GLSL, surfaceUniforms, thrift } from './surfaces.ts';
 
 /**
@@ -260,9 +261,15 @@ const SLOPE = /* glsl */`#include <batching_vertex>
 #ifdef USE_BATCHING
 vec2 rise = vec2( batchingMatrix[0].w, batchingMatrix[2].w );
 batchingMatrix[0].w = batchingMatrix[2].w = 0.0;
+#ifdef SHARED
+vShare = batchShare( gl_DrawID );
+#endif
 rise = vec2( dot( rise, batchingMatrix[0].xz ), dot( rise, batchingMatrix[2].xz ) ) / max( abs( batchingMatrix[1].y ), 0.001 ) * min( aFx.z, 1.0 );
 #else
 const vec2 rise = vec2( 0.0 );
+#ifdef SHARED
+vShare = 2.0;
+#endif
 #endif`;
 const SLOPE_NORMAL = 'objectNormal.xz -= rise * objectNormal.y;', SLOPE_BODY = 'transformed.y += dot( rise, transformed.xz );';
 
@@ -538,7 +545,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     s.uniforms.uPall = worldUniforms.uPall; s.uniforms.uSunk = worldUniforms.uSunk;
     s.uniforms.uHaze = worldUniforms.uHaze; s.uniforms.uHazeSun = worldUniforms.uHazeSun; s.uniforms.uHazeDir = worldUniforms.uHazeDir; s.uniforms.uShade = worldUniforms.uShade;
     Object.assign(s.uniforms, surfaceUniforms); s.uniforms.uInkless = styleUniforms.uInkless; s.uniforms.uLeaf = styleUniforms.uLeaf;
-    const defines = `${thrift.on ? '#define THRIFTY\n' : ''}${PAINTED ? `#define GROWN ${v.leafy ? '1.0' : '0.0'}\n` : ''}${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}${v.seeThrough ? '#define EARTHY\n' : ''}`;
+    const defines = `${thrift.on ? '#define THRIFTY\n' : ''}${PAINTED ? `#define GROWN ${v.leafy ? '1.0' : '0.0'}\n` : ''}${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}${v.seeThrough ? '#define EARTHY\n#define SHARED\nvarying float vShare;\n' : ''}`;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${defines}${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
       .replace('#include <batching_vertex>', SLOPE)
@@ -552,7 +559,8 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );')
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${SHADE}`)
       .replace('#include <opaque_fragment>', `${SHINE}\n${GLOW}\n#include <opaque_fragment>`)
-      .replace('#include <fog_fragment>', PAINTED ? `${FOG_FRAG}\n#ifdef SURFACED\nif ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)} ) gl_FragColor.a = 1.0 - 0.8 * uInkless;\n#endif${v.leafy ? '\ngl_FragColor.a = 1.0 - uInkless;' : ''}` : FOG_FRAG);
+      .replace('#include <fog_fragment>', PAINTED ? `${FOG_FRAG}\n#ifdef SURFACED\nif ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)} ) gl_FragColor.a = 1.0 - 0.8 * uInkless;\n#endif${v.leafy ? '\ngl_FragColor.a = 1.0 - uInkless;' : v.seeThrough ? '\n// No line round every pixel of what is coming or going.\nif ( vShare < 1.5 ) gl_FragColor.a = 1.0 - uInkless;' : ''}` : FOG_FRAG);
+    if (v.seeThrough) s.fragmentShader = s.fragmentShader.replace('void main() {', `void main() {\n${SHARE_GLSL}`);
     if (v.grounded) patchContact(s);
     if (v.seeThrough) patchSeeThrough(s);
     v.patch?.(s);
@@ -597,10 +605,10 @@ export function structureDepthMaterial(): THREE.MeshDepthMaterial {
     s.uniforms.uWind = worldUniforms.uWind;
     s.uniforms.uCards = surfaceUniforms.uCards;
     s.vertexShader = s.vertexShader
-      .replace('void main() {', `attribute vec3 aFx;\nattribute vec3 aTex;\nattribute vec4 aTexN;\nvarying vec4 vCard;\nuniform float uTime;\nuniform vec3 uWind;\n${SPIN_FN}\nvoid main() {\nvCard = vec4( aTex, aTexN.w );`)
+      .replace('void main() {', `#define SHARED\nvarying float vShare;\nattribute vec3 aFx;\nattribute vec3 aTex;\nattribute vec4 aTexN;\nvarying vec4 vCard;\nuniform float uTime;\nuniform vec3 uWind;\n${SPIN_FN}\nvoid main() {\nvCard = vec4( aTex, aTexN.w );`)
       .replace('#include <batching_vertex>', SLOPE)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${SLOPE_BODY}\n${SWAY_BODY}`);
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec4 vCard;\nuniform sampler2DArray uCards;\nvoid main() {\nif ( vCard.w > ${(CARD_LAYER - 0.5).toFixed(1)} && texture( uCards, vCard.xyz ).g < 0.42 ) discard;`);
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec4 vCard;\nvarying float vShare;\nuniform sampler2DArray uCards;\nvoid main() {\n${SHARE_GLSL}\nif ( vCard.w > ${(CARD_LAYER - 0.5).toFixed(1)} && texture( uCards, vCard.xyz ).g < 0.42 ) discard;`);
   };
   m.customProgramCacheKey = () => 'frontier-structure-depth';
   return (structureDepth = m);

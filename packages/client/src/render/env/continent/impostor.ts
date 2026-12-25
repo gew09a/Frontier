@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mulberry32, type BiomeId, type ScatterKind } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { createMeshBuilder } from '../../materials/geo/index.ts';
-import { surfaceUniforms } from '../../materials/index.ts';
+import { surfaceUniforms, worldUniforms } from '../../materials/index.ts';
 import { PAINTED } from '../../materials/look.ts';
 import { SURFACE_GLSL } from '../../materials/surfaces.ts';
 import { HOME_FAR, wildEntry } from '../kit/biomes/index.ts';
@@ -38,7 +38,7 @@ export interface Portraits {
   /** Make models for missing ones. True while there is more to make. */
   work(until: number): boolean;
   /** Paint what is ready. Needs the renderer, so it is called from inside a picture. */
-  paint(gl: THREE.WebGLRenderer): void;
+  paint(gl: THREE.WebGLRenderer, /** Somebody has been looking at this country for a while: they come up instead of being there. */ late?: boolean): void;
   /** A new look around: whoever shows a portrait says so again. */
   tick(): void;
   /** Says that somebody still shows it. */
@@ -149,7 +149,7 @@ export function createPortraits(cardsFrom: number): Portraits {
         if (performance.now() > until) return true;
       }
     },
-    paint(gl) {
+    paint(gl, late = false) {
       if (!ready.length) return;
       const target = gl.getRenderTarget(), auto = gl.shadowMap.autoUpdate, autoClear = gl.autoClear, alpha = gl.getClearAlpha();
       gl.getClearColor(clear); gl.getViewport(viewport); gl.getScissor(scissor);
@@ -172,7 +172,7 @@ export function createPortraits(cardsFrom: number): Portraits {
           gl.setRenderTarget(sheet);
           gl.render(stage, cam);
         }
-        frames.set([p.half, p.mid, slot * VIEWS, 0], slot * 4);
+        frames.set([p.half, p.mid, slot * VIEWS, late ? worldUniforms.uTime.value as number : -1e3], slot * 4);
         p.slot = slot; p.used = clock;
         g.dispose();
       }

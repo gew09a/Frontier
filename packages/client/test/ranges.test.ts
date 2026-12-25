@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { NEAR_M } from '../src/render/env/continent/planting.ts';
+import { FINESSE } from '../src/render/env/continent/detail.ts';
+import { NODES } from '../src/render/env/continent/grid.ts';
+import { PATCH_M } from '../src/render/env/continent/patch.ts';
+import { createSelection } from '../src/render/env/continent/select.ts';
+import { keepFor } from '../src/render/env/continent/terrain.ts';
+import { giveWay, goAway, GO_AWAY_GLSL } from '../src/render/env/sight.ts';
+
+/** The tallest trees are models up to here, at a share of 1 (cardFrom in planting.ts). */
+const TALLEST = 152;
+describe('how far things are seen', () => {
+  it('is the same reckoning for a model that goes and for the card that comes', () => {
+    const [, k, a, b] = GO_AWAY_GLSL('x').match(/clamp\( x \* ([\d.]+), ([\d.]+), ([\d.]+) \)/)!.map(Number);
+    for (let hide = 5; hide < 2000; hide += 7) expect(goAway(hide)).toBeCloseTo(Math.min(b!, Math.max(a!, hide * k!)), 6);
+  });
+  it('never lets one change begin before the one before it is over', () => {
+    for (const f of FINESSE) {
+      // In full, plain, a card, a grove: each has some metres to itself.
+      const model = TALLEST * f.trees[1], leaves = 62 * f.trees[0];
+      expect(leaves - giveWay(leaves)).toBeGreaterThan(8); expect(model - goAway(model)).toBeGreaterThan(leaves);
+      expect(f.cards * 0.9 - 40).toBeGreaterThan(model); expect(f.groves * 0.92 - 200).toBeGreaterThan(f.cards * 1.04);
+      // The shade under the trees goes round every eight squares: nobody may look so far that he sees it twice.
+      expect(f.cards * 1.05 + 90).toBeLessThan(4 * NEAR_M + NEAR_M / 2);
+    }
+  });
+  it('gives a better machine no less of anything', () => {
+    const all = (f: (typeof FINESSE)[number]): number[] => [f.reach, f.green, f.edge, f.cards, f.groves, f.strewn, ...f.trees, ...f.things];
+    for (let i = 1; i < FINESSE.length; i++) all(FINESSE[i]!).forEach((v, k) => expect(v, `${i}: ${k}`).toBeGreaterThanOrEqual(all(FINESSE[i - 1]!)[k]!));
+  });
+  it('keeps as many chunks of ground as a view needs, from wherever one looks', () => {
+    for (const { reach } of [...FINESSE, { reach: 128 }, { reach: 192 }]) {
+      const s = createSelection(() => reach); for (let i = 0; i < NODES; i++) s.built(i, 0, 40);
+      let most = 0; for (let k = 0; k < 160; k++) { s.update(-3000 + k * 33.7, 30, 500 + k * 22.1); let n = 0; for (let i = 0; i < NODES; i++) if (s.touched[i] === s.run) n++; most = Math.max(most, n); }
+      expect(most, `reach ${reach}`).toBeLessThan(keepFor(reach));
+    }
+  });
+  it('has ground to stand on for the outermost tufts, however far the player has gone since it was drawn', () => { expect(PATCH_M / 2 - 22).toBeGreaterThan(88); });
+});

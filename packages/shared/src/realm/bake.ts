@@ -5,6 +5,7 @@ import type { RegionId } from '../continent/api.ts';
 import { contSites, theLand } from '../continent/index.ts';
 import type { ScatterKind, Structure, StructureKind } from '../frontier/layout.ts';
 import { SPOTS } from '../finds/spots.ts';
+import { addAll } from '../lists.ts';
 import type { PersonId } from '../vale/people.ts';
 import { bookOf } from './books.ts';
 import { sizeOf } from './boxes.ts';
@@ -71,7 +72,7 @@ export function unpackPlan(b: BakedPlan, book: RegionContent): RegionPlan {
   const structures: Structure[] = [], clearings: Clearing[] = [], bare = new Set(b.bare);
   for (const [x, z, kind, yaw, s, seed] of rows(b.built)) structures.push({ kind: b.kinds[kind!]!, x: x! / 1000, z: z! / 1000, yaw: yaw! / 1000, s: s! / 1000, seed: seed! });
   structures.forEach((s, i) => { if (!bare.has(i)) clearings.push(roundIt(s)); });
-  clearings.push(...rows(b.clear).map(circle));
+  addAll(clearings, rows(b.clear).map(circle));
   const places = new Map<string, Place>(b.places.map(({ id, outline, hub }) => { if (!hub) return [id, { row: book.places[id]!, outline, hub }]; const { from, n, doors, ...more } = hub; return [id, { row: book.places[id]!, outline, hub: { ...more, doors: new Map(doors), structures: structures.slice(from, from + n) } }]; }));
   const plan: RegionPlan = { region: b.region, book, places, people: new Map(b.people), structures, clearings, worn: rows(b.worn).map(circle), planted: rows(b.planted).map(([x, z, k, s, seed]) => ({ x: x! / 1000, z: z! / 1000, kind: b.trees[k!]!, s: s! / 1000, seed: seed! })), ...b.rest };
   // A browser has nobody in its plans: it hears from the server who stands where.
