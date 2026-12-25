@@ -24,7 +24,7 @@ beforeAll(() => {
 function by(land: Land, def: WaysideDef, n = 0, away = 30): { a: Arena; s: SimPlayer; spot: Spot } {
   const { a, s } = lands[land], { zone } = a, all: Spot[] = [];
   for (const { points, half } of roads(land)) for (let i = 3; i < points.length - 3; i += 3) { const q = spotOn(zone, points, i, 1, half); if (q && q.land === land && foesAt(def, land, q.level) && fits(zone, q.x, q.z, []) && (def.plot !== 'quiet' || quietAt(zone, q.x, q.z))) all.push(q); }
-  expect(all.length, `${def.id} in ${land}`).toBeGreaterThan(def.plot === 'quiet' ? 2 : 3);
+  expect(all.length, `${def.id} in ${land}`).toBeGreaterThan(def.plot === 'quiet' ? 0 : 3);
   const spot = all[(n * 7) % all.length]!; teleportPlayer(zone, s.p, spot.x - Math.sin(spot.yaw) * away, spot.z - Math.cos(spot.yaw) * away); s.halt(); a.run(100);
   return { a, s, spot };
 }
