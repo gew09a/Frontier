@@ -100,6 +100,15 @@ Known: nobody has drawn it on a graphics card. Towns of the continent at the bes
 
 Checked on GitHub's machines: all 2,758 tests of shared, client, server and integration green (on 7e8e3aa5; after it only the storehouse and two browser specs changed), M1 to M11 in the browser, but for one that is laid aside: the outlines of the old test world's towns, where the yardstick no longer sees what the pictures show. Known: on `high` the painting without a graphics card once lost its context when the rain was called; the game built itself up again and went on, and it did not happen again.
 
+**Horses, Dawnhold as a city, and a friend's Windows that lacks something (M12, round six, sixth part), 2026-12-25, morning.**
+- **Horses from level 10** (`shared/riding.ts`, one number: `RIDE.level`): Hettie Strang in Larkwell and Ned Ostler in Wethercross sell three, 60 % faster than running; H gets on and off. Off again by attacking or casting, three hits, one below half of one's health, indoors, in deep water, in a dungeon. In the scripted hour of Hollowdown one walks 58 % of the time instead of 65.
+- **Dawnhold** by three rules that hold for every city: the landmark closes the high street, a straight piece leads to each gate, no side wall at a street without a door, a counter or a stair.
+- **The version for friends brings what a Windows lacks, after asking** (`scripts/windows-needs.mjs`): Microsoft's Visual C++ runtime (their installer, its signature checked before it is started), and administrator rights where Windows refuses something. The same runtime for whoever starts from the source. Neither is needed for the build as it is: `check/plain-user.ps1` starts it on a real Windows as a plain user, without Visual C++ and with nothing in the path.
+- **Without a graphics card** the scene behind the login is painted now and then, so that one can type; the advice about the card no longer covers the Play button.
+- Nobody in the abbey is burnt white by a lamp any more; towns at the best detail step at most 1.44 million triangles, open country at most 1.27; a machine held to 30 pictures a second keeps its finish.
+
+Checked on GitHub's machines: all 2,779 tests green on bdb83e5b; after it only the scripts for Windows, their test and the name of a horse. Browser: Briarvale, accounts, commands, the journey to the first quest and restarts, 27 of 27, on the state itself. On a real Windows: as a plain user, without Visual C++, and where it may not write. Known: painted without a graphics card, a picture of Larkwell takes 1.5 to 2 times as long since this morning; being looked into.
+
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
 - A lone mage loses to two of the abbey's bosses and a lone ranger to the last (scripted players).
