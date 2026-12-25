@@ -1,4 +1,4 @@
-import { copyMoveState, createMoveState, resolveCollisions, startFlight } from '@frontier/shared';
+import { copyMoveState, createMoveState, isSteed, resolveCollisions, startFlight } from '@frontier/shared';
 import { resetCasting } from './combat/playerCasts.ts';
 import { resetControl } from './control.ts';
 import { getMoveSpeed, type PlayerEntity } from './entities.ts';
@@ -8,7 +8,8 @@ import type { Zone } from './zone.ts';
 export function teleportPlayer(zone: Zone, p: PlayerEntity, x: number, z: number, yaw: number = p.move.yaw): void {
   const at = resolveCollisions(zone.collision, x, z, p.radius);
   copyMoveState(createMoveState(at.x, at.z, yaw, zone.collision), p.move);
-  if (p.mount !== null) startFlight(p.move);
+  // A horse is led through by the bridle, and stands there again when it is called.
+  if (isSteed(p.mount)) p.mount = null; else if (p.mount !== null) startFlight(p.move);
   resetControl(p.control, getMoveSpeed(p));
   // The client forgets its casts and timers on `zone`, so both sides start clean.
   resetCasting(p);

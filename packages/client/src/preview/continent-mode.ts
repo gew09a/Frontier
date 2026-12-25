@@ -102,7 +102,8 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   };
   const again = async (query: string): Promise<object> => {
     const extra = await look(new URLSearchParams(query));
-    renderer.info.reset(); (window as unknown as { __draw?: () => void }).__draw?.();
+    // Two pictures, and the second one counts: only after the first does a batch know which of its lists is the shadow's.
+    const draw = (window as unknown as { __draw?: () => void }).__draw; draw?.(); renderer.info.reset(); draw?.();
     return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, spent: spent(), ...extra };
   };
   Object.assign(window, { __extra: await look(q), __again: again, __env: env, __height: contHeight });

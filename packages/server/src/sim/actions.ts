@@ -4,7 +4,7 @@ import { takeWay } from '../world/aldermark/ways.ts';
 import { interact } from '../world/interact.ts';
 import { questAction } from '../world/questGiver.ts';
 import { consumeGood } from '../world/purse.ts';
-import { dismount, mountUp } from '../world/riding.ts';
+import { dismount, getOff, mountUp } from '../world/riding.ts';
 import { civic } from '../world/settlements/acts.ts';
 import { useTool } from '../world/realm/tools.ts';
 import { learnTalents, respec, setBar } from '../world/talents.ts';
@@ -31,7 +31,7 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
       // An unknown id is a race with something that just despawned, not an error.
       if (msg.id === null || zone.entities.has(msg.id)) p.target = msg.id;
       break;
-    case 'auto': p.self.auto = msg.on && p.mount === null && p.state !== 'dead' && livingEnemy(zone, p.target) !== null; break;
+    case 'auto': p.self.auto = msg.on && p.state !== 'dead' && livingEnemy(zone, p.target) !== null && getOff(zone, p); break;
     case 'respawn': respawn(zone, p); break;
     case 'loot': lootCorpse(zone, p, msg.id); break;
     case 'equip': case 'unequip': case 'swapWorn': case 'destroyItem': case 'moveItem': case 'sortBag': gearAction(zone, p, msg); break;

@@ -7,10 +7,11 @@ import { riderWyvern } from './bodies/dragons/wyvern.ts';
 import { BIRDS } from './bodies/birds/index.ts';
 import { SHADES } from './bodies/shades/index.ts';
 import { UNDEAD } from './bodies/undead/index.ts';
+import { HORSES } from './bodies/wilds/horse.ts';
 
 /** The dead, the shades of the Gloam, dragons, great birds and what one rides. See docs/beasts.md. */
 export const BEASTS: Readonly<Record<string, CharacterDefinition>> = {
-  mount_wyvern: riderWyvern,
+  mount_wyvern: riderWyvern, ...HORSES,
   drakeling, drake, drake_crested: drakeCrested, drake_spined: drakeSpined, wyrm, wyrm_horned: wyrmHorned, bone_dragon: boneDragon, wyrmkin, wyrmkin_seer: wyrmkinSeer,
   ...UNDEAD,
   ...SHADES,

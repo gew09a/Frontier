@@ -12,6 +12,7 @@ import type { At, CampDraft, Compass, GoalDraft, HubDraft, NamedDraft, PackDraft
 import { realmId, realmTaleId, type RealmId } from './ids.ts';
 import type { GearPay } from './rewards.ts';
 import type { PlaceId, TaleDef, TaleGoal } from './tale.ts';
+import { HORSE_DEALERS } from '../riding.ts';
 
 /** A region as the game knows it: every name complete, every number worked out, and only the ground still missing (see plan.ts). */
 export interface RegionContent {
@@ -98,7 +99,7 @@ export function region(draft: RegionDraft): RegionContent {
   return {
     id, def: REGIONS[id], draft, places: table(places),
     people: table(map(draft.people, (d, n): PersonRow => ({
-      id: realmId(id, n) as PersonId, name: d.name, title: d.title, look: d.look, area: realmId(id, d.at), lines: d.lines, ...(d.vendor ? { vendor: vendor(d.vendor) } : {}), ...(d.trainer ? { trainer: d.trainer } : {}),
+      id: realmId(id, n) as PersonId, name: d.name, title: d.title, look: d.look, area: realmId(id, d.at), lines: d.lines, ...(d.vendor ? { vendor: vendor(d.vendor) } : HORSE_DEALERS.has(realmId(id, n)) ? { vendor: 'stables' as const } : {}), ...(d.trainer ? { trainer: d.trainer } : {}),
       ...(d.inn ? { inn: true } : {}), ...(d.stable ? { stable: true } : {}), ...(d.board ? { board: true } : {}), ...(d.after ? { after: afterwards(d) } : {}), draft: d,
     }))),
     things: table(map(draft.things, (d, n) => ({ id: realmId(id, n) as ThingId, name: d.name, verb: d.verb, doing: d.doing, ms: d.ms ?? 1600, backMs: (d.back ?? 25) * 1000, look: d.look, draft: d }))),

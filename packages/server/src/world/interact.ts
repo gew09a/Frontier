@@ -9,6 +9,7 @@ import { burnEngine } from './siegeArmy.ts';
 import { completeQuest, elderBusiness, inReach, sendOffers } from './questGiver.ts';
 import { askStone } from './aldermark/ways.ts';
 import { townMeta, townTalk } from './settlements/counter.ts';
+import { climbOn } from './riding.ts';
 import { finishHold, gossip, holdMeta, useHold } from './war/hands.ts';
 import type { QuestEntry } from './types.ts';
 import { findMeta } from './finds/settle.ts';
@@ -92,6 +93,8 @@ function setOnFire(zone: Zone, p: PlayerEntity, engine: NpcEntity, at: number): 
 
 /** The bar is full. Returns false if the object or the reason to use it is gone. */
 export function finishWork(zone: Zone, p: PlayerEntity, id: number): boolean {
+  // Nobody else is needed for that.
+  if (id === p.id) return climbOn(zone, p);
   const e = zone.npcs.get(id);
   if (!e || !inReach(p, e)) return false;
   if (e.hold) return finishHold(zone, p, e);
