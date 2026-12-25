@@ -7,6 +7,7 @@ import { isDark } from '../vale/night.ts';
 export interface Lines {
   greetings: readonly string[]; /** The first half says it, somebody else answers. */ talk: readonly (readonly [string, string])[]; noticed: Readonly<Record<Notice, readonly string[]>>;
   /** What is told of somebody who has done this; `$` is the name. The latest counts. */ gossip: readonly (readonly [tale: string, line: string])[];
+  /** Whoever greets people in words of his own, by the name over his head. */ own?: Readonly<Record<string, readonly string[]>>;
 }
 interface Mind { at: number; tale: string | null; greeted: Map<number, number>; noticed: number }
 export interface Voices { talkAt: number; told: WeakMap<PlayerEntity, Mind>; answer: { e: NpcEntity; text: string; at: number } | null }
@@ -32,9 +33,10 @@ export function speak(zone: Zone, v: Voices, lines: Lines, dice: () => number, p
     if (!first) continue;
     let deed: string | null = null, line = ''; for (const [tale, text] of lines.gossip) if ((p.tales.done as readonly string[]).includes(tale)) { deed = tale; line = text; }
     const seen = zone.now > mind.noticed && far(first, p) < LOOKS_M ? notice(p) : null;
+    const own = lines.own?.[first.name];
     if (deed && deed !== mind.tale && by.length > 1) { mind.tale = deed; say(zone, first, line.replace('$', p.name)); }
-    else if (seen) { mind.noticed = zone.now + GREETS_AGAIN_MS; say(zone, first, one(lines.noticed[seen])); }
-    else if (far(first, p) < GREETS_M && zone.now > (mind.greeted.get(first.id) ?? 0)) { mind.greeted.set(first.id, zone.now + GREETS_AGAIN_MS); say(zone, first, one(lines.greetings)); }
+    else if (seen && !own) { mind.noticed = zone.now + GREETS_AGAIN_MS; say(zone, first, one(lines.noticed[seen])); }
+    else if (far(first, p) < GREETS_M && zone.now > (mind.greeted.get(first.id) ?? 0)) { mind.greeted.set(first.id, zone.now + GREETS_AGAIN_MS); say(zone, first, one(own ?? lines.greetings)); }
     else {
       const two = by.find((a) => by.some((b) => b !== a && far(a, b) < 5)), other = two && by.find((b) => b !== two && far(two, b) < 5);
       if (!two || !other || dice() < 0.5) continue;

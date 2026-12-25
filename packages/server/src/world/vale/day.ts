@@ -1,4 +1,4 @@
-import { CHILDREN, ERRANDS, GOSSIP, GREETINGS, INN_TALK, NOTICED, SMALL_TALK, TOWN, TOWNSPEOPLE, TRADES, VALE_ROADS, WATCH_ROUNDS, dayShare, housefolk, indoors, mulberry32, partOfDay, resolveCollisions, type Errand, type ValePersonId } from '@frontier/shared';
+import { CHILDREN, ERRANDS, GOSSIP, GREETINGS, INN_TALK, LAMPLIGHTER, LAMPLIGHTERS, NOTICED, SMALL_TALK, TOWN, TOWNSPEOPLE, TRADES, VALE_ROADS, WATCH_ROUNDS, dayShare, housefolk, indoors, mulberry32, partOfDay, resolveCollisions, type Errand, type ValePersonId } from '@frontier/shared';
 import { steerToward } from '../../sim/ai/steering.ts';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, type Zone } from '../../sim/zone.ts';
@@ -19,6 +19,7 @@ interface Walker extends Goer {
   round: readonly (readonly [x: number, z: number])[] | null; i: number; dir: 1 | -1;
   /** Where they sleep, or their seat at the inn; null for whoever is out all night. And whether they are there, after dark. */
   door: Errand | null; inside: boolean;
+  /** Out when the others go in, and home by day. */ owl: boolean;
   /** The dog, and the children: somebody worth following, and until when. */ after: number | null; tired: number;
 }
 export interface ValeDay extends Voices { errands: readonly Errand[]; walkers: Walker[]; posts: { e: NpcEntity; yaw: number }[]; rng: () => number }
@@ -28,16 +29,16 @@ const BODY_R = 0.42, STUCK_MS = 2500;
 const LOOKS_UP_M = 4.2;
 /** Whoever has done this much is worth running after; and for how long. */
 const HERO_DEEDS = 4, FOLLOWS_MS = 40_000, RESTS_MS = 90_000;
-const LINES: Lines = { greetings: GREETINGS, talk: SMALL_TALK, noticed: NOTICED, gossip: GOSSIP };
+const LINES: Lines = { greetings: GREETINGS, talk: SMALL_TALK, noticed: NOTICED, gossip: GOSSIP, own: { [LAMPLIGHTER]: LAMPLIGHTERS } };
 
 export function settleDay(zone: Zone): ValeDay {
   const rng = mulberry32(8127), walkers: Walker[] = [], posts: ValeDay['posts'] = [];
   // Written down by hand, a step from the door; nobody starts with a shoulder in the wall.
   const { inn, work, homes } = indoors(), errands = [...ERRANDS.map((q) => { const at = resolveCollisions(zone.collision, q.x, q.z, 0.6); return { ...q, x: at.x, z: at.z }; }), ...inn, ...work, ...homes];
   const walker = (body: string, role: 'villager' | 'guard', x: number, z: number, o: Partial<Walker>): void => {
-    const at = resolveCollisions(zone.collision, x, z, 0.5), e = createNpc(zone.nextId(), role, body === 'folk_child' ? 'Child' : body === 'hound' ? 'Turnip' : role === 'guard' ? 'Town Guard' : 'Villager', null, at.x, at.z, rng() * 6.283, zone.collision, { body });
+    const at = resolveCollisions(zone.collision, x, z, 0.5), e = createNpc(zone.nextId(), role, body === 'folk_child' ? 'Child' : body === 'hound' ? 'Turnip' : role === 'guard' ? 'Town Guard' : o.owl ? LAMPLIGHTER : 'Villager', null, at.x, at.z, rng() * 6.283, zone.collision, { body });
     addEntity(zone, e);
-    walkers.push({ ...newWalker(e, 1.15 + rng() * 0.5), kind: 'errand', side: 0, own: [], round: null, i: 0, dir: 1, door: null, inside: false, after: null, tired: 0, ...o });
+    walkers.push({ ...newWalker(e, 1.15 + rng() * 0.5), kind: 'errand', side: 0, own: [], round: null, i: 0, dir: 1, door: null, inside: false, owl: false, after: null, tired: 0, ...o });
   };
   // The inn is full at night, and everybody else is at home; two are out whatever the hour, and nobody asks why.
   const beds = [...inn, ...homes], street = errands.filter((q) => !q.via);
@@ -49,6 +50,12 @@ export function settleDay(zone: Zone): ValeDay {
   const from = (x: number) => VALE_ROADS.find((r) => Math.hypot(r.points[0]!.x - TOWN.x - x, r.points[0]!.z - TOWN.z) < 3)?.points ?? [];
   const road = from(-12).slice(0, 26).reverse().concat(from(12).slice(0, 26)).filter((_, i) => i % 3 === 0).map((p) => [p.x, p.z] as const);
   walker('folk_carter', 'villager', road[0]![0], road[0]![1], { kind: 'round', pace: 1.9, round: road, i: 1 });
+  // The lamps outside: from either gate along the road, a step beside the middle of it, to the lake and to the farms.
+  for (const [i, [gate, turn]] of ([[-12, [-86, 106]], [12, [150, 102]]] as const).entries()) {
+    const way = from(gate), near = (l: readonly { x: number; z: number }[]): number => l.reduce((b, p, k) => (Math.hypot(p.x - turn[0], p.z - turn[1]) < Math.hypot(l[b]!.x - turn[0], l[b]!.z - turn[1]) ? k : b), 0), branch = VALE_ROADS.find((r) => Math.hypot(r.points[0]!.x - turn[0], r.points[0]!.z - turn[1]) < 4)?.points ?? [];
+    const points = [...way.slice(0, near(way) + 1), ...branch], round = points.flatMap((p, k): (readonly [number, number])[] => { const q = points[k + 1]; if (!q || k % 2 || Math.hypot(p.x - TOWN.x, p.z - TOWN.z) < 40) return []; const l = Math.hypot(q.x - p.x, q.z - p.z) || 1; return [[p.x + ((q.z - p.z) / l) * 1.5, p.z - ((q.x - p.x) / l) * 1.5]]; });
+    walker('elder', 'villager', round[0]![0], round[0]![1], { kind: 'round', pace: 1.3, round, i: 1, owl: true, door: homes[inn.length + i] ?? null });
+  }
   for (const { body, places } of housefolk()) { const [at] = places as [Errand]; walker(body, 'villager', at.x, at.z, { kind: 'home', own: places, at, door: places.find((q) => q.doing === 'seated') ?? at, until: rng() * 9000 }); walkers.at(-1)!.e.doing = at.doing; }
   for (const e of zone.npcs.values()) if (e.role === 'person' && e.person && TRADES[e.person.id as ValePersonId]) { e.doing = TRADES[e.person.id as ValePersonId]!; posts.push({ e, yaw: e.move.yaw }); }
   return { errands, walkers, posts, rng, ...newVoices() };
@@ -65,7 +72,8 @@ export function runDay(zone: Zone, day: ValeDay, wallMs: number): void {
   if (zone.now < 60_000) for (const q of day.errands) if (learnWay((q.via?.[0] ?? q).x, (q.via?.[0] ?? q).z)) break;
   for (const w of day.walkers) {
     const watched = whoIsBy(zone, w.e, 95) !== null;
-    if (w.door && night !== w.inside && (zone.tick + w.e.id) % 40 === 0) {
+    // Nobody sees him come or go: he is there when one looks again.
+    if (w.owl) { if (w.door && night === w.inside && !watched) { if (night) { const [x, z] = w.round![0]!; w.inside = false; w.at = w.to = null; w.i = 1; w.until = 0; w.e.doing = null; w.e.move.x = x; w.e.move.z = z; w.e.move.y = zone.collision.height(x, z); zone.grid.update(w.e); } else seat(zone, w); } } else if (w.door && night !== w.inside && (zone.tick + w.e.id) % 40 === 0) {
       if (!night) { w.inside = false; w.until = zone.now + day.rng() * 25_000; } else if (!watched) seat(zone, w); else if (w.to === null && w.at !== w.door && day.rng() < 0.3) { w.until = 0; setOut(w, zone.now, w.door); }
     }
     if (watched) walk(zone, day, w, wallMs);
