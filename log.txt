@@ -1,101 +1,110 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/pieces.test.ts (42 tests) 43882ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 10981ms
-   ✓ the stampede at Goldmeadow (5)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 565ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 573ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 570ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1736ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 6942ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 2402ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5307ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10407ms
- ✓ packages/server/test/talents.test.ts (116 tests) 456ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 41854ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 772ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 486ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 1156ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 1116ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3419ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 502ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1367ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 1136ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1205ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 718ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1283ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1186ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1145ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1296ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 428ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 1125ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 1028ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2031ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3661ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3147ms
-     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 312ms
-     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 443ms
-     ✓ leave the road to whoever travels, and him alone: taken_along 356ms
-     ✓ leave the road to whoever travels, and him alone: carried_home 459ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 1194ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 451ms
-     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 381ms
-     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 331ms
-     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 300ms
-     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 306ms
-     ✓ leave the road to whoever travels, and him alone: one_too_many 371ms
-     ✓ stay away by themselves where nobody has watched them yet 1141ms
-     ✓ leave somebody alone who stands about 641ms
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 26ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 7400ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 1116ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 651ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 643ms
-     ✓ is shared by everybody who looks the same, and thrown away in the end 356ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 15881ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 6674ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1771ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 626ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 6430ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 9000ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5073ms
-     ✓ predicts Disengage to the centimetre 1869ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 120ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 2297ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2264ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 2481ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 642ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1769ms
- ✓ packages/client/test/climb.test.ts (18 tests) 63ms
- ✓ packages/server/test/roads.test.ts (3 tests) 9276ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 9235ms
- ✓ packages/server/test/names.test.ts (4 tests) 175ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 360ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 55ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 9ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 1058ms
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
 
- Test Files  17 passed (17)
-      Tests  527 passed (527)
-   Start at  16:58:10
-   Duration  165.61s (tests 82%, import 13%, transform 5%)
+ ✓ packages/server/test/dm.test.ts (24 tests) 1429ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 558ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
+
+ ✓ packages/client/test/continent.test.ts (19 tests) 33778ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10364ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 7818ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 13831ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 1068ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 614ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 514ms
+ ✓ packages/server/test/open.test.ts (52 tests) 28885ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 906ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 368ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 411ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 404ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 310ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 344ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 337ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 325ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 355ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 322ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 371ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 394ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 389ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 370ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 937ms
+     ✓ put nobody into a wall, a rock or a house 2238ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2190ms
+     ✓ leave the places of a much weaker neighbour in peace 13681ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 4524ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 4450ms
+ ✓ packages/shared/test/realm.test.ts (11 tests) 499ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 468ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 9ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 8ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 4404ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 3671ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 484ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 667ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 651ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 10157ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 5361ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1141ms
+     ✓ one gets through on the road 2612ms
+     ✓ a browser, which knows less, lays out the same 434ms
+ ✓ packages/server/test/wonders.test.ts (7 tests) 2290ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 472ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 475ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 339ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 968ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 14ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 70ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 11ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 92ms
+
+ Test Files  16 passed (16)
+      Tests  199 passed (199)
+   Start at  16:59:25
+   Duration  103.62s (tests 86%, import 8%, transform 7%)
 
