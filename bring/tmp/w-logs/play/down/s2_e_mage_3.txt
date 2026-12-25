@@ -1,0 +1,373 @@
+0:00  L14  event   The Fourth One
+0:00  L14  level   level 14
+0:00  L14  place   Third Milestone
+0:00  L14  place   Rootholm
+0:00  L14  level   level 2
+0:00  L14  person  Ilse Garrod
+0:06  L14  foe     Hedge Boar
+0:08  L14  foe     Toll Archer
+0:09  L14  foe     Tollman
+0:19  L14  place   The Long Hedges
+1:36  L14  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+1:37  L14          -> to Nib Lantern with The Ones I Don't Catch (1175 m)
+1:42  L14  person  Wat Sparrow
+1:45  L14  foe     Down Wolf
+2:00  L14  foe     Tor Ram
+2:15  L14  place   High Fold
+2:20  L14  person  Hob Marrable
+2:32  L14  person  Barn Door
+2:33  L14  person  Diggory Rudd
+2:56  L14  place   The Sheepwalks
+3:22  L14  foe     Grey Nan
+3:55  L14  foe     Low Water Man
+4:05  L14  foe     Penny Shade
+4:08  L14  place   Pennyfield
+4:12  L14  foe     Downs Ghoul
+4:20  L14  foe     Unclaimed Dead
+4:28  L14  foe     Tor Ogre
+4:30  L14  place   Wether Tor
+4:40  L14  event   Whatever Comes Down
+4:58  L14  event   Whatever Comes Down: He has gone back to look at the puddle. (good)
+5:40  L14  place   Reedwick
+5:48  L14  person  Nib Lantern
+6:00  L14  done    The Ones I Don't Catch
+6:08  L14  quest   Number Eleven
+        offered at level 14, meant for 12
+6:10  L14          -> to Idony Threechairs with Number Eleven (66 m)
+6:14  L14  person  Rafe Anvil
+6:19  L14  person  Wilkin Halfdoor
+6:22  L14  person  Idony Threechairs
+6:22  L14  person  The Keep Door
+6:22  L14  person  Lysbet Arkwright
+6:23  L14  person  Marget Cauldron
+6:34  L14  done    Number Eleven
+6:44  L14  quest   Helped to Rest
+        offered at level 14, meant for 13
+6:46  L14          -> a golden mark: Lysbet Arkwright (6 m)
+6:57  L14  quest   A Green Door
+        offered at level 14, meant for 13
+6:58  L14          -> A Green Door: Ask Marget about the door (8 m)
+7:13  L14          -> a golden mark: The Keep Door (8 m)
+7:13  L14  person  Abel Nothing
+7:22  L14  quest   For Two Roofs
+        offered at level 14, meant for 13
+7:28  L14  quest   More Quills
+        offered at level 14, meant for 13
+7:30  L14          -> to Lysbet Arkwright with A Green Door (11 m)
+7:42  L14  done    A Green Door
+7:44  L14          -> a golden mark: Wilkin Halfdoor (18 m)
+7:57  L14  quest   Entered as Timber
+        offered at level 14, meant for 13
+7:59  L14          -> a golden mark: Abel Nothing (37 m)
+8:14  L14  quest   The Wrong Window
+        offered at level 14, meant for 14
+8:17  L14          -> a lesson (39 m)
+8:42  L14  person  Olwen Inkhorn
+8:54  L14  quest   A Little Lower
+        offered at level 14, meant for 14
+8:55  L14  skill   Hush 3
+8:59  L14  skill   Ember Brand 2
+9:04  L14  skill   Meteor 3
+9:09  L14          -> More Quills: Long quills (137 m)
+9:14  L14  event   It Has an Aspect
+9:40  L14  event   It Has an Aspect: He has moved the wall. (good)
+9:46  L14  foe     Bull Bittern
+10:00  L14  place   Longreed
+10:59  L14  foe     Elver
+11:06  L14  foe     Kettle Toad
+11:34  L14          -> For Two Roofs: Stooks brought in (9 m)
+12:47  L14          -> to The Keep Door with For Two Roofs (284 m)
+14:44  L14          -> to The Keep Door with More Quills (1 m)
+14:51  L14          -> Entered as Timber: Brass tags (146 m)
+14:55  L14  person  Jessamy Boot
+15:09  L14  event   A Year and a Day
+15:23  stuck at -2868, 3072
+15:34  L14  event   A Year and a Day: He is changing arms. (good)
+15:36  L14  foe     Driftjaw
+15:38  something in the way at -2850.4, 3111.3 towards -2849.1, 3112.5
+15:41  something in the way at -2857.0, 3119.1 towards -2855.5, 3120.5
+15:43  something in the way at -2858.5, 3120.9 towards -2857.1, 3122.1
+15:46  something in the way at -2865.1, 3128.7 towards -2863.5, 3130.1
+16:27  L14  place   The Drift
+16:45  L14  foe     Hurrier
+17:10  L14  foe     Item Forty
+18:57  something in the way at -2721.7, 3188.7 towards -2722.7, 3187.7
+18:59  something in the way at -2720.1, 3187.2 towards -2721.1, 3186.1
+19:01  something in the way at -2718.4, 3185.8 towards -2719.5, 3184.5
+19:03  something in the way at -2716.7, 3184.4 towards -2717.9, 3182.9
+19:14  L14  gear    Candleblessed Cowl (rare head 13)
+23:38  L14          -> Entered as Timber: Brass tags (0 m)
+25:45  L14          -> to Wilkin Halfdoor with Entered as Timber (146 m)
+26:29  L14  person  Dob Saddle
+26:34  L14  person  Hew Mast
+26:57  L15  level   level 15
+26:58  L15  done    Entered as Timber
+27:07  L15  quest   Item Forty
+        offered at level 15, meant for 14
+27:15  L15  quest   To Be Kept, in Case
+        offered at level 15, meant for 14
+27:17  L15          -> a lesson (38 m)
+27:29  L15  skill   Clear Mind 1
+27:33  L15  skill   Firebolt 4
+27:39  L15          -> a golden mark: Nib Lantern (178 m)
+28:10  L15  quest   One to Ten
+        offered at level 15, meant for 15
+28:19  L15  quest   One Out Since Thursday
+        offered at level 15, meant for 14
+28:20  L15          -> Item Forty: Item Forty disposed of (328 m)
+28:53  stuck at -2881, 3068
+31:13  L15  gear    Blizzardcall Gloves (epic hands 16)
+31:15  L15          -> to Wilkin Halfdoor with Item Forty (234 m)
+32:02  L15  event   A Year and a Day: He is changing arms. (good)
+32:34  L15  done    Item Forty
+32:34  L15  gear    Quickhand Ember Core (rare trinket 15)
+32:36  L15  gear    Quickhand Ember Core (rare trinket 15)
+32:38  L15          -> Helped to Rest: Grapples cut (457 m)
+33:13  L15  foe     Host Crossbow
+33:14  L15  foe     Handprint Pike
+33:16  L15  foe     Toll Captain
+33:17  L15  foe     Ash Levy
+33:19  L15  person  Nele Pound
+33:20  L15  foe     Ash Hound
+33:32  L15  event   Never Stop
+33:37  L15  place   Hurry Bend
+33:44  L15  foe     Hurry Grappler
+35:34  L15  gear    Fustian Hood of the Kiln (uncommon head 14)
+35:39  L15          -> A Little Lower: Cold wicks (365 m)
+35:52  L15  foe     Bogling Deacon
+35:54  L15  foe     Pew Bogling
+35:55  L15  place   Lantern Island
+36:12  L15  foe     Lantern Moth
+36:59  L15  foe     Marsh Light
+37:00  L15  place   The Reeve's Folly
+38:55  L15          -> The Wrong Window: Where the window was (28 m)
+39:13  L15          -> The Wrong Window: Pages found (69 m)
+40:06  L15  gear    Copper Band (common finger 15)
+40:38  L15  foe     Settled Dead
+40:40  L15  foe     Hurdle Man
+40:44  L15  place   The Keeping
+40:55  L15          -> One to Ten: Fort Leech taken (213 m)
+41:14  L15  event   Not Yet Collected
+41:19  L15  foe     Long Eel
+41:29  L15  event   Not Yet Collected: She has left the line empty. (good)
+41:39  L15  foe     Fire-Pot Boy
+41:43  L15  foe     Ganger
+41:55  L15  foe     Stoker
+   41:28 100% life 100% to spend, at -3332,3511: nobody
+   41:30 100% life 100% to spend, at -3332,3499: nobody
+   41:32 100% life 100% to spend, at -3332,3486: nobody
+   41:34 100% life 100% to spend, at -3332,3473: nobody
+   41:36 100% life 100% to spend, at -3338,3461: nobody
+   41:38 100% life 100% to spend, at -3343,3449: nobody
+   41:40 100% life 100% to spend, at -3349,3440: nobody
+   41:42 100% life 100% to spend, at -3362,3441: nobody
+   41:44 100% life 100% to spend, at -3375,3443: nobody
+   41:46 100% life 88% to spend, at -3384,3443: host:levy15 10 m 43%, host:levy15 13 m 100%
+   41:48 70% life 59% to spend, at -3383,3444: host:levy15 3 m 85%, host:levy15 3 m 34%
+   41:50 70% life 59% to spend, at -3380,3444: host:levy15 4 m 23%
+   41:52 64% life 58% to spend, at -3383,3443: nobody
+   41:54 64% life 65% to spend, at -3383,3447: host:potter_boy15 10 m 100% hidden at -3388.6,3454.6, host:levy15 11 m 100% hidden at -3387.4,3456.7, host:pike15 15 m 100%, host:crossbow15 21 m 100%
+   41:56 53% life 58% to spend, at -3381,3450: host:levy15 4 m 100% hidden at -3377.1,3450.9, host:potter_boy15 8 m 100% hidden at -3388.4,3452.2, host:pike15 8 m 67%, host:crossbow15 19 m 100%
+   41:58 46% life 57% to spend, at -3381,3450: host:pike15 2 m 48%, host:levy15 2 m 100% hidden at -3380.4,3451.7, host:potter_boy15 8 m 100%, host:crossbow15 19 m 100%
+   42:00 67% life 46% to spend, at -3381,3450: host:pike15 2 m 8%, host:levy15 2 m 100% hidden at -3380.9,3451.9, host:potter_boy15 8 m 100%, host:crossbow15 20 m 100%
+   42:02 51% life 45% to spend, at -3381,3450: host:levy15 2 m 100% hidden at -3381.5,3452.1, host:potter_boy15 8 m 100%, host:crossbow15 19 m 100%
+   42:04 40% life 19% to spend, at -3381,3450: host:levy15 2 m 100% hidden at -3380.9,3451.9, host:potter_boy15 8 m 5%, host:crossbow15 19 m 100%
+   42:06 29% life 17% to spend, at -3379,3449: host:crossbow15 19 m 100%
+   42:08 29% life 16% to spend, at -3381,3448: host:crossbow15 17 m 100%
+   42:10 9% life 15% to spend, at -3381,3448: host:crossbow15 17 m 39%
+        began at 64%, 17 s, most at once 4, potions 14: Fire-Pot Boy 15 after 0 s dead, Ash Levy 15 after 0 s 100%, Handprint Pike 15 after 0 s dead, Host Crossbow 15 after 0 s 14%
+42:10  fell at -3381, 3448, beside host:levy 15, host:levy 15, host:potter_boy 15
+42:10  L15  event   died
+42:16  L15  person  Dribble
+43:56  L15  gear    Bronze Choker of Hail (uncommon neck 16)
+44:17  L15  foe     Captain Tarn
+   43:52 48% life 41% to spend, at -3388,3448: host:ganger15 2 m 12%
+   43:54 38% life 30% to spend, at -3388,3448: nobody
+   43:56 38% life 38% to spend, at -3388,3448: nobody
+   43:58 38% life 45% to spend, at -3388,3448: nobody
+   44:00 45% life 63% to spend, at -3388,3448: nobody
+   44:02 57% life 87% to spend, at -3388,3448: nobody
+   44:04 69% life 100% to spend, at -3388,3448: nobody
+   44:06 81% life 100% to spend, at -3388,3448: nobody
+   44:08 93% life 100% to spend, at -3389,3456: nobody
+   44:10 94% life 91% to spend, at -3390,3458: host:pike15 7 m 67%
+   44:12 94% life 78% to spend, at -3389,3457: host:pike15 3 m 58%
+   44:14 82% life 88% to spend, at -3389,3453: host:pike15 2 m 19%
+   44:16 82% life 88% to spend, at -3389,3459: host:stoker15 16 m 100%, host:potter_boy15 19 m 100%
+   44:18 82% life 47% to spend, at -3389,3462: host:potter_boy15 12 m 100%, host:levy15 13 m 100%, host:potter_boy15 13 m 69%, host:stoker15 16 m 29%
+   44:20 82% life 46% to spend, at -3389,3466: host:levy15 7 m 100% hidden at -3383.5,3462.3, host:potter_boy15 14 m 100% hidden at -3375.5,3460.3, host:potter_boy15 16 m 66%, host:stoker15 17 m 26%
+   44:22 70% life 44% to spend, at -3389,3466: host:levy15 2 m 100%, host:potter_boy15 8 m 100%, host:potter_boy15 16 m 23%, host:stoker15 17 m 2%
+   44:24 58% life 43% to spend, at -3389,3466: host:levy15 2 m 100%, host:potter_boy15 8 m 100% hidden at -3382.1,3461.2
+   44:26 52% life 32% to spend, at -3389,3466: host:levy15 2 m 45%, host:potter_boy15 8 m 100% hidden at -3382.2,3461.3
+   44:28 52% life 4% to spend, at -3389,3469: host:ganger15 9 m 100%, host:potter_boy15 9 m 100% hidden at -3383.4,3461.6, host:levy15 16 m 100%, host:stoker15 17 m 100%
+   44:30 46% life 14% to spend, at -3387,3471: host:ganger15 2 m 100%, host:levy15 3 m 94%, host:potter_boy15 10 m 100% hidden at -3384.3,3462.0, host:stoker15 18 m 100%
+   44:32 48% life 12% to spend, at -3387,3472: host:levy15 2 m 74%, host:ganger15 2 m 100%, host:potter_boy15 10 m 100%, host:stoker15 18 m 100%
+   44:34 12% life 11% to spend, at -3387,3475: host:ganger15 2 m 100%, host:levy15 2 m 55%, host:potter_boy15 12 m 100%, host:tarn16 13 m 100%, host:stoker15 18 m 100%
+        began at 82%, 20 s, most at once 5, potions 13: Stoker 15 after 0 s dead, Fire-Pot Boy 15 after 0 s dead, Fire-Pot Boy 15 after 2 s 100%, Ash Levy 15 after 2 s dead, Ganger 15 after 12 s 100%, Stoker 15 after 12 s 100%, Ash Levy 15 after 12 s 19%, Captain Tarn 16 after 17 s 100%
+44:35  fell at -3387, 3474, beside host:tarn 16, host:potter_boy 15, host:ganger 15, host:levy 15
+44:35  L15  event   died
+44:42  fort_leech taken with friends
+44:44  L15  event   fort_leech falls after 3:48
+44:46  L15          -> to Olwen Inkhorn with A Little Lower (454 m)
+45:23  L15  gear    Fustian Cuffs of the West Wind (uncommon wrists 14)
+46:59  L15  done    A Little Lower
+47:01  L15          -> to Idony Threechairs with Helped to Rest (40 m)
+47:20  L15  done    Helped to Rest
+47:21  L15          -> a golden mark: Marget Cauldron (12 m)
+47:33  L15  quest   It's Bound to Be Blackmail
+        offered at level 15, meant for 13
+47:36  L15          -> to Abel Nothing with The Wrong Window (11 m)
+47:50  L15  done    The Wrong Window
+47:53  L15          -> to Nib Lantern with One to Ten (77 m)
+48:20  L15  done    One to Ten
+48:20  L15  gear    Furnaceman's Gown (rare chest 16)
+48:22  L15  gear    Furnaceman's Gown (rare chest 16)
+48:24  L15          -> It's Bound to Be Blackmail: Chests broken open (597 m)
+49:28  L16  event   Never Stop: He is very pleased with you. (good)
+49:28  L16  level   level 16
+51:01  L16  gear    Fustian Leggings of the Kiln (uncommon legs 14)
+51:10  L16          -> One Out Since Thursday: The mouth in the bank, answered (342 m)
+51:41  L16  foe     Peat Man
+52:35  L16          -> One Out Since Thursday: The mouth in the bank, answered (120 m)
+52:38  L16          -> To Be Kept, in Case: The first page (457 m)
+53:09  L16  place   The Posts
+53:47  L16  foe     Staked Man
+54:38  L16          -> To Be Kept, in Case: The page with the piano (366 m)
+55:31  L16  place   The Drowned Oak
+55:42  L16  foe     Walking Root
+56:22  L16          -> To Be Kept, in Case: The page with the piano (120 m)
+56:24  L16          -> to Wilkin Halfdoor with It's Bound to Be Blackmail (743 m)
+59:38  L16  done    It's Bound to Be Blackmail
+59:40  L16          -> a golden mark: Idony Threechairs (17 m)
+59:52  L16  quest   The Same Day
+        offered at level 16, meant for 14
+60:00  L16  quest   From Nobody in Particular
+        offered at level 16, meant for 14
+60:01  L16          -> a lesson (31 m)
+60:12  L16  skill   Glass Ward 2
+60:16  L16  skill   Arcane Blast 4
+60:22  L16          -> to Ines Marchbanks with From Nobody in Particular (653 m)
+63:13  L16  place   The Waiting
+63:15  L16  person  Corporal Fenn
+63:15  L16  person  Tilda Roan
+63:15  L16  person  Josiah Pole
+63:15  L16  person  The List
+63:15  L16  person  Ines Marchbanks
+63:27  L16  done    From Nobody in Particular
+63:36  L16  quest   Kept
+        offered at level 16, meant for 15
+63:38  L16          -> a golden mark: Corporal Fenn (3 m)
+63:49  L16  quest   Go On, Laugh
+        offered at level 16, meant for 16
+63:51  L16          -> a golden mark: Josiah Pole (6 m)
+64:02  L16  quest   Looking, Per Head
+        offered at level 16, meant for 15
+64:12  L16  quest   Anybody Further On
+        offered at level 16, meant for 16
+64:14  L16          -> a golden mark: The List (13 m)
+64:25  L16  quest   It Is Leaning Again
+        offered at level 16, meant for 17
+64:26  L16          -> Kept: Labels (198 m)
+65:02  L16  person  Prudence Halfdoor
+65:06  L16  foe     Fen Hag
+67:48  L16          -> to Ines Marchbanks with Kept (309 m)
+69:22  L16  done    Kept
+69:31  L16  quest   A Bow With a Tuck
+        offered at level 16, meant for 15
+69:40  L16  quest   The Living Too
+        offered at level 16, meant for 16
+69:51  L16  quest   Fine as Flour
+        offered at level 16, meant for 16
+69:53  L16          -> a golden mark: The List (11 m)
+70:01  L16  quest   Matching Up
+        offered at level 16, meant for 16
+70:03  L16          -> Matching Up: Labels (199 m)
+71:14  something in the way at -3205.1, 3904.9 towards -3205.9, 3902.9
+71:17  something in the way at -3209.8, 3906.7 towards -3210.7, 3904.5
+71:19  something in the way at -3208.4, 3906.2 towards -3209.1, 3904.5
+71:57  L16  foe     Goody Lack
+72:25  L16          -> The Living Too: Coops cut open (15 m)
+73:56  L16          -> The Living Too: Goody Lack stopped (38 m)
+74:47  L16  gear    Brandished Mantle (rare shoulders 18)
+track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3167,1441 -3162,1440 -3151,1440 -3151,1440 -3165,1440 -3172,1440 -3179,1440 -3186,1440 -3193,1441 -3199,1441 -3206,1442 -3212,1442 -3219,1443 -3226,1444 -3232,1446 -3239,1447 -3250,1457 -3265,1486 -3279,1516 -3291,1546 -3291,1579 -3287,1611 -3271,1640 -3251,1666 -3234,1694 -3228,1727 -3228,1760 -3219,1790 -3197,1815 -3174,1839 -3155,1865 -3138,1893 -3127,1924 -3118,1956 -3115,1989 -3115,2022 -3115,2055 -3111,2088 -3101,2119 -3092,2151 -3091,2184 -3091,2217 -3089,2250 -3082,2282 -3080,2315 -3079,2348 -3079,2381 -3079,2414 -3087,2446 -3089,2478 -3086,2511 -3077,2543 -3067,2574 -3054,2604 -3045,2636 -3035,2668 -3025,2699 -3016,2730 -3011,2762 -3020,2793 -3041,2818 -3056,2847 -3059,2880 -3039,2905 -3017,2930 -2998,2957 -2987,2988 -2986,2991 -2986,2991 -2986,2991 -2986,2991 -2981,3019 -2970,3051 -2973,3078 -2973,3078 -2973,3078 -2973,3078 -2973,3078 -2977,3078 -2977,3078 -2973,3084 -2971,3086 -2971,3086 -2965,3083 -2965,3083 -2965,3083 -2965,3083 -2977,3078 -2977,3078 -2978,3074 -2977,3061 -2977,3061 -2972,3065 -2958,3091 -2958,3091 -2958,3091 -2966,3102 -2982,3096 -2977,3091 -2984,3078 -2996,3094 -3020,3106 -3020,3106 -3020,3106 -3020,3106 -3020,3106 -3020,3106 -3046,3097 -3064,3093 -3071,3083 -3059,3101 -3049,3114 -3059,3124 -3090,3116 -3112,3108 -3120,3110 -3125,3121 -3129,3129 -3134,3132 -3148,3141 -3152,3144 -3148,3150 -3150,3141 -3160,3116 -3166,3109 -3174,3107 -3191,3096 -3195,3093 -3201,3085 -3220,3059 -3227,3027 -3241,2998 -3244,2988 -3231,2991 -3227,2989 -3231,2986 -3235,2997 -3232,3029 -3224,3061 -3223,3065 -3230,3069 -3232,3073 -3248,3086 -3272,3108 -3299,3126 -3318,3145 -3323,3153 -3323,3153 -3323,3153 -3332,3173 -3316,3173 -3316,3162 -3315,3151 -3285,3151 -3287,3160 -3284,3161 -3261,3160 -3263,3159 -3263,3159 -3263,3159 -3263,3159 -3242,3159 -3213,3152 -3182,3144 -3149,3144 -3116,3143 -3083,3143 -3051,3140 -3027,3118 -3003,3095 -2991,3081 -2978,3075 -2966,3082 -2966,3082 -2966,3082 -2949,3090 -2923,3101 -2895,3084 -2863,3090 -2860,3080 -2865,3075 -2874,3073 -2870,3071 -2854,3097 -2857,3119 -2865,3128 -2864,3149 -2850,3139 -2840,3129 -2840,3129 -2837,3131 -2813,3112 -2817,3117 -2815,3117 -2783,3113 -2758,3125 -2744,3137 -2728,3151 -2695,3154 -2674,3149 -2668,3142 -2662,3145 -2678,3124 -2684,3103 -2686,3070 -2685,3045 -2692,3045 -2692,3035 -2692,3017 -2681,2991 -2680,3012 -2690,3028 -2698,3044 -2703,3061 -2703,3086 -2703,3088 -2706,3117 -2705,3144 -2705,3152 -2705,3149 -2705,3149 -2705,3149 -2705,3159 -2716,3189 -2718,3186 -2723,3192 -2728,3195 -2727,3190 -2737,3186 -2735,3182 -2740,3178 -2741,3174 -2722,3159 -2704,3141 -2704,3141 -2704,3141 -2704,3141 -2704,3141 -2679,3133 -2650,3126 -2635,3115 -2617,3096 -2599,3084 -2577,3079 -2555,3061 -2556,3050 -2548,3054 -2568,3055 -2601,3055 -2619,3055 -2641,3055 -2659,3055 -2689,3054 -2709,3053 -2732,3053 -2752,3054 -2731,3077 -2718,3089 -2715,3093 -2697,3112 -2681,3128 -2670,3130 -2666,3128 -2644,3118 -2630,3105 -2622,3078 -2622,3060 -2622,3040 -2620,3017 -2619,2998 -2642,3021 -2656,3035 -2664,3044 -2663,3049 -2687,3072 -2705,3090 -2713,3095 -2729,3113 -2742,3126 -2754,3139 -2753,3138 -2740,3125 -2727,3112 -2706,3091 -2683,3068 -2659,3053 -2641,3051 -2618,3041 -2603,3030 -2593,3023 -2583,3009 -2576,2994 -2576,2994 -2596,3011 -2609,3025 -2625,3037 -2644,3053 -2657,3067 -2681,3075 -2706,3097 -2730,3104 -2741,3104 -2757,3107 -2785,3105 -2785,3105 -2787,3103 -2809,3125 -2828,3139 -2850,3147 -2871,3143 -2893,3126 -2894,3123 -2889,3137 -2880,3140 -2904,3154 -2922,3131 -2939,3104 -2960,3079 -2975,3061 -2975,3061 -2975,3061 -2975,3061 -2975,3061 -2975,3061 -2988,3070 -3007,3096 -3020,3106 -3020,3106 -3016,3104 -2995,3080 -2972,3059 -2974,3028 -2984,2996 -2985,2995 -2985,2995 -2985,2995 -2985,2995 -2962,2998 -2930,3002 -2907,3014 -2903,3024 -2893,3044 -2891,3056 -2888,3063 -2894,3044 -2909,3015 -2917,2993 -2919,2995 -2919,3028 -2917,3058 -2894,3082 -2871,3105 -2866,3133 -2855,3149 -2829,3146 -2802,3145 -2786,3144 -2770,3144 -2752,3144 -2736,3145 -2706,3139 -2702,3136 -2701,3130 -2683,3114 -2674,3107 -2674,3111 -2670,3112 -2670,3112 -2670,3116 -2670,3119 -2670,3119 -2670,3118 -2692,3118 -2714,3134 -2735,3142 -2754,3143 -2770,3144 -2789,3146 -2810,3145 -2840,3146 -2861,3149 -2888,3154 -2916,3146 -2929,3116 -2951,3092 -2971,3065 -2975,3061 -2975,3061 -2967,3070 -2946,3095 -2924,3120 -2917,3151 -2915,3183 -2897,3211 -2881,3240 -2865,3265 -2842,3289 -2816,3309 -2789,3327 -2765,3350 -2744,3375 -2724,3401 -2701,3425 -2682,3452 -2665,3479 -2648,3508 -2623,3528 -2592,3530 -2586,3530 -2583,3531 -2576,3542 -2600,3565 -2624,3588 -2648,3609 -2672,3633 -2693,3652 -2693,3656 -2693,3652 -2699,3653 -2721,3653 -2739,3649 -2756,3637 -2757,3637 -2765,3634 -2764,3634 -2789,3634 -2807,3634 -2834,3639 -2856,3639 -2854,3641 -2887,3640 -2920,3641 -2953,3642 -2985,3645 -3018,3647 -3051,3647 -3054,3647 -3070,3658 -3094,3659 -3091,3660 -3123,3663 -3132,3659 -3152,3673 -3152,3673 -3165,3681 -3156,3689 -3154,3691 -3145,3699 -3139,3702 -3135,3705 -3135,3705 -3152,3716 -3155,3717 -3154,3735 -3151,3737 -3140,3748 -3136,3762 -3134,3774 -3139,3754 -3151,3737 -3172,3712 -3179,3682 -3193,3671 -3193,3671 -3204,3674 -3204,3674 -3214,3679 -3222,3668 -3220,3644 -3220,3644 -3212,3622 -3207,3605 -3207,3607 -3207,3610 -3206,3597 -3232,3616 -3234,3618 -3250,3616 -3260,3629 -3265,3634 -3287,3658 -3301,3673 -3301,3673 -3319,3687 -3327,3704 -3343,3711 -3325,3710 -3318,3717 -3318,3687 -3327,3656 -3331,3624 -3332,3591 -3332,3558 -3332,3530 -3332,3499 -3335,3467 -3349,3440 -3382,3443 -3380,3444 -3383,3447 -3381,3450 -3381,3450 -3381,3448 -3381,3448 -3269,3651 -3291,3627 -3304,3602 -3318,3581 -3334,3554 -3335,3523 -3337,3491 -3342,3458 -3360,3441 -3388,3445 -3389,3445 -3394,3451 -3397,3447 -3393,3451 -3393,3451 -3393,3451 -3391,3453 -3389,3447 -3388,3448 -3388,3448 -3388,3448 -3388,3448 -3390,3458 -3389,3455 -3389,3466 -3389,3466 -3387,3471 -3387,3474 -3387,3474 -3260,3661 -3258,3647 -3258,3647 -3271,3629 -3271,3597 -3268,3565 -3268,3542 -3270,3537 -3273,3519 -3273,3486 -3266,3454 -3262,3423 -3256,3404 -3255,3371 -3241,3342 -3212,3328 -3184,3313 -3168,3285 -3147,3259 -3127,3233 -3107,3208 -3086,3186 -3063,3163 -3042,3138 -3030,3122 -3020,3106 -3020,3106 -3020,3106 -2999,3096 -2978,3077 -2977,3077 -2977,3077 -2971,3086 -2971,3086 -2971,3086 -2958,3092 -2958,3092 -2958,3092 -2960,3084 -2967,3052 -2976,3020 -2985,2995 -2985,2995 -2985,2995 -2983,3000 -2973,3032 -2964,3064 -2947,3091 -2926,3116 -2917,3147 -2914,3180 -2900,3209 -2885,3238 -2865,3264 -2843,3288 -2817,3308 -2790,3327 -2771,3349 -2756,3370 -2733,3394 -2712,3420 -2701,3450 -2700,3483 -2700,3516 -2700,3535 -2695,3567 -2684,3597 -2671,3604 -2638,3606 -2608,3615 -2601,3615 -2604,3616 -2601,3611 -2582,3585 -2580,3587 -2584,3590 -2579,3583 -2579,3583 -2556,3562 -2562,3564 -2547,3548 -2523,3524 -2500,3501 -2477,3478 -2446,3473 -2413,3472 -2380,3472 -2350,3468 -2354,3472 -2342,3464 -2316,3443 -2291,3423 -2271,3404 -2271,3400 -2270,3405 -2274,3402 -2274,3400 -2275,3367 -2275,3334 -2275,3301 -2275,3268 -2272,3254 -2280,3254 -2289,3235 -2311,3211 -2316,3179 -2316,3156 -2316,3133 -2316,3100 -2316,3072 -2316,3078 -2314,3074 -2321,3084 -2339,3066 -2351,3053 -2356,3043 -2360,3014 -2371,2983 -2374,2950 -2365,2948 -2373,2948 -2361,2946 -2334,2945 -2335,2959 -2322,2956 -2289,2956 -2256,2956 -2237,2956 -2225,2954 -2200,2935 -2174,2916 -2147,2899 -2119,2882 -2087,2879 -2054,2879 -2021,2879 -2004,2876 -2003,2884 -2003,2884 -2003,2876 -2004,2876 -2037,2876 -2070,2879 -2103,2879 -2135,2883 -2168,2885 -2166,2883 -2172,2883 -2205,2884 -2224,2885 -2255,2885 -2288,2886 -2321,2887 -2354,2887 -2387,2887 -2420,2887 -2446,2888 -2477,2887 -2509,2888 -2542,2888 -2575,2890 -2607,2895 -2637,2903 -2670,2903 -2703,2903 -2736,2903 -2769,2903 -2802,2907 -2826,2929 -2851,2950 -2880,2967 -2913,2967 -2945,2970 -2976,2978 -2985,2994 -2978,3026 -2969,3051 -2975,3061 -2975,3061 -2975,3061 -2977,3077 -2977,3077 -2977,3077 -2977,3077 -2988,3089 -3017,3105 -3020,3106 -3020,3106 -3019,3123 -2997,3147 -2996,3161 -2983,3172 -2981,3204 -2979,3237 -2986,3268 -2970,3297 -2950,3322 -2943,3354 -2943,3387 -2940,3419 -2940,3440 -2940,3456 -2943,3450 -2942,3466 -2942,3484 -2940,3505 -2937,3534 -2936,3557 -2935,3590 -2935,3623 -2939,3656 -2939,3661 -2948,3685 -2948,3718 -2948,3721 -2947,3754 -2946,3769 -2946,3801 -2946,3824 -2945,3855 -2946,3888 -2948,3921 -2948,3954 -2946,3971 -2946,3971 -2946,3971 -2946,3971 -2947,3970 -2947,3970 -2947,3970 -2950,3969 -2950,3969 -2950,3969 -2950,3969 -2945,3968 -2940,3968 -2940,3968 -2959,3964 -2990,3958 -3021,3949 -3044,3949 -3069,3949 -3076,3953 -3090,3953 -3114,3932 -3124,3928 -3123,3932 -3122,3913 -3122,3911 -3121,3896 -3121,3890 -3119,3874 -3118,3873 -3116,3873 -3103,3872 -3103,3872 -3114,3861 -3116,3860 -3127,3848 -3127,3848 -3132,3831 -3157,3810 -3185,3795 -3218,3792 -3244,3797 -3250,3816 -3250,3816 -3250,3833 -3245,3838 -3242,3841 -3251,3852 -3278,3860 -3278,3860 -3294,3860 -3324,3854 -3324,3854 -3330,3853 -3333,3853 -3305,3866 -3276,3881 -3269,3885 -3260,3885 -3237,3885 -3213,3905 -3193,3915 -3169,3938 -3138,3944 -3105,3946 -3092,3950 -3085,3953 -3053,3954 -3034,3961 -3002,3964 -2969,3966 -2948,3972 -2948,3972 -2948,3972 -2948,3972 -2948,3972 -2948,3972 -2948,3972 -2948,3972 -2939,3969 -2939,3969 -2948,3969 -2978,3957 -3008,3948 -3036,3948 -3056,3948 -3089,3948 -3122,3948 -3153,3943 -3158,3940 -3162,3937 -3169,3931 -3169,3931 -3177,3936 -3197,3910 -3208,3906 -3208,3910 -3213,3915 -3213,3915 -3241,3914 -3269,3922 -3272,3927 -3272,3927 -3284,3950 -3291,3963 -3292,3963 -3292,3963 -3286,3967 -3286,3967 -3286,3967 -3261,3976 -3267,3981 -3267,3980 -3253,3983 -3267,4008 -3292,4028 -3324,4033 -3337,4033 -3359,4034 -3382,4034 -3405,4035 -3402,4044 -3416,4045 -3412,4045 -3379,4044 -3357,4041 -3338,4036 -3327,4034 -3312,4021 -3303,4008 -3300,3999 -3300,4001 -3301,4000 -3301,4000 -3300,3999 -3299,3998 -3299,3998 -3299,3998 -3296,3996 -3296,3996
+
+mage: level 16 after 75 min, 2 deaths, 124 kills, 12 quests, 28200 coins; xp discovery 8300, kill 18537, objective 7303, quest 21035
+levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 26:57  16 at 49:28
+more than 3 min without news: 11:06-14:55 after Kettle Toad; 19:14-26:29 after Candleblessed Cowl (rare head 13); 37:00-40:06 after The Reeve's Folly; 55:42-59:38 after Walking Root; 65:06-69:22 after Fen Hag
+time: walk 64%, fight 18%, read 9%, rest 2%, work 4%, idle 2%, dead 0%; words 6% of it all, the rest of the reading is buttons and lessons (offers 4.0%, rewards 2.3%, buttons 1.8%, lessons 0.7%, clothes 0.3%, scenes 0.2%, shops 0.1%); walking with nobody and nothing near 382 s
+min  walk fight read rest work  alone  where | new
+  0    23   13    0    0   24     3  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; foe Toll Archer; foe Tollman; place The Long Hedges
+  1    30    0    0    0   29     1  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); person Wat Sparrow; foe Down Wolf
+  2    60    0    0    0    0    23  High Fold, The Sheepwalks | foe Tor Ram; place High Fold; person Hob Marrable; person Barn Door; person Diggory Rudd; place The Sheepwalks
+  3    60    0    0    0    0     0  The Sheepwalks | foe Grey Nan; foe Low Water Man
+  4    60    0    0    0    0     0  The Sheepwalks, Pennyfield, Wether Tor | foe Penny Shade; place Pennyfield; foe Downs Ghoul; foe Unclaimed Dead; foe Tor Ogre; place Wether Tor; event Whatever Comes Down; event Whatever Comes Down: He has gone back to look at the puddle. (good)
+  5    50    0   10    0    0     6  Wether Tor, Reedwick | place Reedwick; person Nib Lantern
+  6    16    0   38    0    0     0  Reedwick | done The Ones I Don't Catch; quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person The Keep Door; person Lysbet Arkwright; person Marget Cauldron; done Number Eleven; quest Helped to Rest; quest A Green Door
+  7     7    0   46    0    0     0  Reedwick | person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door; quest Entered as Timber
+  8    31    0   27    0    0     0  Reedwick | quest The Wrong Window; person Olwen Inkhorn; quest A Little Lower; skill Hush 3; skill Ember Brand 2
+  9    43    7    8    0    1    32  Reedwick | skill Meteor 3; event It Has an Aspect; event It Has an Aspect: He has moved the wall. (good); foe Bull Bittern
+ 10    22   34    0    0    4     6  Longreed | place Longreed; foe Elver
+ 11    36   15    0    0    6     0  Longreed | foe Kettle Toad
+ 12    37   12    0    0    8     0  Longreed | 
+ 13    26   20    0   12    2     0  Longreed | 
+ 14    45    0   11    0    0    12  Longreed, Reedwick | person Jessamy Boot
+ 15    59    1    0    0    0    48  Reedwick | event A Year and a Day; event A Year and a Day: He is changing arms. (good); foe Driftjaw
+ 16    37   22    0    0    1     3  Reedwick, The Drift | place The Drift; foe Hurrier
+ 17    46   14    0    0    1     0  The Drift | foe Item Forty
+ 18    33   11    0   14    2     1  The Drift | 
+ 19    20   24    2   11    2     0  The Drift | gear Candleblessed Cowl (rare head 13)
+ 20    44   10    0    6    1     4  The Drift | 
+ 21    56    3    0    0    1     7  The Drift | 
+ 22    51    8    0    0    1     1  The Drift | 
+ 23    49    8    0    0    1     3  The Drift | 
+ 24    54    6    0    0    0    17  The Drift | 
+ 25    46   12    0    0    1     3  The Drift, Reedwick | 
+ 26    48    0   12    0    0    27  Reedwick | person Dob Saddle; person Hew Mast; level level 15; done Entered as Timber
+ 27    31    0   26    0    0     2  Reedwick | quest Item Forty; quest To Be Kept, in Case; skill Clear Mind 1; skill Firebolt 4
+ 28    39    0   19    0    0    35  Reedwick | quest One to Ten; quest One Out Since Thursday
+ 29    60    0    0    0    0    46  Reedwick, The Drift | 
+ 30    32   28    0    0    1     0  The Drift | 
+ 31    45   11    2    0    1     2  The Drift, Reedwick | gear Blizzardcall Gloves (epic hands 16)
+ 32    48    0   11    0    0     7  Reedwick | event A Year and a Day: He is changing arms. (good); done Item Forty; gear Quickhand Ember Core (rare trinket 15); gear Quickhand Ember Core (rare trinket 15)
+ 33    60    0    0    0    0     6  Reedwick, The Drift, Hurry Bend | foe Host Crossbow; foe Handprint Pike; foe Toll Captain; foe Ash Levy; person Nele Pound; foe Ash Hound; event Never Stop; place Hurry Bend; foe Hurry Grappler
+ 34    45   10    0    0    4     0  Hurry Bend | 
+ 35    41    8    2    0    7     0  Hurry Bend, Lantern Island | gear Fustian Hood of the Kiln (uncommon head 14); foe Bogling Deacon; foe Pew Bogling; place Lantern Island
+ 36    44   15    0    0    2     0  Lantern Island | foe Lantern Moth; foe Marsh Light
+ 37    17   32    0    9    2     1  The Reeve's Folly | place The Reeve's Folly
+ 38    35   21    0    0    2    11  The Reeve's Folly | 
+ 39    27   26    0    0    6     1  The Reeve's Folly | 
+ 40    32   14    2    0    9     0  The Reeve's Folly, The Keeping | gear Copper Band (common finger 15); foe Settled Dead; foe Hurdle Man; place The Keeping
+ 41    47   12    0    0    1     0  The Reeve's Folly | event Not Yet Collected; foe Long Eel; event Not Yet Collected: She has left the line empty. (good); foe Fire-Pot Boy; foe Ganger; foe Stoker
+ 42    43   10    0    0    0     4  The Reeve's Folly | event died; person Dribble
+ 43    11   30    2   15    2     0   | gear Bronze Choker of Hail (uncommon neck 16)
+ 44     9   33    0    7    1     0  The Reeve's Folly | foe Captain Tarn; event died; event fort_leech falls after 3:48
+ 45    52    6    2    0    1     0  The Reeve's Folly | gear Fustian Cuffs of the West Wind (uncommon wrists 14)
+ 46    48    0   12    0    0    19  Lantern Island, Reedwick | done A Little Lower
+ 47    19    0   34    0    0     0  Reedwick | done Helped to Rest; quest It's Bound to Be Blackmail; done The Wrong Window
+ 48    45    0   13    0    0     6  Reedwick | done One to Ten; gear Furnaceman's Gown (rare chest 16); gear Furnaceman's Gown (rare chest 16)
+ 49    60    0    0    0    0     2  The Drift, Hurry Bend | event Never Stop: He is very pleased with you. (good); level level 16
+ 50    33   14    0    0   11     0  Hurry Bend | 
+ 51    45    7    2    0    4     0  Hurry Bend | gear Fustian Leggings of the Kiln (uncommon legs 14); foe Peat Man
+ 52    34   19    0    0    2     0   | 
+ 53    40   19    0    0    1     0  The Posts | place The Posts; foe Staked Man
+ 54    33   22    0    0    3     1  The Posts | 
+ 55    52    7    0    0    1     1  The Posts, The Drowned Oak | place The Drowned Oak; foe Walking Root
+ 56    31   23    0    0    1     0  The Drowned Oak | 
+ 57    60    0    0    0    0     0  The Drowned Oak | 
+ 58    60    0    0    0    0     5  The Drift, Reedwick | 
+ 59    30    0   28    0    0     9  Reedwick | done It's Bound to Be Blackmail; quest The Same Day
+ 60    46    0   10    0    0    20  Reedwick | quest From Nobody in Particular; skill Glass Ward 2; skill Arcane Blast 4
+ 61    54    5    0    0    1     0  Lantern Island | 
+ 62    48   11    0    0    1     0  Lantern Island | 
+ 63    18    0   38    0    0     5  The Waiting | place The Waiting; person Corporal Fenn; person Tilda Roan; person Josiah Pole; person The List; person Ines Marchbanks; done From Nobody in Particular; quest Kept; quest Go On, Laugh
+ 64    28    6   22    0    1     0  The Waiting, The Keeping | quest Looking, Per Head; quest Anybody Further On; quest It Is Leaning Again
+ 65    18   32    0    7    2     0  The Keeping | person Prudence Halfdoor; foe Fen Hag
+ 66    35   21    0    2    2     0  The Keeping, The Reeve's Folly | 
+ 67    31   25    0    0    2     0  The Keeping | 
+ 68    46   13    0    0    1     0  The Keeping | 
+ 69    15    0   43    0    0     0  The Waiting | done Kept; quest A Bow With a Tuck; quest The Living Too; quest Fine as Flour
+ 70    39   16    2    0    1     0  The Waiting, The Keeping | quest Matching Up
+ 71    37   21    0    0    2     0  The Keeping | foe Goody Lack
+ 72    22   22    0   10    5     0  The Keeping | 
+ 73    39    9    0    0    9     0  The Keeping | 
+ 74     9   37    2   12    1     0  The Keeping | gear Brandished Mantle (rare shoulders 18)
