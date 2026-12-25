@@ -1,91 +1,14 @@
-levels: 16 at 0:00  16 at 0:00  2 at 0:00  16 at 0:00  17 at 0:55  18 at 32:35  19 at 71:28  20 at 117:12
- 60    38    0   19    0    1     0   | 
- 61    60    0    0    0    0    10  Rootholm | 
- 62    30    5   20    0    2     0   | 
- 63    60    0    0    0    0    22   | 
- 64    46    8    2    0    4     0  The Moth Lofts, The Silk Water | place The Moth Lofts; foe Stitcher; place The Silk Water; foe Bobbin; foe Swaddler; gear Riveted Girdle of Hail (uncommon waist 18
- 65    35   18    0    0    7     0  The Silk Water | 
- 66    43    2    2    0   10     0  The Silk Water, The Moth Lofts | person Cade of the Hollow Beech
- 67    35    0   20    0    3     0  The Silk Water | done Nobody Signs Them Out; gear Oilskin Cape of the Quarry (uncommon back 17); gear Oilskin Cape of the Quarry (uncommon back 17); quest Lift a C
- 68    29   22    0    0    9     0  The Silk Water | 
- 69    26   20    0   12    1     0  The Silk Water | 
- 70    49    0    0    0    8     0  The Silk Water | 
- 71    41   17    0    0    2     1  The Silk Water, Ivy Court | place Ivy Court; level level 19
- 72    27    8   20    0    3     0  Ivy Court | person Matthias Serle; done One of Everything; quest The Respondent Grew Over It
- 73    20   23    0   10    7     0  Ivy Court | 
- 74    35   15    0    0    8     0  Ivy Court | foe The Bailiff
- 75    19   18   20    0    1     0  Ivy Court | done The Respondent Grew Over It; quest Stones Are Admissible
- 76    37   21    0    0    2     0  Ivy Court | 
- 77    48    8    0    0    0     0  Ivy Court, The Listening Stones | 
- 78    44   15    0    0    1     0  The Listening Stones, The Ringed Acre | 
- 79    53    7    0    0    1     0  The Ringed Acre | 
- 80    42    0   14    0    0    15  The Ringed Acre, Thornglade, Mossmouth, The Weeping Rows | event Much Better, Thank You: He is holding his thumb up to the light. (good); done We Have Kept Your Tr
- 81    21   29    0    9    2     0  The Weeping Rows | 
- 82    32   26    0    0    2     0  The Weeping Rows | 
- 83    28    5   21    0    5     2  The Rent Table, The Weeping Rows | person Wenna of the Bent Thorn; done Lift a Corner; quest A Minute and a Bit of Clay
- 84    40   11    0    0    8     2  The Weeping Rows | 
- 85    30   22    0    0    6     0  The Weeping Rows | 
- 86    30   26    0    0    2     0  The Weeping Rows | 
- 87    27    9   23    0    0     0  The Weeping Rows, The Rent Table | done A Minute and a Bit of Clay; gear Riveted Handguards of the Kiln (uncommon hands 17); gear Riveted Handguards of the Kiln (u
- 88    32   23    0    1    4     3  The Rent Table, The Named Wood | 
- 89    15   23    0   22    1     0  The Named Wood | 
- 90    17   25    0   10    8     0  The Named Wood | 
- 91    25   11    0   11   11     0  The Named Wood | 
- 92    31   13    0   12    1     0  The Named Wood | 
- 93    43   16    0    0    1     0  The Named Wood, The Stumps | place The Stumps
- 94    26   28    0    5    2     0  The Stumps | foe The Mother of the Rows
- 95    48   11    0    0    1     0  The Stumps | 
- 96    21   28    0   10    1     0  The Stumps | 
- 97    44   14    0    1    1     0  The Stumps | 
- 98    25   28    2    4    2     1  The Stumps | gear Riveted Helm of the Whetstone (uncommon head 18)
- 99    44    9    0    7    0     0  The Stumps | 
-100    28   22    0    0    1     0  The Stumps | event died
-101    21   29    0    0    1     0  The Stumps, The Heart's Ground | event died
-102    14   24    0    0    3     0  The Stumps | event Leaning on the House: They are coming; event Leaning on the House: Wave 1 of 3; event Leaning on the House: It has gone quiet. Sit down for a mo
-103    34   12    0   11    1     0  The Stumps, The Heart's Ground | 
-104    38   12    0    9    1     0  The Heart's Ground | 
-105    27   32    0    0    2     1  The Heart's Ground, Rootholm | 
-106    25    0   32    0    0     4  Rootholm | done Leaning on the House; quest Through the House; skill Put Down 2; skill Headlong Rush 3
-107     7    0   49    0    0     0  Rootholm | done Eye Level; quest You Only Get the One; quest Paid in Teeth; quest Ready to Go Home
-108    48    9    0    0    0     5  Rootholm, The Heart's Ground | quest Clay
-109     4   35    0   17    4     0   | foe Ganger; foe Overseer; person Garrick Osier; person Quent Joiner
-110    43   10    0    0    0     7  Rootholm, The Heart's Ground | person Ysa Sallow; event died
-111    20   35    0    3    2     2   | person Oswin Pike
-112     5   34    0   20    2     0   | person Garrick Thorne; person Tilda Dray; person Rikard Inkpen
-113     4   42    0   12    2     0   | 
-114    19   27    0   13    1     1   | 
-115    11   15    0    8    1     0   | 
-116    54    0    0    2    0    10  The Heart's Ground, Rootholm | event long_saw_yard falls after 8:01
-117    40    0   17    0    0     2  Rootholm | level level 20; done Paid in Teeth; skill Savage Strike 5
-118    26   25    0    7    2     0   | 
-119    16   37    0    3    4     0   | 
-120    17   22    0   19    2     6   | 
-121    11   35    0   12    2     0   | 
-122    16    0    0    0    0    10   | 
-123    13   34    0   13    1     0   | 
-124    14    8    0   10    1    11   | 
-125    25    0    2    0    0     0  Rootholm | event split_trunk falls after 8:02; person Tilda Lock; person Ysa Rush
-126    35   10   13    0    1     6  Rootholm, The Heart's Ground | done Through the House; gear Bronze Ring of the Quarry (uncommon finger 18); gear Bronze Ring of the Quarry (uncommon finger 18)
-127    38   18    1    0    3     0  The Heart's Ground, The Weeping Rows | gear Bridgeholder's Hauberk (rare chest 19)
-128    40    9    0    0    2     0  The Weeping Rows, The Rent Table | event died
-129    26   27    0    0    6     1  The Weeping Rows | 
-130    24   17    0    9    8     1  The Weeping Rows | 
-131    51    9    0    0    0     0  The Weeping Rows, The Rent Table | 
-132    32   27    0    0    1     0  The Rent Table, The Stumps | 
-133    45   11    0    0    2     0  The Stumps, The Rent Table | 
-134    30    5   23    0    1     0  The Rent Table | done The Right Side of the Bed; gear Riveted Legguards of the Whetstone (uncommon legs 18); gear Riveted Legguards of the Whetstone (uncommon legs
-135    46   13    0    0    1     0  The Rent Table, The Named Wood | 
-136    24   23    0    0    4     0  The Named Wood | event You Only Get the One: They are coming; event You Only Get the One: Wave 1 of 3; event You Only Get the One: It has gone quiet. Sit down for 
-137    23   22    0   11    1     0  The Named Wood | event You Only Get the One: Wave 3 of 3
-138    37   10    0   13    1     0  The Named Wood, The Stumps | 
-139    14   41    2    3    1     0  The Stumps | gear Skysplit Handguards (epic hands 21)
-140    35    8    0   15    1     2  The Stumps | 
-141    34   22    0    3    2     0  The Stumps, The Rent Table | 
-142    33   11   13    0    1     0  The Rent Table, The Weeping Rows | done The First Tap; gear Oxblood Hauberk (rare chest 20); gear Oxblood Hauberk (rare chest 20)
-143    48   11    0    0    1     0  The Weeping Rows, The Heart's Ground | 
-144    35    6   16    0    1     4  The Heart's Ground, Rootholm | person Quennel Ashby-Low; done You Only Get the One
-145    60    0    0    0    0    14  Rootholm | 
-146    24   23    0   11    2     0   | person Garrick Lock
-147    32   22    0    5    1     0  The Silk Water | 
-148    27   26    0    4    3     0  The Silk Water | 
-149    20   15    0   11   13     0  The Silk Water | 
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6479ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1414ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 1139ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1746ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  18:24:43
+   Duration  11.11s (tests 59%, transform 34%, import 7%)
+
