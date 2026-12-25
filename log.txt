@@ -1,15 +1,16 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/feel.test.ts (4 tests) 24881ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 24220ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 24451ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 24769ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 24878ms
-
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  19:21:02
-   Duration  28.33s (tests 88%, transform 10%, import 2%)
-
+square    1 players: tick 1.78 ms (p95 2.92, p99 3.25, most 3.63), 22.56 kB/s each (most 22.56), 64.93 known (most 66)
+square   25 players: tick 4.14 ms (p95 5.69, p99 7.81, most 9.58), 26.79 kB/s each (most 27.16), 89.6 known (most 94)
+square   60 players: tick 7.18 ms (p95 9.49, p99 14.2, most 17.76), 32.27 kB/s each (most 32.62), 124.44 known (most 128)
+square  100 players: tick 10.2 ms (p95 14.4, p99 17.71, most 29.41), 44.23 kB/s each (most 44.7), 164.35 known (most 168)
+road      1 players: tick 1.67 ms (p95 2.54, p99 3.27, most 5.09), 22.08 kB/s each (most 22.08), 61.07 known (most 66)
+road     25 players: tick 4.02 ms (p95 5.46, p99 6.1, most 6.81), 33.39 kB/s each (most 33.85), 84.22 known (most 90)
+road     60 players: tick 6.77 ms (p95 8.85, p99 10.64, most 11.46), 45.77 kB/s each (most 45.94), 123.53 known (most 126)
+road    100 players: tick 10.6 ms (p95 14.46, p99 23.4, most 31.07), 55.23 kB/s each (most 55.36), 164.44 known (most 167)
+fight     1 players: tick 2.06 ms (p95 3.04, p99 3.63, most 31.75), 6.29 kB/s each (most 6.29), 26.86 known (most 28)
+fight    25 players: tick 4.08 ms (p95 5.56, p99 6.74, most 8.4), 16.55 kB/s each (most 17.64), 47.11 known (most 54)
+fight    60 players: tick 6.82 ms (p95 9.22, p99 10.55, most 15.43), 24.37 kB/s each (most 27.17), 78.08 known (most 87)
+fight   100 players: tick 10.75 ms (p95 14.24, p99 16.73, most 25.75), 29.1 kB/s each (most 33.04), 112.99 known (most 128)
+spread    1 players: tick 1.88 ms (p95 3.07, p99 3.46, most 3.51), 13.21 kB/s each (most 13.21), 28.71 known (most 32)
+spread   25 players: tick 4.56 ms (p95 6.12, p99 7.26, most 8.28), 9.97 kB/s each (most 20.4), 24.29 known (most 50)
+spread   60 players: tick 7.93 ms (p95 9.87, p99 11.33, most 11.89), 12.1 kB/s each (most 25.69), 26.59 known (most 67)
+spread  100 players: tick 11.75 ms (p95 15.07, p99 16.72, most 20.29), 13.72 kB/s each (most 26.56), 29.36 known (most 73)
