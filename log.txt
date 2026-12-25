@@ -1,3 +1,23 @@
-mage: level 20 after 30 min, 13 deaths, 48 kills, 0 quests, 24065 coins; xp discovery 1415, kill 13979, quest 2100
-mage: level 20 after 30 min, 12 deaths, 42 kills, 0 quests, 23672 coins; xp discovery 2585, kill 12754, quest 2100
-mage: level 20 after 30 min, 3 deaths, 27 kills, 0 quests, 23645 coins; xp discovery 860, kill 7514, quest 4125
+to do 16
+ready 12869
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5483/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5483/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5483/src/render/env/continent/index.ts:142:126)
+    at Object.settle (http://127.0.0.1:5483/src/render/env/continent/index.ts:237:17)
+    at next (<anonymous>)
+    at runSteps (http://127.0.0.1:5483/src/steps.ts:44:20)
+    at async look (http://127.0.0.1:5483/src/preview/continent-mode.ts:108:3)
+    at async again (http://127.0.0.1:5483/src/preview/continent-mode.ts:158:17)
+    at async <anonymous>:388:23
+    at /tmp/w-logs/look/count.mjs:10:106 {
+  log: []
+}
+
+Node.js v22.23.5
+skerrowT       1.47 1.40 1.16 1.36 plants 300 
+palewasteT     1.39 1.28 1.12 1.22 plants 305 
