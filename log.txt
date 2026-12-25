@@ -1,91 +1,13 @@
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 30:15  19 at 68:25  20 at 101:41
- 60    29    9   17    0    1    12  Mossmouth, The Spill | quest Bungs
- 61    33   17    0    0    9     0  The Spill | 
- 62    46    8    1    0    3     0  The Spill | 
- 63    14   20   12   10    2     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch
- 64    45    0   11    1    0     0  The Spill, Mossmouth | 
- 65    34    7   16    0    1     5  Mossmouth, The Spill | done Lost in Transit; quest Somebody Said Yes
- 66    11   27    0   12    7     1  The Spill | 
- 67    24   19    0   16    1     3  The Spill | 
- 68    28   29    0    0    1     2  The Spill | level level 19
- 69    55    1    4    0    1    25  The Spill, Mossmouth | 
- 70    16    0   40    0    0     3  Mossmouth | done Somebody Said Yes; gear Worsted Hood of the West Wind (uncommon head 17); gear Worsted Hood of the West Wind (uncommon head 17); quest An O That D
- 71    30   18   11    0    0     9  Mossmouth, The Spill | quest The Company Regrets; foe Factor Prewett
- 72    43    6    3    5    1    13  The Spill, Mossmouth | gear Bronze Ring of the West Wind (uncommon finger 20); gear Cinderlord's Ring (epic finger 20); event Paid by the Barrel: It has rolled bac
- 73    39    0   16    0    0     9  Mossmouth | done The Company Regrets; gear Pilgrim's Hood (rare head 19); gear Pilgrim's Hood (rare head 19)
- 74    56    0    4    0    0    22  Rootholm | person Quennel Ashby-Low
- 75     7    0   49    0    0     0  Rootholm | done The Second Candle; skill Hush 4; skill Ember Brand 3; skill Meteor 4; done Within Talking Distance; done Eye Level
- 76     9    0   46    0    0     0  Rootholm | quest The Other One of Everybody's; quest Paid in Teeth; quest Ready to Go Home; quest Clay; person Oda of the Split Ash; done An O That Doesn't Close
- 77    30    6   22    0    0     2  Rootholm, The Heart's Ground | person Maris of the Leaner; done Leaning on the House; quest Through the House
- 78    31   20    0    8    1     2  The Heart's Ground, The Weeping Rows | 
- 79    28   16    0   10    6     0  The Weeping Rows | 
- 80    33   22    0    0    5     0  The Weeping Rows | 
- 81    21   21    0   10    7     0  The Weeping Rows | 
- 82    19   30    0    0    3     4  The Weeping Rows, Mossmouth | event died
- 83    60    0    0    0    0     0  The Weeping Rows, The Deep Fern | place The Deep Fern
- 84    60    0    0    0    0     0   | 
- 85    54    0    4    0    0    12  Rootholm | event About a Beech
- 86    56    4    0    0    0     0  The Leaffall | place The Leaffall; event About a Beech: He has crossed out the beech. (good); foe Spoons
- 87    22   30    0    0    1     0  The Leaffall, The Listening Stones | foe Stoker; foe Camp Sergeant; foe Sapper; event died; place The Listening Stones
- 88    34   24    0    0    2     0  The Listening Stones, The Leaffall | 
- 89     7   40    0    9    4     0  The Leaffall | person Elspet Yarrow
- 90    11   31    0   16    3     1  The Leaffall | 
- 91    10    0    0    6    0     3  The Leaffall | person Oswin Pound
- 92     0    0    0    0    0     0  The Leaffall | 
- 93    24    5    0    0    0     6  The Leaffall | event rootpit falls after 8:02
- 94    46    0   12    0    0     0  The Leaffall | person Ines of the Wet Alder; done I Saw Ground
- 95    60    0    0    0    0     0  The Leaffall | event While I Blink; event While I Blink: He is looking at all of them, one after the other, very quickly. (good)
- 96    30   19    0   10    1     0  Ivy Court | place Ivy Court
- 97    17   29    0   12    1     0  Ivy Court | 
- 98    23   10   13   13    1     0  Ivy Court | foe The Bailiff; person Matthias Serle; done One of Everything
- 99    37    5    7    0    9     0  Ivy Court | quest The Respondent Grew Over It
-100    26   21    0    0   10     0  Ivy Court | 
-101    20   16   20    0    2     5  Ivy Court | level level 20; done The Respondent Grew Over It; quest Stones Are Admissible
-102    48    8    0    0    1     1  Ivy Court | 
-103    45   14    0    0    1     0  Ivy Court | 
-104    56    0    0    0    3     0  Ivy Court, The Silk Water | 
-105    33   14    0    0   11     0  The Silk Water | 
-106    33    0   25    0    0     0  The Silk Water, The Last Sill | person Osk Threadgold; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window; done The Other One o
-107    26    0   30    0    0     0  The Last Sill, The Silk Water | quest The Good Intention; quest Where the Light Stops; quest In Time With Me
-108    45   14    0    0    1     2  The Silk Water, The Moth Lofts | 
-109    34   13    0    0   11     0  The Moth Lofts | 
-110    33   20    0    0    5     0  The Moth Lofts | 
-111    34   23    0    0    1     3  The Moth Lofts, The Dim Edge | foe Dusk Stalker; place The Dim Edge
-112    21   22    0   14    3     2  The Dim Edge | foe Thin Shade
-113    33   14    0    7    6     3  The Dim Edge | 
-114    31    8    0   13    6     1  The Dim Edge | 
-115    37    7   15    0    1     1  The Dim Edge, The Silk Water, The Last Sill | done A Fly, Having a Lovely Day
-116    16    0   37    0    0     0  The Last Sill, The Silk Water | quest Up Late for the Fireworks; quest Only What's Fallen; done Where the Light Stops; quest Big Cats, No Faces
-117    35   22    0    0    3     3  The Silk Water, The Dim Edge | 
-118    11   23    0   21    3     0  The Dim Edge | 
-119    21   18    0   19    1     8  The Dim Edge | 
-120    31   13    0   15    1     4  The Dim Edge | 
-121    36   10    0   11    1    12  The Dim Edge | 
-122    17    0   36    0    0     0  The Dim Edge, The Silk Water, The Last Sill | done Up Late for the Fireworks; quest More at the Window; quest Does Anybody Want Anything
-123    28   19    0   10    3     1  The Last Sill, The Silk Water, The Dim Edge | 
-124    37   14    4    0    2     6  The Dim Edge, The Silk Water, The Last Sill | 
-125    40   20    0    0    0     4  The Dim Edge | foe Edric
-126    37   12    0    9    1     0  The Dim Edge | 
-127    45    0   13    0    0     6  The Dim Edge, The Silk Water, The Last Sill | done Does Anybody Want Anything; gear Knifegrinder's Shawl (rare shoulders 21); gear Knifegrinder's Shawl (rare shoul
-128    46   13    0    0    1     2  The Silk Water, The Moth Lofts | 
-129    26   15    0   11    7     0  The Moth Lofts | 
-130    46    7    0    0    5     0  The Moth Lofts | 
-131    47    7    6    0    0     0  The Moth Lofts, The Silk Water, The Last Sill | 
-132    33    0   19    0    0     1  The Last Sill, Rootholm | skill Hoarfrost 1; skill Firebolt 5
-133    39   20    0    0    1     0   | person Clemence Ashcombe
-134    15   29    0   12    4     0   | 
-135    15   29    0   15    1     3   | 
-136    18   14    0    4    1     8   | 
-137     0    0    0    0    0     0   | 
-138     0    0    0    0    0     0   | 
-139     0    0    0    0    0     0   | 
-140    21   17    0    8    2     3   | event split_trunk falls after 8:09; person Ysa Rush; person Lambert Quill; person Tilda Lock
-141    60    0    0    0    0     4  Rootholm | 
-142    42    0   14    0    0     5  Rootholm | done Through the House
-143    60    0    0    0    0     1  Rootholm | 
-144    45   14    0    0    1     0   | foe Ganger; foe Drafted Ogre
-145    11   26    0   21    2     2   | 
-146    10   32    0   14    4     1   | 
-147    10   38    0    9    3     0   | foe Sour Mag
-148    12   34    0   11    3     0   | person Sander Farrow
-149    30   23    0    0    1     0  The Deep Fern | event died; person Hollis of the Long Lime
+  18.5 in
+  34.2 picture 1-surface-still 206,-1.3,62 people 4 foes 0
+  42.6 picture 2-surface-swim 207,-1.3,62 people 4 foes 0
+  48.7 picture 3-under-just 207,-1.3,62 people 4 foes 0
+  56.5 picture 4-under-swim 208,-1.3,62 people 3 foes 0
+  62.5 picture 5-down-look 208,-1.3,62 people 3 foes 0
+  72.3 picture 6-bed 208,-6.1,62 people 3 foes 0
+  78.7 picture 7-up-look 208,-6.1,62 people 3 foes 0
+  86.6 picture 8-rising 208,-6.0,62 people 3 foes 0
+  99.7 picture 9-dock 194,-1.3,62 people 5 foes 0
+ 111.1 picture 10-out 194,-1.3,62 people 5 foes 0
+ 111.2 | [server] Una left
+
