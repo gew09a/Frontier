@@ -1,0 +1,257 @@
+   6 the server is up
+  26 in the world
+  51 # 001-00.00-at-the-coach.jpg L10 100% at 292,15.8,146 dawnroad near 6 | 
+  51      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+  51      prompt: F Talk to Carter Bram
+  51      news: The Dawnhold Road Discovered. +20 experience
+  56 # 002-00.00-bram.jpg L10 100% at 292,15.8,146 dawnroad near 5 | 
+  56      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+  56      news: The Dawnhold Road Safe ground The last inn, and east out of the vale, to Dawnhold and the burning frontier.
+  56      window: Carter Bram The Dawnhold Coach Dawnhold and back, twice a week, if the road's still there. I don't take the horses past the third milestone after dark. 1 Take me down the Dawnhold Road Out of the vale, into Hollowdown 2 Drop me at the Drowned Abbey A shortcut for trying things out. Only on servers that take commands
+  62 # 003-00.00-after-the-click.jpg L10 100% at 292,15.8,146 dawnroad near 6 | 
+  62      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+  62      news: The Dawnhold Road Safe ground
+  62      window: Carter Bram The Dawnhold Coach Dawnhold and back, twice a week, if the road's still there. I don't take the horses past the third milestone after dark. 1 Take me down the Dawnhold Road Out of the vale, into Hollowdown 2 Drop me at the Drowned Abbey A shortcut for trying things out. Only on servers that take commands
+  72 # 004-00.00-arrival.jpg L10 100% at -3253,39.8,1449 hollowdown:milestone near 10 | 
+  72      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+  72      prompt: F Talk to Ilse Garrod
+  72      news: The Aldermark
+  76 # 005-00.00-level-10.jpg L10 100% at -3253,39.8,1449 hollowdown:milestone near 10 | 
+  76      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+  76      prompt: F Talk to Ilse Garrod
+  76      news: Third Milestone Safe ground Where the coach from Briarvale turns round. The fourth one was stolen.
+  79 # 006-00.00-area-hollowdown_milestone.jpg L10 100% at -3253,39.8,1449 hollowdown:milestone near 10 | 
+  79      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+  79      prompt: F Talk to Ilse Garrod
+  79      news: Third Milestone Safe ground
+  84 # 007-00.00-new-work.jpg L10 100% at -3253,39.8,1449 hollowdown:milestone near 10 | to Ilse Garrod
+  84      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+  84      prompt: F Talk to Ilse Garrod
+  84      news: Third Milestone Safe ground
+  90 # 008-00.01-talk.jpg L10 100% at -3252,39.8,1450 hollowdown:milestone near 10 | to Ilse Garrod
+  90      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+  90      news: Third Milestone Safe ground
+  90      window: Ilse Garrod Keeper of the Milestone Nineteen Kitchens "Two wagons, nailed. Singing." I thought that it was drink. Reward +440 experience 2 79 Choose one 1 2 3 4 3 On you Quickhand Cloak +1 Power, +1 Armor, −6 Health Hand it in and put it onEnter Hand it in BackEsc
+  94 # 009-00.02-talk.jpg L10 100% at -3252,39.8,1450 hollowdown:milestone near 10 | to Ilse Garrod
+  94      quests: The Fourth One Was Stolen See Ilse Garrod You are here
+  94      window: Ilse Garrod Keeper of the Milestone The Fourth One Was Stolen There used to be a fourth milestone. Somebody stole it, which tells you what kind of a country this is. Ask for Maud Tansley, in Wethercross. She'll want to know how many sheep you saw. Speak with Maud Tansley Wethercross, safe ground Reward +410 experience 80 AcceptEnter
+  99 # 010-00.03-new-work.jpg L10 100% at -3252,39.8,1450 hollowdown:milestone near 10 | to Maud Tansley
+  99      quests: The Fourth One Was Stolen Speak with Maud Tansley 740 m
+  99      prompt: F Talk to Ilse Garrod
+  99      news: The Fourth One A cart on the road || Nineteen Kitchens Complete. +440 experience, 2s 79c, 4 × Posy's Stew, 3 × Healing Draught
+ 117 # 011-00.15-fight-hollowdown_tollman.jpg L10 100% at -3178,40.5,1452  near 9 | fighting Tollman 284/539, my life 100%
+ 117      quests: The Fourth One Was Stolen Speak with Maud Tansley 660 m
+ 117      news: The Fourth One They have the fourth milestone. Stop the cart
+ 147 # 012-00.40-area-hollowdown_long_hedges.jpg L10 92% at -3166,41.4,1452 hollowdown:long_hedges near 10 | to Maud Tansley
+ 147      quests: The Fourth One Was Stolen Speak with Maud Tansley 650 m
+ 147      news: The Fourth One 0 of 10 Put your back into it: to the milestone
+ 183 # 013-01.10-on-the-way.jpg L10 100% at -2972,53.9,1458 hollowdown:long_hedges near 9 | to Maud Tansley
+ 183      quests: The Fourth One Was Stolen Speak with Maud Tansley 460 m
+ 183      news: The Long Hedges Levels 8 to 9
+ 208 # 014-01.28-fight-hollowdown_tollman.jpg L10 87% at -2896,54.5,1446 hollowdown:long_hedges near 5 | fighting Tollman 231/482, my life 87%
+ 208      quests: The Fourth One Was Stolen Speak with Maud Tansley 380 m
+ 208      news: The Long Hedges Levels 8 to 9
+ 245 # 015-01.58-on-the-way.jpg L10 76% at -2851,50.0,1445 hollowdown:long_hedges near 8 | resting
+ 245      quests: The Fourth One Was Stolen Speak with Maud Tansley 340 m
+ 245      news: The Long Hedges Levels 8 to 9
+ 263 # 016-02.10-fight-hollowdown_tollman.jpg L10 53% at -2816,45.2,1445 hollowdown:long_hedges near 5 | fighting Tollman 227/482, my life 53%
+ 263      quests: The Fourth One Was Stolen Speak with Maud Tansley 300 m
+ 263      news: The Long Hedges Levels 8 to 9 || Fustian Slippers of Hail −1 Power, −6 Health, +3 Critical || 17 Loaded Dice
+ 301 # 017-02.40-on-the-way.jpg L10 65% at -2748,41.5,1445 hollowdown:long_hedges near 7 | to Maud Tansley
+ 301      quests: The Fourth One Was Stolen Speak with Maud Tansley 240 m
+ 301      news: One Short 2 of 10 Get between them and him
+ 328 # 018-02.59-area-hollowdown_wethercross.jpg L10 100% at -2626,34.7,1472 hollowdown:wethercross near 5 | to Maud Tansley
+ 328      quests: The Fourth One Was Stolen Speak with Maud Tansley 110 m
+ 328      news: One Short They have their number again. One boot is still lying in the road.
+ 354 # 019-03.16-talk.jpg L10 100% at -2516,36.3,1486 hollowdown:wethercross near 18 | to Maud Tansley
+ 354      quests: The Fourth One Was Stolen Speak with Maud Tansley You are here
+ 354      news: Wethercross Safe ground
+ 354      window: Maud Tansley Bailiff of Hollowdown The Fourth One Was Stolen None. No, that's all right. The last three said "a few", and looked at the floor. You came past the hedges with your purse still on. I can use somebody like that. Reward +410 experience 80 I came as askedEnter BackEsc
+ 361 # 020-03.17-talk.jpg L10 100% at -2516,36.3,1486 hollowdown:wethercross near 21 | to Maud Tansley
+ 361      quests: The Fourth One Was Stolen Speak with Maud Tansley You are here
+ 361      news: Wethercross Safe ground
+ 361      window: Maud Tansley Bailiff of Hollowdown Four thousand head at Michaelmas. I've a chair and I've a pencil and I don't care to say the number now. 1 Write Down What Floats 2 Up to High Fold
+ 368 # 021-03.17-talk.jpg L10 100% at -2516,36.3,1486 hollowdown:wethercross near 23 | to Maud Tansley
+ 368      quests: Write Down What Floats See Maud Tansley You are here
+ 368      news: Wethercross Safe ground
+ 368      window: Maud Tansley Bailiff of Hollowdown Write Down What Floats Nether Staithe writes down for me what floats by. Barrels, planks, a drowned calf. Now the ferrywoman's crossed out "barrels" and not put anything instead. Go and ask Joan Keel what the word is. Speak with Joan Keel Nether Staithe, safe ground Reward +460 experience 95 AcceptEnter BackEsc
+ 374 # 022-03.17-talk.jpg L10 100% at -2516,36.3,1486 hollowdown:wethercross near 24 | to Maud Tansley
+ 374      quests: Write Down What Floats See Maud Tansley You are here
+ 374      news: Wethercross Safe ground
+ 374      window: Maud Tansley Bailiff of Hollowdown Up to High Fold Gaffer Noakes has counted sheep at High Fold for fifty years. This summer the number he sent me was a word. It means "some". Go up and see him. Take him this tobacco. Speak with Gaffer Noakes High Fold, safe ground Reward +410 experience 80 AcceptEnter BackEsc
+ 382 # 023-03.17-new-work.jpg L10 100% at -2516,36.3,1486 hollowdown:wethercross near 27 | to Reeve Alda Marrin
+ 382      quests: Write Down What Floats 580 m || Up to High Fold 780 m || What They Took for It See Dorrie Whitlock 8 m
+ 382      prompt: F Talk to Maud Tansley
+ 382      news: Wethercross Safe ground || Write Down What Floats Speak with Joan Keel
+ 404 # 024-03.30-on-the-way.jpg L10 100% at -2476,36.0,1418 hollowdown:wethercross near 5 | to Reeve Alda Marrin
+ 404      quests: Write Down What Floats 650 m || Up to High Fold 55 m || What They Took for It See Dorrie Whitlock 85 m
+ 404      news: Wethercross Safe ground
+ 416 [page error] RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
+    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
+    at fr
+ 442 # 025-03.59-area-hollowdown_gallows_rise.jpg L10 100% at -2349,26.9,1279 hollowdown:gallows_rise near 5 | to Reeve Alda Marrin
+ 442      quests: Write Down What Floats 810 m || Up to High Fold 240 m || What They Took for It See Dorrie Whitlock 270 m
+ 460 [page error] RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
+    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
+    at fr
+ 479 # 026-04.29-on-the-way.jpg L10 57% at -2239,31.0,1164 hollowdown:gallows_rise near 6 | fighting Downs Ghoul 130/513, my life 57%
+ 479      quests: Write Down What Floats 950 m || Up to High Fold 400 m || What They Took for It See Dorrie Whitlock 430 m
+ 479      news: Gallows Rise Levels 10 to 11
+ 488 [page error] RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
+    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
+    at fr
+ 501 # 027-04.43-fight-hollowdown_ghoul.jpg L10 83% at -2181,39.2,1109 hollowdown:gallows_rise near 5 | fighting Downs Ghoul 241/513, my life 83%
+ 501      quests: Write Down What Floats 1030 m || Up to High Fold 480 m || What They Took for It See Dorrie Whitlock 510 m
+ 501      news: Gallows Rise Levels 10 to 11
+ 517 # 028-04.51-area-dawnreach_burnt_farms.jpg L10 63% at -2155,39.2,1083 dawnreach:burnt_farms near 5 | to Reeve Alda Marrin
+ 517      quests: Write Down What Floats 1060 m || Up to High Fold 520 m || What They Took for It See Dorrie Whitlock 550 m
+ 526 [page error] RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
+    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
+    at fr
+ 554 # 029-05.21-on-the-way.jpg L10 60% at -2030,34.3,966 dawnreach:burnt_farms near 11 | fighting Forager 1360/1634, my life 60%
+ 554      quests: Write Down What Floats 1220 m || Up to High Fold 690 m || What They Took for It See Dorrie Whitlock 720 m
+ 554      news: The Burnt Farms Levels 18 to 19
+ 557      HELPED: nearly dead, healed: Forager 19, Forager Bowman 19
+ 565 # 030-05.24-died.jpg L10 0% at -2030,34.3,966 dawnreach:burnt_farms near 11 | dead
+ 565      quests: Write Down What Floats 1220 m || Up to High Fold 690 m || What They Took for It See Dorrie Whitlock 720 m
+ 565      news: The Burnt Farms Levels 18 to 19
+ 575 # 031-05.26-new-work.jpg L10 100% at -2086,44.6,714 dawnreach:burnt_farms near 9 | to Joan Keel
+ 575      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+ 575      prompt: F Talk to Elias Crome
+ 575      news: The Burnt Farms Levels 18 to 19 || You are in perfect health.
+ 575      ON TOP OF EACH OTHER: chat "God mode off. God mode on." x err "You are in perfect health."
+ 580 [page error] RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
+    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
+    at fr
+ 590 # 032-05.33-died.jpg L10 0% at -2090,44.4,720 dawnreach:burnt_farms near 10 | dead
+ 590      quests: Write Down What Floats Speak with Joan Keel 1420 m || Up to High Fold 850 m
+ 590      news: The Burnt Farms Levels 18 to 19
+ 603 # 033-05.37-died.jpg L10 0% at -2086,44.6,712 dawnreach:burnt_farms near 9 | dead
+ 603      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+ 603      news: The Burnt Farms Levels 18 to 19 || You are dead
+ 603      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "You are dead"
+ 622 # 034-05.48-died.jpg L10 0% at -2085,44.5,712 dawnreach:burnt_farms near 9 | dead
+ 622      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+ 622      news: The Burnt Farms Levels 18 to 19
+ 637      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+ 645 # 035-06.03-died.jpg L10 0% at -2090,44.4,719 dawnreach:burnt_farms near 9 | dead
+ 645      quests: Write Down What Floats Speak with Joan Keel 1420 m || Up to High Fold 860 m
+ 645      news: The Burnt Farms Levels 18 to 19
+ 662 # 036-06.11-died.jpg L10 0% at -2085,44.5,712 dawnreach:burnt_farms near 9 | dead
+ 662      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+ 662      news: The Burnt Farms Levels 18 to 19
+ 686 # 037-06.26-died.jpg L10 0% at -2090,44.4,719 dawnreach:burnt_farms near 10 | dead
+ 686      quests: Write Down What Floats Speak with Joan Keel 1420 m || Up to High Fold 850 m
+ 686      news: The Burnt Farms Levels 18 to 19
+ 707      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+ 714 # 038-06.46-fight-dawnreach_forager.jpg L10 72% at -2085,44.5,712 dawnreach:burnt_farms near 9 | fighting Forager 865/1519, my life 72%
+ 714      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+ 714      prompt: F Talk to Elias Crome
+ 714      news: The Burnt Farms Levels 18 to 19
+ 724 # 039-06.48-died.jpg L10 0% at -2085,44.5,712 dawnreach:burnt_farms near 9 | dead
+ 724      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+ 724      news: The Burnt Farms Levels 18 to 19 || Something is in the way
+ 724      ON TOP OF EACH OTHER: chat "God mode off. God mode on." x err "Something is in the way"
+ 741 # 040-06.56-died.jpg L10 0% at -2097,43.6,727 dawnreach:burnt_farms near 9 | dead
+ 741      quests: Write Down What Floats Speak with Joan Keel 1410 m || Up to High Fold 840 m
+ 741      news: The Burnt Farms Levels 18 to 19
+ 757 # 041-07.04-died.jpg L10 0% at -2085,44.5,712 dawnreach:burnt_farms near 9 | dead
+ 757      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+ 757      news: The Burnt Farms Levels 18 to 19 || You are dead
+ 757      ON TOP OF EACH OTHER: chat "God mode off. God mode on." x err "You are dead"
+ 780      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+ 789 # 042-07.27-died.jpg L10 0% at -2090,44.4,719 dawnreach:burnt_farms near 10 | dead
+ 789      quests: Write Down What Floats Speak with Joan Keel 1420 m || Up to High Fold 850 m
+ 789      news: The Burnt Farms Levels 18 to 19
+ 807 # 043-07.36-died.jpg L10 0% at -2087,44.6,713 dawnreach:burnt_farms near 8 | dead
+ 807      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+ 807      news: The Burnt Farms Levels 18 to 19
+ 823      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+ 834 # 044-07.54-died.jpg L10 0% at -2090,44.4,719 dawnreach:burnt_farms near 12 | dead
+ 834      quests: Write Down What Floats Speak with Joan Keel 1420 m || Up to High Fold 850 m
+ 834      news: The Burnt Farms Levels 18 to 19
+ 853 # 045-08.05-died.jpg L10 0% at -2085,44.5,712 dawnreach:burnt_farms near 10 | dead
+ 853      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+ 853      news: The Burnt Farms Levels 18 to 19
+ 865      HELPED: nearly dead, healed: Forager 18
+ 878 # 046-08.22-died.jpg L10 0% at -2088,44.6,713 dawnreach:burnt_farms near 8 | dead
+ 878      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+ 878      news: The Burnt Farms Levels 18 to 19
+ 895 # 047-08.31-died.jpg L10 0% at -2097,43.5,727 dawnreach:burnt_farms near 8 | dead
+ 895      quests: Write Down What Floats Speak with Joan Keel 1410 m || Up to High Fold 840 m
+ 895      news: The Burnt Farms Levels 18 to 19
+ 924 # 048-08.51-died.jpg L10 0% at -2087,44.6,712 dawnreach:burnt_farms near 10 | dead
+ 924      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+ 924      news: The Burnt Farms Levels 18 to 19
+ 935      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+ 944 # 049-09.02-died.jpg L10 0% at -2098,43.4,727 dawnreach:burnt_farms near 8 | dead
+ 944      quests: Write Down What Floats Speak with Joan Keel 1410 m || Up to High Fold 840 m
+ 944      news: The Burnt Farms Levels 18 to 19
+ 965      HELPED: nearly dead, healed: 
+ 979 # 050-09.29-died.jpg L10 0% at -2086,44.5,712 dawnreach:burnt_farms near 10 | dead
+ 979      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+ 979      news: The Burnt Farms Levels 18 to 19
+ 993 # 051-09.34-died.jpg L10 0% at -2085,44.5,712 dawnreach:burnt_farms near 10 | dead
+ 993      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+ 993      news: The Burnt Farms Levels 18 to 19
+1004      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+1016 # 052-09.49-died.jpg L10 0% at -2085,44.5,712 dawnreach:burnt_farms near 9 | dead
+1016      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+1016      news: The Burnt Farms Levels 18 to 19
+1038 # 053-10.02-died.jpg L10 0% at -2091,44.5,716 dawnreach:burnt_farms near 9 | dead
+1038      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+1038      news: The Burnt Farms Levels 18 to 19
+1054 # 054-10.10-died.jpg L10 0% at -2085,44.5,712 dawnreach:burnt_farms near 9 | dead
+1054      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+1054      news: The Burnt Farms Levels 18 to 19
+1082 # 055-10.29-died.jpg L10 0% at -2089,44.4,719 dawnreach:burnt_farms near 9 | dead
+1082      quests: Write Down What Floats Speak with Joan Keel 1420 m || Up to High Fold 860 m
+1082      news: The Burnt Farms Levels 18 to 19 || You are dead
+1082      ON TOP OF EACH OTHER: chat "God mode off. Restored. Go" x err "You are dead"
+1100 # 056-10.38-died.jpg L10 0% at -2085,44.5,712 dawnreach:burnt_farms near 8 | dead
+1100      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+1100      news: The Burnt Farms Levels 18 to 19
+1132 # 057-11.01-died.jpg L10 0% at -2085,44.5,712 dawnreach:burnt_farms near 8 | dead
+1132      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+1132      news: The Burnt Farms Levels 18 to 19
+1145 # 058-11.06-died.jpg L10 0% at -2085,44.5,712 dawnreach:burnt_farms near 10 | dead
+1145      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+1145      news: The Burnt Farms Levels 18 to 19 || Not enough Mana
+1145      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Not enough Mana"
+1170      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+1179 # 059-11.31-fight-dawnreach_forager.jpg L10 50% at -2085,44.5,712 dawnreach:burnt_farms near 10 | fighting Forager 891/1519, my life 50%
+1179      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+1179      news: The Burnt Farms Levels 18 to 19
+1189 # 060-11.32-died.jpg L10 0% at -2086,44.5,712 dawnreach:burnt_farms near 10 | dead
+1189      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+1189      news: The Burnt Farms Levels 18 to 19
+1208 # 061-11.42-died.jpg L10 0% at -2087,44.6,712 dawnreach:burnt_farms near 9 | dead
+1208      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+1208      news: The Burnt Farms Levels 18 to 19
+1222 # 062-11.48-died.jpg L10 25% at -2085,44.5,712 dawnreach:burnt_farms near 9 | dead
+1222      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+1222      news: The Burnt Farms Levels 18 to 19
+1260 # 063-12.18-on-the-way.jpg L10 71% at -2085,44.5,712 dawnreach:burnt_farms near 9 | resting
+1260      quests: Write Down What Floats Speak with Joan Keel 1430 m || Up to High Fold 860 m
+1260      prompt: F Talk to Elias Crome
+1260      news: The Burnt Farms Levels 18 to 19
+1269      HELPED: nearly dead, healed: Forager 18, Forager Bowman 18
+1278 # 064-12.27-died.jpg L10 0% at -2089,44.4,719 dawnreach:burnt_farms near 10 | dead
+1278      quests: Write Down What Floats Speak with Joan Keel 1420 m || Up to High Fold 860 m
+1278      news: The Burnt Farms Levels 18 to 19
+1290 the end {"played":756499.9999999718,"deaths":31,"level":10,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:spinners","tale:birds","tale:north","tale:sashes","tale:signal","tale:barrows","tale:bones","tale:words","tale:crown","tale:king","tale:book","tale:road","tale:deserter","tale:eggs","tale:levy","tale:orders","tale:stolen","tale:receipts","tale:rusk","tale:grole","tale:code","tale:crossed_out","tale:roll","tale:moonpetal","tale:silkmother","tale:tallowick","tale:wicks","tale:short","tale:mudwallow","tale:well","tale:boglings","tale:greymaw","tale:pelts","tale:hens","tale:sacks","tale:wax","tale:nineteen","tale:hollowdown:arrivals"],"log":["tale:hollowdown:downriver ready 0","tale:hollowdown:to_the_fold ready 0"]}
