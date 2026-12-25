@@ -4,6 +4,7 @@ import {
   BUILDINGS, foundingSites, forgetLayouts, forgetPlans, halfOf, layoutOf, layoutWithin, newSettlement, planOf, setStage, townBuilt,
   type BuildingId, type Placed, type SettlementState, type Stage, type TownLayout,
 } from '@frontier/shared/settlements';
+import { withinRim } from '@frontier/shared/town';
 import { installRealLand } from '../src/world/land.ts';
 import { surveyRealm } from '../src/world/realm/settle.ts';
 import { keepsNear } from '../src/world/settlements/regions.ts';
@@ -123,6 +124,27 @@ describe('settlements on the real land', () => {
       }
     }
     expect(wrong.slice(0, 30), `${wrong.length} mistakes`).toEqual([]);
+  }, 600_000);
+
+  it('shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too', () => {
+    const wrong: string[] = [], seen: Record<string, number[]> = {}; let gates = 0, without = 0;
+    for (const site of foundingSites()) for (const stage of [4, 5, 6, 7] as const) {
+      const l = layoutOf(placeAt(site, stage)), m = l.town!.market!, n = (k: string): number => l.structures.filter((s) => s.kind === k).length, say = (what: string): void => { wrong.push(`${site.id} ${stage}: ${what}`); };
+      if (n('town_hall') !== (stage >= 5 ? 1 : 0)) say(`${n('town_hall')} town halls`);
+      // At the edge of a cliff nobody builds a church, there the tower is finished sooner.
+      if (stage < 6 ? n('minster') + n('great_tower') > 0 : n('minster') + n('great_tower') < 1) say(`${n('minster')} minsters, ${n('great_tower')} towers`);
+      if (stage === 7) { if (n('great_tower') !== 1) say('no great tower'); if (n('merchant_house') < 4) say(`${n('merchant_house')} rich houses`); if (n('great_gate')) gates++; if (!n('minster')) without++; } else if (n('great_gate') + n('merchant_house')) say('too grand for its stage');
+      if (stage < 5) continue;
+      // From where one can stand, over the roofs between: is a quarter of it to be seen?
+      const tall = l.structures.filter((s) => { const f = FOOTPRINTS[s.kind]; return f.k !== 'none' && f.h > 3; }).map((s) => { const f = FOOTPRINTS[s.kind] as { h: number }, h = halfOf(s.kind); return { s, hx: h.hx * s.s, hz: h.hz * s.s, top: contHeight(s.x, s.z) + f.h * s.s, c: Math.cos(s.yaw), n: Math.sin(s.yaw) }; });
+      const free: { x: number; z: number }[] = []; for (let x = -42; x <= 42; x += 6) for (let z = -42; z <= 42; z += 6) { const p = { x: m.x + x, z: m.z + z }; if (withinRim(m.rim, p.x, p.z) && !tall.some((b) => Math.hypot(p.x - b.s.x, p.z - b.s.z) < Math.max(b.hx, b.hz) + 0.5)) free.push(p); }
+      const sees = (p: { x: number; z: number }, to: Placed): boolean => { const y0 = contHeight(p.x, p.z) + 1.9, y1 = contHeight(to.x, to.z) + (FOOTPRINTS[to.kind] as { h: number }).h * 0.8, d = Math.hypot(to.x - p.x, to.z - p.z); for (let q = 1.5; q < d - 1; q++) { const x = p.x + ((to.x - p.x) * q) / d, z = p.z + ((to.z - p.z) * q) / d, y = y0 + ((y1 - y0) * q) / d; if (contHeight(x, z) > y || tall.some((b) => b.s !== to && y < b.top && Math.abs((x - b.s.x) * b.c - (z - b.s.z) * b.n) < b.hx && Math.abs((x - b.s.x) * b.n + (z - b.s.z) * b.c) < b.hz)) return false; } return true; };
+      for (const k of ['town_hall', 'minster', 'great_tower'] as const) { const to = l.structures.find((s) => s.kind === k); if (to && free.length) (seen[`${k} ${stage}`] ??= []).push(free.filter((p) => sees(p, to)).length / free.length); }
+    }
+    const mean = (k: string): number => seen[k]!.reduce((a, b) => a + b, 0) / seen[k]!.length;
+    expect(wrong.slice(0, 30), `${wrong.length} mistakes`).toEqual([]);
+    expect(without).toBeLessThan(3); expect(gates).toBeGreaterThan(35);
+    expect(mean('town_hall 5')).toBeGreaterThan(0.85); expect(mean('minster 6')).toBeGreaterThan(0.5); expect(mean('minster 7')).toBeGreaterThan(0.4); expect(mean('great_tower 7')).toBeGreaterThan(0.25);
   }, 600_000);
 
   it('is worked out in pieces that no tick feels', () => {
