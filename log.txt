@@ -1,30 +1,18 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+  time is up after 19 of 129 m
 
-Running 6 tests using 1 worker
+steppe (19 m), low: 471k triangles, 148 calls at its end; 496 s
+  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
+  grass                7188               63             216     16 m       0.32 %                   7 %   too much
+  things               5620               32             342      4 m       0.62 %                   6 %
+  time is up after 15 of 129 m
 
-(node:2999) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.2m)
-  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (26.5s)
-  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (29.7s)
-  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (48.7s)
-  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (3.2s)
-  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.1m)
+steppe (15 m), auto: 763k triangles, 199 calls at its end; 510 s
+  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
+  grass               43763              100             934     10 m       1.39 %                   7 %   too much
+  things               1750               13             111     15 m       0.22 %                   5 %
+  time is up after 12 of 129 m
 
-  6 passed (4.8m)
+steppe (12 m), high: 972k triangles, 222 calls at its end; 493 s
+  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
+  grass               66215              100             959      4 m       1.62 %                   6 %   too much
+  things              18118              100             262      8 m       0.55 %                   5 %   too much
