@@ -1,81 +1,99 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/finds.test.ts (93 tests) 131133ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 541ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2030ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1463ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 457ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 640ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1014ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1043ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 763ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 570ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2092ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1349ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2059ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1456ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2366ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 867ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1895ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 3886ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1486ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 782ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1892ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 680ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 795ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 564ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 618ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 388ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1512ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 624ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1450ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 391ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 576ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1285ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 506ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 991ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 2781ms
-     ✓ finds and settles everything there is in hollowdown 8457ms
-     ✓ finds and settles everything there is in sallowfen 3541ms
-     ✓ finds and settles everything there is in elderwood 5181ms
-     ✓ finds and settles everything there is in skerrow 3709ms
-     ✓ finds and settles everything there is in dawnreach 6747ms
-     ✓ finds and settles everything there is in highmarch 6170ms
-     ✓ finds and settles everything there is in amberveldt 7351ms
-     ✓ finds and settles everything there is in jadewater 10985ms
-     ✓ finds and settles everything there is in sunscar 5492ms
-     ✓ finds and settles everything there is in frostmere 4541ms
-     ✓ finds and settles everything there is in gloamwood 4443ms
-     ✓ finds and settles everything there is in palewaste 3644ms
-     ✓ finds and settles everything there is in cinderlands 5117ms
-     ✓ finds and settles everything there is in stormcrown 3303ms
-     ✓ finds and settles everything there is in wyrmspine 2434ms
-     ✓ finds and settles everything there is in riven 3842ms
-     ✓ is told by whoever knew the name on a stone, once 823ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1064ms
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
 
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  16:31:17
-   Duration  135.87s (tests 97%, transform 3%, import 1%)
+ ✓ packages/server/test/dm.test.ts (24 tests) 1235ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 475ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 592ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 483ms
+ ✓ packages/server/test/open.test.ts (52 tests) 27861ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 944ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 359ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 374ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 385ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 318ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 316ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 308ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 334ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 304ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 349ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 374ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 368ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 346ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 887ms
+     ✓ put nobody into a wall, a rock or a house 2154ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2025ms
+     ✓ leave the places of a much weaker neighbour in peace 13319ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 4212ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 4140ms
+ ✓ packages/shared/test/realm.test.ts (11 tests) 494ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 464ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 10ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 7ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 4053ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 3400ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 428ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 598ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 586ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 9546ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 5046ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1106ms
+     ✓ one gets through on the road 2383ms
+     ✓ a browser, which knows less, lays out the same 416ms
+ ✓ packages/server/test/wonders.test.ts (7 tests) 2116ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 453ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 421ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 317ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 892ms
+ ✓ packages/client/test/host.test.ts (4 tests) 609ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 582ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 11ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 265ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 7ms
+ ✓ packages/client/test/party.test.ts (4 tests) 17ms
+
+ Test Files  16 passed (16)
+      Tests  173 passed (173)
+   Start at  16:32:55
+   Duration  66.14s (tests 80%, import 12%, transform 9%)
 
