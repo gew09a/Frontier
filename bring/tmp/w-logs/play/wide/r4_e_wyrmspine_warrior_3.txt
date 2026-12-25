@@ -1,0 +1,162 @@
+0:00  L45  level   level 45
+0:00  L45  place   Drakewatch
+0:00  L45  place   Ribgate
+0:00  L45  person  Gerda Latchet
+0:01  L45          -> a golden mark: Gerda Latchet (3 m)
+0:21  L45  quest   Whose Are You
+        offered at level 45, meant for 45
+0:23  L45          -> a golden mark: Solly Crewe (119 m)
+0:23  no way to 1686, -2865
+0:26  L45          -> a golden mark: Third Door (122 m)
+0:26  no way to 1690, -2869
+0:30  L45          -> a golden mark: The Knuckle (138 m)
+0:36  L45  person  The Reader
+0:41  L45  person  Solly Crewe
+0:42  L45  person  Third Door
+0:43  L45  person  Ada Fife
+0:43  L45  person  The Knuckle
+0:52  L45  quest   WANTED! SKINS! OLD ONES!
+        offered at level 45, meant for 46
+1:00  L45  quest   WANTED! QUILLS!
+        offered at level 45, meant for 47
+1:02  L45          -> a golden mark: Cosima Penniman (17 m)
+1:02  L45  person  Cosima Penniman
+1:34  L45  quest   A Cheerful Prospect
+        offered at level 45, meant for 47
+1:36  L45          -> a golden mark: Jud Lamm (36 m)
+1:39  L45  person  Jud Lamm
+1:40  L45  person  Hanne Brock
+2:06  L45  quest   A Large Family
+        offered at level 45, meant for 47
+2:08  L45          -> a golden mark: Third Door (200 m)
+2:43  L45  quest   One's Hand Might Slip
+        offered at level 45, meant for 47
+2:44  L45          -> a golden mark: Solly Crewe (86 m)
+3:18  L45  quest   Kindly Settle Up
+        offered at level 45, meant for 46
+3:21  L45          -> to Marjory Kell with Whose Are You (480 m)
+3:40  L45  foe     Terrace Ram
+3:46  L45  foe     Bone Beetle
+3:52  L45  place   The Last of Her
+3:56  L45  foe     Twice-Fired
+3:56  L45  foe     Ash Hound
+4:01  L45  foe     Toll Captain
+4:03  L45  foe     Host Crossbow
+4:05  L45  person  Sunniva Joiner
+4:10  L45  foe     Marrow Man
+4:38  L45  foe     Marrow Worm
+4:43  L45  foe     Provident Nurse
+4:44  L45  foe     Provident Man
+5:18  L45  place   The Open Hand
+5:21  stuck at 1264, -2494
+5:38  L45  person  Harbottle Shin
+5:41  L45  person  Winnie Stock
+5:42  L45  person  Nothing Yet
+5:44  L45  person  The Carving Board
+5:44  L45  person  Marjory Kell
+5:45  L45  person  Peg Oster
+6:07  L45  done    Whose Are You
+6:31  L45  quest   What There Is Left
+        offered at level 45, meant for 45
+6:33  L45          -> a golden mark: Peg Oster (7 m)
+7:00  L45  quest   Never Been Out
+        offered at level 45, meant for 46
+7:01  L45          -> a golden mark: Mungo Fatt (18 m)
+7:02  L45  person  Mungo Fatt
+7:29  L45  quest   Soap, Lamps, and a Bishop
+        offered at level 45, meant for 45
+7:32  L45          -> a golden mark: Bryn Ludlow (29 m)
+7:36  L45  person  Bryn Ludlow
+8:04  L45  quest   It Isn't Strength
+        offered at level 45, meant for 47
+8:06  L45          -> a golden mark: Wilmer Cope (44 m)
+8:10  L45  person  Clem Oster
+8:10  L45  person  Wilmer Cope
+8:40  L45  quest   Where the Hills Stop Breathing
+        offered at level 45, meant for 47
+8:42  L45          -> a golden mark: Winnie Stock (161 m)
+9:21  L45  quest   The Everlasting Pot
+        offered at level 45, meant for 45
+9:24  L45          -> What There Is Left: Seams measured (89 m)
+9:44  L45  foe     Marrow Slinger
+11:19  stuck at 1410, -2642
+12:07  L45  foe     Quill Cat
+12:28  L45          -> What There Is Left: Marrow men seen off (0 m)
+12:52  something in the way at 1480.8, -2620.8 towards 1473.4, -2617.2
+12:53  something in the way at 1481.0, -2620.4 towards 1473.4, -2617.2
+12:54  something in the way at 1481.1, -2620.0 towards 1473.4, -2617.2
+13:18  L45          -> The Everlasting Pot: Good long bones (45 m)
+15:32  L45  foe     Corporal Marrow
+15:35  something in the way at 1379.9, -2497.7 towards 1377.1, -2496.8
+15:36  something in the way at 1379.5, -2497.7 towards 1373.5, -2496.2
+15:45  something in the way at 1379.0, -2520.3 towards 1374.8, -2512.3
+16:20  something in the way at 1379.0, -2539.0 towards 1378.0, -2539.5
+16:32  something in the way at 1386.1, -2552.3 towards 1390.8, -2558.7
+16:36  something in the way at 1387.0, -2569.1 towards 1386.0, -2568.3
+19:22  L45          -> to Winnie Stock with The Everlasting Pot (256 m)
+20:47  stuck at 1264, -2494
+21:27  L45  done    The Everlasting Pot
+21:52  L45  quest   Something Worth Stealing
+        offered at level 45, meant for 46
+21:55  L45          -> to Marjory Kell with What There Is Left (18 m)
+22:16  L45  done    What There Is Left
+22:42  L45  quest   Helps Himself
+        offered at level 45, meant for 46
+23:04  L45  quest   Boots Off
+        offered at level 45, meant for 47
+23:31  L45  quest   A Paper on the Door
+        offered at level 45, meant for 46
+23:32  L45          -> a golden mark: The Carving Board (8 m)
+23:43  L45  quest   One for the Pot
+        offered at level 45, meant for 45
+23:51  L45  quest   Padlocks Don't Work
+        offered at level 45, meant for 46
+23:53  L45          -> Something Worth Stealing: Ask Peg Oster (22 m)
+24:08  L45          -> a golden mark: Father Osgood Rume (28 m)
+24:10  L45  person  Father Osgood Rume
+24:36  L45  quest   There Is Room
+        offered at level 45, meant for 47
+24:38  L45          -> Something Worth Stealing: Ask Mungo what he has got (25 m)
+24:53  L45          -> Something Worth Stealing: Ask Harbottle Shin (77 m)
+25:13  L45          -> to Winnie Stock with Something Worth Stealing (16 m)
+25:32  L45  done    Something Worth Stealing
+25:35  L45          -> Padlocks Don't Work: Marrow men shown the road (101 m)
+26:08  L45  foe     Mother Knuckle
+29:02  L45          -> One for the Pot: Good long bones (50 m)
+track 1627,-2862 1627,-2862 1627,-2862 1627,-2862 1627,-2862 1630,-2862 1620,-2858 1631,-2865 1664,-2865 1695,-2855 1695,-2855 1695,-2855 1695,-2855 1710,-2850 1710,-2850 1710,-2850 1710,-2850 1710,-2850 1710,-2850 1710,-2850 1731,-2839 1741,-2836 1741,-2836 1741,-2836 1741,-2836 1741,-2836 1731,-2840 1702,-2853 1692,-2867 1692,-2867 1692,-2867 1692,-2867 1692,-2867 1693,-2867 1686,-2863 1686,-2863 1686,-2863 1686,-2863 1686,-2863 1686,-2863 1686,-2863 1663,-2864 1647,-2865 1637,-2866 1605,-2860 1575,-2848 1542,-2844 1512,-2831 1485,-2813 1458,-2794 1433,-2772 1409,-2750 1392,-2722 1372,-2696 1346,-2677 1315,-2666 1285,-2652 1259,-2632 1252,-2604 1276,-2582 1279,-2565 1273,-2533 1267,-2523 1266,-2510 1264,-2493 1272,-2476 1260,-2493 1239,-2518 1209,-2507 1181,-2490 1171,-2487 1171,-2487 1171,-2487 1171,-2487 1171,-2487 1171,-2487 1171,-2487 1171,-2487 1171,-2487 1166,-2485 1166,-2485 1166,-2485 1166,-2485 1166,-2485 1166,-2485 1151,-2479 1151,-2479 1151,-2479 1151,-2479 1151,-2479 1151,-2479 1159,-2468 1146,-2452 1146,-2452 1146,-2452 1146,-2452 1146,-2452 1146,-2452 1127,-2438 1111,-2429 1111,-2429 1111,-2429 1111,-2429 1111,-2429 1111,-2429 1128,-2439 1154,-2460 1179,-2482 1189,-2492 1189,-2492 1189,-2492 1189,-2492 1189,-2492 1190,-2492 1216,-2512 1247,-2517 1272,-2533 1295,-2556 1304,-2564 1307,-2553 1316,-2547 1335,-2574 1337,-2579 1337,-2579 1352,-2604 1371,-2630 1388,-2658 1416,-2670 1434,-2649 1428,-2644 1430,-2630 1423,-2631 1430,-2629 1415,-2640 1416,-2637 1410,-2642 1411,-2640 1416,-2631 1405,-2638 1405,-2628 1405,-2628 1403,-2622 1400,-2622 1421,-2621 1442,-2630 1474,-2631 1493,-2618 1493,-2618 1496,-2616 1497,-2617 1499,-2629 1503,-2635 1503,-2635 1512,-2627 1483,-2623 1481,-2620 1469,-2611 1459,-2595 1459,-2595 1459,-2595 1461,-2586 1477,-2558 1477,-2556 1477,-2556 1476,-2554 1461,-2535 1461,-2535 1459,-2535 1450,-2520 1423,-2528 1412,-2519 1399,-2516 1402,-2536 1400,-2517 1411,-2497 1411,-2497 1416,-2491 1420,-2463 1416,-2458 1420,-2460 1423,-2458 1409,-2466 1409,-2473 1409,-2473 1411,-2474 1411,-2474 1403,-2485 1381,-2497 1374,-2493 1380,-2522 1376,-2503 1384,-2532 1376,-2522 1377,-2528 1378,-2524 1383,-2545 1379,-2539 1385,-2551 1389,-2558 1389,-2568 1387,-2558 1387,-2558 1387,-2551 1384,-2533 1384,-2533 1384,-2533 1408,-2533 1441,-2535 1457,-2536 1481,-2551 1485,-2562 1492,-2579 1510,-2603 1508,-2627 1502,-2633 1502,-2633 1501,-2649 1489,-2679 1481,-2687 1481,-2687 1482,-2686 1482,-2686 1468,-2701 1444,-2724 1425,-2738 1424,-2740 1427,-2740 1420,-2738 1420,-2735 1420,-2735 1420,-2735 1420,-2735 1428,-2739 1412,-2739 1390,-2714 1366,-2691 1338,-2675 1308,-2661 1279,-2648 1254,-2628 1257,-2599 1281,-2579 1279,-2555 1268,-2537 1279,-2531 1312,-2532 1310,-2530 1311,-2525 1282,-2509 1270,-2488 1269,-2481 1266,-2487 1245,-2512 1216,-2512 1191,-2495 1191,-2495 1191,-2495 1191,-2495 1191,-2495 1191,-2495 1191,-2495 1191,-2495 1191,-2495 1191,-2495 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1176,-2483 1176,-2483 1176,-2483 1176,-2483 1168,-2486 1166,-2485 1166,-2485 1154,-2482 1140,-2488 1140,-2488 1140,-2488 1140,-2488 1140,-2488 1146,-2483 1148,-2480 1148,-2480 1161,-2480 1187,-2488 1208,-2504 1208,-2504 1197,-2498 1191,-2495 1191,-2495 1191,-2495 1191,-2495 1215,-2514 1244,-2513 1269,-2491 1290,-2468 1304,-2451 1310,-2449 1325,-2471 1330,-2488 1348,-2508 1352,-2516 1354,-2516 1370,-2527 1384,-2535 1387,-2535 1387,-2535 1397,-2555 1397,-2562 1398,-2563 1398,-2563 1398,-2563 1398,-2563 1398,-2563 1407,-2581 1410,-2580 1410,-2580 1414,-2585 1414,-2585 1414,-2585 1414,-2585 1414,-2585 1415,-2600 1415,-2605 1415,-2605 1407,-2616 1407,-2617 1407,-2617 1407,-2617 1407,-2617 1428,-2634 1434,-2647 1435,-2665 1453,-2665 1479,-2683 1483,-2688 1483,-2688 1483,-2687 1483,-2687 1469,-2701 1446,-2724 1427,-2736 1427,-2733 1427,-2733
+
+warrior: level 45 after 30 min, 0 deaths, 32 kills, 4 quests, 62530 coins; xp discovery 4240, quest 19320, kill 18104
+levels: 45 at 0:00  45 at 0:00
+more than 3 min without news: 12:07-15:32 after Quill Cat; 15:32-21:27 after Corporal Marrow; 26:08-30:00 after Mother Knuckle
+time: walk 42%, fight 17%, read 30%, rest 4%, work 3%, idle 3%, dead 0%; words 27% of it all, the rest of the reading is buttons and lessons (offers 22.2%, rewards 3.5%, buttons 2.9%, scenes 1.3%, shops 0.5%); walking with nobody and nothing near 107 s
+min  walk fight read rest work  alone  where | new
+  0    18    0   35    0    0     0  Ribgate | level level 45; place Drakewatch; place Ribgate; person Gerda Latchet; quest Whose Are You; person The Reader; person Solly Crewe; person Third Door; person Ada Fife; person The Knuckle; quest WANTED! SKINS! OLD ONES!
+  1     8    0   49    0    0     0  Ribgate | quest WANTED! QUILLS!; person Cosima Penniman; quest A Cheerful Prospect; person Jud Lamm; person Hanne Brock
+  2    14    0   43    0    0     0  Ribgate | quest A Large Family; quest One's Hand Might Slip
+  3    39    0   20    0    0     0  Ribgate, The Last of Her | quest Kindly Settle Up; foe Terrace Ram; foe Bone Beetle; place The Last of Her; foe Twice-Fired; foe Ash Hound
+  4    60    0    0    0    0     0  The Last of Her | foe Toll Captain; foe Host Crossbow; person Sunniva Joiner; foe Marrow Man; foe Marrow Worm; foe Provident Nurse; foe Provident Man
+  5    47    0   13    0    0    31  The Last of Her, Drakewatch, The Open Hand | place The Open Hand; person Harbottle Shin; person Winnie Stock; person Nothing Yet; person The Carving Board; person Marjory Kell; person Peg Oster
+  6     1    0   57    0    0     0  Drakewatch | done Whose Are You; quest What There Is Left
+  7     8    0   49    0    0     0  Drakewatch | quest Never Been Out; person Mungo Fatt; quest Soap, Lamps, and a Bishop; person Bryn Ludlow
+  8    22    0   35    0    0     0  Drakewatch | quest It Isn't Strength; person Clem Oster; person Wilmer Cope; quest Where the Hills Stop Breathing
+  9    29    0   23    0    6     8  Drakewatch, The Last of Her | quest The Everlasting Pot; foe Marrow Slinger
+ 10    44   15    0    0    1     4  The Last of Her | 
+ 11    39   13    0    0    7     0  The Last of Her | 
+ 12    26   25    0    0    7     0  The Last of Her | foe Quill Cat
+ 13    15   37    0    0    6     1  The Last of Her, The Open Hand | 
+ 14    39   20    0    0    1     0  The Open Hand, The Last of Her | 
+ 15    35   14    0   10    1     0  The Open Hand, The Last of Her | foe Corporal Marrow
+ 16    38   13    0    9    1     0  The Open Hand, The Last of Her | 
+ 17    37   14    0    0    8     0  The Last of Her, The Open Hand | 
+ 18    18   32    0    0    8     2  The Last of Her | 
+ 19    39    1    0   15    3     0  The Last of Her | 
+ 20    60    0    0    0    0    29  The Last of Her, Drakewatch, The Open Hand | 
+ 21    13    0   45    0    0     3  Drakewatch | done The Everlasting Pot; quest Something Worth Stealing
+ 22     0    0   60    0    0     0  Drakewatch | done What There Is Left; quest Helps Himself
+ 23     3    0   54    0    0     0  Drakewatch | quest Boots Off; quest A Paper on the Door; quest One for the Pot; quest Padlocks Don't Work
+ 24    13    0   41    0    0     0  Drakewatch | person Father Osgood Rume; quest There Is Room
+ 25    32    0   25    0    0    18  Drakewatch, The Open Hand | done Something Worth Stealing
+ 26    31   28    0    0    1     8  The Open Hand, The Last of Her | foe Mother Knuckle
+ 27     2   33    0   23    2     0  The Last of Her | 
+ 28     7   33    0   18    2     0  The Last of Her | 
+ 29    20   28    0    0    9     1  The Last of Her | 
