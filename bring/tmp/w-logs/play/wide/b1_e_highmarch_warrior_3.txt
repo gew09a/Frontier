@@ -1,0 +1,205 @@
+0:00  L20  level   level 20
+0:00  L20  place   Stanmoor
+0:00  L20  person  Morrit Varrick
+0:00  L20  person  Hedda Brask
+0:00  L20  person  Stig Half-Ear
+0:00  L20  person  Perrock
+0:00  L20  person  The Boasting Post
+0:01  L20          -> a golden mark: Morrit Varrick (1 m)
+0:12  L20  quest   Sit! Are You Sitting?
+        offered at level 20, meant for 20
+0:14  L20          -> Sit! Are You Sitting?: Ask Stig how it ended (1 m)
+0:25  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (3 m)
+0:25  no way to -402, 604
+0:26  L20  person  Jutta Pell-Mell
+0:35  L20          -> a golden mark: The Boasting Post (14 m)
+0:47  L20  quest   Said: "I Could Take Eight"
+        offered at level 20, meant for 20
+0:55  L20  quest   Said: "What Wolves?"
+        offered at level 20, meant for 21
+0:57  L20          -> Sit! Are You Sitting?: Ask Perrock how it ended (120 m)
+1:05  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (129 m)
+1:05  no way to -402, 604
+1:18  L20          -> Said: "I Could Take Eight": Rams argued with (214 m)
+1:50  L20  foe     Scree Wolf
+1:50  L20  foe     Tolm Raider
+1:54  L20  place   The Home Grass
+2:10  L20  foe     March Ram
+2:24  L20  foe     Tolm Slinger
+2:26  L20  foe     Ash Hound
+2:29  L20  foe     Old Argument
+2:37  L20  foe     Ash Levy
+2:38  L20  foe     Twice-Fired
+3:20  something in the way at -62.8, 842.6 towards -61.2, 843.0
+4:29  something in the way at -194.6, 933.6 towards -195.6, 932.6
+8:40  L20          -> Said: "What Wolves?": Scree wolves slain (287 m)
+9:52  L20          -> to The Boasting Post with Said: "I Could Take Eight" (420 m)
+10:15  something in the way at -186.6, 1017.3 towards -187.6, 1015.8
+11:30  L20  foe     Host Crossbow
+11:36  L20  foe     Shaggy Bull
+12:14  L20          -> to The Boasting Post with Said: "What Wolves?" (2 m)
+12:20  L20          the arrow: Barto Ledder (1218 m) has Two Sixty-Fours
+12:51  L20  foe     Old Draught
+   12:44 100% life 0% to spend, at -397,733: nobody
+   12:46 100% life 0% to spend, at -397,746: nobody
+   12:48 100% life 0% to spend, at -397,759: nobody
+   12:50 100% life 0% to spend, at -397,773: nobody
+   12:52 100% life 0% to spend, at -397,786: nobody
+   12:54 100% life 0% to spend, at -397,799: highmarch:f_old_draught25 18 m 100%
+   12:56 100% life 0% to spend, at -396,812: highmarch:f_old_draught25 5 m 100%
+   12:58 100% life 48% to spend, at -396,814: highmarch:f_old_draught25 3 m 92%
+   13:00 100% life 8% to spend, at -393,811: highmarch:f_old_draught25 6 m 87%
+   13:02 95% life 34% to spend, at -396,817: highmarch:f_old_draught25 3 m 79%
+   13:04 76% life 17% to spend, at -396,817: highmarch:f_old_draught25 3 m 70%
+   13:06 61% life 23% to spend, at -396,817: highmarch:f_old_draught25 3 m 65%
+   13:08 56% life 37% to spend, at -396,817: highmarch:f_old_draught25 3 m 57%
+   13:10 43% life 17% to spend, at -396,818: highmarch:f_old_draught25 3 m 51%
+   13:12 39% life 31% to spend, at -397,820: highmarch:f_old_draught25 3 m 45%
+   13:14 57% life 51% to spend, at -397,820: highmarch:f_old_draught25 3 m 39%
+   13:16 39% life 13% to spend, at -397,820: highmarch:f_old_draught25 3 m 32%
+   13:18 39% life 24% to spend, at -397,820: highmarch:f_old_draught25 3 m 22%
+   13:20 39% life 16% to spend, at -394,819: highmarch:f_old_draught25 6 m 18%
+   13:22 34% life 16% to spend, at -399,823: highmarch:f_old_draught25 3 m 12%
+   13:24 14% life 39% to spend, at -399,823: highmarch:f_old_draught25 3 m 6%
+   13:26 2% life 31% to spend, at -399,823: highmarch:f_old_draught25 3 m 1%
+        began at 100%, 33 s, most at once 1, potions 4: Old Draught 25 after 0 s dead
+13:26  fell at -399, 823, beside 
+13:26  L20  event   died
+13:42  L20          the arrow: Lisbet Ledder (1057 m) has Omitted, No Funds
+14:43  L20  gear    Oxblood Shoulderplates (rare shoulders 21)
+15:38  L20  foe     Sung Dead
+15:40  L20  foe     Sung Archer
+15:40  L20  place   The Seven Cairns
+   15:26 100% life 0% to spend, at -271,1122: nobody
+   15:28 100% life 0% to spend, at -271,1135: nobody
+   15:30 100% life 0% to spend, at -271,1149: nobody
+   15:32 100% life 0% to spend, at -271,1162: nobody
+   15:34 100% life 0% to spend, at -271,1175: nobody
+   15:36 100% life 0% to spend, at -271,1188: nobody
+   15:38 100% life 0% to spend, at -272,1201: nobody
+   15:40 100% life 0% to spend, at -274,1214: nobody
+   15:42 100% life 0% to spend, at -274,1227: nobody
+   15:44 100% life 0% to spend, at -274,1241: nobody
+   15:46 100% life 0% to spend, at -274,1254: nobody
+   15:48 100% life 0% to spend, at -274,1267: nobody
+   15:50 100% life 0% to spend, at -274,1280: nobody
+   15:52 100% life 0% to spend, at -274,1293: nobody
+   15:54 77% life 45% to spend, at -268,1300: highmarch:sung_dead23 2 m 93%, highmarch:sung_dead23 2 m 100%, highmarch:sung_archer23 16 m 100%
+   15:56 72% life 45% to spend, at -269,1306: highmarch:sung_dead23 4 m 95%, highmarch:sung_dead23 5 m 81%, highmarch:sung_archer23 10 m 100% hidden at -259.9,1309.3
+   15:58 62% life 3% to spend, at -270,1307: highmarch:sung_dead23 2 m 81%, highmarch:sung_dead23 2 m 72%, highmarch:sung_archer23 8 m 100%
+   16:00 41% life 27% to spend, at -270,1307: highmarch:sung_dead23 2 m 52%, highmarch:sung_dead23 2 m 71%, highmarch:sung_archer23 8 m 100%
+   16:02 58% life 35% to spend, at -270,1307: highmarch:sung_dead23 2 m 36%, highmarch:sung_dead23 2 m 66%, highmarch:sung_archer23 9 m 100%
+   16:04 41% life 29% to spend, at -270,1307: highmarch:sung_dead23 2 m 22%, highmarch:sung_dead23 2 m 56%, highmarch:sung_archer23 10 m 100% hidden at -260.4,1308.5
+   16:06 18% life 54% to spend, at -270,1307: highmarch:sung_dead23 2 m 4%, highmarch:sung_dead23 2 m 51%, highmarch:sung_archer23 12 m 100%
+   16:08 7% life 32% to spend, at -267,1306: highmarch:sung_dead23 2 m 38%, highmarch:sung_archer23 6 m 100%
+        began at 100%, 17 s, most at once 3, potions 3: Sung Archer 23 after 0 s 100%, Sung Dead 23 after 0 s dead, Sung Dead 23 after 0 s 26%
+16:09  fell at -267, 1306, beside highmarch:sung_dead 23, highmarch:sung_archer 23
+16:09  L20  event   died
+16:15  L20  person  Tobber
+16:15  L20  place   The Broken Broch
+16:26  L20          nothing to do, looking for a fight
+16:42  L20          nothing to do, looking for a fight
+17:08  L20          nothing to do, looking for a fight
+17:20  L20          nothing to do, looking for a fight
+17:57  L20          nothing to do, looking for a fight
+18:33  L20          nothing to do, looking for a fight
+18:50  L20          nothing to do, looking for a fight
+18:53  L20  foe     Roof Crow
+19:05  L20          nothing to do, looking for a fight
+19:29  L20          nothing to do, looking for a fight
+19:41  L20          nothing to do, looking for a fight
+20:02  L20          nothing to do, looking for a fight
+20:15  L20          nothing to do, looking for a fight
+20:37  L20          nothing to do, looking for a fight
+21:53  stuck at -473, 649
+21:59  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (97 m)
+21:59  no way to -402, 604
+22:14  L20          -> something to drink from Jutta Pell-Mell (124 m)
+22:43  stuck at -482, 644
+22:50  L20          -> something to drink from Jutta Pell-Mell (106 m)
+23:23  L20  person  Fenn Brask
+23:26  L20  person  Hask Varrick
+23:38  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (142 m)
+23:38  no way to -402, 604
+23:52  L20          nothing to do, looking for a fight
+24:02  L20  foe     Let-Go Hound
+24:10  something in the way at -346.1, 546.0 towards -344.4, 545.4
+24:16  something in the way at -352.5, 528.4 towards -350.8, 527.8
+24:22  something in the way at -358.9, 510.8 towards -357.2, 510.2
+24:25  something in the way at -361.9, 503.4 towards -360.4, 502.2
+24:29  L20          nothing to do, looking for a fight
+24:31  something in the way at -368.3, 495.4 towards -366.8, 494.2
+24:36  something in the way at -374.8, 487.4 towards -373.2, 486.2
+24:38  something in the way at -376.2, 485.7 towards -374.8, 484.6
+24:41  something in the way at -382.5, 477.9 towards -381.2, 476.6
+24:43  something in the way at -388.3, 476.5 towards -389.2, 475.0
+24:46  something in the way at -396.3, 481.3 towards -397.2, 479.8
+24:48  L20          nothing to do, looking for a fight
+24:51  something in the way at -404.3, 486.1 towards -405.2, 484.6
+24:54  something in the way at -407.4, 487.9 towards -408.4, 486.2
+24:57  something in the way at -415.4, 492.6 towards -416.4, 491.0
+24:59  something in the way at -418.3, 494.4 towards -419.6, 492.6
+25:01  something in the way at -423.4, 497.4 towards -424.4, 495.8
+25:01  L20  person  Brannick Varrick
+25:04  something in the way at -431.4, 502.2 towards -432.4, 500.6
+25:06  L20          nothing to do, looking for a fight
+25:07  L20  foe     Hop Boar
+25:24  L20          nothing to do, looking for a fight
+25:41  L20          nothing to do, looking for a fight
+26:05  L20          nothing to do, looking for a fight
+26:34  L20          nothing to do, looking for a fight
+26:41  L20  foe     Meadow Toad
+26:55  L20          nothing to do, looking for a fight
+27:16  something in the way at -513.3, 439.6 towards -514.0, 441.4
+27:33  L20          nothing to do, looking for a fight
+27:50  L20          nothing to do, looking for a fight
+27:52  something in the way at -544.9, 435.8 towards -546.0, 435.0
+28:09  L20          nothing to do, looking for a fight
+28:26  L20          nothing to do, looking for a fight
+29:01  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (9 m)
+29:01  no way to -402, 604
+29:14  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (150 m)
+29:14  no way to -402, 604
+29:28  L20          nothing to do, looking for a fight
+29:36  something in the way at -371.0, 566.1 towards -370.0, 564.6
+29:44  something in the way at -346.1, 546.0 towards -344.4, 545.4
+29:50  something in the way at -352.5, 528.4 towards -350.8, 527.8
+29:55  something in the way at -358.9, 510.8 towards -357.2, 510.2
+29:58  something in the way at -361.9, 503.4 towards -360.4, 502.2
+track -395,594 -395,594 -395,594 -397,598 -401,597 -401,597 -393,590 -393,590 -407,591 -407,591 -407,591 -407,591 -407,591 -407,591 -414,617 -414,617 -408,624 -382,638 -358,659 -347,667 -366,678 -370,685 -344,704 -320,727 -296,750 -272,773 -249,796 -226,820 -226,823 -226,823 -200,826 -200,826 -182,820 -170,819 -170,819 -170,819 -170,819 -149,817 -119,830 -87,836 -63,843 -58,847 -58,847 -71,851 -96,870 -104,878 -109,882 -116,884 -112,883 -118,888 -138,901 -162,923 -194,926 -193,932 -194,930 -202,928 -195,929 -201,926 -201,926 -211,933 -240,946 -244,951 -244,951 -249,966 -249,968 -249,968 -248,966 -248,966 -248,966 -246,972 -246,972 -231,976 -212,976 -212,976 -212,976 -212,976 -212,976 -212,976 -196,979 -171,1001 -141,1009 -131,1002 -131,1002 -131,1002 -131,1002 -131,1002 -131,1002 -131,1002 -119,996 -119,996 -119,996 -114,1015 -114,1015 -114,1015 -114,1015 -114,1015 -116,1028 -116,1028 -116,1028 -116,1028 -116,1028 -117,1042 -116,1057 -116,1057 -118,1055 -127,1060 -127,1060 -127,1060 -127,1060 -127,1060 -127,1060 -127,1060 -126,1063 -129,1073 -130,1076 -135,1084 -135,1084 -135,1084 -135,1084 -148,1070 -171,1046 -187,1020 -185,1022 -187,1017 -195,1005 -195,1005 -186,1013 -183,1019 -202,999 -223,974 -240,947 -258,919 -279,904 -278,905 -278,905 -280,893 -299,868 -321,844 -345,820 -357,792 -361,759 -364,726 -373,695 -375,663 -385,633 -406,609 -407,596 -407,596 -407,596 -395,618 -384,648 -380,680 -396,707 -397,740 -397,773 -396,806 -393,811 -396,817 -396,818 -397,820 -394,819 -399,823 -399,823 -264,774 -264,774 -264,788 -266,821 -267,853 -267,881 -272,898 -271,930 -268,963 -265,982 -265,982 -271,996 -272,998 -269,990 -272,1008 -268,1025 -268,1027 -268,1027 -268,1027 -268,1027 -269,1050 -270,1083 -271,1116 -271,1149 -271,1182 -274,1214 -274,1247 -274,1280 -269,1304 -270,1307 -270,1307 -267,1306 -267,1306 -475,1179 -475,1179 -481,1155 -481,1153 -481,1153 -498,1150 -499,1150 -499,1150 -499,1150 -499,1150 -499,1144 -499,1144 -499,1144 -508,1126 -508,1126 -508,1126 -508,1126 -508,1126 -508,1126 -508,1126 -494,1124 -484,1122 -484,1122 -484,1122 -484,1122 -484,1122 -484,1122 -480,1116 -475,1090 -475,1090 -475,1090 -444,1087 -443,1087 -443,1087 -441,1079 -441,1079 -441,1079 -441,1079 -441,1072 -440,1059 -440,1059 -438,1056 -438,1056 -438,1056 -438,1056 -450,1058 -450,1058 -450,1058 -458,1057 -458,1057 -458,1057 -458,1057 -458,1040 -458,1007 -458,974 -458,949 -457,918 -456,895 -458,864 -451,832 -450,799 -448,766 -445,734 -439,703 -447,689 -457,678 -474,667 -473,656 -473,677 -477,708 -478,710 -473,709 -441,703 -447,690 -456,678 -474,669 -477,648 -489,641 -516,635 -492,636 -494,614 -490,601 -485,579 -482,547 -465,535 -435,542 -409,563 -396,579 -403,585 -409,604 -409,604 -406,587 -395,558 -367,552 -346,546 -352,529 -360,512 -362,503 -368,495 -375,487 -382,479 -394,481 -403,486 -412,492 -422,497 -431,502 -451,495 -456,484 -456,484 -455,482 -444,452 -441,449 -441,449 -440,443 -440,443 -440,443 -440,443 -440,443 -470,440 -470,440 -470,440 -470,440 -470,440 -473,440 -506,436 -515,433 -515,433 -515,433 -514,438 -514,438 -513,439 -513,439 -514,440 -514,440 -514,440 -523,440 -540,434 -540,435 -540,435 -554,431 -553,444 -553,444 -554,447 -551,469 -549,471 -549,471 -523,470 -494,485 -465,500 -434,509 -407,528 -404,560 -398,591 -409,576 -408,570 -408,571 -395,594 -395,594 -390,588 -371,566 -358,551 -350,546 -352,528 -359,511
+
+warrior: level 20 after 30 min, 2 deaths, 58 kills, 0 quests, 25811 coins; xp discovery 3230, kill 17964, quest 4125, objective 760
+levels: 20 at 0:00  20 at 0:00
+more than 3 min without news: 2:38-11:30 after Twice-Fired; 18:53-23:23 after Roof Crow; 26:41-30:00 after Meadow Toad
+time: walk 43%, fight 31%, read 5%, rest 13%, work 2%, idle 6%, dead 1%; words 4% of it all, the rest of the reading is buttons and lessons (scenes 3.0%, offers 1.2%, buttons 0.8%, rewards 0.3%, shops 0.1%, clothes 0.1%); walking with nobody and nothing near 188 s
+min  walk fight read rest work  alone  where | new
+  0     6    0   45    0    0     0  Stanmoor | level level 20; place Stanmoor; person Morrit Varrick; person Hedda Brask; person Stig Half-Ear; person Perrock; person The Boasting Post; quest Sit! Are You Sitting?; person Jutta Pell-Mell; quest Said: "I Could Take Eight"; quest Said: "What Wolves?"
+  1    46    0   11    0    0    28  Stanmoor, The Home Grass | foe Scree Wolf; foe Tolm Raider; place The Home Grass
+  2    23   25    0   10    2     0  The Home Grass | foe March Ram; foe Tolm Slinger; foe Ash Hound; foe Old Argument; foe Ash Levy; foe Twice-Fired
+  3    32   27    0    0    1     0  The Home Grass | 
+  4    33   16    0    9    2     0  The Home Grass | 
+  5     7   40    0   13    0     0  The Home Grass | 
+  6    15   29    0   15    1     0  The Home Grass | 
+  7     5   28    0   24    2     0  The Home Grass | 
+  8     4   41    0   11    1     0  The Home Grass | 
+  9    12   15    0   30    2     0  The Home Grass | 
+ 10    39   20    0    0    1     0  The Home Grass | 
+ 11    47   12    0    0    1    14  The Home Grass, Stanmoor | foe Host Crossbow; foe Shaggy Bull
+ 12    42    4   10    0    0    17  Stanmoor | foe Old Draught
+ 13    17   26    0    0    0     0  The Home Grass | event died
+ 14    27   30    2    0    1     0  The Home Grass | gear Oxblood Shoulderplates (rare shoulders 21)
+ 15    41    8    0   10    1     0  The Home Grass, The Seven Cairns | foe Sung Dead; foe Sung Archer; place The Seven Cairns
+ 16     5   30    0    5    1     0  The Seven Cairns, The Broken Broch | event died; person Tobber; place The Broken Broch
+ 17     5   26    0   23    1     0  The Broken Broch | 
+ 18    10   34    0   11    2     0  The Broken Broch | foe Roof Crow
+ 19     2   27    0   23    2     0  The Broken Broch | 
+ 20    25   16    0   12    1     0  The Broken Broch | 
+ 21    58    0    0    0    0    22  The Broken Broch, Stanmoor | 
+ 22    49    0    7    0    0    36  Stanmoor | 
+ 23    46    0   10    0    0    22  Stanmoor | person Fenn Brask; person Hask Varrick
+ 24    55    1    0    0    0    33  Stanmoor | foe Let-Go Hound
+ 25    16   27    0    9    2     2   | person Brannick Varrick; foe Hop Boar
+ 26    11   29    0   13    2     2   | foe Meadow Toad
+ 27    11   30    0   14    1     0   | 
+ 28    38   17    0    0    1     9  Stanmoor | 
+ 29    39    1   14    0    0     4  Stanmoor | 

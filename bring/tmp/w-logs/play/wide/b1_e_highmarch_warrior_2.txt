@@ -1,0 +1,198 @@
+0:00  L20  level   level 20
+0:00  L20  place   Stanmoor
+0:00  L20  person  Morrit Varrick
+0:00  L20  person  Hedda Brask
+0:00  L20  person  Stig Half-Ear
+0:00  L20  person  Perrock
+0:00  L20  person  The Boasting Post
+0:01  L20          -> a golden mark: Morrit Varrick (1 m)
+0:12  L20  quest   Sit! Are You Sitting?
+        offered at level 20, meant for 20
+0:14  L20          -> Sit! Are You Sitting?: Ask Stig how it ended (1 m)
+0:25  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (3 m)
+0:25  no way to -402, 604
+0:35  L20          -> a golden mark: The Boasting Post (4 m)
+0:45  L20  quest   Said: "I Could Take Eight"
+        offered at level 20, meant for 20
+0:53  L20  quest   Said: "What Wolves?"
+        offered at level 20, meant for 21
+0:55  L20          -> Sit! Are You Sitting?: Ask Perrock how it ended (120 m)
+1:03  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (129 m)
+1:03  no way to -402, 604
+1:17  L20          -> Said: "I Could Take Eight": Rams argued with (218 m)
+1:17  no way to -123, 932
+1:51  stuck at -369, 680
+2:06  L20  foe     Scree Wolf
+2:09  L20  foe     Tolm Raider
+2:13  L20  place   The Home Grass
+2:23  L20  foe     Tolm Slinger
+2:38  L20  foe     March Ram
+5:44  something in the way at -204.9, 932.1 towards -203.6, 931.0
+5:46  something in the way at -203.3, 933.8 towards -202.0, 932.6
+5:48  something in the way at -206.4, 930.4 towards -205.2, 929.4
+5:48  L20  foe     Twice-Fired
+5:48  L20  foe     Handprint Pike
+5:48  L20  foe     Ash Hound
+   5:26 86% life 0% to spend, at -246,975: nobody
+   5:28 98% life 0% to spend, at -239,964: nobody
+   5:30 100% life 0% to spend, at -232,953: nobody
+   5:32 100% life 0% to spend, at -224,943: nobody
+   5:34 100% life 0% to spend, at -214,934: highmarch:tolm_slinger20 14 m 100%, highmarch:tolm_raider20 15 m 100%
+   5:36 94% life 34% to spend, at -207,931: highmarch:tolm_raider20 2 m 86%, highmarch:tolm_slinger20 7 m 100%
+   5:38 91% life 14% to spend, at -205,932: highmarch:tolm_raider20 2 m 56%, highmarch:tolm_slinger20 8 m 100%
+   5:40 78% life 13% to spend, at -205,932: highmarch:tolm_raider20 2 m 42%, highmarch:tolm_slinger20 8 m 100%
+   5:42 62% life 26% to spend, at -205,932: highmarch:tolm_raider20 2 m 21%, highmarch:tolm_slinger20 8 m 100%
+   5:44 53% life 11% to spend, at -205,932: highmarch:tolm_slinger20 9 m 100%
+   5:46 45% life 16% to spend, at -203,934: highmarch:tolm_slinger20 8 m 100%
+   5:48 40% life 19% to spend, at -206,930: highmarch:tolm_slinger20 9 m 100%
+   5:50 36% life 22% to spend, at -203,927: highmarch:tolm_slinger20 6 m 100%
+   5:52 69% life 59% to spend, at -196,928: highmarch:tolm_slinger20 2 m 83%
+   5:54 67% life 32% to spend, at -196,928: highmarch:tolm_slinger20 2 m 58%, host:pike22 9 m 100%, host:veteran22 11 m 100%, host:hound22 12 m 100%
+   5:56 54% life 12% to spend, at -196,928: host:hound22 2 m 84%, host:veteran22 2 m 93%, highmarch:tolm_slinger20 3 m 31%, host:pike22 6 m 100%
+   5:58 43% life 42% to spend, at -193,928: host:hound22 1 m 73%, host:pike22 3 m 92%, highmarch:tolm_slinger20 3 m 4%, host:veteran22 4 m 93%
+   6:00 32% life 25% to spend, at -192,928: host:hound22 2 m 53%, host:pike22 2 m 85%, host:veteran22 2 m 85%
+   6:02 21% life 43% to spend, at -192,928: host:hound22 2 m 25%, host:pike22 2 m 77%, host:veteran22 2 m 78%
+   6:04 12% life 20% to spend, at -192,928: host:pike22 2 m 56%, host:veteran22 2 m 78%
+   6:06 6% life 33% to spend, at -191,927: host:pike22 3 m 41%, host:veteran22 3 m 65%
+   6:08 0% life 47% to spend, at -191,930: host:veteran22 2 m 57%
+        began at 100%, 35 s, most at once 4, potions 9: Tolm Slinger 20 after 0 s dead, Tolm Raider 20 after 0 s dead, Handprint Pike 22 after 19 s dead, Ash Hound 22 after 19 s dead, Twice-Fired 22 after 19 s 57%
+6:08  fell at -191, 930, beside host:veteran 22
+6:08  L20  event   died
+6:17  L20          -> Said: "I Could Take Eight": Rams argued with (0 m)
+7:08  L20  foe     Old Argument
+7:33  L20          -> to The Boasting Post with Said: "I Could Take Eight" (289 m)
+8:21  L20  foe     Ash Levy
+8:22  L20  foe     Fire-Pot Boy
+8:57  L20  person  Tobi Rasp
+9:04  L20  person  Urs Holloway-Up
+9:10  L20  person  Jutta Pell-Mell
+9:21  L20          -> Said: "What Wolves?": Scree wolves slain (368 m)
+9:26  L20  person  Ketta Brask
+9:26  L20  person  Ottild Crane-Foot
+9:59  stuck at -476, 646
+11:00  L20  foe     Roof Crow
+11:15  L20  place   The Broken Broch
+13:33  L20  gear    Brandished Lodestone (rare trinket 21)
+14:27  L20          -> to The Boasting Post with Said: "What Wolves?" (413 m)
+15:09  L20  foe     Shaggy Bull
+16:29  L20          the arrow: Barto Ledder (1218 m) has Two Sixty-Fours
+17:00  L20  foe     Old Draught
+18:10  L20  foe     Sung Dead
+18:46  L20  place   The Seven Cairns
+18:56  L20  foe     Sung Archer
+19:49  L20  foe     Sung Hero
+20:26  L20  foe     Royal Stag
+20:43  L20  foe     Toll Captain
+20:49  L20  foe     Host Crossbow
+20:50  L20  person  Oswin Ashcombe
+   20:50 58% life 8% to spend, at -406,1674: nobody
+   20:52 70% life 0% to spend, at -412,1685: nobody
+   20:54 82% life 0% to spend, at -410,1686: nobody
+   20:56 94% life 0% to spend, at -409,1686: nobody
+   20:58 100% life 0% to spend, at -407,1687: nobody
+   21:00 100% life 0% to spend, at -419,1692: host:crossbow23 19 m 100%
+   21:02 100% life 0% to spend, at -429,1684: host:crossbow23 6 m 100%
+   21:04 88% life 55% to spend, at -435,1680: host:toller23 3 m 100%, host:crossbow23 3 m 77%, host:pike23 6 m 100%, host:potter_boy23 16 m 100%
+   21:06 68% life 39% to spend, at -436,1681: host:toller23 2 m 95%, host:pike23 2 m 100%, host:crossbow23 2 m 55%, host:potter_boy23 17 m 100%
+   21:08 55% life 58% to spend, at -436,1681: host:pike23 1 m 93%, host:toller23 2 m 95%, host:crossbow23 3 m 45%, host:potter_boy23 17 m 100%
+   21:10 40% life 39% to spend, at -437,1680: host:pike23 2 m 93%, host:toller23 2 m 95%, host:crossbow23 3 m 12%, host:potter_boy23 16 m 100%
+   21:12 68% life 41% to spend, at -438,1677: host:pike23 2 m 93%, host:toller23 2 m 95%, host:potter_boy23 14 m 100%
+   21:14 61% life 56% to spend, at -438,1677: host:pike23 2 m 75%, host:toller23 2 m 92%, host:potter_boy23 14 m 100%
+   21:16 54% life 12% to spend, at -438,1682: host:pike23 2 m 45%, host:toller23 3 m 84%, host:potter_boy23 16 m 100%
+   21:18 43% life 28% to spend, at -434,1682: host:toller23 2 m 82%, host:pike23 2 m 21%, host:potter_boy23 16 m 100%
+   21:20 36% life 43% to spend, at -434,1682: host:pike23 2 m 1%, host:toller23 2 m 79%, host:potter_boy23 16 m 100%
+   21:22 32% life 17% to spend, at -434,1682: host:toller23 2 m 73%, host:potter_boy23 16 m 100%
+   21:24 28% life 31% to spend, at -434,1682: host:toller23 2 m 64%, host:potter_boy23 16 m 100%
+   21:26 16% life 35% to spend, at -434,1686: host:toller23 2 m 56%, host:potter_boy23 16 m 100%
+   21:28 16% life 19% to spend, at -432,1685: host:toller23 2 m 47%, host:potter_boy23 17 m 100%
+   21:30 11% life 33% to spend, at -432,1684: host:toller23 2 m 37%, host:potter_boy23 16 m 100%
+   21:32 7% life 7% to spend, at -432,1684: host:toller23 2 m 26%, host:potter_boy23 16 m 100%
+        began at 100%, 34 s, most at once 4, potions 3: Host Crossbow 23 after 0 s dead, Toll Captain 23 after 2 s 20%, Fire-Pot Boy 23 after 2 s 100%, Handprint Pike 23 after 3 s dead
+21:33  fell at -432, 1684, beside host:toller 23
+21:33  L20  event   died
+21:40  L20  person  Rate Card
+21:40  L20  place   Ledder's Bar
+21:41  L20  person  Barto Ledder
+21:54  L20  quest   Two Sixty-Fours
+        offered at level 20, meant for 21
+21:56  L20          -> Two Sixty-Fours: Sheets caught, not read (283 m)
+22:02  L20  person  Pip Ledder
+22:27  L20  foe     Man of the Chorus
+22:27  L20  foe     Prompter
+22:29  L20  place   Tollgate Tower
+24:28  stuck at -760, 1320
+25:09  L20  foe     Let-Go Hound
+25:12  L20  foe     Letter Crow
+   24:56 46% life 1% to spend, at -766,1284: nobody
+   24:58 46% life 1% to spend, at -760,1292: nobody
+   25:00 46% life 1% to spend, at -768,1282: nobody
+   25:02 65% life 0% to spend, at -769,1281: nobody
+   25:04 93% life 0% to spend, at -771,1284: nobody
+   25:06 100% life 0% to spend, at -773,1288: nobody
+   25:08 100% life 0% to spend, at -778,1297: nobody
+   25:10 100% life 0% to spend, at -787,1306: nobody
+   25:12 100% life 0% to spend, at -796,1316: nobody
+   25:14 100% life 0% to spend, at -806,1325: dawnreach:kennel_hound21 14 m 100%
+   25:16 91% life 42% to spend, at -811,1321: dawnreach:kennel_hound21 1 m 83%
+   25:18 87% life 16% to spend, at -811,1321: dawnreach:kennel_hound21 2 m 59%
+   25:20 75% life 46% to spend, at -811,1321: dawnreach:kennel_hound21 2 m 46%
+   25:22 71% life 20% to spend, at -811,1321: dawnreach:kennel_hound21 2 m 10%
+   25:24 67% life 3% to spend, at -809,1325: nobody
+   25:26 62% life 54% to spend, at -807,1330: highmarch:chorus_man22 1 m 89%
+   25:28 58% life 8% to spend, at -807,1331: highmarch:chorus_man22 2 m 63%, highmarch:prompter22 7 m 89%
+   25:30 47% life 7% to spend, at -807,1333: highmarch:chorus_man22 3 m 52%, highmarch:prompter22 7 m 89%
+   25:32 29% life 33% to spend, at -807,1333: highmarch:chorus_man22 2 m 34%, highmarch:prompter22 7 m 89%
+   25:34 17% life 13% to spend, at -807,1333: highmarch:chorus_man22 2 m 15%, highmarch:prompter22 7 m 89%
+   25:36 12% life 39% to spend, at -804,1333: highmarch:prompter22 4 m 89%
+   25:38 3% life 16% to spend, at -799,1332: highmarch:prompter22 3 m 67%
+        began at 67%, 15 s, most at once 2, potions 0: Man of the Chorus 22 after 0 s dead, Prompter 22 after 2 s 67%
+25:38  fell at -799, 1332, beside highmarch:prompter 22
+25:38  L20  event   died
+25:47  L20          -> Two Sixty-Fours: Sheets caught, not read (109 m)
+26:40  L20          -> to Barto Ledder with Two Sixty-Fours (271 m)
+28:26  L20  done    Two Sixty-Fours
+28:28  L20          -> a golden mark: Rate Card (20 m)
+28:39  L20  quest   The Window Again
+        offered at level 20, meant for 21
+28:41  L20          -> a golden mark: Lisbet Ledder (146 m)
+28:52  L20  person  Lisbet Ledder
+29:04  L20  quest   Omitted, No Funds
+        offered at level 20, meant for 22
+29:06  L20          -> The Window Again: Sheets caught (293 m)
+track -395,594 -395,594 -395,594 -397,598 -401,597 -401,597 -409,591 -409,591 -408,592 -408,592 -408,592 -408,592 -408,592 -410,604 -417,614 -417,614 -401,617 -371,627 -356,644 -327,656 -346,665 -357,672 -368,678 -354,664 -372,683 -351,706 -337,714 -311,734 -297,762 -296,795 -291,810 -291,810 -281,823 -280,824 -278,826 -278,826 -279,827 -279,849 -279,850 -279,850 -309,863 -309,866 -309,866 -309,866 -309,866 -322,850 -323,852 -323,852 -298,869 -274,892 -264,905 -264,905 -263,907 -251,938 -247,951 -247,951 -246,953 -254,964 -254,964 -254,962 -249,975 -249,975 -246,976 -246,975 -246,975 -246,975 -232,953 -208,931 -205,932 -203,934 -203,927 -196,928 -192,928 -192,928 -191,930 -264,774 -252,788 -237,816 -243,842 -240,838 -247,854 -256,865 -251,852 -244,849 -253,865 -229,858 -200,870 -168,874 -139,864 -138,866 -138,866 -139,861 -149,842 -159,820 -167,821 -145,824 -157,810 -180,787 -203,763 -226,739 -242,722 -264,697 -285,698 -288,697 -288,697 -288,697 -303,678 -315,648 -322,620 -354,611 -382,594 -407,591 -407,591 -412,615 -419,648 -423,680 -438,699 -448,681 -459,674 -470,649 -477,646 -487,629 -481,643 -492,619 -489,614 -461,629 -433,644 -423,672 -396,684 -384,692 -405,717 -416,748 -421,780 -428,811 -429,844 -432,877 -432,910 -432,943 -450,969 -473,994 -491,993 -500,976 -500,976 -500,976 -500,976 -500,976 -500,971 -487,941 -484,933 -484,933 -484,933 -484,933 -482,933 -450,936 -448,937 -449,938 -474,959 -500,979 -528,997 -555,1015 -583,1030 -589,1041 -589,1041 -595,1047 -623,1062 -634,1063 -634,1063 -634,1063 -634,1063 -634,1063 -618,1076 -600,1102 -596,1110 -596,1110 -589,1097 -567,1072 -559,1041 -558,1009 -556,976 -552,943 -547,911 -539,879 -519,854 -497,829 -473,806 -454,780 -444,764 -444,764 -443,767 -437,759 -443,761 -431,751 -409,726 -388,701 -381,670 -386,638 -402,612 -407,596 -407,600 -389,624 -382,656 -380,688 -399,713 -402,746 -406,779 -417,810 -421,842 -420,875 -418,898 -418,898 -418,917 -415,949 -410,981 -410,1014 -410,1047 -410,1080 -409,1113 -410,1146 -410,1169 -402,1196 -402,1196 -402,1196 -402,1198 -402,1198 -402,1198 -402,1198 -398,1224 -397,1257 -397,1290 -398,1300 -398,1300 -398,1306 -397,1319 -397,1317 -399,1302 -398,1312 -397,1318 -398,1341 -395,1369 -396,1402 -396,1435 -393,1468 -392,1501 -392,1534 -391,1567 -394,1600 -397,1632 -407,1646 -407,1646 -408,1646 -406,1674 -410,1686 -419,1692 -435,1683 -437,1680 -438,1681 -434,1682 -434,1685 -432,1684 -432,1684 -685,1777 -674,1784 -674,1784 -674,1784 -684,1770 -696,1762 -721,1754 -725,1724 -725,1691 -723,1658 -720,1625 -721,1593 -722,1560 -721,1527 -715,1510 -701,1480 -701,1472 -701,1472 -700,1464 -697,1431 -694,1414 -710,1386 -723,1357 -729,1351 -729,1351 -729,1354 -729,1354 -729,1354 -729,1354 -732,1345 -746,1339 -756,1332 -753,1322 -759,1312 -758,1314 -757,1292 -757,1295 -760,1290 -763,1284 -768,1281 -768,1282 -773,1288 -787,1306 -811,1322 -811,1321 -807,1328 -807,1333 -807,1333 -799,1332 -764,1602 -758,1588 -735,1563 -724,1534 -720,1519 -708,1496 -700,1478 -699,1447 -694,1425 -694,1427 -694,1427 -692,1423 -689,1451 -687,1483 -687,1516 -686,1549 -684,1581 -676,1607 -676,1607 -676,1607 -672,1617 -672,1617 -672,1617 -672,1617 -672,1617 -672,1645 -669,1677 -666,1710 -667,1743 -658,1758 -667,1779 -671,1783 -671,1783 -680,1785 -689,1787 -689,1787 -666,1782 -634,1774 -606,1774 -606,1774 -606,1774 -624,1765 -636,1737 -655,1710 -674,1683 -682,1653 -682,1620 -682,1587 -687,1555 -707,1529 -716,1515
+
+warrior: level 20 after 30 min, 3 deaths, 49 kills, 1 quests, 25432 coins; xp discovery 3500, kill 13303, quest 6750
+levels: 20 at 0:00  20 at 0:00
+more than 3 min without news: 2:38-5:48 after March Ram
+time: walk 56%, fight 26%, read 6%, rest 6%, work 2%, idle 2%, dead 1%; words 5% of it all, the rest of the reading is buttons and lessons (offers 2.5%, scenes 1.4%, buttons 1.3%, rewards 0.7%, clothes 0.1%); walking with nobody and nothing near 232 s
+min  walk fight read rest work  alone  where | new
+  0     4    0   47    0    0     0  Stanmoor | level level 20; place Stanmoor; person Morrit Varrick; person Hedda Brask; person Stig Half-Ear; person Perrock; person The Boasting Post; quest Sit! Are You Sitting?; quest Said: "I Could Take Eight"; quest Said: "What Wolves?"
+  1    48    0    8    0    0    36  Stanmoor | 
+  2    28   19    0   11    1     6  Stanmoor, The Home Grass | foe Scree Wolf; foe Tolm Raider; place The Home Grass; foe Tolm Slinger; foe March Ram
+  3    15   33    0   10    2     0  The Home Grass | 
+  4    15   42    0    0    2     0  The Home Grass | 
+  5    17   28    0   14    1     1  The Home Grass | foe Twice-Fired; foe Handprint Pike; foe Ash Hound
+  6    24   26    0    0    1     0  The Home Grass | event died
+  7    45   13    0    0    1     1  The Home Grass | foe Old Argument
+  8    40   19    0    0    1     6  The Home Grass, Stanmoor | foe Ash Levy; foe Fire-Pot Boy; person Tobi Rasp
+  9    53    0    5    0    0    28  Stanmoor | person Urs Holloway-Up; person Jutta Pell-Mell; person Ketta Brask; person Ottild Crane-Foot
+ 10    60    0    0    0    0    44  Stanmoor | 
+ 11    42   16    0    1    1     0  The Broken Broch | foe Roof Crow; place The Broken Broch
+ 12    16   21    0   21    2     3  The Broken Broch | 
+ 13    30   23    2    4    1     0  The Broken Broch | gear Brandished Lodestone (rare trinket 21)
+ 14    41   10    0    7    1     0  The Broken Broch | 
+ 15    39   20    0    0    2     0  The Broken Broch | foe Shaggy Bull
+ 16    54    0    5    0    0    30  Stanmoor | 
+ 17    51    8    0    0    1     0  The Broken Broch | foe Old Draught
+ 18    28   19    0   11    1     0  The Broken Broch, The Seven Cairns | foe Sung Dead; place The Seven Cairns; foe Sung Archer
+ 19    27   26    0    6    1     0  The Seven Cairns | foe Sung Hero
+ 20    47   13    0    0    1     0  The Seven Cairns | foe Royal Stag; foe Toll Captain; foe Host Crossbow; person Oswin Ashcombe
+ 21     7   32   12    0    0     0  Ledder's Bar | event died; person Rate Card; place Ledder's Bar; person Barto Ledder; quest Two Sixty-Fours
+ 22    53    5    0    0    2    18  Ledder's Bar, Tollgate Tower | person Pip Ledder; foe Man of the Chorus; foe Prompter; place Tollgate Tower
+ 23    20   23    0   11    6     0  Tollgate Tower | 
+ 24    32   21    0    3    3     0  Tollgate Tower | 
+ 25    25   23    0    3    1     0  Tollgate Tower | foe Let-Go Hound; foe Letter Crow; event died
+ 26    39   12    0    0    6     0  Tollgate Tower | 
+ 27    23   22    0   14    1    14  Tollgate Tower, Ledder's Bar | 
+ 28    31    0   25    0    0    17  Ledder's Bar | done Two Sixty-Fours; quest The Window Again; person Lisbet Ledder
+ 29    51    0    5    0    2    29  Ledder's Bar, Tollgate Tower | quest Omitted, No Funds
