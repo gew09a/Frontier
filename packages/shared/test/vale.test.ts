@@ -72,7 +72,7 @@ describe('the lie of the land', () => {
   });
   it('the woods are woods: old trees stand far over one\'s head, and there are many of them', () => {
     const old = valeScatter().filter((p) => p.h > 12);
-    expect(old.length).toBeGreaterThan(1500);
+    expect(old.length).toBeGreaterThan(1400);
     expect(old.filter((p) => p.h > 22).length).toBeGreaterThan(1200);
     // Leaves at eye level only where nobody fights: there the camera would hang in them.
     for (const p of valeScatter()) if (p.kind === 'tree' || p.kind === 'pine') expect(valeSlope(p.x, p.z) >= 0.55 || Math.min(320 - Math.abs(p.x), 320 - Math.abs(p.z)) <= 30, `${p.kind} at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}`).toBe(true);

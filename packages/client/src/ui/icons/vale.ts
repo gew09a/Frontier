@@ -31,6 +31,8 @@ export const SERVICE_ICONS: Readonly<Record<string, string>> = {
   herbs: inked(p('#b9c0c8', 'M8 32H56C56 46 48 54 42 56V61H22V56C16 54 8 46 8 32z') + p('#828d99', 'M36 32H56C56 46 48 54 42 56V61H34C40 52 40 42 36 32z') + line('#d9c79c', 7, 'M38 30L52 8'), 6) + inked(p('#8bd04a', 'M30 30C14 26 12 12 14 4C28 8 34 18 30 30z'), 5) + line('#4f8a2a', 2.500, 'M17 9L28 26') + p('#5c6772', 'M10 32H54V36H10z'),
   inn: inked(line('#8f5f28', 7, 'M44 24H56V46H44') + p('#c98b45', 'M8 18H46V60H8z') + p('#8f5f28', 'M34 18H46V60H34z') + p('#fffaf0', 'M4 16C4 8 12 8 15 9C18 2 30 2 32 8C38 4 50 8 48 16C48 22 44 22 42 21C40 28 34 26 34 21H18C18 26 10 27 9 21C6 22 4 20 4 16z'), 6) + line('#6b4326', 3, 'M10 32H44M10 50H44'),
   fish: GOOD_ICONS.trout!,
+  /** A horseshoe, the right way up: the other way the luck runs out. */
+  stables: inked(line('#aeb6bd', 13, 'M17 6C5 26 8 54 32 56C56 54 59 26 47 6'), 7) + line('#7d868f', 4, 'M20 9C10 27 12 48 32 51C52 48 54 27 44 9') + [[15, 20], [14, 33], [22, 47], [42, 47], [50, 33], [49, 20]].map(([x, y]) => dot(INK, x!, y!, 2.4)).join(''),
   peddler: inked(p('#c08a52', 'M10 24C10 8 54 8 54 24V58H10z') + p('#8a5c30', 'M40 12C50 14 54 18 54 24V58H40z') + p('#5a8f86', 'M12 6C20 0 44 0 52 6V16H12z') + p('#d79f45', 'M16 34H48V54H16z'), 6) + line('#8a5c30', 3, 'M16 43H48') + inked(p(GOLD, 'M28 38H36V47H28z'), 3),
 };
 

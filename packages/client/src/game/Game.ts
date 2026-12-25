@@ -28,6 +28,8 @@ const FIRST_PERSON_M = 1.2;
 const GIANT_M = 26;
 /** What is seen of a town from where one is set down, and how long the picture may stand still for laying it out. */
 const ARRIVAL_M = 160, LAY_MS = 40;
+/** A picture of the scene behind a form that takes longer than this is followed by a rest of so many times its length. */
+const SLOW_SCENE_MS = 120, SCENE_RESTS = 4, ASLEEP_MS = 6000;
 /** All at once it takes a third of a second: too long for a picture that has not said yet that one is on the road. */
 async function laid(at: { x: number; z: number }): Promise<void> {
   for (;;) { const stop = performance.now() + LAY_MS; if (layTownsAt(at.x, at.z, ARRIVAL_M, () => performance.now() >= stop)) return; await breathe(); }
@@ -117,6 +119,7 @@ export function createGame(o: GameOptions) {
     targetSelf: () => intents.targetMember(0), party2: () => intents.targetMember(1), party3: () => intents.targetMember(2), party4: () => intents.targetMember(3), party5: () => intents.targetMember(4),
     cancel: () => { intents.cancel(); },
     debugOverlay: () => o.onToggleDebug(),
+    ride: () => intents.ride(),
     fly: () => intents.fly(),
   };
   for (let i = 0; i < BAR_SLOTS; i++) {
@@ -250,12 +253,28 @@ export function createGame(o: GameOptions) {
   let frozen = false;
   let freezeNext = false;
 
+  /**
+   * The scene behind a form is there to be looked at. A browser that paints without a graphics card needs a second for it, and in that second nobody
+   * can type: there it is painted now and then, and at once when something has been clicked.
+   */
+  let painted = 0, cost = 0, rests = 0;
+  const poke = (): void => { rests = 0; };
+  window.addEventListener('click', poke, true);
+
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     if (frozen) { renderer.render(0); return; }
+    if (painted > 0) {
+      const at = performance.now(), took = at - painted; painted = 0;
+      // Longer than that and the tab was not looked at.
+      if (took < ASLEEP_MS) cost = cost === 0 ? took : cost + (took - cost) * 0.4;
+      rests = cost > SLOW_SCENE_MS ? at + cost * SCENE_RESTS : 0;
+    }
+    // Whoever types gets short slices of the world's building meanwhile, too.
+    if (!state.me && backdrop && performance.now() < rests) { frameMs = SLOW_SCENE_MS; return; }
     // On a slow machine the login scene would take most of the time the world needs to get built.
     if (loader.hurrying && (!state.me || !env)) return;
-    lap = performance.now();
+    const began = lap = performance.now();
     const { dt, elapsed } = core.frame(now);
     spent('sim');
     frameMs = elapsed;
@@ -283,6 +302,7 @@ export function createGame(o: GameOptions) {
     modules.update(dt, now);
     spent('modules');
     renderer.render(elapsed);
+    if (!me && backdrop) painted = began;
     spent('render');
     // Set down at the other end of a big land: the same cover as for a new one, until there is ground to stand on.
     if (me && (env?.arrived ?? 1) < 1) { o.onTravel(zone, env!.arrived!); arriving = 2; }
@@ -333,7 +353,7 @@ export function createGame(o: GameOptions) {
       ring.update(0, null, 1, 0);
     },
     dispose() {
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf); window.removeEventListener('click', poke, true);
       session.leave();
       input.dispose();
       modules.unmount();

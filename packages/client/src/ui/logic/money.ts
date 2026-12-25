@@ -41,14 +41,14 @@ type Pockets = Pick<InventoryState, 'coins' | 'goods' | 'bag'>;
 
 /** How many of these I really get when I ask for `want`: as many as money and pockets allow. */
 export function takes(w: Ware, want: number, inv: Pockets): number {
-  const room = w.t === 'good' ? GOOD_STACK - (inv.goods[w.id] ?? 0) : INVENTORY_SIZE - inv.bag.length;
+  const room = w.t === 'good' ? (w.def.kind === 'horse' ? 1 : GOOD_STACK) - (inv.goods[w.id] ?? 0) : INVENTORY_SIZE - inv.bag.length;
   return Math.max(0, Math.min(want, room, w.price > 0 ? Math.floor(inv.coins / w.price) : want));
 }
 /** Why not even one. Null when I can have it. */
 export function buyRefusal(w: Ware, inv: Pockets): string | null {
   if (takes(w, 1, inv) > 0) return null;
   if (inv.coins < w.price) return `You need ${coinText(w.price - inv.coins)} more`;
-  return w.t === 'good' ? `You cannot carry more than ${GOOD_STACK} of these` : 'Your bag is full';
+  return w.t === 'good' && w.def.kind === 'horse' ? 'You have that one already' : w.t === 'good' ? `You cannot carry more than ${GOOD_STACK} of these` : 'Your bag is full';
 }
 
 /** A question before something leaves my bag that I might miss. Null: nobody would. */
@@ -69,7 +69,7 @@ export function junkOf(goods: Goods): Junk {
   return { n, coins };
 }
 
-const KIND_ORDER = { potion: 0, food: 1, junk: 2 } as const;
+const KIND_ORDER = { horse: 0, potion: 1, food: 2, junk: 3 } as const;
 /** What I carry by the handful, useful things first. */
 export const carried = (goods: Goods): { def: GoodDef; n: number }[] =>
   GOOD_IDS.flatMap((id) => { const def = GOODS[id], n = goods[id] ?? 0; return def && n > 0 ? [{ def, n }] : []; }).sort((a, b) => KIND_ORDER[a.def.kind] - KIND_ORDER[b.def.kind]);

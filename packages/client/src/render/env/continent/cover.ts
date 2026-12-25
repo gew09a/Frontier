@@ -5,7 +5,6 @@ import { BLOOM_LAYER, SURFACES } from '../../materials/surfaces.ts';
 import { WAY_GLSL } from '../frontier/way.ts';
 import { bladeShare, bladeUniforms } from '../blades.ts';
 import { createCrop, View, type Crop as Planted } from '../crop.ts';
-import { createBarren } from './barren.ts';
 import { FEET_NEAR_GLSL, feetUniforms } from './feetNear.ts';
 import { coverProp, LAWN_MOST, type CoverId } from '../kit/biomes/index.ts';
 import { propGeometry } from '../kit/prop.ts';
@@ -145,7 +144,7 @@ export interface Cover {
 }
 
 export function createGroundCover(patch: Patch): Cover {
-  const object = new THREE.Group(), view = new View(PAINTED ? createBarren() : null), made: { crop: Planted; mat: THREE.Material; n: number; slot: number; keep: { value: number }; tris: number; blades: boolean; /** What keeps the soil covered gives way last. */ lawn: boolean; /** The same tufts once more: they cost nothing beyond the near ones. */ twin: boolean }[] = [], missing: { slot: number; wide: Crop }[] = [];
+  const object = new THREE.Group(), view = new View(), made: { crop: Planted; mat: THREE.Material; n: number; slot: number; keep: { value: number }; tris: number; blades: boolean; /** What keeps the soil covered gives way last. */ lawn: boolean; /** The same tufts once more: they cost nothing beyond the near ones. */ twin: boolean }[] = [], missing: { slot: number; wide: Crop }[] = [];
   object.name = 'foliage';
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(), geos = new Map<string, THREE.BufferGeometry>();
   COVERS.forEach((id, slot) => { for (const wide of (id === 'lawn' ? ['lawn', 'yard'] : TALL.has(id) ? (PAINTED ? ['near', 'mid', 'wide'] : ['full', 'wide']) : [PAINTED ? 'low' : 'full']) as Crop[]) missing.push({ slot, wide }); });
