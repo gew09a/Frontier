@@ -69,9 +69,9 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const water = createWater(cover);
   yield 0.82;
   const hills = yield* from(0.82, 0.92, hillSteps());
-  const ways = yield* from(0.92, 0.924, villageSteps(valeVillages().map((v) => v.town), valeLand));
-  const low = bushes(cover); yield 0.921;
-  const strewn = yield* from(0.921, 0.923, litter(cover)), about = [...strewn, ...yield* from(0.923, 0.925, crops(cover))];
+  const ways = yield* from(0.92, 0.921, villageSteps(valeVillages().map((v) => v.town), valeLand));
+  const low = bushes(cover); yield 0.9215;
+  const strewn = yield* from(0.9215, 0.923, litter(cover)), about = [...strewn, ...yield* from(0.923, 0.925, crops(cover))];
   yield 0.925;
   const batch = yield* from(0.925, 0.95, worldBatchSteps(VALE_STRUCTURES.length * 2 + valeSmall().length + trees.length + DRESSING.length + low.length + about.length, kinds));
   yield 0.95;
