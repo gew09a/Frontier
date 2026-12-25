@@ -31,6 +31,7 @@ export * from './data/siege.ts';
 export * from './data/affixes.ts';
 export * from './data/pastimes.ts';
 export * from './data/cries.ts';
+export * from './data/wayside.ts';
 export * from './data/valeRares.ts';
 export * from './frontier/siegeGround.ts';
 export * from './heightfield.ts';

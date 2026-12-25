@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ABILITIES, AREAS, ENEMIES, ENEMY_ABILITIES, PEOPLE, REALM_ABILITIES, THINGS } from '@frontier/shared';
+import { BROOK, ABILITIES, AREAS, ENEMIES, ENEMY_ABILITIES, GALLERY, PEOPLE, REALM_ABILITIES, THINGS } from '@frontier/shared';
+import { wading } from '../src/audio/world.ts';
 import { BEDS, bedsAt, bedsOnLand, type BedName } from '../src/audio/ambience.ts';
 import { BANK, renderTake, SOUND_NAMES, soundDef, type SoundName } from '../src/audio/bank.ts';
 import { measure, type Measure } from '../src/audio/dsp.ts';
 import { LAND_SOUNDS, createEar } from '../src/audio/lands.ts';
+import { VALE_SOUNDS, callsInVale } from '../src/audio/vale.ts';
 import { ABILITY_SOUNDS, thingSound, autoSwing, barkOf, deathOf, material, soundsFor, stepOf } from '../src/audio/table.ts';
 
 const takes = new Map<SoundName, Float32Array>(), stats = new Map<SoundName, Measure>();
@@ -111,6 +113,37 @@ describe('the land', () => {
     expect(keep.cold_wind).toBeGreaterThan(fire.cold_wind * 2);
     expect(at('briarvale', AREAS.southwood.x, AREAS.southwood.z).tree_wind).toBeGreaterThan(0.8);
     expect(at('briarvale', AREAS.stillmere.x, AREAS.stillmere.z).lake_lap).toBeGreaterThan(0.8);
+  });
+
+  it('has no place in the vale without a sound of its own, by day or after dark', () => {
+    const ids = Object.keys(AREAS) as (keyof typeof AREAS)[], signs = new Map<string, string>();
+    for (const id of ids) {
+      const p = VALE_SOUNDS[id], { x, z } = AREAS[id];
+      expect(callsInVale(x, z, 0), id).toBe(p.day);
+      for (const n of [...p.day, ...p.night ?? []]) expect(n[0] in BANK, `${id} ${n[0]}`).toBe(true);
+      // Whoever sings, circles or caws by day does not do it in the dark.
+      for (const [n] of p.night ?? p.day) expect(['crow', 'songbird', 'hawk', 'gull_far', 'hen'], `${id} by night`).not.toContain(n);
+      const sign = JSON.stringify([p.day, p.beds]); expect(signs.get(sign), `${id} sounds like another place`).toBeUndefined(); signs.set(sign, id);
+    }
+    // Between the places as well: birds in the fields, other ones towards the castle.
+    expect(callsInVale(60, 150, 0)).not.toBe(callsInVale(60, -60, 0)); expect(callsInVale(60, 150, 1)).not.toBe(callsInVale(60, 150, 0));
+  });
+
+  it('keeps bees in the hives, crickets in the grass after dark, and the wind out of the mine', () => {
+    const hives = at('briarvale', AREAS.hives.x, AREAS.hives.z), out = Object.fromEntries(BEDS.map((b) => [b, 0])) as Record<BedName, number>;
+    expect(hives.bees).toBeGreaterThan(0.8); expect(at('briarvale', AREAS.larkwell.x, AREAS.larkwell.z).bees).toBe(0);
+    bedsAt('briarvale', AREAS.hives.x, AREAS.hives.z, out, 1); expect(out.bees).toBeLessThan(0.5);
+    bedsAt('briarvale', AREAS.goldmeadow.x, AREAS.goldmeadow.z, out, 1); expect(out.insects).toBeGreaterThan(at('briarvale', AREAS.goldmeadow.x, AREAS.goldmeadow.z).insects);
+    const mine = at('briarvale', GALLERY.chamber.x, GALLERY.chamber.z); expect(mine.hall_air).toBeGreaterThan(0.4); expect(mine.cold_wind).toBeLessThan(0.6);
+    // Nothing of it is ever loud: all beds together stay under what a single blow has.
+    const db = (b: BedName): number => 10 ** (stat(b).loudDb / 20), hit = 10 ** (stat('hit_flesh').loudDb / 20);
+    for (const a of Object.values(AREAS)) for (const night of [0, 1]) { bedsAt('briarvale', a.x, a.z, out, night); expect(Math.hypot(...BEDS.map((b) => out[b] * db(b))), a.id).toBeLessThan(hit * 0.4); }
+  }, 60_000);
+
+  it('has a brook one hears before one sees it, and wet feet in it but not on its bridge', () => {
+    const p = BROOK[40]!, q = BROOK[41]!, l = Math.hypot(q.x - p.x, q.z - p.z), off = (m: number): number => at('briarvale', p.x - ((q.z - p.z) / l) * m, p.z + ((q.x - p.x) / l) * m).stream;
+    expect(off(0)).toBeGreaterThan(0.9); expect(off(12)).toBeLessThan(off(4)); expect(off(12)).toBeGreaterThan(0.1); expect(at('briarvale', AREAS.thornkeep.x, AREAS.thornkeep.z).stream).toBe(0);
+    expect(wading({ x: p.x, y: p.y - 0.5, z: p.z })).toBe(true); expect(wading({ x: p.x, y: p.y + 1, z: p.z })).toBe(false); expect(wading({ x: AREAS.larkwell.x, y: 5, z: AREAS.larkwell.z })).toBe(false);
   });
 
   it('leaves the volcano to the frontier', () => {
