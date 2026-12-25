@@ -1,0 +1,123 @@
+0:00  L30  level   level 30
+0:00  L30  place   Hearthmere
+0:00  L30  person  Ansgar Thole
+0:01  L30          -> a golden mark: Ansgar Thole (3 m)
+0:17  L30  quest   Halt, Who Goes There
+        offered at level 30, meant for 30
+0:19  L30          -> to Cordula Frane with Halt, Who Goes There (67 m)
+0:20  L30  person  Ingram Stout
+0:29  L30  person  Peg Thaw
+0:31  L30  person  Cordula Frane
+0:31  L30  person  Town Notices
+0:32  L30  person  Emmot Lathe
+0:33  L30  person  Odile Crumm
+0:48  L30  done    Halt, Who Goes There
+1:07  L30  quest   By the Stove
+        offered at level 30, meant for 30
+1:09  L30          -> a golden mark: Town Notices (6 m)
+1:10  L30  person  Sool's Second
+1:20  L30  quest   Not Indoors, Please
+        offered at level 30, meant for 30
+1:22  L30          -> a golden mark: Emmot Lathe (6 m)
+1:44  L30  quest   Which Side the Hinge Was
+        offered at level 30, meant for 30
+1:45  L30          -> a golden mark: Sool's Second (9 m)
+1:46  L30  person  Aurel Stint
+2:10  L30  quest   What a Guest Is
+        offered at level 30, meant for 32
+2:13  L30          -> a golden mark: Aurel Stint (13 m)
+2:40  L30  quest   An Item of Stock
+        offered at level 30, meant for 31
+2:42  L30          -> a golden mark: Odile Crumm (17 m)
+3:07  L30  quest   A Thicker Quilt
+        offered at level 30, meant for 30
+3:10  L30          -> a golden mark: Sibbet Marrow (45 m)
+3:15  L30  person  Sibbet Marrow
+3:15  L30  person  Harrow Nill
+3:37  L30  quest   I Can Read a Nine
+        offered at level 30, meant for 31
+3:40  L30          -> An Item of Stock: Blocks covered (174 m)
+3:43  L30  person  Jobst Amsel
+3:58  L30  foe     Rime Hog
+4:03  L30  foe     Shore Wolf
+4:14  L30  foe     Gut Crow
+4:16  L30  place   The Stacks
+4:29  L30  foe     Shiver
+4:32  L30  place   The Ice Sheds
+4:33  L30  foe     Old Cold
+5:01  L30  foe     Walking Block
+5:09  L30  foe     Number Nineteen
+5:23  something in the way at -276.3, -2556.7 towards -274.6, -2557.7
+6:45  L30          -> An Item of Stock: Shivers broken up (15 m)
+7:38  L30          -> to Aurel Stint with An Item of Stock (274 m)
+9:20  L30  person  Wilmot Dray
+9:35  L30  done    An Item of Stock
+9:36  L30          -> a golden mark: Town Notices (18 m)
+9:46  L30  quest   Blankets for Cold Persons
+        offered at level 30, meant for 31
+9:48  L30          -> By the Stove: Shore wolves slain (268 m)
+10:20  L30  place   The Draughts
+12:34  something in the way at -678.5, -2102.0 towards -677.8, -2100.1
+12:45  L30          -> A Thicker Quilt: Bundles of bristle (24 m)
+15:56  L30  foe     Let-Go Hound
+16:15  L30  foe     Letter Crow
+16:30  L30          -> Which Side the Hinge Was: Frames measured (66 m)
+18:22  L30          -> By the Stove: Hearths lit (8 m)
+18:59  L30          -> to Cordula Frane with By the Stove (329 m)
+21:22  L30  done    By the Stove
+21:42  L30  quest   The Party Is Still Present
+        offered at level 30, meant for 32
+21:44  L30          -> to Town Notices with Not Indoors, Please (5 m)
+21:52  L30          -> a golden mark: Town Notices (2 m)
+22:04  L30  quest   Smoke From a Chimney
+        offered at level 30, meant for 30
+22:06  L30          -> to Emmot Lathe with Which Side the Hinge Was (5 m)
+22:22  L30  done    Which Side the Hinge Was
+22:24  L30          -> a golden mark: Cordula Frane (10 m)
+22:41  L30  quest   Nine Words
+        offered at level 30, meant for 31
+22:43  L30          -> to Odile Crumm with A Thicker Quilt (8 m)
+22:56  L30  done    A Thicker Quilt
+23:17  L30  quest   A Barrel a Week
+        offered at level 30, meant for 31
+23:20  L30          -> Smoke From a Chimney: Hearths lit (260 m)
+25:33  L30          -> to Town Notices with Smoke From a Chimney (309 m)
+27:19  L30          -> Blankets for Cold Persons: Blocks covered (329 m)
+29:44  L30          -> a golden mark: Wenna Splitt (201 m)
+track -635,-2338 -635,-2338 -635,-2338 -635,-2338 -634,-2339 -603,-2349 -571,-2354 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -549,-2353 -547,-2356 -547,-2356 -546,-2360 -546,-2360 -546,-2360 -546,-2360 -546,-2360 -540,-2361 -540,-2361 -540,-2361 -540,-2361 -540,-2361 -532,-2362 -528,-2361 -528,-2361 -528,-2361 -528,-2361 -528,-2361 -536,-2350 -537,-2349 -537,-2349 -537,-2349 -537,-2349 -537,-2349 -521,-2371 -507,-2380 -507,-2380 -507,-2380 -507,-2380 -507,-2380 -478,-2388 -445,-2390 -420,-2370 -395,-2348 -369,-2328 -337,-2324 -307,-2339 -278,-2355 -252,-2374 -239,-2400 -235,-2433 -228,-2456 -228,-2456 -228,-2456 -228,-2456 -215,-2479 -234,-2490 -260,-2510 -274,-2521 -282,-2549 -272,-2563 -269,-2565 -268,-2567 -274,-2578 -287,-2597 -310,-2606 -314,-2607 -313,-2606 -312,-2607 -332,-2612 -339,-2629 -339,-2629 -338,-2632 -338,-2632 -338,-2632 -339,-2629 -339,-2632 -347,-2602 -347,-2595 -347,-2592 -349,-2591 -325,-2597 -297,-2595 -282,-2603 -267,-2612 -264,-2614 -264,-2614 -267,-2604 -278,-2582 -300,-2558 -302,-2553 -313,-2536 -335,-2512 -356,-2491 -380,-2476 -387,-2480 -390,-2482 -407,-2462 -409,-2458 -410,-2455 -410,-2451 -410,-2451 -410,-2451 -428,-2434 -451,-2411 -473,-2388 -504,-2377 -519,-2372 -528,-2361 -528,-2361 -528,-2361 -544,-2358 -544,-2358 -535,-2362 -529,-2336 -539,-2305 -539,-2276 -538,-2252 -556,-2250 -563,-2218 -566,-2189 -566,-2189 -577,-2187 -580,-2187 -580,-2187 -580,-2187 -584,-2187 -604,-2188 -604,-2188 -620,-2188 -643,-2187 -643,-2187 -643,-2187 -643,-2187 -643,-2187 -624,-2167 -624,-2167 -624,-2161 -620,-2131 -623,-2117 -623,-2117 -623,-2117 -623,-2117 -650,-2106 -650,-2106 -664,-2107 -684,-2101 -686,-2100 -686,-2100 -689,-2099 -689,-2099 -690,-2099 -690,-2099 -690,-2099 -690,-2099 -677,-2093 -652,-2077 -652,-2073 -652,-2073 -650,-2058 -650,-2058 -648,-2060 -648,-2060 -648,-2060 -631,-2078 -627,-2076 -627,-2076 -615,-2072 -602,-2045 -595,-2014 -590,-1993 -585,-1972 -589,-1946 -589,-1946 -588,-1940 -589,-1929 -589,-1929 -589,-1929 -589,-1900 -610,-1883 -621,-1880 -621,-1880 -620,-1884 -631,-1879 -631,-1876 -629,-1879 -629,-1877 -630,-1878 -630,-1878 -630,-1878 -653,-1885 -664,-1887 -664,-1887 -664,-1888 -665,-1918 -662,-1948 -662,-1948 -662,-1954 -650,-1966 -636,-1975 -636,-1975 -636,-1975 -633,-1978 -623,-1979 -612,-1970 -612,-1970 -612,-1953 -617,-1947 -635,-1946 -635,-1946 -655,-1951 -654,-1962 -630,-1984 -616,-1979 -609,-1962 -609,-1950 -611,-1941 -625,-1953 -633,-1979 -648,-1967 -659,-1959 -692,-1957 -721,-1946 -719,-1951 -696,-1975 -681,-2003 -677,-2035 -673,-2067 -669,-2100 -670,-2132 -670,-2132 -669,-2145 -656,-2175 -652,-2180 -652,-2180 -652,-2180 -646,-2186 -625,-2210 -609,-2238 -608,-2264 -598,-2278 -583,-2286 -583,-2314 -559,-2335 -573,-2327 -598,-2307 -610,-2336 -590,-2354 -557,-2355 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -549,-2353 -547,-2356 -547,-2356 -547,-2356 -547,-2356 -546,-2360 -546,-2360 -546,-2360 -548,-2356 -548,-2351 -548,-2351 -548,-2351 -540,-2348 -540,-2348 -540,-2348 -540,-2348 -540,-2348 -540,-2348 -540,-2348 -540,-2348 -526,-2341 -537,-2313 -553,-2288 -569,-2263 -569,-2230 -569,-2197 -569,-2164 -570,-2131 -568,-2113 -583,-2097 -581,-2089 -550,-2083 -537,-2073 -561,-2053 -561,-2050 -562,-2049 -586,-2028 -609,-2004 -623,-1986 -623,-1986 -630,-1982 -650,-1964 -652,-1959 -652,-1959 -652,-1959 -655,-1959 -655,-1968 -655,-2001 -655,-2034 -654,-2067 -649,-2094 -649,-2094 -649,-2112 -648,-2145 -645,-2177 -645,-2177 -645,-2177 -638,-2196 -636,-2224 -634,-2256 -633,-2289 -632,-2312 -639,-2331 -625,-2344 -593,-2353 -561,-2356 -547,-2358 -545,-2359 -517,-2376 -486,-2386 -453,-2389 -425,-2376 -401,-2353 -376,-2332 -345,-2324 -315,-2335 -285,-2350 -258,-2369 -239,-2392 -236,-2425 -229,-2452 -229,-2452 -228,-2455 -218,-2469 -227,-2495 -257,-2508 -274,-2521 -281,-2546 -269,-2566 -268,-2569 -268,-2569 -270,-2566 -280,-2547 -278,-2523 -257,-2513 -228,-2500 -232,-2500 -265,-2503 -291,-2521
+
+warrior: level 30 after 30 min, 0 deaths, 52 kills, 5 quests, 44883 coins; xp discovery 3965, quest 22125, kill 15728
+levels: 30 at 0:00  30 at 0:00
+more than 3 min without news: 5:09-9:20 after Number Nineteen; 10:20-15:56 after The Draughts; 16:15-21:22 after Letter Crow; 23:17-30:00 after A Barrel a Week
+time: walk 45%, fight 22%, read 18%, rest 7%, work 4%, idle 3%, dead 0%; words 15% of it all, the rest of the reading is buttons and lessons (offers 11.4%, rewards 3.6%, buttons 2.5%, shops 0.3%); walking with nobody and nothing near 125 s
+min  walk fight read rest work  alone  where | new
+  0    14    0   42    0    0     3  Hearthmere | level level 30; place Hearthmere; person Ansgar Thole; quest Halt, Who Goes There; person Ingram Stout; person Peg Thaw; person Cordula Frane; person Town Notices; person Emmot Lathe; person Odile Crumm; done Halt, Who Goes There
+  1     3    0   52    0    0     0  Hearthmere | quest By the Stove; person Sool's Second; quest Not Indoors, Please; quest Which Side the Hinge Was; person Aurel Stint
+  2     4    0   52    0    0     0  Hearthmere | quest What a Guest Is; quest An Item of Stock
+  3    27    0   30    0    0     9  Hearthmere | quest A Thicker Quilt; person Sibbet Marrow; person Harrow Nill; quest I Can Read a Nine; person Jobst Amsel; foe Rime Hog
+  4    42    8    0    9    1     0  The Stacks, The Ice Sheds | foe Shore Wolf; foe Gut Crow; place The Stacks; foe Shiver; place The Ice Sheds; foe Old Cold
+  5    35   19    0    0    6     0  The Ice Sheds | foe Walking Block; foe Number Nineteen
+  6    16   21    0   11   10     0  The Ice Sheds | 
+  7    32   24    0    0    2     1  The Ice Sheds | 
+  8    25   22    0   13    1     0  The Ice Sheds | 
+  9    37    0   20    0    0     9  Hearthmere | person Wilmot Dray; done An Item of Stock; quest Blankets for Cold Persons
+ 10    28   20    0   10    1    20  Hearthmere, The Draughts | place The Draughts
+ 11    18   28    0   13    1     1  The Draughts | 
+ 12    11   36    0   10    1     0  The Draughts | 
+ 13     7   26    0   26    1     1  The Draughts | 
+ 14    33   25    0    1    1     1  The Draughts | 
+ 15    14   42    0    2    2     3  The Draughts | foe Let-Go Hound
+ 16    20   24    0   11    2     2  The Draughts | foe Letter Crow
+ 17    21   21    0    9    8     0  The Draughts | 
+ 18    40    0    0    0   15     0  The Draughts | 
+ 19    37   16    0    6    1     0  The Draughts | 
+ 20    56    0    0    4    0    34  The Draughts, Hearthmere | 
+ 21     7    0   49    0    0     1  Hearthmere | done By the Stove; quest The Party Is Still Present
+ 22     3    0   51    0    0     0  Hearthmere | quest Smoke From a Chimney; done Which Side the Hinge Was; quest Nine Words; done A Thicker Quilt
+ 23    40    0   18    0    0    18  Hearthmere, The Draughts | quest A Barrel a Week
+ 24    38   16    0    0    6     1  The Draughts | 
+ 25    27   16    0   10    5     0  The Draughts | 
+ 26    48   11    0    0    1     8  The Draughts, Hearthmere | 
+ 27    52    0    6    0    0    12  Hearthmere | 
+ 28    44   11    0    0    4     0  The Stacks, The Ice Sheds | 
+ 29    35   14    0    0    8     0  The Ice Sheds | 
