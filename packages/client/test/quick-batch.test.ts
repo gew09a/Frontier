@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { QuickBatch } from '../src/render/env/quickBatch.ts';
+import { viewFocus } from '../src/render/materials/toon.ts';
 
 /** What the renderer would send: which piece of the geometry, how much of it, and whose matrix. */
 interface Seen { _multiDrawStarts: Int32Array; _multiDrawCounts: Int32Array; _multiDrawCount: number; _indirectTexture: THREE.DataTexture }
@@ -105,5 +106,13 @@ describe('a batch that knows where its things are', () => {
     // Without making lists of it for the eyes of a test.
     const f = a as unknown as Hooks, g = b as unknown as Hooks, old = (): void => { f.onBeforeShadow({}, a, eye, sun, a.geometry, a.material, null); f.onBeforeRender({}, null, eye, a.geometry, a.material, null); }, quick = (): void => { b.intersectsFrustum(see(eye, planes.eye)); if (b.intersectsFrustum(see(sun, planes.sun))) g.onBeforeShadow(card, b, eye, sun, b.geometry, b.material, null); g.onBeforeRender(card, null, eye, b.geometry, b.material, null); };
     took(old); took(quick); const before = took(old), now = took(quick); expect(now, `${now} against ${before} ms`).toBeLessThan(before * 0.5);
+  });
+
+  it('throws the shadow of what stands further off with the plainer model, and draws the picture as before', () => {
+    const [, b] = pair(60); for (let i = 0; i < 60; i++) { b.addInstance(1); b.setMatrixAt(i, new THREE.Matrix4().makeTranslation((i % 10) * 7 - 32, 0, Math.floor(i / 10) * 7 - 18)); } b.rougher.set(1, 0);
+    eye.position.set(0, 30, 60); eye.lookAt(0, 0, 0); eye.updateMatrixWorld(true); sun.position.set(0, 60, 1); sun.lookAt(0, 0, 0); sun.updateMatrixWorld(true);
+    Object.assign(viewFocus, { on: true, x: 0, z: 0 }); frame(b); b.setMatrixAt(0, new THREE.Matrix4().makeTranslation(-32, 0, -18)); const { shadow, picture } = frame(b); Object.assign(viewFocus, { on: false });
+    const near = SHAPES[1]!.index!.count, plain = SHAPES[0]!.index!.count, far = (id: number): boolean => Math.hypot((id % 10) * 7 - 32, Math.floor(id / 10) * 7 - 18) > 14 + 0.7;
+    expect(picture!.every((q) => q[1] === near)).toBe(true); expect(shadow!.length).toBeGreaterThan(30); for (const [, n, id] of shadow!) expect(n, `thing ${id}`).toBe(far(id!) ? plain : near);
   });
 });
