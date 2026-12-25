@@ -18,170 +18,102 @@
 
 Running 6 tests using 1 worker
 
-(node:2973) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3218) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 REC 
-  ✓  1 tests/e2e/zz-diag.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (50.9s)
+  ✓  1 tests/e2e/zz-diag.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.3m)
 REC 
-  ✓  2 tests/e2e/zz-diag.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (19.9s)
-REC 85015 her 27.0 server 27.0 f 33 prompt false open 
-REC 85018 DEV {"k":"level","level":4}
-REC 85020 DEV {"k":"teleport","x":34,"z":120.2}
-REC 85060 her 27.0 server 27.0 f 33 prompt true open 
-REC 85331 frame of 271 ms
-REC 85331 her 5.0 server 5.0 f null prompt false open 
-REC 85546 frame of 194 ms
-REC 85661 her 4.9 server 5.0 f 30 prompt true open 
-REC 85697 her 4.8 server 5.0 f 30 prompt true open 
-REC 85739 her 4.4 server 4.9 f 30 prompt true open 
-REC 85759 her 4.3 server 4.9 f 30 prompt true open 
-REC 85811 her 4.0 server 4.4 f 30 prompt true open 
-REC 85832 her 3.9 server 4.4 f 30 prompt true open 
-REC 85853 her 3.7 server 4.1 f 30 prompt true open 
-REC 85870 her 3.6 server 4.1 f 30 prompt true open 
-REC 85886 her 3.4 server 3.8 f 30 prompt true open 
-REC 85905 her 3.3 server 3.8 f 30 prompt true open 
-REC 85923 her 3.2 server 3.8 f 30 prompt true open 
-REC 85936 her 3.1 server 3.3 f 30 prompt true open 
-REC 85952 her 3.0 server 3.3 f 30 prompt true open 
-REC 85973 her 2.9 server 3.3 f 30 prompt true open 
-REC 85988 her 2.8 server 3.0 f 30 prompt true open 
-REC 86005 her 2.7 server 3.0 f 30 prompt true open 
-REC 86024 her 2.6 server 3.0 f 30 prompt true open 
-REC 86037 her 2.5 server 2.7 f 30 prompt true open 
-REC 86079 her 2.2 server 2.7 f 30 prompt true open 
-REC 86092 her 2.1 server 2.3 f 30 prompt true open 
-REC 86108 her 2.0 server 2.3 f 30 prompt true open 
-REC 86123 her 1.9 server 2.3 f 30 prompt true open 
-REC 86145 her 1.8 server 2.0 f 30 prompt true open 
-REC 86169 her 1.7 server 2.0 f 30 prompt true open 
-REC 86188 her 1.7 server 1.8 f 30 prompt true open 
-REC 86236 her 1.7 server 1.7 f 30 prompt true open 
-REC 86283 KEY KeyF
-REC 86342 her 1.7 server 1.7 f 30 prompt false open talk
-REC 86442 her 1.7 server 1.7 f 30 prompt false open talk is-waiting
-REC 86488 her 1.7 server 1.7 f 30 prompt false open trainer 
-REC 86715 frame of 200 ms
-REC 88304 frame of 1589 ms
-REC 90481 frame of 2153 ms
-REC 92947 frame of 2454 ms
-REC 100328 frame of 7367 ms
-REC 107855 frame of 7527 ms
-REC 108080 DEV {"k":"teleport","x":34,"z":120.2}
-REC 108103 her 1.7 server 1.7 f 30 prompt true open 
-REC 108382 frame of 279 ms
-REC 108382 her 5.0 server 5.0 f null prompt false open 
-REC 108479 her 4.7 server 5.0 f 30 prompt true open 
-REC 108507 her 4.4 server 4.8 f 30 prompt true open 
-REC 108573 her 4.0 server 4.4 f 30 prompt true open 
-REC 108615 her 3.8 server 4.0 f 30 prompt true open 
-REC 108645 her 3.6 server 3.7 f 30 prompt true open 
-REC 108663 her 3.5 server 3.7 f 30 prompt true open 
-REC 108706 her 3.2 server 3.4 f 30 prompt true open 
-REC 108722 her 3.1 server 3.4 f 30 prompt true open 
-REC 108739 her 2.9 server 3.1 f 30 prompt true open 
-REC 108758 her 2.8 server 3.1 f 30 prompt true open 
-REC 108782 her 2.7 server 3.1 f 30 prompt true open 
-REC 108795 her 2.6 server 2.7 f 30 prompt true open 
-REC 108808 her 2.5 server 2.7 f 30 prompt true open 
-REC 108823 her 2.4 server 2.7 f 30 prompt true open 
-REC 108843 her 2.3 server 2.3 f 30 prompt true open 
-REC 108855 her 2.1 server 2.3 f 30 prompt true open 
-REC 108871 her 2.0 server 2.3 f 30 prompt true open 
-REC 108890 her 1.9 server 2.0 f 30 prompt true open 
-REC 108926 her 1.7 server 2.0 f 30 prompt true open 
-REC 108942 her 1.7 server 1.7 f 30 prompt true open 
-REC 108955 her 1.6 server 1.7 f 30 prompt true open 
-REC 108986 her 1.6 server 1.6 f 30 prompt true open 
-REC 109063 KEY KeyF
-REC 109105 her 1.6 server 1.6 f 30 prompt false open talk
-REC 109314 frame of 141 ms
-REC 109314 her 1.6 server 1.6 f 30 prompt false open trainer 
-  ✓  3 tests/e2e/zz-diag.spec.ts:96:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (24.4s)
-REC 109418 DEV {"k":"tale","id":"tale:boars","state":"active"}
-REC 109431 her 1.6 server 1.6 f 30 prompt true open 
-REC 109434 DEV {"k":"tale","id":"tale:seed","state":"active"}
-REC 109436 DEV {"k":"teleport","x":-149,"z":156}
-REC 109624 frame of 155 ms
-REC 109624 her 185.6 server 185.6 f null prompt false open 
-REC 110484 frame of 472 ms
-REC 112167 frame of 1665 ms
-REC 119911 frame of 7745 ms
-REC 124171 frame of 4233 ms
-REC 124273 her 185.6 server 185.6 f null prompt false open vale 
-REC 125501 frame of 1228 ms
-REC 127649 frame of 2110 ms
-REC 129656 frame of 1990 ms
-REC 135354 frame of 5685 ms
-REC 141556 frame of 6202 ms
-REC 141569 her 185.6 server 185.6 f null prompt false open 
-REC 141593 DEV {"k":"god","on":true}
-REC 141601 DEV {"k":"teleport","x":-170.70000000000002,"z":135.2}
-REC 141689 her 204.9 server 204.9 f 120 prompt true open 
-REC 141868 frame of 144 ms
-REC 141999 KEY KeyF
-REC 142051 her 204.9 server 204.9 f null prompt false open 
-REC 143516 her 204.9 server 204.9 f 120 prompt true open 
-REC 143551 her 204.9 server 204.9 f null prompt false open 
-REC 143763 frame of 212 ms
-  ✓  4 tests/e2e/zz-diag.spec.ts:128:3 › M8 Briarvale › the farm: found, on the map, and work to do (34.5s)
-REC 143906 DEV {"k":"teleport","x":-139.43087010212753,"z":138.90117654909622}
-REC 143935 her 174.0 server 174.0 f null prompt false open 
-REC 144204 frame of 138 ms
-REC 144241 DEV {"k":"level","level":8}
-REC 144246 KEY Tab
-REC 144250 KEY KeyT
-REC 144398 frame of 165 ms
-REC 144398 her 174.4 server 174.0 f null prompt false open 
-REC 144436 her 174.9 server 174.2 f null prompt false open 
-REC 144441 her 175.0 server 174.2 f null prompt false open 
-REC 144656 frame of 215 ms
-REC 144656 her 175.9 server 175.1 f null prompt false open 
-REC 144689 her 176.4 server 175.6 f null prompt false open 
-REC 144697 her 176.6 server 176.1 f null prompt false open 
-REC 144757 her 177.0 server 176.5 f null prompt false open 
-REC 144777 her 177.1 server 176.5 f null prompt false open 
-REC 144803 her 177.2 server 176.9 f null prompt false open 
-REC 144832 her 177.2 server 177.2 f null prompt false open 
-REC 144913 KEY Digit1
-REC 145190 frame of 220 ms
-REC 145320 frame of 131 ms
-REC 145611 KEY Digit1
-REC 146287 KEY Digit1
-REC 146962 KEY Digit1
-REC 147236 frame of 187 ms
-REC 147639 KEY Digit1
-REC 148329 KEY Digit1
-REC 148460 her 177.2 server 177.2 f 599 prompt true open 
-REC 148999 KEY Digit1
-  ✓  5 tests/e2e/zz-diag.spec.ts:149:3 › M8 Briarvale › a boar: fought, looted, counted (5.1s)
-REC 149017 DEV {"k":"teleport","x":156,"z":78}
-REC 149278 frame of 237 ms
-REC 149278 her 130.8 server 130.8 f null prompt false open 
-REC 149530 frame of 131 ms
-REC 149781 frame of 251 ms
-REC 152693 frame of 2390 ms
-REC 157727 frame of 4891 ms
-REC 160174 frame of 2446 ms
-REC 167219 frame of 7046 ms
-REC 167233 DEV {"k":"teleport","x":-176,"z":52}
-REC 167387 frame of 151 ms
-REC 167387 her 222.4 server 222.4 f null prompt false open 
-REC 170481 frame of 2033 ms
-REC 176941 frame of 6390 ms
-REC 183205 frame of 6265 ms
-REC 183235 DEV {"k":"teleport","x":-34,"z":-184}
-REC 183363 frame of 134 ms
-REC 183363 her 316.6 server 316.6 f null prompt false open 
-REC 183562 frame of 159 ms
-REC 185299 frame of 876 ms
-REC 186368 frame of 1051 ms
-REC 187912 frame of 1529 ms
-REC 190822 frame of 2910 ms
-REC 192220 frame of 1398 ms
-REC 196720 frame of 4500 ms
-REC 196731 DEV {"k":"teleport","x":0,"z":130}
-REC 196797 her 34.3 server 34.3 f null prompt false open 
-  ✓  6 tests/e2e/zz-diag.spec.ts:163:3 › M8 Briarvale › places worth a picture (48.1s)
+  ✓  2 tests/e2e/zz-diag.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (40.9s)
+REC 137317 her 27.0 server 27.0 f 33 prompt false open 
+REC 137319 DEV {"k":"level","level":4}
+REC 137326 her 27.0 server 27.0 f 33 prompt true open 
+REC 137334 DEV {"k":"teleport","x":34,"z":120.2}
+REC 137670 frame of 317 ms
+REC 137670 her 5.0 server 5.0 f null prompt false open 
+REC 137861 frame of 168 ms
+REC 138011 her 4.9 server 5.0 f 30 prompt true open 
+REC 138040 her 4.8 server 5.0 f 30 prompt true open 
+REC 138061 her 4.5 server 4.9 f 30 prompt true open 
+REC 138090 her 4.4 server 4.9 f 30 prompt true open 
+REC 138122 her 4.2 server 4.4 f 30 prompt true open 
+REC 138144 her 4.1 server 4.4 f 30 prompt true open 
+REC 138166 her 3.9 server 4.1 f 30 prompt true open 
+REC 138184 her 3.8 server 4.1 f 30 prompt true open 
+REC 138209 her 3.7 server 3.8 f 30 prompt true open 
+REC 138223 her 3.6 server 3.8 f 30 prompt true open 
+REC 138241 her 3.4 server 3.8 f 30 prompt true open 
+REC 138263 her 3.2 server 3.4 f 30 prompt true open 
+REC 138284 her 3.1 server 3.4 f 30 prompt true open 
+REC 138305 her 3.0 server 3.1 f 30 prompt true open 
+REC 138327 her 2.9 server 3.1 f 30 prompt true open 
+REC 138342 her 2.8 server 3.1 f 30 prompt true open 
+REC 138372 her 2.6 server 2.8 f 30 prompt true open 
+REC 138416 her 2.3 server 2.5 f 30 prompt true open 
+REC 138438 her 2.2 server 2.5 f 30 prompt true open 
+REC 138457 her 2.1 server 2.1 f 30 prompt true open 
+REC 138476 her 2.0 server 2.1 f 30 prompt true open 
+REC 138501 her 1.8 server 2.1 f 30 prompt true open 
+REC 138513 her 1.8 server 1.8 f 30 prompt true open 
+REC 138569 her 1.8 server 1.7 f 30 prompt true open 
+REC 138607 her 1.7 server 1.7 f 30 prompt true open 
+REC 138639 KEY KeyF
+REC 138677 her 1.7 server 1.7 f 30 prompt false open talk
+REC 138790 her 1.7 server 1.7 f 30 prompt false open talk is-waiting
+REC 138847 her 1.7 server 1.7 f 30 prompt false open trainer 
+REC 139156 frame of 309 ms
+REC 141290 frame of 2135 ms
+REC 144765 frame of 3418 ms
+REC 149151 frame of 4385 ms
+REC 157833 frame of 8673 ms
+REC 162227 frame of 4394 ms
+REC 175222 frame of 12995 ms
+REC 175500 DEV {"k":"teleport","x":34,"z":120.2}
+REC 175536 frame of 121 ms
+REC 175536 her 1.7 server 1.7 f 30 prompt true open 
+REC 175962 frame of 411 ms
+REC 175962 her 5.0 server 5.0 f null prompt false open 
+REC 175972 KEY KeyF
+  ✘  3 tests/e2e/zz-diag.spec.ts:96:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (1.1m)
+  -  4 tests/e2e/zz-diag.spec.ts:128:3 › M8 Briarvale › the farm: found, on the map, and work to do
+  -  5 tests/e2e/zz-diag.spec.ts:149:3 › M8 Briarvale › a boar: fought, looted, counted
+  -  6 tests/e2e/zz-diag.spec.ts:163:3 › M8 Briarvale › places worth a picture
 
-  6 passed (3.7m)
+
+  1) tests/e2e/zz-diag.spec.ts:96:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('.win--talk')
+    Expected: visible
+    Received: hidden
+    Timeout:  30000ms
+
+    Call log:
+      - Expect "toBeVisible" locator('.win--talk') with timeout 30000ms
+      - waiting for locator('.win--talk')
+        62 × locator resolved to <section hidden="" aria-label="Somebody" class="win win--talk is-waiting">…</section>
+           - unexpected value "hidden"
+
+
+      29 |     await expect(page.locator('.prompt')).toContainText(p.name);
+      30 |     await page.keyboard.press('KeyF');
+    > 31 |     await expect(page.locator('.win--talk')).toBeVisible();
+         |                                              ^
+      32 |     await expect(page.locator('.win--talk')).toContainText(p.name);
+      33 |   };
+      34 |
+        at speak (/home/runner/work/Frontier/Frontier/tests/e2e/zz-diag.spec.ts:31:46)
+        at /home/runner/work/Frontier/Frontier/tests/e2e/zz-diag.spec.ts:121:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/zz-diag-M8-Briarvale-a-tra-d7b34-nd-the-lesson-is-on-the-bar/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/zz-diag-M8-Briarvale-a-tra-d7b34-nd-the-lesson-is-on-the-bar/error-context.md
+
+    Error Context: test-results/zz-diag-M8-Briarvale-a-tra-d7b34-nd-the-lesson-is-on-the-bar/error-context.md
+
+  1 failed
+    tests/e2e/zz-diag.spec.ts:96:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar 
+  3 did not run
+  2 passed (4.0m)
