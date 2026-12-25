@@ -10,7 +10,7 @@ import { kitSteps, worldBatchSteps, type Item } from '../frontier/batch.ts';
 import { groundMeshSteps } from '../frontier/groundMesh.ts';
 import { createPuffs } from '../frontier/puffs.ts';
 import { ASIDE, BASE_ASIDE, KIT, OPENED as OPEN, structureScale, type KitId } from '../kit/structures.ts';
-import { createLightRig } from '../lights.ts';
+import { createLightRig, WIDE_M, WIDE_SIZE } from '../lights.ts';
 import { createFader } from '../kit/fade.ts';
 import { footOf, leaning, lieOf } from '../lie.ts';
 import { dist } from '../noise.ts';
@@ -45,6 +45,8 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
 const ROOM_M = 30;
 /** How much sooner everything turns into its silhouette where the computer is slow; and how far small things are seen there. */
 const PLAIN_LOD = 0.44, PLAIN_HIDE = 0.7;
+/** From one end of the vale one sees to the other. */
+const VALE_M = 900;
 export interface ValeEnvironment extends EnvironmentView { /** Triangles per model: [id:variant, near, far]. For budgets. */ kitStats(): [string, number, number][]; /** Everything that stands in it, as it stands there: for whoever checks that it makes sense (shared/sense). */ readonly standing: ReadonlySet<Item> }
 
 /** What stands for a structure here. */
@@ -98,16 +100,18 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   DRESSING.forEach((q, i) => { const seat = LAID.has(q.kind) ? lying(q.kind, q.x, q.z, q.yaw, q.s) : null, it = batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, seat?.y ?? valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, q.kind === 'ivy' ? 24 : 40, 140); if (seat) batch.lean(it, seat.right, seat.front); if (HUNG.has(q.kind)) houses.find((h) => Math.abs(h.s.x - q.x) < 9 && Math.abs(h.s.z - q.z) < 9 && onFloor(h.s, h.room, q.x, q.z, HUNG_M))?.hung.push({ it, hide: it.hide }); });
   for (const q of about) { const seat = lying(q.kind, q.x, q.z, q.yaw, q.s); batch.lean(batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, seat.y - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78), seat.right, seat.front); }
   yield 0.96;
+  /** Where a slow computer gets less than everybody else: how much. */
+  const poor = new Map<Item, { lod: number; hide: number }>();
   for (const p of trees) {
     cover.shares(p.x, p.z, share);
     // A wood hides its own depths: trees in it may turn into silhouettes sooner than one that stands alone.
-    const lod = Math.max(share[SHARE.forest]!, share[SHARE.pine]!, share[SHARE.web]!) > 0.5 ? 36 : 52;
-    // Old trees are landmarks and stay as long as the hills do; what grows under them does not.
+    const deep = Math.max(share[SHARE.forest]!, share[SHARE.pine]!, share[SHARE.web]!) > 0.5;
+    // Trees stay as long as the hills do: all of them in their plain shape cost less than four in full. Only where there is no card what is no landmark ends sooner.
     // The bare land: the stair round the Old Oak is no hill.
     const lie = lieOf(valeLand, p.x, p.z, footOf(p.kind, p.s));
-    batch.add(p.kind, p.seed % KIT[p.kind].variants, p.x, lie.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, lod, p.h > 10 ? 330 : 150, lie, leaning(lie, p.h > 5));
+    poor.set(batch.add(p.kind, p.seed % KIT[p.kind].variants, p.x, lie.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, deep ? 62 : 76, p.h > 2.5 ? VALE_M : 260, lie, leaning(lie, p.h > 5)), { lod: deep ? 36 : 52, hide: p.h > 10 ? 330 : 150 });
   }
-  for (const u of low) { const lie = lieOf(valeLand, u.x, u.z, 0.9 * u.s); batch.add('bush', u.look, u.x, lie.y - 0.08, u.z, u.yaw, u.s, u.s, u.s, 26, 95, lie); }
+  for (const u of low) { const lie = lieOf(valeLand, u.x, u.z, 0.9 * u.s); poor.set(batch.add('bush', u.look, u.x, lie.y - 0.08, u.z, u.yaw, u.s, u.s, u.s, 26, 170, lie), { lod: 26, hide: 95 }); }
   yield 0.97;
   const life = yield* from(0.97, 0.99, lifeSteps());
 
@@ -131,8 +135,9 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     kitStats: () => batch.stats(), standing: batch.items,
     // Without real shadows the ground carries painted ones, and everything is a shade darker: light without shadow bleaches.
     setDetail(level) {
-      if (plain !== (level === 0)) { for (const it of batch.items) { const o = full.get(it) ?? { lod: it.lod, hide: it.hide }; full.set(it, o); const small = o.hide < 200 && o.hide !== ROOM_M; it.lod = level === 0 ? o.lod * PLAIN_LOD : o.lod; if (small && it.hide > 0) it.hide = level === 0 ? o.hide * PLAIN_HIDE : o.hide; } lastX = Infinity; }
+      if (plain !== (level === 0)) { for (const it of batch.items) { const o = full.get(it) ?? { lod: it.lod, hide: it.hide }, less = poor.get(it) ?? o; full.set(it, o); const small = less.hide < 200 && o.hide !== ROOM_M; it.lod = level === 0 ? less.lod * PLAIN_LOD : o.lod; if (it.hide > 0) it.hide = level > 0 ? o.hide : small ? less.hide * PLAIN_HIDE : less.hide; } lastX = Infinity; }
       if (plain !== (level === 0)) { foliage.sparse(level === 0); lastX = Infinity; }
+      if (level > 0) lights.reach(level > 1 ? WIDE_M : 30, level > 1 ? WIDE_SIZE : undefined);
       plain = level === 0; DIM.value = plain ? 0.62 : 0; mood.exposure = plain ? 0.88 : 1; },
     // Under somebody's roof the camera stays in the room if it can. Outside there is no ceiling.
     ceiling: (x, z) => (home === null ? (below ? (galleryDistance(x, z) < -0.2 ? below + 4.5 : -Infinity) : Infinity) : onFloor(home.s, home.room, x, z, 0.1) ? home.y + home.room.top * (home.s.kind === 'windmill' ? 2 : 1) : -Infinity),

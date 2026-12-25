@@ -22,6 +22,7 @@ uniform vec4 uRect;
 uniform vec2 uFocus;
 ${k.grass ? 'uniform vec4 uGrass;' : ''}
 uniform vec2 uBlades;
+uniform float uMuch;
 const float TILE = ${k.tile.toFixed(1)};
 float hgt( vec2 p ) {
   // Exactly Heightfield.height(): same grid, same diagonal.
@@ -49,6 +50,8 @@ const PLACE = (k: CoverKind) => /* glsl */`
   ${k.anywhere ? '' : 'alive *= step( m.g, 0.4 ) * step( ( 1.0 - m.r ) * 8.0, 60.0 ) * step( 2.7 + r * 0.8, ( 1.0 - m.r ) * 8.0 );'}
   alive *= step( 0.0, uv.x ) * step( uv.x, 1.0 ) * step( 0.0, uv.y ) * step( uv.y, 1.0 );
   ${k.grass ? 'alive *= step( h1( b * 1.7 + 11.0 ) * 1.25, uGrass.y );' : ''}
+  // Where less grows, the last ones in the list (their place in it stands in the matrix, see crop.ts) are small, and smaller, and then gone.
+  alive *= clamp( ( uMuch * 1.1 - instanceMatrix[3].y ) * 10.0, 0.0, 1.0 );
   // Shrink toward the edge of the tile, so nothing pops in.
   float edge = 1.0 - smoothstep( 0.36 * uBlades.y, 0.49 * uBlades.y, length( b - uFocus ) / TILE );
   vSpot = vec3( b, alive * edge );
@@ -113,18 +116,22 @@ export interface Foliage {
   dispose(): void;
 }
 
+/** So much more or less of a kind from one picture to the next, at most. */
+const GROWS = 0.012;
+
 export const createFoliage = (g: GroundData): Foliage => createCover(g.uniforms, KINDS, ASH);
 
 /** `own`: GLSL the kinds may call, and whatever uniforms it needs are taken from `uniforms`. */
 export function createCover(uniforms: GroundData['uniforms'], kinds: readonly CoverKind[], own: string): Foliage {
-  const object = new THREE.Group(), view = new View(), made: { crop: Crop; mat: THREE.Material; n: number; k: number; thin: boolean }[] = [];
+  const object = new THREE.Group(), view = new View(), made: { crop: Crop; mat: THREE.Material; n: number; /** What share is wanted, and how far that is by now. */ k: number; now: number; much: { value: number }; thin: boolean }[] = [];
   object.name = 'foliage';
   const rnd = mulberry32(31337), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
   for (const k of kinds) {
+    const much = { value: 1 };
     const mat = createWorldMaterial({
       key: `cover-${k.name}`, leafy: true,
       patch: (sh) => {
-        Object.assign(sh.uniforms, uniforms, { uFocus: focus }, bladeUniforms, PAINTED ? { uGrass: styleUniforms.uGrass } : {});
+        Object.assign(sh.uniforms, uniforms, { uFocus: focus, uMuch: much }, bladeUniforms, PAINTED ? { uGrass: styleUniforms.uGrass } : {});
         sh.vertexShader = sh.vertexShader
           .replace('void main() {', `${PARS(k, own)}\nvoid main() {`)
           .replace('#include <color_vertex>', `#include <color_vertex>\n${PLACE(k)}`)
@@ -144,14 +151,17 @@ export function createCover(uniforms: GroundData['uniforms'], kinds: readonly Co
     }
     const crop = createCrop(propGeometry(k.prop), mat, spots, k.tile, 0, k.tile * 0.49); crop.mesh.name = k.name;
     object.add(crop.mesh);
-    made.push({ crop, mat, n: k.count, k: 1, thin: k.thin === true });
+    made.push({ crop, mat, n: k.count, k: 1, now: -1, much, thin: k.thin === true });
   }
   return {
     object,
     update(x, z, density, camera) {
       focus.value.set(x, z); view.look(x, z, camera);
       // Instances are in random order, so drawing fewer thins evenly. Used inside walls, where little grows anyway.
-      for (const f of made) f.crop.show(Math.round(f.n * density * f.k * (f.thin ? bladeShare() : 1)), view);
+      for (const f of made) {
+        f.now = f.now < 0 ? f.k : f.now + Math.max(-GROWS, Math.min(GROWS, f.k - f.now)); f.much.value = density * f.now * (f.thin ? bladeShare() : 1);
+        f.crop.show(Math.min(f.n, Math.round(f.n * f.much.value * 1.1)), view);
+      }
     },
     share(kind, k) { made[kind]!.k = k; },
     dispose() { for (const f of made) { f.crop.mesh.geometry.dispose(); f.crop.mesh.dispose(); f.mat.dispose(); } },

@@ -1,11 +1,19 @@
 import * as THREE from 'three';
 
-export interface LightRig { sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; group: THREE.Group; follow(focus: THREE.Vector3): void; dispose(): void }
+export interface LightRig { sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; group: THREE.Group; follow(focus: THREE.Vector3): void; /** How far shadows reach now, metres to each side. */ reach(half: number, size?: number): void; dispose(): void }
 
 /** Late afternoon, sun low in the south-west: enemies facing the players catch the key light. */
 export const SUN_DIR = new THREE.Vector3(-0.62, 0.72, 0.5).normalize();
 
 const SHADOW_SIZE = 2048;
+/** With a card that draws the whole finish they reach so far, on a map as fine as that. Where they end they fade out (materials/share.ts). */
+export const WIDE_M = 52, WIDE_SIZE = 4096;
+
+/** Another size of the field; the renderer makes the new map by itself. */
+export function shadowField(sun: THREE.DirectionalLight, half: number, size: number): void {
+  const c = sun.shadow.camera; if (c.right === half && sun.shadow.mapSize.x === size) return;
+  c.left = c.bottom = -half; c.right = c.top = half; c.updateProjectionMatrix(); sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null;
+}
 
 /**
  * Warm key against a cool violet-blue fill. The toon ramp turns that contrast into the shadow tint.
@@ -24,9 +32,10 @@ export function createLightRig(half = 21): LightRig {
   group.add(sun, sun.target, hemi);
 
   const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), SUN_DIR).normalize(), up = new THREE.Vector3().crossVectors(SUN_DIR, right);
-  const texel = (half * 2) / SHADOW_SIZE;
+  let texel = (half * 2) / SHADOW_SIZE;
   return {
     sun, hemi, group,
+    reach(wide, size = SHADOW_SIZE) { shadowField(sun, wide, size); texel = (wide * 2) / size; },
     follow(focus) {
       // Snap to whole shadow texels, otherwise edges crawl as the player moves.
       const u = Math.round(focus.dot(right) / texel) * texel, v = Math.round(focus.dot(up) / texel) * texel, w = focus.dot(SUN_DIR);

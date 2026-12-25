@@ -62,6 +62,8 @@ const VERT = /* glsl */`
     // The ground gets coarser with the distance, so the foot goes a little deeper into it.
     c.y -= 0.55 * smoothstep( 170.0, 640.0, d );
   #endif
+  // A country whose trees are painted only now: they come up on the hills and do not stand there at once.
+  stay = min( stay, clamp( ( uTime - frame.w ) / 1.6, 0.0, 1.0 ) );
   float alive = come < 0.996 && stay > 0.004 ? 1.0 : 0.0;
   vShare = come > 0.004 ? - come : stay > 0.996 ? 2.0 : stay;
   vec3 f = normalize( cameraPosition - c ), r = normalize( vec3( f.z, 0.0, - f.x ) + vec3( 1e-5, 0.0, 0.0 ) ), u = cross( f, r );

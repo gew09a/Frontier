@@ -81,6 +81,8 @@ const installed = (): ContinentSource => ({ land: theLand(), trees: (cx, cz) => 
 export function* continentSteps(zone: ZoneDef, source: ContinentSource = installed()): Steps<ContinentEnvironment> {
   const object = new THREE.Group(), { land } = source, last = new THREE.Vector3(1e9, 0, 0);
   /** What holds now; where it comes from and goes to. The renderer changes its mind in the middle of a ride, and then nothing may jump. */
+  /** Seconds since one has arrived. */
+  let calm = 0;
   let fine: Finesse = FINESSE[2]!, level: FinesseLevel = 2, was: Finesse = fine, way = 1;
   const finely = (dt: number): void => {
     if (way >= 1) return;
@@ -96,6 +98,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   const ways = createWays(land.roads);
   yield 0.05;
   const air = createAtmosphere(() => homes.inside), models = createModels(), portraits = createPortraits(CARD_LAYER - 0.5), homes = createHomes(models, () => { last.set(1e9, 0, 0); }), built = createBuiltView(models, high, homes), puffs = createPuffs();
+  air.shadows(true);
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
   const cells = createCells(models, land, labour, trees, () => fine, built.free), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), feet = PAINTED ? createFeetNear(trees) : null, weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null, dropFinds = land === theLand() ? showFinds() : null, signs = createFindSigns(high), streets = land === theLand() ? createStreets() : null, skyline = createSkyline(high);
   object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object, signs.object, skyline.object);
@@ -108,7 +111,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   for (const m of [terrain.water, toonStructureMaterial()]) samples.add(new THREE.Mesh(speck, m));
   object.add(samples);
   // Portraits need the renderer; the sky is drawn in every picture.
-  air.sky.onBeforeRender = (gl) => { portraits.paint(gl); };
+  air.sky.onBeforeRender = (gl) => { portraits.paint(gl, calm > 4); };
   const yards = (): void => { ways.setYards(structureFeed.yards()); };
   yards();
   built.onYards = yards;
@@ -136,7 +139,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
     standsWithin(x, z, r) { let n = 0; for (const t of models.items) if (t.made && t.mesh !== null && Math.hypot(t.x - x, t.z - z) < r) n++; return n; },
     setDetail(l) {
       if (l === level) return;
-      level = l; was = fine; way = 0;
+      level = l; was = fine; way = 0; air.shadows(l > 1);
       // Nobody has seen anything yet, or a cover hides it.
       if (last.x === 1e9 || coming) finely(GLIDE_S);
       last.set(1e9, 0, 0);
@@ -145,7 +148,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       worldUniforms.uTime.value = timeSec;
       viewFocus.on = true; viewFocus.x = focus.x; viewFocus.z = focus.z;
       if (camera) eye.copy(camera.position); else eye.set(focus.x, focus.y + 3, focus.z);
-      finely(dt); from(dt); probe.after?.('things');
+      finely(dt); from(dt); calm += dt; probe.after?.('things');
       terrain.look(eye); ways.update(focus.x, focus.z); probe.after?.('land');
       rested += dt;
       if ((rested > STIR_S && eye.distanceToSquared(last) > STIR_M * STIR_M) || smoke !== built.version) { rested = 0; choose(); } else signs.look(eye);
@@ -184,7 +187,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       probe.after?.('light');
     },
     *settle(focus, at, round = Infinity) {
-      eye.copy(at); stood.copy(focus); from(0); models.hush(true);
+      eye.copy(at); stood.copy(focus); from(0); models.hush(true); calm = 0;
       ways.update(focus.x, focus.z); terrain.look(eye); choose();
       if (at.y - land.height(at.x, at.z) < 48) patch.update(at.x, at.z);
       let near = false;
