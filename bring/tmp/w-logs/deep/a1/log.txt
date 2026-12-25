@@ -1,0 +1,13 @@
+porch {"calls":67,"triangles":132819,"programs":21,"geometries":53,"createMs":825,"updateMs":0.012}
+porch-was {"calls":65,"triangles":122255,"createMs":825,"updateMs":0.003}
+cloister {"calls":43,"triangles":74390,"createMs":825,"updateMs":0.007}
+cloister-was {"calls":43,"triangles":80616,"createMs":825,"updateMs":0.008}
+cryptstair {"calls":38,"triangles":102644,"createMs":825,"updateMs":0.005}
+cryptstair-was {"calls":40,"triangles":116718,"createMs":825,"updateMs":0.005}
+ossuary {"calls":33,"triangles":80806,"createMs":825,"updateMs":0.002}
+ossuary-was {"calls":38,"triangles":107684,"createMs":825,"updateMs":0.003}
+nightstair {"calls":58,"triangles":109680,"createMs":825,"updateMs":0.005}
+nightstair-was {"calls":59,"triangles":113848,"createMs":825,"updateMs":0.002}
+crossing {"calls":60,"triangles":115706,"createMs":825,"updateMs":0.003}
+crossing-was {"calls":57,"triangles":114652,"createMs":825,"updateMs":0.002}
+exit 0
