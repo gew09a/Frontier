@@ -1,0 +1,720 @@
+0:00  L17  level   level 17
+0:00  L17  place   Rootholm
+0:00  L17  level   level 2
+0:00  L17  place   Gannet Haven
+0:00  L17  person  Idony Pask
+0:00  L17  person  Linnet of the Quiet Holly
+0:00  L17  person  Thursday
+0:00  L17  person  Mab of the Long Lime
+0:00  L17  person  Knocking Post
+0:01  L17          -> a golden mark: Knocking Post (10 m)
+0:03  L17  person  Ysmay of the Quiet Holly
+0:15  L17  quest   For My Lamps
+        offered at level 17, meant for 16
+0:17  L17          -> a golden mark: Yarrow of the Three Sisters (40 m)
+0:20  L17  person  Marl of the Twice-Struck
+0:21  L17  person  Yarrow of the Three Sisters
+0:22  L17  person  Tove of the Twice-Struck
+0:33  L17  quest   Eye Level
+        offered at level 17, meant for 16
+0:35  L17          -> For My Lamps: Twists of moth dust (236 m)
+0:36  L17  person  Perrin of the Long Lime
+0:50  L17  foe     Moss Bear
+0:56  L17  foe     Crowned Stag
+0:58  L17  foe     Mast Boar
+0:58  L17  event   About a Beech
+1:00  L17  foe     Small Change
+1:00  L17  foe     Fern Wolf
+1:07  L17  place   The Leaffall
+1:09  L17  foe     Lamp Moth
+1:13  L17  event   About a Beech: He has crossed out the beech. (good)
+4:41  L17          -> to Knocking Post with For My Lamps (236 m)
+5:44  L17          -> to Cade of the Hollow Beech with Eleven Stools (444 m)
+6:42  L17  foe     Deathwatch Beetle
+6:57  L17  foe     Host Crossbow
+6:58  L17  foe     Ash Levy
+6:58  L17  foe     Fire-Pot Boy
+6:59  L17  foe     Toll Captain
+7:01  L17  foe     Twice-Fired
+7:02  L17  person  Garrick Lock
+7:04  L17  foe     Handprint Pike
+7:04  L17  foe     Ash Hound
+7:23  L17  person  Cade of the Hollow Beech
+7:37  L17  done    Eleven Stools
+7:46  L17  quest   Nobody Signs Them Out
+        offered at level 17, meant for 17
+7:53  L17  quest   Lift a Corner
+        offered at level 17, meant for 17
+7:55  L17          -> Lift a Corner: Dressings looked under (156 m)
+8:02  L17  foe     Swaddler
+8:04  L17  foe     Stitcher
+8:06  L17  place   The Silk Water
+8:12  L17  foe     Bobbin
+8:55  L17  gear    Boiled Cap of the Whetstone (uncommon head 17)
+11:08  L17          -> Nobody Signs Them Out: Bundles cut down (79 m)
+13:00  L17          -> to Cade of the Hollow Beech with Nobody Signs Them Out (179 m)
+13:26  L17  place   The Moth Lofts
+13:51  L17  done    Nobody Signs Them Out
+14:00  L17  done    Lift a Corner
+14:09  L17  quest   Behind the Spiders
+        offered at level 17, meant for 17
+14:18  L17  quest   Three Scars
+        offered at level 17, meant for 18
+14:20  L17          -> Three Scars: Sister Bodkin slain (268 m)
+15:00  L17  foe     Sister Bodkin
+15:43  L17  gear    Titanbone Chausses (epic legs 20)
+15:52  L17          -> to Cade of the Hollow Beech with Three Scars (197 m)
+16:48  L17  done    Three Scars
+16:48  L17  gear    Gallowglass Handguards (rare hands 19)
+16:49  L17  gear    Gallowglass Handguards (rare hands 19)
+16:51  L17          -> to Wenna of the Bent Thorn with Behind the Spiders (817 m)
+   18:00 86% life 0% to spend, at -3185,-552: nobody
+   18:02 98% life 0% to spend, at -3193,-544: nobody
+   18:04 100% life 0% to spend, at -3196,-536: nobody
+   18:06 100% life 0% to spend, at -3199,-537: nobody
+   18:08 100% life 0% to spend, at -3201,-534: nobody
+   18:10 100% life 0% to spend, at -3190,-527: host:crossbow19 11 m 100%
+   18:12 93% life 31% to spend, at -3180,-523: host:crossbow19 3 m 88%, host:toller19 13 m 100%, host:potter_boy19 15 m 100%, host:levy19 16 m 100%
+   18:14 73% life 40% to spend, at -3179,-521: host:levy19 2 m 100%, host:toller19 2 m 100%, host:crossbow19 2 m 66%, host:potter_boy19 14 m 100%
+   18:16 62% life 19% to spend, at -3179,-521: host:levy19 2 m 85%, host:toller19 2 m 94%, host:crossbow19 2 m 36%, host:potter_boy19 14 m 100%
+   18:18 48% life 34% to spend, at -3175,-520: host:crossbow19 2 m 14%, host:levy19 2 m 77%, host:toller19 2 m 91%, host:potter_boy19 11 m 100%
+   18:20 70% life 40% to spend, at -3175,-520: host:levy19 2 m 64%, host:toller19 2 m 88%, host:potter_boy19 11 m 100%
+   18:22 63% life 51% to spend, at -3175,-520: host:levy19 2 m 46%, host:toller19 2 m 85%, host:potter_boy19 11 m 100%
+   18:24 56% life 39% to spend, at -3175,-517: host:toller19 2 m 77%, host:levy19 3 m 26%, host:potter_boy19 12 m 100%
+   18:26 46% life 17% to spend, at -3175,-518: host:toller19 2 m 71%, host:levy19 3 m 5%, host:potter_boy19 11 m 100%
+   18:28 39% life 53% to spend, at -3173,-519: host:toller19 2 m 68%, host:potter_boy19 9 m 100%
+   18:30 35% life 27% to spend, at -3173,-519: host:toller19 2 m 58%, host:potter_boy19 9 m 100%
+   18:32 32% life 37% to spend, at -3173,-519: host:toller19 2 m 51%, host:potter_boy19 9 m 100%
+   18:34 20% life 16% to spend, at -3173,-515: host:toller19 2 m 41%, host:potter_boy19 11 m 100%
+   18:36 16% life 15% to spend, at -3173,-515: host:toller19 2 m 32%, host:potter_boy19 11 m 100%
+   18:38 12% life 24% to spend, at -3171,-517: host:toller19 2 m 23%, host:potter_boy19 9 m 100%
+   18:40 8% life 19% to spend, at -3171,-517: host:toller19 2 m 18%, host:potter_boy19 9 m 100%
+   18:42 5% life 28% to spend, at -3171,-517: host:toller19 2 m 10%, host:potter_boy19 9 m 100%
+        began at 100%, 35 s, most at once 4, potions 15: Host Crossbow 19 after 0 s dead, Fire-Pot Boy 19 after 3 s 100%, Ash Levy 19 after 3 s dead, Toll Captain 19 after 3 s 3%
+18:43  fell at -3170, -515, beside host:toller 19, host:potter_boy 19!
+18:43  L17  event   died
+20:18  L17  foe     Quick Resin
+20:18  L17  foe     Fairlight Tapper
+20:20  L17  place   The Heart's Ground
+20:21  L17  foe     Fairlight Cooper
+20:24  L17  foe     Fairlight Lampman
+20:31  L17  foe     Fairlight Marksman
+21:02  L17  place   The Weeping Rows
+21:49  L17  foe     Distrainer
+21:54  L17  place   The Rent Table
+22:12  L17  person  Wenna of the Bent Thorn
+22:24  L18  level   level 18
+22:25  L18  done    Behind the Spiders
+22:34  L18  quest   A Minute and a Bit of Clay
+        offered at level 18, meant for 17
+22:36  L18          -> A Minute and a Bit of Clay: Holes packed with clay (15 m)
+24:50  something in the way at -3980.1, -97.9 towards -3979.2, -99.4
+24:52  something in the way at -3976.8, -96.2 towards -3976.0, -97.8
+24:54  something in the way at -3973.7, -94.6 towards -3972.8, -96.2
+24:56  something in the way at -3970.4, -92.9 towards -3969.6, -94.6
+24:58  something in the way at -3967.2, -91.4 towards -3966.4, -93.0
+25:01  something in the way at -3963.7, -89.9 towards -3963.2, -91.4
+25:03  something in the way at -3958.9, -88.3 towards -3958.4, -89.8
+25:39  L18          -> to Wenna of the Bent Thorn with A Minute and a Bit of Clay (147 m)
+26:34  L18  done    A Minute and a Bit of Clay
+26:44  L18  quest   You Only Get the One
+        offered at level 18, meant for 17
+26:54  L18  quest   The Right Side of the Bed
+        offered at level 18, meant for 18
+27:04  L18  quest   The First Tap
+        offered at level 18, meant for 19
+27:06  L18          -> One of Everything: Lots read (44 m)
+27:17  L18  foe     Landlord
+28:55  L18          -> Eye Level: Taps pulled (82 m)
+29:06  L18  place   The Named Wood
+29:08  L18  foe     Rain Toad
+32:01  L18          -> You Only Get the One: Stood there till he answered (64 m)
+32:13  L18  event   You Only Get the One: They are coming
+32:15  L18  event   You Only Get the One: Wave 1 of 3
+32:27  L18  event   You Only Get the One: It has gone quiet. Sit down for a moment
+32:36  L18  event   You Only Get the One: Wave 2 of 3
+32:53  L18  event   You Only Get the One: Wave 3 of 3
+33:06  L18          -> Within Talking Distance: Corm planted by his mother (81 m)
+33:26  L18          -> Which Side Is In: Moss Gate, from both sides (109 m)
+34:00  L18  foe     Ringer
+34:04  L18  foe     Bark Stripper
+34:06  L18  place   Moss Gate
+34:40  L18  foe     Walking Windfall
+34:53  L18          -> Which Side Is In: Strippers shown the way out (0 m)
+34:56  something in the way at -4373.4, -23.8 towards -4374.4, -22.6
+34:58  something in the way at -4375.1, -25.3 towards -4376.0, -24.2
+35:00  something in the way at -4378.1, -27.5 towards -4379.2, -25.8
+35:02  something in the way at -4379.9, -28.7 towards -4380.8, -27.4
+35:05  something in the way at -4382.9, -30.7 towards -4384.0, -29.0
+35:07  something in the way at -4384.8, -31.8 towards -4385.6, -30.6
+35:09  something in the way at -4387.7, -33.8 towards -4388.8, -32.2
+35:11  nobody gets at Bark Stripper at -4388, -18
+35:59  L18  event   Four Names and a Nail Over
+36:14  L18  event   Four Names and a Nail Over: It is on upside down. (good)
+39:04  L18          -> to Petra Vell with Till Your Eyes Water (187 m)
+39:22  L18  place   Mossmouth
+39:32  L18  person  Sculley Dace
+39:51  L18  person  Odger Tull
+39:55  stuck at -4284, 287
+39:56  L18  person  Tide Board
+39:57  L18  person  Coll Tarrant
+40:01  L18  person  Wilmot Dace
+40:05  L18  person  Petra Vell
+40:18  L18  done    Till Your Eyes Water
+40:20  L18          -> a golden mark: Odger Tull (31 m)
+40:36  L18  quest   Oil From No Fish
+        offered at level 18, meant for 16
+40:39  L18          -> a golden mark: Tide Board (15 m)
+40:51  L18  quest   Washing in the Pits
+        offered at level 18, meant for 17
+40:53  L18          -> Washing in the Pits: Company men seen off (94 m)
+41:07  stuck at -4289, 278
+41:28  L18  place   The Spill
+42:05  L18  event   Paid by the Barrel
+43:01  L18  foe     Factor Prewett
+43:30  L18  event   Paid by the Barrel: The Fairlight Company has paid you for half of an empty barrel. (good)
+44:17  L18          -> Oil From No Fish: Barrels looked into (85 m)
+44:41  L18  person  Ambrose Finch
+46:04  L18          -> to Odger Tull with Oil From No Fish (199 m)
+47:08  L18  done    Oil From No Fish
+47:11  L18          -> to Tide Board with Washing in the Pits (10 m)
+47:21  L18          -> a golden mark: Tide Board (2 m)
+47:32  L18  quest   Bungs
+        offered at level 18, meant for 17
+47:34  L18          -> You've Missed One: Oil for the sixty-fifth (118 m)
+47:59  L18  place   The Swallowed Tower
+48:01  L18  foe     Hollow-Tree Bats
+48:06  L18  foe     Stump Light
+48:27  L18  foe     Emptied Oak
+48:50  L18          -> You've Missed One: The Emptied moved from the door (0 m)
+49:27  L18  gear    Riveted Hauberk of Hail (uncommon chest 20)
+49:44  something in the way at -4320.0, 539.4 towards -4321.6, 539.0
+49:46  something in the way at -4318.3, 533.0 towards -4320.0, 532.6
+49:48  something in the way at -4317.1, 528.1 towards -4318.4, 527.8
+49:50  something in the way at -4315.2, 521.9 towards -4316.8, 521.4
+49:52  something in the way at -4313.9, 518.7 towards -4315.2, 518.2
+49:55  nobody gets at Emptied Oak at -4335, 519
+   50:20 100% life 0% to spend, at -4263,490: nobody
+   50:22 100% life 0% to spend, at -4255,479: nobody
+   50:24 100% life 0% to spend, at -4245,471: nobody
+   50:26 100% life 26% to spend, at -4236,461: nobody
+   50:28 88% life 38% to spend, at -4236,464: elderwood:emptied19 6 m 95%
+   50:30 82% life 14% to spend, at -4235,462: elderwood:emptied19 2 m 87%
+   50:32 82% life 21% to spend, at -4235,465: elderwood:emptied19 6 m 81%
+   50:34 75% life 34% to spend, at -4235,463: elderwood:emptied19 3 m 76%
+   50:36 68% life 10% to spend, at -4235,463: elderwood:emptied19 2 m 71%
+   50:38 68% life 17% to spend, at -4235,467: elderwood:emptied19 6 m 61%
+   50:40 62% life 13% to spend, at -4235,465: elderwood:emptied19 3 m 57%
+   50:42 56% life 49% to spend, at -4235,465: elderwood:emptied19 2 m 54%
+   50:44 56% life 41% to spend, at -4235,466: elderwood:emptied19 3 m 46%
+   50:46 49% life 17% to spend, at -4235,466: elderwood:emptied19 3 m 38%
+   50:48 43% life 28% to spend, at -4235,468: elderwood:emptied19 5 m 32%, elderwood:stump_light19 13 m 100%
+   50:50 72% life 28% to spend, at -4235,468: elderwood:emptied19 3 m 28%, elderwood:stump_light19 5 m 100%
+   50:52 50% life 14% to spend, at -4234,470: elderwood:emptied19 3 m 20%, elderwood:stump_light19 4 m 100%
+   50:54 38% life 28% to spend, at -4234,470: elderwood:emptied19 2 m 14%, elderwood:stump_light19 7 m 100%
+   50:56 22% life 10% to spend, at -4234,470: elderwood:emptied19 2 m 6%, elderwood:stump_light19 7 m 100%
+   50:58 7% life 16% to spend, at -4234,471: elderwood:emptied19 3 m 0%, elderwood:stump_light19 6 m 100%
+   51:00 7% life 35% to spend, at -4234,474: elderwood:stump_light19 2 m 85%
+   51:02 4% life 8% to spend, at -4235,477: elderwood:stump_light19 3 m 61%
+        began at 100%, 42 s, most at once 2, potions 11: Emptied Oak 19 after 4 s dead, Stump Light 19 after 26 s 60%
+51:03  fell at -4235, 477, beside elderwood:stump_light 19
+51:03  L18  event   died
+51:12  L18          -> You've Missed One: The Emptied moved from the door (122 m)
+   53:24 60% life 75% to spend, at -4383,540: elderwood:stump_light19 2 m 82%
+   53:26 60% life 27% to spend, at -4383,540: elderwood:stump_light19 3 m 59%
+   53:28 57% life 36% to spend, at -4386,538: elderwood:stump_light19 3 m 43%
+   53:30 45% life 15% to spend, at -4386,538: elderwood:stump_light19 3 m 20%
+   53:32 69% life 19% to spend, at -4386,538: elderwood:stump_light19 3 m 6%
+   53:34 69% life 46% to spend, at -4388,538: nobody
+   53:36 69% life 46% to spend, at -4401,540: nobody
+   53:38 69% life 46% to spend, at -4414,540: nobody
+   53:40 78% life 67% to spend, at -4425,540: elderwood:emptied19 3 m 97%
+   53:42 71% life 68% to spend, at -4424,542: elderwood:emptied19 3 m 94%
+   53:44 65% life 44% to spend, at -4424,542: elderwood:emptied19 3 m 86%
+   53:46 65% life 39% to spend, at -4422,545: elderwood:emptied19 6 m 79%
+   53:48 58% life 15% to spend, at -4423,543: elderwood:emptied19 3 m 73%
+   53:50 52% life 28% to spend, at -4423,543: elderwood:emptied19 2 m 68%
+   53:52 52% life 35% to spend, at -4423,546: elderwood:emptied19 5 m 61%
+   53:54 45% life 11% to spend, at -4423,544: elderwood:emptied19 2 m 58%
+   53:56 34% life 45% to spend, at -4423,544: elderwood:emptied19 3 m 54%
+   53:58 28% life 45% to spend, at -4423,546: elderwood:emptied19 3 m 48%
+   54:00 28% life 17% to spend, at -4423,546: elderwood:emptied19 3 m 40%
+   54:02 21% life 28% to spend, at -4423,546: elderwood:emptied19 3 m 34%
+   54:04 15% life 29% to spend, at -4423,547: elderwood:emptied19 3 m 29%
+   54:06 15% life 36% to spend, at -4423,547: elderwood:emptied19 3 m 23%
+        began at 69%, 32 s, most at once 1, potions 8: Emptied Oak 19 after 4 s 19%
+54:07  fell at -4422, 549, beside elderwood:emptied 19!
+54:07  L18  event   died
+54:16  L18          -> a golden mark: Ambrose Finch (7 m)
+54:28  L18  quest   Lost in Transit
+        offered at level 18, meant for 17
+54:30  L18          -> Lost in Transit: Ambrose Finch stolen (0 m)
+54:31  L18  event   Lost in Transit: Stay with Ambrose Finch
+54:42  L18  event   Lost in Transit: They have found Ambrose Finch
+56:20  L18          -> to Petra Vell with Lost in Transit (32 m)
+56:52  L18  done    Lost in Transit
+57:02  L18  quest   Somebody Said Yes
+        offered at level 18, meant for 17
+57:03  L18          -> Somebody Said Yes: Copies of the contract (72 m)
+57:53  L18          -> Somebody Said Yes: Company men ducked (0 m)
+59:58  L18          -> Bungs: Bungs knocked out (77 m)
+60:39  L18  event   Paid by the Barrel: It has rolled back by itself. He has written it down. (good)
+61:56  L18          -> to Petra Vell with Somebody Said Yes (190 m)
+63:04  L19  level   level 19
+63:05  L19  done    Somebody Said Yes
+63:15  L19  quest   An O That Doesn't Close
+        offered at level 19, meant for 18
+63:24  L19  quest   It Smells Lovely
+        offered at level 19, meant for 18
+63:26  L19          -> a golden mark: Odger Tull (35 m)
+63:42  L19  quest   That's Full
+        offered at level 19, meant for 18
+63:45  L19          -> to Tide Board with Bungs (11 m)
+63:55  L19          -> a golden mark: Sculley Dace (42 m)
+64:14  L19  quest   The Company Regrets
+        offered at level 19, meant for 18
+64:16  L19          -> You've Missed One: The Emptied moved from the door (135 m)
+   65:48 59% life 32% to spend, at -4326,515: elderwood:emptied19 5 m 48%
+   65:50 53% life 42% to spend, at -4328,516: elderwood:emptied19 3 m 40%
+   65:52 48% life 18% to spend, at -4328,516: elderwood:emptied19 2 m 30%
+   65:54 48% life 50% to spend, at -4326,518: elderwood:emptied19 3 m 25%
+   65:56 42% life 25% to spend, at -4327,518: elderwood:emptied19 3 m 17%
+   65:58 72% life 1% to spend, at -4327,518: elderwood:emptied19 2 m 6%
+   66:00 66% life 36% to spend, at -4326,519: elderwood:emptied19 3 m 2%
+   66:02 66% life 48% to spend, at -4326,526: nobody
+   66:04 66% life 48% to spend, at -4326,539: nobody
+   66:06 70% life 45% to spend, at -4324,552: nobody
+   66:08 79% life 66% to spend, at -4322,562: elderwood:emptied19 3 m 95%
+   66:10 73% life 67% to spend, at -4321,562: elderwood:emptied19 3 m 92%
+   66:12 68% life 42% to spend, at -4321,562: elderwood:emptied19 3 m 86%
+   66:14 68% life 49% to spend, at -4319,558: elderwood:emptied19 6 m 75%
+   66:16 61% life 50% to spend, at -4320,560: elderwood:emptied19 3 m 70%
+   66:18 55% life 26% to spend, at -4320,560: elderwood:emptied19 2 m 64%
+   66:20 55% life 33% to spend, at -4319,559: elderwood:emptied19 4 m 55%
+   66:22 49% life 9% to spend, at -4319,559: elderwood:emptied19 3 m 49%
+   66:24 49% life 41% to spend, at -4318,557: elderwood:emptied19 4 m 42%
+   66:26 21% life 29% to spend, at -4319,558: elderwood:emptied19 3 m 33%
+   66:28 15% life 17% to spend, at -4319,558: elderwood:emptied19 3 m 24%
+   66:30 9% life 28% to spend, at -4319,558: elderwood:emptied19 3 m 16%
+        began at 66%, 30 s, most at once 1, potions 7: Emptied Oak 19 after 7 s 14%
+66:31  fell at -4320, 558, beside elderwood:emptied 19
+66:31  L19  event   died
+66:40  L19          -> The Company Regrets: Factor Prewett slain (219 m)
+67:58  L19  gear    Bridgeholder's Coif (rare head 20)
+67:59  L19  gear    Bronze Ember Core of the Quarry (uncommon trinket 20)
+68:07  L19          -> to Sculley Dace with The Company Regrets (153 m)
+69:15  L19  done    The Company Regrets
+69:15  L19  gear    Coalwalker's Sledge (rare twohand 19)
+69:16  L19  gear    Coalwalker's Sledge (rare twohand 19)
+69:18  L19          -> Under the Chin: Moss bears stood under (309 m)
+70:00  L19  place   The Deep Fern
+72:00  L19          -> a golden mark: Hollis of the Long Lime (170 m)
+72:21  L19  person  Hollis of the Long Lime
+72:34  L19  quest   A Very Large Hare
+        offered at level 19, meant for 15
+72:35  L19          -> A Very Large Hare: Prints followed (0 m)
+73:55  L19          -> A Very Large Hare: Hares asked to spread out (0 m)
+73:59  something in the way at -3867.8, 385.5 towards -3865.6, 387.0
+74:01  something in the way at -3864.6, 384.0 towards -3864.0, 385.4
+74:05  something in the way at -3858.5, 390.0 towards -3857.6, 391.8
+74:07  something in the way at -3855.2, 388.5 towards -3854.4, 390.2
+74:09  something in the way at -3851.9, 387.0 towards -3851.2, 388.6
+74:11  something in the way at -3848.8, 385.4 towards -3848.0, 387.0
+74:11  nobody gets at Moss Bear at -3851, 400
+74:14  something in the way at -3845.7, 383.8 towards -3844.8, 385.4
+74:17  something in the way at -3836.7, 381.0 towards -3835.2, 382.2
+75:46  L19  foe     The Gardener
+76:35  something in the way at -3767.2, 428.3 towards -3766.4, 427.0
+76:37  something in the way at -3764.0, 430.0 towards -3763.2, 428.6
+77:11  L19          -> to Hollis of the Long Lime with A Very Large Hare (58 m)
+77:35  L19  done    A Very Large Hare
+77:37  L19          -> You've Missed One: The Emptied moved from the door (419 m)
+78:32  L19  foe     Sour Mag
+79:25  L19          -> to Wenna of the Bent Thorn with Which Side Is In (529 m)
+79:31  L19  foe     Stoker
+82:48  L19  done    You Only Get the One
+82:48  L19  gear    Bronze Lodestone of the Kiln (uncommon trinket 17)
+82:50  L19  gear    Bronze Lodestone of the Kiln (uncommon trinket 17)
+83:01  L19  done    Which Side Is In
+83:03  L19          -> The Right Side of the Bed: Emptied oaks settled (306 m)
+83:21  L19  event   Third From the End
+84:01  L19  place   The Stumps
+   84:10 51% life 25% to spend, at -4112,-459: elderwood:emptied18 3 m 73%
+   84:12 37% life 5% to spend, at -4112,-459: elderwood:emptied18 2 m 66%
+   84:14 32% life 5% to spend, at -4112,-459: elderwood:emptied18 2 m 59%
+   84:16 16% life 21% to spend, at -4113,-458: elderwood:emptied18 2 m 51%
+   84:18 11% life 28% to spend, at -4113,-458: elderwood:emptied18 2 m 44%
+   84:20 6% life 27% to spend, at -4113,-458: nobody
+   84:22 6% life 27% to spend, at -4111,-470: nobody
+   84:24 6% life 27% to spend, at -4107,-482: nobody
+   84:26 26% life 20% to spend, at -4104,-486: nobody
+   84:28 54% life 12% to spend, at -4104,-486: nobody
+   84:30 82% life 4% to spend, at -4104,-486: nobody
+   84:32 100% life 0% to spend, at -4107,-497: nobody
+   84:34 100% life 0% to spend, at -4107,-510: nobody
+   84:36 95% life 35% to spend, at -4106,-514: elderwood:emptied19 2 m 95%
+   84:38 79% life 16% to spend, at -4106,-514: elderwood:emptied19 2 m 88%
+   84:40 79% life 23% to spend, at -4106,-514: elderwood:emptied19 2 m 81%
+   84:42 55% life 21% to spend, at -4106,-514: elderwood:emptied19 2 m 75%
+   84:44 50% life 21% to spend, at -4106,-514: elderwood:emptied19 2 m 66%
+   84:46 44% life 32% to spend, at -4106,-514: elderwood:emptied19 2 m 57%
+   84:48 28% life 13% to spend, at -4106,-514: elderwood:emptied19 2 m 51%
+   84:50 28% life 40% to spend, at -4106,-514: elderwood:emptied19 2 m 46%
+   84:52 5% life 51% to spend, at -4106,-513: elderwood:emptied19 3 m 40%
+        began at 100%, 64 s, most at once 1, potions 7: Distrainer 17 after 0 s dead
+84:52  fell at -4106, -514, beside elderwood:emptied 19
+84:52  L19  event   died
+85:01  L19          -> The Right Side of the Bed: Emptied oaks settled (0 m)
+   85:00 100% life 29% to spend, at -3940,-554: nobody
+   85:02 100% life 21% to spend, at -3943,-554: nobody
+   85:04 100% life 13% to spend, at -3956,-554: nobody
+   85:06 100% life 5% to spend, at -3968,-558: nobody
+   85:08 100% life 26% to spend, at -3977,-561: elderwood:emptied18 2 m 96%
+   85:10 95% life 26% to spend, at -3977,-559: elderwood:emptied18 3 m 89%
+   85:12 75% life 11% to spend, at -3978,-559: elderwood:emptied18 3 m 82%
+   85:14 57% life 28% to spend, at -3979,-560: elderwood:emptied18 2 m 73%
+   85:16 52% life 3% to spend, at -3979,-560: elderwood:emptied18 2 m 66%
+   85:18 47% life 3% to spend, at -3979,-560: elderwood:emptied18 2 m 59%
+   85:20 42% life 13% to spend, at -3979,-560: elderwood:emptied18 2 m 51%
+   85:22 21% life 18% to spend, at -3979,-559: elderwood:emptied18 3 m 47%, elderwood:lampman18 17 m 100%
+   85:24 21% life 37% to spend, at -3977,-562: elderwood:emptied18 3 m 39%, elderwood:lampman18 20 m 100%
+   85:26 7% life 30% to spend, at -3977,-562: elderwood:lampman18 19 m 100%
+        began at 7%, 1 s, most at once 1, potions 7: Fairlight Lampman 18 after 0 s 100%
+85:27  fell at -3986, -563, beside elderwood:lampman 18
+85:27  L19  event   died
+85:36  L19          -> Leaning on the House: The beam given back (128 m)
+86:07  L19  event   Leaning on the House: They are coming
+86:09  L19  event   Leaning on the House: Wave 1 of 3
+86:21  L19  event   Leaning on the House: It has gone quiet. Sit down for a moment
+86:43  L19  event   Leaning on the House: Wave 2 of 3
+   86:24 52% life 28% to spend, at -4074,-612: elderwood:tapper18 2 m 84%
+   86:26 45% life 4% to spend, at -4074,-612: elderwood:tapper18 2 m 64%
+   86:28 38% life 25% to spend, at -4074,-612: elderwood:tapper18 2 m 56%
+   86:30 70% life 35% to spend, at -4074,-612: elderwood:tapper18 2 m 38%
+   86:32 62% life 12% to spend, at -4074,-612: elderwood:tapper18 2 m 19%
+   86:34 58% life 21% to spend, at -4074,-612: nobody
+   86:36 58% life 21% to spend, at -4073,-613: nobody
+   86:38 58% life 21% to spend, at -4073,-613: nobody
+   86:40 67% life 15% to spend, at -4073,-613: nobody
+   86:42 79% life 7% to spend, at -4073,-613: nobody
+   86:44 90% life 0% to spend, at -4073,-612: elderwood:lampman18 28 m 100%
+   86:46 90% life 0% to spend, at -4077,-600: elderwood:lampman18 13 m 100%
+   86:48 90% life 27% to spend, at -4080,-587: elderwood:lampman18 3 m 89%
+   86:50 88% life 25% to spend, at -4080,-586: elderwood:lampman18 3 m 62%, elderwood:stump_light19 5 m 93%
+   86:52 85% life 19% to spend, at -4080,-586: elderwood:lampman18 3 m 50%, elderwood:stump_light19 7 m 93%
+   86:54 78% life 31% to spend, at -4080,-586: elderwood:stump_light19 3 m 93%, elderwood:lampman18 3 m 29%, elderwood:stump_light19 9 m 93%
+   86:56 57% life 15% to spend, at -4081,-581: elderwood:lampman18 1 m 10%, elderwood:stump_light19 5 m 86%, elderwood:stump_light19 12 m 93%
+   86:58 50% life 51% to spend, at -4077,-584: elderwood:stump_light19 3 m 79%, elderwood:stump_light19 14 m 93%
+   87:00 32% life 34% to spend, at -4075,-587: elderwood:stump_light19 3 m 62%, elderwood:stump_light19 16 m 93%
+   87:02 32% life 18% to spend, at -4075,-587: elderwood:stump_light19 3 m 42%, elderwood:stump_light19 16 m 93%
+   87:04 24% life 38% to spend, at -4075,-583: elderwood:stump_light19 6 m 30%, elderwood:stump_light19 17 m 93%
+   87:06 14% life 41% to spend, at -4073,-589: elderwood:stump_light19 3 m 15%, elderwood:stump_light19 17 m 93%
+        began at 90%, 24 s, most at once 3, potions 6: Fairlight Lampman 18 after 3 s dead, Stump Light 19 after 6 s 93%, Stump Light 19 after 10 s dead
+87:07  fell at -4077, -589, beside elderwood:stump_light 19
+87:07  L19  event   died
+87:21  L19          -> to Tansy of the Split Ash with You've Missed One (378 m)
+90:40  L19  person  Tansy of the Split Ash
+90:42  L19  person  Garn of the Hollow Beech
+90:55  L19  done    You've Missed One
+90:56  L19          -> to Oda of the Split Ash with An O That Doesn't Close (19 m)
+90:59  L19  person  Oda of the Split Ash
+91:12  L19  done    An O That Doesn't Close
+91:14  L19          -> a golden mark: Knocking Post (39 m)
+91:31  L19  quest   Ready to Go Home
+        offered at level 19, meant for 18
+91:38  L19  quest   Clay
+        offered at level 19, meant for 18
+91:40  L19          -> a golden mark: Linnet of the Quiet Holly (19 m)
+91:56  L19  quest   The Other One of Everybody's
+        offered at level 19, meant for 19
+92:05  L19  quest   Paid in Teeth
+        offered at level 19, meant for 19
+92:07  L19          -> a lesson (14 m)
+92:21  L20  level   level 20
+92:22  L20  done    Under the Chin
+92:22  L20  skill   Grit Your Teeth 1
+92:27  L20  skill   Shield Slam 4
+92:31  L20  skill   Put Down 2
+92:36  L20  skill   Headlong Rush 3
+92:40  L20  skill   Savage Strike 5
+92:46  L20          -> to Yarrow of the Three Sisters with Within Talking Distance (10 m)
+93:00  L20  done    Within Talking Distance
+93:00  L20  gear    Riveted Sabatons of the Kiln (uncommon feet 16)
+93:01  L20  gear    Riveted Sabatons of the Kiln (uncommon feet 16)
+93:11  L20  done    Eye Level
+93:12  L20          -> Clay: Holes packed with clay (400 m)
+94:58  something in the way at -3973.7, -94.6 towards -3972.8, -96.2
+95:00  something in the way at -3976.8, -96.2 towards -3976.0, -97.8
+95:02  something in the way at -3980.1, -97.9 towards -3979.2, -99.4
+95:05  something in the way at -3982.0, -99.0 towards -3980.8, -101.0
+95:07  something in the way at -3983.2, -99.6 towards -3982.4, -101.0
+95:11  something in the way at -3985.0, -100.6 towards -3984.0, -102.6
+95:14  something in the way at -3970.4, -92.9 towards -3969.6, -94.6
+95:17  something in the way at -3967.2, -91.4 towards -3966.4, -93.0
+95:19  something in the way at -3963.7, -89.9 towards -3963.2, -91.4
+95:21  something in the way at -3958.9, -88.3 towards -3958.4, -89.8
+98:18  L20          -> to Knocking Post with Clay (416 m)
+99:34  L20          by waystone from Stone east of Mossmouth to Rootholm
+99:48  L20          -> The Right Side of the Bed: Emptied oaks settled (530 m)
+100:06  L20  person  Maris of the Leaner
+102:47  L20          -> Leaning on the House: The beam given back (107 m)
+104:15  L20  event   Leaning on the House: Wave 3 of 3
+104:37  L20          -> Being From Away: The loudest of the stones (301 m)
+105:42  L20  place   The Speaking Stones
+106:38  L20          -> Being From Away: Bats, told about it (0 m)
+106:50  L20          -> to Wenna of the Bent Thorn with The Right Side of the Bed (548 m)
+109:46  L20  done    The Right Side of the Bed
+109:48  L20          -> to Maris of the Leaner with Leaning on the House (395 m)
+112:43  L20  done    Leaning on the House
+112:45  L20          -> to Idony Pask with Being From Away (50 m)
+113:11  L20  done    Being From Away
+113:14  L20          -> to Matthias Serle with One of Everything (748 m)
+113:16  L20          by waystone from Rootholm to Stone northeast of Rootholm
+114:39  L20  place   Ivy Court
+115:28  L20  person  Matthias Serle
+115:41  L20  done    One of Everything
+115:50  L20  quest   The Respondent Grew Over It
+        offered at level 20, meant for 17
+115:52  L20          -> The Respondent Grew Over It: Clauses copied (74 m)
+115:58  L20  foe     The Bailiff
+118:05  L20          -> to Matthias Serle with The Respondent Grew Over It (99 m)
+119:36  L20  done    The Respondent Grew Over It
+119:46  L20  quest   Stones Are Admissible
+        offered at level 20, meant for 17
+119:47  L20          -> Stones Are Admissible: The tall stone heard (365 m)
+121:08  L20  place   The Listening Stones
+121:25  L20          -> Stones Are Admissible: The leaning stone heard (95 m)
+122:02  L20          -> Stones Are Admissible: The stone lying down heard (122 m)
+122:10  something in the way at -2605.2, -68.3 towards -2606.4, -67.4
+122:42  L20          -> to Matthias Serle with Stones Are Admissible (380 m)
+124:31  L21  level   level 21
+124:33  L21  gear    Riveted Warbelt of Hail (uncommon waist 20)
+125:02  L21  done    Stones Are Admissible
+125:04  L21          -> Ready to Go Home: Bundles cut down (401 m)
+125:06  L21  foe     Hop Boar
+125:22  L21  foe     Let-Go Hound
+125:58  L21  foe     Letter Crow
+128:15  L21          -> to Hild of the Last Window with The Other One of Everybody's (82 m)
+128:25  L21  person  Osk Threadgold
+128:27  L21  place   The Last Sill
+128:28  L21  person  Shutter
+128:29  L21  person  Jorun Hake
+128:30  L21  person  Hild of the Last Window
+128:44  L21  done    The Other One of Everybody's
+128:55  L21  quest   A Fly, Having a Lovely Day
+        offered at level 21, meant for 19
+128:57  L21          -> a golden mark: Jorun Hake (8 m)
+129:08  L21  quest   The Good Intention
+        offered at level 21, meant for 19
+129:11  L21          -> a golden mark: Osk Threadgold (32 m)
+129:25  L21  quest   Where the Light Stops
+        offered at level 21, meant for 19
+129:27  L21          -> A Fly, Having a Lovely Day: Pieces of amber picked up (242 m)
+132:35  L21          -> A Fly, Having a Lovely Day: Moths and bats told so (0 m)
+132:51  L21          -> Where the Light Stops: Dusk posts read (180 m)
+133:04  L21  foe     Thin Shade
+133:09  L21  place   The Dim Edge
+133:19  L21  foe     Dusk Stalker
+135:27  L21          -> to Hild of the Last Window with A Fly, Having a Lovely Day (240 m)
+136:41  L21  done    A Fly, Having a Lovely Day
+136:50  L21  quest   Up Late for the Fireworks
+        offered at level 21, meant for 19
+136:52  L21          -> to Osk Threadgold with Where the Light Stops (29 m)
+137:08  L21  done    Where the Light Stops
+137:08  L21  gear    Riveted Warboots of the Kiln (uncommon feet 19)
+137:09  L21  gear    Riveted Warboots of the Kiln (uncommon feet 19)
+137:11  L21          -> a golden mark: Shutter (22 m)
+137:24  L21  quest   Big Cats, No Faces
+        offered at level 21, meant for 20
+137:25  L21          -> Up Late for the Fireworks: Shades shown a light (57 m)
+138:59  L21          -> Big Cats, No Faces: Dusk stalkers slain (0 m)
+141:51  L21          -> to Hild of the Last Window with Up Late for the Fireworks (252 m)
+142:55  L21  done    Up Late for the Fireworks
+142:56  L21          -> to Shutter with Big Cats, No Faces (12 m)
+143:05  L21          -> a golden mark: Shutter (2 m)
+143:14  L21  quest   More at the Window
+        offered at level 21, meant for 20
+143:16  L21          -> a golden mark: Osk Threadgold (25 m)
+143:29  L21  quest   Does Anybody Want Anything
+        offered at level 21, meant for 20
+143:31  L21          -> More at the Window: Shades shown a light (75 m)
+145:18  L21          -> to Shutter with More at the Window (41 m)
+145:32  L21          -> Does Anybody Want Anything: Edric let off his round (323 m)
+146:23  L21  foe     Edric
+147:20  L21  gear    Headsman's Ring (epic finger 22)
+147:31  L21          -> to Osk Threadgold with Does Anybody Want Anything (285 m)
+148:46  L21  done    Does Anybody Want Anything
+148:46  L21  gear    Restless Maul (rare twohand 21)
+148:47  L21  gear    Restless Maul (rare twohand 21)
+148:49  L21          -> to Knocking Post with Ready to Go Home (799 m)
+148:52  L21          by waystone from The Last Sill to Rootholm
+149:07  L21          -> a golden mark: Linnet of the Quiet Holly (19 m)
+149:20  L21  quest   A Contested Service
+        offered at level 21, meant for 18
+149:30  L22  level   level 22
+149:31  L22  done    A Contested Service
+149:31  L22  gear    Marksman's Cuirass (rare chest 19)
+149:32  L22  gear    Marksman's Cuirass (rare chest 19)
+149:34  L22          -> a lesson (14 m)
+149:39  L22  skill   Cleave 5
+149:44  L22  skill   Hobble 1
+149:48  L22  skill   Split Plate 3
+149:52  L22  skill   Shield Bash 5
+149:58  L22          -> It Smells Lovely: Sawpit Fort taken (405 m)
+track -3519,-202 -3528,-207 -3528,-207 -3528,-207 -3530,-192 -3533,-169 -3533,-169 -3533,-169 -3519,-144 -3492,-130 -3460,-132 -3427,-128 -3394,-126 -3361,-125 -3329,-121 -3302,-111 -3300,-107 -3300,-107 -3302,-108 -3302,-108 -3297,-119 -3290,-130 -3290,-130 -3290,-130 -3290,-130 -3285,-133 -3285,-133 -3285,-158 -3283,-158 -3283,-158 -3283,-158 -3283,-158 -3290,-174 -3290,-174 -3264,-179 -3260,-178 -3260,-176 -3254,-156 -3254,-156 -3254,-156 -3254,-156 -3251,-137 -3250,-134 -3250,-134 -3249,-132 -3249,-132 -3250,-133 -3250,-133 -3245,-114 -3242,-102 -3246,-98 -3252,-91 -3250,-82 -3246,-65 -3246,-65 -3246,-65 -3246,-65 -3265,-81 -3290,-103 -3321,-112 -3351,-121 -3383,-125 -3416,-128 -3449,-131 -3481,-134 -3512,-135 -3529,-162 -3531,-195 -3528,-207 -3526,-212 -3500,-230 -3468,-230 -3435,-231 -3405,-242 -3382,-266 -3359,-289 -3334,-310 -3304,-325 -3276,-342 -3247,-359 -3226,-383 -3212,-413 -3201,-444 -3191,-475 -3181,-507 -3178,-539 -3176,-561 -3171,-593 -3151,-619 -3130,-642 -3130,-642 -3130,-642 -3130,-642 -3130,-642 -3130,-642 -3130,-642 -3106,-657 -3080,-677 -3055,-698 -3029,-719 -3006,-739 -2994,-730 -2994,-715 -2993,-714 -2960,-712 -2938,-710 -2938,-710 -2938,-710 -2938,-710 -2938,-710 -2938,-710 -2939,-708 -2932,-733 -2918,-752 -2941,-752 -2951,-764 -2952,-765 -2961,-778 -2963,-782 -2964,-785 -2977,-770 -3000,-746 -3002,-738 -2992,-730 -2962,-721 -2941,-707 -2939,-727 -2918,-752 -2920,-766 -2920,-799 -2917,-832 -2924,-836 -2924,-836 -2914,-844 -2914,-850 -2923,-881 -2934,-898 -2938,-919 -2959,-923 -2984,-943 -3016,-951 -3041,-961 -3041,-961 -3041,-961 -3057,-956 -3077,-935 -3077,-935 -3077,-935 -3077,-935 -3083,-936 -3067,-943 -3042,-960 -3035,-950 -3034,-921 -3049,-891 -3074,-877 -3078,-877 -3065,-854 -3075,-823 -3092,-795 -3104,-765 -3122,-736 -3132,-707 -3133,-674 -3130,-645 -3130,-645 -3130,-645 -3130,-645 -3130,-645 -3130,-645 -3130,-645 -3130,-645 -3130,-645 -3133,-673 -3133,-706 -3122,-736 -3105,-764 -3090,-793 -3075,-822 -3060,-851 -3043,-879 -3011,-882 -3010,-880 -3010,-880 -3008,-878 -3008,-878 -3008,-878 -3007,-876 -3007,-876 -3005,-875 -3005,-875 -3018,-875 -3050,-871 -3068,-844 -3079,-813 -3095,-784 -3110,-755 -3128,-727 -3133,-695 -3133,-663 -3130,-645 -3130,-645 -3130,-645 -3145,-634 -3168,-612 -3178,-583 -3178,-568 -3178,-568 -3177,-569 -3177,-569 -3177,-569 -3181,-562 -3185,-552 -3185,-552 -3185,-552 -3185,-552 -3185,-552 -3197,-536 -3190,-527 -3179,-521 -3175,-520 -3175,-517 -3173,-519 -3173,-515 -3171,-517 -3170,-515 -3198,-436 -3211,-414 -3225,-384 -3246,-359 -3274,-342 -3304,-327 -3332,-311 -3358,-290 -3381,-267 -3404,-244 -3424,-217 -3441,-189 -3460,-162 -3484,-141 -3515,-131 -3546,-134 -3578,-135 -3611,-135 -3643,-142 -3676,-143 -3709,-143 -3742,-139 -3753,-136 -3758,-134 -3758,-134 -3758,-134 -3779,-135 -3811,-132 -3844,-134 -3877,-136 -3910,-136 -3943,-135 -3975,-138 -3982,-134 -3983,-146 -3984,-147 -4016,-151 -4043,-158 -4043,-156 -4043,-156 -4069,-160 -4098,-153 -4098,-153 -4098,-153 -4098,-153 -4098,-153 -4096,-129 -4096,-96 -4092,-69 -4091,-68 -4091,-68 -4093,-73 -4070,-50 -4053,-33 -4042,-15 -4039,-9 -4038,-11 -4044,2 -4047,6 -4038,-11 -4059,6 -4068,9 -4071,8 -4074,13 -4060,-12 -4052,-29 -4072,-50 -4094,-75 -4082,-75 -4049,-81 -4017,-85 -3992,-90 -3980,-98 -3973,-94 -3964,-90 -3958,-92 -3974,-103 -3974,-103 -3962,-96 -3939,-75 -3938,-72 -3928,-68 -3924,-67 -3951,-86 -3978,-105 -4005,-123 -4015,-133 -4016,-132 -4021,-135 -4053,-138 -4085,-145 -4099,-151 -4099,-151 -4099,-151 -4099,-151 -4099,-151 -4099,-151 -4099,-151 -4099,-151 -4099,-151 -4115,-170 -4128,-184 -4131,-193 -4131,-194 -4131,-194 -4131,-194 -4135,-197 -4155,-173 -4168,-165 -4152,-175 -4130,-186 -4146,-200 -4161,-212 -4166,-215 -4189,-218 -4190,-220 -4190,-222 -4214,-238 -4214,-241 -4214,-241 -4216,-242 -4214,-248 -4243,-244 -4272,-228 -4305,-226 -4314,-225 -4331,-224 -4364,-223 -4384,-216 -4384,-213 -4384,-214 -4391,-224 -4413,-248 -4421,-260 -4421,-260 -4426,-279 -4441,-285 -4441,-285 -4445,-292 -4453,-309 -4452,-309 -4452,-309 -4450,-310 -4450,-310 -4454,-311 -4481,-329 -4481,-328 -4481,-328 -4489,-338 -4500,-308 -4502,-300 -4503,-300 -4516,-300 -4530,-295 -4530,-295 -4530,-295 -4530,-295 -4535,-294 -4533,-279 -4516,-288 -4492,-310 -4482,-319 -4471,-312 -4471,-312 -4471,-312 -4471,-312 -4466,-308 -4464,-306 -4464,-306 -4464,-319 -4464,-318 -4464,-318 -4445,-309 -4419,-290 -4391,-284 -4391,-284 -4385,-259 -4386,-255 -4386,-255 -4386,-255 -4382,-243 -4379,-211 -4373,-179 -4376,-147 -4385,-141 -4392,-139 -4387,-117 -4387,-117 -4387,-117 -4387,-117 -4387,-98 -4374,-69 -4366,-38 -4372,-25 -4378,-27 -4383,-31 -4390,-33 -4372,-20 -4348,-30 -4348,-30 -4340,-43 -4323,-51 -4323,-51 -4320,-51 -4320,-51 -4320,-51 -4307,-65 -4289,-93 -4312,-86 -4338,-66 -4367,-52 -4395,-36 -4428,-33 -4449,-15 -4449,-15 -4450,-15 -4452,0 -4430,19 -4419,24 -4408,34 -4408,34 -4408,17 -4402,-4 -4395,-36 -4391,-67 -4371,-91 -4369,-92 -4369,-92 -4381,-64 -4395,-35 -4397,-2 -4408,29 -4411,62 -4400,87 -4391,93 -4391,93 -4365,77 -4364,79 -4364,79 -4364,79 -4356,75 -4347,70 -4347,70 -4345,73 -4328,101 -4313,128 -4312,161 -4311,194 -4310,227 -4310,256 -4298,278 -4301,287 -4292,293 -4284,287 -4275,276 -4283,302 -4295,314 -4295,314 -4295,314 -4275,294 -4275,288 -4275,288 -4274,287 -4270,277 -4270,277 -4281,278 -4289,278 -4288,278 -4270,278 -4274,273 -4307,271 -4332,251 -4353,230 -4381,212 -4382,213 -4385,214 -4401,223 -4401,223 -4401,224 -4401,223 -4401,223 -4403,237 -4411,245 -4411,245 -4414,243 -4426,224 -4424,223 -4424,223 -4424,223 -4424,223 -4446,230 -4457,241 -4458,243 -4459,243 -4458,241 -4458,241 -4458,241 -4457,234 -4456,214 -4454,213 -4455,208 -4466,179 -4465,177 -4465,177 -4465,177 -4465,177 -4461,188 -4441,213 -4420,238 -4416,246 -4442,250 -4471,262 -4504,264 -4517,271 -4515,274 -4518,274 -4538,276 -4545,275 -4545,275 -4546,278 -4546,278 -4542,275 -4522,275 -4525,250 -4532,233 -4532,233 -4530,233 -4535,231 -4504,242 -4485,248 -4466,249 -4440,249 -4408,255 -4375,256 -4342,256 -4313,265 -4297,277 -4284,273 -4278,286 -4278,286 -4278,286 -4269,277 -4269,277 -4269,277 -4269,277 -4269,280 -4280,308 -4294,336 -4290,349 -4289,371 -4306,398 -4315,428 -4319,461 -4338,465 -4341,458 -4341,472 -4341,505 -4342,538 -4349,545 -4349,545 -4344,559 -4325,565 -4324,561 -4324,563 -4323,560 -4322,559 -4321,559 -4320,559 -4320,559 -4320,559 -4320,558 -4319,534 -4315,522 -4325,517 -4329,544 -4332,561 -4309,537 -4285,515 -4263,490 -4240,466 -4235,462 -4235,463 -4235,465 -4235,466 -4235,468 -4234,470 -4234,474 -4235,477 -4258,277 -4265,291 -4266,324 -4269,342 -4294,363 -4304,393 -4306,426 -4318,456 -4323,489 -4334,518 -4332,519 -4331,520 -4329,521 -4329,523 -4328,525 -4329,526 -4329,526 -4329,526 -4306,510 -4278,493 -4263,482 -4290,500 -4317,519 -4342,541 -4351,546 -4351,546 -4367,547 -4383,540 -4386,538 -4394,539 -4425,540 -4424,542 -4423,543 -4423,544 -4423,546 -4423,547 -4422,550 -4449,273 -4452,268 -4452,268 -4452,268 -4448,269 -4431,271 -4424,284 -4424,284 -4418,278 -4417,257 -4417,257 -4410,253 -4410,253 -4409,262 -4401,279 -4401,279 -4401,279 -4401,279 -4401,279 -4379,276 -4355,275 -4339,274 -4319,273 -4302,273 -4283,273 -4273,278 -4290,292 -4287,288 -4278,286 -4289,309 -4295,314 -4295,314 -4295,314 -4295,314 -4301,316 -4330,331 -4355,352 -4382,372 -4412,385 -4445,385 -4478,387 -4491,388 -4478,387 -4483,386 -4488,381 -4504,364 -4505,365 -4505,365 -4501,353 -4498,353 -4498,353 -4498,353 -4498,353 -4490,333 -4487,329 -4486,329 -4465,330 -4465,330 -4465,330 -4465,330 -4465,331 -4453,349 -4453,351 -4451,351 -4418,349 -4411,351 -4411,351 -4407,336 -4406,329 -4407,315 -4410,282 -4411,249 -4409,247 -4409,247 -4410,248 -4435,249 -4463,262 -4496,264 -4518,266 -4518,266 -4516,267 -4530,273 -4545,278 -4545,278 -4544,281 -4544,281 -4544,279 -4528,275 -4522,262 -4531,238 -4532,235 -4532,235 -4536,232 -4517,247 -4496,264 -4465,277 -4440,297 -4409,303 -4376,304 -4343,307 -4325,322 -4333,320 -4337,309 -4322,324 -4298,315 -4298,315 -4298,315 -4298,315 -4298,315 -4298,315 -4298,315 -4283,301 -4275,288 -4275,288 -4275,288 -4270,277 -4270,277 -4297,272 -4306,254 -4306,254 -4306,254 -4328,266 -4345,290 -4344,323 -4338,355 -4341,387 -4341,420 -4348,434 -4348,434 -4343,450 -4337,461 -4335,458 -4335,458 -4335,458 -4335,478 -4335,511 -4332,517 -4331,516 -4329,516 -4328,516 -4327,518 -4326,519 -4325,545 -4321,562 -4320,560 -4319,559 -4319,558 -4319,558 -4320,558 -4258,277 -4286,272 -4316,264 -4346,256 -4368,241 -4394,234 -4425,233 -4458,233 -4485,225 -4493,221 -4496,222 -4493,225 -4499,222 -4499,221 -4502,222 -4505,223 -4506,223 -4506,223 -4488,225 -4457,238 -4432,243 -4413,246 -4412,245 -4412,245 -4393,243 -4371,243 -4354,245 -4335,248 -4318,248 -4306,252 -4306,252 -4306,252 -4306,260 -4280,272 -4247,270 -4214,265 -4184,253 -4159,273 -4135,296 -4111,319 -4083,332 -4064,332 -4064,332 -4063,360 -4062,370 -4066,373 -4083,393 -4086,392 -4086,392 -4086,392 -4087,408 -4087,417 -4087,421 -4062,421 -4030,423 -3997,428 -3964,429 -3931,430 -3918,428 -3913,418 -3905,420 -3874,427 -3856,436 -3856,436 -3856,436 -3826,440 -3823,439 -3797,438 -3769,451 -3749,456 -3749,456 -3749,456 -3776,453 -3803,434 -3810,447 -3822,453 -3855,456 -3887,460 -3892,459 -3890,460 -3889,443 -3889,442 -3895,434 -3899,416 -3914,398 -3920,388 -3888,384 -3878,381 -3865,384 -3858,390 -3850,386 -3844,381 -3825,386 -3812,394 -3812,394 -3815,402 -3837,427 -3859,451 -3862,484 -3846,511 -3846,515 -3842,522 -3827,542 -3827,546 -3814,551 -3794,558 -3793,562 -3793,562 -3793,562 -3792,560 -3789,527 -3788,521 -3788,522 -3788,523 -3787,525 -3788,526 -3787,514 -3784,481 -3778,450 -3767,428 -3762,423 -3765,418 -3769,420 -3782,418 -3811,429 -3821,432 -3821,432 -3796,434 -3769,452 -3749,456 -3749,456 -3749,456 -3768,459 -3794,478 -3827,480 -3860,480 -3893,480 -3926,482 -3959,484 -3991,486 -4023,493 -4048,513 -4074,533 -4103,547 -4135,556 -4164,549 -4164,549 -4163,550 -4164,551 -4163,550 -4163,551 -4163,551 -4163,551 -4163,551 -4157,528 -4160,496 -4158,463 -4167,436 -4168,434 -4168,430 -4166,397 -4172,391 -4175,389 -4173,362 -4168,330 -4167,297 -4166,264 -4153,238 -4127,220 -4125,187 -4129,177 -4129,177 -4125,157 -4127,134 -4130,128 -4131,123 -4131,123 -4131,121 -4127,89 -4114,59 -4114,26 -4113,21 -4113,21 -4108,-10 -4104,-43 -4095,-67 -4093,-67 -4092,-78 -4091,-109 -4087,-122 -4086,-120 -4092,-135 -4100,-150 -4100,-150 -4100,-150 -4100,-150 -4100,-150 -4100,-160 -4101,-193 -4102,-226 -4108,-244 -4109,-277 -4109,-310 -4109,-343 -4108,-375 -4107,-408 -4109,-435 -4109,-434 -4110,-438 -4112,-459 -4112,-459 -4112,-458 -4113,-458 -4104,-486 -4104,-486 -4106,-514 -4106,-514 -4106,-514 -4106,-514 -4106,-514 -3940,-554 -3962,-555 -3977,-559 -3979,-560 -3979,-560 -3977,-562 -3986,-563 -3940,-554 -3959,-564 -3986,-583 -4006,-588 -4008,-590 -4023,-595 -4056,-595 -4064,-599 -4072,-612 -4073,-611 -4074,-612 -4074,-612 -4074,-615 -4073,-613 -4075,-606 -4080,-586 -4081,-584 -4075,-587 -4073,-589 -4077,-589 -3940,-554 -3940,-554 -3926,-537 -3926,-537 -3926,-537 -3926,-534 -3926,-534 -3926,-534 -3925,-534 -3900,-513 -3897,-500 -3897,-500 -3888,-487 -3869,-476 -3869,-476 -3866,-474 -3842,-451 -3833,-454 -3833,-454 -3832,-456 -3832,-456 -3832,-456 -3832,-456 -3832,-456 -3813,-436 -3785,-419 -3765,-397 -3765,-397 -3763,-393 -3739,-385 -3715,-362 -3688,-344 -3661,-327 -3656,-328 -3655,-330 -3655,-330 -3655,-330 -3632,-316 -3605,-298 -3579,-283 -3570,-282 -3540,-272 -3526,-267 -3526,-267 -3526,-267 -3532,-249 -3537,-246 -3537,-246 -3536,-245 -3528,-216 -3528,-211 -3528,-211 -3528,-211 -3528,-211 -3523,-194 -3523,-194 -3523,-194 -3523,-194 -3523,-194 -3534,-180 -3539,-179 -3539,-179 -3539,-179 -3539,-179 -3539,-179 -3539,-179 -3539,-179 -3533,-169 -3533,-169 -3533,-169 -3533,-169 -3533,-169 -3537,-158 -3555,-148 -3588,-147 -3621,-146 -3654,-146 -3687,-143 -3720,-143 -3745,-139 -3749,-139 -3753,-140 -3781,-123 -3808,-106 -3828,-94 -3830,-93 -3852,-87 -3881,-71 -3913,-68 -3929,-66 -3940,-78 -3940,-78 -3970,-85 -3977,-96 -3982,-99 -3985,-101 -3970,-93 -3959,-89 -3970,-98 -3974,-97 -3978,-103 -3978,-104 -3978,-104 -3982,-104 -3994,-107 -3991,-93 -3977,-87 -3948,-73 -3924,-67 -3946,-62 -3958,-52 -3959,-55 -3987,-51 -3999,-35 -3998,-36 -3999,-36 -4024,-32 -4026,-35 -4028,-34 -4028,-34 -4049,-32 -4044,-18 -4044,-8 -4042,-15 -4039,-15 -4048,-9 -4065,7 -4067,8 -4067,8 -4067,8 -4074,12 -4066,-5 -4052,-29 -4053,-21 -4074,4 -4088,31 -4098,59 -4107,90 -4109,122 -4108,136 -4108,136 -4108,140 -4119,167 -4130,177 -4131,174 -4131,204 -4142,234 -4171,242 -4198,254 -3525,-225 -3528,-210 -3535,-216 -3539,-217 -3549,-210 -3563,-222 -3583,-229 -3603,-247 -3629,-267 -3655,-287 -3680,-307 -3713,-307 -3740,-322 -3767,-341 -3765,-347 -3765,-347 -3774,-349 -3800,-368 -3824,-391 -3848,-414 -3871,-437 -3894,-461 -3907,-478 -3932,-499 -3957,-516 -3957,-519 -3957,-519 -3975,-518 -3975,-517 -3976,-515 -3976,-515 -3976,-515 -3976,-515 -3976,-515 -4001,-506 -4000,-506 -4001,-506 -4000,-506 -4010,-518 -4033,-542 -4042,-571 -4038,-576 -4038,-576 -4061,-592 -4067,-588 -4074,-578 -4075,-576 -4075,-576 -4075,-582 -4077,-607 -4078,-607 -4078,-609 -4077,-606 -4077,-609 -4077,-609 -4077,-609 -4072,-615 -4072,-616 -4072,-616 -4072,-616 -4086,-616 -4115,-628 -4144,-640 -4167,-638 -4167,-638 -4167,-640 -4200,-640 -4232,-648 -4264,-651 -4295,-661 -4328,-661 -4341,-668 -4344,-670 -4360,-679 -4387,-698 -4401,-699 -4401,-699 -4418,-710 -4444,-730 -4464,-736 -4464,-736 -4482,-738 -4504,-743 -4520,-754 -4520,-755 -4514,-755 -4514,-755 -4511,-734 -4502,-739 -4484,-711 -4467,-683 -4455,-655 -4440,-626 -4436,-593 -4448,-584 -4448,-584 -4439,-565 -4416,-541 -4394,-516 -4373,-491 -4356,-463 -4341,-444 -4339,-443 -4319,-417 -4299,-391 -4277,-366 -4259,-339 -4244,-310 -4229,-310 -4223,-306 -4200,-282 -4181,-256 -4163,-229 -4159,-218 -4160,-216 -4141,-196 -4133,-193 -4134,-193 -4122,-177 -4102,-154 -4102,-154 -4102,-154 -4090,-154 -4058,-160 -4044,-157 -4043,-159 -4019,-159 -3987,-165 -3954,-168 -3941,-172 -3939,-170 -3916,-170 -3908,-175 -3908,-175 -3908,-175 -3904,-179 -3871,-181 -3840,-190 -3811,-188 -3811,-185 -3811,-185 -3787,-203 -3783,-216 -3783,-217 -3783,-217 -3782,-217 -3782,-217 -3749,-216 -3717,-221 -3685,-226 -3652,-226 -3619,-226 -3588,-233 -3593,-238 -3588,-241 -3581,-233 -3581,-233 -3581,-233 -3557,-248 -3528,-237 -3517,-216 -3517,-216 -3517,-216 -3517,-221 -3198,-436 -3189,-458 -3162,-472 -3129,-474 -3096,-475 -3067,-475 -3066,-473 -3060,-475 -3028,-479 -2995,-484 -2962,-485 -2930,-484 -2909,-477 -2909,-477 -2897,-477 -2864,-477 -2831,-479 -2798,-479 -2765,-480 -2732,-480 -2699,-482 -2669,-488 -2650,-491 -2618,-497 -2601,-503 -2599,-503 -2567,-507 -2566,-509 -2566,-509 -2566,-509 -2566,-509 -2581,-501 -2611,-487 -2634,-479 -2637,-462 -2637,-462 -2652,-449 -2654,-434 -2654,-432 -2654,-432 -2655,-432 -2670,-431 -2679,-416 -2697,-393 -2690,-404 -2697,-419 -2700,-422 -2692,-434 -2692,-434 -2692,-434 -2692,-434 -2692,-434 -2669,-450 -2644,-472 -2638,-474 -2656,-447 -2669,-433 -2670,-431 -2656,-439 -2635,-450 -2619,-447 -2606,-459 -2610,-460 -2608,-460 -2607,-460 -2607,-460 -2607,-461 -2607,-461 -2607,-460 -2607,-460 -2600,-469 -2578,-485 -2575,-486 -2568,-504 -2566,-509 -2566,-509 -2566,-509 -2566,-509 -2566,-496 -2567,-463 -2567,-457 -2568,-450 -2570,-441 -2568,-448 -2573,-440 -2587,-443 -2602,-421 -2620,-394 -2624,-362 -2618,-349 -2618,-349 -2621,-332 -2635,-303 -2641,-270 -2643,-237 -2646,-205 -2646,-172 -2648,-151 -2644,-133 -2644,-133 -2627,-116 -2623,-105 -2608,-98 -2608,-98 -2586,-79 -2596,-68 -2605,-68 -2606,-70 -2606,-70 -2611,-76 -2634,-54 -2660,-35 -2690,-22 -2695,-34 -2692,-67 -2690,-100 -2686,-132 -2683,-165 -2683,-198 -2682,-231 -2682,-264 -2679,-297 -2668,-327 -2659,-359 -2656,-391 -2639,-419 -2617,-444 -2604,-458 -2604,-456 -2604,-456 -2605,-453 -2604,-456 -2604,-456 -2603,-457 -2603,-457 -2598,-465 -2574,-484 -2570,-485 -2567,-506 -2566,-509 -2566,-509 -2569,-512 -2587,-540 -2600,-569 -2603,-601 -2604,-624 -2604,-625 -2616,-638 -2639,-662 -2650,-674 -2651,-674 -2659,-689 -2679,-714 -2696,-743 -2716,-769 -2723,-800 -2723,-833 -2726,-866 -2730,-876 -2760,-871 -2781,-856 -2788,-858 -2788,-858 -2806,-875 -2828,-881 -2837,-878 -2856,-888 -2882,-908 -2913,-914 -2937,-920 -2936,-938 -2923,-966 -2913,-985 -2913,-985 -2913,-1014 -2914,-1017 -2914,-1017 -2914,-1017 -2911,-1024 -2911,-1024 -2930,-1050 -2940,-1079 -2938,-1112 -2938,-1128 -2938,-1128 -2938,-1128 -2938,-1128 -2938,-1128 -2933,-1125 -2933,-1125 -2933,-1125 -2936,-1099 -2936,-1095 -2936,-1095 -2942,-1081 -2959,-1052 -2978,-1026 -2997,-999 -3029,-994 -3058,-1001 -3067,-1014 -3081,-1024 -3113,-1018 -3145,-1011 -3178,-1011 -3186,-1012 -3192,-1012 -3223,-1003 -3250,-988 -3273,-982 -3273,-982 -3305,-981 -3326,-975 -3325,-973 -3327,-978 -3347,-995 -3369,-1020 -3376,-1027 -3374,-1027 -3392,-1010 -3414,-985 -3421,-975 -3421,-975 -3429,-975 -3448,-1001 -3464,-1018 -3435,-1020 -3403,-1023 -3379,-1028 -3360,-1008 -3337,-985 -3330,-981 -3317,-1009 -3318,-1013 -3318,-1013 -3324,-1029 -3326,-1060 -3325,-1093 -3315,-1118 -3313,-1120 -3311,-1131 -3312,-1164 -3320,-1195 -3321,-1195 -3321,-1195 -3306,-1195 -3277,-1205 -3274,-1211 -3272,-1214 -3254,-1203 -3237,-1199 -3209,-1184 -3205,-1178 -3237,-1184 -3268,-1189 -3301,-1192 -3320,-1195 -3293,-1196 -3260,-1200 -3248,-1199 -3248,-1199 -3248,-1199 -3248,-1199 -3248,-1199 -3248,-1199 -3251,-1201 -3239,-1191 -3214,-1170 -3183,-1163 -3166,-1160 -3162,-1160 -3141,-1160 -3109,-1156 -3076,-1152 -3044,-1149 -3011,-1146 -2990,-1138 -2959,-1135 -2939,-1132 -2939,-1132 -2939,-1132 -2939,-1132 -2939,-1132 -2938,-1115 -2937,-1095 -2937,-1095 -2937,-1095 -2942,-1115 -2942,-1115 -2942,-1115 -2940,-1133 -2949,-1164 -2939,-1192 -2935,-1186 -2935,-1197 -2935,-1197 -2911,-1206 -2908,-1206 -2889,-1204 -2886,-1204 -2885,-1208 -2898,-1211 -2931,-1211 -2964,-1212 -2982,-1193 -2989,-1185 -3001,-1169 -3011,-1154 -3012,-1160 -3019,-1192 -3021,-1194 -3024,-1195 -3049,-1216 -3073,-1238 -3094,-1241 -3094,-1241 -3094,-1250 -3086,-1281 -3069,-1309 -3059,-1340 -3060,-1373 -3056,-1405 -3046,-1423 -3021,-1420 -3017,-1419 -3017,-1419 -2990,-1421 -2976,-1423 -2976,-1423 -2976,-1423 -2976,-1423 -2960,-1425 -2949,-1426 -2949,-1426 -2977,-1426 -3008,-1418 -3040,-1413 -3073,-1413 -3093,-1416 -3093,-1416 -3105,-1420 -3106,-1421 -3106,-1421 -3092,-1405 -3070,-1381 -3057,-1351 -3039,-1323 -3021,-1296 -3008,-1266 -2995,-1235 -2975,-1209 -2956,-1182 -2944,-1151 -2940,-1132 -2940,-1132 -2940,-1132 -2943,-1117 -2943,-1117 -2943,-1117 -2943,-1117 -2937,-1095 -2937,-1095 -2937,-1095 -2938,-1116 -2943,-1149 -2939,-1177 -2931,-1191 -2934,-1196 -2935,-1199 -2914,-1203 -2910,-1202 -2910,-1202 -2904,-1202 -2892,-1203 -2896,-1186 -2893,-1186 -2894,-1185 -2893,-1183 -2893,-1182 -2893,-1180 -2893,-1180 -2893,-1180 -2912,-1161 -2913,-1161 -2918,-1155 -2937,-1128 -2942,-1117 -2939,-1130 -2948,-1162 -2963,-1190 -2986,-1215 -3005,-1241 -3018,-1271 -3032,-1301 -3051,-1328 -3071,-1354 -3102,-1360 -3132,-1371 -3147,-1381 -3149,-1384 -3151,-1387 -3153,-1389 -3154,-1389 -3154,-1392 -3155,-1396 -3155,-1396 -3157,-1399 -3156,-1402 -3156,-1403 -3156,-1403 -3156,-1403 -3133,-1406 -3101,-1406 -3075,-1386 -3060,-1358 -3044,-1329 -3030,-1299 -3017,-1269 -3003,-1239 -2984,-1213 -2961,-1189 -2947,-1159 -2937,-1128 -2937,-1095 -2937,-1095 -2937,-1095 -2937,-1098 -2938,-1117 -3528,-216 -3528,-210 -3527,-198 -3523,-194 -3523,-194 -3523,-194 -3523,-194 -3525,-192 -3539,-179 -3539,-179 -3539,-179 -3539,-179
+
+warrior: level 22 after 150 min, 7 deaths, 249 kills, 31 quests, 65559 coins; xp discovery 11820, objective 3099, kill 53945, quest 125350
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 22:24  19 at 63:04  20 at 92:21  21 at 124:31  22 at 149:30
+more than 3 min without news: 1:13-6:42 after About a Beech: He has crossed out the beech. (good); 8:55-13:26 after Boiled Cap of the Whetstone (uncommon head 17); 22:34-26:34 after A Minute and a Bit of Clay; 29:08-32:13 after Rain Toad; 36:14-39:22 after Four Names and a Nail Over: It is on upside down. (good); 51:03-54:07 after died; 57:02-60:39 after Somebody Said Yes; 72:34-75:46 after A Very Large Hare; 79:31-82:48 after Stoker; 87:07-90:40 after died; 93:11-100:06 after Eye Level; 100:06-104:15 after Maris of the Leaner; 105:42-109:46 after The Speaking Stones; 115:58-119:36 after The Bailiff; 121:08-124:31 after The Listening Stones; 129:25-133:04 after Where the Light Stops; 133:19-136:41 after Dusk Stalker; 137:24-142:55 after Big Cats, No Faces
+time: walk 49%, fight 28%, read 9%, rest 7%, work 4%, idle 3%, dead 1%; words 6% of it all, the rest of the reading is buttons and lessons (rewards 3.4%, offers 3.1%, buttons 1.7%, lessons 0.4%, clothes 0.2%, shops 0.1%); walking with nobody and nothing near 318 s
+min  walk fight read rest work  alone  where | new
+  0    33    0   22    0    0     6  Rootholm | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; quest For My Lamps; person Marl of the Twice-Struck; person Yarrow of the Three Sisters; person Tove of the Twice-Struck; quest Eye Level; person Perrin of the Long Lime; foe Moss Bear; foe Crowned Stag; foe Mast Boar; event About a Beech
+  1    18   31    0   10    2     0  The Leaffall | foe Small Change; foe Fern Wolf; place The Leaffall; foe Lamp Moth; event About a Beech: He has crossed out the beech. (good)
+  2     9   39    0   12    0     0  The Leaffall | 
+  3     8   29    0   22    1     0  The Leaffall | 
+  4    24   23    0   10    1     1  The Leaffall | 
+  5    53    0    6    0    0    24  Rootholm | 
+  6    60    0    0    0    0     3  Rootholm | foe Deathwatch Beetle; foe Host Crossbow; foe Ash Levy; foe Fire-Pot Boy; foe Toll Captain
+  7    29    0   29    0    0     0   | foe Twice-Fired; person Garrick Lock; foe Handprint Pike; foe Ash Hound; person Cade of the Hollow Beech; done Eleven Stools; quest Nobody Signs Them Out; quest Lift a Corner
+  8    31   19    2    4    3     0  The Silk Water | foe Swaddler; foe Stitcher; place The Silk Water; foe Bobbin; gear Boiled Cap of the Whetstone (uncommon head 17)
+  9    18   23    0   13    6     0  The Silk Water | 
+ 10    42    9    0    0    8     0  The Silk Water | 
+ 11    36   10    0    0   12     0  The Silk Water | 
+ 12    30    9    0   10   11     1  The Silk Water | 
+ 13    39    0   21    0    0     0  The Silk Water, The Moth Lofts | place The Moth Lofts; done Nobody Signs Them Out
+ 14    39    0   19    0    0     0  The Moth Lofts, The Silk Water | done Lift a Corner; quest Behind the Spiders; quest Three Scars
+ 15    11   37    2    7    1     0  The Silk Water | foe Sister Bodkin; gear Titanbone Chausses (epic legs 20)
+ 16    46    0   12    0    0     0  The Silk Water, The Moth Lofts | done Three Scars; gear Gallowglass Handguards (rare hands 19); gear Gallowglass Handguards (rare hands 19)
+ 17     9   29    0   19    2     0   | 
+ 18    20   33    0    0    0     0   | event died
+ 19    60    0    0    0    0    23  Rootholm | 
+ 20    39   11    0   10    1     9  Rootholm, The Heart's Ground | foe Quick Resin; foe Fairlight Tapper; place The Heart's Ground; foe Fairlight Cooper; foe Fairlight Lampman; foe Fairlight Marksman
+ 21    40   20    0    0    1     0  The Heart's Ground, The Weeping Rows, The Rent Table | place The Weeping Rows; foe Distrainer; place The Rent Table
+ 22    21   17   20    0    1     0  The Rent Table, The Weeping Rows | person Wenna of the Bent Thorn; level level 18; done Behind the Spiders; quest A Minute and a Bit of Clay
+ 23    23   30    0    0    6     1  The Weeping Rows | 
+ 24    48    1    0    0   10     0  The Weeping Rows | 
+ 25    32   22    0    0    4     0  The Weeping Rows | 
+ 26    13    8   38    0    1     0  The Weeping Rows, The Rent Table | done A Minute and a Bit of Clay; quest You Only Get the One; quest The Right Side of the Bed
+ 27    26   10    4    9    9     0  The Rent Table | quest The First Tap; foe Landlord
+ 28    21   29    0    0    8     0  The Rent Table | 
+ 29    32   24    0    0    3     0  The Rent Table, The Named Wood | place The Named Wood; foe Rain Toad
+ 30    15   28    0   12    5     0  The Named Wood | 
+ 31    15   20    0   13   12     0  The Named Wood | 
+ 32    13   25    0    0    3     0  The Named Wood | event You Only Get the One: They are coming; event You Only Get the One: Wave 1 of 3; event You Only Get the One: It has gone quiet. Sit down for a moment; event You Only Get the One: Wave 2 of 3; event You Only Get the One: Wave 3 of 3
+ 33    29   13    0    9    5     0  The Named Wood | 
+ 34    31   16    0   10    1     0  The Named Wood, Moss Gate | foe Ringer; foe Bark Stripper; place Moss Gate; foe Walking Windfall
+ 35    26   20    0   12    1     0  Moss Gate | event Four Names and a Nail Over
+ 36    50   10    0    0    1     0  Moss Gate | event Four Names and a Nail Over: It is on upside down. (good)
+ 37    39   20    0    0    1     0  Moss Gate | 
+ 38    23   26    0   10    1     0  Moss Gate | 
+ 39    56    2    0    0    1    17  Moss Gate, Mossmouth | place Mossmouth; person Sculley Dace; person Odger Tull; person Tide Board; person Coll Tarrant
+ 40    22    0   33    0    0     0  Mossmouth | person Wilmot Dace; person Petra Vell; done Till Your Eyes Water; quest Oil From No Fish; quest Washing in the Pits
+ 41    36   22    0    0    1     7  Mossmouth, The Spill | place The Spill
+ 42    12   23    0   23    2     0  The Spill | event Paid by the Barrel
+ 43     9   37    0   11    2     0  The Spill | foe Factor Prewett; event Paid by the Barrel: The Fairlight Company has paid you for half of an empty barrel. (good)
+ 44    33   11    0   12    3     4  The Spill | person Ambrose Finch
+ 45    15   28    0    9    7     0  The Spill | 
+ 46    53    0    3    0    2    12  The Spill, Mossmouth | 
+ 47    27    0   27    0    0    15  Mossmouth, The Swallowed Tower | done Oil From No Fish; quest Bungs; place The Swallowed Tower
+ 48    30   27    0    0    1     2  The Swallowed Tower | foe Hollow-Tree Bats; foe Stump Light; foe Emptied Oak
+ 49    20   25    2   12    1     0  The Swallowed Tower | gear Riveted Hauberk of Hail (uncommon chest 20)
+ 50    26   34    0    0    0     0  The Swallowed Tower | 
+ 51    42   10    0    0    0    19  The Swallowed Tower, Mossmouth | event died
+ 52    24   26    0    9    1     0  The Swallowed Tower | 
+ 53    16   43    0    0    1     0  The Swallowed Tower | 
+ 54    15   20   13    0    1     0  The Swallowed Tower, The Spill | event died; quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch
+ 55    18   27    0   13    2     0  The Spill, Mossmouth | 
+ 56    39    0   19    0    0     0  Mossmouth | done Lost in Transit
+ 57    38    9    2    0    6     5  Mossmouth, The Spill | quest Somebody Said Yes
+ 58     7   39    0   11    2     0  The Spill | 
+ 59    12   32    0   11    2     2  The Spill | 
+ 60    30   24    0    0    5     0  The Spill | event Paid by the Barrel: It has rolled back by itself. He has written it down. (good)
+ 61    18   23    0    9    7     1  The Spill | 
+ 62    54    0    6    0    0    27  The Spill, Mossmouth | 
+ 63    13    0   42    0    0     0  Mossmouth | level level 19; done Somebody Said Yes; quest An O That Doesn't Close; quest It Smells Lovely; quest That's Full
+ 64    38   10   11    0    0    17  Mossmouth, The Spill, The Swallowed Tower | quest The Company Regrets
+ 65     9   41    0   10    1     0  The Swallowed Tower | 
+ 66    26   24    0    0    1     8  The Swallowed Tower, Mossmouth, The Spill | event died
+ 67    19   37    3    0    1     1  The Spill | gear Bridgeholder's Coif (rare head 20); gear Bronze Ember Core of the Quarry (uncommon trinket 20)
+ 68    40   12    0    5    1    14  The Spill, Mossmouth | 
+ 69    44    0   14    0    0    14  Mossmouth, The Weeping Rows | done The Company Regrets; gear Coalwalker's Sledge (rare twohand 19); gear Coalwalker's Sledge (rare twohand 19)
+ 70    15   33    0   10    2     0  The Weeping Rows, The Deep Fern | place The Deep Fern
+ 71    46   11    0    0    1     0  The Deep Fern | 
+ 72    36    6   11    0    5     0  The Deep Fern | person Hollis of the Long Lime; quest A Very Large Hare
+ 73    32   18    0    0    8     0  The Deep Fern | 
+ 74    44   15    0    0    1     2  The Deep Fern | 
+ 75    15   31    0   12    2     2  The Deep Fern | foe The Gardener
+ 76    33   25    0    0    1     3  The Deep Fern | 
+ 77    35    8   12    0    1     0  The Deep Fern | done A Very Large Hare
+ 78    46   14    0    0    0     0  The Deep Fern, The Swallowed Tower | foe Sour Mag
+ 79    25   18    0   14    1     0  The Swallowed Tower | foe Stoker
+ 80    39   20    0    0    1    13  The Swallowed Tower, Mossmouth, The Weeping Rows | 
+ 81    29   29    0    0    2     0  The Weeping Rows | 
+ 82    17   20   22    0    1     0  The Weeping Rows, The Rent Table | done You Only Get the One; gear Bronze Lodestone of the Kiln (uncommon trinket 17); gear Bronze Lodestone of the Kiln (uncommon trinket 17)
+ 83    46   10    2    0    1     0  The Rent Table | done Which Side Is In; event Third From the End
+ 84    17   30    0    5    1     0  The Rent Table, The Stumps | place The Stumps; event died
+ 85    24   25    0    0    1     0  The Stumps | event died
+ 86    12   36    0    7    3     0  The Stumps | event Leaning on the House: They are coming; event Leaning on the House: Wave 1 of 3; event Leaning on the House: It has gone quiet. Sit down for a moment; event Leaning on the House: Wave 2 of 3
+ 87     9   20    0   17    1     0  The Stumps, The Heart's Ground | event died
+ 88    11   38    0   10    2     0  The Heart's Ground | 
+ 89    32   17    0   10    1     0  The Heart's Ground | 
+ 90    30    6   13    9    1    14  The Heart's Ground, Rootholm | person Tansy of the Split Ash; person Garn of the Hollow Beech; done You've Missed One; person Oda of the Split Ash
+ 91    10    0   47    0    0     0  Rootholm | done An O That Doesn't Close; quest Ready to Go Home; quest Clay; quest The Other One of Everybody's
+ 92     6    0   51    0    0     0  Rootholm | quest Paid in Teeth; level level 20; done Under the Chin; skill Grit Your Teeth 1; skill Shield Slam 4; skill Put Down 2; skill Headlong Rush 3; skill Savage Strike 5
+ 93    35   11   11    0    1     7  Rootholm, The Heart's Ground | done Within Talking Distance; gear Riveted Sabatons of the Kiln (uncommon feet 16); gear Riveted Sabatons of the Kiln (uncommon feet 16); done Eye Level
+ 94    40   16    0    0    4     0  The Heart's Ground, The Weeping Rows | 
+ 95    37   10    0   13    1     0  The Weeping Rows | 
+ 96    28   25    0    0    6     2  The Weeping Rows | 
+ 97    11   27    0   17    5     0  The Weeping Rows | 
+ 98    37   12    0    3    5     0  The Weeping Rows | 
+ 99    40    8    7    0    1     4  The Weeping Rows, Mossmouth, Rootholm | 
+100    47   12    0    0    1     7  Rootholm, The Heart's Ground | person Maris of the Leaner
+101    43   17    0    0    0     0  The Heart's Ground, The Stumps | 
+102    20   21    0   16    2     0  The Heart's Ground, The Stumps | 
+103    11   35    0    0    3     0  The Stumps | 
+104    18   15    0   25    1     0  The Stumps | event Leaning on the House: Wave 3 of 3
+105    37   22    0    0    1     0  The Stumps, The Speaking Stones | place The Speaking Stones
+106    36   20    0    0    0     0  The Speaking Stones | 
+107    51    8    0    0    1     0  The Speaking Stones, The Named Wood | 
+108    46   14    0    0    1     0  The Named Wood, The Rent Table | 
+109    25   21   12    0    1     0  The Rent Table | done The Right Side of the Bed
+110    27   22    0    9    2     0  The Rent Table, The Weeping Rows | 
+111    27   22    0    9    1     0  The Weeping Rows, The Heart's Ground | 
+112    45    0   13    0    0     2  The Heart's Ground, Rootholm | done Leaning on the House
+113    30   10   15    0    1     0  Rootholm | done Being From Away
+114    50   10    0    0    1     0  Ivy Court | place Ivy Court
+115    30    8   20    0    0     0  Ivy Court | person Matthias Serle; done One of Everything; quest The Respondent Grew Over It; foe The Bailiff
+116    24   16    0   10   10     0  Ivy Court | 
+117    29   17    0    9    4     0  Ivy Court | 
+118    20   34    0    0    4     0  Ivy Court | 
+119    16   13   20    8    1     0  Ivy Court | done The Respondent Grew Over It; quest Stones Are Admissible
+120    36   22    0    0    2     0  Ivy Court | 
+121    44   14    0    0    0     0  Ivy Court, The Listening Stones | place The Listening Stones
+122    47   10    0    0    0     5  The Listening Stones | 
+123    52    8    0    0    0     0  The Listening Stones, Ivy Court | 
+124    11   37   11    0    1     0  Ivy Court | level level 21; gear Riveted Warbelt of Hail (uncommon waist 20)
+125    37   18    2    0    1     0  Ivy Court | done Stones Are Admissible; foe Hop Boar; foe Let-Go Hound; foe Letter Crow
+126    44    9    0    0    7     0  The Silk Water | 
+127    32   20    0    2    5     0  The Silk Water | 
+128    20    0   25    8    3     0  The Silk Water, The Last Sill | person Osk Threadgold; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window; done The Other One of Everybody's; quest A Fly, Having a Lovely Day
+129    31    6   20    0    0     0  The Last Sill, The Silk Water | quest The Good Intention; quest Where the Light Stops
+130    39   20    0    0    1     0  The Silk Water, The Moth Lofts | 
+131    29   24    0    0    6     0  The Moth Lofts | 
+132    40    9    0    0    6     0  The Moth Lofts | 
+133    27   29    0    0    4     0  The Moth Lofts, The Dim Edge | foe Thin Shade; place The Dim Edge; foe Dusk Stalker
+134    42   10    0    0    8     2  The Dim Edge | 
+135    22   18    0   13    4     0  The Dim Edge | 
+136    34    0   24    0    0     1  The Dim Edge, The Silk Water, The Last Sill | done A Fly, Having a Lovely Day; quest Up Late for the Fireworks
+137    23   13   19    0    2     2  The Silk Water, The Last Sill, The Dim Edge | done Where the Light Stops; gear Riveted Warboots of the Kiln (uncommon feet 19); gear Riveted Warboots of the Kiln (uncommon feet 19); quest Big Cats, No Faces
+138    31   24    0    0    4     2  The Dim Edge | 
+139    40   18    0    0    1     1  The Dim Edge | 
+140    25   23    0   11    1     0  The Dim Edge | 
+141    31   25    0    0    2     4  The Dim Edge | 
+142    45    0   13    0    0     1  The Dim Edge, The Silk Water, The Last Sill | done Up Late for the Fireworks
+143    22    9   23    0    1     1  The Last Sill, The Silk Water, The Dim Edge | quest More at the Window; quest Does Anybody Want Anything
+144     9   35    0   13    3     0  The Dim Edge | 
+145    40    5    4    6    1     6  The Dim Edge, The Last Sill, The Silk Water | 
+146    27   33    0    0    0     0  The Dim Edge | foe Edric
+147    29   19    2    9    1     0  The Dim Edge | gear Headsman's Ring (epic finger 22)
+148    40    0   15    0    0     3  The Dim Edge, The Silk Water, The Last Sill, Rootholm | done Does Anybody Want Anything; gear Restless Maul (rare twohand 21); gear Restless Maul (rare twohand 21)
+149     8    0   46    0    0     0  Rootholm | quest A Contested Service; level level 22; done A Contested Service; gear Marksman's Cuirass (rare chest 19); gear Marksman's Cuirass (rare chest 19); skill Cleave 5; skill Hobble 1; skill Split Plate 3; skill Shield Bash 5
