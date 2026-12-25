@@ -1,10 +1,11 @@
-import { contHeight, contRoads, planOf, regionAt, townOf, waterAt, wondersOf, type RegionId } from '@frontier/shared';
+import { arrivalsIn, contHeight, contRoads, planOf, regionAt, townOf, waterAt, wondersOf, type RegionId } from '@frontier/shared';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 
 /**
  * Where one stands to look at a place as somebody does who comes there: on its own track, ninety metres before the middle and forty,
  * and in the middle with a look back. One line for every picture, a name and what the preview page is asked for (places.sh takes them):
  * npx tsx scripts/realm/places.ts <region> [place ...]
+ * With `from:<region>` instead of places: the first four hundred metres of the country behind every border with that one, at the road, looking on.
  */
 installRealLand();
 const [region, ...only] = process.argv.slice(2) as [RegionId, ...string[]], plan = planOf(region)!, G = 4, W = 20000, wonders = wondersOf(plan);
@@ -25,6 +26,18 @@ function wayOut(m: P): P[] {
 }
 const at = (l: readonly P[], d: number): P => { let left = d; for (let i = 1; i < l.length; i++) { const a = l[i - 1]!, b = l[i]!, s = Math.hypot(b.x - a.x, b.z - a.z); if (s >= left) return { x: a.x + ((b.x - a.x) * left) / s, z: a.z + ((b.z - a.z) * left) / s }; left -= s; } return l.at(-1)!; };
 const say = (name: string, p: P, to: P): void => { const deep = Math.max(0, (waterAt(p.x, p.z)?.level ?? -999) - contHeight(p.x, p.z)); console.log(`${name} mode=continent&x=${p.x.toFixed(1)}&z=${p.z.toFixed(1)}&yaw=${(((Math.atan2(to.x - p.x, to.z - p.z) * 180) / Math.PI + 360) % 360).toFixed(0)}&d=0&h=${(2.4 + deep).toFixed(1)}&pitch=-4&t=0.42&hero=0`); };
+const from = only.find((o) => o.startsWith('from:'))?.slice(5);
+if (from) {
+  let n = 0; const seen: P[] = [];
+  for (const a of arrivalsIn(region, [])) {
+    if (a.from !== from || seen.some((q) => Math.hypot(q.x - a.pts[0]!.x, q.z - a.pts[0]!.z) < 120)) continue; seen.push(a.pts[0]!); n++;
+    // An arrival knows two hundred metres. From there on along the same road, away from the border.
+    const l = [...a.pts], r = contRoads().map((q) => q.points as readonly P[]).reduce((b, q) => { const d = Math.min(...q.map((c) => Math.hypot(c.x - l.at(-1)!.x, c.z - l.at(-1)!.z))); return d < b.d ? { d, q } : b; }, { d: Infinity, q: [] as readonly P[] }).q;
+    const near = (p: P): number => r.reduce((b, c, i) => (Math.hypot(c.x - p.x, c.z - p.z) < Math.hypot(r[b]!.x - p.x, r[b]!.z - p.z) ? i : b), 0), i0 = near(l[0]!), i1 = near(l.at(-1)!), d = Math.sign(i1 - i0); if (d) for (let i = i1 + d, m = 0; r[i] && m < 230 && regionAt(r[i]!.x, r[i]!.z) === region; i += d) { m += Math.hypot(r[i]!.x - l.at(-1)!.x, r[i]!.z - l.at(-1)!.z); l.push(r[i]!); }
+    for (const [k, m] of [6, 70, 140, 215, 290, 370].entries()) say(`${region}_${n}${'abcdef'[k]}`, at(l, m), at(l, m + 34));
+  }
+  process.exit(0);
+}
 for (const [id, p] of plan.places) {
   const name = id.slice(region.length + 1); if (p.hub || (only.length && !only.includes(name))) continue;
   const m = wonders.find((w) => w.area === id)?.middle ?? plan.hearts.find((h) => h.area === id) ?? p.outline, way = wayOut(m); if (way.length < 4) { console.error(`${name}: no way out`); continue; }
