@@ -1,74 +1,103 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/pieces.test.ts (36 tests) 41409ms
-   ✓ the stampede at Goldmeadow (5)
-     ✓ leaves somebody alone who has done nothing about the boars yet 5091ms
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 692ms
-     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 5751ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 638ms
-   ✓ lanterns on the lake (1)
-     ✓ get stuck in the reeds where one can wade, go across at a push, and are counted on the other side 309ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 600ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1919ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 7220ms
-   ✓ over a real connection (14)
-     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
- ✓ packages/client/test/ui-frontier.test.ts (31 tests) 28ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 9005ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5075ms
-     ✓ predicts Disengage to the centimetre 1872ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/server/test/robust.test.ts (5 tests) 28400ms
-   ✓ raw connections (2)
-     ✓ an upgrade that is reset right away does not end the process, on any path 8286ms
-     ✓ one address cannot take all places, nor sit on many without joining 12578ms
-   ✓ one broken thing (3)
-     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1172ms
-     ✓ so is an enemy, and another one takes its place 1103ms
-     ✓ when every tick fails the server says so and stops, instead of pretending 5259ms
- ✓ packages/client/test/sense.test.ts (9 tests) 20131ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 20112ms
- ✓ packages/shared/test/realm.test.ts (11 tests) 695ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 653ms
-stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
-company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
+ ❯ packages/server/test/realm.test.ts (47 tests | 1 failed) 165055ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 6584ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1969ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1872ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11919ms
+     ✓ has something for the other two classes as well 1186ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7706ms
+     ✓ has something for the other two classes as well 1256ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7863ms
+     ✓ has something for the other two classes as well 963ms
+   ❯ skerrow, played by a warrior (2)
+     × can be told from the first quest to the last, and all its boards worked off 7817ms
+     ✓ has something for the other two classes as well 1010ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8824ms
+     ✓ has something for the other two classes as well 1931ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7336ms
+     ✓ has something for the other two classes as well 1549ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8929ms
+     ✓ has something for the other two classes as well 1869ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13262ms
+     ✓ has something for the other two classes as well 1126ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5681ms
+     ✓ has something for the other two classes as well 1068ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8346ms
+     ✓ has something for the other two classes as well 1070ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6510ms
+     ✓ has something for the other two classes as well 1198ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5373ms
+     ✓ has something for the other two classes as well 1089ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7872ms
+     ✓ has something for the other two classes as well 1118ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6315ms
+     ✓ has something for the other two classes as well 965ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5101ms
+     ✓ has something for the other two classes as well 833ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7390ms
+     ✓ has something for the other two classes as well 1194ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2489ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 641ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 571ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 569ms
+   ✓ a place to hold and somebody to walk with (2)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 841ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 733ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 553ms
+     ✓ gives nobody the quest of another class 530ms
+     ✓ keeps everything in the database and finds it there again, old rows as well 1ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 480ms
+     ✓ a stable takes one to every stone one has touched, its own included 653ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 740ms
 
- ✓ packages/client/test/vale-company.test.ts (6 tests) 1186ms
-   ✓ small animals keep one company (4)
-     ✓ is there along every road of the vale, and changes with the ground 1087ms
- ✓ packages/shared/test/host.test.ts (3 tests) 924ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 905ms
- ✓ packages/server/test/wonders.test.ts (7 tests) 3177ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 642ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 919ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 466ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1105ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 9ms
- ✓ packages/server/test/townPaper.test.ts (3 tests) 3218ms
-   ✓ a town on paper and a town worked out (3)
-     ✓ are the same to the millimetre 1039ms
-     ✓ come out the same when they are worked out a second time 888ms
-     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 476ms
- ✓ packages/client/test/finds.test.ts (3 tests) 9ms
- ✓ packages/server/test/names.test.ts (4 tests) 164ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 7ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 1206ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- Test Files  15 passed (15)
-      Tests  148 passed (148)
-   Start at  03:48:37
-   Duration  127.81s (tests 87%, import 7%, transform 6%)
+ FAIL  packages/server/test/realm.test.ts > skerrow, played by a warrior > can be told from the first quest to the last, and all its boards worked off
+AssertionError: expected [ Array(1) ] to deeply equal []
 
+- Expected
++ Received
+
+- []
++ [
++   "tale:skerrow:did_not_fit: goal 1: all 8 of skerrow:pennant_bosun are dead, and it is still not enough",
++ ]
+
+ ❯ packages/server/test/realm.test.ts:64:19
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 46 passed (47)
+   Start at  03:48:24
+   Duration  168.75s (tests 98%, transform 2%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/realm.test.ts,title=packages/server/test/realm.test.ts > skerrow%2C played by a warrior > can be told from the first quest to the last%2C and all its boards worked off,line=64,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "tale:skerrow:did_not_fit: goal 1: all 8 of skerrow:pennant_bosun are dead, and it is still not enough",%0A+ ]%0A%0A ❯ packages/server/test/realm.test.ts:64:19%0A%0A
