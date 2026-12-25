@@ -1,3 +1,17 @@
-Skerrow Coast: 5623 buildings, 34 people, 284 spawns, 347 kB, for a browser 72.5 kB, 7620 ms
-Dawnreach: 11874 buildings, 59 people, 298 spawns, 697 kB, for a browser 143.1 kB, 8740 ms
-The Highmarch: 7041 buildings, 39 people, 226 spawns, 426 kB, for a browser 91.3 kB, 7455 ms
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/edges.test.ts (6 tests) 38975ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17834ms
+     ✓ ranger at 0 ms round trip 14398ms
+     ✓ mage at 120 ms round trip 19649ms
+     ✓ ranger at 120 ms round trip 15190ms
+     ✓ mage at 200 ms round trip 20619ms
+     ✓ ranger at 200 ms round trip 15495ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  18:07:52
+   Duration  43.19s (tests 90%, transform 8%, import 2%)
+
