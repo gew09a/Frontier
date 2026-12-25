@@ -28,7 +28,8 @@ test('every tier of a town has its own silhouette', async ({ page }) => {
   await join(page, { classId: 'ranger', name: 'Viewer', scene: 'player_town' });
   await inFrontier(page);
   await dev(page, { k: 'god', on: true });
-  const view = viewOf('millbrook', 58, roadExits.millbrook[0]! + 0.25, 0.1);
+  // Close enough that the houses stand up against the sky and not against the hills behind them, and beside the trees.
+  const view = viewOf('millbrook', 44, roadExits.millbrook[0]! - 0.12, 0.02);
   const shapes = new Map<string, number[]>();
   for (const tier of [0, 1, 2, 3, 4] as const) {
     await setNode(page, 'millbrook', { tier });
