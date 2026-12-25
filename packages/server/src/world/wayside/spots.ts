@@ -1,8 +1,9 @@
-import { AOI_ENTER, AREAS, ENEMIES, VALE_ROADS, areaAt, contRoads, lakeAt, regionAt, regionOf, PLACES, placeAt, planOf, valeSlope, contSlope, type WaysideDef, type WaysideLand } from '@frontier/shared';
+import { AOI_ENTER, AREAS, ENEMIES, VALE_ROADS, contRoads, lakeAt, regionAt, regionOf, PLACES, placeAt, planOf, valeSlope, contSlope, type WaysideDef, type WaysideLand } from '@frontier/shared';
 import { isClear } from '../../sim/ai/steering.ts';
 import { isAloft, type Entity, type PlayerEntity } from '../../sim/entities.ts';
 import type { Zone } from '../../sim/zone.ts';
 import { runningPieces } from '../vale/pieces.ts';
+import { MEETINGS } from '../vale/pieces/meetings.ts';
 
 /** Where by the road something may happen: ahead of somebody, out of everybody's way, and never on top of anybody who is busy. */
 export interface Way { points: readonly { x: number; z: number }[]; /** Where on it. */ i: number; /** Which way they go. */ dir: 1 | -1; /** Half as wide as the road is. */ half: number; /** So many metres beside the middle of it, to the left of whoever goes the way the points do; the road itself is for travellers. */ aside: number; /** Can one stand there? */ open(x: number, z: number): boolean }
@@ -26,9 +27,9 @@ function roadsOf(zone: Zone): Map<number, Step[]> {
   return m;
 }
 const landAt = (zone: Zone, x: number, z: number): WaysideLand | null => (zone.vale ? 'briarvale' : zone.realm && regionAt(x, z) === 'hollowdown' ? 'hollowdown' : null);
-/** How dangerous it is there: what the place says of itself, in the open what one has to expect on the way. */
+/** How dangerous it is there: what the place says of itself, in the open what the nearest one says. */
 export function levelAt(zone: Zone, x: number, z: number): number {
-  if (zone.vale) { const a = areaAt(x, z), l = a && AREAS[a].levels; return l ? l[0] : z > 30 ? 2 : z > -70 ? 3 : 4; }
+  if (zone.vale) { let near = Infinity, level = 1; for (const a of Object.values(AREAS)) if (a.levels) { const d = Math.hypot(a.x - x, a.z - z) - a.r; if (d < near) { near = d; level = a.levels[0]; } } return level; }
   const here = placeAt('continent', x, z), l = here && PLACES[here].levels, region = here ? regionOf(here) : regionAt(x, z);
   return l ? l[0] : region ? planOf(region)?.book.def.levels[0] ?? 8 : 8;
 }
@@ -47,17 +48,26 @@ export const foesAt = (def: WaysideDef, land: WaysideLand, level: number): reado
   return row ? row.who : null;
 };
 
+/** The six who come up to somebody by the road have it to themselves (vale/pieces/meetings.ts), and so has whatever somebody is sent to pick up. */
+const MEETING_M = 48, THING_M = 16;
+export const taken = (zone: Zone, x: number, z: number): boolean => !!zone.vale && MEETINGS.some((m) => (m.at.x - x) ** 2 + (m.at.z - z) ** 2 < MEETING_M ** 2);
+/** How far the nearest player is. */
+export const nearest = (zone: Zone, x: number, z: number): number => { let d = Infinity; for (const p of zone.players.values()) d = Math.min(d, Math.hypot(p.move.x - x, p.move.z - z)); return d; };
+/** Nobody quarrels over a post, or buries a hen, where something looks on from the grass. */
+const QUIET_M = 25;
+export const quietAt = (zone: Zone, x: number, z: number): boolean => !zone.grid.query(x, z, QUIET_M, about).some((o) => o.kind === 'enemy' && o.state !== 'dead' && Math.hypot(o.move.x - x, o.move.z - z) < QUIET_M);
+
 /** May something begin here? `others`: the middles of what is going on already. */
 export function fits(zone: Zone, x: number, z: number, others: readonly { x: number; z: number }[]): boolean {
   if (others.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < APART_M ** 2)) return false;
   if (runningPieces(zone).some((r) => Math.hypot(r.piece.at.x - x, r.piece.at.z - z) < r.piece.r + 60) || zone.realm?.scenes.some((s) => Math.hypot(s.at.x - x, s.at.z - z) < 100)) return false;
-  if (zone.safe.some((s) => (s.x - x) ** 2 + (s.z - z) ** 2 < (s.r + GATE_M) ** 2)) return false;
+  if (zone.safe.some((s) => (s.x - x) ** 2 + (s.z - z) ** 2 < (s.r + GATE_M) ** 2) || taken(zone, x, z)) return false;
   if ((zone.collision.water?.(x, z)?.depth ?? 0) > 0.1 || (zone.vale ? lakeAt(x, z) < 1.1 || valeSlope(x, z) > 0.45 : contSlope(x, z) > 0.5) || !isClear(zone.collision, x, z, 1)) return false;
   // In nobody's sight, not only out of his for whom it is meant.
   for (const p of zone.players.values()) if ((p.move.x - x) ** 2 + (p.move.z - z) ** 2 < AOI_ENTER ** 2) return false;
   for (const o of zone.grid.query(x, z, PERSON_M, about)) {
     const d = Math.hypot(o.move.x - x, o.move.z - z);
-    if (o.kind === 'npc' ? o.person !== null || d < 14 : o.kind === 'enemy' && o.state !== 'dead' && d < CAMP_M) return false;
+    if (o.kind === 'npc' ? o.person !== null || d < (o.thing ? THING_M : 14) : o.kind === 'enemy' && o.state !== 'dead' && d < CAMP_M) return false;
   }
   return true;
 }

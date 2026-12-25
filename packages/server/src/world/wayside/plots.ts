@@ -5,9 +5,9 @@ import { openAir } from '../../sim/openAir.ts';
 import { addEntity, emitAt, type Zone } from '../../sim/zone.ts';
 import { watch } from '../townsfolk.ts';
 import { stepTo } from '../vale/pieces.ts';
-import { ahead, levelFor, openWay, type Spot } from './spots.ts';
+import { ahead, levelFor, nearest, openWay, type Spot } from './spots.ts';
 
-/** What the four plots of the wayside do (shared/data/wayside.ts). Who they are, what they say and what it is worth is none of their business. */
+/** What the plots of the wayside do (shared/data/wayside.ts). Who they are, what they say and what it is worth is none of their business. */
 export interface Happening {
   readonly def: WaysideDef; readonly spot: Spot; readonly began: number; /** Which enemies it is, here. */ readonly who: readonly string[];
   /** The middle of it, which may walk. */ at: { x: number; z: number };
@@ -18,6 +18,7 @@ export interface Happening {
   how: 'on' | 'helped' | 'well' | 'badly'; since: number;
   /** What was said last. */ said: string;
   /** When somebody next opens his mouth, or raises his arm. */ speaks: number; swings: Map<number, number>;
+  /** Of a quiet scene: how far they have got, and who has had a word of his own. */ beat: number; met: Set<number>;
 }
 interface Plot { begin(zone: Zone, h: Happening): void; tick(zone: Zone, h: Happening): 'well' | 'badly' | null; end(zone: Zone, h: Happening): void }
 
@@ -212,15 +213,51 @@ const STOP: Plot = {
   },
   end(zone, h) { h.way = ahead(h.spot, 260); for (const e of foesOf(zone, h)) goAway(zone, e, h, 1.7); },
 };
-export const PLOTS: Readonly<Record<WaysidePlot, Plot>> = { stand: STAND, siege: SIEGE, drive: DRIVE, haul: HAUL, stop: STOP };
+/** From how near one hears them; how near one has to come for a word of one's own; and how long they wait for somebody to hear it. */
+const EARSHOT_M = 27, GREETS_M = 6.5, GREET_MS = 3800, WAITS_MS = 150_000;
+/** Nobody is in trouble. They are at it before anybody comes, and what they have to say to each other begins when somebody can hear it. */
+const QUIET: Plot = {
+  begin(zone, h) {
+    const { folk, beasts: b, prop } = h.def, face = (e: NpcEntity): void => { e.move.yaw = Math.atan2(h.spot.x - e.move.x, h.spot.z - e.move.z); };
+    if (prop) h.prop = person(zone, h, prop.body, prop.name, prop.dx, prop.dz).id;
+    for (const c of folk) { const e = person(zone, h, c.body, c.name, ...(c.at ?? [0, 0])); face(e); e.doing = c.doing ?? 'talk'; h.folk.push(e.id); }
+    if (b) for (let i = 0; i < b.n; i++) { const e = person(zone, h, b.body, b.name, (b.at?.[0] ?? 0) + (i % 2) * 1.3, (b.at?.[1] ?? 0) + Math.floor(i / 2) * 1.4 + (i % 2) * 0.5, h.spot.yaw + 1.9 + i * 2.1); e.doing = b.doing ?? 'watch'; h.beasts.push(e.id); }
+  },
+  tick(zone, h) {
+    const play = h.def.play ?? [], folk = folkOf(zone, h);
+    if (zone.now < h.speaks) return null;
+    if (h.beat === 0 && nearest(zone, h.at.x, h.at.z) > EARSHOT_M) return zone.now - h.began > WAITS_MS ? 'well' : null;
+    // Whoever comes right up to them gets a word in between, once.
+    const p = h.beat > 0 && h.def.passer ? [...zone.players.values()].find((q) => !h.met.has(q.id) && Math.hypot(q.move.x - h.at.x, q.move.z - h.at.z) < GREETS_M) : undefined, words = h.def.passer?.filter((t) => t !== h.said);
+    if (p && words?.length && folk[0]) { h.met.add(p.id); h.said = words[Math.floor(zone.rng() * words.length)]!; const by = folk[h.met.size % folk.length]!; by.move.yaw = Math.atan2(p.move.x - by.move.x, p.move.z - by.move.z); cry(zone, by, h.said); h.speaks = zone.now + GREET_MS; return null; }
+    const b = play[h.beat++], e = b && folk[b.by];
+    if (!b) return 'well';
+    h.speaks = zone.now + b.ms;
+    if (e) { if (b.doing !== undefined) e.doing = b.doing; e.move.yaw = Math.atan2(h.spot.x - e.move.x, h.spot.z - e.move.z); if (b.say) cry(zone, e, b.say); }
+    if (b.beasts !== undefined) for (const id of h.beasts) { const a = zone.npcs.get(id); if (a) a.doing = b.beasts; }
+    return null;
+  },
+  end(zone, h) { h.way = ahead(h.spot, 260); h.back = ahead(behind(h.spot), 260); },
+};
+export const PLOTS: Readonly<Record<WaysidePlot, Plot>> = { stand: STAND, siege: SIEGE, drive: DRIVE, haul: HAUL, stop: STOP, quiet: QUIET };
 
 const behind = (s: Spot): Spot => ({ ...s, dir: s.dir === 1 ? -1 : 1 });
 
+/** Those of a quiet scene, when it has all been said. Children run, whoever has a beast walks behind it, and a cart comes after whoever pulls it. */
+function goHome(zone: Zone, h: Happening, folk: readonly NpcEntity[], cart: NpcEntity | undefined): void {
+  const how = h.def.leaves ?? 'on', beasts = h.beasts.map((id) => zone.npcs.get(id)).filter((e): e is NpcEntity => !!e), [first] = beasts;
+  if (how === 'stay') return;
+  const way = how === 'back' ? h.back : h.way;
+  beasts.forEach((e, i) => goOn(zone, h, e, 1.8 - i * 0.05, way));
+  if (cart && first && Math.hypot(first.move.x - cart.move.x, first.move.z - cart.move.z) > 5.4) goOn(zone, h, cart, 1.8, way);
+  folk.forEach((e, i) => goOn(zone, h, e, h.def.folk[i]?.body === 'folk_child' ? 3.7 - i * 0.3 : 1.75 - i * 0.12, how === 'apart' && i % 2 ? h.back : way));
+}
 /** Afterwards: everybody goes his way, until nobody sees him any more. */
 export function wander(zone: Zone, h: Happening): void {
-  const well = h.how !== 'badly', plot = h.def.plot, wait = zone.now - h.since < 4500, man = folkOf(zone, h), cart = plot === 'siege' && h.prop !== null ? zone.npcs.get(h.prop) : undefined;
+  const well = h.how !== 'badly', plot = h.def.plot, wait = zone.now - h.since < 4500, man = folkOf(zone, h), cart = (plot === 'siege' || h.def.prop?.goes) && plot !== 'haul' && h.prop !== null ? zone.npcs.get(h.prop) : undefined;
   // Whoever has left goes on leaving, one by one, even if somebody follows him.
   if (plot !== 'drive' && plot !== 'haul') for (const e of foesOf(zone, h)) if (!engaged(e)) onward(zone, [e]);
+  if (plot === 'quiet') { if (!wait) goHome(zone, h, man, cart); return; }
   if (plot === 'haul' || (plot === 'stand' && !well)) { if (plot === 'haul' && !well) HAUL.tick(zone, h); return; }
   if (plot === 'drive' && !well) { DRIVE.tick(zone, h); return; }
   if (wait) { for (const e of man) { e.spd = 0; e.doing = well ? 'talk' : null; } return; }

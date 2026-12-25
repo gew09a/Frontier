@@ -8,7 +8,8 @@ import { teleportPlayer } from '../src/sim/teleport.ts';
 import { installRealLand } from '../src/world/land.ts';
 import { happenings, startWayside, tryWayside } from '../src/world/wayside/index.ts';
 import { foesOf, folkOf, type Happening } from '../src/world/wayside/plots.ts';
-import { fits, foesAt, idle, spotOn, type Spot } from '../src/world/wayside/spots.ts';
+import { fits, foesAt, idle, quietAt, spotOn, type Spot } from '../src/world/wayside/spots.ts';
+import { MEETINGS } from '../src/world/vale/pieces/meetings.ts';
 
 type Land = 'briarvale' | 'hollowdown';
 const roads = (land: Land): readonly { points: readonly { x: number; z: number }[]; half?: number }[] => (land === 'briarvale' ? VALE_ROADS : contRoads());
@@ -22,20 +23,22 @@ beforeAll(() => {
 /** The nth piece of road where this may happen, with whoever watches put down so far behind it: near enough for all of them to be awake (sim/systems/sleep.ts). */
 function by(land: Land, def: WaysideDef, n = 0, away = 30): { a: Arena; s: SimPlayer; spot: Spot } {
   const { a, s } = lands[land], { zone } = a, all: Spot[] = [];
-  for (const { points, half } of roads(land)) for (let i = 3; i < points.length - 3; i += 3) { const q = spotOn(zone, points, i, 1, half); if (q && q.land === land && foesAt(def, land, q.level) && fits(zone, q.x, q.z, [])) all.push(q); }
+  for (const { points, half } of roads(land)) for (let i = 3; i < points.length - 3; i += 3) { const q = spotOn(zone, points, i, 1, half); if (q && q.land === land && foesAt(def, land, q.level) && fits(zone, q.x, q.z, []) && (def.plot !== 'quiet' || quietAt(zone, q.x, q.z))) all.push(q); }
   expect(all.length, `${def.id} in ${land}`).toBeGreaterThan(3);
   const spot = all[(n * 7) % all.length]!; teleportPlayer(zone, s.p, spot.x - Math.sin(spot.yaw) * away, spot.z - Math.cos(spot.yaw) * away); s.halt(); a.run(100);
   return { a, s, spot };
 }
 const everything = (h: Happening): number[] => [...h.folk, ...h.foes, ...(h.prop === null ? [] : [h.prop]), ...h.beasts];
-const each: [Land, WaysideDef][] = (['briarvale', 'hollowdown'] as const).flatMap((l) => WAYSIDES.filter((d) => d.foes[l]).map((d): [Land, WaysideDef] => [l, d]));
+/** Where somebody means harm, and where nobody does. */
+const QUIET = WAYSIDES.filter((d) => d.plot === 'quiet');
+const each: [Land, WaysideDef][] = (['briarvale', 'hollowdown'] as const).flatMap((l) => WAYSIDES.filter((d) => d.foes[l] && d.plot !== 'quiet').map((d): [Land, WaysideDef] => [l, d]));
 
 describe('things by the wayside', () => {
   it('are made of enemies that exist, and of words', () => {
     for (const d of WAYSIDES) {
       for (const rows of Object.values(d.foes)) for (const r of rows!) for (const id of r.who) expect(ENEMIES, id).toHaveProperty(id);
-      if (d.folk.length) expect(Math.min(d.says.on.length, d.says.helped.length, d.says.badly.length)).toBeGreaterThan(1);
-      for (const t of [...d.says.on, ...d.says.helped, ...d.says.well, ...d.says.badly, ...d.foesSay ?? []]) { expect(t.length, t).toBeLessThan(90); expect(t).not.toMatch(/[\u2013\u2014]/); }
+      if (d.plot === 'quiet') { expect(d.play!.length, d.id).toBeGreaterThan(5); expect(d.passer!.length, d.id).toBeGreaterThan(1); for (const b of d.play!) { expect(d.folk[b.by], d.id).toBeDefined(); expect(b.ms, b.say).toBeGreaterThan(1200 + (b.say?.length ?? 0) * 30); } } else if (d.folk.length) expect(Math.min(d.says.on.length, d.says.helped.length, d.says.badly.length)).toBeGreaterThan(1);
+      for (const t of [...d.says.on, ...d.says.helped, ...d.says.well, ...d.says.badly, ...d.foesSay ?? [], ...d.passer ?? [], ...(d.play ?? []).map((b) => b.say ?? '')]) { expect(t.length, t).toBeLessThan(90); expect(t).not.toMatch(/[\u2013\u2014]/); }
     }
   });
 
@@ -56,6 +59,28 @@ describe('things by the wayside', () => {
       expect(happenings(a.zone)).toHaveLength(0); for (const id of everything(h)) expect(a.zone.entities.get(id)?.state ?? 'dead').toBe('dead');
     }
   }, 60_000);
+
+  it.each(QUIET.map((d) => [d.id, d] as const))('where nobody is in trouble say what they have to say, in order, to whoever is near enough: %s', (_id, def) => {
+    for (const n of [1, 2]) {
+      const { a, s, spot } = by('briarvale', def, n, 60), from = a.events('say').length, h = startWayside(a.zone, def, spot)!, words = (): string[] => a.events('say').slice(from).map((e) => e.text), all = def.play!.map((b) => b.say!);
+      for (const id of everything(h)) { const e = a.zone.entities.get(id)!; expect(Math.hypot(e.move.x - spot.x, e.move.z - spot.z), e.name).toBeLessThan(6); expect(valeRoadDistance(e.move.x, e.move.z), e.name).toBeGreaterThan(0.4); }
+      // From sixty metres nobody hears it, so nobody says it.
+      a.run(9000); expect(words().filter((t) => all.includes(t))).toHaveLength(0); expect(h.how).toBe('on');
+      teleportPlayer(a.zone, s.p, h.at.x - Math.sin(spot.yaw) * 5, h.at.z - Math.cos(spot.yaw) * 5); s.halt(); a.run((def.lasts + 12) * 1000, () => h.how !== 'on');
+      expect(h.how).toBe('well'); expect(words().filter((t) => all.includes(t))).toEqual(all); expect(words().filter((t) => def.passer!.includes(t)), 'one word to whoever stands beside them').toHaveLength(1);
+      const stood = folkOf(a.zone, h).map((e) => ({ x: e.move.x, z: e.move.z })); a.run(20_000);
+      folkOf(a.zone, h).forEach((e, i) => { const went = Math.hypot(e.move.x - stood[i]!.x, e.move.z - stood[i]!.z); if (def.leaves === 'stay') expect(went, e.name).toBeLessThan(1); else expect(went, e.name).toBeGreaterThan(12); });
+      if (def.leaves === 'apart') { const [p, q] = folkOf(a.zone, h); expect(Math.hypot(p!.move.x - q!.move.x, p!.move.z - q!.move.z)).toBeGreaterThan(30); }
+      if (def.prop?.goes) { const c = a.zone.npcs.get(h.prop!)!; expect(Math.hypot(c.move.x - spot.x, c.move.z - spot.z), 'the cart comes along').toBeGreaterThan(8); }
+      teleportPlayer(a.zone, s.p, spot.x + 400, spot.z + 10); a.run(9000); expect(happenings(a.zone)).toHaveLength(0);
+    }
+  }, 60_000);
+
+  it('keep away from the six who come up to people, and from whatever somebody is sent to pick up', () => {
+    const { a } = lands.briarvale; let some = 0;
+    for (const { points, half } of roads('briarvale')) for (let i = 1; i < points.length - 1; i++) { const q = spotOn(a.zone, points, i, 1, half); if (!q || !fits(a.zone, q.x, q.z, [])) continue; some++; for (const m of MEETINGS) expect(Math.hypot(m.at.x - q.x, m.at.z - q.z), m.id).toBeGreaterThan(40); for (const e of a.zone.npcs.values()) if (e.thing) expect(Math.hypot(e.move.x - q.x, e.move.z - q.z), e.name).toBeGreaterThan(12); }
+    expect(some).toBeGreaterThan(40);
+  });
 
   it.each(each.map(([l, d]) => [l, d.id, d] as const))('in %s thank whoever has helped, once and a little: %s', (land, _id, def) => {
     const { a, s, spot } = by(land, def, 3, 16), h = startWayside(a.zone, def, spot)!, coins = s.p.inv.coins; const said = a.events('say').length;

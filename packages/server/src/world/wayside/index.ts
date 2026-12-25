@@ -5,8 +5,9 @@ import type { PlayerEntity } from '../../sim/entities.ts';
 import { teleportPlayer } from '../../sim/teleport.ts';
 import { emitAt, removeEntity, type Zone } from '../../sim/zone.ts';
 import { changePurse } from '../purse.ts';
+import { isDark } from '../vale/night.ts';
 import { PLOTS, cry, foesOf, folkOf, wander, type Happening } from './plots.ts';
-import { ahead, foesAt, idle, nearestSpot, spotFor, type Spot } from './spots.ts';
+import { ahead, foesAt, idle, nearest, nearestSpot, quietAt, spotFor, taken, type Spot } from './spots.ts';
 
 /**
  * The world does not wait for anybody. By the roads of Briarvale and Hollowdown things happen (shared/data/wayside.ts): they begin
@@ -41,7 +42,7 @@ export const waysideNamed = (name: string): WaysideDef | undefined => WAYSIDES.f
 export function startWayside(zone: Zone, def: WaysideDef, spot: Spot): Happening | null {
   const who = foesAt(def, spot.land, spot.level);
   if (!who) return null;
-  const h: Happening = { def, spot, who, began: zone.now, at: { x: spot.x, z: spot.z }, folk: [], foes: [], prop: null, beasts: [], way: [], back: [], next: new Map(), helpers: new Set(), lucky: zone.rng() < def.luck, how: 'on', since: zone.now, said: '', speaks: zone.now + 1500, swings: new Map() };
+  const h: Happening = { def, spot, who, began: zone.now, at: { x: spot.x, z: spot.z }, folk: [], foes: [], prop: null, beasts: [], way: [], back: [], next: new Map(), helpers: new Set(), lucky: zone.rng() < def.luck, how: 'on', since: zone.now, said: '', speaks: zone.now + 1500, swings: new Map(), beat: 0, met: new Set() };
   PLOTS[def.plot].begin(zone, h);
   bookOf(zone).on.push(h);
   return h;
@@ -61,7 +62,7 @@ function look(zone: Zone, b: Book, p: PlayerEntity): void {
   const due = b.due.get(p);
   if (due === undefined) { b.due.set(p, zone.now + FIRST_MS + zone.rng() * FIRST_MORE_MS); return; }
   if (zone.now < due || !idle(zone, p)) return;
-  const ahead = spotFor(zone, p, b.on.map((h) => h.at)), spot = ahead && BY_THEMSELVES.includes(ahead.land) ? ahead : null, seen = b.seen.get(p) ?? [], all = spot ? WAYSIDES.filter((d) => foesAt(d, spot.land, spot.level) !== null) : [], fresh = all.filter((d) => !seen.includes(d.id)), pick = fresh.length ? fresh : all, def = pick[Math.floor(zone.rng() * pick.length)];
+  const next = spotFor(zone, p, b.on.map((h) => h.at)), spot = next && BY_THEMSELVES.includes(next.land) ? next : null, seen = b.seen.get(p) ?? [], walksInto = spot !== null && ahead(spot, 130).some((q) => taken(zone, q.x, q.z)), calm = spot !== null && !isDark() && quietAt(zone, spot.x, spot.z), all = spot ? WAYSIDES.filter((d) => foesAt(d, spot.land, spot.level) !== null && (d.plot === 'quiet' ? calm : (d.plot !== 'drive' && d.plot !== 'haul') || !walksInto)) : [], fresh = all.filter((d) => !seen.includes(d.id)), pick = fresh.length ? fresh : all, def = pick[Math.floor(zone.rng() * pick.length)];
   if (!spot || !def || !startWayside(zone, def, spot)) { b.due.set(p, zone.now + RETRY_MS); return; }
   b.seen.set(p, [...seen, def.id].slice(-Math.max(1, all.length - 1)));
   // Whoever is on the road with him has seen it as well.
@@ -69,7 +70,6 @@ function look(zone: Zone, b: Book, p: PlayerEntity): void {
 }
 
 const everyone = (h: Happening): number[] => [...h.folk, ...h.foes, ...(h.prop === null ? [] : [h.prop]), ...h.beasts];
-const nearest = (zone: Zone, x: number, z: number): number => { let d = Infinity; for (const p of zone.players.values()) d = Math.min(d, Math.hypot(p.move.x - x, p.move.z - z)); return d; };
 
 function step(zone: Zone, b: Book, h: Happening): void {
   const d = nearest(zone, h.at.x, h.at.z);
@@ -78,7 +78,7 @@ function step(zone: Zone, b: Book, h: Happening): void {
   for (const id of h.foes) { const e = zone.enemies.get(id); if (e) for (const p of e.credit) if (zone.players.has(p)) h.helpers.add(p); }
   if (h.how !== 'on') { afterwards(zone, h); return; }
   const how = PLOTS[h.def.plot].tick(zone, h);
-  if (how === null) { chatter(zone, h, d); return; }
+  if (how === null) { if (h.def.plot !== 'quiet') chatter(zone, h, d); return; }
   h.how = how === 'well' && h.helpers.size > 0 ? 'helped' : how; h.since = zone.now;
   PLOTS[h.def.plot].end(zone, h);
   const [first] = folkOf(zone, h), one = (list: readonly string[]): string | undefined => list[Math.floor(zone.rng() * list.length)];

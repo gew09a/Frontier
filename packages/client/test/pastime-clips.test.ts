@@ -38,9 +38,10 @@ describe('the people of the towns out there', () => {
 });
 describe('those one meets by the road', () => {
   it('have bodies, and can show what they do while they wait', () => {
-    for (const d of WAYSIDES) for (const c of d.folk) { expect(KNOWN_CHARACTERS, c.body).toContain(c.body); const clips = pastimeClips(definitionFor(c.body, 'npc').rig); for (const doing of d.plot === 'stand' ? (['drill', 'talk'] as const) : (['talk', 'watch'] as const)) expect(clips[doing], `${c.body} ${doing}`).toBeDefined(); }
+    for (const d of WAYSIDES) for (const c of d.folk) { expect(KNOWN_CHARACTERS, c.body).toContain(c.body); const clips = pastimeClips(definitionFor(c.body, 'npc').rig); for (const doing of d.plot === 'quiet' ? [c.doing ?? 'talk', ...d.play!.flatMap((b) => (b.doing ? [b.doing] : []))] : d.plot === 'stand' ? (['drill', 'talk'] as const) : (['talk', 'watch'] as const)) expect(clips[doing], `${c.body} ${doing}`).toBeDefined(); }
     for (const body of WAYSIDES.flatMap((d) => [...(d.beasts ? [d.beasts.body] : []), ...(d.prop ? [d.prop.body] : [])])) expect(KNOWN_CHARACTERS, body).toContain(body);
     expect(pastimeClips(definitionFor('ram', 'npc').rig).watch).toBeDefined();
+    for (const d of WAYSIDES) if (d.beasts?.doing && d.beasts.body !== 'goose') expect(pastimeClips(definitionFor(d.beasts.body, 'npc').rig)[d.beasts.doing], d.beasts.body).toBeDefined();
   });
 });
 describe('the inn by ear', () => {
