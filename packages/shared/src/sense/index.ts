@@ -7,3 +7,5 @@ export { doorsOf, hasDoor, type Doors, type Keeper, type SignOf } from './doors.
 export { isLevel, leanAt, leanOf, type Stand } from './lean.ts';
 export { onGround } from './stands.ts';
 export { SPREAD } from './reach.ts';
+export { COVER } from './cover.ts';
+export { covers, plateOf, tidy, type Tidying } from './tidy.ts';

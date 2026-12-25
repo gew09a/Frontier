@@ -56,6 +56,8 @@ const some = (kind: StructureKind, spots: readonly (readonly [number, number, nu
 
 /** A field with its hay, 14.8 by 12.2 metres. */
 const plot = (r: Rng, x: number, z: number, more: 'scarecrow' | 'haystack' | null = null): Piece[] => [['field', x, z, j(r, 0.05), 1.35], ...(more ? [[more, x + j(r, 4), z + j(r, 3), any(r)] as Piece] : [])];
+/** Open field: long strips side by side, each somebody's, with a balk of grass between them that nobody ploughs. `n` fields end to end, `rows` strips; the middle of the first one's near edge at x, z. */
+const strips = (r: Rng, x: number, z: number, n: number, rows: number, more: readonly ('scarecrow' | 'haystack' | null)[] = []): Piece[] => Array.from({ length: rows }, (_, k): Piece[] => { const slip = j(r, 3.4), tilt = j(r, 0.02); return [...Array.from({ length: n }, (_, i): Piece => ['field', x + slip + (i - (n - 1) / 2) * 11, z + k * 9.7 + 4.5, tilt, 1]).filter(() => r() > 0.06), ...(more[k] ? [[more[k]!, x + slip + j(r, n * 4), z + k * 9.7 + 4.5 + j(r, 2), any(r)] as Piece] : [])]; }).flat();
 /** Rows of graves, five feet apart, and not every one of them upright. */
 const graves = (r: Rng, x: number, z: number, cols: number, rows: number, dx = 2.3, dz = 3.4, lost = 0.14): Piece[] => Array.from({ length: cols * rows }, (_, i): Piece => ['gravestone', x + ((i % cols) - (cols - 1) / 2) * dx + j(r, 0.25), z + (Math.floor(i / cols) - (rows - 1) / 2) * dz + j(r, 0.3), j(r, 0.22), 0.85 + r() * 0.45]).filter(() => r() >= lost);
 
@@ -71,27 +73,27 @@ function yard(r: Rng, h: Homes, burnt: boolean): Piece[] {
     ['well', 2.6, -1.6, any(r)], ['cart', 7.8, 6.4 + j(r, 1), any(r)], ['log_pile', 8.6, -14.6, 0.2], ['barrels', 5.6, -10.2], ['crates', 11, 3.4, any(r)], [burnt ? 'rubble' : 'garden', 13.4, -14.4, 0.1],
     ...some('haystack', burnt ? [[-15, 10.4]] : [[-15, 10.4], [-18.4, 12.6, 0.8], [-11.8, 12.8, 0.85]], r),
     ...round(wall, [[-5, 16.5], [-23, 16.5], [-23, -20], [20.5, -20], [20.5, 16.5], [5, 16.5]], r, lost, 1.5),
-    ...plot(r, -17, 25, burnt ? null : 'haystack'), ...plot(r, 1 + side, 26.5, 'scarecrow'), ...plot(r, 18.5, 25.4), ...plot(r, -15.6, 39.4), ...(burnt ? [] : plot(r, 2, 41, 'haystack')), ...plot(r, 19, 39.6, burnt ? null : 'scarecrow'),
-    ...round(h.hedge, [[-27, 20], [-27, 47.5], [28.5, 48.5], [28.5, 20]], r, lost + 0.1, 1.5),
+    ...strips(r, 0, 20, 4, 3, burnt ? [null, 'scarecrow'] : ['haystack', 'scarecrow', 'haystack']), ...line(h.hedge, -25, 20.4, -25, 49, r, lost + 0.15, 1.5), ...line(h.hedge, -22, 50.6, 20, 51.4, r, lost + 0.25, 1.5),
     ...(burnt ? some('crow_tree', [[25, -24], [-29, 8]], r) : [['bench', 1.4, -9.6, S] as Piece, ['lamp_post', -4.4, 17.4] as Piece]),
   ];
 }
 
-/** Houses on both sides of a way, each with something behind it. `gone`: how many of a hundred of them nobody can live in any more. */
-function houses(r: Rng, h: Homes, n: number, gone: number): Piece[] {
-  const out: Piece[] = [], step = 13.5, from = -((n - 1) * step) / 2;
-  for (let i = 0; i < n; i++) for (const side of [-1, 1]) {
-    if (r() < 0.14) continue;
-    const x = from + i * step + side * 2.6 + j(r, 1.6), z = side * (10.4 + r() * 2.6), turn = side > 0 ? N : S, dead = r() < gone, kind = dead ? one(r, ['burnt_house', 'ruin_house', 'burnt_house'] as const) : one(r, h.home);
-    out.push([kind, x, z, turn + j(r, 0.14)]);
-    // What everybody has behind the house, and the fence to the neighbours.
-    out.push(dead ? [one(r, ['rubble', 'crow_tree', 'rubble', 'log_pile'] as const), x + j(r, 2.5), z + side * (6.4 + r()), any(r)] : [one(r, h.yard), x + j(r, 1.6), z + side * (6.6 + r() * 1.4), turn + j(r, 0.2)]);
-    out.push(...line('fence', x + 6.4, z - side * 1.5, x + 6.4, z + side * 10, r, dead ? 0.5 : 0.15));
-    if (r() < 0.6) out.push(...line('fence', x - 6, z + side * 10.4, x + 6, z + side * 10.4, r, dead ? 0.55 : 0.2));
-    if (!dead && r() < 0.35) out.push(...plot(r, x, z + side * 19));
+/** Where they stand round the green: metres along the way and beside it, and which way the door looks. No two in line, some with the gable to the road, as each built where his father had. */
+const ROUND_THE_GREEN: readonly (readonly [x: number, z: number, turn: number, what?: 'barn' | 'shed'])[] = [[-31, 8.8, N + 0.24], [-20.4, 15.4, E + 0.18], [-11.6, 26.4, N - 0.16], [2.4, 24.6, N + 0.1, 'barn'], [16.6, 16.6, W - 0.2], [26.4, 8.6, N - 0.18], [-25.6, -9.8, S + 0.16], [-12.4, -13.4, S - 0.3], [2.6, -9.2, S + 0.12], [14.4, -15.6, W + 0.3, 'shed'], [27.4, -10.4, S - 0.14]];
+/** A hamlet: a green with the well on it, dwellings round it as they came, the barn they all have a share in, and the strips behind. `gone`: how many of a hundred of the houses nobody can live in any more. */
+function houses(r: Rng, h: Homes, gone: number): Piece[] {
+  const out: Piece[] = [], flip = r() < 0.5 ? -1 : 1;
+  for (const [ax, az, at, what] of ROUND_THE_GREEN) {
+    if (!what && r() < 0.12) continue;
+    // Seen in a mirror every other time: the way has two sides.
+    const x = flip * ax + j(r, 1.2), z = az + j(r, 1), turn = flip * at + j(r, 0.12), dead = r() < gone, kind = dead ? (what === 'barn' ? 'burnt_barn' : one(r, ['burnt_house', 'ruin_house', 'burnt_house'] as const)) : one(r, what === 'barn' ? h.barn : what === 'shed' ? h.shed : h.home), s = Math.sin(turn), c = Math.cos(turn), back = (u: number, v: number): [number, number] => [x + u * c - v * s, z - u * s - v * c];
+    out.push([kind, x, z, turn]);
+    const [bx, bz] = back(j(r, 1.8), 6.8 + r() * 1.6); out.push(dead ? [one(r, ['rubble', 'crow_tree', 'rubble', 'log_pile'] as const), bx, bz, any(r)] : [one(r, h.yard), bx, bz, turn + j(r, 0.4)]);
+    // What keeps the neighbour's pig out of the beans, on one side, and across the back where somebody had the time.
+    const u = r() < 0.5 ? 6.2 : -6.2, [ex, ez] = back(u, -1), [fx, fz] = back(u + j(r, 1), 11), [gx, gz] = back(-u * 0.6, 11.6); out.push(...line('fence', ex, ez, fx, fz, r, dead ? 0.5 : 0.16)); if (r() < 0.55) out.push(...line('fence', fx, fz, gx, gz, r, dead ? 0.6 : 0.25));
   }
-  out.push(['well', 2 + j(r, 2), 6.3, any(r)], ['cart', from * 0.55, -6.2, 0.2 + j(r, 0.4)], ['lamp_post', from * 0.8, 5.4], ['lamp_post', -from * 0.6, -5.4], ['signpost', from - 9, 5.6, j(r, 0.3)], ['bench', -from * 0.3, 6, N]);
-  if (gone > 0.3) out.push(['barricade', -from + 8, 5.6, E + j(r, 0.3)], ['barricade', -from + 8.6, -5.8, E + j(r, 0.3)], ['gibbet', from - 6, -6.4, any(r)]);
+  out.push(['well', flip * -2 + j(r, 1.4), 11.4, any(r)], ['bench', flip * 2.6, 9.4, N + j(r, 0.3)], ['cart', flip * -9, 6.4, any(r)], ['log_pile', flip * 6.6, 13.6, any(r)], ['lamp_post', flip * -14.6, 5.6], ['signpost', -40, 5.4, j(r, 0.3)], ...some('haystack', [[flip * 11, 24.4], [flip * 13.4, 26.6, 0.8]], r), ...strips(r, flip * -2, 37, 4, 2, ['scarecrow', gone > 0.5 ? null : 'haystack']));
+  if (gone > 0.5) out.push(['barricade', 39, 5.6, E + j(r, 0.3)], ['barricade', 39.6, -5.8, E + j(r, 0.3)], ['gibbet', -37, -6.4, any(r)]);
   return out;
 }
 
@@ -109,12 +111,12 @@ export const GROUNDS = {
   // ── Where people live, or did ──
   farm: { ...YARD, want: ['flat', 'open'], crew: [[0, 5], [1, 33]], pieces: (r, h) => yard(r, h, false) },
   burnt_farm: { ...YARD, want: ['flat', 'open'], crew: [[0, 5], [1, 33]], pieces: (r, h) => yard(r, h, true) },
-  hamlet: { worn: path(38, 3.4), gates: [[-42, 0], [42, 0]], along: 'road', crew: [[-9, 4.5], [22, -4.5]], pieces: (r, h) => houses(r, h, 5, 0.3) },
-  burnt_hamlet: { worn: path(38, 3.4), gates: [[-42, 0], [42, 0]], along: 'road', crew: [[-9, 4.5], [22, -4.5]], pieces: (r, h) => houses(r, h, 5, 0.85) },
-  /** Three by two and a cart track between, hedged all round. */
-  fields: { worn: [[-28, 0, 2.6], [-22, 0, 2.6], [-16, 0, 2.4], [-9, 0, 2.2], [-2, 0, 2]], gates: [[-32, 0]], want: ['flat', 'open'], crew: [[0, 0]], pieces: (r, h) => [
-    ...[-17, 0, 17].flatMap((x, i) => [...plot(r, x, -9.5, i === 1 ? 'scarecrow' : i ? 'haystack' : null), ...plot(r, x + j(r, 1), 9.5, i === 0 ? 'haystack' : i === 2 ? 'scarecrow' : null)]),
-    ...round(h.hedge, [[-29, -3], [-28, -18.5], [28, -19], [29, 18.5], [-28, 19], [-29, 4]], r, 0.18, 1.5), ['cart', -21, 0.4, E + j(r, 0.3)], ...some('haystack', [[30.5, -8], [33.4, -5, 0.8]], r), ['signpost', -31.5, 5, E],
+  hamlet: { worn: [...path(38, 3.4), [0, 10, 4.6], [-5, 13, 3.6], [5, 13, 3.4]], gates: [[-42, 0], [42, 0]], along: 'road', crew: [[-6, 7.5], [22, -4.5]], pieces: (r, h) => houses(r, h, 0.22) },
+  burnt_hamlet: { worn: [...path(38, 3.4), [0, 10, 4.6], [-5, 13, 3.6], [5, 13, 3.4]], gates: [[-42, 0], [42, 0]], along: 'road', crew: [[-6, 7.5], [22, -4.5]], pieces: (r, h) => houses(r, h, 0.85) },
+  /** The open field of a village: two furlongs of strips with the cart track between them, a hedge only against the wind. */
+  fields: { worn: [[-32, 0, 2.6], [-26, 0, 2.6], [-20, 0, 2.4], [-13, 0, 2.2], [-6, 0, 2], [1, 0, 2], [8, 0, 1.9]], gates: [[-36, 0]], want: ['flat', 'open'], crew: [[0, 0]], pieces: (r, h) => [
+    ...strips(r, 0, 2.8, 5, 2, ['haystack', 'scarecrow']), ...strips(r, 3, -22.4, 5, 2, ['scarecrow', null]), ...line(h.hedge, -28, -24.6, 31, -25.4, r, 0.2, 1.5), ...line(h.hedge, 32.6, -20, 32.4, 6, r, 0.35, 1.5),
+    ['cart', -23, 0.4, E + j(r, 0.3)], ...some('haystack', [[35, 10], [37.6, 12.6, 0.8]], r), ['signpost', -34.5, 3.4, E],
   ] },
   /** Deep lanes: one sees the sky, and whoever stands at the end. */
   hedge_lane: { worn: path(46), gates: [[-49, 0], [49, 0]], along: 'line', off: 7, crew: [[0, 0], [34, 0]], pieces: (r, h) => [

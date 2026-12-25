@@ -110,7 +110,7 @@ function stretch(p: Paper, w: WallLook, a: Spot, b: Spot, within: Spot): void {
   const L = Math.hypot(b.x - a.x, b.z - a.z); if (L < 1.2) return;
   const n = Math.max(1, Math.ceil(L / (w.half * 2 * 0.97))), step = L / n, s = Math.max(0.6, Math.min(1, (step * 1.04) / (w.half * 2))), dx = (b.x - a.x) / L, dz = (b.z - a.z) / L;
   let nx = dz, nz = -dx; if (nx * ((a.x + b.x) / 2 - within.x) + nz * ((a.z + b.z) / 2 - within.z) < 0) { nx = -nx; nz = -nz; }
-  for (let i = 0; i < n; i++) { const x = a.x + dx * step * (i + 0.5), z = a.z + dz * step * (i + 0.5); if (depthAt(x, z) > 1.4 || contRoadDistance(x, z) < 1.4) continue; p.set(w.piece, x, z, Math.atan2(nx, nz), s); }
+  for (let i = 0; i < n; i++) { const x = a.x + dx * step * (i + 0.5), z = a.z + dz * step * (i + 0.5); if (depthAt(x, z) > 1.1 || contRoadDistance(x, z) < 1.4) continue; p.set(w.piece, x, z, Math.atan2(nx, nz), s); }
 }
 /** The wall itself, with a gate in the front and, if asked, one in the edge nearest to `back`. */
 export function wallRound(p: Paper, w: WallLook, line: readonly Spot[], back = false): Gate[] {
@@ -127,7 +127,7 @@ export function wallRound(p: Paper, w: WallLook, line: readonly Spot[], back = f
     if (i === n - 1) doorIn(b, a, p.spot(0, 60)); else if (i === rear && L > w.gateHalf * 2 + 3) doorIn(a, b, { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }); else stretch(p, w, a, b, mid);
   }
   if (w.corner) for (const q of line) p.set(w.corner, q.x, q.z, p.rng() * 6);
-  if (w.tower) { const stood: Spot[] = []; for (const q of line) { if (stood.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < w.tower!.apart) || depthAt(q.x, q.z) > 0.8) continue; const d = Math.hypot(mid.x - q.x, mid.z - q.z) || 1, k = w.tower.inside; stood.push(q); p.set(w.tower.kind, q.x + ((mid.x - q.x) / d) * k, q.z + ((mid.z - q.z) / d) * k, Math.atan2(q.x - mid.x, q.z - mid.z)); } }
+  if (w.tower) { const stood: Spot[] = []; for (const q of line) { if (stood.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < w.tower!.apart) || depthAt(q.x, q.z) > 0.8) continue; const d = Math.hypot(mid.x - q.x, mid.z - q.z) || 1, k = w.tower.inside, x = q.x + ((mid.x - q.x) / d) * k, z = q.z + ((mid.z - q.z) / d) * k; if (depthAt(x, z) > 0.8) continue; stood.push(q); p.set(w.tower.kind, x, z, Math.atan2(q.x - mid.x, q.z - mid.z)); } }
   return gates;
 }
 /** Groves cut down round a hold: only where there was something to cut. */

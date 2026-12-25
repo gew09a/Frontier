@@ -12,7 +12,7 @@ const at = ({ s }: Home, u: number, v: number): [number, number] => { const c = 
 
 describe('houses in the towns of the realm', () => {
   it('nearly all of them can be walked into from the street, and out of again', () => {
-    const homes = realmHomes(), shut: string[] = []; expect(homes.length).toBeGreaterThan(600);
+    const homes = realmHomes(), shut: string[] = []; /* Whoever sells, serves or is asked for by a tale has an open door; everybody else is at home behind a shut one. */ expect(homes.length).toBeGreaterThan(300);
     for (const h of homes) {
       const { room, front, s } = h, door = room.door[0], street = at(h, door, front + 1.4), move = createMoveState(...street, 0, world); let n = 0;
       const go = ([x, z]: [number, number]): boolean => { for (let i = 0; i < 260; i++, n++) { const dx = x - move.x, dz = z - move.z, l = Math.hypot(dx, dz); if (l < 0.3) return true; stepMovement(move, { seq: n, mx: dx / l, mz: dz / l, yaw: 0, jump: false }, PLAYER_SPEED, world); } return false; };
@@ -25,6 +25,15 @@ describe('houses in the towns of the realm', () => {
   });
   it('the floor is level, and no ground looks through it', () => {
     for (const h of realmHomes()) for (const [x0, x1, z0, z1] of h.room.floor) for (const [u, v] of [[x0 + 0.3, z0 + 0.3], [x1 - 0.3, z1 - 0.3], [(x0 + x1) / 2, (z0 + z1) / 2]] as const) expect(world.height(...at(h, u, v))).toBeCloseTo(h.y, 3);
+  });
+  it('behind every sign stands somebody who sells, and whoever sells from a house has a sign', () => {
+    const empty: string[] = []; let signs = 0, sellers = 0;
+    for (const b of BOOKS) {
+      const p = planOf(b.id)!, sells = [...p.people].filter(([id]) => { const q = b.people[id]; return q && (q.vendor || q.inn || q.trainer === 'mage'); }).map(([, at]) => at); sellers += sells.length;
+      for (const { hub } of p.places.values()) for (const s of hub?.structures ?? []) if (s.sign) { signs++; if (!sells.some((k) => Math.hypot(k.x - s.x, k.z - s.z) < 13)) empty.push(`${s.kind} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`); }
+    }
+    // The others stand by a fire, a cart or a tent.
+    expect(empty).toEqual([]); expect(signs).toBeGreaterThan(sellers * 0.7);
   });
   it('nobody lives, sells, sleeps or lies in wait inside a wall or on a table', () => {
     for (const b of BOOKS) {

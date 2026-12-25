@@ -166,7 +166,7 @@ export function lodgeRoom(_v: number, d: Detail): Prop {
   out.push(...hearth(2.4, -1.86, 0, 1.6, 4.2, d));
   if (d) return out;
   const r = mulberry32(66);
-  out.push(...pane(1.6, 1.85, Z - 0.02, Math.PI), ...pane(-X + 0.02, 1.8, -0.2, Math.PI / 2));
+  out.push(...pane(1.6, 1.85, Z - 0.02, Math.PI), ...pane(-0.8, 1.85, -Z + 0.02, 0), ...pane(-X + 0.02, 1.8, -0.2, Math.PI / 2));
   const fur = (x: number, z: number, w: number, l: number, yaw: number, c: string): Prop => [part(xf(join(loft([{ y: 0, rx: w, rz: l }, { y: 0.04, rx: w * 0.94, rz: l * 0.95 }], { n: 11 }), ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, q]) => xf(loft([{ y: 0, rx: 0.16, rz: 0.4 }, { y: 0.035, rx: 0.13, rz: 0.36 }], { n: 7 }), { p: [a! * w * 0.86, 0, q! * l * 0.72], r: [0, a! * q! * 0.8, 0] }))), { p: [x, 0.09, z], r: [0, yaw, 0] }), { c, v: 0.12, glow: 0.16, surf: 'cloth' })];
   out.push(...fur(0.2, 0.5, 0.85, 1.15, 0.6, '#5b4432'), ...fur(-2.0, 0.9, 0.6, 0.85, -0.3, '#7d7468'));
   out.push(part(join(box(-2.55, 0.07, -1.35, 1.3, 0.4, 1.8), box(-2.55, 1.5, -1.35, 1.3, 0.1, 1.8), box(-1.96, 0.07, -0.5, 0.1, 2.3, 0.1), box(-1.96, 0.07, -2.2, 0.1, 2.3, 0.1), round(0, 0, 0.5), stool(0.7, 0.5), stool(-0.72, -0.2), box(3.0, 0.07, 1.4, 0.5, 0.9, 1.4)), wood), part(join(at(block(1.2, 0.18, 1.6, { y0: 0, bev: 0.06 }), -2.55, 0.46, -1.35), at(block(1.2, 0.14, 1.5, { y0: 0, bev: 0.05 }), -2.55, 1.6, -1.35)), dye('#6d5138')));

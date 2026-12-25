@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { BOOKS, HOLDS, contRoadDistance, contRoads, contSites, fedBy, holdLayout, planOf, regionAt, waterAt, waystoneAt, waystoneSites, settleRealm } from '@frontier/shared';
+import { BOOKS, HOLDS, contRoadDistance, contRoads, contSites, fedBy, holdLayout, planOf, regionAt, townOf, waterAt, waystoneAt, waystoneSites, settleRealm } from '@frontier/shared';
+import { toRim } from '@frontier/shared/town';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { STEP, layGrid, spread, wayBack, type Grid } from './grid.ts';
 
@@ -17,20 +18,28 @@ type Spot = { x: number; z: number };
 /** Metres from the edge of a road which are the travellers' own. The land measures no further than forty. */
 const OFF_M = 35, DEAR = 7;
 for (let i = 0; i < grid.cost.length; i++) if (Number.isFinite(grid.cost[i]!) && contRoadDistance(grid.x(i), grid.z(i)) < OFF_M) grid.cost[i] = Math.max(1, grid.cost[i]!) * DEAR;
-interface Shut extends Spot { r: number; hold?: string }
+interface Shut extends Spot { r: number; hold?: string; town?: true }
 const shut: Shut[] = [
   ...waystoneSites().map((s) => ({ ...waystoneAt(s), r: 16 })),
-  ...contSites().filter((s) => s.kind === 'capital' || s.kind === 'town' || s.kind === 'village' || s.kind === 'harbour').map((s) => ({ x: s.x, z: s.z, r: s.r + 14 })),
-  ...BOOKS.flatMap((b) => planOf(b.id)!.safe.map((s) => ({ x: s.x, z: s.z, r: s.r + (s.town ? 10 : 6) }))),
+  ...contSites().filter((s) => s.kind === 'capital' || s.kind === 'town' || s.kind === 'village' || s.kind === 'harbour').map((s) => ({ x: s.x, z: s.z, r: s.r + 14, town: true as const })),
+  ...BOOKS.flatMap((b) => planOf(b.id)!.safe.map((s) => ({ x: s.x, z: s.z, r: s.r + (s.town ? 10 : 6), ...(s.town ? { town: true as const } : {}) }))),
   // Through a toll one can walk; everything else has walls, tents and other people's business in it.
   ...HOLDS.filter((h) => h.kind !== 'toll').map((h) => ({ x: h.x, z: h.z, r: h.r + 6, hold: h.id })),
 ];
 const doors = new Map(HOLDS.map((h) => { const l = holdLayout(h, 'host', 3); return [h.id, { x: l.door.x, z: l.door.z }]; }));
-/** The same ground with some of it closed; only what changes is touched, and put back afterwards. */
-function closing(but: readonly string[]): () => void {
+/**
+ * Where a village lies right in a pass, the circle round it shuts the pass. Then one goes past the village as it is: so far from its gardens and
+ * from its corn. Patrols turn round long before (world/war/columns.ts); only a party that means a town comes through there.
+ */
+const GARDEN_M = 24, CORN_M = 4;
+const hubs = BOOKS.flatMap((b) => [...planOf(b.id)!.places.values()].flatMap((p) => { const town = p.hub ? townOf(p.hub) : null; return p.hub && town ? [{ ...p.hub.square, r: (p.hub.far ?? p.hub.r) + GARDEN_M + 6, town }] : []; }));
+const inVillage = (x: number, z: number): boolean => hubs.some((h) => Math.hypot(h.x - x, h.z - z) < h.r && (h.town.plots.some((q) => Math.abs(q.x - x) < 90 && Math.abs(q.z - z) < 90 && toRim(q.quad, { x, z }) < GARDEN_M) || h.town.strips.some((f) => f.points.some((q) => Math.hypot(q.x - x, q.z - z) < f.half + CORN_M))));
+/** The same ground with some of it closed; only what changes is touched, and put back afterwards. `past`: villages as they are, and not their circles. */
+function closing(but: readonly string[], past = false): () => void {
   const was: [number, number][] = [];
+  if (past) for (const h of hubs) for (let x = h.x - h.r; x <= h.x + h.r; x += STEP / 2) for (let z = h.z - h.r; z <= h.z + h.r; z += STEP / 2) { const i = grid.at(x, z); if (Number.isFinite(grid.cost[i]!) && inVillage(x, z)) { was.push([i, grid.cost[i]!]); grid.cost[i] = Infinity; } }
   for (const c of shut) {
-    if (c.hold && but.includes(c.hold)) continue;
+    if ((c.hold && but.includes(c.hold)) || (past && c.town)) continue;
     for (let x = c.x - c.r; x <= c.x + c.r; x += STEP / 2) for (let z = c.z - c.r; z <= c.z + c.r; z += STEP / 2) if (Math.hypot(x - c.x, z - c.z) < c.r) { const i = grid.at(x, z); if (Number.isFinite(grid.cost[i]!)) { was.push([i, grid.cost[i]!]); grid.cost[i] = Infinity; } }
   }
   return () => { for (let k = was.length - 1; k >= 0; k--) grid.cost[was[k]![0]] = was[k]![1]; };
@@ -43,24 +52,26 @@ function onRoad(p: Spot): Spot {
   return at;
 }
 const wet = (x: number, z: number): boolean => { const w = waterAt(x, z); return w !== null && (w.kind === 'lava' || w.depth > 1.05) && contRoadDistance(x, z) > 0.5; };
-function open(g: Grid, a: Spot, b: Spot, but: readonly string[]): boolean {
+function open(g: Grid, a: Spot, b: Spot, but: readonly string[], past = false): boolean {
   const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(l / 1.5)), ends = Math.min(contRoadDistance(a.x, a.z), contRoadDistance(b.x, b.z)), road = Math.max(contRoadDistance(a.x, a.z), contRoadDistance(b.x, b.z)) < 1;
-  for (let i = 0; i <= n; i++) { const x = a.x + ((b.x - a.x) * i) / n, z = a.z + ((b.z - a.z) * i) / n; if (!Number.isFinite(g.cost[g.at(x, z)]!) || wet(x, z) || (road && contRoadDistance(x, z) > 1.5) || contRoadDistance(x, z) < Math.min(OFF_M, ends) - 3 || shut.some((c) => !(c.hold && but.includes(c.hold)) && Math.hypot(c.x - x, c.z - z) < c.r - 2)) return false; }
+  for (let i = 0; i <= n; i++) { const x = a.x + ((b.x - a.x) * i) / n, z = a.z + ((b.z - a.z) * i) / n; if (!Number.isFinite(g.cost[g.at(x, z)]!) || wet(x, z) || (road && contRoadDistance(x, z) > 1.5) || contRoadDistance(x, z) < Math.min(OFF_M, ends) - 3 || shut.some((c) => !(c.hold && but.includes(c.hold)) && !(past && c.town) && Math.hypot(c.x - x, c.z - z) < c.r - 2)) return false; }
   return true;
 }
 const out: Record<string, number[]> = {};
 let longest = 0, total = 0;
-for (const from of HOLDS) {
-  if (from.feeds.length === 0) continue;
-  const but = [from.id, ...from.feeds], reopen = closing(but), a = doors.get(from.id)!, f = spread(grid, a.x, a.z);
-  for (const id of from.feeds) {
+for (const past of [false, true]) for (const from of HOLDS) {
+  const feeds = from.feeds.filter((id) => !out[id]);
+  if (feeds.length === 0) continue;
+  const but = [from.id, ...from.feeds], reopen = closing(but, past), a = doors.get(from.id)!, f = spread(grid, a.x, a.z);
+  for (const id of feeds) {
     const b = doors.get(id)!;
     let end = b;
     if (!Number.isFinite(f.far[grid.at(b.x, b.z)]!)) { let best = Infinity; for (let r = 1; r < 60 && best === Infinity; r++) for (let i = 0; i < 16; i++) { const q = { x: b.x + Math.sin(i * 0.3927) * r * 4, z: b.z + Math.cos(i * 0.3927) * r * 4 }, d = f.far[grid.at(q.x, q.z)]!; if (d < best) { best = d; end = q; } } }
     const raw = wayBack(grid, f, end.x, end.z).reverse();
-    if (raw.length < 2 || !Number.isFinite(f.far[grid.at(end.x, end.z)]!) || Math.hypot(end.x - b.x, end.z - b.z) > 60) { console.log(`no way on foot: ${from.id} -> ${id}`); continue; }
+    if (raw.length < 2 || !Number.isFinite(f.far[grid.at(end.x, end.z)]!) || Math.hypot(end.x - b.x, end.z - b.z) > 60) { if (past) console.log(`no way on foot: ${from.id} -> ${id}`); continue; }
     const pts = [a, ...raw.slice(1, -1).map(onRoad), b], way: Spot[] = [pts[0]!];
-    for (let i = 0; i < pts.length - 1;) { let k = i + 1; for (let j = Math.min(pts.length - 1, i + 7); j > k; j--) if (open(grid, pts[i]!, pts[j]!, but)) { k = j; break; } way.push(pts[k]!); i = k; }
+    for (let i = 0; i < pts.length - 1;) { let k = i + 1; for (let j = Math.min(pts.length - 1, i + 7); j > k; j--) if (open(grid, pts[i]!, pts[j]!, but, past)) { k = j; break; } way.push(pts[k]!); i = k; }
+    if (past) console.log(`past a village: ${from.id} -> ${id}`);
     out[id] = way.flatMap((p) => [Math.round(p.x), Math.round(p.z)]);
     const len = way.reduce((s, p, i) => (i ? s + Math.hypot(p.x - way[i - 1]!.x, p.z - way[i - 1]!.z) : 0), 0); total += len; longest = Math.max(longest, len);
   }

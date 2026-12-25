@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { BOOKS, planOf, type BiomeId, type Land, type ScatterProp } from '@frontier/shared';
+import { BOOKS, planOf, townOf, type BiomeId, type HubPlan, type Land, type ScatterProp } from '@frontier/shared';
+import { withinRim } from '@frontier/shared/town';
 import { createWorldMaterial } from '../../materials/index.ts';
 import { propGeometry } from '../kit/prop.ts';
 import { QuickBatch } from '../quickBatch.ts';
@@ -12,7 +13,7 @@ import { MODELS } from '../vale/life.ts';
  */
 export interface Smalls { readonly mesh: THREE.BatchedMesh; update(dt: number, time: number, x: number, z: number): void; dispose(): void }
 
-const FIELD: readonly Species[] = ['rabbit', 'sparrow', 'crow', 'deer'], WOOD: readonly Species[] = ['squirrel', 'jay', 'deer', 'rabbit'], WET: readonly Species[] = ['frog', 'crow', 'jay'], SHORE: readonly Species[] = ['gull'], COLD: readonly Species[] = ['rabbit', 'crow', 'deer'], DRY: readonly Species[] = ['sparrow', 'rabbit', 'crow', 'deer'], BARE: readonly Species[] = ['crow'], TOWN: readonly Species[] = ['pigeon', 'hen', 'sparrow'], NONE: readonly Species[] = [];
+const FIELD: readonly Species[] = ['rabbit', 'sparrow', 'crow', 'deer'], WOOD: readonly Species[] = ['squirrel', 'jay', 'deer', 'rabbit'], WET: readonly Species[] = ['frog', 'crow', 'jay'], SHORE: readonly Species[] = ['gull'], COLD: readonly Species[] = ['rabbit', 'crow', 'deer'], DRY: readonly Species[] = ['sparrow', 'rabbit', 'crow', 'deer'], BARE: readonly Species[] = ['crow'], GREEN: readonly Species[] = ['cow', 'goose', 'hen'], FARM: readonly Species[] = ['hen', 'goose', 'sparrow'], TOWN: readonly Species[] = ['pigeon', 'hen', 'sparrow'], NONE: readonly Species[] = [];
 /** The likeliest first. On lava, ice and stormy rock nothing small dares to be. */
 const LIVES: Readonly<Record<BiomeId, readonly Species[]>> = {
   meadow: FIELD, downs: FIELD, broadleaf: WOOD, oldgrowth: WOOD, marsh: WET, mangrove: WET, beach: SHORE, seacliff: SHORE, heath: FIELD,
@@ -42,11 +43,15 @@ export function createSmalls(land: Pick<Land, 'height' | 'biome' | 'road' | 'wat
   mesh.customDepthMaterial = new THREE.MeshDepthMaterial();
   mesh.name = 'smalls'; mesh.castShadow = mesh.receiveShadow = true;
   geos.forEach((g, i) => { ids[names[i]!] = mesh.addGeometry(g); g.dispose(); });
-  let hubs: { x: number; z: number; r: number }[] | null = null;
-  const inTown = (x: number, z: number): boolean => (hubs ??= BOOKS.flatMap((b) => [...(planOf(b.id)?.places.values() ?? [])].flatMap((p) => (p.hub ? [{ ...p.hub.square, r: p.hub.r }] : [])))).some((h) => (h.x - x) ** 2 + (h.z - z) ** 2 < h.r * h.r);
+  let hubs: HubPlan[] | null = null;
+  /** In a town pigeons. In a village hens in the yards, and on the green whatever is too large for a yard. */
+  const among = (x: number, z: number): readonly Species[] | null => {
+    const h = (hubs ??= BOOKS.flatMap((b) => [...(planOf(b.id)?.places.values() ?? [])].flatMap((p) => (p.hub ? [p.hub] : [])))).find((o) => (o.square.x - x) ** 2 + (o.square.z - z) ** 2 < o.r * o.r); if (!h) return null;
+    const t = h.town && h.town.stage <= 4 ? townOf(h) : null; return !t ? TOWN : t.market && withinRim(t.market.rim, x, z) ? GREEN : FARM;
+  };
   const company = createCompany(mesh, ids, {
     height: land.height,
-    who: (x, z) => (land.water(x, z) !== null ? NONE : inTown(x, z) ? TOWN : LIVES[land.biome(x, z)]),
+    who: (x, z) => (land.water(x, z) !== null ? NONE : among(x, z) ?? LIVES[land.biome(x, z)]),
     clear(x, z, r) {
       if (land.road(x, z) < 1.5 || !free(x, z, r) || land.water(x, z) !== null) return false;
       if (Math.hypot(land.height(x + 1.5, z) - land.height(x - 1.5, z), land.height(x, z + 1.5) - land.height(x, z - 1.5)) > STEEP * 3) return false;

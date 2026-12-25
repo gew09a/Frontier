@@ -1,0 +1,142 @@
+import * as THREE from 'three';
+import { BOOKS, REGION_IDS, contHeight, layTown, planOf, surfaceIn, townOf, type HubPlan, type RegionId } from '@frontier/shared';
+import { cultureOf, type CultureId } from '@frontier/shared/settlements';
+import { PATH_UP, STONES_UP, fromSpot, halfAt, madeOf, type Surface, type Town } from '@frontier/shared/town';
+import type { Steps } from '../../../steps.ts';
+import { createPavingMaterial } from './paving.ts';
+
+/**
+ * What people walk on where they live, as something one can stumble over: earth with ruts, cobbles that get fewer towards the
+ * house walls and one gutter down the middle, slabs before the doors,
+ * trodden ground in the yards, and the strips of the open field, each of them ploughed up into a ridge. Where all of it lies says the
+ * shared surface (town/surface.ts), which feet ask as well. Made when somebody comes near, a little in every frame.
+ */
+export interface StreetsView { readonly object: THREE.Group; look(eye: THREE.Vector3): void; work(until: number): boolean; dispose(): void }
+const NEAR_M = 330, GONE_M = 560, AHEAD_M = 2300;
+/** Side of the squares the paving is cut into, and of the pieces it is drawn in. */
+const G = 0.85, PIECE = 48;
+
+interface P { x: number; z: number; e: number; o: number }
+type Tone = readonly [r: number, g: number, b: number];
+/** Streets are laid with what lies about in a country: sandstone in the desert, slag where the earth burns. */
+const TONES: Partial<Record<CultureId, Tone>> = { desert: [1.3, 1.06, 0.76], ash: [0.8, 0.74, 0.72], north: [0.98, 1.03, 1.1], jungle: [0.92, 1, 0.84], gloom: [0.9, 0.9, 0.98] };
+class Sheet {
+  readonly pos: number[] = []; readonly nor: number[] = []; readonly way: number[] = []; readonly sort: number[] = []; readonly col: number[] = []; readonly idx: number[] = [];
+  readonly x0: number; readonly z0: number;
+  readonly tone: Tone;
+  constructor(x0: number, z0: number, tone: Tone) { this.x0 = x0; this.z0 = z0; this.tone = tone; }
+  v(x: number, y: number, z: number, n: readonly [number, number, number], sort: number, a = 0, b = 0, c = 0, d = 0, r = this.tone[0], g = this.tone[1], bl = this.tone[2]): number {
+    this.pos.push(x - this.x0, y, z - this.z0); this.nor.push(n[0], n[1], n[2]); this.way.push(a, b, c, d); this.sort.push(sort); this.col.push(r, g, bl); return this.sort.length - 1;
+  }
+  tri(a: number, b: number, c: number): void { this.idx.push(a, b, c); }
+}
+const UP = [0, 1, 0] as const;
+/** What is left of an outline where `f` is not above zero. */
+function cut(poly: readonly P[], f: (p: P) => number): P[] {
+  const out: P[] = [];
+  for (let i = 0; i < poly.length; i++) { const a = poly[i]!, b = poly[(i + 1) % poly.length]!, fa = f(a), fb = f(b); if (fa <= 0) out.push(a); if ((fa <= 0) !== (fb <= 0)) { const t = fa / (fa - fb); out.push({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, e: a.e + (b.e - a.e) * t, o: a.o + (b.o - a.o) * t }); } }
+  return out;
+}
+
+function* build(t: Town, s: Surface): Steps<THREE.Group> {
+  const [country = ''] = t.input.id.split(':'), tone: Tone = ((REGION_IDS as readonly string[]).includes(country) && TONES[cultureOf(country as RegionId).id]) || [1, 1, 1];
+  const group = new THREE.Group(), sheets = new Map<string, Sheet>(), sheet = (x: number, z: number): Sheet => { const i = Math.floor(x / PIECE), k = Math.floor(z / PIECE), key = `${i},${k}`; let q = sheets.get(key); if (!q) sheets.set(key, q = new Sheet((i + 0.5) * PIECE, (k + 0.5) * PIECE, tone)); return q; };
+  const { stage } = t.input, high = contHeight, tilt = (x: number, z: number): [number, number, number] => { const a = high(x + 0.8, z) - high(x - 0.8, z), b = high(x, z + 0.8) - high(x, z - 0.8), l = Math.hypot(a, b, 1.6); return [-a / l, 1.6 / l, -b / l]; };
+  const n = Math.ceil((s.reach * 2) / G), x0 = s.x - s.reach, z0 = s.z - s.reach, W = n + 1;
+  const dice = (a: number, b: number): number => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
+  // ── Strips: lanes, tracks and trodden paths; and paths of single slabs ──
+  const strip = (pts: readonly { x: number; z: number }[], half: number, sort: number, up: number): void => {
+    let len = 0; const rows: number[][] = []; let g: Sheet | null = null;
+    pts.forEach((p, i) => {
+      const a = pts[Math.max(0, i - 1)]!, b = pts[Math.min(pts.length - 1, i + 1)]!, l = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / l, uz = (b.z - a.z) / l; if (i) len += Math.hypot(p.x - pts[i - 1]!.x, p.z - pts[i - 1]!.z); g ??= sheet(p.x, p.z);
+      rows.push([-1.25, -0.6, 0, 0.6, 1.25].map((k) => { const w = k * half, x = p.x + uz * w, z = p.z - ux * w, e = Math.abs(w) - half; return g!.v(x, high(x, z) + up, z, tilt(x, z), sort, e, len, 0, 0); }));
+      if (i) for (let k = 0; k < 4; k++) { const [q0, q1, q2, q3] = [rows[i - 1]![k]!, rows[i - 1]![k + 1]!, rows[i]![k + 1]!, rows[i]![k]!]; g!.tri(q0, q1, q2); g!.tri(q0, q2, q3); g!.tri(q0, q2, q1); g!.tri(q0, q3, q2); }
+      // Long ones change the piece they are drawn in.
+      if (i && i % 14 === 0) { g = sheet(p.x, p.z); rows[i] = [-1.25, -0.6, 0, 0.6, 1.25].map((k) => { const w = k * half, x = p.x + uz * w, z = p.z - ux * w; return g!.v(x, high(x, z) + up, z, tilt(x, z), sort, Math.abs(w) - half, len, 0, 0); }); }
+    });
+  };
+  /** A strip of ploughland is higher in its middle: every year the plough turns the earth that way. */
+  const ridge = (pts: readonly { x: number; z: number }[], half: number, sort: number, up: number): void => {
+    const cross = [-1, -0.93, -0.7, -0.35, 0, 0.35, 0.7, 0.93, 1]; let len = 0, last: number[] = [], g = sheet(pts[0]!.x, pts[0]!.z);
+    const row = (i: number): number[] => { const p = pts[i]!, a = pts[Math.max(0, i - 1)]!, b = pts[Math.min(pts.length - 1, i + 1)]!, l = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / l, uz = (b.z - a.z) / l, tip = Math.min(1, Math.min(i, pts.length - 1 - i) / 1.5); return cross.map((k) => { const w = k * half * (0.86 + 0.14 * tip), x = p.x + uz * w, z = p.z - ux * w, rise = up * Math.cos(k * 1.5) * (0.25 + 0.75 * tip); return g.v(x, high(x, z) + 0.02 + rise, z, tilt(x, z), sort, Math.max((Math.abs(k) - 1) * half, tip < 1 ? -0.1 - tip : -9), len, w, 0); }); };
+    for (let i = 0; i < pts.length; i++) { if (i) len += Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.z - pts[i - 1]!.z); const now = row(i); if (i) for (let k = 0; k + 1 < cross.length; k++) { g.tri(last[k]!, now[k + 1]!, last[k + 1]!); g.tri(last[k]!, now[k]!, now[k + 1]!); g.tri(last[k]!, last[k + 1]!, now[k + 1]!); g.tri(last[k]!, now[k + 1]!, now[k]!); } last = now; if (i && i % 10 === 0) { g = sheet(pts[i]!.x, pts[i]!.z); last = row(i); } }
+  };
+  const step = (pts: readonly { x: number; z: number }[], d: number): { x: number; z: number }[] => { const out = [pts[0]!]; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1]!, b = pts[i]!, m = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / d)); for (let k = 1; k <= m; k++) out.push({ x: a.x + ((b.x - a.x) * k) / m, z: a.z + ((b.z - a.z) * k) / m }); } return out; };
+  // ── Earth worn in by everybody, and on it, in a town, the stones ──
+  {
+    const A = new Float32Array(W * W), C = new Float32Array(W * W), D = new Float32Array(W * W), town = stage >= 5;
+    for (let k = 0; k <= n; k++) { for (let i = 0; i <= n; i++) { const x = x0 + i * G, z = z0 + k * G, at = k * W + i; A[at] = s.worn(x, z); C[at] = town && A[at]! < 6 ? s.stones(x, z) : 9; D[at] = A[at]! < 2 ? s.middle(x, z) : 9; } if (k % 12 === 11) yield 0.88; }
+    /** How far the earth goes beyond the edge: under the eaves in a town, and where nobody builds as far as people step aside. */
+    const over = town ? 0.95 : 0.7;
+    const sheetOf = (sq: readonly P[], limit: number, sort: number, up: (e: number) => number): void => { const poly = cut(sq, (p) => p.e - limit); if (poly.length < 3) return; const g = sheet(poly[0]!.x, poly[0]!.z), vs = poly.map((p) => g.v(p.x, high(p.x, p.z) + up(p.e), p.z, tilt(p.x, p.z), sort, p.e - (sort === 9 ? over : 0), p.o, 0, 0)); for (let i = 1; i + 1 < vs.length; i++) g.tri(vs[0]!, vs[i + 1]!, vs[i]!); };
+    for (let k = 0; k < n; k++) { for (let i = 0; i < n; i++) {
+      const a = k * W + i, sq = (F: Float32Array): P[] => { const x = x0 + i * G, z = z0 + k * G; return [{ x, z, e: F[a]!, o: D[a]! }, { x: x + G, z, e: F[a + 1]!, o: D[a + 1]! }, { x: x + G, z: z + G, e: F[a + W + 1]!, o: D[a + W + 1]! }, { x, z: z + G, e: F[a + W]!, o: D[a + W]! }]; }, low = (F: Float32Array): number => Math.min(F[a]!, F[a + 1]!, F[a + W]!, F[a + W + 1]!), high_ = (F: Float32Array): number => Math.max(F[a]!, F[a + 1]!, F[a + W]!, F[a + W + 1]!);
+      // Where stones lie close together nobody sees the earth.
+      if (low(A) < over && !(town && high_(C) < -1.1)) sheetOf(sq(A), over, 9, () => 0.03);
+      if (low(C) < 0.3) sheetOf(sq(C), 0.3, 10, (e) => 0.034 + (STONES_UP - 0.034) * Math.min(1, Math.max(0, -e / 0.5)));
+    } if (k % 10 === 9) yield 0.89; }
+    // One gutter, in the middle, where everything runs together; it ends where it meets an older one.
+    if (town) for (const q of t.streets) if (madeOf(q.kind, stage) === 'stones') {
+      let run: { x: number; z: number }[] = []; const flush = (): void => { if (run.length > 3) strip(run, 0.3, 11, STONES_UP + 0.012); run = []; };
+      for (let at = 0.8; at < q.line.length - 0.8; at += 1.2) { const p = q.line.on(at), { ux, uz } = q.line.dir(at, 5), off = 0.16 * Math.sin(at * 0.21 + q.id), c = { x: p.x + uz * off, z: p.z - ux * off }; if (t.streets.some((o) => o.id < q.id && o.line.near(c).d < halfAt(o, 0) * 0.9)) flush(); else run.push(c); } flush();
+    }
+  }
+  // ── The open field ──
+  for (const f of t.strips) { ridge(step(f.points, 2.4), f.half, f.crop === 'stubble' || f.crop === 'corn' ? 13 : f.crop === 'hay' || f.crop === 'green' ? 14 : 12, f.crop === 'hay' ? 0.05 : 0.15); yield 0.9; }
+  for (const p of t.paths) if (!p.laid) strip(step(p.points, 1.1), p.half + 0.12, 4, stage >= 5 ? 0.05 : 0.04);
+  yield 0.9;
+  for (const p of t.paths) if (p.laid) for (let i = 1; i < p.points.length; i++) {
+    const a = p.points[i - 1]!, b = p.points[i]!, l = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / l, uz = (b.z - a.z) / l, m = Math.max(1, Math.round(l / 0.62));
+    for (let k = 0; k < m; k++) { const two = p.half > 0.75, parts = two ? 2 : 1; for (let h = 0; h < parts; h++) { const r = dice(a.x + k * 3.1 + h, a.z), at = (l * (k + 0.5)) / m, off = two ? (h ? 1 : -1) * p.half * 0.5 : (r - 0.5) * 0.1, cx = a.x + ux * at + uz * off, cz = a.z + uz * at - ux * off, hw = (two ? p.half * 0.5 : p.half) * (0.9 + r * 0.06), hl = (l / m / 2) * 0.93, w = (r - 0.5) * 0.08, c = Math.cos(w), q = Math.sin(w), g = sheet(cx, cz), sh = 0.235 + r * 0.05, y = high(cx, cz) + PATH_UP + 0.012 * r, co = [sh, sh * 0.93, sh * 0.79] as const;
+      const vs = ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([u, v]) => { const pu = u * hw * c - v * hl * q, pv = u * hw * q + v * hl * c, x = cx + uz * pu + ux * pv, z = cz - ux * pu + uz * pv; return { x, z, y: y + (high(x, z) - high(cx, cz)) }; }), top = vs.map((v) => g.v(cx + (v.x - cx) * 0.95, v.y, cz + (v.z - cz) * 0.95, UP, 1, 0, 0, 0, 0, ...co)), low = vs.map((v) => g.v(v.x, v.y - 0.07, v.z, [(v.x - cx), 0.5, (v.z - cz)], 1, 0, 0, 0, 0, co[0] * 0.55, co[1] * 0.52, co[2] * 0.46)); g.tri(top[0]!, top[2]!, top[1]!); g.tri(top[0]!, top[3]!, top[2]!); g.tri(top[0]!, top[1]!, top[2]!); g.tri(top[0]!, top[2]!, top[3]!); for (let e = 0; e < 4; e++) { const f = (e + 1) % 4; g.tri(top[e]!, low[e]!, low[f]!); g.tri(top[e]!, low[f]!, top[f]!); g.tri(top[e]!, low[f]!, low[e]!); g.tri(top[e]!, top[f]!, low[f]!); } } }
+  }
+  yield 0.93;
+  // ── Yards ──
+  for (const p of t.patches) {
+    if (p.of === 'lawn') continue; const sort = p.of === 'yard' ? 7 : p.of === 'mud' ? 9 : p.of === 'gravel' ? 5 : 6, nu = Math.max(2, Math.ceil(p.hx / 0.55)), nv = Math.max(2, Math.ceil(p.hz / 0.55)), g = sheet(p.x, p.z), rows: number[][] = [];
+    for (let k = 0; k <= nv; k++) { rows.push([]); for (let i = 0; i <= nu; i++) { const u = (-1 + (2 * i) / nu) * (p.hx + 0.2), v = (-1 + (2 * k) / nv) * (p.hz + 0.2), q = fromSpot(p, u, v); rows[k]!.push(g.v(q.x, high(q.x, q.z) + 0.025, q.z, tilt(q.x, q.z), sort, Math.max(Math.abs(u) - p.hx, Math.abs(v) - p.hz), sort === 9 ? 9 : 0, 0, 0)); if (i && k) { const [a, b, c, d] = [rows[k - 1]![i - 1]!, rows[k - 1]![i]!, rows[k]![i]!, rows[k]![i - 1]!]; g.tri(a, c, b); g.tri(a, d, c); } } }
+  }
+  yield 0.95;
+  // ── Rings of stone round what stands in the middle, and the way across at every corner ──
+  for (const q of t.structures) if (stage >= 5 && ['statue', 'fountain', 'well'].includes(q.kind) && q.plot === undefined) {
+    const base = STONES_UP;
+    const R = q.kind === 'fountain' ? 4.3 : q.kind === 'statue' ? 3.3 : 2.5, g = sheet(q.x, q.z), rings = 7, m = 40, vs: number[][] = [];
+    for (let k = 0; k <= rings; k++) vs.push(Array.from({ length: m + 1 }, (_, i) => { const a = (i / m) * Math.PI * 2, r = (R * k) / rings, x = q.x + Math.sin(a) * r, z = q.z + Math.cos(a) * r; return g.v(x, high(x, z) + base + 0.035, z, UP, 8, r, a * 2.4, 0, 0); }));
+    for (let k = 0; k < rings; k++) for (let i = 0; i < m; i++) { const [a, b, c, d] = [vs[k]![i]!, vs[k]![i + 1]!, vs[k + 1]![i + 1]!, vs[k + 1]![i]!]; g.tri(a, c, b); g.tri(a, d, c); }
+    // Its rim, a step one does not stumble over.
+    for (let i = 0; i < m; i++) { const a = (i / m) * Math.PI * 2, b = ((i + 1) / m) * Math.PI * 2, o = [a, b].flatMap((w) => [base + 0.035, base - 0.06].map((y) => { const x = q.x + Math.sin(w) * R, z = q.z + Math.cos(w) * R; return g.v(x, high(x, z) + y, z, [Math.sin(w), 0.2, Math.cos(w)], 1, 0, 0, 0, 0, 0.24, 0.222, 0.186); })); g.tri(o[0]!, o[1]!, o[3]!); g.tri(o[0]!, o[3]!, o[2]!); }
+  }
+  for (const q of sheets.values()) {
+    if (!q.idx.length) continue; const geo = new THREE.BufferGeometry(), f = (a: readonly number[], k: number): THREE.BufferAttribute => new THREE.BufferAttribute(new Float32Array(a), k);
+    geo.setAttribute('position', f(q.pos, 3)); geo.setAttribute('normal', f(q.nor, 3)); geo.setAttribute('aWay', f(q.way, 4)); geo.setAttribute('aSort', f(q.sort, 1)); geo.setAttribute('color', f(q.col, 3)); geo.setIndex(q.sort.length > 65535 ? new THREE.BufferAttribute(new Uint32Array(q.idx), 1) : new THREE.BufferAttribute(new Uint16Array(q.idx), 1)); geo.computeBoundingSphere();
+    const mesh = new THREE.Mesh(geo); mesh.position.set(q.x0, 0, q.z0); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.updateMatrix(); group.add(mesh); yield 0.97;
+  }
+  return group;
+}
+
+/** For whoever wants to see it without a browser. */
+export function streetsNow(t: Town, s: Surface): THREE.Group { for (const job = build(t, s); ;) { const q = job.next(); if (q.done) return q.value; } }
+
+export function createStreets(): StreetsView {
+  const object = new THREE.Group(), all: { hub: HubPlan; x: number; z: number; r: number; made: THREE.Group | null; laid?: boolean }[] = [], material = createPavingMaterial(); let job: { of: (typeof all)[number]; steps: Steps<THREE.Group> } | null = null; let laying: { hub: HubPlan; steps: Generator<void, void, void> } | null = null;
+  object.name = 'streets';
+  for (const b of BOOKS) for (const p of planOf(b.id)?.places.values() ?? []) if (p.hub?.town) all.push({ hub: p.hub, x: p.hub.square.x, z: p.hub.square.z, r: p.hub.far ?? p.hub.r, made: null });
+  const eye = new THREE.Vector3(1e9, 0, 0), far = (t: (typeof all)[number]): number => Math.hypot(t.x - eye.x, t.z - eye.z) - t.r;
+  const drop = (t: (typeof all)[number]): void => { t.made?.removeFromParent(); for (const m of t.made?.children ?? []) (m as THREE.Mesh).geometry.dispose(); t.made = null; };
+  return {
+    object,
+    look(at) { eye.copy(at); for (const t of all) if (t.made && far(t) > GONE_M) drop(t); },
+    work(until) {
+      do {
+        // Whoever comes near finds the town laid out: long before anything of it can be seen it is worked out, a little in every picture.
+        if (!job && !laying) { const t = all.filter((q) => !q.laid && far(q) < AHEAD_M).sort((a, b) => far(a) - far(b))[0]; if (t) { t.laid = true; const steps = layTown(t.hub); if (steps) laying = { hub: t.hub, steps }; } }
+        if (laying && !job) { if (laying.steps.next().done) laying = null; continue; }
+        if (!job) { if (!all.length) return false; const t = all.filter((q) => !q.made && far(q) < NEAR_M).sort((a, b) => far(a) - far(b))[0]; if (!t) return false; job = { of: t, steps: build(townOf(t.hub)!, surfaceIn(t.hub)!) }; }
+        const q = job.steps.next(); if (!q.done) continue;
+        for (const m of q.value.children) (m as THREE.Mesh).material = material; job.of.made = q.value; object.add(q.value); job = null;
+      } while (performance.now() < until);
+      return true;
+    },
+    dispose() { for (const t of all) drop(t); material.dispose(); },
+  };
+}

@@ -79,7 +79,8 @@ describe.each(FIND_REGIONS)('the finds of %s', (region) => {
       if (f.kind === 'heart') continue;
       for (const o of places) { const dx = f.x - o.x, dz = f.z - o.z, d = Math.hypot(dx, dz); if (d < o.r * 2 + 60 && d < edgeAt(o, Math.atan2(dx, dz)) + 58) wrong.push(`${f.id}: ${Math.round(d - edgeAt(o, Math.atan2(dx, dz)))} m from the edge of a place`); }
       for (const o of list()) if (o !== f && f.link !== o.id && Math.hypot(o.x - f.x, o.z - f.z) < 60) wrong.push(`${f.id}: on top of ${o.id}`);
-      for (const p of plans) for (const s of p.structures) if (Math.abs(s.x - f.x) < 14 && Math.abs(s.z - f.z) < 14) wrong.push(`${f.id}: between somebody's ${s.kind}`);
+      // A river rises where it rises, and that is nobody's.
+      for (const p of plans) for (const s of p.structures) if (s.kind !== 'spring_head' && Math.abs(s.x - f.x) < 14 && Math.abs(s.z - f.z) < 14) wrong.push(`${f.id}: between somebody's ${s.kind}`);
     }
     expect(wrong).toEqual([]);
   });
