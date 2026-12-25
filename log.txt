@@ -1,47 +1,79 @@
-bots still there 25 of 25
-larkwell, 25 people: processor per tick median 3.7, p95 5.6, p99 15.9, most 318.1 ms, over 50: 1 of 1799; heap 427 MB; {"duration":{"mean":1.632342107499929,"p95":2.244109999999637,"max":5.752754000001005},"interval":{"mean":49.999999900000006,"p95":50.00748700000986,"max":51.1015330000082},"skippedTicks":1}
- 100 % (root) 
-  68 % (anon) loop.ts
-  67 % processImmediate timers
-  66 % failedInARow server.ts
-  37 % (anon) gateway.ts
-  36 % flushTick gateway.ts
-  30 % tickWorld world.ts
-  29 % tickZone tick.ts
-  22 % buildSnapshot snapshots.ts
-  16 % onStreamRead stream_base_commons
-  16 % forEach faults.ts
-  16 % addChunk readable
-  16 % readableAddChunkPushByteMode readable
-  16 % Readable.push readable
-  15 % emit node:events
-  15 % Writable.write writable
-  15 % socketOnData websocket.js
-  15 % _write writable
-  15 % writeOrBuffer writable
-  15 % _write receiver.js
-  15 % startLoop receiver.js
-  14 % (anon) latency.ts
-  14 % getData receiver.js
-  14 % dataMessage receiver.js
-  13 % Writable.uncork writable
-  13 % clearBuffer writable
-  13 % Socket._writeGeneric node:net
-  13 % Socket._writev node:net
-  13 % doWrite writable
-  13 % writevGeneric stream_base_commons
-  13 % receiverOnMessage websocket.js
-  12 % writev 
-  11 % processTimers timers
-  10 % listOnTimeout timers
-   9 % (anon) world.ts
-   9 % (anon) builtTown.ts
-   9 % layOne townscape.ts
-   9 % townsToLay townscape.ts
-   9 % townSteps town.ts
-   9 % check validate.ts
-   7 % interactMeta interact.ts
-   6 % runVale folk.ts
-   6 % metaFor interact.ts
-   6 % (garbage collector) 
-   5 % (anon) playerCommands.ts
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlements.test.ts (21 tests) 15145ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 2800ms
+     ✓ is one where nobody hostile walks about between the houses 320ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 3682ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 321ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 333ms
+     ✓ lets somebody run one place only 748ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 540ms
+     ✓ is where one wakes up, once one has moved in 340ms
+     ✓ sends coaches between places that have stables 833ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 692ms
+     ✓ leave something to mend when nobody holds them 470ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 608ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 13374ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 9718ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 589ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1781ms
+ ✓ packages/server/test/dmMock.test.ts (35 tests) 189ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1948ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1665ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46300ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 570ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9608ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 907ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35107ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 152ms
+ ✓ packages/client/test/camera.test.ts (12 tests) 90ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 11ms
+ ✓ packages/shared/test/dungeons.test.ts (11 tests) 2244ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1535ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 19378ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1540ms
+     ✓ holds its rules whatever the land is like (stage 4) 2954ms
+     ✓ holds its rules whatever the land is like (stage 5) 5678ms
+     ✓ holds its rules whatever the land is like (stage 6) 6995ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2009ms
+ ✓ packages/client/test/actors.test.ts (2 tests) 14ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 743ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 693ms
+ ✓ packages/server/test/openRoads.test.ts (4 tests) 48908ms
+   ✓ the roads of the continent (4)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7076ms
+     ✓ see garrisons only where a hold stands on them 1110ms
+     ✓ are crossed by the Host, and not used by it 508ms
+     ✓ are walked from end to end, and nobody goes for the traveller 39384ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 14ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 6157ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 5273ms
+     ✓ makes a mage of 5, 20 and 50 338ms
+     ✓ makes a ranger of 5, 20 and 50 336ms
+ ✓ packages/client/test/stall.test.ts (1 test) 406ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
+
+ Test Files  16 passed (16)
+      Tests  171 passed (171)
+   Start at  03:23:30
+   Duration  173.54s (tests 90%, import 5%, transform 4%)
+
