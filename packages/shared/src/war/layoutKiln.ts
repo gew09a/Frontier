@@ -1,3 +1,4 @@
+import { atan2, hypot } from '../exact.ts';
 import { contHeight, waterAt } from '../continent/index.ts';
 import type { StructureKind } from '../frontier/layout.ts';
 import type { EnemyId } from '../data/enemies.ts';
@@ -17,7 +18,7 @@ const lava = (p: Paper, r: number, a: number): boolean => { const q = p.spot(r, 
 function across(s: Sheet, line: readonly (readonly [number, number])[], door: number): void {
   const { p } = s; let at = 0;
   for (let i = 0; i + 1 < line.length; i++) {
-    const [r0, a0] = line[i]!, [r1, a1] = line[i + 1]!, L = Math.hypot(r1 - r0, a1 - a0), yaw = p.at.yaw + Math.atan2(-(a1 - a0), r1 - r0), here = door >= at && door < at + L, d = door - at, spans: (readonly [number, number])[] = here ? [[0, d - 16.6], [d + 16.6, L]] : [[0, L]];
+    const [r0, a0] = line[i]!, [r1, a1] = line[i + 1]!, L = hypot(r1 - r0, a1 - a0), yaw = p.at.yaw + atan2(-(a1 - a0), r1 - r0), here = door >= at && door < at + L, d = door - at, spans: (readonly [number, number])[] = here ? [[0, d - 16.6], [d + 16.6, L]] : [[0, L]];
     if (here) { const r = r0 + ((r1 - r0) * d) / L, a = a0 + ((a1 - a0) * d) / L, q = p.spot(r, a); p.set('kiln_gate', q.x, q.z, yaw); s.gates.push({ x: q.x, z: q.z, yaw, half: 17 }); }
     for (const [from, to] of spans) { const l = to - from; if (l < 2) continue; const n = Math.max(1, Math.ceil(l / 15.4)); for (let k = 0; k < n; k++) { const t = (from + ((k + 0.5) * l) / n) / L, r = r0 + (r1 - r0) * t, a = a0 + (a1 - a0) * t; if (lava(p, r, a) || lava(p, r - 4, a) || lava(p, r + 4, a)) continue; const q = p.spot(r, a); p.set('kiln_wall', q.x, q.z, yaw, Math.max(0.6, Math.min(1.05, (l / n) * 1.05 / 16))); } }
     at += L;

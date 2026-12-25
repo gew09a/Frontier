@@ -1,3 +1,4 @@
+import { hypot } from '../exact.ts';
 import type { Site } from './api.ts';
 import { contSites } from './index.ts';
 
@@ -5,7 +6,7 @@ import { contSites } from './index.ts';
 const HAS_WAYSTONE: ReadonlySet<Site['kind']> = new Set(['waystone', 'gate', 'capital', 'town', 'village', 'harbour']);
 /** Places people have made where the land had nothing to offer. They have a stone like all the others. */
 /** Two of them a few steps apart would be one place twice in the list. */
-const apart = (list: readonly Site[]): Site[] => { const out: Site[] = []; for (const s of list) if (out.every((o) => Math.hypot(o.x - s.x, o.z - s.z) >= 40)) out.push(s); return out; };
+const apart = (list: readonly Site[]): Site[] => { const out: Site[] = []; for (const s of list) if (out.every((o) => hypot(o.x - s.x, o.z - s.z) >= 40)) out.push(s); return out; };
 let raised: readonly Site[] = [], all: readonly Site[] = [], allOf: readonly Site[] | null = null;
 export function raiseSites(list: readonly Site[]): void { raised = list; allOf = null; }
 export function waystoneSites(): readonly Site[] {
@@ -30,7 +31,7 @@ function byTheRoad(s: Site): string | null {
   let best: Site | null = null, bestD = Infinity;
   for (const o of contSites()) {
     if (o === s || !(names.has(o.id) || o.name)) continue;
-    const d = Math.hypot(o.x - s.x, o.z - s.z);
+    const d = hypot(o.x - s.x, o.z - s.z);
     if (d < bestD) { best = o; bestD = d; }
   }
   if (!best) return null;

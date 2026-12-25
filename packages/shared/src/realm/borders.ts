@@ -1,3 +1,4 @@
+import { atan2, hypot } from '../exact.ts';
 import { CELL_M, type RegionId } from '../continent/api.ts';
 import { BOOKS } from './books.ts';
 import { edgeAt, type Outline } from './outline.ts';
@@ -30,6 +31,6 @@ export function neighbourly(list: readonly RealmSpawn[], cx: number, cz: number,
   return list.map((s) => {
     if (s.mild || s.named) return s;
     const home = s.enemy.slice(0, s.enemy.indexOf(':'));
-    return (by.get(key(s.x, s.z)) ?? []).some((p) => p.region !== home && s.level >= p.top + STRONGER && Math.hypot(s.x - p.o.x, s.z - p.o.z) < edgeAt(p.o, Math.atan2(s.x - p.o.x, s.z - p.o.z)) + NEAR_M) ? { ...s, mild: true } : s;
+    return (by.get(key(s.x, s.z)) ?? []).some((p) => p.region !== home && s.level >= p.top + STRONGER && hypot(s.x - p.o.x, s.z - p.o.z) < edgeAt(p.o, atan2(s.x - p.o.x, s.z - p.o.z)) + NEAR_M) ? { ...s, mild: true } : s;
   });
 }

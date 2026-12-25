@@ -1,3 +1,4 @@
+import { atan2, cos, pow, sin } from '../exact.ts';
 import type { Rng } from '../rng.ts';
 import { hypot, Grid, Line, evenly, far, mix, offPiece, rounded, seenFrom, toRim, turnOf, type Pt } from './shape.ts';
 import type { Market, Steps, Street, StreetKind, TownInput, TownLand, TownStage } from './types.ts';
@@ -15,7 +16,7 @@ export const REACH: readonly number[] = [0, 10, 18, 46, 78, 76, 110, 150];
 /** Half the width where it is narrowest, and how much wider it gets. In a city ground is dear, and nobody gives a hand's breadth of it to the street. */
 const WIDTH = (kind: StreetKind, most: TownStage): readonly [half: number, more: number] => (kind === 'main' ? (most >= 6 ? [2.05, 0.75] : most === 5 ? [2, 0.95] : [1.5, 0.9]) : kind === 'side' ? (most >= 6 ? [1.4, 0.55] : [1.45, 0.7]) : [1.15, 0.55]);
 /** Half its width so many metres along. */
-export function halfAt(s: Pick<Street, 'id' | 'half' | 'more' | 'skip'>, along: number): number { const at = along + (s.skip ?? 0); return s.half + s.more * (0.5 + 0.29 * Math.sin(at * 0.097 + s.id * 1.7) + 0.21 * Math.sin(at * 0.243 + s.id * 4.1)); }
+export function halfAt(s: Pick<Street, 'id' | 'half' | 'more' | 'skip'>, along: number): number { const at = along + (s.skip ?? 0); return s.half + s.more * (0.5 + 0.29 * sin(at * 0.097 + s.id * 1.7) + 0.21 * sin(at * 0.243 + s.id * 4.1)); }
 /** From a street to the one behind it: two gardens back to back, or in a city two yards; and closer than this two never run beside each other. */
 const BEHIND = (most: TownStage): number => (most >= 6 ? 34 : 47), LEAST = 24, LEAST_CITY = 17;
 /** Length and greatest depth of the market place, by the stage it is laid out for. */
@@ -87,10 +88,10 @@ export class Net {
 export interface Ways { net: Net; market: Market | null; /** The two or three that everybody comes in on. */ mains: readonly Street[] }
 
 /** Water, here or so many metres away. */
-const soaked = (land: TownLand, p: Pt, r: number): boolean => land.wet(p.x, p.z) || (r > 0 && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => land.wet(p.x + Math.sin(i * 0.785) * r, p.z + Math.cos(i * 0.785) * r)));
+const soaked = (land: TownLand, p: Pt, r: number): boolean => land.wet(p.x, p.z) || (r > 0 && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => land.wet(p.x + sin(i * 0.785) * r, p.z + cos(i * 0.785) * r)));
 /** Where the ways meet: not on the bank, but as far from it as boats, nets and baskets need. */
 function dryFoot(o: Pt, land: TownLand): Pt {
-  let p: Pt = { x: o.x, z: o.z }; for (let k = 0; k < 10; k++) { let dx = 0, dz = 0; for (let i = 0; i < 16; i++) for (const r of [2, 5, 8, 11]) { const a = i * 0.3927, x = Math.sin(a), z = Math.cos(a); if (land.wet(p.x + x * r, p.z + z * r)) { dx -= x * (13 - r); dz -= z * (13 - r); break; } } const l = hypot(dx, dz); if (l < 1) break; p = { x: p.x + (dx / l) * 1.8, z: p.z + (dz / l) * 1.8 }; }
+  let p: Pt = { x: o.x, z: o.z }; for (let k = 0; k < 10; k++) { let dx = 0, dz = 0; for (let i = 0; i < 16; i++) for (const r of [2, 5, 8, 11]) { const a = i * 0.3927, x = sin(a), z = cos(a); if (land.wet(p.x + x * r, p.z + z * r)) { dx -= x * (13 - r); dz -= z * (13 - r); break; } } const l = hypot(dx, dz); if (l < 1) break; p = { x: p.x + (dx / l) * 1.8, z: p.z + (dz / l) * 1.8 }; }
   return p;
 }
 
@@ -117,15 +118,15 @@ function arms(o: TownInput, land: TownLand, reach: number, rng: Rng): { points: 
       if (pts.length > 5) out.push({ points: pts, road: true });
     }
   }
-  const angle = (a: { points: readonly Pt[] }): number => { const p = a.points[Math.min(a.points.length - 1, 9)]!, q = a.points[0]!; return Math.atan2(p.x - q.x, p.z - q.z); };
+  const angle = (a: { points: readonly Pt[] }): number => { const p = a.points[Math.min(a.points.length - 1, 9)]!, q = a.points[0]!; return atan2(p.x - q.x, p.z - q.z); };
   /** Out of town on one's own feet: whichever way is easiest, in the widest gap. */
   const tread = (a: number, most: number): Pt[] => {
     const pts: Pt[] = [mid]; let t = a, p: Pt = mid;
     for (let i = 0; i < most / 4; i++) {
       let best = t, worst = Infinity;
-      for (const d of [0, 0.12, -0.12, 0.25, -0.25, 0.45, -0.45]) { const x = p.x + Math.sin(t + d) * 9, z = p.z + Math.cos(t + d) * 9, n = { x: p.x + Math.sin(t + d) * 4.5, z: p.z + Math.cos(t + d) * 4.5 }, w = (soaked(land, n, 4) ? 9 : 0) + (soaked(land, n, 0) ? 30 : 0) + Math.abs(land.height(x, z) - land.height(p.x, p.z)) * 1.4 + Math.abs(turnOf(t + d - a)) * 1.1 + Math.abs(d) + (land.wet(x, z) || land.taken?.(x, z) ? 30 : 0); if (w < worst) { worst = w; best = t + d; } }
+      for (const d of [0, 0.12, -0.12, 0.25, -0.25, 0.45, -0.45]) { const x = p.x + sin(t + d) * 9, z = p.z + cos(t + d) * 9, n = { x: p.x + sin(t + d) * 4.5, z: p.z + cos(t + d) * 4.5 }, w = (soaked(land, n, 4) ? 9 : 0) + (soaked(land, n, 0) ? 30 : 0) + Math.abs(land.height(x, z) - land.height(p.x, p.z)) * 1.4 + Math.abs(turnOf(t + d - a)) * 1.1 + Math.abs(d) + (land.wet(x, z) || land.taken?.(x, z) ? 30 : 0); if (w < worst) { worst = w; best = t + d; } }
       if (worst > 25) break;
-      t = best; p = { x: p.x + Math.sin(t) * 4, z: p.z + Math.cos(t) * 4 }; pts.push(p);
+      t = best; p = { x: p.x + sin(t) * 4, z: p.z + cos(t) * 4 }; pts.push(p);
     }
     return pts;
   };
@@ -133,7 +134,7 @@ function arms(o: TownInput, land: TownLand, reach: number, rng: Rng): { points: 
   for (let i = out.length - 1; i > 0; i--) if (out.slice(0, i).some((a) => Math.abs(turnOf(angle(a) - angle(out[i]!))) < 0.62)) out.splice(i, 1);
   if (out.length === 0) {
     // Nobody has built a road here: people go where it is easiest, along the brook, round the hill, and to where the next road is.
-    const ways = Array.from({ length: 14 }, (_, i) => { const t = o.yaw + (i / 14) * Math.PI * 2, points = tread(t, reach + 60); return { points, t: points.length > 4 ? angle({ points }) : t, long: Math.min(points.length * 4, reach + 40), to: near ? Math.cos(t - Math.atan2(near.p.x - mid.x, near.p.z - mid.z)) * 14 : 0 }; }).filter((w) => w.points.length > 4);
+    const ways = Array.from({ length: 14 }, (_, i) => { const t = o.yaw + (i / 14) * Math.PI * 2, points = tread(t, reach + 60); return { points, t: points.length > 4 ? angle({ points }) : t, long: Math.min(points.length * 4, reach + 40), to: near ? cos(t - atan2(near.p.x - mid.x, near.p.z - mid.z)) * 14 : 0 }; }).filter((w) => w.points.length > 4);
     let best: (typeof ways)[number][] = ways.slice(0, 1), most = -Infinity;
     for (const v of ways) for (const w of ways) { const apart = Math.abs(turnOf(v.t - w.t)), score = v.long + w.long + v.to - Math.max(0, 2.2 - apart) * 90; if (score > most && apart > 1.4) { most = score; best = [v, w]; } }
     out.push(...best.map((w) => ({ points: w.points })));
@@ -150,7 +151,7 @@ function arms(o: TownInput, land: TownLand, reach: number, rng: Rng): { points: 
 /** The way a line runs that nobody has drawn: a little to one side, a little to the other. At its ends, and out where it is the land's road again, it is where it was. */
 function strayed(land: TownLand, points: readonly Pt[], by: number, mid: Pt | null, reach: number, rng: Rng): Pt[] {
   const line = new Line(evenly(points, STEP)), a = rng() * 6.28, b = rng() * 6.28, ease = (v: number): number => { const t = Math.max(0, Math.min(1, v)); return t * t * (3 - 2 * t); };
-  const bent = line.points.map((p, i) => { const s = line.at[i]!, d = line.dir(s, 5), k = by * (Math.sin(s * 0.083 + a) * 0.66 + Math.sin(s * 0.19 + b) * 0.34) * (mid ? ease((reach + 6 - far(p, mid)) / 22) : ease(s / 12) * ease((line.length - s) / 12)); return { x: p.x + d.uz * k, z: p.z - d.ux * k }; });
+  const bent = line.points.map((p, i) => { const s = line.at[i]!, d = line.dir(s, 5), k = by * (sin(s * 0.083 + a) * 0.66 + sin(s * 0.19 + b) * 0.34) * (mid ? ease((reach + 6 - far(p, mid)) / 22) : ease(s / 12) * ease((line.length - s) / 12)); return { x: p.x + d.uz * k, z: p.z - d.ux * k }; });
   return bent.map((p, i) => (soaked(land, p, 3) && !soaked(land, line.points[i]!, 0) ? line.points[i]! : p));
 }
 
@@ -187,7 +188,7 @@ export function* layWays(o: TownInput, land: TownLand, rng: Rng): Steps<Ways> {
   const strays = (...of: { road?: true }[]): number => Math.min(o.most >= 5 ? 2.3 : 2.9, of.some((a) => a.road) ? half + more * 0.2 - 0.3 : 9);
   // The two that are most nearly one road are one street; the others end on it.
   let pair: [number, number] | null = null, straight = -1;
-  const lead = (p: readonly Pt[]): number => { const q = p[Math.min(p.length - 1, 7)]!; return Math.atan2(q.x - p[0]!.x, q.z - p[0]!.z); };
+  const lead = (p: readonly Pt[]): number => { const q = p[Math.min(p.length - 1, 7)]!; return atan2(q.x - p[0]!.x, q.z - p[0]!.z); };
   all.forEach((a, i) => all.forEach((b, k) => { if (k <= i) return; const t = Math.abs(turnOf(lead(a.points) - lead(b.points))); if (t > straight) { straight = t; pair = [i, k]; } }));
   const mains: Street[] = [];
   if (pair) {
@@ -201,9 +202,9 @@ export function* layWays(o: TownInput, land: TownLand, rng: Rng): Steps<Ways> {
     // It leaves from the back of the market place, if that lies on its side, or straight from the main street.
     const t = lead(a.points), pts = a.points.filter((_, n) => n % 3 === 0), wide = WIDTH('main', o.most)[0] + 1.5; let start: Pt = high.line.on(high.line.near(mid).s), skip = 1;
     if (market) {
-      const c = Math.cos(market.yaw + Math.PI), s = Math.sin(market.yaw + Math.PI);
-      if (Math.sin(t) * s + Math.cos(t) * c > 0.1) {
-        const q = market.corners.reduce((m, p) => (Math.sin(t) * (p.x - m.x) + Math.cos(t) * (p.z - m.z) > 0 ? p : m)), l = far(q, market) || 1;
+      const c = cos(market.yaw + Math.PI), s = sin(market.yaw + Math.PI);
+      if (sin(t) * s + cos(t) * c > 0.1) {
+        const q = market.corners.reduce((m, p) => (sin(t) * (p.x - m.x) + cos(t) * (p.z - m.z) > 0 ? p : m)), l = far(q, market) || 1;
         start = mix(q, market, wide / l); const away = { x: q.x + s * 11, z: q.z + c * 11 };
         while (skip < pts.length && far(pts[skip]!, mid) < Math.max(far(away, mid) + 8, 20)) skip++;
         mains.push(net.add('main', leaving(strayed(land, rounded([start, { x: q.x + s, z: q.z + c }, away, ...pts.slice(skip)], 2), strays(a), mid, reach, rng), market), 4, [false, true])); continue;
@@ -223,11 +224,11 @@ export function* layWays(o: TownInput, land: TownLand, rng: Rng): Steps<Ways> {
     let want = o.most === 4 ? 4 : 2; let forded = false; const tries: { a: number; s: Street; at: number; side: number }[] = [];
     for (const s of mains) for (const side of [1, -1]) for (let at = 6; at < s.line.length - 6; at += 5) { const p = s.line.on(at), l = far(p, mid); if (l > 13 && l < reach * 0.72) tries.push({ a: rng() + Math.abs(l - reach * 0.36) * 0.03, s, at, side }); }
     // Where there is water, one of them goes through it: that is why there is a village here.
-    const river = Array.from({ length: 40 }, (_, i) => land.wet(o.x + Math.sin(i * 0.785) * (6 + (i >> 3) * 8), o.z + Math.cos(i * 0.785) * (6 + (i >> 3) * 8))).some(Boolean); tries.sort((p, r) => p.a - r.a);
+    const river = Array.from({ length: 40 }, (_, i) => land.wet(o.x + sin(i * 0.785) * (6 + (i >> 3) * 8), o.z + cos(i * 0.785) * (6 + (i >> 3) * 8))).some(Boolean); tries.sort((p, r) => p.a - r.a);
     for (const [q, first] of [...(river ? tries.map((t) => [t, true] as const) : []), ...tries.map((t) => [t, false] as const)]) {
       if (want === 0) break; if (first && forded) continue;
-      const p = q.s.line.on(q.at), d = q.s.line.dir(q.at, 5), out = Math.atan2(p.x - mid.x, p.z - mid.z); let t = Math.atan2(d.uz * q.side, -d.ux * q.side); t += turnOf(out - t) * 0.22; const bow = (rng() - 0.5) * 0.022, pts: Pt[] = [{ x: p.x, z: p.z }], long = (o.most === 4 ? 56 : 42) + rng() * 18;
-      for (let l = 0, at: Pt = p; l < long; l += STEP) { t += bow + Math.sin(l * 0.16 + q.at) * 0.03; at = { x: at.x + Math.sin(t) * STEP, z: at.z + Math.cos(t) * STEP }; pts.push(at); }
+      const p = q.s.line.on(q.at), d = q.s.line.dir(q.at, 5), out = atan2(p.x - mid.x, p.z - mid.z); let t = atan2(d.uz * q.side, -d.ux * q.side); t += turnOf(out - t) * 0.22; const bow = (rng() - 0.5) * 0.022, pts: Pt[] = [{ x: p.x, z: p.z }], long = (o.most === 4 ? 56 : 42) + rng() * 18;
+      for (let l = 0, at: Pt = p; l < long; l += STEP) { t += bow + sin(l * 0.16 + q.at) * 0.03; at = { x: at.x + sin(t) * STEP, z: at.z + cos(t) * STEP }; pts.push(at); }
       // Through the water it goes where that is not wide, once, and square across.
       const wetAt = pts.flatMap((r, i) => (land.wet(r.x, r.z) ? [i] : [])), ford = wetAt.length > 0 && !forded && wetAt.length <= 6 && wetAt.at(-1)! - wetAt[0]! < 6 && wetAt[0]! > 0 && pts.length - wetAt.at(-1)! > 9;
       if (first && !ford) continue;
@@ -243,7 +244,7 @@ export function* layWays(o: TownInput, land: TownLand, rng: Rng): Steps<Ways> {
   /** From one street over to another, not quite straight, if the ground lets it and no other is near. */
   const rung = (start: Pt, stop: Pt, most: number): Pt[] | null => {
     const l = far(start, stop); if (l > most || (market && Array.from({ length: 9 }, (_, n) => mix(start, stop, n / 8)).some((p) => toRim(market.rim, p) < 11))) return null;
-    const bow = (rng() < 0.5 ? 1 : -1) * (2 + rng() * 4), nx = -(stop.z - start.z) / l, nz = (stop.x - start.x) / l, m = Math.ceil(l / STEP), pts = Array.from({ length: m + 1 }, (_, n) => { const p = mix(start, stop, n / m), w = Math.sin((n / m) * Math.PI) * bow; return { x: p.x + nx * w, z: p.z + nz * w }; });
+    const bow = (rng() < 0.5 ? 1 : -1) * (2 + rng() * 4), nx = -(stop.z - start.z) / l, nz = (stop.x - start.x) / l, m = Math.ceil(l / STEP), pts = Array.from({ length: m + 1 }, (_, n) => { const p = mix(start, stop, n / m), w = sin((n / m) * Math.PI) * bow; return { x: p.x + nx * w, z: p.z + nz * w }; });
     return sound(pts) && !net.streets.some((q) => q.kind !== 'main' && q.line.near(pts[m >> 1]!).d < (o.most >= 6 ? LEAST_CITY : LEAST)) ? pts : null;
   };
   yield;
@@ -251,12 +252,12 @@ export function* layWays(o: TownInput, land: TownLand, rng: Rng): Steps<Ways> {
   const rays = mains.flatMap((street, i): Ray[] => {
     const { line } = street, at = i === 0 ? line.near(mid).s : 0, pts = line.points, cut = line.at.findIndex((l) => l > at);
     const outward = new Line([line.on(at), ...pts.slice(cut)]), inward = i === 0 && at > 20 ? new Line([line.on(at), ...pts.slice(0, cut).reverse()]) : null;
-    return [outward, ...(inward ? [inward] : [])].map((l) => { const p = l.on(Math.min(l.length, 34)); return { line: l, street, a: Math.atan2(p.x - mid.x, p.z - mid.z) }; });
+    return [outward, ...(inward ? [inward] : [])].map((l) => { const p = l.on(Math.min(l.length, 34)); return { line: l, street, a: atan2(p.x - mid.x, p.z - mid.z) }; });
   }).sort((a, b) => a.a - b.a);
   const toMains = (p: Pt): number => ways.reduce((d, m) => Math.min(d, m.line.near(p).d), Infinity);
   for (const [i, a] of rays.entries()) {
     yield; const b = rays[(i + 1) % rays.length]!; if (a === b) continue;
-    const wide = i + 1 < rays.length ? b.a - a.a : b.a - a.a + Math.PI * 2, mine = market !== null && (() => { const t = Math.atan2(market.x - mid.x, market.z - mid.z), k = turnOf(t - a.a); return (k < 0 ? k + Math.PI * 2 : k) < wide && toRim(market.rim, mid) < 30; })();
+    const wide = i + 1 < rays.length ? b.a - a.a : b.a - a.a + Math.PI * 2, mine = market !== null && (() => { const t = atan2(market.x - mid.x, market.z - mid.z), k = turnOf(t - a.a); return (k < 0 ? k + Math.PI * 2 : k) < wide && toRim(market.rim, mid) < 30; })();
     /** Where one leaves a main street, by its distance from the middle: another one on the other side of it. */
     const stops = (shift: number): number[] => (o.most >= 6 ? STOPS_CITY : STOPS).map((d, k) => d + shift + (rng() - 0.5) * 4 + (k === 0 && mine ? 3 : 0)).filter((d, k) => (o.most >= 6 || o.most >= Math.max(4, k + 4)) && d < reach + 2);
     const sides = [{ ray: a, turn: 1, stops: stops(0) }, { ray: b, turn: -1, stops: stops(7) }], swing = rng() * 6.28;
@@ -264,7 +265,7 @@ export function* layWays(o: TownInput, land: TownLand, rng: Rng): Steps<Ways> {
     for (let row = 1; row <= (o.most >= 7 ? 4 : o.most >= 6 ? 3 : 1); row++) {
       const deep = BEHIND(o.most) * row + (mine ? 6 : 0);
       /** At the same height as a point of the main street, so far behind it. */
-      const behind = (side: (typeof sides)[number], d: number): Pt | null => { const p = side.ray.line.on(d), { ux, uz } = side.ray.line.dir(d, 6), w = deep + 3.6 * Math.sin(d * 0.07 + swing + row) + 1.6 * Math.sin(d * 0.17 + swing * 2), q = { x: p.x + uz * side.turn * w, z: p.z - ux * side.turn * w }; return toMains(q) > w - 3.5 ? q : null; };
+      const behind = (side: (typeof sides)[number], d: number): Pt | null => { const p = side.ray.line.on(d), { ux, uz } = side.ray.line.dir(d, 6), w = deep + 3.6 * sin(d * 0.07 + swing + row) + 1.6 * sin(d * 0.17 + swing * 2), q = { x: p.x + uz * side.turn * w, z: p.z - ux * side.turn * w }; return toMains(q) > w - 3.5 ? q : null; };
       const legs = sides.map((side) => {
         const last = Math.min(side.ray.line.length - 2, (side.stops.at(-1) ?? 0) + 11), pts: { p: Pt; d: number }[] = [];
         for (let d = 0; d <= last; d += 4) { const q = behind(side, d); if (q) pts.push({ p: q, d }); }
@@ -272,7 +273,7 @@ export function* layWays(o: TownInput, land: TownLand, rng: Rng): Steps<Ways> {
       });
       const [la, lb] = legs as [{ p: Pt; d: number }[], { p: Pt; d: number }[]]; if (la.length + lb.length < 6) continue;
       // Round the outside of a bend the two do not meet by themselves.
-      const inner: Pt[] = []; if (la[0] && lb[0] && far(la[0].p, lb[0].p) > 10) { const t0 = Math.atan2(la[0].p.x - mid.x, la[0].p.z - mid.z), t1 = t0 + ((turnOf(Math.atan2(lb[0].p.x - mid.x, lb[0].p.z - mid.z) - t0) + Math.PI * 2) % (Math.PI * 2)), n = Math.ceil(((t1 - t0) * deep) / 6); if (t1 - t0 < 4) for (let k = 1; k < n; k++) { const t = t0 + ((t1 - t0) * k) / n; inner.push({ x: mid.x + Math.sin(t) * deep, z: mid.z + Math.cos(t) * deep }); } }
+      const inner: Pt[] = []; if (la[0] && lb[0] && far(la[0].p, lb[0].p) > 10) { const t0 = atan2(la[0].p.x - mid.x, la[0].p.z - mid.z), t1 = t0 + ((turnOf(atan2(lb[0].p.x - mid.x, lb[0].p.z - mid.z) - t0) + Math.PI * 2) % (Math.PI * 2)), n = Math.ceil(((t1 - t0) * deep) / 6); if (t1 - t0 < 4) for (let k = 1; k < n; k++) { const t = t0 + ((t1 - t0) * k) / n; inner.push({ x: mid.x + sin(t) * deep, z: mid.z + cos(t) * deep }); } }
       const whole = new Line(evenly(rounded([...[...la].reverse().map((q) => q.p), ...inner, ...lb.map((q) => q.p)].filter((_, k, l) => k % 2 === 0 || k === l.length - 1), 2), STEP));
       // The rungs of the ladder first: whatever lies between two of them is there when the outer one is.
       const rungs: { pts: Pt[]; at: number; from: TownStage }[] = [];
@@ -329,9 +330,9 @@ function marketAt(o: TownInput, land: TownLand, high: Street, others: readonly n
     const s0 = mid + m - w / 2; if (s0 < 8 || s0 + w > line.length - 8) continue;
     /** So far along the street, so far in from its edge. */
     const at = (t: number, v: number): Pt => { const s = s0 + w * t, p = line.on(s), q = line.dir(s, 7), off = halfAt(high, s) + v; return { x: p.x + q.uz * side * off, z: p.z - q.ux * side * off }; };
-    const deep = (t: number): number => (green ? d * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(t, 0.82))), 0.62) * (1 + 0.09 * Math.sin(t * 9 + b1)) : d0 + (d - d0) * Math.pow(open > 0 ? t : 1 - t, 0.9) + 0.6 * Math.sin(t * 7 + b1) * Math.sin(Math.PI * t));
+    const deep = (t: number): number => (green ? d * pow(Math.max(0, sin(Math.PI * pow(t, 0.82))), 0.62) * (1 + 0.09 * sin(t * 9 + b1)) : d0 + (d - d0) * pow(open > 0 ? t : 1 - t, 0.9) + 0.6 * sin(t * 7 + b1) * sin(Math.PI * t));
     let lo = Infinity, hi = -Infinity, wet = 0; for (let i = 0; i <= 6; i++) for (const v of [0, 0.5, 1]) { const p = at(i / 6, deep(i / 6) * v), h = land.height(p.x, p.z); lo = Math.min(lo, h); hi = Math.max(hi, h); if (land.wet(p.x, p.z) || land.taken?.(p.x, p.z)) wet++; }
-    const c = at(0.5 + (green ? 0 : open * 0.17), d * 0.42), p0 = line.on(line.near(c).s), facing = Math.atan2(c.x - p0.x, c.z - p0.z), score = (hi - lo) * 1.2 + Math.abs(m) * 0.12 + wet * 20 + (line.near(c).d < d * 0.3 || line.near(at(0.8, d * 0.6)).d < d * 0.3 || line.near(at(0.2, d * 0.6)).d < d * 0.3 ? 30 : 0) - others.reduce((q, t) => q + Math.max(0, Math.cos(t - facing)) * 4, 0) + rng() * 0.4;
+    const c = at(0.5 + (green ? 0 : open * 0.17), d * 0.42), p0 = line.on(line.near(c).s), facing = atan2(c.x - p0.x, c.z - p0.z), score = (hi - lo) * 1.2 + Math.abs(m) * 0.12 + wet * 20 + (line.near(c).d < d * 0.3 || line.near(at(0.8, d * 0.6)).d < d * 0.3 || line.near(at(0.2, d * 0.6)).d < d * 0.3 ? 30 : 0) - others.reduce((q, t) => q + Math.max(0, cos(t - facing)) * 4, 0) + rng() * 0.4;
     if (score >= worst) continue;
     const front = Array.from({ length: n + 1 }, (_, i) => at(i / n, 0)), back = Array.from({ length: n + 1 }, (_, i) => at(1 - i / n, deep(1 - i / n))), rim = green ? [...front, ...back.slice(1, -1)] : [...front, ...back], crossed = across.some((p) => far(p, c) < 60 && toRim(rim, p) < 1.5) ? 9 : 0;
     if (score + crossed >= worst) continue; worst = score + crossed;

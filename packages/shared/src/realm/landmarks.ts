@@ -1,3 +1,4 @@
+import { atan2, hypot, sq } from '../exact.ts';
 import type { RegionId } from '../continent/api.ts';
 import { cellScatter, contHeight, contRoads, contSites, regionAt } from '../continent/index.ts';
 import type { Structure, StructureKind } from '../frontier/layout.ts';
@@ -25,14 +26,14 @@ function tree(x: number, z: number): boolean {
   const cx = Math.floor(x / CELL_M), cz = Math.floor(z / CELL_M), key = (cx + 512) * 4096 + cz + 512;
   let l = woods.get(key);
   if (!l) woods.set(key, l = cellScatter(cx, cz).filter((t) => t.r > 0.25));
-  for (const t of l) if ((t.x - x) ** 2 + (t.z - z) ** 2 < 11.6) return true;
+  for (const t of l) if (sq(t.x - x) + sq(t.z - z) < 11.6) return true;
   return false;
 }
 export function sees(x: number, z: number, t: Tall): boolean {
-  const d = Math.hypot(t.x - x, t.z - z);
+  const d = hypot(t.x - x, t.z - z);
   if (d > FAR || d < 12) return d < 12;
   const y = contHeight(x, z) + 1.9;
-  if (Math.atan2(t.top - Math.max(y, contHeight(t.x, t.z)), d) < OVER) return false;
+  if (atan2(t.top - Math.max(y, contHeight(t.x, t.z)), d) < OVER) return false;
   // To two thirds of its height: a tip over a hill is nothing one steers by. Three crowns in a row are a wood.
   const aim = t.top - t.h * 0.34, n = Math.ceil(d / 7); let wood = 0;
   for (let i = 1; i < n; i++) { const k = i / n, px = x + (t.x - x) * k, pz = z + (t.z - z) * k, ray = y + (aim - y) * k, g = contHeight(px, pz); if (g > ray || (ray < g + 9 && tree(px, pz) && ++wood > 2)) return false; }
@@ -41,6 +42,6 @@ export function sees(x: number, z: number, t: Tall): boolean {
 /** Every forty metres of road in a country. */
 export function lookouts(region: RegionId, step = 40): Spot[] {
   const out: Spot[] = [];
-  for (const r of contRoads()) { let left = 0; for (let i = 1; i < r.points.length; i++) { const a = r.points[i - 1]!, b = r.points[i]!, l = Math.hypot(b.x - a.x, b.z - a.z); for (; left < l; left += step) { const x = a.x + ((b.x - a.x) * left) / l, z = a.z + ((b.z - a.z) * left) / l; if (regionAt(x, z) === region) out.push({ x, z }); } left -= l; } }
+  for (const r of contRoads()) { let left = 0; for (let i = 1; i < r.points.length; i++) { const a = r.points[i - 1]!, b = r.points[i]!, l = hypot(b.x - a.x, b.z - a.z); for (; left < l; left += step) { const x = a.x + ((b.x - a.x) * left) / l, z = a.z + ((b.z - a.z) * left) / l; if (regionAt(x, z) === region) out.push({ x, z }); } left -= l; } }
   return out;
 }

@@ -1,3 +1,4 @@
+import { atan2, sq } from '../exact.ts';
 import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import type { Rng } from '../rng.ts';
 import { Grid, Line, clash, deepIn, evenly, far, from, mix, toRim, type Pt, type Quad } from './shape.ts';
@@ -56,7 +57,7 @@ export function undivided(plots: readonly Plot[]): Plot[] {
     const run = [rest.shift()!]; let w = run[0]!.w;
     for (let more = true; more && w < 12.4;) { more = false; for (const [i, q] of rest.entries()) { const a = run[0]!, b = run[run.length - 1]!, l = far(q.quad[1], a.quad[0]) < 1.2, r = far(b.quad[1], q.quad[0]) < 1.2; if (!l && !r) continue; if (l) run.unshift(q); else run.push(q); w += q.w; rest.splice(i, 1); more = true; break; } }
     const a = run[0]!, b = run[run.length - 1]!, quad: Quad = [a.quad[0], b.quad[1], b.quad[2], a.quad[3]], m = mix(quad[0], quad[1], 0.5), wide = far(quad[0], quad[1]);
-    out.push(run.length === 1 ? a : { ...a, quad, x: m.x, z: m.z, yaw: Math.atan2(-(quad[1].z - quad[0].z), quad[1].x - quad[0].x), w: wide, d: far(m, mix(quad[2], quad[3], 0.5)), address: 'lane' });
+    out.push(run.length === 1 ? a : { ...a, quad, x: m.x, z: m.z, yaw: atan2(-(quad[1].z - quad[0].z), quad[1].x - quad[0].x), w: wide, d: far(m, mix(quad[2], quad[3], 0.5)), address: 'lane' });
   }
   return out;
 }
@@ -83,7 +84,7 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
   /** `set`: so far behind the edge of the street, because that bends and a front does not. */
   const quadAt = (s: Side, a: number, b: number, deep: number, set = 0): Quad => { const [l, r] = s.turn === 1 ? [a, b] : [b, a]; return [spot(s, l, set), spot(s, r, set), spot(s, r, deep), spot(s, l, deep)]; };
   /** How far one would have to go into the market place; nobody asks who is not near it. */
-  const reachM = market ? Math.max(...market.rim.map((c) => far(c, market))) + 1 : 0, inMarket = (p: Pt): boolean => market !== null && (p.x - market.x) ** 2 + (p.z - market.z) ** 2 < reachM * reachM && deepIn(market.rim, p, 0.12);
+  const reachM = market ? Math.max(...market.rim.map((c) => far(c, market))) + 1 : 0, inMarket = (p: Pt): boolean => market !== null && sq(p.x - market.x) + sq(p.z - market.z) < reachM * reachM && deepIn(market.rim, p, 0.12);
   /** `sides`: along both sides somebody has looked already. */
   const clear = (s: Side, q: Quad, sides = false): boolean => {
     const n = Math.max(2, Math.ceil(far(q[0], q[1]) / 3)), m = Math.max(2, Math.ceil(far(q[1], q[2]) / 3)), [a, b, c0, d] = q, p = { x: 0, z: 0 };
@@ -117,7 +118,7 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
   const bends = (s: Side, a: number, b: number): number => { const l = spot(s, a, 0), r = spot(s, b, 0), w = far(l, r) || 1; let most = 0; for (const t of [0.25, 0.5, 0.75]) { const p = spot(s, a + (b - a) * t, 0), q = spot(s, a + (b - a) * t, 1), m = mix(l, r, t); most = Math.max(most, (p.x - m.x) * (q.x - p.x) + (p.z - m.z) * (q.z - p.z)); } return w > 3 ? most : 0; };
   const fit = (s: Side, a: number, b: number, least: number, want = 99): Quad | null => { const set = bends(s, a, b); if (set > 4) return null; const deepest = Math.min(want, Math.max(least, most(s, a, b))); for (const more of [0.02, 0.5]) for (let d = deepest; d >= least - 0.01; d -= 2) { const q = quadAt(s, a, b, d + set, set + more); if (clear(s, q)) return q; } return null; };
   const take = (s: Side, a: number, b: number, q: Quad, use: Use, kind: StructureKind | null): Plot => {
-    const m = mix(q[0], q[1], 0.5), w = far(q[0], q[1]), back = mix(q[3], q[2], 0.5), yaw = Math.atan2(-(q[1].z - q[0].z), q[1].x - q[0].x);
+    const m = mix(q[0], q[1], 0.5), w = far(q[0], q[1]), back = mix(q[3], q[2], 0.5), yaw = atan2(-(q[1].z - q[0].z), q[1].x - q[0].x);
     const p: Plot = { id: plots.length, quad: q, address: s.address, x: m.x, z: m.z, yaw, w, d: far(m, back), from: s.from, seed: Math.floor(rng() * 1e9), use, kind, street: s.street?.id ?? -1 };
     plots.push(p); const xs = q.map((c) => c.x), zs = q.map((c) => c.z); grid.add(p, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
     for (let i = Math.max(0, Math.floor(a + 0.05)); i < Math.min(s.ok.length, Math.ceil(b - 0.05)); i++) s.ok[i] = false;

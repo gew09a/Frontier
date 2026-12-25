@@ -1,3 +1,4 @@
+import { hypot } from '../exact.ts';
 import type { RegionId } from '../continent/api.ts';
 import type { HoldDef, HoldId, HoldKind } from './types.ts';
 
@@ -230,7 +231,7 @@ export const holdsAt = (cx: number, cz: number): readonly HoldDef[] => cells.get
 /** The hold whose ground this is, with `more` metres round it. */
 export function holdOn(x: number, z: number, more = 0): HoldDef | null {
   let best: HoldDef | null = null, d = Infinity;
-  for (let cx = Math.floor((x - more) / CELL); cx <= Math.floor((x + more) / CELL); cx++) for (let cz = Math.floor((z - more) / CELL); cz <= Math.floor((z + more) / CELL); cz++) for (const h of holdsAt(cx, cz)) { const e = Math.hypot(h.x - x, h.z - z) - h.r; if (e <= more && e < d) { d = e; best = h; } }
+  for (let cx = Math.floor((x - more) / CELL); cx <= Math.floor((x + more) / CELL); cx++) for (let cz = Math.floor((z - more) / CELL); cz <= Math.floor((z + more) / CELL); cz++) for (const h of holdsAt(cx, cz)) { const e = hypot(h.x - x, h.z - z) - h.r; if (e <= more && e < d) { d = e; best = h; } }
   return best;
 }
 export const holdOfSite = (site: string): HoldDef | null => HOLDS.find((h) => h.site === site) ?? null;

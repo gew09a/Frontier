@@ -1,3 +1,4 @@
+import { cos, sin } from '../exact.ts';
 import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import { mulberry32, type Rng } from '../rng.ts';
 import { LOW } from './kinds.ts';
@@ -28,7 +29,7 @@ export class Ground {
   keep(x: number, z: number, r: number): void { this.kept.round({ x, z, r }, { x, z }, r + 1); }
   free(r: Rect, gap = 0.12, flat = false): boolean {
     // Nine looks round it, and whatever turns up in more than one of them is asked only once.
-    const q = cornersOf(r, gap), me = ++this.asked, wide = hypot(r.hx + gap, r.hz + gap) + 0.001, c = Math.cos(r.yaw), s = Math.sin(r.yaw);
+    const q = cornersOf(r, gap), me = ++this.asked, wide = hypot(r.hx + gap, r.hz + gap) + 0.001, c = cos(r.yaw), s = sin(r.yaw);
     const met = (x: number, z: number): boolean => { const l = this.boxes.at(x, z); for (let i = 0; i < l.length; i++) { const o = l[i]!; if (o.seen === me) continue; o.seen = me; if (flat && o.flat) continue; const dx = o.x - r.x, dz = o.z - r.z, t = o.r + wide; if (dx * dx + dz * dz <= t * t && clash(q, o.q, 0)) return true; } return false; };
     if (met(r.x, r.z) || met(q[0].x, q[0].z) || met(q[1].x, q[1].z) || met(q[2].x, q[2].z) || met(q[3].x, q[3].z) || met(r.x + c * r.hx, r.z - s * r.hx) || met(r.x - c * r.hx, r.z + s * r.hx) || met(r.x + s * r.hz, r.z + c * r.hz) || met(r.x - s * r.hz, r.z - c * r.hz)) return false;
     return flat || !this.shut(r);
@@ -103,7 +104,7 @@ function yardRound(g: Ground, p: Plot, o: TownInput, r: Rng, y: Yard, h: Stood, 
   for (const t of [0, 0.25, 0.5, 0.75]) { const c = at(entry + (h.du - entry) * t, h.dv * t); g.keep(c.x, c.z, 0.75); }
   const stock = byre && (!large || r() < 0.4) && w > 12 ? stand(g, p, foreign ? o.homes![(p.id * 3 + 2) % o.homes!.length]! : 'byre', byre[0], byre[1], byre[2], { seed: y.seed(), gap: 0.25, mute: true }) : null, box = [-half + 1.4, half - 1.4, 1.6, end - 1.2] as const, near = stock ? [Math.min(stock.du, stock.u) - 2, Math.max(stock.du, stock.u) + 2, Math.min(stock.dv, stock.v) - 2, stock.dv + 2.5] as const : box;
   // A few cabbages and something against coughs, right by the door.
-  { const c = Math.cos(h.turn), q = Math.sin(h.turn), along = h.du < h.u + 0.01 ? 1 : -1; for (const k of [2.3, -2.4, 3.2]) { const u = h.du + c * k * along + q * -0.35, v = h.dv + q * k * along - c * -0.35; if (y.put('herb_patch', u, v, h.turn, 1, 0.05)) break; } }
+  { const c = cos(h.turn), q = sin(h.turn), along = h.du < h.u + 0.01 ? 1 : -1; for (const k of [2.3, -2.4, 3.2]) { const u = h.du + c * k * along + q * -0.35, v = h.dv + q * k * along - c * -0.35; if (y.put('herb_patch', u, v, h.turn, 1, 0.05)) break; } }
   y.strew('dung_heap', near, undefined, 0.85 + r() * 0.3); y.strew('log_pile', box, h.turn + Math.PI / 2); if (r() < 0.62) y.strew(r() < 0.5 ? 'cart' : 'hand_cart', box); if (r() < 0.55) y.strew('haystack', box, 0, 0.72 + r() * 0.2); if (r() < 0.7) y.strew('hen_house', box); y.strew('chop_block', box); if (stock || r() < 0.4) y.strew('trough', near); if (r() < 0.5) y.strew('rain_barrel', box); if (r() < 0.35) y.strew('wash_line', box); if (r() < 0.3) y.strew('sack_heap', box);
   // Against the lane whatever keeps the pigs in, with a gap for the cart.
   const kindOf: Boundary = p.seed % 3 === 0 ? 'low_wall' : 'wattle'; g.run(kindOf, at(-w / 2 + 0.2, 0.35), at(entry - 1.5, 0.35), p.seed); g.run(kindOf, at(entry + 1.5, 0.35), at(w / 2 - 0.2, 0.35), p.seed + 3);

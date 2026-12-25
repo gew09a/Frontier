@@ -1,3 +1,4 @@
+import { cos, hypot, sin } from '../exact.ts';
 import { biomeAt, contHeight, contRoadDistance } from '../continent/index.ts';
 import { FOOTPRINTS, type Structure, type StructureKind } from '../frontier/layout.ts';
 import { beyondBox } from '../realm/boxes.ts';
@@ -33,12 +34,12 @@ function watch(s: Sheet): void {
   const { p, def } = s, R = Math.max(12, def.r);
   // The fire goes where it is seen from: the highest step within reach.
   let top: Spot = { x: def.x, z: def.z }, best = -Infinity;
-  for (let i = 0; i < 60; i++) { const d = R * 0.55 * Math.sqrt(i / 60), a = i * 2.399963, x = def.x + Math.sin(a) * d, z = def.z + Math.cos(a) * d, h = contHeight(x, z) - d * 0.05; if (h > best && depthAt(x, z) < 0.1 && contRoadDistance(x, z) > 5) { best = h; top = { x, z }; } }
-  const b = p.set('host_beacon', top.x, top.z, def.yaw), rx = (b.x - def.x) * Math.cos(def.yaw) - (b.z - def.z) * Math.sin(def.yaw), rz = (b.x - def.x) * Math.sin(def.yaw) + (b.z - def.z) * Math.cos(def.yaw);
+  for (let i = 0; i < 60; i++) { const d = R * 0.55 * Math.sqrt(i / 60), a = i * 2.399963, x = def.x + sin(a) * d, z = def.z + cos(a) * d, h = contHeight(x, z) - d * 0.05; if (h > best && depthAt(x, z) < 0.1 && contRoadDistance(x, z) > 5) { best = h; top = { x, z }; } }
+  const b = p.set('host_beacon', top.x, top.z, def.yaw), rx = (b.x - def.x) * cos(def.yaw) - (b.z - def.z) * sin(def.yaw), rz = (b.x - def.x) * sin(def.yaw) + (b.z - def.z) * cos(def.yaw);
   hearth(s, rx + 4.6, rz + 4.2); p.put('host_tent', rx - 5.4, rz + 1.2, { yaw: 1.3, slack: 4 }); p.put('log_pile', rx + 0.4, rz - 4.6, { yaw: near(s.rng, 0.3) }); p.put('host_rack', rx - 2.4, rz + 5.6, { yaw: 0.4 }); p.put('host_banner', rx + 1.8, rz + 7.6, { steep: 4 });
   for (const [r, a, y] of [[-5, 9.4, -0.35], [0.4, 10.6, 0], [6, 9, 0.4]] as const) p.put('host_stakes', rx + r, rz + a, { yaw: y, slack: 2.5, steep: 3, road: true });
   // A few trunks against the wind, on the side where nobody comes from.
-  const c = Math.cos(def.yaw), z0 = Math.sin(def.yaw); for (const [r, a, y] of [[-6.4, -6.6, Math.PI + 0.5], [-0.8, -8.2, Math.PI], [4.8, -7.4, Math.PI - 0.3]] as const) { const x = b.x + c * r + z0 * a, z = b.z - z0 * r + c * a; if (depthAt(x, z) < 0.5 && contRoadDistance(x, z) > 3) p.set('host_palisade', x, z, def.yaw + y, 0.96); }
+  const c = cos(def.yaw), z0 = sin(def.yaw); for (const [r, a, y] of [[-6.4, -6.6, Math.PI + 0.5], [-0.8, -8.2, Math.PI], [4.8, -7.4, Math.PI - 0.3]] as const) { const x = b.x + c * r + z0 * a, z = b.z - z0 * r + c * a; if (depthAt(x, z) < 0.5 && contRoadDistance(x, z) > 3) p.set('host_palisade', x, z, def.yaw + y, 0.96); }
   captain(s, rx + 2.4, rz + 2.6, 0); squad(s, 'fire', rx + 6.4, rz + 6.6, ['foot'], 0); squad(s, 'wood', rx - 5.4, rz - 3, ['shot'], 0); squad(s, 'path', rx - 4, rz + 12.5, ['foot', 'hound'], 1, { roam: 4 }); squad(s, 'back', rx + 6, rz - 4, ['shot'], 3);
   s.yards.push({ x: b.x, z: b.z, r: 8, grade: 0.4 }); tread(s, null, 13); fell(p, 14, 34, 9, s.clears); if (s.rng() < 0.3) burntFarm(s, 24, 37);
 }
@@ -67,12 +68,12 @@ function camp(s: Sheet): void {
 function roadAt(x: number, z: number): { yaw: number; on: Spot } | null {
   let on: Spot = { x, z }, d = contRoadDistance(x, z);
   if (d > 40) return null;
-  for (let i = 0; i < 90 && d > 0.3; i++) { const a = i * 2.4, k = Math.max(0.6, d * 0.6), X = on.x + Math.sin(a) * k, Z = on.z + Math.cos(a) * k, e = contRoadDistance(X, Z); if (e < d) { d = e; on = { x: X, z: Z }; } }
-  let yaw = 0, best = Infinity; for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI, c = [6, 12].reduce((s, k) => s + contRoadDistance(on.x + Math.sin(a) * k, on.z + Math.cos(a) * k) + contRoadDistance(on.x - Math.sin(a) * k, on.z - Math.cos(a) * k), 0); if (c < best) { best = c; yaw = a; } }
+  for (let i = 0; i < 90 && d > 0.3; i++) { const a = i * 2.4, k = Math.max(0.6, d * 0.6), X = on.x + sin(a) * k, Z = on.z + cos(a) * k, e = contRoadDistance(X, Z); if (e < d) { d = e; on = { x: X, z: Z }; } }
+  let yaw = 0, best = Infinity; for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI, c = [6, 12].reduce((s, k) => s + contRoadDistance(on.x + sin(a) * k, on.z + cos(a) * k) + contRoadDistance(on.x - sin(a) * k, on.z - cos(a) * k), 0); if (c < best) { best = c; yaw = a; } }
   return { yaw, on };
 }
 function toll(s: Sheet): void {
-  const { def, rng } = s, road = roadAt(def.x, def.z), at = road ? { x: road.on.x, z: road.on.z, yaw: Math.cos(road.yaw - def.yaw) >= 0 ? road.yaw : road.yaw + Math.PI } : def, p = s.p = paper(at, rng), side = rng() < 0.5 ? -1 : 1;
+  const { def, rng } = s, road = roadAt(def.x, def.z), at = road ? { x: road.on.x, z: road.on.z, yaw: cos(road.yaw - def.yaw) >= 0 ? road.yaw : road.yaw + Math.PI } : def, p = s.p = paper(at, rng), side = rng() < 0.5 ? -1 : 1;
   p.lane([0, 24], [0, -24], 2.8); p.set('host_gate', at.x, at.z, at.yaw); s.gates.push({ x: at.x, z: at.z, yaw: at.yaw, half: 4.6 });
   // Wings, until the ground does the rest.
   for (const k of [-1, 1]) for (let i = 0; i < 4; i++) { const q = p.spot(k * (7.2 + i * 5.6), -i * i * 0.5); if (depthAt(q.x, q.z) > 1 || Math.abs(contHeight(q.x, q.z) - contHeight(at.x, at.z)) > 6 || contRoadDistance(q.x, q.z) < 2) break; p.set('host_palisade', q.x, q.z, at.yaw - k * i * 0.09, 0.96); }
@@ -81,13 +82,13 @@ function toll(s: Sheet): void {
   p.put('host_tollbar', 0, 8.5, { road: true, slack: 0.4, steep: 4 }); p.put('host_tower', 7.4 * side, -4.6, { steep: 3, slack: 3 }); p.put('host_tent', -12.4 * side, -6.4, { yaw: side * 1.5, gap: 2 }); p.put('host_tent', -8.6 * side, -14.6, { yaw: side * 1.45, gap: 2 }); p.put('host_dump', 8.6 * side, -11.5, { yaw: -side * 1.5 }); p.put('host_board', 4 * side, 5.4, { yaw: -side * 0.6, steep: 3, slack: 1.5, road: true }); p.put('host_wagon', 6 * side, 13.6, { yaw: 0.2 }); banners(s, 5.6, 2.4); cages(s, [[10.6 * side, -5]]); if (rng() < 0.6) p.put('host_scaffold', -8 * side, 9, { yaw: 0.3 * side });
   for (const k of [-1, 1]) p.put('host_stakes', k * 5.4, 11.4, { yaw: k * 0.5, slack: 2, steep: 3, road: true });
   captain(s, -3.4 * side, -6, 0); squad(s, 'bar', 3.4, 6.2, ['foot', 'foot'], 0); squad(s, 'back', 4 * side, -9.5, ['shot'], 0); squad(s, 'tents', -9 * side, -18.5, ['foot', 'shot'], 1); squad(s, 'road', 0, 20, ['foot', 'hound'], 2, { route: [p.spot(-1.6, 17), p.spot(-1.6, 34)] });
-  s.yards.push({ x: at.x, z: at.z, r: 9, grade: 0.45 }); for (const b of p.boxes) s.clears.push({ x: b.x, z: b.z, r: Math.hypot(b.hx, b.hz) + 2 }); s.clears.push({ ...p.spot(-7 * side, -8), r: 9 }, { ...p.spot(8 * side, -8), r: 9 }); fell(p, 16, 34, 7, s.clears); if (rng() < 0.5) burntFarm(s, 27, 42);
+  s.yards.push({ x: at.x, z: at.z, r: 9, grade: 0.45 }); for (const b of p.boxes) s.clears.push({ x: b.x, z: b.z, r: hypot(b.hx, b.hz) + 2 }); s.clears.push({ ...p.spot(-7 * side, -8), r: 9 }, { ...p.spot(8 * side, -8), r: 9 }); fell(p, 16, 34, 7, s.clears); if (rng() < 0.5) burntFarm(s, 27, 42);
 }
 
 // ── A fort ──────────────────────────────────────────────────────────────────────
 function fort(s: Sheet): void {
   const { p, def, rng } = s, R = Math.max(27, Math.min(42, def.r)), flip = rng() < 0.5 ? -1 : 1, line = cornersOf(p, R), gates = wallRound(p, TIMBER, line); s.gates.push(...gates); p.yard = line;
-  const g = gates[0]!, gx = (g.x - def.x) * Math.cos(def.yaw) - (g.z - def.z) * Math.sin(def.yaw), gz = (g.x - def.x) * Math.sin(def.yaw) + (g.z - def.z) * Math.cos(def.yaw);
+  const g = gates[0]!, gx = (g.x - def.x) * cos(def.yaw) - (g.z - def.z) * sin(def.yaw), gz = (g.x - def.x) * sin(def.yaw) + (g.z - def.z) * cos(def.yaw);
   p.lane([gx, gz + 16], [0, -R * 0.3], 2.8); p.lane([-R * 0.6, 0], [R * 0.6, 0], 1.7);
   hearth(s, 0.4, -R * 0.34); p.put('host_pavilion', 0, -R * 0.62, { slack: 5, steep: 3.4 });
   // Rows on one side, work on the other.
@@ -137,18 +138,18 @@ export function holdLayout(place: HoldPlace, owner: 'host' | 'free', strength: n
   if (free) {
     const n = def.kind === 'watch' ? 2 : def.kind === 'fort' ? 5 : def.kind === 'stronghold' ? 8 : 3;
     // The locals sit where there is room: not under a burnt tower, not in the gateway.
-    const room = (t: number): number => { const x = fire.x + Math.sin(t) * 3, z = fire.z + Math.cos(t) * 3; let k = depthAt(x, z) > 0.3 ? 0 : Math.min(6, contRoadDistance(x, z) + 1.5); for (const q of structures) { const f = FOOTPRINTS[q.kind]; if (f.k === 'none' || q.kind === 'host_hearth_out') continue; k = Math.min(k, Math.hypot(q.x - x, q.z - z) - (f.k === 'circle' ? f.r : Math.max(f.hx, f.hz))); } return k; };
-    const turn = [0.8, -0.8, 1.9, -1.9, 0, 2.7, -2.7, 3.14].map((t) => def.yaw + t).reduce((best, t) => (room(t) > room(best) + 0.4 ? t : best)), cx = fire.x + Math.sin(turn) * 3, cz = fire.z + Math.cos(turn) * 3;
+    const room = (t: number): number => { const x = fire.x + sin(t) * 3, z = fire.z + cos(t) * 3; let k = depthAt(x, z) > 0.3 ? 0 : Math.min(6, contRoadDistance(x, z) + 1.5); for (const q of structures) { const f = FOOTPRINTS[q.kind]; if (f.k === 'none' || q.kind === 'host_hearth_out') continue; k = Math.min(k, hypot(q.x - x, q.z - z) - (f.k === 'circle' ? f.r : Math.max(f.hx, f.hz))); } return k; };
+    const turn = [0.8, -0.8, 1.9, -1.9, 0, 2.7, -2.7, 3.14].map((t) => def.yaw + t).reduce((best, t) => (room(t) > room(best) + 0.4 ? t : best)), cx = fire.x + sin(turn) * 3, cz = fire.z + cos(turn) * 3;
     structures.push({ kind: 'campfire', x: cx, z: cz, yaw: 0, s: 1, seed: 7 });
-    for (let i = 0; i < n; i++) { const a = turn + (i - (n - 1) / 2) * 0.75, x = cx + Math.sin(a) * 2.7, z = cz + Math.cos(a) * 2.7; if (depthAt(x, z) < 0.5) people.push({ key: `folk.${i}`, kind: i === 0 ? 'local' : 'armed', look: i === 0 ? 'folk_corporal' : look(), x, z, yaw: a + Math.PI }); }
-    if ((def.kind === 'fort' || def.kind === 'camp' || def.kind === 'stronghold') && luck() < 0.6) people.push({ key: 'peddler', kind: 'merchant', look: 'folk_peddler', x: fire.x - Math.sin(def.yaw) * 4, z: fire.z - Math.cos(def.yaw) * 4, yaw: def.yaw });
+    for (let i = 0; i < n; i++) { const a = turn + (i - (n - 1) / 2) * 0.75, x = cx + sin(a) * 2.7, z = cz + cos(a) * 2.7; if (depthAt(x, z) < 0.5) people.push({ key: `folk.${i}`, kind: i === 0 ? 'local' : 'armed', look: i === 0 ? 'folk_corporal' : look(), x, z, yaw: a + Math.PI }); }
+    if ((def.kind === 'fort' || def.kind === 'camp' || def.kind === 'stronghold') && luck() < 0.6) people.push({ key: 'peddler', kind: 'merchant', look: 'folk_peddler', x: fire.x - sin(def.yaw) * 4, z: fire.z - cos(def.yaw) * 4, yaw: def.yaw });
   } else {
     s.prisoners.forEach((q, i) => people.push({ key: `caged.${i}`, kind: 'prisoner', look: look(), x: q.x, z: q.z, yaw: def.yaw + i }));
     s.hands.forEach((q, i) => people.push({ key: `hand.${i}`, kind: 'worker', look: look(), x: q.x, z: q.z, yaw: luck() * 6 }));
   }
   const g = s.gates[0], out: HostLayout = {
     structures, scatterCleared: s.clears, yards: s.yards, gates: s.gates, people, things: free ? [] : s.things, spawns: free ? [] : s.spawns.filter((q) => q.from <= strength).map(({ from: _, ...q }) => q),
-    door: g ? { x: g.x + Math.sin(g.yaw) * 6, z: g.z + Math.cos(g.yaw) * 6 } : s.p.stand(0, def.r * 0.9, 9) ?? { x: def.x, z: def.z },
+    door: g ? { x: g.x + sin(g.yaw) * 6, z: g.z + cos(g.yaw) * 6 } : s.p.stand(0, def.r * 0.9, 9) ?? { x: def.x, z: def.z },
   };
   if (kept.size > 90) kept.delete(kept.keys().next().value!);
   kept.set(key, out);

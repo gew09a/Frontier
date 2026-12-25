@@ -1,3 +1,4 @@
+import { atan2, cos, hypot, sin, sq } from '../exact.ts';
 import type { RegionId } from '../continent/api.ts';
 import { biomeAt, contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
 import { growthDef } from '../continent/growth.ts';
@@ -39,10 +40,10 @@ const ROW = /^(hedge|fence|low_wall|wind_hurdle)$/;
 const PATH_M = 26;
 
 export function between(o: Between): Structure[] {
-  const { region } = o, out: Structure[] = [], homes = homesOf(region), fruit = FRUIT[region], wild = WILDLING[region] ?? [], book = roomFor(o), cm = (v: number): number => Math.round(v * 20) / 20, turn = (v: number): number => Math.round(Math.atan2(Math.sin(v), Math.cos(v)) * 100) / 100;
+  const { region } = o, out: Structure[] = [], homes = homesOf(region), fruit = FRUIT[region], wild = WILDLING[region] ?? [], book = roomFor(o), cm = (v: number): number => Math.round(v * 20) / 20, turn = (v: number): number => Math.round(atan2(sin(v), cos(v)) * 100) / 100;
   const put = (kind: StructureKind, x: number, z: number, yaw: number, rng: Rng, s = 1, gap = 0.25, over?: Structure): boolean => {
     const t: Structure = { kind, x: cm(x), z: cm(z), yaw: turn(yaw), s, seed: Math.floor(rng() * 256) }; if (!book.free(t, gap, over)) return false;
-    out.push(t); book.add(t); const f = sizeOf(kind, s); o.clearings.push({ x: t.x, z: t.z, r: Math.hypot(f.hx, f.hz) + 2 }); return true;
+    out.push(t); book.add(t); const f = sizeOf(kind, s); o.clearings.push({ x: t.x, z: t.z, r: hypot(f.hx, f.hz) + 2 }); return true;
   };
   const plant = (kinds: readonly ScatterKind[], x: number, z: number, s: number, rng: Rng, apart = 2.2): boolean => {
     const kind = kinds[Math.floor(rng() * kinds.length)]!, r = growthDef(kind).r * s; if (!book.open(x, z, r + apart, r + 1.5) || contSlope(x, z, 3) > growthDef(kind).slope) return false;
@@ -50,7 +51,7 @@ export function between(o: Between): Structure[] {
   };
   for (const h of o.own) {
     const ruin = RUIN.test(h.kind); if (!ruin && !BARN.test(h.kind) && !DWELLING.test(h.kind)) continue;
-    const rng = mulberry32(hashString(`${h.kind} ${Math.round(h.x)} ${Math.round(h.z)} homestead`)), c = Math.cos(h.yaw), n = Math.sin(h.yaw), p = plateOf(h), at = (u: number, v: number): Spot => ({ x: p.cx + u * c + v * n, z: p.cz - u * n + v * c }), side = rng() < 0.5 ? 1 : -1, { hx, hz } = p;
+    const rng = mulberry32(hashString(`${h.kind} ${Math.round(h.x)} ${Math.round(h.z)} homestead`)), c = cos(h.yaw), n = sin(h.yaw), p = plateOf(h), at = (u: number, v: number): Spot => ({ x: p.cx + u * c + v * n, z: p.cz - u * n + v * c }), side = rng() < 0.5 ? 1 : -1, { hx, hz } = p;
     const lay = (kind: StructureKind, u: number, v: number, t = 0, s = 1, gap = 0.25, over?: Structure): boolean => { if (GREEN.has(kind) && !grows(h.x, h.z)) return false; const q = at(u, v); return put(kind, q.x, q.z, h.yaw + t, rng, s, gap, over); };
     if (ruin) {
       // Nobody has kept the brambles out of the doorway, and a birch asks no one.
@@ -84,12 +85,12 @@ const grows = (x: number, z: number): boolean => !DEAD.has(biomeAt(x, z));
 function orchard(o: Between, book: Book, barn: Structure, homes: Homes, fruit: readonly ScatterKind[], rng: Rng, put: (kind: StructureKind, x: number, z: number, yaw: number, rng: Rng, s?: number) => boolean, plant: (kinds: readonly ScatterKind[], x: number, z: number, s: number, rng: Rng, apart?: number) => boolean): void {
   const W = 11, L = 14;
   for (let i = 0; i < 40; i++) {
-    const a = rng() * Math.PI * 2, d = 24 + rng() * 26, x = barn.x + Math.sin(a) * d, z = barn.z + Math.cos(a) * d, yaw = barn.yaw + (rng() < 0.5 ? 0 : Math.PI / 2), c = Math.cos(yaw), n = Math.sin(yaw), at = (u: number, v: number): Spot => ({ x: x + u * c + v * n, z: z - u * n + v * c });
+    const a = rng() * Math.PI * 2, d = 24 + rng() * 26, x = barn.x + sin(a) * d, z = barn.z + cos(a) * d, yaw = barn.yaw + (rng() < 0.5 ? 0 : Math.PI / 2), c = cos(yaw), n = sin(yaw), at = (u: number, v: number): Spot => ({ x: x + u * c + v * n, z: z - u * n + v * c });
     if (unevenness(x, z, 12) > 3.6) continue;
     let ok = true; for (let u = -W; u <= W && ok; u += 5.5) for (let v = -L; v <= L && ok; v += 5.6) { const q = at(u, v); ok = book.open(q.x, q.z, 1.6, 2.4); } if (!ok) continue;
     const kind = [fruit[0]!]; for (const u of [-7.5, -2.5, 2.5, 7.5]) for (const v of [-11, -5.5, 0, 5.5, 11]) if (rng() < 0.92) { const q = at(u + (rng() - 0.5) * 0.7, v + (rng() - 0.5) * 0.7); plant(kind, q.x, q.z, 0.8 + rng() * 0.3, rng, 1.2); }
     const hedge = homes.hedge, s = hedge === 'hedge' ? 1.2 : 1, step = (hedge === 'hedge' ? 3.4 : 4) * s;
-    for (const [u0, v0, u1, v1, t] of [[-W, -L, W, -L, 0], [W, -L, W, L, Math.PI / 2], [-W, L, W, L, 0], [-W, -L, -W, L, Math.PI / 2]] as const) { const len = Math.hypot(u1 - u0, v1 - v0), k = Math.floor(len / step), gate = Math.floor(rng() * k); for (let j = 0; j < k; j++) { if (j === gate || rng() < 0.12) continue; const q = at(u0 + ((u1 - u0) * (j + 0.5)) / k, v0 + ((v1 - v0) * (j + 0.5)) / k); put(hedge, q.x, q.z, yaw + t, rng, s); } }
+    for (const [u0, v0, u1, v1, t] of [[-W, -L, W, -L, 0], [W, -L, W, L, Math.PI / 2], [-W, L, W, L, 0], [-W, -L, -W, L, Math.PI / 2]] as const) { const len = hypot(u1 - u0, v1 - v0), k = Math.floor(len / step), gate = Math.floor(rng() * k); for (let j = 0; j < k; j++) { if (j === gate || rng() < 0.12) continue; const q = at(u0 + ((u1 - u0) * (j + 0.5)) / k, v0 + ((v1 - v0) * (j + 0.5)) / k); put(hedge, q.x, q.z, yaw + t, rng, s); } }
     if (rng() < 0.6) { const q = at(-4.9, 2.7); put('apple_ladder', q.x, q.z, rng() * 6, rng); } const b = at(0.2, -8.2); put('haystack', b.x, b.z, rng() * 6, rng, 0.9);
     return;
   }
@@ -98,10 +99,10 @@ function orchard(o: Between, book: Book, barn: Structure, homes: Homes, fruit: r
 function pathFrom(o: Between, book: Book, door: Spot, step: Spot): void {
   const lines = [...o.ways, ...o.lanes]; if (toLines(lines, door.x, door.z, PATH_M) >= PATH_M && contRoadDistance(door.x, door.z) > PATH_M) return;
   let to: Spot | null = null, best = PATH_M;
-  for (let i = 0; i < 32; i++) { const a = (i / 32) * Math.PI * 2, s = Math.sin(a), c = Math.cos(a); for (let d = 1.5; d < best; d += 1) { const x = step.x + s * d, z = step.z + c * d; if (book.inside(x, z, 0.5)) break; if (contRoadDistance(x, z) < 0.3 || toLines(lines, x, z, 3) < 1.4) { best = d; to = { x, z }; break; } } }
+  for (let i = 0; i < 32; i++) { const a = (i / 32) * Math.PI * 2, s = sin(a), c = cos(a); for (let d = 1.5; d < best; d += 1) { const x = step.x + s * d, z = step.z + c * d; if (book.inside(x, z, 0.5)) break; if (contRoadDistance(x, z) < 0.3 || toLines(lines, x, z, 3) < 1.4) { best = d; to = { x, z }; break; } } }
   if (!to) return;
-  const l = Math.hypot(to.x - step.x, to.z - step.z), n = Math.max(1, Math.round(l / 1.7)); o.worn.push({ ...door, r: 1.2 });
-  for (let i = 0; i <= n; i++) { const t = i / n, bend = Math.sin(t * Math.PI) * Math.min(1.2, l * 0.06), x = step.x + (to.x - step.x) * t + ((to.z - step.z) / (l || 1)) * bend, z = step.z + (to.z - step.z) * t - ((to.x - step.x) / (l || 1)) * bend; o.worn.push({ x: Math.round(x * 20) / 20, z: Math.round(z * 20) / 20, r: 1.15 }); o.clearings.push({ x: Math.round(x * 20) / 20, z: Math.round(z * 20) / 20, r: 1.4 }); book.path(x, z); }
+  const l = hypot(to.x - step.x, to.z - step.z), n = Math.max(1, Math.round(l / 1.7)); o.worn.push({ ...door, r: 1.2 });
+  for (let i = 0; i <= n; i++) { const t = i / n, bend = sin(t * Math.PI) * Math.min(1.2, l * 0.06), x = step.x + (to.x - step.x) * t + ((to.z - step.z) / (l || 1)) * bend, z = step.z + (to.z - step.z) * t - ((to.x - step.x) / (l || 1)) * bend; o.worn.push({ x: Math.round(x * 20) / 20, z: Math.round(z * 20) / 20, r: 1.15 }); o.clearings.push({ x: Math.round(x * 20) / 20, z: Math.round(z * 20) / 20, r: 1.4 }); book.path(x, z); }
 }
 
 // ── What is free ────────────────────────────────────────────────────────────────
@@ -116,8 +117,8 @@ function roomFor(o: Between): Book {
   const tilled = tilledIn(o.towns);
   let row: StructureKind | null = null;
   const inside = (x: number, z: number, spare: number, over?: Structure): boolean => (plates.get(key(Math.floor(x / G), Math.floor(z / G))) ?? []).some((p) => { if (p.s === over || p.s.kind === row) return false; const dx = x - p.cx, dz = z - p.cz; return Math.abs(dx * p.c - dz * p.n) < p.hx + spare && Math.abs(dx * p.n + dz * p.c) < p.hz + spare; });
-  const open = (x: number, z: number, r: number, road: number, over?: Structure): boolean => !inside(x, z, r, over) && !(discs.get(key(Math.floor(x / G), Math.floor(z / G))) ?? []).some((d) => (d.x - x) ** 2 + (d.z - z) ** 2 < (d.r + r) ** 2) && contRoadDistance(x, z) >= road && toLines(o.ways, x, z, 8) >= r * 0.5 + 1.7 && toLines(o.lanes, x, z, 8) >= r * 0.5 + 2.6
-    && dry(x, z) && regionAt(x, z) === o.region && !holdOn(x, z, 14) && !hubs.some((h) => Math.hypot(h.x - x, h.z - z) < h.r) && !tilled(x, z, r) && !o.bare.some((b) => (b.x - x) ** 2 + (b.z - z) ** 2 < b.r * b.r) && findsNear(x, z, 9 + r).every((f) => f.kind === 'heart');
+  const open = (x: number, z: number, r: number, road: number, over?: Structure): boolean => !inside(x, z, r, over) && !(discs.get(key(Math.floor(x / G), Math.floor(z / G))) ?? []).some((d) => sq(d.x - x) + sq(d.z - z) < sq(d.r + r)) && contRoadDistance(x, z) >= road && toLines(o.ways, x, z, 8) >= r * 0.5 + 1.7 && toLines(o.lanes, x, z, 8) >= r * 0.5 + 2.6
+    && dry(x, z) && regionAt(x, z) === o.region && !holdOn(x, z, 14) && !hubs.some((h) => hypot(h.x - x, h.z - z) < h.r) && !tilled(x, z, r) && !o.bare.some((b) => sq(b.x - x) + sq(b.z - z) < b.r * b.r) && findsNear(x, z, 9 + r).every((f) => f.kind === 'heart');
   return {
     inside, open, add, tree: (x, z, r) => disc(x, z, r + 0.3), path: (x, z) => disc(x, z, 0.9),
     free(s, gap, over) {

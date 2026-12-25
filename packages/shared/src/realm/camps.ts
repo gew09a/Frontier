@@ -1,13 +1,14 @@
+import { cos, hypot, sin } from '../exact.ts';
 import type { StructureKind } from '../frontier/layout.ts';
 import type { Rng } from '../rng.ts';
 import type { CampLook, Piece } from './draft.ts';
 
 /** Set pieces: what stands around a fire, a grave or a wreck. Metres right of and before the middle; the plan turns each some other way. */
 /** A circle on purpose: only for what people have put up as one. */
-const ring = (kind: StructureKind, n: number, d: number, from = 0): Piece[] => Array.from({ length: n }, (_, i): Piece => { const a = from + (i / n) * Math.PI * 2; return [kind, Math.sin(a) * d, Math.cos(a) * d, a + Math.PI]; });
+const ring = (kind: StructureKind, n: number, d: number, from = 0): Piece[] => Array.from({ length: n }, (_, i): Piece => { const a = from + (i / n) * Math.PI * 2; return [kind, sin(a) * d, cos(a) * d, a + Math.PI]; });
 
 /** Round a fire, but everybody where they found room. */
-const round = (kind: StructureKind, n: number, d: number, r: Rng): Piece[] => { const from = r() * 6; return Array.from({ length: n }, (_, i): Piece => { const a = from + ((i + (r() - 0.5) * 0.5) / n) * Math.PI * 1.7, k = d * (0.88 + r() * 0.45); return [kind, Math.sin(a) * k, Math.cos(a) * k, a + Math.PI + (r() - 0.5) * 0.7]; }); };
+const round = (kind: StructureKind, n: number, d: number, r: Rng): Piece[] => { const from = r() * 6; return Array.from({ length: n }, (_, i): Piece => { const a = from + ((i + (r() - 0.5) * 0.5) / n) * Math.PI * 1.7, k = d * (0.88 + r() * 0.45); return [kind, sin(a) * k, cos(a) * k, a + Math.PI + (r() - 0.5) * 0.7]; }); };
 
 const LOOKS: Readonly<Record<Extract<CampLook, string>, (rng: Rng) => readonly Piece[]>> = {
   bare: () => [],
@@ -37,4 +38,4 @@ const LOOKS: Readonly<Record<Extract<CampLook, string>, (rng: Rng) => readonly P
 export const CAMP_LOOKS = Object.keys(LOOKS);
 export const piecesOf = (look: CampLook | undefined, rng: Rng): readonly Piece[] => (look === undefined ? [] : typeof look === 'string' ? LOOKS[look](rng) : look);
 /** How much room it needs around its middle. */
-export const roomOf = (pieces: readonly Piece[]): number => Math.max(3, ...pieces.map(([, x, z]) => Math.hypot(x, z) + 2));
+export const roomOf = (pieces: readonly Piece[]): number => Math.max(3, ...pieces.map(([, x, z]) => hypot(x, z) + 2));

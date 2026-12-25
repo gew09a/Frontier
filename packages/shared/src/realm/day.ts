@@ -1,3 +1,4 @@
+import { atan2, cos, sin } from '../exact.ts';
 import type { Doing } from '../data/pastimes.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import type { Notice, Errand } from '../vale/day.ts';
@@ -20,7 +21,7 @@ const FRONT: Readonly<Record<string, readonly Before[]>> = {
   field: [{ doing: 'chop', dx: 0, dz: 0, early: 4, day: 4, late: 1, to: 'house' }], barn: [{ doing: 'chop', dx: 2.4, dz: 0.6, early: 2, day: 3, late: 1, to: 'house' }], haystack: [{ doing: 'sit', dx: 0.4, dz: 0, early: 0.3, day: 2, late: 3 }],
   smithy: WORK, armory: WORK, store: WORK, stables: WORK, chapel: WORK, guildhall: WORK, mage_tower: WORK, storehouse: WORK, warehouse: WORK, windmill: WORK,
 };
-const at = (d: { x: number; z: number; yaw: number }, u: number, v: number): { x: number; z: number } => ({ x: d.x + Math.cos(d.yaw) * u + Math.sin(d.yaw) * v, z: d.z - Math.sin(d.yaw) * u + Math.cos(d.yaw) * v });
+const at = (d: { x: number; z: number; yaw: number }, u: number, v: number): { x: number; z: number } => ({ x: d.x + cos(d.yaw) * u + sin(d.yaw) * v, z: d.z - sin(d.yaw) * u + cos(d.yaw) * v });
 
 /** Every place in this town somebody has business at. */
 export function hubErrands(hub: HubPlan): Errand[] {
@@ -30,17 +31,17 @@ export function hubErrands(hub: HubPlan): Errand[] {
     if (!list) continue;
     const spots = list.map((b) => at(door, b.dx, b.dz));
     list.forEach((b, i) => {
-      const s = spots[i]!, mate = spots[i ^ 1], yaw = b.to === 'mate' && mate ? Math.atan2(mate.x - s.x, mate.z - s.z) : b.to === 'house' ? door.yaw + Math.PI : door.yaw + 0.5;
+      const s = spots[i]!, mate = spots[i ^ 1], yaw = b.to === 'mate' && mate ? atan2(mate.x - s.x, mate.z - s.z) : b.to === 'house' ? door.yaw + Math.PI : door.yaw + 0.5;
       out.push({ ...s, yaw, doing: b.doing, early: b.early, day: b.day, late: b.late, ...(b.night ? { night: b.night } : {}), ...(b.home ? { home: true } : {}) });
     });
   }
   // On the square, in twos: that is where one sees everybody.
   const pairs = hub.r < 25 ? 1 : 3;
   for (let i = 0; i < pairs * 2; i++) {
-    const a = (Math.floor(i / 2) / pairs) * Math.PI * 2 + 0.6 + (i % 2) * 0.28, r = hub.r < 25 ? 3.4 : 5.2, b = a + (i % 2 ? -0.28 : 0.28), x = hub.square.x + Math.sin(a) * r, z = hub.square.z + Math.cos(a) * r;
-    out.push({ x, z, yaw: Math.atan2(hub.square.x + Math.sin(b) * r - x, hub.square.z + Math.cos(b) * r - z), doing: 'talk', early: 2, day: 5, late: 4, night: 0.5 });
+    const a = (Math.floor(i / 2) / pairs) * Math.PI * 2 + 0.6 + (i % 2) * 0.28, r = hub.r < 25 ? 3.4 : 5.2, b = a + (i % 2 ? -0.28 : 0.28), x = hub.square.x + sin(a) * r, z = hub.square.z + cos(a) * r;
+    out.push({ x, z, yaw: atan2(hub.square.x + sin(b) * r - x, hub.square.z + cos(b) * r - z), doing: 'talk', early: 2, day: 5, late: 4, night: 0.5 });
   }
-  for (const v of hub.villagers) out.push({ ...v, yaw: Math.atan2(hub.square.x - v.x, hub.square.z - v.z), doing: 'watch', early: 1, day: 2, late: 2 });
+  for (const v of hub.villagers) out.push({ ...v, yaw: atan2(hub.square.x - v.x, hub.square.z - v.z), doing: 'watch', early: 1, day: 2, late: 2 });
   return out;
 }
 
