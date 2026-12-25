@@ -81,6 +81,7 @@ function steepUnder(s: Structure): number {
   for (const u of [-0.85, 0, 0.85]) for (const v of [-0.85, 0, 0.85]) { const h = contHeight(p.cx + u * hx * p.c + v * hz * p.n, p.cz - u * hx * p.n + v * hz * p.c); lo = Math.min(lo, h); hi = Math.max(hi, h); }
   return hi - lo;
 }
+const BOARDS = /^(duckboard|open_shelf|stone_sled|reed_stand)$/;
 /** How far the ground lies off the straight line between the two ends of a piece of wall: over that it would hang, or be buried. */
 function bumpUnder(s: Structure): number {
   if (!ROWS.test(s.kind)) return 0; const p = plateOf(s), at = (t: number): number => contHeight(p.cx + t * p.hx * p.c, p.cz - t * p.hx * p.n), a = at(-0.9), b = at(0.9);
@@ -92,6 +93,8 @@ function mostUnder(s: Structure): number {
   if (LIES.test(s.kind)) return Infinity; const p = plateOf(s), long = Math.max(p.hx, p.hz) * 1.7;
   // Water lies level, or it runs out on one side.
   if (s.kind === 'pond') return 0.45;
+  // Boards and shelves are stiff: they rock on a stone that a sack would not notice.
+  if (BOARDS.test(s.kind)) return 0.1 + long * 0.1;
   if (ROWS.test(s.kind)) return 0.2 + long * 0.45; if (isHouse(s.kind)) return 2.6; if (CLOTH.test(s.kind)) return 0.3 + long * 0.2; if (FRAME.test(s.kind)) return 0.12 + long * 0.08; return isLevel(s.kind) ? 0.55 : 0.12 + long * 0.36;
 }
 /** Whether the ground takes it as it lies there. */
