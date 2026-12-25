@@ -1,60 +1,60 @@
-23:30  fell at 2369, 963, beside amberveldt:saighe_rider 25, amberveldt:stray_spark 24, amberveldt:stray_spark 24, amberveldt:stray_spark 24, amberveldt:laugher 24
-23:30  L24  event   died
-23:39  L24          -> Incidents, Please: Sparks smothered (159 m)
-25:37  L24  foe     Ash Hound
-25:43  L24          -> to The Rain Stopped Short with Whose Stick Is This (279 m)
-25:55  L24  foe     Ash Levy
-26:48  L24  place   The Ninth Wind
-26:48  L24  person  A Hat Went By
-26:49  L24  person  The Rain Stopped Short
-26:50  L24  person  Two Geese, Late
-27:10  L24  done    Whose Stick Is This
-27:34  L24  quest   Chest Deep
-        offered at level 24, meant for 26
-27:36  L24          -> a golden mark: A Hat Went By (8 m)
-28:05  L24  quest   So the Wind Knows Where It Is
-        offered at level 24, meant for 26
-28:31  L24  quest   What Is Behind It
-        offered at level 24, meant for 26
-28:57  L24  quest   What It Says on the Post
-        offered at level 24, meant for 26
-28:59  L24          -> to Exchange Board with Incidents, Please (524 m)
-29:00  L24          by waystone from The Ninth Wind to Haysend
-29:13  L24          -> By the Ton: Bundles brought in (278 m)
-track 2479,967 2479,966 2479,966 2479,966 2479,966 2479,966 2479,966 2509,971 2540,981 2570,993 2577,988 2577,988 2577,988 2577,988 2577,988 2577,988 2577,988 2577,988 2571,984 2571,984 2571,984 2571,
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+27:26  L35          -> a golden mark: Corrie Latimer (39 m)
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+29:33  L35          -> a golden mark: Corrie Latimer (39 m)
+        offered at level 35, meant for 35
+track -1967,-2056 -1968,-2058 -1966,-2055 -1964,-2052 -1963,-2049 -1961,-2047 -1960,-2046 -1960,-2044 -1959,-2043 -1958,-2041 -1957,-2040 -1957,-2039 -1956,-2038 -1956,-2038 -1955,-2037 -1955,-2036 -1
 
-warrior: level 24 after 30 min, 3 deaths, 73 kills, 5 quests, 35670 coins; xp discovery 2635, quest 18850, kill 13968
-levels: 24 at 0:00  24 at 0:00
-more than 3 min without news: 15:43-21:56 after Stray Spark
-time: walk 35%, fight 24%, read 26%, rest 9%, work 2%, idle 3%, dead 1%; words 23% of it all, the rest of the reading is buttons and lessons (offers 18.4%, rewards 4.3%, buttons 3.0%, shops 0.1%); wal
+mage: level 35 after 30 min, 0 deaths, 0 kills, 0 quests, 37000 coins; xp discovery 1080
+levels: 35 at 0:00  35 at 0:00
+more than 3 min without news: 0:13-30:00 after Signed For
+time: walk 6%, fight 0%, read 92%, rest 0%, work 0%, idle 2%, dead 0%; words 80% of it all, the rest of the reading is buttons and lessons (offers 79.8%, buttons 12.3%); walking with nobody and nothin
 min  walk fight read rest work  alone  where | new
-  0    18    0   38    0    0     0  Haysend | level level 24; place Haysend; person Lubin Tenter; quest Turn Out Your Pockets; person Olwen Damp; person Joss Tilt; person Nessa Wisp; person Petronel 
-  1     1    0   56    0    0     0  Haysend | done Turn Out Your Pockets; quest Torches in the Ricks; quest One Onion
-  2     9    0   46    0    0     0  Haysend | quest Applause; quest Beetle: Per Ton of Hay Saved; quest Ladders Wanted, Any Length; person Berrin Clout
-  3    15    0   42    0    0     5  Haysend | quest Wood; person Ketta, with Biscuit; quest A Letter for a Horse
-  4    15   36    0    0    0     5  Haysend, The Ricks | place The Ricks; foe Night Runner; foe Night Runner Archer; event died
-  5     5   41    0   11    2     0  The Ricks | foe Rick Beetle
-  6     6   37    0   13    2     0  The Ricks | foe Hay Thief
-  7    11   26    0   20    2     0  The Ricks | 
-  8    26   19    0   11    2     3  The Ricks, The Kettles | foe Laugher; place The Kettles
-  9    16   24    0   16    4     0  The Kettles | foe Twice-Fired; foe Handprint Pike; foe Host Crossbow; foe Gold Runner
- 10    35   20    0    0    4     1  The Kettles, The Ricks | 
- 11    21   39    0    0    1     0  The Ricks | event died
- 12    22    0   31    0    0    10  The Ricks, Haysend | done Torches in the Ricks
- 13    21    0   34    0    0     1  Haysend | quest Whose Stick Is This; done One Onion; person Theodric Swathe
- 14    21    0   35    0    0     0  Haysend | quest By the Ton; person Dorrit Lane; quest Who's Last
- 15    52    7    0    0    1     3  Haysend, The Lie | place The Lie; foe Stray Spark
- 16    17   24    0   17    1     0  The Lie | 
- 17    15   17    0   25    3     0  The Lie | 
- 18    29   26    0    0    3     4  The Lie | 
- 19    10   36    0   12    2     1  The Lie | 
- 20    25   21    0   12    1     8  The Lie | 
- 21    40    0   20    0    0     2  The Lie, Haysend | done Applause
- 22    23    0   32    0    0     0  Haysend | quest Sit Up With It; quest Incidents, Please
- 23    42    8    0    0    1     3  The Lie, Haysend | event died
- 24    28   18    0   11    3     2  The Lie | 
- 25    29   14    0   13    2     0  The Lie | foe Ash Hound; foe Ash Levy
- 26    44    7    8    0    0     0  The Lie, The Ninth Wind | place The Ninth Wind; person A Hat Went By; person The Rain Stopped Short; person Two Geese, Late
- 27     1    0   57    0    0     0  The Ninth Wind | done Whose Stick Is This; quest Chest Deep
- 28     0    0   58    0    0     0  The Ninth Wind | quest So the Wind Knows Where It Is; quest What Is Behind It; quest What It Says on the Post
- 29    34   13    8    0    0    12  The Ninth Wind, Haysend, The Ricks | 
+  0     1    0   57    0    0     0  Lastlight | level level 35; place Lastlight; place Candlecross; person Corrie Latimer; quest Signed For
+  1     0    0   60    0    0     0  Lastlight | 
+  2     8    0   50    0    0     4  Lastlight | 
+  3     0    0   60    0    0     0  Lastlight | 
+  4     8    0   50    0    0     4  Lastlight | 
+  5     0    0   60    0    0     0  Lastlight | 
+  6     8    0   50    0    0     4  Lastlight | 
+  7     0    0   60    0    0     0  Lastlight | 
+  8     8    0   50    0    0     4  Lastlight | 
+  9     0    0   60    0    0     0  Lastlight | 
+ 10     8    0   50    0    0     4  Lastlight | 
+ 11     0    0   60    0    0     0  Lastlight | 
+ 12     8    0   50    0    0     4  Lastlight | 
+ 13     0    0   60    0    0     0  Lastlight | 
+ 14     8    0   50    0    0     4  Lastlight | 
+ 15     0    0   60    0    0     0  Lastlight | 
+ 16     8    0   50    0    0     4  Lastlight | 
+ 17     0    0   60    0    0     0  Lastlight | 
+ 18     2    0   56    0    0     2  Lastlight | 
+ 19     6    0   54    0    0     2  Lastlight | 
+ 20     0    0   60    0    0     0  Lastlight | 
+ 21     8    0   50    0    0     4  Lastlight | 
+ 22     0    0   60    0    0     0  Lastlight | 
+ 23     8    0   50    0    0     4  Lastlight | 
+ 24     0    0   60    0    0     0  Lastlight | 
+ 25     8    0   50    0    0     4  Lastlight | 
+ 26     0    0   60    0    0     0  Lastlight | 
+ 27     8    0   50    0    0     4  Lastlight | 
+ 28     0    0   60    0    0     0  Lastlight | 
+ 29     8    0   50    0    0     4  Lastlight | 
