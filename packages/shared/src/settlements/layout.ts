@@ -71,6 +71,8 @@ export function layoutWithin(s: LayoutState, more: () => boolean): TownLayout | 
     if (!more()) return null;
   }
 }
+/** Thought out already: whoever puts it up does that in a tick of its own. */
+export const isLaidOut = (s: LayoutState): boolean => kept.has(nameOf(s));
 export const forgetLayouts = (): void => { kept.clear(); laying.clear(); };
 
 /** What the town rules are told of a place: plain answers, which anybody can give who knows it. */
@@ -131,7 +133,8 @@ function* laySteps(s: LayoutState): Generator<undefined, TownLayout> {
   if (s.works.some((w) => w.kind === 'palisade' || w.kind === 'bulwark')) town.gates.forEach((q, i) => { for (const side of [-1, 1]) t.put('scaffold', `w${i}:${side}`, q.x + cos(q.yaw) * 6.4 * side, q.z - sin(q.yaw) * 6.4 * side, q.yaw); });
   yield;
   const streets = stage < 3 ? [] : town.streets.map((st): StreetPiece => ({ points: st.line.points.map(({ x, z }) => ({ x, z })), half: halfAt(st, st.line.length / 2), kind: st.kind, paved: stage >= 6 ? (st.kind === 'lane' ? 1 : 2) : stage === 5 ? (st.kind === 'main' ? 2 : st.kind === 'side' ? 1 : 0) : 0 }));
-  return { plan, stage, culture, structures: t.out, trees: town.trees, streets, doors: t.doors, fronts, posts, decks, radius: Math.max(plan.radius[stage]!, ...(walled ? town.gates.map((q) => hypot(q.x - plan.centre.x, q.z - plan.centre.z)) : [])), town, paving };
+  const l: TownLayout = { plan, stage, culture, structures: t.out, trees: town.trees, streets, doors: t.doors, fronts, posts, decks, radius: Math.max(plan.radius[stage]!, ...(walled ? town.gates.map((q) => hypot(q.x - plan.centre.x, q.z - plan.centre.z)) : [])), town, paving };
+  yield; townBuilt(l); yield; return l;
 }
 
 /** One piece of the town: on its floor, along the ground, or simply where it is. Its name says what it is and where, so it stays the same thing for as long as it stands there. */
@@ -151,7 +154,9 @@ function settle(t: Layer, p: Piece, up: number, open: boolean): void {
  * Goes into `LandCollision.put` as it is, the same on both sides.
  */
 export interface TownBuilt { colliders: Collider[]; clears: { x: number; z: number; r: number }[]; decks: readonly Deck[]; paving?: Paving }
-export function townBuilt(l: TownLayout): TownBuilt {
+const walls = new WeakMap<TownLayout, TownBuilt>();
+export function townBuilt(l: TownLayout): TownBuilt { let b = walls.get(l); if (!b) walls.set(l, b = wallsOfTown(l)); return b; }
+function wallsOfTown(l: TownLayout): TownBuilt {
   const clears: TownBuilt['clears'] = [], { plan, stage, town } = l, room = (x: number, z: number, r: number): void => { clears.push({ x, z, r }); };
   // Old trees are wide: a village leaves some of them standing between the houses, a town has long burned them.
   const wide = stage >= 5 ? 9 : stage >= 3 ? 4.5 : 1.5;

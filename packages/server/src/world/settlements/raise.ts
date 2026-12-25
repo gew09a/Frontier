@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { fitBuildings, isFromBefore, isPlanned, layoutKey, layoutWithin, moveIn, planWithin, townBuilt, type TownLayout } from '@frontier/shared/settlements';
+import { fitBuildings, isFromBefore, isLaidOut, isPlanned, layoutKey, layoutWithin, moveIn, planWithin, townBuilt, type TownLayout } from '@frontier/shared/settlements';
 import { holdOfSite } from '@frontier/shared';
 import { buildOn } from '../../sim/building.ts';
 import { stir } from '../../sim/regions.ts';
@@ -34,7 +34,8 @@ export function raiseTowns(w: Towns): void {
   }
   const stop = performance.now() + (next ? (next.layout === null && best < LATE_M ? HURRY_MS : SLICE_MS) : IDLE_MS), more = (): boolean => performance.now() < stop;
   if (next && !settled(w, next, more)) return;
-  if (next) { const layout = layoutWithin(next.s, more); if (layout) raise(w, next, layout); } else if (ahead) planWithin(ahead.s, more);
+  // One tick thinks the last of it out, the next one builds: both at once would be felt.
+  if (next) { const ready = isLaidOut(next.s), layout = layoutWithin(next.s, more); if (layout && ready) raise(w, next, layout); } else if (ahead) planWithin(ahead.s, more);
 }
 /** Now, whatever it takes: for tests and dev commands. */
 export function raiseNow(w: Towns, t: Town): void { settled(w, t, () => true); for (let i = 0; i < 3 && t.builtKey !== layoutKey(t.s); i++) raise(w, t, layoutWithin(t.s, () => true)!); }

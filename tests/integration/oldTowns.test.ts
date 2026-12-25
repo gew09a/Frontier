@@ -49,7 +49,10 @@ describe('towns out of an old save', () => {
         taken.add(to.lot);
       }
       // Whoever works there stands by the new door.
-      if (r.stage >= 5) for (const job of ['innkeeper', 'smith'] as const) await b.waitFor(`the ${job} of ${r.name}`, () => [...b.entities.values()].some((e) => new RegExp(job, 'i').test(`${e.d} ${e.n} ${(e as { title?: string }).title ?? ''}`)), 60_000);
+if (r.stage >= 5) for (const [kind, title] of [['inn', 'Innkeeper'], ['smithy', 'Weaponsmith'], ['chapel', 'Priestess'], ...(r.id === 'hollowdown_founding' ? [['stables', 'Coachman|Groom|Ostler|Coach']] : [])] as [BuildingId, string][]) {
+        const at = plan.lots.find((l) => l.name === k.built.find((q) => q.kind === kind)!.lot)!; dev(b, { k: 'teleport', x: at.x + Math.sin(at.yaw) * (at.hz + 1.5), z: at.z + Math.cos(at.yaw) * (at.hz + 1.5) });
+        await b.waitFor(`somebody at the ${kind} of ${r.name}`, () => [...b.entities.values()].some((e) => Math.hypot(e.x - at.x, e.z - at.z) < 17 && new RegExp(title).test(JSON.stringify(e))), 60_000);
+      }
     }
     // And that is how it is written down from now on: the same rows, but for the lots and what time has passed.
     const lots = async (): Promise<Row[]> => (await sql(db, 'select * from settlements order by id')) as unknown as Row[];
