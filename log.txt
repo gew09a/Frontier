@@ -1,0 +1,15 @@
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/feel.test.ts (4 tests) 26096ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 25335ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 25561ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 25755ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 26091ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  19:06:53
+   Duration  30.18s (tests 87%, transform 11%, import 2%)
+
