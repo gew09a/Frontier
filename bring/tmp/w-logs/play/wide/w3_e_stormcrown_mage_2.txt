@@ -1,0 +1,136 @@
+0:00  L42  level   level 42
+0:00  L42  place   Highanvil
+0:00  L42  person  Dorit Hale
+0:00  L42  person  Nan Tiller
+0:00  L42  person  Iron Plate
+0:01  L42          -> a golden mark: Dorit Hale (3 m)
+0:13  L42  quest   Ground First
+        offered at level 42, meant for 42
+0:15  L42          -> Ground First: Earth spikes knocked in (1432 m)
+0:16  L42  person  Gilbert Rowe
+0:46  L42  foe     Cloud Moth
+0:49  L42  place   Widow Tarn
+0:50  L42  foe     Unmilked Cloud
+0:55  L42  foe     Gale Harpy
+1:24  L42  foe     Aunt Hail
+1:36  L42  foe     Snow Yearling
+2:00  L42  foe     Summit Ram
+2:02  L42  foe     Fold Wall, Got Up
+2:15  L42  foe     Stray Squall
+2:21  L42  foe     Scree Walker
+3:03  L42  place   The Folds
+3:06  L42  place   The Stone Choir
+3:35  L42  foe     Choir Stone
+4:11  L42  foe     Hail Ewe
+4:24  L42  foe     Summit Wolf
+4:28  stuck at 1028, -835
+4:44  L42  foe     Storm Crow
+5:02  L42  place   The Iron Gate
+5:18  L42  foe     Spark, Second Form
+7:38  L42          -> Ground First: Earth spikes knocked in (0 m)
+7:52  L42          -> to Dorit Hale with Ground First (1108 m)
+9:12  L42  foe     Mutter
+9:15  L42  place   The Hanging Floors
+   10:32 100% life 100% to spend, at 942,-896: nobody
+   10:34 100% life 100% to spend, at 941,-909: nobody
+   10:36 100% life 100% to spend, at 940,-922: nobody
+   10:38 100% life 100% to spend, at 940,-935: nobody
+   10:40 100% life 100% to spend, at 937,-948: nobody
+   10:42 100% life 100% to spend, at 937,-961: nobody
+   10:44 100% life 100% to spend, at 937,-974: nobody
+   10:46 100% life 100% to spend, at 937,-987: nobody
+   10:48 100% life 87% to spend, at 934,-997: stormcrown:choir_stone45 13 m 94%
+   10:50 100% life 94% to spend, at 934,-993: stormcrown:choir_stone45 16 m 94%
+   10:52 100% life 78% to spend, at 934,-993: stormcrown:choir_stone45 5 m 83%
+   10:54 84% life 68% to spend, at 934,-990: stormcrown:choir_stone45 6 m 74%
+   10:56 67% life 58% to spend, at 934,-990: stormcrown:choir_stone45 3 m 66%
+   10:58 67% life 36% to spend, at 934,-990: stormcrown:choir_stone45 3 m 53%
+   11:00 50% life 27% to spend, at 934,-990: stormcrown:choir_stone45 3 m 49%
+   11:02 57% life 26% to spend, at 934,-990: stormcrown:choir_stone45 3 m 42%
+   11:04 40% life 17% to spend, at 934,-986: stormcrown:choir_stone45 6 m 35%
+   11:06 60% life 16% to spend, at 934,-986: stormcrown:choir_stone45 2 m 31%
+   11:08 43% life 8% to spend, at 934,-986: stormcrown:choir_stone45 2 m 24%
+   11:10 43% life 8% to spend, at 934,-986: stormcrown:choir_stone45 2 m 20%
+   11:12 25% life 8% to spend, at 934,-986: stormcrown:choir_stone45 2 m 13%
+   11:14 8% life 8% to spend, at 935,-982: stormcrown:choir_stone45 6 m 7%
+        began at 100%, 28 s, most at once 1, potions 10: Choir Stone 45 after 0 s 3%
+11:15  fell at 935, -982, beside stormcrown:choir_stone 45
+11:15  L42  event   died
+11:32  L42          -> to Dorit Hale with Ground First (788 m)
+12:01  L42  foe     The Long Fold
+13:20  stuck at 751, -1191
+13:34  L42          -> to Dorit Hale with Ground First (541 m)
+15:46  L42  foe     Roc Chick
+16:17  L42  place   The Drying Ground
+17:06  L42  done    Ground First
+17:07  L42          -> a golden mark: Iron Plate (9 m)
+17:17  L42  quest   Spikes, Again
+        offered at level 42, meant for 42
+17:19  L42          -> a golden mark: Odd of the Twice-Struck (42 m)
+17:24  L42  person  Odd of the Twice-Struck
+17:38  L42  quest   A Word, Lost
+        offered at level 42, meant for 43
+17:40  L42          -> a golden mark: Tessa Clapper (154 m)
+17:51  L42  person  Corwen Pitch
+17:53  L42  person  Tessa Clapper
+17:54  L42  person  Isaura Quill
+18:07  L42  quest   One Bell, a Finger Wider
+        offered at level 42, meant for 44
+18:09  L42          -> a golden mark: Joss Arden (112 m)
+18:16  L42  person  Joss Arden
+18:28  L42  quest   What the Crows Are For
+        offered at level 42, meant for 42
+18:30  L42          -> a golden mark: Amity Crewe (155 m)
+18:45  L42  person  Amity Crewe
+18:58  L42  quest   Yes, You at the Back
+        offered at level 42, meant for 42
+19:00  L42          -> Yes, You at the Back: Questions heard at last (572 m)
+20:37  L42  place   The Lightning School
+20:39  L42  foe     Prefect
+22:33  L42          -> to Amity Crewe with Yes, You at the Back (507 m)
+23:50  stuck at 591, -1549
+24:04  L42          -> to Amity Crewe with Yes, You at the Back (317 m)
+24:46  stuck at 485, -1582
+25:00  L42          -> to Amity Crewe with Yes, You at the Back (324 m)
+26:51  L42  person  Berrin Holt
+27:05  L42  done    Yes, You at the Back
+27:15  L42  quest   The Headmaster's Voice
+        offered at level 42, meant for 43
+27:17  L42          -> The Headmaster's Voice: The Headmaster retired (746 m)
+track 777,-1888 776,-1889 776,-1889 776,-1889 766,-1864 758,-1844 745,-1819 744,-1809 745,-1802 731,-1781 709,-1757 700,-1727 698,-1705 690,-1687 689,-1682 672,-1664 657,-1648 660,-1632 659,-1631 647,-1613 644,-1595 642,-1565 651,-1534 654,-1502 657,-1470 676,-1444 701,-1424 713,-1406 730,-1379 726,-1347 722,-1314 722,-1281 742,-1256 759,-1230 764,-1200 775,-1171 798,-1147 820,-1123 839,-1096 861,-1071 880,-1045 891,-1026 896,-1024 903,-1012 925,-987 949,-966 970,-945 968,-949 969,-949 990,-924 1008,-898 1025,-871 1028,-854 1029,-839 1030,-830 1027,-828 1032,-801 1056,-785 1049,-760 1053,-751 1064,-720 1069,-688 1070,-655 1074,-623 1076,-590 1076,-560 1080,-555 1087,-524 1104,-508 1115,-513 1115,-513 1115,-513 1115,-513 1113,-506 1112,-487 1112,-487 1112,-487 1112,-487 1110,-491 1118,-474 1130,-445 1115,-445 1093,-444 1093,-438 1093,-438 1093,-438 1090,-439 1076,-444 1071,-427 1067,-405 1068,-403 1064,-413 1064,-413 1066,-428 1073,-444 1069,-450 1069,-445 1069,-445 1069,-445 1069,-445 1055,-463 1035,-487 1029,-511 1025,-540 1009,-568 996,-570 995,-568 995,-568 995,-568 995,-568 997,-571 971,-570 979,-584 986,-604 1010,-626 1034,-642 1032,-646 1018,-671 995,-695 971,-718 957,-732 950,-747 950,-765 950,-785 950,-818 946,-851 942,-883 940,-915 937,-948 937,-981 934,-993 934,-990 934,-990 934,-986 934,-986 935,-982 935,-982 1187,-924 1187,-924 1175,-935 1151,-959 1128,-982 1102,-1002 1078,-1025 1051,-1044 1023,-1059 1009,-1063 997,-1074 995,-1071 980,-1082 956,-1105 931,-1126 902,-1142 873,-1152 841,-1156 813,-1164 791,-1162 762,-1169 755,-1172 750,-1183 751,-1191 766,-1170 766,-1170 760,-1167 747,-1183 743,-1198 740,-1227 735,-1248 724,-1273 711,-1300 722,-1331 729,-1363 734,-1388 735,-1421 735,-1452 735,-1470 735,-1488 732,-1512 726,-1534 726,-1534 733,-1546 732,-1570 739,-1601 741,-1609 744,-1609 744,-1609 744,-1609 743,-1616 746,-1648 745,-1681 745,-1712 744,-1718 744,-1718 744,-1718 744,-1718 744,-1718 741,-1746 740,-1777 740,-1809 739,-1834 745,-1849 746,-1846 768,-1869 776,-1889 776,-1889 776,-1889 775,-1880 770,-1883 773,-1880 802,-1870 809,-1870 809,-1870 809,-1870 778,-1872 749,-1886 720,-1873 716,-1871 716,-1871 713,-1868 693,-1854 676,-1842 676,-1842 676,-1842 698,-1861 714,-1886 708,-1918 721,-1925 721,-1925 721,-1925 707,-1907 715,-1876 714,-1856 727,-1829 729,-1803 712,-1774 693,-1748 671,-1724 658,-1708 634,-1684 613,-1660 598,-1641 585,-1624 587,-1592 588,-1571 577,-1554 555,-1530 537,-1502 524,-1472 516,-1441 504,-1411 492,-1403 483,-1395 458,-1375 455,-1372 469,-1360 489,-1342 490,-1341 493,-1338 496,-1337 496,-1337 496,-1337 487,-1325 477,-1316 479,-1318 478,-1306 478,-1306 478,-1306 478,-1306 472,-1305 459,-1304 454,-1304 460,-1311 465,-1343 478,-1373 501,-1397 516,-1426 539,-1450 563,-1473 586,-1493 600,-1497 606,-1512 601,-1521 574,-1539 565,-1549 564,-1554 581,-1549 591,-1549 591,-1523 591,-1523 586,-1524 562,-1541 553,-1553 535,-1561 527,-1568 521,-1577 490,-1573 475,-1569 487,-1582 493,-1561 495,-1558 495,-1558 491,-1569 472,-1558 476,-1568 486,-1579 462,-1573 474,-1582 479,-1590 491,-1602 504,-1630 505,-1661 526,-1686 544,-1713 562,-1739 586,-1762 610,-1784 633,-1808 657,-1831 683,-1849 709,-1869 737,-1885 732,-1913 746,-1915 725,-1925 725,-1925 725,-1925 725,-1925 725,-1925 741,-1926 748,-1896 726,-1874 730,-1843 736,-1818 731,-1785 724,-1753 722,-1721 708,-1691 686,-1667 668,-1644 666,-1634 671,-1634 661,-1631 648,-1619 642,-1597 634,-1569 620,-1542 599,-1517 576,-1494 552,-1470 530,-1446 510,-1420 488,-1396 488,-1396 479,-1385 457,-1360 456,-1360 456,-1360 456,-1360 456,-1360 435,-1338
+
+mage: level 42 after 30 min, 1 deaths, 39 kills, 2 quests, 50257 coins; xp discovery 18135, kill 13488, quest 17560
+levels: 42 at 0:00  42 at 0:00
+more than 3 min without news: 5:18-9:12 after Spark, Second Form; 12:01-15:46 after The Long Fold; 20:39-26:51 after Prefect
+time: walk 69%, fight 13%, read 5%, rest 7%, work 2%, idle 4%, dead 0%; words 4% of it all, the rest of the reading is buttons and lessons (offers 3.2%, buttons 1.1%, rewards 1.0%); walking with nobody and nothing near 131 s
+min  walk fight read rest work  alone  where | new
+  0    45    0   12    0    0    26  Highanvil, Widow Tarn | level level 42; place Highanvil; person Dorit Hale; person Nan Tiller; person Iron Plate; quest Ground First; person Gilbert Rowe; foe Cloud Moth; place Widow Tarn; foe Unmilked Cloud; foe Gale Harpy
+  1    39   20    0    0    1     0  Widow Tarn | foe Aunt Hail; foe Snow Yearling
+  2    60    0    0    0    0    12  Widow Tarn | foe Summit Ram; foe Fold Wall, Got Up; foe Stray Squall; foe Scree Walker
+  3    39   20    0    0    1     0  The Folds, The Stone Choir | place The Folds; place The Stone Choir; foe Choir Stone
+  4    59    0    0    0    0     0  The Folds | foe Hail Ewe; foe Summit Wolf; foe Storm Crow
+  5    34   14    0   12    0     0  The Iron Gate | place The Iron Gate; foe Spark, Second Form
+  6    17   20    0   17    6     0  The Iron Gate | 
+  7    19   16    0   10   11     0  The Iron Gate | 
+  8    26   17    0   15    1     0  The Iron Gate | 
+  9    51    0    0    9    0     2  The Iron Gate, The Hanging Floors | foe Mutter; place The Hanging Floors
+ 10    48   12    0    0    0     3  The Stone Choir, The Folds | 
+ 11    28   16    0    0    0     0  The Folds | event died
+ 12    51    9    0    0    0     0  The Folds | foe The Long Fold
+ 13    50    0    0    0    0     5   | 
+ 14    51    8    0    0    0     0  Widow Tarn | 
+ 15    29   20    0   10    1     0  Widow Tarn | foe Roc Chick
+ 16    39    1    6   15    0    27  The Drying Ground, Highanvil | place The Drying Ground
+ 17    26    0   28    0    0     0  Highanvil | done Ground First; quest Spikes, Again; person Odd of the Twice-Struck; quest A Word, Lost; person Corwen Pitch; person Tessa Clapper; person Isaura Quill
+ 18    26    0   30    0    0     2  Highanvil | quest One Bell, a Finger Wider; person Joss Arden; quest What the Crows Are For; person Amity Crewe; quest Yes, You at the Back
+ 19    59    0    0    0    0    15  Highanvil, Widow Tarn | 
+ 20    54    5    0    0    1     0  Widow Tarn, The Lightning School | place The Lightning School; foe Prefect
+ 21    16   17    0   22    5     0  The Lightning School | 
+ 22    30   16    0   10    2     1  The Lightning School | 
+ 23    54    0    0    0    0     3  Widow Tarn | 
+ 24    46    0    0    0    0     7  Widow Tarn | 
+ 25    60    0    0    0    0    10  Widow Tarn | 
+ 26    55    0    5    0    0     2  Widow Tarn, Highanvil | person Berrin Holt
+ 27    43    0   16    0    0    15  Highanvil, Widow Tarn | done Yes, You at the Back; quest The Headmaster's Voice
+ 28    48   11    0    0    1     0  Widow Tarn | 
+ 29    32   18    0   11    0     0  Widow Tarn, The Lightning School | 
