@@ -16,18 +16,10 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 8 tests using 1 worker
+Running 1 test using 1 worker
 
-(node:3325) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:2958) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m2-world.spec.ts:57:3 › M2 telegraphs at 120 ms round trip › standing in the circle hurts (7.5s)
-  ✓  2 tests/e2e/m2-world.spec.ts:61:3 › M2 telegraphs at 120 ms round trip › walking out of it 300 ms after the warning saves you (7.6s)
-  ✓  3 tests/e2e/m2-world.spec.ts:80:3 › M2 world rules › picture: a telegraph on the ground (15.3s)
-  ✓  4 tests/e2e/m2-world.spec.ts:87:3 › M2 world rules › a right click starts the fight, and after the kill Tab finds the one still on me (5.8s)
-  ✓  5 tests/e2e/m2-world.spec.ts:120:3 › M2 world rules › a kill gives experience and frees the target; loot, wear, and the numbers change (19.2s)
-  ✓  6 tests/e2e/m2-world.spec.ts:159:3 › M2 world rules › the character still walks while Settings is open and a slider has the focus (1.0s)
-  ✓  7 tests/e2e/m2-world.spec.ts:173:3 › M2 world rules › dying pulls the camera back; rising again puts me at the safe spot with full health (19.2s)
-    champion down; I cast 20, rolled back: none
-  ✓  8 tests/e2e/m2-world.spec.ts:193:3 › M2 world rules › three players bring down the champion (23.7s)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (21.4s)
 
-  8 passed (2.5m)
+  1 passed (43.8s)
