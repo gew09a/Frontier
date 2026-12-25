@@ -1,0 +1,370 @@
+0:00  L14  event   The Fourth One
+0:00  L14  level   level 14
+0:00  L14  place   Third Milestone
+0:00  L14  place   Rootholm
+0:00  L14  level   level 2
+0:00  L14  person  Ilse Garrod
+0:05  L14  foe     Hedge Boar
+0:08  L14  foe     Toll Archer
+0:09  L14  foe     Tollman
+0:12  L14  place   The Long Hedges
+1:36  L14  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+1:38  L14          the arrow: Bettany of the Bent Thorn (883 m) has By Your Leave
+2:07  L14  place   The Nine Aunts
+2:12  L14  foe     Harpy Scold
+2:15  L14  foe     Tor Ram
+2:34  L14  foe     Stone Harpy
+2:44  L14  place   The Windfalls
+2:44  L14  foe     Mast Boar
+2:50  L14  foe     Fern Wolf
+2:51  L14  foe     Walking Windfall
+3:12  L14  foe     Old Stagger
+3:45  L14  place   Thornglade
+4:14  L14  person  Bettany of the Bent Thorn
+4:27  L14  quest   By Your Leave
+        offered at level 14, meant for 14
+4:28  L14          -> By Your Leave: Knocked, and waited (130 m)
+4:56  L14          -> to Bettany of the Bent Thorn with By Your Leave (99 m)
+5:29  L14  done    By Your Leave
+5:39  L14  quest   The One With the Nail In
+        offered at level 14, meant for 14
+5:48  L14  quest   If the Road's In
+        offered at level 14, meant for 14
+5:50  L14          -> a golden mark: Hedge Gate Board (154 m)
+6:03  L14  person  Hedge Gate Board
+6:16  L14  quest   Pigs at the Roots
+        offered at level 14, meant for 14
+6:18  L14          -> a golden mark: Dunstan of the Wet Alder (16 m)
+6:18  L14  person  Dunstan of the Wet Alder
+6:31  L14  quest   It Has Fooled Two Magistrates
+        offered at level 14, meant for 14
+6:34  L14          -> a golden mark: Agnes of the Low Elm (20 m)
+6:35  L14  person  Agnes of the Low Elm
+6:47  L14  quest   Look at the Smoke
+        offered at level 14, meant for 14
+6:50  L14          -> The One With the Nail In: Boughs dragged off the road (97 m)
+7:04  L14  event   Kindly Tick One
+7:23  L14  event   Kindly Tick One: He has ticked it for you. (good)
+8:58  L14          -> The One With the Nail In: Boars and wolves driven off (0 m)
+10:24  L14          -> Pigs at the Roots: Boars and wolves slain (0 m)
+11:09  L14          -> It Has Fooled Two Magistrates: Oak tongues cut (19 m)
+12:23  L14          -> to Dunstan of the Wet Alder with It Has Fooled Two Magistrates (218 m)
+13:22  L14  done    It Has Fooled Two Magistrates
+13:25  L14          -> to Hedge Gate Board with Pigs at the Roots (9 m)
+13:34  L14          -> a golden mark: Iven of the Nettle Oak (49 m)
+13:40  L14  person  Iven of the Nettle Oak
+13:41  L14  person  Hew of the Nettle Oak
+13:52  L14  quest   One Hand Wide
+        offered at level 14, meant for 15
+13:55  L14          -> One Hand Wide: Rings bridged (92 m)
+14:05  L14  event   Much Better, Thank You
+14:11  L14  foe     Ringer
+14:11  L14  place   The Ringed Acre
+14:16  L14  foe     Bark Stripper
+14:20  L14  foe     Deathwatch Beetle
+14:21  L14  event   Much Better, Thank You: He is holding his thumb up to the light. (good)
+15:12  L14  foe     Rafe Coyle
+20:45  L14          -> One Hand Wide: Rings bridged (28 m)
+22:24  L14          -> to Iven of the Nettle Oak with One Hand Wide (192 m)
+23:30  L14  done    One Hand Wide
+23:30  L14  gear    Ringed Armguards of the Whetstone (uncommon wrists 15)
+23:32  L14  gear    Ringed Armguards of the Whetstone (uncommon wrists 15)
+23:41  L14  quest   But You'd Have More Bark
+        offered at level 14, meant for 16
+23:44  L14          -> to Bettany of the Bent Thorn with The One With the Nail In (99 m)
+24:19  L14  done    The One With the Nail In
+24:19  L14  gear    Ringed Chausses of the West Wind (uncommon legs 14)
+24:21  L14  gear    Ringed Chausses of the West Wind (uncommon legs 14)
+24:29  L14  quest   Like a Man Going to Bed
+        offered at level 14, meant for 15
+24:31  L14          -> a golden mark: Hedge Gate Board (154 m)
+24:55  L14  quest   Road, Clearing Of
+        offered at level 14, meant for 14
+25:00  L14  quest   Rings
+        offered at level 14, meant for 15
+25:02  L14          -> Road, Clearing Of: Boughs dragged off the road (157 m)
+25:36  L14  event   Kindly Tick One: He has ticked it for you. (good)
+26:19  L14          -> Like a Man Going to Bed: Old Stagger laid down (33 m)
+27:16  L14  gear    Restless Warbelt (rare waist 17)
+27:28  L14          -> to Hedge Gate Board with Road, Clearing Of (246 m)
+27:41  L14          by waystone from Stone northwest of Three Aunts to Thornglade
+27:56  L14          -> to Bettany of the Bent Thorn with Like a Man Going to Bed (71 m)
+28:21  L15  level   level 15
+28:22  L15  done    Like a Man Going to Bed
+28:32  L15  quest   Which Side Is In
+        offered at level 15, meant for 16
+28:34  L15          -> Rings: Rings bridged (233 m)
+30:30  L15          -> But You'd Have More Bark: Rafe Coyle slain (87 m)
+31:28  L15  gear    Bronze Band of Hail (uncommon finger 18)
+31:29  L15  gear    Knifegrinder's Sledge (rare twohand 18)
+31:40  L15          -> to Iven of the Nettle Oak with But You'd Have More Bark (255 m)
+32:18  L15  event   Much Better, Thank You: He is holding his thumb up to the light. (good)
+32:43  L15  done    But You'd Have More Bark
+32:43  L15  gear    Bridgeholder's Handguards (rare hands 17)
+32:45  L15  gear    Bridgeholder's Handguards (rare hands 17)
+32:48  L15          -> to Hedge Gate Board with Rings (39 m)
+33:01  L15          -> to Nolly Sleight with Look at the Smoke (328 m)
+33:38  L15  foe     Moss Bear
+34:06  L15  foe     Small Change
+34:19  L15  person  Jessamy Sleight
+34:19  L15  place   Five Nights
+34:20  L15  person  A Plank
+34:21  L15  person  Nolly Sleight
+34:35  L15  done    Look at the Smoke
+34:45  L15  quest   The Stool With One Leg
+        offered at level 15, meant for 15
+34:46  L15          -> a golden mark: A Plank (4 m)
+34:57  L15  quest   Not Ours, the Ones Moving
+        offered at level 15, meant for 15
+34:59  L15          -> a golden mark: Jessamy Sleight (10 m)
+35:10  L15  quest   Eighty to the Minute
+        offered at level 15, meant for 15
+35:19  L15  quest   It Screams
+        offered at level 15, meant for 15
+35:22  L15          -> Not Ours, the Ones Moving: Beetles cleared out (89 m)
+35:27  L15  place   The Burning Ground
+35:43  something in the way at -3569.6, 670.4 towards -3569.6, 671.8
+35:45  something in the way at -3566.6, 670.4 towards -3566.4, 671.8
+37:04  L15  foe     Sapper
+37:05  L15  foe     Fire-Pot Boy
+37:06  L15  foe     Ash Levy
+38:00  L15          -> Eighty to the Minute: Beetles that still tick (0 m)
+38:27  L15  event   Not at Home
+39:05  L15  event   Not at Home: He is writing "moved" on it. (good)
+39:07  L15          -> to Jessamy Sleight with Eighty to the Minute (143 m)
+39:49  L15  done    Eighty to the Minute
+39:52  L15          -> to A Plank with Not Ours, the Ones Moving (8 m)
+40:01  L15          -> The Stool With One Leg: The fifth night sat out (135 m)
+40:33  L15  event   The Stool With One Leg: They are coming
+40:35  L15  event   The Stool With One Leg: Wave 1 of 3
+40:45  L15  event   The Stool With One Leg: It has gone quiet. Sit down for a moment
+40:53  L15  event   The Stool With One Leg: Wave 2 of 3
+41:18  L15  event   The Stool With One Leg: Wave 3 of 3
+41:31  L15          -> to Nolly Sleight with The Stool With One Leg (91 m)
+42:03  L15  done    The Stool With One Leg
+42:05  L15          -> a golden mark: A Plank (8 m)
+42:16  L15  quest   Stool Free
+        offered at level 15, meant for 15
+42:17  L15          -> a golden mark: Jessamy Sleight (10 m)
+42:30  L15  quest   With a Hat Glued On
+        offered at level 15, meant for 15
+42:33  L15          -> With a Hat Glued On: Butt ends scraped clean (121 m)
+44:10  L15          -> Stool Free: The late watch sat out (60 m)
+44:30  L15  event   Stool Free: They are coming
+44:32  L15  event   Stool Free: Wave 1 of 2
+44:42  L15  event   Stool Free: It has gone quiet. Sit down for a moment
+44:56  L15  event   Stool Free: Wave 2 of 2
+45:08  L15  gear    Copper Brazier Stone of the Kiln (uncommon trinket 15)
+45:10  L15          -> to A Plank with Stool Free (112 m)
+45:44  L15          -> to Jessamy Sleight with With a Hat Glued On (8 m)
+45:56  L16  level   level 16
+45:57  L16  done    With a Hat Glued On
+46:00  L16          -> a golden mark: Nolly Sleight (11 m)
+46:13  L16  quest   The Dresser of Stumps
+        offered at level 16, meant for 16
+46:15  L16          -> The Dresser of Stumps: Tobit Crane slain (287 m)
+47:01  L16  foe     Tobit Crane
+47:45  L16  gear    Furnaceman's Sabatons (rare feet 18)
+47:47  L16          -> to Nolly Sleight with The Dresser of Stumps (220 m)
+48:52  L16  done    The Dresser of Stumps
+48:52  L16  gear    Weatherbeaten Coif (rare head 17)
+48:53  L16  gear    Weatherbeaten Coif (rare head 17)
+48:55  L16          -> It Screams: The fires at Stump Camp put out (347 m)
+49:54  L16  foe     Ash Hound
+49:57  L16  foe     Stoker
+49:57  L16  foe     Camp Sergeant
+49:57  L16  person  Garrick Osier
+49:57  L16  foe     Host Crossbow
+49:58  L16  person  Wendel Eastman
+49:58  L16  person  Rikard Dray
+   49:48 100% life 0% to spend, at -3531,900: nobody
+   49:50 100% life 0% to spend, at -3531,913: nobody
+   49:52 100% life 0% to spend, at -3531,926: nobody
+   49:54 100% life 0% to spend, at -3531,940: nobody
+   49:56 100% life 0% to spend, at -3531,953: nobody
+   49:58 100% life 0% to spend, at -3531,966: host:hound15 12 m 100%, host:levy15 14 m 100%
+   50:00 91% life 37% to spend, at -3530,972: host:levy15 2 m 100%, host:hound15 2 m 72%
+   50:02 85% life 13% to spend, at -3530,972: host:levy15 2 m 78%, host:hound15 2 m 20%
+   50:04 80% life 23% to spend, at -3530,972: host:levy15 2 m 49%
+   50:06 78% life 28% to spend, at -3530,972: host:levy15 2 m 31%
+   50:08 73% life 8% to spend, at -3530,972: nobody
+   50:10 73% life 8% to spend, at -3528,977: nobody
+   50:12 73% life 8% to spend, at -3520,986: host:potter_boy15 4 m 100%, host:crossbow15 10 m 100%, host:levy15 10 m 100%, host:stoker15 10 m 100%, host:levy15 11 m 100% hidden at -3512.2,993.7
+   50:14 63% life 21% to spend, at -3518,978: host:levy15 2 m 100%, host:potter_boy15 3 m 68%, host:levy15 5 m 100%, host:stoker15 16 m 100% hidden at -3528.0,990.9, host:crossbow15 17 m 100%
+   50:16 52% life 37% to spend, at -3516,974: host:levy15 2 m 100%, host:levy15 2 m 100%, host:potter_boy15 3 m 39%, host:stoker15 9 m 100%, host:crossbow15 20 m 100%
+   50:18 38% life 32% to spend, at -3516,974: host:levy15 2 m 100%, host:levy15 2 m 100%, host:stoker15 9 m 100%, host:crossbow15 20 m 100%
+   50:20 60% life 13% to spend, at -3516,974: host:levy15 2 m 63%, host:levy15 2 m 90%, host:stoker15 9 m 100%, host:crossbow15 20 m 100%
+   50:22 41% life 41% to spend, at -3516,974: host:levy15 2 m 38%, host:levy15 2 m 78%, host:stoker15 9 m 100%, host:crossbow15 20 m 100%
+   50:24 31% life 34% to spend, at -3516,974: host:levy15 2 m 59%, host:levy15 2 m 9%, host:stoker15 9 m 100%, host:crossbow15 20 m 100%
+   50:26 19% life 14% to spend, at -3516,974: host:levy15 2 m 32%, host:stoker15 9 m 100%, host:crossbow15 20 m 100%
+   50:28 8% life 12% to spend, at -3515,980: host:stoker15 8 m 100% hidden at -3523.3,979.0, host:crossbow15 13 m 100%
+   50:30 2% life 42% to spend, at -3512,990: host:crossbow15 2 m 82%, host:stoker15 16 m 100% hidden at -3522.6,978.4
+        began at 73%, 20 s, most at once 5, potions 21: Host Crossbow 15 after 0 s 67%, Ash Levy 15 after 0 s dead, Stoker 15 after 0 s 100%, Ash Levy 15 after 0 s dead, Fire-Pot Boy 15 after 1 s dead
+50:30  fell at -3512, 990, beside host:crossbow 15
+50:30  L16  event   died
+56:57  stump_camp taken with friends
+56:58  L16  event   stump_camp falls after 8:02
+57:00  L16          -> to Jessamy Sleight with It Screams (280 m)
+57:40  L16  event   Not at Home: He is writing "moved" on it. (good)
+58:08  L16  done    It Screams
+58:11  L16          -> to Oda of the Split Ash with If the Road's In (645 m)
+58:19  L16  foe     Crowned Stag
+58:50  L16  foe     Lamp Moth
+59:16  L16  foe     Twice-Fired
+59:18  L16  foe     Toll Captain
+59:22  L16  foe     Handprint Pike
+60:11  L16  foe     Rain Toad
+60:20  L16  person  Perrin of the Long Lime
+60:22  L16  person  Tove of the Twice-Struck
+60:23  L16  person  Yarrow of the Three Sisters
+60:25  L16  person  Marl of the Twice-Struck
+60:27  L16  person  Linnet of the Quiet Holly
+60:28  L16  person  Ysmay of the Quiet Holly
+60:29  L16  person  Mab of the Long Lime
+60:29  L16  person  Knocking Post
+60:30  L16  person  Thursday
+60:32  L16  person  Idony Pask
+60:37  L16  person  Oda of the Split Ash
+60:50  L16  done    If the Road's In
+61:00  L16  quest   A Twig, Bent Double
+        offered at level 16, meant for 15
+61:02  L16          -> a lesson (40 m)
+61:23  L16  quest   Under the Chin
+        offered at level 16, meant for 16
+61:24  L16  skill   Shield Slam 3
+61:28  L16  skill   Put Down 1
+61:33  L16  skill   Headlong Rush 2
+61:37  L16  skill   Savage Strike 4
+61:41  L16  skill   Cleave 4
+61:47  L16          -> A Twig, Bent Double: Ask Linnet about the rent (9 m)
+62:02  L16          -> A Twig, Bent Double: Ask Yarrow about the dead (22 m)
+62:18  L16          -> to Oda of the Split Ash with A Twig, Bent Double (57 m)
+62:41  L16  done    A Twig, Bent Double
+62:43  L16          -> a golden mark: Tansy of the Split Ash (24 m)
+62:44  L16  person  Garn of the Hollow Beech
+62:45  L16  person  Tansy of the Split Ash
+62:57  L16  quest   Somebody Drinks the Lamps
+        offered at level 16, meant for 16
+62:59  L16          -> a golden mark: Idony Pask (110 m)
+63:16  L16  quest   Being From Away
+        offered at level 16, meant for 18
+63:19  L16          -> a golden mark: Mab of the Long Lime (13 m)
+63:35  L16  quest   Till Your Eyes Water
+        offered at level 16, meant for 16
+63:44  L16  quest   Eleven Stools
+        offered at level 16, meant for 17
+63:47  L16          -> a golden mark: Linnet of the Quiet Holly (9 m)
+63:59  L16  quest   One of Everything
+        offered at level 16, meant for 16
+64:01  L16          -> a golden mark: Yarrow of the Three Sisters (29 m)
+64:15  L16  quest   Within Talking Distance
+        offered at level 16, meant for 16
+64:17  L16          -> Somebody Drinks the Lamps: Wings looked at for soot (236 m)
+64:40  L16  event   About a Beech
+64:49  L16  place   The Leaffall
+64:54  L16  event   About a Beech: He has crossed out the beech. (good)
+66:58  L16          -> a golden mark: Ines of the Wet Alder (157 m)
+67:11  L16  person  Ines of the Wet Alder
+67:25  L16  quest   Brown
+        offered at level 16, meant for 17
+67:35  L16  quest   I Saw Ground
+        offered at level 16, meant for 17
+67:37  L16          -> Brown: Drifts raked (116 m)
+68:03  L16  event   While I Blink
+68:17  L16  event   While I Blink: He is looking at all of them, one after the other, very quickly. (good)
+69:25  L16          -> to Ines of the Wet Alder with Brown (110 m)
+69:57  L16  done    Brown
+69:57  L16  gear    Riveted Armguards of the Whetstone (uncommon wrists 17)
+69:59  L16  gear    Riveted Armguards of the Whetstone (uncommon wrists 17)
+70:01  L16          -> to Tansy of the Split Ash with Somebody Drinks the Lamps (229 m)
+71:07  L16  done    Somebody Drinks the Lamps
+71:07  L16  gear    Bronze Band of the Whetstone (uncommon finger 16)
+71:08  L16  gear    Bronze Band of the Whetstone (uncommon finger 16)
+71:10  L16          -> a golden mark: Knocking Post (116 m)
+71:30  L16  quest   For My Lamps
+        offered at level 16, meant for 16
+71:31  L16          -> For My Lamps: Twists of moth dust (250 m)
+73:39  L16          -> to Knocking Post with For My Lamps (180 m)
+74:26  L16          -> to Cade of the Hollow Beech with Eleven Stools (442 m)
+track -3248,1452 -3216,1449 -3183,1444 -3166,1440 -3163,1440 -3165,1440 -3143,1440 -3140,1439 -3156,1440 -3171,1440 -3179,1440 -3185,1440 -3192,1441 -3199,1441 -3205,1442 -3212,1442 -3219,1443 -3226,1444 -3232,1446 -3239,1447 -3229,1443 -3197,1437 -3164,1437 -3131,1437 -3116,1409 -3112,1376 -3109,1343 -3103,1311 -3094,1279 -3085,1247 -3081,1215 -3077,1182 -3071,1150 -3066,1117 -3063,1084 -3060,1052 -3063,1019 -3077,990 -3096,963 -3114,935 -3131,907 -3137,875 -3138,842 -3136,809 -3133,776 -3130,743 -3130,710 -3136,678 -3137,645 -3141,613 -3168,594 -3192,571 -3200,566 -3200,566 -3195,570 -3170,592 -3145,613 -3138,642 -3137,675 -3135,679 -3138,657 -3138,624 -3159,601 -3184,580 -3200,566 -3200,566 -3200,566 -3200,566 -3200,566 -3200,566 -3200,566 -3177,586 -3150,605 -3118,604 -3115,603 -3115,603 -3104,603 -3102,603 -3102,603 -3102,606 -3105,620 -3105,620 -3105,620 -3127,640 -3137,671 -3129,702 -3126,735 -3111,762 -3088,785 -3065,803 -3069,808 -3099,809 -3127,814 -3140,801 -3160,781 -3142,776 -3126,763 -3131,789 -3132,822 -3133,855 -3144,886 -3142,903 -3142,903 -3146,901 -3126,909 -3095,907 -3095,907 -3090,908 -3100,910 -3105,909 -3093,918 -3089,921 -3089,921 -3074,912 -3067,906 -3067,906 -3067,906 -3067,906 -3063,900 -3063,900 -3063,900 -3063,900 -3063,900 -3063,900 -3063,900 -3066,897 -3084,870 -3084,869 -3084,869 -3055,864 -3045,861 -3045,861 -3045,861 -3045,861 -3047,861 -3060,875 -3063,906 -3077,912 -3102,893 -3113,878 -3128,857 -3128,858 -3128,858 -3109,864 -3076,867 -3063,878 -3063,911 -3082,911 -3103,893 -3111,884 -3129,857 -3131,825 -3131,792 -3131,759 -3131,726 -3132,693 -3135,662 -3129,629 -3107,606 -3102,603 -3102,603 -3102,603 -3111,602 -3111,602 -3085,582 -3073,575 -3073,575 -3073,575 -3052,553 -3026,533 -3000,518 -2975,497 -2944,491 -2915,478 -2888,459 -2862,439 -2834,424 -2828,414 -2824,402 -2827,401 -2827,401 -2827,401 -2832,381 -2840,350 -2844,319 -2838,289 -2834,300 -2843,331 -2846,364 -2839,396 -2835,427 -2842,456 -2842,459 -2842,459 -2838,471 -2830,485 -2830,485 -2829,489 -2829,489 -2829,489 -2833,502 -2843,497 -2867,474 -2896,464 -2929,462 -2960,454 -2989,438 -2962,422 -2935,404 -2914,392 -2914,383 -2909,372 -2885,350 -2859,331 -2832,313 -2799,308 -2782,329 -2780,351 -2780,353 -2776,363 -2754,388 -2731,411 -2708,430 -2716,438 -2716,438 -2719,439 -2720,439 -2720,439 -2720,439 -2706,429 -2739,428 -2770,439 -2796,458 -2808,467 -2790,439 -2766,416 -2744,392 -2772,408 -2800,425 -2830,435 -2857,451 -2890,453 -2922,459 -2891,454 -2860,443 -2827,441 -2816,426 -2829,408 -2832,403 -2832,403 -2834,417 -2860,407 -2877,404 -2900,420 -2924,442 -2928,453 -2948,475 -2959,479 -2965,499 -2965,500 -2966,500 -2966,500 -2968,499 -2965,487 -2960,471 -2935,450 -2925,443 -2901,421 -2880,403 -2885,407 -2912,426 -2935,449 -2955,464 -2971,467 -2994,475 -2998,475 -3001,475 -3011,500 -3031,526 -3051,552 -3070,572 -3070,572 -3070,572 -3070,572 -3070,572 -3073,574 -3102,590 -3129,607 -3160,600 -3185,578 -3200,566 -3200,566 -3200,566 -3200,566 -3200,566 -3183,580 -3158,602 -3127,606 -3115,603 -3115,603 -3115,603 -3124,613 -3132,645 -3137,678 -3130,710 -3129,743 -3126,761 -3150,776 -3154,779 -3134,804 -3130,817 -3132,850 -3139,882 -3143,902 -3143,904 -3145,901 -3143,903 -3129,926 -3125,922 -3126,924 -3125,924 -3123,923 -3121,923 -3120,924 -3120,925 -3120,927 -3119,928 -3119,930 -3119,930 -3119,930 -3116,936 -3098,963 -3078,989 -3124,610 -3115,603 -3115,603 -3140,607 -3169,594 -3193,572 -3200,566 -3200,566 -3200,566 -3200,566 -3200,562 -3177,543 -3156,529 -3138,507 -3114,484 -3091,460 -3066,440 -3037,424 -3024,413 -3016,387 -3004,370 -3004,370 -3004,368 -2980,367 -2952,350 -2940,350 -2938,352 -2938,348 -2915,348 -2882,343 -2866,341 -2869,368 -2877,400 -2877,401 -2855,381 -2832,358 -2825,342 -2825,346 -2825,346 -2824,343 -2824,341 -2824,340 -2824,343 -2824,343 -2823,340 -2824,340 -2824,340 -2824,340 -2846,362 -2870,385 -2892,409 -2917,430 -2940,453 -2961,470 -2982,485 -3005,509 -3028,532 -3051,555 -3070,572 -3070,572 -3070,572 -3079,577 -3106,596 -3111,601 -3132,607 -3163,600 -3187,578 -3213,558 -3244,550 -3277,545 -3309,539 -3339,548 -3370,555 -3401,563 -3419,563 -3419,563 -3439,583 -3462,606 -3494,609 -3527,613 -3546,616 -3546,616 -3546,616 -3546,616 -3546,616 -3546,614 -3546,614 -3540,616 -3537,614 -3537,614 -3537,614 -3537,614 -3548,623 -3569,648 -3571,670 -3571,670 -3567,670 -3555,692 -3554,696 -3544,688 -3525,667 -3525,667 -3546,667 -3576,681 -3605,694 -3608,696 -3610,709 -3608,716 -3608,716 -3608,716 -3608,716 -3625,731 -3637,743 -3643,747 -3653,757 -3653,757 -3650,765 -3651,757 -3649,766 -3649,766 -3647,781 -3637,793 -3633,799 -3633,799 -3619,803 -3617,804 -3585,804 -3579,802 -3579,802 -3579,802 -3578,797 -3573,779 -3573,779 -3564,806 -3555,820 -3546,817 -3521,803 -3521,787 -3525,754 -3528,722 -3527,690 -3528,657 -3530,624 -3535,615 -3535,615 -3535,615 -3544,613 -3544,613 -3563,630 -3588,651 -3615,668 -3637,674 -3645,673 -3649,675 -3661,681 -3653,686 -3653,686 -3653,686 -3652,693 -3652,693 -3652,693 -3652,693 -3652,693 -3647,688 -3645,689 -3645,689 -3624,689 -3607,675 -3584,654 -3562,630 -3550,618 -3550,618 -3550,618 -3546,613 -3546,613 -3538,614 -3538,614 -3538,614 -3541,620 -3561,647 -3582,670 -3584,671 -3594,685 -3611,710 -3608,716 -3609,717 -3615,723 -3637,743 -3637,743 -3637,743 -3642,754 -3672,765 -3672,765 -3672,765 -3675,765 -3651,744 -3625,726 -3618,726 -3639,707 -3657,685 -3657,685 -3661,683 -3661,693 -3661,693 -3661,693 -3661,693 -3661,693 -3670,694 -3670,694 -3670,694 -3648,679 -3635,667 -3609,668 -3586,645 -3561,623 -3547,613 -3544,614 -3537,614 -3537,614 -3537,614 -3547,615 -3547,615 -3547,615 -3570,636 -3595,656 -3625,668 -3652,678 -3673,681 -3697,703 -3720,727 -3741,747 -3765,757 -3786,782 -3785,791 -3787,791 -3789,789 -3789,792 -3787,793 -3785,792 -3784,789 -3784,790 -3770,783 -3745,763 -3729,749 -3703,729 -3678,707 -3656,684 -3650,678 -3632,670 -3602,661 -3578,637 -3552,619 -3550,618 -3550,618 -3550,618 -3547,646 -3543,665 -3542,698 -3539,730 -3546,756 -3546,756 -3544,784 -3541,817 -3538,849 -3532,880 -3531,913 -3531,946 -3530,972 -3530,972 -3528,977 -3517,975 -3516,974 -3516,974 -3512,990 -3512,990 -3541,633 -3541,666 -3531,696 -3530,729 -3521,739 -3524,753 -3525,773 -3525,781 -3525,814 -3525,847 -3525,880 -3521,912 -3522,945 -3523,978 -3511,995 -3512,998 -3511,999 -3510,996 -3510,996 -3512,998 -3512,993 -3495,985 -3495,985 -3495,985 -3495,985 -3495,985 -3482,978 -3471,969 -3471,969 -3471,969 -3457,973 -3455,973 -3464,988 -3474,1003 -3474,1003 -3474,1003 -3474,1003 -3459,1005 -3442,1009 -3441,1009 -3434,998 -3434,998 -3434,998 -3434,998 -3447,998 -3479,997 -3509,989 -3540,980 -3547,974 -3550,973 -3556,954 -3556,956 -3556,955 -3554,953 -3554,953 -3558,948 -3571,929 -3571,929 -3555,948 -3532,971 -3522,986 -3522,986 -3522,986 -3522,986 -3522,986 -3522,986 -3522,986 -3522,986 -3522,986 -3522,986 -3522,986 -3522,986 -3522,986 -3522,986 -3522,986 -3522,986 -3522,986 -3523,956 -3523,923 -3523,891 -3525,858 -3525,825 -3525,792 -3525,759 -3528,727 -3527,695 -3526,662 -3529,629 -3535,615 -3535,615 -3535,615 -3522,594 -3500,569 -3479,544 -3456,521 -3449,502 -3445,470 -3445,437 -3437,405 -3429,374 -3429,341 -3432,308 -3438,276 -3438,243 -3440,210 -3447,186 -3454,172 -3469,143 -3486,115 -3505,87 -3516,57 -3526,25 -3531,-7 -3527,-40 -3518,-71 -3511,-103 -3516,-135 -3529,-165 -3531,-197 -3532,-226 -3537,-244 -3537,-244 -3537,-244 -3537,-244 -3537,-244 -3528,-231 -3532,-199 -3539,-179 -3539,-179 -3539,-179 -3539,-179 -3539,-179 -3539,-179 -3539,-179 -3528,-189 -3524,-192 -3524,-192 -3531,-176 -3533,-169 -3533,-169 -3533,-180 -3530,-212 -3533,-242 -3537,-244 -3537,-244 -3532,-252 -3527,-263 -3527,-263 -3527,-257 -3522,-226 -3517,-216 -3517,-216 -3520,-217 -3522,-199 -3522,-202 -3522,-202 -3522,-202 -3522,-202 -3523,-194 -3523,-194 -3523,-194 -3532,-170 -3533,-169 -3533,-169 -3528,-154 -3506,-131 -3474,-134 -3441,-129 -3408,-127 -3375,-125 -3342,-123 -3312,-113 -3306,-108 -3303,-111 -3301,-111 -3297,-108 -3297,-106 -3297,-106 -3297,-106 -3297,-106 -3286,-123 -3285,-123 -3289,-130 -3290,-132 -3289,-148 -3286,-158 -3286,-158 -3285,-165 -3284,-165 -3259,-159 -3259,-156 -3259,-156 -3259,-156 -3259,-156 -3257,-173 -3256,-171 -3258,-161 -3275,-134 -3283,-104 -3285,-80 -3285,-80 -3285,-80 -3285,-80 -3285,-80 -3278,-93 -3257,-118 -3235,-142 -3221,-159 -3197,-156 -3169,-140 -3139,-130 -3140,-115 -3140,-96 -3115,-97 -3097,-104 -3072,-110 -3062,-114 -3062,-114 -3069,-114 -3101,-120 -3132,-128 -3143,-132 -3143,-130 -3140,-129 -3141,-98 -3141,-96 -3171,-91 -3201,-80 -3234,-78 -3266,-75 -3285,-78 -3285,-78 -3285,-78 -3305,-93 -3329,-115 -3353,-139 -3370,-155 -3377,-159 -3391,-166 -3416,-188 -3443,-206 -3467,-228 -3491,-249 -3520,-263 -3524,-265 -3524,-265 -3524,-265 -3526,-235 -3528,-210 -3528,-210 -3528,-210 -3528,-190 -3528,-157 -3509,-132 -3477,-134 -3445,-130 -3412,-128 -3379,-127 -3347,-124 -3314,-119 -3302,-113 -3302,-113 -3301,-111 -3301,-111 -3300,-109 -3298,-113 -3292,-130 -3292,-130 -3292,-130 -3292,-130 -3286,-133 -3286,-133 -3286,-162 -3283,-164 -3291,-173 -3290,-175 -3290,-175 -3320,-183 -3348,-199 -3380,-202 -3413,-206 -3446,-210 -3478,-210 -3508,-220 -3528,-210 -3528,-210 -3511,-224 -3479,-231 -3448,-231 -3415,-235 -3391,-256 -3368,-280
+
+warrior: level 16 after 75 min, 1 deaths, 113 kills, 16 quests, 36040 coins; xp discovery 4125, kill 20274, objective 6148, quest 38240
+levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 28:21  16 at 45:56
+more than 3 min without news: 7:23-13:22 after Kindly Tick One: He has ticked it for you. (good); 15:12-23:30 after Rafe Coyle; 50:30-56:58 after died; 71:30-75:00 after For My Lamps
+time: walk 51%, fight 20%, read 13%, rest 6%, work 5%, idle 5%, dead 0%; words 9% of it all, the rest of the reading is buttons and lessons (offers 5.3%, rewards 3.6%, buttons 2.6%, lessons 0.5%, scenes 0.4%, clothes 0.4%, shops 0.3%); walking with nobody and nothing near 277 s
+min  walk fight read rest work  alone  where | new
+  0    25   12    0    0   23     2  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; foe Toll Archer; foe Tollman; place The Long Hedges
+  1    29    0    0    0   29     1  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+  2    60    0    0    0    0     0  The Long Hedges, The Nine Aunts, The Windfalls | place The Nine Aunts; foe Harpy Scold; foe Tor Ram; foe Stone Harpy; place The Windfalls; foe Mast Boar; foe Fern Wolf; foe Walking Windfall
+  3    60    0    0    0    0     6  The Windfalls, Thornglade | foe Old Stagger; place Thornglade
+  4    42    0   11    0    4    29  Thornglade | person Bettany of the Bent Thorn; quest By Your Leave
+  5    28    0   30    0    0    22  Thornglade | done By Your Leave; quest The One With the Nail In; quest If the Road's In
+  6    20    0   35    0    0     6  Thornglade | person Hedge Gate Board; quest Pigs at the Roots; person Dunstan of the Wet Alder; quest It Has Fooled Two Magistrates; person Agnes of the Low Elm; quest Look at the Smoke
+  7    52    0    0    0    7     4  Thornglade, The Windfalls | event Kindly Tick One; event Kindly Tick One: He has ticked it for you. (good)
+  8    32   19    0    0    6     0  The Windfalls | 
+  9     7   37    0   14    1     0  The Windfalls | 
+ 10    11   23    0   23    1     0  The Windfalls | 
+ 11    31   11    0    8    8     1  The Windfalls | 
+ 12    52    0    0    0    6     4  The Windfalls, Thornglade | 
+ 13    24    0   30    0    0     5  Thornglade | done It Has Fooled Two Magistrates; person Iven of the Nettle Oak; person Hew of the Nettle Oak; quest One Hand Wide
+ 14    44    8    0    4    4    11  Thornglade, The Ringed Acre | event Much Better, Thank You; foe Ringer; place The Ringed Acre; foe Bark Stripper; foe Deathwatch Beetle; event Much Better, Thank You: He is holding his thumb up to the light. (good)
+ 15    48    6    0    6    0     0  The Ringed Acre | foe Rafe Coyle
+ 16    28   19    0   11    1     0  The Ringed Acre | 
+ 17    48   11    0    0    1     0  The Ringed Acre | 
+ 18    23   22    0   14    1     0  The Ringed Acre | 
+ 19    60    0    0    0    0     0  The Ringed Acre | 
+ 20    41   11    0    0    5     0  The Ringed Acre | 
+ 21    32    9    0   12    7     0  The Ringed Acre | 
+ 22    41   11    0    0    6     0  The Ringed Acre | 
+ 23    34    0   23    0    1    17  The Ringed Acre, Thornglade | done One Hand Wide; gear Ringed Armguards of the Whetstone (uncommon wrists 15); gear Ringed Armguards of the Whetstone (uncommon wrists 15); quest But You'd Have More Bark
+ 24    23    0   35    0    0    14  Thornglade | done The One With the Nail In; gear Ringed Chausses of the West Wind (uncommon legs 14); gear Ringed Chausses of the West Wind (uncommon legs 14); quest Like a Man Going to Bed; quest Road, Clearing Of
+ 25    48    0    1    0    8     9  Thornglade, The Windfalls | quest Rings; event Kindly Tick One: He has ticked it for you. (good)
+ 26     8   47    0    0    3     0  The Windfalls | 
+ 27    19   14   10   11    1     1  The Windfalls, Thornglade | gear Restless Warbelt (rare waist 17)
+ 28    37    0   21    0    0    29  Thornglade, The Ringed Acre | level level 15; done Like a Man Going to Bed; quest Which Side Is In
+ 29    31   20    0    0    9     0  The Ringed Acre | 
+ 30    33   17    0    0    7     0  The Ringed Acre | 
+ 31    20   26    3    9    1     1  The Ringed Acre | gear Bronze Band of Hail (uncommon finger 18); gear Knifegrinder's Sledge (rare twohand 18)
+ 32    42    0   16    0    0    10  The Ringed Acre, Thornglade | event Much Better, Thank You: He is holding his thumb up to the light. (good); done But You'd Have More Bark; gear Bridgeholder's Handguards (rare hands 17); gear Bridgeholder's Handguards (rare hands 17)
+ 33    51    7    0    0    0    12  Thornglade | foe Moss Bear
+ 34    24    0   32    0    1     1  Five Nights | foe Small Change; person Jessamy Sleight; place Five Nights; person A Plank; person Nolly Sleight; done Look at the Smoke; quest The Stool With One Leg; quest Not Ours, the Ones Moving
+ 35    22   15   21    0    1     0  Five Nights, The Burning Ground | quest Eighty to the Minute; quest It Screams; place The Burning Ground
+ 36    24   23    0   13    0     0  The Burning Ground | 
+ 37    12   36    0    7    2     0  The Burning Ground | foe Sapper; foe Fire-Pot Boy; foe Ash Levy
+ 38    17   30    0   11    1     2  The Burning Ground | event Not at Home
+ 39    35    0   19    0    0     0  The Burning Ground, Five Nights | event Not at Home: He is writing "moved" on it. (good); done Eighty to the Minute
+ 40    25   23    0    0    3     0  Five Nights, The Burning Ground | event The Stool With One Leg: They are coming; event The Stool With One Leg: Wave 1 of 3; event The Stool With One Leg: It has gone quiet. Sit down for a moment; event The Stool With One Leg: Wave 2 of 3
+ 41    22   15    7   11    1     0  The Burning Ground, Five Nights | event The Stool With One Leg: Wave 3 of 3
+ 42    21    7   26    0    0     0  Five Nights, The Burning Ground | done The Stool With One Leg; quest Stool Free; quest With a Hat Glued On
+ 43    21   23    0    0   16     0  The Burning Ground | 
+ 44    18   18    0   12    7     0  The Burning Ground | event Stool Free: They are coming; event Stool Free: Wave 1 of 2; event Stool Free: It has gone quiet. Sit down for a moment; event Stool Free: Wave 2 of 2
+ 45    29    7   20    0    1     0  The Burning Ground, Five Nights | gear Copper Brazier Stone of the Kiln (uncommon trinket 15); level level 16; done With a Hat Glued On
+ 46    44    2   11    0    0     0  Five Nights, The Burning Ground | quest The Dresser of Stumps
+ 47    19   37    2    0    1     0  The Burning Ground | foe Tobit Crane; gear Furnaceman's Sabatons (rare feet 18)
+ 48    40    4   14    0    0     0  The Burning Ground, Five Nights | done The Dresser of Stumps; gear Weatherbeaten Coif (rare head 17); gear Weatherbeaten Coif (rare head 17)
+ 49    51    9    0    0    0     0  The Burning Ground | foe Ash Hound; foe Stoker; foe Camp Sergeant; person Garrick Osier; foe Host Crossbow; person Wendel Eastman; person Rikard Dray
+ 50    23   29    0    0    1     0  Five Nights, The Burning Ground | event died
+ 51    38   22    0    0    0     0  The Burning Ground | 
+ 52     7   39    0   11    3     0   | 
+ 53    13   33    0   12    2     1   | 
+ 54    21   27    0   12    1    11   | 
+ 55    15   10    0   12    1     6  The Burning Ground | 
+ 56     0    0    0    0    0     0   | event stump_camp falls after 8:02
+ 57    57    0    3    0    0     0  The Burning Ground, Five Nights | event Not at Home: He is writing "moved" on it. (good)
+ 58    49    0    9    0    0     2  Five Nights | done It Screams; foe Crowned Stag; foe Lamp Moth
+ 59    60    0    0    0    0     0   | foe Twice-Fired; foe Toll Captain; foe Handprint Pike
+ 60    40    0   20    0    0     2  Rootholm | foe Rain Toad; person Perrin of the Long Lime; person Tove of the Twice-Struck; person Yarrow of the Three Sisters; person Marl of the Twice-Struck; person Linnet of the Quiet Holly; person Ysmay of the Quiet Holly; person Mab of the Long Lime; person Knocking Post; person Thursday; person Idony Pask; person Oda of the Split Ash; done If the Road's In
+ 61    15    0   42    0    0     0  Rootholm | quest A Twig, Bent Double; quest Under the Chin; skill Shield Slam 3; skill Put Down 1; skill Headlong Rush 2; skill Savage Strike 4; skill Cleave 4
+ 62    21    0   32    0    0     0  Rootholm | done A Twig, Bent Double; person Garn of the Hollow Beech; person Tansy of the Split Ash; quest Somebody Drinks the Lamps
+ 63    14    0   42    0    0     0  Rootholm | quest Being From Away; quest Till Your Eyes Water; quest Eleven Stools; quest One of Everything
+ 64    42    5   11    0    0     7  Rootholm, The Leaffall | quest Within Talking Distance; event About a Beech; place The Leaffall; event About a Beech: He has crossed out the beech. (good)
+ 65     7   39    0   12    2     0  The Leaffall | 
+ 66     8   34    0   14    1     0  The Leaffall | 
+ 67    33    0   22    0    3     3  The Leaffall | person Ines of the Wet Alder; quest Brown; quest I Saw Ground
+ 68    38    8    0    0   12     0  The Leaffall | event While I Blink; event While I Blink: He is looking at all of them, one after the other, very quickly. (good)
+ 69    29   10   12    0    6     0  The Leaffall | done Brown; gear Riveted Armguards of the Whetstone (uncommon wrists 17); gear Riveted Armguards of the Whetstone (uncommon wrists 17)
+ 70    46    9    4    0    0    19  The Leaffall, Rootholm | 
+ 71    36    0   20    0    0     5  Rootholm | done Somebody Drinks the Lamps; gear Bronze Band of the Whetstone (uncommon finger 16); gear Bronze Band of the Whetstone (uncommon finger 16); quest For My Lamps
+ 72    19   36    0    4    1     0  The Leaffall | 
+ 73    25   25    0    6    1     4  The Leaffall | 
+ 74    53    0    6    0    0    27  Rootholm | 
