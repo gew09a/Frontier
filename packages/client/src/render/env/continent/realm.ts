@@ -2,6 +2,7 @@ import { BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figu
 import { halfAt, madeOf, toRim, type Town } from '@frontier/shared/town';
 import { structureFeed, type Built } from './feed.ts';
 import { hungUp } from './flags.ts';
+import { lanternsIn } from './lanterns.ts';
 import { FIGURE_MOST, landUniforms } from './ground.ts';
 import { styleOf, type StyleId } from '../kit/city/culture.ts';
 import { footingOf, styledId } from '../kit/city/index.ts';
@@ -120,7 +121,8 @@ export function showRealm(): () => void {
     const own = cells.get(cellKey(cx, cz)) ?? [], town = townPieces(cx, cz); if (own.length + town.length === 0) return none;
     for (const s of town) { const r = TROD[s.kind]; if (!r || builtOver(s.x, s.z)) continue; structureFeed.trodden++; for (const u of s.kind === 'garden' ? [-1.4, 1.4] : [0]) yards.push({ x: s.x + Math.cos(s.yaw) * u, z: s.z - Math.sin(s.yaw) * u, r, grade: s.kind === 'statue' ? 1 : 0.34 }); }
     for (let i = towns.length - 1; i >= 0; i--) { const h = towns[i]!; if (Math.hypot(h.square.x - (cx + 0.5) * CELL_M, h.square.z - (cz + 0.5) * CELL_M) > (h.far ?? h.r) + CELL_M) continue; yards.push(...pavedYards(h)); structureFeed.trodden++; towns.splice(i, 1);
-      for (const b of hungUp(h, styleOf(regionAt(h.square.x, h.square.z) ?? 'hollowdown'))) { const k = cellKey(cellOf(b.x), cellOf(b.z)), l = hung.get(k); if (l) l.push(b); else hung.set(k, [b]); } }
+      const t = townOf(h);
+      for (const b of [...hungUp(h, styleOf(regionAt(h.square.x, h.square.z) ?? 'hollowdown')), ...(t ? lanternsIn(t) : [])]) { const k = cellKey(cellOf(b.x), cellOf(b.z)), l = hung.get(k); if (l) l.push(b); else hung.set(k, [b]); } }
     const here = own[0]?.region ?? regionAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) ?? 'hollowdown';
     return [...hung.get(cellKey(cx, cz)) ?? [], ...[...own, ...town.map((s) => ({ s, region: here }))].flatMap(({ s, region }): Built[] => { const mark = marks.has(s) || (s.kind === 'statue' && town.includes(s)) ? MARKS[region] : undefined; if (mark) return [{ ...s, look: mark, lift: liftAt(s.x, s.z) }];
       const bit = bitOf(s.kind, s.seed), up = liftAt(s.x, s.z), style = styleOf(region);

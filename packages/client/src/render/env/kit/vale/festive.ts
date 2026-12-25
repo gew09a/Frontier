@@ -75,6 +75,13 @@ export function ivy(v: number, d: Detail): Prop {
   for (let i = 0; i < 16; i++) { const t = r() ** 0.8, y = t * 4.6, w = 1.25 - t * 0.6 + 0.5 * Math.sin(t * 5 + v * 2); out.push(xf(rock(r, 0.42 + r() * 0.16, { detail: 0, cuts: 0, rough: 0.3, squash: [1.1, 1, 0.34] }), { p: [(r() - 0.5) * 2 * w + Math.sin(t * 4 + v) * 0.45, y, 0.03 + r() * 0.05], r: [0, 0, r() * 3] })); }
   return [part(join(...out), { c: (f) => (f.ny > 0.25 ? '#6d8246' : f.g % 6 === 2 ? '#8a7a3c' : '#4d6338'), v: 0.12, surf: 'leaf' })];
 }
+/** For whoever comes home late: a horn lantern on a crooked stick, or on an iron hook, leaning against whatever stands beside the way. It burns on the side of the way, +z. */
+export function crookLight(v: number, d: Detail): Prop {
+  const y = 1.98, z = 0.36, hook: V3[] = v ? [[0, -0.3, 0], [0, 2.2, 0.01], [0, 2.36, 0.12], [0, 2.34, 0.3], [0, 2.26, z]] : [[0.03, -0.3, 0.02], [-0.03, 0.9, 0], [0.02, 1.9, 0.01], [0, 2.3, 0.08], [0.01, 2.46, 0.22], [0, 2.36, 0.36], [0, 2.27, z]];
+  const out: Prop = [part(tube(hook, hook.map((_, i) => (v ? 0.022 : 0.04 - i * 0.0035)), d ? 3 : 5), v ? iron : timber), part(xf(loft([{ y: -0.14, r: 0.075 }, { y: 0.1, r: 0.1 }], { n: d ? 4 : 6 }), { p: [0, y, z] }), { c: '#ffc070', glow: 1, v: 0, surf: 'none' })];
+  if (!d) out.push(part(join(xf(loft([{ y: 0.1, r: 0.14 }, { y: 0.23, r: 0.02 }], { n: 6 }), { p: [0, y, z] }), xf(loft([{ y: -0.17, r: 0.1 }, { y: -0.14, r: 0.1 }], { n: 6 }), { p: [0, y, z] }), tube([[0, y + 0.22, z], [0, 2.28, z]], [0.012, 0.012], 3)), iron));
+  return out;
+}
 /** A tub with something in it that has been watered. */
 export function planter(v: number, d: Detail): Prop {
   const r = mulberry32(v + 17), out: Prop = [part(loft([{ y: 0, r: 0.3 }, { y: 0.42, r: 0.38 }, { y: 0.42, r: 0.33 }, { y: 0.36, r: 0.32 }], { n: 10 }), plank)];
