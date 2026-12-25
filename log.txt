@@ -1,112 +1,87 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 5 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-crowd square 60: own 17.6 ms a picture (sim 0.8, actors 3.4, env 2.0, modules 0.8, render 10.6), median 33.3 worst 116.7 longest 116.7 ms (outside), 350 calls, 2265k triangles, 12.0 MB/s garbage, 24 kB/s; 61 players, 125 near, 205 bodies, 110 on screen, 48 names, 0 fighting
-  ✘  1 tests/e2e/crowd.spec.ts:44:57 › 60 players, square: a picture stays cheap (2.1m)
-(node:4429) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-crowd fight 60: own 8.0 ms a picture (sim 0.7, actors 1.6, env 0.4, modules 1.2, render 4.2), median 16.7 worst 137.48 longest 150 ms (outside), 134 calls, 784k triangles, 7.3 MB/s garbage, 36 kB/s; 61 players, 82 near, 174 bodies, 63 on screen, 13 names, 42 fighting
-  ✓  2 tests/e2e/crowd.spec.ts:44:57 › 60 players, fight: a picture stays cheap (1.4m)
--4 m in 83 pictures; came into sight on the way: wolf 147 m, drawn from 0 m, 0 pixels high, 0.0 at once; guard 142 m, drawn from 0 m, 0 pixels high, 0.0 at once; levyman 143 m, drawn from 0 m, 0 pixels high, 0.0 at once; road_wolf 142 m, drawn from 0 m, 0 pixels high, 0.0 at once; folk_peddler 139 m, drawn from 0 m, 0 pixels high, 0.0 at once; guard 144 m, drawn from 0 m, 0 pixels high, 0.0 at once; guard 143 m, drawn from 0 m, 0 pixels high, 0.0 at once; folk_smith 144 m, drawn from 0 m, 0 pixels high, 0.0 at once; folk_carter 145 m, drawn from 0 m, 0 pixels high, 0.0 at once; road_wolf 142 m, drawn from 0 m, 0 pixels high, 0.0 at once; road_wolf 141 m, drawn from 0 m, 0 pixels high, 0.0 at once; levyman 145 m, drawn from 0 m, 0 pixels high, 0.0 at once; levy_bow 140 m, drawn from 0 m, 0 pixels high, 0.0 at once; levy_bow 144 m, drawn from 0 m, 0 pixels high, 0.0 at once; poacher 140 m, drawn from 0 m, 0 pixels high, 0.0 at once; folk_corporal 144 m, drawn from 0 m, 0 pixels high, 0.0 at once; guard 140 m, drawn from 0 m, 0 pixels high, 0.0 at once; guard 142 m, drawn from 0 m, 0 pixels high, 0.0 at once; wolf 147 m, drawn from 0 m, 0 pixels high, 0.0 at once; burrowkin 148 m, drawn from 0 m, 0 pixels high, 0.0 at once; levyman 147 m, drawn from 0 m, 0 pixels high, 0.0 at once; levy_bow 146 m, drawn from 0 m, 0 pixels high, 0.0 at once; levyman 146 m, drawn from 0 m, 0 pixels high, 0.0 at once; poacher 148 m, drawn from 0 m, 0 pixels high, 0.0 at once; boar 143 m, drawn from 0 m, 0 pixels high, 0.0 at once; guard 147 m, drawn from 0 m, 0 pixels high, 0.0 at once; guard 146 m, drawn from 0 m, 0 pixels high, 0.0 at once; levyman 147 m, drawn from 0 m, 0 pixels high, 0.0 at once; road_wolf 145 m, drawn from 0 m, 0 pixels high, 0.0 at once; levyman 149 m, drawn from 0 m, 0 pixels high, 0.0 at once; levy_bow 147 m, drawn from 0 m, 0 pixels high, 0.0 at once; skeleton 142 m, drawn from 0 m, 0 pixels high, 0.0 at once
-  ✘  3 tests/e2e/crowd.spec.ts:77:1 › whoever stands in the meadow was there before one could see him (21.7s)
-(node:5376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-arrived in Larkwell: 30 pictures, longest 649.9 ms (outside 7), worst hundredth 649.9 ms; longest of each: sim 4.4, actors 15.8, env 5.3, modules 9.7, render 17.4
-arrived in Wethercross: 44 pictures, longest 749.9 ms (render 745.4), worst hundredth 749.9 ms; longest of each: sim 2.5, actors 4.5, env 102.2, modules 3.9, render 745.4
-  ✘  4 tests/e2e/crowd.spec.ts:120:1 › nobody waits in front of the first picture of a country (1.7m)
-(node:6242) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-crowd: 25 players, 31 enemies, 40 fighting, 309 hits in 8 s; js 6.0 ms (sim 1.6, actors 1.9, env 0.2, ui+fx 2.3), render 3.3 ms, 152 draws, 695k tris, 33 kB/s
-crowd: 1.0 fps with every frame drawn, on ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
-  ✓  5 tests/e2e/m4-crowd.spec.ts:18:1 › 25 players storm a citadel and the frame stays cheap (1.1m)
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
+ ✓ packages/server/test/sieges.test.ts (14 tests) 472ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1240ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 701ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 10572ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 4494ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1167ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 394ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 4272ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 101ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8994ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5067ms
+     ✓ predicts Disengage to the centimetre 1870ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/shared/test/dungeons.test.ts (12 tests) 1598ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1077ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 81ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
 
-  1) tests/e2e/crowd.spec.ts:44:57 › 60 players, square: a picture stays cheap ─────────────────────
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
 
-    Error: expect(received).toBeLessThan(expected)
+ ✓ packages/server/test/refuge.test.ts (5 tests) 1674ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 849ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 688ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 15152ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 983ms
+     ✓ holds its rules whatever the land is like (stage 4) 1915ms
+     ✓ holds its rules whatever the land is like (stage 5) 3881ms
+     ✓ holds its rules whatever the land is like (stage 6) 6216ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2010ms
+ ✓ packages/server/test/login.test.ts (6 tests) 10ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 854ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 466ms
+ ✓ packages/client/test/host.test.ts (4 tests) 625ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 602ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 36ms
+ ✓ packages/client/test/crests.test.ts (1 test) 481ms
+   ✓ roofs (1)
+     ✓ every country has something on every one of its houses, where the ridge is 479ms
+ ✓ packages/client/test/party.test.ts (4 tests) 16ms
+ ✓ packages/server/test/env.test.ts (3 tests) 7ms
 
-    Expected: < 9
-    Received:   17.57
+ Test Files  17 passed (17)
+      Tests  123 passed (123)
+   Start at  19:46:12
+   Duration  58.53s (tests 73%, import 17%, transform 10%)
 
-      71 |     await snap(page, `crowd-${place}-${count}`);
-      72 |     expect(s.players).toBeGreaterThan(Math.min(count, 40));
-    > 73 |     if (count === 60) { expect(own).toBeLessThan(LIMIT.own); expect(s.calls).toBeLessThan(LIMIT.calls); expect(s.tris).toBeLessThan(LIMIT.triangles); }
-         |                                     ^
-      74 |   } finally { await crowd.stop(); }
-      75 | });
-      76 |
-        at /home/runner/work/Frontier/Frontier/tests/e2e/crowd.spec.ts:73:37
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/crowd-60-players-square-a-picture-stays-cheap/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/crowd-60-players-square-a-picture-stays-cheap/error-context.md
-
-  2) tests/e2e/crowd.spec.ts:77:1 › whoever stands in the meadow was there before one could see him 
-
-    Error: expect(received).toBeGreaterThan(expected)
-
-    Expected: > 60
-    Received:   -3.9230505607669706
-
-      108 |   });
-      109 |   console.log(`${gone.toFixed(0)} m in ${frames} pictures; came into sight on the way: ${seen.map((s) => `${s.def} ${s.known.toFixed(0)} m, drawn from ${s.drawn.toFixed(0)} m, ${s.pixels.toFixed(0)} pixels high, ${s.jump.toFixed(1)} at once`).join('; ')}`);
-    > 110 |   expect(gone).toBeGreaterThan(60);
-          |                ^
-      111 |   expect(seen.length).toBeGreaterThan(3);
-      112 |   const drawn = seen.filter((s) => s.drawn > 0);
-      113 |   for (const s of drawn) {
-        at /home/runner/work/Frontier/Frontier/tests/e2e/crowd.spec.ts:110:16
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/crowd-whoever-stands-in-th-79065-re-before-one-could-see-him/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/crowd-whoever-stands-in-th-79065-re-before-one-could-see-him/error-context.md
-
-  3) tests/e2e/crowd.spec.ts:120:1 › nobody waits in front of the first picture of a country ───────
-
-    Error: expect(received).toBeLessThan(expected)
-
-    Expected: < 200
-    Received:   745.4
-
-      137 |   const abroad = await look('Wethercross');
-      138 |   // A fifth of a second on a painter without a card; on the owner's first evening it was 1.2 and 1.7 s on a real one.
-    > 139 |   expect(home.render).toBeLessThan(200); expect(abroad.render).toBeLessThan(200);
-          |                                                                ^
-      140 | });
-      141 |
-        at /home/runner/work/Frontier/Frontier/tests/e2e/crowd.spec.ts:139:64
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/crowd-nobody-waits-in-fron-c4b04--first-picture-of-a-country/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/crowd-nobody-waits-in-fron-c4b04--first-picture-of-a-country/error-context.md
-
-  3 failed
-    tests/e2e/crowd.spec.ts:44:57 › 60 players, square: a picture stays cheap ──────────────────────
-    tests/e2e/crowd.spec.ts:77:1 › whoever stands in the meadow was there before one could see him ─
-    tests/e2e/crowd.spec.ts:120:1 › nobody waits in front of the first picture of a country ────────
-  2 passed (7.3m)
