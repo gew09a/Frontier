@@ -1,10 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 141ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 5275ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 661ms
+     ✓ mage against one of its own level: wins, and notices 335ms
+     ✓ the first enemy forgives everything, an elite does not 1284ms
 
  Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  19:26:09
-   Duration  3.95s (transform 78%, import 19%, tests 4%)
+      Tests  20 passed (20)
+   Start at  19:26:07
+   Duration  9.26s (tests 58%, transform 35%, import 7%)
 
