@@ -1,10 +1,3 @@
-/home/runner/work/Frontier/Frontier/tests/bots/client.ts:351
-    const limit = setTimeout(() => done(new Error(`timed out waiting for ${what}`)), timeoutMs);
-                                        ^
-
-Error: timed out waiting for continent
-    at Timeout.<anonymous> (/home/runner/work/Frontier/Frontier/tests/bots/client.ts:351:41)
-    at listOnTimeout (node:internal/timers:585:17)
-    at process.processTimers (node:internal/timers:521:7)
-
-Node.js v22.23.5
+warrior: level 42 after 30 min, 1 deaths, 32 kills, 1 quests, 48520 coins; xp discovery 16055, kill 17933, quest 9530
+warrior: level 42 after 30 min, 1 deaths, 37 kills, 2 quests, 50257 coins; xp discovery 18135, kill 14229, quest 17560
+warrior: level 42 after 30 min, 1 deaths, 32 kills, 2 quests, 53317 coins; xp discovery 20185, kill 17329, quest 18770
