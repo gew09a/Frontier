@@ -55,7 +55,13 @@ export const LIGHT_IDS = Object.keys(LIGHTS) as LightId[];
 
 /** The set that holds, and whether it is drawn at all just now: a machine that cannot bear it, or somebody who has switched it off, sees the light as it was. */
 export const light = { id: null as LightId | null, set: LIGHTS.sober, on: false };
-export const asked = (): LightId | 'off' | null => { const v = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('light'); return v !== null && (v === 'off' || v in LIGHTS) ? (v as LightId | 'off') : null; };
+const KEY = 'frontier.light', read = (v: string | null): LightId | 'off' | null => (v !== null && (v === 'off' || v in LIGHTS) ? (v as LightId | 'off') : null);
+/** What the address asks for, or else what was chosen last (`/light grim`). */
+export function asked(): LightId | 'off' | null {
+  if (typeof location === 'undefined') return null;
+  try { return read(new URLSearchParams(location.search).get('light')) ?? read(localStorage.getItem(KEY)); } catch { return null; }
+}
+export function keepLight(id: LightId | null): void { try { localStorage.setItem(KEY, id ?? 'off'); } catch { /* then for this visit */ } }
 
 export const richUniforms = {
   /** On or not; how far light rolls round an edge; how full a leaf is with the sun behind it; damp and what has settled share a scale. */
