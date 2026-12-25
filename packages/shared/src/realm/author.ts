@@ -7,7 +7,7 @@ import type { VendorDef, VendorId } from '../data/vendors.ts';
 import type { PersonDef, PersonId } from '../vale/people.ts';
 import type { ThingDef, ThingId } from '../vale/things.ts';
 import type { FindId } from '../finds/types.ts';
-import { enemyFrom, levelCost } from './archetypes.ts';
+import { CROWD, enemyFrom, fightsOf, levelCost } from './archetypes.ts';
 import type { At, CampDraft, Compass, GoalDraft, HubDraft, NamedDraft, PackDraft, PatrolDraft, PayDraft, PersonDraft, RegionDraft, TaleDraft, ThingDraft, Want } from './draft.ts';
 import { realmId, realmTaleId, type RealmId } from './ids.ts';
 import type { GearPay } from './rewards.ts';
@@ -60,6 +60,15 @@ export function region(draft: RegionDraft): RegionContent {
   const goods = (o: Readonly<Record<string, number>> | undefined) => o && Object.fromEntries(Object.entries(o).map(([g, n]) => [good(g), n]));
   const pack = (p: PackDraft): Pack => ({ ...p, who: p.who.map(foe), share: p.share ?? 1 });
 
+  // A camp of three and more is for two (archetypes.ts). Whoever is sent for something that lies only there, or for somebody who lives only there, is told so.
+  const crowd = (list: readonly string[] | undefined): boolean => fightsOf(list ?? [], (e) => draft.enemies[e]?.kind === 'swarm').length >= CROWD;
+  const camps = draft.camps ?? [], inCrowd = (g: GoalDraft): boolean => {
+    if (g.t === 'use' || g.t === 'defend') { const at = camps.filter((c) => c.things?.[g.thing]); return !draft.things[g.thing]?.n && at.length > 0 && at.every((c) => crowd(c.who)); }
+    if (g.t !== 'kill' && g.t !== 'collect' && g.t !== 'useOn') return false;
+    const wanted = g.t === 'collect' ? g.from : g.enemies, has = (list: readonly string[] | undefined): boolean => !!list?.some((e) => wanted.includes(e)), at = camps.filter((c) => c.area === g.area && has(c.who));
+    return at.length > 0 && at.every((c) => crowd(c.who)) && !draft.areas[g.area]?.packs?.some((p) => has(p.who)) && !(draft.named ?? []).some((n) => wanted.includes(n.enemy) || has(n.guards));
+  };
+
   const goal = (g: GoalDraft, stage: number): TaleGoal => {
     const s = stage > 0 ? { stage } : {};
     switch (g.t) {
@@ -84,11 +93,11 @@ export function region(draft: RegionDraft): RegionContent {
   };
   const tale = (name: string, t: Omit<TaleDraft, 'giver'> & { giver: string }, repeat?: number): TaleDef => {
     // A hold of the Host has ten men and a captain in it, whatever else a quest may say: that is for two or three, it says so, and nobody hears of it before he is as old as they are.
-    const goalList = stages(t.goals), pay = goods(t.pay?.goods), hold = goalList.some((g) => g.t === 'hold');
+    const goalList = stages(t.goals), pay = goods(t.pay?.goods), hold = goalList.some((g) => g.t === 'hold'), hard = t.hard || hold || t.goals.flat().some(inCrowd);
     return {
       id: realmTaleId(id, name), kind: 'tale', name: t.name, region: id, giver: who(t.giver), ender: who(t.ender ?? t.giver), level: t.level, minLevel: Math.max(t.minLevel ?? Math.max(1, t.level - 2), hold ? t.level : 0), after: (t.after ?? []).map((a) => realmTaleId(id, a)),
       text: t.text, wait: t.wait, done: t.done, ...(t.calls ? { calls: t.calls } : {}), ...(t.cheers ? { cheers: t.cheers } : {}), goals: goalList, rewards: { xp: taleXp(t.level, t.weight), coins: taleCoins(t.level, t.weight), ...gearOf(t.pay, t.level, !!t.hard), ...(pay ? { goods: pay } : {}) },
-      ...(t.hard || hold ? { hard: true } : {}), ...(t.group ? { group: t.group } : {}), ...(t.classId ? { classId: t.classId } : {}), ...(repeat ? { repeat } : {}),
+      ...(hard ? { hard: true } : {}), ...(t.group ? { group: t.group } : {}), ...(t.classId ? { classId: t.classId } : {}), ...(repeat ? { repeat } : {}),
     };
   };
 
@@ -105,7 +114,8 @@ export function region(draft: RegionDraft): RegionContent {
     }))),
     things: table(map(draft.things, (d, n) => ({ id: realmId(id, n) as ThingId, name: d.name, verb: d.verb, doing: d.doing, ms: d.ms ?? 1600, backMs: (d.back ?? 25) * 1000, look: d.look, draft: d }))),
     enemies: table(map(draft.enemies, (d, n) => enemyFrom(id, n, { ...d, abilities: d.abilities.map(ability), carries: own(draft.spoils)(d.carries) }))),
-    abilities: table(map(draft.abilities, (a, n): EnemyAbilityDef => ({ ...a, id: realmId(id, n), desc: '' }))),
+    // Whoever can call for help does so against two and more. Somebody alone has them, and that is enough.
+    abilities: table(map(draft.abilities, (a, n): EnemyAbilityDef => ({ ...a, ai: a.effects.some((e) => e.t === 'summon') ? { minFoes: 2, ...a.ai } : a.ai, id: realmId(id, n), desc: '' }))),
     goods: table(map(draft.goods, (g, n): GoodDef => ({ price: 0, minLevel: 1, ...g, id: realmId(id, n) }))),
     spoils: Object.fromEntries(map(draft.spoils, (s, n): [string, Spoils] => [realmId(id, n), { coins: COINS[s.coins], goods: s.goods.map(([g, chance]) => [good(g), chance] as const) }])),
     vendors: table(map(draft.vendors, (v, n): VendorDef => ({ id: vendor(n), title: v.title, goods: v.goods.map(good), gear: [], racks: (v.racks ?? []).flatMap((r) => r.slots.map((slot): GearPay => ({ slot, ilvl: r.ilvl, rarity: r.rarity }))) }))),

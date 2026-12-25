@@ -37,3 +37,4 @@ export { QUIET_M, TOWN_QUIET_M, fromTowns, standOff, standOffTown, toLines, toRo
 export { ARRIVE_M, MANNERS, arrivalsIn, bareAlong, type Arrival } from './arrivals.ts';
 export { damp, stranded } from './sense.ts';
 export { isQuiet } from './back.ts';
+export { oneByOne } from './alone.ts';
