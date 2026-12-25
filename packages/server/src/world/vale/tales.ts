@@ -112,7 +112,7 @@ const SOON_LEVELS = 2;
 /** What this person has for this player, most urgent first. */
 export function talesAt(p: PlayerEntity, who: PersonId): TaleOffer[] {
   const ready: TaleOffer[] = [], open: TaleOffer[] = [], active: TaleOffer[] = [], past: TaleOffer[] = [], later: TaleOffer[] = [];
-  const full = p.tales.active.length >= MAX_ACTIVE_TALES;
+  const full = p.tales.active.length >= MAX_ACTIVE_TALES, done = (a: string): boolean => p.tales.done.includes(a), has = (a: string): boolean => done(a) || !!findTale(p, a);
   for (const t of talesOf(who)) {
     const { id } = t, mine = findTale(p, id);
     if (mine) {
@@ -120,10 +120,10 @@ export function talesAt(p: PlayerEntity, who: PersonId): TaleOffer[] {
       else if (t.giver === who || enderOf(t, p.classId) === who) active.push({ id, status: 'active' });
       continue;
     }
-    if (t.giver !== who || (t.classId && t.classId !== p.classId) || p.tales.done.includes(id) || !isNext(t, (a) => p.tales.done.includes(a), p.level) || closedDungeon(t)) continue;
+    if (t.giver !== who || (t.classId && t.classId !== p.classId) || done(id) || !isNext(t, done, p.level, has) || closedDungeon(t)) continue;
     const rest = t.repeat ? restsFor(p, id) : 0;
     if (rest > 0) later.push({ id, status: 'resting', waitSec: rest });
-    else if (isPast(t, p.level) || isBehind(t, (a) => p.tales.done.includes(a) || !!findTale(p, a), p.level)) past.push({ id, status: full ? 'full' : 'past' });
+    else if (isPast(t, p.level, has) || isBehind(t, has, p.level)) past.push({ id, status: full ? 'full' : 'past' });
     else if (p.level >= t.minLevel) open.push({ id, status: full ? 'full' : 'available' });
     else if (p.level >= t.minLevel - SOON_LEVELS) later.push({ id, status: 'level' });
   }

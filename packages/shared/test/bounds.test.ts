@@ -54,7 +54,7 @@ describe('once round the bounds', () => {
     return out;
   };
   it('whoever follows it is never offered anything that is past him, and is never sent away for want of a level', () => {
-    for (const c of CLASS_IDS) for (const { t, at } of follow(c)) { expect(isPast(t, at), `${t.name}, ${t.level}, for a ${c} of level ${at}`).toBe(false); expect(at, `${t.name} wants level ${t.minLevel}`).toBeGreaterThanOrEqual(t.minLevel); }
+    for (const c of CLASS_IDS) for (const { t, at } of follow(c)) { expect(isPast(t, at, () => false), `${t.name}, ${t.level}, for a ${c} of level ${at}`).toBe(false); expect(at, `${t.name} wants level ${t.minLevel}`).toBeGreaterThanOrEqual(t.minLevel); }
   });
   it('whoever has outgrown a place is let go on to the next', () => {
     const quarry = TALES['tale:quarry']!, none = (): boolean => false;

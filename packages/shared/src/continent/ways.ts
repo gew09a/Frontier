@@ -21,6 +21,23 @@ const moved = new Map<string, WayPoint>();
 export function placeWaystone(site: string, at: WayPoint): void { moved.set(site, at); }
 export const waystoneAt = (s: Site): WayPoint => moved.get(s.id) ?? { x: s.x, z: s.z, yaw: s.yaw };
 
+/** Metres it has to spare him: half a minute, and the asking takes some of that. */
+const SPARES = 200;
+/**
+ * From here to there by the stones he knows: to the nearest one on foot, and on from the one nearest to where he is going.
+ * Null: walk. With every step towards the stone it stays at least as good, so nobody is sent back half way.
+ */
+export function byStone(at: { x: number; z: number }, to: { x: number; z: number }, knows: (id: string) => boolean): { from: Site; to: Site } | null {
+  const all = Math.hypot(to.x - at.x, to.z - at.z); if (all <= SPARES) return null;
+  let from: Site | null = null, on: Site | null = null, near = Infinity, there = Infinity;
+  for (const s of waystoneSites()) {
+    if (!knows(s.id)) continue;
+    const w = waystoneAt(s), a = Math.hypot(w.x - at.x, w.z - at.z), b = Math.hypot(w.x - to.x, w.z - to.z);
+    if (a < near) { near = a; from = s; } if (b < there) { there = b; on = s; }
+  }
+  return from && on && from !== on && near + there + SPARES < all ? { from, to: on } : null;
+}
+
 const names = new Map<string, string>();
 /** What people call a place, for signs, lists and maps. */
 export function nameSites(table: Readonly<Record<string, string>>): void { for (const [id, name] of Object.entries(table)) names.set(id, name); }
