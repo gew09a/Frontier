@@ -1,4 +1,4 @@
-streetdusk-p {"calls":213,"triangles":4945383,"programs":49,"geometries":84,"createMs":4313,"updateMs":0.212}
-objects-p {"calls":96,"triangles":1849870,"createMs":4313,"updateMs":0.267}
-houses-p {"calls":84,"triangles":1902400,"createMs":4313,"updateMs":0.198}
-trees-p {"calls":90,"triangles":1878874,"createMs":4313,"updateMs":0.138}
+streetdusk-f {"calls":211,"triangles":4424814,"programs":47,"geometries":84,"createMs":4864,"updateMs":0.225}
+objects-f {"calls":96,"triangles":1783229,"createMs":4864,"updateMs":0.208}
+houses-f {"calls":84,"triangles":1847790,"createMs":4864,"updateMs":0.247}
+trees-f {"calls":90,"triangles":1830953,"createMs":4864,"updateMs":0.168}
