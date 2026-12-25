@@ -1,67 +1,13 @@
-  27.4 in
-  58.0 linen1 ["A Man in Clean Linen",9.088204381201818]
-  71.6 picture linen1 -2981,51.6,493 people 1 foes 5
-  71.6 linen2 ["A Man in Clean Linen",2.440906726464275]
-  80.8 picture linen2 -2981,51.6,493 people 1 foes 5
-  80.8 linen3 ["A Man in Clean Linen",2.440906726464275]
-  90.3 picture linen3 -2981,51.6,493 people 0 foes 5
-  90.3 linen4 undefined
- 104.4 picture linen4 -2981,51.6,493 people 0 foes 5
- 104.4 linen5 undefined
- 113.4 picture linen5 -2981,51.6,493 people 0 foes 5
- 113.4 linen6 undefined
- 131.8 picture linen6 -2981,51.6,493 people 0 foes 5
- 131.8 linen7 undefined
- 140.9 picture linen7 -2981,51.6,493 people 0 foes 5
- 140.9 linen8 undefined
- 150.0 picture linen8 -2981,51.6,493 people 0 foes 4
- 152.9 blink1 ["A Levyman Walking Backwards",23.999705352357967]
- 166.1 picture blink1 -3122,51.7,-120 people 1 foes 5
- 166.1 blink2 ["A Levyman Walking Backwards",2.5549248521238903]
- 177.3 picture blink2 -3122,51.7,-120 people 1 foes 5
- 177.3 blink3 ["A Levyman Walking Backwards",2.5549248521238903]
- 191.3 picture blink3 -3122,51.7,-120 people 0 foes 5
- 191.3 blink4 undefined
- 205.0 picture blink4 -3122,51.7,-120 people 0 foes 5
- 205.0 blink5 undefined
- 218.9 picture blink5 -3122,51.7,-120 people 0 foes 4
- 218.9 blink6 undefined
- 232.7 picture blink6 -3122,51.7,-120 people 0 foes 5
- 232.7 blink7 undefined
- 251.9 picture blink7 -3122,51.7,-120 people 0 foes 5
- 251.9 blink8 undefined
- 266.7 picture blink8 -3122,51.7,-120 people 0 foes 5
- 266.8 | [server] Una left
 
-blink1.jpg
-blink1.png
-blink2.jpg
-blink2.png
-blink3.jpg
-blink3.png
-blink4.jpg
-blink4.png
-blink5.jpg
-blink5.png
-blink6.jpg
-blink6.png
-blink7.jpg
-blink7.png
-blink8.jpg
-blink8.png
-linen1.jpg
-linen1.png
-linen2.jpg
-linen2.png
-linen3.jpg
-linen3.png
-linen4.jpg
-linen4.png
-linen5.jpg
-linen5.png
-linen6.jpg
-linen6.png
-linen7.jpg
-linen7.png
-linen8.jpg
-linen8.png
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 3281ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 388ms
+     ✓ the first enemy forgives everything, an elite does not 779ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  14:15:29
+   Duration  6.24s (tests 53%, transform 39%, import 8%)
+
