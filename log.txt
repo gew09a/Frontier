@@ -16,17 +16,54 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 8 tests using 1 worker
+Running 7 tests using 1 worker
 
-(node:3154) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3274) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m3-accounts.spec.ts:57:3 › M3 accounts and characters › register, create, play, leave, log in again: it is all still there @smoke (33.8s)
-  ✓  2 tests/e2e/m3-accounts.spec.ts:116:3 › M3 accounts and characters › mistakes are answered next to the field they are in (12.5s)
-  ✓  3 tests/e2e/m3-accounts.spec.ts:146:3 › M3 accounts and characters › caps lock is pointed out (1.9s)
-  ✓  4 tests/e2e/m3-accounts.spec.ts:155:3 › M3 accounts and characters › a reload keeps the login; a second window takes the character over (27.2s)
-  ✓  5 tests/e2e/m3-accounts.spec.ts:176:3 › M3 accounts and characters › the server crashes in the middle of play: the same character comes back @smoke (15.7s)
-  ✓  6 tests/e2e/m3-accounts.spec.ts:190:3 › M3 accounts and characters › no server: says so, keeps trying, carries on by itself (21.0s)
-  ✓  7 tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form (4.0s)
-  ✓  8 tests/e2e/m3-accounts.spec.ts:214:3 › M3 accounts and characters › delete asks for the name, and only then deletes (19.0s)
+  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (57.6s)
+gate run: slowest half seconds 6.4, 6.6, 6.2, 6.4, 6.4, 6.4 m/s
+  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (32.1s)
+  ✘  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (31.7s)
+  -  4 tests/e2e/m4-journey.spec.ts:162:3 › M4 a new player in the living world › carries a crate to the next town
+  -  5 tests/e2e/m4-journey.spec.ts:203:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back
+  -  6 tests/e2e/m4-journey.spec.ts:220:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls
+  -  7 tests/e2e/m4-journey.spec.ts:242:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland
 
-  8 passed (2.9m)
+
+  1) tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('.offers__name')
+    Expected: visible
+    Received: hidden
+    Timeout:  30000ms
+
+    Call log:
+      - Expect "toBeVisible" locator('.offers__name') with timeout 30000ms
+      - waiting for locator('.offers__name')
+        61 × locator resolved to <div class="offers__name">Raiders near Dawnhold</div>
+           - unexpected value "hidden"
+
+
+      130 |     await expect(page.locator('.prompt')).toContainText('Elder Maren');
+      131 |     await page.keyboard.press('KeyF');
+    > 132 |     await expect(page.locator('.offers__name')).toBeVisible();
+          |                                                 ^
+      133 |     await page.locator('.offer', { hasText: 'Raiders near Dawnhold' }).click();
+      134 |     await page.waitForTimeout(400);
+      135 |     await snap(page, 'm4-quest-dialog');
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m4-journey.spec.ts:132:49
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m4-journey-M4-a-new-player-c36c0--hands-it-in-the-town-grows/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m4-journey-M4-a-new-player-c36c0--hands-it-in-the-town-grows/error-context.md
+
+    Error Context: test-results/m4-journey-M4-a-new-player-c36c0--hands-it-in-the-town-grows/error-context.md
+
+  1 failed
+    tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows 
+  4 did not run
+  2 passed (2.8m)
