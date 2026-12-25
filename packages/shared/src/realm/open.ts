@@ -142,8 +142,8 @@ function settle(n: Node, gx: number, gz: number): RealmSpawn[] {
   const pack = from.find((p) => (roll -= p.share) <= 0) ?? from[0];
   if (!pack) return [];
   const first = pack.who[0]!, calm = grazes(first), mild = beside || n.steep || calm || luck(gx, gz, 17) < 0.8 || fightNear(n) || toRoad(n.plan.lanes, n.x, n.z) < standOff(pack.who.slice(0, 3), at, pack.roam ?? 5);
-  // A herd of one kind, in which nobody minds the neighbour; or somebody who attacks, and stands alone.
-  const who = n.steep ? [first] : mild ? Array.from({ length: 1 + Math.floor(luck(gx, gz, 18) * (calm ? 2.7 : 1.6)) }, () => first) : oneOf(pack.who, luck(gx, gz, 21));
+  // A herd of one kind, in which nobody minds the neighbour; everybody else stands alone (cell.ts).
+  const who = calm && mild && !n.steep ? Array.from({ length: 1 + Math.floor(luck(gx, gz, 18) * 2.7) }, () => first) : mild ? [first] : oneOf(pack.who, luck(gx, gz, 21));
   const level = Math.max(at, ...who.map((id) => ENEMIES[id].level)), turn = luck(gx, gz, 19) * Math.PI * 2, wide = who.length === 1 ? 0 : mild ? 2.6 + who.length * 0.5 : 1.7 + who.length * 0.25;
   const camp = OPEN_CAMPS + (hashString(`open ${gx} ${gz}`) % 800_000_000);
   return who.map((enemy, i): RealmSpawn => {

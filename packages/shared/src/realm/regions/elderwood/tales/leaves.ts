@@ -16,7 +16,7 @@ export const LEAVES: Readonly<Record<string, TaleDraft>> = {
     text: 'We wrote to Linden. "Come home, we have kept your tree." That\'s a year ago.\n\nHe got as far as the road. Ask the drover, and the Door in the Oak, up past that. Then tell Mab. Everybody does.',
     calls: 'Don\'t call him! Just be somewhere, and hum!',
     wait: 'Don\'t call him. Just be somewhere, and hum.',
-    done: 'He\'s in the wrong tree? For a year? And it\'s been nice about it. Oh, he\'d never know what to say.\n\nI don\'t repeat what I hear, so nobody will let on. If he\'d sooner stop, it\'s his. Only somebody ought to write and tell the ash.',
+    done: 'He\'s in the wrong tree? For a year? And it\'s been nice about it. He\'d never know what to say.\n\nI don\'t repeat what I hear, so nobody will let on. If he\'d sooner stop, it\'s his. Only somebody ought to write and tell the ash.',
     goals: [find('drover_1', 'A drover, asked'), find('riddle_1', 'The Door in the Oak, answered'), find('hermit_1', 'A man in a tree')], pay: { gear: ['back', 'legs', 'wrists'] },
   },
   fifty_two: {

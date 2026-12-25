@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const NORTH: Readonly<Record<string, TaleDraft>> = {
   north_road: {
     level: 19, name: 'The Other One of Everybody\'s', giver: 'linnet', ender: 'hild', after: ['notice'], minLevel: 18, weight: 0.6,
-    text: 'There\'s a column in the rent book that stops. Nobody ever ruled it off.\n\nIn the last house on the north road, with the light, would you ask who used to live further on? And give her these gloves. I knitted the other one of everybody\'s.',
+    text: 'There\'s a column in the rent book that stops. Nobody ruled it off.\n\nIn the last house on the north road, with the light, would you ask who lived further on? And give her these gloves. I knitted the other one of everybody\'s.',
     calls: 'Past the lake, and keep on! If you can\'t see your hand, sing!',
     wait: 'Past the lake, and keep on. If it\'s dark and you can see your hand, that\'s normal. If you can\'t see your hand, sing.',
     done: 'Two right hands. No, don\'t take them back. I like them.\n\nFurther on there was Candlecross. Two hundred houses. One autumn they gave up the lamp in the window. Why burn good oil for nobody? After that there was no seeing it from here.',
