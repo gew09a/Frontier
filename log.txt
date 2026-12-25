@@ -1,175 +1,93 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
 
-Running 4 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3255) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  1 tests/e2e/crowd.spec.ts:44:57 › 25 players, fight: a picture stays cheap (17.7s)
-(node:3537) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-crowd fight 60: own 8.6 ms a picture (sim 0.6, actors 1.9, env 0.5, modules 1.2, render 4.4), median 16.7 worst 154.17 longest 199.9 ms (outside), 140 calls, 825k triangles, 1.9 MB/s garbage, 35 kB/s; 60 players, 81 near, 174 bodies, 64 on screen, 8 names, 42 fighting
-   100.0 %   0.0 % self  (root):0
-    95.0 %   0.4 % self  frame:302529
-    49.9 %   0.0 % self  render:294948
-    49.8 %   0.0 % self  render:294709
-    49.7 %   0.1 % self  render:294403
-    49.1 %   0.3 % self  WebGLRenderer.render:36400
-    22.8 %   1.6 % self  WebGLRenderer.renderBufferDirect:36190
-    22.2 %   0.1 % self  renderScene:36528
-    21.9 %   0.4 % self  renderObjects:36603
-    21.5 %   1.0 % self  renderObject:36613
-    18.3 %   0.1 % self  update:295654
-    15.2 %   2.9 % self  setProgram:36741
-    14.5 %   2.0 % self  show:295614
-    12.3 %   0.0 % self  update:300497
-    12.3 %   0.3 % self  attempt:300478
-    11.9 %   1.1 % self  update:211389
-     9.0 %   1.6 % self  update:179564
-     9.0 %   2.8 % self  projectObject:36482
-     8.5 %   0.1 % self  WebGLShadowMap.render:31535
-     8.1 %   3.6 % self  updateMatrixWorld:10926
-     8.0 %   1.6 % self  renderObject:31750
-     6.6 %   0.1 % self  frame:300395
-     5.9 %   0.2 % self  update:31028
-     5.4 %   0.8 % self  setValue:29815
-     5.2 %   0.9 % self  upload:29823
-     4.9 %   0.4 % self  setup:27681
-     4.7 %   0.6 % self  update:46839
-     4.3 %   0.5 % self  update:2441
-     3.7 %   3.7 % self  multiplyMatrices:9109
-     3.6 %   0.0 % self  intersectsFrustum:102
-     3.6 %   0.0 % self  each:105
-     3.6 %   3.6 % self  look:161
-     3.5 %   0.1 % self  call:296807
-     3.4 %   0.7 % self  updateMatrixWorld:18215
-     3.2 %   1.0 % self  update:28973
-     3.2 %   0.1 % self  update:296741
-     2.9 %   0.0 % self  solve:175617
-     2.8 %   1.0 % self  solvePose:175473
-     2.7 %   2.7 % self  (garbage collector):0
-     2.7 %   0.4 % self  play:12499
-     2.5 %   0.1 % self  createCharacter:211474
-     2.4 %   0.1 % self  createCharacterView:211149
-     2.4 %   0.0 % self  from:11648
-     2.4 %   0.4 % self  setTexture2D:32809
-     2.3 %   0.1 % self  setValueT1:29524
-     2.2 %   0.1 % self  letGo:295494
-     2.2 %   0.2 % self  update:28736
-     2.1 %   1.2 % self  update:26338
-     2.0 %   0.2 % self  placeEntities:299494
-     2.0 %   0.3 % self  setValueM4:29400
-     2.0 %   0.0 % self  groundTypeIn:301673
-     1.9 %   0.9 % self  sock.onmessage:293367
-     1.9 %   0.8 % self  valeGroundType:301511
-     1.9 %   0.5 % self  update:39777
-     1.9 %   0.0 % self  dust:30679
-     1.9 %   0.0 % self  aim:20472
-     1.8 %   0.3 % self  send:211163
-     1.8 %   0.0 % self  emit:296822
-     1.8 %   1.4 % self  updateSecondary:179138
-     1.8 %   0.7 % self  placeRemote:299473
-  ✓  2 tests/e2e/crowd.spec.ts:44:57 › 60 players, fight: a picture stays cheap (1.4m)
-crowd fight 100: own 14.2 ms a picture (sim 1.5, actors 3.0, env 0.6, modules 1.9, render 7.3), median 33.3 worst 155.6 longest 166.7 ms (outside), 165 calls, 906k triangles, 7.4 MB/s garbage, 46 kB/s; 88 players, 108 near, 209 bodies, 74 on screen, 9 names, 81 fighting
-   100.0 %   0.0 % self  (root):0
-    96.5 %   0.4 % self  frame:302529
-    51.9 %   0.0 % self  render:294948
-    51.8 %   0.0 % self  render:294709
-    51.8 %   0.2 % self  render:294403
-    51.0 %   0.2 % self  WebGLRenderer.render:36400
-    23.8 %   1.6 % self  WebGLRenderer.renderBufferDirect:36190
-    22.4 %   0.1 % self  renderScene:36528
-    22.3 %   0.4 % self  renderObjects:36603
-    21.9 %   0.7 % self  renderObject:36613
-    16.6 %   0.2 % self  update:295654
-    15.7 %   2.7 % self  setProgram:36741
-    13.8 %   2.1 % self  show:295614
-    12.6 %   0.2 % self  attempt:300478
-    12.6 %   0.0 % self  update:300497
-    10.1 %   0.7 % self  update:211389
-     9.8 %   3.6 % self  projectObject:36482
-     9.2 %   0.1 % self  WebGLShadowMap.render:31535
-     8.8 %   0.0 % self  frame:300395
-     8.8 %   1.8 % self  renderObject:31750
-     8.3 %   4.3 % self  updateMatrixWorld:10926
-     7.8 %   1.3 % self  update:179564
-     6.7 %   0.1 % self  update:31028
-     6.0 %   0.0 % self  each:105
-     5.9 %   0.0 % self  emit:296822
-     5.8 %   0.2 % self  call:296807
-     5.8 %   0.7 % self  upload:29823
-     5.7 %   0.3 % self  update:296741
-     5.6 %   0.9 % self  setValue:29815
-     5.4 %   0.6 % self  setup:27681
-     4.9 %   0.9 % self  play:12499
-     4.4 %   0.0 % self  from:11648
-     4.3 %   0.3 % self  update:46839
-     3.6 %   3.6 % self  multiplyMatrices:9109
-     3.5 %   0.3 % self  update:2441
-     3.5 %   0.8 % self  updateMatrixWorld:18215
-     3.2 %   0.7 % self  update:28973
-     3.2 %   0.0 % self  intersectsFrustum:102
-     3.2 %   3.2 % self  look:161
-     2.8 %   0.0 % self  emitFire:296613
-     2.6 %   0.0 % self  solve:175617
-     2.6 %   1.4 % self  solvePose:175473
-     2.5 %   0.0 % self  onFire:108
-     2.5 %   1.8 % self  update:26338
-     2.3 %   0.1 % self  update:28736
-     2.2 %   0.3 % self  setValueM4:29400
-     2.2 %   0.9 % self  sock.onmessage:293367
-     2.2 %   0.1 % self  onDamage:160
-     2.1 %   0.3 % self  setValueT1:29524
-     2.1 %   1.1 % self  valeGroundType:301511
-     2.1 %   0.0 % self  groundTypeIn:301673
-     2.1 %   0.0 % self  dust:30679
-     2.1 %   0.0 % self  aim:20472
-     2.1 %   0.1 % self  bindVertexArrayObject:27700
-     2.1 %   0.3 % self  setTexture2D:32809
-     2.0 %   2.0 % self  bindVertexArray:0
-     2.0 %   0.1 % self  (anonymous):110
-     1.9 %   0.5 % self  update:39777
-     1.9 %   0.3 % self  send:211163
-     1.9 %   0.3 % self  bindTexture:32273
-  ✓  3 tests/e2e/crowd.spec.ts:44:57 › 100 players, fight: a picture stays cheap (1.6m)
-crowd: 25 players, 31 enemies, 41 fighting, 348 hits in 8 s; js 7.0 ms (sim 1.7, actors 2.4, env 0.2, ui+fx 2.6), render 3.1 ms, 148 draws, 677k tris, 26 kB/s
-crowd: 1.1 fps with every frame drawn, on ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
-  ✓  4 tests/e2e/m4-crowd.spec.ts:18:1 › 25 players storm a citadel and the frame stays cheap (1.0m)
+ ✓ packages/shared/test/items.test.ts (36 tests) 2199ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 707ms
+   ✓ what enemies drop (5)
+     ✓ every enemy names a table, and every table can be rolled for everybody 345ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 367ms
+ ✓ packages/server/test/settlements.test.ts (21 tests) 12358ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1646ms
+     ✓ only counts what happens in its own country 304ms
+     ✓ empties again when nobody comes, and a chartered one disappears altogether 333ms
+     ✓ is one where nobody hostile walks about between the houses 417ms
+   ✓ a charter (3)
+     ✓ costs, and wants ground, distance and a name 304ms
+     ✓ plants a camp there, in one go with the coins it took 599ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 433ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 535ms
+     ✓ lets somebody run one place only 866ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 486ms
+     ✓ is where one wakes up, once one has moved in 311ms
+     ✓ sends coaches between places that have stables 1741ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 685ms
+     ✓ leave something to mend when nobody holds them 382ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 618ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 12235ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 8763ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 532ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1780ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 22ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2285ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 332ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 639ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 73ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 3219ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3200ms
+ ✓ packages/server/test/land.test.ts (12 tests) 8920ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1070ms
+     ✓ is the same land every time 442ms
+     ✓ holds its water: no lake or river stands above the land beside it 990ms
+     ✓ has roads one can walk from end to end 695ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2486ms
+     ✓ has no pit one falls into and never leaves 2588ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 4194ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 1716ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1496ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 16130ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 16114ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 195ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1792ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 752ms
+     ✓ draws the whole of it as one well-formed picture 1018ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 5844ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 3287ms
+     ✓ wear the colours of their country, walls and roof 2024ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 530ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 54ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 48 ns, height 120 ns, water 242 ns, one movement step 6.5 us, planting a cell 1.8 ms (worst 225.4), wild cell 0.25 ms
 
+ ✓ packages/server/test/realGround.test.ts (2 tests) 11076ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1585ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 8229ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 11496ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 10618ms
+ ✓ packages/client/test/frame-log.test.ts (3 tests) 4ms
 
-  1) tests/e2e/crowd.spec.ts:44:57 › 25 players, fight: a picture stays cheap ──────────────────────
+ Test Files  17 passed (17)
+      Tests  323 passed (323)
+   Start at  19:44:12
+   Duration  111.87s (tests 84%, import 10%, transform 6%)
 
-    Error: closed before joining: 1008 join_timeout
-
-       at ../bots/client.ts:417
-
-      415 |       outbound.clear();
-      416 |       wake();
-    > 417 |       reject(new Error(`closed before joining: ${code} ${closed.reason}`));
-          |              ^
-      418 |     });
-      419 |     waitFor('welcome and first snapshot', () => id !== 0 && lastSnap !== null, opts.joinTimeoutMs).then(() => resolve(bot), reject);
-      420 |   });
-        at WebSocket.<anonymous> (/home/runner/work/Frontier/Frontier/tests/bots/client.ts:417:14)
-        at WebSocket.emitClose (/home/runner/work/Frontier/Frontier/node_modules/ws/lib/websocket.js:300:10)
-        at Socket.socketOnClose (/home/runner/work/Frontier/Frontier/node_modules/ws/lib/websocket.js:1450:15)
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/crowd-25-players-fight-a-picture-stays-cheap/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/crowd-25-players-fight-a-picture-stays-cheap/error-context.md
-
-  1 failed
-    tests/e2e/crowd.spec.ts:44:57 › 25 players, fight: a picture stays cheap ───────────────────────
-  3 passed (4.8m)
