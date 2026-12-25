@@ -1,17 +1,30 @@
-node:internal/modules/cjs/loader:1433
-  throw err;
-  ^
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Error: Cannot find module '/home/runner/work/Frontier/Frontier/scripts/pops.mjs'
-    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
-    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
-    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
-    at Function._load (node:internal/modules/cjs/loader:1216:25)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
-    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
-    at node:internal/main/run_main_module:36:49 {
-  code: 'MODULE_NOT_FOUND',
-  requireStack: []
-}
+Running 4 tests using 1 worker
 
-Node.js v22.23.5
+(node:3325) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -  1 tests/e2e/m4-places.spec.ts:28:6 › every tier of a town has its own silhouette
+    outlines (width x height of the difference): level 1/level 2 28% x 9.9%, level 1/level 3 39% x 13.1%, level 1/none 14% x 8.3%, level 2/level 3 36% x 11.5%, level 2/none 33% x 11.7%, level 3/none 44% x 14.0%
+  ✓  2 tests/e2e/m4-places.spec.ts:50:1 › every stronghold level has its own silhouette (1.5m)
+  ✓  3 tests/e2e/m4-places.spec.ts:71:1 › the scenes put you where they say (46.7s)
+  ✓  4 tests/e2e/m4-places.spec.ts:101:1 › walls open up instead of pushing the camera into my back (30.0s)
+
+  1 skipped
+  3 passed (3.3m)
