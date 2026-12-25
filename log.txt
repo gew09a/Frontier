@@ -1,2 +1,3 @@
-The Wyrmspine: 3710 buildings, 40 people, 192 spawns, 259 kB, for a browser 52.2 kB, 9055 ms
-The Riven: 5741 buildings, 42 people, 227 spawns, 357 kB, for a browser 76.6 kB, 10177 ms
+Hollowdown: 11412 buildings, 41 people, 179 spawns, 629 kB, for a browser 135.3 kB, 7250 ms
+The Sallowfen: 9933 buildings, 41 people, 224 spawns, 580 kB, for a browser 123.8 kB, 7784 ms
+The Elderwood: 7173 buildings, 40 people, 187 spawns, 441 kB, for a browser 92.5 kB, 6508 ms
