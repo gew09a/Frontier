@@ -269,6 +269,12 @@ function nextOfThem(zone: Zone, p: PlayerEntity, t: TaleDef, g: TaleGoal, at: Pl
   return best && { x: Math.round(best.home.x), z: Math.round(best.home.z), r: OF_THEM_M };
 }
 
+/** Whoever is being walked home is where they are, and not where they set out from: there it said "Right here" all the way. In steps of three metres, or that would be news every second. */
+function nowOf(zone: Zone, g: TaleGoal): Place | null {
+  if (g.t !== 'escort') return null;
+  const w = zone.realm?.scenes.find((s) => s.goneAt === null && s.walker?.who === g.who)?.walker, e = w && zone.npcs.get(w.npc);
+  return e ? { x: Math.round(e.move.x / 3) * 3, z: Math.round(e.move.z / 3) * 3, r: 6 } : null;
+}
 /** Things somebody else has just used are not there; those nobody is near are, as far as anybody knows. */
 function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
   const def = TALES[t.id]!;
@@ -285,7 +291,7 @@ function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
     if (g.t === 'use' || g.t === 'defend') {
       if (gone.length === 0) for (const e of zone.npcs.values()) if (e.thing && e.state === 'dead') gone.push(e.move);
       for (const x of thingsOf(def, g.thing)) if (!gone.some((o) => Math.abs(o.x - x.x) < 0.3 && Math.abs(o.z - x.z) < 0.3)) out.push({ ...x, r: 2.5 });
-    } else { const at = placeOfGoal(def, g); if (at) out.push(nextOfThem(zone, p, def, g, at) ?? at); }
+    } else { const at = placeOfGoal(def, g); if (at) out.push(nowOf(zone, g) ?? nextOfThem(zone, p, def, g, at) ?? at); }
   });
   return out.sort((a, b) => d(a) - d(b)).slice(0, PLACES_MOST);
 }
