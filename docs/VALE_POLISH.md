@@ -154,6 +154,31 @@ The land is beautiful and every place is the same place. From the way in nothing
 
 **How:** `shared/realm/wonders.ts` (what stands there, what the plan's pieces turn into, what is underfoot), `shared/realm/woods.ts` (what the wood is made of), `kit/downs.ts` (21 models), `continent/moods.ts` (`PLACE_MOODS`: the light). All of it is worked out when the land is there, on both sides alike; nothing is baked. A test (`server/test/wonders.test.ts`) walks from every gate to the middle and looks that nobody stands in anything.
 
+## Round two (2026-12-24, 22:00): what somebody sees who comes there on foot
+
+Round one looked at what stands in the middle of a place, from a good spot. This one asks the traveller, so its grades are lower and no step back. The same scale and the same harshness, on `high`: ninety metres before a place on its own track, forty metres before, and before the repairs also in the middle (`scripts/realm/places.sh hollowdown …`). Nine of the fourteen were seen before the repairs, five only after them. Seen from the preview page; since then two kilometres of it walked in the real client on `low`: out of Wethercross to the Millrace, and from Pennyfield over the Sheepwalks to High Fold.
+
+What was wrong was the same nearly everywhere, and so are the repairs, which hold for all sixteen countries: **one could not see how to get there** (now a track leads from the next road to every place, and from place to place, with something beside it every forty paces or so), **the camps stood in the way in** (they move aside), **the same wall and the same burnt farm stood in every second place** (each country one comes to first has grounds of its own, and none stands in more than two places of five), and **stones, weeds and trees grew where people walk**.
+
+| Place | Before | First sight | Reason to stop | Near / middle / far | Edges | Ground | Silhouettes | Repetition | Now | What is there, and what is still missing |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Pennyfield | 4.9 | 8 | 7 | 8 | 7 | 7 | 8 | 7 | **7.4** | The track climbs to it between two walls, under poplars, along the iron fence; the arch opens on a paved avenue. Before: a grass hill, and no gate to be seen |
+| The Osiers | 5.0 | 7 | 8 | 8 | 7 | 7 | 7 | 7 | **7.3** | Through old willows to a yard at work: pits, tables under a roof, baskets by size along the way in, withies in their stands. On the right it still runs out into meadow a little early |
+| The Sheepwalks | 6.4 | 7 | 7 | 8 | 7 | 7 | 8 | 7 | **7.3** | Straw ewes on their poles beside a sunken lane, the shearing, the dew pond. The walls are fewer, and one knows them now |
+| The Nine Aunts | 6.7 | 8 | 8 | 8 | 7 | 7 | 9 | 7 | **7.7** | A wall leads up to the arch of horns, standing stones on the other side, and the valley behind them |
+| The Long Hedges | 6.9 | 7 | 8 | 7 | 7 | 7 | 8 | 7 | **7.3** | Hawthorn in flower over the way, the high hedge at its end. Not seen again from inside |
+| The White Ewe | 6.9 | 6 | 8 | 8 | 6 | 7 | 8 | 7 | **7.1** | One comes over the brow and has it at one's feet, stones, avenue and all. The last hundred metres before that are only grass |
+| The Barge Graves | 6.9 | 7 | 8 | 8 | 7 | 6 | 9 | 7 | **7.4** | A hull stands beside the way in, cranes and sails behind it. From the side one looks at the back of a barricade |
+| The Millrace | 7.0 | 9 | 8 | 9 | 8 | 7 | 9 | 7 | **8.1** | Three mills, wheels, walls, water behind: the best first sight of the country |
+| Wether Tor | 7.4 | 8 | 9 | 8 | 7 | 6 | 9 | 8 | **7.9** | The tor stands over the track from far off, dark pines before it. One small track runs up to its back and ends there |
+| Gallows Rise | not seen | 6 | 9 | 8 | 7 | 7 | 9 | 7 | **7.6** | The avenue of lamps with the gallows at its end is as good as anything in Briarvale. From below one only sees that a way goes up |
+| The Old Bed | not seen | 7 | 8 | 8 | 7 | 7 | 9 | 7 | **7.6** | A harbour in a meadow: walls, cranes, ships and no river |
+| Abbey Water | not seen | 8 | 8 | 9 | 9 | 8 | 9 | 8 | **8.4** | Light through the leaves on broken arches. The best place of the fourteen |
+| The Home Farms | not seen | 7 | 7 | 8 | 7 | 6 | 8 | 6 | **7.0** | Rich, red and yellow. Many barns look alike, and a heap of stones stands in the way in |
+| The Prize Field | not seen | 7 | 8 | 8 | 7 | 7 | 8 | 7 | **7.4** | Stalls in stripes, rosettes, green beasts, and hills behind. The wood before it hides it a little long |
+
+The nine that were seen twice went from 6.5 to 7.5 on average; all fourteen stand at 7.5, the lowest is the Home Farms with 7.0. The goal of 8 is reached by two of them. What would bring the others there is no rule any more but work on each: the climb to Gallows Rise, the brow before the White Ewe, the barns of the Home Farms.
+
 # The Sallowfen, the same treatment (2026-12-24, 07:10)
 
 wilds laid the hearts, the decisions and the people; the large things, the woods, the light and the floors come on top in the same way as in Hollowdown (`wonders/fens.ts`, `kit/fens.ts` with 18 models). Sixteen of eighteen places seen from the way in (/tmp/host-art/v/fA.jpg, fB.jpg: 0.30 to 0.54, 0.88 to 1.1 million triangles); not seen: Hurry Bend, and the Bar, which is known for having nothing.

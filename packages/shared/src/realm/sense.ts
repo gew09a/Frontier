@@ -3,8 +3,9 @@ import type { RegionId } from '../continent/api.ts';
 import { biomeAt, contHeight, contRoadDistance, contSlope, regionAt, theLand, waterAt } from '../continent/index.ts';
 import { FIND_LIST, besideFind } from '../finds/defs.ts';
 import { piecesAt } from '../finds/pieces.ts';
-import type { Structure, StructureKind } from '../frontier/layout.ts';
-import { isLevel } from '../sense/lean.ts';
+import { FOOTPRINTS, type Structure, type StructureKind } from '../frontier/layout.ts';
+import { COVER } from '../sense/cover.ts';
+import { isLevel, leanOf } from '../sense/lean.ts';
 import { isHouse } from '../sense/roads.ts';
 import { covers, plateOf, tidy } from '../sense/tidy.ts';
 import { HOLDS } from '../war/defs.ts';
@@ -15,7 +16,7 @@ import type { HeartName } from './hearts.ts';
 import type { HubPlan } from './hubs.ts';
 import type { RegionPlan } from './plan.ts';
 import { toLines } from './quiet.ts';
-import { asTheyWillStand, wondersOf } from './wonders.ts';
+import { asTheyWillStand, avenuesOf, wondersOf } from './wonders.ts';
 
 /**
  * Common sense for a country, last of all, when every place has been filled (sense/tidy.ts does the work): nothing in a road, on a
@@ -42,7 +43,7 @@ export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: S
   const onFeet = (s: Structure): boolean => { for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const p of feet.get(`${Math.floor(s.x / G) + i},${Math.floor(s.z / G) + k}`) ?? []) if (covers(s, p.x, p.z, 0.7)) return true; return false; };
   const boats: Structure[] = [];
   // Every piece keeps its number on the way, so that what belongs to it can go along.
-  const numbered = own.map((s, i): Structure & { no: number } => ({ ...s, no: i })), laid = tidy(numbered.filter((s) => s.kind === 'waystone' || !theirs(s.x, s.z, 0.6)).flatMap((s) => afloat(asMeant(s), o, boats, others)).flatMap((s) => flatter(s, (x, z) => dry(x, z) && regionAt(x, z) === region && !besideFind(x, z))), {
+  const numbered = clearViews(own, avenuesOf(o as Laid as RegionPlan)).map((s, i): Structure & { no: number } => ({ ...s, no: i })), laid = tidy(numbered.filter((s) => s.kind === 'waystone' || !theirs(s.x, s.z, 0.6)).flatMap((s) => afloat(asMeant(s), o, boats, others)).flatMap((s) => flatter(s, (x, z) => dry(x, z) && regionAt(x, z) === region && !besideFind(x, z))), {
     others,
     road: (x, z) => Math.min(contRoadDistance(x, z), lanes.length ? toLines(lanes, x, z, 14) - LANE_HALF_M : Infinity, ways.length ? toLines(ways, x, z, 12) - PATH_HALF_M : Infinity),
     stays: (s) => s.kind === 'waystone' || s.kind === 'spring_head' || (BOATS.has(s.kind) && !dry(s.x, s.z)),
@@ -54,6 +55,24 @@ export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: S
   return { town, others, went, own: laid.map((q) => { const { no, seed, ...o } = q as Structure & { no: number }, s: Structure = { ...o, seed: seed % LOOKS }, from = own[no]!; if (s.x === from.x && s.z === from.z) return s; const to = { ...s, x: exact(s.x), z: exact(s.z), yaw: Math.round(s.yaw * 100) / 100 }; went.push({ from, to }); return to; }) };
 }
 
+// ── What one comes for ─
+
+/** Metres before its gate, and to each side of that line, which belong to the view of it. */
+const VIEW_M = 48, VIEW_HALF_M = 6.5, CAMPING = /tent$|campfire|barricade|crates|barrels|loot_pile|^cart$|log_pile|horse_line|^bench$|^well$|cage|bone_pile|haystack|rubble/;
+/** Whoever has made camp right before the gate of such a place has put his tent up beside the way. A camp moves as one, to the side it is nearer to. */
+function clearViews(own: readonly Structure[], views: readonly (Spot & { yaw: number })[]): Structure[] {
+  const out = [...own];
+  for (const v of views) {
+    const c = cos(v.yaw), n = sin(v.yaw), seen = (s: Structure): { right: number; before: number } => { const x = s.x - v.x, z = s.z - v.z; return { right: x * c - z * n, before: x * n + z * c }; };
+    const camp = out.map((s, i) => ({ s, i, ...seen(s) })).filter((q) => q.before > -3 && q.before < VIEW_M + 12 && Math.abs(q.right) < VIEW_HALF_M + 12 && CAMPING.test(q.s.kind)), left = new Set(camp.filter((q) => q.before < VIEW_M && Math.abs(q.right) < VIEW_HALF_M));
+    while (left.size) {
+      const group = [[...left][0]!]; left.delete(group[0]!); for (let k = 0; k < group.length; k++) for (const q of camp) if (!group.includes(q) && hypot(q.s.x - group[k]!.s.x, q.s.z - group[k]!.s.z) < 6.5) { group.push(q); left.delete(q); }
+      const mean = group.reduce((a, q) => a + q.right, 0) / group.length, side = mean < 0 ? -1 : 1, by = Math.max(...group.map((q) => VIEW_HALF_M + Math.min(3, plateOf(q.s).r) - q.right * side)); if (by > 0 && by < 22) for (const q of group) out[q.i] = { ...q.s, x: q.s.x + side * by * c, z: q.s.z - side * by * n };
+    }
+  }
+  return out;
+}
+
 // ── Slopes ──────────────────────────────────────────────────────────────────────
 
 const ROWS = /wall|fence|hedge|stakes|barricade|_rail|palisade/, CLOTH = /tent|market|awning|yurt|hut|pavilion/, FRAME = /rack|frame|scaffold/, LIES = /cliff|rubble|bone|felled|fallen|field|web|cocoon|thorn/;
@@ -62,6 +81,13 @@ function steepUnder(s: Structure): number {
   const p = plateOf(s), least = ROWS.test(s.kind) ? 0 : FRAME.test(s.kind) ? 1.6 : 0.9, hx = Math.max(p.hx, least), hz = Math.max(p.hz, least); let lo = Infinity, hi = -Infinity;
   for (const u of [-0.85, 0, 0.85]) for (const v of [-0.85, 0, 0.85]) { const h = contHeight(p.cx + u * hx * p.c + v * hz * p.n, p.cz - u * hx * p.n + v * hz * p.c); lo = Math.min(lo, h); hi = Math.max(hi, h); }
   return hi - lo;
+}
+/** Long and stiff, and lying on the ground with all four corners: how far one of them hangs in the air when it leans as the ground does (sense/lean.ts). */
+const BOARDS = /^(duckboard|open_shelf|stone_sled|reed_stand)$/, HANG_M = 0.12, /** Boards lie on sleepers, a hand high, which are part of them. */ SLEEPERS_M = 0.1;
+function hangsBy(s: Structure): number {
+  const l = leanOf(s, contHeight), [a, b, d, e] = COVER[s.kind] ?? [-0.5, 0.5, -0.5, 0.5], k = FOOTPRINTS[s.kind].k === 'box' ? 1 : s.s, c = cos(s.yaw), n = sin(s.yaw); let most = 0;
+  for (const u of [a, 0, b]) for (const v of [d, 0, e]) { const x = u * s.s, z = v * k; most = Math.max(most, l.y + x * l.right + z * l.front - contHeight(s.x + x * c + z * n, s.z - x * n + z * c)); }
+  return most + (s.kind === 'duckboard' ? SLEEPERS_M : 0);
 }
 /** How far the ground lies off the straight line between the two ends of a piece of wall: over that it would hang, or be buried. */
 function bumpUnder(s: Structure): number {
@@ -72,14 +98,16 @@ const BUMP_M = 0.22;
 /** And how much of that it bears: a fence follows a bank, a tent leans, a house has a footing, a statue stands or falls. */
 function mostUnder(s: Structure): number {
   if (LIES.test(s.kind)) return Infinity; const p = plateOf(s), long = Math.max(p.hx, p.hz) * 1.7;
+  // Water lies level, or it runs out on one side.
+  if (s.kind === 'pond') return 0.45;
   if (ROWS.test(s.kind)) return 0.2 + long * 0.45; if (isHouse(s.kind)) return 2.6; if (CLOTH.test(s.kind)) return 0.3 + long * 0.2; if (FRAME.test(s.kind)) return 0.12 + long * 0.08; return isLevel(s.kind) ? 0.55 : 0.12 + long * 0.36;
 }
 /** Whether the ground takes it as it lies there. */
-export const bears = (s: Structure): boolean => steepUnder(s) <= mostUnder(s) && bumpUnder(s) <= BUMP_M;
+export const bears = (s: Structure): boolean => steepUnder(s) <= mostUnder(s) && bumpUnder(s) <= BUMP_M && (!BOARDS.test(s.kind) || hangsBy(s) <= HANG_M);
 /** Where the hill is too steep for it, a few paces aside; and where it is steep all round, nobody has put it up. */
 function flatter(s: Structure, ok: (x: number, z: number) => boolean): Structure[] {
   if (s.kind === 'waystone' || s.kind === 'spring_head' || BOATS.has(s.kind) || bears(s)) return [s];
-  if (!ROWS.test(s.kind)) for (let r = 1; r <= 5; r += 1) for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + r, t = { ...s, x: s.x + sin(a) * r, z: s.z + cos(a) * r }; if (ok(t.x, t.z) && steepUnder(t) <= mostUnder(t)) return [t]; }
+  if (!ROWS.test(s.kind) && s.kind !== 'pond') for (let r = 1; r <= (s.kind === 'duckboard' ? 1 : 5); r += 1) for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + r, t = { ...s, x: s.x + sin(a) * r, z: s.z + cos(a) * r }; if (ok(t.x, t.z) && steepUnder(t) <= mostUnder(t) && (!BOARDS.test(s.kind) || hangsBy(t) <= HANG_M)) return [t]; }
   return isHouse(s.kind) ? [s] : [];
 }
 

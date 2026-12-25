@@ -66,6 +66,7 @@ export const SPOILS: Readonly<Record<string, Spoils>> = {
   none: { coins: [0, 0], goods: [] },
   raider: { coins: BASE_COINS.more, goods: [['ashrag', 0.35], ['bread', 0.06], ['potion', 0.03]] },
   boar: { coins: [0, 0], goods: [['tusk', 0.5], ['bristle', 0.55]] },
+  goat: { coins: [0, 0], goods: [['bristle', 0.6], ['bread', 0.2]] },
   wolf: { coins: [0, 0], goods: [['pelt', 0.6], ['fang', 0.35]] },
   bear: { coins: [0, 0], goods: [['bearclaw', 0.9], ['pelt', 0.8]] },
   bogling: { coins: BASE_COINS.some, goods: [['slime', 0.5], ['pearl', 0.1], ['trout', 0.08]] },

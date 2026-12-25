@@ -14,7 +14,8 @@ describe('the plans of all regions', () => {
     // The key knows the land and the books, but not the code that lays out: whoever changes that raises PLAN_VERSION.
     const first = BOOKS[0]!, file = readFileSync(new URL(`../../shared/assets/realm/${first.id}.json`, import.meta.url), 'utf8');
     expect(written(packPlan(freshPlan(first))) === file, 'layout code has changed: raise PLAN_VERSION in realm/bake.ts, and bake').toBe(true);
-  }, 60_000);
+    // Seventeen seconds of work; five times that where three others work beside it.
+  }, 240_000);
   it('put the same walls in front of a browser as in front of the server, in a few kilobytes each', () => {
     let bytes = 0;
     for (const book of BOOKS) {

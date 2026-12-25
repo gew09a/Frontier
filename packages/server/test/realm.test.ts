@@ -182,6 +182,15 @@ describe('a place to hold and somebody to walk with', () => {
     const [first, second] = foes();
     expect(far(first!), 'the first is here').toBeLessThan(8); expect(far(second!), 'the second is still thinking about it').toBeGreaterThan(12);
   });
+  it('a wave has somebody for each of those who are there', () => {
+    const t = having((x) => x.goals.some((q) => q.t === 'defend' && q.waves[0]!.length === 1)), g = ready(t), at = g.wire(t.id)!.goals[0]!, goal = t.goals.find((q) => q.t === 'defend')! as Extract<TaleDef['goals'][number], { t: 'defend' }>;
+    const friends = ['Ann', 'Ben'].map((name, i) => { const f = spawnPlayer(g.zone, name, 'mage'); f.tales = g.p.tales; f.god = true; teleportPlayer(g.zone, f, at.x + 2 + i, at.z + 2); return f; });
+    g.go(at.x + 0.8, at.z); const thing = () => [...g.zone.npcs.values()].find((o) => o.thing?.id === goal.thing); for (let i = 0; i < 40 && !thing(); i++) g.run(250);
+    g.say({ t: 'interact', id: thing()!.id }); g.run(thing()!.thing!.ms + 2200);
+    const s = g.zone.realm!.scenes[0]!; expect(friends.every((f) => s.crew.has(f.id))).toBe(true);
+    const first = [...s.foes].map((id) => g.zone.enemies.get(id)!);
+    expect(first.map((e) => e.def.id)).toEqual([goal.waves[0]![0], goal.waves[0]![0], goal.waves[0]![0]]);
+  });
   it('whoever is walked with waits for company, and is at home again when it fails', () => {
     const t = having((x) => x.goals.some((q) => q.t === 'escort')), g = ready(t), goal = t.goals.find((q) => q.t === 'escort')! as Extract<TaleDef['goals'][number], { t: 'escort' }>, home = PEOPLE[goal.who];
     const e = g.meet(goal.who);
@@ -192,6 +201,8 @@ describe('a place to hold and somebody to walk with', () => {
     g.run(6000);
     const gone = Math.hypot(walker.move.x - home.x, walker.move.z - home.z);
     expect(gone).toBeGreaterThan(4);
+    // The arrow goes where they are by now, and not where they set out from.
+    const arrow = g.last('tales')!.log.find((x) => x.id === t.id)!.goals[0]!; expect(Math.hypot(arrow.x - walker.move.x, arrow.z - walker.move.z)).toBeLessThan(7); expect(Math.hypot(arrow.x - home.x, arrow.z - home.z)).toBeGreaterThan(3);
     g.go(walker.move.x + 30, walker.move.z); g.run(2000);
     const { x, z } = walker.move;
     g.run(3000);

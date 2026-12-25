@@ -125,12 +125,12 @@ tale('bees', 3, 'Once Round: The Orchard', 'odo', {
 });
 tale('windfalls', 3, 'Windfalls', 'dilys', {
   minLevel: 2, after: ['bees'],
-  text: 'They\'ve been at the windfalls, and they\'re drunk, dear. They\'ve been through Edwin twice.\n\nEdwin never could stand singing.',
+  text: 'They\'ve been at the windfalls, and they\'re drunk, dear. They\'ve been through Edwin twice, and Edwin never could stand singing.\n\nThe goats are sober. They only want the washing.',
   calls: 'They lean! Hit the side they\'re leaning on!',
   wait: 'Up and down the rows. You\'ll hear them first. One of them\'s got a favourite.',
   done: 'Have his hat, dear. He\'s not wearing it. There\'s a tree in the way.',
   cheers: 'That\'s Edwin settled!\n\nIt suits you! It never suited Edwin!',
-  goals: [{ t: 'kill', enemies: ['boar'], count: 4, label: 'Boars, none of them sober', area: 'orchard' }], pay: { gear: { slot: 'head', ilvl: 4, rarity: 'uncommon' } },
+  goals: [{ t: 'kill', enemies: ['boar'], count: 3, label: 'Boars, none of them sober', area: 'orchard' }, { t: 'kill', enemies: ['orchard_goat'], count: 2, label: 'Goats, full of shirt', area: 'orchard' }], pay: { gear: { slot: 'head', ilvl: 4, rarity: 'uncommon' } },
 });
 
 // ── The bounds, half way ────────────────────────────────────────────────────────

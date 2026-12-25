@@ -11,8 +11,8 @@ import { createPavingMaterial } from './paving.ts';
  * trodden ground in the yards, and the strips of the open field, each of them ploughed up into a ridge. Where all of it lies says the
  * shared surface (town/surface.ts), which feet ask as well. Made when somebody comes near, a little in every frame.
  */
-export interface StreetsView { readonly object: THREE.Group; look(eye: THREE.Vector3): void; work(until: number): boolean; dispose(): void }
-const NEAR_M = 330, GONE_M = 560, AHEAD_M = 2300;
+export interface StreetsView { readonly object: THREE.Group; look(eye: THREE.Vector3): void; work(until: number): boolean; /** Whether somebody who arrives here would stand on grass where there is a street. */ wants(): boolean; dispose(): void }
+const NEAR_M = 330, GONE_M = 560, AHEAD_M = 2300, /** From so far one sees that a street has no stones. */ SEEN_M = 90;
 /** Side of the squares the paving is cut into, and of the pieces it is drawn in. */
 const G = 0.85, PIECE = 48;
 
@@ -146,14 +146,17 @@ export function createStreets(): StreetsView {
     work(until) {
       do {
         // Whoever comes near finds the town laid out: long before anything of it can be seen it is worked out, a little in every picture.
-        if (!job && !laying) { const t = all.filter((q) => !q.laid && far(q) < AHEAD_M).sort((a, b) => far(a) - far(b))[0]; if (t?.hub) { t.laid = true; const steps = layTown(t.hub); if (steps) laying = { hub: t.hub, steps }; } }
-        if (laying && !job) { if (laying.steps.next().done) laying = null; continue; }
+        // Unless one stands in front of it already: then its stones come first, and the towns beyond the hills can wait.
+        const first = !job && all.some((q) => !q.made && far(q) < SEEN_M);
+        if (!job && !laying && !first) { const t = all.filter((q) => !q.laid && far(q) < AHEAD_M).sort((a, b) => far(a) - far(b))[0]; if (t?.hub) { t.laid = true; const steps = layTown(t.hub); if (steps) laying = { hub: t.hub, steps }; } }
+        if (laying && !job && !first) { if (laying.steps.next().done) laying = null; continue; }
         if (!job) { if (!all.length) return false; const t = all.filter((q) => !q.made && far(q) < NEAR_M).sort((a, b) => far(a) - far(b))[0]; if (!t) return false; const g = t.id === undefined ? null : grown.get(t.id)!; job = { of: t, steps: g ? build(g.town, g.surface) : build(townOf(t.hub!)!, surfaceIn(t.hub!)!) }; }
         const q = job.steps.next(); if (!q.done) continue;
         for (const m of q.value.children) (m as THREE.Mesh).material = material; job.of.made = q.value; object.add(q.value); job = null;
       } while (performance.now() < until);
       return true;
     },
+    wants: () => all.some((q) => !q.made && far(q) < SEEN_M),
     dispose() { told.delete(news); for (const t of all) drop(t); material.dispose(); },
   };
 }
