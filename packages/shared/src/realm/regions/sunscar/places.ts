@@ -25,7 +25,7 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
     build: ['campfire', 'notice_board', 'lodge', 'awning*5', 'rider_tent*2', 'cart*2', 'barrels'], guards: 3,
   },
   mirrors: {
-    name: 'Where You Are', blurb: 'That is what they call it. The Glasswalkers\' camp, wherever it happens to be.', kind: 'camp', at: by('sunscar_gate_1'),
+    name: 'Where You Are', blurb: 'That is what they call it. The Glasswalkers\' camp, wherever it happens to be.', kind: 'camp', roving: true, at: by('sunscar_gate_1'),
     build: ['campfire', 'rider_tent*3', 'lodge', 'awning*2'], guards: 2,
   },
   hook: {

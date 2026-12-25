@@ -8,18 +8,19 @@ import { byteTexture } from './frontier/groundTextures.ts';
  * gravel, weeds and small stones gather along it, and grass keeps out of it. Nobody has to place any of that: it follows from what
  * stands where, for all that stands now and for whatever is built later.
  */
-export interface Foot { x: number; z: number; yaw: number; /** Half its sides, or its radius twice. */ hx: number; hz: number; round: boolean; /** 1 a trunk or a stump, half a rock, 0 whatever people have put there. */ wild: number; /** Metres out from the middle of its front that are kept free of weeds. */ door: number }
+export interface Foot { x: number; z: number; yaw: number; /** Half its sides, or its radius twice. */ hx: number; hz: number; round: boolean; /** 1 a trunk or a stump, half a rock, 0 whatever people have put there. */ wild: number; /** Metres out from the middle of its front that are kept free of weeds. */ door: number; /** So many metres all round nothing grows: there is a fire in it. */ bare?: number }
 export const FEET_CELL = 0.5;
 /** The picture knows distances from this far inside to this far outside. */
 export const FEET_IN = 0.5, FEET_OUT = 3.5;
 
 /** Buildings with a door in front. */
 const DOORS = /house|cottage|store|lodge|barn|inn|smithy|chapel|stables|hall|armory|windmill|keep|tower|hut/;
+const FIRES: ReadonlySet<string> = new Set(['campfire', 'ember_brazier', 'watch_kettle', 'host_hearth', 'host_hearth_out', 'drawn_clamp', 'clamp']), SINGED = 1.9;
 /** Things that lie on the ground or hang over it and have no foot. */
 export function footOf(s: Pick<Structure, 'kind' | 'x' | 'z' | 'yaw' | 's'>): Foot[] {
   const f = FOOTPRINTS[s.kind], k = s.s, base = { yaw: s.yaw, wild: 0, door: 0 };
   if (!f || f.k === 'none') return [];
-  if (f.k === 'circle') return [{ ...base, x: s.x, z: s.z, hx: f.r * k * 0.94, hz: f.r * k * 0.94, round: true, door: DOORS.test(s.kind) ? 1.3 : 0 }];
+  if (f.k === 'circle') return [{ ...base, x: s.x, z: s.z, hx: f.r * k * 0.94, hz: f.r * k * 0.94, round: true, door: DOORS.test(s.kind) ? 1.3 : 0, ...(FIRES.has(s.kind) ? { bare: SINGED } : {}) }];
   if (f.k === 'box') return [{ ...base, x: s.x, z: s.z, hx: f.hx * k, hz: f.hz * k, round: false, door: DOORS.test(s.kind) ? 1.4 : 0 }];
   // A gate is two posts with a way between them.
   const half = (f.hx - f.open) / 2, off = (f.open + half) * k, c = Math.cos(s.yaw), n = Math.sin(s.yaw);
@@ -46,6 +47,7 @@ export function feetTexture(b: Bounds, feet: Iterable<Foot>, cell = FEET_CELL): 
     for (let r = r0; r <= r1; r++) for (let q = c0; q <= c1; q++) {
       const x = b.minX + (q + 0.5) * cell, z = b.minZ + (r + 0.5) * cell, v = Math.max(0, Math.min(255, Math.round(((footDistance(f, x, z) + FEET_IN) / (FEET_IN + FEET_OUT)) * 255))), i = (r * w + q) * 4;
       if (v < m[i]!) { m[i] = v; m[i + 1] = f.wild * 255; }
+      if (f.bare && footDistance(f, x, z) < f.bare) m[i + 2] = 255;
       if (f.door) { const dx = x - f.x, dz = z - f.z, out = dx * n + dz * c - f.hz, along = Math.abs(dx * c - dz * n); if (out > -0.6 && out < 2.4 && along < f.door + 0.4) m[i + 2] = Math.max(m[i + 2]!, 255 * Math.min(1, (f.door + 0.4 - along) / 0.4)); }
     }
   }

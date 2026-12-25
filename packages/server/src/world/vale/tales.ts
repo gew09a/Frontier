@@ -52,9 +52,12 @@ export function openGoals<T extends TaleGoal['t']>(p: PlayerEntity, kind: T): { 
 
 // ── What counts ─────────────────────────────────────────────────────────────────
 
-/** Unlucky in a row, per player and tale. After this many nothing is left to chance. */
+/** Unlucky so often in a row, and nothing is left to chance the next time. */
 const PATIENCE = 4;
-const unlucky = new WeakMap<PlayerEntity, Map<string, number>>();
+/** And so many of them an errand takes at the very most, a third more than on average: whoever has bad luck all along does not stand about until the next ones have come back. */
+const atMost = (count: number, chance: number): number => Math.round((count / chance) * 1.3);
+/** Per player and goal: missed in a row, and tried altogether since the errand began. */
+const luck = new WeakMap<PlayerEntity, Map<string, { row: number; tries: number }>>();
 
 /** Called for everybody with a share in the kill, their party included. */
 export function creditTales(zone: Zone, p: PlayerEntity, e: EnemyEntity): void {
@@ -62,9 +65,10 @@ export function creditTales(zone: Zone, p: PlayerEntity, e: EnemyEntity): void {
   for (const { tale, i, goal } of openGoals(p, 'kill')) if (goal.enemies.includes(e.def.id) && isMeant(tale, e.def.id, e.level)) advance(p, tale.id, i);
   for (const { tale, i, goal } of openGoals(p, 'collect')) {
     if (!goal.from.includes(e.def.id) || !isMeant(tale, e.def.id, e.level)) continue;
-    const misses = unlucky.get(p) ?? new Map<string, number>(), n = misses.get(tale.id) ?? 0, found = n >= PATIENCE || zone.rng() < goal.chance;
-    misses.set(tale.id, found ? 0 : n + 1);
-    unlucky.set(p, misses);
+    const all = luck.get(p) ?? new Map<string, { row: number; tries: number }>(), key = `${tale.id} ${i}`, had = all.get(key), have = findTale(p, tale.id)!.parts[i]!;
+    // Nothing found yet, and yet something was once: that was another time.
+    const l = had && (have > 0 || had.tries === had.row) ? had : { row: 0, tries: 0 }, found = l.row >= PATIENCE || atMost(goal.count, goal.chance) - l.tries <= goal.count - have || zone.rng() < goal.chance;
+    all.set(key, { row: found ? 0 : l.row + 1, tries: l.tries + 1 }); luck.set(p, all);
     if (found) advance(p, tale.id, i);
   }
 }

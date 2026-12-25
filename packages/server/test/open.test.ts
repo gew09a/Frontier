@@ -66,7 +66,8 @@ describe('those who start nothing', () => {
   it('stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other', () => {
     const wrong: string[] = [], land = collisionForZone(CONTINENT); let n = 0, over = 0;
     for (const b of BOOKS) for (const lane of planOf(b.id)!.lanes) {
-      expect(lengthOf(lane), b.id).toBeGreaterThan(100);
+      // Those of the authors are long; the shortest one from a camp to the road goes round a tent and no farther (realm/approach.ts).
+      expect(lengthOf(lane), b.id).toBeGreaterThan(20);
       const cells = new Set(lane.flatMap((q) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((k) => `${Math.floor(q.x / CELL_M) + i},${Math.floor(q.z / CELL_M) + k}`)))), here = [...cells].flatMap((c) => { const [cx, cz] = c.split(',').map(Number) as [number, number]; return realmCell(cx, cz).spawns; });
       // Somebody walks it, with the feet of a player and nothing else.
       const move = createMoveState(lane[0]!.x, lane[0]!.z, 0, land); let seq = 0;

@@ -252,8 +252,12 @@ describe('tales', () => {
     if (g.t !== 'collect') throw new Error('unreachable');
     setTale(s.p, t.id, 'active');
     a.zone.rng = () => 0.999;
-    kill(a, s, g.from[0]!, 10);
-    expect(s.p.tales.active[0]!.parts).toEqual([2]);
+    kill(a, s, g.from[0]!, 4); expect(s.p.tales.active[0]!.parts).toEqual([0]);
+    kill(a, s, g.from[0]!, 1); expect(s.p.tales.active[0]!.parts).toEqual([1]);
+    // And never more of them than a third over the average: with nine they have all the wax, however the dice fall.
+    kill(a, s, g.from[0]!, Math.round((g.count / g.chance) * 1.3) - 5); expect(s.p.tales.active[0]!.parts).toEqual([g.count]);
+    // The next time one begins anew.
+    setTale(s.p, t.id, 'active'); kill(a, s, g.from[0]!, 1); expect(s.p.tales.active[0]!.parts).toEqual([0]);
   });
 
   it('calls nobody back for what he has outgrown, still gives it to whoever asks, and lets him go on to the next page', () => {

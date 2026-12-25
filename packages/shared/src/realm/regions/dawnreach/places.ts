@@ -45,28 +45,28 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   letter_elm: {
     name: 'The Letter Elm', blurb: 'Where one nails a letter if one cannot pay the post. Something reads them.', levels: [19, 20], at: by('fairlode', 'nw', 430, { want: ['high', 'offroad'], within: 90 }), r: 180,
     packs: [{ who: ['letter_crow', 'letter_crow'], share: 4 }, { who: ['letter_crow'], share: 2 }, { who: ['kennel_hound'], share: 2 }, { who: ['hop_boar'], share: 1 }], every: 40,
-    grounds: ['hamlet', 'hedge_lane*2', 'fields*2', 'den', 'travellers'],
+    grounds: ['letter_tree', 'hamlet', 'hedge_lane', 'fields*2', 'travellers', 'pinfold'],
   },
   crown_hill: {
     name: 'Crown Hill', blurb: 'Every king was crowned up here, in the rain, by tradition. The last one had a cold.', levels: [20, 21], at: by('dawnreach_landmark_3'), r: 170,
     packs: [{ who: ['kennel_hound', 'kennel_hound'], share: 3 }, { who: ['hop_boar'], share: 2 }, { who: ['chase_stag'], share: 2, levels: [21, 21] }], every: 44,
-    grounds: ['stone_row*2', 'chapel_ruin', 'cairns', 'wall_run*2', 'burial'],
+    grounds: ['stone_row*2', 'mason_yard', 'chapel_ruin', 'cairns', 'wall_run'],
   },
   promised_acres: {
     name: 'The Promised Acres', blurb: 'One acre for every man of the Ninth, on his return. All staked, all named, all thistles.', levels: [20, 21], at: by('fairlode', 'n', 540, { want: 'flat', within: 90 }), r: 195,
     packs: [{ who: ['straw_settler'], share: 4 }, { who: ['straw_settler', 'straw_settler'], share: 2 }, { who: ['hop_boar'], share: 1, levels: [20, 20] }, { who: ['letter_crow', 'letter_crow'], share: 2 }], every: 41,
-    grounds: ['fields*6', 'farm*2', 'burnt_farm', 'hedge_lane*2'],
+    grounds: ['fields*4', 'farm', 'allotments*2', 'lynchets', 'burnt_farm'],
   },
   // ── South: hops, mills, and men who went home ──
   hop_gardens: {
     name: 'The Hop Gardens', blurb: 'Poles and wire, and green rooms between them. Pick what you like, somebody has already.', levels: [18, 20], at: between('long_quern', 'dawnhold', 0.45, { aside: 130, want: 'flat', within: 80 }), r: 200,
     packs: [{ who: ['forager', 'forager_bow'], share: 3 }, { who: ['forager'], share: 3 }, { who: ['hop_boar'], share: 3 }], every: 38,
-    grounds: ['withies*4', 'farm*2', 'fields*2', 'hedge_lane*2'],
+    grounds: ['hop_garden*4', 'farm', 'rick_yard', 'fields', 'bee_garth'],
   },
   long_leave: {
     name: 'The Long Leave', blurb: 'Forty men and one kettle, in the willows by the river. They get up when a stick breaks.', levels: [19, 20], at: by('dawnreach_camp_2'), r: 145,
     packs: [{ who: ['provost_man'], share: 3 }, { who: ['provost_man', 'forager_bow'], share: 2 }, { who: ['meadow_toad'], share: 2, want: 'shore', levels: [20, 20] }], every: 42,
-    grounds: ['robbers', 'boats', 'withies', 'burnt_farm'],
+    grounds: ['robbers', 'boats', 'drovers_halt', 'withies', 'burnt_farm'],
   },
   keep_fields: {
     name: 'The Glacis', blurb: 'Cut flat for a clear shot, by the book. The stones along the path are whitewashed weekly.', levels: [22, 23], at: by('deserters_keep'), r: 215,
@@ -77,53 +77,53 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   customs_house: {
     name: 'The Old Customs House', blurb: 'Every barge and cart for the war was weighed here. The scales have rusted at nothing.', levels: [19, 20], at: by('dawnreach_landmark_2', 'w', 140, { want: 'flat', within: 60 }), r: 160,
     packs: [{ who: ['paper_runner', 'paper_runner'], share: 3 }, { who: ['paper_runner'], share: 2 }, { who: ['press_hand'], share: 2 }], every: 38,
-    grounds: ['boats', 'convoy', 'hamlet', 'robbers', 'wreck_line'],
+    grounds: ['boats', 'convoy', 'meal_yard', 'robbers', 'breakers'],
   },
   slow_meadows: {
     name: 'The Slow Meadows', blurb: 'Under water since they shut the sluices. The cows were told in writing.', levels: [20, 21], at: by('dawnhold', 'se', 560, { want: ['low', 'flat'], within: 140 }), r: 205,
     packs: [{ who: ['meadow_toad'], share: 3 }, { who: ['meadow_toad', 'meadow_toad'], share: 2 }, { who: ['standing_water'], share: 2 }, { who: ['sluice_jaw'], share: 2 }], every: 41,
-    grounds: ['fields*3', 'burnt_farm*2', 'hamlet', 'hurdles*3', 'mill'],
+    grounds: ['drowned_meadow*3', 'burnt_farm', 'hamlet', 'grange', 'mill'],
   },
   terraces: {
     name: 'The Long Terraces', blurb: 'Where money goes for the air. The hedges are cut to look like swans, and the men like men.', levels: [20, 21], at: by('dawnhold', 'ne', 560, { want: 'flat', within: 90 }), r: 190,
     packs: [{ who: ['footman'], share: 3 }, { who: ['footman', 'footman'], share: 2 }, { who: ['kennel_hound', 'kennel_hound'], share: 2 }, { who: ['footman', 'kennel_hound'], share: 2 }], every: 41,
-    grounds: ['hedge_lane*4', 'farm', 'fields*2', 'wall_run'],
+    grounds: ['clipped_garden*3', 'hedge_lane', 'physic_garden', 'fields'],
   },
   bleachfields: {
     name: 'The Bleachfields', blurb: 'Acres of wet cloth, pegged out in rows. Mostly shirts. Nobody has asked for them back.', levels: [20, 21], at: by('dawnhold', 'nw', 400, { want: ['shore', 'flat'], within: 110 }), r: 175,
     packs: [{ who: ['vat_slough'], share: 3 }, { who: ['tenter_spider', 'tenter_spider'], share: 3 }, { who: ['tenter_spider'], share: 1 }, { who: ['paper_runner'], share: 1, levels: [20, 20] }], every: 39,
-    grounds: ['withies*4', 'mill', 'hamlet', 'boats'],
+    grounds: ['bleaching*4', 'mill', 'hamlet', 'ropewalk'],
   },
   cloister: {
     name: 'The Evening Cloister', blurb: 'A ruin by day. Three nights a week there are carriages, and no lamps on them.', levels: [21, 22], at: by('undercroft'), r: 185,
     packs: [{ who: ['lamp_bearer', 'lamp_bearer', 'lamp_bearer'], share: 3 }, { who: ['lamp_bearer', 'lamp_bearer', 'usher'], share: 3 }, { who: ['usher', 'reader'], share: 3 }], every: 41,
-    grounds: ['chapel_ruin*2', 'burial', 'hedge_lane*2', 'wall_run', 'fields'],
+    grounds: ['chapel_ruin*2', 'physic_garden', 'clipped_garden', 'burial', 'fields'],
   },
   // ── North ──
   landings: {
     name: 'The Night Landings', blurb: 'No name on the boats, no lamp at the stern, and the very best manners if one asks.', levels: [21, 22], at: by('dawnhold', 'n', 530, { want: ['shore', 'flat'], within: 110 }), r: 165,
     packs: [{ who: ['night_bargee'], share: 3 }, { who: ['night_bargee', 'barge_gunner'], share: 3 }, { who: ['kennel_hound', 'kennel_hound'], share: 1 }], every: 40,
-    grounds: ['boats*3', 'wreck_line*2', 'robbers', 'burnt_farm'],
+    grounds: ['boats*2', 'wreck_line', 'breakers', 'ropewalk', 'robbers'],
   },
   the_chase: {
     name: 'The Crown Chase', blurb: 'The King\'s own deer. He has not come for four years, and they have begun to take it personally.', levels: [21, 22], at: by('dawnreach_camp_4', 'e', 230), r: 200,
     packs: [{ who: ['chase_stag'], share: 3 }, { who: ['kennel_hound', 'kennel_hound', 'kennel_hound'], share: 3 }, { who: ['chase_bear'], share: 1 }, { who: ['kennel_hound', 'kennel_hound'], share: 2 }], every: 43,
-    grounds: ['windfall*2', 'hedge_lane*2', 'den*2', 'wood_yard', 'grove', 'farm'],
+    grounds: ['deer_park*3', 'windfall', 'den', 'wood_yard', 'pannage'],
   },
   beacon: {
     name: 'Beacon Hill', blurb: 'To be lit if the line breaks. One can see it from the whole city, or could, before the poplars.', levels: [22, 23], at: by('dawnreach_landmark_4', 's', 190, { want: 'high', within: 90 }), r: 170,
     packs: [{ who: ['usher', 'reader'], share: 2 }, { who: ['chase_bear'], share: 1 }, { who: ['chase_stag'], share: 2 }, { who: ['usher', 'lamp_bearer', 'lamp_bearer'], share: 2 }], every: 43,
-    grounds: ['beacon*2', 'battle', 'wall_run*2', 'sheepfold', 'burnt_farm'],
+    grounds: ['beacon*2', 'dew_pond', 'sheepfold', 'battle', 'wall_run', 'lynchets'],
   },
   lampwater: {
     name: 'Lampwater', blurb: 'They throw them in when they are done with them. On a still night the lake gives a little light back.', levels: [22, 23], at: by('dawnreach_gate_1', 'ne', 170, { want: ['shore', 'flat'], within: 130 }), r: 190,
     packs: [{ who: ['put_out'], share: 3 }, { who: ['wick_wraith'], share: 3, want: 'shore' }, { who: ['put_out', 'put_out'], share: 1 }, { who: ['lamp_bearer', 'lamp_bearer', 'usher'], share: 1, levels: [22, 22] }], every: 41,
-    grounds: ['boats*2', 'paupers*2', 'chapel_ruin', 'dead_wood*2', 'posts'],
+    grounds: ['lamp_shore*2', 'boats', 'paupers', 'chapel_ruin', 'dead_wood'],
   },
   saint_orrins: {
     name: 'Saint Orrin\'s', blurb: 'A priory hospital. The beds are gone, the patients keep coming, and all of them ask the way south.', levels: [23, 24], at: by('dawnreach_ruin_3'), r: 195,
     packs: [{ who: ['footsore', 'footsore'], share: 4 }, { who: ['footsore', 'still_aiming'], share: 3 }, { who: ['dead_captain'], share: 1 }], every: 39,
-    grounds: ['chapel_ruin*2', 'burial*2', 'travellers', 'paupers*2', 'fields'],
+    grounds: ['field_hospital*2', 'chapel_ruin', 'burial*2', 'physic_garden', 'paupers'],
   },
   last_mile: {
     name: 'The Last Mile', blurb: 'After this the road goes in under the dark. People have been known to stop here and count their fingers.', levels: [23, 24], at: by('dawnreach_ruin_3', 'w', 390, { want: 'flat', within: 80 }), r: 180,
@@ -145,7 +145,7 @@ export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['hop_boar'], share: 3 }, { who: ['kennel_hound', 'kennel_hound'], share: 3 }, { who: ['letter_crow'], share: 2 }, { who: ['meadow_toad'], share: 2, want: 'shore' }, { who: ['chase_stag'], share: 2, want: 'high' }],
   every: 58,
   landmarks: ['mill', 'beacon', 'chapel_ruin', 'broch', 'mill', 'beacon', 'broch', 'mill'],
-  grounds: ['farm*4', 'burnt_farm*5', 'fields*7', 'hedge_lane*5', 'hamlet*3', 'burnt_hamlet*3', 'wall_run*5', 'mill*3', 'travellers*3', 'convoy*2', 'battle*4', 'parade*2', 'chapel_ruin', 'burial', 'sheepfold*2', 'toll*2', 'beacon'],
+  grounds: ['farm*4', 'burnt_farm*5', 'fields*6', 'rick_yard*2', 'grange*2', 'deer_park*2', 'bee_garth', 'hedge_lane*4', 'hamlet*3', 'burnt_hamlet*3', 'wall_run*3', 'mill*3', 'travellers*3', 'convoy*2', 'battle*4', 'parade*2', 'chapel_ruin', 'burial', 'sheepfold*2', 'toll*2', 'beacon'],
 };
 
 export const CAMPS: readonly CampDraft[] = [
