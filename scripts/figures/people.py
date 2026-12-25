@@ -43,7 +43,23 @@ def cloth_from_body(T, bones, keep, pad, sub=True):
     return v, f, w
 def body_col(T): v, f, _, i = subset(T.P.v, T.P.faces); return v, f
 
-def finish(T, name, folk=None, skin='#c99a7c', hair='#4a3324', eye='#5d6f78', grip='shield', look=None, look2=None, grime=.3, mud=.5, hide=(), brow=1., dust=(.36, .30, .22), **pf):
+def finish(T, name, folk=None, skin='#dba188', near_skin=6500, grip='shield', look=None, look2=None, grime=.2, mud=.3, dust=(.36, .30, .22), **pf):
+    """With a modelled head (T.head): the body gives its neck and what is bare; everything else comes as pieces."""
+    P, H = T.P, T.head; t = time.time(); H.paint(f'{OUT}/{name}.png', skin=skin, **pf); from cloth import tuck; tuck(T); T.add(H.skin(), H.ears(skin)); cover = [p for p in T.pieces if p.name not in ('eyes', 'hair', 'beard', 'face', 'ear')]; vs, fs, o = [], [], 0
+    for p in cover: vs.append(p.v); fs += [tuple(i + o for i in q) for q in p.f]; o += len(p.v)
+    n = vnormals(P.v, P.faces); seen = np.ones(len(P.v), bool)
+    if fs:
+        tr = BVHTree.FromPolygons([tuple(x) for x in np.concatenate(vs)], fs); R = bake.sphere(14)
+        for i in P.body: tt = unit(np.cross(n[i], [.02, 1, .01])); M3 = np.c_[tt, np.cross(n[i], tt), n[i]]; seen[i] = any(tr.ray_cast(Vector(P.v[i] - n[i] * .012), Vector(d), .11)[0] is None for d in (R @ M3.T))
+    if getattr(T, 'gloved', False): seen &= ~(P.w[:, BI['handL']] + P.w[:, BI['handR']] > .5)
+    _, tt = face.polar(P.v, H.world(H.c)); hd = P.w[:, BI['head']] > .3; F = [q for q in P.faces if any(seen[i] for i in q) and not (hd[q].all() and tt[q].min() > H.t[0] + .030)]
+    # blood shows where bone or a joint lies near the skin
+    c = np.tile(lin(rgb(skin)), (len(P.v), 1)); J = P.J; red = np.zeros(len(P.v))
+    for j, wd in (('elbow', .055), ('knee', .070), ('finger-3-1', .050), ('finger-3-3', .045), ('foot-2', .070), ('ankle', .05)):
+        for s_ in 'lr': red = np.maximum(red, np.exp(-(np.linalg.norm(P.v - J[f'{s_}-{j}'], axis=1) / wd) ** 2))
+    c *= 1 + (np.array([1.04, .82, .80]) - 1) * (red * .8)[:, None]; T.meta = dict(grip=grip, look=look or [.22, 0, 1., 1.], look2=look2 or [1.02, .8, 0., 1.], **(dict(folk=folk) if folk is not None else {}))
+    r = bake.bake(T, f'{OUT}/{name}', F, dict(f=[[0] * len(q) for q in F], uv=np.array([[-1., -1.]])), c, grime=grime, mud=mud, dust=dust, near_skin=near_skin); print(name, 'triangles', r[0], 'corners', r[1], 'pieces', len(T.pieces), f'{time.time() - t:.1f}s', flush=True)
+def finish_old(T, name, folk=None, skin='#c99a7c', hair='#4a3324', eye='#5d6f78', grip='shield', look=None, look2=None, grime=.3, mud=.5, hide=(), brow=1., dust=(.36, .30, .22), **pf):
     P = T.P; t = time.time(); tuck(T); pic, uv, M = face.paint(P, skin=skin, hair=hair, eyes=eye, brows=brow, grime=grime * .55, **pf); Image.fromarray(pic[..., :3]).save(f'{OUT}/{name}.png', optimize=True)
     ev, ef, ec = face.eye_colours(P, eye); e = Piece(ev, ef, np.tile(only('head'), (len(ev), 1)), ec, 'skin', .93, 0., 80, 'eyes', dirt=0); e.c = np.where(e.c <= .0031308, e.c * 12.92, 1.055 * np.maximum(e.c, 1e-9) ** (1 / 2.4) - .055); T.add(e)
     # skin that something covers closely is not drawn
@@ -74,6 +90,7 @@ def finish(T, name, folk=None, skin='#c99a7c', hair='#4a3324', eye='#5d6f78', gr
     T.meta = dict(grip=grip, look=look or [.15, .12, 1, .95], look2=look2 or [1, 1, 1, 0], **(dict(folk=folk) if folk is not None else {}))
     r = bake.bake(T, f'{OUT}/{name}', F, dict(f=U2, uv=uvx), cl, grime=grime, mud=mud, dust=dust); print(name, 'triangles', r[0], 'corners', r[1], 'pieces', len(T.pieces), f'{time.time() - t:.1f}s', flush=True)
 
+from head import *
 CAST = {}
 def cast(f): CAST[f.__name__] = f; return f
 RED, STEEL, BRASS, LEATHER = '#7d1f1e', '#838a93', '#86683a', '#5e3d20'
@@ -100,7 +117,7 @@ def A_warrior(helm=False):
     if helm: helmet(T, st, br, pad=.030, rim=.014, comb=.026)
     else: hair(T, '#5a3420', 'short', big=1.45, thick=1.35)
     if not helm: beard(T, '#5a3420', length=.016)
-    finish(T, 'A_warrior' + ('_helm' if helm else ''), hair='#4f2e1d', skin='#c98f6b', eye='#4f7390', stubble=.7, years=.35, look=[.45, .30, 1., 1.06], look2=[1.05, .9, 1.1, 0], grime=.50, mud=.45, scars=[(-.052, .035, -.030, -.012, .0013)])
+    finish_old(T, 'A_warrior' + ('_helm' if helm else ''), hair='#4f2e1d', skin='#c98f6b', eye='#4f7390', stubble=.7, years=.35, look=[.45, .30, 1., 1.06], look2=[1.05, .9, 1.1, 0], grime=.50, mud=.45, scars=[(-.052, .035, -.030, -.012, .0013)])
 def by(T, *names): return [p for p in T.pieces if p.name in names]
 @cast
 def B_warrior(helm=False):
@@ -120,7 +137,7 @@ def B_warrior(helm=False):
     if helm: helmet(T, st, None, kind='kettle', coif='#74777a', comb=.008)
     else: hair(T, '#5b4a38', 'short'); 
     beard(T, '#5a4836', length=.016)
-    finish(T, 'B_warrior' + ('_helm' if helm else ''), hair='#55442f', skin='#b98a6b', eye='#5a6a5e', stubble=.9, years=.7, look=[.30, .10, 1., 1.], look2=[1., .9, 1., 0], grime=.38, mud=.75)
+    finish_old(T, 'B_warrior' + ('_helm' if helm else ''), hair='#55442f', skin='#b98a6b', eye='#5a6a5e', stubble=.9, years=.7, look=[.30, .10, 1., 1.], look2=[1., .9, 1., 0], grime=.38, mud=.75)
 @cast
 def C_warrior(helm=False):
     """Long, lean and used up: blackened plate with rust in it, rags, a face with nothing to spare."""
@@ -134,7 +151,7 @@ def C_warrior(helm=False):
     sword(T, blade='#77787a', hilt='#4b4238', grip='#241a16', long=1.04, wide=.046, guard=.25); shield(T, face_c='#3a2422', rim_c='#4b4a47', boss='#54524e', w=.44, h=.78)
     if helm: helmet(T, st, br, kind='barbute', comb=.024, rim=.005, gloss=.42)
     else: hair(T, '#241d1b', 'long')
-    finish(T, 'C_warrior' + ('_helm' if helm else ''), hair='#241d1b', skin='#a98975', eye='#7d8c92', stubble=.75, years=.75, look=[.5, .12, 1.1, .72], look2=[1.12, 1.2, .8, 0], grime=.62, mud=.8, red=.6, lips=.6, scars=[(.012, .050, .034, -.034, .0013)], dust=(.20, .15, .11))
+    finish_old(T, 'C_warrior' + ('_helm' if helm else ''), hair='#241d1b', skin='#a98975', eye='#7d8c92', stubble=.75, years=.75, look=[.5, .12, 1.1, .72], look2=[1.12, 1.2, .8, 0], grime=.62, mud=.8, red=.6, lips=.6, scars=[(.012, .050, .034, -.034, .0013)], dust=(.20, .15, .11))
 def grip_at(T, side='R'):
     """Middle of what a hand holds, and its axes: x across the palm, y up the arm, z along the shaft."""
     P = T.P; i = BI['hand' + side]; F, a = P.F[i], P.at[i]; return a + F[:, 0] * P.palm * (1 if side == 'R' else -1) + F[:, 1] * P.grip[1], F
@@ -175,7 +192,7 @@ def A_mage():
     T.add(T.shoe('#4a3324', pad=.010, solid=.020)); T.add(T.belt(LEATHER, h + .105, w=.070, pad=.056, thick=.008, metal=GOLD, tail=0, buckle=1.1)); skirt(T, '#8f2f2a', h + .07, .50, u=(-.17, .17), flare=1.0, pleats=4, amp=.004, nu=10, nt=14, tris=4000, pad=.072, trim=GOLD, trimw=.022, thick=.005, name='tabard')
     cape(T, BLUE, length=.36, width=.60, wrap=2.62, folds=7, amp=.010, flare=1.25, thick=.008, trim=GOLD, trimw=.030, more=by(T, 'surcoat'), tris=2200, name='mantle'); T.add(T.gorget(GOLD, None, pad=.020, lames=1, high=.42, rim=.010, flare=.030, thick=.006)); hood_down(T, '#1f3368', size=1.05)
     F = hipF(1.15); book(T, np.array([.262, h - .06, .085]), F, only({'hips': .6, 'legL': .4})); T.add(T.pouch(np.array([-.235, h - .01, .11]), (.10, .12, .055), hipF(-1.0), only({'hips': .7, 'legR': .3}), LEATHER, '#7f5533'))
-    staff(T); hair(T, '#8d8a86', 'swept', big=1.35, thick=1.3); beard(T, '#96938e', length=.040); finish(T, 'A_mage', grip='staff', hair='#85827d', skin='#c4906f', eye='#4f86ad', stubble=.6, years=.8, look=[.45, .30, 1., 1.06], look2=[1.05, .9, 1.1, 0], grime=.14, mud=.30)
+    staff(T); hair(T, '#8d8a86', 'swept', big=1.35, thick=1.3); beard(T, '#96938e', length=.040); finish_old(T, 'A_mage', grip='staff', hair='#85827d', skin='#c4906f', eye='#4f86ad', stubble=.6, years=.8, look=[.45, .30, 1., 1.06], look2=[1.05, .9, 1.1, 0], grime=.14, mud=.30)
 @cast
 def A_ranger():
     """Forest green and brown: hooded short cloak, leather over wool, high boots, quiver and a long bow. A woman of thirty, strong in the shoulders."""
@@ -188,7 +205,7 @@ def A_ranger():
     T.add(T.shoe('#5a3a22', pad=.012, solid=.022), T.shaft('#5a3a22', top=.02, pad=.014, folds=.005)); T.add(T.tube_plate('knee', .10, .52, {'legL': .6, 'shinL': .4}, '#6d4729', None, .020, 0, nu=22, nt=4, extra=lambda u, t, p, q: .012 * (1 - q), layer='leather', gloss=.3, metal=0., name='bootcuff'))
     baldric(T, '#4d2f1b', high=-.75, pad=.030); cape(T, '#35502d', length=.92, width=.56, folds=4.5, amp=.036, flare=1.4, thick=.008, back=.045, more=by(T, 'back', 'pauldron'), tris=2200); hood_down(T, '#35502d', size=1.25); quiver(T); bow(T)
     T.add(T.pouch(np.array([-.205, h + .0, .11]), (.10, .11, .055), hipF(-1.0), only({'hips': .7, 'legR': .3}), hide, '#8a5c37'))
-    hair(T, '#7a3f22', 'tied', big=1.3, thick=1.2); finish(T, 'A_ranger', grip='bow', hair='#6a361e', skin='#cf9873', eye='#5b7a4c', brow=.75, years=.12, lips=1., look=[.45, .30, 1., 1.06], look2=[1.05, .9, 1.1, 0], grime=.18, mud=.35)
+    hair(T, '#7a3f22', 'tied', big=1.3, thick=1.2); finish_old(T, 'A_ranger', grip='bow', hair='#6a361e', skin='#cf9873', eye='#5b7a4c', brow=.75, years=.12, lips=1., look=[.45, .30, 1., 1.06], look2=[1.05, .9, 1.1, 0], grime=.18, mud=.35)
 @cast
 def A_townswoman():
     """Kirtle, rolled sleeves, apron, a kerchief: forty, used to carrying."""
@@ -196,7 +213,7 @@ def A_townswoman():
     shirt(T, '#d9ceb4', sleeve=.60, pad=.018, grow=.12, tris=1900); shirt(T, W1, sleeve=.20, pad=.024, grow=.05, layer='wool', tris=1600, name='surcoat', open_=.075); skirt(T, W1, h + .13, .075, flare=1.62, pleats=8, amp=.026, pad=.026, tris=2300, legs=.85, thick=.007, name='skirt', trim='#5c2c33', trimw=.05)
     skirt(T, '#d3c8ac', h + .12, .34, u=(-.92, .92), flare=1.35, pleats=5, amp=.012, pad=.050, nu=40, nt=20, tris=4000, legs=.85, layer='linen', thick=.005, name='apron'); T.add(T.belt('#d3c8ac', h + .125, w=.040, pad=.052, thick=.005, metal='#d3c8ac', tail=0, buckle=.01)); T.add(T.belt(LEATHER, h + .095, w=.030, pad=.058, thick=.006, metal=BRASS, tail=.16, buckle=1.))
     cape(T, '#55606a', length=.30, width=.50, wrap=2.35, folds=6, amp=.010, flare=1.15, thick=.007, more=by(T, 'surcoat'), tris=1600, name='shawl'); T.add(T.shoe('#4a3324', pad=.010, solid=.018)); T.add(T.pouch(np.array([.215, h - .03, .10]), (.09, .10, .05), hipF(1.0), only({'hips': .6, 'legL': .4}), LEATHER, '#7f5533'))
-    hair(T, '#6b4a30', 'short', big=1.3); headcloth(T, '#d9ceb4', pad=.024); finish(T, 'A_townswoman', folk=dict(relax=dict(rx=-.20, ry=-.02, rz=.30, rp=-.2, rh=.9, re=.25, lx=.20, ly=-.02, lz=.32, lh=-.9, lp=-.2, le=.25, spRx=.03)), hair='#5d3f28', skin='#cd9774', eye='#6d5a3e', brow=.8, years=.42, look=[.45, .30, 1., 1.02], look2=[1.05, .9, 1., 0], grime=.16, mud=.3)
+    hair(T, '#6b4a30', 'short', big=1.3); headcloth(T, '#d9ceb4', pad=.024); finish_old(T, 'A_townswoman', folk=dict(relax=dict(rx=-.20, ry=-.02, rz=.30, rp=-.2, rh=.9, re=.25, lx=.20, ly=-.02, lz=.32, lh=-.9, lp=-.2, le=.25, spRx=.03)), hair='#5d3f28', skin='#cd9774', eye='#6d5a3e', brow=.8, years=.42, look=[.45, .30, 1., 1.02], look2=[1.05, .9, 1., 0], grime=.16, mud=.3)
 @cast
 def A_farmer():
     """Seventy, bent, with hands that have held a spade all his life."""
@@ -205,7 +222,7 @@ def A_farmer():
     T.add(T.belt('#4d3421', h + .105, w=.052, pad=.046, thick=.007, metal='#8a8478', tail=.20)); T.add(T.shoe('#4d3726', pad=.014, solid=.024), T.shaft('#4d3726', top=.42, pad=.016, folds=.006)); T.add(T.tube_plate('shin', .40, .52, 'shinL', '#6a4e36', None, .024, 0, nu=20, nt=2, layer='leather', gloss=.3, metal=0., name='bootcuff'))
     cape(T, '#6d6a54', length=.26, width=.52, wrap=2.5, folds=6, amp=.008, flare=1.15, thick=.007, more=by(T, 'surcoat'), tris=1400, name='shawl')
     c, F = grip_at(T); z = np.linspace(-.80, .86, 9); T.add(tube(on(c, F, [[.004 * np.sin(q * 6), .006 * np.cos(q * 3), q] for q in z]), .0165, only('handR'), '#8a6a44', n=8, up=F[:, 0], layer='wood', gloss=.2)); k = dict(layer='steel', gloss=.45, metal=1.); T.add(tube(on(c, F, [[0, 0, .80], [0, 0, .875]]), .022, only('handR'), '#6b6a68', n=8, up=F[:, 0], **k)); T.add(tube(on(c, F, [[0, 0, .86], [0, -.03, .885], [0, -.06, .87]]), .010, only('handR'), '#6b6a68', n=6, up=F[:, 0], **k)); T.add(box(on(c, F, [[0, -.075, .80]])[0], (.15, .010, .15), F, only('handR'), '#7b7975', bev=.2, **k))
-    brimhat(T, '#8f7c4e', brim=.100, crown=.018, droop=.034); hair(T, '#b9b4aa', 'short', big=1.3); beard(T, '#c2beb5', length=.032); finish(T, 'A_farmer', folk=dict(relax=dict(hipY=-.05, spRx=.24, chRx=.18, hdRx=-.30, rx=-.30, ry=.02, rz=.36, rp=-1.55, lx=.24, ly=-.12, lz=.22, lh=-.5, le=.2), gait=dict(stride=.8, lean=.12)), hair='#aaa59b', skin='#bf8562', eye='#64707a', stubble=.4, years=1., red=1.5, look=[.45, .30, 1., 1.02], look2=[1.05, .9, 1., 0], grime=.26, mud=.5)
+    brimhat(T, '#8f7c4e', brim=.100, crown=.018, droop=.034); hair(T, '#b9b4aa', 'short', big=1.3); beard(T, '#c2beb5', length=.032); finish_old(T, 'A_farmer', folk=dict(relax=dict(hipY=-.05, spRx=.24, chRx=.18, hdRx=-.30, rx=-.30, ry=.02, rz=.36, rp=-1.55, lx=.24, ly=-.12, lz=.22, lh=-.5, le=.2), gait=dict(stride=.8, lean=.12)), hair='#aaa59b', skin='#bf8562', eye='#64707a', stubble=.4, years=1., red=1.5, look=[.45, .30, 1., 1.02], look2=[1.05, .9, 1., 0], grime=.26, mud=.5)
 @cast
 def A_host():
     """One of the Host: a quilted coat the colour of cold ash, a white hand on the front, a mask of fired clay, a pot for a helmet."""
@@ -225,6 +242,18 @@ def A_host():
     potlid(T, iron); hood_down(T, '#5d5a54', size=1.35, layer='wool'); shirt(T, '#5d5a54', sleeve=0., low=P.J['neck'][1] - .10, pad=.02, frames=0, tris=400, name='hood') if False else None
     c, F = grip_at(T); k = dict(layer='steel', gloss=.45, metal=1.); T.add(tube(on(c, F, [[0, 0, -.30], [0, .006, 0], [0, 0, .62]]), [.017, .019, .018], only('handR'), '#5a4231', n=8, up=F[:, 0], layer='wood', gloss=.2)); T.add(tube(on(c, F, [[0, 0, .44], [0, 0, .60]]), .028, only('handR'), iron, n=8, up=F[:, 0], **k))
     ax = np.array([[.02, .47], [-.02, .57], [-.12, .62], [-.19, .66], [-.215, .53], [-.20, .39], [-.12, .43], [-.03, .46]]); v = np.concatenate([[[x_, y, z] for y, z in ax] for x_ in (-.010, .010)]); v[[3, 4, 5, 11, 12, 13], 0] *= .12; n_ = len(ax); f = [list(range(n_)), [n_ + i for i in range(n_)][::-1]] + [[i, (i + 1) % n_, n_ + (i + 1) % n_, n_ + i][::-1] for i in range(n_)]; b_ = knit(Piece(on(c, F, v), f, np.tile(only('handR'), (len(v), 1)), '#6d6c6b', 'steel', .5, 1., 25, 'axe')); T.add(b_)
-    finish(T, 'A_host', grip='one', hair='#2a2624', skin='#8f8379', eye='#40464c', stubble=.4, years=.4, look=[.45, .30, 1., .96], look2=[1.05, 1., 1., 0], grime=.42, mud=.55, dust=(.26, .24, .22))
+    finish_old(T, 'A_host', grip='one', hair='#2a2624', skin='#8f8379', eye='#40464c', stubble=.4, years=.4, look=[.45, .30, 1., .96], look2=[1.05, 1., 1., 0], grime=.42, mud=.55, dust=(.26, .24, .22))
+MANLY = {'armslegs/%-lowerarm-muscle-incr': .9, 'armslegs/%-lowerarm-scale-horiz-incr': .5, 'armslegs/%-lowerarm-scale-depth-incr': .5, 'armslegs/%-upperarm-muscle-incr': .6, 'armslegs/%-upperarm-shoulder-muscle-incr': .7, 'torso/torso-muscle-dorsi-incr': .5, 'torso/torso-muscle-pectoral-incr': .6, 'torso/torso-vshape-incr': .2, 'armslegs/%-lowerleg-muscle-incr': .8, 'armslegs/%-upperleg-muscle-incr': .4, 'measure/measure-wrist-circ-decr': .3, 'measure/measure-knee-circ-decr': .3, 'measure/measure-ankle-circ-decr': .3, 'armslegs/%-foot-scale-incr': 1., 'stomach/stomach-tone-incr': .8}
+def man(curl=.32, **k): P = Person(**{**dict(tall=1.93, heads=6.5, hands=1.24, broad=.036, deep=.10, muscle=1., weight=.46, height=.5, ideal=.9, age=.5, curl=curl, more=MANLY), **k}); P.carve(1.9); return P
+def woman(curl=.32, **k): P = Person(**{**dict(tall=1.80, heads=6.5, sex=0., hands=1.16, broad=.006, muscle=.72, weight=.42, height=.5, ideal=.95, age=.5, curl=curl, more={'armslegs/%-lowerleg-muscle-incr': .4, 'armslegs/%-lowerarm-muscle-incr': .3, 'armslegs/%-foot-scale-incr': .5, 'measure/measure-ankle-circ-decr': .2, 'stomach/stomach-tone-incr': .5}), **k}); P.carve(1.1); return P
+LINEN = '#b3b0a2'
+@cast
+def S_man():
+    P = man(); T = Tailor(P); H = Head(T, MAN); put_on(T, H); h = P.at[BI['hips']][1]; sk = '#dca389'; T.add(*H.eyes(iris='#4a7fa3', skin=sk), *H.brows('#5a3220')); hair_man(T, H, '#6b3b22'); beard_man(T, H, '#74412a')
+    trousers(T, LINEN, end=h - .17, top=h + .13, pad=.015, frames=0, layer='linen', tris=1400); finish(T, 'S_man', skin=sk, near_skin=9000, grip='fists', grime=.1, mud=0., lips='#b9705e', shadow=.35, shadowc='#8a6455')
+@cast
+def S_woman():
+    P = woman(); T = Tailor(P); H = Head(T, WOMAN); put_on(T, H); h = P.at[BI['hips']][1]; sk = '#e0aa90'; T.add(*H.eyes(iris='#6f8f4a', skin=sk), *H.brows('#6b3f28', thick=.70, mean=-.15, lift=.004)); hair_woman(T, H, '#7a4a2c'); b = P.J['l-shoulder'][1]
+    trousers(T, LINEN, end=h - .12, top=h + .12, pad=.015, frames=0, layer='linen', tris=1300); band(T, LINEN, b - .275, b - .105, pad=.013, tris=1000); finish(T, 'S_woman', skin=sk, near_skin=9000, grip='fists', grime=.1, mud=0., lips='#c0655c', blush=.7)
 if __name__ == '__main__':
     for n in sys.argv[1:]: CAST[n.replace('_helm', '')](**({'helm': True} if n.endswith('_helm') else {}))

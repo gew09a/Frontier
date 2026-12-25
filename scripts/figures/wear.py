@@ -7,7 +7,9 @@ from mathutils.bvhtree import BVHTree
 from human import BI, BONES, unit, turn
 
 LAYER = {n: i for i, n in enumerate(('skin', 'linen', 'wool', 'leather', 'steel', 'mail', 'hair', 'wood'))}
-def rgb(h): h = h.lstrip('#'); return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
+def rgb(h):
+    if not isinstance(h, str): return np.asarray(h, float)
+    h = h.lstrip('#'); return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
 def lin(c): c = np.asarray(c, float); return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 def sm(x, a=0., b=1.): t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 

@@ -676,7 +676,13 @@ const PERSON_COLOR = /* glsl */`
   diffuseColor.rgb *= mix( 1.0, tint, l == 0 ? 0.6 : 1.0 ) ;
   // Seen from far away the pattern is only a tone.
   bend *= 2.0 * uPerson.z;
-  sheen = clamp( who.y * ( 0.65 + 0.7 * ( tint - 0.65 ) ), 0.0, 1.0 );
+  if ( vWho.z > 0.1 && uPerson2.w > 0.0 ) {
+    float ny = normalize( vBindN ).y + ( tint - 1.0 ) * 1.4;
+    float laid = mix( 0.62, 0.86, smoothstep( -0.50, -0.05, ny ) ); laid = mix( laid, 1.16, smoothstep( 0.10, 0.34, ny ) ); laid = mix( laid, 1.46, smoothstep( 0.52, 0.86, ny ) );
+    vec3 tone = mix( vec3( 0.84, 0.92, 1.12 ), vec3( 1.08, 1.02, 0.92 ), smoothstep( -0.3, 0.7, ny ) );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), laid * tone, uPerson2.w );
+  }
+  sheen = ( 1.0 - 0.75 * uPerson2.w * step( 0.1, vWho.z ) ) * clamp( who.y * ( 0.65 + 0.7 * ( tint - 0.65 ) ), 0.0, 1.0 );
   float grey = dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) );
   diffuseColor.rgb = max( vec3( 0.0 ), mix( vec3( grey ), diffuseColor.rgb, uPerson.w ) );
 }
@@ -695,12 +701,13 @@ const PERSON_OUT = /* glsl */`
   world = mix( world, sky * vec3( 0.62, 0.70, 0.84 ), smoothstep( 0.45, 1.0 + blur, ry ) );
   vec3 L = directionalLights[ 0 ].direction, H = normalize( V + L ); float sun = max( dot( normal, H ), 0.0 ), hard = exp2( 2.0 + 7.0 * sheen ), lit = max( dot( normal, L ), 0.0 );
   vec3 spot = directionalLights[ 0 ].color * pow( sun, hard ) * ( hard + 8.0 ) * 0.022 * smoothstep( 0.0, 0.2, lit ) * min( 1.0, dot( reflectedLight.directDiffuse, vec3( 1.0 ) ) / max( 0.02, dot( diffuseColor.rgb, vec3( 1.0 ) ) * lit ) );
-  float metal = who.z, strands = step( 5.5, who.x ) * step( who.x, 6.5 );
+  // Painted iron does not mirror: its light and its dark are laid on by hand, by the way each plane faces.
+  float hand = uPerson2.w, metal = who.z * ( 1.0 - hand ), strands = step( 5.5, who.x ) * step( who.x, 6.5 );
   vec3 f0 = mix( vec3( 0.04 ), diffuseColor.rgb * 1.10 * uPerson2.z, metal ), f = f0 + ( max( vec3( 1.0 - blur ), f0 ) - f0 ) * fres;
   outgoingLight *= 1.0 - 0.60 * metal;
   outgoingLight += ( world * f * ( metal > 0.1 ? 2.0 : 1.0 ) * open + spot * f * open ) * mix( smoothstep( 0.04, 0.5, sheen ), 1.0, metal ) * ( 1.0 - 0.75 * strands );
   // Nap of wool and down of skin: a breath of light at the very edge.
-  if ( who.x > 0.5 && who.x < 2.5 ) outgoingLight += diffuseColor.rgb * sky * pow( 1.0 - nv, 3.0 ) * 0.9 * open;
+  if ( who.x < 2.5 || strands > 0.5 ) outgoingLight += diffuseColor.rgb * sky * pow( 1.0 - nv, 3.0 ) * 0.9 * open;
 }
 `;
 function createPersonMaterial(head: THREE.Texture): THREE.MeshToonMaterial {

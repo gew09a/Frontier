@@ -65,9 +65,12 @@ def shirt(T, paint, sleeve=1., wide=0., low=None, trim=None, trimr=.010, pad=.01
             c_ = o_[l].mean(0)
             if abs(c_[0]) > sh[0]: p_ = o_[l]; k_ = np.r_[np.arange(0, len(l), max(1, len(l) // 26)), 0]; T.add(tube(p_[k_], trimr, w[l][k_], trim, n=6, cap=False, layer='linen', gloss=.45, name='band'))
     v2, f2, w2 = hem(relax(out, f, 1, .3), f, w, .004, .012); w2 = np.concatenate([w, w2[len(w):]]); return T.add(lighten(Piece(v2, f2, w2, paint, layer, gloss, 0., 70, name), tris))
+def band(T, paint, y0, y1, pad=.005, layer='linen', gloss=.10, name='band_', tris=900, arms=False):
+    """A plain strip of linen round the trunk."""
+    sx = abs(T.P.J['l-shoulder'][0]); v, f, w = tights(T, lambda c: y0 < c[1] < y1 and abs(c[0]) < sx * .92, pad, TRUNK); v, f, w = hem(v, f, w, .004, .01); return T.add(lighten(Piece(v, f, w, paint, layer, gloss, 0., 70, name), tris))
 def trousers(T, paint, end=.20, pad=.012, grow=.10, layer='wool', gloss=.12, tris=2000, top=None, frames=26):
-    P = T.P; top = P.at[BI['spine']][1] - .02 if top is None else top; keep = lambda c: end < c[1] < top and (abs(c[0]) < .30); v, f, w = tights(T, keep, pad); e = border(v, f); out = drape(v, f, e * 1., [body_mesh(T, lambda c: c[1] < top + .2 and abs(c[0]) < .32)], frames=frames, grow=grow, stiff=8, bend=.6, gap=.004, quality=5)
-    return T.add(lighten(Piece(relax(out, f, 1, .3), f, w, paint, layer, gloss, 0., 70, 'trousers'), tris))
+    P = T.P; top = P.at[BI['spine']][1] - .02 if top is None else top; keep = lambda c: end < c[1] < top and (abs(c[0]) < .30); v, f, w = tights(T, keep, pad); e = border(v, f); out = v if not frames else drape(v, f, e * 1., [body_mesh(T, lambda c: c[1] < top + .2 and abs(c[0]) < .32)], frames=frames, grow=grow, stiff=8, bend=.6, gap=.004, quality=5)
+    v2, f2, w2 = hem(relax(out, f, 1, .3), f, w, .004, .01); return T.add(lighten(Piece(v2, f2, w2, paint, layer, gloss, 0., 70, 'trousers'), tris))
 def leg_w(T, v, y0, y1, legs=.8, mid=.09, knees=True):
     """How a skirt follows two legs: not at all at the belt, more and more further down."""
     k = sm(v[:, 1], y0, y1) * legs; s = sm(v[:, 0], -mid, mid); w = np.zeros((len(v), len(BONES))); w[:, BI['hips']] = 1 - k; kn = sm(v[:, 1], T.j('l-knee')[1] + .06, T.j('l-knee')[1] - .30) * .55 if knees else np.zeros(len(v))

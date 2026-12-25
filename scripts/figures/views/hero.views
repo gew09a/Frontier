@@ -1,8 +1,0 @@
-A_warrior-front 640x960 mode=vale&people=A_warrior&at=town&hero=fig:A_warrior&turn=205&d=3.35&h=1.12&pitch=-1&fov=40
-A_warrior-back 640x960 mode=vale&people=A_warrior&at=town&hero=fig:A_warrior&turn=-25&d=3.35&h=1.12&pitch=-1&fov=40
-A_warrior-face 640x640 mode=vale&people=A_warrior&at=town&hero=fig:A_warrior&turn=207&d=1.05&h=1.80&pitch=-1&fov=30
-A_warrior-9m 1100x620 mode=vale&people=A_warrior&at=town&hero=fig:A_warrior&orbit=1&back=9&fov=50
-A_warrior-9mrun 1100x620 mode=vale&people=A_warrior&at=town&hero=fig:A_warrior&orbit=1&back=9&fov=50&act=run
-A_warrior-dusk 1100x620 mode=vale&people=A_warrior&at=town&hero=fig:A_warrior&orbit=1&back=5&fov=50&t=0.845
-A_warrior-hall 1100x620 mode=hall&people=A_warrior&at=nave&hero=fig:A_warrior
-A_warrior-poses 1500x700 people=A_warrior&mode=cells&mute=1&cols=4&sky=%239fa8a0&floor=%238b8a66&cells=fig:A_warrior~idle~0.3~35~4~1.2~ ~0.5;fig:A_warrior~run~0.1~60;fig:A_warrior~attack~0.12~30;fig:A_warrior~attack~0.24~30

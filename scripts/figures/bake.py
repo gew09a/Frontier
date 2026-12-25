@@ -42,7 +42,7 @@ def skin_chunk(P, faces, uvs, colour, most):
             q = (int(T[t, c]), *np.round(u[t, c] * 4096).astype(int).tolist())
             if q not in key: key[q] = len(V); V.append(T[t, c]); U.append(u[t, c])
             out[t, c] = key[q]
-    V, U = np.array(V), np.array(U); return [(v[V], out, N[V], W[V], np.where(U[:, :1] >= 0, 1., np.asarray(colour)[None]), U, LAYER['skin'], .32, 0., 1., 1.)]
+    V, U = np.array(V), np.array(U); return [(v[V], out, N[V], W[V], np.where(U[:, :1] >= 0, 1., np.asarray(colour)[None] if np.ndim(colour) == 1 else (colour[ids][i] * h[..., None]).sum(1)[V]), U, LAYER['skin'], .32, 0., 1., 1.)]
 def face_mouth(P): e, c = P.J['l-eye'], P.chin; return np.array([0, e[1] + (c - e[1]) * .62, e[2] + .01])
 EDGE = {0: .06, 1: .28, 2: .30, 3: .55, 4: .75, 5: .1, 6: .25, 7: .5}
 def curve(v, T, n):

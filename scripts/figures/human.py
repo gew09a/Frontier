@@ -139,6 +139,10 @@ class Person:
         s.faces = [[c[0] for c in f] for f in b.group['body']]; s.uvf = [[c[1] for c in f] for f in b.group['body']]
         s.eyes = [[c[0] for c in f] for g in ('helper-l-eye', 'helper-r-eye') for f in b.group[g]]; s.eyeuv = [[c[1] for c in f] for g in ('helper-l-eye', 'helper-r-eye') for f in b.group[g]]
         s.lashes = [[c[0] for c in f] for g in b.group if 'eyelashes' in g for f in b.group[g]]
+    def carve(s, k=.7, n=20):
+        """Fewer forms, clearer ones: the small unevenness goes, what a muscle is stands out. Head, hands and feet stay."""
+        from wear import relax
+        f = s.faces; w = 1 - np.clip(s.w[:, [BI[b] for b in ('head', 'handL', 'handR', 'footL', 'footR')]].sum(1) * 1.4, 0, 1); a = relax(s.v, f, 3, .5); b = relax(a, f, n, .6); d = a - b; L = np.linalg.norm(d, axis=1, keepdims=True); d = d * np.minimum(1, .015 / np.maximum(L, 1e-9)); s.v = np.where(np.isin(np.arange(len(s.v)), s.body)[:, None], s.v + (a + d * k - s.v) * w[:, None], s.v)
     @staticmethod
     def chin_y(v, j):
         """lowest point of the chin: in front of the throat"""
