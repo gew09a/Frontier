@@ -1,14 +1,90 @@
+71:06  L14          -> a lesson (39 m)
+71:14  L14  skill   Shield Slam 3
+71:18  L14  skill   Put Down 1
+71:23  L14  skill   Headlong Rush 2
+71:28  L14          -> a golden mark: Maud Tansley (118 m)
+71:43  L14  quest   She Counts People Now
+        offered at level 14, meant for 12
+71:45  L14          -> She Counts People Now: Laid down in Pennyfield (37 m)
+track -3248,1452 -3216,1449 -3183,1444 -3167,1440 -3167,1440 -3161,1440 -3166,1440 -3139,1439 -3139,1439 -3143,1440 -3169,1440 -3174,1440 -3182,1440 -3189,1441 -3196,1441 -3202,1441 -3208,1442 -3215,1
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/hubDay.test.ts (7 tests) 3386ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 754ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 520ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 896ms
-
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  14:49:48
-   Duration  6.34s (tests 54%, transform 38%, import 8%)
-
+warrior: level 14 after 75 min, 1 deaths, 150 kills, 15 quests, 23080 coins, 22 rides, off again for a fight 17 times; xp discovery 5680, kill 16243, objective 7920, quest 18915
+levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 1:43  13 at 29:02  14 at 62:10
+more than 3 min without news: 12:52-17:17 after Copper Brazier Stone of the Kiln (uncommon trinket 11); 23:48-29:02 after Redhanded Hauberk (rare chest 13); 30:43-34:24 after Copper Signet of the Whet
+time: walk 45%, fight 22%, read 10%, rest 5%, work 3%, idle 15%, dead 0%; words 7% of it all, the rest of the reading is buttons and lessons (offers 4.8%, rewards 2.3%, buttons 1.9%, lessons 0.5%, clo
+min  walk fight read rest work  alone  where | new
+  0    24   19    0    0   17     2  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
+  1    11    0   13    0   35     1  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); level level 12; done Nineteen Kitchens; gear Redhand
+  2    47    0   11    0    0     0  Third Milestone, The Long Hedges | quest The Fourth One Was Stolen; quest Two Wagons, Nailed
+  3    33    0   27    0    0     0  The Long Hedges, Wethercross | person Perkin; event One Short; person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; event At Larg
+  4    60    0    0    0    0     0  Wethercross | 
+  5    38    0   19    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); person Clemency Strake; done Two Wagons, Nailed; quest Four Columns to a
+  6    11    0   43    0    0     0  Wethercross | quest Sevens With a Hat On; skill Split Plate 1; skill Shield Bash 3; quest Four Dozen Candles; quest It Fits
+  7    39    0   18    0    0    20  Wethercross | quest Once a Month, on Foot; person Abel Crouch; quest Digging the Wrong Way
+  8    50    4    0    0    3    10  Wethercross, Gallows Rise | foe Down Wolf; foe Tor Ram; foe Downs Ghoul; foe Osier Bogling; place Gallows Rise
+  9    30   18   10    0    1     0  Gallows Rise | person Josse Tully; foe Ash Levy; foe Host Crossbow; foe Handprint Pike; foe Fire-Pot Boy; foe Ganger; foe Ash Hound
+ 10    13   38    0    0    2     0  Gallows Rise | foe Stoker; foe Captain Pell; event died
+ 11    26   32    0    0    2     0  Gallows Rise | 
+ 12     4   40    3    9    3     0   | gear Oldsoldier's Chausses (rare legs 14); person Jessa Inkpen; person Maud Vickers; person Wendel Vickers; gear Copper Brazier Stone of the Kiln (uncommon trin
+ 13    43   15    0    0    2     5   | 
+ 14    14   32    0   10    3     0   | 
+ 15    34   13    0    0    1    17   | 
+ 16     0    0    0    0    0     0   | 
+ 17    32    0    7    0    0     7  Wethercross | person Dorrit Joiner; event fort_ledger falls after 8:02; person Ned Ostler
+ 18    43    0    5    0    0    38  Wethercross | done Sevens With a Hat On; gear Charburner's Brazier Stone (rare trinket 13); gear Charburner's Brazier Stone (rare trinket 13)
+ 19    54    6    0    0    1    16  The Millrace, Nether Staithe | place The Millrace; foe Osier Croaker; event The Men; place Nether Staithe
+ 20    18    0   38    0    0    10  Nether Staithe | person Joan Keel; person Ferry Post; done Write Down What Floats; quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl
+ 21     8    0   48    0    0     0  Nether Staithe | person Sister Philippa; done Four Dozen Candles; quest Paid in Full; quest Ask the Corn Lady; person Piers Lannock; quest Lamps on the Wrong Bank;
+ 22    53    1    0    0    3     4  Nether Staithe | person Tibb Arkle; foe Unclaimed Dead
+ 23    22   34    2    0    2     0  The Abbey Water | foe Bell Walker; foe Sister of the Hook; place The Abbey Water; foe Drowned Lay Brother; gear Redhanded Hauberk (rare chest 13)
+ 24    38   10    0   11    1     0  The Abbey Water | 
+ 25    27   15    0   16    1     0  The Abbey Water | 
+ 26    22   23    0   13    1     0  The Abbey Water | 
+ 27    46    9    0    0    3     0  The Abbey Water | 
+ 28    39   20    0    0    1     0  The Abbey Water | 
+ 29    23   22    0   13    2     0  The Abbey Water | level level 13
+ 30    21   33    2    3    1     0  The Abbey Water | gear Copper Signet of the Whetstone (uncommon finger 14)
+ 31    18   21    0   19    2     1  The Abbey Water | 
+ 32    19   29    0   11    1     0  The Abbey Water | 
+ 33    51    7    0    0    1     5  The Abbey Water, Nether Staithe | 
+ 34    52    0    2    0    0     6  Nether Staithe, Third Milestone, High Fold | person Wat Sparrow; place High Fold
+ 35    27    0   31    0    0    21  High Fold | person Gaffer Noakes; done Up to High Fold; quest Shepherd of the Tor; person Rosamund Noakes; quest The Man With the Tape
+ 36    51    0    7    0    0    30  High Fold, The Sheepwalks | quest As If You Were Late; event Four Dogs Short; event Four Dogs Short: Rosamund looks at you for a while, and then she whistles, and 
+ 37    34   24    0    0    2     0  The Sheepwalks, The Barge Graves | person Enoch Trow; foe Low Water Man; place The Barge Graves; foe Low Water Netter; foe Jess Low-Water
+ 38    27   16    0    9    8     0  The Barge Graves | 
+ 39    23   16    0    0    6     0  The Barge Graves | event The Other End
+ 40    26    5   18    0    1     2  The Barge Graves | event The Other End: Ninety paces, and a person. It will be in the book. (good); person Lucian Frye; done The Man With the Tape; quest The One W
+ 41    21   37    0    0    2     0   | foe Overseer; person Bertha Sallow; person Dorrit Ashcombe; person Wim Bell; person Kester Eastman
+ 42    17   29    0   10    3     0   | 
+ 43    18   39    0    0    4     1   | 
+ 44    13   16    0   12    2     4   | 
+ 45     0    0    0    0    0     0   | 
+ 46     0    0    0    0    0     0   | 
+ 47     0    0    0    0    0     0   | 
+ 48     5    6    0    0    1     0   | event stinking_vats falls after 8:02
+ 49    60    0    0    0    0     4  Wether Tor | person Nele Pound; person Clemence Dray; person Hilde Hedges; foe Tor Ogre; place Wether Tor
+ 50    20   30    2    8    1     0  Wether Tor | foe Grumbald; gear Copper Ember Core of Hail (uncommon trinket 14)
+ 51    34   22    0    1    1     0  Wether Tor | 
+ 52    30   26    0    0    3     0  Wether Tor, Pennyfield | place Pennyfield; foe Penny Shade
+ 53    36   22    0    0    2     0  Pennyfield | 
+ 54    25   19    0   12    2     0  Pennyfield, The Sheepwalks | 
+ 55    18    6   35    0    1     0  The Sheepwalks | gear Ringed Warbelt of the Whetstone (uncommon waist 8); done Lamps on the Wrong Bank; quest Forty Hundredweight
+ 56    13   32    0   11    2     0  The Sheepwalks, The Barge Graves | quest Low Water
+ 57    12   33    0   12    3     1  The Barge Graves | 
+ 58    22   25    0   10    2     6  The Barge Graves | 
+ 59    38   20    0    0    2     3  The Barge Graves, The Sheepwalks | 
+ 60    14   31    0   12    1     0  The Barge Graves | 
+ 61    24   31    0    0    4     0  The Barge Graves, The Sheepwalks | 
+ 62    39    7   12    0    1     0  The Sheepwalks | level level 14; done Low Water; gear Galerider Coif (rare head 13); gear Galerider Coif (rare head 13)
+ 63    54    5    0    0    1    14  The Sheepwalks, High Fold | foe Grey Nan
+ 64    18    0   38    0    0     3  High Fold, Nether Staithe | event Four Dogs Short: Rosamund looks at you for a while, and then she whistles, and you find that you have turned round. (good); perso
+ 65    25   16    4    0    3     8  Nether Staithe, The Osiers | quest Where the River Was; place The Osiers; event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave 1 o
+ 66    33   12   10    0    2    16  The Osiers, Nether Staithe | done Rung Once for the Living
+ 67    42    8    0    0    8    14  Nether Staithe, The Millrace | 
+ 68    34    0   15    0    0     4  The Millrace, Wethercross | event The Men: She is writing you down. There is no column for it. (good); person Bess Cutler; person Old Fitch; done Four Columns to a
+ 69    47    0   13    0    0     0  Wethercross | quest Six Foot Four, Timid; quest The Last Column
+ 70    58    0    0    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+ 71    19    0   26    0    0     0  Wethercross | skill Shield Slam 3; skill Put Down 1; skill Headlong Rush 2; quest She Counts People Now
+ 72     0    0    0    0    0     0  Wethercross | 
+ 73     0    0    0    0    0     0  Wethercross | 
+ 74     0    0    0    0    0     0  Wethercross | 
