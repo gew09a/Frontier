@@ -1,17 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/edges.test.ts (6 tests) 38410ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 18148ms
-     ✓ ranger at 0 ms round trip 14442ms
-     ✓ mage at 120 ms round trip 19680ms
-     ✓ ranger at 120 ms round trip 15284ms
-     ✓ mage at 200 ms round trip 20740ms
-     ✓ ranger at 200 ms round trip 15530ms
+ ✓ packages/server/test/settlementLayouts.test.ts (4 tests) 41734ms
+   ✓ settlements on the real land (4)
+     ✓ there are some forty places the land suggests, and every one has room for a town 15429ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 25315ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  14:03:20
-   Duration  42.14s (tests 91%, transform 7%, import 2%)
+      Tests  4 passed (4)
+   Start at  14:03:24
+   Duration  45.13s (tests 93%, transform 6%, import 1%)
 
