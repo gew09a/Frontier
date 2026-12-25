@@ -1,3 +1,4 @@
+import { cos, sin } from '../exact.ts';
 import { FOOTPRINTS, type Structure } from '../frontier/layout.ts';
 import { reachOf } from './clear.ts';
 
@@ -18,7 +19,7 @@ export function leanOf(s: Pick<Structure, 'kind' | 'x' | 'z' | 'yaw' | 's'>, lan
   return leanAt(s.x, s.z, s.yaw, u0, u1, v0, v1, ROW.test(s.kind) ? 0.9 : 0.4, land);
 }
 export function leanAt(x: number, z: number, yaw: number, u0: number, u1: number, v0: number, v1: number, most: number, land: (x: number, z: number) => number): Stand {
-  const c = Math.cos(yaw), n = Math.sin(yaw), at = (u: number, v: number): number => land(x + u * c + v * n, z - u * n + v * c), hold = (v: number): number => Math.max(-most, Math.min(most, v)), y = land(x, z);
+  const c = cos(yaw), n = sin(yaw), at = (u: number, v: number): number => land(x + u * c + v * n, z - u * n + v * c), hold = (v: number): number => Math.max(-most, Math.min(most, v)), y = land(x, z);
   const right = u1 - u0 < 0.5 ? 0 : hold((at(u1, 0) - at(u0, 0)) / (u1 - u0)), front = v1 - v0 < 0.5 ? 0 : hold((at(0, v1) - at(0, v0)) / (v1 - v0));
   // Down until no corner of it hangs; the earth comes up at the others, and hides less than a hand of it.
   let low = 0; for (const u of [u0, 0, u1]) for (const v of [v0, 0, v1]) low = Math.min(low, at(u, v) - y - u * right - v * front);

@@ -82,7 +82,9 @@ describe('work from a board', () => {
     expect(taleStatus({ id: d.id, status: 'ready' }, me({}), true)).toBe('available');
     const known = new Set(d.after);
     expect(markOver(d.giver, me({ resting: Object.fromEntries(all.filter((t) => t.giver === d.giver).map((t) => [t.id, 1])), done: known }), 50, 'mage')).toBe('');
-    expect(markOver(d.giver, me({ done: known }), 50, 'mage')).toBe('offer');
+    expect(markOver(d.giver, me({ done: known }), d.level + 1, 'mage')).toBe('offer');
+    // Nobody of level fifty is called to a board for beginners. It still hangs there.
+    expect(markOver(d.giver, me({ done: known }), 50, 'mage')).not.toBe('offer');
   });
 });
 

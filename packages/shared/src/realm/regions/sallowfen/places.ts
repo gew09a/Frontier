@@ -1,3 +1,4 @@
+import { cos, sin } from '../../../exact.ts';
 import { between, by } from '../../author.ts';
 import type { AreaDraft, CampDraft, HubDraft, NamedDraft, PatrolDraft, Piece, RegionDraft } from '../../draft.ts';
 
@@ -159,7 +160,7 @@ export const WILD: RegionDraft['wild'] = {
   grounds: ['stilts*4', 'burnt_hamlet*3', 'hurdles*4', 'withies*4', 'dead_wood*4', 'peat_cut*3', 'posts*2', 'wreck_line*3', 'boats*3', 'battle*2', 'toll*2', 'burnt_farm*2'],
 };
 
-const chairs = (n: number, d: number): Piece[] => Array.from({ length: n }, (_, i): Piece => { const a = (i / n) * Math.PI * 2; return ['crates', Math.sin(a) * d, Math.cos(a) * d, a, 0.5]; });
+const chairs = (n: number, d: number): Piece[] => Array.from({ length: n }, (_, i): Piece => { const a = (i / n) * Math.PI * 2; return ['crates', sin(a) * d, cos(a) * d, a, 0.5]; });
 const doors: readonly Piece[] = Array.from({ length: 6 }, (_, i): Piece => ['ruin_wall', -10 + i * 4, i % 2, 0.05 * i, 0.5]);
 export const CAMPS: readonly CampDraft[] = [
   { area: 'drift', look: 'wreck', n: 4, things: { driftwood: 2 }, at: by('drift', { want: 'shore' }) },

@@ -1,3 +1,4 @@
+import { atan2, cos, hypot, sin, sq } from '../exact.ts';
 import { CELL_M, type RegionId } from '../continent/api.ts';
 import { contRoadDistance } from '../continent/index.ts';
 import { findsNear } from '../finds/defs.ts';
@@ -103,10 +104,10 @@ function lay(plan: RegionPlan, id: string, hub: HubPlan, small: boolean): Townsc
   /** Sorted into squares of eight metres, each with all that is nearer to it than anybody asks for: a city has eight hundred things to look out for. */
   const around = new Map<number, { boxes: (Box & { far: number })[]; keep: { x: number; z: number; r: number }[] }>(), key = (i: number, k: number): number => (i + 4096) * 8192 + k + 4096, REACH = 6.2;
   const sort = (what: 'boxes' | 'keep', o: { x: number; z: number }, r: number): void => { const q = r + REACH; for (let i = Math.floor((o.x - q) / 8); i <= Math.floor((o.x + q) / 8); i++) for (let k = Math.floor((o.z - q) / 8); k <= Math.floor((o.z + q) / 8); k++) { const a = key(i, k); let l = around.get(a); if (!l) around.set(a, l = { boxes: [], keep: [] }); (l[what] as unknown[]).push(o); } };
-  const near = (x: number, z: number, r: number): boolean => (x - square.x) ** 2 + (z - square.z) ** 2 < r * r;
+  const near = (x: number, z: number, r: number): boolean => sq(x - square.x) + sq(z - square.z) < r * r;
   // Two hubs may share their houses, where one author has built what another one names.
   const there = plan.structures.filter((s) => near(s.x, s.z, hub.r + 26)), boxes: (Box & { far: number })[] = [], keep: { x: number; z: number; r: number }[] = [];
-  const block = (s: Pick<Structure, 'kind' | 'x' | 'z' | 'yaw' | 's'>): void => { const f = FOOTPRINTS[s.kind], gate = f.k === 'gate', { hx, hz } = gate ? { hx: f.hx, hz: f.hz } : s.kind === 'garden' ? { hx: 2.7, hz: 1.6 } : sizeOf(s.kind, s.s); boxes.push({ x: s.x, z: s.z, yaw: s.yaw, hx, hz, far: Math.hypot(hx, hz) }); sort('boxes', boxes.at(-1)!, Math.hypot(hx, hz)); };
+  const block = (s: Pick<Structure, 'kind' | 'x' | 'z' | 'yaw' | 's'>): void => { const f = FOOTPRINTS[s.kind], gate = f.k === 'gate', { hx, hz } = gate ? { hx: f.hx, hz: f.hz } : s.kind === 'garden' ? { hx: 2.7, hz: 1.6 } : sizeOf(s.kind, s.s); boxes.push({ x: s.x, z: s.z, yaw: s.yaw, hx, hz, far: hypot(hx, hz) }); sort('boxes', boxes.at(-1)!, hypot(hx, hz)); };
   for (const s of there) {
     block(s);
     // The way out of every door, and round the gates, where the guards are.
@@ -125,28 +126,28 @@ function lay(plan: RegionPlan, id: string, hub: HubPlan, small: boolean): Townsc
   const room = (x: number, z: number, most: number, road = true): number => {
     const l = around.get(key(Math.floor(x / 8), Math.floor(z / 8))); let m = most;
     if (l) {
-      for (const k of l.keep) { if (m <= 0) return 0; const dx = k.x - x, dz = k.z - z, q = m + k.r; if (dx * dx + dz * dz < q * q) m = Math.min(m, Math.hypot(dx, dz) - k.r); }
+      for (const k of l.keep) { if (m <= 0) return 0; const dx = k.x - x, dz = k.z - z, q = m + k.r; if (dx * dx + dz * dz < q * q) m = Math.min(m, hypot(dx, dz) - k.r); }
       for (const b of l.boxes) { if (m <= 0) return 0; const dx = b.x - x, dz = b.z - z, q = m + b.far; if (dx * dx + dz * dz < q * q) m = Math.min(m, beyondBox(b, x, z)); }
     }
     return m <= 0 ? 0 : road ? Math.min(m, contRoadDistance(x, z) - 0.9) : m;
   };
   const put = (k: StructureKind, x: number, z: number, yaw: number, s = 1, seed = Math.floor(rng() * 1e9)): void => { const t = { kind: k, x, z, yaw, s, seed }; out.push(t); block(t); };
   /** Room for this, with so much round it to get past. */
-  const fits = (k: StructureKind, x: number, z: number, yaw: number, gap: number): boolean => { const f = sizeOf(k), b: Box = { x, z, yaw, hx: f.hx, hz: f.hz }, far = Math.hypot(f.hx, f.hz) + gap; const l = around.get(key(Math.floor(x / 8), Math.floor(z / 8))); return !l?.keep.some((q) => beyondBox(b, q.x, q.z) < q.r) && !l?.boxes.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < (far + o.far) ** 2 && touch(b, o, gap)) && contRoadDistance(x, z) > Math.min(f.hx, f.hz) + 0.5 && dry(x, z); };
+  const fits = (k: StructureKind, x: number, z: number, yaw: number, gap: number): boolean => { const f = sizeOf(k), b: Box = { x, z, yaw, hx: f.hx, hz: f.hz }, far = hypot(f.hx, f.hz) + gap; const l = around.get(key(Math.floor(x / 8), Math.floor(z / 8))); return !l?.keep.some((q) => beyondBox(b, q.x, q.z) < q.r) && !l?.boxes.some((o) => sq(o.x - x) + sq(o.z - z) < sq(far + o.far) && touch(b, o, gap)) && contRoadDistance(x, z) > Math.min(f.hx, f.hz) + 0.5 && dry(x, z); };
 
   // ── From front to front ──
   const fronts = there.filter((s) => FRONTS.has(s.kind)), side: StructureKind = culture.id === 'vale' && plan.region === 'hollowdown' ? 'low_wall' : culture.fence;
   for (const a of fronts) {
-    const A = sizeOf(a.kind, a.s), c = Math.cos(a.yaw), n = Math.sin(a.yaw), from = beside({ ...a, hx: 0, hz: 0 }, A.hx, A.hz - 0.5);
+    const A = sizeOf(a.kind, a.s), c = cos(a.yaw), n = sin(a.yaw), from = beside({ ...a, hx: 0, hz: 0 }, A.hx, A.hz - 0.5);
     let best: { b: Structure; to: Spot; l: number } | null = null;
     for (const b of fronts) {
-      const dx = b.x - a.x, dz = b.z - a.z; if (a === b || dx * dx + dz * dz > 400 || Math.cos(b.yaw - a.yaw) < 0.72 || dx * c - dz * n < 2) continue;
-      const B = sizeOf(b.kind, b.s), to = beside({ ...b, hx: 0, hz: 0 }, -B.hx, B.hz - 0.5), l = Math.hypot(to.x - from.x, to.z - from.z), along = ((to.x - from.x) * c - (to.z - from.z) * n) / (l || 1);
+      const dx = b.x - a.x, dz = b.z - a.z; if (a === b || dx * dx + dz * dz > 400 || cos(b.yaw - a.yaw) < 0.72 || dx * c - dz * n < 2) continue;
+      const B = sizeOf(b.kind, b.s), to = beside({ ...b, hx: 0, hz: 0 }, -B.hx, B.hz - 0.5), l = hypot(to.x - from.x, to.z - from.z), along = ((to.x - from.x) * c - (to.z - from.z) * n) / (l || 1);
       if (l > 0.9 && l < 9.5 && along > 0.78 && (!best || l < best.l)) best = { b, to, l };
     }
     if (!best) continue;
-    const { b, to, l } = best, yaw = Math.atan2(-(to.z - from.z), to.x - from.x), x = (from.x + to.x) / 2, z = (from.z + to.z) / 2, ux = Math.cos(yaw), uz = -Math.sin(yaw), at = (t: number): Spot => ({ x: x + ux * t, z: z + uz * t });
-    const clear = (t: number, half: number, deep: number): boolean => { const p = at(t), box: Box = { ...p, yaw, hx: half, hz: deep }; return !boxes.some((o) => (o.x - p.x) ** 2 + (o.z - p.z) ** 2 < (o.far + half + 1) ** 2 && touch(box, o, 0)); };
+    const { b, to, l } = best, yaw = atan2(-(to.z - from.z), to.x - from.x), x = (from.x + to.x) / 2, z = (from.z + to.z) / 2, ux = cos(yaw), uz = -sin(yaw), at = (t: number): Spot => ({ x: x + ux * t, z: z + uz * t });
+    const clear = (t: number, half: number, deep: number): boolean => { const p = at(t), box: Box = { ...p, yaw, hx: half, hz: deep }; return !boxes.some((o) => sq(o.x - p.x) + sq(o.z - p.z) < sq(o.far + half + 1) && touch(box, o, 0)); };
     if (l < 3.5) { if (clear(0, Math.max(0.2, l / 2 - 0.35), 0.2)) { const over = TALL.has(a.kind) && TALL.has(b.kind); out.push({ kind: 'alley_arch', x, z, yaw, s: Math.max(0.74, l / 2.4), seed: 3 * Math.floor(rng() * 1e8) + (over && l > 1.9 ? 2 : rng() < 0.5 ? 0 : 1) }); } continue; }
     if (small && rng() < 0.35) continue;
     // The gate where one would walk, the rest is wall; nothing before a door, not even low.
@@ -159,10 +160,10 @@ function lay(plan: RegionPlan, id: string, hub: HubPlan, small: boolean): Townsc
   // ── The square ──
   // Something in the middle that this place has and no other, if nobody has put it there yet: every country has its own (client env/continent/realm.ts).
   let marked = small || there.some((s) => s.kind === 'statue' && near(s.x, s.z, 20));
-  for (const [want, size] of [[2.4, 1], [1.95, 1], [1.6, 0.8]] as const) for (let i = 0; i < 130 && !marked; i++) { const a = i * 2.4, d = 1 + i * 0.14, x = square.x + Math.sin(a) * d, z = square.z + Math.cos(a) * d; if (room(x, z, 3) < want || unevenness(x, z, 1.5) > 0.7 || !dry(x, z)) continue; put('statue', x, z, Math.atan2(square.x - x, square.z - z), size); marked = true; }
+  for (const [want, size] of [[2.4, 1], [1.95, 1], [1.6, 0.8]] as const) for (let i = 0; i < 130 && !marked; i++) { const a = i * 2.4, d = 1 + i * 0.14, x = square.x + sin(a) * d, z = square.z + cos(a) * d; if (room(x, z, 3) < want || unevenness(x, z, 1.5) > 0.7 || !dry(x, z)) continue; put('statue', x, z, atan2(square.x - x, square.z - z), size); marked = true; }
   const middle = MIDDLES.map((k) => [...there, ...out].find((s) => s.kind === k && near(s.x, s.z, 16))).find((s) => s) ?? null, wide = small ? 9 : 13;
-  if (!small && !['desert', 'ash'].includes(culture.id)) for (let i = 0; i < 80; i++) { const a = i * 2.4 + rng() * 0.3, d = 5 + (i / 80) * (wide - 2), x = square.x + Math.sin(a) * d, z = square.z + Math.cos(a) * d; if (room(x, z, 4) < 3.7 || unevenness(x, z, 2.6) > 0.5) continue; put('tree_ring', x, z, rng() * 6); spots.push({ x, z, on: 'square', roll: rng() }); break; }
-  if (middle) { const f = sizeOf(middle.kind, middle.s); for (let i = 0, k = 0; i < 12 && k < (small ? 2 : 3); i++) { const a = middle.yaw + (i * Math.PI) / 6 * 5, d = f.hx + 1.5, x = middle.x + Math.sin(a) * d, z = middle.z + Math.cos(a) * d; if (fits('bench', x, z, a, 0.45)) { put('bench', x, z, a); k++; } } }
+  if (!small && !['desert', 'ash'].includes(culture.id)) for (let i = 0; i < 80; i++) { const a = i * 2.4 + rng() * 0.3, d = 5 + (i / 80) * (wide - 2), x = square.x + sin(a) * d, z = square.z + cos(a) * d; if (room(x, z, 4) < 3.7 || unevenness(x, z, 2.6) > 0.5) continue; put('tree_ring', x, z, rng() * 6); spots.push({ x, z, on: 'square', roll: rng() }); break; }
+  if (middle) { const f = sizeOf(middle.kind, middle.s); for (let i = 0, k = 0; i < 12 && k < (small ? 2 : 3); i++) { const a = middle.yaw + (i * Math.PI) / 6 * 5, d = f.hx + 1.5, x = middle.x + sin(a) * d, z = middle.z + cos(a) * d; if (fits('bench', x, z, a, 0.45)) { put('bench', x, z, a); k++; } } }
   for (const s of there) {
     const f = sizeOf(s.kind, s.s), b: Box = { ...s, ...f };
     if (s.kind === 'inn') { let k = 0; for (const [u, v] of [[-4.4, 1.7], [4.4, 1.7], [-3, 2], [3, 2], [5.6, 1.6], [-5.6, 1.6], [-4.2, 3.4], [4.2, 3.4], [7.6, 0], [-7.6, 0]] as const) { const p = beside(b, u, f.hz + v); if (k < 2 && fits('tavern_table', p.x, p.z, s.yaw + 0.2, 0.55)) { put('tavern_table', p.x, p.z, s.yaw + (rng() - 0.5) * 0.5); k++; } } }
@@ -172,25 +173,25 @@ function lay(plan: RegionPlan, id: string, hub: HubPlan, small: boolean): Townsc
 
   // ── Behind the houses ──
   /** Within the walls is where one can see the square, or could but for the houses. */
-  const walls = hub.structures.filter((s) => WALLS.has(s.kind)).map((s) => { const f = FOOTPRINTS[s.kind], hx = (f.k === 'gate' ? f.hx : sizeOf(s.kind, s.s).hx) + 0.4, c = Math.cos(s.yaw) * hx, n = Math.sin(s.yaw) * hx; return { ax: s.x - c, az: s.z + n, bx: s.x + c, bz: s.z - n }; });
+  const walls = hub.structures.filter((s) => WALLS.has(s.kind)).map((s) => { const f = FOOTPRINTS[s.kind], hx = (f.k === 'gate' ? f.hx : sizeOf(s.kind, s.s).hx) + 0.4, c = cos(s.yaw) * hx, n = sin(s.yaw) * hx; return { ax: s.x - c, az: s.z + n, bx: s.x + c, bz: s.z - n }; });
   const cross = (ax: number, az: number, bx: number, bz: number, x: number, z: number): boolean => (bx - ax) * (z - az) - (bz - az) * (x - ax) > 0;
-  const inside = (x: number, z: number): boolean => { const d = Math.hypot(x - square.x, z - square.z); return d > 7 && d < hub.r * (walls.length ? 1.1 : 0.94) && !walls.some((w) => cross(x, z, square.x, square.z, w.ax, w.az) !== cross(x, z, square.x, square.z, w.bx, w.bz) && cross(w.ax, w.az, w.bx, w.bz, x, z) !== cross(w.ax, w.az, w.bx, w.bz, square.x, square.z)); };
+  const inside = (x: number, z: number): boolean => { const d = hypot(x - square.x, z - square.z); return d > 7 && d < hub.r * (walls.length ? 1.1 : 0.94) && !walls.some((w) => cross(x, z, square.x, square.z, w.ax, w.az) !== cross(x, z, square.x, square.z, w.bx, w.bz) && cross(w.ax, w.az, w.bx, w.bz, x, z) !== cross(w.ax, w.az, w.bx, w.bz, square.x, square.z)); };
   const free: { x: number; z: number; m: number }[] = [], STEP = 2.3;
   for (let i = -Math.ceil(hub.r / STEP); i <= hub.r / STEP; i++) for (let k = -Math.ceil(hub.r / STEP); k <= hub.r / STEP; k++) { const x = square.x + (i + (k % 2) * 0.5) * STEP, z = square.z + k * STEP; let m = room(x, z, 6, false); if (m > 1.3 && inside(x, z) && (m = Math.min(m, contRoadDistance(x, z) - 0.9)) > 1.3) free.push({ x, z, m }); }
-  const chapel = there.find((s) => s.kind === 'chapel'), list: UseName[] = [...(chapel ? ['graves' as const] : []), ...(WANTED[plan.region] ?? USUAL)], rounds = small ? 1 : Math.max(1, Math.round((hub.r / 60) ** 2 * 1.6));
+  const chapel = there.find((s) => s.kind === 'chapel'), list: UseName[] = [...(chapel ? ['graves' as const] : []), ...(WANTED[plan.region] ?? USUAL)], rounds = small ? 1 : Math.max(1, Math.round(sq(hub.r / 60) * 1.6));
   for (let round = 0; round < rounds; round++) for (const name of list) {
     if (name === 'graves' && round > 0) continue;
     const use: Use = USES[name], gap = 0.75; let best: (typeof free)[number] | null = null, score = Infinity;
     // As snug as it fits, so that the wide places stay for what needs them, and what belongs to the chapel by the chapel.
-    for (const p of free) { if (p.m < use.r + gap) continue; const q = p.m - use.r + rng() * 1.4 + (name === 'graves' ? Math.hypot(p.x - chapel!.x, p.z - chapel!.z) * 0.5 : 0); if (q < score && room(p.x, p.z, use.r + gap) >= use.r + gap - 0.01) { best = p; score = q; } }
+    for (const p of free) { if (p.m < use.r + gap) continue; const q = p.m - use.r + rng() * 1.4 + (name === 'graves' ? hypot(p.x - chapel!.x, p.z - chapel!.z) * 0.5 : 0); if (q < score && room(p.x, p.z, use.r + gap) >= use.r + gap - 0.01) { best = p; score = q; } }
     if (!best || (name === 'graves' && score > 11)) continue;
     if (!dry(best.x, best.z)) { best.m = 0; continue; }
     if (unevenness(best.x, best.z, use.r) > (use.r > 4 ? 2.2 : 1.6)) continue;
-    const { x, z } = best; let by: Structure | null = null, d = 1e9; for (const s of fronts) { const q = (s.x - x) ** 2 + (s.z - z) ** 2; if (q < d) { d = q; by = s; } }
+    const { x, z } = best; let by: Structure | null = null, d = 1e9; for (const s of fronts) { const q = sq(s.x - x) + sq(s.z - z); if (q < d) { d = q; by = s; } }
     // Square to the house it belongs to, and its back to whatever is behind it.
-    const yaw = (by?.yaw ?? 0) + (by ? Math.round((Math.atan2(by.x - x, by.z - z) - by.yaw) / E) * E : rng() * 6), c = Math.cos(yaw), n = Math.sin(yaw);
+    const yaw = (by?.yaw ?? 0) + (by ? Math.round((atan2(by.x - x, by.z - z) - by.yaw) / E) * E : rng() * 6), c = cos(yaw), n = sin(yaw);
     for (const [k, dx, dz, turn = 0, s = 1] of use.pieces(side, rng)) { const px = x + dx * c + dz * n, pz = z - dx * n + dz * c; if (k === 't') { spots.push({ x: px, z: pz, on: name === 'orchard' ? 'rows' : 'about', roll: rng() }); boxes.push({ x: px, z: pz, yaw: 0, hx: 0.6, hz: 0.6, far: 0.85 }); sort('boxes', boxes.at(-1)!, 0.85); } else put(k, px, pz, yaw + turn, s); }
-    for (const p of free) { const q = Math.hypot(p.x - x, p.z - z) - use.r; if (q < p.m) p.m = q; }
+    for (const p of free) { const q = hypot(p.x - x, p.z - z) - use.r; if (q < p.m) p.m = q; }
   }
 
   return { structures: out, trees: planted(plan.region, spots) };
@@ -233,6 +234,6 @@ export function besideTown(p: Spot, r = 0.6): Spot {
   const cx = Math.floor(p.x / CELL_M), cz = Math.floor(p.z / CELL_M), town = townPieces(cx, cz), clear = (list: readonly Structure[], q: Spot): boolean => { const o = outOf(list, q, r - 0.05); return o.x === q.x && o.z === q.z; };
   if (clear(town, p)) return p;
   const all = [...town, ...realmCell(cx, cz).structures], q = outOf(all, p, r); if (clear(all, q)) return q;
-  for (let d = 0.8; d < 6; d += 0.6) for (let i = 0; i < 10; i++) { const o = { x: p.x + Math.sin(i * 0.63 + d) * d, z: p.z + Math.cos(i * 0.63 + d) * d }; if (clear(all, o)) return o; }
+  for (let d = 0.8; d < 6; d += 0.6) for (let i = 0; i < 10; i++) { const o = { x: p.x + sin(i * 0.63 + d) * d, z: p.z + cos(i * 0.63 + d) * d }; if (clear(all, o)) return o; }
   return p;
 }

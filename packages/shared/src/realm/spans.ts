@@ -1,3 +1,4 @@
+import { atan2, cos, hypot, sin } from '../exact.ts';
 import { contHeight, waterAt } from '../continent/index.ts';
 import { PLACE_SPAN } from '../continent/places.ts';
 import type { Structure } from '../frontier/layout.ts';
@@ -23,10 +24,10 @@ export function bridged(lane: readonly Spot[]): { lane: Spot[]; spans: Span[] } 
     let k = i; while (k < lane.length && !(deep(lane[k]!) < 0.05 && deep(lane[Math.min(k + 1, lane.length - 1)]!) < 0.05)) k++;
     while (out.length > 1 && deep(out.at(-1)!) >= 0.05) out.pop();
     const a = out.at(-1), b = lane[k]; if (!a || !b) return null;
-    const l = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / l, uz = (b.z - a.z) / l; if (l > LONGEST) return null;
+    const l = hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / l, uz = (b.z - a.z) / l; if (l > LONGEST) return null;
     let level = -Infinity; for (let t = 0; t <= l; t += 1) { const w = waterAt(a.x + ux * t, a.z + uz * t); if (w) level = Math.max(level, w.level); }
     const long = l + 2 * BANK, end = (s: number): number => Math.max(level + OVER, contHeight(a.x + ux * s, a.z + uz * s) + 0.06);
-    spans.push({ x: r1((a.x + b.x) / 2), z: r1((a.z + b.z) / 2), yaw: Math.round(Math.atan2(ux, uz) * 1000) / 1000, long: r1(long), from: r1(end(-BANK), 100), to: r1(end(l + BANK), 100) });
+    spans.push({ x: r1((a.x + b.x) / 2), z: r1((a.z + b.z) / 2), yaw: Math.round(atan2(ux, uz) * 1000) / 1000, long: r1(long), from: r1(end(-BANK), 100), to: r1(end(l + BANK), 100) });
     for (let t = 4; t < l; t += 4) out.push({ x: r1(a.x + ux * t), z: r1(a.z + uz * t) });
     i = k - 1;
   }
@@ -39,7 +40,7 @@ export function boardsAt(spans: readonly Span[], x: number, z: number): number {
   let y = -Infinity;
   for (const s of spans) {
     const dx = x - s.x, dz = z - s.z; if (Math.abs(dx) > 32 || Math.abs(dz) > 32) continue;
-    const c = Math.cos(s.yaw), n = Math.sin(s.yaw), across = dx * c - dz * n, along = dx * n + dz * c, half = s.long / 2, over = Math.abs(along) - half;
+    const c = cos(s.yaw), n = sin(s.yaw), across = dx * c - dz * n, along = dx * n + dz * c, half = s.long / 2, over = Math.abs(along) - half;
     if (Math.abs(across) > WIDE / 2 || over > RAMP) continue;
     const t = Math.max(0, Math.min(1, (along + half) / s.long)); y = Math.max(y, s.from + (s.to - s.from) * t - Math.max(0, over) * FALL);
   }
@@ -48,5 +49,5 @@ export function boardsAt(spans: readonly Span[], x: number, z: number): number {
 /** What of it is drawn: whole pieces from end to end, pushed together a little so that they fit. */
 export function piecesOfSpan(s: Span): (Structure & { y: number; tilt: number })[] {
   const n = Math.max(1, Math.ceil(s.long / PIECE - 0.12)), step = n === 1 ? 0 : (s.long - PIECE) / (n - 1), tilt = (s.to - s.from) / s.long;
-  return Array.from({ length: n }, (_, i) => { const a = n === 1 ? 0 : -s.long / 2 + PIECE / 2 + i * step; return { kind: 'long_pier' as const, x: s.x + Math.sin(s.yaw) * a, z: s.z + Math.cos(s.yaw) * a, yaw: s.yaw, s: 1, seed: i * 7 + Math.abs(Math.round(s.x)), y: (s.from + s.to) / 2 + tilt * a, tilt }; });
+  return Array.from({ length: n }, (_, i) => { const a = n === 1 ? 0 : -s.long / 2 + PIECE / 2 + i * step; return { kind: 'long_pier' as const, x: s.x + sin(s.yaw) * a, z: s.z + cos(s.yaw) * a, yaw: s.yaw, s: 1, seed: i * 7 + Math.abs(Math.round(s.x)), y: (s.from + s.to) / 2 + tilt * a, tilt }; });
 }

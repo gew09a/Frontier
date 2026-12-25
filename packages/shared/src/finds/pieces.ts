@@ -1,3 +1,4 @@
+import { atan2, cos, hypot, sin, sq } from '../exact.ts';
 import { CELL_M, type RegionId } from '../continent/api.ts';
 import { contHeight, contRoadDistance, waterAt } from '../continent/index.ts';
 import type { Structure, StructureKind } from '../frontier/layout.ts';
@@ -25,7 +26,7 @@ const HUT: Readonly<Record<Dress, readonly Piece[]>> = {
   gold: [['yurt', -4.6, -3.8, 0.8], ['spirit_poles', 3, -1.4]], high: [['hide_hut', -4.2, -3.4, 0.8], ['carved_post', 3, -2.2]], jungle: [['reed_hut', -4.4, -3.4, 0.8], ['crates', 3, -2]], sand: [['awning', -2.6, -2.2, 0.5], ['cistern', 3.4, -2.4]], snow: [['hide_hut', -4.2, -3.2, 0.8], ['pelt_rack', 3.4, -1.8, -0.5]],
   gloom: [['bandit_tent', -4, -3, 0.8], ['lamp_post', 2.8, -1.4]], ash: [['bandit_tent', -4, -3, 0.8], ['barrels', 3, -2]],
 };
-const near = (r: Rng, a: number, d: number): [number, number] => { const t = a + (r() - 0.5) * 0.9, k = d * (0.85 + r() * 0.4); return [Math.sin(t) * k, Math.cos(t) * k]; };
+const near = (r: Rng, a: number, d: number): [number, number] => { const t = a + (r() - 0.5) * 0.9, k = d * (0.85 + r() * 0.4); return [sin(t) * k, cos(t) * k]; };
 const pick = <T>(r: Rng, l: readonly T[]): T => l[Math.floor(r() * l.length)]!;
 
 type Build = (r: Rng, d: Dress, f: FindDef) => readonly Piece[];
@@ -73,7 +74,7 @@ const BUILD: Readonly<Record<FindKindId, Build>> = {
   mound: (r, d) => [['f_mound', 0, -1.6, 0, 1, DRESSES.indexOf(d)], ['f_carved', -3.2, 1.2, 0.3, 0.5, DRESSES.indexOf(d)], ['candle_cluster', 1.4, 1.6], ...(r() < 0.5 ? [['bone_pile', 3.2, 0.8, r() * 6] as Piece] : [])],
   eyrie: () => [['f_nest', 0, 0, 0]],
   captive: (r) => [['cage', 0, -0.4, 0], ['campfire', 3.6, 1.8], ['war_banner', -2.8, -1.6], ['crates', 3.4, -2.2, r() * 6], ['tent', -4.6, 1.8, 1.2]],
-  herb: (r, _d, f) => [0, 1, 2, 3].map((i): Piece => ['f_herb', i === 0 ? 0 : Math.sin(i * 2.2 + f.n) * (0.9 + r() * 0.8), i === 0 ? 0 : Math.cos(i * 2.2 + f.n) * (0.9 + r() * 0.8), r() * 6, 0.8 + r() * 0.5, (dressOf(f.region) * 2 + (f.n % 2)) % 6]),
+  herb: (r, _d, f) => [0, 1, 2, 3].map((i): Piece => ['f_herb', i === 0 ? 0 : sin(i * 2.2 + f.n) * (0.9 + r() * 0.8), i === 0 ? 0 : cos(i * 2.2 + f.n) * (0.9 + r() * 0.8), r() * 6, 0.8 + r() * 0.5, (dressOf(f.region) * 2 + (f.n % 2)) % 6]),
   ore: (r, _d, f) => [['f_ore', 0, 0, r() * 6, 1, (dressOf(f.region) + (f.n % 2) * 3) % 6], ...(r() < 0.6 ? [['f_ore', 1.8, -1, r() * 6, 0.6, (dressOf(f.region) + (f.n % 2) * 3) % 6] as Piece] : [])],
   fishing: () => [['f_rod', 0, 0, 0]],
   bees: () => [['f_hive', 0, 0, 0]],
@@ -85,7 +86,7 @@ const STAND: Readonly<Partial<Record<FindKindId, readonly [x: number, z: number]
 /** Others who are there: metres right and forward of the middle. */
 export const COMPANY: Readonly<Partial<Record<FindKindId, readonly (readonly [x: number, z: number, look: string])[]>>> = { quarrel: [[1.9, 1.2, 'folk_farmer']], hunt: [[-1.7, 1.4, 'folk_trapper']], captive: [[0, -0.4, 'folk_farmer']] };
 /** Turned by the front of the find: from its own metres to those of the land. */
-export function outOf(f: Pick<FindDef, 'x' | 'z' | 'yaw'>, x: number, z: number): { x: number; z: number } { const c = Math.cos(f.yaw), s = Math.sin(f.yaw); return { x: f.x + x * c + z * s, z: f.z - x * s + z * c }; }
+export function outOf(f: Pick<FindDef, 'x' | 'z' | 'yaw'>, x: number, z: number): { x: number; z: number } { const c = cos(f.yaw), s = sin(f.yaw); return { x: f.x + x * c + z * s, z: f.z - x * s + z * c }; }
 export const standOf = (f: FindDef): { x: number; z: number } => { const [x, z] = STAND[f.kind] ?? [0, 0]; return outOf(f, x, z); };
 
 /** These are level inside, whatever the hill does: they are set into it, like every other house (built.ts). */
@@ -102,9 +103,9 @@ export function spanOf(s: Structure): { hx: number; hz: number } { const r = REA
 export function seatOf(s: Structure): Seat | null {
   if (s.kind === 'f_raft') return { y: (waterAt(s.x, s.z)?.level ?? contHeight(s.x, s.z)) + 0.02, lean: 0, tilt: 0 };
   // The rod leans out over the bank, as far as the bank falls away.
-  if (s.kind === 'f_rod') return { y: contHeight(s.x, s.z), lean: 0, tilt: Math.max(-0.6, Math.min(0.1, contHeight(s.x + Math.sin(s.yaw) * 0.8, s.z + Math.cos(s.yaw) * 0.8) - contHeight(s.x, s.z)) / 0.8) };
+  if (s.kind === 'f_rod') return { y: contHeight(s.x, s.z), lean: 0, tilt: Math.max(-0.6, Math.min(0.1, contHeight(s.x + sin(s.yaw) * 0.8, s.z + cos(s.yaw) * 0.8) - contHeight(s.x, s.z)) / 0.8) };
   if (LEVEL.has(s.kind)) return null;
-  const { hx, hz } = spanOf(s), c = Math.cos(s.yaw), n = Math.sin(s.yaw), h = (x: number, z: number): number => contHeight(s.x + x * c + z * n, s.z - x * n + z * c);
+  const { hx, hz } = spanOf(s), c = cos(s.yaw), n = sin(s.yaw), h = (x: number, z: number): number => contHeight(s.x + x * c + z * n, s.z - x * n + z * c);
   const e = h(hx, 0), w = h(-hx, 0), f = h(0, hz), k = h(0, -hz), rise = (d: number): number => Math.max(-0.9, Math.min(0.9, d));
   // On a hump the middle carries it, in a dip the edges do: between the two, and a finger's breadth into the earth.
   return { y: contHeight(s.x, s.z) * 0.6 + (e + w + f + k) * 0.1 - 0.02, lean: rise((e - w) / (2 * hx)), tilt: rise((f - k) / (2 * hz)) };
@@ -113,7 +114,7 @@ export function seatOf(s: Structure): Seat | null {
 export function misfitOf(s: Structure): number {
   const seat = seatOf(s);
   if (!seat || s.kind === 'f_raft' || s.kind === 'f_rod') return 0;
-  const { hx, hz } = spanOf(s), c = Math.cos(s.yaw), n = Math.sin(s.yaw);
+  const { hx, hz } = spanOf(s), c = cos(s.yaw), n = sin(s.yaw);
   return Math.max(...[[hx, hz], [-hx, hz], [hx, -hz], [-hx, -hz], [0, 0]].map(([x, z]) => Math.abs(seat.y + seat.lean * x! + seat.tilt * z! - contHeight(s.x + x! * c + z! * n, s.z - x! * n + z! * c))));
 }
 /** More than this, and it hangs in the air for all to see. */
@@ -132,7 +133,7 @@ export function piecesAt(f: FindDef): readonly Structure[] {
     const at = outOf(f, x, z), seed = look ?? Math.floor(r() * 1e9);
     if (kind === 'f_raft' || kind === 'rowboat') { const b = afloat({ kind, x: at.x, z: at.z, yaw: f.yaw + yaw, s, seed }, i > 0 ? 14 : 4); return b ? [b] : i > 0 ? [] : [{ kind, x: at.x, z: at.z, yaw: f.yaw + yaw, s, seed }]; }
     // Whoever is told to look for a pole finds one: where the road is in its place, it stands on another side.
-    if (i > 0 && POLES.has(kind)) { const d = Math.hypot(x, z), a0 = Math.atan2(x, z); for (const [t, k] of [[0, 1], [0.7, 1], [-0.7, 1], [1.4, 1], [-1.4, 1], [2.2, 1], [-2.2, 1], [3.1, 1], [0.7, 1.6], [-0.7, 1.6], [2.2, 1.6], [-2.2, 1.6]] as const) { const q = outOf(f, Math.sin(a0 + t) * d * k, Math.cos(a0 + t) * d * k); if (dry(q.x, q.z) && contRoadDistance(q.x, q.z) >= 0.8 && Math.abs(contHeight(q.x, q.z) - h) <= DROP) return [{ kind, x: q.x, z: q.z, yaw: f.yaw + yaw, s, seed }]; } }
+    if (i > 0 && POLES.has(kind)) { const d = hypot(x, z), a0 = atan2(x, z); for (const [t, k] of [[0, 1], [0.7, 1], [-0.7, 1], [1.4, 1], [-1.4, 1], [2.2, 1], [-2.2, 1], [3.1, 1], [0.7, 1.6], [-0.7, 1.6], [2.2, 1.6], [-2.2, 1.6]] as const) { const q = outOf(f, sin(a0 + t) * d * k, cos(a0 + t) * d * k); if (dry(q.x, q.z) && contRoadDistance(q.x, q.z) >= 0.8 && Math.abs(contHeight(q.x, q.z) - h) <= DROP) return [{ kind, x: q.x, z: q.z, yaw: f.yaw + yaw, s, seed }]; } }
     if (i > 0 && !wet && (!dry(at.x, at.z) || Math.abs(contHeight(at.x, at.z) - h) > DROP || contRoadDistance(at.x, at.z) < 1.4)) return [];
     const piece: Structure = { kind, x: at.x, z: at.z, yaw: f.yaw + yaw, s, seed };
     return i > 0 && !wet && misfitOf(piece) > LOOSE ? [] : [kind === 'f_bones' ? clearOfRoad(piece) : piece];
@@ -142,18 +143,18 @@ export function piecesAt(f: FindDef): readonly Structure[] {
 }
 /** What floats lies in the water with its whole length: turned, or pushed off, until it does. */
 function afloat(s: Structure, far: number): Structure | null {
-  const p = plateOf(s), hold = (x: number, z: number, yaw: number): boolean => { const c = Math.cos(yaw), n = Math.sin(yaw); return [-1, 0, 1].every((u) => [-1, -0.5, 0, 0.5, 1].every((v) => { const w = waterAt(x + u * p.hx * c + v * p.hz * n, z - u * p.hx * n + v * p.hz * c); return w !== null && w.kind !== 'lava' && w.depth > (u || v ? 0.05 : 0.2); })); };
-  for (let d = 0; d <= far; d += 0.8) for (let k = 0; k < Math.max(1, d * 4); k++) { const a = (k / Math.max(1, d * 4)) * Math.PI * 2, x = s.x + Math.sin(a) * d, z = s.z + Math.cos(a) * d; for (const t of [0, 0.8, 1.6, 2.4]) if (hold(x, z, s.yaw + t)) return { ...s, x, z, yaw: s.yaw + t }; }
+  const p = plateOf(s), hold = (x: number, z: number, yaw: number): boolean => { const c = cos(yaw), n = sin(yaw); return [-1, 0, 1].every((u) => [-1, -0.5, 0, 0.5, 1].every((v) => { const w = waterAt(x + u * p.hx * c + v * p.hz * n, z - u * p.hx * n + v * p.hz * c); return w !== null && w.kind !== 'lava' && w.depth > (u || v ? 0.05 : 0.2); })); };
+  for (let d = 0; d <= far; d += 0.8) for (let k = 0; k < Math.max(1, d * 4); k++) { const a = (k / Math.max(1, d * 4)) * Math.PI * 2, x = s.x + sin(a) * d, z = s.z + cos(a) * d; for (const t of [0, 0.8, 1.6, 2.4]) if (hold(x, z, s.yaw + t)) return { ...s, x, z, yaw: s.yaw + t }; }
   return null;
 }
 /** Long bones lie along a road and not across it, and beside it. */
 function clearOfRoad(s: Structure): Structure {
   if (contRoadDistance(s.x, s.z) > 6) return s; const free = (t: Structure): number => { const p = plateOf(t); return Math.min(...[-1, 0, 1].flatMap((u) => [-1, 0, 1].map((v) => contRoadDistance(p.cx + u * p.hx * p.c + v * p.hz * p.n, p.cz - u * p.hx * p.n + v * p.hz * p.c)))); };
-  const x = contRoadDistance(s.x + 0.4, s.z) - contRoadDistance(s.x - 0.4, s.z), z = contRoadDistance(s.x, s.z + 0.4) - contRoadDistance(s.x, s.z - 0.4), l = Math.hypot(x, z) || 1;
+  const x = contRoadDistance(s.x + 0.4, s.z) - contRoadDistance(s.x - 0.4, s.z), z = contRoadDistance(s.x, s.z + 0.4) - contRoadDistance(s.x, s.z - 0.4), l = hypot(x, z) || 1;
   return [0, 0.7, 1.4, 2.1].flatMap((d) => Array.from({ length: 12 }, (_, i) => ({ ...s, x: s.x + (x / l) * d, z: s.z + (z / l) * d, yaw: s.yaw + i * 0.5236 }))).reduce((best, t) => (free(best) < 0.6 && free(t) > free(best) ? t : best));
 }
 /** How far from the middle no tree may stand. */
-export const clearingOf = (f: FindDef): number => Math.max(1.6, ...BUILD[f.kind](luckOf(f, 'pieces'), DRESS[f.region], f).map(([kind, x, z, , s = 1]) => { const b = sizeOf(kind, s); return Math.min(9, Math.hypot(x, z) + Math.hypot(b.hx, b.hz) * 0.7 + 0.8); }), FIND_KINDS[f.kind].room > 4 ? 4.5 : 0);
+export const clearingOf = (f: FindDef): number => Math.max(1.6, ...BUILD[f.kind](luckOf(f, 'pieces'), DRESS[f.region], f).map(([kind, x, z, , s = 1]) => { const b = sizeOf(kind, s); return Math.min(9, hypot(x, z) + hypot(b.hx, b.hz) * 0.7 + 0.8); }), FIND_KINDS[f.kind].room > 4 ? 4.5 : 0);
 
 export interface FindCell { structures: readonly Structure[]; clearings: readonly { x: number; z: number; r: number }[] }
 const NOTHING: FindCell = { structures: [], clearings: [] }, kept = new Map<number, FindCell>();
@@ -165,7 +166,7 @@ export function findCell(cx: number, cz: number): FindCell {
   for (let i = cx - 1; i <= cx + 1; i++) for (let k = cz - 1; k <= cz + 1; k++) for (const f of findsIn(i, k)) {
     for (const s of piecesAt(f)) if (Math.floor(s.x / CELL_M) === cx && Math.floor(s.z / CELL_M) === cz) structures.push(s);
     const r = clearingOf(f), x = Math.max(cx * CELL_M, Math.min((cx + 1) * CELL_M, f.x)), z = Math.max(cz * CELL_M, Math.min((cz + 1) * CELL_M, f.z));
-    if ((x - f.x) ** 2 + (z - f.z) ** 2 < (r + 4) ** 2) clearings.push({ x: f.x, z: f.z, r });
+    if (sq(x - f.x) + sq(z - f.z) < sq(r + 4)) clearings.push({ x: f.x, z: f.z, r });
   }
   const out = structures.length || clearings.length ? { structures, clearings } : NOTHING;
   if (kept.size > 4000) kept.clear();

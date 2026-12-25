@@ -1,3 +1,4 @@
+import { cos, exp, sin, sq } from '../exact.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import type { ScatterKind, ScatterProp } from '../frontier/layout.ts';
 import { CELL_M, type BiomeId, type BiomeMix, type Land, type RegionId, type Site, type WaterAt } from './api.ts';
@@ -7,13 +8,13 @@ import { CELL_M, type BiomeId, type BiomeMix, type Land, type RegionId, type Sit
  * mountains. It answers until the real one is installed, and in tests that need no more than this.
  */
 const smooth = (a: number, b: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-const riverX = (z: number): number => -1500 + 420 * Math.sin(z * 0.0011) + 160 * Math.sin(z * 0.0037 + 1);
+const riverX = (z: number): number => -1500 + 420 * sin(z * 0.0011) + 160 * sin(z * 0.0037 + 1);
 
 function height(x: number, z: number): number {
-  const spine = Math.exp(-(((x - 1300 - 300 * Math.sin(z * 0.0009)) / 620) ** 2));
-  let h = 26 + 14 * Math.sin(x * 0.006 + 0.4) * Math.cos(z * 0.0053) + 6 * Math.sin(x * 0.021 + z * 0.017) + spine * (330 + 120 * Math.sin(z * 0.004) + 60 * Math.sin(x * 0.02) * Math.sin(z * 0.018));
+  const spine = exp(-(sq((x - 1300 - 300 * sin(z * 0.0009)) / 620)));
+  let h = 26 + 14 * sin(x * 0.006 + 0.4) * cos(z * 0.0053) + 6 * sin(x * 0.021 + z * 0.017) + spine * (330 + 120 * sin(z * 0.004) + 60 * sin(x * 0.02) * sin(z * 0.018));
   // The sea in the west and all around.
-  const shore = Math.min(x + 4500 + 260 * Math.sin(z * 0.002), 5000 - Math.abs(x), 5000 - Math.abs(z));
+  const shore = Math.min(x + 4500 + 260 * sin(z * 0.002), 5000 - Math.abs(x), 5000 - Math.abs(z));
   h = h * smooth(0, 420, shore) - 30 * (1 - smooth(-300, 60, shore));
   const d = Math.abs(x - riverX(z));
   if (z > -2600 && d < 130) { const bed = 4 - z * 0.0014; h = Math.min(h, bed - 3 + (Math.max(0, h - bed) + 3) * smooth(12, 130, d)); }

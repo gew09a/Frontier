@@ -1,3 +1,4 @@
+import { cos, sin, sq } from '../exact.ts';
 import type { EnemyId } from '../data/enemies.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import type { EnemySpawn } from '../zones.ts';
@@ -52,7 +53,7 @@ const DENSITY = 0.95;
 /** Is this a spot where something wild may stand? For whoever places enemies on the continent, not only for this file. */
 export function wildGround(x: number, z: number): boolean {
   if (regionAt(x, z) === null || waterAt(x, z) !== null || contSlope(x, z) > LEVEL_GROUND || contRoadDistance(x, z) < OFF_ROAD) return false;
-  return !contSites().some((s) => (s.x - x) ** 2 + (s.z - z) ** 2 < (s.r + OFF_SITE) ** 2);
+  return !contSites().some((s) => sq(s.x - x) + sq(s.z - z) < sq(s.r + OFF_SITE));
 }
 
 /** The default population of one cell. The same every time. */
@@ -70,7 +71,7 @@ export function wildSpawns(cx: number, cz: number): EnemySpawn[] {
     const level = wildLevel(x, z, region);
     pack.who.forEach((enemy, k) => {
       const a = turn + (k / pack.who.length) * Math.PI * 2, d = pack.who.length > 1 ? 2.4 : 0;
-      out.push({ enemy, x: x + Math.sin(a) * d, z: z + Math.cos(a) * d, roam: pack.roam ?? (pack.who.length > 1 ? 3 : 5), level: level + (k === 0 && pack.who.length === 1 ? 1 : 0), respawnMs: 240_000 });
+      out.push({ enemy, x: x + sin(a) * d, z: z + cos(a) * d, roam: pack.roam ?? (pack.who.length > 1 ? 3 : 5), level: level + (k === 0 && pack.who.length === 1 ? 1 : 0), respawnMs: 240_000 });
     });
   }
   return out;

@@ -52,4 +52,6 @@ export const SERVICE_TEXT: Readonly<Record<Service, { say: string; note: string 
   delve: { say: 'Drop me at the Drowned Abbey', note: 'A shortcut for trying things out. Only on servers that take commands' },
 };
 
+/** What Enter does with something finished: whoever is given a better thing than what he wears puts it on in the same breath. Plain handing in stays beside it. */
+export const handInWords = (errand: boolean, better: boolean): { main: string; wears: boolean; plain: string | null } => (better ? { main: 'Hand it in and put it on', wears: true, plain: 'Hand it in' } : { main: errand ? 'I came as asked' : 'Hand it in', wears: false, plain: null });
 export const paragraphs = (text: string): string[] => text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
