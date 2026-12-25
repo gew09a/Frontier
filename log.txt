@@ -1,14 +1,109 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (4 tests) 48842ms
-   ✓ settlements on the real land (4)
-     ✓ there are some forty places the land suggests, and every one has room for a town 18238ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 29500ms
-     ✓ is the same every time, on both sides 324ms
+stdout | packages/server/test/war.test.ts > what comes of it > costs next to nothing with nobody near
+war: 0.0046 ms a tick, 169 columns
 
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  02:46:04
-   Duration  52.02s (tests 94%, transform 5%, import 1%)
+ ✓ packages/server/test/war.test.ts (11 tests) 7860ms
+   ✓ a hold (2)
+     ✓ stands there with soldiers in it, and falls when its captain and its fire do 1526ms
+   ✓ the Host (4)
+     ✓ comes back, and nobody has to be there for it 891ms
+     ✓ is seen marching, storms the place, and loses if somebody stands in the way 745ms
+     ✓ has patrols and wagons on its roads, only as long as both ends are its own 1070ms
+   ✓ what comes of it (5)
+     ✓ no settlement begins at a founding site before the camp there is gone; then it takes the place over 910ms
+     ✓ does not kill whoever comes back into the middle of it before they can see anything 410ms
+     ✓ is the same world after a restart, down to who is on the road 525ms
+     ✓ costs next to nothing with nobody near 368ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 23ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 57ms
+ ✓ packages/server/test/land.test.ts (12 tests) 10472ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1268ms
+     ✓ is the same land every time 527ms
+     ✓ holds its water: no lake or river stands above the land beside it 1155ms
+     ✓ has roads one can walk from end to end 792ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2977ms
+     ✓ has no pit one falls into and never leaves 3035ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 68341ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 13277ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 847ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2273ms
+     ✓ is complete, reachable, readable and fair 1929ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 725ms
+     ✓ is complete, reachable, readable and fair 1600ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1699ms
+     ✓ is complete, reachable, readable and fair 1400ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 925ms
+     ✓ is complete, reachable, readable and fair 1331ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2611ms
+     ✓ is complete, reachable, readable and fair 2205ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2468ms
+     ✓ is complete, reachable, readable and fair 1669ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2896ms
+     ✓ is complete, reachable, readable and fair 2034ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2329ms
+     ✓ is complete, reachable, readable and fair 1945ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1485ms
+     ✓ is complete, reachable, readable and fair 1494ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2237ms
+     ✓ is complete, reachable, readable and fair 1798ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 919ms
+     ✓ is complete, reachable, readable and fair 1327ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1019ms
+     ✓ is complete, reachable, readable and fair 1223ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1886ms
+     ✓ is complete, reachable, readable and fair 1708ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1712ms
+     ✓ is complete, reachable, readable and fair 1345ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 906ms
+     ✓ is complete, reachable, readable and fair 1309ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1490ms
+     ✓ is complete, reachable, readable and fair 1499ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 543ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 386ms
+ ✓ packages/server/test/siegeWire.test.ts (2 tests) 3358ms
+   ✓ a siege, played (1)
+     ✓ relief reaches the storehouse, the meter moves, and the outcome comes with a reward 3056ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 3102ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1126ms
+     ✓ keeps its distance across the borders of cells 1734ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 37ms
+ ✓ packages/client/test/stones.test.ts (4 tests) 892ms
+ ✓ packages/client/test/hall-env.test.ts (3 tests) 2234ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 590ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1590ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2157ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2083ms
+ ✓ packages/client/test/ways.test.ts (2 tests) 29ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 16ms
+ ✓ packages/client/test/party.test.ts (4 tests) 20ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 20ms
+
+ Test Files  16 passed (16)
+      Tests  195 passed (195)
+   Start at  02:45:18
+   Duration  114.69s (tests 88%, import 8%, transform 4%)
 
