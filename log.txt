@@ -1,88 +1,90 @@
+71:58  no way to -1728, 3014
+72:04  off the horse at -854, 2411, 40 m from a road, 100%, by hollowdown:down_wolf 11 from 6 m
+72:09  no way to -1728, 3014
+72:21  no way to -1728, 3014
+72:32  no way to -1728, 3014
+72:39  L14          -> to Piers Lannock with The Second Book (1325 m)
+72:56  off the horse at -962, 2420, 40 m from a road, 100%, by hollowdown:down_wolf 12 from 5 m
+74:55  L14  place   Oxcombe
+track -3248,1452 -3216,1449 -3183,1444 -3167,1440 -3167,1440 -3161,1440 -3159,1440 -3139,1440 -3139,1440 -3159,1440 -3172,1440 -3179,1440 -3185,1440 -3192,1441 -3199,1441 -3206,1442 -3212,1442 -3218,1
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/pieces.test.ts (41 tests) 31871ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 6999ms
-   ✓ the stampede at Goldmeadow (5)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 302ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 334ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 310ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 988ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 3987ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
- ✓ packages/server/test/talents.test.ts (116 tests) 355ms
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 14ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 25025ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 514ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 302ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 706ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 681ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2376ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 807ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 681ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 709ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 408ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 674ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 644ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 680ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 594ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 333ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 600ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 600ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1238ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 2421ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 1893ms
-     ✓ stay away by themselves where nobody has watched them yet 656ms
-     ✓ leave somebody alone who stands about 386ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 9681ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 4128ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1022ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 364ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 3954ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8994ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5069ms
-     ✓ predicts Disengage to the centimetre 1866ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 74ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1409ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1388ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 66065ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 5301ms
-     ✓ never disagrees with the server about a town that grows around a running player 21243ms
-     ✓ slides out from under a house that goes up right where I stand 6294ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2032ms
-     ✓ never disagrees with the server about a town that grows around a running player 23256ms
-     ✓ slides out from under a house that goes up right where I stand 7938ms
- ✓ packages/client/test/adaptive.test.ts (13 tests) 23ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 411ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 382ms
- ✓ packages/server/test/roads.test.ts (3 tests) 5007ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 4979ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
- ✓ packages/server/test/names.test.ts (4 tests) 91ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 184ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 4ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 636ms
-
- Test Files  17 passed (17)
-      Tests  339 passed (339)
-   Start at  15:33:11
-   Duration  168.11s (tests 90%, import 7%, transform 3%)
-
+warrior: level 14 after 75 min, 0 deaths, 130 kills, 12 quests, 22614 coins, 29 rides, off again for a fight 18 times; xp discovery 8835, kill 13547, objective 4896, quest 14210
+levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 1:41  13 at 32:16  14 at 61:29
+more than 3 min without news: 12:53-19:11 after Bell Walker; 57:49-61:29 after Copper Signet of the West Wind (uncommon finger 14); 62:42-65:46 after The Men: She is writing you down. There is no colu
+time: walk 62%, fight 18%, read 7%, rest 2%, work 4%, idle 8%, dead 0%; words 5% of it all, the rest of the reading is buttons and lessons (offers 3.5%, rewards 1.8%, buttons 1.4%, clothes 0.3%, lesso
+min  walk fight read rest work  alone  where | new
+  0    24   17    0    0   19     1  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
+  1    10    0   15    0   33     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); level level 12; done Nineteen Kitchens; gear Redhand
+  2    58    0    0    0    0     1  Third Milestone, The Long Hedges | quest The Fourth One Was Stolen; person Perkin
+  3    33    0   27    0    0     0  The Long Hedges, Wethercross | person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; event At Large; person Tam Fletcher; person D
+  4    60    0    0    0    0     0  Wethercross | 
+  5    32    0   25    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); skill Split Plate 1; skill Shield Bash 3; quest It Fits
+  6    41    0   15    0    0    23  Wethercross | quest Once a Month, on Foot; person Abel Crouch; quest Digging the Wrong Way
+  7    34   15    0    0    8     7  Wethercross | foe Down Wolf; foe Tor Ram; foe Downs Ghoul
+  8    45    0   10    0    0     0  Gallows Rise | foe Osier Bogling; place Gallows Rise; person Josse Tully; foe Gorged Ghoul; event Twenty; foe Mother Midden
+  9    16   15    0    0    2     0  Gallows Rise | foe Ash Levy; foe Fire-Pot Boy; event Twenty: By the books of the Host you have served for one day, with distinction. (good)
+ 10    46   10    0    0    2     2  Gallows Rise, The Home Farms | place The Home Farms
+ 11    22   34    0    0    2     3  The Home Farms | foe Unclaimed Dead; foe Handprint Pike; foe Ash Hound; foe Toll Captain; foe Host Crossbow; person Sander Quill
+ 12    14   38    0    4    4     0   | foe Bell Walker
+ 13    20   28    0   11    2     0   | 
+ 14    18    0    0    0    1     6   | 
+ 15     0    0    0    0    0     0   | 
+ 16     9   10    0    0    0     0   | 
+ 17    24   28    0    6    2     3   | 
+ 18     9   33    0   16    2     0   | 
+ 19    56    0    0    0    0     7  Gallows Rise | person Rikard Ashcombe; person Orrin Eastman; person Colm Slater; event pennygate falls after 8:10
+ 20    60    0    0    0    0     0  Gallows Rise | 
+ 21    53    0    7    0    0     6  Gallows Rise, Wethercross | person Ned Ostler
+ 22    47    0   13    0    0     0  Wethercross | done Digging the Wrong Way; gear Ringed Warbelt of the Whetstone (uncommon waist 11); gear Ringed Warbelt of the Whetstone (uncommon waist 11); quest
+ 23    58    0    0    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+ 24    37    0   12    0    0     6  Wethercross | done It Fits; gear Ringed Shoulderplates of Hail (uncommon shoulders 13); gear Ringed Shoulderplates of Hail (uncommon shoulders 13)
+ 25    50    0    0    0    0    26  Wethercross, The Millrace | place The Millrace; foe Osier Croaker; event The Men
+ 26    31    0   27    0    0    15  The Millrace, Nether Staithe | place Nether Staithe; person Joan Keel; person Ferry Post; done Write Down What Floats; quest Rung Once for the Living; quest The On
+ 27    25    0   31    0    0     5  Nether Staithe | person Goody Marsh; quest Dear Hester; person Piers Lannock; quest Lamps on the Wrong Bank; quest The Second Book; person Sister Philippa; person 
+ 28    49    5    0    0    3    13  Nether Staithe, The Osiers | place The Osiers
+ 29    11   30    0    0    4     0  The Osiers | event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave 1 of 3; event Rung Once for the Living: It has gone quiet. Sit d
+ 30    42    2   12    0    1    16  The Osiers, Nether Staithe | done Rung Once for the Living; gear Copper Ring of the Kiln (uncommon finger 11); gear Copper Ring of the Kiln (uncommon finger 11)
+ 31    45   12    0    0    3     9  Nether Staithe, Pennyfield | event Move Along a Little; foe Penny Shade; place Pennyfield
+ 32    27   17    0    0   16     0  Pennyfield | level level 13
+ 33    48    5    0    0    5     0  Pennyfield | foe Tor Ogre
+ 34    41   16    0    0    1     0  Pennyfield | foe Camp Sergeant
+ 35    41   15    0    0    4     0  Pennyfield, The Osiers | person Colm Quill; person Bertha Kettle; person Nele Pound
+ 36    46    6    7    0    1    16  The Osiers, Nether Staithe | 
+ 37    32   12   13    0    1    10  Nether Staithe, Pennyfield | done Very Full, and Very Light; quest Paid in Full
+ 38    28   29    0    0    3     0  Pennyfield | event Move Along a Little: It has moved up one, to make room for the next. (good)
+ 39    28   29    0    0    3     2  Pennyfield | 
+ 40    33   26    0    0    1     0  Pennyfield | foe The Almoner
+ 41    50    7    0    0    1     6  Pennyfield | 
+ 42    52    0    8    0    0    37  Nether Staithe | 
+ 43    42    5   11    0    1     9  Nether Staithe, The Osiers, Pennyfield | done Paid in Full; quest Other People's Pennies
+ 44    33   13    0   12    1     0  Pennyfield | 
+ 45    14   43    2    0    1     0  Pennyfield | gear Ringed Shoulderplates of Hail (uncommon shoulders 15)
+ 46    33   11    1   13    1     0  Pennyfield | gear Ringed Handguards of the Threshold (uncommon hands 15)
+ 47    46    0   12    0    0    17  Nether Staithe, Third Milestone | done Other People's Pennies
+ 48    37    0   19    0    0     2  Third Milestone, High Fold | person Wat Sparrow; place High Fold; person Hob Marrable; person Gaffer Noakes; done Up to High Fold; quest Shepherd of the Tor
+ 49    52    0    6    0    0    20  High Fold | person Rosamund Noakes
+ 50    36    0   22    0    0     9  High Fold, The Sheepwalks | quest The Man With the Tape; quest Shorn in January; quest As If You Were Late; event Four Dogs Short; place The Sheepwalks
+ 51    29   27    0    0    4     1  The Sheepwalks, The Barge Graves | foe Low Water Netter; foe Low Water Man; place The Barge Graves; foe Jess Low-Water
+ 52    33   13    0    0    9     0  The Barge Graves | event The Other End
+ 53    29    6    5    0    1     0  The Barge Graves | event The Other End: Ninety paces, and a person. It will be in the book. (good); person Lucian Frye
+ 54    43    0   13    0    0     0  The White Ewe | done The Man With the Tape; quest The One Who Said Something; place The White Ewe
+ 55    34   24    0    0    2     0  The Barge Graves | 
+ 56    45   12    0    0    2     1  The Barge Graves, Wether Tor | place Wether Tor
+ 57    25   29    3    0    1     0  Wether Tor | foe Grumbald; gear Quickhand Girdle (rare waist 14); gear Copper Signet of the West Wind (uncommon finger 14)
+ 58    32   27    0    0    1     0  Wether Tor, Pennyfield | 
+ 59    31   26    0    0    2     0  Pennyfield | 
+ 60    48    1    0   11    1     1  Pennyfield | 
+ 61    39    0   20    0    0    26  Nether Staithe | level level 14; done Lamps on the Wrong Bank; gear Ringed Chausses of the Kiln (uncommon legs 11); gear Ringed Chausses of the Kiln (uncommon legs
+ 62    45    6    0    0    5     0  The Millrace | event The Men: She is writing you down. There is no column for it. (good)
+ 63    55    0    0    0    3     0   | 
+ 64    51    9    0    0    1     0  Gallows Rise | 
+ 65    47    6    0    0    4     1   | person Garrick Hawker; person Theda Hedges
+ 66    51    5    0    0    1     0   | 
+ 67    43   14    0    0    1     0   | 
+ 68    55    4    0    0    1     0  The Prize Field | foe Prize Cockerel; foe Prize Sow; place The Prize Field; foe Prize Tup
+ 69    60    0    0    0    0     0  The Prize Field | 
+ 70    31   22    0    0    4     0  The Prize Field | 
+ 71    28   19    0    0    2     0   | 
+ 72    34   18    0    0    2     1   | 
+ 73    48   11    0    0    1     0   | 
+ 74    40   18    0    0    2     9  Oxcombe | place Oxcombe
