@@ -1,70 +1,74 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 10953ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1891ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 2480ms
-   ✓ running it (6)
-     ✓ lets somebody run one place only 541ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 384ms
-     ✓ sends coaches between places that have stables 595ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 494ms
-     ✓ leave something to mend when nobody holds them 345ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 468ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 304ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 10 begun, 6 caught, 4 got away
 
- ✓ packages/client/test/continent.test.ts (19 tests) 22650ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 9798ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 4885ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 6420ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 921ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 9763ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 6695ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 402ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1771ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 175ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 125ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46245ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 543ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9583ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 906ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 10ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 11ms
- ✓ packages/client/test/stones.test.ts (4 tests) 659ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 67ms
- ✓ packages/server/test/openRoads.test.ts (4 tests) 25813ms
-   ✓ the roads of the continent (4)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 4932ms
-     ✓ see garrisons only where a hold stands on them 778ms
-     ✓ are crossed by the Host, and not used by it 413ms
-     ✓ are walked from end to end, and nobody goes for the traveller 19113ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 323ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 410ms
- ✓ packages/client/test/animator.test.ts (8 tests) 100ms
- ✓ packages/server/test/ready.test.ts (5 tests) 4356ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 3728ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 39ms
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 15904ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 5931ms
+     ✓ wolves hunt, and now and then they really catch something 857ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 617ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2713ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 495ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 906ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 2046ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 111ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 135ms
+ ✓ packages/client/test/beasts-bodies.test.ts (104 tests) 5477ms
+   ✓ the bestiary (97)
+     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 341ms
+ ✓ packages/client/test/vale-bodies.test.ts (230 tests) 5055ms
+   ✓ everybody in Briarvale has a body of their own (225)
+     ✓ stays inside the triangle budget 1441ms
+ ✓ packages/client/test/account.test.ts (15 tests) 33ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 19949ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 19929ms
+ ✓ packages/shared/test/hills.test.ts (12 tests) 2282ms
+   ✓ hills (7)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2246ms
+stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > is worth between a third and a half more damage at 50, and all of them end up close together
+Red Harvest 636 (+45%), Stormblood 630 (+43%), Cinderwright 613 (+48%), Starless 639 (+54%), Deadeye 666 (+40%), Briarfoot 666 (+40%), Packbond 673 (+42%)
 
- Test Files  16 passed (16)
-      Tests  285 passed (285)
-   Start at  12:47:23
-   Duration  136.94s (tests 90%, import 6%, transform 5%)
+stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > makes a guard last a third to a half longer, and hit no softer
+Bulwark lasts +37%
+
+stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > lets a healer keep up: a sixth of a warrior a second at 5, not more than a third at 50
+a healer mends 18% of a warrior a second at 5, 36% at 50
+
+stdout | packages/server/test/talentPower.test.ts > enemies answer above level 10 > an everyday fight takes about five seconds at 8 and six from the teens on, at every level
+4.9 s, 87% left | 5.5 s, 85% left | 6.0 s, 84% left | 5.9 s, 87% left
+
+ ✓ packages/server/test/talentPower.test.ts (5 tests) 4160ms
+   ✓ the power of a finished tree (4)
+     ✓ is worth between a third and a half more damage at 50, and all of them end up close together 1648ms
+     ✓ grows with the points: little at 10, a good part at 30, never backwards 1435ms
+     ✓ makes a guard last a third to a half longer, and hit no softer 487ms
+   ✓ enemies answer above level 10 (1)
+     ✓ an everyday fight takes about five seconds at 8 and six from the teens on, at every level 426ms
+ ✓ packages/server/test/login.test.ts (6 tests) 15ms
+stdout | packages/server/test/wayRound.test.ts > getting round what stands in the way > one search costs little, found or not
+way round: 1.20 ms at worst
+
+ ✓ packages/server/test/wayRound.test.ts (5 tests) 6038ms
+   ✓ getting round what stands in the way (5)
+     ✓ the wolves Greymaw calls come round his log 5564ms
+     ✓ nobody in the Barrowfield is a prisoner in his own crypt 420ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 374ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 7ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 8ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 45ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 5ms
+
+ Test Files  17 passed (17)
+      Tests  478 passed (478)
+   Start at  12:48:18
+   Duration  84.78s (tests 72%, import 19%, transform 9%)
 
