@@ -1,4 +1,4 @@
-import { BRIARVALE, CONTINENT, ENEMIES, VALE_ROADS, WAYSIDES, contRoads, valeRoadDistance, type WaysideDef } from '@frontier/shared';
+import { BRIARVALE, CONTINENT, ENEMIES, VALE_ROADS, WAYSIDES, contRoads, valeRoadDistance, type WaysideDef, OUT_OF_SIGHT_M, lineOfSightBlocked } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createArena, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
 import { worldDevSchemas } from '../../shared/src/validation/worldserver.ts';
@@ -119,7 +119,9 @@ describe('things by the wayside', () => {
         known.add(h); met.push({ def: h.def.id, t: a.now });
         expect(idle(a.zone, s.p)).toBe(true);
         for (const o of happenings(a.zone)) if (o !== h) expect(Math.hypot(o.at.x - h.at.x, o.at.z - h.at.z)).toBeGreaterThan(149);
-        const d = Math.hypot(h.spot.x - s.p.move.x, h.spot.z - s.p.move.z); expect(d).toBeGreaterThan(62); expect(d).toBeLessThan(118);
+        const d = Math.hypot(h.spot.x - s.p.move.x, h.spot.z - s.p.move.z); expect(d).toBeGreaterThan(62); expect(d).toBeLessThan(OUT_OF_SIGHT_M + 34);
+        // Behind something, beyond what one sees, or so far off that he is a speck.
+        expect(d > 100 || lineOfSightBlocked(a.zone.collision, s.p.move.x, s.p.move.z, h.spot.x, h.spot.z), `${h.def.id} begins ${d.toFixed(0)} m off, in plain sight`).toBe(true);
         // Nobody comes out of thin air, no wolf either.
         for (const id of everything(h)) { const e = a.zone.entities.get(id)!; expect(Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z), `${h.def.id}: ${e.name}`).toBeGreaterThan(h.def.plot === 'siege' ? 45 : 58); }
       }

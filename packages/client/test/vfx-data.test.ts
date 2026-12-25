@@ -95,7 +95,7 @@ describe('Briarvale', () => {
 
 describe('particles', () => {
   const spec: BurstSpec = { shape: 'shard', n: 12, ramp: 'fire', life: [200, 400], size: [0.1, 0.2], out: [2, 6], up: [1, 3], gravity: 12, bounce: 0.3 };
-  const at = { x: 1, y: 2, z: 3, dx: 0, dy: 0, dz: 1, scale: 1, amount: 1, height: 1.8, radius: 0.5, frame: 0, dust: 0 };
+  const at = { x: 1, y: 2, z: 3, dx: 0, dy: 0, dz: 1, scale: 1, amount: 1, matter: 1, height: 1.8, radius: 0.5, frame: 0, dust: 0 };
   const run = (seed: number) => {
     const out: number[] = [], p = createParticles(() => 0), eye = new THREE.Quaternion();
     const solids = { put: (_s: string, x: number, y: number, z: number) => { out.push(x, y, z); } } as unknown as Solids;

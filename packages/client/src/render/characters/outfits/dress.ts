@@ -148,14 +148,16 @@ export function cancel(f: Fitting | null): void {
 }
 
 /** Milliseconds of tailoring per picture. It can run over by one part of a garment. */
-const PER_FRAME_MS = 2.5;
-let spent = 0;
+const PER_FRAME_MS = 2.5, COVERED_MS = 30;
+let spent = 0, share = PER_FRAME_MS;
+/** Nobody sees the world yet: then there is no picture to be late for. */
+export function hurryTailors(on: boolean): void { share = on ? COVERED_MS : PER_FRAME_MS; }
 const asked = new Set<object>();
 /** Work on what has been ordered. Called once per picture by everybody who is waiting; together they get one share. Somebody asking a second time means that the next picture has begun. */
 export function work(who: object): void {
   if (asked.has(who)) { asked.clear(); spent = 0; }
   asked.add(who);
-  while (queue.length > 0 && spent < PER_FRAME_MS) {
+  while (queue.length > 0 && spent < share) {
     const j = queue[0]!, t = performance.now();
     if (j.f.cancelled) { queue.shift(); continue; }
     try {

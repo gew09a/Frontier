@@ -1,9 +1,11 @@
 import { ENEMIES, NOT_IN_SIGHT_M, WAITS_AT_MOST_MS, resolveCollisions } from '@frontier/shared';
+import { rise } from './ai/pastime.ts';
 import { onAppear } from '../world/guests.ts';
 import { onArrival } from '../world/realm/settle.ts';
 import { mayAppear } from '../world/strongholds.ts';
 import { createEnemy } from './entities.ts';
 import { takeOut } from './faults.ts';
+import { whence } from './whence.ts';
 import { addEntity, emitAt, removeEntity, type SpawnSlot, type Zone } from './zone.ts';
 
 /** A continent has thousands of slots, and nobody waits for a wolf to the twentieth of a second. */
@@ -32,7 +34,9 @@ function fillSlot(zone: Zone, slot: SpawnSlot): void {
   const def = ENEMIES[slot.spawn.enemy];
   const p = resolveCollisions(zone.collision, slot.spawn.x, slot.spawn.z, def.radius);
   const yaw = (zone.rng() * 2 - 1) * Math.PI;
-  const e = createEnemy(zone.nextId(), def, slot.spawn.level ?? def.level, p.x, p.z, yaw, slot.spawn.roam, slot, zone.collision);
+  const id = zone.nextId(), from = slot.respawnAt === 0 || zone.dungeon || slot.spawn.role !== undefined || slot.spawn.habit ? null : whence(zone, def, p.x, p.z, slot.spawn.roam, id * 31 + zone.tick);
+  const e = createEnemy(id, def, slot.spawn.level ?? def.level, from?.x ?? p.x, from?.z ?? p.z, yaw, slot.spawn.roam, slot, zone.collision);
+  if (from?.rises) rise(zone, e); else if (from) { e.ai.state = 'roam'; e.home.x = p.x; e.home.z = p.z; e.ai.lookYaw = e.move.yaw = Math.atan2(p.x - from.x, p.z - from.z); }
   slot.entityId = e.id;
   addEntity(zone, e);
   if (zone.realm) onArrival(zone, e, slot);

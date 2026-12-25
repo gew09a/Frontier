@@ -96,6 +96,18 @@ export function installGameDebug(game: Game): GameDebug {
     },
     get entities() { return [...state.entities.keys()].map((id) => describe(id)!).sort((a, b) => a.distance - b.distance); },
     get camera() { return { yaw: orbit.yaw, pitch: orbit.pitch, distance: orbit.distance, blocked: orbit.blocked }; },
+    get bodies() {
+      const me = state.me, at = { x: 0, y: 0, depth: 0 };
+      return [...state.entities.values(), ...state.afar.values()].flatMap((e) => {
+        if (e.isSelf || !me) return [];
+        const tall = e.view?.height ?? 1.8, seen = game.context.project(e.x, e.y + tall * 0.5, e.z, at);
+        return [{
+          id: e.id, kind: e.kind, def: e.def, distance: Math.hypot(e.x - me.x, e.z - me.z), afar: e.isAfar, there: e.view?.object.visible && !e.view.dressing ? e.there : 0, dead: e.state === 'dead',
+          pixels: seen ? (tall / at.depth) * (renderer.height / 2) * renderer.camera.projectionMatrix.elements[5]! : 0, onScreen: seen && at.x > 0 && at.y > 0 && at.x < renderer.width && at.y < renderer.height,
+        }];
+      });
+    },
+    frames() { return game.meter.take(); },
     get fps() { return game.fps; },
     get frameMs() { return game.frameMs; },
     get cpu() { return { ...game.cpu }; },

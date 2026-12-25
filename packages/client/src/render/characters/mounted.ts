@@ -37,6 +37,7 @@ export function mountUp(rider: FrontierCharacter, riderDef: string, mount: Front
     get triangles() { return rider.triangles + mount.triangles; }, get dressing() { return rider.dressing; }, get winding() { return rider.winding; }, get footfalls() { return mount.footfalls; }, get blows() { return rider.blows; }, get strokes() { return 0; }, get flight() { return mount.flight; }, get wingbeats() { return mount.wingbeats; }, wings: mount.wings,
     setHighlight(on) { rider.setHighlight(on); mount.setHighlight(on); },
     setStealthTint(c) { rider.setStealthTint(c); mount.setStealthTint(c); },
+    setThere(share) { rider.setThere(share); mount.setThere(share); },
     setDead(on, instant) { rider.setDead(on, instant); mount.setDead(on, instant); },
     setCombat() { /* A mount does not square up to people. */ },
     update(dt, m) { mount.update(dt, m); sit(); ride.speed = m.speed; ride.vy = m.vy; rider.update(dt, ride); },
