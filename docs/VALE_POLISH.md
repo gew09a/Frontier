@@ -41,6 +41,31 @@ Order: **land** commits the new sizes and outlines of all places first (within 4
 - Combat numbers of the classes stay as they are. Enemies up to 8 keep their strength; more of them may not mean more of them at once: packs of one to three, 14 m or more between packs that would come together.
 - Quest ids, person ids and find ids never change; saves hang on them.
 
+## Hollowdown, looked at in the same way (2026-12-24, 22:00)
+
+The same scale and the same harshness, on `high`: ninety metres before a place on its own track, forty metres before, and before the repairs also in the middle (`scripts/realm/places.sh hollowdown …`). Nine of the fourteen were seen before the repairs, five only after them. Seen from the preview page, not walked in the real client yet.
+
+What was wrong was the same nearly everywhere, and so are the repairs, which hold for all sixteen countries: **one could not see how to get there** (now a track leads from the next road to every place, and from place to place, with something beside it every forty paces or so), **the camps stood in the way in** (they move aside), **the same wall and the same burnt farm stood in every second place** (each country one comes to first has grounds of its own, and none stands in more than two places of five), and **stones, weeds and trees grew where people walk**.
+
+| Place | Before | First sight | Reason to stop | Near / middle / far | Edges | Ground | Silhouettes | Repetition | Now | What is there, and what is still missing |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Pennyfield | 4.9 | 8 | 7 | 8 | 7 | 7 | 8 | 7 | **7.4** | The track climbs to it between two walls, under poplars, along the iron fence; the arch opens on a paved avenue. Before: a grass hill, and no gate to be seen |
+| The Osiers | 5.0 | 7 | 7 | 7 | 7 | 6 | 7 | 7 | **6.9** | Through old willows to the withies in their stands. Still the plainest of the fourteen: between the baskets and the huts there is much meadow |
+| The Sheepwalks | 6.4 | 7 | 7 | 8 | 7 | 7 | 8 | 7 | **7.3** | Straw ewes on their poles beside a sunken lane, the shearing, the dew pond. The walls are fewer, and one knows them now |
+| The Nine Aunts | 6.7 | 8 | 8 | 8 | 7 | 7 | 9 | 7 | **7.7** | A wall leads up to the arch of horns, standing stones on the other side, and the valley behind them |
+| The Long Hedges | 6.9 | 7 | 8 | 7 | 7 | 7 | 8 | 7 | **7.3** | Hawthorn in flower over the way, the high hedge at its end. Not seen again from inside |
+| The White Ewe | 6.9 | 6 | 8 | 8 | 6 | 7 | 8 | 7 | **7.1** | One comes over the brow and has it at one's feet, stones, avenue and all. The last hundred metres before that are only grass |
+| The Barge Graves | 6.9 | 7 | 8 | 8 | 7 | 6 | 9 | 7 | **7.4** | A hull stands beside the way in, cranes and sails behind it. From the side one looks at the back of a barricade |
+| The Millrace | 7.0 | 9 | 8 | 9 | 8 | 7 | 9 | 7 | **8.1** | Three mills, wheels, walls, water behind: the best first sight of the country |
+| Wether Tor | 7.4 | 8 | 9 | 8 | 7 | 6 | 9 | 8 | **7.9** | The tor stands over the track from far off, dark pines before it. One small track runs up to its back and ends there |
+| Gallows Rise | not seen | 6 | 9 | 8 | 7 | 7 | 9 | 7 | **7.6** | The avenue of lamps with the gallows at its end is as good as anything in Briarvale. From below one only sees that a way goes up |
+| The Old Bed | not seen | 7 | 8 | 8 | 7 | 7 | 9 | 7 | **7.6** | A harbour in a meadow: walls, cranes, ships and no river |
+| Abbey Water | not seen | 8 | 8 | 9 | 9 | 8 | 9 | 8 | **8.4** | Light through the leaves on broken arches. The best place of the fourteen |
+| The Home Farms | not seen | 7 | 7 | 8 | 7 | 6 | 8 | 6 | **7.0** | Rich, red and yellow. Many barns look alike, and a heap of stones stands in the way in |
+| The Prize Field | not seen | 7 | 8 | 8 | 7 | 7 | 8 | 7 | **7.4** | Stalls in stripes, rosettes, green beasts, and hills behind. The wood before it hides it a little long |
+
+The nine that were seen twice went from 6.5 to 7.5 on average; all fourteen stand at 7.5. Briarvale's goal of 8 is reached by two of them. What would bring the others there is no rule any more but work on each: the meadow at the Osiers, the climb to Gallows Rise, the barns of the Home Farms.
+
 ## Round three, all twenty-one again (2026-12-24, 05:45)
 
 Every place from the way in, from its middle and looking back, on `high` (63 pictures: /tmp/host-art/v/va.jpg to vf.jpg; six of them again after the last repairs: v6.jpg, and the hives in b8.jpg). Light 0.33 to 0.55 by day, brightest tenth 0.53 to 0.77, nothing under 0.18 by night (round two's pictures; the light has not been touched since).
