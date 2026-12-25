@@ -43,7 +43,7 @@ Order: **land** commits the new sizes and outlines of all places first (within 4
 
 ## Hollowdown, looked at in the same way (2026-12-24, 22:00)
 
-The same scale and the same harshness, on `high`: ninety metres before a place on its own track, forty metres before, and before the repairs also in the middle (`scripts/realm/places.sh hollowdown …`). Nine of the fourteen were seen before the repairs, five only after them. Seen from the preview page, not walked in the real client yet.
+The same scale and the same harshness, on `high`: ninety metres before a place on its own track, forty metres before, and before the repairs also in the middle (`scripts/realm/places.sh hollowdown …`). Nine of the fourteen were seen before the repairs, five only after them. Seen from the preview page; since then two kilometres of it walked in the real client on `low`: out of Wethercross to the Millrace, and from Pennyfield over the Sheepwalks to High Fold.
 
 What was wrong was the same nearly everywhere, and so are the repairs, which hold for all sixteen countries: **one could not see how to get there** (now a track leads from the next road to every place, and from place to place, with something beside it every forty paces or so), **the camps stood in the way in** (they move aside), **the same wall and the same burnt farm stood in every second place** (each country one comes to first has grounds of its own, and none stands in more than two places of five), and **stones, weeds and trees grew where people walk**.
 
