@@ -1,3 +1,12 @@
-mage: level 42 after 30 min, 0 deaths, 32 kills, 1 quests, 49592 coins; xp discovery 8495, kill 18230, quest 5825
-mage: level 42 after 30 min, 0 deaths, 31 kills, 1 quests, 49288 coins; xp discovery 9775, kill 18982, quest 5825
-mage: level 42 after 30 min, 1 deaths, 38 kills, 2 quests, 50257 coins; xp discovery 9690, kill 13270, quest 10735
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/vale.test.ts (28 tests) 7650ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 7040ms
+
+ Test Files  1 passed (1)
+      Tests  28 passed (28)
+   Start at  19:21:03
+   Duration  11.24s (tests 69%, transform 26%, import 6%)
+
