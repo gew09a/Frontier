@@ -1,78 +1,139 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/pieces.test.ts (36 tests) 29241ms
-   ✓ the stampede at Goldmeadow (5)
-     ✓ leaves somebody alone who has done nothing about the boars yet 2668ms
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 316ms
-     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 2987ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 981ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 3455ms
-   ✓ over a real connection (14)
-     ✓ stack is seen by whoever is there, and throws nobody out 5304ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10405ms
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 13ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 8941ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 3683ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1011ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 356ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 3688ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8991ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5068ms
-     ✓ predicts Disengage to the centimetre 1866ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 79ms
- ✓ packages/server/test/robust.test.ts (5 tests) 22262ms
-   ✓ raw connections (2)
-     ✓ an upgrade that is reset right away does not end the process, on any path 5036ms
-     ✓ one address cannot take all places, nor sit on many without joining 9703ms
-   ✓ one broken thing (3)
-     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1167ms
-     ✓ so is an enemy, and another one takes its place 1102ms
-     ✓ when every tick fails the server says so and stops, instead of pretending 5253ms
- ✓ packages/shared/test/realm.test.ts (11 tests) 381ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 355ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 66004ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 5177ms
-     ✓ never disagrees with the server about a town that grows around a running player 21310ms
-     ✓ slides out from under a house that goes up right where I stand 6333ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2042ms
-     ✓ never disagrees with the server about a town that grows around a running player 23103ms
-     ✓ slides out from under a house that goes up right where I stand 8036ms
- ✓ packages/client/test/adaptive.test.ts (12 tests) 23ms
- ✓ packages/shared/test/host.test.ts (3 tests) 498ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 485ms
- ✓ packages/server/test/wonders.test.ts (7 tests) 1862ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 356ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 564ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 638ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 398ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 369ms
- ✓ packages/server/test/townPaper.test.ts (3 tests) 2049ms
-   ✓ a town on paper and a town worked out (3)
-     ✓ are the same to the millimetre 659ms
-     ✓ come out the same when they are worked out a second time 573ms
-     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 314ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
- ✓ packages/server/test/names.test.ts (4 tests) 95ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 626ms
+ ✓ packages/client/test/ui-vale.test.ts (41 tests) 6474ms
+   ✓ a conversation (11)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 6244ms
+ ✓ packages/shared/test/vale.test.ts (24 tests) 3549ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 458ms
+   ✓ who and what is where (9)
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 2561ms
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+
+ ✓ packages/server/test/sieges.test.ts (14 tests) 672ms
+ ✓ packages/server/test/realmPieces.test.ts (20 tests) 45716ms
+   ✓ the fourth milestone (2)
+     ✓ is stopped, pushed to Ilse, defended once more, and pays 2162ms
+     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 937ms
+   ✓ four dogs short (2)
+     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 925ms
+     ✓ graze where they are when nobody drives them 588ms
+   ✓ the prisoner of Wethercross (2)
+     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 1039ms
+     ✓ is let go when nobody runs 1230ms
+   ✓ the man with one boot (2)
+     ✓ gets to Wethercross when somebody gets between them and him 775ms
+     ✓ is taken back when nobody does, and nobody is hit for standing aside 976ms
+   ✓ since tuesday (3)
+     ✓ is over when he has run into the post often enough, past somebody who steps aside 519ms
+     ✓ can be won from wherever he starts: he goes round a hurdle he has run into 366ms
+     ✓ does not get better for standing still, and nobody is hurt by it 706ms
+   ✓ those one meets on the road (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 4639ms
+     ✓ get to one wherever on the road one is 5518ms
+     ✓ leave alone whoever is not meant 3638ms
+   ✓ over a real connection (5)
+     ✓ fourth is seen by whoever is there, and throws nobody out 10257ms
+     ✓ goose is seen by whoever is there, and throws nobody out 425ms
+     ✓ hue is seen by whoever is there, and throws nobody out 8302ms
+     ✓ drove is seen by whoever is there, and throws nobody out 2300ms
+     ✓ post is seen by whoever is there, and throws nobody out 405ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2845ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 385ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 824ms
+     ✓ abbot kills whoever just stands there 360ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 71ms
+stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
+42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
+mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
+ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
+warrior, level 9, alone against Morghul: wins 0 of 10
+mage, level 9, alone against Morghul: wins 0 of 10
+ranger, level 9, alone against Morghul: wins 0 of 10
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
+room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
+
+ ✓ packages/server/test/balance.test.ts (22 tests) 14897ms
+   ✓ balance at level 1 without gear (8)
+     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1253ms
+   ✓ balance of the frontier, typical gear (4)
+     ✓ warrior takes on-level raiders at 5, 10, 15 and 20 even with nothing but the first lessons 303ms
+     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 8608ms
+   ✓ running away is a skill, not a strategy (6)
+     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 380ms
+     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 510ms
+     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 544ms
+     ✓ Morghul beats most who come alone, whatever they play 1307ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 54ms
+ ✓ packages/client/test/director.test.ts (13 tests) 11ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 625ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 445ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 3593ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1297ms
+     ✓ keeps its distance across the borders of cells 2065ms
+ ✓ packages/server/test/pace.test.ts (9 tests) 21084ms
+   ✓ a change of speed at 0 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 2764ms
+     ✓ is not felt when it is taken back before it was due 1552ms
+   ✓ a change of speed at 120 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3134ms
+     ✓ is not felt when it is taken back before it was due 2134ms
+   ✓ a change of speed at 200 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3361ms
+     ✓ is not felt when it is taken back before it was due 2658ms
+   ✓ a leap (1)
+     ✓ pressed again before the first answer has come is predicted once, as the server does it once 2526ms
+   ✓ what cannot wait (2)
+     ✓ a stun inside the notice of a slow holds at once and forgets the slow 1089ms
+     ✓ a teleport inside the notice of a slow starts clean at the speed that is true there 1863ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 1094ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 541ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 980ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a third of it on the smallest setting, and leaves nothing behind 974ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 5885ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2339ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1729ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1814ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 59ms
 
  Test Files  16 passed (16)
-      Tests  174 passed (174)
-   Start at  13:51:09
-   Duration  156.16s (tests 91%, import 5%, transform 3%)
+      Tests  211 passed (211)
+   Start at  13:51:43
+   Duration  128.94s (tests 85%, import 10%, transform 5%)
 
