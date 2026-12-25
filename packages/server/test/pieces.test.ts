@@ -370,7 +370,7 @@ describe('two at the same event', () => {
   });
   it('who lets it pass is not asked again after every breath, but when it comes round', () => {
     const { a, one, two, m } = both(), away = (d: number): void => { for (const s of [one, two]) teleportPlayer(a.zone, s.p, m.at.x + d, m.at.z); }, every = runningPieces(a.zone)[0]!.piece.everyMs;
-    for (const s of [one, two]) setTale(s.p, 'tale:quarry', 'active');
+    for (const s of [one, two]) { s.p.level = 6; setTale(s.p, 'tale:quarry', 'active'); }
     away(200); a.run(120_000, () => runningPieces(a.zone).length === 0); expect(runningPieces(a.zone)).toEqual([]);
     away(4); a.run(240_000); expect(runningPieces(a.zone)).toEqual([]);
     a.run(every, () => runningPieces(a.zone).length > 0); expect(runningPieces(a.zone).map((r) => r.piece.id)).toContain(m.id);

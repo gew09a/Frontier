@@ -33,7 +33,7 @@ describe('the way by stone', () => {
   it('is where the arrow goes, with the name of the other end', () => {
     const joan = person('joan'), noakes = person('noakes'), tale = TALES['tale:hollowdown:downriver']!;
     const state = { quests: { log: [] }, tales: { log: [{ id: tale.id, status: 'ready', parts: [0], goals: [{ x: joan.x, z: joan.z, r: 3 }] }], done: new Set() }, zone: 'continent', classId: 'warrior', me: { name: 'Una', level: 11, x: noakes.x, z: noakes.z }, entities: new Map(), ways: new Set(HUBS) } as Record<string, unknown>;
-    const t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]), f = t.followed!, by = (): Site | null => t.by(f), aim = (): { x: number; z: number } => { const g = t.aim(f); return { x: g.x, z: g.z }; };
+    const t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]), f = t.tasks.find((x) => x.id === tale.id)!, by = (): Site | null => t.by(f), aim = (): { x: number; z: number } => { const g = t.aim(f); return { x: g.x, z: g.z }; };
     const stone = at('netherby_down');
     expect(by()?.id).toBe('hollowdown:staithe'); expect(aim()).toEqual({ x: stone.x, z: stone.z });
     const there = at('hollowdown:staithe'); state.me = { name: 'Una', level: 11, x: there.x, z: there.z }; expect(by()).toBeNull(); expect(aim()).toEqual({ x: joan.x, z: joan.z });
