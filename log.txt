@@ -1,12 +1,24 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/nooks.test.ts (4 tests) 1697ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1677ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 6 begun, 4 caught, 2 got away
+
+ ✓ packages/server/test/pastimes.test.ts (13 tests) 13046ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 6062ms
+     ✓ wolves hunt, and now and then they really catch something 522ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 535ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2223ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 405ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 894ms
 
  Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  03:43:28
-   Duration  6.86s (transform 39%, import 36%, tests 25%)
+      Tests  13 passed (13)
+   Start at  03:43:17
+   Duration  21.20s (tests 62%, transform 19%, import 19%)
 
