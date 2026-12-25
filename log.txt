@@ -1,17 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 74388ms
-   ✓ settlements on the real land (6)
-     ✓ there are some forty places the land suggests, and every one has room for a town 9511ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 43312ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 4748ms
-     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 13969ms
-     ✓ is worked out in pieces that no tick feels 1040ms
-     ✓ is the same every time, on both sides 1086ms
-
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  23:26:44
-   Duration  78.34s (tests 95%, transform 4%, import 1%)
-
+{"kind":"pack","name":"ossuary_2","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":16.06
+{"kind":"pack","name":"wheel_guard","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":21.
+{"kind":"pack","name":"rest_walk","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":16.77
+{"kind":"pack","name":"rest_west","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":15.01
+{"kind":"pack","name":"rest_guard","crew":"warrior+mage+ranger","skill":"flawless","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":22.3
