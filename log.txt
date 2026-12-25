@@ -1,12 +1,80 @@
-st1-h {"calls":83,"triangles":2157795,"programs":38,"geometries":69,"createMs":6002,"updateMs":0.283}
-st2-h {"calls":65,"triangles":1188047,"createMs":6002,"updateMs":0.677}
-st3-h {"calls":60,"triangles":1376920,"createMs":6002,"updateMs":0.332}
-st4-h {"calls":63,"triangles":1388673,"createMs":6002,"updateMs":0.287}
-st5-h {"calls":62,"triangles":1282842,"createMs":6002,"updateMs":0.295}
-st6-h {"calls":50,"triangles":1096789,"createMs":6002,"updateMs":0.282}
-wide1-h {"calls":81,"triangles":2010415,"createMs":6002,"updateMs":0.325}
-wide2-h {"calls":75,"triangles":1979637,"createMs":6002,"updateMs":0.298}
-farm1-h {"calls":46,"triangles":1208989,"createMs":6002,"updateMs":0.195}
-band-h {"calls":46,"triangles":1211059,"createMs":6002,"updateMs":0.197}
-dusk-h {"calls":65,"triangles":1190417,"createMs":6002,"updateMs":0.273}
-wood1-h {"calls":44,"triangles":1284186,"createMs":6002,"updateMs":0.158}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/vale.test.ts (28 tests) 11525ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 10633ms
+ ✓ packages/server/test/server.test.ts (15 tests) 48498ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 5935ms
+     ✓ serves static files without ever leaving the folder 397ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4459ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3441ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20410ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4762ms
+     ✓ shows other players running, jumping and stopping 1319ms
+     ✓ bounds a client that sends commands 10x too fast 4318ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 572ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 639ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 473ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 541ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 474ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2758ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 380ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 794ms
+     ✓ abbot kills whoever just stands there 356ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 4949ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 1429ms
+ ✓ packages/server/test/land.test.ts (12 tests) 10857ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1317ms
+     ✓ is the same land every time 549ms
+     ✓ holds its water: no lake or river stands above the land beside it 1198ms
+     ✓ has roads one can walk from end to end 830ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 3087ms
+     ✓ has no pit one falls into and never leaves 3141ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 259ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 24ms
+ ✓ packages/shared/test/realm-walls.test.ts (3 tests) 609ms
+   ✓ walls round a place (3)
+     ✓ open where the street goes through, square to it, and nowhere else 436ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 69122ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 6890ms
+     ✓ see garrisons only where a hold stands on them 1026ms
+     ✓ are crossed by the Host, and not used by it 517ms
+     ✓ are walked from end to end, and nobody goes for the traveller 35213ms
+     ✓ are ridden as well, and nobody goes for the rider 24596ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 2060ms
+   ✓ hopping all over Briarvale (1)
+     ✓ leaves nobody where nobody should be, and nobody stuck 2058ms
+ ✓ packages/server/test/wonders.test.ts (7 tests) 2789ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 590ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 568ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 431ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1155ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 13ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 14ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 5913ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 5097ms
+ ✓ packages/client/test/party.test.ts (4 tests) 22ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 44ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 54ms
+
+ Test Files  17 passed (17)
+      Tests  359 passed (359)
+   Start at  20:20:29
+   Duration  180.29s (tests 89%, import 7%, transform 4%)
+
