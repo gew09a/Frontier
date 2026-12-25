@@ -1,4 +1,16 @@
-town      1 players: tick 1.21 ms (p95 1.95, p99 2.41, most 3.29), 8.33 kB/s each (most 8.33), 23 known (most 24)
-town     25 players: tick 2.43 ms (p95 3.92, p99 4.86, most 9.04), 12.69 kB/s each (most 13.21), 44.41 known (most 48)
-town     60 players: tick 4.12 ms (p95 5.81, p99 7.1, most 12.86), 19.33 kB/s each (most 19.9), 80.62 known (most 84)
-town    100 players: tick 6.28 ms (p95 8.75, p99 10.25, most 11.14), 34.92 kB/s each (most 36.02), 130.25 known (most 136)
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlementLayouts.test.ts (5 tests) 75049ms
+   ✓ settlements on the real land (5)
+     ✓ there are some forty places the land suggests, and every one has room for a town 11633ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 54058ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 5759ms
+     ✓ is worked out in pieces that no tick feels 1235ms
+     ✓ is the same every time, on both sides 1370ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  19:18:39
+   Duration  79.39s (tests 95%, transform 4%, import 1%)
+
