@@ -1,12 +1,25 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (26 tests) 7447ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 6917ms
+ ✓ packages/server/test/pieces.test.ts (36 tests) 40688ms
+   ✓ the stampede at Goldmeadow (5)
+     ✓ leaves somebody alone who has done nothing about the boars yet 5109ms
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 600ms
+     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 5531ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 630ms
+   ✓ lanterns on the lake (1)
+     ✓ get stuck in the reeds where one can wade, go across at a push, and are counted on the other side 304ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 573ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1821ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 7033ms
+   ✓ over a real connection (14)
+     ✓ stack is seen by whoever is there, and throws nobody out 5305ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10405ms
 
  Test Files  1 passed (1)
-      Tests  26 passed (26)
-   Start at  03:44:24
-   Duration  10.63s (tests 71%, transform 24%, import 5%)
+      Tests  36 passed (36)
+   Start at  03:43:57
+   Duration  45.71s (tests 89%, transform 9%, import 2%)
 
