@@ -1,7 +1,7 @@
 import {
   CARRY_SPEED, CLASSES, FLYING, ON_FOOT, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, emptyGear, enemyStats, playerStats, plainBuild, untaughtKnown, talentMods, visibleGear, xpToNext, NO_TALENTS, defaultBar,
   type AuraMods, type Doing, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type FindDef, type FixtureDef, type InteractableId, type InventoryState, type MobAffix,
-  type PlaceId, type Build, type ItemInstance, type Talents, type Known, type MoveState, type PersonDef, type ThingDef, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type WornGear, type ZoneId,
+  type PlaceId, type Build, type ItemInstance, type Talents, type Known, type MoveState, type PersonDef, type ThingDef, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type WornGear, type ZoneId, RIDE, isSteed,
 } from '@frontier/shared';
 import { createEnemyAi, type EnemyAi, type March } from './ai/types.ts';
 import { NEUTRAL_MODS, type ActiveAura, type EnemyCast, type PlayerCast, type QueuedCast } from './combat/model.ts';
@@ -112,7 +112,7 @@ export interface PlayerEntity extends EntityBase {
   claimedRewards: readonly string[];
   /** Id of the supply quest whose crate is on this player's back. */
   carrying: string | null;
-  /** Body of what they are riding; null on foot. Kept together with `move.mode` by world/riding.ts. */
+  /** Body of what they are riding; null on foot. Kept together with `move.mode` by world/riding.ts: wings fly, a horse runs on the feet one has. */
   mount: string | null;
   /** Dev: walks and flies this many times as fast. */
   haste: number;
@@ -237,7 +237,8 @@ export type Entity = PlayerEntity | EnemyEntity | NpcEntity;
 export function getMoveSpeed(e: Entity): number {
   if (e.state === 'dead') return 0;
   switch (e.kind) {
-    case 'player': return PLAYER_SPEED * e.mods.speed * (1 + talentMods(e.talents).self.speed) * (e.carrying === null ? 1 : CARRY_SPEED) * e.haste;
+    // On a horse it is the horse that runs: what makes one's own feet quicker does not help it. What slows both does.
+    case 'player': return PLAYER_SPEED * (isSteed(e.mount) ? RIDE.pace * Math.min(1, e.mods.speed) : e.mods.speed * (1 + talentMods(e.talents).self.speed)) * (e.carrying === null ? 1 : CARRY_SPEED) * e.haste;
     // What cannot walk cannot run either.
     case 'enemy': return e.def.speed === 0 ? 0 : (e.def.speed + (e.def.chaseSpeed - e.def.speed) * e.ai.rush) * e.mods.speed;
     default: return 0;

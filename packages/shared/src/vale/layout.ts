@@ -7,7 +7,7 @@ import { valeGround, type ValeGround } from './ground.ts';
 import { valeLand, valeSlope } from './relief.ts';
 import { valeDecks } from './decks.ts';
 import { clearOf, lonePieces, reachOf } from '../sense/clear.ts';
-import { roomColliders, roomOf } from './rooms.ts';
+import { onFloor, roomColliders, roomOf, type Room } from './rooms.ts';
 import { CROWN, openViews } from './views.ts';
 import { brookAt } from './brook.ts';
 import { AREAS, DEEP, LAKE, QUARRY, VALE_BOUNDS, VALE_ROADS, galleryDistance, keepDistance, lakeAt, quarryDistance, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
@@ -141,3 +141,10 @@ export const valeColliders = (): Collider[] => (colliders ??= [
 /** Middle of an area, for whoever wants to put something there. */
 export const centreOf = (id: AreaId): { x: number; z: number } => ({ x: AREAS[id].x, z: AREAS[id].z });
 export const VALE_ROAD_ENDS = VALE_ROADS.map((r) => r.points.at(-1)!);
+
+let rooms: readonly { s: Structure; r: Room }[] | null = null;
+/** On the floor of one of the houses one can go into. The towns of the continent have their own (realm/homes.ts). */
+export function insideValeHouse(x: number, z: number): boolean {
+  rooms ??= VALE_STRUCTURES.flatMap((s) => { const r = roomOf(s); return r ? [{ s, r }] : []; });
+  return rooms.some(({ s, r }) => Math.abs(s.x - x) < 16 && Math.abs(s.z - z) < 16 && onFloor(s, r, x, z));
+}

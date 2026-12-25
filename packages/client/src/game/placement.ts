@@ -1,4 +1,4 @@
-import { FLYING, FLYING_MOUNT, ON_FOOT, SWIMMING } from '@frontier/shared';
+import { FLYING, FLYING_MOUNT, ON_FOOT, SWIMMING, isSteed } from '@frontier/shared';
 import type { InterpolatedPose } from '../net/Interpolation.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
 import type { GameEntity, GameState } from './State.ts';
@@ -14,8 +14,8 @@ function placeSelf(e: GameEntity, local: LocalPlayer): void {
   e.speed = p.speed;
   e.grounded = p.grounded;
   e.mode = local.mode;
-  // Mine is there with the key press, not a round trip later.
-  e.mount = e.mode === FLYING ? (typeof e.meta.mount === 'string' ? e.meta.mount : FLYING_MOUNT) : null;
+  // Wings are there with the key press, not a round trip later. A horse one has to climb first, and the server says when.
+  const { mount } = e.meta; e.mount = e.mode === FLYING ? (typeof mount === 'string' && !isSteed(mount) ? mount : FLYING_MOUNT) : typeof mount === 'string' && isSteed(mount) ? mount : null;
 }
 
 function placeRemote(e: GameEntity, dt: number, renderTime: number, latestSnap: number, ground: (x: number, z: number) => number): void {
@@ -25,7 +25,7 @@ function placeRemote(e: GameEntity, dt: number, renderTime: number, latestSnap: 
   const free = pose.alt === pose.alt, below = ground(pose.x, pose.z);
   e.y = free ? Math.max(pose.alt, below) : below + pose.h;
   e.mount = typeof e.meta.mount === 'string' ? e.meta.mount : null;
-  e.mode = !free ? ON_FOOT : e.mount ? FLYING : SWIMMING;
+  e.mode = !free ? ON_FOOT : e.mount && !isSteed(e.mount) ? FLYING : SWIMMING;
   e.grounded = free ? e.mode === SWIMMING || e.y - below < 0.1 : pose.h < 0.03;
   e.vy = pose.vh;
   const k = 1 - 0.5 ** (dt / SPEED_SMOOTH_S);

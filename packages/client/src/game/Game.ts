@@ -108,6 +108,7 @@ export function createGame(o: GameOptions) {
     targetSelf: () => intents.targetMember(0), party2: () => intents.targetMember(1), party3: () => intents.targetMember(2), party4: () => intents.targetMember(3), party5: () => intents.targetMember(4),
     cancel: () => { intents.cancel(); },
     debugOverlay: () => o.onToggleDebug(),
+    ride: () => intents.ride(),
     fly: () => intents.fly(),
   };
   for (let i = 0; i < BAR_SLOTS; i++) {

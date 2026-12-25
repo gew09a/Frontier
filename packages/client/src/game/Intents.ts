@@ -1,5 +1,5 @@
 import {
-  DUNGEONS, FINDS, THINGS, arrivalMs, chargeAt, goodOf, lineOfSightBlocked,
+  DUNGEONS, FINDS, GOODS, HORSES, RIDE, STEEDS, THINGS, WORLD_ABILITIES, arrivalMs, chargeAt, goodOf, isSteed, lineOfSightBlocked,
   type FindId, type Ability, type CastFailReason, type ClientMsg, type CollisionWorld,
 } from '@frontier/shared';
 import type { EventBus, Intents } from '../contracts.ts';
@@ -68,6 +68,11 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     const world = d.world();
     return world && lineOfSightBlocked(world, me.x, me.z, t.x, t.z) ? 'los' : null;
   };
+
+  /** The horse this character rode last: the key asks for that one again. */
+  const horseKey = (): string => `frontier.horse.${state.me?.name ?? ''}`;
+  const favourite = (): string | null => { try { return window.localStorage.getItem(horseKey()); } catch { return null; } };
+  const favour = (id: string): void => { try { window.localStorage.setItem(horseKey(), id); } catch { /* Then it is the best one next time. */ } };
 
   const caster = new CastPredictor({
     now: () => state.serverNow(),
@@ -242,7 +247,20 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     buyBack(uid) { send({ t: 'trade', action: 'buyback', id: uid }); },
     sellJunk() { send({ t: 'sellJunk' }); },
     train(abil) { send({ t: 'train', abil }); },
-    useGood(id) { send({ t: 'useGood', id }); },
+    useGood(id) {
+      const use = (): void => send({ t: 'useGood', id });
+      // Down at once; up after a moment, with the bar on the screen from the key press on.
+      if (GOODS[id]?.kind !== 'horse' || isSteed(state.me?.mount)) return use();
+      favour(id);
+      if (state.selfId !== null) channel.press(state.selfId, WORLD_ABILITIES.mount_up.id, RIDE.climbMs, use);
+    },
+    ride() {
+      const { me, inv } = state; if (!me || !inv || me.state === 'dead' || !HORSES) return;
+      const mine = STEEDS.filter((s) => inv.goods[s.good]), it = mine.find((s) => s.good === favourite()) ?? mine.at(-1);
+      if (!it) { bus.emit({ e: 'local:notice', text: me.level < RIDE.level ? `From level ${RIDE.level} on you can have a horse` : 'You have no horse. The stables in Larkwell and in Wethercross sell them', kind: 'error' }); return; }
+      if (state.self?.combat && !isSteed(me.mount)) { bus.emit({ e: 'local:notice', text: 'Not with that on your heels', kind: 'error' }); return; }
+      intents.useGood(it.good);
+    },
     respawn() { send({ t: 'respawn' }); },
     party(cmd) { send({ t: 'party', cmd }); },
     targetMember(i) {

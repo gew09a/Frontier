@@ -62,7 +62,7 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
     const el = div('ware', list);
     el.dataset.ware = ware.id;
     div('keycap', el, String(i + 1));
-    if (ware.t === 'good') createGoodCell(ui, el, 'right', () => { const have = state.inv?.goods[ware.id] ?? 0; return `${have ? `You carry ${have}. ` : ''}Shift+click buys ${HANDFUL}`; }, () => ware.price).set(ware.def, 1);
+    if (ware.t === 'good') createGoodCell(ui, el, 'right', () => { const have = state.inv?.goods[ware.id] ?? 0; return ware.def.kind === 'horse' ? (have ? 'Yours already' : '') : `${have ? `You carry ${have}. ` : ''}Shift+click buys ${HANDFUL}`; }, () => ware.price).set(ware.def, 1);
     else createItemCell(ui, el, null, 'right', () => '', () => ware.price).set(ware.item);
     const t = div('ware__text', el);
     if (ware.t === 'gear') el.dataset.rarity = ware.item.rarity;

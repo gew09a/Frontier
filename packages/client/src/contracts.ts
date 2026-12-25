@@ -184,8 +184,10 @@ export interface Intents {
   buyBack(uid: string): void;
   sellJunk(): void;
   train(abil: string): void;
-  /** Eat or drink. */
+  /** Eat or drink, or get on a horse. */
   useGood(id: string): void;
+  /** Down from the horse I sit on, or up on the one I rode last. */
+  ride(): void;
   /** What a quest gave me, on an enemy that is nearly beaten or on its body. */
   tool(tale: string, target: number): void;
   /** From the waystone I stand at to another one I know. */

@@ -1,5 +1,6 @@
 import { between, by } from '../../author.ts';
 import type { PersonDraft } from '../../draft.ts';
+import { HORSES } from '../../../riding.ts';
 
 export const PEOPLE: Readonly<Record<string, PersonDraft>> = {
   // ── Third Milestone ──
@@ -17,7 +18,7 @@ export const PEOPLE: Readonly<Record<string, PersonDraft>> = {
   brandt: { name: 'Brandt Holloway', title: 'Warrior Trainer', look: 'folk_knight', at: 'wethercross', by: 'townhouse', trainer: 'warrior', lines: ['I held a bridge once. Don\'t ask which, it isn\'t there any more. That\'s how one holds a bridge.', 'Bend your knees. You\'re a wall. Walls bend, or they\'re rubble.'] },
   imogen: { name: 'Imogen Vetch', title: 'Mage Trainer', look: 'folk_magister', at: 'wethercross', by: 'mage_tower', trainer: 'mage', lines: ['I came here for the quiet. It\'s in the sheep. They\'re very bad listeners, and it\'s made me concise.', 'Set fire to what you like. Put it out yourself.'] },
   tam: { name: 'Tam Fletcher', title: 'Ranger Trainer', look: 'folk_huntress', at: 'wethercross', by: 'townhouse#2', trainer: 'ranger', lines: ['On the downs you see a thing an hour before you meet it. So does it.', 'The wind\'s an hour\'s lesson. The rest is letting go of a string.'] },
-  ned: { name: 'Ned Ostler', title: 'Stables', look: 'folk_carter', at: 'wethercross', by: 'gate', stable: true, lines: ['Anywhere you\'ve been, my horses\'ll go. Anywhere you haven\'t, you first.'] },
+  ned: { name: 'Ned Ostler', title: 'Stables', look: 'folk_carter', at: 'wethercross', by: 'gate', stable: true, ...(HORSES ? { vendor: 'stables' } : {}), lines: ['Anywhere you\'ve been, my horses\'ll go. Anywhere you haven\'t, you first.'] },
   clemency: { name: 'Clemency Strake', title: 'Does the Host\'s Sums', look: 'folk_reeve', at: 'wethercross', by: 'storehouse', lines: ['You can stand there if you like. Most people cross over.', 'Thirty-one, carry three. No, go on. I can do both.'], after: { tallow: ['I\'ve asked Maud if she wants somebody for the sheep. She said that she\'d think. She moved her chair, though. Over. There\'s room for one beside it.'] } },
   market_board: { name: 'Market Board', title: 'Work in Wethercross', look: 'quest_board', at: 'wethercross', by: 'notice_board', board: true, lines: ['Nailed three deep. The bottom ones are for sheep that have been mutton for years.'] },
   // ── High Fold ──
