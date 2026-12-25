@@ -33,7 +33,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
     goals: [find('wreck_1', 'The boat nobody has claimed'), find('raft_1', 'The raft on a rope'), find('wreck_2', 'The broken lighter')], pay: { gear: ['hands', 'offhand', 'neck'] },
   },
   coughs: {
-    level: 11, name: 'Ask the Corn Lady', giver: 'philippa', after: ['chandler'], minLevel: 9, weight: 1.4,
+    level: 13, name: 'Ask the Corn Lady', giver: 'philippa', after: ['chandler'], minLevel: 13, weight: 1.4,
     text: 'Sister Agnes\'s book says, for coughs, "Tansy from the far slope. Cure-all from the southern willows." And then, "Ask the Corn Lady."\n\nShe is made of straw. Would you do all of it?',
     calls: 'If she says how long it wants boiling, I should be very glad to know!',
     wait: 'If the Corn Lady says how long it wants boiling, I should be very glad to know.',
@@ -58,7 +58,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
     goals: [find('grave_1', 'The bowman\'s grave'), find('hollow_1', 'The dew pond'), find('eyrie_1', 'The big nest'), find('fruit_2', 'The crab trees')], pay: { gear: ['shoulders', 'legs', 'offhand'] },
   },
   hats: {
-    level: 12, name: 'Left Over Right', giver: 'tully', after: ['wrong_way'], minLevel: 10, weight: 1.6,
+    level: 13, name: 'Left Over Right', giver: 'tully', after: ['midden'], minLevel: 13, weight: 1.6,
     text: 'Three of the Host\'s clerks lie by the road, each with his hat laid over his face. That\'s manners. I only ever showed one person that.\n\nGo and see how the hands are folded.',
     calls: 'It wants to be left over right! And put the hat back after!',
     wait: 'There\'s one up north of the town, and two down in the south-east. Put the hat back after, how it was.',
