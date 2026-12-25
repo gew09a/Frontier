@@ -138,12 +138,12 @@ export const RICH_SETTLED = /* glsl */`
 #if defined( SETTLES ) && defined( SURFACED ) && ! defined( THRIFTY )
 if ( uRich.w > 0.0 && glowing < 0.3 && vTexN.w > 0.5 && vTexN.w < LEAVES_FROM && vViewPosition.z < 150.0 ) {
   vec3 lookN = normalize( ( vec4( vNormal, 0.0 ) * viewMatrix ).xyz ), at_ = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
-  float near__ = 1.0 - smoothstep( 80.0, 150.0, vViewPosition.z ), small_ = texture( uSurfTint, vec3( at_.xz / 1.9 + at_.y * 0.23, float( SURF_EARTH ) ) ).a, broad = texture( uSurfTint, vec3( at_.zx / 8.3 + at_.y * 0.07 + 0.4, float( SURF_STONE ) ) ).a;
+  float nearby_ = 1.0 - smoothstep( 80.0, 150.0, vViewPosition.z ), small_ = texture( uSurfTint, vec3( at_.xz / 1.9 + at_.y * 0.23, float( SURF_EARTH ) ) ).a, broad = texture( uSurfTint, vec3( at_.zx / 8.3 + at_.y * 0.07 + 0.4, float( SURF_STONE ) ) ).a;
   vec3 around_ = uAround.w > 0.0 ? uAround.rgb : vec3( 0.10, 0.09, 0.06 ); float white = smoothstep( 0.30, 0.45, min( around_.r, min( around_.g, around_.b ) ) );
   float top = smoothstep( 0.30, 0.80, lookN.y + ( small_ - 0.5 ) * 0.8 ) * mix( smoothstep( 0.44, 0.62, broad * 0.55 + small_ * 0.45 ), 1.0, white ) * uRich.w;
   vec3 lies = mix( mix( around_ * 0.75, vec3( 0.080, 0.092, 0.034 ), 0.6 ), around_ * 1.05, white );
-  diffuseColor.rgb = mix( diffuseColor.rgb, lies * ( 0.65 + 0.7 * small_ ), clamp( top, 0.0, 1.0 ) * mix( 0.62, 0.9, white ) * near__ );
-  float wall_ = ( 1.0 - smoothstep( 0.25, 0.6, abs( lookN.y ) ) ) * near__ * uSunTo.w, along = at_.x + at_.z;
+  diffuseColor.rgb = mix( diffuseColor.rgb, lies * ( 0.65 + 0.7 * small_ ), clamp( top, 0.0, 1.0 ) * mix( 0.62, 0.9, white ) * nearby_ );
+  float wall_ = ( 1.0 - smoothstep( 0.25, 0.6, abs( lookN.y ) ) ) * nearby_ * uSunTo.w, along = at_.x + at_.z;
   float run_ = texture( uSurfTint, vec3( along * 0.52, at_.y * 0.045 + 0.2, float( SURF_STONE ) ) ).a * 0.6 + texture( uSurfTint, vec3( along * 0.13 + 0.7, at_.y * 0.03, float( SURF_EARTH ) ) ).a * 0.4;
   diffuseColor.rgb *= 1.0 - 0.42 * wall_ * smoothstep( 0.46, 0.68, run_ );
   if ( vSoil.z < 4.0 ) {
