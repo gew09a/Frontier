@@ -27,6 +27,20 @@ float farHalf( const in int side, const in vec3 p, const in vec2 turn ) {
   vec2 a = turn * uFarOf.z * vec2( 0.5, 1.0 ), b = vec2( - turn.y, turn.x ) * uFarOf.z * vec2( 0.5, 1.0 );
   return 0.25 * ( textureLod( uFarMap, vec3( q.xy + a, q.z ), 0.0 ) + textureLod( uFarMap, vec3( q.xy - a, q.z ), 0.0 ) + textureLod( uFarMap, vec3( q.xy + b, q.z ), 0.0 ) + textureLod( uFarMap, vec3( q.xy - b, q.z ), 0.0 ) );
 }
+/**
+ * The nearer a thing is to its shadow, the crisper: whether something stands high above a point is asked with four reads that look past everything
+ * within three metres, and as far as it does the edge is spread, up to a hand's breadth, as wide as the sun makes it.
+ */
+float sunShade( highp sampler2DShadow map, const in vec2 size, const in float deep, const in float bias, const in float radius, const in vec4 at ) {
+  if ( uRich.x < 0.5 ) return getShadow( map, size, deep, bias, radius, at );
+  vec3 q = at.xyz; q.z += bias; vec2 e = abs( q.xy * 2.0 - 1.0 ); float ends = 1.0 - smoothstep( 0.76, 0.98, max( e.x, e.y ) );
+  if ( ends <= 0.0 || q.z > 1.0 ) return 1.0;
+  float dice = 6.2832 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ), s = 0.0, high = 0.0; vec2 one = 1.0 / size;
+  for ( int i = 0; i < 4; i ++ ) { float a = dice + float( i ) * 1.5708; high += 0.25 * ( 1.0 - textureLod( map, vec3( q.xy + vec2( cos( a ), sin( a ) ) * one * 5.0, q.z - 0.012 ), 0.0 ) ); }
+  float wide = mix( 1.1, 6.5, high );
+  for ( int i = 0; i < 7; i ++ ) { float a = dice + float( i ) * 2.39996, r = sqrt( ( float( i ) + 0.5 ) / 7.0 ) * wide; s += textureLod( map, vec3( q.xy + vec2( cos( a ), sin( a ) ) * one * r, q.z ), 0.0 ); }
+  return mix( 1.0, s / 7.0, deep * ends );
+}
 float farShade( const in vec3 near, const in vec3 normal ) {
   if ( uFarOf.y <= 0.0 ) return 1.0;
   vec2 e = abs( near.xy * 2.0 - 1.0 ); float d = length( vViewPosition ), k = uFarOf.y * smoothstep( 0.76, 0.98, max( e.x, e.y ) ) * ( 1.0 - smoothstep( ${(FAR_END_M * 0.76).toFixed(1)}, ${FAR_END_M.toFixed(1)}, d ) );
@@ -40,13 +54,14 @@ float farShade( const in vec3 near, const in vec3 normal ) {
 /** Where no shadow reaches any more: only there anything painted may stand in for one. */
 float pastFar( const in float d ) { return uFarOf.y > 0.0 ? smoothstep( ${(FAR_END_M * 0.76).toFixed(1)}, ${FAR_END_M.toFixed(1)}, d ) : 1.0; }
 #else
+#define sunShade getShadow
 float pastFar( const in float d ) { return 1.0; }
 float farShade( const in vec3 near, const in vec3 normal ) { return 1.0; }
 #endif
 `;
 /** What the sun's own map says and what the far one says, as one: each has its share, and the two make up a whole. */
 export const withFar = (lights: string): string => {
-  const out = lights.replace(/(getShadow\( directionalShadowMap\[ i \][^;]*?vDirectionalShadowCoord\[ i \] \))/g, '( $1 + farShade( vDirectionalShadowCoord[ i ].xyz, geometryNormal ) - 1.0 )');
+  const out = lights.replace(/getShadow(\( directionalShadowMap\[ i \][^;]*?vDirectionalShadowCoord\[ i \] \))/g, '( sunShade$1 + farShade( vDirectionalShadowCoord[ i ].xyz, geometryNormal ) - 1.0 )');
   if (out === lights) throw new Error('three.js asks for its shadows in another way now: see sunShade.ts');
   return out;
 };

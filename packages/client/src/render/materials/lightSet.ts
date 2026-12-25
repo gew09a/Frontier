@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 
 /**
- * Which light falls on the world, whatever it is made of: three sets of numbers, and none, which is the light as it was. Independent of the look
+ * Which light falls on the world, whatever it is made of: four sets of numbers, and none, which is the light as it was. Independent of the look
  * (look.ts), which says what things are made of and how they are painted. Everything that has to do with light, air and the finished picture reads
- * it from this one table: `?light=sober|grim|painterly|off` in the address, or setLight() at any moment. No set needs a shader of its own.
+ * it from this one table: `?light=sober|grim|painterly|real|off` in the address, or setLight() at any moment. No set needs a shader of its own.
  */
-export type LightId = 'sober' | 'grim' | 'painterly';
+export type LightId = 'sober' | 'grim' | 'painterly' | 'real';
 export interface LightSet {
   name: string;
   /** Strength of the sun, towards which colour and how far; the highest it ever stands, radians; how far its light rolls round an edge, 0 not at all. */
@@ -26,29 +26,35 @@ export interface LightSet {
   frame: number; corners: number; bloom: number;
   /** On people: light from behind along the edge, light from the front, fullness of their colours. */
   folk: readonly [behind: number, front: number, colour: number];
-  /** Shares of what the look paints on: pale edges, steps in the light, the rim round bodies. */
-  paint: readonly [edges: number, steps: number, rim: number];
+  /** Shares of what the look paints on: pale edges, steps in the light, the rim round bodies, their line. */
+  paint: readonly [edges: number, steps: number, rim: number, line: number];
   /** On what looks up and at the foot of what stands: moss, dirt and damp. */
   settled: number; damp: number;
 }
 export const LIGHTS: Readonly<Record<LightId, LightSet>> = {
   // A dry, clear day: daylight as it is. The sun is nearly white, shadows are crisp and clean, nothing is tinted that is not tinted by itself.
   sober: {
-    name: 'Sober', sun: [1.62, '#fff4e4', 0.80, 0.80, 0.08], sky: [0.74, '#c2cfdf', 0.70, 0.12], bounce: 0.75, shade: 0.94, shine: [1.0, 0.9, 0.7, 0.08],
+    name: 'Sober', sun: [1.62, '#fff4e4', 0.80, 0.80, 0.06], sky: [0.62, '#bccbe0', 0.72, 0.16], bounce: 0.62, shade: 0.94, shine: [1.0, 0.9, 0.7, 0.08],
     air: [1, 1.1, '#c6d2da', 0.25], gloom: 0, mist: [0.010, 2.6], shafts: 0.35,
-    grade: [0.93, 0.42, 0], darks: '#fafcff', lights: '#fffefa', frame: 0.10, corners: 1.1, bloom: 0.30, folk: [0.14, 0.07, 0.90], paint: [0.22, 0, 0.10], settled: 0.7, damp: 0.7,
+    grade: [0.95, 0.46, 0], darks: '#fafcff', lights: '#fffefa', frame: 0.10, corners: 1.1, bloom: 0.30, folk: [0.14, 0.07, 0.90], paint: [0.22, 0, 0.10, 0.35], settled: 0.7, damp: 0.7,
   },
   // Late in a bad year: a cold sky, a low hard sun that finds its way under it, deep shade, and everything has been rained on.
   grim: {
-    name: 'Grim', sun: [1.70, '#ffe0b8', 0.62, 0.42, 0.02], sky: [0.56, '#7f97b8', 0.85, 0.34], bounce: 0.40, shade: 1.0, shine: [1.7, 1.5, 0.6, 0.62],
+    name: 'Grim', sun: [1.95, '#ffe0b8', 0.62, 0.52, 0.02], sky: [0.92, '#7f97b8', 0.85, 0.34], bounce: 0.50, shade: 1.0, shine: [1.7, 1.5, 0.6, 0.62],
     air: [0.8, 0.82, '#93a0aa', 0.45], gloom: 0.62, mist: [0.020, 2.2], shafts: 0.75,
-    grade: [0.74, 0.66, 0], darks: '#e2ecf9', lights: '#fff8ee', frame: 0.30, corners: 1.35, bloom: 0.6, folk: [0.26, 0.07, 0.76], paint: [0.10, 0, 0.08], settled: 1.1, damp: 1.3,
+    grade: [0.76, 0.58, 0], darks: '#e2ecf9', lights: '#fff8ee', frame: 0.30, corners: 1.35, bloom: 0.6, folk: [0.26, 0.07, 0.76], paint: [0.10, 0, 0.08, 0.3], settled: 1.1, damp: 1.3,
   },
   // Oil on canvas: warm where the sun is, clear and cool where it is not, leaves that glow against the light, and an hour later than it is.
   painterly: {
     name: 'Painterly', sun: [1.62, '#ffcf8c', 0.80, 0.56, 0.14], sky: [0.66, '#8db1ea', 0.80, 0.38], bounce: 1.25, shade: 0.94, shine: [1.1, 1.0, 1.9, 0.12],
     air: [0.9, 1, '#d8d2bc', 0.35], gloom: 0.04, mist: [0.014, 3], shafts: 0.70,
-    grade: [1.06, 0.46, 0], darks: '#e8f0ff', lights: '#fff8e8', frame: 0.20, corners: 1.15, bloom: 0.8, folk: [0.32, 0.10, 0.98], paint: [0.35, 0.05, 0.15], settled: 0.8, damp: 0.8,
+    grade: [1.06, 0.46, 0], darks: '#e8f0ff', lights: '#fff8e8', frame: 0.20, corners: 1.15, bloom: 0.8, folk: [0.32, 0.10, 0.98], paint: [0.35, 0.05, 0.15, 0.4], settled: 0.8, damp: 0.8,
+  },
+  // What a camera would see: nothing painted on, no steps, light as it adds up.
+  real: {
+    name: 'Real', sun: [1.60, '#fff0da', 0.70, 0.76, 0], sky: [0.70, '#aec4e4', 0.66, 0.24], bounce: 0.80, shade: 0.97, shine: [1.0, 1.0, 1.1, 0.10],
+    air: [0.95, 1, '#c0ced9', 0.30], gloom: 0.05, mist: [0.012, 2.4], shafts: 0.45,
+    grade: [0.90, 0.44, 0], darks: '#f3f7ff', lights: '#fffdf6', frame: 0.16, corners: 1.2, bloom: 0.35, folk: [0.10, 0.05, 0.88], paint: [0, 0, 0, 0], settled: 0.9, damp: 0.9,
   },
 };
 export const LIGHT_IDS = Object.keys(LIGHTS) as LightId[];

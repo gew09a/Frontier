@@ -78,7 +78,7 @@ let worn: Look = LOOK;
 function relit(): void {
   const s = light.set, { paint, leaf, bodies } = style;
   Object.assign(style, {
-    paint: [paint[0], paint[1] * s.paint[0], paint[2] * s.paint[1], paint[3]], leaf: [leaf[0], leaf[1] * s.paint[1]], bodies: [bodies[0] * s.paint[2], 0, bodies[2] * 0.4, Math.min(bodies[3], s.folk[2])],
+    paint: [paint[0], paint[1] * s.paint[0], paint[2] * s.paint[1], paint[3]], leaf: [leaf[0], leaf[1] * s.paint[1]], bodies: [bodies[0] * s.paint[2], 0, bodies[2] * s.paint[3], Math.min(bodies[3], s.folk[2])],
     air: s.air, light: [s.sun[0], s.sun[1], s.sun[2], s.sky[0], s.sky[1], s.sky[2]], grade: s.grade, shadows: s.darks, lights: s.lights, frame: s.frame, shade: s.corners, bloom: s.bloom, gloom: Math.max(style.gloom, s.gloom), brush: 0, ink: 0, wash: 0,
   } satisfies Partial<Style>);
 }

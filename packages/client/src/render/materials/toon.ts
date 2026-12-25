@@ -164,7 +164,7 @@ const SKIN_FRAG_COLOR = /* glsl */`
       diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.80, 0.02, 0.02 ), vec3( 1.0, 0.09, 0.05 ), affixK ), step( 0.3, vFx.x ) );
     }
   }
-  ${PAINTED ? `{ float grey = dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ); diffuseColor.rgb = mix( mix( vec3( grey ), diffuseColor.rgb, uBodies.w ) * vec3( 0.97, 0.965, 0.95 ) * ( 1.0 - 0.34 * smoothstep( 0.30, 0.85, grey ) ), diffuseColor.rgb, min( vFx.x, 1.0 ) ); }
+  ${PAINTED ? `{ float grey = dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ); diffuseColor.rgb = mix( mix( vec3( grey ), diffuseColor.rgb, uBodies.w ) * vec3( 0.97, 0.965, 0.95 ) * ( 1.0 - ( 0.34 + 0.24 * uRich.x ) * smoothstep( 0.30 - 0.12 * uRich.x, 0.85, grey ) ), diffuseColor.rgb, min( vFx.x, 1.0 ) ); }
   // Whoever can be fought is told from the ground: what is nearly as light as the earth under him turns darker on pale land and paler on
   // dark, and away from its hue. More of it the further off he is; at arm's length he has his own colours.
   if ( uAround.w > 0.0 && vRim.a > 5.0 ) {
@@ -392,10 +392,10 @@ ${PLAIN_FOG}
  * facets. On facets the light only grazes, the ramp already darkens and the shadow map only adds
  * stair-stepped acne, so it is faded out there.
  */
-const STEPPED_LIGHTS = withFar(THREE.ShaderChunk.lights_fragment_begin).replace(/\? (\(? ?getShadow\([^;]*\)(?: \+ [^;]*)?) : 1\.0;/g, '? mix( 1.0, smoothstep( 0.30, 0.62, $1 ), smoothstep( 0.10, 0.40, dot( geometryNormal, directLight.direction ) ) ) : 1.0;');
+const STEPPED_LIGHTS = withFar(THREE.ShaderChunk.lights_fragment_begin).replace(/\? (\(? ?(?:getShadow|sunShade)\([^;]*\)(?: \+ [^;]*)?) : 1\.0;/g, '? mix( 1.0, smoothstep( 0.30, 0.62, $1 ), smoothstep( 0.10, 0.40, dot( geometryNormal, directLight.direction ) ) ) : 1.0;');
 
 /** Grazing light is where shadow maps go wrong; the falloff is dark there anyway. */
-const SOFT_LIGHTS = withFar(THREE.ShaderChunk.lights_fragment_begin).replace(/\? (\(? ?getShadow\([^;]*\)(?: \+ [^;]*)?) : 1\.0;/g, '? mix( 1.0, $1, smoothstep( 0.02, 0.30, dot( geometryNormal, directLight.direction ) ) ) : 1.0;\nlitBySun = directLight.color;');
+const SOFT_LIGHTS = withFar(THREE.ShaderChunk.lights_fragment_begin).replace(/\? (\(? ?(?:getShadow|sunShade)\([^;]*\)(?: \+ [^;]*)?) : 1\.0;/g, '? mix( 1.0, $1, smoothstep( 0.02, 0.30, dot( geometryNormal, directLight.direction ) ) ) : 1.0;\nlitBySun = directLight.color;');
 
 function patchRamp(fragment: string, soft: boolean): string {
   return fragment.replace('#include <gradientmap_pars_fragment>', RICH_DECL + (soft ? SOFT_LIGHT : PAINTED ? BROAD_RAMP : RAMP)).replace('#include <lights_fragment_begin>', soft || PAINTED ? SOFT_LIGHTS : STEPPED_LIGHTS).replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>\n${FAR_GLSL}${RICH_PARS}`).replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${soft ? RICH_LIT : RICH_LIT.replace('GROWN', 'NEVER')}`);
