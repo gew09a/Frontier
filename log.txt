@@ -1,1 +1,1 @@
-continent /home/claude/frontier 97836 walks of 10 s: 59 corrections above 5 cm, worst 223 cm | boulder 14, hedge 9, low_wall 6, fence 6, stump 5, gravestone 4, snowrock 3, host_slag 3, haystack 3
+continent /home/claude/frontier 97236 walks of 10 s: 15035 corrections above 5 cm, worst 337 cm | boulder 7718, snowrock 4059, low_wall 599, fence 446, hedge 435, stump 292, log 277, haystack 147, rubble 137
