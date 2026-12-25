@@ -1,55 +1,49 @@
-  23.7 in
-  46.1 picture tombs1 -37,-7.0,-7 people 0 foes 18
-  50.2 picture tombs2 -37,-7.0,-7 people 0 foes 18
-  54.0 picture tombs3 -37,-7.0,-7 people 0 foes 18
-  67.6 picture nave1 0,0.0,9 people 0 foes 27
-  74.2 picture nave2 9,0.0,12 people 0 foes 24
-  87.7 picture scri1 43,5.0,-1 people 0 foes 19
- 101.1 picture parl1 9,0.0,62 people 0 foes 13
- 101.2 | [server] Una left
 
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import sys; from PIL import Image; Image.open(sys.argv[1]).convert(chr(82)+chr(71)+chr(66)).save(sys.argv[1][:-4]+".jpg",quality=85)
-                ^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'PIL'
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import sys; from PIL import Image; Image.open(sys.argv[1]).convert(chr(82)+chr(71)+chr(66)).save(sys.argv[1][:-4]+".jpg",quality=85)
-                ^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'PIL'
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import sys; from PIL import Image; Image.open(sys.argv[1]).convert(chr(82)+chr(71)+chr(66)).save(sys.argv[1][:-4]+".jpg",quality=85)
-                ^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'PIL'
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import sys; from PIL import Image; Image.open(sys.argv[1]).convert(chr(82)+chr(71)+chr(66)).save(sys.argv[1][:-4]+".jpg",quality=85)
-                ^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'PIL'
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import sys; from PIL import Image; Image.open(sys.argv[1]).convert(chr(82)+chr(71)+chr(66)).save(sys.argv[1][:-4]+".jpg",quality=85)
-                ^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'PIL'
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import sys; from PIL import Image; Image.open(sys.argv[1]).convert(chr(82)+chr(71)+chr(66)).save(sys.argv[1][:-4]+".jpg",quality=85)
-                ^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'PIL'
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import sys; from PIL import Image; Image.open(sys.argv[1]).convert(chr(82)+chr(71)+chr(66)).save(sys.argv[1][:-4]+".jpg",quality=85)
-                ^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'PIL'
-total 2704
-drwxr-xr-x 2 runner runner   4096 Dec 25 13:44 .
-drwxr-xr-x 3 runner runner   4096 Dec 25 13:42 ..
--rw-r--r-- 1 runner runner 404412 Dec 25 13:43 nave1.png
--rw-r--r-- 1 runner runner 411968 Dec 25 13:44 nave2.png
--rw-r--r-- 1 runner runner 480867 Dec 25 13:44 parl1.png
--rw-r--r-- 1 runner runner 321421 Dec 25 13:44 scri1.png
--rw-r--r-- 1 runner runner 393352 Dec 25 13:43 tombs1.png
--rw-r--r-- 1 runner runner 371123 Dec 25 13:43 tombs2.png
--rw-r--r-- 1 runner runner 360485 Dec 25 13:43 tombs3.png
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/living.test.ts (13 tests) 906ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1464ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 758ms
+ ✓ packages/client/test/quick-batch.test.ts (7 tests) 202ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 2876ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 669ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 1637ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 205ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 2005ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 996ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 838ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1826ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 768ms
+     ✓ draws the whole of it as one well-formed picture 1038ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 592ms
+ ✓ packages/shared/test/guardrails.test.ts (8 tests) 7ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 7ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 8935ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1054ms
+     ✓ keep out of towns and off waystones, and out of deep water 7251ms
+ ✓ packages/client/test/town-houses.test.ts (2 tests) 4991ms
+   ✓ the houses of a town (2)
+     ✓ turn no wall without a window to anybody 3026ms
+     ✓ wear the colours of their country, walls and roof 1964ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 6ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 16ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 7ms
+ ✓ packages/shared/test/pace.test.ts (5 tests) 4ms
+
+ Test Files  16 passed (16)
+      Tests  112 passed (112)
+   Start at  13:44:08
+   Duration  39.33s (tests 64%, import 20%, transform 17%)
+
