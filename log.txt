@@ -1,12 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/crafts.test.ts (16 tests) 564ms
-   ✓ what comes out (5)
-     ✓ is worth what a rare find of its level is worth, never more 348ms
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 58231ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 53256ms
+     ✓ remembers who was killed, also while nobody is there 452ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3799ms
 
  Test Files  1 passed (1)
-      Tests  16 passed (16)
-   Start at  19:23:29
-   Duration  4.28s (transform 70%, import 17%, tests 14%)
+      Tests  12 passed (12)
+   Start at  19:22:33
+   Duration  62.02s (tests 94%, transform 5%, import 1%)
 
