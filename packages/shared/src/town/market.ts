@@ -1,3 +1,4 @@
+import { cos, sin } from '../exact.ts';
 import type { StructureKind } from '../frontier/layout.ts';
 import type { Rng } from '../rng.ts';
 import type { Ground } from './furnish.ts';
@@ -39,7 +40,7 @@ export function setMarket(g: Ground, m: Market, o: TownInput, wanted: readonly S
 
   if (m.green) {
     // ── A green ──
-    const s = Math.min(1, m.hz / 9), level = (t: number, f: number): number => { const c = at(t, f), hs = [0, 1, 2, 3, 4, 5].map((i) => g.land.height(c.x + Math.sin(i * 1.05) * 4.2 * s, c.z + Math.cos(i * 1.05) * 3.6 * s)); return Math.max(...hs) - Math.min(...hs); };
+    const s = Math.min(1, m.hz / 9), level = (t: number, f: number): number => { const c = at(t, f), hs = [0, 1, 2, 3, 4, 5].map((i) => g.land.height(c.x + sin(i * 1.05) * 4.2 * s, c.z + cos(i * 1.05) * 3.6 * s)); return Math.max(...hs) - Math.min(...hs); };
     // Where the ground is most level, and not at all on a hillside.
     const [pt, pf] = ((m.wedge ? [[0.8, 0.52], [0.76, 0.55], [0.84, 0.5]] : [[0.7, 0.56], [0.66, 0.5], [0.74, 0.5], [0.7, 0.44], [0.62, 0.6]]) as [number, number][]).reduce((a, b) => (level(b[0], b[1]) < level(a[0], a[1]) - 0.1 ? b : a)), pond = level(pt, pf) < 1.1 ? put('pond', pt, pf, r() * 6, { s: 0.94 * s, any: true }) : null; if (pond) g.block({ ...pond, yaw, hx: 4.6 * s, hz: 3.6 * s });
     const fire = has('campfire') ? first('campfire', [[0.36, 0.46], [0.42, 0.5], [0.3, 0.6], [0.52, 0.5]], 0, { large: true }) : null; if (fire) { door('campfire', fire, 1.8, 0); g.keep(fire.x, fire.z, 1.7); g.patches.push({ ...fire, yaw, hx: 2.3, hz: 2.2, of: 'mud' }); }
@@ -85,10 +86,10 @@ export function setMarket(g: Ground, m: Market, o: TownInput, wanted: readonly S
 }
 /** Before there are streets: a fire, tents round it with their backs to the wind, what people have brought with them, and one track that goes past. */
 export function setCamp(g: Ground, o: TownInput, r: Rng): MarketSpots {
-  const mid = { x: o.x, z: o.z, yaw: o.yaw }, at = (a: number, d: number): Pt => ({ x: o.x + Math.sin(a) * d, z: o.z + Math.cos(a) * d }), seed = (): number => Math.floor(r() * 1e8), tents = o.stage === 1 ? 2 : 6, wind = r() * 6.28;
+  const mid = { x: o.x, z: o.z, yaw: o.yaw }, at = (a: number, d: number): Pt => ({ x: o.x + sin(a) * d, z: o.z + cos(a) * d }), seed = (): number => Math.floor(r() * 1e8), tents = o.stage === 1 ? 2 : 6, wind = r() * 6.28;
   // Beside the track, not on it.
   let from0 = mid; for (let i = 0; i < 40; i++) { const p = at(i * 2.4, 3 + i * 0.35); if (g.edge(p) > 5.5) { from0 = { ...p, yaw: o.yaw }; break; } }
-  const on = (a: number, d: number): Pt => ({ x: from0.x + Math.sin(a) * d, z: from0.z + Math.cos(a) * d });
+  const on = (a: number, d: number): Pt => ({ x: from0.x + sin(a) * d, z: from0.z + cos(a) * d });
   g.put('campfire', from0.x, from0.z, 0, { large: true, any: true }); g.door('campfire', { ...on(wind, 1.8), yaw: wind + Math.PI }); g.keep(from0.x, from0.z, 1.6); g.patches.push({ x: from0.x, z: from0.z, yaw: wind, hx: o.stage === 1 ? 2.4 : 3.8, hz: o.stage === 1 ? 2.2 : 3.6, of: 'yard' });
   for (let i = 0, k = 0; k < tents && i < 30; i++) { const a = wind + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (o.stage === 1 ? 0.8 : 0.62) + (r() - 0.5) * 0.2, p = on(a, (o.stage === 1 ? 4.6 : 6.4) + r() * 1.6); if (g.put('tent', p.x, p.z, a + Math.PI + (r() - 0.5) * 0.4, { large: true, seed: seed(), gap: 0.5 })) { g.door('tent', { ...on(a, 3.4), yaw: a + Math.PI }); k++; } }
   const lay = (k: StructureKind, a: number, d: number, turn = 0): void => { const p = on(wind + a, d); g.put(k, p.x, p.z, wind + a + turn, { seed: seed(), gap: 0.2 }); };

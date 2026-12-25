@@ -1,3 +1,4 @@
+import { cos, sin } from '../exact.ts';
 import { BOOKS } from './books.ts';
 import type { Compass } from './draft.ts';
 import type { Spot } from './ground.ts';
@@ -10,7 +11,7 @@ import { planOf } from './plan.ts';
  */
 type P = readonly [x: number, up: number];
 export interface Figure { /** Half its width and height. */ half: readonly [number, number]; strokes: readonly (readonly P[])[] }
-const oval = (x: number, y: number, rx: number, ry: number, n: number, from = 0, to = 1): P[] => Array.from({ length: n + 1 }, (_, i): P => { const a = (from + ((to - from) * i) / n) * Math.PI * 2; return [x + Math.cos(a) * rx, y + Math.sin(a) * ry]; });
+const oval = (x: number, y: number, rx: number, ry: number, n: number, from = 0, to = 1): P[] => Array.from({ length: n + 1 }, (_, i): P => { const a = (from + ((to - from) * i) / n) * Math.PI * 2; return [x + cos(a) * rx, y + sin(a) * ry]; });
 
 /** Ninety paces from nose to tail, feet downhill. */
 const EWE: Figure = {
@@ -34,7 +35,7 @@ export type FigureName = keyof typeof FIGURES;
 /** What an author says about a picture: which one, where its top points (uphill, or nobody sees it), and how large. */
 export interface FigureDraft { of: FigureName; top: Compass; size?: number; /** How much longer it is cut up the hill than it is meant to look: from below a slope is seen from the side, and all such figures are drawn out (1.6 to 2.4). */ drawn?: number }
 /** From metres in the picture to the land. Seen from below its first axis runs to the left, so that nobody is drawn the wrong way round. */
-const onLand = (d: FigureDraft, at: Spot): ((x: number, y: number) => Spot) => { const a = COMPASS[d.top], ux = Math.sin(a), uz = Math.cos(a), k = d.size ?? 1, up = k * (d.drawn ?? 1); return (x, y) => ({ x: at.x + uz * x * k + ux * y * up, z: at.z - ux * x * k + uz * y * up }); };
+const onLand = (d: FigureDraft, at: Spot): ((x: number, y: number) => Spot) => { const a = COMPASS[d.top], ux = sin(a), uz = cos(a), k = d.size ?? 1, up = k * (d.drawn ?? 1); return (x, y) => ({ x: at.x + uz * x * k + ux * y * up, z: at.z - ux * x * k + uz * y * up }); };
 /** Every stroke as world positions, for a figure whose place has its middle here. */
 export function strokesAt(d: FigureDraft, at: Spot): Spot[][] { const to = onLand(d, at); return FIGURES[d.of].strokes.map((s) => s.map(([x, y]) => to(x, y))); }
 /** The box it lies in, along the axes of the land. */

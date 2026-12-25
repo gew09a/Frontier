@@ -1,3 +1,4 @@
+import { atan2, cos, hypot, sin } from '../exact.ts';
 import { hashString } from '../rng.ts';
 import type { Compass } from './draft.ts';
 import type { Spot } from './ground.ts';
@@ -14,11 +15,11 @@ export function outlineOf(id: string, at: Spot, r: number, o: { long?: number; t
   const h = hashString(id), f = (n: number): number => ((h >>> n) & 255) / 255;
   return { x: at.x, z: at.z, r, long: o.long ?? 1.12 + f(0) * 0.4, turn: o.turn ? COMPASS[o.turn] : f(8) * Math.PI, ragged: o.ragged ?? 0.15 + f(16) * 0.11, seed: (h % 997) * 0.13 };
 }
-const lobes = (a: number, seed: number): number => 0.42 * Math.sin(a * 2 + seed) + 0.34 * Math.sin(a * 3 + seed * 2.3) + 0.24 * Math.sin(a * 5 - seed * 1.7);
+const lobes = (a: number, seed: number): number => 0.42 * sin(a * 2 + seed) + 0.34 * sin(a * 3 + seed * 2.3) + 0.24 * sin(a * 5 - seed * 1.7);
 /** Metres from the middle to the edge in this direction. */
 export function edgeAt(o: Outline, angle: number): number {
-  const c = Math.cos(angle - o.turn), s = Math.sin(angle - o.turn), k = Math.sqrt(o.long);
-  return (o.r / Math.hypot(c / k, s * k)) * (1 + o.ragged * lobes(angle, o.seed)) * (o.grow ? between(o.grow, angle) : 1);
+  const c = cos(angle - o.turn), s = sin(angle - o.turn), k = Math.sqrt(o.long);
+  return (o.r / hypot(c / k, s * k)) * (1 + o.ragged * lobes(angle, o.seed)) * (o.grow ? between(o.grow, angle) : 1);
 }
 /** The place as its author drew it: everything that has a name stands in there. */
 export function heartOf(o: Outline): Outline { const { grow: _grow, heart, ...rest } = o; return { ...rest, r: heart ?? o.r }; }
@@ -37,7 +38,7 @@ export function farthest(o: Outline): number {
 }
 /** 0 in the middle, 1 at the edge. */
 export function reachIn(o: Outline, x: number, z: number): number {
-  const dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz);
+  const dx = x - o.x, dz = z - o.z, d = hypot(dx, dz);
   // Most questions end here.
-  return d > farthest(o) ? 2 : d / edgeAt(o, Math.atan2(dx, dz));
+  return d > farthest(o) ? 2 : d / edgeAt(o, atan2(dx, dz));
 }

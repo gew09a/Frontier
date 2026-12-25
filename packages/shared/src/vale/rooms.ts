@@ -1,3 +1,4 @@
+import { cos, sin } from '../exact.ts';
 import { FOOTPRINTS, type Structure, type StructureKind } from '../frontier/layout.ts';
 import type { Collider } from '../world.ts';
 
@@ -55,7 +56,7 @@ const inn: Room = {
 /** At twice the size: it stands on Goldmeadow's hill, and everything in it is half as large here as it is there. */
 const mill: Room = {
   floor: [[-1.75, 1.75, -1.75, 1.75]], door: [0, 0.95], top: 3.1,
-  walls: Array.from({ length: 12 }, (_, i) => i).filter((i) => i !== 0).map((i): Slab => { const a = (i / 12) * Math.PI * 2; return [Math.sin(a) * 2.18, Math.cos(a) * 2.18, 0.34, 0.34]; }).concat([[-0.75, 2.06, 0.26, 0.2], [0.75, 2.06, 0.26, 0.2]]),
+  walls: Array.from({ length: 12 }, (_, i) => i).filter((i) => i !== 0).map((i): Slab => { const a = (i / 12) * Math.PI * 2; return [sin(a) * 2.18, cos(a) * 2.18, 0.34, 0.34]; }).concat([[-0.75, 2.06, 0.26, 0.2], [0.75, 2.06, 0.26, 0.2]]),
   things: [[0, 0, 0.62, 0.62, 0.7], [-1.35, 0.55, 0.3, 0.3, 0.6], [1.2, -0.95, 0.4, 0.4, 0.6]],
 };
 /** The hall of Thornkeep: no roof, a door, and a gallery (decks.ts) whose side one cannot walk through. */
@@ -84,7 +85,7 @@ const long = (v: number): Room => ({
   seats: v ? [[-3.2, 1.1, -3.2, 1.7], [-4.0, 1.1, -4.0, 1.7]] : [[-3.0, -0.95, -3.0, -1.6], [3.1, -0.95, 3.1, -1.6], [3.4, 1.1, 3.4, 1.75], [-3.9, -0.95, -3.9, -1.6], [3.9, -0.95, 3.9, -1.6]],
 });
 /** The Redsash's tower at 1.4 times its model: a ring of wall, a door, a fire basket. The stair is in decks.ts. */
-const red: Room = { floor: [[-3, 3, -3, 3]], door: [0, 2.2], top: 40, walls: Array.from({ length: 28 }, (_, i) => (i / 28) * Math.PI * 2).filter((a) => a > 0.4 && a < Math.PI * 2 - 0.4).map((a): Slab => [Math.sin(a) * 3.76, Math.cos(a) * 3.76, 0.42, 0.42]), things: [[0, 0, 0.32, 0.32, 0.8]] };
+const red: Room = { floor: [[-3, 3, -3, 3]], door: [0, 2.2], top: 40, walls: Array.from({ length: 28 }, (_, i) => (i / 28) * Math.PI * 2).filter((a) => a > 0.4 && a < Math.PI * 2 - 0.4).map((a): Slab => [sin(a) * 3.76, cos(a) * 3.76, 0.42, 0.42]), things: [[0, 0, 0.32, 0.32, 0.8]] };
 /** A house in a street: one low room, a stair along the back wall, and a bench under the window for whatever they live by. */
 const town = (x: number, w: number, fine = false): Room => { const m = x > 0 ? -1 : 1; return { floor: [[-2.4, 2.4, -2.4, 2.4]], door: [x, w], walls: box(2.55, 2.55, 0, [x, w]), top: 2.75, fire: [m * 2.08, -0.35], things: [[0, 0, 0.42, 0.42, 0.85], [m * 2.08, -0.35, 0.42, 0.72, 2.8], [-m * 0.7, -2.04, 1.55, 0.34, 2.6], [m * 1.75, 1.95, 0.55, 0.36, 1.05]], ...(fine ? sit(0, 0, [-0.86, 0.35], [0.62, 0.72], [0.2, -0.85]) : sit(0, 0, [-0.7, 0.4], [0.55, 0.66])) }; };
 /** No front at all: a roof on posts, and the fire where everybody can see it. */
@@ -105,7 +106,7 @@ const harbour: Room = { fire: [3.9, -1.4], floor: [[-4.3, 4.3, -3.1, 3.1]], door
 export const MAGE = { up: 9, x: 0.3, z: 0.5, r: 2.8, door: -0.823 } as const;
 const study: Room = {
   floor: [[-1.3, 1.7, -1.8, 2.7], [-2.1, 2.6, -1.0, 1.9]], door: [-1.77, 1.4], top: MAGE.up + 2.5,
-  walls: Array.from({ length: 30 }, (_, i) => (i / 30) * Math.PI * 2).filter((a) => Math.cos(a - MAGE.door) < Math.cos(0.36)).map((a): Slab => [MAGE.x + Math.sin(a) * (MAGE.r - 0.08), MAGE.z + Math.cos(a) * (MAGE.r - 0.08), 0.22, 0.22, MAGE.up + 2.6]),
+  walls: Array.from({ length: 30 }, (_, i) => (i / 30) * Math.PI * 2).filter((a) => cos(a - MAGE.door) < cos(0.36)).map((a): Slab => [MAGE.x + sin(a) * (MAGE.r - 0.08), MAGE.z + cos(a) * (MAGE.r - 0.08), 0.22, 0.22, MAGE.up + 2.6]),
   things: [[0.2, 0.15, 0.42, 0.42, MAGE.up + 1.2], [1.75, -1.1, 0.75, 0.42, MAGE.up + 0.9], [-1.5, -0.9, 0.4, 0.75, MAGE.up + 2.2]],
 };
 /** No roof, no floor, and the wind goes through: but it still has a door, and a corner where the bed was. */
@@ -124,18 +125,18 @@ export function roomOf(s: Structure): Room | null {
 const wide = (s: Structure): number => (FOOTPRINTS[s.kind].k === 'box' ? s.s : 1);
 /** A point as the house sees it. */
 export function within(s: Structure, x: number, z: number): [number, number] {
-  const c = Math.cos(s.yaw), n = Math.sin(s.yaw), dx = x - s.x, dz = z - s.z, k = FOOTPRINTS[s.kind].k === 'box' ? 1 : s.s;
+  const c = cos(s.yaw), n = sin(s.yaw), dx = x - s.x, dz = z - s.z, k = FOOTPRINTS[s.kind].k === 'box' ? 1 : s.s;
   return [(dx * c - dz * n) / k / wide(s), (dx * n + dz * c) / k];
 }
 /** Is this on the floor of the room? `spare`: that much further out counts, too. Asked hundreds of times a frame, so nothing is made on the way. */
 export function onFloor(s: Structure, r: Room, x: number, z: number, spare = 0): boolean {
-  const box = FOOTPRINTS[s.kind].k === 'box', k = box ? 1 : s.s, c = Math.cos(s.yaw), n = Math.sin(s.yaw), dx = x - s.x, dz = z - s.z, u = (dx * c - dz * n) / k / (box ? s.s : 1), v = (dx * n + dz * c) / k, q = spare / k;
+  const box = FOOTPRINTS[s.kind].k === 'box', k = box ? 1 : s.s, c = cos(s.yaw), n = sin(s.yaw), dx = x - s.x, dz = z - s.z, u = (dx * c - dz * n) / k / (box ? s.s : 1), v = (dx * n + dz * c) / k, q = spare / k;
   for (let i = 0; i < r.floor.length; i++) { const f = r.floor[i]!; if (u > f[0] - q && u < f[1] + q && v > f[2] - q && v < f[3] + q) return true; }
   return false;
 }
 /** Walls and furniture. All of them know the house they belong to, so that whatever hides somebody opens as one. */
 export function roomColliders(s: Structure, r: Room): Collider[] {
-  const k = FOOTPRINTS[s.kind].k === 'box' ? 1 : s.s, c = Math.cos(s.yaw), n = Math.sin(s.yaw), f = FOOTPRINTS[s.kind], tall = f.k === 'none' ? 4 : f.h * k;
+  const k = FOOTPRINTS[s.kind].k === 'box' ? 1 : s.s, c = cos(s.yaw), n = sin(s.yaw), f = FOOTPRINTS[s.kind], tall = f.k === 'none' ? 4 : f.h * k;
   const w = wide(s), [ox, oz] = r.core ?? [0, 0], whole = [s.x + (ox * w * c + oz * n) * k, s.z + (-ox * w * n + oz * c) * k] as const;
   return [...r.walls, ...r.things].map(([x, z, hx, hz, h]): Collider => ({ k: 'box', x: s.x + (x * w * c + z * n) * k, z: s.z + (-x * w * n + z * c) * k, hx: hx * w * k, hz: hz * k, yaw: s.yaw, h: h === undefined ? tall : h * k, tag: `${s.kind}_wall`, whole }));
 }
