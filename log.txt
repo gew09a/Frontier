@@ -1,61 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/talents.test.ts (116 tests) 506ms
- ✓ packages/server/test/pieces.test.ts (36 tests) 38072ms
-   ✓ the stampede at Goldmeadow (5)
-     ✓ leaves somebody alone who has done nothing about the boars yet 4712ms
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 578ms
-     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 5251ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 489ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 513ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1509ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 5898ms
-   ✓ over a real connection (14)
-     ✓ stack is seen by whoever is there, and throws nobody out 5307ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
- ✓ packages/client/test/ui-frontier.test.ts (31 tests) 23ms
- ✓ packages/client/test/quick-batch.test.ts (6 tests) 236ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8996ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5073ms
-     ✓ predicts Disengage to the centimetre 1864ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 353ms
- ✓ packages/client/test/director.test.ts (13 tests) 10ms
- ✓ packages/shared/test/realm.test.ts (11 tests) 627ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 585ms
- ✓ packages/shared/test/host.test.ts (3 tests) 866ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 846ms
- ✓ packages/server/test/wonders.test.ts (7 tests) 3045ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 603ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 920ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 439ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1040ms
- ✓ packages/server/test/roads.test.ts (3 tests) 7313ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 7273ms
-stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
-company: somebody within 45 m at 100 % of 545 places, at most 39, pigeon sparrow deer jay rabbit squirrel crow hen frog gull
+ ✓ packages/client/test/feel.test.ts (4 tests) 24597ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 23843ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 24106ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 24308ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 24594ms
 
- ✓ packages/client/test/vale-company.test.ts (3 tests) 1071ms
-   ✓ small animals keep one company (3)
-     ✓ is there along every road of the vale, and changes with the ground 1057ms
- ✓ packages/client/test/looks.test.ts (4 tests) 11ms
- ✓ packages/server/test/names.test.ts (4 tests) 170ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 1015ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 53ms
-
- Test Files  15 passed (15)
-      Tests  261 passed (261)
-   Start at  03:41:58
-   Duration  82.89s (tests 76%, import 17%, transform 7%)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  03:42:49
+   Duration  27.43s (tests 90%, transform 8%, import 2%)
 
