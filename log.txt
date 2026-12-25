@@ -1,90 +1,90 @@
-69:47  L19  done    The Respondent Grew Over It
-69:56  L19  quest   Stones Are Admissible
-        offered at level 19, meant for 17
-69:58  L19          -> Served by Hand: The High Stand served notice (291 m)
-70:53  L19  foe     Beacon Keeper
-71:41  something in the way at -2844.6, -388.0 towards -2846.4, -389.0
-71:56  something in the way at -2855.8, -378.0 towards -2857.6, -376.2
-71:58  something in the way at -2856.1, -379.7 towards -2857.6, -379.4
-track -3519,-202 -3528,-207 -3528,-207 -3528,-207 -3531,-193 -3539,-179 -3539,-179 -3542,-181 -3558,-208 -3578,-226 -3580,-229 -3580,-229 -3579,-235 -3550,-248 -3527,-263 -3527,-263 -3527,-263 -3509,-260 -3483,-242 -3459,-221 -3434,-200 -3402,-190 -3369,-189 -3346,-169 -3340,-158 -3337,-158 -3304,-1
+        offered at level 19, meant for 18
+74:00  L19  quest   It Smells Lovely
+        offered at level 19, meant for 18
+74:02  L19          -> a golden mark: Odger Tull (35 m)
+74:18  L19  quest   That's Full
+        offered at level 19, meant for 18
+74:21  L19          -> a golden mark: Sculley Dace (46 m)
+74:57  L19  person  Sculley Dace
+track -3519,-202 -3528,-207 -3528,-207 -3528,-207 -3528,-192 -3529,-160 -3511,-134 -3479,-133 -3447,-130 -3414,-128 -3381,-127 -3348,-124 -3316,-118 -3300,-111 -3300,-111 -3300,-114 -3298,-113 -3296,-106 -3296,-106 -3296,-106 -3296,-106 -3292,-125 -3292,-125 -3285,-135 -3285,-135 -3287,-163 -3285,-1
 
-warrior: level 19 after 75 min, 3 deaths, 141 kills, 13 quests, 51325 coins; xp discovery 7120, kill 23616, objective 6108, quest 32725
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 34:55  19 at 67:25
-more than 3 min without news: 6:36-9:58 after Fairlight Tapper; 39:30-44:12 after A Very Large Hare; 50:58-55:39 after Oswin Pound; 70:53-75:00 after Beacon Keeper
-time: walk 49%, fight 26%, read 8%, rest 7%, work 3%, idle 6%, dead 0%; words 6% of it all, the rest of the reading is buttons and lessons (offers 3.0%, rewards 2.8%, buttons 1.6%, lessons 0.4%, clothes 0.4%, shops 0.1%); walking with nobody and nothing near 271 s
+warrior: level 19 after 75 min, 7 deaths, 138 kills, 11 quests, 49143 coins; xp discovery 7085, objective 4007, kill 27177, quest 25815
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 30:39  19 at 73:39
+more than 3 min without news: 1:01-4:43 after About a Beech: He has crossed out the beech. (good); 6:24-9:35 after Bobbin; 10:08-16:13 after Lift a Corner; 39:25-43:07 after The Speaking Stones; 44:16-47:44 after died; 50:02-53:33 after Quennel Ashby-Low; 68:53-73:39 after Somebody Said Yes
+time: walk 48%, fight 29%, read 7%, rest 6%, work 4%, idle 4%, dead 1%; words 5% of it all, the rest of the reading is buttons and lessons (offers 2.9%, rewards 2.5%, buttons 1.4%, clothes 0.2%, lessons 0.2%, shops 0.1%); walking with nobody and nothing near 183 s
 min  walk fight read rest work  alone  where | new
-  0    20    0   33    0    0     2  Rootholm | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; quest For My Lamps; person Marl
-  1    44    4   10    0    0    18  Rootholm, The Leaffall | person Oda of the Split Ash; person Garn of the Hollow Beech; person Tansy of the Split Ash; quest You've Missed One; foe Fern Wolf; foe Small Change; foe Crowned Stag; foe Lamp Moth; event About a Beech; place The Leaffall
-  2    14   33    0   12    1     0  The Leaffall | 
-  3     8   40    0   10    2     0  The Leaffall | 
-  4    31   25    0    0    2     0  The Leaffall | person Ines of the Wet Alder; foe Moss Bear; foe Mast Boar
-  5    53    0    6    0    0    11  Rootholm | event About a Beech: He has crossed out the beech. (good); person Perrin of the Long Lime; person Tove of the Twice-Struck
-  6    16   33    0   11    1     5  Rootholm, The Heart's Ground | place The Heart's Ground; foe Fairlight Marksman; foe Fairlight Cooper; foe Quick Resin; foe Fairlight Lampman; foe Fairlight Tapper
-  7    16   30    0   13    1     0  The Heart's Ground | 
-  8    14   29    0   16    1     0  The Heart's Ground | 
-  9    15   26    0   18    1     0  The Heart's Ground | foe Landlord
- 10    30   13    0   12    5     0  The Heart's Ground, The Rent Table | place The Rent Table; event Third From the End; foe Distrainer; event Third From the End: She is going home on one shoe. (good)
- 11    20   27    0    0   11     0  The Rent Table | 
- 12    48    2    0    0    5     2  The Rent Table, Moss Gate, The Named Wood | foe Bark Stripper; place Moss Gate; foe Walking Windfall; place The Named Wood; event Four Names and a Nail Over; event Four Names and a Nail Over: It is on upside down. (good)
- 13    60    0    0    0    0    14  Moss Gate, Mossmouth | place Mossmouth; person Sculley Dace
- 14    23    0   33    0    0     0  Mossmouth | person Odger Tull; person Tide Board; person Coll Tarrant; person Wilmot Dace; person Petra Vell; done Till Your Eyes Water; quest Oil From No Fish; quest Washing in the Pits
- 15    42   14    0    0    1     7  Mossmouth, The Spill | place The Spill
- 16     5   31    0   23    2     0  The Spill | 
- 17    23   33    0    2    2     7  The Spill | foe Factor Prewett
- 18     6   18    0    0    0     0  The Spill | event died; person Ambrose Finch; event Paid by the Barrel; foe Rain Toad; event Paid by the Barrel: The Fairlight Company has paid you for half of an empty barrel. (good)
- 19    25   29    0    0    5     0  The Spill | 
- 20    21   18    0   11    7     0  The Spill | 
- 21    44    0   14    0    0    12  The Spill, Mossmouth | done Oil From No Fish; gear Riveted Warbelt of the Long Road (uncommon waist 16); gear Riveted Warbelt of the Long Road (uncommon waist 16)
- 22    36    0   17    0    0    30  Mossmouth | quest Bungs
- 23    40   15    0    0    4     6  Mossmouth, The Spill | 
- 24    13   26    2   12    7     0  The Spill | gear Bronze Keepsake of the Long Road (uncommon trinket 17)
- 25    30   13   13    0    1     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch
- 26    27   18    0   13    1     0  The Spill, Mossmouth | 
- 27    28    0   27    0    0     3  Mossmouth | done Lost in Transit; quest Somebody Said Yes
- 28    32   19    0    0    6     3  Mossmouth, The Spill | foe Deathwatch Beetle; foe Emptied Oak
- 29    15   29    2   12    2     0  The Spill | gear Bronze Ember Core of the Whetstone (uncommon trinket 17)
- 30    28   29    2    0    1     0  The Spill | gear Riveted Coif of Hail (uncommon head 16)
- 31    34   12    0   11    1     0  The Spill | 
- 32    37    0   21    0    0    24  The Spill, Mossmouth | done Somebody Said Yes; quest An O That Doesn't Close
- 33    46    0   11    0    0    16  Mossmouth, The Spill | quest The Company Regrets
- 34    19   37    2    0    1     0  The Spill | level level 18; gear Stormchaser's Brazier Stone (epic trinket 20)
- 35    44    0   14    0    0    12  The Spill, Mossmouth | event Paid by the Barrel: It has rolled back by itself. He has written it down. (good); done The Company Regrets; gear Coalwalker's Sledge (rare twohand 19); gear Coalwalker's Sledge (rare twohand 19)
- 36    50    9    0    0    1    25  Mossmouth, The Weeping Rows, The Deep Fern | place The Weeping Rows; place The Deep Fern
- 37    23   24    0   11    2     0  The Deep Fern | foe Stump Light
- 38    35   19    0    5    1     0  The Deep Fern | 
- 39    34    0   11    6    5     0  The Deep Fern | person Hollis of the Long Lime; quest A Very Large Hare
- 40    30   18    0    0    9     0  The Deep Fern | 
- 41    43   16    0    0    1     2  The Deep Fern | 
- 42    27   19    0   12    2     8  The Deep Fern | 
- 43    42   15    0    0    1     0  The Deep Fern | 
- 44    39    6   14    0    0     0  The Deep Fern | done A Very Large Hare; gear Ringed Girdle of the Whetstone (uncommon waist 15); gear Ringed Girdle of the Whetstone (uncommon waist 15)
- 45    58    2    0    0    1     0   | 
- 46    27    0   31    0    0     2  Rootholm | done Within Talking Distance; gear Riveted Sabatons of the Kiln (uncommon feet 16); gear Riveted Sabatons of the Kiln (uncommon feet 16); quest Eye Level
- 47    34    0   23    0    0    13  Rootholm | done Under the Chin; skill Grit Your Teeth 1; skill Shield Slam 4; done An O That Doesn't Close
- 48    54    6    0    0    0     2  Rootholm, The Leaffall | event About a Beech: He has crossed out the beech. (good); foe Spoons
- 49    23   35    0    0    2     0  The Leaffall | foe Stoker; foe Handprint Pike; foe Camp Sergeant; foe Fire-Pot Boy; foe Ash Hound; foe Ash Levy; foe Host Crossbow; foe Sapper; person Elspet Yarrow
- 50    36   17    0    0    0     0  The Leaffall, The Listening Stones | event died; place The Listening Stones; foe Hollow-Tree Bats; person Oswin Pound
- 51    10   35    0   12    4     0  The Leaffall | 
- 52    13   31    0   14    2     0  The Leaffall | 
- 53    16    7    0    0    0    11  The Leaffall | 
- 54     0    0    0    0    0     0  The Leaffall | 
- 55    19    0    0    0    0     4  The Leaffall | event rootpit falls after 8:01
- 56    37    7   14    0    0     0  The Leaffall | done I Saw Ground; gear Riveted Chausses of the Whetstone (uncommon legs 17); gear Riveted Chausses of the Whetstone (uncommon legs 17)
- 57    45   15    0    0    1     0  The Leaffall | 
- 58    32   15    0   13    0     0  The Leaffall, The Ringed Acre | foe Ringer; place The Ringed Acre
- 59    25   30    2    0    1     3  The Ringed Acre | foe Rafe Coyle; gear Riveted Chausses of the Kiln (uncommon legs 18)
- 60    43    0   15    0    0    11  The Ringed Acre, Thornglade | event Much Better, Thank You; place Thornglade; event Much Better, Thank You: He is holding his thumb up to the light. (good); person Hew of the Nettle Oak; person Iven of the Nettle Oak; done But You'd Have More Bark; gear Courier's
- 61    49    0    9    0    0    12  Thornglade | quest We Have Kept Your Tree; person Dunstan of the Wet Alder; person Hedge Gate Board; person Bettany of the Bent Thorn
- 62    34   20    0    0    1     0   | foe Swaddler; foe Stitcher
- 63    36   11    0   13    1     0  The Leaffall | 
- 64    60    0    0    0    0     3  The Leaffall, The Listening Stones | event Very Dull; event Very Dull: He has pulled his hat down over his own. (good)
- 65    60    0    0    0    0     0  The Listening Stones, Ivy Court | place Ivy Court; foe The Bailiff
- 66    10   26   17    0    0     0  Ivy Court | event died; person Matthias Serle; done One of Everything
- 67    17   25   13    0    4     0  Ivy Court | quest The Respondent Grew Over It; quest Served by Hand; level level 19
- 68    31    8    0   10   10     0  Ivy Court | 
- 69    33    0   20    0    3     0  Ivy Court | done The Respondent Grew Over It; quest Stones Are Admissible
- 70    46   14    0    0    1     0  Ivy Court | foe Beacon Keeper
- 71    16   30    0   11    3     0   | 
- 72     9   34    0   16    2     0   | 
- 73    10   34    0   15    2     0   | 
- 74     9   35    0   13    2     0  Ivy Court | 
+  0    45    0   11    0    0     9  Rootholm, The Leaffall | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; quest For My Lamp
+  1     7   40    0   12    1     0  The Leaffall | event About a Beech: He has crossed out the beech. (good)
+  2    26   30    0    0    1     3  The Leaffall | 
+  3    49    4    6    0    0    26  Rootholm | 
+  4    60    0    0    0    0     4  Rootholm | foe Deathwatch Beetle; foe Host Crossbow; foe Ash Levy; foe Fire-Pot Boy
+  5    28   14   17    0    1     0   | foe Toll Captain; foe Twice-Fired; person Garrick Lock; foe Handprint Pike; foe Ash Hound; person Cade of the Hollow Beech; done Eleven Stools
+  6    38   11    5    0    4     0  The Silk Water | quest Nobody Signs Them Out; foe Swaddler; foe Stitcher; place The Silk Water; foe Bobbin
+  7    11   28    0   15    6     0  The Silk Water | 
+  8    17   23    0    0   18     0  The Silk Water | 
+  9    39    0   11    0    7     0  The Silk Water, The Moth Lofts | place The Moth Lofts
+ 10    28   18    9    0    3     0  The Silk Water | done Nobody Signs Them Out; quest Lift a Corner
+ 11    30   13    0   11    5     0  The Silk Water | 
+ 12    24   32    0    0    4     2  The Silk Water | 
+ 13    49    0    0    0    8     1  The Silk Water | 
+ 14    31   15    0   14    1     0   | 
+ 15    44   11    0    4    0     0  The Leaffall | 
+ 16    35   18    0    0    0     0  The Leaffall, The Listening Stones | foe Stoker; foe Camp Sergeant; person Elspet Yarrow; event died; foe Landlord; place The Listening Stones; foe Hollow-Tree Bats
+ 17    24   34    0    0    2     1  The Leaffall | foe Sapper
+ 18    22   26    0    0    1     0  The Leaffall, The Listening Stones | event died; event rootpit falls after 4:47
+ 19    43   16    0    0    1     8  The Leaffall | 
+ 20    45    0   14    0    0     0  The Leaffall | person Ines of the Wet Alder; done I Saw Ground; gear Riveted Chausses of the Whetstone (uncommon legs 17); gear Riveted Chausses of the Whetstone (uncommon legs 17)
+ 21    57    3    0    0    0    14  Rootholm, The Heart's Ground | event About a Beech: He has crossed out the beech. (good); foe Fairlight Tapper; foe Quick Resin; place The Heart's Ground; foe Fairlight Cooper; foe Fairlight Lampman; foe Fairlight Marksman
+ 22    39   20    0    0    1     1  The Heart's Ground, The Weeping Rows | place The Weeping Rows
+ 23    14   14   21   10    1     0  The Weeping Rows, The Rent Table | foe Distrainer; place The Rent Table; person Wenna of the Bent Thorn; done Lift a Corner; quest A Minute and a Bit of Clay
+ 24    30   23    0    0    6     1  The Rent Table, The Weeping Rows | 
+ 25    16   26    0   12    6     0  The Weeping Rows | 
+ 26    41   10    0    0    5     0  The Weeping Rows | event died
+ 27    20   27    0    0    4     0  The Weeping Rows, The Rent Table | 
+ 28    18   12   23    0    5     0  The Rent Table | done A Minute and a Bit of Clay; gear Riveted Handguards of the Kiln (uncommon hands 17); gear Riveted Handguards of the Kiln (uncommon hands 17); quest The Right Side of the Bed
+ 29    20   30    1    0    9     0  The Rent Table | 
+ 30    26   19    0    9    3     1  The Rent Table, Moss Gate | gear Bronze Talisman (common trinket 17); level level 18; foe Bark Stripper; place Moss Gate; foe Walking Windfall; event Four Names and a Nail Over
+ 31    26    0    0    0    5     0  Moss Gate, The Named Wood | event Four Names and a Nail Over: You have read out four names, and somebody has knocked them in. (good); place The Named Wood
+ 32    45   15    0    0    0     0  The Named Wood, The Rent Table, The Stumps | place The Stumps; foe Stump Light
+ 33    20   33    0    5    2     0  The Stumps | 
+ 34    24   15    0   13    0     0  The Stumps | foe Emptied Oak; event died
+ 35    26   26    0    0    1     1  The Stumps | event died
+ 36    19   22    0   13    3     0  The Stumps | event Leaning on the House: They are coming
+ 37     6   38    0    0    1     0  The Stumps | event Leaning on the House: Wave 1 of 3; event Leaning on the House: It has gone quiet. Sit down for a moment; event Leaning on the House: Wave 2 of 3; event Leaning on the House: Wave 3 of 3
+ 38    30   16    2   10    1     0  The Stumps | foe The Mother of the Rows; gear Duelist's Claymore (rare twohand 19)
+ 39    37   18    0    0    1     0  The Stumps, The Speaking Stones | place The Speaking Stones
+ 40    25   22    0   11    1     0  The Stumps | 
+ 41    34   25    0    0    1     2  The Stumps, The Heart's Ground | 
+ 42    20   26    0   14    0     0  The Heart's Ground | 
+ 43    20   22    0    0    1     0  The Heart's Ground, The Stumps | event died
+ 44    14   26    0   11    1     0  The Stumps, The Heart's Ground | event died
+ 45    17   30    0   12    1     0  The Heart's Ground | 
+ 46    20   28    0   11    1     0  The Heart's Ground | 
+ 47    14   29    2   13    2     0  The Heart's Ground | gear Coalwalker's Choker (rare neck 19)
+ 48    39    0   20    0    0     8  The Heart's Ground, Rootholm | person Maris of the Leaner; done Leaning on the House; skill Grit Your Teeth 1; skill Shield Slam 4
+ 49    12    0   42    0    0     0  Rootholm | done Within Talking Distance; gear Riveted Sabatons of the Kiln (uncommon feet 16); gear Riveted Sabatons of the Kiln (uncommon feet 16); quest Eye Level; quest Ready to Go Home; quest Clay
+ 50    45   15    0    0    1     5  Rootholm, The Heart's Ground, The Weeping Rows | person Quennel Ashby-Low
+ 51    41   16    0    0    4     0  The Weeping Rows | 
+ 52    34    7    0   13    5     0  The Weeping Rows | 
+ 53    19   35    2    0    4     0  The Weeping Rows | gear Riveted Helm (common head 18)
+ 54    22   28    0    0    7     0  The Weeping Rows | 
+ 55    19   29    0   11    2     0  The Weeping Rows | 
+ 56    38    0   20    0    0    12  The Weeping Rows, Mossmouth | place Mossmouth; person Coll Tarrant; person Tide Board; person Wilmot Dace; person Odger Tull; person Petra Vell; done Till Your Eyes Water
+ 57    43    0   13    0    0    16  Mossmouth, The Spill | quest Oil From No Fish; quest Washing in the Pits; place The Spill
+ 58    10   37    0   11    2     0  The Spill | 
+ 59    26   31    0    0    2     6  The Spill | event Paid by the Barrel
+ 60    17    3    0    0    3     3  The Spill | event Paid by the Barrel: The Fairlight Company has paid you for half of an empty barrel. (good)
+ 61    28   21    0    0    9     0  The Spill | 
+ 62    36   19    0    0    1     0  The Spill, The Swallowed Tower | place The Swallowed Tower
+ 63    32    0   25    0    0     6  The Spill, Mossmouth | done Oil From No Fish
+ 64    40    9    6    0    3    12  Mossmouth, The Spill | quest Bungs; person Ambrose Finch
+ 65    38   11    0    0    8     0  The Spill | 
+ 66    31   14   13    0    1     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch
+ 67    26   21    0   11    2     0  The Spill, Mossmouth | 
+ 68    28    0   27    0    0     1  Mossmouth | done Lost in Transit; quest Somebody Said Yes
+ 69    33   18    0    0    7     4  Mossmouth, The Spill | 
+ 70    27   21    0   10    1     1  The Spill | 
+ 71    15   30    0   13    2     0  The Spill | 
+ 72    32   24    0    0    2     0  The Spill | 
+ 73    29    0   31    0    0    25  The Spill, Mossmouth | level level 19; done Somebody Said Yes; quest An O That Doesn't Close
+ 74    45    0   12    0    0     7  Mossmouth | quest It Smells Lovely; quest That's Full; person Sculley Dace
