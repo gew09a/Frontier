@@ -1,0 +1,378 @@
+0:00  L18  level   level 18
+0:00  L18  place   Fairlode
+0:00  L18  place   Dawnhold
+0:00  L18  person  Barnaby Stiles
+0:01  L18          -> a golden mark: Barnaby Stiles (3 m)
+0:12  L18  quest   Fine Body of Men
+        offered at level 18, meant for 18
+0:14  L18          -> a golden mark: Toll House Shutter (21 m)
+0:15  L18  person  Toll House Shutter
+0:15  L18  person  Tansy Marlow
+0:26  L18  quest   Garrison Notice: Ranks
+        offered at level 18, meant for 18
+0:28  L18          -> Garrison Notice: Ranks: Straw men laid flat (77 m)
+0:39  L18  person  Lark Dunmore
+0:45  L18  place   The Muster Fields
+0:47  L18  person  Corporal Wynn Tarrant
+0:51  L18  foe     Straw Recruit
+1:53  L18  foe     Straw Skirmisher
+   1:22 24% life 6% to spend, at -1921,486: dawnreach:straw_recruit19 2 m 16%
+   1:24 16% life 5% to spend, at -1919,485: nobody
+   1:26 16% life 13% to spend, at -1921,483: nobody
+   1:28 16% life 20% to spend, at -1921,483: nobody
+   1:30 22% life 36% to spend, at -1921,483: nobody
+   1:32 34% life 60% to spend, at -1921,483: nobody
+   1:34 46% life 83% to spend, at -1921,483: nobody
+   1:36 58% life 100% to spend, at -1921,483: nobody
+   1:38 70% life 100% to spend, at -1921,483: nobody
+   1:40 82% life 100% to spend, at -1921,483: nobody
+   1:42 94% life 100% to spend, at -1923,475: nobody
+   1:44 99% life 94% to spend, at -1923,472: dawnreach:straw_recruit18 13 m 65%
+   1:46 77% life 78% to spend, at -1923,472: dawnreach:straw_recruit18 2 m 47%
+   1:48 77% life 67% to spend, at -1925,470: dawnreach:straw_recruit18 1 m 26%
+   1:50 69% life 76% to spend, at -1934,468: dawnreach:straw_recruit18 7 m 22%
+   1:52 62% life 51% to spend, at -1934,468: dawnreach:straw_recruit18 2 m 7%
+   1:54 62% life 58% to spend, at -1934,460: nobody
+   1:56 62% life 67% to spend, at -1934,449: dawnreach:straw_slinger18 17 m 100%, dawnreach:straw_recruit18 19 m 100%, dawnreach:straw_recruit18 22 m 100%
+   1:58 62% life 66% to spend, at -1934,454: dawnreach:straw_recruit18 14 m 100%, dawnreach:straw_recruit18 16 m 100%, dawnreach:straw_slinger18 24 m 74%
+   2:00 67% life 66% to spend, at -1934,455: dawnreach:straw_recruit18 2 m 100%, dawnreach:straw_recruit18 2 m 88%, dawnreach:straw_slinger18 21 m 74%
+   2:02 35% life 38% to spend, at -1934,455: dawnreach:straw_recruit18 2 m 95%, dawnreach:straw_recruit18 2 m 49%, dawnreach:straw_slinger18 20 m 74%
+   2:04 9% life 37% to spend, at -1931,456: dawnreach:straw_recruit18 2 m 49%, dawnreach:straw_recruit18 3 m 95%, dawnreach:straw_slinger18 20 m 74%
+        began at 62%, 13 s, most at once 3, potions 9: Straw Skirmisher 18 after 3 s 74%, Straw Recruit 18 after 3 s 26%, Straw Recruit 18 after 3 s 95%
+2:05  fell at -1931, 456, beside dawnreach:straw_recruit 18, dawnreach:straw_recruit 18
+2:05  L18  event   died
+2:14  L18          -> Garrison Notice: Ranks: Straw men laid flat (0 m)
+3:20  L18  gear    Bronze Band of the Whetstone (uncommon finger 19)
+3:31  L18          -> Fine Body of Men: The front rank (33 m)
+3:34  L18  foe     Sergeant Stook
+3:39  L18          -> to Corporal Wynn Tarrant with Fine Body of Men (67 m)
+4:06  L18  done    Fine Body of Men
+4:16  L18  quest   Absent From Parade
+        offered at level 18, meant for 18
+4:18  L18          -> Absent From Parade: Empty posts looked at (60 m)
+   4:08 100% life 100% to spend, at -1955,486: nobody
+   4:10 100% life 100% to spend, at -1955,486: nobody
+   4:12 100% life 100% to spend, at -1955,486: nobody
+   4:14 100% life 100% to spend, at -1955,486: nobody
+   4:16 100% life 100% to spend, at -1955,486: nobody
+   4:18 100% life 100% to spend, at -1955,486: nobody
+   4:20 100% life 100% to spend, at -1950,476: nobody
+   4:22 100% life 100% to spend, at -1950,462: nobody
+   4:24 100% life 100% to spend, at -1949,450: nobody
+   4:26 100% life 85% to spend, at -1945,437: dawnreach:straw_slinger18 18 m 100%, dawnreach:straw_recruit18 18 m 100% hidden at -1929.0,429.1
+   4:28 100% life 93% to spend, at -1944,441: dawnreach:straw_recruit18 11 m 100%, dawnreach:straw_slinger18 18 m 77%
+   4:30 83% life 67% to spend, at -1944,441: dawnreach:straw_recruit18 2 m 92%, dawnreach:straw_slinger18 21 m 77%
+   4:32 65% life 66% to spend, at -1942,443: dawnreach:straw_recruit18 3 m 45%, dawnreach:straw_slinger18 21 m 77%
+   4:34 42% life 65% to spend, at -1942,443: dawnreach:straw_recruit18 2 m 22%, dawnreach:straw_slinger18 22 m 77%
+   4:36 53% life 39% to spend, at -1942,443: dawnreach:straw_slinger18 20 m 77%
+   4:38 42% life 49% to spend, at -1939,441: dawnreach:straw_slinger18 19 m 74%
+   4:40 32% life 39% to spend, at -1939,441: dawnreach:straw_slinger18 22 m 61%
+   4:42 32% life 30% to spend, at -1939,441: dawnreach:straw_slinger18 21 m 35%
+   4:44 21% life 29% to spend, at -1935,439: dawnreach:straw_slinger18 17 m 22%
+   4:46 21% life 14% to spend, at -1935,439: dawnreach:straw_slinger18 17 m 8%
+   4:48 11% life 21% to spend, at -1940,440: nobody
+   4:50 11% life 29% to spend, at -1928,434: dawnreach:straw_recruit18 6 m 100%
+        began at 100%, 25 s, most at once 2, potions 7: Straw Skirmisher 18 after 0 s dead, Straw Recruit 18 after 0 s dead
+4:50  fell at -1926, 432, beside dawnreach:straw_recruit 18
+4:50  L18  event   died
+5:00  L18          -> Absent From Parade: Empty posts looked at (63 m)
+5:29  L18  foe     Straw Corporal
+   5:34 79% life 60% to spend, at -1927,389: dawnreach:straw_recruit18 6 m 100%, dawnreach:straw_recruit18 10 m 17%
+   5:36 54% life 50% to spend, at -1927,389: dawnreach:straw_recruit18 2 m 100%, dawnreach:straw_recruit18 2 m 4%
+   5:38 41% life 48% to spend, at -1928,396: dawnreach:straw_recruit18 7 m 90%
+   5:40 71% life 39% to spend, at -1928,396: dawnreach:straw_recruit18 2 m 48%
+   5:42 64% life 38% to spend, at -1928,396: dawnreach:straw_recruit18 2 m 36%
+   5:44 64% life 20% to spend, at -1926,390: nobody
+   5:46 64% life 28% to spend, at -1926,392: nobody
+   5:48 67% life 39% to spend, at -1926,392: nobody
+   5:50 79% life 63% to spend, at -1926,392: nobody
+   5:52 91% life 86% to spend, at -1926,392: nobody
+   5:54 100% life 100% to spend, at -1919,381: nobody
+   5:56 100% life 100% to spend, at -1907,379: nobody
+   5:58 100% life 100% to spend, at -1894,377: nobody
+   6:00 100% life 100% to spend, at -1881,377: nobody
+   6:02 100% life 100% to spend, at -1867,376: nobody
+   6:04 100% life 91% to spend, at -1863,375: dawnreach:straw_slinger19 16 m 80%
+   6:06 82% life 98% to spend, at -1861,376: dawnreach:straw_recruit19 2 m 100%, dawnreach:straw_slinger19 16 m 80%
+   6:08 70% life 76% to spend, at -1860,379: dawnreach:straw_recruit19 3 m 100%, dawnreach:straw_slinger19 17 m 62%
+   6:10 49% life 75% to spend, at -1860,379: dawnreach:straw_recruit19 3 m 100%, dawnreach:straw_slinger19 17 m 33%
+   6:12 33% life 49% to spend, at -1860,379: dawnreach:straw_recruit19 2 m 100%, dawnreach:straw_slinger19 17 m 19%
+   6:14 21% life 46% to spend, at -1862,385: dawnreach:straw_recruit19 7 m 87%
+   6:16 3% life 46% to spend, at -1862,385: dawnreach:straw_recruit19 2 m 76%
+        began at 100%, 14 s, most at once 2, potions 5: Straw Skirmisher 19 after 0 s dead, Straw Recruit 19 after 2 s 76%
+6:16  fell at -1862, 385, beside dawnreach:straw_recruit 19
+6:16  L18  event   died
+6:25  L18          -> to Toll House Shutter with Garrison Notice: Ranks (101 m)
+6:43  L18  person  Humphrey Bale
+6:53  L18          -> a golden mark: Hester Pole (130 m)
+7:05  L18  person  Hester Pole
+7:17  L18  quest   Beautifully Spelled
+        offered at level 18, meant for 18
+7:19  L18          -> to Aubrey Thrip with Beautifully Spelled (798 m)
+8:54  L18  foe     Fire-Pot Boy
+8:55  L18  foe     Ash Levy
+8:55  L18  foe     Toll Captain
+8:55  L18  foe     Handprint Pike
+8:57  L18  foe     Ash Hound
+9:50  L18  foe     Hop Boar
+9:57  L18  foe     Letter Crow
+10:12  L18  foe     Paper Runner
+10:42  L18  foe     Let-Go Hound
+11:03  L18  foe     Meadow Toad
+11:25  L18  person  Gerard Tamm
+11:31  L18  person  Peregrine Loy
+11:32  L18  person  Guildhall Doors
+11:33  L18  person  Rosa Quayle
+11:33  L18  person  Jonquil Bray
+11:36  L18  person  Ottoline Crabbe
+11:36  L18  person  Septimus Goodge
+11:36  L18  person  Aubrey Thrip
+11:38  L18  person  Cornelius Brack
+11:48  L18  done    Beautifully Spelled
+11:50  L18          -> a golden mark: Cornelius Brack (14 m)
+11:51  L18  person  Winifred Groat
+12:03  L18  quest   Payable Upon Victory
+        offered at level 18, meant for 19
+12:05  L18          -> a golden mark: Ottoline Crabbe (11 m)
+12:17  L18  quest   Comparison of Hands
+        offered at level 18, meant for 20
+12:19  L18          -> a golden mark: Guildhall Doors (17 m)
+12:31  L18  quest   Notice: Counterfeit Paper
+        offered at level 18, meant for 20
+12:33  L18          -> a golden mark: Peregrine Loy (15 m)
+12:46  L18  quest   Practice Is in the Yard
+        offered at level 18, meant for 20
+12:47  L18          -> a golden mark: Dame Honor Lisle (137 m)
+12:51  L18  person  Marten Ives
+12:54  L18  person  Dame Isaura Flint
+13:00  L18  person  Dame Honor Lisle
+13:13  L18  quest   A Small Forgetfulness
+        offered at level 18, meant for 20
+13:14  L18          -> a golden mark: Nan Coulter (114 m)
+13:23  L18  person  Nan Coulter
+13:36  L18  quest   Salt Uphill
+        offered at level 18, meant for 20
+13:38  L18          -> Payable Upon Victory: Forged Promises (383 m)
+13:49  L18  person  Tobit Nayle
+14:44  L18  place   The Drip
+14:51  L18  place   The Old Customs House
+16:30  L18  foe     Press Hand
+   15:56 100% life 91% to spend, at -1597,63: dawnreach:paper_runner20 17 m 81%
+   15:58 100% life 75% to spend, at -1597,63: dawnreach:paper_runner20 5 m 81%
+   16:00 75% life 64% to spend, at -1595,62: dawnreach:paper_runner20 2 m 41%
+   16:02 53% life 64% to spend, at -1595,62: dawnreach:paper_runner20 2 m 19%
+   16:04 40% life 63% to spend, at -1595,62: nobody
+   16:06 36% life 70% to spend, at -1595,62: nobody
+   16:08 33% life 78% to spend, at -1595,62: nobody
+   16:10 33% life 85% to spend, at -1595,62: nobody
+   16:12 38% life 100% to spend, at -1595,62: nobody
+   16:14 50% life 100% to spend, at -1595,62: nobody
+   16:16 62% life 100% to spend, at -1595,62: nobody
+   16:18 74% life 100% to spend, at -1595,62: nobody
+   16:20 86% life 100% to spend, at -1595,62: nobody
+   16:22 92% life 94% to spend, at -1598,64: dawnreach:paper_runner20 13 m 67%
+   16:24 77% life 78% to spend, at -1598,64: dawnreach:paper_runner20 2 m 49%
+   16:26 57% life 67% to spend, at -1598,64: dawnreach:paper_runner20 2 m 27%
+   16:28 45% life 58% to spend, at -1598,64: dawnreach:paper_runner20 2 m 4%
+   16:30 67% life 57% to spend, at -1598,64: nobody
+   16:32 63% life 65% to spend, at -1596,77: nobody
+   16:34 63% life 57% to spend, at -1597,85: dawnreach:paper_runner20 17 m 79%, dawnreach:paper_runner20 20 m 100%
+   16:36 63% life 56% to spend, at -1597,85: dawnreach:paper_runner20 5 m 68%, dawnreach:paper_runner20 10 m 100%
+   16:38 23% life 56% to spend, at -1597,85: dawnreach:paper_runner20 2 m 100%, dawnreach:paper_runner20 2 m 56%
+        began at 67%, 10 s, most at once 2, potions 4: Paper Runner 20 after 4 s 21%, Paper Runner 20 after 4 s 94%
+16:39  fell at -1597, 85, beside dawnreach:paper_runner 20, dawnreach:paper_runner 20
+16:39  L18  event   died
+16:45  L18  person  Hanna Latch
+16:45  L18  person  Noll Ember
+16:45  L18  person  The Wet Wall
+16:48  L18          -> Payable Upon Victory: Forged Promises (30 m)
+   16:46 100% life 39% to spend, at -1453,93: nobody
+   16:48 100% life 62% to spend, at -1453,93: nobody
+   16:50 100% life 86% to spend, at -1460,93: nobody
+   16:52 100% life 100% to spend, at -1473,92: nobody
+   16:54 100% life 100% to spend, at -1486,93: nobody
+   16:56 100% life 100% to spend, at -1499,93: nobody
+   16:58 100% life 100% to spend, at -1512,91: nobody
+   17:00 100% life 100% to spend, at -1526,90: nobody
+   17:02 100% life 100% to spend, at -1539,89: nobody
+   17:04 100% life 100% to spend, at -1551,92: nobody
+   17:06 100% life 100% to spend, at -1564,97: nobody
+   17:08 100% life 100% to spend, at -1577,99: nobody
+   17:10 100% life 92% to spend, at -1582,100: dawnreach:paper_runner20 15 m 81%, dawnreach:paper_runner20 17 m 100%
+   17:12 100% life 76% to spend, at -1582,100: dawnreach:paper_runner20 2 m 81%, dawnreach:paper_runner20 4 m 100%
+   17:14 66% life 66% to spend, at -1578,102: dawnreach:paper_runner20 5 m 76%, dawnreach:paper_runner20 5 m 24%
+   17:16 64% life 65% to spend, at -1578,102: dawnreach:paper_runner20 2 m 75%, dawnreach:paper_runner20 2 m 11%
+   17:18 36% life 56% to spend, at -1578,102: dawnreach:paper_runner20 2 m 62%
+   17:20 17% life 38% to spend, at -1578,102: dawnreach:paper_runner20 2 m 32%
+   17:22 4% life 37% to spend, at -1578,102: dawnreach:paper_runner20 2 m 11%
+        began at 100%, 15 s, most at once 2, potions 4: Paper Runner 20 after 2 s dead, Paper Runner 20 after 2 s 11%
+17:22  fell at -1578, 102, beside dawnreach:paper_runner 20
+17:22  L18  event   died
+17:28  L18  person  Gaff Mullins
+17:31  L18          -> a golden mark: Ivo Catchpole (37 m)
+17:35  L18  person  Ivo Catchpole
+17:48  L18  quest   Contra the College
+        offered at level 18, meant for 20
+17:52  L18          -> a golden mark: Ma Thimble (148 m)
+18:05  L18  person  Ma Thimble
+18:18  L18  quest   For the Good of the Quays
+        offered at level 18, meant for 20
+18:20  L18          -> a golden mark: Merrial Dunstan (19 m)
+18:21  L18  person  Merrial Dunstan
+18:34  L18  quest   One Previous Owner
+        offered at level 18, meant for 19
+18:36  L18          -> One Previous Owner: Ask Hanna Latch (87 m)
+18:46  L18  person  Sip Harker
+19:06  L18          -> to Gaff Mullins with One Previous Owner (5 m)
+19:17  L18  done    One Previous Owner
+19:19  L18          -> Absent From Parade: Empty posts looked at (384 m)
+23:08  L18  gear    Oilskin Drape of the West Wind (uncommon back 19)
+   22:48 52% life 76% to spend, at -1793,449: dawnreach:straw_recruit19 2 m 100%, dawnreach:straw_slinger19 17 m 20%
+   22:50 44% life 64% to spend, at -1792,452: dawnreach:straw_recruit19 5 m 95%
+   22:52 44% life 56% to spend, at -1789,457: dawnreach:straw_recruit19 7 m 75%
+   22:54 63% life 47% to spend, at -1789,457: dawnreach:straw_recruit19 2 m 53%
+   22:56 55% life 46% to spend, at -1789,457: dawnreach:straw_recruit19 2 m 41%
+   22:58 46% life 45% to spend, at -1787,455: dawnreach:straw_recruit19 3 m 31%
+   23:00 38% life 45% to spend, at -1787,455: dawnreach:straw_recruit19 2 m 19%
+   23:02 30% life 27% to spend, at -1798,457: nobody
+   23:04 30% life 35% to spend, at -1805,458: nobody
+   23:06 34% life 47% to spend, at -1792,457: nobody
+   23:08 46% life 71% to spend, at -1792,457: nobody
+   23:10 73% life 94% to spend, at -1792,457: nobody
+   23:12 100% life 100% to spend, at -1792,464: nobody
+   23:14 100% life 87% to spend, at -1792,474: dawnreach:straw_recruit18 14 m 100% hidden at -1786.3,487.2, dawnreach:straw_slinger18 17 m 78%
+   23:16 84% life 94% to spend, at -1792,474: dawnreach:straw_recruit18 2 m 100%, dawnreach:straw_slinger18 17 m 76%
+   23:18 66% life 78% to spend, at -1792,478: dawnreach:straw_recruit18 2 m 100%, dawnreach:straw_slinger18 13 m 55%
+   23:20 58% life 78% to spend, at -1792,478: dawnreach:straw_recruit18 2 m 100%, dawnreach:straw_slinger18 13 m 39%
+   23:22 33% life 68% to spend, at -1792,478: dawnreach:straw_recruit18 2 m 100%, dawnreach:straw_slinger18 13 m 24%
+   23:24 33% life 49% to spend, at -1797,485: dawnreach:straw_recruit18 9 m 73%
+   23:26 17% life 48% to spend, at -1797,485: dawnreach:straw_recruit18 2 m 60%
+   23:28 9% life 39% to spend, at -1797,485: dawnreach:straw_recruit18 2 m 16%
+   23:30 2% life 38% to spend, at -1795,486: dawnreach:straw_recruit18 2 m 4%
+        began at 100%, 17 s, most at once 2, potions 4: Straw Skirmisher 18 after 0 s dead, Straw Recruit 18 after 0 s 4%
+23:30  fell at -1795, 486, beside dawnreach:straw_recruit 18, dawnreach:straw_recruit 18
+23:30  L18  event   died
+23:40  L18          -> a golden mark: Lark Dunmore (113 m)
+23:58  L18  quest   Not Enough Postage
+        offered at level 18, meant for 19
+24:00  L18          -> Payable Upon Victory: Forged Promises (363 m)
+24:10  L18          by waystone from Fairlode to The Drip
+   24:04 100% life 100% to spend, at -2025,469: nobody
+   24:06 100% life 100% to spend, at -2038,465: nobody
+   24:08 100% life 100% to spend, at -2050,462: nobody
+   24:10 100% life 100% to spend, at -2063,460: nobody
+   24:12 100% life 100% to spend, at -2065,460: nobody
+   24:14 100% life 100% to spend, at -1447,91: nobody
+   24:16 100% life 100% to spend, at -1452,92: nobody
+   24:18 100% life 100% to spend, at -1466,92: nobody
+   24:20 100% life 100% to spend, at -1479,93: nobody
+   24:22 100% life 100% to spend, at -1492,92: nobody
+   24:24 100% life 100% to spend, at -1505,90: nobody
+   24:26 100% life 100% to spend, at -1518,89: nobody
+   24:28 100% life 100% to spend, at -1531,89: nobody
+   24:30 100% life 100% to spend, at -1544,89: nobody
+   24:32 100% life 100% to spend, at -1555,92: nobody
+   24:34 100% life 100% to spend, at -1567,97: nobody
+   24:36 100% life 90% to spend, at -1576,99: dawnreach:paper_runner20 18 m 81%, dawnreach:paper_runner20 25 m 100%
+   24:38 100% life 98% to spend, at -1576,99: dawnreach:paper_runner20 8 m 79%, dawnreach:paper_runner20 16 m 100%
+   24:40 85% life 62% to spend, at -1576,99: dawnreach:paper_runner20 2 m 36%, dawnreach:paper_runner20 3 m 78%
+   24:42 61% life 63% to spend, at -1576,99: dawnreach:paper_runner20 2 m 20%, dawnreach:paper_runner20 2 m 75%
+   24:44 26% life 62% to spend, at -1576,99: dawnreach:paper_runner20 2 m 7%, dawnreach:paper_runner20 2 m 74%
+   24:46 6% life 44% to spend, at -1576,99: dawnreach:paper_runner20 2 m 43%
+        began at 100%, 13 s, most at once 2, potions 4: Paper Runner 20 after 3 s dead, Paper Runner 20 after 3 s 43%
+24:46  fell at -1576, 99, beside dawnreach:paper_runner 20
+24:46  L18  event   died
+24:55  L18          -> Not Enough Postage: Letters taken down (823 m)
+24:55  L18          by waystone from The Drip to Fairlode
+26:30  L18  foe     Straw Settler
+26:32  L18  place   The Promised Acres
+27:20  L18  place   The Letter Elm
+   26:54 64% life 48% to spend, at -2196,202: dawnreach:straw_settler20 2 m 80%
+   26:56 64% life 28% to spend, at -2194,203: dawnreach:straw_settler20 4 m 53%
+   26:58 64% life 20% to spend, at -2194,204: dawnreach:straw_settler20 4 m 37%
+   27:00 43% life 11% to spend, at -2194,204: dawnreach:straw_settler20 3 m 20%
+   27:02 68% life 10% to spend, at -2194,204: dawnreach:straw_settler20 3 m 11%
+   27:04 68% life 9% to spend, at -2194,205: nobody
+   27:06 68% life 17% to spend, at -2194,205: nobody
+   27:08 68% life 24% to spend, at -2194,205: nobody
+   27:10 80% life 48% to spend, at -2194,205: nobody
+   27:12 92% life 71% to spend, at -2194,205: nobody
+   27:14 100% life 94% to spend, at -2197,201: nobody
+   27:16 100% life 100% to spend, at -2204,190: nobody
+   27:18 100% life 100% to spend, at -2214,180: nobody
+   27:20 100% life 100% to spend, at -2223,171: nobody
+   27:22 100% life 100% to spend, at -2231,161: nobody
+   27:24 100% life 100% to spend, at -2237,149: nobody
+   27:26 100% life 100% to spend, at -2243,137: nobody
+   27:28 100% life 87% to spend, at -2248,130: dawnreach:letter_crow19 12 m 75%, dawnreach:letter_crow19 17 m 100%
+   27:30 100% life 85% to spend, at -2248,135: dawnreach:letter_crow19 4 m 90%, dawnreach:letter_crow19 6 m 67%
+   27:32 73% life 84% to spend, at -2248,135: dawnreach:letter_crow19 2 m 90%, dawnreach:letter_crow19 2 m 54%
+   27:34 40% life 83% to spend, at -2248,135: dawnreach:letter_crow19 2 m 90%, dawnreach:letter_crow19 2 m 41%
+   27:36 13% life 74% to spend, at -2248,135: dawnreach:letter_crow19 2 m 90%, dawnreach:letter_crow19 2 m 6%
+        began at 100%, 10 s, most at once 2, potions 2: Letter Crow 19 after 0 s dead, Letter Crow 19 after 0 s 90%
+27:37  fell at -2248, 135, beside dawnreach:letter_crow 19
+27:37  L18  event   died
+27:47  L18          -> Not Enough Postage: Letters taken down (61 m)
+   29:02 100% life 100% to spend, at -2466,110: nobody
+   29:04 100% life 100% to spend, at -2479,111: nobody
+   29:06 100% life 100% to spend, at -2490,117: nobody
+   29:08 100% life 100% to spend, at -2502,124: nobody
+   29:10 100% life 100% to spend, at -2502,124: nobody
+   29:12 100% life 100% to spend, at -2500,112: nobody
+   29:14 100% life 100% to spend, at -2496,99: nobody
+   29:16 100% life 100% to spend, at -2488,89: nobody
+   29:18 100% life 100% to spend, at -2481,78: nobody
+   29:20 100% life 100% to spend, at -2477,65: nobody
+   29:22 100% life 100% to spend, at -2475,52: nobody
+   29:24 100% life 92% to spend, at -2475,49: dawnreach:letter_crow19 7 m 77%
+   29:26 100% life 90% to spend, at -2474,60: dawnreach:letter_crow19 8 m 71%
+   29:28 100% life 89% to spend, at -2474,60: dawnreach:letter_crow19 3 m 55%
+   29:30 76% life 80% to spend, at -2474,60: dawnreach:letter_crow19 2 m 30%
+   29:32 66% life 79% to spend, at -2474,60: dawnreach:letter_crow19 2 m 8%
+   29:34 57% life 61% to spend, at -2475,51: nobody
+   29:36 55% life 69% to spend, at -2475,49: nobody
+   29:38 55% life 78% to spend, at -2478,43: dawnreach:letter_crow19 13 m 98%, dawnreach:letter_crow19 18 m 100%
+   29:40 47% life 74% to spend, at -2478,47: dawnreach:letter_crow19 2 m 91%, dawnreach:letter_crow19 3 m 100%
+   29:42 55% life 58% to spend, at -2478,47: dawnreach:letter_crow19 2 m 100%, dawnreach:letter_crow19 2 m 55%
+   29:44 25% life 57% to spend, at -2478,47: dawnreach:letter_crow19 2 m 100%, dawnreach:letter_crow19 2 m 42%
+        began at 55%, 8 s, most at once 2, potions 2: Letter Crow 19 after 0 s 30%, Letter Crow 19 after 0 s 100%
+29:45  fell at -2478, 47, beside dawnreach:letter_crow 19, dawnreach:letter_crow 19, dawnreach:letter_crow 19
+29:45  L18  event   died
+29:55  L18          -> Absent From Parade: Empty posts looked at (391 m)
+track -2104,452 -2105,451 -2105,451 -2100,450 -2086,455 -2086,455 -2077,456 -2045,460 -2014,471 -1983,482 -1951,489 -1927,502 -1929,499 -1928,495 -1923,484 -1921,486 -1921,486 -1921,483 -1921,483 -1921,483 -1921,483 -1923,472 -1934,468 -1934,454 -1934,455 -1931,456 -1931,456 -1952,489 -1921,498 -1899,503 -1902,501 -1895,489 -1894,487 -1891,489 -1891,489 -1891,489 -1891,469 -1891,474 -1890,467 -1888,453 -1889,454 -1889,454 -1889,454 -1876,470 -1869,484 -1897,501 -1928,497 -1955,486 -1955,486 -1955,486 -1955,486 -1955,486 -1950,476 -1947,443 -1944,441 -1942,443 -1939,441 -1935,439 -1928,434 -1926,432 -1954,488 -1950,460 -1942,429 -1936,428 -1943,424 -1941,413 -1927,389 -1927,389 -1928,396 -1926,392 -1926,392 -1913,380 -1881,377 -1861,376 -1860,379 -1862,385 -1862,385 -1954,488 -1981,487 -2011,475 -2041,463 -2074,458 -2083,457 -2091,451 -2123,443 -2146,458 -2150,473 -2150,473 -2148,473 -2117,475 -2097,481 -2073,468 -2043,461 -2012,471 -1980,479 -1949,490 -1917,498 -1886,507 -1854,517 -1823,528 -1792,537 -1759,540 -1726,542 -1693,547 -1662,557 -1630,563 -1603,567 -1570,565 -1542,555 -1544,551 -1544,551 -1544,551 -1540,539 -1541,542 -1541,542 -1541,542 -1541,542 -1541,542 -1530,520 -1525,487 -1515,456 -1500,427 -1481,400 -1461,374 -1440,348 -1425,319 -1417,290 -1407,258 -1393,228 -1375,201 -1358,173 -1342,144 -1327,115 -1315,84 -1303,53 -1294,21 -1289,-11 -1281,-42 -1270,-73 -1265,-105 -1272,-126 -1272,-126 -1272,-126 -1260,-130 -1260,-130 -1260,-130 -1257,-121 -1257,-121 -1259,-120 -1262,-106 -1262,-106 -1260,-97 -1259,-93 -1259,-93 -1248,-100 -1217,-109 -1193,-124 -1196,-138 -1196,-138 -1196,-137 -1180,-114 -1148,-118 -1148,-118 -1148,-118 -1160,-115 -1192,-108 -1225,-104 -1256,-95 -1273,-67 -1285,-37 -1316,-30 -1341,-30 -1367,-30 -1392,-29 -1425,-30 -1451,-29 -1476,-27 -1500,-9 -1524,14 -1551,33 -1576,46 -1576,46 -1576,46 -1576,46 -1576,46 -1576,46 -1577,47 -1577,47 -1577,47 -1577,47 -1577,47 -1596,63 -1595,62 -1595,62 -1595,62 -1595,62 -1595,62 -1598,64 -1598,64 -1597,85 -1597,85 -1597,85 -1460,93 -1493,93 -1526,90 -1558,95 -1582,100 -1578,102 -1578,102 -1578,102 -1446,91 -1441,115 -1448,128 -1448,128 -1448,128 -1461,126 -1484,102 -1494,72 -1502,60 -1502,60 -1502,60 -1514,46 -1514,46 -1514,46 -1502,59 -1481,65 -1454,82 -1451,84 -1451,84 -1451,84 -1448,81 -1448,81 -1448,82 -1459,111 -1474,126 -1492,136 -1515,160 -1534,187 -1555,211 -1568,211 -1581,208 -1606,226 -1614,230 -1620,232 -1643,255 -1664,281 -1685,306 -1700,334 -1701,367 -1715,359 -1744,346 -1770,345 -1765,341 -1765,341 -1765,344 -1765,344 -1765,344 -1774,340 -1785,347 -1791,369 -1794,364 -1794,364 -1794,364 -1794,364 -1794,364 -1794,373 -1787,382 -1788,382 -1789,349 -1786,343 -1783,375 -1785,408 -1785,441 -1793,447 -1792,452 -1789,457 -1787,455 -1799,457 -1792,457 -1792,474 -1792,478 -1797,485 -1795,486 -1795,486 -1954,488 -1984,482 -2003,473 -2003,473 -2003,473 -2031,467 -2063,460 -1447,91 -1479,93 -1511,89 -1544,89 -1573,98 -1576,99 -1576,99 -1576,99 -1446,91 -2067,461 -2097,447 -2123,434 -2121,401 -2128,370 -2114,363 -2137,378 -2148,391 -2156,421 -2137,427 -2135,438 -2167,430 -2172,406 -2180,420 -2184,387 -2185,355 -2186,322 -2187,289 -2190,256 -2193,224 -2195,207 -2191,212 -2197,201 -2196,202 -2194,204 -2194,205 -2194,205 -2201,195 -2223,171 -2240,143 -2248,135 -2248,135 -2248,135 -2282,232 -2299,231 -2326,249 -2342,238 -2344,237 -2344,237 -2344,237 -2344,237 -2354,230 -2381,211 -2396,203 -2429,200 -2452,190 -2452,163 -2452,131 -2456,110 -2485,114 -2502,124 -2492,94 -2477,65 -2475,54 -2474,60 -2475,49 -2478,47 -2478,47 -2478,47 -2282,232
+
+mage: level 18 after 30 min, 9 deaths, 38 kills, 3 quests, 23566 coins; xp discovery 3395, kill 9998, quest 5540
+levels: 18 at 0:00  18 at 0:00
+more than 3 min without news: 19:17-23:08 after One Previous Owner
+time: walk 50%, fight 20%, read 12%, rest 9%, work 2%, idle 4%, dead 3%; words 9% of it all, the rest of the reading is buttons and lessons (offers 6.4%, buttons 2.7%, rewards 1.6%, scenes 0.6%, shops 0.2%, clothes 0.2%); walking with nobody and nothing near 208 s
+min  walk fight read rest work  alone  where | new
+  0    29    6   20    0    0     5  Fairlode, The Muster Fields | level level 18; place Fairlode; place Dawnhold; person Barnaby Stiles; quest Fine Body of Men; person Toll House Shutter; person Tansy Marlow; quest Garrison Notice: Ranks; person Lark Dunmore; place The Muster Fields; person Corporal Wynn Tarrant; foe Straw Recruit
+  1     8   35    0   15    2     0  The Muster Fields | foe Straw Skirmisher
+  2    14   26    0    9    1     3  The Muster Fields | event died
+  3    24   15    7    9    1    11  The Muster Fields | gear Bronze Band of the Whetstone (uncommon finger 19); foe Sergeant Stook
+  4    13   19   16    0    1     1  The Muster Fields | done Fine Body of Men; quest Absent From Parade; event died
+  5    26   22    0    7    4     2  The Muster Fields | foe Straw Corporal
+  6    30   14    5    0    0     5  The Muster Fields, Fairlode | event died; person Humphrey Bale
+  7    48    0   11    0    0    14  Fairlode, The Muster Fields | person Hester Pole; quest Beautifully Spelled
+  8    60    0    0    0    0     0  The Muster Fields | foe Fire-Pot Boy; foe Ash Levy; foe Toll Captain; foe Handprint Pike; foe Ash Hound
+  9    16   26    0   16    2     0  The Muster Fields | foe Hop Boar; foe Letter Crow
+ 10    60    0    0    0    0     3   | foe Paper Runner; foe Let-Go Hound
+ 11    41    0   17    0    0    11  Dawnhold | foe Meadow Toad; person Gerard Tamm; person Peregrine Loy; person Guildhall Doors; person Rosa Quayle; person Jonquil Bray; person Ottoline Crabbe; person Septimus Goodge; person Aubrey Thrip; person Cornelius Brack; done Beautifully Spelled; person Winifred Groat
+ 12    18    0   35    0    0     0  Dawnhold | quest Payable Upon Victory; quest Comparison of Hands; quest Notice: Counterfeit Paper; quest Practice Is in the Yard; person Marten Ives; person Dame Isaura Flint
+ 13    34    0   22    0    0     8  Dawnhold | person Dame Honor Lisle; quest A Small Forgetfulness; person Nan Coulter; quest Salt Uphill; person Tobit Nayle
+ 14    59    1    0    0    0    33  Dawnhold, The Drip, The Old Customs House | place The Drip; place The Old Customs House
+ 15     4   19    0   35    1     1  The Old Customs House | 
+ 16    15   18    0   17    1     7  The Old Customs House, The Drip | foe Press Hand; event died; person Hanna Latch; person Noll Ember; person The Wet Wall
+ 17    24   13   12    0    0     9  The Drip, The Old Customs House | event died; person Gaff Mullins; person Ivo Catchpole; quest Contra the College
+ 18    25    0   32    0    0     6  The Drip | person Ma Thimble; quest For the Good of the Quays; person Merrial Dunstan; quest One Previous Owner; person Sip Harker
+ 19    41    0   15    0    0    12  The Drip, The Old Customs House | done One Previous Owner
+ 20    44   13    0    0    3     0  The Old Customs House, The Muster Fields | 
+ 21     8   23    0   24    4     0  The Muster Fields | 
+ 22    30   25    0    1    4     0  The Muster Fields | 
+ 23    16   18   12    3    1     1  The Muster Fields, Fairlode | gear Oilskin Drape of the West Wind (uncommon back 19); event died; quest Not Enough Postage
+ 24    30   11    5    0    0    16  Fairlode, The Drip, The Old Customs House | event died
+ 25    60    0    0    0    0    50  Fairlode | 
+ 26    39   20    0    0    1    10  Fairlode, The Promised Acres | foe Straw Settler; place The Promised Acres
+ 27    25   14    0    9    3     0  The Promised Acres, The Letter Elm | place The Letter Elm; event died
+ 28    31    9    0   14    5     0  The Letter Elm | 
+ 29    28   18    0    0    4     0  The Letter Elm | event died
