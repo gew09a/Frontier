@@ -1,60 +1,60 @@
-   25:32 76% life 98% to spend, at 2322,881: amberveldt:stray_spark25 1 m 100%, amberveldt:stray_spark25 2 m 100%
-   25:34 72% life 96% to spend, at 2328,878: amberveldt:stray_spark25 5 m 87%, amberveldt:stray_spark25 5 m 81%
-   25:36 57% life 87% to spend, at 2328,878: amberveldt:stray_spark25 2 m 87%, amberveldt:stray_spark25 2 m 24%
-   25:38 43% life 86% to spend, at 2328,878: amberveldt:stray_spark25 2 m 87%
-   25:40 71% life 70% to spend, at 2328,878: amberveldt:stray_spark25 2 m 8%
-   25:42 71% life 69% to spend, at 2319,880: nobody
-   25:44 71% life 78% to spend, at 2309,882: nobody
-   25:46 71% life 63% to spend, at 2309,882: amberveldt:stray_spark25 7 m 47%
-   25:48 60% life 50% to spend, at 2309,885: nobody
-   25:50 58% life 58% to spend, at 2310,898: nobody
-   25:52 57% life 50% to spend, at 2312,911: nobody
-   25:54 55% life 58% to spend, at 2312,911: amberveldt:stray_spark25 10 m 47%, amberveldt:stray_spark25 11 m 100%, amberveldt:stray_spark25 17 m 100%
-   25:56 32% life 57% to spend, at 2312,913: amberveldt:stray_spark25 2 m 100%, amberveldt:stray_spark25 2 m 100%
-   25:58 18% life 56% to spend, at 2312,913: amberveldt:stray_spark25 2 m 71%, amberveldt:stray_spark25 2 m 100%
-   26:00 0% life 48% to spend, at 2312,913: amberveldt:stray_spark25 2 m 95%
-        began at 40%, 5 s, most at once 2, potions 1: Stray Spark 25 after 0 s dead, Stray Spark 25 after 0 s 95%
-26:00  fell at 2312, 913, beside amberveldt:rick_beetle 25, amberveldt:stray_spark 25
-26:00  L24  event   died
-26:09  L24          -> Incidents, Please: Sparks smothered (159 m)
-27:34  L24          -> to Exchange Board with Incidents, Please (260 m)
-28:36  L24          -> something to drink from Nessa Wisp (18 m)
-28:45  L24          -> Sit Up With It: The Great Rick watched (408 m)
-29:58  L24  event   Sit Up With It: They are coming
-track 2479,967 2479,966 2479,966 2479,966 2479,966 2479,966 2479,966 2509,971 2540,981 2570,993 2577,988 2577,988 2577,988 2577,988 2577,988 2577,988 2577,988 2577,988 2571,984 2571,984 2571,984 2571,
+19:39  L16  done    Something for the Stomach
+19:40  L16          -> a golden mark: Florrie Skell (122 m)
+19:49  L16  person  Florrie Skell
+20:01  L16  quest   A Whale on the Lid
+        offered at level 16, meant for 18
+20:03  L16          -> Not a Pet: Rope goats untied for good (336 m)
+20:04  L16  person  Hild Stay
+20:30  something in the way at -3359.8, -2491.4 towards -3358.4, -2492.0
+20:43  L16  place   The Dimming
+21:16  L16  foe     Borrower
+22:48  L16          -> She Looked Me in the Eye: Rope ends (149 m)
+24:57  L16          -> A Respectable Weight: Round stones (70 m)
+26:19  L16  foe     Ash Hound
+27:27  L16          -> to Agnes Thole with A Respectable Weight (369 m)
+29:16  L16  done    A Respectable Weight
+29:18  L16          -> to Una Cleat with She Looked Me in the Eye (21 m)
+29:34  L16  done    She Looked Me in the Eye
+29:44  L16  quest   Forty Foot, Straight
+        offered at level 16, meant for 18
+29:45  L16          -> to Net Shed with Not a Pet (5 m)
+29:52  L16          -> a golden mark: Net Shed (2 m)
+29:59  L16  quest   For Thursday
+        offered at level 16, meant for 17
+track -3620,-2261 -3621,-2262 -3621,-2262 -3621,-2262 -3621,-2262 -3616,-2278 -3611,-2311 -3603,-2342 -3602,-2375 -3602,-2408 -3595,-2439 -3594,-2472 -3592,-2505 -3571,-2529 -3548,-2554 -3526,-2578 -3
 
-mage: level 24 after 30 min, 4 deaths, 81 kills, 4 quests, 35162 coins; xp discovery 1620, quest 17155, kill 13512
-levels: 24 at 0:00  24 at 0:00
-more than 3 min without news: 11:03-14:37 after Hay Thief; 16:44-20:35 after A Customer in the Rain; 26:00-29:58 after died
-time: walk 40%, fight 24%, read 21%, rest 8%, work 3%, idle 3%, dead 2%; words 18% of it all, the rest of the reading is buttons and lessons (offers 14.2%, rewards 3.5%, buttons 2.5%, shops 0.2%, clot
+mage: level 16 after 30 min, 3 deaths, 40 kills, 7 quests, 23738 coins; xp discovery 2550, quest 17195, kill 6993
+levels: 16 at 0:00  16 at 0:00
+more than 3 min without news: 21:16-26:19 after Borrower
+time: walk 48%, fight 19%, read 15%, rest 6%, work 5%, idle 5%, dead 1%; words 11% of it all, the rest of the reading is buttons and lessons (offers 7.8%, buttons 3.7%, rewards 3.6%, clothes 0.1%, sho
 min  walk fight read rest work  alone  where | new
-  0    18    0   38    0    0     0  Haysend | level level 24; place Haysend; person Lubin Tenter; quest Turn Out Your Pockets; person Olwen Damp; person Joss Tilt; person Nessa Wisp; person Petronel 
-  1     1    0   56    0    0     0  Haysend | done Turn Out Your Pockets; quest Torches in the Ricks; quest One Onion
-  2    14    0   41    0    0     0  Haysend | quest Applause; quest Beetle: Per Ton of Hay Saved; quest Ladders Wanted, Any Length
-  3    15    0   41    0    0     1  Haysend | person Theodric Swathe; quest By the Ton; person Dorrit Lane; quest Who's Last
-  4    35    0   24    0    0     6  Haysend, The Lie | quest The Whole of the Art; foe Rick Beetle; place The Lie; foe Night Runner Archer
-  5    31   16    0   12    2     0  The Lie | foe Stray Spark; foe Laugher
-  6    35   21    0    0    4     4  The Lie | foe Night Runner
-  7    19   24    6    0    3     4  The Lie, Haysend | event died; person Ketta, with Biscuit
-  8    17   23   17    0    1     7  Haysend, The Ricks | quest A Letter for a Horse; place The Ricks
-  9     8   40    2    9    2     0  The Ricks | gear Worsted Cord of the Kiln (uncommon waist 24)
- 10    31   19    0    0    1    10  The Ricks | event died
- 11    27   26    0    5    2     0  The Ricks | foe Hay Thief
- 12     9   29    0   20    2     0  The Ricks | 
- 13    12   28    0    9    8     0  The Ricks | 
- 14    23   18    0    3    6     9  The Ricks, Haysend | event died
- 15    15    0   41    0    0     1  Haysend | done Torches in the Ricks; quest Whose Stick Is This
- 16    14    0   44    0    0     4  Haysend | done By the Ton; gear Silver Band of the Quarry (uncommon finger 25); gear Silver Band of the Quarry (uncommon finger 25); quest A Customer in the Rain
- 17    40   17    0    0    3     3  Haysend, The Lie | 
- 18     4   24    0   29    2     0  The Lie | 
- 19    12   37    0   11    1     0  The Lie | 
- 20    28   19    0   12    1     0  The Lie | foe Handprint Pike; foe The One That Got Away
- 21    21   25    0   12    1     1  The Lie | 
- 22    35    0   25    0    0     2  The Lie, Haysend | done Applause
- 23    28    0   27    0    0     2  Haysend, The Lie | quest Sit Up With It; quest Incidents, Please
- 24    25   17    0   16    3     0  The Lie | 
- 25    24   19    0   14    3     2  The Lie | 
- 26    47    3    0    0    1     6  The Lie, Haysend | event died
- 27    43   13    0    0    2     0  The Lie | 
- 28    47    0    9    0    0     6  The Lie, Haysend | 
- 29    46   11    0    0    2     6  Haysend, The Ricks | event Sit Up With It: They are coming
+  0    38    0   18    0    0     0  The Goat Rigs | level level 16; place The Goat Rigs; place Gannet Haven; foe Rope Goat; foe Bonxie; person Barnaby Quince; quest Twelve in a Year; quest Sails, Sig
+  1    28    0   30    0    0    12  Gannet Haven | person Bet Halyard; person Ffion Glass; person Petra Locker; person Una Cleat; person Net Shed; person Perran Skell; person Corwen Daw; done Twelve 
+  2    16    0   22    0   15     0  Gannet Haven | quest Not a Pet; quest Not the Brown; quest One for Each; person Nell Tarry; person Morwen Oakum
+  3    14    0   27    0   13     0  Gannet Haven | done One for Each; quest She Looked Me in the Eye; quest Fresh Tonight; person Hester Thwart
+  4    25    0   26    0    3     1  Gannet Haven | person Agnes Thole; quest A Respectable Weight; quest That Isn't Weather
+  5    27    0   27    0    0    10  Gannet Haven, The Hard | place The Hard; person Tib Ledger; quest One for the Bird; person Isa Rowan; quest His Share; person Fish Scale; quest Fewer Legs
+  6    26   32    0    0    0    14  The Hard, The Wrack Line | place The Wrack Line; foe Rock Conger; foe The Constant Heart; foe Crabling; event died
+  7    52    0    0    0    0    47  The Wrack Line, The Hard | 
+  8    46   14    0    0    0    30  The Hard, The Wrack Line | foe Wrack Crab
+  9    10   31    0   12    4     0  The Wrack Line | 
+ 10    38   13    0    0    8     0  The Wrack Line | foe Twice-Fired; foe Fire-Pot Boy
+ 11    31   13    0    0   12     0  The Wrack Line | 
+ 12    28   15    0   13    2     0  The Wrack Line, The Egg Ledges | place The Egg Ledges
+ 13    22   15   11    0    0     1  The Egg Ledges, Wrackstead | event died; person Joan Bilge; person A Ship's Bottom; place Wrackstead; person Merrin Vane; quest Two Plates on a Tuesday
+ 14    41   17    0    0    0    24  Wrackstead, The Egg Ledges | person Tamsin Rudder; event died
+ 15    37    0   11    0    1     8  The Egg Ledges, Wrackstead | person Hob Keelson; quest It Had a Dog on Monday
+ 16    29   18    2    4    7     0  The Egg Ledges | foe Handprint Pike; foe Ash Levy; gear Bronze Signet of the Kiln (uncommon finger 19)
+ 17    49    0    1    0    7     8  The Egg Ledges, Wrackstead | 
+ 18    29    0   23    0    0    15  Wrackstead, The Hard, Gannet Haven | done His Share; quest Whoever's They Are
+ 19    24    0   32    0    0     0  Gannet Haven | done Not the Brown; done Something for the Stomach; person Florrie Skell
+ 20    36   19    1    0    1    18  Gannet Haven, The Dimming | quest A Whale on the Lid; person Hild Stay; place The Dimming
+ 21    15   28    0   16    1     0  The Dimming | foe Borrower
+ 22    10   29    0   18    1     2  The Dimming | 
+ 23    26   33    0    0    2     0  The Dimming, The Goat Rigs | 
+ 24    13   22    0   21    2     0  The Goat Rigs | 
+ 25    24   17    0    9    8     0  The Goat Rigs | 
+ 26    14   20    0   20    6     0  The Goat Rigs | foe Ash Hound
+ 27    53    0    0    0    5     0  The Goat Rigs | 
+ 28    49   10    0    0    1    15  The Goat Rigs, Gannet Haven | 
+ 29    10    0   44    0    0     0  Gannet Haven | done A Respectable Weight; done She Looked Me in the Eye; quest Forty Foot, Straight; quest For Thursday
