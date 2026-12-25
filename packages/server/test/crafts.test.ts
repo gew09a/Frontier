@@ -1,4 +1,4 @@
-import { AREAS, BRIARVALE, INVENTORY_SIZE, SANDBOX, TALES, rollItem, type EnemyId, type GameEvent, type ServerMsg } from '@frontier/shared';
+import { AREAS, BRIARVALE, INVENTORY_SIZE, SANDBOX, TALES, rollItem, type EnemyId, type ServerMsg } from '@frontier/shared';
 import { CRAFT_NODES, GATHER_MS, MATERIAL_LIST, NODE_GIVES, NODE_REST_MS, NO_CRAFTS, TRADES, WORK_REACH, handOf, madeItem, materialOf, patternOf, pointsFor, valeStations, workshopFee, type TradeId } from '@frontier/shared/crafts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { die } from '../src/sim/combat/death.ts';
@@ -24,7 +24,6 @@ const station = (a: Arena, t: TradeId): NpcEntity => [...a.zone.npcs.values()].f
 const person = (a: Arena, id: string): NpcEntity => [...a.zone.npcs.values()].find((e) => e.person?.id === id)!;
 const last = (s: SimPlayer): Crafts => s.messages.findLast((m): m is Crafts => m.t === 'crafts')!;
 const notices = (s: SimPlayer): string[] => s.messages.flatMap((m) => (m.t === 'notice' ? [m.text] : []));
-const events = <E extends GameEvent['e']>(s: SimPlayer, e: E): Extract<GameEvent, { e: E }>[] => s.events.filter((x): x is Extract<GameEvent, { e: E }> => x.e === e);
 const stock = (s: SimPlayer, goods: Record<string, number>, coins = 9999): void => { s.p.inv = { ...s.p.inv, goods, coins }; };
 const master = (s: SimPlayer, t: TradeId, hand: number): void => { s.p.crafts = { ...NO_CRAFTS, now: [t], trades: { [t]: pointsFor(hand) } }; };
 /** Nobody in the way of what is being tried. */
@@ -48,7 +47,7 @@ describe('at a vein', () => {
     a.run(GATHER_MS - 200); expect(s.p.inv.goods).toEqual({});
     a.run(400);
     expect(s.p.inv.goods).toEqual({ bloom: NODE_GIVES }); expect(o.p.inv.goods).toEqual({ bloom: NODE_GIVES });
-    expect(events(s, 'loot').at(-1)).toMatchObject({ from: 'node', goods: { bloom: NODE_GIVES }, items: [] });
+    expect(a.events('loot').at(-1)).toMatchObject({ from: 'node', goods: { bloom: NODE_GIVES }, items: [] });
     expect(interactMeta(a.zone, s.p, n)).toMatchObject({ use: null, usable: false });
     expect(last(s).taken[n.craft!.node!.id]).toBeGreaterThan(NODE_REST_MS - 5000);
     // Pressed again: nothing, and told why.
@@ -125,7 +124,7 @@ describe('at the anvil', () => {
     const { uid, ...thing } = s.p.inv.bag[0]!, { uid: _, ...was } = shown; void _;
     expect(uid).not.toBe('made'); expect(thing).toEqual(was); expect(thing.made).toEqual({ by: s.p.name, of: 'bloom', cut: 'quarry' });
     expect(s.p.inv.goods).toEqual({ bloom: 33, thin_hide: 38, nettle: 40, lark_ash: 40 }); expect(s.p.inv.coins).toBe(9999 - workshopFee(shown));
-    expect(events(s, 'crafted')).toMatchObject([{ first: true, points: 10, trade: 'smith' }]); expect(last(s)).toMatchObject({ trades: { smith: 10 }, made: ['smith:sword/bloom'] });
+    expect(a.events('crafted')).toMatchObject([{ first: true, points: 10, trade: 'smith' }]); expect(last(s)).toMatchObject({ trades: { smith: 10 }, made: ['smith:sword/bloom'] });
   });
   it('takes nothing and makes nothing for whoever goes away, falls, or is hit in the middle of it', () => {
     for (const how of ['away', 'dead', 'hit', 'stop'] as const) {
@@ -192,7 +191,7 @@ describe('the first order', () => {
     s.do({ t: 'craft', do: 'take', npc: bench.id, trade: 'leatherworker' }); a.run(50);
     s.do({ t: 'craft', do: 'make', npc: bench.id, pattern: 'leatherworker:leather_hands', of: 'thin_hide', cut: 'quarry', tale: t.id }); a.run(TRADES.leatherworker.ms + 200);
     // It is his, not mine, and he does not pay for the coal.
-    expect(s.p.inv.bag).toEqual([]); expect(s.p.inv.goods).toEqual({}); expect(wire().status).toBe('ready'); expect(events(s, 'crafted')[0]).toMatchObject({ tale: t.id, up: true });
+    expect(s.p.inv.bag).toEqual([]); expect(s.p.inv.goods).toEqual({}); expect(wire().status).toBe('ready'); expect(a.events('crafted')[0]).toMatchObject({ tale: t.id, up: true });
     expect(handOf(s.p.crafts.trades.leatherworker!).hand).toBeGreaterThan(1);
     put(a, s, greta.move.x + 0.8, greta.move.z + 0.8); s.do({ t: 'quest', action: 'turnin', questId: t.id }); a.run(50);
     expect(s.p.tales.done).toContain(t.id); expect(s.p.inv.goods).toEqual(t.rewards.goods);
