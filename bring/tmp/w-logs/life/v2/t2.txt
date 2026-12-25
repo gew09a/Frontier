@@ -1,0 +1,15 @@
+  15.9 in
+  31.4 up_your_ladyship 0 The Sow sleep v0.0, Swineherd talk v0.0
+  31.4        Swineherd: Up.
+  31.4        Swineherd: Up, your ladyship.
+  31.4        Swineherd: There's a man waiting in Larkwell. He's a nice man. He's got a garden.
+  47.4 up_your_ladyship 1 The Sow sleep v0.0, Swineherd sit v0.0
+  47.4        Swineherd: He's got a hook, too. I'm not going to lie to you.
+  47.4        Swineherd: You knew. You've been lying there knowing it.
+  47.4        Swineherd: She isn't for sale. She was, as far as that tree.
+  47.4        Swineherd: We'll say we never found the road.
+  62.8 up_your_ladyship 2 The Sow watch v0.0, Swineherd talk v0.0
+  62.8        Swineherd: Oh, NOW you can walk.
+  79.8 up_your_ladyship 3 The Sow watch v0.0, Swineherd watch v0.0
+  96.8 up_your_ladyship 4 The Sow watch v0.0, Swineherd watch v0.0
+ 113.2 up_your_ladyship 5 The Sow watch v0.0, Swineherd watch v0.0
