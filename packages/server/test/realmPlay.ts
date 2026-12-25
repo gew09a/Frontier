@@ -1,5 +1,6 @@
 import { playFind } from './findPlay.ts';
 import { VALE_STRAW } from '@frontier/shared';
+import { GATHER_MS, TRADES, cutsFor, hideOf, materialOf, patternOf } from '@frontier/shared/crafts';
 import {
   BRIARVALE, CONTINENT, PEOPLE, TALES, VALE_TALES, valeSpawns, TICK_MS, TOOL, censusOf, bookOf, enderOf, goalOpen, planOf,
   type ClassId, type ClientMsg, type EnemyId, type PersonId, type RealmSpawn, type RegionId, type ServerMsg, type TaleDef, type TaleGoal, type WireTale,
@@ -125,7 +126,27 @@ export function play(region: RegionId | 'briarvale', classId: ClassId, name = 'U
         say({ t: 'interact', id: e.id }); run(e.thing!.ms + 300);
       } return open() ? `goal ${i + 1}: could not work on ${g.thing}, ${wire(id)?.parts[i]} so far, ${wire(id)?.goals.length} places left, ${p.self.combat ? 'in a fight' : 'left alone'}: ${[...zone.enemies.values()].filter((e) => e.state !== 'dead' && Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) < 26).map((e) => `${e.def.id} ${e.state}`).join(', ')}` : null;
       case 'find': { const no = playFind({ zone, p, run, go, say, last }, g.id); return no ? `goal ${i + 1}: ${no}` : open() ? `goal ${i + 1}: done all there is to do at ${g.id}, and it does not count` : null; }
-      case 'gather': case 'make': return `goal ${i + 1}: nobody has shown this player how to make things`;
+      case 'gather': for (let n = 0; n < 40 && open(); n++) {
+        const to = wire(id)!.goals.find((o) => o.g === i) ?? at; go(to.x + 1.3, to.z);
+        if (g.of.some((m) => m.endsWith('_hide'))) {
+          const e = [...zone.enemies.values()].filter((o) => o.state !== 'dead' && g.of.includes(hideOf(o.def, o.level)?.id ?? '')).sort((a, b) => Math.hypot(a.move.x - to.x, a.move.z - to.z) - Math.hypot(b.move.x - to.x, b.move.z - to.z))[0];
+          if (!e) { run(6000); continue; }
+          go(e.move.x, e.move.z + 1.5); slay(e); peace(); go(e.move.x, e.move.z + 1.5); if (e.loot?.has(p.id)) say({ t: 'loot', id: e.id }); say({ t: 'skin', id: e.id }); run(GATHER_MS + 300); continue;
+        }
+        peace(); go(to.x + 1.3, to.z); const e = [...zone.npcs.values()].find((o) => o.craft?.node && Math.hypot(o.move.x - to.x, o.move.z - to.z) < 1.5);
+        if (!e) return `goal ${i + 1}: the arrow leads to a place where nothing grows`;
+        say({ t: 'interact', id: e.id }); run(GATHER_MS + 300);
+      } return open() ? `goal ${i + 1}: gathered for a long time, and it is still not enough: ${notices.at(-1)}` : null;
+      case 'make': {
+        const q = patternOf(g.patterns[0]!)!, e = [...zone.npcs.values()].find((o) => o.craft?.station?.trade === q.trade), to = wire(id)!.goals.find((o) => o.g === i) ?? at;
+        if (!e || Math.hypot(e.move.x - to.x, e.move.z - to.z) > 2) return `goal ${i + 1}: the arrow does not lead to where it is made`;
+        go(e.move.x + Math.sin(e.move.yaw) * 1.3, e.move.z + Math.cos(e.move.yaw) * 1.3);
+        if (!p.crafts.now.includes(q.trade)) say({ t: 'craft', do: 'take', npc: e.id, trade: q.trade });
+        const of = Object.keys(p.inv.goods).find((m) => materialOf(m)?.family === q.bill[0]![0]);
+        if (!of) return `goal ${i + 1}: nothing to make it of, after all that gathering`;
+        say({ t: 'craft', do: 'make', npc: e.id, pattern: q.id, of, cut: cutsFor(q)[0]!.id, tale: id }); run(TRADES[q.trade].ms + 300);
+        return open() ? `goal ${i + 1}: made it, and it does not count: ${notices.at(-1)}` : null;
+      }
       case 'defend': {
         go(at.x + 0.8, at.z); peace();
         const e = [...zone.npcs.values()].find((o) => o.thing?.id === g.thing);
