@@ -1,81 +1,62 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/finds.test.ts (93 tests) 118234ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 503ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1860ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1429ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 421ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 599ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 897ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 984ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 737ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 538ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1923ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1254ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1828ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1360ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2102ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 814ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1661ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 3567ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1270ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 696ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1703ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 618ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 709ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 538ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 508ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 352ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1346ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 585ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1350ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 373ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 503ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1066ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 470ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 922ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 2633ms
-     ✓ finds and settles everything there is in hollowdown 7706ms
-     ✓ finds and settles everything there is in sallowfen 3294ms
-     ✓ finds and settles everything there is in elderwood 4723ms
-     ✓ finds and settles everything there is in skerrow 3412ms
-     ✓ finds and settles everything there is in dawnreach 6060ms
-     ✓ finds and settles everything there is in highmarch 5622ms
-     ✓ finds and settles everything there is in amberveldt 6647ms
-     ✓ finds and settles everything there is in jadewater 9785ms
-     ✓ finds and settles everything there is in sunscar 4706ms
-     ✓ finds and settles everything there is in frostmere 4096ms
-     ✓ finds and settles everything there is in gloamwood 4001ms
-     ✓ finds and settles everything there is in palewaste 3194ms
-     ✓ finds and settles everything there is in cinderlands 4622ms
-     ✓ finds and settles everything there is in stormcrown 3005ms
-     ✓ finds and settles everything there is in wyrmspine 2165ms
-     ✓ finds and settles everything there is in riven 3188ms
-     ✓ is told by whoever knew the name on a stone, once 727ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 941ms
+ ✓ packages/shared/test/vale.test.ts (24 tests) 2851ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 373ms
+   ✓ who and what is where (9)
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 2039ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 226ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 13 begun, 5 caught, 8 got away
 
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  16:19:06
-   Duration  123.36s (tests 96%, transform 3%, import 1%)
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 13031ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 5850ms
+     ✓ wolves hunt, and now and then they really catch something 726ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 458ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1802ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 361ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 675ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 1406ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 85ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 105ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 4521ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 2916ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 675ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 1678ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 4302ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 1190ms
+ ✓ packages/client/test/account.test.ts (15 tests) 28ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 17015ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 16999ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 523ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 382ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 2966ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1033ms
+     ✓ keeps its distance across the borders of cells 1731ms
+ ✓ packages/server/test/login.test.ts (6 tests) 12ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 9053ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1049ms
+     ✓ keep out of towns and off waystones, and out of deep water 7343ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 6ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 41ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 4ms
+
+ Test Files  17 passed (17)
+      Tests  508 passed (508)
+   Start at  16:19:52
+   Duration  78.27s (tests 75%, import 16%, transform 9%)
 
