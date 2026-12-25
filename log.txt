@@ -1,79 +1,24 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/pieces.test.ts (36 tests | 1 failed) 33530ms
-   ❯ the stampede at Goldmeadow (5)
-     ✓ leaves somebody alone who has done nothing about the boars yet 3921ms
-     × comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 250ms
-     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 4207ms
-     ✓ goes on when somebody runs down the track to meet them 82ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 420ms
-   ✓ the count at the table (2)
-     ✓ comes out right when somebody stands in the gap 167ms
-     ✓ comes out wrong when nobody does, and is over all the same 172ms
-   ✓ lanterns on the lake (1)
-     ✓ get stuck in the reeds where one can wade, go across at a push, and are counted on the other side 202ms
-   ✓ the evening service (2)
-     ✓ lets everybody lie down again beside whom somebody stands 89ms
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 385ms
-   ✓ Thornkeep (2)
-     ✓ has two of the watch come along to the gate 89ms
-     ✓ is relieved when somebody takes the watch 92ms
-   ✓ the stack at the Smoulder (3)
-     ✓ begins for whoever has said yes to Bet, and for nobody else 21ms
-     ✓ goes to sleep when its sparks are beaten out, each of them with one blow 92ms
-     ✓ is seen from Thornkeep when nobody does anything, and lies where one can get at it 121ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1164ms
-     ✓ let whoever walks on walk on, and have an answer to it 186ms
-     ✓ has somebody in a web follow one's steps as far as Elsbeth 64ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 4571ms
-     ✓ leave somebody alone who is fighting, or for whom they are not meant 33ms
-   ✓ two at the same event (2)
-     ✓ who walks off has it no longer on the board, is not paid, and does not count for the other one; who comes back is part of it again 79ms
-     ✓ who opens the game in a second window reads there what is going on 11ms
-   ✓ over a real connection (14)
-     ✓ stampede is seen by whoever is there, and throws nobody out 115ms
-     ✓ count is seen by whoever is there, and throws nobody out 205ms
-     ✓ stack is seen by whoever is there, and throws nobody out 5305ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10405ms
-     ✓ service is seen by whoever is there, and throws nobody out 110ms
-     ✓ supper is seen by whoever is there, and throws nobody out 109ms
-     ✓ climb is seen by whoever is there, and throws nobody out 106ms
-     ✓ offduty is seen by whoever is there, and throws nobody out 106ms
-     ✓ toll is seen by whoever is there, and throws nobody out 107ms
-     ✓ webbed is seen by whoever is there, and throws nobody out 107ms
-     ✓ firstday is seen by whoever is there, and throws nobody out 106ms
-     ✓ relief is seen by whoever is there, and throws nobody out 109ms
-     ✓ boot is seen by whoever is there, and throws nobody out 110ms
-     ✓ late is seen by whoever is there, and throws nobody out 106ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 10 begun, 6 caught, 4 got away
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 9477ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 4097ms
+     ✓ wolves hunt, and now and then they really catch something 480ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 351ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1244ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 518ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 988ms
 
- FAIL  packages/server/test/pieces.test.ts > the stampede at Goldmeadow > comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full
-AssertionError: expected 11 to be 12 // Object.is equality
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  03:39:34
+   Duration  14.73s (tests 65%, transform 18%, import 17%)
 
-- Expected
-+ Received
-
-- 12
-+ 11
-
- ❯ packages/server/test/pieces.test.ts:51:22
-     49|     });
-     50|     expect(most).toBeGreaterThan(5);
-     51|     expect(run.done).toBe(12);
-       |                      ^
-     52|     const sow = castOf(a.zone, run).find((e) => e.def.id === 'old_sow'…
-     53|     expect(Math.hypot(sow.move.x - AREAS.goldmeadow.x, sow.move.z - AR…
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 35 passed (36)
-   Start at  03:39:14
-   Duration  37.70s (tests 89%, transform 9%, import 2%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/pieces.test.ts,title=packages/server/test/pieces.test.ts > the stampede at Goldmeadow > comes when the boars are handed in%2C turns at a blow%2C ends with Agnes and pays once in full,line=51,column=22::AssertionError: expected 11 to be 12 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 12%0A+ 11%0A%0A ❯ packages/server/test/pieces.test.ts:51:22%0A%0A
