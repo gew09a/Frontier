@@ -1,3 +1,3 @@
-warrior: level 26 after 30 min, 0 deaths, 52 kills, 3 quests, 34154 coins; xp discovery 3630, kill 13812, quest 10425
-warrior: level 26 after 30 min, 2 deaths, 50 kills, 5 quests, 39614 coins; xp discovery 4355, kill 15709, quest 19225
-warrior: level 26 after 30 min, 1 deaths, 56 kills, 3 quests, 35224 coins; xp discovery 3630, kill 15516, quest 10425
+warrior: level 19 after 30 min, 0 deaths, 48 kills, 5 quests, 29537 coins; xp discovery 2320, kill 14737, quest 23255
+warrior: level 19 after 30 min, 0 deaths, 51 kills, 5 quests, 30177 coins; xp discovery 2320, kill 15479, quest 23255
+warrior: level 19 after 30 min, 0 deaths, 50 kills, 5 quests, 29329 coins; xp discovery 2320, kill 14694, quest 23255
