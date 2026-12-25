@@ -2,7 +2,7 @@ import { lengthOf, planOf, wayBetween } from '@frontier/shared';
 
 export type P = { x: number; z: number };
 /** So far from a square an event may still need the road. */
-const MOST = 260;
+const MOST = 900;
 const roads = new Map<string, readonly P[]>();
 /** A point of the road between two places of Hollowdown: so many metres from the square of the first, towards the second. */
 export function roadFrom(a: string, b: string, metres: number): P {
