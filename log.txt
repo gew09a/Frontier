@@ -1,60 +1,60 @@
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-27:26  L35          -> a golden mark: Corrie Latimer (39 m)
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-        offered at level 35, meant for 35
-29:33  L35          -> a golden mark: Corrie Latimer (39 m)
-        offered at level 35, meant for 35
-track -1967,-2056 -1968,-2058 -1966,-2055 -1964,-2052 -1963,-2049 -1961,-2047 -1960,-2046 -1960,-2044 -1959,-2043 -1958,-2041 -1957,-2040 -1957,-2039 -1956,-2038 -1956,-2038 -1955,-2037 -1955,-2036 -1
+        offered at level 20, meant for 21
+19:01  L20          -> Two Sixty-Fours: Sheets caught, not read (283 m)
+19:07  L20  person  Pip Ledder
+19:31  L20  foe     Royal Stag
+19:32  L20  foe     Prompter
+19:32  L20  foe     Man of the Chorus
+19:34  L20  place   Tollgate Tower
+21:29  L20          -> to Barto Ledder with Two Sixty-Fours (234 m)
+22:33  L20  done    Two Sixty-Fours
+22:35  L20          -> a golden mark: Rate Card (20 m)
+22:46  L20  quest   The Window Again
+        offered at level 20, meant for 21
+22:47  L20          -> a golden mark: Lisbet Ledder (146 m)
+22:58  L20  person  Lisbet Ledder
+23:11  L20  quest   Omitted, No Funds
+        offered at level 20, meant for 22
+23:13  L20          -> The Window Again: Sheets caught (293 m)
+24:54  L20  gear    Bronze Lodestone of the Kiln (uncommon trinket 21)
+25:32  stuck at -760, 1320
+25:53  L20  foe     Let-Go Hound
+25:54  L20  foe     Letter Crow
+26:40  L20          -> to Rate Card with The Window Again (355 m)
+26:52  something in the way at -798.6, 1381.4 towards -797.2, 1382.2
+track -395,594 -395,594 -395,594 -397,598 -401,597 -401,597 -390,601 -390,601 -392,599 -407,597 -407,597 -407,595 -407,595 -407,595 -407,595 -408,606 -387,630 -365,653 -349,667 -358,673 -369,680 -350,
 
-warrior: level 35 after 30 min, 0 deaths, 0 kills, 0 quests, 37000 coins; xp discovery 1080
-levels: 35 at 0:00  35 at 0:00
-more than 3 min without news: 0:13-30:00 after Signed For
-time: walk 6%, fight 0%, read 92%, rest 0%, work 0%, idle 2%, dead 0%; words 80% of it all, the rest of the reading is buttons and lessons (offers 79.8%, buttons 12.3%); walking with nobody and nothin
+warrior: level 20 after 30 min, 2 deaths, 40 kills, 1 quests, 25546 coins; xp discovery 2890, kill 14488, quest 6750
+levels: 20 at 0:00  20 at 0:00
+more than 3 min without news: 4:02-7:38 after Handprint Pike; 10:25-13:43 after The Broken Broch; 25:54-30:00 after Letter Crow
+time: walk 53%, fight 27%, read 6%, rest 9%, work 3%, idle 2%, dead 1%; words 4% of it all, the rest of the reading is buttons and lessons (offers 2.5%, buttons 1.2%, scenes 1.1%, rewards 0.7%, clothe
 min  walk fight read rest work  alone  where | new
-  0     1    0   57    0    0     0  Lastlight | level level 35; place Lastlight; place Candlecross; person Corrie Latimer; quest Signed For
-  1     0    0   60    0    0     0  Lastlight | 
-  2     8    0   50    0    0     4  Lastlight | 
-  3     0    0   60    0    0     0  Lastlight | 
-  4     8    0   50    0    0     4  Lastlight | 
-  5     0    0   60    0    0     0  Lastlight | 
-  6     8    0   50    0    0     4  Lastlight | 
-  7     0    0   60    0    0     0  Lastlight | 
-  8     8    0   50    0    0     4  Lastlight | 
-  9     0    0   60    0    0     0  Lastlight | 
- 10     8    0   50    0    0     4  Lastlight | 
- 11     0    0   60    0    0     0  Lastlight | 
- 12     8    0   50    0    0     4  Lastlight | 
- 13     0    0   60    0    0     0  Lastlight | 
- 14     8    0   50    0    0     4  Lastlight | 
- 15     0    0   60    0    0     0  Lastlight | 
- 16     8    0   50    0    0     4  Lastlight | 
- 17     0    0   60    0    0     0  Lastlight | 
- 18     2    0   56    0    0     2  Lastlight | 
- 19     6    0   54    0    0     2  Lastlight | 
- 20     0    0   60    0    0     0  Lastlight | 
- 21     8    0   50    0    0     4  Lastlight | 
- 22     0    0   60    0    0     0  Lastlight | 
- 23     8    0   50    0    0     4  Lastlight | 
- 24     0    0   60    0    0     0  Lastlight | 
- 25     8    0   50    0    0     4  Lastlight | 
- 26     0    0   60    0    0     0  Lastlight | 
- 27     8    0   50    0    0     4  Lastlight | 
- 28     0    0   60    0    0     0  Lastlight | 
- 29     8    0   50    0    0     4  Lastlight | 
+  0     9    0   38    0    0     0  Stanmoor | level level 20; place Stanmoor; person Morrit Varrick; person Hedda Brask; person Stig Half-Ear; person Perrock; person The Boasting Post; quest Sit! Ar
+  1    47    0   12    0    0    28  Stanmoor, The Home Grass | quest Said: "I Could Take Eight"; quest Said: "What Wolves?"; foe Scree Wolf; foe Tolm Raider; place The Home Grass
+  2    29   29    0    0    2     0  The Home Grass | foe March Ram; foe Tolm Slinger
+  3    22   27    0   10    1     1  The Home Grass | foe Old Argument; foe Sapper
+  4    11   34    0   14    1     0  The Home Grass | foe Handprint Pike
+  5    12   47    0    0    1     0  The Home Grass | 
+  6    16   17    0   25    2     0  The Home Grass | 
+  7    18   31    0    0    0     0  The Home Grass | event died
+  8    53    0    5    0    0    33  Stanmoor | person Ketta Brask; person Ottild Crane-Foot
+  9    60    0    0    0    0    54  Stanmoor | 
+ 10    52    8    0    0    0     0  Stanmoor, The Broken Broch | foe Roof Crow; place The Broken Broch
+ 11    12   33    0   13    2     3  The Broken Broch | 
+ 12    58    0    0    0    0    16  The Broken Broch, Stanmoor | 
+ 13    53    0    5    0    0    15  Stanmoor, The Broken Broch | foe Old Draught
+ 14    48   12    0    0    1     0  The Broken Broch | foe Sung Dead
+ 15    15   34    0   10    1     0  The Broken Broch, The Seven Cairns | place The Seven Cairns; foe Nobody in Particular; foe Sung Archer; foe Fire-Pot Boy; foe Twice-Fired
+ 16    19   29    0   11    2     0  The Seven Cairns | 
+ 17    32   14    0   13    1     0  The Seven Cairns | foe Sung Hero
+ 18     7   34   12    0    1     0  The Seven Cairns, Ledder's Bar | event died; person Rate Card; place Ledder's Bar; person Barto Ledder; quest Two Sixty-Fours
+ 19    57    0    0    0    2    18  Ledder's Bar, Tollgate Tower | person Pip Ledder; foe Royal Stag; foe Prompter; foe Man of the Chorus; place Tollgate Tower
+ 20    25   21    0    0   11     0  Tollgate Tower | 
+ 21    53    0    0    0    5     4  Tollgate Tower, Ledder's Bar | 
+ 22    37    0   19    0    0    23  Ledder's Bar | done Two Sixty-Fours; quest The Window Again; person Lisbet Ledder
+ 23    46    0   11    0    1    21  Ledder's Bar, Tollgate Tower | quest Omitted, No Funds
+ 24    26   21    2    5    6     0  Tollgate Tower | gear Bronze Lodestone of the Kiln (uncommon trinket 21)
+ 25    46    3    0    6    4     0  Tollgate Tower | foe Let-Go Hound; foe Letter Crow
+ 26    16   29    0   11    3     0  Tollgate Tower | 
+ 27    23   22    0   14    1     0  Tollgate Tower | 
+ 28    15   32    0   12    1     0  Tollgate Tower | 
+ 29    30   15    0   14    1    11  Tollgate Tower, Ledder's Bar | 
