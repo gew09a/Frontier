@@ -1,20 +1,69 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 14976ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 11429ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 3439ms
-stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
-company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer jay rabbit squirrel crow hen goose frog gull gooseGraze
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- ✓ packages/client/test/vale-company.test.ts (6 tests) 500ms
-   ✓ small animals keep one company (4)
-     ✓ is there along every road of the vale, and changes with the ground 446ms
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 276 s, 55839 health
 
- Test Files  2 passed (2)
-      Tests  21 passed (21)
-   Start at  03:10:40
-   Duration  18.88s (tests 83%, transform 12%, import 5%)
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 4945ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1346ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 1818ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 800ms
+ ✓ packages/shared/test/vale.test.ts (24 tests) 2360ms
+   ✓ who and what is where (9)
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 1909ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 15ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 4992ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 785ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 376ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 445ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2175ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1007ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 121ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 10ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 7ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 67196ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 6138ms
+     ✓ never disagrees with the server about a town that grows around a running player 21330ms
+     ✓ slides out from under a house that goes up right where I stand 6382ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2098ms
+     ✓ never disagrees with the server about a town that grows around a running player 23240ms
+     ✓ slides out from under a house that goes up right where I stand 8005ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 12422ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 7364ms
+     ✓ whoever has to appear where a house stands appears in the street before it 4114ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 301ms
+ ✓ packages/client/test/adaptive.test.ts (12 tests) 26ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 45 ns, height 100 ns, water 219 ns, one movement step 5.0 us, planting a cell 1.4 ms (worst 186.4), wild cell 0.23 ms
+
+ ✓ packages/server/test/realGround.test.ts (2 tests) 9292ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1297ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6940ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 49ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 9889ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 9186ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 407ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 760ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 757ms
+
+ Test Files  16 passed (16)
+      Tests  407 passed (407)
+   Start at  03:09:13
+   Duration  127.62s (tests 91%, import 6%, transform 4%)
 
