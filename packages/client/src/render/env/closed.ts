@@ -1,7 +1,10 @@
 import { galleryDistance, onFloor, quarryDistance, type CollisionWorld, type Room, type Structure } from '@frontier/shared';
 import type { Closed } from '../../contracts.ts';
 import { SOLID_INSIDE, touches, type Gap } from '../closed.ts';
+import type { Band } from './dungeon/walls.ts';
 
+/** Squares in which half pillars are looked up. */
+const BAND_M = 4;
 /** What the camera has to know about rooms, mines and halls: where there is air, or where the ceiling hangs. */
 const no = (out: Gap): void => { out.lo = 1; out.hi = 0; };
 /** As high as anybody wants to look down into the pit from. */
@@ -33,9 +36,14 @@ export const inMine = (was: boolean, x: number, z: number): boolean => galleryDi
 const PIT: Closed = { firm: true }, PIT_M = 6;
 export const roundPit = (x: number, z: number): Closed | null => (quarryDistance(x, z) < PIT_M || galleryDistance(x, z) < PIT_M ? PIT : null);
 
-/** A building as docs/party.md makes them: roofs over its rooms, walls and shut doors as one bumps into them. `inside`: is there floor? Where there is none is no room, however thin the wall before it. */
-export const closedHall = (inside: (x: number, z: number) => boolean, ceiling: (x: number, z: number) => number): Closed => ({
-  air(world, x, z, thick, out) {
+/** A building as docs/party.md makes them: roofs over its rooms, walls and shut doors as one bumps into them. `inside`: is there floor? Where there is none is no room, however thin the wall before it. `bands`: half pillars that stand out of its walls. */
+export const closedHall = (inside: (x: number, z: number) => boolean, ceiling: (x: number, z: number) => number, bands: readonly Band[] = []): Closed => {
+  const near = new Map<number, Band[]>();
+  for (const b of bands) for (let i = Math.floor((b.x - b.half - 1) / BAND_M); i <= Math.floor((b.x + b.half + 1) / BAND_M); i++) for (let j = Math.floor((b.z - b.half - 1) / BAND_M); j <= Math.floor((b.z + b.half + 1) / BAND_M); j++) { const k = i * 4096 + j, l = near.get(k); if (l) l.push(b); else near.set(k, [b]); }
+  return { air(world, x, z, thick, out) {
+    // The lens itself keeps clear of them, not all the room it likes to have.
+    const keep = thick * 0.75, list = near.get(Math.floor(x / BAND_M) * 4096 + Math.floor(z / BAND_M));
+    if (list) for (const b of list) { const dx = x - b.x, dz = z - b.z, d = dx * b.nx + dz * b.nz; if (d > -0.5 && d < b.deep + keep && Math.abs(dx * b.nz - dz * b.nx) < b.half + keep) { no(out); return; } }
     let lo = -Infinity, hi = Infinity;
     for (let i = 0; i < (thick > 0.01 ? 9 : 1); i++) {
       const d = i === 0 ? 0 : i < 5 ? thick : thick * 0.7, px = x + (i === 1 || i === 5 || i === 6 ? d : i === 2 || i === 7 || i === 8 ? -d : 0), pz = z + (i === 3 || i === 5 || i === 7 ? d : i === 4 || i === 6 || i === 8 ? -d : 0);
@@ -43,8 +51,8 @@ export const closedHall = (inside: (x: number, z: number) => boolean, ceiling: (
       lo = Math.max(lo, world.height(px, pz)); hi = Math.min(hi, ceiling(px, pz));
     }
     if (hi > lo && inWall(world, x, z, thick)) no(out); else { out.lo = lo + thick; out.hi = hi - thick; }
-  },
-});
+  } };
+};
 function inWall(world: CollisionWorld, x: number, z: number, thick: number): boolean {
   for (const c of world.query(x, z, thick)) if (c.tag !== undefined && SOLID_INSIDE.test(c.tag) && touches(c, x, z, thick)) return true;
   return false;
