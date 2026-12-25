@@ -1,85 +1,102 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 30 tests using 1 worker
 
- ✓ packages/server/test/vale.test.ts (28 tests) 11919ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 11036ms
- ✓ packages/shared/test/items.test.ts (36 tests) 2777ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 900ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 416ms
-   ✓ merchants (2)
-     ✓ sell each class what was made for it, plain things first, and never at a loss 346ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 510ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+(node:2970) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   1 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.0s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓   2 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.8s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓   3 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.8s)
+(node:3381) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   4 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.9s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓   5 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.3s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓   6 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.9s)
+(node:3762) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   7 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.9s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓   8 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.4s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.0s)
+(node:4150) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.8s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.4s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  12 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.9s)
+(node:4539) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  13 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.8s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  14 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.3s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  15 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.0s)
+(node:4929) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  16 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.5s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  17 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.2s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  18 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.8s)
+(node:5316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  19 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.6s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  20 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.3s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  21 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.9s)
+(node:5721) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  22 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.6s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  23 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.2s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  24 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.9s)
+(node:6109) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  25 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.6s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  26 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.2s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  27 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.7s)
+(node:6497) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  28 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.3s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  29 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.4s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  30 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.9s)
 
- ✓ packages/client/test/continent.test.ts (19 tests) 40720ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11289ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 9989ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 17236ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1336ms
- ✓ packages/server/test/server.test.ts (15 tests) 49221ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 6120ms
-     ✓ serves static files without ever leaving the folder 419ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4491ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3461ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20493ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4819ms
-     ✓ shows other players running, jumping and stopping 1379ms
-     ✓ bounds a client that sends commands 10x too fast 4317ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 623ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 678ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 524ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 601ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 537ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 364ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 187ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 94ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46259ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 545ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9593ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 907ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 15ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 59256ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7086ms
-     ✓ see garrisons only where a hold stands on them 1087ms
-     ✓ are crossed by the Host, and not used by it 550ms
-     ✓ are walked from end to end, and nobody goes for the traveller 29187ms
-     ✓ are ridden as well, and nobody goes for the rider 20545ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 14ms
- ✓ packages/client/test/stones.test.ts (4 tests) 933ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 86ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 616ms
-   ✓ telegraph geometry (3)
-     ✓ covers every enemy telegraph with its ground patch 458ms
- ✓ packages/client/test/animator.test.ts (8 tests) 119ms
- ✓ packages/server/test/ready.test.ts (5 tests) 6349ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 5437ms
-     ✓ makes a mage of 5, 20 and 50 355ms
-     ✓ makes a ranger of 5, 20 and 50 338ms
-
- Test Files  16 passed (16)
-      Tests  240 passed (240)
-   Start at  16:30:07
-   Duration  239.85s (tests 92%, import 4%, transform 4%)
-
+  30 passed (4.0m)
