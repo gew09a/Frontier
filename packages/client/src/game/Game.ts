@@ -7,7 +7,7 @@ import { ensureLand } from '../net/land.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
 import { createOrbitCamera } from '../render/camera.ts';
 import { createCharacter } from '../render/characters/index.ts';
-import { allowWeather } from '../render/env/showers.ts';
+import { allowWeather, spareWeather } from '../render/env/showers.ts';
 import { createRenderer } from '../render/Renderer.ts';
 import { outlineMaterial, toonCharacterMaterial } from '../render/materials/index.ts';
 import { clearLens, closeSeeThrough, updateSeeThrough } from '../render/seeThrough.ts';
@@ -26,6 +26,8 @@ import { breathe } from '../steps.ts';
 
 const FIRST_PERSON_M = 1.2;
 const GIANT_M = 26;
+/** Below this level nobody is rained on in Briarvale: the first hour is for the light over the fields. */
+const FAIR_UNTIL_LEVEL = 5;
 /** What is seen of a town from where one is set down, and how long the picture may stand still for laying it out. */
 const ARRIVAL_M = 160, LAY_MS = 40;
 /** All at once it takes a third of a second: too long for a picture that has not said yet that one is on the road. */
@@ -54,7 +56,7 @@ export function createGame(o: GameOptions) {
   const { settings } = o;
   const renderer = createRenderer(o.canvas, { quality: o.params.quality, settings });
   const { scene, camera } = renderer;
-  allowWeather(() => settings.weather);
+  allowWeather(() => settings.weather); spareWeather(() => (state.me?.level ?? 1) < FAIR_UNTIL_LEVEL);
   const orbit = createOrbitCamera(camera, settings);
   // A war standard or a raider behind my back must not fill the screen.
   clearLens(toonCharacterMaterial());

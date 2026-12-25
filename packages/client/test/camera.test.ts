@@ -76,6 +76,20 @@ describe('orbit camera', () => {
     expect(settle(-14, 8)).toEqual([]);
   });
 
+  it('opens the tree whose trunk is right in the way, and none that only stands beside it', () => {
+    const tree = (x: number, z: number): Collider => ({ k: 'circle', x, z, r: 0.5, h: 14, tag: 'oak' }), { orbit } = rig();
+    orbit.setWorld(createCollisionWorld(SANDBOX.bounds, [tree(0.3, 4), tree(1.6, 5), tree(-2.4, 3), tree(0, -4)], () => 0)); orbit.yaw = Math.PI;
+    for (let k = 0; k < 90; k++) orbit.update(1 / 60, 0, 0, 0);
+    expect(orbit.blockers.filter((b) => b.w > 0.9).map((b) => [b.x, b.z])).toEqual([[0.3, 4]]);
+  });
+
+  it('puts away a cart right before the lens although it hides nobody, but no well, no barrel of the same yard further on, and nothing indoors', () => {
+    const at = (tag: string, x: number, z: number, h = 1.5): Collider => ({ k: 'circle', x, z, r: 0.8, h, tag }), { orbit } = rig();
+    orbit.setWorld(createCollisionWorld(SANDBOX.bounds, [at('cart', 1.7, 5.4), at('well', -1.6, 5.4), at('crates', 1.6, 1.2), at('bench', 0.4, 6.4, 0.6)], () => 0)); orbit.yaw = Math.PI;
+    const gone = (): (readonly number[])[] => { for (let k = 0; k < 120; k++) orbit.update(1 / 60, 0, 0, 0); return orbit.blockers.filter((b) => b.w > 0.9).map((b) => [b.x, b.z]); };
+    expect(gone()).toEqual([[1.7, 5.4]]); orbit.setIndoors(() => Infinity); expect(gone()).toEqual([[1.7, 5.4]]); orbit.setIndoors(() => 6); expect(gone()).toEqual([]);
+  });
+
   it('opens a house with a room in it as one, however many walls and tables it has, and the next one as well', () => {
     const house = (z: number): Collider[] => Array.from({ length: 14 }, (_, i): Collider => ({ k: 'box', x: -3 + (i % 7), z: z + (i > 6 ? 0.8 : -0.8), hx: 0.5, hz: 0.2, yaw: 0, h: 5, tag: 'cottage_wall', whole: [0, z] }));
     const { orbit } = rig();

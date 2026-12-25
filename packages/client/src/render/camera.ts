@@ -36,6 +36,10 @@ const TALL_M = 1.9;
 /** How near the sight line a wall has to be to open up, and how far it must be again to close. */
 const BLOCK_NEAR = 0.45;
 const BLOCK_FAR = 1.1;
+/** A trunk has to stand right on it: one beside the way hides nobody. */
+const TRUNK_NEAR = 0.15;
+/** So far from the lens a cart, a rack or a fence fills half of the picture without hiding anybody. It goes too, if it is this tall and reaches into the view: so far to the side, and that much more for every metre further off. */
+const LENS_M = 4.6, LENS_TALL = 1.2, LENS_NEAR = 0.3, LENS_WIDE = 0.32;
 /** A gate is two posts to collide with, but one building to look at: this far from a post lies its middle. */
 const GATE_REACH = 4.5;
 /** One missing piece of a town wall is a keyhole. Its neighbours within this distance open with it. */
@@ -46,7 +50,12 @@ const INDOOR_LEAST = 4.4, INDOOR_MOST = 11.5;
 /** Walls and shut doors of a building one is inside of. */
 const SOLID_INSIDE = /^(wall|gate:(great_door|door|secret|rubble))$/;
 
-const WILD: ReadonlySet<string> = new Set(['tree', 'pine', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', 'deadtree', 'boulder', 'obsidian', 'pillar', 'fence']);
+const TRUNKS: ReadonlySet<string> = new Set(['tree', 'pine', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', 'deadtree']);
+/** Low and broad: the small opening around the character is enough for those. */
+const WILD: ReadonlySet<string> = new Set(['boulder', 'obsidian', 'pillar', 'fence']);
+/** Nothing but beams, however tall: treated like a cart. And what is stone and stands for good does not go, however near the lens it is. */
+const BONES = /burnt|scaffold|gallows/;
+const STAYS = /boulder|obsidian|pillar|rock|stone|cliff|steps|floor|deck|grave|tomb|cairn|well|fountain|pump|cistern|wall/;
 
 /** Is (x, z) inside a collider grown by `margin`? */
 function touches(c: Collider, x: number, z: number, margin: number): boolean {
@@ -165,15 +174,28 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     for (let i = 1; i <= steps; i++) {
       const t = i / steps, x = pivot.x + dx * t, y = pivot.y + dy * t, z = pivot.z + dz * t;
       for (const c of world!.query(x, z, BLOCK_FAR)) {
-        // Trunks are thin and rocks low: the small opening around the character is enough for those.
         if (c.h < TALL_M || (c.tag !== undefined && (WILD.has(c.tag) || (ceiling && SOLID_INSIDE.test(c.tag))))) continue;
+        const least = c.tag !== undefined && TRUNKS.has(c.tag) ? TRUNK_NEAR : BLOCK_NEAR;
         // The wider margin grows with the distance: a wall in front of my nose is not behind my back.
-        const margin = isOpen(c) ? Math.max(BLOCK_NEAR, Math.min(BLOCK_FAR, i * PROBE_STEP)) : BLOCK_NEAR;
+        const margin = isOpen(c) ? Math.max(least, Math.min(least + BLOCK_FAR - BLOCK_NEAR, i * PROBE_STEP)) : least;
         if (y > world!.height(c.x, c.z) + c.h + margin || !touches(c, x, z, margin)) continue;
         open(c);
         if (c.whole || c.tag === undefined || !WALL.test(c.tag)) continue;
         for (const n of world!.query(c.x, c.z, WALL_REACH)) {
           if (!n.whole && n.tag !== undefined && WALL.test(n.tag) && (n.x - c.x) ** 2 + (n.z - c.z) ** 2 < WALL_REACH ** 2) open(n);
+        }
+      }
+    }
+    // Small things right before the lens, whoever they hide. Under a roof the room is what it is.
+    if (steps > 0 && !(ceiling && ceiling(pivot.x, pivot.z) < Infinity)) {
+      const long = Math.hypot(dx, dy, dz), reach = Math.min(LENS_M, long * 0.6);
+      for (let e = 0.4; e <= reach; e += 0.6) {
+        const t = 1 - e / long, x = pivot.x + dx * t, y = pivot.y + dy * t, z = pivot.z + dz * t, wide = LENS_NEAR + LENS_WIDE * e;
+        for (const c of world!.query(x, z, wide + 0.4)) {
+          if (c.h < LENS_TALL || (c.h >= TALL_M && !(c.tag !== undefined && BONES.test(c.tag))) || (c.tag !== undefined && STAYS.test(c.tag))) continue;
+          const margin = isOpen(c) ? wide + 0.4 : wide;
+          if (y > world!.height(c.x, c.z) + c.h + margin * 1.6 || !touches(c, x, z, margin)) continue;
+          open(c);
         }
       }
     }

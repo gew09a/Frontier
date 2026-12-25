@@ -76,12 +76,20 @@ export function surfaceOfPaint(hex: string): Surface {
   return s;
 }
 
+/**
+ * For a browser that paints on the processor. A card skips the side of an `if` that is not wanted; such a painter works out both sides in
+ * every pixel, and pays for each picture it looks into. So there: no water on the ground, things are looked at from one side instead of
+ * three, and pictures are not sharpened towards the horizon. Said once, before the first shader is made; shaders ask for THRIFTY.
+ */
+export const thrift = { on: false };
+export function bePainted(): void { thrift.on = true; for (const u of [surfaceUniforms.uSurfTint, surfaceUniforms.uSurfBump, surfaceUniforms.uCards]) { u.value.anisotropy = 1; u.value.needsUpdate = true; } }
+
 const SIZE = 512, LAYERS = SURFACES.length;
 function arrayTexture(data: Uint8Array<ArrayBuffer>, size: number, layers: number = LAYERS): THREE.DataArrayTexture {
   const t = new THREE.DataArrayTexture(data, size, size, layers);
   t.format = data.length === size * size * layers * 2 ? THREE.RGFormat : THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
+  t.generateMipmaps = true; t.anisotropy = thrift.on ? 1 : 8; t.needsUpdate = true;
   return t;
 }
 const plain = (r: number, g: number, b: number, a: number): THREE.DataArrayTexture => arrayTexture(new Uint8Array(Array.from({ length: LAYERS }, () => [r, g, b, a]).flat()), 1);
@@ -233,11 +241,19 @@ Surf surfRound( int l, vec3 p, vec3 n, float k ) {
   vec3 w = abs( n ); w *= w; w *= w; w /= max( w.x + w.y + w.z, 1e-6 );
   // One picture repeated is seen from afar; turned and shifted a little it is not.
   vec3 q = p / ( SURF_TILE[ l ] * k ), dx = dFdx( q ), dy = dFdy( q );
+#ifdef THRIFTY
+  // From the side it faces most, and from no other.
+  bool top = w.y >= max( w.x, w.z ), side = w.x > w.z; vec3 m = top ? vec3( 1.0 ) : vec3( 1.0, -1.0, 1.0 );
+  q *= m; dx *= m; dy *= m; vec2 at = top ? q.xz : side ? q.zy : q.xy, ax = top ? dx.xz : side ? dx.zy : dx.xy, ay = top ? dy.xz : side ? dy.zy : dy.xy;
+  vec4 c = textureGrad( uSurfTint, vec3( at, float( l ) ), ax, ay ), b = textureGrad( uSurfBump, vec3( at, float( l ) ), ax, ay ); vec2 d = b.rg - 0.50196;
+  vec3 s = top ? vec3( d.x, 0.0, d.y ) : side ? vec3( 0.0, -d.y, d.x ) : vec3( d.x, -d.y, 0.0 );
+#else
   vec4 c = vec4( 0.0 ), b = vec4( 0.0 ); vec3 s = vec3( 0.0 ); float f = float( l ), sum = 0.0;
   if ( w.x > 0.03 ) { vec2 m = vec2( 1.0, -1.0 ); vec4 t = textureGrad( uSurfBump, vec3( q.zy * m, f ), dx.zy * m, dy.zy * m ); c += w.x * textureGrad( uSurfTint, vec3( q.zy * m, f ), dx.zy * m, dy.zy * m ); b += w.x * t; vec2 d = t.rg - 0.50196; s += w.x * vec3( 0.0, -d.y, d.x ); sum += w.x; }
   if ( w.z > 0.03 ) { vec2 m = vec2( 1.0, -1.0 ); vec4 t = textureGrad( uSurfBump, vec3( q.xy * m, f ), dx.xy * m, dy.xy * m ); c += w.z * textureGrad( uSurfTint, vec3( q.xy * m, f ), dx.xy * m, dy.xy * m ); b += w.z * t; vec2 d = t.rg - 0.50196; s += w.z * vec3( d.x, -d.y, 0.0 ); sum += w.z; }
   if ( w.y > 0.03 ) { vec4 t = textureGrad( uSurfBump, vec3( q.xz, f ), dx.xz, dy.xz ); c += w.y * textureGrad( uSurfTint, vec3( q.xz, f ), dx.xz, dy.xz ); b += w.y * t; vec2 d = t.rg - 0.50196; s += w.y * vec3( d.x, 0.0, d.y ); sum += w.y; }
   c /= sum; b /= sum; s /= sum;
+#endif
   return Surf( surfTint( c.rgb, l ), c.a, b.b, s * 2.0 * SURF_STEEP[ l ] );
 }
 /** Lays b over a where b stands higher; t 0..1 is how much b there is. Edges follow the stones, not a line. */

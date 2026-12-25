@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PAINTED, styleUniforms } from './look.ts';
 import { aroundUniforms, patchContact } from './contact.ts';
 import { patchSeeThrough } from '../seeThrough.ts';
-import { BLOOM_LAYER, CARD_LAYER, SURFACE_GLSL, surfaceUniforms } from './surfaces.ts';
+import { BLOOM_LAYER, CARD_LAYER, SURFACE_GLSL, surfaceUniforms, thrift } from './surfaces.ts';
 
 /**
  * The cel shader. Three patches on MeshToonMaterial so lights, shadows, fog, skinning and
@@ -449,7 +449,10 @@ diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) 
 /** Wet stone, slate and iron catch the sky. Never a hard spot: there is no clear sun to make one. */
 const SHINE = /* glsl */`
 #if NUM_DIR_LIGHTS > 0
-${PAINTED ? `// Rain: whatever looks up gets darker and takes a little of the sky, and in the puddles there is all of it, with rings where drops fall.
+${PAINTED ? `#ifdef THRIFTY
+outgoingLight *= 1.0 - 0.17 * uRained.x;
+#else
+// Rain: whatever looks up gets darker and takes a little of the sky, and in the puddles there is all of it, with rings where drops fall.
 if ( uRained.x > 0.01 ) {
   vec3 toEye = normalize( vViewPosition ), upwards = ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz; float looksUp = max( dot( normal, upwards ), 0.0 ), graze = pow( 1.0 - max( dot( normal, toEye ), 0.0 ), 3.0 ), flat_ = 1.0 - max( dot( upwards, toEye ), 0.0 );
   vec3 overhead = hemisphereLights[ 0 ].skyColor * 0.30; overhead = mix( vec3( dot( overhead, vec3( 0.30, 0.56, 0.14 ) ) ), overhead, 0.42 );
@@ -458,6 +461,7 @@ if ( uRained.x > 0.01 ) {
   outgoingLight = mix( outgoingLight * ( 1.0 - 0.40 * sPuddle ), overhead * vec3( 0.80, 0.84, 0.88 ), sPuddle * ( 0.17 + 0.64 * flat_ * flat_ * flat_ * flat_ ) );
   outgoingLight += overhead * sSplash * 0.42;
 }
+#endif
 ` : ''}if ( sGloss * uWet > 0.01 ) {
   vec3 eye = normalize( vViewPosition ), h = normalize( eye + directionalLights[ 0 ].direction );
   float up = max( dot( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ), 0.0 ), rim = pow( 1.0 - max( dot( normal, eye ), 0.0 ), 4.0 );
@@ -497,7 +501,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     s.uniforms.uPall = worldUniforms.uPall;
     s.uniforms.uHaze = worldUniforms.uHaze; s.uniforms.uHazeSun = worldUniforms.uHazeSun; s.uniforms.uHazeDir = worldUniforms.uHazeDir; s.uniforms.uShade = worldUniforms.uShade;
     Object.assign(s.uniforms, surfaceUniforms); s.uniforms.uInkless = styleUniforms.uInkless; s.uniforms.uLeaf = styleUniforms.uLeaf;
-    const defines = `${PAINTED ? `#define GROWN ${v.leafy ? '1.0' : '0.0'}\n` : ''}${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}${v.seeThrough ? '#define EARTHY\n' : ''}`;
+    const defines = `${thrift.on ? '#define THRIFTY\n' : ''}${PAINTED ? `#define GROWN ${v.leafy ? '1.0' : '0.0'}\n` : ''}${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}${v.seeThrough ? '#define EARTHY\n' : ''}`;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${defines}${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
       .replace('#include <batching_vertex>', SLOPE)
