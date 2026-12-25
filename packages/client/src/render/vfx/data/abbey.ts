@@ -12,7 +12,7 @@ const RAMP: Readonly<Record<Stuff, RampName>> = { water: 'brine', bone: 'bone', 
 const MADE_OF: Readonly<Record<string, Stuff>> = {
   e_sodden_swing: 'water', e_cold_hands: 'water', e_low_chant: 'bell', e_drag_under: 'water', e_lurker_leap: 'water', e_ink_blot: 'ink', e_margin_note: 'paper', e_vigil: 'tallow', e_wick_spit: 'tallow', e_warden_slam: 'stone', e_warden_ring: 'stone', e_answer_bell: 'bell',
   e_belly_flop: 'water', e_tail_sweep: 'silt', e_silt_spit: 'silt', e_undertow: 'water', e_ink_rain: 'ink', e_read_name: 'paper', e_quill_cut: 'ink', e_open_throat: 'bell', e_hymn: 'bell', e_sour_note: 'bell', e_choir_note: 'bell',
-  e_stave_in: 'stone', e_last_orders: 'wine', e_good_year: 'wine', e_crozier: 'bell', e_absolution: 'bell', e_last_rites: 'bell', e_high_water: 'water',
+  e_stave_in: 'stone', e_last_orders: 'wine', e_corked: 'wine', e_good_year: 'wine', e_crozier: 'bell', e_absolution: 'bell', e_last_rites: 'bell', e_high_water: 'water',
 };
 /** Things that glow, and things that are only wet or heavy. */
 const SHINES: ReadonlySet<Stuff> = new Set(['paper', 'bell', 'tallow']);
