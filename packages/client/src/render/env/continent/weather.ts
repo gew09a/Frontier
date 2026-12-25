@@ -49,7 +49,7 @@ void main() {
   float w = max( wide, near * 0.0011 );
   mv.xy += ( streak > 0.0 ? dir : vec2( 0.0, 1.0 ) ) * position.y * max( streak * 0.5, w ) + ( streak > 0.0 ? side : vec2( 1.0, 0.0 ) ) * position.x * w;
   gl_Position = projectionMatrix * mv;
-  float fade = smoothstep( 0.6, 2.4, near ) * ( 1.0 - smoothstep( box * 0.36, box * 0.5, distance( p, uAir ) ) ) * ( wide / w );
+  float fade = smoothstep( ${PAINTED ? '1.0 + rain * 0.4, 2.6 + rain * 1.8' : '0.6, 2.4'}, near ) * ( 1.0 - smoothstep( box * 0.36, box * 0.5, distance( p, uAir ) ) ) * ( wide / w );
   vCol = vec4( rain * vec3( 0.62, 0.68, 0.76 ) + snow * vec3( 0.92, 0.95, 1.0 ) + ash * vec3( 0.30, 0.28, 0.28 ) + sand * vec3( 0.86, 0.70, 0.46 ), on * fade * ( rain * ${PAINTED ? '0.62' : '0.42'} + snow * 0.85 + ash * 0.75 + sand * 0.30 ) );
   vP = position.xy; vLong = step( 0.001, streak );
 }`;

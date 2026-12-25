@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
-import { REGION_IDS, WEATHERS, type WeatherKind } from '@frontier/shared';
+import { REGION_IDS, WEATHERS, type Structure, type WeatherKind } from '@frontier/shared';
 import { readSlash } from '../src/game/slash.ts';
 import { surfaceUniforms } from '../src/render/materials/index.ts';
 import { clouded, createMoodMix } from '../src/render/env/continent/moods.ts';
-import { allowWeather, noWeather, over, weatherOver, wishWeather } from '../src/render/env/showers.ts';
+import { allowWeather, noWeather, over, roofUniforms, underGate, weatherOver, wishWeather } from '../src/render/env/showers.ts';
 
 afterEach(() => { wishWeather('auto'); allowWeather(() => true); noWeather(); });
 
@@ -20,6 +20,8 @@ describe('weather over the player', () => {
   it('comes over a few seconds when somebody asks for it, and goes again', () => {
     weatherOver(0.016, 'briarvale', false); wishWeather('clear'); for (let t = 0; t < 60; t += 0.1) weatherOver(0.1, 'briarvale', false); expect(over.sky + over.fall + over.wet).toBe(0);
     wishWeather('rain'); weatherOver(0.1, 'briarvale', false); expect(over.sky).toBeLessThan(0.05); expect(over.fall).toBe(0);
+    // Nothing is wet before the first drop.
+    for (let t = 0; t < 40 && over.fall < 0.1; t += 0.1) { weatherOver(0.1, 'briarvale', false); if (over.fall < 0.1) expect(over.wet).toBe(0); }
     for (let t = 0; t < 30; t += 0.1) weatherOver(0.1, 'briarvale', false); expect([over.sky, over.fall, over.wet]).toEqual([1, 1, 1]); expect(over.kind).toBe('shower');
     wishWeather('clear'); for (let t = 0; t < 16; t += 0.1) weatherOver(0.1, 'briarvale', false); expect(over.fall).toBe(0); expect(over.wet).toBeGreaterThan(0.3);
   });
@@ -27,6 +29,17 @@ describe('weather over the player', () => {
     noWeather(); wishWeather('rain'); for (let t = 0; t < 40; t += 0.1) weatherOver(0.1, 'sunscar', false); expect(over.kind).toBe('dust'); expect(over.fall).toBe(1); expect(over.wet).toBe(0);
     allowWeather(() => false); for (let t = 0; t < 60; t += 0.1) weatherOver(0.1, 'sunscar', false); expect(over.sky + over.fall).toBe(0);
   });
-  it('stays outside when one goes in', () => { noWeather(); wishWeather('rain'); weatherOver(0.1, 'briarvale', false); for (let t = 0; t < 40; t += 0.1) weatherOver(0.1, 'briarvale', false); const out = surfaceUniforms.uRained.value.x; weatherOver(0.1, 'briarvale', true); expect(out).toBe(1); expect(surfaceUniforms.uRained.value.x).toBeLessThan(0.2); });
+  it('stays outside when one goes in', () => { noWeather(); wishWeather('rain'); weatherOver(0.1, 'briarvale', false); for (let t = 0; t < 40; t += 0.1) weatherOver(0.1, 'briarvale', false); const out = surfaceUniforms.uRained.value.x; for (let t = 0; t < 2; t += 0.1) weatherOver(0.1, 'briarvale', true); expect(out).toBe(1); expect(surfaceUniforms.uRained.value.x).toBeLessThan(0.2); });
   it('can be called for in the chat', () => { expect(readSlash('/weather rain')).toEqual({ t: 'weather', to: 'rain' }); expect(readSlash('/weather clear')).toEqual({ t: 'weather', to: 'clear' }); expect(readSlash('/weather')).toEqual({ t: 'weather', to: 'auto' }); expect(readSlash('/weather frogs')).toMatchObject({ t: 'say', error: true }); });
+});
+
+describe('a roof overhead', () => {
+  it('is one in the passage of a gatehouse, whichever way it stands, and none under a gate that is only a frame or beside it', () => {
+    const house = { kind: 'stone_gate', x: 100, z: 50, yaw: Math.PI / 2, s: 1, seed: 1 } as unknown as Structure, frame = { ...house, kind: 'palisade_gate' } as unknown as Structure;
+    expect(underGate([house], 100, 52.4, 3)).toBe(true); expect(roofUniforms.uRoof.value.x).toBe(100); expect(underGate([house], 102.4, 50, 3)).toBe(false); expect(underGate([house], 100, 54, 3)).toBe(false); expect(underGate([frame], 100, 50, 3)).toBe(false);
+  });
+  it('dries the ground over a second and not from one picture to the next', () => {
+    noWeather(); wishWeather('rain'); weatherOver(0.1, 'briarvale', false); for (let t = 0; t < 40; t += 0.1) weatherOver(0.1, 'briarvale', false);
+    let was = surfaceUniforms.uRained.value.x; for (let i = 0; i < 90; i++) { weatherOver(1 / 60, 'briarvale', true); const now = surfaceUniforms.uRained.value.x; expect(was - now).toBeLessThan(0.03); was = now; } expect(was).toBeCloseTo(0.12, 2);
+  });
 });

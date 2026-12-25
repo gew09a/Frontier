@@ -11,6 +11,7 @@ import { createArrival } from './game/arrival.ts';
 import { createConnectionNotice } from './game/connectionNotice.ts';
 import { adviseGraphics, createCover, hasWebGL2, RELOAD, watchGraphics } from './game/cover.ts';
 import { createEntryScreen, rememberCharacter, type EntryScreen } from './game/entry.ts';
+import { loadSurfaces } from './render/materials/index.ts';
 import { createEntryScene, type Cast, type EntryScene } from './game/entryScene.ts';
 import { createGame, type Game } from './game/Game.ts';
 import { comingBack } from './game/looks.ts';
@@ -82,16 +83,17 @@ const enter = (req: JoinRequest, zone: ZoneId): void => {
 };
 /**
  * Who stands behind the form. The scenery takes about a second to build the first time, so the form
- * is painted before that: something to read and click first, the view a moment later.
+ * is painted before that: something to read and click first, the view a moment later. And not before the pictures of the leaves are
+ * there, or for a second or two its trees would be hung with green boards; whoever has a slow line gets them like that after five.
  */
 let calling: Cast | null = null;
 const cast = (who: Cast): void => {
   if (backdrop) { backdrop.show(who); return; }
-  if (calling === null) setTimeout(() => {
+  if (calling === null) void Promise.race([loadSurfaces(), new Promise((r) => setTimeout(r, 5000))]).then(() => new Promise((r) => setTimeout(r, 60))).then(() => {
     const c = calling;
     calling = null;
     if (c !== null && !entered) (backdrop ??= createEntryScene(game)).show(c);
-  }, 60);
+  });
   calling = who;
 };
 

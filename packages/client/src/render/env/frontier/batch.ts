@@ -131,6 +131,7 @@ export function* worldBatchSteps(capacity: number, kinds: readonly KitId[], spar
   const ids = new Map<string, { near: number; far: number; plume: Plume | null }>();
   for (const [key, m] of kit) { ids.set(key, { near: mesh.addGeometry(m.near), far: mesh.addGeometry(m.far), plume: m.plume }); if (ids.size % 12 === 0) yield ids.size / kit.size; }
 
+  for (const m of ids.values()) mesh.rougher.set(m.near, m.far);
   const name = (key: string, harm: Harm) => (harm ? `${key}:${harm}` : key);
   const install = (key: string, harm: Harm, whole: boolean): void => {
     if (ids.has(name(key, harm))) return;
