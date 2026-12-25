@@ -1,59 +1,432 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 4 tests using 1 worker
+mage level 14 seed 1: finished after 11.3 min, 2 deaths (1 s to work out)
+  pack:parlour_1        6 s  low 100 %
+  pack:parlour_2       11 s  low  91 %
+  pack:walk_south      11 s  low  82 %
+  pack:walk_round       9 s  low  78 %
+  pack:walk_east       20 s  low  78 %
+  boss:gudgeon         58 s  low  37 %
+  pack:stair_top       26 s  low  59 %
+  pack:copyists        15 s  low  55 %
+  pack:rubricators     23 s  low  55 %
+  boss:scrivener       73 s  low  41 %
+  pack:rim_east        23 s  low  75 %
+  pack:rim_south       11 s  low  77 %
+  pack:aisle_west      94 s  low  11 %
+  pack:aisle_east      29 s  low  45 %
+  boss:precentor        0 s  low  84 %
+  use:great_bar         6 s  low  84 %
+  pack:ossuary_1       22 s  low  74 %
+  pack:ossuary_2       15 s  low  67 %
+  pack:wheel_guard     27 s  low  62 %
+  use:wheel_crypt      18 s  low  62 %
+  pack:rest_walk       41 s  low   9 %
+  pack:rest_west       26 s  low   6 %  1 deaths  2 tries
+  pack:rest_guard       0 s  low  59 %
+  use:wheel_bell       38 s  low   4 %  1 deaths  2 tries
+  boss:abbot           78 s  low  32 %
 
-(node:3263) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  1 tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette (2.3m)
-(node:4400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    outlines (width x height of the difference): level 1/level 2 28% x 9.9%, level 1/level 3 39% x 13.1%, level 1/none 14% x 8.3%, level 2/level 3 36% x 11.5%, level 2/none 33% x 11.7%, level 3/none 44% x 14.0%
-  ✓  2 tests/e2e/m4-places.spec.ts:49:1 › every stronghold level has its own silhouette (1.7m)
-  ✓  3 tests/e2e/m4-places.spec.ts:70:1 › the scenes put you where they say (1.1m)
-  ✓  4 tests/e2e/m4-places.spec.ts:100:1 › walls open up instead of pushing the camera into my back (37.7s)
+mage level 14 seed 2: finished after 10.9 min, 0 deaths (1 s to work out)
+  pack:parlour_1        6 s  low 100 %
+  pack:parlour_2        9 s  low  90 %
+  pack:walk_south      12 s  low  89 %
+  pack:walk_round       6 s  low  85 %
+  pack:walk_east       19 s  low  79 %
+  boss:gudgeon         56 s  low  26 %
+  pack:stair_top       32 s  low  26 %
+  pack:copyists        13 s  low  67 %
+  pack:rubricators     21 s  low  67 %
+  boss:scrivener       71 s  low  41 %
+  pack:rim_east        29 s  low  45 %
+  pack:rim_south       10 s  low  75 %
+  pack:aisle_west      20 s  low  68 %
+  pack:aisle_east      22 s  low  68 %
+  boss:precentor       74 s  low  36 %
+  use:great_bar        20 s  low  32 %
+  pack:ossuary_1       15 s  low  81 %
+  pack:ossuary_2       15 s  low  53 %
+  pack:wheel_guard     33 s  low  53 %
+  use:wheel_crypt      14 s  low  86 %
+  pack:rest_walk       70 s  low  41 %
+  pack:rest_west        0 s  low  62 %
+  pack:rest_guard       0 s  low  62 %
+  use:wheel_bell       20 s  low  62 %
+  boss:abbot           68 s  low  37 %
 
+mage level 14 seed 3: finished after 10.9 min, 1 deaths (1 s to work out)
+  pack:parlour_1        8 s  low  97 %
+  pack:parlour_2        8 s  low  88 %
+  pack:walk_south      11 s  low  73 %
+  pack:walk_round       9 s  low  71 %
+  pack:walk_east       21 s  low  71 %
+  boss:gudgeon         56 s  low  38 %
+  pack:stair_top       25 s  low  67 %
+  pack:copyists        13 s  low  75 %
+  pack:rubricators     82 s  low  32 %
+  boss:scrivener        0 s  low  32 %
+  pack:rim_east        30 s  low  32 %
+  pack:rim_south       11 s  low  74 %
+  pack:aisle_west     120 s  low  32 %
+  pack:aisle_east       0 s  low  32 %
+  boss:precentor        0 s  low  32 %
+  use:great_bar        21 s  low  32 %
+  pack:ossuary_1       20 s  low  85 %
+  pack:ossuary_2       15 s  low  57 %
+  pack:wheel_guard     29 s  low  57 %
+  use:wheel_crypt       7 s  low  73 %
+  pack:rest_walk       20 s  low  48 %
+  pack:rest_west       38 s  low   1 %  1 deaths  2 tries
+  pack:rest_guard      24 s  low  60 %
+  use:wheel_bell       20 s  low  60 %
+  boss:abbot           67 s  low  35 %
 
-  1) tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ────────────────
+mage level 14 seed 4: finished after 11.6 min, 2 deaths (1 s to work out)
+  pack:parlour_1        8 s  low 100 %
+  pack:parlour_2        9 s  low  91 %
+  pack:walk_south      11 s  low  81 %
+  pack:walk_round       6 s  low  81 %
+  pack:walk_east       23 s  low  78 %
+  boss:gudgeon         54 s  low  31 %
+  pack:stair_top       25 s  low  65 %
+  pack:copyists        14 s  low  62 %
+  pack:rubricators     20 s  low  62 %
+  boss:scrivener       68 s  low   1 %
+  pack:rim_east        36 s  low   1 %
+  pack:rim_south       10 s  low  71 %
+  pack:aisle_west      26 s  low  63 %
+  pack:aisle_east      21 s  low  63 %
+  boss:precentor       66 s  low  39 %
+  use:great_bar        14 s  low  67 %
+  pack:ossuary_1       21 s  low  82 %
+  pack:ossuary_2       16 s  low  74 %
+  pack:wheel_guard     25 s  low  74 %
+  use:wheel_crypt       8 s  low  89 %
+  pack:rest_walk       23 s  low  40 %
+  pack:rest_west       46 s  low   9 %  1 deaths  2 tries
+  pack:rest_guard      55 s  low   3 %  1 deaths  2 tries
+  use:wheel_bell       18 s  low  68 %
+  boss:abbot           70 s  low  17 %
 
-    Error: tier 1
+mage level 14 seed 5: finished after 11.0 min, 1 deaths (1 s to work out)
+  pack:parlour_1        6 s  low  97 %
+  pack:parlour_2        9 s  low  89 %
+  pack:walk_south      13 s  low  77 %
+  pack:walk_round       7 s  low  74 %
+  pack:walk_east       18 s  low  74 %
+  boss:gudgeon         56 s  low  50 %
+  pack:stair_top       30 s  low  50 %
+  pack:copyists        13 s  low  55 %
+  pack:rubricators     23 s  low  55 %
+  boss:scrivener       60 s  low  39 %
+  pack:rim_east        27 s  low  55 %
+  pack:rim_south       15 s  low  73 %
+  pack:aisle_west      26 s  low  73 %
+  pack:aisle_east      12 s  low  63 %
+  boss:precentor       73 s  low  42 %
+  use:great_bar        19 s  low  42 %
+  pack:ossuary_1       21 s  low  82 %
+  pack:ossuary_2       13 s  low  76 %
+  pack:wheel_guard     28 s  low  66 %
+  use:wheel_crypt      16 s  low  67 %
+  pack:rest_walk       23 s  low  87 %
+  pack:rest_west       17 s  low  37 %
+  pack:rest_guard      48 s  low   9 %  1 deaths  2 tries
+  use:wheel_bell       21 s  low  51 %
+  boss:abbot           66 s  low  20 %
 
-    expect(received).toBeGreaterThan(expected)
+mage level 14 seed 6: finished after 10.9 min, 0 deaths (1 s to work out)
+  pack:parlour_1        8 s  low  96 %
+  pack:parlour_2        8 s  low  87 %
+  pack:walk_south      13 s  low  77 %
+  pack:walk_round       7 s  low  77 %
+  pack:walk_east       22 s  low  77 %
+  boss:gudgeon         50 s  low  41 %
+  pack:stair_top       27 s  low  67 %
+  pack:copyists        14 s  low  78 %
+  pack:rubricators     19 s  low  76 %
+  boss:scrivener       71 s  low   5 %
+  pack:rim_east        32 s  low  27 %
+  pack:rim_south        9 s  low  76 %
+  pack:aisle_west     115 s  low  39 %
+  pack:aisle_east       0 s  low  47 %
+  boss:precentor        0 s  low  47 %
+  use:great_bar        18 s  low  47 %
+  pack:ossuary_1       22 s  low  83 %
+  pack:ossuary_2       14 s  low  69 %
+  pack:wheel_guard     28 s  low  69 %
+  use:wheel_crypt      15 s  low  75 %
+  pack:rest_walk       29 s  low  63 %
+  pack:rest_west       20 s  low  63 %
+  pack:rest_guard      22 s  low  52 %
+  use:wheel_bell       21 s  low  52 %
+  boss:abbot           74 s  low  35 %
 
-    Expected: > 0.1
-    Received:   0
+mage level 14 seed 7: finished after 12.3 min, 2 deaths (1 s to work out)
+  pack:parlour_1        6 s  low 100 %
+  pack:parlour_2        9 s  low  85 %
+  pack:walk_south       9 s  low  78 %
+  pack:walk_round       8 s  low  75 %
+  pack:walk_east       11 s  low  66 %
+  boss:gudgeon         50 s  low  66 %
+  pack:stair_top       24 s  low  69 %
+  pack:copyists        13 s  low  73 %
+  pack:rubricators     11 s  low  55 %
+  boss:scrivener       73 s  low  36 %
+  pack:rim_east        24 s  low  60 %
+  pack:rim_south       11 s  low  75 %
+  pack:aisle_west     135 s  low  11 %  1 deaths  2 tries
+  pack:aisle_east      11 s  low  79 %
+  boss:precentor       66 s  low  38 %
+  use:great_bar        20 s  low  45 %
+  pack:ossuary_1       18 s  low  91 %
+  pack:ossuary_2       16 s  low  56 %
+  pack:wheel_guard     30 s  low  56 %
+  use:wheel_crypt       7 s  low  72 %
+  pack:rest_walk       26 s  low  64 %
+  pack:rest_west       20 s  low  64 %
+  pack:rest_guard      56 s  low   1 %  1 deaths  2 tries
+  use:wheel_bell       18 s  low  68 %
+  boss:abbot           67 s  low   6 %
 
-      12 | function expectOwnOutlines(shapes: ReadonlyMap<string, number[]>): void {
-      13 |   // A picture that is all sky or all land would make every comparison meaningless.
-    > 14 |   for (const [name, s] of shapes) { expect(Math.min(...s), name).toBeGreaterThan(0.1); /* three tents on a flat hill are nearly flat */ expect(Math.max(...s) - Math.min(...s), name).toBeGreaterThan(name === 'tier 0' ? -1 : 0.1); }
-         |                                                                                                                                                                                       ^
-      15 |   const lines: string[] = [], alike: string[] = [];
-      16 |   const names = [...shapes.keys()];
-      17 |   for (const [i, a] of names.entries()) for (const b of names.slice(i + 1)) {
-        at expectOwnOutlines (/home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:14:183)
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:45:3
+mage level 14 seed 8: finished after 11.3 min, 1 deaths (1 s to work out)
+  pack:parlour_1        9 s  low  93 %
+  pack:parlour_2        8 s  low  84 %
+  pack:walk_south      12 s  low  68 %
+  pack:walk_round      17 s  low  68 %
+  pack:walk_east       13 s  low  77 %
+  boss:gudgeon         53 s  low  67 %
+  pack:stair_top       25 s  low  67 %
+  pack:copyists        14 s  low  60 %
+  pack:rubricators     23 s  low  59 %
+  boss:scrivener       70 s  low  34 %
+  pack:rim_east        26 s  low  57 %
+  pack:rim_south       12 s  low  74 %
+  pack:aisle_west      20 s  low  74 %
+  pack:aisle_east      15 s  low  69 %
+  boss:precentor       94 s  low  42 %
+  use:great_bar        14 s  low  65 %
+  pack:ossuary_1       18 s  low  87 %
+  pack:ossuary_2       18 s  low  59 %
+  pack:wheel_guard     29 s  low  50 %
+  use:wheel_crypt       7 s  low  90 %
+  pack:rest_walk       40 s  low   6 %  1 deaths  2 tries
+  pack:rest_west       21 s  low  39 %
+  pack:rest_guard      20 s  low  38 %
+  use:wheel_bell       23 s  low  38 %
+  boss:abbot           74 s  low  36 %
 
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
+mage level 13 seed 1: finished after 14.1 min, 1 deaths (2 s to work out)
+  pack:parlour_1        6 s  low 100 %
+  pack:parlour_2       11 s  low  90 %
+  pack:walk_south      13 s  low  78 %
+  pack:walk_round       9 s  low  74 %
+  pack:walk_east       24 s  low  74 %
+  boss:gudgeon         70 s  low  29 %
+  pack:stair_top       32 s  low  29 %
+  pack:copyists        16 s  low  45 %
+  pack:rubricators     30 s  low  41 %
+  boss:scrivener      150 s  low   5 %  1 deaths  2 tries
+  pack:rim_east        31 s  low  51 %
+  pack:rim_south       15 s  low  58 %
+  pack:aisle_west      28 s  low  58 %
+  pack:aisle_east      16 s  low  50 %
+  boss:precentor       94 s  low  17 %
+  use:great_bar        23 s  low  17 %
+  pack:ossuary_1       26 s  low  45 %
+  pack:ossuary_2       25 s  low  45 %
+  pack:wheel_guard     27 s  low  60 %
+  use:wheel_crypt      19 s  low  60 %
+  pack:rest_walk       60 s  low   5 %
+  pack:rest_west       36 s  low   5 %
+  pack:rest_guard       0 s  low  71 %
+  use:wheel_bell        9 s  low  71 %
+  boss:abbot           77 s  low  42 %
 
-    Error Context: test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/error-context.md
+mage level 13 seed 2: finished after 13.1 min, 1 deaths (1 s to work out)
+  pack:parlour_1        7 s  low  97 %
+  pack:parlour_2        9 s  low  88 %
+  pack:walk_south      13 s  low  78 %
+  pack:walk_round       8 s  low  73 %
+  pack:walk_east       24 s  low  73 %
+  boss:gudgeon        126 s  low   1 %  1 deaths  2 tries
+  pack:stair_top       28 s  low  58 %
+  pack:copyists        13 s  low  47 %
+  pack:rubricators     95 s  low  28 %
+  boss:scrivener        0 s  low  28 %
+  pack:rim_east        31 s  low  28 %
+  pack:rim_south       15 s  low  68 %
+  pack:aisle_west      26 s  low  68 %
+  pack:aisle_east      12 s  low  69 %
+  boss:precentor       92 s  low  38 %
+  use:great_bar        16 s  low  62 %
+  pack:ossuary_1       18 s  low  61 %
+  pack:ossuary_2       27 s  low  61 %
+  pack:wheel_guard     19 s  low  70 %
+  use:wheel_crypt      16 s  low  70 %
+  pack:rest_walk       20 s  low  67 %
+  pack:rest_west       23 s  low  67 %
+  pack:rest_guard      41 s  low  42 %
+  use:wheel_bell       21 s  low  56 %
+  boss:abbot           85 s  low  20 %
 
-  1 failed
-    tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ─────────────────
-  3 passed (6.2m)
+mage level 13 seed 3: finished after 22.4 min, 12 deaths (2 s to work out)
+  pack:parlour_1        8 s  low  97 %
+  pack:parlour_2       11 s  low  84 %
+  pack:walk_south      10 s  low  67 %
+  pack:walk_round      18 s  low  67 %
+  pack:walk_east       14 s  low  63 %
+  boss:gudgeon         69 s  low  38 %
+  pack:stair_top       26 s  low  73 %
+  pack:copyists        18 s  low  40 %
+  pack:rubricators     21 s  low  58 %
+  boss:scrivener       76 s  low   7 %
+  pack:rim_east        41 s  low   4 %
+  pack:rim_south       13 s  low  61 %
+  pack:aisle_west     110 s  low  25 %
+  pack:aisle_east      23 s  low  53 %
+  boss:precentor        0 s  low  77 %
+  use:great_bar         7 s  low  75 %
+  pack:ossuary_1       23 s  low  77 %
+  pack:ossuary_2       15 s  low  62 %
+  pack:wheel_guard     29 s  low  62 %
+  use:wheel_crypt      16 s  low  70 %
+  pack:rest_walk       22 s  low  53 %
+  pack:rest_west       38 s  low   6 %  1 deaths  2 tries
+  pack:rest_guard      48 s  low  11 %  1 deaths  2 tries
+  use:wheel_bell       16 s  low  78 %
+  boss:abbot          673 s  low   1 %  10 deaths  11 tries
+
+mage level 13 seed 4: finished after 12.0 min, 0 deaths (1 s to work out)
+  pack:parlour_1        9 s  low  92 %
+  pack:parlour_2        7 s  low  92 %
+  pack:walk_south      11 s  low  78 %
+  pack:walk_round       8 s  low  74 %
+  pack:walk_east       20 s  low  74 %
+  boss:gudgeon         58 s  low  11 %
+  pack:stair_top       35 s  low  11 %
+  pack:copyists        14 s  low  49 %
+  pack:rubricators     21 s  low  49 %
+  boss:scrivener       76 s  low  26 %
+  pack:rim_east        32 s  low  26 %
+  pack:rim_south       14 s  low  69 %
+  pack:aisle_west      27 s  low  69 %
+  pack:aisle_east      14 s  low  65 %
+  boss:precentor       96 s  low  35 %
+  use:great_bar        20 s  low  42 %
+  pack:ossuary_1       26 s  low  72 %
+  pack:ossuary_2       12 s  low  61 %
+  pack:wheel_guard     31 s  low  61 %
+  use:wheel_crypt      15 s  low  81 %
+  pack:rest_walk       27 s  low  80 %
+  pack:rest_west       14 s  low  49 %
+  pack:rest_guard      40 s  low  49 %
+  use:wheel_bell       18 s  low  69 %
+  boss:abbot           77 s  low  13 %
+
+mage level 13 seed 5: finished after 14.4 min, 4 deaths (1 s to work out)
+  pack:parlour_1        6 s  low  97 %
+  pack:parlour_2       10 s  low  87 %
+  pack:walk_south      12 s  low  77 %
+  pack:walk_round       8 s  low  73 %
+  pack:walk_east       21 s  low  73 %
+  boss:gudgeon         63 s  low  33 %
+  pack:stair_top       27 s  low  67 %
+  pack:copyists        13 s  low  48 %
+  pack:rubricators     23 s  low  48 %
+  boss:scrivener      131 s  low   6 %  1 deaths  2 tries
+  pack:rim_east        28 s  low  52 %
+  pack:rim_south       14 s  low  65 %
+  pack:aisle_west      26 s  low  63 %
+  pack:aisle_east      25 s  low  70 %
+  boss:precentor       81 s  low  34 %
+  use:great_bar        15 s  low  66 %
+  pack:ossuary_1       26 s  low  67 %
+  pack:ossuary_2       21 s  low  67 %
+  pack:wheel_guard     24 s  low  65 %
+  use:wheel_crypt      18 s  low  62 %
+  pack:rest_walk       23 s  low  39 %
+  pack:rest_west       46 s  low   6 %  1 deaths  2 tries
+  pack:rest_guard      53 s  low  11 %  1 deaths  2 tries
+  use:wheel_bell       20 s  low  59 %
+  boss:abbot          128 s  low  11 %  1 deaths  2 tries
+
+mage level 13 seed 6: finished after 13.1 min, 2 deaths (1 s to work out)
+  pack:parlour_1        8 s  low  95 %
+  pack:parlour_2       11 s  low  86 %
+  pack:walk_south      12 s  low  77 %
+  pack:walk_round      17 s  low  77 %
+  pack:walk_east       12 s  low  79 %
+  boss:gudgeon         71 s  low  41 %
+  pack:stair_top       28 s  low  48 %
+  pack:copyists        14 s  low  57 %
+  pack:rubricators     26 s  low  56 %
+  boss:scrivener      141 s  low   6 %  1 deaths  2 tries
+  pack:rim_east        25 s  low  73 %
+  pack:rim_south       13 s  low  67 %
+  pack:aisle_west      26 s  low  67 %
+  pack:aisle_east      14 s  low  56 %
+  boss:precentor       91 s  low  32 %
+  use:great_bar        20 s  low  32 %
+  pack:ossuary_1       25 s  low  78 %
+  pack:ossuary_2       14 s  low  47 %
+  pack:wheel_guard     32 s  low  47 %
+  use:wheel_crypt      14 s  low  86 %
+  pack:rest_walk       22 s  low  36 %
+  pack:rest_west       17 s  low  11 %  1 deaths  2 tries
+  pack:rest_guard      35 s  low  51 %
+  use:wheel_bell       21 s  low  51 %
+  boss:abbot           80 s  low  27 %
+
+mage level 13 seed 7: finished after 10.5 min, 0 deaths (1 s to work out)
+  pack:parlour_1        6 s  low 100 %
+  pack:parlour_2       10 s  low  87 %
+  pack:walk_south      10 s  low  69 %
+  pack:walk_round      14 s  low  69 %
+  pack:walk_east       13 s  low  86 %
+  boss:gudgeon         45 s  low  42 %
+  pack:stair_top       27 s  low  60 %
+  pack:copyists        16 s  low  42 %
+  pack:rubricators     21 s  low  64 %
+  boss:scrivener       71 s  low  38 %
+  pack:rim_east        23 s  low  75 %
+  pack:rim_south       15 s  low  63 %
+  pack:aisle_west      22 s  low  63 %
+  pack:aisle_east      16 s  low  40 %
+  boss:precentor       68 s  low  42 %
+  use:great_bar        12 s  low  80 %
+  pack:ossuary_1       23 s  low  72 %
+  pack:ossuary_2       10 s  low  60 %
+  pack:wheel_guard     30 s  low  60 %
+  use:wheel_crypt      14 s  low  82 %
+  pack:rest_walk       19 s  low  78 %
+  pack:rest_west       12 s  low  44 %
+  pack:rest_guard      36 s  low  41 %
+  use:wheel_bell       17 s  low  72 %
+  boss:abbot           77 s  low   5 %
+
+mage level 13 seed 8: finished after 14.3 min, 3 deaths (1 s to work out)
+  pack:parlour_1        9 s  low  92 %
+  pack:parlour_2        8 s  low  83 %
+  pack:walk_south      13 s  low  74 %
+  pack:walk_round      16 s  low  74 %
+  pack:walk_east       14 s  low  73 %
+  boss:gudgeon         63 s  low  34 %
+  pack:stair_top       32 s  low  62 %
+  pack:copyists        14 s  low  61 %
+  pack:rubricators     22 s  low  61 %
+  boss:scrivener       74 s  low  34 %
+  pack:rim_east        31 s  low  34 %
+  pack:rim_south       14 s  low  66 %
+  pack:aisle_west      26 s  low  63 %
+  pack:aisle_east      20 s  low  63 %
+  boss:precentor       82 s  low  37 %
+  use:great_bar        16 s  low  57 %
+  pack:ossuary_1       21 s  low  53 %
+  pack:ossuary_2       30 s  low  53 %
+  pack:wheel_guard     33 s  low  58 %
+  use:wheel_crypt      17 s  low  66 %
+  pack:rest_walk       22 s  low  72 %
+  pack:rest_west       12 s  low  48 %
+  pack:rest_guard      48 s  low   3 %  1 deaths  2 tries
+  use:wheel_bell       22 s  low  46 %
+  boss:abbot          201 s  low   1 %  2 deaths  3 tries
