@@ -1,5 +1,5 @@
 import {
-  BRIARVALE, GOODS, INVENTORY_SIZE, LESSONS, PEOPLE, SANDBOX, STARTING_ABILITIES, TICK_MS, TALES, VALE_TALES, THINGS, TOWN, VALE_RESPAWNS, VENDORS, areaAt, itemPrice, itemWorth, resolveCollisions, rollItem, VALE_STRAW, valeSpawns, vendorGear,
+  AREAS, BRIARVALE, GOODS, INVENTORY_SIZE, LESSONS, PEOPLE, SANDBOX, STARTING_ABILITIES, TICK_MS, TALES, VALE_TALES, THINGS, TOWN, VALE_RESPAWNS, VENDORS, areaAt, itemPrice, itemWorth, resolveCollisions, rollItem, VALE_STRAW, valeSpawns, vendorGear,
   type EnemyId, type PersonId, type ServerMsg, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
@@ -14,6 +14,7 @@ import { interactMeta } from '../src/world/interact.ts';
 import { changePurse } from '../src/world/purse.ts';
 import { diffTales, taleLogFrom } from '../src/db/tales.ts';
 import { acceptTale, finishTale, setTale, taleMark, talesAt } from '../src/world/vale/tales.ts';
+import { teleportPlayer } from '../src/sim/teleport.ts';
 import { createArena, emptyField, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
 
 /** Those of Briarvale. The regions have their own tests. */
@@ -233,6 +234,18 @@ describe('tales', () => {
     fell(1); expect(tale(s, 'boars')!.parts).toEqual([2]);
   });
 
+  it('leads to the place from afar, and once one is there to the nearest that is still alive', () => {
+    const { a, s } = setup(), at = AREAS.southwood, wolves = [...a.zone.enemies.values()].filter((e) => e.def.id === 'wolf' && Math.hypot(e.home.x - at.x, e.home.z - at.z) < at.r), goal = (): { x: number; z: number; r: number } => tale(s, 'pelts')!.goals[0]!;
+    setTale(s.p, 'tale:pelts', 'active'); s.p.god = true;
+    teleportPlayer(a.zone, s.p, 0, 131); a.run(1500); expect(goal()).toEqual({ x: at.x, z: at.z, r: Math.round(at.r * 0.85) });
+    teleportPlayer(a.zone, s.p, at.x, at.z); a.run(1500);
+    for (let i = 0; i < 3; i++) {
+      const g = goal(), near = wolves.filter((e) => e.state !== 'dead' && e.level >= 3 && e.level <= 6).sort((x, y) => Math.hypot(x.home.x - s.p.move.x, x.home.z - s.p.move.z) - Math.hypot(y.home.x - s.p.move.x, y.home.z - s.p.move.z))[0]!;
+      expect(Math.hypot(near.home.x - g.x, near.home.z - g.z)).toBeLessThan(1.5); expect(g.r).toBe(12);
+      for (const e of wolves) if (Math.hypot(e.home.x - g.x, e.home.z - g.z) < 3 && e.state !== 'dead') { e.credit.add(s.p.id); die(a.zone, e, s.p.id); }
+      a.run(1500);
+    }
+  });
   it('leaves nobody without luck for long', () => {
     const { a, s } = setup();
     const t = Object.values(TALES).find((x) => x.goals[0]!.t === 'collect')!, g = t.goals[0]!;
