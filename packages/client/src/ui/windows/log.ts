@@ -1,4 +1,4 @@
-import { GOODS, MAX_ACTIVE_TALES, PEOPLE, PLACES, enderOf, regionAt, taleGifts } from '@frontier/shared';
+import { GOODS, MAX_ACTIVE_TALES, roomTaken, PEOPLE, PLACES, enderOf, regionAt, taleGifts } from '@frontier/shared';
 import { div, h, keepFocusOut, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { consider } from '../logic/levels.ts';
@@ -110,8 +110,8 @@ export function createLogWindow(ui: Ui, tracking: Tracking, openMap: () => void)
       pins = tracking.pinned; followed = tracking.followed;
       const tasks = all();
       if (!tasks.some((t) => t.id === chosen)) chosen = (tasks.find((t) => t === tracking.followed) ?? tasks[0])?.id ?? null;
-      const n = tasks.filter((t) => t.kind === 'tale').length;
-      count(`${n} of ${MAX_ACTIVE_TALES} quests`);
+      const mine = tasks.flatMap((t) => (t.kind === 'tale' ? [t.d] : [])), n = roomTaken(mine, state.me?.level ?? 1), old = mine.length - n;
+      count(`${n} of ${MAX_ACTIVE_TALES} quests${old > 0 ? `, and ${old} you have outgrown` : ''}`);
       foot.classList.toggle('is-full', n >= MAX_ACTIVE_TALES);
       drawList(tasks);
       drawPage(tasks.find((t) => t.id === chosen));
