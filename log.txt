@@ -1,65 +1,105 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-vale.test.ts (41 tests) 6770ms
-   ✓ a conversation (11)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 6511ms
- ✓ packages/server/test/living.test.ts (13 tests) 1220ms
-   ✓ spawns follow the node (2)
-     ✓ replaces the garrison, leaves unrelated camps alone, and never appears on top of players 422ms
- ✓ packages/server/test/party.test.ts (17 tests) 1748ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 922ms
- ✓ packages/client/test/living-world.test.ts (15 tests) 152ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 3900ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 966ms
-     ✓ a commander alone does not bring the walls down, and the chance passes 365ms
-   ✓ safe ground (3)
-     ✓ no enemy ever stands in a town, and players inside are never noticed 332ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 2166ms
- ✓ packages/client/test/talents-live.test.ts (12 tests) 27435ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7337ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6630ms
-     ✓ a rush at the target lands where the server says (0 ms) 4357ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3649ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4931ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5691ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7407ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6182ms
-     ✓ a rush at the target lands where the server says (140 ms) 4045ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3065ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4024ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5670ms
- ✓ packages/server/test/bank.test.ts (6 tests) 268ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
+stdout | packages/server/test/war.test.ts > what comes of it > costs next to nothing with nobody near
+war: 0.0052 ms a tick, 169 columns
 
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 2770ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1374ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1173ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 818ms
- ✓ packages/shared/test/guardrails.test.ts (8 tests) 10ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 10626ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1338ms
-     ✓ keep out of towns and off waystones, and out of deep water 8482ms
- ✓ packages/shared/test/validation.test.ts (2 tests) 19ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 7ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 17ms
- ✓ packages/client/test/crests.test.ts (1 test) 703ms
-   ✓ roofs (1)
-     ✓ every country has something on every one of its houses, where the ridge is 701ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 6ms
+ ✓ packages/server/test/war.test.ts (11 tests) 5609ms
+   ✓ a hold (2)
+     ✓ stands there with soldiers in it, and falls when its captain and its fire do 939ms
+   ✓ the Host (4)
+     ✓ comes back, and nobody has to be there for it 643ms
+     ✓ is seen marching, storms the place, and loses if somebody stands in the way 533ms
+     ✓ has patrols and wagons on its roads, only as long as both ends are its own 781ms
+   ✓ what comes of it (5)
+     ✓ no settlement begins at a founding site before the camp there is gone; then it takes the place over 627ms
+     ✓ does not kill whoever comes back into the middle of it before they can see anything 322ms
+     ✓ is the same world after a restart, down to who is on the road 433ms
+     ✓ costs next to nothing with nobody near 346ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 44ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 116ms
+ ✓ packages/server/test/land.test.ts (12 tests) 6631ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 795ms
+     ✓ is the same land every time 359ms
+     ✓ holds its water: no lake or river stands above the land beside it 747ms
+     ✓ has roads one can walk from end to end 509ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 1854ms
+     ✓ has no pit one falls into and never leaves 1869ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 43331ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 8594ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 547ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1508ms
+     ✓ is complete, reachable, readable and fair 1312ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 478ms
+     ✓ is complete, reachable, readable and fair 1054ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1039ms
+     ✓ is complete, reachable, readable and fair 943ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 582ms
+     ✓ is complete, reachable, readable and fair 861ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1592ms
+     ✓ is complete, reachable, readable and fair 1418ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1491ms
+     ✓ is complete, reachable, readable and fair 1104ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1744ms
+     ✓ is complete, reachable, readable and fair 1317ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1411ms
+     ✓ is complete, reachable, readable and fair 1218ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 915ms
+     ✓ is complete, reachable, readable and fair 928ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1361ms
+     ✓ is complete, reachable, readable and fair 1141ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 559ms
+     ✓ is complete, reachable, readable and fair 851ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 625ms
+     ✓ is complete, reachable, readable and fair 775ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1146ms
+     ✓ is complete, reachable, readable and fair 1114ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1044ms
+     ✓ is complete, reachable, readable and fair 869ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 575ms
+     ✓ is complete, reachable, readable and fair 755ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 932ms
+     ✓ is complete, reachable, readable and fair 960ms
+ ✓ packages/server/test/siegeWire.test.ts (2 tests) 3293ms
+   ✓ a siege, played (1)
+     ✓ relief reaches the storehouse, the meter moves, and the outcome comes with a reward 3054ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 199ms
+ ✓ packages/client/test/host.test.ts (4 tests) 537ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 513ms
+ ✓ packages/client/test/stones.test.ts (4 tests) 567ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 50ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2115ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2056ms
+ ✓ packages/client/test/ways.test.ts (2 tests) 20ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 250ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 7ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 696ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 694ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 15ms
 
  Test Files  16 passed (16)
-      Tests  151 passed (151)
-   Start at  03:48:24
-   Duration  73.50s (tests 79%, import 12%, transform 9%)
+      Tests  183 passed (183)
+   Start at  03:48:23
+   Duration  77.01s (tests 84%, import 9%, transform 7%)
 
