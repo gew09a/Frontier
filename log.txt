@@ -1,109 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (26 tests) 8348ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 7742ms
-stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
-Highmoor: enemy pressure rises from 0 to 30 of 100.
-Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
-Ashen Ford: the land passes from nobody to the enemy.
-Ashen Ford: the enemy builds an Outpost.
-Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
-Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
-Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
-Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
-Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
-Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
-Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
-Millbrook: all enemies there except bosses move 20% faster for 2 game days.
-Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
-A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+ ✓ packages/client/test/feel.test.ts (4 tests) 24874ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 24136ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 24425ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 24567ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 24872ms
 
- ✓ packages/server/test/dm.test.ts (24 tests) 1478ms
-   ✓ the levers (4)
-     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 590ms
- ✓ packages/server/test/server.test.ts (15 tests) 46159ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 5060ms
-     ✓ serves static files without ever leaving the folder 319ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4370ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3391ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 19361ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4747ms
-     ✓ shows other players running, jumping and stopping 1293ms
-     ✓ bounds a client that sends commands 10x too fast 4322ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 546ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 596ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 440ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 509ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 449ms
- ✓ packages/server/test/quests.test.ts (8 tests) 602ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 497ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 232ms
- ✓ packages/client/test/beasts-bodies.test.ts (104 tests) 4376ms
- ✓ packages/server/test/open.test.ts (52 tests) 29380ms
-   ✓ the open country of hollowdown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 964ms
-   ✓ the open country of sallowfen (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 408ms
-   ✓ the open country of skerrow (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 413ms
-   ✓ the open country of dawnreach (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 422ms
-   ✓ the open country of highmarch (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 340ms
-   ✓ the open country of amberveldt (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 367ms
-   ✓ the open country of jadewater (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 363ms
-   ✓ the open country of sunscar (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 352ms
-   ✓ the open country of frostmere (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 384ms
-   ✓ the open country of gloamwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 355ms
-   ✓ the open country of palewaste (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 389ms
-   ✓ the open country of cinderlands (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 415ms
-   ✓ the open country of stormcrown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 417ms
-   ✓ the open country of riven (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 398ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 1031ms
-     ✓ put nobody into a wall, a rock or a house 2407ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 811ms
-     ✓ leave the places of a much weaker neighbour in peace 14661ms
-     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 307ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 40ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 4245ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 1791ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1482ms
- ✓ packages/client/test/account.test.ts (15 tests) 27ms
- ✓ packages/server/test/firstSteps.test.ts (4 tests) 4205ms
-   ✓ the first five minutes of a warrior (1)
-     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 3624ms
-   ✓ Pip (1)
-     ✓ runs along to the gate and no further, and is there when one comes back 381ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 7ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 381ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 5ms
- ✓ packages/client/test/flash.test.ts (4 tests) 4ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 46ms
-
- Test Files  16 passed (16)
-      Tests  494 passed (494)
-   Start at  02:55:48
-   Duration  115.92s (tests 87%, import 7%, transform 6%)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  02:57:30
+   Duration  27.92s (tests 89%, transform 9%, import 2%)
 
