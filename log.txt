@@ -1,77 +1,110 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
-
- ✓ packages/server/test/sieges.test.ts (14 tests) 729ms
-   ✓ a week of siege (3)
-     ✓ an empty server loses nothing asleep, an idle crowd does, and effort turns it 305ms
- ✓ packages/server/test/party.test.ts (17 tests) 1814ms
-   ✓ private copies (10)
-     ✓ show whoever has left the party the door 335ms
-     ✓ leave nothing behind 952ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 298ms
- ✓ packages/shared/test/diving.test.ts (11 tests) 3436ms
-   ✓ Stillmere's lake (3)
-     ✓ can be waded into, swum across, dived to its bed and left again, from every side 2577ms
-     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 792ms
- ✓ packages/client/test/flora.test.ts (10 tests) 1905ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1608ms
- ✓ packages/client/test/prediction.test.ts (14 tests) 60ms
- ✓ packages/server/test/control.test.ts (10 tests) 19ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 13ms
- ✓ packages/client/test/steering.test.ts (15 tests) 11ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 2803ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1369ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1184ms
- ✓ packages/server/test/login.test.ts (6 tests) 14ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 1225ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 654ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 17ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 486ms
- ✓ packages/client/test/animator.test.ts (8 tests) 143ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 12ms
- ✓ packages/client/test/lookout.test.ts (2 tests) 1284ms
-   ✓ the scene behind the login (2)
-     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1278ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 1326ms
+ ✓ packages/client/test/ui-vale.test.ts (46 tests) 8453ms
+   ✓ a conversation (13)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 8267ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2200ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1007ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1058ms
+ ✓ packages/server/test/open.test.ts (52 tests) 32340ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 1135ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 414ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 436ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 450ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 337ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 362ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 369ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 357ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 389ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 363ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 397ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 433ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 433ms
+   ✓ the open country of wyrmspine (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 302ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 411ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1164ms
+     ✓ put nobody into a wall, a rock or a house 2556ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2349ms
+     ✓ leave the places of a much weaker neighbour in peace 15297ms
+     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 309ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 333ms
+     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 318ms
+ ✓ packages/client/test/route.test.ts (11 tests) 7009ms
+   ✓ Briarvale (2)
+     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1993ms
+   ✓ the Aldermark (7)
+     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 790ms
+     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3249ms
+     ✓ brings somebody with real feet into a town by its gate and between its houses 629ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46234ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 529ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9587ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 906ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 65ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 26096ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 7302ms
+     ✓ one address cannot take all places, nor sit on many without joining 11246ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1169ms
+     ✓ so is an enemy, and another one takes its place 1121ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5257ms
+ ✓ packages/server/test/afar.test.ts (4 tests) 13877ms
+   ✓ somebody far away (4)
+     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9567ms
+     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2952ms
+     ✓ comes near with everything there is to know, in the very snapshot in which he does 1003ms
+     ✓ is not given away while he hides in the ground; and big ones are seen from further off 353ms
+ ✓ packages/shared/test/guardrails.test.ts (8 tests) 8ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 2181ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 561ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1559ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 573ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 532ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 3254ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 1021ms
+     ✓ come out the same when they are worked out a second time 900ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 541ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 7404ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 4821ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1797ms
+ ✓ packages/client/test/crop.test.ts (3 tests) 798ms
+   ✓ what is planted round the player (3)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 786ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 72ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 14ms
+ ✓ packages/shared/test/pace.test.ts (5 tests) 5ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 48ms
 
  Test Files  18 passed (18)
-      Tests  276 passed (276)
-   Start at  23:41:42
-   Duration  36.20s (tests 46%, import 30%, transform 24%)
-
-     Import  1182 modules were evaluated 3162 times · 10.35s total, 30% of tracked time
-             ~6.48s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
-             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+      Tests  196 passed (196)
+   Start at  23:39:37
+   Duration  166.74s (tests 91%, import 6%, transform 3%)
 
