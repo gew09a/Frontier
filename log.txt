@@ -1,57 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 2918ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 959ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 457ms
-   ✓ merchants (2)
-     ✓ sell each class what was made for it, plain things first, and never at a loss 365ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 474ms
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 25ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 6715ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 1019ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 533ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 606ms
-     ✓ is shared by everybody who looks the same, and thrown away in the end 365ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 395ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 105ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 53ms
- ✓ packages/server/test/saving.test.ts (8 tests) 5691ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 5606ms
- ✓ packages/server/test/control.test.ts (9 tests) 18ms
- ✓ packages/client/test/climb.test.ts (18 tests) 65ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 12500ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 6431ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1541ms
-     ✓ one gets through on the road 3196ms
-     ✓ a browser, which knows less, lays out the same 508ms
- ✓ packages/client/test/hall-env.test.ts (3 tests) 2398ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 626ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1711ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 6ms
- ✓ packages/server/test/planter.test.ts (2 tests) 7920ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 5210ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1917ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 2276ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 2238ms
- ✓ packages/client/test/stall.test.ts (1 test) 406ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
- ✓ packages/server/test/filenames.test.ts (1 test) 8ms
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6148ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1333ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 973ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1575ms
 
- Test Files  16 passed (16)
-      Tests  370 passed (370)
-   Start at  13:44:09
-   Duration  62.68s (tests 68%, import 21%, transform 11%)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  13:45:23
+   Duration  11.36s (tests 55%, transform 38%, import 8%)
 
