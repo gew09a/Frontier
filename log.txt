@@ -1,133 +1,15 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 28 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:2989) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   1 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (11.6s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   2 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.6s)
-(node:3329) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   3 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (9.0s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   4 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
-(node:3649) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   5 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.1s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   6 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
-(node:3957) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   7 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.2s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   8 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
-(node:4280) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.0s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
-(node:4580) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.2s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  12 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
-(node:4888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  13 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.2s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  14 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
-(node:5214) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  15 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.0s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  16 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
-(node:5519) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  17 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.2s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  18 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
-(node:5823) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  19 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.1s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  20 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
-(node:6141) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  21 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.1s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  22 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
-(node:6446) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 11.00 cm, corrections 1
-  ✘  23 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.2s)
-(node:6665) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  24 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (9.2s)
-(node:6888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  25 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.3s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  26 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
-(node:7205) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  27 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.2s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  28 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
+ ✓ packages/client/test/feel.test.ts (4 tests) 26365ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 25879ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 25971ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 26161ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 26361ms
 
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  16:18:45
+   Duration  30.53s (tests 87%, transform 11%, import 2%)
 
-  1) tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
-
-    Error: expect(received).toBeLessThan(expected)
-
-    Expected: < 0.05
-    Received:   0.110025345980636
-
-      160 |       const net = await read(page, (d) => d.net);
-      161 |       console.log(`    freeze ${ms} ms: recon max ${(net.reconError.max * 100).toFixed(2)} cm, corrections ${net.corrections}`);
-    > 162 |       expect(net.reconError.max).toBeLessThan(0.05);
-          |                                  ^
-      163 |     });
-      164 |   }
-      165 |
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m1.spec.ts:162:34
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band-repeat11/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m1-M1-sandbox-a-300-ms-fre-2289b--a-run-does-not-rubber-band-repeat11/error-context.md
-
-  1 failed
-    tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band 
-  27 passed (4.4m)
