@@ -1,33 +1,18 @@
+to do 16
+[pageerror] Maximum call stack size exceeded
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+page.waitForFunction: Timeout 200000ms exceeded.
+    at /tmp/w-logs/look/count.mjs:9:113 {
+  log: [],
+  name: 'TimeoutError'
+}
 
- ❯ packages/server/test/openRoads.test.ts (5 tests | 1 failed) 49299ms
-   ❯ the roads of the continent (5)
-     × have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5614ms
-     ✓ see garrisons only where a hold stands on them 851ms
-     ✓ are crossed by the Host, and not used by it 454ms
-     ✓ are walked from end to end, and nobody goes for the traveller 24192ms
-     ✓ are ridden as well, and nobody goes for the rider 17047ms
-
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/server/test/openRoads.test.ts > the roads of the continent > have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young
-AssertionError: expected 2485 to be greater than 3200
- ❯ packages/server/test/openRoads.test.ts:24:19
-     22|     expect(bad).toEqual([]);
-     23|     // They have gone back, and not away: something to fight is still …
-     24|     expect(angry).toBeGreaterThan(3200);
-       |                   ^
-     25|   }, 300_000);
-     26|   it('see garrisons only where a hold stands on them', () => {
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 4 passed (5)
-   Start at  16:56:52
-   Duration  53.38s (tests 93%, transform 6%, import 1%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/openRoads.test.ts,title=packages/server/test/openRoads.test.ts > the roads of the continent > have nobody beside them who attacks%2C and nobody further out who notices a traveller two levels too young,line=24,column=19::AssertionError: expected 2485 to be greater than 3200%0A ❯ packages/server/test/openRoads.test.ts:24:19%0A%0A
+Node.js v22.23.5
+Traceback (most recent call last):
+  File "/tmp/w-logs/look/show.py", line 3, in <module>
+    for l in open(sys.argv[1]):
+             ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/w-logs/look/cl/out/4.jsonl'
