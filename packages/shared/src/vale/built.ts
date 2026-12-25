@@ -555,7 +555,7 @@ dice(2074);
 {
   const h = at(AREAS.highfold.x, AREAS.highfold.z), X = AREAS.highfold.x, Z = AREAS.highfold.z;
   // The one house up here that is still a house. The step is swept, there is a fire, and nobody has lived in it since the shearing.
-  h('cottage', 14, 9, facing(14, 9, 2, -2)); h('campfire', 5.4, 2.2); h('haystack', 20.4, 3.4, 0.4, 0.9); h('log_pile', 9, 14.8, 0.2); h('barrels', 19.6, 12.8); h('bench', 8.6, 5.6, 0.9); h('well', 20, -4.6); h('cart', 28, 9, 2.2);
+  h('cottage', 14, 9, facing(14, 9, 2, -2)); h('campfire', 5.4, 2.2); h('haystack', 20.4, 3.4, 0.4, 0.9); h('log_pile', 9, 14.8, 0.2); h('barrels', 19.6, 12.8); h('bench', 6.9, 5.7, 0.38); h('well', 20, -4.6); h('cart', 28, 9, 2.2);
   // Three folds that share their walls, uphill one after the other, none of them round and none of them empty.
   along('fold_wall', [[-3, 10], [-18, 12], [-23, -3], [-20, -15], [-3, -18]], [2, 8], X, Z); along('fold_wall', [[-23, -3], [-40, -8], [-43, 14], [-18, 19]], [4, 13], X, Z); along('fold_wall', [[-20, -15], [-27, -32], [-4, -37], [3, -21]], [3, 7], X, Z);
   // The gate of the fold is as old as the flock was: every ram they ever had is in it.
