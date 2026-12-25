@@ -1,13 +1,70 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 4709ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 519ms
-     ✓ the first enemy forgives everything, an elite does not 1142ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 204ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 10 begun, 6 caught, 4 got away
 
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  13:56:43
-   Duration  8.30s (tests 57%, transform 35%, import 7%)
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 11357ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 4713ms
+     ✓ wolves hunt, and now and then they really catch something 572ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 435ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1583ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 351ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 652ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 1296ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 73ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 91ms
+ ✓ packages/client/test/beasts-bodies.test.ts (104 tests) 4069ms
+ ✓ packages/client/test/vale-bodies.test.ts (230 tests) 4059ms
+   ✓ everybody in Briarvale has a body of their own (225)
+     ✓ stays inside the triangle budget 1180ms
+ ✓ packages/client/test/account.test.ts (15 tests) 26ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 15810ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 15794ms
+ ✓ packages/shared/test/hills.test.ts (12 tests) 1777ms
+   ✓ hills (7)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1753ms
+stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > is worth between a third and a half more damage at 50, and all of them end up close together
+Red Harvest 636 (+45%), Stormblood 630 (+43%), Cinderwright 613 (+48%), Starless 639 (+54%), Deadeye 666 (+40%), Briarfoot 666 (+40%), Packbond 673 (+42%)
+
+stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > makes a guard last a third to a half longer, and hit no softer
+Bulwark lasts +37%
+
+stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > lets a healer keep up: a sixth of a warrior a second at 5, not more than a third at 50
+a healer mends 18% of a warrior a second at 5, 36% at 50
+
+stdout | packages/server/test/talentPower.test.ts > enemies answer above level 10 > an everyday fight takes about five seconds at 8 and six from the teens on, at every level
+4.9 s, 87% left | 5.5 s, 85% left | 6.0 s, 84% left | 5.9 s, 87% left
+
+ ✓ packages/server/test/talentPower.test.ts (5 tests) 2412ms
+   ✓ the power of a finished tree (4)
+     ✓ is worth between a third and a half more damage at 50, and all of them end up close together 949ms
+     ✓ grows with the points: little at 10, a good part at 30, never backwards 785ms
+   ✓ enemies answer above level 10 (1)
+     ✓ an everyday fight takes about five seconds at 8 and six from the teens on, at every level 304ms
+ ✓ packages/server/test/login.test.ts (6 tests) 12ms
+stdout | packages/server/test/wayRound.test.ts > getting round what stands in the way > one search costs little, found or not
+way round: 1.11 ms at worst
+
+ ✓ packages/server/test/wayRound.test.ts (5 tests) 4704ms
+   ✓ getting round what stands in the way (5)
+     ✓ the wolves Greymaw calls come round his log 4384ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 267ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 5ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 40ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 4ms
+
+ Test Files  17 passed (17)
+      Tests  478 passed (478)
+   Start at  13:56:05
+   Duration  64.98s (tests 71%, import 19%, transform 10%)
 
