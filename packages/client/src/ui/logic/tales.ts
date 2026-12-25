@@ -90,12 +90,14 @@ export function openPage(me: TaleLog, level: number): TaleDef | null {
 /**
  * With nothing left in my log that is for me: who in this country has something, the nearest of those whose work suits my level.
  * The boards have work that never ends and are no reason to cross a country. `country`: null is Briarvale.
+ * `within`: only work to be done, and only from somebody no further away than this.
  */
-export function nextOffer(me: TaleLog, level: number, c: ClassId, country: RegionId | null, x: number, z: number): TaleDef | null {
+export function nextOffer(me: TaleLog, level: number, c: ClassId, country: RegionId | null, x: number, z: number, within = Infinity): TaleDef | null {
   const done = (id: string): boolean => me.done.has(id), has = hasOrHad(me); let best: TaleDef | null = null, least = Infinity;
   for (const d of byCountry(country)) {
     if (d.page || d.repeat || (d.classId && d.classId !== c) || d.minLevel > level || has(d.id) || isPast(d, level, has) || PEOPLE[d.giver].seen || !isNext(d, done, level, has) || closedDungeon(d)) continue;
     const who = PEOPLE[d.giver], off = isErrand(d) ? 0 : Math.abs(d.level - level), far = Math.hypot(who.x - x, who.z - z) + (off <= 1 ? 0 : off * 400);
+    if (within < Infinity && (isErrand(d) || off > 2 || Math.hypot(who.x - x, who.z - z) > within)) continue;
     if (far < least) { least = far; best = d; }
   }
   return best;

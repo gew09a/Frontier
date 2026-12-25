@@ -52,6 +52,8 @@ export interface Tracking {
 const NONE: ReadonlySet<string> = new Set();
 /** Further than this is not home but a journey. */
 const HOME_M = 150;
+/** One town, from one end to the other. */
+const HERE_M = 130;
 /** In the middle of a sentence: "In Hollowdown". */
 export const countryOfTask = (t: Task): string => (t.kind === 'quest' ? 'the frontier' : countryOf(t.d.region).replace(/^The /, 'the '));
 const questTask = (q: WireQuest): Task => ({ kind: 'quest', q, id: q.def.id, name: q.def.name, ready: q.status === 'ready', foes: NONE, things: NONE });
@@ -82,7 +84,10 @@ export function createTracking(ui: Ui): Tracking {
     // The first one of all is Alda, whoever happens to stand half a step nearer.
     if (vale && tales.done.size === 0 && tales.log.length === 0) return TALES['tale:welcome']!;
     const page = vale ? openPage(tales, level) : null;
-    if (page || mine.some((x) => x.kind === 'tale' && !isOverMyHead(x, level))) return page;
+    const mineNow = mine.filter((x) => x.kind === 'tale' && !isOverMyHead(x, level));
+    if (page || (vale && mineNow.length > 0)) return page;
+    // Out there one is sent on at the first door already, half a kilometre. First what this town has to do, if all I have is a way to go.
+    if (mineNow.length > 0) return mineNow.every((x) => x.kind === 'tale' && isErrand(x.d) && farTo(x) > HERE_M * 2) ? nextOffer(tales, level, c, regionAt(me.x, me.z), me.x, me.z, HERE_M) : null;
     return nextOffer(tales, level, c, vale ? null : regionAt(me.x, me.z), me.x, me.z) ?? (vale && tales.done.has('tale:road') ? COACH : null);
   };
 
