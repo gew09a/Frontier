@@ -1,15 +1,60 @@
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5676ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5692ms
-      Tests  151 passed (151)
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5775ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5621ms
-      Tests  151 passed (151)
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5855ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5696ms
-      Tests  151 passed (151)
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5577ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5686ms
-      Tests  151 passed (151)
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5532ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5701ms
-      Tests  151 passed (151)
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 6 tests using 1 worker
+
+(node:2950) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+SAY before alda    {"t":35033,"toHer":5.6,"server":5.6,"x":0,"z":131,"f":204,"prompt":true,"open":[],"focus":"","ping":39.9}
+SAY travelled      {"t":35385,"toHer":5,"server":5,"x":1.61,"z":130.19,"f":null,"prompt":false,"open":[],"focus":"","ping":39.9}
+SAY walked         {"t":36036,"toHer":1.73,"server":1.73,"x":3.57,"z":132.82,"f":28,"prompt":true,"open":[],"focus":"","ping":39.9}
+SAY named          {"t":36052,"toHer":1.73,"server":1.73,"x":3.57,"z":132.82,"f":28,"prompt":true,"open":[],"focus":"","ping":39.9}
+SAY pressed        {"t":36070,"toHer":1.73,"server":1.73,"x":3.57,"z":132.82,"f":28,"prompt":true,"open":[],"focus":"","ping":39.9}
+SAY later          {"t":36784,"toHer":1.73,"server":1.73,"x":3.57,"z":132.82,"f":28,"prompt":false,"open":["win win--talk "],"focus":"","ping":39.9}
+SAY before hobb    {"t":51772,"toHer":24.22,"server":24.22,"x":3.57,"z":132.82,"f":28,"prompt":true,"open":[],"focus":"","ping":32.5}
+SAY travelled      {"t":52229,"toHer":5,"server":5,"x":4.88,"z":113.38,"f":202,"prompt":true,"open":[],"focus":"","ping":32.5}
+SAY walked         {"t":52913,"toHer":1.72,"server":1.72,"x":3.63,"z":110.3,"f":29,"prompt":true,"open":[],"focus":"","ping":29.6}
+SAY named          {"t":52919,"toHer":1.72,"server":1.72,"x":3.63,"z":110.3,"f":29,"prompt":true,"open":[],"focus":"","ping":29.6}
+SAY pressed        {"t":52924,"toHer":1.72,"server":1.72,"x":3.63,"z":110.3,"f":29,"prompt":true,"open":[],"focus":"","ping":29.6}
+SAY later          {"t":53629,"toHer":1.72,"server":1.72,"x":3.63,"z":110.3,"f":29,"prompt":false,"open":["win win--talk"],"focus":"","ping":27.7}
+  ✓  1 tests/e2e/zz-diag.spec.ts:50:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (40.3s)
+SAY before borin   {"t":53856,"toHer":11.08,"server":11.08,"x":3.63,"z":110.3,"f":29,"prompt":false,"open":[],"focus":"","ping":27.7}
+SAY travelled      {"t":54423,"toHer":4.96,"server":4.96,"x":10.64,"z":110.46,"f":202,"prompt":true,"open":[],"focus":"","ping":27.7}
+SAY walked         {"t":55062,"toHer":1.8,"server":1.8,"x":12.91,"z":108.25,"f":33,"prompt":true,"open":[],"focus":"","ping":21.6}
+SAY named          {"t":55075,"toHer":1.8,"server":1.8,"x":12.91,"z":108.25,"f":33,"prompt":true,"open":[],"focus":"","ping":21.6}
+SAY pressed        {"t":55078,"toHer":1.8,"server":1.8,"x":12.91,"z":108.25,"f":33,"prompt":true,"open":[],"focus":"","ping":21.6}
+SAY later          {"t":55783,"toHer":1.8,"server":1.8,"x":12.91,"z":108.25,"f":33,"prompt":false,"open":["win win--talk"],"focus":"","ping":21}
+  ✓  2 tests/e2e/zz-diag.spec.ts:70:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (19.9s)
+SAY before ysolde  {"t":73720,"toHer":27.05,"server":27.05,"x":12.91,"z":108.25,"f":33,"prompt":false,"open":[],"focus":"","ping":17.8}
+SAY travelled      {"t":74408,"toHer":5,"server":5,"x":34,"z":120.2,"f":null,"prompt":false,"open":[],"focus":"","ping":17.8}
+SAY walked         {"t":75080,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":true,"open":[],"focus":"","ping":17.8}
+SAY named          {"t":75091,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":true,"open":[],"focus":"","ping":17.8}
+SAY pressed        {"t":75095,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":true,"open":[],"focus":"","ping":17.8}
+SAY later          {"t":75800,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":false,"open":["win win--talk"],"focus":"","ping":17.4}
+SAY before ysolde  {"t":92874,"toHer":1.73,"server":1.73,"x":34,"z":123.47,"f":30,"prompt":false,"open":[],"focus":"","ping":17.3}
+SAY travelled      {"t":93181,"toHer":5,"server":5,"x":34,"z":120.2,"f":205,"prompt":true,"open":[],"focus":"","ping":17.3}
+SAY walked         {"t":93829,"toHer":1.62,"server":1.62,"x":34,"z":123.58,"f":30,"prompt":true,"open":[],"focus":"","ping":17.3}
+SAY named          {"t":93837,"toHer":1.62,"server":1.62,"x":34,"z":123.58,"f":30,"prompt":true,"open":[],"focus":"","ping":17.3}
+SAY pressed        {"t":93847,"toHer":1.62,"server":1.62,"x":34,"z":123.58,"f":30,"prompt":true,"open":[],"focus":"","ping":17.3}
+SAY later          {"t":94555,"toHer":1.62,"server":1.62,"x":34,"z":123.58,"f":30,"prompt":false,"open":["win win--talk"],"focus":"","ping":17.3}
+  ✓  3 tests/e2e/zz-diag.spec.ts:101:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (21.0s)
+  ✓  4 tests/e2e/zz-diag.spec.ts:121:3 › M8 Briarvale › the farm: found, on the map, and work to do (30.3s)
+  ✓  5 tests/e2e/zz-diag.spec.ts:142:3 › M8 Briarvale › a boar: fought, looted, counted (5.0s)
+  ✓  6 tests/e2e/zz-diag.spec.ts:156:3 › M8 Briarvale › places worth a picture (39.9s)
+
+  6 passed (3.1m)
