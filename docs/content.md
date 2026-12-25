@@ -125,7 +125,7 @@ What makes one place different from the next is said by three more words of an a
 - A camp of three and more stays together: that is for two. A quest for something that lies only there gets `hard` by itself. But if any quest sends somebody there alone after just these people, they stand one by one as well.
 - Whoever calls for help does so against two and more (`minFoes: 2`, unless you say otherwise). To somebody alone one of every wave comes, and at a find one after the other.
 
-None of this is baked: it happens when a plan is unpacked. `packages/server/test/openAlone.test.ts` watches over it, and `docs/alone.md` has what it did for the thirteen countries it was made for.
+It happens when a plan is unpacked, so a plan that was baked before the rule gives the same world. `packages/server/test/openAlone.test.ts` watches over it, and `docs/alone.md` has what it did for the thirteen countries it was made for.
 
 Two groups that attack keep 17 m apart, and 24 m where one of them is a camp (`ONE_FIGHT` in `cell.ts`). And whoever is five levels stronger than a neighbouring country's place lets people pass within 70 m of it (`borders.ts`).
 

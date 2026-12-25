@@ -32,7 +32,7 @@ const WATCHES = 50_000;
  * Camps of two, guards of somebody with a name, and patrols, taken apart: one sits by the fire, the other keeps watch where one can get at
  * each of them without the other. Three and more stay together: that is a camp, and whoever is sent into it is told to bring somebody
  * (author.ts), unless a quest sends people there alone, after just these. Where there is no room for a watch they stay and let people pass.
- * Done whenever a plan is unpacked, like `standBack`: whoever writes a country need not think of it, and nothing has to be baked again.
+ * Done whenever a plan is unpacked, like `standBack`: whoever writes a country need not think of it, and an older bake gives the same world.
  */
 export function standAlone(plan: Pick<RegionPlan, 'region' | 'book' | 'spawns' | 'safe' | 'people' | 'wakes' | 'places' | 'structures' | 'entry'>): readonly RealmSpawn[] {
   const groups = new Map<number, RealmSpawn[]>(), out = [...plan.spawns], index = new Map(out.map((s, i) => [s, i])), { quiet, free } = footing(plan);
