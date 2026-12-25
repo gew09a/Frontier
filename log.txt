@@ -1,26 +1,80 @@
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-4 processors,  Intel(R) Xeon(R) 6975P-C
-a              q=low     32 s  login: painter 1206 ms of processor per picture, 423 ms between two (36); 640x360: 10 calls 137k
-a              q=low     40 s  painter: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver); 2026-12-25T16:07:12.607Z
-a              q=low     76 s  first: painter 3420 ms of processor per picture, 918 ms between two (17); 640x360: 119 calls 646k
-a              q=low     91 s  second: painter 3556 ms of processor per picture, 952 ms between two (16); 640x360: 117 calls 633k
-b              q=low     25 s  login: painter 1478 ms of processor per picture, 607 ms between two (25); 640x360: 15 calls 139k
-b              q=low     64 s  first: painter 2873 ms of processor per picture, 782 ms between two (20); 640x360: 114 calls 630k
-b              q=low     79 s  second: painter 2893 ms of processor per picture, 776 ms between two (20); 640x360: 119 calls 638k
-b:three        q=low     25 s  login: painter 1682 ms of processor per picture, 652 ms between two (23); 640x360: 15 calls 139k; 70 places changed
-b:three        q=low     62 s  first: painter 3123 ms of processor per picture, 850 ms between two (18); 640x360: 111 calls 624k; 70 places changed
-b:three        q=low     77 s  second: painter 3134 ms of processor per picture, 834 ms between two (18); 640x360: 117 calls 633k; 70 places changed
-a              q=low     27 s  login: painter 1184 ms of processor per picture, 335 ms between two (45); 640x360: 10 calls 137k
-a              q=low     65 s  first: painter 3305 ms of processor per picture, 886 ms between two (17); 640x360: 110 calls 622k
-a              q=low     80 s  second: painter 3556 ms of processor per picture, 954 ms between two (16); 640x360: 118 calls 635k
-b              q=low     25 s  login: painter 1583 ms of processor per picture, 660 ms between two (23); 640x360: 15 calls 139k
-b              q=low     63 s  first: painter 2879 ms of processor per picture, 777 ms between two (20); 640x360: 114 calls 632k
-b              q=low     79 s  second: painter 2903 ms of processor per picture, 780 ms between two (20); 640x360: 116 calls 633k
-b:three        q=low     26 s  login: painter 1615 ms of processor per picture, 657 ms between two (23); 640x360: 15 calls 139k; 70 places changed
-b:three        q=low     64 s  first: painter 3046 ms of processor per picture, 828 ms between two (19); 640x360: 108 calls 613k; 70 places changed
-b:three        q=low     79 s  second: painter 3173 ms of processor per picture, 849 ms between two (18); 640x360: 118 calls 634k; 70 places changed
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/finds.test.ts (93 tests) 92310ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 404ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1505ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1078ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 351ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 456ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 702ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 763ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 557ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 415ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1522ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 942ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1447ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1030ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1693ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 589ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1303ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 2776ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 983ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 526ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1319ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 483ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 557ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 411ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 404ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1051ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 457ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1015ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 306ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 402ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 834ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 345ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 701ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 1993ms
+     ✓ finds and settles everything there is in hollowdown 5896ms
+     ✓ finds and settles everything there is in sallowfen 2511ms
+     ✓ finds and settles everything there is in elderwood 3678ms
+     ✓ finds and settles everything there is in skerrow 2645ms
+     ✓ finds and settles everything there is in dawnreach 4782ms
+     ✓ finds and settles everything there is in highmarch 4448ms
+     ✓ finds and settles everything there is in amberveldt 5058ms
+     ✓ finds and settles everything there is in jadewater 7702ms
+     ✓ finds and settles everything there is in sunscar 3714ms
+     ✓ finds and settles everything there is in frostmere 3389ms
+     ✓ finds and settles everything there is in gloamwood 3024ms
+     ✓ finds and settles everything there is in palewaste 2473ms
+     ✓ finds and settles everything there is in cinderlands 3504ms
+     ✓ finds and settles everything there is in stormcrown 2492ms
+     ✓ finds and settles everything there is in wyrmspine 1746ms
+     ✓ finds and settles everything there is in riven 2579ms
+     ✓ is told by whoever knew the name on a stone, once 605ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 765ms
+
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  16:13:44
+   Duration  95.77s (tests 96%, transform 3%, import 1%)
+
