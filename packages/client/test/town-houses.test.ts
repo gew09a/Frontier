@@ -2,6 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { STYLES } from '../src/render/env/kit/city/culture.ts';
 import { hasEyes } from '../src/render/env/kit/eyes.ts';
 import { KIT, type KitId } from '../src/render/env/kit/structures.ts';
+import { FOOTPRINTS, installLand, landInstalled, type Land, type Structure } from '@frontier/shared';
+import { foundingSites, layoutOf, newSettlement, setStage } from '@frontier/shared/settlements';
+import { scenery } from '../src/render/env/settlements/source.ts';
+import { passageOf } from '../src/render/env/showers.ts';
+
+/** On the real ground. The files are read by server code, which the client must not be compiled against. */
+const { readLand } = await import(/* @vite-ignore */ new URL('../../server/src/world/land.ts', import.meta.url).href) as { readLand(): Land };
+if (!landInstalled()) installLand(readLand());
 
 /** Fronts that are gates, and tents: they have an opening there and no window. */
 const FRONT_IS_A_GATE = /(tolbooth|storehouse|smithy|tithe_barn|barn|byre|stables|warehouse|lodge)(_open)?$/, TENT = /^steppe\./;
@@ -40,5 +48,10 @@ describe('the houses of a town', () => {
       for (const c of now) if (plain.has(c) && !own.has(c)) foreign.push(`${id} ${v}: ${c}`);
     }
     expect([...new Set(foreign)]).toEqual([]);
+  });
+  it('of a town that grew are asked for a roof overhead like all others, and the trees among them give none', () => {
+    const site = foundingSites().find((q) => q.id === 'hollowdown_founding')!, s = newSettlement({ ...site, origin: 'site', name: 'Testing' }); setStage(s, 6); s.built = [{ kind: 'bulwark', lot: 'ring' }];
+    const { cells } = scenery(layoutOf(s)), all = [...cells.values()].flat(); expect(all.some((q) => (q.kind as string) in FOOTPRINTS === false), 'trees come along with the houses').toBe(true);
+    expect(all.filter((q) => passageOf(q as unknown as Structure)).length).toBeGreaterThan(0);
   });
 });
