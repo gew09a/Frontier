@@ -1,33 +1,85 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 9 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3123) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 44.1 kHz (6.3s)
-  ✓  2 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 48 kHz (2.8s)
-  ✓  3 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 96 kHz (2.8s)
-  ✓  4 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 192 kHz (2.9s)
-  ✓  5 tests/e2e/m7-machines.spec.ts:28:3 › M7 other machines › the front door by hand, at 48 kHz: the form gives way to the world (2.8s)
-  ✓  6 tests/e2e/m7-machines.spec.ts:39:3 › M7 other machines › a browser that blocks site storage: nothing is remembered, everything works (2.7s)
-  ✓  7 tests/e2e/m7-machines.spec.ts:49:3 › M7 other machines › sound that does not work at all costs the sound, not the game (2.2s)
-  ✓  8 tests/e2e/m7-machines.spec.ts:56:3 › M7 other machines › a part that breaks on this machine is left out, and said so in the console (2.4s)
-  ✓  9 tests/e2e/m7-machines.spec.ts:64:3 › M7 other machines › a server that never lets anybody in: after a while the page says where it stopped (28.1s)
+ ✓ packages/server/test/settlements.test.ts (21 tests) 16809ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 2984ms
+     ✓ counts the quests of the regions, and the work from their boards 361ms
+     ✓ only counts what happens in its own country 378ms
+     ✓ empties again when nobody comes, and a chartered one disappears altogether 332ms
+     ✓ is one where nobody hostile walks about between the houses 444ms
+   ✓ a charter (3)
+     ✓ costs, and wants ground, distance and a name 385ms
+     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 349ms
+     ✓ plants a camp there, in one go with the coins it took 3685ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 362ms
+     ✓ is for the steward, a little for helpers, and for nobody else 345ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 385ms
+     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 354ms
+     ✓ lets somebody run one place only 819ms
+     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 345ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 571ms
+     ✓ counts what is hostile in its country for a notice 333ms
+     ✓ is where one wakes up, once one has moved in 372ms
+     ✓ sends coaches between places that have stables 900ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 778ms
+     ✓ leave something to mend when nobody holds them 519ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 787ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 14140ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 10374ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 674ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1778ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 29ms
+ ✓ packages/server/test/dmMock.test.ts (35 tests) 218ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46266ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 549ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9598ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 906ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 159ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 12ms
+ ✓ packages/shared/test/dungeons.test.ts (11 tests) 2173ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1462ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 11ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 18502ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1409ms
+     ✓ holds its rules whatever the land is like (stage 4) 2662ms
+     ✓ holds its rules whatever the land is like (stage 5) 5451ms
+     ✓ holds its rules whatever the land is like (stage 6) 6923ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1860ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 63ms
+ ✓ packages/server/test/openRoads.test.ts (4 tests) 37042ms
+   ✓ the roads of the continent (4)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 6978ms
+     ✓ see garrisons only where a hold stands on them 1130ms
+     ✓ are crossed by the Host, and not used by it 594ms
+     ✓ are walked from end to end, and nobody goes for the traveller 27560ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 15ms
+ ✓ packages/client/test/hall-env.test.ts (3 tests) 2384ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 609ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1714ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 6449ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 5526ms
+     ✓ makes a mage of 5, 20 and 50 356ms
+     ✓ makes a ranger of 5, 20 and 50 359ms
+ ✓ packages/client/test/party.test.ts (4 tests) 19ms
 
-  9 passed (1.4m)
+ Test Files  16 passed (16)
+      Tests  208 passed (208)
+   Start at  04:06:57
+   Duration  161.56s (tests 91%, import 6%, transform 3%)
+
