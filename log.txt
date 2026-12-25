@@ -1,191 +1,59 @@
-   9 the server is up
-  27 in the world
- 114 # 001-00.00-here.jpg L10 100% at -2512,36.3,1490 hollowdown:wethercross near 34 | 
- 114      quests: Two Wagons, Nailed See Ilse Garrod 740 m
- 114      prompt: F Talk to Maud Tansley
- 114      news: At Large 0 of 3 Get hold of her
- 121 # 002-00.00-level-10.jpg L10 100% at -2512,36.3,1490 hollowdown:wethercross near 39 | 
- 121      quests: Two Wagons, Nailed See Ilse Garrod 740 m
- 121      prompt: F Talk to Maud Tansley
- 121      news: At Large 0 of 3 Get hold of her
- 129 # 003-00.00-area-hollowdown_wethercross.jpg L10 100% at -2512,36.3,1490 hollowdown:wethercross near 40 | 
- 129      quests: Two Wagons, Nailed See Ilse Garrod 740 m
- 129      prompt: F Talk to Maud Tansley
- 129      news: At Large 0 of 3 Get hold of her
- 139 # 004-00.00-new-work.jpg L10 100% at -2512,36.3,1490 hollowdown:wethercross near 41 | to Ilse Garrod
- 139      quests: Two Wagons, Nailed See Ilse Garrod 740 m
- 139      prompt: F Talk to Maud Tansley
- 139      news: At Large 0 of 3 Get hold of her
- 171 # 005-00.19-area-hollowdown_long_hedges.jpg L10 100% at -2638,34.6,1471 hollowdown:long_hedges near 7 | to Ilse Garrod
- 171      quests: Two Wagons, Nailed See Ilse Garrod 610 m
- 211 # 006-00.50-on-the-way.jpg L10 100% at -2837,44.5,1470 hollowdown:long_hedges near 11 | to Ilse Garrod
- 211      quests: Two Wagons, Nailed See Ilse Garrod 420 m
- 211      news: The Long Hedges Levels 8 to 9
- 233 # 007-01.01-fight-hollowdown_tollman.jpg L10 87% at -2887,54.1,1440 hollowdown:long_hedges near 6 | fighting Tollman 282/482, my life 87%
- 233      quests: Two Wagons, Nailed See Ilse Garrod 370 m
- 233      news: The Long Hedges Levels 8 to 9
- 275 # 008-01.31-on-the-way.jpg L10 100% at -3041,49.4,1462 hollowdown:long_hedges near 4 | to Ilse Garrod
- 275      quests: Two Wagons, Nailed See Ilse Garrod 210 m
- 275      news: The Long Hedges Levels 8 to 9
- 314 # 009-01.59-area-hollowdown_milestone.jpg L10 100% at -3222,39.8,1452 hollowdown:milestone near 7 | to Ilse Garrod
- 314      quests: Two Wagons, Nailed See Ilse Garrod 30 m
- 314      news: The Fourth One They have the fourth milestone. Stop the cart
- 330 # 010-02.03-talk.jpg L10 100% at -3250,39.8,1452 hollowdown:milestone near 10 | to Ilse Garrod
- 330      quests: Two Wagons, Nailed See Ilse Garrod You are here
- 330      news: The Fourth One They have the fourth milestone. Stop the cart
- 330      window: Ilse Garrod Keeper of the Milestone Two Wagons, Nailed "Two wagons, at night. Nailed. Singing." And under it, in my own hand, "Drink?" Nobody nails up a drunk. Clemency Strake signs for them, in Wethercross. Go and sit down next to her. Sit next to Clemency Strake Wethercross, safe ground Reward +685 experience 1 43 AcceptEnter
- 339 # 011-02.04-new-work.jpg L10 100% at -3250,39.8,1452 hollowdown:milestone near 10 | to Wat Sparrow
- 339      quests: Two Wagons, Nailed 750 m || What's It Like, Your Side? See Wat Sparrow 30 m
- 339      prompt: F Talk to Ilse Garrod
- 339      news: The Fourth One They have the fourth milestone. Stop the cart
- 356 # 012-02.08-talk.jpg L10 100% at -3264,39.9,1477 hollowdown:milestone near 13 | to Wat Sparrow
- 356      quests: Two Wagons, Nailed 760 m || What's It Like, Your Side? See Wat Sparrow You are here
- 356      news: The Fourth One They are putting up the toll
- 356      window: Wat Sparrow The Briarvale Coach Bram drives the other half. We've never met. He leaves me notes under the seat. 1 What's It Like, Your Side? 2 Where do your coaches go? To every stable and every waystone you have been to
- 365 # 013-02.09-talk.jpg L10 100% at -3264,39.9,1477 hollowdown:milestone near 12 | to Wat Sparrow
- 365      quests: Two Wagons, Nailed 760 m || What's It Like, Your Side? See Wat Sparrow You are here
- 365      news: The Fourth One They are putting up the toll
- 365      window: Wat Sparrow The Briarvale Coach What's It Like, Your Side? Bram writes, "What's it like, your side?" Nineteen years I've driven it, and I've never looked. There's a view, good water, a wagon somebody left, and something very big by the chalk. Tell me. The seat with the view Wind Seat, levels 10 to 11 The good water The Good Water, levels 10 to 11 The wagon somebody left Fleece Wagon, levels 10 to 11 Something very big Something Large, levels 10 to 11 Reward +1605 experience 3 33 One of these, when it is done AcceptEnter BackEsc
- 397 # 014-02.29-on-the-way.jpg L10 100% at -3171,42.7,1382  near 8 | to What's It Like, Your Side?
- 397      quests: Two Wagons, Nailed 680 m || What's It Like, Your Side? The seat with the view 110 m
- 397      news: The Fourth One They are putting up the toll
- 417 # 015-02.36-area-hollowdown_nine_aunts.jpg L10 100% at -3139,51.3,1345 hollowdown:nine_aunts near 9 | to What's It Like, Your Side?
- 417      quests: Two Wagons, Nailed 650 m || What's It Like, Your Side? The seat with the view 60 m
- 417      news: The Fourth One They are putting up the toll
- 468 # 016-03.06-on-the-way.jpg L10 100% at -3115,60.6,1296 hollowdown:nine_aunts near 6 | to What's It Like, Your Side?
- 468      quests: Two Wagons, Nailed 640 m || What's It Like, Your Side? The seat with the view Right here
- 468      news: The Nine Aunts Levels 10 to 11
- 520 # 017-03.37-on-the-way.jpg L10 100% at -3116,60.5,1297 hollowdown:nine_aunts near 7 | there, and nothing to be seen
- 520      quests: Two Wagons, Nailed 640 m || What's It Like, Your Side? The seat with the view Right here
- 520      news: The Nine Aunts Levels 10 to 11
- 573 # 018-04.07-on-the-way.jpg L10 100% at -3117,60.7,1295 hollowdown:nine_aunts near 7 | there, and nothing to be seen
- 573      quests: Two Wagons, Nailed 640 m || What's It Like, Your Side? The seat with the view Right here
- 573      news: The Nine Aunts Levels 10 to 11
- 624 # 019-04.37-on-the-way.jpg L10 100% at -3117,61.2,1293 hollowdown:nine_aunts near 7 | to What's It Like, Your Side?
- 624      quests: Two Wagons, Nailed 640 m || What's It Like, Your Side? The seat with the view Right here
- 624      news: The Nine Aunts Levels 10 to 11
- 632      HELPED: no further with What's It Like, Your Side? (0,0,0,0), done for him
- 667 # 020-05.07-on-the-way.jpg L10 100% at -3240,39.8,1428 hollowdown:milestone near 8 | to Wat Sparrow
- 667      quests: Two Wagons, Nailed 740 m || What's It Like, Your Side? Return to Wat Sparrow 55 m
- 667      news: Third Milestone Safe ground Where the coach from Briarvale turns round. The fourth one was stolen.
- 689 # 021-05.15-talk.jpg L10 100% at -3264,39.9,1478 hollowdown:milestone near 11 | to Wat Sparrow
- 689      quests: Two Wagons, Nailed 760 m || What's It Like, Your Side? Return to Wat Sparrow You are here
- 689      news: Third Milestone Safe ground
- 689      window: Wat Sparrow The Briarvale Coach What's It Like, Your Side? A cup on a chain, mended with a hair ribbon. He'll like that. "Dear Bram. It is bigger. Come over and see." I crossed that out. And then I thought, the horses could do with a day off. Reward +1605 experience 3 33 Choose one 1 2 3 On you Woollen Drape of the Kiln +1 Power, −1 Armor, −6 Health Hand it in and put it onEnter Hand it in BackEsc
- 698 # 022-05.16-loot.jpg L10 101% at -3264,39.9,1478 hollowdown:milestone near 10 | to Wat Sparrow
- 698      quests: Two Wagons, Nailed 760 m || What's It Like, Your Side? Return to Wat Sparrow You are here
- 698      news: Third Milestone Safe ground
- 698      window: Reward Woollen Drape of the Kiln You are wearing this Worn
- 707 # 023-05.16-settings.jpg L10 100% at -3264,39.9,1478 hollowdown:milestone near 10 | to Clemency Strake
- 707      quests: Two Wagons, Nailed Sit next to Clemency Strake 760 m
- 707      prompt: F Talk to Wat Sparrow
- 707      news: Third Milestone Safe ground
- 707      window: Settings Sound Volume 80% Effects 100% Look F · Frontier As before A · Weathered B · Windswept C · Bold D · Dark painting E · Ink and wash Grass in the wind, clear warm colours, weathered walls. "As before" loads the game again. View Camera shake Reduce flashing Softer hits, steady warnings Shadows Turn off for more speed Soft shade and glow Turn off for more speed Weather Showers, snow and dust that come and go HUD size 100% Mouse Sensitivity 1.0× Game Leave world Back to your characters. Everything is saved. If you leave in the middle of a fight, your character stands there for a few more seconds. Keys Move W A S D Move, the other hand ↑ ← ↓ → Jump Space Turn the camera Shift ← → ↑ ↓ Action bar 1 – = Second bar Shift 1 – = Use on yourself Alt 1 – = Fly down X Horse: on, and off again H Mount up and fly (dev) F9 Auto-attack T Interact / loot F Next enemy Tab Previous enemy Shift Tab Target yourself F1 Target party member 2 F2 Target party member 3 F3 Target party member 4 F4 Target party member 5 F5 Stop cast / clear target Esc Character C Bag B I Abilities P Talents N Map M Quests L Settlement U Finds J Chat Enter Rise again when dead R Enter Close window, open settings Esc
- 707      ON TOP OF EACH OTHER: compass "N NE E SE S SW W NW N NE E" x win.win--settings "Settings Sound Volume 80% "; sign.sign--area "Third Milestone Safe groun" x win.win--settings "Settings Sound Volume 80% "; quest.is-followed "Two Wagons, Nailed Sit nex" x win.win--settings "Settings Sound Volume 80% "; chat "Everything learned up to r" x win.win--settings "Settings Sound Volume 80% "; uf.uf--me "Osric 500 500 0 Rage 10" x win.win--settings "Settings Sound Volume 80% "; hb "⇧1 ⇧2 ⇧3 ⇧4 ⇧5 ⇧6 ⇧7 ⇧8 ⇧9" x win.win--settings "Settings Sound Volume 80% "; xp "+1,605 experience" x win.win--settings "Settings Sound Volume 80% "; prompt "F Talk to Wat Sparrow" x win.win--settings "Settings Sound Volume 80% "
- 715 # 024-05.16-new-work.jpg L10 100% at -3264,39.9,1478 hollowdown:milestone near 12 | to Clemency Strake
- 715      quests: Two Wagons, Nailed Sit next to Clemency Strake 760 m
- 715      prompt: F Talk to Wat Sparrow
- 715      news: Third Milestone Safe ground
- 747 # 025-05.37-on-the-way.jpg L10 100% at -3127,50.0,1475 hollowdown:long_hedges near 9 | to Clemency Strake
- 747      quests: Two Wagons, Nailed Sit next to Clemency Strake 630 m
- 747      news: The Long Hedges Levels 8 to 9 Lanes so deep one sees only sky, and a man with a stick who wants a penny for it.
- 789 # 026-06.07-on-the-way.jpg L10 100% at -2931,57.1,1464 hollowdown:long_hedges near 6 | to Clemency Strake
- 789      quests: Two Wagons, Nailed Sit next to Clemency Strake 430 m
- 789      news: The Long Hedges Levels 8 to 9
- 826 # 027-06.33-fight-hollowdown_tollman.jpg L10 90% at -2831,47.2,1442 hollowdown:long_hedges near 8 | fighting Tollman 254/482, my life 90%
- 826      quests: Two Wagons, Nailed Sit next to Clemency Strake 330 m
- 826      news: The Long Hedges Levels 8 to 9
- 868 # 028-07.03-on-the-way.jpg L10 73% at -2707,35.2,1443 hollowdown:long_hedges near 10 | to Clemency Strake
- 868      quests: Two Wagons, Nailed Sit next to Clemency Strake 210 m
- 868      news: One Short 3 of 10 There are more of them at the bend
- 913 # 029-07.33-on-the-way.jpg L10 100% at -2519,36.4,1474 hollowdown:wethercross near 23 | to Clemency Strake
- 913      quests: Two Wagons, Nailed Sit next to Clemency Strake 20 m
- 913      news: Wethercross Safe ground
- 934 # 030-07.36-talk.jpg L10 100% at -2502,36.7,1469 hollowdown:wethercross near 26 | to Clemency Strake
- 934      quests: Two Wagons, Nailed Sit next to Clemency Strake You are here
- 934      news: Wethercross: this stone knows you now.
- 934      window: Clemency Strake Does the Host's Sums Two Wagons, Nailed You've sat down. Nobody sits down. I sign for four wagons a week. If it wasn't me it'd be somebody who can't add. Nineteen. Yes, I remember those. One of them held the door for me. Reward +685 experience 1 43 I came as askedEnter
- 934      ON TOP OF EACH OTHER: mini "N" x zone "Wethercross: this stone kn"
- 944 # 031-07.36-new-work.jpg L10 100% at -2502,36.7,1469 hollowdown:wethercross near 29 | to Maud Tansley
- 944      quests: Write Down What Floats See Maud Tansley 20 m
- 944      prompt: F Lay a hand on the waystone
- 962 # 032-07.40-talk.jpg L10 100% at -2513,36.3,1485 hollowdown:wethercross near 35 | to Maud Tansley
- 962      quests: Write Down What Floats See Maud Tansley You are here
- 962      news: At Large 0 of 3 Get hold of her
- 962      window: Maud Tansley Bailiff of Hollowdown People tell me I should count people. I tried. They move about, and they lie. 1 Write Down What Floats 2 Up to High Fold 3 Sevens With a Hat On Level 12
- 972 # 033-07.40-talk.jpg L10 100% at -2513,36.3,1485 hollowdown:wethercross near 34 | to Maud Tansley
- 972      quests: Write Down What Floats See Maud Tansley You are here
- 972      news: At Large 0 of 3 Get hold of her
- 972      window: Maud Tansley Bailiff of Hollowdown Write Down What Floats Nether Staithe writes down for me what floats by. Barrels, planks, a drowned calf. Now the ferrywoman's crossed out "barrels" and not put anything instead. Go and ask Joan Keel what the word is. Speak with Joan Keel Nether Staithe, safe ground Reward +460 experience 95 AcceptEnter BackEsc
- 983 # 034-07.40-talk.jpg L10 100% at -2513,36.3,1485 hollowdown:wethercross near 31 | to Maud Tansley
- 983      quests: Write Down What Floats See Maud Tansley You are here
- 983      news: At Large 0 of 3 Get hold of her
- 983      window: Maud Tansley Bailiff of Hollowdown Up to High Fold Gaffer Noakes has counted sheep at High Fold for fifty years. This summer the number he sent me was a word. It means "some". Go up and see him. Take him this tobacco. Speak with Gaffer Noakes High Fold, safe ground Reward +410 experience 80 AcceptEnter BackEsc
- 994 # 035-07.40-new-work.jpg L10 100% at -2513,36.3,1485 hollowdown:wethercross near 30 | to Dorrie Whitlock
- 994      quests: Write Down What Floats 580 m || Up to High Fold 20 m || What They Took for It See Dorrie Whitlock 11 m
- 994      prompt: F Talk to Maud Tansley
- 994      news: At Large 0 of 3 Get hold of her
-1009 # 036-07.42-talk.jpg L10 100% at -2523,36.2,1487 hollowdown:wethercross near 31 | to Dorrie Whitlock
-1009      quests: Write Down What Floats 580 m || Up to High Fold 30 m || What They Took for It See Dorrie Whitlock You are here
-1009      news: At Large 0 of 3 Get hold of her
-1009      window: Dorrie Whitlock Innkeeper Mutton Monday, mutton Tuesday. Wednesday I put a carrot in and call it something else. 1 What They Took for It 2 Show me your wares Your odds and ends are worth coin here 3 A room for the night 25% more experience from kills for 20 minutes. Free
-1019 # 037-07.42-talk.jpg L10 100% at -2523,36.2,1487 hollowdown:wethercross near 31 | to Dorrie Whitlock
-1019      quests: Write Down What Floats 580 m || Up to High Fold 30 m || What They Took for It See Dorrie Whitlock You are here
-1019      news: At Large 0 of 3 Get hold of her
-1019      window: Dorrie Whitlock Innkeeper What They Took for It When people had no pennies left, they took rings. Then boots. A woman came in here Tuesday in her stockings. It's all in their chests, down by the fires. Bring me five of those. Toll chests taken back The Long Hedges, levels 8 to 9 5 Reward +1030 experience 2 14 4 2 AcceptEnter BackEsc
-1053 # 038-08.03-on-the-way.jpg L10 100% at -2578,28.6,1566 hollowdown:wethercross near 2 | to What They Took for It
-1053      quests: Write Down What Floats 500 m || Up to High Fold 120 m || What They Took for It Toll chests taken back 0/5 160 m
-1053      news: Wethercross Safe ground
-1059      in the way: -2578.4,1566.5 towards -2692,1674
-1062      in the way: -2578.3,1566.6 towards -2692,1674
-1065      in the way: -2578.3,1566.6 towards -2692,1674
-1076      in the way: -2578.3,1566.6 towards -2692,1674
-1081      in the way: -2578.4,1566.5 towards -2692,1674
-1083      in the way: -2577.9,1566.9 towards -2692,1674
-1094 # 039-08.33-on-the-way.jpg L10 100% at -2584,29.7,1560 hollowdown:wethercross near 2 | to What They Took for It
-1094      quests: Write Down What Floats 510 m || Up to High Fold 120 m || What They Took for It Toll chests taken back 0/5 160 m
-1094      news: Wethercross Safe ground
-1102      in the way: -2578.4,1566.5 towards -2692,1674
-1104      in the way: -2578.5,1566.4 towards -2692,1674
-1107      in the way: -2578.5,1566.4 towards -2692,1674
-1113      in the way: -2578.4,1566.5 towards -2692,1674
-1116      in the way: -2578.0,1566.9 towards -2692,1674
-1118      in the way: -2578.1,1566.7 towards -2692,1674
-1126      in the way: -2578.3,1566.6 towards -2692,1674
-1137 # 040-09.03-on-the-way.jpg L10 100% at -2578,28.7,1566 hollowdown:wethercross near 2 | to What They Took for It
-1137      quests: Write Down What Floats 500 m || Up to High Fold 120 m || What They Took for It Toll chests taken back 0/5 160 m
-1137      news: Wethercross Safe ground
-1145      in the way: -2578.4,1566.5 towards -2692,1674
-1148      in the way: -2578.4,1566.5 towards -2692,1674
-1156      in the way: -2578.4,1566.5 towards -2692,1674
-1162      in the way: -2578.3,1566.6 towards -2692,1674
-1163      in the way: -2577.8,1567.1 towards -2692,1674
-1172      in the way: -2578.2,1566.6 towards -2692,1674
-1180 # 041-09.33-on-the-way.jpg L10 100% at -2578,28.6,1567 hollowdown:wethercross near 2 | to What They Took for It
-1180      quests: Write Down What Floats 500 m || Up to High Fold 120 m || What They Took for It Toll chests taken back 0/5 160 m
-1180      news: Wethercross Safe ground
-1188      in the way: -2578.4,1566.5 towards -2692,1674
-1190      in the way: -2578.4,1566.5 towards -2692,1674
-1197      in the way: -2578.2,1566.2 towards -2692,1674
-1200      in the way: -2578.2,1566.7 towards -2692,1674
-1201      in the way: -2578.0,1566.9 towards -2692,1674
-1207      in the way: -2578.4,1566.5 towards -2692,1674
-1211      in the way: -2578.2,1566.6 towards -2692,1674
-1222 # 042-10.03-on-the-way.jpg L10 100% at -2578,28.6,1567 hollowdown:wethercross near 2 | to What They Took for It
-1222      quests: Write Down What Floats 500 m || Up to High Fold 120 m || What They Took for It Toll chests taken back 0/5 160 m
-1222      news: Wethercross Safe ground
-1227      in the way: -2578.4,1566.5 towards -2692,1674
-1236      HELPED: no further with What They Took for It (0), done for him
-1266 # 043-10.32-talk.jpg L10 100% at -2522,36.2,1488 hollowdown:wethercross near 20 | to Dorrie Whitlock
-1266      quests: Write Down What Floats 580 m || Up to High Fold 30 m || What They Took for It Return to Dorrie Whitlock You are here
-1266      news: Wethercross Safe ground
-1266      window: Dorrie Whitlock Innkeeper What They Took for It That's the stockings woman's ring. That's her other ring. And a tooth with gold in, well, somebody will have noticed. Eat. You're not paying in here this week. Reward +1030 experience 2 14 4 2 Hand it inEnter BackEsc
-1276 # 044-10.32-new-work.jpg L10 100% at -2522,36.2,1488 hollowdown:wethercross near 25 | to Perpetua Gaunt
-1276      quests: Write Down What Floats 580 m || Up to High Fold 30 m || Four Dozen Candles See Perpetua Gaunt 18 m
-1276      prompt: F Talk to Dorrie Whitlock
-1276      news: Wethercross Safe ground
-1293 # 045-10.33-on-the-way.jpg L10 100% at -2529,36.2,1487 hollowdown:wethercross near 26 | to Perpetua Gaunt
-1293      quests: Write Down What Floats 580 m || Up to High Fold 35 m || Four Dozen Candles See Perpetua Gaunt 12 m
-1293      prompt: F Talk to Dorrie Whitlock
-1293      news: Wethercross Safe ground
-1293 the end {"played":633583.333333334,"deaths":0,"level":10,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:spinners","tale:birds","tale:north","tale:sashes","tale:signal","tale:barrows","tale:bones","tale:words","tale:crown","tale:king","tale:book","tale:road","tale:deserter","tale:eggs","tale:levy","tale:orders","tale:stolen","tale:receipts","tale:rusk","tale:grole","tale:code","tale:crossed_out","tale:roll","tale:moonpetal","tale:silkmother","tale:tallowick","tale:wicks","tale:short","tale:mudwallow","tale:well","tale:boglings","tale:greymaw","tale:pelts","tale:hens","tale:sacks","tale:wax","tale:nineteen","tale:hollowdown:arrivals","tale:hollowdown:tollgate","tale:hollowdown:other_side","tale:hollowdown:singing","tale:hollowdown:small_change"],"log":["tale:hollowdown:downriver ready 0","tale:hollowdown:to_the_fold ready 0"]}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/server/test/openAlone.test.ts (19 tests | 1 failed) 10968ms
+   ❯ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 746ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 507ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 598ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 433ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 737ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 691ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 764ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 645ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 593ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 516ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 467ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 480ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 743ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 501ms
+     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 343ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 403ms
+     × a quest that leads only into such a camp says that one had better bring somebody 6ms
+     ✓ nobody calls for help against somebody alone 0ms
+     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 665ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/openAlone.test.ts > in the open > a quest that leads only into such a camp says that one had better bring somebody
+AssertionError: expected [ Array(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "tale:hollowdown:small_change",
++   "tale:cinderlands:trunks",
++   "tale:cinderlands:t_trunks",
++   "tale:wyrmspine:seams",
++ ]
+
+ ❯ packages/server/test/openAlone.test.ts:35:100
+     33|       const at = b.camps.filter((c) => c.things[g.thing]); return at.l…
+     34|     })));
+     35|     expect(asked.length).toBeGreaterThan(2); expect(asked.filter((t) =…
+       |                                                                                                    ^
+     36|   });
+     37|   it('nobody calls for help against somebody alone', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+   Start at  17:47:24
+   Duration  14.32s (tests 77%, transform 19%, import 4%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/openAlone.test.ts,title=packages/server/test/openAlone.test.ts > in the open > a quest that leads only into such a camp says that one had better bring somebody,line=35,column=100::AssertionError: expected [ Array(4) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "tale:hollowdown:small_change",%0A+   "tale:cinderlands:trunks",%0A+   "tale:cinderlands:t_trunks",%0A+   "tale:wyrmspine:seams",%0A+ ]%0A%0A ❯ packages/server/test/openAlone.test.ts:35:100%0A%0A
