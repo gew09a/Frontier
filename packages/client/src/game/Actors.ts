@@ -26,6 +26,8 @@ export interface Actors {
   hitStop(ids: readonly number[], ms: number): void;
   remove(e: GameEntity): void;
   clear(): void;
+  /** Bodies inside the picture, in the last one. */
+  readonly seen: number;
 }
 
 export interface ActorsDeps {
@@ -46,7 +48,7 @@ export function createActors(d: ActorsDeps): Actors {
   const frustum = new THREE.Frustum();
   const toClip = new THREE.Matrix4();
   const bounds = new THREE.Sphere(new THREE.Vector3(), 2);
-  let frameNo = 0;
+  let frameNo = 0, seen = 0, counting = 0;
   /** Seconds a picture lasts, smoothed. */
   let frameS = 1 / 60;
 
@@ -55,10 +57,11 @@ export function createActors(d: ActorsDeps): Actors {
     e.poseDebt += dt;
     const far2 = (e.x - meX) ** 2 + (e.z - meZ) ** 2;
     let due = true;
+    counting++;
     if (!e.isSelf && e.id !== state.targetId) {
       bounds.center.set(e.x, e.y + v.height * 0.5, e.z);
       bounds.radius = v.height;
-      if (far2 > UNSEEN_MIN_M ** 2 && !frustum.intersectsSphere(bounds)) due = unseenDue(e.poseDebt, frameNo, e.id);
+      if (far2 > UNSEEN_MIN_M ** 2 && !frustum.intersectsSphere(bounds)) { counting--; due = unseenDue(e.poseDebt, frameNo, e.id); }
       else due = (frameNo + e.id) % poseEvery(far2, e.state === 'idle' && e.speed < 0.2 && !e.cast && !(e.shownDoing && BEATS[e.shownDoing]), frameS) === 0;
     }
     if (!due) return 0;
@@ -158,6 +161,7 @@ export function createActors(d: ActorsDeps): Actors {
   };
 
   return {
+    get seen() { return seen; },
     update(dt) {
       let budget = VIEWS_PER_FRAME;
       const serverNow = state.serverNow();
@@ -190,6 +194,7 @@ export function createActors(d: ActorsDeps): Actors {
         v.update(pose, motion);
         footsteps(e, v);
       }
+      seen = counting; counting = 0;
     },
     hitStop(ids, ms) {
       const until = performance.now() + ms;

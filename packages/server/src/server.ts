@@ -11,6 +11,7 @@ import { createDungeonMaster } from './dm/dungeonMaster.ts';
 import { createMockProvider } from './dm/mock.ts';
 import { createOpenAiProvider } from './dm/openai.ts';
 import { addApiRoutes } from './http/api.ts';
+import { addFrameLog } from './http/frameLog.ts';
 import { ApiError, UNAVAILABLE } from './http/errors.ts';
 import { createRouter, sendError, sendJson } from './http/router.ts';
 import { serveStatic } from './http/static.ts';
@@ -67,7 +68,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     port: opts.port ?? 0, host: opts.host ?? '127.0.0.1', production,
     startZone: opts.startZone ?? null, ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production,
     dbDownLimitMs: opts.dbDownLimitMs ?? 60_000, trustProxy: opts.trustProxy ?? false, rateLimitScale: opts.rateLimitScale ?? 1, maxSocketsPerAddress: opts.maxSocketsPerAddress ?? MAX_SOCKETS_PER_ADDRESS, devCommands: opts.devCommands ?? !production,
-    simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, townRaids: opts.townRaids ?? false, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null, dm: { ...DM_DEFAULTS, ...opts.dm },
+    simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, townRaids: opts.townRaids ?? false, frameLog: opts.frameLog ?? null, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null, dm: { ...DM_DEFAULTS, ...opts.dm },
   };
   assertRunnable(config);
   const log = opts.log ?? ((line: string) => console.log(`[server] ${line}`));
@@ -115,7 +116,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   // It works beside the simulation and can only propose: what it wants waits until an administrator approves it.
   const dm = persistence && world.living ? createDungeonMaster({ world: world.living, persistence, providers: [createOpenAiProvider({ key, model, baseUrl }), createMockProvider()], everyDays, log }) : null;
   addApiRoutes(router, {
-    persistence, devCommands: config.devCommands, trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale,
+    persistence, devCommands: config.devCommands, frames: config.frameLog !== null, trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale,
     startZone: world.startZone.def.id, accepting: () => closing === undefined,
     evict: (who, code, message) => {
       gateway.evict(who, code, message);
@@ -171,6 +172,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     const { interval: { mean, p95 }, ...h } = health();
     sendJson(res, h.ok ? 200 : 503, { ...h, interval: { mean, p95 } });
   });
+  addFrameLog(router, { file: config.frameLog, trustProxy: config.trustProxy, server: () => { const h = health(); return { tick: h.tickMs, online: h.players }; } });
   addAdminRoutes(router, {
     token: usableAdminToken(config, log), persistence, control: createWorldControl({ world, dayMs: config.dayMs, health }), dm,
     trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale, accepting: () => closing === undefined, log,
