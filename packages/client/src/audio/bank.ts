@@ -10,6 +10,7 @@ import * as H from './recipes/melee.ts';
 import * as S from './recipes/skills.ts';
 import * as T from './recipes/throats.ts';
 import * as V from './recipes/vale.ts';
+import * as D from './recipes/water.ts';
 import * as G from './recipes/wear.ts';
 import * as K from './recipes/work.ts';
 import * as W from './recipes/world.ts';
@@ -96,6 +97,9 @@ export const BANK = {
   cold_wind: def(L.coldWind, 12, -25, 1, { takes: 1, loop: 1.5, bus: 'ambience' }), tree_wind: def(L.treeWind, 9, -30, 1, { takes: 1, loop: 1.2, bus: 'ambience' }), hearth: def(L.hearth, 10, -22, 1, { takes: 1, loop: 1, bus: 'ambience' }), lake_lap: def(L.lakeLap, 9, -28, 1, { takes: 1, loop: 1.2, bus: 'ambience' }),
   crow: def(L.crow, 1.4, -23, 1, { takes: 4, bus: 'ambience', reach: 30 }), honk: def(L.honk, 0.9, -15, 3, { takes: 4, reach: 46 }), owl: def(L.owl, 1.0, -26, 1, { takes: 2, bus: 'ambience', reach: 30 }), creak: def(L.creak, 1.0, -26, 1, { bus: 'ambience', reach: 22 }), far_bell: def(L.farBell, 3.8, -24, 1, { takes: 1, bus: 'ambience', reach: 60 }), far_frog: def(L.farFrog, 0.9, -26, 1, { bus: 'ambience', reach: 26 }), whisper: def(L.whisper, 1.7, -26, 1, { bus: 'ambience', reach: 20 }), drip: def(L.drip, 0.4, -27, 1, { bus: 'ambience', reach: 18 }),
   // Indoors
+  // Deep water
+  plunge: def(D.plunge, 1.1, -13, 3, { takes: 2 }), surfacing: def(D.surfacing, 0.8, -18, 3, { takes: 2 }), stroke_top: def(D.strokeTop, 0.5, -24, 1), stroke_under: def(D.strokeUnder, 0.65, -23, 1), exhale: def(D.exhale, 0.95, -24, 1),
+  deep_water: def(D.deepWater, 14, -21, 2, { takes: 1, loop: 1.4, bus: 'ambience' }),
   hall_air: def(I.hallAir, 12, -27, 1, { takes: 1, loop: 1.5, bus: 'ambience' }), rain_in: def(I.rainIn, 9, -27, 1, { takes: 1, loop: 1, bus: 'ambience' }), water_in: def(I.waterIn, 10, -27, 1, { takes: 1, loop: 1.2, bus: 'ambience' }), dread: def(I.dread, 10, -19, 2, { takes: 1, loop: 0.6, bus: 'ambience' }),
   toll: def(I.toll, 4.6, -12, 5, { takes: 2, reach: 40 }), gate_iron: def(I.gateIron, 1.3, -13, 4, { takes: 2, reach: 22 }), gate_stone: def(I.gateStone, 1.9, -14, 4, { takes: 2, reach: 22 }), lever_throw: def(I.leverThrow, 0.7, -16, 3, { takes: 2 }), water_rush: def(I.waterRush, 4.4, -13, 4, { takes: 2, reach: 30 }),
   jet_hiss: def(I.jetHiss, 0.95, -19, 2, { takes: 3, reach: 9 }), barrel_roll: def(I.barrelRoll, 1.7, -17, 3, { takes: 3, reach: 14 }), bell_rest: def(I.bellRest, 5.2, -14, 5, one),

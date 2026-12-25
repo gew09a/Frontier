@@ -64,9 +64,9 @@ function planFor(classId: ClassId, p: Person, looks: Looks, pack: boolean): Plan
   if (shown.some((g) => g.slot === 'back')) all.cloak = true;
 
   const steps: Step[] = [];
-  const add = (key: string, home: ClassId, pal: string, company: Company, build: (b: Tailor) => void): void => { steps.push({ key, make: () => stitches({ rig, home: FRAMES[home], frame, pal: paletteOf(pal), with: company }, build) }); };
+  const add = (key: string, home: ClassId, pal: string, company: Company, build: (b: Tailor) => void, held = false): void => { steps.push({ key, make: () => stitches({ rig, home: FRAMES[home], frame, pal: paletteOf(pal), with: company, held }, build) }); };
   for (const r of ALL_REGIONS) if (!hidden.has(r)) add(`${classId}|${r}|${p.key}`, classId, 'undyed', ALONE, (b) => REGIONS[r](b, p));
-  for (const g of shown) { const c = heard(g, all); add(`${classId}|${g.key}|${(g.piece.asks ?? []).filter((q) => c[q]).join('+')}`, g.piece.home, g.pal.name, c, g.piece.build); }
+  for (const g of shown) { const c = heard(g, all); add(`${classId}|${g.key}|${(g.piece.asks ?? []).filter((q) => c[q]).join('+')}`, g.piece.home, g.pal.name, c, g.piece.build, g.slot === 'mainhand' || g.slot === 'offhand'); }
   add(`${classId}|glow`, classId, 'undyed', ALONE, (b) => { for (const n of ['glowR', 'glowL']) castGlow(b, n, 0.085); castGlow(b, 'glowS', 0.12); });
   if (pack) add(`${classId}|pack`, classId, 'undyed', ALONE, (b) => carryPack(b));
   return { key: steps.map((s) => s.key).join('\n'), steps, rig, anims: animsFor(classId, gripOf(classId, main?.weapon, both ? undefined : off?.weapon)), reach: main?.piece.reach ?? off?.piece.reach ?? HANDS };

@@ -104,6 +104,7 @@ export interface Bot {
 
 interface WireCommandParts { seq: number; mx: number; mz: number; yaw: number; jump: boolean; my?: number; fast?: boolean }
 
+let continent: CollisionWorld | null = null;
 const round4 = (v: number): number => Math.round(v * 1e4) / 1e4;
 const POLL_MS = 8;
 /** Longest gap simulated in one go; a stalled test process should not dump seconds of input. */
@@ -158,7 +159,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
   const step: Bot['step'] = (c) => {
     if (!state || !world) throw new Error('bot has not joined yet');
     // Rounded before use, so both sides simulate the very same numbers.
-    const cmd: MoveCommand = { seq: ++seq, mx: round4(c.mx), mz: round4(c.mz), yaw: round4(c.yaw), jump: c.jump, my: state.mode === FLYING ? round4(c.my ?? 0) : 0, fast: state.mode === FLYING && c.fast === true };
+    const cmd: MoveCommand = { seq: ++seq, mx: round4(c.mx), mz: round4(c.mz), yaw: round4(c.yaw), jump: c.jump, my: state.mode !== ON_FOOT ? round4(c.my ?? 0) : 0, fast: state.mode === FLYING && c.fast === true };
     stepMovement(state, cmd, paceAt(pace, cmd.seq), world);
     heading = headingOf(cmd);
     pending.push(cmd);
@@ -213,6 +214,8 @@ export function createBot(opts: BotOptions): Promise<Bot> {
   const build = (zone: ZoneDef): CollisionWorld => {
     halls = isDungeon(zone.id) ? createDungeonCollision(zone) : null;
     if (halls) return halls.world;
+    // The land of the continent is planted as one goes, and sixty of them in one process need not all plant the same wood.
+    if (zone.id === 'continent') return (continent ??= collisionForZone(zone));
     if (zone.id !== 'frontier') return collisionForZone(zone);
     const states: NodeStates = initialNodeStates();
     for (const n of nodes.values()) states[n.id] = { ...states[n.id], owner: n.owner, tier: n.tier, stronghold: n.stronghold, ruined: n.ruined };

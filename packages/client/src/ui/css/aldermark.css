@@ -10,6 +10,14 @@
 .dev-bar button.is-on { background: #7b5a1e; }
 .flight { position: absolute; left: 50%; bottom: 148px; translate: -50% 0; display: flex; align-items: center; gap: 14px; padding: 4px 10px 4px 6px; font: 700 13px/1.2 var(--sans); white-space: nowrap; color: #f2ead8; background: rgba(20, 16, 14, .62); border-radius: 8px; pointer-events: none; }
 .flight[hidden] { display: none; }
+.flight--water { bottom: 176px; }
+.breath { --c: #7fc6d8; position: absolute; left: calc(50% - 110px); bottom: 212px; width: 220px; height: 20px; }
+.breath[hidden] { display: none; }
+.breath__track { position: absolute; inset: 0; overflow: hidden; background: #10181f; border: 3px solid var(--ink); box-shadow: inset 0 0 0 1px var(--brass-lo); }
+.breath__fill { position: absolute; inset: 0; background: linear-gradient(color-mix(in oklab, var(--c) 60%, #fff) 0 18%, var(--c) 18% 58%, color-mix(in oklab, var(--c) 76%, #0d1a24) 58%); will-change: transform; }
+.breath__name { position: absolute; left: 8px; top: 50%; translate: 0 -50%; font: 700 12px/1 var(--sans); color: #fff; text-shadow: 0 1px 2px #0009; }
+.breath__time { position: absolute; right: 8px; top: 50%; translate: 0 -50%; font: 700 13px/1 var(--sans); color: #fff; text-shadow: 0 1px 2px #0009; font-variant-numeric: tabular-nums; }
+.breath.is-low { --c: #d9694a; }
 .flight__key { display: flex; align-items: center; gap: 6px; }
 .flight__reads { display: flex; gap: 10px; padding-left: 12px; border-left: 2px solid rgba(242, 234, 216, .3); font-variant-numeric: tabular-nums; }
 .flight__reads > div { min-width: 62px; text-align: right; }

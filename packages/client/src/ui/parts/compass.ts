@@ -104,13 +104,13 @@ export function createCompass(ui: Ui, parent: HTMLElement, tracking: Tracking): 
       if (slow) { nextSlow = now + 200; findTown(me.x, me.z); }
       const task = tracking.followed, g = task ? tracking.aim(task) : null;
       const away = g ? Math.hypot(g.x - me.x, g.z - me.z) : 0;
-      const goalOn = g !== null && away > g.r;
+      const goalOn = g !== null && away > g.r, lead = goalOn ? tracking.lead(task!) : null;
       goal.shown(goalOn);
       town.shown(hasTown);
       if (goalOn) {
         goal.icon(task!.ready ? 'ready' : 'goal');
-        goal.place(bearing(g.x - me.x, g.z - me.z), heading);
-        if (slow) goal.dist(metres(away));
+        goal.place(bearing(lead!.x - me.x, lead!.z - me.z), heading);
+        if (slow) goal.dist(metres(lead!.away));
       }
       if (hasTown) town.place(bearing(townX - me.x, townZ - me.z), heading);
       const b = bossOf();

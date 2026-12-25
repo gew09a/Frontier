@@ -25,11 +25,14 @@ const wait = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, m
 
 /** Brings them there and keeps them busy until `stop`. */
 export async function gather(url: string, place: CrowdPlace, players: number, o: { sendEveryMs?: number; at?: { x: number; z: number } } = {}): Promise<Crowd> {
-  const s = STAGES[place], rng = mulberry32(4711), bots: Bot[] = [], homes: { x: number; z: number }[] = [], fighting = place === 'fight', roomy = 2.399963;
+  const s = STAGES[place], rng = mulberry32(4711), bots: Bot[] = [], there = new Map<Bot, string>(), want = STAGES[place].goto ? 'continent' : 'briarvale', homes: { x: number; z: number }[] = [], fighting = place === 'fight', roomy = 2.399963;
   let mx = o.at?.x ?? s.x, mz = o.at?.z ?? s.z;
   for (let i = 0; i < players; i++) {
     const classId = CLASS_IDS[i % CLASS_IDS.length]!, bot = await createBot({ url, name: `Folk ${letters(i)}`, classId, sendEveryMs: o.sendEveryMs ?? 100, keep: 200, joinTimeoutMs: 60_000 });
     bots.push(bot);
+    for (const m of bot.messages) if (m.t === 'welcome' || m.t === 'zone') there.set(bot, m.zone);
+    bot.onMessage = (m) => { if (m.t === 'zone') there.set(bot, m.zone); };
+    if (!s.goto && there.get(bot) !== want) bot.send({ t: 'dev', cmd: { k: 'scene', id: 'briarvale' } });
     // Weak enough that what they fight lasts, dressed in anything there is.
     bot.send({ t: 'dev', cmd: { k: 'level', level: fighting ? 5 : 1 + (i * 11) % 50 } });
     bot.send({ t: 'dev', cmd: { k: 'giveSet', ilvl: fighting ? 5 : 3 + (i * 13) % 55, rarity: (['common', 'uncommon', 'rare', 'epic'] as const)[i % 4]! } });
@@ -37,10 +40,8 @@ export async function gather(url: string, place: CrowdPlace, players: number, o:
     if (s.goto) bot.send({ t: 'dev', cmd: { k: 'goto', to: s.goto } });
     await wait(40);
   }
-  // A server that begins somewhere else.
-  if (!s.goto) for (const b of bots) if (b.messages.some((m) => m.t === 'welcome' && m.zone !== 'briarvale')) { b.send({ t: 'dev', cmd: { k: 'scene', id: 'briarvale' } }); await b.waitFor('Briarvale', () => b.messages.some((m) => m.t === 'zone' && m.zone === 'briarvale'), 60_000); }
+  for (const b of bots) await b.waitFor(want, () => there.get(b) === want, 60_000);
   if (s.goto) {
-    for (const b of bots) await b.waitFor('the continent', () => b.messages.some((m) => m.t === 'zone' && m.zone === 'continent') || b.lastSnap !== null && Math.abs(b.predicted.x) + Math.abs(b.predicted.z) > 1000, 60_000).catch(() => {});
     for (const b of bots) b.send({ t: 'dev', cmd: { k: 'fly', on: false } });
     await wait(1500);
     if (!o.at) { mx = bots[0]!.predicted.x; mz = bots[0]!.predicted.z; }

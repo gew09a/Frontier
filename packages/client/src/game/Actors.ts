@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ABILITIES, AURAS, ENEMY_ABILITIES, FLYING, WORLD_ABILITIES, hashString, isDoing, type AbilityDef, type MobAffix, type School } from '@frontier/shared';
+import { ABILITIES, AURAS, DIVING, ENEMY_ABILITIES, FLYING, SWIMMING, WORLD_ABILITIES, hashString, isDoing, type AbilityDef, type MobAffix, type School } from '@frontier/shared';
 import type { CharacterDesc, EventBus } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { mountUp, type Mounted } from '../render/characters/mounted.ts';
@@ -45,7 +45,7 @@ export interface ActorsDeps {
 
 export function createActors(d: ActorsDeps): Actors {
   const { scene, state, bus } = d;
-  const motion = { speed: 0, moveAngle: 0, grounded: true, vy: 0, flying: false };
+  const motion = { speed: 0, moveAngle: 0, grounded: true, vy: 0, flying: false, swim: 0 };
   const castPose: { school: School; kind: string } = { school: 'physical', kind: '' };
   const frozen = new Map<number, number>();
   const frustum = new THREE.Frustum();
@@ -123,7 +123,7 @@ export function createActors(d: ActorsDeps): Actors {
       g.left -= dt;
       if (g.left <= 0) { going.delete(g); away(g.v); continue; }
       g.v.object.position.x += g.vx * dt; g.v.object.position.z += g.vz * dt;
-      motion.speed = g.speed; motion.moveAngle = 0; motion.grounded = true; motion.vy = 0; motion.flying = false;
+      motion.speed = g.speed; motion.moveAngle = 0; motion.grounded = true; motion.vy = 0; motion.flying = false; motion.swim = 0;
       g.v.update(dt, motion);
       g.v.setThere(g.left / GOES_S);
     }
@@ -168,7 +168,7 @@ export function createActors(d: ActorsDeps): Actors {
   };
 
   /** Wing beats already heard, per view: a view that is built again starts over. */
-  const beats = new WeakMap<FrontierCharacter, number>(), blows = new WeakMap<FrontierCharacter, number>();
+  const beats = new WeakMap<FrontierCharacter, number>(), blows = new WeakMap<FrontierCharacter, number>(), strokes = new WeakMap<FrontierCharacter, number>();
   /** The animation knows when a foot lands; sound and dust follow it. */
   const footsteps = (e: GameEntity, v: FrontierCharacter) => {
     if (v.wingbeats !== (beats.get(v) ?? 0)) {
@@ -177,6 +177,7 @@ export function createActors(d: ActorsDeps): Actors {
       if (e.state !== 'dead' && (!p || (e.x - p.x) ** 2 + (e.z - p.z) ** 2 < WINGBEAT_RANGE ** 2)) bus.emit({ e: 'local:wingbeat', id: e.id, def: v.wings, size: v.height, x: e.x, y: e.y + v.height * 0.6, z: e.z });
     }
     if (v.blows !== (blows.get(v) ?? 0)) { blows.set(v, v.blows); bus.emit({ e: 'local:work', id: e.id }); }
+    if (v.strokes !== (strokes.get(v) ?? 0)) { strokes.set(v, v.strokes); const p = state.me; if (e.state !== 'dead' && (!p || (e.x - p.x) ** 2 + (e.z - p.z) ** 2 < FOOTSTEP_RANGE * FOOTSTEP_RANGE)) bus.emit({ e: 'local:stroke', id: e.id, x: e.x, y: e.y, z: e.z, under: e.mode === DIVING }); }
     if (v.footfalls === e.footfalls) return;
     e.footfalls = v.footfalls;
     const me = state.me;
@@ -209,6 +210,7 @@ export function createActors(d: ActorsDeps): Actors {
     motion.grounded = e.grounded;
     motion.vy = e.vy;
     motion.flying = e.mode === FLYING && !e.grounded;
+    motion.swim = e.mode === SWIMMING ? 1 : e.mode === DIVING ? 2 : 0;
     v.update(pose, motion);
     if (!e.isAfar) footsteps(e, v);
   };

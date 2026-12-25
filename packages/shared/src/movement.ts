@@ -1,10 +1,11 @@
 import { AIR_ACCEL, AIR_DECEL, FALL_GRAVITY, GRAVITY, GROUND_ACCEL, GROUND_DECEL, INPUT_DT, JUMP_EARLY, JUMP_GRAVITY, JUMP_LATE, JUMP_SPEED, PLAYER_RADIUS, STEP_AIR, STEP_UP } from './constants.ts';
+import { goesUnder, stepDive } from './diving.ts';
 import { stepFlight } from './flight.ts';
 import { TOUCH, resolveCollisions, standOn, wentOver, type CollisionWorld, type Under } from './world.ts';
 
-/** How somebody gets about. Swimming follows from the water one is in; flying is begun and ended (see flight.ts). */
-export const ON_FOOT = 0, SWIMMING = 1, FLYING = 2;
-export type MoveMode = typeof ON_FOOT | typeof SWIMMING | typeof FLYING;
+/** How somebody gets about. Swimming follows from the water one is in, diving from going under there (see diving.ts); flying is begun and ended (see flight.ts). */
+export const ON_FOOT = 0, SWIMMING = 1, FLYING = 2, DIVING = 3;
+export type MoveMode = typeof ON_FOOT | typeof SWIMMING | typeof FLYING | typeof DIVING;
 
 /**
  * The one movement simulation. The server runs it as truth; the client runs it for
@@ -35,7 +36,7 @@ export interface MoveCommand {
   mx: number; mz: number;
   yaw: number;
   jump: boolean;
-  /** Flying only: up and down, together with mx/mz no longer than 1. */
+  /** Flying and in deep water: up and down, together with mx/mz no longer than 1. */
   my?: number;
   /** Flying only: as fast as it goes. */
   fast?: boolean;
@@ -44,19 +45,23 @@ export interface MoveCommand {
 /** Deeper than this one swims: the feet hang this far below the surface. */
 export const SWIM_DEPTH = 1.3;
 /** Share of the usual speed that is left up to the neck in water, and in lava. */
-const SWIM_PACE = 0.55, LAVA_PACE = 0.35;
+export const SWIM_PACE = 0.55;
+const LAVA_PACE = 0.35;
 /** Hop out of the water: enough for a low bank, and not for a cliff. */
 const SWIM_HOP = 4.6;
-/** A bank this far above the surface can be climbed out onto, however steep it is under water. */
-const LEDGE = 0.6;
+/** A bank or a jetty this far above the surface can be climbed out onto, however steep it is under water. */
+const LEDGE = 0.8;
+/** Deeper in the water than up to the knees one gets out there; not only where one swims, or the last step of a steep shore would hold one fast. */
+const HAULS = 0.4;
 /** How much of the current a swimmer feels. Knee-deep nobody feels it at all. */
-const PUSH = 0.7, PUSH_FROM = 0.4;
+export const PUSH = 0.7;
+const PUSH_FROM = 0.4;
 /** However wild the water, it carries nobody off faster than this, m/s: slower than one swims, or there would be no way out of it. */
-const PUSH_MAX = 2.4;
+export const PUSH_MAX = 2.4;
 /** Whoever comes down faster than this goes under first. */
 const DIVE_FROM = 6;
 /** Nearer to it than this is on the surface. More than a position loses on its way over the wire, or a hop out of the water would be a hop for one side only. */
-const SKIN = 0.01;
+export const SKIN = 0.01;
 const BUOYANCY = 26, WATER_DRAG = 4.5;
 /** Nobody falls faster, m/s. */
 const FALL_MAX = 45;
@@ -124,6 +129,7 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
   const dt = INPUT_DT;
   s.yaw = cmd.yaw;
   if (s.mode === FLYING) { s.on = false; s.want = s.late = 0; stepFlight(s, cmd, speed, world); return; }
+  if (s.mode === DIVING || goesUnder(s, cmd, speed, world)) { s.on = false; s.want = s.late = 0; if (stepDive(s, cmd, speed, world, radius)) return; }
   if (cmd.jump) s.want = JUMP_EARLY; else if (s.want > 0) s.want--;
 
   // Copied out at once: whoever answers may use the same object for the next answer.
@@ -167,7 +173,7 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
   let over = s.on;
   for (let i = 0; i < hops; i++) {
     const dx = (s.vx * dt + pushX) / hops, dz = (s.vz * dt + pushZ) / hops;
-    if (climb !== undefined) { over = step(s, dx, dz, world, climb, swims ? level + LEDGE : -Infinity, radius, hold) || over; continue; }
+    if (climb !== undefined) { over = step(s, dx, dz, world, climb, wet > HAULS ? level + LEDGE : -Infinity, radius, hold) || over; continue; }
     const p = resolveCollisions(world, s.x + dx, s.z + dz, radius, -Infinity, hold);
     s.x = p.x;
     s.z = p.z;
@@ -236,8 +242,11 @@ const FOOT = 0.35;
 /** Where a command is headed: the way it walks, or the way it looks. Both sides work it out from the same numbers. */
 export const headingOf = (cmd: { mx: number; mz: number; yaw: number }): number => (Math.abs(cmd.mx) + Math.abs(cmd.mz) > 0.01 ? Math.atan2(cmd.mx, cmd.mz) : cmd.yaw);
 
-/** Start a dash covering `distance` metres over `seconds` in world direction (dx, dz). */
-export function startDash(s: MoveState, dx: number, dz: number, distance: number, seconds: number, hop = 0): void {
+/** A dash that ends less than this below the surface stays on it. */
+const DIPS = 0.6;
+
+/** Start a dash covering `distance` metres over `seconds` in world direction (dx, dz). `rise`: so many metres up meanwhile (or down), in the water; from the surface it takes one under. */
+export function startDash(s: MoveState, dx: number, dz: number, distance: number, seconds: number, hop = 0, rise = 0): void {
   if (s.mode === FLYING) return;
   const m = Math.hypot(dx, dz) || 1;
   // Whole steps at full speed and one that hands over, and the clock runs out in the middle of that one:
@@ -246,5 +255,7 @@ export function startDash(s: MoveState, dx: number, dz: number, distance: number
   s.dashVx = (dx / m) * v;
   s.dashVz = (dz / m) * v;
   s.dashT = (steps + 0.5) * INPUT_DT;
-  if (hop > 0) { s.vy = hop; s.grounded = s.on = false; }
+  // Nobody hops under water.
+  if (s.mode === SWIMMING && rise < -DIPS) s.mode = DIVING;
+  if (s.mode === DIVING) s.vy = rise / (steps * INPUT_DT); else if (hop > 0) { s.vy = hop; s.grounded = s.on = false; }
 }
