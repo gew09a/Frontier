@@ -39,7 +39,7 @@ const GALLERY_HIGH = 4.5, GALLERY_MOUTH = -259;
 export const CANDLEPIT: Closed = {
   air(world, x, z, thick, out) {
     out.lo = floorUnder(world, x, z, thick) + thick;
-    if (galleryDistance(x, z) < -thick - 0.1) out.hi = out.lo + GALLERY_HIGH - 2 * thick; else if (x > GALLERY_MOUTH) out.hi = out.lo + SKY_M; else no(out);
+    if (galleryDistance(x, z) < -thick - 0.1) out.hi = out.lo + GALLERY_HIGH - 2 * thick; else if (x > GALLERY_MOUTH + thick) out.hi = out.lo + SKY_M; else no(out);
   },
 };
 

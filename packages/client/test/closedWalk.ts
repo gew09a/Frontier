@@ -14,7 +14,7 @@ export interface Space { name: string; world: CollisionWorld; way: { x: number; 
 type Orbit = Pick<OrbitCamera, 'update' | 'snap' | 'setWorld' | 'distance' | 'setClosed'> & { yaw: number; pitch: number };
 type Make = (camera: THREE.PerspectiveCamera, settings: ClientSettings) => Orbit;
 export type Walker = 'runs' | 'looks' | 'fights';
-export interface Count { pictures: number; /** Lens in rock. */ rock: number; /** One sees oneself. */ seen: number; /** Why not: out of the picture, behind rock, so near that one's body goes. */ outside: number; hidden: number; near: number; /** Pictures in which the lens was faster than it may. */ fast: number; /** Fastest it ever was beyond what turning allows, m/s. */ top: number; /** Nearer, further, nearer: turns of more than half a metre, per minute. */ pumps: number; /** Metres back, in the middle. */ back: number; ms: number }
+export interface Count { pictures: number; /** Lens in rock, in a closed space or on the way out of it. */ rock: number; /** One sees oneself. */ seen: number; /** Why not: out of the picture, behind rock, so near that one's body goes. */ outside: number; hidden: number; near: number; /** Pictures in which the lens was faster than it may. */ fast: number; /** Fastest it ever was beyond what turning allows, m/s. */ top: number; /** Nearer, further, nearer: turns of more than half a metre, per minute. */ pumps: number; /** Metres back, in the middle. */ back: number; ms: number }
 export const SETTINGS = { shake: false, mouseSensitivity: 1 } as ClientSettings;
 
 // ── Three caves to try things in ────────────────────────────────────────────────
@@ -112,7 +112,7 @@ export function walk(space: Space, make: Make, walker: Walker, fps = 60, each?: 
   let yaw = Math.atan2(way[1]!.x - x, way[1]!.z - z);
   orbit.snap(yaw);
   const c: Count = { pictures: 0, rock: 0, seen: 0, outside: 0, hidden: 0, near: 0, fast: 0, top: 0, pumps: 0, back: 0, ms: 0 }, booms: number[] = [], p = new THREE.Vector3(), was = { r: 0, u: 0, b: 0, yaw, y: 0 };
-  let turnAt = 0, turning = 0;
+  let turnAt = 0, turning = 0, left = 9;
   while (next < way.length && time < 900) {
     time += dt; n++;
     const to = way[next]!, d = Math.hypot(to.x - x, to.z - z), heading = Math.atan2(to.x - x, to.z - z);
@@ -144,7 +144,9 @@ export function walk(space: Space, make: Make, walker: Walker, fps = 60, each?: 
     const e = cam.position, near = Math.tan((cam.fov * Math.PI) / 360) * cam.near;
     let rock = solid(space, e.x, e.y, e.z, 0, x, z);
     for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) { p.set(a * near * cam.aspect, b * near, -cam.near).applyMatrix4(cam.matrixWorld); rock ||= solid(space, p.x, p.y, p.z, 0, x, z); }
-    if (rock) c.rock++;
+    // Under the open sky it is as it was before; the first second out of the door is ours.
+    left = space.closed(x, z) ? 0 : left + dt;
+    if (rock && left < 1) c.rock++;
     p.set(x, y + 1.25, z).project(cam);
     const framed = Math.abs(p.x) < 0.98 && Math.abs(p.y) < 0.98 && p.z < 1; let clear = true; const parts = Math.ceil(Math.hypot(e.x - x, e.z - z, e.y - y - 1.25) / 0.15);
     for (let i = 1; i < parts && clear; i++) { const t = i / parts; if (solid(space, x + (e.x - x) * t, y + 1.25 + (e.y - y - 1.25) * t, z + (e.z - z) * t, 0, x, z)) clear = false; }

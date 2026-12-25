@@ -72,7 +72,7 @@ const SHEET_M = 0.25, SHEET_N = 256, BELIEVED = 1.5;
 const ROCK_M = 24;
 /**
  * A room asked for once at every point and remembered: two dozen looks round in every picture go over the same few square metres. Between the points it is as they
- * are, so a wall begins at the last point before it, never later. `clock` in seconds.
+ * are, which at the edge of a vault can be a foot out: good for looking round, not for standing there. `clock` in seconds.
  */
 export function sheetOf(room: Room, clock: () => number): Room {
   const n = SHEET_N, lo = new Float32Array(n * n), hi = new Float32Array(n * n), at = new Int32Array(n * n).fill(0x7fffffff), when = new Float32Array(n * n), got: Gap = { lo: 0, hi: 0 };
@@ -108,7 +108,7 @@ export interface ClosedLens {
   /** How far one sees from here towards `yaw` + half a turn, metres level, up to `reach`. */
   sight(room: Room, x: number, y: number, z: number, yaw: number, reach: number): number;
   /** One picture further. (x, y, z): the pivot. `wish`: metres back it would like to be, `rise`: metres up for each of them. */
-  step(room: Room, dt: number, x: number, y: number, z: number, yaw: number, wish: number, rise: number): void;
+  step(room: Room, /** The same, not remembered but asked: for the place it goes to in the end. */ exact: Room, dt: number, x: number, y: number, z: number, yaw: number, wish: number, rise: number): void;
 }
 
 const damp = (halfLife: number, dt: number): number => 1 - 0.5 ** (dt / halfLife);
@@ -163,7 +163,7 @@ export function createClosedLens(): ClosedLens {
       return from;
     },
     begin(back, beside, rise) { h = back; s = rise; a = beside; side = 0; offX = offZ = 0; rested = lost = 0; lastX = NaN; vx = vz = turning = 0; },
-    step(room, dt, x, y, z, yaw, wish, rise) {
+    step(room, exact, dt, x, y, z, yaw, wish, rise) {
       if (dt <= 0) return;
       if (Number.isNaN(lastX)) { lastX = x; lastZ = z; lastYaw = yaw; }
       let turned = yaw - lastYaw; turned -= Math.round(turned / (Math.PI * 2)) * Math.PI * 2;
@@ -206,7 +206,7 @@ export function createClosedLens(): ClosedLens {
       }
 
       // Never further than one sees: by coming nearer, or past the corner by a step to the side, whichever is shorter.
-      let clear = free(room, x, y, z, yaw + a1, h1, TIGHT);
+      let clear = free(exact, x, y, z, yaw + a1, h1, TIGHT);
       if (clear < h1 - 1e-6) {
         let near = Infinity, turn = 0;
         for (const f of FAN) {
@@ -216,9 +216,9 @@ export function createClosedLens(): ClosedLens {
         if (near < Infinity) {
           // As little as is enough.
           let on = 1, off = 0;
-          for (let i = 0; i < 6; i++) { const m = (on + off) / 2; if (free(room, x, y, z, yaw + a1 + turn * m, h1, TIGHT) >= h1 - 1e-6) on = m; else off = m; }
+          for (let i = 0; i < 6; i++) { const m = (on + off) / 2; if (free(exact, x, y, z, yaw + a1 + turn * m, h1, TIGHT) >= h1 - 1e-6) on = m; else off = m; }
           a1 += turn * on;
-          clear = free(room, x, y, z, yaw + a1, h1, TIGHT);
+          clear = free(exact, x, y, z, yaw + a1, h1, TIGHT);
         }
         h1 = Math.min(h1, clear);
       }
@@ -231,7 +231,7 @@ export function createClosedLens(): ClosedLens {
       let px = Math.sin(a) * h, pz = Math.cos(a) * h, py = s * h, may = (LENS_SPEED + LENS_TURN * Math.abs(turned / dt)) * dt;
       const tx = Math.sin(a1) * h1, tz = Math.cos(a1) * h1, ty = s1 * h1, cy = Math.cos(yaw), sy = Math.sin(yaw);
       /** Up or down to where there is air, `right` and `back` of the pivot. Infinity: nowhere. */
-      const lift = (right: number, back: number, up: number): number => { room(x - cy * right - sy * back, z + sy * right - cy * back, gap); return gap.lo > gap.hi ? Infinity : clamp(y + up, gap.lo, gap.hi) - y; };
+      const lift = (right: number, back: number, up: number): number => { exact(x - cy * right - sy * back, z + sy * right - cy * back, gap); return gap.lo > gap.hi ? Infinity : clamp(y + up, gap.lo, gap.hi) - y; };
       const here = lift(px, pz, py);
       if (Math.abs(here - py) > 1e-6) {
         let least = Math.abs(here - py), qx = px, qz = pz, qy = here;
@@ -250,7 +250,7 @@ export function createClosedLens(): ClosedLens {
       }
       h1 = Math.max(0.02, Math.hypot(px, pz)); a1 = Math.atan2(px, pz); s1 = py / h1;
       // Behind a corner it does not stay: if there is no way round, it goes there at once.
-      lost = free(room, x, y, z, yaw + a1, h1) < h1 - 0.02 || s1 < least - 0.03 || s1 > most + 0.03 || Math.abs(a1) > ROUND ? lost + dt * (Math.abs(a1) > ROUND ? 3 : 1) : 0;
+      lost = free(exact, x, y, z, yaw + a1, h1) < h1 - 0.02 || s1 < least - 0.03 || s1 > most + 0.03 || Math.abs(a1) > ROUND ? lost + dt * (Math.abs(a1) > ROUND ? 3 : 1) : 0;
       h = h1; a = a1; s = s1;
     },
   };

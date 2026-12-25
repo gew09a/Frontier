@@ -137,7 +137,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   const lookAt = new THREE.Vector3();
   /** Closed spaces: where the lens is, the room it is in, and how far over the shoulder. */
   const lens = createClosedLens();
-  let closed: Closed | null = null, room: Room | null = null, shoulder = 0, faded = 0;
+  let closed: Closed | null = null, room: Room | null = null, exact: Room = () => {}, shoulder = 0, faded = 0;
   /** Lens and aim, seen over the shoulder: right, up, back of the pivot. `rest`: what is left of the pose of the room one has just left. */
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), restEye = new THREE.Vector3(), restAim = new THREE.Vector3();
   /** Degrees the view is wider, and what it is without that. */
@@ -173,7 +173,8 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   const enter = (into: Closed): void => {
     const thick = lensOf(camera.near), here = world!;
     closed = into;
-    room = sheetOf((x, z, gap) => into.air(here, x, z, thick, gap), () => time);
+    exact = (x, z, gap) => into.air(here, x, z, thick, gap);
+    room = sheetOf(exact, () => time);
     const back = Math.max(0.05, Math.hypot(eye.x - shoulder, eye.z));
     lens.begin(back, Math.atan2(eye.x - shoulder, eye.z), eye.y / back);
     restEye.set(0, 0, 0);
@@ -182,8 +183,8 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   const indoors = (dt: number, reach: number, pitch: number, near: number): void => {
     const sy = Math.sin(self.yaw), cy = Math.cos(self.yaw), at = lens.anchor(room!, dt, pivot.x, pivot.y, pivot.z), offX = at.x - pivot.x, offZ = at.z - pivot.z;
     pivot.y = at.y;
-    shoulder = Math.min(lens.sight(room!, at.x, at.y, at.z, self.yaw + Math.PI / 2, near * 0.35), shoulder + (near * 0.35 - shoulder) * damp(0.12, dt));
-    lens.step(room!, dt, at.x - cy * shoulder, at.y, at.z + sy * shoulder, self.yaw, reach * Math.cos(pitch), Math.tan(pitch));
+    shoulder = Math.min(lens.sight(exact, at.x, at.y, at.z, self.yaw + Math.PI / 2, near * 0.35), shoulder + (near * 0.35 - shoulder) * damp(0.12, dt));
+    lens.step(room!, exact, dt, at.x - cy * shoulder, at.y, at.z + sy * shoulder, self.yaw, reach * Math.cos(pitch), Math.tan(pitch));
     const beside = Math.sin(lens.a) * lens.h, back = Math.cos(lens.a) * lens.h;
     boom = lens.h * Math.hypot(1, lens.s);
     eye.set(shoulder + beside - cy * offX + sy * offZ, lens.s * lens.h, back - sy * offX - cy * offZ);
