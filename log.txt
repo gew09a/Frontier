@@ -1,33 +1,17 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 9 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3338) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 44.1 kHz (8.8s)
-  ✓  2 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 48 kHz (4.5s)
-  ✓  3 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 96 kHz (4.5s)
-  ✓  4 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 192 kHz (4.5s)
-  ✓  5 tests/e2e/m7-machines.spec.ts:28:3 › M7 other machines › the front door by hand, at 48 kHz: the form gives way to the world (5.1s)
-  ✓  6 tests/e2e/m7-machines.spec.ts:39:3 › M7 other machines › a browser that blocks site storage: nothing is remembered, everything works (4.3s)
-  ✓  7 tests/e2e/m7-machines.spec.ts:49:3 › M7 other machines › sound that does not work at all costs the sound, not the game (3.1s)
-  ✓  8 tests/e2e/m7-machines.spec.ts:56:3 › M7 other machines › a part that breaks on this machine is left out, and said so in the console (3.4s)
-  ✓  9 tests/e2e/m7-machines.spec.ts:64:3 › M7 other machines › a server that never lets anybody in: after a while the page says where it stopped (28.1s)
+ ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 96680ms
+   ✓ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 12015ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 56110ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 6029ms
+     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 18815ms
+     ✓ is worked out in pieces that no tick feels 1373ms
+     ✓ is the same every time, on both sides 1449ms
 
-  9 passed (1.7m)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  19:40:18
+   Duration  101.55s (tests 95%, transform 4%, import 1%)
+
