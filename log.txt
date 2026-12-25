@@ -1,81 +1,90 @@
+72:02  L14  place   Oxcombe
+72:09  L14  person  Edie Beckett
+72:19  L14  person  Church Door
+72:20  L14  person  Widow Sorrel
+72:42  L14  place   The Old Bed
+73:11  off the horse at -1727, 2089, 40 m from a road, 100%, by hollowdown:drowned_pilgrim 12 from 15 m, hollowdown:unclaimed 12 from 15 m
+73:56  L14          -> to Nan Withy with Where the River Was (241 m)
+74:10  off the horse at -1920, 2066, 40 m from a road, 100%, by hollowdown:drowned_pilgrim 13 from 14 m, hollowdown:unclaimed 13 from 17 m
+track -3248,1452 -3216,1449 -3183,1444 -3178,1443 -3178,1443 -3178,1443 -3178,1443 -3178,1443 -3161,1441 -3159,1440 -3151,1440 -3151,1440 -3168,1440 -3175,1440 -3182,1440 -3188,1441 -3195,1441 -3202,1
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/vale.test.ts (28 tests) 8678ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 7972ms
- ✓ packages/shared/test/items.test.ts (36 tests) 2165ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 687ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 328ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 408ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
-
- ✓ packages/client/test/continent.test.ts (19 tests) 25798ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10649ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 5839ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 7547ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1049ms
- ✓ packages/server/test/server.test.ts (15 tests) 46881ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 4755ms
-     ✓ serves static files without ever leaving the folder 318ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4411ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3383ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20364ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4721ms
-     ✓ shows other players running, jumping and stopping 1295ms
-     ✓ bounds a client that sends commands 10x too fast 4322ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 546ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 605ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 448ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 509ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 449ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 298ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 145ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 75ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46212ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 507ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9586ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 907ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 12ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 44132ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5340ms
-     ✓ see garrisons only where a hold stands on them 861ms
-     ✓ are crossed by the Host, and not used by it 452ms
-     ✓ are walked from end to end, and nobody goes for the traveller 21335ms
-     ✓ are ridden as well, and nobody goes for the rider 15540ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 11ms
- ✓ packages/client/test/stones.test.ts (4 tests) 767ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 61ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 481ms
-   ✓ telegraph geometry (3)
-     ✓ covers every enemy telegraph with its ground patch 360ms
- ✓ packages/client/test/animator.test.ts (8 tests) 96ms
- ✓ packages/server/test/ready.test.ts (5 tests) 5008ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 4329ms
-
- Test Files  16 passed (16)
-      Tests  240 passed (240)
-   Start at  15:09:42
-   Duration  197.23s (tests 92%, import 4%, transform 3%)
-
+mage: level 14 after 75 min, 2 deaths, 127 kills, 13 quests, 18103 coins, 34 rides, off again for a fight 20 times; xp discovery 7585, kill 13713, objective 3300, quest 16665
+levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 9:59  13 at 39:19  14 at 66:08
+more than 3 min without news: 24:53-27:59 after Fustian Cowl (common head 12); 35:07-38:23 after The Nine Aunts; 44:32-47:52 after The White Ewe; 52:07-55:36 after Tor Ogre; 63:00-66:08 after The Old 
+time: walk 60%, fight 16%, read 10%, rest 4%, work 5%, idle 5%, dead 0%; words 7% of it all, the rest of the reading is buttons and lessons (offers 4.7%, rewards 2.3%, buttons 1.8%, clothes 0.4%, less
+min  walk fight read rest work  alone  where | new
+  0    19   18    0   14   10     1  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
+  1    13    0    2    0   43     0  The Long Hedges, Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+  2    50    0    8    0    0     1  Third Milestone, The Long Hedges | quest The Fourth One Was Stolen
+  3    33    0   27    0    0     0  The Long Hedges, Wethercross | person Perkin; person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; person Tam Fletcher; person Do
+  4    60    0    0    0    0     0  Wethercross | 
+  5    44    0   13    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); quest Four Dozen Candles
+  6    29    0   27    0    0    11  Wethercross | quest The Keeper of Tolls; quest Once a Month, on Foot; person Abel Crouch; quest Digging the Wrong Way
+  7    38   15    0    0    6    20  Wethercross | foe Down Wolf; foe Tor Ram; foe Downs Ghoul
+  8    29   11    0   13    6     2  Gallows Rise | foe Osier Bogling; place Gallows Rise
+  9    25    0   10    0    0     0  Gallows Rise | person Josse Tully; foe Gorged Ghoul; event Twenty; foe Mother Midden; event Twenty: By the books of the Host you have served for one day, with dist
+ 10    23   10   22    0    2     0  Gallows Rise | done Digging the Wrong Way; gear Fustian Cuffs of the West Wind (uncommon wrists 11); gear Fustian Cuffs of the West Wind (uncommon wrists 11); ques
+ 11    13   35    0    0    3     0  Gallows Rise | event died
+ 12    46    4    0    0    1     2  Gallows Rise | event died
+ 13    60    0    0    0    0     3  Long Quern | foe Meadow Toad; foe Letter Crow; foe Hop Boar; foe Let-Go Hound; foe Provost's Man; place Long Quern
+ 14    54    0    0    0    1     0   | 
+ 15    55    0    2    0    0     7  Long Quern, Gallows Rise, Wethercross | person Ned Ostler
+ 16    42    0    8    0    0    33  Wethercross | person Clemency Strake; skill Rime Lance 2; skill Frost Nova 3
+ 17    44    0   13    0    0    14  Wethercross, The Millrace | quest Very Full, and Very Light; person Old Fitch; person Bess Cutler; place The Millrace
+ 18    55    4    0    0    1    27  The Millrace, Nether Staithe | event The Men; foe Osier Croaker; foe Ash Levy; foe Host Crossbow; place Nether Staithe
+ 19    10    0   46    0    0     3  Nether Staithe | person Joan Keel; person Ferry Post; done Write Down What Floats; quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl
+ 20    25    0   31    0    0     4  Nether Staithe | done Four Dozen Candles; quest Paid in Full; person Piers Lannock; quest Lamps on the Wrong Bank; quest The Second Book; person Tibb Arkle; foe Un
+ 21    52    2    0    0    4    13  Nether Staithe, The Osiers | place The Osiers
+ 22    18   28    2    0    5     0  The Osiers | event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave 1 of 3; event Rung Once for the Living: Wave 2 of 3; foe Drowned
+ 23    47    0   12    0    0    25  The Osiers, Nether Staithe | done Rung Once for the Living; gear Copper Signet of the West Wind (uncommon finger 11); gear Copper Signet of the West Wind (uncommon
+ 24    23   33    2    0    2     0  Pennyfield | foe Penny Shade; place Pennyfield; gear Fustian Cowl (common head 12)
+ 25    18   29    0   10    2     0  Pennyfield | 
+ 26    27   22    0    0    9     2  Pennyfield | 
+ 27    22   12    0    9   15     0  Pennyfield | foe Ash Hound
+ 28    60    0    0    0    0     7  Pennyfield, The Sheepwalks, High Fold | place The Sheepwalks; foe Grey Nan; event Four Dogs Short; place High Fold
+ 29    46    0   11    0    0    20  High Fold | person Barn Door; person Diggory Rudd; person Gaffer Noakes; done Up to High Fold
+ 30    22    0   32    0    0    11  High Fold | quest A Better Shepherd; quest From the Top; person Rosamund Noakes; quest The Man With the Tape; quest As If You Were Late
+ 31    58    0    0    0    0    40  High Fold | 
+ 32    54    5    0    0    1    14  High Fold, The Long Hedges | foe Mag Harrow
+ 33    36   20    2    0    1     5  The Long Hedges | gear Fustian Gown of Hail (uncommon chest 12); event One Short
+ 34    38    0   21    0    0     0  The Long Hedges, Wethercross | event One Short: They have their number again. One boot is still lying in the road. (bad); done The Keeper of Tolls; gear Courier's 
+ 35    31   25    0    0    4     0  The Long Hedges, The Nine Aunts | foe Stone Harpy; foe Harpy Scold; place The Nine Aunts
+ 36    26    8    0   16    8     0  The Nine Aunts | 
+ 37    39   10    0   10    1     0  The Long Hedges | 
+ 38    59    0    0    1    0     3  The Long Hedges, Third Milestone, High Fold | person Wat Sparrow
+ 39    41    0   16    0    0    18  High Fold, The Sheepwalks | person Hob Marrable; level level 13; quest Shorn in January
+ 40    44   15    0    0    1     0  The Sheepwalks | foe Low Water Netter
+ 41    29   27    0    0    4     0  The Sheepwalks, The Barge Graves | foe Low Water Man; place The Barge Graves; foe Jess Low-Water
+ 42    41   12    0    0    6     0  The Barge Graves | 
+ 43    25    6    0    0    4     0  The Barge Graves | event The Other End; event The Other End: Ninety paces, and a person. It will be in the book. (good)
+ 44    38    0   18    0    0     1  The White Ewe | person Lucian Frye; done The Man With the Tape; quest The One Who Said Something; place The White Ewe
+ 45    33   20    0    5    2     0  The White Ewe, The Barge Graves | 
+ 46    37    5    0    8    0     0  The Barge Graves | 
+ 47    24   17    6   12    2     0  The Barge Graves, The Sheepwalks | person Enoch Trow
+ 48     8   14   29    5    1     0  The Sheepwalks, The Barge Graves | done Lamps on the Wrong Bank; gear Fustian Cowl of the Quarry (uncommon head 11); gear Fustian Cowl of the Quarry (uncommon head
+ 49    26   26    0    5    2     2  The Barge Graves | 
+ 50    11   29    2   14    2     0  The Barge Graves | gear Redhanded Handwraps (rare hands 12)
+ 51    28   13   15    0    1     0  The Barge Graves, The Sheepwalks | gear Copper Lodestone of the Kiln (uncommon trinket 14); gear Cutpurse's Gloves (rare hands 14); done Low Water; gear Weathervan
+ 52    54    0    0    0    6     0  The Sheepwalks, Wether Tor | place Wether Tor; foe Tor Ogre
+ 53    38   19    0    0    3     0  Wether Tor | 
+ 54    51    2    0    0    4     0  Wether Tor | 
+ 55    52    4    0    0    1     0  Wether Tor, Pennyfield | foe Handprint Pike; foe Fire-Pot Boy
+ 56    43   14    0    0    2     0  Pennyfield, The Osiers | 
+ 57    23    0   37    0    0    15  Nether Staithe | done Forty Hundredweight; done Very Full, and Very Light; done Paid in Full
+ 58    32    5   21    0    1    10  Nether Staithe, The Millrace | quest Other People's Pennies; quest Where the River Was; quest Ask the Corn Lady
+ 59    18   21    0    0   16     0  The Millrace | event The Men: She is writing you down. There is no column for it. (good)
+ 60    46    8    0    0    1     0  The Millrace | 
+ 61    40   17    2    0    1     0  The Abbey Water | foe Bell Walker; foe Sister of the Hook; foe Drowned Lay Brother; place The Abbey Water; gear Fustian Hood of Hail (uncommon head 13)
+ 62    42   17    0    0    1     0  The Abbey Water | 
+ 63    49   10    0    0    1     0  The Abbey Water | foe The Old Ferryman
+ 64    35   11    0   13    1     3  The Abbey Water | 
+ 65    10   13    0   12   11     3   | 
+ 66    28   21    0    0    3     0   | level level 14
+ 67    43   11    0    0    1     0   | 
+ 68    23   25    0   10    2     0   | 
+ 69    53    6    0    0    1     0   | foe Prize Sow; foe Prize Cockerel
+ 70    47    6    0    0    2     1   | foe Prize Tup
+ 71    35   11    0   13    2     1   | 
+ 72    50    5    0    0    4    26  Oxcombe, The Old Bed | place Oxcombe; person Edie Beckett; person Church Door; person Widow Sorrel; place The Old Bed
+ 73    34   14    0    0   10     0  The Old Bed | 
+ 74    32   26    0    0    2     0  The Old Bed | 
