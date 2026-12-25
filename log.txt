@@ -1,15 +1,81 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 36198ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 30480ms
-     ✓ remembers who was killed, also while nobody is there 444ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4548ms
+ ✓ packages/server/test/settlements.test.ts (21 tests) 12182ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 2102ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 3005ms
+   ✓ running it (6)
+     ✓ lets somebody run one place only 632ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 419ms
+     ✓ sends coaches between places that have stables 662ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 537ms
+     ✓ leave something to mend when nobody holds them 373ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 472ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 17ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 11307ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 7960ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 522ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1774ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 5877ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 952ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 437ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 557ms
+     ✓ is shared by everybody who looks the same, and thrown away in the end 310ms
+ ✓ packages/server/test/dmMock.test.ts (35 tests) 148ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46252ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 545ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9588ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 905ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 118ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 9ms
+ ✓ packages/shared/test/dungeons.test.ts (11 tests) 1709ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1146ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 8ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 67677ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 6464ms
+     ✓ never disagrees with the server about a town that grows around a running player 21351ms
+     ✓ slides out from under a house that goes up right where I stand 6422ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2130ms
+     ✓ never disagrees with the server about a town that grows around a running player 23214ms
+     ✓ slides out from under a house that goes up right where I stand 8094ms
+ ✓ packages/client/test/adaptive.test.ts (12 tests) 31ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 15141ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1216ms
+     ✓ holds its rules whatever the land is like (stage 4) 2127ms
+     ✓ holds its rules whatever the land is like (stage 5) 4389ms
+     ✓ holds its rules whatever the land is like (stage 6) 5617ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1617ms
+ ✓ packages/server/test/openRoads.test.ts (4 tests) 32014ms
+   ✓ the roads of the continent (4)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5466ms
+     ✓ see garrisons only where a hold stands on them 864ms
+     ✓ are crossed by the Host, and not used by it 460ms
+     ✓ are walked from end to end, and nobody goes for the traveller 24597ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 12ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 5058ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 4323ms
 
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  03:40:34
-   Duration  39.83s (tests 91%, transform 7%, import 1%)
+ Test Files  16 passed (16)
+      Tests  418 passed (418)
+   Start at  03:37:59
+   Duration  211.93s (tests 94%, import 3%, transform 3%)
 
