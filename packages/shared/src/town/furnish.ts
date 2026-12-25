@@ -2,7 +2,7 @@ import { cos, sin } from '../exact.ts';
 import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import { mulberry32, type Rng } from '../rng.ts';
 import { LOW } from './kinds.ts';
-import { richAt } from './landmarks.ts';
+import { ASIDE, richAt } from './landmarks.ts';
 import { widthAt } from './plots.ts';
 import { hypot, Grid, alongYaw, areaOf, clash, cornersOf, far, from, mix, seenFrom, within, type Pt, type Rect } from './shape.ts';
 import type { Boundary, Door, Patch, Path, Placed, Plot, TownInput, TownLand } from './types.ts';
@@ -195,7 +195,8 @@ function trade(g: Ground, p: Plot, o: TownInput, r: Rng): void {
   if (p.kind === 'tithe_barn') { manor(g, p, o, r); return; }
   if (p.kind === 'tree_ring') { corner(g, p, r); return; }
   const kind = p.kind!, { hx, hz } = halvesOf(kind), at = (u: number, v: number): Pt => from(p, u, -v), yaw = p.yaw, seed = (): number => Math.floor(r() * 1e6), side = p.seed % 2 ? 1 : -1, spare = Math.max(0, p.w / 2 - hx - 0.25);
-  const land = o.most <= 4, home = p.use === 'house', free = kind === 'chapel' ? 0 : home || kind === 'stables' || kind === 'smithy' || kind === 'inn' ? side * spare : 0, /* The steward's ground may be shallow: nothing stands further back than it reaches. */ room = p.lot === undefined ? 99 : Math.max(0.12, p.d - hz * 2 - 0.2), deep = Math.min(room, kind === 'chapel' ? 4.4 : kind === 'minster' ? Math.max(0.5, Math.min(3, p.d - hz * 2 - 0.5)) : kind === 'great_tower' ? 0.25 : land ? 1.2 + r() * 1.6 : 0.12 + r() * 0.5), look = seed(), h = [0, 1.4, 2.8, -1, 4.2].reduce<Stood | null>((got, back) => got ?? house(g, p, kind, back < 0 ? 0 : free, Math.min(room, deep + Math.max(0, back)), { seed: look, sure: true, more: home ? {} : { open: true } }), null);
+  const land = o.most <= 4, home = p.use === 'house', free = kind === 'chapel' ? 0 : home || kind === 'stables' || kind === 'smithy' || kind === 'inn' ? side * spare : 0, /* The steward's ground may be shallow: nothing stands further back than it reaches. */ room = p.lot === undefined ? 99 : Math.max(0.12, p.d - hz * 2 - 0.2), deep = Math.min(room, kind === 'chapel' ? 4.4 : kind === 'minster' ? Math.max(0.5, Math.min(3, p.d - hz * 2 - 0.5)) : kind === 'great_tower' ? 0.25 : land ? 1.2 + r() * 1.6 : 0.12 + r() * 0.5), look = seed(), more = { seed: look, sure: true, more: home ? {} : { open: true as const } }, h = kind === 'minster' ? ASIDE.reduce<Stood | null>((any, u) => [0, -1.2, -2.5].reduce<Stood | null>((got, back) => got ?? house(g, p, kind, u, Math.max(0.5, deep + back), more), any), null)
+    : [0, 1.4, 2.8, -1, 4.2].reduce<Stood | null>((got, back) => got ?? house(g, p, kind, back < 0 ? 0 : free, Math.min(room, deep + Math.max(0, back)), more), null);
   if (!h) { green(g, p, o, r); return; }
   if (kind === 'inn') { const b = at(h.du + 1.7, land ? 0.7 : -0.25); g.put('ale_pole', b.x, b.z, p.yaw, { seed: 1, gap: 0 }); }
   if (land) for (let i = 0; i < 9; i++) { const q = seenFrom(p, mix(mix(p.quad[0], p.quad[1], 0.06 + r() * 0.88), mix(p.quad[3], p.quad[2], 0.06 + r() * 0.88), 0.55 + r() * 0.4)), b = at(q[0], -q[1]); if (r() < 0.45) g.tree(b.x, b.z, 'about', r(), 1); else g.put('garden_bush', b.x, b.z, r() * 6, { seed: seed(), gap: 0.2 }); }
@@ -226,9 +227,9 @@ function churchyard(g: Ground, p: Plot, o: TownInput, h: Stood, r: Rng): void {
   // A gap wide enough for six men and what they carry.
   for (const k of [-1, 1]) { const b = at(k * 1.35, 0.3); g.put('gate_post', b.x, b.z, yaw, { any: true, seed: p.seed }); g.run('low_wall', at(k * 1.7, 0.3), at(k * (p.w / 2 - 0.1), 0.3), p.seed + k); }
   const q = p.quad; g.run('low_wall', q[0], q[3], p.seed + 21, -0.1); g.run('low_wall', q[1], q[2], p.seed + 22, -0.1); g.run('low_wall', q[3], q[2], p.seed + 23, -0.1);
-  for (const s of [-1, 1]) { g.paths.push({ points: [at(0, 1.6), at(s * (h.hx + 1), 2.2), at(s * (h.hx + 1), p.d - 1.6)], half: 0.5, laid: false }); g.block({ ...at(s * (h.hx + 1), p.d / 2), yaw, hx: 0.45, hz: p.d / 2 - 2 }, true); for (let v = 4.4; v < p.d - 1.4; v += 2.5) for (let u = h.hx + 2.4; u < p.w / 2 - 0.6; u += 1.7) { const b = at(s * u + (r() - 0.5) * 0.3, v + (r() - 0.5) * 0.3); if (r() < 0.86) g.put('gravestone', b.x, b.z, yaw + (r() - 0.5) * 0.24, { seed: Math.floor(r() * 1e6), gap: 0.05 }); } }
+  for (const s of [-1, 1]) { g.paths.push({ points: [at(0, 1.6), at(h.u + s * (h.hx + 1), 2.2), at(h.u + s * (h.hx + 1), p.d - 1.6)], half: 0.5, laid: false }); g.block({ ...at(h.u + s * (h.hx + 1), p.d / 2), yaw, hx: 0.45, hz: p.d / 2 - 2 }, true); for (let v = 4.4; v < p.d - 1.4; v += 2.5) for (let u = h.hx + 2.4; u < p.w / 2 - 0.6; u += 1.7) { const b = at(s * u + (r() - 0.5) * 0.3, v + (r() - 0.5) * 0.3); if (r() < 0.86) g.put('gravestone', b.x, b.z, yaw + (r() - 0.5) * 0.24, { seed: Math.floor(r() * 1e6), gap: 0.05 }); } }
   for (const [u, v] of [[-p.w / 2 + 1.6, 1.8], [p.w / 2 - 1.6, 1.8], [-p.w / 2 + 1.7, p.d - 1.7]] as const) { const b = at(u, v); g.tree(b.x, b.z, 'about', r(), 0.7); }
-  const b = at(h.hx + 1.2, p.d - 1.4), c = at(-h.hx - 1, 3.6); g.put('stone_bench', b.x, b.z, yaw + Math.PI, { any: false }); g.put('grave_light', c.x, c.z, yaw);
+  const b = at(h.u + h.hx + 1.2, p.d - 1.4), c = at(h.u - h.hx - 1, 3.6); g.put('stone_bench', b.x, b.z, yaw + Math.PI, { any: false }); g.put('grave_light', c.x, c.z, yaw);
 }
 
 /** Every quarter of a city has its own small square, where a house has never been built again after the fire: a tree, a pump, a bench, and somebody who sells something. */
