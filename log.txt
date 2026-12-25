@@ -1,13 +1,15 @@
-street-f {"calls":82,"triangles":2115507,"programs":46,"geometries":66,"createMs":4757,"updateMs":0.292}
-gate-f {"calls":70,"triangles":1584805,"createMs":4757,"updateMs":0.252}
-market-f {"calls":61,"triangles":1073621,"createMs":4757,"updateMs":0.29}
-farm-f {"calls":46,"triangles":1198141,"createMs":4757,"updateMs":0.17}
-farmhouse-f {"calls":44,"triangles":1155746,"createMs":4757,"updateMs":0.153}
-wood-f {"calls":44,"triangles":1287953,"createMs":4757,"updateMs":0.143}
-lake-f {"calls":54,"triangles":1306906,"createMs":4757,"updateMs":0.167}
-hill-f {"calls":90,"triangles":1587753,"createMs":4757,"updateMs":0.147}
-hold-f {"calls":36,"triangles":800239,"createMs":4757,"updateMs":0.115}
-camp-f {"calls":50,"triangles":1185880,"createMs":4757,"updateMs":0.21}
-outwork-f {"calls":44,"triangles":1147897,"createMs":4757,"updateMs":0.125}
-objects-f {"calls":81,"triangles":1684707,"createMs":4757,"updateMs":0.175}
-stone-f {"calls":77,"triangles":1629432,"createMs":4757,"updateMs":0.148}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 57354ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 52209ms
+     ✓ remembers who was killed, also while nobody is there 483ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3769ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  23:04:35
+   Duration  61.14s (tests 94%, transform 5%, import 1%)
+
