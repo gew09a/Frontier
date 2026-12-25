@@ -1,7 +1,5 @@
-street-s {"calls":195,"triangles":4733826,"programs":49,"geometries":83,"createMs":4431,"updateMs":0.202}
-gate-s {"calls":85,"triangles":1813995,"createMs":4431,"updateMs":0.21}
-farm-s {"calls":60,"triangles":1280782,"createMs":4431,"updateMs":0.21}
-wood-s {"calls":59,"triangles":1406615,"createMs":4431,"updateMs":0.12}
-lake-s {"calls":70,"triangles":1426015,"createMs":4431,"updateMs":0.125}
-hill-s {"calls":106,"triangles":1761266,"createMs":4431,"updateMs":0.117}
-hold-s {"calls":50,"triangles":913097,"createMs":4431,"updateMs":0.13}
+{"kind":"pack","name":"ossuary_2","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":13.8099999999999
+{"kind":"pack","name":"wheel_guard","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":20.565,"low":0
+{"kind":"pack","name":"rest_walk","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":17.7249999999999
+{"kind":"pack","name":"rest_west","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":14.2600000000000
+{"kind":"pack","name":"rest_guard","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":21.264999999999
