@@ -4,6 +4,7 @@ import type { Paving } from '../continent/collision.ts';
 import { FOOTPRINTS, structureColliders, type ScatterProp, type StructureKind } from '../frontier/layout.ts';
 import { halfAt } from '../town/streets.ts';
 import { doorAt } from '../town/furnish.ts';
+import { within } from '../town/shape.ts';
 import { surfaceOf, type Surface } from '../town/surface.ts';
 import { townSteps } from '../town/town.ts';
 import type { Placed as Piece, Stands, Town, TownInput } from '../town/types.ts';
@@ -160,7 +161,7 @@ function wallsOfTown(l: TownLayout): TownBuilt {
   const clears: TownBuilt['clears'] = [], { plan, stage, town } = l, room = (x: number, z: number, r: number): void => { clears.push({ x, z, r }); };
   // Old trees are wide: a village leaves some of them standing between the houses, a town has long burned them.
   const wide = stage >= 5 ? 9 : stage >= 3 ? 4.5 : 1.5;
-  if (stage > 0) for (const p of plan.square.rim) { room(p.x, p.z, 2 + wide * 0.6); room((p.x + plan.centre.x) / 2, (p.z + plan.centre.z) / 2, 7); }
+  if (stage > 0) { const { rim } = plan.square, xs = rim.map((p) => p.x), zs = rim.map((p) => p.z); for (const p of rim) room(p.x, p.z, 2 + wide * 0.6); for (let x = Math.min(...xs); x <= Math.max(...xs); x += 6) for (let z = Math.min(...zs); z <= Math.max(...zs); z += 6) if (within(rim, x, z)) room(x, z, 4.6); }
   for (const s of l.structures) {
     const f = FOOTPRINTS[s.kind], tall = f.k !== 'none' && f.h > 3;
     room(s.x, s.z, f.k === 'none' ? 2 : f.k === 'circle' ? f.r * s.s + (tall ? 3 : 1) : hypot(f.hx * s.s, f.hz) + (tall ? wide : 1));
@@ -168,7 +169,7 @@ function wallsOfTown(l: TownLayout): TownBuilt {
   for (const s of l.streets) for (const [i, p] of s.points.entries()) if (i % 2 === 0) room(p.x, p.z, s.half + 2 + wide * 0.4);
   // Where the plough goes nothing stands, and what is somebody's garden has been cleared long ago.
   for (const s of town?.strips ?? []) for (const [i, p] of s.points.entries()) if (i % 2 === 0) room(p.x, p.z, s.half + 2);
-  for (const p of stage >= 3 ? town?.plots ?? [] : []) { const [a, b, c, d] = p.quad; for (const v of [0.2, 0.5, 0.8]) room(((a.x + b.x) * (1 - v) + (c.x + d.x) * v) / 2, ((a.z + b.z) * (1 - v) + (c.z + d.z) * v) / 2, p.w * 0.5); }
+  for (const p of stage >= 3 ? town?.plots ?? [] : []) { const [a, b, c, d] = p.quad; const n = Math.max(2, Math.ceil(p.d / Math.max(4, p.w * 0.7))); for (let i = 0; i < n; i++) { const v = (i + 0.5) / n; room(((a.x + b.x) * (1 - v) + (c.x + d.x) * v) / 2, ((a.z + b.z) * (1 - v) + (c.z + d.z) * v) / 2, p.w * 0.55); } }
   const shut: Placed[] = [], colliders: Collider[] = [], decks = [...l.decks];
   for (const s of l.structures) { const r = roomBehind(s), f = FOOTPRINTS[s.kind]; if (!r) { shut.push(s); continue; } colliders.push(...wallsOf(s, r)); decks.push(...floorsOf(s, r, f.k === 'box' ? f.hz : 3)); }
   for (const p of l.trees) if (p.r > 0) colliders.push({ k: 'circle', x: p.x, z: p.z, r: p.r, h: p.h, tag: 'town' });

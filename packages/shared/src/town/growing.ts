@@ -41,9 +41,12 @@ export function placesOf(o: TownInput, m: Market | null, g: Ground, streets: rea
   const middle = { ...at(0.55, 0.5), yaw }, need = (d: Door | null): Door => d ?? middle;
   // One sees the fountain from the high street. It is the fire of the first evening, too, so it chooses first.
   const axis = !m || streets.length === 0 ? [] : Array.from({ length: 65 }, (_, i): Spot => [0.24 + (i % 13) * 0.05, 0.3 + Math.floor(i / 13) * 0.12]).map((q) => ({ q, v: straightAhead(streets, at(...q)) - Math.abs(q[0] - 0.55) * 8 })).sort((a, b) => b.v - a.v).map((c) => c.q);
-  const hearth = need(put('fountain', [...axis, [0.58, 0.5], [0.52, 0.5]])), stone = need(put('stone', [[0.95, 0.24], [0.92, 0.3], [0.06, 0.4], [0.88, 0.2]], -0.6)), wake = need(put('wake', [[0.88, 0.32], [0.86, 0.45], [0.14, 0.5], [0.82, 0.2]])), hall = m ? put('hall', [[0.8, 0.52], [0.76, 0.54], [0.84, 0.5], [0.72, 0.55], [0.86, 0.62], [0.8, 0.68], [0.7, 0.66], [0.86, 0.4], [0.78, 0.4], [0.34, 0.5], [0.3, 0.55]], 0, false) : null;
-  const board = need(put('board', [[0.68, 0.16], [0.62, 0.14], [0.5, 0.14], [0.9, 0.12], [0.4, 0.14]])), well = need(put('well', [[0.67, 0.8], [0.7, 0.2], [0.94, 0.78], [0.4, 0.4], [0.3, 0.5]])), statue = need(put('statue', [...axis.filter(([t, f]) => far(at(t, f), hearth) > 6), [0.36, 0.46], [0.4, 0.45]]));
-  const tree = put('tree', [[0.955, 0.52], [0.94, 0.6], [0.46, 0.76], [0.1, 0.5]]), chest = need(put('chest', [[0.97, 0.7], [0.9, 0.8], [0.12, 0.6]], 1.2)), stocks = need(put('stocks', [[0.5, 0.75], [0.69, 0.4], [0.7, 0.62], [0.42, 0.24]], 0.2));
+  const hearth = need(put('fountain', [...axis, [0.58, 0.5], [0.52, 0.5]]));
+  // Whoever arrives sees the square before him, and has the hall behind him. The stone stands to one side of him, towards the street.
+  const from0 = 0.55, wake = need(put('wake', [[from0 + 0.13, 0.36], [from0 + 0.13, 0.5], [from0 + 0.16, 0.3], [0.78, 0.4], [0.4, 0.4]])), stone = need(put('stone', [[from0 + 0.12, 0.12], [from0 + 0.15, 0.1], [from0 + 0.09, 0.12], [from0 + 0.2, 0.14], [from0 + 0.13, 0.74], [0.36, 0.14]], -0.3));
+  const hall = m ? put('hall', [[0.9, 0.56], [0.88, 0.62], [0.9, 0.48], [0.86, 0.6], [0.86, 0.5], [0.92, 0.66], [0.84, 0.66], [0.82, 0.54], [0.8, 0.68], [0.34, 0.5], [0.3, 0.55]], 0, false) : null;
+  const board = need(put('board', [[0.5, 0.14], [0.46, 0.14], [0.42, 0.16], [0.8, 0.12], [0.9, 0.12]])), well = need(put('well', [[0.67, 0.8], [0.62, 0.84], [0.74, 0.8], [0.4, 0.4], [0.3, 0.5]])), statue = need(put('statue', [...axis.filter(([t, f]) => far(at(t, f), hearth) > 6), [0.36, 0.46], [0.4, 0.45]]));
+  const tree = put('tree', [[0.46, 0.78], [0.42, 0.74], [0.955, 0.3], [0.1, 0.5]]), chest = need(put('chest', [[0.97, 0.7], [0.9, 0.8], [0.12, 0.6]], 1.2)), stocks = need(put('stocks', [[0.5, 0.75], [0.69, 0.4], [0.7, 0.62], [0.42, 0.24]], 0.2));
   const stalls: Door[] = [];
   for (const row of [0, 1, 2]) for (let t = 0.2; t < 0.98 && stalls.length < STALLS[7]!; t += 4.7 / wide) {
     const d = far(at(t, 0), at(t, 1)); if (d < (row === 0 ? 6 : row === 1 ? 11 : 12)) continue;
