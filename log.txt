@@ -1,6 +1,27 @@
-15.5 in -3250,39.8,1450 L1 fps 2
-27.3 eval "Write Down What Floats Speak with Joan Keel. By waystone to Nether Staithe 25 m"
-36.8 picture st_arrow -3248,42.3,1761 L12 fps 1
-40.9 eval "Write Down What Floats Speak with Joan Keel. By waystone to Nether Staithe 3 m"
-65.6 press f 10 !!document.querySelector(".ways__list")?.offsetParent false
-71.8 picture stuck -3228,42.3,1778 L12 fps 2
+server stood still for 1379 ms at tick 1
+17 s: ground ready
+24 s: everybody is there
+40 people on one hill, 6 of them flying, 0 to 200 ms, 5 min
+min 1: tick mean 6.6, p95 10.3, max 26 ms, cpu per tick 14.7 (p95 35.7) ms, skipped 0; heap 198, rss 783 MB; 40 players, 1211 enemies (253 awake), 290 cells, 493 blocks; load 1.4
+min 2: tick mean 6.4, p95 9.7, max 41 ms, cpu per tick 12.4 (p95 24.5) ms, skipped 0; heap 209, rss 808 MB; 40 players, 1294 enemies (286 awake), 305 cells, 639 blocks; load 1.2
+min 3: tick mean 6.9, p95 8.9, max 21 ms, cpu per tick 11.9 (p95 19.4) ms, skipped 0; heap 212, rss 805 MB; 40 players, 1566 enemies (334 awake), 367 cells, 527 blocks; load 0.7
+min 4: tick mean 7.1, p95 9.0, max 36 ms, cpu per tick 11.8 (p95 16.9) ms, skipped 0; heap 215, rss 806 MB; 40 players, 1632 enemies (319 awake), 382 cells, 480 blocks; load 0.8
+min 5: tick mean 7.7, p95 10.4, max 29 ms, cpu per tick 12.7 (p95 17.7) ms, skipped 0; heap 222, rss 817 MB; 40 players, 1900 enemies (371 awake), 438 cells, 583 blocks; load 1.0
+50.2 km on foot, 1.1 of them swimming, 86.6 km in the air
+241801 snapshots, 4432 corrections above 5 cm, worst 410.9 cm; this process froze 8 times; 0 disconnected; traffic down 9.7 KB/s each
+   7 walking 6.7 cm: ack 1306 (+2), 11 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.02/0.00/-0.06, input 1.00/-0.05, dashes 0
+   7 walking 13.4 cm: ack 1310 (+4), 10 pending, 46 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.05/0.00/-0.13, input 1.00/-0.05, dashes 0
+   7 walking 10.0 cm: ack 1313 (+3), 10 pending, 56 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.09, input 1.00/-0.05, dashes 0
+   7 walking 6.7 cm: ack 1315 (+2), 11 pending, 54 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.02/0.00/-0.06, input 1.00/-0.05, dashes 0
+   7 walking 13.4 cm: ack 1319 (+4), 10 pending, 41 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.05/0.00/-0.13, input 0.99/-0.11, dashes 0
+   7 walking 10.0 cm: ack 1322 (+3), 10 pending, 51 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.09, input 0.99/-0.11, dashes 0
+   7 walking 6.7 cm: ack 1324 (+2), 11 pending, 49 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.02/0.00/-0.06, input 0.99/-0.11, dashes 0
+   7 walking 12.7 cm: ack 1328 (+4), 10 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.04/0.00/-0.12, input 0.99/-0.11, dashes 0
+   7 walking 8.0 cm: ack 1331 (+3), 10 pending, 51 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
+   7 walking 5.3 cm: ack 1333 (+2), 11 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.02/0.00/-0.05, input 0.99/-0.11, dashes 0
+   7 walking 8.0 cm: ack 1336 (+3), 11 pending, 50 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
+   7 walking 8.0 cm: ack 1339 (+3), 11 pending, 47 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
+   7 walking 10.6 cm: ack 1343 (+4), 10 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.04/0.00/-0.10, input 0.99/-0.11, dashes 0
+   7 walking 8.0 cm: ack 1346 (+3), 10 pending, 50 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
+   7 walking 8.0 cm: ack 1349 (+3), 10 pending, 48 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
+heap from minute 2 to the end: +13.0 MB on 4 cores
