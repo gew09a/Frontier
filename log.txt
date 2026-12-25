@@ -1,90 +1,90 @@
-   74:48 71% life 63% to spend, at -2997,26: host:pike17 3 m 55%, host:stoker17 4 m 10% hidden at -2994.4,29.2, host:camp_sergeant18 10 m 89% hidden at -2988.5,31.0
-   74:50 55% life 62% to spend, at -2997,26: host:pike17 2 m 39%, host:camp_sergeant18 5 m 89% hidden at -2999.7,30.3, host:stoker17 5 m 8% hidden at -2993.9,30.5
-   74:52 28% life 47% to spend, at -2997,31: host:camp_sergeant18 2 m 88%, host:stoker17 4 m 2%
-   74:54 16% life 37% to spend, at -2997,31: host:camp_sergeant18 2 m 88%
-   74:56 4% life 36% to spend, at -2997,31: host:camp_sergeant18 2 m 71%
-        began at 100%, 16 s, most at once 3, potions 0: Stoker 17 after 0 s dead, Handprint Pike 17 after 0 s dead, Camp Sergeant 18 after 4 s 65%
-74:56  fell at -2997, 31, beside host:camp_sergeant 18
-74:56  L16  event   died
-track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3161,1441 -3165,1440 -3151,1440 -3151,1440 -3168,1440 -3175,1440 -3182,1440 -3189,1441 -3195,1441 -3202,1441 -3209,1442 -3216,1443 -3222,1444 -3228,1445 -3235,1446 -3240,1447 -3215,1438 -3182,1437 -3149,1437 -3122,1426 -3114,1394 -3111,1361 -3107,13
+71:01  L16  gear    Bronze Ember Core of the Whetstone (uncommon trinket 17)
+71:03  L16  gear    Bronze Ember Core of the Whetstone (uncommon trinket 17)
+71:04  L16          -> to Tansy of the Split Ash with Somebody Drinks the Lamps (229 m)
+72:10  L16  done    Somebody Drinks the Lamps
+72:11  L16          -> a golden mark: Knocking Post (116 m)
+72:31  L16  quest   For My Lamps
+        offered at level 16, meant for 16
+72:33  L16          -> For My Lamps: Twists of moth dust (250 m)
+track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3162,1441 -3163,1440 -3151,1440 -3151,1440 -3167,1440 -3173,1440 -3180,1440 -3187,1440 -3194,1441 -3200,1441 -3207,1442 -3214,1442 -3220,1443 -3226,1445 -3233,1446 -3240,1447 -3223,1440 -3190,1437 -3157,1437 -3126,1433 -3115,1403 -3112,1370 -3108,13
 
-mage: level 16 after 75 min, 11 deaths, 118 kills, 15 quests, 28030 coins; xp discovery 6050, kill 21624, objective 5110, quest 32475
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 22:59  16 at 44:38
-more than 3 min without news: 14:09-20:22 after Much Better, Thank You: He is holding his thumb up to the light. (good); 32:13-36:53 after The Burning Ground; 58:28-62:02 after For My Lamps; 62:22-65:24 after died; 66:45-69:57 after Stitcher
-time: walk 50%, fight 19%, read 13%, rest 9%, work 5%, idle 4%, dead 2%; words 9% of it all, the rest of the reading is buttons and lessons (offers 5.2%, rewards 3.3%, buttons 2.4%, lessons 0.7%, clothes 0.4%, scenes 0.4%, shops 0.3%); walking with nobody and nothing near 248 s
+mage: level 16 after 75 min, 9 deaths, 105 kills, 16 quests, 31948 coins; xp discovery 4580, kill 21423, objective 4926, quest 35030
+levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 22:35  16 at 43:22
+more than 3 min without news: 9:15-13:42 after died; 17:51-21:47 after The Listening Stones
+time: walk 46%, fight 21%, read 13%, rest 9%, work 5%, idle 4%, dead 1%; words 9% of it all, the rest of the reading is buttons and lessons (offers 5.4%, rewards 3.4%, buttons 2.5%, lessons 0.7%, clothes 0.4%, scenes 0.4%, shops 0.4%); walking with nobody and nothing near 222 s
 min  walk fight read rest work  alone  where | new
-  0    23   11    0    0   26     1  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; foe Toll Archer; foe Tollman; place The Long Hedges
-  1    31    0    0    0   27     0  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
-  2    60    0    0    0    0     0  The Long Hedges, The Nine Aunts, The Windfalls | place The Nine Aunts; foe Harpy Scold; foe Tor Ram; foe Stone Harpy; foe Mast Boar; place The Windfalls; foe Fern Wolf; foe Walking Windfall
-  3    60    0    0    0    0     9  The Windfalls, Thornglade | foe Old Stagger; place Thornglade
+  0    23   13    0    0   25     3  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Rootholm; level level 2; place Third Milestone; person Ilse Garrod; foe Hedge Boar; foe Toll Archer; foe Tollman; place The Long Hedges
+  1    30    0    0    0   28     0  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+  2    60    0    0    0    0     0  The Long Hedges, The Nine Aunts, The Windfalls | place The Nine Aunts; foe Harpy Scold; foe Tor Ram; foe Stone Harpy; place The Windfalls; foe Mast Boar; foe Fern Wolf; foe Walking Windfall
+  3    60    0    0    0    0     7  The Windfalls, Thornglade | foe Old Stagger; place Thornglade
   4    42    0   11    0    4    29  Thornglade | person Bettany of the Bent Thorn; quest By Your Leave
   5    28    0   30    0    0    22  Thornglade | done By Your Leave; quest The One With the Nail In; quest If the Road's In
-  6    17    0   37    0    0     0  Thornglade, The Windfalls | person Hedge Gate Board; quest Pigs at the Roots; person Dunstan of the Wet Alder; quest It Has Fooled Two Magistrates; person Agnes of the Low Elm; quest Look at the Smoke
+  6    17    0   37    0    0     2  Thornglade, The Windfalls | person Hedge Gate Board; quest Pigs at the Roots; person Dunstan of the Wet Alder; quest It Has Fooled Two Magistrates; person Agnes of the Low Elm; quest Look at the Smoke
   7    51    0    0    0    8     0  The Windfalls | event Kindly Tick One; event Kindly Tick One: He has ticked it for you. (good)
-  8    20   25    2    4    7     0  The Windfalls | gear Quickhand Cord (rare waist 14)
-  9     5   23    0   20    1     0  The Windfalls | event died
- 10    15   25    0    8    1     0  The Windfalls | event died
- 11    45    0    0    0   12     2  The Windfalls | 
- 12    54    0    2    0    2     9  The Windfalls, Thornglade | 
- 13    27    0   28    0    0     9  Thornglade, The Ringed Acre | done It Has Fooled Two Magistrates; person Iven of the Nettle Oak; person Hew of the Nettle Oak; quest One Hand Wide; event Much Better, Thank You; foe Bark Stripper; place The Ringed Acre
- 14    41   15    0    0    4     0  The Ringed Acre | foe Ringer; foe Deathwatch Beetle; event Much Better, Thank You: He is holding his thumb up to the light. (good)
- 15    33    9    0   18    1     0  The Ringed Acre | 
- 16    25   17    0   17    1     0  The Ringed Acre | 
- 17    38    8    0   13    1     0  The Ringed Acre | 
- 18    38    8    0    0   12     0  The Ringed Acre | 
- 19    52    0    0    0    6     3  The Ringed Acre, Thornglade | 
- 20    34    0   24    0    0    16  Thornglade | done One Hand Wide; gear Fustian Wraps of the Bell Rope (uncommon wrists 15); gear Fustian Wraps of the Bell Rope (uncommon wrists 15); quest But You'd Have More Bark
- 21    21    0   35    0    0    11  Thornglade | done The One With the Nail In; gear Fustian Trousers of the West Wind (uncommon legs 14); gear Fustian Trousers of the West Wind (uncommon legs 14); quest Like a Man Going to Bed; quest Road, Clearing Of; quest Rings
- 22    45    6    0    0    8     8  Thornglade, The Windfalls | level level 15
- 23     9   42    2    0    4     0  The Windfalls | gear Worsted Handwraps of Hail (uncommon hands 17)
- 24    27    0   29    0    0     9  The Windfalls, Thornglade | done Like a Man Going to Bed; gear Coalwalker's Drape (rare back 16); gear Coalwalker's Drape (rare back 16)
- 25    45    7    2    0    4    21  Thornglade, The Ringed Acre | quest Which Side Is In
- 26    34    1    0   16    9     0  The Ringed Acre | 
- 27    16   38    0    0    4     0  The Ringed Acre | foe Rafe Coyle
- 28    32   10    2   14    1     0  The Ringed Acre | gear Worsted Mantle of Hail (uncommon shoulders 18)
- 29    40    0   16    0    0    17  The Ringed Acre, Thornglade | done But You'd Have More Bark; gear Marksman's Handwraps (rare hands 17); gear Marksman's Handwraps (rare hands 17)
- 30    54    6    0    0    1     5  Thornglade | event In Arrears; foe Moss Bear; event In Arrears: It has written that down. (good); foe Small Change
- 31    11    0   46    0    0     1  Five Nights | person Jessamy Sleight; place Five Nights; person A Plank; person Nolly Sleight; done Look at the Smoke; quest The Stool With One Leg; quest Not Ours, the Ones Moving; quest Eighty to the Minute
- 32    28   21    7    0    2     0  Five Nights, The Burning Ground | quest It Screams; place The Burning Ground
- 33    19   16    0   24    1     0  The Burning Ground | 
- 34    19   13    0   25    1     0  The Burning Ground | 
- 35    18   20    0   21    1     0  The Burning Ground | 
- 36    20   17    0   17    3     1  The Burning Ground | event The Stool With One Leg: They are coming; event The Stool With One Leg: Wave 1 of 3
- 37     2   15   14    0    0     0  The Burning Ground, Five Nights | event The Stool With One Leg: It has gone quiet. Sit down for a moment; event The Stool With One Leg: Wave 2 of 3; event died
- 38    25    8    7   16    2     0  Five Nights, The Burning Ground | done Eighty to the Minute; gear Copper Signet of the Long Road (uncommon finger 15); gear Copper Signet of the Long Road (uncommon finger 15)
- 39     4   26    0   27    1     0  The Burning Ground | event The Stool With One Leg: Wave 3 of 3
- 40    44    2    0    0    0     0  The Burning Ground, Five Nights | event died; event Not at Home; event Not at Home: He is writing "moved" on it. (good)
- 41    30   21    2    0    1     0  Five Nights, The Burning Ground | foe Ash Hound; foe Fire-Pot Boy; foe Ash Levy; foe Host Crossbow; foe Stoker; foe Sapper; foe Camp Sergeant; person Garrick Osier; event died
- 42    38   22    0    0    0     0  The Burning Ground | person Wendel Eastman
- 43    18   16   14    0    1     2  Five Nights | event died; event stump_camp falls after 3:00; done It Screams; gear Copper Talisman of the Lantern (uncommon trinket 15)
- 44    60    0    0    0    0     0   | foe Crowned Stag; event Mind the Step; foe Lamp Moth; event Mind the Step: She has leant it against a tree. It is not one that she knows. (good); level level 16; foe Twice-Fired; foe Toll Captain
- 45    60    0    0    0    0     1  Rootholm | foe Handprint Pike; foe Rain Toad; person Perrin of the Long Lime; person Tove of the Twice-Struck
- 46    38    0   20    0    0     0  Rootholm | person Yarrow of the Three Sisters; person Marl of the Twice-Struck; person Linnet of the Quiet Holly; person Ysmay of the Quiet Holly; person Mab of the Long Lime; person Knocking Post; person Thursday; person Idony Pask; person Oda of the Split Ash; 
- 47     7    0   51    0    0     0  Rootholm | quest The Second Candle; skill Hush 3; skill Ember Brand 2; skill Meteor 3; skill Clear Mind 1; skill Firebolt 4; skill Glass Ward 2; skill Arcane Blast 4
- 48    20    0   33    0    0     0  Rootholm | done A Twig, Bent Double; person Garn of the Hollow Beech; person Tansy of the Split Ash; quest Somebody Drinks the Lamps
- 49    14    0   42    0    0     0  Rootholm | quest Being From Away; quest Till Your Eyes Water; quest Eleven Stools; quest One of Everything
- 50    41    5   11    0    0     6  Rootholm, The Leaffall | quest Within Talking Distance; event About a Beech; place The Leaffall
- 51     8   36    0   14    2     0  The Leaffall | 
- 52     9   34    0   14    2     0  The Leaffall | event About a Beech: Somewhere in the Named Wood there is a small tree with your name on it. (good)
- 53     8   33    2   13    2     2  The Leaffall | gear Bronze Band of the Quarry (uncommon finger 16)
- 54    33    0   22    0    3     6  The Leaffall | person Ines of the Wet Alder; quest Brown; quest I Saw Ground; event While I Blink
- 55    35    9    0    0   15     0  The Leaffall | event While I Blink: He is looking at all of them, one after the other, very quickly. (good)
- 56    42    0   12    0    3     0  The Leaffall | foe Spoons; done Brown; gear Bronze Ember Core of the Whetstone (uncommon trinket 17); gear Bronze Ember Core of the Whetstone (uncommon trinket 17)
- 57    30   10    4   15    0    17  Rootholm | 
- 58    38    0   18    0    0    11  Rootholm | done Somebody Drinks the Lamps; quest For My Lamps
- 59    16   28    0   14    1     0  The Leaffall | 
- 60     7   40    0   12    1     1  The Leaffall | 
- 61    12   32    0   16    0     1  The Leaffall | 
- 62    11   29    2    8    1     2  The Leaffall | gear Worsted Mantle of the West Wind (uncommon shoulders 17); event died
- 63    53    0    2    3    0    12  The Leaffall, Rootholm | 
- 64    54    0    4    0    0    14  Rootholm | 
- 65    36   13    3    0    0     0   | person Garrick Lock; event died; person Cade of the Hollow Beech
- 66    22   15   19    0    2     0  The Silk Water | done Eleven Stools; quest Nobody Signs Them Out; foe Bobbin; foe Swaddler; place The Silk Water; foe Stitcher
- 67    17   30    0    7    6     0  The Silk Water | 
- 68    25   26    0    1    7     0  The Silk Water | 
- 69    35    1    0   13    8     0  The Silk Water, The Moth Lofts | place The Moth Lofts
- 70    34    3   20    0    1     0  The Silk Water | done Nobody Signs Them Out; quest Lift a Corner
- 71    26   21    0    0    4     0  The Silk Water | event died
- 72    31   16    0    2    2     0  The Silk Water | event died
- 73    60    0    0    0    0     0  The Leaffall | 
- 74    18   24    0   15    0     0  The Leaffall | event died
+  8    20   19    0   13    6     0  The Windfalls | 
+  9     9   26    0   14    1     0  The Windfalls | event died
+ 10    19   19    0   18    1     1  The Windfalls | 
+ 11    18   11    0   22    6     0  The Windfalls | 
+ 12    41    8    0    0    8     0  The Windfalls | 
+ 13    37    0   19    0    0     9  The Windfalls, Thornglade | done It Has Fooled Two Magistrates; person Iven of the Nettle Oak
+ 14    47    0   11    0    0     9  Thornglade, The Ringed Acre | person Hew of the Nettle Oak; quest One Hand Wide; event Much Better, Thank You; foe Bark Stripper; place The Ringed Acre; foe Ringer; foe Deathwatch Beetle; event Much Better, Thank You: He is holding his thumb up to the light. (goo
+ 15    25   18    0   16    1     2  The Ringed Acre | foe Rafe Coyle
+ 16    35    9    0   15    1     0  The Ringed Acre | 
+ 17    24   15    0   12    1     0  The Ringed Acre, The Listening Stones | event died; foe Crowned Stag; foe Landlord; foe Moss Bear; place The Listening Stones
+ 18    52    8    0    0    0     0  The Listening Stones, The Ringed Acre | 
+ 19    33   19    0    0    7     0  The Ringed Acre | 
+ 20    35   10    0    0   14     2  The Ringed Acre | 
+ 21    33    0   23    0    1    10  The Ringed Acre, Thornglade | done One Hand Wide; gear Fustian Wraps of the Bell Rope (uncommon wrists 15); quest But You'd Have More Bark
+ 22    25    0   32    0    0     9  Thornglade | level level 15; done The One With the Nail In; gear Fustian Trousers of the West Wind (uncommon legs 14); gear Fustian Trousers of the West Wind (uncommon legs 14); quest Like a Man Going to Bed; quest Which Side Is In
+ 23    41    0   14    0    3    18  Thornglade, The Windfalls | quest Road, Clearing Of; quest Rings
+ 24    27   23    0    0    8     0  The Windfalls | event Kindly Tick One: He has ticked it for you. (good)
+ 25    10   32    2   14    1     0  The Windfalls | gear Worsted Cord of the Kiln (uncommon waist 17)
+ 26    33    0   21    0    0    17  The Windfalls, Thornglade | done Like a Man Going to Bed; gear Coalwalker's Drape (rare back 16); gear Coalwalker's Drape (rare back 16)
+ 27    20   32    0    6    2    14  Thornglade, The Ringed Acre | foe Handprint Pike; foe Fire-Pot Boy; foe Twice-Fired
+ 28    21    9    2   21    6     0  The Ringed Acre | gear Midwife's Ring (rare finger 15)
+ 29    39    8    0    0    9     0  The Ringed Acre | 
+ 30    21   35    2    0    1     0  The Ringed Acre | gear Quietvoiced Signet (rare finger 18)
+ 31    45    0   13    0    0    10  The Ringed Acre, Thornglade | event Much Better, Thank You: He is holding his thumb up to the light. (good); done But You'd Have More Bark; gear Marksman's Handwraps (rare hands 17); gear Marksman's Handwraps (rare hands 17)
+ 32    54    1    4    0    0    13  Thornglade | 
+ 33    23    8   27    0    1     0  Five Nights | foe Small Change; person Jessamy Sleight; place Five Nights; person A Plank; person Nolly Sleight; done Look at the Smoke; quest The Stool With One Leg
+ 34    18   12   25    0    1     0  Five Nights, The Burning Ground | quest Not Ours, the Ones Moving; quest Eighty to the Minute; quest It Screams; place The Burning Ground
+ 35    17   18    0   16    1     0  The Burning Ground, Five Nights | event died
+ 36    17   20    0   22    1     0  The Burning Ground | 
+ 37    11   18    0   28    1     0  The Burning Ground | foe Ash Levy; foe Ash Hound; foe Sapper
+ 38    27   13    0   17    1     0  The Burning Ground | 
+ 39     4   24    0   23    4     0  The Burning Ground | event The Stool With One Leg: They are coming; event The Stool With One Leg: Wave 1 of 3; event The Stool With One Leg: It has gone quiet. Sit down for a moment; event The Stool With One Leg: Wave 2 of 3
+ 40     4   12   19    0    0     0  The Burning Ground, Five Nights | event The Stool With One Leg: Wave 3 of 3; event died; done Eighty to the Minute
+ 41    22   17    0    3    3     0  Five Nights, The Burning Ground | foe Rain Toad
+ 42    22   21    0   14    2     0  The Burning Ground | 
+ 43    21    0   34    0    0     0  The Burning Ground, Five Nights | level level 16; done The Stool With One Leg; quest Stool Free; quest With a Hat Glued On
+ 44    22   15    0   13    9     0  The Burning Ground | 
+ 45    25   12    0    0   18     0  The Burning Ground | event Stool Free: They are coming; event Stool Free: Wave 1 of 2
+ 46     7   23    3   12    1     0  The Burning Ground, Five Nights | event Stool Free: It has gone quiet. Sit down for a moment; event Stool Free: Wave 2 of 2; event died
+ 47    22    9   22    2    1     0  Five Nights, The Burning Ground | done With a Hat Glued On; gear Fustian Mantle of the Kiln (uncommon shoulders 15); gear Fustian Mantle of the Kiln (uncommon shoulders 15); quest The Dresser of Stumps
+ 48     5   25    0   13    3     0  The Burning Ground | event died
+ 49    47    2    0    0    0     0  The Burning Ground, Five Nights | foe Tobit Crane
+ 50     0   36    2   20    1     0  The Burning Ground | gear Bronze Brazier Stone of Hail (uncommon trinket 18)
+ 51    47    0   12    0    0     0  The Burning Ground, Five Nights | 
+ 52    55    2    2    0    0     0  Five Nights, The Burning Ground | done The Dresser of Stumps; gear Ditchfighter's Crook (rare twohand 17); gear Ditchfighter's Crook (rare twohand 17); event Not at Home; event Not at Home: He is writing "moved" on it. (good); foe Camp Sergeant; foe Stoker; perso
+ 53     5   40    0   12    2     0   | foe Host Crossbow; person Wendel Eastman; person Rikard Dray
+ 54    46    7    0    0    0     0  Five Nights, The Burning Ground | event died
+ 55    16   30    0   12    2     0   | 
+ 56    17   24    0    7    1     2  Five Nights | event died; event stump_camp falls after 4:54
+ 57    26   16   13    0    3     0  Five Nights, The Burning Ground | done It Screams
+ 58    31   15    0    0    1     1  The Burning Ground, Five Nights | event died
+ 59    60    0    0    0    0     0   | event Mind the Step; foe Lamp Moth; event Mind the Step: She has leant it against a tree. It is not one that she knows. (good); foe Toll Captain
+ 60    60    0    0    0    0     1  Rootholm | person Perrin of the Long Lime; person Tove of the Twice-Struck; person Yarrow of the Three Sisters; person Marl of the Twice-Struck; person Linnet of the Quiet Holly; person Ysmay of the Quiet Holly; person Mab of the Long Lime; person Knocking Post; 
+ 61    36    0   22    0    0     0  Rootholm | person Oda of the Split Ash; done If the Road's In; quest A Twig, Bent Double; person Quennel Ashby-Low
+ 62     6    0   50    0    0     0  Rootholm | quest The Second Candle; skill Hush 3; skill Ember Brand 2; skill Meteor 3; skill Clear Mind 1; skill Firebolt 4; skill Glass Ward 2; skill Arcane Blast 4
+ 63    21    0   33    0    0     0  Rootholm | done A Twig, Bent Double; gear Copper Pendant of the Whetstone (uncommon neck 15); gear Copper Pendant of the Whetstone (uncommon neck 15); person Garn of the Hollow Beech; person Tansy of the Split Ash; quest Somebody Drinks the Lamps
+ 64    13    0   43    0    0     0  Rootholm | quest Being From Away; quest Till Your Eyes Water; quest Eleven Stools; quest One of Everything
+ 65    41    6   11    0    0    11  Rootholm, The Leaffall | quest Within Talking Distance; event About a Beech; place The Leaffall
+ 66     7   39    0   13    1     0  The Leaffall | event About a Beech: He has crossed out the beech. (good)
+ 67     2   42    0   12    1     0  The Leaffall | 
+ 68    27    6   22    0    3     8  The Leaffall | person Ines of the Wet Alder; quest Brown; quest I Saw Ground
+ 69    30   19    0    0   10     0  The Leaffall | event While I Blink; event While I Blink: He is looking at all of them, one after the other, very quickly. (good)
+ 70    40    0    8    0    9     0  The Leaffall | foe Spoons
+ 71    47    7    5    0    0    16  The Leaffall, Rootholm | done Brown; gear Bronze Ember Core of the Whetstone (uncommon trinket 17); gear Bronze Ember Core of the Whetstone (uncommon trinket 17)
+ 72    35    0   21    0    0     6  Rootholm | done Somebody Drinks the Lamps; quest For My Lamps
+ 73    21   26    0   10    2     0  The Leaffall | 
+ 74     8   48    0    2    1     0  The Leaffall | 
