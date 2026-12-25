@@ -1,76 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 13351ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 2251ms
-     ✓ only counts what happens in its own country 320ms
-     ✓ is one where nobody hostile walks about between the houses 325ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 2992ms
-   ✓ running it (6)
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 314ms
-     ✓ lets somebody run one place only 667ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 474ms
-     ✓ is where one wakes up, once one has moved in 308ms
-     ✓ sends coaches between places that have stables 706ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 607ms
-     ✓ leave something to mend when nobody holds them 452ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 594ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3704 m up, 1528 m swum, worst correction 0.684 mm
 
- ✓ packages/client/test/continent.test.ts (19 tests) 24889ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10358ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 5573ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 7230ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1051ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 10850ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 7580ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 459ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1772ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 206ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 158ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46214ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 511ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9587ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 905ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 12ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 14ms
- ✓ packages/client/test/stones.test.ts (4 tests) 732ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 73ms
- ✓ packages/server/test/openRoads.test.ts (4 tests) 30049ms
-   ✓ the roads of the continent (4)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5403ms
-     ✓ see garrisons only where a hold stands on them 851ms
-     ✓ are crossed by the Host, and not used by it 469ms
-     ✓ are walked from end to end, and nobody goes for the traveller 22638ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 361ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 493ms
-   ✓ telegraph geometry (3)
-     ✓ covers every enemy telegraph with its ground patch 363ms
- ✓ packages/client/test/animator.test.ts (8 tests) 94ms
- ✓ packages/server/test/ready.test.ts (5 tests) 4899ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 4174ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 43ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
 
- Test Files  16 passed (16)
-      Tests  285 passed (285)
-   Start at  13:48:30
-   Duration  149.33s (tests 90%, import 6%, transform 5%)
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 43556ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 39039ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 4491ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  13:50:15
+   Duration  47.15s (tests 93%, transform 4%, import 3%)
 
