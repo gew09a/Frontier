@@ -4,19 +4,19 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Out into the parts of the wood that nobody had been sent to: Moss Gate, the Swallowed Tower, the Speaking Stones, and by the finds that lie between (finds/lore/elderwood.ts). Levels 16 to 18. */
 export const LEAVES: Readonly<Record<string, TaleDraft>> = {
   both_sides: {
-    level: 16, name: 'Which Side Is In', giver: 'bettany', after: ['by_your_leave'], minLevel: 15, weight: 1.6,
-    text: 'Moss Gate\'s got no wall to it. You ask, and you\'re in. Only what if you were in already?\n\nAnd there\'s men who strip the bark, and just go round! See to six. And try it from both sides.',
+    level: 16, name: 'Which Side Is In', giver: 'bettany', ender: 'wenna', after: ['by_your_leave'], minLevel: 15, weight: 1.6,
+    text: 'Moss Gate\'s got no wall to it. You ask, and you\'re in. Only what if you were in already?\n\nAnd there\'s men who strip the bark, and go round! See to six, try it from both sides, and tell my sister Wenna. She\'ll swear.',
     calls: 'Rootholm, then left, and keep on! If it creaks first, that\'s only manners!',
     wait: 'Go to Rootholm, then left, and keep on. If it creaks before you touch it, that\'s only manners.',
-    done: 'It opened, both times? Then it isn\'t which side you\'re on. It\'s only that you asked.\n\nI went out past my own gate this morning, and turned round, and knocked. So I said, "Come in, Bettany." I was ever so pleased.',
+    done: 'It opened, both times? Then it isn\'t which side you\'re on. It\'s only that you asked.\n\nShe worked that out by herself, did she. She got the words. I got the splinters. It\'s bloody good bark on that gate, and you can tell her so.',
     goals: [explore('moss_gate', 'Moss Gate, from both sides'), kill('bark_stripper', 6, 'Strippers shown the way out', 'moss_gate')], pay: { gear: ['feet', 'shoulders', 'neck'] },
   },
   kept_your_tree: {
-    level: 17, name: 'We Have Kept Your Tree', giver: 'hew', after: ['by_your_leave'], minLevel: 16, weight: 1.5,
-    text: 'We wrote to Linden. "Come home, we have kept your tree." That\'s a year ago.\n\nHe got as far as the road. Ask the drover. And ask the Door in the Oak, up past that. It remembers who.',
+    level: 17, name: 'We Have Kept Your Tree', giver: 'hew', ender: 'mab', after: ['by_your_leave'], minLevel: 16, weight: 1.5,
+    text: 'We wrote to Linden. "Come home, we have kept your tree." That\'s a year ago.\n\nHe got as far as the road. Ask the drover, and the Door in the Oak, up past that. Then tell Mab. Everybody does.',
     calls: 'Don\'t call him! Just be somewhere, and hum!',
     wait: 'Don\'t call him. Just be somewhere, and hum.',
-    done: 'He\'s in the wrong tree? For a year? And it\'s been nice about it. He wouldn\'t know what to say.\n\nWe\'ll not let on. If he\'d sooner stop where he is, it\'s his, then. Somebody ought to write and tell the ash.',
+    done: 'He\'s in the wrong tree? For a year? And it\'s been nice about it. Oh, he\'d never know what to say.\n\nI don\'t repeat what I hear, so nobody will let on. If he\'d sooner stop, it\'s his. Only somebody ought to write and tell the ash.',
     goals: [find('drover_1', 'A drover, asked'), find('riddle_1', 'The Door in the Oak, answered'), find('hermit_1', 'A man in a tree')], pay: { gear: ['back', 'legs', 'wrists'] },
   },
   fifty_two: {
