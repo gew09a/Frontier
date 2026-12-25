@@ -4,32 +4,32 @@
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-4 processors,  AMD EPYC 9V74 80-Core Processor
+4 processors,  AMD EPYC 7763 64-Core Processor
 a              q=auto    38 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
-a              q=auto    50 s  painter: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver); 2026-12-25T15:24:13.356Z
-a              q=auto    87 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
-a              q=auto   103 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
-b              q=auto    26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
-b              q=auto    66 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
+a              q=auto    54 s  painter: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver); 2026-12-25T15:23:43.293Z
+a              q=auto    91 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
+a              q=auto   107 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
+b              q=auto    27 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
+b              q=auto    67 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
 b              q=auto    82 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
 b:three        q=auto    26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk; 70 places changed
-b:three        q=auto    64 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk; 70 places changed
-b:three        q=auto    81 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk; 70 places changed
-a              q=auto    26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
-a              q=auto    68 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
-a              q=auto    84 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
+b:three        q=auto    68 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk; 70 places changed
+b:three        q=auto    85 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk; 70 places changed
+a              q=auto    29 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
+a              q=auto    71 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
+a              q=auto    86 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
 b              q=auto    26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
-b              q=auto    65 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
+b              q=auto    66 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
 b              q=auto    81 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
-b:three        q=auto    26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk; 70 places changed
-b:three        q=auto    65 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk; 70 places changed
-b:three        q=auto    82 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk; 70 places changed
+b:three        q=auto    27 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk; 70 places changed
+b:three        q=auto    68 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk; 70 places changed
+b:three        q=auto    85 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk; 70 places changed
 a              q=auto    26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
-a              q=auto    68 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
-a              q=auto    83 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
-b              q=auto    26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
-b              q=auto    64 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
-b              q=auto    80 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
+a              q=auto    69 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
+a              q=auto    85 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
+b              q=auto    27 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
+b              q=auto    67 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
+b              q=auto    84 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk
 b:three        q=auto    26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk; 70 places changed
-b:three        q=auto    64 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk; 70 places changed
-b:three        q=auto    80 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk; 70 places changed
+b:three        q=auto    68 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk; 70 places changed
+b:three        q=auto    84 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 704x396: NaN calls NaNk; 70 places changed
