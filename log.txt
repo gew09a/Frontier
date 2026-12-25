@@ -1,51 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/living.test.ts (13 tests) 713ms
- ✓ packages/server/test/party.test.ts (17 tests) 1057ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 548ms
- ✓ packages/client/test/quick-batch.test.ts (6 tests) 138ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 2034ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 475ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 1149ms
- ✓ packages/client/test/director.test.ts (13 tests) 7ms
- ✓ packages/shared/test/hills.test.ts (12 tests) 1448ms
-   ✓ hills (7)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1428ms
- ✓ packages/server/test/bank.test.ts (6 tests) 155ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
+ ✓ packages/client/test/edges.test.ts (6 tests) 35068ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17799ms
+     ✓ ranger at 0 ms round trip 14309ms
+     ✓ mage at 120 ms round trip 19499ms
+     ✓ ranger at 120 ms round trip 15179ms
+     ✓ mage at 200 ms round trip 20651ms
+     ✓ ranger at 200 ms round trip 15471ms
 
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 1415ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 717ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 576ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1301ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 559ms
-     ✓ draws the whole of it as one well-formed picture 725ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 451ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 6536ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 770ms
-     ✓ keep out of towns and off waystones, and out of deep water 5215ms
- ✓ packages/client/test/town-houses.test.ts (2 tests) 3383ms
-   ✓ the houses of a town (2)
-     ✓ turn no wall without a window to anybody 1998ms
-     ✓ wear the colours of their country, walls and roof 1383ms
- ✓ packages/client/test/looks.test.ts (4 tests) 5ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 200ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 35ms
-
- Test Files  16 passed (16)
-      Tests  123 passed (123)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
    Start at  05:11:39
-   Duration  29.22s (tests 67%, import 19%, transform 13%)
+   Duration  37.36s (tests 94%, transform 5%, import 1%)
 
