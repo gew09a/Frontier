@@ -9,10 +9,10 @@ import { LAMPS, lampUniforms } from './material.ts';
  * place they stand in, but never less than what one needs to see an enemy by.
  */
 const SHINERS = 3, ASK_MS = 0.3;
-/** Nobody is darker than this, whatever the crypt is like; and above that much light, only a quarter of the rest counts. */
-const LEAST = 0.46, PLENTY = 0.85;
-/** Nearer than this a lamp gets no brighter, metres: a ray of daylight has its lamp in the middle, and who stands in it had it in his chest and was burnt white. */
-const NEAREST = 2.4, DECAY = 1.4;
+/** Nobody is darker than this, whatever the crypt is like. From PLENTY on, more light makes him only a little brighter, and never by more than MORE: steel is nearly white already. */
+const LEAST = 0.46, PLENTY = 0.5, MORE = 0.14;
+/** Nearer than this a lamp gets no brighter, metres: a ray of daylight has its lamp in the middle, and who stood in it had it in his chest and was burnt white. */
+const NEAREST = { flame: 2.4, day: 4 }, DECAY = 1.4;
 
 interface Slot { lamp: Lamp | null; want: Lamp | null; k: number }
 
@@ -43,7 +43,7 @@ export function createLiveLamps(lamps: readonly Lamp[], light: LightAt, rig: Lig
         want.setRGB(0, 0, 0);
         for (let i = 0; i < 4; i++) { light(x, y + 1.1, z, i === 0 ? 1 : i === 1 ? -1 : 0, 0.3, i === 2 ? 1 : i === 3 ? -1 : 0, room, out); want.r += out[0]! / 4; want.g += out[1]! / 4; want.b += out[2]! / 4; }
         const bright = want.r * 0.3 + want.g * 0.56 + want.b * 0.14;
-        if (bright < LEAST) want.multiplyScalar(LEAST / Math.max(0.05, bright)); else if (bright > PLENTY) want.multiplyScalar((PLENTY + (bright - PLENTY) * 0.25) / bright);
+        if (bright < LEAST) want.multiplyScalar(LEAST / Math.max(0.05, bright)); else if (bright > PLENTY) want.multiplyScalar((PLENTY + MORE * (1 - Math.exp((PLENTY - bright) / MORE / 3))) / bright);
       }
       here.lerp(want, started ? 1 - Math.exp(-dt * 3) : 1);
       started = true;
@@ -55,7 +55,7 @@ export function createLiveLamps(lamps: readonly Lamp[], light: LightAt, rig: Lig
         const f = l.flame > 0 ? 0.16 * Math.sin(time * 9.1 + l.x * 3) + 0.11 * Math.sin(time * 14.3 + l.z * 5) + 0.08 * Math.sin(time * 23.7 + l.x) : 0.03 * Math.sin(time * 0.9 + l.x);
         at.set(l.x, l.y, l.z, l.reach); hue.set(l.r * s.k, l.g * s.k, l.b * s.k, f * 0.55);
         const p = shine[i];
-        if (p) { p.position.set(l.x, l.y, l.z); p.color.setRGB(l.r, l.g, l.b); p.distance = l.reach * 1.15; p.intensity = s.k * 5.2 * (1 + f * 0.8) * Math.min(1, Math.hypot(l.x - x, l.y - y - 1.2, l.z - z) / NEAREST) ** DECAY; }
+        if (p) { p.position.set(l.x, l.y, l.z); p.color.setRGB(l.r, l.g, l.b); p.distance = l.reach * 1.15; p.intensity = s.k * 5.2 * (1 + f * 0.8) * Math.min(1, Math.hypot(l.x - x, l.y - y - 1.2, l.z - z) / (l.flame > 0 ? NEAREST.flame : NEAREST.day)) ** DECAY; }
       }
       for (let i = slots.length; i < SHINERS; i++) shine[i]!.intensity = 0;
       rig.hemi.color.copy(here).multiplyScalar(1.12); rig.hemi.groundColor.copy(here).multiplyScalar(0.62); rig.hemi.intensity = Math.PI * 1.05;

@@ -47,7 +47,8 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
   };
   const again = (query: string): object => {
     const extra = look(new URLSearchParams(query));
-    renderer.info.reset(); renderer.render(scene, camera);
+    // With the finish, as the first picture has it.
+    const draw = (window as unknown as { __draw?: () => void }).__draw ?? (() => renderer.render(scene, camera)); renderer.info.reset(); draw();
     return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ...extra };
   };
   Object.assign(window, { __extra: look(q), __again: again });

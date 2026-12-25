@@ -64,11 +64,11 @@ describe('whoever stands in the light', () => {
     const p = live.object.children[0] as THREE.PointLight, d = p.position.distanceTo(new THREE.Vector3(0, 1.2, z)); return { lamp: p.intensity / d ** p.decay, rest: rig.hemi.color.g };
   };
   it('is not burnt white by a lamp that hangs in his chest', () => {
-    const far = stand(2.4, 0.6).lamp; expect(far).toBeGreaterThan(1);
-    for (const z of [0, 0.3, 1, 1.8]) expect(stand(z, 0.6).lamp, `${z} m`).toBeLessThan(far * 1.1);
-    expect(stand(6, 0.6).lamp).toBeLessThan(far * 0.5);
+    const far = stand(4, 0.6).lamp; expect(far).toBeGreaterThan(0.5);
+    for (const z of [0, 0.3, 1, 1.8, 3]) expect(stand(z, 0.6).lamp, `${z} m`).toBeLessThan(far * 1.1);
+    expect(stand(9, 0.6).lamp).toBeLessThan(far * 0.5);
   });
-  it('sees by at least so much light, and never by twice as much as there is by day', () => {
-    expect(stand(9, 0.05).rest).toBeGreaterThan(0.45); expect(stand(9, 2.4).rest).toBeLessThan(1.45); expect(stand(9, 2.4).rest).toBeGreaterThan(stand(9, 0.8).rest);
+  it('has at least so much light to be seen by, and never so much that steel turns white', () => {
+    expect(stand(9, 0.05).rest).toBeGreaterThan(0.45); expect(stand(9, 2.4).rest).toBeLessThan(0.75); expect(stand(9, 2.4).rest).toBeGreaterThan(stand(9, 0.8).rest);
   });
 });
