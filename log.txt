@@ -1,73 +1,81 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 12525ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 2185ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 3020ms
-   ✓ running it (6)
-     ✓ lets somebody run one place only 583ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 400ms
-     ✓ sends coaches between places that have stables 702ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 607ms
-     ✓ leave something to mend when nobody holds them 399ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 512ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 11289ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 7988ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 512ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1773ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 148ms
- ✓ packages/client/test/flora.test.ts (10 tests) 1625ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1226ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46234ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 533ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9585ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 905ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 123ms
- ✓ packages/client/test/camera.test.ts (12 tests) 75ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 11ms
- ✓ packages/shared/test/dungeons.test.ts (11 tests) 1669ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 1124ms
- ✓ packages/shared/test/town.test.ts (6 tests) 14659ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1192ms
-     ✓ holds its rules whatever the land is like (stage 4) 2099ms
-     ✓ holds its rules whatever the land is like (stage 5) 4288ms
-     ✓ holds its rules whatever the land is like (stage 6) 5367ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1555ms
- ✓ packages/client/test/actors.test.ts (2 tests) 15ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 549ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 512ms
- ✓ packages/server/test/openRoads.test.ts (4 tests) 29329ms
-   ✓ the roads of the continent (4)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5328ms
-     ✓ see garrisons only where a hold stands on them 873ms
-     ✓ are crossed by the Host, and not used by it 457ms
-     ✓ are walked from end to end, and nobody goes for the traveller 22054ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 12ms
- ✓ packages/server/test/ready.test.ts (5 tests) 5263ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 4568ms
- ✓ packages/client/test/stall.test.ts (1 test) 405ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
+ ✓ packages/server/test/realm.test.ts (47 tests) 148370ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 5538ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1644ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1544ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11137ms
+     ✓ has something for the other two classes as well 1079ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6992ms
+     ✓ has something for the other two classes as well 1174ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7318ms
+     ✓ has something for the other two classes as well 847ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6114ms
+     ✓ has something for the other two classes as well 914ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8175ms
+     ✓ has something for the other two classes as well 1734ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6641ms
+     ✓ has something for the other two classes as well 1325ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8146ms
+     ✓ has something for the other two classes as well 1665ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11775ms
+     ✓ has something for the other two classes as well 1031ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5097ms
+     ✓ has something for the other two classes as well 1099ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7551ms
+     ✓ has something for the other two classes as well 913ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5712ms
+     ✓ has something for the other two classes as well 887ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 4622ms
+     ✓ has something for the other two classes as well 970ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7134ms
+     ✓ has something for the other two classes as well 877ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6063ms
+     ✓ has something for the other two classes as well 923ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 4675ms
+     ✓ has something for the other two classes as well 800ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6970ms
+     ✓ has something for the other two classes as well 1111ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2306ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 592ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 541ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 531ms
+   ✓ a place to hold and somebody to walk with (2)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 783ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 683ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 520ms
+     ✓ gives nobody the quest of another class 483ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 458ms
+     ✓ a stable takes one to every stone one has touched, its own included 598ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 520ms
 
- Test Files  16 passed (16)
-      Tests  171 passed (171)
-   Start at  03:38:13
-   Duration  138.84s (tests 90%, import 5%, transform 4%)
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  03:38:07
+   Duration  151.66s (tests 98%, transform 2%)
 
