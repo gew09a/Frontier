@@ -16,10 +16,14 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+Running 5 tests using 1 worker
 
-(node:2940) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3243) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (29.4s)
+  ✓  1 tests/e2e/m7-resilience.spec.ts:29:3 › M7 when things go wrong › a browser without WebGL 2 is told so (1.6s)
+  ✓  2 tests/e2e/m7-resilience.spec.ts:43:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (30.8s)
+  ✓  3 tests/e2e/m7-resilience.spec.ts:69:3 › M7 when things go wrong › half a minute in another tab: no backlog, no jump, keys still work (37.8s)
+  ✓  4 tests/e2e/m7-resilience.spec.ts:110:3 › M7 when things go wrong › the window changes size (4.9s)
+  ✓  5 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (44.2s)
 
-  1 passed (1.0m)
+  5 passed (2.6m)
