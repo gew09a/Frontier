@@ -16,55 +16,28 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 18 tests using 1 worker
+Running 14 tests using 1 worker
 
-(node:3369) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (17.4s)
+  ✓   2 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (24.2s)
+  ✓   3 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (3.0s)
+  ✓   4 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (5.3s)
+  ✓   5 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (7.6s)
+  ✓   6 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (3.3s)
     freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   1 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (12.2s)
+  ✓   7 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (6.2s)
     freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓   2 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.9s)
+  ✓   8 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.7s)
     freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   3 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (8.5s)
-(node:3854) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   4 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (9.2s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓   5 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.5s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   6 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.8s)
-(node:4266) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   7 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (9.1s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓   8 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.2s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.8s)
-(node:4678) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (9.2s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.3s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  12 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.8s)
-(node:5106) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  13 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (9.1s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  14 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.2s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  15 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.8s)
-(node:5514) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  16 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (9.2s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  17 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.3s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  18 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.9s)
+  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
+  ✓  10 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (3.8s)
+    roaming: {"moved":7,"frames":648,"reversals":0,"tooFast":0}
+  ✓  11 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (16.9s)
+    remote sprint: {"moved":1,"frames":249,"reversals":0,"tooFast":0}, drawn at 6.60 m/s
+  ✓  12 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (9.7s)
+  ✓  13 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (2.9s)
+  ✓  14 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (3.3s)
 
-  18 passed (3.2m)
+  14 passed (2.4m)
