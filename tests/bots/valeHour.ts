@@ -1,12 +1,12 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AREAS, BRIARVALE, CONTINENT, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
+  ABILITIES, AREAS, BRIARVALE, CONTINENT, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../packages/server/src/sim/entities.ts';
 import { recalcStats, setLevel } from '../../packages/server/src/sim/combat/progression.ts';
-import { beforeStone } from '../../packages/server/src/world/aldermark/ways.ts';
+import { beforeStone, takeWay } from '../../packages/server/src/world/aldermark/ways.ts';
 import { castOf, extrasOf, runningPieces } from '../../packages/server/src/world/vale/pieces.ts';
 import { ramOf } from '../../packages/server/src/world/realm/pieces/tuesday.ts';
 import { makeReady } from '../../packages/server/src/dev/ready.ts';
@@ -270,7 +270,17 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     while (a.now - from < 5000 && dist(p.move, to) > 0.6 && p.state !== 'dead' && attackers().length === 0) { s.input.yaw = w; s.walkTo(to.x, to.z); yield 'walk'; }
     s.halt();
   }
+  /** By the stones he has touched, where the arrow would send him by them: to the stone, F, and Enter. */
+  function* ride(to: Spot): Step {
+    const w = zone.realm ? byStone(p.move, to, (id) => p.ways.includes(id)) : null; if (!w) return;
+    const at = beforeStone(w.from), on = beforeStone(w.to), fell = out.deaths;
+    yield* go(at, 2.5, 'walk'); if (out.deaths > fell || dist(p.move, at) > 4 || p.self.combat) return;
+    log(`${clock(now())}  L${p.level}          by waystone from ${siteName(w.from)} to ${siteName(w.to)}`);
+    yield* stands(CLICK_MS * 2, 'buttons'); takeWay(zone, p, w.to.id); yield* wait(2500, 'idle');
+    if (dist(p.move, on) > 12) { log(`${clock(now())}  the stone did not take him`); teleportPlayer(zone, p, on.x, on.z); yield* wait(300, 'idle'); }
+  }
   function* go(to: Spot, reach: number, what: What = 'walk', fights = true): Step {
+    if (fights) yield* ride(to);
     ways.keepOff = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.def.rank !== 'normal' && !e.mild && p.level < e.level + 2).map((e) => e.home);
     let path = ways.find(p.move, to, reach), best = Infinity, bestAt = a.now, tries = 0; const fell = out.deaths;
     if (!path) { log(`${clock(now())}  no way to ${to.x.toFixed(0)}, ${to.z.toFixed(0)}`); return; }

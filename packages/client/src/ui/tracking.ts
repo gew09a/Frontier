@@ -1,4 +1,4 @@
-import { countryOf, leavesHome, nodeAt, PEOPLE, regionAt, TALES, zoneOfTale, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { byStone, countryOf, leavesHome, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
@@ -39,6 +39,8 @@ export interface Tracking {
   readonly quest: WireQuest | null;
   /** Where the arrow for this task points: to its goal, but once there at the nearest enemy or thing that counts (for beginners: the nearest one without friends). */
   aim(task: Task): Goal;
+  /** On the continent it can be a long way there. When a waystone spares me most of it, the arrow goes to the stone, and this is the one to ask it for. */
+  by(task: Task): Site | null;
   /** This enemy counts for something I am doing. */
   wants(e: ClientEntity): boolean;
   follow(id: string): void;
@@ -123,7 +125,10 @@ export function createTracking(ui: Ui): Tracking {
     if (!e.hostile || e.state === 'dead') return false;
     return task.kind === 'quest' ? questWants(task.q, e) : task.foes.has(e.def);
   };
-  const aim = (task: Task): Goal => {
+  const STONE_M = 6, stone: Goal = { x: 0, z: 0, r: STONE_M };
+  const way = (g: Goal): ReturnType<typeof byStone> => { const me = state.me; return me && zone === 'continent' && Number.isFinite(g.r) ? byStone(me, g, (id) => state.ways.has(id)) : null; };
+  const aim = (task: Task): Goal => { const g = goalNow(task), w = way(g); if (!w) return g; const at = waystoneAt(w.from); stone.x = at.x; stone.z = at.z; return stone; };
+  const goalNow = (task: Task): Goal => {
     const me = state.me, goal = task.kind === 'quest' ? goalOf(task.q) : nearestGoal(task.t.goals, me?.x ?? 0, me?.z ?? 0) ?? NOWHERE;
     if (task.ready || !me) return goal;
     // In the frontier only the raiders of one place count. What a tale is after counts wherever I meet it.
@@ -147,6 +152,7 @@ export function createTracking(ui: Ui): Tracking {
     get followed() { fresh(); return followed; },
     get quest() { fresh(); return followed?.kind === 'quest' ? followed.q : null; },
     aim,
+    by: (task) => way(goalNow(task))?.to ?? null,
     wants(e) { for (let i = 0; i < tasks.length; i++) if (counts(tasks[i]!, e)) return true; return false; },
     get pinned() { fresh(); return pinned; },
     pin(which, on) { pinned = on ? pin(pinned, which, id) : unpin(pinned, which); savePins(store, pinsOf, pinned); },
