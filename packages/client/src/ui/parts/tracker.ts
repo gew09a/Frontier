@@ -4,7 +4,7 @@ import { iconClass } from '../icons/index.ts';
 import { bearing, headingOf, metres } from '../logic/compass.ts';
 import { goalCount, objective, progressText } from '../logic/quests.ts';
 import { points, pushOf } from '../logic/siege.ts';
-import { countText, isOnTheWay, openLine, shortName, taleTask } from '../logic/tales.ts';
+import { countText, isOnTheWay, openLine, shortName, taleTask, waitsForWord } from '../logic/tales.ts';
 import { MOST_TRACKED } from '../logic/tracked.ts';
 import { countryOfTask, type Task, type Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -94,7 +94,8 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
     } else {
       const { t, d } = task, line = openLine(t, d), total = !task.ready && line.of > 1 ? line.of : 0;
       const scene = state.scenes.get(t.id), what = taleTask(t, d, state.classId ?? 'warrior');
-      r.what(scene ? `${what}. ${scene.text}` : r.by ? `${what}. By waystone to ${r.by}` : what);
+      const word = scene ? null : waitsForWord(t, d);
+      r.what(scene ? `${what}. ${scene.text}` : word ? `${what}. Tell ${word} when you are ready` : r.by ? `${what}. By waystone to ${r.by}` : what);
       r.count(task.ready ? (isOnTheWay(d) ? '' : 'Done') : countText(line));
       steps(r, total, line.have, fresh);
       r.siege(false);

@@ -32,6 +32,11 @@ export function taleTask(t: WireTale, d: TaleDef, c: ClassId): string {
   if (t.status === 'ready') return isErrand(d) ? labelFor(d, d.goals[0]!.label, c) : lastWay(d, c);
   return openLine(t, d).label;
 }
+/** Whoever is to be walked home waits until one says the word: without it the line said where to, and nothing happened. Null: nobody waits. */
+export function waitsForWord(t: WireTale, d: TaleDef): string | null {
+  const g = t.status === 'ready' ? undefined : d.goals.find((q, i) => q.t === 'escort' && goalOpen(d, t.parts, i));
+  return g?.t === 'escort' ? PEOPLE[g.who].name : null;
+}
 /** The part of a tale the tracker counts: the first that is not finished. Where one of several is enough, all of them, for whoever has to decide. */
 export function openLine(t: WireTale, d: TaleDef): GoalLine {
   const all = goalLines(d, t.parts), open = all.filter((l, i) => !l.done && !l.later && !l.closed && (!isLastWord(d.goals[i]!) || isErrand(d))), first = open[0] ?? all[0]!, others = first.or ? open.filter((l) => l !== first && l.or === first.or) : [];
