@@ -16,12 +16,15 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+Running 6 tests using 1 worker
 
-(node:3134) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-crowd: 25 players, 31 enemies, 39 fighting, 343 hits in 8 s; js 2.6 ms (sim 0.5, actors 0.8, env 0.1, ui+fx 1.2), render 1.3 ms, 126 draws, 588k tris, 31 kB/s
-crowd: 1.6 fps with every frame drawn, on ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
-  ✓  1 tests/e2e/m4-crowd.spec.ts:18:1 › 25 players storm a citadel and the frame stays cheap (57.7s)
+  ✓  1 tests/e2e/m2-ranger.spec.ts:15:3 › M2 ranger › Quick Shot on the run builds focus (2.9s)
+  ✓  2 tests/e2e/m2-ranger.spec.ts:34:3 › M2 ranger › Aimed Shot takes its time and hits hard (2.1s)
+  ✓  3 tests/e2e/m2-ranger.spec.ts:44:3 › M2 ranger › Poison Arrow keeps ticking (6.1s)
+  ✓  4 tests/e2e/m2-ranger.spec.ts:53:3 › M2 ranger › Volley rains on a group (3.5s)
+  ✓  5 tests/e2e/m2-ranger.spec.ts:69:3 › M2 ranger › Disengage leaps about 9 m away from what I face (1.7s)
+  ✓  6 tests/e2e/m2-ranger.spec.ts:87:3 › M2 ranger › picture: Volley landing (13.8s)
 
-  1 passed (1.5m)
+  6 passed (1.1m)
