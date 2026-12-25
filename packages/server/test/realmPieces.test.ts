@@ -194,7 +194,8 @@ const ELDERWOOD_SAYS: Record<string, readonly [stays: string, goes: string]> = {
 const SALLOWFEN_SAYS: Record<string, readonly [stays: string, goes: string]> = {
   'piece:name': ['Bootlace Cauldron. That\'s pretty, that is.', 'It\'ll have to be Puddle, then! That\'s YOUR fault!'], 'piece:chair': ['Here. The wife gave me that for Wednesday.', 'No, you\'re right! I\'d only have had to ask you for it back!'],
   'piece:acre': ['Nobody ever has. Thank you. One almost believes it oneself.', 'Through the WALL! Well! One can have that moved!'], 'piece:boards': ['Rub that on your knees, when they start to go cold.', 'That\'s it! That\'s the way! As if you owed it money!'],
-  'piece:toes': ['There\'s mud on your knee. No, leave it. That\'s how they\'ll know you.', 'Not yet, then! I\'ll leave the line empty!'], 'piece:ears': ['That\'s eleven now who\'d know him if he came by. That\'s nearly a street.', 'He\'s taller than that! I ran out of paper!'],
+  'piece:toes': ['There\'s mud on your knee. No, leave it. That\'s how they\'ll know you.', 'Not yet, then! I\'ll leave the line empty!'], 'piece:face': ['You have this. I shan\'t want it with that face.', 'Now you\'ve made me LAUGH! Now I can start again!'], 'piece:nearly': ['Which way is it? No, don\'t tell me. Point.', 'As late as THAT? Then she\'ll have eaten without me!'],
+  'piece:ears': ['That\'s eleven now who\'d know him if he came by. That\'s nearly a street.', 'He\'s taller than that! I ran out of paper!'],
 };
 /** What one has to have heard of already for some of them. */
 const HEARD = ['by_your_leave', 'fallen_twice', 'black_and_poor', 'to_rootholm', 'one_legged', 'bridge_graft', 'notice'].map((x) => `tale:elderwood:${x}` as TaleId);
