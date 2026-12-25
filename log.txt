@@ -1,4 +1,47 @@
-seed 21: 592 minutes, 25869 joins, vale npcs 223 -> 224; zones 30
-   sandbox 9/2 frontier 207/30 briarvale 676/224 continent 265/141 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15
-   sandbox 9/2 frontier 206/30 briarvale 671/225 continent 321/159 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15
-   sandbox 10/2 frontier 206/30 briarvale 670/225 continent 415/174 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15
+bots still there 25 of 25
+larkwell, 25 people: processor per tick median 3.7, p95 5.6, p99 15.9, most 318.1 ms, over 50: 1 of 1799; heap 427 MB; {"duration":{"mean":1.632342107499929,"p95":2.244109999999637,"max":5.752754000001005},"interval":{"mean":49.999999900000006,"p95":50.00748700000986,"max":51.1015330000082},"skippedTicks":1}
+ 100 % (root) 
+  68 % (anon) loop.ts
+  67 % processImmediate timers
+  66 % failedInARow server.ts
+  37 % (anon) gateway.ts
+  36 % flushTick gateway.ts
+  30 % tickWorld world.ts
+  29 % tickZone tick.ts
+  22 % buildSnapshot snapshots.ts
+  16 % onStreamRead stream_base_commons
+  16 % forEach faults.ts
+  16 % addChunk readable
+  16 % readableAddChunkPushByteMode readable
+  16 % Readable.push readable
+  15 % emit node:events
+  15 % Writable.write writable
+  15 % socketOnData websocket.js
+  15 % _write writable
+  15 % writeOrBuffer writable
+  15 % _write receiver.js
+  15 % startLoop receiver.js
+  14 % (anon) latency.ts
+  14 % getData receiver.js
+  14 % dataMessage receiver.js
+  13 % Writable.uncork writable
+  13 % clearBuffer writable
+  13 % Socket._writeGeneric node:net
+  13 % Socket._writev node:net
+  13 % doWrite writable
+  13 % writevGeneric stream_base_commons
+  13 % receiverOnMessage websocket.js
+  12 % writev 
+  11 % processTimers timers
+  10 % listOnTimeout timers
+   9 % (anon) world.ts
+   9 % (anon) builtTown.ts
+   9 % layOne townscape.ts
+   9 % townsToLay townscape.ts
+   9 % townSteps town.ts
+   9 % check validate.ts
+   7 % interactMeta interact.ts
+   6 % runVale folk.ts
+   6 % metaFor interact.ts
+   6 % (garbage collector) 
+   5 % (anon) playerCommands.ts
