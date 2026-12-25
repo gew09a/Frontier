@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BAR_ROW, BAR_SLOTS, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { BAR_ROW, BAR_SLOTS, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, GameContext } from '../contracts.ts';
 import { storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
@@ -22,9 +22,16 @@ import { createPicker } from './Picker.ts';
 import type { JoinRequest } from './Session.ts';
 import type { GameEntity } from './State.ts';
 import { createWorldLoader } from './worldLoader.ts';
+import { breathe } from '../steps.ts';
 
 const FIRST_PERSON_M = 1.2;
 const GIANT_M = 26;
+/** What is seen of a town from where one is set down, and how long the picture may stand still for laying it out. */
+const ARRIVAL_M = 160, LAY_MS = 40;
+/** All at once it takes a third of a second: too long for a picture that has not said yet that one is on the road. */
+async function laid(at: { x: number; z: number }): Promise<void> {
+  for (;;) { const stop = performance.now() + LAY_MS; if (layTownsAt(at.x, at.z, ARRIVAL_M, () => performance.now() >= stop)) return; await breathe(); }
+}
 
 export interface GameOptions {
   canvas: HTMLCanvasElement;
@@ -80,10 +87,10 @@ export function createGame(o: GameOptions) {
     },
     onNodes: (nodes) => env?.setNodes?.(nodes),
     onDungeon: () => env?.setDungeon?.(state.dungeon, serverNow),
-    ready(next) {
-      if (next !== 'continent' || landInstalled()) return null;
+    ready(next, at) {
+      if (next !== 'continent' || (landInstalled() && layTownsAt(at.x, at.z, ARRIVAL_M, () => true))) return null;
       if (state.me) o.onTravel(ZONES[next], 0);
-      return ensureLand();
+      return ensureLand().then(() => laid(at));
     },
     onRemove: (e) => actors.remove(e),
     onStatus(status, attempt) {

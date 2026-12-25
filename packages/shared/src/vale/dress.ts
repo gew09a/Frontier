@@ -219,6 +219,8 @@ function dress(p: Place): Village {
 
 let made: readonly Village[] | null = null;
 export const valeVillages = (): readonly Village[] => (made ??= PLACES.map(dress));
+/** One after the other, for whoever has something to do in between. */
+export function* dressSteps(): Generator<void, void, void> { if (made) return; const all: Village[] = []; for (const p of PLACES) { all.push(dress(p)); yield; } made ??= all; }
 /** Does something small stand here already, with nothing more than `r` between? For whoever scatters ferns. */
 let smalls: Grid<Placed> | null = null;
 export function besideSmall(x: number, z: number, r: number): boolean { if (!smalls) { smalls = new Grid(8); for (const s of valeSmall()) smalls.round(s, s, 5); } return smalls.at(x, z).some((s) => toRim(drawnBox(s), { x, z }) < r); }

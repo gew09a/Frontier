@@ -339,7 +339,7 @@ export interface SnapMsg {
 export type ServerMsg =
   | WorldServerMsg
   | CivicServerMsg
-  | { t: 'welcome'; id: number; zone: ZoneId; time: number; tick: number; self: SelfState; you: EntityFull; inv: InventoryState; dev: boolean; ephemeral: boolean }
+  | { t: 'welcome'; id: number; zone: ZoneId; time: number; /** The clock on the server's wall, in ms: the hour of the day and the weather go by it. */ wall: number; tick: number; self: SelfState; you: EntityFull; inv: InventoryState; dev: boolean; ephemeral: boolean }
   /** Moved to another zone or teleported: drop all entities and prediction history. */
   | { t: 'zone'; zone: ZoneId; x: number; z: number; yaw: number }
   | SnapMsg

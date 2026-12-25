@@ -120,9 +120,12 @@ function createSandboxFront(zone: ZoneId): Front {
 }
 
 const api = createAccountApi();
+/** Somebody has a character, and it is there. Then nobody has to guess any more. */
+let known = false;
 const createFront = (ephemeral: boolean, zone: ZoneId): Front => (ephemeral ? createSandboxFront(zone) : createAccountFlow({
   root: uiRoot, api, store: createSessionStore(() => localStorage), cast,
   enter: (who, where) => enter({ ...who, scene: params.scene }, where),
+  prepare: (where) => { known = true; if (!params.scene) game.prepare(where); },
   abort: () => leave(), back: comingBack,
 }));
 
@@ -133,7 +136,7 @@ async function start(): Promise<void> {
       const { ephemeral, startZone } = await api.config();
       front = createFront(ephemeral, startZone);
       // While the player finds their password, the world gets built.
-      setTimeout(() => game.prepare(params.scene ? SCENE_ZONE[params.scene] ?? 'frontier' : startZone), 300);
+      setTimeout(() => { if (params.scene || !known) game.prepare(params.scene ? SCENE_ZONE[params.scene] ?? 'frontier' : startZone); }, 300);
       return true;
     } catch { return false; }
   };

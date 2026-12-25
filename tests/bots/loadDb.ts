@@ -38,7 +38,7 @@ export async function compareWithDb(url: string, held: readonly Held[]): Promise
       const row = (await c.query<{ level: number; xp: number }>('select level, xp from characters where id = $1', [h.id])).rows[0];
       if (!row) { differences.push(`${h.name}: not in the database`); continue; }
       if (row.level !== h.level || row.xp !== h.xp) differences.push(`${h.name}: level ${h.level} with ${h.xp} xp in memory, ${row.level} with ${row.xp} stored`);
-      const { inv, bank } = belongingsFrom((await c.query<ItemRow>('select uid, base, name, slot, rarity, ilvl, stats, location, bag_pos from character_items where character_id = $1', [h.id])).rows);
+      const { inv, bank } = belongingsFrom((await c.query<ItemRow>('select uid, base, name, slot, rarity, ilvl, req, stats, look, bind, bound, unique_id, location, bag_pos, gear_place from character_items where character_id = $1 order by bag_pos', [h.id])).rows);
       if (sorted({ bag: inv.bag, gear: inv.gear }) !== sorted({ bag: h.inv.bag, gear: h.inv.gear }) || sorted(bank) !== sorted(h.bank)) differences.push(`${h.name}: items differ`);
       const log = questLogFrom((await c.query<QuestRow>('select quest_id, status, def, progress, cooldown_until from character_quests where character_id = $1 order by accepted_at, quest_id', [h.id])).rows);
       // As rows on both sides: the wait of a quest that has been taken again is over, and is not stored (see questRows).

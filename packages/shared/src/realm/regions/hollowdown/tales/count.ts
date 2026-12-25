@@ -124,7 +124,7 @@ export const COUNT: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('widows_candle', 'The Widow\'s Candle put out')], pay: { gear: ['wrists', 'head', 'ring'] },
   },
   her_key: {
-    level: 13, name: 'It Fits', giver: 'penn', after: ['mag'], minLevel: 11, weight: 1.3,
+    level: 13, name: 'It Fits', giver: 'penn', after: ['mag'], minLevel: 12, weight: 1.3,
     text: 'Mag\'s key was for a gate that isn\'t there. Well, there is one now. Pennygate. They found her old lock, and built their own gate round it.\n\nIt fits. I\'d like to open it in the daytime.',
     calls: 'There\'s a captain! He\'ll tell you that it isn\'t personal! That\'s how you\'ll know him!',
     wait: 'East of the town, on the road. There\'s a captain. He\'ll tell you that it isn\'t personal. That\'s how you\'ll know him.',
