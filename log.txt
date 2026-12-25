@@ -1,90 +1,73 @@
-70:23  L14          -> The One Who Said Something: The stone in the north-east (553 m)
-71:02  L14  person  Garrick Hawker
-72:14  L14          -> The One Who Said Something: The stone in the north-east (120 m)
-72:21  L14          -> As If You Were Late: The den, looked into (1039 m)
-73:57  L14  foe     Prize Cockerel
-74:04  L14  foe     Prize Tup
-74:04  L14  foe     Prize Sow
-74:05  L14  place   The Prize Field
-track -3248,1452 -3216,1449 -3183,1444 -3178,1443 -3178,1443 -3178,1443 -3178,1443 -3174,1442 -3161,1441 -3155,1440 -3151,1440 -3151,1440 -3151,1440 -3151,1440 -3151,1440 -3163,1440 -3172,1440 -3179,1
 
-mage: level 14 after 75 min, 2 deaths, 106 kills, 12 quests, 20272 coins; xp discovery 6620, kill 12257, objective 6955, quest 15785
-levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 8:50  13 at 35:19  14 at 65:54
-more than 3 min without news: 18:34-22:44 after Fustian Handwraps of the Long Road (uncommon hands 13); 35:19-38:24 after level 13; 62:26-65:54 after Courier's Hood (rare head 14); 67:24-71:02 after T
-time: walk 62%, fight 15%, read 8%, rest 3%, work 4%, idle 8%, dead 0%; words 6% of it all, the rest of the reading is buttons and lessons (offers 3.7%, rewards 1.9%, buttons 1.5%, clothes 0.4%, lesso
-min  walk fight read rest work  alone  where | new
-  0    16   16    0   19    8     0  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
-  1    12    0    0   13   35     0  The Long Hedges, Third Milestone | 
-  2    37    0   10    0    9     1  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); quest The Fourth One Was Stolen
-  3    60    0    0    0    0     0  The Long Hedges | person Perkin; event One Short; foe Ash Levy; foe Ash Hound
-  4    30    0   28    0    0     0  The Long Hedges, Wethercross | person Osric Penn; person Imogen Vetch; person Brandt Holloway; event One Short: They have their number again. One boot is still lyi
-  5    28    0   28    0    0     0  Wethercross, The Long Hedges | quest Digging the Wrong Way; quest The Keeper of Tolls; quest Once a Month, on Foot
-  6    47   13    0    0    0     0  The Long Hedges | event She Followed Him Home; event She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good); foe Mag Harrow
-  7    13   20    0   24    2     2  The Long Hedges | 
-  8    42    0   18    0    0     0  The Long Hedges, Wethercross | level level 12; done The Keeper of Tolls; gear Courier's Staff (rare twohand 11); gear Courier's Staff (rare twohand 11)
-  9    44    0   13    0    0    13  Wethercross | quest It Fits; skill Rime Lance 2; skill Frost Nova 3; event At Large; person Clemency Strake; person Ned Ostler
- 10    41   14    0    0    4     6  Wethercross | foe Down Wolf; foe Tor Ram; foe Downs Ghoul
- 11    32   11    8    0    8     0  Gallows Rise | foe Osier Bogling; place Gallows Rise; person Josse Tully
- 12    31    0    2    0    0     0  Gallows Rise | foe Gorged Ghoul; event Twenty; foe Mother Midden; event Twenty: By the books of the Host you have served for one day, with distinction. (good)
- 13    35   21    0    0    2     0  Gallows Rise | foe Handprint Pike; foe Fire-Pot Boy
- 14    50    4    0    0    1     2  Gallows Rise, The Home Farms | place The Home Farms; foe Unclaimed Dead
- 15    29   24    0    0    0     0  Gallows Rise | foe Bell Walker; foe Toll Captain; foe Host Crossbow; person Sander Quill; event died
- 16    60    0    0    0    0     0  Gallows Rise | 
- 17    11   40    2    5    2     0   | gear Pilgrim's Keepsake (rare trinket 13)
- 18    16   24    2   17    2     3   | gear Fustian Handwraps of the Long Road (uncommon hands 13)
- 19    14   12    0    0    1    10   | 
- 20     0    0    0    0    0     0   | 
- 21     0    0    0    0    0     0   | 
- 22    17    4    0    0    1     2   | person Rikard Ashcombe; person Orrin Eastman; person Colm Slater; event pennygate falls after 8:02
- 23    60    0    0    0    0     0  Gallows Rise | 
- 24    35    0   23    0    0     0  Gallows Rise, Wethercross | done Digging the Wrong Way; gear Fustian Cuffs of the West Wind (uncommon wrists 11); gear Fustian Cuffs of the West Wind (uncommon wri
- 25    60    0    0    0    0     0  Wethercross | 
- 26    49    0    9    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
- 27    47    0    1    0    0    22  Wethercross | done It Fits
- 28    45    5    0    0    1    15  Wethercross, The Millrace | place The Millrace; foe Osier Croaker
- 29    52    7    0    0    1    19  The Millrace, Nether Staithe | event The Men; event The Men: She is writing you down. There is no column for it. (good); place Nether Staithe
- 30    15    0   41    0    0     3  Nether Staithe | person Joan Keel; person Ferry Post; done Write Down What Floats; quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl
- 31    36    0   17    0    3     7  Nether Staithe | quest Lamps on the Wrong Bank; quest The Second Book; person Sister Philippa; person Tibb Arkle
- 32    52    5    0    0    3    12  Nether Staithe, The Osiers | place The Osiers; event Rung Once for the Living: They are coming
- 33    17   33    0    0    3     0  The Osiers | event Rung Once for the Living: Wave 1 of 3; event Rung Once for the Living: Wave 2 of 3; foe Drowned Pilgrim; event Rung Once for the Living: Wave 3 
- 34    47    0   12    0    0    28  Nether Staithe | done Rung Once for the Living; gear Copper Signet of the West Wind (uncommon finger 11); gear Copper Signet of the West Wind (uncommon finger 11)
- 35    51    9    0    0    0     1  Pennyfield | event Move Along a Little; foe Penny Shade; place Pennyfield; level level 13
- 36    26   18    0    0   15     0  Pennyfield | 
- 37    37   13    0    0    8     0  Pennyfield | 
- 38    51    2    0    0    1     0  Pennyfield | foe Tor Ogre
- 39    20   20    0   19    1     0  Pennyfield | foe Camp Sergeant
- 40    49    8    2    0    1     0  Pennyfield, The Osiers | gear Fustian Cowl of the Bell Rope (uncommon head 11)
- 41    36    2   21    0    1    16  The Osiers, Nether Staithe | done Very Full, and Very Light; gear Fustian Shawl of the Lantern (uncommon shoulders 11); gear Fustian Shawl of the Lantern (uncommon
- 42    46   11    0    0    1    16  Nether Staithe, Pennyfield | quest Paid in Full
- 43    27   29    0    0    3     0  Pennyfield | event Move Along a Little: It has moved up one, to make room for the next. (good)
- 44    36   22    0    0    2     0  Pennyfield | 
- 45    41   14    1    0    2    15  Pennyfield | 
- 46    53    0    7    0    0    20  Pennyfield, Nether Staithe | gear Galerider Gown (rare chest 11)
- 47    45    0   13    0    0    17  Nether Staithe | done Paid in Full; quest Other People's Pennies
- 48    42   17    0    0    1     1  Pennyfield | foe The Almoner
- 49    16   34    0    0    0     0  Pennyfield | event died
- 50    14   41    2    1    2     0  Pennyfield | gear Galerider Amulet (rare neck 15)
- 51    37   10    0   11    1     0  Pennyfield | 
- 52    51    8    0    0    1    16  Pennyfield, Nether Staithe | 
- 53    42    0   14    0    0     0  Nether Staithe, Third Milestone | done Other People's Pennies; gear Hornet-Sting Crook (rare twohand 14); gear Hornet-Sting Crook (rare twohand 14); person Wat Spa
- 54    39    0   19    0    0     3  High Fold | place High Fold; person Hob Marrable; person Gaffer Noakes; done Up to High Fold; quest Shepherd of the Tor; person Barn Door
- 55    30    0   28    0    0    21  High Fold, The Sheepwalks | person Rosamund Noakes; quest The Man With the Tape; quest Shorn in January; quest As If You Were Late; event Four Dogs Short; place Th
- 56    54    5    0    0    1     0  The Sheepwalks | event Four Dogs Short: Rosamund looks at you for a while, and then she whistles, and you find that you have turned round. (good); foe Tethera; foe
- 57    28   26    0    0    6     0  The Sheepwalks, The Barge Graves | place The Barge Graves; foe Jess Low-Water
- 58    27    7    0    0    7     0  The Barge Graves | event The Other End
- 59    37    7   12    0    1     0  The Barge Graves | event The Other End: Ninety paces, and a person. It will be in the book. (good); person Lucian Frye; done The Man With the Tape
- 60    44    8    5    0    0     1  The Barge Graves, Wether Tor | quest The One Who Said Something; place Wether Tor
- 61    40   20    0    0    1     0  Wether Tor | foe Grumbald
- 62     9   33    3   10    2     0  Wether Tor | gear Sole Survivor's Leggings (epic legs 14); gear Courier's Hood (rare head 14)
- 63    40   19    0    0    2     0  Wether Tor, Pennyfield | 
- 64    42   17    0    0    2     2  Pennyfield | 
- 65    47    0   13    0    0    14  Pennyfield, Nether Staithe | level level 14; done Lamps on the Wrong Bank
- 66    50    3    5    0    0    16  Nether Staithe, The Millrace | quest Forty Hundredweight
- 67    40    6    0    0   12     0  The Millrace | event The Men: She is writing you down. There is no column for it. (good)
- 68    53    0    0    0    3     1   | 
- 69    57    2    0    0    1     0  Gallows Rise | 
- 70    45    8    0    0    5     2   | 
- 71    60    0    0    0    0     1   | person Garrick Hawker
- 72    41   12    0    0    3     0   | 
- 73    38   10    0   11    1     0   | foe Prize Cockerel
- 74    60    0    0    0    0     0  The Prize Field | foe Prize Tup; foe Prize Sow; place The Prize Field
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/finds.test.ts (93 tests) 73773ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 329ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1146ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 864ms
+   ✓ the finds of sallowfen (4)
+     ✓ stand free: one can get to the spot, and no tree grows through them 415ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 546ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 631ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 401ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 337ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1099ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 823ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1019ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 890ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1180ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 463ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 941ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 2459ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 687ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 422ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 973ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 403ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 406ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 338ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 753ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 343ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 737ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 622ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 542ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 1677ms
+     ✓ finds and settles everything there is in hollowdown 4736ms
+     ✓ finds and settles everything there is in sallowfen 2084ms
+     ✓ finds and settles everything there is in elderwood 2917ms
+     ✓ finds and settles everything there is in skerrow 2134ms
+     ✓ finds and settles everything there is in dawnreach 3841ms
+     ✓ finds and settles everything there is in highmarch 3648ms
+     ✓ finds and settles everything there is in amberveldt 3982ms
+     ✓ finds and settles everything there is in jadewater 6589ms
+     ✓ finds and settles everything there is in sunscar 2958ms
+     ✓ finds and settles everything there is in frostmere 2626ms
+     ✓ finds and settles everything there is in gloamwood 2535ms
+     ✓ finds and settles everything there is in palewaste 2052ms
+     ✓ finds and settles everything there is in cinderlands 3039ms
+     ✓ finds and settles everything there is in stormcrown 1865ms
+     ✓ finds and settles everything there is in wyrmspine 1324ms
+     ✓ finds and settles everything there is in riven 1979ms
+     ✓ is told by whoever knew the name on a stone, once 498ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 608ms
+
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  15:26:17
+   Duration  76.71s (tests 96%, transform 3%, import 1%)
+
