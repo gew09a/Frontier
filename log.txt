@@ -1,21 +1,21 @@
-  time is up after 20 of 129 m
+  time is up after 15 of 129 m
 
-road (20 m), low: 547k triangles, 206 calls at its end; 504 s
+town (15 m), low: 743k triangles, 206 calls at its end; 512 s
   part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
-  grass                5119               60             126     14 m       0.30 %                   4 %
-  things               4994               75             130      1 m       0.29 %                   5 %
-  light                 241                0              27     13 m       0.05 %                   5 %
-  time is up after 13 of 129 m
-
-road (13 m), auto: 960k triangles, 266 calls at its end; 498 s
-  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
-  grass               35462              100             566      9 m       1.16 %                   5 %   too much
-  things               5224               92              80      3 m       0.19 %                   4 %
-  light                 287                0              27     13 m       0.05 %                   5 %
+  things              67863              100            1367      2 m       2.05 %                   7 %   too much
+  grass                1933                0              37     15 m       0.09 %                   4 %
+  light                 477                0              22      7 m       0.02 %                   9 %
   time is up after 9 of 129 m
 
-road (9 m), high: 1462k triangles, 376 calls at its end; 531 s
+town (9 m), auto: 1376k triangles, 282 calls at its end; 514 s
   part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
-  grass               33331              100             632      9 m       1.33 %                   5 %   too much
-  things               4121               44             138      3 m       0.29 %                   5 %
-  light                 122                0              11      4 m       0.02 %                   4 %
+  things              30515               89             681      1 m       1.24 %                   5 %   too much
+  grass               14169              100             230      1 m       0.46 %                   5 %   too much
+  light                 798                0              23      7 m       0.02 %                   9 %
+  time is up after 6 of 129 m
+
+town (6 m), high: 2161k triangles, 411 calls at its end; 526 s
+  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
+  grass               19683              100             260      2 m       0.50 %                   5 %   too much
+  things               3794               33              85      2 m       0.19 %                   5 %
+  light                 819                0              18      5 m       0.04 %                   5 %
