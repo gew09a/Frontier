@@ -1,80 +1,30 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 6 tests using 1 worker
 
- ✓ packages/server/test/finds.test.ts (93 tests) 92310ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 404ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1505ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1078ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 351ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 456ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 702ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 763ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 557ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 415ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1522ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 942ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1447ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1030ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1693ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 589ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1303ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 2776ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 983ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 526ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1319ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 483ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 557ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 411ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 404ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1051ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 457ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1015ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 306ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 402ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 834ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 345ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 701ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 1993ms
-     ✓ finds and settles everything there is in hollowdown 5896ms
-     ✓ finds and settles everything there is in sallowfen 2511ms
-     ✓ finds and settles everything there is in elderwood 3678ms
-     ✓ finds and settles everything there is in skerrow 2645ms
-     ✓ finds and settles everything there is in dawnreach 4782ms
-     ✓ finds and settles everything there is in highmarch 4448ms
-     ✓ finds and settles everything there is in amberveldt 5058ms
-     ✓ finds and settles everything there is in jadewater 7702ms
-     ✓ finds and settles everything there is in sunscar 3714ms
-     ✓ finds and settles everything there is in frostmere 3389ms
-     ✓ finds and settles everything there is in gloamwood 3024ms
-     ✓ finds and settles everything there is in palewaste 2473ms
-     ✓ finds and settles everything there is in cinderlands 3504ms
-     ✓ finds and settles everything there is in stormcrown 2492ms
-     ✓ finds and settles everything there is in wyrmspine 1746ms
-     ✓ finds and settles everything there is in riven 2579ms
-     ✓ is told by whoever knew the name on a stone, once 605ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 765ms
+(node:3620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (56.2s)
+  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (26.5s)
+  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (31.7s)
+  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (47.0s)
+  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (4.5s)
+  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.0m)
 
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  16:13:44
-   Duration  95.77s (tests 96%, transform 3%, import 1%)
-
+  6 passed (4.6m)
