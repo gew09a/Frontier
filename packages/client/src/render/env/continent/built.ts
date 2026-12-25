@@ -19,6 +19,8 @@ import type { Models, Thing } from './models.ts';
 const SMALL: ReadonlySet<string> = new Set(['topiary', 'rosette_post', 'straw_ewe', 'basket_heap', 'osier_rack', 'grave_light', 'harvest_wagon', 'ogre_table', 'old_stone', 'skull_gate', 'hung_flock', 'coal_sacks', 'stone_sled', 'drying_sail', 'campfire', 'tent', 'well', 'field', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'war_banner', 'bone_totem', 'cage', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost', 'garden', 'steps', 'low_wall', 'alley_arch', 'yard_gate', 'tree_ring', 'tavern_table', 'boat', 'crane', 'worksite', 'f_wagon', 'f_ribs', 'f_raft', 'f_shrine', 'f_idol', 'f_asking', 'f_mound', 'f_bones', 'f_ribbons', 'f_hive', 'f_carved', 'f_cairn', 'f_bell', 'f_nest', 'f_notice']);
 const TINY: ReadonlySet<string> = new Set([...Object.keys(TOWN_FOOTPRINTS), 'training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone', 'bench', 'f_spill', 'f_cloak', 'f_trapdoor', 'f_strongbox', 'f_dugout', 'f_lookout', 'f_page', 'f_grave', 'f_bottle', 'f_basin', 'f_snare', 'f_herb', 'f_ore', 'f_fruit', 'f_rod', 'f_goat', 'f_dice']);
 /** Tall and thin: what it is there for is to be seen from afar. */
+/** Houses grown out of roots and branches have five times the shapes of any other, and among trees nobody sees them whole from far off. */
+const HEAVY: ReadonlySet<string> = new Set(['tree_house', 'root_house']);
 const FLAGS: ReadonlySet<string> = new Set(['f_pennant']), FLAG_M = 420;
 /** Seen as a town from the back of a griffon. */
 const FAR_M = 1700, BIG_M = 1650, PLAIN_M = 1000, SMALL_M = 210, TINY_M = 115;
@@ -97,7 +99,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
   const put = (b: Built): Thing => {
     const kind = (b.look ?? b.kind) as KitId, { h } = sizeOfBuilt(b);
     structureScale(b, scale);
-    const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [28, TINY_M] : SMALL.has(b.kind) ? [40, SMALL_M] : [70, h > 8 ? BIG_M : PLAIN_M];
+    const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [28, TINY_M] : SMALL.has(b.kind) ? [40, SMALL_M] : [HEAVY.has(b.kind) ? 44 : 70, h > 8 ? BIG_M : PLAIN_M];
     const own = homes?.put(b, lod, hide);
     if (own) { standing.add(own); version++; return own; }
     const seat = seatOfBuilt(b, height), t = models.add(kind, b.seed % KIT[kind].variants, b.x, seat.y, b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide, 1, seat.lie ?? null);
