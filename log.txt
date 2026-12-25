@@ -1,90 +1,90 @@
-69:39  L14  person  Garrick Hawker
-70:51  L14          -> The One Who Said Something: The stone in the north-east (120 m)
-70:54  L14          -> As If You Were Late: The den, looked into (1039 m)
-71:48  L14  gear    Fustian Cord of the Kiln (uncommon waist 12)
-72:40  L14  foe     Prize Cockerel
-72:45  L14  foe     Prize Sow
-72:46  L14  place   The Prize Field
-72:47  L14  foe     Prize Tup
-track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3178,1442 -3178,1442 -3178,1442 -3168,1441 -3162,1440 -3151,1440 -3151,1440 -3154,1440 -3170,1440 -3176,1440 -3184,1440 -3190,1441 -3197,1441 -3204,1
+        offered at level 19, meant for 18
+71:25  L19          -> The Company Regrets: Factor Prewett slain (167 m)
+71:52  L19  foe     Factor Prewett
+72:37  L19          -> to Sculley Dace with The Company Regrets (137 m)
+73:43  L19  done    The Company Regrets
+73:43  L19  gear    Weathervane Recurve (rare mainhand 19)
+73:44  L19  gear    Weathervane Recurve (rare mainhand 19)
+73:46  L19          -> That's Full: Fort Splinter taken (275 m)
+track -3519,-202 -3528,-207 -3528,-207 -3528,-207 -3528,-192 -3529,-160 -3511,-134 -3479,-133 -3447,-130 -3414,-128 -3381,-127 -3348,-124 -3317,-117 -3314,-111 -3311,-110 -3311,-107 -3310,-106 -3310,-102 -3307,-102 -3307,-102 -3303,-108 -3295,-112 -3294,-118 -3294,-119 -3291,-120 -3266,-130 -3264,-1
 
-mage: level 14 after 75 min, 3 deaths, 114 kills, 12 quests, 19053 coins; xp discovery 7280, kill 13214, objective 6955, quest 15785
-levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 7:36  13 at 32:53  14 at 63:01
-more than 3 min without news: 15:44-20:48 after Copper Signet (common finger 13); 41:25-45:20 after Move Along a Little: It has moved up one, to make room for the next. (good); 65:33-69:39 after The M
-time: walk 63%, fight 16%, read 8%, rest 4%, work 4%, idle 5%, dead 0%; words 6% of it all, the rest of the reading is buttons and lessons (offers 3.7%, rewards 1.9%, buttons 1.5%, clothes 0.4%, lesso
+ranger: level 19 after 75 min, 3 deaths, 155 kills, 12 quests, 56826 coins; xp discovery 7085, kill 32276, objective 4007, quest 31295
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 26:58  19 at 61:25
+more than 3 min without news: 10:41-15:01 after Lift a Corner; 17:15-21:32 after Sapper; 39:51-45:06 after Courier's Ember Core (rare trinket 18); 65:53-70:21 after It Smells Lovely
+time: walk 50%, fight 30%, read 8%, rest 5%, work 4%, idle 3%, dead 0%; words 6% of it all, the rest of the reading is buttons and lessons (rewards 2.9%, offers 2.8%, buttons 1.4%, clothes 0.3%, shops 0.1%); walking with nobody and nothing near 265 s
 min  walk fight read rest work  alone  where | new
-  0    19   17    0   14   11     1  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
-  1    13    0    4    0   42     2  The Long Hedges, Third Milestone | foe Down Wolf; event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
-  2    52    0    6    0    0     1  Third Milestone, The Long Hedges | quest The Fourth One Was Stolen
-  3    60    0    0    0    0     0  The Long Hedges, Wethercross | person Perkin; event One Short; foe Ash Levy; foe Ash Hound; person Osric Penn; person Imogen Vetch; person Brandt Holloway; event O
-  4    19    0   37    0    0     0  Wethercross | person Dorrie Whitlock; person Market Board; person Maud Tansley; person Lettie Tansley; done The Fourth One Was Stolen; quest Write Down What Floats
-  5    39    0   19    0    0     0  Wethercross, The Long Hedges | quest The Keeper of Tolls; quest Once a Month, on Foot
-  6    29   27    0    0    0     0  The Long Hedges | event She Followed Him Home; foe Mag Harrow; event She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good); event die
-  7    30    0   24    0    0     1  The Long Hedges, Wethercross | level level 12; done The Keeper of Tolls; gear Courier's Staff (rare twohand 11); gear Courier's Staff (rare twohand 11); quest It F
-  8    51    0    7    0    0    17  Wethercross | skill Frost Nova 3; event At Large; person Clemency Strake; person Ned Ostler
-  9    46    9    0    0    3     0  Gallows Rise | foe Downs Ghoul; foe Tor Ram; foe Osier Bogling; place Gallows Rise
- 10    38    0   10    0    0     0  Gallows Rise | person Josse Tully; foe Gorged Ghoul; event Twenty; foe Mother Midden; foe Handprint Pike; foe Sapper
- 11    25   19    0   10    1     0  Gallows Rise | event Twenty: By the books of the Host you have served for one day, with distinction. (good)
- 12    49    4    0    0    1     6  Gallows Rise, The Home Farms | place The Home Farms
- 13    26   26    0    0    1     0  Gallows Rise | foe Unclaimed Dead; foe Bell Walker; foe Toll Captain; foe Host Crossbow; foe Fire-Pot Boy; person Sander Quill; event died
- 14    60    0    0    0    0     0  Gallows Rise | 
- 15    18   34    2    4    2     0   | gear Copper Signet (common finger 13)
- 16    11   25    0   22    2     1   | 
- 17    16   27    0   15    2     5   | 
- 18     8    0    0    0    0     6   | 
- 19     9    5    0    0    0     1   | 
- 20    29   25    0    0    2     9   | person Rikard Ashcombe; person Orrin Eastman; person Colm Slater; event pennygate falls after 8:01
- 21    60    0    0    0    0     0  Gallows Rise | 
- 22    35    0   23    0    0     0  Gallows Rise, Wethercross | done Digging the Wrong Way; gear Fustian Cuffs of the West Wind (uncommon wrists 11); gear Fustian Cuffs of the West Wind (uncommon wri
- 23    60    0    0    0    0     0  Wethercross | 
- 24    52    0    6    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
- 25    44    0    4    0    0    20  Wethercross | done It Fits
- 26    46    4    0    0    0    19  Wethercross, The Millrace | place The Millrace; foe Osier Croaker
- 27    51    7    0    0    2    15  The Millrace, Nether Staithe | event The Men; event The Men: She is writing you down. There is no column for it. (good); place Nether Staithe
- 28    18    0   38    0    0     7  Nether Staithe | person Joan Keel; person Ferry Post; done Write Down What Floats; quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl
- 29    35    0   20    0    3     8  Nether Staithe | quest Lamps on the Wrong Bank; quest The Second Book; person Sister Philippa; person Tibb Arkle
- 30    47   11    0    0    1    13  Nether Staithe, The Osiers | place The Osiers
- 31    14   32    0    0    4     0  The Osiers | event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave 1 of 3; event Rung Once for the Living: Wave 2 of 3; foe Drowned
- 32    38    6   12    0    1    16  The Osiers, Nether Staithe | level level 13; done Rung Once for the Living; gear Copper Lodestone of the Kiln (uncommon trinket 11); gear Copper Lodestone of the K
- 33    60    0    0    0    0    14  Nether Staithe, Pennyfield | event Move Along a Little; foe Penny Shade; place Pennyfield
- 34    23   17    0   11    8     0  Pennyfield | 
- 35    28   14    2    0   15     0  Pennyfield | gear Brandished Band (rare finger 11)
- 36    54    4    0    0    1     0  Pennyfield | foe Tor Ogre
- 37    31   12    2    8    3     0  Pennyfield | gear Fustian Gown (common chest 11)
- 38    43   14    0    2    1     0  Pennyfield, The Osiers | foe Camp Sergeant
- 39    51    5    4    0    1    16  The Osiers, Nether Staithe | 
- 40    41    0   17    0    0    15  Nether Staithe | done Very Full, and Very Light; gear Fustian Shawl of the Lantern (uncommon shoulders 11); gear Fustian Shawl of the Lantern (uncommon shoulders 1
- 41    19   37    0    0    3     0  Pennyfield | event Move Along a Little: It has moved up one, to make room for the next. (good)
- 42    44   14    0    0    2     0  Pennyfield | 
- 43    40   16    0    0    2     0  Pennyfield | 
- 44    45    5    0    0    0    11  Pennyfield, Nether Staithe | 
- 45    39    0   19    0    0    21  Nether Staithe | done Paid in Full; quest Other People's Pennies
- 46    44   15    0    0    1     0  Pennyfield | 
- 47    17   38    0    0    0     0  Pennyfield | foe The Almoner; event died
- 48    55    0    0    0    1     0  Pennyfield | 
- 49    47   13    0    0    1     8  Pennyfield, Nether Staithe | 
- 50    42    0   14    0    0     7  Nether Staithe, Third Milestone | done Other People's Pennies; gear Hornet-Sting Crook (rare twohand 14); gear Hornet-Sting Crook (rare twohand 14); person Wat Spa
- 51    39    0   19    0    0     2  High Fold | place High Fold; person Hob Marrable; person Gaffer Noakes; done Up to High Fold; quest Shepherd of the Tor
- 52    30    0   28    0    0    16  High Fold | person Barn Door; person Rosamund Noakes; quest The Man With the Tape; quest Shorn in January; quest As If You Were Late; event Four Dogs Short
- 53    60    0    0    0    0     5  High Fold, The Sheepwalks | place The Sheepwalks; event Four Dogs Short: Rosamund looks at you for a while, and then she whistles, and you find that you have turne
- 54    27   20    0    8    6     0  The Sheepwalks, The Barge Graves | place The Barge Graves; foe Jess Low-Water
- 55    24   18    0   11    7     0  The Barge Graves | event The Other End
- 56    36   13    0    8    1     0  The Barge Graves | event The Other End: He has taken it in the other hand. (good)
- 57    34    6   18    0    1     0   | person Lucian Frye; done The Man With the Tape; quest The One Who Said Something
- 58    45   14    0    0    1     2  The Barge Graves, Wether Tor | place Wether Tor
- 59    19   37    2    0    1     2  Wether Tor | foe Grumbald; gear Fustian Mantle of the Long Road (uncommon shoulders 14)
- 60    33   26    0    0    1     0  Wether Tor, Pennyfield | 
- 61    36   21    2    0    2     0  Pennyfield | gear Fustian Cowl (common head 12)
- 62    35   12    0   11    2     0  Pennyfield | 
- 63    44    0   16    0    0    14  Pennyfield, Nether Staithe | level level 14; done Lamps on the Wrong Bank; gear Fustian Cowl of the Quarry (uncommon head 11); gear Fustian Cowl of the Quarry (unc
- 64    50    4    4    0    0    17  Nether Staithe, The Millrace | quest Forty Hundredweight
- 65    35    8    0    0   15     0  The Millrace | event The Men: She is writing you down. There is no column for it. (good)
- 66    52    0    0    0    3     1  The Millrace | 
- 67    53    6    0    0    1     0  Gallows Rise | 
- 68    52    2    0    0    3     0  Gallows Rise | 
- 69    39    9    0   11    1     2   | person Garrick Hawker
- 70    48    6    0    0    1     0   | 
- 71    39   18    2    0    1     0   | gear Fustian Cord of the Kiln (uncommon waist 12)
- 72    47    1    0   11    1     0  The Prize Field | foe Prize Cockerel; foe Prize Sow; place The Prize Field; foe Prize Tup
- 73    60    0    0    0    0     0  The Prize Field | 
- 74    21   22    0   17    1     0  The Prize Field | 
+  0    45    0   11    0    0     7  Rootholm, The Leaffall | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; quest For My Lamp
+  1     5   41    0   12    2     0  The Leaffall | event About a Beech: He has crossed out the beech. (good)
+  2     5   40    0   13    2     1  The Leaffall | foe Handprint Pike; foe Fire-Pot Boy; foe Ash Levy
+  3    17   30    0    0    2     2  The Leaffall | event died; person Ines of the Wet Alder
+  4    53    0    6    0    0    15  The Leaffall, Rootholm | 
+  5    60    0    0    0    0     9  Rootholm | foe Deathwatch Beetle
+  6    30   16   13    0    1     0   | foe Host Crossbow; foe Toll Captain; foe Twice-Fired; person Garrick Lock; foe Ash Hound; person Cade of the Hollow Beech; done Eleven Stools
+  7    40    5    9    0    3     0  The Silk Water | quest Nobody Signs Them Out; foe Swaddler; foe Stitcher; place The Silk Water; foe Bobbin
+  8    24   27    0    0    8     0  The Silk Water | 
+  9    39   10    2    0    7     0  The Silk Water | gear Bronze Ember Core of the Whetstone (uncommon trinket 17)
+ 10    38    0   20    0    0     0  The Silk Water, The Moth Lofts | place The Moth Lofts; done Nobody Signs Them Out; quest Lift a Corner
+ 11    34   17    0    0    9     0  The Silk Water | 
+ 12    39   11    0    0    9     2  The Silk Water | 
+ 13    45    9    0    0    4     0  The Silk Water | 
+ 14    51    9    0    0    1     2  The Silk Water | 
+ 15    46   14    0    0    0     0  The Leaffall | foe Landlord; foe Camp Sergeant; foe Stoker; person Elspet Yarrow
+ 16    21   31    0    0    1     0  The Leaffall, The Listening Stones | event died; place The Listening Stones; foe Hollow-Tree Bats
+ 17    28   31    0    0    2     1  The Leaffall | foe Sapper
+ 18     6   30    0   20    4     0  The Leaffall | 
+ 19     8   38    0   11    2     0  The Leaffall | 
+ 20    17   18    0    0    1     8  The Leaffall | 
+ 21    37   17    0    0    1     5  The Leaffall | event rootpit falls after 8:08
+ 22    11   33    0   15    1     0  The Leaffall | foe Spoons
+ 23    45    0   14    0    0     0  The Leaffall | done I Saw Ground; gear Boiled Leggings of the West Wind (uncommon legs 17); gear Boiled Leggings of the West Wind (uncommon legs 17); event About a Beech: He has crossed out the beech. (good)
+ 24    36   15    0    8    1    16  Rootholm, The Heart's Ground | foe Fairlight Tapper; foe Quick Resin; place The Heart's Ground; foe Fairlight Cooper; foe Fairlight Lampman
+ 25    43   12    2    2    1     2  The Heart's Ground, The Weeping Rows | foe Fairlight Marksman; gear Bronze Ember Core of the Kiln (uncommon trinket 19); place The Weeping Rows
+ 26    21   25   12    0    2     0  The Weeping Rows, The Rent Table | foe Distrainer; place The Rent Table; person Wenna of the Bent Thorn; level level 18; done Lift a Corner
+ 27    26   18    9    0    5     2  The Rent Table, The Weeping Rows | quest A Minute and a Bit of Clay
+ 28    10   39    0    0    1     0  The Weeping Rows, The Rent Table | event died
+ 29    33   17    2    0    8     1  The Weeping Rows | gear Bronze Ember Core of the Kiln (uncommon trinket 18)
+ 30    44    0    8    0    5     3  The Weeping Rows, The Rent Table | 
+ 31    21   15   13    0    8     0  The Rent Table | done A Minute and a Bit of Clay; quest The Right Side of the Bed
+ 32    23   31    0    0    6     0  The Rent Table | 
+ 33    28   11    0   14    3     1  The Rent Table, Moss Gate | foe Bark Stripper; place Moss Gate; foe Walking Windfall; event Four Names and a Nail Over
+ 34    26    4    0    0    5     0  Moss Gate, The Named Wood | event Four Names and a Nail Over: You have read out four names, and somebody has knocked them in. (good); place The Named Wood
+ 35    38   22    0    0    0     0  The Named Wood, The Rent Table | foe Rain Toad
+ 36    26   23    0   11    1     1  The Stumps | place The Stumps; foe Stump Light
+ 37    24   34    0    0    2     2  The Stumps | foe Emptied Oak; foe The Mother of the Rows
+ 38    37   21    0    0    2     0  The Stumps | 
+ 39    31   20    2    7    1     3  The Stumps | gear Courier's Ember Core (rare trinket 18)
+ 40    43   16    0    0    1     0  The Stumps | 
+ 41    29   29    0    0    2     5  The Stumps | 
+ 42    23   27    0    9    1     1  The Stumps | 
+ 43    23   34    0    1    1     1  The Stumps | 
+ 44    11   46    0    0    2     0  The Stumps | 
+ 45     6   36    0   12    4     0  The Stumps | event Leaning on the House: They are coming; event Leaning on the House: Wave 1 of 3; event Leaning on the House: It has gone quiet. Sit down for a moment; event Leaning on the House: Wave 2 of 3; event Leaning on the House: Wave 3 of 3
+ 46    32   16    0    9    2     3  The Stumps | 
+ 47    38   18    0    0    1     0  The Stumps, The Speaking Stones | place The Speaking Stones
+ 48    46   14    0    0    1     0  The Named Wood, The Rent Table | 
+ 49    38   19    2    0    1     0  The Rent Table | 
+ 50    11    0   45    0    0     0  The Rent Table, The Weeping Rows | done The Right Side of the Bed; gear Boiled Leggings of the Kiln (uncommon legs 18); gear Boiled Leggings of the Kiln (uncommon legs 18); quest The First Tap; done The First Tap; gear Brandished Tunic (rare chest 20); gear Brand
+ 51    31   28    0    0    1     1  The Weeping Rows | 
+ 52    37   12    0   10    1    12  The Weeping Rows, Mossmouth | place Mossmouth; person Coll Tarrant; person Tide Board
+ 53    22    0   33    0    0     0  Mossmouth | person Wilmot Dace; person Odger Tull; person Petra Vell; done Till Your Eyes Water; quest Oil From No Fish; quest Washing in the Pits
+ 54    40   18    0    0    1    16  Mossmouth, The Spill | place The Spill
+ 55    10   30    0   17    2     2  The Spill | event Paid by the Barrel
+ 56    21   22    0   11    4    10  The Spill | 
+ 57    23   31    0    0    6     0  The Spill | person Ambrose Finch
+ 58    32   21    0    0    5     0  The Spill | 
+ 59    43    9    3    0    1     6  The Swallowed Tower, The Spill, Mossmouth | place The Swallowed Tower
+ 60    28    0   27    0    0    12  Mossmouth, The Spill | done Oil From No Fish; quest Bungs
+ 61    26   28    0    0    6     0  The Spill | event Paid by the Barrel: It has rolled back by itself. He has written it down. (good); level level 19
+ 62    44    7    0    0    6     0  The Spill | 
+ 63    23   21   13    0    1     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch
+ 64    37    0    5   16    0     0  The Spill, Mossmouth | 
+ 65    12    0   42    0    0     1  Mossmouth | quest That's Full; done Lost in Transit; quest Somebody Said Yes; quest It Smells Lovely
+ 66    35   17    0    0    6     5  Mossmouth, The Spill | 
+ 67    14   33    0   11    2     0  The Spill | 
+ 68    40   18    0    0    1    19  The Spill | 
+ 69    57    0    0    0    1    17  The Spill, Mossmouth | 
+ 70    36    0   23    0    0     8  Mossmouth | done Somebody Said Yes; gear Boiled Cap of the Quarry (uncommon head 17); gear Boiled Cap of the Quarry (uncommon head 17); quest An O That Doesn't Close
+ 71    43    5   11    0    0    15  Mossmouth, The Spill | person Sculley Dace; quest The Company Regrets; foe Factor Prewett
+ 72    18   31    0    8    1     0  The Spill | 
+ 73    44    0   14    0    0    27  The Spill, Mossmouth | done The Company Regrets; gear Weathervane Recurve (rare mainhand 19); gear Weathervane Recurve (rare mainhand 19)
+ 74    37   21    0    0    2    18  Mossmouth, The Swallowed Tower | 
