@@ -1,0 +1,1 @@
+const real = Date.now.bind(Date); Date.now = () => real() + 2641365;
