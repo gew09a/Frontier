@@ -1,59 +1,64 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/client/test/edges.test.ts (6 tests | 1 failed) 32820ms
-   ❯ edges (6)
-     ✓ mage at 0 ms round trip 17877ms
-     ✓ ranger at 0 ms round trip 14320ms
-     × mage at 120 ms round trip 8404ms
-     ✓ ranger at 120 ms round trip 15241ms
-     ✓ mage at 200 ms round trip 20729ms
-     ✓ ranger at 200 ms round trip 15488ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 11 begun, 7 caught, 4 got away
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 13229ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 5816ms
+     ✓ wolves hunt, and now and then they really catch something 832ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 457ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1966ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 373ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 666ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 1353ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 79ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 2979ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 666ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 1736ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 146ms
+ ✓ packages/shared/test/dungeons.test.ts (12 tests) 1722ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1138ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 12ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 820ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 17273ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1165ms
+     ✓ holds its rules whatever the land is like (stage 4) 2255ms
+     ✓ holds its rules whatever the land is like (stage 5) 4260ms
+     ✓ holds its rules whatever the land is like (stage 6) 7181ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2227ms
+ ✓ packages/server/test/diving.test.ts (4 tests) 4183ms
+   ✓ under water (4)
+     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 3752ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 8863ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1024ms
+     ✓ keep out of towns and off waystones, and out of deep water 7128ms
+ ✓ packages/client/test/priming.test.ts (2 tests) 11ms
+ ✓ packages/client/test/foundry.test.ts (3 tests) 123ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 509ms
+   ✓ telegraph geometry (3)
+     ✓ covers every enemy telegraph with its ground patch 379ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 7ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 114ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 8ms
+ ✓ packages/server/test/loop.test.ts (1 test) 1203ms
+   ✓ the loop after a pause (1)
+     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1202ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 8ms
 
- FAIL  packages/client/test/edges.test.ts > edges > mage at 120 ms round trip
-Error: "lets a spell finish when the step comes in its last moments": expected [ { e: 'local:castEnd', …(2) } ] to deeply equal [ { e: 'local:castEnd', …(2) } ]
-16039 -> {"t":"cast","req":1,"abil":"firebolt","target":1019,"seq":139}
-16039    {"e":"local:cast","abil":"firebolt","target":1019,"instant":false}
-16219 <- result 1 ok
-17545    {"e":"local:castEnd","abil":"firebolt","completed":true}
-19321 -> {"t":"cast","req":2,"abil":"firebolt","target":1026,"seq":332}
-19321    {"e":"local:cast","abil":"firebolt","target":1026,"instant":false}
-19519 <- result 2 ok
-20727    {"e":"local:castEnd","abil":"firebolt","completed":false}
- ❯ packages/client/test/edges.test.ts:175:57
-    173|     try {
-    174|       for (const [name, play] of scenarios) {
-    175|         try { await play(p, rtt); } catch (err) { throw new Error(`"${…
-       |                                                         ^
-    176|       }
-    177|     } finally { p.close(); }
+ Test Files  18 passed (18)
+      Tests  129 passed (129)
+   Start at  23:39:38
+   Duration  69.37s (tests 76%, import 15%, transform 9%)
 
-Caused by: AssertionError: expected [ { e: 'local:castEnd', …(2) } ] to deeply equal [ { e: 'local:castEnd', …(2) } ]
-
-- Expected
-+ Received
-
-  [
-    {
-      "abil": "firebolt",
--     "completed": true,
-+     "completed": false,
-      "e": "local:castEnd",
-    },
-  ]
-
- ❯ packages/client/test/edges.test.ts:45:35
- ❯ packages/client/test/edges.test.ts:175:15
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 5 passed (6)
-   Start at  23:39:39
-   Duration  37.18s (tests 89%, transform 9%, import 2%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/edges.test.ts,title=packages/client/test/edges.test.ts > edges > mage at 120 ms round trip,line=175,column=57::Error: "lets a spell finish when the step comes in its last moments": expected [ { e: 'local:castEnd', …(2) } ] to deeply equal [ { e: 'local:castEnd', …(2) } ]%0A16039 -> {"t":"cast","req":1,"abil":"firebolt","target":1019,"seq":139}%0A16039    {"e":"local:cast","abil":"firebolt","target":1019,"instant":false}%0A16219 <- result 1 ok%0A17545    {"e":"local:castEnd","abil":"firebolt","completed":true}%0A19321 -> {"t":"cast","req":2,"abil":"firebolt","target":1026,"seq":332}%0A19321    {"e":"local:cast","abil":"firebolt","target":1026,"instant":false}%0A19519 <- result 2 ok%0A20727    {"e":"local:castEnd","abil":"firebolt","completed":false}%0A ❯ packages/client/test/edges.test.ts:175:57%0A%0ACaused by: Caused by: AssertionError: expected [ { e: 'local:castEnd', …(2) } ] to deeply equal [ { e: 'local:castEnd', …(2) } ]%0A%0A- Expected%0A+ Received%0A%0A  [%0A    {%0A      "abil": "firebolt",%0A-     "completed": true,%0A+     "completed": false,%0A      "e": "local:castEnd",%0A    },%0A  ]%0A%0A ❯ packages/client/test/edges.test.ts:45:35%0A ❯ packages/client/test/edges.test.ts:175:15%0A%0A
