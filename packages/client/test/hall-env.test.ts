@@ -1,3 +1,5 @@
+import { createLiveLamps } from '../src/render/env/dungeon/live.ts';
+import { createLightRig } from '../src/render/env/lights.ts';
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { DUNGEONS, DUNGEON_IDS, dungeonZone, groundOf, type WireDungeon } from '@frontier/shared';
@@ -52,4 +54,21 @@ describe.each(DUNGEON_IDS)('the building of %s', (id) => {
     env.dispose();
     expect(env.object.parent).toBeNull();
   }, 60_000);
+});
+
+describe('whoever stands in the light', () => {
+  /** What falls on somebody at z from a ray of daylight at 0: how strong the lamp shines on his chest, and how bright all the rest is. */
+  const stand = (z: number, painted: number): { lamp: number; rest: number } => {
+    const rig = createLightRig(18), live = createLiveLamps([{ x: 0, y: 1.6, z: 0, r: 0.8, g: 1.1, b: 1.25, reach: 11, flame: 0, room: 'hall' }], (_x, _y, _z, _nx, _ny, _nz, _room, out) => { out[0] = out[1] = out[2] = painted; }, rig);
+    for (let t = 0; t < 4; t += 0.05) live.update(0.05, t, 0, 0, z, 'hall', new Set(['hall']));
+    const p = live.object.children[0] as THREE.PointLight, d = p.position.distanceTo(new THREE.Vector3(0, 1.2, z)); return { lamp: p.intensity / d ** p.decay, rest: rig.hemi.color.g };
+  };
+  it('is not burnt white by a lamp that hangs in his chest', () => {
+    const far = stand(2.4, 0.6).lamp; expect(far).toBeGreaterThan(1);
+    for (const z of [0, 0.3, 1, 1.8]) expect(stand(z, 0.6).lamp, `${z} m`).toBeLessThan(far * 1.1);
+    expect(stand(6, 0.6).lamp).toBeLessThan(far * 0.5);
+  });
+  it('sees by at least so much light, and never by twice as much as there is by day', () => {
+    expect(stand(9, 0.05).rest).toBeGreaterThan(0.45); expect(stand(9, 2.4).rest).toBeLessThan(1.45); expect(stand(9, 2.4).rest).toBeGreaterThan(stand(9, 0.8).rest);
+  });
 });
