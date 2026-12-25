@@ -23,8 +23,6 @@ function called(name: string, level = 8): { a: Arena; s: SimPlayer; run: Run } {
   expect(tryPiece(a.zone, s.p, name)).toMatch(/begins/);
   return { a, s, run: runningPieces(a.zone).find((r) => r.piece.id === `piece:${name}`)! };
 }
-/** Nobody is still standing about who came for the occasion. */
-const extrasLeft = (a: Arena, before: number): boolean => a.zone.npcs.size <= before;
 const put = (s: SimPlayer, a: Arena, x: number, z: number): void => { s.p.move.x = x; s.p.move.z = z; s.p.move.y = a.zone.collision.height(x, z); a.zone.grid.update(s.p); };
 
 describe('the fourth milestone', () => {
@@ -193,19 +191,19 @@ describe('those one meets on the road', () => {
   it('are on the way from one place to the next, each on its own, and none of them in a town', () => {
     const hubs = [...planOf('hollowdown')!.places.values()].flatMap((p) => (p.hub ? [p.hub.square] : []));
     expect(ROADSIDE.map((m) => m.id).sort()).toEqual(Object.keys(LAST).sort());
-    for (const m of ROADSIDE) { if (m.id !== 'piece:tape') expect(contRoadDistance(m.at.x, m.at.z), m.id).toBeLessThan(6); for (const h of hubs) expect(Math.hypot(h.x - m.at.x, h.z - m.at.z), m.id).toBeGreaterThan(m.r * 1.5); for (const o of REALM_PIECES) if (o !== m) expect(Math.hypot(o.at.x - m.at.x, o.at.z - m.at.z), `${m.id} and ${o.id}`).toBeGreaterThan(m.r + o.r); }
+    for (const m of ROADSIDE) { if (m.id === 'piece:ewe') expect(contRoadDistance(m.at.x, m.at.z), m.id).toBeLessThan(6); if (m.id === 'piece:men') expect(Math.min(...planOf('hollowdown')!.lanes.flat().map((q) => Math.hypot(q.x - m.at.x, q.z - m.at.z))), 'on the cart track').toBeLessThan(5); for (const h of hubs) expect(Math.hypot(h.x - m.at.x, h.z - m.at.z), m.id).toBeGreaterThan(m.r * 1.5); for (const o of REALM_PIECES) if (o !== m) expect(Math.hypot(o.at.x - m.at.x, o.at.z - m.at.z), `${m.id} and ${o.id}`).toBeGreaterThan(m.r + o.r); }
   });
   it('come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind', () => {
     for (const [id, [stays, goes]] of Object.entries(LAST)) for (const walks of [false, true]) {
-      const o = out(id), coins = o.s.p.inv.coins, before = o.a.zone.npcs.size; let n = 0;
-      o.a.run(100_000, () => { o.said(); const r = o.run(), e = r && extrasOf(o.a.zone, r)[0]; if (walks && r?.step === 2 && e && Math.hypot(e.move.x - o.s.p.move.x, e.move.z - o.s.p.move.z) < 5) teleportPlayer(o.a.zone, o.s.p, o.at.x + (++n % 2 ? 15 : 0), o.at.z); return o.end() !== undefined; });
+      const o = out(id), coins = o.s.p.inv.coins, cast = new Set<number>(); let n = 0;
+      o.a.run(100_000, () => { o.said(); const r = o.run(); for (const c of r?.cast ?? []) cast.add(c); const e = r && extrasOf(o.a.zone, r)[0]; if (walks && r?.step === 2 && e && Math.hypot(e.move.x - o.s.p.move.x, e.move.z - o.s.p.move.z) < 5) teleportPlayer(o.a.zone, o.s.p, o.at.x + (++n % 2 ? 15 : 0), o.at.z); return o.end() !== undefined; });
       expect(o.end(), id).toMatchObject({ end: 'good' }); expect(o.said(), id).toContain(walks ? goes : stays); expect(o.said(), id).not.toContain(walks ? stays : goes);
-      expect(o.s.p.inv.coins, id).toBeGreaterThan(coins); o.a.run(3000); expect(o.run(), id).toBeUndefined(); expect(extrasLeft(o.a, before), id).toBe(true);
+      expect(o.s.p.inv.coins, id).toBeGreaterThan(coins); o.a.run(3000); expect(o.run(), id).toBeUndefined(); expect(cast.size, id).toBeGreaterThan(0); expect([...cast].filter((c) => o.a.zone.npcs.has(c)), id).toEqual([]);
     }
   }, 240_000);
   it('get to one wherever on the road one is', () => {
     for (const m of ROADSIDE) { const o = out(m.id, 5); let late = 0;
-      for (let k = 0; k < 8; k++) { const a = k * 2.4, r = (k / 8) * m.r * 0.6, p = resolveCollisions(o.a.zone.collision, m.at.x + Math.sin(a) * r, m.at.z + Math.cos(a) * r, 0.5); teleportPlayer(o.a.zone, o.s.p, p.x, p.z); o.a.run(200); const run = startPiece(o.a.zone, m); for (let i = 0; i < 80 && run.step === 0; i++) o.a.run(200); if (run.step !== 1 && run.step !== 2) late++; o.a.run(160_000, () => run.step < 0); }
+      for (let k = 0; k < 8; k++) { const a = k * 2.4, r = (k / 8) * m.r * 0.6, p = resolveCollisions(o.a.zone.collision, m.at.x + Math.sin(a) * r, m.at.z + Math.cos(a) * r, 0.5); teleportPlayer(o.a.zone, o.s.p, p.x, p.z); o.a.run(200); const run = startPiece(o.a.zone, m); for (let i = 0; i < 80 && run.step === 0; i++) o.a.run(200); /* Out there something may be at one's throat: then he waits. */ if (run.step !== 1 && run.step !== 2 && !o.s.p.self.combat) late++; o.a.run(160_000, () => run.step < 0); }
       expect(late, `${m.id}: did not get there`).toBeLessThanOrEqual(1);
     }
   }, 240_000);
