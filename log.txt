@@ -1,127 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/pieces.test.ts (43 tests) 41318ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 8360ms
-   ✓ the stampede at Goldmeadow (6)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 446ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 557ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 466ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1957ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 6623ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 3012ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5305ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
- ✓ packages/server/test/talents.test.ts (116 tests) 357ms
- ✓ packages/shared/test/vale.test.ts (26 tests) 2732ms
-   ✓ the lie of the land (7)
-     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 402ms
-   ✓ who and what is where (11)
-     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1519ms
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 451ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+ ✓ packages/client/test/feel.test.ts (4 tests) 24199ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 23550ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 23820ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 24003ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 24196ms
 
- ✓ packages/client/test/continent.test.ts (19 tests) 33213ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10329ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 7589ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 13524ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1069ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 39662ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 695ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 455ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 982ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 993ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3126ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 489ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1371ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 1213ms
-     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 466ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1193ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 781ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1460ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1465ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1025ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1065ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 402ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 849ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 876ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1976ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3824ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3403ms
-     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 348ms
-     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 307ms
-     ✓ leave the road to whoever travels, and him alone: carried_home 396ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 393ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 439ms
-     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 305ms
-     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 337ms
-     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 372ms
-     ✓ leave the road to whoever travels, and him alone: one_too_many 349ms
-     ✓ stay away by themselves where nobody has watched them yet 1045ms
-     ✓ leave somebody alone who stands about 1176ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 156ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 11ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 4010ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 1675ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1441ms
- ✓ packages/client/test/talents-live.test.ts (12 tests) 23560ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 6833ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 5916ms
-     ✓ a rush at the target lands where the server says (0 ms) 3810ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3048ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4471ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5302ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 6962ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 5926ms
-     ✓ a rush at the target lands where the server says (140 ms) 3539ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3067ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4017ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5689ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 484ms
-   ✓ out in the world (7)
-     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 350ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 67684ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 6399ms
-     ✓ never disagrees with the server about a town that grows around a running player 21337ms
-     ✓ slides out from under a house that goes up right where I stand 6420ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2118ms
-     ✓ never disagrees with the server about a town that grows around a running player 23303ms
-     ✓ slides out from under a house that goes up right where I stand 8104ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 2823ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1009ms
-     ✓ keeps its distance across the borders of cells 1632ms
- ✓ packages/server/test/frameLog.test.ts (3 tests) 98ms
- ✓ packages/server/test/roads.test.ts (3 tests) 7166ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 7147ms
- ✓ packages/client/test/ways.test.ts (3 tests) 52ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1874ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1845ms
- ✓ packages/client/test/ranges.test.ts (5 tests) 583ms
-   ✓ how far things are seen (5)
-     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 576ms
- ✓ packages/client/test/animator.test.ts (8 tests) 104ms
-
- Test Files  18 passed (18)
-      Tests  471 passed (471)
-   Start at  20:29:38
-   Duration  251.08s (tests 91%, import 7%, transform 3%)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  20:33:45
+   Duration  27.14s (tests 89%, transform 9%, import 2%)
 
