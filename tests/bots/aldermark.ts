@@ -1,10 +1,10 @@
 import { spawn } from 'node:child_process';
 import { cpus, loadavg } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { CONTINENT, FLYING, HOLDS, SWIMMING, collisionForZone, contSlope, dungeonDoors, holdBuilt, holdLayout, holdOfSite, installLand, mulberry32, regionAt, startOf, waterAt, type LandCollision, type ZoneDef } from '@frontier/shared';
+import { CONTINENT, FLYING, HOLDS, SWIMMING, collisionForZone, contSlope, dungeonDoors, holdBuilt, holdLayout, holdOfSite, mulberry32, regionAt, settleRealm, startOf, waterAt, type LandCollision, type ZoneDef } from '@frontier/shared';
 import { foundingSites, layoutWithin, townBuilt } from '@frontier/shared/settlements';
 import type { LandVitals } from './aldermarkServer.ts';
-import { readLand } from '../../packages/server/src/world/land.ts';
+import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { createBot, type Bot } from './client.ts';
 
 /**
@@ -17,7 +17,8 @@ const arg = (name: string, or: number): number => Number(process.argv.find((a) =
 const BOTS = arg('bots', 100), MINUTES = arg('minutes', 10), LATENCY = arg('latency', 200), FLY = arg('fly', 0.15), TOGETHER = process.argv.includes('--together');
 const LIMIT_M = 0.05, sleep = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, ms); }), rng = mulberry32(77);
 
-installLand(readLand());
+// The land as a browser has it (client net/land.ts): with the towns, their gardens and whatever else people have put on it.
+installRealLand(); settleRealm();
 /** This process freezes too, on a busy machine, and then sends nothing: not the server's doing (see load.ts). */
 const stall = { seen: performance.now(), until: 0, n: 0 };
 setInterval(() => { const now = performance.now(); if (now - stall.seen > 260) { stall.until = now + 3000; stall.n++; } stall.seen = now; }, 10).unref();
