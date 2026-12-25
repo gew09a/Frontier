@@ -1,118 +1,235 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 4 tests using 1 worker
 
- ✓ packages/server/test/pieces.test.ts (43 tests) 38871ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 8656ms
-   ✓ the stampede at Goldmeadow (6)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 418ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 437ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 424ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1513ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 5786ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 1959ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
- ✓ packages/server/test/talents.test.ts (116 tests) 363ms
-stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
-Highmoor: enemy pressure rises from 0 to 30 of 100.
-Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
-Ashen Ford: the land passes from nobody to the enemy.
-Ashen Ford: the enemy builds an Outpost.
-Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
-Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
-Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
-Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
-Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
-Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
-Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
-Millbrook: all enemies there except bosses move 20% faster for 2 game days.
-Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
-A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+(node:2956) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+crowd square 25: own 13.8 ms a picture (sim 0.5, actors 3.7, env 1.0, modules 0.8, render 7.8), median 50 worst 1316.6 longest 1316.6 ms (outside), 229 calls, 1388k triangles, 10.4 MB/s garbage, 24 kB/s; 26 players, 88 near, 168 bodies, 84 on screen, 41 names, 0 fighting
+   100.0 %   0.0 % self  (root):0
+    91.9 %   0.4 % self  frame:300749
+    53.6 %   0.0 % self  render:293199
+    53.5 %   0.1 % self  render:292999
+    53.4 %   0.0 % self  render:292834
+    52.9 %   0.3 % self  WebGLRenderer.render:36397
+    38.6 %   0.5 % self  WebGLRenderer.renderBufferDirect:36187
+    37.8 %   0.0 % self  renderScene:36525
+    37.7 %   0.3 % self  renderObjects:36600
+    37.4 %   0.3 % self  renderObject:36610
+    30.5 %   1.6 % self  setProgram:36738
+    22.4 %   0.0 % self  update:293895
+    21.5 %   0.9 % self  show:293859
+    18.4 %   0.4 % self  update:211386
+    16.4 %   0.4 % self  setValue:29812
+    14.4 %   0.1 % self  setValueM4:29397
+    14.0 %  14.0 % self  uniformMatrix4fv:0
+    12.6 %   0.1 % self  work:211007
+    12.2 %   0.0 % self  stitches:210670
+    12.2 %   0.0 % self  sewOn:210912
+    11.8 %   0.5 % self  upload:29820
+     7.4 %   0.6 % self  (anonymous):210688
+     7.1 %   6.8 % self  add:41181
+     6.0 %   6.0 % self  (garbage collector):0
+     5.8 %   0.0 % self  update:298751
+     5.8 %   0.0 % self  attempt:298732
+     5.8 %   0.3 % self  (anonymous):298752
+     5.8 %   0.0 % self  setValueV4fArray:29613
+     5.7 %   5.7 % self  uniform4fv:0
+     5.2 %   3.1 % self  updateMatrixWorld:10923
+     4.9 %   0.0 % self  WebGLShadowMap.render:31532
+     4.7 %   0.9 % self  update:179561
+     4.7 %   0.4 % self  update:46727
+     4.7 %   0.9 % self  renderObject:31747
+     4.5 %   0.0 % self  setValueV3fArray:29609
+     4.5 %   4.5 % self  uniform3fv:0
+     3.9 %   1.2 % self  projectObject:36479
+     3.8 %   0.0 % self  finely:39222
+     3.7 %   0.2 % self  valeHeight:25436
+     3.7 %   0.4 % self  setup:27678
+     3.6 %   0.4 % self  update:2441
+     3.5 %   0.3 % self  lift:19412
+     3.5 %   0.2 % self  setMaterial:32201
+     3.3 %   0.3 % self  (anonymous):210733
+     3.0 %   3.0 % self  depthMask:0
+     3.0 %   0.0 % self  setMask:31849
+     2.8 %   0.0 % self  update:292203
+     2.6 %   2.6 % self  toRim:15913
+     2.5 %   0.0 % self  frame:298689
+     2.1 %   0.1 % self  watchBlockers:292102
+     2.1 %   0.5 % self  updateMatrixWorld:18212
+     2.0 %   0.3 % self  update:28970
+     2.0 %   0.0 % self  solve:175614
+     1.9 %   0.8 % self  solvePose:175470
+     1.9 %   0.7 % self  sock.onmessage:291870
+     1.8 %   0.2 % self  send:211160
+     1.8 %   0.6 % self  update:39684
+     1.7 %   1.4 % self  update:26335
+     1.7 %   0.2 % self  update:4202
+     1.7 %   0.0 % self  sendRows:44761
+  ✓  1 tests/e2e/crowd.spec.ts:44:57 › 25 players, square: a picture stays cheap (1.0m)
+crowd square 60: own 16.5 ms a picture (sim 0.6, actors 6.0, env 1.1, modules 1.0, render 7.8), median 66.8 worst 1333.3 longest 1333.3 ms (outside), 252 calls, 1630k triangles, 11.3 MB/s garbage, 23 kB/s; 61 players, 124 near, 203 bodies, 119 on screen, 71 names, 0 fighting
+   100.0 %   0.0 % self  (root):0
+    91.5 %   0.3 % self  frame:300749
+    49.3 %   0.0 % self  render:293199
+    49.2 %   0.1 % self  render:292999
+    49.1 %   0.0 % self  render:292834
+    48.5 %   0.0 % self  WebGLRenderer.render:36397
+    26.8 %   0.1 % self  update:293895
+    26.0 %   0.7 % self  WebGLRenderer.renderBufferDirect:36187
+    25.7 %   0.8 % self  show:293859
+    22.0 %   0.0 % self  renderScene:36525
+    22.0 %   0.3 % self  renderObjects:36600
+    21.7 %   0.3 % self  renderObject:36610
+    21.3 %   0.6 % self  update:211386
+    20.9 %   1.6 % self  setProgram:36738
+    17.1 %   0.0 % self  WebGLShadowMap.render:31532
+    16.8 %   0.7 % self  renderObject:31747
+    13.9 %   0.1 % self  work:211007
+    13.3 %   0.1 % self  stitches:210670
+    13.3 %   0.0 % self  sewOn:210912
+    11.3 %   0.2 % self  send:211160
+    11.1 %   0.0 % self  sendRows:44761
+    10.9 %  10.9 % self  texSubImage2D:0
+    10.9 %   0.1 % self  send:44895
+     9.2 %   0.5 % self  upload:29820
+     9.1 %   0.2 % self  setValue:29812
+     8.0 %   0.5 % self  (anonymous):210688
+     7.6 %   6.6 % self  add:41181
+     5.9 %   0.0 % self  update:298751
+     5.8 %   0.9 % self  update:179561
+     5.8 %   0.1 % self  (anonymous):298752
+     5.8 %   0.0 % self  attempt:298732
+     5.7 %   5.7 % self  (garbage collector):0
+     5.1 %   2.5 % self  updateMatrixWorld:10923
+     5.0 %   0.2 % self  update:46727
+     4.7 %   0.0 % self  draw:292818
+     4.4 %   0.4 % self  valeHeight:25436
+     4.1 %   0.0 % self  finely:39222
+     4.1 %   0.1 % self  setValueM3:29383
+     4.0 %   0.0 % self  setValueV2f:29317
+     4.0 %   0.3 % self  lift:19412
+     4.0 %   4.0 % self  uniformMatrix3fv:0
+     4.0 %   4.0 % self  uniform2f:0
+     3.7 %   0.1 % self  (anonymous):210733
+     3.7 %   0.2 % self  setValueM4:29397
+     3.6 %   3.6 % self  place:19386
+     3.6 %   1.3 % self  projectObject:36479
+     3.5 %   0.3 % self  update:2441
+     3.3 %   3.3 % self  uniformMatrix4fv:0
+     3.2 %   0.3 % self  setup:27678
+     2.7 %   1.1 % self  update:39684
+     2.6 %   0.0 % self  update:292203
+     2.5 %   0.1 % self  bindTexture:32270
+     2.4 %   0.4 % self  updateMatrixWorld:18212
+     2.3 %   0.0 % self  frame:298689
+     2.3 %   0.7 % self  sock.onmessage:291870
+     2.2 %   2.2 % self  bindTexture:0
+     2.2 %   0.1 % self  watchBlockers:292102
+     2.1 %   0.4 % self  update:4202
+     2.1 %   0.0 % self  solve:175614
+     2.0 %   1.1 % self  solvePose:175470
+  ✘  2 tests/e2e/crowd.spec.ts:44:57 › 60 players, square: a picture stays cheap (56.5s)
+(node:4030) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+crowd square 100: own 17.6 ms a picture (sim 0.8, actors 8.9, env 1.4, modules 1.7, render 4.8), median 116.6 worst 666.7 longest 666.7 ms (outside), 257 calls, 1665k triangles, 12.1 MB/s garbage, 27 kB/s; 101 players, 162 near, 242 bodies, 161 on screen, 109 names, 0 fighting
+   100.0 %   0.0 % self  (root):0
+    90.0 %   0.5 % self  frame:300749
+    38.1 %   0.3 % self  update:293895
+    30.9 %   0.7 % self  show:293859
+    30.6 %   0.3 % self  render:292999
+    30.6 %   0.0 % self  render:293199
+    30.3 %   0.1 % self  render:292834
+    29.9 %   0.2 % self  WebGLRenderer.render:36397
+    26.5 %   1.5 % self  update:211386
+    15.3 %   0.8 % self  WebGLRenderer.renderBufferDirect:36187
+    13.6 %   0.0 % self  renderScene:36525
+    13.6 %   0.3 % self  renderObjects:36600
+    13.3 %   0.2 % self  work:211007
+    13.3 %   0.3 % self  renderObject:36610
+    12.8 %   0.0 % self  sewOn:210912
+    12.7 %   0.1 % self  stitches:210670
+    10.2 %   1.7 % self  update:179561
+    10.2 %   0.1 % self  attempt:298732
+    10.2 %   0.0 % self  update:298751
+     9.8 %   9.2 % self  add:41181
+     9.2 %   2.0 % self  setProgram:36738
+     8.5 %   0.4 % self  update:46727
+     7.6 %   0.0 % self  finely:39222
+     7.3 %   0.4 % self  (anonymous):210688
+     6.9 %   0.6 % self  createCharacterView:211146
+     6.9 %   0.0 % self  createCharacter:211471
+     6.9 %   0.0 % self  build:293666
+     6.9 %   6.9 % self  (garbage collector):0
+     6.1 %   3.2 % self  updateMatrixWorld:10923
+     5.0 %   0.0 % self  bodyFor:211114
+     5.0 %   0.0 % self  buildBody:44973
+     4.8 %   0.0 % self  WebGLShadowMap.render:31532
+     4.8 %   2.1 % self  projectObject:36479
+     4.6 %   0.9 % self  renderObject:31747
+     4.4 %   0.4 % self  valeHeight:25436
+     4.4 %   0.3 % self  (anonymous):45001
+     4.0 %   0.6 % self  lift:19412
+     3.9 %   0.4 % self  update:2441
+     3.9 %   1.2 % self  update:39684
+     3.9 %   0.6 % self  setup:27678
+     3.4 %   0.0 % self  solve:175614
+     3.4 %   3.4 % self  place:19386
+     3.3 %   1.3 % self  solvePose:175470
+     3.2 %   0.2 % self  (anonymous):210733
+     3.2 %   2.2 % self  updateSecondary:179135
+     3.1 %   0.5 % self  setValue:29812
+     3.1 %   0.0 % self  update:292203
+     3.1 %   0.1 % self  part:44986
+     2.8 %   0.6 % self  updateMatrixWorld:18212
+     2.8 %   1.4 % self  sock.onmessage:291870
+     2.6 %   0.0 % self  frame:298689
+     2.6 %   0.6 % self  upload:29820
+     2.6 %   2.4 % self  update:41619
+     2.4 %   0.1 % self  watchBlockers:292102
+     2.3 %   2.3 % self  multiplyMatrices:9106
+     2.1 %   0.4 % self  update:4202
+     2.1 %   0.8 % self  pack$1:210543
+     1.8 %   0.4 % self  update:28970
+     1.6 %   1.6 % self  bindVertexArray:0
+     1.6 %   0.0 % self  bindVertexArrayObject:27697
+  ✓  3 tests/e2e/crowd.spec.ts:44:57 › 100 players, square: a picture stays cheap (1.1m)
+crowd: 25 players, 31 enemies, 42 fighting, 351 hits in 8 s; js 4.2 ms (sim 0.6, actors 1.5, env 0.2, ui+fx 1.9), render 2.6 ms, 145 draws, 675k tris, 25 kB/s
+crowd: 2.1 fps with every frame drawn, on ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+  ✓  4 tests/e2e/m4-crowd.spec.ts:18:1 › 25 players storm a citadel and the frame stays cheap (43.3s)
 
- ✓ packages/server/test/dm.test.ts (24 tests) 1460ms
-   ✓ the levers (4)
-     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 596ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 32357ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 664ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 349ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 873ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 962ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2768ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 365ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1007ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 694ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 873ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 460ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 929ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 925ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 857ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 908ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 346ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 898ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 802ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1711ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3229ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2298ms
-     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 337ms
-     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 350ms
-     ✓ leave the road to whoever travels, and him alone: taken_along 398ms
-     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 444ms
-     ✓ leave the road to whoever travels, and him alone: one_too_many 482ms
-     ✓ stay away by themselves where nobody has watched them yet 801ms
-     ✓ leave somebody alone who stands about 553ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 12ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 22ms
- ✓ packages/client/test/stones.test.ts (5 tests) 801ms
- ✓ packages/shared/test/guardrails.test.ts (8 tests) 7ms
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
-0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
-2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+  1) tests/e2e/crowd.spec.ts:44:57 › 60 players, square: a picture stays cheap ─────────────────────
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
-4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+    Error: expect(received).toBeLessThan(expected)
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
-6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+    Expected: < 9
+    Received:   16.47
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
-sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+      67 |     await snap(page, `crowd-${place}-${count}`);
+      68 |     expect(s.players).toBeGreaterThan(Math.min(count, 40));
+    > 69 |     if (count === 60) { expect(own).toBeLessThan(LIMIT.own); expect(s.calls).toBeLessThan(LIMIT.calls); expect(s.tris).toBeLessThan(LIMIT.triangles); }
+         |                                     ^
+      70 |   } finally { await crowd.stop(); }
+      71 | });
+      72 |
+        at /home/runner/work/Frontier/Frontier/tests/e2e/crowd.spec.ts:69:37
 
- ✓ packages/client/test/diving.test.ts (5 tests) 30416ms
-   ✓ prediction in the water (5)
-     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2042ms
-     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 341ms
-     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 420ms
-     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 529ms
-     ✓ rivers with a current and the sea, at 0 and 120 ms 27083ms
- ✓ packages/server/test/firstSteps.test.ts (4 tests) 4525ms
-   ✓ the first five minutes of a warrior (1)
-     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 3780ms
-   ✓ Pip (1)
-     ✓ runs along to the gate and no further, and is there when one comes back 409ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 7ms
- ✓ packages/server/test/roads.test.ts (3 tests) 6921ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 6900ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1880ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1859ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 494ms
-   ✓ telegraph geometry (3)
-     ✓ covers every enemy telegraph with its ground patch 369ms
- ✓ packages/shared/test/validation.test.ts (2 tests) 14ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 12ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 4ms
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/crowd-60-players-square-a-picture-stays-cheap/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
 
- Test Files  17 passed (17)
-      Tests  316 passed (316)
-   Start at  19:15:43
-   Duration  136.13s (tests 88%, import 9%, transform 3%)
+    Error Context: test-results/crowd-60-players-square-a-picture-stays-cheap/error-context.md
 
+  1 failed
+    tests/e2e/crowd.spec.ts:44:57 › 60 players, square: a picture stays cheap ──────────────────────
+  3 passed (4.2m)
