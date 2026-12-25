@@ -1,0 +1,241 @@
+0:00  L40  level   level 40
+0:00  L40  place   Slagholm
+0:00  L40  place   Ember Quay
+0:00  L40  person  Sabra Quayle
+0:00  L40  person  The Harbour Door
+0:01  L40          -> a golden mark: Sabra Quayle (3 m)
+0:26  L40  quest   Nobody Goes Without a Trunk
+        offered at level 40, meant for 42
+0:28  L40          -> a golden mark: The Harbour Door (10 m)
+0:29  L40  person  Pol Harker
+0:29  L40  person  Dolly Gullwright
+0:40  L40  quest   Those Receipts
+        offered at level 40, meant for 42
+0:41  L40          the arrow: Hamo Lutt (864 m) has Where Is the Smoke
+1:03  L40  place   The Tents of the Leaving
+1:05  L40  foe     Slagjack
+1:06  L40  foe     Ash Kite
+1:16  L40  foe     Slagjack Slinger
+   1:16 100% life 100% to spend, at 3875,-2601: nobody
+   1:18 100% life 100% to spend, at 3862,-2600: nobody
+   1:20 100% life 100% to spend, at 3850,-2598: nobody
+   1:22 100% life 100% to spend, at 3836,-2598: nobody
+   1:24 100% life 100% to spend, at 3823,-2598: nobody
+   1:26 100% life 100% to spend, at 3810,-2598: nobody
+   1:28 100% life 100% to spend, at 3797,-2598: nobody
+   1:30 100% life 100% to spend, at 3784,-2598: nobody
+   1:32 100% life 100% to spend, at 3771,-2597: nobody
+   1:34 100% life 100% to spend, at 3758,-2594: nobody
+   1:36 100% life 100% to spend, at 3745,-2593: nobody
+   1:38 100% life 100% to spend, at 3731,-2593: nobody
+   1:40 100% life 87% to spend, at 3722,-2592: cinderlands:slagjack_slinger42 16 m 73%, cinderlands:slagjack42 17 m 100%
+   1:42 90% life 95% to spend, at 3722,-2592: cinderlands:slagjack42 9 m 100%, cinderlands:slagjack_slinger42 16 m 70%
+   1:44 61% life 70% to spend, at 3722,-2592: cinderlands:slagjack42 2 m 100%, cinderlands:slagjack_slinger42 15 m 44%
+   1:46 35% life 61% to spend, at 3722,-2592: cinderlands:slagjack42 2 m 100%, cinderlands:slagjack_slinger42 15 m 32%
+   1:48 49% life 49% to spend, at 3722,-2592: cinderlands:slagjack42 2 m 96%
+   1:50 63% life 41% to spend, at 3722,-2592: cinderlands:slagjack42 2 m 81%
+   1:52 52% life 32% to spend, at 3722,-2592: cinderlands:slagjack42 2 m 72%
+   1:54 35% life 31% to spend, at 3722,-2592: cinderlands:slagjack42 2 m 54%
+   1:56 11% life 22% to spend, at 3722,-2592: cinderlands:slagjack42 2 m 37%
+   1:58 1% life 21% to spend, at 3722,-2592: cinderlands:slagjack42 2 m 27%
+        began at 100%, 20 s, most at once 2, potions 10: Slagjack Slinger 42 after 0 s dead, Slagjack 42 after 0 s 11%
+1:58  fell at 3722, -2592, beside cinderlands:slagjack 42
+1:58  L40  event   died
+2:15  L40          the arrow: Bethan Rill (776 m) has Bread of the Eleventh Year
+2:51  L40  foe     Sluiceman
+2:51  L40  foe     Salamander
+2:53  L40  place   The Red Seam
+3:00  L40  foe     Slag Brute
+3:10  L40  foe     Cinder Hound
+3:11  L40  foe     Soot Ram
+3:13  L40  foe     Cinderwick
+3:16  L40  place   Her Throat
+3:29  L40  foe     House Fire
+3:41  L40  foe     Sluice Archer
+4:24  L40  foe     Furrow Worm
+4:25  L40  foe     Clinker Beetle
+4:38  L40  place   Cinderwell
+4:56  L40  person  Ragna Spurr
+5:06  L40  person  Corm Addle
+5:06  L40  person  The Depth Post
+5:07  L40  person  Midge
+5:09  L40  person  Bethan Rill
+5:36  L40  quest   Bread of the Eleventh Year
+        offered at level 40, meant for 40
+5:39  L40          -> a golden mark: Midge (16 m)
+6:03  L40  quest   What Is in the Bowl
+        offered at level 40, meant for 41
+6:05  L40          -> a golden mark: Ragna Spurr (49 m)
+6:41  L40  quest   Good Iron, Badly Thrown Away
+        offered at level 40, meant for 40
+6:44  L40          -> a golden mark: Ox (117 m)
+6:52  L40  person  Tamar Threefall
+6:56  L40  person  Ox
+6:56  L40  person  Ruta Ambry
+7:20  L40  quest   The Strongest in the World
+        offered at level 40, meant for 40
+7:22  L40          -> a golden mark: Wilf Nineacre (119 m)
+7:32  L40  person  Wilf Nineacre
+8:01  L40  quest   A Little House for Her
+        offered at level 40, meant for 40
+8:03  L40          -> The Strongest in the World: Boulders lifted (159 m)
+8:24  L40  place   The Pumice Fields
+   8:52 100% life 100% to spend, at 3041,-2132: nobody
+   8:54 100% life 100% to spend, at 3028,-2132: nobody
+   8:56 100% life 100% to spend, at 3018,-2132: nobody
+   8:58 100% life 100% to spend, at 3017,-2132: nobody
+   9:00 100% life 100% to spend, at 3009,-2122: nobody
+   9:02 100% life 100% to spend, at 3000,-2112: nobody
+   9:04 100% life 87% to spend, at 2993,-2104: cinderlands:ash_kite40 3 m 79%
+   9:06 87% life 85% to spend, at 2986,-2108: cinderlands:ash_kite40 9 m 74%
+   9:08 83% life 84% to spend, at 2985,-2101: cinderlands:ash_kite40 6 m 51%
+   9:10 82% life 83% to spend, at 2984,-2096: cinderlands:ash_kite40 2 m 51%
+   9:12 61% life 82% to spend, at 2984,-2096: cinderlands:ash_kite40 2 m 16%
+   9:14 61% life 81% to spend, at 2988,-2099: nobody
+   9:16 61% life 89% to spend, at 2991,-2101: nobody
+   9:18 64% life 100% to spend, at 2998,-2102: nobody
+   9:20 73% life 87% to spend, at 3008,-2104: cinderlands:ash_kite41 13 m 82%, cinderlands:ash_kite41 16 m 100%
+   9:22 73% life 83% to spend, at 3008,-2096: cinderlands:ash_kite41 7 m 76%, cinderlands:ash_kite41 8 m 100%
+   9:24 66% life 83% to spend, at 3007,-2093: cinderlands:ash_kite41 2 m 100%, cinderlands:ash_kite41 5 m 61%
+   9:26 56% life 83% to spend, at 3007,-2093: cinderlands:ash_kite41 2 m 100%, cinderlands:ash_kite41 2 m 50%
+   9:28 52% life 73% to spend, at 3007,-2093: cinderlands:ash_kite41 2 m 100%, cinderlands:ash_kite41 2 m 20%
+   9:30 39% life 56% to spend, at 3007,-2093: cinderlands:ash_kite41 2 m 100%
+   9:32 28% life 55% to spend, at 3007,-2093: cinderlands:ash_kite41 2 m 80%
+   9:34 13% life 46% to spend, at 3007,-2093: cinderlands:ash_kite41 2 m 50%
+        began at 73%, 16 s, most at once 2, potions 9: Ash Kite 41 after 0 s dead, Ash Kite 41 after 0 s 38%
+9:35  fell at 3007, -2093, beside cinderlands:ash_kite 41
+9:35  L40  event   died
+9:41  L40  place   The Black Forge
+9:44  L40          -> The Strongest in the World: Boulders lifted (48 m)
+   9:42 100% life 50% to spend, at 2897,-2034: nobody
+   9:44 100% life 73% to spend, at 2897,-2034: nobody
+   9:46 100% life 97% to spend, at 2905,-2033: nobody
+   9:48 100% life 100% to spend, at 2918,-2033: nobody
+   9:50 100% life 100% to spend, at 2928,-2025: nobody
+   9:52 100% life 100% to spend, at 2939,-2017: nobody
+   9:54 100% life 100% to spend, at 2950,-2011: nobody
+   9:56 100% life 100% to spend, at 2963,-2007: nobody
+   9:58 100% life 100% to spend, at 2976,-2007: nobody
+   10:00 100% life 86% to spend, at 2988,-2007: cinderlands:cinder_hound40 2 m 100%, cinderlands:cinder_hound40 4 m 69%
+   10:02 72% life 84% to spend, at 2988,-2007: cinderlands:cinder_hound40 2 m 91%, cinderlands:cinder_hound40 2 m 58%
+   10:04 45% life 83% to spend, at 2988,-2007: cinderlands:cinder_hound40 2 m 91%, cinderlands:cinder_hound40 2 m 47%
+   10:06 67% life 74% to spend, at 2988,-2007: cinderlands:cinder_hound40 2 m 91%, cinderlands:cinder_hound40 2 m 13%
+   10:08 53% life 65% to spend, at 2988,-2007: cinderlands:cinder_hound40 2 m 91%
+   10:10 40% life 47% to spend, at 2988,-2007: cinderlands:cinder_hound40 2 m 49%
+   10:12 33% life 46% to spend, at 2988,-2007: cinderlands:cinder_hound40 2 m 37%
+   10:14 12% life 37% to spend, at 2988,-2007: cinderlands:cinder_hound40 2 m 12%
+   10:16 5% life 26% to spend, at 2988,-2009: cinderlands:soot_ram40 6 m 93%
+   10:18 5% life 34% to spend, at 2991,-2007: cinderlands:soot_ram40 5 m 92%
+        began at 100%, 19 s, most at once 2, potions 8: Cinder Hound 40 after 0 s dead, Cinder Hound 40 after 0 s dead, Soot Ram 40 after 15 s 62%
+10:19  fell at 2991, -2007, beside cinderlands:soot_ram 40, cinderlands:ash_kite 40
+10:19  L40  event   died
+10:27  L40          -> Good Iron, Badly Thrown Away: Lumps of old iron (212 m)
+10:43  L40  foe     Casting
+10:47  L40  place   The Buried Bastion
+12:32  L40  place   The Clinker Heaps
+   12:14 28% life 19% to spend, at 2719,-2083: nobody
+   12:16 31% life 30% to spend, at 2719,-2083: nobody
+   12:18 43% life 53% to spend, at 2719,-2083: nobody
+   12:20 55% life 77% to spend, at 2719,-2083: nobody
+   12:22 67% life 100% to spend, at 2719,-2083: nobody
+   12:24 79% life 100% to spend, at 2719,-2083: nobody
+   12:26 91% life 100% to spend, at 2712,-2083: nobody
+   12:28 100% life 100% to spend, at 2699,-2082: nobody
+   12:30 100% life 100% to spend, at 2686,-2083: nobody
+   12:32 100% life 100% to spend, at 2673,-2084: nobody
+   12:34 100% life 100% to spend, at 2660,-2086: nobody
+   12:36 100% life 100% to spend, at 2647,-2088: nobody
+   12:38 100% life 100% to spend, at 2640,-2090: nobody
+   12:40 100% life 100% to spend, at 2638,-2095: nobody
+   12:42 100% life 100% to spend, at 2634,-2107: nobody
+   12:44 100% life 91% to spend, at 2633,-2110: cinderlands:slagjack41 9 m 85%, cinderlands:slagjack_slinger41 10 m 100% hidden at 2626.4,-2117.9
+   12:46 91% life 75% to spend, at 2633,-2107: cinderlands:slagjack41 5 m 71%, cinderlands:slagjack_slinger41 10 m 72%
+   12:48 66% life 64% to spend, at 2633,-2106: cinderlands:slagjack41 3 m 54%, cinderlands:cinder_hound40 4 m 95%, cinderlands:slagjack_slinger41 15 m 71%
+   12:50 58% life 63% to spend, at 2633,-2106: cinderlands:cinder_hound40 2 m 95%, cinderlands:slagjack41 2 m 44%, cinderlands:slagjack_slinger41 16 m 69%
+   12:52 60% life 37% to spend, at 2633,-2106: cinderlands:cinder_hound40 2 m 95%, cinderlands:slagjack_slinger41 16 m 67%
+   12:54 42% life 45% to spend, at 2633,-2106: cinderlands:cinder_hound40 2 m 95%, cinderlands:slagjack_slinger41 15 m 67%
+   12:56 14% life 21% to spend, at 2633,-2106: cinderlands:cinder_hound40 2 m 95%, cinderlands:slagjack_slinger41 15 m 51%
+        began at 100%, 15 s, most at once 3, potions 5: Slagjack 41 after 0 s dead, Slagjack Slinger 41 after 0 s 27%, Cinder Hound 40 after 5 s 95%
+12:57  fell at 2633, -2106, beside cinderlands:cinder_hound 40
+12:57  L40  event   died
+13:06  L40          -> Good Iron, Badly Thrown Away: Lumps of old iron (0 m)
+15:10  L40          -> Good Iron, Badly Thrown Away: Slagjacks moved along (0 m)
+15:27  L40          -> A Little House for Her: Good beetle shells (146 m)
+17:26  L40          -> Bread of the Eleventh Year: Sheaves of black rye (182 m)
+18:30  L40  place   The Long Acres
+20:40  L40          -> to Ragna Spurr with Good Iron, Badly Thrown Away (292 m)
+21:00  L40  foe     Host Crossbow
+21:00  L40  foe     Twice-Fired
+21:11  L40  foe     Toll Captain
+   20:42 100% life 100% to spend, at 2747,-2497: nobody
+   20:44 100% life 100% to spend, at 2756,-2506: nobody
+   20:46 100% life 100% to spend, at 2766,-2516: nobody
+   20:48 100% life 100% to spend, at 2767,-2514: nobody
+   20:50 100% life 100% to spend, at 2777,-2518: nobody
+   20:52 100% life 100% to spend, at 2787,-2527: nobody
+   20:54 100% life 100% to spend, at 2797,-2535: nobody
+   20:56 100% life 100% to spend, at 2807,-2544: nobody
+   20:58 100% life 100% to spend, at 2818,-2549: nobody
+   21:00 100% life 100% to spend, at 2832,-2547: nobody
+   21:02 100% life 100% to spend, at 2845,-2546: nobody
+   21:04 100% life 89% to spend, at 2850,-2545: host:veteran42 14 m 100%, host:crossbow42 18 m 73%
+   21:06 80% life 62% to spend, at 2850,-2545: host:veteran42 2 m 94%, host:crossbow42 20 m 73%
+   21:08 71% life 63% to spend, at 2850,-2542: host:veteran42 2 m 68%, host:crossbow42 18 m 29%
+   21:10 56% life 62% to spend, at 2850,-2542: host:veteran42 2 m 54%, host:crossbow42 19 m 27%
+   21:12 50% life 36% to spend, at 2851,-2542: host:crossbow42 19 m 26%
+   21:14 41% life 44% to spend, at 2854,-2539: host:crossbow42 18 m 24%
+   21:16 55% life 28% to spend, at 2853,-2541: nobody
+   21:18 55% life 35% to spend, at 2863,-2532: host:crossbow42 14 m 100%
+   21:20 45% life 43% to spend, at 2867,-2528: host:toller42 3 m 100%, host:crossbow42 14 m 100%
+   21:22 12% life 19% to spend, at 2867,-2528: host:toller42 2 m 100%, host:crossbow42 17 m 85%
+   21:24 12% life 26% to spend, at 2867,-2524: host:toller42 3 m 100%, host:crossbow42 16 m 43%
+        began at 45%, 5 s, most at once 2, potions 0: Toll Captain 42 after 0 s 100%, Host Crossbow 42 after 0 s 43%
+21:24  fell at 2867, -2524, beside host:toller 42
+21:24  L40  event   died
+21:30  L40  person  Ottoline Frieze
+21:40  L40          -> a golden mark: Ottoline Frieze (7 m)
+22:07  L40  quest   Angels From Life
+        offered at level 40, meant for 41
+22:09  L40          -> Angels From Life: Hollows filled (123 m)
+22:44  nobody gets at Casting at 2934, -2292
+23:05  nobody gets at Casting at 2934, -2291
+29:06  nobody gets at Casting at 2931, -2293
+29:31  nobody gets at Casting at 2930, -2294
+29:54  nobody gets at Casting at 2930, -2293
+track 4090,-2545 4089,-2546 4089,-2546 4089,-2546 4089,-2546 4089,-2546 4091,-2554 4091,-2554 4091,-2554 4075,-2567 4044,-2577 4011,-2579 3979,-2585 3946,-2587 3914,-2594 3882,-2602 3850,-2598 3817,-2598 3784,-2598 3751,-2593 3722,-2592 3722,-2592 3722,-2592 3722,-2592 3722,-2592 3939,-2601 3939,-2601 3939,-2601 3909,-2598 3880,-2611 3855,-2632 3829,-2653 3806,-2676 3785,-2702 3766,-2728 3737,-2744 3706,-2754 3674,-2761 3641,-2762 3608,-2766 3576,-2770 3543,-2775 3511,-2783 3479,-2790 3447,-2785 3416,-2774 3387,-2759 3357,-2744 3329,-2727 3303,-2707 3275,-2690 3248,-2671 3224,-2649 3200,-2625 3178,-2601 3160,-2574 3147,-2544 3139,-2516 3134,-2486 3131,-2484 3137,-2453 3143,-2421 3175,-2423 3181,-2428 3181,-2428 3181,-2428 3181,-2428 3181,-2428 3177,-2429 3167,-2431 3167,-2431 3167,-2431 3167,-2431 3167,-2431 3151,-2445 3157,-2443 3132,-2462 3131,-2463 3131,-2463 3131,-2463 3131,-2463 3131,-2461 3133,-2428 3112,-2416 3093,-2422 3093,-2422 3093,-2422 3093,-2422 3093,-2422 3110,-2416 3133,-2401 3126,-2374 3126,-2374 3126,-2374 3126,-2374 3126,-2374 3126,-2374 3127,-2371 3105,-2369 3091,-2339 3091,-2306 3090,-2273 3090,-2240 3090,-2207 3085,-2176 3064,-2150 3047,-2132 3022,-2132 3009,-2122 2991,-2105 2984,-2096 2991,-2101 3008,-2104 3007,-2093 3007,-2093 3007,-2093 3007,-2093 2898,-2034 2928,-2025 2956,-2008 2988,-2007 2988,-2007 2988,-2007 2988,-2007 2991,-2007 2991,-2007 2891,-2040 2893,-2042 2892,-2050 2868,-2060 2840,-2077 2809,-2082 2806,-2081 2808,-2078 2808,-2078 2809,-2078 2808,-2078 2808,-2078 2793,-2078 2760,-2079 2759,-2082 2760,-2082 2737,-2082 2714,-2083 2719,-2082 2719,-2082 2720,-2084 2719,-2083 2719,-2083 2719,-2083 2686,-2083 2653,-2087 2638,-2095 2633,-2110 2633,-2106 2633,-2106 2633,-2106 2683,-2244 2663,-2244 2637,-2240 2642,-2237 2638,-2237 2638,-2237 2625,-2239 2617,-2237 2622,-2241 2622,-2241 2622,-2241 2622,-2241 2622,-2241 2617,-2236 2602,-2244 2602,-2244 2591,-2237 2583,-2244 2583,-2244 2583,-2244 2583,-2244 2575,-2250 2554,-2269 2576,-2266 2601,-2245 2614,-2239 2628,-2217 2628,-2217 2626,-2220 2635,-2205 2637,-2202 2637,-2202 2637,-2202 2637,-2202 2641,-2194 2643,-2184 2648,-2158 2646,-2158 2646,-2158 2644,-2157 2642,-2190 2642,-2209 2637,-2205 2637,-2205 2637,-2205 2637,-2205 2637,-2205 2637,-2217 2637,-2250 2642,-2280 2633,-2286 2633,-2287 2633,-2287 2650,-2305 2663,-2318 2660,-2324 2667,-2329 2667,-2329 2667,-2329 2667,-2329 2667,-2329 2670,-2330 2681,-2337 2679,-2338 2695,-2349 2719,-2371 2729,-2364 2729,-2364 2752,-2378 2772,-2397 2766,-2397 2763,-2395 2776,-2400 2764,-2427 2756,-2435 2749,-2449 2742,-2463 2740,-2481 2749,-2494 2772,-2509 2769,-2506 2775,-2511 2788,-2525 2812,-2548 2825,-2559 2823,-2558 2825,-2560 2817,-2550 2792,-2529 2778,-2513 2750,-2501 2741,-2492 2761,-2511 2777,-2518 2802,-2539 2832,-2547 2850,-2545 2850,-2542 2854,-2539 2867,-2528 2867,-2524 2867,-2524 2937,-2346 2937,-2346 2942,-2345 2942,-2345 2942,-2345 2942,-2345 2942,-2345 2940,-2341 2934,-2309 2933,-2306 2933,-2306 2933,-2306 2933,-2306 2933,-2306 2932,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2934,-2305 2937,-2303 2937,-2303 2937,-2303 2937,-2303 2937,-2303 2939,-2299 2939,-2299 2939,-2299 2939,-2299 2939,-2299
+
+mage: level 40 after 30 min, 5 deaths, 45 kills, 0 quests, 43554 coins; xp discovery 13060, kill 17542
+levels: 40 at 0:00  40 at 0:00
+more than 3 min without news: 12:57-18:30 after died; 22:07-30:00 after Angels From Life
+time: walk 33%, fight 24%, read 10%, rest 25%, work 3%, idle 3%, dead 2%; words 9% of it all, the rest of the reading is buttons and lessons (offers 8.9%, buttons 1.1%, shops 0.1%); walking with nobody and nothing near 51 s
+min  walk fight read rest work  alone  where | new
+  0    20    0   35    0    0    13  Ember Quay | level level 40; place Slagholm; place Ember Quay; person Sabra Quayle; person The Harbour Door; quest Nobody Goes Without a Trunk; person Pol Harker; person Dolly Gullwright; quest Those Receipts
+  1    39   19    0    0    0     5  The Tents of the Leaving | place The Tents of the Leaving; foe Slagjack; foe Ash Kite; foe Slagjack Slinger; event died
+  2    45    0    0    0    0     0  The Tents of the Leaving, The Red Seam | foe Sluiceman; foe Salamander; place The Red Seam
+  3    60    0    0    0    0     0  The Red Seam, Her Throat | foe Slag Brute; foe Cinder Hound; foe Soot Ram; foe Cinderwick; place Her Throat; foe House Fire; foe Sluice Archer
+  4    60    0    0    0    0    14  Her Throat, Cinderwell | foe Furrow Worm; foe Clinker Beetle; place Cinderwell; person Ragna Spurr
+  5    13    0   45    0    0     3  Cinderwell | person Corm Addle; person The Depth Post; person Midge; person Bethan Rill; quest Bread of the Eleventh Year
+  6    28    0   28    0    0     4  Cinderwell | quest What Is in the Bowl; quest Good Iron, Badly Thrown Away; person Tamar Threefall; person Ox; person Ruta Ambry
+  7    12    0   46    0    0     0  Cinderwell | quest The Strongest in the World; person Wilf Nineacre
+  8    52    0    2    0    4     8  Cinderwell, The Pumice Fields | quest A Little House for Her; place The Pumice Fields
+  9    23   25    0    0    3     0  The Pumice Fields, The Black Forge | event died; place The Black Forge
+ 10    18   33    0    0    1     0  The Pumice Fields, The Black Forge, The Buried Bastion | event died; foe Casting; place The Buried Bastion
+ 11    16   31    0   11    2     0  The Buried Bastion | 
+ 12    16   26    0   13    3     0  The Buried Bastion, The Clinker Heaps | place The Clinker Heaps; event died
+ 13    11   26    0   13    3     0  The Clinker Heaps, The Buried Bastion | 
+ 14    15   18    0   19    7     0  The Clinker Heaps | 
+ 15    17   20    0   16    3     0  The Clinker Heaps | 
+ 16    18   24    0   18    1     0  The Clinker Heaps | 
+ 17    20   29    0    7    1     0  The Clinker Heaps | 
+ 18    20   30    0   10    1     3  The Buried Bastion, The Long Acres | place The Long Acres
+ 19    32   13    0    0   12     0  The Long Acres | 
+ 20    39    7    0    0   10     0  The Long Acres | 
+ 21     7   16   18    0    1     0  The Long Acres, The Buried Bastion | foe Host Crossbow; foe Twice-Fired; foe Toll Captain; event died; person Ottoline Frieze
+ 22     8   43    7    0    1     0  The Buried Bastion | quest Angels From Life
+ 23     0    6    0   54    0     0  The Buried Bastion | 
+ 24     0    0    0   60    0     0  The Buried Bastion | 
+ 25     0    0    0   60    0     0  The Buried Bastion | 
+ 26     0    0    0   60    0     0  The Buried Bastion | 
+ 27     0    0    0   60    0     0  The Buried Bastion | 
+ 28     0   13    0   47    0     0  The Buried Bastion | 
+ 29     2   53    0    6    0     0  The Buried Bastion | 
