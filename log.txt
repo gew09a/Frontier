@@ -1,108 +1,118 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 3271ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 1027ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 553ms
-   ✓ merchants (2)
-     ✓ sell each class what was made for it, plain things first, and never at a loss 401ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 546ms
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+ ❯ packages/server/test/realm.test.ts (51 tests | 3 failed) 216433ms
+   ❯ briarvale, played by a warrior (1)
+     × can be told from the first quest to the last, out to the people of the next country 8313ms
+   ❯ briarvale, played by a mage (1)
+     × can be told from the first quest to the last, out to the people of the next country 3456ms
+   ❯ briarvale, played by a ranger (1)
+     × can be told from the first quest to the last, out to the people of the next country 3286ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 15237ms
+     ✓ has something for the other two classes as well 1398ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9790ms
+     ✓ has something for the other two classes as well 1514ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9103ms
+     ✓ has something for the other two classes as well 1188ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10334ms
+     ✓ has something for the other two classes as well 1211ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11007ms
+     ✓ has something for the other two classes as well 2294ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9443ms
+     ✓ has something for the other two classes as well 1835ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11448ms
+     ✓ has something for the other two classes as well 2270ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16735ms
+     ✓ has something for the other two classes as well 1426ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7494ms
+     ✓ has something for the other two classes as well 1294ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11016ms
+     ✓ has something for the other two classes as well 1465ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8244ms
+     ✓ has something for the other two classes as well 1219ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7244ms
+     ✓ has something for the other two classes as well 1311ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10539ms
+     ✓ has something for the other two classes as well 1143ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8080ms
+     ✓ has something for the other two classes as well 1259ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6950ms
+     ✓ has something for the other two classes as well 1002ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9552ms
+     ✓ has something for the other two classes as well 1410ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 3129ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 790ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 700ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 710ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1028ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1912ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 923ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 1255ms
+     ✓ a wave has somebody for each of those who are there 779ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 914ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 945ms
+     ✓ gives nobody the quest of another class 658ms
+     ✓ keeps everything in the database and finds it there again, old rows as well 1ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 602ms
+     ✓ a stable takes one to every stone one has touched, its own included 737ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 636ms
 
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
 
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 8649ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 2273ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 3442ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 1474ms
- ✓ packages/client/test/ui-frontier.test.ts (31 tests) 26ms
- ✓ packages/server/test/casting.test.ts (20 tests) 145ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 94ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 4259ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 4235ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 79720ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 15903ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 1047ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2149ms
-     ✓ is complete, reachable, readable and fair 2367ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 775ms
-     ✓ is complete, reachable, readable and fair 2026ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1760ms
-     ✓ is complete, reachable, readable and fair 1749ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1017ms
-     ✓ is complete, reachable, readable and fair 1607ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 3000ms
-     ✓ is complete, reachable, readable and fair 2650ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2664ms
-     ✓ is complete, reachable, readable and fair 2040ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 3154ms
-     ✓ is complete, reachable, readable and fair 2459ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2558ms
-     ✓ is complete, reachable, readable and fair 2328ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1727ms
-     ✓ is complete, reachable, readable and fair 1838ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2518ms
-     ✓ is complete, reachable, readable and fair 2203ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1029ms
-     ✓ is complete, reachable, readable and fair 1657ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1167ms
-     ✓ is complete, reachable, readable and fair 1520ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2141ms
-     ✓ is complete, reachable, readable and fair 2152ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1909ms
-     ✓ is complete, reachable, readable and fair 1658ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 994ms
-     ✓ is complete, reachable, readable and fair 1499ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1659ms
-     ✓ is complete, reachable, readable and fair 1868ms
-stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
-company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
+ FAIL  packages/server/test/realm.test.ts > briarvale, played by a warrior > can be told from the first quest to the last, out to the people of the next country
+ FAIL  packages/server/test/realm.test.ts > briarvale, played by a mage > can be told from the first quest to the last, out to the people of the next country
+ FAIL  packages/server/test/realm.test.ts > briarvale, played by a ranger > can be told from the first quest to the last, out to the people of the next country
+AssertionError: expected [ Array(1) ] to deeply equal []
 
- ✓ packages/client/test/vale-company.test.ts (6 tests) 1200ms
-   ✓ small animals keep one company (4)
-     ✓ is there along every road of the vale, and changes with the ground 1094ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 786ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 15ms
- ✓ packages/client/test/crowd.test.ts (4 tests) 13ms
- ✓ packages/server/test/validate.test.ts (7 tests) 86ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 6ms
- ✓ packages/client/test/party.test.ts (4 tests) 22ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 24ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 7230ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2877ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2139ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2213ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 62ms
+- Expected
++ Received
 
- Test Files  17 passed (17)
-      Tests  267 passed (267)
-   Start at  20:13:51
-   Duration  122.77s (tests 87%, import 7%, transform 5%)
+- []
++ [
++   "tale:gloves: goal 1: nobody has shown this player how to make things",
++ ]
 
+ ❯ packages/server/test/realm.test.ts:56:19
+     54|       if (w) { wrong.push(`${t.id}: ${w}`); g.say({ t: 'quest', action…
+     55|     }
+     56|     expect(wrong).toEqual([]);
+       |                   ^
+     57|     expect(g.zone.faults).toEqual([]);
+     58|   }, 300_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 48 passed (51)
+   Start at  20:12:19
+   Duration  221.53s (tests 98%, transform 2%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/realm.test.ts,title=packages/server/test/realm.test.ts > briarvale%2C played by a warrior > can be told from the first quest to the last%2C out to the people of the next country,line=56,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "tale:gloves: goal 1: nobody has shown this player how to make things",%0A+ ]%0A%0A ❯ packages/server/test/realm.test.ts:56:19%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/realm.test.ts,title=packages/server/test/realm.test.ts > briarvale%2C played by a mage > can be told from the first quest to the last%2C out to the people of the next country,line=56,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "tale:gloves: goal 1: nobody has shown this player how to make things",%0A+ ]%0A%0A ❯ packages/server/test/realm.test.ts:56:19%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/realm.test.ts,title=packages/server/test/realm.test.ts > briarvale%2C played by a ranger > can be told from the first quest to the last%2C out to the people of the next country,line=56,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "tale:gloves: goal 1: nobody has shown this player how to make things",%0A+ ]%0A%0A ❯ packages/server/test/realm.test.ts:56:19%0A%0A
