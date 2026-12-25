@@ -1,99 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 14453ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 2049ms
-     ✓ counts the quests of the regions, and the work from their boards 353ms
-     ✓ only counts what happens in its own country 339ms
-     ✓ empties again when nobody comes, and a chartered one disappears altogether 309ms
-     ✓ is one where nobody hostile walks about between the houses 458ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 350ms
-     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 322ms
-     ✓ plants a camp there, in one go with the coins it took 927ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 470ms
-     ✓ is for the steward, a little for helpers, and for nobody else 317ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 544ms
-     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 310ms
-     ✓ lets somebody run one place only 1008ms
-     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 311ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 598ms
-     ✓ counts what is hostile in its country for a notice 315ms
-     ✓ is where one wakes up, once one has moved in 359ms
-     ✓ sends coaches between places that have stables 1982ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 805ms
-     ✓ leave something to mend when nobody holds them 420ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 681ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 14271ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 10549ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 576ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1777ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 6755ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 1003ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 526ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 595ms
-     ✓ is shared by everybody who looks the same, and thrown away in the end 364ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 341ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 22487ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 16355ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 5988ms
- ✓ packages/server/test/dungeon.test.ts (13 tests) 2766ms
-   ✓ strength follows the number of players (1)
-     ✓ at the door, and when somebody leaves, but never in the middle of a fight 381ms
-   ✓ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 815ms
-     ✓ abbot kills whoever just stands there 355ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 637ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 598ms
- ✓ packages/client/test/vale-bodies.test.ts (231 tests) 4802ms
-   ✓ everybody in Briarvale has a body of their own (226)
-     ✓ stays inside the triangle budget 1349ms
- ✓ packages/server/test/land.test.ts (12 tests) 10747ms
-   ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 1308ms
-     ✓ is the same land every time 547ms
-     ✓ holds its water: no lake or river stands above the land beside it 1181ms
-     ✓ has roads one can walk from end to end 825ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 3052ms
-     ✓ has no pit one falls into and never leaves 3109ms
- ✓ packages/server/test/bank.test.ts (6 tests) 250ms
- ✓ packages/client/test/showers.test.ts (8 tests) 24ms
- ✓ packages/shared/test/host.test.ts (3 tests) 871ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 855ms
- ✓ packages/client/test/host.test.ts (4 tests) 837ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 806ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 60 ns, height 117 ns, water 278 ns, one movement step 7.3 us, planting a cell 2.0 ms (worst 274.4), wild cell 0.30 ms
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 39745ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 36295ms
+     ✓ remembers who was killed, also while nobody is there 327ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 2571ms
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 12437ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1799ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 9136ms
- ✓ packages/client/test/crop.test.ts (3 tests) 865ms
-   ✓ what is planted round the player (3)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 851ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 12997ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 12031ms
- ✓ packages/client/test/turns.test.ts (2 tests) 44ms
-
- Test Files  17 passed (17)
-      Tests  577 passed (577)
-   Start at  19:36:27
-   Duration  126.03s (tests 85%, import 8%, transform 6%)
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  19:38:00
+   Duration  42.55s (tests 94%, transform 5%, import 1%)
 
