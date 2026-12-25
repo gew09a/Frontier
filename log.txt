@@ -1,85 +1,87 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realm.test.ts (51 tests) 188894ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 6460ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2406ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2271ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13680ms
-     ✓ has something for the other two classes as well 1195ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8953ms
-     ✓ has something for the other two classes as well 1600ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8099ms
-     ✓ has something for the other two classes as well 965ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9034ms
-     ✓ has something for the other two classes as well 1276ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10278ms
-     ✓ has something for the other two classes as well 1777ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8732ms
-     ✓ has something for the other two classes as well 1263ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10733ms
-     ✓ has something for the other two classes as well 1941ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14617ms
-     ✓ has something for the other two classes as well 1204ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6687ms
-     ✓ has something for the other two classes as well 1036ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9303ms
-     ✓ has something for the other two classes as well 1094ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7701ms
-     ✓ has something for the other two classes as well 1026ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6056ms
-     ✓ has something for the other two classes as well 1300ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9298ms
-     ✓ has something for the other two classes as well 1066ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6935ms
-     ✓ has something for the other two classes as well 1050ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6514ms
-     ✓ has something for the other two classes as well 894ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8218ms
-     ✓ has something for the other two classes as well 1238ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 2696ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 593ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 567ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 593ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 898ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1511ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 827ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 986ms
-     ✓ a wave has somebody for each of those who are there 617ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 897ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 554ms
-     ✓ gives nobody the quest of another class 501ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 464ms
-     ✓ a stable takes one to every stone one has touched, its own included 586ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 535ms
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
- Test Files  1 passed (1)
-      Tests  51 passed (51)
-   Start at  20:13:31
-   Duration  192.71s (tests 98%, transform 2%)
+ ✓ packages/server/test/sieges.test.ts (14 tests) 660ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1784ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 971ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 14659ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 6216ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1556ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 562ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 6013ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 161ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 9011ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5081ms
+     ✓ predicts Disengage to the centimetre 1868ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 353ms
+ ✓ packages/shared/test/dungeons.test.ts (12 tests) 2128ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1435ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 113ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 2352ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1174ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 967ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 20914ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1432ms
+     ✓ holds its rules whatever the land is like (stage 4) 2816ms
+     ✓ holds its rules whatever the land is like (stage 5) 5478ms
+     ✓ holds its rules whatever the land is like (stage 6) 8430ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2563ms
+ ✓ packages/server/test/login.test.ts (6 tests) 14ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 1146ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 630ms
+ ✓ packages/client/test/host.test.ts (4 tests) 833ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 800ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 5ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 54ms
+ ✓ packages/client/test/crests.test.ts (1 test) 674ms
+   ✓ roofs (1)
+     ✓ every country has something on every one of its houses, where the ridge is 673ms
+ ✓ packages/client/test/party.test.ts (4 tests) 21ms
+ ✓ packages/server/test/env.test.ts (3 tests) 10ms
+
+ Test Files  17 passed (17)
+      Tests  123 passed (123)
+   Start at  20:15:29
+   Duration  76.98s (tests 72%, import 17%, transform 10%)
 
