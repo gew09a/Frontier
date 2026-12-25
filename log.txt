@@ -1,74 +1,45 @@
+30 players in the world after 12 s, round trips 0 to 200 ms, playing for 5 min on database frontier_load_2932
+4.5 min left: 30 online, 1 quests, 72 kills, 0 deaths, 4 reconnects, 0 desyncs, tick p95 2.4 ms, heap 173 MB
+4.0 min left: 30 online, 28 quests, 120 kills, 0 deaths, 8 reconnects, 0 desyncs, tick p95 2.6 ms, heap 186 MB
+3.5 min left: 30 online, 37 quests, 170 kills, 2 deaths, 12 reconnects, 0 desyncs, tick p95 2.3 ms, heap 186 MB
+3.0 min left: 29 online, 50 quests, 204 kills, 2 deaths, 17 reconnects, 0 desyncs, tick p95 2.1 ms, heap 186 MB
+2.5 min left: 30 online, 59 quests, 281 kills, 4 deaths, 21 reconnects, 0 desyncs, tick p95 2.4 ms, heap 187 MB
+2.0 min left: 30 online, 76 quests, 336 kills, 6 deaths, 25 reconnects, 0 desyncs, tick p95 2.7 ms, heap 187 MB
+1.5 min left: 30 online, 86 quests, 384 kills, 8 deaths, 29 reconnects, 0 desyncs, tick p95 2.8 ms, heap 187 MB
+1.0 min left: 29 online, 100 quests, 420 kills, 10 deaths, 34 reconnects, 0 desyncs, tick p95 2.8 ms, heap 187 MB
+0.5 min left: 29 online, 105 quests, 466 kills, 11 deaths, 38 reconnects, 0 desyncs, tick p95 2.9 ms, heap 187 MB
+-0.0 min left: 30 online, 109 quests, 529 kills, 12 deaths, 41 reconnects, 0 desyncs, tick p95 2.9 ms, heap 188 MB
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+played: 41.2 km walked, 1579 abilities, 529 kill credits, 109 quests, 12 deaths, 11 respawns, 0 heals on others, 24 interrupts, 202 dodges, 418 times loot, 3 things stored
+traffic per client: down 14.6 KB/s (most 15.9), up 2.2 KB/s
+corrections nobody can predict: 4 x rebuilt (up to 0.75 m), 1 x died (up to 0.79 m)
+    9 s: mean 1.1, p95 2.4, max 16 ms, cpu 61.0 ms, skipped 0, heap 172.7 MB, rss 558 MB
+    30 s: mean 1.5, p95 2.6, max 16 ms, cpu 13.8 ms, skipped 0, heap 185.8 MB, rss 697 MB
+    30 s: mean 1.5, p95 2.3, max 6 ms, cpu 4.8 ms, skipped 0, heap 186.2 MB, rss 697 MB
+    30 s: mean 1.5, p95 2.1, max 5 ms, cpu 5.3 ms, skipped 0, heap 186.5 MB, rss 698 MB
+    30 s: mean 1.8, p95 2.4, max 11 ms, cpu 5.7 ms, skipped 0, heap 186.8 MB, rss 698 MB
+    30 s: mean 2.1, p95 2.7, max 11 ms, cpu 5.8 ms, skipped 0, heap 187.1 MB, rss 698 MB
+    30 s: mean 2.2, p95 2.8, max 9 ms, cpu 5.9 ms, skipped 0, heap 187.3 MB, rss 698 MB
+    30 s: mean 2.3, p95 2.8, max 9 ms, cpu 6.1 ms, skipped 0, heap 187.4 MB, rss 699 MB
+    30 s: mean 2.3, p95 2.9, max 5 ms, cpu 5.9 ms, skipped 0, heap 187.5 MB, rss 699 MB
+    30 s: mean 2.4, p95 2.9, max 5 ms, cpu 5.9 ms, skipped 0, heap 187.8 MB, rss 699 MB
+    30 s: mean 2.4, p95 2.9, max 5 ms, cpu 6.0 ms, skipped 0, heap 187.9 MB, rss 699 MB
+    0 s: mean 2.4, p95 2.9, max 5 ms, cpu 19.6 ms, skipped 0, heap 187.7 MB, rss 699 MB
+machine: load 0.4 on 4 cores at the end. Above one per core, times and corrections also measure whatever else is running here.
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 9991ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1757ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 2205ms
-   ✓ running it (6)
-     ✓ lets somebody run one place only 509ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 368ms
-     ✓ sends coaches between places that have stables 523ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 440ms
-     ✓ leave something to mend when nobody holds them 308ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 402ms
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 14ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 8970ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 6064ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 320ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1772ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 4293ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 663ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 356ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 403ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 153ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 105ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46182ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 486ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9583ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 904ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35104ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 7ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 66130ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 5267ms
-     ✓ never disagrees with the server about a town that grows around a running player 21314ms
-     ✓ slides out from under a house that goes up right where I stand 6334ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2042ms
-     ✓ never disagrees with the server about a town that grows around a running player 23157ms
-     ✓ slides out from under a house that goes up right where I stand 8014ms
- ✓ packages/client/test/adaptive.test.ts (12 tests) 23ms
- ✓ packages/server/test/openRoads.test.ts (4 tests) 22767ms
-   ✓ the roads of the continent (4)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 4043ms
-     ✓ see garrisons only where a hold stands on them 642ms
-     ✓ are crossed by the Host, and not used by it 359ms
-     ✓ are walked from end to end, and nobody goes for the traveller 17201ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 10ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 328ms
- ✓ packages/server/test/ready.test.ts (5 tests) 4129ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 3618ms
- ✓ packages/client/test/stall.test.ts (1 test) 405ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 403ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 37ms
+PASS  server stayed up                 yes
+PASS  server log without errors        0 of 158 lines
+PASS  unexpected disconnects           0, 30 of 30 players online at the end, 41 deliberate reconnects
+PASS  protocol errors                  0
+PASS  prediction                       worst correction 0.06 cm, 0 of 178668 snapshots above 5 cm
+PASS  mirror equals server             0 differences in 48842 entities, 1456 views
+PASS  every bot moved                  least 714 m
+PASS  every bot fought                 least 26 abilities
+PASS  bots with a finished quest       30 of 30, at least 24 wanted
+PASS  tick interval mean               49.89 ms over 6177 ticks
+PASS  tick p95                         worst minute 2.9 ms, mean 2.0 ms
+PASS  memory                           heap 172.7 -> 187.7 MB, rss 558 -> 699 MB
+PASS  graceful stop, everything saved  exit code 0, 0 characters unsaved
+PASS  database equals memory           0 differences in 30 characters, 201 items, 121 quests
 
- Test Files  16 passed (16)
-      Tests  496 passed (496)
-   Start at  04:10:37
-   Duration  175.42s (tests 94%, import 3%, transform 3%)
-
+passed: 30 players for 5 min, 14 checks PASS, 0 FAIL
