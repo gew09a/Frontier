@@ -1,15 +1,38 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 42818ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 38994ms
-     ✓ remembers who was killed, also while nobody is there 360ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 2812ms
+ ❯ packages/server/test/settlementLayouts.test.ts (6 tests | 1 failed) 53441ms
+   ❯ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 6509ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 31778ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 3230ms
+     × shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 9831ms
+     ✓ is worked out in pieces that no tick feels 788ms
+     ✓ is the same every time, on both sides 800ms
 
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  20:29:34
-   Duration  45.97s (tests 93%, transform 6%, import 1%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/settlementLayouts.test.ts > settlements on the real land > shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too
+AssertionError: 1 mistakes: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "palewaste_founding_2 6: 0 minsters, 0 towers",
++ ]
+
+ ❯ packages/server/test/settlementLayouts.test.ts:145:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  20:29:33
+   Duration  56.22s (tests 95%, transform 4%, import 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/settlementLayouts.test.ts,title=packages/server/test/settlementLayouts.test.ts > settlements on the real land > shows whoever stands on its green what it has become%3A a belfry%2C a minster over the roofs%2C and then a great tower too,line=145,column=60::AssertionError: 1 mistakes: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "palewaste_founding_2 6: 0 minsters, 0 towers",%0A+ ]%0A%0A ❯ packages/server/test/settlementLayouts.test.ts:145:60%0A%0A
