@@ -1,6 +1,6 @@
 # The first hour in the Elderwood
 
-What somebody meets who comes up from Hollowdown: levels 14 to 16. The same measure as docs/vale-hour.md and docs/down-hour.md, and the same player.
+What somebody meets who comes up from Hollowdown: levels 14 to 16, and further down the hour after that, 17 to 19. The same measure as docs/vale-hour.md and docs/down-hour.md, and the same player.
 
 **How it is measured.** The scripted player plays 75 minutes of Hollowdown and is written down as he is then: level 14, his things, his lessons, and eight or nine quests still in his log (`npx tsx tests/bots/valeHour.ts warrior 75 --land=hollowdown --as=vale.json --save=me.json`). With that he starts at the third milestone, 840 metres south of Thornglade, and plays 75 minutes of the Elderwood (`--land=elderwood --as=me.json`). He stays in this country, and where nothing is in his log and no mark is in sight he goes where the arrow of the game would send him (`nextOffer`). Three classes, three seeds each.
 
@@ -48,8 +48,8 @@ Three runs for each class before, six now, one after the other where they differ
 
 No fight number was touched, and no place and no track.
 
-- **Up to level sixteen whoever is about is about alone,** in the open and in the camps; Small Change comes in threes. The pairs begin with the Weeping Rows, at 17.
-- **Old Stagger, Tobit Crane and Rafe Coyle** have nobody beside them and call nobody.
+- **Whoever is about is about alone,** in the open and in the camps; Small Change comes in threes.
+- **Named ones** have nobody beside them, and call for help only when there is more than one against them.
 - **What costs most is rare.** A fight of one against one, at 14 and from full health, costs a mage 57 % of it with a boar or a beetle, 76 % with a stripper of 15, 42 % with a wolf, 33 % with a bear, 16 % with a windfall. So boars and strippers are few now, the beetles of the Burning Ground are all 14, and windfalls and bears have taken their places.
 - **The night on the stool** and its night watch: one, one and one, where it was two, two and three.
 - **In every scene with waves, in every country:** to somebody alone those of one wave come one after the other, twelve seconds apart. When everybody who is there is below nine tenths of their health the next wave waits, twenty-five seconds at the most, and one is told that one may sit down. Until now it was four seconds, and he went into the second wave with a tenth of his life. **And a wave has at least one for each of those who are there,** up to five: what is right for one is nothing to do for three.
@@ -57,13 +57,36 @@ No fight number was touched, and no place and no track.
 - **The log holds twenty.** While it is full the arrow sends nobody to people who have something new.
 - Four quests that were offered two or three levels too early wait for a level or two (Which Side Is In, We Have Kept Your Tree, You've Missed One, Eleven Stools). "It Screams" is a camp of the Host and says so: better with a friend.
 
+## The second hour, 17 to 19
+
+The same player goes on with what he has after these 75 minutes, beginning at the gate of Rootholm (`--from=elderwood:mab`), 75 minutes more. "Before" is 2be388cb.
+
+| | warrior: before | now | mage: before | now | ranger: before | now |
+|---|---|---|---|---|---|---|
+| **deaths in 75 minutes** | 7, 13, 9 | **7, 3, 1** | 26, 14, 43 | **5, 3, 11** | 11, 35, 17 | **1, 2, 3** |
+| - of these in camps of the Host | 1, 1, 1 | 2, 1, 0 | 2, 6, 2 | 2, 1, 6 | 0, 3, 2 | 0, 0, 1 |
+| quests done | 10, 6, 7 | 11, 13, 13 | 8, 10, 6 | 9, 12, 12 | 4, 6, 7 | 13, 13, 12 |
+| different things that nobody ordered | 1, 4, 4 | 5, 7, 6 | 3, 2, 2 | 6, 7, 6 | 3, 1, 2 | 6, 6, 5 |
+| longest without one, minutes | 54, 42, 28 | 22, 13, 23 | 32, 30, 33 | 18, 14, 12 | 34, 68, 32 | 17, 18, 20 |
+| level 18 to 19 | not reached | 32 to 43 | not reached | 31 or 35 | not reached | 32 to 34 |
+| walking, % | 49 to 54 | 48 or 49 | 42 to 45 | 50 to 55 | 37 to 45 | 48 to 50 |
+
+In 146 of the 175 deaths before there had been two or three on him. Two of one's own level are more than any class can do at 17 as well: a tapper takes a fifth of a mage's life, a tapper with a marksman beside him wins nine fights of ten against her, and two of three against a warrior. From the Weeping Rows on nearly everything stood in pairs, and beside Rootholm, on the way to nearly everything, in threes of level 20.
+
+- The rule of the first hour holds in the whole wood now. Three stand together only at the way into the Hollow Heart.
+- "Stood There Till He Answered", "Leaning on the House" and the other scenes: one, one, one, and more for more (see above).
+- **Ambrose Finch** was brought home in six minutes, five of them standing still: see down-hour.md, somebody who is walked home.
+- Four more people on the way (see below).
+
+**Still open:** the mage falls eleven times in one hour of three, six of these in camps of the Host, where the player goes in alone, twice, whatever they say. A level takes 31 to 43 minutes at 18, longer than at 16.
+
 ## The way in
 
 Ned Ostler at the stables in Wethercross, from level 13: **The Horse Came Back.** The post for the Elderwood went up on Thursday, and on Friday the horse came home by himself. It leads to Bettany at the gate of Thornglade, and she has the first work.
 
 ## Who comes up on the way
 
-Seven short meetings (server world/realm/pieces/woodside.ts), told like those of Hollowdown: half a minute, nothing to click, and one can walk on.
+Eleven short meetings (server world/realm/pieces/woodside.ts), the last four from 16 on, told like those of Hollowdown: half a minute, nothing to click, and one can walk on.
 
 | `/event` | where | who |
 |---|---|---|
@@ -74,6 +97,10 @@ Seven short meetings (server world/realm/pieces/woodside.ts), told like those of
 | `door` | between Five Nights and Rootholm | a woman who has only the door left |
 | `beech` | between Rootholm and the Leaffall | a man who can tell what tree one will be |
 | `blink` | in the Leaffall | a levyman who may not blink |
+| `spoon` | beside the Rent Table | a woman who wants her spoon back |
+| `hammer` | between the Rent Table and Moss Gate | a girl who knocks in the names of the dead, and cannot read them |
+| `barrel` | between Mossmouth and the Spill | a man who is paid for rolling an empty barrel |
+| `dull` | between the Leaffall and the Listening Stones | a man with his lamp out, by daylight |
 
 They stand where the scripted player really passed. The postman stood at the milestone first and the levyman in the Deep Fern, and in nine runs neither met anybody.
 
@@ -81,7 +108,5 @@ They stand where the scripted player really passed. The postman stood at the mil
 
 - **The camps of the Host.** Of the 38 deaths of these eighteen runs 19 happened on the way to Stump Camp or in it. It is a place for two or three, and says so.
 - **It goes fast:** a level takes 20 to 28 minutes. That is meant to stay.
-- **Scenes in the Sallowfen** (the low post, the hung bell) are written for two, two and three. The new order helps there too, but nobody has measured it.
-- From 17 on there are pairs, and that has not been measured either: the Weeping Rows, the Silk Water, the Stumps.
 - He reads 12 to 14 % of the time, a little more than wanted, because he gets twice as many quests done.
 - The straight line from the Ringed Acre to Rootholm goes through the Listening Stones and past Rootpit, where everything is 17. The road goes round by Five Nights; the arrow does not know that.

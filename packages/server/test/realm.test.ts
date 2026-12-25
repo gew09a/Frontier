@@ -180,8 +180,9 @@ describe('a place to hold and somebody to walk with', () => {
     g.p.hp = g.p.stats.maxHp; g.run(600);
     expect(s.waves, 'as soon as he is well again').toBe(2);
     for (let i = 0; i < 40 && foes().length < 2; i++) { if (foes().length === 1) over(); g.run(500); }
-    g.run(4500);
     const [first, second] = foes();
+    // How long his way is depends on where the dice have put him and on what stands between. The second one waits twelve seconds.
+    for (let t = 0; t < 12_000 && far(first!) >= 8; t += 250) g.run(250);
     expect(far(first!), 'the first is here').toBeLessThan(8); expect(far(second!), 'the second is still thinking about it').toBeGreaterThan(12);
   });
   it('whoever gives up on the way comes to where they are now, and not to where they were', () => {
