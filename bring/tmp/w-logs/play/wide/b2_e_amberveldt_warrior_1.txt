@@ -1,0 +1,185 @@
+0:00  L24  level   level 24
+0:00  L24  place   Haysend
+0:00  L24  person  Lubin Tenter
+0:01  L24          -> a golden mark: Lubin Tenter (3 m)
+0:28  L24  quest   Turn Out Your Pockets
+        offered at level 24, meant for 24
+0:30  L24          -> to Lorne Tedder with Turn Out Your Pockets (77 m)
+0:34  L24  person  Olwen Damp
+0:36  L24  person  Joss Tilt
+0:40  L24  person  Nessa Wisp
+0:42  L24  person  Petronel Sedge
+0:42  L24  person  Hettie Coldwell
+0:43  L24  person  Exchange Board
+0:44  L24  person  Lorne Tedder
+1:01  L24  done    Turn Out Your Pockets
+1:26  L24  quest   Torches in the Ricks
+        offered at level 24, meant for 25
+1:28  L24          -> a golden mark: Hettie Coldwell (9 m)
+1:57  L24  quest   One Onion
+        offered at level 24, meant for 24
+2:00  L24          -> a golden mark: Petronel Sedge (7 m)
+2:26  L24  quest   Applause
+        offered at level 24, meant for 24
+2:28  L24          -> a golden mark: Exchange Board (13 m)
+2:40  L24  quest   Beetle: Per Ton of Hay Saved
+        offered at level 24, meant for 24
+2:47  L24  quest   Ladders Wanted, Any Length
+        offered at level 24, meant for 25
+2:49  L24          -> a golden mark: Berrin Clout (33 m)
+2:52  L24  person  Berrin Clout
+3:19  L24  quest   Wood
+        offered at level 24, meant for 26
+3:21  L24          -> a golden mark: Ketta, with Biscuit (116 m)
+3:28  L24  person  Ketta, with Biscuit
+3:52  L24  quest   A Letter for a Horse
+        offered at level 24, meant for 26
+3:54  L24          -> Torches in the Ricks: Night runners slain (112 m)
+4:03  L24  place   The Ricks
+4:05  L24  foe     Night Runner
+4:07  L24  foe     Night Runner Archer
+4:21  L24  foe     Hay Thief
+5:05  L24  foe     Rick Beetle
+6:40  L24          -> Ladders Wanted, Any Length: Hay thieves slain (15 m)
+7:29  something in the way at 2828.1, 1286.4 towards 2826.5, 1287.3
+7:31  something in the way at 2824.5, 1286.1 towards 2823.3, 1287.3
+   7:32 100% life 0% to spend, at 2824,1285: nobody
+   7:34 100% life 0% to spend, at 2823,1295: nobody
+   7:36 100% life 30% to spend, at 2825,1304: amberveldt:hay_thief25 2 m 86%
+   7:38 92% life 34% to spend, at 2825,1304: amberveldt:hay_thief25 2 m 65%
+   7:40 89% life 12% to spend, at 2825,1304: amberveldt:hay_thief25 2 m 43%
+   7:42 81% life 30% to spend, at 2825,1304: amberveldt:hay_thief25 2 m 19%
+   7:44 77% life 25% to spend, at 2825,1304: amberveldt:hay_thief25 2 m 1%
+   7:46 77% life 56% to spend, at 2829,1307: amberveldt:hay_thief25 2 m 91%
+   7:48 67% life 38% to spend, at 2829,1307: amberveldt:hay_thief25 2 m 69%
+   7:50 63% life 16% to spend, at 2829,1307: amberveldt:hay_thief25 2 m 52%
+   7:52 56% life 57% to spend, at 2829,1307: amberveldt:hay_thief25 2 m 35%
+   7:54 52% life 35% to spend, at 2829,1311: amberveldt:hay_thief25 3 m 11%, amberveldt:saighe_archer25 12 m 100%
+   7:56 48% life 13% to spend, at 2833,1314: amberveldt:saighe_archer25 6 m 100%
+   7:58 40% life 43% to spend, at 2838,1319: amberveldt:saighe_archer25 3 m 85%
+   8:00 63% life 50% to spend, at 2838,1319: amberveldt:saighe_rider25 2 m 95%, amberveldt:saighe_archer25 2 m 67%
+   8:02 51% life 52% to spend, at 2839,1321: amberveldt:saighe_archer25 2 m 45%, amberveldt:saighe_rider25 3 m 80%
+   8:04 39% life 35% to spend, at 2839,1321: amberveldt:saighe_rider25 2 m 68%, amberveldt:saighe_archer25 3 m 28%
+   8:06 29% life 17% to spend, at 2841,1320: amberveldt:saighe_rider25 2 m 67%, amberveldt:saighe_archer25 3 m 11%
+   8:08 16% life 61% to spend, at 2841,1320: amberveldt:saighe_rider25 2 m 67%
+   8:10 12% life 40% to spend, at 2841,1320: amberveldt:saighe_rider25 2 m 53%
+   8:12 7% life 12% to spend, at 2843,1318: amberveldt:saighe_rider25 3 m 40%
+   8:14 3% life 51% to spend, at 2843,1318: amberveldt:saighe_rider25 2 m 19%
+        began at 77%, 30 s, most at once 2, potions 7: Hay Thief 25 after 1 s dead, Night Runner Archer 25 after 7 s dead, Night Runner 25 after 14 s 18%
+8:14  fell at 2843, 1318, beside amberveldt:saighe_rider 25
+8:14  L24  event   died
+8:23  L24          -> Ladders Wanted, Any Length: Hay thieves slain (50 m)
+9:53  L24          -> One Onion: Onion fried (230 m)
+10:03  L24  foe     Laugher
+10:10  L24  place   The Kettles
+10:24  stuck at 2930, 1140
+11:07  L24  foe     Tuesday
+12:52  L24  foe     Gold Runner
+13:01  L24          -> to Lorne Tedder with Torches in the Ricks (379 m)
+15:50  L24  done    Torches in the Ricks
+16:12  L24  quest   Whose Stick Is This
+        offered at level 24, meant for 25
+16:14  L24          -> to Exchange Board with Ladders Wanted, Any Length (8 m)
+16:20  L24          -> to Hettie Coldwell with One Onion (12 m)
+16:40  L24  done    One Onion
+16:43  L24          -> a golden mark: Theodric Swathe (39 m)
+16:58  L24  person  Theodric Swathe
+17:19  L24  quest   By the Ton
+        offered at level 24, meant for 25
+17:21  L24          -> a golden mark: Dorrit Lane (41 m)
+17:26  L24  person  Dorrit Lane
+17:49  L24  quest   Who's Last
+        offered at level 24, meant for 25
+17:51  L24          -> Applause: Sparks smothered (184 m)
+18:43  L24  place   The Lie
+18:48  L24  foe     Stray Spark
+19:05  something in the way at 2372.4, 957.0 towards 2373.7, 957.7
+19:08  something in the way at 2370.7, 960.2 towards 2372.1, 960.9
+19:10  something in the way at 2369.0, 963.3 towards 2370.5, 964.1
+   18:28 100% life 0% to spend, at 2525,976: nobody
+   18:30 100% life 0% to spend, at 2512,975: nobody
+   18:32 100% life 0% to spend, at 2499,973: nobody
+   18:34 100% life 0% to spend, at 2487,967: nobody
+   18:36 100% life 0% to spend, at 2475,963: nobody
+   18:38 100% life 0% to spend, at 2462,960: nobody
+   18:40 100% life 0% to spend, at 2449,957: nobody
+   18:42 100% life 0% to spend, at 2437,952: nobody
+   18:44 100% life 0% to spend, at 2424,948: nobody
+   18:46 100% life 0% to spend, at 2412,943: nobody
+   18:48 100% life 0% to spend, at 2401,937: nobody
+   18:50 100% life 0% to spend, at 2389,930: nobody
+   18:52 100% life 0% to spend, at 2379,934: nobody
+   18:54 100% life 0% to spend, at 2370,943: amberveldt:stray_spark24 7 m 100%, amberveldt:stray_spark24 8 m 100%, amberveldt:stray_spark24 12 m 100%
+   18:56 87% life 44% to spend, at 2367,946: amberveldt:stray_spark24 1 m 100%, amberveldt:stray_spark24 2 m 62%, amberveldt:stray_spark24 2 m 100%
+   18:58 76% life 38% to spend, at 2367,946: amberveldt:stray_spark24 2 m 68%, amberveldt:stray_spark24 2 m 66%, amberveldt:saighe_archer25 14 m 100%
+   19:00 53% life 28% to spend, at 2367,946: amberveldt:stray_spark24 2 m 5%, amberveldt:saighe_archer25 14 m 100%
+   19:02 45% life 52% to spend, at 2372,956: amberveldt:saighe_archer25 3 m 100%
+   19:04 42% life 53% to spend, at 2372,957: amberveldt:saighe_archer25 5 m 87%, amberveldt:stray_spark24 10 m 100%, amberveldt:stray_spark24 11 m 100%, amberveldt:stray_spark24 20 m 100%
+   19:06 34% life 58% to spend, at 2372,957: amberveldt:stray_spark24 1 m 100%, amberveldt:saighe_archer25 5 m 87%, amberveldt:stray_spark24 8 m 100%, amberveldt:stray_spark24 15 m 100%
+   19:08 18% life 67% to spend, at 2371,960: amberveldt:stray_spark24 2 m 100%, amberveldt:stray_spark24 2 m 100%, amberveldt:saighe_archer25 7 m 87%, amberveldt:stray_spark24 11 m 100%
+   19:10 6% life 74% to spend, at 2369,963: amberveldt:stray_spark24 2 m 100%, amberveldt:stray_spark24 2 m 100%, amberveldt:stray_spark24 6 m 100%, amberveldt:saighe_archer25 9 m 87%
+        began at 77%, 13 s, most at once 4, potions 5: Stray Spark 24 after 0 s dead, Stray Spark 24 after 0 s dead, Night Runner Archer 25 after 0 s 87%, Stray Spark 24 after 5 s 100%, Stray Spark 24 after 5 s 100%, Stray Spark 24 after 5 s 100%
+19:10  fell at 2370, 961, beside amberveldt:stray_spark 24, amberveldt:stray_spark 24, amberveldt:stray_spark 24
+19:10  L24  event   died
+19:19  L24          -> Applause: Sparks smothered (159 m)
+21:53  L24          -> Beetle: Per Ton of Hay Saved: Rick beetles slain (0 m)
+22:10  L24  foe     Ash Levy
+22:10  L24  foe     Twice-Fired
+22:11  L24  foe     Ash Hound
+24:22  L24          -> to Petronel Sedge with Applause (190 m)
+25:18  L24  done    Applause
+25:40  L24  quest   Sit Up With It
+        offered at level 24, meant for 25
+25:41  L24          -> to Exchange Board with Beetle: Per Ton of Hay Saved (10 m)
+25:51  L24          -> a golden mark: Exchange Board (2 m)
+26:01  L24  quest   Incidents, Please
+        offered at level 24, meant for 24
+26:02  L24          -> Incidents, Please: Sparks smothered (157 m)
+27:00  something in the way at 2373.1, 955.2 towards 2375.3, 956.1
+27:02  something in the way at 2373.7, 953.8 towards 2375.3, 954.5
+27:49  something in the way at 2351.7, 980.4 towards 2352.9, 981.7
+27:51  something in the way at 2350.0, 981.8 towards 2351.3, 983.3
+27:53  something in the way at 2353.5, 978.9 towards 2354.5, 980.1
+27:55  something in the way at 2358.0, 975.4 towards 2359.3, 976.9
+27:57  something in the way at 2359.7, 973.9 towards 2360.9, 975.3
+27:59  something in the way at 2361.4, 972.5 towards 2362.5, 973.7
+28:01  something in the way at 2362.9, 971.0 towards 2364.1, 972.1
+28:03  something in the way at 2364.5, 969.4 towards 2365.7, 970.5
+28:05  something in the way at 2365.8, 967.9 towards 2367.3, 968.9
+track 2479,967 2479,966 2479,966 2479,966 2479,966 2479,966 2479,966 2509,971 2540,981 2570,993 2577,988 2577,988 2577,988 2577,988 2577,988 2577,988 2577,988 2577,988 2571,984 2571,984 2571,984 2571,984 2571,984 2571,984 2571,984 2569,988 2569,988 2569,988 2569,988 2569,988 2573,991 2574,997 2574,997 2574,997 2575,1002 2574,1028 2574,1028 2574,1028 2574,1028 2574,1028 2574,1028 2597,1028 2620,1051 2622,1054 2622,1054 2622,1054 2622,1054 2623,1055 2647,1079 2670,1102 2669,1131 2650,1139 2649,1139 2647,1136 2647,1139 2647,1139 2647,1137 2647,1137 2647,1137 2668,1143 2668,1143 2672,1151 2676,1159 2677,1162 2677,1159 2677,1155 2677,1155 2677,1155 2678,1183 2679,1186 2679,1186 2712,1188 2720,1194 2722,1205 2722,1205 2724,1206 2720,1219 2718,1218 2721,1205 2716,1213 2716,1213 2745,1223 2745,1223 2745,1223 2745,1223 2745,1223 2752,1223 2785,1225 2810,1245 2831,1268 2827,1285 2824,1301 2825,1304 2826,1305 2829,1307 2829,1311 2838,1319 2841,1320 2841,1320 2843,1318 2843,1318 2678,1100 2699,1125 2722,1149 2745,1172 2768,1196 2792,1219 2815,1242 2839,1261 2866,1243 2869,1239 2869,1239 2869,1239 2869,1239 2862,1216 2862,1214 2862,1214 2862,1214 2862,1214 2868,1209 2893,1186 2917,1164 2934,1151 2943,1146 2936,1143 2925,1140 2913,1135 2913,1135 2913,1135 2913,1135 2926,1135 2929,1126 2945,1115 2978,1115 3011,1115 3020,1121 3020,1121 3020,1121 3020,1121 3020,1121 3020,1121 3020,1121 3020,1121 3021,1119 3022,1114 3022,1114 3022,1114 3022,1114 3022,1114 3022,1114 3022,1114 3055,1116 3056,1117 3056,1115 3056,1115 3068,1113 3068,1113 3046,1113 3013,1113 2980,1113 2947,1113 2914,1113 2903,1117 2892,1129 2873,1127 2857,1125 2824,1126 2812,1123 2812,1123 2812,1123 2812,1123 2811,1123 2778,1121 2762,1128 2763,1130 2763,1130 2763,1131 2755,1139 2755,1139 2752,1137 2743,1137 2710,1133 2685,1113 2662,1089 2639,1066 2615,1043 2592,1020 2579,992 2580,989 2580,989 2580,989 2580,989 2580,989 2580,989 2580,989 2579,992 2577,997 2571,984 2571,984 2571,984 2571,984 2579,984 2577,979 2590,974 2576,947 2576,946 2576,946 2576,946 2576,946 2593,934 2602,918 2602,918 2602,918 2602,918 2602,918 2590,939 2579,967 2553,968 2563,967 2589,975 2573,991 2543,986 2512,975 2481,965 2449,957 2418,945 2389,930 2367,946 2367,946 2372,957 2369,963 2370,961 2573,999 2543,986 2512,975 2480,965 2448,957 2418,945 2389,929 2357,927 2324,928 2322,928 2322,928 2322,928 2322,926 2316,895 2316,895 2316,895 2316,895 2315,895 2298,890 2275,890 2259,887 2259,887 2259,887 2259,887 2258,881 2255,863 2227,858 2219,858 2190,858 2187,840 2185,821 2185,830 2185,863 2198,889 2209,899 2209,899 2211,901 2213,895 2213,895 2213,895 2213,895 2213,895 2218,897 2218,897 2218,897 2218,897 2232,886 2256,863 2284,851 2302,863 2302,863 2303,864 2319,863 2330,865 2330,865 2332,865 2332,865 2332,865 2336,883 2336,883 2337,886 2351,890 2377,909 2402,931 2433,943 2464,954 2495,965 2525,976 2557,986 2569,988 2569,988 2569,988 2569,988 2569,988 2569,988 2569,988 2569,988 2574,997 2574,998 2574,998 2574,998 2561,993 2531,979 2499,971 2468,962 2436,952 2406,939 2377,932 2362,940 2362,940 2362,940 2363,941 2373,955 2372,958 2373,955 2373,955 2373,955 2364,958 2346,963 2346,963 2346,963 2346,964 2350,982 2358,975 2362,971 2366,968 2347,985 2369,1002 2369,1002 2369,1002 2369,1002 2394,995 2406,990 2414,986 2413,985 2413,985 2413,985 2409,985 2404,954 2389,925 2366,902 2346,876 2321,883 2321,883 2321,883 2321,883 2313,884 2293,887
+
+warrior: level 24 after 30 min, 2 deaths, 69 kills, 4 quests, 35526 coins; xp discovery 2285, quest 14720, kill 14885
+levels: 24 at 0:00  24 at 0:00
+more than 3 min without news: 5:05-8:14 after Rick Beetle; 22:11-25:18 after Ash Hound; 26:01-30:00 after Incidents, Please
+time: walk 38%, fight 26%, read 19%, rest 13%, work 2%, idle 3%, dead 1%; words 16% of it all, the rest of the reading is buttons and lessons (offers 12.9%, rewards 3.2%, buttons 2.3%, shops 0.1%); walking with nobody and nothing near 40 s
+min  walk fight read rest work  alone  where | new
+  0    18    0   38    0    0     0  Haysend | level level 24; place Haysend; person Lubin Tenter; quest Turn Out Your Pockets; person Olwen Damp; person Joss Tilt; person Nessa Wisp; person Petronel Sedge; person Hettie Coldwell; person Exchange Board; person Lorne Tedder
+  1     1    0   56    0    0     0  Haysend | done Turn Out Your Pockets; quest Torches in the Ricks; quest One Onion
+  2     9    0   46    0    0     0  Haysend | quest Applause; quest Beetle: Per Ton of Hay Saved; quest Ladders Wanted, Any Length; person Berrin Clout
+  3    15    0   42    0    0     5  Haysend | quest Wood; person Ketta, with Biscuit; quest A Letter for a Horse
+  4    15   31    0   12    2     5  Haysend, The Ricks | place The Ricks; foe Night Runner; foe Night Runner Archer; foe Hay Thief
+  5    15   38    0    5    2     0  The Ricks | foe Rick Beetle
+  6     9   40    0    7    3     0  The Ricks | 
+  7    26   24    0    9    1     0  The Ricks | 
+  8    37   15    0    0    0     0  The Ricks | event died
+  9    15   30    0   12    2     0  The Ricks | 
+ 10    41   17    0    0    1     0  The Ricks, The Kettles | foe Laugher; place The Kettles
+ 11    12   30    0   18    1     0  The Kettles | foe Tuesday
+ 12     7   22    0   24    6     0  The Kettles | foe Gold Runner
+ 13    49    9    0    0    0     0  The Kettles, The Ricks | 
+ 14    14   31    0   12    3     0  The Ricks | 
+ 15    36    0   25    0    0    10  The Ricks, Haysend | done Torches in the Ricks
+ 16    21    0   34    0    0     1  Haysend | quest Whose Stick Is This; done One Onion; person Theodric Swathe
+ 17    15    0   41    0    0     0  Haysend | quest By the Ton; person Dorrit Lane; quest Who's Last
+ 18    54    5    0    0    1     2  Haysend, The Lie | place The Lie; foe Stray Spark
+ 19    48    3    0    0    0     4  The Lie, Haysend | event died
+ 20    13   23    0   22    2     0  The Lie | 
+ 21    25   16    0   12    4     4  The Lie | 
+ 22     6   38    0   14    2     0  The Lie | foe Ash Levy; foe Twice-Fired; foe Ash Hound
+ 23    18   27    0   13    1     4  The Lie | 
+ 24    39   13    0    5    1     2  The Lie, Haysend | 
+ 25     5    0   51    0    0     0  Haysend | done Applause; quest Sit Up With It
+ 26    39    7    1   10    1     2  Haysend, The Lie | quest Incidents, Please
+ 27    24   16    0   19    1     0  The Lie | 
+ 28    21   19    0   18    2     0  The Lie | 
+ 29    33   13    0   14    1     0  The Lie | 
