@@ -1,23 +1,32 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/pieces.test.ts (36 tests) 32176ms
-   ✓ the stampede at Goldmeadow (5)
-     ✓ leaves somebody alone who has done nothing about the boars yet 3509ms
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 391ms
-     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 3688ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 352ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 350ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1111ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 4266ms
-   ✓ over a real connection (14)
-     ✓ stack is seen by whoever is there, and throws nobody out 5305ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 28670ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 608ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 335ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 937ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 882ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2742ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 320ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 875ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 804ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 773ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 496ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 356ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 314ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 314ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 352ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1763ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3333ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2479ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 360ms
+     ✓ leave the road to whoever travels, and him alone: taken_along 310ms
+     ✓ stay away by themselves where nobody has watched them yet 721ms
+     ✓ leave somebody alone who stands about 545ms
 
  Test Files  1 passed (1)
-      Tests  36 passed (36)
-   Start at  03:57:38
-   Duration  35.94s (tests 90%, transform 8%, import 2%)
+      Tests  48 passed (48)
+   Start at  03:57:42
+   Duration  32.98s (tests 87%, transform 10%, import 2%)
 
