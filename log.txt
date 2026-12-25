@@ -1,2 +1,75 @@
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 28:40  19 at 54:43  20 at 73:02  21 at 111:04  22 at 137:35
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 25:14  19 at 52:56  20 at 71:54  21 at 103:29  22 at 131:29
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/vale.test.ts (28 tests) 7905ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 7339ms
+ ✓ packages/shared/test/items.test.ts (36 tests) 1660ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 514ms
+ ✓ packages/server/test/server.test.ts (15 tests) 45514ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 4120ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4292ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3328ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20302ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4677ms
+     ✓ shows other players running, jumping and stopping 1240ms
+     ✓ bounds a client that sends commands 10x too fast 4322ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 483ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 540ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 373ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 430ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 379ms
+ ✓ packages/client/test/quick-batch.test.ts (8 tests) 152ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 228ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 8ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3471ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 68ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 21793ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 6735ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 5619ms
+     ✓ a rush at the target lands where the server says (0 ms) 3692ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3266ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4217ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5001ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 6917ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 5911ms
+     ✓ a rush at the target lands where the server says (140 ms) 3559ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3030ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3987ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5641ms
+ ✓ packages/client/test/account.test.ts (15 tests) 24ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 11380ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 6670ms
+     ✓ whoever has to appear where a house stands appears in the street before it 3761ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 41559ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 4797ms
+     ✓ see garrisons only where a hold stands on them 695ms
+     ✓ are crossed by the Host, and not used by it 380ms
+     ✓ are walked from end to end, and nobody goes for the traveller 20442ms
+     ✓ are ridden as well, and nobody goes for the rider 14638ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 54ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2129ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2063ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 8ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 4112ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 3515ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 5ms
+
+ Test Files  17 passed (17)
+      Tests  320 passed (320)
+   Start at  18:58:03
+   Duration  152.93s (tests 92%, import 4%, transform 3%)
+
