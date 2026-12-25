@@ -1,0 +1,240 @@
+0:00  L26  level   level 26
+0:00  L26  place   Verdance
+0:00  L26  place   Low Palms
+0:00  L26  person  Marjory off the Lark
+0:00  L26  person  The Keel
+0:00  L26  person  Zilla off the Goodwife
+0:01  L26          -> a golden mark: Marjory off the Lark (3 m)
+0:20  L26  quest   Off What?
+        offered at level 26, meant for 26
+0:22  L26          -> Off What?: Have your notch cut (77 m)
+0:32  L26  person  Benno off the Patience
+0:45  L26          -> a golden mark: Ignace Poll (191 m)
+0:53  L26  foe     Barking Frog
+0:54  L26  place   The Knuckles
+1:03  L26  person  Ignace Poll
+1:28  L26  quest   Only Tidying Up
+        offered at level 26, meant for 28
+1:30  L26          -> Off What?: Crab claws (437 m)
+2:31  stuck at -656, 4079
+2:51  stuck at -639, 4067
+3:04  L26  foe     Blood Midges
+3:07  L26  place   The Drowned Gardens
+3:09  L26  foe     Stilt Crab
+3:10  L26  foe     Mirejaw
+3:12  L26  place   The Stilt Roots
+3:27  L26  foe     Root Leech
+5:25  L26          -> to Marjory off the Lark with Off What? (189 m)
+5:57  L26  person  Mr. Averill
+6:04  L26  person  Kesh Eight-Fathom
+6:23  L26  done    Off What?
+6:46  L26  quest   Imported Goods
+        offered at level 26, meant for 27
+6:47  L26          -> a golden mark: The Keel (5 m)
+6:56  L26  quest   Next One's Supper
+        offered at level 26, meant for 27
+6:57  L26          -> a golden mark: Kesh Eight-Fathom (14 m)
+7:25  L26  quest   A Fair Price for Rain
+        offered at level 26, meant for 27
+7:28  L26          -> a golden mark: Zilla off the Goodwife (25 m)
+7:57  L26  quest   Fish on the Step
+        offered at level 26, meant for 28
+8:00  L26          -> a golden mark: Benno off the Patience (130 m)
+8:35  L26  quest   That's How You Know It's Working
+        offered at level 26, meant for 27
+9:00  L26  quest   What's Behind You, Benno?
+        offered at level 26, meant for 28
+9:02  L26          -> That's How You Know It's Working: The beacon kept burning (180 m)
+9:37  L26  foe     Plank Spider
+9:42  L26  event   That's How You Know It's Working: They are coming
+9:44  L26  event   That's How You Know It's Working: Wave 1 of 3
+9:44  L26  foe     Tide Salvor
+10:06  L26  event   That's How You Know It's Working: It has gone quiet. Sit down for a moment
+10:20  L26  event   That's How You Know It's Working: Wave 2 of 3
+10:20  L26  foe     Tide Gunner
+10:53  L26  event   That's How You Know It's Working: Wave 3 of 3
+   10:38 46% life 37% to spend, at -803,3842: jadewater:salvor_gun27 17 m 57%
+   10:40 36% life 21% to spend, at -803,3842: jadewater:salvor_gun27 17 m 40%
+   10:42 72% life 12% to spend, at -803,3842: jadewater:salvor_gun27 17 m 27%
+   10:44 61% life 11% to spend, at -800,3840: nobody
+   10:46 61% life 19% to spend, at -802,3839: nobody
+   10:48 61% life 26% to spend, at -815,3839: nobody
+   10:50 72% life 47% to spend, at -818,3839: nobody
+   10:52 84% life 70% to spend, at -818,3839: nobody
+   10:54 90% life 87% to spend, at -812,3840: jadewater:salvor27 25 m 100% hidden at -791.1,3853.8, jadewater:salvor27 29 m 100% hidden at -785.6,3850.8, jadewater:salvor_gun27 29 m 100% hidden at -783.5,3845.9
+   10:56 90% life 79% to spend, at -807,3841: jadewater:salvor27 8 m 82%, jadewater:salvor27 23 m 100%, jadewater:salvor_gun27 24 m 100% hidden at -783.5,3845.9
+   10:58 73% life 52% to spend, at -809,3839: jadewater:salvor27 5 m 77%, jadewater:salvor27 27 m 100%, jadewater:salvor_gun27 27 m 100% hidden at -783.5,3845.9
+   11:00 73% life 61% to spend, at -814,3837: jadewater:salvor27 9 m 58%, jadewater:salvor27 32 m 100%, jadewater:salvor_gun27 32 m 100% hidden at -783.5,3845.9
+   11:02 73% life 52% to spend, at -814,3837: jadewater:salvor27 5 m 29%, jadewater:salvor27 32 m 100%, jadewater:salvor_gun27 32 m 100% hidden at -783.5,3845.9
+   11:04 65% life 51% to spend, at -814,3837: jadewater:salvor27 2 m 8%, jadewater:salvor27 32 m 100%, jadewater:salvor_gun27 32 m 100% hidden at -783.5,3845.9
+   11:06 65% life 33% to spend, at -802,3841: jadewater:salvor27 17 m 100%, jadewater:salvor_gun27 20 m 100% hidden at -783.5,3845.9
+   11:08 47% life 34% to spend, at -802,3841: jadewater:salvor27 2 m 88%, jadewater:salvor_gun27 19 m 100% hidden at -783.5,3845.9
+   11:10 39% life 25% to spend, at -802,3841: jadewater:salvor27 2 m 69%, jadewater:salvor_gun27 19 m 100% hidden at -783.5,3845.9
+   11:12 32% life 33% to spend, at -802,3844: jadewater:salvor27 2 m 69%, jadewater:salvor_gun27 19 m 100% hidden at -783.5,3845.9
+   11:14 32% life 5% to spend, at -808,3850: jadewater:salvor27 9 m 37%, jadewater:salvor_gun27 25 m 100%
+   11:16 32% life 13% to spend, at -809,3852: jadewater:salvor27 6 m 37%, jadewater:salvor_gun27 27 m 100%
+   11:18 15% life 5% to spend, at -810,3853: jadewater:salvor27 2 m 23%, jadewater:salvor_gun27 25 m 100%
+   11:20 8% life 13% to spend, at -810,3853: jadewater:salvor27 2 m 6%, jadewater:salvor_gun27 21 m 100%
+        began at 90%, 27 s, most at once 3, potions 9: Tide Salvor 27 after 0 s dead, Tide Salvor 27 after 0 s dead, Tide Gunner 27 after 0 s 100%
+11:20  fell at -808, 3853, beside jadewater:plank_spider 27
+11:20  L26  event   died
+11:26  L26  place   The Punctual Shore
+11:34  L26          -> Imported Goods: Bales above the tide (83 m)
+11:35  L26  foe     Peg Second-Hand
+12:42  L26  gear    Silver Lodestone of the West Wind (uncommon trinket 28)
+14:56  L26          -> That's How You Know It's Working: The beacon kept burning (211 m)
+   14:50 78% life 100% to spend, at -990,3765: nobody
+   14:52 90% life 100% to spend, at -986,3765: nobody
+   14:54 100% life 100% to spend, at -986,3765: nobody
+   14:56 100% life 100% to spend, at -986,3765: nobody
+   14:58 100% life 100% to spend, at -977,3771: nobody
+   15:00 100% life 100% to spend, at -968,3780: nobody
+   15:02 100% life 100% to spend, at -965,3778: nobody
+   15:04 100% life 100% to spend, at -961,3777: nobody
+   15:06 100% life 100% to spend, at -958,3776: nobody
+   15:08 100% life 100% to spend, at -946,3776: nobody
+   15:10 100% life 100% to spend, at -942,3776: nobody
+   15:12 100% life 100% to spend, at -941,3780: nobody
+   15:14 100% life 91% to spend, at -939,3782: jadewater:salvor27 7 m 100%, jadewater:salvor_gun27 13 m 81%
+   15:16 90% life 89% to spend, at -944,3784: jadewater:salvor27 4 m 92%, jadewater:salvor_gun27 17 m 81%
+   15:18 43% life 88% to spend, at -944,3784: jadewater:salvor27 3 m 82%, jadewater:salvor_gun27 17 m 81%
+   15:20 59% life 87% to spend, at -944,3784: jadewater:salvor27 2 m 72%, jadewater:salvor_gun27 17 m 81%
+   15:22 51% life 63% to spend, at -944,3784: jadewater:salvor27 2 m 33%, jadewater:salvor_gun27 17 m 81%
+   15:24 55% life 62% to spend, at -944,3784: jadewater:salvor27 2 m 24%, jadewater:salvor_gun27 17 m 81%
+   15:26 36% life 53% to spend, at -944,3785: jadewater:salvor27 3 m 4%, jadewater:salvor_gun27 18 m 81%
+   15:28 28% life 52% to spend, at -944,3788: jadewater:salvor_gun27 18 m 81%
+   15:30 16% life 36% to spend, at -944,3788: jadewater:salvor_gun27 18 m 81%
+   15:32 5% life 21% to spend, at -944,3788: jadewater:salvor_gun27 18 m 29%
+        began at 100%, 21 s, most at once 2, potions 5: Tide Gunner 27 after 0 s 28%, Tide Salvor 27 after 0 s dead
+15:33  fell at -944, 3788, beside 
+15:33  L26  event   died
+15:43  L26          -> to Marjory off the Lark with Imported Goods (238 m)
+17:38  L26  done    Imported Goods
+17:58  L26  quest   Twice Sold
+        offered at level 26, meant for 28
+18:00  L26          -> a golden mark: The Keel (9 m)
+18:11  L26  quest   Finest Overseas
+        offered at level 26, meant for 27
+18:13  L26          -> Next One's Supper: Crab claws (259 m)
+18:41  L26  person  Wim off the Second Lark
+21:19  L26          -> A Fair Price for Rain: Jars stopped with wax (79 m)
+24:05  L26          -> to Kesh Eight-Fathom with A Fair Price for Rain (324 m)
+   24:46 100% life 86% to spend, at -617,4188: jadewater:plank_spider27 14 m 69%, jadewater:plank_spider27 18 m 100%
+   24:48 74% life 94% to spend, at -617,4188: jadewater:plank_spider27 2 m 67%, jadewater:plank_spider27 2 m 100%
+   24:50 67% life 66% to spend, at -614,4193: jadewater:plank_spider27 3 m 77%, jadewater:plank_spider27 4 m 43%
+   24:52 65% life 59% to spend, at -614,4193: jadewater:plank_spider27 2 m 72%
+   24:54 53% life 58% to spend, at -614,4193: jadewater:plank_spider27 2 m 58%
+   24:56 41% life 32% to spend, at -614,4193: jadewater:plank_spider27 2 m 5%
+   24:58 45% life 31% to spend, at -614,4193: nobody
+   25:00 39% life 39% to spend, at -614,4193: nobody
+   25:02 39% life 46% to spend, at -614,4193: nobody
+   25:04 42% life 58% to spend, at -614,4193: nobody
+   25:06 54% life 81% to spend, at -614,4193: nobody
+   25:08 66% life 100% to spend, at -614,4193: nobody
+   25:10 78% life 100% to spend, at -614,4193: nobody
+   25:12 90% life 100% to spend, at -614,4187: nobody
+   25:14 100% life 100% to spend, at -615,4179: nobody
+   25:16 100% life 100% to spend, at -614,4170: nobody
+   25:18 100% life 100% to spend, at -613,4157: nobody
+   25:20 100% life 86% to spend, at -616,4146: jadewater:plank_spider26 13 m 79%, jadewater:plank_spider26 15 m 100%
+   25:22 69% life 94% to spend, at -616,4146: jadewater:plank_spider26 2 m 100%, jadewater:plank_spider26 2 m 77%
+   25:24 62% life 68% to spend, at -611,4149: jadewater:plank_spider26 4 m 74%, jadewater:plank_spider26 5 m 46%
+   25:26 34% life 59% to spend, at -611,4149: jadewater:plank_spider26 2 m 5%, jadewater:plank_spider26 2 m 71%
+   25:28 8% life 58% to spend, at -611,4149: jadewater:plank_spider26 2 m 70%
+        began at 100%, 9 s, most at once 2, potions 2: Plank Spider 26 after 0 s dead, Plank Spider 26 after 0 s 55%
+25:29  fell at -611, 4149, beside jadewater:plank_spider 26, jadewater:barker 26
+25:29  L26  event   died
+25:58  L26  done    A Fair Price for Rain
+25:58  L26  gear    Silver Amulet of the West Wind (uncommon neck 27)
+26:00  L26  gear    Silver Amulet of the West Wind (uncommon neck 27)
+26:04  L26          -> to The Keel with Next One's Supper (9 m)
+26:14  L26          -> That's How You Know It's Working: The beacon kept burning (192 m)
+28:02  L26  gear    Silver Band of the Kiln (uncommon finger 27)
+   27:42 65% life 76% to spend, at -802,3833: jadewater:salvor27 3 m 38%, jadewater:salvor_gun27 16 m 100%
+   27:44 48% life 67% to spend, at -802,3833: jadewater:salvor27 2 m 18%, jadewater:salvor_gun27 16 m 100%
+   27:46 48% life 49% to spend, at -802,3833: jadewater:salvor_gun27 16 m 100%
+   27:48 48% life 33% to spend, at -802,3833: jadewater:salvor_gun27 16 m 83%
+   27:50 48% life 33% to spend, at -802,3835: jadewater:salvor_gun27 16 m 70%
+   27:52 48% life 23% to spend, at -802,3835: jadewater:salvor_gun27 16 m 56%
+   27:54 72% life 23% to spend, at -802,3835: jadewater:salvor_gun27 16 m 30%
+   27:56 60% life 13% to spend, at -802,3835: jadewater:salvor_gun27 16 m 7%
+   27:58 48% life 13% to spend, at -803,3834: nobody
+   28:00 48% life 20% to spend, at -816,3831: nobody
+   28:02 48% life 28% to spend, at -816,3831: nobody
+   28:04 59% life 50% to spend, at -816,3831: nobody
+   28:06 71% life 73% to spend, at -816,3831: nobody
+   28:08 83% life 96% to spend, at -816,3831: nobody
+   28:10 90% life 85% to spend, at -812,3829: jadewater:salvor_gun27 14 m 100%, jadewater:salvor27 18 m 100%, jadewater:salvor27 19 m 100%
+   28:12 90% life 93% to spend, at -812,3829: jadewater:salvor27 4 m 100%, jadewater:salvor_gun27 14 m 66%, jadewater:salvor27 18 m 100%
+   28:14 72% life 69% to spend, at -812,3829: jadewater:salvor27 2 m 100%, jadewater:salvor_gun27 14 m 49%, jadewater:salvor27 18 m 100%
+   28:16 55% life 68% to spend, at -810,3831: jadewater:salvor27 2 m 100%, jadewater:salvor_gun27 14 m 23%, jadewater:salvor27 17 m 100%
+   28:18 47% life 59% to spend, at -810,3831: jadewater:salvor27 2 m 100%, jadewater:salvor_gun27 14 m 8%, jadewater:salvor27 17 m 100%
+   28:20 47% life 38% to spend, at -807,3839: jadewater:salvor27 8 m 76%, jadewater:salvor27 20 m 100%
+   28:22 28% life 39% to spend, at -807,3840: jadewater:salvor27 2 m 55%, jadewater:salvor27 18 m 100%
+   28:24 2% life 30% to spend, at -807,3840: jadewater:salvor27 2 m 33%, jadewater:salvor27 2 m 100%
+        began at 90%, 15 s, most at once 3, potions 4: Tide Gunner 27 after 0 s dead, Tide Salvor 27 after 0 s 100%, Tide Salvor 27 after 0 s 33%
+28:24  fell at -807, 3840, beside jadewater:salvor 27!, jadewater:salvor 27
+28:24  L26  event   died
+28:37  L26          -> Finest Overseas: Bales above the tide (83 m)
+   29:08 31% life 19% to spend, at -878,3664: nobody
+   29:10 31% life 26% to spend, at -882,3652: nobody
+   29:12 31% life 34% to spend, at -882,3656: nobody
+   29:14 41% life 54% to spend, at -879,3667: nobody
+   29:16 66% life 78% to spend, at -879,3667: nobody
+   29:18 94% life 100% to spend, at -880,3663: nobody
+   29:20 100% life 100% to spend, at -882,3658: nobody
+   29:22 100% life 100% to spend, at -885,3658: nobody
+   29:24 100% life 100% to spend, at -898,3658: nobody
+   29:26 100% life 100% to spend, at -910,3662: nobody
+   29:28 100% life 100% to spend, at -921,3669: nobody
+   29:30 100% life 100% to spend, at -932,3676: nobody
+   29:32 100% life 100% to spend, at -944,3679: nobody
+   29:34 100% life 86% to spend, at -957,3679: jadewater:salvor28 16 m 100%, jadewater:salvor_gun28 17 m 100%
+   29:36 100% life 93% to spend, at -957,3681: jadewater:salvor28 7 m 100%, jadewater:salvor_gun28 19 m 68%
+   29:38 81% life 66% to spend, at -957,3684: jadewater:salvor28 4 m 81%, jadewater:salvor_gun28 22 m 68%
+   29:40 57% life 75% to spend, at -956,3689: jadewater:salvor28 9 m 78%, jadewater:salvor_gun28 24 m 68%
+   29:42 44% life 74% to spend, at -956,3689: jadewater:salvor28 4 m 67%, jadewater:salvor_gun28 19 m 68%
+   29:44 23% life 48% to spend, at -956,3689: jadewater:salvor28 2 m 32%, jadewater:salvor_gun28 19 m 68%
+   29:46 29% life 47% to spend, at -956,3689: jadewater:salvor28 2 m 22%, jadewater:salvor_gun28 19 m 68%
+   29:48 19% life 48% to spend, at -957,3690: jadewater:salvor28 3 m 5%, jadewater:salvor_gun28 19 m 68%
+   29:50 11% life 56% to spend, at -954,3689: jadewater:salvor28 2 m 5%, jadewater:salvor_gun28 20 m 68%
+        began at 100%, 17 s, most at once 2, potions 3: Tide Salvor 28 after 0 s dead, Tide Gunner 28 after 0 s 68%
+29:50  fell at -955, 3687, beside 
+29:50  L26  event   died
+track -686,3973 -686,3972 -686,3972 -686,3972 -686,3972 -674,3962 -660,3932 -647,3903 -647,3903 -647,3903 -638,3876 -623,3846 -606,3818 -600,3786 -599,3783 -599,3783 -599,3783 -599,3783 -599,3783 -600,3810 -614,3840 -630,3869 -642,3899 -658,3928 -669,3959 -661,3987 -648,4017 -645,4037 -644,4060 -646,4074 -654,4077 -676,4079 -669,4082 -659,4081 -640,4070 -655,4077 -680,4077 -684,4103 -688,4135 -689,4150 -687,4148 -703,4158 -719,4169 -717,4161 -717,4161 -717,4161 -717,4161 -726,4160 -721,4163 -729,4144 -736,4135 -733,4141 -733,4141 -733,4141 -735,4138 -735,4142 -735,4141 -735,4141 -728,4154 -722,4186 -710,4190 -711,4189 -703,4205 -686,4226 -686,4226 -686,4223 -686,4197 -690,4173 -697,4141 -697,4108 -697,4075 -697,4057 -697,4026 -692,3993 -687,3973 -687,3973 -687,3973 -687,3973 -687,3973 -687,3973 -687,3973 -687,3973 -686,3976 -686,3976 -697,3982 -697,3982 -697,3982 -697,3982 -697,3982 -697,3982 -689,3978 -682,3962 -682,3962 -682,3962 -682,3962 -682,3962 -682,3962 -664,3940 -650,3910 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -647,3903 -660,3892 -688,3874 -693,3881 -697,3888 -712,3889 -738,3869 -768,3857 -797,3845 -804,3842 -804,3839 -801,3838 -786,3834 -786,3834 -807,3836 -805,3837 -790,3836 -800,3836 -793,3838 -803,3842 -803,3842 -796,3839 -818,3839 -807,3841 -814,3837 -809,3839 -802,3841 -809,3852 -810,3853 -808,3853 -890,3726 -891,3720 -897,3689 -887,3662 -886,3660 -886,3658 -883,3652 -883,3652 -883,3652 -883,3652 -894,3656 -923,3670 -953,3680 -956,3687 -956,3687 -974,3688 -1000,3690 -993,3698 -993,3698 -995,3696 -995,3696 -995,3696 -995,3696 -1008,3689 -1014,3697 -1013,3717 -1015,3724 -1022,3728 -1022,3728 -1019,3728 -1019,3728 -1019,3728 -1019,3739 -1015,3743 -999,3759 -1003,3752 -1002,3754 -1003,3756 -995,3762 -990,3765 -990,3765 -986,3765 -968,3780 -958,3776 -942,3776 -944,3784 -944,3784 -944,3784 -944,3788 -944,3788 -890,3726 -881,3735 -875,3738 -881,3734 -878,3735 -878,3737 -865,3740 -865,3740 -865,3740 -854,3759 -831,3783 -808,3806 -783,3828 -762,3850 -739,3873 -716,3897 -721,3900 -728,3903 -728,3907 -702,3924 -700,3954 -688,3969 -688,3969 -688,3969 -688,3969 -688,3969 -688,3969 -688,3969 -688,3969 -686,3976 -686,3976 -686,3987 -692,4018 -697,4049 -688,4074 -691,4073 -702,4068 -711,4072 -711,4103 -711,4104 -711,4112 -722,4120 -720,4121 -720,4121 -720,4121 -720,4121 -719,4122 -726,4131 -731,4142 -728,4141 -728,4141 -728,4141 -728,4141 -722,4167 -718,4165 -718,4165 -718,4165 -717,4166 -710,4166 -712,4167 -700,4184 -698,4181 -697,4179 -697,4179 -697,4179 -675,4196 -665,4194 -670,4193 -670,4199 -685,4227 -693,4236 -693,4236 -693,4236 -693,4236 -701,4247 -691,4259 -680,4278 -679,4285 -679,4285 -661,4313 -653,4318 -651,4326 -653,4344 -660,4370 -664,4370 -664,4370 -664,4370 -664,4370 -663,4371 -659,4347 -649,4334 -619,4347 -604,4356 -603,4357 -603,4357 -603,4357 -603,4357 -590,4365 -567,4386 -565,4392 -565,4392 -561,4393 -562,4362 -569,4330 -572,4297 -574,4274 -574,4277 -596,4253 -613,4225 -617,4193 -614,4193 -614,4193 -614,4193 -614,4193 -614,4193 -614,4177 -616,4146 -611,4149 -611,4149 -611,4149 -694,3982 -696,3983 -696,3983 -696,3983 -696,3983 -693,3981 -687,3978 -690,3978 -719,3966 -741,3945 -742,3940 -745,3953 -764,3940 -777,3912 -793,3884 -797,3852 -801,3842 -807,3851 -807,3853 -796,3829 -809,3827 -809,3833 -808,3837 -809,3829 -802,3833 -802,3833 -802,3835 -802,3835 -816,3831 -816,3831 -812,3829 -810,3830 -807,3839 -807,3840 -807,3840 -890,3726 -892,3713 -897,3681 -888,3660 -885,3661 -878,3670 -876,3667 -882,3652 -879,3667 -882,3658 -904,3658 -932,3676 -957,3679 -956,3689 -956,3689 -954,3689 -955,3687
+
+mage: level 26 after 30 min, 5 deaths, 61 kills, 3 quests, 35995 coins; xp discovery 3630, kill 17309, quest 12405
+levels: 26 at 0:00  26 at 0:00
+more than 3 min without news: 18:41-25:29 after Wim off the Second Lark
+time: walk 37%, fight 28%, read 15%, rest 11%, work 3%, idle 4%, dead 2%; words 13% of it all, the rest of the reading is buttons and lessons (offers 10.1%, rewards 2.6%, buttons 1.7%, scenes 0.4%, shops 0.3%, clothes 0.3%); walking with nobody and nothing near 190 s
+min  walk fight read rest work  alone  where | new
+  0    27    0   28    0    0     9  Low Palms, The Knuckles | level level 26; place Verdance; place Low Palms; person Marjory off the Lark; person The Keel; person Zilla off the Goodwife; quest Off What?; person Benno off the Patience; foe Barking Frog; place The Knuckles
+  1    35    0   24    0    0     8  The Knuckles, Low Palms | person Ignace Poll; quest Only Tidying Up
+  2    60    0    0    0    0    56  Low Palms | 
+  3    20   28    0   11    1     3  Low Palms, The Drowned Gardens, The Stilt Roots | foe Blood Midges; place The Drowned Gardens; foe Stilt Crab; foe Mirejaw; place The Stilt Roots; foe Root Leech
+  4    15   23    0   22    1     2  The Stilt Roots | 
+  5    41   16    0    0    1     3  The Stilt Roots, Low Palms | person Mr. Averill
+  6    11    0   46    0    0     0  Low Palms | person Kesh Eight-Fathom; done Off What?; quest Imported Goods; quest Next One's Supper
+  7     5    0   52    0    0     0  Low Palms | quest A Fair Price for Rain; quest Fish on the Step
+  8    11    0   49    0    0     4  Low Palms | quest That's How You Know It's Working
+  9    39   15    0    0    2    26  Low Palms | quest What's Behind You, Benno?; foe Plank Spider; event That's How You Know It's Working: They are coming; event That's How You Know It's Working: Wave 1 of 3; foe Tide Salvor
+ 10    18   33    0    0    2     0   | event That's How You Know It's Working: It has gone quiet. Sit down for a moment; event That's How You Know It's Working: Wave 2 of 3; foe Tide Gunner; event That's How You Know It's Working: Wave 3 of 3
+ 11    13   34    0    0    0     0  The Punctual Shore | event died; place The Punctual Shore; foe Peg Second-Hand
+ 12    20   25    2    9    4     0  The Punctual Shore | gear Silver Lodestone of the West Wind (uncommon trinket 28)
+ 13     8   26    0   18    7     0  The Punctual Shore | 
+ 14    13   19    0   17    9     0  The Punctual Shore | 
+ 15    17   34    0    0    0     0  The Punctual Shore | event died
+ 16    40    7    0   12    1    12  The Punctual Shore, Low Palms | 
+ 17    23    0   36    0    0    19  Low Palms | done Imported Goods; quest Twice Sold
+ 18    39    9   10    0    0    11  Low Palms | quest Finest Overseas; person Wim off the Second Lark
+ 19     6   29    0   25    0     1  The Stilt Roots | 
+ 20    10   28    0   22    1     0  The Stilt Roots | 
+ 21    21   20    0   14    3     1  The Stilt Roots | 
+ 22    16   28    0   12    4     0  The Stilt Roots | 
+ 23    24   17    0   13    5     0  The Stilt Roots | 
+ 24    35   19    0    1    3     4  The Stilt Roots | 
+ 25    13    9   20   11    0     0  The Stilt Roots, The Drowned Gardens, Low Palms | event died; done A Fair Price for Rain; gear Silver Amulet of the West Wind (uncommon neck 27)
+ 26    44    0    9    0    2    31  Low Palms | gear Silver Amulet of the West Wind (uncommon neck 27)
+ 27    14   42    0    0    2     0   | 
+ 28    11   26    2    6    1     0  The Punctual Shore | gear Silver Band of the Kiln (uncommon finger 27); event died
+ 29    20   24    0    3    4     0  The Punctual Shore | event died
