@@ -23,6 +23,8 @@ const FOE_M = 42;
 /** The land follows my feet on every fourth frame or so; what moves on it, less often still. */
 const LAND_MS = 60, DOTS_MS = 200;
 const DOTS = 40, PINS = 24;
+/** Metres of the way there that are dotted on it, from my feet on. */
+const TRAIL_M = 130;
 
 /** `k`: px of the round map per unit of the sheet. A unit is a metre, except indoors, where one looks closer. */
 interface Sheet { paper(): string; w: number; h: number; k?: number; /** Units per metre. */ per?: number; to(x: number, z: number): { x: number; y: number }; /** A land too large for one picture: this one follows the player. */ live?: LiveSheet }
@@ -30,6 +32,9 @@ const SHEETS: Readonly<Record<string, Sheet>> = {
   briarvale: { paper: () => valePaper(true), w: VALE_W, h: VALE_H, to: toVale },
   frontier: { paper: () => mapPaper(true), w: MAP_W, h: MAP_H, to: toMap },
 };
+const SVG = 'http://www.w3.org/2000/svg';
+/** One line twice: ink below, and lighter dots on it. */
+function drawnOn(layer: HTMLElement): SVGPathElement[] { const at = document.createElementNS(SVG, 'svg'); at.setAttribute('class', 'mini__way'); layer.append(at); return ['is-ink', 'is-dots'].map((c) => { const e = document.createElementNS(SVG, 'path'); e.setAttribute('class', c); at.append(e); return e; }); }
 const sheetOf = (zone: string): Sheet | null => { if (!isDungeon(zone)) return SHEETS[zone] ?? null; const s = hallSheet(zone); return { paper: () => s.image, w: s.w, h: s.h, k: 0.62, per: HALL_K, to: s.to }; };
 
 /**
@@ -45,7 +50,7 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
   const shown = shownOf(el), out = flagOf(el, 'is-out');
   shown(false);
   const hole = div('mini__hole', el), land = div('mini__land', hole), slide = placeOf(land);
-  const goalRings = div('mini__layer', land), dotsAt = div('mini__layer', land), pinsAt = div('mini__layer', land);
+  const goalRings = div('mini__layer', land), trail = drawnOn(div('mini__layer', land)), dotsAt = div('mini__layer', land), pinsAt = div('mini__layer', land);
   const arrow = div(`mini__me ${iconClass('mk', 'arrow')}`, hole);
   div('mini__rim', el);
   div('mini__n', el, 'N');
@@ -130,10 +135,22 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
     for (; r < rings.length; r++) rings[r]!.shown(false);
   };
 
+  /** The next stretch of the way to it, as somebody would dot it on his map: round the corners, not from square to square. */
+  let trailOf: unknown = null, trailAt = -1, cornerX = NaN, cornerY = NaN;
+  const dotTheWay = (s: Sheet) => {
+    const task = tracking.followed, me = state.me!, g = task && tracking.aim(task), w = task && g && Math.hypot(g.x - me.x, g.z - me.z) > Math.min(g.r, 28) ? tracking.way(task) : null, o = s.to(0, 0);
+    if ((w?.line ?? null) === trailOf && (w?.at ?? -1) === trailAt && o.x === cornerX && o.y === cornerY) return; trailOf = w?.line ?? null; trailAt = w?.at ?? -1; cornerX = o.x; cornerY = o.y;
+    let d = '', gone = 0; const at = (i: number): string => { const p = s.to(w!.line[i]!.x, w!.line[i]!.z); return `${(p.x * K).toFixed(1)} ${(p.y * K).toFixed(1)}`; }, mid = (i: number): string => { const a = w!.line[i]!, b = w!.line[i + 1]!, p = s.to((a.x + b.x) / 2, (a.z + b.z) / 2); return `${(p.x * K).toFixed(1)} ${(p.y * K).toFixed(1)}`; };
+    if (w) for (let i = w.at; i < w.line.length - 1 && gone < TRAIL_M; i++) { gone += Math.hypot(w.line[i + 1]!.x - w.line[i]!.x, w.line[i + 1]!.z - w.line[i]!.z); d += d ? `Q${at(i)} ${mid(i)}` : `M${mid(i)}`; }
+    for (const e of trail) e.setAttribute('d', d);
+  };
+
   const pointAtGoal = () => {
     const task = tracking.followed, me = state.me!;
     if (!task) { rimShown(false); out(false); return; }
-    const g = tracking.aim(task), dx = (g.x - me.x) * K, dy = (g.z - me.z) * K, d = Math.hypot(dx, dy), far = d > RIM;
+    const g = tracking.aim(task), known = Number.isFinite(g.r) && Number.isFinite(g.x); let dx = (g.x - me.x) * K, dy = (g.z - me.z) * K, d = Math.hypot(dx, dy); const far = d > RIM;
+    // At the rim it shows the way there; on the map itself, the place.
+    if (far && known) { const l = tracking.lead(task); dx = (l.x - me.x) * K; dy = (l.z - me.z) * K; d = Math.hypot(dx, dy) || 1; }
     rimShown(Number.isFinite(d) && g.r !== Infinity);
     out(far);
     const k = far ? RIM / d : 1;
@@ -158,7 +175,7 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
         if (deg !== turn) { turn = deg; arrow.style.rotate = `${deg}deg`; }
         pointAtGoal();
       }
-      if (now >= nextDots) { nextDots = now + DOTS_MS; populate(sheet); }
+      if (now >= nextDots) { nextDots = now + DOTS_MS; populate(sheet); dotTheWay(sheet); }
     },
   };
 }
