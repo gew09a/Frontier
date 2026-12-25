@@ -1,19 +1,14 @@
-[21s] ready
+[18s] ready
 (4096, 512, 4)
-[35s] baked
-T_game {"calls":79,"triangles":1736451,"programs":38,"geometries":63,"createMs":6467,"updateMs":0.278}
-D_game {"calls":64,"triangles":1301424,"createMs":6467,"updateMs":0.287}
-T_warrior {"calls":51,"triangles":5282,"programs":10,"geometries":3}
-D_warrior {"calls":51,"triangles":5282,"programs":10,"geometries":3}
-Dshape_warrior {"calls":51,"triangles":5282,"programs":10,"geometries":3}
-Dshade_warrior {"calls":51,"triangles":5282,"programs":10,"geometries":3}
-[106s] pictures
-total 648
+B_warrior triangles 56281 corners 40730 pieces 45 9.3s
+[71s] baked
+B_game {"calls":78,"triangles":1833167,"programs":37,"geometries":63,"createMs":4632,"updateMs":0.258}
+B_poses {"calls":48,"triangles":56281,"programs":9,"geometries":3}
+B_warrior {"calls":48,"triangles":56281,"programs":9,"geometries":3}
+[109s] pictures
+total 284
 drwxr-xr-x 2 runner runner   4096 Dec 25 22:48 .
-drwxr-xr-x 4 runner runner   4096 Dec 25 22:46 ..
--rw-r--r-- 1 runner runner 157242 Dec 25 22:48 D_game.jpg
--rw-r--r-- 1 runner runner  72132 Dec 25 22:48 D_warrior.jpg
--rw-r--r-- 1 runner runner  73137 Dec 25 22:48 Dshade_warrior.jpg
--rw-r--r-- 1 runner runner  91403 Dec 25 22:48 Dshape_warrior.jpg
--rw-r--r-- 1 runner runner 157315 Dec 25 22:48 T_game.jpg
--rw-r--r-- 1 runner runner  92689 Dec 25 22:48 T_warrior.jpg
+drwxr-xr-x 4 runner runner   4096 Dec 25 22:47 ..
+-rw-r--r-- 1 runner runner 156468 Dec 25 22:48 B_game.jpg
+-rw-r--r-- 1 runner runner  44922 Dec 25 22:48 B_poses.jpg
+-rw-r--r-- 1 runner runner  76291 Dec 25 22:48 B_warrior.jpg
