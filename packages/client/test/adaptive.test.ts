@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BLADES, createAdaptive, MIN_SCALE } from '../src/render/adaptive.ts';
-import { bladeShare, bladeUniforms, broader, setBlades } from '../src/render/env/blades.ts';
+import { bladeShare, bladeUniforms, broader, growBlades, setBlades, wantBlades } from '../src/render/env/blades.ts';
 
 /** A machine: a fixed cost per picture, one that grows with the pixels, one for shadows, and one for all of the grass. */
 const play = (a: ReturnType<typeof createAdaptive>, cost: { fixed: number; pixels: number; shadows: number; finish?: number; grass?: number }, seconds: number): number => {
@@ -127,5 +127,7 @@ describe('finding a resolution', () => {
     expect(broader(1)).toBe(1); for (let i = 1; i < BLADES.length; i++) expect(broader(BLADES[i]!)).toBeGreaterThan(broader(BLADES[i - 1]!)); expect(broader(BLADES.at(-1)!)).toBeLessThan(1.5);
     setBlades(0.35); expect(bladeShare()).toBe(0.35); expect(bladeUniforms.uBlades.value.y).toBeLessThan(1);
     setBlades(1); expect(bladeUniforms.uBlades.value.toArray()).toEqual([1, 1]);
+    // In front of somebody's eyes it takes its time.
+    wantBlades(0.52); expect(bladeShare()).toBe(1); growBlades(0.5); expect(bladeShare()).toBeLessThan(1); expect(bladeShare()).toBeGreaterThan(0.85); for (let i = 0; i < 20; i++) growBlades(0.5); expect(bladeShare()).toBe(0.52); setBlades(1);
   });
 });
