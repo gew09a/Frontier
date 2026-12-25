@@ -1,0 +1,203 @@
+0:00  L47  level   level 47
+0:00  L47  place   Edge
+0:00  L47  place   First Knot
+0:00  L47  person  Perrin Shale
+0:01  L47          -> a golden mark: Perrin Shale (3 m)
+0:24  L47  quest   Mind the Step
+        offered at level 47, meant for 47
+0:26  L47          -> to Berengaria Post with Mind the Step (201 m)
+0:31  L47  foe     Ledge Goat
+0:31  L47  place   The Hawsers
+0:33  L47  foe     Line-Cutter Lookout
+0:41  L47  foe     Line-Cutter
+0:58  L47  person  Goodwin Pell
+1:04  L47  person  Anselm Wray
+1:07  L47  person  Tamsel
+1:11  L47  person  Bec
+1:11  L47  person  Hesper Loam
+1:12  L47  person  The Loose Ends
+1:13  L47  person  Os
+1:13  L47  person  Dunstan Fell
+1:14  L47  person  Berengaria Post
+1:35  L47  done    Mind the Step
+1:57  L47  quest   Hold This a Moment
+        offered at level 47, meant for 47
+1:59  L47          -> a golden mark: Dunstan Fell (8 m)
+2:25  L47  quest   Included in the Price
+        offered at level 47, meant for 47
+2:28  L47          -> Included in the Price: Lanes woken up (6 m)
+3:29  L47          -> to Dunstan Fell with Included in the Price (8 m)
+3:54  L47  done    Included in the Price
+3:57  L47          -> a golden mark: The Loose Ends (8 m)
+4:10  L47  quest   Tonight: You
+        offered at level 47, meant for 47
+4:19  L47  quest   Weight on the Line
+        offered at level 47, meant for 47
+4:20  L47          -> Tonight: You: Lanes woken up (5 m)
+4:50  L47          -> to The Loose Ends with Tonight: You (22 m)
+5:09  L47          -> a golden mark: Hesper Loam (11 m)
+5:36  L47  quest   Rye, Cut in Two
+        offered at level 47, meant for 47
+5:38  L47          -> a golden mark: Ivo Tarn (42 m)
+5:46  L47  person  Ivo Tarn
+6:25  L47  quest   Did Anybody Ask Them?
+        offered at level 47, meant for 48
+6:27  L47          -> a golden mark: Verity Sable (46 m)
+6:50  L47  person  Verity Sable
+7:17  L47  quest   One, Two, Three, Four
+        offered at level 47, meant for 47
+7:18  L47          -> Weight on the Line: Line vultures driven off (83 m)
+7:22  L47  person  Linnet Sharpe
+7:33  L47  foe     Hauled-Up Dead
+7:35  L47  place   The Arches
+7:58  L47  foe     Line Vulture
+   7:42 100% life 100% to spend, at 3722,-403: nobody
+   7:44 100% life 86% to spend, at 3734,-403: riven:hauled_dead47 12 m 100%
+   7:46 100% life 93% to spend, at 3734,-403: riven:hauled_dead47 4 m 68%
+   7:48 100% life 68% to spend, at 3729,-402: riven:hauled_dead47 7 m 41%
+   7:50 92% life 58% to spend, at 3729,-402: riven:hauled_dead47 3 m 4%
+   7:52 83% life 58% to spend, at 3733,-402: nobody
+   7:54 81% life 65% to spend, at 3746,-402: nobody
+   7:56 77% life 73% to spend, at 3759,-402: nobody
+   7:58 77% life 80% to spend, at 3773,-401: nobody
+   8:00 77% life 88% to spend, at 3786,-400: nobody
+   8:02 79% life 82% to spend, at 3790,-400: riven:line_vulture48 15 m 79%
+   8:04 79% life 80% to spend, at 3789,-393: riven:line_vulture48 4 m 72%, riven:hauled_dead48 5 m 95%
+   8:06 71% life 79% to spend, at 3789,-392: riven:line_vulture48 2 m 50%, riven:hauled_dead48 5 m 95%
+   8:08 73% life 70% to spend, at 3789,-392: riven:line_vulture48 2 m 25%, riven:hauled_dead48 2 m 95%
+   8:10 45% life 44% to spend, at 3789,-392: riven:hauled_dead48 2 m 95%
+   8:12 57% life 43% to spend, at 3789,-392: riven:hauled_dead48 2 m 86%
+   8:14 36% life 42% to spend, at 3789,-392: riven:hauled_dead48 2 m 75%
+   8:16 34% life 35% to spend, at 3792,-393: riven:hauled_dead48 3 m 54%
+   8:18 25% life 22% to spend, at 3798,-391: riven:hauled_dead48 8 m 35%, riven:hauled_dead48 13 m 100%
+   8:20 25% life 6% to spend, at 3800,-390: riven:hauled_dead48 6 m 100%
+   8:22 25% life 14% to spend, at 3802,-389: riven:hauled_dead48 4 m 99%
+   8:24 17% life 5% to spend, at 3802,-389: riven:hauled_dead48 2 m 79%
+        began at 77%, 28 s, most at once 2, potions 10: Line Vulture 48 after 3 s dead, Hauled-Up Dead 48 after 5 s dead, Hauled-Up Dead 48 after 20 s 67%
+8:25  fell at 3802, -389, beside riven:line_vulture 48, riven:hauled_dead 48
+8:25  L47  event   died
+8:34  L47          -> Weight on the Line: Line vultures driven off (108 m)
+10:28  L47  foe     Midmost Sleeper
+   11:18 100% life 100% to spend, at 3798,-344: nobody
+   11:20 100% life 100% to spend, at 3787,-351: nobody
+   11:22 100% life 100% to spend, at 3777,-359: nobody
+   11:24 100% life 100% to spend, at 3777,-372: nobody
+   11:26 100% life 100% to spend, at 3777,-385: nobody
+   11:28 100% life 100% to spend, at 3777,-399: nobody
+   11:30 100% life 100% to spend, at 3777,-412: nobody
+   11:32 100% life 90% to spend, at 3777,-416: riven:hauled_dead47 8 m 82%
+   11:34 100% life 64% to spend, at 3777,-411: riven:hauled_dead47 9 m 60%
+   11:36 100% life 64% to spend, at 3777,-411: riven:hauled_dead47 5 m 46%
+   11:38 85% life 54% to spend, at 3777,-411: riven:hauled_dead47 2 m 22%
+   11:40 75% life 54% to spend, at 3777,-415: nobody
+   11:42 71% life 61% to spend, at 3775,-427: nobody
+   11:44 69% life 54% to spend, at 3765,-435: nobody
+   11:46 69% life 61% to spend, at 3765,-433: riven:line_vulture48 5 m 79%, riven:hauled_dead47 7 m 100%
+   11:48 62% life 59% to spend, at 3766,-432: riven:line_vulture48 2 m 72%, riven:hauled_dead47 5 m 95%
+   11:50 54% life 58% to spend, at 3766,-432: riven:line_vulture48 2 m 59%, riven:hauled_dead47 2 m 95%
+   11:52 65% life 49% to spend, at 3766,-432: riven:line_vulture48 2 m 17%, riven:hauled_dead47 2 m 95%
+   11:54 36% life 23% to spend, at 3766,-432: riven:hauled_dead47 2 m 95%
+   11:56 14% life 22% to spend, at 3766,-432: riven:hauled_dead47 2 m 84%
+   11:58 13% life 23% to spend, at 3765,-434: riven:hauled_dead47 3 m 71%
+   12:00 5% life 22% to spend, at 3765,-434: riven:hauled_dead47 3 m 60%
+        began at 71%, 18 s, most at once 2, potions 8: Line Vulture 48 after 3 s dead, Hauled-Up Dead 47 after 3 s 60%
+12:00  fell at 3765, -434, beside riven:hauled_dead 47
+12:00  L47  event   died
+12:08  L47          -> Hold This a Moment: Posts seen to (142 m)
+14:13  L47          -> Rye, Cut in Two: The basket sent out (103 m)
+14:35  L47          -> to Berengaria Post with Hold This a Moment (206 m)
+15:50  L47  done    Hold This a Moment
+16:13  L47  quest   One Stroke
+        offered at level 47, meant for 47
+16:15  L47          -> to Hesper Loam with Rye, Cut in Two (14 m)
+16:30  L47  done    Rye, Cut in Two
+16:32  L47          -> a golden mark: Ivo Tarn (42 m)
+17:22  L47  quest   Let Down Gently
+        offered at level 47, meant for 47
+17:24  L47          -> a golden mark: Verity Sable (46 m)
+18:01  L47  quest   The Other Person's Lines
+        offered at level 47, meant for 48
+18:03  L47          -> Let Down Gently: Tags off the ropes (83 m)
+22:14  L47          -> Weight on the Line: Line vultures driven off (0 m)
+22:40  L47          -> One Stroke: Cut ends (63 m)
+23:02  L47  foe     Stray Spark
+23:03  L47  place   The Last Fire
+25:19  L47  foe     Corin Slack
+25:42  L47          -> to Berengaria Post with One Stroke (222 m)
+26:54  L47  done    One Stroke
+27:13  L47  quest   Both Feet on the Plate
+        offered at level 47, meant for 48
+27:15  L47          -> a golden mark: Os (7 m)
+27:42  L47  quest   Round Twice and Back Under
+        offered at level 47, meant for 48
+27:43  L47          -> to The Loose Ends with Weight on the Line (5 m)
+27:51  L47          -> a golden mark: The Loose Ends (2 m)
+28:03  L47  quest   Ends Wanted
+        offered at level 47, meant for 48
+28:04  L47          -> Round Twice and Back Under: The new line run (15 m)
+28:06  L47  event   Round Twice and Back Under: Stay with Os
+28:55  L47  event   Round Twice and Back Under: They have found Os
+   28:30 100% life 100% to spend, at 3609,-436: nobody
+   28:32 100% life 100% to spend, at 3616,-439: nobody
+   28:34 100% life 100% to spend, at 3623,-442: nobody
+   28:36 100% life 100% to spend, at 3629,-442: nobody
+   28:38 100% life 100% to spend, at 3638,-441: nobody
+   28:40 100% life 100% to spend, at 3644,-440: nobody
+   28:42 100% life 100% to spend, at 3652,-439: nobody
+   28:44 100% life 100% to spend, at 3660,-438: nobody
+   28:46 100% life 100% to spend, at 3665,-438: nobody
+   28:48 100% life 100% to spend, at 3674,-437: nobody
+   28:50 100% life 100% to spend, at 3681,-437: nobody
+   28:52 100% life 100% to spend, at 3688,-437: nobody
+   28:54 100% life 100% to spend, at 3696,-437: nobody
+   28:56 100% life 100% to spend, at 3702,-434: riven:line_cutter48 18 m 100%
+   28:58 100% life 92% to spend, at 3702,-433: riven:line_cutter48 5 m 82%
+   29:00 74% life 64% to spend, at 3700,-441: riven:hauled_dead48 4 m 100%, riven:line_cutter48 8 m 63%
+   29:02 66% life 65% to spend, at 3699,-442: riven:hauled_dead48 2 m 100%, riven:line_cutter48 5 m 49%
+   29:04 50% life 64% to spend, at 3699,-442: riven:hauled_dead48 2 m 100%, riven:line_cutter48 2 m 35%
+   29:06 61% life 39% to spend, at 3699,-442: riven:hauled_dead48 2 m 100%
+   29:08 43% life 38% to spend, at 3699,-442: riven:hauled_dead48 2 m 89%
+   29:10 30% life 29% to spend, at 3699,-442: riven:hauled_dead48 2 m 69%
+   29:12 22% life 28% to spend, at 3699,-440: riven:hauled_dead48 2 m 59%
+        began at 100%, 18 s, most at once 2, potions 8: Line-Cutter 48 after 0 s dead, Hauled-Up Dead 48 after 3 s 26%
+29:13  fell at 3699, -439, beside riven:hauled_dead 48
+29:13  L47  event   died
+29:28  L47          -> to Ivo Tarn with Let Down Gently (36 m)
+29:56  L47  done    Let Down Gently
+track 3319,-260 3318,-261 3318,-261 3318,-261 3318,-261 3318,-261 3337,-279 3358,-305 3369,-336 3384,-365 3404,-391 3423,-418 3452,-429 3481,-412 3513,-405 3545,-397 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3548,-389 3545,-389 3545,-389 3545,-389 3545,-389 3545,-389 3558,-390 3560,-374 3549,-378 3537,-369 3521,-377 3535,-378 3564,-376 3546,-399 3524,-397 3538,-400 3560,-389 3550,-380 3552,-378 3557,-389 3545,-390 3545,-390 3545,-390 3545,-390 3546,-396 3546,-396 3546,-396 3546,-396 3546,-396 3545,-401 3557,-405 3569,-394 3553,-378 3544,-373 3537,-369 3560,-374 3551,-399 3547,-398 3542,-398 3538,-397 3538,-397 3538,-397 3538,-397 3538,-397 3546,-402 3560,-423 3548,-441 3538,-447 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3540,-448 3561,-431 3556,-432 3555,-457 3579,-448 3587,-435 3587,-435 3587,-435 3587,-435 3587,-435 3592,-432 3623,-441 3652,-433 3683,-426 3710,-407 3734,-403 3729,-402 3753,-402 3786,-400 3789,-393 3789,-392 3789,-392 3800,-390 3802,-389 3802,-389 3560,-402 3585,-421 3614,-436 3644,-444 3671,-427 3699,-409 3732,-406 3764,-403 3790,-399 3790,-395 3790,-395 3790,-395 3790,-395 3793,-404 3811,-431 3833,-439 3837,-428 3839,-428 3841,-426 3844,-423 3844,-423 3844,-423 3862,-399 3862,-367 3853,-347 3830,-343 3830,-346 3830,-346 3830,-346 3830,-346 3829,-341 3828,-348 3816,-335 3787,-351 3777,-379 3777,-412 3777,-411 3777,-415 3765,-435 3766,-432 3766,-432 3765,-434 3765,-434 3562,-406 3589,-424 3619,-439 3642,-424 3666,-400 3682,-372 3691,-345 3689,-335 3691,-342 3692,-343 3712,-365 3724,-383 3736,-401 3732,-400 3738,-404 3738,-404 3748,-413 3745,-411 3745,-411 3745,-411 3745,-411 3764,-420 3749,-414 3742,-405 3726,-387 3733,-387 3766,-386 3796,-399 3828,-399 3828,-399 3799,-404 3770,-418 3737,-420 3715,-436 3720,-435 3707,-439 3675,-442 3642,-446 3612,-435 3582,-420 3555,-402 3553,-392 3553,-392 3553,-392 3553,-392 3553,-392 3553,-392 3553,-392 3553,-392 3553,-392 3538,-398 3538,-398 3538,-398 3523,-407 3519,-418 3522,-423 3529,-427 3524,-439 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3541,-439 3556,-458 3579,-447 3587,-435 3587,-435 3587,-435 3587,-435 3587,-435 3594,-432 3625,-442 3654,-432 3685,-424 3701,-398 3699,-403 3700,-404 3700,-404 3700,-404 3691,-389 3691,-390 3710,-395 3730,-402 3728,-402 3728,-402 3728,-402 3728,-402 3742,-413 3740,-414 3748,-416 3771,-424 3769,-412 3769,-412 3771,-412 3771,-412 3772,-412 3770,-413 3770,-413 3770,-413 3772,-412 3776,-409 3776,-409 3776,-409 3776,-409 3780,-419 3781,-420 3782,-415 3789,-395 3789,-396 3789,-396 3789,-396 3789,-396 3789,-396 3800,-385 3801,-387 3800,-378 3801,-379 3801,-379 3801,-379 3801,-379 3801,-379 3801,-375 3801,-375 3801,-375 3801,-375 3801,-375 3786,-349 3768,-322 3766,-305 3766,-305 3763,-289 3763,-289 3769,-274 3769,-276 3769,-276 3769,-276 3769,-276 3777,-266 3779,-263 3779,-263 3779,-263 3779,-263 3778,-262 3779,-262 3779,-262 3779,-262 3779,-262 3779,-262 3780,-247 3780,-247 3781,-235 3782,-231 3780,-229 3780,-229 3780,-229 3780,-229 3780,-229 3786,-228 3786,-228 3795,-227 3800,-227 3800,-227 3793,-243 3772,-268 3755,-296 3732,-320 3709,-343 3685,-366 3663,-390 3649,-419 3626,-442 3597,-427 3567,-412 3553,-392 3553,-392 3553,-392 3553,-392 3553,-392 3553,-392 3553,-392 3553,-392 3547,-391 3547,-391 3547,-391 3547,-391 3547,-391 3546,-396 3546,-396 3546,-396 3546,-396 3546,-395 3546,-398 3562,-409 3576,-419 3594,-428 3609,-436 3627,-442 3644,-440 3663,-438 3681,-437 3699,-436 3700,-441 3699,-442 3699,-442 3699,-439 3559,-400 3580,-419 3585,-432 3570,-461 3541,-450 3543,-439 3543,-439 3543,-439
+
+mage: level 47 after 30 min, 3 deaths, 34 kills, 6 quests, 77956 coins; xp discovery 5890, quest 43260, kill 23134
+levels: 47 at 0:00  47 at 0:00
+more than 3 min without news: 12:00-15:50 after died; 18:01-23:02 after The Other Person's Lines
+time: walk 38%, fight 18%, read 23%, rest 13%, work 4%, idle 3%, dead 1%; words 21% of it all, the rest of the reading is buttons and lessons (offers 16.0%, rewards 5.0%, buttons 2.7%, shops 0.1%); walking with nobody and nothing near 70 s
+min  walk fight read rest work  alone  where | new
+  0    34    0   22    0    0     2  First Knot, The Hawsers, Edge | level level 47; place Edge; place First Knot; person Perrin Shale; quest Mind the Step; foe Ledge Goat; place The Hawsers; foe Line-Cutter Lookout; foe Line-Cutter; person Goodwin Pell
+  1    17    0   41    0    0     0  Edge | person Anselm Wray; person Tamsel; person Bec; person Hesper Loam; person The Loose Ends; person Os; person Dunstan Fell; person Berengaria Post; done Mind the Step; quest Hold This a Moment
+  2    24    0   26    0    8     0  Edge | quest Included in the Price
+  3    28    0   21    0    8     0  Edge | done Included in the Price
+  4    24    0   19    0   13     0  Edge | quest Tonight: You; quest Weight on the Line
+  5    21    0   36    0    0     0  Edge | quest Rye, Cut in Two; person Ivo Tarn
+  6    25    0   34    0    0     4  Edge | quest Did Anybody Ask Them?; person Verity Sable
+  7    33    7   17    0    1     7  Edge, The Arches | quest One, Two, Three, Four; person Linnet Sharpe; foe Hauled-Up Dead; place The Arches; foe Line Vulture
+  8    26   25    0    0    0     8  The Arches, Edge | event died
+  9    25   20    0   14    1     0  The Arches | 
+ 10    19   18    0   20    1     3  The Arches | foe Midmost Sleeper
+ 11    31   24    0    4    1     0  The Arches | 
+ 12    37    7    0    0    6     7  The Arches, Edge | event died
+ 13    16   15    0   14   14     0  The Arches | 
+ 14    40    6    0    0   10     0  The Arches | 
+ 15    29    2   29    0    1     8  The Arches, Edge | done Hold This a Moment
+ 16    29    0   28    0    0     0  Edge | quest One Stroke; done Rye, Cut in Two
+ 17    12    0   46    0    0     4  Edge | quest Let Down Gently
+ 18    28   18    2   10    1    11  Edge, The Arches | quest The Other Person's Lines
+ 19    12   30    0   16    2     0  The Arches | 
+ 20     3   23    0   32    1     0  The Arches | 
+ 21     8   27    0   22    2     0  The Arches | 
+ 22    12   17    0   27    0     3  The Arches | 
+ 23     8   20    0   30    2     0  The Arches, The Last Fire | foe Stray Spark; place The Last Fire
+ 24     5   27    0   25    2     0  The Last Fire | 
+ 25    21   12    0   25    1     0  The Last Fire, The Arches | foe Corin Slack
+ 26    39    0   21    0    0     8  The Arches, Edge | done One Stroke
+ 27     2    0   53    0    0     0  Edge | quest Both Feet on the Plate; quest Round Twice and Back Under
+ 28    49    4    4    0    0     0  Edge, The Arches | quest Ends Wanted; event Round Twice and Back Under: Stay with Os; event Round Twice and Back Under: They have found Os
+ 29    20   14   17    0    0     4  The Arches, Edge | event died; done Let Down Gently
