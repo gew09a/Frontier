@@ -12,6 +12,8 @@ export interface FrameReport {
   width: number; height: number; dpr: number; ratio: number;
   /** What was asked for, and what the machine has been found to bear: see render/adaptive.ts. */
   quality: string; blades: number; shadows: boolean; finish: boolean;
+  /** How far and how finely the land is drawn, 0 to 3, and whether shadows are wanted in the settings at all. */
+  detail: number; wantsShadows: boolean;
   seconds: number; frames: number;
   /** Milliseconds from one picture to the next: the middle one, the mean of the slowest hundredth, the longest of all. */
   median: number; worst: number; longest: number;
