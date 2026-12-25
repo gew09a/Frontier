@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { SANDBOX, createCollisionWorld, type Collider } from '@frontier/shared';
+import { BRIARVALE, SANDBOX, createCollisionWorld, valeColliders, valeHeight, type Collider } from '@frontier/shared';
 import type { ClientSettings } from '../src/contracts.ts';
 import { createOrbitCamera } from '../src/render/camera.ts';
 import { pickBody, type PickBody } from '../src/render/targeting.ts';
@@ -88,6 +88,14 @@ describe('orbit camera', () => {
     orbit.setWorld(createCollisionWorld(SANDBOX.bounds, [at('cart', 1.7, 5.4), at('well', -1.6, 5.4), at('crates', 1.6, 1.2), at('bench', 0.4, 6.4, 0.6)], () => 0)); orbit.yaw = Math.PI;
     const gone = (): (readonly number[])[] => { for (let k = 0; k < 120; k++) orbit.update(1 / 60, 0, 0, 0); return orbit.blockers.filter((b) => b.w > 0.9).map((b) => [b.x, b.z]); };
     expect(gone()).toEqual([[1.7, 5.4]]); orbit.setIndoors(() => Infinity); expect(gone()).toEqual([[1.7, 5.4]]); orbit.setIndoors(() => 6); expect(gone()).toEqual([]);
+  });
+
+  it('clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes', () => {
+    const { orbit } = rig(); orbit.setWorld(createCollisionWorld(BRIARVALE.bounds, valeColliders(), valeHeight)); orbit.setIndoors(() => Infinity);
+    for (const [x, z, yaw, there] of [[-102, 168, 90, [-107, 169.5]], [-227, 162, 225, [-216, 164]]] as const) {
+      orbit.snap((yaw * Math.PI) / 180); for (let k = 0; k < 90; k++) orbit.update(1 / 60, x, valeHeight(x, z), z);
+      expect(orbit.blockers.filter((b) => b.w > 0.9).map((b) => [b.x, b.z])).toEqual([there]);
+    }
   });
 
   it('opens a house with a room in it as one, however many walls and tables it has, and the next one as well', () => {

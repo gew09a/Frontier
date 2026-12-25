@@ -53,8 +53,8 @@ const SOLID_INSIDE = /^(wall|gate:(great_door|door|secret|rubble))$/;
 const TRUNKS: ReadonlySet<string> = new Set(['tree', 'pine', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', 'deadtree']);
 /** Low and broad: the small opening around the character is enough for those. */
 const WILD: ReadonlySet<string> = new Set(['boulder', 'obsidian', 'pillar', 'fence']);
-/** Nothing but beams, however tall: treated like a cart. And what is stone and stands for good does not go, however near the lens it is. */
-const BONES = /burnt|scaffold|gallows/;
+/** Nothing but beams, however tall: treated like a cart, and they stick out so far beyond what one bumps into. And what is stone and stands for good does not go, however near the lens it is. */
+const BONES = /burnt|scaffold|gallows/, BONES_M = 2.6;
 const STAYS = /boulder|obsidian|pillar|rock|stone|cliff|steps|floor|deck|grave|tomb|cairn|well|fountain|pump|cistern|wall/;
 
 /** Is (x, z) inside a collider grown by `margin`? */
@@ -191,9 +191,10 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       const long = Math.hypot(dx, dy, dz), reach = Math.min(LENS_M, long * 0.6);
       for (let e = 0.4; e <= reach; e += 0.6) {
         const t = 1 - e / long, x = pivot.x + dx * t, y = pivot.y + dy * t, z = pivot.z + dz * t, wide = LENS_NEAR + LENS_WIDE * e;
-        for (const c of world!.query(x, z, wide + 0.4)) {
-          if (c.h < LENS_TALL || (c.h >= TALL_M && !(c.tag !== undefined && BONES.test(c.tag))) || (c.tag !== undefined && STAYS.test(c.tag))) continue;
-          const margin = isOpen(c) ? wide + 0.4 : wide;
+        for (const c of world!.query(x, z, wide + 0.4 + BONES_M)) {
+          const bones = c.tag !== undefined && BONES.test(c.tag);
+          if (c.h < LENS_TALL || (c.h >= TALL_M && !bones) || (c.tag !== undefined && STAYS.test(c.tag))) continue;
+          const margin = (isOpen(c) ? wide + 0.4 : wide) + (bones ? BONES_M : 0);
           if (y > world!.height(c.x, c.z) + c.h + margin * 1.6 || !touches(c, x, z, margin)) continue;
           open(c);
         }
