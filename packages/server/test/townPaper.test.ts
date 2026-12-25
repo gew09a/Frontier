@@ -14,9 +14,11 @@ const some = (): typeof hubs => ['dawnreach:dawnhold', 'hollowdown:wethercross',
 describe('a town on paper and a town worked out', () => {
   it('are the same to the millimetre', () => {
     for (const { id, hub } of some()) {
-      const t = townOf(hub)!; expect(hub.structures.length, id).toBe(t.structures.length);
-      const off = hub.structures.map((s, i) => ({ s, o: t.structures[i]! })).filter(({ s, o }) => s.kind !== o.kind || Math.abs(s.x - o.x) > 0.002 || Math.abs(s.z - o.z) > 0.002 || Math.abs(s.s - o.s) > 0.002);
+      // A board on which work is posted has become somebody of the town (plan.ts) and is no building any more.
+      const t = townOf(hub)!, here = t.structures.filter((o) => o.kind !== 'notice_board' || hub.structures.some((s) => s.kind === o.kind && Math.hypot(s.x - o.x, s.z - o.z) < 0.01)); expect(hub.structures.length, id).toBe(here.length);
+      const off = hub.structures.map((s, i) => ({ s, o: here[i]! })).filter(({ s, o }) => s.kind !== o.kind || Math.abs(s.x - o.x) > 0.002 || Math.abs(s.z - o.z) > 0.002 || Math.abs(s.s - o.s) > 0.002);
       expect(off.map(({ s, o }) => `${s.kind} ${s.x}, ${s.z} is ${o.kind} ${o.x}, ${o.z}`), id).toEqual([]);
+      expect(hub.open!.map((i) => hub.structures[i]!.kind), `${id}: whose door is open`).toEqual(here.filter((o) => o.open).map((o) => o.kind));
       const [a, b] = [hub.gates, t.gates]; expect(a.map((g) => Math.round(g.x))).toEqual(b.map((g) => Math.round(g.x)));
     }
   }, 60_000);
