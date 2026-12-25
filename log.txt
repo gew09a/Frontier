@@ -1,3 +1,49 @@
-warrior: level 28 after 30 min, 3 deaths, 35 kills, 1 quests, 34711 coins; xp discovery 3950, kill 12973, quest 8710
-warrior: level 28 after 30 min, 2 deaths, 49 kills, 2 quests, 37241 coins; xp discovery 3950, kill 16408, quest 12290
-warrior: level 28 after 30 min, 3 deaths, 48 kills, 2 quests, 37331 coins; xp discovery 3950, kill 15713, quest 12290
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/server/test/openAlone.test.ts (19 tests | 1 failed) 11924ms
+   ❯ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 870ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 561ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 643ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 465ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 807ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 730ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 805ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 698ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 655ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 574ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 513ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 518ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 801ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 552ms
+     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 370ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 438ms
+     ✓ a quest that leads only into such a camp says that one had better bring somebody 2ms
+     ✓ nobody calls for help against somebody alone 0ms
+     × and whoever has woken several at a find has them one at a time, the others stand there and watch 672ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/openAlone.test.ts > in the open > and whoever has woken several at a find has them one at a time, the others stand there and watch
+AssertionError: expected 3 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 3
+
+ ❯ packages/server/test/openAlone.test.ts:46:98
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+   Start at  16:56:55
+   Duration  15.81s (tests 76%, transform 20%, import 4%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/openAlone.test.ts,title=packages/server/test/openAlone.test.ts > in the open > and whoever has woken several at a find has them one at a time%2C the others stand there and watch,line=46,column=98::AssertionError: expected 3 to be 1 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 1%0A+ 3%0A%0A ❯ packages/server/test/openAlone.test.ts:46:98%0A%0A
