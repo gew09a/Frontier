@@ -1,4 +1,80 @@
-seed 25: 470 minutes, 20604 joins, vale npcs 223 -> 223; zones 41
-   sandbox 9/2 frontier 207/30 briarvale 673/223 continent 131/130 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 76/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15
-   sandbox 9/2 frontier 206/30 briarvale 679/232 continent 361/151 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 76/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15
-   sandbox 9/2 frontier 206/30 briarvale 668/223 continent 414/158 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/finds.test.ts (93 tests) 98427ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 442ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1613ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1163ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 361ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 504ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 803ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 837ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 600ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 439ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1639ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1036ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1588ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1153ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1804ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 641ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1428ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 3009ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1090ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 582ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1495ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 515ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 618ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 446ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 453ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1162ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 483ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1117ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 302ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 455ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 953ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 386ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 788ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 2166ms
+     ✓ finds and settles everything there is in hollowdown 6200ms
+     ✓ finds and settles everything there is in sallowfen 2618ms
+     ✓ finds and settles everything there is in elderwood 3745ms
+     ✓ finds and settles everything there is in skerrow 2730ms
+     ✓ finds and settles everything there is in dawnreach 5088ms
+     ✓ finds and settles everything there is in highmarch 4576ms
+     ✓ finds and settles everything there is in amberveldt 5007ms
+     ✓ finds and settles everything there is in jadewater 8347ms
+     ✓ finds and settles everything there is in sunscar 4000ms
+     ✓ finds and settles everything there is in frostmere 3560ms
+     ✓ finds and settles everything there is in gloamwood 3044ms
+     ✓ finds and settles everything there is in palewaste 3049ms
+     ✓ finds and settles everything there is in cinderlands 3922ms
+     ✓ finds and settles everything there is in stormcrown 2508ms
+     ✓ finds and settles everything there is in wyrmspine 1770ms
+     ✓ finds and settles everything there is in riven 2613ms
+     ✓ is told by whoever knew the name on a stone, once 584ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 807ms
+
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  03:16:39
+   Duration  102.41s (tests 96%, transform 3%, import 1%)
+
