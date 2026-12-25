@@ -81,12 +81,14 @@ const GRACE_MS = 25_000;
 /** Whoever is so many times too far away for so long has gone, and it goes on without them: no board, no pay, and it is not made harder for their sake. */
 const AWAY = 1.5, STRAYS_MS = 8000;
 
-interface Stage { runs: Run[]; last: Map<string, number>; seen: Map<string, Set<string>>; quietUntil: number; told: WeakMap<Run, string>; /** Since when everybody has been here. */ came: Map<number, number>; /** Who was hushed for something that is over by now, and until when. */ waking: { at: number; who: Set<EnemyEntity> }[] }
+interface Stage { runs: Run[]; last: Map<string, number>; seen: Map<string, Set<string>>; /** Who has been in one of them, to the end or not. */ met: Map<string, Set<string>>; quietUntil: number; told: WeakMap<Run, string>; /** Since when everybody has been here. */ came: Map<number, number>; /** Who was hushed for something that is over by now, and until when. */ waking: { at: number; who: Set<EnemyEntity> }[] }
 const stages = new WeakMap<Zone, Stage>();
-const stageOf = (zone: Zone): Stage => { let s = stages.get(zone); if (!s) stages.set(zone, s = { runs: [], last: new Map(), seen: new Map(), quietUntil: 0, told: new WeakMap(), came: new Map(), waking: [] }); return s; };
+const stageOf = (zone: Zone): Stage => { let s = stages.get(zone); if (!s) stages.set(zone, s = { runs: [], last: new Map(), seen: new Map(), met: new Map(), quietUntil: 0, told: new WeakMap(), came: new Map(), waking: [] }); return s; };
 export const runningPieces = (zone: Zone): readonly Run[] => stages.get(zone)?.runs ?? [];
 
 const knows = (s: Stage, p: PlayerEntity, id: string): boolean => s.seen.get(p.name)?.has(id) ?? false;
+/** Whoever has let it pass once does not get it again after every breath: for him it comes when it comes for everybody. */
+const hasMet = (s: Stage, p: PlayerEntity, id: string): boolean => s.met.get(p.name)?.has(id) ?? false;
 const here = (piece: Piece, p: PlayerEntity, r = piece.r): boolean => p.state !== 'dead' && Math.hypot(p.move.x - piece.at.x, p.move.z - piece.at.z) <= r;
 
 export function next(zone: Zone, run: Run, text?: string): void { run.step++; run.stepAt = zone.now; if (text !== undefined) run.text = text; }
@@ -135,7 +137,7 @@ export function runPieces(zone: Zone): void {
     // Not twice, and not in the middle of something else.
     if (s.runs.some((r) => r.piece === piece || Math.hypot(r.piece.at.x - piece.at.x, r.piece.at.z - piece.at.z) < r.piece.r + piece.r * 0.5)) continue;
     // Whoever is holding out against three waves cannot be number five in a row as well: it waits until he has his hands free.
-    const by = [...zone.players.values()].filter((p) => here(piece, p, piece.r * 0.85) && piece.meant(p) && zone.now - s.came.get(p.id)! >= (piece.settleMs ?? 0) && (piece.atOnce || !zone.realm?.scenes.some((q) => q.goneAt === null && q.crew.has(p.id)))), fresh = by.some((p) => !knows(s, p, piece.id));
+    const by = [...zone.players.values()].filter((p) => here(piece, p, piece.r * 0.85) && piece.meant(p) && zone.now - s.came.get(p.id)! >= (piece.settleMs ?? 0) && (piece.atOnce || !zone.realm?.scenes.some((q) => q.goneAt === null && q.crew.has(p.id)))), fresh = by.some((p) => !hasMet(s, p, piece.id));
     if (by.length > 0 && (fresh ? piece.atOnce || zone.now >= s.quietUntil : zone.now >= (s.last.get(piece.id) ?? 0) + piece.everyMs)) startPiece(zone, piece);
   }
   for (const run of s.runs) step(zone, s, run);
@@ -152,7 +154,7 @@ export function startPiece(zone: Zone, piece: Piece): Run {
 
 function step(zone: Zone, s: Stage, run: Run): void {
   const { piece } = run;
-  for (const p of zone.players.values()) if (!run.crew.has(p.id) && here(piece, p)) { run.crew.add(p.id); s.told.delete(run); }
+  for (const p of zone.players.values()) if (!run.crew.has(p.id) && here(piece, p)) { run.crew.add(p.id); s.told.delete(run); let met = s.met.get(p.name); if (!met) s.met.set(p.name, met = new Set()); met.add(piece.id); }
   for (const id of run.crew) {
     const p = zone.players.get(id);
     // In another world by now, where nobody is to read about it; back again, they are told as if they were new.
@@ -205,7 +207,7 @@ export function tryPiece(zone: Zone, p: PlayerEntity, name?: string): string {
   const s = stageOf(zone);
   if (Math.hypot(p.move.x - (piece.stand ?? piece.at).x, p.move.z - (piece.stand ?? piece.at).z) > 30) { const at = piece.stand ?? { x: piece.at.x, z: piece.at.z + 3 }; teleportPlayer(zone, p, at.x, at.z); }
   if (s.runs.some((r) => r.piece === piece)) return `${piece.title}: already going on.`;
-  s.seen.get(p.name)?.delete(piece.id);
+  s.seen.get(p.name)?.delete(piece.id); s.met.get(p.name)?.delete(piece.id);
   startPiece(zone, piece);
   return `${piece.title}: it begins.`;
 }

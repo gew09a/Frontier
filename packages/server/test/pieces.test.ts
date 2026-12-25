@@ -368,6 +368,13 @@ describe('two at the same event', () => {
     a.run(120_000, () => run.step < 0);
     expect(scenes(one).at(-1)!.end).toBeDefined(); expect(scenes(two).at(-1)).toMatchObject({ text: null }); expect(two.p.inv.coins).toBe(coins);
   });
+  it('who lets it pass is not asked again after every breath, but when it comes round', () => {
+    const { a, one, two, m } = both(), away = (d: number): void => { for (const s of [one, two]) teleportPlayer(a.zone, s.p, m.at.x + d, m.at.z); }, every = runningPieces(a.zone)[0]!.piece.everyMs;
+    for (const s of [one, two]) setTale(s.p, 'tale:quarry', 'active');
+    away(200); a.run(120_000, () => runningPieces(a.zone).length === 0); expect(runningPieces(a.zone)).toEqual([]);
+    away(4); a.run(240_000); expect(runningPieces(a.zone)).toEqual([]);
+    a.run(every, () => runningPieces(a.zone).length > 0); expect(runningPieces(a.zone).map((r) => r.piece.id)).toContain(m.id);
+  }, 120_000);
   it('who opens the game in a second window reads there what is going on', () => {
     const { a, one } = both(), told = () => one.p.outbox.filter((m) => m.t === 'scene');
     expect(told()).toEqual([]);
