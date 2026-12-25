@@ -17,7 +17,7 @@ export const WALKERS: Readonly<Record<string, TaleDraft>> = {
     calls: 'Thirty foot of oak, and you\'ll carry it by yourself! That\'s what bothers me!',
     wait: 'You\'ll manage it by yourself. That\'s what bothers me. Thirty foot of oak, and you\'ll manage it.',
     done: 'It came last night. I\'d no roof, so I had a good view. It put its hand on the wall, and gave it a sort of a pat.\n\nI told the wife. She said, so that\'s who\'s been keeping the wind off us.',
-    goals: [defend('its_stump', [['stump_light', 'stump_light'], ['lampman', 'tapper'], ['stump_light', 'emptied']], 18, 'The beam given back', 'stumps')], pay: { gear: ['shoulders', 'waist'] },
+    goals: [defend('its_stump', [['stump_light'], ['lampman'], ['stump_light']], 18, 'The beam given back', 'stumps')], pay: { gear: ['shoulders', 'waist'] },
   },
   home_soil: {
     level: 18, name: 'The Right Side of the Bed', giver: 'wenna', after: ['clay'], minLevel: 17,
