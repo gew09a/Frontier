@@ -12,6 +12,7 @@ import { arch, constants, cpus, homedir, release, setPriority, totalmem, version
 import { dirname, join } from 'node:path';
 import { startEmbedded, stopEmbedded } from '../embedded-postgres.mjs';
 import { freePortAfter, isFree, root, sleep } from '../run-lib.mjs';
+import { otherWindow } from './door.mjs';
 
 const WINDOWS = process.platform === 'win32';
 /** Not the ports of a developer's copy, which may be running on the same computer. */
@@ -32,6 +33,8 @@ function openBrowser(url) {
 }
 
 let server = null, stopping = false;
+/** Where the game is to be had, as soon as it is. */
+let open = null;
 
 /** Saves everybody, then stops the database. Also the database of a last time that was cut off. */
 async function stop(code) {
@@ -72,6 +75,14 @@ async function main() {
   console.log('\n  FRONTIER\n');
   await mkdir(home, { recursive: true });
 
+  const other = await otherWindow(home, () => ({ port: open, stopping }), { onWait: () => say('The other window is still saving. One moment...') });
+  if (other) {
+    say(other.port ? 'The game is already running in another window. Opening it in the browser.' : 'The game is already starting in another window. That one opens the browser as soon as it is ready.');
+    if (other.port) openBrowser(address(other.port));
+    await sleep(other.port ? 4000 : 8000);
+    return process.exit(0);
+  }
+  // The same for a version from before there was a door.
   const last = await readFile(running, 'utf8').then(JSON.parse).catch(() => ({}));
   if (last.port && await alive(last.port)) {
     say('The game is already running in another window. Opening it in the browser.');
@@ -117,6 +128,7 @@ async function main() {
     await sleep(300);
   }
   if (stopping) return;
+  open = port;
   await writeFile(running, JSON.stringify({ port }));
   openBrowser(address(port));
   console.log(`
