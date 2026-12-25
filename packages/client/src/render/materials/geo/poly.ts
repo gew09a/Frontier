@@ -1,3 +1,4 @@
+import { GROWS } from '../way.ts';
 import { ball, drawnIn, isFine, onBody, roundOutline, roundPath, roundRings, sides, weathered, wear, wornBar, wornBlock, type Cut } from './round.ts';
 
 /**
@@ -328,6 +329,8 @@ export function rock(rand: () => number, r: number, o: { detail?: number; squash
   // Near at hand a stone as large as a head is a round thing, not twenty triangles.
   const big = o.size ?? r, detail = isFine() && !onBody() && (d0 === 0 ? cuts.length && big > 0.14 : d0 === 1 && big > (cuts.length ? 0.3 : 0.23)) ? d0 + 1 : d0, wave = (): number => (seed = (seed * 9301.7 + 0.4929) % 1);
   const out = weathered(ball(detail), cuts, 1, rough * (cuts.length ? 0.42 : 0.5), wave);
+  // Broken stone has edges, whoever has worn them.
+  if (GROWS && cuts.length > 1 && !onBody()) out.crease = 26;
   for (let i = 0; i < out.p.length; i += 3) { out.p[i] = out.p[i]! * r * sq[0]; out.p[i + 1] = out.p[i + 1]! * r * sq[1]; out.p[i + 2] = out.p[i + 2]! * r * sq[2]; }
   return out;
 }

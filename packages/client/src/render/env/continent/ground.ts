@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createWorldMaterial, inLook, PAINTED, PUDDLE_GLSL } from '../../materials/index.ts';
+import { createWorldMaterial, inLook, LAND_GLSL, PAINTED, PUDDLE_GLSL } from '../../materials/index.ts';
 import { WAY_GLSL } from '../frontier/way.ts';
 import { FEET_NEAR_GLSL, feetUniforms } from './feetNear.ts';
 import { GROUND_GLSL, groundUniforms } from './groundPictures.ts';
@@ -50,6 +50,7 @@ varying vec4 vMore; // snow, heat, wet, beds
 varying float vWood, vTorn;
 const vec3 aFx = vec3( 0.0 );
 ${SLIDE}
+${LAND_GLSL}
 vec3 landN;
 `;
 const VERT = /* glsl */`
@@ -64,7 +65,7 @@ const VERT = /* glsl */`
   // Painted by the slope of a wider piece of ground than it is lit by, or a narrow edge across the squares would come out as a saw.
   vWorld = w; vUp = vec3( aN.z, sqrt( max( 0.0, 1.0 - dot( aN.zw, aN.zw ) ) ), aN.w );
 }
-vTone = aTone.rgb * aTone.rgb; vRock = aRock.rgb * aRock.rgb; vCrown = aCrown.rgb * aCrown.rgb; vWood = aCrown.a; vTorn = aMore.z;
+vTone = wayLand( aTone.rgb * aTone.rgb ); vRock = aRock.rgb * aRock.rgb; vCrown = wayLand( aCrown.rgb * aCrown.rgb ); vWood = aCrown.a; vTorn = aMore.z;
 vA = aShareA; vB = aShareB; vMore = vec4( aMore.xy, aTone.a, aRock.a );
 `;
 

@@ -17,3 +17,4 @@ export function applyRendererGrade(renderer: THREE.WebGLRenderer, exposure = 1):
   renderer.toneMappingExposure = exposure;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 }
+export { BUILDS, BUILT, byBuilt, byGrown, FLOWERS, GROWN, GROWS, LAND_GLSL, landTone, OTHER, WAY, type Way } from './way.ts';

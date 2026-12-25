@@ -7,7 +7,7 @@ import { asked, light, LIGHTS, type LightId } from './lightSet.ts';
  * every picture and differ only in the numbers below: they can be changed while one looks. Chosen in the settings, or with
  * `?look=a` … `?look=f` in the address (`?look=2` is F, the usual one, `?look=1` classic).
  */
-export type Mood = 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
+export type Mood = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | /** Four ways to a world for grown-ups (way.ts). */ 'l' | 's' | 'h' | 'p';
 export type Look = 'classic' | Mood;
 const KEY = 'frontier.look';
 
@@ -48,6 +48,11 @@ export const STYLES: Readonly<Record<Mood, Style>> = {
   c: { ...A, name: 'Bold', paint: [0.28, 2.1, 0.35, 1.14], leaf: [0.7, 0.35], grass: [0.62, 1, 0.7, 0.1], bodies: [1.3, 0.7, 1.35, 0.82], air: [1.3, 1.2, '#cfdcd8', 0.1], light: [1.2, '#ffe2b4', 0.45, 0.95, '#b9cdea', 0.55], grade: [1.05, 0.30, 0], shadows: '#e6efff', lights: '#fffaf0', frame: 0.18, shade: 1.1, bloom: 0.45 },
   d: { ...A, name: 'Dark painting', paint: [1.15, 0.8, 0, 0.8], grass: [1.1, 1, 1, 0.35], bodies: [1.5, 0.1, 0.5, 0.58], air: [0.08, 0.34, '#98a0a3', 0.7], light: [1.08, '#f6dfbe', 0.5, 0.92, '#93a3b8', 0.6], grade: [0.76, 0.38, 0.012], shadows: '#d7e6f2', lights: '#fbf2e4', brush: 7.5, frame: 0.4, shade: 1.0, bloom: 1.5, gloom: 0.7 },
   e: { ...A, name: 'Ink and wash', paint: [0.30, 0.3, 0.5, 0.78], grass: [0.95, 0.75, 0.8, 0.45], bodies: [0.4, 0.5, 0.45, 0.6], air: [0.5, 0.6, '#ece6d6', 0.85], light: [0.96, '#fff6e2', 0.7, 1.3, '#efe9dc', 0.6], grade: [0.78, 0, 0.11], shadows: '#eef0f4', lights: '#fffaf0', brush: 2.2, ink: 1, wash: 1, frame: 0, shade: 0.45, bloom: 0.2 },
+  // Light on edges almost gone, light that rolls instead of falling in steps, shade that is grey and not blue.
+  l: { ...F, name: 'Only colour and light', paint: [1, 0.22, 0, 0.9], leaf: [1, 0.12], grass: [1.62, 1.25, 1.6, 0.24], bodies: [0.5, 0.2, 0.25, 0.62], air: [0.8, 0.9, '#ccd3d4', 0.35], light: [1.04, '#fff0d8', 0.6, 1.0, '#c8d0d6', 0.65], grade: [1.0, 0.26, 0.004], shadows: '#fff1dc', lights: '#fffdf8', frame: 0.16, shade: 1.0, bloom: 0.3 },
+  s: { ...F, name: 'Sober', paint: [1.05, 0.14, 0, 0.86], leaf: [1, 0.05], grass: [1.6, 1.25, 1.6, 0.3], bodies: [0.4, 0.15, 0.15, 0.58], air: [0.6, 0.8, '#c9cecd', 0.45], light: [1.06, '#fff2de', 0.7, 1.08, '#ccd1d4', 0.7], grade: [0.98, 0.24, 0.004], shadows: '#fff2de', lights: '#fffefb', frame: 0.12, shade: 1.05, bloom: 0.25 },
+  h: { ...F, name: 'Harsh', paint: [1.2, 0.08, 0, 0.72], leaf: [1.1, 0], grass: [1.35, 1.1, 2.4, 0.42], bodies: [0.35, 0.1, 0.15, 0.5], air: [0.25, 0.42, '#8f979c', 0.62], light: [1.22, '#f4ead8', 0.75, 0.88, '#a2abb2', 0.7], grade: [0.88, 0.36, 0.003], shadows: '#f1f1ee', lights: '#fbf7ef', frame: 0.28, shade: 1.1, bloom: 0.35, gloom: 0.75 },
+  p: { ...F, name: 'Painted', paint: [1, 0.3, 0, 1], leaf: [1, 0.1], grass: [1.62, 1.25, 1.6, 0.26], bodies: [0.6, 0.2, 0.2, 0.7], air: [0.75, 0.9, '#cbd6da', 0.35], light: [1.16, '#ffe9c6', 0.6, 0.92, '#b7c4d6', 0.5], grade: [1.02, 0.32, 0.002], shadows: '#fff0e0', lights: '#fffaf0', frame: 0.2, shade: 1.05, bloom: 0.35 },
 };
 
 const read = (v: string | null): Look | null => (v === null ? null : v === '1' || v === 'classic' ? 'classic' : v === '2' || v === 'painted' ? USUAL : v in STYLES ? (v as Mood) : null);
