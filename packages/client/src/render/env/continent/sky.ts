@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { worldUniforms } from '../../materials/index.ts';
+import { PAINTED, worldUniforms } from '../../materials/index.ts';
 import { lightUniforms } from './light.ts';
 
 /**
@@ -28,7 +28,9 @@ float fbm( vec2 p ) { return n2( p ) * 0.50 + n2( p * 2.1 + 3.1 ) * 0.27 + n2( p
 float ring( vec2 p, float P ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); float a = mod( i.x, P ), b = mod( i.x + 1.0, P ); return mix( mix( h2( vec2( a, i.y ) ), h2( vec2( b, i.y ) ), f.x ), mix( h2( vec2( a, i.y + 1.0 ) ), h2( vec2( b, i.y + 1.0 ) ), f.x ), f.y ); }
 float ball( vec2 p, float P ) { float v = abs( ring( p, P ) * 2.0 - 1.0 ); return v * ( 2.0 - v ); }
 float swell( vec2 p, float P ) { return ring( p + vec2( 0.0, 31.0 ), P ) * 0.38 + ring( vec2( p.x * 0.5, p.y * 0.5 + 20.0 ), P * 0.5 ) * 0.62; }
-void main() {
+${PAINTED ? `// Clouds are painted as the leaves are: three tones with an edge between them, and the edge is made of round dabs.
+float tones( float body, float dab ) { float b = body + dab * 0.14; return mix( body, 0.16 + smoothstep( 0.36, 0.48, b ) * 0.42 + smoothstep( 0.66, 0.76, b ) * 0.40, 0.55 ); }
+` : ''}void main() {
   vec3 d = normalize( vDir );
   float up = max( d.y, 0.0 );
   vec3 col = mix( uHorizon, uMid, smoothstep( 0.0, 0.20, up ) );
@@ -89,6 +91,7 @@ void main() {
       float crumbs = fbm( p * 3.1 + bend - drift * 1.4 ), c = fbm( p * 0.62 + bend * 0.35 + 11.0 ) + ( crumbs - 0.5 ) * 0.34;
       float toSun = fbm( ( p + uHazeDir.xz * 0.20 ) * 0.62 + bend * 0.35 + 11.0 ) + ( crumbs - 0.5 ) * 0.20;
       float dense = smoothstep( 0.24, 0.52, c ), body = clamp( 0.62 + ( c - toSun ) * 3.0 - ( c - 0.24 ) * 1.15, 0.0, 1.0 );
+      ${PAINTED ? 'body = tones( body, ( n2( p * 9.0 + bend * 2.0 ) - 0.5 ) * 0.9 );' : ''}
       vec3 heap = mix( uUnder, lit, smoothstep( 0.05, 0.85, body ) * 0.85 ) + flare * ( 0.4 + body );
       // Smoke is lit from below by what burns.
       heap = mix( heap, vec3( 0.62, 0.17, 0.05 ), uEmber * exp( - up * 5.0 ) * smoothstep( 0.35, 0.8, c ) * 0.55 );
@@ -108,10 +111,12 @@ void main() {
         vec2 q = vec2( u * 3.0, high * 1.7 + P );
         float r = ball( q, P * 3.0 ) * 0.62 + ball( q * 2.0 + vec2( 1.0, 3.7 ), P * 6.0 ) * 0.26, rim_ = lift * 1.12 + ( r - 0.42 ) * 0.60 * smoothstep( 0.02, 0.40, high ) - high;
         float f = rim_ + ( ball( q * 5.0 + vec2( 0.0, 4.0 ), P * 15.0 ) * 0.10 + ball( q * 11.0 + vec2( 0.0, 6.0 ), P * 33.0 ) * 0.05 - 0.07 ) * ( 1.0 - smoothstep( 0.05, 0.30, rim_ ) );
-        float dense = smoothstep( 0.0, 0.16 - 0.025 * float( k ), f ) * smoothstep( - 0.06, 0.05, high + ( r - 0.5 ) * 0.08 ) * smoothstep( 0.0, 0.14, lift );
+        ${PAINTED ? 'float dab = ball( q * 4.0 + vec2( 0.0, 2.3 ), P * 12.0 ) - 0.55; f += dab * 0.13 * ( 1.0 - smoothstep( 0.02, 0.26, rim_ ) );' : ''}
+        float dense = smoothstep( 0.0, ${PAINTED ? '0.075 - 0.012 * float( k )' : '0.16 - 0.025 * float( k )'}, f ) * smoothstep( - 0.06, 0.05, high + ( r - 0.5 ) * 0.08 ) * smoothstep( 0.0, 0.14, lift );
         if ( dense < 0.004 ) continue;
         // Inside, light that rolls over large forms: bright on top and toward the sun, blue below, and nowhere a crease.
         float body = clamp( 0.28 + 0.58 * smoothstep( - 0.05, 0.85, high / max( lift, 0.25 ) ) + ( swell( q, P * 3.0 ) - swell( q + vec2( side * 0.55, 0.62 ), P * 3.0 ) ) * 0.85 + ( r - 0.45 ) * 0.16, 0.0, 1.0 ) * ( 1.0 - 0.45 * closed );
+        ${PAINTED ? 'body = tones( body, dab );' : ''}
         vec3 heap = mix( uUnder, lit, smoothstep( 0.05, 0.95, body ) ) + uSunCol * ( 0.08 * smoothstep( 0.7, 1.0, body ) + pow( s, 10.0 ) * ( 1.0 - smoothstep( 0.0, 0.3, f ) ) * 0.7 ) * shine + flare * ( 0.3 + body );
         heap = mix( heap, vec3( 0.62, 0.17, 0.05 ), uEmber * ( 1.0 - smoothstep( 0.0, 0.5, high ) ) * 0.5 );
         col = mix( col, mix( heap, mix( uHorizon, uMid, 0.4 ), row.w ), dense * 0.97 );

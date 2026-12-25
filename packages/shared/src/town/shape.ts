@@ -1,3 +1,4 @@
+import { atan2, cos, hypot, sin } from '../exact.ts';
 /** Points, lines and boxes on the ground: all the geometry a town is laid out with. +z is the front of everything, yaw 0 looks along +z. */
 export interface Pt { x: number; z: number }
 /** A box on the ground. `yaw`: where its front looks. */
@@ -5,23 +6,16 @@ export interface Rect extends Pt { hx: number; hz: number; yaw: number }
 /** Four corners: front left, front right, back right, back left, as somebody sees them who stands in the plot and looks at the street. */
 export type Quad = readonly [Pt, Pt, Pt, Pt];
 
-/**
- * How far, by nothing but the four operations and a square root, in the order in which our server's `Math.hypot` takes them: the same to the last
- * digit as there, in every browser, and three times as fast. `Math.hypot` itself may round as it likes.
- */
-export function hypot(x: number, z: number): number {
-  const a = x < 0 ? -x : x, b = z < 0 ? -z : z, most = a > b ? a : b; if (most === 0) return 0;
-  const u = a / most, v = b / most; return Math.sqrt(u * u + v * v) * most;
-}
+export { hypot };
 export const far = (a: Pt, b: Pt): number => hypot(a.x - b.x, a.z - b.z);
 export const mix = (a: Pt, b: Pt, t: number): Pt => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t });
 /** From a point, `right` along its front and `out` the way it looks. */
-export const from = (o: Pt & { yaw: number }, right: number, out: number): Pt => { const c = Math.cos(o.yaw), s = Math.sin(o.yaw); return { x: o.x + c * right + s * out, z: o.z - s * right + c * out }; };
+export const from = (o: Pt & { yaw: number }, right: number, out: number): Pt => { const c = cos(o.yaw), s = sin(o.yaw); return { x: o.x + c * right + s * out, z: o.z - s * right + c * out }; };
 /** The same backwards: where a point lies, seen from there. */
-export const seenFrom = (o: Pt & { yaw: number }, p: Pt): [right: number, out: number] => { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), dx = p.x - o.x, dz = p.z - o.z; return [dx * c - dz * s, dx * s + dz * c]; };
-export const turnOf = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+export const seenFrom = (o: Pt & { yaw: number }, p: Pt): [right: number, out: number] => { const c = cos(o.yaw), s = sin(o.yaw), dx = p.x - o.x, dz = p.z - o.z; return [dx * c - dz * s, dx * s + dz * c]; };
+export const turnOf = (a: number): number => atan2(sin(a), cos(a));
 /** Which way +z looks for something that stands along the line a, b with its front to the left or right of it. */
-export const alongYaw = (a: Pt, b: Pt): number => Math.atan2(-(b.z - a.z), b.x - a.x);
+export const alongYaw = (a: Pt, b: Pt): number => atan2(-(b.z - a.z), b.x - a.x);
 
 /** Metres from a point to a piece of line, and how far along it (0..1). */
 export function toPiece(p: Pt, a: Pt, b: Pt): { d: number; t: number } {
@@ -67,7 +61,7 @@ export function clash(a: readonly Pt[], b: readonly Pt[], gap: number): boolean 
   return true;
 }
 export function cornersOf(r: Rect, more = 0): Quad {
-  const c = Math.cos(r.yaw), s = Math.sin(r.yaw), at = (right: number, out: number): Pt => ({ x: r.x + c * right + s * out, z: r.z - s * right + c * out });
+  const c = cos(r.yaw), s = sin(r.yaw), at = (right: number, out: number): Pt => ({ x: r.x + c * right + s * out, z: r.z - s * right + c * out });
   return [at(-r.hx - more, r.hz + more), at(r.hx + more, r.hz + more), at(r.hx + more, -r.hz - more), at(-r.hx - more, -r.hz - more)];
 }
 /** Metres from a point to a box, 0 inside. */

@@ -1,3 +1,4 @@
+import { cos as exactCos, sin as exactSin } from '../exact.ts';
 import { FOOTPRINTS, structureColliders, type StructureKind } from '../frontier/layout.ts';
 import { halvesOf } from './furnish.ts';
 import { hypot, areaOf, clash, cornersOf, far, from, mix, offPiece, toRim, within, type Pt } from './shape.ts';
@@ -34,7 +35,7 @@ export function faultsOf(t: Town, land: TownLand): string[] {
   // ── From the market to every door ──
   const mid: Pt = t.wake, G = 0.4, R = Math.ceil((Math.max(t.r, ...[...t.doors.values()].map((d) => far(d, t))) + 8) / G), W = 2 * R + 1, shut = new Uint8Array(W * W), body = 0.36, cx = t.x, cz = t.z;
   for (const c of structureColliders(solid)) {
-    const r = c.k === 'circle' ? c.r + body : hypot(c.hx, c.hz) + body, i0 = Math.max(0, Math.floor((c.x - r - cx) / G) + R), i1 = Math.min(W - 1, Math.ceil((c.x + r - cx) / G) + R), k0 = Math.max(0, Math.floor((c.z - r - cz) / G) + R), k1 = Math.min(W - 1, Math.ceil((c.z + r - cz) / G) + R), cos = c.k === 'box' ? Math.cos(c.yaw) : 1, sin = c.k === 'box' ? Math.sin(c.yaw) : 0;
+    const r = c.k === 'circle' ? c.r + body : hypot(c.hx, c.hz) + body, i0 = Math.max(0, Math.floor((c.x - r - cx) / G) + R), i1 = Math.min(W - 1, Math.ceil((c.x + r - cx) / G) + R), k0 = Math.max(0, Math.floor((c.z - r - cz) / G) + R), k1 = Math.min(W - 1, Math.ceil((c.z + r - cz) / G) + R), cos = c.k === 'box' ? exactCos(c.yaw) : 1, sin = c.k === 'box' ? exactSin(c.yaw) : 0;
     for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) { const x = cx + (i - R) * G - c.x, z = cz + (k - R) * G - c.z; if (c.k === 'circle' ? x * x + z * z < r * r : hypot(Math.max(0, Math.abs(x * cos - z * sin) - c.hx), Math.max(0, Math.abs(x * sin + z * cos) - c.hz)) < body) shut[k * W + i] = 1; }
   }
   const cell = (p: Pt): number => (Math.round((p.z - cz) / G) + R) * W + Math.round((p.x - cx) / G) + R, open = (p: Pt): number => { const c = cell(p); for (let r = 0; r < 5; r++) for (let k = -r; k <= r; k++) for (let i = -r; i <= r; i++) if (!shut[c + k * W + i]) return c + k * W + i; return -1; };

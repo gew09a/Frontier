@@ -1,3 +1,4 @@
+import { cos, hypot, sin } from '../exact.ts';
 import { extentOf, trianglesOf, type Drawn, type Model, type Trouble } from './drawn.ts';
 import { INSIDE } from './roads.ts';
 
@@ -16,7 +17,7 @@ function piecesOf(m: Model): Piece[] {
   for (let v = 0; v < up.length; v++) { const r = root(v); let o = own.get(r); if (!o) own.set(r, o = { v: [], n: new Map() }); o.v.push(pts[v * 3]!, pts[v * 3 + 1]!, pts[v * 3 + 2]!); }
   for (let i = 0; i < f.length; i += 3) {
     const a = id[f[i]!]! * 3, b = id[f[i + 1]!]! * 3, c = id[f[i + 2]!]! * 3, ux = pts[b]! - pts[a]!, uy = pts[b + 1]! - pts[a + 1]!, uz = pts[b + 2]! - pts[a + 2]!, vx = pts[c]! - pts[a]!, vy = pts[c + 1]! - pts[a + 1]!, vz = pts[c + 2]! - pts[a + 2]!;
-    let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const l = Math.hypot(x, y, z); if (l < 1e-6) continue; const s = (x || y || z) < 0 ? -1 / l : 1 / l; x *= s; y *= s; z *= s;
+    let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const l = hypot(x, y, z); if (l < 1e-6) continue; const s = (x || y || z) < 0 ? -1 / l : 1 / l; x *= s; y *= s; z *= s;
     const n = own.get(root(id[f[i]!]!))!.n; if (n.size < 14) n.set(`${Math.round(x * 5)},${Math.round(y * 5)},${Math.round(z * 5)}`, [x, y, z]);
   }
   out = [...own.values()].filter(({ v }) => { for (let k = 0; k < 3; k++) { let lo = Infinity, hi = -Infinity; for (let i = k; i < v.length; i += 3) { lo = Math.min(lo, v[i]!); hi = Math.max(hi, v[i]!); } if (hi - lo > SMALL) return true; } return false; }).map(({ v, n }) => ({ p: Float32Array.from(v), n: Float32Array.from([...n.values()].flat()) }));
@@ -27,10 +28,10 @@ const placed = new WeakMap<Drawn, Placed[]>();
 /** The same where they are in the world. A house counts as filled up to the eaves: whatever stands in its wall from outside stands in its room as well. */
 function placedOf(d: Drawn): Placed[] {
   let out = placed.get(d); if (out) return out;
-  const c = Math.cos(d.yaw), s = Math.sin(d.yaw), put = (q: Piece): Placed => {
+  const c = cos(d.yaw), s = sin(d.yaw), put = (q: Piece): Placed => {
     const p = new Float32Array(q.p.length), n = new Float32Array(q.n.length), b = Float32Array.of(Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity);
     for (let i = 0; i < p.length; i += 3) { const x = q.p[i]! * d.sx, z = q.p[i + 2]! * d.sz; p[i] = d.x + x * c + z * s; p[i + 1] = d.y + q.p[i + 1]! * d.sy + x * (d.right ?? 0) + z * (d.front ?? 0); p[i + 2] = d.z - x * s + z * c; for (let k = 0; k < 3; k++) { b[k * 2] = Math.min(b[k * 2]!, p[i + k]!); b[k * 2 + 1] = Math.max(b[k * 2 + 1]!, p[i + k]!); } }
-    for (let i = 0; i < n.length; i += 3) { const x = q.n[i]! / d.sx, y = q.n[i + 1]! / d.sy, z = q.n[i + 2]! / d.sz, l = Math.hypot(x, y, z); n[i] = (x * c + z * s) / l; n[i + 1] = y / l; n[i + 2] = (z * c - x * s) / l; }
+    for (let i = 0; i < n.length; i += 3) { const x = q.n[i]! / d.sx, y = q.n[i + 1]! / d.sy, z = q.n[i + 2]! / d.sz, l = hypot(x, y, z); n[i] = (x * c + z * s) / l; n[i + 1] = y / l; n[i + 2] = (z * c - x * s) / l; }
     return { p, n, b };
   };
   const all = [...piecesOf(d.model)]; if (d.solid) { const [x, z, h] = d.solid; all.push({ p: Float32Array.from([-x, 0.2, -z, x, 0.2, -z, x, 0.2, z, -x, 0.2, z, -x, h, -z, x, h, -z, x, h, z, -x, h, z].map((v, i) => (i % 3 === 0 ? v / d.sx : v))), n: Float32Array.of(1, 0, 0, 0, 1, 0, 0, 0, 1) }); }
@@ -49,7 +50,7 @@ function depth(a: Placed, b: Placed, enough: number): number {
   if (!along(1, 0, 0) || !along(0, 1, 0) || !along(0, 0, 1)) return 0;
   for (const n of [a.n, b.n]) for (let i = 0; i < n.length; i += 3) if (!along(n[i]!, n[i + 1]!, n[i + 2]!)) return 0;
   // Edge against edge: enough ways round in the plane and leaning.
-  for (let k = 0; k < 8; k++) { const t = (k * Math.PI) / 8, x = Math.cos(t), z = Math.sin(t); if (!along(x, 0, z) || !along(x * 0.707, 0.707, z * 0.707) || !along(x * 0.707, -0.707, z * 0.707)) return 0; }
+  for (let k = 0; k < 8; k++) { const t = (k * Math.PI) / 8, x = cos(t), z = sin(t); if (!along(x, 0, z) || !along(x * 0.707, 0.707, z * 0.707) || !along(x * 0.707, -0.707, z * 0.707)) return 0; }
   return least;
 }
 /** Together on purpose: a wall and its gate, a tree and the bench round it, a house and what hangs on it. Both ways round. */
@@ -103,7 +104,7 @@ export function throughFloors(list: readonly Drawn[]): Trouble[] {
     const e = extentOf(d); let deep = 0, what: Drawn | null = null;
     for (const f of cells.get(Math.floor(d.x / CELL) * 4096 + Math.floor(d.z / CELL)) ?? []) {
       const q = extentOf(f); if (e.x1 < q.x0 || e.x0 > q.x1 || e.z1 < q.z0 || e.z0 > q.z1 || e.y0 > q.y1 || e.y1 < q.y0) continue;
-      const b = f.solid ? [-f.solid[0], f.solid[0], -f.solid[1], f.solid[1]] as const : coverOf(f), c = Math.cos(f.yaw), n = Math.sin(f.yaw), t = trianglesOf(d);
+      const b = f.solid ? [-f.solid[0], f.solid[0], -f.solid[1], f.solid[1]] as const : coverOf(f), c = cos(f.yaw), n = sin(f.yaw), t = trianglesOf(d);
       for (let i = 0; i < t.length; i += 3) { if (t[i + 1]! > q.y1) continue; const x = t[i]! - f.x, z = t[i + 2]! - f.z, u = x * c - z * n, v = x * n + z * c, inside = Math.min(u - b[0], b[1] - u, v - b[2], b[3] - v); if (inside > deep) { deep = inside; what = f; } }
     }
     if (what && deep > MOST) out.push({ rule: 'green', what: d.kind, x: d.x, z: d.z, much: deep, say: `comes up ${deep.toFixed(1)} m inside ${what.kind}` });

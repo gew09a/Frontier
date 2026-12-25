@@ -1,3 +1,4 @@
+import { cos, sin } from '../exact.ts';
 import { brookAt } from './brook.ts';
 import { troddenAt } from './dress.ts';
 import { valeHeight } from './relief.ts';
@@ -13,11 +14,11 @@ import { AREAS, VALE_BOUNDS, areaReach, galleryDistance, keepDistance, lakeAt, q
 export interface ValeGround { town: number; road: number; farm: number; forest: number; pine: number; heath: number; web: number; stone: number; shore: number; grave: number; blight: number }
 
 /** Slow drifts from 0 to 1, a hundred metres or so across: where a wood opens into a glade. */
-const drift = (x: number, z: number): number => 0.5 + 0.28 * Math.sin(x * 0.031 + 1.4 * Math.sin(z * 0.017 + 0.6) + 2.1) + 0.22 * Math.cos(z * 0.039 - 1.2 * Math.sin(x * 0.021) + 0.9);
+const drift = (x: number, z: number): number => 0.5 + 0.28 * sin(x * 0.031 + 1.4 * sin(z * 0.017 + 0.6) + 2.1) + 0.22 * cos(z * 0.039 - 1.2 * sin(x * 0.021) + 0.9);
 
 /** Fields lie at an angle to the map, about 30 by 22 metres each. */
-const TILT = 0.35, CT = Math.cos(TILT), ST = Math.sin(TILT), PLOT_X = 30, PLOT_Z = 22;
-const plotHash = (a: number, b: number): number => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+const TILT = 0.35, CT = cos(TILT), ST = sin(TILT), PLOT_X = 30, PLOT_Z = 22;
+const plotHash = (a: number, b: number): number => { const s = sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 /** Which field a point lies in, how far it is from the field's edge, and where the field's middle is. */
 export function plotAt(x: number, z: number): { id: number; edge: number; x: number; z: number } {
   const u = (x * CT - z * ST) / PLOT_X, v = (x * ST + z * CT) / PLOT_Z, a = Math.floor(u), b = Math.floor(v), mu = (a + 0.5) * PLOT_X, mv = (b + 0.5) * PLOT_Z;
@@ -37,7 +38,7 @@ const TREELINE = [14.5, 21] as const;
 function lark(x: number, z: number, wobble: number): number { const { d, y } = brookAt(x, z); return d > 7.5 ? 0 : (1 - smooth(3.6, 6.4, d + wobble * 0.08)) * (1 - smooth(0.7, 1.7, valeHeight(x, z) - y)); }
 
 export function valeGround(x: number, z: number): ValeGround {
-  const wobble = Math.sin(x * 0.07 + 1.3) * 5 + Math.sin(z * 0.061 - x * 0.023) * 6;
+  const wobble = sin(x * 0.07 + 1.3) * 5 + sin(z * 0.061 - x * 0.023) * 6;
   const within = (id: AreaId, soft: number) => { const { r } = AREAS[id]; return 1 - smooth(r - soft, r + soft * 0.5, areaReach(id, x, z) * r + wobble); };
   const edge = Math.min(x - VALE_BOUNDS.minX, VALE_BOUNDS.maxX - x, z - VALE_BOUNDS.minZ, VALE_BOUNDS.maxZ - z), way = valeRoadDistance(x, z);
   const web = within('webwood', 26), town = townDistance(x, z);

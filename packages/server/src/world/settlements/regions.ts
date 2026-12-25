@@ -16,15 +16,15 @@ function* thingsNear(x: number, z: number, r: number): Iterable<Keep> {
     for (const v of c.villagers) yield { x: v.x, z: v.z, r: 1 };
   }
 }
-/** One circle for every few metres in which something stands. */
+/** A circle for everything that stands there, but none for what lies within a larger one beside it: a gibbet by a fence is still a gibbet. */
 export function keepsNear(x: number, z: number): Keep[] {
-  const found = new Map<string, Keep>();
+  const found = new Map<string, Keep[]>();
   for (const k of thingsNear(x, z, SIGHT_M)) {
     if (Math.hypot(k.x - x, k.z - z) > SIGHT_M) continue;
-    const at = `${Math.round(k.x / GRAIN_M)},${Math.round(k.z / GRAIN_M)}`, old = found.get(at), r = Math.round((k.r + 0.5) * 2) / 2;
-    if (!old || r > old.r) found.set(at, { x: Math.round(k.x), z: Math.round(k.z), r });
+    const at = `${Math.round(k.x / GRAIN_M)},${Math.round(k.z / GRAIN_M)}`, one: Keep = { x: Math.round(k.x), z: Math.round(k.z), r: Math.round((k.r + 0.5) * 2) / 2 }, here = found.get(at) ?? [], holds = (a: Keep, b: Keep): boolean => Math.hypot(a.x - b.x, a.z - b.z) + b.r <= a.r + 0.5;
+    if (here.some((o) => holds(o, one))) continue; found.set(at, [...here.filter((o) => !holds(one, o)), one]);
   }
-  return [...found.values()];
+  return [...found.values()].flat();
 }
 
 /** Why nobody may plant a charter here, if it is because of a region. */

@@ -145,7 +145,7 @@ const SKIN_FRAG_COLOR = /* glsl */`
   if ( uAround.w > 0.0 && vRim.a > 5.0 ) {
     float lies = dot( uAround.rgb, vec3( 0.30, 0.56, 0.14 ) ) + 0.004, own = dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) + 0.004, much = mix( 0.3, 1.0, smoothstep( 5.0, 20.0, length( vViewPosition ) ) ) * ( 1.0 - min( vFx.x, 1.0 ) );
     float alike = 1.0 - smoothstep( 0.8, 2.2, abs( log2( own / lies ) ) );
-    diffuseColor.rgb *= mix( vec3( 1.0 ), clamp( 1.0 - 0.36 * ( uAround.rgb / lies - 1.0 ), 0.62, 1.34 ) * mix( 1.0, mix( 1.8, 0.54, smoothstep( 0.085, 0.105, lies ) ), alike ), much );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), clamp( 1.0 - 0.36 * ( uAround.rgb / lies - 1.0 ), 0.62, 1.34 ) * vec3( 1.0, 0.93, 1.0 ) * mix( 1.0, mix( 1.8, 0.54, smoothstep( 0.085, 0.105, lies ) ), alike ), much );
   }` : ''}
   diffuseColor.rgb = mix( diffuseColor.rgb, vCast.rgb, castMask );
 `;

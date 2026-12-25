@@ -1,3 +1,4 @@
+import { cos, sin } from '../exact.ts';
 import type { Footprint, StructureKind } from '../frontier/layout.ts';
 
 /**
@@ -42,7 +43,7 @@ export const PLACE_SPAN: Readonly<Record<'wood_bridge' | 'stone_bridge' | 'rope_
 
 /** [kind, right, forward, yaw, scale]: metres from the middle of a place, front towards +z. */
 export type PlacePiece = readonly [kind: StructureKind, x: number, z: number, yaw?: number, s?: number];
-const E = Math.PI / 2, ring = (kind: StructureKind, n: number, d: number, from = 0, turn = Math.PI): PlacePiece[] => Array.from({ length: n }, (_, i): PlacePiece => { const a = from + (i / n) * Math.PI * 2; return [kind, Math.sin(a) * d, Math.cos(a) * d, a + turn]; });
+const E = Math.PI / 2, ring = (kind: StructureKind, n: number, d: number, from = 0, turn = Math.PI): PlacePiece[] => Array.from({ length: n }, (_, i): PlacePiece => { const a = from + (i / n) * Math.PI * 2; return [kind, sin(a) * d, cos(a) * d, a + turn]; });
 /** Places that are ready to be put down, one or two for each people. They also show how the pieces are meant to be used. */
 export const PLACE_LOOKS: Readonly<Record<string, readonly PlacePiece[]>> = {
   abbey_ruin: [['abbey_front', 0, 11], ['abbey_wall', -5.6, 6.6, E], ['abbey_wall', -5.6, 0.6, E], ['abbey_wall', 5.6, 6.6, -E], ['abbey_arch', 0, -6.5], ['abbey_pillar', -2.9, 4], ['abbey_pillar', 2.9, 4], ['abbey_pillar', -2.9, -1.2], ['abbey_tower', 9.4, 9], ['abbey_tomb', 0, -9.6], ['abbey_saint', -3.4, -9.8], ['fallen_bell', 6.6, 2.4, 1], ['rubble', 5.4, -2], ['rubble', -7.6, -5.4]],

@@ -1,3 +1,4 @@
+import { cos, hypot, sin } from '../exact.ts';
 import { CONTINENT_BOUNDS, CONTINENT_CLIMB, type BiomeId, type RegionId, type Site } from '../continent/api.ts';
 import { biomeAt, contHeight, contRoadDistance, contSites, contSlope, regionAt, waterAt } from '../continent/index.ts';
 import { hashString } from '../rng.ts';
@@ -16,14 +17,14 @@ export const walkable = (x: number, z: number): boolean => inside(x, z, 4) && (c
 /** Highest minus lowest within `r` metres. What is built there has to swallow it. */
 export function unevenness(x: number, z: number, r: number): number {
   let lo = contHeight(x, z), hi = lo;
-  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, h = contHeight(x + Math.sin(a) * r, z + Math.cos(a) * r); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, h = contHeight(x + sin(a) * r, z + cos(a) * r); lo = Math.min(lo, h); hi = Math.max(hi, h); }
   return hi - lo;
 }
 
 const WOODS: ReadonlySet<BiomeId> = new Set(['broadleaf', 'oldgrowth', 'mangrove', 'conifer', 'taiga', 'jungle', 'gloam']);
 /** Metres to water, looked for in eight directions; 60 when there is none. */
 export function shoreDistance(x: number, z: number): number {
-  for (const d of [4, 8, 14, 22, 34, 48]) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + d; if (depthAt(x + Math.sin(a) * d, z + Math.cos(a) * d) > 0.3) return d; }
+  for (const d of [4, 8, 14, 22, 34, 48]) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + d; if (depthAt(x + sin(a) * d, z + cos(a) * d) > 0.3) return d; }
   return 60;
 }
 /** How much a spot is as somebody wants it, 0 to 1. */
@@ -38,7 +39,7 @@ export function fits(want: Want, x: number, z: number): number {
     case 'flat': return Math.max(0, 1 - unevenness(x, z, 12) / 4);
     case 'high': case 'low': {
       let sum = 0;
-      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; sum += contHeight(x + Math.sin(a) * 70, z + Math.cos(a) * 70); }
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; sum += contHeight(x + sin(a) * 70, z + cos(a) * 70); }
       const over = contHeight(x, z) - sum / 8;
       return Math.max(0, Math.min(1, (want === 'high' ? over : -over) / 6));
     }
@@ -52,7 +53,7 @@ const GOLDEN = 2.399963;
 export function seek(at: Spot, within: number, wish: readonly Want[], ok: (x: number, z: number) => boolean, tries = 260): Spot | null {
   let best: Spot | null = null, score = -Infinity;
   for (let i = 0; i < tries; i++) {
-    const d = within * Math.sqrt(i / tries), a = i * GOLDEN, x = at.x + Math.sin(a) * d, z = at.z + Math.cos(a) * d;
+    const d = within * Math.sqrt(i / tries), a = i * GOLDEN, x = at.x + sin(a) * d, z = at.z + cos(a) * d;
     const near = -0.35 * (d / Math.max(1, within));
     // What is already worse than the best cannot win any more. Without wishes the first that will do is the nearest.
     if (near + wish.reduce((s, _, k) => s + 1 / (k + 1), 0) <= score || !ok(x, z)) continue;
@@ -101,7 +102,7 @@ export function sitesOf(region: RegionId): readonly Site[] {
     let best: Spot | null = null, far = -Infinity;
     for (const g of good ??= goodGround(region, survey)) {
       // The town in the middle, everything else where nobody is yet.
-      const d = list.length === 0 ? -Math.hypot(g.x - survey.middle.x, g.z - survey.middle.z) : Math.min(520, ...list.map((s) => Math.hypot(s.x - g.x, s.z - g.z))) - Math.hypot(g.x - survey.middle.x, g.z - survey.middle.z) * 0.12 + (kind === 'harbour' || kind === 'bridge' ? 700 * fits('shore', g.x, g.z) : 0);
+      const d = list.length === 0 ? -hypot(g.x - survey.middle.x, g.z - survey.middle.z) : Math.min(520, ...list.map((s) => hypot(s.x - g.x, s.z - g.z))) - hypot(g.x - survey.middle.x, g.z - survey.middle.z) * 0.12 + (kind === 'harbour' || kind === 'bridge' ? 700 * fits('shore', g.x, g.z) : 0);
       if (d > far) { far = d; best = g; }
     }
     if (!best) break;

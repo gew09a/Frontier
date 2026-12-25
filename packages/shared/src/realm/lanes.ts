@@ -1,3 +1,4 @@
+import { hypot } from '../exact.ts';
 import { contRoadDistance, contRoads, contSlope, waterAt } from '../continent/index.ts';
 import { holdOn } from '../war/defs.ts';
 import type { Spot } from './ground.ts';
@@ -23,17 +24,17 @@ export function laneBetween(a: Spot, b: Spot, free: (x: number, z: number) => bo
   const x0 = Math.min(a.x, b.x) - ROUND, z0 = Math.min(a.z, b.z) - ROUND, w = Math.ceil((Math.abs(a.x - b.x) + 2 * ROUND) / STEP), h = Math.ceil((Math.abs(a.z - b.z) + 2 * ROUND) / STEP), n = w * h;
   const at = (i: number): Spot => ({ x: x0 + (i % w) * STEP, z: z0 + Math.floor(i / w) * STEP }), of = (p: Spot): number => Math.round((p.z - z0) / STEP) * w + Math.round((p.x - x0) / STEP);
   const cost = new Float64Array(n).fill(Infinity), back = new Int32Array(n).fill(-1), shut = new Int8Array(n), dear = new Float32Array(n), from = of(a), to = of(b), open = new Set<number>([from]);
-  const price = (i: number): number => { if (!dear[i]) { const p = at(i), ends = i === from || i === to || Math.hypot(p.x - a.x, p.z - a.z) < 14 || Math.hypot(p.x - b.x, p.z - b.z) < 14; dear[i] = ends || (free(p.x, p.z) && !holdOn(p.x, p.z, 26) && contSlope(p.x, p.z, 4) < 0.6) ? 1 + contSlope(p.x, p.z, 6) * 5 + (wet(p.x, p.z) > TOO_DEEP ? BOARDS : wet(p.x, p.z) * 25) - (contRoadDistance(p.x, p.z) < 5 ? 0.35 : 0) : 1e6; } return dear[i]!; };
+  const price = (i: number): number => { if (!dear[i]) { const p = at(i), ends = i === from || i === to || hypot(p.x - a.x, p.z - a.z) < 14 || hypot(p.x - b.x, p.z - b.z) < 14; dear[i] = ends || (free(p.x, p.z) && !holdOn(p.x, p.z, 26) && contSlope(p.x, p.z, 4) < 0.6) ? 1 + contSlope(p.x, p.z, 6) * 5 + (wet(p.x, p.z) > TOO_DEEP ? BOARDS : wet(p.x, p.z) * 25) - (contRoadDistance(p.x, p.z) < 5 ? 0.35 : 0) : 1e6; } return dear[i]!; };
   cost[from] = 0;
   while (open.size) {
     let i = -1, low = Infinity; const goal = at(to);
-    for (const k of open) { const p = at(k), v = cost[k]! + Math.hypot(p.x - goal.x, p.z - goal.z) * 0.65; if (v < low) { low = v; i = k; } }
+    for (const k of open) { const p = at(k), v = cost[k]! + hypot(p.x - goal.x, p.z - goal.z) * 0.65; if (v < low) { low = v; i = k; } }
     open.delete(i); shut[i] = 1;
     if (i === to) break;
     const cx = i % w, cz = Math.floor(i / w);
     for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
       const nx = cx + dx, nz = cz + dz, k = nz * w + nx; if ((dx === 0 && dz === 0) || nx < 0 || nz < 0 || nx >= w || nz >= h || shut[k]) continue;
-      const c = cost[i]! + Math.hypot(dx, dz) * STEP * price(k); if (c < cost[k]! && c < 1e6) { cost[k] = c; back[k] = i; open.add(k); }
+      const c = cost[i]! + hypot(dx, dz) * STEP * price(k); if (c < cost[k]! && c < 1e6) { cost[k] = c; back[k] = i; open.add(k); }
     }
   }
   if (back[to] === -1) return null;
@@ -45,13 +46,13 @@ export function laneBetween(a: Spot, b: Spot, free: (x: number, z: number) => bo
 }
 /** Points of the land's roads near here, the nearest first and no two within ninety metres, since the nearest is often on the other bank: ends for a track that only has to reach a road. */
 export function roadEnds(from: Spot, most: number): Spot[] {
-  const all = contRoads().flatMap((r) => evenly(r.points, 20)).map((p) => ({ x: p.x, z: p.z, d: Math.hypot(p.x - from.x, p.z - from.z) })).filter((p) => p.d < most).sort((a, b) => a.d - b.d), out: Spot[] = [];
-  for (const p of all) if (out.length < 14 && !out.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 90)) out.push({ x: p.x, z: p.z });
+  const all = contRoads().flatMap((r) => evenly(r.points, 20)).map((p) => ({ x: p.x, z: p.z, d: hypot(p.x - from.x, p.z - from.z) })).filter((p) => p.d < most).sort((a, b) => a.d - b.d), out: Spot[] = [];
+  for (const p of all) if (out.length < 14 && !out.some((q) => hypot(q.x - p.x, q.z - p.z) < 90)) out.push({ x: p.x, z: p.z });
   return out;
 }
 /** Metres to the nearest track, no further than `most`. */
 export function laneDistance(lanes: readonly (readonly Spot[])[], x: number, z: number, most = 40): number {
   let d = most;
-  for (const l of lanes) for (const p of l) { const dx = Math.abs(p.x - x), dz = Math.abs(p.z - z); if (dx < d && dz < d) d = Math.min(d, Math.hypot(dx, dz)); }
+  for (const l of lanes) for (const p of l) { const dx = Math.abs(p.x - x), dz = Math.abs(p.z - z); if (dx < d && dz < d) d = Math.min(d, hypot(dx, dz)); }
   return d;
 }

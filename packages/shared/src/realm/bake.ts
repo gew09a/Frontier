@@ -1,3 +1,4 @@
+import { hypot } from '../exact.ts';
 import { standBack } from './back.ts';
 import type { RegionId } from '../continent/api.ts';
 import { contSites, theLand } from '../continent/index.ts';
@@ -52,7 +53,7 @@ const columns = (rows: readonly (readonly number[])[], n: number): number[][] =>
 const rows = (c: Columns): number[][] => { let x = 0, z = 0; return (c[0] ?? []).map((_, i) => c.map((l, k) => (k === 0 ? (x += l[i]!) : k === 1 ? (z += l[i]!) : l[i]!))); };
 const circle = (r: readonly number[]): Clearing => ({ x: r[0]! / 1000, z: r[1]! / 1000, r: r[2]! / 1000 }), circled = (c: Clearing): number[] => [mm(c.x), mm(c.z), mm(c.r)];
 /** What makes way for a building. plan.ts clears the same. */
-const roundIt = (s: Structure): Clearing => { const f = sizeOf(s.kind, s.s); return { x: s.x, z: s.z, r: mm(Math.hypot(f.hx, f.hz) + 2) / 1000 }; };
+const roundIt = (s: Structure): Clearing => { const f = sizeOf(s.kind, s.s); return { x: s.x, z: s.z, r: mm(hypot(f.hx, f.hz) + 2) / 1000 }; };
 export function packPlan(p: RegionPlan): BakedPlan {
   const { region, book: _book, places, people, structures, clearings, worn, planted, ...rest } = p, kinds = [...new Set(structures.map((s) => s.kind))], trees = [...new Set(planted.map((t) => t.kind))];
   // Most circles lie round a building, and follow from it well enough: a hand's breadth more or less is nothing to a tree.

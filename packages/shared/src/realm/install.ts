@@ -1,3 +1,4 @@
+import { hypot, sq } from '../exact.ts';
 import { contSites, forgetCells, nameSites, placeWaystone, raiseSites, setCellSource } from '../continent/index.ts';
 import { findCell } from '../finds/pieces.ts';
 import { BOOKS } from './books.ts';
@@ -16,9 +17,9 @@ import { openTownscapes, townPieces, townTrees } from './townscape.ts';
 /** What stands in a cell, for feet and for eyes. Loading this module is all it takes. */
 setCellSource((cx, cz) => {
   const c = realmCell(cx, cz), f = findCell(cx, cz), { clearings } = f, town = townPieces(cx, cz), planted = townTrees(cx, cz), more = town.length + f.structures.length > 0;
-  let scatter = clearings.length ? c.scatter.filter((t) => !clearings.some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (n.r + t.r) ** 2)) : c.scatter;
+  let scatter = clearings.length ? c.scatter.filter((t) => !clearings.some((n) => sq(n.x - t.x) + sq(n.z - t.z) < sq(n.r + t.r))) : c.scatter;
   // What grew there by itself makes way for a bed, a bench or a tree that somebody has planted.
-  if (town.length + planted.length > 0) scatter = [...scatter.filter((t) => ![...town, ...planted].some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (t.r + 2.4) ** 2)), ...planted];
+  if (town.length + planted.length > 0) scatter = [...scatter.filter((t) => ![...town, ...planted].some((n) => sq(n.x - t.x) + sq(n.z - t.z) < sq(t.r + 2.4))), ...planted];
   scatter = clearOfWonders(scatter, cx, cz);
   return { scatter, colliders: solidOf(more ? [...c.structures, ...f.structures, ...town] : c.structures) };
 });
@@ -37,7 +38,7 @@ export function settleRealm(): void {
   openTownscapes();
   for (const p of plans) for (const [site, at] of Object.entries(p.stones)) {
     placeWaystone(site, at);
-    const hub = [...p.places.values()].find((h) => h.hub && Math.hypot(h.hub.stone.x - at.x, h.hub.stone.z - at.z) < 0.1);
+    const hub = [...p.places.values()].find((h) => h.hub && hypot(h.hub.stone.x - at.x, h.hub.stone.z - at.z) < 0.1);
     if (hub) nameSites({ [site]: hub.row.name });
   }
 }
@@ -47,6 +48,6 @@ export function showStage(id: string, stage: TownStage, most: TownStage): HubPla
   const region = id.split(':')[0]!, plan = planOf(region as RegionId)!, place = plan.places.get(id)! as { hub: HubPlan }, h = plan.book.draft.hubs[id.slice(region.length + 1)]!, old = new Set(place.hub.structures), at = place.hub.town ?? createLocator(plan.book, () => {}).find(h.at), site = { ...contSites()[0]!, id, x: at.x, z: at.z, yaw: place.hub.town?.yaw ?? (hashString(id) % 628) / 100 };
   // At the stage it has, with everything its author has asked for.
   const own = { camp: 2, village: 4, town: 5, city: 6 }[h.kind] === stage && most === stage, hub = hubOfTown(id, h, site, own ? {} : { stage, most, wanted: growing(most), wall: stage >= 6 ? 'stone_wall' : stage === 5 ? 'palisade' : null }), open = plan as { structures: readonly Structure[]; clearings: readonly { x: number; z: number; r: number }[] };
-  open.structures = [...plan.structures.filter((s) => !old.has(s)), ...hub.structures]; open.clearings = [...plan.clearings, ...hub.lanes.map((l) => ({ x: l.x, z: l.z, r: l.r + 2 })), ...townOf(hub)!.strips.flatMap((q) => q.points.map((p) => ({ x: p.x, z: p.z, r: q.half + 2.4 }))), ...townOf(hub)!.plots.map((p) => ({ x: (p.quad[0].x + p.quad[2].x) / 2, z: (p.quad[0].z + p.quad[2].z) / 2, r: Math.hypot(p.w, p.d) / 2 + 1 }))]; place.hub = hub;
+  open.structures = [...plan.structures.filter((s) => !old.has(s)), ...hub.structures]; open.clearings = [...plan.clearings, ...hub.lanes.map((l) => ({ x: l.x, z: l.z, r: l.r + 2 })), ...townOf(hub)!.strips.flatMap((q) => q.points.map((p) => ({ x: p.x, z: p.z, r: q.half + 2.4 }))), ...townOf(hub)!.plots.map((p) => ({ x: (p.quad[0].x + p.quad[2].x) / 2, z: (p.quad[0].z + p.quad[2].z) / 2, r: hypot(p.w, p.d) / 2 + 1 }))]; place.hub = hub;
   const plans = BOOKS.map((b) => planOf(b.id)!); openHomes(plans); openTownscapes(); forgetCells(); return hub;
 }

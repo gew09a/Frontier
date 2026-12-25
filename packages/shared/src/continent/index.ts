@@ -1,3 +1,4 @@
+import { hypot } from '../exact.ts';
 import { type BiomeId, type BiomeMix, type Land, type RegionId, type RoadLine, type Site, type WaterAt } from './api.ts';
 import { forgetCells } from './ground.ts';
 import { STUB_LAND } from './stub.ts';
@@ -37,5 +38,5 @@ export const newBiomeMix = (): BiomeMix => ({ a: 'meadow', b: 'meadow', c: 'mead
 
 /** How steep it is, as rise over run. */
 export function contSlope(x: number, z: number, e = 1.6): number {
-  return Math.hypot(land.height(x + e, z) - land.height(x - e, z), land.height(x, z + e) - land.height(x, z - e)) / (2 * e);
+  return hypot(land.height(x + e, z) - land.height(x - e, z), land.height(x, z + e) - land.height(x, z - e)) / (2 * e);
 }

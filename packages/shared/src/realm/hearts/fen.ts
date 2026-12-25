@@ -1,3 +1,4 @@
+import { cos, sin } from '../../exact.ts';
 import type { Piece } from '../draft.ts';
 import { TOOLS, type Ground } from '../grounds.ts';
 import { ringOf, rows, type Tree } from './tools.ts';
@@ -17,8 +18,8 @@ export const FEN = {
     ...ringOf('haystack', 24, 18, 0.95, 0.26).filter((_, i) => i !== 23), ...ringOf('haystack', 13, 9.4, 0.85, 3.4).filter((_, i) => i !== 0 && i !== 12), ...ringOf('wind_hurdle', 9, 25.5, 1.1, 0.6, r, 0.15), ['sow_nest', 0, 0, any(r)], ...some('bone_pile', [[-3.6, -2], [3.4, -3.4]], r, 1, 0.7), ['reed_hut', -24, -22, 0.8], ['reed_hut', 24, -23, -0.8], ['reed_hut', 2, -31, 0], ['watchtower', -23, 22, 2.4, 1], ['net_rack', 20, 26, 0.5, 1.3], ['net_rack', 26, 21, 0.7, 1.3], ['campfire', 17, -29], ['log_pile', -12, -30, 0.2], ['cart', 9, 30, any(r)],
   ] },
   /** Lantern Island. The congregation, in rows, and what it looks at. There are gaps, and nobody moves up. */
-  congregation: { open: 14, spot: [0, -4.4], trees: (r) => Array.from({ length: 9 }, (_, i): Tree => { const a = -1.9 + (i / 8) * 3.8; return ['bogcypress', Math.sin(a) * 40, Math.cos(a) * 38, 0.8 + r() * 0.3]; }), want: ['flat'], crew: [[0, 13], [-13, 9], [13, 10], [0, 25]], gates: [[0, 37]], worn: [[0, -4, 6], [0, 4, 3], [0, 12, 3], [0, 20, 3], [0, 29, 3]], pieces: (r) => [
-    ...[11, 15.5, 20, 24.5, 29].flatMap((d, k) => [-1.05, -0.8, -0.55, -0.3, 0.3, 0.55, 0.8, 1.05].map((a): Piece => [k % 2 ? 'log_pile' : 'bench', Math.sin(a) * d, Math.cos(a) * d - 5, a + N, k % 2 ? 0.8 : 1])).filter(() => r() > 0.16), ['scaffold', 0, -13, S], ...([[0, -8.6], [-3, -9.4], [3, -9.4], [-6, -8.4], [6, -8.4]] as const).map(([x, z]): Piece => ['lamp_post', x, z]),
+  congregation: { open: 14, spot: [0, -4.4], trees: (r) => Array.from({ length: 9 }, (_, i): Tree => { const a = -1.9 + (i / 8) * 3.8; return ['bogcypress', sin(a) * 40, cos(a) * 38, 0.8 + r() * 0.3]; }), want: ['flat'], crew: [[0, 13], [-13, 9], [13, 10], [0, 25]], gates: [[0, 37]], worn: [[0, -4, 6], [0, 4, 3], [0, 12, 3], [0, 20, 3], [0, 29, 3]], pieces: (r) => [
+    ...[11, 15.5, 20, 24.5, 29].flatMap((d, k) => [-1.05, -0.8, -0.55, -0.3, 0.3, 0.55, 0.8, 1.05].map((a): Piece => [k % 2 ? 'log_pile' : 'bench', sin(a) * d, cos(a) * d - 5, a + N, k % 2 ? 0.8 : 1])).filter(() => r() > 0.16), ['scaffold', 0, -13, S], ...([[0, -8.6], [-3, -9.4], [3, -9.4], [-6, -8.4], [6, -8.4]] as const).map(([x, z]): Piece => ['lamp_post', x, z]),
     ...[-24, -16, 16, 24].map((x): Piece => ['grave_light', x, -9 - Math.abs(x) * 0.1, any(r)]), ['long_table', 11, -14, 0.3], ['long_table', -11, -14, -0.3], ...some('candle_cluster', [[-1.6, -6.4], [1.8, -6.2], [9, -11.4], [-9, -11.6]], r), ...some('crates', [[14, -17], [-14.6, -17]], r), ['stilt_hut', -25, -20, 0.6], ['stilt_hut', 25, -21, -0.6],
   ] },
   /** The Cuttings. Black steps going down, and on the fourth somebody who has taken his cap off. */
@@ -47,7 +48,7 @@ export const FEN = {
   ] },
   /** The Posts. One for each, wound up like a shell, the oldest in the middle. That one has no face. */
   shell_of_faces: { open: 20, spot: [1.8, 1.6], want: ['flat', 'open'], crew: [[-10, 0], [12, 9], [0, 24]], gates: [[0, 38]], worn: [[0, 0, 4], [0, 9, 3], [0, 17, 3], [0, 26, 3], [0, 34, 3]], pieces: (r) => [
-    ['old_stone', 0, 0, any(r)], ...Array.from({ length: 58 }, (_, i): Piece => { const a = 1.1 + 5.4 * Math.sqrt(i + 3), d = 1.5 + 3.95 * Math.sqrt(i + 1); return ['carved_post', Math.sin(a) * d, Math.cos(a) * d, a + N + j(r, 0.2), 0.95 + r() * 0.2]; }).filter(([, x, z]) => !(Math.abs(x) < 2.6 && z > 4)), ...ringOf('grave_light', 7, 35, 1, 0.45), ['long_table', 22, 29, 0.6], ['scaffold', 28, 24, 0.9], ...some('log_pile', [[17, 33, 1.2], [26, 31]], r), ['bench', 19, 26, 2.4], ['sod_hut', 33, 30, -2.2], ...some('flower_bed', [[-4, 3], [3.4, -4], [-9, -10], [12, -7]], r),
+    ['old_stone', 0, 0, any(r)], ...Array.from({ length: 58 }, (_, i): Piece => { const a = 1.1 + 5.4 * Math.sqrt(i + 3), d = 1.5 + 3.95 * Math.sqrt(i + 1); return ['carved_post', sin(a) * d, cos(a) * d, a + N + j(r, 0.2), 0.95 + r() * 0.2]; }).filter(([, x, z]) => !(Math.abs(x) < 2.6 && z > 4)), ...ringOf('grave_light', 7, 35, 1, 0.45), ['long_table', 22, 29, 0.6], ['scaffold', 28, 24, 0.9], ...some('log_pile', [[17, 33, 1.2], [26, 31]], r), ['bench', 19, 26, 2.4], ['sod_hut', 33, 30, -2.2], ...some('flower_bed', [[-4, 3], [3.4, -4], [-9, -10], [12, -7]], r),
   ] },
   /** The Standing Wood. Dead upright trees in two rows, so high and so straight that people take their hats off. */
   salt_nave: { open: 6, spot: [0, -27.4], trees: (r) => [...rows('snag', [-8, 8], [-32, -25.6, -19.2, -12.8, -6.4, 0, 6.4, 12.8, 19.2, 25.6, 32], r, 1.7, 0.04), ...rows('deadtree', [-17, 17], [-26, -13, 0, 13, 26], r, 1.5, 0.15), ...rows('saltpillar', [-12.6, 12.6], [-20, -4, 11], r, 0.9, 0.1)], want: ['flat'], crew: [[0, -9], [0, 12], [-14, 19]], gates: [[0, 38]], worn: [-24, -16, -8, 0, 8, 16, 24, 32].map((z): [number, number, number] => [0, z, 3.4]), pieces: (r) => [
@@ -80,7 +81,7 @@ export const FEN = {
   ] },
   /** The Bar. There is nothing here at all, not one plank in ninety years. Somebody has put down a stone for each. */
   ninety_stones: { open: 26, spot: [5, 6.4], want: ['open', 'flat'], crew: [[-18, -5], [19, 3]], gates: [[0, 26]], worn: [[4, 8, 4]], pieces: (r) => [
-    ...Array.from({ length: 45 }, (_, i): Piece => { const t = i / 44; return ['f_cairn', -44 + t * 88, -6 + Math.sin(t * Math.PI) * -9 + j(r, 0.3), any(r), 0.55 + r() * 0.25]; }), ['bench', 4, 9, N], ['f_bottle', 1.6, 8, any(r)], ['f_bottle', 0.4, 9, any(r)], ['f_bottle', -1, 8.4, any(r)], ['f_bottle', -2.2, 9.2, any(r)], ['lamp_post', 7.4, 9.4], ['tent', 11, 15, -2.4], ['campfire', 7, 14], ['f_pennant', 46, -4],
+    ...Array.from({ length: 45 }, (_, i): Piece => { const t = i / 44; return ['f_cairn', -44 + t * 88, -6 + sin(t * Math.PI) * -9 + j(r, 0.3), any(r), 0.55 + r() * 0.25]; }), ['bench', 4, 9, N], ['f_bottle', 1.6, 8, any(r)], ['f_bottle', 0.4, 9, any(r)], ['f_bottle', -1, 8.4, any(r)], ['f_bottle', -2.2, 9.2, any(r)], ['lamp_post', 7.4, 9.4], ['tent', 11, 15, -2.4], ['campfire', 7, 14], ['f_pennant', 46, -4],
   ] },
   /** The Stopped Mouths. Nineteen great hurdles in three ranks, and behind them, in a row, a light for each who went to hold them. */
   nineteen_hurdles: { open: 18, spot: [2, 25.6], want: ['shore', 'low', 'flat'], crew: [[0, -7], [-18, 7], [18, 7], [0, 19]], gates: [[0, 36], [-34, 0]], worn: [[0, 24, 6], ...[-24, -12, 0, 12, 24].flatMap((x) => [-7, 7].map((z): [number, number, number] => [x, z, 3]))], pieces: (r) => [
@@ -89,6 +90,6 @@ export const FEN = {
   ] },
   /** The Swallow. Everything that has ever come this far lies turned the way it went round, the nearer the closer. */
   way_down: { open: 16, spot: [8.4, 0], want: ['low'], crew: [[-13, 2], [4, 17], [16, -13]], gates: [[0, 38]], worn: [[0, 0, 6], [10, 0, 4]], pieces: (r) => [
-    ...some('dug_pit', [[0, 0, 1.6], [2.6, 1.4], [-2.4, 1.8], [-1, -2.8], [2.2, -2]], r), ...Array.from({ length: 40 }, (_, i): Piece => { const t = i / 39, a = t * turn * 2.6, d = 7.6 + t * 27; return [(['driftwood', 'barrels', 'rowboat', 'crates', 'driftwood', 'cart', 'door_wall', 'bench'] as const)[i % 8]!, Math.sin(a) * d, Math.cos(a) * d, a + E + 0.25, i % 8 === 2 ? 1.1 : 1]; }).filter(([, x, z]) => !(x > 5 && x < 14 && Math.abs(z) < 3)), ['ferry_post', 12.6, -3.6, E], ...ringOf('carved_post', 5, 38, 1, 0.5), ['f_ribs', -30, 24, 0.7, 1.5],
+    ...some('dug_pit', [[0, 0, 1.6], [2.6, 1.4], [-2.4, 1.8], [-1, -2.8], [2.2, -2]], r), ...Array.from({ length: 40 }, (_, i): Piece => { const t = i / 39, a = t * turn * 2.6, d = 7.6 + t * 27; return [(['driftwood', 'barrels', 'rowboat', 'crates', 'driftwood', 'cart', 'door_wall', 'bench'] as const)[i % 8]!, sin(a) * d, cos(a) * d, a + E + 0.25, i % 8 === 2 ? 1.1 : 1]; }).filter(([, x, z]) => !(x > 5 && x < 14 && Math.abs(z) < 3)), ['ferry_post', 12.6, -3.6, E], ...ringOf('carved_post', 5, 38, 1, 0.5), ['f_ribs', -30, 24, 0.7, 1.5],
   ] },
 } satisfies Record<string, Ground>;

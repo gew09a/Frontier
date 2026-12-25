@@ -1,3 +1,4 @@
+import { atan2, cos, exp, hypot, pow, sin, sq } from '../exact.ts';
 import { createHeightfield } from '../heightfield.ts';
 import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import { BROOK_DEEP, brookAt } from './brook.ts';
@@ -39,7 +40,7 @@ const FLAT = new Float64Array(PINS.flat());
 const lie = new Float64Array(3);
 function pinned(px0: number, pz0: number): Float64Array {
   // Asked a little way off, a different way everywhere: or one would see a round hill about every pin.
-  const x = px0 + 15 * Math.sin(pz0 * 0.041 + 0.7) + 9 * Math.sin(px0 * 0.052 + pz0 * 0.027 + 2.2) + 4 * Math.sin(pz0 * 0.119 - 0.4), z = pz0 + 15 * Math.sin(px0 * 0.037 - 1.1) + 9 * Math.cos(pz0 * 0.047 - px0 * 0.033 + 0.5) + 4 * Math.cos(px0 * 0.113 + 1.8);
+  const x = px0 + 15 * sin(pz0 * 0.041 + 0.7) + 9 * sin(px0 * 0.052 + pz0 * 0.027 + 2.2) + 4 * sin(pz0 * 0.119 - 0.4), z = pz0 + 15 * sin(px0 * 0.037 - 1.1) + 9 * cos(pz0 * 0.047 - px0 * 0.033 + 0.5) + 4 * cos(px0 * 0.113 + 1.8);
   let y = 0, rough = 0, crag = 0, sum = 0;
   // Asked for every corner of the map: plain numbers in a row, not little arrays.
   for (let i = 0; i < FLAT.length; i += 5) {
@@ -61,12 +62,12 @@ const SITES: readonly (readonly [x: number, z: number, r: number, soft: number, 
   [AREAS.tithepost.x + 2, AREAS.tithepost.z, 29, 14, 23.4], [AREAS.lookout.x + 4, AREAS.lookout.z, 20, 11, 32.4], [168, -96, 8, 9, 31.4], [AREAS.wagonroad.x, AREAS.wagonroad.z, 27, 14, 45], [AREAS.highfold.x, AREAS.highfold.z, 20, 14, 25.6], [-56, -76, 8, 10, 26.4], [-238, 262, 21, 15, 3.1], [-256, 150, 14, 14, 14], [-8, 256, 20, 16, 12], [54, 270, 16, 18, 13.4], [4, -196, 8, 9, 40.4], [-42, -182, 9, 9, 34.6],
 ];
 /** How much further than its least a site reaches in one direction: up to half as far again, and no two alike. */
-const sprawl = (angle: number, seed: number): number => 1.22 + 0.13 * Math.sin(angle * 2 + seed * 1.9) + 0.09 * Math.sin(angle * 3 - seed * 2.7);
+const sprawl = (angle: number, seed: number): number => 1.22 + 0.13 * sin(angle * 2 + seed * 1.9) + 0.09 * sin(angle * 3 - seed * 2.7);
 
 const hills = (x: number, z: number): number =>
-  Math.sin(x * 0.046 + 0.8) * Math.cos(z * 0.051 + 0.4) * 0.62 + Math.sin(x * 0.083 - z * 0.061 + 1.9) * 0.3 + Math.sin(x * 0.021 + z * 0.034) * 0.45 + Math.sin(x * 0.14 + 0.7) * Math.sin(z * 0.13 - 1.2) * 0.12;
+  sin(x * 0.046 + 0.8) * cos(z * 0.051 + 0.4) * 0.62 + sin(x * 0.083 - z * 0.061 + 1.9) * 0.3 + sin(x * 0.021 + z * 0.034) * 0.45 + sin(x * 0.14 + 0.7) * sin(z * 0.13 - 1.2) * 0.12;
 /** 0..1 in patches of thirty metres or so: where a scarp stands, and where it has come down and can be walked. */
-const broken = (x: number, z: number): number => 0.5 + 0.5 * Math.sin(x * 0.061 + 1.7 * Math.sin(z * 0.037) + 0.6) * Math.cos(z * 0.057 + 1.3 * Math.sin(x * 0.029) - 0.9);
+const broken = (x: number, z: number): number => 0.5 + 0.5 * sin(x * 0.061 + 1.7 * sin(z * 0.037) + 0.6) * cos(z * 0.057 + 1.3 * sin(x * 0.029) - 0.9);
 
 /** Height of one storey. */
 const STOREY = 7.5;
@@ -87,30 +88,30 @@ let pads: Pad[] | null = null;
 function padsOf(): Pad[] {
   if (pads) return pads;
   pads = []; const out: Pad[] = [];
-  for (const s of VALE_STRUCTURES) { if (!HOUSES.has(s.kind)) continue; const f = FOOTPRINTS[s.kind], r = (f.k === 'circle' ? f.r : f.k === 'none' ? (s.kind === 'stair_tower' ? 5.8 : 1.5) : Math.hypot(f.hx, f.hz)) * s.s + 0.5; out.push({ x: s.x, z: s.z, r, y: rawHeight(s.x, s.z) }); }
+  for (const s of VALE_STRUCTURES) { if (!HOUSES.has(s.kind)) continue; const f = FOOTPRINTS[s.kind], r = (f.k === 'circle' ? f.r : f.k === 'none' ? (s.kind === 'stair_tower' ? 5.8 : 1.5) : hypot(f.hx, f.hz)) * s.s + 0.5; out.push({ x: s.x, z: s.z, r, y: rawHeight(s.x, s.z) }); }
   return pads = out;
 }
 
 /** The far shore, bay after bay: how much further back the cliffs stand there, in shares of the lake. Between the bays they come down to the shingle. */
-const strip = (x: number, z: number): number => (x < 262 ? 0 : (0.02 + 0.17 * (0.5 + 0.5 * Math.sin(z * 0.157 - 1.563)) ** 0.8) * smooth(262, 274, x) * smooth(4, 16, z) * (1 - smooth(104, 114, z)));
+const strip = (x: number, z: number): number => (x < 262 ? 0 : (0.02 + 0.17 * pow(0.5 + 0.5 * sin(z * 0.157 - 1.563), 0.8)) * smooth(262, 274, x) * smooth(4, 16, z) * (1 - smooth(104, 114, z)));
 
 function rawHeight(x: number, z: number): number {
   const pin = pinned(x, z), crag = pin[2]!;
   let h = pin[0]! + hills(x, z) * pin[1]!;
   const cliffs = Math.min(1, crag * 1.25) * smooth(0.22, 0.5, broken(x, z));
-  if (cliffs > 0.01) h = mix(h, stepped(h + 0.8 * Math.sin(x * 0.19) * Math.sin(z * 0.17)), cliffs);
+  if (cliffs > 0.01) h = mix(h, stepped(h + 0.8 * sin(x * 0.19) * sin(z * 0.17)), cliffs);
   // Hollows, not ponds: only the lake lies below the water line.
-  if (h < 2.2) h = 1.2 + Math.exp(h - 2.2);
+  if (h < 2.2) h = 1.2 + exp(h - 2.2);
 
   for (let i = 0; i < SITES.length; i++) {
     const s = SITES[i]!, dx = x - s[0], dz = z - s[1], least = s[2], soft = s[3], far = least * 1.45 + soft, d2 = dx * dx + dz * dz;
     if (d2 > far * far) continue;
-    const r = least * sprawl(Math.atan2(dx, dz), i + 1);
+    const r = least * sprawl(atan2(dx, dz), i + 1);
     h = mix(s[4], h, smooth(r, r + soft, Math.sqrt(d2)));
   }
   // Fell's terraces: three steps in the hillside, each with a wall before it (built.ts), and a slope one can walk up where the wall leaves off.
   if (Math.abs(x + 260) < 42 && z > 146 && z < 208) {
-    const t = z - 146 + 0.0055 * (x + 260) ** 2, up = (edge: number): number => 1.5 * smooth(edge - 1.3, edge + 1.3, t);
+    const t = z - 146 + 0.0055 * sq(x + 260), up = (edge: number): number => 1.5 * smooth(edge - 1.3, edge + 1.3, t);
     h = mix(h, 14 + up(13) + up(25.8) + up(38), (1 - smooth(25, 40, Math.abs(x + 262))) * smooth(5, 11, t) * (1 - smooth(45, 60, t)));
   }
   if (Math.abs(x) < 95 && Math.abs(z - 120) < 95) h = mix(8, h, smooth(6, 26, townDistance(x, z)));
@@ -123,12 +124,12 @@ function rawHeight(x: number, z: number): number {
   const l = lakeAt(x, z);
   if (l < 1.75) {
     // The foot of the bluffs runs in and out: spurs that reach for the water, and gullies between them.
-    const tall = smooth(9, 18, h), foot = 1.12 + tall * (0.07 + 0.15 * Math.sin(x * 0.10 + 0.9) * Math.cos(z * 0.085 - 0.4) + 0.08 * Math.sin((x - z) * 0.19 + 1.6)) + strip(x, z);
+    const tall = smooth(9, 18, h), foot = 1.12 + tall * (0.07 + 0.15 * sin(x * 0.10 + 0.9) * cos(z * 0.085 - 0.4) + 0.08 * sin((x - z) * 0.19 + 1.6)) + strip(x, z);
     h = mix(WATER_Y + 0.55, h, smooth(foot - 0.04, foot + 0.38 - 0.13 * tall, l));
   }
   if (l > 1.1 && l < 2) {
     const ledges = smooth(3, 8, h) * (1 - smooth(1.6, 2, l)) * (0.35 + 0.65 * smooth(0.15, 0.4, broken(x + 40, z - 70))) * smooth(6, 20, way);
-    if (ledges > 0.01) h = mix(h, stepped(h + 1.5 * Math.sin(x * 0.09 + 1.2) + 1.1 * Math.sin(z * 0.12 + x * 0.05), 5.5) - 0.4, ledges);
+    if (ledges > 0.01) h = mix(h, stepped(h + 1.5 * sin(x * 0.09 + 1.2) + 1.1 * sin(z * 0.12 + x * 0.05), 5.5) - 0.4, ledges);
   }
   if (l < 1.08) h = mix(WATER_Y - 3.2, WATER_Y + 0.55, smooth(0.42, 1.08, l));
 
@@ -142,7 +143,7 @@ function rawHeight(x: number, z: number): number {
   if (Math.abs(x - QUARRY.x) < 75 && Math.abs(z - QUARRY.z) < 95) {
     const q = quarryDistance(x, z);
     if (q < 32) {
-      const top = mix(17.4 + 1.1 * Math.sin(x * 0.13 + z * 0.07), h, smooth(QUARRY.rim, 32, q)), pit = PIT_Y + 1.7 * smooth(56, 63, z + 2 * Math.sin(x * 0.2)) - 1.5 * smooth(2, -6, z + 2.4 * Math.sin(x * 0.17 + 1)), cut = mix(pit, top, smooth(0, 3.8, q)), ramp = mix(PIT_Y, h, smooth(-16, 27, q));
+      const top = mix(17.4 + 1.1 * sin(x * 0.13 + z * 0.07), h, smooth(QUARRY.rim, 32, q)), pit = PIT_Y + 1.7 * smooth(56, 63, z + 2 * sin(x * 0.2)) - 1.5 * smooth(2, -6, z + 2.4 * sin(x * 0.17 + 1)), cut = mix(pit, top, smooth(0, 3.8, q)), ramp = mix(PIT_Y, h, smooth(-16, 27, q));
       h = mix(cut, ramp, onRamp(x, z));
     }
     // The first gallery goes into the hill at the level of the floor. What it is roofed with is timber and hope.
@@ -151,7 +152,7 @@ function rawHeight(x: number, z: number): number {
   }
   // The castle's crag: broken off all around, a few paces from the foot of its walls. More of it has fallen in some places than in others.
   if (Math.abs(x + 36) < 90 && Math.abs(z + 260) < 90) {
-    const k = keepDistance(x, z), ledge = 4.5 + 3 * Math.sin(x * 0.11 + 0.5) * Math.cos(z * 0.09);
+    const k = keepDistance(x, z), ledge = 4.5 + 3 * sin(x * 0.11 + 0.5) * cos(z * 0.09);
     h = mix(54, h, mix(smooth(ledge, ledge + 10, k), smooth(0, 27, k), 1 - smooth(8, 20, way)));
   }
   // Within its own yard a house has its own way; between two of them the ground goes from one to the other.
@@ -161,14 +162,14 @@ function rawHeight(x: number, z: number): number {
   if (weight > 0) h = mix(h, sum / weight, most * smooth(-0.4, 2.2, way));
   if (x > 180 && z < -120) for (const b of BARROWS) { const d = barrowReach(b, x, z); if (d > 1.3) continue;
     // The mound stops at the walls of the door that leads into it: in there one walks on the level.
-    const s = Math.sin(b.turn), c = Math.cos(b.turn), dx = x - b.x - s * (b.long - 2), dz = z - b.z - c * (b.long - 2), beside = Math.max(Math.abs(dx * c - dz * s) - 4.4, Math.abs(dx * s + dz * c) - 5.2);
+    const s = sin(b.turn), c = cos(b.turn), dx = x - b.x - s * (b.long - 2), dz = z - b.z - c * (b.long - 2), beside = Math.max(Math.abs(dx * c - dz * s) - 4.4, Math.abs(dx * s + dz * c) - 5.2);
     h += 2.6 * (1 - smooth(0.3, 1.3, d)) * smooth(0, 2.4, beside); }
   // Last of all the Lark, which has had longer than anybody to make its bed: level at the bottom, and banks that are gentle on one side and steep on the other.
   const b = brookAt(x, z);
   if (b.d < 24) {
     // Where the land beside it lies lower than the water, it has built itself a bank, except in the lake.
     const rim = b.y + 0.3; if (h < rim && b.d < 9 && l > 1.02) h = mix(h, mix(rim, h, smooth(4.8, 9, b.d)), smooth(1.02, 1.16, l));
-    const bed = b.y - BROOK_DEEP, cut = h - bed, wide = 2.2 + Math.max(3.4, cut * (1.25 + 0.4 * Math.sin(x * 0.11 + z * 0.05) + 0.2 * Math.sin(z * 0.23 - x * 0.07)));
+    const bed = b.y - BROOK_DEEP, cut = h - bed, wide = 2.2 + Math.max(3.4, cut * (1.25 + 0.4 * sin(x * 0.11 + z * 0.05) + 0.2 * sin(z * 0.23 - x * 0.07)));
     if (cut > 0) h = mix(bed, h, smooth(1.7, wide, b.d)); else if (b.d < 7) h = mix(bed, h, smooth(1.7, 7, b.d));
   }
   return h;
@@ -197,5 +198,5 @@ export function valeHeight(x: number, z: number): number {
 export const VALE_CLIMB = 1.1;
 /** How steep it is, as rise over run: 1 is 45 degrees. */
 export function valeSlope(x: number, z: number, e = 1.6): number {
-  return Math.hypot(valeHeight(x + e, z) - valeHeight(x - e, z), valeHeight(x, z + e) - valeHeight(x, z - e)) / (2 * e);
+  return hypot(valeHeight(x + e, z) - valeHeight(x - e, z), valeHeight(x, z + e) - valeHeight(x, z - e)) / (2 * e);
 }

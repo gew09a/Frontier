@@ -1,3 +1,4 @@
+import { atan2 } from '../exact.ts';
 import { far, seenFrom, type Line, type Pt } from './shape.ts';
 import { halfAt } from './streets.ts';
 import type { Street } from './types.ts';
@@ -31,7 +32,7 @@ export function runTo(streets: readonly Street[], gate: Pt, mid: Pt): number {
 }
 /** The straight way from one spot of a street to another stays on the street. */
 function clearRun(s: Street, line: Line, a: number, b: number): boolean {
-  const p = line.on(a), q = line.on(b), l = far(p, q) || 1, base = { x: p.x, z: p.z, yaw: Math.atan2(q.x - p.x, q.z - p.z) }, n = Math.ceil(Math.abs(b - a) / 2);
+  const p = line.on(a), q = line.on(b), l = far(p, q) || 1, base = { x: p.x, z: p.z, yaw: atan2(q.x - p.x, q.z - p.z) }, n = Math.ceil(Math.abs(b - a) / 2);
   for (let i = 1; i < n; i++) { const at = a + ((b - a) * i) / n, [u, v] = seenFrom(base, line.on(at)); if (Math.abs(u) > halfAt(s, at) - 0.35 || v < -1 || v > l + 1) return false; }
   return true;
 }

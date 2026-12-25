@@ -1,3 +1,4 @@
+import { sq } from '../exact.ts';
 import { hypot, Grid, offPiece, seenFrom, toRim, type Pt } from './shape.ts';
 import { halfAt } from './streets.ts';
 import type { Patch, Path, Street, Town, TownStage } from './types.ts';
@@ -57,7 +58,7 @@ export function surfaceOf(t: Pick<Town, 'streets' | 'market' | 'paths' | 'strips
     field(x, z) { let d = 9; const l = strips.at(x, z); for (let i = 0; i < l.length; i++) d = Math.min(d, offPiece(x, z, l[i]!.a, l[i]!.b) - l[i]!.half); return d; },
     x: t.x, z: t.z,
     lift(x, z) {
-      if ((x - t.x) ** 2 + (z - t.z) ** 2 > reach * reach) return 0;
+      if (sq(x - t.x) + sq(z - t.z) > reach * reach) return 0;
       const c = stones(x, z); if (c < 0) return STONES_UP * Math.min(1, -c / 0.5);
       for (const q of paths.at(x, z)) if (offPiece(x, z, q.a, q.b) < q.p.half) return PATH_UP;
       return 0;

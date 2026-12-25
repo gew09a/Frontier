@@ -1,3 +1,4 @@
+import { cos, hypot, sin } from '../exact.ts';
 import type { RegionId } from '../continent/api.ts';
 import { contRoadDistance, contSites, contSlope, regionAt, waterAt } from '../continent/index.ts';
 import { holdOn } from '../war/defs.ts';
@@ -26,11 +27,11 @@ export function growPlaces(region: RegionId, hearts: readonly Heart[]): Map<stri
   const now = new Map(hearts.map((h) => [h.id, h.outline])), growing = hearts.filter((h) => !h.hub), f = new Map(growing.map((h) => [h.id, Array.from({ length: SECTORS }, () => 1)]));
   const sites = contSites().filter((s) => s.kind === 'founding' || s.kind === 'dungeon');
   const angle = (i: number): number => (i / SECTORS) * Math.PI * 2;
-  const cap = new Map(growing.map(({ id, outline: o }) => [id, Array.from({ length: SECTORS }, (_, i) => { let road = false; for (let k = -2; k <= 2 && !road; k++) for (const d of [1.05, 1.25, 1.5]) { const a = angle(i) + (k / 5) * (angle(1)), e = edgeAt(o, a) * d; if (contRoadDistance(o.x + Math.sin(a) * e, o.z + Math.cos(a) * e) < 3) { road = true; break; } } return most(o.r) * (road ? ROAD : 1); })]));
+  const cap = new Map(growing.map(({ id, outline: o }) => [id, Array.from({ length: SECTORS }, (_, i) => { let road = false; for (let k = -2; k <= 2 && !road; k++) for (const d of [1.05, 1.25, 1.5]) { const a = angle(i) + (k / 5) * (angle(1)), e = edgeAt(o, a) * d; if (contRoadDistance(o.x + sin(a) * e, o.z + cos(a) * e) < 3) { road = true; break; } } return most(o.r) * (road ? ROAD : 1); })]));
   const free = (id: string, x: number, z: number): boolean => {
     if (regionAt(x, z) !== region || (waterAt(x, z)?.depth ?? 0) > 1.2 || contSlope(x, z, 4) > 1.05 || holdOn(x, z, OFF_HOLD)) return false;
-    for (const s of sites) if (Math.hypot(s.x - x, s.z - z) < s.r + 12) return false;
-    for (const h of hearts) { if (h.id === id) continue; const o = now.get(h.id)!; if (h.hub ? Math.hypot(o.x - x, o.z - z) < h.hub.r + OFF_HUB : reachIn(o, x, z) < 1.05) return false; }
+    for (const s of sites) if (hypot(s.x - x, s.z - z) < s.r + 12) return false;
+    for (const h of hearts) { if (h.id === id) continue; const o = now.get(h.id)!; if (h.hub ? hypot(o.x - x, o.z - z) < h.hub.r + OFF_HUB : reachIn(o, x, z) < 1.05) return false; }
     return true;
   };
   for (let round = 0; round < 40; round++) {
@@ -39,7 +40,7 @@ export function growPlaces(region: RegionId, hearts: readonly Heart[]): Map<stri
       const g = f.get(id)!, limit = cap.get(id)!, next = g.map((v, i) => {
         // Over a brook or a boulder, not over a lake: what is behind it has to be good again within a few steps.
         const a = angle(i), e = edgeAt(o, a);
-        for (let k = 1; k <= 3; k++) { const w = v + STEP * k; if (w > limit[i]!) return v; if (free(id, o.x + Math.sin(a) * e * w, o.z + Math.cos(a) * e * w)) return w; }
+        for (let k = 1; k <= 3; k++) { const w = v + STEP * k; if (w > limit[i]!) return v; if (free(id, o.x + sin(a) * e * w, o.z + cos(a) * e * w)) return w; }
         return v;
       });
       // No spikes: a sector goes at most a third further than those beside it.

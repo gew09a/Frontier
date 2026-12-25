@@ -1,3 +1,4 @@
+import { cos, hypot, pow, sin, sq } from '../exact.ts';
 import { mulberry32 } from '../rng.ts';
 import type { ScatterKind, ScatterProp } from '../frontier/layout.ts';
 import { CELL_M, type BiomeId, type BiomeMix, type Land } from './api.ts';
@@ -50,7 +51,7 @@ export function pickKind(kinds: readonly GrowthOdds[], dice: number): GrowthOdds
   return kinds[kinds.length - 1]!;
 }
 
-const slopeAt = (land: GrowthLand, x: number, z: number): number => Math.hypot(land.height(x + 1.6, z) - land.height(x - 1.6, z), land.height(x, z + 1.6) - land.height(x, z - 1.6)) / 3.2;
+const slopeAt = (land: GrowthLand, x: number, z: number): number => hypot(land.height(x + 1.6, z) - land.height(x - 1.6, z), land.height(x, z + 1.6) - land.height(x, z - 1.6)) / 3.2;
 /** May this stand here at all? */
 export function canStand(land: GrowthLand, kind: ScatterKind, x: number, z: number, s: number): boolean {
   const d = growthDef(kind), w = land.water(x, z), depth = w ? w.depth : 0;
@@ -92,15 +93,15 @@ const IN_HEDGE = 0.2, IN_FIELD = 0.0015;
 interface Seed { ix: number; iz: number; x: number; z: number; kind: ScatterKind; s: number; gap: number; dice: number; /** 0 undecided, 1 stays, 2 goes. */ state: 0 | 1 | 2 }
 
 /** Share of lattice points that try, so that about `per` are left once they have crowded each other out. */
-const tries = (per: number): number => { const k = per / (CELL_M / STEP) ** 2; return Math.min(0.98, k * (1.1 + 7 * k)); };
+const tries = (per: number): number => { const k = per / sq(CELL_M / STEP); return Math.min(0.98, k * (1.1 + 7 * k)); };
 
 function seedAt(land: GrowthLand, ix: number, iz: number, clear: ClearAt | undefined, sets: readonly PlacedSet[], fold: (x: number, z: number) => number): Seed | null {
   const x = (ix + 0.5 + (roll(ix, iz, 1) - 0.5) * 0.98) * STEP, z = (iz + 0.5 + (roll(ix, iz, 2) - 0.5) * 0.98) * STEP, biome = biomeByDice(land, x, z, roll(ix, iz, 3)), g = BIOME_GROWTH[biome];
   // Where people farm, the ground is kept clear, and what is left stands in the hedges.
   const farm = FARMED.has(biome) ? land.field?.(x, z) ?? null : null;
   if (roll(ix, iz, 4) > (farm ? (farm.edge < HEDGE_M ? IN_HEDGE : IN_FIELD) : tries(g.per * groveAt(biome, x, z, FOLDED[biome] ? fold(x, z) : 0)))) return null;
-  const [kind, , lo = 0.85, hi = 1.2] = pickKind(farm ? HEDGEROW : g.kinds, roll(ix, iz, 5)), s = lo + (hi - lo) * roll(ix, iz, 6) ** 1.3, d = growthDef(kind);
-  if (sets.some((q) => (q.x - x) ** 2 + (q.z - z) ** 2 < (q.r + d.r * s) ** 2) || !canStand(land, kind, x, z, s) || (clear && !clear(x, z, d.r * s))) return null;
+  const [kind, , lo = 0.85, hi = 1.2] = pickKind(farm ? HEDGEROW : g.kinds, roll(ix, iz, 5)), s = lo + (hi - lo) * pow(roll(ix, iz, 6), 1.3), d = growthDef(kind);
+  if (sets.some((q) => sq(q.x - x) + sq(q.z - z) < sq(q.r + d.r * s)) || !canStand(land, kind, x, z, s) || (clear && !clear(x, z, d.r * s))) return null;
   return { ix, iz, x, z, kind, s, gap: d.gap * (0.6 + 0.4 * s), dice: roll(ix, iz, 7), state: 0 };
 }
 
@@ -118,7 +119,7 @@ export function growCell(land: GrowthLand, cx: number, cz: number, clear?: Clear
       const gi = q.ix - x0, gk = q.iz - z0;
       for (let k = Math.max(0, gk - near); k <= Math.min(W - 1, gk + near); k++) for (let i = Math.max(0, gi - near); i <= Math.min(W - 1, gi + near); i++) {
         const o = grid[k * W + i];
-        if (!o || o === q || o.state === 2 || (o.x - q.x) ** 2 + (o.z - q.z) ** 2 >= Math.min(REACH, (o.gap + q.gap) / 2) ** 2) continue;
+        if (!o || o === q || o.state === 2 || sq(o.x - q.x) + sq(o.z - q.z) >= sq(Math.min(REACH, (o.gap + q.gap) / 2))) continue;
         if (o.state === 1) { next[j] = 2; return; }
         if (o.dice > q.dice) first = false;
       }
@@ -138,33 +139,33 @@ type Piece = readonly [kind: ScatterKind, dx: number, dz: number, yaw: number, s
 export const GROWTH_SETS: Readonly<Record<SetId, { /** Metres it takes up. */ r: number; lay(r: () => number): Piece[] }>> = {
   // It lies as it fell: the skull, a bent neck, a cage of ribs one can walk through, and the tail.
   dragon: { r: 27, lay(r) {
-    const out: Piece[] = [], bend = (r() - 0.5) * 0.9, big = 0.9 + r() * 0.35, at = (t: number): readonly [number, number, number] => { const a = bend * t * t * Math.sign(t); return [Math.sin(a) * 23 * Math.abs(t) * Math.sign(t), Math.cos(a) * 23 * t, a]; };
+    const out: Piece[] = [], bend = (r() - 0.5) * 0.9, big = 0.9 + r() * 0.35, at = (t: number): readonly [number, number, number] => { const a = bend * t * t * Math.sign(t); return [sin(a) * 23 * Math.abs(t) * Math.sign(t), cos(a) * 23 * t, a]; };
     const [sx, sz, sa] = at(0.98); out.push(['dragonskull', sx, sz, sa + (r() - 0.5) * 0.7, big]);
     for (const t of [0.5, 0.63, 0.76]) { const [x, z, a] = at(t); out.push(['vertebra', x, z, a, 1.25 * big - Math.abs(t) * 0.3]); }
-    for (let i = 0; i < 6; i++) { const t = 0.34 - i * 0.125, [x, z, a] = at(t), swell = 1 - ((i - 2.2) / 4.6) ** 2, w = 4.7 * big * (0.72 + 0.28 * swell); for (const side of [-1, 1]) if (r() > 0.13) out.push(['dragonrib', x + Math.cos(a) * w * side, z - Math.sin(a) * w * side, a - (side * Math.PI) / 2, big * (0.66 + 0.42 * swell)]); }
+    for (let i = 0; i < 6; i++) { const t = 0.34 - i * 0.125, [x, z, a] = at(t), swell = 1 - sq((i - 2.2) / 4.6), w = 4.7 * big * (0.72 + 0.28 * swell); for (const side of [-1, 1]) if (r() > 0.13) out.push(['dragonrib', x + cos(a) * w * side, z - sin(a) * w * side, a - (side * Math.PI) / 2, big * (0.66 + 0.42 * swell)]); }
     for (let i = 0; i < 6; i++) { const [x, z, a] = at(-0.42 - i * 0.1); out.push(['vertebra', x, z, a, (1.15 - i * 0.13) * big]); }
     return out;
   } },
   stonering: { r: 11, lay(r) {
     const n = 7 + Math.floor(r() * 5), R = 5.6 + r() * 3, out: Piece[] = [];
-    for (let i = 0; i < n; i++) if (r() > 0.14) { const a = (i / n) * Math.PI * 2 + (r() - 0.5) * 0.12, q = R * (0.95 + r() * 0.1); out.push(['menhir', Math.sin(a) * q, Math.cos(a) * q * 0.86, a, 0.72 + r() * 0.42]); }
+    for (let i = 0; i < n; i++) if (r() > 0.14) { const a = (i / n) * Math.PI * 2 + (r() - 0.5) * 0.12, q = R * (0.95 + r() * 0.1); out.push(['menhir', sin(a) * q, cos(a) * q * 0.86, a, 0.72 + r() * 0.42]); }
     if (r() < 0.5) out.push(['menhir', (r() - 0.5) * 1.6, (r() - 0.5) * 1.6, r() * 6.28, 1.25]);
     return out;
   } },
   avenue: { r: 26, lay(r) {
-    const out: Piece[] = [], bow = (r() - 0.5) * 9, turn = r() * Math.PI, c = Math.cos(turn), s = Math.sin(turn);
+    const out: Piece[] = [], bow = (r() - 0.5) * 9, turn = r() * Math.PI, c = cos(turn), s = sin(turn);
     for (let i = 0; i < 8; i++) for (const side of [-1, 1]) if (r() > 0.18) { const t = i / 7 - 0.5, x = side * 2.6 + bow * t * t * 2, z = t * 46; out.push(['menhir', x * c + z * s, z * c - x * s, turn + (r() - 0.5) * 0.4, 0.6 + r() * 0.4]); }
     return out;
   } },
   mammoths: { r: 12, lay(r) {
     const out: Piece[] = [];
-    for (let i = 0; i < 3; i++) { const a = i * 2.1 + r(), d = 2.5 + r() * 6, x = Math.sin(a) * d, z = Math.cos(a) * d, y = r() * 6.28; out.push(['tusk', x, z, y, 0.9 + r() * 0.4]); if (r() < 0.7) out.push(['tusk', x + Math.cos(y) * 1.8, z - Math.sin(y) * 1.8, y + 0.4, 0.9 + r() * 0.4]); if (r() < 0.6) out.push(['vertebra', x - Math.sin(y) * 2.8, z - Math.cos(y) * 2.8, y + 1, 0.55 + r() * 0.2]); }
+    for (let i = 0; i < 3; i++) { const a = i * 2.1 + r(), d = 2.5 + r() * 6, x = sin(a) * d, z = cos(a) * d, y = r() * 6.28; out.push(['tusk', x, z, y, 0.9 + r() * 0.4]); if (r() < 0.7) out.push(['tusk', x + cos(y) * 1.8, z - sin(y) * 1.8, y + 0.4, 0.9 + r() * 0.4]); if (r() < 0.6) out.push(['vertebra', x - sin(y) * 2.8, z - cos(y) * 2.8, y + 1, 0.55 + r() * 0.2]); }
     return out;
   } },
   // A splinter of the deep, and what it threw up around itself.
   rampart: { r: 15, lay(r) {
     const out: Piece[] = [['crystal', 0, 0, r() * 6.28, 1.9]], n = 6, a0 = r() * 6.28;
-    for (let i = 0; i < n; i++) if (i !== 2) { const a = a0 + (i / n) * Math.PI * 2, d = 10 + r() * 3; out.push([i % 3 ? 'riftrock' : 'basalt', Math.sin(a) * d, Math.cos(a) * d, r() * 6.28, 0.8 + r() * 0.6]); }
+    for (let i = 0; i < n; i++) if (i !== 2) { const a = a0 + (i / n) * Math.PI * 2, d = 10 + r() * 3; out.push([i % 3 ? 'riftrock' : 'basalt', sin(a) * d, cos(a) * d, r() * 6.28, 0.8 + r() * 0.6]); }
     return out;
   } },
 };
@@ -181,7 +182,7 @@ function setsNear(land: GrowthLand, x: number, z: number, r: number, clear?: Cle
     let q = roll(i, k, 23), id: SetId | null = null;
     for (const [s, w] of odds) { if (q < w) { id = s; break; } q -= w; }
     if (!id || land.water(sx, sz) || land.road(sx, sz) < GROWTH_SETS[id].r * 0.6 || slopeAt(land, sx, sz) > 0.35 || (clear && !clear(sx, sz, GROWTH_SETS[id].r))) continue;
-    const rnd = mulberry32(hash(i, k, 24)), turn = roll(i, k, 25) * Math.PI * 2, c = Math.cos(turn), s = Math.sin(turn);
+    const rnd = mulberry32(hash(i, k, 24)), turn = roll(i, k, 25) * Math.PI * 2, c = cos(turn), s = sin(turn);
     out.push({ x: sx, z: sz, r: GROWTH_SETS[id].r, parts: GROWTH_SETS[id].lay(rnd).map(([kind, dx, dz, yaw, size]) => prop(kind, sx + dx * c + dz * s, sz + dz * c - dx * s, size, yaw + turn, Math.floor(rnd() * 1e9))) });
   }
   return out;

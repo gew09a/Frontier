@@ -1,3 +1,4 @@
+import { hypot, sq } from '../exact.ts';
 import type { Bounds, Collider, MutableCollisionWorld } from '../world.ts';
 import { createDecks, type Deck } from '../settlements/decks.ts';
 import { CELL_M, type WaterAt } from './api.ts';
@@ -49,7 +50,7 @@ const NOTHING: readonly Collider[] = [];
 
 interface Block { cx: number; cz: number; used: number; buckets: (readonly Collider[])[] }
 
-const reachOf = (c: Collider): number => (c.k === 'circle' ? c.r : Math.hypot(c.hx, c.hz));
+const reachOf = (c: Collider): number => (c.k === 'circle' ? c.r : hypot(c.hx, c.hz));
 const cellOf = (v: number): number => Math.floor(v / CELL_M);
 
 /** Floors of houses that belong to the land itself: what one walks on instead of the ground, everywhere and always. Minus infinity where there is none. */
@@ -101,7 +102,7 @@ export function createLandCollision(o: LandCollisionOptions): LandCollision {
   };
 
   const clearedBy = (names: readonly string[] | undefined, x: number, z: number, r: number): boolean => {
-    if (names) for (const n of names) for (const c of built.get(n)!.clears ?? []) if ((x - c.x) ** 2 + (z - c.z) ** 2 < (c.r + r) ** 2) return true;
+    if (names) for (const n of names) for (const c of built.get(n)!.clears ?? []) if (sq(x - c.x) + sq(z - c.z) < sq(c.r + r)) return true;
     return false;
   };
 
@@ -154,7 +155,7 @@ export function createLandCollision(o: LandCollisionOptions): LandCollision {
     if (!list) {
       const all: [number, number][] = [];
       for (let dz = -n; dz <= n; dz++) for (let dx = -n; dx <= n; dx++) all.push([dx, dz]);
-      rings.set(n, list = all.sort((a, b) => Math.hypot(...a) - Math.hypot(...b)));
+      rings.set(n, list = all.sort((a, b) => hypot(...a) - hypot(...b)));
     }
     return list;
   };
