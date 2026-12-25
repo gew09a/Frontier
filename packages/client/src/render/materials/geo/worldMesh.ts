@@ -193,7 +193,7 @@ export function createWorldMeshBuilder(): MeshBuilder {
         frameOf[l] = i;
       }
     } else frameOf.fill(0, 0, facets);
-    const bloom = paint.bloom ? tone(paint.bloom) : null, petal = bloom ? [bloom.r, bloom.g, bloom.b].map((k) => Math.max(1, Math.round(Math.sqrt(k) * 127))) : null;
+    const bloom = paint.bloom ? (OTHER ? drifted(new THREE.Color(paint.bloom), 'bloom').multiplyScalar(0.82) : tone(paint.bloom)) : null, petal = bloom ? [bloom.r, bloom.g, bloom.b].map((k) => Math.max(1, Math.round(Math.sqrt(k) * 127))) : null;
 
     // ── Which facets meet at each vertex ──
     start.fill(0, 0, verts + 1);

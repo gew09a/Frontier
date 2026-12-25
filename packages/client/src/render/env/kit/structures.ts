@@ -21,7 +21,9 @@ import { fieldstone } from './biomes/rocks.ts';
 import { AUTUMN, BEECH, HEMLOCK, RUSSET, SICKLY, birch, bush, deadTree, beech, fir, oak, snag, pine, earth, tree, webtree, willow, type Leaves } from './trees.ts';
 import { part, type Prop } from './prop.ts';
 import { BUILDS } from '../../materials/way.ts';
+import { GROWS } from '../../materials/way.ts';
 import { LEAN } from './ways/craft.ts';
+import * as things from './ways/things.ts';
 import { barn, dock, fishRack, haystack, lodge, logPile, peltRack, railFence, rowboat, scarecrow } from './vale/country.ts';
 import { bones, burrowHut, candleCluster, cliff, cocoon, mineEntrance, oreCart, scaffold, webWall } from './vale/hollows.ts';
 import { angelStatue, banditTent, barricade, brokenTower, castleGate, castleTower, castleWall, crypt, freshGrave, gibbet, gravestone, ironFence, lootPile, throneRuin, thornWall } from './vale/ruin.ts';
@@ -180,7 +182,16 @@ function planted(id: string, v: number, p: Prop, near: boolean): Prop {
 const seeing = (id: string, p: Prop, d: Detail): Prop => (hasEyes(id) ? [...p, ...eyes(id, p, d)] : p);
 /** What is seen close by is built finely; its silhouette is not. */
 const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => planted(id, v, d === 0 && !plain ? settled(id, v, finely('near', () => seeing(id, e.build(v, d), d))) : seeing(id, e.build(v, d), d), d === 0 && !plain) }])) as unknown as Record<KitId, KitEntry>;
-export const KIT: Readonly<Record<KitId, KitEntry>> = twice({ ...BASE, ...cityKit(BASE) });
+/** What another way (materials/way.ts) builds by hand; everything else comes over through carpentry.ts, surfaces and palette. */
+const other = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => {
+  const now = { ...kit } as Record<string, KitEntry>, put = (id: KitId, build: (v: number, d: Detail) => Prop): void => { now[id] = { ...kit[id], build }; };
+  if (GROWS) { put('boulder', things.boulder); put('stones', things.stones); put('mossstones', things.stones); }
+  if (!BUILDS) return now as Record<KitId, KitEntry>;
+  put('barrels', things.barrels); put('cart', things.cart); put('crates', things.crates); put('fence', things.railFence); put('well', things.well); put('market', things.market); put('signpost', things.signpost); put('lamp_post', things.lampPost); put('shop_sign', things.shopSign); put('bunting', things.bunting);
+  put('planter', (v, d) => things.pot(v, d, kit.planter.build)); put('campfire', things.campfire); put('bandit_tent', things.camp); put('tent', things.camp); put('stone_gate', things.stoneGate); put('round_tower', things.drumTower); put('watchtower', things.lookout);
+  return now as Record<KitId, KitEntry>;
+};
+export const KIT: Readonly<Record<KitId, KitEntry>> = twice(other({ ...BASE, ...cityKit(BASE) }));
 
 /** Kinds that never stand on the old frontier. */
 const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), ...(Object.keys(OPEN_KIT) as KitId[]), ...(Object.keys(PACK_KIT) as KitId[]), 'fresh_grave', 'shields', 'drowned_nave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', ...(Object.keys(DRESS_KIT) as KitId[]), ...(Object.keys(PLACE_KIT) as KitId[]), ...(Object.keys(HOST_KIT) as KitId[]), ...(Object.keys(FIND_KIT) as KitId[]), ...(Object.keys(BITS) as KitId[]), 'town_bits', 'gable_house', 'high_house', 'byre', 'tithe_barn', 'tolbooth', 'corner_front', 'outer_stair', 'lane_arch']);

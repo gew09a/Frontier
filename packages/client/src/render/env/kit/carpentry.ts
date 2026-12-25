@@ -311,6 +311,7 @@ export function crownTeeth(r: number, y: number, n: number, k: number): Poly {
 
 /** Flag flying sideways from a mast top. */
 export function pennant(p: V3, h: number, w: number, c: string, d: Detail): Prop {
+  if (BUILDS) { h *= 0.7; w *= 0.55; }
   const mast = xf(loft([{ y: 0, r: 0.07 }, { y: h, r: 0.045 }], { n: 5 }), { p });
   const flag: Poly = xf(cloth({ w0: w * 0.55, w1: w * 0.1, len: w, cols: 2, rows: d ? 2 : 4, thick: 0.03 }), { r: [0, 0, Math.PI / 2], p: [p[0] + 0.05, p[1] + h - w * 0.3, p[2]] });
   return [part(mast, { c: PAL.woodDark, top: 0.1 }), part(flag, { c: (f: Facet) => (clothRow(f.g, 2) === 0 ? PAL.brass : c), v: 0.07, sway: (x) => Math.abs(x - p[0]) * 0.13, surf: 'cloth' })];
