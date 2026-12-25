@@ -1,16 +1,3 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/openRoads.test.ts (5 tests) 43718ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5118ms
-     ✓ see garrisons only where a hold stands on them 786ms
-     ✓ are crossed by the Host, and not used by it 402ms
-     ✓ are walked from end to end, and nobody goes for the traveller 21330ms
-     ✓ are ridden as well, and nobody goes for the rider 14961ms
-
- Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  17:47:23
-   Duration  47.02s (tests 93%, transform 6%, import 1%)
-
+warrior: level 26 after 30 min, 0 deaths, 59 kills, 3 quests, 36164 coins; xp discovery 3630, kill 14926, quest 13065
+warrior: level 26 after 30 min, 2 deaths, 57 kills, 3 quests, 35749 coins; xp discovery 3630, kill 14972, quest 13065
+warrior: level 26 after 30 min, 0 deaths, 57 kills, 4 quests, 37806 coins; xp discovery 3630, kill 14556, quest 16365
