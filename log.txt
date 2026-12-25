@@ -22,11 +22,11 @@ ERROR: 0:1301: 'near__' : undeclared identifier
   1299:   vec3 lies = mix( mix( around_ * 0.75, vec3( 0.080, 0.092, 0.034 ), 0.6 ), around_ * 1.05, white );
   1300:   diffuseColor.rgb = mix(
 [warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-streetC-s {"calls":191,"triangles":4176718,"programs":47,"geometries":88,"createMs":4304,"updateMs":0.202}
+streetC-f {"calls":189,"triangles":3749648,"programs":45,"geometries":88,"createMs":7769,"updateMs":0.472}
 [warning] WebGL: INVALID_OPERATION: useProgram: program not valid
 [warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-lakeB-s {"calls":77,"triangles":1474200,"createMs":4304,"updateMs":0.137}
-elderA-s {"calls":25,"triangles":702492,"createMs":4304,"updateMs":0.112}
+lakeB-f {"calls":77,"triangles":1484336,"createMs":7769,"updateMs":0.222}
+elderA-f {"calls":25,"triangles":726906,"createMs":7769,"updateMs":0.182}
 [warning] WebGL: INVALID_OPERATION: useProgram: program not valid
 [warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-nave-s {"calls":81,"triangles":1580606,"createMs":4304,"updateMs":0.188}
+nave-f {"calls":81,"triangles":1451352,"createMs":7769,"updateMs":0.363}
