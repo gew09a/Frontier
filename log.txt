@@ -1,90 +1,63 @@
-73:06  L16  done    The Living Too
-73:06  L16  gear    Cutpurse's Recurve (rare mainhand 17)
-73:07  L16  gear    Cutpurse's Recurve (rare mainhand 17)
-73:09  L16          -> to The List with Matching Up (9 m)
-73:16  L16          -> Fine as Flour: Sacks looked into (234 m)
-73:33  L16  foe     Slub
-73:49  L16  foe     Grist Man
-74:05  L16  place   The Millpool
-track -3248,1452 -3216,1449 -3183,1444 -3179,1443 -3179,1443 -3160,1440 -3164,1440 -3156,1440 -3156,1440 -3168,1440 -3174,1440 -3181,1440 -3188,1441 -3195,1441 -3200,1441 -3208,1442 -3215,1443 -3221,1
+  15.4 in
+  51.3 name1 ["A Boy With a Net",3.4]
+  60.9 picture name1 -3042,31.5,2636 people 1 foes 8
+  60.9 name2 ["A Boy With a Net",2.8]
+  68.5 picture name2 -3042,31.5,2636 people 1 foes 8
+  68.5 name3 ["A Boy With a Net",2.8]
+  76.1 picture name3 -3042,31.5,2636 people 1 foes 7
+  76.1 name4 ["A Boy With a Net",4]
+  83.4 picture name4 -3042,31.5,2636 people 1 foes 8
+  83.4 name5 ["A Boy With a Net",14.2]
+  91.2 picture name5 -3042,31.5,2636 people 0 foes 8
+ 104.1 chair1 ["A Man With a Chair",2.7]
+ 113.6 picture chair1 -2804,3.5,3090 people 1 foes 5
+ 113.6 chair2 ["A Man With a Chair",2.7]
+ 120.9 picture chair2 -2804,3.5,3090 people 1 foes 5
+ 120.9 chair3 ["A Man With a Chair",2.7]
+ 128.4 picture chair3 -2804,3.5,3090 people 1 foes 5
+ 128.4 chair4 ["A Man With a Chair",2.7]
+ 135.7 picture chair4 -2804,3.5,3090 people 0 foes 5
+ 135.7 chair5 undefined
+ 143.6 picture chair5 -2804,3.5,3090 people 0 foes 5
+ 156.5 acre1 ["A Gentleman With a Mallet",2.4]
+ 163.7 picture acre1 -3099,2.3,3079 people 1 foes 1
+ 163.7 acre2 ["A Gentleman With a Mallet",2.4]
+ 171.8 picture acre2 -3099,2.3,3079 people 1 foes 1
+ 171.8 acre3 ["A Gentleman With a Mallet",2.4]
+ 179.8 picture acre3 -3099,2.3,3079 people 1 foes 1
+ 179.8 acre4 ["A Gentleman With a Mallet",2.4]
+ 187.7 picture acre4 -3099,2.3,3079 people 0 foes 1
+ 187.7 acre5 undefined
+ 195.8 picture acre5 -3099,2.3,3079 people 0 foes 1
+ 204.8 | [server] Una left
 
-ranger: level 16 after 75 min, 3 deaths, 115 kills, 12 quests, 32941 coins; xp discovery 9115, kill 18085, objective 8538, quest 24190
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 18:47  16 at 47:56
-more than 3 min without news: 11:27-15:02 after Hurrier; 19:51-24:15 after Longreed; 41:52-45:21 after Brandished Jerkin (rare chest 16); 49:33-53:57 after Walking Root; 59:19-63:03 after Nearly: He i
-time: walk 62%, fight 20%, read 9%, rest 2%, work 4%, idle 3%, dead 0%; words 6% of it all, the rest of the reading is buttons and lessons (offers 3.9%, rewards 2.2%, buttons 1.8%, lessons 0.6%, cloth
-min  walk fight read rest work  alone  where | new
-  0    22   17    0    0   21     2  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; 
-  1    27    0    0    0   31     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); person Wat Sparrow; foe Down Wolf
-  2    60    0    0    0    0    22  High Fold | foe Tor Ram; place High Fold; person Hob Marrable; person Barn Door; person Diggory Rudd
-  3    60    0    0    0    0     0  The Sheepwalks | place The Sheepwalks; foe Grey Nan; foe Low Water Man
-  4    60    0    0    0    0     0  The Sheepwalks, Pennyfield, Wether Tor | foe Penny Shade; place Pennyfield; foe Downs Ghoul; foe Unclaimed Dead; foe Tor Ogre; place Wether Tor; event Whatever Com
-  5    54    0    6    0    0     6  Wether Tor, Reedwick | place Reedwick; person Nib Lantern
-  6    15    0   41    0    0     0  Reedwick | done The Ones I Don't Catch; quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person The Keep Door; person Lysb
-  7     9    0   44    0    0     0  Reedwick | quest A Green Door; person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door
-  8    31    0   25    0    0     0  Reedwick | quest Entered as Timber; person Kit Wicket; quest The Other Half; skill Volley 3; skill Jaw Trap 1; skill Rattling Shot 2
-  9    45    0   11    0    0    26  Reedwick | quest The Wrong Window; person Jessamy Boot; event A Year and a Day; event A Year and a Day: He is changing arms. (good)
- 10    35   20    0    4    1    22  Reedwick | foe Driftjaw
- 11    25   24    0    9    1     1  The Drift | foe Bull Bittern; place The Drift; foe Elver; foe Hurrier
- 12    24   17    0   16    1     3  The Drift | 
- 13    33   15    0    0   11     0  The Drift | 
- 14    50    5    0    0    3     0  The Drift | 
- 15    35   22    0    0    3     5  The Drift | foe Item Forty
- 16    46   11    0    0    2    20  The Drift, Reedwick | 
- 17    31    0   27    0    0    11  Reedwick | person Dob Saddle; person Hew Mast; done Entered as Timber; quest Item Forty; quest To Be Kept, in Case
- 18    48    0   10    0    0    33  Reedwick | done The Other Half; person Olwen Inkhorn; event It Has an Aspect; event It Has an Aspect: He has moved the wall. (good); level level 15
- 19    53    6    0    0    0    33  Reedwick, Longreed | foe Kettle Toad; place Longreed
- 20    22   29    0    0    5     0  Longreed | 
- 21    40    8    0    0   10     0  Longreed | 
- 22    26   20    0   11    3     0  Longreed | 
- 23    47    0   11    0    0    15  Longreed, Reedwick | 
- 24    32    0   24    0    0     2  Reedwick | skill Quick Shot 4; quest One to Ten
- 25    58    0    0    0    0    54  Reedwick | quest One Out Since Thursday
- 26    60    0    0    0    0    26  Reedwick, The Drift | event A Year and a Day: He is changing arms. (good)
- 27    19   35    3    0    1     0  The Drift | gear Boiled Shoulders of the West Wind (uncommon shoulders 16); gear Cinderlord's Arrowcase (epic offhand 16)
- 28    60    0    0    0    0     9  The Drift, Reedwick | 
- 29    48    0   11    0    0     7  Reedwick | done Item Forty; gear Stonebreaker's Lodestone (rare trinket 15); gear Stonebreaker's Lodestone (rare trinket 15); foe Host Crossbow; foe Handprint Pike
- 30    54    6    0    0    0     0  The Drift, Hurry Bend | event Never Stop: He is very pleased with you. (good); place Hurry Bend; foe Hurry Grappler
- 31    42    8    0    0    9     0  Hurry Bend | 
- 32    43   12    0    0    3     0  Hurry Bend, Lantern Island | foe Bogling Deacon; foe Pew Bogling; place Lantern Island; foe Lantern Moth
- 33    51    5    0    0    1     0  Lantern Island, The Reeve's Folly | foe Marsh Light; place The Reeve's Folly
- 34    32   27    0    0    1     4  The Reeve's Folly | event Not Yet Collected; foe Fire-Pot Boy; event Not Yet Collected: She has left the line empty. (good); foe Ganger; foe Stoker
- 35     3   42    0   12    4     0   | 
- 36    41   11    0    0    1     7  The Reeve's Folly | event died; person Dribble; foe Long Eel
- 37    16   39    0    0    2     0   | foe Captain Tarn; event died
- 38    55    0    0    0    1     7  The Reeve's Folly | 
- 39    54    2    0    0    1     4  Lantern Island | event fort_leech falls after 5:11
- 40    57    0    3    0    0     8  Lantern Island, Reedwick | 
- 41    22    0   33    0    0     0  Reedwick | done Helped to Rest; gear Oxhide Strap of the Kiln (uncommon waist 13); gear Oxhide Strap of the Kiln (uncommon waist 13); quest It's Bound to Be Blackm
- 42    60    0    0    0    0     8  Reedwick, The Drift | 
- 43    43   14    0    0    3     0  Hurry Bend | 
- 44    29   19    0    0   10     0  Hurry Bend | 
- 45    48   11    0    0    1     0  Hurry Bend | foe Peat Man
- 46    38   13    2    0    2     0  The Posts | gear Coldfingered Brazier Stone (rare trinket 15); event A Tuesday One; event A Tuesday One: He is starting again, with the eyebrows. (good); place The
- 47    39   18    2    0    1     0  The Posts | foe Staked Man; person Ansel Oar; level level 16; gear Boiled Cap of the Quarry (uncommon head 16)
- 48    35   21    0    0    2     0  The Posts | 
- 49    45   11    0    0    0     0  The Posts, The Drowned Oak | place The Drowned Oak; foe Walking Root
- 50    31   26    0    0    2     0  The Drowned Oak | 
- 51    41    7    0   11    1     0  The Drowned Oak | 
- 52    60    0    0    0    0     0  The Drift | 
- 53    46    0   12    0    0    14  Reedwick | done It's Bound to Be Blackmail
- 54    30    0   27    0    0    15  Reedwick | quest The Same Day; quest From Nobody in Particular; skill Pinning Shot 3; skill Aimed Shot 4
- 55    54    5    0    0    1     1  Lantern Island | 
- 56    49   10    0    0    1     0  Lantern Island | 
- 57    36    0   22    0    0     5  Lantern Island, The Waiting | place The Waiting; person Corporal Fenn; person Tilda Roan; person Josiah Pole; person The List; person Ines Marchbanks; done From No
- 58    17    0   37    0    0     0  The Waiting | quest Go On, Laugh; quest Looking, Per Head; quest Anybody Further On; quest It Is Leaning Again
- 59    32   26    0    0    2     1  The Keeping | event Nearly; foe Settled Dead; place The Keeping; person Prudence Halfdoor; foe Hurdle Man; foe Fen Hag; event Nearly: He is counting it out on his 
- 60    29   28    0    0    3     0  The Keeping, The Reeve's Folly | 
- 61    38   19    0    0    1     4  The Reeve's Folly, The Keeping | 
- 62    35   18    6    0    1     0  The Keeping, The Waiting | 
- 63    16    0   40    0    0     0  The Waiting | done Kept; gear Oxhide Belt of the Kiln (uncommon waist 15); gear Oxhide Belt of the Kiln (uncommon waist 15); quest A Bow With a Tuck; quest The Liv
- 64    43   16    0    0    1     0  The Keeping | 
- 65    20   38    0    0    1     0  The Keeping | 
- 66    14   33    0   11    2     0  The Keeping | 
- 67    14   27    0   13    4     0  The Keeping | 
- 68    21   27    0    0    6     0  The Keeping | event died
- 69    37   13    0    0    4     0  The Keeping, The Reeve's Folly | 
- 70    25   34    0    0    1     0  The Keeping | foe Goody Lack
- 71    20   34    3    0    1     0  The Keeping | gear Brandished Cap (rare head 18); gear Bronze Ring of the West Wind (uncommon finger 18)
- 72    42   10    7    0    1     0  The Keeping, The Waiting | gear Copper Band of the Kiln (uncommon finger 15)
- 73    36    9   11    0    0     0  The Waiting | done The Living Too; gear Cutpurse's Recurve (rare mainhand 17); gear Cutpurse's Recurve (rare mainhand 17); foe Slub; foe Grist Man
- 74    33   20    0    0    6     0  The Millpool | place The Millpool
+acre1.jpg
+acre1.png
+acre2.jpg
+acre2.png
+acre3.jpg
+acre3.png
+acre4.jpg
+acre4.png
+acre5.jpg
+acre5.png
+chair1.jpg
+chair1.png
+chair2.jpg
+chair2.png
+chair3.jpg
+chair3.png
+chair4.jpg
+chair4.png
+chair5.jpg
+chair5.png
+name1.jpg
+name1.png
+name2.jpg
+name2.png
+name3.jpg
+name3.png
+name4.jpg
+name4.png
+name5.jpg
+name5.png
