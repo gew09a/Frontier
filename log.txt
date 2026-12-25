@@ -1,90 +1,15 @@
-   73:30 78% life 32% to spend, at -3022,-872: elderwood:sister_bodkin18 2 m 56%
-   73:32 72% life 30% to spend, at -3022,-872: elderwood:sister_bodkin18 2 m 51%
-   73:34 51% life 20% to spend, at -3022,-872: elderwood:bobbin17 1 m 100%, elderwood:sister_bodkin18 2 m 40%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%
-   73:36 30% life 20% to spend, at -3020,-873: elderwood:bobbin17 1 m 100%, elderwood:bobbin17 1 m 100%, elderwood:bobbin17 2 m 100%, elderwood:bobbin17 2 m 100%, elderwood:sister_bodkin18 2 m 32%
-        began at 100%, 21 s, most at once 5, potions 0: Sister Bodkin 18 after 2 s 28%, Bobbin 17 after 15 s 100%, Bobbin 17 after 15 s 100%, Bobbin 17 after 15 s 100%, Bobbin 17 after 15 s 100%
-73:37  fell at -3020, -873, beside elderwood:sister_bodkin 18
-73:37  L18  event   died
-73:47  L18          -> to Matthias Serle with One of Everything (434 m)
-track -3519,-202 -3528,-207 -3528,-207 -3516,-221 -3485,-230 -3454,-231 -3421,-234 -3395,-253 -3372,-276 -3349,-300 -3321,-317 -3292,-333 -3263,-349 -3237,-368 -3219,-396 -3207,-426 -3197,-458 -3187,-489 -3179,-521 -3176,-543 -3176,-576 -3174,-590 -3174,-590 -3174,-590 -3174,-590 -3129,-647 -3129,-6
 
-mage: level 18 after 75 min, 43 deaths, 160 kills, 6 quests, 38505 coins; xp discovery 7100, quest 13700, kill 28509, objective 2480
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 31:52
-more than 3 min without news: 7:10-11:42 after Lift a Corner; 38:59-43:18 after The Swallowed Tower; 67:34-71:05 after Bronze Ring (common finger 19)
-time: walk 45%, fight 29%, read 4%, rest 6%, work 4%, idle 6%, dead 7%; words 3% of it all, the rest of the reading is buttons and lessons (offers 1.4%, rewards 1.4%, buttons 0.8%, shops 0.1%, clothes 0.1%); walking with nobody and nothing near 144 s
-min  walk fight read rest work  alone  where | new
-  0    51    0    6    0    0    13  Rootholm | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; foe Moss Bear; foe Mast Boar; f
-  1    42   16    0    0    0     0   | foe Deathwatch Beetle; foe Host Crossbow; foe Ash Levy; foe Fire-Pot Boy; foe Toll Captain; foe Twice-Fired; person Garrick Lock; foe Handprint Pike; foe Ash Hound; foe Fern Wolf; event died
-  2    19   10   22    0    2     0  The Silk Water | person Cade of the Hollow Beech; done Eleven Stools; quest Nobody Signs Them Out; foe Swaddler; foe Bobbin; place The Silk Water; foe Stitcher
-  3    26   29    0    0    5     0  The Silk Water | 
-  4    23   25    0    3    9     0  The Silk Water | 
-  5    42    5    0    0    3     0  The Silk Water | event died
-  6    45    0   10    0    3     0  The Silk Water, The Moth Lofts | place The Moth Lofts
-  7    24    9   10   12    2     0  The Silk Water | done Nobody Signs Them Out; foe Small Change; quest Lift a Corner
-  8    19   19    0   15    7     0  The Silk Water | 
-  9    48    0    0    0   11     0  The Silk Water | 
- 10    33   19    0    0    5     0  The Silk Water | 
- 11    51    8    0    0    1     0   | foe Distrainer
- 12    46    8    0    0    0     0  The Leaffall | place The Leaffall; foe Camp Sergeant; foe Stoker; event died
- 13    38   20    0    0    1     0  The Leaffall, The Listening Stones | foe Landlord; place The Listening Stones; foe Hollow-Tree Bats; foe Sapper
- 14    35   14    0    0    1     0  The Leaffall, The Listening Stones | event died; event rootpit falls after 4:06
- 15    38   20    0    0    2     7  The Leaffall | 
- 16    46    0   12    0    0     0  The Leaffall | person Ines of the Wet Alder; done I Saw Ground; event About a Beech; event About a Beech: He has crossed out the beech. (good)
- 17    38   17    0    0    0    20  Rootholm, The Heart's Ground | foe Emptied Oak; foe Fairlight Cooper; place The Heart's Ground; foe Fairlight Tapper; foe Fairlight Marksman; event died
- 18    30    0   14    0    0     5  The Heart's Ground, Rootholm | quest Ready to Go Home; person Marl of the Twice-Struck; person Yarrow of the Three Sisters; person Quennel Ashby-Low
- 19    25   18    0    0    0     5  The Heart's Ground, Rootholm | event died
- 20    45   15    0    0    0     1  Rootholm, The Heart's Ground, The Weeping Rows | foe Fairlight Lampman; place The Weeping Rows; foe Quick Resin
- 21     5   13   19   15    1     0  The Weeping Rows, The Rent Table | event died; person Wenna of the Bent Thorn; place The Rent Table; done Lift a Corner
- 22    12   29    2   14    2     0  The Rent Table | quest A Minute and a Bit of Clay
- 23    41   17    0    0    2     2  The Rent Table | 
- 24    34   18    0    3    4     0  The Rent Table, The Named Wood | place The Named Wood
- 25    20   17    0   14    6     0  The Named Wood, The Rent Table | 
- 26    26   24    0    0    1     0  The Rent Table, The Weeping Rows | event died
- 27    11   32    0    0    0     0  The Weeping Rows, The Rent Table | event died; event died
- 28    22   23    0    0    1     2  The Rent Table, Moss Gate | event died; foe Ringer; foe Bark Stripper; place Moss Gate; foe Walking Windfall; event died
- 29    47    6    0    0    1     0  Moss Gate, The Rent Table, The Named Wood | 
- 30    26   16    0   11    5     2  The Named Wood, Moss Gate | 
- 31    25   16    0   18    1     0  Moss Gate | level level 18
- 32    53    7    0    0    1    15  Moss Gate, Mossmouth | place Mossmouth; person Sculley Dace; person Odger Tull; person Tide Board; person Coll Tarrant; person Wilmot Dace
- 33    21    0   34    0    0     0  Mossmouth | person Petra Vell; done Till Your Eyes Water; quest Oil From No Fish; quest Washing in the Pits
- 34    42   15    2    0    1    16  Mossmouth, The Spill | place The Spill; gear Worsted Cowl (common head 17)
- 35    14   33    0    0    2     0  The Spill | event died; person Ambrose Finch
- 36    14   32    0   10    2     1  The Spill | 
- 37    28   18    0    0    4     3  The Spill | event died
- 38    23   27    0    0    1     0  The Spill, The Swallowed Tower | event died; foe Rain Toad; place The Swallowed Tower
- 39    48    0    6    0    0    17  The Swallowed Tower, The Spill, Mossmouth, The Weeping Rows | 
- 40    20   22    0   15    4     0  The Weeping Rows | 
- 41    29   19    0    0   11     0  The Weeping Rows | 
- 42    25   13    0   12    8     0  The Weeping Rows | 
- 43    13   17   21    0    0     0  The Weeping Rows, The Rent Table | event died; done A Minute and a Bit of Clay; quest The Right Side of the Bed
- 44    25   26    0    0    9     0  The Rent Table | 
- 45    21   22    0   11    4     0  The Rent Table | 
- 46    34   24    0    0    3     0  The Rent Table, The Stumps | foe Stump Light; place The Stumps
- 47    24   23    0   11    1     0  The Stumps | 
- 48    20   28    0    0    2     0  The Stumps | foe The Mother of the Rows; event died
- 49    15   26    0    0    1     0  The Stumps, The Heart's Ground | event died; event died
- 50    23   26    0    0    3     0  The Stumps | event Leaning on the House: They are coming; event Leaning on the House: Wave 1 of 3; event Leaning on the House: It has gone quiet. Sit down for a moment; event Leaning on the House: Wave 2 of 3
- 51     5   24    0    0    0     0  The Stumps, The Heart's Ground | event died; event died
- 52     8   21    0    0    0     0  The Heart's Ground, The Stumps | event died; event died
- 53     3   21    0    0    0     0  The Stumps, The Heart's Ground | event died; event died
- 54     4   22    0    0    0     0  The Stumps, The Heart's Ground | event died; event died
- 55     9   17    0    0    0     0  The Heart's Ground, The Stumps | event died; event died
- 56     8   34    0   15    1     0  The Stumps | event died
- 57    32   20    0    0    1     0  The Stumps | 
- 58    21   13    0    0    2     1  The Stumps | event died; event died
- 59    20   25    0    5    1     0  The Stumps, The Heart's Ground | event died
- 60     9   23    0   12    0     0  The Heart's Ground, The Stumps | event died; event died
- 61     1   31    0    0    0     0  The Heart's Ground, The Stumps | event died; event died; event died
- 62     6   28    0   13    1     0  The Stumps, The Heart's Ground | event died
- 63    32   18    0   10    1     0  The Heart's Ground | 
- 64    26   22    0   10    2     0  The Heart's Ground | foe Ganger
- 65    56    0    0    4    0    32   | 
- 66    33   10    0    0    0     0   | event died
- 67    22   21    2   14    2     0   | gear Bronze Ring (common finger 19)
- 68    34   20    0    2    4     0  The Silk Water | 
- 69    26   23    0    6    5     0  The Silk Water | 
- 70    18   15    0   16   10     0  The Silk Water | 
- 71    32    6   10    0    0     0  The Silk Water, The Moth Lofts | event died; quest Three Scars
- 72    32   18    0    0    0     0  The Silk Water, The Moth Lofts | foe Sister Bodkin; event died
- 73    32   19    0    0    0     0  The Silk Water | event died
- 74    22   26    0    9    3     0  The Silk Water | 
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/feel.test.ts (4 tests) 24984ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 24256ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 24606ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 24796ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 24982ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  15:07:52
+   Duration  28.17s (tests 89%, transform 9%, import 2%)
+
