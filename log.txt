@@ -1,0 +1,148 @@
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/pieces.test.ts (43 tests) 40835ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 8452ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 408ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 528ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 420ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1867ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 6358ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 2956ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5307ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 362ms
+ ✓ packages/shared/test/vale.test.ts (26 tests) 2553ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 386ms
+   ✓ who and what is where (11)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1444ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 395ms
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+
+ ✓ packages/server/test/dm.test.ts (24 tests) 1419ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 533ms
+ ❯ packages/server/test/wayside.test.ts (48 tests | 1 failed) 37768ms
+   ❯ things by the wayside (48)
+     ✓ are made of enemies that exist, and of words 5ms
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 676ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 420ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 886ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 913ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3197ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 492ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1381ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 1221ms
+     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 481ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1229ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 808ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1372ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1377ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 936ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 975ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 366ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 768ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 817ms
+     ✓ keep away from the six who come up to people, and from whatever somebody is sent to pick up 42ms
+     ✓ in briarvale thank whoever has helped, once and a little: two_of_the_watch 64ms
+     ✓ in briarvale thank whoever has helped, once and a little: the_ram_will_not 60ms
+     ✓ in briarvale thank whoever has helped, once and a little: taken_along 69ms
+     ✓ in briarvale thank whoever has helped, once and a little: carried_home 59ms
+     ✓ in hollowdown thank whoever has helped, once and a little: two_of_the_watch 94ms
+     ✓ in hollowdown thank whoever has helped, once and a little: the_ram_will_not 109ms
+     ✓ in hollowdown thank whoever has helped, once and a little: taken_along 82ms
+     ✓ in hollowdown thank whoever has helped, once and a little: carried_home 110ms
+     ✓ in hollowdown thank whoever has helped, once and a little: penny_for_the_hedge 77ms
+     ✓ in hollowdown thank whoever has helped, once and a little: not_her_husband 58ms
+     ✓ in hollowdown thank whoever has helped, once and a little: the_last_four 70ms
+     × meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1788ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3578ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2575ms
+     ✓ come when they are called, as the chat sends their names, and near enough to be seen 49ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 306ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 306ms
+     ✓ leave the road to whoever travels, and him alone: taken_along 281ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 310ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 451ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 334ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 362ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 337ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 436ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 406ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 346ms
+     ✓ stay away by themselves where nobody has watched them yet 1101ms
+     ✓ leave somebody alone who stands about 1059ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 20ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 52ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1546ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1306ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 486ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 349ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 2596ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 991ms
+     ✓ keeps its distance across the borders of cells 1420ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 4536ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 3770ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 498ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 54ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 7024ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 6988ms
+ ✓ packages/client/test/priming.test.ts (2 tests) 12ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1842ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1808ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 6ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 5800ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 976ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/wayside.test.ts > things by the wayside > meet whoever walks the roads of briarvale: some, never two together, never in anybody's way
+AssertionError: expected 7 to be less than or equal to 6
+ ❯ packages/server/test/wayside.test.ts:129:91
+    127|       }
+    128|     });
+    129|     expect(met.length, JSON.stringify(met)).toBeGreaterThanOrEqual(2);…
+       |                                                                                           ^
+    130|     for (let n = 1; n < met.length; n++) expect(met[n]!.t - met[n - 1]…
+    131|   }, 120_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 17 passed (18)
+      Tests  1 failed | 360 passed (361)
+   Start at  19:36:27
+   Duration  130.60s (tests 83%, import 13%, transform 4%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/wayside.test.ts,title=packages/server/test/wayside.test.ts > things by the wayside > meet whoever walks the roads of briarvale%3A some%2C never two together%2C never in anybody's way,line=129,column=91::AssertionError: expected 7 to be less than or equal to 6%0A ❯ packages/server/test/wayside.test.ts:129:91%0A%0A
