@@ -62,13 +62,13 @@ export const FIXTURES: readonly FixtureDef[] = [
 
 export const TRAPS: readonly TrapDef[] = ([[-37, 5, 0], [-37, 1.6, 1500], [-37, -1.6, 3000]] as const).map(([x, z, offsetMs], i): TrapDef => (
   // The conduit still gets the river's pressure, in turns.
-  { id: `jet_${i + 1}`, kind: 'jet', shape: { k: 'line', len: 4.4, width: 1.9 }, x: x - 2.2, z, yaw: E, everyMs: 4500, warnMs: 900, onMs: 900, offsetMs, hurt: 0.16, until: 'use:wheel_bell' }));
+  { id: `jet_${i + 1}`, kind: 'jet', shape: { k: 'line', len: 4.4, width: 1.9 }, x: x - 2.2, z, yaw: E, everyMs: 4500, warnMs: 900, onMs: 900, offsetMs, hurt: 0.25, until: 'use:wheel_bell' }));
 
 export const HAZARDS: readonly HazardDef[] = [
-  { id: 'pages', name: 'Loose Pages', school: 'arcane', shape: { k: 'arm', len: 16, thick: 1.3 }, hurt: 0.17, look: 'pages' },
-  { id: 'procession', name: 'The Procession', school: 'frost', shape: { k: 'bar', w: 4, d: 1.5 }, hurt: 0.26, aura: 'dragged', look: 'tide' },
-  { id: 'keg', name: 'Rolling Barrel', school: 'physical', shape: { k: 'disc', r: 1.15 }, hurt: 0.2, shove: 3, look: 'barrel' },
-  { id: 'toll', name: 'The Toll', school: 'shadow', shape: { k: 'ring', from: 2.4, to: 13.5, thick: 0.9 }, hurt: 0.22, jump: true, look: 'toll' },
+  { id: 'pages', name: 'Loose Pages', school: 'arcane', shape: { k: 'arm', len: 16, thick: 1.3 }, hurt: 0.25, look: 'pages' },
+  { id: 'procession', name: 'The Procession', school: 'frost', shape: { k: 'bar', w: 4, d: 1.5 }, hurt: 0.42, aura: 'dragged', look: 'tide' },
+  { id: 'keg', name: 'Rolling Barrel', school: 'physical', shape: { k: 'disc', r: 1.15 }, hurt: 0.35, shove: 3, look: 'barrel' },
+  { id: 'toll', name: 'The Toll', school: 'shadow', shape: { k: 'ring', from: 2.4, to: 13.5, thick: 0.9 }, hurt: 0.38, jump: true, look: 'toll' },
 ];
 
 const row = (free: readonly number[], delayMs = 0): HazardRun[] => [1, 2, 3, 4, 5, 6].filter((i) => !free.includes(i)).map((i) => ({ hazard: 'procession', at: `lane_${i}`, to: `end_${i}`, seconds: [7, 6.4, 6], warnMs: 2200, delayMs }));

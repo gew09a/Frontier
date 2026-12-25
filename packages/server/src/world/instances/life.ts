@@ -1,5 +1,5 @@
 import {
-  buildNav, cellAt, gateColliderOf, groundOf, blowScale, interruptibleCastScale, navField, poolLevel, resolveCollisions, straightWay, wayLength, wayPoint,
+  buildNav, cellAt, gateColliderOf, groundOf, blowScale, dressedLife, interruptibleCastScale, mistakeScale, navField, poolLevel, resolveCollisions, straightWay, wayLength, wayPoint,
   type BossState, type CheckpointDef, type DungeonDef, type FixtureDef, type NavField, type NavGrid, type WireDungeon, type WirePool,
 } from '@frontier/shared';
 import type { Drops, EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
@@ -50,6 +50,8 @@ export interface DungeonLife {
 
   // ── What the simulation asks ──
   readonly castScale: number;
+  /** What a mistake costs this player that is written down as `share` of a life. */
+  cost(p: PlayerEntity, share: number): number;
   /** How it hits between its abilities: softer for few. */
   autoOf(e: EnemyEntity): EnemyEntity['def']['auto'];
   readonly entrance: { x: number; z: number; yaw: number };
@@ -94,6 +96,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     zone, def, pools, open: new Set(def.gates.filter((g) => g.open).map((g) => g.id)), used: new Set(), emptied: new Map(), bosses: new Map(), packs: new Map(), fixtures: new Map(), done: new Set(), pending: [], hazards: [], rooms: new Set(),
     point: def.checkpoints[0]!, size: 1, startedAt: zone.now, endedAt: null, version: 1,
     get castScale() { return interruptibleCastScale(life.size); },
+    cost: (p, share) => dressedLife(p.classId, Math.min(p.level, def.levels[1])) * share * mistakeScale(life.size),
     autoOf(e) { const a = e.def.auto, k = blowScale(life.size); if (k === 1) return a; const key = `${e.def.id}:${k}`; let s = softer.get(key); if (!s) softer.set(key, s = { ...a, base: a.base * k, coeff: a.coeff * k }); return s; },
     entrance: def.checkpoints[0]!,
     get checkpoint() { return life.point; },
