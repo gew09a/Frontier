@@ -1,12 +1,82 @@
-d            q=auto     1.7 s  the form is there
-d            q=auto    10.0 s  login: 983 ms between two pictures (6: 571 1797 436 1978 170 943); processor per picture: painter 3102, game 1145; 137k triangles, 10 calls; new: 0 programs, 72.0 MB
-d            q=auto    15.4 s  login, later: 1298 ms between two pictures (4: 1029 1424 1218 1520); processor per picture: painter 2485, game 1580; 137k triangles, 10 calls; new: 0 programs, 0.0 MB
-d            q=auto    29.5 s  login, much later: 732 ms between two pictures (11: 546 886 844 810 686 951 534 1141); processor per picture: painter 2454, game 4; 137k triangles, 10 calls; new: 0 programs, 0.0 MB
-d            q=auto    30.9 s  a class chosen
-d            q=auto    30.9 s  typed
-d            q=auto    34.2 s  in the world
-d            q=auto    41.5 s  world, at once: 3599 ms between two pictures (2: 36 7163); processor per picture: painter 6765, game 3700; 454k triangles, 66 calls; new: 0 programs, 0.6 MB
-d            q=auto    59.6 s  world, 15 s later: 2022 ms between two pictures (5: 1082 2172 2206 2318 2329); processor per picture: painter 7436, game 162; 495k triangles, 79 calls; new: 0 programs, 0.2 MB
-d            q=auto    81.8 s  world, 35 s later: 2030 ms between two pictures (6: 904 2246 2238 2236 2266 2289); processor per picture: painter 7595, game 120; 540k triangles, 92 calls; new: 0 programs, 1.5 MB
-[server] Wilmot joined as mage
-[server] Wilmot left
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/realm.test.ts (48 tests) 216975ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 8642ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3178ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2783ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16208ms
+     ✓ has something for the other two classes as well 1492ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10305ms
+     ✓ has something for the other two classes as well 1543ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9978ms
+     ✓ has something for the other two classes as well 1250ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9350ms
+     ✓ has something for the other two classes as well 1259ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11923ms
+     ✓ has something for the other two classes as well 2432ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10138ms
+     ✓ has something for the other two classes as well 1909ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11697ms
+     ✓ has something for the other two classes as well 2336ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16701ms
+     ✓ has something for the other two classes as well 1421ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7526ms
+     ✓ has something for the other two classes as well 1328ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10985ms
+     ✓ has something for the other two classes as well 1362ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8437ms
+     ✓ has something for the other two classes as well 1262ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6758ms
+     ✓ has something for the other two classes as well 1329ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10526ms
+     ✓ has something for the other two classes as well 1221ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8494ms
+     ✓ has something for the other two classes as well 1181ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6931ms
+     ✓ has something for the other two classes as well 1031ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10083ms
+     ✓ has something for the other two classes as well 1496ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 3253ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 801ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 745ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 762ms
+   ✓ a place to hold and somebody to walk with (3)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1063ms
+     ✓ to somebody alone they come one after the other, and nobody new comes while he is hurt 955ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 1121ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 729ms
+     ✓ gives nobody the quest of another class 695ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 653ms
+     ✓ a stable takes one to every stone one has touched, its own included 817ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 679ms
+
+ Test Files  1 passed (1)
+      Tests  48 passed (48)
+   Start at  14:31:34
+   Duration  221.90s (tests 98%, transform 2%)
+
