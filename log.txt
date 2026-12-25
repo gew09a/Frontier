@@ -1,2 +1,104 @@
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 31:13  19 at 71:49  20 at 97:09  21 at 137:40
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 26:35  19 at 63:40  20 at 89:54  21 at 127:52
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/shared/test/items.test.ts (36 tests) 3091ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 999ms
+   ✓ what enemies drop (5)
+     ✓ every enemy names a table, and every table can be rolled for everybody 488ms
+   ✓ merchants (2)
+     ✓ sell each class what was made for it, plain things first, and never at a loss 364ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 515ms
+ ✓ packages/server/test/settlements.test.ts (21 tests) 14721ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 2138ms
+     ✓ counts the quests of the regions, and the work from their boards 330ms
+     ✓ only counts what happens in its own country 348ms
+     ✓ empties again when nobody comes, and a chartered one disappears altogether 308ms
+     ✓ is one where nobody hostile walks about between the houses 458ms
+   ✓ a charter (3)
+     ✓ costs, and wants ground, distance and a name 351ms
+     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 328ms
+     ✓ plants a camp there, in one go with the coins it took 673ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 493ms
+     ✓ is for the steward, a little for helpers, and for nobody else 328ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 598ms
+     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 330ms
+     ✓ lets somebody run one place only 1061ms
+     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 324ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 615ms
+     ✓ counts what is hostile in its country for a notice 319ms
+     ✓ is where one wakes up, once one has moved in 354ms
+     ✓ sends coaches between places that have stables 2071ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 883ms
+     ✓ leave something to mend when nobody holds them 423ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 717ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 15780ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 11804ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 706ms
+   ✓ lie down again (3)
+     ✓ whoever bangs on the pot has them all in to supper, and they stay until nobody disturbs them any more 310ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1781ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 3039ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 411ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 832ms
+     ✓ abbot kills whoever just stands there 389ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 100ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 4284ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 4262ms
+ ✓ packages/server/test/land.test.ts (12 tests) 11923ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1412ms
+     ✓ is the same land every time 565ms
+     ✓ holds its water: no lake or river stands above the land beside it 1300ms
+     ✓ has roads one can walk from end to end 919ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 3418ms
+     ✓ has no pit one falls into and never leaves 3423ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 5436ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 2194ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 2065ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 20518ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 20498ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 252ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2304ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 979ms
+     ✓ draws the whole of it as one well-formed picture 1298ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 6659ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 3709ms
+     ✓ wear the colours of their country, walls and roof 2269ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 679ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 56 ns, height 156 ns, water 341 ns, one movement step 8.1 us, planting a cell 2.1 ms (worst 270.5), wild cell 0.31 ms
+
+ ✓ packages/server/test/realGround.test.ts (2 tests) 13210ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1917ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 9708ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 13966ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 12933ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 355ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 11ms
+ ✓ packages/client/test/frame-log.test.ts (3 tests) 6ms
+
+ Test Files  17 passed (17)
+      Tests  289 passed (289)
+   Start at  19:47:45
+   Duration  138.26s (tests 85%, import 9%, transform 6%)
+
