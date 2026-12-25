@@ -43,9 +43,13 @@ export function createPrimer(gl: THREE.WebGLRenderer): Primer {
     }
     return n;
   };
+  /** Since it was put on the list it may have gone, or its bones with whoever wore it: the card would choke on that, and on all that is drawn with it. */
+  const boneless = (m: Drawn): boolean => (m as THREE.SkinnedMesh).isSkinnedMesh && !(m as THREE.SkinnedMesh).skeleton?.boneTexture;
+  const under = (o: THREE.Object3D | null, root: THREE.Object3D): boolean => { while (o && o !== root) o = o.parent; return o !== null; };
   /** Behind a stage nobody owns: the things keep their parents and their places. */
   const draw = (things: readonly Drawn[], fog: THREE.Fog, camera: THREE.Camera): void => {
     const was = things.map((m) => [m.visible, m.frustumCulled] as const), { autoUpdate, needsUpdate } = gl.shadowMap;
+    let failed: unknown = null;
     stage.fog = fog; stage.children = [...lights, ...things];
     for (const m of things) { m.visible = true; m.frustumCulled = false; }
     // Shadows are drawn by the two or three real pictures that follow, still behind the cover.
@@ -55,12 +59,16 @@ export function createPrimer(gl: THREE.WebGLRenderer): Primer {
       gl.render(stage, camera);
       // Without a question nobody waits for the answer, and the work would be done in the first picture after all.
       gl.readRenderTargetPixels(target, 0, 0, 1, 1, pixel);
-    } catch (err) { console.warn('something could not be drawn ahead of time', err); } finally {
+    } catch (err) { failed = err ?? true; } finally {
       gl.setRenderTarget(null);
       gl.shadowMap.autoUpdate = autoUpdate; gl.shadowMap.needsUpdate = needsUpdate;
       things.forEach((m, i) => { [m.visible, m.frustumCulled] = was[i]!; });
       stage.children = [];
     }
+    if (failed === null) return;
+    // One that cannot be drawn must not take the others with it: they would be counted as drawn.
+    if (things.length > 1) for (const m of things) draw([m], fog, camera);
+    else console.warn('something could not be drawn ahead of time', things[0]?.name, failed);
   };
 
   return {
@@ -69,8 +77,8 @@ export function createPrimer(gl: THREE.WebGLRenderer): Primer {
       do {
         if (queue.length === 0 || of !== root) { gather(root); if (queue.length === 0) return true; }
         const now: Drawn[] = [];
-        for (let bytes = 0; queue.length > 0 && bytes < BYTES && now.length < THINGS;) { const m = queue.pop()!; done.add(m); bytes += weight(m); now.push(m); }
-        draw(now, fog, camera);
+        for (let bytes = 0; queue.length > 0 && bytes < BYTES && now.length < THINGS;) { const m = queue.pop()!; if (!under(m, root)) continue; done.add(m); if (boneless(m)) continue; bytes += weight(m); now.push(m); }
+        if (now.length > 0) draw(now, fog, camera);
       } while (performance.now() < stop);
       return false;
     },

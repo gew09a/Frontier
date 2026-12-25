@@ -16,7 +16,7 @@ export type CrowdPlace = 'row' | 'square' | 'road' | 'fight' | 'steppe' | 'town'
 export const CROWD_PLACES: readonly CrowdPlace[] = ['square', 'road', 'fight', 'steppe', 'town', 'spread'];
 interface Stage { /** Continent only. */ goto?: string; x: number; z: number; /** How far apart they stand. */ r: number }
 /** `spread`: over all of Briarvale, which is what a server sees that is simply well visited. */
-const STAGES: Readonly<Record<CrowdPlace, Stage>> = {
+export const STAGES: Readonly<Record<CrowdPlace, Stage>> = {
   square: { x: AREAS.larkwell.x + 4, z: AREAS.larkwell.z - 9, r: 17 }, road: { x: -6, z: 8, r: 0 }, fight: { x: -174, z: -106, r: 24 },
   row: { x: -6, z: 55, r: 0 }, steppe: { goto: 'the_lie', x: 0, z: 0, r: 26 }, town: { goto: 'wethercross', x: 0, z: 0, r: 22 }, spread: { x: 0, z: 0, r: 260 },
 };
@@ -29,7 +29,9 @@ export async function gather(url: string, place: CrowdPlace, players: number, o:
   const s = STAGES[place], rng = mulberry32(4711), bots: Bot[] = [], there = new Map<Bot, string>(), want = STAGES[place].goto ? 'continent' : 'briarvale', homes: { x: number; z: number }[] = [], fighting = place === 'fight', roomy = 2.399963;
   let mx = o.at?.x ?? s.x, mz = o.at?.z ?? s.z;
   for (let i = 0; i < players; i++) {
-    const classId = CLASS_IDS[i % CLASS_IDS.length]!, bot = await createBot({ url, name: `Folk ${letters(i)}`, classId, sendEveryMs: o.sendEveryMs ?? 100, keep: 200, joinTimeoutMs: 60_000 });
+    const classId = CLASS_IDS[i % CLASS_IDS.length]!, enter = (): Promise<Bot> => createBot({ url, name: `Folk ${letters(i)}`, classId, sendEveryMs: o.sendEveryMs ?? 100, keep: 200, joinTimeoutMs: 60_000 });
+    // A server that is laying out a country hears nobody for some seconds, and then takes the first at the door for silent.
+    const bot = await enter().catch(async () => { await wait(5000); return enter(); });
     bots.push(bot);
     for (const m of bot.messages) if (m.t === 'welcome' || m.t === 'zone') there.set(bot, m.zone);
     bot.onMessage = (m) => { if (m.t === 'zone') there.set(bot, m.zone); };

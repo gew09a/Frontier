@@ -209,12 +209,15 @@ export function createGame(o: GameOptions) {
   };
   /** Pictures left to draw before the loading screen may go; since when it is there, and how many have been drawn behind it. */
   let arriving = 0, coveredAt = 0, covered = 0;
+  /** How the last cover went: ms, and whether everything had been drawn once when it was lifted. */
+  const arrival = { ms: 0, whole: true };
   const cover = (on: boolean): void => { if (on && arriving === 0) { coveredAt = performance.now(); covered = 0; } arriving = on ? COVERED_PICTURES : 0; };
   const larder = createLarder(() => (state.me && state.zone ? { zone: state.zone, x: state.me.x, z: state.me.z } : null), (kind) => createCharacter({ kind: 'enemy', def: kind, seed: 1, scale: ENEMIES[kind].scale, level: 1 }).dispose());
   /** Not worth a picture yet: people are being dressed, or the card has not got everything. */
   const unready = (): boolean => {
     const since = performance.now() - coveredAt;
-    if (!renderer.ahead || since > COVER_MOST_MS) return false;
+    // Who asks for it by hand (see params.ts) has a painter for whom everything takes ten times as long.
+    if (!renderer.ahead || since > COVER_MOST_MS * (o.params.prime ? 10 : 1)) return false;
     return renderer.building || (!larder.work(KINDS_MS) && since < KINDS_MOST_MS) || (!actors.complete && since < DRESSED_MOST_MS) || !renderer.prime(PRIME_MS);
   };
   /** The last picture was drawn behind the cover, so its length is nobody's business. */
@@ -337,7 +340,7 @@ export function createGame(o: GameOptions) {
     if (me && (env?.arrived ?? 1) < 1) { o.onTravel(zone, env!.arrived!); cover(true); coveredAt = performance.now(); }
     // One picture that takes its time says that there was still something to send: then there will be another.
     if (arriving === 1 && ++covered < COVER_MOST_PICTURES && renderer.ahead && performance.now() - drawing > QUICK_MS) return;
-    if (arriving > 0 && state.me && --arriving === 0) { o.onEntered(); bus.emit({ e: 'local:arrived' }); }
+    if (arriving > 0 && state.me && --arriving === 0) { arrival.ms = performance.now() - coveredAt; arrival.whole = renderer.prime(0); o.onEntered(); bus.emit({ e: 'local:arrived' }); }
     if (freezeNext) { frozen = true; freezeNext = false; session.hold(true); }
   };
 
@@ -345,7 +348,7 @@ export function createGame(o: GameOptions) {
     state, bus, intents, caster, prediction, clock, interp, session, renderer, orbit, local, actors, director, impacts, input, bindings, context,
     get fps() { return 1000 / frameAvg; },
     get frameMs() { return frameMs; },
-    cpu, meter,
+    cpu, meter, arrival,
     /** Bodies inside the picture. */
     get seen() { return actors.seen; },
     /** What stands between pressing Play and the first picture, in words. Null while reconnecting, which is announced elsewhere. */

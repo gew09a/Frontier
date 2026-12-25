@@ -108,6 +108,7 @@ export function installGameDebug(game: Game): GameDebug {
       });
     },
     frames() { return game.meter.take(); },
+    get arrival() { return { ...game.arrival }; },
     get fps() { return game.fps; },
     get frameMs() { return game.frameMs; },
     get cpu() { return { ...game.cpu }; },

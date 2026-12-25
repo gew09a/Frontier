@@ -81,6 +81,8 @@ export interface GameDebug {
   readonly bodies: DebugBody[];
   /** How the pictures went since this was last asked (or since the last report, see debug/frameLog.ts). */
   frames(): Pick<FrameReport, 'seconds' | 'frames' | 'median' | 'worst' | 'longest' | 'hitchIn' | 'hitchPart' | 'own' | 'peak' | 'gpu'> | null;
+  /** How long the last cover was there, and whether everything had been drawn once when it was lifted. */
+  readonly arrival: { ms: number; whole: boolean };
   readonly fps: number;
   readonly frameMs: number;
   readonly cpu: DebugCpu;

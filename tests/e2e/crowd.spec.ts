@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { AFAR_SMALL_M, AOI_ENTER } from '@frontier/shared';
 import type { DebugBody } from '../../packages/client/src/debug/types.ts';
-import { gather, type CrowdPlace } from '../bots/crowd.ts';
+import { gather, STAGES, type CrowdPlace } from '../bots/crowd.ts';
 import { join, read, snap, wsUrl } from './helpers.ts';
 
 /**
@@ -14,8 +14,11 @@ import { join, read, snap, wsUrl } from './helpers.ts';
 const COUNTS = (process.env.CROWD ?? '60').split(',').map(Number), PLACES = (process.env.CROWD_PLACES ?? 'square,fight').split(',') as CrowdPlace[], PROFILE = process.env.CROWD_PROFILE === '1';
 const SPOT: Readonly<Partial<Record<CrowdPlace, { dx: number; dz: number; yaw: number; pitch: number }>>> = { square: { dx: 0, dz: 21, yaw: Math.PI, pitch: 0.24 }, road: { dx: 5, dz: 49, yaw: Math.PI, pitch: 0.2 }, fight: { dx: 0, dz: 21, yaw: Math.PI, pitch: 0.3 } };
 
-/** Ms of our own code for a picture; with 60 in sight on a machine of the kind the tests run on. The picture has 16.6. */
-const LIMIT = { own: 9, calls: 700, triangles: 3_000_000 };
+/**
+ * Ms of our own code for a picture that 60 in sight cost more than the same place without them, on a machine that has to be the
+ * graphics card as well (a machine with one needs about a third); calls and triangles are the same everywhere.
+ */
+const LIMIT = { more: 12, calls: 500, triangles: 2_800_000 };
 
 const dev = (page: Page, cmd: object): Promise<void> => page.evaluate((c) => window.__GAME_DEBUG__!.dev(c as never), cmd);
 async function inBriarvale(page: Page): Promise<void> {
@@ -45,13 +48,22 @@ for (const place of PLACES) for (const count of COUNTS) test(`${count} players, 
   test.setTimeout(400_000);
   await join(page, { classId: 'warrior', name: 'Watcher', quality: 'high' });
   await inBriarvale(page);
-  const crowd = await gather(wsUrl(baseURL), place, count), spot = SPOT[place]!;
+  const spot = SPOT[place]!, sum = (own: object): number => Object.values(own as Record<string, number>).reduce((a, b) => a + b, 0);
+  const blind = (on: boolean): Promise<void> => page.evaluate((b) => (window as unknown as { __blind?: (on: boolean) => void }).__blind?.(b), on);
+  // The same place before anybody comes.
+  await dev(page, { k: 'teleport', x: STAGES[place].x + spot.dx, z: STAGES[place].z + spot.dz });
+  await page.evaluate((s) => window.__GAME_DEBUG__!.look(s.yaw, s.pitch), spot);
+  await page.waitForTimeout(6000); await blind(true); await page.waitForTimeout(3000);
+  await read(page, (d) => { d.frames(); }); await page.waitForTimeout(6000);
+  const alone = sum((await read(page, (d) => d.frames()))!.own);
+  await blind(false);
+  const crowd = await gather(wsUrl(baseURL), place, count);
   try {
     await dev(page, { k: 'teleport', x: crowd.x + spot.dx, z: crowd.z + spot.dz });
     await page.waitForFunction((n) => window.__GAME_DEBUG__!.entities.filter((e) => e.kind === 'player' && e.hasView).length >= n, Math.min(count, 40), { timeout: 120_000 });
     await page.evaluate((s) => window.__GAME_DEBUG__!.look(s.yaw, s.pitch), spot);
     // Everybody dressed, and nothing painted from here on: the processor of this machine would be painting the shadows.
-    await page.evaluate(() => (window as unknown as { __blind?: (on: boolean) => void }).__blind?.(true));
+    await blind(true);
     await page.waitForFunction(() => window.__GAME_DEBUG__!.bodies.every((b) => b.there === 1), null, { timeout: 90_000 });
     await page.waitForTimeout(4000);
     const cdp = await page.context().newCDPSession(page);
@@ -64,13 +76,13 @@ for (const place of PLACES) for (const count of COUNTS) test(`${count} players, 
     while (Date.now() - t0 < 10_000) { await page.waitForTimeout(400); const h = await heap(); if (h > last) garbage += h - last; last = h; }
     const f = (await read(page, (d) => d.frames()))!, seconds = (Date.now() - t0) / 1000, kb = (await read(page, (d) => d.net.bytesIn) - bytes) / 1024 / seconds;
     const s = await read(page, (d) => ({ calls: d.drawCalls, tris: d.triangles, near: d.entities.length, bodies: d.bodies.length, on: d.bodies.filter((b) => b.onScreen).length, players: d.entities.filter((e) => e.kind === 'player').length, fighting: d.entities.filter((e) => e.state === 'combat').length, plates: document.querySelectorAll('.np:not([hidden])').length }));
-    const own = Object.values(f.own).reduce((a, b) => a + b, 0);
-    console.log(`crowd ${place} ${count}: own ${own.toFixed(1)} ms a picture (${Object.entries(f.own).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ')}), median ${f.median} worst ${f.worst} longest ${f.longest} ms (${f.hitchIn}), ${s.calls} calls, ${(s.tris / 1000).toFixed(0)}k triangles, ${(garbage / seconds).toFixed(1)} MB/s garbage, ${kb.toFixed(0)} kB/s; ${s.players} players, ${s.near} near, ${s.bodies} bodies, ${s.on} on screen, ${s.plates} names, ${s.fighting} fighting`);
+    const own = sum(f.own);
+    console.log(`crowd ${place} ${count}: own ${own.toFixed(1)} ms a picture, ${alone.toFixed(1)} without them (${Object.entries(f.own).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ')}), median ${f.median} worst ${f.worst} longest ${f.longest} ms (${f.hitchIn}), ${s.calls} calls, ${(s.tris / 1000).toFixed(0)}k triangles, ${(garbage / seconds).toFixed(1)} MB/s garbage, ${kb.toFixed(0)} kB/s; ${s.players} players, ${s.near} near, ${s.bodies} bodies, ${s.on} on screen, ${s.plates} names, ${s.fighting} fighting`);
     if (PROFILE) { const { profile } = await cdp.send('Profiler.stop'); for (const r of dearest(profile as never).slice(0, 60)) console.log(`   ${r.total.toFixed(1).padStart(5)} % ${r.self.toFixed(1).padStart(5)} % self  ${r.kind}`); }
-    await page.evaluate(() => (window as unknown as { __blind?: (on: boolean) => void }).__blind?.(false));
+    await blind(false);
     await snap(page, `crowd-${place}-${count}`);
     expect(s.players).toBeGreaterThan(Math.min(count, 40));
-    if (count === 60) { expect(own).toBeLessThan(LIMIT.own); expect(s.calls).toBeLessThan(LIMIT.calls); expect(s.tris).toBeLessThan(LIMIT.triangles); }
+    if (count === 60) { expect(own - alone).toBeLessThan(LIMIT.more); expect(s.calls).toBeLessThan(LIMIT.calls); expect(s.tris).toBeLessThan(LIMIT.triangles); }
   } finally { await crowd.stop(); }
 });
 
@@ -126,8 +138,8 @@ test('nobody waits in front of the first picture of a country', async ({ page })
     // Once round, and a few steps: whatever is behind one has to be there as well.
     for (let i = 0; i < 12; i++) { await page.evaluate((a) => { window.__GAME_DEBUG__!.look(a, 0.15); window.__GAME_DEBUG__!.setMove(Math.sin(a), Math.cos(a)); }, (i / 12) * Math.PI * 2); await page.waitForTimeout(700); }
     await page.evaluate(() => window.__GAME_DEBUG__!.setMove(0, 0));
-    const f = (await read(page, (d) => d.frames()))!;
-    console.log(`arrived in ${where}: ${f.frames} pictures, longest ${f.longest} ms (${f.hitchIn} ${f.hitchPart}), worst hundredth ${f.worst} ms; longest of each: ${Object.entries(f.peak).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+    const f = (await read(page, (d) => d.frames()))!, a = await read(page, (d) => d.arrival);
+    console.log(`arrived in ${where} after ${(a.ms / 1000).toFixed(1)} s, ${a.whole ? 'with everything' : 'NOT with everything'}: ${f.frames} pictures, longest ${f.longest} ms (${f.hitchIn} ${f.hitchPart}), worst hundredth ${f.worst} ms; longest of each: ${Object.entries(f.peak).map(([k, v]) => `${k} ${v}`).join(', ')}`);
     return { longest: f.longest, render: f.peak.render };
   };
   await page.waitForFunction(() => window.__GAME_DEBUG__!.zone === 'briarvale' && !document.querySelector('.cover:not([hidden])'), null, { timeout: 240_000 });

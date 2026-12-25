@@ -32,6 +32,20 @@ describe('drawing everything once before anybody looks', () => {
     expect(p.work(root, fog, camera, 0)).toBe(false); expect(p.work(root, fog, camera, 0)).toBe(true);
     expect(drawn.flatMap((d) => d.things)).toHaveLength(91);
   });
+  it('leaves out who has gone since, and one that cannot be drawn takes nobody with it', () => {
+    const { gl, drawn } = card(), p = createPrimer(gl), root = new THREE.Scene(), all = Array.from({ length: 70 }, box), warn = console.warn, real = (gl as unknown as { render(s: THREE.Scene): void }).render;
+    const bones = new THREE.Skeleton([new THREE.Bone()]), body = new THREE.SkinnedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
+    body.bind(bones); root.add(...all, body);
+    expect(p.work(root, fog, camera, 0)).toBe(false);
+    const gone = all.find((m) => !drawn[0]!.things.includes(m))!, bad = all.filter((m) => !drawn[0]!.things.includes(m))[5]!;
+    root.remove(gone); bones.dispose();
+    Object.assign(gl, { render(s: THREE.Scene) { if (s.children.includes(bad)) throw new Error('no'); real(s); } });
+    console.warn = () => {};
+    try { while (!p.work(root, fog, camera, 0)); } finally { console.warn = warn; }
+    const seen = new Set(drawn.flatMap((d) => d.things));
+    expect(seen.has(gone)).toBe(false); expect(seen.has(bad)).toBe(false);
+    expect(all.filter((m) => m !== gone && m !== bad && !seen.has(m))).toHaveLength(0);
+  });
   it('goes on when a thing cannot be drawn', () => {
     const { gl } = card(), p = createPrimer(Object.assign(gl, { render() { throw new Error('no'); } })), root = new THREE.Scene(), m = box(), warn = console.warn;
     console.warn = () => {}; m.visible = false; root.add(m);
