@@ -1,90 +1,318 @@
-   72:32 64% life 11% to spend, at -2732,88: elderwood:landlord17 17 m 68%, elderwood:landlord17 18 m 28%
-   72:34 47% life 12% to spend, at -2732,88: elderwood:landlord17 17 m 67%, elderwood:landlord17 18 m 16%
-   72:36 47% life 11% to spend, at -2732,88: elderwood:landlord17 17 m 67%, elderwood:landlord17 18 m 5%
-   72:38 9% life 12% to spend, at -2732,88: elderwood:landlord17 17 m 67%
-        began at 100%, 15 s, most at once 2, potions 3: Landlord 17 after 0 s dead, Landlord 17 after 0 s 63%
-72:39  fell at -2732, 88, beside 
-72:39  L15  event   died
-72:48  L15          the arrow: Hollis of the Long Lime (1081 m) has A Very Large Hare
-track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3162,1441 -3163,1440 -3151,1440 -3151,1440 -3167,1440 -3173,1440 -3180,1440 -3187,1440 -3193,1441 -3200,1441 -3207,1442 -3214,1442 -3221,1443 -3226,1445 -3233,1446 -3240,1447 -3223,1440 -3190,1437 -3157,1437 -3126,1433 -3115,1402 -3112,1370 -3108,13
-
-mage: level 15 after 75 min, 24 deaths, 89 kills, 7 quests, 28202 coins; xp discovery 3995, kill 16074, objective 1070, quest 15850
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 27:15
-more than 3 min without news: 10:18-14:26 after died; 15:25-19:28 after Deathwatch Beetle; 23:34-27:15 after died; 31:50-35:22 after died; 38:04-41:20 after It Screams; 53:26-57:37 after died
-time: walk 47%, fight 25%, read 7%, rest 8%, work 4%, idle 5%, dead 4%; words 5% of it all, the rest of the reading is buttons and lessons (offers 3.0%, buttons 1.9%, rewards 1.7%, shops 0.4%, clothes 0.3%); walking with nobody and nothing near 241 s
-min  walk fight read rest work  alone  where | new
-  0    23   13    0    0   25     1  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; foe Tollman; foe Toll Archer; place The Long Hedges
-  1    30    0    0    0   28     1  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
-  2    60    0    0    0    0     0  The Long Hedges, The Nine Aunts, The Windfalls | place The Nine Aunts; foe Harpy Scold; foe Tor Ram; foe Stone Harpy; place The Windfalls; foe Mast Boar; foe Fern Wolf; foe Walking Windfall
-  3    60    0    0    0    0     7  The Windfalls, Thornglade | foe Old Stagger; place Thornglade
-  4    42    0   11    0    4    29  Thornglade | person Bettany of the Bent Thorn; quest By Your Leave
-  5    28    0   30    0    0    22  Thornglade | done By Your Leave; quest The One With the Nail In; quest If the Road's In
-  6    20    0   35    0    0     5  Thornglade | person Hedge Gate Board; quest Pigs at the Roots; person Dunstan of the Wet Alder; quest It Has Fooled Two Magistrates; person Agnes of the Low Elm; quest Look at the Smoke
-  7    51    0    0    0    8     4  Thornglade, The Windfalls | 
-  8    14   22    0   16    6     0  The Windfalls | 
-  9     2   26    2   29    1     0  The Windfalls | gear Woollen Cloak of Hail (uncommon back 14)
- 10    11   30    0    6    2     0  The Windfalls | event died
- 11    12   18    0   26    1     3  The Windfalls | 
- 12    44    2    0    0   12     3  The Windfalls | 
- 13    45    8    0    0    4     4  The Windfalls, Thornglade | 
- 14    24    0   30    0    0     5  Thornglade | done It Has Fooled Two Magistrates; person Iven of the Nettle Oak; person Hew of the Nettle Oak; quest One Hand Wide
- 15    52    7    0    0    1    11  Thornglade, The Ringed Acre | foe Ringer; foe Bark Stripper; place The Ringed Acre; foe Deathwatch Beetle
- 16    27   18    0   14    1     0  The Ringed Acre | 
- 17     8   20    0   31    1     0  The Ringed Acre | 
- 18    59    0    0    1    0     0  The Ringed Acre | 
- 19    28   15    7    0    0     9  The Ringed Acre, Thornglade | event died
- 20    33    0   24    0    0    14  Thornglade | done The One With the Nail In; gear Fustian Trousers of the West Wind (uncommon legs 14); gear Fustian Trousers of the West Wind (uncommon legs 14); quest Like a Man Going to Bed; quest Road, Clearing Of
- 21    37    9    0    0   12     4  Thornglade, The Windfalls | 
- 22    12   39    0    0    0     0  The Windfalls | event died
- 23     4   34    9    0    0     0  The Windfalls, Thornglade | event died
- 24    46    8    0    0    5    11  Thornglade, The Ringed Acre | 
- 25    34   17    0    0    8     0  The Ringed Acre | 
- 26    52    0    0    0    6    10  The Ringed Acre, Thornglade | 
- 27    27    0   30    0    0    11  Thornglade | level level 15; done One Hand Wide; gear Fustian Wraps of the Bell Rope (uncommon wrists 15); gear Fustian Wraps of the Bell Rope (uncommon wrists 15); quest But You'd Have More Bark; quest Rings
- 28    44    0   11    0    3    22  Thornglade, The Ringed Acre | quest Which Side Is In
- 29    29    6    0   17    8     0  The Ringed Acre | 
- 30    27   26    0    0    5     0  The Ringed Acre | foe Rafe Coyle
- 31     0   41    0    0    0     0  The Ringed Acre, The Listening Stones | event died; foe Crowned Stag; foe Landlord; foe Moss Bear; place The Listening Stones; event died
- 32    43   14    0    0    1     0  The Listening Stones, The Ringed Acre | 
- 33    37    7    0   15    1     0  The Ringed Acre | 
- 34    38   11    6    0    0    13  The Ringed Acre, Thornglade, The Windfalls | 
- 35    28   22    0    0    0     0  The Windfalls | event died
- 36    60    0    0    0    0     0  The Windfalls, The Burning Ground | place The Burning Ground
- 37     9    0   47    0    0     0  The Burning Ground, Five Nights | place Five Nights; person Jessamy Sleight; person Nolly Sleight; person A Plank; done Look at the Smoke; quest The Stool With One Leg; quest Not Ours, the Ones Moving; quest Eighty to the Minute
- 38    20   20    6   12    1     0  Five Nights, The Burning Ground | quest It Screams
- 39    19   19    0   20    1     1  The Burning Ground | 
- 40    12   17    0   31    0     0  The Burning Ground | 
- 41     5   20    0   21    2     0  The Burning Ground, Five Nights | event The Stool With One Leg: They are coming; event The Stool With One Leg: Wave 1 of 3; event The Stool With One Leg: Wave 2 of 3; event The Stool With One Leg: Wave 3 of 3; event died
- 42    27    2   22    0    0     1  Five Nights, The Burning Ground | done Eighty to the Minute; gear Copper Signet of the Long Road (uncommon finger 15); gear Copper Signet of the Long Road (uncommon finger 15)
- 43     5   24    0    4    7     0  The Burning Ground, Five Nights | event died
- 44    49   11    0    0    0     0  Five Nights, The Burning Ground | foe Ash Hound; foe Fire-Pot Boy; foe Ash Levy; foe Host Crossbow; foe Stoker; foe Sapper; foe Camp Sergeant
- 45    41    9    2    0    2     0  Five Nights, The Burning Ground | event died
- 46    21   28    1    0    0     0  The Burning Ground, Five Nights | person Garrick Osier; person Wendel Eastman; event died; event stump_camp falls after 2:59
- 47    13   28   15    0    0     0  Five Nights, The Windfalls | done It Screams; gear Fustian Cuffs of the Kiln (uncommon wrists 15)
- 48    29   17    2    0    0    10  The Windfalls, Thornglade, The Ringed Acre | event died
- 49    36   23    0    0    1     0  The Ringed Acre | 
- 50     0   40    0    0    0     0  The Ringed Acre, The Listening Stones | event died; event died
- 51    35   18    0    0    1     0  The Listening Stones, The Leaffall | foe Hollow-Tree Bats; foe Small Change; foe Lamp Moth; place The Leaffall; foe Handprint Pike
- 52    35    9    0    0    0     0  The Leaffall, The Listening Stones | event died
- 53    19   23    0    0    1     0  The Leaffall, The Listening Stones, The Ringed Acre | event died
- 54    33   13    0   13    1     0  The Ringed Acre | 
- 55    43   15    0    0    1     6  The Ringed Acre, Thornglade | 
- 56    42   13    2    0    0     8  Thornglade, Five Nights, The Burning Ground | 
- 57     4   13    4   15    3     0  The Burning Ground, Five Nights | event died
- 58    12   34    2    0    0     0  Five Nights, The Windfalls | event died
- 59    48    8    1    0    1    10  The Windfalls, Thornglade, The Ringed Acre | 
- 60    18   42    0    0    1     0  The Ringed Acre | 
- 61     8   28    0   13    1     0  The Ringed Acre, The Listening Stones | event died
- 62    33   26    0    0    1     0  The Listening Stones, The Leaffall | 
- 63    41    3    2   14    0     0  The Leaffall | gear Worsted Gloves of the Bell Rope (uncommon hands 17)
- 64    25   13   12    0    0     2  The Leaffall | event died; person Ines of the Wet Alder; quest I Saw Ground
- 65    60    0    0    0    0     0   | foe Twice-Fired; foe Toll Captain; person Clemence Ashcombe
- 66    32   20    0    7    1     1   | 
- 67    26   10    0   23    1     0  The Deep Fern, The Burning Ground | foe Rain Toad; place The Deep Fern
- 68     9   22    0   12    3     0  The Burning Ground, Five Nights | event died
- 69    14   31    6    0    0     0  Five Nights, The Windfalls | 
- 70    32   12    4    0    1    10  The Windfalls, Thornglade, The Ringed Acre | event died; gear Copper Ring of Hail (uncommon finger 15)
- 71    34   24    2    0    1     0  The Ringed Acre | gear Lamplighter's Mantle (rare shoulders 16)
- 72     2   39    0    0    0     0  The Ringed Acre, The Listening Stones | event died; event died
- 73    37   21    0    0    1     0  The Listening Stones, The Leaffall | 
- 74    19    9    0   31    1     0  The Leaffall | 
+   7 the server is up
+  21 # 001-00.00-login.jpg  near 0 | 
+  21      window: Log in Username Password Show Log in New here?Create an account
+  30 # 002-00.00-account.jpg  near 0 | 
+  30      window: Create an account Username Password Show At least 8 characters Create account Already have one?Log in instead
+  37 # 003-00.00-new-character.jpg  near 0 | 
+  37      window: New character new.c5e38fd8 Log out Choose a class Warrior Melee / Tank Open them up and wade through the rest. Later, if you care to, stand between them and your friends. Mage Magic DPS Fire from afar, frost up close, and a step through nothing when neither was enough. Ranger Ranged Physical DPS Build focus on the move, then plant your feet for the shot that matters. Name 2 to 16 letters Create
+  45 # 004-00.00-class-and-name.jpg  near 0 | 
+  45      window: New character new.c5e38fd8 Log out Choose a class Warrior Melee / Tank Open them up and wade through the rest. Later, if you care to, stand between them and your friends. Mage Magic DPS Fire from afar, frost up close, and a step through nothing when neither was enough. Ranger Ranged Physical DPS Build focus on the move, then plant your feet for the shot that matters. Name 2 to 16 letters Create
+  50 # 005-00.00-my-characters.jpg  near 0 | 
+  50      window: Your characters new.c5e38fd8 Log out Osric Level 1 Warrior New New character Delete Osric 1 of 6 places used
+  64 # 006-00.00-on-the-way-in.jpg L1 100% at 0,8.1,131  near 51 | 
+  64      window: Your characters new.c5e38fd8 Log out Entering the world… Osric Level 1 Warrior New New character Delete Osric 1 of 6 places used
+  65 in the world
+  73 # 007-00.00-first-sight.jpg L1 100% at 0,8.1,131 larkwell near 54 | 
+  73      quests: What the Fox Left See Pip 6 m
+  73      hint: × Look around Walk with WASD or the arrow keys. Hold the right mouse button and move the mouse to turn.
+  73      prompt: F Pat Turnip
+  73      news: Larkwell Safe ground
+  80 # 008-00.00-area-larkwell.jpg L1 100% at 0,8.1,131 larkwell near 52 | 
+  80      quests: What the Fox Left See Pip 6 m
+  80      hint: × Look around Walk with WASD or the arrow keys. Hold the right mouse button and move the mouse to turn.
+  80      prompt: F Pat Turnip
+  80      news: Larkwell Safe ground
+  87 # 009-00.00-new-work.jpg L1 100% at 0,8.1,131 larkwell near 51 | to Pip
+  87      quests: What the Fox Left See Pip 6 m
+  87      hint: × Look around Walk with WASD or the arrow keys. Hold the right mouse button and move the mouse to turn.
+  87      prompt: F Pat Turnip
+  87      news: Larkwell Safe ground
+  98 # 010-00.01-talk.jpg L1 100% at -3,8.1,127 larkwell near 55 | to Pip
+  98      quests: What the Fox Left See Pip You are here
+  98      news: Larkwell Safe ground
+  98      window: Pip Nobody's Apprentice What the Fox Left I was meant to watch the hens. Then something came under the door and I watched it. Four got out alive. Hens caught Goldmeadow Farms, levels 1 to 2 4 Reward +160 experience 15 Tin Ring +2 Health AcceptEnter
+ 118 # 011-00.11-area-goldmeadow.jpg L1 100% at -61,8.2,134 goldmeadow near 14 | at work on Runaway Hen
+ 118      quests: What the Fox Left Hens caught 0/4 25 m
+ 118      hint: × Follow the arrow The golden arrow, above and at the right, points where you are needed. M opens the map.
+ 160 # 012-00.41-on-the-way.jpg L1 95% at -139,5.4,133 goldmeadow near 14 | fighting Briar Boar 56/107, my life 95%
+ 160      quests: What the Fox Left Hens caught 2/4 35 m
+ 160      hint: × Follow the arrow The golden arrow, above and at the right, points where you are needed. M opens the map.
+ 160      news: Goldmeadow Farms Levels 1 to 2
+ 196 # 013-01.07-talk.jpg L1 100% at -157,5.0,193 goldmeadow near 15 | to Marta Brannock
+ 196      quests: What the Fox Left Return to Marta Brannock You are here
+ 196      news: Goldmeadow Farms Levels 1 to 2
+ 196      window: Marta Brannock Farmer What the Fox Left He's seven. I'd have watched it, too. Take this. It came up with the turnips. There was a hand on it. Reward +160 experience 15 On you Tin Ring +2 Health Hand it inEnter
+ 205 # 014-01.07-loot.jpg L2 85% at -157,5.0,193 goldmeadow near 15 | to Marta Brannock
+ 205      quests: What the Fox Left Return to Marta Brannock You are here
+ 205      news: Goldmeadow Farms Levels 1 to 2
+ 205      window: Loot Tin Ring +2 Health Wear
+ 214 # 015-01.07-level-2.jpg L2 100% at -157,5.0,193 goldmeadow near 15 | to Marta Brannock
+ 214      quests: A New Name in the Ledger See Reeve Alda Marrin 170 m
+ 214      prompt: F Talk to Marta Brannock
+ 214      news: Goldmeadow Farms Levels 1 to 2
+ 221 # 016-01.07-new-work.jpg L2 100% at -157,5.0,193 goldmeadow near 14 | to Reeve Alda Marrin
+ 221      quests: A New Name in the Ledger See Reeve Alda Marrin 170 m
+ 221      prompt: F Talk to Marta Brannock
+ 221      news: Goldmeadow Farms Levels 1 to 2
+ 262 # 017-01.37-talk.jpg L2 100% at 1,8.1,124 larkwell near 54 | to Reeve Alda Marrin
+ 262      quests: A New Name in the Ledger See Reeve Alda Marrin You are here
+ 262      news: Larkwell Safe ground
+ 262      window: Reeve Alda Marrin Reeve of Larkwell A New Name in the Ledger Put your name there, under the others. The ones with a line through them won't be needing theirs. Then go and see Sergeant Hobb. Speak with Sergeant Hobb Larkwell, safe ground Reward +55 experience 5 AcceptEnter
+ 272 # 018-01.37-on-the-way.jpg L2 100% at 1,8.1,124 larkwell near 56 | to Sergeant Hobb
+ 272      quests: A New Name in the Ledger Speak with Sergeant Hobb 16 m
+ 272      prompt: F Talk to Reeve Alda Marrin
+ 272      news: Larkwell Safe ground || A New Name in the Ledger Speak with Sergeant Hobb
+ 284 # 019-01.39-talk.jpg L2 100% at 3,8.1,111 larkwell near 57 | to Sergeant Hobb
+ 284      quests: A New Name in the Ledger Speak with Sergeant Hobb You are here
+ 284      news: Larkwell Safe ground || Reeve Alda Marrin When you've learnt something, come back to me!
+ 284      window: Sergeant Hobb Town Watch A New Name in the Ledger So Alda's still writing names. I'd begun to think we'd run out of ink before we ran out of trouble. Reward +55 experience 5 I came as askedEnter
+ 291 # 020-01.40-talk.jpg L2 100% at 3,8.1,111 larkwell near 57 | to Sergeant Hobb
+ 291      quests: A New Name in the Ledger Speak with Sergeant Hobb You are here
+ 291      news: Larkwell Safe ground
+ 291      window: Sergeant Hobb Town Watch Ask Somebody Who Knows The last three I sent out had courage. We found two of them. So you'll see your trainer first. Speak with Dame Ysolde Kerr Larkwell, safe ground Reward +70 experience 6 2 4 AcceptEnter
+ 298 # 021-01.40-new-work.jpg L2 100% at 3,8.1,111 larkwell near 57 | to Dame Ysolde Kerr
+ 298      quests: Ask Somebody Who Knows Speak with Dame Ysolde Kerr 35 m
+ 298      prompt: F Talk to Sergeant Hobb
+ 298      news: Larkwell Safe ground
+ 312 # 022-01.45-talk.jpg L2 100% at 33,7.9,125 larkwell near 38 | to Dame Ysolde Kerr
+ 312      quests: Ask Somebody Who Knows Speak with Dame Ysolde Kerr You are here
+ 312      news: Larkwell Safe ground
+ 312      window: Dame Ysolde Kerr Warrior Trainer Ask Somebody Who Knows You know two things and do both of them badly. That's more than most bring. Reward +70 experience 6 2 4 I came as askedEnter BackEsc
+ 319 # 023-01.45-talk.jpg L2 100% at 33,7.9,125 larkwell near 34 | to Dame Ysolde Kerr
+ 319      quests: Ask Somebody Who Knows Speak with Dame Ysolde Kerr You are here
+ 319      news: Larkwell Safe ground
+ 319      window: Dame Ysolde Kerr Warrior Trainer He Does Not Hit Back The first one's free. That's a shield, and it isn't for hiding behind. Show me, on him. He's stuffed with straw and he's still won more than you have. Knock the straw out of him Larkwell, safe ground Reward +80 experience 8 One of these, when it is done AcceptEnter BackEsc
+ 326 # 024-01.45-new-work.jpg L2 100% at 33,7.9,125 larkwell near 35 | to Reeve Alda Marrin
+ 326      quests: He Does Not Hit Back Knock the straw out of him Right here || Once Round: Goldmeadow 30 m
+ 326      prompt: F Talk to Dame Ysolde Kerr
+ 326      news: Larkwell Safe ground || New ability Shield Bash Interrupt the target's cast and stun it for 2 sec. Deals 8–9 damage. Tab picks the Straw Man, 3 does the rest
+ 333 # 025-01.45-new-work.jpg L2 100% at 33,7.9,125 larkwell near 37 | fighting Straw Man 96/96, my life 100%
+ 333      quests: He Does Not Hit Back Knock the straw out of him Right here || Once Round: Goldmeadow 30 m
+ 333      prompt: F Talk to Dame Ysolde Kerr
+ 333      news: Larkwell Safe ground || New ability Shield Bash Interrupt the target's cast and stun it for 2 sec. Deals 8–9 damage. Tab picks the Straw Man, 3 does the rest || He Does Not Hit Back Knock the straw out of him || Out of range
+ 333      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Out of range"; toast "He Does Not Hit Back Knock" x err "Out of range"
+ 357 # 026-01.57-talk.jpg L2 100% at 33,7.9,127 larkwell near 40 | to Dame Ysolde Kerr
+ 357      quests: He Does Not Hit Back Return to Dame Ysolde Kerr You are here || Once Round: Goldmeadow 30 m
+ 357      news: Larkwell Safe ground
+ 357      window: Dame Ysolde Kerr Warrior Trainer He Does Not Hit Back You shut your eyes. Everybody does, the first time. Take a proper one. He won't be back for it. Reward +80 experience 8 Choose one 1 2 3 On you Crude Warhammer of the Kiln +3 Power, +6 Health Hand it in and put it onEnter Hand it in BackEsc
+ 365 # 027-01.57-loot.jpg L2 97% at 33,7.9,127 larkwell near 39 | to Dame Ysolde Kerr
+ 365      quests: He Does Not Hit Back Return to Dame Ysolde Kerr You are here || Once Round: Goldmeadow 30 m
+ 365      news: Larkwell Safe ground
+ 365      window: Loot Crude Warhammer of the Kiln You are wearing this Worn
+ 373 # 028-01.57-new-work.jpg L2 100% at 33,7.9,127 larkwell near 38 | to Reeve Alda Marrin
+ 373      quests: Once Round: Goldmeadow See Reeve Alda Marrin 30 m
+ 373      prompt: F Talk to Dame Ysolde Kerr
+ 373      news: Larkwell Safe ground
+ 389 # 029-02.02-talk.jpg L2 100% at 5,8.1,124 larkwell near 58 | to Reeve Alda Marrin
+ 389      quests: Once Round: Goldmeadow See Reeve Alda Marrin You are here
+ 389      news: Larkwell Safe ground
+ 389      window: Reeve Alda Marrin Reeve of Larkwell The book of the bounds, page 1 of 11 Once Round: Goldmeadow Everybody new walks the bounds: once round the vale, and at every door you ask who needs help. It's how we start heroes. The ones who started with a dragon are on another page. Odo first, at Goldmeadow. Ask at Goldmeadow who needs help Goldmeadow Farms, levels 1 to 2 Reward +90 experience 9 AcceptEnter
+ 404 # 030-02.07-on-the-way.jpg L2 100% at -24,8.1,119 larkwell near 45 | to Odo Brannock
+ 404      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help 140 m
+ 404      prompt: F Talk to Pip
+ 404      news: Larkwell Safe ground
+ 438 # 031-02.30-talk.jpg L2 100% at -147,4.8,181 goldmeadow near 12 | to Odo Brannock
+ 438      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help You are here
+ 438      news: Goldmeadow Farms Levels 1 to 2
+ 438      window: Odo Brannock Farmer The book of the bounds, page 1 of 11 Once Round: Goldmeadow Walking the bounds, are you? Just the one of you. No, I'm not complaining. Reward +90 experience 9 I came as askedEnter
+ 445 # 032-02.31-talk.jpg L2 100% at -147,4.8,181 goldmeadow near 12 | to Odo Brannock
+ 445      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help You are here
+ 445      news: Goldmeadow Farms Levels 1 to 2
+ 445      window: Odo Brannock Farmer Rooting Out Trouble They were in the family plot first. My father, my brother, turned up like turnips. They sleep down in Sowhollow. Briar Boars slain Sowhollow, levels 2 to 3 6 Reward +340 experience 37 Scrap Cuirass +3 Armor, +5 Health AcceptEnter
+ 452 # 033-02.31-new-work.jpg L2 100% at -147,4.8,181 goldmeadow near 12 | fighting Briar Boar 107/107, my life 100%
+ 452      quests: Rooting Out Trouble Briar Boars slain 0/6 20 m
+ 452      prompt: F Talk to Odo Brannock
+ 452      news: Goldmeadow Farms Levels 1 to 2
+ 467 # 034-02.35-fight-boar.jpg L2 97% at -135,5.0,201 goldmeadow near 13 | fighting Briar Boar 56/107, my life 97%
+ 467      quests: Rooting Out Trouble Briar Boars slain 0/6 Right here
+ 467      news: Goldmeadow Farms Levels 1 to 2 || Out of range || Odo Brannock Past the end of my track! They go home before it's light, like men coming off a shift!
+ 467      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Out of range"
+ 494 # 035-02.52-fight-boar.jpg L2 83% at -147,5.2,250 goldmeadow near 11 | fighting Briar Boar 54/107, my life 83%
+ 494      quests: Rooting Out Trouble Briar Boars slain 3/6 Right here
+ 494      news: Goldmeadow Farms Levels 1 to 2 || Rooting Out Trouble Briar Boars slain 3/6 || Out of range
+ 494      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Out of range"; toast "Rooting Out Trouble Briar " x err "Out of range"
+ 526 # 036-03.14-talk.jpg L2 100% at -148,4.8,185 goldmeadow near 11 | to Odo Brannock
+ 526      quests: Rooting Out Trouble Return to Odo Brannock You are here
+ 526      news: Goldmeadow Farms Levels 1 to 2
+ 526      window: Odo Brannock Farmer Rooting Out Trouble Take this, it was my brother's. I'd sooner see it on somebody breathing. Reward +340 experience 37 On you Scrap Cuirass +3 Armor, +5 Health Hand it in and put it onEnter Hand it in
+ 532 # 037-03.14-loot.jpg L3 85% at -148,4.8,185 goldmeadow near 11 | to Odo Brannock
+ 532      quests: Rooting Out Trouble Return to Odo Brannock You are here
+ 532      news: Goldmeadow Farms Levels 1 to 2
+ 532      window: Loot Scrap Cuirass You are wearing this Worn
+ 538 # 038-03.14-level-3.jpg L3 100% at -148,4.8,185 goldmeadow near 12 | to Odo Brannock
+ 538      quests: Next Year's Bread See Marta Brannock 13 m
+ 538      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 538      prompt: F Talk to Odo Brannock
+ 538      news: Out of Sowhollow Get to the track
+ 544 # 039-03.14-new-work.jpg L3 100% at -148,4.8,185 goldmeadow near 12 | to Marta Brannock
+ 544      quests: Next Year's Bread See Marta Brannock 13 m
+ 544      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 544      prompt: F Talk to Odo Brannock
+ 544      news: Out of Sowhollow 0 of 12 One blow turns a boar round
+ 558 # 040-03.16-talk.jpg L3 100% at -155,5.0,193 goldmeadow near 20 | to Marta Brannock
+ 558      quests: Next Year's Bread See Marta Brannock You are here
+ 558      news: Out of Sowhollow 0 of 12 One blow turns a boar round
+ 558      window: Marta Brannock Farmer Next Year's Bread Odo ran when they came. I don't blame him for running, I blame him for dropping the seed. That's next year, lying out there. Seed sacks recovered Goldmeadow Farms, levels 1 to 2 6 Reward +340 experience 37 5 Scrap Handguards +2 Armor, +3 Health AcceptEnter
+ 575 # 041-03.22-fight-old_sow.jpg L3 100% at -149,5.2,206 goldmeadow near 15 | fighting Agnes 155/260, my life 100%
+ 575      quests: Next Year's Bread Seed sacks recovered 0/6 35 m
+ 575      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 575      news: Out of Sowhollow 0 of 12 One blow turns a boar round || Not enough Rage
+ 575      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Not enough Rage"
+ 575      CUT OFF: uf__title: The Old Sow of Sowhollow
+ 616 # 042-03.52-on-the-way.jpg L3 100% at -54,7.6,209  near 8 | at work on Seed Sack
+ 616      quests: Next Year's Bread Seed sacks recovered 2/6 Right here
+ 616      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 616      prompt: F Pick up the seed sack
+ 657 # 043-04.22-on-the-way.jpg L3 100% at -111,5.0,209 goldmeadow near 7 | at work on Seed Sack
+ 657      quests: Next Year's Bread Seed sacks recovered 4/6 16 m
+ 657      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 657      news: Goldmeadow Farms Levels 1 to 2 || Next Year's Bread Seed sacks recovered 4/6
+ 700 # 044-04.56-on-the-way.jpg L3 100% at -107,6.2,224 goldmeadow near 8 | at work on Seed Sack
+ 700      quests: Next Year's Bread Seed sacks recovered 5/6 25 m
+ 700      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 700      news: Goldmeadow Farms Levels 1 to 2 || Next Year's Bread Seed sacks recovered 5/6
+ 724 # 045-05.10-talk.jpg L3 100% at -154,5.1,195 goldmeadow near 14 | to Marta Brannock
+ 724      quests: Next Year's Bread Return to Marta Brannock You are here
+ 724      news: Goldmeadow Farms Levels 1 to 2
+ 724      window: Marta Brannock Farmer Next Year's Bread Six. Two of them wet through, but we'll dry them on the stove and say nothing to anybody. Reward +340 experience 37 5 On you Scrap Handguards +2 Armor, +3 Health Hand it in and put it onEnter Hand it in
+ 731 # 046-05.10-talk.jpg L3 99% at -154,5.1,195 goldmeadow near 14 | to Marta Brannock
+ 731      quests: Next Year's Bread Return to Marta Brannock You are here
+ 731      news: Goldmeadow Farms Levels 1 to 2
+ 731      window: Marta Brannock Farmer Sixteen Sacks Shut the door. I told the grey men twenty-four sacks. It was forty. The rest are in Sowhollow, under the brambles. Are they dry? Sacks found dry Sowhollow, levels 2 to 3 5 Reward +410 experience 56 One of these, when it is done AcceptEnter
+ 738 # 047-05.10-loot.jpg L3 100% at -154,5.1,195 goldmeadow near 14 | to Marta Brannock
+ 738      quests: Once Round: The Orchard See Odo Brannock 14 m
+ 738      news: Goldmeadow Farms Levels 1 to 2
+ 738      window: Loot Scrap Handguards You are wearing this Worn
+ 745 # 048-05.11-settings.jpg L3 100% at -154,5.1,195 goldmeadow near 14 | to Sixteen Sacks
+ 745      quests: Sixteen Sacks Sacks found dry 0/5 65 m || Once Round: The Orchard 14 m
+ 745      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 745      prompt: F Talk to Marta Brannock
+ 745      news: Goldmeadow Farms Levels 1 to 2 || Sixteen Sacks Sacks found dry
+ 745      window: Settings Sound Volume 80% Effects 100% Look F · Frontier As before A · Weathered B · Windswept C · Bold D · Dark painting E · Ink and wash Grass in the wind, clear warm colours, weathered walls. "As before" loads the game again. View Camera shake Reduce flashing Softer hits, steady warnings Shadows Turn off for more speed Soft shade and glow Turn off for more speed Weather Showers, snow and dust that come and go HUD size 100% Mouse Sensitivity 1.0× Game Leave world Back to your characters. Everything is saved. If you leave in the middle of a fight, your character stands there for a few more seconds. Keys Move W A S D Move, the other hand ↑ ← ↓ → Jump Space Turn the camera Shift ← → ↑ ↓ Action bar 1 – = Second bar Shift 1 – = Use on yourself Alt 1 – = Fly down X Mount up and fly (dev) F9 Auto-attack T Interact / loot F Next enemy Tab Previous enemy Shift Tab Target yourself F1 Target party member 2 F2 Target party member 3 F3 Target party member 4 F4 Target party member 5 F5 Stop cast / clear target Esc Character C Bag B I Abilities P Talents N Map M Quests L Settlement U Finds J Chat Enter Rise again when dead R Enter Close window, open settings Esc
+ 745      ON TOP OF EACH OTHER: compass "N NE E SE S SW W NW N NE E" x win.win--settings "Settings Sound Volume 80% "; sign.sign--area "Goldmeadow Farms Levels 1 " x win.win--settings "Settings Sound Volume 80% "; chat "God mode off. God mode on." x win.win--settings "Settings Sound Volume 80% "; toast "Sixteen Sacks Sacks found " x win.win--settings "Settings Sound Volume 80% "; uf.uf--me "Osric 210 210 0 Rage 3" x win.win--settings "Settings Sound Volume 80% "; hb "T 1 2 3 4 5 6 2 7 1 8 9 0 " x win.win--settings "Settings Sound Volume 80% "; xp "+340 experience" x win.win--settings "Settings Sound Volume 80% "; prompt "F Talk to Marta Brannock" x win.win--settings "Settings Sound Volume 80% "; guide__card "× Learn something You can " x win.win--settings "Settings Sound Volume 80% "
+ 752 # 049-05.11-new-work.jpg L3 100% at -154,5.1,196 goldmeadow near 14 | to Sixteen Sacks
+ 752      quests: Sixteen Sacks Sacks found dry 0/5 65 m || Once Round: The Orchard 14 m
+ 752      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 752      prompt: F Talk to Marta Brannock
+ 752      news: Goldmeadow Farms Levels 1 to 2 || Marta Brannock Not a word to Odo. He can't lie, it comes out of his ears.
+ 778 # 050-05.26-on-the-way.jpg L3 100% at -192,6.0,246 goldmeadow near 13 | at work on Sack Under Brambles
+ 778      quests: Sixteen Sacks Sacks found dry 1/5 40 m || Once Round: The Orchard 75 m
+ 778      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 778      news: Goldmeadow Farms Levels 1 to 2 || Sixteen Sacks Sacks found dry 1/5
+ 791 # 051-05.28-area-sowhollow.jpg L3 100% at -203,6.4,240 sowhollow near 18 | at work on Sack Under Brambles
+ 791      quests: Sixteen Sacks Sacks found dry 1/5 30 m || Once Round: The Orchard 80 m
+ 791      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 831 # 052-05.58-on-the-way.jpg L3 97% at -253,9.4,226 sowhollow near 16 | fighting Briar Boar 100/138, my life 97%
+ 831      quests: Sixteen Sacks Sacks found dry 4/5 7 m || Once Round: The Orchard 110 m
+ 831      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 831      news: Sowhollow Levels 2 to 3 || Out of range
+ 831      ON TOP OF EACH OTHER: chat "Pip: The last one had a be" x err "Out of range"
+ 860 # 053-06.18-fight-boar.jpg L3 84% at -233,8.7,223 goldmeadow near 12 | fighting Briar Boar 42/107, my life 84%
+ 860      quests: Sixteen Sacks Return to Marta Brannock 80 m || Once Round: The Orchard 95 m
+ 860      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 860      news: Goldmeadow Farms Levels 1 to 2 || Out of range
+ 860      ON TOP OF EACH OTHER: chat "God mode on. Pip: If you s" x err "Out of range"
+ 888 # 054-06.35-talk.jpg L3 100% at -155,5.1,196 goldmeadow near 14 | to Marta Brannock
+ 888      quests: Sixteen Sacks Return to Marta Brannock You are here || Once Round: The Orchard 15 m
+ 888      news: Goldmeadow Farms Levels 1 to 2
+ 888      window: Marta Brannock Farmer Sixteen Sacks Dry. They hanged a man at Barrow Cross for nine. Reward +410 experience 56 Choose one 1 2 3 On you Scrap Warbelt of the Kiln +1 Power, +2 Armor Hand it in and put it onEnter Hand it in
+ 895 # 055-06.35-loot.jpg L4 89% at -155,5.1,196 goldmeadow near 14 | to Marta Brannock
+ 895      quests: Sixteen Sacks Return to Marta Brannock You are here || Once Round: The Orchard 15 m
+ 895      news: Goldmeadow Farms Levels 1 to 2
+ 895      window: Loot Scrap Warbelt of the Kiln You are wearing this Worn
+ 901 # 056-06.35-level-4.jpg L4 100% at -155,5.1,196 goldmeadow near 13 | to Marta Brannock
+ 901      quests: Once Round: The Orchard See Odo Brannock 15 m
+ 901      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 901      prompt: F Talk to Marta Brannock
+ 901      news: Goldmeadow Farms Levels 1 to 2
+ 909 # 057-06.35-new-work.jpg L4 100% at -155,5.1,196 goldmeadow near 13 | to Odo Brannock
+ 909      quests: Once Round: The Orchard See Odo Brannock 15 m
+ 909      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 909      prompt: F Talk to Marta Brannock
+ 909      news: Goldmeadow Farms Levels 1 to 2
+ 922 # 058-06.37-talk.jpg L4 100% at -148,4.8,184 goldmeadow near 15 | to Odo Brannock
+ 922      quests: Once Round: The Orchard See Odo Brannock You are here
+ 922      news: Goldmeadow Farms Levels 1 to 2
+ 922      window: Odo Brannock Farmer The book of the bounds, page 2 of 11 Once Round: The Orchard Dilys Cobb's next in the book. Apples, and five husbands, all of them under the trees. She wants bees. Go round by Ambrose Fell, and carry her some. Ask Ambrose Fell for a swarm Fell's Hives, level 3 Carry the basket to Dilys Cobb Cobb's Orchard, level 3 Reward +410 experience 56 2 Threadbare Cape +1 Armor, +4 Health AcceptEnter
+ 948 # 059-06.53-area-hives.jpg L4 98% at -227,10.3,162 hives near 9 | to Ambrose Fell
+ 948      quests: Once Round: The Orchard Ask Ambrose Fell for a swarm 35 m
+ 948      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 961 # 060-06.58-talk.jpg L4 100% at -255,14.0,149 hives near 12 | to Ambrose Fell
+ 961      quests: Once Round: The Orchard Return to Dilys Cobb 270 m
+ 961      news: Fell's Hives Level 3 || Once Round: The Orchard Done. Return to Dilys Cobb
+ 961      window: Ambrose Fell Keeps Bees For Dilys? For Harold? Yes. That's wax, and that's my thumb. Take the basket. If it starts to sound like a kettle, stand still, and tell them something nice. 1 They Have Been at the Wax
+ 967 # 061-06.58-talk.jpg L4 100% at -255,14.0,149 hives near 12 | to Ambrose Fell
+ 967      quests: Once Round: The Orchard Return to Dilys Cobb 270 m
+ 967      news: Fell's Hives Level 3 || Once Round: The Orchard Done. Return to Dilys Cobb
+ 967      window: Ambrose Fell Keeps Bees They Have Been at the Wax Lower, please. Somebody took the wax, and left the honey on the step, like washing. Small feet all round it, and a candle end. Lumps of beeswax Fell's Hives, level 3 5 Reward +410 experience 56 2 AcceptEnter
+ 973 # 062-06.58-new-work.jpg L4 100% at -255,14.0,149 hives near 12 | fighting Burrowkin Digger 203/203, my life 100%
+ 973      quests: Once Round: The Orchard Done 270 m || They Have Been at the Wax Lumps of beeswax 0/5 20 m
+ 973      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 973      prompt: F Talk to Ambrose Fell
+ 973      news: Fell's Hives Level 3
+ 973      CUT OFF: quest__name: Once Round: The Orchard
+ 994 # 063-07.10-fight-burrowkin.jpg L4 68% at -281,16.1,129 hives near 8 | fighting Burrowkin Digger 102/203, my life 68%
+ 994      quests: Once Round: The Orchard Done 300 m || They Have Been at the Wax Lumps of beeswax 0/5 Right here
+ 994      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 994      news: Fell's Hives Level 3 || Not enough Rage
+ 994      ON TOP OF EACH OTHER: chat "God mode off. God mode on." x err "Not enough Rage"
+ 994      CUT OFF: quest__name: Once Round: The Orchard
+1035 # 064-07.40-on-the-way.jpg L4 87% at -252,16.1,104 hives near 4 | to They Have Been at the Wax
+1035      quests: Once Round: The Orchard Done 280 m || They Have Been at the Wax Lumps of beeswax 2/5 45 m
+1035      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+1035      news: Fell's Hives Level 3
+1035      CUT OFF: quest__name: Once Round: The Orchard
+1056 # 065-07.52-fight-burrowkin.jpg L4 84% at -265,15.5,162 hives near 9 | fighting Burrowkin Digger 115/203, my life 84%
+1056      quests: Once Round: The Orchard Done 270 m || They Have Been at the Wax Lumps of beeswax 2/5 Right here
+1056      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+1056      news: Fell's Hives Level 3
+1056      CUT OFF: quest__name: Once Round: The Orchard
+1090 # 066-08.17-fight-burrowkin.jpg L4 46% at -299,21.8,154 hives near 6 | fighting Burrowkin Digger 116/203, my life 50%
+1090      quests: Once Round: The Orchard Done 310 m || They Have Been at the Wax Lumps of beeswax 4/5 Right here
+1090      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+1090      news: Fell's Hives Level 3
+1090      CUT OFF: quest__name: Once Round: The Orchard
+1126 # 067-08.44-talk.jpg L4 100% at -258,14.0,149 hives near 7 | to Ambrose Fell
+1126      quests: Once Round: The Orchard Done 270 m || They Have Been at the Wax Return to Ambrose Fell You are here
+1126      news: Fell's Hives Level 3
+1126      window: Ambrose Fell Keeps Bees They Have Been at the Wax Put your hand there. They won't mind it now. Reward +410 experience 56 2 Hand it inEnter
+1126      CUT OFF: quest__name: Once Round: The Orchard
+1133 # 068-08.45-new-work.jpg L4 100% at -258,14.0,149 hives near 7 | to Dilys Cobb
+1133      quests: Once Round: The Orchard Return to Dilys Cobb 270 m
+1133      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+1133      prompt: F Talk to Ambrose Fell
+1133      news: Fell's Hives Level 3
+1146 # 069-08.47-on-the-way.jpg L4 100% at -244,14.0,153 hives near 7 | to Dilys Cobb
+1146      quests: Once Round: The Orchard Return to Dilys Cobb 250 m
+1146      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+1146      news: Fell's Hives Level 3
+1187 # 070-09.17-on-the-way.jpg L4 100% at -70,7.2,201 goldmeadow near 10 | to Dilys Cobb
+1187      quests: Once Round: The Orchard Return to Dilys Cobb 80 m
+1187      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+1187      news: Goldmeadow Farms Levels 1 to 2
+1201 # 071-09.21-area-orchard.jpg L4 100% at -51,8.4,221 orchard near 7 | to Dilys Cobb
+1201      quests: Once Round: The Orchard Return to Dilys Cobb 55 m
+1201      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+1220 # 072-09.29-talk.jpg L4 100% at -11,11.9,252 orchard near 10 | to Dilys Cobb
+1220      quests: Once Round: The Orchard Return to Dilys Cobb You are here
+1220      news: Cobb's Orchard Level 3
+1220      window: Dilys Cobb Cider, and Widowed The book of the bounds, page 2 of 11 Once Round: The Orchard Harold, you've got visitors. There, dear. I've signed for all six of us. Reward +410 experience 56 2 On you Threadbare Cape +1 Armor, +4 Health Hand it in and put it onEnter Hand it in
+1226 # 073-09.30-talk.jpg L4 98% at -11,11.9,252 orchard near 11 | to Dilys Cobb
+1226      quests: Once Round: The Orchard Return to Dilys Cobb You are here
+1226      news: Cobb's Orchard Level 3
+1226      window: Dilys Cobb Cider, and Widowed Windfalls They've been at the windfalls, and they're drunk, dear. They've been through Edwin twice. Edwin never could stand singing. Boars, none of them sober Cobb's Orchard, level 3 6 Reward +410 experience 56 One of these, when it is done AcceptEnter
+1233 # 074-09.30-loot.jpg L4 100% at -11,11.9,252 orchard near 11 | to Dilys Cobb
+1233      quests: Windfalls See Dilys Cobb You are here
+1233      news: Cobb's Orchard Level 3
+1233      window: Loot Threadbare Cape You are wearing this Worn
+1240 # 075-09.30-new-work.jpg L4 100% at -11,11.9,252 orchard near 8 | fighting Briar Boar 169/169, my life 100%
+1240      quests: Windfalls Boars, none of them sober 0/6 20 m
+1240      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+1240      prompt: F Talk to Dilys Cobb
+1240      news: Cobb's Orchard Level 3 || Dilys Cobb He went up the hill to ask those grey people for his cart back. They gave him a receipt for it.
+1271 # 076-09.50-fight-boar.jpg L4 69% at -9,11.5,220 orchard near 9 | fighting Briar Boar 89/169, my life 69%
+1271      quests: Windfalls Boars, none of them sober 2/6 Right here
+1271      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+1271      news: Cobb's Orchard Level 3 || Windfalls Boars, none of them sober 2/6 || Not enough Rage
+1271      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Not enough Rage"; toast "Windfalls Boars, none of t" x err "Not enough Rage"
+1290 the end {"played":604816.666666664,"deaths":0,"level":4,"done":["tale:hens","tale:welcome","tale:lesson","tale:drill_warrior","tale:farm","tale:boars","tale:seed","tale:sacks","tale:wax","tale:bees"],"log":["tale:windfalls active 5"]}
