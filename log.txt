@@ -1,15 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 30673ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 25917ms
-     ✓ remembers who was killed, also while nobody is there 377ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3742ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 5173ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 605ms
+     ✓ mage against one of its own level: wins, and notices 330ms
+     ✓ ranger against one of its own level: wins, and notices 308ms
+     ✓ the first enemy forgives everything, an elite does not 1223ms
 
  Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  03:36:46
-   Duration  34.58s (tests 89%, transform 9%, import 2%)
+      Tests  20 passed (20)
+   Start at  03:37:20
+   Duration  10.02s (tests 52%, transform 40%, import 8%)
 
