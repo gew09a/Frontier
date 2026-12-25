@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Out into the parts of the wood that nobody had been sent to: Moss Gate, the Swallowed Tower, the Speaking Stones, and by the finds that lie between (finds/lore/elderwood.ts). Levels 16 to 18. */
 export const LEAVES: Readonly<Record<string, TaleDraft>> = {
   both_sides: {
-    level: 16, name: 'Which Side Is In', giver: 'bettany', after: ['by_your_leave'], minLevel: 14, weight: 1.6,
+    level: 16, name: 'Which Side Is In', giver: 'bettany', after: ['by_your_leave'], minLevel: 15, weight: 1.6,
     text: 'Moss Gate\'s got no wall to it. You ask, and you\'re in. Only what if you were in already?\n\nAnd there\'s men who strip the bark, and just go round! See to six. And try it from both sides.',
     calls: 'Rootholm, then left, and keep on! If it creaks first, that\'s only manners!',
     wait: 'Go to Rootholm, then left, and keep on. If it creaks before you touch it, that\'s only manners.',
@@ -12,7 +12,7 @@ export const LEAVES: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('moss_gate', 'Moss Gate, from both sides'), kill('bark_stripper', 6, 'Strippers shown the way out', 'moss_gate')], pay: { gear: ['feet', 'shoulders', 'neck'] },
   },
   kept_your_tree: {
-    level: 17, name: 'We Have Kept Your Tree', giver: 'hew', after: ['by_your_leave'], minLevel: 14, weight: 1.5,
+    level: 17, name: 'We Have Kept Your Tree', giver: 'hew', after: ['by_your_leave'], minLevel: 16, weight: 1.5,
     text: 'We wrote to Linden. "Come home, we have kept your tree." That\'s a year ago.\n\nHe got as far as the road. Ask the drover. And ask the Door in the Oak, up past that. It remembers who.',
     calls: 'Don\'t call him! Just be somewhere, and hum!',
     wait: 'Don\'t call him. Just be somewhere, and hum.',
@@ -28,7 +28,7 @@ export const LEAVES: Readonly<Record<string, TaleDraft>> = {
     goals: [find('page_1', 'The first acre'), find('page_3', 'The first acre, again'), find('page_4', 'The one about the hat'), find('page_8', 'What the assistant found')], pay: { gear: ['head', 'offhand', 'trinket'] },
   },
   sixty_five: {
-    level: 18, name: 'You\'ve Missed One', giver: 'tansy', after: ['window_oil'], minLevel: 15, weight: 1.6,
+    level: 18, name: 'You\'ve Missed One', giver: 'tansy', after: ['window_oil'], minLevel: 17, weight: 1.6,
     text: 'I do sixty-four windows. And Perrin says I\'ve missed one! There\'s a tower, down southwest, and a tree\'s eaten it, and there\'s a window inside. And it\'s lit!\n\nI\'ve got a pint left over. Would you?',
     calls: 'There\'s empty people walk about there! They get in front of the door!',
     wait: 'Up to the line. If you can\'t see the line, stop when it looks pleased.',

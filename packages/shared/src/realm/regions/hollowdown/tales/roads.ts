@@ -109,4 +109,13 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     done: 'West, and west, and at the mill none at all. That\'s why you\'ve still got your hand on your knife.\n\nThat\'s the lesson. The bow\'s only for afterwards. Take a better one.',
     goals: [{ t: 'explore', area: 'millrace', at: by('millrace', { want: 'high' }), r: 24, label: 'The bank above the mill' }, { t: 'explore', area: 'gallows_rise', at: by('gallows_rise', { want: 'high' }), r: 24, label: 'The top of Gallows Rise' }, { t: 'explore', area: 'sheepwalks', r: 26, label: 'The old hurdle' }], pay: { gear: ['weapon', 'offhand'], ilvl: 12 }, weight: 1.2,
   },
+  // The way out, to the north: without it nobody here ever said that there is a wood up there, with work in it.
+  horse_came_back: {
+    level: 13, name: 'The Horse Came Back', giver: 'ned', ender: 'elderwood:bettany', minLevel: 13, weight: 0.5,
+    text: 'The post for the Elderwood went up on Thursday. Cart, driver, horse. Friday the horse came home by himself, with the reins tied up, ever so neat.\n\nThey don\'t come home like that. Would you go up to Thornglade, and ask?',
+    calls: 'He\'s not hurt! He just won\'t look north!',
+    wait: 'North, past the third milestone, till you can\'t see the sky. He\'s eating again. He stands with his back to the door.',
+    done: 'The horse! Is he all right? He bowed to me, when he went past.\n\nThe post\'s all right as well, it\'s going round on foot. It\'s only the cart. That\'s under a tree. It wasn\'t under it when it stopped.',
+    goals: [see('Ask at the gate of Thornglade')], pay: { goods: { potion: 2, stew: 1 } },
+  },
 };

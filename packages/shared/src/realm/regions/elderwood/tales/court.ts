@@ -16,7 +16,7 @@ export const COURT: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('high_stand', 'The High Stand served notice')], pay: { gear: ['wrists', 'head', 'back'] },
   },
   green_wood: {
-    level: 15, name: 'It Screams', giver: 'jessamy', minLevel: 13, weight: 1.2,
+    level: 15, name: 'It Screams', giver: 'jessamy', minLevel: 14, weight: 1.2, hard: true,
     text: 'Can you hear that? Green wood makes this noise. It\'s only steam. I know that it\'s only steam.\n\nThey burn it all night at Stump Camp, off to the south. Go and put them out.',
     calls: 'If I\'m asleep when you come back, kick the stool!',
     wait: 'If I\'m asleep when you come back, kick the stool.',
