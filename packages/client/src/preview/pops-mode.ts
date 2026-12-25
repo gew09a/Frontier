@@ -33,8 +33,21 @@ export const ROUTES: Readonly<Record<string, { land: 'vale' | 'continent'; what:
 const LONG_M = 130, RIDES = 6.6 * 1.6;
 /** Where the camera hangs as the game has it by itself. */
 const BACK_M = 9, PITCH = 0.24, PIVOT_M = 1.65;
-/** Less than that on the darkest or brightest of three colours nobody sees in a moving picture, 0..255. */
-const SEEN = 20;
+/**
+ * The two pictures are held against each other patch by patch, so many pixels wide, a sixtieth of the height: an eye sees that a tree has
+ * changed, and not that one pixel in twenty of it has. What goes away pixel by pixel over many metres is no snap; what does so at once is.
+ */
+const PATCH = 4;
+/** Less than that on any of three colours nobody sees in a moving picture, 0..255. */
+const SEEN = 9;
+
+/** Means of the patches of a picture. */
+function patches(p: Uint8Array, wide: number, tall: number, out: Float32Array): Float32Array {
+  const w = Math.floor(wide / PATCH), h = Math.floor(tall / PATCH); out.fill(0);
+  for (let y = 0; y < h * PATCH; y++) for (let x = 0; x < w * PATCH; x++) { const i = (y * wide + x) * 4, o = (Math.floor(y / PATCH) * w + Math.floor(x / PATCH)) * 3; out[o] += p[i]!; out[o + 1] += p[i + 1]!; out[o + 2] += p[i + 2]!; }
+  for (let i = 0; i < out.length; i++) out[i] /= PATCH * PATCH;
+  return out;
+}
 
 export interface Pop { layer: Layer | 'turning'; /** Metres along the route. */ at: number; /** Share of the picture, 0..1, and how strongly it changed there, 0..1. */ share: number; much: number }
 
@@ -55,7 +68,7 @@ export async function popsScene({ q, scene, camera, renderer }: EnvModeContext):
   else { await ensureLand(); await loadGrounds(); env = await runSteps(continentSteps({ ...ZONES.continent, spawn: { x: ROUTES[q.get('route')!]!.from[0], z: ROUTES[q.get('route')!]!.from[1], yaw: 0 } }), () => 60, () => {}); }
   const height = land === 'vale' ? valeHeight : contHeight, gl = renderer.getContext(), fog = new THREE.Fog(0, 1, 2), focus = new THREE.Vector3(), aim = new THREE.Vector3(), T = 40;
   scene.add(env.object); scene.fog = fog;
-  let path: { x: number; z: number }[] = [], k = 0, step = 1, turn = 0, old = new Uint8Array(0), now = new Uint8Array(0), wide = 0, tall = 0;
+  let path: { x: number; z: number }[] = [], k = 0, step = 1, turn = 0, old = new Uint8Array(0), now = new Uint8Array(0), before = new Float32Array(0), after = new Float32Array(0), wide = 0, tall = 0;
   const worst: (Pop & { a: Uint8Array; b: Uint8Array })[] = [];
 
   const draw = (into: Uint8Array): void => { renderer.info.reset(); renderer.setRenderTarget(null); renderer.render(scene, camera); gl.readPixels(0, 0, wide, tall, gl.RGBA, gl.UNSIGNED_BYTE, into); };
@@ -66,15 +79,16 @@ export async function popsScene({ q, scene, camera, renderer }: EnvModeContext):
     camera.position.set(cx, Math.max(y + PIVOT_M + Math.sin(PITCH) * BACK_M, height(cx, cz) + 0.6), cz); camera.lookAt(aim.set(p.x + sy * 1.1, y + PIVOT_M + 0.25, p.z + cy * 1.1)); camera.updateMatrixWorld();
     smokeEye.copy(camera.position); updateSeeThrough(camera, p.x, y, p.z, 1);
   };
+  const first = (): void => { draw(old); patches(old, wide, tall, before); };
   const compare = (layer: Pop['layer'], found: Pop[]): void => {
-    draw(now); let n = 0, sum = 0;
-    for (let i = 0; i < now.length; i += 4) { const d = Math.max(Math.abs(now[i]! - old[i]!), Math.abs(now[i + 1]! - old[i + 1]!), Math.abs(now[i + 2]! - old[i + 2]!)); if (d > SEEN) { n++; sum += d; } }
+    draw(now); patches(now, wide, tall, after); let n = 0, sum = 0;
+    for (let i = 0; i < after.length; i += 3) { const d = Math.max(Math.abs(after[i]! - before[i]!), Math.abs(after[i + 1]! - before[i + 1]!), Math.abs(after[i + 2]! - before[i + 2]!)); if (d > SEEN) { n++; sum += d; } }
     if (n) {
-      const pop: Pop = { layer, at: k * step, share: n / (wide * tall), much: sum / n / 255 }; found.push(pop);
+      const pop: Pop = { layer, at: k * step, share: n / (after.length / 3), much: sum / n / 255 }; found.push(pop);
       const same = worst.filter((w) => w.layer === layer), least = same.sort((a, b) => a.share * a.much - b.share * b.much)[0];
       if (same.length < 2 || least!.share * least!.much < pop.share * pop.much) { if (same.length >= 2) worst.splice(worst.indexOf(least!), 1); worst.push({ ...pop, a: old.slice(), b: now.slice() }); }
     }
-    [old, now] = [now, old];
+    [old, now] = [now, old]; [before, after] = [after, before];
   };
 
   Object.assign(window, { __pops: {
@@ -82,21 +96,21 @@ export async function popsScene({ q, scene, camera, renderer }: EnvModeContext):
     async begin(route: string, level: 0 | 2 | 3, by: number, t: number): Promise<number> {
       const r = ROUTES[route]!; step = by; k = turn = 0; worst.length = 0; dayClock.fixed = t; holdWeather([0, 0, 0]);
       path = pathOf(land === 'vale' ? VALE_ROADS : theLand().roads, r.from, r.to, step);
-      wide = gl.drawingBufferWidth; tall = gl.drawingBufferHeight; old = new Uint8Array(wide * tall * 4); now = new Uint8Array(wide * tall * 4);
+      wide = gl.drawingBufferWidth; tall = gl.drawingBufferHeight; old = new Uint8Array(wide * tall * 4); now = new Uint8Array(wide * tall * 4); before = new Float32Array(Math.floor(wide / PATCH) * Math.floor(tall / PATCH) * 3); after = new Float32Array(before.length);
       camera.fov = 58; camera.near = env.mood.viewNear ?? 0.1; camera.far = env.mood.viewFar ?? 900; camera.updateProjectionMatrix();
       env.setDetail?.(level); env.sun.castShadow = level > 0; place(0); probe.after = null;
       const c = env as ContinentEnvironment; if (land === 'continent') { await runSteps(c.settle(focus, camera.position), () => 60, () => {}); while (c.portraits.waiting) c.portraits.paint(renderer); }
       for (let i = 0; i < 40; i++) env.update(0.1, T, focus, camera);
-      air(); draw(old); draw(old); return path.length;
+      air(); draw(old); first(); return path.length;
     },
     /** One step further, and what snapped on it; then once round on the spot; null: there. */
     go(): Pop[] | null {
       const found: Pop[] = [];
       if (k < path.length - 1) {
-        place(++k); draw(old); probe.after = (layer) => compare(layer, found);
+        place(++k); first(); probe.after = (layer) => compare(layer, found);
         env.update(step / RIDES, T, focus, camera); air(); compare('light', found); probe.after = null; return found;
       }
-      if (turn < 36) { turn++; place(k, (turn * Math.PI) / 18); draw(old); env.update(1 / 30, T, focus, camera); air(); compare('turning', found); return found; }
+      if (turn < 36) { turn++; place(k, (turn * Math.PI) / 18); first(); env.update(1 / 30, T, focus, camera); air(); compare('turning', found); return found; }
       return null;
     },
     /** The two worst of every layer: before, after, and what differs, side by side. */
@@ -105,7 +119,7 @@ export async function popsScene({ q, scene, camera, renderer }: EnvModeContext):
         const c = document.createElement('canvas'), g = c.getContext('2d')!; c.width = wide * 3; c.height = tall;
         const put = (from: (i: number) => readonly [number, number, number], x: number): void => { const im = g.createImageData(wide, tall); for (let y = 0; y < tall; y++) for (let i = 0; i < wide; i++) { const [r, gr, b] = from(((tall - 1 - y) * wide + i) * 4), o = (y * wide + i) * 4; im.data[o] = r; im.data[o + 1] = gr; im.data[o + 2] = b; im.data[o + 3] = 255; } g.putImageData(im, x, 0); };
         put((i) => [w.a[i]!, w.a[i + 1]!, w.a[i + 2]!], 0); put((i) => [w.b[i]!, w.b[i + 1]!, w.b[i + 2]!], wide);
-        put((i) => { const d = Math.max(Math.abs(w.a[i]! - w.b[i]!), Math.abs(w.a[i + 1]! - w.b[i + 1]!), Math.abs(w.a[i + 2]! - w.b[i + 2]!)), v = (w.b[i]! + w.b[i + 1]! + w.b[i + 2]!) / 9; return d > SEEN ? [255, Math.max(0, 230 - d), 40] : [v, v, v]; }, wide * 2);
+        put((i) => { const d = Math.max(Math.abs(w.a[i]! - w.b[i]!), Math.abs(w.a[i + 1]! - w.b[i + 1]!), Math.abs(w.a[i + 2]! - w.b[i + 2]!)), v = (w.b[i]! + w.b[i + 1]! + w.b[i + 2]!) / 9; return d > SEEN * 2 ? [255, Math.max(0, 230 - d), 40] : [v, v, v]; }, wide * 2);
         return { layer: w.layer, at: w.at, share: w.share, much: w.much, url: c.toDataURL('image/jpeg', 0.86) };
       });
     },
