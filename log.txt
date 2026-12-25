@@ -1,75 +1,11 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/enemyCombat.test.ts (0 test)
- ❯ packages/server/test/rewards.test.ts (0 test)
- ❯ packages/server/test/casting.test.ts (0 test)
- ❯ packages/server/test/pastimes.test.ts (0 test)
- ❯ packages/client/test/audio-bank.test.ts (0 test)
- ❯ packages/client/test/prediction.test.ts (0 test)
- ❯ packages/client/test/localplayer.test.ts (0 test)
- ❯ packages/client/test/ui-valemap.test.ts (0 test)
- ❯ packages/server/test/talentPower.test.ts (0 test)
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 549ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 401ms
- ✓ packages/server/test/login.test.ts (6 tests) 12ms
- ❯ packages/shared/test/hops.test.ts (0 test)
- ❯ packages/server/test/wayRound.test.ts (0 test)
- ❯ packages/client/test/town-houses.test.ts (0 test)
- ✓ packages/client/test/crop.test.ts (3 tests) 828ms
-   ✓ what is planted round the player (3)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 815ms
+ ❯ packages/client/test/feel.test.ts (0 test)
 
-⎯⎯⎯⎯⎯⎯ Failed Suites 12 ⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/casting.test.ts [ packages/server/test/casting.test.ts ]
- FAIL  packages/server/test/pastimes.test.ts [ packages/server/test/pastimes.test.ts ]
- FAIL  packages/server/test/rewards.test.ts [ packages/server/test/rewards.test.ts ]
- FAIL  packages/server/test/talentPower.test.ts [ packages/server/test/talentPower.test.ts ]
- FAIL  packages/server/test/wayRound.test.ts [ packages/server/test/wayRound.test.ts ]
- FAIL  packages/shared/test/hops.test.ts [ packages/shared/test/hops.test.ts ]
- FAIL  packages/client/test/audio-bank.test.ts [ packages/client/test/audio-bank.test.ts ]
- FAIL  packages/client/test/localplayer.test.ts [ packages/client/test/localplayer.test.ts ]
- FAIL  packages/client/test/prediction.test.ts [ packages/client/test/prediction.test.ts ]
- FAIL  packages/client/test/town-houses.test.ts [ packages/client/test/town-houses.test.ts ]
- FAIL  packages/client/test/ui-valemap.test.ts [ packages/client/test/ui-valemap.test.ts ]
-Error: Transform failed with 1 error:
-
-[PARSE_ERROR] Encountered diff marker
-    ╭─[ packages/shared/src/vale/layout.ts:76:1 ]
-    │
- 76 │ <<<<<<< HEAD
-    │ ───┬───  
-    │    ╰───── between this marker and `=======` is the code that we're merging into
-    │ 
- 79 │ =======
-    │ ───┬───  
-    │    ╰───── between this marker and `>>>>>>>` is the incoming code
-    │ 
- 81 │ >>>>>>> big
-    │ ───┬───  
-    │    ╰───── this marker concludes the conflict region
-    │ 
-    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
-    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
-    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
-    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
-    │       If you have nested conflicts, resolve the outermost conflict first.
-────╯
-
-  Plugin: vite:oxc
-  File: /home/runner/work/Frontier/Frontier/packages/shared/src/vale/layout.ts
- ❯ transformWithOxc node_modules/vite/dist/node/chunks/node.js:7548:19
- ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:7623:26
- ❯ TransformPluginContext.<anonymous> node_modules/vite/dist/node/chunks/node.js:35529:27
- ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
- ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
- ❯ fetchModule node_modules/vite/dist/node/chunks/node.js:37626:15
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/server/test/enemyCombat.test.ts [ packages/server/test/enemyCombat.test.ts ]
+ FAIL  packages/client/test/feel.test.ts [ packages/client/test/feel.test.ts ]
 Error: Transform failed with 1 error:
 
 [PARSE_ERROR] Encountered diff marker
@@ -102,14 +38,11 @@ Error: Transform failed with 1 error:
  ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
  ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
- Test Files  12 failed | 3 passed (15)
-      Tests  12 passed (12)
-   Start at  03:34:31
-   Duration  5.79s (transform 44%, tests 42%, import 13%, worker 1%)
-
-    Isolate  15 workers spawned · ~81ms startup each (spawn + environment, per file)
-             at least ~1.14s faster with isolate: false — reuses workers across files instead of one per file
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  03:34:37
+   Duration  367ms (worker 96%, environment 4%)
 
