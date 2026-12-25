@@ -1,17 +1,3 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/edges.test.ts (6 tests) 37535ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17817ms
-     ✓ ranger at 0 ms round trip 14302ms
-     ✓ mage at 120 ms round trip 19656ms
-     ✓ ranger at 120 ms round trip 15235ms
-     ✓ mage at 200 ms round trip 20740ms
-     ✓ ranger at 200 ms round trip 15507ms
-
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  16:58:23
-   Duration  40.97s (tests 92%, transform 7%, import 2%)
-
+mage: level 28 after 30 min, 3 deaths, 39 kills, 2 quests, 36639 coins; xp discovery 4810, kill 14353, quest 12290
+mage: level 28 after 30 min, 0 deaths, 42 kills, 2 quests, 36652 coins; xp discovery 3950, kill 14090, quest 12290
+mage: level 28 after 30 min, 1 deaths, 36 kills, 2 quests, 36657 coins; xp discovery 3950, kill 13416, quest 12290

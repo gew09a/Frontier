@@ -1,0 +1,226 @@
+0:00  L28  level   level 28
+0:00  L28  place   Saltgate
+0:00  L28  place   Last Shade
+0:00  L28  person  Orru Nine-Fathom
+0:00  L28  person  The Well Rope
+0:00  L28  person  Teo Two-Fathom
+0:01  L28          -> a golden mark: The Well Rope (0 m)
+0:11  L28  quest   It's Sweating
+        offered at level 28, meant for 28
+0:20  L28  quest   They Dig
+        offered at level 28, meant for 29
+0:22  L28          -> a golden mark: Orru Nine-Fathom (3 m)
+0:48  L28  quest   The First One's on the Law
+        offered at level 28, meant for 28
+0:49  L28          -> It's Sweating: Jars pitched (139 m)
+0:57  L28  person  Bessa Eight-Fathom
+0:58  L28  person  Dova Five-Fathom
+1:09  L28  place   The Dry Side
+1:11  L28  foe     Bailiff Bird
+1:14  L28  foe     Salt Dog
+1:34  L28  foe     Sand Scorpion
+1:48  L28          -> The First One's on the Law: Jars pitched (70 m)
+2:36  L28  foe     Well-Rope Snake
+3:20  L28          -> to Orru Nine-Fathom with The First One's on the Law (177 m)
+4:12  L28  done    The First One's on the Law
+4:14  L28          -> to The Well Rope with It's Sweating (1 m)
+4:21  L28          -> a golden mark: Teo Two-Fathom (10 m)
+4:49  L28  quest   Next Case
+        offered at level 28, meant for 30
+4:52  L28          -> a golden mark: Rufa Six-Fathom (21 m)
+4:54  L28  person  Rufa Six-Fathom
+5:22  L28  quest   It Rattles
+        offered at level 28, meant for 29
+5:25  L28          -> a golden mark: Bessa Eight-Fathom (113 m)
+5:25  no way to 2160, 3728
+5:31  L28          -> It Rattles: False cups tipped out (202 m)
+5:59  L28  foe     Night Scorpion
+6:08  L28  foe     Pebble Slinger
+6:20  L28  place   Colossus Feet
+6:24  L28  foe     Pebble Man
+8:16  L28          -> It Rattles: Pebble men spoken to (15 m)
+8:32  L28          -> to Rufa Six-Fathom with It Rattles (224 m)
+9:43  L28  done    It Rattles
+9:46  L28          -> a golden mark: The Well Rope (16 m)
+9:58  L28  quest   Feast of Pebbles
+        offered at level 28, meant for 30
+10:00  L28          -> a golden mark: Bessa Eight-Fathom (200 m)
+10:00  no way to 2160, 3728
+10:07  L28          -> They Dig: Salt dogs slain (213 m)
+10:26  L28  place   The Thorn Flats
+10:38  L28  foe     Thirst Beetle
+12:59  L28          -> to The Well Rope with They Dig (229 m)
+13:57  L28          -> a golden mark: Bessa Eight-Fathom (282 m)
+13:57  no way to 2160, 3728
+14:04  L28          -> a golden mark: Bessa Eight-Fathom (396 m)
+14:04  no way to 2160, 3728
+14:11  L28          the arrow: Bessa Eight-Fathom (68 m) has Eight, and Three More
+14:11  no way to 2160, 3728
+14:15  L28          the arrow: Orru Nine-Fathom (16 m) has Somebody Who Isn't From Here
+14:20  L28          the arrow: Bessa Eight-Fathom (61 m) has Oil
+14:20  no way to 2160, 3728
+14:28  L28          the arrow: Isko One-Fathom (1084 m) has A Hand Lower
+16:16  L28  place   The Red Bowl
+16:17  L28  foe     Host Crossbow
+16:17  L28  foe     Handprint Pike
+16:19  L28  foe     Toll Captain
+16:20  L28  foe     Pay-Chest Scorpion
+16:21  L28  foe     Twice-Fired
+16:24  L28  foe     Ash Hound
+16:26  L28  person  Edda Bell
+16:35  L28  foe     Dust Devil
+17:18  L28  person  Isko One-Fathom
+17:46  L28  quest   A Hand Lower
+        offered at level 28, meant for 30
+17:47  L28          -> a golden mark: Juna Thirty-Fathom (16 m)
+17:48  L28  person  Juna Thirty-Fathom
+18:13  L28  quest   The Spilled Cup
+        offered at level 28, meant for 30
+18:15  L28          -> a golden mark: Senna Three-Fathom (193 m)
+18:19  L28  person  Ume Nine-Fathom
+18:21  L28  person  Sela Seven-Fathom
+18:27  L28  person  Osmer Ten-Fathom
+18:27  L28  person  The Slate
+18:27  L28  person  Lio Fathomless
+18:28  L28  person  Corro Six-Fathom
+18:28  L28  person  Bo Fathomless
+18:34  L28  person  Pavo Four-Fathom
+18:36  L28  person  Senna Three-Fathom
+19:02  L28  quest   Sand in a Hurry
+        offered at level 28, meant for 30
+19:03  L28          the arrow: Juna Thirty-Fathom (132 m) has Who Would Buy It?
+19:11  L28  person  Mirel Three-Fathom
+19:27  L28          nothing to do, looking for a fight
+19:46  L28          nothing to do, looking for a fight
+20:02  L28          nothing to do, looking for a fight
+20:32  L28          nothing to do, looking for a fight
+20:49  L28          nothing to do, looking for a fight
+20:58  L28          nothing to do, looking for a fight
+21:27  L28          nothing to do, looking for a fight
+21:39  L28          nothing to do, looking for a fight
+   21:06 53% life 59% to spend, at 2497,2740: sunscar:bailiff_bird29 2 m 74%
+   21:08 74% life 42% to spend, at 2497,2740: sunscar:bailiff_bird29 2 m 45%
+   21:10 57% life 21% to spend, at 2496,2742: sunscar:bailiff_bird29 3 m 17%
+   21:12 55% life 30% to spend, at 2492,2748: sunscar:bailiff_bird29 7 m 14%
+   21:14 44% life 21% to spend, at 2492,2748: nobody
+   21:16 44% life 28% to spend, at 2492,2748: nobody
+   21:18 44% life 36% to spend, at 2492,2748: nobody
+   21:20 52% life 53% to spend, at 2492,2748: nobody
+   21:22 64% life 76% to spend, at 2492,2748: nobody
+   21:24 76% life 100% to spend, at 2492,2748: nobody
+   21:26 88% life 100% to spend, at 2492,2748: nobody
+   21:28 98% life 90% to spend, at 2492,2748: sunscar:bailiff_bird29 14 m 81%
+   21:30 98% life 86% to spend, at 2493,2755: sunscar:bailiff_bird29 5 m 76%
+   21:32 98% life 95% to spend, at 2494,2761: sunscar:bailiff_bird29 6 m 74%
+   21:34 82% life 86% to spend, at 2494,2761: sunscar:bailiff_bird29 2 m 41%
+   21:36 73% life 77% to spend, at 2494,2761: sunscar:bailiff_bird29 2 m 21%
+   21:38 62% life 59% to spend, at 2494,2761: nobody
+   21:40 60% life 67% to spend, at 2494,2761: host:pike32 3 m 100%, host:veteran32 3 m 100% hidden at 2491.8,2758.1, host:crossbow32 5 m 100%
+   21:42 54% life 76% to spend, at 2496,2757: host:veteran32 2 m 100%, host:pike32 2 m 98%, host:crossbow32 6 m 100%
+   21:44 41% life 55% to spend, at 2496,2756: host:veteran32 3 m 95%, host:pike32 3 m 61%, host:crossbow32 7 m 94%
+   21:46 35% life 63% to spend, at 2501,2751: host:veteran32 4 m 95%, host:pike32 7 m 61%, host:crossbow32 14 m 94%
+   21:48 17% life 47% to spend, at 2504,2747: host:veteran32 4 m 95%, host:pike32 7 m 30%, host:crossbow32 19 m 94%
+        began at 60%, 9 s, most at once 3, potions 3: Handprint Pike 32 after 0 s 10%, Host Crossbow 32 after 0 s 94%, Twice-Fired 32 after 0 s 95%
+21:48  fell at 2504, 2747, beside host:veteran 32, host:pike 32
+21:48  L28  event   died
+21:57  L28          nothing to do, looking for a fight
+22:18  L28          nothing to do, looking for a fight
+22:32  L28          nothing to do, looking for a fight
+22:48  L28          nothing to do, looking for a fight
+   22:18 54% life 69% to spend, at 2444,2676: nobody
+   22:20 61% life 86% to spend, at 2445,2663: nobody
+   22:22 70% life 90% to spend, at 2445,2655: sunscar:bailiff_bird29 12 m 80%
+   22:24 70% life 86% to spend, at 2445,2659: sunscar:bailiff_bird29 4 m 75%
+   22:26 62% life 87% to spend, at 2445,2659: sunscar:bailiff_bird29 2 m 62%
+   22:28 39% life 86% to spend, at 2445,2659: sunscar:bailiff_bird29 2 m 50%
+   22:30 66% life 77% to spend, at 2445,2659: sunscar:bailiff_bird29 2 m 20%
+   22:32 56% life 59% to spend, at 2445,2659: nobody
+   22:34 54% life 67% to spend, at 2453,2658: nobody
+   22:36 54% life 74% to spend, at 2465,2653: nobody
+   22:38 60% life 89% to spend, at 2476,2646: nobody
+   22:40 72% life 63% to spend, at 2477,2646: nobody
+   22:42 74% life 73% to spend, at 2477,2648: sunscar:bailiff_bird29 4 m 47%
+   22:44 74% life 70% to spend, at 2477,2652: sunscar:bailiff_bird29 3 m 37%
+   22:46 51% life 61% to spend, at 2477,2652: nobody
+   22:48 49% life 69% to spend, at 2477,2652: nobody
+   22:50 47% life 38% to spend, at 2477,2652: nobody
+   22:52 43% life 37% to spend, at 2477,2654: sunscar:bailiff_bird29 6 m 62%
+   22:54 35% life 36% to spend, at 2477,2656: sunscar:bailiff_bird29 2 m 36%
+   22:56 14% life 35% to spend, at 2477,2656: sunscar:bailiff_bird29 2 m 23%
+   22:58 4% life 25% to spend, at 2477,2656: sunscar:bailiff_bird29 2 m 2%
+   23:00 0% life 24% to spend, at 2477,2656: nobody
+        began at 49%, 14 s, most at once 1, potions 2: Bailiff Bird 29 after 2 s dead
+23:01  fell at 2477, 2656, beside 
+23:01  L28  event   died
+23:10  L28          nothing to do, looking for a fight
+   23:08 100% life 35% to spend, at 2452,2711: nobody
+   23:10 100% life 58% to spend, at 2452,2711: nobody
+   23:12 100% life 82% to spend, at 2463,2711: nobody
+   23:14 100% life 100% to spend, at 2476,2711: nobody
+   23:16 100% life 100% to spend, at 2489,2711: nobody
+   23:18 100% life 100% to spend, at 2502,2711: nobody
+   23:20 100% life 100% to spend, at 2515,2711: nobody
+   23:22 100% life 85% to spend, at 2528,2713: host:pike32 16 m 100%, host:crossbow32 19 m 100%, host:veteran32 20 m 100%
+   23:24 100% life 93% to spend, at 2528,2713: host:pike32 7 m 80%, host:veteran32 9 m 100%, host:crossbow32 19 m 100%
+   23:26 76% life 77% to spend, at 2528,2711: host:veteran32 2 m 100%, host:pike32 2 m 64%, sunscar:dust_devil30 9 m 86%, host:crossbow32 20 m 100%
+   23:28 45% life 64% to spend, at 2524,2719: host:veteran32 6 m 90%, host:pike32 8 m 40%, sunscar:dust_devil30 8 m 84%, host:crossbow32 17 m 100%
+   23:30 57% life 65% to spend, at 2523,2720: host:veteran32 3 m 90%, host:pike32 5 m 22%, sunscar:dust_devil30 9 m 82%, host:crossbow32 18 m 100%
+   23:32 50% life 64% to spend, at 2523,2720: host:veteran32 2 m 90%, host:pike32 2 m 8%, sunscar:dust_devil30 9 m 81%, host:crossbow32 18 m 100%
+   23:34 30% life 47% to spend, at 2523,2720: host:veteran32 2 m 90%, sunscar:dust_devil30 9 m 81%, host:crossbow32 18 m 100%
+        began at 100%, 14 s, most at once 4, potions 2: Handprint Pike 32 after 0 s dead, Host Crossbow 32 after 0 s 87%, Twice-Fired 32 after 0 s 90%, Dust Devil 30 after 4 s 81%
+23:35  fell at 2523, 2720, beside sunscar:dust_devil 30, host:veteran 32!
+23:35  L28  event   died
+26:22  L28          -> a golden mark: Bessa Eight-Fathom (126 m)
+26:22  no way to 2160, 3728
+26:29  L28          -> a golden mark: Bessa Eight-Fathom (222 m)
+26:29  no way to 2160, 3728
+26:36  L28          -> a golden mark: Bessa Eight-Fathom (316 m)
+26:36  no way to 2160, 3728
+26:43  L28          -> a golden mark: Bessa Eight-Fathom (419 m)
+26:43  no way to 2160, 3728
+26:49  L28          nothing to do, looking for a fight
+27:10  L28          nothing to do, looking for a fight
+27:26  L28          nothing to do, looking for a fight
+27:49  L28          nothing to do, looking for a fight
+28:04  L28          nothing to do, looking for a fight
+28:34  L28          nothing to do, looking for a fight
+28:46  L28          nothing to do, looking for a fight
+29:15  L28          nothing to do, looking for a fight
+29:31  L28          nothing to do, looking for a fight
+track 2215,3703 2215,3703 2215,3703 2215,3703 2215,3703 2214,3702 2214,3702 2214,3702 2214,3702 2214,3702 2214,3703 2189,3724 2158,3734 2127,3747 2112,3775 2105,3789 2106,3784 2088,3756 2071,3729 2059,3730 2060,3733 2056,3729 2061,3739 2081,3766 2099,3786 2101,3795 2094,3766 2076,3739 2065,3728 2050,3721 2041,3714 2041,3714 2039,3692 2028,3703 2011,3716 2010,3727 2009,3731 1987,3723 1988,3729 1983,3723 1977,3715 2005,3724 2031,3743 2063,3750 2096,3749 2127,3739 2159,3732 2189,3719 2213,3703 2213,3703 2213,3703 2213,3703 2213,3703 2211,3710 2211,3710 2211,3710 2211,3710 2211,3710 2211,3710 2201,3700 2200,3694 2200,3694 2200,3694 2200,3694 2200,3694 2200,3694 2226,3692 2245,3699 2278,3700 2311,3701 2325,3723 2325,3756 2325,3789 2325,3822 2325,3855 2325,3864 2325,3864 2310,3887 2303,3907 2301,3901 2301,3901 2301,3901 2300,3904 2293,3936 2296,3948 2300,3946 2300,3946 2300,3946 2300,3946 2295,3955 2303,3963 2303,3963 2314,3972 2304,3964 2312,3966 2312,3966 2329,3965 2323,3960 2294,3954 2298,3961 2294,3970 2291,3972 2283,3978 2274,3968 2253,3943 2229,3919 2206,3896 2195,3866 2193,3833 2191,3800 2177,3771 2154,3748 2167,3729 2195,3713 2200,3694 2200,3694 2200,3694 2200,3694 2213,3701 2213,3701 2213,3701 2222,3679 2227,3666 2229,3633 2229,3600 2229,3567 2222,3540 2224,3541 2221,3538 2221,3538 2227,3522 2227,3489 2213,3469 2216,3471 2216,3471 2216,3471 2216,3471 2226,3442 2227,3409 2238,3390 2238,3390 2243,3385 2243,3385 2266,3380 2281,3385 2281,3385 2289,3389 2302,3395 2302,3395 2302,3395 2302,3395 2306,3407 2307,3409 2308,3411 2320,3423 2322,3415 2319,3417 2294,3438 2270,3462 2247,3485 2234,3513 2234,3546 2234,3579 2231,3612 2231,3645 2227,3678 2216,3701 2216,3701 2234,3701 2248,3698 2226,3711 2225,3711 2215,3701 2233,3684 2231,3679 2231,3646 2231,3613 2234,3581 2234,3548 2234,3515 2234,3482 2234,3449 2234,3416 2234,3383 2236,3350 2243,3318 2251,3285 2264,3256 2280,3227 2295,3197 2310,3168 2324,3138 2339,3109 2352,3078 2365,3048 2380,3018 2395,2989 2409,2960 2417,2941 2433,2912 2447,2882 2461,2852 2480,2825 2503,2802 2528,2781 2556,2763 2580,2741 2597,2713 2611,2683 2612,2680 2612,2680 2612,2680 2612,2680 2612,2680 2623,2671 2624,2671 2624,2671 2624,2671 2624,2671 2624,2671 2648,2655 2677,2642 2696,2633 2726,2620 2739,2604 2739,2604 2739,2604 2739,2604 2739,2604 2738,2612 2712,2630 2681,2644 2651,2656 2627,2668 2613,2681 2582,2693 2571,2695 2572,2695 2549,2691 2544,2694 2544,2694 2534,2691 2534,2694 2534,2694 2534,2694 2534,2694 2534,2694 2518,2702 2500,2710 2501,2722 2499,2720 2496,2721 2496,2729 2497,2740 2496,2742 2492,2748 2492,2748 2492,2748 2493,2755 2494,2761 2494,2761 2501,2752 2504,2747 2452,2711 2453,2696 2449,2690 2449,2690 2445,2680 2445,2663 2445,2659 2445,2659 2459,2656 2477,2646 2477,2652 2477,2652 2477,2656 2477,2656 2477,2656 2452,2711 2482,2711 2515,2711 2528,2711 2523,2720 2523,2720 2523,2720 2451,2726 2452,2759 2456,2791 2456,2824 2457,2857 2445,2887 2431,2917 2416,2946 2402,2976 2387,3005 2371,3034 2358,3064 2345,3095 2331,3125 2316,3154 2302,3184 2287,3214 2273,3243 2259,3273 2247,3304 2239,3336 2236,3369 2232,3401 2232,3434 2232,3467 2232,3500 2232,3533 2232,3566 2232,3599 2231,3632 2230,3665 2221,3697 2238,3700 2240,3700 2253,3707 2265,3689 2277,3678 2274,3681 2291,3698 2324,3699 2326,3666 2326,3638 2335,3614 2336,3616 2336,3616 2336,3606 2336,3610 2336,3610 2336,3610 2340,3608 2354,3603 2354,3603 2357,3600 2364,3593 2364,3597 2364,3597 2364,3597 2364,3597 2369,3597 2382,3596 2382,3596 2392,3593 2388,3597 2388,3596 2388,3596 2388,3596 2388,3596 2382,3568 2383,3569 2383,3569 2385,3565 2385,3565 2385,3565 2385,3565 2385,3565
+
+mage: level 28 after 30 min, 3 deaths, 39 kills, 2 quests, 36639 coins; xp discovery 4810, kill 14353, quest 12290
+levels: 28 at 0:00  28 at 0:00
+more than 3 min without news: 6:24-9:43 after Pebble Man; 10:38-16:16 after Thirst Beetle; 23:35-30:00 after died
+time: walk 50%, fight 20%, read 13%, rest 8%, work 2%, idle 5%, dead 1%; words 11% of it all, the rest of the reading is buttons and lessons (offers 8.9%, buttons 1.8%, rewards 1.7%, shops 0.2%); walking with nobody and nothing near 193 s
+min  walk fight read rest work  alone  where | new
+  0    10    0   44    0    0     2  Last Shade | level level 28; place Saltgate; place Last Shade; person Orru Nine-Fathom; person The Well Rope; person Teo Two-Fathom; quest It's Sweating; quest They Dig; quest The First One's on the Law; person Bessa Eight-Fathom; person Dova Five-Fathom
+  1    39    9    0    0    9     6  Last Shade, The Dry Side | place The Dry Side; foe Bailiff Bird; foe Salt Dog; foe Sand Scorpion
+  2    36   16    0    0    8     2  The Dry Side | foe Well-Rope Snake
+  3    46    9    1    0    2    11  The Dry Side, Last Shade | 
+  4     4    0   50    0    0     0  Last Shade | done The First One's on the Law; quest Next Case; person Rufa Six-Fathom
+  5    33    0   24    0    0    18  Last Shade | quest It Rattles; foe Night Scorpion
+  6    26   22    0   11    1     0  Colossus Feet | foe Pebble Slinger; place Colossus Feet; foe Pebble Man
+  7    14   25    0   13    7     0  Colossus Feet | 
+  8    39   10    0    0    7     0  Colossus Feet | 
+  9    31    0   25    0    0    15  Last Shade | done It Rattles; quest Feast of Pebbles
+ 10    40   17    0    0    1    20  Last Shade, The Thorn Flats | place The Thorn Flats; foe Thirst Beetle
+ 11    21   26    0   12    1     1  The Thorn Flats | 
+ 12    10   34    0   11    2     0  The Thorn Flats | 
+ 13    52    0    6    0    0    24  The Thorn Flats, Last Shade | 
+ 14    50    0    1    0    0    27  Last Shade, The Thorn Flats | 
+ 15    60    0    0    0    0     0  The Thorn Flats | 
+ 16    60    0    0    0    0     0  The Thorn Flats, The Red Bowl | place The Red Bowl; foe Host Crossbow; foe Handprint Pike; foe Toll Captain; foe Pay-Chest Scorpion; foe Twice-Fired; foe Ash Hound; person Edda Bell; foe Dust Devil
+ 17    23    0   36    0    0     4  The Red Bowl, Saltgate | person Isko One-Fathom; quest A Hand Lower; person Juna Thirty-Fathom
+ 18    23    0   35    0    0     0  Saltgate | quest The Spilled Cup; person Ume Nine-Fathom; person Sela Seven-Fathom; person Osmer Ten-Fathom; person The Slate; person Lio Fathomless; person Corro Six-Fathom; person Bo Fathomless; person Pavo Four-Fathom; person Senna Three-Fathom
+ 19    34   17    3    0    1     2  Saltgate, The Red Bowl | quest Sand in a Hurry; person Mirel Three-Fathom
+ 20     9   26    0   16    1     0  The Red Bowl | 
+ 21     3   32    0   12    1     0  The Red Bowl | event died
+ 22    12   40    0    1    2     0  The Red Bowl | 
+ 23    29   14    0    2    0     0  The Red Bowl | event died; event died
+ 24    60    0    0    0    0     0  The Red Bowl, The Thorn Flats | 
+ 25    60    0    0    0    0     1  The Thorn Flats | 
+ 26    51    0    0    0    0    46  Last Shade | 
+ 27    18   24    0   12    1    11  Last Shade | 
+ 28     7   26    0   20    1     0   | 
+ 29     5   15    0   35    1     2   | 
