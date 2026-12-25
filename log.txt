@@ -1,3 +1,22 @@
-warrior: level 47 after 30 min, 1 deaths, 36 kills, 4 quests, 69914 coins; xp discovery 14635, quest 30150, kill 25086
-warrior: level 47 after 30 min, 0 deaths, 32 kills, 4 quests, 69737 coins; xp discovery 13195, quest 30150, kill 22398
-warrior: level 47 after 30 min, 0 deaths, 20 kills, 4 quests, 68534 coins; xp discovery 13195, quest 30150, kill 14348
+to do 16
+ready 18021
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5480/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5480/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5480/src/render/env/continent/index.ts:142:126)
+    at Object.settle (http://127.0.0.1:5480/src/render/env/continent/index.ts:237:17)
+    at next (<anonymous>)
+    at runSteps (http://127.0.0.1:5480/src/steps.ts:44:20)
+    at async look (http://127.0.0.1:5480/src/preview/continent-mode.ts:108:3)
+    at async again (http://127.0.0.1:5480/src/preview/continent-mode.ts:158:17)
+    at async <anonymous>:388:23
+    at /tmp/w-logs/look/count.mjs:10:106 {
+  log: []
+}
+
+Node.js v22.23.5
+hollowdownT    1.27 1.40 1.32 1.16 plants 297 
