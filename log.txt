@@ -16,17 +16,18 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 8 tests using 1 worker
+Running 9 tests using 1 worker
 
-(node:3030) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3338) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m5-siege.spec.ts:59:3 › M5 a siege › breaks over a town that shows its wounds (46.6s)
-  ✓  2 tests/e2e/m5-siege.spec.ts:110:3 › M5 a siege › is pushed back by a kill (1.7s)
-  ✓  3 tests/e2e/m5-siege.spec.ts:117:3 › M5 a siege › is pushed back by burning engines and by a supply run (28.3s)
-  ✓  4 tests/e2e/m5-siege.spec.ts:159:3 › M5 a siege › cannot be won on day two: the meter stops at the ceiling of its stage (4.2s)
-  ✓  5 tests/e2e/m5-siege.spec.ts:174:3 › M5 a siege › moves on with the clock, and at the climax the boss comes (15.1s)
-  ✓  6 tests/e2e/m5-siege.spec.ts:201:3 › M5 a siege › survives a server that crashes in the middle of it (16.8s)
-  ✓  7 tests/e2e/m5-siege.spec.ts:218:3 › M5 a siege › won in the final push, by my own hands: a counter-offensive, and the stronghold behind it loses a level (20.6s)
-  ✓  8 tests/e2e/m5-siege.spec.ts:235:3 › M5 a siege › lost: the town drops a tier and I keep everything I own (7.6s)
+  ✓  1 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 44.1 kHz (8.8s)
+  ✓  2 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 48 kHz (4.5s)
+  ✓  3 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 96 kHz (4.5s)
+  ✓  4 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 192 kHz (4.5s)
+  ✓  5 tests/e2e/m7-machines.spec.ts:28:3 › M7 other machines › the front door by hand, at 48 kHz: the form gives way to the world (5.1s)
+  ✓  6 tests/e2e/m7-machines.spec.ts:39:3 › M7 other machines › a browser that blocks site storage: nothing is remembered, everything works (4.3s)
+  ✓  7 tests/e2e/m7-machines.spec.ts:49:3 › M7 other machines › sound that does not work at all costs the sound, not the game (3.1s)
+  ✓  8 tests/e2e/m7-machines.spec.ts:56:3 › M7 other machines › a part that breaks on this machine is left out, and said so in the console (3.4s)
+  ✓  9 tests/e2e/m7-machines.spec.ts:64:3 › M7 other machines › a server that never lets anybody in: after a while the page says where it stopped (28.1s)
 
-  8 passed (2.8m)
+  9 passed (1.7m)
