@@ -1,10 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 100ms
+ ✓ packages/shared/test/items.test.ts (36 tests) 2168ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 681ms
+   ✓ what enemies drop (5)
+     ✓ every enemy names a table, and every table can be rolled for everybody 340ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 377ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  19:24:24
-   Duration  5.72s (transform 80%, import 19%, tests 2%)
+      Tests  36 passed (36)
+   Start at  19:24:28
+   Duration  4.96s (transform 46%, tests 45%, import 10%)
 
