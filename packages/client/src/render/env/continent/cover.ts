@@ -92,6 +92,8 @@ const PLACE = /* glsl */`
   ${PAINTED ? `vec4 drift = textureLod( uSurfTint, vec3( b / 31.0, ${SURFACES.indexOf('earth')}.0 ), 1.0 ); vec3 foot = feetAt( b );
   way = textureLod( uNear, ( b + ( vec2( drift.a, drift.g ) - 0.5 ) * 2.0 - uNearAt.xy ) * uNearAt.w, 0.0 ); road = ( 1.0 - way.r ) * 8.0;
   float worn = max( wayShare( road, drift.a ), smoothstep( 0.12, 0.78, way.g ) );
+  // Between the stones of a street nothing gets up again; only right against a wall nobody treads on it.
+  alive *= 1.0 - step( 0.4, way.g ) * step( 0.5, way.b ) * step( 0.4, foot.x );
   alive *= step( 0.05, foot.x ) * step( foot.z, 0.35 ) * ( glad < -0.5 ? step( wayShare( road, drift.a ), 0.6 ) * 0.85 : step( cHash( floor( b * 5.0 ) + 0.5 ) * 0.8 + 0.12, 1.0 - worn ) * ( 1.0 - 0.4 * worn ) * ( 1.0 + 0.25 * glad ) );` : 'alive *= step( way.g, 0.36 + 0.1 * dice ) * step( 2.7 + r * 0.8, road );'}
   alive *= step( 0.0, q.x ) * step( q.x, 1.0 ) * step( 0.0, q.y ) * step( q.y, 1.0 );
   ${PAINTED ? 'd /= uBlades.y;' : ''}

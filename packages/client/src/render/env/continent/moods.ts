@@ -81,7 +81,7 @@ const BOLD_MOODS: Readonly<Partial<Record<RegionId, Partial<Mood>>>> = {
 export const MOODS: Readonly<Record<RegionId | 'sea', Mood>> = PAINTED ? Object.fromEntries(Object.entries(PLAIN_MOODS).map(([id, v]) => [id, { ...v, ...BOLD_MOODS[id as RegionId] }])) as unknown as typeof PLAIN_MOODS : PLAIN_MOODS;
 
 /** A place that has a light of its own within its country: `region:area`. The rest it has from the country. */
-const down = (over: Partial<Mood>): Mood => ({ ...MOODS.hollowdown, ...over });
+const down = (over: Partial<Mood>): Mood => ({ ...MOODS.hollowdown, ...over }), fen = (over: Partial<Mood>): Mood => ({ ...MOODS.sallowfen, ...over });
 export const PLACE_MOODS: Readonly<Record<string, Mood>> = {
   // No wind comes in between the hedges.
   'hollowdown:long_hedges': down({ haze: '#bccfae', mid: '#a4c8c4', sky: '#bcd8c4', cover: 0.36, sight: 3400, motes: 0.85, wind: 0.35, tint: '#eef2de' }),
@@ -100,9 +100,30 @@ export const PLACE_MOODS: Readonly<Record<string, Mood>> = {
   'hollowdown:abbey_water': down({ haze: '#b0c8a8', mid: '#a4c6b8', high: '#5590a0', sun: '#ffeaa8', sky: '#bcdcb8', sunI: 4, hemiI: 2.8, sight: 2400, mist: 600, mistTop: 24, motes: 1, beams: 1, wind: 0.5, tint: '#ecf0e0' }),
   'hollowdown:home_farms': down({ haze: '#dcd6b2', mid: '#acc8d2', sun: '#ffe0a0', cover: 0.36, sunI: 3.95, sight: 4400, motes: 0.65, keep: 1, tint: '#f9f1da', wind: 0.6 }),
   'hollowdown:prize_field': down({ mid: '#9cc6e0', high: '#4286c0', cloud: '#fffaee', cover: 0.26, sunI: 4, sight: 5600, keep: 1, tint: '#faf4e4', wind: 1 }),
+  // The morning after: everything pale, and the river still smoking.
+  'sallowfen:drift': fen({ haze: '#d2d4c4', mid: '#b8c8c4', high: '#7ba0ac', sun: '#fff0cc', cover: 0.5, sight: 1700, mist: 220, mistTop: 8, tint: '#eeeee0' }),
+  'sallowfen:longreed': fen({ haze: '#d6cf98', mid: '#bccaa4', high: '#6f9a98', sun: '#ffe49a', sunI: 3.9, cover: 0.42, sight: 2200, mist: 520, motes: 1, keep: 0.92, tint: '#f2ecd0', wind: 0.9 }),
+  'sallowfen:lantern_island': fen({ haze: '#8d9a78', mid: '#7e967c', high: '#46686c', cloud: '#c8c69c', sun: '#ffdc98', sky: '#98b090', sunI: 2.9, hemiI: 2.6, cover: 0.7, sight: 1100, mist: 200, mistTop: 9, motes: 1, dusk: 0.28, tint: '#dde2c4', wind: 0.2 }),
+  'sallowfen:cuttings': fen({ haze: '#b2b4a8', mid: '#9eacac', high: '#627e88', sun: '#f6e8cc', cover: 0.74, sunI: 3.3, sight: 1700, mist: 420, keep: 0.7, tint: '#e0e0d8', motes: 0.1 }),
+  'sallowfen:folly': fen({ haze: '#c6d2c6', mid: '#a6c2c4', high: '#5b8ca4', sun: '#fff2cc', cover: 0.46, sunI: 3.8, sight: 3000, mist: 900, keep: 0.92, tint: '#eef0e2', motes: 0.2, wind: 1.2 }),
+  'sallowfen:bellwater': fen({ haze: '#a4beb2', mid: '#8fb4b0', high: '#4c8088', sun: '#f2f0c4', sky: '#aacfc0', cover: 0.62, sunI: 3.3, sight: 1300, mist: 150, mistTop: 6, tint: '#dcebe0', motes: 0.8, wind: 0.3 }),
+  'sallowfen:hurry_bend': fen({ haze: '#b4b09a', mid: '#a0a89c', high: '#5e7c84', under: '#7f8678', cover: 0.7, sunI: 3.4, sight: 1600, tint: '#e4e0cc', motes: 0.2, wind: 0.9 }),
+  // So much light on wet mud that one cannot say how far anything is.
+  'sallowfen:give': fen({ haze: '#dcdcc8', mid: '#c4d0c8', high: '#7ea8b4', cloud: '#f6f2de', sunI: 3.9, hemiI: 3.2, cover: 0.52, sight: 2100, mist: 340, mistTop: 5, keep: 0.8, tint: '#f2f0e0', motes: 0.1, heat: 0.18, wind: 0.8 }),
+  'sallowfen:posts': fen({ haze: '#bccaa8', mid: '#aac6b4', high: '#5e949c', sun: '#ffefb8', cover: 0.5, sunI: 3.7, sight: 1800, mist: 420, mistTop: 7, keep: 0.9, motes: 0.9, tint: '#eaeed8', wind: 0.3 }),
+  'sallowfen:standing_wood': fen({ haze: '#ccd2ce', mid: '#b2c0c0', high: '#7c9aa4', cloud: '#eeeee8', sun: '#fff6e0', sky: '#c4d2d2', cover: 0.66, sunI: 3.4, hemiI: 3.2, sight: 1100, mist: 180, mistTop: 16, keep: 0.62, tint: '#eceeea', motes: 0.6, beams: 0.7, wind: 0.2 }),
+  'sallowfen:stringtown': fen({ haze: '#d2d6ba', mid: '#b2ceca', high: '#5f9ab0', cloud: '#fbf6e2', sun: '#fff0c0', cover: 0.38, sunI: 4, sight: 3200, mist: 1200, keep: 0.98, tint: '#f6f2de', motes: 0.2, wind: 1.3 }),
+  'sallowfen:old_reedwick': fen({ haze: '#9cb0ac', mid: '#8aa6ac', high: '#4a7282', cloud: '#d4d8cc', sun: '#f4eac8', sky: '#a8c2c0', cover: 0.7, sunI: 3.2, sight: 1200, mist: 140, mistTop: 5, keep: 0.78, tint: '#dfe8e2', motes: 0.4, wind: 0.3 }),
+  // It is always about four in the afternoon there. Nine clocks say so.
+  'sallowfen:keeping': fen({ haze: '#d0c094', mid: '#b8bea0', high: '#6e929a', sun: '#ffd88c', sky: '#ccc8a4', cover: 0.46, sunI: 3.8, sight: 1700, mist: 500, keep: 0.92, tint: '#f4ead0', motes: 1, beams: 0.5, wind: 0.1 }),
+  'sallowfen:the_bar': fen({ haze: '#d6e0de', mid: '#a8c8d4', high: '#5a94b8', cloud: '#fdfaf0', sun: '#fff4d8', sky: '#c0d8e2', cover: 0.3, sunI: 3.9, sight: 5200, mist: 2400, keep: 0.94, tint: '#f6f4ea', motes: 0, wind: 1.6 }),
+  'sallowfen:hundred_mouths': fen({ haze: '#a8b2ac', mid: '#94a6aa', high: '#4e6c7c', cloud: '#d2d2c6', under: '#6c7678', cover: 0.8, sunI: 3.2, sight: 1700, mist: 480, keep: 0.76, tint: '#dfe3dc', motes: 0, wind: 1.4 }),
+  'sallowfen:swallow': fen({ haze: '#7e9490', mid: '#708a90', high: '#39555f', cloud: '#b4bcb0', under: '#4f5f62', sun: '#e6e8c8', sky: '#8eaaa6', cover: 0.72, sunI: 3.3, hemiI: 2.6, sight: 1300, mist: 170, mistTop: 12, keep: 0.68, tint: '#d2ddd6', motes: 0.2, dusk: 0.1, wind: 0.8 }),
 };
+/** Countries whose places have their own. */
+const LIT_APART: ReadonlySet<string> = new Set(Object.keys(PLACE_MOODS).map((id) => id.slice(0, id.indexOf(':'))));
 /** The place whose light it is here, if it has one. */
-const placeHere = (region: RegionId, x: number, z: number): string | null => { const plan = region === 'hollowdown' ? planOf(region) : null, id = plan ? placeIn(plan, x, z)?.row.id : undefined; return id && id in PLACE_MOODS ? id : null; };
+const placeHere = (region: RegionId, x: number, z: number): string | null => { const plan = LIT_APART.has(region) ? planOf(region) : null, id = plan ? placeIn(plan, x, z)?.row.id : undefined; return id && id in PLACE_MOODS ? id : null; };
 
 const COLOURS = ['haze', 'mid', 'high', 'cloud', 'under', 'sun', 'sky', 'soil', 'tint'] as const satisfies readonly (keyof Mood)[];
 const NUMBERS = ['sunI', 'hemiI', 'cover', 'sight', 'mist', 'mistTop', 'keep', 'rain', 'snow', 'ember', 'sand', 'motes', 'beams', 'aurora', 'wild', 'storm', 'heat', 'dusk', 'gold', 'wind'] as const satisfies readonly (keyof Mood)[];

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { REGION_IDS, ZONES, contHeight, contSites, installLand, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
+import { REGION_IDS, ZONES, contHeight, contSites, installLand, liftAt, showStage, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
 import { ensureLand } from '../net/land.ts';
 import { runSteps } from '../steps.ts';
 import { smokeEye } from '../render/env/frontier/puffs.ts';
@@ -27,6 +27,8 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   if (practice) installLand(PRACTICE_LAND); else await ensureLand();
   const fetched = Math.round(performance.now() - tf);
   await loadGrounds();
+  // &stage=<n>[,most]: Wethercross as it would be at another stage (with &alone=1, or the worker shows the other one).
+  if (q.has('stage')) { const [a, b = 7] = q.get('stage')!.split(',').map(Number) as [number, number?]; showStage(q.get('hub') ?? 'hollowdown:wethercross', a as 5, b as 7); }
   let city = placeCity(q), shown = q.get('city'), hold = placeHold(q);
   const hurry = (): number => 60, t0 = performance.now(), zone = { ...ZONES.continent, spawn: spot(q) };
   const env = await runSteps(practice || q.has('alone') ? continentSteps(zone, { land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter }) : continentSteps(zone), hurry, () => {}), created = Math.round(performance.now() - t0);
@@ -55,7 +57,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     camera.lookAt(cx + dx * Math.cos(pitch), camera.position.y + Math.sin(pitch), cz + dz * Math.cos(pitch));
     camera.updateProjectionMatrix(); camera.updateMatrixWorld(); smokeEye.copy(camera.position);
     cast.clear();
-    const put = (unit: string, px: number, pz: number, a: number) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, 'idle', 0.3); u.object.position.set(px, contHeight(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
+    const put = (unit: string, px: number, pz: number, a: number) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, 'idle', 0.3); u.object.position.set(px, contHeight(px, pz) + liftAt(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
     const hero = s.get('hero') ?? (h > 8 ? '0' : 'warrior');
     if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
     if (hold && s.get('men') !== '0') for (const m of hold.men()) put(m.unit, m.x, m.z, m.yaw);

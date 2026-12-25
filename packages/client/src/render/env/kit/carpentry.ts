@@ -219,6 +219,8 @@ export interface HouseSpec {
   doorX?: number; doorW?: number; doorH?: number; noDoor?: boolean;
   windows: readonly (readonly [number, number])[];
   side?: readonly (readonly [number, number])[];
+  /** Behind: x, y. Left out, the upper floor looks out at the back as it does at the front: nobody builds a wall he cannot see through towards the street behind. */
+  rear?: readonly (readonly [number, number])[];
   chimney?: readonly [number, number, number];
   /** One can go in: walls instead of a block, and the door stands open. What is inside is drawn by kit/vale/rooms.ts. */
   open?: boolean;
@@ -278,7 +280,9 @@ export function house(o: HouseSpec, d: Detail): Prop {
   if (o.noDoor) { /* Another part of the house has one. */ } else if (d) out.push(part(xf(block(dw, dh, 0.14, { y0: 0 }), { p: [dx, 0.05, zg] }), { c: PAL.leatherDark, surf: 'timber' })); else out.push(...(open ? openDoor : door)(dw, dh, [dx, 0.05, zg + 0.04]));
   const sh = o.shutter === undefined ? PAL.teal : o.shutter;
   for (const [x, y] of o.windows) out.push(...windowAt(0.72, 0.82, [x, y, (y > floor ? zf : zg) + 0.03], 0, d, sh));
-  for (const [z, y] of o.side ?? []) for (const s of [-1, 1]) if (!d || s > 0) out.push(...windowAt(0.7, 0.8, [s * ((y > floor ? W2 : W) / 2 + 0.03), y, z], (s * Math.PI) / 2, d, sh));
+  for (const [z, y] of o.side ?? []) for (const s of [-1, 1]) out.push(...windowAt(0.7, 0.8, [s * ((y > floor ? W2 : W) / 2 + 0.03), y, z], (s * Math.PI) / 2, d, sh));
+  const above = o.windows.filter(([, y]) => y > floor && y < o.wall), rear = o.rear ?? (above.length ? above : [[-o.w * 0.22, 1.9] as const]);
+  for (const [x, y] of rear) out.push(...windowAt(0.66, 0.76, [-x, y, -(y > floor ? D2 / 2 : D / 2) - 0.03], Math.PI, d, sh));
   if (o.chimney) out.push(...chimney([o.chimney[0], o.wall * 0.8, o.chimney[1]], o.chimney[2] - o.wall * 0.8));
   return out;
 }

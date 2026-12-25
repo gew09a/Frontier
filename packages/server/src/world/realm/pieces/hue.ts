@@ -3,15 +3,16 @@ import { requestState } from '../../../sim/ai/types.ts';
 import { createEnemy, type EnemyEntity, type NpcEntity } from '../../../sim/entities.ts';
 import { addEntity, type Zone } from '../../../sim/zone.ts';
 import { calls, castOf, extra, extrasOf, next, says, stepTo, type Piece, type Run } from '../../vale/pieces.ts';
-import { roadFrom, type P } from './road.ts';
+import { gateFrom, roadFrom, type P } from './road.ts';
 
 /**
  * The Host is one short in the row, and he is coming up the road to Wethercross on one boot. It is the law that whoever
  * hears "Stop him!" has to run after him. It does not say how fast, or what happens to be standing in the way.
  */
 const PENN = 'hollowdown:penn' as PersonId, LETTIE = 'hollowdown:lettie' as PersonId, LEVY = 'host:levy' as EnemyId, HOUND = 'host:hound' as EnemyId;
-/** Metres from the square, towards High Fold: where he comes round the bend, where two more wait for him, and where he is nobody's business any more. */
-const FROM = 190, BEND = 118, GATE = 44;
+/** Metres from the square, towards High Fold: where he is nobody's business any more, and before that where two more wait for him, and where he comes round the bend. */
+let gate: number | null = null;
+const GATE = (): number => (gate ??= gateFrom('wethercross', 'high_fold')), BEND = (): number => GATE() + 74, FROM = (): number => GATE() + 146;
 const at = (s: number): P => roadFrom('wethercross', 'high_fold', s);
 const RUNS = 4.7, LIMPS = 2.2, WIND_M = 26, BREATH_MS = 2600, CHASE = 5.3, SEIZES_M = 1.5, KEEPS_MS = 15_000, MOST_MS = 200_000, START_BEHIND = 17;
 interface Man { s: number; breathUntil: number; ran: number; heldMs: number }
@@ -40,14 +41,14 @@ function chase(zone: Zone, run: Run, e: EnemyEntity, man: NpcEntity): void {
 }
 
 export const HUE: Piece = {
-  id: 'piece:hue', title: 'One Short', get at() { return at(BEND); }, r: 92, get stand() { return at(96); }, everyMs: 12 * 60_000,
+  id: 'piece:hue', title: 'One Short', get at() { return at(BEND()); }, r: 92, get stand() { return at(GATE() + 52); }, everyMs: 12 * 60_000,
   // On the way back from High Fold, the first time one has been there, and ever after.
   meant: (p) => p.level >= 8 && p.level <= 22 && (isPast(TALES['tale:hollowdown:headcount']!, p.level, (a) => p.tales.done.includes(a)) || p.tales.done.includes('tale:hollowdown:to_the_fold') || p.tales.done.includes('tale:hollowdown:headcount')),
   begin(zone, run) {
-    const p = at(FROM), n = at(FROM - 4); men.set(run, { s: FROM, breathUntil: 0, ran: 0, heldMs: 0 });
+    const p = at(FROM()), n = at(FROM() - 4); men.set(run, { s: FROM(), breathUntil: 0, ran: 0, heldMs: 0 });
     const man = extra(zone, run, 'folk_miner', 'A Man With One Boot', p.x, p.z, Math.atan2(n.x - p.x, n.z - p.z), 'runs');
     run.text = 'Somebody is running this way';
-    send(zone, run, LEVY, FROM + START_BEHIND, 0); send(zone, run, HOUND, FROM + START_BEHIND + 3, 1);
+    send(zone, run, LEVY, FROM() + START_BEHIND, 0); send(zone, run, HOUND, FROM() + START_BEHIND + 3, 1);
     says(zone, man, 'DON\'T STOP! I\'M NOT STOPPING!');
   },
   tick(zone, run) {
@@ -57,8 +58,8 @@ export const HUE: Piece = {
     for (const e of foes) chase(zone, run, e, man);
     const age = zone.now - run.stepAt, held = foes.filter((e) => run.part.get(e.id) === 'chases' && Math.hypot(e.move.x - man.move.x, e.move.z - man.move.z) < SEIZES_M + 0.4);
     if (run.step === 0 && age > 2600) { const e = foes[0]; if (e) says(zone, e, 'Stop him! In the name of the count! We\'re one SHORT!'); next(zone, run, 'Get between them and him'); run.of = 10; }
-    if (run.step === 1 && m.s < BEND + 34) {
-      for (let k = 0; k < 2 + more(run); k++) send(zone, run, k % 3 === 2 ? HOUND : LEVY, BEND - 26 - k * 2, k);
+    if (run.step === 1 && m.s < BEND() + 34) {
+      for (let k = 0; k < 2 + more(run); k++) send(zone, run, k % 3 === 2 ? HOUND : LEVY, BEND() - 26 - k * 2, k);
       calls(zone, PENN, 'There\'s more of them at the bend!'); next(zone, run, 'There are more of them at the bend');
     }
     if (run.step === 3) { man.spd = 0; return age > 4200 ? 'good' : null; }
@@ -73,9 +74,9 @@ export const HUE: Piece = {
     // As far as his breath goes, and then a little way like somebody with one boot.
     const tired = zone.now < m.breathUntil, pace = tired ? LIMPS : RUNS, to = at(m.s - 3);
     if (!tired && m.ran > WIND_M) { m.breathUntil = zone.now + BREATH_MS; m.ran = 0; }
-    stepTo(zone, man, to, pace); if (Math.hypot(to.x - man.move.x, to.z - man.move.z) < 2.4) { m.s = Math.max(GATE, m.s - 1); if (!tired) m.ran += 1; }
-    run.done = Math.max(0, Math.min(10, Math.round((10 * (FROM - m.s)) / (FROM - GATE))));
-    if (m.s <= GATE) { run.done = 10; next(zone, run, 'He is through'); run.step = 3; calls(zone, PENN, 'One man, out of breath. I\'ve seen nobody. Write that down, Lettie.'); calls(zone, LETTIE, 'N-O-B-O-D-Y!'); for (const e of foes) if (e.threat.entries.size === 0) { e.mild = true; e.march = null; } return null; }
+    stepTo(zone, man, to, pace); if (Math.hypot(to.x - man.move.x, to.z - man.move.z) < 2.4) { m.s = Math.max(GATE(), m.s - 1); if (!tired) m.ran += 1; }
+    run.done = Math.max(0, Math.min(10, Math.round((10 * (FROM() - m.s)) / (FROM() - GATE()))));
+    if (m.s <= GATE()) { run.done = 10; next(zone, run, 'He is through'); run.step = 3; calls(zone, PENN, 'One man, out of breath. I\'ve seen nobody. Write that down, Lettie.'); calls(zone, LETTIE, 'N-O-B-O-D-Y!'); for (const e of foes) if (e.threat.entries.size === 0) { e.mild = true; e.march = null; } return null; }
     return zone.now - run.began > MOST_MS ? 'bad' : null;
   },
   end: { good: 'He is in somebody\'s hay loft, asleep. Nobody can say whose.', bad: 'They have their number again. One boot is still lying in the road.' },

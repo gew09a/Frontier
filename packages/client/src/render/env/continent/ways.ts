@@ -8,7 +8,7 @@ import { landUniforms } from './ground.ts';
  * Where people walk, as two pictures for the ground shader: the roads of the whole land, five metres
  * to a pixel, and a sharp one of the surroundings that follows the player and also knows about yards.
  */
-export interface Yard { x: number; z: number; r: number; /** 0.34 beaten earth, 0.7 cobbles, 1 paving. */ grade: number }
+export interface Yard { x: number; z: number; r: number; /** 0.34 beaten earth, 0.7 cobbles, 1 paving. */ grade: number; /** Its edge runs where it runs and does not fray: a pavement. */ sharp?: true; /** Not a circle but a box; `r` reaches round it. */ box?: { hx: number; hz: number; yaw: number } }
 
 /** Something that lights the ground around it. */
 export interface Lamp { x: number; z: number; r: number }
@@ -35,6 +35,11 @@ function stamp(m: Uint8Array, n: number, cell: number, x0: number, z0: number, s
 function tread(back: Uint8Array, y: Yard, x0: number, z0: number, c0: number, c1: number, r0: number, r1: number): void {
   for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
     const x = x0 + (c + 0.5) * NEAR_CELL, z = z0 + (r + 0.5) * NEAR_CELL, dx = x - y.x, dz = z - y.z, d = Math.sqrt(dx * dx + dz * dz), i = (r * NEAR_N + c) * 4;
+    if (y.sharp) {
+      const b = y.box, q = b ? Math.max(Math.abs(dx * Math.cos(b.yaw) - dz * Math.sin(b.yaw)) - b.hx, Math.abs(dx * Math.sin(b.yaw) + dz * Math.cos(b.yaw)) - b.hz) : d - y.r, k = smoothstep(0.7, -0.9, q);
+      if (k * 255 > back[i + 1]!) back[i + 1] = k * 255; if (k > 0.02) back[i + 2] = Math.max(back[i + 2]!, 255 * y.grade);
+      continue;
+    }
     const rag = ((noise2(x * 0.14, z * 0.14) - 0.5) * 7 + (noise2(x * 0.45, z * 0.45) - 0.5) * 2) * Math.min(1, y.r / 10), on = smoothstep(2.5, -2.5, d - y.r + rag);
     if (on * 255 > back[i + 1]!) back[i + 1] = on * 255;
     if (on > 0.02) back[i + 2] = Math.max(back[i + 2]!, 255 * y.grade);

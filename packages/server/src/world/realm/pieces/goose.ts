@@ -13,6 +13,8 @@ type P = { x: number; z: number };
 const PENN = 'hollowdown:penn' as PersonId, LETTIE = 'hollowdown:lettie' as PersonId, DORRIE = 'hollowdown:dorrie' as PersonId;
 let square: P | null = null;
 const mid = (): P => (square ??= planOf('hollowdown')!.places.get('hollowdown:wethercross')!.hub!.square);
+/** The cell is under the town hall, between the stone piers, where one passes the food in without stooping. Where there is no hall it is where the Constable stands. */
+const cell = (penn: NpcEntity | null | undefined): P | null => planOf('hollowdown')!.places.get('hollowdown:wethercross')!.hub!.doors.get('tolbooth') ?? penn?.move ?? null;
 /** She stays within this of the well, because that is where people are. */
 const PATCH_M = 24, SEES_M = 8.5, HOLDS_M = 1.45;
 /** Slower than anybody, except when somebody has just had her by the wing. */
@@ -42,7 +44,7 @@ export const GOOSE: Piece = {
   // Whoever has done the Constable a favour has heard about her.
   meant: (p) => p.level <= 24 && (isPast(TALES['tale:hollowdown:tollgate']!, p.level, (a) => p.tales.done.includes(a)) || p.tales.done.some((t) => t === 'tale:hollowdown:tollgate' || t === 'tale:hollowdown:headcount')),
   begin(zone, run) {
-    const penn = personOf(zone, PENN), at = penn ? { x: penn.move.x + 1.6, z: penn.move.z + 1.4 } : mid(), e = extra(zone, run, 'goose', 'The Prisoner', at.x, at.z, 0, 'loose');
+    const door = cell(personOf(zone, PENN)), at = door ? { x: door.x + 1.6, z: door.z + 1.4 } : mid(), e = extra(zone, run, 'goose', 'The Prisoner', at.x, at.z, 0, 'loose');
     minds.set(run, { to: { x: e.move.x, z: e.move.z }, looseUntil: 0, thinkAt: 0 });
     run.text = 'The cell in Wethercross is open';
     calls(zone, PENN, 'She\'s out! Nobody run! That\'s what she WANTS!');
@@ -52,14 +54,14 @@ export const GOOSE: Piece = {
     if (!mind || !e) return 'bad';
     run.aim = { x: e.move.x, z: e.move.z };
     if (run.step === 0) { if (age > 3200) { run.of = needs(run); next(zone, run, 'Get hold of her'); calls(zone, LETTIE, 'One goose! Yan!'); } return null; }
-    if (run.step === 1) { flee(zone, run, e, mind, people); if (run.done >= run.of) { run.part.set(e.id, 'held'); next(zone, run, 'Walk her back to the Constable'); calls(zone, PENN, 'Don\'t carry her! She likes to walk in by herself!'); } return zone.now - run.began > MOST_MS ? gone(zone, run) : null; }
+    if (run.step === 1) { flee(zone, run, e, mind, people); if (run.done >= run.of) { run.part.set(e.id, 'held'); next(zone, run, 'Walk her back to her cell'); calls(zone, PENN, 'Don\'t carry her! She likes to walk in by herself!'); } return zone.now - run.began > MOST_MS ? gone(zone, run) : null; }
     if (run.step === 2) {
       // In front of whoever has caught her, with her neck up.
-      const penn = personOf(zone, PENN), p = people.find((o) => o.id === Number(run.part.get(-1))) ?? people[0];
-      if (!penn) return 'good';
-      if (dist(e.move, penn.move) < 2.6) { e.spd = 0; e.move.yaw = Math.atan2(penn.move.x - e.move.x, penn.move.z - e.move.z); next(zone, run, 'In she goes'); calls(zone, PENN, 'Affray, resisting, and a bun. In you go, madam.'); return null; }
-      run.aim = { x: penn.move.x, z: penn.move.z };
-      if (p && dist(p.move, e.move) < 6) stepTo(zone, e, penn.move, STRUTS); else e.spd = 0;
+      const home = cell(personOf(zone, PENN)), p = people.find((o) => o.id === Number(run.part.get(-1))) ?? people[0];
+      if (!home) return 'good';
+      if (dist(e.move, home) < 2.6) { e.spd = 0; e.move.yaw = Math.atan2(home.x - e.move.x, home.z - e.move.z); next(zone, run, 'In she goes'); calls(zone, PENN, 'Affray, resisting, and a bun. In you go, madam.'); return null; }
+      run.aim = { x: home.x, z: home.z };
+      if (p && dist(p.move, e.move) < 6) stepTo(zone, e, home, STRUTS); else e.spd = 0;
       return zone.now - run.began > MOST_MS + 60_000 ? gone(zone, run) : null;
     }
     return age > 3800 ? 'good' : null;

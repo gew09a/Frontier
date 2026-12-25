@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONTINENT, FLYING, installLand, landInstalled, type Land, ON_FOOT, SWIMMING, collisionForZone, REGION_IDS, contSlope, mulberry32, regionAt, waterAt, type CollisionWorld, type SelfMove, type WireCommand } from '@frontier/shared';
+import { CONTINENT, FLYING, installLand, landInstalled, type Land, ON_FOOT, STEP_AIR, SWIMMING, collisionForZone, REGION_IDS, contSlope, mulberry32, regionAt, waterAt, type CollisionWorld, type SelfMove, type WireCommand } from '@frontier/shared';
 import { climbAngle } from '../src/input/steering.ts';
 import { EntityTrack, type InterpolatedPose } from '../src/net/Interpolation.ts';
 import { Prediction } from '../src/net/Prediction.ts';
@@ -76,8 +76,8 @@ describe('prediction on the continent', () => {
         if (rng() < 0.0015) w.leap(mx, mz);
       }
       metres += w.metres; swum += w.swum; climbed += w.climbed; worst = Math.max(worst, w.worst); seen += w.seen;
-      // Whether a foot just gets onto a rock hangs on a hair, and rounding on the wire is thicker than that: once in many kilometres the two sides differ, by a hand.
-      expect(w.worst, `from ${x}, ${z} at ${(i % 7) * 33} ms`).toBeLessThan(0.2);
+      // Whether a foot just gets onto a rock hangs on a hair, and rounding on the wire is thicker than that: once in many kilometres the two sides differ, by what a foot in the air is lifted onto an edge at most, for a moment.
+      expect(w.worst, `from ${x}, ${z} at ${(i % 7) * 33} ms`).toBeLessThan(STEP_AIR + 0.02);
       expect(Math.hypot(w.client.state.x - w.server.state.x, w.client.state.z - w.server.state.z)).toBeLessThan(3);
     });
     console.log(`${(metres / 1000).toFixed(1)} km, ${climbed.toFixed(0)} m up, ${swum.toFixed(0)} m swum, worst correction ${(worst * 1000).toFixed(3)} mm`);

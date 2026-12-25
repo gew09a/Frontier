@@ -8,7 +8,8 @@
     "./validation": "./src/validation.ts",
     "./dm": "./src/dm.ts",
     "./admin": "./src/admin.ts",
-    "./settlements": "./src/settlements/index.ts"
+    "./settlements": "./src/settlements/index.ts",
+    "./town": "./src/town/index.ts"
   },
   "scripts": { "typecheck": "tsc -p tsconfig.json" },
   "dependencies": { "zod": "^4.6.7" }

@@ -10,6 +10,7 @@ import type { RegionContent } from './author.ts';
 import { landKey } from './ground.ts';
 import type { Door, HubPlan } from './hubs.ts';
 import type { Outline } from './outline.ts';
+import { isBuilt } from './builtTown.ts';
 import { spreads } from './grow.ts';
 import type { Clearing, Place, RegionPlan } from './plan.ts';
 
@@ -19,10 +20,12 @@ import type { Clearing, Place, RegionPlan } from './plan.ts';
  * and author still say what they said then; otherwise the plan is worked out on the spot, and comes out the same.
  */
 
-/** One more whenever plan.ts, hubs.ts, camps.ts, ground.ts or back.ts put things elsewhere than before. */
-const PLAN_VERSION = 17;
-/** The same for grow.ts, grounds.ts and remains.ts: it only counts where an author has said what the ground is made of. */
-const GROUNDS_VERSION = 19;
+/** One more whenever plan.ts, hubs.ts, camps.ts, ground.ts, back.ts or sense.ts put things elsewhere than before. */
+const PLAN_VERSION = 33;
+/** The same for grow.ts, grounds.ts, remains.ts and homestead.ts: it only counts where an author has said what the ground is made of. */
+const GROUNDS_VERSION = 23;
+/** And for town/: only where a town is laid out by its rules. */
+const TOWN_VERSION = 11;
 
 export interface BakedPlan {
   region: RegionId; key: string;
@@ -99,6 +102,7 @@ let keysFor: unknown = null;
 /** Nothing is built beside a find, so a plan is out of date when one has moved: scripts/finds/lay.ts and this take turns until both agree. */
 let laid: string | null = null;
 const findsKey = (): string => (laid ??= digest(JSON.stringify(Object.values(SPOTS).map((l) => l!.flatMap((r) => (r[0] === 'heart' ? [] : [r[2], r[3]]))))));
+/** Numbers to a millionth: a cosine in a draft comes out one digit further back in the browser than on the server, and the plan was refused there and worked out anew, seconds long. */
 export function planKey(region: RegionId): string {
   if (keysFor !== landKey()) { keys.clear(); keysFor = landKey(); }
   const known = keys.get(region);
@@ -106,7 +110,7 @@ export function planKey(region: RegionId): string {
   // The land says itself which one it is. Asking it for heights would lay down half a country, only to find out that nothing has changed.
   const book = bookOf(region), land = theLand(), ground = land.hash ?? land.roads.map((r) => [r.points.length, r.points[0], r.points.at(-1)]);
   const levels = book && Object.values(book.enemies).map((e) => [e.id, e.level]);
-  const key = digest(JSON.stringify([PLAN_VERSION, findsKey(), contSites().filter((s) => s.region === region), ground, levels, book?.draft, ...(book && spreads(book) ? [GROUNDS_VERSION] : [])], (k, v: unknown) => (WORDS.has(k) ? undefined : v)));
+  const key = digest(JSON.stringify([PLAN_VERSION, findsKey(), contSites().filter((s) => s.region === region), ground, levels, book?.draft, ...(book && spreads(book) ? [GROUNDS_VERSION] : []), ...(book && Object.values(book.draft.hubs).some(isBuilt) ? [TOWN_VERSION] : [])], (k, v: unknown) => (WORDS.has(k) ? undefined : typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v)));
   keys.set(region, key);
   return key;
 }
