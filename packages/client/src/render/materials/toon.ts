@@ -449,7 +449,16 @@ diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) 
 /** Wet stone, slate and iron catch the sky. Never a hard spot: there is no clear sun to make one. */
 const SHINE = /* glsl */`
 #if NUM_DIR_LIGHTS > 0
-if ( sGloss * uWet > 0.01 ) {
+${PAINTED ? `// Rain: whatever looks up gets darker and takes a little of the sky, and in the puddles there is all of it, with rings where drops fall.
+if ( uRained.x > 0.01 ) {
+  vec3 toEye = normalize( vViewPosition ), upwards = ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz; float looksUp = max( dot( normal, upwards ), 0.0 ), graze = pow( 1.0 - max( dot( normal, toEye ), 0.0 ), 3.0 ), flat_ = 1.0 - max( dot( upwards, toEye ), 0.0 );
+  vec3 overhead = hemisphereLights[ 0 ].skyColor * 0.30;
+  outgoingLight *= 1.0 - uRained.x * ( 0.08 + 0.15 * looksUp );
+  outgoingLight += uRained.x * overhead * graze * ( 0.10 + 0.34 * looksUp ) * ( 0.35 + 0.65 * min( sGloss * 1.6, 1.0 ) );
+  outgoingLight = mix( outgoingLight * ( 1.0 - 0.35 * sPuddle ), overhead * 1.15, sPuddle * ( 0.16 + 0.70 * flat_ * flat_ * flat_ ) );
+  outgoingLight += overhead * sSplash * 0.55;
+}
+` : ''}if ( sGloss * uWet > 0.01 ) {
   vec3 eye = normalize( vViewPosition ), h = normalize( eye + directionalLights[ 0 ].direction );
   float up = max( dot( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ), 0.0 ), rim = pow( 1.0 - max( dot( normal, eye ), 0.0 ), 4.0 );
   outgoingLight += sGloss * uWet * ( directionalLights[ 0 ].color * pow( max( dot( normal, h ), 0.0 ), 36.0 ) * 0.10 + hemisphereLights[ 0 ].skyColor * rim * ( 0.25 + 0.75 * up ) * 0.13 );

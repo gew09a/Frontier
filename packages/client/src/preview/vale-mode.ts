@@ -14,11 +14,12 @@ import { updateSeeThrough } from '../render/seeThrough.ts';
 import { createVfx } from '../render/vfx/index.ts';
 import { createFakeWorld } from '../render/vfx/preview/world.ts';
 import type { EnvModeContext } from './env-mode.ts';
+import { holdWeather } from '../render/env/showers.ts';
 import { simulate, spawnUnit } from './simulate.ts';
 
 /**
  * Briarvale previews, seen as in the game: somebody stands there, the camera hangs behind.
- *   ?mode=vale&at=town|square|gate|farm|wood|lake|quarry|web|watch|bandits|graves|keep|throne|road|dawn[&yaw=deg][&x=][&z=][&d=8][&h=3][&hero=warrior|0][&folk=1][&tele=1][&foes=spinner,spinner,spinner]
+ *   ?mode=vale&at=town|square|gate|farm|wood|lake|quarry|web|watch|bandits|graves|keep|throne|road|dawn[&yaw=deg][&x=][&z=][&d=8][&h=3][&hero=warrior|0][&folk=1][&tele=1][&foes=spinner,spinner,spinner][&rain=1,1,1]
  *   ?mode=vale&at=hill|over|east     from above; or any place with &h=40&d=60
  *   ?mode=valekit&list=inn:0,store:0,deer[&far=1][&gap=14][&d=40][&h=7][&up=4][&turn=0.4]
  * Asking for another view of the same mode does not build anything again (see shoot.mjs).
@@ -60,6 +61,7 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
     if ((s.get('look') ?? '') in STYLES) setStyle(s.get('look') as Look);
     // &blades=0.35: as much of the grass as a slow machine draws.
     setBlades(Number(s.get('blades') ?? 1));
+    holdWeather((s.get('rain') ?? '0,0,0').split(',').map(Number) as [number, number, number]);
     const num = (k: string, d: number) => Number(s.get(k) ?? d), v = VIEWS[s.get('at') ?? 'town'] ?? VIEWS.town!;
     const x = num('x', v[0]), z = num('z', v[1]), yaw = (num('yaw', v[2]) * Math.PI) / 180, d = num('d', v[3] ?? 7.5), h = num('h', v[4] ?? 3.3), pitch = (num('pitch', v[5] ?? -9) * Math.PI) / 180, y = Math.max(-0.8, valeHeight(x, z)), dx = Math.sin(yaw), dz = Math.cos(yaw);
     camera.fov = num('fov', 58); camera.near = 0.1; camera.far = 900;
@@ -83,11 +85,11 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
     focus.set(x, y, z);
     // &low=1: as somebody without a proper card sees it; the picture is still drawn at full size.
     env.setDetail?.(s.has('low') ? 0 : 3); env.sun.castShadow = !s.has('low');
-    for (let t = 0; t < 7; t += 0.1) env.update(0.1, (clock += 0.1), focus);
+    for (let t = 0; t < 7; t += 0.1) env.update(0.1, (clock += 0.1), focus, camera);
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure;
     // What the scenery costs per frame, without the drawing.
     const t1 = performance.now();
-    for (let i = 0; i < 60; i++) env.update(1 / 60, clock += 1 / 60, focus);
+    for (let i = 0; i < 60; i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
     return { createMs: created, updateMs: +((performance.now() - t1) / 60).toFixed(3) };
   };
   const again = (query: string): object => {

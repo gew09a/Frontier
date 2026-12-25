@@ -5,6 +5,7 @@ import { PAINTED, style, worldUniforms } from '../../materials/index.ts';
 import { dayClock } from '../continent/day.ts';
 import type { LightRig } from '../lights.ts';
 import { styled } from '../styled.ts';
+import { HEAVY, type over } from '../showers.ts';
 import { smoothstep } from '../noise.ts';
 
 /**
@@ -69,7 +70,8 @@ export interface Hours { night: number; gold: number }
 export const hours: Hours = { night: 0, gold: 0 };
 
 export interface ValeMood {
-  update(dt: number, x: number, z: number): void;
+  /** `w`: the weather over the vale. */
+  update(dt: number, x: number, z: number, w?: typeof over): void;
   /** 0..1, for whatever shines. */
   readonly lamps: number;
 }
@@ -85,7 +87,7 @@ export function createValeMood(sky: THREE.Mesh, lights: LightRig, mood: Environm
   const num = (key: (typeof NUMS)[number]): number => { let v = 0; for (let i = 0; i < COUNT; i++) v += live[i]![key] * now[i]!; return v; };
   return {
     get lamps() { return lamps; },
-    update(dt, x, z) {
+    update(dt, x, z, w) {
       if (Math.abs(x - askedX) + Math.abs(z - askedZ) > 1.5) { askedX = x; askedZ = z; moodShares(x, z, want); }
       const k = started ? 1 - Math.exp(-dt * 1.1) : 1;
       started = true;
@@ -96,12 +98,20 @@ export function createValeMood(sky: THREE.Mesh, lights: LightRig, mood: Environm
       u.uHorizon!.value.copy(mood.fog); u.uMid!.value.copy(mood.sky); color('zenith', u.uZenith!.value); color('smoke', u.uSmoke!.value);
       color('sun', lights.sun.color); lights.sun.intensity = num('sunI') * (1 - 0.12 * hours.gold) * (1 - 0.42 * dark);
       color('sky', lights.hemi.color); color('ground', lights.hemi.groundColor); lights.hemi.intensity = num('hemiI') * (1 - 0.08 * hours.gold) * (1 - 0.44 * dark);
+      const shut = w?.sky ?? 0;
+      if (shut > 0) {
+        // The same grey as over the continent (env/showers.ts); by night there is little left to take away. In a wood one never sees far anyway.
+        const h = HEAVY[w!.kind], q = shut * 0.72 * (1 - 0.7 * dark);
+        mood.fog.lerp(h.haze, q); mood.sky.lerp(h.mid, q); (u.uZenith!.value as THREE.Color).lerp(h.high, q); (u.uSmoke!.value as THREE.Color).lerp(h.under, q); (u.uHorizon!.value as THREE.Color).copy(mood.fog); (u.uMid!.value as THREE.Color).copy(mood.sky);
+        lights.sun.color.lerp(h.sun, q); lights.sun.intensity *= 1 - (1 - h.sunI) * shut * (1 - 0.4 * dark); lights.hemi.intensity *= 1 - (1 - h.hemiI) * shut;
+        const nearer = Math.min(mood.fogFar, Math.max(mood.fogFar * (1 - 0.3 * w!.fall), 240)); mood.fogNear *= (nearer / mood.fogFar) * (1 - 0.2 * w!.fall); mood.fogFar = nearer;
+      }
       if (PAINTED) {
         styled({ fog: mood.fog, mid: mood.sky, high: u.uZenith!.value as THREE.Color }, lights.sun, lights.hemi, dark);
         mood.fogNear *= style.air[0]; mood.fogFar *= style.air[1]; (u.uHorizon!.value as THREE.Color).copy(mood.fog); (u.uMid!.value as THREE.Color).copy(mood.sky);
       }
       // No enemy horizon here: that belongs to the frontier.
-      u.uFoe!.value = 0; u.uGloom!.value = Math.min(1, num('gloom') + (PAINTED ? style.gloom * 0.6 : 0)); u.uCover!.value = Math.min(1, num('cover') + (PAINTED ? style.gloom * 0.5 : 0)) * (1 - 0.45 * dark); color('cloud', u.uPale!.value); u.uFair!.value = 1; u.uNight!.value = dark;
+      u.uFoe!.value = 0; u.uGloom!.value = Math.min(1, num('gloom') + (PAINTED ? style.gloom * 0.6 : 0)); u.uCover!.value = Math.min(1, num('cover') + Math.max(0, HEAVY[w?.kind ?? 'shower'].cover - num('cover')) * shut + (PAINTED ? style.gloom * 0.5 : 0)) * (1 - 0.45 * dark); color('cloud', u.uPale!.value); if (shut > 0) (u.uPale!.value as THREE.Color).lerp(HEAVY[w!.kind].cloud, shut * 0.6 * (1 - 0.8 * dark)); u.uFair!.value = 1; u.uNight!.value = dark;
       worldUniforms.uFogNorth.value.w = 0; worldUniforms.uDark.value = dark;
       // Water shows the sky higher up than one looks oneself, so it is bluer than the haze over it.
       mirror.copy(u.uZenith!.value as THREE.Color).lerp(mood.sky, 0.55);
