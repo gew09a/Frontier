@@ -154,12 +154,35 @@ The land is beautiful and every place is the same place. From the way in nothing
 
 **How:** `shared/realm/wonders.ts` (what stands there, what the plan's pieces turn into, what is underfoot), `shared/realm/woods.ts` (what the wood is made of), `kit/downs.ts` (21 models), `continent/moods.ts` (`PLACE_MOODS`: the light). All of it is worked out when the land is there, on both sides alike; nothing is baked. A test (`server/test/wonders.test.ts`) walks from every gate to the middle and looks that nobody stands in anything.
 
+# The Sallowfen, the same treatment (2026-12-24, 07:10)
+
+wilds laid the hearts, the decisions and the people; the large things, the woods, the light and the floors come on top in the same way as in Hollowdown (`wonders/fens.ts`, `kit/fens.ts` with 18 models). Sixteen of eighteen places seen from the way in (/tmp/host-art/v/fA.jpg, fB.jpg: 0.30 to 0.54, 0.88 to 1.1 million triangles); not seen: Hurry Bend, and the Bar, which is known for having nothing.
+
+| Place | One knows it by | Grade |
+|---|---|---|
+| The Drift | The bows of two ships on either side of the way in, planted upright | 7.8 |
+| Longreed | Two rings of reed higher than a rider, and in the middle the bull, who is a bird | 8.0 |
+| Lantern Island | A mast with seven yards of lanterns, and moths. From the way in two cypresses stand before it | 7.4 |
+| The Cuttings | Black steps, and somebody in the second one | 7.6 |
+| The Reeve's Folly | A lighthouse of twenty-four metres that shines inland | 8.4 |
+| The Bellwater | A bell as high as two men with its lip in the water | 7.9 |
+| The Give | A coach that was on its way to a wedding, up to its windows in mud | 7.6 |
+| The Posts | Faces: fifty-eight, and none twice in a row | 8.6 |
+| The Standing Wood | White trunks leaning together: a nave, and nobody built it | 8.8 |
+| The Drowned Oak | Its roots, fourteen metres across | 8.0 |
+| Stringtown | Eight houses of string with doors one has to open | 8.0 |
+| Old Reedwick | Only the upper floors, with light in them and boats at the windows | 8.5 |
+| The Keeping | Shelves in rows, and a label on everything | 8.0 |
+| The Millpool | The mill, cranes, two sluices behind it | 8.0 |
+| The Stopped Mouths | Seven gates seven metres high in one line | 7.9 |
+| The Swallow | What went round has stopped, and stayed up | 7.6 |
+
 
 ## The owner's list, 24 December 2026, morning
 1. Jump over fences, rocks and the like. **Done** (tops.ts, movement.ts).
-2. Levels: the zone runs quickly from 1 to 10, most quests for the higher levels; nobody of level 4 is sent after level 1.
-3. "Once Round" becomes the tradition at the start that leads from hub to hub.
-4. Roads relatively safe. **Briarvale done**, the continent follows.
-5. Common sense: nothing in roads, most houses shut, a shop sign only where there is a shop, nothing through anything, docks in the water, rivers into their lake.
-6. The look: palette, mood and feel stay. Grain, hard edges and empty ground go; things mesh together. Several directions to choose from.
-7. Towns: streets with kerbs and pavements, gardens, market places, stonework, trees; made by rules that let a town grow (`docs/TOWNS.md`).
+2. **Done.** Levels: the zone runs quickly from 1 to 10, most quests for the higher levels; nobody of level 4 is sent after level 1.
+3. **Done.** "Once Round" is the tradition at the start that leads from hub to hub.
+4. Roads relatively safe. **Done**, in Briarvale and on the continent (`shared/realm/quiet.ts`).
+5. **Done**, in Briarvale (`shared/src/sense/`) and on the continent (`shared/realm/sense.ts`). Common sense: nothing in roads, most houses shut, a shop sign only where there is a shop, nothing through anything, docks in the water, rivers into their lake.
+6. The look: palette, mood and feel stay. Grain, hard edges and empty ground go; things mesh together. Several directions to choose from. **Chosen at 9:02 and done in Briarvale:** Windswept's plants, Bold's colours, Weathered's buildings.
+7. **Done on the continent**; Larkwell, Goldmeadow and Stillmere follow. Towns: made by rules that let a town grow (`docs/TOWNS.md`). Not suburbia (his word, 9:23) but how a village and a market town of the Middle Ages worked.

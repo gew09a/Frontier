@@ -2,7 +2,7 @@ import { lengthOf, planOf, wayBetween } from '@frontier/shared';
 
 export type P = { x: number; z: number };
 /** So far from a square an event may still need the road. */
-const MOST = 260;
+const MOST = 330;
 const roads = new Map<string, readonly P[]>();
 /** A point of the road between two places of Hollowdown: so many metres from the square of the first, towards the second. */
 export function roadFrom(a: string, b: string, metres: number): P {
@@ -13,4 +13,10 @@ export function roadFrom(a: string, b: string, metres: number): P {
     roads.set(`${a}|${b}`, line = out);
   }
   return line[Math.max(0, Math.min(line.length - 1, Math.round(metres)))]!;
+}
+/** Metres from the square of the first to its gate on that road; towns grow, and what happens before the gate has to move with it. */
+export function gateFrom(a: string, b: string): number {
+  const { gates } = planOf('hollowdown')!.places.get(`hollowdown:${a}`)!.hub!; let best = 44, near = 9;
+  for (let s = 10; s < 200; s++) { const p = roadFrom(a, b, s); for (const g of gates) { const d = Math.hypot(g.x - p.x, g.z - p.z); if (d < near) { near = d; best = s; } } }
+  return best;
 }

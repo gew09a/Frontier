@@ -11,7 +11,7 @@ import { levelAt, luck, placeIn, settledIn, wayIn } from './cell.ts';
 import { LANE_CLEAR_M, laneDistance } from './lanes.ts';
 import { OFF_ROAD_M, baseOf } from './entry.ts';
 import { dry, fits, type Spot } from './ground.ts';
-import { standOff, toRoad } from './quiet.ts';
+import { TOWN_QUIET_M, standOff, toRoad } from './quiet.ts';
 import { cellOf, planOf, type Place, type RealmSpawn, type RegionPlan } from './plan.ts';
 
 /**
@@ -62,7 +62,7 @@ function calmMap(): Map<number, Circle[]> {
   const put = (c: Circle): void => { for (let i = cellOf(c.x - c.r); i <= cellOf(c.x + c.r); i++) for (let k = cellOf(c.z - c.r); k <= cellOf(c.z + c.r); k++) { const q = nodeKey(i, k), l = calm!.get(q); if (l) l.push(c); else calm!.set(q, [c]); } };
   for (const b of BOOKS) {
     const plan = planOf(b.id)!;
-    for (const s of plan.safe) put({ x: s.x, z: s.z, r: s.r + (s.town ? PEACE - 7 : PEACE - 8) });
+    for (const s of plan.safe) put({ x: s.x, z: s.z, r: s.town ? Math.max(s.r + TOWN_QUIET_M - 7, (s.fields ?? 0) + 4) : s.r + PEACE - 8 });
     for (const p of [...plan.people.values(), ...plan.wakes]) put({ x: p.x, z: p.z, r: PEACE });
   }
   return calm;

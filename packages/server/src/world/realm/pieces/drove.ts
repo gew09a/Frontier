@@ -12,13 +12,14 @@ import { calls, castOf, extra, extrasOf, next, stepTo, type Piece, type Run } fr
 type P = { x: number; z: number };
 const ROSAMUND = 'hollowdown:rosamund' as PersonId, GAFFER = 'hollowdown:noakes' as PersonId, WOLF = 'hollowdown:down_wolf' as EnemyId;
 const FLOCK = 20, ENOUGH = 13, MOST_MS = 260_000;
-/** Off the road to the south, ninety paces before the lower gate of High Fold. */
-const START: P = { x: -3150, z: 1868 };
-let fold: { gate: P; pen: P } | null = null;
-function gates(): { gate: P; pen: P } {
+/** Metres before the lower gate of High Fold, straight out of it: the place grows, and the flock comes down that much further out. */
+const OUT_M = 81;
+let fold: { gate: P; pen: P; start: P } | null = null;
+function gates(): { gate: P; pen: P; start: P } {
   if (fold) return fold;
-  const h = planOf('hollowdown')!.places.get('hollowdown:high_fold')!.hub!, g = [...h.gates].sort((a, b) => Math.hypot(a.x - START.x, a.z - START.z) - Math.hypot(b.x - START.x, b.z - START.z))[0]!;
-  return fold = { gate: { x: g.x, z: g.z }, pen: { x: h.square.x + (g.x - h.square.x) * 0.3, z: h.square.z + (g.z - h.square.z) * 0.3 } };
+  // The lower gate is the one towards the valley, south and east of the green.
+  const h = planOf('hollowdown')!.places.get('hollowdown:high_fold')!.hub!, q = h.square, g = [...h.gates].sort((a, b) => b.x + b.z - a.x - a.z)[0]!, dx = g.x - q.x, dz = g.z - q.z, d = Math.hypot(dx, dz) || 1, on = (k: number): P => ({ x: q.x + (dx / d) * k, z: q.z + (dz / d) * k });
+  return fold = { gate: { x: g.x, z: g.z }, pen: on(d * 0.3), start: on(d + OUT_M) };
 }
 /** As they have been counted here since before there were numbers. After twenty one puts a stone in one's pocket and starts again. */
 const COUNT = ['Yan.', 'Tan.', 'Tethera.', 'Methera.', 'Pip.', 'Sethera.', 'Lethera.', 'Hovera.', 'Dovera.', 'Dik.', 'Yan-a-dik.', 'Tan-a-dik.', 'Tethera-dik.', 'Methera-dik.', 'Bumfit.', 'Yan-a-bumfit.', 'Tan-a-bumfit.', 'Tethera-bumfit.', 'Methera-bumfit.', 'Jiggit!'] as const;
@@ -83,11 +84,11 @@ function hunt(zone: Zone, run: Run, e: EnemyEntity, flock: readonly NpcEntity[])
 }
 
 export const DROVE: Piece = {
-  id: 'piece:drove', title: 'Four Dogs Short', get at() { const { gate } = gates(); return { x: (gate.x + START.x) / 2, z: (gate.z + START.z) / 2 }; }, r: 84, get stand() { const { gate } = gates(); return { x: gate.x + 7, z: gate.z + 9 }; }, everyMs: 13 * 60_000,
+  id: 'piece:drove', title: 'Four Dogs Short', get at() { const { gate, start } = gates(); return { x: (gate.x + start.x) / 2, z: (gate.z + start.z) / 2 }; }, r: 84, get stand() { const { gate } = gates(); return { x: gate.x + 7, z: gate.z + 9 }; }, everyMs: 13 * 60_000,
   meant: (p) => p.level >= 7 && p.level <= 20,
   begin(zone, run) {
-    run.text = 'Somebody is whistling'; run.of = FLOCK; const map = new Map<number, { x: number; z: number; restless: number }>(); speeds.set(run, map);
-    for (let i = 0; i < FLOCK; i++) { const a = i * 2.4, d = 1.3 * Math.sqrt(i + 0.5), e = extra(zone, run, 'sheep', '', START.x + Math.sin(a) * d, START.z + Math.cos(a) * d, a, 'out'); map.set(e.id, { x: 0, z: 0, restless: i }); }
+    run.text = 'Somebody is whistling'; run.of = FLOCK; const map = new Map<number, { x: number; z: number; restless: number }>(); speeds.set(run, map); const { start } = gates();
+    for (let i = 0; i < FLOCK; i++) { const a = i * 2.4, d = 1.3 * Math.sqrt(i + 0.5), e = extra(zone, run, 'sheep', '', start.x + Math.sin(a) * d, start.z + Math.cos(a) * d, a, 'out'); map.set(e.id, { x: 0, z: 0, restless: i }); }
     calls(zone, ROSAMUND, 'There they are! On their own! Go round behind them, somebody. Go ROUND.');
   },
   tick(zone, run) {

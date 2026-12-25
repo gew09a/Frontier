@@ -1,5 +1,5 @@
 import {
-  ENEMIES, FINDS, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
+  ENEMIES, FINDS, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isBehind, isNext, isPast, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonDef, type PersonId, type TaleAnswer, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
@@ -111,7 +111,7 @@ const SOON_LEVELS = 2;
 
 /** What this person has for this player, most urgent first. */
 export function talesAt(p: PlayerEntity, who: PersonId): TaleOffer[] {
-  const ready: TaleOffer[] = [], open: TaleOffer[] = [], active: TaleOffer[] = [], later: TaleOffer[] = [];
+  const ready: TaleOffer[] = [], open: TaleOffer[] = [], active: TaleOffer[] = [], past: TaleOffer[] = [], later: TaleOffer[] = [];
   const full = p.tales.active.length >= MAX_ACTIVE_TALES;
   for (const t of talesOf(who)) {
     const { id } = t, mine = findTale(p, id);
@@ -120,13 +120,14 @@ export function talesAt(p: PlayerEntity, who: PersonId): TaleOffer[] {
       else if (t.giver === who || enderOf(t, p.classId) === who) active.push({ id, status: 'active' });
       continue;
     }
-    if (t.giver !== who || (t.classId && t.classId !== p.classId) || p.tales.done.includes(id) || !t.after.every((a) => p.tales.done.includes(a)) || closedDungeon(t)) continue;
+    if (t.giver !== who || (t.classId && t.classId !== p.classId) || p.tales.done.includes(id) || !isNext(t, (a) => p.tales.done.includes(a), p.level) || closedDungeon(t)) continue;
     const rest = t.repeat ? restsFor(p, id) : 0;
     if (rest > 0) later.push({ id, status: 'resting', waitSec: rest });
+    else if (isPast(t, p.level) || isBehind(t, (a) => p.tales.done.includes(a) || !!findTale(p, a), p.level)) past.push({ id, status: full ? 'full' : 'past' });
     else if (p.level >= t.minLevel) open.push({ id, status: full ? 'full' : 'available' });
     else if (p.level >= t.minLevel - SOON_LEVELS) later.push({ id, status: 'level' });
   }
-  return [...ready, ...open, ...active, ...later];
+  return [...ready, ...open, ...active, ...past, ...later];
 }
 
 export function taleMark(p: PlayerEntity, who: PersonId): InteractMeta['quest'] {
@@ -164,7 +165,7 @@ const startOf = (p: PlayerEntity, t: TaleDef): TaleEntry => ({ id: t.id, parts: 
 export function acceptTale(p: PlayerEntity, who: PersonId, id: string): boolean {
   const offer = talesAt(p, who).find((o) => o.id === id);
   if (!offer) { refuse(p, 'Nobody here knows anything about that.'); return false; }
-  if (offer.status !== 'available') {
+  if (offer.status !== 'available' && offer.status !== 'past') {
     refuse(p, offer.status === 'full' ? `You cannot follow more than ${MAX_ACTIVE_TALES} quests at once.` : offer.status === 'level' ? 'You are not experienced enough for that yet.' : offer.status === 'resting' ? 'That has only just been done. Come back later.' : 'You are already on that quest.');
     return false;
   }

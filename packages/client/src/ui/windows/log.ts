@@ -22,7 +22,7 @@ export function createLogWindow(ui: Ui, tracking: Tracking, openMap: () => void)
   const body = div('log', win.body), left = div('log__left', body), page = div('log__page talk__page', body);
   const list = div('log__list', left), foot = div('log__count', left), count = textOf(foot);
 
-  const all = (): readonly Task[] => [...tracking.tasks, ...tracking.elsewhere];
+  const all = (): readonly Task[] => [...tracking.tasks, ...tracking.elsewhere].filter((t) => !(t.kind === 'tale' && t.asks));
   const choose = (id: string): void => { chosen = id; stale = true; };
 
   const drawList = (tasks: readonly Task[]): void => {
@@ -57,7 +57,7 @@ export function createLogWindow(ui: Ui, tracking: Tracking, openMap: () => void)
     div('log__from', scroll, `${from}  ·  Level ${levelOfTask(t)}`);
     const story = div('offers__story', scroll);
     if (t.kind === 'tale') {
-      for (const x of [...paragraphs(t.d.text), ...(t.d.calls ? [t.d.calls] : [])]) div('', story, x);
+      for (const x of [...paragraphs(t.d.text), ...paragraphs(t.d.calls ?? '')]) div('', story, x);
       if (t.ready && !isErrand(t.d)) {
         const row = div('offers__goal is-done', div('talk__goals', scroll)), who = PEOPLE[enderOf(t.d, c)];
         div(`offers__icon ${iconClass('mk', 'ready')}`, row);
@@ -109,7 +109,7 @@ export function createLogWindow(ui: Ui, tracking: Tracking, openMap: () => void)
       stale = false;
       pins = tracking.pinned; followed = tracking.followed;
       const tasks = all();
-      if (!tasks.some((t) => t.id === chosen)) chosen = (tracking.followed ?? tasks[0])?.id ?? null;
+      if (!tasks.some((t) => t.id === chosen)) chosen = (tasks.find((t) => t === tracking.followed) ?? tasks[0])?.id ?? null;
       const n = tasks.filter((t) => t.kind === 'tale').length;
       count(`${n} of ${MAX_ACTIVE_TALES} quests`);
       foot.classList.toggle('is-full', n >= MAX_ACTIVE_TALES);

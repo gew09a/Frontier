@@ -1,10 +1,13 @@
 import * as THREE from 'three';
-import { CELL_M, FOOTPRINTS, type StructureKind } from '@frontier/shared';
+import { CELL_M, FOOTPRINTS, isLevel, leanAt, leanOf, reachOf, regionAt, waterAt, type Stand, type StructureKind } from '@frontier/shared';
+import { TOWN_FOOTPRINTS } from '@frontier/shared/town';
 import { smoothstep } from '../noise.ts';
 import { KIT, structureScale, type KitId } from '../kit/structures.ts';
 import { structureFeed, type Built } from './feed.ts';
+import { footingOf, styledId } from '../kit/city/index.ts';
+import { styleOf } from '../kit/city/culture.ts';
 import type { HomesView } from './homes.ts';
-import { lieOfThing } from '../lie.ts';
+import { lieOfThing, type Lie } from '../lie.ts';
 import type { Models, Thing } from './models.ts';
 
 /**
@@ -14,7 +17,7 @@ import type { Models, Thing } from './models.ts';
  */
 /** Gone from view long before the skyline is, and drawn in full only close by. */
 const SMALL: ReadonlySet<string> = new Set(['topiary', 'rosette_post', 'straw_ewe', 'basket_heap', 'osier_rack', 'grave_light', 'harvest_wagon', 'ogre_table', 'old_stone', 'skull_gate', 'hung_flock', 'coal_sacks', 'stone_sled', 'drying_sail', 'campfire', 'tent', 'well', 'field', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'war_banner', 'bone_totem', 'cage', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost', 'garden', 'steps', 'low_wall', 'alley_arch', 'yard_gate', 'tree_ring', 'tavern_table', 'boat', 'crane', 'worksite', 'f_wagon', 'f_ribs', 'f_raft', 'f_shrine', 'f_idol', 'f_asking', 'f_mound', 'f_bones', 'f_ribbons', 'f_hive', 'f_carved', 'f_cairn', 'f_bell', 'f_nest', 'f_notice']);
-const TINY: ReadonlySet<string> = new Set(['training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone', 'bench', 'f_spill', 'f_cloak', 'f_trapdoor', 'f_strongbox', 'f_dugout', 'f_lookout', 'f_page', 'f_grave', 'f_bottle', 'f_basin', 'f_snare', 'f_herb', 'f_ore', 'f_fruit', 'f_rod', 'f_goat', 'f_dice']);
+const TINY: ReadonlySet<string> = new Set([...Object.keys(TOWN_FOOTPRINTS), 'training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone', 'bench', 'f_spill', 'f_cloak', 'f_trapdoor', 'f_strongbox', 'f_dugout', 'f_lookout', 'f_page', 'f_grave', 'f_bottle', 'f_basin', 'f_snare', 'f_herb', 'f_ore', 'f_fruit', 'f_rod', 'f_goat', 'f_dice']);
 /** Tall and thin: what it is there for is to be seen from afar. */
 const FLAGS: ReadonlySet<string> = new Set(['f_pennant']), FLAG_M = 420;
 /** Seen as a town from the back of a griffon. */
@@ -50,22 +53,56 @@ const keyOf = (cx: number, cz: number): number => (cx + 128) * 256 + cz + 128;
 const pop = (x: number): number => { const y = x - 1; return 1 + 2.9 * y * y * y + 1.9 * y * y; };
 const nameOf = (b: Built): string => `${b.look ?? b.kind}:${b.seed}:${b.x.toFixed(2)}:${b.z.toFixed(2)}`;
 
+/** How large it is, for whoever has to seat it: from the middle to its edge, and its height. */
+export const sizeOfBuilt = (b: Built): { w: number; h: number } => { const f = FOOTPRINTS[b.kind as StructureKind]; return !f || f.k === 'none' ? { w: 2.5, h: 1 } : { w: (f.k === 'circle' ? f.r : Math.max(f.hx, f.hz)) * b.s, h: f.h }; };
+/** Comes in rows, piece after piece: each follows the hill along its own length. */
+const ALONG = /wall|fence|hedge|stakes|barricade|_rail|hurdle|palisade/;
+/** Of cloth and poles: it leans with the hill a little, as whoever put it up had to. */
+const CLOTH = /tent|market|awning|yurt|hut|pavilion|sail|rack/, CLOTH_MOST = 0.2;
+/** A house whose door is shut stands at most so high over the ground before its door, on a footing, and the hill comes up behind it. */
+const SILL_M = 0.3;
+/** Less than this of a footing is not worth drawing. */
+export const FOOT_M = 0.12;
+/** What floats or stands on posts takes its height from the water: how far over it its own zero is. */
+/** Wood that has lain in the wet for a winter has sunk in a finger's breadth. */
+const SINKS: ReadonlySet<string> = new Set(['log_pile', 'cord_wood', 'duckboard', 'felled', 'cut_stones', 'host_dump']), SINK_M = 0.04;
+const AFLOAT: Readonly<Partial<Record<StructureKind, number>>> = { dock: 0.35, jetty: 0.35, boardwalk: 0.35, stilt_house: -0.55, stilt_hut: -0.55, rowboat: -0.3, boat: -0.3, spring_head: -0.06 };
+export interface Seat extends Stand { /** Metres of footing to be seen under it. */ readonly foot: number; /** A small thing goes along with the ground by itself (lie.ts): `right` and `front` say how, for whoever measures. */ readonly lie?: Lie }
+/**
+ * How it stands on the land, which nobody has levelled for it: what is small or comes in rows follows the ground, a house has
+ * a footing, and everything else that was built with a level stands on the lowest ground under it. Nothing hangs in the air.
+ */
+export function seatOfBuilt(b: Built, height: (x: number, z: number) => number): Seat {
+  if (b.y !== undefined) return { y: b.y, right: b.lean ?? 0, front: b.tilt ?? 0, foot: 0 };
+  const lift = b.lift ?? 0, kind = b.kind as StructureKind, up = AFLOAT[kind];
+  if (up !== undefined) { const r = reachOf(kind); let level = -Infinity; for (const v of [0, r[3] * 0.8, r[2] * 0.8]) { const w = waterAt(b.x + Math.sin(b.yaw) * v, b.z + Math.cos(b.yaw) * v); if (w) level = Math.max(level, w.level); } if (level > height(b.x, b.z) - 1.2 && level > -Infinity) return { y: level + up + lift, right: 0, front: 0, foot: 0 }; }
+  const small = lift || kind === 'field' || ALONG.test(kind) ? null : lieOfThing(height, kind, b.x, b.z, b.s);
+  if (small) { const c = Math.cos(b.yaw), n = Math.sin(b.yaw); const lie = SINKS.has(kind) ? { ...small, y: small.y - SINK_M } : small; return { y: lie.y, right: small.gx * c - small.gz * n, front: small.gx * n + small.gz * c, foot: 0, lie }; }
+  if (!isLevel(kind)) { const l = kind === 'field' ? leanAt(b.x, b.z, b.yaw, -4 * b.s, 4 * b.s, -3.4 * b.s, 3.4 * b.s, 0.55, height) : leanOf(b, height); return { ...l, y: l.y + lift, foot: 0 }; }
+  const c = Math.cos(b.yaw), n = Math.sin(b.yaw), box = FOOTPRINTS[kind]?.k === 'box' ? 1 : b.s, r = reachOf(kind), u0 = r[0] * b.s * 0.88, u1 = r[1] * b.s * 0.88, v0 = r[2] * box * 0.88, v1 = r[3] * box * 0.88, at = (u: number, v: number): number => height(b.x + u * c + v * n, b.z - u * n + v * c);
+  if (CLOTH.test(kind)) { const l = leanAt(b.x, b.z, b.yaw, u0, u1, v0, v1, CLOTH_MOST, height); return { ...l, y: l.y + lift, foot: 0 }; }
+  let low = Infinity, high = -Infinity; for (const u of [u0, 0, u1]) for (const v of [v0, 0, v1]) { const y = at(u, v); low = Math.min(low, y); high = Math.max(high, y); }
+  // Between hanging at one end and being buried at the other: a hand of each.
+  if (footingOf(kind) < 0) return { y: Math.min(low + 0.13, Math.max(low, at(0, 0) - 0.25)) + lift, right: 0, front: 0, foot: 0 };
+  const door = at(0, v1 + 0.6), y = Math.max(door, Math.min(high, door + SILL_M)) + 0.03;
+  return { y: y + lift, right: 0, front: 0, foot: Math.max(0, y - low) };
+}
+
 export function createBuiltView(models: Models, height: (x: number, z: number) => number, homes: HomesView | null = null): BuiltView {
   const cells = new Map<number, Cell>(), queue: number[] = [], anims: Anim[] = [], standing = new Set<Thing>(), scale = { x: 1, y: 1, z: 1 }, at = new THREE.Vector3(1e9, 0, 0);
+  /** What a house on a slope stands on. */
+  const feet = new Map<Thing, Thing>(), off = (t: Thing): void => { const f = feet.get(t); if (f) { models.remove(f); feet.delete(t); } };
   let version = 0, trodden = structureFeed.trodden;
 
-  /** The lowest ground under it: on a slope nothing may hang in the air. */
-  const footing = (b: Built, w: number): number => { let y = height(b.x, b.z); if (w > 1.5) for (let i = 0; i < 4; i++) y = Math.min(y, height(b.x + Math.sin(i * 1.571 + b.yaw) * w * 0.7, b.z + Math.cos(i * 1.571 + b.yaw) * w * 0.7) + 0.35); return y + (b.lift ?? 0); };
-  const size = (b: Built): { w: number; h: number } => { const f = FOOTPRINTS[b.kind as StructureKind]; return !f || f.k === 'none' ? { w: 2.5, h: 1 } : { w: (f.k === 'circle' ? f.r : Math.max(f.hx, f.hz)) * b.s, h: f.h }; };
   const put = (b: Built): Thing => {
-    const kind = (b.look ?? b.kind) as KitId, { w, h } = size(b);
+    const kind = (b.look ?? b.kind) as KitId, { h } = sizeOfBuilt(b);
     structureScale(b, scale);
     const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [28, TINY_M] : SMALL.has(b.kind) ? [40, SMALL_M] : [70, h > 8 ? BIG_M : PLAIN_M];
     const own = homes?.put(b, lod, hide);
     if (own) { standing.add(own); version++; return own; }
-    const lie = b.y === undefined && !b.lean && !b.tilt ? lieOfThing(height, b.kind as StructureKind, b.x, b.z, b.s) : null;
-    const t = models.add(kind, b.seed % KIT[kind].variants, b.x, b.y ?? lie?.y ?? footing(b, w), b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide, 1, lie);
-    if (b.lean || b.tilt) { t.lean = b.lean ?? 0; t.tilt = b.tilt ?? 0; models.pose(t, 1, 1, 0, 0); }
+    const seat = seatOfBuilt(b, height), t = models.add(kind, b.seed % KIT[kind].variants, b.x, seat.y, b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide, 1, seat.lie ?? null);
+    if (!seat.lie && (seat.right || seat.front)) { t.lean = seat.right; t.tilt = seat.front; models.pose(t, 1, 1, 0, 0); }
+    if (seat.foot > FOOT_M) feet.set(t, models.add(styledId('footing', b.style ?? styleOf(regionAt(b.x, b.z) ?? 'hollowdown')) as KitId, footingOf(b.kind as StructureKind), b.x, seat.y - 0.02, b.z, b.yaw, scale.x, 1, 1, lod, hide));
     standing.add(t); version++;
     return t;
   };
@@ -78,15 +115,15 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       c.things.delete(k); standing.delete(s.t); version++;
       const i = anims.findIndex((a) => a.t === s.t);
       if (i >= 0) anims.splice(i, 1);
-      homes?.drop(s.t);
+      homes?.drop(s.t); off(s.t);
       if (!seen) { models.remove(s.t); continue; }
-      const { w, h } = size(s.b);
+      const { w, h } = sizeOfBuilt(s.b);
       s.t.quiet = true;
       anims.push({ t: s.t, k: -((s.b.seed % 100) / 160), dur: 0.8 + Math.min(1.5, h * 0.05), up: false, dusted: false, w, h, tilt: ((s.b.seed % 7) - 3) * 0.06 });
     }
     for (const [k, b] of want) {
       if (c.things.has(k)) continue;
-      const t = put(b), { w, h } = size(b);
+      const t = put(b), { w, h } = sizeOfBuilt(b);
       c.things.set(k, { b, t });
       if (!seen) continue;
       // Shrunk to a point, not just flattened: a footprint-sized decal would lie there until its turn.
@@ -94,7 +131,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       anims.push({ t, k: -(0.2 + (b.seed % 100) / 90), dur: 0.6 + Math.min(1.4, h * 0.05), up: true, dusted: false, w, h, tilt: 0 });
     }
   };
-  const drop = (c: Cell): void => { for (const s of c.things.values()) { standing.delete(s.t); homes?.drop(s.t); models.remove(s.t); const i = anims.findIndex((a) => a.t === s.t); if (i >= 0) anims.splice(i, 1); } c.things.clear(); cells.delete(keyOf(c.cx, c.cz)); version++; };
+  const drop = (c: Cell): void => { for (const s of c.things.values()) { standing.delete(s.t); homes?.drop(s.t); off(s.t); models.remove(s.t); const i = anims.findIndex((a) => a.t === s.t); if (i >= 0) anims.splice(i, 1); } c.things.clear(); cells.delete(keyOf(c.cx, c.cz)); version++; };
 
   const stop = structureFeed.watch((change) => {
     if (!change) { for (const c of cells.values()) refill(c, false); self.onYards?.(); return; }

@@ -8,8 +8,9 @@ import { PAL } from '../kit/palette.ts';
 
 /**
  * Bridges over the strip of ground the land raises under a road: walls of masonry on both sides with
- * arches in them, a coping, a parapet, and piers that break the water. The road between the walls is
- * the ground itself. One geometry per bridge, made when somebody comes near.
+ * arches in them, a coping, a parapet, and piers that break the water. Between the walls the ground
+ * carries one, under worn slabs. At both ends the masonry goes down (or up) with the road, so that no
+ * coping hangs in the air. One geometry per bridge, made when somebody comes near.
  */
 const SEEN_M = 1500, SPAN_M = 9;
 const masonry: Paint = { surf: 'brick', v: 0.05, top: 0.12, c: (f) => (f.g % 5 === 0 ? PAL.stoneShade : PAL.stone), fade: [-9, -1, 0.5] };
@@ -41,13 +42,17 @@ export function bridgeProp(length: number, half: number, road: number, deep: num
     // Posts where the bridge begins and ends.
     for (const e of [-1, 1]) top.push(xf(block(0.9, 1.6, 0.9, { bev: 0.07, tx: 0.88, tz: 0.88 }), { p: [side * (half - 0.05), -0.3, (e * length) / 2] }), xf(block(1.1, 0.26, 1.1, { bev: 0.08, tx: 0.6, tz: 0.6 }), { p: [side * (half - 0.05), 1.28, (e * length) / 2] }));
   }
+  // The slabs one walks on, three in a row and no joint in line with the next.
+  for (let k = 0, m = Math.round(length / 1.3), w = road * 2; k < m; k++) { const a = -road + w * (0.3 + ((k * 7) % 5) * 0.035), b = a + w * (0.32 + ((k * 3) % 4) * 0.03), l = length / m; for (const [x0, x1] of [[-road, a], [a, b], [b, road]] as const) top.push(xf(block(x1 - x0 - 0.04, 0.2, l - 0.04, { bev: 0.035, y0: -0.2 }), { p: [(x0 + x1) / 2, 0.035 - ((k * 5 + (x0 > 0 ? 2 : 0)) % 4) * 0.007, ((k + 0.5) / m - 0.5) * length] })); }
   return [part(join(...wall), masonry), part(join(...ring, ...top), ashlar), part(join(...dark), { c: '#0b0c0e', surf: 'none', v: 0, top: 0 })];
 }
 
 export interface Bridges { readonly object: THREE.Group; look(eye: THREE.Vector3): void; work(until: number): boolean; dispose(): void }
 
 export function createBridges(sites: readonly Site[], roads: readonly RoadLine[], height: (x: number, z: number) => number): Bridges {
-  const object = new THREE.Group(), all = sites.filter((s) => s.kind === 'bridge').map((s) => ({ s, mesh: null as THREE.Mesh | null, near: false }));
+  const object = new THREE.Group(), bridges = sites.filter((s) => s.kind === 'bridge'), off = (s: Site): number => (s.level === undefined ? 0 : Math.abs(s.level - height(s.x, s.z)));
+  // Where two roads come together at a river each of them asks for a bridge: the one stands that the ground belongs to.
+  const all = bridges.filter((s, i) => !bridges.some((o, k) => o !== s && Math.hypot(o.x - s.x, o.z - s.z) < 9 && (off(o) < off(s) - 0.02 || (Math.abs(off(o) - off(s)) <= 0.02 && k < i)))).map((s) => ({ s, mesh: null as THREE.Mesh | null, near: false }));
   object.name = 'bridges';
   const halfOf = (s: Site): number => { let best = 1e9, half = 2.5; for (const r of roads) for (const p of r.points) { const d = (p.x - s.x) ** 2 + (p.z - s.z) ** 2; if (d < best) { best = d; half = r.half; } } return half; };
   let job: Steps<void> | null = null;
@@ -60,6 +65,10 @@ export function createBridges(sites: readonly Site[], roads: readonly RoadLine[]
     const slice = propGeometrySliced(prop);
     let geo = slice();
     while (!geo) { yield 0.5; geo = slice(); }
+    // As the road goes on beyond the river, so does what is built along it; and where the bank is higher beside it, the slabs lie on the bank.
+    const at = geo.getAttribute('position') as THREE.BufferAttribute, n = Math.ceil(s.r + 3), W = Math.ceil((half + 3.4) * 2), row = W * 2 + 1, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw), rise = new Float32Array((n * 2 + 1) * row);
+    for (let i = 0; i <= n * 2; i++) { const t = i - n, mid = Math.max(-3, Math.min(3, height(s.x + sn * t, s.z + cs * t) - y)); for (let k = 0; k < row; k++) { const u = (k - W) / 2, there = height(s.x + sn * t + cs * u, s.z + cs * t - sn * u) - y; rise[i * row + k] = Math.max(mid, Math.min(mid + 0.9, there)); } yield 0.05; }
+    for (let i = 0; i < at.count; i++) { const t = Math.max(0, Math.min(n * 2 - 0.001, at.getZ(i) + n)), u = Math.max(0, Math.min(row - 1.001, at.getX(i) * 2 + W)), a = Math.floor(t), b = Math.floor(u), f = t - a, g = u - b, o = a * row + b; at.setY(i, at.getY(i) + (rise[o]! * (1 - g) + rise[o + 1]! * g) * (1 - f) + (rise[o + row]! * (1 - g) + rise[o + row + 1]! * g) * f); }
     const m = new THREE.Mesh(geo, toonStructureMaterial());
     m.position.set(s.x, y, s.z); m.rotation.y = s.yaw; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'bridge';
     b.mesh = m; object.add(m);

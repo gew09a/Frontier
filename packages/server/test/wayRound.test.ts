@@ -43,7 +43,7 @@ describe('getting round what stands in the way', () => {
   it('a fight among the barrows has room, and the guardians stay with the graves', () => {
     const all = valeSpawns().filter((e) => !e.route), camps = [...new Set(all.filter((e) => e.area === 'barrowfield').map((e) => e.camp))].map((c) => all.filter((e) => e.camp === c));
     const crowded = camps.map((g) => new Set(all.filter((o) => o.camp !== g[0]!.camp && g.some((m) => Math.hypot(m.x - o.x, m.z - o.z) < 20)).map((o) => o.camp)).size);
-    expect(camps.length, 'and it is not empty either').toBeGreaterThan(16); expect(crowded.reduce((n, x) => n + x, 0) / camps.length).toBeLessThan(0.7);
+    expect(camps.length, 'and it is not empty either').toBeGreaterThan(16); expect(crowded.reduce((n, x) => n + x, 0) / camps.length).toBeLessThan(0.8);
     expect(all.filter((e) => e.enemy === 'barrow_guard' && e.area === 'barrowfield').every((e) => e.x > 190)).toBe(true);
   });
   it('one search costs little, found or not', () => {

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { mulberry32 } from '@frontier/shared';
 import { createWorldMaterial, PAINTED, styleUniforms } from '../../materials/index.ts';
+import { bladeShare, bladeUniforms } from '../blades.ts';
+import { createCrop, View, type Crop } from '../crop.ts';
 import { flower, grassTuft, pebble, propGeometry, type Prop } from '../kit/index.ts';
 import type { GroundData } from './ground.ts';
 import { tube } from '../../materials/geo/index.ts';
@@ -19,6 +21,7 @@ uniform sampler2D uHeight, uGroundColor, uMask;
 uniform vec4 uRect;
 uniform vec2 uFocus;
 ${k.grass ? 'uniform vec4 uGrass;' : ''}
+uniform vec2 uBlades;
 const float TILE = ${k.tile.toFixed(1)};
 float hgt( vec2 p ) {
   // Exactly Heightfield.height(): same grid, same diagonal.
@@ -47,7 +50,7 @@ const PLACE = (k: CoverKind) => /* glsl */`
   alive *= step( 0.0, uv.x ) * step( uv.x, 1.0 ) * step( 0.0, uv.y ) * step( uv.y, 1.0 );
   ${k.grass ? 'alive *= step( h1( b * 1.7 + 11.0 ) * 1.25, uGrass.y );' : ''}
   // Shrink toward the edge of the tile, so nothing pops in.
-  float edge = 1.0 - smoothstep( 0.36, 0.49, length( b - uFocus ) / TILE );
+  float edge = 1.0 - smoothstep( 0.36 * uBlades.y, 0.49 * uBlades.y, length( b - uFocus ) / TILE );
   vSpot = vec3( b, alive * edge );
   vPos = vec3( b.x, hgt( b ), b.y );
   ${k.tint}
@@ -104,7 +107,7 @@ function cinderweed(): Prop {
 
 export interface Foliage {
   readonly object: THREE.Group;
-  update(x: number, z: number, density: number): void;
+  update(x: number, z: number, density: number, camera?: THREE.Camera | null): void;
   /** Share of one kind to draw from now on, on top of the density. 0 costs nothing at all. */
   share(kind: number, k: number): void;
   dispose(): void;
@@ -114,18 +117,18 @@ export const createFoliage = (g: GroundData): Foliage => createCover(g.uniforms,
 
 /** `own`: GLSL the kinds may call, and whatever uniforms it needs are taken from `uniforms`. */
 export function createCover(uniforms: GroundData['uniforms'], kinds: readonly CoverKind[], own: string): Foliage {
-  const object = new THREE.Group(), made: { mesh: THREE.InstancedMesh; mat: THREE.Material; n: number; k: number }[] = [];
+  const object = new THREE.Group(), view = new View(), made: { crop: Crop; mat: THREE.Material; n: number; k: number; thin: boolean }[] = [];
   object.name = 'foliage';
   const rnd = mulberry32(31337), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
   for (const k of kinds) {
     const mat = createWorldMaterial({
       key: `cover-${k.name}`, leafy: true,
       patch: (sh) => {
-        Object.assign(sh.uniforms, uniforms, { uFocus: focus }, PAINTED ? { uGrass: styleUniforms.uGrass } : {});
+        Object.assign(sh.uniforms, uniforms, { uFocus: focus }, bladeUniforms, PAINTED ? { uGrass: styleUniforms.uGrass } : {});
         sh.vertexShader = sh.vertexShader
           .replace('void main() {', `${PARS(k, own)}\nvoid main() {`)
           .replace('#include <color_vertex>', `#include <color_vertex>\n${PLACE(k)}`)
-          .replace('#include <project_vertex>', `vec3 wpos = mat3( instanceMatrix ) * transformed * vSpot.z${k.grass ? ' * vec3( 1.0, uGrass.x, 1.0 )' : ''} + vPos;\nvec4 mvPosition = viewMatrix * vec4( wpos, 1.0 );\ngl_Position = projectionMatrix * mvPosition;`)
+          .replace('#include <project_vertex>', `vec3 wpos = mat3( instanceMatrix ) * transformed * vSpot.z${k.grass ? ' * vec3( uBlades.x, uGrass.x, uBlades.x )' : ''} + vPos;\nvec4 mvPosition = viewMatrix * vec4( wpos, 1.0 );\ngl_Position = projectionMatrix * mvPosition;`)
           .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4( wpos, 1.0 );')
           // Wind phase must come from the wrapped position, not from the tile.
           .replace('vec3 wp = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;', 'vec3 wp = vPos + transformed;');
@@ -134,23 +137,23 @@ export function createCover(uniforms: GroundData['uniforms'], kinds: readonly Co
       },
     });
     if (k.thin) mat.side = THREE.DoubleSide;
-    const mesh = new THREE.InstancedMesh(propGeometry(k.prop), mat, k.count);
+    const spots = new Float32Array(k.count * 16);
     for (let i = 0; i < k.count; i++) {
       const size = k.scale[0] + (k.scale[1] - k.scale[0]) * rnd() ** 1.5;
-      mesh.setMatrixAt(i, m.compose(p.set((rnd() - 0.5) * k.tile, 0, (rnd() - 0.5) * k.tile), q.setFromAxisAngle(up, rnd() * 6.283), s.setScalar(size)));
+      m.compose(p.set((rnd() - 0.5) * k.tile, 0, (rnd() - 0.5) * k.tile), q.setFromAxisAngle(up, rnd() * 6.283), s.setScalar(size)).toArray(spots, i * 16);
     }
-    mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = k.name;
-    object.add(mesh);
-    made.push({ mesh, mat, n: k.count, k: 1 });
+    const crop = createCrop(propGeometry(k.prop), mat, spots, k.tile, 0, k.tile * 0.49); crop.mesh.name = k.name;
+    object.add(crop.mesh);
+    made.push({ crop, mat, n: k.count, k: 1, thin: k.thin === true });
   }
   return {
     object,
-    update(x, z, density) {
-      focus.value.set(x, z);
+    update(x, z, density, camera) {
+      focus.value.set(x, z); view.look(x, z, camera);
       // Instances are in random order, so drawing fewer thins evenly. Used inside walls, where little grows anyway.
-      for (const f of made) { f.mesh.count = Math.round(f.n * density * f.k); f.mesh.visible = f.mesh.count > 0; }
+      for (const f of made) f.crop.show(Math.round(f.n * density * f.k * (f.thin ? bladeShare() : 1)), view);
     },
     share(kind, k) { made[kind]!.k = k; },
-    dispose() { for (const f of made) { f.mesh.geometry.dispose(); f.mesh.dispose(); f.mat.dispose(); } },
+    dispose() { for (const f of made) { f.crop.mesh.geometry.dispose(); f.crop.mesh.dispose(); f.mat.dispose(); } },
   };
 }

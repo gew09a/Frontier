@@ -1,4 +1,4 @@
-import { VALE_PEOPLE, resolveCollisions } from '@frontier/shared';
+import { VALE_PEOPLE, resolveCollisions, valeWork } from '@frontier/shared';
 import type { Zone } from '../../../sim/zone.ts';
 import { calls, extra, extrasOf, liesDown, next, says, stepTo, type Piece, type Run } from '../pieces.ts';
 
@@ -44,5 +44,5 @@ export const SUPPER: Piece = {
     return age > MOST_MS + 30_000 ? 'good' : null;
   },
   end: { good: 'Forty rows, and it went round. It is very quiet on the Barrowfield.', bad: '' },
-  pay: (p) => ({ xp: Math.round(((110 + 115 * Math.min(p.level, 8)) * 0.3) / 5) * 5, coins: 0, goods: { stew: 2 } }),
+  pay: (p) => ({ xp: Math.round((valeWork(Math.min(p.level, 10)) * 0.3) / 5) * 5, coins: 0, goods: { stew: 2 } }),
 };

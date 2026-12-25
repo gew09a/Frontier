@@ -53,3 +53,19 @@ export function watchGraphics(root: HTMLElement, renderer: { onLost: ((lost: boo
     timer = window.setTimeout(() => cover.show('The picture did not come back', 'Reload the page to play on. Your character is saved.', RELOAD), PATIENCE_MS);
   };
 }
+
+/**
+ * A browser that draws without the graphics card shows three pictures a second, and whoever sits before it thinks that the game does
+ * not load. So the way out is written over the login, where one still has time to read it. Gone once one is in the world.
+ */
+export function adviseGraphics(root: HTMLElement, software: boolean): { hide(): void } {
+  if (!software) return { hide() {} };
+  const el = document.createElement('div'), title = document.createElement('strong'), detail = document.createElement('span');
+  el.className = 'advice';
+  el.setAttribute('role', 'status');
+  title.textContent = 'Your browser is not using your graphics card';
+  detail.textContent = 'The game will load slowly and barely move. In Chrome or Edge open Settings, then System, turn on "Use graphics acceleration when available", and restart the browser. If it is on already, update the graphics driver.';
+  el.append(title, detail);
+  root.appendChild(el);
+  return { hide() { el.remove(); } };
+}

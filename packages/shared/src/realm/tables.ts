@@ -11,7 +11,7 @@ import { placeIn } from './cell.ts';
 import { regionOf } from './ids.ts';
 import { reachIn } from './outline.ts';
 import { planOf, type Place } from './plan.ts';
-import type { PlaceId, TaleDef } from './tale.ts';
+import { isPast, type PlaceId, type TaleDef } from './tale.ts';
 
 /** Briarvale and all regions in one book each: who there is, what they tell, and what the places are called. */
 
@@ -41,6 +41,14 @@ export function closedDungeon(t: Pick<TaleDef, 'goals'>): string | null {
   for (const g of t.goals) if ('inside' in g && g.inside && !Object.hasOwn(ZONES, g.inside)) return g.inside;
   return null;
 }
+/** What comes before it is behind him. The bounds go on also for whoever has outgrown the work of a place, and nobody who has is sent back for a page. */
+export const isNext = (t: TaleDef, done: (id: string) => boolean, level: number): boolean => t.after.every((a) => done(a) || (t.page !== undefined ? isGone(TALES[a]!, done, level) : TALES[a]!.page !== undefined && isPast({ region: t.region, level: TALES[a]!.level }, level)));
+/** Nobody will be sent to do this any more: he has outgrown it, or some other work that has to come before it. A page is always still to be had. */
+const isGone = (t: TaleDef, done: (id: string) => boolean, level: number): boolean => isPast({ region: t.region, level: t.level }, level) || (t.page === undefined && t.after.some((a) => !done(a) && TALES[a]!.page === undefined && isGone(TALES[a]!, done, level)));
+/** The pages of the book, in order. */
+const pages = all.filter((t) => t.page !== undefined);
+/** A page somebody has left out on his way, and has outgrown since: it leads back to where he has no business any more. `has`: done, or under way. */
+export const isBehind = (t: TaleDef, has: (id: string) => boolean, level: number): boolean => t.page !== undefined && level >= t.level + 2 && pages.some((q) => q.page! > t.page! && has(q.id));
 /** Everything this person has a part in, in the order it is told. */
 export const talesOf = (who: PersonId): readonly TaleDef[] => byPerson.get(who) ?? [];
 

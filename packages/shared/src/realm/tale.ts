@@ -9,6 +9,7 @@ import type { FindId } from '../finds/types.ts';
 import type { At } from './draft.ts';
 import type { HoldId } from '../war/types.ts';
 import type { RealmId, TaleId } from './ids.ts';
+import { makeUnique } from '../items/index.ts';
 import { giftsFor, type GearPay } from './rewards.ts';
 
 /**
@@ -61,15 +62,17 @@ export interface TaleDef {
   text: string;
   wait: string;
   done: string;
-  /** Called after somebody who has taken it on, or handed it in, while they walk away: one breath, and nothing one cannot do without. */
+  /** Called after somebody who has taken it on, or handed it in, while they walk away: a breath or two, with an empty line between them, and nothing one cannot do without. */
   calls?: string; cheers?: string;
   /** How it ends instead, for whoever has decided on this. */
   ends?: Readonly<Record<string, { done: string; cheers?: string }>>;
   goals: readonly TaleGoal[];
   /** `gear`: one place on the body, `choice`: several. Either way one thing is chosen; see taleGifts. */
-  rewards: { xp: number; coins: number; /** The first thing one's trainer teaches, for nothing. */ lesson?: true; goods?: Readonly<Record<string, number>>; gear?: GearPay; choice?: readonly GearPay[] };
+  rewards: { xp: number; coins: number; /** The first thing one's trainer teaches, for nothing. */ lesson?: true; goods?: Readonly<Record<string, number>>; gear?: GearPay; choice?: readonly GearPay[]; /** Something there is only one of, by class (items/uniques): instead of the others. */ named?: Readonly<Record<ClassId, string>> };
   /** Better not alone, or a level or two later. */
   hard?: boolean;
+  /** Which page this is of the book one carries round the bounds of Briarvale: from one place to the next. */
+  page?: number;
   /** Meant for so many together. */
   group?: number;
   /** Offered to this class only. */
@@ -81,6 +84,11 @@ export interface TaleDef {
 /** Using a quest's own tool: below this share of its health somebody holds still long enough, and from this far. Asked by the server, and by the client before it offers. */
 export const TOOL = { weak: 0.35, reachWeak: 9, reachDead: 5 } as const;
 
+/**
+ * Briarvale moves on quickly (asked for by the owner on 2026-12-24: "I was level 4 and still getting quests to kill lvl1
+ * creatures"). What is meant for somebody two levels below is still there for whoever asks; nobody calls it after him.
+ */
+export const isPast = (t: Pick<TaleDef, 'region' | 'page' | 'level'>, level: number): boolean => t.region === null && t.page === undefined && level >= t.level + 2;
 export const enderOf = (t: TaleDef, c: ClassId): PersonId => (typeof t.ender === 'string' ? t.ender : t.ender[c]);
 export const goalCountOf = (g: TaleGoal): number => ('count' in g ? g.count : 1);
 /** The one who finishes a quest is no goal to be counted: seeing them is handing it in. */
@@ -111,9 +119,9 @@ export const goalOpen = (t: TaleDef, parts: readonly number[], i: number): boole
  * before anybody says yes. The `uid` only says which it is; the real thing gets one of its own.
  */
 export function taleGifts(t: TaleDef, c: ClassId): readonly ItemInstance[] {
-  const key = `${t.id}:${c}`, { gear, choice } = t.rewards;
+  const key = `${t.id}:${c}`, { gear, choice, named } = t.rewards;
   let gifts = known.get(key);
-  if (!gifts) known.set(key, gifts = choice?.length ? giftsFor(choice, c, t.id) : gear ? giftsFor(gear, c, t.id) : []);
+  if (!gifts) known.set(key, gifts = named ? [makeUnique(named[c], t.id)] : choice?.length ? giftsFor(choice, c, t.id) : gear ? giftsFor(gear, c, t.id) : []);
   return gifts;
 }
 const known = new Map<string, readonly ItemInstance[]>();

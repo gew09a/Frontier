@@ -111,7 +111,7 @@ The third adds 120 ms of delay, to feel how the game plays on a bad connection.
 
 ## The starting zone
 
-Briarvale is about 640 by 640 metres, for levels 1 to 8.
+Briarvale is about 640 by 640 metres, for levels 1 to 10.
 
 - The land rises from the farms and the old wood in the south over fir woods and moor to a castle in the north. Rock faces can't be climbed: look for a road or a gentler flank. Going down is always possible.
 - **Larkwell**, the town in the middle: quests, a trainer for each class, smith, armourer, general goods, herbalist, inn, storehouse.
@@ -163,6 +163,7 @@ Type these into the chat (Enter). They work with `npm run dev` and `npm run sand
 | `/hold captain`, `/hold free Pennygate`, `/hold march Pennygate` | Its captain falls; it is free; a party sets out to take it back. More in `docs/holds.md` |
 | `/event stampede`, `count`, `lanterns`, `service`, `stack`, `supper`, `climb`, `offduty`; in Hollowdown `fourth`, `drove`, `goose`, `hue`, `tuesday` | The events, now. They come by themselves every 11 to 13 minutes |
 | `/speed 3` | Run faster |
+| `/look f` | Another look: `f` is the usual one, `a` to `e` other directions, `classic` the one of before. Also in the settings, under "Look" |
 | `/dungeon drowned_abbey` | Into the abbey. `/reset` starts it afresh |
 | `/gear 14 rare` | A whole outfit |
 | `/town goto`, `/town stage 5`, `/town claim` | A founding site, a town on it, and it is yours. More in `docs/cities.md` |

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BROOK, LAKE, WATER_Y, lakeAt, mulberry32 } from '@frontier/shared';
 import { join, loft, xf, type Poly } from '../../materials/geo/index.ts';
-import { createWorldMaterial } from '../../materials/index.ts';
+import { createWorldMaterial, PAINTED } from '../../materials/index.ts';
 import { part, propGeometry } from '../kit/prop.ts';
 import type { ValeCover } from './land.ts';
 
@@ -92,13 +92,16 @@ const PAINT = /* glsl */`
     shore = depth / max( length( rise ), 0.05 );
     float lace = wave( p * 3.1 + uTime * 0.10 ) * 0.6 + wave( p * 7.3 - uTime * 0.13 ) * 0.4, run = 0.75 + 0.55 * lap;
     // A thin lip that is torn, and a second line that comes in, thins out and is gone.
-    float lip = ( 1.0 - smoothstep( 0.05, 0.34 + 0.1 * lap, shore + ( lace - 0.5 ) * 0.5 ) ) * ( 0.45 + 0.55 * smoothstep( 0.34, 0.56, lace ) );
-    float second = ( 1.0 - smoothstep( 0.05, 0.17, abs( shore + ( lace - 0.5 ) * 0.7 - run ) ) ) * smoothstep( 0.40, 0.58, lace ) * ( 1.0 - lap * 0.7 ) * close;
+    ${PAINTED ? `// Laid on with a brush: a clean edge that breathes, as on the waters outside the vale.
+    float brim = 0.14 + 0.24 * lap, aa = clamp( fwidth( shore ), 0.035, 0.6 ), bend = wave( p * 0.8 + uTime * 0.04 ) * 0.75 + wave( p * 2.1 - uTime * 0.06 ) * 0.25;
+    float lip = 1.0 - smoothstep( brim - aa, brim + aa, shore + ( bend - 0.5 ) * 0.62 );
+    float second = ( 1.0 - smoothstep( 0.0, aa + 0.03, abs( shore + ( bend - 0.5 ) * 0.8 - run ) - 0.05 ) ) * smoothstep( 0.42, 0.50, lace ) * ( 0.8 - lap * 0.5 ) * close;` : `float lip = ( 1.0 - smoothstep( 0.05, 0.34 + 0.1 * lap, shore + ( lace - 0.5 ) * 0.5 ) ) * ( 0.45 + 0.55 * smoothstep( 0.34, 0.56, lace ) );
+    float second = ( 1.0 - smoothstep( 0.05, 0.17, abs( shore + ( lace - 0.5 ) * 0.7 - run ) ) ) * smoothstep( 0.40, 0.58, lace ) * ( 1.0 - lap * 0.7 ) * close;`}
     foam = max( lip, second );
   }
   // White over the stones wherever it drops.
   if ( runs ) foam = max( foam, 0.8 * smoothstep( 0.72 - 1.1 * vFlow.z, 0.84 - 0.8 * vFlow.z, ripple ) * smoothstep( 0.04, 0.12, vFlow.z ) );
-  col = mix( col, vec3( 0.50, 0.53, 0.50 ), foam * 0.6 );
+  col = mix( col, ${PAINTED ? 'vec3( 0.62, 0.66, 0.63 ), foam * 0.8' : 'vec3( 0.50, 0.53, 0.50 ), foam * 0.6'} );
   diffuseColor.rgb = col;
   // An ankle deep one sees the bottom, and hardly any sky.
   float shallow = smoothstep( 0.0, 0.34, depth );

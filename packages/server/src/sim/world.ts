@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { CLASSES, MAX_LEVEL, NODES, applyXp, mulberry32, nodeAt, resolveCollisions, starterGear, townsToLay, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { CLASSES, MAX_LEVEL, NODES, applyXp, isOverHead, mulberry32, nodeAt, resolveCollisions, starterGear, townsToLay, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { LoadedCharacter } from '../db/state.ts';
 import { guardArrival } from './combat/arrival.ts';
 import { recalcStats } from './combat/progression.ts';
@@ -76,7 +76,9 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
   if (land) {
     surveyRealm();
     // Every town is laid out once. Better now, while nobody is there, than in the tick in which somebody comes over the hill.
-    for (const [i, lay] of townsToLay().entries()) setTimeout(lay, 40 * i).unref();
+    // A few milliseconds at a time: those who are there already have ticks to be kept.
+    const lay = townsToLay(), turn = (): void => { const stop = performance.now() + 5; do if (lay.next().done) return; while (performance.now() < stop); setTimeout(turn, 25).unref(); };
+    setTimeout(turn, 40).unref();
     settleAldermark(land);
     moveIn(land);
     settleFinds(land);
@@ -207,6 +209,8 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   const zone = kept?.zone ?? home ?? world.startZone;
   let at = kept ? kept.at : home && state.at ? respawnPoint(zone, state.at.x, state.at.z, zone.players.size, state.ways) : spawnPoint(zone, zone.players.size);
   if (!kept && home && state.at && state.hp !== 0) at = savedSpot(zone, state.at) ?? at;
+  // A country can have become stronger than he is while he was away: then he wakes up where he has a chance.
+  if (!kept && zone.vale && state.at && isOverHead(at.x, at.z, state.level)) at = respawnPoint(zone, at.x, at.z, zone.players.size, state.ways, null, state.level);
   // Settles experience earned under an older, steeper curve.
   const { level, xp } = applyXp(Math.min(state.level, MAX_LEVEL), state.xp, 0);
   const p = createPlayer(zone.nextId(), c.name, c.classId, level, at.x, at.z, at.yaw, zone.collision);

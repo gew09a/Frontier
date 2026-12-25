@@ -152,8 +152,10 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
       for (const [r, closer] of [[150, 1], [150, 0.3]] as const) if (!to) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, APART) && fit(FIND_KINDS[k], s, closer) > 0 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
       if (!to && !KNOWN.has(region)) to = roomFor(k, Number(n), was);
       for (const [r, closer] of [[420, 1], [420, 0.3], [900, 0.6], [1600, 0.3]] as const) if (!to) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, APART) && fit(FIND_KINDS[k], s, closer) > 0 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
+      // Rather a little closer to its neighbours than gone: whoever has it in the book finds it again.
+      for (const [r, apart] of [[900, 68], [1800, 62], [3200, 62]] as const) if (!to && KNOWN.has(region)) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, apart) && fit(FIND_KINDS[k], s, 0.3) > 0 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
       if (args.includes('--why')) { const n0 = { spots: 0, near: 0, unfit: 0, hangs: 0 }; for (const s of around(was[2], was[3], 300)) { n0.spots++; if (!far(s.x, s.z, APART)) n0.near++; else if (!(fit(FIND_KINDS[k], s, 0.3) > 0)) n0.unfit++; else if (!sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z))) n0.hangs++; } console.log(`  ${name} within 300 m of ${was[2]} ${was[3]}: ${JSON.stringify(n0)}`); }
-      if (to) { put(k, to.x, to.z, Number(n)); console.log(`  ${region}: ${name} moved ${Math.round(Math.hypot(to.x - was[2], to.z - was[3]))} m${wantedBy.has(name) ? ', a quest names it' : ', to make room'}`); } else console.log(`  ${region}: a quest names ${name}, and it has nowhere to go`);
+      if (to) { put(k, to.x, to.z, Number(n)); console.log(`  ${region}: ${name} moved ${Math.round(Math.hypot(to.x - was[2], to.z - was[3]))} m${wantedBy.has(name) ? ', a quest names it' : ', to make room'}`); } else console.log(`  ${region}: ${name}${wantedBy.has(name) ? ', which a quest names,' : ''} has nowhere to go`);
     }
   }
   /**

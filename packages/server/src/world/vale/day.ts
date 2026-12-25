@@ -1,4 +1,4 @@
-import { CHILDREN, ERRANDS, GOSSIP, GREETINGS, INN_TALK, NOTICED, SMALL_TALK, TOWN, TOWNSPEOPLE, TRADES, VALE_ROADS, WATCH_ROUNDS, dayShare, indoors, mulberry32, partOfDay, resolveCollisions, type Errand, type ValePersonId } from '@frontier/shared';
+import { CHILDREN, ERRANDS, GOSSIP, GREETINGS, INN_TALK, NOTICED, SMALL_TALK, TOWN, TOWNSPEOPLE, TRADES, VALE_ROADS, WATCH_ROUNDS, dayShare, housefolk, indoors, mulberry32, partOfDay, resolveCollisions, type Errand, type ValePersonId } from '@frontier/shared';
 import { isClear, steerToward } from '../../sim/ai/steering.ts';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, type Zone } from '../../sim/zone.ts';
@@ -11,11 +11,11 @@ import { larkwell, learnWay } from './ways.ts';
  * The people of the vale have a day. Those with a name do what they do at their posts and look up when somebody
  * comes; others go about their errands by the hour, along the streets, and stop for a word when they meet;
  * children run, and after whoever has done something; the watch walks its rounds; a carter is on the road between the
- * gates; a dog belongs to nobody. After dark some sit at the inn and the rest at home. What one has done gets talked about.
+ * gates; in the villages every open house has somebody in it; a dog belongs to nobody. After dark some sit at the inn and the rest at home. What one has done gets talked about.
  * Nobody here can be hurt or be in the way, so nothing of this touches the rules.
  */
 interface Walker extends Goer {
-  kind: 'errand' | 'child' | 'round' | 'dog'; side: number;
+  kind: 'errand' | 'child' | 'round' | 'dog' | 'home'; side: number; /** All the places in his house, for whoever does not leave it. */ own: readonly Errand[];
   round: readonly (readonly [x: number, z: number])[] | null; i: number; dir: 1 | -1;
   /** Where they sleep, or their seat at the inn; null for whoever is out all night. And whether they are there, after dark. */
   door: Errand | null; inside: boolean;
@@ -37,7 +37,7 @@ export function settleDay(zone: Zone): ValeDay {
   const walker = (body: string, role: 'villager' | 'guard', x: number, z: number, o: Partial<Walker>): void => {
     const at = resolveCollisions(zone.collision, x, z, 0.5), e = createNpc(zone.nextId(), role, body === 'folk_child' ? 'Child' : body === 'hound' ? 'Turnip' : role === 'guard' ? 'Town Guard' : 'Villager', null, at.x, at.z, rng() * 6.283, zone.collision, { body });
     addEntity(zone, e);
-    walkers.push({ ...newWalker(e, 1.15 + rng() * 0.5), kind: 'errand', side: 0, round: null, i: 0, dir: 1, door: null, inside: false, after: null, tired: 0, ...o });
+    walkers.push({ ...newWalker(e, 1.15 + rng() * 0.5), kind: 'errand', side: 0, own: [], round: null, i: 0, dir: 1, door: null, inside: false, after: null, tired: 0, ...o });
   };
   // The inn is full at night, and everybody else is at home; two are out whatever the hour, and nobody asks why.
   const beds = [...inn, ...homes], street = errands.filter((q) => !q.via);
@@ -49,6 +49,7 @@ export function settleDay(zone: Zone): ValeDay {
   const from = (x: number) => VALE_ROADS.find((r) => Math.hypot(r.points[0]!.x - TOWN.x - x, r.points[0]!.z - TOWN.z) < 3)?.points ?? [];
   const road = from(-12).slice(0, 26).reverse().concat(from(12).slice(0, 26)).filter((_, i) => i % 3 === 0).map((p) => [p.x, p.z] as const);
   walker('folk_carter', 'villager', road[0]![0], road[0]![1], { kind: 'round', pace: 1.9, round: road, i: 1 });
+  for (const { body, places } of housefolk()) { const [at] = places as [Errand]; walker(body, 'villager', at.x, at.z, { kind: 'home', own: places, at, door: at, until: rng() * 9000 }); walkers.at(-1)!.e.doing = at.doing; }
   for (const e of zone.npcs.values()) if (e.role === 'person' && e.person && TRADES[e.person.id as ValePersonId]) { e.doing = TRADES[e.person.id as ValePersonId]!; posts.push({ e, yaw: e.move.yaw }); }
   return { errands, walkers, posts, rng, ...newVoices() };
 }
@@ -96,7 +97,7 @@ function walk(zone: Zone, day: ValeDay, w: Walker, wallMs: number): void {
     e.doing = null; choose(zone, day, w, wallMs); w.best = Infinity; w.bestAt = zone.now;
     if (!w.to) return;
   }
-  if (w.kind === 'errand') { const how = stride(zone, w, larkwell()); if (how !== 'on') { if (how === 'stuck') w.via = []; arrive(zone, day, w, how === 'there'); } return; }
+  if (w.kind === 'errand' || w.kind === 'home') { const how = stride(zone, w, larkwell()); if (how !== 'on') { if (how === 'stuck') w.via = []; arrive(zone, day, w, how === 'there'); } return; }
   // The watch, the children and the dog as it comes.
   const to = w.to!, d = Math.hypot(to.x - e.move.x, to.z - e.move.z);
   if (e.doing) e.doing = null;
@@ -123,6 +124,7 @@ function heel(zone: Zone, by: { x: number; z: number }, from: number): { x: numb
 }
 function choose(zone: Zone, day: ValeDay, w: Walker, wallMs: number): void {
   if (w.round) { w.at = null; const [x, z] = w.round[w.i]!; w.to = { x: x + (w.e.id % 2) * 0.9, z }; return; }
+  if (w.kind === 'home') { const all = w.own.filter((q) => q !== w.at), q = all[Math.floor(day.rng() * all.length)]; if (q) setOut(w, zone.now, q); else w.until = zone.now + 20_000; return; }
   if (w.kind === 'dog') {
     // At somebody's heel, or a child's; at night before the door of the inn, where it smells of stew.
     const p = hero(zone, w, 5), lead = p ?? (isDark() ? null : day.walkers.find((o) => o.kind === 'child')!.e), inn = day.errands.find((q) => q.via && !q.home)?.via?.[0];

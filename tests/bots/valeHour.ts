@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AREAS, BRIARVALE, CONTINENT, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
+  ABILITIES, AREAS, BRIARVALE, CONTINENT, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity } from '../../packages/server/src/sim/entities.ts';
@@ -26,13 +26,15 @@ const WORDS_A_SECOND = 4.5, /** Finding the button, closing the window. */ CLICK
 /** Not a master: sees things a moment late, and does get out of most of them. */
 const PERSON: Skill = { dodge: true, interrupt: true, reactionMs: 600 };
 const REST_AT = 0.5, RESTED = 0.85;
+/** After two defeats he does something else, for so long, or until he has grown. */
+const AGAIN_MS = 360_000;
 const REACH: Record<ClassId, number> = { warrior: 9, mage: 18, ranger: 20 };
 
 export type What = 'walk' | 'fight' | 'read' | 'rest' | 'work' | 'idle' | 'dead';
 export type NewKind = 'place' | 'foe' | 'person' | 'quest' | 'done' | 'gear' | 'skill' | 'level' | 'event';
 export interface New { at: number; kind: NewKind; what: string }
 export interface Hour {
-  classId: ClassId; news: New[]; spent: Record<What, number>[]; levels: { level: number; at: number }[]; where: string[]; empty: number[]; deaths: number; done: string[]; xp: Record<string, number>; coins: number; kills: number; /** Of all the reading, what was words. */ wordsMs: number;
+  classId: ClassId; news: New[]; spent: Record<What, number>[]; levels: { level: number; at: number }[]; where: string[]; empty: number[]; deaths: number; done: string[]; xp: Record<string, number>; coins: number; kills: number; /** Of all the reading, what was words. */ wordsMs: number; /** What the standing before windows is made of, in milliseconds. */ window: Record<string, number>;
 }
 
 interface Spot { x: number; z: number }
@@ -49,7 +51,11 @@ export function countryOf(id: RegionId, level: number): Country {
   const book = bookOf(id)!, at = [...Object.keys(book.places).map((k) => PLACES[k as PlaceId]), ...Object.values(PEOPLE).filter((o) => o.id.startsWith(`${id}:`))], leads = (o: TaleDef): number => (o.after.length === 0 ? book.tales.filter((q) => q.after.includes(o.id)).length : -1), first = [...book.tales].sort((x, y) => leads(y) - leads(x))[0]!, who = PEOPLE[first.giver], m = 220;
   return { zone: CONTINENT, start: 'continent', cell: 1.6, road: contRoadDistance, level, from: { x: who.x + 2.2, z: who.z + 2.2 }, bounds: { minX: Math.min(...at.map((o) => o.x)) - m, maxX: Math.max(...at.map((o) => o.x)) + m, minZ: Math.min(...at.map((o) => o.z)) - m, maxZ: Math.max(...at.map((o) => o.z)) + m } };
 }
-/** Roads are what one follows when one can see them. */
+/** Roads are what one follows when one can see them; in Briarvale nobody lies in wait beside them. */
+const ROAD = 0.6;
+/** So far round the camp of somebody with a name: he has a tower and tents, and one sees them from further off than that. */
+const CAMP_M = 26;
+const between = (o: Spot, a: Spot, b: Spot): number => { const dx = b.x - a.x, dz = b.z - a.z, k = Math.max(0, Math.min(1, ((o.x - a.x) * dx + (o.z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(o.x - a.x - dx * k, o.z - a.z - dz * k); };
 class Ways {
   private readonly W: number; private readonly CELL: number; private readonly size: number;
   private readonly free: Int8Array;
@@ -62,9 +68,11 @@ class Ways {
   private at(k: number): Spot { const { W, CELL, land: { bounds } } = this; return { x: bounds.minX + (k % W) * CELL, z: bounds.minZ + Math.floor(k / W) * CELL }; }
   private key(p: Spot): number { const { W, CELL, land: { bounds } } = this; return Math.round((p.x - bounds.minX) / CELL) + Math.round((p.z - bounds.minZ) / CELL) * W; }
   private open(k: number): boolean {
-    if (this.free[k] === 0) { const p = this.at(k); this.free[k] = isClear(this.world, p.x, p.z, PLAYER_RADIUS + 0.15) ? 1 : 2; this.cost[k] = this.land.road(p.x, p.z) < 2.5 ? 0.72 : 1; }
+    if (this.free[k] === 0) { const p = this.at(k); this.free[k] = isClear(this.world, p.x, p.z, PLAYER_RADIUS + 0.15) ? 1 : 2; this.cost[k] = this.land.road(p.x, p.z) < 2.5 ? ROAD : 1; }
     return this.free[k] === 1;
   }
+  /** Camps with somebody in them whom one had better not meet: round them, if there is a way round. */
+  keepOff: Spot[] = [];
   /** Somebody has tried, and could not get through here. */
   private readonly barred = new Set<number>();
   shut(p: Spot): void { const { W } = this, k = this.key(p); for (const n of [k, k + 1, k - 1, k + W, k - W]) if (n >= 0 && n < this.size) { this.open(n); if (this.free[n] === 1) this.barred.add(n); this.free[n] = 2; } }
@@ -85,11 +93,11 @@ class Ways {
   }
   private search(from: Spot, to: Spot, reach: number): Spot[] | null {
     const { W, CELL, size } = this;
-    if (dist(from, to) < 40 && this.straight(from, to)) return [to];
+    if (dist(from, to) < 40 && !this.keepOff.some((o) => between(o, from, to) < CAMP_M && dist(o, to) > CAMP_M) && this.straight(from, to)) return [to];
     const g = new Map<number, number>(), via = new Map<number, number>(), heap: [number, number][] = [];
     const push = (f: number, k: number): void => { let i = heap.push([f, k]) - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p]![0] <= f) break; heap[i] = heap[p]!; i = p; } heap[i] = [f, k]; };
     const pop = (): [number, number] => { const top = heap[0]!, end = heap.pop()!; if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1]![0] < heap[c]![0]) c++; if (heap[c]![0] >= end[0]) break; heap[i] = heap[c]!; i = c; } heap[i] = end; } return top; };
-    const start = this.key(from), shut = new Set<number>();
+    const start = this.key(from), shut = new Set<number>(), off = this.keepOff.filter((o) => dist(o, to) > CAMP_M);
     g.set(start, 0); push(0, start);
     while (heap.length) {
       const [, k] = pop(), p = this.at(k);
@@ -104,10 +112,10 @@ class Ways {
       for (const [dx, dz, c] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]] as const) {
         const n = k + dx + dz * W;
         if (n < 0 || n >= size || shut.has(n) || !this.open(n)) continue;
-        const cost = g.get(k)! + c * CELL * this.cost[n]!;
+        const cost = g.get(k)! + c * CELL * this.cost[n]! * (off.length > 0 && off.some((o) => dist(o, this.at(n)) < CAMP_M) ? 8 : 1);
         if (cost >= (g.get(n) ?? Infinity)) continue;
         if (!this.climbs(p, this.at(n))) continue;
-        g.set(n, cost); via.set(n, k); push(cost + dist(this.at(n), to) * 0.72, n);
+        g.set(n, cost); via.set(n, k); push(cost + dist(this.at(n), to) * ROAD, n);
       }
     }
     return null;
@@ -129,8 +137,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   if (land.from) { teleportPlayer(zone, p, land.from.x, land.from.z); a.run(3000); }
   const began = a.now;
   const now = (): number => a.now - began;
-  const out: Hour = { classId, news: [], spent: [], levels: [{ level: land.level, at: 0 }], where: [], empty: [], deaths: 0, done: [], xp: {}, coins: 0, kills: 0, wordsMs: 0 };
-  const seen = new Set<string>(), hopeless = new Map<string, number>(), /** Where one has died, at what level: twice is enough for now. */ beaten = new Map<string, { level: number; n: number }>();
+  const out: Hour = { classId, news: [], spent: [], levels: [{ level: land.level, at: 0 }], where: [], empty: [], deaths: 0, done: [], xp: {}, coins: 0, kills: 0, wordsMs: 0, window: {} };
+  const seen = new Set<string>(), hopeless = new Map<string, number>(), /** Where one has died, at what level: twice is enough for now. */ beaten = new Map<string, { level: number; n: number; at: number }>();
   const news = (kind: NewKind, what: string, once = true): void => { if (once) { if (seen.has(`${kind}:${what}`)) return; seen.add(`${kind}:${what}`); } out.news.push({ at: now(), kind, what }); log(`${clock(now())}  L${p.level}  ${kind.padEnd(7)} ${what}`); };
   let tales: Extract<ServerMsg, { t: 'tales' }> | null = null;
   const wire = (id: string): WireTale | undefined => tales?.log.find((t) => t.id === id);
@@ -160,7 +168,9 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
 
   // ── Small things ──
   /** Every word one is shown, at the pace of somebody who does read it. Counted apart from the buttons: a shorter text helps against the one and not against the other. */
-  function* reads(...texts: (string | undefined)[]): Step { const ms = (texts.reduce((n, t) => n + (t ? words(t) : 0), 0) / WORDS_A_SECOND) * 1000; out.wordsMs += ms; yield* wait(ms, 'read'); }
+  function* reads(part: string, ...texts: (string | undefined)[]): Step { const ms = (texts.reduce((n, t) => n + (t ? words(t) : 0), 0) / WORDS_A_SECOND) * 1000; out.wordsMs += ms; yield* stands(ms, part); }
+  /** Before a window, over this. */
+  function* stands(ms: number, part: string): Step { out.window[part] = (out.window[part] ?? 0) + ms; yield* wait(ms, 'read'); }
   function* wait(ms: number, what: What): Step { const until = a.now + ms; s.halt(); while (a.now < until) yield what; }
   /** Those one cannot get at from where one is. */
   const never = new WeakSet<EnemyEntity>();
@@ -212,14 +222,19 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       while (p.hp < p.stats.maxHp * RESTED && (p.state as string) !== 'dead') { if (attackers().length > 0) { yield* fight(null); return; } yield 'rest'; }
     }
   }
+  /** Where he has stood for how long, in the middle of a fight. */
+  let stood: Spot = { x: 0, z: 0 }, stoodAt = 0;
   /** No way to him that one can see, and when that was. */
   const noWay = new WeakMap<EnemyEntity, number>();
   function* approach(e: EnemyEntity, reach: number): Step {
     // With somebody else on one's heels nobody works out a route, nor again and again where there is none: one step towards him, and look again.
-    if (attackers().some((o) => o !== e) || a.now - (noWay.get(e) ?? -Infinity) < 3000) { s.input.yaw = Math.atan2(e.move.x - p.move.x, e.move.z - p.move.z); s.walkTo(e.move.x, e.move.z); yield 'walk'; return; }
+    if (dist(p.move, stood) > 0.8) { stood = { x: p.move.x, z: p.move.z }; stoodAt = a.now; }
+    // Unless there is something between us: then he goes round it, whoever is shooting.
+    const blocked = a.now - stoodAt > 1200;
+    if ((!blocked && attackers().some((o) => o !== e)) || a.now - (noWay.get(e) ?? -Infinity) < 3000) { s.input.yaw = Math.atan2(e.move.x - p.move.x, e.move.z - p.move.z); s.walkTo(e.move.x, e.move.z); yield 'walk'; return; }
     const from = a.now; let path = ways.find(p.move, e.move, reach), planned = a.now, was = { x: p.move.x, z: p.move.z }, wasAt = a.now, against = 0;
     while (e.state !== 'dead' && far(e) > reach && a.now - from < 20_000 && p.state !== 'dead') {
-      if (attackers().some((o) => o !== e)) return;
+      if (!blocked && attackers().some((o) => o !== e)) return;
       if (a.now - wasAt > 1000) { if (dist(was, p.move) < 1 && path?.[0]) { const n = path[0], d = dist(n, p.move) || 1; log(`${clock(now())}  something in the way at ${p.move.x.toFixed(1)}, ${p.move.z.toFixed(1)} towards ${n.x.toFixed(1)}, ${n.z.toFixed(1)}`); ways.shut({ x: p.move.x + ((n.x - p.move.x) / d) * 1.4, z: p.move.z + ((n.z - p.move.z) / d) * 1.4 }); planned = 0; if (++against > 5) { never.add(e); s.halt(); return; } } was = { x: p.move.x, z: p.move.z }; wasAt = a.now; }
       if (a.now - planned > 1500) { path = ways.find(p.move, e.move, reach); planned = a.now; }
       if (!path) { noWay.set(e, a.now); return; }
@@ -230,10 +245,15 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     }
     s.halt();
   }
-  function* die(): Step { out.deaths++; log(`        ${story()}`); { const by = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && far(e) < 14); log(`${clock(now())}  fell at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}, beside ${by.map((e) => `${e.def.id} ${e.level}${e.target === p.id ? '!' : ''}`).join(', ')}`); } news('event', 'died', false); s.halt(); yield* wait(6000, 'dead'); s.do({ t: 'respawn' }); yield* wait(1000, 'dead'); }
+  /** Lying there already: whoever stops looking for something because he has fallen is told so a second time. */
+  let lies = false;
+  function* die(): Step {
+    if (lies) { yield* wait(6000, 'dead'); s.do({ t: 'respawn' }); yield* wait(1000, 'dead'); lies = p.state === 'dead'; return; }
+    lies = true; out.deaths++; log(`        ${story()}`); { const by = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && far(e) < 14); log(`${clock(now())}  fell at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}, beside ${by.map((e) => `${e.def.id} ${e.level}${e.target === p.id ? '!' : ''}`).join(', ')}`); } news('event', 'died', false); s.halt(); yield* wait(6000, 'dead'); s.do({ t: 'respawn' }); yield* wait(1000, 'dead'); lies = p.state === 'dead'; }
   /** Whatever is better goes on; what the dead had on them is worth a look. */
   function* wear(): Step {
-    for (const item of [...p.inv.bag]) if (compare(p.inv.gear, item, classId).verdict === 'better') { s.do({ t: 'equip', uid: item.uid }); yield* wait(1500, 'read'); if (Object.values(p.inv.gear).some((g) => g?.uid === item.uid)) news('gear', `${item.name} (${item.rarity} ${item.slot} ${item.ilvl})`, false); }
+    // What he is not old enough for yet stays in the bag, and is not tried on every time he opens it.
+    for (const item of [...p.inv.bag]) if (!wearProblem(item, classId, p.level) && compare(p.inv.gear, item, classId).verdict === 'better') { s.do({ t: 'equip', uid: item.uid }); yield* stands(1500, 'clothes'); if (Object.values(p.inv.gear).some((g) => g?.uid === item.uid)) news('gear', `${item.name} (${item.rarity} ${item.slot} ${item.ilvl})`, false); }
   }
   let lastWalk = 0, bored = 0;
   /** Out of a room with a narrow door: along one of the longest lines on which nothing stands. Whoever has eyes sees the door; this one feels for it. */
@@ -244,6 +264,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     s.halt();
   }
   function* go(to: Spot, reach: number, what: What = 'walk', fights = true): Step {
+    ways.keepOff = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.def.rank !== 'normal' && !e.mild && p.level < e.level + 2).map((e) => e.home);
     let path = ways.find(p.move, to, reach), best = Infinity, bestAt = a.now, tries = 0; const fell = out.deaths;
     if (!path) { log(`${clock(now())}  no way to ${to.x.toFixed(0)}, ${to.z.toFixed(0)}`); return; }
     while (dist(p.move, to) > reach) {
@@ -269,29 +290,29 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     yield* go(e.move, 2.4);
     if (p.state === 'dead') return;
     if (far(e) > 4) { missed.set(e.person!.id, (missed.get(e.person!.id) ?? 0) + 1); s.input.yaw = zone.rng() * 6.28; const from = a.now; while (a.now - from < 1500) { s.walkTo(p.move.x + Math.sin(s.input.yaw) * 4, p.move.z + Math.cos(s.input.yaw) * 4); yield 'walk'; } s.halt(); return; }
-    s.do({ t: 'interact', id: e.id }); yield* wait(CLICK_MS, 'read');
+    s.do({ t: 'interact', id: e.id }); yield* stands(CLICK_MS, 'buttons');
     for (let n = 0; n < 12; n++) {
       listen();
       const o = talesAt(p, e.person!.id).find((x) => (x.status === 'ready' || x.status === 'available'));
       if (!o) break;
       const t = TALES[o.id]!;
       if (o.status === 'ready') {
-        yield* reads(endOf(t, wire(t.id)?.parts ?? []).done);
+        yield* reads('rewards', endOf(t, wire(t.id)?.parts ?? []).done);
         const gifts = taleGifts(t, classId), best = Math.max(0, gifts.findIndex((g) => compare(p.inv.gear, g, classId).verdict === 'better'));
-        s.do({ t: 'quest', action: 'turnin', questId: t.id, rewardChoice: best }); yield* wait(CLICK_MS, 'read');
+        s.do({ t: 'quest', action: 'turnin', questId: t.id, rewardChoice: best }); yield* stands(CLICK_MS, 'buttons');
         if (p.tales.done.includes(t.id)) { out.done.push(t.id); news('done', t.name); } else break;
         yield* wear();
       } else {
-        yield* reads(t.text);
-        s.do({ t: 'quest', action: 'accept', questId: t.id }); yield* wait(CLICK_MS, 'read');
-        news('quest', t.name);
+        yield* reads('offers', t.text);
+        s.do({ t: 'quest', action: 'accept', questId: t.id }); yield* stands(CLICK_MS, 'buttons');
+        news('quest', t.name); log(`        offered at level ${p.level}, meant for ${t.level}`);
       }
     }
-    if (e.person!.trainer === classId || e.person!.trainer === 'all') while (lessons().length > 0) { const l = lessons()[0]!; s.do({ t: 'service', npc: e.id, what: 'train' }); yield* wait(400, 'read'); s.do({ t: 'train', abil: l.abil }); yield* wait(4000, 'read'); if (lessons()[0] === l) break; }
-    if (land.level > 1 && !e.person!.vendor && e.person!.inn && (p.inv.goods.potion ?? 0) < 6 && p.inv.coins > 1500) { const n = 8 - (p.inv.goods.potion ?? 0); p.inv = changePurse(p.inv, -n * itemlessPrice, { potion: n }); yield* wait(1500, 'read'); }
-    if (e.person!.vendor) { s.do({ t: 'service', npc: e.id, what: 'trade' }); yield* wait(700, 'read'); s.do({ t: 'sellJunk' }); yield* wait(500, 'read');
+    if (e.person!.trainer === classId || e.person!.trainer === 'all') while (lessons().length > 0) { const l = lessons()[0]!; s.do({ t: 'service', npc: e.id, what: 'train' }); yield* stands(400, 'lessons'); s.do({ t: 'train', abil: l.abil }); yield* stands(4000, 'lessons'); if (lessons()[0] === l) break; }
+    if (land.level > 1 && !e.person!.vendor && e.person!.inn && (p.inv.goods.potion ?? 0) < 6 && p.inv.coins > 1500) { const n = 8 - (p.inv.goods.potion ?? 0); p.inv = changePurse(p.inv, -n * itemlessPrice, { potion: n }); yield* stands(1500, 'shops'); }
+    if (e.person!.vendor) { s.do({ t: 'service', npc: e.id, what: 'trade' }); yield* stands(700, 'shops'); s.do({ t: 'sellJunk' }); yield* stands(500, 'shops');
       // Whoever has money and nothing left to drink buys some, over the counter like everybody else.
-      const n = Math.min(5 - (p.inv.goods.potion ?? 0), Math.floor(p.inv.coins / (itemlessPrice * 1.6))); if (sells(e) && n > 0) { s.do({ t: 'trade', action: 'buy', id: 'potion', n }); yield* wait(900, 'read'); }
+      const n = Math.min(5 - (p.inv.goods.potion ?? 0), Math.floor(p.inv.coins / (itemlessPrice * 1.6))); if (sells(e) && n > 0) { s.do({ t: 'trade', action: 'buy', id: 'potion', n }); yield* stands(900, 'shops'); }
     }
     if (p.inv.bag.length > INVENTORY_SIZE - 6) p.inv = { ...p.inv, bag: p.inv.bag.slice(-6) };
   }
@@ -307,7 +328,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   /** This script turns the clock. Whoever looks round for ever without a moment going by has a fault, and says so instead of standing still. */
   let lookedAt = -1, looks = 0;
   const looking = (): true => { if (a.now !== lookedAt) { lookedAt = a.now; looks = 0; } else if (++looks > 5000) throw new Error(`the player goes round in circles at ${clock(now())}, ${p.state}, ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}: ${(tales?.log ?? []).map((w) => w.id).join(', ')}`); return true; };
-  const alive = (foes: readonly EnemyId[], r: number): EnemyEntity[] => looking() && [...zone.enemies.values()].filter((e) => e.state !== 'dead' && !never.has(e) && foes.includes(e.def.id) && far(e) < r && (e.def.rank !== 'normal' || !boss(e.home))).sort((x, y) => far(x) - far(y));
+  const alive = (foes: readonly EnemyId[], r: number): EnemyEntity[] => looking() && [...zone.enemies.values()].filter((e) => e.state !== 'dead' && !never.has(e) && foes.includes(e.def.id) && far(e) < r && e.level < p.level + 4 && (e.def.rank !== 'normal' || !boss(e.home))).sort((x, y) => far(x) - far(y));
   /** A find of the continent: stand before it, use it, and take what settles it. */
   function* discoverIt(id: keyof typeof FINDS): Step {
     const f = FINDS[id]!, spot = standOf(f), k = FIND_KINDS[f.kind], done = (): boolean => (p.finds[id] ?? 0) >= 2;
@@ -319,7 +340,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       s.do({ t: 'interact', id: e.id }); yield* wait(k.ms + 400, 'work');
       if (isRead(f)) return;
       const choices = choicesOf(f); if (choices.length === 0) continue;
-      const said = [...s.messages].reverse().find((m) => m.t === 'meet'); yield* reads(JSON.stringify(f.text).slice(0, 600));
+      const said = [...s.messages].reverse().find((m) => m.t === 'meet'); yield* reads('finds', JSON.stringify(f.text).slice(0, 600));
       const pick = said?.t === 'meet' ? said.open.find((q) => !choices[q]!.open) ?? said.open[0] : choices.findIndex((c) => !c.open);
       s.do({ t: 'find', npc: e.id, pick: Math.max(0, pick ?? 0) }); yield* wait(600, 'work');
       if (attackers().length) yield* fight(null);
@@ -363,6 +384,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         // Nobody in sight: once round the place.
         const r = ('r' in m ? (m as { r: number }).r : 30) * 0.7, w = (round++ * 2.4) % 6.28;
         const spot = { x: m.x + Math.sin(w) * (round === 1 ? 0 : r), z: m.z + Math.cos(w) * (round === 1 ? 0 : r) };
+        // Nobody walks up to a skull because the middle of the place happens to be there.
+        if (boss(spot, 26) && round < 9) { yield 'idle'; continue; }
         if (dist(spot, p.move) > 5) { const before = dist(spot, p.move); const w2 = go(spot, 5); for (;;) { if (alive(foes, 30).length > 0) break; const n = w2.next(); if (n.done) break; yield n.value; } if (dist(spot, p.move) > before - 1) yield* wait(1500, 'idle'); } else yield* wait(2000, 'idle');
       }
     };
@@ -412,9 +435,9 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         const who = g.who ?? enderOf(t, classId); yield* call(who);
         // Whoever has to decide thinks about it for as long as it takes to read both; then the warrior takes the first, and the others the second.
         const e = g.say ? person(who) : undefined, ways = t.goals.flatMap((o, k) => (o.or !== undefined && o.or === g.or ? [k] : [])), way = ways[classId === 'warrior' ? 0 : 1 % ways.length] ?? i;
-        if (e) { yield* reads(...ways.map((k) => (t.goals[k] as { say?: string }).say)); s.do({ t: 'answer', npc: e.id, tale: t.id, goal: way }); yield* wait(CLICK_MS, 'read'); }
+        if (e) { yield* reads('scenes', ...ways.map((k) => (t.goals[k] as { say?: string }).say)); s.do({ t: 'answer', npc: e.id, tale: t.id, goal: way }); yield* stands(CLICK_MS, 'buttons'); }
         // What they say to it is read as well.
-        yield* reads((t.goals[g.say ? way : i] as { says?: string }).says);
+        yield* reads('scenes', (t.goals[g.say ? way : i] as { says?: string }).says);
         return;
       }
       case 'explore': { const to = at(); if (to) yield* go(to, Math.max(2, (to as unknown as { r: number }).r - 2)); yield* wait(500, 'walk'); return; }
@@ -422,7 +445,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       case 'collect': yield* hunt(g.from); return;
       case 'use': yield* work(g.thing); return;
       case 'defend': yield* work(g.thing, stand); return;
-      case 'escort': { const e = person(g.who); if (!e) return; if (e.spd > 0) { yield* stand(); return; } yield* go(e.move, 2.4); s.do({ t: 'interact', id: e.id }); yield* wait(CLICK_MS, 'read'); s.do({ t: 'service', npc: e.id, what: 'lead' }); yield* wait(500, 'idle'); yield* stand(); return; }
+      case 'escort': { const e = person(g.who); if (!e) return; if (e.spd > 0) { yield* stand(); return; } yield* go(e.move, 2.4); s.do({ t: 'interact', id: e.id }); yield* stands(CLICK_MS, 'buttons'); s.do({ t: 'service', npc: e.id, what: 'lead' }); yield* wait(500, 'idle'); yield* stand(); return; }
       case 'find': yield* discoverIt(g.id); return;
       case 'useOn': yield* hunt(g.enemies, g); return;
       case 'hold': yield* storm(g.id, open, at); return;
@@ -487,11 +510,11 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       for (const w of tales?.log ?? []) {
         const t = TALES[w.id]!, tried = hopeless.get(w.id) ?? 0;
         if (w.status === 'ready') { const who = enderOf(t, classId), n = p.tales.done.length; if (tried < 3) plans.push({ d: d(person(who)?.move ?? PEOPLE[who]) * 0.75, what: `to ${PEOPLE[who].name} with ${t.name}`, run: function* () { yield* call(who); if (p.tales.done.length === n) hopeless.set(w.id, tried + 1); } }); continue; }
-        const i = t.goals.findIndex((_, k) => goalOpen(t, w.parts, k)); const lost = beaten.get(w.id); if (i < 0 || tried >= 2 || (lost && lost.n >= 2 && lost.level >= p.level)) continue;
+        const i = t.goals.findIndex((_, k) => goalOpen(t, w.parts, k)); const lost = beaten.get(w.id); if (i < 0 || tried >= 2 || (lost && lost.n >= 2 && lost.level >= p.level && now() - lost.at < AGAIN_MS)) continue;
         // What is over one's head can wait, and somebody with a skull beside his name needs friends or two more levels.
-        if (t.level > p.level + 1 || (t.hard && p.level < t.level + 1)) continue;
+        if (t.level > p.level + 1 || (t.hard && p.level < Math.min(10, t.level + 1))) continue;
         const to = w.goals[0]; if (!to) continue;
-        plans.push({ d: Math.max(0, d(to) - to.r) + 15 * Math.max(0, t.level - p.level) + tried * 120, what: `${t.name}: ${(t.goals[i] as TaleGoal).label ?? ''}`, run: function* () { const before = w.parts.join(), n = p.level, fell = out.deaths; yield* pursue(t, i); listen(); const w2 = wire(w.id); if (w2 && w2.status === 'active' && w2.parts.join() === before && p.level === n) hopeless.set(w.id, tried + 1); else if (out.deaths > fell) beaten.set(w.id, { level: p.level, n: (beaten.get(w.id)?.n ?? 0) + 1 }); } });
+        plans.push({ d: Math.max(0, d(to) - to.r) + 15 * Math.max(0, t.level - p.level) + tried * 120, what: `${t.name}: ${(t.goals[i] as TaleGoal).label ?? ''}`, run: function* () { const before = w.parts.join(), n = p.level, fell = out.deaths; yield* pursue(t, i); listen(); const w2 = wire(w.id); if (out.deaths > fell) beaten.set(w.id, { level: p.level, n: (beaten.get(w.id)?.n ?? 0) + 1, at: now() }); else if (w2 && w2.status === 'active' && w2.parts.join() === before && p.level === n) hopeless.set(w.id, tried + 1); } });
       }
       // Golden marks one can see from here, or has seen on the map.
       for (const e of zone.npcs.values()) if (e.person && has(e) && (missed.get(e.person.id) ?? 0) < 4) plans.push({ d: d(e.move) + (d(e.move) < 50 ? 0 : 60) + 80 * (missed.get(e.person.id) ?? 0), what: `a golden mark: ${e.person.name}`, run: () => visit(e) });
@@ -500,14 +523,15 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       // Nothing left to drink, and money in the purse: on the way past, or when it is not far.
       if ((p.inv.goods.potion ?? 0) === 0 && p.level >= 4 && p.inv.coins > itemlessPrice * 5) { const shop = [...zone.npcs.values()].filter(sells).sort((x, y) => far(x) - far(y))[0]; if (shop) plans.push({ d: d(shop.move) * 0.8, what: `something to drink from ${shop.person!.name}`, run: () => visit(shop) }); }
       const best = plans.sort((x, y) => x.d - y.d)[0];
-      if (!best) { const foe = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.level <= p.level + 1 && e.def.rank === 'normal').sort((x, y) => far(x) - far(y))[0]; log(`${clock(now())}  L${p.level}          nothing to do, looking for a fight`); if (++bored > 12 && land.from) { bored = 0; hopeless.clear(); beaten.clear(); missed.clear(); yield* go(land.from, 6); } else if (foe) yield* fight(foe); else yield* wait(3000, 'idle'); continue; }
+      if (!best) { const foe = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.level <= p.level + 1 && e.def.rank === 'normal').sort((x, y) => far(x) - far(y))[0]; log(`${clock(now())}  L${p.level}          nothing to do, looking for a fight`); if (++bored > 12) { bored = 0; hopeless.clear(); beaten.clear(); missed.clear(); if (land.from) yield* go(land.from, 6); } else if (foe) yield* fight(foe); else yield* wait(3000, 'idle'); continue; }
       log(`${clock(now())}  L${p.level}          -> ${best.what} (${Math.round(best.d)} m)`);
       yield* best.run();
     }
   }
 
   // With --deaths: the last forty seconds before every fall, to see who joined and when.
-  const telling = process.argv.includes('--deaths'), tape: string[] = [];
+  // With --track: where he was every five seconds, for whoever wants to put something in his way.
+  const telling = process.argv.includes('--deaths'), tape: string[] = [], tracking = process.argv.includes('--track'), track: string[] = [];
   const life = live(), blank = (): Record<What, number> => ({ walk: 0, fight: 0, read: 0, rest: 0, work: 0, idle: 0, dead: 0 });
   a.run(minutes * 60_000, () => {
     const m = Math.floor(now() / 60_000);
@@ -515,11 +539,13 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     listen();
     if (telling && Math.round(now() / 50) % 40 === 0 && p.state !== 'dead') { tape.push(`   ${clock(now())} ${Math.round((p.hp / p.stats.maxHp) * 100)}% life ${Math.round((p.self.res / p.self.mres) * 100)}% to spend, at ${Math.round(p.move.x)},${Math.round(p.move.z)}: ${attackers().map((e) => `${e.def.id}${e.level} ${Math.round(far(e))} m ${Math.round((e.hp / e.stats.maxHp) * 100)}%${lineOfSightBlocked(zone.collision, p.move.x, p.move.z, e.move.x, e.move.z) ? ` hidden at ${e.move.x.toFixed(1)},${e.move.z.toFixed(1)}` : ''}`).join(', ') || 'nobody'}`); if (tape.length > 22) tape.shift(); }
     if (telling && p.state === 'dead' && tape.length) { log(tape.join('\n')); tape.length = 0; }
+    if (tracking && Math.round(now() / 50) % 100 === 0) track.push(`${Math.round(p.move.x)},${Math.round(p.move.z)}`);
     const w = life.next().value ?? 'idle';
     out.spent[m]![w] += 0.05;
     if (w === 'walk' && ![...zone.enemies.values()].some((e) => e.state !== 'dead' && far(e) < 34) && ![...zone.npcs.values()].some((e) => far(e) < 22 && (e.person || e.thing))) out.empty[m]! += 0.05;
     const here = placeAt(zone.def.id, p.move.x, p.move.z); if (here && !out.where[m]!.includes(PLACES[here].name)) out.where[m] += `${out.where[m] ? ', ' : ''}${PLACES[here].name}`;
   });
+  if (tracking) log(`track ${track.join(' ')}`);
   void lastWalk; void PLAYER_SPEED; void ENEMIES;
   out.coins = p.inv.coins;
   return out;
@@ -541,7 +567,7 @@ function main(): void {
     console.log(`levels: ${h.levels.map((l) => `${l.level} at ${clock(l.at)}`).join('  ')}`);
     console.log(`more than 3 min without news: ${gaps(h, minutes).map((g) => `${clock(g.from)}-${clock(g.to)} after ${g.before}`).join('; ') || 'none'}`);
     const sum = (w: What): number => Math.round((h.spent.reduce((n, x) => n + x[w], 0) / (minutes * 60)) * 100);
-    console.log(`time: ${(['walk', 'fight', 'read', 'rest', 'work', 'idle', 'dead'] as const).map((w) => `${w} ${sum(w)}%`).join(', ')}; words ${Math.round(h.wordsMs / (minutes * 600))}% of it all, the rest of the reading is buttons and lessons; walking with nobody and nothing near ${Math.round(h.empty.reduce((x, y) => x + y, 0))} s`);
+    console.log(`time: ${(['walk', 'fight', 'read', 'rest', 'work', 'idle', 'dead'] as const).map((w) => `${w} ${sum(w)}%`).join(', ')}; words ${Math.round(h.wordsMs / (minutes * 600))}% of it all, the rest of the reading is buttons and lessons (${Object.entries(h.window).sort((x, y) => y[1] - x[1]).map(([k, ms]) => `${k} ${(ms / (minutes * 600)).toFixed(1)}%`).join(', ')}); walking with nobody and nothing near ${Math.round(h.empty.reduce((x, y) => x + y, 0))} s`);
     console.log('min  walk fight read rest work  alone  where | new');
     h.spent.forEach((x, m) => console.log(`${String(m).padStart(3)}  ${(['walk', 'fight', 'read', 'rest', 'work'] as const).map((w) => String(Math.round(x[w])).padStart(4)).join(' ')}  ${String(Math.round(h.empty[m]!)).padStart(4)}  ${h.where[m]} | ${h.news.filter((n) => Math.floor(n.at / 60_000) === m).map((n) => `${n.kind} ${n.what}`).join('; ')}`));
   }

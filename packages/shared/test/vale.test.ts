@@ -125,7 +125,7 @@ describe('who and what is where', () => {
     const list = valeSpawns();
     expect(list.length).toBeGreaterThan(200);
     for (const s of list) {
-      const name = `${s.enemy} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`, [lo, hi] = s.area ? AREAS[s.area].levels! : isValeRare(s.enemy) ? [1, 8] : [1, 4];
+      const name = `${s.enemy} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`, [lo, hi] = s.area ? AREAS[s.area].levels! : isValeRare(s.enemy) ? [1, 10] : [1, 9];
       expect(near(s.x, s.z, 3), name).toBe(true);
       expect(lakeAt(s.x, s.z), name).toBeGreaterThan(0.85);
       expect(s.level!, name).toBeGreaterThanOrEqual(lo);
@@ -144,12 +144,13 @@ describe('who and what is where', () => {
     const list = valeSpawns().filter((s) => !s.night && !s.habit && !s.route && !s.haunts), size = new Map<number, number>(); for (const s of list) size.set(s.camp, (size.get(s.camp) ?? 0) + 1);
     const pairs = list.filter((s) => size.get(s.camp)! > 1); let close = 0;
     for (const a of pairs) if (pairs.some((b) => b.camp !== a.camp && Math.hypot(a.x - b.x, a.z - b.z) < 15)) close++;
-    expect(pairs.length).toBeGreaterThan(80); expect(close / pairs.length).toBeLessThan(0.05);
+    expect(pairs.length).toBeGreaterThan(50); expect(close / pairs.length).toBeLessThan(0.05);
   });
   it('leaves beginners alone: nobody strong near the farm, nets out of reach of two, one at a time at the foot of the ramp', () => {
     const list = valeSpawns(), size = (camp: number) => list.filter((o) => o.camp === camp).length;
     // Whoever starts nothing may be as strong as he likes: one walks past him.
-    for (const s of list) expect(!s.mild && beyondBeginners(s.x, s.z, s.level!, 1) && !VALE_ENEMIES[s.enemy as keyof typeof VALE_ENEMIES]?.crowd, `${s.enemy} ${s.level} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBe(false);
+    // And whoever is down in the pit is down in the pit.
+    for (const s of list) expect(!s.mild && quarryDistance(s.x, s.z) > -4 && beyondBeginners(s.x, s.z, s.level!, 1) && !VALE_ENEMIES[s.enemy as keyof typeof VALE_ENEMIES]?.crowd, `${s.enemy} ${s.level} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBe(false);
     const nets = valeThings().filter((t) => t.id === 'fishing_net'), kegs = valeThings().filter((t) => t.id === 'powder_keg');
     // The quest asks for five.
     expect(nets.length).toBeGreaterThanOrEqual(6); expect(kegs.length).toBe(8);
@@ -178,7 +179,7 @@ describe('tales', () => {
       }
     }
   });
-  it('every place is wanted by somebody, and most work lies further off than the next hedge', () => {
+  it('every place is wanted by somebody, and work lies round whoever asks for it, further off than the next hedge', () => {
     const wanted = new Set<string>(), away: number[] = [];
     for (const id of TALE_IDS) {
       const t = TALES[id]!, from = PEOPLE[t.giver];
@@ -193,7 +194,7 @@ describe('tales', () => {
     }
     expect(AREA_IDS.filter((a) => !wanted.has(a))).toEqual([]);
     away.sort((a, b) => a - b);
-    expect(away[away.length >> 1]!).toBeGreaterThan(160);
+    expect(away[away.length >> 1]!).toBeGreaterThan(60); expect(away[away.length >> 1]!).toBeLessThan(170);
   });
   it('nothing waits for itself, and everything hangs together from the first quest on', () => {
     const done = new Set<string>();

@@ -52,7 +52,7 @@ export function stronghold(s: Sheet): void {
   const mid = -R * 0.16, cut = across(s, line, mid), ix = cut ? Math.max(cut[0] + 9, Math.min(cut[1] - 9, gx * 0.4 + near(rng, 5))) : 0;
   if (cut) {
     p.set('host_gatehouse', p.spot(ix, mid).x, p.spot(ix, mid).z, def.yaw); s.gates.push({ ...p.spot(ix, mid), yaw: def.yaw, half: 6.6 });
-    for (const [a, b] of [[cut[0], ix - 6.4], [ix + 6.4, cut[1]]] as const) { const L = b - a, m = Math.max(1, Math.ceil(L / 5.8)); if (L > 1.5) for (let i = 0; i < m; i++) { const q = p.spot(a + ((i + 0.5) * L) / m, mid); if (depthAt(q.x, q.z) < 1.4) p.set('host_wall', q.x, q.z, def.yaw, Math.max(0.6, Math.min(1, (L / m) * 1.04 / 6))); } }
+    for (const [a, b] of [[cut[0], ix - 6.4], [ix + 6.4, cut[1]]] as const) { const L = b - a, m = Math.max(1, Math.ceil(L / 5.8)); if (L > 1.5) for (let i = 0; i < m; i++) { const q = p.spot(a + ((i + 0.5) * L) / m, mid); if (depthAt(q.x, q.z) < 1.1) p.set('host_wall', q.x, q.z, def.yaw, Math.max(0.6, Math.min(1, (L / m) * 1.04 / 6))); } }
   }
   p.lane([gx, gz + 18], [ix, mid], 3.2); p.lane([ix, mid], [0, -R * 0.62], 3.2); p.lane([-R * 0.6, R * 0.3], [R * 0.6, R * 0.3], 2);
   // Above: the hall across the end of the street, the fire before it, the private kiln beside it.

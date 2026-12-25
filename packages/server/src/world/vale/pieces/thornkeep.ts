@@ -1,4 +1,4 @@
-import { KEEP } from '@frontier/shared';
+import { KEEP, valeWork } from '@frontier/shared';
 import type { NpcEntity } from '../../../sim/entities.ts';
 import { watch } from '../../townsfolk.ts';
 import { crewOf, extra, extrasOf, keepBeside, liesDown, next, says, stepTo, type Piece } from '../pieces.ts';
@@ -41,7 +41,7 @@ export const CLIMB: Piece = {
     return speak(AT_THE_GATE, GATE_WORD_MS) && age > 12_000 ? 'good' : null;
   },
   end: { good: 'You did not go up there alone.', bad: 'They waited at the foot of the hill.' },
-  pay: (p) => ({ xp: Math.round((110 + 115 * Math.min(p.level, 9)) * 0.7 / 5) * 5, coins: 50, goods: { potion: 2, might: 1 } }),
+  pay: (p) => ({ xp: Math.round(valeWork(Math.min(p.level, 10)) * 0.7 / 5) * 5, coins: 50, goods: { potion: 2, might: 1 } }),
 };
 
 // ── Off duty ────────────────────────────────────────────────────────────────────
@@ -84,5 +84,5 @@ export const OFF_DUTY: Piece = {
     }
   },
   end: { good: 'The watch at Thornkeep is over. It has lasted two hundred years.', bad: 'The hall is empty.' },
-  pay: (p) => ({ xp: Math.round((110 + 115 * Math.min(p.level, 9)) * 1.2 / 5) * 5, coins: 120, goods: { stew: 5, potion: 3 } }),
+  pay: (p) => ({ xp: Math.round(valeWork(Math.min(p.level, 10)) * 1.2 / 5) * 5, coins: 120, goods: { stew: 5, potion: 3 } }),
 };

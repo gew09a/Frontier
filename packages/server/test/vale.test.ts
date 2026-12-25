@@ -13,7 +13,7 @@ import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
 import { interactMeta } from '../src/world/interact.ts';
 import { changePurse } from '../src/world/purse.ts';
 import { diffTales, taleLogFrom } from '../src/db/tales.ts';
-import { acceptTale, finishTale, setTale, talesAt } from '../src/world/vale/tales.ts';
+import { acceptTale, finishTale, setTale, taleMark, talesAt } from '../src/world/vale/tales.ts';
 import { createArena, emptyField, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
 
 /** Those of Briarvale. The regions have their own tests. */
@@ -158,6 +158,11 @@ describe('tales', () => {
     expect(s.p.tales.done).toEqual(['tale:welcome']);
     expect(s.p.self.xp - before).toBe(TALES['tale:welcome']!.rewards.xp);
     expect(s.p.inv.coins).toBe(TALES['tale:welcome']!.rewards.coins);
+    expect(status(s, 'lesson')).toBe('available');
+    setTale(s.p, 'tale:lesson', 'done');
+    goTo(a, s, person(a, 'alda'));
+    s.do({ t: 'interact', id: person(a, 'alda').id });
+    a.run(50);
     expect(status(s, 'farm')).toBe('available');
     s.do({ t: 'quest', action: 'accept', questId: 'tale:farm' });
     a.run(50);
@@ -230,6 +235,16 @@ describe('tales', () => {
     expect(s.p.tales.active[0]!.parts).toEqual([2]);
   });
 
+  it('calls nobody back for what he has outgrown, still gives it to whoever asks, and lets him go on to the next page', () => {
+    const { a, s } = setup(), p = s.p, at = (who: 'marta' | 'odo'): string[] => talesAt(p, who).map((o) => `${o.id} ${o.status}`);
+    p.tales = { active: [], done: ['tale:welcome', 'tale:lesson', 'tale:drill_warrior', 'tale:farm'] };
+    p.level = 2; expect(at('marta')).toContain('tale:seed available'); expect(taleMark(p, 'marta')).toBe('available'); expect(at('odo')).toEqual(['tale:boars available']);
+    p.level = 5; expect(at('marta')).toContain('tale:seed past'); expect(taleMark(p, 'marta')).toBeNull();
+    expect(at('odo')).toEqual(['tale:bees available', 'tale:boars past']); expect(taleMark(p, 'odo')).toBe('available');
+    goTo(a, s, person(a, 'marta')); s.do({ t: 'quest', action: 'accept', questId: 'tale:seed' }); a.run(50);
+    expect(tale(s, 'seed')).toMatchObject({ status: 'active' });
+  });
+
   it('can be put down and taken up again', () => {
     const { a, s } = setup();
     setTale(s.p, 'tale:boars', 'active');
@@ -251,8 +266,10 @@ describe('tales', () => {
       const before = left.size;
       for (const id of [...left]) {
         const t = TALES[id]!;
+        // Whoever has outgrown a place goes on without its work, and setTale below fills in what lies behind.
+        if (s.p.tales.done.includes(id)) { left.delete(id); continue; }
         if (s.p.level < t.minLevel) setLevel(a.zone, s.p, t.minLevel);
-        if (!talesAt(s.p, t.giver).some((o) => o.id === id && o.status === 'available')) continue;
+        if (!talesAt(s.p, t.giver).some((o) => o.id === id && (o.status === 'available' || o.status === 'past'))) continue;
         expect(acceptTale(s.p, t.giver, id)).toBe(true);
         for (const g of t.goals) {
           if (g.t === 'use') expect(things(a, g.thing).length, `${id}: ${g.thing}`).toBeGreaterThanOrEqual(g.count);
@@ -281,6 +298,9 @@ describe('tales', () => {
     const d = diffTales(log, next);
     expect(d.remove).toEqual([]);
     expect(d.put.map((r) => [r.tale_id, r.status])).toEqual([['tale:boars', 'done'], ['tale:seed', 'active']]);
+    // Somebody who was half way round before the way was laid anew: what no longer exists goes, what asks for something else now starts over, and what he has done he has done.
+    const old = taleLogFrom([...['welcome', 'lesson', 'farm', 'boars', 'wolves', 'trapper'].map((id) => ({ tale_id: `tale:${id}`, status: 'done' as const, parts: null })), { tale_id: 'tale:wolves#home', status: 'done', parts: null }, { tale_id: 'tale:bounds', status: 'active', parts: [1, 0, 0, 1, 0] }, { tale_id: 'tale:lake', status: 'active', parts: [0] }, { tale_id: 'tale:snares', status: 'active', parts: [4] }]);
+    expect(old.done).toContain('tale:wolves#home'); expect(old.active).toEqual([{ id: 'tale:lake', parts: [0, 0] }, { id: 'tale:snares', parts: [4] }]);
     // From an older or a newer version of the game.
     expect(taleLogFrom([{ tale_id: 'tale:gone', status: 'done', parts: null }, { tale_id: 'tale:boars', status: 'active', parts: [3, 4] }, { tale_id: 'tale:seed', status: 'active', parts: [900] }])).toEqual({ done: [], active: [{ id: 'tale:boars', parts: [0] }, { id: 'tale:seed', parts: [6] }] });
   });

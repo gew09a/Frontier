@@ -1,4 +1,4 @@
-import { bringPlans, createLand, installLand, settleRealm, type Land, type LandMeta } from '@frontier/shared';
+import { bringPlans, createLand, installLand, planKey, settleRealm, type Land, type LandMeta } from '@frontier/shared';
 import binUrl from '../../../shared/assets/continent/land.bin?url';
 import metaUrl from '../../../shared/assets/continent/land.json?url';
 import { fetchPlans } from './realm.ts';
@@ -18,5 +18,10 @@ export async function fetchLand(): Promise<Land> {
 let coming: Promise<Land> | null = null;
 /** Fetches it once, with everything people have put on it, in place of the made-up one. Tried again after a failure. */
 export function ensureLand(): Promise<Land> {
-  return coming ??= Promise.all([fetchLand(), fetchPlans()]).then(([l, plans]) => { bringPlans(plans); installLand(l); settleRealm(); return l; }).catch((e: unknown) => { coming = null; throw e; });
+  return coming ??= Promise.all([fetchLand(), fetchPlans()]).then(([l, plans]) => {
+    bringPlans(plans); installLand(l);
+    const old = plans.filter((p) => p.key !== planKey(p.region)).map((p) => p.region);
+    if (old.length > 0) console.warn(`These countries are worked out here, because their plans do not hold: ${old.join(', ')}`);
+    settleRealm(); return l;
+  }).catch((e: unknown) => { coming = null; throw e; });
 }

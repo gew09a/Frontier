@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createWorldMaterial } from '../../materials/index.ts';
+import { createWorldMaterial, PAINTED } from '../../materials/index.ts';
 import { GROUND_GLSL, groundUniforms } from './groundPictures.ts';
 import { landUniforms, SLIDE } from './ground.ts';
 import { CELL } from './grid.ts';
@@ -135,6 +135,7 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
     graze *= swamp ? 0.55 : 0.82;
     vec3 back = reflect( - eye, nor ); back.y = abs( back.y );
     vec3 sky = mix( uSkyLow, uSkyHigh, smoothstep( 0.0, 0.62, back.y ) );
+    ${PAINTED ? '// Water has a colour of its own even where it mirrors: grey sky does not make a grey lake.\n    if ( ! swamp ) sky *= mix( vec3( 0.66, 0.84, 0.92 ), vec3( 0.55, 0.85, 0.86 ), south );' : ''}
     float glint = pow( max( dot( back, uSunDir ), 0.0 ), mix( 60.0, 420.0, close ) );
     // Sparks where a small wave happens to stand right.
     float spark = smoothstep( 0.80, 0.98, w2.z * 0.6 + w1.z * 0.55 ) * pow( max( dot( back, uSunDir ), 0.0 ), 14.0 );
@@ -171,9 +172,22 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
       float weed = smoothstep( 0.54, 0.62, wNoise( p * 0.11 ) * 0.6 + wNoise( p * 0.47 + 7.0 ) * 0.3 + rag * 0.12 );
       body = mix( body, vec3( 0.105, 0.135, 0.040 ) * ( 0.7 + 0.6 * rag ), weed * 0.85 ); graze *= 1.0 - weed * 0.8; glint *= 1.0 - weed; murk = max( murk, weed );
     }
+    ${PAINTED ? `// Laid on with a brush: a white lip with a clean edge that breathes along the shore, a second line that comes in and thins out, white water in
+    // strokes and not in crumbs, and the depth in steps one can count.
+    if ( ! swamp ) {
+      foam = smoothstep( 0.34, 0.52, foam ) * 0.92;
+      float aa = clamp( fwidth( lip ), 0.05, 1.5 ), torn = wNoise( p * 0.9 + uTime * 0.05 ) * 0.6 + wNoise( p * 2.7 - uTime * 0.07 ) * 0.4, lap = 0.5 + 0.5 * sin( uTime * 0.7 + wNoise( p * 0.07 ) * 9.0 ), much = sea ? 1.0 : 0.36;
+      float brim = ( 0.45 + 0.8 * lap ) * much, line = lip + ( torn - 0.5 ) * 1.7 * much, next = brim + ( 1.7 + 1.5 * ( 1.0 - lap ) ) * much;
+      float lace = max( 1.0 - smoothstep( brim - aa, brim + aa, line ), ( 1.0 - smoothstep( 0.0, aa + 0.05, abs( line - next ) - 0.16 * much ) ) * smoothstep( 0.40, 0.50, torn ) * ( 0.35 + 0.45 * lap ) );
+      foam = max( foam * ( sea ? 0.8 : 1.0 ), lace * ( 1.0 - smoothstep( 90.0, 240.0, dist ) ) * ( 1.0 - fall ) );
+      float steps = murk * 3.5; murk = mix( murk, ( floor( steps ) + smoothstep( 0.30, 0.70, fract( steps ) ) ) / 3.5, 0.65 );
+      body = mix( shoal * vec3( 1.15, 1.45, 1.30 ), abyss * vec3( 0.95, 1.15, 1.15 ), murk ) * ( 0.92 + 0.16 * w1.z );
+      // Light on the small waves, in long dabs.
+      body += uSkyLow * 0.16 * smoothstep( 0.60, 0.66, w2.z * 0.62 + w1.z * 0.46 + ( gust - 0.5 ) * 0.22 ) * close * ( 1.0 - foam );
+    }` : ''}
     foam = clamp( foam, 0.0, 1.0 );
 
-    diffuseColor.rgb = mix( body, vec3( 0.62, 0.66, 0.66 ), foam );
+    diffuseColor.rgb = mix( body, ${PAINTED ? 'vec3( 0.80, 0.84, 0.82 )' : 'vec3( 0.62, 0.66, 0.66 )'}, foam );
     float mirror = graze * ( 1.0 - foam * 0.85 ) * ( 1.0 - fall * 0.7 );
     waterShine = sky * mirror + uSunCol * ( glint * ( sea ? 1.1 : 0.7 ) + spark * 0.35 * close ) * ( 1.0 - foam ) * ( 1.0 - fall );
     waterFlat = mirror;

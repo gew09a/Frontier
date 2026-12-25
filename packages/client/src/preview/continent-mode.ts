@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { REGION_IDS, ZONES, contHeight, contSites, installLand, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
+import { REGION_IDS, ZONES, contHeight, contSites, installLand, liftAt, showStage, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
 import { ensureLand } from '../net/land.ts';
 import { runSteps } from '../steps.ts';
 import { smokeEye } from '../render/env/frontier/puffs.ts';
@@ -12,11 +12,13 @@ import type { EnvModeContext } from './env-mode.ts';
 import { placeCity } from './city-mode.ts';
 import { placeHold } from './hold-look.ts';
 import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
+import type { FinesseLevel } from '../render/env/continent/detail.ts';
+import { aroundUniforms } from '../render/materials/contact.ts';
 import { simulate, spawnUnit } from './simulate.ts';
 
 /**
  * The continent, seen as in the game or from the air.
- *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&foes=wolf,…][&land=practice][&alone=1][&detail=112][&slow=1][&low=1]
+ *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&foes=wolf,…[&off=8,16,25][&alike=1]][&land=practice][&alone=1][&detail=112][&slow=1][&low=1][&level=0..3]
  * &city=<x>,<z>,<stage>: a settlement, and the view relative to its square; see city-mode.ts
  * &hold=<kind>[,free|host[,strength]]: a hold of the Host's at &at or &x=&z=, and the view relative to it; see hold-look.ts
  * `h` is metres over the ground, `t` the hour (0.5 noon). Asking for another view of the same page does not build anything twice.
@@ -26,6 +28,8 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   if (practice) installLand(PRACTICE_LAND); else await ensureLand();
   const fetched = Math.round(performance.now() - tf);
   await loadGrounds();
+  // &stage=<n>[,most]: Wethercross as it would be at another stage (with &alone=1, or the worker shows the other one).
+  if (q.has('stage')) { const [a, b = 7] = q.get('stage')!.split(',').map(Number) as [number, number?]; showStage(q.get('hub') ?? 'hollowdown:wethercross', a as 5, b as 7); }
   let city = placeCity(q), shown = q.get('city'), hold = placeHold(q);
   const hurry = (): number => 60, t0 = performance.now(), zone = { ...ZONES.continent, spawn: spot(q) };
   const env = await runSteps(practice || q.has('alone') ? continentSteps(zone, { land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter }) : continentSteps(zone), hurry, () => {}), created = Math.round(performance.now() - t0);
@@ -54,13 +58,14 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     camera.lookAt(cx + dx * Math.cos(pitch), camera.position.y + Math.sin(pitch), cz + dz * Math.cos(pitch));
     camera.updateProjectionMatrix(); camera.updateMatrixWorld(); smokeEye.copy(camera.position);
     cast.clear();
-    const put = (unit: string, px: number, pz: number, a: number) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, 'idle', 0.3); u.object.position.set(px, contHeight(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
+    const put = (unit: string, px: number, pz: number, a: number) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, 'idle', 0.3); u.object.position.set(px, contHeight(px, pz) + liftAt(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
     const hero = s.get('hero') ?? (h > 8 ? '0' : 'warrior');
     if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
     if (hold && s.get('men') !== '0') for (const m of hold.men()) put(m.unit, m.x, m.z, m.yaw);
-    if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => put(u, x + dx * [8, 16, 25][i % 3]! + dz * (i % 3 - 1) * 3, z + dz * [8, 16, 25][i % 3]! - dx * (i % 3 - 1) * 3, yaw + Math.PI));
+    const off = (s.get('off') ?? '8,16,25').split(',').map(Number);
+    if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => put(u, x + dx * off[i % off.length]! + dz * (i % 3 - 1) * off[i % off.length]! * 0.22, z + dz * off[i % off.length]! - dx * (i % 3 - 1) * off[i % off.length]! * 0.22, yaw + Math.PI * (i % 2 ? 0.55 : 1.2)));
     focus.set(x, h > 20 ? camera.position.y - 2 : y, z);
-    env.setDetail?.(s.has('low') ? 0 : 2);
+    env.setDetail?.(s.has('low') ? 0 : (num('level', 2) as FinesseLevel));
     const t1 = performance.now(), before = env.terrain.stats.built;
     await runSteps(env.settle(focus, camera.position), hurry, () => {});
     const settled = Math.round(performance.now() - t1), built = env.terrain.stats.built - before;
@@ -70,6 +75,8 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure;
     const t2 = performance.now();
     for (let i = 0; i < 60; i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
+    // As if nobody were told from the ground he stands on: to compare.
+    if (s.has('alike')) aroundUniforms.uAround.value.w = 0;
     return { x: Math.round(x), y: Math.round(y), z: Math.round(z), fetchMs: fetched, createMs: created, helped: env.labour.helped, settleMs: settled, built, updateMs: +((performance.now() - t2) / 60).toFixed(3), slots: env.terrain.stats.slots, ...env.models.stats, ...env.woods.stats, portraits: env.portraits.made, home: env.air.mix.home };
   };
   function spotIn(id: RegionId): readonly [number, number] {

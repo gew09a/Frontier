@@ -47,3 +47,6 @@ export function findsNear(x: number, z: number, r: number): FindDef[] {
   for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) for (let k = Math.floor((z - r) / CELL); k <= Math.floor((z + r) / CELL); k++) for (const f of findsIn(i, k)) if ((f.x - x) ** 2 + (f.z - z) ** 2 <= r * r) out.push(f);
   return out;
 }
+/** Every find has the ground round it to itself, fourteen metres each way: whoever sees something lying there shall not take it for part of somebody's farm. */
+export const FIND_ROOM_M = 14;
+export const besideFind = (x: number, z: number): boolean => findsNear(x, z, FIND_ROOM_M * 1.5).some((f) => f.kind !== 'heart' && Math.abs(f.x - x) < FIND_ROOM_M + 0.6 && Math.abs(f.z - z) < FIND_ROOM_M + 0.6);

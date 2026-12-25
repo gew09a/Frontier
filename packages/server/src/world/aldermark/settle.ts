@@ -1,4 +1,4 @@
-import { keepCells, siteById, waystoneAt, waystoneSites, wildSpawns } from '@frontier/shared';
+import { BESIDE, keepCells, siteById, waystoneAt, waystoneSites, wildSpawns } from '@frontier/shared';
 import { createRegionLife, type LifeSource } from '../../sim/regions.ts';
 import type { SafeCircle } from '../../sim/safe.ts';
 import type { Zone } from '../../sim/zone.ts';
@@ -25,8 +25,8 @@ export function settleAldermark(zone: Zone): void {
 }
 
 /** Beside the stone, on the side where nobody comes out. */
-const beside = (id: string, right: number, back: number): { x: number; z: number; yaw: number } => {
-  const at = waystoneAt(siteById(id)!), s = Math.sin(at.yaw), c = Math.cos(at.yaw);
+const beside = (id: string): { x: number; z: number; yaw: number } => {
+  const { right, back } = BESIDE, at = waystoneAt(siteById(id)!), s = Math.sin(at.yaw), c = Math.cos(at.yaw);
   return { x: at.x - c * right - s * back, z: at.z + s * right - c * back, yaw: at.yaw };
 };
 
@@ -34,11 +34,11 @@ export function linkAldermark(zones: ReadonlyMap<string, Zone>): void {
   const land = zones.get('continent');
   if (!land) return;
   if (zones.has('briarvale') && siteById('briarvale_gate')) {
-    const at = beside('briarvale_gate', 4.5, 0.5);
+    const at = beside('briarvale_gate');
     stone(land, at.x, at.z, 'Carter Bram\'s Brother', { zone: 'briarvale', at: COACH_STOP, prompt: 'Take the coach back to Briarvale' }, 'folk_carter', at.yaw);
   }
   if (zones.has('frontier') && siteById('dawnhold')) {
-    const at = beside('dawnhold', 4.5, 0.5);
+    const at = beside('dawnhold');
     stone(land, at.x, at.z, 'Marshal of the Road', { zone: 'frontier', at: null, prompt: 'Ride out to the burning frontier' }, 'folk_carter', at.yaw);
   }
 }

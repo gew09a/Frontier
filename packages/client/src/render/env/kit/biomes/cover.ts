@@ -1,7 +1,9 @@
 import { mulberry32 } from '@frontier/shared';
 import { grassTuft } from '../nature.ts';
 import { add, arc, card, cards, join, loft, part, polar, rock, soft, strip, tube, xf, type Paint, type Poly, type Prop, type V3 } from './shapes.ts';
+import { PAINTED } from '../../../materials/look.ts';
 import type { Card } from '../../../materials/surfaces.ts';
+import { blossoms, clover, cobbles, fallen, fern as softFern, rank, shrub, spikes, sward } from '../sward.ts';
 import type { CoverId } from './types.ts';
 
 /**
@@ -52,10 +54,34 @@ export function caps(seed: number, n: number, h: number, w: number, cap: Paint['
   return [part(join(...stems), { c: stalk, v: 0.05, surf: 'none', ...(glow ? { glow: glow * 0.3 } : {}) }), part(join(...tops), { c: cap, v: 0.08, top: glow ? 0 : 0.2, surf: 'none', glow: glow ? (f) => (f.ny < -0.15 ? glow : glow * 0.55) : 0 })];
 }
 
-/** The model of one sort. `bloom` as in CoverPart; a sort without petals ignores it. */
-export function coverProp(id: CoverId, bloom = '#e8e0d0'): Prop {
+/** The same sorts of real blades and leaves, wherever there is one. The rest stays a card: thorns, glowing caps, embers. `far`: for the crop that begins twenty paces off, a third of the price. */
+function leafy(id: CoverId, bloom: string, far: boolean): Prop | null {
   switch (id) {
-    case 'grass': return grassTuft(3, 0.46, 4);
+    case 'lawn': return far ? sward(11, 7, 0.41, 0.026, 0.38, 0.55, 5) : sward(3, 7, 0.32, 0.015, 0.25, 0.5, 3);
+    case 'grass': return sward(3, 8, 0.44, 0.021, 0.34, 0.55, 5);
+    case 'turfgrass': return sward(5, 8, 0.25, 0.018, 0.32, 0.5, 5);
+    case 'tallgrass': return far ? rank(9, 0.66, '#fff2cc', 1.2, 5, 4) : rank(9, 0.66);
+    case 'plumes': return far ? rank(21, 0.92, bloom, 2.2, 5, 4) : rank(21, 0.92, bloom, 1.7);
+    case 'flowers': return far ? blossoms(23, 6, 1.75, 2.2, bloom, true) : blossoms(23, 12, 1.7, 1.3, bloom);
+    case 'bells': return far ? spikes(25, 5, 0.42, 0.050, bloom, true) : spikes(25, 6, 0.42, 0.040, bloom);
+    case 'spires': return far ? spikes(27, 5, 0.86, 0.044, bloom, true) : spikes(27, 6, 0.86, 0.042, bloom);
+    case 'fern': return far ? softFern(8, 5, 0.86, 4) : softFern(8, 7, 0.82);
+    case 'heather': return [...sward(29, far ? 4 : 7, 0.24, 0.02, 0.26, 0.6, far ? 4 : 5), ...spikes(33, far ? 7 : 14, 0.37, far ? 0.052 : 0.034, bloom, true).slice(1)];
+    case 'reeds': return far ? [...sward(12, 7, 1.35, 0.022, 0.26, 0.3, 4), ...rank(13, 1.45, '#8a6248', 2.2, 2, 2).slice(1)] : null;
+    case 'moss': return [part(join(...[0, 1].map((i) => xf(loft([{ y: -0.03, r: 0.27 - i * 0.07 }, { y: 0.045, r: 0.21 - i * 0.05 }, { y: 0.065, r: 0.10 - i * 0.02 }], { n: 7, phase: i }), { p: [i * 0.27, 0, i * 0.1] }))), { c: WHITE, v: 0.06, top: 0.06, fade: [0, 0.08, 0.66], surf: 'moss' })];
+    case 'clover': return clover(31);
+    case 'litter': return fallen(33);
+    case 'pebbles': return cobbles(5, WHITE);
+    case 'seagrass': return sward(37, 8, 0.5, 0.02, 0.24, 0.8, 3);
+    default: return null;
+  }
+}
+
+/** The model of one sort. `bloom` as in CoverPart; a sort without petals ignores it. */
+export function coverProp(id: CoverId, bloom = '#e8e0d0', far = false): Prop {
+  const real = PAINTED ? leafy(id, bloom, far) : null; if (real) return real;
+  switch (id) {
+    case 'lawn': case 'grass': return grassTuft(3, 0.46, 4);
     case 'turfgrass': return grassTuft(5, 0.22, 5);
     case 'tallgrass': return stand('tussock', 0.85, 0.66, 3, 9, 0.32);
     case 'plumes': return stand('plume', 1.0, 1.05, 3, 21, 0.34, bloom);
