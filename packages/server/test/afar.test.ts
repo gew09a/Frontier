@@ -30,7 +30,8 @@ describe('somebody far away', () => {
     a.onSnap = (snap) => {
       const d = Math.hypot(he.move.x - me.move.x, he.move.z - me.move.z), n = a.entities.has(b.id), f = a.afar.get(b.id);
       if (n && f) wrong.push(`both at ${d.toFixed(1)}`);
-      if (!n && !f && d < AFAR_M - 3) wrong.push(`nowhere at ${d.toFixed(1)}`);
+      // At this pace he comes six metres nearer between two words.
+      if (!n && !f && d < AFAR_M - 8) wrong.push(`nowhere at ${d.toFixed(1)}`);
       if (n && d > AOI_LEAVE + 2) wrong.push(`near at ${d.toFixed(1)}`);
       if (f && d < AOI_ENTER - 2) wrong.push(`afar at ${d.toFixed(1)}`);
       const now = n ? 'near' : f ? 'afar' : 'gone';
