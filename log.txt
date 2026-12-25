@@ -1,76 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 317ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 109ms
- ✓ packages/server/test/casting.test.ts (20 tests) 134ms
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 6 begun, 4 caught, 2 got away
+ ✓ packages/server/test/settlementLayouts.test.ts (4 tests) 54251ms
+   ✓ settlements on the real land (4)
+     ✓ there are some forty places the land suggests, and every one has room for a town 19652ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 33402ms
+     ✓ is the same every time, on both sides 362ms
 
- ✓ packages/server/test/pastimes.test.ts (13 tests) 12822ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 5991ms
-     ✓ wolves hunt, and now and then they really catch something 539ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 549ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2265ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 431ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 818ms
- ✓ packages/client/test/quick-batch.test.ts (6 tests) 240ms
- ✓ packages/client/test/director.test.ts (13 tests) 11ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2285ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 910ms
-     ✓ draws the whole of it as one well-formed picture 1346ms
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > is worth between a third and a half more damage at 50, and all of them end up close together
-Red Harvest 636 (+45%), Stormblood 630 (+43%), Cinderwright 613 (+48%), Starless 639 (+54%), Deadeye 666 (+40%), Briarfoot 666 (+40%), Packbond 673 (+42%)
-
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > makes a guard last a third to a half longer, and hit no softer
-Bulwark lasts +37%
-
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > lets a healer keep up: a sixth of a warrior a second at 5, not more than a third at 50
-a healer mends 18% of a warrior a second at 5, 36% at 50
-
-stdout | packages/server/test/talentPower.test.ts > enemies answer above level 10 > an everyday fight takes about five seconds at 8 and six from the teens on, at every level
-4.9 s, 87% left | 5.5 s, 85% left | 6.0 s, 84% left | 5.9 s, 87% left
-
- ✓ packages/server/test/talentPower.test.ts (5 tests) 4091ms
-   ✓ the power of a finished tree (4)
-     ✓ is worth between a third and a half more damage at 50, and all of them end up close together 1637ms
-     ✓ grows with the points: little at 10, a good part at 30, never backwards 1391ms
-     ✓ makes a guard last a third to a half longer, and hit no softer 470ms
-   ✓ enemies answer above level 10 (1)
-     ✓ an everyday fight takes about five seconds at 8 and six from the teens on, at every level 429ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 683ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 492ms
- ✓ packages/server/test/login.test.ts (6 tests) 15ms
- ✓ packages/shared/test/hops.test.ts (1 test) 1984ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 1982ms
-stdout | packages/server/test/wayRound.test.ts > getting round what stands in the way > one search costs little, found or not
-way round: 0.95 ms at worst
-
- ✓ packages/server/test/wayRound.test.ts (5 tests) 6095ms
-   ✓ getting round what stands in the way (5)
-     ✓ the wolves Greymaw calls come round his log 5669ms
-     ✓ nobody in the Barrowfield is a prisoner in his own crypt 373ms
- ✓ packages/client/test/town-houses.test.ts (2 tests) 5656ms
-   ✓ the houses of a town (2)
-     ✓ turn no wall without a window to anybody 3418ms
-     ✓ wear the colours of their country, walls and roof 2236ms
- ✓ packages/client/test/looks.test.ts (4 tests) 8ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 64ms
-
- Test Files  15 passed (15)
-      Tests  136 passed (136)
-   Start at  04:06:24
-   Duration  58.72s (tests 60%, import 29%, transform 10%)
-
-     Import  861 modules were evaluated 3310 times · 16.84s total, 29% of tracked time
-             ~12.46s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
-             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  04:06:27
+   Duration  57.83s (tests 94%, transform 5%, import 1%)
 
