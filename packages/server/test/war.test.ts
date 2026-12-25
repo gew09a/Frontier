@@ -150,8 +150,10 @@ describe('the Host', () => {
     g.step(25); expect(c.real).toBeNull(); expect(c.goneUntil).toBeGreaterThan(clockOf(g.w));
     const wagon = roads.find((q) => q.kind === 'wagon' && holdDef(q.to)!.region === 'hollowdown' && q !== c)!;
     teleportPlayer(g.zone, p, wagon.x + 62, wagon.z + 20); settled(p); expect(until(g, () => wagon.real !== null, 200)).toBe(true);
-    const cart = g.zone.npcs.get(wagon.real!.cart!)!, x = cart.move.x, z = cart.move.z;
-    g.step(120); expect(Math.hypot(cart.move.x - x, cart.move.z - z)).toBeGreaterThan(4);
+    const cart = g.zone.npcs.get(wagon.real!.cart!)!; let driven = 0;
+    // The way it has gone, not how far it has got: at the end of its road it turns round.
+    for (let k = 0; k < 12; k++) { const { x, z } = cart.move; g.step(10); driven += Math.hypot(cart.move.x - x, cart.move.z - z); }
+    expect(driven).toBeGreaterThan(4);
     teleportPlayer(g.zone, p, cart.move.x + 1.5, cart.move.z); interact(g.zone, p, cart.id, g.zone.now); expect(said(p)).toContain('escort');
     for (const id of [...wagon.real!.ids]) slay(g, p, g.zone.enemies.get(id)!);
     g.step(25); teleportPlayer(g.zone, p, cart.move.x + 2, cart.move.z); g.step(2);
