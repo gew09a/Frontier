@@ -18,16 +18,16 @@ import { COARSE, COVERS, COVER_MOST, FINE, patchUniforms, type Patch } from './p
  * an endless land is planted without the processor ever touching a blade.
  */
 const focus = { value: new THREE.Vector2() };
-/** The full one round the player and the thin one beyond it; and of the lawn that at his feet, and larger tufts further out. */
-type Crop = 'full' | 'wide' | 'lawn' | 'yard';
+/** The full one round the player and the thin one beyond it; what stands high is, a few paces off, the same tufts of fewer and broader blades; what lies low is not seen as far; and of the lawn that at his feet, and larger tufts further out. */
+type Crop = 'full' | 'near' | 'mid' | 'low' | 'wide' | 'lawn' | 'yard';
 /** Side of the tile the full crop lives on, and of the wider one that thins out into the distance. */
 const TILE = 62, WIDE = 132;
 /** What is grass takes height, dryness and wind from the look. */
 const GRASSY: ReadonlySet<CoverId> = new Set<CoverId>(['lawn', 'grass', 'turfgrass', 'tallgrass', 'plumes']);
 /** Side of the tile, tufts on it, and the number the shader knows the crop by. */
-const CROPS: Readonly<Record<Crop, readonly [tile: number, mode: number]>> = { full: [TILE, 0], wide: [WIDE, 1], lawn: [30, 2], yard: [84, 3] }, YARD_N = 7600;
+const CROPS: Readonly<Record<Crop, readonly [tile: number, mode: number]>> = { full: [TILE, 0], near: [TILE, 4], mid: [TILE, 5], low: [TILE, 6], wide: [WIDE, 1], lawn: [30, 2], yard: [84, 3] }, YARD_N = 7600;
 /** Between which distances one stands at all: the shader's own numbers, in PLACE. */
-const REACH: Readonly<Record<Crop, readonly [from: number, to: number]>> = { full: [0, 30.5], wide: [18, 63], lawn: [0, 14.6], yard: [6, 41.5] };
+const REACH: Readonly<Record<Crop, readonly [from: number, to: number]>> = { full: [0, 30.5], near: [0, 19], mid: [14, 30.5], low: [0, 24], wide: [18, 63], lawn: [0, 14.6], yard: [6, 41.5] };
 /** Everything of leaves and blades: a machine that cannot keep up gets less of it. */
 const STONY: ReadonlySet<CoverId> = new Set<CoverId>(['pebbles', 'moss', 'glowcaps']);
 /** What stands high enough to be seen from further off. */
@@ -99,7 +99,11 @@ const PLACE = /* glsl */`
   alive *= step( 0.05, foot.x ) * step( foot.z, 0.35 ) * ( glad < -0.5 ? step( wayShare( road, drift.a ), 0.6 ) * 0.85 : step( cHash( floor( b * 5.0 ) + 0.5 ) * 0.8 + 0.12, 1.0 - worn ) * ( 1.0 - 0.4 * worn ) * ( 1.0 + 0.25 * glad ) );` : 'alive *= step( way.g, 0.36 + 0.1 * dice ) * step( 2.7 + r * 0.8, road );'}
   alive *= step( 0.0, q.x ) * step( q.x, 1.0 ) * step( 0.0, q.y ) * step( q.y, 1.0 );
   ${PAINTED ? 'd /= uBlades.y;' : ''}
-  if ( uWideCrop > 2.5 ) alive *= smoothstep( 7.0, 13.0, d ) * ( 1.0 - smoothstep( 31.0, 41.5, d ) );
+  // One tuft sinks where the other comes up, in the same place.
+  if ( uWideCrop > 5.5 ) alive *= 1.0 - smoothstep( 16.5, 24.0, d );
+  else if ( uWideCrop > 4.5 ) alive *= smoothstep( 14.0, 18.0, d ) * ( 1.0 - smoothstep( 23.0, 30.5, d ) );
+  else if ( uWideCrop > 3.5 ) alive *= 1.0 - smoothstep( 15.0, 19.0, d );
+  else if ( uWideCrop > 2.5 ) alive *= smoothstep( 7.0, 13.0, d ) * ( 1.0 - smoothstep( 31.0, 41.5, d ) );
   else if ( uWideCrop > 1.5 ) alive *= 1.0 - smoothstep( 10.5, 14.6, d );
   else if ( uWideCrop > 0.5 ) {
     // Where the full crop ends, fewer and larger ones carry it on.
@@ -140,15 +144,15 @@ export interface Cover {
 }
 
 export function createGroundCover(patch: Patch): Cover {
-  const object = new THREE.Group(), view = new View(), made: { crop: Planted; mat: THREE.Material; n: number; slot: number; keep: { value: number }; tris: number; blades: boolean; /** What keeps the soil covered gives way last. */ lawn: boolean }[] = [], missing: { slot: number; wide: Crop }[] = [];
+  const object = new THREE.Group(), view = new View(), made: { crop: Planted; mat: THREE.Material; n: number; slot: number; keep: { value: number }; tris: number; blades: boolean; /** What keeps the soil covered gives way last. */ lawn: boolean; /** The same tufts once more: they cost nothing beyond the near ones. */ twin: boolean }[] = [], missing: { slot: number; wide: Crop }[] = [];
   object.name = 'foliage';
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(), geos = new Map<string, THREE.BufferGeometry>();
-  COVERS.forEach((id, slot) => { for (const wide of (id === 'lawn' ? ['lawn', 'yard'] : TALL.has(id) ? ['full', 'wide'] : ['full']) as Crop[]) missing.push({ slot, wide }); });
+  COVERS.forEach((id, slot) => { for (const wide of (id === 'lawn' ? ['lawn', 'yard'] : TALL.has(id) ? (PAINTED ? ['near', 'mid', 'wide'] : ['full', 'wide']) : [PAINTED ? 'low' : 'full']) as Crop[]) missing.push({ slot, wide }); });
 
   let thin = 1, settled = false;
   /** Kinds are made when they first grow somewhere near. */
   const make = (slot: number, wide: Crop): void => {
-    const id = COVERS[slot]!, [tile, mode] = CROPS[wide], n = wide === 'lawn' ? LAWN_MOST : wide === 'yard' ? YARD_N : Math.round(COVER_MOST.get(id)! * (wide === 'wide' ? 1.5 : 1)), rnd = mulberry32(31337 + slot * 97 + mode * 11), [lo, hi] = SCALE[id];
+    const id = COVERS[slot]!, [tile, mode] = CROPS[wide], n = wide === 'lawn' ? LAWN_MOST : wide === 'yard' ? YARD_N : Math.round(COVER_MOST.get(id)! * (wide === 'wide' ? 1.5 : 1)), rnd = mulberry32(31337 + slot * 97 + (mode > 3 ? 0 : mode) * 11), [lo, hi] = SCALE[id];
     const keep = { value: 1 };
     const [dry, deep] = WET[id] ?? [-9, 0.02], crop = new THREE.Vector4(tile, dry, deep, slot * 3);
     const mat = createWorldMaterial({
@@ -168,13 +172,13 @@ export function createGroundCover(patch: Patch): Cover {
       },
     });
     if (PAINTED) mat.side = THREE.DoubleSide;
-    const far = PAINTED && (wide === 'yard' || wide === 'wide'), model = `${id}${far ? ':far' : ''}`; let g = geos.get(model);
+    const far = PAINTED && (wide === 'yard' || wide === 'wide' || wide === 'mid'), model = `${id}${far ? ':far' : ''}`; let g = geos.get(model);
     if (!g) { g = propGeometry(coverProp(id, MARK, far)); geos.set(model, g); }
     const spots = new Float32Array(n * 16);
     for (let i = 0; i < n; i++) m.compose(p.set((rnd() - 0.5) * tile, 0, (rnd() - 0.5) * tile), q.setFromAxisAngle(up, rnd() * 6.283), s.setScalar(lo + (hi - lo) * rnd() ** 1.5)).toArray(spots, i * 16);
     const planted = createCrop(g, mat, spots, tile, ...REACH[wide]); planted.mesh.name = `cover-${id}`;
     object.add(planted.mesh);
-    made.push({ crop: planted, mat, n, slot, keep, tris: (g.index?.count ?? g.getAttribute('position').count) / 3, blades: PAINTED && !STONY.has(id), lawn: id === 'lawn' });
+    made.push({ crop: planted, mat, n, slot, keep, tris: (g.index?.count ?? g.getAttribute('position').count) / 3, blades: PAINTED && !STONY.has(id), lawn: id === 'lawn', twin: wide === 'mid' });
   };
 
   return {
@@ -187,7 +191,7 @@ export function createGroundCover(patch: Patch): Cover {
       // Nobody submits what cannot stand here: of a kind that is rare in this country only the first few are looked at. Round trunks more grows than elsewhere.
       let sum = 0, bed = 0;
       const part = (f: (typeof made)[number]): number => { const t = patch.there[f.slot]!; return t <= 0.02 ? 0 : PAINTED ? Math.min(1, t * 1.9) : 1; };
-      for (const f of made) if (f.lawn) bed += f.n * f.tris * part(f); else sum += f.n * f.tris * part(f);
+      for (const f of made) if (f.lawn) bed += f.n * f.tris * part(f); else if (!f.twin) sum += f.n * f.tris * part(f);
       // Slowly, so that nobody sees a meadow blink when one more kind comes into reach.
       const want = Math.min(1, Math.max(most * 0.3, most - bed) / Math.max(1, sum));
       if (!settled) { thin = want; settled = true; } else thin += (want - thin) * (thin > want ? 0.08 : 0.02);

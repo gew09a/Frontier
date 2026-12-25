@@ -4,6 +4,10 @@ import { diffTales, seenFrom, taleLogFrom, type TaleRow } from '../src/db/tales.
 import { setLevel } from '../src/sim/combat/progression.ts';
 import { onActivity, type Activity } from '../src/world/realm/activity.ts';
 import { installRealLand } from '../src/world/land.ts';
+import { spawnPlayer } from '../src/sim/world.ts';
+import { teleportPlayer } from '../src/sim/teleport.ts';
+import { tickZone } from '../src/sim/tick.ts';
+import { tellScenes } from '../src/world/realm/scenes.ts';
 import { inOrder, play, type Played } from './realmPlay.ts';
 
 beforeAll(() => { installRealLand(); });
@@ -141,7 +145,7 @@ describe('a thing to use on somebody', () => {
 describe('a place to hold and somebody to walk with', () => {
   it('begins, tells everybody who takes part, and is over when they leave; then it can be begun again', () => {
     const t = having((x) => x.goals.some((q) => q.t === 'defend')), g = ready(t), at = g.wire(t.id)!.goals[0]!, goal = t.goals.find((q) => q.t === 'defend')! as Extract<TaleDef['goals'][number], { t: 'defend' }>;
-    const begin = (): void => { g.go(at.x + 0.8, at.z); const e = [...g.zone.npcs.values()].find((o) => o.thing?.id === goal.thing)!; g.say({ t: 'interact', id: e.id }); g.run(e.thing!.ms + 400); };
+    const begin = (): void => { g.go(at.x + 0.8, at.z); const it = () => [...g.zone.npcs.values()].find((o) => o.thing?.id === goal.thing); for (let i = 0; i < 40 && !it(); i++) g.run(250); const e = it()!; g.say({ t: 'interact', id: e.id }); g.run(e.thing!.ms + 400); };
     begin();
     expect(g.zone.realm!.scenes).toHaveLength(1);
     expect(g.last('scene')).toMatchObject({ tale: t.id, text: expect.any(String), at: { r: expect.any(Number) } });
@@ -154,6 +158,13 @@ describe('a place to hold and somebody to walk with', () => {
     expect(g.wire(t.id)!.parts).toEqual(t.goals.map(() => 0));
     begin();
     expect(g.zone.realm!.scenes).toHaveLength(1);
+    // Somebody with the same work comes by, and somebody reconnects: both read at once what the others read.
+    g.run(3000);
+    const s = g.zone.realm!.scenes[0]!, friend = spawnPlayer(g.zone, 'Friend', 'mage'), told = (): unknown[] => friend.outbox.filter((m) => m.t === 'scene');
+    friend.tales = g.p.tales; teleportPlayer(g.zone, friend, at.x + 3, at.z);
+    friend.outbox.length = 0; for (let i = 0; i < 12 && told().length === 0; i++) tickZone(g.zone, g.zone.now + 50);
+    expect(s.crew.has(friend.id)).toBe(true); expect(told()).toMatchObject([{ tale: t.id, text: s.text }]);
+    friend.outbox.length = 0; tellScenes(g.zone, friend); expect(told()).toMatchObject([{ tale: t.id, text: s.text }]);
   });
   it('whoever is walked with waits for company, and is at home again when it fails', () => {
     const t = having((x) => x.goals.some((q) => q.t === 'escort')), g = ready(t), goal = t.goals.find((q) => q.t === 'escort')! as Extract<TaleDef['goals'][number], { t: 'escort' }>, home = PEOPLE[goal.who];

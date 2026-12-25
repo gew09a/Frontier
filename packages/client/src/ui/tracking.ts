@@ -1,8 +1,8 @@
-import { countryOf, leavesHome, nodeAt, PEOPLE, TALES, zoneOfTale, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { byStone, countryOf, leavesHome, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
-import { isOverMyHead, nearestGoal, nextAfter, openPage, wantedBy } from './logic/tales.ts';
+import { isOverMyHead, nearestGoal, nextAfter, nextOffer, openPage, wantedBy } from './logic/tales.ts';
 import { loadPins, MOST_TRACKED, pin, savePins, settlePins, unpin } from './logic/tracked.ts';
 import type { Ui } from './ui.ts';
 
@@ -39,6 +39,8 @@ export interface Tracking {
   readonly quest: WireQuest | null;
   /** Where the arrow for this task points: to its goal, but once there at the nearest enemy or thing that counts (for beginners: the nearest one without friends). */
   aim(task: Task): Goal;
+  /** On the continent it can be a long way there. When a waystone spares me most of it, the arrow goes to the stone, and this is the one to ask it for. */
+  by(task: Task): Site | null;
   /** This enemy counts for something I am doing. */
   wants(e: ClientEntity): boolean;
   follow(id: string): void;
@@ -56,6 +58,9 @@ const taleTask = (t: WireTale): Task[] => { const d = TALES[t.id]; return d ? [{
 /** The way to whoever has the next page: an errand that nobody has given me, so that the arrow does not stop where the work does. */
 const pageTask = (d: TaleDef): Task => { const who = PEOPLE[d.giver], id = `next:${d.id}` as TaleDef['id']; return { kind: 'tale', asks: true, id, name: d.name, ready: true, foes: NONE, things: NONE, t: { id, status: 'ready', parts: [0], goals: [{ x: who.x, z: who.z, r: 4 }] }, d: { ...d, id, ender: d.giver, goals: [{ t: 'talk', label: `See ${who.name}` }] } }; };
 
+/** Nobody asks for this either: the vale is done, and the coach stands there. */
+const COACH: TaleDef = { ...TALES['tale:road']!, id: 'tale:coach' as TaleDef['id'], name: 'The Coach to Hollowdown', giver: 'bram' };
+
 const browserStore = (): Storage | null => { try { return window.localStorage; } catch { return null; } };
 
 export function createTracking(ui: Ui): Tracking {
@@ -67,10 +72,19 @@ export function createTracking(ui: Ui): Tracking {
   let known = new Set<string>();
   const gaveUp = new Set<string>();
 
+  /** Who the arrow goes to when nobody has asked me for anything I could do: the next page, then whoever has something for me, and at the end of Briarvale the coach. */
+  const whoNext = (mine: readonly Task[]): TaleDef | null => {
+    const me = state.me, vale = zone === 'briarvale', c = state.classId ?? 'warrior';
+    if (!me || (!vale && zone !== 'continent')) return null;
+    const page = vale ? openPage(tales, level) : null;
+    if (page || mine.some((x) => x.kind === 'tale' && !isOverMyHead(x, level))) return page;
+    return nextOffer(tales, level, c, vale ? null : regionAt(me.x, me.z), me.x, me.z) ?? (vale && tales.done.has('tale:road') ? COACH : null);
+  };
+
   const settle = () => {
     quests = state.quests; tales = state.tales; zone = state.zone; level = state.me?.level ?? 1;
     const q = quests.log.map(questTask), t = tales.log.flatMap(taleTask), all = [...q, ...t], here = (x: Task): boolean => (x.kind === 'quest' ? 'frontier' : zoneOfTale(x.d)) === zone || (x.kind === 'tale' && (zone === 'continent' || zone === 'briarvale') && leavesHome(x.d, x.ready, state.classId ?? 'warrior'));
-    const page = zone === 'briarvale' ? openPage(tales, level) : null, was = tasks.find((x) => x.kind === 'tale' && x.asks);
+    const page = whoNext(all.filter(here)), was = tasks.find((x) => x.kind === 'tale' && x.asks);
     tasks = [...all.filter(here), ...(page ? [was && was.id === `next:${page.id}` ? was : pageTask(page)] : [])];
     elsewhere = zone === 'sandbox' ? [] : all.filter((x) => !here(x));
     // Whoever just took a task wants to be shown the way.
@@ -111,7 +125,10 @@ export function createTracking(ui: Ui): Tracking {
     if (!e.hostile || e.state === 'dead') return false;
     return task.kind === 'quest' ? questWants(task.q, e) : task.foes.has(e.def);
   };
-  const aim = (task: Task): Goal => {
+  const STONE_M = 4.5, stone: Goal = { x: 0, z: 0, r: STONE_M };
+  const way = (g: Goal): ReturnType<typeof byStone> => { const me = state.me; return me && zone === 'continent' && Number.isFinite(g.r) ? byStone(me, g, (id) => state.ways.has(id)) : null; };
+  const aim = (task: Task): Goal => { const g = goalNow(task), w = way(g); if (!w) return g; const at = waystoneAt(w.from); stone.x = at.x; stone.z = at.z; return stone; };
+  const goalNow = (task: Task): Goal => {
     const me = state.me, goal = task.kind === 'quest' ? goalOf(task.q) : nearestGoal(task.t.goals, me?.x ?? 0, me?.z ?? 0) ?? NOWHERE;
     if (task.ready || !me) return goal;
     // In the frontier only the raiders of one place count. What a tale is after counts wherever I meet it.
@@ -135,6 +152,7 @@ export function createTracking(ui: Ui): Tracking {
     get followed() { fresh(); return followed; },
     get quest() { fresh(); return followed?.kind === 'quest' ? followed.q : null; },
     aim,
+    by: (task) => way(goalNow(task))?.to ?? null,
     wants(e) { for (let i = 0; i < tasks.length; i++) if (counts(tasks[i]!, e)) return true; return false; },
     get pinned() { fresh(); return pinned; },
     pin(which, on) { pinned = on ? pin(pinned, which, id) : unpin(pinned, which); savePins(store, pinsOf, pinned); },

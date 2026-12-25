@@ -24,6 +24,7 @@ import { hillSteps } from './skyline.ts';
 import { bushes } from './undergrowth.ts';
 import { createWater } from './water.ts';
 import { villageSteps } from '../continent/streets.ts';
+import { spanOf } from '@frontier/shared/town';
 
 /** Player movement that triggers a fresh near/far pass. */
 const REFRESH_M = 6;
@@ -45,7 +46,7 @@ export interface ValeEnvironment extends EnvironmentView { /** Triangles per mod
 /** What stands for a structure here. */
 export const drawnAs = (s: Structure): KitId => (roomOf(s) ? OPEN[s.kind]![0] : s.kind === 'field' ? 'grain' : s.kind);
 /** How it stands: at the lake as high as the water says, elsewhere as the ground lies. */
-const footing = (s: Structure): Stand => { const y = standsOn(s); return y === valeLand(s.x, s.z) ? leanOf(s, valeLand) : { y, right: 0, front: 0 }; };
+const footing = (s: Structure): Stand => { const y = standsOn(s); return y === valeLand(s.x, s.z) ? leanOf(s, valeLand, spanOf(s.kind)) : { y, right: 0, front: 0 }; };
 /** What of the dressing lies on the ground, and does not hang on something. */
 const LAID: ReadonlySet<KitId> = new Set<KitId>(['fresh_grave', 'rails', 'mossstones', 'stones', 'driftwood', 'papyrus']);
 /** The same for what only lies about: as wide as it is long. */

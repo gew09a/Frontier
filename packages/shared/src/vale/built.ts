@@ -636,7 +636,7 @@ put('spring_head', -48.4, 16.4, 0.98); steps('log_step', [[-126.4, 161.4], [-122
  * Larkwell has grown since: narrow houses wall to wall where there was a gap beside the guildhall, on the Close. Their doors are shut, nobody is
  * looked for there. Written last, so that everything older keeps the look it had.
  */
-list.push({ kind: 'gable_house', x: TOWN.x + 11.2, z: TOWN.z + 28.4, yaw: 0.02, s: 1, seed: 6 }, { kind: 'gable_house', x: TOWN.x + 16.1, z: TOWN.z + 28.3, yaw: -0.01, s: 1, seed: 3 });
+list.push({ kind: 'townhouse', x: TOWN.x + 10.3, z: TOWN.z + 29.4, yaw: 0.02, s: 1, seed: 7 }, { kind: 'fine_house', x: TOWN.x + 16.4, z: TOWN.z + 29.3, yaw: -0.01, s: 1, seed: 4 });
 
 /**
  * Two of a kind side by side should not have the same look. Everything here was given its dice one by one; now each looks round, and turns

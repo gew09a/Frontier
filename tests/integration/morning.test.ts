@@ -49,7 +49,7 @@ describe('somebody from this morning', () => {
     expect(isOverHead(p.move.x, p.move.z, level), `at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}`).toBe(false);
     // The marks: nobody shouts for him who has only work that is behind him.
     const offers = VALE_PERSON_IDS.flatMap((id) => talesAt(p, id as PersonId)), gold = offers.filter((q) => q.status === 'available').map((q) => TALES[q.id]!);
-    for (const t of gold) expect(isPast(t, level), `${t.name}, for level ${t.level}, at level ${level}`).toBe(false);
+    for (const t of gold) expect(isPast(t, level, (id) => p.tales.done.includes(id)), `${t.name}, for level ${t.level}, at level ${level}`).toBe(false);
     // The arrow: there is work for him, or a page, and the page leads somewhere that is not behind him.
     const page = openPage({ done: new Set(p.tales.done), log: p.tales.active.map((t) => ({ id: t.id })) } as unknown as Parameters<typeof openPage>[0], level), mine = [...p.tales.active.map((t) => TALES[t.id]!), ...gold].filter((t) => !t.page && t.level >= level - 1);
     expect(mine.length > 0 || page !== null, 'something to do').toBe(true);
