@@ -16,15 +16,18 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 6 tests using 1 worker
+Running 9 tests using 1 worker
 
-(node:2996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:2976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m2-ranger.spec.ts:15:3 › M2 ranger › Quick Shot on the run builds focus (3.2s)
-  ✓  2 tests/e2e/m2-ranger.spec.ts:34:3 › M2 ranger › Aimed Shot takes its time and hits hard (2.4s)
-  ✓  3 tests/e2e/m2-ranger.spec.ts:44:3 › M2 ranger › Poison Arrow keeps ticking (5.6s)
-  ✓  4 tests/e2e/m2-ranger.spec.ts:53:3 › M2 ranger › Volley rains on a group (3.2s)
-  ✓  5 tests/e2e/m2-ranger.spec.ts:69:3 › M2 ranger › Disengage leaps about 9 m away from what I face (1.6s)
-  ✓  6 tests/e2e/m2-ranger.spec.ts:87:3 › M2 ranger › picture: Volley landing (10.6s)
+  ✓  1 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 44.1 kHz (6.2s)
+  ✓  2 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 48 kHz (3.5s)
+  ✓  3 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 96 kHz (3.6s)
+  ✓  4 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 192 kHz (3.8s)
+  ✓  5 tests/e2e/m7-machines.spec.ts:28:3 › M7 other machines › the front door by hand, at 48 kHz: the form gives way to the world (4.0s)
+  ✓  6 tests/e2e/m7-machines.spec.ts:39:3 › M7 other machines › a browser that blocks site storage: nothing is remembered, everything works (3.2s)
+  ✓  7 tests/e2e/m7-machines.spec.ts:49:3 › M7 other machines › sound that does not work at all costs the sound, not the game (2.6s)
+  ✓  8 tests/e2e/m7-machines.spec.ts:56:3 › M7 other machines › a part that breaks on this machine is left out, and said so in the console (2.7s)
+  ✓  9 tests/e2e/m7-machines.spec.ts:64:3 › M7 other machines › a server that never lets anybody in: after a while the page says where it stopped (27.3s)
 
-  6 passed (1.1m)
+  9 passed (1.3m)
