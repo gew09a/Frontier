@@ -1,5 +1,4 @@
-street-f {"calls":193,"triangles":4182960,"programs":47,"geometries":83,"createMs":7427,"updateMs":0.357}
-gate-f {"calls":85,"triangles":1674004,"createMs":7427,"updateMs":0.57}
-market-f {"calls":77,"triangles":1173762,"createMs":7427,"updateMs":0.438}
-farm-f {"calls":62,"triangles":1277967,"createMs":7427,"updateMs":0.273}
-farmhouse-f {"calls":57,"triangles":1250112,"createMs":7427,"updateMs":0.237}
+streetdusk-p {"calls":213,"triangles":4945383,"programs":49,"geometries":84,"createMs":4313,"updateMs":0.212}
+objects-p {"calls":96,"triangles":1849870,"createMs":4313,"updateMs":0.267}
+houses-p {"calls":84,"triangles":1902400,"createMs":4313,"updateMs":0.198}
+trees-p {"calls":90,"triangles":1878874,"createMs":4313,"updateMs":0.138}
