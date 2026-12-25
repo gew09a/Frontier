@@ -1,119 +1,90 @@
+   73:52 59% life 73% to spend, at -2977,503: elderwood:bark_stripper15 2 m 100%, elderwood:bark_stripper15 2 m 100%, elderwood:ringer15 19 m 3%
+   73:54 28% life 72% to spend, at -2977,503: elderwood:bark_stripper15 2 m 100%, elderwood:bark_stripper15 2 m 100%
+   73:56 9% life 71% to spend, at -2977,503: elderwood:bark_stripper15 2 m 62%, elderwood:bark_stripper15 2 m 100%
+        began at 100%, 11 s, most at once 3, potions 5: Ringer 15 after 0 s dead, Bark Stripper 15 after 0 s 100%, Bark Stripper 15 after 0 s 62%
+73:56  fell at -2977, 503, beside elderwood:bark_stripper 15, elderwood:bark_stripper 15
+73:56  L16  event   died
+74:06  L16          the arrow: Ines of the Wet Alder (711 m) has Brown
+74:07  L16          by waystone from Thornglade to Rootholm
+track -3248,1452 -3216,1449 -3183,1444 -3179,1443 -3179,1443 -3160,1440 -3164,1440 -3152,1440 -3155,1440 -3167,1440 -3174,1440 -3181,1440 -3187,1440 -3194,1441 -3200,1441 -3208,1442 -3214,1443 -3221,1443 -3227,1445 -3234,1446 -3240,1447 -3220,1439 -3187,1437 -3154,1437 -3125,1430 -3114,1399 -3111,13
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/vale.test.ts (26 tests) 10923ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 10147ms
-stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
-Highmoor: enemy pressure rises from 0 to 30 of 100.
-Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
-Ashen Ford: the land passes from nobody to the enemy.
-Ashen Ford: the enemy builds an Outpost.
-Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
-Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
-Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
-Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
-Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
-Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
-Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
-Millbrook: all enemies there except bosses move 20% faster for 2 game days.
-Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
-A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
-
- ✓ packages/server/test/dm.test.ts (24 tests) 1814ms
-   ✓ the levers (4)
-     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 756ms
-     ✓ spawn_world_boss: in the open, under his own name, measured by the crowd, slain or gone after two days 356ms
- ✓ packages/server/test/server.test.ts (15 tests) 48144ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 5891ms
-     ✓ serves static files without ever leaving the folder 355ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4428ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3381ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20372ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4748ms
-     ✓ shows other players running, jumping and stopping 1297ms
-     ✓ bounds a client that sends commands 10x too fast 4323ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 550ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 605ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 462ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 508ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 468ms
- ✓ packages/server/test/quests.test.ts (8 tests) 734ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 608ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 741ms
-   ✓ says the same to a server and to a browser that has every number off the wire 602ms
- ✓ packages/server/test/open.test.ts (52 tests) 35909ms
-   ✓ the open country of hollowdown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 1188ms
-   ✓ the open country of sallowfen (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 494ms
-   ✓ the open country of elderwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 329ms
-   ✓ the open country of skerrow (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 516ms
-   ✓ the open country of dawnreach (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 541ms
-   ✓ the open country of highmarch (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 395ms
-   ✓ the open country of amberveldt (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 462ms
-   ✓ the open country of jadewater (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 437ms
-   ✓ the open country of sunscar (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 420ms
-   ✓ the open country of frostmere (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 455ms
-   ✓ the open country of gloamwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 422ms
-   ✓ the open country of palewaste (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 478ms
-   ✓ the open country of cinderlands (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 513ms
-   ✓ the open country of stormcrown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 514ms
-   ✓ the open country of wyrmspine (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 345ms
-   ✓ the open country of riven (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 495ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 1226ms
-     ✓ put nobody into a wall, a rock or a house 2923ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 971ms
-     ✓ leave the places of a much weaker neighbour in peace 17826ms
-     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 334ms
-     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 307ms
-     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 371ms
-     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 402ms
-     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 376ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 38ms
- ✓ packages/shared/test/bounds.test.ts (6 tests) 4126ms
-   ✓ once round the bounds (6)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 4106ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 12ms
- ✓ packages/client/test/steering.test.ts (15 tests) 11ms
- ✓ packages/server/test/firstSteps.test.ts (4 tests) 5788ms
-   ✓ the first five minutes of a warrior (1)
-     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 4860ms
-   ✓ Pip (1)
-     ✓ runs along to the gate and no further, and is there when one comes back 610ms
- ✓ packages/client/test/host.test.ts (4 tests) 814ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 783ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 15ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 326ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 11ms
- ✓ packages/client/test/party.test.ts (4 tests) 20ms
-
- Test Files  16 passed (16)
-      Tests  215 passed (215)
-   Start at  13:44:28
-   Duration  128.40s (tests 86%, import 7%, transform 6%)
-
+ranger: level 16 after 75 min, 19 deaths, 82 kills, 10 quests, 31903 coins; xp discovery 7550, kill 16199, objective 1070, quest 19225
+levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 17:51  16 at 58:08
+more than 3 min without news: 9:03-13:28 after died; 58:11-61:42 after Boiled Spaulders of Hail (uncommon shoulders 16)
+time: walk 54%, fight 20%, read 9%, rest 6%, work 4%, idle 5%, dead 3%; words 6% of it all, the rest of the reading is buttons and lessons (offers 3.0%, buttons 2.6%, rewards 2.2%, scenes 0.4%, lessons 0.4%, shops 0.4%, clothes 0.2%); walking with nobody and nothing near 441 s
+min  walk fight read rest work  alone  where | new
+  0    22   17    0    0   21     3  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Rootholm; level level 2; place Third Milestone; person Ilse Garrod; foe Hedge Boar; foe Toll Archer; foe Tollman; place The Long Hedges
+  1    27    0    0    0   32     0  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+  2    60    0    0    0    0     0  The Long Hedges, The Nine Aunts, The Windfalls | place The Nine Aunts; foe Harpy Scold; foe Tor Ram; foe Stone Harpy; foe Mast Boar; place The Windfalls; foe Fern Wolf; foe Walking Windfall
+  3    60    0    0    0    0     4  The Windfalls, Thornglade | foe Old Stagger; place Thornglade
+  4    42    0   11    0    4    31  Thornglade | person Bettany of the Bent Thorn; quest By Your Leave
+  5    22    0   38    0    0    16  Thornglade | done By Your Leave; quest The One With the Nail In; quest If the Road's In
+  6    29    0   25    0    0    14  Thornglade | quest Which Side Is In; person Hedge Gate Board; quest Pigs at the Roots; person Dunstan of the Wet Alder; quest It Has Fooled Two Magistrates; person Agnes of the Low Elm
+  7    51    0    0    0    8     4  Thornglade, The Windfalls | 
+  8    20   31    0    0    7     0  The Windfalls | 
+  9    12   26    0   12    1     2  The Windfalls | event died
+ 10     9   30    0   16    2     2  The Windfalls | 
+ 11    48    0    0    0   11     0  The Windfalls | 
+ 12    18   18    0   18    4     0  The Windfalls | 
+ 13    19    0   33    0    0     0  The Windfalls, Thornglade | done It Has Fooled Two Magistrates; quest Look at the Smoke
+ 14    29    0   29    0    0    19  Thornglade | done The One With the Nail In; gear Oxhide Leggings of the Kiln (uncommon legs 14); gear Oxhide Leggings of the Kiln (uncommon legs 14); quest Like a Man Going to Bed
+ 15    48    0    2    0    8     9  Thornglade, The Windfalls | quest Road, Clearing Of
+ 16     8   47    0    0    3     0  The Windfalls | 
+ 17    21   10   10   11    1     3  The Windfalls, Thornglade | gear Boiled Bracers of the Whetstone (uncommon wrists 17); level level 15
+ 18    33    0   23    0    0    15  Thornglade | done Like a Man Going to Bed; person Iven of the Nettle Oak; person Hew of the Nettle Oak; quest One Hand Wide
+ 19    22   15   11    9    1    10  Thornglade, The Ringed Acre | quest We Have Kept Your Tree; foe Bark Stripper; place The Ringed Acre; foe Ringer; foe Deathwatch Beetle
+ 20    21   19    0   19    1     0  The Ringed Acre | 
+ 21    38    9    0   12    1     4  The Ringed Acre | 
+ 22    33   19    0    0    0     0  The Ringed Acre, The Listening Stones | event died; place The Listening Stones; foe Crowned Stag; foe Landlord; foe Moss Bear
+ 23    21   24    0   15    1     0  The Ringed Acre | 
+ 24    31   17    0    0    3    14  The Ringed Acre, Thornglade | event died
+ 25    46   13    0    0    1     2  Thornglade | foe Small Change
+ 26    28    8   22    0    0     0  Five Nights, The Burning Ground | person Jessamy Sleight; place Five Nights; person A Plank; person Nolly Sleight; done Look at the Smoke; quest The Stool With One Leg; place The Burning Ground
+ 27    19   22    0    0    3     1  The Burning Ground, Five Nights | event The Stool With One Leg: They are coming; event The Stool With One Leg: Wave 1 of 3; event died
+ 28    60    0    0    0    0     0   | foe Lamp Moth; foe Twice-Fired; foe Host Crossbow; foe Toll Captain; foe Sapper
+ 29    60    0    0    0    0     3  Rootholm | foe Handprint Pike; foe Ash Hound; foe Rain Toad; person Perrin of the Long Lime; person Tove of the Twice-Struck
+ 30    38    0   20    0    0     0  Rootholm | person Yarrow of the Three Sisters; person Marl of the Twice-Struck; person Linnet of the Quiet Holly; person Ysmay of the Quiet Holly; person Mab of the Long Lime; person Knocking Post; person Thursday; person Idony Pask; person Oda of the Split Ash; 
+ 31    16    0   39    0    0     0  Rootholm | skill Volley 3; skill Jaw Trap 1; skill Rattling Shot 2; skill Quick Shot 4
+ 32    34    0   23    0    0    16  Rootholm | done A Twig, Bent Double; gear Oxhide Belt of Hail (uncommon waist 15); gear Oxhide Belt of Hail (uncommon waist 15); person Garn of the Hollow Beech; person Tansy of the Split Ash; quest Somebody Drinks the Lamps
+ 33    16   31    0   10    2     0  The Leaffall | place The Leaffall
+ 34     2   41    2   14    2     0  The Leaffall | gear Bronze Brazier Stone (common trinket 16)
+ 35     4   39    0   15    2     1  The Leaffall | 
+ 36    40    4    0   14    0    17  The Leaffall, Rootholm | 
+ 37    36    0   22    0    0     9  Rootholm, The Heart's Ground | done Somebody Drinks the Lamps; gear Bronze Signet of Hail (uncommon finger 16); gear Bronze Signet of Hail (uncommon finger 16); quest You've Missed One; person Maris of the Leaner; foe Emptied Oak; foe Fairlight Tapper; place The 
+ 38    36   15    0    0    0     5  The Heart's Ground, Rootholm | foe Fairlight Lampman; event died; person Quennel Ashby-Low
+ 39    23   23    2    0    1    13  The Heart's Ground, Rootholm, Thornglade | event died
+ 40    29   23    2    5    1     7  Thornglade, The Ringed Acre | gear Woollen Drape of the West Wind (uncommon back 15)
+ 41    33    5    0   12    9     1  The Ringed Acre | 
+ 42    23   23    2    0    0     0  The Ringed Acre, Thornglade, Five Nights, The Burning Ground | event died
+ 43    19   12    5    0    4     0  The Burning Ground, Five Nights, The Deep Fern | event died; place The Deep Fern
+ 44    57    0    1    0    0     0  The Deep Fern | person Hollis of the Long Lime
+ 45    46    0    6    0    0     2  Five Nights, Rootholm | 
+ 46    60    0    0    0    0     0   | 
+ 47    50   10    0    0    0     0  The Deep Fern, The Weeping Rows | foe Quick Resin; place The Weeping Rows
+ 48    31    7    6    0    0     6  The Weeping Rows, Mossmouth, Rootholm, Thornglade | event died; person Coll Tarrant; person Tide Board; place Mossmouth
+ 49    27   18    2    0    1     7  Thornglade, The Ringed Acre, Five Nights, The Burning Ground | event died
+ 50    13   21    2    0    4     0  The Burning Ground, Five Nights, Rootholm | event died
+ 51    39    0   11    0    0     9  Rootholm, Mossmouth | person Wilmot Dace; person Odger Tull
+ 52    47    0    1    0    0    18  Mossmouth | person Petra Vell
+ 53    25   13    2    0    0     9  The Weeping Rows, Mossmouth, Rootholm | event died
+ 54    47   10    1    0    0     6  Rootholm, The Leaffall | person Ines of the Wet Alder
+ 55    54    1    2    0    0    33  Rootholm, Mossmouth, Moss Gate | place Moss Gate
+ 56    33   13    0   12    1     0  Moss Gate | 
+ 57    54    0    4    0    0    28  Moss Gate, Mossmouth, Thornglade | 
+ 58    41    0   12    0    1     4  Thornglade | level level 16; done Which Side Is In; gear Boiled Spaulders of Hail (uncommon shoulders 16); gear Boiled Spaulders of Hail (uncommon shoulders 16)
+ 59    41   19    0    0    1    26  Thornglade, The Ringed Acre | 
+ 60    19    8    0   23    7     0  The Ringed Acre | 
+ 61    36    0   22    0    0    11  The Ringed Acre, Thornglade | done One Hand Wide; quest But You'd Have More Bark
+ 62    31   11    6    0    0    11  Thornglade, The Ringed Acre | quest Rings; event died
+ 63    29   16    0   12    3    11  Thornglade, The Ringed Acre | 
+ 64    25   16    0   13    5     0  The Ringed Acre | 
+ 65    31   11    3    0    3     8  The Ringed Acre, Thornglade | event died
+ 66    44   16    0    0    0     4  The Ringed Acre | foe Rafe Coyle
+ 67    22   28    0    0    1     0  The Ringed Acre, The Listening Stones | event died
+ 68    19   32    0    0    0     0  The Ringed Acre, The Listening Stones | event died
+ 69    35   17    0    7    1     0  The Listening Stones, The Ringed Acre | 
+ 70    29   23    0    0    1     0  The Ringed Acre, The Listening Stones | event died
+ 71    27   16    0   17    1     0  The Ringed Acre | 
+ 72    26   24    0    9    1     0  The Ringed Acre | foe Ash Levy; foe Fire-Pot Boy
+ 73    31   12    3    0    0    11  The Ringed Acre, Thornglade | event died; event died
+ 74    36   13    2    0    0    15  The Ringed Acre, Thornglade, Rootholm, The Leaffall | 
