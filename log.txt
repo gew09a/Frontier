@@ -1,81 +1,26 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/finds.test.ts (93 tests) 132146ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 557ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2129ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1627ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 456ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 680ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1024ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1098ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 776ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 616ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2127ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1396ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2033ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1502ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2361ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 983ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1854ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 3972ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1406ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 794ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1881ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 696ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 803ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 593ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 561ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 420ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1483ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 648ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1411ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 411ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 552ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1164ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 529ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 942ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 2963ms
-     ✓ finds and settles everything there is in hollowdown 8626ms
-     ✓ finds and settles everything there is in sallowfen 3783ms
-     ✓ finds and settles everything there is in elderwood 5068ms
-     ✓ finds and settles everything there is in skerrow 3719ms
-     ✓ finds and settles everything there is in dawnreach 6809ms
-     ✓ finds and settles everything there is in highmarch 6287ms
-     ✓ finds and settles everything there is in amberveldt 7190ms
-     ✓ finds and settles everything there is in jadewater 11112ms
-     ✓ finds and settles everything there is in sunscar 5402ms
-     ✓ finds and settles everything there is in frostmere 4888ms
-     ✓ finds and settles everything there is in gloamwood 4260ms
-     ✓ finds and settles everything there is in palewaste 3605ms
-     ✓ finds and settles everything there is in cinderlands 5088ms
-     ✓ finds and settles everything there is in stormcrown 3401ms
-     ✓ finds and settles everything there is in wyrmspine 2456ms
-     ✓ finds and settles everything there is in riven 3630ms
-     ✓ is told by whoever knew the name on a stone, once 769ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 998ms
-
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  04:10:27
-   Duration  136.88s (tests 97%, transform 3%, import 1%)
-
+server stood still for 967 ms at tick 1
+33 s: ground ready
+43 s: everybody is there
+60 people on 10 km by 10 km, 3 of them flying, 0 to 200 ms, 4 min
+min 1: tick mean 11.8, p95 21.2, max 37 ms, cpu per tick 22.6 (p95 53.3) ms, skipped 0; heap 273, rss 951 MB; 60 players, 6235 enemies (889 awake), 1328 cells, 2225 blocks; load 0.9
+min 2: tick mean 9.8, p95 14.2, max 33 ms, cpu per tick 17.1 (p95 27.5) ms, skipped 0; heap 277, rss 982 MB; 60 players, 5641 enemies (749 awake), 1250 cells, 1925 blocks; load 0.4
+min 3: tick mean 8.6, p95 12.4, max 22 ms, cpu per tick 14.3 (p95 21.1) ms, skipped 0; heap 277, rss 981 MB; 60 players, 5261 enemies (744 awake), 1149 cells, 1637 blocks; load 1.1
+min 4: tick mean 8.7, p95 12.8, max 22 ms, cpu per tick 14.1 (p95 19.5) ms, skipped 0; heap 280, rss 990 MB; 60 players, 4972 enemies (725 awake), 1118 cells, 1534 blocks; load 0.7
+69.5 km on foot, 1.8 of them swimming, 32.5 km in the air
+288638 snapshots, 98 corrections above 5 cm, worst 77.4 cm; this process froze 1 times; 0 disconnected; traffic down 10.4 KB/s each
+   51 walking at -2657, 2019 28.5 cm: ack 1559 (+3), 10 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.18/0.01/-0.22, input 0.62/0.79, dashes 0
+   51 walking at -2657, 2019 33.0 cm: ack 1562 (+3), 10 pending, 53 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.21/0.01/-0.26, input 0.62/0.79, dashes 0
+   51 walking at -2657, 2020 22.0 cm: ack 1564 (+2), 11 pending, 46 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.14/0.00/-0.17, input 0.62/0.79, dashes 0
+   51 walking at -2657, 2019 44.0 cm: ack 1568 (+4), 10 pending, 49 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.28/0.01/-0.34, input 0.62/0.79, dashes 0
+   51 walking at -2657, 2019 33.0 cm: ack 1571 (+3), 10 pending, 53 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.21/0.01/-0.26, input 0.62/0.79, dashes 0
+   51 walking at -2657, 2020 22.0 cm: ack 1573 (+2), 11 pending, 46 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.14/0.00/-0.17, input 0.62/0.79, dashes 0
+   51 walking at -2657, 2020 44.0 cm: ack 1577 (+4), 10 pending, 54 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.28/0.01/-0.34, input 0.62/0.79, dashes 0
+   51 walking at -2657, 2020 33.0 cm: ack 1580 (+3), 10 pending, 47 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.21/0.01/-0.25, input 0.62/0.79, dashes 0
+   51 walking at -2657, 2020 33.0 cm: ack 1583 (+3), 10 pending, 51 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.22/0.01/-0.25, input 0.62/0.79, dashes 0
+   51 walking at -2657, 2020 22.0 cm: ack 1585 (+2), 11 pending, 49 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.15/0.00/-0.16, input 0.62/0.79, dashes 0
+   51 walking at -2657, 2020 43.9 cm: ack 1589 (+4), 10 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.30/0.01/-0.32, input 0.62/0.79, dashes 0
+   51 walking at -2657, 2020 32.8 cm: ack 1592 (+3), 10 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.23/0.01/-0.23, input 0.62/0.79, dashes 0
+   51 walking at -2657, 2020 32.7 cm: ack 1595 (+3), 10 pending, 47 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.24/0.01/-0.23, input 0.62/0.79, dashes 0
+   51 walking at -2657, 2020 21.7 cm: ack 1597 (+2), 11 pending, 50 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.16/0.00/-0.15, input 0.62/0.79, dashes 0
+   51 walking at -2657, 2020 32.3 cm: ack 1600 (+3), 11 pending, 48 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.25/0.01/-0.21, input 0.62/0.79, dashes 0
+heap from minute 2 to the end: +2.7 MB on 4 cores
