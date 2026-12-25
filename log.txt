@@ -1,5 +1,5 @@
-{"kind":"pack","name":"ossuary_2","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":24,"secs":11.277083333333335,"low":0.5630
-{"kind":"pack","name":"wheel_guard","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":16.543999999999997,"low":0.70
-{"kind":"pack","name":"rest_walk","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":19,"secs":17.55,"low":0.23721432498316206
-{"kind":"pack","name":"rest_west","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":10.898000000000001,"low":0.6505
-{"kind":"pack","name":"rest_guard","crew":"mage","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":22.293999999999997,"low":0.685
+to do 0
+sallowfenT     1.27 1.41 1.30 1.29 plants 294 
+frostmereT     1.35 1.26 1.25 1.37 plants 304 
+cinderlands1   0.89 0.76 0.88 0.73 plants 130 
+palewaste1     0.87 0.78 0.97 0.94 plants 296 
