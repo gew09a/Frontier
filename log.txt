@@ -1,35 +1,90 @@
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-4 processors,  AMD EPYC 7763 64-Core Processor
-a              q=low     34 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-a              q=low     44 s  painter: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver); 2026-12-25T15:23:56.570Z
-a              q=low     80 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-a              q=low     95 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-b              q=low     26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-b              q=low     64 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-b              q=low     81 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-b:three        q=low     26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
-b:three        q=low     65 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
-b:three        q=low     80 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
-a              q=low     26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-a              q=low     65 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-a              q=low     80 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-b              q=low     26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-b              q=low     63 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-b              q=low     79 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-b:three        q=low     26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
-b:three        q=low     66 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
-b:three        q=low     82 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
-a              q=low     26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-a              q=low     65 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-a              q=low     81 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-b              q=low     26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-b              q=low     65 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-b              q=low     81 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk
-b:three        q=low     26 s  login: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
-b:three        q=low     66 s  first: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
-b:three        q=low     81 s  second: painter NaN ms of processor per picture, NaN ms between two (NaN); 640x360: NaN calls NaNk; 70 places changed
+72:30  something in the way at -2748.5, -355.9 towards -2747.2, -355.4
+72:32  something in the way at -2747.3, -359.2 towards -2745.6, -358.6
+72:35  something in the way at -2750.2, -351.1 towards -2748.8, -350.6
+72:37  something in the way at -2751.9, -346.4 towards -2750.4, -345.8
+72:39  something in the way at -2753.8, -341.5 towards -2752.0, -341.0
+74:52  L19  done    Served by Hand
+74:52  L19  gear    Riveted Vambraces of the Kiln (uncommon wrists 17)
+74:53  L19  gear    Riveted Vambraces of the Kiln (uncommon wrists 17)
+track -3519,-202 -3528,-207 -3528,-207 -3528,-207 -3531,-193 -3539,-179 -3539,-179 -3542,-181 -3558,-208 -3578,-226 -3580,-229 -3580,-229 -3579,-235 -3550,-248 -3527,-263 -3527,-263 -3527,-263 -3509,-260 -3483,-242 -3459,-221 -3434,-200 -3402,-190 -3370,-184 -3345,-164 -3342,-159 -3338,-159 -3305,-1
+
+warrior: level 19 after 75 min, 2 deaths, 169 kills, 13 quests, 53399 coins; xp discovery 8095, kill 29499, objective 5369, quest 33370
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 34:24  19 at 62:13
+more than 3 min without news: 5:53-9:16 after Fairlight Tapper; 17:05-21:08 after Factor Prewett; 28:09-31:54 after Somebody Said Yes; 36:08-39:39 after The Deep Fern; 44:27-48:44 after Elspet Yarrow; 56:11-59:44 after Stitcher; 67:56-72:18 after Bronze Pendant of the Whetstone (uncommon neck 18)
+time: walk 46%, fight 31%, read 8%, rest 8%, work 3%, idle 4%, dead 0%; words 6% of it all, the rest of the reading is buttons and lessons (offers 3.0%, rewards 2.8%, buttons 1.5%, lessons 0.4%, clothes 0.3%, shops 0.1%); walking with nobody and nothing near 236 s
+min  walk fight read rest work  alone  where | new
+  0    20    0   33    0    0     2  Rootholm | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; quest For My Lamps; person Marl
+  1    43    5   10    0    0    17  Rootholm, The Leaffall | person Oda of the Split Ash; person Garn of the Hollow Beech; person Tansy of the Split Ash; quest You've Missed One; foe Fern Wolf; foe Small Change; foe Crowned Stag; foe Lamp Moth; event About a Beech; place The Leaffall
+  2    10   36    0   12    2     0  The Leaffall | 
+  3     9   36    0   12    2     0  The Leaffall | event About a Beech: He has crossed out the beech. (good)
+  4    52    0    6    0    0    14  The Leaffall, Rootholm | foe Moss Bear; foe Mast Boar; person Perrin of the Long Lime; person Tove of the Twice-Struck
+  5    39   21    0    0    1     7  Rootholm, The Heart's Ground | place The Heart's Ground; foe Quick Resin; foe Fairlight Marksman; foe Fairlight Cooper; foe Fairlight Lampman; foe Fairlight Tapper
+  6    18   25    0   16    1     0  The Heart's Ground | 
+  7     9   38    0   11    1     0  The Heart's Ground | 
+  8    11   29    0   19    1     0  The Heart's Ground | 
+  9    22   25    0    9    4     0  The Heart's Ground, The Rent Table | foe Landlord; place The Rent Table
+ 10    35   12    0    0   12     0  The Rent Table | foe Distrainer
+ 11    29   22    0    0    5     0  The Rent Table, The Named Wood, Moss Gate | place The Named Wood; place Moss Gate; foe Walking Windfall
+ 12    22   20    0   11    3     0  The Named Wood, Moss Gate | 
+ 13    33   26    0    0    1     1  Moss Gate | foe Bark Stripper
+ 14    47    0   11    0    0    15  Mossmouth | place Mossmouth; person Sculley Dace; person Odger Tull; person Tide Board; person Coll Tarrant; person Wilmot Dace; person Petra Vell; done Till Your Eyes Water
+ 15    35    0   22    0    0     7  Mossmouth | quest Oil From No Fish; quest Washing in the Pits
+ 16    28   31    0    0    1     8  Mossmouth, The Spill | place The Spill
+ 17     8   35    0   15    2     0  The Spill | foe Factor Prewett
+ 18    15   24    0   19    2     0  The Spill | 
+ 19    17   32    0    3    5     0  The Spill | 
+ 20    36    3    0   12    6     0  The Spill | 
+ 21    39   17    0    0    1     6  The Spill, The Swallowed Tower, Mossmouth | foe Rain Toad; foe Stump Light; place The Swallowed Tower; foe Emptied Oak; foe Deathwatch Beetle
+ 22    23    0   32    0    0     4  Mossmouth | done Oil From No Fish; gear Riveted Warbelt of the Long Road (uncommon waist 16); gear Riveted Warbelt of the Long Road (uncommon waist 16); quest Bungs
+ 23    34   24    0    0    3     9  Mossmouth, The Spill | person Ambrose Finch
+ 24    16   25    0   11    7     0  The Spill | 
+ 25    28   12   13    0    3     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch
+ 26    21   30    0    0    2     5  The Spill | event died
+ 27    39    0   17    0    0     2  The Spill, Mossmouth | done Lost in Transit
+ 28    35   10   10    0    4     6  Mossmouth, The Spill | quest Somebody Said Yes
+ 29     9   33    0   12    4     0  The Spill | 
+ 30    10   34    0   13    2     1  The Spill | 
+ 31    19   10   17   12    1     6  The Spill, Mossmouth | done Somebody Said Yes
+ 32    41    0   15    0    0     7  Mossmouth | quest An O That Doesn't Close; quest The Company Regrets
+ 33    31   29    0    0    1     8  Mossmouth, The Spill | 
+ 34    34   23    0    0    1    10  The Spill, Mossmouth | level level 18
+ 35    44    0   14    0    0    26  Mossmouth, The Weeping Rows | done The Company Regrets; gear Coalwalker's Sledge (rare twohand 19); gear Coalwalker's Sledge (rare twohand 19); place The Weeping Rows
+ 36    23   34    0    0    2     0  The Weeping Rows, The Deep Fern | place The Deep Fern
+ 37    48    0    0   10    0     0  The Deep Fern | 
+ 38    60    0    0    0    0     0   | 
+ 39    31    0   27    0    0     1  Rootholm | done Within Talking Distance; gear Riveted Sabatons of the Kiln (uncommon feet 16); gear Riveted Sabatons of the Kiln (uncommon feet 16); quest Eye Level
+ 40    30    0   27    0    0     9  Rootholm | done Under the Chin; skill Grit Your Teeth 1; skill Shield Slam 4; done An O That Doesn't Close
+ 41    54    5    0    0    0     6  Rootholm, The Leaffall | event About a Beech: He has crossed out the beech. (good)
+ 42    26   34    0    0    0     0  The Leaffall | foe Stoker; foe Handprint Pike; foe Camp Sergeant; foe Fire-Pot Boy; foe Ash Hound; foe Ash Levy; foe Host Crossbow; foe Sapper
+ 43    24   25    0    0    4     0  The Leaffall, The Listening Stones | event died; place The Listening Stones; foe Hollow-Tree Bats
+ 44    24   26    0    8    2     0  The Listening Stones, The Leaffall | person Oswin Pound; person Elspet Yarrow
+ 45    14   41    0    3    2     0  The Leaffall | 
+ 46    13   30    0   15    2     1  The Leaffall | 
+ 47    16    7    0    8    0     9  The Leaffall | 
+ 48    13    0    0    0    0     4  The Leaffall | event rootpit falls after 8:02
+ 49    40    6   14    0    0     0  The Leaffall | foe Spoons; person Ines of the Wet Alder; done I Saw Ground; gear Riveted Chausses of the Whetstone (uncommon legs 17); gear Riveted Chausses of the Whetstone (uncommon legs 17)
+ 50    48   11    0    0    0     0  The Leaffall | 
+ 51    39   10    0   12    0     0  The Leaffall, The Ringed Acre | foe Ringer; place The Ringed Acre
+ 52    32   28    0    0    0     0  The Ringed Acre | foe Rafe Coyle
+ 53    55    3    0    0    1    11  The Ringed Acre, Thornglade | event Much Better, Thank You; event Much Better, Thank You: He is holding his thumb up to the light. (good); place Thornglade
+ 54    33    0   24    0    0    11  Thornglade | person Hew of the Nettle Oak; person Iven of the Nettle Oak; done But You'd Have More Bark; gear Courier's Brazier Stone (rare trinket 17); gear Courier's Brazier Stone (rare trinket 17); quest We Have Kept Your Tree; person Dunstan of the Wet Alder;
+ 55    54    0    0    0    1     1  Thornglade | event In Arrears; event In Arrears: It has written that down. (good)
+ 56     8   42    0    8    2     0   | foe Swaddler; foe Stitcher
+ 57    41    1    0   18    1     0  The Leaffall | 
+ 58    43   16    0    0    1     0  The Leaffall, The Listening Stones | 
+ 59    43   16    0    0    1     0  The Listening Stones, Ivy Court | place Ivy Court
+ 60    25   34    0    0    1     0  Ivy Court | foe The Bailiff
+ 61    10   23   26    0    1     0  Ivy Court | gear Riveted Warboots of the Whetstone (uncommon feet 20); person Matthias Serle; done One of Everything; quest The Respondent Grew Over It
+ 62    20   24    7    0    7     0  Ivy Court | quest Served by Hand; level level 19; gear Hornet-Sting Sabatons (rare feet 18)
+ 63    39    0    9    0    9     0  Ivy Court | 
+ 64    31   16   11    0    1     2  Ivy Court | done The Respondent Grew Over It; quest Stones Are Admissible
+ 65    20   28    0   11    2     0  Ivy Court | foe Beacon Keeper
+ 66    10   35    0   13    2     0   | 
+ 67     9   32    2   14    2     0  Ivy Court | gear Bronze Pendant of the Whetstone (uncommon neck 18)
+ 68    11   33    0   15    2     1  Ivy Court | 
+ 69     7   31    0   21    2     0  Ivy Court | 
+ 70    21   31    0    6    2     9   | 
+ 71    22   23    0   14    1     9   | 
+ 72    27   28    0    0    1     0  Ivy Court | event high_stand falls after 8:06
+ 73    27   28    0    3    2     0  Ivy Court | 
+ 74    15    9   20   16    0     0  Ivy Court | done Served by Hand; gear Riveted Vambraces of the Kiln (uncommon wrists 17); gear Riveted Vambraces of the Kiln (uncommon wrists 17)
