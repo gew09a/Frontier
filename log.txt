@@ -1,15 +1,10 @@
+/home/runner/work/Frontier/Frontier/tests/bots/client.ts:351
+    const limit = setTimeout(() => done(new Error(`timed out waiting for ${what}`)), timeoutMs);
+                                        ^
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Error: timed out waiting for continent
+    at Timeout.<anonymous> (/home/runner/work/Frontier/Frontier/tests/bots/client.ts:351:41)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7)
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 51183ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 46860ms
-     ✓ remembers who was killed, also while nobody is there 394ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3315ms
-
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  19:14:03
-   Duration  54.63s (tests 94%, transform 5%, import 1%)
-
+Node.js v22.23.5
