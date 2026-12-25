@@ -21,6 +21,10 @@ import { ROUTES } from './routes.ts';
  */
 export interface Crew { classes: readonly ClassId[]; level: number; rarity?: 'common' | 'uncommon' | 'rare' }
 export interface Player extends Skill { /** Share of the big things that catch them all the same: nobody is perfect. */ slips: number }
+/** Whom a dungeon is made for (docs/danger.md): has played such things before and does what each fight asks for, answers after 0.3 to 0.5 seconds, and gets every fifth one wrong. */
+export const PERSON: Player = { dodge: true, interrupt: true, reactionMs: 300, waverMs: 200, slips: 0.2 };
+/** The same without a mistake. Whoever plays like this has to get through with room to spare, or a fight is not fair. */
+export const FLAWLESS: Player = { dodge: true, interrupt: true, reactionMs: 300, waverMs: 200, slips: 0 };
 export const STEADY: Player = { dodge: true, interrupt: true, reactionMs: 350, slips: 0.12 };
 /** Somebody who has got here by playing: knows their keys, looks at the fight and not at the floor, is caught by every fourth thing. */
 export const ORDINARY: Player = { dodge: true, interrupt: true, reactionMs: 600, slips: 0.25 };
@@ -48,7 +52,7 @@ export function dress(a: Arena, s: SimPlayer, level: number, rarity: 'common' | 
 export interface Leg { goal: string; seconds: number; /** Lowest share of health anybody alive was at. */ low: number; deaths: number; tries: number }
 export interface Run { legs: Leg[]; minutes: number; deaths: number; finished: boolean; arena: Arena; life: DungeonLife }
 
-export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { seed?: number; optional?: boolean; from?: string; only?: readonly string[]; /** Nobody there but the bosses. */ quiet?: boolean; /** Stop at the first death of everybody. */ once?: boolean; maxMinutes?: number; onTick?: (a: Arena) => void } = {}): Run {
+export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { seed?: number; optional?: boolean; from?: string; only?: readonly string[]; /** Nobody there but the bosses, and the packs in `only`. */ quiet?: boolean; /** Stop at the first death of everybody. */ once?: boolean; maxMinutes?: number; onTick?: (a: Arena) => void } = {}): Run {
   const seed = o.seed ?? 1, a = createArena({ ...SANDBOX, spawns: [] }, seed), rng = mulberry32(seed * 77 + 5), def = DUNGEONS[id], ground = groundOf(id);
   const team = crew.classes.map((c, i) => { const s = a.join(c); dress(a, s, crew.level, crew.rarity ?? 'uncommon', seed * 10 + i, treeFor(c, i, crew.classes.length)); return s; });
   for (const s of team.slice(1)) { partyCommand(a.world, team[0]!.p, { k: 'invite', id: s.p.id }); partyCommand(a.world, s.p, { k: 'accept' }); }
@@ -56,7 +60,8 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
   const life = a.zone.dungeon!, leader = team[0]!;
   a.run(200);
   if (o.from) { const at = life.inRoom(o.from, true)!; for (const s of team) place(a, s, at.x + (s.p.id % 3), at.z + (s.p.id % 2)); a.run(300); }
-  if (o.quiet) for (const run of life.packs.values()) { for (const e of run.alive) removeEntity(a.zone, e); run.alive.clear(); run.touched = true; }
+  if (o.quiet) for (const run of life.packs.values()) if (!o.only?.includes(`pack:${run.def.id}`)) { for (const e of run.alive) removeEntity(a.zone, e); run.alive.clear(); run.touched = true; }
+  if (o.quiet && o.only && !o.only.some((g) => g.startsWith('boss:'))) for (const b of life.bosses.values()) if (b.entity !== null) removeEntity(a.zone, b.entity);
 
   let nav: NavGrid | null = null, stamp = -1;
   const fields = new Map<number, NavField>();
@@ -114,7 +119,7 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       if ((blocked || far > 24) && !p.casting) { toward(s, target.move.x, target.move.z, p.classId === 'warrior' ? 2.2 : 5); s.face(target.id); return; }
       // Whoever can mend others can mend themselves, given a moment.
       if (team.length === 1 && p.classId === 'mage' && p.hp < p.stats.maxHp * 0.55 && !p.casting && !p.queued && p.self.gcdEnd <= a.now + 300 && (p.skills?.arcane_mend ?? 0) > 0 && p.self.res >= ABILITIES.arcane_mend!.cost) { s.halt(); s.cast('arcane_mend', p.id); return; }
-      const careful = { ...skill, dodge: skill.dodge && !slips(p.id, `tele${Math.floor(a.now / 6000)}`), interrupt: skill.interrupt && !(target.casting && slips(p.id, `hush${target.casting.start}`)) };
+      const careful = { ...skill, misses: (what: string) => slips(p.id, what) };
       PLAY[p.classId](a, s, { target: () => target, ...(team.length > 1 ? { friends: () => team, tank: i === 0 } : {}) }, careful);
       // Straight at somebody behind a pew one gets nowhere: round it.
       const { mx, mz } = s.input;
