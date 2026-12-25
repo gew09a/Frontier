@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FOOTPRINTS, TOWN, VALE_CELL, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, leanAt, leanOf, SPREAD, standsOn, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Stand, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
+import { FOOTPRINTS, TOWN, VALE_CELL, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, leanAt, leanOf, SPREAD, standsOn, valeHeight, valeLand, valeScatter, valeSmall, valeStanding, valeVillages, type Room, type Stand, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
 import { PAINTED, viewFocus, worldUniforms } from '../../materials/index.ts';
@@ -23,6 +23,8 @@ import { createValeMood, hours } from './mood.ts';
 import { hillSteps } from './skyline.ts';
 import { bushes } from './undergrowth.ts';
 import { createWater } from './water.ts';
+import { villageSteps } from '../continent/streets.ts';
+import { spanOf } from '@frontier/shared/town';
 
 /** Player movement that triggers a fresh near/far pass. */
 const REFRESH_M = 6;
@@ -44,13 +46,13 @@ export interface ValeEnvironment extends EnvironmentView { /** Triangles per mod
 /** What stands for a structure here. */
 export const drawnAs = (s: Structure): KitId => (roomOf(s) ? OPEN[s.kind]![0] : s.kind === 'field' ? 'grain' : s.kind);
 /** How it stands: at the lake as high as the water says, elsewhere as the ground lies. */
-const footing = (s: Structure): Stand => { const y = standsOn(s); return y === valeLand(s.x, s.z) ? leanOf(s, valeLand) : { y, right: 0, front: 0 }; };
+const footing = (s: Structure): Stand => { const y = standsOn(s); return y === valeLand(s.x, s.z) ? leanOf(s, valeLand, spanOf(s.kind)) : { y, right: 0, front: 0 }; };
 /** What of the dressing lies on the ground, and does not hang on something. */
 const LAID: ReadonlySet<KitId> = new Set<KitId>(['fresh_grave', 'rails', 'mossstones', 'stones', 'driftwood', 'papyrus']);
 /** The same for what only lies about: as wide as it is long. */
 const lying = (kind: string, x: number, z: number, yaw: number, s: number): Stand => { const r = (SPREAD[kind] ?? 0.8) * s * 0.7; return leanAt(x, z, yaw, -r, r, -r, r, 0.6, valeHeight); };
 /** Everything Briarvale is built from, and nothing the frontier needs besides. */
-export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.flatMap((s) => (roomOf(s) ? [...(OPEN[s.kind] as readonly KitId[]), ...(s.kind === 'mage_tower' ? (['mage_base'] as const) : [])] : [drawnAs(s)])), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
+export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.flatMap((s) => (roomOf(s) ? [...(OPEN[s.kind] as readonly KitId[]), ...(s.kind === 'mage_tower' ? (['mage_base'] as const) : [])] : [drawnAs(s)])), ...valeSmall().map((s) => drawnAs(s)), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
 
 /** Briarvale, where every character begins. Built once, in pieces; nothing in it is ever rebuilt. */
 export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
@@ -67,11 +69,12 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const water = createWater(cover);
   yield 0.82;
   const hills = yield* from(0.82, 0.92, hillSteps());
+  const ways = yield* from(0.92, 0.924, villageSteps(valeVillages().map((v) => v.town), valeLand));
   const low = bushes(cover); yield 0.921;
   const strewn = litter(cover); yield 0.923;
   const about = [...strewn, ...crops(cover)];
   yield 0.925;
-  const batch = yield* from(0.925, 0.95, worldBatchSteps(VALE_STRUCTURES.length * 2 + trees.length + DRESSING.length + low.length + about.length, kinds));
+  const batch = yield* from(0.925, 0.95, worldBatchSteps(VALE_STRUCTURES.length * 2 + valeSmall().length + trees.length + DRESSING.length + low.length + about.length, kinds));
   yield 0.95;
 
   const houses: { s: Structure; room: Room; shell: Item; inner: Item; y: number }[] = [];
@@ -108,7 +111,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   // Leaves are thin: under the trees it is dim, not dark.
   lights.sun.shadow.intensity = 0.7;
   sky.scale.setScalar(3.5);
-  object.add(terrain.object, foliage.object, water.object, hills.object, batch.mesh, life.mesh, puffs.mesh, air.object, sky, lights.group);
+  object.add(terrain.object, ways.object, foliage.object, water.object, hills.object, batch.mesh, life.mesh, puffs.mesh, air.object, sky, lights.group);
 
   const mood: EnvironmentView['mood'] = { sky: new THREE.Color('#8a969a'), fog: new THREE.Color('#8f9893'), fogNear: 26, fogFar: 330, exposure: 1 };
   const weather = createValeMood(sky, lights, mood, water.sky);
@@ -169,7 +172,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       viewFocus.on = false; DIM.value = 0; noSoil(); fader.done();
       worldUniforms.uFogLift.value = 0;
       object.removeFromParent();
-      terrain.dispose(); foliage.dispose(); water.dispose(); hills.dispose(); batch.dispose(); life.dispose(); puffs.dispose(); air.dispose(); cover.dispose(); lights.dispose();
+      terrain.dispose(); ways.dispose(); foliage.dispose(); water.dispose(); hills.dispose(); batch.dispose(); life.dispose(); puffs.dispose(); air.dispose(); cover.dispose(); lights.dispose();
       sky.geometry.dispose(); (sky.material as THREE.Material).dispose();
     },
   };
