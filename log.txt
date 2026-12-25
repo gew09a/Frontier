@@ -1,15 +1,91 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/aldermark.test.ts (12 tests) 76515ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 69703ms
-     ✓ remembers who was killed, also while nobody is there 705ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 5101ms
-
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  18:35:03
-   Duration  81.24s (tests 94%, transform 5%, import 1%)
-
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 38:11  19 at 72:14  20 at 118:13
+ 60    22   19    0   18    1     0  The Stumps, The Heart's Ground | 
+ 61    15   19    0   24    1     0  The Heart's Ground | 
+ 62    23   25    0   11    1     0  The Heart's Ground | 
+ 63    37   10   13    0    1     5  The Heart's Ground, Rootholm | done Leaning on the House; gear Worsted Shawl of the West Wind (uncommon shoulders 18)
+ 64    58    0    0    0    0    18  Rootholm | gear Worsted Shawl of the West Wind (uncommon shoulders 18)
+ 65    44   16    0    0    0     0   | foe Ash Levy; foe Host Crossbow; foe Toll Captain; foe Twice-Fired; foe Handprint Pike; foe Ash Hound
+ 66    17   24    0    0    0     0   | event died; event died
+ 67    42   17    0    0    1     0   | foe Bobbin
+ 68    47   10    2    0    1     0  Ivy Court | place Ivy Court; gear Bronze Band of the West Wind (uncommon finger 17)
+ 69    20    5   30    0    3     0  Ivy Court | person Matthias Serle; done One of Everything; quest The Respondent Grew Over It; quest Served by Hand; foe The Bailiff
+ 70    26   26    0    0    7     0  Ivy Court | 
+ 71    44    7    0    0    7     0  Ivy Court | 
+ 72    33    5   20    0    1     0  Ivy Court | level level 19; done The Respondent Grew Over It; quest Stones Are Admissible
+ 73    29   30    0    0    1     0  Ivy Court | foe Beacon Keeper
+ 74    10   28    0   19    2     0   | 
+ 75    13   35    0   10    2     0  Ivy Court | foe Stitcher
+ 76    20   24    0   15    2    11  Ivy Court | 
+ 77    11   25    0   22    1     2   | 
+ 78    10   25    0   24    2     1   | 
+ 79     9   27    0   23    1     1  Ivy Court | 
+ 80    28   18    0    8    2     1  Ivy Court | event high_stand falls after 8:11
+ 81    24   12   23    0    0     0  Ivy Court | done Served by Hand; quest He May Stand
+ 82    33   16    0    9    2     0  Ivy Court | 
+ 83    39   17    0    0    1     0  Ivy Court, The Listening Stones | place The Listening Stones; foe Hollow-Tree Bats
+ 84    50    7    0    0    0     0  The Listening Stones, The Ringed Acre | place The Ringed Acre
+ 85    29   29    0    0    2     0  The Leaffall | foe Sapper; foe Camp Sergeant; foe Stoker
+ 86    40   12    0    0    2     0  The Leaffall, The Listening Stones | person Elspet Yarrow; event died
+ 87     7   36    0   14    2     0  The Leaffall | 
+ 88    11   35    0   11    2     2  The Leaffall | 
+ 89    10    0    0    9    0     3  The Leaffall | person Oswin Pound
+ 90     0    0    0    0    0     0  The Leaffall | 
+ 91     0    0    0    0    0     0  The Leaffall | 
+ 92     8   34    0    4    2     0  The Leaffall | 
+ 93    33   15    0    8    1     2  The Leaffall | event rootpit falls after 8:11
+ 94    46    0   12    0    0     0  The Leaffall | done I Saw Ground
+ 95    57    0    0    0    0     0  The Leaffall | 
+ 96    49    8    0    0    3     0  The Silk Water | foe Swaddler; place The Silk Water
+ 97    46    8    0    0    4     0  The Silk Water, The Moth Lofts | place The Moth Lofts
+ 98    27    0   28    0    3     0  The Silk Water | person Cade of the Hollow Beech; done Nobody Signs Them Out; quest Lift a Corner; quest A Man With a Splinter
+ 99    40   10    0    0    9     0  The Silk Water | 
+100    36   14    0    0    9     0  The Silk Water | 
+101    27    0   29    0    0     0  The Silk Water | done Lift a Corner; quest Behind the Spiders; quest Three Scars
+102    39   21    0    0    0     0  The Moth Lofts, The Silk Water | foe Sister Bodkin
+103    41    7    2    9    1     0  The Silk Water, The Moth Lofts | gear Bronze Band of the Whetstone (uncommon finger 20)
+104    46    0   12    0    0     0  The Moth Lofts, The Silk Water | done Three Scars; gear Redhanded Ring (rare finger 19); gear Redhanded Ring (rare finger 19)
+105    38    0   22    0    0     0  The Silk Water, The Last Sill | person Osk Threadgold; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window; done The Other One o
+106    12    0   43    0    0     0  The Last Sill, The Silk Water | quest A Fly, Having a Lovely Day; quest Quiet on the Wrong Side; quest The Good Intention; quest Where the Light Stops; quest In Ti
+107    36   18    0    0    2     0  The Last Sill, The Silk Water, The Dim Edge | foe Thin Shade; place The Dim Edge; foe Dusk Stalker
+108    25   26    0    8    2     0  The Dim Edge | 
+109    37   19    0    0    4     0  The Dim Edge | 
+110    27   25    0    0    0     0  The Dim Edge, The Last Sill, The Silk Water | event died
+111    37   20    0    0    3     0  The Dim Edge | 
+112    38   13    0    0    1     1  The Dim Edge, The Last Sill, The Silk Water | event died
+113    45   11    0    0    4     0  The Silk Water, The Moth Lofts | 
+114    29   16    0   10    5     0  The Moth Lofts | 
+115    17   23    0   13    4     0  The Moth Lofts | 
+116    36   12    0    9    1     0  The Moth Lofts | 
+117    53    7    0    0    0     0  The Moth Lofts, The Silk Water, The Last Sill | 
+118    17    7   32    0    0     0  The Last Sill, The Silk Water, The Dim Edge | level level 20; done A Fly, Having a Lovely Day; quest Up Late for the Fireworks; quest Only What's Fallen
+119    34   14    0   11    2     2  The Dim Edge | 
+120    30   12    5    8    3     5  The Dim Edge, The Silk Water, The Last Sill | 
+121    23    5   26    0    0     4  The Last Sill, The Silk Water, The Dim Edge | done Up Late for the Fireworks; quest More at the Window; quest Does Anybody Want Anything
+122    18   23    0   16    3     0  The Dim Edge | 
+123    32   17    0    9    2     2  The Dim Edge | 
+124    23   31    0    0    4     0  The Dim Edge | 
+125    11   45    0    0    1     0  The Dim Edge | event died
+126    30   12    7    0    1     0  The Dim Edge, The Last Sill, The Silk Water | foe Drafted Ogre
+127    11   44    0    2    3     0   | foe Overseer; person Fenn Hedges; person Dunstan Pike
+128     4   33    0   20    3     0   | 
+129    11   24    0   24    2     1   | 
+130    20   18    0    0    2     9   | person Kester Fuller; person Tilda Lock
+131     0    0    0    0    0     0   | 
+132    16   10    0    0    1     3   | 
+133     6    0    0    0    0     2   | 
+134    31    0    7    0    0     5  The Silk Water, The Last Sill | event barkstrip falls after 8:01
+135    39   10    6    0    3     1  The Last Sill, The Silk Water, The Dim Edge | done Quiet on the Wrong Side; gear Worsted Mantle of Hail (uncommon shoulders 18); gear Worsted Mantle of Hail (uncom
+136    21   38    0    0    1     0  The Dim Edge | 
+137    40   11    0    0    0     1  The Dim Edge, The Last Sill, The Silk Water | event died
+138    16   33    2    8    1     0  The Dim Edge | foe Edric; gear Bronze Ember Core of the Bell Rope (uncommon trinket 22)
+139    59    0    0    0    0     1  The Dim Edge, The Silk Water, The Last Sill | 
+140    38    7   13    0    1     1  The Silk Water | done Does Anybody Want Anything; gear Knifegrinder's Shawl (rare shoulders 21); gear Knifegrinder's Shawl (rare shoulders 21)
+141    49    7    0    0    4     0  The Silk Water, The Moth Lofts | 
+142    34   17    0    0    6     0  The Moth Lofts | 
+143    50    9    0    0    1     0  The Moth Lofts, The Silk Water | 
+144    43    8    7    0    1     1  The Silk Water, The Last Sill, The Dim Edge | 
+145    46    8    0    0    3     1  The Dim Edge, The Silk Water | 
+146    37    0   20    0    0     2  The Silk Water, The Last Sill, The Dim Edge | done Where the Light Stops; quest Big Cats, No Faces
+147    43   15    0    0    1     4  The Dim Edge | 
+148    23   20    0   17    1     0  The Dim Edge | 
+149     4   23    0   31    2     0  The Dim Edge | 
