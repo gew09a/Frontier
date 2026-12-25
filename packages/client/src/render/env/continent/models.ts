@@ -30,7 +30,7 @@ export interface Models {
   /** While nobody can look, things are there at once; otherwise what comes late comes up. Says how it was before. */
   hush(on: boolean): boolean;
   /** For slower and for quicker machines: shares of the distances up to which something is there in full, and up to which it is there at all. */
-  finesse(f: Pick<Finesse, 'things' | 'trees' | 'strewn'>): void;
+  finesse(f: Pick<Finesse, 'things' | 'large' | 'trees' | 'strewn'>): void;
   /** Build missing models until the clock says so. True while something is missing. */
   work(until: number): boolean;
   readonly items: ReadonlySet<Thing>;
@@ -130,8 +130,8 @@ export function createModels(): Models {
       b?.items.delete(t); items.delete(t); stats.items = items.size;
       t.id = -1; t.mesh = null;
     },
-    finesse({ things: [full, small], trees: [leaves, model], strewn }) {
-      shares.built = [full, small]; shares.large = [full, 1]; shares.tree = [leaves, model]; shares.strewn = [strewn, strewn];
+    finesse({ things: [full, small], large, trees: [leaves, model], strewn }) {
+      shares.built = [full, small]; shares.large = [full, large]; shares.tree = [leaves, model]; shares.strewn = [strewn, strewn];
       for (const t of items) pick(t);
     },
     hush(on) { const was = quiet; quiet = on; return was; },

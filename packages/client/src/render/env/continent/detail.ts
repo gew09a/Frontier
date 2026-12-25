@@ -19,13 +19,15 @@ export interface Finesse {
   cards: number; groves: number;
   /** Houses and what stands between them: shares of the distance up to which they are drawn in full, and up to which their small things are drawn at all. */
   things: readonly [full: number, small: number];
+  /** And up to which a house, a wall or a tower is there at all. */
+  large: number;
 }
 export type FinesseLevel = 0 | 1 | 2 | 3;
 export const FINESSE: readonly Finesse[] = [
   // Only what is in sight is drawn (crop.ts), so twice as much can stand for the same price: on bare earth nobody sees a meadow.
-  { reach: 64, cover: PAINTED ? 0.7 : 0.35, dress: 0.35, green: 90_000, edge: 0, trees: [0.65, 1], strewn: 1, cards: 430, groves: 1700, things: [0.6, 0.8] },
-  { reach: 74, cover: 0.65, dress: 0.65, green: PAINTED ? 240_000 : 200_000, edge: 0, trees: [0.8, 1], strewn: 1, cards: 590, groves: 2300, things: [0.85, 1] },
-  { reach: 88, cover: 1, dress: 1, green: PAINTED ? 560_000 : 300_000, edge: 0.6, trees: [0.85, 1], strewn: 1, cards: 760, groves: 3000, things: [1, 1] },
+  { reach: 64, cover: PAINTED ? 0.7 : 0.35, dress: 0.35, green: 90_000, edge: 0, trees: [0.65, 1], strewn: 1, cards: 430, groves: 1700, things: [0.6, 0.8], large: 1 },
+  { reach: 74, cover: 0.65, dress: 0.65, green: PAINTED ? 240_000 : 200_000, edge: 0, trees: [0.8, 1], strewn: 1, cards: 590, groves: 2300, things: [0.85, 1], large: 1 },
+  { reach: 88, cover: 1, dress: 1, green: PAINTED ? 560_000 : 300_000, edge: 0.6, trees: [0.85, 1], strewn: 1, cards: 760, groves: 3000, things: [1, 1], large: 1 },
   // A card with room to spare (adaptive.ts): two and a half million triangles, and they go into the distances first.
-  { reach: 112, cover: 1, dress: 1, green: PAINTED ? 800_000 : 620_000, edge: 1, trees: [2, 2], strewn: 1.7, cards: 1800, groves: 4400, things: [1.4, 1.8] },
+  { reach: 192, cover: 1, dress: 1, green: PAINTED ? 800_000 : 620_000, edge: 1, trees: [2, 2], strewn: 1.7, cards: 1800, groves: 4400, things: [2, 2], large: 2 },
 ];

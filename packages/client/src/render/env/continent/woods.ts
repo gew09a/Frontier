@@ -14,8 +14,8 @@ import { FAR_M, NEAR_M, SHADE_N, UNDER_N, heightFor, newPlanted, type Planted } 
  * one every tree that stands there has its card, in the outer one a card is a grove, dealt out by how
  * wooded the country is. One picture sheet, one material; every square is one draw call.
  */
-/** Squares under way at once. */
-const ROOM = 2;
+/** Squares under way at once, and how many metres before one of them is seen it is asked for. */
+const ROOM = 4, AHEAD_M = 90;
 
 export const woodUniforms = {
   /** The eye by which models end and cards begin (sight.ts). */
@@ -96,8 +96,8 @@ vec4 pic = textureLod( uSheet, vUvA, cardRead );
 
 export interface Woods {
   readonly object: THREE.Group;
-  /** Which squares are wanted from here. Call when the eye has moved some metres. */
-  look(eye: THREE.Vector3): void;
+  /** Which squares are wanted from here. Call when the eye has moved some metres. `cards`, `groves`: how far single trees and groves are seen, or soon will be. */
+  look(eye: THREE.Vector3, cards?: number, groves?: number): void;
   /** Order what is missing. True while something is. */
   order(): boolean;
   /** Something has been built or felled: plant the square around a point again. */
@@ -191,10 +191,11 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
   const self: Woods = {
     object, stats,
     wants(within) { for (const w of wanted) if (w.d < within) return true; for (const s of squares.values()) if (s.busy && !s.far && reach(NEAR_M, s.i, s.j) < within) return true; return false; },
-    look(e) {
+    look(e, cards = woodUniforms.uWoodEnd.value.x, groves = woodUniforms.uWoodEnd.value.y) {
       eye.copy(e); portraits.tick();
-      const [mid, end] = [woodUniforms.uWoodEnd.value.x * 1.05, woodUniforms.uWoodEnd.value.y];
-      landUniforms.uUnderEnd.value = mid * 0.92;
+      // Asked for before they are seen: on a horse eight seconds before.
+      const mid = Math.max(cards * 1.05, cards + AHEAD_M), end = groves + AHEAD_M;
+      landUniforms.uUnderEnd.value = woodUniforms.uWoodEnd.value.x * 0.94;
       for (const s of [...squares.values()]) if (!s.busy && reach(s.far ? FAR_M : NEAR_M, s.i, s.j) > (s.far ? end : mid) + (s.far ? 300 : 90)) drop(s);
       wanted = [];
       for (const far of [false, true]) {

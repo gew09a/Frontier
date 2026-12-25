@@ -25,7 +25,7 @@ describe('how far things are seen', () => {
     }
   });
   it('gives a better machine no less of anything', () => {
-    const all = (f: (typeof FINESSE)[number]): number[] => [f.reach, f.green, f.edge, f.cards, f.groves, f.strewn, ...f.trees, ...f.things];
+    const all = (f: (typeof FINESSE)[number]): number[] => [f.reach, f.green, f.edge, f.cards, f.groves, f.strewn, f.large, ...f.trees, ...f.things];
     for (let i = 1; i < FINESSE.length; i++) all(FINESSE[i]!).forEach((v, k) => expect(v, `${i}: ${k}`).toBeGreaterThanOrEqual(all(FINESSE[i - 1]!)[k]!));
   });
   it('keeps as many chunks of ground as a view needs, from wherever one looks', () => {

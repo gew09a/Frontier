@@ -85,7 +85,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   /** What holds now; where it comes from and goes to. The renderer changes its mind in the middle of a ride, and then nothing may jump. */
   /** Seconds since one has arrived. */
   let calm = 0;
-  let fine: Finesse = FINESSE[2]!, level: FinesseLevel = 2, was: Finesse = fine, way = 1, held = 0;
+  let fine: Finesse = FINESSE[2]!, level: FinesseLevel = 2, was: Finesse = fine, way = 1, held = 0, anew = false;
   /** What has to be fetched: as much as either of them wants. */
   const wanted = (): Pick<Finesse, 'dress' | 'trees' | 'strewn'> => { const to = FINESSE[level]!; return { dress: to.dress, trees: [1, Math.max(fine.trees[1], to.trees[1])], strewn: Math.max(fine.strewn, to.strewn) }; };
   const finely = (dt: number): void => {
@@ -93,8 +93,8 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
     // First everything is fetched, or a card would go before its tree is there.
     if (dt < GLIDE_S && held < PATIENT_S && cells.waiting) { held += dt; return; }
     way = Math.min(1, way + dt / GLIDE_S); const to = FINESSE[level]!, on = (a: number, b: number): number => a + (b - a) * way;
-    fine = way === 1 ? to : { reach: on(was.reach, to.reach), cover: on(was.cover, to.cover), dress: to.dress, green: on(was.green, to.green), edge: on(was.edge, to.edge), trees: [on(was.trees[0], to.trees[0]), on(was.trees[1], to.trees[1])], strewn: on(was.strewn, to.strewn), cards: on(was.cards, to.cards), groves: on(was.groves, to.groves), things: [on(was.things[0], to.things[0]), on(was.things[1], to.things[1])] };
-    landUniforms.uReach.value = fine.reach; woodUniforms.uWoodEnd.value.set(fine.cards, fine.groves); woodUniforms.uWoodFrom.value = fine.trees[1]; models.finesse(fine);
+    fine = way === 1 ? to : { reach: on(was.reach, to.reach), cover: on(was.cover, to.cover), dress: to.dress, green: on(was.green, to.green), edge: on(was.edge, to.edge), trees: [on(was.trees[0], to.trees[0]), on(was.trees[1], to.trees[1])], strewn: on(was.strewn, to.strewn), cards: on(was.cards, to.cards), groves: on(was.groves, to.groves), things: [on(was.things[0], to.things[0]), on(was.things[1], to.things[1])], large: on(was.large, to.large) };
+    landUniforms.uReach.value = fine.reach; woodUniforms.uWoodEnd.value.set(fine.cards, fine.groves); woodUniforms.uWoodFrom.value = fine.trees[1]; models.finesse(fine); anew = true;
   };
   object.name = `env:${zone.id}`;
   paintSoil(PAINTED);
@@ -129,7 +129,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   let smoke = -1, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
   /** Models and cards go by the same eye, in every picture: a tree is the one in so far as it is not the other. */
   const from = (dt: number): void => { lookFrom(eye, dt); woodUniforms.uWoodEye.value.copy(eye); };
-  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye); bridges.look(eye); streets?.look(eye); cells.look(eye); probe.after?.('arrivals'); woods.look(eye); probe.after?.('cards'); models.refresh(); signs.look(eye); probe.after?.('things'); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) { ways.setLamps(lamps.light(built.standing)); feet?.stale(); } smoke = built.version; };
+  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye, Math.max(fine.large, FINESSE[level]!.large)); bridges.look(eye); streets?.look(eye); cells.look(eye); probe.after?.('arrivals'); woods.look(eye, Math.max(fine.cards, FINESSE[level]!.cards), Math.max(fine.groves, FINESSE[level]!.groves)); probe.after?.('cards'); models.refresh(); signs.look(eye); probe.after?.('things'); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) { ways.setLamps(lamps.light(built.standing)); feet?.stale(); } smoke = built.version; };
   /**
    * What cannot be handed on is done here, what is seen first comes first; the rest is ordered. `waiting`:
    * somebody looks at a loading screen, so this side lends a hand with the orders too. True while there is more to do.
@@ -158,7 +158,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       finely(dt); from(dt); calm += dt; probe.after?.('things');
       terrain.look(eye); ways.update(focus.x, focus.z); probe.after?.('land');
       rested += dt;
-      if ((rested > STIR_S && eye.distanceToSquared(last) > STIR_M * STIR_M) || smoke !== built.version) { rested = 0; choose(); } else signs.look(eye);
+      if ((rested > STIR_S && (anew || eye.distanceToSquared(last) > STIR_M * STIR_M)) || smoke !== built.version) { rested = 0; anew = false; choose(); } else signs.look(eye);
       probe.after?.('smoke');
       // Grass is only worth it for somebody who is close to it.
       const low = 1 - Math.min(1, Math.max(0, (eye.y - land.height(eye.x, eye.z) - 26) / 22));
