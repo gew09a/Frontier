@@ -1,115 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/sieges.test.ts (0 test)
- ❯ packages/client/test/continent.test.ts (0 test)
- ❯ packages/server/test/realmPieces.test.ts (0 test)
- ❯ packages/client/test/ui-siege.test.ts (0 test)
- ❯ packages/server/test/dungeon.test.ts (0 test)
- ❯ packages/server/test/balance.test.ts (0 test)
- ❯ packages/client/test/talents-live.test.ts (0 test)
- ❯ packages/shared/test/guardrails.test.ts (0 test)
- ❯ packages/client/test/places.test.ts (0 test)
- ❯ packages/server/test/pace.test.ts (0 test)
- ❯ packages/server/test/warDefs.test.ts (0 test)
- ❯ packages/client/test/interpolation.test.ts (0 test)
- ✓ packages/shared/test/validation.test.ts (2 tests) 10ms
- ❯ packages/client/test/animator.test.ts (0 test)
- ❯ packages/shared/test/pace.test.ts (0 test)
- ❯ packages/server/test/leveling.test.ts (0 test)
+ ✓ packages/client/test/feel.test.ts (4 tests) 25716ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 25008ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 25234ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 25453ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 25712ms
 
-⎯⎯⎯⎯⎯⎯ Failed Suites 15 ⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/client/test/animator.test.ts [ packages/client/test/animator.test.ts ]
- FAIL  packages/client/test/continent.test.ts [ packages/client/test/continent.test.ts ]
- FAIL  packages/client/test/interpolation.test.ts [ packages/client/test/interpolation.test.ts ]
- FAIL  packages/client/test/places.test.ts [ packages/client/test/places.test.ts ]
- FAIL  packages/client/test/talents-live.test.ts [ packages/client/test/talents-live.test.ts ]
- FAIL  packages/client/test/ui-siege.test.ts [ packages/client/test/ui-siege.test.ts ]
- FAIL  packages/server/test/balance.test.ts [ packages/server/test/balance.test.ts ]
- FAIL  packages/server/test/dungeon.test.ts [ packages/server/test/dungeon.test.ts ]
- FAIL  packages/server/test/leveling.test.ts [ packages/server/test/leveling.test.ts ]
- FAIL  packages/server/test/pace.test.ts [ packages/server/test/pace.test.ts ]
- FAIL  packages/server/test/realmPieces.test.ts [ packages/server/test/realmPieces.test.ts ]
- FAIL  packages/server/test/warDefs.test.ts [ packages/server/test/warDefs.test.ts ]
- FAIL  packages/shared/test/guardrails.test.ts [ packages/shared/test/guardrails.test.ts ]
- FAIL  packages/shared/test/pace.test.ts [ packages/shared/test/pace.test.ts ]
-Error: Transform failed with 1 error:
-
-[PARSE_ERROR] Encountered diff marker
-    ╭─[ packages/shared/src/vale/layout.ts:76:1 ]
-    │
- 76 │ <<<<<<< HEAD
-    │ ───┬───  
-    │    ╰───── between this marker and `=======` is the code that we're merging into
-    │ 
- 79 │ =======
-    │ ───┬───  
-    │    ╰───── between this marker and `>>>>>>>` is the incoming code
-    │ 
- 81 │ >>>>>>> big
-    │ ───┬───  
-    │    ╰───── this marker concludes the conflict region
-    │ 
-    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
-    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
-    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
-    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
-    │       If you have nested conflicts, resolve the outermost conflict first.
-────╯
-
-  Plugin: vite:oxc
-  File: /home/runner/work/Frontier/Frontier/packages/shared/src/vale/layout.ts
- ❯ transformWithOxc node_modules/vite/dist/node/chunks/node.js:7548:19
- ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:7623:26
- ❯ TransformPluginContext.<anonymous> node_modules/vite/dist/node/chunks/node.js:35529:27
- ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
- ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
- ❯ fetchModule node_modules/vite/dist/node/chunks/node.js:37626:15
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/server/test/sieges.test.ts [ packages/server/test/sieges.test.ts ]
-Error: Transform failed with 1 error:
-
-[PARSE_ERROR] Encountered diff marker
-    ╭─[ packages/shared/src/vale/layout.ts:76:1 ]
-    │
- 76 │ <<<<<<< HEAD
-    │ ───┬───  
-    │    ╰───── between this marker and `=======` is the code that we're merging into
-    │ 
- 79 │ =======
-    │ ───┬───  
-    │    ╰───── between this marker and `>>>>>>>` is the incoming code
-    │ 
- 81 │ >>>>>>> big
-    │ ───┬───  
-    │    ╰───── this marker concludes the conflict region
-    │ 
-    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
-    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
-    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
-    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
-    │       If you have nested conflicts, resolve the outermost conflict first.
-────╯
-
-  Plugin: vite:oxc
-  File: /home/runner/work/Frontier/Frontier/packages/shared/src/vale/layout.ts
- ❯ transformWithOxc node_modules/vite/dist/node/chunks/node.js:7548:19
- ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:7623:26
- ❯ TransformPluginContext.<anonymous> node_modules/vite/dist/node/chunks/node.js:35529:27
- ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
- ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
-
-
- Test Files  15 failed | 1 passed (16)
-      Tests  2 passed (2)
-   Start at  03:30:56
-   Duration  2.82s (transform 76%, import 20%, worker 3%, tests 1%)
-
-    Isolate  16 workers spawned · ~58ms startup each (spawn + environment, per file)
-             at least ~864ms faster with isolate: false — reuses workers across files instead of one per file
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  03:30:37
+   Duration  29.23s (tests 88%, transform 10%, import 2%)
 
