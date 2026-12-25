@@ -125,7 +125,8 @@ export function createTracking(ui: Ui): Tracking {
     if (!e.hostile || e.state === 'dead') return false;
     return task.kind === 'quest' ? questWants(task.q, e) : task.foes.has(e.def);
   };
-  const STONE_M = 4.5, stone: Goal = { x: 0, z: 0, r: STONE_M };
+  /** F asks a stone only from close by (game/interaction.ts). */
+  const STONE_M = 2.4, stone: Goal = { x: 0, z: 0, r: STONE_M };
   const way = (g: Goal): ReturnType<typeof byStone> => { const me = state.me; return me && zone === 'continent' && Number.isFinite(g.r) ? byStone(me, g, (id) => state.ways.has(id)) : null; };
   const aim = (task: Task): Goal => { const g = goalNow(task), w = way(g); if (!w) return g; const at = waystoneAt(w.from); stone.x = at.x; stone.z = at.z; return stone; };
   const goalNow = (task: Task): Goal => {
