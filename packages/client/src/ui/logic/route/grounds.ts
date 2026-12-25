@@ -49,7 +49,7 @@ function sheetOf(m: Making): Sheet {
       }
       if (f.k === 'circle') { const r = f.r * q.s; if (r > 1.4) s.block(q.x, q.z, ROUND); if (r >= HOUSE_M && f.h * q.s >= HOUSE_H) for (let u = -r; u <= r; u += 1) for (let v = -r; v <= r; v += 1) if (u * u + v * v <= r * r) solid(u, v); return; }
       // What is long, thin and higher than one jumps is a wall.
-      const hx = f.hx * q.s, hz = f.hz * q.s, wall = f.h * q.s >= 1.6 && Math.min(hx, hz) <= 1 && Math.max(hx, hz) >= 1.9, along = (r: number): number[] => (wall && r <= 1 ? [0] : Array.from({ length: Math.ceil(r) + 1 }, (_, i, l = Math.ceil(r)) => -r + (2 * r * i) / l)), us = along(hx), vs = along(hz);
+      const hx = f.hx * q.s, hz = f.hz * q.s, wall = f.h * q.s >= 1.6 && Math.min(hx, hz) <= 1 && Math.max(hx, hz) >= 1.1, along = (r: number): number[] => (wall && r <= 1 ? [0] : Array.from({ length: Math.ceil(r) + 1 }, (_, i, l = Math.ceil(r)) => -r + (2 * r * i) / l)), us = along(hx), vs = along(hz);
       if (hx + hz > 1.3) for (const u of us) for (const v of vs) s.block(q.x + u * c + v * e, q.z - u * e + v * c, wall ? WORST : LARGE);
       if (wall || (Math.min(hx, hz) >= HOUSE_M && f.h * q.s >= HOUSE_H)) for (let u = -hx - ELBOW_M, du = (hx + ELBOW_M) / Math.ceil(hx + ELBOW_M); u <= hx + ELBOW_M + 0.01; u += du) for (let v = -hz - ELBOW_M, dv = (hz + ELBOW_M) / Math.ceil(hz + ELBOW_M); v <= hz + ELBOW_M + 0.01; v += dv) solid(u, v);
     },
