@@ -36,6 +36,7 @@ import { createTerrain, type Terrain } from './terrain.ts';
 import { createSkyline } from './war/skyline.ts';
 import { createSmalls } from './smalls.ts';
 import { createStreets } from './streets.ts';
+import { probe } from '../probe.ts';
 import { createWays } from './ways.ts';
 import { createWeather } from './weather.ts';
 import { createWoods, woodUniforms, type Woods } from './woods.ts';
@@ -106,7 +107,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
 
   const eye = new THREE.Vector3(), stood = new THREE.Vector3();
   let smoke = -1, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
-  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye); bridges.look(eye); streets?.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); signs.look(eye); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) { ways.setLamps(lamps.light(built.standing)); feet?.stale(); } smoke = built.version; };
+  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye); bridges.look(eye); streets?.look(eye); cells.look(eye); probe.after?.('arrivals'); woods.look(eye); probe.after?.('cards'); models.refresh(eye); signs.look(eye); probe.after?.('things'); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) { ways.setLamps(lamps.light(built.standing)); feet?.stale(); } smoke = built.version; };
   /**
    * What cannot be handed on is done here, what is seen first comes first; the rest is ordered. `waiting`:
    * somebody looks at a loading screen, so this side lends a hand with the orders too. True while there is more to do.
@@ -131,16 +132,19 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       worldUniforms.uTime.value = timeSec;
       viewFocus.on = true; viewFocus.x = focus.x; viewFocus.z = focus.z;
       if (camera) eye.copy(camera.position); else eye.set(focus.x, focus.y + 3, focus.z);
-      terrain.look(eye); ways.update(focus.x, focus.z);
+      terrain.look(eye); ways.update(focus.x, focus.z); probe.after?.('land');
       rested += dt;
       if ((rested > STIR_S && eye.distanceToSquared(last) > STIR_M * STIR_M) || smoke !== built.version) { rested = 0; choose(); } else signs.look(eye);
+      probe.after?.('smoke');
       // Grass is only worth it for somebody who is close to it.
       const low = 1 - Math.min(1, Math.max(0, (eye.y - land.height(eye.x, eye.z) - 26) / 22));
       if (low > 0) { patch.update(eye.x, eye.z); feet?.update(eye.x, eye.z); }
       // From a griffon nobody sees a rabbit.
       smalls.mesh.visible = low > 0;
       if (low > 0) smalls.update(dt, timeSec, focus.x, focus.z);
+      probe.after?.('animals');
       cover.update(eye.x, eye.z, low * fine.cover, fine.green, camera ?? null);
+      probe.after?.('grass');
       if (PAINTED) feelGround(focus.x, focus.z, dt);
       if (Math.hypot(focus.x - stood.x, focus.z - stood.z) > LEAP_M) { coming = self.settle(focus.clone(), eye.clone(), ROUND_M); arrived = 0; }
       stood.copy(focus);
@@ -150,7 +154,9 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
         if (s.done) { coming = null; arrived = 1; break; }
         arrived = Math.min(0.99, s.value);
       }
+      probe.after?.('arrivals');
       built.update(dt); homes.update(dt, focus, camera ? camera.position : null); puffs.update();
+      probe.after?.('houses');
       const ground = Math.max(0, land.height(focus.x, focus.z));
       air.update(dt, focus, eye, ground);
       weather.update(eye, air.mix.now, ground, air.hour.strength * (1 - air.mix.now.cover * 0.5));
@@ -161,6 +167,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       if (sunk) { const c = SUNK[pool!.kind]!, k = 0.12 + 0.88 * air.hour.day; air.mood.fog.copy(c).multiplyScalar(k); air.mood.sky.copy(air.mood.fog); worldUniforms.uHaze.value.set(0.075, 0, 0, 0); worldUniforms.uHazeSun.value.w = 0; }
       // In the middle of a cloud one sees one's own hand.
       if (clouds.within > 0) worldUniforms.uHaze.value.x += clouds.within * 0.035;
+      probe.after?.('light');
     },
     *settle(focus, at, round = Infinity) {
       eye.copy(at); stood.copy(focus);

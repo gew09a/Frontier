@@ -25,6 +25,7 @@ import { createValeMood, hours } from './mood.ts';
 import { hillSteps } from './skyline.ts';
 import { bushes } from './undergrowth.ts';
 import { createWater } from './water.ts';
+import { probe } from '../probe.ts';
 import { villageSteps } from '../continent/streets.ts';
 import { spanOf } from '@frontier/shared/town';
 
@@ -149,7 +150,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
         const bare = between || h === home; if (bare === h.bare) continue;
         h.bare = bare; for (const q of h.hung) { if (bare) q.hide = q.it.hide; q.it.hide = bare ? -1 : q.hide; } lastX = Infinity;
       }
-      fader.update(dt);
+      fader.update(dt); probe.after?.('houses');
       worldUniforms.uTime.value = timeSec;
       worldUniforms.uWind.value.z = 0.7 + 0.4 * Math.sin(timeSec * 0.31) + 0.2 * Math.sin(timeSec * 0.83);
       if (PAINTED) { styledWind(); feelGround(x, z, dt); }
@@ -157,17 +158,18 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       viewFocus.on = true; viewFocus.x = x; viewFocus.z = z;
       if (dist(x - lastX, z - lastZ) > REFRESH_M) {
         lastX = x; lastZ = z;
-        batch.refresh(x, z);
-        terrain.refresh(x, z);
-        foliage.survey(x, z);
-        puffs.assign(batch.items, x, z);
+        batch.refresh(x, z); probe.after?.('things');
+        terrain.refresh(x, z); probe.after?.('land');
+        foliage.survey(x, z); probe.after?.('grass');
+        puffs.assign(batch.items, x, z); probe.after?.('smoke');
       }
       // Inside the walls almost every tuft would fall on a street: do not submit them.
       foliage.update(x, z, 0.4 + 0.6 * Math.max(0, Math.min(1, (dist(TOWN.x - x, TOWN.z - z) - 14) / 26)), camera);
+      probe.after?.('grass');
       puffs.update();
       // By night smoke is grey against the stars, not a white flag.
       (puffs.mesh.material as THREE.MeshLambertMaterial).color.setScalar(1 - 0.62 * hours.night);
-      life.update(dt, timeSec, x, z);
+      life.update(dt, timeSec, x, z); probe.after?.('animals');
       sky.position.set(x, 0, z);
       lights.follow(focus);
       const w = weatherOver(dt, 'briarvale', home !== null || below !== 0);
@@ -176,7 +178,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       // Down in the mine nothing falls but dust.
       eye.copy(camera ? camera.position : focus); rain.set(eye, 0.8 + 0.5 * w.fall, below ? 0 : 0.9 * w.fall, 0, 0, 0, hours.night);
       LAMPLIGHT.value = 0.45 + 0.8 * hours.gold + 4.2 * hours.night;
-      air.update(x, z, weather.lamps, mood.fog, hours.night);
+      air.update(x, z, weather.lamps, mood.fog, hours.night); probe.after?.('light');
     },
     dispose() {
       viewFocus.on = false; DIM.value = 0; noSoil(); noWeather(); rain.dispose(); fader.done();
