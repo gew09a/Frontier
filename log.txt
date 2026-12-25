@@ -1,2 +1,77 @@
-steppe    1 players: tick 1.77 ms (p95 2.92, p99 3.3, most 3.34), 15.33 kB/s each (most 15.33), 110.79 known (most 113)
-steppe   25 players: tick 4.67 ms (p95 6.08, p99 7.37, most 9.64), 20 kB/s each (most 20.64), 131.42 known (most 143)
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+
+ ✓ packages/server/test/sieges.test.ts (14 tests) 417ms
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 15ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 4825ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 667ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 397ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 422ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1034ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 573ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 109ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 92ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
+
+ ✓ packages/client/test/vale-company.test.ts (6 tests) 721ms
+   ✓ small animals keep one company (4)
+     ✓ is there along every road of the vale, and changes with the ground 662ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 1391ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 711ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 557ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1447ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 331ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1076ms
+ ✓ packages/server/test/login.test.ts (6 tests) 9ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 697ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 376ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 189ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 192ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 6ms
+ ✓ packages/server/test/env.test.ts (3 tests) 7ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 693ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 691ms
+
+ Test Files  17 passed (17)
+      Tests  353 passed (353)
+   Start at  19:06:19
+   Duration  25.85s (tests 48%, import 33%, transform 19%)
+
