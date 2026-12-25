@@ -60,6 +60,44 @@ Three runs for each class, 75 minutes each:
 
 Level 14 is reached within the 75 minutes in all eighteen. Two of the six who still fell did so in Cold Shears, which is meant for three.
 
+## The pace, 25 December
+
+A level took 34 to 37 minutes here and 20 to 28 in the Elderwood after it. The minutes of an hour, errand by errand, nine runs on foot: 46 for work, **23 for handing it in, over 5.8 kilometres**, 4 for people with something new. What cost most was going back: nine hundred metres to the water bailiff with the lamps put out, nine hundred out again for the bills of the same people, and back again.
+
+The scripted player was sent to the first letter on a list instead of the nearest, stood with a drawn bow behind a tree, and did not rest between two ghouls. He does now what the arrow says and what anybody does. "Before" is therefore measured again with the player as he is now (b5511099), and a part of the 34 to 37 minutes was his.
+
+Three classes, three seeds each.
+
+| | on foot: before | now | on a horse: before | now |
+|---|---|---|---|---|
+| **level 12 to 13, minutes** | 25 to 32, mean 30 | **19 to 24, mean 22** | 25 to 32, mean 28 | **19 to 22, mean 21** |
+| **level 13 to 14** | 29 to 37, mean 32 | **25 to 33, mean 29** | 25 to 32, mean 29 | **23 to 32, mean 28** |
+| quests done in 75 minutes | 12 to 15 | 17 to 19 | 12 to 17 | 19 or 20 |
+| deaths, warrior | 0, 0, 0 | 0, 0, 0 | 2, 0, 2 | 0, 4, 0 |
+| deaths, mage | 3, 3, 6 | 0, 0, 0 | 2, 5, 2 | 2, 1, 2 |
+| deaths, ranger | 1, 2, 0 | 2, 0, 2 | 1, 2, 2 | 0, 0, 0 |
+| walking, % | 60 to 65 | 58 to 62 | 56 to 63 | 53 to 60 |
+| reading, % | 7 to 9 | 11 to 14 | 8 to 11 | 12 to 14 |
+
+Ten of the thirteen who still fell did so in a camp of the Host.
+
+**What was done.** No fight number, no place, no track.
+
+- **The next piece of work is where the last one was.** Enoch Trow, skipper of the eleventh barge, sits beside what is left of his, at the Barge Graves. He hears that the lamps are out, wants the bills, and knows where Jess is: three pieces of work, one way there and one back. The hangman hears what the sexton wants to know about Gallows Rise, and has three for the same hill.
+- **What lies on the way is offered on the way.** The candles for Sister Philippa go down to the river with the word for Joan Keel, and not after it. The slips from Pennyfield can be fetched with the graves that are opened there.
+- **The east side of the river opens at 12,** when the slips are handed in, and not after everything that has to do with the barges. The Old Bed, the abbey water, the Home Farms and Oxcombe lie close to each other, and he was there for the last ten minutes at best.
+- **Long ways that pay little come where one is anyway:** the Corn Lady and the hangman's hats at 13. The bailiff's second book is for 10.
+- **Whoever stands about on the lower river stands alone** down to the abbey, in the camps too, and Martin and Edie are set upon by one at a time.
+- **Named ones call for help only against more than one.** Alone, at 12, a mage never got the better of Mother Midden and won one fight in five against Jess, and it was always the second one who decided it.
+- **Camps of the Host** are offered from their own level on, in every country, and say that they are for two. Cold Shears and Tallow Keep wait for 14.
+
+Two faults came to light on the way, both in every country:
+
+- **Somebody who is walked home was set upon among the houses,** where nothing hostile can go. The last of them ran to and fro outside, nobody could touch him, and the walk stood still for six minutes. Waves come now only where the way is open.
+- **What one has outgrown took room in the log.** Seven quests of the last country were in everybody's when he came into the next, and with twenty he was full again. Now they stay in it and do not count (`roomTaken`, realm/tables.ts).
+
+"She Counts People Now" sent him to the sexton first, with nothing to tell him. That comes last now.
+
 ## The way
 
 | after | the arrow said | now |
@@ -96,5 +134,6 @@ They stand where the scripted player really passed. Two of them stood on the way
 
 ## Still open
 
-- **He walks as much as before.** His work lies further apart now that it is for his level, and the stones only help where he has been. What would help is something to ride.
-- Oxcombe is not reached in these 75 minutes.
+- **He still walks for more than half of the time,** and a horse takes only three or four points off that: on the open downs something jumps at him every minute or two, and he is off it again.
+- Level 12 is quick now. If that is too quick, the hangman's second piece of work can wait for 13.
+

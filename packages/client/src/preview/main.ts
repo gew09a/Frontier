@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { KNOWN_CHARACTERS } from '../render/characters/index.ts';
 import { createLightRig } from '../render/env/lights.ts';
 import { createFinish } from '../render/finish.ts';
-import { applyRendererGrade, loadSurfaces } from '../render/materials/index.ts';
+import { applyRendererGrade, bePainted, loadSurfaces } from '../render/materials/index.ts';
 import { scaleOf, simulate, spawnUnit } from './simulate.ts';
 
 /**
@@ -36,6 +36,8 @@ renderer.setSize(innerWidth, innerHeight, false);
 applyRendererGrade(renderer);
 renderer.shadowMap.enabled = true;
 renderer.info.autoReset = false;
+// &thrift: the shaders of a machine without a graphics card.
+if (q.has('thrift')) bePainted();
 if (!q.has('plain')) await loadSurfaces();
 
 const scene = new THREE.Scene();

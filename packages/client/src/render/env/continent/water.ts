@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createWorldMaterial, PAINTED } from '../../materials/index.ts';
+import { createWorldMaterial, PAINTED, thrift } from '../../materials/index.ts';
 import { GROUND_GLSL, groundUniforms } from './groundPictures.ts';
 import { landUniforms, SLIDE } from './ground.ts';
 import { CELL } from './grid.ts';
@@ -27,7 +27,7 @@ function ripples(): THREE.DataTexture {
   const at = (x: number, y: number): number => h[(y & (N - 1)) * N + (x & (N - 1))]!, enc = (v: number): number => 128 + Math.max(-127, Math.min(127, v * 460));
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = (j * N + i) * 4; out[o] = enc(at(i + 1, j) - at(i - 1, j)); out[o + 1] = enc(at(i, j + 1) - at(i, j - 1)); out[o + 2] = at(i, j) * 255; out[o + 3] = 255; }
   const t = new THREE.DataTexture(out, N, N, THREE.RGBAFormat, THREE.UnsignedByteType);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = thrift.on ? 1 : 4; t.needsUpdate = true;
   return t;
 }
 let made: THREE.DataTexture | null = null;
