@@ -1,19 +1,74 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3644 m up, 1535 m swum, worst correction 0.052 mm
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+ ✓ packages/server/test/sieges.test.ts (14 tests) 585ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1544ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 809ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 216ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 2413ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1810ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 552ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1626ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1389ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 42ms
+ ✓ packages/server/test/control.test.ts (10 tests) 15ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 9ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 8ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
 
- ✓ packages/client/test/aldermark.test.ts (7 tests) 63581ms
-   ✓ prediction on the continent (4)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 55390ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 8163ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
 
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  23:22:27
-   Duration  67.40s (tests 94%, transform 3%, import 2%)
+ ✓ packages/server/test/refuge.test.ts (5 tests) 2037ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1014ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 854ms
+ ✓ packages/server/test/login.test.ts (6 tests) 12ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 55ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 1006ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 548ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 14ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 379ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 318ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 1080ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1075ms
+ ✓ packages/server/test/fightLength.test.ts (15 tests) 861ms
+
+ Test Files  18 passed (18)
+      Tests  287 passed (287)
+   Start at  23:23:15
+   Duration  31.07s (tests 41%, import 35%, transform 23%)
+
+     Import  1180 modules were evaluated 2621 times · 10.38s total, 35% of tracked time
+             ~5.71s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
 
