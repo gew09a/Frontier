@@ -188,6 +188,7 @@ const other = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, K
   if (GROWS) { put('boulder', things.boulder); put('stones', things.stones); put('mossstones', things.stones); }
   if (!BUILDS) return now as Record<KitId, KitEntry>;
   put('barrels', things.barrels); put('cart', things.cart); put('crates', things.crates); put('fence', things.railFence); put('well', things.well); put('market', things.market); put('signpost', things.signpost); put('lamp_post', things.lampPost); put('shop_sign', things.shopSign); put('bunting', things.bunting);
+  put('rosette', (v, d) => kit.rosette.build(v, d).map((q, i) => part(q.poly, { ...q.paint, c: i ? '#5d5a52' : '#7f7868' })));
   put('planter', (v, d) => things.pot(v, d, kit.planter.build)); put('campfire', things.campfire); put('bandit_tent', things.camp); put('tent', things.camp); put('stone_gate', things.stoneGate); put('round_tower', things.drumTower); put('watchtower', things.lookout);
   return now as Record<KitId, KitEntry>;
 };
