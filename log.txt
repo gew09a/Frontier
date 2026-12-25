@@ -1,91 +1,95 @@
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 35:53  19 at 70:28  20 at 119:27
- 60    28   30    0    0    1     2  The Ringed Acre | event Much Better, Thank You
- 61    33    0   24    0    0    11  The Ringed Acre, Thornglade | place Thornglade; event Much Better, Thank You: He is holding his thumb up to the light. (good); person Hew of the Nettle Oak; person
- 62    54    0    0    0    1    13  Thornglade | person Bettany of the Bent Thorn
- 63    49   11    0    0    1     0  The Leaffall | foe Stitcher
- 64    60    0    0    0    0     3  The Leaffall, The Listening Stones | event Very Dull
- 65    60    0    0    0    0     0  The Listening Stones, Ivy Court | event Very Dull: He has pulled his hat down over his own. (good); place Ivy Court
- 66    36    0   17    0    0     0  Ivy Court | foe The Bailiff; event died; person Matthias Serle; done One of Everything
- 67    13   16   13   13    3     0  Ivy Court | quest The Respondent Grew Over It; quest Served by Hand
- 68    22   22    0    8    7     0  Ivy Court | 
- 69    28   11    0   12    7     0  Ivy Court | 
- 70    38    0   20    0    0     0  Ivy Court | level level 19; done The Respondent Grew Over It; quest Stones Are Admissible
- 71    29   21    0    9    1     0  Ivy Court | foe Beacon Keeper
- 72    25   30    0    2    3     2   | 
- 73    10   34    0   14    2     1   | 
- 74     6   35    0   17    2     0  Ivy Court | 
- 75    24    9    0    2    1    20  Ivy Court | 
- 76    15   33    0   10    2     5  Ivy Court | 
- 77    13   34    0   11    2     0  Ivy Court | 
- 78    14   26    0   19    1     9   | 
- 79    26   17    0   13    1     0  Ivy Court | event high_stand falls after 8:32; person Ysa Marsh; person Clemence Pound
- 80    30    8   23    0    0     0  Ivy Court | done Served by Hand; gear Riveted Vambraces of the Kiln (uncommon wrists 17); gear Riveted Vambraces of the Kiln (uncommon wrists 17)
- 81    28   27    1    0    2     0  Ivy Court | quest He May Stand
- 82    37   20    0    0    1     0  Ivy Court, The Listening Stones | 
- 83    24   22    0   12    0     0  The Listening Stones | 
- 84    46   11    0    0    1     0  The Listening Stones, The Ringed Acre | 
- 85    37   17    0    0    2     0  The Ringed Acre, The Listening Stones | 
- 86    21   23    0   15    1     1  The Listening Stones | 
- 87    45   15    0    0    0     0  The Listening Stones, Ivy Court | 
- 88    11   33    5    9    1     0  Ivy Court | gear Titanbone Hauberk (epic chest 20)
- 89    29   20    8    0    1     0  Ivy Court | done Stones Are Admissible; foe Hop Boar; foe Let-Go Hound
- 90    44    8    0    0    7     0  Ivy Court, The Silk Water | foe Letter Crow; place The Silk Water; foe Swaddler; foe Bobbin
- 91    45   11    0    0    4     0  The Silk Water | 
- 92    30   15    0    0   11     0  The Silk Water | 
- 93    28    0   30    0    0     0  The Silk Water, The Moth Lofts | place The Moth Lofts; person Cade of the Hollow Beech; done Nobody Signs Them Out; quest Lift a Corner; quest A Man With a Splinte
- 94    10   34    0   15    1     0   | 
- 95    10   31    0   16    3     0   | 
- 96    15   24    0   21    0     0   | foe Toll Captain
- 97    13   45    0    0    2     0   | person Garrick Lock
- 98    16   32    0   10    2     1   | 
- 99     9   30    0   20    1     0   | 
-100     3   37    0   19    1     0   | 
-101    17   35    0    7    1     0   | 
-102    29    2   11   13    0     1   | event bracken_bar falls after 8:18; person Kester Inkpen; person Maud Mercer; person Ulric Ashcombe; done A Man With a Splinter
-103    46    8    0    0    5     0  The Silk Water | 
-104    33   21    0    0    5     3  The Silk Water | 
-105    37   10    0    0   11     0  The Silk Water | 
-106    32   17    0    8    2     0  The Silk Water | 
-107    60    0    0    0    0     1  The Silk Water, The Moth Lofts | 
-108    60    0    0    0    0    18  Rootholm | 
-109    49   10    0    0    1    13  Rootholm, The Heart's Ground, The Weeping Rows | 
-110    41   17    0    0    1     0  The Weeping Rows, The Rent Table | 
-111    25    9   21    0    3     1  The Rent Table, The Weeping Rows | person Wenna of the Bent Thorn; done Lift a Corner; quest A Minute and a Bit of Clay
-112    32   17    0    0   11     0  The Weeping Rows | 
-113    24   25    0    0    6     0  The Weeping Rows | 
-114    25   23    2    9    1     0  The Weeping Rows | gear Riveted Girdle of Hail (uncommon waist 18)
-115    25   10   23    0    1     0  The Weeping Rows, The Rent Table | done A Minute and a Bit of Clay; gear Riveted Handguards of the Kiln (uncommon hands 17); gear Riveted Handguards of the Kiln (u
-116    37   19    0    0    3     2  The Rent Table, The Named Wood | 
-117    17   28    0   11    3     0  The Named Wood | 
-118    17   27    0    9    7     0  The Named Wood | 
-119    16   26    0    9    7     0  The Named Wood | level level 20
-120    39    7    0    8    1     0  The Named Wood, The Speaking Stones | place The Speaking Stones
-121    31   27    0    0    2     0  The Speaking Stones, The Stumps | place The Stumps
-122    28   18    0   13    1     0  The Stumps | 
-123    34   25    0    0    1     1  The Stumps | 
-124    48   11    0    0    1     1  The Stumps | 
-125    40   19    0    0    1     0  The Stumps | 
-126    23   31    0    4    2     0  The Stumps | foe The Mother of the Rows
-127    20   33    0    3    2     0  The Stumps | 
-128    16   17    0   11    3     0  The Stumps | event Leaning on the House: They are coming; event Leaning on the House: Wave 1 of 3; event Leaning on the House: It has gone quiet. Sit down for a mo
-129    26   23    0    9    1     0  The Stumps | 
-130    23   25    0   11    1     0  The Stumps, The Rent Table | 
-131    44   15    0    0    1     0  The Rent Table | event Third From the End: There is a nail on the Rent Table, between two spoons. Somebody has straightened it. (good)
-132    19   15   23    0    1     0  The Rent Table, The Weeping Rows | done The Right Side of the Bed; gear Riveted Legguards of the Whetstone (uncommon legs 18); gear Riveted Legguards of the Whetst
-133    46   14    0    0    1     0  The Weeping Rows, The Heart's Ground | 
-134    31    9    9   10    1     2  The Heart's Ground, Rootholm | 
-135    20    0   37    0    0     3  Rootholm | done Leaning on the House; quest Through the House; skill Put Down 2; skill Headlong Rush 3; skill Savage Strike 5
-136     6    0   51    0    0     0  Rootholm | done Eye Level; quest You Only Get the One; quest A Contested Service; done A Contested Service; quest The Other One of Everybody's; quest Paid in Teeth
-137    50   10    0    0    0     7  Rootholm, The Heart's Ground | foe Ganger
-138     4   35    0   18    4     0   | foe Overseer; person Garrick Osier; person Ysa Sallow; person Quent Joiner; person Oswin Pike
-139     2   40    0   16    2     0   | 
-140    10   25    0   25    1     0   | 
-141    12   30    0   17    2     4  The Heart's Ground | 
-142    16   34    0    8    2     0   | person Garrick Thorne; person Tilda Dray; person Rikard Inkpen
-143     8   42    0   10    1     0   | 
-144    21   22    0   14    2     5   | 
-145    55    0    2    0    0    10  The Heart's Ground, Rootholm | event long_saw_yard falls after 8:02
-146    49    0    9    0    0     1  Rootholm | done Paid in Teeth
-147    17   41    0    0    2     0   | person Clemence Ashcombe
-148    17   31    0    9    3     2   | 
-149    17   32    0    9    2     2   | 
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlements.test.ts (21 tests) 16505ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 2095ms
+     ✓ counts the quests of the regions, and the work from their boards 355ms
+     ✓ only counts what happens in its own country 391ms
+     ✓ empties again when nobody comes, and a chartered one disappears altogether 356ms
+     ✓ is one where nobody hostile walks about between the houses 545ms
+   ✓ a charter (3)
+     ✓ costs, and wants ground, distance and a name 401ms
+     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 374ms
+     ✓ plants a camp there, in one go with the coins it took 818ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 557ms
+     ✓ is for the steward, a little for helpers, and for nobody else 379ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 670ms
+     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 382ms
+     ✓ lets somebody run one place only 1100ms
+     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 397ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 650ms
+     ✓ counts what is hostile in its country for a notice 358ms
+     ✓ is where one wakes up, once one has moved in 419ms
+     ✓ sends coaches between places that have stables 2106ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 933ms
+     ✓ leave something to mend when nobody holds them 469ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 796ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 15449ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 11478ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 721ms
+   ✓ lie down again (3)
+     ✓ whoever bangs on the pot has them all in to supper, and they stay until nobody disturbs them any more 317ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1776ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 14ms
+ ✓ packages/shared/test/jump.test.ts (17 tests) 775ms
+   ✓ says the same to a server and to a browser that has every number off the wire 632ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 4279ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 4257ms
+ ✓ packages/server/test/land.test.ts (12 tests) 11991ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1421ms
+     ✓ is the same land every time 596ms
+     ✓ holds its water: no lake or river stands above the land beside it 1309ms
+     ✓ has roads one can walk from end to end 917ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 3421ms
+     ✓ has no pit one falls into and never leaves 3480ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 54ms
+ ✓ packages/client/test/director.test.ts (13 tests) 11ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 27103ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7331ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6278ms
+     ✓ a rush at the target lands where the server says (0 ms) 4044ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3476ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4699ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5323ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7513ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6368ms
+     ✓ a rush at the target lands where the server says (140 ms) 4001ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3298ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4029ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5699ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 43ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 57 ns, height 151 ns, water 313 ns, one movement step 8.2 us, planting a cell 2.1 ms (worst 283.9), wild cell 0.34 ms
+
+ ✓ packages/server/test/realGround.test.ts (2 tests) 14293ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1957ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 10067ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2169ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2088ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 14751ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 13001ms
+ ✓ packages/client/test/ways.test.ts (2 tests) 33ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 1278ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1272ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 66ms
+
+ Test Files  16 passed (16)
+      Tests  169 passed (169)
+   Start at  18:01:32
+   Duration  127.02s (tests 87%, import 8%, transform 5%)
+
