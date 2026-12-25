@@ -27,12 +27,13 @@ describe('in the open', () => {
     // They are still there: nobody has been sent away for it.
     expect(angry.length).toBeGreaterThan(planOf(id)!.book.camps.length);
   }, 60_000);
-  it('a quest that leads only into such a camp says that one had better bring somebody', () => {
-    const asked = BOOKS.flatMap((b) => b.tales.flatMap((t) => t.goals.flatMap((g) => {
-      if (g.t !== 'use' || b.things[g.thing]?.draft.n) return [];
-      const at = b.camps.filter((c) => c.things[g.thing]); return at.length && at.every((c) => oneByOne(c.who).length >= CROWD) ? [t] : [];
-    })));
-    expect(asked.length).toBeGreaterThan(2); expect(asked.filter((t) => !t.hard).map((t) => t.id)).toEqual([]);
+  it('a camp that stays together has nobody sent into it alone', () => {
+    for (const b of BOOKS) for (const l of byCamp(planOf(b.id)!.spawns.filter((s) => !s.mild && !s.route))) {
+      const who = l.map((s) => s.enemy); if (oneByOne(who).length < CROWD) continue;
+      expect(b.tales.filter((t) => !t.hard && t.goals.some((g) => (g.t === 'kill' || g.t === 'useOn' ? g.enemies : g.t === 'collect' ? g.from : []).some((e) => who.includes(e)) && 'area' in g && g.area === l[0]!.area)).map((t) => t.id)).toEqual([]);
+      const lies = b.camps.filter((c) => c.area === l[0]!.area && c.who.join() === who.join()).flatMap((c) => Object.keys(c.things));
+      expect(b.tales.filter((t) => !t.hard && t.goals.some((g) => g.t === 'use' && lies.includes(g.thing) && !b.things[g.thing]!.draft.n && b.camps.every((c) => !c.things[g.thing] || oneByOne(c.who).length >= CROWD))).map((t) => t.id)).toEqual([]);
+    }
   });
   it('nobody calls for help against somebody alone', () => {
     const calls = BOOKS.flatMap((b) => Object.values(b.abilities)).filter((a) => a.effects.some((e) => e.t === 'summon'));
@@ -42,11 +43,11 @@ describe('in the open', () => {
     const g = walker(), f = Object.values(FINDS).find((o) => o.kind === 'bell')!; g.go(f.x + 2, f.z + 2);
     for (const e of g.zone.enemies.values()) if (e.state !== 'dead') slayAt(g, e);
     sendFoes(g.zone, g.p, f, { t: 'foes', who: ['@man', '@man', '@man'] });
-    const mine = g.zone.finds!.fights[0]!, up = () => [...mine.foes].map((id) => g.zone.enemies.get(id)!).filter((e) => e.state !== 'dead'), busy = (): number => up().filter((e) => e.state !== 'alert').length;
-    for (const left of [3, 2, 1]) { g.run(6000); expect(up()).toHaveLength(left); expect(busy()).toBe(1); slayAt(g, up().find((e) => e.state !== 'alert')!); }
+    const mine = g.zone.finds!.fights[0]!, up = () => [...mine.foes].map((id) => g.zone.enemies.get(id)!).filter((e) => e.state !== 'dead'), busy = () => up().filter((e) => e.ai.reactAt < Infinity);
+    for (const left of [3, 2, 1]) { g.run(6000); expect(up()).toHaveLength(left); expect(busy()).toHaveLength(1); slayAt(g, busy()[0]!); }
     // Whoever hits one of those who watch has them all the same.
     sendFoes(g.zone, g.p, f, { t: 'foes', who: ['@man', '@man'] }); g.run(3000);
-    const two = [...g.zone.finds!.fights.at(-1)!.foes].map((id) => g.zone.enemies.get(id)!); expect(two.filter((e) => e.state !== 'alert')).toHaveLength(1);
-    two.find((e) => e.state === 'alert')!.hp -= 5; g.run(1500); expect(two.filter((e) => e.state !== 'alert')).toHaveLength(2);
+    const two = [...g.zone.finds!.fights.at(-1)!.foes].map((id) => g.zone.enemies.get(id)!); expect(two.filter((e) => e.ai.reactAt < Infinity)).toHaveLength(1);
+    two.find((e) => e.ai.reactAt === Infinity)!.hp -= 5; g.run(1500); expect(two.filter((e) => e.ai.reactAt < Infinity)).toHaveLength(2);
   }, 60_000);
 });
