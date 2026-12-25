@@ -1,48 +1,70 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 17 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3725) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    ping 143 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 153 ms
-  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (19.5s)
-    moved locally after 95 ms, server confirmed after 347 ms
-  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (5.0s)
-  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (24.8s)
-  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (29.1s)
-  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (3.5s)
-  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (5.8s)
-  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (8.5s)
-  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (4.7s)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (6.9s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.2s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.7s)
-  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (4.5s)
-    roaming: {"moved":7,"frames":550,"reversals":0,"tooFast":0}
-  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (17.5s)
-    remote sprint: {"moved":1,"frames":210,"reversals":0,"tooFast":0}, drawn at 6.59 m/s
-  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (10.3s)
-  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (3.8s)
-  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (3.8s)
-  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (22.2s)
+ ✓ packages/server/test/settlements.test.ts (21 tests) 10953ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1891ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 2480ms
+   ✓ running it (6)
+     ✓ lets somebody run one place only 541ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 384ms
+     ✓ sends coaches between places that have stables 595ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 494ms
+     ✓ leave something to mend when nobody holds them 345ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 468ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
 
-  17 passed (3.6m)
+ ✓ packages/client/test/continent.test.ts (19 tests) 22650ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 9798ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 4885ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 6420ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 921ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 9763ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 6695ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 402ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1771ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 175ms
+ ✓ packages/server/test/dmMock.test.ts (35 tests) 125ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46245ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 543ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9583ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 906ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 10ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 11ms
+ ✓ packages/client/test/stones.test.ts (4 tests) 659ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 67ms
+ ✓ packages/server/test/openRoads.test.ts (4 tests) 25813ms
+   ✓ the roads of the continent (4)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 4932ms
+     ✓ see garrisons only where a hold stands on them 778ms
+     ✓ are crossed by the Host, and not used by it 413ms
+     ✓ are walked from end to end, and nobody goes for the traveller 19113ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 323ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 410ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 100ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 4356ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 3728ms
+ ✓ packages/shared/test/continent.test.ts (2 tests) 39ms
+
+ Test Files  16 passed (16)
+      Tests  285 passed (285)
+   Start at  12:47:23
+   Duration  136.94s (tests 90%, import 6%, transform 5%)
+
