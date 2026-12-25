@@ -1,5 +1,135 @@
-Traceback (most recent call last):
-  File "<string>", line 3, in <module>
-    from PIL import Image
-ModuleNotFoundError: No module named 'PIL'
-18
+   4.1 listening
+   4.3 join
+   4.5 · Bot joined as warrior
+   8.5 wait [6000]
+  14.5 dev [{"k":"goto","to":"wethercross"},6000]
+  20.5 dev [{"k":"goto","to":"dawnhold"},6000]
+  26.5 dev [{"k":"goto","to":"hollowdown"},4000]
+  30.5 dev [{"k":"goto","to":"gloamwood"},5000]
+  35.5 dev [{"k":"goto","to":"frostmere"},5000]
+  40.5 dev [{"k":"goto","to":"sunscar"},5000]
+   slow 4.3 s 4296 ms cpu  [join]
+   slow 4.4 s 52 ms cpu  [join]
+   slow 4.5 s 65 ms cpu  [join]
+  45.5 periods 826 over 50 ms of processor: 3 sum of them 4413 median 9.1
+  45.5 stats {"duration":{"mean":2.0570661658595206,"p95":3.748982999997679,"max":56.59728300000006},"interval":{"mean":49.93037539636361,"p95":54.123890999999276,"max":73.93178200000057},"skippedTicks":2}
+== 64 samples (2 gc), 55 ms by the clock, at 0.4 s [join]
+     62 (anon loop.ts:1) loop.ts:1
+     62 failedInARow server.ts:2
+     57 tickWorld world.ts:1
+     57 tickZone tick.ts:1
+     54 runVale folk.ts:1
+     53 runDay day.ts:1
+     46 (anon streets.ts:1) streets.ts:1
+     33 learnWay ways.ts:1
+     33 study streets.ts:1
+     19 (anon ways.ts:1) ways.ts:1
+     19 free collision.ts:1
+     19 walk day.ts:1
+     15 stride walkers.ts:1
+     15 next streets.ts:1
+== 45 samples (15 gc), 32 ms by the clock, at 16.8 s [dev [{"k":"goto","to":"dawnhold"},6000]]
+     25 (anon world.ts:1) world.ts:1
+     25 townsToLay townscape.ts:1
+     25 layOne townscape.ts:1
+     25 (anon builtTown.ts:1) builtTown.ts:1
+     25 townSteps town.ts:1
+     22 cutPlots plots.ts:1
+     22 (anon plots.ts:1) plots.ts:1
+     19 edge streets.ts:1
+     19 nearby streets.ts:1
+     19 sifted streets.ts:1
+      5 (anon streets.ts:1) streets.ts:1
+      4 (anon loop.ts:1) loop.ts:1
+      4 failedInARow server.ts:2
+      3 layWays streets.ts:1
+== 39 samples (2 gc), 38 ms by the clock, at 12.1 s [dev [{"k":"goto","to":"wethercross"},6000]]
+     27 (anon loop.ts:1) loop.ts:1
+     27 failedInARow server.ts:2
+     27 tickWorld world.ts:1
+     27 tickZone tick.ts:1
+     26 runRealm settle.ts:1
+     24 runPieces pieces.ts:1
+     24 (anon pieces.ts:1) pieces.ts:1
+     13 roadFrom road.ts:1
+     13 get at meeting.ts:1
+     13 get at roadside.ts:1
+     12 (anon roadside.ts:1) roadside.ts:1
+     10 (anon world.ts:1) world.ts:1
+     10 townsToLay townscape.ts:1
+     10 layOne townscape.ts:1
+== 35 samples (2 gc), 35 ms by the clock, at 11.9 s [dev [{"k":"goto","to":"wethercross"},6000]]
+     33 (anon loop.ts:1) loop.ts:1
+     33 failedInARow server.ts:2
+     33 tickWorld world.ts:1
+     33 tickZone tick.ts:1
+     23 runSpawner spawner.ts:1
+     23 resolveCollisions world.ts:1
+     23 query collision.ts:1
+     22 fillSlot spawner.ts:1
+     22 (anon collision.ts:1) collision.ts:1
+     21 (anon index.ts:1) index.ts:1
+     21 cellGround ground.ts:1
+     21 (anon install.ts:1) install.ts:1
+     20 get scatter cell.ts:1
+     19 growCell growthCell.ts:1
+== 34 samples (1 gc), 38 ms by the clock, at 0.2 s [join]
+     20 (anon loop.ts:1) loop.ts:1
+     20 failedInARow server.ts:2
+     20 tickWorld world.ts:1
+     19 tickZone tick.ts:1
+     13 (anon world.ts:1) world.ts:1
+     13 townsToLay townscape.ts:1
+     13 layOne townscape.ts:1
+     13 (anon builtTown.ts:1) builtTown.ts:1
+     12 townSteps town.ts:1
+      9 layWays streets.ts:1
+      9 runSpawner spawner.ts:1
+      8 fillSlot spawner.ts:1
+      7 (anon streets.ts:1) streets.ts:1
+      6 arms streets.ts:1
+== 31 samples (13 gc), 41 ms by the clock, at 0.3 s [join]
+     18 (anon world.ts:1) world.ts:1
+     18 townsToLay townscape.ts:1
+     18 layOne townscape.ts:1
+     18 (anon builtTown.ts:1) builtTown.ts:1
+     18 townSteps town.ts:1
+     18 layWays streets.ts:1
+     10 marketAt streets.ts:1
+      7 (anon streets.ts:1) streets.ts:1
+      7 near shape.ts:1
+      3 passing streets.ts:1
+      1 (anon shape.ts:1) shape.ts:1
+      1 add streets.ts:1
+      1 offPiece shape.ts:1
+      1 rounded shape.ts:1
+== 29 samples (1 gc), 34 ms by the clock, at 11.7 s [dev [{"k":"goto","to":"wethercross"},6000]]
+     28 (anon loop.ts:1) loop.ts:1
+     28 failedInARow server.ts:2
+     25 tickWorld world.ts:1
+     25 tickZone tick.ts:1
+     16 runWar run.ts:1
+     16 raiseHolds life.ts:1
+     16 raiseHold life.ts:1
+     16 holdLayout layouts.ts:1
+     11 fort layouts.ts:1
+      7 (anon layoutGround.ts:1) layoutGround.ts:1
+      6 runLife regions.ts:1
+      6 openSome regions.ts:1
+      6 open regions.ts:1
+      6 refresh regions.ts:1
+== 26 samples (1 gc), 24 ms by the clock, at 26.7 s [dev [{"k":"goto","to":"gloamwood"},5000]]
+     25 (anon loop.ts:1) loop.ts:1
+     25 failedInARow server.ts:2
+     24 tickWorld world.ts:1
+     24 tickZone tick.ts:1
+     14 runWar run.ts:1
+     14 raiseHolds life.ts:1
+     14 raiseHold life.ts:1
+     13 holdLayout layouts.ts:1
+      8 refresh regions.ts:1
+      8 cell settle.ts:1
+      7 runLife regions.ts:1
+      7 openSome regions.ts:1
+      7 open regions.ts:1
+      7 get spawns cell.ts:1
