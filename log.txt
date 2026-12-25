@@ -1,5 +1,7 @@
-{"kind":"pack","name":"ossuary_2","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":11.852,"low":0.872590794640
-{"kind":"pack","name":"wheel_guard","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":17.070000000000004,"low":
-{"kind":"pack","name":"rest_walk","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":13.315999999999999,"low":0.
-{"kind":"pack","name":"rest_west","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":10.742000000000003,"low":0.
-{"kind":"pack","name":"rest_guard","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":22.355999999999998,"low":0
+street-s {"calls":195,"triangles":4733826,"programs":49,"geometries":83,"createMs":4431,"updateMs":0.202}
+gate-s {"calls":85,"triangles":1813995,"createMs":4431,"updateMs":0.21}
+farm-s {"calls":60,"triangles":1280782,"createMs":4431,"updateMs":0.21}
+wood-s {"calls":59,"triangles":1406615,"createMs":4431,"updateMs":0.12}
+lake-s {"calls":70,"triangles":1426015,"createMs":4431,"updateMs":0.125}
+hill-s {"calls":106,"triangles":1761266,"createMs":4431,"updateMs":0.117}
+hold-s {"calls":50,"triangles":913097,"createMs":4431,"updateMs":0.13}
