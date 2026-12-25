@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { BOOKS, boardsAt, contHeight, contRoadDistance, planOf, townOf, waterAt } from '@frontier/shared';
+import { BOOKS, boardsAt, contHeight, contRoadDistance, contRoads, planOf, townOf, waterAt } from '@frontier/shared';
 import { foundingSites, layoutOf, newSettlement, setStage } from '@frontier/shared/settlements';
 import { installRealLand } from '../src/world/land.ts';
 import { surveyRealm } from '../src/world/realm/settle.ts';
@@ -31,6 +31,15 @@ describe('the ways to a town', () => {
     for (const b of BOOKS) { const plan = planOf(b.id)!; for (const p of plan.places.values()) if (p.hub?.town) for (const s of townOf(p.hub)!.streets) for (let d = 0; d < s.line.length; d += 1.5) { const q = s.line.on(d), w = waterAt(q.x, q.z); if (w && w.depth > 0.45 && !(boardsAt(plan.spans, q.x, q.z) > w.level)) wet.push(`${p.row.id}: a ${s.kind} is ${w.depth.toFixed(1)} m under water at ${q.x.toFixed(0)}, ${q.z.toFixed(0)}`); } }
     expect(wet).toEqual([]);
   }, 200_000);
+
+  it('lay no boards across a road, where they would be a wall', () => {
+    const shut: string[] = [];
+    for (const b of BOOKS) for (const s of planOf(b.id)!.spans) for (const r of contRoads()) for (let i = 1; i < r.points.length; i++) {
+      const p = r.points[i - 1]!, q = r.points[i]!, l = Math.hypot(q.x - p.x, q.z - p.z); if (Math.hypot(p.x - s.x, p.z - s.z) > s.long / 2 + 12) continue;
+      for (let d = 0; d < l; d += 0.7) { const x = p.x + ((q.x - p.x) * d) / l, z = p.z + ((q.z - p.z) * d) / l, up = boardsAt([s], x, z) - contHeight(x, z); if (up > 0.45) { shut.push(`${b.id}: ${up.toFixed(1)} m up at ${x.toFixed(0)}, ${z.toFixed(0)}`); break; } }
+    }
+    expect(shut).toEqual([]);
+  }, 100_000);
 
   it('lead away from the gates of what people found, too, over ground one can walk', () => {
     let all = 0, have = 0; const wrong: string[] = [];
