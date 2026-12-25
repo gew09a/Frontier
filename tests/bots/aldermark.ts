@@ -37,7 +37,8 @@ while (spots.length < BOTS) {
 }
 
 // Planted before anybody joins: a process that is busy gardening answers nobody.
-for (const s of spots) while (shared.warm(s.x, s.z, 20, 4) > 0);
+// That goes for the place where all of them arrive as well: there is a town beside it, which is worked out when somebody first looks at it.
+for (const s of [...spots, CONTINENT.spawn]) while (shared.warm(s.x, s.z, s === CONTINENT.spawn ? 90 : 20, 4) > 0);
 console.log(`${sinceStart()}: ground ready`);
 
 interface Walker { bot: Bot; flies: boolean; a: number; left: number; metres: number; swum: number; flown: number; lastX: number; lastZ: number; best: number; checked: number }
