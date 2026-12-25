@@ -1,102 +1,60 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+   29:20 100% life 100% to spend, at -814,-2305: nobody
+   29:22 100% life 100% to spend, at -828,-2306: nobody
+   29:24 100% life 100% to spend, at -841,-2307: nobody
+   29:26 100% life 100% to spend, at -854,-2307: nobody
+   29:28 100% life 100% to spend, at -867,-2307: nobody
+   29:30 100% life 100% to spend, at -880,-2307: nobody
+   29:32 100% life 100% to spend, at -894,-2307: nobody
+   29:34 100% life 100% to spend, at -907,-2307: nobody
+   29:36 100% life 100% to spend, at -920,-2307: frostmere:major32 18 m 100%
+   29:38 100% life 92% to spend, at -920,-2304: frostmere:major32 17 m 91%
+   29:40 100% life 76% to spend, at -920,-2304: frostmere:major32 6 m 91%
+   29:42 100% life 65% to spend, at -920,-2302: frostmere:major32 5 m 80%
+   29:44 90% life 64% to spend, at -920,-2302: frostmere:major32 2 m 74%
+   29:46 79% life 39% to spend, at -920,-2302: frostmere:major32 2 m 61%
+   29:48 74% life 38% to spend, at -920,-2302: frostmere:major32 2 m 57%
+   29:50 68% life 29% to spend, at -920,-2302: frostmere:major32 2 m 49%, frostmere:trace_wolf31 3 m 100%, frostmere:trace_wolf31 3 m 100%
+   29:52 50% life 28% to spend, at -920,-2302: frostmere:major32 2 m 46%, frostmere:trace_wolf31 2 m 100%, frostmere:trace_wolf31 2 m 100%
+   29:54 56% life 19% to spend, at -919,-2304: frostmere:trace_wolf31 1 m 100%, frostmere:major32 2 m 40%, frostmere:trace_wolf31 2 m 100%
+   29:56 37% life 16% to spend, at -918,-2305: frostmere:trace_wolf31 2 m 91%, frostmere:trace_wolf31 2 m 95%, frostmere:major32 2 m 38%
+   29:58 5% life 15% to spend, at -918,-2305: frostmere:trace_wolf31 2 m 91%, frostmere:trace_wolf31 2 m 95%, frostmere:major32 2 m 35%
+        began at 100%, 22 s, most at once 3, potions 2: Major 32 after 0 s 35%, Trace Wolf 31 after 14 s 95%, Trace Wolf 31 after 14 s 91%
+29:58  fell at -918, -2305, beside frostmere:major 32
+29:58  L30  event   died
+track -635,-2338 -635,-2338 -635,-2338 -635,-2338 -634,-2339 -603,-2349 -571,-2354 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -549,-2353 -547,-2356 -547,-2356 -546,-2
 
-Running 30 tests using 1 worker
-
-(node:3006) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   1 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (9.3s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓   2 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.3s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   3 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.9s)
-(node:3418) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   4 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.4s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓   5 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.7s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   6 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
-(node:3828) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   7 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.2s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓   8 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.6s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
-(node:4215) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.9s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.5s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  12 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
-(node:4620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  13 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.1s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  14 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.6s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  15 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
-(node:5006) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  16 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.1s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  17 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.6s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  18 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
-(node:5413) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  19 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.1s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  20 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.7s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  21 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
-(node:5800) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  22 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.1s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  23 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.6s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  24 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
-(node:6208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  25 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.0s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  26 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.6s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  27 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
-(node:6600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  28 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.0s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  29 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.8s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  30 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.3s)
-
-  30 passed (4.3m)
+mage: level 30 after 30 min, 4 deaths, 49 kills, 4 quests, 43645 coins; xp discovery 4850, quest 18255, kill 15969
+levels: 30 at 0:00  30 at 0:00
+more than 3 min without news: 5:00-8:54 after Number Nineteen; 10:23-14:41 after The Draughts; 14:41-19:57 after died
+time: walk 41%, fight 22%, read 16%, rest 11%, work 4%, idle 5%, dead 1%; words 13% of it all, the rest of the reading is buttons and lessons (offers 10.1%, rewards 3.0%, buttons 2.1%, shops 0.3%, clo
+min  walk fight read rest work  alone  where | new
+  0    14    0   42    0    0     3  Hearthmere | level level 30; place Hearthmere; person Ansgar Thole; quest Halt, Who Goes There; person Ingram Stout; person Peg Thaw; person Cordula Frane; person 
+  1     3    0   52    0    0     0  Hearthmere | quest By the Stove; person Sool's Second; quest Not Indoors, Please; quest Which Side the Hinge Was; person Aurel Stint
+  2     4    0   52    0    0     0  Hearthmere | quest What a Guest Is; quest An Item of Stock
+  3    27    0   30    0    0    10  Hearthmere | quest A Thicker Quilt; person Sibbet Marrow; person Harrow Nill; quest I Can Read a Nine; person Jobst Amsel; foe Rime Hog
+  4    51    8    0    0    1     0  The Stacks, The Ice Sheds | foe Gut Crow; place The Stacks; foe Shiver; place The Ice Sheds; foe Old Cold; foe Walking Block
+  5    29   19    0    0   11     0  The Ice Sheds | foe Number Nineteen
+  6    22   18    0   12    6     0  The Ice Sheds | 
+  7    35   12    0    0    1     1  The Ice Sheds | 
+  8    40    0    0    0    0     0  The Ice Sheds | person Wenna Splitt
+  9    42   16    0    0    2     7  The Ice Sheds, Hearthmere | 
+ 10    30   17    0   13    1    22  Hearthmere, The Draughts | foe Shore Wolf; place The Draughts
+ 11    14   22    0   23    2     2  The Draughts | 
+ 12    12   23    0   22    1     2  The Draughts | 
+ 13    15   32    0   11    2     1  The Draughts | 
+ 14    12   38    0    0    1     3  The Draughts | event died
+ 15    18   30    0   12    0     0  The Draughts | 
+ 16    27   12    0   12    6     0  The Draughts | 
+ 17     7   19    0   32    2     0  The Draughts | 
+ 18    18   13    0   16   10     0  The Draughts | 
+ 19    18   22    0   14    4     0  The Draughts | event died
+ 20    31   13    0    0    7     0  The Draughts | 
+ 21    51    0    9    0    0    18  The Draughts, Hearthmere | 
+ 22     2    0   53    0    0     0  Hearthmere | done A Thicker Quilt; quest A Barrel a Week; done By the Stove
+ 23    16    0   39    0    0     3  Hearthmere | quest Smoke From a Chimney; done Which Side the Hinge Was; gear Brocade Gloves of Hail (uncommon hands 30); gear Brocade Gloves of Hail (uncommon hand
+ 24    57    0    0    0    3    25  Hearthmere, The Draughts | 
+ 25    13   29    0   13    5     0  The Draughts | 
+ 26    24    9    0   10    5     0  The Draughts | event died
+ 27    23   23    0   14    1     0  The Draughts | 
+ 28    52    0    6    0    0    26  Hearthmere, The Hut Line | place The Hut Line
+ 29    36   22    0    0    0     0  The Hut Line | foe Trace Wolf; foe Major; event died
