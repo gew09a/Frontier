@@ -1,80 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-vale.test.ts (41 tests) 6741ms
-   ✓ a conversation (11)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 6488ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 30673ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 25917ms
+     ✓ remembers who was killed, also while nobody is there 377ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3742ms
 
- ✓ packages/client/test/continent.test.ts (19 tests) 30702ms
-   ✓ a chunk (4)
-     ✓ near the eye is exactly the ground feet stand on 301ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11449ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 7466ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 9446ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1378ms
- ✓ packages/server/test/living.test.ts (13 tests) 1216ms
-   ✓ spawns follow the node (2)
-     ✓ replaces the garrison, leaves unrelated camps alone, and never appears on top of players 402ms
- ✓ packages/server/test/party.test.ts (17 tests) 1730ms
-   ✓ private copies (10)
-     ✓ show whoever has left the party the door 306ms
-     ✓ leave nothing behind 917ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 3782ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 892ms
-     ✓ a commander alone does not bring the walls down, and the chance passes 366ms
-   ✓ safe ground (3)
-     ✓ no enemy ever stands in a town, and players inside are never noticed 322ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 2137ms
- ✓ packages/client/test/talents-live.test.ts (12 tests) 27097ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7267ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6370ms
-     ✓ a rush at the target lands where the server says (0 ms) 4351ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3539ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 5000ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5574ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7291ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6085ms
-     ✓ a rush at the target lands where the server says (140 ms) 4024ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3064ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4005ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5706ms
- ✓ packages/server/test/bank.test.ts (6 tests) 249ms
- ✓ packages/shared/test/hills.test.ts (10 tests) 2775ms
-   ✓ hills (7)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2739ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 2730ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1340ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1164ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 762ms
- ✓ packages/client/test/places.test.ts (5 tests) 1415ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1359ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 15ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 10624ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1305ms
-     ✓ keep out of towns and off waystones, and out of deep water 8519ms
- ✓ packages/client/test/animator.test.ts (8 tests) 122ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 7ms
-
- Test Files  15 passed (15)
-      Tests  169 passed (169)
-   Start at  03:35:27
-   Duration  109.84s (tests 83%, import 9%, transform 8%)
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  03:36:46
+   Duration  34.58s (tests 89%, transform 9%, import 2%)
 
