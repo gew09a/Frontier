@@ -1,85 +1,91 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/realm.test.ts (51 tests) 164167ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 6159ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2005ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 1833ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12141ms
-     ✓ has something for the other two classes as well 1146ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7502ms
-     ✓ has something for the other two classes as well 1173ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6941ms
-     ✓ has something for the other two classes as well 912ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7817ms
-     ✓ has something for the other two classes as well 991ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8462ms
-     ✓ has something for the other two classes as well 1793ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7307ms
-     ✓ has something for the other two classes as well 1443ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8809ms
-     ✓ has something for the other two classes as well 1738ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12903ms
-     ✓ has something for the other two classes as well 1120ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5831ms
-     ✓ has something for the other two classes as well 1040ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8037ms
-     ✓ has something for the other two classes as well 997ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6342ms
-     ✓ has something for the other two classes as well 993ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5454ms
-     ✓ has something for the other two classes as well 1035ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7710ms
-     ✓ has something for the other two classes as well 923ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6100ms
-     ✓ has something for the other two classes as well 990ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5553ms
-     ✓ has something for the other two classes as well 794ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7106ms
-     ✓ has something for the other two classes as well 1134ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 2345ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 576ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 532ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 527ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 789ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1411ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 674ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 1079ms
-     ✓ a wave has somebody for each of those who are there 587ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 714ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 551ms
-     ✓ gives nobody the quest of another class 475ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 444ms
-     ✓ a stable takes one to every stone one has touched, its own included 567ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 487ms
-
- Test Files  1 passed (1)
-      Tests  51 passed (51)
-   Start at  18:01:37
-   Duration  168.01s (tests 98%, transform 2%)
-
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 27:02  19 at 63:35  20 at 107:28
+ 60    56    0    0    0    0     0  The Named Wood, The Speaking Stones, The Stumps | place The Speaking Stones
+ 61    33   18    0    8    1     0  The Stumps, The Heart's Ground | 
+ 62    15   26    0   18    1     0  The Heart's Ground | 
+ 63    18   33    0    7    2     0  The Heart's Ground | level level 19
+ 64    25   30    0    4    1     0  The Heart's Ground | 
+ 65    39   11    0    9    1     6  The Heart's Ground, Rootholm | 
+ 66    22    0   34    0    0     3  Rootholm | done Leaning on the House; quest Through the House; skill Jaw Trap 2; skill Rattling Shot 3
+ 67    28    0   28    0    0     6  Rootholm | quest Paid in Teeth; done Eye Level; quest You Only Get the One; person Garn of the Hollow Beech; person Tansy of the Split Ash
+ 68    34   25    0    0    1     1  The Heart's Ground | foe Ganger
+ 69    42   10    0    0    1     6  Rootholm, The Heart's Ground | foe Overseer; event died
+ 70    11   37    0   10    2     0   | person Garrick Osier
+ 71     5   33    0   20    2     0   | person Ysa Sallow; person Quent Joiner; person Oswin Pike
+ 72    13   29    2   15    2     0   | gear Bronze Ember Core of the Kiln (uncommon trinket 19); person Tilda Dray; person Garrick Thorne
+ 73     4   32    0   22    2     0   | 
+ 74    13   25    0   15    1     4   | person Rikard Inkpen
+ 75     5   12    0   12    1     2   | event long_saw_yard falls after 8:20
+ 76    55    0    5    0    0     7  The Heart's Ground, Rootholm | 
+ 77    51    0    7    0    0     3  Rootholm | done Paid in Teeth; gear Boiled Tunic of the Kiln (uncommon chest 19); gear Boiled Tunic of the Kiln (uncommon chest 19)
+ 78    13   36    0    8    2     0   | foe Twice-Fired; foe Toll Captain; person Clemence Ashcombe
+ 79    16   29    0   12    3     2   | 
+ 80    18   30    0   10    2     8   | 
+ 81    20   14    0   15    2    12   | 
+ 82     0    0    0    0    0     0   | 
+ 83    12   15    0    0    1     1   | 
+ 84    12   22    0    8    2     7   | 
+ 85    47    0    0    0    0     1   | person Ysa Rush; person Lambert Quill; person Tilda Lock; event split_trunk falls after 8:02
+ 86    48    0   11    0    0     4  Rootholm | done Through the House
+ 87    60    0    0    0    0    18  Rootholm | 
+ 88    38   21    0    0    1     0   | person Garrick Lock
+ 89    36   12    2    0    0     0   | event died
+ 90    33   17    2    7    2     0  The Silk Water | gear Gallowglass Jerkin (rare chest 20); foe Stitcher; foe Swaddler; place The Silk Water
+ 91    33   23    0    0    4     0  The Silk Water | foe Bobbin
+ 92    16   16    0   19    8     0  The Silk Water | 
+ 93    46    0    2    3    7     0  The Silk Water, The Moth Lofts | place The Moth Lofts; person Cade of the Hollow Beech
+ 94    12   18   28    0    0     0   | done Nobody Signs Them Out; quest Lift a Corner; quest A Man With a Splinter
+ 95    20   26    0   12    2     1   | 
+ 96    22   26    0   10    2     7   | 
+ 97    20   26    0   14    1     4   | 
+ 98    12   33    0   13    2     2   | 
+ 99    10   19    0   30    1     1   | 
+100    12   31    0   14    2     2   | 
+101     8   21    0   29    2     2   | 
+102    13   12   13   18    1     1   | event bracken_bar falls after 8:05; done A Man With a Splinter; gear Bronze Choker of Hail (uncommon neck 19); gear Bronze Choker of Hail (uncommon neck 19)
+103    45    8    0    0    6     0  The Silk Water | 
+104    40    7    0    0   12     0  The Silk Water | 
+105    33   12    0   10    4     0  The Silk Water | 
+106    35   23    0    0    2     0  The Silk Water, Ivy Court | place Ivy Court
+107    21    7   30    0    0     0  Ivy Court | foe Hop Boar; person Matthias Serle; level level 20; done One of Everything; quest The Respondent Grew Over It; quest The Trees Against the Host
+108    28   15    0   10    7     0  Ivy Court | foe The Bailiff
+109    48    0    0    0    9     0  Ivy Court | 
+110    29    7   22    0    1     0  Ivy Court | done The Respondent Grew Over It; gear Boiled Hood of the Kiln (uncommon head 17); gear Boiled Hood of the Kiln (uncommon head 17); quest Stones Are Ad
+111    37   21    0    0    2     0  Ivy Court | 
+112    35   21    0    0    2     2  Ivy Court, The Listening Stones | 
+113    29   14    0   15    0     0  The Listening Stones | 
+114    58    0    0    0    0     0  The Listening Stones, Ivy Court | 
+115    23   34    3    0    1     0  Ivy Court | gear Thousandcuts Breeches (epic legs 20); gear Tooled Arrowcase of the Whetstone (uncommon offhand 20)
+116    36   10   12    0    0     0  Ivy Court | done Stones Are Admissible
+117    43   16    0    0    1     0  Ivy Court | 
+118    49    5    2    0    1     4  Mossmouth, The Weeping Rows | 
+119    36   22    0    0    2     0  The Weeping Rows | 
+120    25   11   21    0    1     0  The Weeping Rows, The Rent Table | person Wenna of the Bent Thorn; done Lift a Corner; quest A Minute and a Bit of Clay
+121    35   13    0    0   11     1  The Weeping Rows | 
+122    41   11    2    0    6     0  The Weeping Rows | gear Brandished Treads (rare feet 17)
+123    30   22    0    0    4     2  The Weeping Rows | 
+124    31    6   21    0    1     0  The Weeping Rows, The Rent Table | done A Minute and a Bit of Clay; quest The Right Side of the Bed
+125    40   19    0    0    1     0  The Rent Table, The Stumps | event Third From the End: She is going home on one shoe. (good)
+126    36   21    2    0    2     0  The Stumps | gear Marksman's Choker (rare neck 19); foe The Mother of the Rows
+127    42   17    0    0    2     2  The Stumps | 
+128    37   21    0    0    2     0  The Stumps | 
+129    47   12    0    0    1     0  The Stumps | 
+130    36   22    0    0    2     6  The Stumps | 
+131    37   20    0    0    2     0  The Stumps | 
+132    46   13    0    0    1     5  The Stumps, The Heart's Ground, The Rent Table | 
+133    32   17    8    0    2     0  The Rent Table | 
+134    30   15   13    0    1     0  The Rent Table | done The Right Side of the Bed; quest The First Tap
+135    32   15    0   12    1     0  The Rent Table, The Named Wood | 
+136    14   26    0    8    4     0  The Named Wood | event You Only Get the One: They are coming; event You Only Get the One: Wave 1 of 3; event You Only Get the One: Wave 2 of 3; event You Only Get 
+137    40   14    0    6    1     0  The Named Wood | 
+138    36   23    0    0    1     2  The Stumps | 
+139    25   31    2    0    1     0  The Stumps | gear Quickhand Hood (rare head 21)
+140    39   19    0    0    2     0  The Stumps, The Rent Table | 
+141    29   14   13    0    1     0  The Rent Table, The Weeping Rows | done The First Tap; gear Brandished Tunic (rare chest 20); gear Brandished Tunic (rare chest 20)
+142    50    7    0    2    1     0  The Weeping Rows, The Heart's Ground | 
+143    32    0   17    7    0     4  The Heart's Ground, Rootholm | person Quennel Ashby-Low; done You Only Get the One; skill Quick Shot 5
+144    23    0   32    0    0     1  Rootholm | quest A Contested Service; done A Contested Service; quest The Other One of Everybody's; person Kester Inkpen; person Maud Mercer; person Sander Weir; p
+145    60    0    0    0    0     0  The Moth Lofts, The Silk Water | 
+146    38    0   22    0    0     0  The Silk Water, The Last Sill | person Osk Threadgold; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window; done The Other One o
+147    22    0   33    0    0     0  The Last Sill, The Silk Water | quest A Fly, Having a Lovely Day; quest The Good Intention; quest Where the Light Stops; quest In Time With Me
+148    41   18    0    0    1     2  The Silk Water, The Moth Lofts | 
+149    36   19    0    0    5     0  The Moth Lofts | 
