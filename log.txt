@@ -1,16 +1,15 @@
+40.5,115.5,2.64 | 148,232
+1.1 buttons 
+16.9 in {"x":0,"y":8.08,"z":131,"level":1,"hp":142,"combat":false,"mount":null,"coins":0,"fps":1}
+17.9 goods {"horse_brown":1}
+56.0 up true
+68.3 picture side {"x":-76,"y":6.76,"z":111,"level":10,"hp":376,"combat":false,"mount":"mount_horse_brown","coins":13000,"fps":0}
+79.7 picture front {"x":-76,"y":6.76,"z":111,"level":10,"hp":376,"combat":false,"mount":"mount_horse_brown","coins":13000,"fps":0}
+92.0 picture back {"x":-76,"y":6.76,"z":111,"level":10,"hp":376,"combat":false,"mount":"mount_horse_brown","coins":13000,"fps":0}
+113.2 picture stables {"x":37.5,"y":8.01,"z":119.5,"level":10,"hp":376,"combat":false,"mount":"mount_horse_brown","coins":13000,"fps":0}
+113.2 done
+  ############################################################
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 11758ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 5488ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1315ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 474ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 4251ms
-
- Test Files  1 passed (1)
-      Tests  11 passed (11)
-   Start at  03:24:24
-   Duration  18.00s (tests 66%, transform 18%, import 17%)
-
+[server] listening on http://127.0.0.1:8943 (ws at /ws), dev commands on, saving nothing
+[server] Una joined as warrior
+[server] Una left
