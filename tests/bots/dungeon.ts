@@ -1,17 +1,19 @@
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, DUNGEONS, LESSONS, SANDBOX, buildNav, cellAt, fullSet, groundOf, insideShape, lineOfSightBlocked, mulberry32, navField, startingKnown, treeOf, wayPoint,
+  ABILITIES, DUNGEONS, LESSONS, SANDBOX, buildNav, cellAt, fullSet, groundOf, inConvex, insideShape, lineOfSightBlocked, mulberry32, navField, startingKnown, treeOf, wayLength, wayPoint,
   type ClassId, type DungeonId, type NavField, type NavGrid, type TreeId,
 } from '@frontier/shared';
 import { setLevel, recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
-import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
+import { getMoveSpeed, type EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { removeEntity } from '../../packages/server/src/sim/zone.ts';
 import type { DungeonLife } from '../../packages/server/src/world/instances/life.ts';
 import { partyCommand } from '../../packages/server/src/world/party/parties.ts';
 import { refreshBuild, takeTree } from '../../packages/server/src/world/talents.ts';
+import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import { createArena, type Arena, type SimPlayer } from './arena.ts';
 import { escape } from './evade.ts';
-import { INTERRUPT, PLAY, ready, type Skill } from './rotations.ts';
+import { holds, quietFrom, safest, ways, type Danger, type Spot } from './nimble.ts';
+import { INTERRUPT, PLAY, answers, ready, type Skill } from './rotations.ts';
 import { ROUTES } from './routes.ts';
 
 /**
@@ -21,12 +23,18 @@ import { ROUTES } from './routes.ts';
  */
 export interface Crew { classes: readonly ClassId[]; level: number; rarity?: 'common' | 'uncommon' | 'rare' }
 export interface Player extends Skill { /** Share of the big things that catch them all the same: nobody is perfect. */ slips: number }
+/** Whom a dungeon is made for (docs/danger.md): has played such things before and does what each fight asks for, answers after 0.3 to 0.5 seconds, and gets every fifth one wrong. */
+export const PERSON: Player = { dodge: true, interrupt: true, reactionMs: 300, waverMs: 200, slips: 0.2 };
+/** The same without a mistake. Whoever plays like this has to get through with room to spare, or a fight is not fair. */
+export const FLAWLESS: Player = { dodge: true, interrupt: true, reactionMs: 300, waverMs: 200, slips: 0 };
 export const STEADY: Player = { dodge: true, interrupt: true, reactionMs: 350, slips: 0.12 };
 /** Somebody who has got here by playing: knows their keys, looks at the fight and not at the floor, is caught by every fourth thing. */
 export const ORDINARY: Player = { dodge: true, interrupt: true, reactionMs: 600, slips: 0.25 };
 export const CLUMSY: Player = { dodge: true, interrupt: false, reactionMs: 600, slips: 0.45 };
 export const BLIND: Player = { dodge: false, interrupt: false, reactionMs: 600, slips: 1 };
 
+/** So long before it moves something that rolls or turns is to be seen (script.ts of the abbey). */
+const SHOWN_MS: Readonly<Record<string, number>> = { pages: 2200, procession: 2200, keg: 1300, toll: 1700 };
 /** What each of them made of themselves. Whoever goes first in a crew takes the blows, and its mage mends. */
 const SOLO_TREE: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
 const treeFor = (c: ClassId, place: number, crew: number): TreeId => (crew === 1 ? SOLO_TREE[c] : place === 0 && c === 'warrior' ? 'bulwark' : c === 'mage' && place === 1 ? 'hearthkeeper' : SOLO_TREE[c]);
@@ -48,7 +56,7 @@ export function dress(a: Arena, s: SimPlayer, level: number, rarity: 'common' | 
 export interface Leg { goal: string; seconds: number; /** Lowest share of health anybody alive was at. */ low: number; deaths: number; tries: number }
 export interface Run { legs: Leg[]; minutes: number; deaths: number; finished: boolean; arena: Arena; life: DungeonLife }
 
-export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { seed?: number; optional?: boolean; from?: string; only?: readonly string[]; /** Nobody there but the bosses. */ quiet?: boolean; /** Stop at the first death of everybody. */ once?: boolean; maxMinutes?: number; onTick?: (a: Arena) => void } = {}): Run {
+export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { seed?: number; optional?: boolean; from?: string; only?: readonly string[]; /** Nobody there but the bosses, and the packs in `only`. */ quiet?: boolean; /** Stop at the first death of everybody. */ once?: boolean; maxMinutes?: number; onTick?: (a: Arena) => void } = {}): Run {
   const seed = o.seed ?? 1, a = createArena({ ...SANDBOX, spawns: [] }, seed), rng = mulberry32(seed * 77 + 5), def = DUNGEONS[id], ground = groundOf(id);
   const team = crew.classes.map((c, i) => { const s = a.join(c); dress(a, s, crew.level, crew.rarity ?? 'uncommon', seed * 10 + i, treeFor(c, i, crew.classes.length)); return s; });
   for (const s of team.slice(1)) { partyCommand(a.world, team[0]!.p, { k: 'invite', id: s.p.id }); partyCommand(a.world, s.p, { k: 'accept' }); }
@@ -56,15 +64,16 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
   const life = a.zone.dungeon!, leader = team[0]!;
   a.run(200);
   if (o.from) { const at = life.inRoom(o.from, true)!; for (const s of team) place(a, s, at.x + (s.p.id % 3), at.z + (s.p.id % 2)); a.run(300); }
-  if (o.quiet) for (const run of life.packs.values()) { for (const e of run.alive) removeEntity(a.zone, e); run.alive.clear(); run.touched = true; }
+  if (o.quiet) for (const run of life.packs.values()) if (!o.only?.includes(`pack:${run.def.id}`)) { for (const e of run.alive) removeEntity(a.zone, e); run.alive.clear(); run.touched = true; }
+  if (o.quiet && o.only && !o.only.some((g) => g.startsWith('boss:'))) for (const b of life.bosses.values()) if (b.entity !== null) removeEntity(a.zone, b.entity);
 
   let nav: NavGrid | null = null, stamp = -1;
   const fields = new Map<number, NavField>();
+  const gridNow = (): NavGrid => { if (stamp !== life.open.size + life.version * 100) { stamp = life.open.size + life.version * 100; nav = buildNav(a.zone.collision, ground.inside, 0.55, true); fields.clear(); } return nav!; };
   const toward = (s: SimPlayer, x: number, z: number, near: number): boolean => {
     const { move } = s.p;
     if (Math.hypot(x - move.x, z - move.z) <= near) { s.halt(); return true; }
-    if (stamp !== life.open.size + life.version * 100) { stamp = life.open.size + life.version * 100; nav = buildNav(a.zone.collision, ground.inside, 0.55, true); fields.clear(); }
-    const cell = cellAt(nav!, x, z);
+    const cell = cellAt(gridNow(), x, z);
     let f = fields.get(cell);
     if (!f) { if (fields.size > 40) fields.clear(); fields.set(cell, f = navField(nav!, x, z, 600)); }
     const w = wayPoint(f, move.x, move.z);
@@ -77,18 +86,69 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
   const luck = new Map<string, boolean>(), slips = (who: number, what: string): boolean => { const k = `${who}:${what}`; let v = luck.get(k); if (v === undefined) luck.set(k, v = rng() < skill.slips); return v; };
   /** Which way each of them was going last. */
   const headings = new Map<number, { x: number; z: number }>();
+  /** Whoever shoots does not wait in a corner until somebody big stands before it: out into the room, while nothing is going on. */
+  const cornered = new Map<number, number>();
+  const outOfCorner = (s: SimPlayer): boolean => {
+    const { p } = s, boss = [...life.bosses.values()].find((b) => b.state === 'fight');
+    if (!boss || p.classId === 'warrior' || p.casting) return false;
+    if (!cornered.has(p.id) && a.now % 500 === 0 && ways({ collision: a.zone.collision, inside: ground.inside }, p.move.x, p.move.z, 4) < 0.55) cornered.set(p.id, a.now + 2500);
+    if ((cornered.get(p.id) ?? 0) < a.now || ways({ collision: a.zone.collision, inside: ground.inside }, p.move.x, p.move.z, 4) > 0.75) { cornered.delete(p.id); return false; }
+    toward(s, boss.def.x, boss.def.z, 3);
+    return true;
+  };
+  /** No straight run does it: the nearest spot round pews and pillars that is out of everything from the moment he gets there. */
+  const round = new Map<number, Spot>();
+  const goRound = (s: SimPlayer, v: Danger): boolean => {
+    const { x, z } = s.p.move, kept = round.get(s.p.id), pace = 1080 / Math.max(1, v.speed), n = gridNow(), f = navField(n, x, z, 34);
+    const eta = (q: Spot): number => wayLength(f, q.x, q.z) * pace;
+    let to = kept && quietFrom(v, kept, eta(kept)) ? kept : null;
+    if (!to) {
+      const all: { q: Spot; ms: number }[] = [];
+      for (let dx = -26; dx <= 26; dx += 1.3) for (let dz = -26; dz <= 26; dz += 1.3) { const q = { x: x + dx, z: z + dz }; if (!ground.inside(q.x, q.z)) continue; const ms = eta(q); if (ms < 5200) all.push({ q, ms }); }
+      to = all.sort((p, q) => p.ms - q.ms).find((o) => quietFrom(v, o.q, o.ms))?.q ?? null;
+    }
+    if (!to) { round.delete(s.p.id); return false; }
+    round.set(s.p.id, to); toward(s, to.x, to.z, 0.3);
+    return true;
+  };
+  const dangers = new Map<number, Danger>();
+  /** The spot each of them is running to. */
+  const going = new Map<number, Spot>();
   const evade = (s: SimPlayer): boolean => {
+    if (!skill.dodge) return false;
     const { p } = s, { x, z } = p.move;
     if (s.input.mx || s.input.mz || !headings.has(p.id)) headings.set(p.id, { x: s.input.mx, z: s.input.mz });
-    const room = ground.roomAt(x, z)?.id ?? '', act = [...life.bosses.values()].some((b) => b.state === 'fight' && b.arena.has(room));
+    const act = [...life.bosses.values()].some((b) => b.state === 'fight'), stopped = new Set(a.events('teleStop').map((t) => t.id));
+    const floods = act ? def.pools.flatMap((q) => { const w = life.pools[q.id]!.alarm; return w && w[1] > a.now && a.now >= w[0] + skill.reactionMs && !slips(p.id, `flood${w[1]}`) ? [{ pool: q, from: w[0], strikes: w[1] }] : []; }) : [];
     const e = escape({
-      now: a.now, def, ground, height: a.zone.collision.height, hazards: life.hazards, reactionMs: skill.reactionMs, slips: (what) => slips(p.id, what),
-      traps: def.traps.filter((t) => !(t.until && life.done.has(t.until))), since: a.now - life.startedAt, heading: headings.get(p.id)!,
-      floods: act ? def.pools.flatMap((q) => { const w = life.pools[q.id]!.alarm; return w ? [{ pool: q.id, from: w[0], strikes: w[1] }] : []; }) : [],
+      now: a.now, def, ground, height: a.zone.collision.height, hazards: life.hazards.filter((h) => h.def.jump), reactionMs: skill.reactionMs, slips: (what) => slips(p.id, what),
+      traps: def.traps.filter((t) => !(t.until && life.done.has(t.until))), since: a.now - life.startedAt, heading: headings.get(p.id)!, floods: [],
     }, x, z, p.move.grounded);
     if (e.jump) s.input.jump = true;
-    if (e.to) s.walkTo(e.to.x, e.to.z);
-    return e.to !== null;
+    if (e.to) { s.walkTo(e.to.x, e.to.z); return true; }
+    const danger: Danger = {
+      now: a.now, speed: getMoveSpeed(p), collision: a.zone.collision, inside: ground.inside,
+      warnings: a.events('tele').filter((t) => t.end > a.now && a.now >= t.start + answers(skill, t.id) && !stopped.has(t.id) && !slips(p.id, `tele${t.id}`)),
+      // Whoever has been hit by it once has seen it.
+      hazards: life.hazards.filter((h) => a.now > h.start - (SHOWN_MS[h.def.id] ?? 1700) + answers(skill, h.id) && a.now < h.end && (h.hit.has(p.id) || !slips(p.id, `haz${h.id}`))),
+      floods: floods.map((f) => { const level = Math.max(...Object.entries(f.pool.levels).filter(([k]) => k === 'surge' || k === 'flood').map(([, y]) => y)); return { strikes: f.strikes, dry: (px: number, pz: number) => a.zone.collision.height(px, pz) > level + 0.12 || !f.pool.shapes.some((q) => inConvex(q, px, pz)) }; }),
+    };
+    dangers.set(p.id, danger);
+    // Among turning arms one goes round with them, half-way between two.
+    const arms = danger.hazards.filter((h) => h.def.shape.k === 'arm' && a.now < h.end);
+    if (arms.length && danger.warnings.length === 0) {
+      const h = arms[0]!, turn = (h.yaw2 - h.yaw) / (h.end - h.start), yaw = h.yaw + turn * (Math.max(a.now, h.start) + 350 - h.start), step = Math.PI / arms.length, mine = Math.atan2(x - h.x, z - h.z), k = Math.round((mine - yaw - step) / (2 * step)), an = yaw + step + k * 2 * step, r = Math.max(4.5, Math.min(8.5, Math.hypot(x - h.x, z - h.z)));
+      const at = [r, 6, 5, 7.5, 4, 9].map((q) => ({ x: h.x + Math.sin(an) * q, z: h.z + Math.cos(an) * q })).find((q) => ground.inside(q.x, q.z) && isClear(a.zone.collision, q.x, q.z, 0.5));
+      if (at && Math.hypot(at.x - x, at.z - z) > 0.9) { toward(s, at.x, at.z, 0.4); return true; }
+    }
+    const plan = safest(danger, x, z, going.get(p.id) ?? null);
+    if (!plan) { going.delete(p.id); return outOfCorner(s); }
+    if (!plan.sure && goRound(s, danger)) { going.delete(p.id); return true; }
+    round.delete(p.id);
+    const { to } = plan;
+    if (!to) return false;
+    going.set(p.id, to); s.walkTo(to.x, to.z);
+    return true;
   };
 
   const isBoss = (e: EnemyEntity): boolean => e.post?.boss !== undefined;
@@ -114,11 +174,13 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       if ((blocked || far > 24) && !p.casting) { toward(s, target.move.x, target.move.z, p.classId === 'warrior' ? 2.2 : 5); s.face(target.id); return; }
       // Whoever can mend others can mend themselves, given a moment.
       if (team.length === 1 && p.classId === 'mage' && p.hp < p.stats.maxHp * 0.55 && !p.casting && !p.queued && p.self.gcdEnd <= a.now + 300 && (p.skills?.arcane_mend ?? 0) > 0 && p.self.res >= ABILITIES.arcane_mend!.cost) { s.halt(); s.cast('arcane_mend', p.id); return; }
-      const careful = { ...skill, dodge: skill.dodge && !slips(p.id, `tele${Math.floor(a.now / 6000)}`), interrupt: skill.interrupt && !(target.casting && slips(p.id, `hush${target.casting.start}`)) };
+      const careful = { ...skill, led: true, misses: (what: string) => slips(p.id, what) };
       PLAY[p.classId](a, s, { target: () => target, ...(team.length > 1 ? { friends: () => team, tank: i === 0 } : {}) }, careful);
       // Straight at somebody behind a pew one gets nowhere: round it.
       const { mx, mz } = s.input;
       if (far > 3 && (mx * (target.move.x - p.move.x) + mz * (target.move.z - p.move.z)) / far > 0.99) toward(s, target.move.x, target.move.z, 0.8);
+      const v = dangers.get(p.id), l = Math.hypot(s.input.mx, s.input.mz);
+      if (v && v.now === a.now && l > 0 && holds(v, p.move.x, p.move.z, s.input.mx / l, s.input.mz / l)) s.halt();
     });
     return true;
   };
