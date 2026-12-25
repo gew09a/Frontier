@@ -1,6 +1,2 @@
-wood-f {"calls":157,"triangles":3129103,"programs":44,"geometries":73,"createMs":4228,"updateMs":0.183}
-lake-f {"calls":70,"triangles":1422340,"createMs":4228,"updateMs":0.168}
-hill-f {"calls":109,"triangles":1846093,"createMs":4228,"updateMs":0.147}
-hold-f {"calls":50,"triangles":900825,"createMs":4228,"updateMs":0.153}
-camp-f {"calls":67,"triangles":1293519,"createMs":4228,"updateMs":0.128}
-outwork-f {"calls":61,"triangles":1290409,"createMs":4228,"updateMs":0.108}
+nave-h {"calls":58,"triangles":107124,"programs":23,"geometries":42,"createMs":1047,"updateMs":0.017}
+cloister-h {"calls":53,"triangles":106889,"createMs":1047,"updateMs":0.01}
