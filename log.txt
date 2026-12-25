@@ -1,5 +1,72 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0.04444444444444
-{"kind":"pack","name":"wheel_guard","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0.266666666666
-{"kind":"pack","name":"rest_walk","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0.02222222222222
-{"kind":"pack","name":"rest_west","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":15,"won":15,"fell":0,"secs":22.4000
-{"kind":"pack","name":"rest_guard","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":15,"won":13,"fell":0.2222222222222
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+
+ ✓ packages/server/test/sieges.test.ts (14 tests) 437ms
+ ✓ packages/server/test/party.test.ts (17 tests) 981ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 524ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 164ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 1756ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1296ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 418ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 31ms
+ ✓ packages/server/test/control.test.ts (10 tests) 14ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 7ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 6ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 1371ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 691ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 568ms
+ ✓ packages/server/test/login.test.ts (6 tests) 9ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 40ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 719ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 401ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 9ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 261ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 188ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 710ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 706ms
+ ✓ packages/server/test/fightLength.test.ts (15 tests) 636ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 3ms
+
+ Test Files  18 passed (18)
+      Tests  281 passed (281)
+   Start at  23:54:04
+   Duration  20.75s (tests 38%, import 36%, transform 26%)
+
+     Import  1181 modules were evaluated 2492 times · 7.02s total, 36% of tracked time
+             ~3.69s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
