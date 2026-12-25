@@ -1,103 +1,80 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/realm.test.ts (47 tests | 1 failed) 164887ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 6178ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 1972ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 1790ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12082ms
-     ✓ has something for the other two classes as well 1234ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7805ms
-     ✓ has something for the other two classes as well 1290ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8011ms
-     ✓ has something for the other two classes as well 1014ms
-   ❯ skerrow, played by a warrior (2)
-     × can be told from the first quest to the last, and all its boards worked off 8071ms
-     ✓ has something for the other two classes as well 1060ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9348ms
-     ✓ has something for the other two classes as well 1960ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7715ms
-     ✓ has something for the other two classes as well 1492ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9058ms
-     ✓ has something for the other two classes as well 1914ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13300ms
-     ✓ has something for the other two classes as well 1163ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5588ms
-     ✓ has something for the other two classes as well 1101ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8345ms
-     ✓ has something for the other two classes as well 1090ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6231ms
-     ✓ has something for the other two classes as well 1174ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5110ms
-     ✓ has something for the other two classes as well 1125ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7629ms
-     ✓ has something for the other two classes as well 1132ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6255ms
-     ✓ has something for the other two classes as well 1003ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 4614ms
-     ✓ has something for the other two classes as well 987ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6847ms
-     ✓ has something for the other two classes as well 1142ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 2439ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 636ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 585ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 737ms
-   ✓ a place to hold and somebody to walk with (2)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 843ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 759ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 575ms
-     ✓ gives nobody the quest of another class 536ms
-     ✓ keeps everything in the database and finds it there again, old rows as well 1ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 523ms
-     ✓ a stable takes one to every stone one has touched, its own included 674ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 580ms
+ ✓ packages/server/test/settlements.test.ts (21 tests) 10589ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1929ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 2457ms
+   ✓ running it (6)
+     ✓ lets somebody run one place only 519ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 358ms
+     ✓ sends coaches between places that have stables 607ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 495ms
+     ✓ leave something to mend when nobody holds them 339ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 444ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 14ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 9798ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 6751ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 413ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1772ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 4821ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 771ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 346ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 423ms
+ ✓ packages/server/test/dmMock.test.ts (35 tests) 128ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46220ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 519ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9585ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 906ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 96ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 8ms
+ ✓ packages/shared/test/dungeons.test.ts (11 tests) 1593ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1076ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 7ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 66661ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 5814ms
+     ✓ never disagrees with the server about a town that grows around a running player 21295ms
+     ✓ slides out from under a house that goes up right where I stand 6363ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2063ms
+     ✓ never disagrees with the server about a town that grows around a running player 23147ms
+     ✓ slides out from under a house that goes up right where I stand 7977ms
+ ✓ packages/client/test/adaptive.test.ts (12 tests) 25ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 12960ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1003ms
+     ✓ holds its rules whatever the land is like (stage 4) 1875ms
+     ✓ holds its rules whatever the land is like (stage 5) 3830ms
+     ✓ holds its rules whatever the land is like (stage 6) 4752ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1361ms
+ ✓ packages/server/test/openRoads.test.ts (4 tests) 25714ms
+   ✓ the roads of the continent (4)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 4923ms
+     ✓ see garrisons only where a hold stands on them 746ms
+     ✓ are crossed by the Host, and not used by it 392ms
+     ✓ are walked from end to end, and nobody goes for the traveller 19089ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 10ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 4293ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 3673ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  16 passed (16)
+      Tests  418 passed (418)
+   Start at  03:51:19
+   Duration  195.17s (tests 95%, import 3%, transform 3%)
 
- FAIL  packages/server/test/realm.test.ts > skerrow, played by a warrior > can be told from the first quest to the last, and all its boards worked off
-AssertionError: expected [ Array(1) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "tale:skerrow:did_not_fit: goal 1: all 8 of skerrow:pennant_bosun are dead, and it is still not enough",
-+ ]
-
- ❯ packages/server/test/realm.test.ts:64:19
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 46 passed (47)
-   Start at  03:51:14
-   Duration  168.49s (tests 98%, transform 2%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/realm.test.ts,title=packages/server/test/realm.test.ts > skerrow%2C played by a warrior > can be told from the first quest to the last%2C and all its boards worked off,line=64,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "tale:skerrow:did_not_fit: goal 1: all 8 of skerrow:pennant_bosun are dead, and it is still not enough",%0A+ ]%0A%0A ❯ packages/server/test/realm.test.ts:64:19%0A%0A
