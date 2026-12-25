@@ -621,7 +621,7 @@ tale('road', 10, 'The Dawnhold Road', 'alda', {
 });
 // Nobody finds out by himself that there are horses, and beyond the milestone the ways are long.
 if (HORSES) tale('horse', RIDE.level, 'Four More Legs', 'alda', {
-  weight: 0.3, minLevel: RIDE.level, after: ['barrows'], ender: 'hettie',
+  weight: 0.3, minLevel: RIDE.level, after: ['farm'], ender: 'hettie',
   text: 'You\'ve been round this vale so often, I can hear which boot leaks.\n\nHettie Strang has horses, by the east wall. She had eleven. Go and see whether one of the three will have you.',
   calls: 'Don\'t ask her about the other eight!',
   wait: 'East side, by the wall. Go where the sighing is.',
