@@ -1,17 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/edges.test.ts (6 tests) 36750ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17884ms
-     ✓ ranger at 0 ms round trip 14268ms
-     ✓ mage at 120 ms round trip 19584ms
-     ✓ ranger at 120 ms round trip 15207ms
-     ✓ mage at 200 ms round trip 20554ms
-     ✓ ranger at 200 ms round trip 15454ms
-
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  23:54:52
-   Duration  39.89s (tests 92%, transform 6%, import 1%)
-
+{"kind":"pack","name":"ossuary_2","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":21,"fell":0.16,"secs":19.83095238095238
+{"kind":"pack","name":"wheel_guard","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":22,"fell":0.12,"secs":27.193181818181
+{"kind":"pack","name":"rest_walk","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":22,"fell":0.12,"secs":22.51136363636364
+{"kind":"pack","name":"rest_west","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":20,"fell":0.2,"secs":20.317500000000003
+{"kind":"pack","name":"rest_guard","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":8,"fell":0.68,"secs":31.2625,"low":0.2
