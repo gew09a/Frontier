@@ -40,15 +40,19 @@ function heap(): { push(cost: number, i: number): void; pop(): number; size(): n
   };
 }
 
-export function joinPlaces(o: Joining): void {
-  const { region } = o, goals = [...o.places].flatMap(([id, p]) => (p.hub ? [] : [{ id, ...(o.hearts.find((h) => h.area === id) ?? { x: p.outline.x, z: p.outline.z }) }])); if (!goals.length) return;
-  const roads = [...contRoads().map((r) => r.points as readonly Spot[]).filter((l) => l.some((p) => regionAt(p.x, p.z) === region)), ...o.lanes, ...o.towns.flatMap((t) => townOf(t)?.streets.map((s) => s.line.points as readonly Spot[]) ?? [])];
-  const all = [...goals, ...[...o.places.values()].map((p) => p.outline)], x0 = Math.min(...all.map((p) => p.x)) - 420, z0 = Math.min(...all.map((p) => p.z)) - 420, w = Math.ceil((Math.max(...all.map((p) => p.x)) + 420 - x0) / G), h = Math.ceil((Math.max(...all.map((p) => p.z)) + 420 - z0) / G), n = w * h;
+/** Corners cut three times: nobody walks along a grid. */
+export const smooth = (way: readonly Spot[]): Spot[] => { let l = [...way]; for (let r = 0; r < 3; r++) l = [l[0]!, ...l.slice(1).flatMap((q, i) => { const p = l[i]!; return [{ x: p.x * 0.75 + q.x * 0.25, z: p.z * 0.75 + q.z * 0.25 }, { x: p.x * 0.25 + q.x * 0.75, z: p.z * 0.25 + q.z * 0.75 }]; }), l.at(-1)!]; return l; };
+const roadsOf = (region: RegionId, lanes: readonly (readonly Spot[])[], towns: readonly HubPlan[]): (readonly Spot[])[] => [...contRoads().map((r) => r.points as readonly Spot[]).filter((l) => l.some((p) => regionAt(p.x, p.z) === region)), ...lanes, ...towns.flatMap((t) => townOf(t)?.streets.map((s) => s.line.points as readonly Spot[]) ?? [])];
+
+/** The country in squares of six metres, what one walks on in each, and a search over it. */
+interface Field { of(x: number, z: number): number; at(i: number): Spot; what: Uint8Array; cost: Float64Array; again(i: number): void; search(starts: readonly number[], goal?: number, least?: number): void; pathTo(i: number): number[]; roads(): number[] }
+function fieldOf(o: { region: RegionId; about: readonly Spot[]; /** Metres it looks beyond them. */ edge?: number; roads: readonly (readonly Spot[])[]; worn: readonly Clearing[]; structures: readonly Structure[]; spawns: readonly RealmSpawn[]; tilled(x: number, z: number, r: number): boolean }): Field {
+  const { region, about: all, edge = 420 } = o, x0 = Math.min(...all.map((p) => p.x)) - edge, z0 = Math.min(...all.map((p) => p.z)) - edge, w = Math.ceil((Math.max(...all.map((p) => p.x)) + edge - x0) / G), h = Math.ceil((Math.max(...all.map((p) => p.z)) + edge - z0) / G), n = w * h;
   const of = (x: number, z: number): number => { const i = Math.floor((x - x0) / G), k = Math.floor((z - z0) / G); return i < 0 || k < 0 || i >= w || k >= h ? -1 : k * w + i; }, at = (i: number): Spot => ({ x: x0 + ((i % w) + 0.5) * G, z: z0 + (Math.floor(i / w) + 0.5) * G });
   const what = new Uint8Array(n), solid = new Uint8Array(n), done = new Uint8Array(n), price = new Float32Array(n), cost = new Float64Array(n).fill(Infinity), back = new Int32Array(n).fill(-1);
   const round = (into: Uint8Array, x: number, z: number, r: number, v: number): void => { for (let i = -r; i <= r; i += G / 2) for (let k = -r; k <= r; k += G / 2) if (i * i + k * k <= r * r) { const c = of(x + i, z + k); if (c >= 0 && into[c]! < v) into[c] = v; } };
   for (const q of o.worn) round(what, q.x, q.z, Math.max(3, q.r), TRODDEN);
-  for (const l of roads) for (const q of evenly(l, 3)) round(what, q.x, q.z, 3, ROAD);
+  for (const l of o.roads) for (const q of evenly(l, 3)) round(what, q.x, q.z, 3, ROAD);
   for (const s of o.structures) { const p = plateOf(s); round(solid, p.cx, p.cz, p.r * 0.8 + 0.8, 1); }
   for (const s of o.spawns) if (!s.mild) round(solid, s.x, s.z, 13, 2);
   /** What a metre costs here, in metres of road; nothing is shut that one can walk on, or somebody's place might have no way at all. */
@@ -67,14 +71,34 @@ export function joinPlaces(o: Joining): void {
     }
   };
   const pathTo = (i: number): number[] => { const l: number[] = []; for (; i !== -1; i = back[i]!) l.push(i); return l.reverse(); };
+  return { of, at, what, cost, search, pathTo, again: (i) => { price[i] = 0; }, roads: () => Array.from({ length: n }, (_, i) => i).filter((i) => what[i] === ROAD && regionAt(at(i).x, at(i).z) === region) };
+}
+
+/**
+ * Where people live a track leads to the next road, whether an author has thought of it or not: from whichever gate has the
+ * shortest way. `homes`: the gates of every camp and village that no road comes near.
+ */
+export function waysHome(region: RegionId, homes: readonly { name: string; gates: readonly Spot[] }[], lanes: readonly (readonly Spot[])[], towns: readonly HubPlan[], tilled: (x: number, z: number, r: number) => boolean): { name: string; lane: Spot[]; spans: Span[] }[] {
+  if (!homes.length) return [];
+  const f = fieldOf({ region, about: homes.flatMap((q) => q.gates), edge: 900, roads: roadsOf(region, lanes, towns.filter((t) => !homes.some((q) => q.gates.some((g) => Math.hypot(g.x - t.square.x, g.z - t.square.z) < t.r + 12)))), worn: [], structures: towns.flatMap((t) => t.structures), spawns: [], tilled }); f.search(f.roads());
+  return homes.flatMap(({ name, gates }) => {
+    const best = gates.map((g) => ({ g, i: f.of(g.x, g.z) })).filter((q) => q.i >= 0 && f.cost[q.i]! < Infinity).sort((a, b) => f.cost[a.i]! - f.cost[b.i]!)[0]; if (!best) return [];
+    const path = f.pathTo(best.i); let from = 0; for (let i = 0; i < path.length; i++) if (f.what[path[i]!] === ROAD) from = i;
+    const way = bridged(evenly(smooth([...path.slice(from).map(f.at).slice(0, -1), best.g].reverse()), 4).map((p) => ({ x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10 }))); return way ? [{ name, lane: way.lane, spans: way.spans }] : [];
+  });
+}
+
+export function joinPlaces(o: Joining): void {
+  const { region } = o, goals = [...o.places].flatMap(([id, p]) => (p.hub ? [] : [{ id, ...(o.hearts.find((h) => h.area === id) ?? { x: p.outline.x, z: p.outline.z }) }])); if (!goals.length) return;
+  const { of, at, what, cost, search, pathTo, again, roads } = fieldOf({ ...o, about: [...goals, ...[...o.places.values()].map((p) => p.outline)], roads: roadsOf(region, o.lanes, o.towns) });
   /** What there is no track on yet gets one. */
   const join = (path: readonly number[], id: string): void => {
     for (let a = 1; a < path.length; a++) {
       if (what[path[a]!]) continue; let b = a; while (b < path.length - 1 && !what[path[b]!]) b++;
-      const piece = path.slice(a - 1, b + 1), begins = what[piece[0]!] === ROAD; a = b; if ((piece.length - 2) * G < LEAST_M) continue; tread(piece.map(at), begins, id); for (const i of piece) if (!what[i]) { what[i] = TRODDEN; price[i] = 0; }
+      const piece = path.slice(a - 1, b + 1), begins = what[piece[0]!] === ROAD; a = b; if ((piece.length - 2) * G < LEAST_M) continue; tread(piece.map(at), begins, id); for (const i of piece) if (!what[i]) { what[i] = TRODDEN; again(i); }
     }
   };
-  search(Array.from({ length: n }, (_, i) => i).filter((i) => what[i] === ROAD && regionAt(at(i).x, at(i).z) === region));
+  search(roads());
   const ends = goals.map((q) => ({ ...q, i: of(q.x, q.z) })).filter((q) => q.i >= 0 && cost[q.i]! < Infinity);
   // The dearest last: the way to a place far off runs along what the nearer ones have trodden.
   for (const { id, path } of ends.sort((a, b) => cost[a.i]! - cost[b.i]!).map((g) => ({ id: g.id, path: pathTo(g.i) }))) join(path, id);
@@ -86,7 +110,7 @@ export function joinPlaces(o: Joining): void {
   }
 
   function tread(way: Spot[], fromRoad: boolean, id: string): void {
-    for (let r = 0; r < 3; r++) way = [way[0]!, ...way.slice(1).flatMap((q, i) => { const p = way[i]!; return [{ x: p.x * 0.75 + q.x * 0.25, z: p.z * 0.75 + q.z * 0.25 }, { x: p.x * 0.25 + q.x * 0.75, z: p.z * 0.25 + q.z * 0.75 }]; }), way.at(-1)!];
+    way = smooth(way);
     const laid = bridged(evenly(way, 4)); if (!laid) return;
     const rng = mulberry32(hashString(`${id} approach ${Math.round(way[0]!.x)} ${Math.round(way[0]!.z)}`)), fifth = (v: number): number => Math.round(v * 5) / 5, { lane } = laid;
     o.spans.push(...laid.spans); o.ways.push(lane);

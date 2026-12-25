@@ -18,12 +18,13 @@ import { seenFrom, toRim } from '../town/shape.ts';
 import { HUB_R, layOutHub, type Door, type HubPlan } from './hubs.ts';
 import type { RealmId } from './ids.ts';
 import { bridged, type Span } from './spans.ts';
+import { toLines } from './quiet.ts';
 import { LANE_CALM_M, laneBetween, laneDistance, roadEnds } from './lanes.ts';
 import { NEAR_M, OFF_ROAD_M, RING_M, askedFor, capAt, baseOf, entryOf, toEntry } from './entry.ts';
 import { fill } from './filling.ts';
 import { spreads } from './grow.ts';
 import { between } from './homestead.ts';
-import { joinPlaces } from './approach.ts';
+import { joinPlaces, waysHome } from './approach.ts';
 import { arrive } from './arrivals.ts';
 import { headsOf, sensible } from './sense.ts';
 import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
@@ -150,6 +151,8 @@ function hubAt({ id: region }: RegionContent, find: Locator, { name, h, spot }: 
   const id: RealmId = `${region}:${name}`, site = find.site(h.at.by), exact = site && Math.hypot(site.x - spot.x, site.z - spot.z) < 1 ? site : { id, kind: 'camp' as const, region, ...spot, yaw: (hashString(id) % 628) / 100, r: HUB_R[h.kind] };
   return { id, site, exact, plan: layOutHub(id, h, exact, hubs.filter((o) => o.name !== name).map((o) => ({ ...o.spot, kind: o.h.kind }))) };
 }
+/** Nearer than this to a gate, and one sees the road from there. */
+const NEAR_ROAD_M = 25;
 /** So far from its middle a town may have its last field. */
 const TOWN_REACH_M = 230;
 /** Towns of the neighbours that lie at the border of this country: their gardens and their corn do not end there. */
@@ -206,6 +209,9 @@ function settle(book: RegionContent): RegionPlan {
     for (const q of evenly(best.lane, 3)) { worn.push({ x: q.x, z: q.z, r: 2.1 }); taken.push({ x: q.x, z: q.z, r: 3 }); clearings.push({ x: q.x, z: q.z, r: 3 }); }
     return [best.lane];
   });
+  // Whoever lives where no road comes by has trodden one, and needs nobody to write that down for him. Only who is somewhere else next week leaves none.
+  const lonely = [...places].flatMap(([id, p]) => { const h = p.hub, name = id.slice(region.length + 1); if (!h || draft.hubs[name]!.roving) return []; const gates = h.gates.length ? h.gates.map((g) => ({ x: g.x + Math.sin(g.yaw) * 3, z: g.z + Math.cos(g.yaw) * 3 })) : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: h.square.x + Math.sin(i * 0.785) * (h.r + 2), z: h.square.z + Math.cos(i * 0.785) * (h.r + 2) })); return [h.square, ...gates].some((g) => contRoadDistance(g.x, g.z) < NEAR_ROAD_M || (lanes.length > 0 && toLines(lanes, g.x, g.z, NEAR_ROAD_M + 1) < NEAR_ROAD_M)) ? [] : [{ name, gates }]; });
+  if (lonely.length) { const own = [...places.values()].flatMap((p) => (p.hub ? [p.hub] : [])), home = waysHome(region, lonely, lanes, own, tilledIn(own)); for (const w of home) { spans.push(...w.spans); lanes.push(w.lane); for (const q of evenly(w.lane, 3)) { worn.push({ x: q.x, z: q.z, r: 2.1 }); taken.push({ x: q.x, z: q.z, r: 3 }); clearings.push({ x: q.x, z: q.z, r: 3 }); } } for (const l of lonely) if (!home.some((w) => w.name === l.name)) complain(`hub "${l.name}": no way on foot to any road`); }
   // Ground that belongs to somebody else: where towns may be founded, waystones, bridges, doors of dungeons.
   for (const o of sitesOf(region)) { const r = { founding: o.r + 6, waystone: 7, bridge: o.r + 4, dungeon: 14, gate: 12 }[o.kind as 'gate']; if (r && roomy(o.x, o.z, 0)) taken.push({ x: o.x, z: o.z, r }); }
 
