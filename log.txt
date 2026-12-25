@@ -1,65 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 11 begun, 7 caught, 4 got away
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 3562ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 458ms
+     ✓ the first enemy forgives everything, an elite does not 841ms
 
- ✓ packages/server/test/pastimes.test.ts (15 tests) 17865ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 7720ms
-     ✓ wolves hunt, and now and then they really catch something 1104ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 566ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2735ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 524ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 865ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 1980ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 116ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 4008ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 944ms
-     ✓ a commander alone does not bring the walls down, and the chance passes 376ms
-   ✓ safe ground (3)
-     ✓ no enemy ever stands in a town, and players inside are never noticed 326ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 2292ms
- ✓ packages/client/test/camera.test.ts (15 tests) 2461ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 2302ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 162ms
- ✓ packages/shared/test/dungeons.test.ts (12 tests) 2156ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 1444ms
- ✓ packages/server/test/control.test.ts (10 tests) 20ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 24ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 12ms
- ✓ packages/client/test/steering.test.ts (15 tests) 11ms
- ✓ packages/shared/test/town.test.ts (6 tests) 21447ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1450ms
-     ✓ holds its rules whatever the land is like (stage 4) 2773ms
-     ✓ holds its rules whatever the land is like (stage 5) 5477ms
-     ✓ holds its rules whatever the land is like (stage 6) 8874ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2661ms
- ✓ packages/client/test/actors.test.ts (2 tests) 16ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 16ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 10830ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1326ms
-     ✓ keep out of towns and off waystones, and out of deep water 8627ms
- ✓ packages/client/test/finds.test.ts (3 tests) 10ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 15ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 1291ms
- ✓ packages/server/test/loop.test.ts (1 test) 1206ms
-   ✓ the loop after a pause (1)
-     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1204ms
-
- Test Files  18 passed (18)
-      Tests  173 passed (173)
-   Start at  19:36:24
-   Duration  81.53s (tests 77%, import 14%, transform 8%)
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  19:37:54
+   Duration  6.37s (tests 57%, transform 36%, import 7%)
 
