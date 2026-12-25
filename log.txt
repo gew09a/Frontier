@@ -1,34 +1,7 @@
-[error] THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
-
-Material Name: toon-batch
-Material Type: MeshToonMaterial
-
-Program Info Log: Fragment shader is not compiled.
-
-FRAGMENT
-
-ERROR: 0:1290: 'near__' : identifiers containing two consecutive underscores (__) are reserved as possible future keywords
-ERROR: 0:1294: 'near__' : undeclared identifier
-ERROR: 0:1295: 'near__' : undeclared identifier
-
-  1285: 
-  1286: 
-  1287: #if defined( SETTLES ) && defined( SURFACED ) && ! defined( THRIFTY )
-  1288: if ( uRich.w > 0.0 && glowing < 0.3 && vTexN.w > 0.5 && vTexN.w < 23.5 && vViewPosition.z < 150.0 ) {
-  1289:   vec3 lookN = normalize( ( vec4( vNormal, 0.0 ) * viewMatrix ).xyz ), at_ = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
-> 1290:   float near__ = 1.0 - smoothstep( 80.0, 150.0, vViewPosition.z ), small_ = texture( uSurfTint, vec3( at_.xz / 1.9 + at_.y * 0.23, float( SURF_EARTH ) ) ).a, broad = texture( uSurfTint, vec3( at_.zx / 8.3 + at_.y * 0.07 + 0.4, float( SURF_STONE ) ) ).a;
-  1291:   vec3 around_ = uAround.w > 0.0 ? uAround.rgb : vec3( 0.10, 0.09, 0.06 ); float white = smoothstep( 0.30, 0.45, min( around_.r, min( around_.g, around_.b ) ) );
-  1292:   float top = smoothstep( 0.30, 0.80, lookN.y + ( small_ - 0.5 ) * 0.8 ) * mix( smoothstep( 0.44, 0.62, broad * 0.55 + small_ * 0.45 ), 1.0, white ) * uRich.w;
-  1293:   vec3 lies = mix( mix( around_ * 0.75, vec3( 0.080, 0.092, 0.034 ), 0.6 ), around_ * 1.05, white );
-  1294:   diffuseColor.rgb = mix(
-[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-camp-0 {"calls":81,"triangles":1615036,"programs":44,"geometries":50,"createMs":6560,"updateMs":0.292}
-[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-camp-s {"calls":62,"triangles":1342211,"createMs":6560,"updateMs":0.287}
-[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-camp-g {"calls":62,"triangles":1342273,"createMs":6560,"updateMs":0.223}
-[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-camp-p {"calls":62,"triangles":1342277,"createMs":6560,"updateMs":0.26}
+frostA-p {"calls":252,"triangles":1052226,"programs":28,"geometries":415,"x":145,"y":153,"z":-2233,"fetchMs":397,"createMs":4589,"helped":true,"settleMs":5338,"built":0,"updateMs":0.195,"slots":121,"kinds":296,"items":22245,"vertices":2540591,"near":44,"far":37,"cards":35505,"portraits":79,"home":"frostmere"}
+frostB-p {"calls":268,"triangles":1283539,"spent":{"land":1340,"rivers":100,"bridges":15,"foliage":256,"things":473,"woods":87,"air":1,"drift":11,"cloudsea":31,"streets":76,"smalls":6},"x":-550,"y":74,"z":-2360,"fetchMs":397,"createMs":4589,"helped":true,"settleMs":3177,"built":40,"updateMs":0.21,"slots":161,"kinds":357,"items":27609,"vertices":3434821,"near":49,"far":39,"cards":43394,"portraits":91,"home":"frostmere"}
+elderA-p {"calls":283,"triangles":1088493,"spent":{"land":1360,"rivers":100,"bridges":5,"foliage":256,"things":617,"woods":97,"air":1,"drift":1,"cloudsea":31,"smalls":2},"x":-3157,"y":57,"z":-690,"fetchMs":397,"createMs":4589,"helped":true,"settleMs":4997,"built":104,"updateMs":0.15,"slots":176,"kinds":476,"items":26870,"vertices":4795279,"near":43,"far":37,"cards":48711,"portraits":114,"home":"elderwood"}
+downA-p {"calls":301,"triangles":1068431,"spent":{"land":1352,"rivers":100,"bridges":30,"foliage":255,"things":746,"woods":110,"air":1,"cloudsea":31,"streets":50,"smalls":4},"x":-1219,"y":51,"z":1927,"fetchMs":397,"createMs":4589,"helped":true,"settleMs":4947,"built":96,"updateMs":0.187,"slots":176,"kinds":585,"items":29777,"vertices":6047809,"near":44,"far":42,"cards":55090,"portraits":138,"home":"hollowdown"}
+nave-p {"calls":277,"triangles":1074773,"spent":{"land":1426,"rivers":100,"bridges":35,"foliage":280,"things":283,"woods":103,"air":1,"cloudsea":31,"streets":98,"smalls":2},"x":-2200,"y":27,"z":1300,"fetchMs":397,"createMs":4589,"helped":true,"settleMs":2463,"built":58,"updateMs":0.143,"slots":176,"kinds":337,"items":36487,"vertices":3030029,"near":47,"far":42,"cards":51747,"portraits":139,"home":"hollowdown"}
+crossing-p {"calls":277,"triangles":1073541,"spent":{"land":1426,"rivers":100,"bridges":35,"foliage":280,"things":283,"woods":103,"air":1,"cloudsea":31,"streets":98,"smalls":1},"x":-2200,"y":27,"z":1300,"fetchMs":397,"createMs":4589,"helped":true,"settleMs":27,"built":0,"updateMs":0.148,"slots":176,"kinds":337,"items":36487,"vertices":3030029,"near":47,"far":42,"cards":51747,"portraits":139,"home":"hollowdown"}
+cloister-p {"calls":277,"triangles":1077673,"spent":{"land":1426,"rivers":100,"bridges":35,"foliage":280,"things":283,"woods":103,"air":1,"cloudsea":31,"streets":98,"smalls":3},"x":-2200,"y":27,"z":1300,"fetchMs":397,"createMs":4589,"helped":true,"settleMs":27,"built":0,"updateMs":0.147,"slots":176,"kinds":337,"items":36487,"vertices":3030029,"near":47,"far":42,"cards":51747,"portraits":139,"home":"hollowdown"}
