@@ -1,14 +1,82 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/hubDay.test.ts (7 tests) 6022ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 1342ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 1011ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1478ms
+ ✓ packages/server/test/vale.test.ts (28 tests) 9296ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 8600ms
+ ✓ packages/shared/test/items.test.ts (36 tests) 2154ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 692ms
+   ✓ what enemies drop (5)
+     ✓ every enemy names a table, and every table can be rolled for everybody 326ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 379ms
+ ✓ packages/server/test/server.test.ts (15 tests) 46721ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 4771ms
+     ✓ serves static files without ever leaving the folder 316ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4363ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3371ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20352ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4711ms
+     ✓ shows other players running, jumping and stopping 1280ms
+     ✓ bounds a client that sends commands 10x too fast 4321ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 532ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 593ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 429ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 490ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 436ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 286ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 11ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 76ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 37ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 23657ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7095ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6008ms
+     ✓ a rush at the target lands where the server says (0 ms) 3927ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3264ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4472ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5213ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 6991ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 5973ms
+     ✓ a rush at the target lands where the server says (140 ms) 3549ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3060ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3992ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5680ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 13653ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 8042ms
+     ✓ whoever has to appear where a house stands appears in the street before it 4488ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 386ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 47124ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5447ms
+     ✓ see garrisons only where a hold stands on them 833ms
+     ✓ are crossed by the Host, and not used by it 463ms
+     ✓ are walked from end to end, and nobody goes for the traveller 23299ms
+     ✓ are ridden as well, and nobody goes for the rider 16408ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 7ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 54ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2134ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2068ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 7ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 4986ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 4247ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 976ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 972ms
 
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  18:40:35
-   Duration  10.94s (tests 56%, transform 37%, import 7%)
+ Test Files  16 passed (16)
+      Tests  203 passed (203)
+   Start at  18:38:33
+   Duration  166.00s (tests 92%, import 4%, transform 4%)
 
