@@ -377,10 +377,12 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     for (let n = 0; n < 4 && !done() && p.state !== 'dead'; n++) {
       const near = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && far(e) < (n ? 24 : 12)).sort((x, y) => far(x) - far(y))[0];
       if (near) { yield* fight(near); yield* go({ x: spot.x + Math.sin(f.yaw) * 1.8, z: spot.z + Math.cos(f.yaw) * 1.8 }, 1.6); }
+      // Nobody reads with teeth in his leg.
+      for (let k = 0; k < 24 && p.self.combat && attackers().length === 0; k++) yield* wait(500, 'idle');
+      if (attackers().length) { yield* fight(null); continue; }
       const e = [...zone.npcs.values()].find((o) => o.find?.id === id); if (!e) { yield* wait(1000, 'idle'); continue; }
       s.do({ t: 'interact', id: e.id }); yield* wait(k.ms + 400, 'work');
-      if (isRead(f)) return;
-      const choices = choicesOf(f); if (choices.length === 0) continue;
+      const choices = choicesOf(f); if (choices.length === 0) { if (isRead(f) && !done()) yield* wait(900, 'idle'); continue; }
       const said = [...s.messages].reverse().find((m) => m.t === 'meet'); yield* reads('finds', JSON.stringify(f.text).slice(0, 600));
       const pick = said?.t === 'meet' ? said.open.find((q) => !choices[q]!.open) ?? said.open[0] : choices.findIndex((c) => !c.open);
       s.do({ t: 'find', npc: e.id, pick: Math.max(0, pick ?? 0) }); yield* wait(600, 'work');
@@ -485,7 +487,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         yield* reads('scenes', (t.goals[g.say ? way : i] as { says?: string }).says);
         return;
       }
-      case 'explore': { const to = at(); if (to) yield* go(to, Math.max(2, (to as unknown as { r: number }).r - 2)); yield* wait(500, 'walk'); return; }
+      // The arrow may be with the other thing one is here for. What is written on this line has a place of its own.
+      case 'explore': { const to = spotOfGoal(t, g) ?? at(); if (to) yield* go(to, Math.max(2, (to as unknown as { r: number }).r - 2)); yield* wait(500, 'walk'); return; }
       case 'kill': yield* hunt(g.enemies); return;
       case 'collect': yield* hunt(g.from); return;
       case 'use': yield* work(g.thing); return;
