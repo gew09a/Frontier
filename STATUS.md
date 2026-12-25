@@ -109,6 +109,15 @@ Checked on GitHub's machines: all 2,758 tests of shared, client, server and inte
 
 Checked on GitHub's machines: all 2,779 tests green on bdb83e5b; after it only the scripts for Windows, their test and the name of a horse. Browser: Briarvale, accounts, commands, the journey to the first quest and restarts, 27 of 27, on the state itself. On a real Windows: as a plain user, without Visual C++, and where it may not write. Known: painted without a graphics card, a picture of Larkwell takes 1.5 to 2 times as long since this morning; being looked into.
 
+**Briarvale through the eyes of a newcomer, the Abbey alone, the Elderwood's first hour (M12, round six, seventh part), 2026-12-25, morning.**
+- **Somebody played Briarvale from the login on as if he knew nothing** (`tests/e2e/newcomer.mjs`: goes only where the arrow goes, takes a picture at every step). Of the twenty worst things seventeen are repaired: a quest of level 2 sent one to boars of level 6 (what counts for a quest is now one level below it to two above, eight quests had it wrong); the arrow of the tracker could be read backwards; the first key the game offered was for a dog; quests ran under the buttons; what somebody calls stood three times on the screen; two events at once; names cut off; a card that stayed in the corner for minutes; an arrow that sent one home on the way to the lake.
+- **Within 35 centimetres of a wall or a cliff nobody could jump**, everywhere, since the new jump of 24 December. Repaired.
+- **The Drowned Abbey for one alone:** at level 14 every class wins every boss in 97 of 100 scripted fights and more (mage against the Abbot before: 62). Groups no longer wake each other, the Abbot calls one novice instead of two to somebody alone. No boss's health or blows and no class's numbers touched.
+- **The Elderwood's first hour** (`docs/elder-hour.md`): up to level 16 everybody stands alone, seven people come up on the way, Ned Ostler sends one there from level 13. Deaths in 75 scripted minutes: warrior 22, 17, 16 before, 1, 2, 0 now; mage 19, 22, 20, now 10, 9, 4; ranger 24, 19, 19, now 3, 1, 1. The quest log holds 20. Waves come more slowly to somebody alone, everywhere.
+- A lantern in every gateway.
+
+Checked on GitHub's machines, on the state itself (55d93270): all 2,793 tests green; in the browser Briarvale, accounts, commands and the first milestones 36 of 37, the one tried to change armour in a fight, which the game rightly refuses, and waits for the end of it now. Known: two together lose to the Abbot more often than one alone (mage and ranger win 75 of 100 at level 14); a picture on `auto` may cost more since this morning where there is no graphics card, being measured.
+
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
 - Two in cloth without a warrior win the abbey's last boss three times out of four at level 14, and one time out of five at 13. Alone every class wins every boss there (docs/party.md).
