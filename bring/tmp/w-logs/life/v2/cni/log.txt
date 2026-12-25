@@ -1,0 +1,17 @@
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+eg0 {"calls":86,"triangles":1172913,"programs":36,"geometries":56,"createMs":6144,"updateMs":0.162}
+eg1 {"calls":48,"triangles":1399946,"createMs":6144,"updateMs":0.165}
+eg2 {"calls":42,"triangles":1285341,"createMs":6144,"updateMs":0.132}
+eg3 {"calls":36,"triangles":1015536,"createMs":6144,"updateMs":0.117}
+es0 {"calls":50,"triangles":960563,"createMs":6144,"updateMs":0.162}
+es1 {"calls":52,"triangles":1342257,"createMs":6144,"updateMs":0.135}
+es2 {"calls":44,"triangles":1238177,"createMs":6144,"updateMs":0.132}
+es3 {"calls":61,"triangles":1453828,"createMs":6144,"updateMs":0.13}
+ng0 {"calls":51,"triangles":1084527,"createMs":6144,"updateMs":0.115}
+ng1 {"calls":48,"triangles":1392166,"createMs":6144,"updateMs":0.127}
+ng2 {"calls":42,"triangles":1270777,"createMs":6144,"updateMs":0.162}
+ng3 {"calls":36,"triangles":995862,"createMs":6144,"updateMs":0.112}
+ns0 {"calls":50,"triangles":951771,"createMs":6144,"updateMs":0.112}
+ns1 {"calls":52,"triangles":1339199,"createMs":6144,"updateMs":0.112}
+ns2 {"calls":44,"triangles":1236967,"createMs":6144,"updateMs":0.122}
+ns3 {"calls":61,"triangles":1455908,"createMs":6144,"updateMs":0.118}
