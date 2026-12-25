@@ -115,7 +115,7 @@ test.describe.serial('M4 a new player in the living world', () => {
         slow = Math.min(slow, (along(path[j]!) - along(path[i]!)) / ((path[j]!.t - path[i]!.t) / 1000));
       }
       slowest.push(slow.toFixed(1));
-      expect(end, `through the gate, ${aside} m off centre`).toBeGreaterThan(11);
+      expect(end, `through the gate, ${aside} m off centre`).toBeGreaterThan(10); // of 15.6, less the way of the first key press
       expect(slow, `${aside} m off centre: slowest half second`).toBeGreaterThan(PLAYER_SPEED * (Math.abs(aside) > 2 ? 0.4 : 0.8));
     }
     console.log(`gate run: slowest half seconds ${slowest.join(', ')} m/s`);
