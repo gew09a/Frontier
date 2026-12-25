@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { BOOKS, FOOTPRINTS, VALE_STRUCTURES, planOf, townOf, valeSmall, valeVillages, type StructureKind } from '@frontier/shared';
+import { BOOKS, FOOTPRINTS, VALE_STRUCTURES, installLand, landInstalled, planOf, townOf, valeSmall, valeVillages, type Land, type StructureKind } from '@frontier/shared';
 import { beyond, far, seenFrom, withinRim, type Town } from '@frontier/shared/town';
 import { lanternsIn } from '../src/render/env/continent/lanterns.ts';
 import { shineOf } from '../src/render/env/continent/lamps.ts';
 import { valeLamps, valeLanterns } from '../src/render/env/vale/lanterns.ts';
-import { installRealLand } from '../../server/src/world/land.ts';
+
+const { readLand } = await import(/* @vite-ignore */ new URL('../../server/src/world/land.ts', import.meta.url).href) as { readLand(): Land };
+if (!landInstalled()) installLand(readLand());
 
 /** Light where people walk after dark: enough of it, and none of it in anybody's way. */
 type Pt = { x: number; z: number };
@@ -15,7 +17,7 @@ const along = (t: Town, kind: string): Pt[] => t.streets.filter((s) => s.kind ==
 
 describe('lanterns', () => {
   it('stand against something solid, in no street and before no door, and leave no high street of a town in the dark', () => {
-    installRealLand(); const wrong: string[] = [], bright: number[] = [], before: number[] = [];
+    const wrong: string[] = [], bright: number[] = [], before: number[] = [];
     for (const b of BOOKS.filter((_, i) => i % 3 === 0)) for (const p of planOf(b.id)!.places.values()) {
       const t = p.hub?.town ? townOf(p.hub) : null; if (!t) continue; const all = lanternsIn(t), things = [...t.structures, ...t.small];
       for (const l of all) {
