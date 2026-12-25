@@ -1,91 +1,91 @@
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 34:39  19 at 75:26  20 at 107:24
- 60    28   22    0   10    1     0  The Stumps | 
- 61    39   19    0    0    0     0  The Speaking Stones | place The Speaking Stones
- 62    39   19    2    0    1     0  The Speaking Stones | gear Riveted Warbelt of the Whetstone (uncommon waist 19)
- 63    11   26    0   21    1     0  The Speaking Stones | 
- 64     9   36    0   11    1     0  The Speaking Stones | 
- 65    28   31    0    0    1     0  The Speaking Stones, The Stumps | 
- 66    29   30    0    0    1     0  The Stumps | 
- 67    38   12    0   10    1     4  The Stumps | 
- 68    39   20    0    0    1     1  The Stumps | 
- 69    25   25    0    9    1     0  The Stumps | 
- 70    21   28    0    1    1     0  The Stumps, The Heart's Ground | event died
- 71    10   28    0   22    1     0  The Heart's Ground | 
- 72    12   27    0   20    1     0  The Heart's Ground | 
- 73    19   21    0   19    1     0  The Heart's Ground | 
- 74    20   29    2    7    2     3  The Heart's Ground, Rootholm | gear Riveted Legguards of Hail (uncommon legs 19); foe Host Crossbow; foe Handprint Pike; foe Twice-Fired
- 75    23    0   34    0    0     2  Rootholm | level level 19; done Leaning on the House; quest Through the House; done An O That Doesn't Close
- 76    11    0   45    0    0     0  Rootholm | done Being From Away; quest Clay; quest The Other One of Everybody's
- 77     6    0   51    0    0     0  Rootholm | quest Paid in Teeth; done Under the Chin; skill Grit Your Teeth 1; skill Shield Slam 4; skill Put Down 2; skill Headlong Rush 3; done Within Talking Dis
- 78    45   11    2    0    1     9  Rootholm, The Heart's Ground, The Weeping Rows | done Eye Level
- 79    28   26    0    0    5     0  The Weeping Rows | 
- 80    26   26    0    2    6     0  The Weeping Rows | 
- 81    34   17    0    0    7     0  The Weeping Rows | 
- 82    30    9    6   11    1     4  The Weeping Rows, Mossmouth, Rootholm | 
- 83    27   20    1    9    1     4  Rootholm, The Heart's Ground | 
- 84    23   24    0   12    1     0  The Heart's Ground | 
- 85    28   25    2    6    1     0  The Heart's Ground | gear Riveted Girdle of the Quarry (uncommon waist 19)
- 86    24   20    0   14    2     1  The Heart's Ground, The Stumps | 
- 87    15   27    0    9    1     0  The Stumps, The Heart's Ground | event died
- 88    12   23    0   23    1     0  The Heart's Ground | 
- 89    27   23    0    9    1     0  The Heart's Ground | 
- 90    34   11   13    0    1    11  The Heart's Ground, Rootholm | done You've Missed One
- 91    54    6    0    0    1     8  Rootholm, The Leaffall | event While I Blink; foe Spoons
- 92    25   35    0    0    0     0  The Leaffall | foe Stoker; foe Camp Sergeant; foe Fire-Pot Boy; foe Ash Hound; foe Ash Levy; foe Sapper; person Elspet Yarrow
- 93    32   21    0    0    1     0  The Leaffall, The Listening Stones | event died; place The Listening Stones
- 94    15   32    0   11    2     0  The Leaffall | 
- 95    20   25    0   10    1    10  The Leaffall | 
- 96    12   18    0    0    1     0  The Leaffall | 
- 97    25   23    0    9    1     3  The Leaffall | event Very Dull; person Oswin Pound
- 98     5    4    0    0    0     0  The Leaffall | 
- 99    48    9    0    0    0    10  The Leaffall | event rootpit falls after 8:06
-100    38    6   14    0    0     0  The Leaffall | person Ines of the Wet Alder; done I Saw Ground; gear Bronze Pendant of the Whetstone (uncommon neck 17); gear Bronze Pendant of the Whetstone (unco
-101    55    5    0    0    1     0  The Leaffall, The Ringed Acre | place The Ringed Acre
-102    29   27    2    0    1     3  The Ringed Acre | foe Rafe Coyle; gear Weathervane Cape (rare back 18)
-103    36    0   22    0    0    11  The Ringed Acre, Thornglade | event Much Better, Thank You; event Much Better, Thank You: He is holding his thumb up to the light. (good); place Thornglade; person
-104    33    0   24    0    0     8  Thornglade | quest Say Good Evening; quest We Have Kept Your Tree; person Dunstan of the Wet Alder; person Hedge Gate Board; person Bettany of the Bent Thorn
-105    54    0    4    0    1     0   | event Mind the Step; foe Toll Captain; person Clemence Ashcombe
-106    38    0   19    0    1     1  Rootholm | 
-107    36    4   19    0    0     5  Rootholm | level level 20
-108    33    0   21    0    1     9  Rootholm | done We Have Kept Your Tree; skill Savage Strike 5
-109    35   24    0    0    1     1  Rootholm | 
-110    15   32    0   10    3     1   | 
-111    22   35    0    0    4     7   | 
-112    21   17    0   11    2    10   | 
-113     0    0    0    0    0     0   | 
-114     0    0    0    0    0     0   | 
-115    23   31    0    0    1     1   | 
-116    31   19    0   10    1     6   | 
-117    53    3    0    0    0     1  Rootholm | event split_trunk falls after 8:07
-118    45    2   11    0    0     6  Rootholm, The Heart's Ground | done Through the House
-119    17   30    0   12    1     0  The Heart's Ground | 
-120    13   22    0   23    2     0  The Heart's Ground | 
-121    27   30    2    0    2     0  The Heart's Ground, The Stumps | gear Riveted Coif of the Whetstone (uncommon head 19)
-122    36    8    0   14    1     0  The Stumps | 
-123    32   26    0    0    2     0  The Stumps, The Rent Table | 
-124    37    9   12    0    1     0  The Rent Table | event Third From the End: She is going home on one shoe. (good); done The Right Side of the Bed
-125    45   11    0    0    3     0  The Rent Table, The Named Wood | event You Only Get the One: They are coming
-126     2   27    0   10    2     0  The Named Wood | event You Only Get the One: Wave 1 of 3; event You Only Get the One: It has gone quiet. Sit down for a moment; event You Only Get the One: Wave 2 
-127    49   11    0    0    1     0  The Named Wood, The Rent Table | 
-128    19   17   11   10    2     0  The Rent Table | done You Only Get the One
-129    33   16    0    9    1     0  The Rent Table, The Weeping Rows | 
-130    50    9    0    0    1     8  The Weeping Rows, The Heart's Ground, Rootholm | 
-131    60    0    0    0    0    17  Rootholm | 
-132    60    0    0    0    0     0  The Moth Lofts | person Garrick Lock; place The Moth Lofts; foe Stitcher
-133    60    0    0    0    0     0  The Silk Water | place The Silk Water; foe Swaddler; foe Bobbin; person Osk Threadgold
-134    11    0   45    0    0     0  The Silk Water, The Last Sill | place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window; done The Other One of Everybody's; quest A 
-135    30    8   10    0   10     0  The Silk Water | quest In Time With Me
-136    47    4    0    0    7     0  The Silk Water, The Moth Lofts | 
-137    46    2    0    0   10     0  The Moth Lofts | 
-138     9   31    0   15    3     0  The Moth Lofts | 
-139    30   26    0    2    1     0  The Moth Lofts, The Dim Edge | foe Thin Shade; foe Dusk Stalker; place The Dim Edge
-140    34    8    0    7   11     2  The Dim Edge | 
-141    46    9    0    0    3     2  The Dim Edge, The Silk Water | 
-142    16    0   41    0    0     0  The Silk Water, The Last Sill | done A Fly, Having a Lovely Day; quest Up Late for the Fireworks; quest Only What's Fallen
-143    28   14   12    0    3     1  The Silk Water, The Last Sill, The Dim Edge | done Where the Light Stops; gear Riveted Warboots of the Kiln (uncommon feet 19); gear Riveted Warboots of the Kiln (
-144    29   26    0    0    3     4  The Dim Edge | 
-145    31   17    0   10    1     0  The Dim Edge | 
-146    23   23    0   12    2     1  The Dim Edge | 
-147    32   13    0   11    1     5  The Dim Edge | 
-148    20    0   35    0    0     2  The Dim Edge, The Silk Water, The Last Sill | done Up Late for the Fireworks; quest More at the Window
-149    35   19    1    0    4     1  The Silk Water, The Last Sill, The Dim Edge | quest Does Anybody Want Anything
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 23:32  19 at 64:33  20 at 97:01  21 at 143:41
+ 60    38   11   11    0    1    14  The Spill, Mossmouth | 
+ 61    34    0   21    0    0     6  Mossmouth | done Somebody Said Yes; quest An O That Doesn't Close; quest The Company Regrets
+ 62    44    6    0    0    8    12  Mossmouth, The Weeping Rows | 
+ 63    31   27    0    0    2     1  The Weeping Rows | 
+ 64    12    0   48    0    0     0  The Weeping Rows, The Rent Table | done A Minute and a Bit of Clay; level level 19; done Which Side Is In; quest You Only Get the One; quest The Right Side of the 
+ 65    35   18    5    1    1     0  The Rent Table | quest The First Tap; event Third From the End
+ 66    29   22    0    9    1     0  The Stumps | place The Stumps
+ 67    18   32    0    8    2     1  The Stumps | foe The Mother of the Rows
+ 68    45    9    0    5    1     1  The Stumps | 
+ 69    22   26    0   11    1     0  The Stumps | 
+ 70    38   21    0    0    1     0  The Stumps | 
+ 71    40   19    0    0    2     4  The Stumps | 
+ 72    36   24    0    0    0     1  The Stumps | 
+ 73    15   24    0   12    4     0  The Stumps | event Leaning on the House: They are coming; event Leaning on the House: Wave 1 of 3; event Leaning on the House: It has gone quiet. Sit down for a mo
+ 74    25   27    0    0    1     1  The Stumps | event Leaning on the House: Wave 3 of 3
+ 75    34   26    0    0    0     0  The Stumps, The Speaking Stones | place The Speaking Stones
+ 76    21   16    0   23    1     0  The Speaking Stones | 
+ 77    23   29    2    4    1     2  The Speaking Stones | gear Bronze Talisman of the Long Road (uncommon trinket 19)
+ 78    37   15    0    8    0     0  The Speaking Stones, The Named Wood | 
+ 79    13   16    0   19    3     0  The Named Wood | event You Only Get the One: They are coming; event You Only Get the One: Wave 1 of 3; event You Only Get the One: It has gone quiet. Sit down for 
+ 80    16   23    0   13    2     0  The Named Wood | event You Only Get the One: Wave 2 of 3; event You Only Get the One: Wave 3 of 3
+ 81    41   18    0    0    1     0  The Named Wood, The Rent Table | 
+ 82    19   16   23    0    1     0  The Rent Table | done You Only Get the One; gear Bronze Ember Core of Hail (uncommon trinket 17); gear Bronze Ember Core of Hail (uncommon trinket 17); done The Ri
+ 83    40   18    0    0    1     0  The Rent Table, The Weeping Rows | 
+ 84    38   11    0   10    1     0  The Weeping Rows, The Heart's Ground, Rootholm | 
+ 85    24    0   34    0    0     2  Rootholm | person Maris of the Leaner; done Leaning on the House; quest Through the House; person Oda of the Split Ash; done An O That Doesn't Close
+ 86    12    0   43    0    0     0  Rootholm | person Garn of the Hollow Beech; person Tansy of the Split Ash; done You've Missed One; done Being From Away; quest Ready to Go Home
+ 87     6    0   49    0    0     0  Rootholm | quest Clay; skill Volley 4; skill Jaw Trap 2; skill Rattling Shot 3; quest The Other One of Everybody's; quest Paid in Teeth
+ 88    38   10   10    0    1    11  Rootholm, The Heart's Ground | done Within Talking Distance; done Eye Level
+ 89    34   23    0    0    4     0  The Heart's Ground, The Weeping Rows | 
+ 90    34   20    0    0    6     1  The Weeping Rows | 
+ 91    16   31    0    0    4     0  The Weeping Rows, The Rent Table | event died
+ 92    33   19    0    0    6     1  The Weeping Rows | 
+ 93    32   23    0    3    2     4  The Weeping Rows, Mossmouth | 
+ 94    49    0    7    0    0    17  Mossmouth, Rootholm, The Leaffall | 
+ 95    31   26    0    1    2     0  The Leaffall | foe Stoker; foe Camp Sergeant
+ 96     8   32    0   17    3     0  The Leaffall | foe Sapper
+ 97    14   34    0    9    3     1  The Leaffall | level level 20
+ 98    15   32    0    9    4     2  The Leaffall | 
+ 99     7    0    0    0    0     2  The Leaffall | 
+100     2    2    0    0    0     0  The Leaffall | 
+101    11   38    0    9    2     2  The Leaffall | 
+102    33   17    0    4    1    19  The Leaffall | event rootpit falls after 8:08
+103    43    6   10    0    1     0  The Leaffall | person Ines of the Wet Alder
+104    39   14    3    0    1     0  The Leaffall | done I Saw Ground; gear Oilskin Drape of the West Wind (uncommon back 17); gear Oilskin Drape of the West Wind (uncommon back 17); person Clemence A
+105    12   36    0   10    2     2   | 
+106    18   31    0   10    1     5   | 
+107    20   27    0   11    2     6   | 
+108     6    0    0    0    0     5   | 
+109     0    0    0    0    0     0   | 
+110     0    0    0    0    0     0   | 
+111    11   12    0    0    1     3   | 
+112    50    0    0    0    0     3  Rootholm | person Ysa Rush; person Lambert Quill; person Tilda Lock; event split_trunk falls after 8:02
+113    34    0   20    0    0     7  Rootholm, Mossmouth, The Weeping Rows | done Through the House; gear Bronze Ring of the Whetstone (uncommon finger 18); gear Bronze Ring of the Whetstone (uncommon
+114    47   12    0    0    1     0  The Weeping Rows, The Deep Fern | place The Deep Fern
+115    48    6    0    0    1     0  The Deep Fern | 
+116    26   25    0    0    0     9  The Deep Fern, The Swallowed Tower, Mossmouth | foe Fired Man; event died
+117    27   30    0    3    1     8  Mossmouth, The Spill | foe Factor Prewett
+118    32    0   17    5    0     7  The Spill, Mossmouth, Rootholm | event Paid by the Barrel: The Fairlight Company has paid you for half of an empty barrel. (good); done The Company Regrets; gear W
+119    33    8   14    0    1     0  Rootholm | done What No Sounds Like
+120    45   14    0    0    1     0  Ivy Court | place Ivy Court
+121    30    8   12   10    0     0  Ivy Court | person Matthias Serle; done One of Everything
+122    18   20    8    8    4     0  Ivy Court | quest The Respondent Grew Over It; foe The Bailiff
+123    43    1    0    0   13     0  Ivy Court | 
+124    29    9   20    0    0     0  Ivy Court | done The Respondent Grew Over It; quest Stones Are Admissible
+125    40   18    0    0    2     0  Ivy Court | 
+126    37   21    0    0    1     1  Ivy Court, The Listening Stones | place The Listening Stones
+127    56    0    0    0    0     0  The Listening Stones, Ivy Court | 
+128    31   26    3    0    1     0  Ivy Court | gear Charburner's Hood (rare head 20); gear Quickhand Breeches (rare legs 20)
+129    37    8   12    0    1     0  Ivy Court | done Stones Are Admissible; foe Hop Boar; foe Let-Go Hound; foe Letter Crow
+130    38   14    0    0    7     0  The Silk Water | 
+131    37   18    0    0    5     0  The Silk Water | 
+132    34    6   10    0    7     0  The Silk Water, The Last Sill | person Osk Threadgold; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window
+133    10    0   45    0    0     0  The Last Sill, The Silk Water | done The Other One of Everybody's; quest A Fly, Having a Lovely Day; quest The Good Intention; quest Where the Light Stops; quest I
+134    45   14    0    0    1     2  The Silk Water, The Moth Lofts | 
+135    37   16    0    0    6     0  The Moth Lofts | 
+136    28   16    0    7    7     0  The Moth Lofts | 
+137    32   23    0    2    1     2  The Moth Lofts, The Dim Edge | foe Thin Shade; place The Dim Edge; foe Dusk Stalker
+138    20   23    0   10    7     0  The Dim Edge | 
+139    40    9    0    0    8     1  The Dim Edge | 
+140    36    0   22    0    0     1  The Dim Edge, The Silk Water, The Last Sill | done A Fly, Having a Lovely Day; quest Up Late for the Fireworks
+141    19    6   30    0    0     1  The Last Sill, The Silk Water, The Dim Edge | quest Only What's Fallen; done Where the Light Stops; quest Big Cats, No Faces
+142    29   27    0    0    4     1  The Dim Edge | 
+143    41   14    0    0    2     1  The Dim Edge | level level 21
+144    29   13    0   17    1     0  The Dim Edge | 
+145    15   31    0   11    2     0  The Dim Edge | 
+146    11   16    0   31    1     0  The Dim Edge | 
+147    21   36    0    0    3     0  The Dim Edge | person Tilda Osier
+148    48    5    0    0    0     0  The Dim Edge, The Last Sill, The Silk Water | event died
+149     7   40    1    0    2     0  The Dim Edge, The Last Sill | person Wim Cutler; person Lambert Sallow; event died; event axe_row falls after 3:12
