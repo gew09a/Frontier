@@ -1,5 +1,5 @@
 import { letsGo } from './leavers.ts';
-import { ENEMIES, PEOPLE, PLACES, TALES, addThreat, planOf, regionOf, resolveCollisions, type EnemyId, type PersonId, type TaleDef, type TaleGoal } from '@frontier/shared';
+import { ENEMIES, PEOPLE, PLACES, TALES, addThreat, oneByOne, planOf, regionOf, resolveCollisions, type EnemyId, type PersonId, type TaleDef, type TaleGoal } from '@frontier/shared';
 import { requestState } from '../../sim/ai/types.ts';
 import { createEnemy, createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { openAir } from '../../sim/openAir.ts';
@@ -51,7 +51,7 @@ const THINK_MS = 8, SWIM_M = 1.15;
  * After the last one of a wave has fallen; longer when all who are there are hurt, so that one can sit down and eat something;
  * and however it goes, the next one does not wait longer than this.
  */
-const MOST_COME = 5, SECOND_MS = 12_000, BREATH_MS = 4000, REST_MS = 25_000, HURT = 0.9, WAVE_MS = 40_000;
+const MOST_COME = 5, BREATH_MS = 4000, REST_MS = 25_000, HURT = 0.9, WAVE_MS = 40_000;
 
 const near = (zone: Zone, s: Scene, r: number): PlayerEntity[] => [...s.crew].map((id) => zone.players.get(id)).filter((p): p is PlayerEntity => !!p && p.state !== 'dead' && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < r);
 const same = (p: PlayerEntity, s: Pick<Scene, 'tale' | 'i'>): boolean => openGoals(p, TALES[s.tale.id]!.goals[s.i]!.t).some((o) => o.tale.id === s.tale.id && o.i === s.i);
@@ -90,8 +90,8 @@ export function beginEscort(zone: Zone, p: PlayerEntity, who: PersonId, answers 
 }
 
 function sendWave(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): void {
-  // At least one for each of those who are there: what is right for somebody alone is nothing to do for three.
-  const plain = s.goal.waves[s.waves]!, wave = Array.from({ length: Math.max(plain.length, Math.min(MOST_COME, crew.length)) }, (_, k) => plain[k % plain.length]!), from = zone.rng() * Math.PI * 2;
+  // To somebody alone one of them comes, the strongest or each time another; to two and more all who are written down, and at least one for each of them.
+  const written = s.goal.waves[s.waves]!, fights = oneByOne(written), plain = crew.length > 1 ? written : fights.find((f) => ENEMIES[f[0]!].rank !== 'normal') ?? fights[s.waves % fights.length]!, wave = Array.from({ length: Math.max(plain.length, Math.min(MOST_COME, crew.length)) }, (_, k) => plain[k % plain.length]!), from = zone.rng() * Math.PI * 2;
   s.waves++;
   s.nextAt = zone.now + WAVE_MS; s.quietAt = null; s.rests = false;
   wave.forEach((id: EnemyId, k) => {
@@ -100,8 +100,7 @@ function sendWave(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): void {
     // They came for whoever is here, and they do not go home.
     e.home.x = s.at.x; e.home.z = s.at.z;
     for (const c of crew) { addThreat(e.threat, c.id, 1 + zone.rng()); e.credit.add(c.id); }
-    // To somebody alone they come one after the other: whoever is second stands there for a while and lets the first one try.
-    e.ai.reactAt = zone.now + 300 + k * (crew.length === 1 ? SECOND_MS : 200);
+    e.ai.reactAt = zone.now + 300 + k * 200;
     requestState(e, 'alert');
     e.awakeUntil = zone.now + 5000;
     addEntity(zone, e);
