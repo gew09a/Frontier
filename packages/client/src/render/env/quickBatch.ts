@@ -23,8 +23,8 @@ interface Inner {
 interface View { starts: Int32Array; counts: Int32Array; ids: THREE.DataTexture; n: number; state: number; from: Float64Array; use: 'picture' | 'shadow' | null; /** Which entries of the list the card has not been sent yet. */ first: number; last: number }
 
 const SPHERE = new THREE.Sphere(), M = new THREE.Matrix4(), FRUSTUM = new THREE.Frustum(), P = new Float64Array(24);
-/** Metres from the player to the edge of a thing. */
-const ROUGH_M = 14;
+/** Metres from the player to the edge of a thing, and how broad one counts at most: a tree of thirty metres is not nearer to him for having a wide crown. */
+const ROUGH_M = 14, BROAD_M = 5;
 
 export class QuickBatch extends THREE.BatchedMesh {
   /** Middle and radius of every thing, in the frame of the batch. A radius of -1: not to be drawn. */
@@ -94,8 +94,8 @@ export class QuickBatch extends THREE.BatchedMesh {
     let v = this.asked;
     this.asked = null;
     if (!v) this.look(v = this.viewOf(sun), seenBy(sun));
-    // The first time it was taken for another picture.
-    if (v.use !== 'shadow') { v.use = 'shadow'; if (this.picture === v) this.picture = this.before; }
+    // The first time it was taken for another picture: its list is one, and has to be made anew even if nobody stirs.
+    if (v.use !== 'shadow') { v.use = 'shadow'; v.state = -1; if (this.picture === v) this.picture = this.before; }
     this.show(v, card as Card);
   }
   override onBeforeRender(card: unknown, _s: unknown, camera: THREE.Camera): void {
@@ -143,7 +143,7 @@ export class QuickBatch extends THREE.BatchedMesh {
       const x = b[o]!, y = b[o + 1]!, z = b[o + 2]!;
       for (let k = 0; k < 24; k += 4) if (P[k]! * x + P[k + 1]! * y + P[k + 2]! * z + P[k + 3]! < -r) continue next;
       let shape = things[i]!.geometryIndex;
-      if (v.use === 'shadow' && viewFocus.on) { const plain = this.rougher.get(shape), dx = x - viewFocus.x, dz = z - viewFocus.z; if (plain !== undefined && dx * dx + dz * dz > (ROUGH_M + r) ** 2) shape = plain; }
+      if (v.use === 'shadow' && viewFocus.on) { const plain = this.rougher.get(shape), dx = x - viewFocus.x, dz = z - viewFocus.z; if (plain !== undefined && dx * dx + dz * dz > (ROUGH_M + Math.min(r, BROAD_M)) ** 2) shape = plain; }
       const g = shapes[shape]!;
       starts[n] = g.start * bytes; counts[n] = g.count;
       // What lies behind the end of the list may stay there: the card has it, and it will be wanted again.
