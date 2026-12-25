@@ -34,6 +34,8 @@ describe('the moment an event begins', () => {
     // From here one hears the drum of the Count.
     teleportPlayer(zone, s.p, 0, -25); a.run(4000);
     expect(zone.realm!.scenes).toHaveLength(1); expect(runningPieces(zone).map((r) => r.piece.id)).not.toContain('piece:count');
+    // The stones are laid. And nobody is called out of anything else he is holding out in, either.
+    setTale(s.p, 'tale:wolves', 'active', [4, 1, 1, 0, 0, 0]); a.run(2000); expect(runningPieces(zone).map((r) => r.piece.id)).not.toContain('piece:count');
     zone.realm!.scenes.length = 0; a.run(4000);
     expect(runningPieces(zone).map((r) => r.piece.id)).toContain('piece:count');
   });
