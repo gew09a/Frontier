@@ -1,65 +1,61 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 9 tests using 1 worker
 
- ✓ packages/shared/test/items.test.ts (36 tests) 2228ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 710ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 342ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 392ms
- ✓ packages/server/test/pieces.test.ts (34 tests) 34843ms
-   ✓ the stampede at Goldmeadow (5)
-     ✓ leaves somebody alone who has done nothing about the boars yet 3643ms
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 516ms
-     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 4313ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 446ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 404ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1376ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 5448ms
-   ✓ over a real connection (14)
-     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 286ms
- ✓ packages/server/test/combat.test.ts (14 tests) 144ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 75ms
- ✓ packages/client/test/audio-bank.test.ts (12 tests) 17588ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 13395ms
-   ✓ the land (3)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 4092ms
- ✓ packages/client/test/vale-bodies.test.ts (230 tests) 4132ms
-   ✓ everybody in Briarvale has a body of their own (225)
-     ✓ stays inside the triangle budget 1153ms
- ✓ packages/client/test/prediction.test.ts (14 tests) 43ms
- ✓ packages/server/test/robust.test.ts (5 tests) 25283ms
-   ✓ raw connections (2)
-     ✓ an upgrade that is reset right away does not end the process, on any path 6833ms
-     ✓ one address cannot take all places, nor sit on many without joining 10927ms
-   ✓ one broken thing (3)
-     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1166ms
-     ✓ so is an enemy, and another one takes its place 1104ms
-     ✓ when every tick fails the server says so and stops, instead of pretending 5253ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 19ms
- ✓ packages/server/test/townPaper.test.ts (3 tests) 2627ms
-   ✓ a town on paper and a town worked out (3)
-     ✓ are the same to the millimetre 825ms
-     ✓ come out the same when they are worked out a second time 759ms
-     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 409ms
- ✓ packages/client/test/town-houses.test.ts (2 tests) 4688ms
-   ✓ the houses of a town (2)
-     ✓ turn no wall without a window to anybody 2803ms
-     ✓ wear the colours of their country, walls and roof 1883ms
- ✓ packages/client/test/crop.test.ts (3 tests) 760ms
-   ✓ what is planted round the player (3)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 748ms
- ✓ packages/server/test/names.test.ts (4 tests) 132ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 834ms
+(node:3688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m2-world.spec.ts:57:3 › M2 telegraphs at 120 ms round trip › standing in the circle hurts (8.1s)
+  ✓  2 tests/e2e/m2-world.spec.ts:61:3 › M2 telegraphs at 120 ms round trip › walking out of it 300 ms after the warning saves you (8.5s)
+  ✓  3 tests/e2e/m2-world.spec.ts:80:3 › M2 world rules › picture: a telegraph on the ground (18.4s)
+  ✓  4 tests/e2e/m2-world.spec.ts:87:3 › M2 world rules › a right click starts the fight, and after the kill Tab finds the one still on me (6.4s)
+  ✘  5 tests/e2e/m2-world.spec.ts:118:3 › M2 world rules › an enemy dragged too far lets go, walks home and heals (21.8s)
+  -  6 tests/e2e/m2-world.spec.ts:139:3 › M2 world rules › a kill gives experience and frees the target; loot, wear, and the numbers change
+  -  7 tests/e2e/m2-world.spec.ts:177:3 › M2 world rules › the character still walks while Settings is open and a slider has the focus
+  -  8 tests/e2e/m2-world.spec.ts:191:3 › M2 world rules › dying pulls the camera back; rising again puts me at the safe spot with full health
+  -  9 tests/e2e/m2-world.spec.ts:211:3 › M2 world rules › three players bring down the champion
 
- Test Files  15 passed (15)
-      Tests  428 passed (428)
-   Start at  02:29:09
-   Duration  108.96s (tests 87%, import 7%, transform 6%)
 
+  1) tests/e2e/m2-world.spec.ts:118:3 › M2 world rules › an enemy dragged too far lets go, walks home and heals 
+
+    Error: no an evade within 15000 ms. Events: local:work dmg local:work fire dmg fire dmg fire local:work local:work dmg local:work fire dmg fire dmg fire dmg local:work fire dmg fire local:work dmg fire dmg local:work fire dmg local:work fire dmg fire dmg fire dmg fire dmg local:work fire
+
+       at helpers.ts:131
+
+      129 |     const hit = list.find((x) => match(x.ev));
+      130 |     if (hit) return hit;
+    > 131 |     if (Date.now() > end) throw new Error(`no ${what} within ${timeout} ms. Events: ${list.filter((x) => x.ev.e !== 'local:footstep').map((x) => `${x.ev.e}${x.ev.abil ? `:${String(x.ev.abil)}` : ''}${x.ev.reason ? `(${String(x.ev.reason)})` : ''}`).slice(-40).join(' ')}`);
+          |                                 ^
+      132 |     await page.waitForTimeout(60);
+      133 |   }
+      134 | }
+        at waitEvent (/home/runner/work/Frontier/Frontier/tests/e2e/helpers.ts:131:33)
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m2-world.spec.ts:135:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m2-world-M2-world-rules-an-15987-ets-go-walks-home-and-heals/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m2-world-M2-world-rules-an-15987-ets-go-walks-home-and-heals/error-context.md
+
+    Error Context: test-results/m2-world-M2-world-rules-an-15987-ets-go-walks-home-and-heals/error-context.md
+
+  1 failed
+    tests/e2e/m2-world.spec.ts:118:3 › M2 world rules › an enemy dragged too far lets go, walks home and heals 
+  4 did not run
+  4 passed (1.7m)
