@@ -1,9 +1,10 @@
 import { letsGo } from './leavers.ts';
-import { ENEMIES, PEOPLE, PLACES, TALES, addThreat, planOf, regionOf, lengthOf, resolveCollisions, type EnemyId, type PersonId, type TaleDef, type TaleGoal } from '@frontier/shared';
+import { ENEMIES, PEOPLE, PLACES, TALES, addThreat, planOf, regionOf, resolveCollisions, type EnemyId, type PersonId, type TaleDef, type TaleGoal } from '@frontier/shared';
 import { requestState } from '../../sim/ai/types.ts';
 import { createEnemy, createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { openAir } from '../../sim/openAir.ts';
 import { stir } from '../../sim/regions.ts';
+import { nearbySafe } from '../../sim/safe.ts';
 import { addEntity, emitAt, removeEntity, type Zone } from '../../sim/zone.ts';
 import { advance, openGoals } from '../vale/tales.ts';
 import { searchWay, type Search } from './path.ts';
@@ -124,7 +125,8 @@ function step(zone: Zone, s: Scene): boolean {
   if (zone.tick % 10 === 0) for (const p of zone.players.values()) if (!s.crew.has(p.id) && p.state !== 'dead' && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < HOLD_M * 0.7 && same(p, s)) { s.crew.add(p.id); tellOne(p, s); }
   const crew = near(zone, s, HOLD_M);
   if (crew.length > 0) s.heldAt = zone.now; else if (zone.now - s.heldAt > PATIENCE_MS) { tell(zone, s, null); return true; }
-  for (const id of s.foes) { const e = zone.enemies.get(id); if (!e || e.state === 'dead') s.foes.delete(id); else { e.awakeUntil = zone.now + 5000; if (e.state === 'idle' && crew.length > 0) { addThreat(e.threat, crew[0]!.id, 1); requestState(e, 'alert'); } } }
+  // Whoever loses sight of us gives up and runs home, and nobody can touch him on the way: home is where we are now. It was where we had been when he came, and there a marksman ran to and fro behind a wall for six minutes.
+  for (const id of s.foes) { const e = zone.enemies.get(id); if (!e || e.state === 'dead') s.foes.delete(id); else { e.awakeUntil = zone.now + 5000; e.home.x = s.at.x; e.home.z = s.at.z; if (e.state === 'idle' && crew.length > 0) { addThreat(e.threat, crew[0]!.id, 1); requestState(e, 'alert'); } } }
   return s.walker ? walk(zone, s, crew) : hold(zone, s, crew);
 }
 
@@ -143,6 +145,19 @@ function hold(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): boolean {
   return false;
 }
 
+/**
+ * Where nobody is set upon any more: a wave comes from twenty metres off, and nothing hostile goes into a village. Those who came when
+ * the one they were after stood at the first houses ran to and fro outside, and nobody could touch them.
+ */
+const SHELTER_M = 22;
+const sheltered = (zone: Zone, x: number, z: number): boolean => nearbySafe(zone, x, z, SHELTER_M) !== undefined;
+/** So much of a way lies where one can be set upon. */
+function inTheOpen(zone: Zone, path: readonly { x: number; z: number }[]): number {
+  let open = 0;
+  for (let i = 1; i < path.length; i++) { const a = path[i - 1]!, b = path[i]!, d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.round(d / 2)); for (let k = 0; k < n; k++) if (!sheltered(zone, a.x + ((b.x - a.x) * (k + 0.5)) / n, a.z + ((b.z - a.z) * (k + 0.5)) / n)) open += d / n; }
+  return open;
+}
+
 function walk(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): boolean {
   const w = s.walker!, e = zone.npcs.get(w.npc);
   if (!e) return true;
@@ -152,7 +167,7 @@ function walk(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): boolean {
   if (w.search) {
     const path = w.search.advance(THINK_MS);
     if (!path) return stop();
-    w.search = null; w.path = path; w.length = lengthOf(path); w.stuckAt = zone.now;
+    w.search = null; w.path = path; w.length = inTheOpen(zone, path); w.stuckAt = zone.now;
   }
   if (w.hears) { const by = zone.players.get(w.hears.by); if (by && zone.now < w.hears.until && Math.hypot(by.move.x - e.move.x, by.move.z - e.move.z) < LISTENS_M) return stop(); w.hears = null; }
   // Set upon after equal parts of the way, and nobody walks on through a fight.
@@ -176,7 +191,7 @@ function walk(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): boolean {
   e.move.yaw = Math.atan2(slide.x - e.move.x, slide.z - e.move.z);
   e.move.x = slide.x; e.move.z = slide.z; e.move.y = Math.max(zone.collision.height(slide.x, slide.z), (zone.collision.water?.(slide.x, slide.z)?.level ?? -Infinity) - SWIM_M);
   e.spd = WALK_MS;
-  w.walked += step;
+  if (!sheltered(zone, slide.x, slide.z)) w.walked += step;
   zone.grid.update(e);
   return false;
 }
