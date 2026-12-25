@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PAINTED } from '../../materials/look.ts';
-import { REGION_IDS, biomeAt, placeIn, planOf, regionAt, type BiomeId, type RegionId } from '@frontier/shared';
+import { REGION_IDS, biomeAt, placeIn, planOf, regionAt, type BiomeId, type RegionId, type WeatherKind } from '@frontier/shared';
+import { HEAVY } from '../showers.ts';
 
 /**
  * The light of every country, as it is at noon. What the hour does to it is worked out in day.ts.
@@ -140,6 +141,16 @@ export interface MoodMix {
   /** 0..1: how much of the ground around stands under trees. */
   readonly wood: number;
   update(dt: number, x: number, z: number, high: number): void;
+}
+
+/** The weather that goes over a country, laid over the light it has (env/showers.ts). Call after the mixture has been made anew: it is written into. */
+export function clouded(m: MoodNow, kind: WeatherKind, sky: number, fall: number): void {
+  if (sky <= 0 && fall <= 0) return;
+  const h = HEAVY[kind], k = sky * 0.72, grim = Math.max(m.dusk, m.ember * 0.6);
+  m.haze.lerp(h.haze, k); m.mid.lerp(h.mid, k); m.high.lerp(h.high, k); m.cloud.lerp(h.cloud, k * 0.8); m.under.lerp(h.under, k); m.sun.lerp(h.sun, k * 0.8);
+  m.sunI *= 1 - (1 - h.sunI) * sky * (1 - grim); m.hemiI *= 1 - (1 - h.hemiI) * sky; m.cover = Math.max(m.cover, m.cover + (h.cover - m.cover) * sky); m.sight += h.sight * fall;
+  const open = 1 - sky; m.beams *= open; m.heat *= open; m.gold *= 1 - 0.7 * sky; m.motes *= 1 - 0.9 * sky; m.aurora *= open; m.wind += 0.55 * fall;
+  if (kind === 'dust') m.sand = Math.max(m.sand, m.sand + (1 - m.sand) * fall); else if (kind === 'snowfall') m.snow = Math.max(m.snow, m.snow + (1 - m.snow) * fall); else m.rain = Math.max(m.rain, (kind === 'drizzle' ? 0.22 : 0.9) * fall);
 }
 
 /** Points of a small star around the player at which the country is asked. */
