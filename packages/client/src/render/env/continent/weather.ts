@@ -1,3 +1,4 @@
+import { light } from '../../materials/lightSet.ts';
 import * as THREE from 'three';
 import { mulberry32 } from '@frontier/shared';
 import { PAINTED, surfaceUniforms, worldUniforms } from '../../materials/index.ts';
@@ -185,7 +186,8 @@ export function createWeather(): Weather {
       (uG.uGlowMix!.value as THREE.Vector3).set(m.ember * 0.55, high < 14 ? m.motes * 0.42 : 0, 0);
       glowing.visible = m.ember + m.motes > 0.02;
       uB.uBeams!.value = m.beams * sunlit * 0.30;
-      beams.visible = m.beams * sunlit > 0.03 && high < 40;
+      // Where the light of the sun is really seen in the air, nobody has to paint it.
+      beams.visible = !light.on && m.beams * sunlit > 0.03 && high < 40;
     },
     dispose() { if (PAINTED) surfaceUniforms.uWet.value = 0.6; object.removeFromParent(); falls.dispose(); for (const m of [glowing, beams]) { m.geometry.dispose(); m.material.dispose(); } },
   };

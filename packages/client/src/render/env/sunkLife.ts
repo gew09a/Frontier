@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mulberry32, type Beneath, type WaterAt } from '@frontier/shared';
 import { createWorldMaterial } from '../materials/index.ts';
-import { join, loft, tube, xf, type Poly, type V3 } from '../materials/geo/index.ts';
+import { join, loft, rock, tube, xf, type Poly, type V3 } from '../materials/geo/index.ts';
 import { part, propGeometry } from './kit/prop.ts';
 
 /**
@@ -100,22 +100,25 @@ function ribbon(h: number, w: number, lean: number, turn: number): Poly {
   for (let i = 0; i < n; i++) { const a = i * 2; f.push(a, a + 1, a + 3, a, a + 3, a + 2); f.push(a, a + 3, a + 1, a, a + 2, a + 3); g.push(i, i, i, i); }
   return { p, f, g };
 }
-const KINDS: readonly { geometry(): THREE.BufferGeometry; share: number; low: number; high: number }[] = [
+const KINDS: readonly { geometry(): THREE.BufferGeometry; share: number; low: number; high: number; /** Does not sway. */ still?: true }[] = [
   // Pondweed: long ribbons that stand up towards the light.
   { share: 0.4, low: 0.7, high: 1.5, geometry: () => propGeometry([part(join(...[0, 1, 2, 3, 4, 5, 6].map((i) => ribbon(1.2 + ((i * 7) % 5) * 0.27, 0.085, 0.22 + (i % 3) * 0.17, i * 0.93))), { c: (q) => (q.y > 1.4 ? '#8d9a4c' : q.y > 0.7 ? '#6f8443' : '#56703c'), v: 0.09, top: 0.1, line: 0 })]) },
   // Grass on the bed.
   { share: 0.44, low: 0.6, high: 1.25, geometry: () => propGeometry([part(join(...Array.from({ length: 9 }, (_, i) => xf(ribbon(0.5 + ((i * 5) % 4) * 0.13, 0.07, 0.2 + (i % 4) * 0.07, i * 2.4), { p: [Math.sin(i * 2.4) * 0.13, 0, Math.cos(i * 2.4) * 0.13] }))), { c: (q) => (q.y > 0.35 ? '#6d8146' : '#47603a'), v: 0.1, top: 0.12, line: 0 })]) },
   // Something with fleshy fingers, dull red: where everything is green one is glad of it.
   { share: 0.16, low: 0.6, high: 1.2, geometry: () => propGeometry([part(join(...Array.from({ length: 6 }, (_, i) => { const a = i * 1.05, l = 0.45 + (i % 3) * 0.14; return tube([[0, -0.05, 0], [Math.sin(a) * 0.12, l * 0.45, Math.cos(a) * 0.12], [Math.sin(a) * 0.3, l, Math.cos(a) * 0.3]] as V3[], [0.05, 0.045, 0.03], 5); })), { c: (q) => (q.y > 0.4 ? '#a5654f' : '#6f4240'), v: 0.08, top: 0.12 })]) },
+  // What the ice has left, half in the sand.
+  { share: 0.1, low: 0.5, high: 1.9, still: true, geometry: () => propGeometry([part(join(xf(rock(mulberry32(21), 0.42, { detail: 1, cuts: 3, rough: 0.14, squash: [1.25, 0.62, 1] }), { p: [0, 0.08, 0] }), xf(rock(mulberry32(8), 0.2, { detail: 1, cuts: 2, rough: 0.12, squash: [1, 0.7, 1.2] }), { p: [0.46, 0.02, 0.24] })), { c: (q) => (q.ny > 0.45 ? '#77806a' : q.g % 4 === 0 ? '#565e58' : '#676e66'), v: 0.09, top: 0.2 })]) },
 ];
 const WHO = { value: new THREE.Vector3() };
-const weedMaterial = (): THREE.MeshToonMaterial => createWorldMaterial({
-  key: 'weed', surfaced: false,
+const weedMaterial = (sways: boolean): THREE.MeshToonMaterial => createWorldMaterial({
+  key: sways ? 'weed' : 'bedstone', surfaced: false,
   // Not wind: a slow swell that runs up every stem and leans all of them the same way for a while.
   // Before the lens, and between it and whoever it looks at, it ducks; far off it grows out of the bed little by little, so that none of it is ever suddenly there.
   patch: (s) => { s.uniforms.uWho = WHO; s.vertexShader = s.vertexShader.replace('void main() {', 'uniform vec3 uWho;\nvoid main() {').replace('#include <project_vertex>', `{ vec4 root = instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ); float up = max( 0.0, position.y ), ph = root.x * 0.35 + root.z * 0.27;
     vec2 ab = uWho.xz - cameraPosition.xz, ap = root.xz - cameraPosition.xz; float d = length( ap ), off = length( ap - ab * clamp( dot( ap, ab ) / max( dot( ab, ab ), 0.01 ), 0.0, 1.0 ) );
     float grown = smoothstep( 1.2, 3.6, d ) * mix( 0.22, 1.0, smoothstep( 0.6, 1.9, off ) ) * ( 1.0 - smoothstep( 24.0, 31.0, d ) ); transformed *= vec3( 0.5 + 0.5 * grown, grown, 0.5 + 0.5 * grown );
+    ${sways ? '' : 'up = 0.0;'}
     transformed.x += ( sin( uTime * 0.75 + ph + up * 0.8 ) * 0.13 + sin( uTime * 0.31 + ph * 0.4 ) * 0.10 ) * up; transformed.z += cos( uTime * 0.62 + ph * 1.3 + up * 0.7 ) * 0.11 * up; }\n#include <project_vertex>`); },
 });
 /** Thin leaves let the light through: all of them are lit as if they looked up, or every second one would be black. */
@@ -145,7 +148,7 @@ export function createSunkLife(): SunkLife {
   const motes = new THREE.Points(dust, new THREE.ShaderMaterial({ name: 'sunk-motes', vertexShader: MOTE_VERT, fragmentShader: MOTE_FRAG, uniforms: shared, transparent: true, depthWrite: false }));
   const air = new THREE.InstancedBufferGeometry(), at = new THREE.InstancedBufferAttribute(new Float32Array(BUBBLES * 4), 4).setUsage(THREE.DynamicDrawUsage); { const q = new THREE.PlaneGeometry(2, 2); air.index = q.index; air.setAttribute('position', q.attributes.position!); air.setAttribute('uv', q.attributes.uv!); air.setAttribute('aAt', at); air.instanceCount = 0; }
   const bubbles = new THREE.Mesh(air, new THREE.ShaderMaterial({ name: 'sunk-bubbles', vertexShader: BUBBLE_VERT, fragmentShader: BUBBLE_FRAG, uniforms: shared, transparent: true, depthWrite: false }));
-  const weed = weedMaterial(), plants = KINDS.map((k) => { const m = new THREE.InstancedMesh(lit(k.geometry()), weed, Math.ceil(WEEDS * k.share * 1.35)); m.count = 0; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count * 3).fill(1), 3); return m; });
+  const weed = weedMaterial(true), stone = weedMaterial(false), plants = KINDS.map((k) => { const m = new THREE.InstancedMesh(k.still ? k.geometry() : lit(k.geometry()), k.still ? stone : weed, Math.ceil(WEEDS * k.share * 1.35)); m.count = 0; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count * 3).fill(1), 3); return m; });
   const minnow = new THREE.InstancedMesh(fishGeometry(), fishMaterial(), SCHOOLS * SCHOOL);
   for (const [m, order] of [[light, 6], [motes, 7], [bubbles, 8]] as const) m.renderOrder = order;
   for (const m of [light, motes, bubbles, ...plants, minnow]) { m.frustumCulled = false; object.add(m); }
@@ -162,10 +165,11 @@ export function createSunkLife(): SunkLife {
     plantedX = cx; plantedZ = cz;
     for (let tx = cx - TILES; tx <= cx + TILES; tx++) for (let tz = cz - TILES; tz <= cz + TILES; tz++) for (let i = 0; i < PER_TILE; i++) {
       const x = (tx + hash(tx, tz, i * 3 + 1)) * TILE, z = (tz + hash(tx, tz, i * 3 + 2)) * TILE, roll = hash(tx, tz, i * 3 + 3);
-      // Meadows and bare ground between them, not an even lawn.
-      if (Math.sin(x * 0.19 + 1.3) * Math.cos(z * 0.16 - 0.6) + 0.4 * Math.sin(x * 0.47 - z * 0.39) < roll * 1.5 - 0.75) continue;
+      // Meadows with sand and stones between them, so that one sees where one is going. Their rims are low; what is tall stands in their middle.
+      const lush = Math.sin(x * 0.13 + 1.3) * Math.cos(z * 0.115 - 0.6) + 0.35 * Math.sin(x * 0.41 - z * 0.33), bare = lush < 0.3 + roll * 0.35;
+      if (bare && roll > 0.09) continue;
       const w = ground.water(x, z); if (w === null || w.kind === 'lava' || w.depth < 1.1) continue;
-      const { depth, level } = w, bed = ground.height(x, z), kind = roll < 0.42 ? (depth > 2.6 ? 0 : 1) : roll < 0.86 ? 1 : 2, k = KINDS[kind]!, mesh = plants[kind]!;
+      const { depth, level } = w, bed = ground.height(x, z), kind = bare ? 3 : roll < 0.4 ? (depth > 2.6 && lush > 0.72 ? 0 : 1) : roll < 0.88 ? 1 : 2, k = KINDS[kind]!, mesh = plants[kind]!;
       if (n[kind]! >= mesh.instanceMatrix.count) continue;
       const r = hash(x * 7, z * 7, 5), s = Math.min(k.low + (k.high - k.low) * r, (depth - 0.4) / 2.6 + (kind === 0 ? 0 : 1)) * (kind === 0 && depth > 6 ? 1.2 : 1);
       mesh.setMatrixAt(n[kind]!, m4.compose(pos.set(x, Math.min(bed, level), z), q4.setFromEuler(e.set(0, r * 6.28, 0)), size.set(s, s * (0.85 + 0.4 * roll), s)));
@@ -223,7 +227,7 @@ export function createSunkLife(): SunkLife {
     dispose() {
       object.removeFromParent();
       for (const m of [light, motes, bubbles]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
-      for (const p of plants) { p.geometry.dispose(); p.dispose(); } minnow.geometry.dispose(); (minnow.material as THREE.Material).dispose(); minnow.dispose(); weed.dispose();
+      for (const p of plants) { p.geometry.dispose(); p.dispose(); } minnow.geometry.dispose(); (minnow.material as THREE.Material).dispose(); minnow.dispose(); weed.dispose(); stone.dispose();
     },
   };
 }

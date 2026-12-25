@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { mulberry32, type BiomeId, type ScatterKind } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { createMeshBuilder } from '../../materials/geo/index.ts';
-import { surfaceUniforms, worldUniforms } from '../../materials/index.ts';
+import { surfaceUniforms } from '../../materials/index.ts';
 import { PAINTED } from '../../materials/look.ts';
 import { SURFACE_GLSL } from '../../materials/surfaces.ts';
+import { sight } from '../sight.ts';
 import { HOME_FAR, wildEntry } from '../kit/biomes/index.ts';
 import { propGeometrySliced, stamp, type Prop } from '../kit/prop.ts';
 import { KIT } from '../kit/structures.ts';
@@ -16,7 +17,7 @@ import { LOOKS, treesOf } from './planting.ts';
  * high above. Further out one card is a whole grove. The pictures are painted on the card the first
  * time somebody sees that kind, and painted over when nobody has for a long time.
  */
-const TILE = 128, ACROSS = 16, SHEET = TILE * ACROSS;
+const TILE = 128, ACROSS = 20, SHEET = TILE * ACROSS;
 /** From how high each picture is taken, radians. */
 export const PITCHES = [0.06, 0.66, 1.30] as const;
 const VIEWS = PITCHES.length;
@@ -29,7 +30,7 @@ export const SMALLEST = 3;
 /** Portraits that fit on the sheet. */
 export const PORTRAITS = Math.floor((ACROSS * ACROSS) / VIEWS);
 
-export interface Portrait { /** Which one it is on the sheet, -1 while there is none. */ slot: number; /** Half the side of the card in metres at scale 1, and the height of its middle. */ half: number; mid: number; used: number; key: string }
+export interface Portrait { /** Which one it is on the sheet, -1 while there is none. */ slot: number; /** Half the side of the card in metres at scale 1, and the height of its middle. */ half: number; mid: number; used: number; key: string; /** Since when it is painted, by the clock in sight.ts; Infinity while it is not. */ since: number }
 
 export interface Portraits {
   /** The picture of a tree or rock, or of a grove as it stands in some country. Ordered when there is none yet; read `slot` when you use it. */
@@ -49,6 +50,8 @@ export interface Portraits {
   readonly made: number;
   /** Models are ready, but nobody has painted them yet. */
   readonly waiting: boolean;
+  /** Some still have no model to be painted from. */
+  readonly making: boolean;
   dispose(): void;
 }
 
@@ -99,7 +102,7 @@ export function createPortraits(cardsFrom: number): Portraits {
 
   const order = (key: string, make: () => Steps<THREE.BufferGeometry>): Portrait => {
     let p = known.get(key);
-    if (!p) { p = { slot: -1, half: 1, mid: 0, used: clock, key }; known.set(key, p); queue.push({ p, make }); }
+    if (!p) { p = { slot: -1, half: 1, mid: 0, used: clock, key, since: Infinity }; known.set(key, p); queue.push({ p, make }); }
     p.used = clock;
     return p;
   };
@@ -130,13 +133,13 @@ export function createPortraits(cardsFrom: number): Portraits {
     for (let i = 1; i < PORTRAITS; i++) if (bySlot[i]!.used < bySlot[old]!.used) old = i;
     const p = bySlot[old]!;
     if (p.used >= clock) return -1;
-    p.slot = -1; known.delete(p.key); bySlot[old] = null;
+    p.slot = -1; p.since = Infinity; known.delete(p.key); bySlot[old] = null;
     return old;
   };
 
   const self: Portraits = {
     uniforms: { uSheet: { value: sheet.textures[0]! }, uSheetN: { value: sheet.textures[1]! }, uFrames: { value: framesT } }, onReady: null,
-    get made() { return made; }, get waiting() { return ready.length > 0 && !job && !queue.length; },
+    get made() { return made; }, get waiting() { return ready.length > 0 && !job && !queue.length; }, get making() { return job !== null || queue.length > 0; },
     tree: (kind, variant) => { const v = variant % Math.min(LOOKS, KIT[kind].variants); return order(`${kind}:${v}`, () => single(kind, v)); },
     grove: (biome) => order(`grove-${biome}`, () => several(biome)),
     tick() { clock++; },
@@ -155,7 +158,7 @@ export function createPortraits(cardsFrom: number): Portraits {
       gl.getClearColor(clear); gl.getViewport(viewport); gl.getScissor(scissor);
       gl.shadowMap.autoUpdate = false; gl.autoClear = true; gl.setClearColor(0, 0);
       // A few at a time: on the first evening in a new country there are a dozen.
-      const some = ready.splice(0, 6);
+      const some = ready.splice(0, late ? 6 : 30);
       for (const { p, g } of some) {
         g.computeBoundingBox();
         const b = g.boundingBox!, wide = Math.max(b.max.x, -b.min.x, b.max.z, -b.min.z), tall = b.max.y;
@@ -172,7 +175,7 @@ export function createPortraits(cardsFrom: number): Portraits {
           gl.setRenderTarget(sheet);
           gl.render(stage, cam);
         }
-        frames.set([p.half, p.mid, slot * VIEWS, late ? worldUniforms.uTime.value as number : -1e3], slot * 4);
+        frames.set([p.half, p.mid, slot * VIEWS, p.since = sight.now], slot * 4);
         p.slot = slot; p.used = clock;
         g.dispose();
       }

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { AREAS, LAKE, VALE_BOUNDS as B, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeHeight, type Rng, type StructureKind } from '@frontier/shared';
 import { PAINTED, worldUniforms } from '../../materials/index.ts';
 import { HOST_LIT } from '../kit/host/lit.ts';
+import { light } from '../../materials/lightSet.ts';
 import { sunNow } from '../lights.ts';
 import { hours } from './mood.ts';
 import { SHARE, SHARES, type ValeCover } from './land.ts';
@@ -250,7 +251,7 @@ export function createAir(cover: ValeCover, rnd: Rng): Air {
       focus.value.set(x, Math.max(WATER_Y, valeHeight(x, z)), z);
       // Shares of the motes. They add up to less than one; the rest is pollen.
       mix.value.set(Math.min(0.5, here[SHARE.forest]! * (0.1 + 0.4 * night) + 0.22 * night * (1 - here[SHARE.blight]! - here[SHARE.web]!)), here[SHARE.web]! * 0.34, here[SHARE.blight]! * 0.6, here[SHARE.stone]! * 0.5);
-      lampU.value = k; farU.value = night; beamU.value = 1 - 0.85 * night;
+      lampU.value = k; farU.value = night; beamU.value = (1 - 0.85 * night) * (light.on ? 0 : 1);
       const lake = (x - LAKE.x) ** 2 + (z - LAKE.z) ** 2 < 190 ** 2, graves = (x - AREAS.barrowfield.x) ** 2 + (z - AREAS.barrowfield.z) ** 2 < 200 ** 2, coal = (x - AREAS.smoulder.x) ** 2 + (z - AREAS.smoulder.z) ** 2 < 150 ** 2;
       mist.visible = lake || graves || coal;
       // The lake smokes in the evening, at night and in the first hour. At noon it is water.

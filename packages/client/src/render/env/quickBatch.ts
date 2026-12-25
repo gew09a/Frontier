@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { codeOf } from '../materials/share.ts';
 import { viewFocus } from '../materials/toon.ts';
 import { sendRows, type Card } from '../straight.ts';
-import { COMES_S, giveWay, goAway, sight } from './sight.ts';
+import { COMES_S, giveWay, goAway, modelShare, sight } from './sight.ts';
 
 /**
  * A batch that knows where its things are. three.js works out the world sphere of every single instance anew in every pass, from a
@@ -33,8 +33,8 @@ const OTHER = new THREE.Sphere(), SPHERE = new THREE.Sphere(), M = new THREE.Mat
 const ROUGH_M = 14, BROAD_M = 5;
 /** Over so many metres one shadow gives way to the other. */
 const ROUGH_BAND = 4;
-/** Of every thing with two shapes: which they are, up to where each is seen, and when it came. */
-const HAS = 5;
+/** Of every thing with two shapes: which they are, up to where each is seen, when it came, and since when something else can stand in for it further out. */
+const HAS = 6;
 
 export class QuickBatch extends THREE.BatchedMesh {
   /** Middle and radius of every thing, in the frame of the batch. A radius of -1: not to be drawn. */
@@ -43,7 +43,7 @@ export class QuickBatch extends THREE.BatchedMesh {
   private most: number;
   /** One list for each frustum that has asked: the renderer has one, the sun's shadow another. */
   private views = new Map<object, View>();
-  /** Full shape, plain shape, lod, hide, time of coming; -1 for a full shape: a thing with one shape. */
+  /** Full shape, plain shape, lod, hide, time of coming, time from which its card is there (-Infinity: it has none and needs none); -1 for a full shape: a thing with one shape. */
   private ranges: Float64Array;
   private ranged = false;
   /** Until then something is still coming up. */
@@ -64,14 +64,16 @@ export class QuickBatch extends THREE.BatchedMesh {
   }
   /**
    * In full up to `lod` metres from the eye, plain up to `hide`, and gone beyond that. `late`: it comes while somebody may be looking, and
-   * comes up instead of being there. Cheap if nothing has changed.
+   * comes up instead of being there. `card`: since when its card is there (sight.now); as long as it is not, the thing stays, however far off it is.
+   * Cheap if nothing has changed.
    */
-  setRange(id: number, full: number, plain: number, lod: number, hide: number, late = false): void {
+  setRange(id: number, full: number, plain: number, lod: number, hide: number, late = false, card = -Infinity): void {
     const r = this.ranges, o = id * HAS, fresh = r[o] === -1;
-    if (!fresh && r[o] === full && r[o + 1] === plain && r[o + 2] === lod && r[o + 3] === hide) return;
+    if (!fresh && r[o] === full && r[o + 1] === plain && r[o + 2] === lod && r[o + 3] === hide && r[o + 5] === card) return;
     const other = r[o] !== full || r[o + 1] !== plain;
-    r[o] = full; r[o + 1] = plain; r[o + 2] = lod; r[o + 3] = hide;
-    if (fresh) { r[o + 4] = late ? sight.now : -Infinity; if (late) this.busy = sight.now + COMES_S; }
+    r[o] = full; r[o + 1] = plain; r[o + 2] = lod; r[o + 3] = hide; r[o + 5] = card;
+    if (card !== Infinity) this.busy = Math.max(this.busy, card + COMES_S);
+    if (fresh) { r[o + 4] = late ? sight.now : -Infinity; if (late) this.busy = Math.max(this.busy, sight.now + COMES_S); }
     this.ranged = true; if (other) this.note(id); else this.state++;
   }
   /** For a model with all its detail the plainer one of the same thing: what stands further off than ROUGH_M throws its shadow with that. Nobody can count the shingles in a shadow. */
@@ -185,14 +187,14 @@ export class QuickBatch extends THREE.BatchedMesh {
       if (full >= 0) {
         // Most of what there is stands too far off: that is the quickest question.
         const p = i * 16, tx = m[p + 12]! - sx, ty = m[p + 13]! - sy, tz = m[p + 14]! - sz, hide = ranges[q + 3]!; d = tx * tx + ty * ty + tz * tz;
-        if (hide < 0 || d >= hide * hide) continue;
+        if (hide < 0 || (d >= hide * hide && now - ranges[q + 5]! >= COMES_S)) continue;
       }
       const x = b[o]!, y = b[o + 1]!, z = b[o + 2]!;
       for (let k = 0; k < 24; k += 4) if (P[k]! * x + P[k + 1]! * y + P[k + 2]! * z + P[k + 3]! < -r) continue next;
       let shape = things[i]!.geometryIndex;
       if (full >= 0) {
         const plain = ranges[q + 1]!, lod = ranges[q + 2]!, hide = ranges[q + 3]!, go = goAway(hide), way = giveWay(lod); d = Math.sqrt(d);
-        const here = Math.min(1, (hide - d) / go, (now - ranges[q + 4]!) / COMES_S);
+        const card = ranges[q + 5]!, here = Math.min(1, card === -Infinity ? (hide - d) / go : modelShare(d, hide, card === Infinity ? -1 : now - card), (now - ranges[q + 4]!) / COMES_S);
         // How much of it is the full shape: by distance, and for a shadow sooner.
         let part = lod >= hide ? 1 : Math.min(1, Math.max(0, (Math.min(lod, hide - go) - d) / way));
         if (shadow && part > 0) { const dx = x - viewFocus.x, dz = z - viewFocus.z; part = Math.min(part, Math.max(0, (ROUGH_M + Math.min(r, BROAD_M) - Math.sqrt(dx * dx + dz * dz)) / ROUGH_BAND)); }
