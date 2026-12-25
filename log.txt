@@ -1,11 +1,11 @@
-water 20787 walks of 15 s: 18 corrections above 5 cm, worst 108 cm mode 0 g false on false: 3 | mode 0 g true on false: 13 | mode 1 g true on false: 2
-   continent 2118.6668, -3883.4722 y 3.18804/3.18804 -> 3.30578/3.18804, moved 0.1070/0.0000 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 3.18804 water undefined
-   continent 2118.6060, -3883.3842 y 3.30578/3.18804 -> 3.29578/3.15020, moved 0.1091/0.1091 vy 0.000 g true->false/true on false->false/false mode 0->0/0 ground 3.30578 water undefined
-   continent 2118.5261, -3883.3100 y 3.29578/3.15020 -> 3.27578/3.14020, moved 0.1100/0.1100 vy -0.600 g false->false/false on false->false/false mode 0->0/0 ground 3.00338 water undefined
-   continent 2118.6668, -3883.4722 y 3.18804/3.18804 -> 3.30578/3.18804, moved 0.1070/0.0000 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 3.18804 water undefined
-   continent 2118.6060, -3883.3842 y 3.30578/3.18804 -> 3.29578/3.15020, moved 0.1091/0.1091 vy 0.000 g true->false/true on false->false/false mode 0->0/0 ground 3.30578 water undefined
-   continent 2118.5261, -3883.3100 y 3.29578/3.15020 -> 3.27578/3.14020, moved 0.1100/0.1100 vy -0.600 g false->false/false on false->false/false mode 0->0/0 ground 3.00338 water undefined
-   continent 2118.4426, -3883.2383 y 3.27578/3.14020 -> 3.24578/3.12020, moved 0.1100/0.1100 vy -1.200 g false->false/false on false->false/false mode 0->0/0 ground 2.67264 water undefined
-   continent 2118.3592, -3883.1667 y 3.24578/3.12020 -> 3.20578/3.09020, moved 0.1100/0.1100 vy -1.800 g false->false/false on false->false/false mode 0->0/0 ground 2.34190 water undefined
-   continent 2118.2757, -3883.0950 y 3.20578/3.09020 -> 3.15578/3.05020, moved 0.1100/0.1100 vy -2.400 g false->false/false on false->false/false mode 0->0/0 ground 2.01115 water undefined
-   continent 2118.6668, -3883.4722 y 3.18804/3.18804 -> 3.30578/3.18804, moved 0.1070/0.0000 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 3.18804 water undefined
+continent 25279 walks of 15 s: 23 corrections above 5 cm, worst 45 cm mode 0 g true on false: 18 | mode 0 g false on false: 5
+   continent 3013.6550, -3319.9994 y 167.67140/167.67140 -> 167.67140/167.73612, moved 0.0000/0.0587 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 167.67140 water undefined
+   continent 3013.6550, -3319.9994 y 167.67140/167.67140 -> 167.67140/167.73612, moved 0.0000/0.0587 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 167.67140 water undefined
+   continent 3013.6550, -3319.9994 y 167.67140/167.73612 -> 167.75021/167.79735, moved 0.0765/0.0728 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 167.67140 water undefined
+   continent 3013.6359, -3319.9254 y 167.75021/167.79735 -> 167.81399/167.84188, moved 0.0908/0.0873 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 167.75021 water undefined
+   continent 3013.6228, -3319.8356 y 167.81399/167.84188 -> 167.84627/167.85618, moved 0.0925/0.0888 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 167.81399 water undefined
+   continent 3013.6550, -3319.9994 y 167.67140/167.67140 -> 167.67140/167.73612, moved 0.0000/0.0587 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 167.67140 water undefined
+   continent 3013.6550, -3319.9994 y 167.67140/167.73612 -> 167.75021/167.79735, moved 0.0765/0.0728 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 167.67140 water undefined
+   continent 3013.6359, -3319.9254 y 167.75021/167.79735 -> 167.81399/167.84188, moved 0.0908/0.0873 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 167.75021 water undefined
+   continent 3013.6228, -3319.8356 y 167.81399/167.84188 -> 167.84627/167.85618, moved 0.0925/0.0888 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 167.81399 water undefined
+   continent 3013.6199, -3319.7431 y 167.84627/167.85618 -> 167.84705/167.85618, moved 0.0856/0.0854 vy 0.000 g true->true/true on false->false/false mode 0->0/0 ground 167.84627 water undefined
