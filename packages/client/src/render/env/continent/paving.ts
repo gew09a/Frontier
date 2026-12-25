@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createWorldMaterial } from '../../materials/index.ts';
+import { BUILDS, createWorldMaterial } from '../../materials/index.ts';
 import { landUniforms } from './ground.ts';
 import { lightUniforms } from './light.ts';
 
@@ -13,6 +13,8 @@ import { lightUniforms } from './light.ts';
  *   12 ploughed, 13 stubble, 14 mown: to the edge, along, across
  * The colour of a corner is what the stones of the country make of all that.
  */
+/** Metres from stone to stone: in a street, in a yard, the loose ones in earth. And how deep the joints are. */
+const [SETT, YARD, LOOSE, JOINT] = BUILDS ? ['0.135', '0.21', '0.17', '0.42'] : ['0.265', '0.42', '0.36', '0.62'];
 const VERT = /* glsl */`
 attribute vec4 aWay;
 attribute float aSort;
@@ -52,14 +54,14 @@ vec3 face( Stone s, vec3 c, float w, float fine, float vary ) {
   pTilt = vec3( s.to.x, 0.0, s.to.y ) * edge * 0.55 * fine;
   c *= 1.0 + ( s.id - 0.5 ) * vary * ( 0.35 + 0.65 * fine );
   c = mix( c, c * vec3( 1.05, 1.0, 0.92 ), step( 0.72, s.id ) * 0.7 );
-  return c * mix( 0.93, mix( 0.62, 1.0, in_ ), fine );
+  return c * mix( 0.93, mix( ${JOINT}, 1.0, in_ ), fine );
 }
 `;
 const FRAG = /* glsl */`
 #include <color_fragment>
 {
   vec2 wp = vGround.xz; float dist = vViewPosition.z, near_ = 1.0 - smoothstep( 26.0, 95.0, dist ), fine = 1.0 - smoothstep( 9.0, 42.0, dist );
-  float n = pNoise( wp * 0.33 ), m = pNoise( wp * 1.7 + 4.0 ), wide = pNoise( wp * 0.071 + 9.0 ), sort = floor( vSort + 0.5 ), rag = pNoise( wp * 2.6 ) * 0.62 + pNoise( wp * 7.0 ) * 0.38;
+  float n = pNoise( wp * 0.33 ), m = pNoise( wp * 1.7 + 4.0 ), wide = pNoise( wp * 0.071 + 9.0 ), sort = floor( vSort + 0.5 ), rag = pNoise( wp * 2.6 ) * 0.62 + pNoise( wp * 7.0 ) * 0.38;${BUILDS ? ' rag = rag * 0.55 + pNoise( wp * 19.0 ) * 0.25 + pHash( floor( wp * 46.0 ) ) * 0.20;' : ''}
   vec3 c = vec3( 0.2 ); float gloss = 0.35;
   if ( sort < 1.5 ) { c = vColor.rgb * ( 0.94 + 0.12 * m ); gloss = 0.4;
   } else if ( sort > 11.5 ) {
@@ -77,9 +79,9 @@ const FRAG = /* glsl */`
     float wet = smoothstep( 0.42, 0.7, pNoise( vec2( vWay.y * 0.5, 3.0 ) ) ); c *= 1.0 - 0.28 * wet;
   } else if ( sort > 9.5 ) {
     // Cobbles from wall to wall. Towards the houses there are fewer of them, and the last ones lie by themselves in the earth.
-    Stone s = cobble( wp + 0.07 * vec2( n, m ), 0.265 );
+    Stone s = cobble( wp + 0.07 * vec2( n, m ), ${SETT} );
     float inn = - vWay.x + ( rag - 0.5 ) * 0.7; if ( s.id > smoothstep( -0.28, 0.62, inn ) + 0.02 ) discard;
-    c = face( s, mix( vec3( 0.168, 0.150, 0.124 ), vec3( 0.224, 0.203, 0.170 ), 0.6 * n + 0.4 * wide ), 0.015, fine, 0.32 );
+    c = face( s, mix( vec3( 0.168, 0.150, 0.124 ), vec3( 0.224, 0.203, 0.170 ), 0.6 * n + 0.4 * wide ), ${BUILDS ? '0.009' : '0.015'}, fine, ${BUILDS ? '0.62' : '0.32'} );
     float track = 1.0 - smoothstep( 0.2, 0.6, abs( vWay.y - 0.95 - 0.35 * ( n - 0.5 ) ) ), dirt = smoothstep( 0.46, 0.84, m * 0.55 + wide * 0.6 ) * ( 1.0 - track * 0.7 );
     // Polished where everybody goes; elsewhere earth, straw and moss fill the joints, and here and there a stone has been missing for years.
     c = mix( c, c * 1.12 + 0.006, track * 0.6 ); c = mix( c, vec3( 0.142, 0.112, 0.077 ), dirt * 0.55 ); if ( s.id < 0.035 ) { c = vec3( 0.128, 0.100, 0.070 ); pTilt = vec3( 0.0 ); }
@@ -90,7 +92,7 @@ const FRAG = /* glsl */`
     float in_ = smoothstep( 0.0, 1.0, e - ( rag - 0.5 ) * 0.6 ), side = vWay.y - 0.74 - 0.3 * ( n - 0.5 ), rut = ( 1.0 - smoothstep( 0.10, 0.34, abs( side ) ) ) * step( vWay.y, 4.0 );
     c = mix( vec3( 0.140, 0.104, 0.070 ), vec3( 0.206, 0.158, 0.108 ), 0.55 * n + 0.45 * m ); c *= mix( 0.80, 1.0, in_ ) * ( 1.0 - 0.26 * rut ) * ( 0.95 + 0.10 * pNoise( wp * 6.0 ) );
     pTilt = vec3( 0.0 ); gloss = 0.2 + 0.25 * rut;
-    Stone s = cobble( wp, 0.36 ); float up_ = step( 0.90, s.id + 0.34 * ( pNoise( wp * 0.5 + 7.0 ) - 0.5 ) ) * smoothstep( 0.02, 0.06, s.d ); if ( up_ > 0.0 ) { vec3 k = face( s, vec3( 0.198, 0.178, 0.146 ), 0.03, fine, 0.3 ); c = mix( c, k, up_ * 0.85 * near_ ); pTilt *= up_; }
+    Stone s = cobble( wp, ${LOOSE} ); float up_ = step( 0.90, s.id + 0.34 * ( pNoise( wp * 0.5 + 7.0 ) - 0.5 ) ) * smoothstep( 0.02, 0.06, s.d ); if ( up_ > 0.0 ) { vec3 k = face( s, vec3( 0.198, 0.178, 0.146 ), 0.03, fine, 0.3 ); c = mix( c, k, up_ * 0.85 * near_ ); pTilt *= up_; }
     float green_ = smoothstep( 0.52, 0.74, m * 0.6 + n * 0.5 ) * ( 1.0 - smoothstep( 0.12, 0.42, vWay.y ) ) * step( vWay.y, 4.0 ) + ( 1.0 - in_ ) * 0.7 * smoothstep( 0.35, 0.65, m ); c = mix( c, vec3( 0.096, 0.112, 0.046 ), clamp( green_, 0.0, 1.0 ) * 0.62 );
     float pool = smoothstep( 0.68, 0.74, pNoise( wp * 0.62 + 31.0 ) * 0.72 + 0.28 * max( rut, 0.45 * step( 4.0, vWay.y ) ) ) * in_; c = mix( c, vec3( 0.088, 0.076, 0.060 ), pool * 0.62 ); pTilt *= 1.0 - pool; gloss = mix( gloss, 1.25, pool );
   } else if ( sort > 7.5 ) {
@@ -103,7 +105,7 @@ const FRAG = /* glsl */`
     c = earth * mix( 0.80, 1.0, in_ ); gloss = 0.2;
     if ( sort > 4.5 && sort < 5.5 ) { Stone s = cobble( wp, 0.115 ); c = mix( earth, face( s, vec3( 0.232, 0.208, 0.170 ), 0.012, fine, 0.42 ), ( 0.52 + 0.3 * n ) * in_ ); }
     else if ( sort > 5.5 && sort < 6.5 ) { c = mix( vec3( 0.066, 0.048, 0.033 ), vec3( 0.094, 0.070, 0.047 ), m ); c *= mix( 1.0, 0.86 + 0.14 * sin( wp.x * 9.0 + n * 3.0 ), fine * 0.5 ); }
-    else if ( sort > 6.5 ) { Stone s = cobble( wp, 0.42 ); float there = smoothstep( 0.30, 0.52, 0.55 * n + 0.45 * wide + 0.25 * ( s.id - 0.5 ) ) * in_; vec3 k = pTilt; c = mix( earth, face( s, vec3( 0.206, 0.186, 0.154 ), 0.022, fine, 0.26 ), there ); pTilt = mix( k, pTilt, there ); }
+    else if ( sort > 6.5 ) { Stone s = cobble( wp, ${YARD} ); float there = smoothstep( 0.30, 0.52, 0.55 * n + 0.45 * wide + 0.25 * ( s.id - 0.5 ) ) * in_; vec3 k = pTilt; c = mix( earth, face( s, vec3( 0.206, 0.186, 0.154 ), 0.022, fine, 0.26 ), there ); pTilt = mix( k, pTilt, there ); }
   }
   if ( sort > 1.5 ) c *= vColor.rgb;
   c *= vec3( 1.13, 1.09, 1.03 ) * ( 0.90 + 0.20 * wide );

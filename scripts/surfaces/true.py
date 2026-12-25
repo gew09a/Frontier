@@ -163,10 +163,13 @@ def spread(count, leaves, size, wide, rad, tuft, holes=0.12):
         for x, y in spots[::3]: line([(0.5, 0.93), (0.5 + (x - 0.5) * 0.5, 0.62), (x, y)], 0.0045, 0.24)
         for x, y in spots:
             if r.random() < holes: continue
-            # A tuft is dark below and light above, and the light runs from leaf to leaf.
+            # A tuft is dark below and light above, and it has no edge: towards its rim the leaves stand further and further apart.
             for _ in range(leaves):
-                a, d = r.uniform(0, 2 * np.pi), tuft * np.sqrt(r.random()); lx, ly = x + np.cos(a) * d * 1.25, y + np.sin(a) * d * 0.72; up = np.clip(0.5 - (ly - y) / (tuft * 1.5), 0, 1)
-                blade(lx, ly, r.uniform(0, 2 * np.pi), size * r.uniform(0.7, 1.25), wide * r.uniform(0.8, 1.2), np.clip(0.20 + 0.46 * up + 0.16 * r.random() + 0.10 * (0.5 - y), 0.08, 1), False)
+                dx, dy = r.normal() * tuft * 0.62, r.normal() * tuft * 0.40; lx, ly = x + dx, y + dy; up = np.clip(0.5 - dy / (tuft * 1.5), 0, 1)
+                if np.hypot(lx - 0.5, ly - 0.5) > 0.47: continue
+                blade(lx, ly, r.uniform(0, 2 * np.pi), size * r.uniform(0.65, 1.25), wide * r.uniform(0.8, 1.2), np.clip(0.20 + 0.44 * up + 0.18 * r.random() + 0.10 * (0.5 - y), 0.08, 1), False)
+        for _ in range(count * 5):
+            a, d = r.uniform(0, 2 * np.pi), rad * np.sqrt(r.uniform(0.35, 1.25)); blade(0.5 + np.cos(a) * d, 0.5 + np.sin(a) * d * 0.88, r.uniform(0, 2 * np.pi), size, wide, r.uniform(0.3, 0.7), False)
     return draw
 
 
@@ -205,8 +208,8 @@ def blossom_(r, line, blade):
 
 
 # Which of the cards are drawn anew. The numbers are those of CARDS in surfaces.ts.
-CARDS = {'broadleaf': spread(70, 34, 0.030, 0.0100, 0.40, 0.052, 0.06), 'conifer': needles_, 'twigs': twigs_, 'tussock': tussock_, 'canopy': spread(96, 32, 0.021, 0.0070, 0.42, 0.042, 0.16)}
-WILD = {'blossom': blossom_, 'bough': spread(52, 34, 0.026, 0.0085, 0.40, 0.046, 0.18), 'needles': needles_}
+CARDS = {'broadleaf': spread(84, 40, 0.027, 0.0088, 0.38, 0.060, 0.05), 'conifer': needles_, 'twigs': twigs_, 'tussock': tussock_, 'canopy': spread(120, 42, 0.0185, 0.0062, 0.39, 0.052, 0.10)}
+WILD = {'blossom': blossom_, 'bough': spread(74, 40, 0.024, 0.0078, 0.37, 0.056, 0.12), 'needles': needles_}
 WILD_ORDER = ['palm', 'umbrella', 'thorn', 'snowfir', 'blossom', 'frond', 'bamboo', 'hanging', 'kelp', 'fan', 'plume', 'wildflower', 'bigleaf', 'heather', 'bells', 'spire', 'clover', 'litter', 'bough', 'berries', 'needles']
 
 
