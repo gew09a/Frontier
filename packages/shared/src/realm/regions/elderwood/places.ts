@@ -25,12 +25,13 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
 
 /**
  * Up to level sixteen whoever is about here is about alone, in the open and in the camps: one comes here at fourteen, and two of
- * one's own level at once are more than a mage or a ranger can do. The small ones come in threes. From the Rows on there are pairs, and by then one knows it.
+ * one's own level at once are more than a mage or a ranger can do. A boar, a beetle or a stripper costs a mage two thirds of her life
+ * even alone, a windfall a sixth: so the first are few, and where one is sent to them they are of the lowest level. The small ones come in threes. From the Rows on there are pairs, and by then one knows it.
  */
 export const AREAS: Readonly<Record<string, AreaDraft>> = {
   windfalls: {
     name: 'The Windfalls', blurb: 'One storm did this, in one night. Some of them have got up since.', levels: [14, 15], at: by('waystone#4', 'nw', 90), r: 195, every: 38,
-    packs: [{ who: ['fern_wolf'], share: 3 }, { who: ['mast_boar'], share: 3, levels: [14, 14] }, { who: ['windfall'], share: 3 }],
+    packs: [{ who: ['fern_wolf'], share: 4 }, { who: ['mast_boar'], share: 1, levels: [14, 14] }, { who: ['windfall'], share: 4 }],
     grounds: ['windfall*5', 'wood_yard*2', 'den', 'burnt_hamlet', 'charcoal'],
   },
   moss_gate: {
@@ -40,12 +41,12 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   burning_ground: {
     name: 'The Burning Ground', blurb: 'Black circles, one beside the other, back to the time of somebody\'s grandfather. All cold but two.', levels: [14, 15], at: by('five_nights', 'sw', 300, { want: 'flat', within: 60 }), r: 185, every: 38,
-    packs: [{ who: ['deathwatch'], share: 5 }, { who: ['mast_boar'], share: 2 }, { who: ['bark_stripper'], share: 1, levels: [15, 15] }],
+    packs: [{ who: ['deathwatch'], share: 5, levels: [14, 14] }, { who: ['windfall'], share: 2 }, { who: ['small_change', 'small_change', 'small_change'], share: 1 }, { who: ['mast_boar'], share: 1, levels: [14, 14] }],
     grounds: ['charcoal*6', 'wood_yard*2', 'hamlet', 'windfall'],
   },
   ringed_acre: {
     name: 'The Ringed Acre', blurb: 'Every trunk has a pale belt, all the way round. They are still green at the top. They do not know yet.', levels: [15, 16], at: by('landmark#4'), r: 190, every: 38,
-    packs: [{ who: ['bark_stripper'], share: 4 }, { who: ['ringer'], share: 2 }, { who: ['deathwatch'], share: 2, levels: [15, 15] }, { who: ['windfall'], share: 1 }],
+    packs: [{ who: ['ringer'], share: 4 }, { who: ['bark_stripper'], share: 2, levels: [15, 15] }, { who: ['windfall'], share: 2 }, { who: ['deathwatch'], share: 1, levels: [15, 15] }],
     grounds: ['wood_yard*3', 'robbers*2', 'windfall*2', 'charcoal', 'burnt_farm'],
   },
   deep_fern: {
@@ -130,7 +131,7 @@ export const ENTRY: RegionDraft['entry'] = [{ from: 'hollowdown', to: 'thornglad
 
 export const WILD: RegionDraft['wild'] = {
   packs: [
-    { who: ['fern_wolf'], share: 3, levels: [14, 16] }, { who: ['mast_boar'], share: 3, levels: [14, 16] }, { who: ['moss_bear'], share: 2 }, { who: ['crowned_stag'], share: 2, want: 'open' }, { who: ['crowned_stag'], share: 1 },
+    { who: ['fern_wolf'], share: 3, levels: [14, 16] }, { who: ['mast_boar'], share: 1, levels: [14, 16] }, { who: ['moss_bear'], share: 4 }, { who: ['crowned_stag'], share: 2, want: 'open' }, { who: ['crowned_stag'], share: 1 },
     { who: ['rain_toad'], share: 2, want: 'shore' }, { who: ['deathwatch'], share: 1 }, { who: ['small_change', 'small_change', 'small_change'], share: 1 },
   ],
   every: 58,
@@ -142,7 +143,7 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'windfalls', look: [['log_pile', 0, 0], ['log_pile', 2.6, 1.8, 0.8], ['log_pile', -2.2, 2.4, 2.2], ['cart', 4.8, -2.6, 0.4]], n: 4, who: ['windfall'], things: { fallen_bough: 1 }, at: by('windfalls', { want: 'road' }) },
   { area: 'moss_gate', look: [['castle_gate', 0, 0], ['ruin_wall', 9.5, 0.4], ['rubble', -7.6, 1.2]], n: 1, at: by('ruin#3', { want: 'flat' }) },
   { area: 'moss_gate', look: 'bandits', n: 2, who: ['bark_stripper', 'ringer'] },
-  { area: 'burning_ground', look: [['log_pile', -3, 0], ['log_pile', 3, 0.6, 1.2], ['candle_cluster', 0, 0], ['cart', 0.6, 4.4, 1.4]], n: 5, who: ['deathwatch'], things: { cord_wood: 2 }, apart: 60 },
+  { area: 'burning_ground', look: [['log_pile', -3, 0], ['log_pile', 3, 0.6, 1.2], ['candle_cluster', 0, 0], ['cart', 0.6, 4.4, 1.4]], n: 5, who: ['deathwatch'], levels: [14, 14], things: { cord_wood: 2 }, apart: 60 },
   { area: 'ringed_acre', look: 'bandits', n: 4, who: ['ringer'], things: { ringed_tree: 1 } },
   { area: 'ringed_acre', look: [['pelt_rack', 0, 0], ['pelt_rack', 2.8, 1.4, 0.5], ['log_pile', -2.4, 1.8]], n: 3, who: ['bark_stripper'], things: { ringed_tree: 1 } },
   { area: 'deep_fern', look: 'nest', n: 3, who: ['moss_bear'] },
