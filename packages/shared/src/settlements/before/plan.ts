@@ -11,6 +11,9 @@ import { openWays, pickCentre, squareAt, within, type Square } from './square.ts
 import { Net, evenly, lengthOf, pointOn, type Street } from './streets.ts';
 
 /**
+ * How a founded place was laid out before it grew by the rules of the towns (town/). Nothing is built after it any more. It is asked one
+ * last time when a settlement comes out of an old save: where did that inn stand? (See `moveIn` in stewardship.ts.)
+ *
  * The plan of a place: everything it could ever become, worked out once from its name and the ground, with the
  * stage at which each part appears. A settlement at some stage is a part of its plan, so it always grows and
  * never moves: a lot that is a field today is a cottage next month and two town houses a year later.

@@ -28,15 +28,19 @@ export interface Ground {
 /** What the land has put down that nobody builds over, and how much room it wants beyond its own. */
 const ROOM = 6;
 
-export function readGround(cx: number, cz: number, self: string, keeps: readonly Keep[] = []): Ground {
+export function readGround(cx: number, cz: number, self: string, keeps: readonly Keep[] = []): Ground { for (const job = readSteps(cx, cz, self, keeps); ;) { const q = job.next(); if (q.done) return q.value; } }
+/** The same in pieces. */
+export function* readSteps(cx: number, cz: number, self: string, keeps: readonly Keep[] = []): Generator<undefined, Ground> {
   const n = N, size = n * n, high = new Float32Array(size), wet = new Uint8Array(size), level = new Float32Array(size), grade = new Float32Array(size), road = new Float32Array(size), taken = new Uint8Array(size);
   const X = (i: number) => cx - HALF + (i % n) * STEP, Z = (i: number) => cz - HALF + Math.floor(i / n) * STEP;
   for (let i = 0; i < size; i++) {
+    if (i % 700 === 699) yield;
     const x = X(i), z = Z(i), w = waterAt(x, z);
     high[i] = contHeight(x, z);
     if (w && w.depth > 0.05) { wet[i] = w.depth > 1.6 || w.kind === 'lava' ? Wet.Deep : Wet.Shallow; level[i] = w.level; }
     road[i] = contRoadDistance(x, z);
   }
+  yield;
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
     const i = r * n + c, l = high[c > 0 ? i - 1 : i]!, e = high[c < n - 1 ? i + 1 : i]!, u = high[r > 0 ? i - n : i]!, d = high[r < n - 1 ? i + n : i]!;
     grade[i] = Math.hypot((e - l) / (c > 0 && c < n - 1 ? 2 * STEP : STEP), (d - u) / (r > 0 && r < n - 1 ? 2 * STEP : STEP));

@@ -7,7 +7,8 @@ import { cellGround, cellIsKnown, orderCell } from './ground.ts';
 /** Room that somebody has taken: whatever grows there is gone. */
 export interface Clearing { x: number; z: number; r: number }
 /** One thing that can change while the game runs: a settlement, a barricade. */
-export interface Built { colliders: readonly Collider[]; clears?: readonly Clearing[]; /** Bridges, jetties and quays: what one walks on instead of the ground, dry. */ decks?: readonly Deck[] }
+export interface Built { colliders: readonly Collider[]; clears?: readonly Clearing[]; /** Bridges, jetties and quays: what one walks on instead of the ground, dry. */ decks?: readonly Deck[]; /** Paving, and how high one stands on it above the land. */ paving?: Paving }
+export interface Paving { readonly x: number; readonly z: number; readonly reach: number; lift(x: number, z: number): number }
 
 /**
  * Collision for a land that is far too big to keep. What stands in a cell is worked out when somebody
@@ -59,7 +60,10 @@ export function setFloors(at: ((x: number, z: number) => number) | null): void {
 
 export function createLandCollision(o: LandCollisionOptions): LandCollision {
   const { bounds, climb, limit = 6000 } = o, decks = createDecks();
-  const height = (x: number, z: number): number => Math.max(o.height(x, z), decks.at(x, z), floors ? floors(x, z) : -Infinity);
+  /** What towns that grow have laid on their streets. */
+  let paved: readonly (readonly [string, Paving])[] = [];
+  const land = (x: number, z: number): number => { let up = 0; for (let i = 0; i < paved.length; i++) { const p = paved[i]![1]; if (Math.abs(x - p.x) < p.reach && Math.abs(z - p.z) < p.reach) up = Math.max(up, p.lift(x, z)); } return o.height(x, z) + up; };
+  const height = (x: number, z: number): number => Math.max(land(x, z), decks.at(x, z), floors ? floors(x, z) : -Infinity);
   const water = (x: number, z: number): WaterAt | null => { const w = o.water(x, z); return w && (decks.at(x, z) >= w.level || (floors !== null && floors(x, z) >= w.level)) ? null : w; };
   const x0 = cellOf(bounds.minX) - 1, z0 = cellOf(bounds.minZ) - 1, wide = cellOf(bounds.maxX) + 2 - x0, deep = cellOf(bounds.maxZ) + 2 - z0;
   /** By place, so that asking costs an index and nothing else. */
@@ -190,7 +194,7 @@ export function createLandCollision(o: LandCollisionOptions): LandCollision {
     },
     put(key, next) {
       const old = built.get(key), touched = new Set<number>();
-      decks.set(key, next?.decks);
+      decks.set(key, next?.decks); paved = [...paved.filter(([k]) => k !== key), ...(next?.paving ? [[key, next.paving] as const] : [])];
       if (old) for (const i of cellsOf(old)) touched.add(i);
       if (next) { built.set(key, next); for (const i of cellsOf(next)) touched.add(i); } else built.delete(key);
       const now = next ? new Set(cellsOf(next)) : null;

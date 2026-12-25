@@ -76,7 +76,8 @@ const house = (g: Ground, p: Plot, kind: StructureKind, u: number, back: number,
 export interface Setting { input: TownInput; stage: number }
 export function furnish(g: Ground, p: Plot, { input: o }: Setting): void {
   const r = mulberry32(p.seed);
-  if (p.kind) trade(g, p, o, r); else if (o.most >= 5 && !o.homes?.length && (p.address !== 'lane' || p.w < 9.4)) burgage(g, p, o, r); else farmstead(g, p, o, r);
+  if (p.state === 'works') { site(g, p, r); return; }
+  if (p.kind) { trade(g, p, o, r); if (p.state === 'harmed') scaffold(g, p); } else if (p.lot !== undefined) common(g, p, o, r); else if (o.most >= 5 && !o.homes?.length && (p.address !== 'lane' || p.w < 9.4)) burgage(g, p, o, r); else farmstead(g, p, o, r);
 }
 type At = (u: number, v: number) => Pt;
 interface Yard { at: At; put(k: StructureKind, u: number, v: number, turn?: number, s?: number, gap?: number): boolean; /** Somewhere in there, where there is room. */ strew(k: StructureKind, box: readonly [u0: number, u1: number, v0: number, v1: number], turn?: number, s?: number): boolean; seed(): number }
@@ -175,6 +176,18 @@ export function fence(g: Ground, p: Plot, o: TownInput, since: number, right: bo
 export function green(g: Ground, p: Plot, o: TownInput, r: Rng = mulberry32(p.seed)): void {
   const y = yardOf(g, p, r), { at } = y, front: Boundary = o.stage >= 6 && p.address === 'main' ? 'low_wall' : p.seed % 2 ? 'wattle' : 'hedge'; g.run(front, at(-p.w / 2 + 0.2, 0.4), at(-0.9, 0.4), p.seed); g.run(front, at(0.9, 0.4), at(p.w / 2 - 0.2, 0.4), p.seed + 1); croft(g, p, 1.4, p.d - 0.5, 0, r, y, o.most >= 5);
 }
+
+/** Ground that waits for its building belongs to everybody until then: hay is made there, somebody's goat is tied up, and in a city there is a garden with a bench. */
+function common(g: Ground, p: Plot, o: TownInput, r: Rng): void {
+  const y = yardOf(g, p, r), { at } = y; if (o.stage >= 5) g.patches.push({ ...at(0, p.d / 2), yaw: p.yaw, hx: p.w / 2 - 0.8, hz: p.d / 2 - 0.8, of: 'lawn' });
+  green(g, p, o, r); if (o.stage >= 5) { y.put('stone_bench', -1.6, 1.6); g.tree(at(p.w * 0.25, p.d * 0.6).x, at(p.w * 0.25, p.d * 0.6).z, 'about', r(), 1); } else y.strew('haystack', [-p.w / 2 + 2, p.w / 2 - 2, 4, p.d - 2]);
+}
+/** They are at it: posts and beams, and what they are made of. */
+function site(g: Ground, p: Plot, r: Rng): void {
+  const y = yardOf(g, p, r), m = y.at(0, p.d * 0.45); g.patches.push({ ...m, yaw: p.yaw, hx: p.w / 2 - 0.5, hz: p.d * 0.45, of: 'mud' }); g.put('worksite', m.x, m.z, p.yaw, { large: true, any: true, more: { plot: p.id }, seed: p.seed });
+  for (const k of ['log_pile', 'crates', 'sack_heap', 'hand_cart', 'barrels'] as const) y.strew(k, [-p.w / 2 + 1.2, p.w / 2 - 1.2, 1, p.d - 1.5]);
+}
+function scaffold(g: Ground, p: Plot): void { const q = from(p, p.w / 2 - 0.9, -p.d * 0.35); g.put('scaffold', q.x, q.z, p.yaw + Math.PI / 2, { large: true, any: true }); }
 
 /** A trade needs its house, and beside or behind it a yard with what the trade is done with. */
 function trade(g: Ground, p: Plot, o: TownInput, r: Rng): void {

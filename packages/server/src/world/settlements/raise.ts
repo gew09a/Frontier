@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { fitBuildings, isPlanned, layoutKey, layoutWithin, planWithin, townBuilt, type TownLayout } from '@frontier/shared/settlements';
+import { fitBuildings, isFromBefore, isPlanned, layoutKey, layoutWithin, moveIn, planWithin, townBuilt, type TownLayout } from '@frontier/shared/settlements';
 import { holdOfSite } from '@frontier/shared';
 import { buildOn } from '../../sim/building.ts';
 import { stir } from '../../sim/regions.ts';
@@ -32,11 +32,18 @@ export function raiseTowns(w: Towns): void {
     if (d < SEEN_M) { if (d < best) { best = d; next = t; } } else if (!next && !isPlanned(t.s) && (d < AHEAD_M || t.s.stage >= 3) && (d < bestAhead || !ahead)) { bestAhead = d; ahead = t; }
   }
   const stop = performance.now() + (next ? (next.layout === null && best < LATE_M ? HURRY_MS : SLICE_MS) : IDLE_MS), more = (): boolean => performance.now() < stop;
+  if (next && !settled(w, next, more)) return;
   if (next) { const layout = layoutWithin(next.s, more); if (layout) raise(w, next, layout); } else if (ahead) planWithin(ahead.s, more);
 }
 /** Now, whatever it takes: for tests and dev commands. */
-export function raiseNow(w: Towns, t: Town): void { for (let i = 0; i < 3 && t.builtKey !== layoutKey(t.s); i++) raise(w, t, layoutWithin(t.s, () => true)!); }
+export function raiseNow(w: Towns, t: Town): void { settled(w, t, () => true); for (let i = 0; i < 3 && t.builtKey !== layoutKey(t.s); i++) raise(w, t, layoutWithin(t.s, () => true)!); }
 
+/** A town out of an old save finds its buildings a place in the new plan before anybody sees it. */
+function settled(w: Towns, t: Town, more: () => boolean): boolean {
+  if (!isFromBefore(t.s)) return true;
+  if (!planWithin(t.s, more) || !moveIn(t.s, more)) return false;
+  touch(w, t); return true;
+}
 function raise(w: Towns, t: Town, layout: TownLayout): void {
   const { zone } = w, { s } = t;
   // The plan may be a newer one than the one it was built by: what has lost its ground closes. Told with the next news.

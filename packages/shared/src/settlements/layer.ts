@@ -1,13 +1,15 @@
 import { contHeight } from '../continent/index.ts';
 import { FOOTPRINTS, type Structure, type StructureKind } from '../frontier/layout.ts';
 import { hashString } from '../rng.ts';
-import { corner, groundUnder, type Pt, type Rect } from './plan/ground.ts';
+import { corner, groundUnder, type Pt, type Rect } from './before/ground.ts';
 
 export interface Placed extends Structure {
   /** Height of its floor; a house on a slope stands above some of the ground and in the rest. */
   y: number;
   /** Metres of footing from the floor down to the lowest ground under it. 0: it needs none. */
   foot: number;
+  /** Metres of paving under it, if it only stands there. */
+  up?: number;
   /** Rise per metre along its own x and z: walls, fences and fields lie on the ground as it is. */
   lean: number; tilt: number;
   /** One can go in (open.ts). */
@@ -38,16 +40,17 @@ export class Layer {
     this.out.push({ kind, x, z, yaw, s, seed: hashString(`${this.id}:${key}`) % 1_000_000_007, y: more.y ?? contHeight(x, z), foot: 0, lean: 0, tilt: 0, key: `${kind}:${key}`, ...more });
   }
   /** Lying along the ground, `hx` and `hz` to both sides. */
-  lay(kind: StructureKind, key: string, x: number, z: number, yaw: number, hx: number, hz: number, s = 1): void {
+  lay(kind: StructureKind, key: string, x: number, z: number, yaw: number, hx: number, hz: number, s = 1, seed?: number): void {
+    const dice = seed === undefined ? {} : { seed };
     const sn = Math.sin(yaw), cs = Math.cos(yaw), a = contHeight(x - cs * hx, z + sn * hx), b = contHeight(x + cs * hx, z - sn * hx), m = contHeight(x, z);
-    if (hz === 0) return this.put(kind, key, x, z, yaw, s, { y: ((a + b) / 2) * 0.7 + m * 0.3, lean: (b - a) / (2 * hx) });
+    if (hz === 0) return this.put(kind, key, x, z, yaw, s, { ...dice, y: ((a + b) / 2) * 0.7 + m * 0.3, lean: (b - a) / (2 * hx) });
     const c = contHeight(x - sn * hz, z - cs * hz), d = contHeight(x + sn * hz, z + cs * hz);
-    this.put(kind, key, x, z, yaw, s, { y: (a + b + c + d + 2 * m) / 6, lean: (b - a) / (2 * hx), tilt: (d - c) / (2 * hz) });
+    this.put(kind, key, x, z, yaw, s, { ...dice, y: (a + b + c + d + 2 * m) / 6, lean: (b - a) / (2 * hx), tilt: (d - c) / (2 * hz) });
   }
   /** A house with a door: a level floor, a footing down to the lowest ground, steps where the door ends up above the street. */
-  house(kind: StructureKind, key: string, x: number, z: number, yaw: number, door = true): Pt {
-    const box = { x, z, yaw, ...halfOf(kind) }, g = groundUnder(box), open = door && this.opens(kind), floor = Math.max(g.door, open ? g.hi : g.hi - 0.85) + 0.04, front = corner(box, 0, 1), s = Math.sin(yaw), c = Math.cos(yaw), up = floor - contHeight(front.x + s * 0.9, front.z + c * 0.9);
-    this.put(kind, key, x, z, yaw, 1, { y: floor, foot: Math.max(0, floor - g.lo + 0.35), ...(open ? { open: true as const } : {}) });
+  house(kind: StructureKind, key: string, x: number, z: number, yaw: number, door = true, more: Partial<Placed> & { /** Metres from the middle of its front to the door. */ side?: number } = {}): Pt {
+    const { side = 0, ...rest } = more, box = { x, z, yaw, ...halfOf(kind) }, g = groundUnder(box), open = door && (rest.open ?? this.opens(kind)), floor = Math.max(g.door, open ? g.hi : g.hi - 0.85) + 0.04, front = corner(box, side / box.hx, 1), s = Math.sin(yaw), c = Math.cos(yaw), up = floor - contHeight(front.x + s * 0.9, front.z + c * 0.9);
+    this.put(kind, key, x, z, yaw, 1, { ...rest, y: floor, foot: Math.max(0, floor - g.lo + 0.35), ...(open ? { open: true as const } : {}) });
     if (door) {
       this.doors.push({ x: front.x + s * 0.95, z: front.z + c * 0.95, key: `${kind}:${key}` });
       if (up > 0.3) this.put('steps', key, front.x, front.z, yaw, 1, { y: floor, foot: up });

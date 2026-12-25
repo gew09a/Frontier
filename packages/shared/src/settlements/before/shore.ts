@@ -15,7 +15,14 @@ export interface Shore {
 
 /** The nearest good piece of shore, with a street down to it. */
 export function findShore(net: Net, centre: Pt): Shore | null {
-  const { g } = net, { n } = g;
+  const shore = shoreNear(net.g, centre); if (!shore) return null; const { ox, oz } = shore, edge = shore.edge, way = net.wayTo({ x: edge.x - ox * 4, z: edge.z - oz * 4 });
+  if (!way) return null;
+  if (way.points.length > 1) net.add({ kind: 'street', half: 2.3, points: way.points, start: way.start, from: 4, bridges: [] });
+  return shore;
+}
+/** The same without the street: whoever asks sees to it that one gets there. */
+export function shoreNear(g: Ground, centre: Pt): (Shore & { edge: Pt }) | null {
+  const { n } = g;
   let best = -1, bestScore = Infinity;
   for (let r = 4; r < n - 4; r++) for (let c = 4; c < n - 4; c++) {
     const i = r * n + c;
@@ -46,16 +53,13 @@ export function findShore(net: Net, centre: Pt): Shore | null {
   if (line.length < 7) return null;
   // What sticks out or falls back too far is another shore.
   const level = (waterAt(edge.x + ox * 2, edge.z + oz * 2) ?? nearWater(g, best))?.level ?? 0;
-  const shore: Shore = { line, ox, oz, level, jetties: [] };
+  const shore: Shore & { edge: Pt } = { line, ox, oz, level, jetties: [], edge };
   for (const [at, from, long] of [[0.5, 4, 17], [0.16, 5, 22], [0.84, 6, 26]] as const) {
     const p = line[Math.round((line.length - 1) * at)]!;
     let reach = 0;
     for (let d = 4; d <= long; d += 2) { const w = waterAt(p.x + ox * d, p.z + oz * d); if (!w) break; reach = d; }
     if (reach > 7) shore.jetties.push({ x: p.x, z: p.z, yaw: Math.atan2(ox, oz), long: reach, from });
   }
-  const way = net.wayTo({ x: edge.x - ox * 4, z: edge.z - oz * 4 });
-  if (!way) return null;
-  if (way.points.length > 1) net.add({ kind: 'street', half: 2.3, points: way.points, start: way.start, from: 4, bridges: [] });
   return shore;
 }
 function nearWater(g: Ground, i: number): ReturnType<typeof waterAt> {
