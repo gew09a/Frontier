@@ -72,5 +72,5 @@ export type HorseStepId = 'sells' | 'ride';
 export interface HorseView { level: number; owns: boolean; /** Whoever sells them is within a stone's throw. */ sellerNear: boolean; /** Has sat on one before, whichever character it was. */ rode: boolean }
 export const nextHorseStep = (v: HorseView): HorseStepId | null => (!HORSES || v.rode || v.level < RIDE.level ? null : v.owns ? 'ride' : v.sellerNear ? 'sells' : null);
 export const horseHint = (s: HorseStepId, seller = ''): { title: string; text: string } => (s === 'sells'
-  ? { title: 'There are horses', text: `${seller} sells them, from ${STEEDS[0]!.price / 100} silver. On one you are ${Math.round((RIDE.pace - 1) * 100)}% faster than on foot.` }
+  ? { title: 'There are horses', text: `${seller} sells them, from ${STEEDS[0]!.price / 100} silver: {interact}, and ask to see the wares. On one you are ${Math.round((RIDE.pace - 1) * 100)}% faster than on foot.` }
   : { title: 'You have a horse', text: `Press {ride} and stand still for a moment. The same key gets you off again. So do ${RIDE.hits} blows.` });

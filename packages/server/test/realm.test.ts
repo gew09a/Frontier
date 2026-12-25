@@ -1,4 +1,4 @@
-import { BOOKS, CLASS_IDS, MAX_ACTIVE_TALES, MAX_LEVEL, PEOPLE, PLACES, TALES, VALE_TALES, closedDungeon, enderOf, goalCountOf, isLastWord, planOf, worldOf, type ClassId, type PersonId, type RegionId, type TaleDef } from '@frontier/shared';
+import { BOOKS, CLASS_IDS, MAX_ACTIVE_TALES, MAX_LEVEL, PEOPLE, PLACES, TALES, VALE_TALES, closedDungeon, enderOf, goalCountOf, isLastWord, oneByOne, planOf, worldOf, type ClassId, type PersonId, type RegionId, type TaleDef } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { diffTales, seenFrom, taleLogFrom, type TaleRow } from '../src/db/tales.ts';
 import { setLevel } from '../src/sim/combat/progression.ts';
@@ -152,7 +152,7 @@ describe('a place to hold and somebody to walk with', () => {
     expect(g.zone.realm!.scenes).toHaveLength(1);
     expect(g.last('scene')).toMatchObject({ tale: t.id, text: expect.any(String), at: { r: expect.any(Number) } });
     g.run(3000);
-    expect(g.zone.realm!.scenes[0]!.foes.size).toBe(goal.waves[0]!.length);
+    expect(g.zone.realm!.scenes[0]!.foes.size).toBeGreaterThan(0); expect(oneByOne([...g.zone.realm!.scenes[0]!.foes].map((id) => g.zone.enemies.get(id)!.def.id))).toHaveLength(1);
     g.go(at.x + 400, at.z);
     g.run(16_000);
     expect(g.zone.realm!.scenes).toEqual([]);
@@ -168,23 +168,23 @@ describe('a place to hold and somebody to walk with', () => {
     expect(s.crew.has(friend.id)).toBe(true); expect(told()).toMatchObject([{ tale: t.id, text: s.text }]);
     friend.outbox.length = 0; tellScenes(g.zone, friend); expect(told()).toMatchObject([{ tale: t.id, text: s.text }]);
   });
-  it('to somebody alone they come one after the other, and nobody new comes while he is hurt', () => {
-    const t = having((x) => x.goals.some((q) => q.t === 'defend' && q.waves.some((w) => w.length > 1))), g = ready(t), at = g.wire(t.id)!.goals[0]!, goal = t.goals.find((q) => q.t === 'defend')! as Extract<TaleDef['goals'][number], { t: 'defend' }>;
-    g.go(at.x + 0.8, at.z); const thing = () => [...g.zone.npcs.values()].find((o) => o.thing?.id === goal.thing); for (let i = 0; i < 40 && !thing(); i++) g.run(250);
-    g.say({ t: 'interact', id: thing()!.id }); g.run(thing()!.thing!.ms + 2200);
-    const s = g.zone.realm!.scenes[0]!, foes = () => [...s.foes].map((id) => g.zone.enemies.get(id)!), far = (e: { move: { x: number; z: number } }): number => Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z);
-    const over = (): void => { for (const e of foes()) { e.hp = 0; e.state = 'dead'; } };
-    expect(s.waves).toBe(1); over();
-    for (let i = 0; i < 20; i++) { g.p.hp = g.p.stats.maxHp * 0.3; g.run(500); }
-    expect(s.waves, 'ten seconds later he is still hurt').toBe(1); expect(s.text).toMatch(/quiet/);
-    g.p.hp = g.p.stats.maxHp; g.run(600);
-    expect(s.waves, 'as soon as he is well again').toBe(2);
-    for (let i = 0; i < 40 && foes().length < 2; i++) { if (foes().length === 1) over(); g.run(500); }
-    const [first, second] = foes();
-    // How long his way is depends on where the dice have put him and on what stands between. The second one waits twelve seconds.
-    for (let t = 0; t < 12_000 && far(first!) >= 8; t += 250) g.run(250);
-    expect(far(first!), 'the first is here').toBeLessThan(8); expect(far(second!), 'the second is still thinking about it').toBeGreaterThan(12);
-  });
+  it('to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt', () => {
+    const several = (q: TaleDef['goals'][number]): boolean => q.t === 'defend' && q.waves.length > 1 && q.waves.some((w) => oneByOne(w).length > 1), t = BOOKS.flatMap((b) => b.tales).find((x) => several(x.goals[0]!))!, goal = t.goals[0] as Extract<TaleDef['goals'][number], { t: 'defend' }>;
+    const big = goal.waves.findIndex((w) => oneByOne(w).length > 1);
+    for (const n of [1, 2]) {
+      const g = play(t.region!, 'warrior'); setLevel(g.zone, g.p, t.level + 1); g.p.tales = { ...g.p.tales, active: [{ id: t.id, parts: t.goals.map(() => 0) }] }; g.run(300);
+      const at = g.wire(t.id)!.goals[0]!, thing = () => [...g.zone.npcs.values()].find((o) => o.thing?.id === goal.thing); g.go(at.x + 0.8, at.z); for (let i = 0; i < 40 && !thing(); i++) g.run(250);
+      if (n > 1) { const f = spawnPlayer(g.zone, 'Ann', 'mage'); f.tales = g.p.tales; f.god = true; teleportPlayer(g.zone, f, at.x + 2, at.z + 2); }
+      g.say({ t: 'interact', id: thing()!.id }); g.run(thing()!.thing!.ms + 2200);
+      const s = g.zone.realm!.scenes[0]!, foes = () => [...s.foes].map((id) => g.zone.enemies.get(id)!), over = (): void => { for (const e of foes()) { e.hp = 0; e.state = 'dead'; } };
+      for (let k = 0; k < goal.waves.length; k++) {
+        expect(s.waves).toBe(k + 1); if (n === 1) expect(oneByOne(foes().map((e) => e.def.id)), `wave ${k + 1}`).toHaveLength(1); else if (k === big) expect(foes().map((e) => e.def.id)).toEqual(goal.waves[k]);
+        if (k + 1 === goal.waves.length) break; over();
+        if (n === 1) { for (let i = 0; i < 20; i++) { g.p.hp = g.p.stats.maxHp * 0.3; g.run(500); } expect(s.waves, 'ten seconds later he is still hurt').toBe(k + 1); expect(s.text).toMatch(/quiet/); }
+        g.p.hp = g.p.stats.maxHp; for (let i = 0; i < 12 && s.waves === k + 1; i++) g.run(500);
+      }
+    }
+  }, 60_000);
   it('whoever gives up on the way comes to where they are now, and not to where they were', () => {
     const t = having((x) => x.goals.some((q) => q.t === 'escort')), g = ready(t), goal = t.goals.find((q) => q.t === 'escort')! as Extract<TaleDef['goals'][number], { t: 'escort' }>;
     g.p.god = true; const e = g.meet(goal.who); g.say({ t: 'service', npc: e.id, what: 'lead' });
@@ -208,7 +208,7 @@ describe('a place to hold and somebody to walk with', () => {
       met.push(foes.length); expect(nearbySafe(g.zone, walker.move.x, walker.move.z, 18), `${met.length}. time`).toBeUndefined();
       for (const o of foes) { o.hp = 0; o.state = 'dead'; }
     }
-    expect(met).toEqual(goal.waves.map((w) => w.length)); expect(nearbySafe(g.zone, walker.move.x, walker.move.z, 0)).toBeDefined();
+    expect(met).toHaveLength(goal.waves.length); expect(nearbySafe(g.zone, walker.move.x, walker.move.z, 0)).toBeDefined();
   }, 120_000);
   it('a wave has somebody for each of those who are there', () => {
     const t = having((x) => x.goals.some((q) => q.t === 'defend' && q.waves[0]!.length === 1)), g = ready(t), at = g.wire(t.id)!.goals[0]!, goal = t.goals.find((q) => q.t === 'defend')! as Extract<TaleDef['goals'][number], { t: 'defend' }>;
