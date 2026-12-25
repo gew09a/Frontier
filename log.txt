@@ -1,23 +1,37 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/pieces.test.ts (36 tests) 35111ms
-   ✓ the stampede at Goldmeadow (5)
-     ✓ leaves somebody alone who has done nothing about the boars yet 3544ms
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 462ms
-     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 4317ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 439ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 422ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1473ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 5532ms
-   ✓ over a real connection (14)
-     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
+ ✓ packages/server/test/realmPieces.test.ts (24 tests) 44268ms
+   ✓ the fourth milestone (2)
+     ✓ is stopped, pushed to Ilse, defended once more, and pays 1308ms
+     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 518ms
+   ✓ four dogs short (2)
+     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 479ms
+     ✓ graze where they are when nobody drives them 332ms
+   ✓ the prisoner of Wethercross (2)
+     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 634ms
+     ✓ is let go when nobody runs 540ms
+   ✓ the man with one boot (2)
+     ✓ gets to Wethercross when somebody gets between them and him 418ms
+     ✓ is taken back when nobody does, and nobody is hit for standing aside 475ms
+   ✓ since tuesday (3)
+     ✓ does not get better for standing still, and nobody is hurt by it 384ms
+   ✓ those one meets on the ways of Hollowdown (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 2507ms
+     ✓ get to one wherever on the road one is 2913ms
+     ✓ leave alone whoever is not meant 1905ms
+   ✓ those one meets on the ways of the Elderwood (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 4392ms
+     ✓ get to one wherever on the road one is 4426ms
+     ✓ leave alone whoever is not meant 3279ms
+   ✓ over a real connection (5)
+     ✓ fourth is seen by whoever is there, and throws nobody out 8295ms
+     ✓ hue is seen by whoever is there, and throws nobody out 8195ms
+     ✓ drove is seen by whoever is there, and throws nobody out 2201ms
+     ✓ post is seen by whoever is there, and throws nobody out 303ms
 
  Test Files  1 passed (1)
-      Tests  36 passed (36)
-   Start at  14:21:50
-   Duration  39.55s (tests 89%, transform 9%, import 2%)
+      Tests  24 passed (24)
+   Start at  14:21:43
+   Duration  47.69s (tests 93%, transform 5%, import 2%)
 
