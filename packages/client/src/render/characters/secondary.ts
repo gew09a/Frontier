@@ -161,7 +161,7 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
         d.sub(v).applyQuaternion(q);
         b.position.set(px + (d.x - px) * k, py + (d.y - py) * k, pz + (d.z - pz) * k);
         const arrow = bones[x.bone + 1];
-        if (arrow && arrow.parent === hl) {
+        if (arrow && arrow.parent === b.parent) {
           arrow.position.copy(b.position);
           arrow.quaternion.setFromUnitVectors(FWD, v.set(px, py - 0.2, pz).sub(b.position).normalize());
           arrow.scale.setScalar(k > 0.04 ? 1 : 0.0001);

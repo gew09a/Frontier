@@ -33,7 +33,7 @@ function packAt(zone: Zone, e: EnemyEntity): { x: number; z: number } | null {
 
 /** Which way the water is, or null if there is none in reach of a step or two. */
 function waterFrom(zone: Zone, e: EnemyEntity): number | null {
-  const { collision: c } = zone, wet = c.water ? (x: number, z: number) => (c.water!(x, z)?.depth ?? 0) > 0.05 : zone.vale ? (x: number, z: number) => zone.vale!.wet(x, z) : null;
+  const { collision: c } = zone, wet = zone.vale ? (x: number, z: number) => zone.vale!.wet(x, z) : c.water ? (x: number, z: number) => (c.water!(x, z)?.depth ?? 0) > 0.05 : null;
   if (!wet || (zone.vale && zone.vale.dry(e.move.x, e.move.z))) return null;
   for (const d of [2, 4, WATER_M]) for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; if (wet(e.move.x + Math.sin(a) * d, e.move.z + Math.cos(a) * d)) return a; }
   return null;

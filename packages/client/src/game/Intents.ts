@@ -1,5 +1,5 @@
 import {
-  DUNGEONS, FINDS, GOODS, HORSES, RIDE, STEEDS, THINGS, WORLD_ABILITIES, arrivalMs, chargeAt, goodOf, isSteed, lineOfSightBlocked,
+  DIVING, DUNGEONS, FINDS, GOODS, HORSES, RIDE, STEEDS, THINGS, WORLD_ABILITIES, apart, arrivalMs, chargeAt, goodOf, isSteed, lineOfSightBlocked,
   type FindId, type Ability, type CastFailReason, type ClientMsg, type CollisionWorld,
 } from '@frontier/shared';
 import type { EventBus, Intents } from '../contracts.ts';
@@ -67,7 +67,8 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     if (t === me) return null;
     if (distanceTo(t) > def.range) return 'range';
     const world = d.world();
-    return world && lineOfSightBlocked(world, me.x, me.z, t.x, t.z) ? 'los' : null;
+    const deep = me.mode === DIVING || t.mode === DIVING;
+    return world && lineOfSightBlocked(world, me.x, me.z, t.x, t.z, deep ? me.y : undefined, deep ? t.y : undefined) ? 'los' : null;
   };
 
   /** The horse this character rode last: the key asks for that one again. */
@@ -115,7 +116,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       const at = def.area.k === 'aroundTarget' ? state.entities.get(target ?? -1) ?? me : me;
       const t = state.entities.get(target ?? -1);
       const run = t ? arrivalMs(def.effects, me, t, me.radius + t.radius) : null;
-      const flight = run !== null ? run : def.projectileSpeed > 0 && t ? (Math.hypot(t.x - me.x, t.z - me.z) / def.projectileSpeed) * 1000 : def.impactDelayMs;
+      const flight = run !== null ? run : def.projectileSpeed > 0 && t ? (apart(me, t) / def.projectileSpeed) * 1000 : def.impactDelayMs;
       // For a finished cast the server has told us the exact end; a key press has to travel first.
       const serverCast = def.castMs > 0 && me.cast?.abil === def.id ? me.cast.end : null;
       d.director().predictFire({

@@ -216,5 +216,10 @@
 .mini__pin.is-node { left: -17px; top: -17px; width: 34px; height: 34px; }
 .mini__ring { position: absolute; left: 0; top: 0; border-radius: 58% 42% 55% 45% / 47% 57% 43% 53%; border: 2px dashed #7d4d10; background: rgb(255 205 92 / .2); }
 .mini__goal { position: absolute; left: -5px; top: -5px; width: 22px; height: 22px; }
+/* The way there, dotted as one does it on a map somebody else has to read. */
+.mini__way { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+.mini__way path { fill: none; stroke-linecap: round; stroke-dasharray: .1 7; }
+.mini__way .is-ink { stroke: var(--ink); stroke-width: 5.4px; }
+.mini__way .is-dots { stroke: #ffe3a1; stroke-width: 2.8px; }
 /* Small screens: the round map gives way before the tasks do. */
 @media (max-height: 560px) { .hud .mini { width: 118px; height: 118px; } }

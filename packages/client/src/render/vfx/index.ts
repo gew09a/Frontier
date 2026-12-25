@@ -23,6 +23,7 @@ import { createFields } from './fields.ts';
 import { createStrikes } from './strikes.ts';
 import { createVolleys } from './volley.ts';
 import { createWakes } from './wakes.ts';
+import { createWaters } from './water.ts';
 import { createWarnings } from './warnings.ts';
 
 /** Shake fades with distance but never vanishes for things that happen on screen. */
@@ -55,7 +56,7 @@ export const createVfx: CreateModule = (ctx) => {
   const casting = createCasting(ctx, stage, place, (abil) => fxFor(abil)?.cast, rng);
   const bolts = createBolts(ctx, stage, place, director, (ev) => boltFor(ev.abil, place.entity(ev.src)?.def ?? null), rng);
   const warnings = createWarnings(ctx, stage, place, director, rng);
-  const volleys = createVolleys(ctx, stage, place, rng), strikes = createStrikes(ctx, stage, place, rng), wakes = createWakes(ctx, stage, place);
+  const volleys = createVolleys(ctx, stage, place, rng), strikes = createStrikes(ctx, stage, place, rng), wakes = createWakes(ctx, stage, place), waters = createWaters(ctx, stage);
   const fields = createFields(ctx, stage, rng);
   const auras = createAuraLoops(ctx, stage, place, rng);
   const bodies = createBodies(ctx, stage, place, rng);
@@ -278,7 +279,7 @@ export const createVfx: CreateModule = (ctx) => {
     }),
     bus.on('local:jump', () => { if (state.me) at(W.JUMP_DUST, place.under(state.me.id)); }),
     bus.on('local:land', (ev) => { const p = state.me ? place.under(state.me.id) : null; if (p) { p.scale = 0.6 + 0.5 * clamp01(ev.speed / 12); stage.play(W.LAND_DUST, p); } }),
-    bus.on('local:zone', () => { stage.clear(); casting.clear(); warnings.clear(); volleys.clear(); strikes.clear(); fields.clear(); wakes.clear(); bodies.clear(); beckon.clear(); hazards.clear(); swings.clear(); }),
+    bus.on('local:zone', () => { stage.clear(); casting.clear(); warnings.clear(); volleys.clear(); strikes.clear(); fields.clear(); wakes.clear(); waters.clear(); bodies.clear(); beckon.clear(); hazards.clear(); swings.clear(); }),
   ];
 
   let time = 0;
@@ -298,6 +299,7 @@ export const createVfx: CreateModule = (ctx) => {
       strikes.update(dt, time);
       fields.update(dt, time);
       wakes.update();
+      waters.update(dt);
       auras.update(dt, time);
       bodies.update(dt, time);
       beckon.update(dt, time);
@@ -306,7 +308,7 @@ export const createVfx: CreateModule = (ctx) => {
     dispose() {
       for (const off of offs) off();
       done();
-      fields.dispose();
+      fields.dispose(); waters.dispose();
       bodies.clear();
       hazards.dispose();
       stage.dispose();

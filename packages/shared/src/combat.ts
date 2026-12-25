@@ -1,3 +1,5 @@
+import { apart, type Placed } from './diving.ts';
+import { DIVING } from './movement.ts';
 import { MAX_LEVEL } from './constants.ts';
 import { CLASSES } from './data/classes.ts';
 import type { EnemyDef } from './data/enemies.ts';
@@ -127,16 +129,16 @@ const CHARGE_GAP_M = 0.6;
  * A dash at somebody (`dir: 'target'`): straight there, up to their skin, at the speed of the whole
  * distance. THE rule: the server and the client's prediction both ask here, or one would pull the other back.
  */
-export function chargeAt(from: { x: number; z: number }, to: { x: number; z: number }, bodies: number, f: { distance: number; seconds: number }): { dx: number; dz: number; distance: number; seconds: number } {
-  const x = to.x - from.x, z = to.z - from.z, far = Math.hypot(x, z) || 1, distance = Math.max(0.2, Math.min(f.distance, far - bodies - CHARGE_GAP_M));
-  return { dx: x / far, dz: z / far, distance, seconds: Math.max(0.1, (f.seconds * distance) / f.distance) };
+export function chargeAt(from: Placed, to: Placed, bodies: number, f: { distance: number; seconds: number }): { dx: number; dz: number; distance: number; seconds: number; /** Metres up, for whoever charges through water. */ rise: number } {
+  const x = to.x - from.x, z = to.z - from.z, flat = Math.hypot(x, z) || 1, far = apart(from, to) || 1, distance = Math.max(0.2, Math.min(f.distance, far - bodies - CHARGE_GAP_M)), deep = from.mode === DIVING || to.mode === DIVING, k = distance / far;
+  return { dx: x / flat, dz: z / flat, distance: deep ? Math.hypot(x, z) * k : distance, seconds: Math.max(0.1, (f.seconds * distance) / f.distance), rise: deep ? (to.y - from.y) * k : 0 };
 }
 
 /**
  * How long the run takes that a blow comes at the end of, in ms: it lands as they arrive, not before and not after.
  * Null for everything that is no such run. Asked by the server and by the client's prediction.
  */
-export function arrivalMs(effects: readonly Effect[], from: { x: number; z: number }, to: { x: number; z: number }, bodies: number): number | null {
+export function arrivalMs(effects: readonly Effect[], from: Placed, to: Placed, bodies: number): number | null {
   for (const e of effects) if (e.t === 'dash' && e.dir === 'target') return chargeAt(from, to, bodies, e).seconds * 1000;
   return null;
 }

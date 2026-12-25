@@ -37,12 +37,15 @@ function extras(s: Bones, hip: readonly [number, number], chest: readonly [numbe
     { name: 'hat1', parent: 'head', pos: [0, s.neckY + 0.48 * head, -0.03 * head], drive: { k: 'cloth', stiff: 70, lift: 0.03, back: 0, min: -0.3, max: 0.5, flutter: 0.6 } },
     { name: 'hat2', parent: 'hat1', pos: [0.03 * head, s.neckY + 0.66 * head, -0.12 * head], drive: { k: 'cloth', stiff: 40, lift: 0.04, back: 0, min: -0.4, max: 0.7, flutter: 1 } },
     { name: 'sash0', parent: 'hips', pos: [hip[0], s.hipY + 0.11, hip[1] * 0.7], drive: { k: 'cloth', stiff: 45, lift: 0.09, back: -0.12, min: -0.4, max: 1.1 } },
-    { name: 'gem', parent: 'handR', pos: [-x, handY, HEAD_OF_STAFF], drive: { k: 'float', bob: 0.012, rate: 2.2, spin: 1.4 } },
-    { name: 'glowS', parent: 'handR', pos: [-x, handY, HEAD_OF_STAFF], drive: { k: 'glow' } },
+    // What the hands hold, on joints of its own: it goes onto the back when both hands are needed for swimming.
+    { name: 'gripR', parent: 'handR', pos: [-x, handY, s.shoulderZ ?? 0], drive: { k: 'none' } },
+    { name: 'gripL', parent: 'handL', pos: [x, handY, s.shoulderZ ?? 0], drive: { k: 'none' } },
+    { name: 'gem', parent: 'gripR', pos: [-x, handY, HEAD_OF_STAFF], drive: { k: 'float', bob: 0.012, rate: 2.2, spin: 1.4 } },
+    { name: 'glowS', parent: 'gripR', pos: [-x, handY, HEAD_OF_STAFF], drive: { k: 'glow' } },
     // Order matters: the string drive also places the bone right after it (the arrow).
-    { name: 'string', parent: 'handL', pos: [x, handY + 0.2, 0], drive: { k: 'string', axis: 'y', pull: 1 } },
-    { name: 'arrow', parent: 'handL', pos: [x, handY + 0.2, 0], drive: { k: 'none' } },
-    { name: 'orb', parent: 'handL', pos: [x, handY + 0.24, 0.03], drive: { k: 'float', bob: 0.018, rate: 1.9, spin: 0.9 } },
+    { name: 'string', parent: 'gripL', pos: [x, handY + 0.2, 0], drive: { k: 'string', axis: 'y', pull: 1 } },
+    { name: 'arrow', parent: 'gripL', pos: [x, handY + 0.2, 0], drive: { k: 'none' } },
+    { name: 'orb', parent: 'gripL', pos: [x, handY + 0.24, 0.03], drive: { k: 'float', bob: 0.018, rate: 1.9, spin: 0.9 } },
     { name: 'haloR', parent: 'padR', pos: [-x, s.shoulderY, 0], drive: { k: 'float', bob: 0.022, rate: 1.7 } },
     { name: 'haloL', parent: 'padL', pos: [x, s.shoulderY, 0], drive: { k: 'float', bob: 0.022, rate: 1.7 } },
   ];
