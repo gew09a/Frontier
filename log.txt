@@ -1,7 +1,11 @@
-to do 16
-ready 19952
-done 101940
-elderwoodT     1.44 1.46 1.45 1.51 plants 339 
-gloamwoodT     1.65 1.64 1.62 1.67 plants 366 OVER
-dawnreach1     1.34 1.47 1.50 1.44 plants 398 OVER
-riven1         1.28 1.14 1.14 1.22 plants 324 
+  16.0 in
+  23.4 gathered row 36 -6 55
+  67.3 picture row-day -6,6.8,55 bodies 181, on screen 63, afar 53; heights by distance 30 m 34, 30 m 37, 62 m 25, 69 m 18, 90 m 18, 100 m 17, 120 m 13, 130 m 16, 142 m 13, 148 m 11, 150 m 10; 148 calls, 1168k
+  81.0 picture row-close -6,6.4,30 bodies 190, on screen 66, afar 48; heights by distance 5 m 117, 8 m 120, 37 m 36, 65 m 22, 80 m 25, 95 m 17, 112 m 13, 123 m 13, 124 m 10, 131 m 12, 143 m 11; 155 calls, 1197k
+  87.3 gathered square 60 4 111
+ 131.5 picture square 4,8.1,132 bodies 206, on screen 114, afar 18; heights by distance 1 m 160, 9 m 101, 12 m 83, 16 m 45, 19 m 65, 23 m 58, 26 m 59, 30 m 42, 34 m 41, 39 m 38, 112 m 13, 148 m 9; 366 calls, 2333k
+ 137.7 gathered road 60 -6 8
+ 182.0 picture road -1,7.1,57 bodies 209, on screen 92, afar 27; heights by distance 9 m 73, 14 m 74, 18 m 65, 23 m 55, 23 m 56, 29 m 43, 45 m 31, 50 m 30, 59 m 28, 98 m 17, 135 m 10, 149 m 10; 260 calls, 2068k
+ 187.8 gathered fight 60 -174 -106
+ 249.3 not everybody is there
+ 257.5 picture fight -174,11.8,-85 bodies 171, on screen 50, afar 26; heights by distance 43 m 43, 48 m 30, 49 m 31, 55 m 27, 66 m 20, 68 m 20, 88 m 16, 99 m 22, 116 m 13, 142 m 10; 117 calls, 685k
