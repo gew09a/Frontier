@@ -1,3 +1,4 @@
+import { atan2, cos, exp, hypot, sin, sq } from '../exact.ts';
 import type { Bounds } from '../world.ts';
 
 /**
@@ -79,17 +80,17 @@ const LIE: Readonly<Record<AreaId, readonly [long: number, turn: number, ragged:
   webwood: [1.2, 0.75, 0.22], northwatch: [1.7, 1.57, 0.06], redsash: [1.3, 1.6, 0.18], barrowfield: [1.24, 0.9, 0.18], thornkeep: [1.35, 0.15, 0.18], dawnroad: [1.4, 1.5, 0.1],
   sowhollow: [1.3, 1.3, 0.22], orchard: [1.7, 1.62, 0.12], hives: [1.3, 0.2, 0.16], smoulder: [1.25, 1.2, 0.2], farshore: [2.3, 0.05, 0.1], tithepost: [1.3, 1.45, 0.2], lookout: [1.4, 1.35, 0.18], highfold: [1.25, 1.1, 0.2], wagonroad: [1.3, 0.2, 0.2],
 };
-const lobes = (a: number, seed: number): number => 0.42 * Math.sin(a * 2 + seed) + 0.34 * Math.sin(a * 3 + seed * 2.3) + 0.24 * Math.sin(a * 5 - seed * 1.7);
+const lobes = (a: number, seed: number): number => 0.42 * sin(a * 2 + seed) + 0.34 * sin(a * 3 + seed * 2.3) + 0.24 * sin(a * 5 - seed * 1.7);
 /** Metres from the middle of an area to its edge, in the direction `angle` (0 = south, a quarter turn = east). */
 export function areaEdge(id: AreaId, angle: number): number {
-  const a = AREAS[id], [long, turn, ragged] = LIE[id], c = Math.cos(angle - turn), s = Math.sin(angle - turn), k = Math.sqrt(long);
-  return (a.r / Math.hypot(c / k, s * k)) * (1 + ragged * lobes(angle, a.x * 0.13 + a.z * 0.07));
+  const a = AREAS[id], [long, turn, ragged] = LIE[id], c = cos(angle - turn), s = sin(angle - turn), k = Math.sqrt(long);
+  return (a.r / hypot(c / k, s * k)) * (1 + ragged * lobes(angle, a.x * 0.13 + a.z * 0.07));
 }
 /** 0 in the middle of an area, 1 at its edge. */
 export function areaReach(id: AreaId, x: number, z: number): number {
   if (id === 'larkwell') return Math.max(0, 1 + (townDistance(x, z) - 10) / 58);
   const dx = x - AREAS[id].x, dz = z - AREAS[id].z;
-  return Math.hypot(dx, dz) / areaEdge(id, Math.atan2(dx, dz));
+  return hypot(dx, dz) / areaEdge(id, atan2(dx, dz));
 }
 
 /** The area somebody is in, the closest first. Null: open country. */
@@ -115,7 +116,7 @@ function curve(pts: readonly P[]): P[] {
   const out: P[] = [];
   for (let i = 0; i + 1 < pts.length; i++) {
     const a = pts[Math.max(0, i - 1)]!, b = pts[i]!, c = pts[i + 1]!, d = pts[Math.min(pts.length - 1, i + 2)]!;
-    const n = Math.max(2, Math.round(Math.hypot(c.x - b.x, c.z - b.z) / 6));
+    const n = Math.max(2, Math.round(hypot(c.x - b.x, c.z - b.z) / 6));
     for (let k = 0; k < n; k++) {
       const t = k / n, t2 = t * t, t3 = t2 * t;
       const f = (p: keyof P) => 0.5 * (2 * b[p] + (c[p] - a[p]) * t + (2 * a[p] - 5 * b[p] + 4 * c[p] - d[p]) * t2 + (3 * b[p] - a[p] - 3 * c[p] + d[p]) * t3);
@@ -205,8 +206,8 @@ export function valeRoadDistance(x: number, z: number): number {
 export function valeRoadLine(x: number, z: number, reach = 6): { x: number; z: number; yaw: number; half: number; d: number } | null {
   let best: { x: number; z: number; yaw: number; half: number; d: number } | null = null;
   for (const s of (buckets ??= sortedByPlace()).get(bucketKey(x, z)) ?? []) {
-    const dx = s.bx - s.ax, dz = s.bz - s.az, t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz))), px = s.ax + dx * t, pz = s.az + dz * t, d = Math.hypot(x - px, z - pz);
-    if (d <= reach && (best === null || d < best.d)) best = { x: px, z: pz, yaw: Math.atan2(dx, dz), half: s.half, d };
+    const dx = s.bx - s.ax, dz = s.bz - s.az, t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz))), px = s.ax + dx * t, pz = s.az + dz * t, d = hypot(x - px, z - pz);
+    if (d <= reach && (best === null || d < best.d)) best = { x: px, z: pz, yaw: atan2(dx, dz), half: s.half, d };
   }
   return best;
 }
@@ -234,7 +235,7 @@ export const LAKE = { x: 232, z: 48, rx: 46, rz: 56 } as const;
 const BAY: readonly (readonly [x: number, z: number])[] = [[188.4, 24], [187.4, 31], [185.4, 41], [184, 51], [183.6, 60], [184, 70], [183.8, 80], [186.4, 88], [190.6, 97], [196.4, 104], [206, 108.4], [218, 110.4]];
 /** The water's edge lies where lakeAt() says this. */
 const EDGE = 0.907;
-const bay = BAY.map(([x, z]) => ({ a: Math.atan2(x - LAKE.x, z - LAKE.z), w: Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) / EDGE }));
+const bay = BAY.map(([x, z]) => ({ a: atan2(x - LAKE.x, z - LAKE.z), w: hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) / EDGE }));
 /** How far the shore is pushed out in this direction before the hamlet, and how much that counts there: all of it in the bay, nothing a little beside it. */
 function inBay(a: number, wobble: number): number {
   const first = bay[0]!, last = bay[bay.length - 1]!; if (a < first.a - 0.24 || a > last.a + 0.24) return wobble;
@@ -243,11 +244,11 @@ function inBay(a: number, wobble: number): number {
 }
 /** 0 in the middle of the lake, 1 at its shore. The shore wobbles, so it reads as one. */
 export function lakeAt(x: number, z: number): number {
-  const a = Math.atan2(x - LAKE.x, z - LAKE.z);
+  const a = atan2(x - LAKE.x, z - LAKE.z);
   // Coves and headlands everywhere but at the hamlet, where the docks have to reach the water.
-  const wild = 1 - Math.exp(-(((a + 1.5) / 0.62) ** 2));
-  const wobble = 1 + 0.07 * Math.sin(a * 3 + 1.1) + 0.05 * Math.sin(a * 5 - 0.6) + 0.03 * Math.sin(a * 9 + 2) + wild * (0.17 * Math.sin(a * 2 + 0.5) + 0.1 * Math.sin(a * 4 + 2.4));
-  return Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) / inBay(a, wobble);
+  const wild = 1 - exp(-(sq((a + 1.5) / 0.62)));
+  const wobble = 1 + 0.07 * sin(a * 3 + 1.1) + 0.05 * sin(a * 5 - 0.6) + 0.03 * sin(a * 9 + 2) + wild * (0.17 * sin(a * 2 + 0.5) + 0.1 * sin(a * 4 + 2.4));
+  return hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) / inBay(a, wobble);
 }
 /** Beyond this it is too deep to wade. Closed off by colliders tagged 'deepwater', which show as nothing but water. */
 export const DEEP = 0.76;
@@ -262,13 +263,13 @@ export const QUARRY = { x: -230, z: 34, floor: QUARRY_FLOOR, /** Metres from the
 export const quarryDistance = (x: number, z: number): number => beyond(QUARRY_FLOOR, x - QUARRY.x, z - QUARRY.z);
 /** The first gallery: in through the west side of the pit, one bend, a chamber, and a drift that ends where the roof came down. */
 export const GALLERY = { way: [[-255.5, 21.6], [-270.4, 12.8], [-283, 13.4]] as const, chamber: { x: -285, z: 13.4, r: 7.4 }, drift: [[-285, 13.4], [-287.6, -1.5]] as const } as const;
-const besideLine = (a: readonly [number, number], b: readonly [number, number], x: number, z: number): number => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
+const besideLine = (a: readonly [number, number], b: readonly [number, number], x: number, z: number): number => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
 /** Metres outside its floor; negative on it. Far off it only says that it is far. */
 export function galleryDistance(x: number, z: number): number {
   const { way, chamber: c, drift } = GALLERY;
   if (x < -300 || x > -245 || z < -14 || z > 32) return 20;
-  const a = Math.atan2(x - c.x, z - c.z);
-  return Math.min(besideLine(way[0], way[1], x, z) - 2.9, besideLine(way[1], way[2], x, z) - 2.9, Math.hypot(x - c.x, z - c.z) - c.r * (1 + 0.1 * Math.sin(a * 3 + 1)), besideLine(drift[0], drift[1], x, z) - 2.3);
+  const a = atan2(x - c.x, z - c.z);
+  return Math.min(besideLine(way[0], way[1], x, z) - 2.9, besideLine(way[1], way[2], x, z) - 2.9, hypot(x - c.x, z - c.z) - c.r * (1 + 0.1 * sin(a * 3 + 1)), besideLine(drift[0], drift[1], x, z) - 2.3);
 }
 /** The walls of Thornkeep, which took the shape of the rock they stand on. */
 const KEEP_WALL: Outline = [[-15, 34.3], [16.3, 34.9], [32.4, 22.8], [38.4, 1.2], [30, -22.8], [12, -37.2], [-13.2, -33.6], [-33.6, -25.2], [-36, 1.2], [-30, 21.6]];
@@ -280,8 +281,8 @@ export interface Barrow { x: number; z: number; long: number; wide: number; turn
 export const BARROWS: readonly Barrow[] = [{ x: 236, z: -212, long: 13, wide: 7, turn: -0.2 }, { x: 266, z: -184, long: 11, wide: 6.5, turn: 1.25 }, { x: 256, z: -146, long: 10, wide: 6, turn: 2.35 }, { x: 203, z: -208, long: 10, wide: 5.5, turn: 0.62 }, { x: 286, z: -158, long: 10, wide: 6, turn: 1.9 }, { x: 238, z: -246, long: 12, wide: 6.5, turn: 0.35 }];
 /** 0 on the crown of a barrow, 1 at its foot. */
 export function barrowReach(b: Barrow, x: number, z: number): number {
-  const dx = x - b.x, dz = z - b.z, s = Math.sin(b.turn), c = Math.cos(b.turn);
-  return Math.hypot((dx * s + dz * c) / b.long, (dx * c - dz * s) / b.wide);
+  const dx = x - b.x, dz = z - b.z, s = sin(b.turn), c = cos(b.turn);
+  return hypot((dx * s + dz * c) / b.long, (dx * c - dz * s) / b.wide);
 }
 
 /** Is this on the ramp into the quarry: 1 in its middle, 0 beside it. */

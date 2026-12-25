@@ -1,3 +1,4 @@
+import { atan2, cos, hypot, sin } from '../exact.ts';
 import { FOOTPRINTS, type Structure } from '../frontier/layout.ts';
 import { collisionOf } from './collision.ts';
 import type { Errand } from './day.ts';
@@ -10,11 +11,11 @@ import { TOWN, areaAt, type AreaId } from './terrain.ts';
  * themselves, so whoever moves a house or a table moves whoever sits at it. Every place comes with the way in: a point
  * before the door and one behind it.
  */
-const out = (s: Structure, u: number, v: number): { x: number; z: number } => { const c = Math.cos(s.yaw), n = Math.sin(s.yaw), k = FOOTPRINTS[s.kind].k === 'box' ? 1 : s.s; return { x: s.x + (u * c + v * n) * k, z: s.z + (-u * n + v * c) * k }; };
+const out = (s: Structure, u: number, v: number): { x: number; z: number } => { const c = cos(s.yaw), n = sin(s.yaw), k = FOOTPRINTS[s.kind].k === 'box' ? 1 : s.s; return { x: s.x + (u * c + v * n) * k, z: s.z + (-u * n + v * c) * k }; };
 const BODY = 0.36;
 /** Nobody stands about in a stool, or on the step before an altar. */
 const inTheWay = (r: Room, u: number, v: number): boolean => (r.low ?? []).some(([x, z, hx, hz]) => Math.abs(u - x) < hx + 0.26 && Math.abs(v - z) < hz + 0.26);
-const straight = (a: { x: number; z: number }, b: { x: number; z: number }): boolean => { const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.25); for (let i = 0; i <= n; i++) if (!collisionOf().free(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n, BODY)) return false; return true; };
+const straight = (a: { x: number; z: number }, b: { x: number; z: number }): boolean => { const n = Math.ceil(hypot(b.x - a.x, b.z - a.z) / 0.25); for (let i = 0; i <= n; i++) if (!collisionOf().free(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n, BODY)) return false; return true; };
 
 /** The way through the door, or null for a house one cannot get into. */
 function wayIn(s: Structure, r: Room): { front: { x: number; z: number }; sill: { x: number; z: number } } | null {
@@ -28,20 +29,20 @@ function places(s: Structure, r: Room, n: number, others: readonly Errand[] = []
   const way = wayIn(s, r);
   if (!way) return [];
   const free: { x: number; z: number; u: number; v: number }[] = [];
-  for (const [x0, x1, z0, z1] of r.floor) for (let u = x0 + 0.45; u < x1; u += 0.45) for (let v = z0 + 0.45; v < z1; v += 0.45) { const p = out(s, u, v); if (Math.hypot(p.x - way.sill.x, p.z - way.sill.z) > 1.3 && !inTheWay(r, u, v) && !others.some((o) => Math.hypot(o.x - p.x, o.z - p.z) < 0.95) && collisionOf().free(p.x, p.z, BODY) && straight(way.sill, p)) free.push({ ...p, u, v }); }
+  for (const [x0, x1, z0, z1] of r.floor) for (let u = x0 + 0.45; u < x1; u += 0.45) for (let v = z0 + 0.45; v < z1; v += 0.45) { const p = out(s, u, v); if (hypot(p.x - way.sill.x, p.z - way.sill.z) > 1.3 && !inTheWay(r, u, v) && !others.some((o) => hypot(o.x - p.x, o.z - p.z) < 0.95) && collisionOf().free(p.x, p.z, BODY) && straight(way.sill, p)) free.push({ ...p, u, v }); }
   const taken: typeof free = [];
   while (taken.length < n && free.length > 0) {
     // As far from the others as the room allows: the first of them as far from the door.
     let best = free[0]!, most = -1;
-    for (const p of free) { const d = Math.min(...(taken.length ? taken : [way.sill]).map((o) => Math.hypot(o.x - p.x, o.z - p.z))); if (d > most) { most = d; best = p; } }
+    for (const p of free) { const d = Math.min(...(taken.length ? taken : [way.sill]).map((o) => hypot(o.x - p.x, o.z - p.z))); if (d > most) { most = d; best = p; } }
     if (taken.length > 0 && most < 1.15) break;
     taken.push(best);
   }
   return taken.map((p) => {
     let to = { u: 0, v: 0 }, near = Infinity;
-    for (const [u, v] of r.things) { const d = Math.hypot(u - p.u, v - p.v); if (d < near) { near = d; to = { u, v }; } }
+    for (const [u, v] of r.things) { const d = hypot(u - p.u, v - p.v); if (d < near) { near = d; to = { u, v }; } }
     const at = out(s, to.u, to.v);
-    return { x: p.x, z: p.z, yaw: Math.atan2(at.x - p.x, at.z - p.z), doing: 'talk' as const, early: 0, day: 0, late: 0, via: [way.front, way.sill] };
+    return { x: p.x, z: p.z, yaw: atan2(at.x - p.x, at.z - p.z), doing: 'talk' as const, early: 0, day: 0, late: 0, via: [way.front, way.sill] };
   });
 }
 
@@ -65,21 +66,21 @@ function walkIn(s: Structure, r: Room): Walk | null {
 /** Before the fire, with one's hands out: a hearth is wider than it is deep, and one stands before the wide side of it. */
 function atFire(s: Structure, r: Room): Errand[] {
   const w = r.fire ? walkIn(s, r) : null; if (!w) return [];
-  const [fu, fv] = r.fire!, h = r.things.find(([x, z]) => Math.hypot(x - fu, z - fv) < 0.3), [hx, hz] = h ? [h[2], h[3]] : [0.5, 0.5]; let best = -1, near = 1.9;
-  w.squares.forEach(([u, v], i) => { const off = Math.hypot(Math.max(0, Math.abs(u - fu) - hx), Math.max(0, Math.abs(v - fv) - hz)), d = off + 0.8 * Math.abs(hx < hz ? v - fv : u - fu); if (off > 0.4 && d < near && !inTheWay(r, u, v)) { near = d; best = i; } });
+  const [fu, fv] = r.fire!, h = r.things.find(([x, z]) => hypot(x - fu, z - fv) < 0.3), [hx, hz] = h ? [h[2], h[3]] : [0.5, 0.5]; let best = -1, near = 1.9;
+  w.squares.forEach(([u, v], i) => { const off = hypot(Math.max(0, Math.abs(u - fu) - hx), Math.max(0, Math.abs(v - fv) - hz)), d = off + 0.8 * Math.abs(hx < hz ? v - fv : u - fu); if (off > 0.4 && d < near && !inTheWay(r, u, v)) { near = d; best = i; } });
   if (best < 0) return [];
   const way = w.to(best), p = out(s, ...w.squares[best]!), to = out(s, fu, fv);
-  return [{ x: p.x, z: p.z, yaw: Math.atan2(to.x - p.x, to.z - p.z), doing: 'warm', early: 0, day: 0, late: 0, via: [w.front, w.sill, ...way.slice(0, -1)] }];
+  return [{ x: p.x, z: p.z, yaw: atan2(to.x - p.x, to.z - p.z), doing: 'warm', early: 0, day: 0, late: 0, via: [w.front, w.sill, ...way.slice(0, -1)] }];
 }
 /** Up to `n` people on the room's own stools and benches, each turned to what he sits at; the last pace is into the chair. */
 function seats(s: Structure, r: Room, n: number): Errand[] {
   const w = r.seats?.length ? walkIn(s, r) : null, all: Errand[] = []; if (!w) return all;
   for (const [u, v, tu, tv] of r.seats!) {
     if (all.length >= n) break;
-    let best = -1, near = 0.95; w.squares.forEach(([a, b], i) => { const d = Math.hypot(a - u, b - v); if (d < near) { near = d; best = i; } });
+    let best = -1, near = 0.95; w.squares.forEach(([a, b], i) => { const d = hypot(a - u, b - v); if (d < near) { near = d; best = i; } });
     if (best < 0) continue;
     const p = out(s, u, v), to = out(s, tu, tv);
-    all.push({ x: p.x, z: p.z, yaw: Math.atan2(to.x - p.x, to.z - p.z), doing: 'seated', early: 0, day: 0, late: 0, via: [w.front, w.sill, ...w.to(best)] });
+    all.push({ x: p.x, z: p.z, yaw: atan2(to.x - p.x, to.z - p.z), doing: 'seated', early: 0, day: 0, late: 0, via: [w.front, w.sill, ...w.to(best)] });
   }
   return all;
 }
@@ -96,7 +97,7 @@ export function indoors(): { /** Seats at the inn. */ inn: readonly Errand[]; /*
   if (known) return known;
   const inn: Errand[] = [], work: Errand[] = [], homes: Errand[][] = [[], [], []];
   for (const s of VALE_STRUCTURES) {
-    const r = Math.hypot(s.x - TOWN.x, s.z - TOWN.z) < 52 ? roomOf(s) : null;
+    const r = hypot(s.x - TOWN.x, s.z - TOWN.z) < 52 ? roomOf(s) : null;
     if (!r) continue;
     const job = AT_WORK[s.kind];
     // Most of them sit; one or two stand about with a mug, because somebody has their stool.
