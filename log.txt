@@ -1,14 +1,40 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/settlementLayouts.test.ts (4 tests) 49639ms
-   ✓ settlements on the real land (4)
-     ✓ there are some forty places the land suggests, and every one has room for a town 18068ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 30474ms
-     ✓ is the same every time, on both sides 322ms
-
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  13:41:19
-   Duration  52.85s (tests 94%, transform 5%, import 1%)
-
+  seed 1 no fall
+  seed 2 no fall
+  seed 3 no fall
+  seed 4 no fall
+  seed 5 no fall
+  seed 6 no fall
+  seed 7 no fall
+  seed 8 no fall
+  seed 9 no fall
+  seed 10 no fall
+  seed 11 no fall
+  seed 12 no fall
+  seed 13 no fall
+  seed 14 at 3.3 min, after 57 s, began 74% hp 30% res at 33,-4: scrivener12[scrivener] at 0s 11%, blotted_copy11[add] at 34s dead, blotted_copy11[add] at 34s dead | h_pages 87, e_margin_note 9, blow 8, e_ink_rain 5, e_quill_cut 4, inked 2
+  seed 15 no fall
+  seed 16 no fall
+  seed 17 no fall
+  seed 18 no fall
+  seed 19 no fall
+  seed 20 no fall
+  seed 21 no fall
+  seed 22 at 3.2 min, after 58 s, began 74% hp 30% res at 33,-1: scrivener12[scrivener] at 0s 11%, blotted_copy11[add] at 35s dead, blotted_copy11[add] at 35s dead | h_pages 89, e_margin_note 11, e_read_name 11, blow 8, e_quill_cut 4
+  seed 23 no fall
+  seed 24 no fall
+warrior L14 ordinary, falls in 24 runs by who was there: add+scrivener 2
+  won, but against two groups at once: rest_guard+rest_west 10, copyists+rubricators 2
+  seed 1 no fall
+  seed 2 no fall
+  seed 3 no fall
+  seed 4 no fall
+  seed 5 no fall
+  seed 6 no fall
+  seed 7 no fall
+  seed 8 at 3.7 min, after 68 s, began 82% hp 23% res at 32,-7: scrivener12[scrivener] at 0s 9%, blotted_copy11[add] at 38s dead, blotted_copy11[add] at 38s dead | h_pages 91, e_margin_note 17, blow 11
+  seed 9 no fall
+  seed 10 no fall
+  seed 11 no fall
+  seed 12 no fall
+warrior L13 ordinary, falls in 12 runs by who was there: add+scrivener 1
+  won, but against two groups at once: rest_guard+rest_west 6, copyists+rubricators 2
