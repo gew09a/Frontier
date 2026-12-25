@@ -25,7 +25,9 @@ describe('towns out of an old save', () => {
     first.child.process.kill('SIGKILL'); await first.child.exited;
     const old = JSON.parse(readFileSync(new URL('old-towns.json', import.meta.url), 'utf8').replaceAll('@hero', hero.character.id).replaceAll('"Hero"', JSON.stringify(hero.character.name))) as Record<string, Record<string, unknown>[]>;
     for (const [table, rows] of Object.entries(old)) { await sql(db, `delete from ${table}`); for (const r of rows) await sql(db, `insert into ${table} select * from jsonb_populate_record(null::${table}, $1::jsonb)`, [JSON.stringify(r)]); }
-    const s = await start(db, ENV), b = await play(s.url, hero), was = old['settlements'] as unknown as Row[];
+    // Worked out before anybody is in the world: while this process thinks it answers nobody, and the server lets go of whoever is silent for twenty seconds.
+    const was = old['settlements'] as unknown as Row[], plans = new Map(was.map((r) => [r.id, planOf({ id: r.id, x: r.x, z: r.z, yaw: r.yaw, origin: 'site', keeps: keepsNear(r.x, r.z) })]));
+    const s = await start(db, ENV), b = await play(s.url, hero);
     const ask = (act: CivicAct): void => b.send({ t: 'civic', act });
     await b.waitFor('the towns', () => was.every((r) => towns(b).get(r.id)?.name === r.name), 60_000);
     for (const r of was) {
@@ -39,7 +41,7 @@ describe('towns out of an old save', () => {
       // They go on where they were, with what was left to do.
       expect(k.works.map((w) => [w.kind, w.whole])).toEqual(r.state.works.map((w) => [w.kind, w.whole])); for (const [i, w] of k.works.entries()) { expect(w.left).toBeLessThanOrEqual(r.state.works[i]!.left); expect(w.left).toBeGreaterThan(r.state.works[i]!.left - 400_000); }
       // ── Where to ──
-      const plan = planOf({ id: r.id, x: r.x, z: r.z, yaw: r.yaw, origin: 'site', keeps: keepsNear(r.x, r.z) }), before = oldLots(r.id)!, taken = new Set<string>();
+      const plan = plans.get(r.id)!, before = oldLots(r.id)!, taken = new Set<string>();
       for (const o of [...r.state.built, ...r.state.works]) {
         const to = [...k.built, ...k.works].find((q) => q.kind === o.kind)!, size = BUILDINGS[o.kind].lot; expect(taken.has(to.lot) && size !== 'green' && size !== 'ring', `${r.name}: ${o.kind}`).toBe(false);
         if (size === 'green' || size === 'ring') { expect(to.lot).toBe(size); continue; }
