@@ -26,8 +26,8 @@ export function signsOf(plots: readonly Plot[], mid: Pt, stage: TownStage): Read
 const RICH_M = 56;
 /** How probable it is that somebody has built five storeys here. */
 export const richAt = (p: Plot, mid: Pt, stage: number): number => (stage < 7 || far(p, mid) > RICH_M ? 0 : ({ market: 1, main: 0.75, side: 0.3, lane: 0 })[p.address]);
-/** The gate where a high road goes through the wall. */
-export const gateAt = (kind: StructureKind, at: Pt, roads: readonly Line[], stage: number): StructureKind => (stage >= 7 && (kind === 'palisade_gate' || kind === 'stone_gate') && roads.some((l) => l.near(at).d < 4) ? 'great_gate' : kind);
+/** The gate where a high road goes through the wall: of logs like the wall for a town, of stone for a city whatever its wall is made of, and for the largest one that is a building in itself. */
+export const gateAt = (kind: StructureKind, at: Pt, roads: readonly Line[], stage: number): StructureKind => (stage < 6 || (kind !== 'palisade_gate' && kind !== 'stone_gate') || !roads.some((l) => l.near(at).d < 4) ? kind : stage >= 7 ? 'great_gate' : 'stone_gate');
 /** Poles with the town's colours, all the way round the market. */
 export function colours(g: Ground, m: Market, seed: number): void {
   const at = over(m); for (let i = 0; i < 7; i++) for (const f of [0.045, 0.955]) for (const t of [0.13, 0.15, 0.11]) { const p = at(t + i * 0.125, f); if (g.put('banner', p.x, p.z, m.yaw + (f > 0.5 ? Math.PI : 0), { seed: seed + i, gap: 0.35 })) break; }
