@@ -11,6 +11,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { npmCli, portState, root, sleep } from './run-lib.mjs';
+import { bringRuntime, lacksRuntime } from './windows-needs.mjs';
 
 /** Exact version, so everybody runs the same thing. The package marks all its releases as beta; the PostgreSQL inside is a regular 16.15. */
 export const PG_VERSION = '16.15.0-beta.19';
@@ -60,8 +61,7 @@ function run(file, args, { quiet = true, env = {} } = {}) {
 }
 
 function explain(what, { code, output }) {
-  // 0xC0000135: a DLL is missing. The package does not include Microsoft's runtime.
-  if (WINDOWS && (code === 3221225781 || code === -1073741515)) {
+  if (lacksRuntime(code)) {
     return new EmbeddedError(`${what}: Windows is missing the Microsoft Visual C++ runtime. Install https://aka.ms/vs/17/release/vc_redist.x64.exe and try again.`);
   }
   return new EmbeddedError(`${what} (exit code ${code}).\n${output.trim().split(/\r?\n/).slice(-15).join('\n')}`);
@@ -99,6 +99,14 @@ async function linkLibraries() {
   }
 }
 
+/** The package does not include Microsoft's runtime, and not every Windows has it. */
+async function haveRuntime(say) {
+  if (!WINDOWS) return;
+  const tried = await run(bin('postgres'), ['--version']);
+  if (lacksRuntime(tried.code) && await bringRuntime(home(), say) && !lacksRuntime((await run(bin('postgres'), ['--version'])).code)) return;
+  if (tried.code !== 0) throw explain('PostgreSQL could not be started', tried);
+}
+
 async function createCluster(say) {
   if (existsSync(join(data(), 'PG_VERSION'))) return;
   say(`Creating the database in ${home()} ...`);
@@ -130,6 +138,7 @@ export async function startEmbedded(say = console.log) {
   if (/[\\/](OneDrive|Dropbox)/i.test(home())) say(`Note: ${home()} is inside a synchronised folder, which can damage a database. Set EMBEDDED_PG_DIR in .env to a folder outside of it.`);
   await mkdir(home(), { recursive: true });
   await install(say);
+  await haveRuntime(say);
   await createCluster(say);
 
   if (await isRunning()) {

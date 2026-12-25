@@ -33,4 +33,4 @@ export const wildEntry = (k: WildKind): WildEntry | undefined => (isGrowth(k) ? 
  * Up to which distance the near model is worth its triangles, and from where the horizon's will do. Goes
  * with the size of the thing: a sea stack turned into a box at 150 m would be the first thing one sees.
  */
-export function levelsOf(k: WildKind, s = 1): readonly [near: number, far: number] { const h = isGrowth(k) ? GROWTH[k].h * s : 2; return [Math.min(75, Math.max(34, 24 + h * 1.6)), Math.min(420, Math.max(70, 60 + h * 6.5))]; }
+export function levelsOf(k: WildKind, s = 1): readonly [near: number, far: number] { const h = isGrowth(k) ? GROWTH[k].h * s : 2; return [Math.min(62, Math.max(34, 24 + h * 1.4)), Math.min(420, Math.max(70, 60 + h * 6.5))]; }

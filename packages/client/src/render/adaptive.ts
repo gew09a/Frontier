@@ -73,10 +73,12 @@ export function createAdaptive(hopeless = false): Adaptive {
       // All of it mown and nothing gained: the grass was not what it was about, and may grow again.
       if (fps < SLOW_FPS && fps > SLOW_FPS / 3 && mows && lush > 0 && mean > lush * 0.95) { mows = false; thin = 0; lush = 0; return changed(); }
       if (fps < SLOW_FPS) lush = 0;
-      // It costs by the pixel, like everything else, but nobody loses a fight for want of it.
+      // Half of the pixels gone and nothing gained: it is not for them that it is slow. This comes before the finish, which costs by the
+      // pixel too: a machine held to thirty pictures a second would lose it for good, and for nothing.
+      if (fps < SLOW_FPS && helps && before > 0 && mean > before * 0.95 && scale < 0.8) { helps = false; before = 0; scale = 1; return changed(); }
+      // Nobody loses a fight for want of it.
       if (fps < SLOW_FPS && finish && (scale < 0.75 || fps < SLOW_FPS / 3)) { finish = false; before = 0; return changed(); }
       if (fps < SLOW_FPS && helps && scale > MIN_SCALE) {
-        if (before > 0 && mean > before * 0.95 && scale < 0.8) { helps = false; before = 0; scale = 1; return changed(); }
         before = mean;
         // Three times too slow does not get better in steps of fifteen percent.
         scale = Math.max(MIN_SCALE, scale * (fps < SLOW_FPS / 3 ? STEP ** 3 : STEP));

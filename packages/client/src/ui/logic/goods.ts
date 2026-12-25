@@ -1,4 +1,4 @@
-import { AURAS, GOODS, type GoodDef, type Goods } from '@frontier/shared';
+import { AURAS, GOODS, RIDE, type GoodDef, type Goods } from '@frontier/shared';
 
 /** The two quick slots beside the abilities. */
 export type Quick = 'potion' | 'food';
@@ -16,11 +16,12 @@ export function bestGood(kind: Quick, goods: Goods, level: number): GoodDef | nu
   return best;
 }
 
-export interface Eater { level: number; combat: boolean; /** Health is below full. */ hurt: boolean; /** Ms until the next one of this kind. */ wait: number }
+export interface Eater { /** Sits on a horse already. */ riding?: boolean; level: number; combat: boolean; /** Health is below full. */ hurt: boolean; /** Ms until the next one of this kind. */ wait: number }
 /** Why this cannot be eaten or drunk now. The server has the last word; this one is quicker. */
 export function useRefusal(d: GoodDef, me: Eater): string | null {
   if (!d.effect) return 'Nobody eats that. Merchants pay for it';
   if (me.level < d.minLevel) return `${d.name} is for level ${d.minLevel} and up`;
+  if (d.kind === 'horse') return me.combat && !me.riding ? 'Not with that on your heels' : null;
   if (d.kind === 'food' && me.combat) return 'You cannot eat in a fight';
   if (me.wait > 0) return d.kind === 'food' ? 'You are still chewing' : `Another draught in ${Math.ceil(me.wait / 1000)} sec`;
   if (!me.hurt && d.effect.t !== 'aura') return 'You are not hurt';
@@ -30,7 +31,7 @@ export function useRefusal(d: GoodDef, me: Eater): string | null {
 /** What it does, in one short line. */
 export function goodLine(d: GoodDef): string {
   const e = d.effect;
-  return e?.t === 'heal' ? `Heals ${Math.round(e.share * 100)}% at once` : e?.t === 'eat' ? `Heals ${Math.round(e.share * 100)}% over ${Math.round(AURAS.eating!.durationMs / 1000)} sec` : d.desc.replace(/\.$/, '');
+  return e?.t === 'ride' ? `${Math.round((RIDE.pace - 1) * 100)}% faster than on foot` : e?.t === 'heal' ? `Heals ${Math.round(e.share * 100)}% at once` : e?.t === 'eat' ? `Heals ${Math.round(e.share * 100)}% over ${Math.round(AURAS.eating!.durationMs / 1000)} sec` : d.desc.replace(/\.$/, '');
 }
 
-export const KIND_NAMES = { food: 'Food', potion: 'Draught', junk: 'Odds and ends' } as const;
+export const KIND_NAMES = { horse: 'Horse', food: 'Food', potion: 'Draught', junk: 'Odds and ends' } as const;

@@ -1,4 +1,4 @@
-import { FINDS, NOOKS, setOf, ABILITIES, abilitiesForClass, CLASSES, DUNGEONS, FIRST_TALENT_LEVEL, PLACES, type NodeId, type PlaceId } from '@frontier/shared';
+import { FINDS, NOOKS, setOf, ABILITIES, abilitiesForClass, CLASSES, DUNGEONS, FIRST_TALENT_LEVEL, HORSES, PEOPLE, PLACES, RIDE, STEEDS, type NodeId, type PlaceId } from '@frontier/shared';
 import { tallyOf } from '../logic/finds.ts';
 import type { ActionId } from '../../input/bindings.ts';
 import { animate, div, h, shownOf, textOf } from '../dom.ts';
@@ -157,7 +157,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     gains.replaceChildren();
     for (const [n, what] of [[c.hp.perLevel, 'Health'], [c.power.perLevel, 'Power'], [c.armor.perLevel, 'Armor']] as const) h('span', 'lvup__gain', gains, { text: `+${Math.round(n)} ${what}` });
     if (ev.lvl >= FIRST_TALENT_LEVEL) h('span', 'lvup__gain', gains, { text: '+1 Talent point' });
-    const news = (icon: string, what: string, how: string, family: 'ab' | 'gl' = 'ab') => {
+    const news = (icon: string, what: string, how: string, family: 'ab' | 'gl' | 'gd' = 'ab') => {
       const row = div('lvup__new', gains);
       div(`lvup__icon ${iconClass(family, icon)}`, row);
       const t = div('', row);
@@ -168,6 +168,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     // Where nobody teaches, a level brings its ability with it.
     for (const a of abilitiesForClass(cls)) if (a.levelReq === ev.lvl && known[a.id] && ev.lvl > 1) news(a.id, a.name, `Press ${keyOfEntry(state.bar, a.id, ui.key)}`);
     if (lessons[0]) news(lessons[0].abil, lessons.length > 1 ? `${lessons.length} new lessons` : lessonName(lessons[0]), lessons.length > 1 ? `${lessons.map(lessonName).join(', ')}. See your trainer` : 'Your trainer will teach you now');
+    if (HORSES && ev.lvl === RIDE.level && !STEEDS.some((s) => state.inv?.goods[s.good])) news(STEEDS[0]!.good, 'You can have a horse', `${PEOPLE.hettie.name} in Larkwell sells them`, 'gd');
     if (ev.lvl === FIRST_TALENT_LEVEL) news('talents', 'Your first talent point', 'Press N to decide what becomes of you', 'gl');
     lvShown(true);
     zoneUntil = 0;

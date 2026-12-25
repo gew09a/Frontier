@@ -27,12 +27,12 @@ export function stretches(long: number): Stretch[] {
 }
 
 /** One traveller to each stretch, several at the same time, however slow the machine is. */
-export function travel(ways: readonly Stretch[], together = 9): Travels {
+export function travel(ways: readonly Stretch[], together = 9, pace = PACE): Travels {
   const all: Travels = { metres: 0, seen: 0, looks: 0, assaults: [] };
-  for (let i = 0; i < ways.length; i += together) { const t = party(ways.slice(i, i + together)); all.metres += t.metres; all.seen += t.seen; all.looks += t.looks; all.assaults.push(...t.assaults); }
+  for (let i = 0; i < ways.length; i += together) { const t = party(ways.slice(i, i + together), pace); all.metres += t.metres; all.seen += t.seen; all.looks += t.looks; all.assaults.push(...t.assaults); }
   return all;
 }
-function party(ways: readonly Stretch[]): Travels {
+function party(ways: readonly Stretch[], pace: number): Travels {
   const world = createWorld([CONTINENT], 3, 0, { start: 'continent' }), zone = [...world.zones.values()][0]!, out: Travels = { metres: 0, seen: 0, looks: 0, assaults: [] }; let now = 0;
   const people = ways.map((way, i) => { const p = spawnPlayer(zone, `Una${i}`, 'warrior'); p.god = true; return { p, way, been: new Set<number>() }; });
   const put = (p: PlayerEntity, q: { x: number; z: number }): void => { p.move.x = q.x; p.move.z = q.z; p.move.y = zone.collision.height(q.x, q.z); zone.grid.update(p); };
@@ -44,7 +44,7 @@ function party(ways: readonly Stretch[]): Travels {
   for (const t of people) { const q = at(t.way, t.way.from); t.p.level = levelAt(q.x, q.z); put(t.p, q); }
   for (let t = 0; t < WAKES_MS; t += TICK_MS) { for (const o of people) put(o.p, at(o.way, o.way.from)); tick(); }
   for (const t of people) for (const e of near(t.p.move)) e.threat.entries.delete(t.p.id);
-  for (let gone = 0, n = 0; people.some((t) => t.way.from + gone < t.way.to); gone += (PACE * TICK_MS) / 1000, n++) {
+  for (let gone = 0, n = 0; people.some((t) => t.way.from + gone < t.way.to); gone += (pace * TICK_MS) / 1000, n++) {
     for (const t of people) if (t.way.from + gone < t.way.to) put(t.p, at(t.way, t.way.from + gone));
     tick();
     if (n % 5) continue;

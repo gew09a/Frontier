@@ -8,6 +8,8 @@ import { createItemCell } from './items.ts';
 
 /** An answer to something I did here may still be on its way after I closed the window: that must not open it again. */
 const ECHO_MS = 1500;
+/** The bag and the storehouse answer one after the other. */
+const PAIR_MS = 250;
 /** Without an answer the item stops looking as if it were on its way. */
 const ANSWER_MS = 2500;
 
@@ -22,11 +24,12 @@ export interface Bank extends Part {
 /** The storehouse beside the bag. A click moves an item across; so does dragging it there. */
 export function createBankWindow(ui: Ui, drag: Drag): Bank {
   const { state, intents } = ui.g;
-  let mine = false, quiet = 0, dirty = false, seen: BankView | null = null;
+  let mine = false, quiet = 0, moved = -Infinity, dirty = false, seen: BankView | null = null;
   const win = ui.windows.create({
     id: 'bank', title: 'Storehouse', group: 'left',
     // The bag came with it and goes with it, unless it was open before.
-    onClose: () => { if (away.size > 0) quiet = performance.now() + ECHO_MS; settle(); drag.cancel(); if (mine) ui.windows.toggle('bag', false); mine = false; },
+    // What has come since the last picture has been answered, too: it was closed after it.
+    onClose: () => { const now = performance.now(); if (away.size > 0) quiet = now + ECHO_MS; else if (now - moved < PAIR_MS) quiet = moved + PAIR_MS; if (seen && state.bank) { if (seen !== state.bank) dirty = true; seen = state.bank; } settle(); drag.cancel(); if (mine) ui.windows.toggle('bag', false); mine = false; },
   });
   const grid = div('bank', win.body);
   const cells = Array.from({ length: BANK_SIZE }, () => {
@@ -54,7 +57,7 @@ export function createBankWindow(ui: Ui, drag: Drag): Bank {
   // From the bag, anywhere onto the storehouse.
   drag.target({ el: win.el, takes: (_item, from) => win.open && from === 'bag', drop: (item, _from, cell) => go('deposit', item, cell.el) });
 
-  ui.on('local:inventory', () => { settle(); });
+  ui.on('local:inventory', () => { if (away.size > 0) moved = performance.now(); settle(); });
   ui.on('local:notice', (ev) => { if (ev.kind === 'error') settle(); });
 
   return {
