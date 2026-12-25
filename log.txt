@@ -1,12 +1,12 @@
-e            q=auto     3.4 s  the form is there
-e            q=auto     9.6 s  login: 206 ms between two pictures (30: 200 140 164 40 14 20 128 13); processor per picture: painter 329, game 264; 35k triangles, 2 calls; new: 6 programs, 97.2 MB
-e            q=auto    17.1 s  login, later: 3698 ms between two pictures (2: 3316 4079); processor per picture: painter 6490, game 4365; 350k triangles, 15 calls; new: 0 programs, 0.5 MB
-e            q=auto    35.1 s  login, much later: 1346 ms between two pictures (7: 3 4 1910 1776 1779 2057 1893); processor per picture: painter 5826, game 57; 350k triangles, 15 calls; new: 0 programs, 0.0 MB
-e            q=auto    40.8 s  a class chosen
-e            q=auto    40.8 s  typed
-e            q=auto    46.5 s  in the world
-e            q=auto    55.7 s  world, at once: 4571 ms between two pictures (2: 90 9052); processor per picture: painter 8460, game 4795; 458k triangles, 67 calls; new: 0 programs, 0.6 MB
-e            q=auto    71.8 s  world, 15 s later: 2713 ms between two pictures (3: 2664 2741 2733); processor per picture: painter 10193, game 120; 491k triangles, 78 calls; new: 0 programs, 0.0 MB
-e            q=auto    94.1 s  world, 35 s later: 2459 ms between two pictures (5: 1103 2725 2807 2875 2785); processor per picture: painter 9112, game 158; 520k triangles, 86 calls; new: 0 programs, 1.0 MB
+d            q=auto     1.7 s  the form is there
+d            q=auto    10.0 s  login: 983 ms between two pictures (6: 571 1797 436 1978 170 943); processor per picture: painter 3102, game 1145; 137k triangles, 10 calls; new: 0 programs, 72.0 MB
+d            q=auto    15.4 s  login, later: 1298 ms between two pictures (4: 1029 1424 1218 1520); processor per picture: painter 2485, game 1580; 137k triangles, 10 calls; new: 0 programs, 0.0 MB
+d            q=auto    29.5 s  login, much later: 732 ms between two pictures (11: 546 886 844 810 686 951 534 1141); processor per picture: painter 2454, game 4; 137k triangles, 10 calls; new: 0 programs, 0.0 MB
+d            q=auto    30.9 s  a class chosen
+d            q=auto    30.9 s  typed
+d            q=auto    34.2 s  in the world
+d            q=auto    41.5 s  world, at once: 3599 ms between two pictures (2: 36 7163); processor per picture: painter 6765, game 3700; 454k triangles, 66 calls; new: 0 programs, 0.6 MB
+d            q=auto    59.6 s  world, 15 s later: 2022 ms between two pictures (5: 1082 2172 2206 2318 2329); processor per picture: painter 7436, game 162; 495k triangles, 79 calls; new: 0 programs, 0.2 MB
+d            q=auto    81.8 s  world, 35 s later: 2030 ms between two pictures (6: 904 2246 2238 2236 2266 2289); processor per picture: painter 7595, game 120; 540k triangles, 92 calls; new: 0 programs, 1.5 MB
 [server] Wilmot joined as mage
 [server] Wilmot left
