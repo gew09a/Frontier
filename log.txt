@@ -1,43 +1,81 @@
-[13s] ready
-(4096, 512, 4)
-[18s] baked
-warrior-9m {"calls":79,"triangles":1732829,"programs":38,"geometries":63,"createMs":7517,"updateMs":0.397}
-warrior-9mrun {"calls":64,"triangles":1291073,"createMs":7517,"updateMs":0.41}
-D_warrior-9m {"calls":64,"triangles":1290607,"createMs":7517,"updateMs":0.355}
-D_warrior-9mrun {"calls":64,"triangles":1290747,"createMs":7517,"updateMs":0.428}
-warrior_bare-9m {"calls":64,"triangles":1291017,"createMs":7517,"updateMs":0.337}
-warrior_bare-9mrun {"calls":64,"triangles":1291493,"createMs":7517,"updateMs":0.442}
-warrior-poses {"calls":68,"triangles":5282,"programs":10,"geometries":3}
-D_warrior-poses {"calls":68,"triangles":5282,"programs":10,"geometries":3}
-warrior_bare-poses {"calls":68,"triangles":5838,"programs":10,"geometries":3}
-warrior-face {"calls":64,"triangles":1140627,"programs":38,"geometries":48,"createMs":6731,"updateMs":0.368}
-D_warrior-face {"calls":49,"triangles":697577,"createMs":6731,"updateMs":0.37}
-warrior_bare-face {"calls":49,"triangles":697955,"createMs":6731,"updateMs":0.377}
-warrior-front {"calls":64,"triangles":1130908,"programs":38,"geometries":48,"createMs":6739,"updateMs":0.712}
-warrior-back {"calls":49,"triangles":686806,"createMs":6739,"updateMs":0.322}
-D_warrior-front {"calls":49,"triangles":686292,"createMs":6739,"updateMs":0.373}
-D_warrior-back {"calls":49,"triangles":686678,"createMs":6739,"updateMs":0.38}
-warrior_bare-front {"calls":49,"triangles":687174,"createMs":6739,"updateMs":0.315}
-warrior_bare-back {"calls":49,"triangles":687900,"createMs":6739,"updateMs":0.335}
-[296s] pictures
-total 1944
-drwxr-xr-x 2 runner runner   4096 Dec 25 23:24 .
-drwxr-xr-x 4 runner runner   4096 Dec 25 23:19 ..
--rw-r--r-- 1 runner runner 157014 Dec 25 23:21 D_warrior-9m.jpg
--rw-r--r-- 1 runner runner 157181 Dec 25 23:21 D_warrior-9mrun.jpg
--rw-r--r-- 1 runner runner  83361 Dec 25 23:24 D_warrior-back.jpg
--rw-r--r-- 1 runner runner  36990 Dec 25 23:23 D_warrior-face.jpg
--rw-r--r-- 1 runner runner  88888 Dec 25 23:24 D_warrior-front.jpg
--rw-r--r-- 1 runner runner  97713 Dec 25 23:22 D_warrior-poses.jpg
--rw-r--r-- 1 runner runner 157468 Dec 25 23:20 warrior-9m.jpg
--rw-r--r-- 1 runner runner 157271 Dec 25 23:21 warrior-9mrun.jpg
--rw-r--r-- 1 runner runner  83405 Dec 25 23:24 warrior-back.jpg
--rw-r--r-- 1 runner runner  40001 Dec 25 23:23 warrior-face.jpg
--rw-r--r-- 1 runner runner  94792 Dec 25 23:23 warrior-front.jpg
--rw-r--r-- 1 runner runner 129033 Dec 25 23:22 warrior-poses.jpg
--rw-r--r-- 1 runner runner 157014 Dec 25 23:22 warrior_bare-9m.jpg
--rw-r--r-- 1 runner runner 157516 Dec 25 23:22 warrior_bare-9mrun.jpg
--rw-r--r-- 1 runner runner  82378 Dec 25 23:24 warrior_bare-back.jpg
--rw-r--r-- 1 runner runner  50545 Dec 25 23:23 warrior_bare-face.jpg
--rw-r--r-- 1 runner runner  86278 Dec 25 23:24 warrior_bare-front.jpg
--rw-r--r-- 1 runner runner 122785 Dec 25 23:22 warrior_bare-poses.jpg
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/finds.test.ts (93 tests) 160199ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 672ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1974ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1635ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 475ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 679ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 990ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1215ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 753ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 590ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2043ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1370ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1942ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1489ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2255ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 901ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1810ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 3970ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1345ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 768ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1831ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 717ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 761ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 581ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 547ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 397ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1439ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 630ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1370ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 395ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 530ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1167ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 528ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 917ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 3529ms
+     ✓ finds and settles everything there is in hollowdown 10635ms
+     ✓ finds and settles everything there is in sallowfen 4343ms
+     ✓ finds and settles everything there is in elderwood 6627ms
+     ✓ finds and settles everything there is in skerrow 4714ms
+     ✓ finds and settles everything there is in dawnreach 9879ms
+     ✓ finds and settles everything there is in highmarch 8462ms
+     ✓ finds and settles everything there is in amberveldt 10035ms
+     ✓ finds and settles everything there is in jadewater 14061ms
+     ✓ finds and settles everything there is in sunscar 7551ms
+     ✓ finds and settles everything there is in frostmere 7436ms
+     ✓ finds and settles everything there is in gloamwood 5575ms
+     ✓ finds and settles everything there is in palewaste 4872ms
+     ✓ finds and settles everything there is in cinderlands 7191ms
+     ✓ finds and settles everything there is in stormcrown 4162ms
+     ✓ finds and settles everything there is in wyrmspine 2959ms
+     ✓ finds and settles everything there is in riven 4560ms
+     ✓ is told by whoever knew the name on a stone, once 1005ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1449ms
+
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  23:22:01
+   Duration  164.76s (tests 97%, transform 2%)
+
