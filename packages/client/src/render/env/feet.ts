@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { dist } from './noise.ts';
 import { FOOTPRINTS, type Bounds, type ScatterProp, type Structure } from '@frontier/shared';
 import { byteTexture } from './frontier/groundTextures.ts';
 
@@ -33,9 +34,9 @@ export const trunkOf = (t: Pick<ScatterProp, 'kind' | 'x' | 'z' | 'r' | 'yaw'>):
 /** Distance from a point to a foot, negative inside. */
 export function footDistance(f: Foot, x: number, z: number): number {
   const dx = x - f.x, dz = z - f.z;
-  if (f.round) return Math.hypot(dx, dz) - f.hx;
+  if (f.round) return dist(dx, dz) - f.hx;
   const c = Math.cos(f.yaw), n = Math.sin(f.yaw), u = Math.abs(dx * c - dz * n) - f.hx, v = Math.abs(dx * n + dz * c) - f.hz;
-  return u > 0 && v > 0 ? Math.hypot(u, v) : Math.max(u, v);
+  return u > 0 && v > 0 ? dist(u, v) : Math.max(u, v);
 }
 
 export function feetTexture(b: Bounds, feet: Iterable<Foot>, cell = FEET_CELL): THREE.DataTexture {
