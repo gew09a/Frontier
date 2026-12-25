@@ -108,7 +108,7 @@ export function showRealm(): () => void {
     // A mark stands in a town: whoever stands in the middle of a maze is somebody else.
     for (const q of p.places.values()) for (const s of q.hub?.structures ?? []) if (s.kind === 'statue') marks.add(s);
     for (const q of p.places.values()) if (q.hub?.town) { towns.push(q.hub); for (const s of q.hub.structures) builder.add(s); }
-    yards.push(...yardsOf(p), ...wonderFloors(p));
+    for (const y of yardsOf(p)) yards.push(y); for (const y of wonderFloors(p)) yards.push(y);
     for (const s of p.spans.flatMap(piecesOfSpan)) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k), one = { s, region }; if (l) l.push(one); else cells.set(k, [one]); }
   }
   // One picture so far. Should there be two, the nearer one has to be chosen while one travels.
@@ -121,7 +121,7 @@ export function showRealm(): () => void {
   const build = (cx: number, cz: number): readonly Built[] => {
     const own = cells.get(cellKey(cx, cz)) ?? [], town = townPieces(cx, cz); if (own.length + town.length === 0) return none;
     for (const s of town) { const r = TROD[s.kind]; if (!r || builtOver(s.x, s.z)) continue; structureFeed.trodden++; for (const u of s.kind === 'garden' ? [-1.4, 1.4] : [0]) yards.push({ x: s.x + Math.cos(s.yaw) * u, z: s.z - Math.sin(s.yaw) * u, r, grade: s.kind === 'statue' ? 1 : 0.34 }); }
-    for (let i = towns.length - 1; i >= 0; i--) { const h = towns[i]!; if (Math.hypot(h.square.x - (cx + 0.5) * CELL_M, h.square.z - (cz + 0.5) * CELL_M) > (h.far ?? h.r) + CELL_M) continue; yards.push(...pavedYards(h)); structureFeed.trodden++; towns.splice(i, 1);
+    for (let i = towns.length - 1; i >= 0; i--) { const h = towns[i]!; if (Math.hypot(h.square.x - (cx + 0.5) * CELL_M, h.square.z - (cz + 0.5) * CELL_M) > (h.far ?? h.r) + CELL_M) continue; for (const y of pavedYards(h)) yards.push(y); structureFeed.trodden++; towns.splice(i, 1);
       for (const b of hungUp(h, styleOf(regionAt(h.square.x, h.square.z) ?? 'hollowdown'))) { const k = cellKey(cellOf(b.x), cellOf(b.z)), l = hung.get(k); if (l) l.push(b); else hung.set(k, [b]); } }
     const here = own[0]?.region ?? regionAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) ?? 'hollowdown';
     return [...hung.get(cellKey(cx, cz)) ?? [], ...[...own, ...town.map((s) => ({ s, region: here }))].flatMap(({ s, region }): Built[] => { const mark = marks.has(s) || (s.kind === 'statue' && town.includes(s)) ? MARKS[region] : undefined; if (mark) return [{ ...s, look: mark, lift: liftAt(s.x, s.z) }];

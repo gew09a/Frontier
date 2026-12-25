@@ -62,6 +62,10 @@ Asked for by the owner on 24 December: levels go up quickly, most quests are for
 - Somebody from before there was a book goes on from the furthest page he has done, to a place that still has work for him. What has become too much for him waits in his log, and no arrow goes there. Whoever went to sleep where everybody is two levels above him by now wakes up at the nearest fire that is for him (`tests/integration/morning.test.ts`, with characters this morning's server has saved).
 - **What is read standing, and what is called after one.** The window holds one thought and its joke; what stands in the goal box below is not said above it. The rest is called after one, two breaths at most (`calls`, `cheers`; an empty line is a breath).
 
+## The horse
+
+From `RIDE.level` on (shared/riding.ts, 10 today) somebody hears of it four times: on the card of that level, with the price; from Alda, who sends him to Hettie Strang by the east wall ("Four More Legs", there only while `HORSES` is true); in a note in the corner beside whoever sells horses; and, once he has one, in a note with the key, until he has sat on it once.
+
 ## Events
 
 They come by themselves, the first time for whom they are meant, afterwards every eleven to thirteen minutes for whoever is there. `/event <name>` starts one now and takes one there.

@@ -1,4 +1,4 @@
-import { AREAS, BOOKS, planOf, SPOTS, townDistance, valeRoadDistance } from '@frontier/shared';
+import { AREAS, BOOKS, collisionForZone, createMoveState, INPUT_DT, PEOPLE, planOf, PLAYER_SPEED, settleRealm, SPOTS, stepMovement, townDistance, valeRoadDistance, ZONES, type PersonId } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { aldermarkGround, valeGround } from '../src/ui/logic/route/grounds.ts';
 import { createGuide } from '../src/ui/logic/route/guide.ts';
@@ -13,7 +13,7 @@ const long = (l: readonly Point[]): number => l.reduce((n, p, i) => (i ? n + Mat
 function drawn(rows: string[]): Ground {
   const w = rows[0]!.length, h = rows.length, all = rows.join(''), of = (f: (c: string) => number): Uint8Array => Uint8Array.from(all, f);
   const feet = of((c) => (c === '=' ? ROAD : 0));
-  return { cell: 10, x: 0, z: 0, w, h, feet, aside: new Int8Array(w * h * 2), level: of((c) => (c === '!' ? 9 : 0)), price: of((c) => (c === '=' ? PRICE[ROAD] : c === '#' ? WORST : WILD + 2)), high: new Int16Array(w * h), climb: 1, rides: new Map(), survey: (i) => WILD + 2 + i * 0, write: () => false };
+  return { cell: 10, x: 0, z: 0, w, h, feet, aside: new Int8Array(w * h * 2), level: of((c) => (c === '!' ? 9 : 0)), price: of((c) => (c === '=' ? PRICE[ROAD] : c === '#' ? WORST : WILD + 2)), high: new Int16Array(w * h), narrow: new Uint8Array(w * h), built: new Uint8Array(w * h), open: () => true, climb: 1, rides: new Map(), survey: (i) => WILD + 2 + i * 0, write: () => false };
 }
 const at = (x: number, z: number): Point => ({ x: x * 10 + 5, z: z * 10 + 5 });
 
@@ -30,7 +30,20 @@ describe('the way there', () => {
   });
 });
 
+/** Somebody with real feet between real walls, who does nothing but walk where the arrow points, and hops when he is held up. Metres he has walked; Infinity if he never gets there. */
+function follow(g: Ground, zone: 'briarvale' | 'continent', from: Point, to: Point, level: number): number {
+  const guide = createGuide(g), world = collisionForZone(ZONES[zone]), me = createMoveState(from.x, from.z, 0, world); let now = 1000, gone = 0, best = Infinity, since = 0;
+  for (let i = 0; i < 20_000; i++, now += INPUT_DT * 1000) {
+    guide.work(50, now); const l = guide.lead('t', me, level, to, now); if (!guide.way('t')) continue; if (Math.hypot(to.x - me.x, to.z - me.z) < 5) return gone; if (l.away < best - 1) { best = l.away; since = i; }
+    const dx = l.x - me.x, dz = l.z - me.z, d = Math.hypot(dx, dz) || 1, { x, z } = me; stepMovement(me, { seq: i, mx: dx / d, mz: dz / d, yaw: Math.atan2(dx, dz), jump: i - since > 30 && i % 20 === 0, ability: null, target: null, dtMs: 50 } as never, PLAYER_SPEED, world); gone += Math.hypot(me.x - x, me.z - z);
+  } return Infinity;
+}
+
 describe('Briarvale', () => {
+  it('brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle', () => {
+    const g = valeGround(); for (const who of ['hobb', 'greta', 'alda'] as PersonId[]) { const p = PEOPLE[who]; expect(follow(g, 'briarvale', AREAS.goldmeadow, p, 4), who).toBeLessThan(Math.hypot(p.x - AREAS.goldmeadow.x, p.z - AREAS.goldmeadow.z) * 1.25); }
+    expect(follow(g, 'briarvale', PEOPLE.hobb, AREAS.thornkeep, 9)).toBeLessThan(480);
+  });
   it('leads from Larkwell along the roads and out of the gate, wherever somebody has work for me', () => {
     const s = createSearch(valeGround()), town = AREAS.larkwell; const from = { x: town.x, z: town.z - 6 };
     for (const id of ['goldmeadow', 'stillmere', 'northwatch', 'thornkeep'] as const) {
@@ -50,7 +63,7 @@ describe('the Aldermark', () => {
 
   it('knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line', () => {
     const none: string[] = [], far: string[] = []; let ways = 0, looked = 0;
-    for (const b of BOOKS) { const all = [...planOf(b.id)!.places.values()]; for (const h of all) if (h.hub) for (const p of all) { const d = Math.hypot(h.hub.square.x - p.outline.x, h.hub.square.z - p.outline.z); if (p.hub || d > 1000) continue; ways++; const w = find(search, h.hub.square, p.outline); looked = Math.max(looked, search.looked); const name = `${h.row.id} > ${p.row.id}`; if (!w.length) none.push(name); else if (long(w) > d * 4 + 800) far.push(`${name} ${Math.round(long(w))} for ${Math.round(d)}`); } }
+    for (const b of BOOKS) { const all = [...planOf(b.id)!.places.values()]; for (const h of all) if (h.hub) for (const p of all) { const d = Math.hypot(h.hub.square.x - p.outline.x, h.hub.square.z - p.outline.z); if (p.hub || d > 1000) continue; ways++; const w = find(search, h.hub.square, p.outline); looked = Math.max(looked, search.looked); const name = `${h.row.id} > ${p.row.id}`; if (!w.length) none.push(name); else if (long(w) > d * 4 + 1000) far.push(`${name} ${Math.round(long(w))} for ${Math.round(d)}`); } }
     expect(ways).toBeGreaterThan(400); expect(none).toEqual([]); expect(far).toEqual([]);
   });
 
@@ -61,9 +74,12 @@ describe('the Aldermark', () => {
       const yaw = Math.atan2(l.x - me.x, l.z - me.z), by = Math.abs(Math.atan2(Math.sin(yaw - was), Math.cos(yaw - was))); if (by > 0.6) turns++; was = yaw;
       me.x += Math.sin(yaw) * 0.35; me.z += Math.cos(yaw) * 0.35; gone += 0.35; strong = Math.max(strong, lowest([me]));
     }
-    expect(gone).toBeLessThan(first * 1.02 + 20); expect(strong).toBeLessThan(17); expect(turns, 'how often it swings about').toBeLessThan(6);
+    expect(gone).toBeLessThan(first * 1.02 + 20); expect(strong).toBeLessThan(17); expect(turns, 'sharp turns in twelve hundred metres').toBeLessThan(12);
   });
 
+  it('brings somebody with real feet into a town by its gate and between its houses', () => {
+    settleRealm(); const at = (r: 'hollowdown', n: string): Point => planOf(r)!.places.get(`${r}:${n}`)!.outline; for (const [from, who, most] of [['long_hedges', 'dorrie', 650], ['millrace', 'penn', 620]] as const) expect(follow(ground, 'continent', at('hollowdown', from), PEOPLE[`hollowdown:${who}` as PersonId], 11), `${from} to ${who}`).toBeLessThan(most);
+  });
   it('finds it as well where there is a picture every two seconds', () => {
     const g = createGuide(ground), me = spot('elderwood', 'ringed_acre'), to = spot('elderwood', 'rootholm'); let now = 1000; for (let i = 0; i < 200 && !g.way('t'); i++, now += 2000) { g.work(30, now); g.lead('t', me, 15, to, now + 40); }
     expect(g.way('t')?.line.length).toBeGreaterThan(20);

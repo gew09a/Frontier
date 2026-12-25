@@ -1,4 +1,5 @@
 import { enderOf, type TaleDef } from '../realm/tale.ts';
+import { HORSES, RIDE, STEEDS } from '../riding.ts';
 import type { ClassId } from './types.ts';
 
 /** The quests of Briarvale. What a quest is stands in realm/tale.ts; how other countries tell theirs, in docs/content.md. */
@@ -617,6 +618,16 @@ tale('road', 10, 'The Dawnhold Road', 'alda', {
   done: 'Larkwell pays, does it? That\'d be a first.',
   cheers: 'I drive back as well! I\'ve not had much call for it!',
   goals: [{ t: 'talk', label: 'Find Carter Bram on the Dawnhold Road' }], pay: { goods: { stew: 4, potion: 2 } },
+});
+// Nobody finds out by himself that there are horses, and beyond the milestone the ways are long.
+if (HORSES) tale('horse', RIDE.level, 'Four More Legs', 'alda', {
+  weight: 0.3, minLevel: RIDE.level, after: ['farm'], ender: 'hettie',
+  text: 'You\'ve been round this vale so often, I can hear which boot leaks.\n\nHettie Strang has horses, by the east wall. She had eleven. Go and see whether one of the three will have you.',
+  calls: 'Don\'t ask her about the other eight!',
+  wait: 'East side, by the wall. Go where the sighing is.',
+  done: `Alda sends me everybody who limps.\n\nPorridge is ${STEEDS[0]!.price / 100} silver. He\'s brown, he sighs, and he comes when he\'s called. The other two come when they feel like it, and cost more.`,
+  cheers: 'It isn\'t you! He sighs at everybody!',
+  goals: [{ t: 'talk', label: 'See Hettie Strang about a horse' }],
 });
 tale('nineteen', 10, 'Nineteen Kitchens', 'dunn', {
   minLevel: 9, after: ['receipts'], ender: 'hollowdown:garrod',

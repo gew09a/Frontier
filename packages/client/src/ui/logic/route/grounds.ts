@@ -8,24 +8,29 @@ import { PRICE, ROAD, SHUT, TRACK, WILD, WORST, type Ground, type Point } from '
 const BLOCK = 16;
 /** What a square costs besides being wild: per metre that it rises, per metre of water, where one has to swim; and in front of the walls of the Host. */
 const STEEP = 22, WET = 26, SWIM = 60, HOST = 200, SWIM_M = 1.3, HOST_M = 40;
-/** What is in the way in a square: something round, a house. A wall is worth a long way round, but whoever stands inside of one without a gate is told a way all the same. */
-const ROUND = 24, HOUSE = 40;
+/** What is in the way in a square: something round, something large or a hurdle, a town's back yards. */
+const ROUND = 24, LARGE = 40, YARD = 30;
+/** Nobody walks through a wall, or through what is so wide both ways and so high; written down in squares of FINE metres, and so much larger than it is. */
+const HOUSE_M = 1.2, HOUSE_H = 1.6, FINE = 1.5, ELBOW_M = 0.4, FINES = 8192;
+/** The plan has every second point of a street: from one to the next it is no farther than this. */
+const STREET_M = 16;
 /** Directions in which the edge of a place is looked up. */
 const RAYS = 64;
 
 interface Sheet extends Ground {
   /** What stands or flows there, as a price on top of the wild ground's. */ readonly over: Uint8Array;
+  /** Here and one square round it one keeps to the middle. */ tight(x: number, z: number): void;
   tread(x: number, z: number, what: number): void; line(l: readonly Point[], what: number): void; block(x: number, z: number, more: number): void; put(s: Structure): void;
 }
 interface Making { cell: number; bounds: Bounds; climb: number; rides?: ReadonlyMap<number, number>; /** Heights and depths of a block and one square round it, `BLOCK + 2` each way. */ look(x: number, z: number, high: Float32Array, wet: Float32Array): void; /** Not for longer than one sees it there. */ held?(x: number, z: number): boolean; /** Work to be done before anybody walks in there, in pieces of a millisecond or so. */ wanted(x0: number, z0: number, x1: number, z1: number): Iterator<void> | null }
 
 function sheetOf(m: Making): Sheet {
   const { cell, bounds: b } = m, w = Math.ceil((b.maxX - b.minX) / cell), h = Math.ceil((b.maxZ - b.minZ) / cell), n = w * h, side = BLOCK + 2;
-  const feet = new Uint8Array(n), aside = new Int8Array(n * 2), level = new Uint8Array(n), price = new Uint8Array(n), high = new Int16Array(n), over = new Uint8Array(n), H = new Float32Array(side * side), W = new Float32Array(side * side);
+  const feet = new Uint8Array(n), aside = new Int8Array(n * 2), level = new Uint8Array(n), price = new Uint8Array(n), high = new Int16Array(n), over = new Uint8Array(n), narrow = new Uint8Array(n), built = new Uint8Array(n), stands = new Set<number>(), H = new Float32Array(side * side), W = new Float32Array(side * side);
   const of = (x: number, z: number): number => { const i = Math.floor((x - b.minX) / cell), k = Math.floor((z - b.minZ) / cell); return i < 0 || k < 0 || i >= w || k >= h ? -1 : k * w + i; };
   let doing: Iterator<void> | null = null;
   const s: Sheet = {
-    cell, x: b.minX, z: b.minZ, w, h, feet, aside, level, price, high, over, climb: m.climb, rides: m.rides ?? new Map<number, number>(),
+    cell, x: b.minX, z: b.minZ, w, h, feet, aside, level, price, high, over, narrow, built, climb: m.climb, rides: m.rides ?? new Map<number, number>(),
     tread(x, z, what) {
       const at = of(x, z); if (at < 0 || feet[at]! > what) return; const dx = (x - b.minX - ((at % w) + 0.5) * cell) * 16, dz = (z - b.minZ - (Math.floor(at / w) + 0.5) * cell) * 16;
       // Of several steps in one square the one nearest to its middle is kept.
@@ -33,15 +38,22 @@ function sheetOf(m: Making): Sheet {
       feet[at] = what; aside[at * 2] = dx; aside[at * 2 + 1] = dz;
     },
     line(l, what) { for (let i = 1; i < l.length; i++) { const p = l[i - 1]!, q = l[i]!, k = Math.max(1, Math.ceil((Math.hypot(q.x - p.x, q.z - p.z) * 2.7) / cell)); for (let j = 0; j <= k; j++) s.tread(p.x + ((q.x - p.x) * j) / k, p.z + ((q.z - p.z) * j) / k, what); } },
+    tight(x, z) { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const at = of(x + a * cell, z + b * cell); if (at >= 0) narrow[at] = 1; } },
     block(x, z, more) { const at = of(x, z); if (at >= 0 && over[at]! < more) over[at] = more; },
     put(q) {
       const f = FOOTPRINTS[q.kind], c = Math.cos(q.yaw), e = Math.sin(q.yaw); if (f.k === 'none') return;
-      if (f.k === 'gate') { s.line([{ x: q.x - e * 7, z: q.z - c * 7 }, { x: q.x + e * 7, z: q.z + c * 7 }], ROAD); return; }
-      if (f.k === 'circle') { if (f.r * q.s > 1.4) s.block(q.x, q.z, ROUND); return; }
+      const solid = (u: number, v: number): void => { const x = q.x + u * c + v * e, z = q.z - u * e + v * c, at = of(x, z); if (at < 0) return; built[at] = 1; stands.add(Math.floor((z - b.minZ) / FINE) * FINES + Math.floor((x - b.minX) / FINE)); };
+      if (f.k === 'gate') {
+        s.line([{ x: q.x - e * 7, z: q.z - c * 7 }, { x: q.x + e * 7, z: q.z + c * 7 }], ROAD); s.tight(q.x, q.z); const post = (f.open + f.hx) * 0.5 * q.s;
+        for (const u of [-post, post]) s.block(q.x + u * c, q.z - u * e, WORST); return;
+      }
+      if (f.k === 'circle') { const r = f.r * q.s; if (r > 1.4) s.block(q.x, q.z, ROUND); if (r >= HOUSE_M && f.h * q.s >= HOUSE_H) for (let u = -r; u <= r; u += 1) for (let v = -r; v <= r; v += 1) if (u * u + v * v <= r * r) solid(u, v); return; }
       // What is long, thin and higher than one jumps is a wall.
       const hx = f.hx * q.s, hz = f.hz * q.s, wall = f.h * q.s >= 1.6 && Math.min(hx, hz) <= 1 && Math.max(hx, hz) >= 1.9, along = (r: number): number[] => (wall && r <= 1 ? [0] : Array.from({ length: Math.ceil(r) + 1 }, (_, i, l = Math.ceil(r)) => -r + (2 * r * i) / l)), us = along(hx), vs = along(hz);
-      if (hx + hz > 1.6) for (const u of us) for (const v of vs) s.block(q.x + u * c + v * e, q.z - u * e + v * c, wall ? WORST : HOUSE);
+      if (hx + hz > 1.3) for (const u of us) for (const v of vs) s.block(q.x + u * c + v * e, q.z - u * e + v * c, wall ? WORST : LARGE);
+      if (wall || (Math.min(hx, hz) >= HOUSE_M && f.h * q.s >= HOUSE_H)) for (let u = -hx - ELBOW_M, du = (hx + ELBOW_M) / Math.ceil(hx + ELBOW_M); u <= hx + ELBOW_M + 0.01; u += du) for (let v = -hz - ELBOW_M, dv = (hz + ELBOW_M) / Math.ceil(hz + ELBOW_M); v <= hz + ELBOW_M + 0.01; v += dv) solid(u, v);
     },
+    open(ax, az, bx, bz) { const n = Math.ceil(Math.hypot(bx - ax, bz - az)); for (let i = 0; i <= n; i++) { const t = n ? i / n : 0; if (stands.has(Math.floor((az + (bz - az) * t - b.minZ) / FINE) * FINES + Math.floor((ax + (bx - ax) * t - b.minX) / FINE))) return false; } return true; },
     survey(i) {
       const i0 = Math.floor((i % w) / BLOCK) * BLOCK, k0 = Math.floor(i / w / BLOCK) * BLOCK; m.look(b.minX + (i0 - 0.5) * cell, b.minZ + (k0 - 0.5) * cell, H, W);
       for (let r = 0; r < BLOCK && k0 + r < h; r++) for (let c = 0; c < BLOCK && i0 + c < w; c++) {
@@ -79,12 +91,13 @@ export function aldermarkGround(): Ground {
     }
   }
   function* country(p: RegionPlan): Generator<void> {
-    for (const l of p.lanes) s.line(l, ROAD); yield; for (const q of troddenOf(p)) s.tread(q.x, q.z, TRACK); yield;
+    for (const l of p.lanes) s.line(l, ROAD); for (const b of p.spans) s.tight(b.x, b.z); yield; for (const q of troddenOf(p)) s.tread(q.x, q.z, TRACK); yield;
     for (let i = 0; i < p.structures.length; i++) { s.put(p.structures[i]!); if (i % 400 === 399) yield; }
     for (const w of wondersOf(p)) for (const q of w.pieces) s.put(q); yield;
     for (const { hub, outline: o, row } of p.places.values()) {
       // The streets as the plan has them: the town itself is worked out when somebody comes near, and that takes a quarter of a second.
-      if (hub) { for (const q of hub.lanes) s.tread(q.x, q.z, ROAD); for (const g of hub.gates) { const u = Math.sin(g.yaw) * 7, v = Math.cos(g.yaw) * 7; s.line([{ x: g.x - u, z: g.z - v }, { x: g.x + u, z: g.z + v }], ROAD); } }
+      // Between them are people's yards, with hurdles and hens.
+      if (hub) { for (let x = -hub.r; x <= hub.r; x += s.cell) for (let z = -hub.r; z <= hub.r; z += s.cell) if (x * x + z * z <= hub.r * hub.r) s.block(hub.square.x + x, hub.square.z + z, YARD); hub.lanes.forEach((q, i) => { const p = hub.lanes[i - 1]; if (p && Math.hypot(q.x - p.x, q.z - p.z) < STREET_M) s.line([p, q], ROAD); else s.tread(q.x, q.z, ROAD); }); for (const g of hub.gates) { const u = Math.sin(g.yaw) * 7, v = Math.cos(g.yaw) * 7; s.line([{ x: g.x - u, z: g.z - v }, { x: g.x + u, z: g.z + v }], ROAD); } }
       const low = row.levels?.[0]; if (!low) continue; yield;
       const edge = Array.from({ length: RAYS }, (_, i) => edgeAt(o, (i * Math.PI * 2) / RAYS)), far = Math.max(...edge);
       for (let k = Math.max(0, Math.floor((o.z - far - s.z) / s.cell)); k < s.h && s.z + k * s.cell < o.z + far; k++) for (let i = Math.max(0, Math.floor((o.x - far - s.x) / s.cell)); i < s.w && s.x + i * s.cell < o.x + far; i++) {

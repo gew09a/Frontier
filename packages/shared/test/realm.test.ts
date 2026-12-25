@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { BOOKS, PEOPLE, PLACES, TALES, enemyFrom, goalOpen, isTaleReady, placeAt, realmId, realmTaleId, regionOf, stageOf, takenName, taleXp, uglyIn, xpToNext, type EnemyDraft, type TaleDef } from '../src/index.ts';
+import { BOOKS, PEOPLE, PLACES, TALES, enemyFrom, fightsOf, goalOpen, isTaleReady, placeAt, realmId, realmTaleId, regionOf, stageOf, takenName, taleXp, uglyIn, xpToNext, type EnemyDraft, type TaleDef } from '../src/index.ts';
 import { REALM_ABILITIES } from '../src/realm/abilities.ts';
-import { by, collect, kill, region, use } from '../src/realm/author.ts';
+import { by, collect, kill, region, sentAfter, use } from '../src/realm/author.ts';
 import { sitesOf, siteNamed } from '../src/realm/ground.ts';
 import { edgeAt, outlineOf, reachIn } from '../src/realm/outline.ts';
 import { evenly, lengthOf } from '../src/realm/ways.ts';
@@ -15,6 +15,22 @@ describe('names', () => {
     const r = region({ id: 'skerrow', hubs: {}, areas: { a: { name: 'A', blurb: 'b', levels: [16, 17], at: by('town'), r: 150, packs: [{ who: ['crab', 'wolf'] }] } }, wild: { packs: [] }, people: {}, things: {}, enemies: { crab: { name: 'Crab', kind: 'brute', level: 16, body: 'boar', abilities: ['e_rend', 'nip'], carries: 'none' } }, abilities: { nip: REALM_ABILITIES.e_rend! }, tales: {} });
     expect(r.places['skerrow:a']!.packs[0]!.who).toEqual(['skerrow:crab', 'wolf']); expect(r.enemies['skerrow:crab']!.abilities).toEqual(['e_rend', 'skerrow:nip']);
   });
+});
+
+describe('alone or not', () => {
+  const foe = (kind: EnemyDraft['kind'], abilities: string[] = []): EnemyDraft => ({ name: 'X', kind, level: 16, body: 'boar', abilities, carries: 'none' });
+  const words = { text: '', wait: '', done: '' }, r = (tales: Parameters<typeof region>[0]['tales'], who: string[]) => region({ id: 'skerrow', hubs: {}, areas: { a: { name: 'A', blurb: 'b', levels: [16, 17], at: by('town'), r: 150 } }, wild: { packs: [] }, people: {}, things: { sack: { name: 'Sack', verb: 'v', doing: 'd', look: 'crate', area: 'a' } }, enemies: { thief: foe('fighter', ['help', 'help_two']), bow: foe('archer'), rat: foe('swarm') }, camps: [{ area: 'a', look: 'bandits', who, things: { sack: 1 } }],
+    abilities: { help: { ...REALM_ABILITIES.e_rend!, effects: [{ t: 'summon', enemy: 'skerrow:rat', count: 1 }] }, help_two: { ...REALM_ABILITIES.e_rend!, effects: [{ t: 'summon', enemy: 'skerrow:rat', count: 1 }], ai: { minRange: 0, maxRange: 9, weight: 1, minFoes: 3 } } }, tales });
+  const sacks = { level: 16, name: 'Sacks', giver: 'isa', ...words, goals: [use('sack', 2, 'Sacks', 'a')] }, thieves = { level: 16, name: 'Thieves', giver: 'isa', ...words, goals: [kill('thief', 3, 'Thieves', 'a')] };
+  it('whoever is sent into a camp of three is told to bring somebody, and a camp of two is none', () => {
+    expect(r({ sacks }, ['thief', 'thief', 'bow']).tales[0]!.hard).toBe(true); expect(r({ sacks }, ['thief', 'bow']).tales[0]!.hard).toBeUndefined(); expect(r({ sacks }, ['thief', 'bow', 'rat', 'rat']).tales[0]!.hard, 'two rats are one more').toBe(true); expect(r({ sacks }, ['rat', 'rat', 'rat']).tales[0]!.hard).toBeUndefined();
+  });
+  it('unless somebody is sent there alone after the same people: then they stand one by one', () => {
+    const b = r({ sacks, thieves }, ['thief', 'thief', 'bow']); expect(b.tales.map((t) => t.hard)).toEqual([undefined, undefined]); expect(sentAfter(b, 'skerrow:a', ['skerrow:bow', 'skerrow:thief'])).toBe(true); expect(sentAfter(b, 'skerrow:a', ['skerrow:bow'])).toBe(false);
+    expect(r({ sacks, thieves: { ...thieves, hard: true } }, ['thief', 'thief', 'bow']).tales.map((t) => t.hard)).toEqual([true, true]);
+  });
+  it('a call for help is for two and more, unless its author wants more still', () => { const b = r({}, ['thief']); expect(b.abilities['skerrow:help']!.ai.minFoes).toBe(2); expect(b.abilities['skerrow:help_two']!.ai.minFoes).toBe(3); });
+  it('a fight is one of them, or three of the small ones', () => { expect(fightsOf(['a', 'r', 'b', 'r', 'r', 'r'], (e) => e === 'r')).toEqual([['a'], ['b'], ['r', 'r', 'r'], ['r']]); });
 });
 
 describe('stages', () => {
