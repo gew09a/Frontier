@@ -1,60 +1,60 @@
-   28:46 63% life 58% to spend, at 785,-100: nobody
-   28:48 63% life 58% to spend, at 794,-92: nobody
-   28:50 63% life 58% to spend, at 804,-83: nobody
-   28:52 71% life 52% to spend, at 813,-73: stormcrown:spark43 10 m 100% hidden at 814.6,-63.5, stormcrown:stray_squall43 11 m 100% hidden at 819.1,-63.7, stormcrown:spark43 16 m 100% hidden at 816.1,
-   28:54 55% life 93% to spend, at 815,-70: stormcrown:spark43 1 m 81%, stormcrown:stray_squall43 2 m 100%, stormcrown:spark43 4 m 100%
-   28:56 38% life 66% to spend, at 815,-70: stormcrown:spark43 1 m 87%, stormcrown:spark43 2 m 30%, stormcrown:stray_squall43 2 m 100%
-   28:58 38% life 49% to spend, at 815,-65: stormcrown:spark43 2 m 50%, stormcrown:stray_squall43 4 m 90%
-   29:00 25% life 71% to spend, at 815,-65: stormcrown:spark43 2 m 12%, stormcrown:stray_squall43 2 m 83%
-   29:02 28% life 87% to spend, at 815,-65: stormcrown:stray_squall43 2 m 73%
-   29:04 20% life 68% to spend, at 815,-65: stormcrown:stray_squall43 2 m 57%
-   29:06 10% life 68% to spend, at 815,-65: stormcrown:stray_squall43 2 m 42%
-   29:08 5% life 47% to spend, at 815,-65: stormcrown:stray_squall43 2 m 17%
-        began at 71%, 18 s, most at once 3, potions 4: Stray Squall 43 after 0 s 3%, Spark, Second Form 43 after 0 s dead, Spark, Second Form 43 after 0 s dead
-29:10  fell at 815, -64, beside stormcrown:stray_squall 43
-29:10  L42  event   died
-29:16  L42  person  Marten Sole
-29:16  L42  person  Watch Roster
-29:16  L42  person  Betha Sole
-29:16  L42  place   Rod Camp
-29:19  L42          -> a golden mark: Watch Roster (6 m)
-29:28  L42  quest   Something for the Soup
-        offered at level 42, meant for 42
-29:30  L42          -> Something for the Soup: Squalls seen to (0 m)
-track 777,-1888 776,-1889 776,-1889 776,-1889 766,-1864 758,-1844 745,-1819 744,-1809 745,-1802 731,-1781 709,-1757 700,-1727 698,-1705 686,-1698 686,-1698 676,-1689 674,-1668 657,-1641 642,-1635 643,
+        offered at level 18, meant for 20
+24:08  L18          -> a golden mark: Merrial Dunstan (19 m)
+24:09  L18  person  Merrial Dunstan
+24:23  L18  quest   One Previous Owner
+        offered at level 18, meant for 19
+24:25  L18          -> One Previous Owner: Ask Hanna Latch (87 m)
+24:54  L18          -> to Gaff Mullins with One Previous Owner (5 m)
+25:06  L18  done    One Previous Owner
+25:08  L18          -> to Guildhall Doors with Notice: Counterfeit Paper (198 m)
+25:09  L18          by waystone from The Drip to Dawnhold
+25:24  L18          -> Absent From Parade: Empty posts looked at (647 m)
+25:28  L18          by waystone from Dawnhold to Stone east of Drovers' Green
+26:29  L18  foe     Straw Corporal
+27:12  L18  gear    Cinderlord's Treads (epic feet 20)
+27:17  L18          -> to Corporal Wynn Tarrant with Absent From Parade (209 m)
+27:51  L18  foe     Twice-Fired
+29:12  L18  done    Absent From Parade
+29:22  L18  quest   Evening Roll
+        offered at level 18, meant for 19
+29:24  L18          -> a golden mark: Lark Dunmore (112 m)
+29:42  L18  quest   Not Enough Postage
+        offered at level 18, meant for 19
+29:44  L18          -> Evening Roll: The roll beaten to the end (209 m)
+track -2104,452 -2105,451 -2105,451 -2100,450 -2086,455 -2086,455 -2077,456 -2045,460 -2014,471 -1983,482 -1951,489 -1924,507 -1917,519 -1917,519 -1906,515 -1886,510 -1886,509 -1882,506 -1881,483 -187
 
-warrior: level 42 after 30 min, 2 deaths, 40 kills, 2 quests, 52713 coins; xp discovery 10420, kill 21307, quest 11475
-levels: 42 at 0:00  42 at 0:00
-more than 3 min without news: 5:59-9:15 after Spark, Second Form; 11:23-15:36 after The Long Fold; 23:10-27:35 after The Fallen Observatory
-time: walk 64%, fight 22%, read 6%, rest 1%, work 2%, idle 3%, dead 1%; words 5% of it all, the rest of the reading is buttons and lessons (offers 4.0%, buttons 1.3%, rewards 1.0%, shops 0.1%); walkin
+warrior: level 18 after 30 min, 5 deaths, 46 kills, 4 quests, 25470 coins; xp discovery 2760, kill 12580, quest 9745
+levels: 18 at 0:00  18 at 0:00
+more than 3 min without news: 6:00-9:16 after died
+time: walk 45%, fight 26%, read 13%, rest 8%, work 2%, idle 4%, dead 2%; words 10% of it all, the rest of the reading is buttons and lessons (offers 6.9%, buttons 3.0%, rewards 2.3%, scenes 0.6%, shop
 min  walk fight read rest work  alone  where | new
-  0    45    0   12    0    0    25  Highanvil, Widow Tarn | level level 42; place Highanvil; person Dorit Hale; person Nan Tiller; person Iron Plate; quest Ground First; person Gilbert Rowe; foe Clou
-  1    31   28    0    0    1     0  Widow Tarn | foe Aunt Hail; foe Snow Yearling
-  2    60    0    0    0    0     7  Widow Tarn | foe Summit Ram; foe Fold Wall, Got Up; foe Stray Squall; foe Scree Walker
-  3    38   22    0    0    0     6  The Folds, The Stone Choir | place The Folds; foe Hail Ewe; place The Stone Choir
-  4    60    0    0    0    0     1  The Stone Choir, The Folds | foe Choir Stone; foe Summit Wolf; foe Storm Crow
-  5    33   26    0    0    1     0  The Iron Gate | place The Iron Gate; foe Spark, Second Form
-  6    16   17    0   20    6     0  The Iron Gate | 
-  7    23   22    0    0   11     0  The Iron Gate | 
-  8    36   23    0    0    1     0  The Iron Gate | 
-  9    58    1    0    0    1     8  The Iron Gate, The Stone Choir, The Folds | foe Mutter
- 10    20   23    0    0    0     0  The Folds | event died
- 11    43   17    0    0    0     0  The Folds | foe The Long Fold
- 12    55    0    0    0    0     1  The Folds | 
- 13    55    0    0    0    0     6   | 
- 14    34   26    0    0    0     0  Widow Tarn | 
- 15    30    7   10    0    1     0  Widow Tarn | person Tirza; quest Whites on a Monday
- 16    26   23    0    0   10     0  Widow Tarn | 
- 17    21    0   31    0    4     0  Widow Tarn | done Whites on a Monday; quest She Means Well; quest Somebody Cold
- 18    60    0    0    0    0     0  Widow Tarn | foe Roc Chick
- 19    60    0    0    0    0     0  The Stone Choir | 
- 20    60    0    0    0    0     0  The Stone Choir | foe March Ram; foe Scree Wolf; foe Royal Stag; foe Shaggy Bull; foe Roof Crow
- 21    53    0    7    0    0    16  Thunder Steps | place Thunder Steps; person Mrs Peverell; person Clement Voss
- 22    16    0   37    0    0     1  Thunder Steps | quest Nineteenth and Twentieth; person Osgood Tilley; person Perrock; person Suggestions; quest Exhibit Seventeen; quest No Complaints; person Wini
- 23    44   16    0    0    0     6  Thunder Steps, The Fallen Observatory | place The Fallen Observatory
- 24    19   39    0    0    1     0  The Fallen Observatory | 
- 25    35   24    0    0    1     1  The Fallen Observatory | 
- 26    42   16    0    0    1     1  The Fallen Observatory, Thunder Steps | 
- 27    46    0   13    0    0    23  Thunder Steps | done Nineteenth and Twentieth
- 28    20   39    0    0    1     2  Thunder Steps, The Rod Line | place The Rod Line
- 29    12   28    8    0    1     0  The Rod Line, Rod Camp | event died; person Marten Sole; person Watch Roster; person Betha Sole; place Rod Camp; quest Something for the Soup
+  0    31    4   20    0    0     5  Fairlode, The Muster Fields | level level 18; place Fairlode; place Dawnhold; person Barnaby Stiles; quest Fine Body of Men; person Toll House Shutter; person Tans
+  1    11   40    0    6    2     0  The Muster Fields | 
+  2     6   31    0   21    2     0  The Muster Fields | foe Straw Skirmisher
+  3    23   10   22    0    1     2  The Muster Fields | foe Sergeant Stook; done Fine Body of Men; quest Absent From Parade
+  4    15   25    0   16    4     0  The Muster Fields | 
+  5    21   37    0    0    1     1  The Muster Fields | 
+  6    32   16    0    0    2     0  The Muster Fields | event died
+  7    26   30    0    0    4     0  The Muster Fields | 
+  8    17   25    0   11    6     0  The Muster Fields | 
+  9    31   12    5    0    0     5  The Muster Fields, Fairlode | event died; person Humphrey Bale
+ 10    48    0   11    0    0    14  Fairlode, The Muster Fields | person Hester Pole; quest Beautifully Spelled
+ 11    60    0    0    0    0     0  The Muster Fields | foe Fire-Pot Boy; foe Ash Levy; foe Handprint Pike; foe Toll Captain; foe Ash Hound
+ 12    13   30    0    0    0     0  The Long Leave | event died; foe Provost's Man; place The Long Leave; person Will Rooke; foe Meadow Toad; foe Forager Bowman
+ 13    13   33    0   12    2     0  The Long Leave | 
+ 14    60    0    0    0    0     0  The Long Leave, The Hop Gardens, The Muster Fields | foe Hop Boar; place The Hop Gardens; foe Forager; foe Letter Crow; foe Paper Runner
+ 15    60    0    0    0    0    11  Dawnhold | foe Let-Go Hound
+ 16    23    0   32    0    0     4  Dawnhold | person Gerard Tamm; person Peregrine Loy; person Guildhall Doors; person Rosa Quayle; person Jonquil Bray; person Ottoline Crabbe; person Septimus Goodg
+ 17    24    0   31    0    0     4  Dawnhold | quest Notice: Counterfeit Paper; person Marten Ives; person Dame Isaura Flint; quest Keep the Elbow In; person Dame Honor Lisle; quest A Small Forgetful
+ 18    47    0   12    0    0    21  Dawnhold | person Nan Coulter; quest Salt Uphill; person Tobit Nayle
+ 19    39   10    0   10    1    18  Dawnhold, The Drip, The Old Customs House | place The Drip; place The Old Customs House
+ 20     4   24    0   30    2     0  The Old Customs House | foe Press Hand
+ 21     6   19    0   33    1     0  The Old Customs House | 
+ 22    28    9   12    0    0    16  The Old Customs House, The Drip | event died; person Hanna Latch; person Noll Ember; person The Wet Wall; person Ivo Catchpole; quest Contra the College
+ 23    19   28    4    0    0     1  The Old Customs House, The Drip | foe Host Crossbow; event died; person Gaff Mullins; person Sip Harker; person Ma Thimble
+ 24    18    0   37    0    0     2  The Drip | quest For the Good of the Quays; person Merrial Dunstan; quest One Previous Owner
+ 25    35    0   16    0    0     0  The Drip, Dawnhold, The Old Customs House, The Muster Fields | done One Previous Owner
+ 26    24   35    0    0    1     0  The Muster Fields | foe Straw Corporal
+ 27    12   28    2   13    4     0  The Muster Fields | gear Cinderlord's Treads (epic feet 20); foe Twice-Fired
+ 28    39   20    0    0    1     0  The Muster Fields | 
+ 29    25    0   32    0    0     2  The Muster Fields, Fairlode | done Absent From Parade; quest Evening Roll; quest Not Enough Postage
