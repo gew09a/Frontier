@@ -1,0 +1,274 @@
+   7 the server is up
+  28 in the world
+  56 # 001-00.00-at-the-coach.jpg L10 100% at 292,15.8,146 dawnroad near 6 | 
+  56      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+  56      prompt: F Talk to Carter Bram
+  62 # 002-00.00-bram.jpg L10 100% at 292,15.8,146 dawnroad near 6 | 
+  62      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+  62      news: The Dawnhold Road Safe ground
+  62      window: Carter Bram The Dawnhold Coach Dawnhold and back, twice a week, if the road's still there. I don't take the horses past the third milestone after dark. 1 Take me down the Dawnhold Road Out of the vale, into Hollowdown 2 Drop me at the Drowned Abbey A shortcut for trying things out. Only on servers that take commands
+  70 # 003-00.00-after-the-click.jpg L10 100% at 292,15.8,146 dawnroad near 6 | 
+  70      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+  70      news: The Dawnhold Road Safe ground
+  70      window: Carter Bram The Dawnhold Coach Dawnhold and back, twice a week, if the road's still there. I don't take the horses past the third milestone after dark. 1 Take me down the Dawnhold Road Out of the vale, into Hollowdown 2 Drop me at the Drowned Abbey A shortcut for trying things out. Only on servers that take commands
+  81 # 004-00.00-arrival.jpg L10 100% at -3253,39.8,1449 hollowdown:milestone near 10 | 
+  81      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+  81      prompt: F Talk to Ilse Garrod
+  81      news: The Aldermark
+  86 # 005-00.00-level-10.jpg L10 100% at -3253,39.8,1449 hollowdown:milestone near 10 | 
+  86      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+  86      prompt: F Talk to Ilse Garrod
+  86      news: Third Milestone Safe ground Where the coach from Briarvale turns round. The fourth one was stolen.
+  91 # 006-00.00-area-hollowdown_milestone.jpg L10 100% at -3253,39.8,1449 hollowdown:milestone near 10 | 
+  91      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+  91      prompt: F Talk to Ilse Garrod
+  91      news: Third Milestone Safe ground
+  96 # 007-00.00-new-work.jpg L10 100% at -3253,39.8,1449 hollowdown:milestone near 10 | to Ilse Garrod
+  96      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+  96      prompt: F Talk to Ilse Garrod
+  96      news: Third Milestone Safe ground
+ 105 # 008-00.01-talk.jpg L10 100% at -3253,39.8,1450 hollowdown:milestone near 10 | to Ilse Garrod
+ 105      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+ 105      news: Third Milestone Safe ground
+ 105      window: Ilse Garrod Keeper of the Milestone Nineteen Kitchens "Two wagons, nailed. Singing." I thought that it was drink. Reward +440 experience 2 79 Choose one 1 2 3 4 3 On you Quickhand Cloak +1 Armor, +2 Haste Hand it in and put it onEnter Hand it in BackEsc
+ 111 # 009-00.01-talk.jpg L10 100% at -3253,39.8,1450 hollowdown:milestone near 10 | to Ilse Garrod
+ 111      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown You are here
+ 111      news: Third Milestone Safe ground
+ 111      window: Ilse Garrod Keeper of the Milestone The Fourth One Was Stolen There used to be a fourth milestone. Somebody stole it, which tells you what kind of a country this is. Ask for Maud Tansley, in Wethercross. She'll want to know how many sheep you saw. Speak with Maud Tansley Wethercross, safe ground Reward +410 experience 80 AcceptEnter
+ 117 # 010-00.01-new-work.jpg L10 100% at -3253,39.8,1450 hollowdown:milestone near 10 | to Maud Tansley
+ 117      quests: The Fourth One Was Stolen Speak with Maud Tansley 740 m
+ 117      prompt: F Talk to Ilse Garrod
+ 117      news: The Fourth One They have the fourth milestone. Stop the cart
+ 139 # 011-00.14-fight-hollowdown_tollman.jpg L10 68% at -3184,40.3,1452  near 9 | fighting Tollman 284/539, my life 68%
+ 139      quests: The Fourth One Was Stolen Speak with Maud Tansley 670 m
+ 139      news: The Fourth One They have the fourth milestone. Stop the cart
+ 150      HELPED: nearly dead, healed: Tollman 9
+ 161 # 012-00.26-area-hollowdown_long_hedges.jpg L10 93% at -3166,41.4,1452 hollowdown:long_hedges near 10 | to Maud Tansley
+ 161      quests: The Fourth One Was Stolen Speak with Maud Tansley 650 m
+ 161      news: The Fourth One 0 of 10 Put your back into it: to the milestone || 65 || Copper Talisman of the Vigil +1 Power, −10 Health, +3 Spirit
+ 198 # 013-00.56-on-the-way.jpg L10 100% at -2974,53.0,1452 hollowdown:long_hedges near 6 | to Maud Tansley
+ 198      quests: The Fourth One Was Stolen Speak with Maud Tansley 460 m
+ 198      news: The Long Hedges Levels 8 to 9
+ 228 # 014-01.17-fight-hollowdown_tollman.jpg L10 63% at -2896,54.5,1446 hollowdown:long_hedges near 5 | fighting Tollman 225/482, my life 70%
+ 228      quests: The Fourth One Was Stolen Speak with Maud Tansley 380 m
+ 228      news: The Long Hedges Levels 8 to 9
+ 256      HELPED: nearly dead, healed: 
+ 268 # 015-01.45-fight-hollowdown_tollman.jpg L10 81% at -2818,45.5,1445 hollowdown:long_hedges near 7 | fighting Tollman 104/482, my life 81%
+ 268      quests: The Fourth One Was Stolen Speak with Maud Tansley 310 m
+ 268      news: The Long Hedges Levels 8 to 9
+ 308 # 016-02.15-on-the-way.jpg L10 100% at -2666,33.9,1457 hollowdown:long_hedges near 9 | to Maud Tansley
+ 308      quests: The Fourth One Was Stolen Speak with Maud Tansley 150 m
+ 308      news: One Short 4 of 10 There are more of them at the bend
+ 326 # 017-02.22-area-hollowdown_wethercross.jpg L10 100% at -2625,34.7,1472 hollowdown:wethercross near 5 | to Maud Tansley
+ 326      quests: The Fourth One Was Stolen Speak with Maud Tansley 110 m
+ 326      news: One Short They have their number again. One boot is still lying in the road.
+ 356 # 018-02.39-talk.jpg L10 100% at -2516,36.3,1486 hollowdown:wethercross near 24 | to Maud Tansley
+ 356      quests: The Fourth One Was Stolen Speak with Maud Tansley You are here
+ 356      news: Wethercross Safe ground
+ 356      window: Maud Tansley Bailiff of Hollowdown The Fourth One Was Stolen None. No, that's all right. The last three said "a few", and looked at the floor. You came past the hedges with your purse still on. I can use somebody like that. Reward +410 experience 80 I came as askedEnter BackEsc
+ 364 # 019-02.39-talk.jpg L10 100% at -2516,36.3,1486 hollowdown:wethercross near 24 | to Maud Tansley
+ 364      quests: The Fourth One Was Stolen Speak with Maud Tansley You are here
+ 364      news: Wethercross Safe ground
+ 364      window: Maud Tansley Bailiff of Hollowdown Four thousand head at Michaelmas. I've a chair and I've a pencil and I don't care to say the number now. 1 Write Down What Floats 2 Up to High Fold
+ 372 # 020-02.39-talk.jpg L10 100% at -2516,36.3,1486 hollowdown:wethercross near 25 | to Maud Tansley
+ 372      quests: Write Down What Floats See Maud Tansley You are here
+ 372      news: Wethercross Safe ground
+ 372      window: Maud Tansley Bailiff of Hollowdown Write Down What Floats Nether Staithe writes down for me what floats by. Barrels, planks, a drowned calf. Now the ferrywoman's crossed out "barrels" and not put anything instead. Go and ask Joan Keel what the word is. Speak with Joan Keel Nether Staithe, safe ground Reward +460 experience 95 AcceptEnter BackEsc
+ 381 # 021-02.40-talk.jpg L10 100% at -2516,36.3,1486 hollowdown:wethercross near 27 | to Maud Tansley
+ 381      quests: Write Down What Floats See Maud Tansley You are here
+ 381      news: Wethercross Safe ground
+ 381      window: Maud Tansley Bailiff of Hollowdown Up to High Fold Gaffer Noakes has counted sheep at High Fold for fifty years. This summer the number he sent me was a word. It means "some". Go up and see him. Take him this tobacco. Speak with Gaffer Noakes High Fold, safe ground Reward +410 experience 80 AcceptEnter BackEsc
+ 390 # 022-02.40-new-work.jpg L10 100% at -2516,36.3,1486 hollowdown:wethercross near 30 | to Dorrie Whitlock
+ 390      quests: Write Down What Floats 580 m || Up to High Fold 780 m || What They Took for It See Dorrie Whitlock 8 m
+ 390      prompt: F Talk to Maud Tansley
+ 390      news: Wethercross Safe ground
+ 402 # 023-02.41-talk.jpg L10 100% at -2523,36.2,1487 hollowdown:wethercross near 29 | to Dorrie Whitlock
+ 402      quests: Write Down What Floats 580 m || Up to High Fold 780 m || What They Took for It See Dorrie Whitlock You are here
+ 402      news: Wethercross Safe ground
+ 402      window: Dorrie Whitlock Innkeeper The Three Bellwethers. There was a fourth on the sign, but he wandered off. 1 What They Took for It 2 Show me your wares Your odds and ends are worth coin here 3 A room for the night 25% more experience from kills for 20 minutes. Free
+ 409 # 024-02.41-talk.jpg L10 100% at -2523,36.2,1487 hollowdown:wethercross near 29 | to Dorrie Whitlock
+ 409      quests: Write Down What Floats 580 m || Up to High Fold 780 m || What They Took for It See Dorrie Whitlock You are here
+ 409      news: Wethercross Safe ground
+ 409      window: Dorrie Whitlock Innkeeper What They Took for It When people had no pennies left, they took rings. Then boots. A woman came in here Tuesday in her stockings. It's all in their chests, down by the fires. Bring me five of those. Toll chests taken back The Long Hedges, levels 8 to 9 5 Reward +1030 experience 2 14 4 2 AcceptEnter BackEsc
+ 431 # 025-02.52-on-the-way.jpg L10 100% at -2544,34.2,1532 hollowdown:wethercross near 4 | to What They Took for It
+ 431      quests: Write Down What Floats 530 m || Up to High Fold 740 m || What They Took for It Toll chests taken back 0/5 200 m
+ 431      news: At Large 0 of 3 Get hold of her
+ 445      in the way: -2578.4,1566.5 towards -2692,1674
+ 447      in the way: -2578.4,1566.5 towards -2692,1674
+ 450      in the way: -2578.4,1566.5 towards -2692,1674
+ 457      in the way: -2578.4,1566.5 towards -2692,1674
+ 459      in the way: -2578.3,1566.6 towards -2692,1674
+ 464      in the way: -2578.4,1566.5 towards -2692,1674
+ 472 # 026-03.22-on-the-way.jpg L10 100% at -2588,29.5,1558 hollowdown:wethercross near 2 | to What They Took for It
+ 472      quests: Write Down What Floats 510 m || Up to High Fold 690 m || What They Took for It Toll chests taken back 0/5 160 m
+ 472      news: Wethercross Safe ground
+ 481      in the way: -2578.2,1566.2 towards -2692,1674
+ 485      in the way: -2578.4,1566.5 towards -2692,1674
+ 487      in the way: -2578.4,1566.4 towards -2692,1674
+ 494      in the way: -2578.4,1566.5 towards -2692,1674
+ 497      in the way: -2578.3,1566.6 towards -2692,1674
+ 499      in the way: -2578.4,1566.5 towards -2692,1674
+ 511 # 027-03.52-on-the-way.jpg L10 100% at -2578,28.6,1567 hollowdown:wethercross near 2 | to What They Took for It
+ 511      quests: Write Down What Floats 500 m || Up to High Fold 700 m || What They Took for It Toll chests taken back 0/5 160 m
+ 511      news: Wethercross Safe ground
+ 522      in the way: -2578.4,1566.5 towards -2692,1674
+ 526      in the way: -2578.3,1566.5 towards -2692,1674
+ 529      in the way: -2578.5,1566.4 towards -2692,1674
+ 538      in the way: -2578.4,1566.5 towards -2692,1674
+ 540      in the way: -2578.3,1566.6 towards -2692,1674
+ 544      in the way: -2578.4,1566.5 towards -2692,1674
+ 551 # 028-04.22-on-the-way.jpg L10 100% at -2573,28.4,1571 hollowdown:wethercross near 2 | to What They Took for It
+ 551      quests: Write Down What Floats 500 m || Up to High Fold 700 m || What They Took for It Toll chests taken back 0/5 160 m
+ 551      news: Wethercross Safe ground
+ 562      in the way: -2578.2,1566.6 towards -2692,1674
+ 564      in the way: -2577.9,1566.9 towards -2692,1674
+ 567      in the way: -2577.4,1566.1 towards -2692,1674
+ 574      in the way: -2578.4,1566.4 towards -2692,1674
+ 577      in the way: -2578.4,1566.5 towards -2692,1674
+ 581      in the way: -2578.4,1566.5 towards -2692,1674
+ 591 # 029-04.52-on-the-way.jpg L10 100% at -2579,29.0,1564 hollowdown:wethercross near 2 | to What They Took for It
+ 591      quests: Write Down What Floats 500 m || Up to High Fold 700 m || What They Took for It Toll chests taken back 0/5 160 m
+ 591      news: Wethercross Safe ground
+ 597      in the way: -2578.4,1566.5 towards -2692,1674
+ 599      in the way: -2578.4,1566.4 towards -2692,1674
+ 602      in the way: -2578.4,1566.4 towards -2692,1674
+ 609      in the way: -2578.4,1566.5 towards -2692,1674
+ 612      in the way: -2578.5,1566.4 towards -2692,1674
+ 615      HELPED: no further with What They Took for It (0), done for him
+ 635 # 030-05.23-on-the-way.jpg L10 100% at -2529,34.4,1533 hollowdown:wethercross near 6 | to Dorrie Whitlock
+ 635      quests: Write Down What Floats 530 m || Up to High Fold 760 m || What They Took for It Return to Dorrie Whitlock 45 m
+ 635      news: Wethercross Safe ground
+ 656 # 031-05.31-talk.jpg L10 100% at -2523,36.2,1488 hollowdown:wethercross near 22 | to Dorrie Whitlock
+ 656      quests: Write Down What Floats 580 m || Up to High Fold 780 m || What They Took for It Return to Dorrie Whitlock You are here
+ 656      news: Wethercross Safe ground
+ 656      window: Dorrie Whitlock Innkeeper What They Took for It That's the stockings woman's ring. That's her other ring. And a tooth with gold in, well, somebody will have noticed. Eat. You're not paying in here this week. Reward +1030 experience 2 14 4 2 Hand it inEnter BackEsc
+ 664 # 032-05.31-new-work.jpg L10 100% at -2523,36.2,1488 hollowdown:wethercross near 28 | to Perpetua Gaunt
+ 664      quests: Write Down What Floats 580 m || Up to High Fold 780 m || Four Dozen Candles See Perpetua Gaunt 18 m
+ 664      prompt: F Talk to Dorrie Whitlock
+ 664      news: Wethercross Safe ground
+ 679 # 033-05.34-talk.jpg L10 100% at -2539,36.1,1486 hollowdown:wethercross near 23 | to Perpetua Gaunt
+ 679      quests: Write Down What Floats 580 m || Up to High Fold 760 m || Four Dozen Candles See Perpetua Gaunt You are here
+ 679      news: Wethercross Safe ground
+ 679      window: Perpetua Gaunt Necessities Candles are up again. It's the abbey. They used to make ours, and now they're wet. 1 Four Dozen Candles 2 Show me your wares Your odds and ends are worth coin here
+ 688 # 034-05.34-talk.jpg L10 100% at -2539,36.1,1486 hollowdown:wethercross near 22 | to Perpetua Gaunt
+ 688      quests: Write Down What Floats 580 m || Up to High Fold 760 m || Four Dozen Candles See Perpetua Gaunt You are here
+ 688      news: Wethercross Safe ground
+ 688      window: Perpetua Gaunt Necessities Four Dozen Candles A nun from Nether Staithe paid me for four dozen candles, and left them on the counter. She'd heard the bell. Take them down to her. And ask Joan Keel first if she's eating. Ask Joan Keel about the Sister Nether Staithe, safe ground Take the candles to Philippa Nether Staithe, safe ground Reward +685 experience 1 43 4 2 AcceptEnter BackEsc
+ 708      in the way: -2496.5,1532.5 towards -2549,2069
+ 719 # 035-05.53-on-the-way.jpg L10 100% at -2491,34.3,1558 hollowdown:wethercross near 7 | to Joan Keel
+ 719      quests: Write Down What Floats 510 m || Up to High Fold 790 m || Four Dozen Candles Ask Joan Keel about the Sister 510 m
+ 719      news: Wethercross Safe ground
+ 750 # 036-06.13-area-hollowdown_millrace.jpg L10 100% at -2503,19.4,1688 hollowdown:millrace near 8 | to Joan Keel
+ 750      quests: Write Down What Floats 380 m || Up to High Fold 750 m || Four Dozen Candles Ask Joan Keel about the Sister 380 m
+ 788 # 037-06.43-on-the-way.jpg L10 100% at -2508,18.6,1885 hollowdown:millrace near 7 | to Joan Keel
+ 788      quests: Write Down What Floats 190 m || Up to High Fold 750 m || Four Dozen Candles Ask Joan Keel about the Sister 190 m
+ 788      news: The Millrace Levels 9 to 10 Three mills and no flour. Something has got into the wheels. || The Men She is writing you down. There is no column for it.
+ 811 # 038-06.57-area-hollowdown_staithe.jpg L10 100% at -2541,29.7,1962 hollowdown:staithe near 1 | to Joan Keel
+ 811      quests: Write Down What Floats 110 m || Up to High Fold 740 m || Four Dozen Candles Ask Joan Keel about the Sister 110 m
+ 839 # 039-07.14-talk.jpg L10 100% at -2549,19.7,2065 hollowdown:staithe near 17 | to Joan Keel
+ 839      quests: Write Down What Floats You are here || Up to High Fold 770 m || Four Dozen Candles Take the candles to Philippa 25 m
+ 839      news: Nether Staithe Safe ground
+ 839      window: Joan Keel Ferrywoman Eating? She eats standing up, at the window, so she can see the river. Tell Perpetua yes to the ham. 1 Write Down What Floats 2 The Ones I Don't Catch
+ 846 # 040-07.14-talk.jpg L10 100% at -2549,19.7,2065 hollowdown:staithe near 17 | to Joan Keel
+ 846      quests: Write Down What Floats You are here || Up to High Fold 770 m || Four Dozen Candles Take the candles to Philippa 25 m
+ 846      news: Nether Staithe Safe ground
+ 846      window: Joan Keel Ferrywoman Write Down What Floats She wants the word. People. You may tell her people. Two last night, and one of them had been under since before I was born. Reward +460 experience 95 I came as askedEnter BackEsc
+ 852 # 041-07.14-talk.jpg L10 100% at -2549,19.7,2065 hollowdown:staithe near 18 | to Joan Keel
+ 852      quests: Write Down What Floats You are here || Up to High Fold 770 m || Four Dozen Candles Take the candles to Philippa 25 m
+ 852      news: Nether Staithe Safe ground
+ 852      window: Joan Keel Ferrywoman My father had this boat. He'd say the river's a road that's in a hurry. 1 Face Up on the Bank 2 The Ones I Don't Catch
+ 859 # 042-07.14-talk.jpg L10 100% at -2549,19.7,2065 hollowdown:staithe near 22 | to Joan Keel
+ 859      quests: Up to High Fold 770 m || Four Dozen Candles Take the candles to Philippa 25 m
+ 859      news: Nether Staithe Safe ground
+ 859      window: Joan Keel Ferrywoman Face Up on the Bank Three mills, and not one turning. The river brings them down, and the grates stop them, and the wheels stop. Clear me five. When you see what it is, lay it face up. Grates cleared The Millrace, levels 9 to 10 5 Reward +1145 experience 2 38 One of these, when it is done AcceptEnter BackEsc
+ 866 # 043-07.14-talk.jpg L10 100% at -2549,19.7,2065 hollowdown:staithe near 23 | to Joan Keel
+ 866      quests: Up to High Fold 770 m || Four Dozen Candles Take the candles to Philippa 25 m
+ 866      news: Nether Staithe Safe ground
+ 866      window: Joan Keel Ferrywoman The Ones I Don't Catch They go past me, the ones I don't catch. I've two arms and a boat. There's a town at the bottom of the river, over the one bridge. Somebody there must do what I do. Go and see. Find whoever minds the bridge Reedwick, safe ground Reward +595 experience 1 49 2 AcceptEnter BackEsc
+ 873 # 044-07.14-new-work.jpg L10 100% at -2549,19.7,2065 hollowdown:staithe near 27 | to Face Up on the Bank
+ 873      quests: Up to High Fold 770 m || Four Dozen Candles Take the candles to Philippa 25 m || Face Up on the Bank 0/5 210 m || The Ones I Don't Catch 1030 m
+ 873      prompt: F Talk to Joan Keel
+ 873      news: Nether Staithe Safe ground
+ 880 # 045-07.14-new-work.jpg L10 100% at -2549,19.7,2065 hollowdown:staithe near 29 | to Sister Philippa
+ 880      quests: Up to High Fold 770 m || Four Dozen Candles Take the candles to Philippa 25 m || Face Up on the Bank 0/5 210 m || The Ones I Don't Catch 1030 m
+ 880      prompt: F Talk to Joan Keel
+ 880      news: Nether Staithe Safe ground || The Ones I Don't Catch Find whoever minds the bridge
+ 895 # 046-07.18-talk.jpg L10 100% at -2528,18.9,2077 hollowdown:staithe near 30 | to Sister Philippa
+ 895      quests: Up to High Fold 7 m || Four Dozen Candles Take the candles to Philippa You are here || Face Up on the Bank 0/5 220 m || The Ones I Don't Catch 1020 m
+ 895      news: Nether Staithe: this stone knows you now.
+ 895      window: Sister Philippa Last of Saint Orla's Four Dozen Candles I thought, I'll count them again, I'm sure that's only forty-seven. That's why I'm alive, you know. Put them down there. No. No, light one. It's what they're for. Reward +685 experience 1 43 4 2 Hand it inEnter BackEsc
+ 895      ON TOP OF EACH OTHER: mini "N" x zone "Nether Staithe: this stone"
+ 903 # 047-07.18-talk.jpg L10 100% at -2528,18.9,2077 hollowdown:staithe near 30 | to Sister Philippa
+ 903      quests: Up to High Fold 7 m || Four Dozen Candles Take the candles to Philippa You are here || Face Up on the Bank 0/5 220 m || The Ones I Don't Catch 1020 m
+ 903      news: Nether Staithe Safe ground
+ 903      window: Sister Philippa Last of Saint Orla's A Penny Each Whoever the river gave up, we carried in, with a penny on each eye. For four hundred years. There are people lying along the Osiers. Would you look at their eyes? I need to know if they were ours. The drowned looked at The Osiers, levels 10 to 11 6 Reward +1260 experience 2 79 One of these, when it is done AcceptEnter
+ 911 # 048-07.19-new-work.jpg L10 100% at -2528,18.9,2077 hollowdown:staithe near 30 | to Face Up on the Bank
+ 911      quests: Up to High Fold 7 m || Face Up on the Bank 0/5 220 m || The Ones I Don't Catch 1020 m || A Penny Each The drowned looked at 0/6 330 m
+ 911      prompt: F Talk to Sister Philippa
+ 911      news: Nether Staithe Safe ground
+ 919 # 049-07.19-new-work.jpg L10 100% at -2528,18.9,2077 hollowdown:staithe near 30 | to A Penny Each
+ 919      quests: Up to High Fold 7 m || Face Up on the Bank 0/5 220 m || The Ones I Don't Catch 1020 m || A Penny Each The drowned looked at 0/6 330 m
+ 919      prompt: F Talk to Sister Philippa
+ 919      news: Nether Staithe Safe ground
+ 939 # 050-07.27-on-the-way.jpg L10 100% at -2549,22.4,2117 hollowdown:staithe near 23 | to A Penny Each
+ 939      quests: Up to High Fold 45 m || Face Up on the Bank 0/5 260 m || The Ones I Don't Catch 980 m || A Penny Each The drowned looked at 0/6 290 m
+ 939      prompt: F Talk to Villager
+ 939      news: Nether Staithe Safe ground
+ 952 [page error] RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
+    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
+    at fr
+ 958 [page error] RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
+    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
+    at fr
+ 965 # 051-07.44-area-hollowdown_osiers.jpg L10 100% at -2543,26.6,2231 hollowdown:osiers near 5 | to A Penny Each
+ 965      quests: Up to High Fold 160 m || Face Up on the Bank 0/5 370 m || The Ones I Don't Catch 880 m || A Penny Each The drowned looked at 0/6 180 m
+ 973 [page error] RangeError: Maximum call stack size exceeded
+    at Object.yards [as onYards] (http://127.0.0.1:5493/src/render/env/continent/index.ts:106:57)
+    at Object.work (http://127.0.0.1:5493/src/render/env/continent/built.ts:428:19)
+    at work (http://127.0.0.1:5493/src/render/env/continent/index.ts:142:126)
+    at Object.update (http://127.0.0.1:5493/src/render/env/continent/index.ts:198:17)
+    at fr
+1004 # 052-08.14-on-the-way.jpg L10 95% at -2522,19.9,2347 hollowdown:osiers near 4 | fighting Unclaimed Dead 438/697, my life 95%
+1004      quests: Up to High Fold 270 m || Face Up on the Bank 0/5 480 m || The Ones I Don't Catch 790 m || A Penny Each The drowned looked at 0/6 60 m
+1004      news: The Osiers Levels 10 to 11
+1018      HELPED: nearly dead, healed: Osier Croaker 11
+1042 # 053-08.44-on-the-way.jpg L10 100% at -2546,24.3,2431 hollowdown:osiers near 7 | at work on Washed Ashore
+1042      quests: Up to High Fold 360 m || Face Up on the Bank 0/5 570 m || The Ones I Don't Catch 710 m || A Penny Each The drowned looked at 1/6 Right here
+1042      prompt: F Look at the eyes
+1042      news: The Osiers Levels 10 to 11
+1081 # 054-09.14-on-the-way.jpg L10 100% at -2558,30.5,2491 hollowdown:osiers near 6 | to A Penny Each
+1081      quests: Up to High Fold 420 m || Face Up on the Bank 0/5 630 m || The Ones I Don't Catch 660 m || A Penny Each The drowned looked at 4/6 60 m
+1081      news: The Osiers Levels 10 to 11 || A Penny Each The drowned looked at 4/6
+1120 # 055-09.44-on-the-way.jpg L10 100% at -2549,21.4,2382 hollowdown:osiers near 5 | to Sister Philippa
+1120      quests: Up to High Fold 310 m || Face Up on the Bank 0/5 520 m || The Ones I Don't Catch 750 m || A Penny Each Return to Sister Philippa 300 m
+1120      news: The Osiers Levels 10 to 11
+1159 # 056-10.14-on-the-way.jpg L10 58% at -2548,24.9,2243 hollowdown:osiers near 5 | fighting Unclaimed Dead 47/596, my life 58%
+1159      quests: Up to High Fold 170 m || Face Up on the Bank 0/5 390 m || The Ones I Don't Catch 870 m || A Penny Each Return to Sister Philippa 170 m
+1159      news: The Osiers Levels 10 to 11
+1164      HELPED: nearly dead, healed: Unclaimed Dead 10
+1200 # 057-10.44-on-the-way.jpg L10 100% at -2539,19.7,2093 hollowdown:staithe near 28 | to Sister Philippa
+1200      quests: Up to High Fold 19 m || Face Up on the Bank 0/5 240 m || The Ones I Don't Catch 1000 m || A Penny Each Return to Sister Philippa 19 m
+1200      prompt: F Open your storehouse
+1200      news: Nether Staithe Safe ground
+1216 # 058-10.48-talk.jpg L10 100% at -2528,18.9,2078 hollowdown:staithe near 34 | to Sister Philippa
+1216      quests: Up to High Fold 8 m || Face Up on the Bank 0/5 220 m || The Ones I Don't Catch 1020 m || A Penny Each Return to Sister Philippa You are here
+1216      news: Nether Staithe Safe ground
+1216      window: Sister Philippa Last of Saint Orla's A Penny Each Round marks, like a coin has lain there. So somebody laid them out properly. And then somebody took the pennies back. I knew every hand in that house. I am going to go through them one by one. Reward +1260 experience 2 79 Choose one 1 2 On you Copper Choker of the Vigil −1 Health, −1 Critical, +2 Spirit Hand it inEnter
+1224 # 059-10.49-loot.jpg L10 100% at -2528,18.9,2078 hollowdown:staithe near 32 | to Sister Philippa
+1224      quests: Up to High Fold 8 m || Face Up on the Bank 0/5 220 m || The Ones I Don't Catch 1020 m || A Penny Each Return to Sister Philippa You are here
+1224      news: Nether Staithe Safe ground
+1224      window: Reward Copper Choker of the Vigil −1 Health, −1 Critical, +2 Spirit Wear
+1232 # 060-10.49-new-work.jpg L10 100% at -2528,18.9,2078 hollowdown:staithe near 30 | to Face Up on the Bank
+1232      quests: Up to High Fold 8 m || Face Up on the Bank Grates cleared 0/5 220 m || The Ones I Don't Catch 1020 m
+1232      prompt: F Talk to Sister Philippa
+1232      news: Nether Staithe Safe ground
+1269 # 061-11.14-on-the-way.jpg L10 100% at -2498,19.8,1918 hollowdown:millrace near 3 | at work on Choked Grate
+1269      quests: Up to High Fold 160 m || Face Up on the Bank Grates cleared 0/5 60 m || The Ones I Don't Catch 1180 m
+1269      news: The Millrace Levels 9 to 10 Three mills and no flour. Something has got into the wheels.
+1290 the end {"played":691449.9999999913,"deaths":0,"level":10,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:spinners","tale:birds","tale:north","tale:sashes","tale:signal","tale:barrows","tale:bones","tale:words","tale:crown","tale:king","tale:book","tale:road","tale:deserter","tale:eggs","tale:levy","tale:orders","tale:stolen","tale:receipts","tale:rusk","tale:grole","tale:code","tale:crossed_out","tale:roll","tale:moonpetal","tale:silkmother","tale:tallowick","tale:wicks","tale:short","tale:mudwallow","tale:well","tale:boglings","tale:greymaw","tale:pelts","tale:hens","tale:sacks","tale:wax","tale:nineteen","tale:hollowdown:arrivals","tale:hollowdown:tollgate","tale:hollowdown:small_change","tale:hollowdown:downriver","tale:hollowdown:chandler","tale:hollowdown:pennies"],"log":["tale:hollowdown:to_the_fold ready 0","tale:hollowdown:face_up active 1","tale:sallowfen:further_down ready 0"]}
