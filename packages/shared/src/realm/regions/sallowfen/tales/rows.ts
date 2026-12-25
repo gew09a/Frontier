@@ -25,7 +25,7 @@ export const ROWS: Readonly<Record<string, TaleDraft>> = {
     calls: 'If I stop, push. Not hard. I am soft at the back.',
     wait: 'If I stop, push. Not hard. I am soft at the back.',
     done: 'It was a toad. I sat eleven weeks for a toad.\n\nIt ate a thing that is not food, and it cried, and we brought it supper. I think I will go on sitting. But I will sit where I can see.',
-    goals: [escort('dribble', 'bellwater', [['pew_bogling', 'pew_bogling'], ['pew_bogling', 'bogling_deacon']], 13, 'Dribble walked to the voice', 'There. That is the voice. It has a mouth. It has a rope hanging out of the mouth. Oh, it is very fat, and it does not look well at all.')], pay: { gear: ['ring', 'neck'] },
+    goals: [escort('dribble', 'bellwater', [['pew_bogling'], ['bogling_deacon']], 13, 'Dribble walked to the voice', 'There. That is the voice. It has a mouth. It has a rope hanging out of the mouth. Oh, it is very fat, and it does not look well at all.')], pay: { gear: ['ring', 'neck'] },
   },
   compline: {
     level: 14, name: 'Compline', giver: 'osk', after: ['bearers'], hard: true, weight: 1.6,
@@ -41,6 +41,6 @@ export const ROWS: Readonly<Record<string, TaleDraft>> = {
     calls: 'He says there\'s not much round here that\'d stay away from a bell!',
     wait: 'It\'s on the bank a little way up from the tents. Once is enough.',
     done: 'That\'s a proper sound. With the pan your heart would stop, and it\'d be soup.\n\nYour boglings have come. They\'re on the bank, in rows, sixty or so. One\'s brought a dish. I think I\'ll send it back with something in it.',
-    goals: [defend('hung_bell', [['pew_bogling', 'pew_bogling'], ['settled', 'settled'], ['settled', 'late_passenger', 'pew_bogling']], 15, 'The bell rung', 'hurry_bend')], pay: { gear: ['hands', 'shoulders'] },
+    goals: [defend('hung_bell', [['pew_bogling'], ['settled'], ['late_passenger']], 15, 'The bell rung', 'hurry_bend')], pay: { gear: ['hands', 'shoulders'] },
   },
 };

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PAINTED, worldUniforms } from '../../materials/index.ts';
+import { PAINTED, thrift, worldUniforms } from '../../materials/index.ts';
 import { lightUniforms } from './light.ts';
 
 /**
@@ -39,6 +39,7 @@ float tones( float body, float dab ) { float b = body + dab * 0.14; return mix( 
   float s = max( dot( d, uSun ), 0.0 ), side = dot( normalize( d.xz + 1e-5 ), normalize( uSun.xz + 1e-5 ) ) * 0.5 + 0.5;
   col = mix( col, uDawn, uGlow * exp( - up * 5.5 ) * ( 0.22 + 0.70 * side * side * side ) );
 
+#ifndef CALM
   // Stars, fixed to the turning sky, and a band of them.
   float dark = uNight * smoothstep( 0.02, 0.22, up );
   if ( dark > 0.01 ) {
@@ -52,11 +53,13 @@ float tones( float body, float dab ) { float b = body + dab * 0.14; return mix( 
   float m = dot( d, uMoon );
   if ( m > 0.999 && uNight > 0.01 ) col = mix( col, vec3( 0.80, 0.83, 0.90 ) * ( 0.72 + 0.36 * n2( d.xy * 90.0 + d.z * 40.0 ) ), smoothstep( 0.99945, 0.99955, m ) * uNight );
   col += vec3( 0.20, 0.25, 0.38 ) * pow( max( m, 0.0 ), 90.0 ) * uNight * 0.5;
+#endif
 
   // The sun, and the shine of the air around it.
   float shine = ( 1.0 - uDusk ) * ( 1.0 - uNight * 0.9 );
   col += uSunCol * ( pow( s, 6.0 ) * 0.07 + pow( s, 48.0 ) * 0.20 + pow( s, 600.0 ) * 0.5 ) * shine;
 
+#ifndef CALM
   // Curtains of light in the north.
   if ( uAurora > 0.01 && d.y > 0.02 ) {
     vec2 a = d.xz / ( d.y + 0.22 );
@@ -76,6 +79,7 @@ float tones( float body, float dab ) { float b = body + dab * 0.14; return mix( 
     col = mix( col, mix( uHigh * 0.7, vec3( 0.42, 0.20, 0.52 ), w ), 0.55 * uWild * smoothstep( 0.0, 0.3, d.y ) );
     col += tone * rent * uWild * ( 0.75 + 0.25 * sin( uTime * 0.6 + r * 3.0 ) );
   }
+#endif
 
   if ( d.y > 0.0 ) {
     vec2 uv = d.xz / ( d.y + 0.11 ), drift = vec2( uTime * 0.0050, uTime * 0.0018 );
@@ -84,6 +88,9 @@ float tones( float body, float dab ) { float b = body + dab * 0.14; return mix( 
     float streak = smoothstep( 0.50, 0.86, fbm( vec2( uv.x * 0.30 + uv.y * 0.16, uv.y * 1.35 - uv.x * 0.2 ) + drift * 1.7 + 40.0 ) ) * smoothstep( 0.05, 0.3, d.y );
     col = mix( col, lit, streak * 0.42 * ( 1.0 - uCover * 0.6 ) );
     vec3 flare = uFlash * vec3( 0.55, 0.60, 0.85 ) * pow( max( dot( d, uFlashDir ), 0.0 ), 5.0 );
+#ifdef CALM
+    const float closed = 0.0;
+#else
     float closed = smoothstep( 0.52, 0.82, uCover );
     if ( closed > 0.0 ) {
       // A lid from edge to edge: a broad shape first, then everything that crumbles off it.
@@ -97,10 +104,11 @@ float tones( float body, float dab ) { float b = body + dab * 0.14; return mix( 
       heap = mix( heap, vec3( 0.62, 0.17, 0.05 ), uEmber * exp( - up * 5.0 ) * smoothstep( 0.35, 0.8, c ) * 0.55 );
       col = mix( col, heap, dense * closed * smoothstep( 0.012, 0.16, d.y ) * 0.96 );
     }
+#endif
     // Heaps in three rows round the horizon, the far ones first: flat below, and above one ball upon another.
     if ( d.y < 0.55 && uDusk < 0.99 ) {
       float az = atan( d.x, d.z ) / 6.2831853 + 0.5, side = sin( atan( uSun.x, uSun.z ) - atan( d.x, d.z ) );
-      for ( int k = 0; k < 3; k ++ ) {
+      for ( int k = FIRST_ROW; k < 3; k ++ ) {
         vec4 row = k == 0 ? vec4( 0.024, 0.070, 30.0, 0.50 ) : k == 1 ? vec4( 0.050, 0.135, 16.0, 0.25 ) : vec4( 0.095, 0.270, 8.0, 0.06 ); // foot, height, how many round, air before it
         float high = ( d.y - row.x ) / row.y;
         if ( high < - 0.06 || high > 1.5 ) continue;
@@ -110,12 +118,20 @@ float tones( float body, float dab ) { float b = body + dab * 0.14; return mix( 
         // The outline: round heads, the big ones carrying small ones, and crumbs only at the very edge.
         vec2 q = vec2( u * 3.0, high * 1.7 + P );
         float r = ball( q, P * 3.0 ) * 0.62 + ball( q * 2.0 + vec2( 1.0, 3.7 ), P * 6.0 ) * 0.26, rim_ = lift * 1.12 + ( r - 0.42 ) * 0.60 * smoothstep( 0.02, 0.40, high ) - high;
+#ifdef THRIFTY
+        float f = rim_;
+#else
         float f = rim_ + ( ball( q * 5.0 + vec2( 0.0, 4.0 ), P * 15.0 ) * 0.10 + ball( q * 11.0 + vec2( 0.0, 6.0 ), P * 33.0 ) * 0.05 - 0.07 ) * ( 1.0 - smoothstep( 0.05, 0.30, rim_ ) );
+#endif
         ${PAINTED ? 'float dab = ball( q * 4.0 + vec2( 0.0, 2.3 ), P * 12.0 ) - 0.55; f += dab * 0.13 * ( 1.0 - smoothstep( 0.02, 0.26, rim_ ) );' : ''}
         float dense = smoothstep( 0.0, ${PAINTED ? '0.075 - 0.012 * float( k )' : '0.16 - 0.025 * float( k )'}, f ) * smoothstep( - 0.06, 0.05, high + ( r - 0.5 ) * 0.08 ) * smoothstep( 0.0, 0.14, lift );
         if ( dense < 0.004 ) continue;
         // Inside, light that rolls over large forms: bright on top and toward the sun, blue below, and nowhere a crease.
+#ifdef THRIFTY
+        float body = clamp( 0.28 + 0.58 * smoothstep( - 0.05, 0.85, high / max( lift, 0.25 ) ) + ( r - 0.45 ) * 0.34, 0.0, 1.0 ) * ( 1.0 - 0.45 * closed );
+#else
         float body = clamp( 0.28 + 0.58 * smoothstep( - 0.05, 0.85, high / max( lift, 0.25 ) ) + ( swell( q, P * 3.0 ) - swell( q + vec2( side * 0.55, 0.62 ), P * 3.0 ) ) * 0.85 + ( r - 0.45 ) * 0.16, 0.0, 1.0 ) * ( 1.0 - 0.45 * closed );
+#endif
         ${PAINTED ? 'body = tones( body, dab );' : ''}
         vec3 heap = mix( uUnder, lit, smoothstep( 0.05, 0.95, body ) ) + uSunCol * ( 0.08 * smoothstep( 0.7, 1.0, body ) + pow( s, 10.0 ) * ( 1.0 - smoothstep( 0.0, 0.3, f ) ) * 0.7 ) * shine + flare * ( 0.3 + body );
         heap = mix( heap, vec3( 0.62, 0.17, 0.05 ), uEmber * ( 1.0 - smoothstep( 0.0, 0.5, high ) ) * 0.5 );
@@ -134,10 +150,11 @@ float tones( float body, float dab ) { float b = body + dab * 0.14; return mix( 
 
 export interface Sky { readonly mesh: THREE.Mesh; readonly u: Record<string, THREE.IUniform>; dispose(): void }
 
-export function createContinentSky(): Sky {
+/** `calm`: no night, no northern lights, no wound and no lid of clouds, ever: then nobody has to work them out. */
+export function createContinentSky(calm = false): Sky {
   const colour = (c: string): THREE.IUniform => ({ value: new THREE.Color(c) }), num = (v = 0): THREE.IUniform => ({ value: v }), dir = (): THREE.IUniform => ({ value: new THREE.Vector3(0, 1, 0) });
   const mat = new THREE.ShaderMaterial({
-    name: 'continent-sky', vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, depthWrite: false, fog: false,
+    name: 'continent-sky', vertexShader: VERT, fragmentShader: `${calm ? '#define CALM\n' : ''}${thrift.on ? '#define THRIFTY\n' : ''}#define FIRST_ROW ${thrift.on ? 1 : 0}\n${FRAG}`, side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
       uTime: worldUniforms.uTime, uHazeSun: worldUniforms.uHazeSun, uHazeDir: worldUniforms.uHazeDir, uSunCol: lightUniforms.uSunCol, uNight: lightUniforms.uNight,
       uCover: num(0.4), uAurora: num(), uWild: num(), uStorm: num(), uGlow: num(), uFlash: num(), uDusk: num(), uEmber: num(),

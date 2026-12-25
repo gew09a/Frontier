@@ -50,6 +50,21 @@ describe('command queue and time budget', () => {
     expect(c.queue.length).toBeLessThanOrEqual(1);
   });
 
+  it('loses nothing when the browser stood still for a third of a second, and what it had to say comes in one piece', () => {
+    // As seen in a real browser: 340 ms of silence, then what a frame may catch up on (15) and the next frames (3, 2) before the next tick, and more right after it.
+    for (const lumps of [[20, 3, 3], [18, 2, 6, 3], [19, 3, 5]]) {
+      const c = createPlayerControl();
+      let seq = 1, t = 1;
+      const feed = (n: number): void => { enqueueCommands(c, batch(seq, n), t * 50); seq += n; };
+      for (; t <= 20; t++) { feed(3); tick(c, t * 50); }
+      for (; t <= 27; t++) tick(c, t * 50);
+      for (const n of lumps) { feed(n); tick(c, t * 50); t++; }
+      for (let i = 0; i < 20; i++, t++) { feed(3); tick(c, t * 50); }
+      expect(c.dropped, lumps.join(' ')).toBe(0);
+      expect(c.queue.length).toBeLessThanOrEqual(1);
+    }
+  });
+
   it('after a long stall keeps the newest input, acks what it dropped, and carries no lasting lag', () => {
     const c = createPlayerControl();
     let t = 1, seq = 1;

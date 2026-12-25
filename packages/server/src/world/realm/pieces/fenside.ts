@@ -1,0 +1,118 @@
+import { PLACES, type PlaceId } from '@frontier/shared';
+import type { PlayerEntity } from '../../../sim/entities.ts';
+import type { Piece } from '../../vale/pieces.ts';
+import { across, passing } from './passing.ts';
+import { squareOf, wayFrom, type P } from './road.ts';
+
+/**
+ * Who one meets on the way in and between the villages of the Sallowfen, told like those of the Elderwood (woodside.ts). Whatever comes
+ * down belongs to whoever finds it, after a year and a day. All of them have found something, or lost it, or are looking at you to see which.
+ */
+const here = (p: PlayerEntity): boolean => p.level >= 11 && p.level <= 19;
+const fen = (hub: string): P => squareOf('sallowfen', hub);
+const place = (id: string): P => { const { x, z } = PLACES[`sallowfen:${id}` as PlaceId]; return { x, z }; };
+const meeting = passing(here, 18);
+
+// ── On the road in ──────────────────────────────────────────────────────────────
+
+/** In the fen one is called after whatever came down the river on the day one was born. */
+const NAME: Piece = meeting({
+  id: 'name', title: 'Whatever Comes Down', body: 'folk_child', name: 'A Boy With a Net', comes: 'A boy with a net on a pole is running towards you, and looking at your pockets',
+  opens: [['My sister\'s being born. I\'ve got to catch her name.', 3400], ['It\'s the first thing that comes down. There was a door, only we\'ve got a Halfdoor.', 4400], ['What have you got? Don\'t say an apple.', 2800]],
+  goes: 'It\'ll have to be Puddle, then! That\'s YOUR fault!', left: 'He has gone back to look at the puddle.',
+  stands: 'He is going through your pockets',
+  stays: [['A bootlace! Wait there.', 2600], ['I threw it in up there, and I got it out down here. So it came down. You saw it come down.', 4800], ['Bootlace Cauldron. That\'s pretty, that is.', 3000]],
+  end: { good: 'In Reedwick somebody has been named after your bootlace.', bad: 'Somewhere in Reedwick a very small person is called Puddle.' },
+  share: 0.3, coins: 4,
+}, () => wayFrom('sallowfen', fen('reedwick'), squareOf('hollowdown', 'high_fold'), 215));
+
+// ── From Reedwick to the Drift ──────────────────────────────────────────────────
+
+const CHAIR: Piece = meeting({
+  id: 'chair', title: 'A Year and a Day', body: 'folk_farmer', name: 'A Man With a Chair', with: { body: 'carried_chair', ahead: 0.62, up: 0.5, down: true }, comes: 'A man is coming along the way with a chair held out in front of him',
+  opens: [['It came down Tuesday. It\'s not mine for a year and a day.', 3600], ['If I put it down, somebody could find it.', 3000], ['You wouldn\'t sit on it for me? Sitting isn\'t finding.', 3400]],
+  goes: 'No, you\'re right! I\'d only have had to ask you for it back!', left: 'He is changing arms.',
+  stands: 'He has put it down behind you',
+  stays: [['Ahh.', 2400], ['Three days. I\'ve had my dinner standing up with it.', 3400], ['That\'ll do. Up you get, before it starts to like you.', 3400], ['Here. The wife gave me that for Wednesday.', 3000]],
+  end: { good: 'He has picked it up again. It is nobody\'s chair, and he takes very good care of it.', bad: 'Behind you somebody is standing quite still beside a chair.' },
+  share: 0.3, coins: 6, goods: { stew: 1 },
+}, () => across(fen('reedwick'), place('drift'), 170));
+
+// ── From Reedwick out to the west ───────────────────────────────────────────────
+
+/** The Dry Land Company sells by the acre. */
+const ACRE: Piece = meeting({
+  id: 'acre', title: 'It Has an Aspect', body: 'folk_peddler', name: 'A Gentleman With a Mallet', comes: 'A gentleman with a mallet and a bundle of stakes is coming towards you, lifting his feet very high',
+  opens: [['Mind the wall, please. You\'re in the parlour.', 3000], ['Eleven acres. Sold on Monday, to a gentleman in Dawnhold. He has seen a drawing.', 4200], ['The sea comes as far as the pantry. We put that it has an aspect.', 3800]],
+  goes: 'Through the WALL! Well! One can have that moved!', left: 'He has moved the wall.',
+  stands: 'He is looking at you as if you were furniture',
+  stays: [['Would you stay like that? With your arms folded?', 3200], ['I only want to see somebody stand in it.', 3000], ['Nobody ever has. Thank you. One almost believes it oneself.', 3800]],
+  end: { good: 'You have lived there for a quarter of a minute. He has put it down as two families.', bad: 'You have walked out through the parlour, and he has knocked in a stake behind you.' },
+  share: 0.3, coins: 30,
+}, () => across(fen('reedwick'), place('longreed'), 125));
+
+// ── From Reedwick down to Hurry Bend ────────────────────────────────────────────
+
+/** Two miles of mud that looks like one. In Mudhaven they have a way of crossing it. */
+const BOARDS: Piece = meeting({
+  id: 'boards', title: 'Never Stop', body: 'folk_fisher', name: 'A Man With a Board on Each Foot', comes: 'A man with a board tied to each foot is coming over the wet, very fast',
+  opens: [['Don\'t stop! You never want to stop, on this!', 3000], ['My uncle stopped. He\'d seen a nice bird.', 3200], ['We hang the washing on him. He was always a help.', 3400]],
+  goes: 'That\'s it! That\'s the way! As if you owed it money!', left: 'He is very pleased with you.',
+  stands: 'He is looking at your feet',
+  stays: [['You\'ve stopped.', 2400], ['No, no. It suits you. Some people have the build for it.', 3600], ['I\'ll tell them you\'re here. There\'s always somebody with a line to hang.', 3800], ['Rub that on your knees, when they start to go cold.', 3400]],
+  end: { good: 'You have lifted one foot, and then the other. They both came.', bad: 'He is out of sight. He has not stopped.' },
+  share: 0.3, coins: 5, goods: { bark: 1 },
+}, () => wayFrom('sallowfen', fen('reedwick'), fen('waiting'), 330));
+
+// ── Between Longreed and the Bellwater ──────────────────────────────────────────────
+
+/** Long before one is told who keeps what comes, and why. */
+const TOES: Piece = meeting({
+  id: 'toes', title: 'Not Yet Collected', body: 'fen_hag', name: 'Somebody in a Clean Apron', comes: 'Somebody in a clean apron is coming up behind you. She leaves very long footprints', meant: (p) => here(p) && p.level >= 13,
+  opens: [['Don\'t get up. Nobody ever has to get up.', 3000], ['One traveller. Brown, mostly. Some wear.', 3200], ['And has anybody lost you?', 2800]],
+  goes: 'Not yet, then! I\'ll leave the line empty!', left: 'She has left the line empty.',
+  stands: 'She is tying something to your sleeve',
+  stays: [['Hold still. It\'s only string.', 2800], ['If they ask, I can say where I saw you. They do ask. It\'s mostly afterwards.', 4400], ['There\'s mud on your knee. No, leave it. That\'s how they\'ll know you.', 3800]],
+  end: { good: 'There is a label on your sleeve. It says "Not yet", in a very tidy hand.', bad: 'Somewhere there is a list with you on it, and the line beside you is empty.' },
+  share: 0.35, coins: 7, goods: { potion: 1 },
+}, () => { const { x, z } = place('folly'); return { x: x - 110, z: z - 230 }; });
+
+// ── From Hurry Bend to the Waiting ──────────────────────────────────────────────
+
+const EARS: Piece = meeting({
+  id: 'ears', title: 'He Says It to Cows', body: 'folk_farmwife', name: 'A Woman With a Drawing', comes: 'A woman is coming towards you with a sheet of paper held flat against her',
+  opens: [['Have you seen him? It isn\'t like. I can\'t do ears.', 3400], ['He\'d have said good morning to you. He says it to cows.', 3600]],
+  goes: 'He\'s taller than that! I ran out of paper!', left: 'She has turned it over, with the face inwards.',
+  stands: 'She is holding it up for you',
+  stays: [['No.', 2800], ['No, well. You looked, though. Most people look at me.', 3800], ['That\'s eleven now who\'d know him if he came by. That\'s nearly a street.', 4400]],
+  end: { good: 'You would know him now. The ears are very bad.', bad: 'Behind you somebody is asking the next one.' },
+  share: 0.35, coins: 3, goods: { stew: 1 },
+}, () => wayFrom('sallowfen', fen('waiting'), fen('reedwick'), 235));
+
+// ── From Hurry Bend to the Posts ────────────────────────────────────────────────
+
+/** Whoever is laid to keep gets a post, with his face on it. It is well to have thought about that before. */
+const FACE: Piece = meeting({
+  id: 'face', title: 'A Tuesday One', body: 'folk_farmer', name: 'A Man Holding His Face Still', comes: 'A man is coming along the way with great care, as if he had something full to the brim',
+  opens: [['Don\'t make me laugh. Is it a good one?', 3000], ['He\'s carving me at four. It\'ll be up there for good, so it ought to be a Tuesday one.', 4400], ['I\'ve had it since breakfast.', 2600]],
+  goes: 'Now you\'ve made me LAUGH! Now I can start again!', left: 'He is starting again, with the eyebrows.',
+  stands: 'He is waiting for you to say something',
+  stays: [['Don\'t say that it\'s like my father.', 3200], ['It IS like my father.', 3000], ['Well. He\'s got the post next to it. It\'ll look tidy.', 3800], ['You have this. I shan\'t want it with that face.', 3200]],
+  end: { good: 'There will be two of them side by side, with the same chin.', bad: 'He has gone by, very level, and has not looked round.' },
+  share: 0.3, coins: 9, goods: { might: 1 },
+}, () => across(place('posts'), place('hurry_bend'), 285));
+
+// ── From the Waiting to the Keeping ─────────────────────────────────────────────
+
+/** What comes is dried, and dusted, and put on a shelf. Now and then nobody has asked for it. */
+const NEARLY: Piece = meeting({
+  id: 'nearly', title: 'Nearly', body: 'folk_fisher', name: 'A Man Who Has Been Kept', comes: 'A man is coming towards you, one step at a time. He has been dusted', meant: (p) => here(p) && p.level >= 14,
+  opens: [['What day is it? No, that\'s no good. What YEAR?', 3400], ['I only fell in. She dried me, and I had a place on a shelf, between two clocks.', 4200], ['Neither of them went. It was ever so quiet.', 3200]],
+  goes: 'As late as THAT? Then she\'ll have eaten without me!', left: 'He is counting it out on his fingers.',
+  stands: 'He is showing you his label',
+  stays: [['"Nearly." I\'ve thought about that a good deal.', 3600], ['She said, if nobody\'s asked by Thursday, I might as well go home.', 3800], ['Which way is it? No, don\'t tell me. Point.', 3400]],
+  end: { good: 'You have pointed. He has thought about it, and gone the other way.', bad: 'He has stopped somebody else, and is asking for the year.' },
+  share: 0.35, coins: 6, goods: { potion: 1 },
+}, () => across(fen('waiting'), place('keeping'), 165));
+
+export const FENSIDE: readonly Piece[] = [NAME, CHAIR, ACRE, BOARDS, TOES, EARS, FACE, NEARLY];
