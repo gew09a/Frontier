@@ -11,7 +11,7 @@ import { simulate, spawnUnit } from './simulate.ts';
 /**
  * What there is to take and how one works at it: a row for each, first from ten metres off, then the blows one after the other, seen
  * past the shoulder as in the game, and last what is left. A white dot is where sparks and chips come from.
- *   ?mode=craft&list=bloom,lark_ash,nettle,hide,smith,leatherworker[&unit=warrior][&yaw=140]
+ *   ?mode=craft&list=bloom,lark_ash,nettle,hide,smith,leatherworker[&unit=warrior][&yaw=140][&side]   `side`: the blows from his left, to see what they land on
  */
 const WORK: Readonly<Record<string, readonly [clip: string, tool: string, off: number, high: number, land: number]>> = {
   metal: ['mine', 'tool_pick/iron', 1.8, 0.62, 0.9], timber: ['hew', 'tool_hatchet/iron', 0.95, 0.46, 0.2], fibre: ['reap', 'tool_hook/iron', 1.6, 0.42, 0.8],
@@ -31,18 +31,18 @@ export function craftScene(q: URLSearchParams, renderer: THREE.WebGLRenderer): v
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshToonMaterial({ color: '#7b8052' })); floor.receiveShadow = true; scene.add(rig.group, floor);
     const shape = (taken: boolean): THREE.Mesh => { const next = propGeometrySliced(nodeProp(m!, 1, taken), 4000); let g = next(); while (!g) g = next(); const o = new THREE.Mesh(g, toonStructureMaterial()); o.castShadow = o.receiveShadow = true; o.position.set(0, m!.family === 'metal' ? -0.12 : -0.03, off); o.scale.setScalar(LARGE[m!.family] ?? 1); o.rotation.y = m!.family === 'timber' ? Math.PI / 2 : Math.PI; return o; };
     const whole = m ? shape(false) : null, rest = m ? shape(true) : null;
-    if (station) { const batch = createWorldBatch(60, ['smithy_room', 'armory_room']); batch.add(station === 'smith' ? 'smithy_room' : 'armory_room', 0, 0, 0, off, Math.PI, 1, 1, 1, 400, 900); batch.refresh(0, 0); scene.add(batch.mesh); }
+    if (station) { const batch = createWorldBatch(60, ['smithy_room', 'armory_room']); batch.add(station === 'smith' ? 'smithy_room' : 'armory_room', 0, 0, 0, off, Math.PI, 1, 1, 1, 400, 900); batch.refresh(); scene.add(batch.mesh); }
     const dot = new THREE.Mesh(new THREE.SphereGeometry(0.035), new THREE.MeshBasicMaterial({ color: '#ffffff' })); dot.position.set(0, high, off - land); scene.add(dot);
     if (whole) scene.add(whole);
     rig.follow(new THREE.Vector3(0, 0.6, off / 2));
     const times = [-1, beats[0]! - 0.09, beats[0]!, beats[1]!, beats[2]!, 0.99];
     times.forEach((p, col) => {
-      const v = spawnUnit(`${unit}+mainhand/${tool}`), far = col === 0, last = col === cols - 1;
+      const v = spawnUnit(unit); v.setTool?.(`mainhand/${tool}`); const far = col === 0, last = col === cols - 1, look = q.has('side') && !far ? (90 * Math.PI) / 180 : turn;
       if (p < 0) simulate(v, unit, 'idle', 0); else simulate(v, unit, `cast:${clip}`, (p * ms) / 1000, ms);
       if (last && whole && rest) { scene.remove(whole); scene.add(rest); }
       v.object.position.set(far ? -1.9 : 0, 0, far ? off - 0.6 : 0); dot.visible = !far; scene.add(v.object);
       const at = new THREE.Vector3(0, 0.75, off * 0.55), d = far ? 11 : 5, pitch = 0.24;
-      camera.position.set(Math.sin(turn) * Math.cos(pitch) * d, 0.75 + Math.sin(pitch) * d, at.z + Math.cos(turn) * Math.cos(pitch) * d); camera.lookAt(at); camera.updateMatrixWorld();
+      camera.position.set(Math.sin(look) * Math.cos(pitch) * d, 0.75 + Math.sin(pitch) * d, at.z + Math.cos(look) * Math.cos(pitch) * d); camera.lookAt(at); camera.updateMatrixWorld();
       finish.render(scene, camera);
       ctx.drawImage(renderer.domElement, col * W, row * H, W, H);
       ctx.font = '600 12px system-ui'; ctx.fillStyle = '#fff8e6'; ctx.shadowColor = '#000'; ctx.shadowBlur = 3; ctx.fillText(far ? `${id}, from 11 m` : last ? 'what is left' : `${Math.round(p * ms)} ms`, col * W + 8, row * H + H - 8); ctx.shadowBlur = 0;
