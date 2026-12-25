@@ -49,7 +49,7 @@ function patches(p: Uint8Array, wide: number, tall: number, out: Float32Array): 
   return out;
 }
 
-export interface Pop { layer: Layer | 'turning'; /** Metres along the route. */ at: number; /** Share of the picture, 0..1, and how strongly it changed there, 0..1. */ share: number; much: number }
+export interface Pop { layer: Layer | 'turning' | 'all'; /** Metres along the route. */ at: number; /** Share of the picture, 0..1, and how strongly it changed there, 0..1. */ share: number; much: number }
 
 /** Along the road that leads from one to the other; where there is none, straight on. */
 function pathOf(roads: readonly { points: readonly { x: number; z: number }[] }[], from: Spot, to: Spot, step: number): { x: number; z: number }[] {
@@ -69,6 +69,7 @@ export async function popsScene({ q, scene, camera, renderer }: EnvModeContext):
   const height = land === 'vale' ? valeHeight : contHeight, gl = renderer.getContext(), fog = new THREE.Fog(0, 1, 2), focus = new THREE.Vector3(), aim = new THREE.Vector3(), T = 40;
   scene.add(env.object); scene.fog = fog;
   let path: { x: number; z: number }[] = [], k = 0, step = 1, turn = 0, old = new Uint8Array(0), now = new Uint8Array(0), before = new Float32Array(0), after = new Float32Array(0), wide = 0, tall = 0;
+  let spots: Set<number> | null = null;
   const worst: (Pop & { a: Uint8Array; b: Uint8Array })[] = [];
 
   const draw = (into: Uint8Array): void => { renderer.info.reset(); renderer.setRenderTarget(null); renderer.render(scene, camera); gl.readPixels(0, 0, wide, tall, gl.RGBA, gl.UNSIGNED_BYTE, into); };
@@ -93,7 +94,9 @@ export async function popsScene({ q, scene, camera, renderer }: EnvModeContext):
 
   Object.assign(window, { __pops: {
     routes: ROUTES,
-    async begin(route: string, level: 0 | 2 | 3, by: number, t: number): Promise<number> {
+    /** `only`: look at these places alone, metres, and keep every one of them; on the way there one merely rides. */
+    async begin(route: string, level: 0 | 2 | 3, by: number, t: number, only: number[] | null = null): Promise<number> {
+      spots = only ? new Set(only.map((m) => Math.round(m / by))) : null;
       const r = ROUTES[route]!; step = by; k = turn = 0; worst.length = 0; dayClock.fixed = t; holdWeather([0, 0, 0]);
       path = pathOf(land === 'vale' ? VALE_ROADS : theLand().roads, r.from, r.to, step);
       wide = gl.drawingBufferWidth; tall = gl.drawingBufferHeight; old = new Uint8Array(wide * tall * 4); now = new Uint8Array(wide * tall * 4); before = new Float32Array(Math.floor(wide / PATCH) * Math.floor(tall / PATCH) * 3); after = new Float32Array(before.length);
@@ -107,10 +110,12 @@ export async function popsScene({ q, scene, camera, renderer }: EnvModeContext):
     go(): Pop[] | null {
       const found: Pop[] = [];
       if (k < path.length - 1) {
-        place(++k); first(); probe.after = (layer) => compare(layer, found);
+        place(++k); if (spots && !spots.has(k)) { env.update(step / RIDES, T, focus, camera); return found; }
+        if (spots) { first(); const a = old.slice(); env.update(step / RIDES, T, focus, camera); air(); compare('light', found); worst.splice(0, worst.length, ...worst.filter((w) => w.layer === 'all')); worst.push({ layer: 'all', at: k * step, share: 0, much: 1 - k / 1e4, a, b: old.slice() }); return found; }
+        first(); probe.after = (layer) => compare(layer, found);
         env.update(step / RIDES, T, focus, camera); air(); compare('light', found); probe.after = null; return found;
       }
-      if (turn < 36) { turn++; place(k, (turn * Math.PI) / 18); first(); env.update(1 / 30, T, focus, camera); air(); compare('turning', found); return found; }
+      if (turn < 36 && !spots) { turn++; place(k, (turn * Math.PI) / 18); first(); env.update(1 / 30, T, focus, camera); air(); compare('turning', found); return found; }
       return null;
     },
     /** The two worst of every layer: before, after, and what differs, side by side. */

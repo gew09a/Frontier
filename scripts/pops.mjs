@@ -2,7 +2,7 @@
  * What snaps in the scenery while somebody rides along a road: how much of the picture changes at once, how strongly, and which part of the
  * scenery it was. Six routes, three settings. See packages/client/src/preview/pops-mode.ts for how it is measured.
  *
- *   node scripts/pops.mjs [route ...] [--level=low,auto,high] [--step=1] [--t=0.45] [--out=<folder>] [--limit] [--size=480x270] [--for=<seconds for one route and setting>]
+ *   node scripts/pops.mjs [route ...] [--level=low,auto,high] [--step=1] [--t=0.45] [--out=<folder>] [--limit] [--size=480x270] [--for=<seconds for one route and setting>] [--at=<metres,...>: only pictures of these places]
  *
  * The number to look at is `snap`: share of the picture times how strongly it changed there, in millionths, summed over a hundred metres, and
  * `worst`: the worst of them all at once. --limit: ends with an error if a part of the scenery snaps more than it may (LIMITS).
@@ -20,7 +20,7 @@ const LIMITS = { things: [400, 6000], cards: [400, 4000], grass: [300, 6000], ar
 const routes = args.filter((a) => !a.startsWith('--')), levels = opt('level', 'auto').split(','), step = Number(opt('step', '1')), t = Number(opt('t', '0.45')), out = opt('out', ''), [w, h] = opt('size', '480x270').split('x').map(Number), port = Number(process.env.CLIENT_PORT ?? 5497);
 if (out) mkdirSync(out, { recursive: true });
 
-const most = Number(opt('for', 'Infinity'));
+const most = Number(opt('for', 'Infinity')), spots = opt('at', '') ? opt('at', '').split(',').map(Number) : null;
 
 const vite = spawn(process.execPath, [`${root}node_modules/vite/bin/vite.js`, '--host', '127.0.0.1'], { cwd: `${root}packages/client`, env: { ...process.env, CLIENT_PORT: String(port), CLIENT_NO_HMR: '1' }, stdio: ['ignore', 'ignore', 'pipe'] });
 let said = ''; vite.stderr.on('data', (d) => { said += d; });
@@ -34,7 +34,7 @@ for (const route of routes.length ? routes : ALL) {
   page.on('pageerror', (e) => { console.log(`[page] ${(e.stack ?? e.message).slice(0, 500)}`); bad++; });
   await page.goto(`http://127.0.0.1:${port}/preview.html?mode=pops&route=${route}&look=f&raw=1`, { timeout: 400_000 }); await page.waitForFunction('window.__ready === true');
   for (const level of levels) {
-    let said = 0; const t0 = Date.now(), n = await page.evaluate(([r, l, s, h]) => window.__pops.begin(r, l, s, h), [route, LEVELS[level], step, t]), pops = [];
+    let said = 0; const t0 = Date.now(), n = await page.evaluate(([r, l, s, h, a]) => window.__pops.begin(r, l, s, h, a), [route, LEVELS[level], step, t, spots]), pops = [];
     for (;;) { const p = await page.evaluate(() => { const all = []; for (const end = performance.now() + 4000; performance.now() < end;) { const f = window.__pops.go(); if (f === null) return { all, over: true }; all.push(...f); } return { all, over: false, at: window.__pops.done() }; }); pops.push(...p.all); if (p.over) break; if (p.at > said + 20) console.log(`  .. ${route} ${level} ${said = p.at} m, ${((Date.now() - t0) / 1000).toFixed(0)} s`); if (Date.now() - t0 > most * 1000) { console.log(`  time is up after ${p.at} of ${(n - 1) * step} m`); break; } }
     const metres = Math.max(step, await page.evaluate(() => window.__pops.done())), by = new Map(); for (const p of pops) { const l = by.get(p.layer) ?? { layer: p.layer, n: 0, sum: 0, worst: 0, at: 0, share: 0, much: 0 }, s = p.share * p.much * 1e6; if (s > 40) l.n++; l.sum += s; if (s > l.worst) Object.assign(l, { worst: s, at: p.at, share: p.share, much: p.much }); by.set(p.layer, l); }
     const cost = await page.evaluate(() => window.__pops.cost());
