@@ -48,6 +48,8 @@ export interface HubDraft {
   /** Around it, with a gate at every road. */
   wall?: 'palisade' | 'stone_wall' | 'fence' | 'hedge';
   guards?: number; villagers?: number;
+  /** Is somewhere else next week: no track leads there, as one leads to every other place where people live. Its blurb says so. */
+  roving?: true;
 }
 export interface PackDraft {
   /** One group: they stand together and fight together. */

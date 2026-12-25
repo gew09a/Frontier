@@ -188,6 +188,8 @@ const ELDERWOOD_SAYS: Record<string, readonly [stays: string, goes: string]> = {
   'piece:letter': ['There was this in it. It\'d only go back.', 'I\'ll put that you\'ve moved!'], 'piece:linen': ['Put this on it, then. So that it doesn\'t smell of anything.', 'They\'ll find you! They\'re very good like that!'],
   'piece:tick': ['There is a small sum for taking part. Kindly do not mention it.', 'Not at all! Thank you!'], 'piece:arrears': ['Tk, tk, tk, tk.', 'Tk! Tk! Tk!'], 'piece:door': ['There. That\'s all I wanted. One does miss it.', 'I\'ll say you called!'],
   'piece:blink': ['He\'s nearer, isn\'t he. No. Don\'t tell me.', 'Not BOTH of us! Somebody has to look!'], 'piece:beech': ['Drink this, if it gets near. I\'d sooner it had time to root.', 'Birch, then! They never hold still, either!'],
+  'piece:spoon': ['You have this. I took it off somebody who won\'t want it back.', 'They can have my shoe, then! It\'s only the left!'], 'piece:hammer': ['You can have the nail that\'s over. It\'s lucky. Nobody\'s used it.', 'I\'ll put it on upside down, then! He won\'t mind!'],
+  'piece:barrel': ['What\'s the name? No, don\'t. I\'ll put Smith. We\'re all Smith.', 'It\'ll roll back by itself! That counts twice!'], 'piece:dull': ['There. It\'s gone up. You were very dull. I\'m obliged to you.', 'Don\'t SMILE, whatever you do! They can see teeth!'],
 };
 const SALLOWFEN_SAYS: Record<string, readonly [stays: string, goes: string]> = {
   'piece:name': ['Bootlace Cauldron. That\'s pretty, that is.', 'It\'ll have to be Puddle, then! That\'s YOUR fault!'], 'piece:chair': ['Here. The wife gave me that for Wednesday.', 'No, you\'re right! I\'d only have had to ask you for it back!'],

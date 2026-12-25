@@ -52,9 +52,12 @@ export function openGoals<T extends TaleGoal['t']>(p: PlayerEntity, kind: T): { 
 
 // ── What counts ─────────────────────────────────────────────────────────────────
 
-/** Unlucky in a row, per player and tale. After this many nothing is left to chance. */
+/** Unlucky so often in a row, and nothing is left to chance the next time. */
 const PATIENCE = 4;
-const unlucky = new WeakMap<PlayerEntity, Map<string, number>>();
+/** And so many of them an errand takes at the very most, a third more than on average: whoever has bad luck all along does not stand about until the next ones have come back. */
+const atMost = (count: number, chance: number): number => Math.round((count / chance) * 1.3);
+/** Per player and goal: missed in a row, and tried altogether since the errand began. */
+const luck = new WeakMap<PlayerEntity, Map<string, { row: number; tries: number }>>();
 
 /** Called for everybody with a share in the kill, their party included. */
 export function creditTales(zone: Zone, p: PlayerEntity, e: EnemyEntity): void {
@@ -62,9 +65,10 @@ export function creditTales(zone: Zone, p: PlayerEntity, e: EnemyEntity): void {
   for (const { tale, i, goal } of openGoals(p, 'kill')) if (goal.enemies.includes(e.def.id) && isMeant(tale, e.def.id, e.level)) advance(p, tale.id, i);
   for (const { tale, i, goal } of openGoals(p, 'collect')) {
     if (!goal.from.includes(e.def.id) || !isMeant(tale, e.def.id, e.level)) continue;
-    const misses = unlucky.get(p) ?? new Map<string, number>(), n = misses.get(tale.id) ?? 0, found = n >= PATIENCE || zone.rng() < goal.chance;
-    misses.set(tale.id, found ? 0 : n + 1);
-    unlucky.set(p, misses);
+    const all = luck.get(p) ?? new Map<string, { row: number; tries: number }>(), key = `${tale.id} ${i}`, had = all.get(key), have = findTale(p, tale.id)!.parts[i]!;
+    // Nothing found yet, and yet something was once: that was another time.
+    const l = had && (have > 0 || had.tries === had.row) ? had : { row: 0, tries: 0 }, found = l.row >= PATIENCE || atMost(goal.count, goal.chance) - l.tries <= goal.count - have || zone.rng() < goal.chance;
+    all.set(key, { row: found ? 0 : l.row + 1, tries: l.tries + 1 }); luck.set(p, all);
     if (found) advance(p, tale.id, i);
   }
 }
@@ -251,6 +255,30 @@ function placeOfGoal(t: TaleDef, g: TaleGoal): Place | null {
   }
 }
 
+/**
+ * Whoever has come to the wood for six wolves and has four wants to know where the other two are: once one is there, the arrow goes
+ * to the nearest that is still alive, and not to the middle of the wood, where it says "Right here" and nobody is.
+ */
+const OF_THEM_M = 12;
+function nextOfThem(zone: Zone, p: PlayerEntity, t: TaleDef, g: TaleGoal, at: Place): Place | null {
+  const foes: readonly EnemyId[] | null = g.t === 'collect' ? g.from : g.t === 'kill' || g.t === 'useOn' ? g.enemies : null;
+  if (!foes || !zone.vale || at.r < 20 || Math.hypot(p.move.x - at.x, p.move.z - at.z) > at.r + OF_THEM_M) return null;
+  let best: EnemyEntity | null = null, least = Infinity;
+  for (const e of zone.enemies.values()) {
+    if (e.state === 'dead' || !foes.includes(e.def.id) || !isMeant(t, e.def.id, e.level) || Math.hypot(e.home.x - at.x, e.home.z - at.z) > at.r / 0.85 + OF_THEM_M) continue;
+    const d = Math.hypot(e.home.x - p.move.x, e.home.z - p.move.z);
+    if (d < least) { least = d; best = e; }
+  }
+  // Where it belongs, not where it is just now: that would be news every second.
+  return best && { x: Math.round(best.home.x), z: Math.round(best.home.z), r: OF_THEM_M };
+}
+
+/** Whoever is being walked home is where they are, and not where they set out from: there it said "Right here" all the way. In steps of three metres, or that would be news every second. */
+function nowOf(zone: Zone, g: TaleGoal): Place | null {
+  if (g.t !== 'escort') return null;
+  const w = zone.realm?.scenes.find((s) => s.goneAt === null && s.walker?.who === g.who)?.walker, e = w && zone.npcs.get(w.npc);
+  return e ? { x: Math.round(e.move.x / 3) * 3, z: Math.round(e.move.z / 3) * 3, r: 6 } : null;
+}
 /** Things somebody else has just used are not there; those nobody is near are, as far as anybody knows. */
 function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
   const def = TALES[t.id]!;
@@ -267,7 +295,7 @@ function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
     if (g.t === 'use' || g.t === 'defend') {
       if (gone.length === 0) for (const e of zone.npcs.values()) if (e.thing && e.state === 'dead') gone.push(e.move);
       for (const x of thingsOf(def, g.thing)) if (!gone.some((o) => Math.abs(o.x - x.x) < 0.3 && Math.abs(o.z - x.z) < 0.3)) out.push({ ...x, r: 2.5 });
-    } else { const at = placeOfGoal(def, g); if (at) out.push(at); }
+    } else { const at = placeOfGoal(def, g); if (at) out.push(nowOf(zone, g) ?? nextOfThem(zone, p, def, g, at) ?? at); }
   });
   return out.sort((a, b) => d(a) - d(b)).slice(0, PLACES_MOST);
 }

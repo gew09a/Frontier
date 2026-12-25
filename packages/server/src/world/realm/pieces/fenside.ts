@@ -1,8 +1,8 @@
-import { PLACES, taleXp, type PlaceId } from '@frontier/shared';
+import { PLACES, type PlaceId } from '@frontier/shared';
 import type { PlayerEntity } from '../../../sim/entities.ts';
-import { far, keepUp, leaves, look, meeting as told, on, speak, type Line, type Meeting, type P } from '../../vale/meeting.ts';
-import { says, type Piece } from '../../vale/pieces.ts';
-import { squareOf, wayFrom } from './road.ts';
+import type { Piece } from '../../vale/pieces.ts';
+import { across, passing } from './passing.ts';
+import { squareOf, wayFrom, type P } from './road.ts';
 
 /**
  * Who one meets on the way in and between the villages of the Sallowfen, told like those of the Elderwood (woodside.ts). Whatever comes
@@ -11,25 +11,7 @@ import { squareOf, wayFrom } from './road.ts';
 const here = (p: PlayerEntity): boolean => p.level >= 11 && p.level <= 19;
 const fen = (hub: string): P => squareOf('sallowfen', hub);
 const place = (id: string): P => { const { x, z } = PLACES[`sallowfen:${id}` as PlaceId]; return { x, z }; };
-/** Where no road goes: so many metres straight across. */
-const across = (a: P, b: P, metres: number): P => { const k = metres / Math.hypot(b.x - a.x, b.z - a.z); return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k }; };
-/** What all six have in common: he comes, he says what he has to say, and it goes on in one way or the other. */
-interface Told extends Pick<Meeting, 'id' | 'title' | 'body' | 'name' | 'comes' | 'end' | 'share' | 'coins' | 'goods'> { meant?: Meeting['meant']; opens: readonly Line[]; /** Called after whoever walks on, and what comes of it. */ goes: string; left: string; /** What one reads when one stands still, and what he does then. */ stands: string; stays: readonly Line[] }
-const meeting = ({ opens, goes, left, stands, stays, meant = here, ...d }: Told, at: () => P): Piece => told({
-  ...d, meant, get at() { return at(); }, r: 70,
-  tick(m) {
-    const { zone, run, e, p, age } = m;
-    switch (run.step) {
-      case 1: keepUp(zone, e, p); return speak(m, opens) ? on(m, 2, 'Stand still, or walk on') : null;
-      case 2:
-        look(e, p.move);
-        if (far(e, p) > 9) { says(zone, e, goes); run.last = left; return on(m, 4); }
-        return p.spd < 0.5 && age > 3000 ? on(m, 3, stands) : null;
-      case 3: look(e, p.move); return speak(m, stays) ? on(m, 4) : null;
-      default: return leaves(m) ? 'good' : null;
-    }
-  },
-} as Meeting, (level) => taleXp(Math.min(level, 18)));
+const meeting = passing(here, 18);
 
 // ── On the road in ──────────────────────────────────────────────────────────────
 

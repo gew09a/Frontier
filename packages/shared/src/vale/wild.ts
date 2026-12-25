@@ -310,7 +310,13 @@ export function valeSpawns(): readonly ValeSpawn[] {
   thinOut(out, doors);
   offTheRoads(out);
   ownGround(out);
+  goats(out);
   return spawns = out;
+}
+/** Until the orchard one has fought nothing but boars. Every third one there is a goat; without dice, so that nobody else stands anywhere else because of it. */
+function goats(out: ValeSpawn[]): void {
+  let n = 0;
+  for (const o of out) if (o.enemy === 'boar' && o.area === 'orchard' && n++ % 3 === 1) o.enemy = 'orchard_goat';
 }
 /** Rock, houses and roads have pushed some of them about. Where two groups ended up in each other's lap, the one that came last is not there. */
 const LAP_M = 7;

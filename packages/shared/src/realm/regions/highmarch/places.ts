@@ -27,7 +27,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   home_grass: {
     name: 'The Home Grass', blurb: 'The best grazing in the Highmarch, and nine cows who have seen all of it, from both sides.', levels: [20, 21], at: by('landmark#4', { want: 'flat', within: 60 }), r: 185, every: 38,
     packs: [{ who: ['hill_ram'], share: 3 }, { who: ['tolm_raider', 'tolm_raider'], share: 3 }, { who: ['tolm_raider', 'tolm_slinger'], share: 3 }, { who: ['scree_wolf', 'scree_wolf'], share: 2 }],
-    grounds: ['sheepfold*3', 'wall_run*2', 'farm', 'clan_camp', 'fields'],
+    grounds: ['sheepfold*2', 'summer_huts', 'drove_road', 'pinfold', 'farm'],
   },
   broken_broch: {
     name: 'The Broken Broch', blurb: 'The Tolm broke it. In Galehold you will hear that the Varrick did. It is worth a point.', levels: [20, 21], at: by('ruin#1', { want: 'flat', within: 50 }), r: 180, every: 39,
@@ -37,7 +37,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   tollgate_tower: {
     name: 'Tollgate Tower', blurb: 'The Ledders keep their stock here: ninety-nine verses, and what was left over from cutting them.', levels: [21, 22], at: by('ruin#3', { want: 'flat', within: 50 }), r: 165, every: 38,
     packs: [{ who: ['chorus_man', 'chorus_man'], share: 3 }, { who: ['chorus_man', 'prompter'], share: 3 }, { who: ['royal_stag'], share: 1 }, { who: ['roof_crow', 'roof_crow'], share: 1 }],
-    grounds: ['broch', 'toll', 'robbers*2', 'wall_run', 'cairns'],
+    grounds: ['verse_stones*2', 'broch', 'toll', 'robbers', 'mason_yard'],
   },
   march_wall: {
     name: 'The Old March Wall', blurb: 'Both clans knock it down at night. Every morning it is a yard higher.', levels: [21, 22], at: by('ruin#2', { want: 'flat', within: 50 }), r: 170, long: 1.7, every: 39,
@@ -52,22 +52,22 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   summer_grass: {
     name: 'The Summer Grass', blurb: 'Up to the knee, and full of flowers nobody will admit to having noticed.', levels: [22, 23], at: by('founding#3', 'sw', 110, { want: 'flat', within: 70 }), r: 185, every: 42,
     packs: [{ who: ['shaggy_bull'], share: 3 }, { who: ['royal_stag', 'royal_stag'], share: 2 }, { who: ['hill_bear'], share: 3 }, { who: ['scree_wolf', 'scree_wolf', 'scree_wolf'], share: 2 }],
-    grounds: ['sheepfold*2', 'wall_run*2', 'clan_camp*2', 'fields', 'tor'],
+    grounds: ['summer_huts*2', 'dew_pond', 'sheepfold', 'clan_camp', 'wind_cross'],
   },
   tips: {
     name: 'The Tips', blurb: 'Everything that was not iron, for two hundred years, in heaps. The oldest ones have trees on.', levels: [22, 24], at: by('craghollow', 's', 340, { want: 'flat', within: 80 }), r: 180, every: 37,
     packs: [{ who: ['gallery_kin', 'gallery_kin'], share: 4 }, { who: ['gallery_kin', 'gallery_fuse'], share: 3 }, { who: ['pit_beetle', 'pit_beetle'], share: 2 }, { who: ['walking_spoil'], share: 2, levels: [24, 24] }],
-    grounds: ['diggings*4', 'burnt_hamlet', 'charcoal', 'wood_yard'],
+    grounds: ['spoil_tips*3', 'diggings*2', 'burnt_hamlet', 'charcoal'],
   },
   upper_grazings: {
     name: 'The Upper Grazings', blurb: 'The best grazing in the Highmarch, according to the Tolm. The same nine cows agree.', levels: [22, 23], at: by('camp#4', { want: 'flat', within: 60 }), r: 180, every: 38,
     packs: [{ who: ['varrick_raider', 'varrick_raider'], share: 3 }, { who: ['varrick_raider', 'varrick_seer'], share: 3 }, { who: ['shaggy_bull'], share: 1 }, { who: ['hill_bear'], share: 4 }],
-    grounds: ['sheepfold*3', 'clan_camp', 'wall_run*2', 'farm', 'den'],
+    grounds: ['drove_road', 'shearing', 'sheepfold*2', 'wind_cross', 'den'],
   },
   clatter_falls: {
     name: 'Clatter Falls', blurb: 'So loud that one has to shout, and so beautiful that one does. There is still a table.', levels: [23, 24], at: by('landmark#1', { want: 'flat', within: 60 }), r: 165, every: 40,
     packs: [{ who: ['sung_dead', 'sung_dead'], share: 2 }, { who: ['crag_harpy', 'crag_harpy'], share: 3 }, { who: ['hill_bear'], share: 2 }, { who: ['fledgling'], share: 2 }],
-    grounds: ['cairns*2', 'tor*2', 'stone_row', 'clan_camp'],
+    grounds: ['cairns*2', 'tor', 'drovers_halt', 'sheep_wash', 'stone_row'],
   },
   cairn_camp: {
     name: 'The Red Camp', blurb: 'Green and blue in one camp, at last. They have painted their faces and sharpened everything.', levels: [23, 24], at: by('camp#2', { want: 'flat', within: 50 }), r: 150, every: 37,
@@ -77,12 +77,12 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   gale_scarp: {
     name: 'The Gale Scarp', blurb: 'From up here one can hear every word they sing down in Galehold. That is the trouble.', levels: [23, 24], at: by('galehold', 'se', 390, { want: 'flat', within: 80 }), r: 175, every: 40,
     packs: [{ who: ['march_ogre'], share: 3 }, { who: ['fledgling', 'fledgling'], share: 3 }, { who: ['crag_harpy'], share: 2 }, { who: ['royal_stag'], share: 1 }],
-    grounds: ['tor*3', 'beacon', 'cairns', 'wall_run'],
+    grounds: ['tor*3', 'beacon', 'wind_cross', 'cairns'],
   },
   shaft_head: {
     name: 'The Shaft Head', blurb: 'Number Nine. The wheel is turning, and there is nobody at it.', levels: [24, 25], at: by('griffon_shaft'), r: 165, every: 39,
     packs: [{ who: ['walking_spoil'], share: 3 }, { who: ['fledgling', 'fledgling'], share: 3 }, { who: ['pit_bats', 'pit_bats'], share: 2 }, { who: ['marchwing'], share: 1 }],
-    grounds: ['diggings*4', 'burnt_hamlet', 'wood_yard'],
+    grounds: ['diggings*3', 'spoil_tips*2', 'wood_yard', 'burnt_hamlet'],
   },
   giants_chair: {
     name: 'The Giant\'s Chair', blurb: 'It is a mountain with a dent in it. They take turns.', levels: [24, 25], at: by('landmark#2', { want: 'flat', within: 80 }), r: 175, every: 42,
@@ -92,12 +92,12 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   long_valley: {
     name: 'The Long Valley', blurb: 'Neither clan claims it. Each of them wants it known that this is out of kindness.', levels: [24, 25], at: by('founding#1', 'w', 150, { want: 'flat', within: 80 }), r: 185, every: 42,
     packs: [{ who: ['royal_stag', 'royal_stag'], share: 2 }, { who: ['march_ogre'], share: 2 }, { who: ['hill_bear', 'hill_bear'], share: 2 }, { who: ['old_tower'], share: 1 }, { who: ['fledgling', 'fledgling'], share: 1 }],
-    grounds: ['sheepfold*2', 'wall_run*2', 'cairns', 'broch', 'windfall', 'burnt_farm'],
+    grounds: ['drove_road*2', 'summer_huts', 'drovers_halt', 'broch', 'burnt_farm'],
   },
   north_gate: {
     name: 'The North Stones', blurb: 'Two uprights and no lintel. The lintel was the first thing the clans ever quarrelled about.', levels: [24, 25], at: by('gate#1', { want: 'flat', within: 80 }), r: 175, every: 42,
     packs: [{ who: ['march_ogre'], share: 3 }, { who: ['scree_wolf', 'scree_wolf', 'scree_wolf'], share: 3 }, { who: ['old_tower'], share: 2 }, { who: ['shaggy_bull'], share: 1 }],
-    grounds: ['stone_row*3', 'cairns*2', 'tor', 'battle'],
+    grounds: ['stone_row*3', 'verse_stones', 'tor', 'battle'],
   },
   eyries: {
     name: 'The Eyries', blurb: 'Sixty nests. In fifty-eight of them is a miner\'s helmet.', levels: [25, 26], at: by('ruin#4', { want: 'flat', within: 80 }), r: 175, every: 41,
@@ -112,7 +112,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   cold_grazing: {
     name: 'The Cold Grazing', blurb: 'Snow till June. Something up here has been trimming the hedges.', levels: [25, 26], at: by('harbour#1', { want: 'flat', within: 90 }), r: 175, every: 43,
     packs: [{ who: ['march_ogre', 'march_ogre'], share: 2 }, { who: ['march_ogre'], share: 3 }, { who: ['shaggy_bull', 'shaggy_bull'], share: 2 }, { who: ['scree_wolf', 'scree_wolf', 'scree_wolf'], share: 2 }],
-    grounds: ['sheepfold*2', 'hedge_lane*2', 'den', 'tor', 'burnt_farm'],
+    grounds: ['wind_cross*2', 'sheepfold', 'summer_huts', 'den', 'burnt_farm'],
   },
   ogre_ground: {
     name: 'The Outer Wall', blurb: 'A cliff, a quarter of a mile of it, with everything on it that ever happened here. It is not flattering.', levels: [25, 26], at: by('ogre_halls'), r: 175, every: 42,
@@ -131,7 +131,7 @@ export const WILD: RegionDraft['wild'] = {
   ],
   every: 60, calm: 15,
   landmarks: ['broch', 'beacon', 'broch', 'chapel_ruin', 'beacon', 'broch', 'beacon', 'broch'],
-  grounds: ['wall_run*7', 'sheepfold*4', 'clan_camp*4', 'cairns*5', 'burnt_farm*3', 'broch*3', 'tor*5', 'battle*3', 'burnt_hamlet*2', 'diggings*2', 'toll*2', 'posts', 'convoy', 'beacon*2'],
+  grounds: ['wall_run*4', 'drove_road*3', 'wind_cross*2', 'summer_huts*2', 'drovers_halt*2', 'sheepfold*3', 'clan_camp*3', 'cairns*5', 'burnt_farm*3', 'broch*3', 'tor*5', 'battle*3', 'burnt_hamlet*2', 'diggings*2', 'toll*2', 'posts', 'convoy', 'beacon*2'],
 };
 
 export const CAMPS: readonly CampDraft[] = [
