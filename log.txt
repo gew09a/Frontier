@@ -1,13 +1,104 @@
-  21.2 in
-  30.6 picture candle_iron_road
-  39.3 picture candle_iron_near
-  43.8 strip candle_iron_strip
-  46.0 picture candle_iron_taken
-  52.1 picture ridge_fir_road
-  58.1 picture ridge_fir_near
-  62.2 strip ridge_fir_strip
-  64.3 picture ridge_fir_taken
-  70.2 picture heath_flax_road
-  75.7 picture heath_flax_near
-  79.8 strip heath_flax_strip
-  82.0 picture heath_flax_taken
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/shared/test/items.test.ts (36 tests) 3176ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 1006ms
+   ✓ what enemies drop (5)
+     ✓ every enemy names a table, and every table can be rolled for everybody 497ms
+   ✓ merchants (2)
+     ✓ sell each class what was made for it, plain things first, and never at a loss 381ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 562ms
+ ✓ packages/server/test/settlements.test.ts (21 tests) 15511ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1958ms
+     ✓ counts the quests of the regions, and the work from their boards 342ms
+     ✓ only counts what happens in its own country 366ms
+     ✓ empties again when nobody comes, and a chartered one disappears altogether 326ms
+     ✓ is one where nobody hostile walks about between the houses 471ms
+   ✓ a charter (3)
+     ✓ costs, and wants ground, distance and a name 365ms
+     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 364ms
+     ✓ plants a camp there, in one go with the coins it took 786ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 545ms
+     ✓ is for the steward, a little for helpers, and for nobody else 379ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 633ms
+     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 371ms
+     ✓ lets somebody run one place only 1124ms
+     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 376ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 630ms
+     ✓ counts what is hostile in its country for a notice 385ms
+     ✓ is where one wakes up, once one has moved in 400ms
+     ✓ sends coaches between places that have stables 2199ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 940ms
+     ✓ leave something to mend when nobody holds them 485ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 834ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 15679ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 11712ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 715ms
+   ✓ lie down again (3)
+     ✓ whoever bangs on the pot has them all in to supper, and they stay until nobody disturbs them any more 304ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1783ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 28ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 3099ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 431ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 865ms
+     ✓ abbot kills whoever just stands there 369ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 97ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 4369ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 4347ms
+ ✓ packages/server/test/land.test.ts (12 tests) 12066ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1436ms
+     ✓ is the same land every time 579ms
+     ✓ holds its water: no lake or river stands above the land beside it 1294ms
+     ✓ has roads one can walk from end to end 922ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 3492ms
+     ✓ has no pit one falls into and never leaves 3485ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 5518ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 2257ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 2051ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 20349ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 20329ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 257ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2356ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 965ms
+     ✓ draws the whole of it as one well-formed picture 1363ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 6839ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 3817ms
+     ✓ wear the colours of their country, walls and roof 2328ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 692ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 68ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 55 ns, height 163 ns, water 313 ns, one movement step 8.5 us, planting a cell 2.2 ms (worst 292.9), wild cell 0.33 ms
+
+ ✓ packages/server/test/realGround.test.ts (2 tests) 13685ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 2007ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 10025ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 14461ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 13398ms
+ ✓ packages/client/test/frame-log.test.ts (3 tests) 6ms
+
+ Test Files  17 passed (17)
+      Tests  323 passed (323)
+   Start at  20:16:28
+   Duration  142.60s (tests 84%, import 10%, transform 6%)
+

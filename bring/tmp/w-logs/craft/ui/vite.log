@@ -1,9 +1,0 @@
-1:45:07 PM [vite] (client) Re-optimizing dependencies because vite config has changed
-
-  VITE v8.4.5  ready in 561 ms
-
-  ➜  Local:   http://127.0.0.1:5478/
-1:45:08 PM [vite] (client) [optimizer] scanning dependencies...
-1:45:13 PM [vite] (client) [optimizer] bundling dependencies...
-1:45:46 PM [vite] (client) page reload src/ui/logic/tales.ts
-1:45:46 PM [vite] (client) page reload src/ui/tracking.ts
