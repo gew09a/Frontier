@@ -14,11 +14,12 @@ import { placeHold } from './hold-look.ts';
 import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
 import type { FinesseLevel } from '../render/env/continent/detail.ts';
 import { aroundUniforms } from '../render/materials/contact.ts';
+import { holdWeather } from '../render/env/showers.ts';
 import { simulate, spawnUnit } from './simulate.ts';
 
 /**
  * The continent, seen as in the game or from the air.
- *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&foes=wolf,…[&off=8,16,25][&alike=1]][&land=practice][&alone=1][&detail=112][&slow=1][&low=1][&level=0..3]
+ *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&foes=wolf,…[&off=8,16,25][&alike=1]][&land=practice][&alone=1][&detail=112][&slow=1][&low=1][&level=0..3][&rain=1,1,1]
  * &city=<x>,<z>,<stage>: a settlement, and the view relative to its square; see city-mode.ts
  * &hold=<kind>[,free|host[,strength]]: a hold of the Host's at &at or &x=&z=, and the view relative to it; see hold-look.ts
  * `h` is metres over the ground, `t` the hour (0.5 noon). Asking for another view of the same page does not build anything twice.
@@ -52,6 +53,8 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     if (s.get('city') !== shown) { city = placeCity(s); shown = s.get('city'); }
     const num = (k: string, d: number) => Number(s.get(k) ?? d), { x, z, yaw } = spot(s), d = num('d', 7.5), h = num('h', 3.3), pitch = (num('pitch', -9) * Math.PI) / 180, y = contHeight(x, z), dx = Math.sin(yaw), dz = Math.cos(yaw);
     dayClock.fixed = num('t', 0.42);
+    // The sky stays open in pictures unless one asks: how far it has closed, how hard it falls, how wet the ground is.
+    holdWeather((s.get('rain') ?? '0,0,0').split(',').map(Number) as [number, number, number]);
     camera.fov = num('fov', 58); camera.near = env.mood.viewNear ?? 0.1; camera.far = env.mood.viewFar ?? 900;
     const cx = x - dx * d, cz = z - dz * d;
     camera.position.set(cx, Math.max(Math.max(0, y) + h, contHeight(cx, cz) + 0.6), cz);
@@ -71,10 +74,12 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     const settled = Math.round(performance.now() - t1), built = env.terrain.stats.built - before;
     // Portraits are painted while a picture is drawn, a few at a time.
     while (env.portraits.waiting) env.portraits.paint(renderer);
-    for (let t = 0; t < 7; t += 0.1) env.update(0.1, (clock += 0.1), focus, camera);
+    // &quick=1: only counted, not looked at.
+    const quick = s.has('quick');
+    for (let t = 0; t < (quick ? 0.4 : 7); t += 0.1) env.update(0.1, (clock += 0.1), focus, camera);
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure;
     const t2 = performance.now();
-    for (let i = 0; i < 60; i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
+    for (let i = 0; i < (quick ? 2 : 60); i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
     // As if nobody were told from the ground he stands on: to compare.
     if (s.has('alike')) aroundUniforms.uAround.value.w = 0;
     return { x: Math.round(x), y: Math.round(y), z: Math.round(z), fetchMs: fetched, createMs: created, helped: env.labour.helped, settleMs: settled, built, updateMs: +((performance.now() - t2) / 60).toFixed(3), slots: env.terrain.stats.slots, ...env.models.stats, ...env.woods.stats, portraits: env.portraits.made, home: env.air.mix.home };
