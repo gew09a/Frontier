@@ -25,7 +25,7 @@ export const PLANTED: Readonly<Record<string, TaleDraft>> = {
     calls: 'Don\'t say what you want! He\'ll know what! It\'s whether, that\'s the question!',
     wait: 'Don\'t say what you want. He\'ll know what. It\'s whether, that\'s the question.',
     done: 'An acorn. Take what falls.\n\nBut there\'s no mast on any oak from here to the sea. So he\'s had that one put by. And it\'s warm, feel. I\'d call that being spoken to. I\'ll find it a pot.',
-    goals: [defend('grandfather_root', [['tapper', 'tapper'], ['tapper', 'company_shot'], ['tapper', 'cooper']], 17, 'Stood there till he answered', 'named_wood')], pay: { gear: ['trinket', 'ring'] },
+    goals: [defend('grandfather_root', [['tapper'], ['company_shot'], ['tapper', 'tapper']], 17, 'Stood there till he answered', 'named_wood')], pay: { gear: ['trinket', 'ring'] },
   },
   good_evening: {
     level: 18, name: 'Say Good Evening', giver: 'hew', after: ['family_taps'], weight: 0.8, minLevel: 17,

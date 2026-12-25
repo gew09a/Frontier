@@ -32,6 +32,13 @@ describe('hills', () => {
     run(b, go(0, 0), 1, w);
     expect(b.y).toBeLessThan(0.3);
   });
+  it('at the foot of a cliff one stands on level ground, and can jump there', () => {
+    const w = land(cliff(20)), s = run(createMoveState(0, 0, 0, w), go(0, 1), 3, w), stood = s.z;
+    // As far as one's feet go, with the wall before one's nose.
+    expect(s.grounded).toBe(true); expect(s.y).toBeLessThan(0.3);
+    let high = 0; for (let i = 0; i < 40; i++) { stepMovement(s, go(0, 0, i === 0), PLAYER_SPEED, w); high = Math.max(high, s.y); }
+    expect(high, `standing at ${stood}`).toBeGreaterThan(1.9);
+  });
   it('running over the edge means falling, and landing at the bottom', () => {
     const w = land((_x, z) => (z < 10 ? 7 : Math.max(0, 7 - (z - 10) * 4))), s = createMoveState(0, 5, 0, w);
     let fell = 0;

@@ -221,12 +221,17 @@ function slip(s: MoveState, edge: Under): void {
   s.vx = edge.offX * way * SLIP; s.vz = edge.offZ * way * SLIP;
 }
 
-/** Nobody jumps up a cliff hop by hop: the ground has to hold one's feet first. */
+/**
+ * Nobody jumps up a cliff hop by hop: the ground has to hold one's feet first. At the foot of a wall it does, however
+ * steep it is right in front of one's nose: there the way back is level.
+ */
 function sureFooted(world: CollisionWorld, x: number, z: number): boolean {
   if (world.climb === undefined) return true;
-  const g = slopeAt(world, x, z);
-  return Math.hypot(g.x, g.z) <= world.climb * 1.1;
+  const g = slopeAt(world, x, z), steep = Math.hypot(g.x, g.z), most = world.climb * 1.1;
+  return steep <= most || Math.abs(world.height(x, z) - world.height(x - (g.x / steep) * FOOT, z - (g.z / steep) * FOOT)) <= most * FOOT;
 }
+/** So far behind one's heels the ground has to be level at the foot of a wall. */
+const FOOT = 0.35;
 
 /** Where a command is headed: the way it walks, or the way it looks. Both sides work it out from the same numbers. */
 export const headingOf = (cmd: { mx: number; mz: number; yaw: number }): number => (Math.abs(cmd.mx) + Math.abs(cmd.mz) > 0.01 ? Math.atan2(cmd.mx, cmd.mz) : cmd.yaw);

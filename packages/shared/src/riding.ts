@@ -14,7 +14,7 @@ export const RIDE = {
 export interface Steed { /** The good that stands for it. */ good: string; /** What it looks like (client render/characters/registry). */ body: string; name: string; desc: string; /** Copper. */ price: number }
 /** Whoever leaves Briarvale has 100 silver or more. The first one costs what two evenings' boars bring in, the others are for showing. */
 export const STEEDS: readonly Steed[] = [
-  { good: 'horse_brown', body: 'mount_horse_brown', name: 'Turnip, a Brown Horse', desc: 'He goes where you point him, and sighs. Carries you 60% faster than you run.', price: 1500 },
+  { good: 'horse_brown', body: 'mount_horse_brown', name: 'Porridge, a Brown Horse', desc: 'He goes where you point him, and sighs. Carries you 60% faster than you run.', price: 1500 },
   { good: 'horse_grey', body: 'mount_horse_grey', name: 'Lady Agatha, a Dapple Grey', desc: 'She has been in two processions, and would like you to know. Carries you 60% faster than you run.', price: 6000 },
   { good: 'horse_black', body: 'mount_horse_black', name: 'Gerald, a Black Horse', desc: 'He was sold to us as Midnight. He does not come to it. Carries you 60% faster than you run.', price: 12000 },
 ];

@@ -23,7 +23,7 @@ describe.runIf(HORSES)('a horse', () => {
     const hettie = [...b.entities.values()].find((e) => e.k === 'npc' && e.n === PEOPLE.hettie.name)!; expect(hettie, 'Hettie Strang').toBeDefined();
     b.send({ t: 'interact', id: hettie.id }); await b.waitFor('a word with her', () => b.messages.some((m) => m.t === 'talk'));
     b.send({ t: 'service', npc: hettie.id, what: 'trade' }); await b.waitFor('her stables', () => b.messages.some((m) => m.t === 'shop' && m.vendor === 'stables'));
-    b.send({ t: 'trade', action: 'buy', id: BROWN.good, n: 1 }); await until('Turnip to be his', () => p.inv.goods[BROWN.good] === 1); expect(p.inv.coins).toBe(9000 - BROWN.price);
+    b.send({ t: 'trade', action: 'buy', id: BROWN.good, n: 1 }); await until('Porridge to be his', () => p.inv.goods[BROWN.good] === 1); expect(p.inv.coins).toBe(9000 - BROWN.price);
 
     // Down the road, twice as far as anybody runs in that time, and over a hop in the middle.
     b.send({ t: 'dev', cmd: { k: 'teleport', ...ROAD.from } }); await until('to stand on the road', () => Math.hypot(p.move.x - ROAD.from.x, p.move.z - ROAD.from.z) < 2); await sleep(600 + rtt);
