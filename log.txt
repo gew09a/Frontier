@@ -1,93 +1,30 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 6 tests using 1 worker
 
- ✓ packages/server/test/pieces.test.ts (43 tests) 38447ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 8784ms
-   ✓ the stampede at Goldmeadow (6)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 477ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 462ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 437ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1355ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 5297ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 1869ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5305ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
- ✓ packages/server/test/talents.test.ts (116 tests) 364ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 33071ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 600ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 387ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 929ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 873ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2677ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 340ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1034ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 832ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 805ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 552ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1016ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 954ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 930ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 990ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 340ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 900ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 882ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1675ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 2997ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2459ms
-     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 332ms
-     ✓ leave the road to whoever travels, and him alone: carried_home 365ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 937ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 371ms
-     ✓ stay away by themselves where nobody has watched them yet 869ms
-     ✓ leave somebody alone who stands about 555ms
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 21ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 5685ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 881ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 420ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 506ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 12002ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 5054ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1351ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 500ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 4842ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8998ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5066ms
-     ✓ predicts Disengage to the centimetre 1874ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 95ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1733ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1707ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 1879ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 475ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1348ms
- ✓ packages/client/test/climb.test.ts (18 tests) 52ms
- ✓ packages/server/test/roads.test.ts (3 tests) 7061ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 7042ms
- ✓ packages/server/test/names.test.ts (4 tests) 122ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 278ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 44ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 810ms
+(node:3256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.0m)
+  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (26.3s)
+  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (33.2s)
+  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (51.1s)
+  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (3.2s)
+  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.1m)
 
- Test Files  17 passed (17)
-      Tests  528 passed (528)
-   Start at  18:08:27
-   Duration  136.21s (tests 82%, import 12%, transform 6%)
-
+  6 passed (4.9m)
