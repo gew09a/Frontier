@@ -132,9 +132,9 @@ describe('tales in the log', () => {
     expect(taleTask(wire('bees', 'ready', [1, 0]), tale('bees'), 'mage')).toBe('Carry the basket to Dilys Cobb'); expect([tale('bees'), tale('welcome'), tale('boars'), tale('assessor')].map(isOnTheWay)).toEqual([true, true, false, false]);
   });
   it('counts, and leaves out the count of one', () => {
-    expect(countText(openLine(wire('boglings', 'active', [3]), tale('boglings')))).toBe('3/8');
+    expect(countText(openLine(wire('boglings', 'active', [3]), tale('boglings')))).toBe('3/6');
     expect(countText(goalLines(tale('greymaw'))[0]!)).toBe('');
-    expect(goalLines(tale('boglings'), [11])[0]).toMatchObject({ have: 8, done: true });
+    expect(goalLines(tale('boglings'), [11])[0]).toMatchObject({ have: 6, done: true });
   });
   it('knows whom and what it still needs', () => {
     expect([...wantedBy(wire('boglings', 'active', [2]), tale('boglings')).foes]).toEqual(['bogling', 'bogling_caller']);
@@ -298,6 +298,18 @@ describe('a conversation', () => {
     const lake = { ...wire('lake', 'ready'), goals: [{ x: hesk.x, z: hesk.z, r: 4 }] }, bowls = { ...wire('crossed_out', 'ready'), goals: [{ x: alda.x, z: alda.z, r: 4 }] }, before = ['welcome', 'lesson', 'farm', 'boars', 'seed', 'bees', 'windfalls', 'trapper', 'snares'];
     state.me = { name: 'Una', level: 5, x: bet.x, z: bet.z }; state.tales = log([lake], before); heard['local:tales']!(); expect(t.followed?.id).toBe('tale:lake');
     clock += 60_000; state.tales = log([lake, bowls], before); heard['local:tales']!(); expect(t.followed?.id).toBe('tale:lake');
+    now.mockRestore();
+  });
+  it('does not send one home over the hill while there is work next door, and home at once when home is near', () => {
+    let clock = 1000; const now = vi.spyOn(performance, 'now').mockImplementation(() => clock), heard: Record<string, () => void> = {}, hobb = PEOPLE.hobb;
+    const before = ['welcome', 'lesson', 'farm', 'boars', 'seed', 'bees', 'windfalls', 'trapper', 'snares', 'lake'], smoke = { ...wire('signal', 'active'), goals: [{ x: 186, z: -80, r: 6 }] };
+    const sashes = (status: 'active' | 'ready') => ({ ...wire('sashes', status), goals: status === 'ready' ? [{ x: hobb.x, z: hobb.z, r: 4 }] : [{ x: 184, z: -149, r: 6 }] });
+    const after = (x: number, z: number): string | undefined => {
+      const state = { quests: { log: [] }, tales: log([smoke, sashes('active')], before), zone: 'briarvale', me: { name: 'Una', level: 8, x, z }, entities: new Map() } as Record<string, unknown>;
+      const t = createTracking({ g: { state }, on: (e: string, f: () => void) => { heard[e] = f; } } as unknown as Parameters<typeof createTracking>[0]);
+      clock += 60_000; t.follow('tale:sashes'); state.tales = log([smoke, sashes('ready')], before); heard['local:tales']!(); return t.followed?.id;
+    };
+    expect(after(184, -149)).toBe('tale:signal'); expect(after(hobb.x, hobb.z - 90)).toBe('tale:sashes');
     now.mockRestore();
   });
   it('puts a better thing on when it is handed over, says so, and leaves the plain way beside it', () => {

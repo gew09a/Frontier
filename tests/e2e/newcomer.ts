@@ -189,6 +189,8 @@ export function play(every = 20_000): Newcomer {
     if (resting) { me.note = 'resting'; stand(); return; }
 
     if (me.wish) { me.note = `sent to ${me.wish.x.toFixed(0)},${me.wish.z.toFixed(0)}`; if (toward(me.wish.x, me.wish.z, me.wish.r)) { me.wish = null; picture('sent'); } return; }
+    // The board asks for it. The warrior does as he is told, the others walk on: both ends of it want to be seen.
+    if (melee && /stand still|very good bees|he's quiet|lovely hum/i.test(text('.sign--event') || text('.sign'))) { me.note = 'stands still'; stand(); return; }
     // The card in the corner says that there is something to learn, and the trainer is not far.
     const trainer = PEOPLE[trainerOf(cls)];
     if (text('.guide__h') === 'Learn something' && Math.hypot(trainer.x - p.x, trainer.z - p.z) < 55) { visit(trainer.id); return; }

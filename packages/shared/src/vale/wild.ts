@@ -9,7 +9,7 @@ import type { EnemySpawn } from '../zones.ts';
 import { VALE_PEOPLE, VALE_PERSON_IDS, VALE_RESPAWNS } from './people.ts';
 import type { ValeThingId } from './things.ts';
 import { VALE_STRUCTURES } from './layout.ts';
-import { valeSlope } from './relief.ts';
+import { valeHeight, valeSlope } from './relief.ts';
 import { roomOf } from './rooms.ts';
 import type { StructureKind } from '../frontier/layout.ts';
 import { brookAt } from './brook.ts';
@@ -311,7 +311,38 @@ export function valeSpawns(): readonly ValeSpawn[] {
   offTheRoads(out);
   ownGround(out);
   goats(out);
+  offTheCliff(out);
+  callersBehind(out);
   return spawns = out;
+}
+/**
+ * The far shore is a strip under a cliff, and by its distance from the water the top of the cliff belongs to it as well: one of them stood
+ * up there, thirty metres above the others, and Moll wants nearly all of them. Down with him, to where there is most room between the rest.
+ */
+const SHINGLE_M = 3;
+function offTheCliff(out: ValeSpawn[]): void {
+  const all = out.filter((o) => o.area === 'farshore');
+  for (const o of all) {
+    if (valeHeight(o.x, o.z) <= SHINGLE_M + 1) continue;
+    let best: Spot | null = null, room = 0;
+    for (let x = 250; x < 300; x++) for (let z = 0; z < 90; z++) {
+      if (!beyondWater(x, z) || valeHeight(x, z) > SHINGLE_M || !peaceful(x, z) || !collisionOf().free(x, z, 1.4)) continue;
+      const next = Math.min(...all.map((q) => (q === o ? Infinity : hypot(q.x - x, q.z - z))));
+      if (next > room) { room = next; best = { x, z }; }
+    }
+    if (best) { o.x = best.x; o.z = best.z; }
+  }
+}
+/**
+ * On the far shore everybody has to pass along the water. Whoever throws from twelve metres away stands back at the cliff there, and
+ * not beside another one: somebody with a sword went after the first and stood between the second and the third. The places stay, only
+ * who has which one changes.
+ */
+const CALLERS_APART_M = 20;
+function callersBehind(out: ValeSpawn[]): void {
+  const all = out.filter((o) => o.area === 'farshore' && (o.enemy === 'bogling' || o.enemy === 'bogling_caller')), back: ValeSpawn[] = [], n = all.filter((o) => o.enemy === 'bogling_caller').length;
+  for (const o of [...all].sort((a, b) => lakeAt(b.x, b.z) - lakeAt(a.x, a.z))) if (back.length < n && back.every((q) => hypot(q.x - o.x, q.z - o.z) > CALLERS_APART_M)) back.push(o);
+  if (back.length === n) for (const o of all) o.enemy = back.includes(o) ? 'bogling_caller' : 'bogling';
 }
 /** Until the orchard one has fought nothing but boars. Every third one there is a goat; without dice, so that nobody else stands anywhere else because of it. */
 function goats(out: ValeSpawn[]): void {

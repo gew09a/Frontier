@@ -259,15 +259,16 @@ function placeOfGoal(t: TaleDef, g: TaleGoal): Place | null {
  * Whoever has come to the wood for six wolves and has four wants to know where the other two are: once one is there, the arrow goes
  * to the nearest that is still alive, and not to the middle of the wood, where it says "Right here" and nobody is.
  */
-const OF_THEM_M = 12;
+const OF_THEM_M = 12, OUTSIDE_M = 110;
 function nextOfThem(zone: Zone, p: PlayerEntity, t: TaleDef, g: TaleGoal, at: Place): Place | null {
   const foes: readonly EnemyId[] | null = g.t === 'collect' ? g.from : g.t === 'kill' || g.t === 'useOn' ? g.enemies : null;
   if (!foes || !zone.vale || at.r < 20 || Math.hypot(p.move.x - at.x, p.move.z - at.z) > at.r + OF_THEM_M) return null;
   let best: EnemyEntity | null = null, least = Infinity;
   for (const e of zone.enemies.values()) {
-    if (e.state === 'dead' || !foes.includes(e.def.id) || !isMeant(t, e.def.id, e.level) || Math.hypot(e.home.x - at.x, e.home.z - at.z) > at.r / 0.85 + OF_THEM_M) continue;
-    const d = Math.hypot(e.home.x - p.move.x, e.home.z - p.move.z);
-    if (d < least) { least = d; best = e; }
+    if (e.state === 'dead' || !foes.includes(e.def.id) || !isMeant(t, e.def.id, e.level)) continue;
+    // Those of the place first; when none of them is left, the next one outside it. It counts just as well.
+    const d = Math.hypot(e.home.x - p.move.x, e.home.z - p.move.z), d2 = Math.hypot(e.home.x - at.x, e.home.z - at.z) > at.r / 0.85 + OF_THEM_M ? d + OUTSIDE_M : d;
+    if (d < OUTSIDE_M && d2 < least) { least = d2; best = e; }
   }
   // Where it belongs, not where it is just now: that would be news every second.
   return best && { x: Math.round(best.home.x), z: Math.round(best.home.z), r: OF_THEM_M };
