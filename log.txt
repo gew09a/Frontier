@@ -1,103 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3639 m up, 1535 m swum, worst correction 0.684 mm
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 523ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
 
- ✓ packages/client/test/continent.test.ts (19 tests) 33740ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10372ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 7780ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 13803ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1099ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 6089ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 950ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 498ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 561ms
-     ✓ is shared by everybody who looks the same, and thrown away in the end 339ms
- ✓ packages/server/test/party.test.ts (17 tests) 1353ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 736ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 12274ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 5058ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1326ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 479ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 5129ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 125ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8996ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5070ms
-     ✓ predicts Disengage to the centimetre 1868ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/shared/test/dungeons.test.ts (12 tests) 1693ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 1128ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 98ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 46101ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 40151ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 5931ms
 
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 2034ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1007ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 843ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 1969ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 483ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1432ms
- ✓ packages/shared/test/town.test.ts (6 tests) 17314ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1143ms
-     ✓ holds its rules whatever the land is like (stage 4) 2217ms
-     ✓ holds its rules whatever the land is like (stage 5) 4405ms
-     ✓ holds its rules whatever the land is like (stage 6) 7206ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2160ms
- ✓ packages/server/test/login.test.ts (6 tests) 12ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 972ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 519ms
- ✓ packages/client/test/animator.test.ts (8 tests) 99ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 46ms
- ✓ packages/server/test/env.test.ts (3 tests) 8ms
-
- Test Files  17 passed (17)
-      Tests  343 passed (343)
-   Start at  18:47:52
-   Duration  108.13s (tests 82%, import 11%, transform 7%)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  18:49:12
+   Duration  48.98s (tests 94%, transform 3%, import 2%)
 
