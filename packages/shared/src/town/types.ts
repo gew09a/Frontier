@@ -30,9 +30,20 @@ export interface TownInput {
   homes?: readonly StructureKind[];
   /** What lies outside: corn in strips, meadows for the cattle, or nothing at all. Corn if nobody says. */
   fields?: 'crops' | 'paddocks' | 'none';
+  /** Here and nowhere else: whoever asks has chosen the spot. Otherwise a place moves to the road, if there is one near. */
+  here?: true;
+  /** Ground that is kept for what somebody may build one day. Whoever gives this gets a town that grows: its plan is made once, for the largest it may become (`TownBase`), and holds at every stage. */
+  lots?: readonly LotAsk[];
+  /** What stands on that ground by now, by the name of the lot. Where nothing stands the neighbours keep a goat. */
+  stands?: Readonly<Record<string, Stands>>;
   /** The next places, if they lie so close that fields would meet, and how much more of the land between is theirs: 1 is half of it. */
   beside?: readonly (Pt & { share: number })[];
 }
+export type LotSize = 's' | 'm' | 'l';
+/** `s` for a watch house, `m` for an inn, a smithy or a chapel, `l` for a hall or a keep. `from`: when somebody may build there. */
+export interface LotAsk { readonly name: string; readonly size: LotSize; readonly from: TownStage }
+/** `works`: they are still at it. `harmed`: it burnt, and there is a scaffold before it. */
+export interface Stands { readonly kind: StructureKind; readonly state?: 'works' | 'harmed' }
 export type Boundary = 'low_wall' | 'hedge' | 'fence' | 'wattle';
 
 /** `main`: the roads that come in run on as these. `side`: leads from one to another. `lane`: behind the gardens, or out to the fields. */
@@ -77,6 +88,8 @@ export interface Plot {
   /** What stands on it, if somebody has asked for something special. */
   kind: StructureKind | null;
   street: number;
+  /** Kept for somebody (`TownInput.lots`), and what they are doing there. */
+  lot?: string; state?: 'free' | 'works' | 'harmed';
 }
 export interface Door extends Pt { yaw: number }
 /** A strip one walks on between a street and a door: laid stones, or trodden. */

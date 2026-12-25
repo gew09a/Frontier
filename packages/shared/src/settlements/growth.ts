@@ -1,3 +1,4 @@
+import { exp } from '../exact.ts';
 import { STAGES, STAGE_DEFS, TOP_STAGE, stageDef, stageFor, type Stage } from './stages.ts';
 import type { Deed, SettlementState } from './types.ts';
 
@@ -112,10 +113,10 @@ export const liveliness = (s: Pick<SettlementState, 'pulse' | 'stage'>): number 
 export function decay(s: SettlementState, days: number): Stage | null {
   // The mean of what is left of the pulse over the step, so that many small steps and one long one agree.
   const before = s.pulse;
-  s.pulse *= Math.exp(-days / PULSE_DAYS);
+  s.pulse *= exp(-days / PULSE_DAYS);
   if (s.xp <= 0) return null;
   const life = liveliness({ stage: s.stage, pulse: (before + s.pulse) / 2 });
-  s.xp *= Math.exp(-DECAY_PER_DAY * (1 - life) * days);
+  s.xp *= exp(-DECAY_PER_DAY * (1 - life) * days);
   const floor = STAGE_DEFS[s.stage]!.xp * KEEP_SHARE;
   if (s.stage === 0 || s.xp >= floor) { if (s.stage === 0 && s.xp < 0.5) s.xp = 0; return null; }
   s.stage = Math.max(0, s.stage - 1) as Stage;

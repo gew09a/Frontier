@@ -1,8 +1,10 @@
+import { hypot } from '../exact.ts';
 import { BUILDINGS, type BuildingDef, type BuildingId } from './buildings.ts';
 import { DAY_MS, isOpen } from './growth.ts';
 import { FOUNDER_DAYS } from './founding.ts';
 import { TOP_STEP, TRACKS, policyRoom, stepsTaken, studyCost, type Track } from './policies.ts';
-import { planOf } from './plan/plan.ts';
+import { planWithin as whereWithin, type TownPlan as OldPlan } from './before/plan.ts';
+import { isLotName, isPlanned, lotsKept, planOf, type LotKind, type PlanSeat } from './plan.ts';
 import { STAGES, stageDef } from './stages.ts';
 import type { BuiltState, SettlementState } from './types.ts';
 
@@ -79,11 +81,13 @@ export const cutOf = (s: SettlementState, price: number): number => (s.steward ?
 // ── Building ────────────────────────────────────────────────────────────────────
 
 export interface BuildAnswer { ok: boolean; text: string; lot?: string }
+/** What there is to build on. Which lots a place keeps does not depend on the place, so whoever has no plan of it yet need not wait for one; should one of them be missing after all, `fitBuildings` finds another. */
+const lotsOf = (s: PlanSeat): readonly { name: string; kind: LotKind; from: number }[] => (isPlanned(s) ? planOf(s).lots : lotsKept());
 /** Lots this building could go on that are still free. For those on the green and around the place there is nothing to choose. */
 export function lotsFor(s: SettlementState, def: BuildingDef): string[] {
   if (def.lot === 'green' || def.lot === 'ring') return [def.lot];
-  const busy = new Set([...s.built, ...s.works].map((b) => b.lot)), plan = planOf(s);
-  return plan.lots.filter((l) => l.kind === def.lot && l.from <= s.stage && !busy.has(l.name)).map((l) => l.name);
+  const busy = new Set([...s.built, ...s.works].map((b) => b.lot));
+  return lotsOf(s).filter((l) => l.kind === def.lot && l.from <= s.stage && !busy.has(l.name)).map((l) => l.name);
 }
 export function canBuild(s: SettlementState, kind: BuildingId, lot?: string): BuildAnswer {
   const def = BUILDINGS[kind], refuse = (text: string): BuildAnswer => ({ ok: false, text });
@@ -92,7 +96,7 @@ export function canBuild(s: SettlementState, kind: BuildingId, lot?: string): Bu
   if (s.built.some((b) => b.kind === kind)) return refuse('There is one already.');
   if (s.works.some((w) => w.kind === kind)) return refuse('They are working on it.');
   if (def.needs && !s.built.some((b) => b.kind === def.needs)) return refuse(`First comes ${BUILDINGS[def.needs].name.toLowerCase()}.`);
-  if (def.lot === 'shore' && !planOf(s).shore) return refuse('There is no water here that carries a ship.');
+  if (def.lot === 'shore' && isPlanned(s) && !planOf(s).shore) return refuse('There is no water here that carries a ship.');
   if (s.works.length >= worksOf(s)) return refuse('All hands are busy.');
   if (s.owed > 0) return refuse('First the bills.');
   if (s.treasury < def.cost) return refuse('The treasury cannot pay for that.');
@@ -128,23 +132,39 @@ export function peopleBuild(s: SettlementState): BuildingId[] {
   }
   return out;
 }
-/** After it has shrunk, or after a change of the plan: what has lost its ground moves to another lot, or closes when there is none. */
-export function fitBuildings(s: SettlementState): void {
-  const all = planOf(s).lots, lots = new Map(all.map((l) => [l.name, l])), taken = new Set([...s.built, ...s.works].filter((b) => lots.get(b.lot)?.kind === BUILDINGS[b.kind].lot).map((b) => b.lot));
+/** After it has shrunk, or after a change of the plan: what has lost its ground moves to another lot, or closes when there is none. `near`: where a lot of an older plan lay, for whoever wants to come to live next to where he was. */
+export function fitBuildings(s: SettlementState, near?: (lot: string) => { x: number; z: number } | null): void {
+  // What still has a lot of the old plan waits until somebody has looked where that lay (`moveIn`).
+  if (!near && isFromBefore(s)) return;
+  const all = lotsOf(s), lots = new Map(all.map((l) => [l.name, l])), taken = new Set([...s.built, ...s.works].filter((b) => lots.get(b.lot)?.kind === BUILDINGS[b.kind].lot).map((b) => b.lot)), moved = new Map<string, string>();
   const settle = <B extends { kind: BuildingId; lot: string }>(b: B): B => {
     const { lot: size } = BUILDINGS[b.kind];
     if (size === 'green' || size === 'ring' || lots.get(b.lot)?.kind === size) return b;
-    const free = all.find((l) => l.kind === size && l.from <= s.stage && !taken.has(l.name));
-    if (!free) return b;
-    taken.add(free.name);
-    return { ...b, lot: free.name };
+    // Whoever mends a building does it where the building has gone.
+    const with_ = moved.get(`${b.kind}@${b.lot}`); if (with_) return { ...b, lot: with_ };
+    const was = near?.(b.lot) ?? null, free = all.filter((l) => l.kind === size && l.from <= s.stage && !taken.has(l.name)), away = (l: (typeof all)[number]): number => ('x' in l && was ? hypot((l as unknown as { x: number }).x - was.x, (l as unknown as { z: number }).z - was.z) : 0);
+    const to = was ? free.reduce<(typeof all)[number] | undefined>((m, l) => (!m || away(l) < away(m) ? l : m), undefined) : free[0];
+    // No ground left for it: it stays on the steward's list, shut, until there is some.
+    if (!to) return { ...b, lot: homeless(b.lot) };
+    taken.add(to.name); moved.set(`${b.kind}@${b.lot}`, to.name);
+    return { ...b, lot: to.name };
   };
+  s.built = s.built.map(settle);
   s.works = s.works.map(settle);
-  s.built = s.built.map(settle).map((b) => {
+  s.built = s.built.map((b) => {
     const def = BUILDINGS[b.kind], lot = lots.get(b.lot), stands = def.lot === 'green' || (def.lot === 'ring' ? s.stage >= def.from : lot !== undefined);
     if (!stands) return b.shut ? b : { ...b, shut: true };
     return b.shut && s.owed < SHUT_DAYS ? open(b) : b;
   });
+}
+const homeless = (lot: string): string => (lot.startsWith('-') ? lot : `-${lot}`).slice(0, 12);
+/** Does anything of it stand on a lot of the plan there was before the towns grew by rule? */
+export const isFromBefore = (s: SettlementState): boolean => [...s.built, ...s.works].some((b) => !isLotName(b.lot));
+/** Such a place moves over once: `known` says where its lots were, or the old plan is drawn a last time, in pieces; and every building goes to the nearest free lot of its size. True when that is done. What it costs, how long it still takes and who may do what there stays as it was. */
+export function moveIn(s: SettlementState, more: () => boolean, known: ReadonlyMap<string, { x: number; z: number }> | null = null): boolean {
+  if (!isFromBefore(s)) return true; if (!isPlanned(s)) return false;
+  let lots = known; if (!lots) { const old: OldPlan | null = whereWithin(s, more); if (!old) return false; lots = new Map(old.lots.map((l) => [l.name, l])); }
+  fitBuildings(s, (name) => lots.get(name) ?? null); return true;
 }
 
 // ── Policies ────────────────────────────────────────────────────────────────────
