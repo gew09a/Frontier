@@ -63,7 +63,7 @@ function gets(zone: Zone, from: P, to: P): boolean {
   }
   return false;
 }
-const dry = (zone: Zone, x: number, z: number): boolean => (zone.realm ? !waterAt(x, z) && contSlope(x, z) <= 0.5 : lakeAt(x, z) >= 1 && valeSlope(x, z) <= 0.5);
+const dry = (zone: Zone, x: number, z: number): boolean => (zone.vale ? lakeAt(x, z) >= 1 && valeSlope(x, z) <= 0.5 : !waterAt(x, z) && contSlope(x, z) <= 0.5);
 /** Somewhere he can come from: out of sight if there is such a place, and never from behind a wall. */
 function whence(zone: Zone, p: PlayerEntity): P {
   const spots: { x: number; z: number; hidden: boolean }[] = [];
