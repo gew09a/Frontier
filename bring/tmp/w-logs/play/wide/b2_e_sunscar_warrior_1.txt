@@ -1,0 +1,183 @@
+0:00  L28  level   level 28
+0:00  L28  place   Saltgate
+0:00  L28  place   Last Shade
+0:00  L28  person  Orru Nine-Fathom
+0:00  L28  person  The Well Rope
+0:00  L28  person  Teo Two-Fathom
+0:01  L28          -> a golden mark: The Well Rope (0 m)
+0:11  L28  quest   It's Sweating
+        offered at level 28, meant for 28
+0:20  L28  quest   They Dig
+        offered at level 28, meant for 29
+0:22  L28          -> a golden mark: Orru Nine-Fathom (3 m)
+0:48  L28  quest   The First One's on the Law
+        offered at level 28, meant for 28
+0:49  L28          -> It's Sweating: Jars pitched (139 m)
+0:57  L28  person  Bessa Eight-Fathom
+0:58  L28  person  Dova Five-Fathom
+1:09  L28  place   The Dry Side
+1:10  L28  foe     Salt Dog
+1:10  L28  foe     Bailiff Bird
+1:33  L28  foe     Sand Scorpion
+2:00  L28          -> The First One's on the Law: Jars pitched (12 m)
+3:35  L28          -> to Orru Nine-Fathom with The First One's on the Law (184 m)
+4:29  L28  done    The First One's on the Law
+4:31  L28          -> to The Well Rope with It's Sweating (1 m)
+4:38  L28          -> a golden mark: Teo Two-Fathom (10 m)
+5:06  L28  quest   Next Case
+        offered at level 28, meant for 30
+5:09  L28          -> a golden mark: Rufa Six-Fathom (21 m)
+5:11  L28  person  Rufa Six-Fathom
+5:39  L28  quest   It Rattles
+        offered at level 28, meant for 29
+5:42  L28          -> a golden mark: Bessa Eight-Fathom (113 m)
+6:17  L28  quest   Eight, and Three More
+        offered at level 28, meant for 28
+6:19  L28          -> It Rattles: False cups tipped out (185 m)
+6:47  L28  place   Colossus Feet
+7:24  L28  foe     Pebble Man
+7:32  L28  foe     Pebble Slinger
+9:23  L28          -> It Rattles: Pebble men spoken to (15 m)
+   9:06 100% life 0% to spend, at 2329,3963: nobody
+   9:08 100% life 0% to spend, at 2330,3964: nobody
+   9:10 100% life 0% to spend, at 2331,3968: nobody
+   9:12 100% life 0% to spend, at 2324,3966: nobody
+   9:14 100% life 0% to spend, at 2310,3965: nobody
+   9:16 100% life 0% to spend, at 2301,3962: nobody
+   9:18 100% life 0% to spend, at 2299,3961: nobody
+   9:20 100% life 0% to spend, at 2294,3956: nobody
+   9:22 100% life 0% to spend, at 2294,3956: nobody
+   9:24 100% life 0% to spend, at 2296,3961: nobody
+   9:26 100% life 0% to spend, at 2296,3973: nobody
+   9:28 97% life 37% to spend, at 2292,3980: sunscar:slinger31 3 m 90%
+   9:30 88% life 30% to spend, at 2293,3984: sunscar:short_seller31 2 m 89%, sunscar:slinger31 3 m 71%, sunscar:slinger31 22 m 100%
+   9:32 79% life 49% to spend, at 2293,3984: sunscar:short_seller31 2 m 83%, sunscar:slinger31 3 m 56%, sunscar:slinger31 21 m 100%
+   9:34 68% life 32% to spend, at 2293,3984: sunscar:short_seller31 2 m 74%, sunscar:slinger31 3 m 42%, sunscar:slinger31 21 m 100%
+   9:36 55% life 38% to spend, at 2289,3983: sunscar:short_seller31 2 m 69%, sunscar:slinger31 3 m 30%, sunscar:slinger31 17 m 100%
+   9:38 42% life 41% to spend, at 2289,3983: sunscar:short_seller31 2 m 69%, sunscar:slinger31 3 m 13%, sunscar:slinger31 17 m 100%
+   9:40 55% life 31% to spend, at 2289,3983: sunscar:short_seller31 2 m 65%, sunscar:slinger31 17 m 100%
+   9:42 43% life 14% to spend, at 2289,3983: sunscar:short_seller31 2 m 48%, sunscar:slinger31 17 m 100%
+   9:44 32% life 69% to spend, at 2289,3983: sunscar:short_seller31 2 m 37%, sunscar:slinger31 17 m 100%
+   9:46 26% life 48% to spend, at 2289,3986: sunscar:short_seller31 2 m 20%, sunscar:slinger31 17 m 100%
+   9:48 3% life 57% to spend, at 2289,3986: sunscar:short_seller31 2 m 4%, sunscar:slinger31 17 m 100%
+        began at 100%, 27 s, most at once 3, potions 5: Pebble Slinger 31 after 4 s dead, Pebble Slinger 31 after 5 s 100%, Pebble Man 31 after 6 s dead, Pebble Man 31 after 26 s 100%
+9:49  fell at 2278, 3983, beside sunscar:short_seller 31, sunscar:slinger 31
+9:49  L28  event   died
+9:58  L28          -> to Rufa Six-Fathom with It Rattles (186 m)
+11:01  L28  done    It Rattles
+11:05  L28          -> a golden mark: The Well Rope (16 m)
+11:16  L28  quest   Feast of Pebbles
+        offered at level 28, meant for 30
+11:18  L28          -> Eight, and Three More: Well cords counted (178 m)
+11:40  L28  foe     Thirst Beetle
+11:41  L28  place   The Thorn Flats
+13:04  L28          -> They Dig: Salt dogs slain (15 m)
+15:15  L28          -> to The Well Rope with They Dig (242 m)
+16:14  L28          -> to Bessa Eight-Fathom with Eight, and Three More (47 m)
+16:40  L28  done    Eight, and Three More
+17:07  L28  quest   Oil
+        offered at level 28, meant for 29
+17:09  L28          -> a golden mark: Orru Nine-Fathom (119 m)
+17:40  L28  quest   Somebody Who Isn't From Here
+        offered at level 28, meant for 29
+17:41  L28          -> Oil: Jars of "oil" (234 m)
+18:34  L28  foe     Officer of the Measure
+18:35  L28  foe     Measure Crossbow
+21:03  L28          -> Oil: Customs men dealt with (15 m)
+   23:46 100% life 31% to spend, at 2373,3357: sunscar:sand_scorpion29 3 m 94%
+   23:48 95% life 33% to spend, at 2372,3354: sunscar:sand_scorpion29 2 m 82%
+   23:50 84% life 15% to spend, at 2372,3354: sunscar:sand_scorpion29 2 m 65%
+   23:52 83% life 29% to spend, at 2372,3354: sunscar:sand_scorpion29 2 m 44%
+   23:54 75% life 10% to spend, at 2372,3354: sunscar:sand_scorpion29 2 m 32%
+   23:56 68% life 25% to spend, at 2372,3354: sunscar:sand_scorpion29 2 m 22%
+   23:58 61% life 25% to spend, at 2372,3354: nobody
+   24:00 61% life 25% to spend, at 2381,3353: nobody
+   24:02 61% life 25% to spend, at 2391,3348: nobody
+   24:04 67% life 20% to spend, at 2391,3335: nobody
+   24:06 74% life 16% to spend, at 2392,3322: sunscar:officer29 12 m 100%, sunscar:crossbow29 14 m 100%
+   24:08 64% life 58% to spend, at 2392,3314: sunscar:officer29 3 m 93%, sunscar:crossbow29 9 m 100%
+   24:10 55% life 39% to spend, at 2392,3314: sunscar:officer29 3 m 74%, sunscar:crossbow29 12 m 100%
+   24:12 55% life 33% to spend, at 2392,3317: sunscar:officer29 3 m 65%, sunscar:crossbow29 16 m 100%
+   24:14 51% life 43% to spend, at 2392,3317: sunscar:officer29 2 m 51%, sunscar:crossbow29 20 m 100%
+   24:16 37% life 50% to spend, at 2392,3317: sunscar:officer29 2 m 29%, sunscar:crossbow29 20 m 100%
+   24:18 26% life 69% to spend, at 2392,3317: sunscar:officer29 2 m 7%, sunscar:crossbow29 19 m 100%
+   24:20 21% life 55% to spend, at 2396,3308: sunscar:crossbow29 11 m 100%
+   24:22 13% life 53% to spend, at 2401,3297: sunscar:crossbow29 3 m 91%
+   24:24 13% life 66% to spend, at 2402,3298: sunscar:crossbow29 3 m 82%
+   24:26 11% life 67% to spend, at 2402,3297: sunscar:crossbow29 3 m 63%
+   24:28 3% life 47% to spend, at 2402,3297: sunscar:crossbow29 3 m 46%
+        began at 61%, 27 s, most at once 2, potions 0: Officer of the Measure 29 after 4 s dead, Measure Crossbow 29 after 4 s 37%
+24:28  fell at 2402, 3297, beside sunscar:crossbow 29, sunscar:salt_dog 30
+24:28  L28  event   died
+24:37  L28          -> Oil: Customs men dealt with (15 m)
+26:57  L28          -> to Bessa Eight-Fathom with Oil (316 m)
+   27:14 29% life 11% to spend, at 2138,3320: sunscar:salt_dog29 2 m 3%
+   27:16 29% life 11% to spend, at 2138,3320: nobody
+   27:18 29% life 11% to spend, at 2138,3320: nobody
+   27:20 34% life 7% to spend, at 2138,3320: nobody
+   27:22 46% life 0% to spend, at 2138,3320: nobody
+   27:24 58% life 0% to spend, at 2138,3320: nobody
+   27:26 70% life 0% to spend, at 2138,3320: nobody
+   27:28 82% life 0% to spend, at 2138,3320: nobody
+   27:30 94% life 0% to spend, at 2145,3326: nobody
+   27:32 100% life 0% to spend, at 2154,3336: sunscar:crossbow30 13 m 100%, sunscar:officer30 14 m 100%
+   27:34 100% life 12% to spend, at 2160,3344: sunscar:officer30 2 m 100%, sunscar:crossbow30 5 m 98%
+   27:36 93% life 52% to spend, at 2164,3348: sunscar:officer30 3 m 100%, sunscar:crossbow30 3 m 86%
+   27:38 80% life 18% to spend, at 2163,3348: sunscar:officer30 3 m 95%, sunscar:crossbow30 3 m 73%
+   27:40 63% life 41% to spend, at 2163,3348: sunscar:officer30 2 m 95%, sunscar:crossbow30 3 m 54%
+   27:42 50% life 25% to spend, at 2162,3351: sunscar:officer30 2 m 95%, sunscar:crossbow30 3 m 39%
+   27:44 36% life 32% to spend, at 2162,3351: sunscar:officer30 2 m 95%, sunscar:crossbow30 3 m 27%
+   27:46 32% life 59% to spend, at 2162,3352: sunscar:crossbow30 2 m 12%, sunscar:officer30 2 m 95%
+   27:48 26% life 21% to spend, at 2161,3352: sunscar:officer30 2 m 93%
+   27:50 21% life 23% to spend, at 2161,3352: sunscar:officer30 2 m 79%
+   27:52 13% life 41% to spend, at 2161,3352: sunscar:officer30 2 m 65%
+   27:54 8% life 20% to spend, at 2161,3352: sunscar:officer30 2 m 47%
+   27:56 4% life 36% to spend, at 2161,3352: sunscar:officer30 2 m 35%
+        began at 100%, 26 s, most at once 2, potions 0: Measure Crossbow 30 after 0 s dead, Officer of the Measure 30 after 0 s 22%
+27:57  fell at 2163, 3351, beside sunscar:officer 30
+27:57  L28  event   died
+28:13  L28          -> to Bessa Eight-Fathom with Oil (195 m)
+29:09  L28  done    Oil
+29:11  L28          -> something to drink from Teo Two-Fathom (42 m)
+29:24  L28          -> to Juna Thirty-Fathom with Somebody Who Isn't From Here (842 m)
+29:24  L28          by waystone from Last Shade to Stone north of Last Shade
+29:56  L28  place   The Red Bowl
+29:58  L28  foe     Handprint Pike
+29:58  L28  foe     Host Crossbow
+track 2215,3703 2215,3703 2215,3703 2215,3703 2215,3703 2214,3702 2214,3702 2214,3702 2214,3702 2214,3702 2214,3703 2189,3724 2158,3734 2127,3747 2112,3775 2105,3789 2106,3784 2088,3756 2071,3729 2056,3726 2054,3720 2054,3720 2054,3720 2054,3726 2054,3726 2067,3727 2083,3757 2099,3785 2101,3795 2089,3800 2089,3800 2089,3800 2089,3800 2089,3800 2089,3800 2078,3800 2045,3800 2013,3798 1991,3784 1991,3784 1991,3784 1991,3784 1990,3784 1983,3789 2008,3805 2039,3794 2055,3770 2083,3754 2114,3745 2146,3735 2176,3724 2205,3709 2213,3702 2213,3702 2213,3702 2213,3702 2211,3711 2211,3711 2211,3711 2211,3711 2211,3711 2211,3711 2211,3710 2200,3694 2200,3694 2200,3694 2200,3694 2200,3694 2200,3694 2202,3707 2176,3726 2161,3731 2161,3731 2161,3731 2161,3731 2161,3731 2158,3733 2161,3754 2184,3778 2207,3801 2227,3827 2231,3859 2232,3889 2233,3887 2233,3887 2233,3887 2233,3887 2233,3887 2233,3887 2242,3896 2264,3921 2286,3945 2289,3958 2289,3958 2293,3964 2296,3966 2289,3959 2291,3961 2292,3957 2307,3963 2323,3960 2318,3952 2316,3949 2316,3949 2316,3949 2316,3949 2316,3949 2316,3949 2316,3949 2327,3960 2331,3968 2304,3964 2294,3956 2297,3968 2293,3984 2290,3983 2289,3983 2289,3986 2278,3983 2278,3983 2270,3922 2248,3898 2228,3872 2207,3846 2193,3819 2187,3787 2167,3761 2151,3738 2181,3724 2203,3701 2200,3694 2200,3694 2200,3694 2200,3694 2213,3701 2213,3701 2218,3695 2228,3665 2229,3632 2227,3599 2225,3566 2202,3543 2183,3525 2202,3508 2225,3484 2254,3469 2280,3449 2293,3435 2308,3427 2308,3427 2308,3427 2308,3427 2308,3427 2317,3408 2329,3393 2305,3417 2283,3440 2286,3446 2308,3463 2308,3463 2308,3463 2315,3461 2342,3446 2342,3446 2342,3446 2342,3446 2342,3446 2327,3426 2317,3405 2317,3405 2306,3400 2298,3397 2298,3397 2298,3397 2298,3397 2294,3393 2266,3379 2260,3378 2260,3378 2253,3382 2253,3382 2253,3382 2253,3382 2253,3382 2234,3403 2234,3436 2234,3469 2234,3502 2234,3535 2233,3568 2232,3601 2231,3634 2230,3667 2222,3698 2216,3701 2211,3706 2183,3722 2162,3731 2162,3731 2162,3731 2162,3731 2162,3731 2162,3731 2162,3731 2162,3731 2162,3731 2165,3729 2195,3716 2213,3702 2213,3702 2213,3702 2213,3702 2213,3702 2225,3687 2228,3654 2229,3621 2229,3588 2229,3555 2229,3522 2227,3490 2226,3457 2222,3424 2204,3398 2180,3374 2166,3352 2164,3350 2164,3350 2157,3343 2155,3340 2157,3343 2154,3341 2154,3341 2155,3342 2162,3347 2151,3334 2148,3330 2148,3330 2148,3330 2148,3330 2148,3330 2129,3313 2116,3290 2114,3284 2114,3284 2114,3286 2114,3286 2114,3284 2114,3284 2116,3293 2113,3299 2133,3317 2157,3340 2162,3353 2171,3346 2201,3334 2232,3326 2243,3295 2257,3266 2275,3238 2290,3209 2304,3179 2318,3149 2334,3130 2364,3130 2346,3131 2318,3145 2300,3172 2285,3202 2270,3231 2249,3255 2217,3258 2184,3258 2151,3258 2134,3258 2108,3262 2126,3282 2150,3304 2182,3310 2210,3326 2242,3336 2265,3340 2265,3340 2276,3340 2309,3340 2340,3349 2370,3353 2372,3354 2372,3354 2381,3353 2391,3328 2392,3314 2392,3317 2396,3308 2402,3297 2402,3297 2306,3175 2297,3186 2281,3214 2267,3244 2284,3221 2298,3192 2313,3163 2328,3134 2361,3132 2349,3130 2320,3142 2301,3169 2287,3199 2272,3228 2252,3253 2220,3258 2187,3258 2154,3258 2142,3256 2128,3253 2105,3266 2112,3288 2112,3291 2112,3291 2125,3305 2125,3305 2121,3299 2127,3306 2128,3308 2138,3320 2138,3320 2138,3320 2138,3320 2138,3320 2138,3320 2145,3326 2161,3348 2163,3348 2163,3351 2161,3352 2161,3352 2163,3351 2238,3481 2238,3481 2236,3488 2234,3521 2233,3554 2230,3586 2229,3619 2228,3652 2225,3685 2206,3710 2176,3724 2162,3731 2162,3731 2162,3731 2185,3725 2209,3713 2207,3711 2307,3172 2321,3142 2337,3113 2350,3083 2363,3053 2378,3023
+
+warrior: level 28 after 30 min, 3 deaths, 36 kills, 4 quests, 41180 coins; xp discovery 3950, kill 13832, quest 19310
+levels: 28 at 0:00  28 at 0:00
+more than 3 min without news: 11:41-16:40 after The Thorn Flats; 18:35-24:28 after Measure Crossbow; 24:28-27:57 after died
+time: walk 47%, fight 21%, read 14%, rest 8%, work 4%, idle 4%, dead 1%; words 12% of it all, the rest of the reading is buttons and lessons (offers 9.0%, rewards 3.0%, buttons 2.1%, shops 0.4%); walking with nobody and nothing near 131 s
+min  walk fight read rest work  alone  where | new
+  0    10    0   44    0    0     2  Last Shade | level level 28; place Saltgate; place Last Shade; person Orru Nine-Fathom; person The Well Rope; person Teo Two-Fathom; quest It's Sweating; quest They Dig; quest The First One's on the Law; person Bessa Eight-Fathom; person Dova Five-Fathom
+  1    29   15    0    0   12     6  Last Shade, The Dry Side | place The Dry Side; foe Salt Dog; foe Bailiff Bird; foe Sand Scorpion
+  2    22   16    0   15    6     0  The Dry Side | 
+  3    35   13    0    0    8     4  The Dry Side, Last Shade | 
+  4    18    0   38    0    0     5  Last Shade | done The First One's on the Law
+  5    13    0   44    0    0     1  Last Shade | quest Next Case; person Rufa Six-Fathom; quest It Rattles
+  6    30   11   18    0    0    14  Last Shade, Colossus Feet | quest Eight, and Three More; place Colossus Feet
+  7    16   24    0   19    1     0  Colossus Feet | foe Pebble Man; foe Pebble Slinger
+  8     6   27    0   21    6     0  Colossus Feet | 
+  9    15   23    0    3    8     0  Colossus Feet | event died
+ 10    46    0   14    0    0    15  Colossus Feet, Last Shade | 
+ 11    42    0   12    0    2    18  Last Shade, The Thorn Flats | done It Rattles; quest Feast of Pebbles; foe Thirst Beetle; place The Thorn Flats
+ 12    31   15    0    8    5     0  The Thorn Flats | 
+ 13    17   27    0   11    3     2  The Thorn Flats | 
+ 14     9   39    0   12    1     0  The Thorn Flats | 
+ 15    44    1    0   12    0    17  The Thorn Flats, Last Shade | 
+ 16    15    0   43    0    0     4  Last Shade | done Eight, and Three More
+ 17    27    0   29    0    0    16  Last Shade | quest Oil; quest Somebody Who Isn't From Here
+ 18    39   21    0    0    0     5  Last Shade, The Thorn Flats | foe Officer of the Measure; foe Measure Crossbow
+ 19    13   21    0   20    6     0  The Thorn Flats | 
+ 20    17   24    0   11    7     0  The Thorn Flats | 
+ 21    57    0    0    0    2     0  The Thorn Flats | 
+ 22    60    0    0    0    0     0  The Thorn Flats | 
+ 23    36   23    0    0    1     0  The Thorn Flats | 
+ 24    30   21    0    0    0     0  The Thorn Flats | event died
+ 25    60    0    0    0    0     0  The Thorn Flats | 
+ 26    27   25    0    4    1     0  The Thorn Flats | 
+ 27     4   39    0   13    1     0  The Thorn Flats | event died
+ 28    44    0    2    0    0    21  The Thorn Flats, Last Shade | 
+ 29    39    0   15    0    0     2  Last Shade, The Thorn Flats, The Red Bowl | done Oil; place The Red Bowl; foe Handprint Pike; foe Host Crossbow
