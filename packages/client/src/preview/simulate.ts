@@ -55,10 +55,12 @@ export function flyFor(v: { object: { position: { y: number }; rotation: { y: nu
   }
   return false;
 }
-export interface Motion { speed: number; moveAngle: number; grounded: boolean; vy: number; flying?: boolean }
+export interface Motion { speed: number; moveAngle: number; grounded: boolean; vy: number; flying?: boolean; swim?: number }
+/** In the water: [1 on it, 2 under it, speed, which way, climb]. With `fight` in front: with something in the hands to do. */
+const WATER: Record<string, readonly [swim: number, speed: number, angle: number, vy: number]> = { float: [1, 0, 0, 0], swim: [1, 3.6, 0, 0], swimL: [1, 3.6, Math.PI / 2, 0], swimback: [1, 3.6, Math.PI, 0], hang: [2, 0, 0, 0], glide: [2, 3.6, 0, 0], plunge: [2, 1.2, 0, -3.4], rise: [2, 0.4, 0, 3.6], slant: [2, 2.6, 0, -2.5] };
 
 export function simulate(v: FrontierCharacter, unit: string, anim: string, t: number, dur?: number): void {
-  const m = { speed: 0, moveAngle: 0, grounded: true, vy: 0 };
+  const m: Motion = { speed: 0, moveAngle: 0, grounded: true, vy: 0 };
   const run = (sec: number, each?: (time: number) => void) => {
     let time = 0;
     while (time < sec - 1e-6) { const dt = Math.min(STEP, sec - time); time += dt; each?.(time); v.update(dt, m); }
@@ -66,6 +68,8 @@ export function simulate(v: FrontierCharacter, unit: string, anim: string, t: nu
   const [name, arg, magic] = anim.split(':') as [string, string | undefined, School | undefined];
   v.setCombat(name !== 'idle' && !(name in FLIGHT) && name !== 'takeoff' && name !== 'land');
   if (flyFor(v, name, t)) return;
+  const wet = WATER[name] ?? (name === 'fight' ? WATER[arg ?? 'float'] : undefined);
+  if (wet) { [m.swim, m.speed, m.moveAngle, m.vy] = wet; v.setCombat(name === 'fight'); run(2.5 + (magic ? 0 : t)); if (magic) { v.play(magic as unknown as CharacterAction, dur); run(t); } return; }
   if (name === 'idle') { run(0.6 + t); return; }
   // Busy with something, as while nobody disturbs it: do:graze, do:sit.
   if (name === 'do') { v.setCombat(false); run(0.3); v.setDoing(isDoing(arg) ? arg : null); run(1 + t); return; }

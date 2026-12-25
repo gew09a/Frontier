@@ -15,7 +15,9 @@ function refit(paint: Paint, k: V3): Paint {
   };
 }
 
-export interface Order { rig: Rig; home: Frame; frame: Frame; pal: Palette; with: Company }
+export interface Order { rig: Rig; home: Frame; frame: Frame; pal: Palette; with: Company; /** It is held, not worn: it hangs from the grips and not from the hands. */ held?: boolean }
+/** Hand to grip, where the body has one. */
+const GRIPS: Readonly<Record<string, string>> = { handR: 'gripR', handL: 'gripL' };
 
 /**
  * One garment, a few parts at a time: the caller stops wherever his time is up. Shaping the parts is quick
@@ -26,7 +28,7 @@ export function* stitches(o: Order, build: (b: Tailor) => void): Generator<void,
   let mb = main, fitted = true;
   const waiting: (() => void)[] = [];
   const bone = (n: string): number => {
-    const i = rig.index[n];
+    const i = (o.held && GRIPS[n] !== undefined ? rig.index[GRIPS[n]!] : undefined) ?? rig.index[n];
     if (i === undefined) throw new Error(`unknown bone ${n}`);
     return i;
   };

@@ -3,6 +3,7 @@ import type { ClientSettings, EnvironmentView } from '../contracts.ts';
 import { createAdaptive } from './adaptive.ts';
 import { setBlades } from './env/blades.ts';
 import { createFinish, type Finish } from './finish.ts';
+import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms } from './materials/index.ts';
 
 const MAX_DPR = 2;
@@ -33,6 +34,10 @@ export interface GraphicsBackend {
   readonly stats: RenderStats;
   /** No graphics card: a program paints the picture on the processor. */
   readonly software: boolean;
+  /** What it calls itself. */
+  readonly card: string;
+  /** Null where the browser does not say how long the card takes. */
+  readonly clock: GpuClock | null;
   dispose(): void;
 }
 
@@ -49,14 +54,18 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
   let finish: Finish | null | undefined, finished = false;
   const px = new THREE.Vector2();
   gl.info.autoReset = false;
+  const context = gl.getContext() as WebGL2RenderingContext, about = context.getExtension('WEBGL_debug_renderer_info');
+  const card = String(context.getParameter(about ? about.UNMASKED_RENDERER_WEBGL : context.RENDERER)), clock = createGpuClock(context);
   return {
-    canvas,
+    canvas, card, clock,
     render(scene, camera) {
       gl.info.reset();
       if (finished && finish === undefined) {
         try { finish = createFinish(gl); gl.getDrawingBufferSize(px); finish.setSize(px.x, px.y); } catch (err) { finish = null; console.warn('drawing without the finish', err); }
       }
+      clock?.begin();
       if (finished && finish) finish.render(scene, camera); else gl.render(scene, camera);
+      clock?.end();
       stats.drawCalls = gl.info.render.calls;
       stats.triangles = gl.info.render.triangles;
     },
@@ -71,7 +80,7 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
       gl.getDrawingBufferSize(px);
       finish?.setSize(px.x, px.y);
     },
-    get software() { const c = gl.getContext(), info = c.getExtension('WEBGL_debug_renderer_info'); return info !== null && PAINTERS.test(String(c.getParameter(info.UNMASKED_RENDERER_WEBGL))); },
+    software: about !== null && PAINTERS.test(card),
     setShadows(on) { gl.shadowMap.enabled = on; },
     setExposure(v) { gl.toneMappingExposure = v; },
     setFinish(on) { finished = on; },
@@ -118,6 +127,11 @@ export interface Renderer {
   onLost: ((lost: boolean) => void) | null;
   /** No graphics card: a program paints the picture on the processor, a few pictures a second at best. */
   readonly software: boolean;
+  readonly card: string;
+  /** What the machine has been found to bear, and what was asked for. */
+  readonly bears: { quality: RenderQuality; blades: number; shadows: boolean; finish: boolean };
+  /** Hear how long the graphics card takes for a picture now and then. */
+  onGpuTime(fn: ((ms: number) => void) | null): void;
   /** The environment has already moved its sun, sky and shadow frustum for this frame. */
   render(frameMs: number): void;
   dispose(): void;
@@ -175,7 +189,9 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   };
 
   const self: Renderer = {
-    scene, camera, onLost: null, software: backend.software,
+    scene, camera, onLost: null, software: backend.software, card: backend.card,
+    get bears() { return { quality, blades: quality === 'auto' ? Math.min(fit.blades, fit.finish ? 1 : 0.67) : 1, shadows: shadowed(), finish: opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high') }; },
+    onGpuTime(fn) { if (backend.clock) backend.clock.onTime = fn; },
     get lost() { return lost; },
     stats: backend.stats,
     get width() { return width; },

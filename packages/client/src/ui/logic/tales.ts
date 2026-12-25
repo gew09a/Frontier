@@ -28,18 +28,18 @@ export const isOnTheWay = (d: TaleDef): boolean => isErrand(d) || (d.ender !== d
 export const lastWay = (d: TaleDef, c: ClassId): string => d.goals.findLast(isLastWord)?.label ?? `${enderOf(d, c) === d.giver ? 'Return to' : 'Go and see'} ${PEOPLE[enderOf(d, c)].name}`;
 
 /** What to do next, in a few words. */
-export function taleTask(t: WireTale, d: TaleDef, c: ClassId): string {
+export function taleTask(t: WireTale, d: TaleDef, c: ClassId, at?: number): string {
   if (t.status === 'ready') return isErrand(d) ? labelFor(d, d.goals[0]!.label, c) : lastWay(d, c);
-  return openLine(t, d).label;
+  return openLine(t, d, at).label;
 }
 /** Whoever is to be walked home waits until one says the word: without it the line said where to, and nothing happened. Null: nobody waits. */
 export function waitsForWord(t: WireTale, d: TaleDef): string | null {
   const g = t.status === 'ready' ? undefined : d.goals.find((q, i) => q.t === 'escort' && goalOpen(d, t.parts, i));
   return g?.t === 'escort' ? PEOPLE[g.who].name : null;
 }
-/** The part of a tale the tracker counts: the first that is not finished. Where one of several is enough, all of them, for whoever has to decide. */
-export function openLine(t: WireTale, d: TaleDef): GoalLine {
-  const all = goalLines(d, t.parts), open = all.filter((l, i) => !l.done && !l.later && !l.closed && (!isLastWord(d.goals[i]!) || isErrand(d))), first = open[0] ?? all[0]!, others = first.or ? open.filter((l) => l !== first && l.or === first.or) : [];
+/** The part of a tale the tracker counts: the one the arrow goes to (`at`), or else the first that is not finished. Where one of several is enough, all of them, for whoever has to decide. */
+export function openLine(t: WireTale, d: TaleDef, at?: number): GoalLine {
+  const all = goalLines(d, t.parts), open = all.filter((l, i) => !l.done && !l.later && !l.closed && (!isLastWord(d.goals[i]!) || isErrand(d))), first = (at === undefined ? undefined : open.find((l) => l === all[at])) ?? open[0] ?? all[0]!, others = first.or ? open.filter((l) => l !== first && l.or === first.or) : [];
   // Once something has come of one of them, that is what is going on.
   const begun = first.or ? open.find((l) => l.or === first.or && l.have > 0) : undefined;
   return begun ?? (others.length ? { ...first, label: [first, ...others].map((l, i) => (i ? `or ${l.label[0]!.toLowerCase()}${l.label.slice(1)}` : l.label)).join(', '), of: 1 } : first);
@@ -64,6 +64,12 @@ export function wantedBy(t: WireTale, d: TaleDef): { foes: ReadonlySet<string>; 
     else if (g.t === 'use' || g.t === 'defend') things.add(g.thing);
   });
   return { foes, things };
+}
+
+/** Which of its open goals somebody or something like this counts for. */
+export function goalAbout(t: WireTale, d: TaleDef, def: string): number | undefined {
+  const i = d.goals.findIndex((g, k) => goalOpen(d, t.parts, k) && ((g.t === 'collect' ? g.from : g.t === 'kill' || g.t === 'useOn' ? g.enemies : []) as readonly string[]).concat('thing' in g && g.thing ? [g.thing] : []).includes(def));
+  return i < 0 ? undefined : i;
 }
 
 /** The nearest of the places the server named. It sorted them when it sent them; since then I have walked. */

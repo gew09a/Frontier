@@ -15,7 +15,7 @@ interface Row {
   name: Writer<string>; what: Writer<string>; count: Writer<string>; far: Writer<string>;
   steps: HTMLElement; made: number; done: number;
   /** The task these words were written for. A changed one is a new object. */
-  of: Task | null; mine: boolean; carrying: string | null; /** The stone it goes on from, if it goes by stone. */ by: string;
+  of: Task | null; mine: boolean; carrying: string | null; /** The stone it goes on from, if it goes by stone. */ by: string; /** Which of its goals the words are about. */ at: number | undefined;
 }
 
 /** Opens the log of everything (ui/keys.ts). */
@@ -59,7 +59,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
     const steps = div('quest__steps', foot), count2 = textOf(div('quest__count quest__count--foot', foot)), far = textOf(div('quest__far', foot));
     const row: Row = {
       el, id: '', shown: shownOf(el), followed: flagOf(el, 'is-followed'), ready: flagOf(el, 'is-ready'), siege: flagOf(el, 'is-siege'), long: flagOf(el, 'is-long'), here: flagOf(el, 'is-here'), away: flagOf(el, 'is-away'),
-      arrow, turn: NaN, name, what, count: (v) => { count(v); count2(v); }, far, steps, made: 0, done: -1, of: null, mine: false, carrying: null, by: '',
+      arrow, turn: NaN, name, what, count: (v) => { count(v); count2(v); }, far, steps, made: 0, done: -1, of: null, mine: false, carrying: null, by: '', at: undefined,
     };
     el.addEventListener('click', () => { if (row.id) tracking.follow(row.id); });
     return row;
@@ -92,8 +92,8 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
       steps(r, total, task.ready ? total : Math.min(q.progress, total), fresh);
       r.siege(!!q.def.siegeId);
     } else {
-      const { t, d } = task, line = openLine(t, d), total = !task.ready && line.of > 1 ? line.of : 0;
-      const scene = state.scenes.get(t.id), what = taleTask(t, d, state.classId ?? 'warrior');
+      const { t, d } = task, line = openLine(t, d, r.at), total = !task.ready && line.of > 1 ? line.of : 0;
+      const scene = state.scenes.get(t.id), what = taleTask(t, d, state.classId ?? 'warrior', r.at);
       const word = scene ? null : waitsForWord(t, d);
       r.what(scene ? `${what}. ${scene.text}` : word ? `${what}. Tell ${word} when you are ready` : r.by ? `${what}. By waystone to ${r.by}` : what);
       r.count(task.ready ? (isOnTheWay(d) ? '' : 'Done') : countText(line));
@@ -134,21 +134,20 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
         left--;
         r.shown(true);
         r.away(false);
-        const fresh = r.id !== task.id, was = r.by;
-        if (slow || fresh) { const s = tracking.by(task); r.by = s ? siteName(s) : ''; }
-        if (fresh || r.of !== task || r.mine !== mine || r.by !== was || r.carrying !== carrying || slow && task.kind === 'quest') {
+        const fresh = r.id !== task.id, was = r.by, at = r.at;
+        if (slow || fresh) { const s = tracking.by(task); r.by = s ? siteName(s) : ''; r.at = tracking.at(task); }
+        if (fresh || r.at !== at || r.of !== task || r.mine !== mine || r.by !== was || r.carrying !== carrying || slow && task.kind === 'quest') {
           r.id = task.id; r.of = task; r.mine = mine; r.carrying = carrying;
           r.followed(mine);
           r.ready(task.ready && !(task.kind === 'tale' && isOnTheWay(task.d)));
-          write(r, task, mine, fresh);
+          write(r, task, mine, fresh || r.at !== at);
         }
-        const g = tracking.aim(task), dx = g.x - me.x, dz = g.z - me.z, away = Math.hypot(dx, dz);
-        const here = away <= g.r;
+        const g = tracking.aim(task), here = Math.hypot(g.x - me.x, g.z - me.z) <= g.r, lead = here ? null : tracking.lead(task);
         r.here(here);
-        if (slow || fresh) r.far(here ? (g.r < 20 && !task.ready && (task.kind === 'tale' || task.q.def.objective.t === 'kill') ? 'Right here' : 'You are here') : metres(away));
+        if (slow || fresh) r.far(here ? (g.r < 20 && !task.ready && (task.kind === 'tale' || task.q.def.objective.t === 'kill') ? 'Right here' : 'You are here') : metres(lead!.away));
         // Two-degree steps: finer than anyone can see on a 22 px arrow.
-        const deg = Math.round(((bearing(dx, dz) - heading) * 90) / Math.PI) * 2;
-        if (!here && deg !== r.turn) { r.turn = deg; r.arrow.style.rotate = `${deg}deg`; }
+        const deg = lead ? Math.round(((bearing(lead.x - me.x, lead.z - me.z) - heading) * 90) / Math.PI) * 2 : r.turn;
+        if (lead && deg !== r.turn) { r.turn = deg; r.arrow.style.rotate = `${deg}deg`; }
       }
       // What waits in the other country comes last: its name and how far it is along, but no way to it.
       left += elsewhere.length;
@@ -161,7 +160,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
         r.far(`In ${countryOfTask(task)}`);
         if (r.of === task && !r.mine) continue;
         const fresh = r.id !== task.id;
-        r.id = task.id; r.of = task; r.mine = false; r.carrying = carrying; r.by = '';
+        r.id = task.id; r.of = task; r.mine = false; r.carrying = carrying; r.by = ''; r.at = undefined;
         r.followed(false);
         r.ready(task.ready && !(task.kind === 'tale' && isOnTheWay(task.d)));
         write(r, task, false, fresh);

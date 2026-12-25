@@ -1,4 +1,4 @@
-import { AFFIXES, AURAS, CLASSES, ENEMIES, nodeAt, PEOPLE, VENDORS, type ClassId, type EnemyId, type MobAffix, type NodeId, type PersonId, type VendorId } from '@frontier/shared';
+import { LAMPLIGHTER, AFFIXES, AURAS, CLASSES, ENEMIES, nodeAt, PEOPLE, VENDORS, type ClassId, type EnemyId, type MobAffix, type NodeId, type PersonId, type VendorId } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { div, flagOf, numberOf, oneOf, placeOf, shownOf, styleOf, textOf } from '../dom.ts';
 import { iconClass, shopIcon } from '../icons/index.ts';
@@ -73,7 +73,7 @@ interface Plate extends PlateBox {
 const BAR_Y = 268, BAR_X = 300;
 
 /** Those whose name says nothing about them: only on whoever one stands before. */
-const ANYBODY: ReadonlySet<string> = new Set(['Villager', 'Child', 'Town Guard']);
+const ANYBODY: ReadonlySet<string> = new Set(['Villager', 'Child', 'Town Guard', LAMPLIGHTER]);
 /** `framed`: whoever has a bar of his own across the top, -1 for nobody. */
 export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tracking, framed: () => number, sight: (e: ClientEntity) => boolean = () => true): Part {
   const { state } = ui.g;

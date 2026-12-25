@@ -13,6 +13,8 @@ export interface ApiOptions {
   /** Null in the sandbox, where there are no accounts. */
   persistence: Persistence | null;
   devCommands: boolean;
+  /** Whether this server wants to be told how smoothly the client runs (see frameLog.ts). */
+  frames: boolean;
   trustProxy: boolean;
   rateLimitScale: number;
   /** Zone new characters start in. */
@@ -25,7 +27,7 @@ export interface ApiOptions {
 
 /** Accounts and characters over HTTP. What happens in the world itself goes over the socket. */
 export function addApiRoutes(router: Router, o: ApiOptions): void {
-  router.add('GET', '/api/config', ({ res }) => sendJson(res, 200, { ephemeral: o.persistence === null, dev: o.devCommands, startZone: o.startZone }));
+  router.add('GET', '/api/config', ({ res }) => sendJson(res, 200, { ephemeral: o.persistence === null, dev: o.devCommands, startZone: o.startZone, ...(o.frames ? { frames: true } : {}) }));
 
   const limits = {
     register: createRateLimiter({ perMinute: 2, burst: 10 }, o.rateLimitScale),

@@ -3,6 +3,7 @@ import type { GameContext } from '../contracts.ts';
 import { HUB_CALLS, createEar, type Call, type Ear } from './lands.ts';
 import type { Mixer, Playing } from './mixer.ts';
 import { over } from '../render/env/showers.ts';
+import { sunkNow } from '../render/env/sunk.ts';
 import { bedsInVale, callsInVale } from './vale.ts';
 
 /**
@@ -18,8 +19,8 @@ const OPEN: readonly Call[] = [['crow', 5], ['creak', 0.6]];
 const GAP_S = [8, 22] as const;
 
 /** Level of every bed at a place. Written into `out`, called every frame. */
-export type BedName = 'wind' | 'volcano' | 'cold_wind' | 'tree_wind' | 'lake_lap' | 'hearth' | 'surf' | 'stream' | 'sand_wind' | 'insects' | 'bees' | 'hall_air' | 'rain_in';
-export const BEDS: readonly BedName[] = ['wind', 'volcano', 'cold_wind', 'tree_wind', 'lake_lap', 'hearth', 'surf', 'stream', 'sand_wind', 'insects', 'bees', 'hall_air', 'rain_in'];
+export type BedName = 'wind' | 'volcano' | 'cold_wind' | 'tree_wind' | 'lake_lap' | 'hearth' | 'surf' | 'stream' | 'sand_wind' | 'insects' | 'bees' | 'hall_air' | 'rain_in' | 'deep_water';
+export const BEDS: readonly BedName[] = ['wind', 'volcano', 'cold_wind', 'tree_wind', 'lake_lap', 'hearth', 'surf', 'stream', 'sand_wind', 'insects', 'bees', 'hall_air', 'rain_in', 'deep_water'];
 export function bedsAt(zone: string | null, x: number, z: number, out: Record<BedName, number>, /** 0 by day, 1 in the dark. */ night = 0): void {
   for (const n of BEDS) out[n] = 0;
   if (zone !== null && isDungeon(zone)) return;
@@ -31,7 +32,7 @@ export function bedsAt(zone: string | null, x: number, z: number, out: Record<Be
 /** The same for somebody on the continent, from what their ear has gathered. */
 export function bedsOnLand(ear: Ear, out: Record<BedName, number>): void {
   out.wind = ear.wind; out.volcano = ear.fire; out.cold_wind = ear.cold; out.tree_wind = ear.trees; out.lake_lap = ear.lap;
-  out.hearth = ear.hearth; out.surf = ear.surf; out.stream = ear.stream; out.sand_wind = ear.sand; out.insects = ear.insects; out.bees = out.hall_air = out.rain_in = 0;
+  out.hearth = ear.hearth; out.surf = ear.surf; out.stream = ear.stream; out.sand_wind = ear.sand; out.insects = ear.insects; out.bees = out.hall_air = out.rain_in = out.deep_water = 0;
 }
 /** What goes over the land, on top of what is always there. Under a roof it is further away; birds and crickets wait for it to stop. */
 export function bedsInWeather(w: { kind: string; fall: number; indoors: boolean }, out: Record<BedName, number>): void {
@@ -71,6 +72,7 @@ export function createAmbience(ctx: GameContext, mix: Mixer, random: () => numbe
       const land = state.zone === 'continent';
       if (land) { ear.listen(me.x, me.y, me.z); bedsOnLand(ear, level); } else bedsAt(state.zone, me.x, me.z, level, dark());
       if (land || state.zone === 'briarvale') bedsInWeather(over, level);
+      if (sunkNow.on) { for (const n of BEDS) level[n] *= 0.3; level.deep_water = 1; }
       for (const n of BEDS) {
         const v = playing[n];
         if (level[n] < 0.02) { if (v) { v.stop(1.2); playing[n] = null; } continue; }
@@ -79,7 +81,7 @@ export function createAmbience(ctx: GameContext, mix: Mixer, random: () => numbe
       }
       // Birds do not sing over a fight, and nobody would hear them.
       wait -= state.me?.state === 'combat' ? dt * 0.25 : dt;
-      if (wait > 0 || (state.zone !== null && isDungeon(state.zone))) return;
+      if (sunkNow.on || wait > 0 || (state.zone !== null && isDungeon(state.zone))) return;
       wait = GAP_S[0] + (GAP_S[1] - GAP_S[0]) * random() * (land ? 1 / (ear.landAt(0).busy ?? 1) : state.zone === 'briarvale' ? 1 : 1.8);
       call(me.x, me.y, me.z);
     },

@@ -1,6 +1,7 @@
 import type { ClassId, SceneId, ZoneId } from '@frontier/shared';
 import { installGameDebug } from './debug/gameDebug.ts';
 import { createDevBar, type DevBar } from './debug/devBar.ts';
+import { browserName, reportFrames } from './debug/frameLog.ts';
 import { createDebugOverlay, type DebugOverlay } from './debug/overlay.ts';
 import { createAccountApi } from './game/account/api.ts';
 import { createAccountFlow, type Front } from './game/account/flow.ts';
@@ -129,11 +130,28 @@ const createFront = (ephemeral: boolean, zone: ZoneId): Front => (ephemeral ? cr
   abort: () => leave(), back: comingBack,
 }));
 
+/** Development: our own server writes down how smoothly it ran on this machine. Nothing is asked of anybody where it does not want to know. */
+function tellFrames(): void {
+  const { renderer, state, meter } = game;
+  renderer.onGpuTime((ms) => meter.gpu(ms));
+  reportFrames(meter, () => {
+    const me = state.me;
+    if (!me || !entered) return null;
+    let players = 0;
+    for (const e of state.entities.values()) if (e.kind === 'player') players++;
+    return {
+      card: renderer.card.slice(0, 160), browser: browserName(navigator.userAgent), width: renderer.width, height: renderer.height, dpr: window.devicePixelRatio, ratio: renderer.pixelRatio, ...renderer.bears,
+      triangles: renderer.stats.triangles, calls: renderer.stats.drawCalls, living: state.entities.size, players, seen: game.seen, zone: state.zone ?? '', place: state.town ?? state.area ?? state.currentNode ?? '', x: Math.round(me.x), z: Math.round(me.z),
+    };
+  }, (r) => api.frames(r));
+}
+
 /** Which kind of server is this? Everything after depends on it, so keep asking until it answers. */
 async function start(): Promise<void> {
   const ask = async (): Promise<boolean> => {
     try {
-      const { ephemeral, startZone } = await api.config();
+      const { ephemeral, startZone, frames } = await api.config();
+      if (frames) tellFrames();
       front = createFront(ephemeral, startZone);
       // While the player finds their password, the world gets built.
       setTimeout(() => { if (params.scene || !known) game.prepare(params.scene ? SCENE_ZONE[params.scene] ?? 'frontier' : startZone); }, 300);

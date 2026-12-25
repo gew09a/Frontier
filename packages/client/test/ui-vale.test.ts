@@ -13,7 +13,7 @@ import { pagesOf, buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, t
 import { verdictOf } from '../src/ui/logic/gear.ts';
 import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
-import { areaBand, countText, goalLines, isErrand, isOnTheWay, isOverMyHead, markOver, nearestGoal, nextAfter, nextOffer, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, waitsForWord, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
+import { areaBand, countText, goalAbout, goalLines, isErrand, isOnTheWay, isOverMyHead, markOver, nearestGoal, nextAfter, nextOffer, openLine, openPage, rewardWords, waitsForFriends, taleNews, taleStatus, taleTask, waitsForWord, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
 import { favourite, firstPage, goOn, handInWords, hasHall, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
 import { foeIcon, goodIcon, iconIds, shopIcon } from '../src/ui/icons/index.ts';
 
@@ -333,6 +333,23 @@ describe('a conversation', () => {
     const at = (id: string, x: number, ready = false) => ({ id, ready, goals: [{ x, z: 0, r: 10 }] });
     expect(nextAfter([at('far, and done', 300, true), at('next door', 60)], 0, 0)?.id).toBe('next door'); expect(nextAfter([at('a', 100), at('b', 110, true)], 0, 0)?.id).toBe('b'); expect(nextAfter([], 0, 0)).toBeNull();
   });
+  it('leads somebody alone past a camp of the Host while there is other work, and there at once when he has company', () => {
+    const all = Object.values(TALES).filter((d) => d.region === 'elderwood'), camp = all.find((d) => d.goals.some((g) => g.t === 'hold') && !d.group)!, two = all.find((d) => d.group === 2)!, plain = all.find((d) => !d.hard && d.level === camp.level && d.giver !== camp.giver && !isErrand(d) && !d.classId)!, open = { ready: false };
+    expect(waitsForFriends({ d: camp, ...open }, camp.level, true)).toBe(true); expect(waitsForFriends({ d: camp, ...open }, camp.level, false)).toBe(false); expect(waitsForFriends({ d: camp, ready: true }, camp.level, true), 'done is done').toBe(false);
+    expect([2, 3, 4].map((up) => waitsForFriends({ d: camp, ...open }, camp.level + up, true))).toEqual([true, true, false]); expect([1, 2].map((up) => waitsForFriends({ d: two, ...open }, two.level + up, true))).toEqual([true, false]); expect(waitsForFriends({ d: plain, ...open }, 1, true)).toBe(false);
+    // In the log: the camp is next door, the other work is half a kilometre off.
+    const heard: Record<string, () => void> = {}, here = PEOPLE[camp.giver], near = { x: here.x + 20, z: here.z, r: 6 }, far = { x: here.x + 500, z: here.z, r: 6 }, now = vi.spyOn(performance, 'now').mockImplementation(() => (clock += 20)); let clock = 60_000;
+    const start = (party: unknown, ...tasks: { id: string; goals: unknown[] }[]): string | undefined => {
+      const state = { quests: { log: [] }, tales: log(tasks.map((t) => ({ id: t.id, status: 'active', parts: TALES[t.id]!.goals.map(() => 0), goals: t.goals })) as never, []), zone: 'continent', party, classId: 'warrior', me: { name: 'Una', level: camp.level, x: here.x, z: here.z }, entities: new Map() };
+      return createTracking({ g: { state }, on: (e: string, f: () => void) => { heard[e] = f; } } as unknown as Parameters<typeof createTracking>[0]).followed?.id;
+    };
+    expect(start(null, { id: camp.id, goals: [near] }, { id: plain.id, goals: [far] })).toBe(plain.id); expect(start({ members: [], leading: true }, { id: camp.id, goals: [near] }, { id: plain.id, goals: [far] })).toBe(camp.id);
+    now.mockRestore();
+    // And nobody is sent across the country to hear of one, as long as somebody has something else.
+    const done = new Set(all.filter((d) => d !== camp && d !== plain).map((d) => d.id)), me = { log: [], done } as unknown as Parameters<typeof nextOffer>[0];
+    expect(nextOffer(me, camp.level, 'warrior', 'elderwood', here.x, here.z, Infinity, false)?.id).toBe(camp.id); expect(nextOffer(me, camp.level, 'warrior', 'elderwood', here.x, here.z, Infinity, true)?.id).toBe(plain.id);
+    done.add(plain.id); expect(nextOffer(me, camp.level, 'warrior', 'elderwood', here.x, here.z, Infinity, true)?.id, 'there is nothing else').toBe(camp.id);
+  });
   it('breaks a speech where its writer did', () => { expect(paragraphs('One.\n\nTwo. \n\n')).toEqual(['One.', 'Two.']); });
 });
 
@@ -353,6 +370,15 @@ describe('first steps in Briarvale', () => {
     // Somebody sends one there: Alda, once one has the level, and Hettie stands nearer than the coach.
     const horse = TALES['tale:horse']!; expect(horse).toMatchObject({ giver: 'alda', ender: 'hettie', minLevel: RIDE.level }); expect(isErrand(horse)).toBe(true);
     const far = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z); expect(far(PEOPLE.alda, PEOPLE.hettie)).toBeLessThan(far(PEOPLE.alda, PEOPLE.bram) / 3);
+  });
+  it('names on the card what the arrow goes to, and not the first of several', () => {
+    const boars = PEOPLE.dilys, tale = wire('windfalls', 'active', [1, 0]), def = TALES['tale:windfalls']!;
+    expect(openLine(tale, def).label).toBe(def.goals[0]!.label); expect(openLine(tale, def, 1)).toMatchObject({ label: def.goals[1]!.label, have: 0, of: 2 }); expect(openLine(wire('windfalls', 'active', [1, 2]), def, 1).label).toBe(def.goals[0]!.label);
+    expect(goalAbout(tale, def, 'orchard_goat')).toBe(1); expect(goalAbout(tale, def, 'boar')).toBe(0); expect(goalAbout(tale, def, 'wolf')).toBeUndefined();
+    const goat = { id: 7, kind: 'enemy', def: 'orchard_goat', level: 3, hostile: true, state: 'idle', x: boars.x + 6, z: boars.z, meta: {} };
+    const state = { quests: { log: [] }, tales: log([{ ...tale, goals: [{ x: boars.x + 30, z: boars.z, r: 8, g: 0 }, { x: boars.x + 60, z: boars.z, r: 8, g: 1 }] }], ['welcome', 'lesson', 'farm', 'boars', 'seed', 'bees']), zone: 'briarvale', me: { name: 'Una', level: 4, x: boars.x, z: boars.z }, entities: new Map() } as Record<string, unknown>;
+    const t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]);
+    expect(t.at(t.followed!)).toBe(0); (state.entities as Map<number, unknown>).set(7, goat); expect(t.aim(t.followed!)).toMatchObject({ x: goat.x, z: goat.z }); expect(t.at(t.followed!)).toBe(1);
   });
   it('says that somebody who is to be walked home waits for a word', () => {
     const walk = TALES['tale:wolves']!, sat = [4, 1, 1, 1, 0, 0];
