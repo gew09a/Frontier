@@ -122,7 +122,13 @@ export async function measureCrowd(place: CrowdPlace, players: number, seconds =
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const arg = (name: string, or: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? or;
-  if (process.argv.includes('--serve')) {
+  if (arg('join', '')) {
+    // Beside a sandbox that is running (scripts/sandbox.mjs), until it ends.
+    const end = (): void => process.exit(0);
+    process.on('message', (m) => { if (m === 'shutdown') end(); }); process.on('disconnect', end);
+    const crowd = await gather(arg('join', ''), arg('place', 'square') as CrowdPlace, Number(arg('players', '60')));
+    console.log(`  Everybody is there: ${crowd.bots.length}.`);
+  } else if (process.argv.includes('--serve')) {
     const { startServer } = await import('../../packages/server/src/server.ts');
     const onLand = process.argv.includes('--continent');
     let cpu = process.threadCpuUsage(), on = false; const all: number[] = [];

@@ -155,6 +155,8 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   // To the graphics card at once, not in the middle of the first step into the world.
   void loadSurfaces().then((ok) => { if (ok && !lost) backend.upload([surfaceUniforms.uSurfTint.value, surfaceUniforms.uSurfBump.value, surfaceUniforms.uCards.value]); });
   const scene = new THREE.Scene();
+  // It never moves. Left on, it would tell everything below it in every picture that it has, and all of that would be worked out again.
+  scene.matrixAutoUpdate = false;
   const fog = new THREE.Fog(0x1b1f2a, 30, 120);
   const background = new THREE.Color(0x1b1f2a);
   scene.background = background;

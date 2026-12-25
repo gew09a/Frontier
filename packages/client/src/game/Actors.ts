@@ -93,6 +93,7 @@ export function createActors(d: ActorsDeps): Actors {
       // In the frontier the waystone is a building already; this one is only there to be clicked.
       if ((e.def === 'waystone' && state.zone === 'frontier') || e.meta.ghost === true) view.object.visible = false;
       scene.add(view.object);
+      e.moved = true;
       return view;
     } catch (err) {
       e.viewFailed = true;
@@ -104,7 +105,9 @@ export function createActors(d: ActorsDeps): Actors {
   /** Up on its mount, or down from it: from then on both are one view. */
   const seat = (e: GameEntity, v: FrontierCharacter): FrontierCharacter => {
     if (e.seatedOn !== null) v = (v as Mounted).dismount();
-    e.seatedOn = e.mount;
+    e.seatedOn = e.mount; e.moved = true;
+    // Whoever sits goes where the saddle goes.
+    v.object.matrixAutoUpdate = true;
     if (e.mount !== null) v = mountUp(v, e.def, d.createCharacter({ kind: 'enemy', def: e.mount, seed: hashString(`${e.mount} of ${e.name}`), scale: 1, level: 1 }));
     return (e.view = v);
   };
@@ -119,7 +122,7 @@ export function createActors(d: ActorsDeps): Actors {
     e.seatedOn = null;
     // What has crumbled already is not to be seen once more.
     if (!softly || e.there <= 0 || !v.object.visible || v.object.scale.y < 0.5) { away(v); return; }
-    v.setHighlight(false); v.setCasting(null);
+    v.setHighlight(false); v.setCasting(null); v.object.matrixAutoUpdate = true;
     going.add({ v, left: GOES_S * e.there, vx: e.vx, vz: e.vz, speed: e.state === 'dead' ? 0 : e.speed, from: e.there });
   };
   const letGo = (dt: number): void => {
@@ -190,6 +193,15 @@ export function createActors(d: ActorsDeps): Actors {
     bus.emit({ e: 'local:footstep', id: e.id, x: e.x, y: e.y, z: e.z });
   };
 
+  /** Most of a crowd stands where it stood: only whoever has moved is given a new place in the world. The dead shrink on their own (vfx/bodies.ts), so theirs is worked out every time. */
+  const stand = (e: GameEntity, v: FrontierCharacter): void => {
+    const o = v.object, x = e.x + e.knockX, z = e.z + e.knockZ;
+    o.matrixAutoUpdate = e.state === 'dead';
+    if (o.position.x === x && o.position.y === e.y && o.position.z === z && o.rotation.y === e.yaw && !e.moved) return;
+    o.position.set(x, e.y, z); o.rotation.y = e.yaw;
+    e.moved = false;
+    if (!o.matrixAutoUpdate) { o.updateMatrix(); o.matrixWorldNeedsUpdate = true; }
+  };
   /** One body in one picture. */
   const show = (e: GameEntity, dt: number, serverNow: number, meX: number, meZ: number, covered: boolean): void => {
     let v = e.view;
@@ -201,8 +213,7 @@ export function createActors(d: ActorsDeps): Actors {
     // The shove holds during the freeze and slides back after it.
     const k = animDt === 0 ? 1 : 0.5 ** (animDt / KNOCK_HALF_LIFE_S);
     e.knockX *= k; e.knockZ *= k;
-    v.object.position.set(e.x + e.knockX, e.y, e.z + e.knockZ);
-    v.object.rotation.y = e.yaw;
+    stand(e, v);
     applyState(e, v, serverNow);
     // Close by the effects see to that.
     if (e.isAfar) v.setAffix?.((e.meta.affix as MobAffix | undefined) ?? null);

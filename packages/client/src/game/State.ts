@@ -55,6 +55,8 @@ export interface GameEntity extends ClientEntity {
   beat: number;
   /** How much of its body has been woven into the picture, 0 to 1; see Actors. */
   there: number;
+  /** Its body has to be put in its place again, whether it has moved or not: a new one, or another that carries it. */
+  moved: boolean;
   /** It has stood on the ground of this world at least once. */
   placed: boolean;
 }
@@ -355,7 +357,7 @@ export class GameState implements ClientState {
       lootable: full.loot ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
       net: { ...full }, view: null, seatedOn: null,
       track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : isSmall(full.d) ? SMALL_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, spent: false, shownCarry: false, shownDoing: null, shownGear: undefined, footfalls: 0, poseDebt: 0,
-      strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0, isAfar: false, lag: 0, beat: TICK_MS, there: 0, placed: false,
+      strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0, isAfar: false, lag: 0, beat: TICK_MS, there: 0, moved: true, placed: false,
     };
     e.y = full.alt ?? (this.zoneDef?.height(e.x, e.z) ?? 0) + full.h;
     e.track.push(time, prevTime, full.x, full.z, full.h, full.yaw, full.alt ?? NaN);

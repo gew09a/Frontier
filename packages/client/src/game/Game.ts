@@ -34,7 +34,7 @@ const FAIR_UNTIL_LEVEL = 5;
  * Behind the cover: so many pictures at least, the last one of them quick; ms a frame for sending what the card has not got yet; and
  * however slow a machine is, after so long it may look.
  */
-const COVERED_PICTURES = 2, QUICK_MS = 120, PRIME_MS = 45, COVER_MOST_MS = 9000, KINDS_MS = 40, KINDS_MOST_MS = 2500, COVER_MOST_PICTURES = 14;
+const COVERED_PICTURES = 2, QUICK_MS = 120, PRIME_MS = 45, COVER_MOST_MS = 9000, KINDS_MS = 40, KINDS_MOST_MS = 2500, DRESSED_MOST_MS = 3500, COVER_MOST_PICTURES = 14;
 /** What is seen of a town from where one is set down, and how long the picture may stand still for laying it out. */
 const ARRIVAL_M = 160, LAY_MS = 40;
 /** A picture of the scene behind a form that takes longer than this is followed by a rest of so many times its length. */
@@ -212,7 +212,11 @@ export function createGame(o: GameOptions) {
   const cover = (on: boolean): void => { if (on && arriving === 0) { coveredAt = performance.now(); covered = 0; } arriving = on ? COVERED_PICTURES : 0; };
   const larder = createLarder(() => (state.me && state.zone ? { zone: state.zone, x: state.me.x, z: state.me.z } : null), (kind) => createCharacter({ kind: 'enemy', def: kind, seed: 1, scale: ENEMIES[kind].scale, level: 1 }).dispose());
   /** Not worth a picture yet: people are being dressed, or the card has not got everything. */
-  const unready = (): boolean => performance.now() - coveredAt < COVER_MOST_MS && renderer.ahead && (renderer.building || (!larder.work(KINDS_MS) && performance.now() - coveredAt < KINDS_MOST_MS) || !actors.complete || !renderer.prime(PRIME_MS));
+  const unready = (): boolean => {
+    const since = performance.now() - coveredAt;
+    if (!renderer.ahead || since > COVER_MOST_MS) return false;
+    return renderer.building || (!larder.work(KINDS_MS) && since < KINDS_MOST_MS) || (!actors.complete && since < DRESSED_MOST_MS) || !renderer.prime(PRIME_MS);
+  };
   /** The last picture was drawn behind the cover, so its length is nobody's business. */
   let hidden = true;
   /** Counts requests to enter, so that one given up while loading does not go through later. */
