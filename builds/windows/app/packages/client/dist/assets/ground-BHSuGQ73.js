@@ -1,19 +1,19 @@
-import"./icons-D8LwfnR1.js";import{Ea as e,Mi as t,Ni as n,Ta as r,Xi as i,ei as a,ii as o,r as s,ri as c,tr as l,ua as u}from"./index-CHTI9Dfl.js";import{l as d}from"./planting-qdCjdAwz.js";import{t as f}from"./light-D_-Rz57L.js";import{a as p,c as m,n as h,o as g,r as _,s as v}from"./feet-UXWh2Bqi.js";var y=352,b=.5,x=y*b,S=26,C={uFeet:{value:null},uFeetAt:{value:new e(1e6,1e6,1/x,0)}},w=`
+import"./icons-BZEzBA5s.js";import{Ir as e,Ln as t,Xn as n,Xr as r,di as i,ir as a,qn as o,r as s,rn as c,rr as l,ui as u,vr as d,yr as f}from"./index-CYqpKhqt.js";import{l as p}from"./planting-C5cbYRYQ.js";import{a as m,c as h,n as g,o as _,r as v,s as y}from"./feet-B6eTQwSh.js";var b=352,x=.5,S=b*x,C=26,w={uFeet:{value:null},uFeetAt:{value:new i(1e6,1e6,1/S,0)}},T=`
 uniform sampler2D uFeet;
 uniform vec4 uFeetAt;
 vec3 feetAt( vec2 p ) {
   vec2 q = ( p - uFeetAt.xy ) * uFeetAt.z;
-  if ( min( q.x, q.y ) < 0.004 || max( q.x, q.y ) > 0.996 ) return vec3( ${_.toFixed(1)}, 0.0, 0.0 );
-  vec3 f = textureLod( uFeet, q, 0.0 ).rgb; return vec3( f.r * ${(h+_).toFixed(1)} - ${h.toFixed(1)}, f.g, f.b );
+  if ( min( q.x, q.y ) < 0.004 || max( q.x, q.y ) > 0.996 ) return vec3( ${v.toFixed(1)}, 0.0, 0.0 );
+  vec3 f = textureLod( uFeet, q, 0.0 ).rgb; return vec3( f.r * ${(g+v).toFixed(1)} - ${g.toFixed(1)}, f.g, f.b );
 }
-`;function T(e){let t=new Uint8Array(y*y*4),r=new Uint8Array(t.length),a=new n(r,y,y,u),o=C.uFeetAt.value;a.minFilter=a.magFilter=i,a.needsUpdate=!0,C.uFeet.value=a,o.set(1e6,1e6,1/x,0);let c=null,l=!0,d=0,f=0,m=(e,n,r)=>{let i=(e.round?e.hx:Math.hypot(e.hx,e.hz))+_,a=Math.cos(e.yaw),o=Math.sin(e.yaw),s=e.wild*255,c=Math.max(0,Math.floor((e.x-i-n)/b)),l=Math.min(351,Math.ceil((e.x+i-n)/b)),u=Math.max(0,Math.floor((e.z-i-r)/b)),d=Math.min(351,Math.ceil((e.z+i-r)/b));for(let i=u;i<=d;i++)for(let u=c;u<=l;u++){let c=n+(u+.5)*b,l=r+(i+.5)*b,d=(i*y+u)*4,f=Math.max(0,Math.min(255,Math.round((p(e,c,l)+h)/(h+_)*255)));if(f<t[d]&&(t[d]=f,t[d+1]=s),e.door){let n=c-e.x,r=l-e.z,i=n*o+r*a-e.hz,s=Math.abs(n*a-r*o);i>-.6&&i<2.4&&s<e.door+.4&&(t[d+2]=Math.max(t[d+2],255*Math.min(1,(e.door+.4-s)/.4)))}}};function*w(n,r){let i=Math.round((n-x/2)/b)*b,a=Math.round((r-x/2)/b)*b,o=Math.floor((i-4)/64),c=Math.floor((i+x+4)/64),l=Math.floor((a-4)/64),u=Math.floor((a+x+4)/64);for(let e=0;e<t.length;e+=4)t[e]=255,t[e+1]=t[e+2]=0,t[e+3]=255;yield 0;let d=0;for(let t=l;t<=u;t++)for(let n=o;n<=c;n++){for(let r of e(n,t))m(v(r),i,a),++d%24==0&&(yield .4);for(let e of s.all())for(let r of e.structures(n,t)){for(let e of g(r))m(e,i,a);++d%12==0&&(yield .7)}}return{x0:i,z0:a}}let T={update(e,t){d=e,f=t,!c&&(l||Math.abs(o.x+x/2-e)>S||Math.abs(o.y+x/2-t)>S)&&(l=!1,c=w(e,t))},work(e){for(;c;){let n=c.next();if(n.done&&(r.set(t),a.needsUpdate=!0,o.set(n.value.x0,n.value.z0,1/x,0),c=null,T.update(d,f)),performance.now()>e)return!0}return!1},stale(){l=!0},dispose(){a.dispose(),C.uFeet.value=null}};return T}var E={turf:[2.2,.05,.95,.1],litter:[2.8,.05,.95,.15],sand:[4.6,.075,1,.06],snow:[7.5,.16,.9,.12],gravel:[4.2,.17,.8,.32],crust:[5.2,.2,.95,.4],cracked:[4.4,.09,.85,.12],ice:[9,.1,1,1.1]},D=e=>d.map(t=>E[t][e].toFixed(4)).join(`, `),O=d.map(e=>(E[e][1]*(c?.5:1)*512*.35/E[e][0]).toFixed(4)).join(`, `),k=d.length,A={uGrounds:{value:j(128,128,128,128)},uGroundsBump:{value:j(128,128,255,255)}};function j(e,n,r,i){let a=new t(new Uint8Array(Array.from({length:k},()=>[e,n,r,i]).flat()),1,1,k);return a.needsUpdate=!0,a}var M=null;function N(){return M??=(c?a(new URL(`/assets/colour-BSAIkZBL.webp`,``+import.meta.url).href,new URL(`/assets/height-Dh-bVKWO.webp`,``+import.meta.url).href,k):a(new URL(`/assets/colour-Cj7JtHJT.webp`,``+import.meta.url).href,new URL(`/assets/height-BrUau_1w.webp`,``+import.meta.url).href,k)).then(({tint:e,bump:t})=>(A.uGrounds.value.dispose(),A.uGroundsBump.value.dispose(),A.uGrounds.value=e,A.uGroundsBump.value=t,!0),e=>(console.warn(`ground textures are missing, the land will look plain`,e),!1))}var P=`
+`;function E(t){let n=new Uint8Array(b*b*4),i=new Uint8Array(n.length),a=new f(i,b,b,r),o=w.uFeetAt.value;a.minFilter=a.magFilter=e,a.needsUpdate=!0,w.uFeet.value=a,o.set(1e6,1e6,1/S,0);let c=null,l=!0,u=0,d=0,p=(e,t,r)=>{let i=(e.round?e.hx:Math.hypot(e.hx,e.hz))+v,a=Math.cos(e.yaw),o=Math.sin(e.yaw),s=e.wild*255,c=Math.max(0,Math.floor((e.x-i-t)/x)),l=Math.min(351,Math.ceil((e.x+i-t)/x)),u=Math.max(0,Math.floor((e.z-i-r)/x)),d=Math.min(351,Math.ceil((e.z+i-r)/x));for(let i=u;i<=d;i++)for(let u=c;u<=l;u++){let c=t+(u+.5)*x,l=r+(i+.5)*x,d=(i*b+u)*4,f=Math.max(0,Math.min(255,Math.round((m(e,c,l)+g)/(g+v)*255)));if(f<n[d]&&(n[d]=f,n[d+1]=s),e.door){let t=c-e.x,r=l-e.z,i=t*o+r*a-e.hz,s=Math.abs(t*a-r*o);i>-.6&&i<2.4&&s<e.door+.4&&(n[d+2]=Math.max(n[d+2],255*Math.min(1,(e.door+.4-s)/.4)))}}};function*h(e,r){let i=Math.round((e-S/2)/x)*x,a=Math.round((r-S/2)/x)*x,o=Math.floor((i-4)/64),c=Math.floor((i+S+4)/64),l=Math.floor((a-4)/64),u=Math.floor((a+S+4)/64);for(let e=0;e<n.length;e+=4)n[e]=255,n[e+1]=n[e+2]=0,n[e+3]=255;yield 0;let d=0;for(let e=l;e<=u;e++)for(let n=o;n<=c;n++){for(let r of t(n,e))p(y(r),i,a),++d%24==0&&(yield .4);for(let t of s.all())for(let r of t.structures(n,e)){for(let e of _(r))p(e,i,a);++d%12==0&&(yield .7)}}return{x0:i,z0:a}}let T={update(e,t){u=e,d=t,!c&&(l||Math.abs(o.x+S/2-e)>C||Math.abs(o.y+S/2-t)>C)&&(l=!1,c=h(e,t))},work(e){for(;c;){let t=c.next();if(t.done&&(i.set(n),a.needsUpdate=!0,o.set(t.value.x0,t.value.z0,1/S,0),c=null,T.update(u,d)),performance.now()>e)return!0}return!1},stale(){l=!0},dispose(){a.dispose(),w.uFeet.value=null}};return T}var D={turf:[2.2,.05,.95,.1],litter:[2.8,.05,.95,.15],sand:[4.6,.075,1,.06],snow:[7.5,.16,.9,.12],gravel:[4.2,.17,.8,.32],crust:[5.2,.2,.95,.4],cracked:[4.4,.09,.85,.12],ice:[9,.1,1,1.1]},O=e=>p.map(t=>D[t][e].toFixed(4)).join(`, `),k=p.map(e=>(D[e][1]*(l?.5:1)*512*.35/D[e][0]).toFixed(4)).join(`, `),A=p.length,j={uGrounds:{value:M(128,128,128,128)},uGroundsBump:{value:M(128,128,255,255)}};function M(e,t,n,r){let i=new d(new Uint8Array(Array.from({length:A},()=>[e,t,n,r]).flat()),1,1,A);return i.needsUpdate=!0,i}var N=null;function P(){return N??=(l?n(new URL(`/assets/colour-BSAIkZBL.webp`,``+import.meta.url).href,new URL(`/assets/height-Dh-bVKWO.webp`,``+import.meta.url).href,A):n(new URL(`/assets/colour-Cj7JtHJT.webp`,``+import.meta.url).href,new URL(`/assets/height-BrUau_1w.webp`,``+import.meta.url).href,A)).then(({tint:e,bump:t})=>(j.uGrounds.value.dispose(),j.uGroundsBump.value.dispose(),j.uGrounds.value=e,j.uGroundsBump.value=t,!0),e=>(console.warn(`ground textures are missing, the land will look plain`,e),!1))}var F=`
 uniform sampler2DArray uGrounds;
 uniform sampler2DArray uGroundsBump;
-const float GR_TILE[${k}] = float[]( ${D(0)} );
-const float GR_STEEP[${k}] = float[]( ${O} );
-const float GR_COLOUR[${k}] = float[]( ${D(2)} );
-const float GR_GLOSS[${k}] = float[]( ${d.map(e=>(E[e][3]*(c?.35:1)).toFixed(4)).join(`, `)} );
-${d.map((e,t)=>`#define GR_${e.toUpperCase()} ${t}`).join(`
+const float GR_TILE[${A}] = float[]( ${O(0)} );
+const float GR_STEEP[${A}] = float[]( ${k} );
+const float GR_COLOUR[${A}] = float[]( ${O(2)} );
+const float GR_GLOSS[${A}] = float[]( ${p.map(e=>(D[e][3]*(l?.35:1)).toFixed(4)).join(`, `)} );
+${p.map((e,t)=>`#define GR_${e.toUpperCase()} ${t}`).join(`
 `)}
 Surf groundFlat( int l, vec2 p ) {
   vec2 uv = p / GR_TILE[ l ];
@@ -31,11 +31,11 @@ Surf groundRound( int l, vec3 p, vec3 n ) {
   c /= sum; b /= sum; s /= sum;
   return Surf( pow( max( c.rgb * 2.0, vec3( 0.02 ) ), vec3( GR_COLOUR[ l ] * 1.25 ) ), c.a, b.b, s * 2.0 * GR_STEEP[ l ] );
 }
-`,F={uEye:{value:new r},uReach:{value:88},uNear:{value:null},uNearAt:{value:new e(0,0,640,1/640)},uFar:{value:null},uUnder:{value:null},uUnderEnd:{value:700},uFigure:{value:Array.from({length:72},()=>new e)},uFigureN:{value:0},uFigureBox:{value:new e(1e6,1e6,1,1)},uHeat:{value:1}},I=`
+`,I={uEye:{value:new u},uReach:{value:88},uNear:{value:null},uNearAt:{value:new i(0,0,640,1/640)},uFar:{value:null},uUnder:{value:null},uUnderEnd:{value:700},uFigure:{value:Array.from({length:72},()=>new i)},uFigureN:{value:0},uFigureBox:{value:new i(1e6,1e6,1,1)},uHeat:{value:1}},L=`
 uniform vec3 uEye;
 uniform float uReach;
 float slide( vec3 w, float cell ) { float end = cell * uReach; return smoothstep( end * 0.70, end * 0.96, distance( w, uEye ) ); }
-`,L=`
+`,R=`
 attribute vec2 aH;
 attribute vec4 aN;
 attribute vec4 aTone, aRock, aShareA, aShareB, aCrown, aMore;
@@ -46,9 +46,9 @@ varying vec4 vA, vB;
 varying vec4 vMore; // snow, heat, wet, beds
 varying float vWood, vTorn;
 const vec3 aFx = vec3( 0.0 );
-${I}
+${L}
 vec3 landN;
-`,R=`
+`,z=`
 {
   float cell = abs( position.y );
   vec3 w = vec3( modelMatrix[3][0] + position.x, aH.x, modelMatrix[3][2] + position.z );
@@ -62,7 +62,7 @@ vec3 landN;
 }
 vTone = aTone.rgb * aTone.rgb; vRock = aRock.rgb * aRock.rgb; vCrown = aCrown.rgb * aCrown.rgb; vWood = aCrown.a; vTorn = aMore.z;
 vA = aShareA; vB = aShareB; vMore = vec4( aMore.xy, aTone.a, aRock.a );
-`,z=`
+`,B=`
 varying vec3 vWorld;
 varying vec3 vUp;
 varying vec3 vTone, vRock, vCrown;
@@ -84,7 +84,7 @@ vec4 wayAt( vec2 p ) {
   float in_ = 1.0 - smoothstep( 0.46, 0.495, max( e.x, e.y ) );
   return in_ > 0.0 ? mix( far, texture2D( uNear, q ), in_ ) : far;
 }
-`,B=`
+`,V=`
 #include <color_fragment>
 {
   vec2 wp = vWorld.xz;
@@ -96,7 +96,7 @@ vec4 wayAt( vec2 p ) {
   // The two pictures that count most here, one laid over the other by the height of their own stones.
   // From which side it is seen: near by, the triangle says so. The rounded normal of a narrow cliff looks somewhere else, and its picture would be drawn out into hair.
   vec3 side = normalize( cross( dFdx( vWorld ), dFdy( vWorld ) ) ); side = normalize( mix( side.y < 0.0 ? - side : side, vUp, smoothstep( 120.0, 320.0, dist ) ) );
-  bool bank = min( vUp.y, side.y ) < ${o(`0.76`,`0.86`)} && dist < 320.0;
+  bool bank = min( vUp.y, side.y ) < ${a(`0.76`,`0.86`)} && dist < 320.0;
   float w[ 8 ];
   w[ 0 ] = vA.x; w[ 1 ] = vA.y; w[ 2 ] = vA.z; w[ 3 ] = vA.w; w[ 4 ] = vB.x; w[ 5 ] = vB.y; w[ 6 ] = vB.z; w[ 7 ] = vB.w;
   int p0 = 0, p1 = 1; float w0 = -1.0, w1 = -1.0;
@@ -110,14 +110,14 @@ vec4 wayAt( vec2 p ) {
     s = surfOver( s, o, t, 0.16 ); gloss = mix( gloss, GR_GLOSS[ p1 ], e );
     turfy = mix( turfy, p1 == GR_TURF ? 1.0 : 0.0, e ); crusty = mix( crusty, p1 == GR_CRUST ? 1.0 : 0.0, e );
   }
-  ${c?`// Cracked earth lies open only here and there; in between dust has filled the joints.
+  ${l?`// Cracked earth lies open only here and there; in between dust has filled the joints.
   float dust = ( p0 == GR_CRACKED ? 1.0 : p1 == GR_CRACKED ? 0.6 : 0.0 ) * mix( 0.30, 1.0, smoothstep( 0.42, 0.66, n * 0.62 + wide * 0.46 ) );
   s.slope *= 1.0 - 0.78 * dust; s.tint = mix( s.tint, vec3( 1.0 ), 0.72 * dust ); s.open = mix( s.open, 1.0, 0.85 * dust );`:``}
   vec3 col = vTone * ( 0.70 + 0.42 * wide + 0.20 * vast );
-  ${c?`// Snow, by its colour: light, and of no colour. In the sun it stays below white, or nothing on it could be read.
+  ${l?`// Snow, by its colour: light, and of no colour. In the sun it stays below white, or nothing on it could be read.
   float snowy_ = smoothstep( 0.34, 0.55, dot( vTone, vec3( 0.30, 0.56, 0.14 ) ) ) * smoothstep( 0.70, 0.84, min( vTone.r, min( vTone.g, vTone.b ) ) / max( vTone.r, max( vTone.g, max( vTone.b, 0.01 ) ) ) );
   col *= 1.0 - 0.11 * snowy_;`:``}
-  ${c?`{
+  ${l?`{
     float a = smoothstep( 0.40, 0.60, n * 0.62 + drift.g * 0.38 ), b = smoothstep( 0.52, 0.70, texture( uSurfTint, vec3( wp / 13.0 + 0.61, float( SURF_EARTH ) ) ).a * 0.6 + wide * 0.4 ), live = turfy * mid_;
     col = mix( col, mix( col * vec3( 0.80, 0.88, 0.86 ), col * vec3( 1.13, 1.07, 0.93 ), a ), live * 0.85 );
     col = mix( col, col * vec3( 1.20, 1.08, 0.82 ), b * live * 0.45 );
@@ -175,8 +175,8 @@ vec4 wayAt( vec2 p ) {
 
   // ── Where people walk ──
   vec4 way = wayAt( wp + ( vec2( n, drift.g ) - 0.5 ) * 2.0 * near_ );
-  float road = ( 1.0 - way.r ) * 8.0, settled = smoothstep( ${o(`0.12, 0.78`,`0.22, 0.72`)}, way.g ), grade = way.b, worn = max( ${o(`wayShare( road, n )`,`1.0 - smoothstep( 1.75, 3.15, road )`)}, settled );
-  ${c?`{
+  float road = ( 1.0 - way.r ) * 8.0, settled = smoothstep( ${a(`0.12, 0.78`,`0.22, 0.72`)}, way.g ), grade = way.b, worn = max( ${a(`wayShare( road, n )`,`1.0 - smoothstep( 1.75, 3.15, road )`)}, settled );
+  ${l?`{
     float tired = ( smoothstep( 4.6, 2.2, road + ( n - 0.5 ) * 2.0 ) + smoothstep( 0.02, 0.45, way.g ) ) * 0.5 * near_ * ( 1.0 - 0.8 * vMore.x );
     col = mix( col, col * vec3( 1.12, 1.03, 0.86 ), tired * 0.6 );
   }`:``}
@@ -185,25 +185,25 @@ vec4 wayAt( vec2 p ) {
     // Trodden earth has the colour of the country, darker, and a brown of its own.
     vec3 dirt = mix( vTone * vec3( 0.80, 0.70, 0.60 ), mix( vec3( 0.150, 0.108, 0.074 ), vec3( 0.262, 0.196, 0.138 ), clamp( n * 0.8 + wide * 0.4 - 0.1, 0.0, 1.0 ) ), 0.62 * ( 1.0 - vMore.x * 0.7 ) );
     float rut = ( 1.0 - smoothstep( 0.10, 0.42, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 18.0, 60.0, dist ) );
-    ${c?`// Dust of the country, as light as its own soil: pale on the downs, black in the Gloam.
+    ${l?`// Dust of the country, as light as its own soil: pale on the downs, black in the Gloam.
     float day = clamp( dot( vTone, vec3( 0.30, 0.56, 0.14 ) ) * 5.2, 0.26, 1.15 );
     dirt = mix( vTone * vec3( 1.22, 0.98, 0.78 ), mix( vec3( 0.250, 0.182, 0.114 ), vec3( 0.440, 0.338, 0.220 ), clamp( n * 0.9 + wide * 0.4 - 0.15, 0.0, 1.0 ) ) * day, 0.58 * ( 1.0 - vMore.x * 0.7 ) );
     // Where the soil is all but black, a way is the paler for the feet on it, or nobody would find it.
     dirt *= 1.0 + 0.7 * ( 1.0 - smoothstep( 0.035, 0.12, day / 5.2 ) );
     // Over snow a road is trodden snow, grey, and only in the ruts a little of what lies below.
     dirt = mix( dirt, vTone * mix( vec3( 0.50, 0.53, 0.59 ), vec3( 0.42, 0.38, 0.34 ), rut * 0.6 + 0.35 * n ), snowy_ );`:``}
-    dirt *= 1.0 - ${o(`0.20`,`0.34`)} * rut;
-    float t = surfEdge( s, soil, worn, ${o(`0.34`,`0.22`)} ), wet = 0.5 + 0.3 * rut;
+    dirt *= 1.0 - ${a(`0.20`,`0.34`)} * rut;
+    float t = surfEdge( s, soil, worn, ${a(`0.34`,`0.22`)} ), wet = 0.5 + 0.3 * rut;
     Surf under = soil;
-    if ( grade > ${o(`0.36`,`0.45`)} ) {
-      Surf stones = surfFlat( SURF_COBBLE, wp, grade > 0.84 ? ${o(`1.25`,`1.7`)} : 1.0 );
+    if ( grade > ${a(`0.36`,`0.45`)} ) {
+      Surf stones = surfFlat( SURF_COBBLE, wp, grade > 0.84 ? ${a(`1.25`,`1.7`)} : 1.0 );
       vec3 st = mix( vec3( 0.178, 0.160, 0.136 ), vec3( 0.262, 0.238, 0.203 ), smoothstep( 0.6, 1.0, grade ) ) * ( 0.84 + 0.32 * wide );
-      float laid = smoothstep( ${o(`0.40, 0.64`,`0.45, 0.6`)}, grade + ${o(`( n - 0.5 ) * 0.16`,`0.0`)} ) * ( 1.0 - ${o(`0.5`,`0.8`)} * smoothstep( 0.62, 0.86, n ) ), up = surfEdge( soil, stones, ${o(`0.06 + 0.86`,`0.30 + 0.62`)} * laid, ${o(`0.36`,`0.10`)} );
-      dirt = mix( dirt * ${o(`mix( 1.0, 0.86, smoothstep( 0.36, 0.60, grade ) )`,`0.8`)}, st, up ); under = surfOver( soil, stones, ${o(`0.06 + 0.86`,`0.30 + 0.62`)} * laid, ${o(`0.36`,`0.10`)} ); wet = mix( wet, 0.5, up );
+      float laid = smoothstep( ${a(`0.40, 0.64`,`0.45, 0.6`)}, grade + ${a(`( n - 0.5 ) * 0.16`,`0.0`)} ) * ( 1.0 - ${a(`0.5`,`0.8`)} * smoothstep( 0.62, 0.86, n ) ), up = surfEdge( soil, stones, ${a(`0.06 + 0.86`,`0.30 + 0.62`)} * laid, ${a(`0.36`,`0.10`)} );
+      dirt = mix( dirt * ${a(`mix( 1.0, 0.86, smoothstep( 0.36, 0.60, grade ) )`,`0.8`)}, st, up ); under = surfOver( soil, stones, ${a(`0.06 + 0.86`,`0.30 + 0.62`)} * laid, ${a(`0.36`,`0.10`)} ); wet = mix( wet, 0.5, up );
     }
-    col = mix( col, dirt, t ); s = surfOver( s, under, worn, ${o(`0.34`,`0.22`)} ); gloss = mix( gloss, wet, t ); landGlow *= 1.0 - t;
+    col = mix( col, dirt, t ); s = surfOver( s, under, worn, ${a(`0.34`,`0.22`)} ); gloss = mix( gloss, wet, t ); landGlow *= 1.0 - t;
   }
-  ${c?`
+  ${l?`
   if ( dist < 90.0 ) {
     vec3 foot = feetAt( wp + ( vec2( n, drift.g ) - 0.5 ) * 0.5 ); float off = max( foot.x, 0.0 );
     if ( off < 3.4 ) {
@@ -230,6 +230,8 @@ vec4 wayAt( vec2 p ) {
   // The shore: dark and shining where water has just been.
   float damp_ = smoothstep( 0.15, 0.8, vMore.z + ( n - 0.5 ) * 0.25 );
   col *= 1.0 - 0.46 * damp_; gloss = mix( gloss, 1.0, damp_ * 0.8 );
+  ${l?`// Rain stands in the hollows of ways and yards, and here and there in the grass, and only where it is flat.
+  if ( uRained.x > 0.01 ) sPuddle = puddleAt( wp, max( worn, crusty * 0.5 ), vUp.y, dist ) * ( 1.0 - snowy_ );`:``}
   // Under trees less of the sky gets through. Beyond the player's surroundings this is all the shadow there is.
   if ( dist < uUnderEnd ) {
     vec2 sq = floor( wp / ${256 .toFixed(1)} );
@@ -246,10 +248,10 @@ vec4 wayAt( vec2 p ) {
   diffuseColor.rgb = col * mix( vec3( 1.0 ), s.tint * s.open, 0.30 + 0.70 * near_ );
   sPos = vWorld; sSlope = s.slope * near_; sGloss = gloss;
 }
-`;function V(){let e=l({key:`continent-ground`,surfaced:!1,patch:e=>{Object.assign(e.uniforms,F,A,c?C:{},{uNight:f.uNight,uShimmer:f.uShimmer,uSkyLow:f.uSkyLow}),e.vertexShader=e.vertexShader.replace(`attribute vec3 aFx;`,L).replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/,`vec3 transformed;
-${R}
-vec3 objectNormal = landN;`).replace(`#include <defaultnormal_vertex>`,`vec3 transformedNormal = ( viewMatrix * vec4( landN, 0.0 ) ).xyz;`).replace(`#include <begin_vertex>`,``),e.fragmentShader=e.fragmentShader.replace(`void main() {`,`${P}
+`;function H(){let e=t({key:`continent-ground`,surfaced:!1,patch:e=>{Object.assign(e.uniforms,I,j,l?w:{},{uNight:c.uNight,uShimmer:c.uShimmer,uSkyLow:c.uSkyLow}),e.vertexShader=e.vertexShader.replace(`attribute vec3 aFx;`,R).replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/,`vec3 transformed;
 ${z}
-${c?m+w:``}
-void main() {`).replace(`#include <color_fragment>`,B).replace(`#include <opaque_fragment>`,`outgoingLight = mix( outgoingLight + landGlow, uSkyLow * 0.96, mirror * 0.8 );
-#include <opaque_fragment>`)}});return e.vertexColors=!1,e}export{A as a,T as c,P as i,C as l,V as n,N as o,F as r,w as s,I as t};
+vec3 objectNormal = landN;`).replace(`#include <defaultnormal_vertex>`,`vec3 transformedNormal = ( viewMatrix * vec4( landN, 0.0 ) ).xyz;`).replace(`#include <begin_vertex>`,``),e.fragmentShader=e.fragmentShader.replace(`void main() {`,`${F}
+${B}
+${l?o+h+T:``}
+void main() {`).replace(`#include <color_fragment>`,V).replace(`#include <opaque_fragment>`,`outgoingLight = mix( outgoingLight + landGlow, uSkyLow * 0.96, mirror * 0.8 );
+#include <opaque_fragment>`)}});return e.vertexColors=!1,e}export{j as a,E as c,F as i,w as l,H as n,P as o,I as r,T as s,L as t};
