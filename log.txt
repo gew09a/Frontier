@@ -1,60 +1,15 @@
-23:50  L28          nothing to do, looking for a fight
-24:20  L28          by waystone from Stone northeast of Saltgate to Last Shade
-24:28  L28          -> a golden mark: Bessa Eight-Fathom (115 m)
-24:28  no way to 2160, 3728
-24:35  L28          -> a golden mark: Bessa Eight-Fathom (212 m)
-24:35  no way to 2160, 3728
-24:42  L28          -> a golden mark: Bessa Eight-Fathom (290 m)
-24:42  no way to 2160, 3728
-24:50  L28          -> a golden mark: Bessa Eight-Fathom (397 m)
-24:50  no way to 2160, 3728
-24:57  L28          nothing to do, looking for a fight
-25:19  L28          nothing to do, looking for a fight
-25:36  L28          nothing to do, looking for a fight
-25:57  L28          nothing to do, looking for a fight
-26:24  L28          nothing to do, looking for a fight
-26:43  L28          nothing to do, looking for a fight
-26:59  L28          nothing to do, looking for a fight
-27:29  L28          nothing to do, looking for a fight
-27:46  L28          nothing to do, looking for a fight
-28:02  L28          nothing to do, looking for a fight
-28:34  L28          nothing to do, looking for a fight
-28:53  L28          nothing to do, looking for a fight
-29:28  L28          nothing to do, looking for a fight
-track 2215,3703 2215,3703 2215,3703 2215,3703 2215,3703 2214,3702 2214,3702 2214,3702 2214,3702 2214,3702 2214,3703 2189,3724 2158,3734 2127,3747 2112,3775 2105,3789 2106,3784 2088,3756 2071,3729 2056
 
-warrior: level 28 after 30 min, 1 deaths, 46 kills, 2 quests, 37202 coins; xp discovery 3950, kill 17178, quest 12290
-levels: 28 at 0:00  28 at 0:00
-more than 3 min without news: 6:35-9:53 after died; 10:37-16:44 after Thirst Beetle; 19:30-30:00 after Not a Drop
-time: walk 42%, fight 27%, read 12%, rest 10%, work 3%, idle 6%, dead 0%; words 10% of it all, the rest of the reading is buttons and lessons (offers 8.6%, buttons 1.9%, rewards 1.7%, shops 0.2%); wal
-min  walk fight read rest work  alone  where | new
-  0    10    0   44    0    0     2  Last Shade | level level 28; place Saltgate; place Last Shade; person Orru Nine-Fathom; person The Well Rope; person Teo Two-Fathom; quest It's Sweating; quest The
-  1    36   12    0    0    9     6  Last Shade, The Dry Side | place The Dry Side; foe Bailiff Bird; foe Salt Dog; foe Sand Scorpion
-  2    15   20    0   18    7     0  The Dry Side | 
-  3    32    0   18    0    4    10  The Dry Side, Last Shade | done The First One's on the Law
-  4     4    0   54    0    0     0  Last Shade | quest Next Case; person Rufa Six-Fathom
-  5    47    6    2    0    0    17  Last Shade, Colossus Feet | quest It Rattles; foe Night Scorpion; foe Well-Rope Snake; foe Pebble Slinger; place Colossus Feet
-  6     8   41    0    0    1     0  Colossus Feet | foe Pebble Man; event died
-  7    13   35    0    7    5     0  Colossus Feet | 
-  8    30   18    0    0   10     0  Colossus Feet | 
-  9    42    0   17    0    0    14  Colossus Feet, Last Shade | done It Rattles
- 10    32   17    9    0    1    19  Last Shade, The Thorn Flats | quest Feast of Pebbles; place The Thorn Flats; foe Thirst Beetle
- 11    23   29    0    5    2     0  The Thorn Flats | 
- 12     9   31    0   18    2     1  The Thorn Flats | 
- 13    53    0    0    5    0    19  The Thorn Flats, Last Shade | 
- 14    42    0    7    0    0    25  Last Shade | 
- 15    60    0    0    0    0    17  Last Shade, The Thorn Flats | 
- 16    60    0    0    0    0     0  The Thorn Flats, The Red Bowl | place The Red Bowl; foe Host Crossbow; foe Handprint Pike; foe Toll Captain; foe Pay-Chest Scorpion; foe Twice-Fired; foe Ash Hound
- 17    48    0   12    0    0     4  The Red Bowl, Saltgate | foe Dust Devil; person Isko One-Fathom
- 18    16    0   39    0    0     0  Saltgate | quest A Hand Lower; person Juna Thirty-Fathom; quest The Spilled Cup; person Ume Nine-Fathom; person Sela Seven-Fathom; person Osmer Ten-Fathom; person 
- 19    28   10   18    0    1     6  Saltgate | person Pavo Four-Fathom; person Senna Three-Fathom; person Otta Eleven-Fathom; quest Not a Drop
- 20     7   35    0   11    2     0   | 
- 21     6   35    0   12    1     0   | 
- 22     4   26    0   25    1     0   | 
- 23    13   21    0   19    1     1   | 
- 24    46    0    2    0    0    13  Saltgate, Last Shade | 
- 25    29   25    0    0    1    18  Last Shade | 
- 26    11   30    0   12    2     2  Colossus Feet | 
- 27     7   36    0   12    1     0  Colossus Feet | 
- 28    13   29    0   11    2     2  Colossus Feet | 
- 29    11   31    0   17    0     6  Colossus Feet | 
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/feel.test.ts (4 tests) 24018ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 23377ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 23615ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 23741ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 24014ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  16:39:19
+   Duration  27.05s (tests 89%, transform 9%, import 2%)
+
