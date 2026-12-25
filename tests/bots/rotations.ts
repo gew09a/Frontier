@@ -82,6 +82,20 @@ export interface Role {
   tank?: boolean;
 }
 
+/** What each of them stops a cast with. */
+export const INTERRUPT = { warrior: 'shield_bash', mage: 'hush', ranger: 'rattling_shot' } as const;
+/**
+ * A finger on somebody's lips. It is off the global cooldown, but nobody whispers one spell and speaks another: what is
+ * under way is finished if there is time for it, and dropped if there is not. True while busy with it.
+ */
+function silence(a: Arena, s: SimPlayer, e: EnemyEntity, skill: Skill, abil: string): boolean {
+  const c = e.casting, own = s.p.casting;
+  if (!skill.interrupt || !c?.def.interruptible || a.now - c.start < skill.reactionMs || !ready(a, s, abil) || gap(s, e) > ABILITIES[abil]!.range) return false;
+  if (!own) { s.cast(abil, e.id); return true; }
+  if (own.end > c.end - 400) s.do({ t: 'stopCast' });
+  return true;
+}
+
 export function playWarrior(a: Arena, s: SimPlayer, role: Role, skill: Skill): void {
   const e = role.target();
   if (s.p.state === 'dead' || !e) { s.halt(); return; }
@@ -110,6 +124,7 @@ export function playMage(a: Arena, s: SimPlayer, role: Role, skill: Skill): void
   const hurt = role.friends?.().filter((f) => f.p.state !== 'dead' && f.p.hp < f.p.stats.maxHp * 0.6).sort((x, y) => x.p.hp / x.p.stats.maxHp - y.p.hp / y.p.stats.maxHp)[0];
   if (!e) return;
   s.face(e.id);
+  if (silence(a, s, e, skill, 'hush')) return;
   if (closeIn(a, s, e, skill)) return;
   if (!s.p.self.auto || s.p.target !== e.id) s.attack(e.id);
   // Slowed enemy at arm's length: walk out of its reach, using instants on the way.
@@ -135,6 +150,7 @@ export function playRanger(a: Arena, s: SimPlayer, role: Role, skill: Skill): vo
   s.face(e.id);
   if (!s.p.self.auto || s.p.target !== e.id) s.attack(e.id);
   if (dodge(a, s, skill)) { if (open(a, s)) s.cast('quick_shot', e.id); return; }
+  if (silence(a, s, e, skill, 'rattling_shot')) return;
   if (closeIn(a, s, e, skill)) return;
   s.halt();
   if (gap(s, e) < 3 && e.target === s.p.id && ready(a, s, 'disengage') && !s.p.casting && fromHome(s, e) < ROOM_M - 5) { s.cast('disengage', null); return; }

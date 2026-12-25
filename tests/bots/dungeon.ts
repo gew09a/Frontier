@@ -11,17 +11,19 @@ import { partyCommand } from '../../packages/server/src/world/party/parties.ts';
 import { refreshBuild, takeTree } from '../../packages/server/src/world/talents.ts';
 import { createArena, type Arena, type SimPlayer } from './arena.ts';
 import { escape } from './evade.ts';
-import { PLAY, type Skill } from './rotations.ts';
+import { INTERRUPT, PLAY, ready, type Skill } from './rotations.ts';
 import { ROUTES } from './routes.ts';
 
 /**
  * A dungeon played from the door to the last boss by scripted people: they walk the way, pull pack after
  * pack, step out of what is drawn on the ground, get out of the water, jump over the toll, rest and go on.
- * Run: npx tsx tests/bots/dungeon.ts solo|three|five|bosses [runs] [level] [steady|clumsy|blind] [crew,crew]
+ * Run: npx tsx tests/bots/dungeon.ts solo|three|five|bosses [runs] [level] [steady|ordinary|clumsy|blind] [crew,crew]; [--ordinary] [--optional] for whole runs
  */
 export interface Crew { classes: readonly ClassId[]; level: number; rarity?: 'common' | 'uncommon' | 'rare' }
 export interface Player extends Skill { /** Share of the big things that catch them all the same: nobody is perfect. */ slips: number }
 export const STEADY: Player = { dodge: true, interrupt: true, reactionMs: 350, slips: 0.12 };
+/** Somebody who has got here by playing: knows their keys, looks at the fight and not at the floor, is caught by every fourth thing. */
+export const ORDINARY: Player = { dodge: true, interrupt: true, reactionMs: 600, slips: 0.25 };
 export const CLUMSY: Player = { dodge: true, interrupt: false, reactionMs: 600, slips: 0.45 };
 export const BLIND: Player = { dodge: false, interrupt: false, reactionMs: 600, slips: 1 };
 
@@ -98,14 +100,16 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       if (evade(s)) return;
       const near = [...smallFirst].sort((x, y) => Number(isBoss(x)) - Number(isBoss(y)) || Math.hypot(x.move.x - p.move.x, x.move.z - p.move.z) - Math.hypot(y.move.x - p.move.x, y.move.z - p.move.z));
       // Alone: whatever sings or casts first, then the nearest. In a crew: together.
-      const target = team.length === 1 ? near[0]! : i === 0 && p.classId === 'warrior' ? all.find((e) => e.target !== p.id && !isBoss(e)) ?? all.find(isBoss) ?? near[0]! : smallFirst[0]!;
+      // A great spell of the host's goes before everything, for whoever has something against it.
+      const speaks = team.length === 1 && skill.interrupt ? all.find((e) => isBoss(e) && e.casting?.def.interruptible && ready(a, s, INTERRUPT[p.classId]) && !slips(p.id, `hush${e.casting.start}`)) : undefined;
+      const target = speaks ?? (team.length === 1 ? near[0]! : i === 0 && p.classId === 'warrior' ? all.find((e) => e.target !== p.id && !isBoss(e)) ?? all.find(isBoss) ?? near[0]! : smallFirst[0]!);
       const blocked = lineOfSightBlocked(a.zone.collision, p.move.x, p.move.z, target.move.x, target.move.z), far = Math.hypot(target.move.x - p.move.x, target.move.z - p.move.z);
       // A big spell nobody can stop: a pillar can.
-      if (target.casting?.def.interruptible && target.casting.target === p.id && target.casting.def.castMs >= 2800 && p.classId !== 'warrior' && skill.interrupt && !slips(p.id, `cast${target.casting.start}`) && hide(s, target)) return;
+      if (!speaks && target.casting?.def.interruptible && target.casting.target === p.id && target.casting.def.castMs >= 2800 && p.classId !== 'warrior' && skill.interrupt && !slips(p.id, `cast${target.casting.start}`) && hide(s, target)) return;
       if ((blocked || far > 24) && !p.casting) { toward(s, target.move.x, target.move.z, p.classId === 'warrior' ? 2.2 : 5); s.face(target.id); return; }
       // Whoever can mend others can mend themselves, given a moment.
       if (team.length === 1 && p.classId === 'mage' && p.hp < p.stats.maxHp * 0.55 && !p.casting && !p.queued && p.self.gcdEnd <= a.now + 300 && (p.skills?.arcane_mend ?? 0) > 0 && p.self.res >= ABILITIES.arcane_mend!.cost) { s.halt(); s.cast('arcane_mend', p.id); return; }
-      const careful = { ...skill, dodge: skill.dodge && !slips(p.id, `tele${Math.floor(a.now / 6000)}`) };
+      const careful = { ...skill, dodge: skill.dodge && !slips(p.id, `tele${Math.floor(a.now / 6000)}`), interrupt: skill.interrupt && !(target.casting && slips(p.id, `hush${target.casting.start}`)) };
       PLAY[p.classId](a, s, { target: () => target, ...(team.length > 1 ? { friends: () => team, tank: i === 0 } : {}) }, careful);
       // On the way to safety through a wall one gets nowhere: never out of the room.
     });
@@ -192,9 +196,9 @@ export function bossTable(names: readonly string[], skill: Player, runs: number,
 
 function main(): void {
   const what = process.argv[2] ?? 'solo', solo = ['warrior', 'mage', 'ranger'], seeds = Number(process.argv[3] ?? 2), level = process.argv[4] ? Number(process.argv[4]) : undefined;
-  if (what === 'bosses') { for (const [title, skill] of [['steady', STEADY], ['clumsy', CLUMSY], ['blind', BLIND]] as const) if (!process.argv[5] || process.argv[5] === title) console.log(`\n${title}${level ? `, level ${level}` : ''}\n${bossTable(process.argv[6]?.split(',') ?? [...solo, 'three', 'five'], skill, seeds, level)}`); return; }
+  if (what === 'bosses') { for (const [title, skill] of [['steady', STEADY], ['ordinary', ORDINARY], ['clumsy', CLUMSY], ['blind', BLIND]] as const) if (!process.argv[5] || process.argv[5] === title) console.log(`\n${title}${level ? `, level ${level}` : ''}\n${bossTable(process.argv[6]?.split(',') ?? [...solo, 'three', 'five'], skill, seeds, level)}`); return; }
   for (const n of what === 'solo' ? solo : what === 'all' ? Object.keys(CREWS) : what.split(',')) for (let seed = 1; seed <= seeds; seed++) {
-    const crew = { ...CREWS[n]!, ...(level ? { level } : {}) }, t = performance.now(), r = runDungeonBots('drowned_abbey', crew, STEADY, { seed, optional: process.argv.includes('--optional') });
+    const crew = { ...CREWS[n]!, ...(level ? { level } : {}) }, t = performance.now(), r = runDungeonBots('drowned_abbey', crew, process.argv.includes('--ordinary') ? ORDINARY : STEADY, { seed, optional: process.argv.includes('--optional') });
     console.log(`\n${n} level ${crew.level} seed ${seed}: ${r.finished ? 'finished' : 'STUCK'} after ${r.minutes.toFixed(1)} min, ${r.deaths} deaths (${((performance.now() - t) / 1000).toFixed(0)} s to work out)`);
     console.log(r.legs.map((l) => `  ${l.goal.padEnd(18)} ${l.seconds.toFixed(0).padStart(4)} s  low ${String(Math.round(l.low * 100)).padStart(3)} %${l.deaths ? `  ${l.deaths} deaths` : ''}${l.tries > 1 ? `  ${l.tries} tries` : ''}`).join('\n'));
   }

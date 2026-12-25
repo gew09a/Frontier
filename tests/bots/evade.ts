@@ -22,6 +22,13 @@ export interface Escape { jump: boolean; /** Where to run, now. */ to: { x: numb
 const JUMP_BEFORE_MS = 220;
 const pose: HazardPose = { x: 0, z: 0, yaw: 0, r: 0 };
 
+/** Straight there on one's own feet: no wall, no step higher than stairs. */
+function walks(v: Perils, ax: number, az: number, bx: number, bz: number): boolean {
+  const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.3));
+  for (let i = 1, h = v.height(ax, az); i <= n; i++) { const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n, y = v.height(x, z); if (!v.ground.inside(x, z) || y - h > 0.36) return false; h = y; }
+  return true;
+}
+
 export function escape(v: Perils, x: number, z: number, grounded: boolean): Escape {
   const { now, ground } = v, out: Escape = { jump: false, to: null };
   for (const f of v.floods) {
@@ -29,14 +36,20 @@ export function escape(v: Perils, x: number, z: number, grounded: boolean): Esca
     const pool = v.def.pools.find((p) => p.id === f.pool)!, level = Math.max(...Object.entries(pool.levels).filter(([k]) => k === 'surge' || k === 'flood').map(([, y]) => y));
     const dry = (px: number, pz: number): boolean => ground.inside(px, pz) && (v.height(px, pz) > level + 0.05 || !pool.shapes.some((q) => inConvex(q, px, pz)));
     if (dry(x, z)) return out;
+    // The nearest dry place one can walk to in a straight line, and if there is none the nearest one can see.
+    let seen: Escape['to'] = null;
     for (let d = 0.6; d < 26; d += 0.6) for (let i = 0; i < 20; i++) {
       const a = (i / 20) * Math.PI * 2, px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d;
-      if (dry(px, pz) && Math.abs(v.height(px, pz) - v.height(x, z)) < 3) { out.to = { x: px, z: pz }; return out; }
+      if (!dry(px, pz) || Math.abs(v.height(px, pz) - v.height(x, z)) >= 3) continue;
+      if (walks(v, x, z, px, pz)) { out.to = { x: px, z: pz }; return out; }
+      seen ??= { x: px, z: pz };
     }
+    if (seen) { out.to = seen; return out; }
   }
   // What moves: jump, or be somewhere else.
   const mine = v.hazards.filter((h) => now > h.start - 1400 && now < h.end && !v.slips(`haz${h.id}`));
-  for (const h of mine) if (h.def.jump && now > h.start && grounded) { hazardPose(h.def, h, now + JUMP_BEFORE_MS, pose); if (Math.abs(Math.hypot(x - pose.x, z - pose.z) - pose.r) < 0.8) out.jump = true; }
+  // Whoever stands right beside it jumps as it sets off, and not after.
+  for (const h of mine) if (h.def.jump && now + JUMP_BEFORE_MS > h.start && grounded) { hazardPose(h.def, h, now + JUMP_BEFORE_MS, pose); if (Math.abs(Math.hypot(x - pose.x, z - pose.z) - pose.r) < 0.8) out.jump = true; }
   const solid = mine.filter((h) => !h.def.jump);
   if (solid.length === 0) return out;
   /** ms until it gets somebody who runs that way, -1 where there is no floor. */
