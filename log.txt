@@ -1,36 +1,26 @@
-gudgeon    ranger L12 ordinary: won 24 of 24, 60 s, low 36 %, potions 0.9 | hurt by, % of all health: blow:gudgeon 27, e_undertow 16, e_silt_spit 15, e_tail_sweep 14, e_belly_flop 8, blow:gudgeon_fry 4, blow:gone 2
-scrivener  ranger L12 ordinary: won 20 of 24, 66 s, low 40 %, potions 0.8 | hurt by, % of all health: h_pages 29, e_margin_note 25, e_ink_rain 14, e_quill_cut 9, e_read_name 6, inked 3, blow:scrivener 0
-   seed 5: boss at 20 %, last: 36.4 e_margin_note 4, 39.0 e_margin_note 4, 41.3 h_pages 12, 48.5 h_pages 12, 49.4 h_pages 12, 50.3 h_pages 12, 51.1 h_pages 12, 52.0 h_pages 12, 53.0 h_pages 11
-   seed 13: boss at 23 %, last: 45.0 inked 1, 45.1 e_margin_note 4, 46.5 inked 1, 47.8 e_margin_note 4, 49.9 e_margin_note 4, 52.5 e_margin_note 4, 57.3 h_pages 12, 58.2 h_pages 12, 59.1 h_pages 12
-   seed 14: boss at 13 %, last: 45.8 e_margin_note 4, 46.6 e_margin_note 4, 56.4 h_pages 11, 57.3 h_pages 12, 58.2 h_pages 11, 59.1 h_pages 11, 60.0 h_pages 11, 60.9 h_pages 11, 61.8 h_pages 12
-   seed 20: boss at 3 %, last: 41.5 e_margin_note 4, 42.0 e_margin_note 4, 53.4 h_pages 11, 54.3 h_pages 11, 55.1 h_pages 12, 56.0 h_pages 12, 57.0 h_pages 12, 57.9 h_pages 12, 66.2 e_read_name 19
-precentor  ranger L12 ordinary: won 24 of 24, 68 s, low 42 %, potions 0.7 | hurt by, % of all health: e_sour_note 43, h_procession 17, e_open_throat 7, blow:precentor 1
-cellarer   ranger L12 ordinary: won 14 of 24, 54 s, low 42 %, potions 1.0 | hurt by, % of all health: e_stave_in 50, blow:cellarer 38, h_keg 10, e_last_orders 7
-   seed 3: boss at 32 %, last: 56.1 blow:cellarer 2, 58.6 blow:cellarer 2, 61.1 blow:cellarer 2, 64.8 e_stave_in 13, 65.3 blow:cellarer 2, 67.8 blow:cellarer 2, 69.7 h_keg 13, 70.3 blow:cellarer 2, 72.8 blow:cellarer 2
-   seed 5: boss at 32 %, last: 48.0 blow:cellarer 2, 50.5 blow:cellarer 2, 53.5 h_keg 12, 54.0 e_stave_in 12, 54.5 blow:cellarer 2, 57.0 blow:cellarer 2, 59.5 blow:cellarer 2, 62.0 blow:cellarer 2, 65.7 e_stave_in 13
-   seed 9: boss at 40 %, last: 43.7 blow:cellarer 2, 46.2 blow:cellarer 2, 49.5 e_stave_in 21, 50.0 blow:cellarer 2, 52.5 blow:cellarer 2, 55.0 blow:cellarer 3, 57.5 blow:cellarer 2, 60.8 h_keg 12, 61.2 e_stave_in 13
-   seed 10: boss at 18 %, last: 102.9 e_stave_in 12, 103.5 blow:cellarer 2, 106.0 blow:cellarer 2, 108.5 blow:cellarer 2, 111.0 blow:cellarer 2, 114.6 e_stave_in 12, 115.1 blow:cellarer 2, 118.3 blow:cellarer 2, 120.8 blow:cellarer 2
-abbot      ranger L12 ordinary: won 24 of 24, 73 s, low 28 %, potions 1.0 | hurt by, % of all health: blow:abbot 28, e_absolution 18, e_crozier 14, h_toll 10, e_last_rites 7, blow:gone 7, e_high_water 6, e_answer_bell 5, e_cold_hands 4
-gudgeon    ranger L13 ordinary: won 24 of 24, 55 s, low 46 %, potions 0.5 | hurt by, % of all health: blow:gudgeon 22, e_silt_spit 11, e_tail_sweep 9, e_undertow 8, e_belly_flop 7, blow:gudgeon_fry 3, blow:gone 2
-scrivener  ranger L13 ordinary: won 22 of 24, 63 s, low 39 %, potions 0.8 | hurt by, % of all health: h_pages 35, e_margin_note 20, e_ink_rain 12, e_read_name 6, e_quill_cut 6, inked 3, blow:scrivener 0
-   seed 2: boss at 16 %, last: 37.6 e_margin_note 3, 39.1 e_margin_note 6, 44.2 h_pages 12, 45.1 h_pages 11, 46.0 h_pages 11, 46.9 h_pages 11, 47.8 h_pages 11, 48.7 h_pages 11, 49.6 h_pages 11
-   seed 10: boss at 6 %, last: 39.1 e_margin_note 4, 47.9 h_pages 12, 51.8 h_pages 11, 52.7 h_pages 11, 53.6 h_pages 12, 54.5 h_pages 12, 55.4 h_pages 12, 56.3 h_pages 11, 57.2 h_pages 12
-precentor  ranger L13 ordinary: won 24 of 24, 63 s, low 48 %, potions 0.5 | hurt by, % of all health: e_sour_note 36, h_procession 18, e_open_throat 4, blow:precentor 0
-cellarer   ranger L13 ordinary: won 14 of 24, 50 s, low 49 %, potions 1.0 | hurt by, % of all health: e_stave_in 58, blow:cellarer 33, h_keg 9, e_last_orders 4
-   seed 2: boss at 1 %, last: 64.5 e_last_orders 10, 65.5 blow:cellarer 2, 66.0 h_keg 12, 68.9 e_stave_in 10, 69.4 blow:cellarer 2, 71.9 blow:cellarer 2, 74.4 blow:cellarer 2, 79.3 blow:cellarer 2, 82.8 e_stave_in 15
-   seed 3: boss at 23 %, last: 61.1 blow:cellarer 2, 64.8 e_stave_in 11, 65.6 blow:cellarer 2, 68.1 blow:cellarer 2, 70.6 blow:cellarer 2, 73.1 blow:cellarer 2, 76.5 e_stave_in 11, 77.0 blow:cellarer 2, 81.3 h_keg 12
-   seed 5: boss at 18 %, last: 59.5 blow:cellarer 2, 62.0 blow:cellarer 2, 65.3 h_keg 12, 65.7 e_stave_in 12, 66.2 blow:cellarer 2, 68.7 blow:cellarer 2, 71.2 blow:cellarer 2, 73.7 blow:cellarer 2, 77.4 e_stave_in 12
-   seed 6: boss at 6 %, last: 65.5 e_stave_in 11, 66.0 blow:cellarer 2, 67.2 h_keg 12, 68.5 blow:cellarer 2, 71.0 blow:cellarer 2, 73.5 blow:cellarer 2, 79.3 blow:cellarer 4, 81.8 blow:cellarer 2, 83.3 e_stave_in 15
-abbot      ranger L13 ordinary: won 24 of 24, 68 s, low 35 %, potions 1.0 | hurt by, % of all health: blow:abbot 22, e_absolution 16, h_toll 11, e_crozier 8, e_last_rites 8, e_answer_bell 6, blow:gone 5, e_cold_hands 4, e_high_water 3
-gudgeon    ranger L14 ordinary: won 24 of 24, 49 s, low 47 %, potions 0.4 | hurt by, % of all health: blow:gudgeon 18, e_silt_spit 11, e_tail_sweep 10, e_undertow 7, e_belly_flop 7, blow:gudgeon_fry 3, blow:gone 1
-scrivener  ranger L14 ordinary: won 23 of 24, 59 s, low 45 %, potions 0.4 | hurt by, % of all health: h_pages 28, e_margin_note 16, e_ink_rain 10, e_quill_cut 5, e_read_name 4, inked 3, blow:scrivener 1
-   seed 14: boss at 13 %, last: 39.4 e_quill_cut 6, 42.1 e_margin_note 3, 43.5 e_margin_note 3, 46.2 h_pages 11, 51.0 h_pages 11, 51.9 h_pages 11, 52.8 h_pages 11, 53.6 h_pages 10, 54.5 h_pages 11
-precentor  ranger L14 ordinary: won 24 of 24, 57 s, low 53 %, potions 0.3 | hurt by, % of all health: e_sour_note 29, h_procession 16, e_open_throat 3, blow:precentor 0
-cellarer   ranger L14 ordinary: won 19 of 24, 65 s, low 45 %, potions 0.9 | hurt by, % of all health: e_stave_in 41, blow:cellarer 31, h_keg 8, e_last_orders 5
-   seed 1: boss at 5 %, last: 98.9 h_keg 10, 99.8 blow:cellarer 1, 103.5 e_stave_in 9, 104.0 blow:cellarer 1, 107.2 blow:cellarer 3, 109.7 blow:cellarer 2, 112.2 blow:cellarer 1, 115.3 e_stave_in 9, 115.8 blow:cellarer 1
-   seed 3: boss at 2 %, last: 64.8 e_stave_in 10, 65.3 blow:cellarer 1, 67.8 blow:cellarer 1, 70.3 blow:cellarer 1, 72.8 blow:cellarer 1, 76.5 e_stave_in 10, 77.0 blow:cellarer 1, 80.0 h_keg 12, 83.2 blow:cellarer 2
-   seed 5: boss at 4 %, last: 62.0 blow:cellarer 2, 65.7 e_stave_in 11, 66.2 blow:cellarer 2, 68.7 blow:cellarer 3, 71.2 blow:cellarer 2, 73.7 blow:cellarer 2, 79.5 blow:cellarer 2, 82.7 e_stave_in 13, 83.2 blow:cellarer 2
-   seed 11: boss at 10 %, last: 65.5 e_stave_in 10, 66.0 blow:cellarer 1, 68.5 blow:cellarer 1, 71.0 blow:cellarer 3, 73.5 blow:cellarer 1, 79.1 blow:cellarer 2, 80.8 h_keg 11, 81.6 blow:cellarer 2, 83.1 e_stave_in 13
-abbot      ranger L14 ordinary: won 22 of 24, 63 s, low 41 %, potions 0.8 | hurt by, % of all health: blow:abbot 17, e_absolution 16, e_last_rites 9, e_crozier 8, e_high_water 7, h_toll 6, e_answer_bell 5, blow:gone 4, e_cold_hands 4
-   seed 2: boss at 19 %, last: 39.3 blow:abbot 1, 45.0 e_last_rites 13, 45.6 blow:abbot 1, 49.3 blow:abbot 1, 54.3 e_high_water 16, 54.8 blow:abbot 1, 57.1 blow:abbot 1, 59.5 blow:abbot 1, 61.0 h_toll 15
-   seed 16: boss at 31 %, last: 40.9 e_cold_hands 2, 41.3 blow:drowned_novice 1, 42.3 e_last_rites 13, 42.6 blow:abbot 1, 43.0 blow:drowned_novice 1, 44.7 blow:drowned_novice 1, 45.0 blow:abbot 1, 46.4 blow:drowned_novice 1, 51.8 e_high_water 17
+  seed 1 no fall
+  seed 2 no fall
+  seed 3 no fall
+  seed 4 no fall
+  seed 5 at 4.8 min, after 37 s, began 75% hp 54% res at 12,22: drowned_cantor12[aisle_west] at 0s 52%, bell_thrall12[aisle_west] at 0s dead, drowned_brother12[aisle_east] at 6s 43%, drowned_novice12[aisle_east] at 6s dead, drowned_novice12[aisle_east] at 6s dead | e_low_chant 58, blow 32, e_cold_hands 16, e_sodden_swing 9
+  seed 6 no fall
+  seed 7 no fall
+  seed 8 no fall
+  seed 9 no fall
+  seed 10 no fall
+  seed 11 at 3.6 min, after 57 s, began 72% hp 98% res at 33,-1: scrivener12[scrivener] at 0s 0%, blotted_copy11[add] at 33s dead, blotted_copy11[add] at 33s dead | h_pages 76, e_margin_note 16, e_read_name 15, e_quill_cut 6
+  seed 12 no fall
+ranger L14 ordinary, falls in 12 runs by who was there: aisle_east+aisle_west 1, add+scrivener 1
+  seed 1 at 5.4 min, after 28 s, began 71% hp 85% res at 4,25: drowned_cantor12[aisle_west] at 0s 95%, bell_thrall12[aisle_west] at 0s 5%, drowned_brother12[aisle_east] at 2s 62%, drowned_novice12[aisle_east] at 2s 17%, drowned_novice12[aisle_east] at 2s dead, precentor12[precentor] at 26s 100% | e_low_chant 47, blow 47, e_cold_hands 15
+  seed 2 no fall
+  seed 3 at 11.3 min, after 58 s, began 100% hp 100% res at -11,-6: abbot13[abbot] at 0s 7%, bell_thrall12[add] at 12s dead, drowned_novice10[add] at 30s dead, drowned_novice10[add] at 30s dead | e_absolution 42, e_high_water 34, blow 24, h_toll 16, e_last_rites 13, e_crozier 8, e_cold_hands 4
+  seed 4 no fall
+  seed 5 no fall
+  seed 6 no fall
+  seed 7 at 5.3 min, after 42 s, began 100% hp 100% res at -6,4: drowned_cantor12[aisle_west] at 0s 52%, bell_thrall12[aisle_west] at 0s 8%, drowned_brother12[aisle_east] at 3s dead, drowned_novice12[aisle_east] at 3s dead, drowned_novice12[aisle_east] at 3s dead | e_low_chant 71, blow 55, e_cold_hands 12
+  seed 8 at 8.6 min, after 28 s, began 100% hp 100% res at -36,-0: vigil_flame13[rest_west] at 0s 45%, drowned_brother13[rest_west] at 0s dead, bell_thrall12[rest_walk] at 0s dead, bell_thrall12[rest_walk] at 0s dead, crypt_warden13[rest_guard] at 0s 84% | blow 54, e_wick_spit 22, e_warden_slam 16, e_warden_ring 15, t_jet 11, e_answer_bell 10, e_sodden_swing 10
+  seed 9 no fall
+  seed 10 no fall
+  seed 11 at 3.8 min, after 58 s, began 84% hp 43% res at 33,-1: scrivener12[scrivener] at 0s 8%, blotted_copy11[add] at 36s dead, blotted_copy11[add] at 36s dead | h_pages 90, e_ink_rain 15, e_margin_note 14, e_quill_cut 7, inked 5
+  seed 12 at 6.0 min, after 29 s, began 100% hp 100% res at 12,8: drowned_cantor12[aisle_west] at 0s 60%, bell_thrall12[aisle_west] at 0s 56%, drowned_brother12[aisle_east] at 2s 25%, drowned_novice12[aisle_east] at 2s dead, drowned_novice12[aisle_east] at 2s 30% | blow 56, e_low_chant 39, e_cold_hands 19, e_answer_bell 9, e_drag_under 8, e_sodden_swing 8
+ranger L13 ordinary, falls in 12 runs by who was there: aisle_east+aisle_west 2, aisle_east+aisle_west+precentor 1, abbot+add 1, rest_guard+rest_walk+rest_west 1, add+scrivener 1
