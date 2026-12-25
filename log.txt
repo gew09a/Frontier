@@ -1,396 +1,414 @@
-   5 the server is up
-  16 # 001-00.00-login.jpg  near 0 | 
-  16      window: Log in Username Password Show Log in New here?Create an account
-  23 # 002-00.00-account.jpg  near 0 | 
-  23      window: Create an account Username Password Show At least 8 characters Create account Already have one?Log in instead
-  29 # 003-00.00-new-character.jpg  near 0 | 
-  29      window: New character new.024c3a31 Log out Choose a class Warrior Melee / Tank Open them up and wade through the rest. Later, if you care to, stand between them and your friends. Mage Magic DPS Fire from afar, frost up close, and a step through nothing when neither was enough. Ranger Ranged Physical DPS Build focus on the move, then plant your feet for the shot that matters. Name 2 to 16 letters Create
-  34 # 004-00.00-class-and-name.jpg  near 0 | 
-  34      window: New character new.024c3a31 Log out Choose a class Warrior Melee / Tank Open them up and wade through the rest. Later, if you care to, stand between them and your friends. Mage Magic DPS Fire from afar, frost up close, and a step through nothing when neither was enough. Ranger Ranged Physical DPS Build focus on the move, then plant your feet for the shot that matters. Name 2 to 16 letters Create
-  38 # 005-00.00-my-characters.jpg  near 0 | 
-  38      window: Your characters new.024c3a31 Log out Isolde Level 1 Mage New New character Delete Isolde 1 of 6 places used
-  47 # 006-00.00-on-the-way-in.jpg L1 100% at 0,8.1,131  near 51 | 
-  47      window: Your characters new.024c3a31 Log out Entering the world… Isolde Level 1 Mage New New character Delete Isolde 1 of 6 places used
-  47 in the world
-  54 # 007-00.00-first-sight.jpg L1 100% at 0,8.1,131 larkwell near 54 | 
-  54      quests: What the Fox Left See Pip 6 m
-  54      hint: × Look around Walk with WASD or the arrow keys. Hold the right mouse button and move the mouse to turn.
-  54      prompt: F Pat Turnip
-  54      news: Larkwell Safe ground
-  59 # 008-00.00-area-larkwell.jpg L1 100% at 0,8.1,131 larkwell near 54 | 
-  59      quests: What the Fox Left See Pip 6 m
-  59      hint: × Look around Walk with WASD or the arrow keys. Hold the right mouse button and move the mouse to turn.
-  59      prompt: F Pat Turnip
-  59      news: Larkwell Safe ground
-  64 # 009-00.00-new-work.jpg L1 100% at 0,8.1,131 larkwell near 52 | to Pip
-  64      quests: What the Fox Left See Pip 6 m
-  64      hint: × Look around Walk with WASD or the arrow keys. Hold the right mouse button and move the mouse to turn.
-  64      prompt: F Pat Turnip
-  64      news: Larkwell Safe ground
-  71 # 010-00.01-talk.jpg L1 100% at -3,8.1,128 larkwell near 53 | to Pip
-  71      quests: What the Fox Left See Pip You are here
-  71      news: Larkwell Safe ground
-  71      window: Pip Nobody's Apprentice What the Fox Left I was meant to watch the hens. Then something came under the door and I watched it. Four got out alive. Hens caught Goldmeadow Farms, levels 1 to 2 4 Reward +160 experience 15 Tin Signet +2 Health AcceptEnter
-  88 # 011-00.11-area-goldmeadow.jpg L1 100% at -62,8.2,134 goldmeadow near 14 | at work on Runaway Hen
-  88      quests: What the Fox Left Hens caught 0/4 25 m
-  88      hint: × Follow the arrow The golden arrow, above and at the right, points where you are needed. M opens the map.
- 103 # 012-00.19-fight-boar.jpg L1 66% at -63,8.1,140 goldmeadow near 13 | fighting Briar Boar 7/107, my life 66%
- 103      quests: What the Fox Left Hens caught 0/4 20 m
- 103      hint: × Follow the arrow The golden arrow, above and at the right, points where you are needed. M opens the map.
- 103      news: Goldmeadow Farms Levels 1 to 2
- 139 # 013-00.49-on-the-way.jpg L1 67% at -145,5.0,143 goldmeadow near 10 | at work on Runaway Hen
- 139      quests: What the Fox Left Hens caught 2/4 25 m
- 139      hint: × Follow the arrow The golden arrow, above and at the right, points where you are needed. M opens the map.
- 139      news: Goldmeadow Farms Levels 1 to 2
- 169 # 014-01.13-talk.jpg L1 100% at -157,5.0,193 goldmeadow near 15 | to Marta Brannock
- 169      quests: What the Fox Left Return to Marta Brannock You are here
- 169      news: Goldmeadow Farms Levels 1 to 2
- 169      window: Marta Brannock Farmer What the Fox Left He's seven. I'd have watched it, too. Take this. It came up with the turnips. There was a hand on it. Reward +160 experience 15 On you Tin Signet +2 Health Hand it inEnter
- 174 # 015-01.13-loot.jpg L2 86% at -157,5.0,193 goldmeadow near 15 | to Marta Brannock
- 174      quests: What the Fox Left Return to Marta Brannock You are here
- 174      news: Goldmeadow Farms Levels 1 to 2
- 174      window: Loot Tin Signet +2 Health Wear
- 179 # 016-01.13-level-2.jpg L2 100% at -157,5.0,193 goldmeadow near 14 | to Marta Brannock
- 179      quests: A New Name in the Ledger See Reeve Alda Marrin 170 m
- 179      prompt: F Talk to Marta Brannock
- 179      news: Goldmeadow Farms Levels 1 to 2 || Level 2 +16 Health +3 Power +2 Armor Blink Press 5 Arcane Blast Your trainer will teach you now
- 185 # 017-01.13-new-work.jpg L2 100% at -157,5.0,193 goldmeadow near 14 | to Reeve Alda Marrin
- 185      quests: A New Name in the Ledger See Reeve Alda Marrin 170 m
- 185      prompt: F Talk to Marta Brannock
- 185      news: Goldmeadow Farms Levels 1 to 2 || What the Fox Left Complete. +160 experience, 15c
- 221 # 018-01.43-talk.jpg L2 100% at 1,8.1,124 larkwell near 55 | to Reeve Alda Marrin
- 221      quests: A New Name in the Ledger See Reeve Alda Marrin You are here
- 221      news: Larkwell Safe ground
- 221      window: Reeve Alda Marrin Reeve of Larkwell A New Name in the Ledger Put your name there, under the others. The ones with a line through them won't be needing theirs. Then go and see Sergeant Hobb. Speak with Sergeant Hobb Larkwell, safe ground Reward +55 experience 5 AcceptEnter
- 226 # 019-01.44-on-the-way.jpg L2 100% at 1,8.1,124 larkwell near 55 | to Reeve Alda Marrin
- 226      quests: A New Name in the Ledger Speak with Sergeant Hobb 16 m
- 226      prompt: F Talk to Reeve Alda Marrin
- 226      news: Larkwell Safe ground
- 234 # 020-01.46-talk.jpg L2 100% at 3,8.1,111 larkwell near 58 | to Sergeant Hobb
- 234      quests: A New Name in the Ledger Speak with Sergeant Hobb You are here
- 234      news: Larkwell Safe ground || Reeve Alda Marrin Up by the fountain! He needs somebody with both boots!
- 234      window: Sergeant Hobb Town Watch A New Name in the Ledger So Alda's still writing names. I'd begun to think we'd run out of ink before we ran out of trouble. Reward +55 experience 5 I came as askedEnter
- 239 # 021-01.46-talk.jpg L2 100% at 3,8.1,111 larkwell near 57 | to Sergeant Hobb
- 239      quests: A New Name in the Ledger Speak with Sergeant Hobb You are here
- 239      news: Larkwell Safe ground
- 239      window: Sergeant Hobb Town Watch Ask Somebody Who Knows The last three I sent out had courage. We found two of them. So you'll see your trainer first. Speak with Magister Quillon Larkwell, safe ground Reward +70 experience 6 2 4 AcceptEnter
- 245 # 022-01.46-new-work.jpg L2 100% at 3,8.1,111 larkwell near 57 | to Magister Quillon
- 245      quests: Ask Somebody Who Knows Speak with Magister Quillon 35 m
- 245      prompt: F Talk to Sergeant Hobb
- 245      news: Larkwell Safe ground
- 257 # 023-01.52-talk.jpg L2 100% at -17,8.0,138 larkwell near 43 | to Magister Quillon
- 257      quests: Ask Somebody Who Knows Speak with Magister Quillon You are here
- 257      news: Larkwell Safe ground
- 257      window: Magister Quillon Mage Trainer Ask Somebody Who Knows You know two things and do both of them badly. That's more than most bring. Reward +70 experience 6 2 4 I came as askedEnter BackEsc
- 262 # 024-01.54-talk.jpg L2 100% at -17,8.0,138 larkwell near 42 | to Magister Quillon
- 262      quests: Once Round: Goldmeadow See Reeve Alda Marrin 25 m
- 262      news: Larkwell Safe ground
- 262      window: Magister Quillon Mage Trainer He Has Never Complained The first one's free. It's the second that people regret. There's a straw man by the door. He's been on fire eleven times, and he has never once complained. Set about the straw man Larkwell, safe ground Reward +80 experience 8 One of these, when it is done AcceptEnter BackEsc
- 268 # 025-01.56-new-work.jpg L2 100% at -16,8.0,137 larkwell near 44 | fighting Straw Man 96/96, my life 100%
- 268      quests: He Has Never Complained Set about the straw man Right here || Once Round: Goldmeadow 25 m
- 268      prompt: F Talk to Magister Quillon
- 268      news: Larkwell Safe ground || New ability Arcane Blast Instantly rupture the target for 42–47 damage. That is the one.
- 268      CUT OFF: uf__title: Does Not Hit Back
- 283 # 026-02.04-talk.jpg L2 100% at -17,8.0,139 larkwell near 41 | to Magister Quillon
- 283      quests: He Has Never Complained Return to Magister Quillon You are here || Once Round: Goldmeadow 25 m
- 283      news: Larkwell Safe ground
- 283      window: Magister Quillon Mage Trainer He Has Never Complained Hm. He's lost the hat. That was a good hat. Take this, it belonged to somebody with ambitions. Reward +80 experience 8 Choose one 1 2 3 On you Crooked Crook of the Whetstone +2 Power, +7 Health, +3 Critical Hand it in and put it onEnter Hand it in BackEsc
- 288 # 027-02.05-loot.jpg L2 100% at -17,8.0,139 larkwell near 42 | to Magister Quillon
- 288      quests: Once Round: Goldmeadow See Reeve Alda Marrin 25 m
- 288      prompt: F Talk to Magister Quillon
- 288      news: Larkwell Safe ground
- 288      window: Loot Crooked Crook of the Whetstone You are wearing this Worn
- 293 # 028-02.06-new-work.jpg L2 100% at -15,8.0,138 larkwell near 44 | to Reeve Alda Marrin
- 293      quests: Once Round: Goldmeadow See Reeve Alda Marrin 20 m
- 293      prompt: F Talk to Magister Quillon
- 293      news: Larkwell Safe ground
- 303 # 029-02.09-talk.jpg L2 100% at 1,8.1,126 larkwell near 56 | to Reeve Alda Marrin
- 303      quests: Once Round: Goldmeadow See Reeve Alda Marrin You are here
- 303      news: Larkwell Safe ground
- 303      window: Reeve Alda Marrin Reeve of Larkwell The book of the bounds, page 1 of 11 Once Round: Goldmeadow Everybody new walks the bounds: once round the vale, and at every door you ask who needs help. It's how we start heroes. The ones who started with a dragon are on another page. Odo first, at Goldmeadow. Ask at Goldmeadow who needs help Goldmeadow Farms, levels 1 to 2 Reward +90 experience 9 AcceptEnter
- 314 # 030-02.14-on-the-way.jpg L2 100% at -25,8.1,119 larkwell near 43 | to Odo Brannock
- 314      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help 140 m
- 314      prompt: F Talk to Pip
- 314      news: Larkwell Safe ground
- 344 # 031-02.37-talk.jpg L2 100% at -147,4.8,181 goldmeadow near 12 | to Odo Brannock
- 344      quests: Once Round: Goldmeadow Ask at Goldmeadow who needs help You are here
- 344      news: Goldmeadow Farms Levels 1 to 2
- 344      window: Odo Brannock Farmer The book of the bounds, page 1 of 11 Once Round: Goldmeadow Walking the bounds, are you? Just the one of you. No, I'm not complaining. Reward +90 experience 9 I came as askedEnter
- 349 # 032-02.38-talk.jpg L2 100% at -147,4.8,181 goldmeadow near 12 | to Odo Brannock
- 349      quests: Rooting Out Trouble See Odo Brannock You are here
- 349      news: Goldmeadow Farms Levels 1 to 2
- 349      window: Odo Brannock Farmer Rooting Out Trouble They were in the family plot first. My father, my brother, turned up like turnips. They sleep down in Sowhollow. Briar Boars slain Sowhollow, levels 2 to 3 6 Reward +340 experience 37 Homespun Vestment +1 Power, +1 Armor AcceptEnter
- 354 # 033-02.39-new-work.jpg L2 100% at -148,4.8,180 goldmeadow near 12 | fighting Briar Boar 107/107, my life 100%
- 354      quests: Rooting Out Trouble Briar Boars slain 0/6 20 m
- 354      prompt: F Talk to Odo Brannock
- 354      news: Goldmeadow Farms Levels 1 to 2 || Once Round: Goldmeadow Complete. +90 experience, 9c || Something is in the way
- 354      ON TOP OF EACH OTHER: chat "God mode off. Pip: They're" x err "Something is in the way"
- 363 # 034-02.44-on-the-way.jpg L2 100% at -156,5.0,174 goldmeadow near 11 | fighting Briar Boar 107/107, my life 100%
- 363      quests: Rooting Out Trouble Briar Boars slain 0/6 19 m
- 363      news: Goldmeadow Farms Levels 1 to 2 || Something is in the way || Odo Brannock Watch where you step, they've opened half the field!
- 363      ON TOP OF EACH OTHER: chat "God mode off. God mode on." x err "Something is in the way"
- 398 # 035-03.13-fight-boar.jpg L2 84% at -171,5.8,223 goldmeadow near 15 | fighting Briar Boar 70/138, my life 84%
- 398      quests: Rooting Out Trouble Briar Boars slain 3/6 30 m
- 398      news: Goldmeadow Farms Levels 1 to 2
- 433 # 036-03.43-on-the-way.jpg L2 100% at -148,4.9,193 goldmeadow near 11 | to Odo Brannock
- 433      quests: Rooting Out Trouble Return to Odo Brannock 10 m
- 433      hint: × Sell what you carry Tusks and rags are worth coin. Talk to any merchant and ask to see their wares.
- 433      news: Goldmeadow Farms Levels 1 to 2
- 441 # 037-03.44-talk.jpg L2 100% at -148,4.8,185 goldmeadow near 12 | to Odo Brannock
- 441      quests: Rooting Out Trouble Return to Odo Brannock You are here
- 441      news: Goldmeadow Farms Levels 1 to 2
- 441      window: Odo Brannock Farmer Rooting Out Trouble Take this, it was my brother's. I'd sooner see it on somebody breathing. Reward +340 experience 37 On you Homespun Vestment +1 Power, +1 Armor Hand it in and put it onEnter Hand it in
- 446 # 038-03.45-loot.jpg L3 88% at -148,4.8,185 goldmeadow near 12 | to Odo Brannock
- 446      quests: Rooting Out Trouble Return to Odo Brannock You are here
- 446      news: Goldmeadow Farms Levels 1 to 2
- 446      window: Loot Homespun Vestment You are wearing this Worn
- 451 # 039-03.45-level-3.jpg L3 100% at -148,4.8,185 goldmeadow near 10 | to Odo Brannock
- 451      quests: Next Year's Bread See Marta Brannock 13 m
- 451      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 451      prompt: F Talk to Odo Brannock
- 451      news: Out of Sowhollow Get to the track || Level 3 +16 Health +3 Power +2 Armor Frost Nova Your trainer will teach you now
- 456 # 040-03.45-new-work.jpg L3 100% at -148,4.8,185 goldmeadow near 10 | to Marta Brannock
- 456      quests: Next Year's Bread See Marta Brannock 13 m
- 456      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 456      prompt: F Talk to Odo Brannock
- 456      news: Out of Sowhollow 0 of 12 One blow turns a boar round || Rooting Out Trouble Complete. +340 experience, 37c || Odo Brannock Quiet! Listen to that!
- 463 # 041-03.47-talk.jpg L3 100% at -155,5.0,193 goldmeadow near 15 | to Marta Brannock
- 463      quests: Next Year's Bread See Marta Brannock You are here
- 463      news: Out of Sowhollow 0 of 12 One blow turns a boar round
- 463      window: Marta Brannock Farmer Next Year's Bread Odo ran when they came. I don't blame him for running, I blame him for dropping the seed. That's next year, lying out there. Seed sacks recovered Goldmeadow Farms, levels 1 to 2 6 Reward +340 experience 37 5 Homespun Handwraps +1 Armor, +3 Health AcceptEnter
- 489 # 042-04.06-fight-scarecrow.jpg L3 100% at -99,6.3,216 goldmeadow near 13 | fighting Straw Guard 76/134, my life 100%
- 489      quests: Next Year's Bread Seed sacks recovered 2/6 45 m
- 489      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 489      news: Out of Sowhollow 0 of 12 Agnes is in the yard || Next Year's Bread Seed sacks recovered 2/6
- 526 # 043-04.38-on-the-way.jpg L3 100% at -109,5.7,222 goldmeadow near 10 | at work on Seed Sack
- 526      quests: Next Year's Bread Seed sacks recovered 3/6 Right here
- 526      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 526      prompt: F Pick up the seed sack
- 526      news: Out of Sowhollow 0 of 12 Agnes is in the yard
- 543 # 044-04.48-fight-scarecrow.jpg L3 100% at -102,5.5,208 goldmeadow near 9 | fighting Straw Guard 71/134, my life 100%
- 543      quests: Next Year's Bread Seed sacks recovered 4/6 18 m
- 543      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 543      news: Out of Sowhollow 0 of 12 Agnes is in the yard || Next Year's Bread Seed sacks recovered 4/6
- 580 # 045-05.18-on-the-way.jpg L3 100% at -110,5.5,221 goldmeadow near 7 | at work on Seed Sack
- 580      quests: Next Year's Bread Seed sacks recovered 5/6 20 m
- 580      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 580      news: Out of Sowhollow 0 of 12 Agnes is in the yard || Next Year's Bread Seed sacks recovered 5/6
- 599 # 046-05.31-talk.jpg L3 100% at -154,5.1,195 goldmeadow near 14 | to Marta Brannock
- 599      quests: Next Year's Bread Return to Marta Brannock You are here
- 599      news: Goldmeadow Farms Levels 1 to 2 The last wheat in the vale, a mill, and a lane of cottages. Boars have been at the graves behind the barn. || Out of Sowhollow Half the wheat is flat. The other half is not.
- 599      window: Marta Brannock Farmer Next Year's Bread Six. Two of them wet through, but we'll dry them on the stove and say nothing to anybody. Reward +340 experience 37 5 On you Homespun Handwraps −2 Health Hand it inEnter
- 599      ON TOP OF EACH OTHER: quest.is-followed "Next Year's Bread Return t" x moment.is-still "Out of Sowhollow Half the "
- 604 # 047-05.31-talk.jpg L3 100% at -154,5.1,195 goldmeadow near 14 | to Marta Brannock
- 604      quests: Next Year's Bread Return to Marta Brannock You are here
- 604      news: Goldmeadow Farms Levels 1 to 2
- 604      window: Marta Brannock Farmer Sixteen Sacks Shut the door. I told the grey men twenty-four sacks. It was forty. The rest are in Sowhollow, under the brambles. Are they dry? Sacks found dry Sowhollow, levels 2 to 3 5 Reward +410 experience 56 One of these, when it is done AcceptEnter
- 609 # 048-05.31-loot.jpg L3 100% at -154,5.1,195 goldmeadow near 14 | to Marta Brannock
- 609      quests: Once Round: The Orchard See Odo Brannock 14 m
- 609      news: Goldmeadow Farms Levels 1 to 2 || Next Year's Bread Complete. +340 experience, 37c, 5 × Larkwell Loaf
- 609      window: Loot Homespun Handwraps −2 Health Wear
- 614 # 049-05.31-settings.jpg L3 100% at -154,5.1,195 goldmeadow near 14 | to Marta Brannock
- 614      quests: Sixteen Sacks Sacks found dry 0/5 65 m || Once Round: The Orchard 14 m
- 614      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 614      prompt: F Talk to Marta Brannock
- 614      news: Goldmeadow Farms Levels 1 to 2 || Sixteen Sacks Sacks found dry
- 614      window: Settings Sound Volume 80% Effects 100% Look F · Frontier As before A · Weathered B · Windswept C · Bold D · Dark painting E · Ink and wash Grass in the wind, clear warm colours, weathered walls. "As before" loads the game again. View Camera shake Reduce flashing Softer hits, steady warnings Shadows Turn off for more speed Soft shade and glow Turn off for more speed Weather Showers, snow and dust that come and go HUD size 100% Mouse Sensitivity 1.0× Game Leave world Back to your characters. Everything is saved. If you leave in the middle of a fight, your character stands there for a few more seconds. Keys Move W A S D Move, the other hand ↑ ← ↓ → Jump Space Turn the camera Shift ← → ↑ ↓ Action bar 1 – = Second bar Shift 1 – = Use on yourself Alt 1 – = Fly down X Mount up and fly (dev) F9 Auto-attack T Interact / loot F Next enemy Tab Previous enemy Shift Tab Target yourself F1 Target party member 2 F2 Target party member 3 F3 Target party member 4 F4 Target party member 5 F5 Stop cast / clear target Esc Character C Bag B I Abilities P Talents N Map M Quests L Settlement U Finds J Chat Enter Rise again when dead R Enter Close window, open settings Esc
- 614      ON TOP OF EACH OTHER: compass "N NE E SE S SW W NW N NE E" x win.win--settings "Settings Sound Volume 80% "; sign.sign--area "Goldmeadow Farms Levels 1 " x win.win--settings "Settings Sound Volume 80% "; chat "God mode off. God mode on." x win.win--settings "Settings Sound Volume 80% "; toast "Sixteen Sacks Sacks found " x win.win--settings "Settings Sound Volume 80% "; uf.uf--me "Isolde 145 145 120 Mana 3" x win.win--settings "Settings Sound Volume 80% "; hb "T 1 2 3 4 5 6 2 7 1 8 9 0 " x win.win--settings "Settings Sound Volume 80% "; xp "+340 experience" x win.win--settings "Settings Sound Volume 80% "; prompt "F Talk to Marta Brannock" x win.win--settings "Settings Sound Volume 80% "; guide__card "× Learn something You can " x win.win--settings "Settings Sound Volume 80% "
- 619 # 050-05.31-new-work.jpg L3 100% at -154,5.1,195 goldmeadow near 14 | to Sixteen Sacks
- 619      quests: Sixteen Sacks Sacks found dry 0/5 65 m || Once Round: The Orchard 14 m
- 619      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 619      prompt: F Talk to Marta Brannock
- 619      news: Goldmeadow Farms Levels 1 to 2 || Marta Brannock Not a word to Odo. He can't lie, it comes out of his ears.
- 642 # 051-05.48-on-the-way.jpg L3 100% at -198,6.6,242 goldmeadow near 17 | at work on Sack Under Brambles
- 642      quests: Sixteen Sacks Sacks found dry 1/5 35 m || Once Round: The Orchard 80 m
- 642      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 642      news: Goldmeadow Farms Levels 1 to 2 || Sixteen Sacks Sacks found dry 1/5
- 650 # 052-05.49-area-sowhollow.jpg L3 100% at -203,6.4,240 sowhollow near 17 | at work on Sack Under Brambles
- 650      quests: Sixteen Sacks Sacks found dry 1/5 30 m || Once Round: The Orchard 80 m
- 650      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 682 # 053-06.14-fight-boar.jpg L3 100% at -257,9.8,219 sowhollow near 15 | fighting Briar Boar 77/138, my life 100%
- 682      quests: Sixteen Sacks Sacks found dry 4/5 12 m || Once Round: The Orchard 120 m
- 682      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 682      news: Sowhollow Levels 2 to 3 || Sixteen Sacks Sacks found dry 4/5
- 710 # 054-06.35-fight-boar.jpg L3 46% at -238,6.4,227 sowhollow near 13 | fighting Briar Boar 57/107, my life 46%
- 710      quests: Sixteen Sacks Return to Marta Brannock 90 m || Once Round: The Orchard 100 m
- 710      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 710      news: Sowhollow Levels 2 to 3
- 745 # 055-07.04-talk.jpg L3 100% at -155,5.1,196 goldmeadow near 14 | to Marta Brannock
- 745      quests: Sixteen Sacks Return to Marta Brannock You are here || Once Round: The Orchard 15 m
- 745      news: Goldmeadow Farms Levels 1 to 2
- 745      window: Marta Brannock Farmer Sixteen Sacks Dry. They hanged a man at Barrow Cross for nine. Reward +410 experience 56 Choose one 1 2 3 On you Homespun Sash of the Kiln +1 Power, +1 Armor Hand it in and put it onEnter Hand it in
- 750 # 056-07.04-loot.jpg L4 90% at -155,5.1,196 goldmeadow near 14 | to Marta Brannock
- 750      quests: Sixteen Sacks Return to Marta Brannock You are here || Once Round: The Orchard 15 m
- 750      news: Goldmeadow Farms Levels 1 to 2
- 750      window: Loot Homespun Sash of the Kiln You are wearing this Worn
- 755 # 057-07.04-level-4.jpg L4 100% at -155,5.1,196 goldmeadow near 14 | to Marta Brannock
- 755      quests: Once Round: The Orchard See Odo Brannock 15 m
- 755      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 755      prompt: F Talk to Marta Brannock
- 755      news: Goldmeadow Farms Levels 1 to 2 || Level 4 +16 Health +3 Power +2 Armor Hush Your trainer will teach you now
- 761 # 058-07.04-new-work.jpg L4 100% at -155,5.1,196 goldmeadow near 15 | to Odo Brannock
- 761      quests: Once Round: The Orchard See Odo Brannock 15 m
- 761      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 761      prompt: F Talk to Marta Brannock
- 761      news: Goldmeadow Farms Levels 1 to 2 || Sixteen Sacks Complete. +410 experience, 56c
- 769 # 059-07.06-talk.jpg L4 100% at -149,4.8,185 goldmeadow near 18 | to Odo Brannock
- 769      quests: Once Round: The Orchard See Odo Brannock You are here
- 769      news: Goldmeadow Farms Levels 1 to 2
- 769      window: Odo Brannock Farmer The book of the bounds, page 2 of 11 Once Round: The Orchard Dilys Cobb's next in the book. Apples, and five husbands, all of them under the trees. She wants bees. Go round by Ambrose Fell, and carry her some. Ask Ambrose Fell for a swarm Fell's Hives, level 3 Carry the basket to Dilys Cobb Cobb's Orchard, level 3 Reward +410 experience 56 2 Threadbare Drape −1 Power, +4 Health AcceptEnter
- 792 # 060-07.22-area-hives.jpg L4 96% at -227,10.0,162 hives near 9 | to Ambrose Fell
- 792      quests: Once Round: The Orchard Ask Ambrose Fell for a swarm 35 m
- 792      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 792      news: Chipped Tusk
- 802 # 061-07.27-talk.jpg L4 100% at -255,14.0,149 hives near 12 | to Ambrose Fell
- 802      quests: Once Round: The Orchard Return to Dilys Cobb Right here
- 802      news: Fell's Hives Level 3 || Once Round: The Orchard Done. Return to Dilys Cobb
- 802      window: Ambrose Fell Keeps Bees For Dilys? For Harold? Yes. That's wax, and that's my thumb. Take the basket. If it starts to sound like a kettle, stand still, and tell them something nice. 1 They Have Been at the Wax
- 806 # 062-07.29-talk.jpg L4 100% at -255,14.0,149 hives near 12 | to Ambrose Fell
- 806      quests: Once Round: The Orchard Return to Dilys Cobb 270 m
- 806      news: Fell's Hives Level 3 || Once Round: The Orchard Done. Return to Dilys Cobb
- 806      window: Ambrose Fell Keeps Bees They Have Been at the Wax Lower, please. Somebody took the wax, and left the honey on the step, like washing. Small feet all round it, and a candle end. Lumps of beeswax Fell's Hives, level 3 5 Reward +410 experience 56 2 AcceptEnter
- 812 # 063-07.30-new-work.jpg L4 100% at -253,14.0,149 hives near 12 | fighting Burrowkin Digger 203/203, my life 100%
- 812      quests: Once Round: The Orchard Done 260 m || They Have Been at the Wax Lumps of beeswax 0/5 20 m
- 812      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 812      prompt: F Talk to Ambrose Fell
- 812      news: Fell's Hives Level 3 || Something is in the way
- 812      ON TOP OF EACH OTHER: chat "Odo Brannock: No. That's n" x err "Something is in the way"
- 812      CUT OFF: quest__name: Once Round: The Orchard
- 840 # 064-07.52-on-the-way.jpg L4 100% at -256,14.0,154 hives near 12 | fighting Burrowkin Digger 203/203, my life 100%
- 840      quests: Once Round: The Orchard Done 270 m || They Have Been at the Wax Lumps of beeswax 0/5 19 m
- 840      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 840      news: Fell's Hives Level 3 || Something is in the way
- 840      ON TOP OF EACH OTHER: chat "God mode off. God mode on." x err "Something is in the way"
- 840      CUT OFF: quest__name: Once Round: The Orchard
- 854 # 065-08.00-fight-burrowkin.jpg L4 88% at -257,14.0,153 hives near 12 | fighting Burrowkin Digger 39/203, my life 88%
- 854      quests: Once Round: The Orchard Done 270 m || They Have Been at the Wax Lumps of beeswax 0/5 18 m
- 854      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 854      news: Fell's Hives Level 3
- 854      CUT OFF: quest__name: Once Round: The Orchard
- 887 # 066-08.27-fight-burrowkin.jpg L4 100% at -252,17.0,173 hives near 10 | fighting Burrowkin Digger 87/203, my life 100%
- 887      quests: Once Round: The Orchard Done 250 m || They Have Been at the Wax Lumps of beeswax 0/5 20 m
- 887      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 887      news: Fell's Hives Level 3
- 887      CUT OFF: quest__name: Once Round: The Orchard
- 919 # 067-08.53-fight-burrowkin.jpg L4 42% at -276,18.7,187 hives near 12 | fighting Burrowkin Digger 102/203, my life 42%
- 919      quests: Once Round: The Orchard Done 270 m || They Have Been at the Wax Lumps of beeswax 3/5 20 m
- 919      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 919      news: Fell's Hives Level 3 || They Have Been at the Wax Lumps of beeswax 3/5
- 919      CUT OFF: quest__name: Once Round: The Orchard
- 955 # 068-09.23-on-the-way.jpg L4 68% at -289,21.3,168 hives near 6 | looting
- 955      quests: Once Round: The Orchard Done 290 m || They Have Been at the Wax Return to Ambrose Fell 40 m
- 955      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 955      news: Fell's Hives Level 3 || They Have Been at the Wax Done. Return to Ambrose Fell
- 955      CUT OFF: quest__name: Once Round: The Orchard
- 967 # 069-09.30-talk.jpg L4 100% at -257,14.0,150 hives near 8 | to Ambrose Fell
- 967      quests: Once Round: The Orchard Done 270 m || They Have Been at the Wax Return to Ambrose Fell You are here
- 967      news: Fell's Hives Level 3
- 967      window: Ambrose Fell Keeps Bees They Have Been at the Wax Put your hand there. They won't mind it now. Reward +410 experience 56 2 Hand it inEnter
- 967      CUT OFF: quest__name: Once Round: The Orchard
- 973 # 070-09.30-new-work.jpg L4 100% at -257,14.0,150 hives near 8 | to Dilys Cobb
- 973      quests: Once Round: The Orchard Return to Dilys Cobb 270 m
- 973      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
- 973      prompt: F Talk to Ambrose Fell
- 973      news: Fell's Hives Level 3
-1003 # 071-09.53-on-the-way.jpg L4 100% at -113,10.6,167 goldmeadow near 10 | to Dilys Cobb
-1003      quests: Once Round: The Orchard Return to Dilys Cobb 130 m
-1003      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-1003      news: Goldmeadow Farms Levels 1 to 2
-1023 # 072-10.06-area-orchard.jpg L4 100% at -51,8.4,221 orchard near 7 | to Dilys Cobb
-1023      quests: Once Round: The Orchard Return to Dilys Cobb 55 m
-1023      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-1036 # 073-10.14-talk.jpg L4 100% at -11,11.9,252 orchard near 9 | to Dilys Cobb
-1036      quests: Once Round: The Orchard Return to Dilys Cobb You are here
-1036      news: Cobb's Orchard Level 3
-1036      window: Dilys Cobb Cider, and Widowed The book of the bounds, page 2 of 11 Once Round: The Orchard Harold, you've got visitors. There, dear. I've signed for all six of us. Reward +410 experience 56 2 On you Threadbare Drape −1 Power, +4 Health Hand it inEnter
-1041 # 074-10.15-talk.jpg L4 100% at -11,11.9,252 orchard near 9 | to Dilys Cobb
-1041      quests: Once Round: The Orchard Return to Dilys Cobb You are here
-1041      news: Cobb's Orchard Level 3
-1041      window: Dilys Cobb Cider, and Widowed Windfalls They've been at the windfalls, and they're drunk, dear. They've been through Edwin twice. Edwin never could stand singing. Boars, none of them sober Cobb's Orchard, level 3 6 Reward +410 experience 56 One of these, when it is done AcceptEnter
-1046 # 075-10.15-loot.jpg L4 100% at -11,11.9,252 orchard near 10 | to Dilys Cobb
-1046      quests: Windfalls Boars, none of them sober 0/6 20 m
-1046      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-1046      prompt: F Talk to Dilys Cobb
-1046      news: Cobb's Orchard Level 3 || Once Round: The Orchard Complete. +410 experience, 56c, 2 × Posy's Stew
-1046      window: Loot Threadbare Drape −1 Power, +4 Health Wear
-1052 # 076-10.16-new-work.jpg L4 100% at -11,11.9,252 orchard near 9 | fighting Briar Boar 169/169, my life 100%
-1052      quests: Windfalls Boars, none of them sober 0/6 20 m
-1052      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-1052      prompt: F Talk to Dilys Cobb
-1052      news: Cobb's Orchard Level 3 || Windfalls Boars, none of them sober || Dilys Cobb He went up the hill to ask those grey people for his cart back. They gave him a receipt for it.
-1056 # 077-10.16-fight-boar.jpg L4 100% at -11,11.9,252 orchard near 9 | fighting Briar Boar 68/169, my life 100%
-1056      quests: Windfalls Boars, none of them sober 0/6 Right here
-1056      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-1056      prompt: F Talk to Dilys Cobb
-1056      news: Cobb's Orchard Level 3
-1089 # 078-10.42-fight-boar.jpg L4 69% at -17,12.0,231 orchard near 8 | fighting Briar Boar 75/169, my life 69%
-1089      quests: Windfalls Boars, none of them sober 3/6 15 m
-1089      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-1089      news: Cobb's Orchard Level 3 || Windfalls Boars, none of them sober 3/6
-1124 # 079-11.12-on-the-way.jpg L4 100% at -24,13.0,278 orchard near 6 | fighting Briar Boar 169/169, my life 100%
-1124      quests: Windfalls Boars, none of them sober 5/6 19 m
-1124      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-1124      prompt: F Loot Briar Boar
-1124      news: Cobb's Orchard Level 3 || Something is in the way
-1124      ON TOP OF EACH OTHER: chat "God mode off. God mode on." x err "Something is in the way"
-1160 # 080-11.42-on-the-way.jpg L4 76% at -10,12.0,255 orchard near 6 | to Dilys Cobb
-1160      quests: Windfalls Return to Dilys Cobb You are here
-1160      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-1160      prompt: F Talk to Dilys Cobb
-1160      news: Cobb's Orchard Level 3 || Tattered Tome −1 Power, −6 Health, −3 Critical
-1166 # 081-11.42-talk.jpg L4 100% at -10,12.0,255 orchard near 6 | to Dilys Cobb
-1166      quests: Windfalls Return to Dilys Cobb You are here
-1166      news: Cobb's Orchard Level 3
-1166      window: Dilys Cobb Cider, and Widowed Windfalls Have his hat, dear. He's not wearing it. There's a tree in the way. Reward +410 experience 56 Choose one 1 2 3 On you Homespun Hood of the Whetstone +1 Power, +1 Armor, +2 Health Hand it in and put it onEnter Hand it in
-1172 # 082-11.43-talk.jpg L5 90% at -10,12.0,255 orchard near 6 | to Dilys Cobb
-1172      quests: Windfalls Return to Dilys Cobb You are here
-1172      news: Cobb's Orchard Level 3
-1172      window: Dilys Cobb Cider, and Widowed The book of the bounds, page 3 of 11 Once Round: The Southwood Jory Wick's next, dear. He's missed two weddings, but he's never missed his cider, and it's been nine days. Take him a jug, and the book. Find Jory Wick in the Southwood The Southwood, levels 4 to 5 Reward +255 experience 47 AcceptEnter
-1176 # 083-11.43-loot.jpg L5 100% at -10,12.0,255 orchard near 7 | to Dilys Cobb
-1176      quests: Once Round: The Southwood See Dilys Cobb You are here
-1176      news: Cobb's Orchard Level 3 || Level 5 +16 Health +3 Power +2 Armor +1 Talent point 2 new lessons Meteor, Firebolt II. See your trainer Your first talent point Press N to decide what becomes of you
-1176      window: Loot Homespun Hood of the Whetstone You are wearing this Worn
-1181 # 084-11.43-level-5.jpg L5 100% at -10,12.0,255 orchard near 6 | to Dilys Cobb
-1181      quests: Once Round: The Southwood Find Jory Wick in the Southwood 150 m
-1181      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-1181      prompt: F Talk to Dilys Cobb
-1181      news: Cobb's Orchard Level 3 || Windfalls Complete. +410 experience, 56c || Once Round: The Southwood Find Jory Wick in the Southwood
-1187 # 085-11.43-new-work.jpg L5 100% at -10,12.0,255 orchard near 5 | to Jory Wick
-1187      quests: Once Round: The Southwood Find Jory Wick in the Southwood 150 m
-1187      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-1187      prompt: F Talk to Dilys Cobb
-1187      news: Cobb's Orchard Level 3 || Dilys Cobb It suits you! It never suited Edwin!
-1203 # 086-11.53-area-southwood.jpg L5 100% at 55,13.0,251 southwood near 8 | to Jory Wick
-1203      quests: Once Round: The Southwood Find Jory Wick in the Southwood 90 m
-1203      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-1226 # 087-12.09-talk.jpg L5 100% at 119,13.2,188 southwood near 9 | to Jory Wick
-1226      quests: Once Round: The Southwood Find Jory Wick in the Southwood You are here
-1226      news: The Southwood Levels 4 to 5
-1226      window: Jory Wick Trapper The book of the bounds, page 3 of 11 Once Round: The Southwood Nine days, and it's Dilys who sends somebody. Where do I sign? That's blood. It'll dry. Reward +255 experience 47 I came as askedEnter
-1231 # 088-12.10-talk.jpg L5 100% at 119,13.2,188 southwood near 9 | to Jory Wick
-1231      quests: Once Round: The Southwood Find Jory Wick in the Southwood You are here
-1231      news: The Southwood Levels 4 to 5
-1231      window: Jory Wick Trapper Quiet. Hear that? No. Not a bird, not since the new moon. 1 What the Snares Caught 2 Measured Twice
-1236 # 089-12.10-talk.jpg L5 100% at 119,13.2,188 southwood near 10 | to Jory Wick
-1236      quests: What the Snares Caught See Jory Wick You are here
-1236      news: The Southwood Levels 4 to 5 || Once Round: The Southwood Complete. +255 experience, 47c
-1236      window: Jory Wick Trapper What the Snares Caught Six of my snares have gone off with nothing in them. Something's been springing them with a stick, to see how they work. Snares reset The Southwood, levels 4 to 5 6 Reward +430 experience 79 One of these, when it is done 4 AcceptEnter BackEsc
-1241 # 090-12.10-talk.jpg L5 100% at 119,13.2,188 southwood near 11 | to Jory Wick
-1241      quests: What the Snares Caught See Jory Wick You are here
-1241      news: The Southwood Levels 4 to 5
-1241      window: Jory Wick Trapper Measured Twice Greta Ashhand wants wolf. Six hides, and the necks whole. I asked who it was for, and she went on measuring something very small. Wolf hides The Southwood, levels 4 to 5 6 Reward +430 experience 79 One of these, when it is done AcceptEnter BackEsc
-1246 # 091-12.10-new-work.jpg L5 100% at 119,13.2,188 southwood near 10 | fighting Southwood Wolf 206/206, my life 100%
-1246      quests: What the Snares Caught 0/6 55 m || Measured Twice Wolf hides 0/6 30 m
-1246      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-1246      prompt: F Talk to Jory Wick
-1246      news: The Southwood Levels 4 to 5 || What the Snares Caught Snares reset
-1256 # 092-12.14-fight-wolf.jpg L5 100% at 114,13.5,196 southwood near 9 | fighting Southwood Wolf 117/206, my life 100%
-1256      quests: What the Snares Caught 0/6 50 m || Measured Twice Wolf hides 0/6 19 m
-1256      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-1256      news: The Southwood Levels 4 to 5 || Something is in the way || Jory Wick Mind the neck when you cut! It's the only piece that turns a blade!
-1256      ON TOP OF EACH OTHER: chat "God mode off. God mode on." x err "Something is in the way"
-1292 # 093-12.44-on-the-way.jpg L5 100% at 114,13.6,197 southwood near 4 | to Measured Twice
-1292      quests: What the Snares Caught 0/6 50 m || Measured Twice Wolf hides 1/6 25 m
-1292      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
-1292      news: The Southwood Levels 4 to 5
-1292 the end {"played":764583.3333333078,"deaths":0,"level":5,"done":["tale:hens","tale:welcome","tale:lesson","tale:drill_mage","tale:farm","tale:boars","tale:seed","tale:sacks","tale:wax","tale:bees","tale:windfalls","tale:trapper"],"log":["tale:snares active 0","tale:pelts active 1"]}
+   7 the server is up
+  37 in the world
+  58 # 001-00.00-level-5.jpg L5 100% at 112,12.8,184 southwood near 8 | 
+  58      quests: Once Round: Stillmere See Jory Wick 7 m
+  58      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+  58      news: The Southwood Discovered. +92 experience
+  67 # 002-00.00-area-southwood.jpg L5 100% at 112,12.8,184 southwood near 8 | 
+  67      quests: Once Round: Stillmere See Jory Wick 7 m
+  67      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+  67      news: The Southwood Levels 4 to 5
+  73 # 003-00.00-new-work.jpg L5 100% at 113,12.8,184 southwood near 11 | to Jory Wick
+  73      quests: Once Round: Stillmere See Jory Wick 7 m
+  73      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+  73      news: The Southwood Levels 4 to 5
+  83 # 004-00.01-talk.jpg L5 100% at 117,13.0,186 southwood near 9 | to Jory Wick
+  83      quests: Once Round: Stillmere See Jory Wick You are here
+  83      news: The Southwood Levels 4 to 5
+  83      window: Jory Wick Trapper The book of the bounds, page 4 of 11 Once Round: Stillmere Old Hesk's next, at the lake. He's two carts late with the fish. Go by the Smoulder, and see whose smoke that is. See whose smoke it is The Smoulder, level 4 Find Old Hesk at Stillmere Stillmere, levels 5 to 6 Reward +255 experience 47 AcceptEnter
+ 106 # 005-00.15-area-smoulder.jpg L5 100% at 207,20.8,195 smoulder near 11 | to Bet Ashlock
+ 106      quests: Once Round: Stillmere See whose smoke it is 30 m
+ 106      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 118 # 006-00.19-talk.jpg L5 100% at 233,22.0,195 smoulder near 12 | to Bet Ashlock
+ 118      quests: Once Round: Stillmere Return to Old Hesk Right here
+ 118      news: The Smoulder Level 4
+ 118      window: Bet Ashlock Charcoal That's far enough. It doesn't go to the grey ones? Then I'll put a cross. I can write. I'd sooner nobody knew it. 1 Three Bowls
+ 123 # 007-00.19-talk.jpg L5 100% at 233,22.0,195 smoulder near 13 | to Bet Ashlock
+ 123      quests: Once Round: Stillmere Return to Old Hesk 150 m
+ 123      news: The Smoulder Level 4 || Once Round: Stillmere Done. Return to Old Hesk
+ 123      window: Bet Ashlock Charcoal Three Bowls You saw three bowls. The grey ones take anybody over fifteen. Ned's sixteen in May. There's a woman in Larkwell who writes down who's dead. Ask the Reeve to tell a lie Larkwell, safe ground Reward +300 experience 55 AcceptEnter
+ 133 # 008-00.19-new-work.jpg L5 100% at 233,22.0,195 smoulder near 12 | to Reeve Alda Marrin
+ 133      quests: Once Round: Stillmere Done 150 m || Three Bowls Ask the Reeve to tell a lie 240 m
+ 133      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 133      prompt: F Talk to Bet Ashlock
+ 170 # 009-00.45-on-the-way.jpg L5 100% at 96,10.0,135  near 6 | to Reeve Alda Marrin
+ 170      quests: Once Round: Stillmere Done 100 m || Three Bowls Ask the Reeve to tell a lie 95 m
+ 170      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 187 # 010-00.52-area-larkwell.jpg L5 100% at 57,8.1,121 larkwell near 14 | to Dame Ysolde Kerr
+ 187      quests: Once Round: Stillmere Done 130 m || Three Bowls Ask the Reeve to tell a lie 55 m
+ 187      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+ 201 # 011-00.55-talk.jpg L5 100% at 36,7.9,125 larkwell near 34 | to Dame Ysolde Kerr
+ 201      quests: Once Round: Stillmere Done 150 m || Three Bowls Ask the Reeve to tell a lie 35 m
+ 201      prompt: F Talk to Dame Ysolde Kerr
+ 201      news: Larkwell Safe ground
+ 201      window: Dame Ysolde Kerr Warrior Trainer Feet first, then the shield. The sword's for whoever's still standing after that. 1 He Does Not Hit Back Level 1 2 Teach me One lesson is open to you
+ 216 # 012-00.58-trainer.jpg L5 100% at 36,7.9,125 larkwell near 27 | to Dame Ysolde Kerr
+ 216      quests: Once Round: Stillmere Done 150 m || Three Bowls Ask the Reeve to tell a lie 35 m
+ 216      news: Larkwell Safe ground
+ 216      window: Dame Ysolde Kerr Lessons for a warrior 1 Savage Strike II Damage 31–35 34–38 Damage over time 24 26 Learn 1 50 Later Cleave II Level 6 Shield Bash II Level 7 Shield Slam II Level 8 Headlong Rush II Level 14 Split Plate II Level 17 Put Down II Level 19 Hobble II Level 27 Reaping Wheel II Level 31 You have 3 Talents: 1 to spend
+ 227 # 013-00.59-trainer.jpg L5 100% at 36,7.9,125 larkwell near 35 | to Dame Ysolde Kerr
+ 227      quests: Once Round: Stillmere Done 150 m || Three Bowls Ask the Reeve to tell a lie 35 m
+ 227      news: Larkwell Safe ground
+ 227      window: Dame Ysolde Kerr Lessons for a warrior Savage Strike II is yours 1 Savage Strike II Damage 31–35 34–38 Damage over time 24 26 Learn 1 50 Later Cleave II Level 6 Shield Bash II Level 7 Shield Slam II Level 8 Headlong Rush II Level 14 Split Plate II Level 17 Put Down II Level 19 Hobble II Level 27 Reaping Wheel II Level 31 You have 3 Talents: 1 to spend
+ 243 # 014-01.04-talk.jpg L5 100% at 5,8.1,124 larkwell near 57 | to Reeve Alda Marrin
+ 243      quests: Once Round: Stillmere Done 170 m || Three Bowls Ask the Reeve to tell a lie You are here
+ 243      news: Larkwell Safe ground
+ 243      window: Reeve Alda Marrin Reeve of Larkwell Three Bowls Shut the door first. Edmund. Ashlock. There. "Of a fever." Reward +300 experience 55 I came as askedEnter
+ 250 # 015-01.05-new-work.jpg L5 100% at 5,8.1,124 larkwell near 57 | to Old Hesk
+ 250      quests: Once Round: Stillmere Return to Old Hesk 170 m
+ 250      prompt: F Talk to Reeve Alda Marrin
+ 250      news: Larkwell Safe ground
+ 278 # 016-01.22-on-the-way.jpg L5 100% at 117,7.5,101  near 6 | to Old Hesk
+ 278      quests: Once Round: Stillmere Return to Old Hesk 65 m
+ 294 # 017-01.28-area-stillmere.jpg L5 100% at 155,3.9,95 stillmere near 12 | to Old Hesk
+ 294      quests: Once Round: Stillmere Return to Old Hesk 35 m
+ 310 # 018-01.33-talk.jpg L5 100% at 168,1.8,65 stillmere near 8 | to Old Hesk
+ 310      quests: Once Round: Stillmere Return to Old Hesk You are here
+ 310      news: Stillmere Levels 5 to 6
+ 310      window: Old Hesk Fisher The book of the bounds, page 4 of 11 Once Round: Stillmere I've not had a line in since they took my nephew off the dock. Boglings. Reward +255 experience 47 Hand it inEnter BackEsc
+ 316 # 019-01.34-talk.jpg L5 100% at 168,1.8,65 stillmere near 8 | to Old Hesk
+ 316      quests: Once Round: Stillmere Return to Old Hesk You are here
+ 316      news: Stillmere Levels 5 to 6
+ 316      window: Old Hesk Fisher Sixty years I've taken from this lake. I suppose it was keeping count. 1 Cut Loose 2 It Washed Up 3 Show me your wares
+ 322 # 020-01.34-talk.jpg L5 100% at 168,1.8,65 stillmere near 9 | to Old Hesk
+ 322      quests: Cut Loose See Old Hesk You are here
+ 322      news: Stillmere Levels 5 to 6 || Once Round: Stillmere Complete. +255 experience, 47c
+ 322      window: Old Hesk Fisher Cut Loose Four nets, gone over to the far side. My nephew went under with them, and I'd like to know he's not still in one. Nets hauled in The Far Shore, level 5 3 What comes after that, one will see then. Reward +450 experience 1 4 One of these, when it is done AcceptEnter BackEsc
+ 330 # 021-01.34-talk.jpg L5 100% at 168,1.8,65 stillmere near 9 | to Old Hesk
+ 330      quests: Cut Loose See Old Hesk You are here
+ 330      news: Stillmere Levels 5 to 6 || Old Hesk You could see the bottom, the year I walked the bounds!
+ 330      window: Old Hesk Fisher It Washed Up There's a woman stuck on the far side. She had the ferry. Give her this. Smoked eel, and dry socks. Find somebody on the Far Shore The Far Shore, level 5 Reward +315 experience 73 AcceptEnter BackEsc
+ 336 # 022-01.34-new-work.jpg L5 100% at 168,1.8,65 stillmere near 9 | to Cut Loose
+ 336      quests: Cut Loose 0/3 75 m || It Washed Up Find somebody on the Far Shore 110 m
+ 336      prompt: F Talk to Old Hesk
+ 336      news: Stillmere Levels 5 to 6 || Cut Loose Nets hauled in
+ 344 # 023-01.34-new-work.jpg L5 100% at 168,1.8,65 stillmere near 8 | to Moll Harrow
+ 344      quests: Cut Loose 0/3 75 m || It Washed Up Find somebody on the Far Shore 110 m
+ 344      prompt: F Talk to Old Hesk
+ 344      news: Stillmere Levels 5 to 6 || It Washed Up Find somebody on the Far Shore
+ 373 # 024-01.54-area-farshore.jpg L5 100% at 260,0.4,103 farshore near 11 | to Moll Harrow
+ 373      quests: Cut Loose 0/3 20 m || It Washed Up Find somebody on the Far Shore 9 m
+ 373      prompt: F Talk to Something in a Net
+ 381 # 025-01.55-talk.jpg L5 100% at 267,0.5,101 farshore near 13 | to Moll Harrow
+ 381      quests: Cut Loose 0/3 18 m || It Washed Up Find somebody on the Far Shore You are here
+ 381      news: The Far Shore Level 5
+ 381      window: Moll Harrow Ferry, on the Wrong Side It Washed Up Washed up, did it? With the socks rolled in a pair? Reward +315 experience 73 I came as askedEnter
+ 386 # 026-01.56-talk.jpg L5 100% at 267,0.5,101 farshore near 13 | to Moll Harrow
+ 386      quests: Cut Loose 0/3 18 m || It Washed Up Find somebody on the Far Shore You are here
+ 386      news: The Far Shore Level 5
+ 386      window: Moll Harrow Ferry, on the Wrong Side It's nice and quiet over here. I hate it. 1 What the Lake Dragged In 2 For the Boats
+ 391 # 027-01.56-talk.jpg L5 100% at 267,0.5,101 farshore near 13 | to Moll Harrow
+ 391      quests: Cut Loose Nets hauled in 0/3 18 m
+ 391      news: The Far Shore Level 5 || It Washed Up Complete. +315 experience, 73c
+ 391      window: Moll Harrow Ferry, on the Wrong Side What the Lake Dragged In They sit along here in rows, looking over at his side, the way people wait in church. Boglings slain The Far Shore, level 5 8 Reward +450 experience 1 4 One of these, when it is done 6 AcceptEnter BackEsc
+ 396 # 028-01.56-talk.jpg L5 100% at 267,0.5,101 farshore near 13 | to Moll Harrow
+ 396      quests: Cut Loose Nets hauled in 0/3 18 m
+ 396      news: The Far Shore Level 5
+ 396      window: Moll Harrow Ferry, on the Wrong Side For the Boats The boglings won't have a light, it shows them what they look like. Light me five. It's for the boats. Lamps lit round the water Stillmere, levels 5 to 6 5 Reward +450 experience 1 4 5 AcceptEnter BackEsc
+ 403 # 029-01.56-new-work.jpg L5 100% at 267,0.5,101 farshore near 13 | fighting Bogling Tidecaller 288/288, my life 100%
+ 403      quests: Cut Loose 0/3 18 m || What the Lake Dragged In 0/8 25 m || For the Boats Lamps lit round the water 0/5 Right here
+ 403      hint: × Fight A golden sign on a name means it counts. Tab picks an enemy, 12 are your attacks. Step out of red ground.
+ 403      prompt: F Light the lamp
+ 403      news: The Far Shore Level 5 || What the Lake Dragged In Boglings slain || Moll Harrow He's got thin. Tell him the eel was dry.
+ 403      CUT OFF: quest__name: What the Lake Dragged In
+ 417 # 030-02.02-fight-bogling_caller.jpg L5 100% at 273,0.5,79 farshore near 15 | fighting Bogling Tidecaller 141/288, my life 100%
+ 417      quests: Cut Loose 0/3 6 m || What the Lake Dragged In 0/8 Right here || For the Boats Lamps lit round the water 0/5 25 m
+ 417      hint: × Fight A golden sign on a name means it counts. Tab picks an enemy, 12 are your attacks. Step out of red ground.
+ 417      news: The Far Shore Level 5
+ 417      CUT OFF: quest__name: What the Lake Dragged In
+ 443 # 031-02.21-fight-bogling_caller.jpg L5 37% at 296,1.0,63 farshore near 12 | fighting Bogling Tidecaller 141/288, my life 37%
+ 443      quests: Cut Loose 0/3 17 m || What the Lake Dragged In 3/8 Right here || For the Boats Lamps lit round the water 0/5 25 m
+ 443      hint: × Search the dead A beam of light marks what is yours. Stand close and press F.
+ 443      news: The Far Shore Level 5 || What the Lake Dragged In Boglings slain 3/8
+ 443      CUT OFF: quest__name: What the Lake Dragged In
+ 453      in the way: 283.3,67.5 towards 298,66
+ 458 # 032-02.29-fight-bogling_caller.jpg L5 23% at 283,0.8,67 farshore near 15 | fighting Bogling Tidecaller 44/288, my life 23%
+ 458      quests: Cut Loose 0/3 16 m || What the Lake Dragged In 3/8 15 m || For the Boats Lamps lit round the water 0/5 12 m
+ 458      hint: × Search the dead A beam of light marks what is yours. Stand close and press F.
+ 458      news: The Far Shore Level 5
+ 458      CUT OFF: quest__name: What the Lake Dragged In
+ 460      HELPED: nearly dead, healed: Bogling Tidecaller 5
+ 497 # 033-02.59-on-the-way.jpg L5 100% at 237,0.3,115 stillmere near 10 | fighting Bogling Tidecaller 288/288, my life 100%
+ 497      quests: Cut Loose 0/3 45 m || What the Lake Dragged In 4/8 Right here || For the Boats Lamps lit round the water 3/5 Right here
+ 497      prompt: F Light the lamp
+ 497      news: Stillmere Levels 5 to 6 || For the Boats Lamps lit round the water 3/5
+ 497      CUT OFF: quest__name: What the Lake Dragged In
+ 535 # 034-03.26-talk.jpg L5 100% at 169,1.7,65 stillmere near 8 | to Old Hesk
+ 535      quests: Cut Loose 0/3 75 m || What the Lake Dragged In 5/8 45 m || For the Boats Return to Old Hesk You are here
+ 535      news: Stillmere Levels 5 to 6
+ 535      window: Old Hesk Fisher For the Boats She's put hers out, look, and lit it again. That's "goodnight". Reward +450 experience 1 4 5 Hand it inEnter BackEsc
+ 535      CUT OFF: quest__name: What the Lake Dragged In
+ 541 # 035-03.26-new-work.jpg L5 100% at 169,1.7,65 stillmere near 8 | to Cut Loose
+ 541      quests: Cut Loose Nets hauled in 0/3 75 m || What the Lake Dragged In 5/8 45 m
+ 541      hint: × Collect what you are owed The work is done. Follow the arrow back.
+ 541      prompt: F Talk to Old Hesk
+ 541      CUT OFF: quest__name: What the Lake Dragged In
+ 554 # 036-03.29-on-the-way.jpg L5 100% at 174,1.8,47 stillmere near 11 | at work on Tangled Net
+ 554      quests: Cut Loose Nets hauled in 0/3 55 m || What the Lake Dragged In 5/8 45 m
+ 554      news: For the Ones It Kept 0 of 12 A lantern for each of them || Old Hesk We never settled on that. She just started doing it.
+ 554      CUT OFF: quest__name: What the Lake Dragged In
+ 593 # 037-04.00-on-the-way.jpg L5 100% at 256,-0.2,16 stillmere near 9 | at work on Tangled Net
+ 593      quests: Cut Loose Look into the heavy one 90 m || What the Lake Dragged In 5/8 Right here
+ 593      news: Stillmere Levels 5 to 6 || Cut Loose Nets hauled in 3/3
+ 593      CUT OFF: quest__name: What the Lake Dragged In
+ 616 # 038-04.13-fight-bogling.jpg L5 56% at 270,0.2,39 farshore near 10 | fighting Stillmere Bogling 165/299, my life 56%
+ 616      quests: Cut Loose Look into the heavy one 65 m || What the Lake Dragged In 6/8 Right here
+ 616      news: The Far Shore Level 5 || What the Lake Dragged In Boglings slain 6/8 || 10
+ 616      CUT OFF: quest__name: What the Lake Dragged In
+ 655 # 039-04.44-on-the-way.jpg L5 94% at 275,-0.1,59 farshore near 9 | fighting Bogling Tidecaller 169/288, my life 94%
+ 655      quests: Cut Loose Look into the heavy one 45 m || What the Lake Dragged In Done 40 m
+ 655      hint: × Collect what you are owed The work is done. Follow the arrow back.
+ 655      news: The Far Shore Level 5
+ 655      CUT OFF: quest__name: What the Lake Dragged In
+ 672 # 040-04.52-talk.jpg L5 95% at 263,0.4,102 farshore near 10 | to Something in a Net
+ 672      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 672      news: The Far Shore Level 5
+ 672      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 672      CUT OFF: quest__name: What the Lake Dragged In
+ 681 a window that does not close
+ 689 # 041-04.58-window-stays.jpg L5 100% at 263,0.4,102 farshore near 10 | to Something in a Net
+ 689      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 689      news: The Far Shore Level 5
+ 689      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 689      CUT OFF: quest__name: What the Lake Dragged In
+ 698 a window that does not close
+ 704 # 042-05.04-window-stays.jpg L5 100% at 263,0.4,102 farshore near 10 | to Something in a Net
+ 704      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 704      news: The Far Shore Level 5
+ 704      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 704      CUT OFF: quest__name: What the Lake Dragged In
+ 714 a window that does not close
+ 720 # 043-05.10-window-stays.jpg L5 100% at 263,0.4,102 farshore near 10 | to Something in a Net
+ 720      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 720      news: The Far Shore Level 5
+ 720      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 720      CUT OFF: quest__name: What the Lake Dragged In
+ 729 a window that does not close
+ 736 # 044-05.15-window-stays.jpg L5 100% at 263,0.4,102 farshore near 10 | to Something in a Net
+ 736      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 736      news: The Far Shore Level 5
+ 736      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 736      CUT OFF: quest__name: What the Lake Dragged In
+ 745 a window that does not close
+ 751 # 045-05.21-window-stays.jpg L5 100% at 263,0.4,102 farshore near 10 | to Something in a Net
+ 751      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 751      news: The Far Shore Level 5
+ 751      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 751      CUT OFF: quest__name: What the Lake Dragged In
+ 761 a window that does not close
+ 767 # 046-05.27-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+ 767      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 767      news: The Far Shore Level 5
+ 767      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 767      CUT OFF: quest__name: What the Lake Dragged In
+ 776 a window that does not close
+ 783 # 047-05.33-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+ 783      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 783      news: The Far Shore Level 5
+ 783      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 783      CUT OFF: quest__name: What the Lake Dragged In
+ 792 a window that does not close
+ 798 # 048-05.39-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+ 798      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 798      news: The Far Shore Level 5
+ 798      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 798      CUT OFF: quest__name: What the Lake Dragged In
+ 808 a window that does not close
+ 813 # 049-05.45-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+ 813      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 813      news: The Far Shore Level 5
+ 813      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 813      CUT OFF: quest__name: What the Lake Dragged In
+ 822 a window that does not close
+ 828 # 050-05.51-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+ 828      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 828      news: The Far Shore Level 5
+ 828      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 828      CUT OFF: quest__name: What the Lake Dragged In
+ 838 a window that does not close
+ 844 # 051-05.57-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+ 844      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 844      news: The Far Shore Level 5
+ 844      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 844      CUT OFF: quest__name: What the Lake Dragged In
+ 853 a window that does not close
+ 859 # 052-06.03-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+ 859      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 859      news: The Far Shore Level 5
+ 859      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 859      CUT OFF: quest__name: What the Lake Dragged In
+ 869 a window that does not close
+ 875 # 053-06.09-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+ 875      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 875      news: The Far Shore Level 5
+ 875      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 875      CUT OFF: quest__name: What the Lake Dragged In
+ 884 a window that does not close
+ 891 # 054-06.15-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+ 891      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 891      news: The Far Shore Level 5
+ 891      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 891      CUT OFF: quest__name: What the Lake Dragged In
+ 900 a window that does not close
+ 906 # 055-06.21-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+ 906      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 906      news: The Far Shore Level 5
+ 906      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 906      CUT OFF: quest__name: What the Lake Dragged In
+ 916 a window that does not close
+ 922 # 056-06.27-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+ 922      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 922      news: The Far Shore Level 5
+ 922      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 922      CUT OFF: quest__name: What the Lake Dragged In
+ 931 a window that does not close
+ 937 # 057-06.33-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+ 937      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 937      news: The Far Shore Level 5
+ 937      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 937      CUT OFF: quest__name: What the Lake Dragged In
+ 947 a window that does not close
+ 953 # 058-06.39-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+ 953      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 953      news: The Far Shore Level 5
+ 953      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 953      CUT OFF: quest__name: What the Lake Dragged In
+ 962 a window that does not close
+ 967 # 059-06.45-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+ 967      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 967      news: The Far Shore Level 5
+ 967      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 967      CUT OFF: quest__name: What the Lake Dragged In
+ 977 a window that does not close
+ 983 # 060-06.50-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+ 983      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 983      news: The Far Shore Level 5
+ 983      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 983      CUT OFF: quest__name: What the Lake Dragged In
+ 992 a window that does not close
+ 998 # 061-06.56-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+ 998      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+ 998      news: The Far Shore Level 5
+ 998      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 998      CUT OFF: quest__name: What the Lake Dragged In
+1008 a window that does not close
+1014 # 062-07.02-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1014      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1014      news: The Far Shore Level 5
+1014      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1014      CUT OFF: quest__name: What the Lake Dragged In
+1023 a window that does not close
+1029 # 063-07.08-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1029      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1029      news: The Far Shore Level 5
+1029      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1029      CUT OFF: quest__name: What the Lake Dragged In
+1039 a window that does not close
+1043 # 064-07.14-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1043      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1043      news: The Far Shore Level 5
+1043      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1043      CUT OFF: quest__name: What the Lake Dragged In
+1053 a window that does not close
+1058 # 065-07.20-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1058      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1058      news: The Far Shore Level 5
+1058      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1058      CUT OFF: quest__name: What the Lake Dragged In
+1067 a window that does not close
+1073 # 066-07.26-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1073      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1073      news: The Far Shore Level 5
+1073      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1073      CUT OFF: quest__name: What the Lake Dragged In
+1083 a window that does not close
+1089 # 067-07.32-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1089      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1089      news: The Far Shore Level 5
+1089      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1089      CUT OFF: quest__name: What the Lake Dragged In
+1098 a window that does not close
+1104 # 068-07.38-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1104      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1104      news: The Far Shore Level 5
+1104      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1104      CUT OFF: quest__name: What the Lake Dragged In
+1114 a window that does not close
+1120 # 069-07.44-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1120      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1120      news: The Far Shore Level 5
+1120      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1120      CUT OFF: quest__name: What the Lake Dragged In
+1129 a window that does not close
+1135 # 070-07.50-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1135      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1135      news: The Far Shore Level 5
+1135      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1135      CUT OFF: quest__name: What the Lake Dragged In
+1144 a window that does not close
+1150 # 071-07.56-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1150      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1150      news: The Far Shore Level 5
+1150      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1150      CUT OFF: quest__name: What the Lake Dragged In
+1160 a window that does not close
+1166 # 072-08.02-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1166      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1166      news: The Far Shore Level 5
+1166      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1166      CUT OFF: quest__name: What the Lake Dragged In
+1175 a window that does not close
+1182 # 073-08.08-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1182      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1182      news: The Far Shore Level 5
+1182      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1182      CUT OFF: quest__name: What the Lake Dragged In
+1192 a window that does not close
+1197 # 074-08.14-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1197      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1197      news: The Far Shore Level 5
+1197      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1197      CUT OFF: quest__name: What the Lake Dragged In
+1206 a window that does not close
+1212 # 075-08.20-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1212      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1212      news: The Far Shore Level 5
+1212      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1212      CUT OFF: quest__name: What the Lake Dragged In
+1222 a window that does not close
+1226 # 076-08.26-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1226      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1226      news: The Far Shore Level 5
+1226      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1226      CUT OFF: quest__name: What the Lake Dragged In
+1236 a window that does not close
+1242 # 077-08.33-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1242      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1242      news: The Far Shore Level 5
+1242      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1242      CUT OFF: quest__name: What the Lake Dragged In
+1251 a window that does not close
+1257 # 078-08.39-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1257      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1257      news: The Far Shore Level 5
+1257      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1257      CUT OFF: quest__name: What the Lake Dragged In
+1267 a window that does not close
+1272 # 079-08.45-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1272      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1272      news: The Far Shore Level 5
+1272      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1272      CUT OFF: quest__name: What the Lake Dragged In
+1282 a window that does not close
+1288 # 080-08.51-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1288      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1288      news: The Far Shore Level 5
+1288      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1288      CUT OFF: quest__name: What the Lake Dragged In
+1297 a window that does not close
+1302 # 081-08.57-window-stays.jpg L5 100% at 263,0.4,102 farshore near 11 | to Something in a Net
+1302      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In Done 7 m
+1302      news: The Far Shore Level 5
+1302      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1302      CUT OFF: quest__name: What the Lake Dragged In
+1302 the end {"played":538050.0000000279,"deaths":0,"level":5,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:pelts","tale:greymaw","tale:hens","tale:sacks","tale:wax","tale:crossed_out","tale:lake","tale:across","tale:lamps"],"log":["tale:nets active 3,1,0,0,0","tale:boglings ready 8"]}
