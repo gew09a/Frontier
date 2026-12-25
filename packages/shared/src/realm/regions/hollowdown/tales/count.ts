@@ -50,7 +50,7 @@ export const COUNT: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('fort_ledger', 'Fort Ledger taken')], pay: { gear: ['chest', 'weapon', 'trinket'], rarity: 'rare' },
   },
   tallow: {
-    level: 14, name: 'The Assessor of the Downs', giver: 'clemency', after: ['moved_on', 'his_hand'], minLevel: 12, weight: 2.2, hard: true, group: 3,
+    level: 14, name: 'The Assessor of the Downs', giver: 'clemency', after: ['moved_on', 'his_hand'], minLevel: 14, weight: 2.2, hard: true, group: 3,
     text: 'I do quarter-day at Tallow Keep. Hobb Carrow measured me once, with a chain, and wrote it down.\n\nNineteen stone men are building him a second wall. Take friends. When people ask what I did, I\'ll say I told you.',
     calls: 'I\'ve got the garrison written down! I\'ll read it to you, if you like! It takes a while!',
     wait: 'Don\'t go by yourself. I\'ve got the garrison written down here. I\'ll read it to you, if you like. It takes a while.',
@@ -124,7 +124,7 @@ export const COUNT: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('widows_candle', 'The Widow\'s Candle put out')], pay: { gear: ['wrists', 'head', 'ring'] },
   },
   her_key: {
-    level: 13, name: 'It Fits', giver: 'penn', after: ['mag'], minLevel: 12, weight: 1.3,
+    level: 13, name: 'It Fits', giver: 'penn', after: ['mag'], minLevel: 13, weight: 1.3,
     text: 'Mag\'s key was for a gate that isn\'t there. Well, there is one now. Pennygate. They found her old lock, and built their own gate round it.\n\nIt fits. I\'d like to open it in the daytime.',
     calls: 'There\'s a captain! He\'ll tell you that it isn\'t personal! That\'s how you\'ll know him!',
     wait: 'East of the town, on the road. There\'s a captain. He\'ll tell you that it isn\'t personal. That\'s how you\'ll know him.',
@@ -132,7 +132,7 @@ export const COUNT: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('pennygate', 'Pennygate opened')], pay: { gear: ['shoulders', 'offhand', 'back'] },
   },
   january: {
-    level: 14, name: 'Shorn in January', giver: 'rosamund', after: ['lambing', 'vats'], minLevel: 12, weight: 2, hard: true, group: 3,
+    level: 14, name: 'Shorn in January', giver: 'rosamund', after: ['lambing', 'vats'], minLevel: 14, weight: 2, hard: true, group: 3,
     text: '"Wool, due first quarter." So they shear, first quarter. I\'ve watched them turn out six hundred into the snow, bare as eggs.\n\nCold Shears, north-west. I\'m so angry that I can\'t sit down. Take friends.',
     calls: 'I\'ve got every blanket in High Fold! I\'m ready for them!',
     wait: 'I\'ve got the barn full of straw. I\'ve got every blanket in High Fold. I\'m ready for them.',

@@ -1,7 +1,7 @@
 import { cos, hypot, sin, sq } from '../exact.ts';
 import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
 import { growthDef } from '../continent/growth.ts';
-import { cellScatter, contRoadDistance, contSlope, regionAt, waterAt } from '../continent/index.ts';
+import { cellScatter, contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
 import { ENEMIES } from '../data/enemies.ts';
 import { findsNear } from '../finds/defs.ts';
 import { FIND_KINDS } from '../finds/kinds.ts';
@@ -67,10 +67,10 @@ function sorted(plan: RegionPlan): Bins {
 }
 
 const whole = new WeakMap<RegionPlan, readonly Clearing[]>();
-/** All that is trodden, with one step more between two of the same track that do not touch: seen along it, a row of patches is no track. It follows from the others, so the plan does not say it. */
+/** All that is trodden, with one step more between two of the same track that do not touch: seen along it, a row of patches is no track. It follows from the others, so the plan does not say it. Not on the boards of a bridge; asking the land for its water would work out the whole country at once. */
 export function troddenOf(plan: RegionPlan): readonly Clearing[] {
   let l = whole.get(plan); if (l) return l;
-  l = plan.worn.flatMap((b, i) => { const a = plan.worn[i - 1]; if (!a) return [b]; const d = hypot(b.x - a.x, b.z - a.z), r = Math.min(a.r, b.r), x = (a.x + b.x) / 2, z = (a.z + b.z) / 2; return r < 3.5 && d > r * 1.5 && d < 7.5 && (waterAt(x, z)?.depth ?? 0) < 0.35 ? [{ x, z, r }, b] : [b]; });
+  l = plan.worn.flatMap((b, i) => { const a = plan.worn[i - 1]; if (!a) return [b]; const d = hypot(b.x - a.x, b.z - a.z), r = Math.min(a.r, b.r), x = (a.x + b.x) / 2, z = (a.z + b.z) / 2; return r < 3.5 && d > r * 1.5 && d < 7.5 && !plan.spans.some((q) => sq(q.x - x) + sq(q.z - z) < sq(q.long / 2)) ? [{ x, z, r }, b] : [b]; });
   whole.set(plan, l); return l;
 }
 const trodden = new WeakMap<RegionPlan, Map<number, Clearing[]>>();

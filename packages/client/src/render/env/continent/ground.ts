@@ -246,7 +246,9 @@ const FRAG = /* glsl */`
   float damp_ = smoothstep( 0.15, 0.8, vMore.z + ( n - 0.5 ) * 0.25 );
   col *= 1.0 - 0.46 * damp_; gloss = mix( gloss, 1.0, damp_ * 0.8 );
   ${PAINTED ? `// Rain stands in the hollows of ways and yards, and here and there in the grass, and only where it is flat.
-  if ( uRained.x > 0.01 ) sPuddle = puddleAt( wp, max( worn, crusty * 0.5 ), vUp.y, dist ) * ( 1.0 - snowy_ );` : ''}
+  #ifndef THRIFTY
+  if ( uRained.x > 0.01 ) sPuddle = puddleAt( wp, max( worn, crusty * 0.5 ), vUp.y, dist ) * ( 1.0 - snowy_ );
+  #endif` : ''}
   // Under trees less of the sky gets through. Beyond the player's surroundings this is all the shadow there is.
   if ( dist < uUnderEnd ) {
     vec2 sq = floor( wp / ${NEAR_M.toFixed(1)} );

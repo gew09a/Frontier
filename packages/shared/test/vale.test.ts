@@ -95,6 +95,16 @@ describe('who and what is where', () => {
     for (const g of [...VALE_GUARDS, ...VALE_VILLAGERS, ...VALE_RESPAWNS]) { const at = resolveCollisions(world, g.x, g.z, 0.5); expect(Math.hypot(at.x - g.x, at.z - g.z), `${g.x}, ${g.z}`).toBeLessThan(0.05); }
     for (const r of VALE_RESPAWNS) expect(near(r.x, r.z, 1)).toBe(true);
   });
+  it('nobody who goes from haunt to haunt lies in wait where people learn to fight', () => {
+    const roam = valeSpawns().filter((s) => s.haunts && !s.mild); expect(roam.length).toBeGreaterThan(2);
+    for (const s of roam) { expect(s.haunts!.length, s.enemy).toBeGreaterThan(1); for (const h of s.haunts!) expect(beyondBeginners(h.x, h.z, s.level ?? 1, 1), `${s.enemy} at ${h.x.toFixed(0)}, ${h.z.toFixed(0)}`).toBe(false); }
+  });
+  it('on the far shore they stand on the shingle, and those who throw stand apart, back at the cliff', () => {
+    const all = valeSpawns().filter((s) => s.area === 'farshore'), callers = all.filter((s) => s.enemy === 'bogling_caller');
+    expect(all).toHaveLength(9); expect(callers).toHaveLength(3);
+    for (const s of all) expect(BRIARVALE.height(s.x, s.z), `${s.enemy} ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBeLessThan(4);
+    for (const a of callers) for (const b of callers) if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(20);
+  });
   it('a house with an open door can be walked into, and out of again', () => {
     let rooms = 0;
     for (const s of VALE_STRUCTURES) {

@@ -28,7 +28,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [use('pauper_grave', 6, 'Graves opened', 'pennyfield')], pay: { gear: ['shoulders', 'hands'] },
   },
   paid_in_full: {
-    level: 12, name: 'Paid in Full', giver: 'philippa', after: ['pennyfield'],
+    level: 12, name: 'Paid in Full', giver: 'philippa', after: ['pennies'], minLevel: 11,
     text: 'There are lights in Pennyfield. It\'s what is left of them, looking for two pennies. Each had a slip from our Almoner, "paid in full".\n\nGet me six. And tell them it\'s been noticed.',
     calls: 'They\'ll have it in the hand! They never let go of a receipt, poor people!',
     wait: 'They\'ll have it in the hand. They never let go of a receipt, poor people.',
@@ -36,7 +36,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('penny_shade', 6, 'Slips, paid in full', 'pennyfield', 0.55)], pay: { gear: ['back', 'waist'] },
   },
   almoner: {
-    level: 13, name: 'Other People\'s Pennies', giver: 'philippa', after: ['paid_in_full'], hard: true, weight: 1.7,
+    level: 13, name: 'Other People\'s Pennies', giver: 'philippa', after: ['paid_in_full', 'pennyfield'], hard: true, weight: 1.7,
     text: 'He taught me to write. He was kind to anybody who was in front of him. The dead aren\'t in front of you for long.\n\nHe\'s in Pennyfield, sitting on the one real grave there is. Lay him down.',
     calls: 'He\'ll want to explain himself! Don\'t let him finish, he\'s very good at it!',
     wait: 'He was the Almoner. He gave it away with one hand. We all watched the one hand.',
@@ -44,7 +44,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('almoner', 1, 'The Almoner laid down', 'pennyfield')], pay: { gear: ['weapon', 'neck', 'offhand'], rarity: 'rare' },
   },
   high_mark: {
-    level: 12, name: 'Where the River Was', giver: 'philippa', ender: 'withy', after: ['forty_hundredweight'],
+    level: 12, name: 'Where the River Was', giver: 'philippa', ender: 'withy', after: ['paid_in_full'],
     text: 'A flood goes down again. The Wend got up out of its bed, and lay down further west, with one arm in at our door.\n\nThere are stakes down the old bed, with the high water cut in them. Read me six.',
     calls: 'Then find Nan Withy! She traps eels there! She heard it go!',
     wait: 'It\'s dry. You\'ll keep expecting it not to be.',
@@ -65,7 +65,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     calls: 'If I stop, don\'t say anything. Only don\'t stop as well.',
     wait: 'If I stop, don\'t say anything. Only don\'t stop as well.',
     done: 'The low part, and then a rest. That\'s my rest. That\'s where I come in.\n\nTwo years, every night, they\'ve waited there, and gone on without me. I thought they\'d be angry.',
-    goals: [escort('martin', 'abbey_water', [['bell_walker'], ['bell_walker', 'bell_walker'], ['lay_brother']], 13, 'Martin taken to the water', 'Fourteen steps. I always thought it was twelve. You can see them all from here, going down.')], pay: { gear: ['head', 'back'] },
+    goals: [escort('martin', 'abbey_water', [['bell_walker'], ['bell_walker'], ['lay_brother']], 13, 'Martin taken to the water', 'Fourteen steps. I always thought it was twelve. You can see them all from here, going down.')], pay: { gear: ['head', 'back'] },
   },
   wayside: {
     level: 13, name: 'A Light on the Way Down', giver: 'martin', after: ['third_step'],
@@ -105,7 +105,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     calls: 'Go slow! She had a bad hip!',
     wait: 'Go slow. She had a bad hip.',
     done: 'I heard her stop at the gate, and shut it after her. It never shuts, that gate, you have to lift it.\n\nShe lifted it.',
-    goals: [escort('edie', 'old_bed', [['ghoul', 'ghoul'], ['ghoul', 'gorged_ghoul'], ['ghoul', 'ghoul', 'ghoul']], 13, 'Edie Beckett seen home', 'She has stopped. She is looking at the boats, all of them moored, as if somebody had tidied. She pats your sleeve, twice, and then once.')], pay: { gear: ['ring', 'chest', 'waist'] },
+    goals: [escort('edie', 'old_bed', [['ghoul'], ['gorged_ghoul'], ['ghoul']], 13, 'Edie Beckett seen home', 'She has stopped. She is looking at the boats, all of them moored, as if somebody had tidied. She pats your sleeve, twice, and then once.')], pay: { gear: ['ring', 'chest', 'waist'] },
   },
   bread: {
     level: 13, name: 'Bread on the Step', giver: 'coram', after: ['high_mark'],
@@ -129,6 +129,6 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     calls: 'Both places! I don\'t want it said we only did the near one!',
     wait: 'Both places. I don\'t want it said we only did the near one.',
     done: 'Eighteen doors. Nobody shouted. An old man asked me if the stone was at least a nice one.\n\nI\'ve started a new book. I\'ll know what to call it when I see how thick it gets.',
-    goals: [kill('unclaimed', 6, 'Laid down in Pennyfield', 'pennyfield'), kill('unclaimed', 6, 'Laid down in the Osiers', 'osiers'), ask('crouch', 'Tell the Sexton', 'Twelve? I\'ll want the shovel, then, and the other shovel. No, I\'ll do it. I\'d like to do some properly.')], pay: { gear: ['wrists', 'ring'] },
+    goals: [[kill('unclaimed', 6, 'Laid down in Pennyfield', 'pennyfield'), kill('unclaimed', 6, 'Laid down in the Osiers', 'osiers')], [ask('crouch', 'Tell the Sexton', 'Twelve? I\'ll want the shovel, then, and the other shovel. No, I\'ll do it. I\'d like to do some properly.')]], pay: { gear: ['wrists', 'ring'] },
   },
 };

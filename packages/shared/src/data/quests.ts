@@ -63,7 +63,7 @@ export function siegeQuest(siegeId: string, seq: number, template: 'supply' | 's
 export const SIEGE_KIND_TO_CONTRIBUTION = { siege_supply: 'supply', siege_sabotage: 'sabotage', siege_clear: 'clear' } as const;
 /** Quests of the frontier at once. Tales are counted separately. */
 export const MAX_ACTIVE_QUESTS = 5;
-/** Whoever comes into a new country has eight or nine from the last one still with him: twelve were full an hour later, and then nobody had anything for him any more. */
+/** Whoever comes into a new country has eight or nine from the last one still with him: twelve were full an hour later, and then nobody had anything for him any more. What he has outgrown does not count (`roomTaken`, realm/tables.ts). */
 export const MAX_ACTIVE_TALES = 20;
 
 /** Supply runs slow the carrier down. */

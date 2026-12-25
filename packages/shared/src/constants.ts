@@ -6,8 +6,11 @@ export const TICK_MS = 1000 / TICK_RATE;
 export const INPUT_RATE = 60;
 export const INPUT_DT = 1 / INPUT_RATE;
 export const COMMANDS_PER_TICK = INPUT_RATE / TICK_RATE;
-/** Commands a client may bank (network jitter) before the server starts dropping them. */
-export const MAX_BANKED_COMMANDS = 18;
+/**
+ * Commands a client may bank before the server starts dropping them: 430 ms of time that has really passed. A browser that stood
+ * still catches up on a quarter of a second in its next frame (client MAX_FRAME_S), and the frames after it come in the same tick.
+ */
+export const MAX_BANKED_COMMANDS = 26;
 
 /** Remote entities are drawn this far in the past so there are always two snapshots to blend. */
 export const INTERP_DELAY_MS = 110;

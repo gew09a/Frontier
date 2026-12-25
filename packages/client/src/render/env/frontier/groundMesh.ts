@@ -145,7 +145,7 @@ const FRAG = /* glsl */`
   // Pictures blur into their average far away; the bumps would only shimmer.
   float near_ = 1.0 - smoothstep( 40.0, 110.0, dist );
   diffuseColor.rgb = col * mix( vec3( 1.0 ), s.tint * s.open, ( 0.45 + 0.55 * near_ ) * BITE );
-  ${PAINTED ? 'if ( uRained.x > 0.01 ) sPuddle = puddleAt( wp, max( way, settled ), vUp.y, dist );' : ''}
+  ${PAINTED ? '\n  #ifndef THRIFTY\n  if ( uRained.x > 0.01 ) sPuddle = puddleAt( wp, max( way, settled ), vUp.y, dist );\n  #endif' : ''}
   sPos = vWorld; sSlope = s.slope * near_; sGloss = gloss;
 }
 `;

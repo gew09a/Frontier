@@ -116,6 +116,9 @@ async function answer() {
       // The way goes on in the other world: the carter is asked for it, once there is nothing else to hear from him.
       const ride = page.locator('.win--talk').getByRole('button', { name: /Dawnhold Road/i }).first();
       if (!w.big && !w.mark && !w.say && await page.evaluate(() => window.__NEW__.coach) && await ride.isVisible().catch(() => false)) { await ride.click({ timeout: 3000 }).catch(() => {}); await wait(3000); await inside(); await wait(2500); await shot('arrival'); return; }
+      // Whoever is to be walked home wants to hear that one is ready.
+      const lead = page.locator('.win--talk').getByRole('button', { name: /I am ready/i }).first();
+      if (!w.big && await lead.isVisible().catch(() => false)) { await lead.click({ timeout: 3000 }).catch(() => {}); await wait(900); continue; }
       // A decision wants its own key; the warrior takes the first, the others the second (as in tests/bots/valeHour.ts).
       if (w.say && !w.big) { await page.keyboard.press(cls === 'warrior' ? 'Digit1' : 'Digit2'); await wait(900); continue; }
       if (w.big || w.mark || w.say) { await page.keyboard.press('Enter'); await wait(650); continue; }

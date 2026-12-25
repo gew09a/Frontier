@@ -63,9 +63,10 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
 };
 
 const base = { gcd: true, cost: 0, projectileSpeed: 0, impactDelayMs: 0, interruptible: false } as const;
+/** For help, and only when there is more than one against them: mostly one comes alone. */
 const call = (name: string, enemy: string, count: number, belowHp = 0.55): AbilityDraft => ({
   ...base, name, school: 'physical', target: 'none', area: { k: 'single' }, range: 30, castMs: 1300, cooldownMs: 60_000,
-  effects: [{ t: 'summon', enemy: `sallowfen:${enemy}`, count }], fx: { cast: 'shout', tier: 'large' }, ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true },
+  effects: [{ t: 'summon', enemy: `sallowfen:${enemy}`, count }], fx: { cast: 'shout', tier: 'large' }, ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true, minFoes: 2 },
 });
 export const ABILITIES: Readonly<Record<string, AbilityDraft>> = {
   /** The bell inside it. Close to the toad one hardly hears it. */
