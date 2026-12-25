@@ -14,9 +14,9 @@ import { MEETINGS } from '../src/world/vale/pieces/meetings.ts';
 type Land = 'briarvale' | 'hollowdown';
 const roads = (land: Land): readonly { points: readonly { x: number; z: number }[]; half?: number }[] => (land === 'briarvale' ? VALE_ROADS : contRoads());
 let lands: Record<Land, { a: Arena; s: SimPlayer }>;
+const make = (land: Land): { a: Arena; s: SimPlayer } => { const a = createArena(land === 'briarvale' ? BRIARVALE : CONTINENT, 7, { start: land === 'briarvale' ? 'briarvale' : 'continent' }), s = a.join('warrior'); s.p.god = true; s.p.level = 30; return { a, s }; };
 beforeAll(() => {
   installRealLand();
-  const make = (land: Land): { a: Arena; s: SimPlayer } => { const a = createArena(land === 'briarvale' ? BRIARVALE : CONTINENT, 7, { start: land === 'briarvale' ? 'briarvale' : 'continent' }), s = a.join('warrior'); s.p.god = true; s.p.level = 30; return { a, s }; };
   lands = { briarvale: make('briarvale'), hollowdown: make('hollowdown') };
 }, 120_000);
 
@@ -108,6 +108,8 @@ describe('things by the wayside', () => {
   }, 60_000);
 
   it.each(['briarvale'] as const)('meet whoever walks the roads of %s: some, never two together, never in anybody\'s way', (land) => {
+    // A quarter of an hour in a world nobody has used before: after forty other tests it would be their dice that are counted.
+    lands[land] = make(land);
     const { a, s, spot } = by(land, WAYSIDES[0]!, 0, 0), { points } = spot, met: { def: string; t: number }[] = []; let i = spot.i, dir = 1; const known = new Set<Happening>();
     a.run(15 * 60_000, () => {
       // Whoever is chased is not disturbed on top of it, so he defends himself, as anybody would.

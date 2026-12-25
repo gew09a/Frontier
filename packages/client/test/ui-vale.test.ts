@@ -2,17 +2,18 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   AREA_IDS, INVENTORY_SIZE, emptyGear, AREAS, AURAS, enderOf, GOOD_IDS, GOODS, ITEM_BASES, itemPrice, LESSONS, PEOPLE, PERSON_IDS, rollItem, startingKnown, TALE_IDS, TALES, trainerOf, VENDORS, ABILITIES, ENEMIES, CLASS_IDS,
   type InventoryState, type PersonId, type ItemInstance, type TaleOffer, type VendorId, type WireTale,
+  RIDE,
 } from '@frontier/shared';
 import { createTracking } from '../src/ui/tracking.ts';
 import { failText } from '../src/ui/logic/errors.ts';
 import { bestGood, goodLine, useRefusal } from '../src/ui/logic/goods.ts';
-import { nextValeStep, valeHint, type ValeStepId, type ValeView } from '../src/ui/logic/guideVale.ts';
+import { horseHint, nextHorseStep, nextValeStep, valeHint, type ValeStepId, type ValeView } from '../src/ui/logic/guideVale.ts';
 import { gainsOf, lessonName, lessonRows, newLessons, nextRank, slotLesson } from '../src/ui/logic/lessons.ts';
 import { pagesOf, buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, takes, waresOf } from '../src/ui/logic/money.ts';
 import { verdictOf } from '../src/ui/logic/gear.ts';
 import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
-import { areaBand, countText, goalLines, isErrand, isOnTheWay, isOverMyHead, markOver, nearestGoal, nextAfter, nextOffer, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
+import { areaBand, countText, goalLines, isErrand, isOnTheWay, isOverMyHead, markOver, nearestGoal, nextAfter, nextOffer, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, waitsForWord, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
 import { favourite, firstPage, goOn, handInWords, hasHall, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
 import { foeIcon, goodIcon, iconIds, shopIcon } from '../src/ui/icons/index.ts';
 
@@ -132,9 +133,9 @@ describe('tales in the log', () => {
     expect(taleTask(wire('bees', 'ready', [1, 0]), tale('bees'), 'mage')).toBe('Carry the basket to Dilys Cobb'); expect([tale('bees'), tale('welcome'), tale('boars'), tale('assessor')].map(isOnTheWay)).toEqual([true, true, false, false]);
   });
   it('counts, and leaves out the count of one', () => {
-    expect(countText(openLine(wire('boglings', 'active', [3]), tale('boglings')))).toBe('3/8');
+    expect(countText(openLine(wire('boglings', 'active', [3]), tale('boglings')))).toBe('3/6');
     expect(countText(goalLines(tale('greymaw'))[0]!)).toBe('');
-    expect(goalLines(tale('boglings'), [11])[0]).toMatchObject({ have: 8, done: true });
+    expect(goalLines(tale('boglings'), [11])[0]).toMatchObject({ have: 6, done: true });
   });
   it('knows whom and what it still needs', () => {
     expect([...wantedBy(wire('boglings', 'active', [2]), tale('boglings')).foes]).toEqual(['bogling', 'bogling_caller']);
@@ -300,6 +301,18 @@ describe('a conversation', () => {
     clock += 60_000; state.tales = log([lake, bowls], before); heard['local:tales']!(); expect(t.followed?.id).toBe('tale:lake');
     now.mockRestore();
   });
+  it('does not send one home over the hill while there is work next door, and home at once when home is near', () => {
+    let clock = 1000; const now = vi.spyOn(performance, 'now').mockImplementation(() => clock), heard: Record<string, () => void> = {}, hobb = PEOPLE.hobb;
+    const before = ['welcome', 'lesson', 'farm', 'boars', 'seed', 'bees', 'windfalls', 'trapper', 'snares', 'lake'], smoke = { ...wire('signal', 'active'), goals: [{ x: 186, z: -80, r: 6 }] };
+    const sashes = (status: 'active' | 'ready') => ({ ...wire('sashes', status), goals: status === 'ready' ? [{ x: hobb.x, z: hobb.z, r: 4 }] : [{ x: 184, z: -149, r: 6 }] });
+    const after = (x: number, z: number): string | undefined => {
+      const state = { quests: { log: [] }, tales: log([smoke, sashes('active')], before), zone: 'briarvale', me: { name: 'Una', level: 8, x, z }, entities: new Map() } as Record<string, unknown>;
+      const t = createTracking({ g: { state }, on: (e: string, f: () => void) => { heard[e] = f; } } as unknown as Parameters<typeof createTracking>[0]);
+      clock += 60_000; t.follow('tale:sashes'); state.tales = log([smoke, sashes('ready')], before); heard['local:tales']!(); return t.followed?.id;
+    };
+    expect(after(184, -149)).toBe('tale:signal'); expect(after(hobb.x, hobb.z - 90)).toBe('tale:sashes');
+    now.mockRestore();
+  });
   it('puts a better thing on when it is handed over, says so, and leaves the plain way beside it', () => {
     expect(handInWords(false, true)).toEqual({ main: 'Hand it in and put it on', wears: true, plain: 'Hand it in' });
     expect(handInWords(false, false)).toEqual({ main: 'Hand it in', wears: false, plain: null }); expect(handInWords(true, false).main).toBe('I came as asked');
@@ -331,6 +344,19 @@ describe('first steps in Briarvale', () => {
     v.hunts = 1; v.foeNear = true; say(); v.kills = 1; say(); v.lootNear = true; say(); v.looted = true; v.lootNear = false; say();
     v.hunts = 0; v.ready = 1; say(); v.ready = 0; v.told = 2; say(); v.lessons = 1; say(); v.learned = true; v.lessons = 0; say(); v.junk = 6; say(); v.traded = true; say();
     expect(seen).toEqual(['walk', 'talk', 'accept', 'follow', null, 'fight', null, 'loot', null, 'handin', null, 'trainer', null, 'junk', null]);
+  });
+  it('tells whoever is old enough that there are horses, where they are sold, and with which key one gets on, until he has sat on one', () => {
+    const v = { level: RIDE.level, owns: false, sellerNear: false, rode: false };
+    expect(nextHorseStep(v)).toBeNull(); expect(nextHorseStep({ ...v, sellerNear: true })).toBe('sells'); expect(nextHorseStep({ ...v, sellerNear: true, level: RIDE.level - 1 })).toBeNull();
+    expect(nextHorseStep({ ...v, owns: true })).toBe('ride'); expect(nextHorseStep({ ...v, owns: true, rode: true })).toBeNull();
+    expect(horseHint('sells', PEOPLE.hettie.name).text).toMatch(/^Hettie Strang sells them, from 15 silver/); expect(horseHint('ride').text).toContain('{ride}');
+    // Somebody sends one there: Alda, once one has the level, and Hettie stands nearer than the coach.
+    const horse = TALES['tale:horse']!; expect(horse).toMatchObject({ giver: 'alda', ender: 'hettie', minLevel: RIDE.level }); expect(isErrand(horse)).toBe(true);
+    const far = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z); expect(far(PEOPLE.alda, PEOPLE.hettie)).toBeLessThan(far(PEOPLE.alda, PEOPLE.bram) / 3);
+  });
+  it('says that somebody who is to be walked home waits for a word', () => {
+    const walk = TALES['tale:wolves']!, sat = [4, 1, 1, 1, 0, 0];
+    expect(waitsForWord(wire('wolves', 'active', sat), walk)).toBe('Somebody\'s Dog'); expect(waitsForWord(wire('wolves', 'active', [2, 0, 0, 0, 0, 0]), walk)).toBeNull(); expect(waitsForWord(wire('wolves', 'ready', sat), walk)).toBeNull();
   });
   it('does not explain accepting to somebody who has', () => { expect(nextValeStep({ ...fresh(), walked: 9, tales: 1 }, new Set())).toBe('follow'); });
   it('only mentions keys it knows how to draw, and names people as they are called', () => {

@@ -1,5 +1,5 @@
 import {
-  BRIARVALE, CONTINENT, PEOPLE, TALES, collisionForZone, compare, PLACES, goalOpen, insideShape, isMeant, trainerOf, valeRoadDistance, wearProblem,
+  BRIARVALE, CONTINENT, PEOPLE, TALES, collisionForZone, compare, PLACES, goalOpen, insideShape, isMeant, regionAt, trainerOf, valeRoadDistance, wearProblem,
   type ClassId, type EnemyId, type GameEvent, type TaleDef, type WireTale,
 } from '../../packages/shared/src/index.ts';
 import { NOWHERE, buildNav, cellAt, navField, wayPoint, type NavField, type NavGrid } from '../../packages/shared/src/dungeons/nav.ts';
@@ -138,7 +138,7 @@ export function play(every = 20_000): Newcomer {
 
   /** What the tracker follows: its name stands on the screen, and the rest a player knows from the talk. */
   const followed = (): { d: TaleDef; t: WireTale | undefined } | null => {
-    const name = text('.quest.is-followed .quest__name'), log = d.vale.log.find((t) => TALES[t.id]?.name === name), def = log ? TALES[log.id] : Object.values(TALES).find((t) => t.name === name && t.region === null);
+    const name = text('.quest.is-followed .quest__name'), log = d.vale.log.find((t) => TALES[t.id]?.name === name), def = log ? TALES[log.id] : Object.values(TALES).find((t) => t.name === name && t.region === (d.zone === 'briarvale' ? null : regionAt(d.player!.x, d.player!.z)));
     return def ? { d: def, t: log } : null;
   };
   const visit = (who: string): void => {
@@ -189,12 +189,14 @@ export function play(every = 20_000): Newcomer {
     if (resting) { me.note = 'resting'; stand(); return; }
 
     if (me.wish) { me.note = `sent to ${me.wish.x.toFixed(0)},${me.wish.z.toFixed(0)}`; if (toward(me.wish.x, me.wish.z, me.wish.r)) { me.wish = null; picture('sent'); } return; }
+    // The board asks for it. The warrior does as he is told, the others walk on: both ends of it want to be seen.
+    if (melee && /stand still|very good bees|he's quiet|lovely hum/i.test(text('.sign--event') || text('.sign'))) { me.note = 'stands still'; stand(); return; }
     // The card in the corner says that there is something to learn, and the trainer is not far.
     const trainer = PEOPLE[trainerOf(cls)];
     if (text('.guide__h') === 'Learn something' && Math.hypot(trainer.x - p.x, trainer.z - p.z) < 55) { visit(trainer.id); return; }
     me.coach = false;
     if (text('.quest.is-followed .quest__name') === 'The Coach to Hollowdown') { me.coach = true; visit('bram'); return; }
-    if (!mine) { me.note = 'no arrow'; const hint = text('.guide__h'); if (hint === 'Look around') { toward(p.x + 4, p.z, 1); return; } visit('alda'); return; }
+    if (!mine) { me.note = 'no arrow'; const hint = text('.guide__h'); if (hint === 'Look around') { toward(p.x + 4, p.z, 1); return; } if (d.zone === 'briarvale') visit('alda'); else stand(); return; }
     // In the other world: the server says where one gets on the coach, or who is nearest.
     const away = (who: string): boolean => (d.zone === 'continent') !== (PEOPLE[who as keyof typeof PEOPLE].area in PLACES && PLACES[PEOPLE[who as keyof typeof PEOPLE].area].zone === 'continent');
     const { d: def, t } = mine, now = `${def.id} ${t?.status} ${t?.parts}`;
@@ -214,6 +216,9 @@ export function play(every = 20_000): Newcomer {
     if (tool) { const at2 = d.entities.filter((e) => want.foes.has(e.def as EnemyId) && e.distance < 5).sort((a, b) => a.distance - b.distance)[0]; if (at2 && d.interactId === at2.id && at - usedAt > 1200) { usedAt = at; busyUntil = at + 2500; press('KeyF'); return; } }
     const talk = def.goals.find((q, i) => q.t === 'talk' && q.who && goalOpen(def, t.parts, i));
     if (talk?.t === 'talk' && talk.who) { visit(talk.who); return; }
+    // Somebody waits until one says the word, and the line says so.
+    const walk = def.goals.find((q, i) => q.t === 'escort' && goalOpen(def, t.parts, i));
+    if (walk?.t === 'escort' && / when you are ready/.test(text('.quest.is-followed .quest__what'))) { visit(walk.who); return; }
     if (g) { me.note = `to ${def.name}`; if (toward(g.x, g.z, Math.max(2, Math.min(g.r * 0.5, 14)))) { me.note = 'there, and nothing to be seen'; toward(g.x + Math.sin(at / 5000) * Math.min(g.r, 24), g.z + Math.cos(at / 5000) * Math.min(g.r, 24), 1); } return; }
     stand();
   };

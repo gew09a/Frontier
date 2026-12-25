@@ -45,9 +45,9 @@ const present = (zone: Zone, run: Run) => [...zone.players.values()].filter((p) 
 const gangOf = (zone: Zone, run: Run): number => { const n = present(zone, run).length; return n <= 1 ? 2 : Math.min(7, 3 + Math.floor((n - 2) / 2)); };
 
 export const FOURTH: Piece = {
-  id: 'piece:fourth', title: 'The Fourth One', get at() { return at(46); }, r: 92, get stand() { return at(12); }, everyMs: 12 * 60_000,
-  // Everybody who comes out of the gate for the first time, unless they are far beyond being robbed.
-  meant: (p) => p.level >= 6 && p.level <= 20,
+  id: 'piece:fourth', title: 'The Fourth One', get at() { return at(46); }, r: 92, get stand() { return at(12); }, everyMs: 12 * 60_000, settleMs: 12_000,
+  // Everybody who comes out of the gate for the first time, unless they are far beyond being robbed. Whoever brings Ilse the list gives it to her first: then she speaks of the fourth one, and there it comes.
+  meant: (p) => p.level >= 6 && p.level <= 20 && !p.tales.active.some((t) => t.id === 'tale:nineteen'),
   begin(zone, run) {
     run.text = 'A cart on the road'; carts.set(run, { s: FROM, to: BAR });
     const c = at(FROM), n = at(FROM - 6);

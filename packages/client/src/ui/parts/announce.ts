@@ -168,7 +168,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     // Where nobody teaches, a level brings its ability with it.
     for (const a of abilitiesForClass(cls)) if (a.levelReq === ev.lvl && known[a.id] && ev.lvl > 1) news(a.id, a.name, `Press ${keyOfEntry(state.bar, a.id, ui.key)}`);
     if (lessons[0]) news(lessons[0].abil, lessons.length > 1 ? `${lessons.length} new lessons` : lessonName(lessons[0]), lessons.length > 1 ? `${lessons.map(lessonName).join(', ')}. See your trainer` : 'Your trainer will teach you now');
-    if (HORSES && ev.lvl === RIDE.level && !STEEDS.some((s) => state.inv?.goods[s.good])) news(STEEDS[0]!.good, 'You can have a horse', `${PEOPLE.hettie.name} in Larkwell sells them`, 'gd');
+    if (HORSES && ev.lvl === RIDE.level && !STEEDS.some((s) => state.inv?.goods[s.good])) news(STEEDS[0]!.good, 'You can have a horse', `${PEOPLE.hettie.name} in Larkwell sells them, from ${STEEDS[0]!.price / 100} silver`, 'gd');
     if (ev.lvl === FIRST_TALENT_LEVEL) news('talents', 'Your first talent point', 'Press N to decide what becomes of you', 'gl');
     lvShown(true);
     zoneUntil = 0;

@@ -74,6 +74,7 @@
 .quest__text { flex: 1; min-width: 0; }
 .quest__head { display: flex; align-items: baseline; gap: 8px; }
 .quest__name { flex: 1; min-width: 0; font: 700 14px/1.25 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quest.is-long .quest__name { font-size: 12.5px; letter-spacing: -.01em; }
 .quest__count { flex: none; font: 700 13px/1.25 var(--sans); color: #ffe08a; }
 .quest__what, .quest__steps { display: none; }
 .quest__far { font: 700 12px/1.2 var(--sans); color: var(--bone-dim); }
