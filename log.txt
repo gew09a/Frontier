@@ -1,15 +1,71 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 47717ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 41036ms
-     ✓ remembers who was killed, also while nobody is there 649ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 5025ms
+ ✓ packages/client/test/ui-vale.test.ts (41 tests) 5176ms
+   ✓ a conversation (11)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 4999ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
 
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  02:43:45
-   Duration  53.11s (tests 90%, transform 8%, import 2%)
+ ✓ packages/client/test/continent.test.ts (19 tests) 25349ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10191ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 5880ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 7518ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 1045ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 219ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 77ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 4 begun, 4 caught, 0 got away
+
+ ✓ packages/server/test/pastimes.test.ts (13 tests) 8999ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 4440ms
+     ✓ wolves hunt, and now and then they really catch something 314ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1447ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 416ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 2890ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 664ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 1674ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 37187ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 6987ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 5954ms
+     ✓ a rush at the target lands where the server says (0 ms) 3716ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3323ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4335ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5522ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 8146ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6978ms
+     ✓ a rush at the target lands where the server says (140 ms) 4358ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 4149ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 5029ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 6957ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 218ms
+ ✓ packages/shared/test/hills.test.ts (10 tests) 1547ms
+   ✓ hills (7)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1520ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1445ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1402ms
+ ✓ packages/server/test/login.test.ts (6 tests) 12ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 12ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 18730ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 928ms
+     ✓ keep out of towns and off waystones, and out of deep water 5595ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 113ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 6ms
+
+ Test Files  15 passed (15)
+      Tests  186 passed (186)
+   Start at  02:43:18
+   Duration  119.39s (tests 86%, import 8%, transform 6%)
 
