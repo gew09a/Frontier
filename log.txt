@@ -1,90 +1,85 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/vale.test.ts (24 tests) 2172ms
-   ✓ who and what is where (9)
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 1594ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 183ms
- ❯ packages/server/test/pastimes.test.ts (15 tests | 1 failed) 9209ms
-   ❯ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 3736ms
-     ✓ is told to the client, and dropped when somebody attacks 26ms
-     ✓ every kind in the vale has something to do, but nobody finds a king asleep 2ms
-     × wolves hunt, and now and then they really catch something 550ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 337ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1335ms
-   ✓ Larkwell from door to door (2)
-     ✓ has seats at the inn, work in the workshops, and a place in every house where somebody is in 0ms
-     ✓ has a way to every place people go to 8ms
-   ✓ the dog (2)
-     ✓ comes to whoever stands still, and lies down there 50ms
-     ✓ gets round the fountain to whoever stands right behind it, from every side 22ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 320ms
-   ✓ the rare ones (1)
-     ✓ stand on dry ground at one of their haunts, and whoever comes near notices something first 15ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 483ms
-   ✓ the day of the town passes once a tick, not twice 2ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 1064ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 61ms
- ✓ packages/server/test/casting.test.ts (20 tests) 71ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3640ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 2256ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 508ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 1239ms
- ✓ packages/client/test/vale-bodies.test.ts (231 tests) 3363ms
-   ✓ everybody in Briarvale has a body of their own (226)
-     ✓ stays inside the triangle budget 995ms
- ✓ packages/client/test/account.test.ts (15 tests) 22ms
- ✓ packages/client/test/sense.test.ts (9 tests) 12726ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 12713ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 376ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 2247ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 810ms
-     ✓ keeps its distance across the borders of cells 1284ms
- ✓ packages/server/test/login.test.ts (6 tests) 10ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 7272ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 831ms
-     ✓ keep out of towns and off waystones, and out of deep water 5900ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 4ms
- ✓ packages/client/test/turns.test.ts (2 tests) 38ms
- ✓ packages/client/test/flash.test.ts (4 tests) 4ms
+ ✓ packages/server/test/vale.test.ts (26 tests) 11061ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 10219ms
+ ✓ packages/shared/test/items.test.ts (36 tests) 2978ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 947ms
+   ✓ what enemies drop (5)
+     ✓ every enemy names a table, and every table can be rolled for everybody 458ms
+   ✓ merchants (2)
+     ✓ sell each class what was made for it, plain things first, and never at a loss 381ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 525ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ ✓ packages/client/test/continent.test.ts (19 tests) 31069ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11305ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 7756ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 9724ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 1363ms
+ ✓ packages/server/test/server.test.ts (15 tests) 48421ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 5963ms
+     ✓ serves static files without ever leaving the folder 368ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4451ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3438ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20426ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4745ms
+     ✓ shows other players running, jumping and stopping 1305ms
+     ✓ bounds a client that sends commands 10x too fast 4318ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 564ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 636ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 453ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 539ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 458ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 383ms
+ ✓ packages/server/test/dmMock.test.ts (35 tests) 194ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 98ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46294ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 579ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9593ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 907ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35107ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 17ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 57854ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 7156ms
+     ✓ see garrisons only where a hold stands on them 1109ms
+     ✓ are crossed by the Host, and not used by it 601ms
+     ✓ are walked from end to end, and nobody goes for the traveller 28166ms
+     ✓ are ridden as well, and nobody goes for the rider 20011ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 18ms
+ ✓ packages/client/test/stones.test.ts (4 tests) 972ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 87ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 643ms
+   ✓ telegraph geometry (3)
+     ✓ covers every enemy telegraph with its ground patch 475ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 128ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 6433ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 5505ms
+     ✓ makes a mage of 5, 20 and 50 358ms
+     ✓ makes a ranger of 5, 20 and 50 354ms
 
- FAIL  packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-AssertionError: expected false to be true // Object.is equality
+ Test Files  16 passed (16)
+      Tests  238 passed (238)
+   Start at  15:03:39
+   Duration  228.54s (tests 91%, import 5%, transform 4%)
 
-- Expected
-+ Received
-
-- true
-+ false
-
- ❯ packages/server/test/pastimes.test.ts:57:51
-     55|       const now = prey.state as string;
-     56|       if (now !== 'dead') expect(Math.hypot(prey.move.x - from.x, prey…
-     57|       if (now === 'dead') { caught++; expect(fed).toBe(true); } else a…
-       |                                                   ^
-     58|       // Afterwards everybody goes back to what he was about, until th…
-     59|       let over = false;
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed | 16 passed (17)
-      Tests  1 failed | 507 passed (508)
-   Start at  15:06:23
-   Duration  60.00s (tests 74%, import 16%, transform 10%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/pastimes.test.ts,title=packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt%2C and now and then they really catch something,line=57,column=51::AssertionError: expected false to be true // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- true%0A+ false%0A%0A ❯ packages/server/test/pastimes.test.ts:57:51%0A%0A
