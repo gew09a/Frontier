@@ -39,7 +39,7 @@ export interface PlaceRow { id: RealmId; name: string; blurb: string; levels: re
 export type PersonRow = Omit<PersonDef, 'x' | 'z' | 'yaw'> & { draft: PersonDraft };
 
 /** So much of a level an ordinary quest is worth. With the enemies met on the way, eight or nine of them make a level. */
-const questsPerLevel = (level: number): number => 14 + Math.min(4, Math.max(0, level - 8) * 0.25);
+const questsPerLevel = (_level: number): number => 11;
 /** What Briarvale pays (data/tales.ts). Whoever leaves it at level 8 must not find that the same work is worth half beyond the hills; at 19 the two measures meet. */
 const asInTheVale = (level: number): number => (level >= 8 ? 110 + 115 * level : 0);
 export const taleXp = (level: number, weight = 1): number => Math.max(5, Math.round((Math.max(levelCost(level) / questsPerLevel(level), asInTheVale(level))) * weight / 5) * 5);
