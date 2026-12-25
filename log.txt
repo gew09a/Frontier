@@ -1,2 +1,2 @@
 1
-abbot      ranger+ranger L14 ordinary: won 158 of 160, 77 s, low 21 %, potions 0.8 | hurt by, % of all health: e_absolution 40, blow:abbot 3
+abbot      warrior+ranger L14 ordinary: won 160 of 160, 92 s, low 36 %, potions 0.9 | hurt by, % of all health: h_toll 28, blow:abbot 24, e_
