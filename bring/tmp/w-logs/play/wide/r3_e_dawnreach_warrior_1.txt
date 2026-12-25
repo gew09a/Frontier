@@ -1,0 +1,147 @@
+0:00  L18  level   level 18
+0:00  L18  place   Fairlode
+0:00  L18  place   Dawnhold
+0:00  L18  person  Barnaby Stiles
+0:01  L18          -> a golden mark: Barnaby Stiles (3 m)
+0:12  L18  quest   Fine Body of Men
+        offered at level 18, meant for 18
+0:14  L18          -> a golden mark: Toll House Shutter (21 m)
+0:15  L18  person  Toll House Shutter
+0:15  L18  person  Tansy Marlow
+0:26  L18  quest   Garrison Notice: Ranks
+        offered at level 18, meant for 18
+0:28  L18          -> Garrison Notice: Ranks: Straw men laid flat (77 m)
+0:39  L18  person  Lark Dunmore
+0:45  L18  place   The Muster Fields
+0:47  L18  person  Corporal Wynn Tarrant
+0:47  L18  foe     Straw Recruit
+1:14  L18  gear    Galerider Hauberk (rare chest 18)
+2:38  L18  foe     Sergeant Stook
+3:23  L18          -> Fine Body of Men: The front rank (54 m)
+3:36  L18          -> to Corporal Wynn Tarrant with Fine Body of Men (66 m)
+4:03  L18  done    Fine Body of Men
+4:13  L18  quest   Absent From Parade
+        offered at level 18, meant for 18
+4:15  L18          -> Absent From Parade: Empty posts looked at (60 m)
+4:23  L18  foe     Straw Skirmisher
+8:18  L18          -> to Corporal Wynn Tarrant with Absent From Parade (185 m)
+9:08  L18  done    Absent From Parade
+9:17  L18  quest   Evening Roll
+        offered at level 18, meant for 19
+9:19  L18          -> to Toll House Shutter with Garrison Notice: Ranks (100 m)
+9:36  L18  person  Humphrey Bale
+9:46  L18          -> a golden mark: Hester Pole (130 m)
+9:59  L18  person  Hester Pole
+10:10  L18  quest   Sewn in the Collar
+        offered at level 18, meant for 19
+10:20  L18  quest   Beautifully Spelled
+        offered at level 18, meant for 18
+10:22  L18          -> Sewn in the Collar: Name tapes (155 m)
+13:05  L18  gear    Bronze Choker of the Whetstone (uncommon neck 19)
+13:57  L18          -> Evening Roll: The roll beaten to the end (96 m)
+14:12  L18  event   Evening Roll: They are coming
+14:13  L18  event   Evening Roll: Wave 1 of 3
+14:25  L18  event   Evening Roll: It has gone quiet. Sit down for a moment
+14:34  L18  event   Evening Roll: Wave 2 of 3
+14:53  L18  event   Evening Roll: Wave 3 of 3
+15:18  L18          -> to Corporal Wynn Tarrant with Evening Roll (121 m)
+15:57  L18  done    Evening Roll
+16:07  L18  quest   Sergeant Stook
+        offered at level 18, meant for 19
+16:08  L18          -> Sergeant Stook: Sergeant Stook stood down (111 m)
+17:10  L18  gear    Watchman's Gauntlets (rare hands 21)
+17:20  L18          -> to Corporal Wynn Tarrant with Sergeant Stook (82 m)
+17:48  L18  done    Sergeant Stook
+17:50  L18          -> to Hester Pole with Sewn in the Collar (147 m)
+18:35  L18  done    Sewn in the Collar
+18:36  L18          -> a golden mark: Barnaby Stiles (48 m)
+18:56  L18  quest   An Acre Each
+        offered at level 18, meant for 20
+18:58  L18          -> a golden mark: Toll House Shutter (25 m)
+19:11  L18  quest   Name Tapes, for the Crock
+        offered at level 18, meant for 19
+19:13  L18          -> Name Tapes, for the Crock: Name tapes (92 m)
+22:45  L18          -> to Toll House Shutter with Name Tapes, for the Crock (222 m)
+23:39  L18          -> to Aubrey Thrip with Beautifully Spelled (750 m)
+24:59  L18  foe     Fire-Pot Boy
+25:01  L18  foe     Handprint Pike
+25:01  L18  foe     Ash Levy
+25:01  L18  foe     Toll Captain
+25:03  L18  foe     Ash Hound
+25:25  L18  foe     Hop Boar
+25:33  L18  foe     Letter Crow
+25:49  L18  foe     Paper Runner
+26:17  L18  foe     Let-Go Hound
+26:39  L18  foe     Meadow Toad
+27:01  L18  person  Gerard Tamm
+27:06  L18  person  Peregrine Loy
+27:08  L18  person  Guildhall Doors
+27:09  L18  person  Rosa Quayle
+27:09  L18  person  Jonquil Bray
+27:11  L18  person  Ottoline Crabbe
+27:12  L18  person  Septimus Goodge
+27:12  L18  person  Aubrey Thrip
+27:14  L18  person  Cornelius Brack
+27:24  L18  done    Beautifully Spelled
+27:26  L18          -> a golden mark: Cornelius Brack (14 m)
+27:27  L18  person  Winifred Groat
+27:39  L18  quest   Payable Upon Victory
+        offered at level 18, meant for 19
+27:41  L18          -> a golden mark: Ottoline Crabbe (11 m)
+27:53  L18  quest   Comparison of Hands
+        offered at level 18, meant for 20
+27:55  L18          -> a golden mark: Guildhall Doors (17 m)
+28:07  L18  quest   Notice: Counterfeit Paper
+        offered at level 18, meant for 20
+28:09  L18          -> a golden mark: Dame Isaura Flint (110 m)
+28:12  L18  person  Marten Ives
+28:15  L18  person  Dame Isaura Flint
+28:27  L18  quest   Keep the Elbow In
+        offered at level 18, meant for 20
+28:29  L18          -> a golden mark: Dame Honor Lisle (29 m)
+28:34  L18  person  Dame Honor Lisle
+28:47  L18  quest   A Small Forgetfulness
+        offered at level 18, meant for 20
+28:49  L18          -> a golden mark: Nan Coulter (114 m)
+28:57  L18  person  Nan Coulter
+29:10  L18  quest   Salt Uphill
+        offered at level 18, meant for 20
+29:12  L18          -> Payable Upon Victory: Forged Promises (383 m)
+29:23  L18  person  Tobit Nayle
+track -2104,452 -2105,451 -2105,451 -2100,450 -2086,455 -2086,455 -2077,456 -2045,460 -2014,471 -1983,482 -1951,484 -1935,483 -1935,483 -1931,479 -1929,479 -1929,479 -1929,479 -1919,471 -1918,473 -1918,473 -1918,473 -1910,474 -1896,480 -1896,480 -1894,472 -1888,457 -1888,457 -1888,457 -1888,457 -1885,437 -1882,437 -1882,437 -1870,447 -1870,447 -1870,447 -1870,447 -1862,435 -1851,420 -1848,421 -1848,421 -1848,418 -1853,427 -1869,455 -1868,482 -1885,496 -1916,502 -1946,490 -1955,486 -1955,486 -1955,486 -1955,486 -1955,486 -1950,456 -1940,427 -1924,423 -1918,418 -1912,427 -1891,435 -1864,416 -1837,397 -1808,387 -1807,391 -1806,390 -1790,380 -1790,381 -1790,381 -1790,381 -1790,376 -1787,360 -1785,362 -1784,357 -1782,338 -1780,370 -1767,394 -1767,394 -1770,413 -1776,446 -1783,477 -1787,489 -1787,489 -1769,487 -1764,491 -1777,487 -1764,486 -1776,487 -1787,498 -1787,531 -1790,564 -1783,569 -1783,569 -1789,573 -1771,568 -1738,569 -1724,561 -1725,556 -1725,556 -1725,559 -1725,559 -1725,559 -1723,567 -1729,564 -1758,549 -1790,542 -1822,536 -1854,527 -1885,516 -1915,503 -1945,489 -1955,486 -1955,486 -1955,486 -1955,486 -1956,486 -1989,482 -2020,472 -2051,462 -2083,457 -2083,457 -2100,448 -2133,442 -2148,467 -2150,473 -2150,473 -2150,473 -2150,473 -2131,472 -2111,477 -2083,479 -2058,461 -2026,465 -1995,476 -1963,484 -1937,481 -1936,483 -1934,481 -1932,483 -1924,475 -1917,472 -1917,472 -1909,475 -1898,482 -1898,482 -1898,482 -1898,482 -1898,483 -1886,504 -1886,504 -1875,508 -1856,496 -1856,496 -1856,496 -1856,496 -1845,510 -1844,513 -1844,513 -1836,515 -1836,516 -1836,516 -1836,516 -1836,516 -1835,541 -1834,549 -1834,549 -1814,553 -1807,555 -1807,555 -1807,555 -1807,555 -1809,541 -1808,508 -1808,475 -1815,473 -1817,474 -1817,474 -1817,474 -1819,479 -1822,487 -1823,487 -1823,487 -1814,487 -1797,491 -1795,488 -1795,487 -1795,487 -1801,494 -1825,516 -1855,520 -1888,515 -1918,502 -1948,490 -1955,486 -1955,486 -1955,486 -1955,486 -1951,489 -1919,498 -1888,507 -1863,487 -1850,471 -1847,471 -1846,471 -1848,469 -1848,472 -1848,469 -1848,469 -1848,469 -1847,470 -1847,470 -1847,470 -1867,489 -1892,507 -1924,498 -1954,486 -1955,486 -1955,486 -1982,484 -2014,474 -2044,463 -2074,469 -2099,480 -2126,475 -2148,474 -2148,474 -2148,474 -2146,454 -2120,444 -2109,449 -2109,449 -2100,449 -2086,455 -2086,455 -2075,456 -2042,460 -2011,472 -1980,482 -1948,489 -1933,489 -1933,489 -1930,482 -1930,482 -1930,482 -1930,482 -1918,470 -1915,472 -1915,472 -1897,478 -1896,481 -1896,481 -1896,481 -1896,481 -1891,495 -1886,505 -1886,505 -1875,508 -1855,494 -1853,495 -1853,495 -1853,495 -1841,511 -1841,513 -1841,513 -1830,515 -1830,515 -1829,515 -1829,515 -1829,515 -1815,501 -1801,494 -1801,494 -1794,504 -1794,506 -1794,506 -1794,506 -1794,506 -1818,522 -1849,526 -1881,517 -1913,510 -1944,501 -1975,490 -2006,476 -2036,465 -2069,459 -2083,457 -2081,457 -2048,460 -2017,469 -1986,481 -1954,489 -1922,497 -1891,507 -1859,516 -1827,526 -1797,536 -1764,540 -1731,541 -1698,546 -1667,555 -1635,563 -1607,567 -1575,566 -1544,557 -1541,556 -1541,556 -1538,557 -1531,524 -1525,492 -1518,460 -1503,431 -1484,404 -1464,378 -1443,352 -1427,324 -1417,294 -1410,263 -1395,233 -1378,205 -1360,177 -1344,148 -1329,119 -1317,89 -1305,58 -1296,26 -1289,-6 -1283,-38 -1272,-69 -1264,-101 -1272,-126 -1272,-126 -1272,-126 -1260,-130 -1260,-130 -1260,-130 -1257,-121 -1257,-121 -1257,-121 -1262,-106 -1262,-106 -1258,-104 -1225,-108 -1214,-116 -1214,-116 -1213,-115 -1194,-127 -1196,-138 -1196,-138 -1196,-134 -1177,-114 -1148,-118 -1148,-118 -1148,-118 -1163,-114 -1196,-108 -1228,-103 -1258,-92 -1274,-63 -1288,-36 -1320,-30 -1344,-30 -1370,-29
+
+warrior: level 18 after 30 min, 0 deaths, 45 kills, 6 quests, 28093 coins; xp discovery 1000, kill 13246, quest 16785
+levels: 18 at 0:00  18 at 0:00
+more than 3 min without news: 4:23-9:08 after Straw Skirmisher; 19:11-24:59 after Name Tapes, for the Crock
+time: walk 44%, fight 27%, read 13%, rest 9%, work 2%, idle 4%, dead 0%; words 10% of it all, the rest of the reading is buttons and lessons (offers 6.7%, rewards 3.1%, buttons 2.8%, clothes 0.3%); walking with nobody and nothing near 111 s
+min  walk fight read rest work  alone  where | new
+  0    26    9   20    0    0     5  Fairlode, The Muster Fields | level level 18; place Fairlode; place Dawnhold; person Barnaby Stiles; quest Fine Body of Men; person Toll House Shutter; person Tansy Marlow; quest Garrison Notice: Ranks; person Lark Dunmore; place The Muster Fields; person Corporal Wynn Tarrant; foe Straw Recruit
+  1     6   34    2   16    2     0  The Muster Fields | gear Galerider Hauberk (rare chest 18)
+  2     8   30    0   20    2     0  The Muster Fields | foe Sergeant Stook
+  3    28   19    9    0    1     2  The Muster Fields | 
+  4    34    8   14    0    3     0  The Muster Fields | done Fine Body of Men; quest Absent From Parade; foe Straw Skirmisher
+  5    15   30    0   10    6     0  The Muster Fields | 
+  6    26   29    0    3    2     0  The Muster Fields | 
+  7    28   27    0    0    4     0  The Muster Fields | 
+  8    39    1    3   11    3     2  The Muster Fields | 
+  9    33    0   23    0    0     8  The Muster Fields, Fairlode | done Absent From Parade; quest Evening Roll; person Humphrey Bale; person Hester Pole
+ 10    37    2   19    0    0    11  Fairlode, The Muster Fields | quest Sewn in the Collar; quest Beautifully Spelled
+ 11     5   40    0   12    2     0  The Muster Fields | 
+ 12     9   40    0    9    2     0  The Muster Fields | 
+ 13     9   25    2   20    2     0  The Muster Fields | gear Bronze Choker of the Whetstone (uncommon neck 19)
+ 14    14   24    0    0    3     0  The Muster Fields | event Evening Roll: They are coming; event Evening Roll: Wave 1 of 3; event Evening Roll: It has gone quiet. Sit down for a moment; event Evening Roll: Wave 2 of 3; event Evening Roll: Wave 3 of 3
+ 15    28    6   14   10    1     7  The Muster Fields | done Evening Roll
+ 16    18   32    7    0    0     0  The Muster Fields | quest Sergeant Stook
+ 17    29    8   10    8    1     1  The Muster Fields, Fairlode | gear Watchman's Gauntlets (rare hands 21); done Sergeant Stook
+ 18    36    0   20    0    0    13  Fairlode | done Sewn in the Collar; quest An Acre Each
+ 19    25   20    9    2    1     5  Fairlode, The Muster Fields | quest Name Tapes, for the Crock
+ 20     9   32    0   18    1     0  The Muster Fields | 
+ 21     8   36    0   14    2     0  The Muster Fields | 
+ 22    20   21    0   16    1     1  The Muster Fields | 
+ 23    52    0    6    0    0    10  The Muster Fields, Fairlode | 
+ 24    60    0    0    0    0     4  The Muster Fields | foe Fire-Pot Boy
+ 25    46   13    0    0    1     0  The Muster Fields | foe Handprint Pike; foe Ash Levy; foe Toll Captain; foe Ash Hound; foe Hop Boar; foe Letter Crow; foe Paper Runner
+ 26    60    0    0    0    0    10  Dawnhold | foe Let-Go Hound; foe Meadow Toad
+ 27    21    0   34    0    0     0  Dawnhold | person Gerard Tamm; person Peregrine Loy; person Guildhall Doors; person Rosa Quayle; person Jonquil Bray; person Ottoline Crabbe; person Septimus Goodge; person Aubrey Thrip; person Cornelius Brack; done Beautifully Spelled; person Winifred Groat; quest Payable Upon Victory; quest Comparison of Hands
+ 28    25    0   30    0    0     4  Dawnhold | quest Notice: Counterfeit Paper; person Marten Ives; person Dame Isaura Flint; quest Keep the Elbow In; person Dame Honor Lisle; quest A Small Forgetfulness; person Nan Coulter
+ 29    47    0   11    0    0    25  Dawnhold | quest Salt Uphill; person Tobit Nayle
