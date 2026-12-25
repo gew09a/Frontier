@@ -1,7 +1,0 @@
-  29.4 in
- 253.6 picture down-on -1219,50.7,1927 people 0 foes 3
- 271.5 picture down-off -1219,50.7,1927 people 0 foes 5
- 307.1 picture elder-off -3157,57.4,-690 people 1 foes 5
- 337.5 picture elder-on -3157,57.4,-690 people 1 foes 5
- 337.8 | [server] Una left
-

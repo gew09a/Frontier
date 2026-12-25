@@ -1,27 +1,69 @@
-  29.4 in
- 253.6 picture down-on -1219,50.7,1927 people 0 foes 3
- 271.5 picture down-off -1219,50.7,1927 people 0 foes 5
- 307.1 picture elder-off -3157,57.4,-690 people 1 foes 5
- 337.5 picture elder-on -3157,57.4,-690 people 1 foes 5
- 337.8 | [server] Una left
 
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[1][:-3]+'jpg',quality=88)
-               ^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'PIL'
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[1][:-3]+'jpg',quality=88)
-               ^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'PIL'
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[1][:-3]+'jpg',quality=88)
-               ^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'PIL'
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[1][:-3]+'jpg',quality=88)
-               ^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'PIL'
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 11 begun, 7 caught, 4 got away
+
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 16645ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 7074ms
+     ✓ wolves hunt, and now and then they really catch something 1058ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 622ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2492ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 532ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 845ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 1755ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 104ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 3750ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 836ms
+     ✓ a commander alone does not bring the walls down, and the chance passes 328ms
+   ✓ safe ground (3)
+     ✓ no enemy ever stands in a town, and players inside are never noticed 336ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 2184ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1881ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1507ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 153ms
+ ✓ packages/shared/test/dungeons.test.ts (12 tests) 2172ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1470ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 15ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 1086ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 21626ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1461ms
+     ✓ holds its rules whatever the land is like (stage 4) 2759ms
+     ✓ holds its rules whatever the land is like (stage 5) 5523ms
+     ✓ holds its rules whatever the land is like (stage 6) 9013ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2673ms
+ ✓ packages/server/test/diving.test.ts (4 tests) 5145ms
+   ✓ under water (4)
+     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 4598ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 10724ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1283ms
+     ✓ keep out of towns and off waystones, and out of deep water 8580ms
+ ✓ packages/client/test/priming.test.ts (2 tests) 14ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 623ms
+   ✓ telegraph geometry (3)
+     ✓ covers every enemy telegraph with its ground patch 465ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 9ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 131ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 10ms
+ ✓ packages/server/test/loop.test.ts (1 test) 1204ms
+   ✓ the loop after a pause (1)
+     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1202ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 10ms
+
+ Test Files  18 passed (18)
+      Tests  136 passed (136)
+   Start at  23:51:11
+   Duration  87.71s (tests 76%, import 14%, transform 9%)
+
