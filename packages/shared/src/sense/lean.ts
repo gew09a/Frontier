@@ -12,7 +12,11 @@ export interface Stand { readonly y: number; readonly right: number; readonly fr
 const LEVEL = /cottage|house|longhouse|lodge|^inn|smithy|^store|armory|guildhall|stables|chapel|barn|mill|tower|crypt|keep|hall|pavilion|tent|burnt|broken|ruin_house|stair|step|cliff|cut_face|entrance|dock|boardwalk|bridge|boat|raft|stilt|spire|crane|statue|shepherd|saint|straw_king|faceless|obelisk|outlook|scaffold|beacon|hut|sail|carpet_roof|hay_cover|market|abbey|castle|throne|silk_tree|fallen_oak|kiln|forge|fountain|clamp/;
 /** Comes in rows, and follows whatever it goes over. */
 const ROW = /fence|hedge|low_wall|fold_wall|palisade|spike_wall|barricade|stakes|_rail|red_thread|bee_bole|cord_wood|ruin_wall|stone_wall|castle_wall|abbey_wall|gate|_arch/;
-export const isLevel = (kind: string): boolean => LEVEL.test(kind) && !ROW.test(kind);
+/** What the Elderwood is known for and people have set up there: a gate, too, where it has no wall to follow. */
+const UPRIGHT = /^(moss_gate|barrel_stack|resin_still|spoon_table|great_spoon|ear_stone|last_lamp)$/;
+/** What has grown there: its foot goes along with the ground, as with every tree, and only its trunk is upright (client env/lie.ts). */
+export const GROWN = /^(ringed_trunk|named_tree|gold_tree|moth_tree|heart_oak|great_stump)$/;
+export const isLevel = (kind: string): boolean => UPRIGHT.test(kind) || GROWN.test(kind) || (LEVEL.test(kind) && !ROW.test(kind));
 export function leanOf(s: Pick<Structure, 'kind' | 'x' | 'z' | 'yaw' | 's'>, land: (x: number, z: number) => number, reach: readonly [number, number, number, number] = reachOf(s.kind)): Stand {
   const y = land(s.x, s.z); if (isLevel(s.kind)) return { y, right: 0, front: 0 };
   const f = FOOTPRINTS[s.kind]?.k, k = f === 'box' ? 1 : s.s, u0 = reach[0] * s.s * 0.85, u1 = reach[1] * s.s * 0.85, v0 = reach[2] * k * 0.85, v1 = reach[3] * k * 0.85;

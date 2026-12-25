@@ -35,31 +35,37 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     name: 'The Windfalls', blurb: 'One storm did this, in one night. Some of them have got up since.', levels: [14, 15], at: by('waystone#4', 'nw', 90), r: 195, every: 38,
     packs: [{ who: ['fern_wolf'], share: 4 }, { who: ['mast_boar'], share: 1, levels: [14, 14] }, { who: ['windfall'], share: 4 }],
     grounds: ['windfall*4', 'giants_bole', 'saw_pit', 'den', 'burnt_hamlet', 'timber_haul'],
+    heart: 'storm_heap',
   },
   moss_gate: {
     name: 'Moss Gate', blurb: 'A gate with no wall to it. Nobody can tell you which side is in.', levels: [16, 17], at: by('ruin#3'), r: 165, every: 40,
     packs: [{ who: ['bark_stripper'], share: 2 }, { who: ['fern_wolf'], share: 2 }, { who: ['windfall'], share: 2 }, { who: ['moss_bear'], share: 2 }],
     grounds: ['ivy_hall*2', 'grove', 'robbers', 'giants_bole', 'mushroom_logs'],
+    heart: 'wall_less',
   },
   burning_ground: {
     name: 'The Burning Ground', blurb: 'Black circles, one beside the other, back to the time of somebody\'s grandfather. All cold but two.', levels: [14, 15], at: by('five_nights', 'sw', 300, { want: 'flat', within: 60 }), r: 185, every: 38,
     packs: [{ who: ['deathwatch'], share: 5, levels: [14, 14] }, { who: ['windfall'], share: 2 }, { who: ['small_change', 'small_change', 'small_change'], share: 1 }, { who: ['mast_boar'], share: 1, levels: [14, 14] }],
     grounds: ['charcoal*5', 'coppice*2', 'root_cellars', 'timber_haul'],
+    heart: 'black_rings',
   },
   ringed_acre: {
     name: 'The Ringed Acre', blurb: 'Every trunk has a pale belt, all the way round. They are still green at the top. They do not know yet.', levels: [15, 16], at: by('landmark#4'), r: 190, every: 38,
     packs: [{ who: ['ringer'], share: 4 }, { who: ['bark_stripper'], share: 2, levels: [15, 15] }, { who: ['windfall'], share: 2 }, { who: ['deathwatch'], share: 1, levels: [15, 15] }],
     grounds: ['wood_yard*2', 'saw_pit*2', 'timber_haul', 'robbers', 'tan_yard', 'coppice'],
+    heart: 'pale_belts',
   },
   deep_fern: {
     name: 'The Deep Fern', blurb: 'Over a tall man\'s head, and dripping. Things pass by one at arm\'s length and are polite about it.', levels: [15, 16], at: by('camp#2'), r: 200, every: 39,
     packs: [{ who: ['rain_toad'], share: 3 }, { who: ['moss_bear'], share: 3 }, { who: ['crowned_stag'], share: 2, levels: [16, 16] }, { who: ['fern_wolf'], share: 1 }],
     grounds: ['den*3', 'mushroom_logs*2', 'giants_bole', 'pannage', 'cairns'],
+    heart: 'fern_room',
   },
   greenfall: {
     name: 'The Leaffall', blurb: 'The leaves come down all year here, like water off a roof. Nobody has found the tree.', levels: [16, 17], at: by('founding#3', 'w', 190, { want: 'flat', within: 60 }), r: 185, every: 39,
     packs: [{ who: ['lamp_moth'], share: 6 }, { who: ['crowned_stag'], share: 2 }, { who: ['small_change', 'small_change', 'small_change'], share: 1 }],
     grounds: ['grove*3', 'moot_ring', 'honey_trees', 'root_cellars', 'chapel_ruin'],
+    heart: 'gold_ring',
   },
   spill: {
     name: 'The Spill', blurb: 'The river\'s last bend before the sea, and a great many barrels for such a small beach.', levels: [16, 17], at: by('harbour#1', 'ne', 90, { want: 'flat', within: 60 }), r: 170, every: 37,
