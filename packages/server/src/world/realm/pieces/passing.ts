@@ -1,6 +1,8 @@
 import { taleXp } from '@frontier/shared';
+import type { NpcEntity } from '../../../sim/entities.ts';
+import type { Zone } from '../../../sim/zone.ts';
 import { far, keepUp, leaves, look, meeting as told, on, speak, type Line, type Meeting } from '../../vale/meeting.ts';
-import { says, type Piece } from '../../vale/pieces.ts';
+import { extra, extrasOf, lift, says, type Piece, type Run } from '../../vale/pieces.ts';
 import type { P } from './road.ts';
 
 /**
@@ -15,10 +17,20 @@ export interface Passing extends Pick<Meeting, 'id' | 'title' | 'body' | 'name' 
   goes: string; left: string;
   /** What one reads when one stands still, and what is said then. */
   stands: string; stays: readonly Line[];
+  /** What he has with him. */
+  with?: Has;
+}
+/** Its body, so many metres before him (behind him: less than none), and how high he holds it. `down`: put on the ground beside whoever stands still. */
+export interface Has { body: string; ahead: number; up?: number; down?: true }
+/** It goes along with him, from the first moment to the last. */
+export function carries(zone: Zone, run: Run, e: NpcEntity, h: Has, p?: { move: P }): void {
+  const set = h.down && run.step === 3 && p, dx = Math.sin(e.move.yaw), dz = Math.cos(e.move.yaw), x = set ? p.move.x + dz * 0.8 : e.move.x + dx * h.ahead, z = set ? p.move.z - dx * 0.8 : e.move.z + dz * h.ahead;
+  const it = extrasOf(zone, run, 'with')[0] ?? extra(zone, run, h.body, '', x, z, e.move.yaw, 'with');
+  it.move.x = x; it.move.z = z; it.move.yaw = e.move.yaw; lift(zone, it, zone.collision.height(x, z) + (set ? 0 : h.up ?? 0)); zone.grid.update(it);
 }
 /** `here`: whom they are for. `most`: it pays no more than work of this level. */
-export const passing = (here: Meeting['meant'], most: number) => ({ opens, goes, left, stands, stays, meant = here, ...d }: Passing, at: () => P): Piece => told({
-  ...d, meant, get at() { return at(); }, r: 70,
+export const passing = (here: Meeting['meant'], most: number) => ({ opens, goes, left, stands, stays, meant = here, with: has, ...d }: Passing, at: () => P): Piece => told({
+  ...d, meant, get at() { return at(); }, r: 70, ...(has ? { beside: (zone: Zone, run: Run, e: NpcEntity, p: { move: P }) => carries(zone, run, e, has, p) } : {}),
   tick(m) {
     const { zone, run, e, p, age } = m;
     switch (run.step) {

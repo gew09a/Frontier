@@ -66,16 +66,16 @@ A level took 34 to 37 minutes here and 20 to 28 in the Elderwood after it. The m
 
 The scripted player was sent to the first letter on a list instead of the nearest, stood with a drawn bow behind a tree, and did not rest between two ghouls. He does now what the arrow says and what anybody does. "Before" is therefore measured again with the player as he is now (b5511099), and a part of the 34 to 37 minutes was his.
 
-Three classes, three seeds (on foot now: eight runs; mounted now: eight).
+Three classes, three seeds each.
 
 | | on foot: before | now | on a horse: before | now |
 |---|---|---|---|---|
 | **level 12 to 13, minutes** | 25 to 32, mean 30 | **19 to 24, mean 22** | 25 to 32, mean 28 | **19 to 22, mean 21** |
 | **level 13 to 14** | 29 to 37, mean 32 | **25 to 33, mean 29** | 25 to 32, mean 29 | **23 to 32, mean 28** |
 | quests done in 75 minutes | 12 to 15 | 17 to 19 | 12 to 17 | 19 or 20 |
-| deaths, warrior | 0, 0, 0 | 0, 0 | 2, 0, 2 | 0, 4, 0 |
+| deaths, warrior | 0, 0, 0 | 0, 0, 0 | 2, 0, 2 | 0, 4, 0 |
 | deaths, mage | 3, 3, 6 | 0, 0, 0 | 2, 5, 2 | 2, 1, 2 |
-| deaths, ranger | 1, 2, 0 | 2, 0, 2 | 1, 2, 2 | 0, 0 |
+| deaths, ranger | 1, 2, 0 | 2, 0, 2 | 1, 2, 2 | 0, 0, 0 |
 | walking, % | 60 to 65 | 58 to 62 | 56 to 63 | 53 to 60 |
 | reading, % | 7 to 9 | 11 to 14 | 8 to 11 | 12 to 14 |
 

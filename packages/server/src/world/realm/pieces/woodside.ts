@@ -2,7 +2,7 @@ import { PLACES, taleXp, type PlaceId } from '@frontier/shared';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import { far, keepUp, leaves, look, meeting as told, on, speak, type Meeting, type P } from '../../vale/meeting.ts';
 import { says, type Piece } from '../../vale/pieces.ts';
-import { across, passing } from './passing.ts';
+import { across, carries, passing } from './passing.ts';
 import { squareOf, wayFrom } from './road.ts';
 
 /**
@@ -105,7 +105,7 @@ const ARREARS: Piece = meeting({
 
 /** The ridge beam is its arm. Sooner or later it wants that back, and takes the house along. */
 const DOOR: Piece = meeting({
-  id: 'door', title: 'Mind the Step', body: 'folk_farmwife', name: 'A Woman Carrying a Door', comes: 'A woman is coming along the way with a front door on her back',
+  id: 'door', title: 'Mind the Step', body: 'folk_farmwife', name: 'A Woman Carrying a Door', beside: (zone, run, e) => carries(zone, run, e, run.step === 3 ? { body: 'carried_door', ahead: 0.7 } : { body: 'carried_door', ahead: -0.42, up: 0.12 }), comes: 'A woman is coming along the way with a front door on her back',
   meant: (p) => here(p) && did(p, 'to_rootholm'),
   tick(m) {
     const { zone, run, e, p, age } = m;
@@ -193,7 +193,7 @@ const HAMMER: Piece = later({
 
 /** The Company pays by the barrel. It does not say what is to be in it. */
 const BARREL: Piece = later({
-  id: 'barrel', title: 'Paid by the Barrel', body: 'folk_carter', name: 'A Man Who Rolls a Barrel', comes: 'A man is coming down the way behind a barrel, and it sounds hollow',
+  id: 'barrel', title: 'Paid by the Barrel', body: 'folk_carter', name: 'A Man Who Rolls a Barrel', with: { body: 'rolled_barrel', ahead: 1.05 }, comes: 'A man is coming down the way behind a barrel, and it sounds hollow',
   opens: [['Don\'t mind me. It\'s empty. They pay by the barrel, and they don\'t say full.', 4000], ['Up in the morning, down in the evening. It\'s eleven on the books.', 3600], ['There\'s a man at the top who signs. He\'s never lifted it. I don\'t think that he wants to.', 4200]],
   goes: 'It\'ll roll back by itself! That counts twice!', left: 'It has rolled back by itself. He has written it down.',
   stands: 'He is looking at your hands',
