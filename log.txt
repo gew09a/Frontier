@@ -1,16 +1,5 @@
-streetA-s {"calls":82,"triangles":2340999,"programs":46,"geometries":66,"createMs":6009,"updateMs":0.248}
-streetB-s {"calls":71,"triangles":1708675,"createMs":6009,"updateMs":0.543}
-streetC-s {"calls":61,"triangles":1405661,"createMs":6009,"updateMs":0.26}
-farmA-s {"calls":46,"triangles":1196846,"createMs":6009,"updateMs":0.188}
-farmB-s {"calls":67,"triangles":1413625,"createMs":6009,"updateMs":0.158}
-farmC-s {"calls":44,"triangles":1146809,"createMs":6009,"updateMs":0.16}
-woodA-s {"calls":43,"triangles":1297061,"createMs":6009,"updateMs":0.202}
-woodB-s {"calls":54,"triangles":1442210,"createMs":6009,"updateMs":0.17}
-woodC-s {"calls":44,"triangles":1274211,"createMs":6009,"updateMs":0.225}
-lakeA-s {"calls":54,"triangles":1324241,"createMs":6009,"updateMs":0.155}
-lakeB-s {"calls":64,"triangles":1402007,"createMs":6009,"updateMs":0.148}
-holdA-s {"calls":41,"triangles":1098606,"createMs":6009,"updateMs":0.187}
-holdB-s {"calls":36,"triangles":804514,"createMs":6009,"updateMs":0.115}
-campA-s {"calls":43,"triangles":1148377,"createMs":6009,"updateMs":0.142}
-campB-s {"calls":53,"triangles":1323318,"createMs":6009,"updateMs":0.125}
-objects-s {"calls":83,"triangles":2007875,"createMs":6009,"updateMs":0.218}
+{"kind":"boss","name":"gudgeon","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":48.961999999999996,"low":0.6963
+{"kind":"boss","name":"scrivener","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":69.92599999999999,"low":0.683
+{"kind":"boss","name":"precentor","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":66.23,"low":0.369988872886562
+{"kind":"boss","name":"cellarer","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":47.03999999999999,"low":0.6923
+{"kind":"boss","name":"abbot","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":68.56000000000002,"low":0.5784576
