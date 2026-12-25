@@ -112,7 +112,10 @@ function* laySteps(s: LayoutState): Generator<undefined, TownLayout> {
   for (const p of [...town.structures, ...town.small]) { if (++n % 60 === 0) yield; settle(t, p, paving.lift(p.x, p.z), HOUSE.has(p.kind) && PUBLIC.has(p.kind) && p.plot !== undefined && base[p.plot]?.lot !== undefined && opensHere(p.kind, culture.id, stage)); }
   yield;
   if (stage >= 3) t.put('waystone', 'stone', g.waystone.x, g.waystone.z, g.waystone.yaw, 1, { y: contHeight(g.waystone.x, g.waystone.z) + paving.lift(g.waystone.x, g.waystone.z) });
-  if (stage >= 2) t.put('banner', 'banner', g.waystone.x + 2.2, g.waystone.z + 1.2, 0.4);
+if (stage >= 2) {
+    // The colours of the place beside the stone, not between it and whoever arrives.
+    const w = g.waystone, side = [-1, 1].map((k) => ({ x: w.x + cos(w.yaw) * 2.6 * k, z: w.z - sin(w.yaw) * 2.6 * k })).reduce((a, b) => (hypot(a.x - g.wake.x, a.z - g.wake.z) >= hypot(b.x - g.wake.x, b.z - g.wake.z) ? a : b)); t.put('banner', 'banner', side.x, side.z, 0.4);
+  }
 
   // ── Where one finds whom ──
   const door = (k: BuildingId, name: StructureKind = BUILDINGS[k].kind): void => { const d = town.doors.get(name); if (has(k) && d) fronts.set(k, { x: d.x, z: d.z, yaw: d.yaw }); };

@@ -156,7 +156,8 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
     if (spare && !kept && sides.reduce((n, q) => n + q.free.reduce((m, [x, y]) => m + y - x, 0), 0) < cloth.front.main[1] * 7) continue;
     // It gets its place now, even if it comes later: nobody will move for it.
     const then = (since || o.stage) as TownStage; yield;
-    const plain = size ? { ...KEPT[size], near: KEPT[size].near + KEPT[size].step * (counts.get(size) ?? 0) } : needOf(kind!); if (!plain) continue; const wish: Need = o.most <= 4 ? { ...plain, at: [...new Set([...plain.at, 'lane' as const])], w: plain.land?.[0] ?? plain.w + 4, d: plain.land?.[1] ?? plain.d + 5 } : plain;
+    /* What may only come in a town goes into a side street, but for the hall: or the high street of the hamlet would be one gap beside the other. */
+    const off = size !== undefined && since >= 5 && !(size === 'l' && !counts.has('l')), plain = size ? { ...KEPT[size], near: KEPT[size].near + KEPT[size].step * (counts.get(size) ?? 0) + (off ? 16 : 0), ...(off ? { at: ['side', 'main', 'market', 'lane'] as const } : {}) } : needOf(kind!); if (!plain) continue; const wish: Need = o.most <= 4 ? { ...plain, at: [...new Set([...plain.at, 'lane' as const])], w: plain.land?.[0] ?? plain.w + 4, d: plain.land?.[1] ?? plain.d + 5 } : plain;
     const name = size ?? kind!, nth = counts.get(name) ?? 0; counts.set(name, nth + 1); const mark = kind === high && nth === 0, ideal: Need = mark ? { ...wish, at: ['market', 'main', 'side', 'lane'], near: 26 } : wish; let need = ideal;
     let best: { s: Side; a: number; q: Quad } | null = null, worst = Infinity;
     // Ground that has been promised to somebody is found: if not the best, then a little less of it, out in a lane, or where a street comes only later.
@@ -212,17 +213,28 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
       const xs = q.map((c) => c.x), zs = q.map((c) => c.z); grid.add(p, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); void k;
     }
   }
-  settle(plots, mid, cloth);
+  settle(plots, mid, cloth, grows);
   return { plots, missing };
 }
 const rank = (s: Street): number => (s.kind === 'main' ? 0 : s.kind === 'side' ? 1 : 2);
 
 /** So many houses stand at each stage; the nearest to the market came first. Of narrow plots that will be a town, two or three make one farm (`undivided`). */
 const HOUSES: readonly number[] = [0, 0, 0, 6, 17, 96, 210, 480];
-function settle(plots: Plot[], mid: Pt, cloth: Cloth): void {
+/** What is narrower than this feeds no family: in a village it is somebody's garden, until a town house stands on it. */
+export const THIN = 8.6;
+/** So many farms make a hamlet, and so many a village, where a place grows (settlements/stages.ts counts on them). */
+const FARMS: Readonly<Record<3 | 4, number>> = { 3: 8, 4: 24 };
+function settle(plots: Plot[], mid: Pt, cloth: Cloth, grows: boolean): void {
   const way = (p: Plot): number => far(p, mid) + { market: 0, main: 4, side: 12, lane: 16 }[p.address] + (p.seed % 9);
-  let stage = 3 as TownStage, n = 0;
-  for (const p of plots.filter((q) => q.kind === null && q.lot === undefined).sort((a, b) => way(a) - way(b))) {
+  let stage = 3 as TownStage, n = 0; const list = plots.filter((q) => q.kind === null && q.lot === undefined).sort((a, b) => way(a) - way(b)), farms = new Set<Plot>();
+  // Strips are counted as the farms they make for now: until there are enough, the next strip belongs to the village, too.
+  if (grows) for (const at of [3, 4] as const) for (const p of list) {
+    if (farms.has(p) || p.from > at) continue; if (way(p) > REACH[at]! + (at === 3 ? 44 : 34) || undivided([...farms]).filter((q) => q.w >= THIN).length >= FARMS[at]) break;
+    farms.add(p); p.from = at; n++;
+  }
+  if (grows) stage = 5;
+  for (const p of list) {
+    if (farms.has(p)) continue;
     while (stage < 7 && (n >= (cloth !== LAND && stage < 5 ? HOUSES[stage]! * 2.4 : HOUSES[stage]!) || way(p) > REACH[stage]! + 26)) stage++;
     p.from = Math.max(p.from, stage) as TownStage; n++;
   }
