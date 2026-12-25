@@ -1,53 +1,13 @@
-  18.6 in
-  55.6 barrel1 ["A Man Who Rolls a Barrel",3.5]
-  68.5 picture barrel1 -4417,14.2,281 people 2 foes 3
-  68.5 barrel2 ["A Man Who Rolls a Barrel",2.9]
-  80.6 picture barrel2 -4417,14.2,281 people 2 foes 3
-  80.6 barrel3 ["A Man Who Rolls a Barrel",2.9]
-  91.2 picture barrel3 -4417,14.2,281 people 1 foes 3
-  91.2 barrel4 undefined
-  99.8 picture barrel4 -4417,14.2,281 people 1 foes 3
-  99.8 barrel5 undefined
- 108.4 picture barrel5 -4417,14.2,281 people 1 foes 3
- 121.2 dull1 ["A Man With His Lamp Out",3.7]
- 136.8 picture dull1 -2871,63.3,-26 people 1 foes 7
- 136.8 dull2 ["A Man With His Lamp Out",2.4]
- 153.1 picture dull2 -2871,63.3,-26 people 0 foes 6
- 153.1 dull3 undefined
- 169.6 picture dull3 -2871,63.3,-26 people 0 foes 8
- 169.7 dull4 undefined
- 185.8 picture dull4 -2871,63.3,-26 people 0 foes 8
- 185.8 dull5 undefined
- 201.8 picture dull5 -2871,63.3,-26 people 0 foes 8
- 210.8 l0 undefined
- 211.3 l1 undefined
- 211.8 l2 undefined
- 212.3 l3 undefined
- 212.8 l4 undefined
- 213.3 l5 undefined
- 213.8 l6 undefined
- 229.8 picture log -2871,63.3,-26 people 0 foes 8
- 230.7 | [server] Una left
 
-barrel1.jpg
-barrel1.png
-barrel2.jpg
-barrel2.png
-barrel3.jpg
-barrel3.png
-barrel4.jpg
-barrel4.png
-barrel5.jpg
-barrel5.png
-dull1.jpg
-dull1.png
-dull2.jpg
-dull2.png
-dull3.jpg
-dull3.png
-dull4.jpg
-dull4.png
-dull5.jpg
-dull5.png
-log.jpg
-log.png
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 3921ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 448ms
+     ✓ the first enemy forgives everything, an elite does not 949ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  16:05:38
+   Duration  7.17s (tests 55%, transform 37%, import 8%)
+
