@@ -23,6 +23,8 @@ export interface Finesse {
   large: number;
 }
 export type FinesseLevel = 0 | 1 | 2 | 3;
+/** For which step a land is fetched before anybody sees it: the one the renderer is going to ask for. Otherwise all that is further out would come up in front of whoever has just arrived. */
+export const expected = { level: 2 as FinesseLevel };
 export const FINESSE: readonly Finesse[] = [
   // Only what is in sight is drawn (crop.ts), so twice as much can stand for the same price: on bare earth nobody sees a meadow.
   { reach: 64, cover: PAINTED ? 0.7 : 0.35, dress: 0.35, green: 90_000, edge: 0, trees: [0.65, 1], strewn: 1, cards: 430, groves: 1700, things: [0.6, 0.8], large: 1 },

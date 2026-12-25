@@ -9,7 +9,7 @@ import { createModels } from '../src/render/env/continent/models.ts';
 import { cardFrom, LOOKS, NEAR_M, plantNear, type Planted } from '../src/render/env/continent/planting.ts';
 import { createWoods, READY_N, woodUniforms } from '../src/render/env/continent/woods.ts';
 import { QuickBatch } from '../src/render/env/quickBatch.ts';
-import { lookFrom, MODEL_SHARE, modelShare, sight } from '../src/render/env/sight.ts';
+import { lookFrom, MODEL_SHARE, modelShare, partOf, sight } from '../src/render/env/sight.ts';
 import { finish } from '../src/steps.ts';
 
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
@@ -19,25 +19,30 @@ const cardLeaves = (d: number, far: number, since: number): number => inShader(d
 /** Seconds the card has been there: not yet, just now, on its way, for long. */
 const SINCE = [-1, 0, 0.1, 0.35, 0.6, 0.7, 5, 1e6], HOW_FAR = [92, 104, 124, 152];
 
-/** What a batch draws of its only thing: the share of the pixels, 0 to 1. */
+/** What a batch draws of its only thing: of each shape in the list the share of its pixels, 0 to 1. */
 const planes = new THREE.Frustum(), eye = new THREE.PerspectiveCamera(58, 1.8, 0.1, 5000);
-function drawn(b: QuickBatch): number {
+function drawn(b: QuickBatch): number[] {
   eye.position.set(0, 0, 40); eye.lookAt(0, 0, 0); eye.updateMatrixWorld(true); b.intersectsFrustum(planes.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)));
   (b as unknown as { onBeforeRender(...a: unknown[]): void }).onBeforeRender({ properties: { get: () => ({}) }, getContext: () => ({}), state: {} }, null, eye, b.geometry, b.material, null);
-  const s = b as unknown as { _multiDrawCount: number; _indirectTexture: THREE.DataTexture }, ids = s._indirectTexture.image.data as unknown as Uint32Array; let sum = 0;
-  for (let i = 0; i < s._multiDrawCount; i++) { const c = ids[i]! >>> 24, p = (c & 127) / 127; sum += c === 0 ? 1 : c > 127 ? 1 - p : p; }
-  return sum;
+  const s = b as unknown as { _multiDrawCount: number; _indirectTexture: THREE.DataTexture }, ids = s._indirectTexture.image.data as unknown as Uint32Array;
+  return Array.from({ length: s._multiDrawCount }, (_, i) => { const c = ids[i]! >>> 24, p = (c & 127) / 127; return c === 0 ? 1 : c > 127 ? 1 - p : p; });
 }
 describe('a tree that goes over from its model into its card', () => {
   it('is reckoned the same on both sides', () => { for (const far of [...HOW_FAR, 243, 304]) for (const since of SINCE) for (let d = 0; d < far * 1.5; d += 0.7) expect(cardLeaves(d, far, since)).toBeCloseTo(modelShare(d, far, since), 9); });
-  it('is always one whole tree, at every step of detail, at every distance, and whatever is still loading', () => {
-    const G = [new THREE.SphereGeometry(1, 6, 4), new THREE.BoxGeometry(1, 1, 1)], b = new QuickBatch(1, 200, 400, new THREE.MeshBasicMaterial()); for (const g of G) b.addGeometry(g); b.setMatrixAt(b.addInstance(1), new THREE.Matrix4()); let least = 1, most = 1;
+  it('is always there in one whole piece at least, at every step of detail, at every distance, and whatever is still loading', () => {
+    const G = [new THREE.SphereGeometry(1, 6, 4), new THREE.BoxGeometry(1, 1, 1)], b = new QuickBatch(1, 200, 400, new THREE.MeshBasicMaterial()); for (const g of G) b.addGeometry(g); b.setMatrixAt(b.addInstance(1), new THREE.Matrix4()); let both = 0;
     for (const { trees } of FINESSE) for (const from of HOW_FAR) for (const since of SINCE) {
       const far = from * trees[1], card = since < 0 ? Infinity : sight.now - since; b.setRange(0, 0, 1, 40, far, false, card);
-      for (let d = 1; d < far * 1.4; d += 3.1) { lookFrom({ x: d, y: 0, z: 0 }, 0); const sum = drawn(b) + (1 - cardLeaves(d, far, since)) * (since < 0 ? 0 : 1); least = Math.min(least, sum); most = Math.max(most, sum); if (Math.abs(sum - 1) > 0.012) expect(sum, `from ${from} at step ${trees[1]}, ${d} m, card since ${since} s`).toBeCloseTo(1, 2); }
+      for (let d = 1; d < far * 1.4; d += 3.1) {
+        lookFrom({ x: d, y: 0, z: 0 }, 0); const shapes = drawn(b), cardIs = since < 0 ? 0 : partOf(1 - cardLeaves(d, far, since)), most = Math.max(cardIs, ...shapes), at = `from ${from} at step ${trees[1]}, ${d} m, card since ${since} s: ${shapes.join(' and ')} of the model, ${cardIs} of the card`;
+        if (most < 0.99) expect(most, at).toBeCloseTo(1, 2); if (shapes.length > 1 || (shapes.length && cardIs > 0)) both++;
+        // And never a card without need: before the band the model stands alone.
+        if (d < far * 0.75 && since > 1) expect(cardIs, at).toBe(0);
+      }
     }
-    expect(least).toBeGreaterThan(0.988); expect(most).toBeLessThan(1.012);
+    expect(both).toBeGreaterThan(200);
   });
+
 });
 
 describe('the woods', () => {

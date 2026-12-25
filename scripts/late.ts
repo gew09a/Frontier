@@ -17,7 +17,7 @@ registerHooks({
   load: (url, at, next) => (url.endsWith('/client/src/net/realm.ts') ? { format: 'module', source: 'export const fetchPlans = async () => [];', shortCircuit: true } : url.startsWith('address:') ? { format: 'module', source: `export default ${JSON.stringify(url.slice(8))};`, shortCircuit: true } : next(url, at)),
 });
 const THREE = await import('three'), { ZONES, cellGround, contHeight, theLand } = await import('@frontier/shared'), { installRealLand } = await import('../packages/server/src/world/land.ts'), { continentSteps } = await import('../packages/client/src/render/env/continent/index.ts');
-const { createLabour, doTask } = await import('../packages/client/src/render/env/continent/labour.ts'), { createWorkshop } = await import('../packages/client/src/render/env/continent/workshop.ts'), { probe } = await import('../packages/client/src/render/env/probe.ts');
+const { createLabour, doTask } = await import('../packages/client/src/render/env/continent/labour.ts'), { createWorkshop } = await import('../packages/client/src/render/env/continent/workshop.ts'), { probe } = await import('../packages/client/src/render/env/probe.ts'), { expected } = await import('../packages/client/src/render/env/continent/detail.ts');
 const { createFoundry, pack, shape } = await import('../packages/client/src/render/env/continent/foundry.ts'), { finish } = await import('../packages/client/src/steps.ts');
 
 const args = process.argv.slice(2), opt = (k: string, d: number): number => Number(args.find((a) => a.startsWith(`--${k}=`))?.split('=')[1] ?? d);
@@ -42,6 +42,7 @@ for (const route of args.filter((a) => !a.startsWith('--')).length ? args.filter
   const foundry = createFoundry(() => caster as unknown as Worker);
   const labour = createLabour(shop, () => worker as unknown as Worker); worker.onmessage!({ data: { ready: true } });
   const answer = (to: number): void => { for (;;) { let b: (typeof box)[number] | null = null; for (const q of box) if (q.at <= to && (!b || q.at < b.at)) b = q; if (!b) break; box.splice(box.indexOf(b), 1); worker.onmessage!({ data: b.m }); } while (casts.length && casts[0]!.at <= to) caster.onmessage!({ data: casts.shift()!.m }); };
+  expected.level = opt('arrive', level) as typeof level;
   const c0 = cpu(), steps = continentSteps({ ...ZONES.continent, spawn: { x: x0, z: z0, yaw: 0 } }, { land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter, labour, foundry });
   let s = steps.next(); while (!s.done) { now += 0.1; answer(now); const t = cpu(); s = steps.next(); now += (cpu() - t) / quick; }
   const env = s.value, camera = new THREE.PerspectiveCamera(58, 1.95, 0.2, 14000), focus = new THREE.Vector3(), way = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / way, uz = (z1 - z0) / way;

@@ -12,7 +12,7 @@ import { createBuiltView } from './built.ts';
 import { createHomes } from './homes.ts';
 import { createCells } from './cells.ts';
 import { createCloudSea } from './cloudsea.ts';
-import { FINESSE, type Finesse, type FinesseLevel } from './detail.ts';
+import { expected, FINESSE, type Finesse, type FinesseLevel } from './detail.ts';
 import { structureFeed } from './feed.ts';
 import { ensureLand } from '../../../net/land.ts';
 import { feelGround } from '../../materials/contact.ts';
@@ -86,7 +86,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   /** What holds now; where it comes from and goes to. The renderer changes its mind in the middle of a ride, and then nothing may jump. */
   /** Seconds since one has arrived. */
   let calm = 0;
-  let fine: Finesse = FINESSE[2]!, level: FinesseLevel = 2, was: Finesse = fine, way = 1, held = 0, anew = false;
+  let level: FinesseLevel = expected.level, fine: Finesse = FINESSE[level]!, was: Finesse = fine, way = 1, held = 0, anew = false;
   /** What has to be fetched: as much as either of them wants. */
   const wanted = (): Pick<Finesse, 'dress' | 'trees' | 'strewn'> => { const to = FINESSE[level]!; return { dress: to.dress, trees: [1, Math.max(fine.trees[1], to.trees[1])], strewn: Math.max(fine.strewn, to.strewn) }; };
   const finely = (dt: number): void => {
@@ -105,7 +105,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   const ways = createWays(land.roads);
   yield 0.05;
   const air = createAtmosphere(() => homes.inside), foundry = source.foundry ?? createFoundry(null), models = createModels(foundry), portraits = createPortraits(CARD_LAYER - 0.5, foundry), homes = createHomes(models, () => { last.set(1e9, 0, 0); }), built = createBuiltView(models, high, homes), puffs = createPuffs();
-  air.shadows(true);
+  air.shadows(level > 1); landUniforms.uReach.value = fine.reach; woodUniforms.uWoodEnd.value.set(fine.cards, fine.groves); woodUniforms.uWoodFrom.value = fine.trees[1]; models.finesse(fine);
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
   const cells = createCells(models, land, labour, trees, wanted, built.free, (p) => woods.since(p)), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), feet = PAINTED ? createFeetNear(trees) : null, weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null, dropFinds = land === theLand() ? showFinds() : null, signs = createFindSigns(high), streets = land === theLand() ? createStreets() : null, skyline = createSkyline(high);
   const sunk = createSunk(), over = [air.sky, clouds.object, weather.object, skyline.object, puffs.mesh];

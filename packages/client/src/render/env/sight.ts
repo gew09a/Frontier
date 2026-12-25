@@ -20,5 +20,11 @@ export const goAway = (hide: number): number => Math.min(120, Math.max(6, hide *
  */
 export const modelShare = (d: number, far: number, since: number): number => Math.floor(Math.max(Math.min(1, Math.max(0, (far - d) / goAway(far))), 1 - Math.min(1, Math.max(0, since / COMES_S))) * 127 + 0.5) / 127;
 export const MODEL_SHARE = 'floor( max( clamp( ( far - d ) / clamp( far * 0.2, 6.0, 120.0 ), 0.0, 1.0 ), 1.0 - clamp( since / 0.7, 0.0, 1.0 ) ) * 127.0 + 0.5 ) / 127.0';
+/**
+ * Two shapes of a thing never fit each other exactly: if one had just the pixels the other leaves, one would see the sky through a tree for as
+ * long as it changes. So the new one comes up behind the whole old one, and only when it is all there does the old one go: of a change that is
+ * `share` done, so much is drawn of the shape it comes from (give it what is left of the change) and of the one it goes to.
+ */
+export const partOf = (share: number): number => Math.min(1, 2 * share);
 /** What comes too late comes up within so many seconds. */
 export const COMES_S = 0.7;

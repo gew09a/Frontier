@@ -76,14 +76,16 @@ const VERT = /* glsl */`
     float come = max( clamp( ( begin - d ) / GOES_M, 0.0, 1.0 ), 1.0 - clamp( since / 0.7, 0.0, 1.0 ) ), stay = min( clamp( ( uWoodEnd.y * ( 0.92 + 0.08 * dice ) - d ) / 200.0, 0.0, 1.0 ), clamp( ( fract( dice * 7.0 ) - thin * 0.61 + 0.06 ) / 0.06, 0.0, 1.0 ) );
     float size = aAt.w * ( 1.0 + 0.42 * thin );
   #else
-    // What the model has of the pixels the card leaves out, by the same reckoning as in env/quickBatch.ts.
+    // How far the model has given way, by the same reckoning as in env/quickBatch.ts.
     float far = aWhat.w * 4.0 * uWoodFrom, come = ${MODEL_SHARE}, stay = clamp( ( uWoodEnd.x * ( 0.90 + 0.14 * dice ) - d ) / GOES_M, 0.0, 1.0 );
     float size = aAt.w;
     // The ground gets coarser with the distance, so the foot goes a little deeper into it.
     c.y -= 0.55 * smoothstep( 170.0, 640.0, d );
   #endif
-  float alive = come < 0.996 && stay > 0.004 ? 1.0 : 0.0;
-  vShare = come > 0.004 ? - come : stay > 0.996 ? 2.0 : stay;
+  // It comes up behind the whole model, and the model goes when it is all there (partOf in sight.ts).
+  stay = min( stay, 2.0 * ( 1.0 - come ) );
+  float alive = stay > 0.004 ? 1.0 : 0.0;
+  vShare = stay > 0.996 ? 2.0 : stay;
   vec3 f = normalize( cameraPosition - c ), r = normalize( vec3( f.z, 0.0, - f.x ) + vec3( 1e-5, 0.0, 0.0 ) ), u = cross( f, r );
   // The picture that was taken from nearest to this height; every tree turns to the next one a little earlier or later than its neighbour.
   float high = asin( clamp( f.y, -1.0, 1.0 ) ) + ( dice - 0.5 ) * 0.16, view = high < 0.36 ? 0.0 : high < 0.98 ? 1.0 : 2.0, side = fract( dice * 13.0 ) < 0.5 ? - 1.0 : 1.0;
