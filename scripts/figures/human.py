@@ -114,7 +114,7 @@ def turn(axis, a):
 class Person:
     """One body: `v` in metres with its soles on the ground, facing +z, its left at +x. `curl` how far the fingers close, 0..1."""
     def __init__(s, tall=1.9, curl=1.0, heads=None, **recipe):
-        b = base(); v = shape(**recipe); body = np.unique([c[0] for f in b.group['body'] for c in f])
+        recipe['more'] = {'eyes/%-eye-height2-decr': .45, 'eyes/%-eye-height3-decr': .2, **(recipe.get('more') or {})}; b = base(); v = shape(**recipe); body = np.unique([c[0] for f in b.group['body'] for c in f])
         s.recipe = recipe
         # How many heads high somebody is, is the first thing one sees.
         if heads:

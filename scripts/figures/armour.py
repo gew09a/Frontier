@@ -130,12 +130,12 @@ class Tailor(Dressed):
         if greave: o += s.tube_plate('shin', .10, .90, 'shinL', paint, trim, pad * .8, rim, u=None if shin_closed else (-1.6, 1.7), nu=20, nt=9, gloss=gloss, extra=lambda u, t, p, q: keel * np.exp(-(((u + np.pi) % (2 * np.pi) - np.pi) / .14) ** 2) + .012 * sm(q, .82, 1), name='greave')
         return o
     # ── on the feet ─────────────────────────────────────────────────────────────
-    def shoe(s, paint, sole='#2a211b', pad=.008, toe=.018, heel=.012, layer='leather', gloss=.3, metal=0., lames=0, point=0., trim=None):
+    def shoe(s, paint, sole='#2a211b', pad=.006, toe=.004, heel=.012, layer='leather', gloss=.3, metal=0., lames=0, point=0., trim=None):
         R = s.round('foot'); nu, nt = 18, 12; low = .006
         def out(u, t, p, q): return pad + toe * sm(t, .72, 1.) * np.cos(np.clip(u, -1.5, 1.5)) * .5
         g = grid(R, (0, 2 * np.pi), (0.0, 1.0), nu, nt, out, closed=True)
         # the arch fills up, the sole is flat, the toe has room
-        y = g[..., 1]; m = y < .02; g[..., 1] = np.where(m, np.maximum(.012, y * .25 + .010), y); ax = s.P.F[BI['footL']][:, 2]; tip = g[-1].mean(0) + ax * (.012 + point) * 1.; tip[1] = .03; hl = g[0].mean(0) - ax * .010; hl[1] = .035
+        y = g[..., 1]; m = y < .02; g[..., 1] = np.where(m, np.maximum(.012, y * .25 + .010), y); ax = s.P.F[BI['footL']][:, 2]; qq = np.linspace(0, 1, nt + 1)[:, None]; g[..., 1] = np.where(g[..., 1] > .03, .03 + (g[..., 1] - .03) * (1 - .30 * sm(qq, .70, 1.)), g[..., 1]); tip = g[-1].mean(0) + ax * (.012 + point) * 1.; tip[1] = .03; hl = g[0].mean(0) - ax * .010; hl[1] = .035
         cut = g[:, :, 1].copy(); v = np.concatenate([g.reshape(-1, 3), [tip, hl]]); f = [[i * nu + j, i * nu + (j + 1) % nu, (i + 1) * nu + (j + 1) % nu, (i + 1) * nu + j] for i in range(nt) for j in range(nu)] + [[nt * nu + j, nt * nu + (j + 1) % nu, (nt + 1) * nu] for j in range(nu)] + [[(j + 1) % nu, j, (nt + 1) * nu + 1] for j in range(nu)]
         w = np.tile(only('footL'), (len(v), 1)); P = knit(Piece(v, f, w, paint, layer, gloss, metal, 40, 'shoe')); 
         n = vnormals(P.v, P.f); P.f = [q[::-1] for q in P.f] if (n * (P.v - P.v.mean(0))).sum() < 0 else P.f; o = P.both()

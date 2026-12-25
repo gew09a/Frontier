@@ -10,12 +10,12 @@ import { lightFor, spawnPerson } from './people.ts';
 export const PLAYER_UNITS = ['warrior', 'mage', 'ranger'];
 export function scaleOf(unit: string): number { return ENEMIES[unit as EnemyId]?.scale ?? 1; }
 
-/** `warrior@mount_wyvern` sits on one, `warrior+mainhand/greatsword_plain/steel` holds something else; `drake!b04030!0.6!1.4` is tinted and scaled. */
+/** `warrior@mount_wyvern` sits on one, `warrior+mainhand/greatsword_plain/steel` holds something else, `warrior+-head` has taken his helmet off; `drake!b04030!0.6!1.4` is tinted and scaled. */
 export function spawnUnit(unit: string, seed = 1): FrontierCharacter {
   if (unit.startsWith('fig:')) { lightFor(unit.slice(4)); return spawnPerson(unit.slice(4), seed); }
   const [who, on] = unit.split('@') as [string, string | undefined];
   if (on) return mountUp(spawnUnit(who, seed), who.split('+')[0]!, spawnUnit(on, seed));
-  if (unit.includes('+')) { const [def, ...worn] = unit.split('+') as [ClassId, ...string[]]; return createCharacter({ kind: 'player', def, seed, scale: 1, level: 1, gear: { ...CLASSIC[def], ...Object.fromEntries(worn.map((g) => [g.split('/')[0]!, g])) } }); }
+  if (unit.includes('+')) { const [def, ...worn] = unit.split('+') as [ClassId, ...string[]]; return createCharacter({ kind: 'player', def, seed, scale: 1, level: 1, gear: Object.fromEntries(Object.entries({ ...CLASSIC[def], ...Object.fromEntries(worn.map((g) => [g.split('/')[0]!, g])) }).filter(([k]) => !worn.includes(`-${k}`))) }); }
   if (unit.includes('!')) { const [def, hex, k, scale] = unit.split('!') as [string, string, string?, string?]; return createCharacter({ kind: 'enemy', def, seed, scale: Number(scale ?? 1), level: 1, tint: [`#${hex}`, Number(k ?? 0.5)] }); }
   const kind = PLAYER_UNITS.includes(unit) ? 'player' : unit in ENEMIES ? 'enemy' : 'npc';
   const v = createCharacter({ kind, def: unit, seed, scale: scaleOf(unit), level: 1 }), q = new URLSearchParams(globalThis.location?.search ?? '');

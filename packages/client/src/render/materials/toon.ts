@@ -634,7 +634,7 @@ vec4 who = vec4( 0.0, 0.3, 0.0, 1.0 );
 vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
   float t = dot( normal, lightDirection );
   // Light goes a little way into skin and comes out red; cloth and iron end where they end.
-  vec3 soft = who.x < 0.5 ? clamp( ( vec3( t ) + vec3( 0.30, 0.13, 0.08 ) ) / vec3( 1.30, 1.13, 1.08 ), 0.0, 1.0 ) : vec3( clamp( ( t + 0.05 ) / 1.05, 0.0, 1.0 ) );
+  vec3 soft = who.x < 0.5 ? clamp( ( vec3( t ) + vec3( 0.42, 0.24, 0.18 ) ) / vec3( 1.42, 1.24, 1.18 ), 0.0, 1.0 ) : vec3( clamp( ( t + 0.18 ) / 1.18, 0.0, 1.0 ) );
   float planes = smoothstep( -0.04, 0.10, t ) * 0.56 + smoothstep( 0.38, 0.62, t ) * 0.36;
   return mix( soft, vec3( planes ), uPerson.x );
 }
@@ -685,7 +685,7 @@ const PERSON_OUT = /* glsl */`
 {
   vec3 V = normalize( vViewPosition ), up = ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz, sky = hemisphereLights[ 0 ].skyColor * 0.36, earth = hemisphereLights[ 0 ].groundColor * 0.20;
   float open = mix( 1.0, who.w, uPerson2.y ), nv = max( dot( normal, V ), 0.0 ), fres = pow( 1.0 - nv, 5.0 );
-  outgoingLight = reflectedLight.directDiffuse * mix( 1.0, open, 0.35 ) * uPerson2.x + reflectedLight.indirectDiffuse * open;
+  outgoingLight = reflectedLight.directDiffuse * mix( 1.0, open, 0.35 ) * uPerson2.x + reflectedLight.indirectDiffuse * open * 1.25;
   vec3 r = reflect( - V, normal ); float ry = dot( r, up ), blur = 1.0 - sheen;
   // What iron mirrors out of doors: the ground, a dark line of trees and walls, the bright foot of the sky, the sky.
   vec3 world = mix( earth, vec3( 0.045, 0.050, 0.052 ), smoothstep( -0.30 - blur * 0.5, 0.02, ry ) );
@@ -702,7 +702,7 @@ const PERSON_OUT = /* glsl */`
 }
 `;
 function createPersonMaterial(head: THREE.Texture): THREE.MeshToonMaterial {
-  const m = new THREE.MeshToonMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });
+  const m = new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.FrontSide });
   m.name = 'person';
   m.onBeforeCompile = (s) => {
     s.uniforms.uSunk = worldUniforms.uSunk; s.uniforms.uBodies = styleUniforms.uBodies; s.uniforms.uAround = aroundUniforms.uAround; Object.assign(s.uniforms, personUniforms); s.uniforms.uHead = { value: head };
@@ -713,7 +713,7 @@ function createPersonMaterial(head: THREE.Texture): THREE.MeshToonMaterial {
     s.fragmentShader = s.fragmentShader.replace('#include <gradientmap_pars_fragment>', PERSON_RAMP).replace('#include <lights_fragment_begin>', SOFT_LIGHTS)
       .replace('void main() {', `${SKIN_FRAG_PARS}\n${PERSON_FRAG_PARS}${SUNK_GLSL}uniform vec4 uAround;\nuniform vec4 uBodies;\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${PERSON_COLOR}\n${SKIN_FRAG_COLOR.replace('uBodies.w )', '1.0 )').replace('( 1.0 - 0.34 * smoothstep( 0.30, 0.85, grey ) )', '1.0')}`)
-      .replace('#include <normal_fragment_maps>', 'normal = normalize( vTurn * normalize( normalize( vBindN ) - ( bend - vBindN * dot( bend, vBindN ) ) * 1.0 ) );')
+      .replace('#include <normal_fragment_maps>', 'normal = ( gl_FrontFacing ? 1.0 : - 1.0 ) * normalize( vTurn * normalize( normalize( vBindN ) - ( bend - vBindN * dot( bend, vBindN ) ) * 1.0 ) );')
       .replace('#include <opaque_fragment>', `${PERSON_OUT}\n${tail}\n#include <opaque_fragment>`)
       .replace('#include <fog_fragment>', SKIN_FOG);
   };

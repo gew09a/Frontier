@@ -27,7 +27,7 @@ def shield(T, w=.50, h=.68, face_c='#6d2724', rim_c='#77797b', boss='#8d7a52', d
     for a in range(nt + 1):
         q = a / nt; hw = w / 2 * (1 if q < .34 else np.sqrt(max(0, 1 - ((q - .34) / .66) ** 2.15)) + .004)
         for b in range(nu + 1): s = b / nu * 2 - 1; X = hw * s; g[a, b] = c + lng * (h * (.42 - q) + .018 * (1 - q) * (1 - s * s) * 0) + wid * X - out * (X * X * .95) + out * .04
-    n = normals(g); s = np.sign((n * out).sum()); sh = plate(g, W, face_c, .012, .020, high=.005, trim=rim_c, layer='wood', gloss=.28, metal=0., name='shield', flip=s < 0); q = np.linalg.norm(sh.c - rgb(rim_c), axis=1) < .02; o = [sh]
+    n = normals(g); s = np.sign((n * out).sum()); sh = plate(g, W, face_c, .012, .020, high=.005, trim=rim_c, layer='wood', gloss=.28, metal=0., name='shield'); inner = plate((g - n * s * .0135)[:, ::-1], W, wood, .001, 0, layer='wood', gloss=.15, metal=0., name='shieldback', flip=True); q = np.linalg.norm(sh.c - rgb(rim_c), axis=1) < .02; o = [sh, inner]
     if device: o += device(g, n * s, W)
     bc = c + out * .043; rs = [(0, .062, .0), (.010, .060, .0), (.026, .048, 0), (.040, .026, 0), (.045, .006, 0)]; o.append(tube([bc + out * a for a, _, _ in rs], [r for _, r, _ in rs], W, boss, n=14, up=lng, layer='steel', gloss=.6, metal=1.))
     T.add(o)
@@ -39,7 +39,7 @@ def cloth_from_body(T, bones, keep, pad, sub=True):
 def body_col(T): v, f, _, i = subset(T.P.v, T.P.faces); return v, f
 
 def finish(T, name, skin='#c99a7c', hair='#4a3324', eye='#5d6f78', grip='shield', look=None, look2=None, grime=.3, mud=.5, hide=(), brow=1., dust=(.36, .30, .22), **pf):
-    P = T.P; t = time.time(); pic, uv, M = face.paint(P, skin=skin, hair=hair, eyes=eye, brows=brow, grime=grime * .55, **pf); Image.fromarray(pic[..., :3]).save(f'{OUT}/{name}.png', optimize=True)
+    P = T.P; t = time.time(); tuck(T); pic, uv, M = face.paint(P, skin=skin, hair=hair, eyes=eye, brows=brow, grime=grime * .55, **pf); Image.fromarray(pic[..., :3]).save(f'{OUT}/{name}.png', optimize=True)
     ev, ef, ec = face.eye_colours(P, eye); e = Piece(ev, ef, np.tile(only('head'), (len(ev), 1)), ec, 'skin', .93, 0., 80, 'eyes', dirt=0); e.c = np.where(e.c <= .0031308, e.c * 12.92, 1.055 * np.maximum(e.c, 1e-9) ** (1 / 2.4) - .055); T.add(e)
     # skin that something covers closely is not drawn
     cover = [p for p in T.pieces if p.name not in ('eyes', 'hair')]; vs, fs, o = [], [], 0
@@ -73,12 +73,12 @@ def A_warrior(helm=False):
     P = Person(tall=1.95, heads=7.4, muscle=.88, weight=.55, height=.55, ideal=.8, age=.60, more={'chin/chin-width-incr': .5, 'chin/chin-bones-incr': .5, 'nose/nose-hump-incr': .4}); T = Tailor(P); st, br, red = '#8d9195', '#7d6640', '#6b2521'
     shirt(T, '#4a2a24', sleeve=.98, pad=.010, grow=.07, tris=2200); trousers(T, '#3a322b', end=.16, tris=1500)
     T.add(T.cuirass(st, br, neck=.95), T.gorget(st, br), T.pauldron(st, br, pad=.030, spread=1.95), T.arms(st, br), T.gauntlet(st, br), T.fauld(st, br, lames=3, a=.02, b=.52, pad=.016), T.tassets(st, br, t0=.04, t1=.36), T.legs(st, br), T.shoe(st, layer='steel', metal=1., gloss=.55, lames=4)); T.add(T.belt('#3b2a20', P.at[BI['hips']][1] + .10, w=.05, pad=.030))
-    skirt(T, red, P.at[BI['hips']][1] + .08, .52, u=(-.42, .42), flare=1.05, pleats=7, amp=.006, nu=30, tris=700, pad=.05, trim='#8b7347', trimw=.02, more=[p for p in T.pieces if p.name in ('fauld', 'tasset', 'cuisse')])
-    cape(T, red, length=1.22, more=[p for p in T.pieces if p.name in ('back', 'pauldron')], tris=1600)
+    skirt(T, red, P.at[BI['hips']][1] + .08, .52, u=(-.42, .42), flare=1.05, pleats=9, amp=.007, name='tabard', nu=30, tris=700, pad=.05, trim='#8b7347', trimw=.02, more=[p for p in T.pieces if p.name in ('fauld', 'tasset', 'cuisse')])
+    cape(T, red, length=1.22, more=[p for p in T.pieces if p.name in ('back', 'pauldron')])
     sword(T); shield(T, face_c=red)
     if helm: helmet(T, st, br)
     else: hair(T, '#3c2b20', 'short')
-    beard(T, '#3f2d21', length=.026, n=220)
+    beard(T, '#3f2d21', length=.014)
     finish(T, 'A_warrior' + ('_helm' if helm else ''), hair='#3c2b20', skin='#bd8f70', look=[.32, .3, .8, 1.02], look2=[1., .9, 1.05, 0], stubble=.8, years=.3, scars=[(-.052, .035, -.030, -.012, .0011)])
 def by(T, *names): return [p for p in T.pieces if p.name in names]
 @cast
@@ -95,11 +95,11 @@ def B_warrior(helm=False):
     T.add(T.tube_plate('knee', .26, .76, {'legL': .5, 'shinL': .5}, st, None, .020, .005, u=(-1.2, 1.5), nu=14, nt=7, gloss=.5, extra=lambda u, t, p, q: .012 * np.exp(-(u / .5) ** 2) * np.sin(q * np.pi), name='poleyn'))
     T.add(T.shoe('#3d2d21', pad=.008), T.shaft('#3d2d21', top=.14, cuff=.09, cuffpaint='#4d3a2a'))
     P0 = P.F[BI['hips']]; T.add(T.pouch([-.150, h + .02, .125], (.09, .10, .04), np.c_[unit(np.array([.8, 0, .6])), [0, 1, 0], unit(np.array([-.6, 0, .8]))], only({'hips': .8, 'legR': .2}), '#5a422d'))
-    cape(T, '#4d4a3f', length=1.05, more=by(T, 'surcoat', 'pauldron'), tris=1700, width=.58)
+    cape(T, '#4d4a3f', length=1.05, more=by(T, 'surcoat', 'pauldron'), width=.60)
     sword(T, blade='#9a9d9f', hilt='#6d6a62', grip='#3f3024', long=.90); shield(T, face_c='#6a4030', rim_c='#5f5e5a', boss='#77766f', w=.48, h=.62)
     if helm: helmet(T, st, None, kind='kettle', coif='#74777a', comb=.008)
     else: hair(T, '#5b4a38', 'short'); 
-    beard(T, '#5a4836', length=.034, n=230)
+    beard(T, '#5a4836', length=.024)
     finish(T, 'B_warrior' + ('_helm' if helm else ''), hair='#55442f', skin='#b98a6b', eye='#5a6a5e', stubble=.9, years=.7, look=[0., 0., 1., .92], look2=[1., 1., .95, 0], grime=.38, mud=.75)
 @cast
 def C_warrior(helm=False):
@@ -109,8 +109,8 @@ def C_warrior(helm=False):
     T.add(T.cuirass(st, br, neck=.96, pad=.018, keel=.030, waist=.006, flutes=9, rim=.008), T.gorget(st, br, high=.85, lames=3, pad=.012, flare=.030, rim=.006), T.pauldron(st, br, lames=5, pad=.026, spread=1.75, ridge=.022, end=.62, flare=.020, rim=.005, crest=.030), T.arms(st, br, wing=.045, rim=.005), T.gauntlet(st, br, cuff=.050), T.fauld(st, br, lames=4, a=.02, b=.60, pad=.012, rim=.005, dip=.09, flare=.018), T.tassets(st, br, t0=.05, t1=.46, u=(-.5, 1.1), point=.10, ridge=.016, rim=.005), T.legs(st, br, keel=.013, wing=.040, rim=.005), T.shoe(st, layer='steel', metal=1., gloss=.4, lames=5, point=.035))
     for p in T.pieces:
         if p.layer == 'steel': p.gloss = .42; r = np.clip(face.value_noise(p.v, 26, 4) * .8 + face.value_noise(p.v, 90, 6) * .5 - .05, 0, 1)[:, None]; p.c = p.c * (1 - r * .75) + rgb('#6a3d22') * r * .75
-    T.add(T.belt('#2a1f18', h + .09, w=.04, pad=.030, metal='#5a4c38', tilt=-.02)); skirt(T, rag, h + .08, .22, flare=1.25, pleats=9, amp=.012, tris=2000, pad=.030, ragged=.26, more=by(T, 'cuisse'), u=(1.25, 2 * np.pi - 1.25), nu=80); skirt(T, '#4a2320', h + .08, .40, u=(-.34, .34), flare=1.0, amp=.005, nu=26, tris=600, pad=.055, ragged=.14, more=by(T, 'fauld', 'tasset'))
-    cape(T, rag, length=1.42, ragged=.34, more=by(T, 'back', 'pauldron'), tris=2200, width=.60)
+    T.add(T.belt('#2a1f18', h + .09, w=.04, pad=.030, metal='#5a4c38', tilt=-.02)); skirt(T, rag, h + .08, .22, flare=1.25, pleats=9, amp=.012, tris=2000, pad=.030, ragged=.26, more=by(T, 'cuisse'), u=(1.25, 2 * np.pi - 1.25), nu=80); skirt(T, '#4a2320', h + .08, .40, u=(-.34, .34), flare=1.0, amp=.005, nu=26, tris=600, name='tabard', pad=.055, ragged=.14, more=by(T, 'fauld', 'tasset'))
+    cape(T, rag, length=1.42, ragged=.34, more=by(T, 'back', 'pauldron'), width=.62)
     sword(T, blade='#77787a', hilt='#4b4238', grip='#241a16', long=1.04, wide=.046, guard=.25); shield(T, face_c='#3a2422', rim_c='#4b4a47', boss='#54524e', w=.44, h=.78)
     if helm: helmet(T, st, br, kind='barbute', comb=.024, rim=.005, gloss=.42)
     else: hair(T, '#241d1b', 'long')
