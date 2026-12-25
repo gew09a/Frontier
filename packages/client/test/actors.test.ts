@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { EntityFull } from '@frontier/shared';
+import { hashString, type EntityAfar, type EntityFull } from '@frontier/shared';
 import { createActors } from '../src/game/Actors.ts';
 import { createEventBus } from '../src/game/EventBus.ts';
 import { GameState } from '../src/game/State.ts';
@@ -34,9 +34,9 @@ function stage(others: { id: number; z: number }[]) {
     },
   });
   for (const o of [{ id: 1, z: 0 }, ...others]) state.enter(full(o.id, o.z), 0, 0);
-  // Bodies are built two per frame, in order.
+  // Bodies are built two per frame at least, in order.
   const counts = () => [...asked.values()];
-  return { actors, state, counts, dressed };
+  return { actors, state, counts, dressed, built: () => [...asked.keys()] };
 }
 
 describe('animating a crowd', () => {
@@ -80,5 +80,16 @@ describe('what people wear', () => {
     for (let i = 0; i < 5; i++) actors.update(DT);
     expect(other!.looks).toEqual([old, now]);
     expect(me!.looks).toHaveLength(1);
+  });
+});
+
+describe('building whoever comes into sight', () => {
+  it('takes the nearest first, and as many a second whether there are many pictures or few', () => {
+    const { actors, state, built } = stage([]), at = [-140, -88, -121, -105];
+    actors.update(DT);
+    for (const [i, z] of at.entries()) state.enterAfar({ id: 20 + i, k: 'enemy', d: 'wolf', n: 'Wolf', lvl: 1, x: 0, z, h: 0, yaw: 0, st: 'idle' } as unknown as EntityAfar, 0, 4);
+    actors.update(1 / 10);
+    // Building costs nothing here, so there is time for all of them in one long picture.
+    expect(built().slice(1)).toEqual([88, 105, 121, 140].map((m) => `${hashString(`wolf:${20 + at.indexOf(-m)}`)}`));
   });
 });

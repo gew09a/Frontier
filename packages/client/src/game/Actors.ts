@@ -12,6 +12,8 @@ import type { GameEntity, GameState } from './State.ts';
 const VIEWS_PER_FRAME = 2;
 /** Behind a cover there is no picture to be late for: ms of building people in each. */
 const COVERED_MS = 40;
+/** And otherwise a share of the time, not so many a picture: where pictures are few, whoever comes along the road would be built when he is at the door. */
+const BUILDING = 0.15, BUILDING_MOST_MS = 30;
 /** Seconds to come into sight: out of a door, out of the air, and at the edge of what one can see; and to go again. */
 const COMES_S = 0.45, COMES_AFAR_S = 1.4, GOES_S = 0.5;
 const FOOTSTEP_RANGE = 24;
@@ -202,6 +204,11 @@ export function createActors(d: ActorsDeps): Actors {
     e.moved = false;
     if (!o.matrixAutoUpdate) { o.updateMatrix(); o.matrixWorldNeedsUpdate = true; }
   };
+  const nextAfar = (meX: number, meZ: number): GameEntity | null => {
+    let next: GameEntity | null = null, best = Infinity;
+    for (const e of state.afar.values()) { if (e.view || e.viewFailed) continue; const d2 = (e.x - meX) ** 2 + (e.z - meZ) ** 2; if (d2 < best) { best = d2; next = e; } }
+    return next;
+  };
   /** One body in one picture. */
   const show = (e: GameEntity, dt: number, serverNow: number, meX: number, meZ: number, covered: boolean): void => {
     let v = e.view;
@@ -235,21 +242,22 @@ export function createActors(d: ActorsDeps): Actors {
     get complete() { for (const e of state.entities.values()) if (e.view ? e.view.dressing : !e.viewFailed) return false; return true; },
     update(dt, covered = false) {
       let budget = VIEWS_PER_FRAME;
-      const until = covered ? performance.now() + COVERED_MS : 0, serverNow = state.serverNow();
+      const until = performance.now() + (covered ? COVERED_MS : Math.min(BUILDING_MOST_MS, dt * 1000 * BUILDING)), serverNow = state.serverNow();
       const meX = state.me?.x ?? 0, meZ = state.me?.z ?? 0;
       frameNo++;
       frameS += (dt - frameS) * 0.05;
       frustum.setFromProjectionMatrix(toClip.multiplyMatrices(d.camera.projectionMatrix, d.camera.matrixWorldInverse));
       for (const e of state.entities.values()) {
-        if (!e.view && !e.viewFailed && (e.isSelf || budget-- > 0 || (covered && performance.now() < until))) e.view = build(e);
+        if (!e.view && !e.viewFailed && (e.isSelf || budget-- > 0 || performance.now() < until)) e.view = build(e);
         show(e, dt, serverNow, meX, meZ, covered);
       }
-      // Those far off when everybody near has a body: one at a time, nobody is waiting for them.
-      let spare = covered ? performance.now() < until : budget >= VIEWS_PER_FRAME;
-      for (const e of state.afar.values()) {
-        if (!e.view && !e.viewFailed && spare) { e.view = build(e); spare = covered && performance.now() < until; }
-        show(e, dt, serverNow, meX, meZ, covered);
+      // Those far off when everybody near has a body, and of them whoever is nearest.
+      for (let spare = budget >= VIEWS_PER_FRAME || performance.now() < until; spare; spare = performance.now() < until) {
+        const e = nextAfar(meX, meZ);
+        if (!e) break;
+        e.view = build(e);
       }
+      for (const e of state.afar.values()) show(e, dt, serverNow, meX, meZ, covered);
       letGo(dt);
       seen = counting; counting = 0;
     },

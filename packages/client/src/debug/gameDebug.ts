@@ -115,6 +115,7 @@ export function installGameDebug(game: Game): GameDebug {
     stands(r) { const p = state.me; return p ? game.standsWithin(p.x, p.z, r) : 0; },
     get drawCalls() { return renderer.stats.drawCalls; },
     get triangles() { return renderer.stats.triangles; },
+    get held() { const { programs, geometries, textures } = renderer.stats; return { programs, geometries, textures }; },
     get pixelRatio() { return renderer.pixelRatio; },
     skyline: (columns) => renderer.skyline(columns),
     get net() {

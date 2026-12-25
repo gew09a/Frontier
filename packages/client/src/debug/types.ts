@@ -90,6 +90,8 @@ export interface GameDebug {
   stands(r: number): number;
   readonly drawCalls: number;
   readonly triangles: number;
+  /** What the graphics card has been given so far. */
+  readonly held: { programs: number; geometries: number; textures: number };
   readonly pixelRatio: number;
   /** Height of the land and the buildings against the sky, for each of `columns` columns of the picture (0..1 from the bottom). */
   skyline(columns: number): number[];

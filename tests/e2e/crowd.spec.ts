@@ -141,12 +141,15 @@ test('nobody waits in front of the first picture of a country', async ({ page })
   // Without this the painter of this machine is spared the work, and there is nothing to see.
   await join(page, { classId: 'mage', name: 'Newcomer', quality: 'high', prime: true, scene: 'briarvale' });
   const look = async (where: string): Promise<{ longest: number; render: number }> => {
-    await read(page, (d) => { d.frames(); });
+    // Nothing is painted from here on, or `render` waits for the painter: a picture takes him a second.
+    await page.evaluate(() => (window as unknown as { __blind?: (on: boolean) => void }).__blind?.(true));
+    const had = await read(page, (d) => { d.frames(); return d.held; });
     // Once round, and a few steps: whatever is behind one has to be there as well.
     for (let i = 0; i < 12; i++) { await page.evaluate((a) => { window.__GAME_DEBUG__!.look(a, 0.15); window.__GAME_DEBUG__!.setMove(Math.sin(a), Math.cos(a)); }, (i / 12) * Math.PI * 2); await page.waitForTimeout(700); }
     await page.evaluate(() => window.__GAME_DEBUG__!.setMove(0, 0));
-    const f = (await read(page, (d) => d.frames()))!, a = await read(page, (d) => d.arrival);
-    console.log(`arrived in ${where} after ${(a.ms / 1000).toFixed(1)} s, ${a.whole ? 'with everything' : 'NOT with everything'}: ${f.frames} pictures, longest ${f.longest} ms (${f.hitchIn} ${f.hitchPart}), worst hundredth ${f.worst} ms; longest of each: ${Object.entries(f.peak).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+    const f = (await read(page, (d) => d.frames()))!, a = await read(page, (d) => d.arrival), has = await read(page, (d) => d.held);
+    await page.evaluate(() => (window as unknown as { __blind?: (on: boolean) => void }).__blind?.(false));
+    console.log(`arrived in ${where} after ${(a.ms / 1000).toFixed(1)} s, ${a.whole ? 'with everything' : 'NOT with everything'}: ${f.frames} pictures, longest ${f.longest} ms (${f.hitchIn} ${f.hitchPart}), worst hundredth ${f.worst} ms; longest of each: ${Object.entries(f.peak).map(([k, v]) => `${k} ${v}`).join(', ')}; new for the card since: ${has.programs - had.programs} programs of ${has.programs}, ${has.geometries - had.geometries} geometries of ${has.geometries}, ${has.textures - had.textures} textures of ${has.textures}`);
     return { longest: f.longest, render: f.peak.render };
   };
   await page.waitForFunction(() => window.__GAME_DEBUG__!.zone === 'briarvale' && !document.querySelector('.cover:not([hidden])'), null, { timeout: 240_000 });

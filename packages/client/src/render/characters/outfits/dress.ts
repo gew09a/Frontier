@@ -148,10 +148,10 @@ export function cancel(f: Fitting | null): void {
 }
 
 /** Milliseconds of tailoring per picture. It can run over by one part of a garment. */
-const PER_FRAME_MS = 2.5, COVERED_MS = 30;
+const PER_FRAME_MS = 2.5, SHARE = 0.15, MOST_MS = 12, COVERED_MS = 30;
 let spent = 0, share = PER_FRAME_MS;
-/** Nobody sees the world yet: then there is no picture to be late for. */
-export function hurryTailors(on: boolean): void { share = on ? COVERED_MS : PER_FRAME_MS; }
+/** How long the last picture took: where there are few of them each has to do more, or a stranger is dressed when he is long past. `covered`: nobody sees the world yet, so there is no picture to be late for. */
+export function tailorTime(dt: number, covered: boolean): void { share = covered ? COVERED_MS : Math.max(PER_FRAME_MS, Math.min(MOST_MS, dt * 1000 * SHARE)); }
 const asked = new Set<object>();
 /** Work on what has been ordered. Called once per picture by everybody who is waiting; together they get one share. Somebody asking a second time means that the next picture has begun. */
 export function work(who: object): void {

@@ -16,7 +16,7 @@ const VIEW_FAR = 900, VIEW_NEAR = 0.1;
 /** Parts of a scenery that are not in the same place in the next picture, or are only painted on the sky. */
 const PASSING: ReadonlySet<string> = new Set(['sky', 'skyline', 'puffs', 'drift', 'foliage', 'motes']);
 
-export interface RenderStats { drawCalls: number; triangles: number }
+export interface RenderStats { drawCalls: number; triangles: number; /** What the card holds by now. */ programs: number; geometries: number; textures: number }
 
 export type RenderQuality = 'auto' | 'low' | 'high';
 export interface RendererOptions { quality: RenderQuality; settings: ClientSettings; /** See `Renderer.ahead`. */ prime?: boolean }
@@ -55,7 +55,7 @@ const PAINTERS = /swiftshader|llvmpipe|softpipe|basic render/i;
 function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): GraphicsBackend {
   const gl = new THREE.WebGLRenderer({ canvas, antialias, powerPreference: 'high-performance', stencil: false });
   applyRendererGrade(gl);
-  const stats: RenderStats = { drawCalls: 0, triangles: 0 };
+  const stats: RenderStats = { drawCalls: 0, triangles: 0, programs: 0, geometries: 0, textures: 0 };
   // Made when first wanted. Null after a failure: the game goes on without.
   let finish: Finish | null | undefined, finished = false, primer: Primer | null = null;
   const px = new THREE.Vector2();
@@ -74,6 +74,7 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
       clock?.end();
       stats.drawCalls = gl.info.render.calls;
       stats.triangles = gl.info.render.triangles;
+      stats.programs = gl.info.programs?.length ?? 0; stats.geometries = gl.info.memory.geometries; stats.textures = gl.info.memory.textures;
     },
     async compile(scene, camera) {
       // Without this extension there is nothing to wait for, and three.js complains about being asked to.
