@@ -74,10 +74,12 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     const settled = Math.round(performance.now() - t1), built = env.terrain.stats.built - before;
     // Portraits are painted while a picture is drawn, a few at a time.
     while (env.portraits.waiting) env.portraits.paint(renderer);
-    for (let t = 0; t < 7; t += 0.1) env.update(0.1, (clock += 0.1), focus, camera);
+    // &quick=1: only counted, not looked at.
+    const quick = s.has('quick');
+    for (let t = 0; t < (quick ? 0.4 : 7); t += 0.1) env.update(0.1, (clock += 0.1), focus, camera);
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure;
     const t2 = performance.now();
-    for (let i = 0; i < 60; i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
+    for (let i = 0; i < (quick ? 2 : 60); i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
     // As if nobody were told from the ground he stands on: to compare.
     if (s.has('alike')) aroundUniforms.uAround.value.w = 0;
     return { x: Math.round(x), y: Math.round(y), z: Math.round(z), fetchMs: fetched, createMs: created, helped: env.labour.helped, settleMs: settled, built, updateMs: +((performance.now() - t2) / 60).toFixed(3), slots: env.terrain.stats.slots, ...env.models.stats, ...env.woods.stats, portraits: env.portraits.made, home: env.air.mix.home };
