@@ -65,7 +65,7 @@ const TAPE: Piece = meeting({
 
 // ── From Wethercross down to Nether Staithe ─────────────────────────────────────
 
-/** Piers Lannock has asked Dawnhold for men, and has filled in the form. */
+/** Piers Lannock has asked Dawnhold for men, and has filled in the form. This is what they had. */
 const MEN: Piece = meeting({
   id: 'men', title: 'The Men', body: 'folk_reeve', name: 'A Clerk From Dawnhold', comes: 'Somebody in good shoes is hurrying after you',
   meant: (p) => here(p) && (p.level >= 10 || did(p, 'downriver', 'chandler')),
@@ -75,8 +75,8 @@ const MEN: Piece = meeting({
       case 1: keepUp(zone, e, p); if (speak(m, [['Nether Staithe has asked for men.', 2800], ['There\'s a form for it. "Number of men required."', 3200], ['I\'m the men.', 2200]])) return on(m, 2, 'Stand still, or walk on'); return null;
       case 2:
         look(e, p.move);
-        if (far(e, p) > 9) { says(zone, e, 'I\'ll put that the road was busy!'); run.last = 'He is writing you down. There is no column for it.'; return on(m, 4); }
-        return p.spd < 0.5 && age > 3000 ? on(m, 3, 'He is looking at your boots') : null;
+        if (far(e, p) > 9) { says(zone, e, 'I\'ll put that the road was busy!'); run.last = 'She is writing you down. There is no column for it.'; return on(m, 4); }
+        return p.spd < 0.5 && age > 3000 ? on(m, 3, 'She is looking at your boots') : null;
       case 3: look(e, p.move); if (speak(m, [['You\'ve been in a fight. Is that... do the men do that?', 3600], ['I do a very clear hand. I thought that it might be that sort of men.', 3800], ['They gave me this, for whoever\'s in charge. I should think that\'s you.', 3400]])) return on(m, 4); return null;
       default: return leaves(m) ? 'good' : null;
     }

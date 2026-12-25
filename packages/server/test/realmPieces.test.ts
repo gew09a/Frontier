@@ -212,13 +212,14 @@ describe('those one meets on the road', () => {
 
 describe('over a real connection', () => {
   // The simulation alone does not show it: what comes along has to be told to somebody, too.
-  // The cart needs half a minute until one can see it, and more where the machine has other things to do.
   it.each([['fourth', 'stone_cart', 1], ['goose', 'goose', 1], ['hue', 'folk_miner', 1], ['drove', 'sheep', 6], ['post', 'ram', 1]] as const)('%s is seen by whoever is there, and throws nobody out', async (name, body, n) => {
     const s = await bootServer({ zones: [SANDBOX, CONTINENT], startZone: 'continent', devCommands: true });
     try {
       const b = await createBot({ url: s.url, joinTimeoutMs: 60_000 }), before = new Set(b.entities.keys());
       b.send({ t: 'dev', cmd: { k: 'god', on: true } });
       b.send({ t: 'dev', cmd: { k: 'event', name } });
+      // The cart is half a minute away from the milestone: a few steps towards it.
+      const { at } = REALM_PIECES.find((q) => q.id === `piece:${name}`)!; if (name === 'fourth') b.send({ t: 'dev', cmd: { k: 'teleport', x: at.x, z: at.z } });
       await b.waitFor(`somebody of the ${name}`, () => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length >= n, 90_000);
       // What one is told is what one sees: a man up a post is up a post, not in it.
       if (name === 'post') { const man = [...b.entities.values()].find((e) => e.n === 'A Man Up a Post'); expect(man?.h).toBeGreaterThan(1.5); }
