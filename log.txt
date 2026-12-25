@@ -1,15 +1,10 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/aldermark.test.ts (12 tests) 76425ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 70040ms
-     ✓ remembers who was killed, also while nobody is there 674ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4759ms
-
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  20:12:38
-   Duration  81.19s (tests 94%, transform 5%, import 1%)
+  34.4 in
+  61.8 picture n1-road 20,38.2,-190 people 0 foes 8
+  84.8 picture n2-gold 151,1.9,57 people 6 foes 6
+ 115.2 picture n3-lark 0,6.9,20 people 1 foes 4
+ 315.2 FAILED n4 page.waitForFunction: Timeout 200000ms exceeded.
+ 342.8 picture n5-farms -1849,27.8,1561 people 0 foes 19
+ 372.9 picture n6-town -2200,21.5,1395 people 0 foes 3
+ 405.0 picture n7-frost -1074,63.3,1588 people 3 foes 20
+ 405.4 | [server] Una left
 
