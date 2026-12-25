@@ -1,11 +1,11 @@
-q=auto    11.2 s  the form is there
-q=auto    17.7 s  login: 834 ms between two pictures
-q=auto    23.1 s  login, later: 879 ms between two pictures
-q=auto    29.5 s  a class chosen
-q=auto    34.6 s  choosing: 516 ms between two pictures
-q=auto    38.0 s  typed
-q=auto    41.4 s  in the world
-q=auto    47.6 s  world: 3081 ms between two pictures
+q=auto     9.5 s  the form is there
+q=auto    16.0 s  login: 164 ms between two pictures
+q=auto    24.1 s  login, later: 2626 ms between two pictures
+q=auto    34.2 s  a class chosen
+q=auto    39.2 s  choosing: 139 ms between two pictures
+q=auto    39.3 s  typed
+q=auto    43.1 s  in the world
+q=auto    53.0 s  world: 4933 ms between two pictures
 [server] listening on http://127.0.0.1:8961 (ws at /ws), dev commands on, saving nothing
 [server] Wilmot joined as mage
 [server] Wilmot left
