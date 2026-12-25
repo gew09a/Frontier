@@ -81,7 +81,8 @@
 .stats__v { font: 700 16px/1.15 var(--sans); text-align: right; }
 .stats__note { grid-column: 1 / 3; margin-top: -2px; font-size: 12px; line-height: 1.15; color: var(--on-parch-dim); }
 .stats__roles { display: flex; gap: 5px; margin-top: 4px; }
-.hud .pick { padding: 2px 9px; font-size: 13px; color: var(--on-parch); background: linear-gradient(var(--dip-hi) 0 45%, var(--dip) 45%); border: 2.5px solid var(--ink); }
+/* The login screen has a .pick of its own, and its columns came along into every row of tabs. */
+.hud .pick { display: inline-block; padding: 2px 9px; font-size: 13px; color: var(--on-parch); background: linear-gradient(var(--dip-hi) 0 45%, var(--dip) 45%); border: 2.5px solid var(--ink); }
 .hud .pick.is-on { background: var(--pick); }
 
 .loot { display: grid; gap: 7px; }

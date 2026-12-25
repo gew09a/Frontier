@@ -16,7 +16,7 @@ import { createItemCell, itemTip, verdictFor, type ItemCell } from './items.ts';
  */
 export interface CraftWindow extends Part, Dialog { toggle(): void; /** The stores, from the bag. */ stores(): void }
 type Page = TradeId | 'stores';
-const FEW_CUTS = 3;
+const FEW_CUTS = 3, MADE_MS = 9000;
 
 export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): CraftWindow {
   const { state, intents } = ui.g;
@@ -33,8 +33,11 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   div('craft__h', mid, 'It takes'); const bill = div('craft__bill', mid);
   div('craft__h', mid, 'Cut for'); const aims = div('craft__aims', mid), cuts = div('craft__cuts', mid), more = h('button', 'craft__lay craft__more', mid, { type: 'button', tabindex: '-1' });
   // ── Right: the thing itself ──
-  const right = div('craft__right', work), shown = div('craft__thing', right), foot = div('craft__foot', right), make = h('button', 'btn btn--big craft__make', foot, { type: 'button', tabindex: '-1' }), makeText = textOf(h('span', '', make)), note = textOf(div('craft__note', foot));
-  for (const b of [make, lay, more]) keepFocusOut(b);
+  const right = div('craft__right', work), shown = div('craft__thing', right), foot = div('craft__foot', right), make = h('button', 'btn btn--big craft__make', foot, { type: 'button', tabindex: '-1' }), makeText = textOf(h('span', '', make)), note = textOf(div('craft__note', foot)), wear = h('button', 'btn btn--plain craft__wear', foot, { type: 'button', tabindex: '-1', text: 'Put it on' });
+  /** What has just been made: it lies in the bag, and the next question is whether one wears it. */
+  let last: { uid: string; tale: boolean; until: number } | null = null;
+  wear.addEventListener('click', () => { if (last) intents.equip(last.uid); last = null; dirty = true; });
+  for (const b of [make, lay, more, wear]) keepFocusOut(b);
   let all_ = false; more.addEventListener('click', () => { all_ = true; dirty = true; });
 
   const near = (t: TradeId): number | null => { const me = state.me; if (!me) return null; for (const e of state.entities.values()) if (e.meta.station === t && Math.hypot(e.x - me.x, e.z - me.z) <= WORK_REACH + 0.3) return e.id; return null; };
@@ -119,13 +122,15 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     const some = usable.filter((x) => x.role === cut.role), rank = new Map(rankCuts(p, m, some, Math.max(1, hand.hand), state.inv ?? null, cls).map((x, i) => [x.id, i])), few = all_ ? some : some.filter((x) => rank.get(x.id)! < FEW_CUTS || x === cut);
     more.hidden = all_ || few.length === some.length; more.textContent = `${some.length - few.length} more ways to cut it`;
     cuts.replaceChildren(...few.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!).map((x) => { const b = h('button', `craft__cut ${x.id === cut.id ? 'is-chosen' : ''}`, null, { type: 'button', tabindex: '-1' }); keepFocusOut(b); const n = div('craft__cutName', b, cutName(x.id).replace(/^of (the )?/, '')); if (rank.get(x.id) === 0) div('craft__best', n, 'suits you'); div('craft__cutSub', b, cutPoints(p, m, x, hand.hand)); b.addEventListener('click', () => take(x.id)); return b; }));
-    bill.replaceChildren(...plan.bill.map((l, i) => { const id = l.of[0]?.[0] ?? '', r = div(`craft__line ${l.have < l.need ? 'is-short' : ''}`); div(`craft__pic ${goodIcon(id || (i === 0 ? m.id : idOf(lineName(l, m, i))))}`, r); div('craft__lineName', r, l.of.length > 1 ? l.of.map(([x, n]) => `${n} ${materialOf(x)!.name}`).join(', ') : materialOf(id)?.name ?? lineName(l, m, i)); div('craft__have', r, `${Math.min(l.have, 999)} / ${l.need}`); return r; }));
+    bill.replaceChildren(...plan.bill.map((l, i) => { const id = l.of[0]?.[0] ?? '', r = div(`craft__line ${l.have < l.need ? 'is-short' : ''}`); div(`craft__pic ${goodIcon(id || (i === 0 ? m.id : idOf(lineName(l, m, i))))}`, r); div('craft__lineName', r, l.of.length > 1 ? l.of.map(([x, n]) => `${n} ${materialOf(x)!.name}`).join(', ') : materialOf(id)?.name ?? lineName(l, m, i)); div('craft__have', r, `${Math.min(l.of.length === 1 && l.have >= l.need ? goods[id] ?? 0 : l.have, 999)} / ${l.need}`); return r; }));
     if (plan.fee > 0) { const r = div(`craft__line ${plan.why === 'coins' ? 'is-short' : ''}`, bill); div('craft__pic ic', r); div('craft__lineName', r, 'Coal, thread, and the place'); coinRow(r, plan.fee); }
     // The thing.
     shown.replaceChildren(); const pic = div('craft__big', shown); div(`craft__art ${itemIcon(plan.item)}`, pic); itemTip(shown, ui, plan.item, false, '');
     const v = verdictFor(ui, plan.item); pic.classList.toggle('is-better', v === 'better');
     make.disabled = plan.why !== null || state.cast !== null; makeText(o ? 'Make it for them' : 'Make it');
-    note(plan.words || 'As it stands here, to the last point');
+    const made = last && performance.now() < last.until ? last : null, mine = made ? state.inv?.bag.find((i) => i.uid === made.uid) : undefined;
+    wear.hidden = !mine || verdictFor(ui, mine) === 'no';
+    note(made?.tale ? 'Made. It is on its way to them' : mine ? 'Made. It lies in your bag' : plan.words || 'As it stands here, to the last point');
   };
   const idOf = (n: string): string => storeIds.find((x) => materialOf(x)!.name === n) ?? '';
   const storeIds = Object.keys(WHERE);
@@ -149,7 +154,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   ui.on('local:workshop', ({ npc, trade }) => { const o = ordersFor(state.tales, trade)[0]; forOrder = o && state.crafts.now.includes(trade) ? o.tale : null; open(trade, npc); });
   for (const e of ['local:crafts', 'local:inventory', 'local:tales', 'level'] as const) ui.on(e, () => { dirty = true; });
   ui.on('local:crafts', () => { const o = page !== 'stores' && forOrder === null && state.crafts.now.includes(page) && state.crafts.trades[page] === 0 ? ordersFor(state.tales, page)[0] : undefined; if (o) forOrder = o.tale; });
-  ui.on('crafted', (ev) => { if (ev.tale) forOrder = null; if (win.open && !ui.calm) animate(shown, [{ filter: 'brightness(1.8)' }, { filter: 'none' }], 520); });
+  ui.on('crafted', (ev) => { last = { uid: ev.item.uid, tale: ev.tale !== undefined, until: performance.now() + MADE_MS }; dirty = true; if (ev.tale) forOrder = null; if (win.open && !ui.calm) animate(shown, [{ filter: 'brightness(1.8)' }, { filter: 'none' }], 520); });
 
   let stood = false, busy = false;
   return {
@@ -164,6 +169,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
       if (at !== null) { const e = state.entities.get(at), me = state.me; if (!e || !me || Math.hypot(e.x - me.x, e.z - me.z) > 8) { ui.windows.toggle('craft', false); return; } }
       if (state.self?.combat && state.me?.state === 'combat') { ui.windows.toggle('craft', false); return; }
       if (page !== 'stores') { const here = near(page) !== null, b = state.cast !== null; if (here !== stood || b !== busy) { stood = here; busy = b; dirty = true; } }
+      if (last && performance.now() > last.until) { last = null; dirty = true; }
       if (!dirty) return;
       dirty = false;
       const t = page === 'stores' ? null : page, mine = t !== null && state.crafts.now.includes(t);

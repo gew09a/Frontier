@@ -14,9 +14,9 @@ const TAU = Math.PI * 2;
 // ── Metal ──
 interface Rock { stone: string; shade: string; top: string; ore: string; glow: number }
 const ROCKS: Readonly<Record<string, Rock>> = {
-  bloom: { stone: '#6f6252', shade: '#5a4e42', top: '#6c7048', ore: '#c4532c', glow: 0.2 },
-  candle_iron: { stone: '#6a6a6c', shade: '#525357', top: '#7c7c74', ore: '#e0b45c', glow: 0.24 },
-  ewe_iron: { stone: '#c2bca8', shade: '#9f9a88', top: '#8f9a68', ore: '#4d5a72', glow: 0.1 },
+  bloom: { stone: '#6f6252', shade: '#5a4e42', top: '#6c7048', ore: '#a5492e', glow: 0.08 },
+  candle_iron: { stone: '#6a6a6c', shade: '#525357', top: '#7c7c74', ore: '#b8944f', glow: 0.12 },
+  ewe_iron: { stone: '#c2bca8', shade: '#9f9a88', top: '#8f9a68', ore: '#4f5b70', glow: 0.05 },
 };
 function outcrop(r: Rnd, k: Rock, taken: boolean): Prop {
   // Three slabs that lean on each other, and a seam that runs through all of them on one slant.
@@ -25,8 +25,8 @@ function outcrop(r: Rnd, k: Rock, taken: boolean): Prop {
   const seam: Poly[] = [], holes: Poly[] = [];
   // It runs right through, so that it shows on both sides, and it stands out from the stone.
   for (let i = 0; i < 28; i++) {
-    const back = i > 14, t = back ? (i - 15) / 12 : i / 14, x = -0.95 + 1.8 * t, y = 0.86 - 0.52 * t + (r() - 0.5) * 0.13, z = back ? -0.44 + Math.abs(x) * 0.16 + (y - 0.4) * 0.3 - (r() - 0.5) * 0.06 : 0.6 - Math.abs(x) * 0.18 - (y - 0.4) * 0.34 + (r() - 0.5) * 0.06, size = 0.1 + r() * 0.085;
-    if (taken) { if (i % 3 !== 1) holes.push(xf(rock(r, size * 1.15, { detail: 0, cuts: 4 }), { s: [1.2, 0.8, 0.5], p: [x, y, z - (back ? -0.03 : 0.03)], r: [r() * 3, r() * 3, 0] })); } else seam.push(xf(rock(r, size, { detail: 0, cuts: 5 }), { s: [1.25, 0.85, 0.8], p: [x, y, z], r: [r() * 3, r() * 3, -0.28] }));
+    const back = i > 14, t = back ? (i - 15) / 12 : i / 14, x = -0.95 + 1.8 * t, y = 0.86 - 0.52 * t + (r() - 0.5) * 0.13, z = back ? -0.44 + Math.abs(x) * 0.16 + (y - 0.4) * 0.3 - (r() - 0.5) * 0.06 : 0.6 - Math.abs(x) * 0.18 - (y - 0.4) * 0.34 + (r() - 0.5) * 0.06, size = 0.1 + r() * 0.09;
+    if (taken) { if (i % 3 !== 1) holes.push(xf(rock(r, size * 1.15, { detail: 0, cuts: 4 }), { s: [1.2, 0.8, 0.5], p: [x, y, z - (back ? -0.03 : 0.03)], r: [r() * 3, r() * 3, 0] })); } else seam.push(xf(rock(r, size, { detail: 0, cuts: 8, rough: 0.16 }), { s: [1.75, 0.62, 0.6], p: [x, y, z - (back ? -0.035 : 0.035)], r: [(r() - 0.5) * 0.5, (r() - 0.5) * 0.7, -0.3 + (r() - 0.5) * 0.5] }));
   }
   if (seam.length) out.push(part(join(...seam), { c: k.ore, glow: k.glow, v: 0.13, top: 0.32, surf: 'metal' }));
   if (holes.length) out.push(part(join(...holes), { c: '#2b2622', v: 0.05, top: 0 }));
