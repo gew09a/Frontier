@@ -1,27 +1,111 @@
-server stood still for 1379 ms at tick 1
-17 s: ground ready
-24 s: everybody is there
-40 people on one hill, 6 of them flying, 0 to 200 ms, 5 min
-min 1: tick mean 6.6, p95 10.3, max 26 ms, cpu per tick 14.7 (p95 35.7) ms, skipped 0; heap 198, rss 783 MB; 40 players, 1211 enemies (253 awake), 290 cells, 493 blocks; load 1.4
-min 2: tick mean 6.4, p95 9.7, max 41 ms, cpu per tick 12.4 (p95 24.5) ms, skipped 0; heap 209, rss 808 MB; 40 players, 1294 enemies (286 awake), 305 cells, 639 blocks; load 1.2
-min 3: tick mean 6.9, p95 8.9, max 21 ms, cpu per tick 11.9 (p95 19.4) ms, skipped 0; heap 212, rss 805 MB; 40 players, 1566 enemies (334 awake), 367 cells, 527 blocks; load 0.7
-min 4: tick mean 7.1, p95 9.0, max 36 ms, cpu per tick 11.8 (p95 16.9) ms, skipped 0; heap 215, rss 806 MB; 40 players, 1632 enemies (319 awake), 382 cells, 480 blocks; load 0.8
-min 5: tick mean 7.7, p95 10.4, max 29 ms, cpu per tick 12.7 (p95 17.7) ms, skipped 0; heap 222, rss 817 MB; 40 players, 1900 enemies (371 awake), 438 cells, 583 blocks; load 1.0
-50.2 km on foot, 1.1 of them swimming, 86.6 km in the air
-241801 snapshots, 4432 corrections above 5 cm, worst 410.9 cm; this process froze 8 times; 0 disconnected; traffic down 9.7 KB/s each
-   7 walking 6.7 cm: ack 1306 (+2), 11 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.02/0.00/-0.06, input 1.00/-0.05, dashes 0
-   7 walking 13.4 cm: ack 1310 (+4), 10 pending, 46 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.05/0.00/-0.13, input 1.00/-0.05, dashes 0
-   7 walking 10.0 cm: ack 1313 (+3), 10 pending, 56 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.09, input 1.00/-0.05, dashes 0
-   7 walking 6.7 cm: ack 1315 (+2), 11 pending, 54 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.02/0.00/-0.06, input 1.00/-0.05, dashes 0
-   7 walking 13.4 cm: ack 1319 (+4), 10 pending, 41 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.05/0.00/-0.13, input 0.99/-0.11, dashes 0
-   7 walking 10.0 cm: ack 1322 (+3), 10 pending, 51 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.09, input 0.99/-0.11, dashes 0
-   7 walking 6.7 cm: ack 1324 (+2), 11 pending, 49 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.02/0.00/-0.06, input 0.99/-0.11, dashes 0
-   7 walking 12.7 cm: ack 1328 (+4), 10 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.04/0.00/-0.12, input 0.99/-0.11, dashes 0
-   7 walking 8.0 cm: ack 1331 (+3), 10 pending, 51 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
-   7 walking 5.3 cm: ack 1333 (+2), 11 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.02/0.00/-0.05, input 0.99/-0.11, dashes 0
-   7 walking 8.0 cm: ack 1336 (+3), 11 pending, 50 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
-   7 walking 8.0 cm: ack 1339 (+3), 11 pending, 47 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
-   7 walking 10.6 cm: ack 1343 (+4), 10 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.04/0.00/-0.10, input 0.99/-0.11, dashes 0
-   7 walking 8.0 cm: ack 1346 (+3), 10 pending, 50 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
-   7 walking 8.0 cm: ack 1349 (+3), 10 pending, 48 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
-heap from minute 2 to the end: +13.0 MB on 4 cores
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/shared/test/items.test.ts (0 test)
+ ❯ packages/server/test/pieces.test.ts (0 test)
+ ❯ packages/client/test/ui-frontier.test.ts (0 test)
+ ❯ packages/shared/test/aldermark.test.ts (0 test)
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 100ms
+ ❯ packages/server/test/combatWire.test.ts (0 test)
+ ❯ packages/server/test/robust.test.ts (0 test)
+ ❯ packages/client/test/sense.test.ts (0 test)
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 9ms
+ ❯ packages/server/test/townPaper.test.ts (0 test)
+ ❯ packages/client/test/vale-company.test.ts (0 test)
+ ❯ packages/client/test/finds.test.ts (0 test)
+ ❯ packages/server/test/names.test.ts (0 test)
+ ✓ packages/client/test/module-host.test.ts (3 tests) 7ms
+ ❯ packages/server/test/fightLength.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 12 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/client/test/finds.test.ts [ packages/client/test/finds.test.ts ]
+ FAIL  packages/client/test/sense.test.ts [ packages/client/test/sense.test.ts ]
+ FAIL  packages/client/test/ui-frontier.test.ts [ packages/client/test/ui-frontier.test.ts ]
+ FAIL  packages/client/test/vale-company.test.ts [ packages/client/test/vale-company.test.ts ]
+ FAIL  packages/shared/test/aldermark.test.ts [ packages/shared/test/aldermark.test.ts ]
+ FAIL  packages/server/test/combatWire.test.ts [ packages/server/test/combatWire.test.ts ]
+ FAIL  packages/server/test/fightLength.test.ts [ packages/server/test/fightLength.test.ts ]
+ FAIL  packages/server/test/names.test.ts [ packages/server/test/names.test.ts ]
+ FAIL  packages/server/test/pieces.test.ts [ packages/server/test/pieces.test.ts ]
+ FAIL  packages/server/test/robust.test.ts [ packages/server/test/robust.test.ts ]
+ FAIL  packages/server/test/townPaper.test.ts [ packages/server/test/townPaper.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ packages/shared/src/vale/layout.ts:76:1 ]
+    │
+ 76 │ <<<<<<< HEAD
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 79 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 81 │ >>>>>>> big
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: /home/runner/work/Frontier/Frontier/packages/shared/src/vale/layout.ts
+ ❯ transformWithOxc node_modules/vite/dist/node/chunks/node.js:7548:19
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:7623:26
+ ❯ TransformPluginContext.<anonymous> node_modules/vite/dist/node/chunks/node.js:35529:27
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
+ ❯ fetchModule node_modules/vite/dist/node/chunks/node.js:37626:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/shared/test/items.test.ts [ packages/shared/test/items.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ packages/shared/src/vale/layout.ts:76:1 ]
+    │
+ 76 │ <<<<<<< HEAD
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 79 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 81 │ >>>>>>> big
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: /home/runner/work/Frontier/Frontier/packages/shared/src/vale/layout.ts
+ ❯ transformWithOxc node_modules/vite/dist/node/chunks/node.js:7548:19
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:7623:26
+ ❯ TransformPluginContext.<anonymous> node_modules/vite/dist/node/chunks/node.js:35529:27
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  12 failed | 3 passed (15)
+      Tests  37 passed (37)
+   Start at  03:33:03
+   Duration  4.68s (transform 75%, import 17%, tests 6%, worker 3%)
+
+    Isolate  15 workers spawned · ~99ms startup each (spawn + environment, per file)
+             at least ~1.39s faster with isolate: false — reuses workers across files instead of one per file
+
