@@ -1,81 +1,69 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 12182ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 2102ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 3005ms
-   ✓ running it (6)
-     ✓ lets somebody run one place only 632ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 419ms
-     ✓ sends coaches between places that have stables 662ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 537ms
-     ✓ leave something to mend when nobody holds them 373ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 472ms
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 17ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 11307ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 7960ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 522ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1774ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 5877ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 952ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 437ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 557ms
-     ✓ is shared by everybody who looks the same, and thrown away in the end 310ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 148ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46252ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 545ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9588ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 905ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 118ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 9ms
- ✓ packages/shared/test/dungeons.test.ts (11 tests) 1709ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 1146ms
- ✓ packages/client/test/steering.test.ts (15 tests) 8ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 67677ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 6464ms
-     ✓ never disagrees with the server about a town that grows around a running player 21351ms
-     ✓ slides out from under a house that goes up right where I stand 6422ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2130ms
-     ✓ never disagrees with the server about a town that grows around a running player 23214ms
-     ✓ slides out from under a house that goes up right where I stand 8094ms
- ✓ packages/client/test/adaptive.test.ts (12 tests) 31ms
- ✓ packages/shared/test/town.test.ts (6 tests) 15141ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1216ms
-     ✓ holds its rules whatever the land is like (stage 4) 2127ms
-     ✓ holds its rules whatever the land is like (stage 5) 4389ms
-     ✓ holds its rules whatever the land is like (stage 6) 5617ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1617ms
- ✓ packages/server/test/openRoads.test.ts (4 tests) 32014ms
-   ✓ the roads of the continent (4)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5466ms
-     ✓ see garrisons only where a hold stands on them 864ms
-     ✓ are crossed by the Host, and not used by it 460ms
-     ✓ are walked from end to end, and nobody goes for the traveller 24597ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 12ms
- ✓ packages/server/test/ready.test.ts (5 tests) 5058ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 4323ms
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+
+ ✓ packages/server/test/dm.test.ts (24 tests) 1652ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 660ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 418ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 344ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3278ms
+ ✓ packages/server/test/open.test.ts (52 tests) 19530ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 672ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 703ms
+     ✓ put nobody into a wall, a rock or a house 1579ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 559ms
+     ✓ leave the places of a much weaker neighbour in peace 9635ms
+ ✓ packages/shared/test/jump.test.ts (16 tests) 77ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 29ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 2996ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 1277ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1049ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 18ms
+ ✓ packages/client/test/account.test.ts (15 tests) 19ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 3519ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 3442ms
+ ✓ packages/shared/test/bounds.test.ts (6 tests) 2614ms
+   ✓ once round the bounds (6)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2602ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 3468ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 2981ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 311ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 7356ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 3905ms
+     ✓ is not where anybody lives, sells, guards or wakes up 805ms
+     ✓ one gets through on the road 1868ms
+     ✓ a browser, which knows less, lays out the same 315ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 4ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 3ms
 
  Test Files  16 passed (16)
-      Tests  418 passed (418)
-   Start at  03:37:59
-   Duration  211.93s (tests 94%, import 3%, transform 3%)
+      Tests  386 passed (386)
+   Start at  03:40:39
+   Duration  56.55s (tests 81%, import 11%, transform 8%)
 
