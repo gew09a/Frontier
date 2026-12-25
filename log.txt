@@ -1,63 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 11 begun, 7 caught, 4 got away
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 4358ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1008ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 682ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1043ms
 
- ✓ packages/server/test/pastimes.test.ts (15 tests) 13206ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 5896ms
-     ✓ wolves hunt, and now and then they really catch something 653ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 483ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1834ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 389ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 697ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 1436ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 83ms
- ✓ packages/client/test/living-world.test.ts (15 tests) 122ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 3010ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 669ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 1775ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 40ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 125ms
- ✓ packages/client/test/director.test.ts (13 tests) 9ms
- ✓ packages/server/test/control.test.ts (10 tests) 15ms
- ✓ packages/shared/test/town.test.ts (6 tests) 17714ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1203ms
-     ✓ holds its rules whatever the land is like (stage 4) 2284ms
-     ✓ holds its rules whatever the land is like (stage 5) 4482ms
-     ✓ holds its rules whatever the land is like (stage 6) 7291ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2276ms
- ✓ packages/client/test/places.test.ts (5 tests) 1383ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1342ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 9065ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1056ms
-     ✓ keep out of towns and off waystones, and out of deep water 7274ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 6ms
- ✓ packages/server/test/fightLength.test.ts (15 tests) 883ms
- ✓ packages/server/test/loop.test.ts (1 test) 1203ms
-   ✓ the loop after a pause (1)
-     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1202ms
- ✓ packages/shared/test/exact.test.ts (2 tests) 962ms
-   ✓ sines of our own (2)
-     ✓ are sines: as good as the ones of the language, to the last digits 959ms
- ✓ packages/client/test/stall.test.ts (1 test) 405ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 47ms
-
- Test Files  17 passed (17)
-      Tests  146 passed (146)
-   Start at  19:56:04
-   Duration  65.43s (tests 76%, import 15%, transform 9%)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  19:57:49
+   Duration  7.97s (tests 55%, transform 37%, import 7%)
 
