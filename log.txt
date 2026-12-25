@@ -1,12 +1,5 @@
-nave-0 {"calls":56,"triangles":107120,"programs":21,"geometries":42,"createMs":965,"updateMs":0.015}
-nave-s {"calls":58,"triangles":107124,"createMs":965,"updateMs":0.01}
-nave-g {"calls":58,"triangles":107124,"createMs":965,"updateMs":0.012}
-nave-p {"calls":58,"triangles":107124,"createMs":965,"updateMs":0.002}
-crossing-0 {"calls":59,"triangles":112402,"createMs":965,"updateMs":0.007}
-crossing-s {"calls":61,"triangles":112406,"createMs":965,"updateMs":0.002}
-crossing-g {"calls":61,"triangles":112406,"createMs":965,"updateMs":0.003}
-crossing-p {"calls":61,"triangles":112406,"createMs":965,"updateMs":0.003}
-cloister-0 {"calls":51,"triangles":106885,"createMs":965,"updateMs":0.003}
-cloister-s {"calls":51,"triangles":100337,"createMs":965,"updateMs":0.002}
-cloister-g {"calls":51,"triangles":100337,"createMs":965,"updateMs":0.003}
-cloister-p {"calls":51,"triangles":100337,"createMs":965,"updateMs":0.003}
+{"kind":"pack","name":"ossuary_2","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":11.33,"low":0.869137795720224
+{"kind":"pack","name":"wheel_guard","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":16.768,"low":0.841967757097
+{"kind":"pack","name":"rest_walk","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":13.304,"low":0.88831230116247
+{"kind":"pack","name":"rest_west","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":10.726,"low":0.79907837523229
+{"kind":"pack","name":"rest_guard","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":25,"secs":22.379999999999995,"low":0.7
