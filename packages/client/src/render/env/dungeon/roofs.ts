@@ -55,7 +55,9 @@ function roofOf(def: DungeonDef, room: RoomDef, shape: Shape): Roof {
     return { ...own, hang: 0, kind: rise ? 'gable' : 'flat', spring: top - 0.1, xs: alongZ ? [] : bays, zs: alongZ ? bays : [], height: (x, z) => top + rise * (1 - Math.min(1, Math.abs((alongZ ? x : z) - mid) / (span / 2))) };
   }
   if (room.roof === 'barrel' && bears.length === 0) {
-    const alongZ = d >= w, half = (alongZ ? w : d) / 2, rise = Math.min(half, (top - floor) * 0.42), mid = alongZ ? (b.x0 + b.x1) / 2 : (b.z0 + b.z1) / 2, bays = lines(alongZ ? b.z0 : b.x0, alongZ ? b.z1 : b.x1, [], 4.2);
+    // One vault for the whole room, along its longest piece: each piece for itself would turn by a quarter where it is short, and stand open at the ends.
+    const longest = def.floors.filter((f) => f.room === room.id && !f.steps && isRect(f.shape)).map((f) => boxOf(f.shape)).reduce((m, q) => (Math.max(q.x1 - q.x0, q.z1 - q.z0) > Math.max(m.x1 - m.x0, m.z1 - m.z0) ? q : m), b);
+    const alongZ = longest.z1 - longest.z0 >= longest.x1 - longest.x0, half = (alongZ ? w : d) / 2, rise = Math.min(half, (top - floor) * 0.42), mid = alongZ ? (b.x0 + b.x1) / 2 : (b.z0 + b.z1) / 2, bays = lines(alongZ ? b.z0 : b.x0, alongZ ? b.z1 : b.x1, [], 4.2);
     return { ...own, hang: 0.2, kind: 'barrel', spring: top - rise, xs: alongZ ? [] : bays, zs: alongZ ? bays : [], height: (x, z) => top - rise * (1 - arch(((alongZ ? x : z) - mid) / half, 1)) };
   }
   const xs = lines(b.x0, b.x1, bears.map((q) => q.x), room.roof === 'broken' ? 99 : 7), zs = lines(b.z0, b.z1, bears.map((q) => q.z), room.roof === 'broken' ? 99 : 7);

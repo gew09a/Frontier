@@ -24,9 +24,11 @@ const GALLERY_HIGH = 4.5, GALLERY_MOUTH = -259;
 export const CANDLEPIT: Closed = {
   air(world, x, z, thick, out) {
     out.lo = floorUnder(world, x, z, thick) + thick;
+    // The roof hangs over the floor of the passage, not over the foot of the wall that begins to climb there.
+    const roof = Math.min(world.height(x, z), world.height(x + thick, z), world.height(x - thick, z), world.height(x, z + thick), world.height(x, z - thick)) + GALLERY_HIGH - thick;
     // Before the mouth the roof ends in the air: half under it is under it. Further in, half in the rock is in the rock.
     const beside = galleryDistance(x, z) + 0.1, before = x > GALLERY_MOUTH + thick;
-    if (beside < (before ? thick : -thick)) out.hi = out.lo + GALLERY_HIGH - 2 * thick; else if (before) out.hi = out.lo + SKY_M; else no(out);
+    if (beside < (before ? thick : -thick)) out.hi = roof; else if (before) out.hi = out.lo + SKY_M; else no(out);
   },
 };
 
