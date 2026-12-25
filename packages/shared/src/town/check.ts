@@ -3,6 +3,8 @@ import { FOOTPRINTS, structureColliders, type StructureKind } from '../frontier/
 import { halvesOf } from './furnish.ts';
 import { hypot, areaOf, clash, cornersOf, far, from, mix, offPiece, toRim, within, type Pt } from './shape.ts';
 import { widthAt } from './surface.ts';
+import { CORNERED, LANDMARKS } from './plots.ts';
+import { runTo, straightAhead } from './views.ts';
 import type { Placed, Town, TownLand } from './types.ts';
 
 /**
@@ -10,8 +12,8 @@ import type { Placed, Town, TownLand } from './types.ts';
  * be reached, nothing stands in anything else, and no piece of ground has been forgotten. Used by the tests over a hundred
  * towns nobody has ever seen, and over all that are in the game.
  */
-const MAY_STAND_IN_THE_WAY: ReadonlySet<StructureKind> = new Set<StructureKind>(['lamp_post', 'bollard', 'street_sign', 'signpost', 'palisade_gate', 'stone_gate', 'rain_barrel', 'sack_heap', 'ale_pole']);
-const WALL: ReadonlySet<StructureKind> = new Set<StructureKind>(['palisade', 'stone_wall', 'palisade_gate', 'stone_gate', 'watchtower', 'round_tower', 'fence', 'hedge', 'low_wall', 'wattle', 'lane_arch', 'garden_gate', 'yard_gate', 'rose_arch', 'alley_arch', 'gate_post']);
+const MAY_STAND_IN_THE_WAY: ReadonlySet<StructureKind> = new Set<StructureKind>(['lamp_post', 'bollard', 'street_sign', 'signpost', 'palisade_gate', 'stone_gate', 'rain_barrel', 'sack_heap', 'ale_pole', 'outer_stair']);
+const WALL: ReadonlySet<StructureKind> = new Set<StructureKind>(['palisade', 'stone_wall', 'palisade_gate', 'stone_gate', 'watchtower', 'round_tower', 'fence', 'hedge', 'low_wall', 'wattle', 'lane_arch', 'garden_gate', 'yard_gate', 'rose_arch', 'alley_arch', 'gate_post', 'outer_stair']);
 const HOUSE: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'inn', 'store', 'smithy', 'armory', 'chapel', 'guildhall', 'storehouse', 'warehouse', 'stables', 'watch_house', 'harbour_house', 'mage_tower', 'lodge', 'barn', 'keep', 'grand_spire', 'gable_house', 'high_house', 'byre', 'tithe_barn']);
 
 export function faultsOf(t: Town, land: TownLand): string[] {
@@ -41,6 +43,18 @@ export function faultsOf(t: Town, land: TownLand): string[] {
   while (head < tail) { const c = queue[head++]!, i = c % W; if (i < 1 || i >= W - 1 || c < W || c >= W * (W - 1)) continue; for (const n of [c - 1, c + 1, c - W, c + W]) if (!seen[n] && !shut[n]) { seen[n] = 1; queue[tail++] = n; } }
   for (const [name, d] of t.doors) { const c = open(d); if (c < 0 || !seen[c]) out.push(`no way from the market to "${name}" at ${at(d)}`); }
   for (const g of t.gates) { const c = open(from(g, 0, -2)); if (c < 0 || !seen[c]) out.push(`no way from the market to the gate at ${at(g)}`); }
+  // ── A city shows itself from afar, and has no blind corner ──
+  if (t.input.stage >= 6 && t.market) {
+    const high = LANDMARKS.map((k) => t.structures.find((q) => q.kind === k)).find((q) => q), water = t.structures.find((q) => q.kind === 'fountain'), tall = (s: Placed): number => { const f = FOOTPRINTS[s.kind]; return f.k === 'none' ? 0 : f.h * s.s; }, /* Straight before one, and no roof in between that hides all of it. */ past = (s: Placed) => (p: Pt, share: number): boolean => !large.some((h) => h !== s && Math.abs(h.x - p.x) < 12 && Math.abs(h.z - p.z) < 12 && tall(h) > 1.7 + (tall(s) * 0.85 - 1.7) * share && within(box(h), p.x, p.z));
+    if (high && straightAhead(t.streets, high, 110, past(high)) < 15) out.push(`nobody sees the ${high.kind} from the high street`);
+    if (water && straightAhead(t.streets, water, 110, past(water)) < 30) out.push('nobody sees the fountain from the high street');
+    if (t.input.wall && t.gates.length > 0 && Math.max(...t.gates.map((q) => runTo(t.streets, q, t.market!))) < 40) out.push('no street leads straight to a gate');
+    const fronts = [...t.small, ...t.structures].filter((q) => q.kind === 'corner_front' || q.kind === 'outer_stair' || q.kind === 'lane_arch');
+    for (const h of t.structures) if (h.plot !== undefined && CORNERED.has(h.kind)) for (const k of [1, -1]) {
+      const { hx, hz } = halvesOf(h.kind, h.s), wall = from(h, k * hx, hz - 2.5); if ([-1.4, 0, 1.4].filter((v) => edge(from(h, k * (hx + 1.2), hz - 2.5 + v)) < 0.6).length < 2) continue;
+      if (!fronts.some((q) => far(q, wall) < (q.kind === 'lane_arch' ? 5.6 : 1.7))) out.push(`${h.kind} at ${at(h)} turns a bare wall to a street`);
+    }
+  }
   // ── Every street comes out somewhere ──
   for (const s of t.streets) { const tips = [s.line.on(0), s.line.on(s.line.length)], loose = tips.filter((p, i) => !s.out[i as 0 | 1] && !t.streets.some((o) => o !== s && o.line.near(p).d < o.half + 0.5) && !(t.market && toRim(t.market.rim, p) < 2)).length; if (loose > 1 || (loose && s.kind === 'main')) out.push(`${s.kind} street ${s.id} at ${at(mix(tips[0]!, tips[1]!, 0.5))} leads nowhere`); }
   if (t.market && edge(t.market) < 0) out.push('the middle of the market place lies in the road');
