@@ -16,22 +16,17 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 9 tests using 1 worker
+Running 8 tests using 1 worker
 
-(node:2969) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3281) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m6-dm.spec.ts:71:3 › M6 the human gate › opens for the right token only, and forgets it in the address bar (5.0s)
-  ✓  2 tests/e2e/m6-dm.spec.ts:84:3 › M6 the human gate › asked for a proposal, the DM makes one, and the world stays as it is (4.7s)
-  ✓  3 tests/e2e/m6-dm.spec.ts:97:3 › M6 the human gate › is edited with help: errors point at their line, the preview follows, and markup stays text (4.9s)
-  ✓  4 tests/e2e/m6-dm.spec.ts:136:3 › M6 the human gate › approved, it happens in the running game, and only then (17.9s)
-  ✓  5 tests/e2e/m6-dm.spec.ts:171:3 › M6 the human gate › rejected, it leaves the world alone and is remembered with its reason (2.1s)
-    after 7 days: ashen_ford level 1, growth 27.1, pressure 0; broken_spire level 1, growth 27.1, pressure 0; grimwatch level 0, growth 0, pressure 48.2; cinder_throne level 3, growth 0, pressure 0
-    after 14 days: ashen_ford level 1, growth 54.2, pressure 0; broken_spire level 1, growth 54.2, pressure 0; grimwatch level 0, growth 0, pressure 96.4; cinder_throne level 3, growth 0, pressure 0
-    after 21 days: ashen_ford level 1, growth 81.3, pressure 0; broken_spire level 1, growth 81.3, pressure 0; grimwatch level 0, growth 0, pressure 100; cinder_throne level 3, growth 0, pressure 0
-    after 28 days: ashen_ford level 1, growth 100, pressure 0; broken_spire level 1, growth 100, pressure 0; grimwatch level 0, growth 0, pressure 100; cinder_throne level 3, growth 0, pressure 0
-  ✓  6 tests/e2e/m6-dm.spec.ts:195:3 › M6 the human gate › seven days after a rejection there is no new stronghold anywhere, nor when the enemy is ready for one (96ms)
-  ✓  7 tests/e2e/m6-dm.spec.ts:215:3 › M6 the human gate › two game masters cannot overrule each other by accident (2.3s)
-  ✓  8 tests/e2e/m6-dm.spec.ts:234:3 › M6 the human gate › when the world moves on, the guardrails stand in the way (5.3s)
-  ✓  9 tests/e2e/m6-dm.spec.ts:255:3 › M6 the human gate › works on a phone, and the direct controls keep their distance (2.4s)
+  ✓  1 tests/e2e/m2-mage.spec.ts:15:3 › M2 mage › Firebolt: cast bar with the key press, damage at the end, mana spent (3.2s)
+  ✓  2 tests/e2e/m2-mage.spec.ts:36:3 › M2 mage › stepping cancels the cast and nothing flies (3.0s)
+  ✓  3 tests/e2e/m2-mage.spec.ts:54:3 › M2 mage › Arcane Blast and Frost Nova: instant damage, and a slow that shows (5.5s)
+  ✓  4 tests/e2e/m2-mage.spec.ts:70:3 › M2 mage › a Hearthkeeper's Arcane Mend heals me even with an enemy selected, and with Alt too (5.9s)
+  ✓  5 tests/e2e/m2-mage.spec.ts:94:3 › M2 mage › Blink is somewhere else within two frames, and the server agrees (1.9s)
+  ✓  6 tests/e2e/m2-mage.spec.ts:106:3 › M2 mage › Meteor comes down on the target and sets it on fire (5.0s)
+  ✓  7 tests/e2e/m2-mage.spec.ts:118:3 › M2 mage › picture: Meteor landing (12.9s)
+  ✓  8 tests/e2e/m2-mage.spec.ts:124:3 › M2 mage › picture: Firebolt landing (9.2s)
 
-  9 passed (1.4m)
+  8 passed (1.3m)
