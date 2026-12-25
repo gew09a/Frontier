@@ -79,7 +79,7 @@ export function* townSteps(asked: TownInput, given: TownLand, look: { culture: C
   for (const [i, k] of wanted.filter((q) => q === 'field').entries()) { const q = strips[(i * 5 + 2) % Math.max(1, strips.length)]; if (q) g.door(k, { ...q.points[0]!, yaw: 0 }); else missing.push(k); }
   yield* fill(g, o, net, plots, rim, market, luck('green'));
   yield; yield* tidy(g); yield;
-  const shown: Street[] = []; for (const s of here) { shown.push(trimmed(s, here, plots, rim, o)); yield; }
+  const shown: Street[] = []; for (const s of here) { shown.push(...trimmed(s, here, plots, rim, o)); yield; }
   return { input: asked, x: o.x, z: o.z, streets: shown, market: o.stage >= 3 ? market : null, plots, structures: g.structures, small: g.small, trees: g.trees.map((t) => plant(look.culture, look.region, t)), paths: g.paths, patches: g.patches, strips, doors: g.doors, gates, ...{ wake: spots.wake, stone: spots.stone }, chest: chestOf(g, spots), r, out: Math.max(r, ...strips.flatMap((q) => q.points.map((p) => far(p, o)))), missing };
 }
 
@@ -92,13 +92,19 @@ function* tidy(g: Ground): Steps<void> {
 /** What may stand on a street, and what may touch a house. */
 const STANDS_THERE: ReadonlySet<StructureKind> = new Set<StructureKind>(['lamp_post', 'signpost', 'rain_barrel', 'sack_heap', 'ale_pole', 'bollard', 'lane_arch', 'corner_front', 'outer_stair']), WALLS: ReadonlySet<StructureKind> = new Set<StructureKind>(['low_wall', 'wattle', 'hedge', 'fence', 'palisade', 'stone_wall', 'ale_pole']);
 
-/** A main street is one as far as the town goes. Beyond its gate it is the road it was before. */
-function trimmed(s: Street, here: readonly Street[], plots: readonly Plot[], rim: readonly Pt[] | null, o: TownInput): Street {
-  if (s.kind !== 'main') return s;
-  let lo = 0, hi = s.line.length; const mid = s.line.near(o).s, met = here.filter((q) => q !== s).flatMap((q) => [0, q.line.length].map((at) => s.line.near(q.line.on(at))).filter((n) => n.d < 2.5).map((n) => n.s));
-  if (s.out[0]) { if (rim) { for (let d = mid; d >= 0; d -= 1) { const p = s.line.on(d); if (!within(rim, p.x, p.z)) { lo = Math.max(0, d - 0.4); break; } } } else lo = Math.min(lastHouse(plots, s, 0, o), ...met); }
-  if (s.out[1]) { if (rim) { for (let d = mid; d <= hi; d += 1) { const p = s.line.on(d); if (!within(rim, p.x, p.z)) { hi = Math.min(hi, d + 0.4); break; } } } else hi = Math.max(lastHouse(plots, s, 1, o), ...met); }
-  const a = s.line.on(lo), b = s.line.on(hi); return { ...s, skip: lo, line: new Line([a, ...s.line.points.filter((_, i) => s.line.at[i]! > lo + 0.5 && s.line.at[i]! < hi - 0.5), b].map(({ x, z }) => ({ x, z }))) };
+/** A main street is one as far as the town goes. Beyond its gate it is the road it was before, and where it comes in by another gate, a street again. */
+function trimmed(s: Street, here: readonly Street[], plots: readonly Plot[], rim: readonly Pt[] | null, o: TownInput): Street[] {
+  if (s.kind !== 'main') return [s];
+  const end = s.line.length, mid = s.line.near(o).s, piece = (lo: number, hi: number): Street => { const a = s.line.on(lo), b = s.line.on(hi); return { ...s, skip: lo, out: [lo > 0 || s.out[0], hi < end || s.out[1]], line: new Line([a, ...s.line.points.filter((_, i) => s.line.at[i]! > lo + 0.5 && s.line.at[i]! < hi - 0.5), b].map(({ x, z }) => ({ x, z }))) }; };
+  if (!rim) {
+    const met = here.filter((q) => q !== s).flatMap((q) => [0, q.line.length].map((at) => s.line.near(q.line.on(at))).filter((n) => n.d < 2.5).map((n) => n.s));
+    return [piece(s.out[0] ? Math.min(lastHouse(plots, s, 0, o), ...met) : 0, s.out[1] ? Math.max(lastHouse(plots, s, 1, o), ...met) : end)];
+  }
+  const runs: [number, number][] = [], inside = (d: number): boolean => { const p = s.line.on(d); return within(rim, p.x, p.z); };
+  // Where the wall cuts a corner the road is outside for a few paces only: that is still the same street.
+  for (let d = mid % 1; d <= end; d++) if ((d < mid && !s.out[0]) || (d > mid && !s.out[1]) || inside(d)) { const run = runs[runs.length - 1]; if (run && d - run[1] < 25) run[1] = d; else runs.push([d, d]); }
+  const own = runs.find(([a, b]) => a <= mid && b >= mid) ?? [mid + 1, mid - 1], cut = ([a, b]: readonly [number, number]): Street => piece(a < 1 ? 0 : a - 1.4, b > end - 1 ? end : Math.min(end, b + 1.4));
+  return [cut(own as [number, number]), ...runs.filter((r) => r !== own && r[1] - r[0] > 12).map(cut)];
 }
 const hullOf = (o: TownInput, r: number): Pt[] => Array.from({ length: 16 }, (_, i) => ({ x: o.x + sin((i / 16) * 6.283) * (r + 3), z: o.z + cos((i / 16) * 6.283) * (r + 3) }));
 /** Fields side by side where the ground outside is level, a barn by them, and the mill where the wind is. */

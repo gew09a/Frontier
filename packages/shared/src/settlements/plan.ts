@@ -3,6 +3,7 @@ import { contHeight, contRoads, contSites, waterAt } from '../continent/index.ts
 import { depthAt } from '../realm/ground.ts';
 import { hashString } from '../rng.ts';
 import { planSteps, type TownBase } from '../town/town.ts';
+import { within } from '../town/shape.ts';
 import { rooted } from '../town/streets.ts';
 import type { LotAsk, LotSize as TownLot, TownInput, TownLand } from '../town/types.ts';
 import { corner, groundUnder, isDry, readSteps, type Pt, type Rect } from './before/ground.ts';
@@ -102,11 +103,14 @@ function* steps(s: PlanSeat): Generator<undefined, TownPlan> {
   const mid = shore?.line[shore.line.length >> 1], out = shore ? atan2(shore.ox, shore.oz) : 0, back = (d: number): Pt => ({ x: mid!.x - shore!.ox * d, z: mid!.z - shore!.oz * d });
   const bank: Rect | null = mid ? { ...back(9), yaw: out, hx: Math.min(34, shore!.line.length * 2 + 3), hz: 10 } : null, way: Pt[] | null = mid ? (() => { const a = { x: at.x, z: at.z }, b = back(3), l = hypot(b.x - a.x, b.z - a.z), n = Math.max(2, Math.ceil(l / 6)); return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, z: a.z + ((b.z - a.z) * i) / n })); })() : null;
   // The harbour house beside that way, with its door to the quay: where the bank is level, dry and nobody's, as near to the boats as may be.
-  let house: Rect | null = null, worst = Infinity; if (mid) for (const d of [9.5, 15, 21, 27]) for (const u of [10.5, -10.5, 17, -17, 23, -23, 29, -29, 35, -35]) {
+  const beside = (no: (c: Pt) => boolean): Rect | null => { let house: Rect | null = null, worst = Infinity; if (mid) for (const d of [9.5, 15, 21, 27]) for (const u of [10.5, -10.5, 17, -17, 23, -23, 29, -29, 35, -35]) {
     const q: Rect = { x: back(d).x + cos(out) * u, z: back(d).z - sin(out) * u, yaw: out, hx: 6.5, hz: 5.5 }, near = Math.abs(u) * 0.08 + d * 0.12; if (near >= worst) continue;
-    const g = groundUnder(q), full = [-1, -0.5, 0, 0.5, 1].some((a) => [-1, -0.5, 0, 0.5, 1].some((b) => { const c = corner(q, a * 1.12, b * 1.12); return plain.taken!(c.x, c.z); })), cost = near + g.hi - g.lo + (isDry(q) ? 0 : 20) + (full ? 20 : 0); if (cost < worst) { worst = cost; house = q; }
-  }
+    const g = groundUnder(q), full = [-1, -0.5, 0, 0.5, 1].some((a) => [-1, -0.5, 0, 0.5, 1].some((b) => no(corner(q, a * 1.12, b * 1.12)))), cost = near + g.hi - g.lo + (isDry(q) ? 0 : 20) + (full ? 20 : 0); if (cost < worst) { worst = cost; house = q; }
+  } return house; };
+  let house = beside((c) => plain.taken!(c.x, c.z));
   yield; const land = landOf(s, [bank, house].filter((q) => q !== null), way), input: TownInput = { ...asked, x: at.x, z: at.z, here: true }, job = planSteps(input, land); let base: TownBase; for (;;) { const q = job.next(); if (q.done) { base = q.value; break; } yield; }
+  // A road that was here before may run along that bank: then the house goes where neither street nor neighbour is.
+  if (house) { const { net } = base.ways, inIt = (r: Rect): boolean => [-1, -0.5, 0, 0.5, 1].some((a) => [-1, -0.5, 0, 0.5, 1].some((b) => net.edge(corner(r, a, b)) < -0.1)); if (inIt(house)) { yield; const round = base.plots.filter((q) => hypot(q.x - mid!.x, q.z - mid!.z) < 80); house = beside((c) => plain.taken!(c.x, c.z) || net.edge(c) < 0 || round.some((q) => within(q.quad, c.x, c.z))); yield; } }
   const p = base.places!, { market } = base.ways, centre: Pt = { x: p.hearth.x, z: p.hearth.z }, off = (q: Pt): number => hypot(q.x - centre.x, q.z - centre.z);
   const lots: Lot[] = base.plots.filter((q) => q.lot !== undefined).map((q): Lot => { const c = { x: (q.quad[0].x + q.quad[1].x + q.quad[2].x + q.quad[3].x) / 4, z: (q.quad[0].z + q.quad[1].z + q.quad[2].z + q.quad[3].z) / 4 }; return { ...c, yaw: q.yaw, hx: q.w / 2, hz: q.d / 2, name: q.lot!, kind: q.lot!.split('.')[0] as TownLot, from: q.from }; });
   if (house) lots.push({ ...house, name: QUAY, kind: 'shore', from: 5 });
