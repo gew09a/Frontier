@@ -89,6 +89,17 @@ Known: a town that a player founds at one place in the Gloamwood builds on a gib
 Checked on GitHub's machines (the owner allowed the source in his public repository, branch `source`): all 2,680 tests of shared, client, server and integration green, M8 and M11 in the browser 7 of 7, on the state itself (c964c968). M1 to M7 in the browser on the state before (58808d90): all but the outlines of the old test world's towns, which nobody visits any more, and once the storehouse's window, which is being looked at.
 Known: nobody has drawn it on a graphics card. Towns of the continent at the best detail step (`high`) still cost 1.6 to 2 million triangles.
 
+**Weather, a new face at the door, houses with people in them, and nothing pulls one back any more (M12, round six, fifth part), 2026-12-25, morning.**
+- **Weather that comes and goes** (`shared/weather.ts`): one spell of 8 to 12 minutes in every 90, each country at its own time, the same for everybody. Showers, drizzle in the fen, dust in the Sunscar, thicker snow in Frostmere. The sky closes, stone and earth get wet, it clears, things dry last. Dry in rooms and gate passages. `/weather rain|clear|auto`, a switch in the settings.
+- **Login and choice of character** in a scene of their own: a knoll above a valley with a town, its fields, a castle and a mill.
+- **All 49 open houses looked at from the door:** people sit at the inn, in the guildhall and at home and no longer stand in the furniture; what was only drawn is solid; signs and ivy do not hang in the air once one is inside.
+- **Eleven scenes by the roads of Briarvale**, seven of them new and without a fight; two lamplighters; every place has a sound of its own by day and by night (measured, nobody has listened).
+- **Hollowdown up to level 12:** whoever stands in the open stands alone, named enemies have 32 metres to themselves. No fight number touched. Deaths of the scripted mage in 75 minutes: 8, 6, 6 before, 2, 1, 0 now.
+- **Repaired:** people were pulled through hedges in the towns of the continent (the server's second thread did not know what stands between the houses; 223 corrections in three times 100 seconds before, none after); beside a rock or a fence a jump could jerk by up to 3.4 metres; a player whose clock is wrong saw another hour than the server; while one typed his name everything stood still for a second and a half; the first arrival in a town froze the browser for a third of a second; the storehouse closed by hand could open again by itself.
+- **Towns at the best detail step** (`high`) 1.1 to 1.7 million triangles, before 1.6 to 2.
+
+Checked on GitHub's machines: all 2,758 tests of shared, client, server and integration green (on 7e8e3aa5; after it only the storehouse and two browser specs changed), M1 to M11 in the browser, but for one that is laid aside: the outlines of the old test world's towns, where the yardstick no longer sees what the pictures show. Known: on `high` the painting without a graphics card once lost its context when the rain was called; the game built itself up again and went on, and it did not happen again.
+
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
 - A lone mage loses to two of the abbey's bosses and a lone ranger to the last (scripted players).
