@@ -1,112 +1,68 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 2 tests using 1 worker
 
- ❯ packages/client/test/ui-vale.test.ts (0 test)
- ❯ packages/server/test/living.test.ts (0 test)
- ❯ packages/server/test/party.test.ts (0 test)
- ❯ packages/client/test/living-world.test.ts (0 test)
- ❯ packages/server/test/strongholds.test.ts (0 test)
- ❯ packages/client/test/talents-ui.test.ts (0 test)
- ❯ packages/shared/test/hills.test.ts (0 test)
- ❯ packages/server/test/bank.test.ts (0 test)
- ❯ packages/server/test/refuge.test.ts (0 test)
- ❯ packages/server/test/enemies.test.ts (0 test)
- ❯ packages/server/test/warWays.test.ts (0 test)
- ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 12ms
- ❯ packages/client/test/crests.test.ts (0 test)
- ❯ packages/shared/test/progression.test.ts (0 test)
-
-⎯⎯⎯⎯⎯⎯ Failed Suites 13 ⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/server/test/bank.test.ts [ packages/server/test/bank.test.ts ]
- FAIL  packages/server/test/enemies.test.ts [ packages/server/test/enemies.test.ts ]
- FAIL  packages/server/test/living.test.ts [ packages/server/test/living.test.ts ]
- FAIL  packages/server/test/party.test.ts [ packages/server/test/party.test.ts ]
- FAIL  packages/server/test/refuge.test.ts [ packages/server/test/refuge.test.ts ]
- FAIL  packages/server/test/strongholds.test.ts [ packages/server/test/strongholds.test.ts ]
- FAIL  packages/server/test/warWays.test.ts [ packages/server/test/warWays.test.ts ]
- FAIL  packages/shared/test/hills.test.ts [ packages/shared/test/hills.test.ts ]
- FAIL  packages/shared/test/progression.test.ts [ packages/shared/test/progression.test.ts ]
- FAIL  packages/client/test/crests.test.ts [ packages/client/test/crests.test.ts ]
- FAIL  packages/client/test/living-world.test.ts [ packages/client/test/living-world.test.ts ]
- FAIL  packages/client/test/talents-ui.test.ts [ packages/client/test/talents-ui.test.ts ]
-Error: Transform failed with 1 error:
-
-[PARSE_ERROR] Encountered diff marker
-    ╭─[ packages/shared/src/vale/layout.ts:76:1 ]
-    │
- 76 │ <<<<<<< HEAD
-    │ ───┬───  
-    │    ╰───── between this marker and `=======` is the code that we're merging into
-    │ 
- 79 │ =======
-    │ ───┬───  
-    │    ╰───── between this marker and `>>>>>>>` is the incoming code
-    │ 
- 81 │ >>>>>>> big
-    │ ───┬───  
-    │    ╰───── this marker concludes the conflict region
-    │ 
-    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
-    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
-    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
-    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
-    │       If you have nested conflicts, resolve the outermost conflict first.
-────╯
-
-  Plugin: vite:oxc
-  File: /home/runner/work/Frontier/Frontier/packages/shared/src/vale/layout.ts
- ❯ transformWithOxc node_modules/vite/dist/node/chunks/node.js:7548:19
- ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:7623:26
- ❯ TransformPluginContext.<anonymous> node_modules/vite/dist/node/chunks/node.js:35529:27
- ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
- ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
- ❯ fetchModule node_modules/vite/dist/node/chunks/node.js:37626:15
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/client/test/ui-vale.test.ts [ packages/client/test/ui-vale.test.ts ]
-Error: Transform failed with 1 error:
-
-[PARSE_ERROR] Encountered diff marker
-    ╭─[ packages/shared/src/vale/layout.ts:76:1 ]
-    │
- 76 │ <<<<<<< HEAD
-    │ ───┬───  
-    │    ╰───── between this marker and `=======` is the code that we're merging into
-    │ 
- 79 │ =======
-    │ ───┬───  
-    │    ╰───── between this marker and `>>>>>>>` is the incoming code
-    │ 
- 81 │ >>>>>>> big
-    │ ───┬───  
-    │    ╰───── this marker concludes the conflict region
-    │ 
-    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
-    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
-    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
-    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
-    │       If you have nested conflicts, resolve the outermost conflict first.
-────╯
-
-  Plugin: vite:oxc
-  File: /home/runner/work/Frontier/Frontier/packages/shared/src/vale/layout.ts
- ❯ transformWithOxc node_modules/vite/dist/node/chunks/node.js:7548:19
- ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:7623:26
- ❯ TransformPluginContext.<anonymous> node_modules/vite/dist/node/chunks/node.js:35529:27
- ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:9138:51
- ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19892:26
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+(node:3133) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    outlines (width x height of the difference): tier 0/tier 1 0% x 0.0%, tier 0/tier 2 0% x 0.0%, tier 0/tier 3 4% x 6.1%, tier 0/tier 4 26% x 10.6%, tier 1/tier 2 0% x 0.0%, tier 1/tier 3 4% x 6.1%, tier 1/tier 4 26% x 10.6%, tier 2/tier 3 4% x 6.1%, tier 2/tier 4 26% x 10.6%, tier 3/tier 4 26% x 9.7%
+  ✘  1 tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette (1.5m)
+(node:3990) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    outlines (width x height of the difference): level 1/level 2 32% x 9.3%, level 1/level 3 39% x 13.1%, level 1/none 14% x 8.3%, level 2/level 3 39% x 11.0%, level 2/none 37% x 10.9%, level 3/none 44% x 14.0%
+  ✓  2 tests/e2e/m4-places.spec.ts:48:1 › every stronghold level has its own silhouette (1.2m)
 
 
- Test Files  13 failed | 2 passed (15)
-      Tests  7 passed (7)
-   Start at  03:34:02
-   Duration  1.88s (worker 45%, transform 19%, tests 18%, import 17%, environment 2%)
+  1) tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ────────────────
 
-    Isolate  15 workers spawned · ~70ms startup each (spawn + environment, per file)
-             at least ~984ms faster with isolate: false — reuses workers across files instead of one per file
+    Error: pairs that look alike from afar
 
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "tier 0/tier 1 0% x 0.0%",
+    +   "tier 0/tier 2 0% x 0.0%",
+    +   "tier 0/tier 3 4% x 6.1%",
+    +   "tier 1/tier 2 0% x 0.0%",
+    +   "tier 1/tier 3 4% x 6.1%",
+    +   "tier 2/tier 3 4% x 6.1%",
+    + ]
+
+      21 |   }
+      22 |   console.log(`    outlines (width x height of the difference): ${lines.join(', ')}`);
+    > 23 |   expect(alike, 'pairs that look alike from afar').toEqual([]);
+         |                                                    ^
+      24 | }
+      25 |
+      26 | test('every tier of a town has its own silhouette', async ({ page }) => {
+        at expectOwnOutlines (/home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:23:52)
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:44:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/error-context.md
+
+  1 failed
+    tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ─────────────────
+  1 passed (3.2m)
