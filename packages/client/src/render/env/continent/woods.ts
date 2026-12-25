@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import type { Land } from '@frontier/shared';
 import { createWorldMaterial } from '../../materials/index.ts';
 import { SHARE_GLSL } from '../../materials/share.ts';
+import { probe } from '../probe.ts';
 import { GO_AWAY_GLSL } from '../sight.ts';
 import { landUniforms, SLIDE } from './ground.ts';
 import { SHEET_PX, SMALLEST, TILE_GLSL, type Portrait, type Portraits } from './impostor.ts';
 import type { Labour } from './labour.ts';
-import { FAR_M, NEAR_M, SHADE_N, heightFor, newPlanted, type Planted } from './planting.ts';
+import { FAR_M, NEAR_M, SHADE_N, UNDER_N, heightFor, newPlanted, type Planted } from './planting.ts';
 
 /**
  * Forests from the last real tree to the horizon. Two rings of squares around the eye: in the inner
@@ -130,12 +131,12 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
   };
   const mats = [material(false), material(true)] as const, quad = new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3), quadN = new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), 3), quadI = new THREE.BufferAttribute(new Uint16Array([0, 1, 2, 0, 2, 3]), 1);
 
-  const shade = new THREE.DataArrayTexture(new Uint8Array(SHADE_N * SHADE_N * 64), SHADE_N, SHADE_N, 64);
+  const shade = new THREE.DataArrayTexture(new Uint8Array(SHADE_N * SHADE_N * UNDER_N * UNDER_N), SHADE_N, SHADE_N, UNDER_N * UNDER_N);
   shade.format = THREE.RedFormat; shade.minFilter = shade.magFilter = THREE.LinearFilter; shade.needsUpdate = true; landUniforms.uUnder.value = shade;
-  /** The square's own picture, or none any more. Layers go round every two kilometres, further than anybody looks at them. */
-  const whose = new Float64Array(64).fill(-1);
+  /** The square's own picture, or none any more. */
+  const whose = new Float64Array(UNDER_N * UNDER_N).fill(-1);
   const darken = (s: Square, a: Uint8Array | null): void => {
-    const l = (s.i & 7) + (s.j & 7) * 8, d = shade.image.data as Uint8Array, at = l * SHADE_N * SHADE_N;
+    const l = (s.i & (UNDER_N - 1)) + (s.j & (UNDER_N - 1)) * UNDER_N, d = shade.image.data as Uint8Array, at = l * SHADE_N * SHADE_N;
     if (a) { d.set(a, at); whose[l] = s.key; } else if (whose[l] === s.key) { d.fill(0, at, at + SHADE_N * SHADE_N); whose[l] = -1; } else return;
     shade.addLayerUpdate(l); shade.needsUpdate = true;
   };
@@ -162,7 +163,9 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
     const at = s.at.array as Float32Array, what = s.what.array as Uint8Array, foot = s.foot.array as Float32Array, size = s.far ? FAR_M : NEAR_M, n = a.count;
     s.at.array = a.at; s.what.array = a.what; s.foot.array = a.foot; a.at = at; a.what = what; a.foot = foot;
     if (!s.far) darken(s, a.shade);
+    const again = s.count > 0;
     stats.cards += n - s.count; s.count = n; s.busy = false;
+    if (probe.late && n && !again) { const d = reach(size, s.i, s.j), to = s.far ? woodUniforms.uWoodEnd.value.y : woodUniforms.uWoodEnd.value.x; if (d < to) probe.late(s.far ? 'groves' : 'cards', d, to); }
     for (const q of a.subjects) s.owners.push('grove' in q ? portraits.grove(q.grove) : portraits.tree(q.kind, q.variant));
     const p = s.at.array as Float32Array, w = s.what.array as Uint8Array;
     for (let i = 0; i < n; i++) s.own[i] = s.far || free(p[i * 4]!, p[i * 4 + 2]!, 1) ? w[i * 4]! : 255;

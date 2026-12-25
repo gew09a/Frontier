@@ -6,7 +6,9 @@ import type { Finesse } from './detail.ts';
 import type { Lie } from '../lie.ts';
 import { propGeometrySliced } from '../kit/prop.ts';
 import { KIT, type KitId } from '../kit/structures.ts';
+import { probe } from '../probe.ts';
 import { QuickBatch } from '../quickBatch.ts';
+import { sight } from '../sight.ts';
 
 /**
  * Everything one can walk up to: trees, rocks, houses, barrels. One batch per kind, made when the
@@ -82,6 +84,7 @@ export function createModels(): Models {
     t.id = mesh.addInstance(t.far);
     mesh.setColorAt(t.id, C.setScalar(t.shade)); mesh.visible = true;
     pose(t, 1, 1, 0, 0); pick(t);
+    if (probe.late && !quiet) { const d = Math.hypot(t.x - sight.x, t.y - sight.y, t.z - sight.z), to = t.hide * shares[t.sort][1]; if (d < to) probe.late(t.sort, d, to); }
   };
   function* make(b: Batch): Steps<void> {
     const n = KIT[b.kind].variants, near: THREE.BufferGeometry[] = [], far: THREE.BufferGeometry[] = [];

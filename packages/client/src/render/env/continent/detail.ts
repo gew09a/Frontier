@@ -27,5 +27,5 @@ export const FINESSE: readonly Finesse[] = [
   { reach: 74, cover: 0.65, dress: 0.65, green: PAINTED ? 240_000 : 200_000, edge: 0, trees: [0.8, 1], strewn: 1, cards: 590, groves: 2300, things: [0.85, 1] },
   { reach: 88, cover: 1, dress: 1, green: PAINTED ? 560_000 : 300_000, edge: 0.6, trees: [0.85, 1], strewn: 1, cards: 760, groves: 3000, things: [1, 1] },
   // A card with room to spare (adaptive.ts): two and a half million triangles, and they go into the distances first.
-  { reach: 112, cover: 1, dress: 1, green: PAINTED ? 800_000 : 620_000, edge: 1, trees: [1.5, 1.6], strewn: 1.7, cards: 900, groves: 3800, things: [1.4, 1.8] },
+  { reach: 112, cover: 1, dress: 1, green: PAINTED ? 800_000 : 620_000, edge: 1, trees: [2, 2], strewn: 1.7, cards: 1800, groves: 4400, things: [1.4, 1.8] },
 ];

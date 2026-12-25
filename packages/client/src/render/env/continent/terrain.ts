@@ -3,7 +3,8 @@ import { newArrays, type ChunkArrays } from './build.ts';
 import { LEVELS, NODES, ORIGIN, QUADS, VERTS, chunkGrid, chunkIndex, columnOf, levelOf, rowOf, sizeOf } from './grid.ts';
 import { createLandMaterial, landUniforms } from './ground.ts';
 import type { Labour } from './labour.ts';
-import { createSelection, type Selection } from './select.ts';
+import { probe } from '../probe.ts';
+import { createSelection, reachOf, type Selection } from './select.ts';
 import { createWaterMaterial } from './water.ts';
 
 /**
@@ -125,6 +126,8 @@ export function createTerrain(labour: Labour): Terrain {
       p.geo.boundingSphere!.copy(s.geo.boundingSphere!);
       place(p.mesh, x, z);
     }
+    // Up to seven tenths of its reach it still lies like the coarser one: that is where one would see the difference (SLIDE in ground.ts).
+    if (probe.late && level < LEVELS - 1) { const d = select.distance(id), to = reachOf(level, landUniforms.uReach.value) * 0.7; if (d < to) probe.late('land', d, to); }
     select.built(id, a.lo, a.hi);
     stats.built++;
     self.onChunk?.(id, true);

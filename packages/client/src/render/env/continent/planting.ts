@@ -6,6 +6,8 @@ import { BIOME_GROWTH, CELL_M, FARMED, FOLD_M, foldOf, groveAt, growthDef, newBi
  */
 /** Side of a square of the inner and the outer ring, metres. */
 export const NEAR_M = 256, FAR_M = 1024;
+/** So many squares either way have a picture of the shade under their trees; then they begin again. Nobody may look so far that he sees one twice. */
+export const UNDER_N = 16;
 /** Points along a square in the picture of what lies in the shade. */
 export const SHADE_N = 192;
 /** Metres between two groves, before they are shaken. */
