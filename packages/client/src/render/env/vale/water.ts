@@ -93,9 +93,9 @@ const PAINT = /* glsl */`
     float lace = wave( p * 3.1 + uTime * 0.10 ) * 0.6 + wave( p * 7.3 - uTime * 0.13 ) * 0.4, run = 0.75 + 0.55 * lap;
     // A thin lip that is torn, and a second line that comes in, thins out and is gone.
     ${PAINTED ? `// Laid on with a brush: a clean edge that breathes, as on the waters outside the vale.
-    float brim = 0.14 + 0.24 * lap, aa = clamp( fwidth( shore ), 0.035, 0.6 );
-    float lip = 1.0 - smoothstep( brim - aa, brim + aa, shore + ( lace - 0.5 ) * 0.62 );
-    float second = ( 1.0 - smoothstep( 0.0, aa + 0.03, abs( shore + ( lace - 0.5 ) * 0.8 - run ) - 0.05 ) ) * smoothstep( 0.42, 0.50, lace ) * ( 0.8 - lap * 0.5 ) * close;` : `float lip = ( 1.0 - smoothstep( 0.05, 0.34 + 0.1 * lap, shore + ( lace - 0.5 ) * 0.5 ) ) * ( 0.45 + 0.55 * smoothstep( 0.34, 0.56, lace ) );
+    float brim = 0.14 + 0.24 * lap, aa = clamp( fwidth( shore ), 0.035, 0.6 ), bend = wave( p * 0.8 + uTime * 0.04 ) * 0.75 + wave( p * 2.1 - uTime * 0.06 ) * 0.25;
+    float lip = 1.0 - smoothstep( brim - aa, brim + aa, shore + ( bend - 0.5 ) * 0.62 );
+    float second = ( 1.0 - smoothstep( 0.0, aa + 0.03, abs( shore + ( bend - 0.5 ) * 0.8 - run ) - 0.05 ) ) * smoothstep( 0.42, 0.50, lace ) * ( 0.8 - lap * 0.5 ) * close;` : `float lip = ( 1.0 - smoothstep( 0.05, 0.34 + 0.1 * lap, shore + ( lace - 0.5 ) * 0.5 ) ) * ( 0.45 + 0.55 * smoothstep( 0.34, 0.56, lace ) );
     float second = ( 1.0 - smoothstep( 0.05, 0.17, abs( shore + ( lace - 0.5 ) * 0.7 - run ) ) ) * smoothstep( 0.40, 0.58, lace ) * ( 1.0 - lap * 0.7 ) * close;`}
     foam = max( lip, second );
   }

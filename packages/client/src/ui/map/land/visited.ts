@@ -1,4 +1,4 @@
-import { REGION_IDS, regionAt, siteById, type RegionId } from '@frontier/shared';
+import { REGION_IDS, regionAt, wayById, type RegionId } from '@frontier/shared';
 
 /** Which countries somebody has set foot in. The browser remembers it per character; a waystone one has touched says the same. */
 const KEY = 'frontier.visited.';
@@ -18,7 +18,7 @@ export function createVisited(store: Pick<Storage, 'getItem' | 'setItem'> | null
       if (who !== name) load(who);
       const before = known.size, here = regionAt(x, z);
       if (here) known.add(here);
-      if (ways.size !== stones) { stones = ways.size; for (const id of ways) { const s = siteById(id); if (s) known.add(s.region); } }
+      if (ways.size !== stones) { stones = ways.size; for (const id of ways) { const s = wayById(id); if (s) known.add(s.region); } }
       if (known.size === before) return false;
       try { store?.setItem(KEY + who, [...known].join()); } catch { /* A full or forbidden store only means that the fog is back tomorrow. */ }
       return true;

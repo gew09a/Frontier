@@ -1,4 +1,4 @@
-import { planOf, resolveCollisions, taleCoins, taleXp, TICK_MS } from '@frontier/shared';
+import { TALES, TICK_MS, isPast, planOf, resolveCollisions, taleCoins, taleXp } from '@frontier/shared';
 import { applyAura } from '../../../sim/combat/auras.ts';
 import { snapshotAttacker } from '../../../sim/combat/rules.ts';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -101,7 +101,7 @@ function charge(zone: Zone, run: Run, ram: NpcEntity, m: Ram, at: P, man: NpcEnt
 export const TUESDAY: Piece = {
   id: 'piece:post', title: 'Since Tuesday', get at() { return postAt(null); }, r: 44, hush: 42, get stand() { const p = postAt(null); return { x: p.x + 7, z: p.z + 6 }; }, everyMs: 12 * 60_000,
   // On the round of the folds, with the first one counted, and ever after.
-  meant: (p) => p.level >= 8 && p.level <= 22 && (p.tales.done.includes('tale:hollowdown:headcount') || p.tales.active.some((o) => o.id === 'tale:hollowdown:headcount' && o.parts[0]! >= 2)),
+  meant: (p) => p.level >= 8 && p.level <= 22 && (isPast(TALES['tale:hollowdown:headcount']!, p.level, (a) => p.tales.done.includes(a)) || p.tales.done.includes('tale:hollowdown:headcount') || p.tales.active.some((o) => o.id === 'tale:hollowdown:headcount' && o.parts[0]! >= 2)),
   begin(zone, run) {
     const at = postAt(zone), a = zone.rng() * 6.28;
     extra(zone, run, 'tally_post', '', at.x, at.z, 0, POST);
