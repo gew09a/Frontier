@@ -6,7 +6,7 @@ import { hashString, mulberry32 } from '../rng.ts';
 import type { CultureId } from '../settlements/cultures.ts';
 import { Ground, fence, furnish, green, halvesOf, overgrown } from './furnish.ts';
 import { ON_MARKET, setCamp, setMarket, type MarketSpots } from './market.ts';
-import { ELSEWHERE, HOMES, askedFor, cutPlots, isPlaced, undivided } from './plots.ts';
+import { CORNERED, ELSEWHERE, HOMES, askedFor, cutPlots, isPlaced, undivided } from './plots.ts';
 import { hypot, Grid, Line, clash, deepIn, cornersOf, evenly, far, from, mix, offPiece, seenFrom, toPiece, toRim, within, type Pt, type Rect } from './shape.ts';
 import { REACH, halfAt, layWays, rooted, type Net } from './streets.ts';
 import { plant } from './trees.ts';
@@ -33,7 +33,10 @@ export function* townSteps(asked: TownInput, given: TownLand, look: { culture: C
   for (const p of lived) { furnish(g, p, { input: o, stage: o.stage }); yield; }
   for (const p of used) { p.use = 'orchard'; green(g, p, o); }
   // The market comes last: whoever sells there has to leave the doors free.
-  const spots: MarketSpots = o.stage < 3 ? setCamp(g, o, luck('camp')) : market ? setMarket(g, market, o, wanted.filter((k) => ON_MARKET.has(k)), luck('market')) : bare(o);
+  const spots: MarketSpots = o.stage < 3 ? setCamp(g, o, luck('camp')) : market ? setMarket(g, market, o, wanted.filter((k) => ON_MARKET.has(k)), luck('market'), here) : bare(o);
+  yield;
+  // Whoever has a corner takes it before anybody plants a hedge there or leaves a barrel.
+  if (o.stage >= 6) corners(g, o);
   yield;
   for (const p of plots) { yield; if (p.kind !== 'chapel') fence(g, p, o, o.most >= 5 && p.address !== 'lane' ? back(g, p) : 0.5, !plots.some((q) => q !== p && p.street === q.street && far(p.quad[1], q.quad[0]) < 0.6)); }
   for (const p of plots) overgrown(g, p, mulberry32(p.seed + 77)); yield;
@@ -70,7 +73,7 @@ function tidy(g: Ground): void {
   for (const l of [g.small, g.structures]) for (let i = l.length - 1; i >= 0; i--) if (l[i]!.plot === undefined && bad(l[i]!)) l.splice(i, 1);
 }
 /** What may stand on a street, and what may touch a house. */
-const STANDS_THERE: ReadonlySet<StructureKind> = new Set<StructureKind>(['lamp_post', 'signpost', 'rain_barrel', 'sack_heap', 'ale_pole', 'bollard', 'lane_arch']), WALLS: ReadonlySet<StructureKind> = new Set<StructureKind>(['low_wall', 'wattle', 'hedge', 'fence', 'palisade', 'stone_wall', 'ale_pole']);
+const STANDS_THERE: ReadonlySet<StructureKind> = new Set<StructureKind>(['lamp_post', 'signpost', 'rain_barrel', 'sack_heap', 'ale_pole', 'bollard', 'lane_arch', 'corner_front', 'outer_stair']), WALLS: ReadonlySet<StructureKind> = new Set<StructureKind>(['low_wall', 'wattle', 'hedge', 'fence', 'palisade', 'stone_wall', 'ale_pole']);
 
 /** A main street is one as far as the town goes. Beyond its gate it is the road it was before. */
 function trimmed(s: Street, here: readonly Street[], plots: readonly Plot[], rim: readonly Pt[] | null, o: TownInput): Street {
@@ -128,8 +131,30 @@ function arches(g: Ground, here: readonly Street[], o: TownInput): void {
     for (let d = met.half + met.more + 1.9; d < Math.min(met.half + 17, s.line.length * 0.6); d += 0.8) {
       const at = end ? s.line.length - d : d, c = s.line.on(at), w = s.line.dir(at, 3), half = Math.max(halfAt(s, at - 1.4), halfAt(s, at + 1.4)), yaw = atan2(w.ux, w.uz), by = (k: number): boolean => houses.some((h) => [-0.9, 0.9].every((v) => within(h.q, c.x + w.uz * k * (half + 1.3) + w.ux * v, c.z - w.ux * k * (half + 1.3) + w.uz * v)));
       if (!by(1) || !by(-1) || steps.some((q) => { const [u, v] = seenFrom({ x: c.x, z: c.z, yaw }, q); return Math.abs(v) < 2.1 && Math.abs(u) < half + 1; })) continue;
-      if (g.put('lane_arch', c.x, c.z, yaw, { s: (half + 0.08) / 1.9, seed: Math.floor(roll * 1e6), large: true, any: true })) break;
+      if (g.put('lane_arch', c.x, c.z, yaw, { s: (half + 0.08) / 1.9, seed: Math.floor(roll * 1e6), large: true, any: true })) {
+        // The room over the lane is front enough for the corners it rests on.
+        for (let i = g.small.length - 1; i >= 0; i--) { const q = g.small[i]!; if (q.kind !== 'corner_front' && q.kind !== 'outer_stair') continue; const [u, v] = seenFrom({ x: c.x, z: c.z, yaw }, q); if (Math.abs(v) < 3.6 && Math.abs(u) < half + 1.2) g.small.splice(i, 1); }
+        break;
+      }
     }
+  }
+}
+
+/**
+ * Whoever has a corner turns to both streets. A side wall that looks at a street gets a front of its own: a counter let down, a door
+ * with steps, or stairs outside to whoever lives above. A bare gable is money left lying in the street.
+ */
+function corners(g: Ground, o: TownInput): void {
+  const r = mulberry32(hashString(`${o.id}:corners`));
+  for (const s of g.structures.filter((q) => q.plot !== undefined && CORNERED.has(q.kind))) for (const k of [1, -1] as const) {
+    const { hx, hz } = halvesOf(s.kind, s.s), at = (u: number, v: number): Pt => from(s, k * (hx + u), v), v = hz - 2.5, roll = r();
+    if ([-1.4, 0, 1.4].filter((q) => g.edge(at(1.2, v + q)) < 1.3).length < 2) continue;
+    // As high as the floor of the house, which stands on the highest ground under it.
+    let y = -Infinity; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) { const q = from(s, a * hx, b * hz); y = Math.max(y, g.land.height(q.x, q.z)); }
+    // Flat against the wall it may hang over the street, as a sign does; only what really stands there is in the way, and somebody else's door.
+    const free = (u: number, deep: number): boolean => { const c = at(u, v), box = cornersOf({ x: c.x, z: c.z, yaw: s.yaw + (k * Math.PI) / 2, hx: 1.55, hz: deep }); return ![...g.structures, ...g.small].some((q) => q !== s && FOOTPRINTS[q.kind].k !== 'none' && Math.abs(q.x - c.x) < 12 && Math.abs(q.z - c.z) < 12 && clash(box, cornersOf({ x: q.x, z: q.z, yaw: q.yaw, ...halvesOf(q.kind, q.s) }), 0)) && ![...g.doors.values()].some((d) => far(d, c) < 1.5); }, yaw = s.yaw + (k * Math.PI) / 2, p = at(0, v), more = { y: y + 0.02 };
+    if (roll < 0.3 && [-1.9, 0, 1.9].every((q) => g.edge(at(1.1, v - 0.4 + q)) > -0.4) && free(0.62, 0.6)) { const q = at(0.62, v - 0.4); if (g.put('outer_stair', q.x, q.z, yaw, { seed: Math.floor(roll * 1e6), any: true, more })) continue; }
+    if (free(0.3, 0.22) && g.put('corner_front', p.x, p.z, yaw, { seed: Math.floor(roll * 1e6), any: true, more })) g.keep(at(0.8, v).x, at(0.8, v).z, 0.9);
   }
 }
 

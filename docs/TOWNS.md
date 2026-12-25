@@ -74,6 +74,11 @@ The same rules where ground is dearest of all, so that even the air over the str
   street is half roofed over (`high_house`). Below, work is done and sold: a workshop open to the street with a board let down, an arcade
   one walks under, steps up to a door with a hatch for barrels beside them. No passages between them: one goes through the house.
 - **Rooms over the lanes** (`lane_arch`): where a lane leaves a street, somebody has built from his house to the one across.
+- **One sees the city from afar** (`views.ts`). Its landmark, the tallest thing the author has asked for (mage tower, keep, church, hall),
+  chooses its plot before everybody: where the high street leads straight to it, close to the market. The fountain stands on the market where most of
+  that street has it straight ahead. And the last stretch before a gate does not wander, so that the gate with its towers closes the street.
+- **Whoever has a corner turns to both streets.** A side wall at a street gets a front of its own: a counter let down, a door with steps and a small
+  roof, the wide door of a store, or stairs outside to whoever lives above (`corner_front`, `outer_stair`). Where a room goes over the lane, that is front enough.
 - No grass along the streets, and what has no house on it lies behind a wall. (To do: several cores that have grown into one another, a second wall.)
 
 ## Growing
@@ -81,6 +86,8 @@ The same rules where ground is dearest of all, so that even the air over the str
 - Streets and plots are laid out once for the largest size a place may ever reach (`most`), and every plot and every street knows the
   stage at which it comes (`from`). So a town of stage 5 contains the village it was: the lanes stay where they were, and nothing
   that somebody has built is ever moved.
+- A town that becomes a city builds upwards: on the same plot, with its front where it was, a house of three storeys takes the place of
+  the old one, here and there one at a time. A plot may lose its house that way, never its place.
 - The nearest to the middle comes first. Ground nobody lives on yet, next to somebody's house, is an orchard or a piece of corn.
 
 ## Round houses that stand already
@@ -116,7 +123,8 @@ work the other way round (`vale/dress.ts`): the houses are given, and what belon
 ## Which house is open
 
 Inn, shops, smithy, hall, church and whatever a quest needs are open. The others are shut. A house carries a sign only if somebody
-sells something in it; the one kind with a counter let down into the street stands on the market and nowhere else.
+sells something in it. `realm/signs.ts` asks the people of the country who sells what and where he stands, so a forge without a merchant has
+a fire and no sign. Below a house in a city work is done with the flap let down; that is somebody's living, not a shop, and it has no sign.
 
 ## Where to change what
 
