@@ -1,90 +1,22 @@
-71:15  L16  done    The Living Too
-71:17  L16          -> to The List with Matching Up (9 m)
-71:23  L16          -> Fine as Flour: Sacks looked into (234 m)
-71:43  L16  foe     Slub
-72:01  L16  foe     Grist Man
-72:07  L16  place   The Millpool
-73:37  L16          -> Fine as Flour: Grist men put down (0 m)
-73:42  something in the way at -2654.3, 4081.8 towards -2653.9, 4080.5
-track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3162,1441 -3163,1440 -3151,1440 -3151,1440 -3151,1440 -3151,1440 -3164,1440 -3172,1440 -3179,1440 -3186,1440 -3192,1441 -3199,1441 -3206,1442 -3213,1
 
-mage: level 16 after 75 min, 2 deaths, 131 kills, 13 quests, 28395 coins; xp discovery 9120, kill 20921, objective 7303, quest 25910
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 22:07  16 at 51:24
-more than 3 min without news: 11:16-14:34 after Kettle Toad; 45:45-49:21 after The First Nay; 63:25-69:13 after Matching Up
-time: walk 61%, fight 20%, read 10%, rest 2%, work 4%, idle 3%, dead 0%; words 7% of it all, the rest of the reading is buttons and lessons (offers 4.0%, rewards 2.7%, buttons 2.0%, lessons 0.7%, clot
-min  walk fight read rest work  alone  where | new
-  0    20   13    0   11   16     3  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Rootholm; level level 2; place Third Milestone; person Ilse Garrod; foe Hedge Boar; 
-  1    22    0    0    0   37     1  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); person Wat Sparrow; foe Down Wolf
-  2    60    0    0    0    0    18  High Fold | foe Tor Ram; place High Fold; person Hob Marrable; person Barn Door; person Diggory Rudd
-  3    60    0    0    0    0     5  High Fold, The Sheepwalks | place The Sheepwalks; foe Grey Nan
-  4    60    0    0    0    0     0  The Sheepwalks, Pennyfield, Wether Tor | foe Low Water Man; foe Penny Shade; place Pennyfield; foe Downs Ghoul; foe Unclaimed Dead; foe Tor Ogre; place Wether Tor;
-  5    60    0    0    0    0     5  Wether Tor, Reedwick | event Whatever Comes Down: He has gone back to look at the puddle. (good); place Reedwick; person Nib Lantern
-  6    16    0   41    0    0     0  Reedwick | done The Ones I Don't Catch; quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person The Keep Door; person Lysb
-  7     7    0   45    0    0     0  Reedwick | quest A Green Door; person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door
-  8    32    0   25    0    0     0  Reedwick | quest Entered as Timber; quest The Wrong Window; person Olwen Inkhorn
-  9    40    0   18    0    0    32  Reedwick | quest A Little Lower; skill Hush 3; skill Ember Brand 2; skill Meteor 3; event It Has an Aspect; event It Has an Aspect: He has moved the wall. (good); 
- 10    22   34    0    0    3     5  Longreed | place Longreed
- 11    38   13    0    0    7     1  Longreed | foe Elver; foe Kettle Toad
- 12    41    9    0    0    8     0  Longreed | 
- 13    43   15    0    0    2    21  Longreed, Reedwick | 
- 14    45    0   11    0    0    20  Reedwick | person Jessamy Boot; event A Year and a Day
- 15    41   18    0    0    0    23  Reedwick | event A Year and a Day: He is changing arms. (good); foe Driftjaw
- 16    39   19    0    0    1     3  Reedwick, The Drift | place The Drift; foe Hurrier; foe Item Forty
- 17    51    9    0    0    1     0  The Drift | 
- 18    41   16    0    0    0     1  The Drift | 
- 19    57    2    0    0    0     0  The Drift, Hurry Bend | foe Hurry Grappler; place Hurry Bend
- 20    42    9    0    0    9     0  Hurry Bend | 
- 21    23   20    0   10    4     0  Hurry Bend | 
- 22    45   14    0    0    2     0  Hurry Bend, Lantern Island | foe Bogling Deacon; foe Lantern Moth; place Lantern Island; level level 15; foe Pew Bogling
- 23    33   24    0    0    2     0  Lantern Island, The Reeve's Folly | foe Marsh Light; place The Reeve's Folly
- 24    27   31    0    0    2     4  The Reeve's Folly | 
- 25    27   20    0    0   10     0  The Reeve's Folly | foe Hurdle Man; foe Settled Dead
- 26    48    5    0    0    4     0  The Reeve's Folly, The Keeping | place The Keeping; event Not Yet Collected; foe Long Eel; foe Stoker; event Not Yet Collected: She has left the line empty. (good)
- 27    60    0    0    0    0     3  Lantern Island | 
- 28    25    0   32    0    0    16  Reedwick | skill Clear Mind 1; skill Firebolt 4; done A Little Lower
- 29    14    0   41    0    0     0  Reedwick | done Helped to Rest; quest It's Bound to Be Blackmail; done The Wrong Window; gear Fustian Shawl of the Whetstone (uncommon shoulders 14); gear Fustian 
- 30    16    0   40    0    0     1  Reedwick | done Entered as Timber; quest Item Forty; quest To Be Kept, in Case; quest One to Ten; quest One Out Since Thursday
- 31    60    0    0    0    0    60  Reedwick | 
- 32    53    6    0    0    0    17  Reedwick, The Drift | event A Year and a Day: He is changing arms. (good)
- 33    16   28    4    9    1     0  The Drift | gear Copper Brazier Stone of the Kiln (uncommon trinket 13); gear Rootsplitter Ring (epic finger 16); gear Courier's Vestment (rare chest 16)
- 34    58    2    0    0    1    19  The Drift, Reedwick | 
- 35    48    0   11    0    0    14  Reedwick | person Dob Saddle; person Hew Mast; done Item Forty; gear Quickhand Ember Core (rare trinket 15); gear Quickhand Ember Core (rare trinket 15)
- 36    60    0    0    0    0     7  Reedwick, The Drift, Hurry Bend | foe Host Crossbow; foe Handprint Pike; foe Toll Captain; foe Ash Levy; person Nele Pound; event Never Stop; foe Ash Hound; event 
- 37    36   13    0    0    9     0  Hurry Bend | 
- 38    35   16    0    0    6     0  Hurry Bend | foe Peat Man
- 39    37   16    0    0    2     0   | 
- 40    43   16    0    0    1     0  The Posts | place The Posts
- 41    37   22    0    0    1     0  The Posts | foe Staked Man
- 42    39   17    0    0    1     1  The Posts, The Drowned Oak | place The Drowned Oak
- 43    57    0    0    0    0     0  The Drowned Oak | foe Walking Root
- 44    29   18    0    0    6     1  The Posts | 
- 45    44   15    0    0    1     0  The Posts | foe The First Nay
- 46    42   17    0    0    1     0  The Posts | 
- 47    60    0    0    0    0     0  The Drift | 
- 48    60    0    0    0    0    28  The Drift, Reedwick | 
- 49    23    0   31    0    0     0  Reedwick, Lantern Island | done It's Bound to Be Blackmail; quest The Same Day; quest From Nobody in Particular
- 50    28   21    0   11    1     0   | foe Fire-Pot Boy; foe Ganger
- 51    20   31    0    0    2     0  Lantern Island | level level 16; foe Captain Tarn; event died
- 52    25   22    2    0    0     0  Lantern Island, Reedwick | event died; event fort_leech falls after 3:10
- 53    34    0   23    0    0     0  Reedwick | done One to Ten; gear Coalwalker's Ember Core (rare trinket 16); gear Coalwalker's Ember Core (rare trinket 16); skill Glass Ward 2; skill Arcane Blast 
- 54    58    0    0    0    0    19  Reedwick | 
- 55    53    5    0    0    1     0  Lantern Island | 
- 56    44    5   11    0    1     4  Lantern Island, The Waiting | place The Waiting; person Corporal Fenn; person Tilda Roan; person Josiah Pole; person The List; person Ines Marchbanks; done From No
- 57     4    0   49    0    0     0  The Waiting | quest Kept; quest Go On, Laugh; quest Looking, Per Head; quest Anybody Further On; quest It Is Leaning Again
- 58    36   22    0    0    2     0  The Waiting, The Keeping | foe Fen Hag
- 59    18   29    0   10    2     0  The Keeping | 
- 60    31   26    2    0    1     0  The Reeve's Folly, The Keeping | gear Bronze Signet (common finger 16)
- 61    34   20    2    0    2     0  The Keeping | gear Weathervane Wraps (rare wrists 17)
- 62    36    0   25    0    0     0  The Keeping, The Waiting | person Prudence Halfdoor; done Kept; gear Fustian Cord of Hail (uncommon waist 15); gear Fustian Cord of Hail (uncommon waist 15); quest
- 63    28    6   22    0    1     0  The Waiting, The Keeping | quest The Living Too; quest Fine as Flour; quest Matching Up
- 64    19   29    0   10    2     1  The Keeping | 
- 65    35   22    0    0    2     0  The Keeping, The Reeve's Folly | 
- 66    24   29    0    0    5     0  The Keeping | 
- 67    26   27    0    0    6     0  The Keeping | 
- 68    11   26    0   18    4     0  The Keeping | 
- 69    22   26    2    8    1     0  The Keeping | foe Goody Lack; gear Coalwalker's Ring (rare finger 18)
- 70    51    8    0    0    1     0  The Keeping | 
- 71    39    3   15    0    0     1  The Waiting | done The Living Too; foe Slub
- 72    31   23    0    0    6     0  The Millpool | foe Grist Man; place The Millpool
- 73    33   19    0    0    6     4  The Millpool | 
- 74    21   27    0   10    2     4  The Millpool | 
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/realmPieces.test.ts (28 tests | 16 skipped) 68614ms
+   ✓ those one meets on the ways of Hollowdown (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 5978ms
+     ✓ get to one wherever on the road one is 6485ms
+     ✓ leave alone whoever is not meant 2979ms
+   ✓ those one meets on the ways of the Elderwood (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 11359ms
+     ✓ get to one wherever on the road one is 16113ms
+     ✓ leave alone whoever is not meant 7535ms
+   ✓ those one meets on the ways of the Sallowfen (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 6445ms
+     ✓ get to one wherever on the road one is 7226ms
+     ✓ leave alone whoever is not meant 4196ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed | 16 skipped (28)
+   Start at  15:59:33
+   Duration  75.84s (tests 93%, transform 6%, import 1%)
+
