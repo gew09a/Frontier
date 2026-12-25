@@ -1,0 +1,10 @@
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+smith {"frames":2,"avgMs":0,"maxMs":0,"nodes":3220}
+leather {"frames":2,"avgMs":0,"maxMs":0,"nodes":3197}
+new {"frames":2,"avgMs":0,"maxMs":0,"nodes":3116}
+[pageerror] Cannot read properties of undefined (reading 'ender')     at enderOf (http://127.0.0.1:5478/@fs/tmp/w/craft-one/packages/shared/src/realm/tale.ts:11:43)
+order NOT READY
+stores {"frames":3,"avgMs":0,"maxMs":0,"nodes":3271}
+bagst {"frames":2,"avgMs":0,"maxMs":0,"nodes":3103}
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+smith_low {"frames":2,"avgMs":0,"maxMs":0,"nodes":3220}
