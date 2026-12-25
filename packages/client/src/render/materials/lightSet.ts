@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 
 /**
- * Which light falls on the world, whatever it is made of: four sets of numbers, and none, which is the light as it was. Independent of the look
+ * Which light falls on the world, whatever it is made of: three sets of numbers, and none, which is the light as it was. Independent of the look
  * (look.ts), which says what things are made of and how they are painted. Everything that has to do with light, air and the finished picture reads
- * it from this one table: `?light=sober|grim|painterly|real|off` in the address, or setLight() at any moment. No set needs a shader of its own.
+ * it from this one table: `?light=sober|grim|painterly|off` in the address, or setLight() at any moment. No set needs a shader of its own.
  */
-export type LightId = 'sober' | 'grim' | 'painterly' | 'real';
+export type LightId = 'sober' | 'grim' | 'painterly';
 export interface LightSet {
   name: string;
   /** Strength of the sun, towards which colour and how far; the highest it ever stands, radians; how far its light rolls round an edge, 0 not at all. */
@@ -49,12 +49,6 @@ export const LIGHTS: Readonly<Record<LightId, LightSet>> = {
     name: 'Painterly', sun: [1.62, '#ffcf8c', 0.80, 0.56, 0.14], sky: [0.66, '#8db1ea', 0.80, 0.38], bounce: 1.25, shade: 0.94, shine: [1.1, 1.0, 1.9, 0.12],
     air: [0.9, 1, '#d8d2bc', 0.35], gloom: 0.04, mist: [0.014, 3], shafts: 0.70,
     grade: [1.06, 0.46, 0], darks: '#e8f0ff', lights: '#fff8e8', frame: 0.20, corners: 1.15, bloom: 0.8, folk: [0.32, 0.10, 0.98], paint: [0.35, 0.05, 0.15, 0.4], settled: 0.8, damp: 0.8,
-  },
-  // What a camera would see: nothing painted on, no steps, light as it adds up.
-  real: {
-    name: 'Real', sun: [1.60, '#fff0da', 0.70, 0.76, 0], sky: [0.70, '#aec4e4', 0.66, 0.24], bounce: 0.80, shade: 0.97, shine: [1.0, 1.0, 1.1, 0.10],
-    air: [0.95, 1, '#c0ced9', 0.30], gloom: 0.05, mist: [0.012, 2.4], shafts: 0.45,
-    grade: [0.90, 0.44, 0], darks: '#f3f7ff', lights: '#fffdf6', frame: 0.16, corners: 1.2, bloom: 0.35, folk: [0.10, 0.05, 0.88], paint: [0, 0, 0, 0], settled: 0.9, damp: 0.9,
   },
 };
 export const LIGHT_IDS = Object.keys(LIGHTS) as LightId[];
