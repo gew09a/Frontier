@@ -1,32 +1,14 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 8 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3788) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m5-siege.spec.ts:59:3 › M5 a siege › breaks over a town that shows its wounds (1.2m)
-  ✓  2 tests/e2e/m5-siege.spec.ts:110:3 › M5 a siege › is pushed back by a kill (1.7s)
-  ✓  3 tests/e2e/m5-siege.spec.ts:117:3 › M5 a siege › is pushed back by burning engines and by a supply run (28.2s)
-  ✓  4 tests/e2e/m5-siege.spec.ts:159:3 › M5 a siege › cannot be won on day two: the meter stops at the ceiling of its stage (3.3s)
-  ✓  5 tests/e2e/m5-siege.spec.ts:174:3 › M5 a siege › moves on with the clock, and at the climax the boss comes (31.5s)
-  ✓  6 tests/e2e/m5-siege.spec.ts:201:3 › M5 a siege › survives a server that crashes in the middle of it (22.1s)
-  ✓  7 tests/e2e/m5-siege.spec.ts:218:3 › M5 a siege › won in the final push, by my own hands: a counter-offensive, and the stronghold behind it loses a level (31.0s)
-  ✓  8 tests/e2e/m5-siege.spec.ts:235:3 › M5 a siege › lost: the town drops a tier and I keep everything I own (19.7s)
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 5788ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1230ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 937ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1558ms
 
-  8 passed (4.4m)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  02:59:05
+   Duration  10.29s (tests 57%, transform 36%, import 7%)
+
