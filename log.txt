@@ -1,73 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 10861ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1433ms
-     ✓ is one where nobody hostile walks about between the houses 347ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 686ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 371ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 416ms
-     ✓ lets somebody run one place only 717ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 471ms
-     ✓ sends coaches between places that have stables 1481ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 609ms
-     ✓ leave something to mend when nobody holds them 361ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 517ms
- ✓ packages/client/test/ui-frontier.test.ts (31 tests) 17ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 10828ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 7621ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 432ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1776ms
- ✓ packages/server/test/casting.test.ts (20 tests) 83ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 249ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3705ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 503ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 470ms
- ✓ packages/client/test/director.test.ts (13 tests) 8ms
- ✓ packages/client/test/account.test.ts (15 tests) 22ms
-stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
-company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3644 m up, 1535 m swum, worst correction 0.052 mm
 
- ✓ packages/client/test/vale-company.test.ts (6 tests) 770ms
-   ✓ small animals keep one company (4)
-     ✓ is there along every road of the vale, and changes with the ground 707ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 603ms
- ✓ packages/shared/test/host.test.ts (3 tests) 537ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 526ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 58ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 46 ns, height 88 ns, water 194 ns, one movement step 4.8 us, planting a cell 1.4 ms (worst 190.3), wild cell 0.21 ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 9382ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1250ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6960ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 9860ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 9020ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 4ms
- ✓ packages/client/test/larder.test.ts (1 test) 2658ms
-   ✓ bodies made ahead of time (1)
-     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 2656ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 3774ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1515ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1117ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1140ms
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 64005ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 55809ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 8169ms
 
- Test Files  18 passed (18)
-      Tests  298 passed (298)
-   Start at  23:00:50
-   Duration  70.31s (tests 79%, import 13%, transform 8%)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  23:00:55
+   Duration  68.09s (tests 94%, transform 4%, import 2%)
 
