@@ -1,13 +1,5 @@
-  24.6 in
-  38.0 picture candle_iron_road
-  47.0 picture candle_iron_near
-  53.5 strip candle_iron_strip
-  59.5 picture candle_iron_taken
-  67.7 picture ridge_fir_road
-  75.5 picture ridge_fir_near
-  79.8 strip ridge_fir_strip
-  82.2 picture ridge_fir_taken
-  89.1 picture heath_flax_road
-  95.1 picture heath_flax_near
-  99.7 strip heath_flax_strip
- 101.6 picture heath_flax_taken
+{"kind":"pack","name":"ossuary_2","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":11.471999999999998,"low":0.88
+{"kind":"pack","name":"wheel_guard","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":15.688000000000004,"low":0.
+{"kind":"pack","name":"rest_walk","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":9.304000000000002,"low":0.927
+{"kind":"pack","name":"rest_west","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":10.848000000000003,"low":0.82
+{"kind":"pack","name":"rest_guard","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":23.402,"low":0.7451581136791
