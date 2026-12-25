@@ -1,72 +1,91 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2175ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1007ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1060ms
- ✓ packages/server/test/quests.test.ts (8 tests) 540ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 437ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 55ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 415ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 386ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46181ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 480ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9585ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 906ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
- ✓ packages/client/test/director.test.ts (13 tests) 7ms
- ✓ packages/server/test/saving.test.ts (8 tests) 3889ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 3804ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 14ms
- ✓ packages/server/test/openAlone.test.ts (19 tests) 8783ms
-   ✓ in the open (19)
-     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 619ms
-     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 427ms
-     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 483ms
-     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 340ms
-     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 627ms
-     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 564ms
-     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 623ms
-     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 529ms
-     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 483ms
-     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 403ms
-     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 394ms
-     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 410ms
-     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 620ms
-     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 409ms
-     ✓ riven: whoever attacks stands alone, or in a camp of three and more 380ms
-     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 618ms
- ✓ packages/shared/test/host.test.ts (3 tests) 505ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 495ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 8585ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 4748ms
-     ✓ is not where anybody lives, sells, guards or wakes up 905ms
-     ✓ one gets through on the road 2029ms
-     ✓ a browser, which knows less, lays out the same 342ms
- ✓ packages/server/test/wonders.test.ts (7 tests) 1782ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 379ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 368ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 762ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 4ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 10ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 4596ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 985ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 37ms
-
- Test Files  16 passed (16)
-      Tests  148 passed (148)
-   Start at  18:40:28
-   Duration  88.45s (tests 89%, import 7%, transform 4%)
-
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 33:20  19 at 69:28  20 at 97:16  21 at 147:57
+ 60    30   20    0    9    1     0   | foe Ash Levy; foe Host Crossbow; foe Fire-Pot Boy; foe Toll Captain; foe Twice-Fired; foe Handprint Pike; foe Ash Hound; person Garrick Lock
+ 61    29   25    0    5    1     0  The Silk Water | foe Stitcher; foe Swaddler; place The Silk Water
+ 62    34   12    0    3   11     0  The Silk Water | foe Bobbin
+ 63    36   14    0    0    8     0  The Silk Water, The Last Sill | person Osk Threadgold; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window
+ 64    10    0   44    0    0     0  The Last Sill, The Silk Water | done The Other One of Everybody's; quest A Fly, Having a Lovely Day; quest The Good Intention; quest Where the Light Stops
+ 65    42   18    0    0    0     1  The Silk Water, The Moth Lofts | place The Moth Lofts; foe Hollow-Tree Bats
+ 66    36   17    0    0    6     0  The Moth Lofts | 
+ 67    27   18    0    7    6     0  The Moth Lofts | 
+ 68    35   17    0    5    1     0  The Moth Lofts | 
+ 69    30    0   28    0    0     0  The Moth Lofts, The Silk Water | person Cade of the Hollow Beech; level level 19; done Nobody Signs Them Out; quest Lift a Corner; quest A Man With a Splinter
+ 70    26   23    0    0   10     0  The Silk Water | 
+ 71    40    9    0    0   11     0  The Silk Water | 
+ 72    44    2    0    0    3     0  The Silk Water | 
+ 73    22    7   30    0    1     0  The Silk Water, The Last Sill | done A Fly, Having a Lovely Day; quest Up Late for the Fireworks
+ 74    20   10   23    0    2     0  The Last Sill, The Silk Water, The Dim Edge | quest Quiet on the Wrong Side; quest Only What's Fallen; quest In Time With Me; place The Dim Edge; foe Thin Shade
+ 75    32   13    0   14    2     1  The Dim Edge | foe Dusk Stalker
+ 76    28    2   24    0    1     5  The Dim Edge, The Silk Water, The Last Sill | done Up Late for the Fireworks; gear Riveted Handguards of the Kiln (uncommon hands 19); gear Riveted Handguards of t
+ 77    21   19    8    8    2     1  The Silk Water, The Last Sill, The Dim Edge | quest Does Anybody Want Anything
+ 78    37   15    1    2    3     0  The Dim Edge, The Silk Water, The Last Sill | 
+ 79    40   11    3    0    3     6  The Last Sill, The Silk Water, The Dim Edge | 
+ 80     9   41    0    9    1     0  The Dim Edge | 
+ 81    33   11    2    8    6     0  The Dim Edge | gear Cinderlord's Hauberk (epic chest 21); foe Edric
+ 82    32   20    0    0    5     0  The Dim Edge | 
+ 83     3   48    0    0    1     0  The Dim Edge, The Last Sill | event died
+ 84    24    0   33    0    0     0  The Last Sill, The Silk Water, The Dim Edge | done Where the Light Stops; gear Riveted Warboots of the Kiln (uncommon feet 19); gear Riveted Warboots of the Kiln (
+ 85    40   19    0    0    1     1  The Dim Edge | 
+ 86    22   24    0   13    1     3  The Dim Edge | 
+ 87    24   13    0   21    1     2  The Dim Edge | 
+ 88    36   10    7    0    1     1  The Dim Edge, The Silk Water, The Last Sill | 
+ 89    25    4   29    0    1     0   | done Lift a Corner; quest Behind the Spiders; quest Three Scars
+ 90    30   28    0    0    2     0  The Moth Lofts | 
+ 91    24   16    0    8    9     0  The Moth Lofts | 
+ 92    32   27    0    0    1     1  The Moth Lofts, The Silk Water | foe Sister Bodkin
+ 93    28    7    9    9    1     0  The Silk Water, The Last Sill | 
+ 94    24   23    0   10    2     0   | 
+ 95    40    6   12    0    0     0  The Silk Water | done Three Scars; gear Gallowglass Handguards (rare hands 19); gear Gallowglass Handguards (rare hands 19)
+ 96    44   13    0    0    2     0  The Silk Water, Ivy Court | place Ivy Court
+ 97    21   13   20    0    3     0  Ivy Court | person Matthias Serle; level level 20; done One of Everything; quest The Respondent Grew Over It; foe The Bailiff
+ 98    24   18    2    9    8     0  Ivy Court | gear Furnaceman's Signet (rare finger 18)
+ 99    39    0   12    0    6     0  Ivy Court | done The Respondent Grew Over It
+100     5   44    8    0    1     0  Ivy Court | quest Stones Are Admissible
+101    32   14    0   11    2     0  Ivy Court | 
+102    34   22    0    0    1     0  Ivy Court, The Listening Stones | place The Listening Stones
+103    35   23    0    0    2     0  The Listening Stones, The Leaffall | event Very Dull; event Very Dull: He has pulled his hat down over his own. (good); foe Camp Sergeant; foe Stoker; person Oswin
+104    32   21    0    0    1     0  The Leaffall, The Listening Stones | event died
+105    15   32    0   10    4     0  The Leaffall | 
+106    25   19    0   14    1    11  The Leaffall | 
+107    18   35    0    4    3     0  The Leaffall | 
+108    12    7    0    5    1     5  The Leaffall | 
+109     6    6    0    0    0     1  The Leaffall | 
+110    31   24    0    0    2     3  The Leaffall, The Ringed Acre | event rootpit falls after 8:02; foe Ringer; place The Ringed Acre
+111    33   25    0    0    1     6  The Ringed Acre | foe Rafe Coyle
+112    36    0   22    0    0    11  The Ringed Acre, Thornglade | event Much Better, Thank You; event Much Better, Thank You: He is holding his thumb up to the light. (good); place Thornglade; person
+113    34    0   22    0    0     8  Thornglade | gear Courier's Brazier Stone (rare trinket 17); quest Say Good Evening; quest We Have Kept Your Tree; person Dunstan of the Wet Alder; person Hedge Ga
+114    41    0   17    0    1     0   | event In Arrears: You are one button short. You have a receipt for it, and change. (good); person Clemence Ashcombe
+115    45    0   14    0    0     0  The Leaffall | person Ines of the Wet Alder; done I Saw Ground; gear Bronze Pendant of the Whetstone (uncommon neck 17); gear Bronze Pendant of the Whetstone (unco
+116    30    6   20    0    1     0   | 
+117    46    5    0    9    1    21  Rootholm | 
+118    38    0   19    0    1     0   | 
+119    33    0   25    0    0     1  Rootholm | done We Have Kept Your Tree; quest Paid in Teeth
+120    32   10   14    0    1     4  Rootholm, The Heart's Ground | skill Put Down 2; skill Headlong Rush 3; skill Savage Strike 5; person Quennel Ashby-Low
+121    47    7    5    0    1     0  The Heart's Ground, The Weeping Rows, The Rent Table | person Wenna of the Bent Thorn
+122    26   12   15    0    5     1  The Rent Table, The Weeping Rows | done Behind the Spiders; quest A Minute and a Bit of Clay
+123    17   24    0   13    6     0  The Weeping Rows | 
+124    41   13    0    0    5     1  The Weeping Rows | 
+125    28   10   17    0    4     0  The Weeping Rows, The Rent Table | done A Minute and a Bit of Clay
+126    30    3   25    0    0     0  The Rent Table | quest You Only Get the One; quest The Right Side of the Bed; quest The First Tap
+127    33   26    0    0    1     0  The Rent Table, The Stumps | 
+128    28   27    0    3    2     1  The Stumps | foe The Mother of the Rows
+129    43   15    0    0    1     0  The Stumps | 
+130    41   17    0    0    2     0  The Stumps | 
+131    29   19    0   11    2     2  The Stumps | 
+132    52    8    0    0    1     0  The Stumps | 
+133    24   27    0    6    2     0  The Stumps | 
+134    48   11    0    0    1     2  The Stumps, The Heart's Ground, The Rent Table | 
+135    37    9   12    0    1     0  The Rent Table | done The Right Side of the Bed
+136    45   14    0    0    1     0  The Rent Table, The Named Wood | 
+137    19   20    0    0    4     0  The Named Wood | event You Only Get the One: They are coming; event You Only Get the One: Wave 1 of 3; event You Only Get the One: It has gone quiet. Sit down for 
+138    28   17    0   11    1     0  The Named Wood, The Rent Table | 
+139    38    8   11    0    1     0  The Rent Table, The Weeping Rows | done You Only Get the One
+140    35   23    0    0    2     2  The Weeping Rows | 
+141    40   14    2    0    1     4  The Weeping Rows, Mossmouth, The Last Sill, The Silk Water | 
+142    10   43    2    1    5     0   | foe Drafted Ogre; foe Overseer; person Fenn Hedges; person Dunstan Pike; person Kester Fuller; person Tilda Lock; gear Pilgrim's Helm (rare head 19)
+143    13   28    0   17    2     0   | person Quent Grist; person Rosal Inkpen; person Theda Cutler
+144    18   29    0   12    1     6   | 
+145     3    0    0    0    0     2   | 
+146     0    0    0    0    0     0   | 
+147    11    5    0    0    0     3   | level level 21; person Imke Yarrow; person Sunniva Loftus; event barkstrip falls after 8:05
+148    44    0   13    0    0     5  The Silk Water, The Last Sill, The Dim Edge | done Quiet on the Wrong Side; gear Bronze Ember Core of the Kiln (uncommon trinket 18); gear Bronze Ember Core of the
+149    36   24    0    0    0     0  The Dim Edge | person Wim Cutler; event died
