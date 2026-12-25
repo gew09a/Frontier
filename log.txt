@@ -1,12 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/vale.test.ts (24 tests) 2806ms
-   ✓ who and what is where (9)
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 2262ms
+ ✓ packages/server/test/vale.test.ts (26 tests) 7989ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 7408ms
 
  Test Files  1 passed (1)
-      Tests  24 passed (24)
-   Start at  03:24:14
-   Duration  7.58s (tests 37%, transform 32%, import 31%)
+      Tests  26 passed (26)
+   Start at  03:24:10
+   Duration  11.85s (tests 68%, transform 27%, import 5%)
 
