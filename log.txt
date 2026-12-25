@@ -1,85 +1,558 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/vale.test.ts (27 tests) 10742ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 9920ms
- ✓ packages/shared/test/items.test.ts (36 tests) 2777ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 898ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 441ms
-   ✓ merchants (2)
-     ✓ sell each class what was made for it, plain things first, and never at a loss 345ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 485ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
-
- ✓ packages/client/test/continent.test.ts (19 tests) 30148ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11311ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 7300ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 9321ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1343ms
- ✓ packages/server/test/server.test.ts (15 tests) 48863ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 5983ms
-     ✓ serves static files without ever leaving the folder 402ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4417ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3499ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20501ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4780ms
-     ✓ shows other players running, jumping and stopping 1352ms
-     ✓ bounds a client that sends commands 10x too fast 4322ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 612ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 658ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 506ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 572ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 501ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 374ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 197ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 94ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46255ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 548ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9586ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 908ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 15ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 58300ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 6731ms
-     ✓ see garrisons only where a hold stands on them 1072ms
-     ✓ are crossed by the Host, and not used by it 578ms
-     ✓ are walked from end to end, and nobody goes for the traveller 28533ms
-     ✓ are ridden as well, and nobody goes for the rider 20561ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 15ms
- ✓ packages/client/test/stones.test.ts (4 tests) 952ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 88ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 658ms
-   ✓ telegraph geometry (3)
-     ✓ covers every enemy telegraph with its ground patch 486ms
- ✓ packages/client/test/animator.test.ts (8 tests) 138ms
- ✓ packages/server/test/ready.test.ts (5 tests) 6315ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 5386ms
-     ✓ makes a mage of 5, 20 and 50 355ms
-     ✓ makes a ranger of 5, 20 and 50 350ms
-
- Test Files  16 passed (16)
-      Tests  239 passed (239)
-   Start at  14:41:12
-   Duration  227.29s (tests 91%, import 5%, transform 4%)
-
+   6 the server is up
+  30 in the world
+  50 # 001-00.00-level-5.jpg L5 100% at 166,1.8,70 stillmere near 10 | 
+  50      quests: Cut Loose See Old Hesk 7 m
+  50      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+  50      news: Stillmere Discovered. +110 experience
+  55 # 002-00.00-area-stillmere.jpg L5 100% at 166,1.8,70 stillmere near 11 | 
+  55      quests: Cut Loose See Old Hesk 7 m
+  55      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+  55      news: Stillmere Levels 5 to 6 A fishing village with its feet in a cold lake, and an empty dock. Boglings sit along the shore at dusk.
+  60 # 003-00.00-new-work.jpg L5 100% at 166,1.8,70 stillmere near 10 | to Old Hesk
+  60      quests: Cut Loose See Old Hesk 7 m
+  60      hint: × Learn something You can pay for a lesson. Dame Ysolde Kerr teaches your trade in Larkwell.
+  60      news: Stillmere Levels 5 to 6
+  68 # 004-00.01-talk.jpg L5 100% at 169,1.7,65 stillmere near 9 | to Old Hesk
+  68      quests: Cut Loose See Old Hesk You are here
+  68      news: Stillmere Levels 5 to 6
+  68      window: Old Hesk Fisher Sixty years I've taken from this lake. I suppose it was keeping count. 1 Cut Loose 2 It Washed Up 3 Show me your wares
+  74 # 005-00.01-talk.jpg L5 100% at 169,1.7,65 stillmere near 9 | to Old Hesk
+  74      quests: Cut Loose See Old Hesk You are here
+  74      news: Stillmere Levels 5 to 6
+  74      window: Old Hesk Fisher Cut Loose Four nets, gone over to the far side. My nephew went under with them, and I'd like to know he's not still in one. Nets hauled in The Far Shore, level 5 3 What comes after that, one will see then. Reward +450 experience 1 4 One of these, when it is done AcceptEnter BackEsc
+  80 # 006-00.01-talk.jpg L5 100% at 169,1.7,65 stillmere near 9 | to Old Hesk
+  80      quests: Cut Loose See Old Hesk You are here
+  80      news: Stillmere Levels 5 to 6
+  80      window: Old Hesk Fisher It Washed Up There's a woman stuck on the far side. She had the ferry. Give her this. Smoked eel, and dry socks. Find somebody on the Far Shore The Far Shore, level 5 Reward +315 experience 73 AcceptEnter BackEsc
+ 115 # 007-00.30-on-the-way.jpg L5 100% at 250,-1.2,7 stillmere near 11 | at work on Tangled Net
+ 115      quests: Cut Loose Nets hauled in 2/3 12 m || It Washed Up 95 m
+ 115      news: Stillmere Levels 5 to 6
+ 131 # 008-00.39-fight-bogling.jpg L5 91% at 265,0.5,26 stillmere near 12 | fighting Stillmere Bogling 175/299, my life 91%
+ 131      quests: Cut Loose Look into the heavy one 80 m || It Washed Up 75 m
+ 131      news: Stillmere Levels 5 to 6
+ 138 # 009-00.39-area-farshore.jpg L5 87% at 266,0.5,28 farshore near 12 | fighting Stillmere Bogling 78/299, my life 87%
+ 138      quests: Cut Loose Look into the heavy one 75 m || It Washed Up 75 m
+ 156      HELPED: nearly dead, healed: Stillmere Bogling 5, Bogling Tidecaller 5, Bogling Tidecaller 5
+ 168 # 010-01.02-fight-bogling_caller.jpg L5 33% at 276,0.4,66 farshore near 15 | fighting Bogling Tidecaller 163/288, my life 33%
+ 168      quests: Cut Loose Look into the heavy one 40 m || It Washed Up 35 m
+ 168      news: The Far Shore Level 5
+ 176 # 011-01.02-died.jpg L5 0% at 276,0.4,66 farshore near 15 | dead
+ 176      quests: Cut Loose Look into the heavy one 40 m || It Washed Up 35 m
+ 176      news: The Far Shore Level 5
+ 208 # 012-01.30-fight-bogling_caller.jpg L5 35% at 294,0.6,62 farshore near 11 | fighting Bogling Tidecaller 151/288, my life 35%
+ 208      quests: Cut Loose Look into the heavy one 50 m || It Washed Up 45 m
+ 208      news: The Far Shore Level 5
+ 242 # 013-01.57-talk.jpg L5 100% at 262,0.4,102 farshore near 10 | to Something in a Net
+ 242      quests: Cut Loose Look into the heavy one Right here || It Washed Up 7 m
+ 242      prompt: F Talk to Something in a Net
+ 242      news: The Far Shore Level 5
+ 242      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 247 # 014-01.57-talk.jpg L5 100% at 262,0.4,102 farshore near 10 | to Something in a Net
+ 247      quests: Cut Loose Cut him out, whoever comes Right here || It Washed Up 7 m
+ 247      news: The Far Shore Level 5 || Cut Loose Look into the heavy one
+ 247      window: Something in a Net Quite Still There are others coming along the shore. They can see the knife. They can't see what it's for.
+ 257 # 015-02.01-on-the-way.jpg L5 100% at 263,0.5,104 farshore near 10 | at work on A Heavy Net
+ 257      quests: Cut Loose Cut him out, whoever comes. They are coming Right here || It Washed Up 7 m
+ 257      prompt: F Talk to Something in a Net
+ 257      news: The Far Shore Level 5
+ 271 # 016-02.07-area-dawnroad.jpg L5 83% at 258,3.5,115 dawnroad near 11 | fighting Stillmere Bogling 32/299, my life 83%
+ 271      quests: Cut Loose Cut him out, whoever comes. Wave 1 of 3 You are here || It Washed Up 18 m
+ 271      news: Out of range
+ 271      ON TOP OF EACH OTHER: chat "Everything learned up to r" x err "Out of range"
+ 293 # 017-02.23-fight-bogling.jpg L5 67% at 267,0.1,89 farshore near 11 | fighting Stillmere Bogling 154/299, my life 67%
+ 293      quests: Cut Loose Cut him out, whoever comes. Wave 3 of 3 You are here || It Washed Up 13 m
+ 293      news: The Far Shore Level 5
+ 329 # 018-02.52-talk.jpg L5 100% at 169,1.7,65 stillmere near 10 | to Old Hesk
+ 329      quests: Cut Loose Return to Old Hesk You are here || It Washed Up 110 m
+ 329      news: Stillmere Levels 5 to 6
+ 329      window: Old Hesk Fisher Cut Loose It put down a boot by the dock. I greased that boot. So somebody was with him. Reward +450 experience 1 4 Choose one 1 2 3 On you Tin Amulet of the Whetstone +1 Critical Hand it in and put it onEnter Hand it in BackEsc
+ 335 # 019-02.52-talk.jpg L5 100% at 169,1.7,65 stillmere near 9 | to Old Hesk
+ 335      quests: Cut Loose Return to Old Hesk You are here || It Washed Up 110 m
+ 335      news: Stillmere Levels 5 to 6
+ 335      window: Old Hesk Fisher Lake in the Well Taste that. No, spit it out, I should have said. That's Larkwell's well. It's the ones who talk to water. Tidecallers silenced Stillmere, levels 5 to 6 5 Reward +450 experience 1 4 One of these, when it is done 4 2 AcceptEnter BackEsc
+ 341 # 020-02.52-new-work.jpg L5 100% at 169,1.7,65 stillmere near 10 | to Moll Harrow
+ 341      quests: It Washed Up 110 m || Lake in the Well Tidecallers silenced 0/5 45 m
+ 341      prompt: F Talk to Old Hesk
+ 341      news: For the Ones It Kept 0 of 12 A lantern for each of them
+ 346 # 021-02.52-new-work.jpg L5 100% at 169,1.7,65 stillmere near 13 | to Lake in the Well
+ 346      quests: It Washed Up 110 m || Lake in the Well Tidecallers silenced 0/5 45 m
+ 346      prompt: F Talk to Old Hesk
+ 346      news: For the Ones It Kept 0 of 12 A lantern for each of them
+ 353 # 022-02.53-on-the-way.jpg L5 100% at 172,1.7,65 stillmere near 16 | to Lake in the Well
+ 353      quests: It Washed Up 100 m || Lake in the Well Tidecallers silenced 0/5 45 m
+ 353      prompt: F Talk to Old Hesk
+ 353      news: For the Ones It Kept 0 of 12 The reeds have them. Wade in, they only want a push
+ 360      in the way: 188.2,60.1 towards 204,54
+ 361      in the way: 188.3,60.1 towards 204,54
+ 363      in the way: 191.5,61.4 towards 204,54
+ 389 # 023-03.23-on-the-way.jpg L5 100% at 191,-1.2,53 stillmere near 11 | there, and nothing to be seen
+ 389      quests: It Washed Up 90 m || Lake in the Well Tidecallers silenced 0/5 70 m
+ 389      news: For the Ones It Kept 2 of 12 The reeds have them. Wade in, they only want a push
+ 425 # 024-03.53-on-the-way.jpg L5 100% at 191,-1.2,58 stillmere near 13 | there, and nothing to be seen
+ 425      quests: It Washed Up 90 m || Lake in the Well Tidecallers silenced 0/5 65 m
+ 425      prompt: F Talk to Boots
+ 425      news: For the Ones It Kept 4 of 12 The reeds have them. Wade in, they only want a push
+ 459 # 025-04.23-on-the-way.jpg L5 100% at 191,-1.2,60 stillmere near 13 | there, and nothing to be seen
+ 459      quests: It Washed Up 90 m || Lake in the Well Tidecallers silenced 0/5 65 m
+ 459      prompt: F Talk to Boots
+ 459      news: For the Ones It Kept 4 of 12 The reeds have them. Wade in, they only want a push
+ 494 # 026-04.53-on-the-way.jpg L5 100% at 192,-1.2,60 stillmere near 13 | there, and nothing to be seen
+ 494      quests: It Washed Up 90 m || Lake in the Well Tidecallers silenced 0/5 65 m
+ 494      prompt: F Talk to Boots
+ 494      news: For the Ones It Kept 4 of 12 The reeds have them. Wade in, they only want a push
+ 524      HELPED: no further with Lake in the Well (0), done for him
+ 530 # 027-05.23-on-the-way.jpg L5 100% at 191,-1.1,62 stillmere near 8 | to Posy Larkin
+ 530      quests: It Washed Up 90 m || Lake in the Well Go and see Posy Larkin 210 m
+ 530      prompt: F Talk to Boots
+ 530      news: Stillmere Levels 5 to 6 || Lake in the Well Done. Go and see Posy Larkin
+ 536      in the way: 190.5,66.2 towards -20,99
+ 538      in the way: 190.5,66.2 towards -20,99
+ 539      in the way: 190.5,66.2 towards -20,99
+ 541      in the way: 190.5,66.2 towards -20,99
+ 542      in the way: 190.5,66.2 towards -20,99
+ 545      in the way: 190.5,66.2 towards -20,99
+ 546      in the way: 190.7,67.8 towards -20,99
+ 548      in the way: 190.7,67.8 towards -20,99
+ 549      in the way: 190.7,67.8 towards -20,99
+ 551      in the way: 190.7,67.8 towards -20,99
+ 552      in the way: 190.7,67.8 towards -20,99
+ 554      in the way: 190.7,67.8 towards -20,99
+ 555      in the way: 190.7,67.8 towards -20,99
+ 557      in the way: 190.7,67.8 towards -20,99
+ 558      in the way: 190.7,67.8 towards -20,99
+ 560      in the way: 190.7,67.8 towards -20,99
+ 561      in the way: 190.7,67.8 towards -20,99
+ 562      in the way: 190.7,67.8 towards -20,99
+ 568 # 028-05.53-on-the-way.jpg L5 100% at 191,-1.1,68 stillmere near 8 | to Posy Larkin
+ 568      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+ 568      news: Stillmere Levels 5 to 6
+ 573      in the way: 190.7,68.0 towards -20,99
+ 575      in the way: 190.7,68.0 towards -20,99
+ 576      in the way: 190.7,68.0 towards -20,99
+ 577      in the way: 190.7,68.0 towards -20,99
+ 579      in the way: 190.7,68.0 towards -20,99
+ 580      in the way: 190.7,68.0 towards -20,99
+ 582      in the way: 190.7,68.0 towards -20,99
+ 583      in the way: 190.7,68.0 towards -20,99
+ 584      in the way: 190.7,68.0 towards -20,99
+ 586      in the way: 190.7,68.0 towards -20,99
+ 587      in the way: 190.7,68.0 towards -20,99
+ 589      in the way: 190.7,68.0 towards -20,99
+ 590      in the way: 190.7,68.0 towards -20,99
+ 592      in the way: 190.7,68.0 towards -20,99
+ 593      in the way: 190.7,68.0 towards -20,99
+ 594      in the way: 190.7,68.0 towards -20,99
+ 596      in the way: 190.7,68.0 towards -20,99
+ 597      in the way: 190.7,68.0 towards -20,99
+ 599      in the way: 190.7,68.0 towards -20,99
+ 600      in the way: 190.7,68.0 towards -20,99
+ 607 # 029-06.23-on-the-way.jpg L5 100% at 191,-1.1,68 stillmere near 8 | to Posy Larkin
+ 607      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+ 607      news: Stillmere Levels 5 to 6
+ 612      in the way: 190.7,68.0 towards -20,99
+ 613      in the way: 190.7,68.0 towards -20,99
+ 614      in the way: 190.7,68.0 towards -20,99
+ 616      in the way: 190.7,68.0 towards -20,99
+ 618      in the way: 190.7,68.0 towards -20,99
+ 619      in the way: 190.7,68.0 towards -20,99
+ 620      in the way: 190.7,68.0 towards -20,99
+ 622      in the way: 190.7,68.0 towards -20,99
+ 623      in the way: 190.7,68.0 towards -20,99
+ 625      in the way: 190.7,68.0 towards -20,99
+ 626      in the way: 190.7,68.0 towards -20,99
+ 627      in the way: 190.7,68.0 towards -20,99
+ 629      in the way: 190.7,68.0 towards -20,99
+ 630      in the way: 190.7,68.0 towards -20,99
+ 632      in the way: 190.7,68.0 towards -20,99
+ 633      in the way: 190.7,68.0 towards -20,99
+ 635      in the way: 190.7,68.0 towards -20,99
+ 636      in the way: 190.7,68.0 towards -20,99
+ 637      in the way: 190.7,68.0 towards -20,99
+ 639      in the way: 190.7,68.0 towards -20,99
+ 646 # 030-06.53-on-the-way.jpg L5 100% at 191,-1.1,68 stillmere near 7 | to Posy Larkin
+ 646      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+ 646      news: Stillmere Levels 5 to 6
+ 650      in the way: 190.7,68.0 towards -20,99
+ 652      in the way: 190.7,68.0 towards -20,99
+ 653      in the way: 190.7,68.0 towards -20,99
+ 655      in the way: 190.7,68.0 towards -20,99
+ 656      in the way: 190.7,68.0 towards -20,99
+ 658      in the way: 190.7,68.0 towards -20,99
+ 659      in the way: 190.7,68.0 towards -20,99
+ 660      in the way: 190.7,68.0 towards -20,99
+ 662      in the way: 190.7,68.0 towards -20,99
+ 663      in the way: 190.7,68.0 towards -20,99
+ 665      in the way: 190.7,68.0 towards -20,99
+ 666      in the way: 190.7,68.0 towards -20,99
+ 668      in the way: 190.7,68.0 towards -20,99
+ 669      in the way: 190.7,68.0 towards -20,99
+ 670      in the way: 190.7,68.0 towards -20,99
+ 672      in the way: 190.7,68.0 towards -20,99
+ 673      in the way: 190.7,68.0 towards -20,99
+ 675      in the way: 190.7,68.0 towards -20,99
+ 676      in the way: 190.7,68.0 towards -20,99
+ 678      in the way: 190.7,68.0 towards -20,99
+ 684 # 031-07.23-on-the-way.jpg L5 100% at 191,-1.1,68 stillmere near 8 | to Posy Larkin
+ 684      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+ 684      news: Stillmere Levels 5 to 6
+ 689      in the way: 190.7,68.0 towards -20,99
+ 691      in the way: 190.7,68.0 towards -20,99
+ 692      in the way: 190.7,68.0 towards -20,99
+ 694      in the way: 190.7,68.0 towards -20,99
+ 695      in the way: 190.7,68.0 towards -20,99
+ 696      in the way: 190.7,68.0 towards -20,99
+ 698      in the way: 190.7,68.0 towards -20,99
+ 699      in the way: 190.7,68.0 towards -20,99
+ 701      in the way: 190.7,68.0 towards -20,99
+ 702      in the way: 190.7,68.0 towards -20,99
+ 704      in the way: 190.7,68.0 towards -20,99
+ 705      in the way: 190.7,68.0 towards -20,99
+ 706      in the way: 190.7,68.0 towards -20,99
+ 708      in the way: 190.7,68.0 towards -20,99
+ 709      in the way: 190.7,68.0 towards -20,99
+ 711      in the way: 190.7,68.0 towards -20,99
+ 712      in the way: 190.7,68.0 towards -20,99
+ 714      in the way: 190.7,68.0 towards -20,99
+ 715      in the way: 190.7,68.0 towards -20,99
+ 716      in the way: 190.7,68.0 towards -20,99
+ 723 # 032-07.53-on-the-way.jpg L5 100% at 191,-1.1,68 stillmere near 7 | to Posy Larkin
+ 723      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+ 723      news: Stillmere Levels 5 to 6
+ 728      in the way: 190.7,68.0 towards -20,99
+ 729      in the way: 190.7,68.0 towards -20,99
+ 731      in the way: 190.7,68.0 towards -20,99
+ 732      in the way: 190.7,68.0 towards -20,99
+ 734      in the way: 190.7,68.0 towards -20,99
+ 735      in the way: 190.7,68.0 towards -20,99
+ 737      in the way: 190.7,68.0 towards -20,99
+ 738      in the way: 190.7,68.0 towards -20,99
+ 739      in the way: 190.7,68.0 towards -20,99
+ 741      in the way: 190.7,68.0 towards -20,99
+ 742      in the way: 190.7,68.0 towards -20,99
+ 744      in the way: 190.7,68.0 towards -20,99
+ 745      in the way: 190.7,68.0 towards -20,99
+ 747      in the way: 190.7,68.0 towards -20,99
+ 748      in the way: 190.7,68.0 towards -20,99
+ 749      in the way: 190.7,68.0 towards -20,99
+ 751      in the way: 190.7,68.0 towards -20,99
+ 752      in the way: 190.7,68.0 towards -20,99
+ 754      in the way: 190.7,68.0 towards -20,99
+ 755      in the way: 190.7,68.0 towards -20,99
+ 762 # 033-08.23-on-the-way.jpg L5 100% at 191,-1.1,68 stillmere near 8 | to Posy Larkin
+ 762      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+ 762      news: Stillmere Levels 5 to 6
+ 767      in the way: 190.7,68.0 towards -20,99
+ 768      in the way: 190.7,68.0 towards -20,99
+ 770      in the way: 190.7,68.0 towards -20,99
+ 771      in the way: 190.7,68.0 towards -20,99
+ 773      in the way: 190.7,68.0 towards -20,99
+ 774      in the way: 190.7,68.0 towards -20,99
+ 775      in the way: 190.7,68.0 towards -20,99
+ 777      in the way: 190.7,68.0 towards -20,99
+ 778      in the way: 190.7,68.0 towards -20,99
+ 780      in the way: 190.7,68.0 towards -20,99
+ 781      in the way: 190.7,68.0 towards -20,99
+ 783      in the way: 190.7,68.0 towards -20,99
+ 784      in the way: 190.7,68.0 towards -20,99
+ 785      in the way: 190.7,68.0 towards -20,99
+ 787      in the way: 190.7,68.0 towards -20,99
+ 788      in the way: 190.7,68.0 towards -20,99
+ 790      in the way: 190.7,68.0 towards -20,99
+ 791      in the way: 190.7,68.0 towards -20,99
+ 793      in the way: 190.7,68.0 towards -20,99
+ 794      in the way: 190.7,68.0 towards -20,99
+ 795      in the way: 190.7,68.0 towards -20,99
+ 801 # 034-08.53-on-the-way.jpg L5 100% at 191,-1.1,68 stillmere near 8 | to Posy Larkin
+ 801      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+ 801      news: Stillmere Levels 5 to 6
+ 805      in the way: 190.7,67.9 towards -20,99
+ 807      in the way: 190.7,67.9 towards -20,99
+ 808      in the way: 190.7,67.9 towards -20,99
+ 810      in the way: 190.7,67.9 towards -20,99
+ 811      in the way: 190.7,67.9 towards -20,99
+ 813      in the way: 190.7,67.9 towards -20,99
+ 814      in the way: 190.7,67.9 towards -20,99
+ 815      in the way: 190.7,67.9 towards -20,99
+ 817      in the way: 190.7,67.9 towards -20,99
+ 818      in the way: 190.7,67.9 towards -20,99
+ 820      in the way: 190.7,67.9 towards -20,99
+ 821      in the way: 190.7,67.9 towards -20,99
+ 823      in the way: 190.7,67.9 towards -20,99
+ 824      in the way: 190.7,67.9 towards -20,99
+ 826      in the way: 190.7,67.9 towards -20,99
+ 827      in the way: 190.7,67.9 towards -20,99
+ 829      in the way: 190.7,67.9 towards -20,99
+ 830      in the way: 190.7,67.9 towards -20,99
+ 831      in the way: 190.7,67.9 towards -20,99
+ 833      in the way: 190.7,67.9 towards -20,99
+ 839 # 035-09.23-on-the-way.jpg L5 100% at 191,-1.1,68 stillmere near 7 | to Posy Larkin
+ 839      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+ 839      news: Stillmere Levels 5 to 6
+ 844      in the way: 190.7,67.8 towards -20,99
+ 846      in the way: 190.7,67.8 towards -20,99
+ 847      in the way: 190.7,67.8 towards -20,99
+ 849      in the way: 190.7,67.8 towards -20,99
+ 850      in the way: 190.7,67.8 towards -20,99
+ 851      in the way: 190.7,67.8 towards -20,99
+ 853      in the way: 190.7,67.8 towards -20,99
+ 854      in the way: 190.7,67.8 towards -20,99
+ 856      in the way: 190.7,67.8 towards -20,99
+ 857      in the way: 190.7,67.8 towards -20,99
+ 859      in the way: 190.7,67.8 towards -20,99
+ 860      in the way: 190.7,67.8 towards -20,99
+ 862      in the way: 190.7,67.8 towards -20,99
+ 863      in the way: 190.7,67.8 towards -20,99
+ 865      in the way: 190.7,67.8 towards -20,99
+ 866      in the way: 190.7,67.8 towards -20,99
+ 867      in the way: 190.7,67.8 towards -20,99
+ 869      in the way: 190.7,67.8 towards -20,99
+ 870      in the way: 190.7,67.8 towards -20,99
+ 872      in the way: 190.7,67.8 towards -20,99
+ 878 # 036-09.53-on-the-way.jpg L5 100% at 191,-1.1,68 stillmere near 7 | to Posy Larkin
+ 878      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+ 878      news: Stillmere Levels 5 to 6
+ 883      in the way: 190.7,67.7 towards -20,99
+ 884      in the way: 190.7,67.7 towards -20,99
+ 886      in the way: 190.7,67.7 towards -20,99
+ 887      in the way: 190.7,67.7 towards -20,99
+ 889      in the way: 190.7,67.8 towards -20,99
+ 890      in the way: 190.7,67.8 towards -20,99
+ 892      in the way: 190.7,67.7 towards -20,99
+ 893      in the way: 190.7,67.7 towards -20,99
+ 895      in the way: 190.7,67.8 towards -20,99
+ 896      in the way: 190.7,67.8 towards -20,99
+ 898      in the way: 190.7,67.7 towards -20,99
+ 899      in the way: 190.7,67.7 towards -20,99
+ 900      in the way: 190.7,67.7 towards -20,99
+ 902      in the way: 190.7,67.7 towards -20,99
+ 904      in the way: 190.7,67.8 towards -20,99
+ 905      in the way: 190.7,67.8 towards -20,99
+ 906      in the way: 190.7,67.7 towards -20,99
+ 908      in the way: 190.7,67.7 towards -20,99
+ 909      in the way: 190.7,67.7 towards -20,99
+ 911      in the way: 190.7,67.7 towards -20,99
+ 917 # 037-10.23-on-the-way.jpg L5 100% at 191,-1.0,67 stillmere near 7 | to Posy Larkin
+ 917      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+ 917      news: Stillmere Levels 5 to 6
+ 922      in the way: 190.7,67.6 towards -20,99
+ 923      in the way: 190.7,67.6 towards -20,99
+ 925      in the way: 190.7,67.6 towards -20,99
+ 926      in the way: 190.7,67.6 towards -20,99
+ 927      in the way: 190.7,67.6 towards -20,99
+ 929      in the way: 190.7,67.6 towards -20,99
+ 930      in the way: 190.7,67.6 towards -20,99
+ 932      in the way: 190.7,67.6 towards -20,99
+ 933      in the way: 190.7,67.6 towards -20,99
+ 935      in the way: 190.7,67.6 towards -20,99
+ 936      in the way: 190.7,67.6 towards -20,99
+ 937      in the way: 190.7,67.6 towards -20,99
+ 939      in the way: 190.7,67.6 towards -20,99
+ 940      in the way: 190.7,67.6 towards -20,99
+ 942      in the way: 190.7,67.6 towards -20,99
+ 943      in the way: 190.7,67.6 towards -20,99
+ 945      in the way: 190.7,67.6 towards -20,99
+ 946      in the way: 190.7,67.6 towards -20,99
+ 948      in the way: 190.7,67.6 towards -20,99
+ 949      in the way: 190.7,67.6 towards -20,99
+ 956 # 038-10.53-on-the-way.jpg L5 100% at 191,-1.0,68 stillmere near 8 | to Posy Larkin
+ 956      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+ 956      news: Stillmere Levels 5 to 6
+ 960      in the way: 190.7,67.6 towards -20,99
+ 962      in the way: 190.7,67.6 towards -20,99
+ 963      in the way: 190.7,67.6 towards -20,99
+ 965      in the way: 190.7,67.6 towards -20,99
+ 966      in the way: 190.7,67.6 towards -20,99
+ 968      in the way: 190.7,67.6 towards -20,99
+ 969      in the way: 190.7,67.6 towards -20,99
+ 971      in the way: 190.7,67.6 towards -20,99
+ 972      in the way: 190.7,67.6 towards -20,99
+ 973      in the way: 190.7,67.6 towards -20,99
+ 975      in the way: 190.7,67.6 towards -20,99
+ 976      in the way: 190.7,67.6 towards -20,99
+ 978      in the way: 190.7,67.6 towards -20,99
+ 979      in the way: 190.7,67.6 towards -20,99
+ 981      in the way: 190.7,67.6 towards -20,99
+ 982      in the way: 190.7,67.6 towards -20,99
+ 984      in the way: 190.7,67.6 towards -20,99
+ 985      in the way: 190.7,67.6 towards -20,99
+ 986      in the way: 190.7,67.6 towards -20,99
+ 988      in the way: 190.7,67.6 towards -20,99
+ 995 # 039-11.23-on-the-way.jpg L5 100% at 191,-1.0,68 stillmere near 8 | to Posy Larkin
+ 995      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+ 995      news: Stillmere Levels 5 to 6
+ 999      in the way: 190.7,67.6 towards -20,99
+1001      in the way: 190.7,67.6 towards -20,99
+1002      in the way: 190.7,67.6 towards -20,99
+1003      in the way: 190.7,67.6 towards -20,99
+1005      in the way: 190.7,67.6 towards -20,99
+1007      in the way: 190.7,67.6 towards -20,99
+1008      in the way: 190.7,67.6 towards -20,99
+1009      in the way: 190.7,67.6 towards -20,99
+1011      in the way: 190.7,67.6 towards -20,99
+1012      in the way: 190.7,67.6 towards -20,99
+1014      in the way: 190.7,67.6 towards -20,99
+1015      in the way: 190.7,67.6 towards -20,99
+1017      in the way: 190.7,67.6 towards -20,99
+1018      in the way: 190.7,67.6 towards -20,99
+1019      in the way: 190.7,67.6 towards -20,99
+1021      in the way: 190.7,67.6 towards -20,99
+1022      in the way: 190.7,67.6 towards -20,99
+1024      in the way: 190.7,67.6 towards -20,99
+1025      in the way: 190.7,67.6 towards -20,99
+1027      in the way: 190.7,67.6 towards -20,99
+1033 # 040-11.53-on-the-way.jpg L5 100% at 191,-1.0,68 stillmere near 8 | to Posy Larkin
+1033      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+1033      news: Stillmere Levels 5 to 6
+1038      in the way: 190.7,67.6 towards -20,99
+1039      in the way: 190.7,67.6 towards -20,99
+1041      in the way: 190.7,67.6 towards -20,99
+1042      in the way: 190.7,67.6 towards -20,99
+1044      in the way: 190.7,67.6 towards -20,99
+1045      in the way: 190.7,67.6 towards -20,99
+1047      in the way: 190.7,67.6 towards -20,99
+1048      in the way: 190.7,67.6 towards -20,99
+1050      in the way: 190.7,67.6 towards -20,99
+1051      in the way: 190.7,67.6 towards -20,99
+1052      in the way: 190.7,67.6 towards -20,99
+1054      in the way: 190.7,67.6 towards -20,99
+1055      in the way: 190.7,67.6 towards -20,99
+1057      in the way: 190.7,67.6 towards -20,99
+1058      in the way: 190.7,67.6 towards -20,99
+1060      in the way: 190.7,67.6 towards -20,99
+1061      in the way: 190.7,67.6 towards -20,99
+1063      in the way: 190.7,67.6 towards -20,99
+1064      in the way: 190.7,67.6 towards -20,99
+1065      in the way: 190.7,67.6 towards -20,99
+1072 # 041-12.23-on-the-way.jpg L5 100% at 191,-1.0,68 stillmere near 8 | to Posy Larkin
+1072      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+1072      news: Stillmere Levels 5 to 6
+1077      in the way: 190.7,67.6 towards -20,99
+1078      in the way: 190.7,67.6 towards -20,99
+1080      in the way: 190.7,67.6 towards -20,99
+1081      in the way: 190.7,67.6 towards -20,99
+1082      in the way: 190.7,67.6 towards -20,99
+1084      in the way: 190.7,67.6 towards -20,99
+1085      in the way: 190.7,67.6 towards -20,99
+1087      in the way: 190.7,67.6 towards -20,99
+1088      in the way: 190.7,67.6 towards -20,99
+1090      in the way: 190.7,67.6 towards -20,99
+1091      in the way: 190.7,67.6 towards -20,99
+1093      in the way: 190.7,67.6 towards -20,99
+1094      in the way: 190.7,67.6 towards -20,99
+1095      in the way: 190.7,67.6 towards -20,99
+1097      in the way: 190.7,67.6 towards -20,99
+1098      in the way: 190.7,67.6 towards -20,99
+1100      in the way: 190.7,67.6 towards -20,99
+1101      in the way: 190.7,67.6 towards -20,99
+1103      in the way: 190.7,67.6 towards -20,99
+1104      in the way: 190.7,67.6 towards -20,99
+1111 # 042-12.53-on-the-way.jpg L5 100% at 191,-1.0,68 stillmere near 7 | to Posy Larkin
+1111      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+1111      news: Stillmere Levels 5 to 6
+1115      in the way: 190.7,67.6 towards -20,99
+1117      in the way: 190.7,67.6 towards -20,99
+1118      in the way: 190.7,67.6 towards -20,99
+1120      in the way: 190.7,67.6 towards -20,99
+1121      in the way: 190.7,67.6 towards -20,99
+1123      in the way: 190.7,67.6 towards -20,99
+1124      in the way: 190.7,67.6 towards -20,99
+1126      in the way: 190.7,67.6 towards -20,99
+1127      in the way: 190.7,67.6 towards -20,99
+1128      in the way: 190.7,67.6 towards -20,99
+1130      in the way: 190.7,67.6 towards -20,99
+1131      in the way: 190.7,67.6 towards -20,99
+1133      in the way: 190.7,67.6 towards -20,99
+1134      in the way: 190.7,67.6 towards -20,99
+1135      in the way: 190.7,67.6 towards -20,99
+1137      in the way: 190.7,67.6 towards -20,99
+1139      in the way: 190.7,67.6 towards -20,99
+1140      in the way: 190.7,67.6 towards -20,99
+1141      in the way: 190.7,67.6 towards -20,99
+1143      in the way: 190.7,67.6 towards -20,99
+1149 # 043-13.24-on-the-way.jpg L5 100% at 191,-1.0,68 stillmere near 8 | to Posy Larkin
+1149      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+1149      news: Stillmere Levels 5 to 6
+1154      in the way: 190.7,67.6 towards -20,99
+1156      in the way: 190.7,67.6 towards -20,99
+1157      in the way: 190.7,67.6 towards -20,99
+1158      in the way: 190.7,67.6 towards -20,99
+1160      in the way: 190.7,67.6 towards -20,99
+1161      in the way: 190.7,67.6 towards -20,99
+1163      in the way: 190.7,67.6 towards -20,99
+1164      in the way: 190.7,67.6 towards -20,99
+1166      in the way: 190.7,67.6 towards -20,99
+1167      in the way: 190.7,67.6 towards -20,99
+1169      in the way: 190.7,67.6 towards -20,99
+1170      in the way: 190.7,67.6 towards -20,99
+1171      in the way: 190.7,67.6 towards -20,99
+1173      in the way: 190.7,67.6 towards -20,99
+1174      in the way: 190.7,67.6 towards -20,99
+1176      in the way: 190.7,67.6 towards -20,99
+1177      in the way: 190.7,67.6 towards -20,99
+1179      in the way: 190.7,67.6 towards -20,99
+1180      in the way: 190.7,67.6 towards -20,99
+1182      in the way: 190.7,67.6 towards -20,99
+1188 # 044-13.54-on-the-way.jpg L5 100% at 191,-1.0,68 stillmere near 8 | to Posy Larkin
+1188      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+1188      news: Stillmere Levels 5 to 6
+1193      in the way: 190.7,67.6 towards -20,99
+1194      in the way: 190.7,67.6 towards -20,99
+1196      in the way: 190.7,67.6 towards -20,99
+1197      in the way: 190.7,67.6 towards -20,99
+1198      in the way: 190.7,67.6 towards -20,99
+1200      in the way: 190.7,67.6 towards -20,99
+1202      in the way: 190.7,67.6 towards -20,99
+1203      in the way: 190.7,67.6 towards -20,99
+1204      in the way: 190.7,67.6 towards -20,99
+1206      in the way: 190.7,67.6 towards -20,99
+1207      in the way: 190.7,67.6 towards -20,99
+1209      in the way: 190.7,67.6 towards -20,99
+1210      in the way: 190.7,67.6 towards -20,99
+1212      in the way: 190.7,67.6 towards -20,99
+1213      in the way: 190.7,67.6 towards -20,99
+1215      in the way: 190.7,67.6 towards -20,99
+1216      in the way: 190.7,67.6 towards -20,99
+1217      in the way: 190.7,67.6 towards -20,99
+1219      in the way: 190.7,67.6 towards -20,99
+1220      in the way: 190.7,67.6 towards -20,99
+1227 # 045-14.24-on-the-way.jpg L5 100% at 191,-1.0,68 stillmere near 8 | to Posy Larkin
+1227      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+1227      news: Stillmere Levels 5 to 6
+1231      in the way: 190.7,67.6 towards -20,99
+1233      in the way: 190.7,67.6 towards -20,99
+1234      in the way: 190.7,67.6 towards -20,99
+1236      in the way: 190.7,67.6 towards -20,99
+1237      in the way: 190.7,67.6 towards -20,99
+1239      in the way: 190.7,67.6 towards -20,99
+1240      in the way: 190.7,67.6 towards -20,99
+1241      in the way: 190.7,67.6 towards -20,99
+1243      in the way: 190.7,67.6 towards -20,99
+1244      in the way: 190.7,67.6 towards -20,99
+1246      in the way: 190.7,67.6 towards -20,99
+1247      in the way: 190.7,67.6 towards -20,99
+1249      in the way: 190.7,67.6 towards -20,99
+1250      in the way: 190.7,67.6 towards -20,99
+1252      in the way: 190.7,67.6 towards -20,99
+1253      in the way: 190.7,67.6 towards -20,99
+1255      in the way: 190.7,67.6 towards -20,99
+1256      in the way: 190.7,67.6 towards -20,99
+1258      in the way: 190.7,67.6 towards -20,99
+1259      in the way: 190.7,67.6 towards -20,99
+1266 # 046-14.54-on-the-way.jpg L5 100% at 191,-1.0,68 stillmere near 8 | to Posy Larkin
+1266      quests: It Washed Up 85 m || Lake in the Well Go and see Posy Larkin 210 m
+1266      news: Stillmere Levels 5 to 6
+1270      in the way: 190.7,67.6 towards -20,99
+1272      in the way: 190.7,67.6 towards -20,99
+1273      in the way: 190.7,67.6 towards -20,99
+1274      in the way: 190.7,67.6 towards -20,99
+1276      in the way: 190.7,67.6 towards -20,99
+1277      in the way: 190.7,67.6 towards -20,99
+1279      in the way: 190.7,67.6 towards -20,99
+1280      in the way: 190.7,67.6 towards -20,99
+1282      in the way: 190.7,67.6 towards -20,99
+1283      in the way: 190.7,67.6 towards -20,99
+1285      in the way: 190.7,67.6 towards -20,99
+1286      in the way: 190.7,67.6 towards -20,99
+1287      in the way: 190.7,67.6 towards -20,99
+1289      in the way: 190.7,67.6 towards -20,99
+1290 the end {"played":915766.6666666161,"deaths":1,"level":5,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:greymaw","tale:pelts","tale:hens","tale:sacks","tale:wax","tale:crossed_out","tale:nets","tale:nets#loose"],"log":["tale:across ready 0","tale:well ready 5"]}
