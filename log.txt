@@ -1,81 +1,99 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/finds.test.ts (93 tests) 100779ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 501ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1537ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1257ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 343ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 551ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 720ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 878ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 555ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 479ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1543ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1110ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1460ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1217ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1693ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 665ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1368ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 3341ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1007ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 588ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1365ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 539ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 574ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 471ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 413ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 305ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1070ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 498ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1053ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 319ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 410ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 847ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 392ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 717ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 2178ms
-     ✓ finds and settles everything there is in hollowdown 6436ms
-     ✓ finds and settles everything there is in sallowfen 2986ms
-     ✓ finds and settles everything there is in elderwood 3919ms
-     ✓ finds and settles everything there is in skerrow 2877ms
-     ✓ finds and settles everything there is in dawnreach 5292ms
-     ✓ finds and settles everything there is in highmarch 4932ms
-     ✓ finds and settles everything there is in amberveldt 5311ms
-     ✓ finds and settles everything there is in jadewater 8907ms
-     ✓ finds and settles everything there is in sunscar 4104ms
-     ✓ finds and settles everything there is in frostmere 3599ms
-     ✓ finds and settles everything there is in gloamwood 3276ms
-     ✓ finds and settles everything there is in palewaste 2709ms
-     ✓ finds and settles everything there is in cinderlands 3987ms
-     ✓ finds and settles everything there is in stormcrown 2538ms
-     ✓ finds and settles everything there is in wyrmspine 1861ms
-     ✓ finds and settles everything there is in riven 2737ms
-     ✓ is told by whoever knew the name on a stone, once 661ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 829ms
+ ✓ packages/client/test/ui-vale.test.ts (46 tests) 7724ms
+   ✓ a conversation (13)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 7555ms
+ ✓ packages/server/test/settlements.test.ts (21 tests) 10650ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1397ms
+     ✓ is one where nobody hostile walks about between the houses 326ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 564ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 356ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 435ms
+     ✓ lets somebody run one place only 780ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 423ms
+     ✓ sends coaches between places that have stables 1591ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 625ms
+     ✓ leave something to mend when nobody holds them 313ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 513ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 12147ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 8769ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 533ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1777ms
+ ✓ packages/client/test/quick-batch.test.ts (8 tests) 183ms
+ ✓ packages/shared/test/jump.test.ts (17 tests) 580ms
+   ✓ says the same to a server and to a browser that has every number off the wire 476ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 4248ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2203ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 306ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 624ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 57ms
+stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
+42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
 
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  18:54:06
-   Duration  104.41s (tests 97%, transform 3%, import 1%)
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
+mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
+ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
+warrior, level 9, alone against Morghul: wins 0 of 10
+mage, level 9, alone against Morghul: wins 0 of 10
+ranger, level 9, alone against Morghul: wins 0 of 10
+
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
+room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
+
+ ✓ packages/server/test/balance.test.ts (22 tests) 11746ms
+   ✓ balance at level 1 without gear (8)
+     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 998ms
+   ✓ balance of the frontier, typical gear (4)
+     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 6774ms
+   ✓ running away is a skill, not a strategy (6)
+     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 315ms
+     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 393ms
+     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 429ms
+     ✓ Morghul beats most who come alone, whatever they play 1026ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 3229ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3212ms
+ ✓ packages/server/test/land.test.ts (12 tests) 8801ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1059ms
+     ✓ is the same land every time 439ms
+     ✓ holds its water: no lake or river stands above the land beside it 992ms
+     ✓ has roads one can walk from end to end 690ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2474ms
+     ✓ has no pit one falls into and never leaves 2496ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 30ms
+ ✓ packages/client/test/account.test.ts (15 tests) 25ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 45 ns, height 113 ns, water 243 ns, one movement step 6.3 us, planting a cell 1.8 ms (worst 212.5), wild cell 0.25 ms
+
+ ✓ packages/server/test/realGround.test.ts (2 tests) 10428ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1484ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 7745ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 10824ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 9994ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 6ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 4ms
+
+ Test Files  17 passed (17)
+      Tests  332 passed (332)
+   Start at  18:54:37
+   Duration  98.18s (tests 86%, import 8%, transform 6%)
 
