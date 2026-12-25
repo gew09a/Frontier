@@ -1,0 +1,40 @@
+  19.2 in
+  34.2 barley_was_a_hen 0 Barley idle v0.0, Smaller Child sit v0.0, Child watch v0.0
+  34.2        Child: We are gathered here.
+  34.2        Smaller Child: There's only two of us.
+  34.2        Child: We are gathered here, two of us, for Barley, who was a hen.
+  43.9 barley_was_a_hen 1 Barley idle v0.0, Smaller Child sit v0.0, Child watch v0.0
+  43.9        Smaller Child: She bit.
+  43.9        Child: Only people she knew.
+  43.9        Smaller Child: Did you know her?
+  52.8 barley_was_a_hen 2 Barley idle v0.0, Smaller Child sit v0.0, Child watch v0.0
+  52.8        Smaller Child: Will she get up again? Grandad got up again.
+  52.8        Child: That's why there's stones.
+  52.8        Smaller Child: One more, then.
+  62.5 barley_was_a_hen 3 Barley idle v0.0, Smaller Child chop v0.0, Child watch v0.0
+  62.5        Child: Now say something nice.
+  62.5        Smaller Child: She was very good with eggs.
+  72.2 barley_was_a_hen 4 Barley idle v0.0, Smaller Child watch v0.0, Child watch v0.0
+  81.7 barley_was_a_hen 5 Barley idle v0.0, Smaller Child watch v0.0, Child watch v0.0
+  91.3 barley_was_a_hen 6 Barley idle v0.0, Smaller Child watch v0.0, Child watch v0.0
+ 100.9 barley_was_a_hen 7 Barley idle v0.0, Smaller Child watch v0.0, Child watch v0.0
+ 110.5 barley_was_a_hen 8 Barley idle v0.0, Smaller Child watch v0.0, Child watch v0.0
+ 120.1 barley_was_a_hen 9 Barley idle v0.0, Smaller Child watch v0.0, Child watch v0.0
+ 132.0 up_your_ladyship 0 The Sow sleep v0.0, Swineherd talk v0.0
+ 132.0        Swineherd: Up.
+ 132.0        Swineherd: Up, your ladyship.
+ 141.8 up_your_ladyship 1 The Sow sleep v0.0, Swineherd talk v0.0
+ 141.8        Swineherd: There's a man waiting in Larkwell. He's a nice man. He's got a garden.
+ 141.8        Swineherd: Don't tell her where Larkwell is.
+ 151.2 up_your_ladyship 2 The Sow sleep v0.0, Swineherd sit v0.0
+ 151.2        Swineherd: He's got a hook, too. I'm not going to lie to you.
+ 151.2        Swineherd: You knew. You've been lying there knowing it.
+ 160.6 up_your_ladyship 3 The Sow sleep v0.0, Swineherd watch v0.0
+ 160.6        Swineherd: We'll say we never found the road.
+ 160.6        Swineherd: Oh, NOW you can walk.
+ 170.0 up_your_ladyship 4 The Sow watch v0.0, Swineherd talk v0.0
+ 179.5 up_your_ladyship 5 Swineherd idle v1.1, The Sow idle v1.2
+ 189.1 up_your_ladyship 6 Swineherd watch v0.0, The Sow watch v0.0
+ 198.2 up_your_ladyship 7 Swineherd watch v0.0, The Sow watch v0.0
+ 207.2 up_your_ladyship 8 Swineherd watch v0.0, The Sow watch v0.0
+ 216.3 up_your_ladyship 9 Swineherd watch v0.0, The Sow watch v0.0
