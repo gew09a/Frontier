@@ -38,7 +38,7 @@ export class FakeServer {
       stepMovement(this.state, { seq, mx, mz, yaw, jump: (flags & 1) !== 0, my: my ?? 0, fast: (flags & 2) !== 0 }, paceAt(this.pace, seq), this.on);
       this.ack = seq;
       settlePace(this.pace, seq);
-      for (const d of this.dashes) if (d.seq === seq) startDash(this.state, d.dx, d.dz, d.distance, d.seconds, d.hop);
+      for (const d of this.dashes) if (d.seq === seq) startDash(this.state, d.dx, d.dz, d.distance, d.seconds, d.hop, d.rise);
       for (const r of this.rides) if (r.seq === seq) { if (r.on) startFlight(this.state); else endFlight(this.state, this.on); }
     }
     if (this.rides.length > 40) this.rides = this.rides.filter((r) => r.seq > this.ack);

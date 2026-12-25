@@ -20,12 +20,12 @@ describe('diving', () => {
     const w = lake(12), s = createMoveState(0, 40, 0, w);
     expect(s).toMatchObject({ mode: SWIMMING, y: TOP });
     // Swimming on with a glance downwards is swimming.
-    run(s, go(0.7, 0, -0.5), 2, w); expect(s).toMatchObject({ mode: SWIMMING, y: TOP });
+    run(s, go(0.7, 0, -0.4), 2, w); expect(s).toMatchObject({ mode: SWIMMING, y: TOP });
     run(s, go(0, 0, -1), 1.5, w); expect(s.mode).toBe(DIVING); expect(s.y).toBeLessThan(TOP - 4); expect(s.y).toBeGreaterThan(TOP - 1.5 * PLAYER_SPEED * SWIM_PACE);
     // Letting go of everything one stays there.
     run(s, go(0, 0), 1, w); const { y } = s; run(s, go(0, 0), 20, w); expect(s.y).toBe(y); expect(s).toMatchObject({ mode: DIVING, grounded: true, vx: 0, vy: 0, vz: 0 });
     run(s, go(0, 0, 1), 4, w); expect(s).toMatchObject({ mode: SWIMMING, y: TOP, grounded: true, vy: 0 });
-    run(s, go(0, 0, -1), 0.3, w); expect(s.mode).toBe(DIVING); run(s, go(0, 0), 3, w); expect(s).toMatchObject({ mode: SWIMMING, y: TOP });
+    run(s, go(0, 0, -1), 0.15, w); expect(s.mode).toBe(DIVING); run(s, go(0, 0), 3, w); expect(s).toMatchObject({ mode: SWIMMING, y: TOP });
   });
   it('is as fast in every direction as swimming, and knows no way through the bed', () => {
     const w = lake(12), pace = PLAYER_SPEED * SWIM_PACE, s = createMoveState(0, 60, 0, w);

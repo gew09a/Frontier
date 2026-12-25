@@ -37,8 +37,8 @@ void main() {
   // Steeper than this one looks out into the sky; flatter, and the surface is a mirror of the deep.
   float window = smoothstep( 0.60, 0.74, up );
   float net = 1.0 - abs( n2( p * 0.9 + vec2( uTime * 0.28, 0.0 ) ) - n2( p * 0.9 - vec2( 0.0, uTime * 0.24 ) + 3.0 ) ) * 3.2, lines = smoothstep( 0.66, 0.92, net );
-  vec3 sky = mix( uSky, vec3( 1.0 ), 0.16 * lines ) * ( 0.86 + 0.3 * swell );
-  vec3 mirror = mix( uWater * 1.12, uSky, 0.12 + 0.28 * lines );
+  vec3 sky = mix( uSky, vec3( 1.0 ), 0.10 * lines ) * ( 0.86 + 0.3 * swell );
+  vec3 mirror = mix( uWater * 1.10, uSky, 0.10 + 0.15 * lines );
   vec3 col = mix( mirror, sky, window );
   float sun = pow( max( dot( way, uSunDir ), 0.0 ), 26.0 ) * uDay;
   col += vec3( 1.0, 0.95, 0.80 ) * sun * ( 0.4 + 0.6 * lines ) * 0.55;
@@ -50,7 +50,7 @@ void main() {
 /** Whether the lens is under water at the moment, and how deep: for the ears, which have no picture of it. */
 export const sunkNow = { on: false, depth: 0 };
 
-export interface SunkInput { eye: THREE.Vector3; /** The water the lens may be in, or null. */ water: Pick<WaterAt, 'kind' | 'level'> | null; /** 0 at night, 1 by day. */ day: number; mood: EnvironmentView['mood']; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; sky: THREE.Object3D; ground: Beneath }
+export interface SunkInput { eye: THREE.Vector3; /** The water the lens may be in, or null. */ water: Pick<WaterAt, 'kind' | 'level'> | null; /** 0 at night, 1 by day. */ day: number; mood: EnvironmentView['mood']; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; /** Sky, clouds, mist over the water: nothing of it is seen from below. */ over: readonly THREE.Object3D[]; ground: Beneath; /** Whoever the lens looks at. */ who: THREE.Vector3 }
 export interface Sunk {
   readonly object: THREE.Group;
   /** The lens is under water. */
@@ -73,10 +73,10 @@ export function createSunk(): Sunk {
   return {
     object,
     get on() { return on; }, get depth() { return depth; },
-    update(dt, { eye, water: w, day, mood, sun, hemi, sky, ground }) {
+    update(dt, { eye, water: w, day, mood, sun, hemi, over, ground, who }) {
       on = w !== null && eye.y < w.level - 0.04;
       object.visible = sunkNow.on = on; sunkNow.depth = on && w ? w.level - eye.y : 0;
-      if (!on || !w) { if (hid) { hid = false; sky.visible = true; worldUniforms.uHaze.value.x = 0; worldUniforms.uSunk.value.set(0, 0, 0, 0); } depth = 0; return; }
+      if (!on || !w) { if (hid) { hid = false; for (const o of over) o.visible = true; worldUniforms.uHaze.value.x = 0; worldUniforms.uSunk.value.set(0, 0, 0, 0); } depth = 0; return; }
       depth = w.level - eye.y;
       const k = KINDS[w.kind], down = Math.min(1, depth / DARK_M), light = (0.1 + 0.9 * day) * (1 - 0.45 * down);
       colour.copy(k.high).lerp(k.low, Math.sqrt(down)).multiplyScalar(light);
@@ -86,10 +86,11 @@ export function createSunk(): Sunk {
       mood.fog.copy(colour); mood.sky.copy(colour); mood.fogNear = 0.05 / thick; mood.fogFar = 2.1 / thick;
       worldUniforms.uHaze.value.set(thick, 0, 0, 0); worldUniforms.uHazeSun.value.w = 0;
       worldUniforms.uSunk.value.set(day * (w.kind === 'swamp' ? 0.25 : 1), w.level, worldUniforms.uTime.value, k.thick * 1.7);
-      life.update(dt, worldUniforms.uTime.value, eye, w.level, w.kind, day, uniforms.uSunDir.value, colour, ground);
+      life.update(dt, worldUniforms.uTime.value, eye, w.level, w.kind, day, uniforms.uSunDir.value, colour, ground, who);
       // What comes down here is green, soft, and less with every metre.
       sun.intensity *= 1 - 0.62 * down; sun.color.lerp(k.high, 0.35 + 0.3 * down); hemi.intensity *= 1 - 0.3 * down; hemi.color.lerp(k.high, 0.5);
-      sky.visible = false; hid = true;
+      for (const o of over) o.visible = false;
+      hid = true;
     },
     dispose() { sunkNow.on = false; object.removeFromParent(); roof.geometry.dispose(); roof.material.dispose(); life.dispose(); if (hid) { worldUniforms.uHaze.value.x = 0; worldUniforms.uSunk.value.set(0, 0, 0, 0); } },
   };

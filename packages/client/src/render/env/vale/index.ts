@@ -115,7 +115,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   // Leaves are thin: under the trees it is dim, not dark.
   lights.sun.shadow.intensity = 0.7;
   sky.scale.setScalar(3.5);
-  const sunk = createSunk();
+  const sunk = createSunk(), over = [sky, air.object, puffs.mesh];
   object.add(terrain.object, ways.object, foliage.object, water.object, hills.object, batch.mesh, life.mesh, puffs.mesh, air.object, rain.mesh, sky, lights.group, sunk.object);
 
   const eye = new THREE.Vector3(), mood: EnvironmentView['mood'] = { sky: new THREE.Color('#8a969a'), fog: new THREE.Color('#8f9893'), fogNear: 26, fogFar: 330, exposure: 1 };
@@ -177,7 +177,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       worldUniforms.uWind.value.z *= 1 + 0.5 * w.fall;
       // Down in the mine nothing falls but dust.
       eye.copy(camera ? camera.position : focus);
-      sunk.update(dt, { eye, water: zone.under?.water(eye.x, eye.z) ?? null, day: 1 - hours.night, mood, sun: lights.sun, hemi: lights.hemi, sky, ground: zone.under! });
+      sunk.update(dt, { eye, water: zone.under?.water(eye.x, eye.z) ?? null, day: 1 - hours.night, mood, sun: lights.sun, hemi: lights.hemi, over, ground: zone.under!, who: focus });
       rain.set(eye, 0.8 + 0.5 * w.fall, below || sunk.on ? 0 : 0.9 * w.fall, 0, 0, 0, hours.night);
       LAMPLIGHT.value = 0.45 + 0.8 * hours.gold + 4.2 * hours.night;
       air.update(x, z, weather.lamps, mood.fog, hours.night);

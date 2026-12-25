@@ -8,7 +8,7 @@ import { part, propGeometry } from './kit/prop.ts';
  * What is in the water besides whoever swims there: shafts of light, motes, bubbles, weed on the bed, small fish. All of it
  * belongs to the lens and is made round it, and none of it is moved or drawn while that is dry.
  */
-export interface SunkLife { readonly object: THREE.Group; update(dt: number, time: number, eye: THREE.Vector3, level: number, kind: WaterAt['kind'], day: number, sunDir: THREE.Vector3, colour: THREE.Color, ground: Beneath): void; dispose(): void }
+export interface SunkLife { readonly object: THREE.Group; update(dt: number, time: number, eye: THREE.Vector3, level: number, kind: WaterAt['kind'], day: number, sunDir: THREE.Vector3, colour: THREE.Color, ground: Beneath, who: THREE.Vector3): void; dispose(): void }
 
 // ── Bubbles ─────────────────────────────────────────────────────────────────────
 
@@ -102,18 +102,24 @@ function ribbon(h: number, w: number, lean: number, turn: number): Poly {
 }
 const KINDS: readonly { geometry(): THREE.BufferGeometry; share: number; low: number; high: number }[] = [
   // Pondweed: long ribbons that stand up towards the light.
-  { share: 0.4, low: 0.7, high: 1.5, geometry: () => propGeometry([part(join(...[0, 1, 2, 3, 4].map((i) => ribbon(1.9 + ((i * 7) % 5) * 0.28, 0.17, 0.25 + (i % 3) * 0.16, i * 1.31))), { c: (q) => (q.y > 1.5 ? '#7f8f42' : q.y > 0.7 ? '#5d7538' : '#3d5531'), v: 0.09, top: 0.1, line: 0 })]) },
+  { share: 0.4, low: 0.7, high: 1.5, geometry: () => propGeometry([part(join(...[0, 1, 2, 3, 4, 5, 6].map((i) => ribbon(1.2 + ((i * 7) % 5) * 0.27, 0.085, 0.22 + (i % 3) * 0.17, i * 0.93))), { c: (q) => (q.y > 1.4 ? '#8d9a4c' : q.y > 0.7 ? '#6f8443' : '#56703c'), v: 0.09, top: 0.1, line: 0 })]) },
   // Grass on the bed.
   { share: 0.44, low: 0.6, high: 1.25, geometry: () => propGeometry([part(join(...Array.from({ length: 9 }, (_, i) => xf(ribbon(0.5 + ((i * 5) % 4) * 0.13, 0.07, 0.2 + (i % 4) * 0.07, i * 2.4), { p: [Math.sin(i * 2.4) * 0.13, 0, Math.cos(i * 2.4) * 0.13] }))), { c: (q) => (q.y > 0.35 ? '#6d8146' : '#47603a'), v: 0.1, top: 0.12, line: 0 })]) },
   // Something with fleshy fingers, dull red: where everything is green one is glad of it.
   { share: 0.16, low: 0.6, high: 1.2, geometry: () => propGeometry([part(join(...Array.from({ length: 6 }, (_, i) => { const a = i * 1.05, l = 0.45 + (i % 3) * 0.14; return tube([[0, -0.05, 0], [Math.sin(a) * 0.12, l * 0.45, Math.cos(a) * 0.12], [Math.sin(a) * 0.3, l, Math.cos(a) * 0.3]] as V3[], [0.05, 0.045, 0.03], 5); })), { c: (q) => (q.y > 0.4 ? '#a5654f' : '#6f4240'), v: 0.08, top: 0.12 })]) },
 ];
+const WHO = { value: new THREE.Vector3() };
 const weedMaterial = (): THREE.MeshToonMaterial => createWorldMaterial({
   key: 'weed', surfaced: false,
   // Not wind: a slow swell that runs up every stem and leans all of them the same way for a while.
-  patch: (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `{ vec4 root = instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ); float up = max( 0.0, position.y ), ph = root.x * 0.35 + root.z * 0.27;
+  // Before the lens, and between it and whoever it looks at, it ducks; far off it grows out of the bed little by little, so that none of it is ever suddenly there.
+  patch: (s) => { s.uniforms.uWho = WHO; s.vertexShader = s.vertexShader.replace('void main() {', 'uniform vec3 uWho;\nvoid main() {').replace('#include <project_vertex>', `{ vec4 root = instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ); float up = max( 0.0, position.y ), ph = root.x * 0.35 + root.z * 0.27;
+    vec2 ab = uWho.xz - cameraPosition.xz, ap = root.xz - cameraPosition.xz; float d = length( ap ), off = length( ap - ab * clamp( dot( ap, ab ) / max( dot( ab, ab ), 0.01 ), 0.0, 1.0 ) );
+    float grown = smoothstep( 1.2, 3.6, d ) * mix( 0.22, 1.0, smoothstep( 0.6, 1.9, off ) ) * ( 1.0 - smoothstep( 24.0, 31.0, d ) ); transformed *= vec3( 0.5 + 0.5 * grown, grown, 0.5 + 0.5 * grown );
     transformed.x += ( sin( uTime * 0.75 + ph + up * 0.8 ) * 0.13 + sin( uTime * 0.31 + ph * 0.4 ) * 0.10 ) * up; transformed.z += cos( uTime * 0.62 + ph * 1.3 + up * 0.7 ) * 0.11 * up; }\n#include <project_vertex>`); },
 });
+/** Thin leaves let the light through: all of them are lit as if they looked up, or every second one would be black. */
+function lit(g: THREE.BufferGeometry): THREE.BufferGeometry { const n = g.attributes.normal!; for (let i = 0; i < n.count; i++) n.setXYZ(i, n.getX(i) * 0.25, 1, n.getZ(i) * 0.25); g.normalizeNormals(); return g; }
 const hash = (x: number, z: number, k: number): number => { const h = Math.imul(Math.floor(x) * 374761393 + Math.floor(z) * 668265263 + k * 2147483647, 1274126177); const q = Math.imul(h ^ (h >>> 13), 1103515245); return ((q ^ (q >>> 16)) >>> 0) / 4294967296; };
 
 // ── Fish ────────────────────────────────────────────────────────────────────────
@@ -139,7 +145,7 @@ export function createSunkLife(): SunkLife {
   const motes = new THREE.Points(dust, new THREE.ShaderMaterial({ name: 'sunk-motes', vertexShader: MOTE_VERT, fragmentShader: MOTE_FRAG, uniforms: shared, transparent: true, depthWrite: false }));
   const air = new THREE.InstancedBufferGeometry(), at = new THREE.InstancedBufferAttribute(new Float32Array(BUBBLES * 4), 4).setUsage(THREE.DynamicDrawUsage); { const q = new THREE.PlaneGeometry(2, 2); air.index = q.index; air.setAttribute('position', q.attributes.position!); air.setAttribute('uv', q.attributes.uv!); air.setAttribute('aAt', at); air.instanceCount = 0; }
   const bubbles = new THREE.Mesh(air, new THREE.ShaderMaterial({ name: 'sunk-bubbles', vertexShader: BUBBLE_VERT, fragmentShader: BUBBLE_FRAG, uniforms: shared, transparent: true, depthWrite: false }));
-  const weed = weedMaterial(), plants = KINDS.map((k) => { const m = new THREE.InstancedMesh(k.geometry(), weed, Math.ceil(WEEDS * k.share * 1.35)); m.count = 0; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count * 3).fill(1), 3); return m; });
+  const weed = weedMaterial(), plants = KINDS.map((k) => { const m = new THREE.InstancedMesh(lit(k.geometry()), weed, Math.ceil(WEEDS * k.share * 1.35)); m.count = 0; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count * 3).fill(1), 3); return m; });
   const minnow = new THREE.InstancedMesh(fishGeometry(), fishMaterial(), SCHOOLS * SCHOOL);
   for (const [m, order] of [[light, 6], [motes, 7], [bubbles, 8]] as const) m.renderOrder = order;
   for (const m of [light, motes, bubbles, ...plants, minnow]) { m.frustumCulled = false; object.add(m); }
@@ -161,7 +167,7 @@ export function createSunkLife(): SunkLife {
       const w = ground.water(x, z); if (w === null || w.kind === 'lava' || w.depth < 1.1) continue;
       const { depth, level } = w, bed = ground.height(x, z), kind = roll < 0.42 ? (depth > 2.6 ? 0 : 1) : roll < 0.86 ? 1 : 2, k = KINDS[kind]!, mesh = plants[kind]!;
       if (n[kind]! >= mesh.instanceMatrix.count) continue;
-      const r = hash(x * 7, z * 7, 5), s = Math.min(k.low + (k.high - k.low) * r, (depth - 0.4) / 2.6 + (kind === 0 ? 0 : 1)) * (kind === 0 && depth > 6 ? 1.35 : 1);
+      const r = hash(x * 7, z * 7, 5), s = Math.min(k.low + (k.high - k.low) * r, (depth - 0.4) / 2.6 + (kind === 0 ? 0 : 1)) * (kind === 0 && depth > 6 ? 1.2 : 1);
       mesh.setMatrixAt(n[kind]!, m4.compose(pos.set(x, Math.min(bed, level), z), q4.setFromEuler(e.set(0, r * 6.28, 0)), size.set(s, s * (0.85 + 0.4 * roll), s)));
       mesh.setColorAt(n[kind]!, tone.setRGB(0.82 + 0.3 * r, 0.86 + 0.24 * roll, 0.78 + 0.2 * r)); n[kind]!++;
     }
@@ -194,8 +200,9 @@ export function createSunkLife(): SunkLife {
 
   return {
     object,
-    update(dt, time, eye, level, kind, day, sunDir, colour, ground) {
+    update(dt, time, eye, level, kind, day, sunDir, colour, ground, who) {
       const step = Math.min(dt, 0.1);
+      WHO.value.copy(who);
       shared.uTime.value = time; shared.uLevel.value = level; shared.uEye.value.copy(eye); shared.uDay.value = kind === 'swamp' ? day * 0.35 : day;
       // Light bends when it goes in: however low the sun stands, it comes down here steeply.
       shared.uDown.value.set(-sunDir.x * 0.5, -1, -sunDir.z * 0.5).normalize();

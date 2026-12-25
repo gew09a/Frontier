@@ -209,11 +209,31 @@ function hillBetween(world: CollisionWorld, ax: number, az: number, bx: number, 
   return false;
 }
 
+/** The middle of whoever hangs in the water, over his feet. */
+const BODY = 1;
+/** Does the bed, or a rock that stands on it, lie between two people of whom one at least is under water? `ya`, `yb`: how high their feet are. */
+function bedBetween(world: CollisionWorld, ax: number, ya: number, az: number, bx: number, yb: number, bz: number, len: number): boolean {
+  const land = world.under ?? world, a = ya + BODY, b = yb + BODY, n = Math.max(2, Math.ceil(len / 0.6));
+  for (let i = 1; i < n; i++) {
+    const t = i / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t, y = a + (b - a) * t;
+    if (land.height(x, z) > y + CREST) return true;
+    for (const c of world.query(x, z, 0)) {
+      if (c.h < 1.6 || land.height(c.x, c.z) + c.h < y || isUnder(c, ax, az) || isUnder(c, bx, bz)) continue;
+      if (c.k === 'circle') { if ((x - c.x) ** 2 + (z - c.z) ** 2 < c.r * c.r) return true; continue; }
+      const s = Math.sin(c.yaw), co = Math.cos(c.yaw);
+      if (Math.abs((x - c.x) * co - (z - c.z) * s) < c.hx && Math.abs((x - c.x) * s + (z - c.z) * co) < c.hz) return true;
+    }
+  }
+  return false;
+}
+
 /** True when a tall collider, or a hill in country that has them, sits between two points. Low props never block. */
-export function lineOfSightBlocked(world: CollisionWorld, ax: number, az: number, bx: number, bz: number): boolean {
+/** `ya`, `yb`: how high the feet of the two are; given only when one of them is under water, and then hills and rocks count by their height. */
+export function lineOfSightBlocked(world: CollisionWorld, ax: number, az: number, bx: number, bz: number, ya?: number, yb?: number): boolean {
   const dx = bx - ax, dz = bz - az;
   const len = Math.hypot(dx, dz);
   if (len < 0.01) return false;
+  if (ya !== undefined && yb !== undefined) return bedBetween(world, ax, ya, az, bx, yb, bz, len);
   if (world.storey !== undefined && Math.abs(world.height(ax, az) - world.height(bx, bz)) > world.storey) return true;
   if (world.climb !== undefined && hillBetween(world, ax, az, bx, bz, len)) return true;
   const steps = Math.ceil(len / 0.4);

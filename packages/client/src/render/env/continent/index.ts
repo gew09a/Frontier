@@ -87,7 +87,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   const air = createAtmosphere(() => homes.inside), models = createModels(), portraits = createPortraits(CARD_LAYER - 0.5), homes = createHomes(models, () => { last.set(1e9, 0, 0); }), built = createBuiltView(models, high, homes), puffs = createPuffs();
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
   const cells = createCells(models, land, labour, trees, () => fine, built.free), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), feet = PAINTED ? createFeetNear(trees) : null, weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null, dropFinds = land === theLand() ? showFinds() : null, signs = createFindSigns(high), streets = land === theLand() ? createStreets() : null, skyline = createSkyline(high);
-  const sunk = createSunk();
+  const sunk = createSunk(), over = [air.sky, clouds.object, weather.object, skyline.object, puffs.mesh];
   object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object, signs.object, skyline.object, sunk.object);
   if (streets) object.add(streets.object);
   const smalls = createSmalls(land, trees, built.free);
@@ -157,7 +157,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       clouds.update(eye, air.cloud, air.under, air.mood.fog);
       skyline.update(dt, clouds.over, eye, air.cloud, air.under, air.mood.fog);
       // The lens moves on between two looks at the land, and a shore is where it matters.
-      sunk.update(dt, { eye, water: pool || focus.y < 2 || eye.y < land.height(eye.x, eye.z) + 12 ? land.water(eye.x, eye.z) : null, day: air.hour.day, mood: air.mood, sun: air.sun, hemi: air.hemi, sky: air.sky, ground: land });
+      sunk.update(dt, { eye, water: pool || focus.y < 2 || eye.y < land.height(eye.x, eye.z) + 12 ? land.water(eye.x, eye.z) : null, day: air.hour.day, mood: air.mood, sun: air.sun, hemi: air.hemi, over, ground: land, who: focus });
       // In the middle of a cloud one sees one's own hand.
       if (clouds.within > 0 && !sunk.on) worldUniforms.uHaze.value.x += clouds.within * 0.035;
     },

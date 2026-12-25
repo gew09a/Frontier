@@ -1,5 +1,5 @@
 import { INPUT_DT } from './constants.ts';
-import { DIVING, ON_FOOT, PUSH, PUSH_MAX, SKIN, SWIMMING, SWIM_DEPTH, SWIM_PACE, type MoveCommand, type MoveState } from './movement.ts';
+import { DIVING, ON_FOOT, PUSH, PUSH_MAX, SKIN, SWIMMING, SWIM_DEPTH, SWIM_PACE, type MoveCommand, type MoveMode, type MoveState } from './movement.ts';
 import { resolveCollisions, type Beneath, type CollisionWorld } from './world.ts';
 
 /**
@@ -10,7 +10,7 @@ import { resolveCollisions, type Beneath, type CollisionWorld } from './world.ts
  * `grounded` stays true: the water carries one, so one can cast, aim and stand still in it as on the ground.
  */
 /** From the surface one goes under only when more than this share of the wish points down: X, or a look well below the horizon and on. */
-export const GO_UNDER = 0.6;
+export const GO_UNDER = 0.5;
 /**
  * Breath, as data: `seconds` of it, `back` seconds won for each one with the head in the air; once it is gone a blow of `share` of all
  * health every `hurtMs`, which leaves time to come up from anywhere, but not to go on looking.
@@ -27,7 +27,7 @@ const DOWN = 0.02;
 /** Share of the way to the wanted speed per command: a fifth of a second to get going, a little weight to it. */
 const EASE = 1 - Math.exp(-INPUT_DT / 0.2);
 /** Less than this below the surface it lifts whoever does nothing, this fast, m/s. */
-const LIFT_FROM = 1, LIFT = 0.8;
+const LIFT_FROM = 0.7, LIFT = 0.8;
 /** Boards over one's head: so much lower than at the open surface one stays beneath them. */
 const BOARDS = 0.6;
 /** Water that has dropped away further than this from under somebody (a fall) lets him fall. */
@@ -35,6 +35,15 @@ const FALLS_AWAY = 0.5;
 /** Rise over run one glides up along, where the world does not say. */
 const CLIMB = 3;
 const HOP_M = 0.45;
+
+/** Two bodies, wherever they are. */
+export interface Placed { readonly x: number; readonly y: number; readonly z: number; readonly mode?: MoveMode }
+/** From one middle to the other: as the map has it, over hill and dale; but straight through the water as soon as one of the two is down there. */
+export function apart(a: Placed, b: Placed): number {
+  const dx = b.x - a.x, dz = b.z - a.z;
+  if (a.mode !== DIVING && b.mode !== DIVING) return Math.hypot(dx, dz);
+  return Math.hypot(dx, b.y - a.y, dz);
+}
 
 const beneath = (world: CollisionWorld): Beneath => world.under ?? (world as Beneath);
 /** Set by `ceiling`: there are boards overhead, and no way up. */

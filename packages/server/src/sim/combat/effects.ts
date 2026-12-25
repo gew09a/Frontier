@@ -1,4 +1,4 @@
-import { arrivalMs, chargeAt, insideShape, startDash, type Ability, type AbilityDef, type Effect } from '@frontier/shared';
+import { DIVING, arrivalMs, chargeAt, insideShape, startDash, type Ability, type AbilityDef, type Effect } from '@frontier/shared';
 import { round2, round3, type Entity, type PlayerEntity } from '../entities.ts';
 import { takeOut } from '../faults.ts';
 import { emitAt, type Zone } from '../zone.ts';
@@ -9,7 +9,7 @@ import { placeField } from './fields.ts';
 import type { Attacker, Impact, Payload } from './model.ts';
 import { trigger } from './procs.ts';
 import { gainResource } from './resources.ts';
-import { against, distance, inCircle, isAlive, isHostile, snapshotAttacker } from './rules.ts';
+import { heightOf, against, distance, inCircle, isAlive, isHostile, snapshotAttacker } from './rules.ts';
 import { stopCasting } from './stopCasting.ts';
 import { summon } from './summon.ts';
 import { addThreatTo, calmDown, tauntEnemy } from './threat.ts';
@@ -35,17 +35,17 @@ export function impactDelay(src: Entity, target: Entity | null, def: { projectil
 
 /** Cone, line and self areas are decided when the button goes off: what was in front of you gets hit. */
 function areaTargets(zone: Zone, src: Entity, def: AbilityDef, target: Entity | null): Entity[] {
-  const { x, z, yaw } = src.move;
+  const { x, z, yaw } = src.move, y = heightOf(src);
   const foe = (src.kind === 'player') === (def.allies === true) ? 'player' : 'enemy';
   switch (def.area.k) {
     case 'line': {
       const { r, width, maxTargets } = def.area, toward = target ? Math.atan2(target.move.x - x, target.move.z - z) : yaw;
-      return inCircle(zone, foe, x, z, r, Infinity).filter((e) => insideShape({ k: 'line', len: r, width }, x, z, toward, e.move.x, e.move.z, e.radius)).slice(0, maxTargets);
+      return inCircle(zone, foe, x, z, r, Infinity, y).filter((e) => insideShape({ k: 'line', len: r, width }, x, z, toward, e.move.x, e.move.z, e.radius)).slice(0, maxTargets);
     }
-    case 'aroundSelf': return inCircle(zone, foe, x, z, def.area.r, def.area.maxTargets);
+    case 'aroundSelf': return inCircle(zone, foe, x, z, def.area.r, def.area.maxTargets, y);
     case 'frontCone': {
       const { r, angle, maxTargets } = def.area;
-      return inCircle(zone, foe, x, z, r, Infinity).filter((e) => insideShape({ k: 'cone', r, angle }, x, z, yaw, e.move.x, e.move.z, e.radius)).slice(0, maxTargets);
+      return inCircle(zone, foe, x, z, r, Infinity, y).filter((e) => insideShape({ k: 'cone', r, angle }, x, z, yaw, e.move.x, e.move.z, e.radius)).slice(0, maxTargets);
     }
     default: return [];
   }
@@ -67,7 +67,7 @@ export function fireAbility(zone: Zone, src: Entity, def: AbilityDef, targetId: 
   }
   const target = targetId === null ? null : zone.entities.get(targetId) ?? null;
   const hitAt = zone.now + impactDelay(src, target, def);
-  const ground = def.area.k === 'aroundTarget' && target ? { x: target.move.x, z: target.move.z, r: def.area.r, max: def.area.maxTargets, ...(def.allies ? { allies: true } : {}) } : null;
+  const ground = def.area.k === 'aroundTarget' && target ? { x: target.move.x, z: target.move.z, ...(heightOf(target) === undefined ? {} : { y: target.move.y }), r: def.area.r, max: def.area.maxTargets, ...(def.allies ? { allies: true } : {}) } : null;
   emitFire(zone, src, def.id, targetId, hitAt, ground?.x, ground?.z);
   runSelfEffects(zone, src, by, def, target);
   const targets = def.area.k === 'single' ? (target ? [target.id] : []) : areaTargets(zone, src, def, target).map((e) => e.id);
@@ -100,7 +100,7 @@ export function runSelfEffects(zone: Zone, src: Entity, by: Attacker, def: { id:
 /** What only players and their talents do, as far as it happens to themselves. */
 function ownBusiness(zone: Zone, p: PlayerEntity, by: Attacker, abil: string, f: Effect, target: Entity | null): void {
   switch (f.t) {
-    case 'field': placeField(zone, by, f.field, abil, (target ?? p).move.x, (target ?? p).move.z); break;
+    case 'field': placeField(zone, by, f.field, abil, (target ?? p).move.x, (target ?? p).move.z, heightOf(target ?? p)); break;
     case 'recover': giveHealth(zone, by, p, f.share * p.stats.maxHp, abil, 'hot'); break;
     case 'cooldown': sooner(p, f.of, f.ms ?? Infinity, zone.now); break;
     case 'calm': calmDown(zone, p.id, f.share); break;
@@ -129,14 +129,17 @@ function dash(zone: Zone, src: Entity, f: { dir: 'back' | 'forward' | 'heading' 
   if (f.dir === 'target') {
     if (!target) return;
     const c = chargeAt(src.move, target.move, src.radius + target.radius, f);
-    startDash(src.move, c.dx, c.dz, c.distance, c.seconds, f.hop);
+    startDash(src.move, c.dx, c.dz, c.distance, c.seconds, f.hop, c.rise);
     emitAt(zone, { e: 'dash', id: src.id }, src.move.x, src.move.z);
     return;
   }
   const yaw = f.dir === 'heading' && src.kind === 'player' ? src.control.heading : src.move.yaw + (f.dir === 'back' ? Math.PI : 0);
   // A leap at someone lands in front of them, not behind.
   const reach = f.dir === 'forward' && target ? Math.max(0.5, distance(src, target) - src.radius - target.radius - 0.3) : Infinity;
-  startDash(src.move, Math.sin(yaw), Math.cos(yaw), Math.min(f.distance, reach), f.seconds, f.hop);
+  const far = Math.min(f.distance, reach), deep = f.dir === 'forward' && target !== null && (src.move.mode === DIVING || target.move.mode === DIVING);
+  // In the water a leap goes where the other one is, up or down.
+  const rise = deep ? ((target.move.y - src.move.y) * far) / Math.max(1, distance(src, target)) : 0;
+  startDash(src.move, Math.sin(yaw), Math.cos(yaw), deep ? Math.sqrt(Math.max(0, far * far - rise * rise)) : far, f.seconds, f.hop, rise);
   emitAt(zone, { e: 'dash', id: src.id }, src.move.x, src.move.z);
 }
 
@@ -160,7 +163,7 @@ export function runImpacts(zone: Zone): void {
 function land(zone: Zone, i: Impact): void {
   if (i.zone) {
     const foe = (i.by.kind === 'player') === (i.zone.allies === true) ? 'player' : 'enemy';
-    for (const e of inCircle(zone, foe, i.zone.x, i.zone.z, i.zone.r, i.zone.max)) applyEffects(zone, i.by, i.payload, e);
+    for (const e of inCircle(zone, foe, i.zone.x, i.zone.z, i.zone.r, i.zone.max, i.zone.y)) applyEffects(zone, i.by, i.payload, e);
     return;
   }
   for (const id of i.targets) {
@@ -218,7 +221,7 @@ function splash(zone: Zone, by: Attacker, payload: Payload, dst: Entity, amount:
   if (amount < 1) return;
   // Already rolled, and already what this attacker does: only what the others are made of still counts.
   const plain: Attacker = { ...by, power: 0, crit: 0, done: 1, skill: 1, echo: true };
-  for (const e of inCircle(zone, dst.kind, dst.move.x, dst.move.z, r, max + 1)) if (e !== dst) damage(zone, plain, e, { base: amount, coeff: 0, school: payload.school, abil: payload.abil, kind: 'direct' });
+  for (const e of inCircle(zone, dst.kind, dst.move.x, dst.move.z, r, max + 1, heightOf(dst))) if (e !== dst) damage(zone, plain, e, { base: amount, coeff: 0, school: payload.school, abil: payload.abil, kind: 'direct' });
 }
 
 /** Whoever has lost the largest share of their health near this player, themselves included. */

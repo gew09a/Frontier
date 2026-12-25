@@ -242,8 +242,11 @@ const FOOT = 0.35;
 /** Where a command is headed: the way it walks, or the way it looks. Both sides work it out from the same numbers. */
 export const headingOf = (cmd: { mx: number; mz: number; yaw: number }): number => (Math.abs(cmd.mx) + Math.abs(cmd.mz) > 0.01 ? Math.atan2(cmd.mx, cmd.mz) : cmd.yaw);
 
-/** Start a dash covering `distance` metres over `seconds` in world direction (dx, dz). */
-export function startDash(s: MoveState, dx: number, dz: number, distance: number, seconds: number, hop = 0): void {
+/** A dash that ends less than this below the surface stays on it. */
+const DIPS = 0.6;
+
+/** Start a dash covering `distance` metres over `seconds` in world direction (dx, dz). `rise`: so many metres up meanwhile (or down), in the water; from the surface it takes one under. */
+export function startDash(s: MoveState, dx: number, dz: number, distance: number, seconds: number, hop = 0, rise = 0): void {
   if (s.mode === FLYING) return;
   const m = Math.hypot(dx, dz) || 1;
   // Whole steps at full speed and one that hands over, and the clock runs out in the middle of that one:
@@ -253,5 +256,6 @@ export function startDash(s: MoveState, dx: number, dz: number, distance: number
   s.dashVz = (dz / m) * v;
   s.dashT = (steps + 0.5) * INPUT_DT;
   // Nobody hops under water.
-  if (s.mode === DIVING) s.vy = 0; else if (hop > 0) { s.vy = hop; s.grounded = s.on = false; }
+  if (s.mode === SWIMMING && rise < -DIPS) s.mode = DIVING;
+  if (s.mode === DIVING) s.vy = rise / (steps * INPUT_DT); else if (hop > 0) { s.vy = hop; s.grounded = s.on = false; }
 }
