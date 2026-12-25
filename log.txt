@@ -1,60 +1,60 @@
-   29:20 100% life 100% to spend, at -814,-2305: nobody
-   29:22 100% life 100% to spend, at -828,-2306: nobody
-   29:24 100% life 100% to spend, at -841,-2307: nobody
-   29:26 100% life 100% to spend, at -854,-2307: nobody
-   29:28 100% life 100% to spend, at -867,-2307: nobody
-   29:30 100% life 100% to spend, at -880,-2307: nobody
-   29:32 100% life 100% to spend, at -894,-2307: nobody
-   29:34 100% life 100% to spend, at -907,-2307: nobody
-   29:36 100% life 100% to spend, at -920,-2307: frostmere:major32 18 m 100%
-   29:38 100% life 92% to spend, at -920,-2304: frostmere:major32 17 m 91%
-   29:40 100% life 76% to spend, at -920,-2304: frostmere:major32 6 m 91%
-   29:42 100% life 65% to spend, at -920,-2302: frostmere:major32 5 m 80%
-   29:44 90% life 64% to spend, at -920,-2302: frostmere:major32 2 m 74%
-   29:46 79% life 39% to spend, at -920,-2302: frostmere:major32 2 m 61%
-   29:48 74% life 38% to spend, at -920,-2302: frostmere:major32 2 m 57%
-   29:50 68% life 29% to spend, at -920,-2302: frostmere:major32 2 m 49%, frostmere:trace_wolf31 3 m 100%, frostmere:trace_wolf31 3 m 100%
-   29:52 50% life 28% to spend, at -920,-2302: frostmere:major32 2 m 46%, frostmere:trace_wolf31 2 m 100%, frostmere:trace_wolf31 2 m 100%
-   29:54 56% life 19% to spend, at -919,-2304: frostmere:trace_wolf31 1 m 100%, frostmere:major32 2 m 40%, frostmere:trace_wolf31 2 m 100%
-   29:56 37% life 16% to spend, at -918,-2305: frostmere:trace_wolf31 2 m 91%, frostmere:trace_wolf31 2 m 95%, frostmere:major32 2 m 38%
-   29:58 5% life 15% to spend, at -918,-2305: frostmere:trace_wolf31 2 m 91%, frostmere:trace_wolf31 2 m 95%, frostmere:major32 2 m 35%
-        began at 100%, 22 s, most at once 3, potions 2: Major 32 after 0 s 35%, Trace Wolf 31 after 14 s 95%, Trace Wolf 31 after 14 s 91%
-29:58  fell at -918, -2305, beside frostmere:major 32
-29:58  L30  event   died
-track -635,-2338 -635,-2338 -635,-2338 -635,-2338 -634,-2339 -603,-2349 -571,-2354 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -548,-2351 -549,-2353 -547,-2356 -547,-2356 -546,-2
+   23:18 39% life 13% to spend, at 3284,-2352: cinderlands:barefoot41 3 m 29%, cinderlands:bowl_bearer41 18 m 100%
+   23:20 58% life 12% to spend, at 3284,-2352: cinderlands:barefoot41 3 m 6%, cinderlands:bowl_bearer41 17 m 100%
+   23:22 39% life 6% to spend, at 3284,-2352: cinderlands:bowl_bearer41 17 m 98%
+   23:24 39% life 6% to spend, at 3284,-2352: cinderlands:bowl_bearer41 17 m 97%
+   23:26 39% life 5% to spend, at 3284,-2352: cinderlands:bowl_bearer41 17 m 87%
+   23:28 39% life 6% to spend, at 3284,-2352: cinderlands:bowl_bearer41 17 m 75%
+   23:30 21% life 5% to spend, at 3284,-2352: cinderlands:bowl_bearer41 17 m 65%
+   23:32 4% life 6% to spend, at 3284,-2352: cinderlands:bowl_bearer41 17 m 53%
+   23:34 4% life 5% to spend, at 3284,-2352: cinderlands:bowl_bearer41 17 m 43%
+   23:36 4% life 6% to spend, at 3284,-2352: cinderlands:bowl_bearer41 17 m 24%
+        began at 100%, 28 s, most at once 2, potions 4: Barefoot 41 after 1 s dead, Bowl-Bearer 41 after 1 s 8%
+23:37  fell at 3284, -2352, beside 
+23:37  L40  event   died
+23:46  L40          -> A Little House for Her: Good beetle shells (444 m)
+24:51  L40  foe     Twice-Fired
+24:51  L40  foe     Ash Hound
+24:56  L40  foe     Toll Captain
+24:58  L40  foe     Host Crossbow
+25:00  L40  person  Tilda Hedges
+25:06  L40  place   The Long Acres
+27:01  L40          -> Bread of the Eleventh Year: Sheaves of black rye (37 m)
+28:22  L40          -> Nothing, to the Nearest Finger: Depth sticks read (34 m)
+29:26  L40          -> to Tamar Threefall with Nothing, to the Nearest Finger (286 m)
+track 4090,-2545 4089,-2546 4089,-2546 4089,-2546 4089,-2546 4089,-2546 4091,-2554 4091,-2554 4091,-2554 4075,-2567 4044,-2577 4011,-2579 3979,-2585 3946,-2587 3914,-2594 3882,-2602 3850,-2598 3817,-2
 
-mage: level 30 after 30 min, 4 deaths, 49 kills, 4 quests, 43645 coins; xp discovery 4850, quest 18255, kill 15969
-levels: 30 at 0:00  30 at 0:00
-more than 3 min without news: 5:00-8:54 after Number Nineteen; 10:23-14:41 after The Draughts; 14:41-19:57 after died
-time: walk 41%, fight 22%, read 16%, rest 11%, work 4%, idle 5%, dead 1%; words 13% of it all, the rest of the reading is buttons and lessons (offers 10.1%, rewards 3.0%, buttons 2.1%, shops 0.3%, clo
+mage: level 40 after 30 min, 6 deaths, 54 kills, 3 quests, 52047 coins; xp discovery 11895, kill 20188, quest 12900
+levels: 40 at 0:00  40 at 0:00
+more than 3 min without news: 10:46-14:14 after The Black Forge; 25:06-30:00 after The Long Acres
+time: walk 42%, fight 24%, read 17%, rest 8%, work 4%, idle 3%, dead 2%; words 15% of it all, the rest of the reading is buttons and lessons (offers 12.4%, rewards 2.4%, buttons 1.7%, shops 0.3%, clot
 min  walk fight read rest work  alone  where | new
-  0    14    0   42    0    0     3  Hearthmere | level level 30; place Hearthmere; person Ansgar Thole; quest Halt, Who Goes There; person Ingram Stout; person Peg Thaw; person Cordula Frane; person 
-  1     3    0   52    0    0     0  Hearthmere | quest By the Stove; person Sool's Second; quest Not Indoors, Please; quest Which Side the Hinge Was; person Aurel Stint
-  2     4    0   52    0    0     0  Hearthmere | quest What a Guest Is; quest An Item of Stock
-  3    27    0   30    0    0    10  Hearthmere | quest A Thicker Quilt; person Sibbet Marrow; person Harrow Nill; quest I Can Read a Nine; person Jobst Amsel; foe Rime Hog
-  4    51    8    0    0    1     0  The Stacks, The Ice Sheds | foe Gut Crow; place The Stacks; foe Shiver; place The Ice Sheds; foe Old Cold; foe Walking Block
-  5    29   19    0    0   11     0  The Ice Sheds | foe Number Nineteen
-  6    22   18    0   12    6     0  The Ice Sheds | 
-  7    35   12    0    0    1     1  The Ice Sheds | 
-  8    40    0    0    0    0     0  The Ice Sheds | person Wenna Splitt
-  9    42   16    0    0    2     7  The Ice Sheds, Hearthmere | 
- 10    30   17    0   13    1    22  Hearthmere, The Draughts | foe Shore Wolf; place The Draughts
- 11    14   22    0   23    2     2  The Draughts | 
- 12    12   23    0   22    1     2  The Draughts | 
- 13    15   32    0   11    2     1  The Draughts | 
- 14    12   38    0    0    1     3  The Draughts | event died
- 15    18   30    0   12    0     0  The Draughts | 
- 16    27   12    0   12    6     0  The Draughts | 
- 17     7   19    0   32    2     0  The Draughts | 
- 18    18   13    0   16   10     0  The Draughts | 
- 19    18   22    0   14    4     0  The Draughts | event died
- 20    31   13    0    0    7     0  The Draughts | 
- 21    51    0    9    0    0    18  The Draughts, Hearthmere | 
- 22     2    0   53    0    0     0  Hearthmere | done A Thicker Quilt; quest A Barrel a Week; done By the Stove
- 23    16    0   39    0    0     3  Hearthmere | quest Smoke From a Chimney; done Which Side the Hinge Was; gear Brocade Gloves of Hail (uncommon hands 30); gear Brocade Gloves of Hail (uncommon hand
- 24    57    0    0    0    3    25  Hearthmere, The Draughts | 
- 25    13   29    0   13    5     0  The Draughts | 
- 26    24    9    0   10    5     0  The Draughts | event died
- 27    23   23    0   14    1     0  The Draughts | 
- 28    52    0    6    0    0    26  Hearthmere, The Hut Line | place The Hut Line
- 29    36   22    0    0    0     0  The Hut Line | foe Trace Wolf; foe Major; event died
+  0    20    0   35    0    0    13  Ember Quay | level level 40; place Slagholm; place Ember Quay; person Sabra Quayle; person The Harbour Door; quest Nobody Goes Without a Trunk; person Pol Harker; 
+  1    41   18    0    0    1     5  The Tents of the Leaving | place The Tents of the Leaving; foe Ash Kite; foe Slagjack; foe Slagjack Slinger
+  2    11   27    0   21    1     0  The Tents of the Leaving | 
+  3    40    3    0    0    0     0  The Tents of the Leaving, The Red Seam | event died; foe Sluiceman; foe Salamander; place The Red Seam
+  4    60    0    0    0    0     0  The Red Seam, Her Throat | foe Slag Brute; foe Cinder Hound; foe Cinderwick; foe Soot Ram; place Her Throat; foe House Fire; foe Sluice Archer
+  5    60    0    0    0    0    14  Her Throat, Cinderwell | foe Clinker Beetle; foe Furrow Worm; place Cinderwell
+  6    18    0   40    0    0     3  Cinderwell | person Ragna Spurr; person Corm Addle; person The Depth Post; person Midge; person Bethan Rill; quest Bread of the Eleventh Year
+  7    26    0   31    0    0     4  Cinderwell | quest What Is in the Bowl; quest Good Iron, Badly Thrown Away; person Tamar Threefall
+  8    15    0   44    0    0     0  Cinderwell | person Ox; person Ruta Ambry; quest The Strongest in the World; person Wilf Nineacre
+  9    50    0    6    0    2     9  Cinderwell, The Pumice Fields | quest A Little House for Her; place The Pumice Fields
+ 10    19   24    0    0    7     0  The Pumice Fields, The Black Forge | event died; place The Black Forge
+ 11    15   25    0   11    7     0  The Pumice Fields | 
+ 12     5   30    0   21    2     0  The Pumice Fields | 
+ 13    24   15    0   20    1     0  The Pumice Fields | 
+ 14    18   29    0    2    1     0  The Pumice Fields | foe Barefoot; foe Bowl-Bearer; event died
+ 15    22   17    0   12    9     0  The Pumice Fields, The Waiting Ground | place The Waiting Ground
+ 16    13   36    0    5    4     0  The Waiting Ground | foe Jonas Brim
+ 17    15   22    0   22    1     0  The Waiting Ground | 
+ 18     8   27   16    0    1     0  The Waiting Ground | event died; person Sanna; done What Is in the Bowl; gear Gilded Lodestone of the West Wind (uncommon trinket 41); gear Gilded Lodestone of the
+ 19    25    0   33    0    0     6  Cinderwell | person Hamo Lutt; quest Where Is the Smoke
+ 20     7    0   51    0    0     1  Cinderwell | done Where Is the Smoke; quest Nothing, to the Nearest Finger; done The Strongest in the World
+ 21    14    0   44    0    0     1  Cinderwell | quest Is That Strong?
+ 22    26   27    5    0    1    15  Cinderwell, The Waiting Ground | quest Whose Shoes
+ 23    15   27    0    0    0     3  The Waiting Ground, Cinderwell | event died; event died
+ 24    56    3    0    0    1     7  Cinderwell | foe Twice-Fired; foe Ash Hound; foe Toll Captain; foe Host Crossbow
+ 25    16   29    0   15    0     0  The Long Acres | person Tilda Hedges; place The Long Acres
+ 26    12   33    0   12    2     0  The Long Acres | 
+ 27    35   12    0    0   10     0  The Long Acres | 
+ 28    37    6    0    0   14     0  The Long Acres | 
+ 29    33   21    0    0    4     0  The Long Acres | 

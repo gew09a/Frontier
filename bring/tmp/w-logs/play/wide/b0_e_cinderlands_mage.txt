@@ -1,0 +1,278 @@
+0:00  L40  level   level 40
+0:00  L40  place   Slagholm
+0:00  L40  place   Ember Quay
+0:00  L40  person  Sabra Quayle
+0:00  L40  person  The Harbour Door
+0:01  L40          -> a golden mark: Sabra Quayle (3 m)
+0:26  L40  quest   Nobody Goes Without a Trunk
+        offered at level 40, meant for 42
+0:28  L40          -> a golden mark: The Harbour Door (10 m)
+0:29  L40  person  Pol Harker
+0:29  L40  person  Dolly Gullwright
+0:40  L40  quest   Those Receipts
+        offered at level 40, meant for 42
+0:41  L40          the arrow: Hamo Lutt (864 m) has Where Is the Smoke
+1:03  L40  place   The Tents of the Leaving
+1:06  L40  foe     Ash Kite
+1:06  L40  foe     Slagjack
+1:16  L40  foe     Slagjack Slinger
+   2:20 41% life 95% to spend, at 3714,-2593: nobody
+   2:22 53% life 100% to spend, at 3714,-2593: nobody
+   2:24 65% life 100% to spend, at 3714,-2593: nobody
+   2:26 77% life 100% to spend, at 3714,-2593: nobody
+   2:28 89% life 100% to spend, at 3711,-2592: nobody
+   2:30 100% life 100% to spend, at 3698,-2587: nobody
+   2:32 100% life 100% to spend, at 3686,-2582: nobody
+   2:34 100% life 100% to spend, at 3674,-2576: nobody
+   2:36 100% life 100% to spend, at 3663,-2570: nobody
+   2:38 100% life 87% to spend, at 3654,-2567: cinderlands:slagjack42 13 m 84%
+   2:40 90% life 72% to spend, at 3654,-2567: cinderlands:slagjack42 8 m 84%
+   2:42 81% life 59% to spend, at 3655,-2567: cinderlands:slagjack42 3 m 57%
+   2:44 62% life 60% to spend, at 3655,-2567: cinderlands:slagjack42 2 m 44%
+   2:46 52% life 51% to spend, at 3655,-2567: cinderlands:slagjack42 2 m 24%
+   2:48 68% life 33% to spend, at 3655,-2567: cinderlands:slagjack42 2 m 1%
+   2:50 66% life 32% to spend, at 3654,-2567: nobody
+   2:52 66% life 42% to spend, at 3647,-2567: cinderlands:slagjack42 11 m 99%
+   2:54 56% life 26% to spend, at 3647,-2567: cinderlands:slagjack42 6 m 86%
+   2:56 39% life 5% to spend, at 3649,-2568: cinderlands:slagjack42 4 m 62%
+   2:58 28% life 12% to spend, at 3651,-2568: cinderlands:slagjack42 2 m 60%
+   3:00 16% life 5% to spend, at 3651,-2568: cinderlands:slagjack42 2 m 49%
+   3:02 5% life 12% to spend, at 3651,-2568: cinderlands:slagjack42 2 m 33%
+        began at 66%, 12 s, most at once 1, potions 8: Slagjack 42 after 0 s 15%
+3:03  fell at 3651, -2568, beside cinderlands:slagjack 42, cinderlands:slagjack 42
+3:03  L40  event   died
+3:19  L40          the arrow: Bethan Rill (776 m) has Bread of the Eleventh Year
+3:55  L40  foe     Sluiceman
+3:55  L40  foe     Salamander
+3:57  L40  place   The Red Seam
+4:05  L40  foe     Slag Brute
+4:14  L40  foe     Cinder Hound
+4:18  L40  foe     Cinderwick
+4:19  L40  foe     Soot Ram
+4:20  L40  place   Her Throat
+4:34  L40  foe     House Fire
+4:46  L40  foe     Sluice Archer
+5:28  L40  foe     Clinker Beetle
+5:30  L40  foe     Furrow Worm
+5:43  L40  place   Cinderwell
+6:00  L40  person  Ragna Spurr
+6:10  L40  person  Corm Addle
+6:11  L40  person  The Depth Post
+6:11  L40  person  Midge
+6:13  L40  person  Bethan Rill
+6:40  L40  quest   Bread of the Eleventh Year
+        offered at level 40, meant for 40
+6:43  L40          -> a golden mark: Midge (16 m)
+7:07  L40  quest   What Is in the Bowl
+        offered at level 40, meant for 41
+7:09  L40          -> a golden mark: Ragna Spurr (49 m)
+7:46  L40  quest   Good Iron, Badly Thrown Away
+        offered at level 40, meant for 40
+7:49  L40          -> a golden mark: Ox (117 m)
+7:56  L40  person  Tamar Threefall
+8:00  L40  person  Ox
+8:00  L40  person  Ruta Ambry
+8:24  L40  quest   The Strongest in the World
+        offered at level 40, meant for 40
+8:26  L40          -> a golden mark: Wilf Nineacre (119 m)
+8:36  L40  person  Wilf Nineacre
+9:06  L40  quest   A Little House for Her
+        offered at level 40, meant for 40
+9:07  L40          -> The Strongest in the World: Boulders lifted (159 m)
+9:29  L40  place   The Pumice Fields
+   9:58 100% life 100% to spend, at 3031,-2132: nobody
+   10:00 100% life 100% to spend, at 3018,-2132: nobody
+   10:02 100% life 100% to spend, at 3018,-2132: nobody
+   10:04 100% life 100% to spend, at 3011,-2124: nobody
+   10:06 100% life 100% to spend, at 3002,-2114: nobody
+   10:08 100% life 100% to spend, at 2994,-2104: nobody
+   10:10 100% life 83% to spend, at 2989,-2109: cinderlands:ash_kite40 9 m 74%
+   10:12 93% life 82% to spend, at 2989,-2109: cinderlands:ash_kite40 2 m 60%
+   10:14 79% life 73% to spend, at 2989,-2109: cinderlands:ash_kite40 2 m 35%
+   10:16 64% life 72% to spend, at 2989,-2109: cinderlands:ash_kite40 2 m 23%
+   10:18 55% life 47% to spend, at 2989,-2109: nobody
+   10:20 52% life 54% to spend, at 2991,-2104: nobody
+   10:22 52% life 62% to spend, at 2991,-2104: nobody
+   10:24 52% life 69% to spend, at 2991,-2104: nobody
+   10:26 58% life 85% to spend, at 3003,-2104: nobody
+   10:28 60% life 80% to spend, at 3005,-2102: cinderlands:ash_kite41 5 m 82%, cinderlands:ash_kite41 13 m 100%
+   10:30 60% life 77% to spend, at 3004,-2098: cinderlands:ash_kite41 3 m 95%, cinderlands:ash_kite41 4 m 72%
+   10:32 48% life 68% to spend, at 3004,-2098: cinderlands:ash_kite41 2 m 95%, cinderlands:ash_kite41 2 m 40%
+   10:34 57% life 67% to spend, at 3004,-2098: cinderlands:ash_kite41 2 m 29%, cinderlands:ash_kite41 2 m 95%
+   10:36 36% life 58% to spend, at 3004,-2098: cinderlands:ash_kite41 2 m 6%, cinderlands:ash_kite41 2 m 95%
+   10:38 10% life 41% to spend, at 3004,-2098: cinderlands:ash_kite41 2 m 95%
+   10:40 3% life 31% to spend, at 3004,-2098: cinderlands:ash_kite41 2 m 85%
+        began at 60%, 14 s, most at once 2, potions 8: Ash Kite 41 after 0 s dead, Ash Kite 41 after 0 s 73%
+10:40  fell at 3004, -2098, beside cinderlands:ash_kite 41
+10:40  L40  event   died
+10:46  L40  place   The Black Forge
+10:49  L40          -> The Strongest in the World: Boulders lifted (48 m)
+11:36  L40          -> The Strongest in the World: Kites taught a lesson (0 m)
+13:00  L40          -> What Is in the Bowl: Bowls looked into (275 m)
+14:14  L40  foe     Barefoot
+14:14  L40  foe     Bowl-Bearer
+   13:56 49% life 87% to spend, at 3132,-2063: nobody
+   13:58 61% life 100% to spend, at 3132,-2063: nobody
+   14:00 73% life 100% to spend, at 3132,-2063: nobody
+   14:02 85% life 100% to spend, at 3132,-2063: nobody
+   14:04 97% life 100% to spend, at 3140,-2072: nobody
+   14:06 100% life 100% to spend, at 3149,-2082: nobody
+   14:08 100% life 100% to spend, at 3158,-2092: nobody
+   14:10 100% life 100% to spend, at 3167,-2101: nobody
+   14:12 100% life 100% to spend, at 3173,-2113: nobody
+   14:14 100% life 100% to spend, at 3177,-2125: nobody
+   14:16 100% life 100% to spend, at 3186,-2135: nobody
+   14:18 100% life 88% to spend, at 3191,-2140: cinderlands:barefoot42 14 m 100%, cinderlands:bowl_bearer42 18 m 72%
+   14:20 81% life 61% to spend, at 3191,-2140: cinderlands:barefoot42 3 m 94%, cinderlands:bowl_bearer42 18 m 72%
+   14:22 55% life 62% to spend, at 3191,-2140: cinderlands:barefoot42 2 m 84%, cinderlands:bowl_bearer42 17 m 45%
+   14:24 46% life 61% to spend, at 3191,-2140: cinderlands:barefoot42 2 m 74%, cinderlands:bowl_bearer42 17 m 44%
+   14:26 74% life 52% to spend, at 3191,-2140: cinderlands:barefoot42 2 m 56%, cinderlands:bowl_bearer42 17 m 45%
+   14:28 46% life 34% to spend, at 3191,-2140: cinderlands:barefoot42 2 m 23%, cinderlands:bowl_bearer42 17 m 48%
+   14:30 53% life 33% to spend, at 3191,-2140: cinderlands:barefoot42 2 m 14%, cinderlands:bowl_bearer42 17 m 50%
+   14:32 17% life 17% to spend, at 3191,-2140: cinderlands:bowl_bearer42 17 m 48%
+   14:34 17% life 17% to spend, at 3191,-2140: cinderlands:bowl_bearer42 17 m 38%
+   14:36 17% life 7% to spend, at 3191,-2140: cinderlands:bowl_bearer42 17 m 28%
+   14:38 17% life 8% to spend, at 3191,-2140: cinderlands:bowl_bearer42 17 m 8%
+        began at 100%, 22 s, most at once 2, potions 5: Barefoot 42 after 0 s dead, Bowl-Bearer 42 after 0 s dead
+14:38  fell at 3191, -2141, beside 
+14:38  L40  event   died
+14:49  L40          -> What Is in the Bowl: Bowls looked into (49 m)
+15:22  L40  place   The Waiting Ground
+16:22  L40          -> to Sanna with What Is in the Bowl (159 m)
+16:33  L40  foe     Jonas Brim
+   17:50 43% life 48% to spend, at 3286,-2294: nobody
+   17:52 53% life 68% to spend, at 3286,-2294: nobody
+   17:54 65% life 92% to spend, at 3286,-2294: nobody
+   17:56 77% life 100% to spend, at 3286,-2294: nobody
+   17:58 88% life 85% to spend, at 3286,-2298: cinderlands:bowl_bearer41 16 m 100%
+   18:00 88% life 86% to spend, at 3286,-2298: cinderlands:bowl_bearer41 16 m 81%
+   18:02 88% life 70% to spend, at 3286,-2298: cinderlands:bowl_bearer41 16 m 65%
+   18:04 88% life 61% to spend, at 3286,-2298: cinderlands:bowl_bearer41 16 m 53%
+   18:06 88% life 52% to spend, at 3286,-2298: cinderlands:bowl_bearer41 16 m 20%
+   18:08 88% life 34% to spend, at 3287,-2300: nobody
+   18:10 88% life 42% to spend, at 3292,-2311: nobody
+   18:12 88% life 49% to spend, at 3290,-2316: nobody
+   18:14 93% life 65% to spend, at 3295,-2317: cinderlands:bowl_bearer41 18 m 98%
+   18:16 93% life 49% to spend, at 3295,-2317: cinderlands:bowl_bearer41 18 m 69%, cinderlands:barefoot41 22 m 86% hidden at 3297.3,-2339.0
+   18:18 76% life 32% to spend, at 3296,-2318: cinderlands:barefoot41 11 m 85%, cinderlands:bowl_bearer41 17 m 42%
+   18:20 52% life 26% to spend, at 3296,-2318: cinderlands:barefoot41 2 m 81%, cinderlands:bowl_bearer41 18 m 28%
+   18:22 44% life 35% to spend, at 3296,-2318: cinderlands:barefoot41 2 m 77%, cinderlands:bowl_bearer41 17 m 26%
+   18:24 71% life 44% to spend, at 3296,-2318: cinderlands:barefoot41 2 m 74%, cinderlands:bowl_bearer41 17 m 26%
+   18:26 55% life 53% to spend, at 3296,-2318: cinderlands:barefoot41 2 m 73%, cinderlands:bowl_bearer41 17 m 26%
+   18:28 53% life 64% to spend, at 3296,-2318: cinderlands:barefoot41 2 m 69%, cinderlands:bowl_bearer41 17 m 26%
+   18:30 28% life 73% to spend, at 3296,-2318: cinderlands:barefoot41 2 m 67%, cinderlands:bowl_bearer41 17 m 26%
+   18:32 20% life 82% to spend, at 3296,-2318: cinderlands:barefoot41 2 m 66%, cinderlands:bowl_bearer41 17 m 26%
+        began at 93%, 19 s, most at once 2, potions 3: Bowl-Bearer 41 after 0 s 26%, Barefoot 41 after 2 s 66%
+18:32  fell at 3296, -2318, beside cinderlands:barefoot 41
+18:32  L40  event   died
+18:38  L40  person  Sanna
+18:54  L40  done    What Is in the Bowl
+18:54  L40  gear    Gilded Lodestone of the West Wind (uncommon trinket 41)
+18:55  L40  gear    Gilded Lodestone of the West Wind (uncommon trinket 41)
+18:57  L40          -> a golden mark: Hamo Lutt (126 m)
+19:05  L40  person  Hamo Lutt
+19:28  L40  quest   Where Is the Smoke
+        offered at level 40, meant for 40
+19:30  L40          -> to Tamar Threefall with Where Is the Smoke (79 m)
+20:03  L40  done    Where Is the Smoke
+20:26  L40  quest   Nothing, to the Nearest Finger
+        offered at level 40, meant for 40
+20:28  L40          -> to Ox with The Strongest in the World (35 m)
+20:55  L40  done    The Strongest in the World
+21:20  L40  quest   Is That Strong?
+        offered at level 40, meant for 41
+21:21  L40          -> a golden mark: Bethan Rill (149 m)
+22:02  L40  quest   Whose Shoes
+        offered at level 40, meant for 41
+22:06  L40          -> Whose Shoes: Scorched buckles (113 m)
+   22:18 100% life 100% to spend, at 3189,-2368: nobody
+   22:20 100% life 100% to spend, at 3197,-2357: nobody
+   22:22 100% life 100% to spend, at 3207,-2348: nobody
+   22:24 100% life 100% to spend, at 3216,-2338: nobody
+   22:26 100% life 100% to spend, at 3223,-2328: nobody
+   22:28 100% life 100% to spend, at 3230,-2316: nobody
+   22:30 100% life 90% to spend, at 3237,-2308: nobody
+   22:32 100% life 97% to spend, at 3237,-2308: cinderlands:barefoot41 9 m 73%
+   22:34 91% life 61% to spend, at 3234,-2306: cinderlands:barefoot41 9 m 59%
+   22:36 91% life 60% to spend, at 3234,-2306: cinderlands:barefoot41 7 m 49%
+   22:38 91% life 51% to spend, at 3234,-2306: cinderlands:barefoot41 7 m 39%
+   22:40 83% life 44% to spend, at 3234,-2306: cinderlands:barefoot41 2 m 3%
+   22:42 75% life 43% to spend, at 3234,-2306: nobody
+   22:44 75% life 50% to spend, at 3242,-2301: nobody
+   22:46 75% life 58% to spend, at 3249,-2302: cinderlands:bowl_bearer41 18 m 100%, cinderlands:barefoot41 18 m 100%
+   22:48 75% life 37% to spend, at 3249,-2302: cinderlands:barefoot41 3 m 100%, cinderlands:bowl_bearer41 18 m 80%
+   22:50 49% life 16% to spend, at 3249,-2302: cinderlands:barefoot41 2 m 78%, cinderlands:bowl_bearer41 18 m 68%
+   22:52 41% life 15% to spend, at 3249,-2302: cinderlands:barefoot41 2 m 68%, cinderlands:bowl_bearer41 18 m 65%
+   22:54 57% life 6% to spend, at 3249,-2302: cinderlands:barefoot41 2 m 58%, cinderlands:bowl_bearer41 18 m 64%
+   22:56 67% life 7% to spend, at 3249,-2302: cinderlands:barefoot41 2 m 21%, cinderlands:bowl_bearer41 18 m 64%
+   22:58 32% life 6% to spend, at 3249,-2302: cinderlands:barefoot41 2 m 4%, cinderlands:bowl_bearer41 18 m 64%
+   23:00 16% life 7% to spend, at 3249,-2302: cinderlands:bowl_bearer41 18 m 64%
+        began at 75%, 18 s, most at once 2, potions 5: Bowl-Bearer 41 after 3 s 64%, Barefoot 41 after 3 s dead
+23:00  fell at 3249, -2302, beside 
+23:00  L40  event   died
+23:09  L40          -> Whose Shoes: Scorched buckles (27 m)
+   23:08 100% life 28% to spend, at 3287,-2355: nobody
+   23:10 100% life 51% to spend, at 3287,-2353: nobody
+   23:12 100% life 49% to spend, at 3286,-2349: cinderlands:barefoot41 10 m 74%, cinderlands:bowl_bearer41 17 m 100%
+   23:14 83% life 21% to spend, at 3284,-2352: cinderlands:barefoot41 5 m 52%, cinderlands:bowl_bearer41 19 m 100%
+   23:16 66% life 22% to spend, at 3284,-2352: cinderlands:barefoot41 3 m 39%, cinderlands:bowl_bearer41 18 m 100%
+   23:18 39% life 13% to spend, at 3284,-2352: cinderlands:barefoot41 3 m 29%, cinderlands:bowl_bearer41 18 m 100%
+   23:20 58% life 12% to spend, at 3284,-2352: cinderlands:barefoot41 3 m 6%, cinderlands:bowl_bearer41 17 m 100%
+   23:22 39% life 6% to spend, at 3284,-2352: cinderlands:bowl_bearer41 17 m 98%
+   23:24 39% life 6% to spend, at 3284,-2352: cinderlands:bowl_bearer41 17 m 97%
+   23:26 39% life 5% to spend, at 3284,-2352: cinderlands:bowl_bearer41 17 m 87%
+   23:28 39% life 6% to spend, at 3284,-2352: cinderlands:bowl_bearer41 17 m 75%
+   23:30 21% life 5% to spend, at 3284,-2352: cinderlands:bowl_bearer41 17 m 65%
+   23:32 4% life 6% to spend, at 3284,-2352: cinderlands:bowl_bearer41 17 m 53%
+   23:34 4% life 5% to spend, at 3284,-2352: cinderlands:bowl_bearer41 17 m 43%
+   23:36 4% life 6% to spend, at 3284,-2352: cinderlands:bowl_bearer41 17 m 24%
+        began at 100%, 28 s, most at once 2, potions 4: Barefoot 41 after 1 s dead, Bowl-Bearer 41 after 1 s 8%
+23:37  fell at 3284, -2352, beside 
+23:37  L40  event   died
+23:46  L40          -> A Little House for Her: Good beetle shells (444 m)
+24:51  L40  foe     Twice-Fired
+24:51  L40  foe     Ash Hound
+24:56  L40  foe     Toll Captain
+24:58  L40  foe     Host Crossbow
+25:00  L40  person  Tilda Hedges
+25:06  L40  place   The Long Acres
+27:01  L40          -> Bread of the Eleventh Year: Sheaves of black rye (37 m)
+28:22  L40          -> Nothing, to the Nearest Finger: Depth sticks read (34 m)
+29:26  L40          -> to Tamar Threefall with Nothing, to the Nearest Finger (286 m)
+track 4090,-2545 4089,-2546 4089,-2546 4089,-2546 4089,-2546 4089,-2546 4091,-2554 4091,-2554 4091,-2554 4075,-2567 4044,-2577 4011,-2579 3979,-2585 3946,-2587 3914,-2594 3882,-2602 3850,-2598 3817,-2598 3784,-2598 3751,-2593 3724,-2593 3724,-2593 3722,-2592 3714,-2593 3714,-2593 3714,-2593 3714,-2593 3714,-2593 3714,-2593 3714,-2593 3698,-2587 3669,-2573 3654,-2567 3655,-2567 3654,-2567 3647,-2567 3651,-2568 3651,-2568 3939,-2601 3939,-2601 3938,-2601 3905,-2599 3877,-2613 3851,-2634 3827,-2656 3803,-2679 3783,-2705 3763,-2732 3734,-2746 3702,-2755 3670,-2761 3637,-2762 3604,-2766 3572,-2771 3539,-2776 3507,-2784 3475,-2791 3443,-2784 3413,-2772 3383,-2757 3354,-2742 3326,-2725 3300,-2705 3271,-2688 3245,-2668 3221,-2646 3197,-2623 3175,-2598 3158,-2570 3145,-2540 3138,-2514 3134,-2482 3131,-2481 3137,-2449 3147,-2421 3179,-2424 3181,-2428 3181,-2428 3181,-2428 3181,-2428 3181,-2428 3173,-2430 3167,-2431 3167,-2431 3167,-2431 3167,-2431 3165,-2433 3152,-2446 3155,-2447 3131,-2463 3131,-2463 3131,-2463 3131,-2463 3131,-2463 3131,-2457 3134,-2424 3108,-2416 3093,-2422 3093,-2422 3093,-2422 3093,-2422 3093,-2422 3114,-2414 3132,-2397 3126,-2374 3126,-2374 3126,-2374 3126,-2374 3126,-2374 3126,-2374 3126,-2373 3103,-2366 3091,-2335 3091,-2302 3090,-2269 3090,-2236 3090,-2203 3083,-2172 3062,-2147 3047,-2132 3018,-2132 3006,-2119 2989,-2109 2989,-2109 2991,-2104 2996,-2104 3004,-2098 3004,-2098 3004,-2098 3004,-2098 2898,-2034 2928,-2025 2956,-2008 2988,-2007 3005,-2006 3013,-2004 3013,-2009 3021,-2006 3029,-2002 3042,-1991 3041,-1985 3041,-1985 3041,-1985 3041,-1985 3041,-1985 3041,-1985 3042,-1973 3042,-1973 3059,-1971 3051,-1963 3046,-1947 3045,-1942 3045,-1942 3045,-1942 3045,-1942 3045,-1942 3045,-1942 3067,-1965 3090,-1989 3114,-2012 3126,-2041 3128,-2063 3128,-2058 3128,-2058 3128,-2058 3132,-2063 3132,-2063 3132,-2063 3132,-2063 3145,-2077 3167,-2101 3181,-2130 3191,-2140 3191,-2140 3191,-2140 3191,-2140 3191,-2141 3148,-2204 3155,-2204 3162,-2204 3162,-2204 3162,-2204 3162,-2204 3169,-2203 3170,-2203 3186,-2199 3186,-2195 3191,-2166 3203,-2153 3223,-2153 3256,-2153 3268,-2153 3268,-2153 3284,-2150 3292,-2147 3292,-2147 3292,-2147 3288,-2160 3288,-2193 3291,-2215 3289,-2214 3289,-2214 3289,-2214 3292,-2212 3292,-2212 3292,-2212 3292,-2212 3293,-2221 3289,-2215 3290,-2228 3292,-2261 3286,-2293 3286,-2294 3286,-2294 3286,-2294 3286,-2294 3286,-2298 3286,-2298 3292,-2311 3295,-2317 3296,-2318 3296,-2318 3296,-2318 3296,-2318 3285,-2356 3284,-2357 3284,-2357 3284,-2357 3272,-2366 3250,-2390 3240,-2404 3240,-2404 3240,-2404 3240,-2404 3240,-2404 3211,-2418 3180,-2422 3149,-2411 3134,-2405 3134,-2405 3134,-2405 3134,-2405 3134,-2405 3134,-2405 3134,-2405 3134,-2405 3127,-2412 3096,-2420 3093,-2422 3093,-2422 3093,-2422 3093,-2422 3093,-2422 3093,-2422 3093,-2422 3093,-2422 3093,-2422 3113,-2415 3146,-2416 3177,-2424 3181,-2428 3181,-2428 3181,-2428 3181,-2428 3181,-2428 3181,-2428 3166,-2413 3179,-2384 3197,-2357 3220,-2333 3237,-2308 3234,-2306 3234,-2306 3249,-2302 3249,-2302 3249,-2302 3249,-2302 3249,-2302 3287,-2353 3284,-2352 3284,-2352 3284,-2352 3284,-2352 3284,-2352 3284,-2352 3287,-2355 3269,-2369 3247,-2394 3220,-2413 3190,-2424 3157,-2420 3125,-2414 3092,-2419 3060,-2427 3030,-2440 3005,-2461 2995,-2479 2978,-2487 2949,-2502 2917,-2510 2885,-2518 2856,-2534 2839,-2546 2836,-2548 2840,-2553 2840,-2553 2840,-2553 2840,-2553 2840,-2553 2824,-2536 2822,-2535 2812,-2527 2815,-2532 2803,-2521 2803,-2521 2798,-2517 2796,-2507 2798,-2495 2798,-2490 2798,-2490 2798,-2490 2798,-2490 2798,-2487 2799,-2469 2796,-2477 2783,-2495 2774,-2510 2746,-2497 2741,-2480 2743,-2462 2744,-2460 2749,-2445 2769,-2419 2774,-2411 2777,-2403 2770,-2417 2750,-2442 2742,-2463 2739,-2490 2758,-2499 2775,-2511 2776,-2530 2778,-2548 2760,-2575 2756,-2578 2746,-2593 2759,-2606 2763,-2623 2756,-2635 2723,-2631 2733,-2627 2765,-2621 2796,-2612 2813,-2608 2816,-2602 2819,-2604 2832,-2576 2858,-2558 2867,-2552 2874,-2543
+
+mage: level 40 after 30 min, 6 deaths, 54 kills, 3 quests, 52047 coins; xp discovery 11895, kill 20188, quest 12900
+levels: 40 at 0:00  40 at 0:00
+more than 3 min without news: 10:46-14:14 after The Black Forge; 25:06-30:00 after The Long Acres
+time: walk 42%, fight 24%, read 17%, rest 8%, work 4%, idle 3%, dead 2%; words 15% of it all, the rest of the reading is buttons and lessons (offers 12.4%, rewards 2.4%, buttons 1.7%, shops 0.3%, clothes 0.1%); walking with nobody and nothing near 82 s
+min  walk fight read rest work  alone  where | new
+  0    20    0   35    0    0    13  Ember Quay | level level 40; place Slagholm; place Ember Quay; person Sabra Quayle; person The Harbour Door; quest Nobody Goes Without a Trunk; person Pol Harker; person Dolly Gullwright; quest Those Receipts
+  1    41   18    0    0    1     5  The Tents of the Leaving | place The Tents of the Leaving; foe Ash Kite; foe Slagjack; foe Slagjack Slinger
+  2    11   27    0   21    1     0  The Tents of the Leaving | 
+  3    40    3    0    0    0     0  The Tents of the Leaving, The Red Seam | event died; foe Sluiceman; foe Salamander; place The Red Seam
+  4    60    0    0    0    0     0  The Red Seam, Her Throat | foe Slag Brute; foe Cinder Hound; foe Cinderwick; foe Soot Ram; place Her Throat; foe House Fire; foe Sluice Archer
+  5    60    0    0    0    0    14  Her Throat, Cinderwell | foe Clinker Beetle; foe Furrow Worm; place Cinderwell
+  6    18    0   40    0    0     3  Cinderwell | person Ragna Spurr; person Corm Addle; person The Depth Post; person Midge; person Bethan Rill; quest Bread of the Eleventh Year
+  7    26    0   31    0    0     4  Cinderwell | quest What Is in the Bowl; quest Good Iron, Badly Thrown Away; person Tamar Threefall
+  8    15    0   44    0    0     0  Cinderwell | person Ox; person Ruta Ambry; quest The Strongest in the World; person Wilf Nineacre
+  9    50    0    6    0    2     9  Cinderwell, The Pumice Fields | quest A Little House for Her; place The Pumice Fields
+ 10    19   24    0    0    7     0  The Pumice Fields, The Black Forge | event died; place The Black Forge
+ 11    15   25    0   11    7     0  The Pumice Fields | 
+ 12     5   30    0   21    2     0  The Pumice Fields | 
+ 13    24   15    0   20    1     0  The Pumice Fields | 
+ 14    18   29    0    2    1     0  The Pumice Fields | foe Barefoot; foe Bowl-Bearer; event died
+ 15    22   17    0   12    9     0  The Pumice Fields, The Waiting Ground | place The Waiting Ground
+ 16    13   36    0    5    4     0  The Waiting Ground | foe Jonas Brim
+ 17    15   22    0   22    1     0  The Waiting Ground | 
+ 18     8   27   16    0    1     0  The Waiting Ground | event died; person Sanna; done What Is in the Bowl; gear Gilded Lodestone of the West Wind (uncommon trinket 41); gear Gilded Lodestone of the West Wind (uncommon trinket 41)
+ 19    25    0   33    0    0     6  Cinderwell | person Hamo Lutt; quest Where Is the Smoke
+ 20     7    0   51    0    0     1  Cinderwell | done Where Is the Smoke; quest Nothing, to the Nearest Finger; done The Strongest in the World
+ 21    14    0   44    0    0     1  Cinderwell | quest Is That Strong?
+ 22    26   27    5    0    1    15  Cinderwell, The Waiting Ground | quest Whose Shoes
+ 23    15   27    0    0    0     3  The Waiting Ground, Cinderwell | event died; event died
+ 24    56    3    0    0    1     7  Cinderwell | foe Twice-Fired; foe Ash Hound; foe Toll Captain; foe Host Crossbow
+ 25    16   29    0   15    0     0  The Long Acres | person Tilda Hedges; place The Long Acres
+ 26    12   33    0   12    2     0  The Long Acres | 
+ 27    35   12    0    0   10     0  The Long Acres | 
+ 28    37    6    0    0   14     0  The Long Acres | 
+ 29    33   21    0    0    4     0  The Long Acres | 
