@@ -1,16 +1,96 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 2168ms
+ ✓ packages/shared/test/items.test.ts (36 tests) 2397ms
    ✓ generated things (7)
-     ✓ hold together, whatever is rolled 681ms
+     ✓ hold together, whatever is rolled 736ms
    ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 340ms
+     ✓ every enemy names a table, and every table can be rolled for everybody 368ms
+   ✓ merchants (2)
+     ✓ sell each class what was made for it, plain things first, and never at a loss 304ms
    ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 377ms
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 433ms
+ ✓ packages/server/test/settlements.test.ts (21 tests) 13373ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1683ms
+     ✓ only counts what happens in its own country 328ms
+     ✓ is one where nobody hostile walks about between the houses 450ms
+   ✓ a charter (3)
+     ✓ costs, and wants ground, distance and a name 347ms
+     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 310ms
+     ✓ plants a camp there, in one go with the coins it took 774ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 488ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 550ms
+     ✓ lets somebody run one place only 957ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 521ms
+     ✓ is where one wakes up, once one has moved in 316ms
+     ✓ sends coaches between places that have stables 1944ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 752ms
+     ✓ leave something to mend when nobody holds them 373ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 631ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 13772ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 10141ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 555ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1783ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 26ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2671ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 377ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 791ms
+     ✓ abbot kills whoever just stands there 335ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 88ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 3694ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3674ms
+ ✓ packages/server/test/land.test.ts (12 tests) 10570ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1281ms
+     ✓ is the same land every time 529ms
+     ✓ holds its water: no lake or river stands above the land beside it 1156ms
+     ✓ has roads one can walk from end to end 802ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 3006ms
+     ✓ has no pit one falls into and never leaves 3081ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 4602ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 1975ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1608ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 17568ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 17550ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 239ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2029ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 851ms
+     ✓ draws the whole of it as one well-formed picture 1152ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 5558ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 3008ms
+     ✓ wear the colours of their country, walls and roof 1942ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 606ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 60ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 56 ns, height 120 ns, water 263 ns, one movement step 7.1 us, planting a cell 1.8 ms (worst 264.9), wild cell 0.30 ms
 
- Test Files  1 passed (1)
-      Tests  36 passed (36)
-   Start at  19:24:28
-   Duration  4.96s (transform 46%, tests 45%, import 10%)
+ ✓ packages/server/test/realGround.test.ts (2 tests) 11884ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1702ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 8767ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 12333ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 11400ms
+ ✓ packages/client/test/frame-log.test.ts (3 tests) 5ms
+
+ Test Files  17 passed (17)
+      Tests  323 passed (323)
+   Start at  19:22:30
+   Duration  122.97s (tests 83%, import 10%, transform 6%)
 
