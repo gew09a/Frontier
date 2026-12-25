@@ -93,7 +93,7 @@ They come by themselves, the first time for whom they are meant, afterwards ever
 
 | `/event` | where | for whom | announced by | what one does |
 |---|---|---|---|---|
-| `fourth`: The Fourth One | the road to Briarvale's gate | level 6 to 20 | a cart with a stone on it | stop the cart, then push it to the one who always said that there were four |
+| `fourth`: The Fourth One | the road to Briarvale's gate | level 6 to 20, once one has got off the coach and Ilse has the list | a cart with a stone on it | stop the cart, then push it to the one who always said that there were four |
 | `drove`: Four Dogs Short | the lower gate of the Sheepwalks | level 7 to 20 | somebody whistles | be a dog: sheep go away from people, and they know the gate when they are near it |
 | `goose`: At Large | the square of Wethercross | up to level 24, after the first work there | the cell is open, everybody runs | get hold of her three times; then she walks in front |
 | `hue`: One Short | the road to High Fold | level 8 to 22, after "Up to High Fold" or the headcount | somebody runs this way | run after him, as fast as one likes, and knock their hands away |
