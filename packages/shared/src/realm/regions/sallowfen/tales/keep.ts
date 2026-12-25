@@ -97,7 +97,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
     calls: 'Heels! You\'re up on your toes, I can see it from here!',
     wait: 'You\'re up on your toes. I can see it from the tower. Heels.',
     done: 'Above the knee? Then you\'ve met it. I was in up to the belt once, nine hours, with my brother on my shoulders.\n\nHe says it was six. Everybody asks him about his back.',
-    goals: [defend('low_post', [['hurrier', 'hurrier'], ['hurrier', 'grappler'], ['hurrier', 'hurrier', 'hurrier']], 14, 'The post held', 'drift')], pay: { gear: ['weapon', 'feet'], ilvl: 16 },
+    goals: [defend('low_post', [['hurrier'], ['grappler'], ['hurrier']], 14, 'The post held', 'drift')], pay: { gear: ['weapon', 'feet'], ilvl: 16 },
   },
   lower_voice: {
     level: 14, name: 'A Little Lower', giver: 'olwen', classId: 'mage', after: ['arrivals'], weight: 1.2,
