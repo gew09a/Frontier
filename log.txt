@@ -1,77 +1,25 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/server/test/finds.test.ts (93 tests) 92950ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 352ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1104ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 873ms
-   ✓ the finds of sallowfen (4)
-     ✓ stand free: one can get to the spot, and no tree grows through them 395ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 529ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 626ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 412ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 339ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1146ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 800ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1054ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 872ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1215ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 481ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 966ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 2478ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 731ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 417ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 979ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 380ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 419ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 340ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 303ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 812ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 364ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 757ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 300ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 624ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 562ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 2168ms
-     ✓ finds and settles everything there is in hollowdown 6322ms
-     ✓ finds and settles everything there is in sallowfen 2426ms
-     ✓ finds and settles everything there is in elderwood 3801ms
-     ✓ finds and settles everything there is in skerrow 2994ms
-     ✓ finds and settles everything there is in dawnreach 5616ms
-     ✓ finds and settles everything there is in highmarch 4730ms
-     ✓ finds and settles everything there is in amberveldt 5669ms
-     ✓ finds and settles everything there is in jadewater 8265ms
-     ✓ finds and settles everything there is in sunscar 3928ms
-     ✓ finds and settles everything there is in frostmere 4415ms
-     ✓ finds and settles everything there is in gloamwood 3503ms
-     ✓ finds and settles everything there is in palewaste 2937ms
-     ✓ finds and settles everything there is in cinderlands 4366ms
-     ✓ finds and settles everything there is in stormcrown 2765ms
-     ✓ finds and settles everything there is in wyrmspine 1763ms
-     ✓ finds and settles everything there is in riven 2790ms
-     ✓ is told by whoever knew the name on a stone, once 655ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 855ms
+(node:3729) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (33.2s)
 
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  19:22:07
-   Duration  96.01s (tests 97%, transform 3%, import 1%)
-
+  1 passed (1.1m)
