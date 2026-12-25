@@ -1,4 +1,47 @@
-seed 31: 305 minutes, 13423 joins, vale npcs 223 -> 224; zones 44
-   sandbox 9/2 frontier 206/30 briarvale 677/223 continent 2219/360 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 70/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15
-   sandbox 9/2 frontier 206/30 briarvale 673/223 continent 1982/388 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 70/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15
-   sandbox 9/2 frontier 205/30 briarvale 677/223 continent 1557/334 drowned_abbey 69/15 drowned_abbey 70/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15
+bots still there 25 of 25
+wethercross, 25 people: processor per tick median 5.0, p95 18.5, p99 24.2, most 400.5 ms, over 50: 1 of 1797; heap 231 MB; {"duration":{"mean":1.9964963558331328,"p95":2.627968000000692,"max":5.0500409999949625},"interval":{"mean":50.000000022500004,"p95":50.00640100000601,"max":50.968599999992875},"skippedTicks":4}
+ 100 % (root) 
+  48 % (anon) loop.ts
+  48 % failedInARow server.ts
+  46 % processImmediate timers
+  33 % processTimers timers
+  32 % listOnTimeout timers
+  30 % (anon) builtTown.ts
+  30 % (anon) world.ts
+  29 % townsToLay townscape.ts
+  29 % layOne townscape.ts
+  29 % townSteps town.ts
+  25 % (anon) gateway.ts
+  24 % tickWorld world.ts
+  24 % tickZone tick.ts
+  23 % flushTick gateway.ts
+  16 % onStreamRead stream_base_commons
+  15 % Readable.push readable
+  15 % addChunk readable
+  15 % readableAddChunkPushByteMode readable
+  14 % Writable.write writable
+  14 % emit node:events
+  14 % socketOnData websocket.js
+  14 % _write writable
+  14 % writeOrBuffer writable
+  14 % _write receiver.js
+  14 % startLoop receiver.js
+  13 % (anon) latency.ts
+  13 % getData receiver.js
+  13 % dataMessage receiver.js
+  12 % forEach faults.ts
+  12 % receiverOnMessage websocket.js
+  11 % buildSnapshot snapshots.ts
+  11 % clearBuffer writable
+  11 % Writable.uncork writable
+  11 % Socket._writeGeneric node:net
+  11 % Socket._writev node:net
+  11 % doWrite writable
+  10 % writevGeneric stream_base_commons
+  10 % cutPlots plots.ts
+   9 % writev 
+   9 % (anon) plots.ts
+   9 % check validate.ts
+   6 % runRealm settle.ts
+   6 % (anon) playerCommands.ts
+   6 % runCommands playerCommands.ts
