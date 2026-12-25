@@ -203,6 +203,27 @@ wilds laid the hearts, the decisions and the people; the large things, the woods
 | The Swallow | What went round has stopped, and stayed up | 7.6 |
 
 
+# The Elderwood, the first six (2026-12-25, 13:55)
+
+The verdict before: a very fine wood, in which nobody can tell one place from the next. So each of the nineteen gets what the places of Hollowdown have: a middle one comes to, one large thing nobody else has, and something to do there. Six stand, those one meets from 14 to 16; thirteen are laid and written and not switched on (`regions/elderwood/places.ts`, a line `heart:` each).
+
+"Before" was seen from the track in the middle of the place, "now" from two spots, before the middle and beside it, on `high`, from the preview page. Not seen: the ninety metres before each on its track, and any of it in the real client. Graded by who built it.
+
+| Place | Before | First sight | Reason to stop | Near / middle / far | Edges | Ground | Silhouettes | Repetition | Now | What is there, and what is still missing |
+|---|---|---|---|---|---|---|---|---|---|---|
+| The Windfalls | not seen | 8 | 8 | 8 | 8 | 7 | 9 | 8 | **8.0** | Three root plates higher than two men, in a row, and people who live off the wood behind them. The three are the same plate, turned |
+| The Burning Ground | 5.9 | 7 | 7 | 8 | 8 | 6 | 7 | 8 | **7.3** | The clamp under its turf, the kiln men's hut, jars, a cart. The black rounds drowned in the grass; they are thicker since and have not been looked at again |
+| The Ringed Acre | 5.9 | 8 | 8 | 8 | 8 | 7 | 8 | 8 | **7.9** | Twelve great trees with a pale belt each, where the bark is gone, and a block of the Host's on its sled. From the track one sees four of the belts at first |
+| The Deep Fern | 5.9 | 8 | 7 | 7 | 8 | 7 | 8 | 8 | **7.6** | Fern higher than a rider, and a room in it. Somebody who goes in has leaves before his eyes, which go when they are too near. The room itself was not seen from inside |
+| The Moss Gate | 6.3 | 9 | 8 | 8 | 8 | 7 | 9 | 8 | **8.1** | A gate of three stones over the way, a tree on top, its roots down both sides, columns and lamps before it, and no wall. The paving under it could go on further |
+| The Leaffall | 6.7 | 9 | 8 | 9 | 8 | 8 | 8 | 8 | **8.3** | Six golden trees over the track and what has come down from them in drifts, lamps between: the best of the six. The edge of a drift is a little too clean |
+
+Five went from 6.1 to 7.8 on average. **Cost:** 0.86 to 1.10 million triangles in these views and 200 to 264 draw calls. What the same places cost before was not written down, so nobody can say what the six add.
+
+**What changed for everything else with it:** a heart is not laid where its large thing would stand in water; a gate and a stone stay upright on a slope, trees and wide flat things go along with the ground (`sense/lean.ts`, `env/lie.ts`).
+
+**How:** `shared/realm/hearts/wood.ts` (the middles), `wonders/woods.ts` (the large things), `kit/woods.ts` (19 models), `finds/lore/elderwood.ts` (what there is to do).
+
 ## The owner's list, 24 December 2026, morning
 1. Jump over fences, rocks and the like. **Done** (tops.ts, movement.ts).
 2. **Done.** Levels: the zone runs quickly from 1 to 10, most quests for the higher levels; nobody of level 4 is sent after level 1.

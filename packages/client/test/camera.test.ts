@@ -168,3 +168,27 @@ describe('picking', () => {
     expect(pickBody(eye, aim(0, 1, 5), [b(1, 0, -5)])).toBeNull();
   });
 });
+
+describe('the lens under water beside a slope', () => {
+  /** A bank that climbs behind the diver, 45 degrees steep, in water whose surface lies at 0. */
+  const slope = (x: number, z: number): number => Math.min(3, -9 - z), wet = (x: number, z: number) => (slope(x, z) < 0 ? { kind: 'lake' as const, level: 0, depth: -slope(x, z), flowX: 0, flowZ: 0 } : null);
+  const bank = { ...createCollisionWorld(SANDBOX.bounds, [], slope), under: { height: slope, water: wet } } as unknown as Parameters<ReturnType<typeof createOrbitCamera>['setWorld']>[0];
+  const dive = (pitch: number, y: number, z: number) => {
+    const lens = new THREE.PerspectiveCamera(60, 16 / 9), c = createOrbitCamera(lens, settings);
+    c.setWorld(bank); c.setDiving(0); c.snap(0); c.pitch = pitch; for (let i = 0; i < 120; i++) c.update(1 / 60, 0, y, z);
+    return { lens, c, away: (): number => lens.position.distanceTo(new THREE.Vector3(0, y + 1.1, z)), over: (): number => lens.position.y - slope(lens.position.x, lens.position.z) };
+  };
+  it('slides up along the ground instead of creeping to the heels of whoever looks up', () => {
+    for (const pitch of [-1.1, -0.8, -0.4, 0.1]) for (const up of [0.1, 1.5]) {
+      const { c, away, over, lens } = dive(pitch, -9 + up, 0), at = `looking ${pitch}, ${up} m up`;
+      expect(away(), at).toBeGreaterThan(4); expect(over(), at).toBeGreaterThan(0.2); expect(lens.position.y, at).toBeLessThan(-0.2);
+      // The keys go by where one looks, not by where the lens has got to.
+      expect(c.pitch).toBeCloseTo(pitch, 5);
+    }
+  });
+  it('comes back by itself, without a jump, once there is room below', () => {
+    const { lens, c } = dive(-0.8, -8.5, 0), was = lens.position.clone(); let most = 0;
+    for (let i = 1; i <= 240; i++) { const z = Math.min(12, i * 0.07), y = -8.5; c.update(1 / 60, 0, y, z); most = Math.max(most, lens.position.distanceTo(was)); was.copy(lens.position); }
+    expect(most).toBeLessThan(0.35); expect(lens.position.y).toBeLessThan(-8.5 + 1.1 - 2);
+  });
+});

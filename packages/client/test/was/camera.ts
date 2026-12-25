@@ -1,4 +1,4 @@
-// The camera of 25 December 2026, noon, before there were rules for closed spaces. Kept for one purpose: outside, nothing may change (closed.test.ts asks both).
+// The camera of 25 December 2026 as it was before there were rules for closed spaces. Kept for one purpose: outside, nothing may change (closed.test.ts asks both).
 import * as THREE from 'three';
 import type { Collider, CollisionWorld } from '@frontier/shared';
 import type { ClientSettings } from '../../src/contracts.ts';
@@ -16,6 +16,8 @@ const AIR_PULL = 0.09, AIR_PULL_MAX = 12;
 const AIR_MIN_PITCH = -1.2, AIR_MAX_PITCH = 1.45;
 /** Under water one lies: the pivot is this much lower. The lens stays so far below the surface, and rather sinks behind the diver than comes nearer than this. */
 const DIVE_SINK = 0.55, DIVE_SKIN = 0.35, DIVE_LEAST = 4.6;
+/** Where a slope is in the way there, the lens slides up along it by steps of this (radians), at most so many in one picture, and tilts up a little, so that whoever looks up still sees what is above. */
+const DIVE_SLIDE = 0.08, DIVE_SLIDES = 5, DIVE_TILT = 1.1;
 /** Above this nothing stands between the camera and the rider. */
 const NOTHING_ABOVE_M = 90;
 /** Up to this height the ordinary view shows an enemy from head to toe at any zoom. */
@@ -129,6 +131,8 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   let wantedAir = AIR_DISTANCE, air = 0, airTarget = 0, pull = 0, pullTarget = 0;
   /** How much of the view is that of a diver, 0..1, and how high the water stands over him. */
   let sunk = 0, surface: number | null = null, lastSurface = 0;
+  /** How far the ground has pushed the lens up under water, and how far it has got with that. */
+  let slide = 0, slid = 0;
   let trauma = 0;
   let ceiling: ((x: number, z: number) => number) | null = null;
   let time = 0;
@@ -282,6 +286,17 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
           reach += (near - reach) * sunk; pitch += (flat - pitch) * sunk;
         }
       }
+      if (surface !== null) {
+        // The ground is a floor that seldom lies flat: up along it, as far as the surface lets one, and down again by the same way.
+        const least = Math.min(reach, DIVE_LEAST), top = Math.max(0, Math.asin(Math.max(-1, Math.min(1, (surface - DIVE_SKIN - pivot.y) / least))) - pitch);
+        const fits = (up: number): boolean => freeLength(pitch + up, least) >= least;
+        if (slide > 0 && fits(Math.max(0, slide - DIVE_SLIDE))) slide = Math.max(0, slide - DIVE_SLIDE);
+        else for (let i = 0; i < DIVE_SLIDES && slide < top && !fits(slide); i++) slide += DIVE_SLIDE;
+        slide = Math.min(slide, top);
+      } else slide = 0;
+      slid += (slide - slid) * damp(slide > slid ? 0.05 : 0.2, dt);
+      if (slide === 0 && slid < 1e-3) slid = 0;
+      pitch += slid;
       const cp = Math.cos(pitch), sp = Math.sin(pitch);
       const bx = -sy * cp, by = sp, bz = -cy * cp;
 
@@ -295,7 +310,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       watchBlockers(dt);
 
       // Aim past the character: what matters is in front of it, not on top of it.
-      const lead = 1.1, over = 0.25 + 0.4 * (1 - near) * (1 - air);
+      const lead = 1.1, over = 0.25 + 0.4 * (1 - near) * (1 - air) + Math.min(DIVE_TILT, slid);
       lookAt.set(pivot.x + sy * lead - cy * side, pivot.y + over + giant * GIANT_UP, pivot.z + cy * lead + sy * side);
       camera.up.set(0, 1, 0);
       camera.lookAt(lookAt);
@@ -318,7 +333,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       blocked = 0;
       for (const s of slots) { s.of = null; s.w = 0; }
       air = airTarget; pull = pullTarget;
-      sunk = surface === null ? 0 : 1;
+      sunk = surface === null ? 0 : 1; slide = slid = 0;
       giant = giantTarget = 0;
       mourning = mourningTarget = 0;
       trauma = 0;
