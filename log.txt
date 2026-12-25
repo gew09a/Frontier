@@ -1,19 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3639 m up, 1535 m swum, worst correction 0.684 mm
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (7 tests) 45909ms
-   ✓ prediction on the continent (4)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 40032ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 5859ms
+ ✓ packages/client/test/edges.test.ts (6 tests) 35082ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17661ms
+     ✓ ranger at 0 ms round trip 14257ms
+     ✓ mage at 120 ms round trip 19453ms
+     ✓ ranger at 120 ms round trip 15188ms
+     ✓ mage at 200 ms round trip 20399ms
+     ✓ ranger at 200 ms round trip 15463ms
 
  Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  16:05:26
-   Duration  48.80s (tests 94%, transform 4%, import 2%)
+      Tests  6 passed (6)
+   Start at  16:05:43
+   Duration  37.47s (tests 94%, transform 5%, import 1%)
 
