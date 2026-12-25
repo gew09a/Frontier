@@ -1,32 +1,117 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 7 tests using 1 worker
-
-(node:3001) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (39.3s)
-gate run: slowest half seconds 6.4, 6.4, 6.2, 6.4, 6.6, 6.4 m/s
-  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (27.4s)
-  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (49.6s)
-  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (23.4s)
-  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (9.1s)
-  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (17.3s)
-  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (12.5s)
-
-  7 passed (3.5m)
+   9 the server is up
+  33 in the world
+  65 # 001-00.00-level-card.jpg L10 100% at 2,8.1,130 larkwell near 54 | 
+  65      quests: The Dawnhold Road See Reeve Alda Marrin 5 m
+  65      news: Level 10 +26 Health +3 Power +7 Armor +1 Talent point Rouse Press 0 You can have a horse Hettie Strang in Larkwell sells them, from 15 silver
+  73 # 002-00.00-level-10.jpg L10 100% at 2,8.1,130 larkwell near 53 | 
+  73      quests: The Dawnhold Road See Reeve Alda Marrin 5 m
+  73      news: Larkwell Safe ground
+  79 # 003-00.00-area-larkwell.jpg L10 100% at 2,8.1,130 larkwell near 54 | 
+  79      quests: The Dawnhold Road See Reeve Alda Marrin 5 m
+  79      news: Larkwell Safe ground
+  86 # 004-00.00-new-work.jpg L10 100% at 2,8.1,130 larkwell near 55 | to Reeve Alda Marrin
+  86      quests: The Dawnhold Road See Reeve Alda Marrin 5 m
+  86      news: Larkwell Safe ground
+  96 # 005-00.01-talk.jpg L10 100% at 2,8.1,127 larkwell near 56 | to Reeve Alda Marrin
+  96      quests: The Dawnhold Road See Reeve Alda Marrin You are here
+  96      news: Larkwell Safe ground
+  96      window: Reeve Alda Marrin Reeve of Larkwell Nineteen lines I've had to take out. You can't, with ink. I've been at them with a knife and a bit of bread, and you can still see where they were. I don't mind that they can be seen. 1 The Dawnhold Road 2 Four More Legs
+ 103 # 006-00.01-talk.jpg L10 100% at 2,8.1,127 larkwell near 55 | to Reeve Alda Marrin
+ 103      quests: The Dawnhold Road See Reeve Alda Marrin You are here
+ 103      news: Larkwell Safe ground
+ 103      window: Reeve Alda Marrin Reeve of Larkwell The Dawnhold Road You're going to outgrow us. I've seen the look before. In Dawnhold whole towns are built in a season and burned in a night. Find Carter Bram on the Dawnhold Road The Dawnhold Road, safe ground Reward +355 experience 2 23 4 2 AcceptEnter BackEsc
+ 109 # 007-00.01-talk.jpg L10 100% at 2,8.1,127 larkwell near 55 | to Reeve Alda Marrin
+ 109      quests: The Dawnhold Road See Reeve Alda Marrin You are here
+ 109      news: Larkwell Safe ground
+ 109      window: Reeve Alda Marrin Reeve of Larkwell Four More Legs You've been round this vale so often, I can hear which boot leaks. Hettie Strang has horses, by the east wall. She had eleven. Go and see whether one of the three will have you. See Hettie Strang about a horse Larkwell, safe ground Reward +130 experience 84 AcceptEnter BackEsc
+ 117 # 008-00.01-new-work.jpg L10 100% at 2,8.1,127 larkwell near 54 | to Hettie Strang
+ 117      quests: The Dawnhold Road 290 m || Four More Legs See Hettie Strang about a horse 40 m
+ 117      prompt: F Talk to Reeve Alda Marrin
+ 117      news: Larkwell Safe ground
+ 133 # 009-00.08-talk.jpg L10 100% at 40,8.0,114 larkwell near 33 | to Hettie Strang
+ 133      quests: The Dawnhold Road 250 m || Four More Legs See Hettie Strang about a horse You are here
+ 133      news: Larkwell Safe ground
+ 133      window: Hettie Strang Horses Four More Legs Alda sends me everybody who limps. Porridge is 15 silver. He's brown, he sighs, and he comes when he's called. The other two come when they feel like it, and cost more. Reward +130 experience 84 I came as askedEnter BackEsc
+ 140 # 010-00.08-new-work.jpg L10 100% at 40,8.0,114 larkwell near 35 | to Carter Bram
+ 140      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 250 m
+ 140      prompt: F Talk to Hettie Strang
+ 140      news: Larkwell Safe ground
+ 152 # 011-00.09-new-work.jpg L10 100% at 45,7.9,117 larkwell near 29 | to Carter Bram
+ 152      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 250 m
+ 152      hint: × There are horses Hettie Strang sells them, from 15 silver: F, and ask to see the wares. On one you are 60% faster than on foot.
+ 152      prompt: F Talk to Hettie Strang
+ 152      news: Larkwell Safe ground
+ 162 # 012-00.09-sent.jpg L10 100% at 42,8.0,115 larkwell near 29 | sent to 41,115
+ 162      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 250 m
+ 162      hint: × There are horses Hettie Strang sells them, from 15 silver: F, and ask to see the wares. On one you are 60% faster than on foot.
+ 162      prompt: F Talk to Hettie Strang
+ 162      news: Larkwell Safe ground
+ 169 # 013-00.09-beside-hettie.jpg L10 100% at 42,8.0,115 larkwell near 30 | sent to 41,115
+ 169      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 250 m
+ 169      hint: × There are horses Hettie Strang sells them, from 15 silver: F, and ask to see the wares. On one you are 60% faster than on foot.
+ 169      prompt: F Talk to Hettie Strang
+ 169      news: Larkwell Safe ground
+ 177 # 014-00.09-hettie.jpg L10 100% at 42,8.0,115 larkwell near 31 | sent to 41,115
+ 177      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 250 m
+ 177      news: Larkwell Safe ground
+ 177      window: Hettie Strang Horses That one bites. That one doesn't, but she's thought about it. 1 Show me your wares
+ 188 # 015-00.09-counter.jpg L10 100% at 42,8.0,115 larkwell near 30 | sent to 41,115
+ 188      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 250 m
+ 188      news: Larkwell Safe ground
+ 188      window: Strang's Stables Hettie Strang, Horses 1 Porridge, a Brown Horse 60% faster than on foot 15 2 Lady Agatha, a Dapple Grey 60% faster than on foot 60 3 Gerald, a Black Horse 60% faster than on foot 1 20 Click something in your bag to sell it.
+ 188      ON TOP OF EACH OTHER: sign.sign--area "Larkwell Safe ground" x win.win--bag "Bag 3 4 5 of 40 used Sort "
+ 200 # 016-00.09-bought.jpg L10 100% at 42,8.0,115 larkwell near 29 | sent to 41,115
+ 200      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 250 m
+ 200      news: Larkwell Safe ground
+ 200      window: Strang's Stables Hettie Strang, Horses 1 Porridge, a Brown Horse 60% faster than on foot 15 2 Lady Agatha, a Dapple Grey 60% faster than on foot 60 3 Gerald, a Black Horse 60% faster than on foot 1 20 Click something in your bag to sell it.
+ 200      ON TOP OF EACH OTHER: sign.sign--area "Larkwell Safe ground" x win.win--bag "Bag 3 4 5 of 40 used Sort "
+ 208 # 017-00.09-new-work.jpg L10 100% at 42,8.0,115 larkwell near 29 | sent to 41,115
+ 208      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 250 m
+ 208      news: Larkwell Safe ground
+ 224 # 018-00.10-the-note.jpg L10 100% at 48,7.9,118 larkwell near 19 | to Carter Bram
+ 224      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 240 m
+ 224      hint: × You have a horse Press H and stand still for a moment. The same key gets you off again. So do 3 blows.
+ 224      news: Larkwell Safe ground
+ 232 # 019-00.10-getting-on.jpg L10 100% at 48,7.9,118 larkwell near 21 | to Carter Bram
+ 232      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 240 m
+ 232      hint: × You have a horse Press H and stand still for a moment. The same key gets you off again. So do 3 blows.
+ 232      news: Larkwell Safe ground
+ 239 # 020-00.10-on-the-horse.jpg L10 100% at 48,7.9,118 larkwell near 21 | to Carter Bram
+ 239      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 240 m
+ 239      news: Larkwell Safe ground
+ 246 # 021-00.10-new-work.jpg L10 100% at 48,7.9,118 larkwell near 22 | to Carter Bram
+ 246      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 240 m
+ 246      news: Larkwell Safe ground
+ 267 # 022-00.22-area-stillmere.jpg L10 100% at 166,5.9,109 stillmere near 12 | to Carter Bram
+ 267      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 130 m
+ 267      news: Half Price Somebody is hurrying after you, holding something up
+ 283 # 023-00.29-area-dawnroad.jpg L10 100% at 237,11.2,137 dawnroad near 9 | to Carter Bram
+ 283      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 55 m
+ 283      news: Half Price He is still holding it up. It is a left one.
+ 295 # 024-00.34-talk.jpg L10 100% at 290,15.6,143 dawnroad near 6 | to Carter Bram
+ 295      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road You are here
+ 295      news: The Dawnhold Road Safe ground
+ 295      window: Carter Bram The Dawnhold Coach The Dawnhold Road Larkwell pays, does it? That'd be a first. Reward +355 experience 2 23 4 2 I came as askedEnter BackEsc
+ 302 # 025-00.35-new-work.jpg L10 100% at 290,15.6,143 dawnroad near 6 | to Carter Bram
+ 302      quests: The Coach to Hollowdown See Carter Bram You are here
+ 302      prompt: F Talk to Carter Bram
+ 302      news: The Dawnhold Road Safe ground
+ 316 # 026-00.40-talk.jpg L10 100% at 290,15.6,143 dawnroad near 5 | to Carter Bram
+ 316      quests: The Coach to Hollowdown See Carter Bram You are here
+ 316      news: The Dawnhold Road Safe ground
+ 316      window: Carter Bram The Dawnhold Coach Dawnhold and back, twice a week, if the road's still there. I don't take the horses past the third milestone after dark. 1 Take me down the Dawnhold Road Out of the vale, into Hollowdown 2 Drop me at the Drowned Abbey A shortcut for trying things out. Only on servers that take commands
+ 325 # 027-00.44-arrival.jpg L10 100% at 290,15.6,143 dawnroad near 1 | to Carter Bram
+ 325      quests: The Coach to Hollowdown See Carter Bram You are here
+ 325      news: The Dawnhold Road Safe ground || Third Milestone: this stone knows you now.
+ 325      window: Carter Bram The Dawnhold Coach Dawnhold and back, twice a week, if the road's still there. I don't take the horses past the third milestone after dark. 1 Take me down the Dawnhold Road Out of the vale, into Hollowdown 2 Drop me at the Drowned Abbey A shortcut for trying things out. Only on servers that take commands
+ 325      ON TOP OF EACH OTHER: mini "N" x zone "Third Milestone: this ston"; quest.is-followed "The Coach to Hollowdown Se" x zone "Third Milestone: this ston"
+ 340 # 028-00.44-arrival.jpg L10 100% at -3253,39.8,1449 hollowdown:milestone near 10 | to Carter Bram
+ 340      prompt: F Talk to Ilse Garrod
+ 340      news: The Fourth One A cart on the road
+ 346 # 029-00.44-area-hollowdown_milestone.jpg L10 100% at -3253,39.8,1449 hollowdown:milestone near 10 | to Carter Bram
+ 346      prompt: F Talk to Ilse Garrod
+ 346      news: The Fourth One They have the fourth milestone. Stop the cart
+ 353 # 030-00.44-new-work.jpg L10 100% at -3253,39.8,1449 hollowdown:milestone near 10 | no arrow
+ 353      prompt: F Talk to Ilse Garrod
+ 353      news: The Fourth One They have the fourth milestone. Stop the cart
+ 368 the end {"played":55816.66666666649,"deaths":0,"level":10,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:spinners","tale:birds","tale:north","tale:sashes","tale:signal","tale:barrows","tale:bones","tale:words","tale:crown","tale:king","tale:book","tale:deserter","tale:eggs","tale:levy","tale:orders","tale:stolen","tale:receipts","tale:rusk","tale:grole","tale:code","tale:crossed_out","tale:roll","tale:moonpetal","tale:silkmother","tale:tallowick","tale:wicks","tale:short","tale:mudwallow","tale:well","tale:boglings","tale:greymaw","tale:pelts","tale:hens","tale:sacks","tale:wax","tale:nineteen","tale:horse","tale:road"],"log":[]}
