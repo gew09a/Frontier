@@ -1,83 +1,90 @@
+69:47  L19  done    The Respondent Grew Over It
+69:56  L19  quest   Stones Are Admissible
+        offered at level 19, meant for 17
+69:58  L19          -> Served by Hand: The High Stand served notice (291 m)
+70:53  L19  foe     Beacon Keeper
+71:41  something in the way at -2844.6, -388.0 towards -2846.4, -389.0
+71:56  something in the way at -2855.8, -378.0 towards -2857.6, -376.2
+71:58  something in the way at -2856.1, -379.7 towards -2857.6, -379.4
+track -3519,-202 -3528,-207 -3528,-207 -3528,-207 -3531,-193 -3539,-179 -3539,-179 -3542,-181 -3558,-208 -3578,-226 -3580,-229 -3580,-229 -3579,-235 -3550,-248 -3527,-263 -3527,-263 -3527,-263 -3509,-260 -3483,-242 -3459,-221 -3434,-200 -3402,-190 -3369,-189 -3346,-169 -3340,-158 -3337,-158 -3304,-1
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/realm.test.ts (49 tests) 210744ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 7774ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2931ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2687ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14973ms
-     ✓ has something for the other two classes as well 1472ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9926ms
-     ✓ has something for the other two classes as well 1519ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9722ms
-     ✓ has something for the other two classes as well 1282ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8874ms
-     ✓ has something for the other two classes as well 1281ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11564ms
-     ✓ has something for the other two classes as well 2487ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9756ms
-     ✓ has something for the other two classes as well 1854ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11287ms
-     ✓ has something for the other two classes as well 2386ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 16708ms
-     ✓ has something for the other two classes as well 1446ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7369ms
-     ✓ has something for the other two classes as well 1349ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10719ms
-     ✓ has something for the other two classes as well 1384ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7981ms
-     ✓ has something for the other two classes as well 1295ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6589ms
-     ✓ has something for the other two classes as well 1368ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9972ms
-     ✓ has something for the other two classes as well 1204ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8387ms
-     ✓ has something for the other two classes as well 1289ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6214ms
-     ✓ has something for the other two classes as well 1088ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9218ms
-     ✓ has something for the other two classes as well 1465ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 3249ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 811ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 765ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 787ms
-   ✓ a place to hold and somebody to walk with (4)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1141ms
-     ✓ to somebody alone they come one after the other, and nobody new comes while he is hurt 1005ms
-     ✓ a wave has somebody for each of those who are there 851ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 1024ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 758ms
-     ✓ gives nobody the quest of another class 701ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 950ms
-     ✓ a stable takes one to every stone one has touched, its own included 917ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 729ms
-
- Test Files  1 passed (1)
-      Tests  49 passed (49)
-   Start at  15:51:48
-   Duration  215.93s (tests 98%, transform 2%)
-
+warrior: level 19 after 75 min, 3 deaths, 141 kills, 13 quests, 51325 coins; xp discovery 7120, kill 23616, objective 6108, quest 32725
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 34:55  19 at 67:25
+more than 3 min without news: 6:36-9:58 after Fairlight Tapper; 39:30-44:12 after A Very Large Hare; 50:58-55:39 after Oswin Pound; 70:53-75:00 after Beacon Keeper
+time: walk 49%, fight 26%, read 8%, rest 7%, work 3%, idle 6%, dead 0%; words 6% of it all, the rest of the reading is buttons and lessons (offers 3.0%, rewards 2.8%, buttons 1.6%, lessons 0.4%, clothes 0.4%, shops 0.1%); walking with nobody and nothing near 271 s
+min  walk fight read rest work  alone  where | new
+  0    20    0   33    0    0     2  Rootholm | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; quest For My Lamps; person Marl
+  1    44    4   10    0    0    18  Rootholm, The Leaffall | person Oda of the Split Ash; person Garn of the Hollow Beech; person Tansy of the Split Ash; quest You've Missed One; foe Fern Wolf; foe Small Change; foe Crowned Stag; foe Lamp Moth; event About a Beech; place The Leaffall
+  2    14   33    0   12    1     0  The Leaffall | 
+  3     8   40    0   10    2     0  The Leaffall | 
+  4    31   25    0    0    2     0  The Leaffall | person Ines of the Wet Alder; foe Moss Bear; foe Mast Boar
+  5    53    0    6    0    0    11  Rootholm | event About a Beech: He has crossed out the beech. (good); person Perrin of the Long Lime; person Tove of the Twice-Struck
+  6    16   33    0   11    1     5  Rootholm, The Heart's Ground | place The Heart's Ground; foe Fairlight Marksman; foe Fairlight Cooper; foe Quick Resin; foe Fairlight Lampman; foe Fairlight Tapper
+  7    16   30    0   13    1     0  The Heart's Ground | 
+  8    14   29    0   16    1     0  The Heart's Ground | 
+  9    15   26    0   18    1     0  The Heart's Ground | foe Landlord
+ 10    30   13    0   12    5     0  The Heart's Ground, The Rent Table | place The Rent Table; event Third From the End; foe Distrainer; event Third From the End: She is going home on one shoe. (good)
+ 11    20   27    0    0   11     0  The Rent Table | 
+ 12    48    2    0    0    5     2  The Rent Table, Moss Gate, The Named Wood | foe Bark Stripper; place Moss Gate; foe Walking Windfall; place The Named Wood; event Four Names and a Nail Over; event Four Names and a Nail Over: It is on upside down. (good)
+ 13    60    0    0    0    0    14  Moss Gate, Mossmouth | place Mossmouth; person Sculley Dace
+ 14    23    0   33    0    0     0  Mossmouth | person Odger Tull; person Tide Board; person Coll Tarrant; person Wilmot Dace; person Petra Vell; done Till Your Eyes Water; quest Oil From No Fish; quest Washing in the Pits
+ 15    42   14    0    0    1     7  Mossmouth, The Spill | place The Spill
+ 16     5   31    0   23    2     0  The Spill | 
+ 17    23   33    0    2    2     7  The Spill | foe Factor Prewett
+ 18     6   18    0    0    0     0  The Spill | event died; person Ambrose Finch; event Paid by the Barrel; foe Rain Toad; event Paid by the Barrel: The Fairlight Company has paid you for half of an empty barrel. (good)
+ 19    25   29    0    0    5     0  The Spill | 
+ 20    21   18    0   11    7     0  The Spill | 
+ 21    44    0   14    0    0    12  The Spill, Mossmouth | done Oil From No Fish; gear Riveted Warbelt of the Long Road (uncommon waist 16); gear Riveted Warbelt of the Long Road (uncommon waist 16)
+ 22    36    0   17    0    0    30  Mossmouth | quest Bungs
+ 23    40   15    0    0    4     6  Mossmouth, The Spill | 
+ 24    13   26    2   12    7     0  The Spill | gear Bronze Keepsake of the Long Road (uncommon trinket 17)
+ 25    30   13   13    0    1     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch
+ 26    27   18    0   13    1     0  The Spill, Mossmouth | 
+ 27    28    0   27    0    0     3  Mossmouth | done Lost in Transit; quest Somebody Said Yes
+ 28    32   19    0    0    6     3  Mossmouth, The Spill | foe Deathwatch Beetle; foe Emptied Oak
+ 29    15   29    2   12    2     0  The Spill | gear Bronze Ember Core of the Whetstone (uncommon trinket 17)
+ 30    28   29    2    0    1     0  The Spill | gear Riveted Coif of Hail (uncommon head 16)
+ 31    34   12    0   11    1     0  The Spill | 
+ 32    37    0   21    0    0    24  The Spill, Mossmouth | done Somebody Said Yes; quest An O That Doesn't Close
+ 33    46    0   11    0    0    16  Mossmouth, The Spill | quest The Company Regrets
+ 34    19   37    2    0    1     0  The Spill | level level 18; gear Stormchaser's Brazier Stone (epic trinket 20)
+ 35    44    0   14    0    0    12  The Spill, Mossmouth | event Paid by the Barrel: It has rolled back by itself. He has written it down. (good); done The Company Regrets; gear Coalwalker's Sledge (rare twohand 19); gear Coalwalker's Sledge (rare twohand 19)
+ 36    50    9    0    0    1    25  Mossmouth, The Weeping Rows, The Deep Fern | place The Weeping Rows; place The Deep Fern
+ 37    23   24    0   11    2     0  The Deep Fern | foe Stump Light
+ 38    35   19    0    5    1     0  The Deep Fern | 
+ 39    34    0   11    6    5     0  The Deep Fern | person Hollis of the Long Lime; quest A Very Large Hare
+ 40    30   18    0    0    9     0  The Deep Fern | 
+ 41    43   16    0    0    1     2  The Deep Fern | 
+ 42    27   19    0   12    2     8  The Deep Fern | 
+ 43    42   15    0    0    1     0  The Deep Fern | 
+ 44    39    6   14    0    0     0  The Deep Fern | done A Very Large Hare; gear Ringed Girdle of the Whetstone (uncommon waist 15); gear Ringed Girdle of the Whetstone (uncommon waist 15)
+ 45    58    2    0    0    1     0   | 
+ 46    27    0   31    0    0     2  Rootholm | done Within Talking Distance; gear Riveted Sabatons of the Kiln (uncommon feet 16); gear Riveted Sabatons of the Kiln (uncommon feet 16); quest Eye Level
+ 47    34    0   23    0    0    13  Rootholm | done Under the Chin; skill Grit Your Teeth 1; skill Shield Slam 4; done An O That Doesn't Close
+ 48    54    6    0    0    0     2  Rootholm, The Leaffall | event About a Beech: He has crossed out the beech. (good); foe Spoons
+ 49    23   35    0    0    2     0  The Leaffall | foe Stoker; foe Handprint Pike; foe Camp Sergeant; foe Fire-Pot Boy; foe Ash Hound; foe Ash Levy; foe Host Crossbow; foe Sapper; person Elspet Yarrow
+ 50    36   17    0    0    0     0  The Leaffall, The Listening Stones | event died; place The Listening Stones; foe Hollow-Tree Bats; person Oswin Pound
+ 51    10   35    0   12    4     0  The Leaffall | 
+ 52    13   31    0   14    2     0  The Leaffall | 
+ 53    16    7    0    0    0    11  The Leaffall | 
+ 54     0    0    0    0    0     0  The Leaffall | 
+ 55    19    0    0    0    0     4  The Leaffall | event rootpit falls after 8:01
+ 56    37    7   14    0    0     0  The Leaffall | done I Saw Ground; gear Riveted Chausses of the Whetstone (uncommon legs 17); gear Riveted Chausses of the Whetstone (uncommon legs 17)
+ 57    45   15    0    0    1     0  The Leaffall | 
+ 58    32   15    0   13    0     0  The Leaffall, The Ringed Acre | foe Ringer; place The Ringed Acre
+ 59    25   30    2    0    1     3  The Ringed Acre | foe Rafe Coyle; gear Riveted Chausses of the Kiln (uncommon legs 18)
+ 60    43    0   15    0    0    11  The Ringed Acre, Thornglade | event Much Better, Thank You; place Thornglade; event Much Better, Thank You: He is holding his thumb up to the light. (good); person Hew of the Nettle Oak; person Iven of the Nettle Oak; done But You'd Have More Bark; gear Courier's
+ 61    49    0    9    0    0    12  Thornglade | quest We Have Kept Your Tree; person Dunstan of the Wet Alder; person Hedge Gate Board; person Bettany of the Bent Thorn
+ 62    34   20    0    0    1     0   | foe Swaddler; foe Stitcher
+ 63    36   11    0   13    1     0  The Leaffall | 
+ 64    60    0    0    0    0     3  The Leaffall, The Listening Stones | event Very Dull; event Very Dull: He has pulled his hat down over his own. (good)
+ 65    60    0    0    0    0     0  The Listening Stones, Ivy Court | place Ivy Court; foe The Bailiff
+ 66    10   26   17    0    0     0  Ivy Court | event died; person Matthias Serle; done One of Everything
+ 67    17   25   13    0    4     0  Ivy Court | quest The Respondent Grew Over It; quest Served by Hand; level level 19
+ 68    31    8    0   10   10     0  Ivy Court | 
+ 69    33    0   20    0    3     0  Ivy Court | done The Respondent Grew Over It; quest Stones Are Admissible
+ 70    46   14    0    0    1     0  Ivy Court | foe Beacon Keeper
+ 71    16   30    0   11    3     0   | 
+ 72     9   34    0   16    2     0   | 
+ 73    10   34    0   15    2     0   | 
+ 74     9   35    0   13    2     0  Ivy Court | 
