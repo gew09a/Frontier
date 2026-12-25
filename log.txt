@@ -1,32 +1,5 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 7 tests using 1 worker
-
-(node:3005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (43.6s)
-gate run: slowest half seconds 6.6, 6.4, 6.2, 6.4, 6.4, 4.1 m/s
-  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (28.5s)
-  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (53.3s)
-  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (21.9s)
-  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (8.3s)
-  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (20.9s)
-  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (12.6s)
-
-  7 passed (3.7m)
+{"kind":"pack","name":"ossuary_2","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":13.1
+{"kind":"pack","name":"wheel_guard","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":18
+{"kind":"pack","name":"rest_walk","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":15.4
+{"kind":"pack","name":"rest_west","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":12.8
+{"kind":"pack","name":"rest_guard","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":38.
