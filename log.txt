@@ -1,56 +1,69 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 17ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 5846ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 862ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 428ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 484ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 597ms
-   ✓ says the same to a server and to a browser that has every number off the wire 490ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 39ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 36ms
- ✓ packages/server/test/saving.test.ts (8 tests) 4542ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 4466ms
- ✓ packages/shared/test/bounds.test.ts (6 tests) 3182ms
-   ✓ once round the bounds (6)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3166ms
- ✓ packages/server/test/control.test.ts (9 tests) 15ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 67377ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 6402ms
-     ✓ never disagrees with the server about a town that grows around a running player 21346ms
-     ✓ slides out from under a house that goes up right where I stand 6388ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2075ms
-     ✓ never disagrees with the server about a town that grows around a running player 23280ms
-     ✓ slides out from under a house that goes up right where I stand 7885ms
- ✓ packages/client/test/adaptive.test.ts (12 tests) 30ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 9985ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 5164ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1135ms
-     ✓ one gets through on the road 2564ms
-     ✓ a browser, which knows less, lays out the same 429ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1778ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1744ms
- ✓ packages/server/test/planter.test.ts (2 tests) 3363ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 1659ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1527ms
- ✓ packages/client/test/stall.test.ts (1 test) 405ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
- ✓ packages/server/test/filenames.test.ts (1 test) 8ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 276 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 7954ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 2231ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 2787ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 1451ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
+
+ ✓ packages/client/test/continent.test.ts (19 tests) 30923ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11345ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 7525ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 9791ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 1362ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2222ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1008ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 71ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 172ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 17610ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 10308ms
+     ✓ whoever has to appear where a house stands appears in the street before it 5938ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 494ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1580ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1523ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 328ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 18ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 7ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 53 ns, height 147 ns, water 314 ns, one movement step 7.8 us, planting a cell 2.1 ms (worst 278.4), wild cell 0.32 ms
+
+ ✓ packages/server/test/realGround.test.ts (2 tests) 13328ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1941ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 9904ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 95ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 14690ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 13678ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 140ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 1224ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 1221ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 7353ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 1011ms
 
  Test Files  16 passed (16)
-      Tests  340 passed (340)
-   Start at  05:11:42
-   Duration  112.67s (tests 87%, import 8%, transform 5%)
+      Tests  153 passed (153)
+   Start at  05:11:43
+   Duration  118.63s (tests 84%, import 9%, transform 7%)
 
