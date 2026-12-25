@@ -1,106 +1,15 @@
+  21.0 in
+  47.3 picture farm-on -128,9.8,180 people 4 foes 5
+  64.1 picture farm-off -128,9.8,180 people 5 foes 4
+  64.3 | [server] Una left
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/shared/test/items.test.ts (36 tests) 1772ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 544ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 312ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 303ms
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
-
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
-
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 4694ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1170ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 1995ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 688ms
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 14ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 175ms
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 19ms
- ✓ packages/server/test/combat.test.ts (14 tests) 145ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 10398ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 4321ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1165ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 387ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 4290ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 63ms
- ✓ packages/client/test/living-world.test.ts (15 tests) 97ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 2516ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2501ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 71ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 45106ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 9530ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 644ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1286ms
-     ✓ is complete, reachable, readable and fair 1295ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 461ms
-     ✓ is complete, reachable, readable and fair 1142ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1030ms
-     ✓ is complete, reachable, readable and fair 942ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 604ms
-     ✓ is complete, reachable, readable and fair 859ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1722ms
-     ✓ is complete, reachable, readable and fair 1454ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1560ms
-     ✓ is complete, reachable, readable and fair 1118ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1819ms
-     ✓ is complete, reachable, readable and fair 1339ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1488ms
-     ✓ is complete, reachable, readable and fair 1230ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 973ms
-     ✓ is complete, reachable, readable and fair 966ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1419ms
-     ✓ is complete, reachable, readable and fair 1124ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 631ms
-     ✓ is complete, reachable, readable and fair 858ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 648ms
-     ✓ is complete, reachable, readable and fair 802ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1236ms
-     ✓ is complete, reachable, readable and fair 1076ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1043ms
-     ✓ is complete, reachable, readable and fair 938ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 564ms
-     ✓ is complete, reachable, readable and fair 775ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 968ms
-     ✓ is complete, reachable, readable and fair 984ms
- ✓ packages/client/test/places.test.ts (5 tests) 979ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 941ms
- ✓ packages/server/test/validate.test.ts (7 tests) 48ms
- ✓ packages/client/test/finds.test.ts (3 tests) 6ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 34ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 18ms
- ✓ packages/server/test/lists.test.ts (8 tests) 28ms
-
- Test Files  18 passed (18)
-      Tests  335 passed (335)
-   Start at  23:45:54
-   Duration  82.23s (tests 82%, import 11%, transform 7%)
-
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[1][:-3]+'jpg',quality=88)
+               ^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'PIL'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[1][:-3]+'jpg',quality=88)
+               ^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'PIL'
