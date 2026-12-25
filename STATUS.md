@@ -158,9 +158,10 @@ Checked on GitHub's machines: all 2856 tests green (274eb50a and ad5a6873; one o
 - **Founded places show what they have become:** a belfry at the town, a minster at the city, a great tower, tall houses and great gates at the metropolis.
 - **Narrow town houses, halls and barns vanished at 115 m in every town.** They stay as long as any other house now.
 - **The quality that is found by itself** held the stutter of loading against the machine and never gave shadows back. It asks the graphics card's own clock now: a card with room to spare gets everything, and what was given up comes back.
+- **Nothing in the scenery snaps any more:** two shapes of a thing share its pixels while one gives way to the other, what comes late comes up within 0.7 s. With a card that has room, trees stand whole to 93 m (62 before) and as models to 243 (152), small things to 378 and 207 (210 and 115), the grass of Briarvale to 83 (30) and of the continent to 92 (63), shadows to 52 (34). The shortest ranges are only for cards that have proved slow, no longer for everybody without shadows. Twice today's distances for trees, land and houses are in work.
 - **Running with 120 ms of delay** put one 4 cm too far about once in seven tries. Repaired.
 
-Checked on GitHub's machines: all tests green (19 of 19 groups on ca92021f, and again on the state with the arrow's second step), in the browser the first milestone, Briarvale and the commands.
+Checked on GitHub's machines: all tests green (19 of 19 groups, last on the state with the new distances), in the browser the first milestone, Briarvale and the commands.
 
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
