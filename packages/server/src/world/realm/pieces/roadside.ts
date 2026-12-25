@@ -1,11 +1,11 @@
-import { planOf, taleXp, type PersonId } from '@frontier/shared';
+import { PLACES, planOf, taleXp, type PersonId, type PlaceId } from '@frontier/shared';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import { far, keepUp, leaves, look, meeting as told, on, speak, type Meeting, type P } from '../../vale/meeting.ts';
 import { extra, extrasOf, says, stepTo, type Piece } from '../../vale/pieces.ts';
 import { roadFrom } from './road.ts';
 
 /**
- * It is a long way from one town of Hollowdown to the next. On the way there is somebody who comes up to one
+ * It is a long way from one place of Hollowdown to the next. Where people really walk there is somebody who comes up to one
  * and has something to say: half a minute, nothing to click, and one can walk on. How it goes is told in vale/meeting.ts.
  */
 const meeting = (d: Omit<Meeting, 'at' | 'r'>, at: () => P): Piece => told({ ...d, get at() { return at(); }, r: 70 } as Meeting, (level) => taleXp(Math.min(level, 15)));
@@ -85,7 +85,7 @@ const MEN: Piece = meeting({
   share: 0.3, coins: 18, goods: { potion: 2 },
 }, () => roadFrom('wethercross', 'staithe', 300));
 
-// ── From Nether Staithe down to Oxcombe ─────────────────────────────────────────
+// ── From Nether Staithe over to Pennyfield ──────────────────────────────────────
 
 /** The boglings sit in rows, and look down the river (Joan Keel has seen it). One has come out late, and there is somebody standing there. */
 const PEW: Piece = meeting({
@@ -106,9 +106,11 @@ const PEW: Piece = meeting({
   },
   end: { good: 'There is a wet penny in your hand. You seem to have been in church.', bad: 'It has found somebody else to stand next to.' },
   share: 0.35, coins: 1, goods: { potion: 1 },
-}, () => roadFrom('staithe', 'oxcombe', 330));
+}, () => { const a = planOf('hollowdown')!.places.get('hollowdown:staithe')!.hub!.square, b = PLACES['hollowdown:pennyfield' as PlaceId]; return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; });
 
-/** The Host is one short in the row, and he is a long way off on one boot (hue.ts). The sergeant has an inspection. */
+// ── From Wethercross out to the gallows ─────────────────────────────────────────
+
+/** The Host is one short in the row, and he is a long way off on one boot (hue.ts). The sergeant has an inspection, and Pennygate is only over the hill. */
 const TWENTY: Piece = meeting({
   id: 'twenty', title: 'Twenty', body: 'host_levy', name: 'A Sergeant With a List', comes: 'A sergeant of the Host is waving at you. He has nothing in the other hand but a pencil',
   meant: (p) => here(p) && p.level >= 10,
@@ -126,6 +128,6 @@ const TWENTY: Piece = meeting({
   },
   end: { good: 'By the books of the Host you have served for one day, with distinction.', bad: 'It is nineteen again.' },
   share: 0.35, coins: 31,
-}, () => roadFrom('staithe', 'oxcombe', 760));
+}, () => { const { x, z } = PLACES['hollowdown:gallows_rise' as PlaceId]; return { x, z }; });
 
 export const ROADSIDE: readonly Piece[] = [EWE, TAPE, MEN, PEW, TWENTY];
