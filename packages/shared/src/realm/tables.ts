@@ -1,6 +1,7 @@
 import type { RegionId } from '../continent/api.ts';
 import { regionAt } from '../continent/index.ts';
 import { REGIONS } from '../continent/regions.ts';
+import { MAX_ACTIVE_TALES } from '../data/quests.ts';
 import { VALE_TALES } from '../data/tales.ts';
 import type { ClassId } from '../data/types.ts';
 import { VALE_PEOPLE, type PersonDef, type PersonId } from '../vale/people.ts';
@@ -70,6 +71,12 @@ const isGone = (t: TaleDef, done: Is, level: number): boolean => isOutgrown(t, l
 const pages = all.filter((t) => t.page !== undefined);
 /** A page somebody has left out on his way, and has outgrown since: it leads back to where he has no business any more. `has`: done, or under way. */
 export const isBehind = (t: TaleDef, has: (id: string) => boolean, level: number): boolean => t.page !== undefined && level >= t.level + 2 && pages.some((q) => q.page! > t.page! && has(q.id));
+/**
+ * How many of the quests in a log count against its room (MAX_ACTIVE_TALES). What he has outgrown can stay in it and takes up none: whoever
+ * comes into the next country has seven or eight of the last one with him, and with those in the way nobody had anything for him there.
+ * Up to as many again: somebody may collect old ones, but not without end.
+ */
+export const roomTaken = (log: readonly { readonly id: string }[], level: number): number => Math.max(log.length - MAX_ACTIVE_TALES, log.reduce((n, { id }) => n + (TALES[id] && isOutgrown(TALES[id]!, level) ? 0 : 1), 0));
 /** Everything this person has a part in, in the order it is told. */
 export const talesOf = (who: PersonId): readonly TaleDef[] => byPerson.get(who) ?? [];
 

@@ -25,7 +25,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
     goals: [find('perch_1', 'The lookout\'s seat'), find('bell_1', 'The bell, and its sock'), find('eyrie_2', 'The big nest'), find('drover_1', 'A drover, asked')], pay: { gear: ['head', 'legs', 'wrists'] },
   },
   floats: {
-    level: 11, name: 'The Second Book', giver: 'lannock', after: ['face_up'], minLevel: 9, weight: 1.2,
+    level: 10, name: 'The Second Book', giver: 'lannock', after: ['face_up'], minLevel: 9, weight: 1.2,
     text: 'Everything that floats is mine to write down. There\'s a boat nobody\'s claimed, a broken lighter, and a raft on a rope.\n\nI want a name against each. I don\'t like "unknown". I\'ve a whole column of it.',
     calls: 'You\'ll get wet for the raft! I\'ve put you down as "floating, temporarily"!',
     wait: 'You\'ll get wet for the raft. I\'ve put you down as "floating, temporarily".',
