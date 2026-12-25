@@ -1,54 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/living.test.ts (13 tests) 1126ms
-   ✓ spawns follow the node (2)
-     ✓ replaces the garrison, leaves unrelated camps alone, and never appears on top of players 365ms
- ✓ packages/server/test/party.test.ts (17 tests) 1739ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 922ms
- ✓ packages/client/test/quick-batch.test.ts (6 tests) 232ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 3302ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 754ms
-     ✓ a commander alone does not bring the walls down, and the chance passes 300ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 1910ms
- ✓ packages/client/test/director.test.ts (13 tests) 10ms
- ✓ packages/shared/test/hills.test.ts (12 tests) 2204ms
-   ✓ hills (7)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2170ms
- ✓ packages/server/test/bank.test.ts (6 tests) 244ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 46610ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 39819ms
+     ✓ remembers who was killed, also while nobody is there 635ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 5179ms
 
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 2332ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1189ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 937ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2086ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 872ms
-     ✓ draws the whole of it as one well-formed picture 1186ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 682ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 9931ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1238ms
-     ✓ keep out of towns and off waystones, and out of deep water 7879ms
- ✓ packages/client/test/town-houses.test.ts (2 tests) 5183ms
-   ✓ the houses of a town (2)
-     ✓ turn no wall without a window to anybody 3128ms
-     ✓ wear the colours of their country, walls and roof 2053ms
- ✓ packages/client/test/looks.test.ts (4 tests) 8ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 335ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 7ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 57ms
-
- Test Files  16 passed (16)
-      Tests  123 passed (123)
-   Start at  04:46:39
-   Duration  45.49s (tests 67%, import 19%, transform 13%)
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  04:46:35
+   Duration  51.62s (tests 91%, transform 8%, import 2%)
 
