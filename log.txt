@@ -1,2 +1,90 @@
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 37:21  19 at 70:33  20 at 122:24
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 37:54  19 at 62:26  20 at 103:08  21 at 147:34
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/shared/test/vale.test.ts (26 tests) 3702ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 478ms
+   ✓ who and what is where (11)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 2094ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 592ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
+
+ ✓ packages/client/test/continent.test.ts (19 tests) 42496ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11333ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 10307ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 18454ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 1435ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 13 begun, 5 caught, 8 got away
+
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 17209ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 7305ms
+     ✓ wolves hunt, and now and then they really catch something 1030ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 598ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2605ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 478ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 877ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 1970ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 110ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 15441ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 6471ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1747ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 611ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 6250ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 3862ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 922ms
+     ✓ a commander alone does not bring the walls down, and the chance passes 359ms
+   ✓ safe ground (3)
+     ✓ no enemy ever stands in a town, and players inside are never noticed 326ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 2179ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 9002ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5068ms
+     ✓ predicts Disengage to the centimetre 1875ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 132ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 652ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 467ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 3629ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1258ms
+     ✓ keeps its distance across the borders of cells 2103ms
+ ✓ packages/client/test/host.test.ts (4 tests) 839ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 804ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 11271ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1363ms
+     ✓ keep out of towns and off waystones, and out of deep water 9029ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 126ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 62ms
+ ✓ packages/client/test/party.test.ts (4 tests) 24ms
+ ✓ packages/server/test/fightLength.test.ts (15 tests) 1275ms
+ ✓ packages/server/test/loop.test.ts (1 test) 1206ms
+   ✓ the loop after a pause (1)
+     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1204ms
+
+ Test Files  17 passed (17)
+      Tests  164 passed (164)
+   Start at  18:58:57
+   Duration  142.71s (tests 79%, import 15%, transform 6%)
+
