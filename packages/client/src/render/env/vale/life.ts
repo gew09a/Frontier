@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { AREAS, FOOTPRINTS, LAKE, TOWN, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeGround, valeHeight, valeRoadDistance } from '@frontier/shared';
+import { AREAS, HORSES, FOOTPRINTS, LAKE, TOWN, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeGround, valeHeight, valeRoadDistance } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { createWorldMaterial } from '../../materials/index.ts';
-import { bird, butterfly, cat, cow, deer, dog, duck, fish, frog, goose, hen, rabbit, ripple, squirrel } from '../kit/vale/beasts.ts';
+import { bird, butterfly, cat, cow, deer, dog, duck, fish, frog, goose, hen, horse, rabbit, ripple, squirrel } from '../kit/vale/beasts.ts';
 import { propGeometry, type Prop } from '../kit/prop.ts';
 import { dist } from '../noise.ts';
 import { QuickBatch } from '../quickBatch.ts';
@@ -34,7 +34,7 @@ export const MODELS = {
   dog: () => dog('sit'), dogRun: () => dog('run'), duck: () => duck(false), drake: () => duck(true), white: () => butterfly('#fff4d8'), amber: () => butterfly('#f0a03c'), blue: () => butterfly('#8fb4f0'),
   sparrow: () => bird('sparrow', false), sparrowFly: () => bird('sparrow', true), jay: () => bird('jay', false), jayFly: () => bird('jay', true), frog: () => frog(false), frogLeap: () => frog(true),
   squirrel: () => squirrel(false), squirrelEat: () => squirrel(false, true), squirrelRun: () => squirrel(true), catSit: () => cat('sit', 'ginger'), catWalk: () => cat('walk', 'ginger'), catLoaf: () => cat('loaf', 'ginger'), greySit: () => cat('sit', 'grey'), greyWalk: () => cat('walk', 'grey'), greyLoaf: () => cat('loaf', 'grey'),
-  fish: () => fish(), ripple: () => ripple(), goose: () => goose(false), gooseGraze: () => goose(true), cow: () => cow(false, false), cowGraze: () => cow(true, false),
+  fish: () => fish(), ripple: () => ripple(), goose: () => goose(false), gooseGraze: () => goose(true), cow: () => cow(false, false), cowGraze: () => cow(true, false), horse: () => horse(false, false), horseLow: () => horse(true, false), greyHorse: () => horse(false, true), greyHorseLow: () => horse(true, true),
 } satisfies Record<string, () => Prop>;
 type Model = keyof typeof MODELS;
 
@@ -88,6 +88,8 @@ function population(): Beast[] {
   for (const [cx, cz] of [[70, 178], [-70, 200], [80, 30], [-84, 20], [-60, -60], [92, 246]] as const) { const [x, z] = around(cx, cz, 0, 20, (px, pz) => valeRoadDistance(px, pz) > 9 && clear(px, pz, 3)); for (let i = 0; i < 3; i++) add('grazer', i ? 'deer' : 'stag', i ? 'deerRun' : 'stagRun', i ? 'deer' : 'stag', x + i * 2.1 - 2, z + (i % 2) * 2.4, 5, 8.2, 20); }
   for (let i = 0; i < 7; i++) { const [x, z] = around(LAKE.x - 26, LAKE.z + 6, 0, 26, (px, pz) => lakeAt(px, pz) < 0.76); add('duck', i % 2 ? 'drake' : 'duck', i % 2 ? 'drake' : 'duck', 'duck', x, z, 8, 0.6, 0, 1.4); }
   for (let i = 0; i < 16; i++) add('butterfly', (['white', 'amber', 'blue'] as const)[i % 3]!, (['white', 'amber', 'blue'] as const)[i % 3]!, 'white', TOWN.x, TOWN.z, 22, 1.4, 0, 1.5);
+  // Hettie Strang has horses, and one can see that she has. They stay where they are, and look up when they have finished.
+  if (HORSES) for (const [k, low, dx, dz, yaw] of [['horse', 'horseLow', 38.7, -9, 0.5], ['greyHorse', 'greyHorseLow', 42.6, -9.1, -0.7]] as const) { add('grazer', k, k, low, TOWN.x + dx, TOWN.z + dz, 0, 1, 0, 0.98); out.at(-1)!.yaw = yaw; }
   return out;
 }
 

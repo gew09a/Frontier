@@ -103,6 +103,17 @@ export function cow(low: boolean, dun: boolean): Prop {
   ];
 }
 
+/** Standing about before the stables, saddled by nobody yet; `low`: at a wisp of hay. What one rides is another body altogether (characters/bodies/wilds/horse.ts). */
+export function horse(low: boolean, grey: boolean): Prop {
+  const c = grey ? '#b4b8ba' : '#7e5232', dark = grey ? '#8d9298' : '#3b2720', mane = grey ? '#eceae2' : '#2e2020', head: V3 = low ? [0, 0.5, 1.34] : [0, 1.98, 1.02], mid: V3 = low ? [0, 1.02, 1.0] : [0, 1.7, 0.72], down = low ? 2.5 : 1.95;
+  return [
+    part(join(egg(1.24, 0.29, 0.31, 0.62, -0.02), egg(1.28, 0.27, 0.32, 0.34, 0.42), egg(1.28, 0.28, 0.31, 0.36, -0.46), tube([[0, 1.3, 0.42], mid, head], [0.27, 0.19, 0.125], 8), xf(loft([{ y: -0.04, rx: 0.105, rz: 0.13 }, { y: 0.16, rx: 0.095, rz: 0.115 }, { y: 0.38, rx: 0.065, rz: 0.072 }, { y: 0.5, r: 0.05 }], { n: 8 }), { p: head, r: [down, 0, 0] }),
+      ...[-1, 1].map((s) => xf(loft([{ y: 0, r: 0.035 }, { y: 0.09, rx: 0.036, rz: 0.018 }, { y: 0.17, r: 0.004 }], { n: 5 }), { p: [s * 0.07, head[1] + 0.09, head[2] - 0.05], r: [low ? 0.7 : -0.1, 0, -s * 0.25] }))), { c: (f) => (f.ny < -0.5 ? (grey ? '#d8d8d2' : '#96693f') : c), v: 0.07, top: 0.14 }),
+    part(join(...[-1, 1].flatMap((s) => [0.4, -0.56].map((z) => tube([[s * 0.16, 1.1, z], [s * 0.16, 0.62, z + (z > 0 ? 0.02 : 0.05)], [s * 0.16, 0.3, z + (z > 0 ? 0 : -0.05)], [s * 0.16, 0, z + 0.03]], [0.15, 0.075, 0.055, 0.085], 6)))), { c: (f) => (f.y < 0.1 ? '#3a2f2a' : f.y < 0.78 ? dark : c), v: 0.07 }),
+    part(join(tube([[0.02, 1.6, 0.34], [-0.05, mid[1] + 0.17, mid[2] - 0.14], [-0.02, head[1] + 0.12, head[2] - 0.1]], [0.04, 0.085, 0.05], 5), tube([[0, 1.42, -0.8], [0.02, 1.16, -1.0], [0.01, 0.72, -1.02], [0, 0.46, -0.96]], [0.05, 0.085, 0.09, 0.02], 6)), { c: mane, v: 0.11, top: 0.16 }),
+  ];
+}
+
 export function butterfly(c: string): Prop {
   const wing = (s: number): Poly => xf({ p: [0, 0, 0.012, 0, 0, -0.012, 0.05, 0, 0.055, 0.075, 0, 0.012, 0.055, 0, -0.048], f: [0, 2, 3, 0, 3, 1, 1, 3, 4, 0, 3, 2, 0, 1, 3, 1, 4, 3], g: [0, 0, 1, 2, 2, 3] }, { s: [s, 1, 1] });
   return [part(join(wing(-1), wing(1)), { c, v: 0.05, line: WING(1.6), glow: 0.2 }), part(tube([[0, 0, -0.03], [0, 0, 0.035]], [0.006, 0.005], 3), { c: '#3a2c34' })];
