@@ -1,88 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2210ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1007ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
- ✓ packages/client/test/quick-batch.test.ts (8 tests) 247ms
- ✓ packages/server/test/quests.test.ts (8 tests) 956ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 797ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 15ms
- ✓ packages/client/test/camera.test.ts (15 tests) 2547ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 2340ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46249ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 541ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9588ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 906ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
- ✓ packages/client/test/talents-live.test.ts (12 tests) 27021ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7219ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6121ms
-     ✓ a rush at the target lands where the server says (0 ms) 3970ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3363ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4603ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5362ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7397ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6485ms
-     ✓ a rush at the target lands where the server says (140 ms) 4028ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3419ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3976ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5664ms
- ✓ packages/server/test/saving.test.ts (8 tests) 6249ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 6151ms
- ✓ packages/server/test/openAlone.test.ts (19 tests) 14991ms
-   ✓ in the open (19)
-     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 1075ms
-     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 733ms
-     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 852ms
-     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 603ms
-     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 1050ms
-     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 991ms
-     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 1069ms
-     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 917ms
-     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 869ms
-     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 779ms
-     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 671ms
-     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 700ms
-     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 1059ms
-     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 705ms
-     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 469ms
-     ✓ riven: whoever attacks stands alone, or in a camp of three and more 563ms
-     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 990ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 713ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 480ms
- ✓ packages/client/test/actors.test.ts (2 tests) 16ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 13193ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 6859ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1567ms
-     ✓ one gets through on the road 3329ms
-     ✓ a browser, which knows less, lays out the same 567ms
- ✓ packages/shared/test/hops.test.ts (1 test) 2358ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 2355ms
- ✓ packages/server/test/wonders.test.ts (7 tests) 3034ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 640ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 624ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 476ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1242ms
- ✓ packages/client/test/ways.test.ts (3 tests) 69ms
- ✓ packages/client/test/looks.test.ts (4 tests) 12ms
- ✓ packages/client/test/flash.test.ts (4 tests) 5ms
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6260ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1405ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 1103ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1562ms
 
- Test Files  17 passed (17)
-      Tests  149 passed (149)
-   Start at  19:15:08
-   Duration  140.77s (tests 86%, import 9%, transform 5%)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  19:17:26
+   Duration  11.31s (tests 56%, transform 36%, import 7%)
 
