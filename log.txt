@@ -1,13 +1,72 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/hubDay.test.ts (5 tests) 13140ms
-   ✓ Wethercross (4)
-     ✓ is up and about at noon, in the streets and not in the walls 1027ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 665ms
+ ✓ packages/shared/test/items.test.ts (36 tests) 1836ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 572ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 338ms
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 17ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 267ms
+ ✓ packages/client/test/quick-batch.test.ts (6 tests) 162ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 73ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8995ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5065ms
+     ✓ predicts Disengage to the centimetre 1873ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/client/test/director.test.ts (13 tests) 7ms
+ ❯ packages/server/test/robust.test.ts (5 tests | 1 failed) 41595ms
+   ❯ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 14034ms
+     × one address cannot take all places, nor sit on many without joining 20018ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1181ms
+     ✓ so is an enemy, and another one takes its place 1102ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5257ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 12066ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 429ms
+     ✓ come out the same when they are worked out a second time 632ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 37, pigeon sparrow deer jay rabbit squirrel crow hen frog gull
 
- Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  02:43:32
-   Duration  16.33s (tests 81%, transform 16%, import 3%)
+ ✓ packages/client/test/vale-company.test.ts (3 tests) 455ms
+   ✓ small animals keep one company (3)
+     ✓ is there along every road of the vale, and changes with the ground 445ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1739ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1720ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 8ms
+ ✓ packages/server/test/planter.test.ts (1 test) 20063ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 19908ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 40ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 7ms
 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/robust.test.ts > raw connections > one address cannot take all places, nor sit on many without joining
+TestTimeoutError: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ packages/server/test/robust.test.ts:56:3
+     54|   });
+     55|
+     56|   it('one address cannot take all places, nor sit on many without join…
+       |   ^
+     57|     const s = await boot({ maxSocketsPerAddress: 10 }), open: WebSocke…
+     58|     cleanup.push(() => { for (const w of open) w.terminate(); });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 14 passed (15)
+      Tests  1 failed | 156 passed (157)
+   Start at  02:42:21
+   Duration  98.83s (tests 89%, import 7%, transform 4%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/robust.test.ts,title=packages/server/test/robust.test.ts > raw connections > one address cannot take all places%2C nor sit on many without joining,line=56,column=3::TestTimeoutError: Test timed out in 20000ms.%0AIf this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".%0A ❯ packages/server/test/robust.test.ts:56:3%0A%0A
