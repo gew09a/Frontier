@@ -1,256 +1,429 @@
    8 the server is up
-  28 in the world
-  48 # 001-00.00-level-7.jpg L7 100% at -172,16.9,60 candlepit near 8 | 
-  48      quests: Candles in the Dark See Foreman Dunn 5 m
-  48      prompt: F Talk to Foreman Dunn
-  48      news: Candlepit Quarry Discovered. +128 experience
-  57 # 002-00.00-area-candlepit.jpg L7 100% at -172,16.9,60 candlepit near 6 | 
-  57      quests: Candles in the Dark See Foreman Dunn 5 m
-  57      prompt: F Talk to Foreman Dunn
-  57      news: Candlepit Quarry Levels 6 to 7
-  63 # 003-00.00-new-work.jpg L7 100% at -172,16.9,60 candlepit near 7 | to Foreman Dunn
-  63      quests: Candles in the Dark See Foreman Dunn 5 m
-  63      prompt: F Talk to Foreman Dunn
-  63      news: Candlepit Quarry Levels 6 to 7
-  74 # 004-00.01-talk.jpg L7 100% at -175,16.9,58 candlepit near 6 | to Foreman Dunn
-  74      quests: Candles in the Dark See Foreman Dunn You are here
-  74      news: Candlepit Quarry Levels 6 to 7
-  74      window: Foreman Dunn Candlepit Quarry Good stone down there. Good men in it. 1 Candles in the Dark 2 A Short Fuse
-  80 # 005-00.01-talk.jpg L7 100% at -175,16.9,58 candlepit near 8 | to Foreman Dunn
-  80      quests: Candles in the Dark See Foreman Dunn You are here
-  80      news: Candlepit Quarry Levels 6 to 7
-  80      window: Foreman Dunn Candlepit Quarry Candles in the Dark Burrowkin. Up to your knee, and always one more than you counted. Their candles are tallow. I didn't ask what kind. Burrowkin slain Candlepit Quarry, levels 6 to 7 10 Reward +640 experience 1 64 One of these, when it is done AcceptEnter BackEsc
-  86 # 006-00.01-talk.jpg L7 100% at -175,16.9,58 candlepit near 8 | to Foreman Dunn
-  86      quests: Candles in the Dark See Foreman Dunn You are here
-  86      news: Candlepit Quarry Levels 6 to 7
-  86      window: Foreman Dunn Candlepit Quarry A Short Fuse They've got our powder. Six kegs, and a hundred candles burning round them. Take my flask and soak the lot. Kegs soaked Candlepit Quarry, levels 6 to 7 6 Reward +640 experience 1 64 One of these, when it is done 3 AcceptEnter BackEsc
-  93 # 007-00.01-new-work.jpg L7 100% at -175,16.9,58 candlepit near 7 | at work on Powder Keg
-  93      quests: Candles in the Dark 0/10 40 m || A Short Fuse Kegs soaked 0/6 35 m
-  93      prompt: F Talk to Foreman Dunn
-  93      news: Candlepit Quarry Levels 6 to 7 || Candles in the Dark Burrowkin slain
- 112 # 008-00.10-fight-burrowkin.jpg L7 85% at -211,7.8,42 candlepit near 15 | fighting Burrowkin Digger 216/391, my life 85%
- 112      quests: Candles in the Dark 0/10 Right here || A Short Fuse Kegs soaked 0/6 13 m
- 112      news: Candlepit Quarry Levels 6 to 7
- 151 # 009-00.40-on-the-way.jpg L7 91% at -220,7.0,25 candlepit near 12 | at work on Powder Keg
- 151      quests: Candles in the Dark 2/10 35 m || A Short Fuse Kegs soaked 1/6 14 m
- 151      news: Candlepit Quarry Levels 6 to 7
- 190 # 010-01.10-on-the-way.jpg L7 74% at -216,8.7,80 candlepit near 13 | fighting Burrowkin Fusetosser 250/384, my life 74%
- 190      quests: Candles in the Dark 3/10 Right here || A Short Fuse Kegs soaked 4/6 25 m
- 190      news: Candlepit Quarry Levels 6 to 7 || Candles in the Dark Burrowkin slain 3/10
- 232 # 011-01.40-on-the-way.jpg L7 100% at -210,7.2,56 candlepit near 8 | at work on Powder Keg
- 232      quests: Candles in the Dark 5/10 40 m || A Short Fuse Return to Foreman Dunn 35 m
- 232      news: Candlepit Quarry Levels 6 to 7 || A Short Fuse Done. Return to Foreman Dunn
- 253 # 012-01.48-talk.jpg L7 100% at -178,16.5,56 candlepit near 7 | to Foreman Dunn
- 253      quests: Candles in the Dark 5/10 40 m || A Short Fuse Return to Foreman Dunn You are here
- 253      news: Candlepit Quarry Levels 6 to 7
- 253      window: Foreman Dunn Candlepit Quarry A Short Fuse And you're still the right number of pieces. Reward +640 experience 1 64 Choose one 1 2 3 3 On you Scrap Vambraces of the Anvil +1 Power, +1 Armor, −6 Health Hand it in and put it onEnter Hand it in BackEsc
- 260 # 013-01.49-loot.jpg L7 102% at -178,16.5,56 candlepit near 8 | to Foreman Dunn
- 260      quests: Candles in the Dark 5/10 40 m || A Short Fuse Return to Foreman Dunn You are here
- 260      news: Candlepit Quarry Levels 6 to 7
- 260      window: Loot Scrap Vambraces of the Anvil You are wearing this Worn
- 267 # 014-01.49-new-work.jpg L7 100% at -178,16.5,56 candlepit near 6 | to Candles in the Dark
- 267      quests: Candles in the Dark Burrowkin slain 5/10 40 m
- 267      prompt: F Talk to Foreman Dunn
- 267      news: Candlepit Quarry Levels 6 to 7
- 298 # 015-02.10-on-the-way.jpg L7 93% at -252,7.0,49 candlepit near 9 | fighting Burrowkin Digger 344/344, my life 93%
- 298      quests: Candles in the Dark Burrowkin slain 6/10 30 m
- 298      news: Candlepit Quarry Levels 6 to 7 || Candles in the Dark Burrowkin slain 6/10
- 337 # 016-02.40-on-the-way.jpg L7 100% at -217,7.2,56 candlepit near 7 | there, and nothing to be seen
- 337      quests: Candles in the Dark Burrowkin slain 6/10 60 m
- 337      news: Candlepit Quarry Levels 6 to 7
- 378 # 017-03.10-on-the-way.jpg L7 74% at -212,7.0,26 candlepit near 10 | fighting Burrowkin Digger 50/391, my life 74%
- 378      quests: Candles in the Dark Burrowkin slain 6/10 Right here
- 378      news: Candlepit Quarry Levels 6 to 7
- 418 # 018-03.40-on-the-way.jpg L7 74% at -223,7.0,55 candlepit near 7 | there, and nothing to be seen
- 418      quests: Candles in the Dark Burrowkin slain 8/10 55 m
- 418      news: Candlepit Quarry Levels 6 to 7 || Candles in the Dark Burrowkin slain 8/10 || 14 Lump of Tallow
- 446 # 019-03.59-fight-burrowkin.jpg L7 83% at -214,7.2,37 candlepit near 9 | fighting Burrowkin Digger 234/391, my life 83%
- 446      quests: Candles in the Dark Burrowkin slain 8/10 Right here
- 446      news: Candlepit Quarry Levels 6 to 7
- 480 # 020-04.23-talk.jpg L7 92% at -178,16.6,57 candlepit near 7 | to Foreman Dunn
- 480      quests: Candles in the Dark Return to Foreman Dunn You are here
- 480      news: Candlepit Quarry Levels 6 to 7
- 480      window: Foreman Dunn Candlepit Quarry Candles in the Dark Ten fewer lights. I count them every night, one for each of mine. Reward +640 experience 1 64 Choose one 1 2 3 On you Scrap Warboots of the Quarry +1 Power, +1 Armor, −3 Health Hand it in and put it onEnter Hand it in
- 487 # 021-04.23-talk.jpg L7 101% at -178,16.6,57 candlepit near 7 | to Foreman Dunn
- 487      quests: Candles in the Dark Return to Foreman Dunn You are here
- 487      news: Candlepit Quarry Levels 6 to 7
- 487      window: Foreman Dunn Candlepit Quarry Good stone down there. Good men in it. 1 What They Burn 2 Lord of Candles 3 Once Round: The Webwood
- 494 # 022-04.23-talk.jpg L7 100% at -178,16.6,57 candlepit near 7 | to Foreman Dunn
- 494      quests: Once Round: The Webwood See Foreman Dunn You are here
- 494      news: Candlepit Quarry Levels 6 to 7
- 494      window: Foreman Dunn Candlepit Quarry What They Burn The wicks are spider silk, and the Webwood's a long way on short legs. Ask Elsbeth. Has it been cut, or given? Hanks of silk The Webwood, levels 7 to 8 5 Reward +640 experience 1 64 One of these, when it is done AcceptEnter BackEsc
- 501 # 023-04.23-talk.jpg L7 100% at -178,16.6,57 candlepit near 7 | to Foreman Dunn
- 501      quests: Once Round: The Webwood See Foreman Dunn You are here
- 501      news: Candlepit Quarry Levels 6 to 7
- 501      window: Foreman Dunn Candlepit Quarry Good stone down there. Good men in it. 1 Lord of Candles 2 Once Round: The Webwood 3 What They Burn 0/5
- 508 # 024-04.23-talk.jpg L7 100% at -178,16.6,57 candlepit near 8 | to Foreman Dunn
- 508      quests: What They Burn Hanks of silk 0/5 180 m || Once Round: The Webwood You are here
- 508      news: Candlepit Quarry Levels 6 to 7 || What They Burn Hanks of silk
- 508      window: Foreman Dunn Candlepit Quarry Lord of Candles They've crowned one. Tallowick. Candles on his head, lit, and the wax down over his eyes. He's stopped needing them. Tallowick slain Candlepit Quarry, levels 6 to 7 Better with a friend Reward +1025 experience 2 63 One of these, when it is done AcceptEnter BackEsc
- 515 # 025-04.23-talk.jpg L7 100% at -178,16.6,57 candlepit near 8 | to Foreman Dunn
- 515      quests: What They Burn Hanks of silk 0/5 180 m || Once Round: The Webwood You are here
- 515      news: Candlepit Quarry Levels 6 to 7
- 515      window: Foreman Dunn Candlepit Quarry The book of the bounds, page 7 of 11 Once Round: The Webwood Elsbeth's next, up at the wood. Her last bird had a thread round its foot. I broke my pliers on it. Find Warden Elsbeth at the Webwood The Webwood, levels 7 to 8 Reward +510 experience 1 32 AcceptEnter BackEsc
- 522 # 026-04.23-new-work.jpg L7 100% at -178,16.6,57 candlepit near 8 | to Lord of Candles
- 522      quests: What They Burn 0/5 180 m || Lord of Candles Tallowick slain 75 m || Once Round: The Webwood 110 m
- 522      prompt: F Talk to Foreman Dunn
- 522      news: Candlepit Quarry Levels 6 to 7
- 539 # 027-04.29-on-the-way.jpg L7 100% at -209,8.3,41 candlepit near 9 | to Lord of Candles
- 539      quests: What They Burn 0/5 160 m || Lord of Candles Tallowick slain 40 m || Once Round: The Webwood 100 m
- 539      news: Candlepit Quarry Levels 6 to 7
- 580 # 028-04.59-on-the-way.jpg L7 31% at -238,7.0,17 candlepit near 10 | fighting Tallowick 418/1724, my life 34%
- 580      quests: What They Burn 0/5 150 m || Lord of Candles Tallowick slain Right here || Once Round: The Webwood 95 m
- 580      news: Candlepit Quarry Levels 6 to 7
- 585      HELPED: nearly dead, healed: Tallowick 7
- 608 # 029-05.17-talk.jpg L7 81% at -178,16.5,56 candlepit near 9 | to Foreman Dunn
- 608      quests: What They Burn 0/5 180 m || Lord of Candles Return to Foreman Dunn You are here || Once Round: The Webwood 110 m
- 608      news: Candlepit Quarry Levels 6 to 7
- 608      window: Foreman Dunn Candlepit Quarry Lord of Candles I saw the light go out. That's eleven names for Borin. Reward +1025 experience 2 63 Choose one 1 2 3 On you Oxblood Claymore +3 Power, +21 Health, −4 Haste Hand it in and put it onEnter Hand it in BackEsc
- 615 # 030-05.17-loot.jpg L7 95% at -178,16.5,56 candlepit near 9 | to Foreman Dunn
- 615      quests: What They Burn 0/5 180 m || Lord of Candles Return to Foreman Dunn You are here || Once Round: The Webwood 110 m
- 615      news: Candlepit Quarry Levels 6 to 7
- 615      window: Loot Oxblood Claymore You are wearing this Worn
- 624 # 031-05.18-new-work.jpg L7 100% at -178,16.5,56 candlepit near 7 | to Warden Elsbeth
- 624      quests: What They Burn 0/5 180 m || Once Round: The Webwood Find Warden Elsbeth at the Webwood 110 m
- 624      prompt: F Talk to Foreman Dunn
- 624      news: Candlepit Quarry Levels 6 to 7
- 646 # 032-05.29-on-the-way.jpg L7 100% at -189,20.9,-16 candlepit near 4 | to Warden Elsbeth
- 646      quests: What They Burn 0/5 55 m || Once Round: The Webwood Find Warden Elsbeth at the Webwood 40 m
- 646      news: Candlepit Quarry Levels 6 to 7
- 659 # 033-05.32-area-webwood.jpg L7 100% at -188,19.9,-37 webwood near 6 | to Warden Elsbeth
- 659      quests: What They Burn 0/5 45 m || Once Round: The Webwood Find Warden Elsbeth at the Webwood 20 m
- 670 # 034-05.35-talk.jpg L7 100% at -179,17.8,-53 webwood near 7 | to Warden Elsbeth
- 670      quests: What They Burn 0/5 45 m || Once Round: The Webwood Find Warden Elsbeth at the Webwood You are here
- 670      news: The Webwood Levels 7 to 8
- 670      window: Warden Elsbeth Keeper of the Wood The book of the bounds, page 7 of 11 Once Round: The Webwood There, signed. I wrote six times. That's how many birds I had. Reward +510 experience 1 32 I came as askedEnter BackEsc
- 678 # 035-05.35-talk.jpg L7 100% at -179,17.8,-53 webwood near 7 | to Warden Elsbeth
- 678      quests: What They Burn 0/5 45 m || Once Round: The Webwood Find Warden Elsbeth at the Webwood You are here
- 678      news: The Webwood Levels 7 to 8
- 678      window: Warden Elsbeth Keeper of the Wood I knew every tree in there. Something's hung things on them. 1 Moonpetal 2 Eight Legs Too Many 3 What They Burn 0/5
- 683 # 036-05.35-talk.jpg L7 100% at -179,17.8,-53 webwood near 8 | to Warden Elsbeth
- 683      quests: What They Burn Hanks of silk 0/5 40 m
- 683      news: The Webwood Levels 7 to 8
- 683      window: Warden Elsbeth Keeper of the Wood Moonpetal Sister Wren's got nineteen on her chapel floor and bandage for six. Moonpetal closes a wound overnight. Moonpetals gathered The Webwood, levels 7 to 8 8 Reward +825 experience 1 99 4 AcceptEnter BackEsc
- 689 # 037-05.35-talk.jpg L7 100% at -179,17.8,-53 webwood near 7 | to Warden Elsbeth
- 689      quests: What They Burn Hanks of silk 0/5 40 m
- 689      news: The Webwood Levels 7 to 8 || Warden Elsbeth Keep low, and look at what they've done to my wood!
- 689      window: Warden Elsbeth Keeper of the Wood Eight Legs Too Many I know every spider in this wood. I don't know these. They hung my forester up alive. Webwood Spinners slain The Webwood, levels 7 to 8 10 Reward +825 experience 1 99 One of these, when it is done AcceptEnter BackEsc
- 695 # 038-05.36-new-work.jpg L7 100% at -179,17.8,-53 webwood near 7 | at work on Moonpetal
- 695      quests: What They Burn 0/5 45 m || Moonpetal 0/8 40 m || Eight Legs Too Many Webwood Spinners slain 0/10 45 m
- 695      prompt: F Talk to Warden Elsbeth
- 695      news: The Webwood Levels 7 to 8
- 702 # 039-05.36-new-work.jpg L7 100% at -179,17.8,-53 webwood near 7 | to Eight Legs Too Many
- 702      quests: What They Burn 0/5 45 m || Moonpetal 0/8 40 m || Eight Legs Too Many Webwood Spinners slain 0/10 45 m
- 702      prompt: F Talk to Warden Elsbeth
- 702      news: The Webwood Levels 7 to 8 || Eight Legs Too Many Webwood Spinners slain
- 731 # 040-05.55-fight-spinner.jpg L7 79% at -170,15.2,-136 webwood near 10 | fighting Webwood Spinner 235/428, my life 79%
- 731      quests: What They Burn 0/5 Right here || Moonpetal 0/8 35 m || Eight Legs Too Many Webwood Spinners slain 0/10 Right here
- 731      news: A Long Night He follows your steps. Elsbeth could cut him out
- 752      HELPED: nearly dead, healed: Webwood Spinner 7
- 760 # 041-06.17-fight-spinner.jpg L7 89% at -192,12.9,-149 webwood near 13 | fighting Webwood Spinner 233/428, my life 89%
- 760      quests: What They Burn 2/5 Right here || Moonpetal 0/8 8 m || Eight Legs Too Many Webwood Spinners slain 3/10 Right here
- 760      prompt: F Loot Webwood Spinner
- 760      news: A Long Night He follows your steps. Elsbeth could cut him out || What They Burn Hanks of silk 2/5 || Eight Legs Too Many Webwood Spinners slain 3/10
- 796 # 042-06.43-fight-spinner.jpg L7 26% at -156,16.3,-159 webwood near 8 | fighting Webwood Spinner 234/428, my life 28%
- 796      quests: What They Burn 3/5 Right here || Moonpetal 0/8 25 m || Eight Legs Too Many Webwood Spinners slain 6/10 Right here
- 796      news: The Webwood Levels 7 to 8
- 797      HELPED: nearly dead, healed: Webwood Spinner 7
- 829 # 043-07.07-fight-spinner.jpg L7 58% at -110,26.3,-149 webwood near 11 | fighting Webwood Spinner 232/428, my life 63%
- 829      quests: What They Burn Done 120 m || Moonpetal 0/8 6 m || Eight Legs Too Many Webwood Spinners slain 9/10 Right here
- 829      news: The Webwood Levels 7 to 8 || What They Burn Done. Return to Warden Elsbeth || Eight Legs Too Many Webwood Spinners slain 9/10
- 868 # 044-07.37-on-the-way.jpg L7 100% at -160,10.1,-105 webwood near 5 | to Warden Elsbeth
- 868      quests: What They Burn Done 55 m || Moonpetal 0/8 45 m || Eight Legs Too Many Return to Warden Elsbeth 55 m
- 868      news: A Long Night Somebody is feeling his way towards you
- 887 # 045-07.47-talk.jpg L7 100% at -180,17.7,-56 webwood near 9 | to Warden Elsbeth
- 887      quests: What They Burn Done You are here || Moonpetal 0/8 35 m || Eight Legs Too Many Return to Warden Elsbeth You are here
- 887      news: A Long Night He follows your steps. Elsbeth could cut him out
- 887      window: Warden Elsbeth Keeper of the Wood I knew every tree in there. Something's hung things on them. 1 What They Burn Done 2 Eight Legs Too Many Done 3 Moonpetal 0/8
- 897 # 046-07.47-talk.jpg L7 100% at -180,17.7,-56 webwood near 8 | to Warden Elsbeth
- 897      quests: What They Burn Done You are here || Moonpetal 0/8 35 m || Eight Legs Too Many Return to Warden Elsbeth You are here
- 897      window: Warden Elsbeth Keeper of the Wood What They Burn That's not been cut. So they know each other, his lot and mine. Reward +640 experience 1 64 Choose one 1 2 3 On you Copper Choker of the West Wind +1 Health, +1 Haste Hand it in and put it onEnter Hand it in BackEsc
- 904 # 047-07.48-talk.jpg L8 94% at -180,17.7,-56 webwood near 8 | to Warden Elsbeth
- 904      quests: What They Burn Done You are here || Moonpetal 0/8 35 m || Eight Legs Too Many Return to Warden Elsbeth You are here
- 904      news: The Webwood Levels 7 to 8 || A Long Night She has cut him out. He would like to know who has been holding his hand.
- 904      window: Warden Elsbeth Keeper of the Wood Eight Legs Too Many I've cut the others down. This was on a peg in his hut. Reward +825 experience 1 99 Choose one 1 2 3 On you Ringed Gauntlets of the Quarry +2 Armor, +3 Health Hand it in and put it onEnter Hand it in BackEsc
- 904      ON TOP OF EACH OTHER: moment.is-good "A Long Night She has cut h" x win.win--loot "Loot Copper Choker of the "
- 911 # 048-07.48-talk.jpg L8 99% at -180,17.7,-56 webwood near 9 | to Warden Elsbeth
- 911      quests: Moonpetal 0/8 35 m || Eight Legs Too Many Return to Warden Elsbeth You are here
- 911      news: The Webwood Levels 7 to 8
- 911      window: Warden Elsbeth Keeper of the Wood I knew every tree in there. Something's hung things on them. 1 Once Round: Six Letters 2 Heart of the Webwood 3 Moonpetal 0/8
- 920 # 049-07.48-talk.jpg L8 100% at -180,17.7,-56 webwood near 9 | to Warden Elsbeth
- 920      quests: Moonpetal 0/8 35 m || Once Round: Six Letters See Warden Elsbeth You are here
- 920      news: The Webwood Levels 7 to 8
- 920      window: Warden Elsbeth Keeper of the Wood The book of the bounds, page 8 of 11 Once Round: Six Letters Six letters I sent to Alda, and the thread brought down every one. She'll want her post. Letters found on the way to Larkwell The Old North Road, level 6 6 Reward +835 experience 2 14 One of these, when it is done AcceptEnter BackEsc
- 927 # 050-07.48-talk.jpg L8 100% at -180,17.7,-56 webwood near 9 | to Warden Elsbeth
- 927      quests: Moonpetal 0/8 35 m || Once Round: Six Letters See Warden Elsbeth You are here
- 927      news: The Webwood Levels 7 to 8
- 927      window: Warden Elsbeth Keeper of the Wood Heart of the Webwood So many of them need a mother. I've heard her. She hums. It's a tune my forester used to hum. The Silkmother slain The Webwood, levels 7 to 8 Better with a friend Reward +1400 experience 3 39 One of these, when it is done AcceptEnter BackEsc
- 934 # 051-07.48-level-8.jpg L8 100% at -180,17.7,-56 webwood near 8 | to Warden Elsbeth
- 934      quests: Moonpetal 0/8 35 m || Once Round: Six Letters Letters found on the way to Larkwell 0/6 30 m
- 934      news: The Webwood Levels 7 to 8 || Once Round: Six Letters Letters found on the way to Larkwell
- 940 # 052-07.48-new-work.jpg L8 100% at -180,17.7,-56 webwood near 8 | to Heart of the Webwood
- 940      quests: Moonpetal 0/8 35 m || Once Round: Six Letters 0/6 30 m || Heart of the Webwood The Silkmother slain 120 m
- 940      prompt: F Talk to Warden Elsbeth
- 940      news: The Webwood Levels 7 to 8 || Heart of the Webwood The Silkmother slain || Warden Elsbeth Six white bundles! Mind the ink, he cried on one! He's a pigeon, I don't know what about!
- 979 # 053-08.18-on-the-way.jpg L8 78% at -222,10.0,-166 webwood near 7 | fighting The Silkmother 1180/1922, my life 83%
- 979      quests: Moonpetal 0/8 16 m || Once Round: Six Letters 0/6 150 m || Heart of the Webwood The Silkmother slain Right here
- 979      news: The Webwood Levels 7 to 8 || Not enough Rage
- 979      ON TOP OF EACH OTHER: chat "God mode on. God mode off." x err "Not enough Rage"
- 979      CUT OFF: uf__title: Heart of the Webwood
- 994      HELPED: nearly dead, healed: Spiderling 6, Spiderling 6, Spiderling 6, The Silkmother 8
-1005 # 054-08.35-fight-spiderling.jpg L8 81% at -216,10.0,-180 webwood near 11 | fighting Spiderling 3/92, my life 81%
-1005      quests: Moonpetal 0/8 15 m || Once Round: Six Letters 0/6 160 m || Heart of the Webwood Return to Warden Elsbeth 130 m
-1005      prompt: F Loot The Silkmother
-1005      news: The Webwood Levels 7 to 8 || Heart of the Webwood Done. Return to Warden Elsbeth
-1014 # 055-08.35-loot.jpg L8 100% at -215,10.0,-181 webwood near 13 | looting
-1014      quests: Moonpetal 0/8 15 m || Once Round: Six Letters 0/6 160 m || Heart of the Webwood Return to Warden Elsbeth 130 m
-1014      news: The Webwood Levels 7 to 8
-1014      window: Loot The Eighth Eye +1 Power, −6 Health, +2 Critical Wear Gravedigger's Cuirass +7 Armor, +11 Health, −1 Critical Wear
-1014      ON TOP OF EACH OTHER: quest "Once Round: Six Letters 0/" x win.win--loot "Loot The Eighth Eye +1 Pow"
-1045 # 056-08.57-talk.jpg L8 100% at -180,17.7,-56 webwood near 9 | to Warden Elsbeth
-1045      quests: Moonpetal 0/8 35 m || Once Round: Six Letters 0/6 30 m || Heart of the Webwood Return to Warden Elsbeth You are here
-1045      news: The Webwood Levels 7 to 8
-1045      window: Warden Elsbeth Keeper of the Wood Heart of the Webwood It's stopped. I only noticed the humming when it stopped. This was my mother's. Reward +1400 experience 3 39 Choose one 1 2 3 On you Redhanded Lodestone +1 Power, −3 Health, +2 Critical Hand it in and put it onEnter Hand it in BackEsc
-1053 # 057-08.57-loot.jpg L8 101% at -180,17.7,-56 webwood near 9 | to Warden Elsbeth
-1053      quests: Moonpetal 0/8 35 m || Once Round: Six Letters 0/6 30 m || Heart of the Webwood Return to Warden Elsbeth You are here
-1053      news: The Webwood Levels 7 to 8
-1053      window: Loot Redhanded Lodestone You are wearing this Worn
-1061 # 058-08.57-new-work.jpg L8 100% at -180,17.7,-56 webwood near 9 | at work on Small White Bundle
-1061      quests: Moonpetal 0/8 35 m || Once Round: Six Letters Letters found on the way to Larkwell 0/6 30 m
-1061      prompt: F Talk to Warden Elsbeth
-1061      news: The Webwood Levels 7 to 8
-1078 # 059-09.05-on-the-way.jpg L8 87% at -164,18.5,-36 webwood near 9 | at work on Small White Bundle
-1078      quests: Moonpetal 0/8 60 m || Once Round: Six Letters Letters found on the way to Larkwell 0/6 7 m
-1078      news: The Webwood Levels 7 to 8 || 19 Lump of Tallow
-1104 # 060-09.19-area-tithepost.jpg L8 84% at -141,21.7,-19 tithepost near 12 | fighting Host Levyman 374/374, my life 84%
-1104      quests: Moonpetal 0/8 90 m || Once Round: Six Letters Letters found on the way to Larkwell 1/6 12 m
-1104      news: 16 Red Sash
-1144 # 061-09.50-on-the-way.jpg L8 92% at -118,16.7,7 tithepost near 12 | fighting Webwood Spinner 79/428, my life 92%
-1144      quests: Moonpetal 0/8 110 m || Once Round: Six Letters Letters found on the way to Larkwell 3/6 25 m
-1144      news: The Tithe Post Levels 6 to 7
-1177 # 062-10.11-fight-wolf.jpg L8 87% at -80,16.2,77  near 10 | fighting Southwood Wolf 33/107, my life 87%
-1177      quests: Moonpetal 0/8 180 m || Once Round: Six Letters Letters found on the way to Larkwell 5/6 15 m
-1177      news: Once Round: Six Letters Letters found on the way to Larkwell 5/6 || Out of range
-1177      ON TOP OF EACH OTHER: chat "Somebody in a Web: I've ha" x err "Out of range"; toast "Once Round: Six Letters Le" x err "Out of range"
-1200 # 063-10.23-area-larkwell.jpg L8 100% at -58,7.5,118 larkwell near 14 | to Reeve Alda Marrin
-1200      quests: Moonpetal 0/8 220 m || Once Round: Six Letters Return to Reeve Alda Marrin 60 m
-1200      news: Toll Stand still, or walk on
-1219 # 064-10.32-talk.jpg L8 100% at 1,8.1,124 larkwell near 57 | to Reeve Alda Marrin
-1219      quests: Moonpetal 0/8 250 m || Once Round: Six Letters Return to Reeve Alda Marrin You are here
-1219      news: Larkwell Safe ground
-1219      window: Reeve Alda Marrin Reeve of Larkwell The book of the bounds, page 8 of 11 Once Round: Six Letters "Alda, something's hung a deer up." "Don't send anybody who's afraid of heights." Reward +835 experience 2 14 Choose one 1 2 3 On you Copper Signet of Hail −2 Health, +1 Critical, +1 Haste Hand it in and put it onEnter Hand it in
-1226 # 065-10.32-loot.jpg L8 100% at 1,8.1,124 larkwell near 56 | to Reeve Alda Marrin
-1226      quests: Moonpetal 0/8 250 m || Once Round: Six Letters Return to Reeve Alda Marrin You are here
-1226      news: Larkwell Safe ground
-1226      window: Loot Copper Signet of Hail You are wearing this Worn
-1236 # 066-10.32-new-work.jpg L8 100% at 1,8.1,124 larkwell near 55 | to Sergeant Hobb
-1236      quests: Moonpetal 0/8 250 m || Once Round: Northwatch See Sergeant Hobb 16 m
-1236      prompt: F Talk to Reeve Alda Marrin
-1236      news: Larkwell Safe ground
-1250 # 067-10.35-talk.jpg L8 100% at 3,8.1,111 larkwell near 57 | to Sergeant Hobb
-1250      quests: Moonpetal 0/8 240 m || Once Round: Northwatch See Sergeant Hobb You are here
-1250      news: Larkwell Safe ground
-1250      window: Sergeant Hobb Town Watch The book of the bounds, page 9 of 11 Once Round: Northwatch My corporal had three dozen men in autumn. It's two dozen now. I'm sending him the best I have, which is a letter and you. Report to Corporal Vane at Northwatch Northwatch Camp, safe ground Reward +825 experience 1 99 3 AcceptEnter
-1267 # 068-10.42-area-crossways.jpg L8 100% at -2,7.6,67 crossways near 13 | to Corporal Vane
-1267      quests: Moonpetal 0/8 200 m || Once Round: Northwatch Report to Corporal Vane at Northwatch 170 m
-1290 the end {"played":661699.9999999893,"deaths":0,"level":8,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:short","tale:crossed_out","tale:roll","tale:code","tale:well","tale:mudwallow","tale:boglings","tale:powder","tale:burrowkin","tale:tallowick","tale:warden","tale:wicks","tale:spinners","tale:silkmother","tale:birds"],"log":["tale:moonpetal active 0","tale:north ready 0"]}
+  27 in the world
+  47 # 001-00.00-level-9.jpg L9 100% at 14,23.0,-92 northwatch near 13 | 
+  47      quests: Once Round: The Barrowfield See Corporal Vane 9 m
+  47      news: Northwatch Camp Discovered. +20 experience
+  52 # 002-00.00-area-northwatch.jpg L9 100% at 14,23.0,-92 northwatch near 13 | 
+  52      quests: Once Round: The Barrowfield See Corporal Vane 9 m
+  52      news: Northwatch Camp Safe ground What's left of the town watch holds the road here.
+  56 # 003-00.00-new-work.jpg L9 100% at 14,23.0,-92 northwatch near 13 | to Corporal Vane
+  56      quests: Once Round: The Barrowfield See Corporal Vane 9 m
+  56      news: Northwatch Camp Safe ground
+  65 # 004-00.01-talk.jpg L9 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+  65      quests: Once Round: The Barrowfield See Corporal Vane You are here
+  65      news: Northwatch Camp Safe ground
+  65      window: Corporal Vane Northwatch Two dozen men, one road. We stopped digging single graves in October. 1 Good Eyes 2 A Square Fire 3 Somebody Pays Them 4 Once Round: The Barrowfield
+  70 # 005-00.02-talk.jpg L9 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+  70      quests: Once Round: The Barrowfield See Corporal Vane You are here
+  70      news: Northwatch Camp Safe ground
+  70      window: Corporal Vane Northwatch Good Eyes There's a big fellow up on that hill, with a lantern he doesn't need. I'd send the lads. He knows how many that is. Lantern-Sergeant Grole slain The Lookout, level 8 Better with a friend Reward +1170 experience 3 56 One of these, when it is done AcceptEnter BackEsc
+  76 # 006-00.02-talk.jpg L9 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+  76      quests: Once Round: The Barrowfield See Corporal Vane You are here
+  76      news: Northwatch Camp Safe ground
+  76      window: Corporal Vane Northwatch Two dozen men, one road. We stopped digging single graves in October. 1 A Square Fire 2 Somebody Pays Them 3 Once Round: The Barrowfield 4 Good Eyes Under way
+  81 # 007-00.02-talk.jpg L9 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+  81      quests: Good Eyes Lantern-Sergeant Grole slain 200 m || Once Round: The Barrowfield You are here
+  81      news: Northwatch Camp Safe ground || Good Eyes Lantern-Sergeant Grole slain
+  81      window: Corporal Vane Northwatch A Square Fire There's a fire at Highfold. Small, square, and out at ten. That's a soldier's. I've seen my lads looking at the rope. Find whoever is at Highfold Highfold, level 8 Reward +545 experience 1 66 AcceptEnter BackEsc
+  81      CUT OFF: quest__name: Once Round: The Barrowfield
+  87 # 008-00.02-talk.jpg L9 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+  87      quests: Good Eyes Lantern-Sergeant Grole slain 200 m || Once Round: The Barrowfield You are here
+  87      news: Northwatch Camp Safe ground || Corporal Vane He'll be so busy counting you that he'll forget to do anything!
+  87      window: Corporal Vane Northwatch Two dozen men, one road. We stopped digging single graves in October. 1 Somebody Pays Them 2 Once Round: The Barrowfield 3 Good Eyes Under way 4 A Square Fire Under way
+  87      CUT OFF: quest__name: Once Round: The Barrowfield
+  92 # 009-00.02-talk.jpg L9 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+  92      quests: Good Eyes 200 m || A Square Fire Find whoever is at Highfold 270 m || Once Round: The Barrowfield You are here
+  92      news: Northwatch Camp Safe ground || A Square Fire Find whoever is at Highfold
+  92      window: Corporal Vane Northwatch Somebody Pays Them A deserter doesn't buy new boots. Somebody's paying them. If there's anything written, take it to Hobb. Find who carries the money Redsash Hold, levels 8 to 9 What comes after that, one will see then. Reward +780 experience 2 38 One of these, when it is done AcceptEnter BackEsc
+  92      CUT OFF: quest__name: Once Round: The Barrowfield
+  98 # 010-00.02-talk.jpg L9 100% at 17,24.0,-99 northwatch near 13 | to Corporal Vane
+  98      quests: Good Eyes 200 m || A Square Fire Find whoever is at Highfold 270 m || Once Round: The Barrowfield You are here
+  98      news: Northwatch Camp Safe ground || Corporal Vane Up the castle road, then west over the moor! Be quicker than my lads!
+  98      window: Corporal Vane Northwatch The book of the bounds, page 10 of 11 Once Round: The Barrowfield The last name's a monk. He prays for the dead every night. Yesterday my sentry heard the answer. From a great many people. Find Brother Cassian at the Barrowfield The Barrowfield, levels 9 to 10 Reward +780 experience 2 38 AcceptEnter BackEsc
+  98      CUT OFF: quest__name: Once Round: The Barrowfield
+ 105 # 011-00.02-new-work.jpg L9 100% at 17,24.0,-99 northwatch near 13 | to Wilf Halfpenny
+ 105      quests: Good Eyes 200 m || A Square Fire 270 m || Somebody Pays Them 170 m || Once Round: The Barrowfield Find Brother Cassian at the Barrowfield 190 m
+ 105      prompt: F Talk to Corporal Vane
+ 105      news: Northwatch Camp Safe ground || Somebody Pays Them Find who carries the money
+ 105      ON TOP OF EACH OTHER: quest "Somebody Pays Them 170 m" x toast "Somebody Pays Them Find wh"
+ 110 # 012-00.02-new-work.jpg L9 100% at 17,24.0,-99 northwatch near 13 | to Brother Cassian
+ 110      quests: Good Eyes 200 m || A Square Fire 270 m || Somebody Pays Them 170 m || Once Round: The Barrowfield Find Brother Cassian at the Barrowfield 190 m
+ 110      prompt: F Talk to Corporal Vane
+ 110      news: Northwatch Camp Safe ground || Once Round: The Barrowfield Find Brother Cassian at the Barrowfield || Corporal Vane Not to me! I'd march up there, and then there'd be nobody on this road at all!
+ 123 # 013-00.08-area-redsash.jpg L9 100% at 44,26.4,-125 redsash near 12 | to Brother Cassian
+ 123      quests: Good Eyes 170 m || A Square Fire 280 m || Somebody Pays Them 140 m || Once Round: The Barrowfield Find Brother Cassian at the Barrowfield 160 m
+ 123      news: The Relief A man of the Host is running towards you, waving
+ 149 # 014-00.27-area-barrowfield.jpg L9 100% at 164,33.2,-146 barrowfield near 8 | to Brother Cassian
+ 149      quests: Good Eyes 60 m || A Square Fire 390 m || Somebody Pays Them 19 m || Once Round: The Barrowfield Find Brother Cassian at the Barrowfield 35 m
+ 161 # 015-00.32-talk.jpg L9 100% at 196,35.3,-151 barrowfield near 11 | to Brother Cassian
+ 161      quests: Good Eyes 45 m || A Square Fire 410 m || Somebody Pays Them 12 m || Once Round: The Barrowfield Find Brother Cassian at the Barrowfield You are here
+ 161      news: The Barrowfield Levels 9 to 10
+ 161      window: Brother Cassian Keeper of the Barrows The book of the bounds, page 10 of 11 Once Round: The Barrowfield It'll be a change to write in one where they're alive. Reward +780 experience 2 38 I came as askedEnter
+ 166 # 016-00.32-talk.jpg L9 100% at 196,35.3,-151 barrowfield near 11 | to Brother Cassian
+ 166      quests: Good Eyes 45 m || A Square Fire 410 m || Somebody Pays Them 13 m || Once Round: The Barrowfield Find Brother Cassian at the Barrowfield You are here
+ 166      news: The Barrowfield Levels 9 to 10
+ 166      window: Brother Cassian Keeper of the Barrows I say the words every evening. Lately there's a pause after, like somebody's thinking it over. 1 Lie Down Again 2 The Words
+ 171 # 017-00.33-talk.jpg L9 100% at 196,35.3,-151 barrowfield near 11 | to Brother Cassian
+ 171      quests: Good Eyes 45 m || A Square Fire 410 m || Somebody Pays Them Find who carries the money 13 m
+ 171      news: The Barrowfield Levels 9 to 10 || Once Round: The Barrowfield Complete. +780 experience, 2s 38c
+ 171      window: Brother Cassian Keeper of the Barrows Lie Down Again They lie down when I say the words. An hour later they're up again. Something calls them. Restless dead laid down The Barrowfield, levels 9 to 10 5 What comes after that, one will see then. Reward +530 experience 3 35 One of these, when it is done AcceptEnter BackEsc
+ 176 # 018-00.33-talk.jpg L9 100% at 196,35.3,-151 barrowfield near 11 | to Brother Cassian
+ 176      quests: Good Eyes 45 m || A Square Fire 410 m || Somebody Pays Them Find who carries the money 13 m
+ 176      news: The Barrowfield Levels 9 to 10
+ 176      window: Brother Cassian Keeper of the Barrows The Words Some fell outside the rows. Somebody put a stone on them and went home. Say it. "Rest. The harvest is in." Graves calmed The Barrowfield, levels 9 to 10 7 Reward +440 experience 2 79 One of these, when it is done AcceptEnter BackEsc
+ 182 # 019-00.33-new-work.jpg L9 100% at 196,35.3,-151 barrowfield near 11 | fighting Barrow Skeleton 554/554, my life 100%
+ 182      quests: Good Eyes 45 m || A Square Fire 410 m || Somebody Pays Them 13 m || Lie Down Again 0/5 25 m || The Words Graves calmed 0/7 30 m
+ 182      prompt: F Talk to Brother Cassian
+ 182      news: The Barrowfield Levels 9 to 10 || Lie Down Again Restless dead laid down || Brother Cassian Stand with your back to the fire a while, and tell me what's behind me.
+ 195 # 020-00.39-fight-skeleton.jpg L9 83% at 216,37.0,-148 barrowfield near 11 | fighting Barrow Skeleton 307/554, my life 83%
+ 195      quests: Good Eyes 35 m || A Square Fire 440 m || Somebody Pays Them 35 m || Lie Down Again 0/5 Right here || The Words Graves calmed 0/7 15 m
+ 195      news: The Barrowfield Levels 9 to 10 || Brother Cassian It wasn't. It rotted in the fields. Say it anyway.
+ 195      CUT OFF: ec__name: Grave Bolt
+ 234 # 021-01.09-on-the-way.jpg L9 100% at 213,34.4,-124 barrowfield near 10 | at work on Restless Grave
+ 234      quests: Good Eyes 14 m || A Square Fire 440 m || Somebody Pays Them 40 m || Lie Down Again 2/5 40 m || The Words Graves calmed 1/7 18 m
+ 234      news: The Evening Service A bell, and nobody at the rope || The Words Graves calmed 1/7
+ 244 # 022-01.09-area-lookout.jpg L9 100% at 212,33.9,-122 lookout near 15 | at work on Restless Grave
+ 244      quests: Good Eyes Right here || A Square Fire 440 m || Somebody Pays Them 40 m || Lie Down Again 2/5 40 m || The Words Graves calmed 1/7 16 m
+ 244      news: The Evening Service 0 of 9 He is calling Edric Marrin
+ 284 # 023-01.41-on-the-way.jpg L9 100% at 172,36.4,-166 barrowfield near 14 | at work on Restless Grave
+ 284      quests: Good Eyes 70 m || A Square Fire 390 m || Somebody Pays Them 19 m || Lie Down Again 3/5 40 m || The Words Graves calmed 4/7 35 m
+ 284      news: The Evening Service 0 of 9 He is calling Will Tanner || The Words Graves calmed 4/7
+ 316 # 024-02.07-fight-sergeant_nobody.jpg L9 64% at 193,37.0,-210 barrowfield near 12 | fighting Sergeant Nobody 1185/1990, my life 64%
+ 316      quests: Good Eyes 100 m || A Square Fire 400 m || Somebody Pays Them 60 m || Lie Down Again 3/5 15 m || The Words Graves calmed 5/7 40 m
+ 316      news: The Barrowfield Levels 9 to 10
+ 316      CUT OFF: uf__title: Still Has the Watch
+ 331 # 025-02.15-fight-sergeant_nobody.jpg L9 33% at 192,37.0,-212 barrowfield near 13 | fighting Sergeant Nobody 620/1990, my life 43%
+ 331      quests: Good Eyes 100 m || A Square Fire 400 m || Somebody Pays Them 65 m || Lie Down Again 3/5 18 m || The Words Graves calmed 5/7 18 m
+ 331      news: The Barrowfield Levels 9 to 10
+ 331      CUT OFF: uf__title: Still Has the Watch
+ 355      HELPED: nearly dead, healed: Redsash Cutthroat 8
+ 370 # 026-02.45-on-the-way.jpg L9 94% at 191,36.1,-170 barrowfield near 11 | at work on Restless Grave
+ 370      quests: Good Eyes 65 m || A Square Fire 410 m || Somebody Pays Them 20 m || Lie Down Again 3/5 35 m || The Words Graves calmed 5/7 20 m
+ 370      news: The Barrowfield Levels 9 to 10 || Copper Amulet +1 Power, −8 Health || 31 || Iron Greataxe of Hail −18 Health, +5 Critical, +5 Haste
+ 370      ON TOP OF EACH OTHER: quest "Lie Down Again 3/5 35 m" x toast "Copper Amulet +1 Power, −8"
+ 400 # 027-03.07-talk.jpg L9 100% at 199,35.4,-149 barrowfield near 13 | to Brother Cassian
+ 400      quests: Good Eyes 40 m || A Square Fire 420 m || Somebody Pays Them 16 m || Lie Down Again 3/5 55 m || The Words Return to Brother Cassian You are here
+ 400      news: The Evening Service A bell, and nobody at the rope || The Words Done. Return to Brother Cassian
+ 400      window: Brother Cassian Keeper of the Barrows The Words I felt it, every time. Like a door being closed in another part of the house. Reward +440 experience 2 79 Choose one 1 2 3 On you Copper Pendant of the West Wind +1 Power, −8 Health, +2 Haste Hand it in and put it onEnter Hand it in BackEsc
+ 405 # 028-03.07-loot.jpg L9 102% at 199,35.4,-149 barrowfield near 17 | to Brother Cassian
+ 405      quests: Good Eyes 40 m || A Square Fire 420 m || Somebody Pays Them 16 m || Lie Down Again 3/5 55 m || The Words Return to Brother Cassian You are here
+ 405      news: The Evening Service 0 of 9 He is calling Edric Marrin
+ 405      window: Loot Copper Pendant of the West Wind You are wearing this Worn
+ 411 # 029-03.07-new-work.jpg L9 100% at 199,35.4,-149 barrowfield near 16 | to Lie Down Again
+ 411      quests: Good Eyes 40 m || A Square Fire 420 m || Somebody Pays Them 16 m || Lie Down Again Restless dead laid down 3/5 55 m
+ 411      prompt: F Talk to Brother Cassian
+ 411      news: The Evening Service 0 of 9 He is calling Edric Marrin || The Words Complete. +440 experience, 2s 79c
+ 421 # 030-03.11-fight-skeleton.jpg L9 97% at 213,36.6,-158 barrowfield near 16 | fighting Barrow Skeleton 198/374, my life 97%
+ 421      quests: Good Eyes 45 m || A Square Fire 430 m || Somebody Pays Them 30 m || Lie Down Again Restless dead laid down 3/5 Right here
+ 421      news: The Evening Service 1 of 9 He is calling Hob the Drummer || Out of range
+ 421      ON TOP OF EACH OTHER: chat "God mode off. Somebody clo" x err "Out of range"
+ 451 # 031-03.34-talk.jpg L9 100% at 235,37.0,-162 barrowfield near 15 | to The Cook
+ 451      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 451      news: The Evening Service 2 of 9 He is calling Peter Tanner
+ 451      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 460 a window that does not close
+ 464 # 032-03.42-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 15 | to The Cook
+ 464      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 464      news: The Evening Service 2 of 9 He is calling Joan Pike
+ 464      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 473 a window that does not close
+ 477 # 033-03.50-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 15 | to The Cook
+ 477      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 477      news: The Evening Service 2 of 9 He is calling Nan, From the Mill
+ 477      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 487 a window that does not close
+ 491 # 034-03.57-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 15 | to The Cook
+ 491      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 491      news: The Evening Service 2 of 9 He has no name for the last one
+ 491      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 500 a window that does not close
+ 504 # 035-04.05-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 15 | to The Cook
+ 504      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 504      news: The Evening Service 2 of 9 Stand beside the one he calls
+ 504      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 514 a window that does not close
+ 518 # 036-04.12-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 9 | to The Cook
+ 518      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 518      news: The Barrowfield Levels 9 to 10
+ 518      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 527 a window that does not close
+ 532 # 037-04.20-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 9 | to The Cook
+ 532      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 532      news: The Barrowfield Levels 9 to 10
+ 532      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 541 a window that does not close
+ 545 # 038-04.27-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 9 | to The Cook
+ 545      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 545      news: The Barrowfield Levels 9 to 10
+ 545      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 555 a window that does not close
+ 559 # 039-04.35-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 9 | to The Cook
+ 559      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 559      news: The Barrowfield Levels 9 to 10
+ 559      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 568 a window that does not close
+ 573 # 040-04.42-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 573      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 573      news: The Barrowfield Levels 9 to 10
+ 573      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 582 a window that does not close
+ 587 # 041-04.50-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 587      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 587      news: The Barrowfield Levels 9 to 10
+ 587      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 596 a window that does not close
+ 601 # 042-04.57-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 601      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 601      news: The Barrowfield Levels 9 to 10
+ 601      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 610 a window that does not close
+ 615 # 043-05.05-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 615      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 615      news: The Barrowfield Levels 9 to 10
+ 615      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 624 a window that does not close
+ 629 # 044-05.12-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 9 | to The Cook
+ 629      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 629      news: The Barrowfield Levels 9 to 10
+ 629      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 638 a window that does not close
+ 643 # 045-05.19-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 643      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 643      news: The Barrowfield Levels 9 to 10
+ 643      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 652 a window that does not close
+ 657 # 046-05.27-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 657      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 657      news: The Barrowfield Levels 9 to 10
+ 657      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 666 a window that does not close
+ 671 # 047-05.34-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 671      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 671      news: The Barrowfield Levels 9 to 10
+ 671      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 680 a window that does not close
+ 684 # 048-05.41-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 684      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 684      news: The Barrowfield Levels 9 to 10
+ 684      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 694 a window that does not close
+ 698 # 049-05.49-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 698      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 698      news: The Barrowfield Levels 9 to 10
+ 698      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 708 a window that does not close
+ 712 # 050-05.56-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 712      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 712      news: The Barrowfield Levels 9 to 10
+ 712      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 722 a window that does not close
+ 726 # 051-06.04-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 726      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 726      news: The Barrowfield Levels 9 to 10
+ 726      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 735 a window that does not close
+ 740 # 052-06.11-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 740      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 740      news: The Barrowfield Levels 9 to 10
+ 740      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 749 a window that does not close
+ 753 # 053-06.18-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 753      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 753      news: The Barrowfield Levels 9 to 10
+ 753      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 763 a window that does not close
+ 768 # 054-06.26-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 768      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 768      news: The Barrowfield Levels 9 to 10
+ 768      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 778 a window that does not close
+ 782 # 055-06.33-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 782      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 782      news: The Barrowfield Levels 9 to 10
+ 782      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 791 a window that does not close
+ 796 # 056-06.40-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+ 796      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 796      news: The Barrowfield Levels 9 to 10
+ 796      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 805 a window that does not close
+ 810 # 057-06.48-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+ 810      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 810      news: The Barrowfield Levels 9 to 10
+ 810      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 819 a window that does not close
+ 824 # 058-06.55-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+ 824      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 824      news: The Barrowfield Levels 9 to 10
+ 824      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 833 a window that does not close
+ 838 # 059-07.02-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+ 838      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 838      news: The Barrowfield Levels 9 to 10
+ 838      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 847 a window that does not close
+ 851 # 060-07.10-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 851      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 851      news: The Barrowfield Levels 9 to 10
+ 851      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 861 a window that does not close
+ 865 # 061-07.17-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+ 865      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 865      news: The Barrowfield Levels 9 to 10
+ 865      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 874 a window that does not close
+ 879 # 062-07.24-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+ 879      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 879      news: The Barrowfield Levels 9 to 10
+ 879      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 888 a window that does not close
+ 893 # 063-07.32-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+ 893      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 893      news: The Barrowfield Levels 9 to 10
+ 893      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 902 a window that does not close
+ 907 # 064-07.39-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+ 907      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 907      news: The Barrowfield Levels 9 to 10
+ 907      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 916 a window that does not close
+ 921 # 065-07.46-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+ 921      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 921      news: The Barrowfield Levels 9 to 10
+ 921      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 930 a window that does not close
+ 935 # 066-07.54-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+ 935      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 935      news: The Barrowfield Levels 9 to 10
+ 935      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 944 a window that does not close
+ 948 # 067-08.01-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 10 | to The Cook
+ 948      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 948      news: The Barrowfield Levels 9 to 10
+ 948      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 957 a window that does not close
+ 962 # 068-08.08-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+ 962      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 962      news: The Barrowfield Levels 9 to 10
+ 962      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 971 a window that does not close
+ 976 # 069-08.16-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+ 976      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 976      news: The Barrowfield Levels 9 to 10
+ 976      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 985 a window that does not close
+ 989 # 070-08.23-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+ 989      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+ 989      news: The Barrowfield Levels 9 to 10
+ 989      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+ 999 a window that does not close
+1003 # 071-08.30-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1003      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1003      news: The Barrowfield Levels 9 to 10
+1003      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1013 a window that does not close
+1017 # 072-08.38-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1017      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1017      news: The Barrowfield Levels 9 to 10
+1017      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1026 a window that does not close
+1031 # 073-08.45-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1031      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1031      news: The Barrowfield Levels 9 to 10
+1031      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1040 a window that does not close
+1045 # 074-08.53-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1045      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1045      news: The Barrowfield Levels 9 to 10
+1045      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1054 a window that does not close
+1058 # 075-09.00-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1058      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1058      news: The Barrowfield Levels 9 to 10
+1058      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1068 a window that does not close
+1072 # 076-09.08-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1072      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1072      news: The Barrowfield Levels 9 to 10
+1072      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1082 a window that does not close
+1086 # 077-09.15-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1086      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1086      news: The Barrowfield Levels 9 to 10
+1086      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1095 a window that does not close
+1100 # 078-09.23-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1100      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1100      news: The Barrowfield Levels 9 to 10
+1100      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1109 a window that does not close
+1114 # 079-09.30-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1114      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1114      news: The Barrowfield Levels 9 to 10
+1114      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1123 a window that does not close
+1127 # 080-09.38-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1127      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1127      news: The Barrowfield Levels 9 to 10
+1127      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1137 a window that does not close
+1141 # 081-09.45-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1141      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1141      news: The Barrowfield Levels 9 to 10
+1141      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1151 a window that does not close
+1155 # 082-09.53-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1155      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1155      news: The Barrowfield Levels 9 to 10
+1155      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1164 a window that does not close
+1169 # 083-10.00-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1169      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1169      news: The Barrowfield Levels 9 to 10
+1169      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1178 a window that does not close
+1182 # 084-10.08-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1182      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1182      news: The Barrowfield Levels 9 to 10
+1182      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1192 a window that does not close
+1196 # 085-10.15-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1196      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1196      news: The Barrowfield Levels 9 to 10
+1196      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1206 a window that does not close
+1210 # 086-10.23-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1210      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1210      news: The Barrowfield Levels 9 to 10
+1210      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1219 a window that does not close
+1224 # 087-10.30-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 11 | to The Cook
+1224      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1224      news: The Barrowfield Levels 9 to 10
+1224      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1233 a window that does not close
+1238 # 088-10.38-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 20 | to The Cook
+1238      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1238      news: The Evening Service 0 of 9 He is calling Edric Marrin
+1238      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1247 a window that does not close
+1251 # 089-10.45-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 20 | to The Cook
+1251      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1251      news: The Evening Service 0 of 9 He is calling Aldous
+1251      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1261 a window that does not close
+1265 # 090-10.53-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 20 | to The Cook
+1265      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1265      news: The Evening Service 0 of 9 He is calling Hob the Drummer
+1265      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1274 a window that does not close
+1278 # 091-11.01-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 20 | to The Cook
+1278      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1278      news: The Evening Service 0 of 9 He is calling Will Tanner
+1278      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1288 a window that does not close
+1292 # 092-11.08-window-stays.jpg L9 100% at 235,37.0,-162 barrowfield near 20 | to The Cook
+1292      quests: Good Eyes 55 m || A Square Fire 450 m || Somebody Pays Them 55 m || Lie Down Again Say that supper is ready, or tell him that he can stop Right here
+1292      news: The Evening Service 0 of 9 He is calling Sam Hallam
+1292      window: The Cook Forty Rows, and Seconds "Wipe your feet," he says. There isn't a door. 1 It's ready. Call them in. 2 You can put the ladle down. The harvest's in.
+1292 the end {"played":669083.3333333249,"deaths":0,"level":9,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:spinners","tale:birds","tale:north","tale:sashes","tale:signal","tale:moonpetal","tale:silkmother","tale:tallowick","tale:wicks","tale:crossed_out","tale:roll","tale:code","tale:short","tale:barrows","tale:words"],"log":["tale:grole active 0","tale:deserter ready 0","tale:orders active 0,0,0,0,0","tale:bones active 5,1,0,0,0,0"]}
