@@ -11,7 +11,7 @@ import type { TopStack } from './topStack.ts';
 
 /** Long enough to read two short lines. */
 const FULL_MS = 5500;
-/** The word that this is a new place comes a moment after I have set foot in it, or after the fight there. As long as the big title stands, it alone says the name. */
+/** The word that this is a new place comes a moment after I have set foot in it, or after the fight there. As long as the big title stands, it alone says the name; and what a new level brings stands in the same place. */
 const NEWS_MS = 450, NEW_MS = 12_000;
 
 /** The board that hangs from the compass in Briarvale and on the continent: where I am, and whether I should be. */
@@ -42,7 +42,7 @@ export function createAreaSign(ui: Ui, parent: HTMLElement, stack: TopStack, ann
         level = -1;
         if (a) {
           // The big title of a new place has just said the name: wait for it. In a fight the small board has to do.
-          from = Math.max(now + NEWS_MS, announcer.titleUntil);
+          from = Math.max(now + NEWS_MS, announcer.busyUntil);
           until = state.self?.combat ? 0 : from + FULL_MS;
           art.className = `sign__art ${iconClass(...iconOfPlace(a))}`;
           name(PLACES[a].name);
@@ -51,8 +51,8 @@ export function createAreaSign(ui: Ui, parent: HTMLElement, stack: TopStack, ann
         }
       }
       if (!a) { if (!other) top('none'); return; }
-      if (now < announcer.titleUntil) {
-        from = announcer.titleUntil;
+      if (now < announcer.busyUntil) {
+        from = announcer.busyUntil;
         if (from - since < NEW_MS) until = from + FULL_MS;
         if (hung) { hung = false; shown(false); }
       }

@@ -25,7 +25,7 @@ it('knows how much ground every kind of thing covers', () => {
   const off = coverKinds().flatMap((k) => { const is = coverOf(k, true), said = COVER[k] ?? [0, 0, 0, 0], by = Math.max(...is.map((v, i) => Math.abs(v) - Math.abs(said[i]!))); return by > 0.25 ? [`${k} reaches ${by.toFixed(2)} m farther than sense/cover.ts says`] : []; });
   expect(off).toEqual([]);
 }, 240_000);
-/** The first two hundred metres of a country and of the open country before a town: `npx tsx scripts/sense/arrivals.ts --list`. */
+/** The first four hundred metres of a country, and two hundred of the open country before a town: `npx tsx scripts/sense/arrivals.ts --list`. */
 it('says at every border whose land this is, and has something to see along the roads from there', () => {
   const unmarked: string[] = [], bare: string[] = [], towns = BOOKS.flatMap((b) => [...planOf(b.id)!.places.values()].flatMap((p) => (p.hub ? [{ x: p.hub.square.x, z: p.hub.square.z, r: p.hub.r }] : []))), tilled = tilledIn(BOOKS.flatMap((b) => [...planOf(b.id)!.places.values()].flatMap((p) => (p.hub ? [p.hub] : [])))); let ways = 0;
   for (const { id } of BOOKS) {

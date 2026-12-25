@@ -24,7 +24,7 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
     build: ['campfire', 'notice_board', 'wagon_house*4', 'yurt*2', 'rider_tent', 'horse_line', 'spirit_poles*2'], guards: 1, villagers: 2,
   },
   ninth_wind: {
-    name: 'The Ninth Wind', blurb: 'Where the Saighe are standing today. There is nothing here to knock on.', kind: 'camp', at: by('haysend', 'nw', 730, { want: 'flat', within: 80 }),
+    name: 'The Ninth Wind', blurb: 'Where the Saighe are standing today. There is nothing here to knock on.', kind: 'camp', roving: true, at: by('haysend', 'nw', 730, { want: 'flat', within: 80 }),
     build: ['campfire', 'spirit_poles*4', 'rider_tent*3', 'horse_line'], guards: 0, villagers: 0,
   },
 };

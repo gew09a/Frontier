@@ -1,8 +1,8 @@
 import {
-  BRIARVALE, PEOPLE, TALES, collisionForZone, compare, PLACES, goalOpen, insideShape, isMeant, trainerOf, valeRoadDistance, wearProblem,
+  BRIARVALE, CONTINENT, PEOPLE, TALES, collisionForZone, compare, PLACES, goalOpen, insideShape, isMeant, trainerOf, valeRoadDistance, wearProblem,
   type ClassId, type EnemyId, type GameEvent, type TaleDef, type WireTale,
 } from '../../packages/shared/src/index.ts';
-import { NOWHERE, buildNav, cellAt, wayPoint, type NavField, type NavGrid } from '../../packages/shared/src/dungeons/nav.ts';
+import { NOWHERE, buildNav, cellAt, navField, wayPoint, type NavField, type NavGrid } from '../../packages/shared/src/dungeons/nav.ts';
 import { nearestGoal, wantedBy } from '../../packages/client/src/ui/logic/tales.ts';
 import type { DebugEntity, GameDebug } from '../../packages/client/src/debug/types.ts';
 
@@ -23,6 +23,8 @@ export interface Newcomer {
   wish: { x: number; z: number; r: number } | null;
   /** Where he needed a hand, so that it went on: that is a find as well. */
   helped: string[];
+  /** He is talking to the carter because his way goes on in the other world: the driver presses that line. */
+  coach: boolean;
 }
 declare global { interface Window { __NEW__?: Newcomer } }
 
@@ -33,7 +35,7 @@ const BLOWS: Readonly<Record<ClassId, readonly string[]>> = { warrior: ['shield_
 
 export function play(every = 20_000): Newcomer {
   const d: GameDebug = window.__GAME_DEBUG__!, cls = d.player!.classId as ClassId, melee = cls === 'warrior', world = collisionForZone(BRIARVALE), grid: NavGrid = buildNav(world, () => true, 0.5, true);
-  const me: Newcomer = { note: '', task: '', ask: null, played: 0, held: false, deaths: 0, stuck: [], fights: 0, wish: null, helped: [] };
+  const me: Newcomer = { note: '', task: '', ask: null, played: 0, held: false, deaths: 0, stuck: [], fights: 0, wish: null, helped: [], coach: false };
   const fields = new Map<number, NavField>(), road = new Int8Array(grid.free.length);
   /** Like navField, but along the roads where there are some: that is how one walks who does not know the way. */
   const fieldTo = (x: number, z: number): NavField => {
@@ -60,17 +62,35 @@ export function play(every = 20_000): Newcomer {
     return f;
   };
 
+  /** Out on the continent a grid of everything would be far too much: only the stretch he is on, made anew when he leaves it. */
+  const STRETCH_M = 110;
+  let stretch: { x: number; z: number; to: string; field: NavField } | null = null;
+  const fieldOver = (x: number, z: number): NavField => {
+    const p = d.player!, to = `${x.toFixed(0)},${z.toFixed(0)}`;
+    if (stretch && stretch.to === to && Math.max(Math.abs(p.x - stretch.x), Math.abs(p.z - stretch.z)) < STRETCH_M * 0.6) return stretch.field;
+    const land = collisionForZone(CONTINENT), g = buildNav({ ...land, bounds: { minX: Math.floor(p.x - STRETCH_M), maxX: Math.floor(p.x + STRETCH_M), minZ: Math.floor(p.z - STRETCH_M), maxZ: Math.floor(p.z + STRETCH_M) } }, () => true, 0.5, true);
+    let goal = { x, z };
+    if (Math.max(Math.abs(x - p.x), Math.abs(z - p.z)) > STRETCH_M - 3) {
+      const from = navField(g, p.x, p.z, 400); let least = Infinity;
+      for (let k = 0; k < from.dist.length; k++) if (from.dist[k] !== NOWHERE) { const cx = g.minX + (k % g.cols) + 0.5, cz = g.minZ + Math.floor(k / g.cols) + 0.5, cost = from.dist[k]! / 10 + 1.5 * Math.hypot(x - cx, z - cz); if (cost < least) { least = cost; goal = { x: cx, z: cz }; } }
+    }
+    stretch = { x: p.x, z: p.z, to, field: navField(g, goal.x, goal.z, 400) };
+    return stretch.field;
+  };
+  /** Three times in the way on one spot, between a boat and the boards: then along it for a moment, each time another way. */
+  let held = 0, heldAt = { x: 0, z: 0 }, outUntil = 0, out = 0;
   let last = { x: 0, z: 0 }, movedAt = 0, side = 0, sideUntil = 0, at = 0, askedAt = 0, usedAt = 0, facedAt = 0, pressedAt = 0, resting = false, dead = false, busyUntil = 0, healedAt = -1e9, goalAt = 0, goalWas = '', foe = -1, foeAt = 0, talkedTo = -1, talkedAt = -1e9, looted = -1e9, level = d.player!.level, area: string | null = null, hits = 0;
   const places = new Set<string>(), teles = new Map<number, Extract<GameEvent, { e: 'tele' }>>(); let heard = d.events.at(-1)?.at ?? 0;
   const shy = new Map<number, number>();
   const stand = (): void => { d.setMove(0, 0); movedAt = at; };
-  /** One step nearer. True: there. */
-  const toward = (x: number, z: number, near: number): boolean => {
+  /** One step nearer. True: there. What moves is followed straight on out there, and not with a new grid at every step. */
+  const toward = (x: number, z: number, near: number, moves = false): boolean => {
     const p = d.player!, left = Math.hypot(x - p.x, z - p.z);
     if (left <= near) { stand(); return true; }
     if (Math.hypot(p.x - last.x, p.z - last.z) > 0.9) { last = { x: p.x, z: p.z }; movedAt = at; }
-    if (at - movedAt > 1400) { me.stuck.push(`${p.x.toFixed(1)},${p.z.toFixed(1)} towards ${x.toFixed(0)},${z.toFixed(0)}`); press('Space'); side = side === 1.4 ? -1.4 : 1.4; sideUntil = at + 700; movedAt = at; }
-    const w = left < 3 || d.zone !== 'briarvale' ? { x, z } : wayPoint(fieldTo(x, z), p.x, p.z, 9) ?? { x, z }, dx = w.x - p.x, dz = w.z - p.z, l = Math.hypot(dx, dz) || 1, s = at < sideUntil ? side : 0;
+    if (at - movedAt > 1400) { me.stuck.push(`${p.x.toFixed(1)},${p.z.toFixed(1)} towards ${x.toFixed(0)},${z.toFixed(0)}`); press('Space'); side = side === 1.4 ? -1.4 : 1.4; sideUntil = at + 700; movedAt = at; held = Math.hypot(p.x - heldAt.x, p.z - heldAt.z) < 3 ? held + 1 : 1; heldAt = { x: p.x, z: p.z }; if (held >= 3) { held = 0; outUntil = at + 2600; out += 2.2; } }
+    if (at < outUntil) { d.setMove(Math.sin(out), Math.cos(out)); d.look(out); return false; }
+    const f = left < 3 ? null : d.zone === 'briarvale' ? fieldTo(x, z) : moves ? null : fieldOver(x, z), w = (f && wayPoint(f, p.x, p.z, 9)) ?? { x, z }, dx = w.x - p.x, dz = w.z - p.z, l = Math.hypot(dx, dz) || 1, s = at < sideUntil ? side : 0;
     d.setMove((dx + dz * s) / l, (dz - dx * s) / l);
     d.look(Math.atan2(dx, dz));
     return false;
@@ -155,7 +175,7 @@ export function play(every = 20_000): Newcomer {
       if (at - foeAt > 25_000 && prey.hp >= hits) { shy.set(prey.id, at + 60_000); foe = -1; return; }
       me.note = `fighting ${prey.name || prey.def} ${prey.hp}/${prey.maxHp}, my life ${Math.round((100 * p.hp) / p.maxHp)}%`;
       const reach = melee ? 2.5 : 19;
-      if (prey.distance > reach && !d.cast) toward(prey.x, prey.z, reach - 0.4); else { stand(); d.look(Math.atan2(prey.x - p.x, prey.z - p.z)); }
+      if (prey.distance > reach && !d.cast) toward(prey.x, prey.z, reach - 0.4, true); else { stand(); d.look(Math.atan2(prey.x - p.x, prey.z - p.z)); }
       if (prey.distance < reach + 3) strike(prey);
       if (prey.hp < prey.maxHp * 0.6 && prey.hp > 0 && me.fights % 3 === 1 && me.played - askedAt > 8000) picture(`fight-${prey.def}`);
       return;
@@ -172,6 +192,8 @@ export function play(every = 20_000): Newcomer {
     // The card in the corner says that there is something to learn, and the trainer is not far.
     const trainer = PEOPLE[trainerOf(cls)];
     if (text('.guide__h') === 'Learn something' && Math.hypot(trainer.x - p.x, trainer.z - p.z) < 55) { visit(trainer.id); return; }
+    me.coach = false;
+    if (text('.quest.is-followed .quest__name') === 'The Coach to Hollowdown') { me.coach = true; visit('bram'); return; }
     if (!mine) { me.note = 'no arrow'; const hint = text('.guide__h'); if (hint === 'Look around') { toward(p.x + 4, p.z, 1); return; } visit('alda'); return; }
     // In the other world: the server says where one gets on the coach, or who is nearest.
     const away = (who: string): boolean => (d.zone === 'continent') !== (PEOPLE[who as keyof typeof PEOPLE].area in PLACES && PLACES[PEOPLE[who as keyof typeof PEOPLE].area].zone === 'continent');
@@ -183,7 +205,7 @@ export function play(every = 20_000): Newcomer {
     if (!t) { visit(def.giver); return; }
     if (t.status === 'ready' || def.goals.every((q) => q.t === 'talk' && !q.who)) {
       const who = typeof def.ender === 'string' ? def.ender : def.ender[cls];
-      if (away(who)) { if (d.zone === 'briarvale') visit('bram'); else if (g) toward(g.x, g.z, 2); return; }
+      if (away(who)) { if (d.zone === 'briarvale') { me.coach = true; visit('bram'); } else if (g) toward(g.x, g.z, 2); return; }
       visit(who); return;
     }
     const thing = d.entities.filter((e) => e.kind === 'object' && want.things.has(e.def) && e.meta.use === 'work' && !(shy.get(e.id)! > at)).sort((a, b) => a.distance - b.distance)[0];
