@@ -1,52 +1,81 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 1740ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 542ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 326ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 235ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 10199ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 4242ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1205ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 366ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 4163ms
- ✓ packages/client/test/beasts-bodies.test.ts (104 tests) 3506ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 64ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 3488ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 1521ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1164ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 74ms
- ✓ packages/client/test/account.test.ts (15 tests) 22ms
- ✓ packages/server/test/saving.test.ts (8 tests) 4102ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 4035ms
- ✓ packages/server/test/control.test.ts (9 tests) 13ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 8912ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 4831ms
-     ✓ is not where anybody lives, sells, guards or wakes up 914ms
-     ✓ one gets through on the road 2215ms
-     ✓ a browser, which knows less, lays out the same 403ms
- ✓ packages/client/test/showers.test.ts (5 tests) 12ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1452ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1424ms
- ✓ packages/server/test/planter.test.ts (2 tests) 2704ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 1323ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1240ms
- ✓ packages/client/test/flash.test.ts (4 tests) 3ms
- ✓ packages/server/test/filenames.test.ts (1 test) 7ms
+ ✓ packages/server/test/realm.test.ts (47 tests) 125971ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 5074ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1448ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1400ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9852ms
+     ✓ has something for the other two classes as well 905ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6332ms
+     ✓ has something for the other two classes as well 958ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6195ms
+     ✓ has something for the other two classes as well 753ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5290ms
+     ✓ has something for the other two classes as well 846ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6593ms
+     ✓ has something for the other two classes as well 1439ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5639ms
+     ✓ has something for the other two classes as well 1122ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6624ms
+     ✓ has something for the other two classes as well 1554ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10125ms
+     ✓ has something for the other two classes as well 877ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 4290ms
+     ✓ has something for the other two classes as well 961ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6311ms
+     ✓ has something for the other two classes as well 766ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5008ms
+     ✓ has something for the other two classes as well 816ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 3792ms
+     ✓ has something for the other two classes as well 800ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6050ms
+     ✓ has something for the other two classes as well 732ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 4672ms
+     ✓ has something for the other two classes as well 738ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 4312ms
+     ✓ has something for the other two classes as well 658ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5723ms
+     ✓ has something for the other two classes as well 888ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 1816ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 467ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 418ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 411ms
+   ✓ a place to hold and somebody to walk with (2)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 592ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 550ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 416ms
+     ✓ gives nobody the quest of another class 396ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 352ms
+     ✓ a stable takes one to every stone one has touched, its own included 473ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 394ms
 
- Test Files  16 passed (16)
-      Tests  359 passed (359)
-   Start at  04:11:06
-   Duration  54.61s (tests 69%, import 20%, transform 12%)
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  04:09:54
+   Duration  129.22s (tests 98%, transform 2%)
 
