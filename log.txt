@@ -1,121 +1,68 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (26 tests) 10862ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 10101ms
-stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
-Highmoor: enemy pressure rises from 0 to 30 of 100.
-Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
-Ashen Ford: the land passes from nobody to the enemy.
-Ashen Ford: the enemy builds an Outpost.
-Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
-Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
-Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
-Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
-Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
-Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
-Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
-Millbrook: all enemies there except bosses move 20% faster for 2 game days.
-Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
-A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+ ✓ packages/shared/test/items.test.ts (36 tests) 3058ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 995ms
+   ✓ what enemies drop (5)
+     ✓ every enemy names a table, and every table can be rolled for everybody 473ms
+   ✓ merchants (2)
+     ✓ sell each class what was made for it, plain things first, and never at a loss 365ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 529ms
+ ✓ packages/server/test/pieces.test.ts (36 tests) 39325ms
+   ✓ the stampede at Goldmeadow (5)
+     ✓ leaves somebody alone who has done nothing about the boars yet 4519ms
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 587ms
+     ✓ shows where Agnes is, and she comes for whoever has turned one of hers round and stayed out on the track 5497ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 634ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 557ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1709ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 6597ms
+   ✓ over a real connection (14)
+     ✓ stack is seen by whoever is there, and throws nobody out 5307ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10407ms
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 28ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 410ms
+ ✓ packages/client/test/quick-batch.test.ts (6 tests) 251ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 96ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 9001ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5074ms
+     ✓ predicts Disengage to the centimetre 1869ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1704ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/client/test/director.test.ts (13 tests) 11ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 28322ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 8608ms
+     ✓ one address cannot take all places, nor sit on many without joining 12173ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1172ms
+     ✓ so is an enemy, and another one takes its place 1112ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5255ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 3257ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 1023ms
+     ✓ come out the same when they are worked out a second time 865ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 552ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 37, pigeon sparrow deer jay rabbit squirrel crow hen frog gull
 
- ✓ packages/server/test/dm.test.ts (24 tests) 1960ms
-   ✓ the levers (4)
-     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 787ms
-     ✓ spawn_world_boss: in the open, under his own name, measured by the crowd, slain or gone after two days 384ms
- ✓ packages/server/test/server.test.ts (15 tests) 49709ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 6416ms
-     ✓ serves static files without ever leaving the folder 612ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4497ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3448ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 19582ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 863ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 5683ms
-     ✓ shows other players running, jumping and stopping 1374ms
-     ✓ bounds a client that sends commands 10x too fast 4321ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 620ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 675ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 518ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 575ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 516ms
- ✓ packages/server/test/quests.test.ts (8 tests) 854ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 719ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 314ms
- ✓ packages/client/test/beasts-bodies.test.ts (104 tests) 5584ms
-   ✓ the bestiary (97)
-     ✓ mount_wyvern: a parent before every child, weights that add up, and a skin that is closed over its bones 313ms
-     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 363ms
- ✓ packages/server/test/open.test.ts (52 tests) 38444ms
-   ✓ the open country of hollowdown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 1237ms
-   ✓ the open country of sallowfen (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 543ms
-   ✓ the open country of elderwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 334ms
-   ✓ the open country of skerrow (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 552ms
-   ✓ the open country of dawnreach (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 564ms
-   ✓ the open country of highmarch (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 470ms
-   ✓ the open country of amberveldt (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 541ms
-   ✓ the open country of jadewater (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 502ms
-   ✓ the open country of sunscar (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 481ms
-   ✓ the open country of frostmere (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 519ms
-   ✓ the open country of gloamwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 461ms
-   ✓ the open country of palewaste (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 543ms
-   ✓ the open country of cinderlands (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 558ms
-   ✓ the open country of stormcrown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 596ms
-   ✓ the open country of wyrmspine (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 415ms
-   ✓ the open country of riven (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 548ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 1259ms
-     ✓ put nobody into a wall, a rock or a house 3133ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 1025ms
-     ✓ leave the places of a much weaker neighbour in peace 18983ms
-     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 345ms
-     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 330ms
-     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 378ms
-     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 411ms
-     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 371ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 51ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 5379ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 2178ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 2010ms
- ✓ packages/client/test/account.test.ts (15 tests) 34ms
- ✓ packages/server/test/firstSteps.test.ts (4 tests) 5638ms
-   ✓ the first five minutes of a warrior (1)
-     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 4834ms
-   ✓ Pip (1)
-     ✓ runs along to the gate and no further, and is there when one comes back 535ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 10ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 508ms
- ✓ packages/client/test/skeleton-upload.test.ts (1 test) 6ms
- ✓ packages/client/test/flash.test.ts (4 tests) 6ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 57ms
+ ✓ packages/client/test/vale-company.test.ts (3 tests) 582ms
+   ✓ small animals keep one company (3)
+     ✓ is there along every road of the vale, and changes with the ground 565ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 12ms
+ ✓ packages/server/test/names.test.ts (4 tests) 187ms
+ ✓ packages/server/test/fightLength.test.ts (15 tests) 1193ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 62ms
 
- Test Files  16 passed (16)
-      Tests  494 passed (494)
-   Start at  02:48:25
-   Duration  139.06s (tests 87%, import 8%, transform 5%)
+ Test Files  15 passed (15)
+      Tests  206 passed (206)
+   Start at  02:49:08
+   Duration  100.61s (tests 87%, import 8%, transform 5%)
 
