@@ -14,7 +14,7 @@ const carries = (p: PlayerEntity): boolean => p.tales.active.some((t) => t.id ==
 export const KETTLE: Piece = {
   id: 'piece:kettle', title: 'Like a Kettle', at: { x: -84, z: 186 }, r: 38, everyMs: 11 * 60_000, atOnce: true,
   meant: (p) => carries(p) && !p.self.combat,
-  begin(_zone, run) { run.text = 'The basket has begun to hum'; run.of = NICE.length; },
+  begin(_zone, run) { run.text = 'The basket has begun to hum'; run.of = NICE.length; /* It is wherever I am: no arrow back to the middle of it. */ run.aim = null; },
   tick(zone, run) {
     const age = zone.now - run.stepAt, all = crewOf(zone, run);
     if (all.length === 0) return zone.now - run.began > TEMPER_MS ? 'bad' : null;
