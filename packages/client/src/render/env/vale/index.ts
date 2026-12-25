@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { FOOTPRINTS, TOWN, VALE_CELL, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, leanAt, leanOf, SPREAD, standsOn, valeHeight, valeLand, valeScatter, valeSmall, valeStanding, valeVillages, type Room, type Stand, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
-import { PAINTED, viewFocus, worldUniforms } from '../../materials/index.ts';
+import { OTHER, PAINTED, viewFocus, worldUniforms } from '../../materials/index.ts';
 import { feelGround, noSoil, setSoil } from '../../materials/contact.ts';
 import { createFalling } from '../continent/weather.ts';
 import { noRoof, noWeather, underRoof, weatherOver } from '../showers.ts';
@@ -209,7 +209,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       eye.copy(camera ? camera.position : focus);
       sunk.update(dt, { eye, water: zone.under?.water(eye.x, eye.z) ?? null, day: 1 - hours.night, mood, sun: lights.sun, hemi: lights.hemi, over, ground: zone.under!, who: focus });
       rain.set(eye, 0.8 + 0.5 * w.fall, below || sunk.on ? 0 : 0.9 * w.fall, 0, 0, 0, hours.night);
-      LAMPLIGHT.value = 0.45 + 0.8 * hours.gold + 4.2 * hours.night;
+      LAMPLIGHT.value = OTHER ? 0.4 * hours.gold + 3.6 * hours.night : 0.45 + 0.8 * hours.gold + 4.2 * hours.night;
       air.update(x, z, weather.lamps, mood.fog, hours.night); probe.after?.('light');
     },
     dispose() {

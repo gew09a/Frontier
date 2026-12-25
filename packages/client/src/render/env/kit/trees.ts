@@ -2,6 +2,7 @@ import { mulberry32, type Rng } from '@frontier/shared';
 import { card, finely, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
 import { skin, type Detail } from './carpentry.ts';
 import { vine } from './curve.ts';
+import { byGrown, GROWS } from '../../materials/way.ts';
 import { part, type Prop } from './prop.ts';
 
 /**
@@ -27,6 +28,7 @@ interface Clump { at: V3; r: number; flat: number }
 
 /** Leaves of one clump: many small sprays at every angle, darker underneath, over a heart that only stops the sky from showing through. */
 function leafage(r: Rng, c: Clump, middle: V3, leaf: Leaves, d: Detail, sway: Paint['sway'], thin = 1, old = false): Prop {
+  if (GROWS) { leaf = [between(leaf[0], leaf[1]), leaf[1], between(leaf[1], leaf[2])]; thin *= byGrown(1, 0.62, 1.05); }
   const size = c.r * (d ? 1.05 : 0.8) * (old ? 1.16 : 1), n = Math.max(4, Math.round((d ? 13 : 27) * thin)), ry = c.r * c.flat, kind = old ? 'canopy' : thin < 0.6 ? 'twigs' : 'broadleaf', out: Prop = [], tones: Poly[] = [0, 1, 2].map(() => ({ p: [], f: [], g: [], uv: [], crease: 0 }));
   if (thin > 0.85 && !d) out.push(part(xf(rock(r, c.r * 0.5, { detail: 0, cuts: 0, rough: 0.14, squash: [1, c.flat, 1] }), { p: c.at }), { c: leaf[1], v: 0.02, top: 0.08, sway, round: middle, surf: 'leaf' }));
   const turn = r() * TAU;
@@ -36,7 +38,7 @@ function leafage(r: Rng, c: Clump, middle: V3, leaf: Leaves, d: Detail, sway: Pa
     const up: V3 = [X + (r() - 0.5) * 1.5, y * 0.7 + (r() - 0.35) * 1.1, Z + (r() - 0.5) * 1.5], face: V3 = [r() - 0.5, (r() - 0.5) * 1.2, r() - 0.5], light = y + (r() - 0.5) * 0.8;
     card(kind, [c.at[0] + X * c.r * k, c.at[1] + y * ry * k - s * 0.18, c.at[2] + Z * c.r * k], up, face, s, s, tones[light > 0.35 ? 2 : light > -0.45 ? 1 : 0]);
   }
-  tones.forEach((t, i) => { if (t.f.length) out.push(part(t, { c: i === 0 ? leaf[1] : leaf[i as 1]!, v: i === 0 ? 0.08 : 0.2, top: 0, sway, round: middle })); });
+  tones.forEach((t, i) => { if (t.f.length) out.push(part(t, { c: i === 0 ? leaf[1] : leaf[i as 1]!, v: GROWS ? 0.07 : i === 0 ? 0.08 : 0.2, top: 0, sway, round: middle })); });
   return out;
 }
 
@@ -124,7 +126,7 @@ function growing(o: Growth, seed: number, d: Detail): Prop {
   const on = (t: number): V3 => { const q = Math.min(path.length - 1.001, t * (path.length - 1)), i = Math.floor(q), a = path[i]!, b = path[i + 1]!, k = q - i; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
   const clumps: Clump[] = [], spin = r() * TAU;
   for (let i = 0; i < o.limbs; i++) {
-    const t = o.from + ((1 - o.from) * i) / Math.max(1, o.limbs - 1), top = i === o.limbs - 1, dead = r() < (o.bare ?? 0), a = spin + i * 2.4 + (r() - 0.5) * 0.7, L = h * o.reach * (top ? 0.45 : 1.15 - 0.5 * t) * (0.8 + r() * 0.4), X = Math.sin(a), Z = Math.cos(a), s = on(t), rise = top ? 1.1 : 0.42 + r() * 0.5;
+    const t = o.from + ((1 - o.from) * i) / Math.max(1, o.limbs - 1), top = i === o.limbs - 1, dead = r() < (o.bare ?? 0) + (GROWS ? byGrown(0.04, 0.34, 0) : 0), a = spin + i * 2.4 + (r() - 0.5) * 0.7, L = h * o.reach * (top ? 0.45 : 1.15 - 0.5 * t) * (0.8 + r() * 0.4), X = Math.sin(a), Z = Math.cos(a), s = on(t), rise = top ? 1.1 : 0.42 + r() * 0.5;
     // From afar a crown hides its own limbs; only the bare ones are drawn.
     const seen = !d || dead || top || i < 2;
     const k1 = 0.42 + r() * 0.16, bend = gnarl * L * 0.3 * (r() - 0.5), m: V3 = [s[0] + X * L * k1 + Z * bend, s[1] + L * rise * 0.34, s[2] + Z * L * k1 - X * bend], e: V3 = [s[0] + X * L * 0.92, s[1] + L * rise * 0.85, s[2] + Z * L * 0.92], thick = o.trunk * (0.56 - 0.3 * t);

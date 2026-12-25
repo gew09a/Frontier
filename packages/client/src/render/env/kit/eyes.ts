@@ -1,5 +1,6 @@
 import { block, join, xf, type V3 } from '../../materials/geo/index.ts';
-import { lit, timber, type Detail } from './carpentry.ts';
+import { lit, timber, windowAt, type Detail } from './carpentry.ts';
+import { BUILDS } from '../../materials/way.ts';
 import { part, type Prop } from './prop.ts';
 
 /**
@@ -15,6 +16,7 @@ export const hasEyes = (id: string): boolean => LIVED.has(kindOf(id)) || STORED.
 
 /** A small window without shutters, as behind and at the sides, where nobody has paid for more. */
 export function peep(w: number, h: number, p: V3, yaw: number, d: Detail, dark = false): Prop {
+  if (BUILDS && !dark) return windowAt(w, h, p, yaw, d, null);
   const t = { p, r: [0, yaw, 0] as V3 }, out: Prop = [part(xf(block(w, h, 0.07), t), dark ? { c: '#17130f', v: 0.02, surf: 'none', glow: 0 } : d ? lit : { ...lit, glow: 0.6 })];
   if (!d) out.push(part(xf(join(xf(block(w + 0.26, 0.11, 0.2, { bev: 0.02 }), { p: [0, h / 2 + 0.05, 0] }), xf(block(w + 0.3, 0.1, 0.24, { bev: 0.02 }), { p: [0, -h / 2 - 0.05, 0.02] }), ...[-1, 1].map((s) => xf(block(0.1, h, 0.17), { p: [s * (w / 2 + 0.04), 0, 0] })), block(0.05, h, 0.12), ...(dark ? [] : [block(w, 0.05, 0.11)])), t), timber));
   return out;
