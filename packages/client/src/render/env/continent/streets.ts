@@ -3,7 +3,7 @@ import { BOOKS, REGION_IDS, contHeight, layTown, planOf, surfaceIn, townOf, type
 import { cultureOf, type CultureId } from '@frontier/shared/settlements';
 import { PATH_UP, STONES_UP, fromSpot, halfAt, madeOf, surfaceOf, type Surface, type Town } from '@frontier/shared/town';
 import type { Steps } from '../../../steps.ts';
-import { createPavingMaterial } from './paving.ts';
+import { createPavingMaterial, type LitBy } from './paving.ts';
 
 /**
  * What people walk on where they live, as something one can stumble over: earth with ruts, cobbles that get fewer towards the
@@ -115,8 +115,8 @@ function* build(t: Town, s: Surface, high: (x: number, z: number) => number = co
 }
 
 /** The same for villages that stand somewhere else: Briarvale has a land of its own. */
-export function* villageSteps(all: readonly Town[], high: (x: number, z: number) => number): Steps<{ object: THREE.Group; dispose(): void }> {
-  const object = new THREE.Group(), material = createPavingMaterial(); object.name = 'village ground';
+export function* villageSteps(all: readonly Town[], high: (x: number, z: number) => number, lit: LitBy): Steps<{ object: THREE.Group; dispose(): void }> {
+  const object = new THREE.Group(), material = createPavingMaterial(lit); object.name = 'village ground';
   for (const [i, t] of all.entries()) { const job = build(t, surfaceOf(t), high); let group: THREE.Group; for (;;) { const q = job.next(); if (q.done) { group = q.value; break; } yield (i + q.value) / all.length; } for (const m of group.children) (m as THREE.Mesh).material = material; object.add(group); }
   return { object, dispose() { for (const g of object.children) for (const m of g.children) (m as THREE.Mesh).geometry.dispose(); material.dispose(); } };
 }

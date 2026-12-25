@@ -113,15 +113,17 @@ const FRAG = /* glsl */`
   sPos = vGround; sSlope = pTilt * near_; sGloss = gloss * 0.7;
 }
 `;
-export function createPavingMaterial(): THREE.MeshToonMaterial {
+/** Where the lamplight stands written, if not in the continent's own ground: a square sheet with one number a pixel, its corner and its size in metres, and how dark it is. */
+export interface LitBy { sheet: { value: THREE.Texture }; at: { value: THREE.Vector4 }; night: { value: number } }
+export function createPavingMaterial(lit?: LitBy): THREE.MeshToonMaterial {
   const m = createWorldMaterial({
-    key: 'town-paving', surfaced: false,
+    key: lit ? 'village-paving' : 'town-paving', surfaced: false,
     patch: (s) => {
-      Object.assign(s.uniforms, { uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uNight: lightUniforms.uNight });
+      Object.assign(s.uniforms, lit ? { uNear: lit.sheet, uNearAt: lit.at, uNight: lit.night } : { uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uNight: lightUniforms.uNight });
       s.vertexShader = s.vertexShader.replace('void main() {', `${VERT}\nvoid main() {`)
         // From far off the land is drawn in larger squares: a street lies a little higher there, or a hill would come up through it.
         .replace('#include <project_vertex>', 'vWay = aWay; vSort = aSort; vGround = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;\ntransformed.y += 0.42 * smoothstep( 90.0, 340.0, distance( vGround, cameraPosition ) );\n#include <project_vertex>');
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${PARS}\nvoid main() {`).replace('#include <color_fragment>', FRAG);
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${PARS}\nvoid main() {`).replace('#include <color_fragment>', lit ? FRAG.replace('texture2D( uNear, q ).a', 'texture2D( uNear, q ).r') : FRAG);
     },
   });
   m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -4;
