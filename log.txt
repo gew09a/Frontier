@@ -1,10 +1,17 @@
-gudgeon    warrior L13 ordinary: won 32 of 32, 49 s, low 70 %, potions 0.0 | hurt by, % of all health: blow:gudgeon 14, e_silt_spit 5, e_undertow 4, e_tail_sweep 4, blow:gudgeon_fry 2, blow:gone 1
-scrivener  warrior L13 ordinary: won 32 of 32, 67 s, low 35 %, potions 1.0 | hurt by, % of all health: h_pages 52, e_margin_note 14, blow:scrivener 9, e_read_name 5, e_ink_rain 3, e_quill_cut 2, blow:blotted_copy 1, inked 1, blow:gone 0
-precentor  warrior L13 ordinary: won 32 of 32, 80 s, low 37 %, potions 0.9 | hurt by, % of all health: e_sour_note 26, h_procession 25, blow:precentor 17, e_open_throat 9
-cellarer   warrior L13 ordinary: won 32 of 32, 49 s, low 69 %, potions 0.0 | hurt by, % of all health: blow:cellarer 19, e_stave_in 9, h_keg 3, e_last_orders 0
-abbot      warrior L13 ordinary: won 32 of 32, 67 s, low 45 %, potions 0.6 | hurt by, % of all health: blow:abbot 17, h_toll 14, e_absolution 7, e_high_water 5, e_crozier 5, e_last_rites 5, blow:gone 3, e_cold_hands 1, blow:drowned_novice 1
-gudgeon    warrior L14 ordinary: won 32 of 32, 46 s, low 75 %, potions 0.0 | hurt by, % of all health: blow:gudgeon 11, e_undertow 4, e_silt_spit 4, e_tail_sweep 3, blow:gudgeon_fry 2, blow:gone 1
-scrivener  warrior L14 ordinary: won 32 of 32, 64 s, low 34 %, potions 1.0 | hurt by, % of all health: h_pages 58, e_margin_note 12, blow:scrivener 7, e_ink_rain 3, e_read_name 3, e_quill_cut 2, blow:blotted_copy 1, inked 1, blow:gone 0
-precentor  warrior L14 ordinary: won 32 of 32, 73 s, low 40 %, potions 0.8 | hurt by, % of all health: h_procession 28, e_sour_note 21, blow:precentor 14, e_open_throat 8
-cellarer   warrior L14 ordinary: won 32 of 32, 44 s, low 75 %, potions 0.0 | hurt by, % of all health: blow:cellarer 15, e_stave_in 8, h_keg 2
-abbot      warrior L14 ordinary: won 32 of 32, 63 s, low 51 %, potions 0.3 | hurt by, % of all health: h_toll 15, blow:abbot 13, e_absolution 7, e_crozier 4, e_high_water 4, e_last_rites 4, blow:gone 2, e_cold_hands 1, blow:bell_thrall 1
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/edges.test.ts (6 tests) 35506ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17982ms
+     ✓ ranger at 0 ms round trip 14419ms
+     ✓ mage at 120 ms round trip 19530ms
+     ✓ ranger at 120 ms round trip 15217ms
+     ✓ mage at 200 ms round trip 20575ms
+     ✓ ranger at 200 ms round trip 15457ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  13:40:53
+   Duration  38.02s (tests 94%, transform 5%, import 1%)
+
