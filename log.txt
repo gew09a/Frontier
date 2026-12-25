@@ -1,7 +1,5 @@
-street-h {"calls":200,"triangles":4733094,"programs":49,"geometries":83,"createMs":5426,"updateMs":0.392}
-gate-h {"calls":85,"triangles":1784739,"createMs":5426,"updateMs":0.663}
-farm-h {"calls":61,"triangles":1305024,"createMs":5426,"updateMs":0.23}
-wood-h {"calls":59,"triangles":1393468,"createMs":5426,"updateMs":0.155}
-lake-h {"calls":70,"triangles":1418095,"createMs":5426,"updateMs":0.17}
-hill-h {"calls":109,"triangles":1755592,"createMs":5426,"updateMs":0.15}
-hold-h {"calls":50,"triangles":911198,"createMs":5426,"updateMs":0.18}
+{"kind":"pack","name":"ossuary_2","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":11.852,"low":0.872590794640
+{"kind":"pack","name":"wheel_guard","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":17.070000000000004,"low":
+{"kind":"pack","name":"rest_walk","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":13.315999999999999,"low":0.
+{"kind":"pack","name":"rest_west","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":10.742000000000003,"low":0.
+{"kind":"pack","name":"rest_guard","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"secs":22.355999999999998,"low":0
