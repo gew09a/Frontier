@@ -1,10 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 7ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
+
+ ✓ packages/client/test/vale-company.test.ts (6 tests) 1207ms
+   ✓ small animals keep one company (4)
+     ✓ is there along every road of the vale, and changes with the ground 1102ms
 
  Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  03:57:45
-   Duration  174ms (transform 67%, import 17%, tests 11%, worker 5%)
+      Tests  6 passed (6)
+   Start at  03:57:35
+   Duration  4.76s (transform 61%, tests 26%, import 13%)
 
