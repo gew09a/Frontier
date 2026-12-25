@@ -42,7 +42,7 @@ void main() {
   mv.xy += ( streak > 0.0 ? dir : vec2( 0.0, 1.0 ) ) * position.y * max( streak * 0.5, w ) + ( streak > 0.0 ? side : vec2( 1.0, 0.0 ) ) * position.x * w;
   gl_Position = projectionMatrix * mv;
   float fade = smoothstep( 0.6, 2.4, near ) * ( 1.0 - smoothstep( box * 0.36, box * 0.5, distance( p, uAir ) ) ) * ( wide / w );
-  vCol = vec4( rain * vec3( 0.62, 0.68, 0.76 ) + snow * vec3( 0.92, 0.95, 1.0 ) + ash * vec3( 0.30, 0.28, 0.28 ) + sand * vec3( 0.86, 0.70, 0.46 ), on * fade * ( rain * 0.42 + snow * 0.85 + ash * 0.75 + sand * 0.30 ) );
+  vCol = vec4( rain * vec3( 0.62, 0.68, 0.76 ) + snow * vec3( 0.92, 0.95, 1.0 ) + ash * vec3( 0.30, 0.28, 0.28 ) + sand * vec3( 0.86, 0.70, 0.46 ), on * fade * ( rain * ${PAINTED ? '0.62' : '0.42'} + snow * 0.85 + ash * 0.75 + sand * 0.30 ) );
   vP = position.xy; vLong = step( 0.001, streak );
 }`;
 const FALL_FRAG = /* glsl */`
@@ -136,7 +136,7 @@ export function createWeather(): Weather {
     return g;
   };
   // Dice in order: whoever draws the first half draws every kind's share of it.
-  const FALL = 1500, GLOW = 420, BEAMS = 90;
+  const FALL = PAINTED ? 2800 : 1500, GLOW = 420, BEAMS = 90;
   let k = 0, q = 0;
   const falling = new THREE.Mesh(cloud(FALL, () => [r() - 0.5, r() - 0.5, r() - 0.5, (k++ + 0.5) / FALL]), new THREE.ShaderMaterial({ name: 'continent-falling', vertexShader: FALL_VERT, fragmentShader: FALL_FRAG, transparent: true, depthWrite: false, uniforms: { uTime: worldUniforms.uTime, uGust: gust, uAir: air, uFall: { value: new THREE.Vector4() }, uLit: { value: 1 } } }));
   const glowing = new THREE.Mesh(cloud(GLOW, () => [r() - 0.5, r() - 0.5, r() - 0.5, (q++ + 0.5) / GLOW]), new THREE.ShaderMaterial({ name: 'continent-glowing', vertexShader: GLOW_VERT, fragmentShader: GLOW_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: worldUniforms.uTime, uGust: gust, uAir: air, uGlowMix: { value: new THREE.Vector3() }, uNight: lightUniforms.uNight } }));
