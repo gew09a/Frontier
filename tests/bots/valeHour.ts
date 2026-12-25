@@ -1,11 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
-<<<<<<< HEAD
-  ABILITIES, AREAS, BRIARVALE, CONTINENT, isMeant, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
-=======
-  ABILITIES, AREAS, BRIARVALE, CONTINENT, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
->>>>>>> big
+  ABILITIES, AREAS, BRIARVALE, CONTINENT, isMeant, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../packages/server/src/sim/entities.ts';

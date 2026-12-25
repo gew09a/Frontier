@@ -40,7 +40,7 @@ describe('once round the bounds', () => {
     expect(isMeant(boars, 'greymaw', 9), 'whoever has a name').toBe(true);
     // In the place a quest leads to there are enough of them, and all but a few by the wayside count.
     for (const t of vale) for (const g of t.goals) {
-      const foes = g.t === 'kill' || g.t === 'useOn' ? g.enemies : g.t === 'collect' ? g.from : null; if (!foes || foes.includes('straw_man')) continue;
+      const foes = g.t === 'kill' || g.t === 'useOn' ? g.enemies : g.t === 'collect' ? g.from : null; if (!foes || !('area' in g) || foes.includes('straw_man')) continue;
       const there = valeSpawns().filter((s) => s.area === g.area && foes.includes(s.enemy)), meant = there.filter((s) => isMeant(t, s.enemy, s.level!));
       expect(meant.length, `${t.name}: ${g.label}`).toBeGreaterThanOrEqual(Math.min(there.length * 0.9, 5));
     }
