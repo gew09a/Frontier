@@ -1,23 +1,33 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/pieces.test.ts (41 tests) 33062ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 7514ms
-   ✓ the stampede at Goldmeadow (5)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 343ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 367ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 347ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1111ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 4284ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5305ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
+ ❯ packages/server/test/openRoads.test.ts (5 tests | 1 failed) 49299ms
+   ❯ the roads of the continent (5)
+     × have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5614ms
+     ✓ see garrisons only where a hold stands on them 851ms
+     ✓ are crossed by the Host, and not used by it 454ms
+     ✓ are walked from end to end, and nobody goes for the traveller 24192ms
+     ✓ are ridden as well, and nobody goes for the rider 17047ms
 
- Test Files  1 passed (1)
-      Tests  41 passed (41)
-   Start at  16:57:02
-   Duration  36.94s (tests 90%, transform 8%, import 2%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/openRoads.test.ts > the roads of the continent > have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young
+AssertionError: expected 2485 to be greater than 3200
+ ❯ packages/server/test/openRoads.test.ts:24:19
+     22|     expect(bad).toEqual([]);
+     23|     // They have gone back, and not away: something to fight is still …
+     24|     expect(angry).toBeGreaterThan(3200);
+       |                   ^
+     25|   }, 300_000);
+     26|   it('see garrisons only where a hold stands on them', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  16:56:52
+   Duration  53.38s (tests 93%, transform 6%, import 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/openRoads.test.ts,title=packages/server/test/openRoads.test.ts > the roads of the continent > have nobody beside them who attacks%2C and nobody further out who notices a traveller two levels too young,line=24,column=19::AssertionError: expected 2485 to be greater than 3200%0A ❯ packages/server/test/openRoads.test.ts:24:19%0A%0A
