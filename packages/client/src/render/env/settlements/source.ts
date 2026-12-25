@@ -10,7 +10,7 @@ import type { Yard } from '../continent/ways.ts';
 
 interface Shown { cells: Map<string, Built[]>; clears: Map<string, { x: number; z: number; r: number }[]>; yards: Yard[] }
 /** A metropolis builds in white and gold what a city builds in grey. Same footprints. */
-const GILDED: Readonly<Record<string, KitId>> = { stone_wall: 'metro_wall', stone_gate: 'metro_gate', round_tower: 'metro_tower', keep: 'metro_keep', guildhall: 'metro_guildhall', chapel: 'metro_chapel' };
+const GILDED: Readonly<Record<string, KitId>> = { stone_wall: 'metro_wall', stone_gate: 'metro_gate', round_tower: 'metro_tower', keep: 'metro_keep', guildhall: 'metro_guildhall', chapel: 'metro_chapel', town_hall: 'metro_town_hall', minster: 'metro_minster', great_tower: 'metro_great_tower', great_gate: 'metro_great_gate' };
 const at = (x: number, z: number): string => `${Math.floor(x / CELL_M)},${Math.floor(z / CELL_M)}`;
 const push = <T>(m: Map<string, T[]>, k: string, v: T): void => { const l = m.get(k); if (l) l.push(v); else m.set(k, [v]); };
 

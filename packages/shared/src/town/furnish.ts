@@ -2,6 +2,7 @@ import { cos, sin } from '../exact.ts';
 import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import { mulberry32, type Rng } from '../rng.ts';
 import { LOW } from './kinds.ts';
+import { richAt } from './landmarks.ts';
 import { widthAt } from './plots.ts';
 import { hypot, Grid, alongYaw, areaOf, clash, cornersOf, far, from, mix, seenFrom, within, type Pt, type Rect } from './shape.ts';
 import type { Boundary, Door, Patch, Path, Placed, Plot, TownInput, TownLand } from './types.ts';
@@ -59,7 +60,7 @@ export class Ground {
 }
 
 /** Where the door of each kind of house is, by the look its seed gives it: metres to the right of its middle. */
-const DOOR: Readonly<Partial<Record<StructureKind, readonly number[]>>> = { cottage: [-1.3, 1.4, -1.3], townhouse: [-0.95, 1.1, -0.95], fine_house: [-0.95, 1.05, -0.95], gable_house: [-1.45, 1.45], high_house: [-1.45, 1.45], longhouse: [0, 0], inn: [1.5], store: [2.5], armory: [1.1], watch_house: [1.1], lodge: [-0.9], stables: [-1.25], harbour_house: [-1.6], mage_tower: [-1.77] };
+const DOOR: Readonly<Partial<Record<StructureKind, readonly number[]>>> = { cottage: [-1.3, 1.4, -1.3], townhouse: [-0.95, 1.1, -0.95], fine_house: [-0.95, 1.05, -0.95], gable_house: [-1.45, 1.45], high_house: [-1.45, 1.45], longhouse: [0, 0], inn: [1.5], store: [2.5], armory: [1.1], watch_house: [1.1], lodge: [-0.9], stables: [-1.25], harbour_house: [-1.6], mage_tower: [-1.77], merchant_house: [-1.45, 1.45] };
 export const doorAt = (kind: StructureKind, seed: number, s = 1): number => { const d = DOOR[kind]; return d ? d[seed % d.length]! * s : 0; };
 
 export interface Stood { u: number; v: number; turn: number; hx: number; hz: number; /** The step before the door, and where it is on the plot. */ door: Pt; du: number; dv: number }
@@ -141,7 +142,7 @@ function burgage(g: Ground, p: Plot, o: TownInput, r: Rng): void {
   // Whoever has money builds higher, and nobody builds what his neighbour has.
   // In a city he builds higher than everybody, and so does everybody: a town that has become one has torn down its houses, one at a time, and put three storeys where each of them was.
   const tall = o.stage >= 6 && mulberry32(p.seed + 77)() < ({ market: 0.92, main: 0.88, side: 0.66, lane: 0.4 })[p.address], kind: StructureKind = eaves ? 'cottage' : hw > 5 && r() < (p.address === 'market' ? 0.2 : 0.12) ? (r() < 0.5 ? 'fine_house' : 'townhouse') : 'gable_house', scale = (k: StructureKind): number => Math.max(0.9, Math.min(1.16, hw / (halvesOf(k).hx * 2))); let look = (p.id * 3 + (p.seed % 2)) % 8; if (look === 5 && p.address !== 'market') look = 6; if (low && look % 3 === 1) look = 3;
-  const u = side * (pass / 2), seed = Math.floor(r() * 1e6) * 8 + look, h = (tall ? house(g, p, 'high_house', u, back, { s: scale('high_house'), seed }) : null) ?? house(g, p, kind, u, back, { s: scale(kind), seed }) ?? house(g, p, 'gable_house', u, back, { s: 0.9, seed: look }); if (!h) { green(g, p, o, r); return; }
+  const u = side * (pass / 2), seed = Math.floor(r() * 1e6) * 8 + look, rich = o.lots !== undefined && mulberry32(p.seed + 78)() < richAt(p, o, o.stage), h = (rich ? house(g, p, 'merchant_house', u, back, { s: scale('merchant_house'), seed: p.address === 'market' ? seed - (seed % 2) : seed }) : null) ?? (tall ? house(g, p, 'high_house', u, back, { s: scale('high_house'), seed }) : null) ?? house(g, p, kind, u, back, { s: scale(kind), seed }) ?? house(g, p, 'gable_house', u, back, { s: 0.9, seed: look }); if (!h) { green(g, p, o, r); return; }
   const rear = back + h.hz * 2, end = p.d - 0.45;
   if (pass) { const mu = -side * (w / 2 - pass / 2), a = at(mu, back + 0.6); g.put('alley_arch', a.x, a.z, p.yaw, { s: Math.max(0.74, pass / 2.4), seed: 3 * y.seed() + (r() < 0.5 ? 2 : 1), any: true }); g.paths.push({ points: [at(mu, -0.1), at(mu, rear + 1.5)], half: Math.min(0.85, pass / 2 - 0.12), laid: true }); g.block({ ...at(mu, rear / 2), yaw: p.yaw, hx: pass / 2 - 0.2, hz: rear / 2 }, true); }
   // By the door there is a bench, a barrel, somebody's work: the street belongs to those who live in it.
@@ -194,7 +195,7 @@ function trade(g: Ground, p: Plot, o: TownInput, r: Rng): void {
   if (p.kind === 'tithe_barn') { manor(g, p, o, r); return; }
   if (p.kind === 'tree_ring') { corner(g, p, r); return; }
   const kind = p.kind!, { hx, hz } = halvesOf(kind), at = (u: number, v: number): Pt => from(p, u, -v), yaw = p.yaw, seed = (): number => Math.floor(r() * 1e6), side = p.seed % 2 ? 1 : -1, spare = Math.max(0, p.w / 2 - hx - 0.25);
-  const land = o.most <= 4, home = p.use === 'house', free = kind === 'chapel' ? 0 : home || kind === 'stables' || kind === 'smithy' || kind === 'inn' ? side * spare : 0, /* The steward's ground may be shallow: nothing stands further back than it reaches. */ room = p.lot === undefined ? 99 : Math.max(0.12, p.d - hz * 2 - 0.2), deep = Math.min(room, kind === 'chapel' ? 4.4 : land ? 1.2 + r() * 1.6 : 0.12 + r() * 0.5), look = seed(), h = [0, 1.4, 2.8, -1, 4.2].reduce<Stood | null>((got, back) => got ?? house(g, p, kind, back < 0 ? 0 : free, Math.min(room, deep + Math.max(0, back)), { seed: look, sure: true, more: home ? {} : { open: true } }), null);
+  const land = o.most <= 4, home = p.use === 'house', free = kind === 'chapel' ? 0 : home || kind === 'stables' || kind === 'smithy' || kind === 'inn' ? side * spare : 0, /* The steward's ground may be shallow: nothing stands further back than it reaches. */ room = p.lot === undefined ? 99 : Math.max(0.12, p.d - hz * 2 - 0.2), deep = Math.min(room, kind === 'chapel' ? 4.4 : kind === 'minster' ? Math.max(0.5, Math.min(3, p.d - hz * 2 - 0.5)) : kind === 'great_tower' ? 0.25 : land ? 1.2 + r() * 1.6 : 0.12 + r() * 0.5), look = seed(), h = [0, 1.4, 2.8, -1, 4.2].reduce<Stood | null>((got, back) => got ?? house(g, p, kind, back < 0 ? 0 : free, Math.min(room, deep + Math.max(0, back)), { seed: look, sure: true, more: home ? {} : { open: true } }), null);
   if (!h) { green(g, p, o, r); return; }
   if (kind === 'inn') { const b = at(h.du + 1.7, land ? 0.7 : -0.25); g.put('ale_pole', b.x, b.z, p.yaw, { seed: 1, gap: 0 }); }
   if (land) for (let i = 0; i < 9; i++) { const q = seenFrom(p, mix(mix(p.quad[0], p.quad[1], 0.06 + r() * 0.88), mix(p.quad[3], p.quad[2], 0.06 + r() * 0.88), 0.55 + r() * 0.4)), b = at(q[0], -q[1]); if (r() < 0.45) g.tree(b.x, b.z, 'about', r(), 1); else g.put('garden_bush', b.x, b.z, r() * 6, { seed: seed(), gap: 0.2 }); }
@@ -208,7 +209,8 @@ function trade(g: Ground, p: Plot, o: TownInput, r: Rng): void {
     case 'smithy': yard('gravel'); last(); put('anvil_block', mu, 2.6); put('grind_stone', mu + side * 0.6, 4.6, 0.5); put('rain_barrel', free - side * (hx + 0.5), 3.4); put('coal_sacks', mu, b0 + 1.3); put('cart', free, b0 + 2.4, 1.4); put('log_pile', -mu * 0.7, b0 + 1); put('tool_rack', free + side * 1.4, b0 + 0.45, Math.PI); break;
     case 'stables': { yard('gravel'); const v1 = p.d - 0.6; g.patches.push({ ...at(0, (b0 + v1) / 2), yaw, hx: p.w / 2 - 0.4, hz: (v1 - b0) / 2, of: 'soil' }); g.run('fence', at(-p.w / 2 + 0.3, b0 + 0.6), at(p.w / 2 - 0.3, b0 + 0.6), p.seed + 5); put('trough', mu, 3.2, Math.PI / 2); put('haystack', mu, 6.2, 0, 0.8); put('horse_line', 0, (b0 + v1) / 2 + 0.6); put('trough', -mu * 0.8, b0 + 2); put('cart', mu, 9.4, 0.2); break; }
     case 'inn': { yard(); last(); put('barrels', free - side * (hx + 0.9), 2.4); put('cart', mu, b0 + 1.2, 0.3); put('barrels', free, b0 + 1); put('crates', free + side * 2.4, b0 + 1); put('log_pile', free - side * 2.6, b0 + 0.95); put('wash_line', 0, p.d - 1.5); break; }
-    case 'chapel': churchyard(g, p, o, h, r); return;
+    case 'chapel': case 'minster': churchyard(g, p, o, h, r); return;
+    case 'great_tower': g.patches.push({ ...at(0, p.d / 2), yaw, hx: p.w / 2 - 0.2, hz: p.d / 2 - 0.1, of: 'yard' }); for (const s of [-1, 1]) { const b = at(s * (hx + 0.75), 0.9); g.put('lamp_post', b.x, b.z, yaw, { large: true, gap: 0.05 }); } put('stone_bench', hx + 1.1, p.d * 0.5, -Math.PI / 2); return;
     case 'guildhall': last(); for (const s of [-1, 1]) { const b = at(s * (hx + 0.7), b0 - 1); g.put('rain_barrel', b.x, b.z, yaw); } g.tree(at(0, p.d - 2).x, at(0, p.d - 2).z, 'about', r(), 0.9); break;
     case 'store': case 'storehouse': case 'warehouse': case 'harbour_house': last(); put('crates', -hx + 0.7, b0 + 1.1); put('barrels', hx - 0.8, b0 + 1); put('hand_cart', 0, b0 + 1.4, 0.3); put('sack_heap', 1.6, b0 + 1.2); put('crates', hx - 1.4, p.d - 1.6); break;
     case 'armory': { last(); const v = p.d - 1.4; put('training_dummy', -1.8, v); put('training_dummy', 0, v + 0.2); put('archery_butt', 2.2, v); put('weapon_rack', -hx + 1.2, b0 + 0.6, Math.PI); break; }

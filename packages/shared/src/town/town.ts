@@ -9,6 +9,7 @@ import { ON_MARKET, setCamp, setMarket, type MarketSpots } from './market.ts';
 import { CORNERED, ELSEWHERE, HOMES, THIN, askedFor, cutPlots, isPlaced, undivided } from './plots.ts';
 import { hypot, Grid, Line, clash, deepIn, cornersOf, evenly, far, from, mix, offPiece, seenFrom, toPiece, toRim, within, type Pt, type Rect } from './shape.ts';
 import { placesOf, setPlaces, type Places } from './growing.ts';
+import { gateAt, signsOf } from './landmarks.ts';
 import { REACH, halfAt, layWays, rooted, type Net, type Ways } from './streets.ts';
 import { plant } from './trees.ts';
 import type { Door, Market, Placed, Plot, Steps, Street, Strip, Town, TownInput, TownLand } from './types.ts';
@@ -40,7 +41,7 @@ export function* townSteps(asked: TownInput, given: TownLand, look: { culture: C
   const theirs = asked.beside, land: TownLand = theirs?.length ? { ...given, taken: (x, z) => theirs.some((s) => hypot(s.x - x, s.z - z) < hypot(asked.x - x, asked.z - z) * s.share) || !!given.taken?.(x, z) } : given;
   const luck = (what: string) => mulberry32(hashString(`${asked.id}:${what}`)), base = plan ?? (yield* laid(asked, land)), o: TownInput = { ...asked, x: base.x, z: base.z }, { net, market: place } = base.ways, wanted = askedFor(o).filter((q) => q.from <= o.stage).map((q) => q.kind);
   // A town that grows has its plan for good; what stands on it, and that its green is a green still, belongs to the day.
-  const market = place && base.places ? { ...place, green: o.stage <= 4 } : place, missing = [...base.missing], all = base.places ? base.plots.map((p): Plot => { const s = p.lot === undefined ? undefined : o.stands?.[p.lot]; return { ...p, ...(p.lot === undefined ? {} : { state: s ? s.state : 'free' }), kind: s?.kind ?? p.kind }; }) : base.plots;
+  const market = place && base.places ? { ...place, green: o.stage <= 4 } : place, missing = [...base.missing], signs = signsOf(base.places ? base.plots : [], place ?? o, o.stage), all = base.places ? base.plots.map((p): Plot => { const s = p.lot === undefined ? signs.get(p.id) : o.stands?.[p.lot]; return { ...p, ...(p.lot === undefined ? (s?.state ? { state: s.state } : {}) : { state: s ? s.state : 'free' }), kind: s?.kind ?? p.kind }; }) : base.plots;
   yield; const g = new Ground(land, (p) => net.edge(p)), here = net.streets.filter((s) => s.from <= Math.max(3, o.stage));
   for (const s of here) blockStreet(g, s);
   // Where a street comes out on the market place one has to get past.
@@ -66,7 +67,8 @@ export function* townSteps(asked: TownInput, given: TownLand, look: { culture: C
   if (o.wall && plots.length > 0) {
     const wall = yield* encloseSteps(o.wall, mid, boxes, here.map((s) => ({ points: s.line.points as Pt[], half: s.half + s.more, inner: s.kind !== 'main' })), open, luck('wall'));
     yield;
-    for (const w of wall.pieces) { g.structures.push(w); g.block({ x: w.x, z: w.z, yaw: w.yaw, ...halvesOf(w.kind, w.s) }); } gates.push(...wall.gates); rim = wall.line; r = Math.max(r, ...wall.line.map((p) => far(p, o)));
+    const roads = here.filter((s) => s.kind === 'main').map((s) => s.line);
+    for (const q of wall.pieces) { const w = base.places ? { ...q, kind: gateAt(q.kind, q, roads, o.stage) } : q; g.structures.push(w); g.block({ x: w.x, z: w.z, yaw: w.yaw, ...halvesOf(w.kind, w.s) }); } gates.push(...wall.gates); rim = wall.line; r = Math.max(r, ...wall.line.map((p) => far(p, o)));
   } else for (const s of here.filter((q) => q.kind === 'main')) for (const end of [0, 1] as const) if (s.out[end]) { const at = lastHouse(plots, s, end, o), p = s.line.on(at), d = s.line.dir(at), k = end ? 1 : -1; gates.push({ x: p.x, z: p.z, yaw: atan2(d.ux * k, d.uz * k) }); }
   for (const q of gates) { g.keep(q.x, q.z, 4.5); const p = from(q, 4.8, 4.4); g.put('signpost', p.x, p.z, q.yaw, { large: true, seed: hashString(o.id) % 97 }); }
   yield;
@@ -139,7 +141,7 @@ function back(g: Ground, p: Plot): number { const own = g.structures.find((s) =>
 function blockStreet(g: Ground, s: Street): void { for (let i = 1; i < s.line.points.length; i += 2) { const a = s.line.points[i - 1]!, b = s.line.points[Math.min(i + 1, s.line.points.length - 1)]!, l = far(a, b); if (l > 0.1) g.block({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, yaw: atan2(b.x - a.x, b.z - a.z), hx: halfAt(s, s.line.at[i]!) - 0.1, hz: l / 2 + 0.1 }); } }
 function lastHouse(plots: readonly Plot[], s: Street, end: 0 | 1, o: TownInput): number { const mid = s.line.near(o).s, ats = plots.map((p) => s.line.near(p)).filter((n) => n.d < 9).map((n) => n.s); return end ? Math.min(s.line.length - 1, Math.max(mid + 12, ...ats) + 9) : Math.max(1, Math.min(mid - 12, ...ats) - 9); }
 
-const HOUSE_DOOR: ReadonlySet<string> = new Set<string>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'gable_house', 'high_house', ...ELSEWHERE]);
+const HOUSE_DOOR: ReadonlySet<string> = new Set<string>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'gable_house', 'high_house', 'merchant_house', ...ELSEWHERE]);
 /** The houses an author has asked for by no other name than "cottage": the nearest there are. */
 function named(g: Ground, wanted: readonly StructureKind[], missing: string[]): void {
   for (const kind of [...HOMES, ...ELSEWHERE]) { const want = wanted.filter((k) => k === kind).length; for (let i = 0; i < want; i++) { const name = i === 0 ? kind : `${kind}#${i + 1}`; if (g.doors.has(name)) continue; const other = [...g.doors].filter(([n]) => HOUSE_DOOR.has(n.split('#')[0]!)), d = other[(i * 7 + 3) % Math.max(1, other.length)]; if (d) g.doors.set(name, d[1]); else missing.push(kind); } }
