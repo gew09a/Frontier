@@ -55,6 +55,9 @@ function onward(zone: Zone, foes: readonly EnemyEntity[]): void {
     for (const e of foes) if (e.march) { e.march.path = [...e.march.path, { x, z }]; if (e.march.arrived) { e.march.arrived = false; e.state = 'idle'; } }
     return;
   }
+  // Hemmed in all round, as at the end of a lane between two walls: back the way they came.
+  const back = m.path.slice(Math.max(0, m.path.length - 14), -1).reverse(), long = back.reduce((n, p, i) => n + Math.hypot(p.x - (back[i - 1] ?? end).x, p.z - (back[i - 1] ?? end).z), 0);
+  if (long > 25) { for (const e of foes) if (e.march) { e.march.path = [...e.march.path, ...back]; if (e.march.arrived) { e.march.arrived = false; e.state = 'idle'; } } return; }
   // At the edge of the world there is nowhere left to go: they rest, and put their weapons away.
   for (const e of foes) if (e.march?.arrived) { e.march = null; e.state = 'idle'; }
 }

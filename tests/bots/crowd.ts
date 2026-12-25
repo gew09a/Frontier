@@ -57,6 +57,8 @@ export async function gather(url: string, place: CrowdPlace, players: number, o:
   await wait(1200);
   const kits = bots.map((_, i) => abilitiesForClass(CLASS_IDS[i % CLASS_IDS.length]! as ClassId).filter((a) => a.levelReq <= 5 && !a.effects.some((e) => e.t === 'dash'))), nextAt = bots.map((_, i) => i * 37), goals = homes.map((h) => ({ ...h })), restUntil = bots.map(() => 0);
   let n = 0;
+  // Sixty people are through with thirty wolves in a minute, and then nobody is fighting: new ones every little while.
+  const again = setInterval(() => { if (fighting) bots[0]?.send({ t: 'dev', cmd: { k: 'resetZone' } }); }, 9000);
   const think = setInterval(() => {
     const now = performance.now();
     n++;
@@ -85,7 +87,7 @@ export async function gather(url: string, place: CrowdPlace, players: number, o:
       b.moveToward(g.x, g.z);
     }
   }, 100);
-  return { bots, x: mx, z: mz, async stop() { clearInterval(think); await Promise.all(bots.map((b) => b.close())); } };
+  return { bots, x: mx, z: mz, async stop() { clearInterval(think); clearInterval(again); await Promise.all(bots.map((b) => b.close())); } };
 }
 
 // ── What it costs the server ────────────────────────────────────────────────────
