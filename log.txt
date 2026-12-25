@@ -1,90 +1,30 @@
-73:00  L19          -> to Sculley Dace with The Company Regrets (142 m)
-74:07  L19  done    The Company Regrets
-74:07  L19  gear    Pilgrim's Hood (rare head 19)
-74:09  L19  gear    Pilgrim's Hood (rare head 19)
-74:10  L19          -> a golden mark: Odger Tull (46 m)
-74:37  L19  quest   That's Full
-        offered at level 19, meant for 18
-74:40  L19          -> That's Full: Fort Splinter taken (229 m)
-track -3519,-202 -3528,-207 -3528,-207 -3516,-221 -3485,-230 -3454,-231 -3421,-234 -3395,-253 -3372,-276 -3349,-300 -3321,-317 -3292,-333 -3263,-349 -3237,-368 -3219,-396 -3207,-426 -3197,-458 -3187,-489 -3179,-521 -3176,-543 -3176,-576 -3174,-590 -3173,-591 -3173,-591 -3173,-591 -3129,-646 -3129,-6
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-mage: level 19 after 75 min, 5 deaths, 147 kills, 11 quests, 48164 coins; xp discovery 7580, quest 27110, kill 31160, objective 2480
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 32:56  19 at 72:56
-more than 3 min without news: 5:51-9:48 after Lift a Corner; 20:56-28:46 after A Minute and a Bit of Clay; 28:46-32:56 after Bronze Band of Hail (uncommon finger 17); 39:28-46:04 after The Mother of the Rows; 48:01-51:19 after The Speaking Stones; 66:38-70:55 after Somebody Said Yes
-time: walk 56%, fight 25%, read 7%, rest 5%, work 4%, idle 3%, dead 1%; words 5% of it all, the rest of the reading is buttons and lessons (rewards 2.7%, offers 2.6%, buttons 1.4%, shops 0.1%, clothes 0.1%); walking with nobody and nothing near 197 s
-min  walk fight read rest work  alone  where | new
-  0    51    0    6    0    0    14  Rootholm | level level 17; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; foe Moss Bear; foe Mast Boar; f
-  1    42   14    0    0    0     0   | foe Deathwatch Beetle; foe Small Change; foe Host Crossbow; foe Ash Levy; foe Fire-Pot Boy; foe Toll Captain; foe Twice-Fired; foe Fern Wolf; person Garrick Lock; foe Handprint Pike; foe Ash Hound; event died
-  2    27    6   22    0    1     0  The Silk Water | person Cade of the Hollow Beech; done Eleven Stools; quest Nobody Signs Them Out; foe Swaddler; foe Stitcher; place The Silk Water; foe Bobbin
-  3    35   16    0    0    9     0  The Silk Water | foe Sapper
-  4    32   16    0    0    9     0  The Silk Water | 
-  5    38    0   20    0    0     0  The Silk Water, The Moth Lofts | place The Moth Lofts; done Nobody Signs Them Out; quest Lift a Corner
-  6    42    9    0    0    8     0  The Silk Water | 
-  7    43    7    0    0    9     3  The Silk Water | 
-  8    40   13    0    0    5     0  The Silk Water | 
-  9    53    7    0    0    0     0  The Silk Water | foe Landlord
- 10    47   13    0    0    1     0  The Leaffall | place The Leaffall; foe Camp Sergeant; foe Stoker; person Elspet Yarrow
- 11    20   23    0    9    1     0  The Leaffall, The Listening Stones | event died; place The Listening Stones; foe Hollow-Tree Bats
- 12    36   11    0    2    1     0  The Leaffall, The Listening Stones | event died; event rootpit falls after 4:26
- 13    22   24    0   12    2     0  The Leaffall | 
- 14    31   27    0    0    2     0  The Leaffall | 
- 15    23   16   12    0    0     0  The Leaffall | foe Spoons; event died; person Ines of the Wet Alder; done I Saw Ground; event About a Beech
- 16    55    5    0    0    0    18  Rootholm, The Heart's Ground | event About a Beech: He has crossed out the beech. (good); foe Quick Resin; foe Fairlight Tapper; place The Heart's Ground; foe Fairlight Cooper; foe Fairlight Lampman; foe Fairlight Marksman
- 17    13   13   14    0    1     0  The Heart's Ground, Rootholm | event died; quest Ready to Go Home; person Marl of the Twice-Struck
- 18    28   20    0   10    1     8  Rootholm, The Heart's Ground | person Yarrow of the Three Sisters; person Quennel Ashby-Low
- 19    41   16    2    0    1     1  The Heart's Ground, The Weeping Rows | gear Worsted Hood of the Bell Rope (uncommon head 19); place The Weeping Rows
- 20    28    9   21    0    1     0  The Weeping Rows, The Rent Table | foe Distrainer; place The Rent Table; person Wenna of the Bent Thorn; done Lift a Corner; quest A Minute and a Bit of Clay
- 21    21   24    0   13    2     2  The Rent Table | 
- 22    40   17    0    0    2     1  The Rent Table | 
- 23    25   20    0   12    3     1  The Rent Table | 
- 24    37   20    0    0    3     0  The Rent Table | 
- 25    50    9    0    0    2     1  The Rent Table | 
- 26    49   10    0    0    2     0  The Rent Table | 
- 27    43   15    0    0    2     1  The Rent Table | 
- 28    40   17    2    0    1     2  The Rent Table | gear Bronze Band of Hail (uncommon finger 17)
- 29    43   14    0    0    1     0  The Rent Table | 
- 30    30   16    0    0   11     1  The Rent Table | 
- 31    42    7    0    0    8     1  The Rent Table | 
- 32    30   23    0    0    6     1  The Rent Table, The Weeping Rows | level level 18
- 33    40    9    0    0   10     0  The Weeping Rows | 
- 34    29   22    0    3    4     2  The Weeping Rows | 
- 35    24   12   21    0    1     3  The Weeping Rows, The Rent Table, Moss Gate | done A Minute and a Bit of Clay; quest The Right Side of the Bed; foe Ringer; foe Bark Stripper; foe Walking Windfall; place Moss Gate
- 36    32   11    0   10    1     1  Moss Gate, The Named Wood | place The Named Wood
- 37    33   20    0    0    5     0  The Named Wood, The Rent Table | foe Rain Toad
- 38    35   23    0    0    2     0  The Rent Table, The Stumps | foe Stump Light; place The Stumps
- 39    31   27    0    0    2     2  The Stumps | foe Emptied Oak; foe The Mother of the Rows
- 40    46   13    0    0    1     0  The Stumps | 
- 41    20   27    0   11    1     0  The Stumps | 
- 42    29   17    0   13    1     0  The Stumps | 
- 43    36   23    0    0    2     0  The Stumps | 
- 44    33   26    0    0    1     3  The Stumps | 
- 45    31   24    0    0    2     1  The Stumps | 
- 46    10   19    0   24    3     0  The Stumps | event Leaning on the House: They are coming; event Leaning on the House: Wave 1 of 3; event Leaning on the House: It has gone quiet. Sit down for a moment; event Leaning on the House: Wave 2 of 3; event Leaning on the House: Wave 3 of 3
- 47    48   10    0    0    1     0  The Stumps | 
- 48    45   11    0    0    1     0  The Speaking Stones, The Stumps, The Named Wood | place The Speaking Stones
- 49    34   23    0    0    2     0  The Named Wood, The Rent Table | 
- 50    27   26    5    0    2     0  The Rent Table | 
- 51    20    8   28    0    1     2  The Rent Table, The Weeping Rows | done The Right Side of the Bed; quest The First Tap
- 52    28   23    0    7    2     0  The Weeping Rows | 
- 53    44    9    5    1    1    12  The Weeping Rows, Mossmouth | place Mossmouth; person Coll Tarrant; person Tide Board; person Wilmot Dace; person Odger Tull; person Petra Vell
- 54    26    0   29    0    0     0  Mossmouth | done Till Your Eyes Water; quest Oil From No Fish; quest Washing in the Pits
- 55    32   24    2    0    2    16  Mossmouth, The Spill | place The Spill; gear Candleblessed Band (rare finger 17)
- 56     9   32    0   17    2     0  The Spill | 
- 57    16   22    0   19    1     0  The Spill | foe Factor Prewett
- 58    17   22    0   14    7     0  The Spill | 
- 59    39   12    0    0    6     0  The Spill, The Swallowed Tower | place The Swallowed Tower
- 60    41    4   13    0    1     6  The Swallowed Tower, The Spill, Mossmouth | done Oil From No Fish
- 61    28    9   17    0    0    12  Mossmouth, The Spill | quest Bungs
- 62    47    0    0    0   10     0  The Spill | person Ambrose Finch
- 63    28   26    0    5    2     0  The Spill | 
- 64    21   15   13    8    1     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch
- 65    40    8    0   11    1     0  The Spill, Mossmouth | 
- 66    28    0   27    0    0     6  Mossmouth, The Spill | done Lost in Transit; quest Somebody Said Yes
- 67    20   27    0    3    8     0  The Spill | 
- 68    19   18    0   21    1     3  The Spill | 
- 69    34   22    0    0    2    12  The Spill | 
- 70    34    9   16    0    1     9  The Spill, Mossmouth | done Somebody Said Yes
- 71    40    0   16    0    0     7  Mossmouth | quest An O That Doesn't Close; person Sculley Dace; quest The Company Regrets
- 72    32   27    0    0    1     8  Mossmouth, The Spill | level level 19
- 73    43   10    5    0    1    16  The Spill, Mossmouth | 
- 74    36    0   20    0    0    20  Mossmouth | done The Company Regrets; gear Pilgrim's Hood (rare head 19); gear Pilgrim's Hood (rare head 19); quest That's Full
+Running 6 tests using 1 worker
+
+(node:3323) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.2m)
+  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (32.4s)
+  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (35.9s)
+  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (1.0m)
+  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (5.2s)
+  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.5m)
+
+  6 passed (5.9m)
