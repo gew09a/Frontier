@@ -1,102 +1,60 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+27:26  L35          -> a golden mark: Corrie Latimer (39 m)
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+        offered at level 35, meant for 35
+29:33  L35          -> a golden mark: Corrie Latimer (39 m)
+        offered at level 35, meant for 35
+track -1967,-2056 -1968,-2058 -1966,-2055 -1964,-2052 -1963,-2049 -1961,-2047 -1960,-2046 -1960,-2044 -1959,-2043 -1958,-2041 -1957,-2040 -1957,-2039 -1956,-2038 -1956,-2038 -1955,-2037 -1955,-2036 -1
 
-Running 30 tests using 1 worker
-
-(node:2970) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   1 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (8.0s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓   2 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.8s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   3 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.8s)
-(node:3381) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   4 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.9s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓   5 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.3s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   6 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.9s)
-(node:3762) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓   7 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.9s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓   8 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.4s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.0s)
-(node:4150) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.8s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.4s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  12 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.9s)
-(node:4539) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  13 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.8s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  14 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.3s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  15 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.0s)
-(node:4929) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  16 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.5s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  17 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.2s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  18 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.8s)
-(node:5316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  19 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.6s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  20 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.3s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  21 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.9s)
-(node:5721) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  22 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.6s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  23 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.2s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  24 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.9s)
-(node:6109) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  25 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.6s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  26 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.2s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  27 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.7s)
-(node:6497) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-    freeze 300 ms: recon max 0.00 cm, corrections 0
-  ✓  28 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.3s)
-    freeze 700 ms: recon max 0.00 cm, corrections 0
-  ✓  29 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.4s)
-    freeze 1300 ms: recon max 0.00 cm, corrections 0
-  ✓  30 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.9s)
-
-  30 passed (4.0m)
+warrior: level 35 after 30 min, 0 deaths, 0 kills, 0 quests, 37000 coins; xp discovery 1080
+levels: 35 at 0:00  35 at 0:00
+more than 3 min without news: 0:13-30:00 after Signed For
+time: walk 6%, fight 0%, read 92%, rest 0%, work 0%, idle 2%, dead 0%; words 80% of it all, the rest of the reading is buttons and lessons (offers 79.8%, buttons 12.3%); walking with nobody and nothin
+min  walk fight read rest work  alone  where | new
+  0     1    0   57    0    0     0  Lastlight | level level 35; place Lastlight; place Candlecross; person Corrie Latimer; quest Signed For
+  1     0    0   60    0    0     0  Lastlight | 
+  2     8    0   50    0    0     4  Lastlight | 
+  3     0    0   60    0    0     0  Lastlight | 
+  4     8    0   50    0    0     4  Lastlight | 
+  5     0    0   60    0    0     0  Lastlight | 
+  6     8    0   50    0    0     4  Lastlight | 
+  7     0    0   60    0    0     0  Lastlight | 
+  8     8    0   50    0    0     4  Lastlight | 
+  9     0    0   60    0    0     0  Lastlight | 
+ 10     8    0   50    0    0     4  Lastlight | 
+ 11     0    0   60    0    0     0  Lastlight | 
+ 12     8    0   50    0    0     4  Lastlight | 
+ 13     0    0   60    0    0     0  Lastlight | 
+ 14     8    0   50    0    0     4  Lastlight | 
+ 15     0    0   60    0    0     0  Lastlight | 
+ 16     8    0   50    0    0     4  Lastlight | 
+ 17     0    0   60    0    0     0  Lastlight | 
+ 18     2    0   56    0    0     2  Lastlight | 
+ 19     6    0   54    0    0     2  Lastlight | 
+ 20     0    0   60    0    0     0  Lastlight | 
+ 21     8    0   50    0    0     4  Lastlight | 
+ 22     0    0   60    0    0     0  Lastlight | 
+ 23     8    0   50    0    0     4  Lastlight | 
+ 24     0    0   60    0    0     0  Lastlight | 
+ 25     8    0   50    0    0     4  Lastlight | 
+ 26     0    0   60    0    0     0  Lastlight | 
+ 27     8    0   50    0    0     4  Lastlight | 
+ 28     0    0   60    0    0     0  Lastlight | 
+ 29     8    0   50    0    0     4  Lastlight | 
