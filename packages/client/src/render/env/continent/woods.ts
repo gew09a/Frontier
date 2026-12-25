@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Land } from '@frontier/shared';
 import { createWorldMaterial } from '../../materials/index.ts';
 import { SHARE_GLSL } from '../../materials/share.ts';
+import { GO_AWAY_GLSL } from '../sight.ts';
 import { landUniforms, SLIDE } from './ground.ts';
 import { SHEET_PX, SMALLEST, TILE_GLSL, type Portrait, type Portraits } from './impostor.ts';
 import type { Labour } from './labour.ts';
@@ -56,11 +57,11 @@ const VERT = /* glsl */`
     c.y += mix( mix( aAt.y, aFoot.x, slide( aAt.xyz, 16.0 ) ), aFoot.y, slide( aAt.xyz, 32.0 ) ) - aAt.y;
     // Fewer and larger ones in the distance: the wood stays as dense and costs less.
     float thin = smoothstep( uWoodEnd.x * 1.6, uWoodEnd.y, d ), begin = uWoodEnd.x * ( 0.90 + 0.14 * dice );
-    float come = clamp( ( begin - d ) / GOES_M, 0.0, 1.0 ), stay = min( clamp( ( uWoodEnd.y * ( 0.92 + 0.08 * dice ) - d ) / 200.0, 0.0, 1.0 ), clamp( ( fract( dice * 7.0 ) - thin * 0.55 ) / 0.06, 0.0, 1.0 ) );
+    float come = clamp( ( begin - d ) / GOES_M, 0.0, 1.0 ), stay = min( clamp( ( uWoodEnd.y * ( 0.92 + 0.08 * dice ) - d ) / 200.0, 0.0, 1.0 ), clamp( ( fract( dice * 7.0 ) - thin * 0.61 + 0.06 ) / 0.06, 0.0, 1.0 ) );
     float size = aAt.w * ( 1.0 + 0.42 * thin );
   #else
     // What the model has of the pixels the card leaves out, by the same reckoning as in env/quickBatch.ts.
-    float from = aWhat.w * 4.0 * uWoodFrom, come = floor( clamp( ( from - d ) / clamp( from * 0.2, 6.0, 120.0 ), 0.0, 1.0 ) * 127.0 + 0.5 ) / 127.0, stay = clamp( ( uWoodEnd.x * ( 0.90 + 0.14 * dice ) - d ) / GOES_M, 0.0, 1.0 );
+    float from = aWhat.w * 4.0 * uWoodFrom, come = floor( clamp( ( from - d ) / ${GO_AWAY_GLSL('from')}, 0.0, 1.0 ) * 127.0 + 0.5 ) / 127.0, stay = clamp( ( uWoodEnd.x * ( 0.90 + 0.14 * dice ) - d ) / GOES_M, 0.0, 1.0 );
     float size = aAt.w;
     // The ground gets coarser with the distance, so the foot goes a little deeper into it.
     c.y -= 0.55 * smoothstep( 170.0, 640.0, d );

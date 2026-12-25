@@ -116,7 +116,7 @@ void gather( inout vec2 p, float near ) {
   p -= g / max( length( g ), 0.05 ) * ( d - near );
 }
 `;
-const OWN = `uniform sampler2D uCoverA, uCoverB, uCoverC;\nuniform float uDim;\n${PAINTED ? LIKE_GROUND : ''}`;
+const OWN = `uniform sampler2D uCoverA, uCoverB, uCoverC;\nuniform vec2 uDim;\n${PAINTED ? LIKE_GROUND : ''}`;
 const A = 'vec4 ca = texture2D( uCoverA, uv ), cb = texture2D( uCoverB, uv ), cc = texture2D( uCoverC, uv );';
 
 const SPOT = 'float road, grade, n, worn = wornAt( b, road, grade, n ); vec3 foot = feetAt( b );';
@@ -301,7 +301,7 @@ const softer = (k: CoverKind): CoverKind => (k.name === 'fern' ? { ...k, prop: s
 const FAR: Readonly<Record<string, number>> = { 'vale-grass': 9000, tussock: 5200, 'vale-flower': 1500, wheat: 5200, fern: 900, bracken: 800, heather: 3000, moorgrass: 2200, reeds: 1600 };
 export const COVER_KINDS: CoverKind[] = PAINTED ? [...CLASSIC.filter((k) => !GONE.has(k.name) && !LUSH.some((l) => l.name === k.name)).map(softer), ...LUSH].map((k) => ({ ...k, far: FAR[k.name] })) : CLASSIC;
 /** Where shade is laid down beforehand, plants stand in it as well. */
-for (const k of COVER_KINDS) k.tint += ' vColor.rgb *= 1.0 - uDim * 0.9 * cc.b;';
+for (const k of COVER_KINDS) k.tint += ' vColor.rgb *= 1.0 - max( uDim.x, 0.5 * smoothstep( uDim.y - 9.0, uDim.y + 7.0, distance( vPos, cameraPosition ) ) ) * 0.9 * cc.b;';
 const at = (name: string) => COVER_KINDS.findIndex((k) => k.name === name);
 const GRASS = at('vale-grass'), SWARD = at('sward'), FLOWER = at('vale-flower'), WHEAT = at('wheat'), FERN = at('fern'), MUSHROOM = at('mushroom'), REEDS = at('reeds'), GLOWCAP = at('glowcap'), COBWEB = at('cobweb'), BRAMBLE = at('bramble'), BRACKEN = at('bracken'), BLUEBELL = at('bluebell'), HEATHER = at('heather'), MOORGRASS = at('moorgrass');
 

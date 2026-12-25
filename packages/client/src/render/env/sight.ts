@@ -9,5 +9,7 @@ export function lookFrom(p: { readonly x: number; readonly y: number; readonly z
 /** Over how many metres before `lod` the full shape gives way to the plain one, and over how many before `hide` the plain one to nothing. */
 export const giveWay = (lod: number): number => Math.min(16, Math.max(4, lod * 0.25));
 export const goAway = (hide: number): number => Math.min(120, Math.max(6, hide * 0.2));
+/** The same for shaders, where the card takes over what the model leaves (continent/woods.ts). */
+export const GO_AWAY_GLSL = (hide: string): string => `clamp( ${hide} * 0.2, 6.0, 120.0 )`;
 /** What comes too late comes up within so many seconds. */
 export const COMES_S = 0.7;

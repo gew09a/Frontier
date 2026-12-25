@@ -159,7 +159,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       if (plain !== (level === 0)) { foliage.sparse(level === 0); lastX = Infinity; }
       foliage.beyond(level > 2 ? 1 : level > 1 ? 0.6 : 0);
       if (level > 0) lights.reach(level > 1 ? WIDE_M : 30, level > 1 ? WIDE_SIZE : undefined);
-      plain = level === 0; DIM.value = plain ? 0.62 : 0; mood.exposure = plain ? 0.88 : 1; },
+      plain = level === 0; DIM.value.set(plain ? 0.62 : 0, level > 1 ? 48 : 28); mood.exposure = plain ? 0.88 : 1; },
     // Under somebody's roof the camera stays in the room if it can. Outside there is no ceiling.
     ceiling: (x, z) => (home === null ? (below ? (galleryDistance(x, z) < -0.2 ? below + 4.5 : -Infinity) : Infinity) : onFloor(home.s, home.room, x, z, 0.1) ? home.y + home.room.top * (home.s.kind === 'windmill' ? 2 : 1) : -Infinity),
     update(dt, timeSec, focus, camera) {
@@ -188,7 +188,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       if (dist(x - lastX, z - lastZ) > REFRESH_M) {
         lastX = x; lastZ = z;
         batch.refresh(); probe.after?.('things');
-        terrain.refresh(x, z); probe.after?.('land');
+        terrain.refresh(x, z, step > 1 ? 2.4 : 1); probe.after?.('land');
         foliage.survey(x, z); probe.after?.('grass');
         puffs.assign(batch.items, x, z); probe.after?.('smoke');
       }
@@ -212,7 +212,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       air.update(x, z, weather.lamps, mood.fog, hours.night); probe.after?.('light');
     },
     dispose() {
-      sunk.dispose(); viewFocus.on = false; DIM.value = 0; noSoil(); noWeather(); rain.dispose(); fader.done();
+      sunk.dispose(); viewFocus.on = false; DIM.value.set(0, 48); noSoil(); noWeather(); rain.dispose(); fader.done();
       worldUniforms.uFogLift.value = 0;
       object.removeFromParent();
       terrain.dispose(); ways.dispose(); foliage.dispose(); water.dispose(); hills.dispose(); batch.dispose(); life.dispose(); puffs.dispose(); air.dispose(); cover.dispose(); lights.dispose();
