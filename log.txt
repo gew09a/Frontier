@@ -1,13 +1,27 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/homes.test.ts (6 tests) 11966ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 6951ms
-     ✓ whoever has to appear where a house stands appears in the street before it 4105ms
-
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  03:44:01
-   Duration  15.21s (tests 79%, transform 17%, import 4%)
-
+server stood still for 1155 ms at tick 1
+15 s: ground ready
+21 s: everybody is there
+40 people on one hill, 6 of them flying, 0 to 200 ms, 5 min
+min 1: tick mean 5.9, p95 9.4, max 24 ms, cpu per tick 12.3 (p95 25.4) ms, skipped 0; heap 199, rss 744 MB; 40 players, 1324 enemies (295 awake), 327 cells, 526 blocks; load 1.3
+min 2: tick mean 5.6, p95 9.1, max 25 ms, cpu per tick 11.1 (p95 19.3) ms, skipped 0; heap 210, rss 772 MB; 40 players, 1501 enemies (310 awake), 400 cells, 731 blocks; load 0.7
+min 3: tick mean 6.1, p95 8.8, max 34 ms, cpu per tick 10.3 (p95 15.3) ms, skipped 0; heap 212, rss 775 MB; 40 players, 1507 enemies (299 awake), 381 cells, 589 blocks; load 0.4
+min 4: tick mean 6.4, p95 9.1, max 24 ms, cpu per tick 11.2 (p95 16.9) ms, skipped 0; heap 219, rss 779 MB; 40 players, 1843 enemies (343 awake), 444 cells, 600 blocks; load 1.1
+min 5: tick mean 6.4, p95 8.0, max 19 ms, cpu per tick 10.4 (p95 14.9) ms, skipped 0; heap 224, rss 781 MB; 40 players, 2272 enemies (364 awake), 516 cells, 642 blocks; load 0.6
+51.1 km on foot, 1.2 of them swimming, 88.3 km in the air
+239904 snapshots, 284 corrections above 5 cm, worst 107.2 cm; this process froze 8 times; 0 disconnected; traffic down 9.2 KB/s each
+   7 walking 6.7 cm: ack 1291 (+2), 11 pending, 45 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.02/0.00/-0.06, input 1.00/-0.05, dashes 0
+   7 walking 13.4 cm: ack 1295 (+4), 10 pending, 50 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.05/0.00/-0.13, input 1.00/-0.05, dashes 0
+   7 walking 10.0 cm: ack 1298 (+3), 10 pending, 51 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.09, input 1.00/-0.05, dashes 0
+   7 walking 6.7 cm: ack 1300 (+2), 11 pending, 50 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.02/0.00/-0.06, input 1.00/-0.05, dashes 0
+   7 walking 10.0 cm: ack 1303 (+3), 11 pending, 48 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.09, input 0.99/-0.11, dashes 0
+   7 walking 10.0 cm: ack 1306 (+3), 11 pending, 50 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.09, input 0.99/-0.11, dashes 0
+   7 walking 10.0 cm: ack 1309 (+3), 11 pending, 54 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.09, input 0.99/-0.11, dashes 0
+   7 walking 13.4 cm: ack 1313 (+4), 10 pending, 46 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.05/0.00/-0.13, input 0.99/-0.11, dashes 0
+   7 walking 8.0 cm: ack 1316 (+3), 10 pending, 57 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
+   7 walking 8.0 cm: ack 1319 (+3), 10 pending, 46 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
+   7 walking 8.0 cm: ack 1322 (+3), 10 pending, 50 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
+   7 walking 8.0 cm: ack 1325 (+3), 10 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
+   7 walking 8.0 cm: ack 1328 (+3), 10 pending, 46 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
+   7 walking 8.0 cm: ack 1331 (+3), 10 pending, 54 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
+   7 walking 8.0 cm: ack 1334 (+3), 10 pending, 45 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.03/0.00/-0.07, input 0.99/-0.11, dashes 0
+heap from minute 2 to the end: +14.4 MB on 4 cores
