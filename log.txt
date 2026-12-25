@@ -1,74 +1,116 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 13558ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 2405ms
-     ✓ only counts what happens in its own country 312ms
-     ✓ is one where nobody hostile walks about between the houses 340ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 303ms
-     ✓ plants a camp there, in one go with the coins it took 3066ms
-   ✓ running it (6)
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 325ms
-     ✓ lets somebody run one place only 651ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 468ms
-     ✓ is where one wakes up, once one has moved in 306ms
-     ✓ sends coaches between places that have stables 721ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 618ms
-     ✓ leave something to mend when nobody holds them 413ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 587ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 11857ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 8516ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 519ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1773ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2180ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1006ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1058ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 585ms
-   ✓ says the same to a server and to a browser that has every number off the wire 483ms
- ✓ packages/client/test/living-world.test.ts (15 tests) 113ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 53ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 30ms
- ✓ packages/shared/test/bounds.test.ts (6 tests) 3239ms
-   ✓ once round the bounds (6)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3223ms
- ✓ packages/server/test/homes.test.ts (6 tests) 13825ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 8109ms
-     ✓ whoever has to appear where a house stands appears in the street before it 4633ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 390ms
- ✓ packages/client/test/places.test.ts (5 tests) 1206ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1164ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 6ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 49 ns, height 113 ns, water 239 ns, one movement step 6.0 us, planting a cell 1.6 ms (worst 213.6), wild cell 0.24 ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 10567ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1475ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 7952ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 10972ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 10208ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 5ms
- ✓ packages/client/test/crests.test.ts (1 test) 548ms
-   ✓ roofs (1)
-     ✓ every country has something on every one of its houses, where the ridge is 547ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 5661ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 987ms
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 7376ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1855ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 3037ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 1111ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 271ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 21581ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 16281ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 5141ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 13ms
+ ✓ packages/server/test/land.test.ts (12 tests) 10917ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1333ms
+     ✓ is the same land every time 559ms
+     ✓ holds its water: no lake or river stands above the land beside it 1205ms
+     ✓ has roads one can walk from end to end 841ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 3080ms
+     ✓ has no pit one falls into and never leaves 3150ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 26945ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7375ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 6455ms
+     ✓ a rush at the target lands where the server says (0 ms) 4352ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3620ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 5169ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5875ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7456ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6228ms
+     ✓ a rush at the target lands where the server says (140 ms) 4019ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3068ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4037ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5685ms
+ ✓ packages/client/test/localplayer.test.ts (15 tests) 23ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 72141ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 14108ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 1020ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2445ms
+     ✓ is complete, reachable, readable and fair 2108ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 792ms
+     ✓ is complete, reachable, readable and fair 1711ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1746ms
+     ✓ is complete, reachable, readable and fair 1470ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 981ms
+     ✓ is complete, reachable, readable and fair 1374ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2720ms
+     ✓ is complete, reachable, readable and fair 2323ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2586ms
+     ✓ is complete, reachable, readable and fair 1777ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 3079ms
+     ✓ is complete, reachable, readable and fair 2133ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2472ms
+     ✓ is complete, reachable, readable and fair 1955ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1592ms
+     ✓ is complete, reachable, readable and fair 1566ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2341ms
+     ✓ is complete, reachable, readable and fair 1866ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 973ms
+     ✓ is complete, reachable, readable and fair 1404ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1081ms
+     ✓ is complete, reachable, readable and fair 1284ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1998ms
+     ✓ is complete, reachable, readable and fair 1730ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1827ms
+     ✓ is complete, reachable, readable and fair 1436ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 966ms
+     ✓ is complete, reachable, readable and fair 1220ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1606ms
+     ✓ is complete, reachable, readable and fair 1563ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 69ms
+ ✓ packages/client/test/crop.test.ts (3 tests) 913ms
+   ✓ what is planted round the player (3)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 899ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2166ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2087ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 436ms
+ ✓ packages/client/test/ways.test.ts (2 tests) 30ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 15ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 22ms
+ ✓ packages/shared/test/continent.test.ts (2 tests) 67ms
 
  Test Files  16 passed (16)
-      Tests  157 passed (157)
+      Tests  315 passed (315)
    Start at  14:31:39
-   Duration  87.90s (tests 86%, import 8%, transform 6%)
+   Duration  156.51s (tests 92%, import 4%, transform 3%)
 
