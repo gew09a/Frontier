@@ -1,90 +1,13 @@
-67:50  L18          -> Eye Level: Taps pulled (227 m)
-70:12  L18  gear    Riveted Hauberk of the Kiln (uncommon chest 17)
-73:20  L18          -> Being From Away: The loudest of the stones (263 m)
-74:14  L18          -> Being From Away: The loudest of the stones (120 m)
-74:16  L18          -> Leaning on the House: The beam given back (472 m)
-74:21  L18  place   The Speaking Stones
-74:26  L18  foe     Stump Light
-74:59  L18  place   The Stumps
-track -3519,-202 -3535,-205 -3555,-211 -3576,-227 -3591,-235 -3616,-256 -3647,-267 -3660,-268 -3657,-269 -3657,-269 -3654,-270 -3660,-266 -3663,-265 -3522,-225 -3532,-196 -3539,-179 -3539,-179 -3539,-179 -3555,-205 -3574,-226 -3581,-229 -3581,-229 -3580,-231 -3554,-248 -3529,-259 -3527,-263 -3527,-2
 
-warrior: level 18 after 75 min, 9 deaths, 137 kills, 7 quests, 43778 coins; xp discovery 6660, kill 23468, objective 3205, quest 17355
-levels: 16 at 0:00  16 at 0:00  2 at 0:00  16 at 0:00  17 at 0:25  18 at 43:44
-more than 3 min without news: 6:46-11:44 after Oswin Pound; 21:53-28:21 after A Very Large Hare; 28:21-31:33 after The Gardener; 35:32-40:05 after Factor Prewett; 46:03-52:14 after Lost in Transit: They have found Ambrose Finch; 70:12-74:21 after Riveted Hauberk of the Kiln (uncommon chest 17)
-time: walk 51%, fight 29%, read 5%, rest 6%, work 3%, idle 4%, dead 1%; words 3% of it all, the rest of the reading is buttons and lessons (offers 1.8%, rewards 1.6%, buttons 1.1%, lessons 0.4%, clothes 0.2%, shops 0.1%); walking with nobody and nothing near 185 s
-min  walk fight read rest work  alone  where | new
-  0    29   25    0    0    0     7  Rootholm, The Heart's Ground | level level 16; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Ysmay of the Quiet Holly; person Mari
-  1    30    0   22    0    0     2  The Heart's Ground, Rootholm | person Marl of the Twice-Struck; person Yarrow of the Three Sisters; skill Split Plate 2; skill Shield Bash 4; quest Leaning on the House; person Oda of the Split Ash; person Garn of the Hollow Beech; person Tansy of the Split Ash
-  2    24   14   10   10    1     9  Rootholm, The Heart's Ground | quest You've Missed One
-  3    22   27    0    2    0    12  The Heart's Ground, Rootholm | foe Quick Resin; event died
-  4    50   10    0    0    0     3  Rootholm, The Leaffall | foe Small Change; foe Fern Wolf; foe Moss Bear; foe Crowned Stag; foe Lamp Moth; event About a Beech; place The Leaffall; foe Spoons
-  5    29   28    0    0    0     0  The Leaffall | foe Stoker; foe Handprint Pike; foe Camp Sergeant; foe Fire-Pot Boy; foe Ash Hound; foe Host Crossbow; foe Ash Levy; foe Sapper; person Elspet Yarrow; event died
-  6    38   19    0    0    0     0  The Leaffall, The Listening Stones | place The Listening Stones; foe Landlord; foe Hollow-Tree Bats; person Oswin Pound
-  7    24   33    0    0    2     0  The Leaffall | 
-  8     9   26    0   23    2     0  The Leaffall | 
-  9    11   33    0   14    2     0  The Leaffall | 
- 10    15    7    0   13    0     9  The Leaffall | 
- 11    13    1    0    0    0     4  The Leaffall | event rootpit falls after 8:01
- 12    41    7   12    0    0     0  The Leaffall | person Ines of the Wet Alder; done I Saw Ground; gear Riveted Chausses of the Whetstone (uncommon legs 17)
- 13    38   19    1    0    1     0  The Leaffall | gear Riveted Chausses of the Whetstone (uncommon legs 17)
- 14    49   11    0    0    0     0  The Leaffall, The Ringed Acre | foe Ringer; place The Ringed Acre; foe Walking Windfall; foe Bark Stripper
- 15    30   29    0    0    1     1  The Ringed Acre | foe Deathwatch Beetle; foe Rafe Coyle
- 16    43   13    2    0    1     3  The Ringed Acre | gear Flanged Maul of the Quarry (uncommon twohand 18); event Much Better, Thank You; event Much Better, Thank You: He is holding his thumb up to the light. (good)
- 17    33    0   24    0    0    15  The Ringed Acre, Thornglade | place Thornglade; person Hew of the Nettle Oak; person Iven of the Nettle Oak; done But You'd Have More Bark; gear Courier's Brazier Stone (rare trinket 17); gear Courier's Brazier Stone (rare trinket 17); quest We Have Kept Your Tre
- 18    54    0    0    0    1     7  Thornglade | person Bettany of the Bent Thorn; foe Mast Boar; event In Arrears; event In Arrears: It has written that down. (good); foe Rain Toad
- 19    47   13    0    0    1     0  The Deep Fern | place The Deep Fern
- 20     7   39    0   10    2     1  The Deep Fern | 
- 21    31   11   11    3    1     0  The Deep Fern | person Hollis of the Long Lime; quest A Very Large Hare
- 22    50   10    0    0    1     0  The Deep Fern | 
- 23    36   23    0    0    1     0  The Deep Fern | 
- 24    47   12    0    0    1     6  The Deep Fern | 
- 25    60    0    0    0    0     2  The Deep Fern | 
- 26    28   29    0    1    2     0  The Deep Fern | 
- 27    53    0    0    7    0     0  The Deep Fern | 
- 28    58    0    0    0    0     0  The Deep Fern | foe The Gardener
- 29    43   12    0    0    5     0  The Deep Fern | 
- 30    42    8    0    0    8     0  The Deep Fern | 
- 31    46    0   12    0    0     0  The Deep Fern | done A Very Large Hare
- 32    60    0    0    0    0     6  The Deep Fern, The Weeping Rows, Mossmouth | place The Weeping Rows; place Mossmouth
- 33    24    0   32    0    0     6  Mossmouth | person Coll Tarrant; person Tide Board; person Wilmot Dace; person Odger Tull; person Petra Vell; done Till Your Eyes Water; quest Oil From No Fish
- 34    46   11    1    0    1    16  Mossmouth, The Spill | quest Washing in the Pits; place The Spill
- 35    22   29    0    7    2     0  The Spill | foe Factor Prewett
- 36    15   36    0    8    1     0  The Spill | 
- 37     4   29    0   20    4     0  The Spill | 
- 38    14   22    0   15    7     0  The Spill | 
- 39    32   16    0    5    4     0  The Spill | 
- 40    41   13    0    0    1     6  Moss Gate, The Spill, Mossmouth | place Moss Gate; person Sculley Dace
- 41    25    0   30    0    0    11  Mossmouth | done Oil From No Fish; quest Bungs
- 42    37   19    0    0    0    25  Mossmouth, The Spill | 
- 43    21   20    0   12    6     0  The Spill | level level 18
- 44    11   30    0   13    5     0  The Spill | 
- 45    28   12   13    0    3     0  The Spill | person Ambrose Finch; quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch
- 46    36   23    0    0    1     0  The Spill, Mossmouth | event Lost in Transit: They have found Ambrose Finch
- 47    41    9    6    0    0    12  Mossmouth, The Spill | 
- 48    48   10    1    0    1    10  Mossmouth, The Spill | 
- 49    11   49    0    0    0     0  The Spill | 
- 50    28   31    0    0    1     1  The Spill, Mossmouth | 
- 51    54    4    0    0    0     1  The Spill, Moss Gate | 
- 52    27   25    0    0    6     0  Moss Gate, The Named Wood, The Rent Table | place The Named Wood; place The Rent Table
- 53    15   38    0    0    6     0  The Rent Table | foe Distrainer
- 54    28   18    0    0   11     0  The Rent Table | 
- 55    21   22   10    3    2     0  The Rent Table, The Weeping Rows | person Wenna of the Bent Thorn; quest A Minute and a Bit of Clay
- 56    19   30    0    9    1     0  The Weeping Rows | event died
- 57    33   20    0    0    0     0  The Weeping Rows, The Rent Table | 
- 58    15   31    0    3    1     0  The Weeping Rows, The Rent Table | event died
- 59    13   31    0    8    1     0  The Weeping Rows, The Rent Table | event died
- 60    28   22    0    0    0     0  The Rent Table, The Weeping Rows | 
- 61    21   20    0    4    1     0  The Weeping Rows, The Heart's Ground, The Rent Table | event died
- 62    57    0    0    0    0     2  The Rent Table, The Weeping Rows, The Heart's Ground | 
- 63    14   18   20    0    0     0  The Heart's Ground, Rootholm | foe Emptied Oak; event died; done Under the Chin; skill Grit Your Teeth 1; skill Shield Slam 4
- 64    33    0   24    0    0     5  Rootholm | person Tove of the Twice-Struck; done Within Talking Distance; quest Eye Level; person Quennel Ashby-Low
- 65    17   25    0   18    1     0  The Heart's Ground | 
- 66    16   29    2   13    1     1  The Heart's Ground, The Weeping Rows | gear Bronze Pendant of the Kiln (uncommon neck 19)
- 67    20   29    0    0    1     0  The Weeping Rows, The Rent Table | event died
- 68    50   10    0    0    0     0  The Rent Table, Moss Gate, The Named Wood | 
- 69    32   16    0   12    1     0  The Named Wood | 
- 70    26   32    2    0    1     0  The Named Wood | gear Riveted Hauberk of the Kiln (uncommon chest 17)
- 71    14   24    0   11   10     0  The Named Wood | 
- 72     6   31    0   15    8     0  The Named Wood | 
- 73    36    9    0    8    5     0  The Named Wood | 
- 74    43   12    0    0    1     0  The Named Wood, The Speaking Stones, The Stumps | place The Speaking Stones; foe Stump Light; place The Stumps
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlementLayouts.test.ts (4 tests) 39525ms
+   ✓ settlements on the real land (4)
+     ✓ there are some forty places the land suggests, and every one has room for a town 14872ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 23635ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  15:07:25
+   Duration  42.57s (tests 93%, transform 6%, import 1%)
+
