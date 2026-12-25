@@ -3,6 +3,7 @@ import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
 import { contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
 import { ENEMIES, type EnemyId } from '../data/enemies.ts';
 import type { ScatterKind, Structure } from '../frontier/layout.ts';
+import { addAll } from '../lists.ts';
 import { hashString, mulberry32, type Rng } from '../rng.ts';
 import type { PersonId } from '../vale/people.ts';
 import type { ThingId } from '../vale/things.ts';
@@ -181,7 +182,7 @@ function settle(book: RegionContent): RegionPlan {
   for (const o of hubs) {
     const { name, h } = o, { id, site, exact, plan } = hubAt(book, find, o, hubs);
     places.set(id, { row: book.places[id]!, outline: { ...outlineOf(id, plan.square, plan.r + 10, { ragged: 0.08 }), long: 1.06 }, hub: plan });
-    structures.push(...plan.structures); guards.push(...plan.guards); villagers.push(...plan.villagers);
+    addAll(structures, plan.structures); addAll(guards, plan.guards); addAll(villagers, plan.villagers);
     // Beside a roadside stone nobody puts up a second one: that one moves in with them, and gets their name.
     const milestone = exact.id === id ? sitesOf(region).find((s) => s.kind === 'waystone' && !stones[s.id] && hypot(s.x - plan.square.x, s.z - plan.square.z) < 60) : undefined;
     if (exact.id === id && !milestone) sites.push({ id, kind: h.kind === 'camp' ? 'camp' : 'village', region, x: plan.square.x, z: plan.square.z, yaw: plan.stone.yaw, r: Math.round(plan.r), name: h.name });
@@ -207,7 +208,7 @@ function settle(book: RegionContent): RegionPlan {
     const a = places.get(`${region}:${from}`)?.hub?.square, ends = to === 'road' && a ? roadEnds(a, 900) : [], b = ends[0] ?? places.get(`${region}:${to}`)?.hub?.square, free = (x: number, z: number): boolean => regionAt(x, z) === region && safe.every((s) => !s.town || hypot(s.x - x, s.z - z) > s.r + 1 || s.through?.(x, z));
     const best = a && b ? out(from, b).flatMap((p) => (ends.length ? ends : out(to, a)).flatMap((q) => { const l = laneBetween(p, q, free), w = l && bridged(l); return w ? [w] : []; })).sort((p, q) => p.lane.length + p.spans.length * 25 - q.lane.length - q.spans.length * 25)[0] : undefined;
     if (!best) { complain(`lanes: no way on foot from "${from}" to "${to}"`); return []; }
-    spans.push(...best.spans);
+    addAll(spans, best.spans);
     for (const q of evenly(best.lane, 3)) { worn.push({ x: q.x, z: q.z, r: 2.1 }); taken.push({ x: q.x, z: q.z, r: 3 }); clearings.push({ x: q.x, z: q.z, r: 3 }); }
     return [best.lane];
   });
@@ -215,7 +216,7 @@ function settle(book: RegionContent): RegionPlan {
   const lonely = [...places].flatMap(([id, p]) => { const h = p.hub, name = id.slice(region.length + 1); if (!h || draft.hubs[name]!.roving) return []; const gates = h.gates.length ? h.gates.map((g) => ({ x: g.x + sin(g.yaw) * 3, z: g.z + cos(g.yaw) * 3 })) : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: h.square.x + sin(i * 0.785) * (h.r + 2), z: h.square.z + cos(i * 0.785) * (h.r + 2) })); return [h.square, ...gates].some((g) => contRoadDistance(g.x, g.z) < NEAR_ROAD_M || (lanes.length > 0 && toLines(lanes, g.x, g.z, NEAR_ROAD_M + 1) < NEAR_ROAD_M)) ? [] : [{ name, gates }]; });
   const climbs: Spot[][] = [];
   if (lonely.length) { const own = [...places.values()].flatMap((p) => (p.hub ? [p.hub] : [])), home = waysHome(region, lonely, lanes, own, tilledIn(own)); for (const w of home) {
-    spans.push(...w.spans); if (w.steep) climbs.push(w.lane); else lanes.push(w.lane);
+    addAll(spans, w.spans); if (w.steep) climbs.push(w.lane); else lanes.push(w.lane);
     // The post with the arms stood where somebody has now trodden a way: it stands beside it.
     for (const q of own) for (const t of q.structures) if (t.kind === 'signpost') { let n = w.lane[0]!; for (const c of evenly(w.lane, 0.5)) if (hypot(c.x - t.x, c.z - t.z) < hypot(n.x - t.x, n.z - t.z)) n = c; const d = hypot(t.x - n.x, t.z - n.z); if (d >= 4.4) continue; const u = d > 0.1 ? (t.x - n.x) / d : cos(t.yaw), v = d > 0.1 ? (t.z - n.z) / d : -sin(t.yaw); t.x = Math.round((n.x + u * 4.4) * 20) / 20; t.z = Math.round((n.z + v * 4.4) * 20) / 20; }
     for (const q of evenly(w.lane, 3)) { worn.push({ x: q.x, z: q.z, r: 2.1 }); taken.push({ x: q.x, z: q.z, r: 3 }); clearings.push({ x: q.x, z: q.z, r: 3 }); } } for (const l of lonely) if (!home.some((w) => w.name === l.name)) complain(`hub "${l.name}": no way on foot to any road`); }
@@ -366,7 +367,7 @@ function settle(book: RegionContent): RegionPlan {
     region, tilled: tilledIn(towns), towns: towns.map((t) => ({ x: t.square.x, z: t.square.z, r: t.r })), structures, planted, clearings, lanes, ways, tracks, bare,
     feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests, ...hearts, ...Object.values(stones), ...sitesOf(region), ...spawns, ...spawns.flatMap((s) => (s.route ? evenly(s.route, 3) : []))],
   });
-  const heads = headsOf(region, [...people.values(), ...wakes, ...things, ...structures.filter((q) => q.kind === 'waystone'), ...sitesOf(region).filter((q) => q.kind === 'waystone' || q.kind === 'bridge'), ...lanes.flatMap((l) => evenly(l, 4))]); structures.push(...heads.springs); for (const s of heads.springs) clearings.push({ x: s.x, z: s.z, r: 6 * s.s });
+  const heads = headsOf(region, [...people.values(), ...wakes, ...things, ...structures.filter((q) => q.kind === 'waystone'), ...sitesOf(region).filter((q) => q.kind === 'waystone' || q.kind === 'bridge'), ...lanes.flatMap((l) => evenly(l, 4))]); addAll(structures, heads.springs); for (const s of heads.springs) clearings.push({ x: s.x, z: s.z, r: 6 * s.s });
   for (const s of heads.stones) { planted.push({ kind: 'boulder', x: s.x, z: s.z, s: Math.round(s.s * 100) / 100, seed: Math.abs(Math.round(s.x * 7 + s.z)) % 4096 }); clearings.push({ x: s.x, z: s.z, r: 2.5 }); }
   // Black thorn comes up where something is wrong with the ground. Everywhere else what grows over things is a bramble. (The small ones are glass that lightning has left in the sand.)
   if (!BLACK_THORN.has(region)) for (const q of structures) if (q.kind === 'thorn_wall' && q.s > 0.75) { q.kind = 'bramble'; q.s = Math.round(q.s * 78) / 100; }
@@ -376,7 +377,7 @@ function settle(book: RegionContent): RegionPlan {
   const went = new Map(laid.went.map((w) => [`${Math.round(w.from.x * 1000)} ${Math.round(w.from.z * 1000)}`, w]));
   for (let i = clearings.length - 1; i >= 0; i--) { const c = clearings[i]!, w = went.get(`${Math.round(c.x * 1000)} ${Math.round(c.z * 1000)}`); if (!w) continue; const f = sizeOf(w.from.kind, w.from.s); if (Math.abs(c.r - hypot(f.hx, f.hz) - 2) > 0.25) continue; if (w.to) clearings[i] = { x: w.to.x, z: w.to.z, r: c.r }; else clearings.splice(i, 1); }
   // Then what lies between the things: only where somebody has thought about what the places are made of.
-  if (spreads(book)) all.push(...between({ region, places, towns, standing: [...all, ...laid.others], own: laid.own, planted, clearings, worn, lanes, ways, bare, spawns, feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests], hearts }));
+  if (spreads(book)) addAll(all, between({ region, places, towns, standing: [...all, ...laid.others], own: laid.own, planted, clearings, worn, lanes, ways, bare, spawns, feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests], hearts }));
   // A foot is no more exact than twenty centimetres, and that is a third less to write down.
   const fifth = (v: number): number => Math.round(v * 5) / 5; worn.forEach((q, i) => { worn[i] = { x: fifth(q.x), z: fifth(q.z), r: fifth(q.r) }; });
   // Nor is the room a tree leaves; but what lies round a building follows from the building, and is not written down at all (bake.ts).

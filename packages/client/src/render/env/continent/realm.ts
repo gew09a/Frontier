@@ -1,4 +1,4 @@
-import { BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, liftAt, piecesOfSpan, planOf, regionAt, townOf, townPieces, troddenOf, wonderFloors, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
+import { addAll, BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, liftAt, piecesOfSpan, planOf, regionAt, townOf, townPieces, troddenOf, wonderFloors, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
 import { halfAt, madeOf, toRim, type Town } from '@frontier/shared/town';
 import { structureFeed, type Built } from './feed.ts';
 import { hungUp } from './flags.ts';
@@ -95,7 +95,9 @@ function tall(s: Structure, style: StyleId): Built[] {
 /** And round what stands between the houses: nobody grows daisies among the cabbages, and under an arch it is always bare. */
 const TROD: Readonly<Partial<Record<StructureKind, number>>> = { garden: 2.5, gravestone: 1.6, alley_arch: 1.9, yard_gate: 2, bench: 1.4, tavern_table: 2, tree_ring: 3.4, statue: 4.2, cart: 1.8, crates: 1.4, barrels: 1.4, log_pile: 1.6, campfire: 2.6, haystack: 1.8, net_rack: 1.8, fish_rack: 1.8, pelt_rack: 1.7, horse_line: 2.6, training_dummy: 1.5, archery_butt: 1.6, weapon_rack: 1.7, awning: 2.6, rune_stone: 1.5, ore_cart: 1.9, candle_cluster: 1.5,
   // Round what Hollowdown is known for (wonders.ts).
-  hedge_arch: 3, topiary: 1.9, barge: 3.4, mill_wheel: 3, grand_stand: 4.4, rosette_post: 1.6, basket_heap: 2.6, osier_rack: 2.4, horn_arch: 3.2, straw_ewe: 1.7, ogre_table: 5, aunt_stone: 3, triple_tree: 5, wheel_post: 2.2, penny_hand: 4, hay_cover: 4.2, harvest_wagon: 3.4, tread_crane: 4, tor_stack: 9, skull_gate: 3, grave_light: 1.3, stone_shepherd: 2.4 };
+  hedge_arch: 3, topiary: 1.9, barge: 3.4, mill_wheel: 3, grand_stand: 4.4, rosette_post: 1.6, basket_heap: 2.6, osier_rack: 2.4, horn_arch: 3.2, straw_ewe: 1.7, ogre_table: 5, aunt_stone: 3, triple_tree: 5, wheel_post: 2.2, penny_hand: 4, hay_cover: 4.2, harvest_wagon: 3.4, tread_crane: 4, tor_stack: 9, skull_gate: 3, grave_light: 1.3, stone_shepherd: 2.4,
+  // And the Elderwood.
+  moss_gate: 4.6, root_throne: 3.4, barrel_stack: 3, resin_still: 3.6, spoon_table: 4.4, great_spoon: 1.3, ear_stone: 2.6, silk_bale: 2.4, great_stump: 4, last_lamp: 1.5, char_ring: 5 };
 
 /** Shows it until the returned function is called. */
 export function showRealm(): () => void {
@@ -107,7 +109,7 @@ export function showRealm(): () => void {
     // A mark stands in a town: whoever stands in the middle of a maze is somebody else.
     for (const q of p.places.values()) for (const s of q.hub?.structures ?? []) if (s.kind === 'statue') marks.add(s);
     for (const q of p.places.values()) if (q.hub?.town) { towns.push(q.hub); for (const s of q.hub.structures) builder.add(s); }
-    for (const y of yardsOf(p)) yards.push(y); for (const y of wonderFloors(p)) yards.push(y);
+    addAll(yards, yardsOf(p)); addAll(yards, wonderFloors(p));
     for (const s of p.spans.flatMap(piecesOfSpan)) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k), one = { s, region }; if (l) l.push(one); else cells.set(k, [one]); }
   }
   // One picture so far. Should there be two, the nearer one has to be chosen while one travels.
@@ -120,7 +122,7 @@ export function showRealm(): () => void {
   const build = (cx: number, cz: number): readonly Built[] => {
     const own = cells.get(cellKey(cx, cz)) ?? [], town = townPieces(cx, cz); if (own.length + town.length === 0) return none;
     for (const s of town) { const r = TROD[s.kind]; if (!r || builtOver(s.x, s.z)) continue; structureFeed.trodden++; for (const u of s.kind === 'garden' ? [-1.4, 1.4] : [0]) yards.push({ x: s.x + Math.cos(s.yaw) * u, z: s.z - Math.sin(s.yaw) * u, r, grade: s.kind === 'statue' ? 1 : 0.34 }); }
-    for (let i = towns.length - 1; i >= 0; i--) { const h = towns[i]!; if (Math.hypot(h.square.x - (cx + 0.5) * CELL_M, h.square.z - (cz + 0.5) * CELL_M) > (h.far ?? h.r) + CELL_M) continue; for (const y of pavedYards(h)) yards.push(y); structureFeed.trodden++; towns.splice(i, 1);
+    for (let i = towns.length - 1; i >= 0; i--) { const h = towns[i]!; if (Math.hypot(h.square.x - (cx + 0.5) * CELL_M, h.square.z - (cz + 0.5) * CELL_M) > (h.far ?? h.r) + CELL_M) continue; addAll(yards, pavedYards(h)); structureFeed.trodden++; towns.splice(i, 1);
       const t = townOf(h);
       for (const b of [...hungUp(h, styleOf(regionAt(h.square.x, h.square.z) ?? 'hollowdown')), ...(t ? lanternsIn(t) : [])]) { const k = cellKey(cellOf(b.x), cellOf(b.z)), l = hung.get(k); if (l) l.push(b); else hung.set(k, [b]); } }
     const here = own[0]?.region ?? regionAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) ?? 'hollowdown';

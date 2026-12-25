@@ -49,7 +49,7 @@ describe('the building kit', () => {
     // A fallen roof lies around its chimney, knee high; one steps over it.
     const STREWN: ReadonlySet<StructureKind> = new Set(['chimney_stack']);
     // Shafts, ropes, awnings, branches and what lies about: one walks through, over or under them. The body itself is what stops one.
-    const TRAILING: ReadonlySet<StructureKind> = new Set(['long_table', 'bramble', 'dug_pit', 'fallen_oak', 'tithe_scale', 'tithe_desk', 'drawn_clamp', 'pay_wagon', 'cage_wagon', 'cut_face', 'stone_sled', 'web_veil', 'silk_shroud', 'ferry_post', 'hull_house', 'sash_mast', 'grave_light', 'war_table', 'drying_sail', 'topiary', 'ogre_table', 'hay_cover', 'harvest_wagon', 'mill_wheel', 'reed_bittern', 'sunk_coach', 'root_plate', 'sunk_house', 'lantern_tree', 'great_bell', 'sluice']);
+    const TRAILING: ReadonlySet<StructureKind> = new Set(['great_stump', 'barrel_stack', 'heart_oak', 'oak_tower', 'named_tree', 'long_table', 'bramble', 'dug_pit', 'fallen_oak', 'tithe_scale', 'tithe_desk', 'drawn_clamp', 'pay_wagon', 'cage_wagon', 'cut_face', 'stone_sled', 'web_veil', 'silk_shroud', 'ferry_post', 'hull_house', 'sash_mast', 'grave_light', 'war_table', 'drying_sail', 'topiary', 'ogre_table', 'hay_cover', 'harvest_wagon', 'mill_wheel', 'reed_bittern', 'sunk_coach', 'root_plate', 'sunk_house', 'lantern_tree', 'great_bell', 'sluice']);
     for (const k of VALE_ONLY) {
       const f = FOOTPRINTS[k], loose = TRAILING.has(k) ? 12 : 0;
       // The continent's places are measured in places.test.ts, where their rubble is.
@@ -173,5 +173,13 @@ it('is built in small steps, moves with the player and cleans up after itself', 
     for (let i = 0; i < 20; i++) view.update(0.05, i * 0.05, focus);
     expect(view.mood.fogFar).toBeGreaterThan(view.mood.fogNear + 40);
   }
+  // From one step of detail to another every distance glides, and comes back to what it was.
+  const all = [...view.standing], now = (): number[] => all.flatMap((t) => [t.lod, t.hide]), middle = now(), go = (secs: number): void => { for (let t = 0; t < secs; t += 0.1) view.update(0.1, 9, focus); };
+  const seen: number[][] = [middle];
+  for (const level of [3, 0, 2] as const) {
+    view.setDetail!(level); expect(now()).toEqual(seen.at(-1)); go(1.5); const half = now(), was = seen.at(-1)!; go(3); const end = now(); seen.push(end);
+    let moved = 0; end.forEach((v, i) => { if (v === was[i]) return; moved++; expect((half[i]! - was[i]!) / (v - was[i]!), `${all[i >> 1]!.key} at step ${level}`).toBeCloseTo(0.5, 1); }); expect(moved).toBeGreaterThan(1000);
+  }
+  expect(seen[3]).toEqual(middle); seen[1]!.forEach((v, i) => { expect(v).toBeGreaterThanOrEqual(middle[i]!); expect(seen[2]![i]!).toBeLessThanOrEqual(middle[i]!); });
   view.dispose();
 });

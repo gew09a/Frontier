@@ -18,7 +18,7 @@ const gameServer = (port: string, env: Record<string, string> = {}) => ({
   command: 'node --import tsx packages/server/src/main.ts --ephemeral',
   url: `http://127.0.0.1:${port}/api/health`,
   // The crowd of m4-crowd comes from one address.
-  env: { PORT: port, MAX_SOCKETS_PER_ADDRESS: '64', START_ZONE: 'sandbox', ...env },
+  env: { PORT: port, MAX_SOCKETS_PER_ADDRESS: '160', START_ZONE: 'sandbox', ...env },
   reuseExistingServer: false,
   timeout: 120_000,
 });

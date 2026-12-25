@@ -1,4 +1,4 @@
-import { CELL_M, FOOTPRINTS, contHeight, type StructureKind } from '@frontier/shared';
+import { addAll, CELL_M, FOOTPRINTS, contHeight, type StructureKind } from '@frontier/shared';
 import { styledId, footingOf } from '../kit/city/index.ts';
 import { KIT, OPENED, type KitId, type OpenKitId } from '../kit/structures.ts';
 import { BOARDS, roomBehind, townBuilt, type TownLayout } from '@frontier/shared/settlements';
@@ -36,8 +36,8 @@ export function scenery(l: TownLayout): Shown {
   if (l.town && l.stage >= 5) for (const b of hungIn(l.town, l.town.structures, l.culture.id)) push(cells, at(b.x, b.z), b);
   for (const c of townBuilt(l).clears) push(clears, at(c.x, c.z), c);
   // Under streets, yards and beds; and round the first fire, where people sit.
-  if (l.town && l.stage > 0) yards.push(...townYards(l.town), { x: l.plan.greens.hearth.x, z: l.plan.greens.hearth.z, r: l.stage <= 1 ? 2.2 : 3.6, grade: l.stage >= 5 ? 0.72 : 0.34 });
-  for (const s of l.structures) { const room = roomBehind(s); if (room) yards.push(...underRoof(s, room)); }
+  if (l.town && l.stage > 0) { addAll(yards, townYards(l.town)); yards.push({ x: l.plan.greens.hearth.x, z: l.plan.greens.hearth.z, r: l.stage <= 1 ? 2.2 : 3.6, grade: l.stage >= 5 ? 0.72 : 0.34 }); }
+  for (const s of l.structures) { const room = roomBehind(s); if (room) addAll(yards, underRoof(s, room)); }
   // Before a door the ground is always bare.
   for (const d of l.doors) yards.push({ x: d.x, z: d.z, r: 1.3, grade: l.stage >= 6 ? 0.72 : 0.34 });
   return { cells, clears, yards };
@@ -50,8 +50,8 @@ export function createSettlementScenery(): SettlementScenery {
   return {
     source: {
       id: 'settlements',
-      structures(cx, cz) { const k = `${cx},${cz}`, out: Built[] = []; for (const s of all.values()) { const l = s.cells.get(k); if (l) out.push(...l); } return out; },
-      clears(cx, cz) { const k = `${cx},${cz}`, out: { x: number; z: number; r: number }[] = []; for (const s of all.values()) { const l = s.clears.get(k); if (l) out.push(...l); } return out; },
+      structures(cx, cz) { const k = `${cx},${cz}`, out: Built[] = []; for (const s of all.values()) { const l = s.cells.get(k); if (l) addAll(out, l); } return out; },
+      clears(cx, cz) { const k = `${cx},${cz}`, out: { x: number; z: number; r: number }[] = []; for (const s of all.values()) { const l = s.clears.get(k); if (l) addAll(out, l); } return out; },
       yards: () => [...all.values()].flatMap((s) => s.yards),
     },
     show(id, layout) {

@@ -81,6 +81,8 @@ export interface BurstAt {
   scale: number;
   /** Multiplies the count. */
   amount: number;
+  /** How much it matters to me, 0 to 1: see matter.ts. Below one it leaves a third of the room for what does. */
+  matter: number;
   /** Body the effect belongs to, for `from: body`. */
   height: number; radius: number;
   /** Moving frame index, or 0 for the world. */
@@ -133,7 +135,8 @@ export function createParticles(groundHeight: (x: number, z: number) => number):
     burst(spec, at, rng) {
       const count = Math.max(1, Math.round(spec.n * at.amount));
       const from = spec.from, k = at.scale, base = rng() * Math.PI * 2;
-      for (let i = 0; i < count && alive < CAP; i++) {
+      const room = at.matter < 1 ? CAP * 0.65 : CAP;
+      for (let i = 0; i < count && alive < room; i++) {
         const o = alive * F;
         // Even spacing with jitter: a ring of twelve shards should look placed, not rolled.
         const even = base + ((i + rng() * 0.7) / count) * Math.PI * 2;

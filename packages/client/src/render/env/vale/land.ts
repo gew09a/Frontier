@@ -23,7 +23,7 @@ const N = KINDS.length, FARM = 0, FOREST = 1, WEB = 2, STONE = 3, SHORE = 4, GRA
 const COLS = Math.round((B.maxX - B.minX) / VALE_CELL) + 1, ROWS = Math.round((B.maxZ - B.minZ) / VALE_CELL) + 1;
 
 export interface ValeCover {
-  readonly uniforms: GroundData['uniforms'] & { uCoverA: { value: THREE.DataTexture }; uCoverB: { value: THREE.DataTexture }; uCoverC: { value: THREE.DataTexture }; uDim: { value: number }; /** Where things meet the ground (feet.ts). */ uFeet: { value: THREE.DataTexture } };
+  readonly uniforms: GroundData['uniforms'] & { uCoverA: { value: THREE.DataTexture }; uCoverB: { value: THREE.DataTexture }; uCoverC: { value: THREE.DataTexture }; uDim: { value: THREE.Vector2 }; /** Where things meet the ground (feet.ts). */ uFeet: { value: THREE.DataTexture } };
   readonly land: Land;
   /** Shares of everything in SHARE at a point, into `out`. Cheap enough for every frame. */
   shares(x: number, z: number, out: Float32Array): void;
@@ -46,8 +46,8 @@ const COALED = VALE_STRUCTURES.filter((s) => s.kind in SOOT).map((s) => ({ x: s.
 /** How strong the light of all fires and lamps is somewhere: the nearest counts. */
 const lampAt = (lamps: readonly { x: number; z: number; r: number }[], x: number, z: number): number => { let best = 0; for (const l of lamps) { const d = Math.hypot(x - l.x, z - l.z) / l.r; if (d < 1) best = Math.max(best, (1 - d) * (1 - d * 0.4)); } return best; };
 
-/** How much of that shade is drawn: nothing where there are real shadows. */
-export const DIM = { value: 0 };
+/** How much of that shade is drawn everywhere: nothing where there are real shadows. And from how many metres on it stands in for them, where they end. */
+export const DIM = { value: new THREE.Vector2(0, 48) };
 /** What lamps and fires do for the ground: hardly anything by day. */
 export const LAMPLIGHT = { value: 0.5 };
 /** How dark it is, 0 to 1, for the stones of the villages: they are laid finer than the ground lies and have a sheet of their own for this light, a pixel every so many metres. */

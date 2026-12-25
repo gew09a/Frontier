@@ -71,7 +71,8 @@ None of your settings, accounts or characters are in it. A newer zip goes on wit
 | Key | What it does |
 |---|---|
 | W A S D, or the arrow keys | Move (Q and E also step sideways) |
-| Space | Jump |
+| Space | Jump; in the water up, on a horse a leap |
+| X | In the water: under. Look where you want to go and swim; Space brings you up |
 | Right mouse button, held | Turn the camera and yourself |
 | Left mouse button, held | Look around |
 | Both mouse buttons | Run forward |

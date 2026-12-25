@@ -16,6 +16,8 @@ const TOO_STRONG = 4;
 const SURE_M = 24, LOOK_MS = 700;
 /** So long after joining the log is still coming in. */
 const BASELINE_MS = 4000;
+/** How often one of my tasks is asked how far it is. */
+const ASK_MS = 300;
 /** Of every frame, what goes into looking for the way there: milliseconds at the least and at the most, and as a share of it. A slow machine has fewer frames, and would wait for minutes. */
 const WORK_MS = [1.2, 30] as const, WORK_SHARE = 0.08;
 /** No arrow points at something that is not there: with no goal at all, one would lead to the middle of the world. */
@@ -103,8 +105,13 @@ export function createTracking(ui: Ui): Tracking {
     return nextOffer(tales, level, c, vale ? null : regionAt(me.x, me.z), me.x, me.z) ?? (vale && tales.done.has('tale:road') ? COACH : null);
   };
 
+  /** One for every country that has roads. Made when somebody wants to be led there. */
+  const guides = new Map<string, Guide>(), straight: Lead = { x: 0, z: 0, away: 0 }; let last = performance.now(), asked = 0, turn = 0;
+  const guide = (): Guide | null => { let g = guides.get(zone ?? ''); if (!g && (zone === 'continent' || zone === 'briarvale')) guides.set(zone, g = createGuide(zone === 'continent' ? aldermarkGround() : valeGround())); return g ?? null; };
+
   const goalsOf = (x: Task): readonly Goal[] => (x.kind === 'tale' ? x.t.goals : [goalOf(x.q)]);
-  const farTo = (x: Task): number => { const me = state.me, g = me ? nearestGoal(goalsOf(x), me.x, me.z) : null; return me && g ? Math.max(0, Math.hypot(g.x - me.x, g.z - me.z) - g.r) : Infinity; };
+  /** Metres one walks to the nearest place it is about, by road and gate, as soon as that is known; until then as the crow flies. */
+  const farTo = (x: Task): number => { const me = state.me, g = me ? nearestGoal(goalsOf(x), me.x, me.z) : null; return me && g ? Math.max(0, (guides.get(zone ?? '')?.far(`far:${x.id}`) ?? Math.hypot(g.x - me.x, g.z - me.z)) - g.r) : Infinity; };
 
   const settle = () => {
     quests = state.quests; tales = state.tales; zone = state.zone; level = state.me?.level ?? 1;
@@ -113,7 +120,7 @@ export function createTracking(ui: Ui): Tracking {
     tasks = [...all.filter(here), ...(page ? [was && was.id === `next:${page.id}` ? was : pageTask(page)] : [])];
     elsewhere = zone === 'sandbox' ? [] : all.filter((x) => !here(x));
     // Whoever just took a task wants to be shown the way.
-    const who = state.me?.name ?? '', can = tasks.filter((x) => x.kind !== 'tale' || !isOverMyHead(x, level)), near = (): string | null => nextAfter((can.length > 0 ? can : tasks).map((x) => ({ id: x.id, ready: x.ready, goals: goalsOf(x) })), state.me?.x ?? 0, state.me?.z ?? 0)?.id ?? null;
+    const who = state.me?.name ?? '', can = tasks.filter((x) => x.kind !== 'tale' || !isOverMyHead(x, level)), near = (): string | null => nextAfter((can.length > 0 ? can : tasks).map((x) => ({ id: x.id, ready: x.ready, goals: goalsOf(x), x })), state.me?.x ?? 0, state.me?.z ?? 0, (t) => farTo(t.x))?.id ?? null;
     // The next page can wait until what there is to do here has been done.
     const fresh = tasks.filter((x) => !known.has(x.id) && !(x.kind === 'tale' && x.asks)).at(-1), joined = who === pinsOf && performance.now() - since >= BASELINE_MS;
     // What comes in while one is still joining was in the log before: nobody has just been given it.
@@ -176,9 +183,6 @@ export function createTracking(ui: Ui): Tracking {
     return near;
   };
 
-  /** One for every country that has roads. Made when somebody wants to be led there. */
-  const guides = new Map<string, Guide>(), straight: Lead = { x: 0, z: 0, away: 0 }; let last = performance.now();
-  const guide = (): Guide | null => { let g = guides.get(zone ?? ''); if (!g && (zone === 'continent' || zone === 'briarvale')) guides.set(zone, g = createGuide(zone === 'continent' ? aldermarkGround() : valeGround())); return g ?? null; };
   const lead = (task: Task): Lead => {
     const g = aim(task), me = state.me, by = me && Number.isFinite(g.r) && g !== near && me.mode !== FLYING ? guide() : null; if (by) return by.lead(task.id, me!, me!.level, g, performance.now());
     straight.x = g.x; straight.z = g.z; straight.away = me ? Math.hypot(g.x - me.x, g.z - me.z) : 0; return straight;
@@ -186,7 +190,12 @@ export function createTracking(ui: Ui): Tracking {
 
   return {
     lead,
-    update() { const now = performance.now(), ms = Math.min(WORK_MS[1], Math.max(WORK_MS[0], (now - last) * WORK_SHARE)); last = now; guides.get(zone ?? '')?.work(ms, now); },
+    update() {
+      const now = performance.now(), me = state.me;
+      // How far it is to everything I have in hand, one after the other, so that whoever has to choose knows it.
+      if (me && now >= asked && tasks.length > 0 && me.mode !== FLYING) { asked = now + ASK_MS; const x = tasks[turn++ % tasks.length]!, g = nearestGoal(goalsOf(x), me.x, me.z); if (g && Number.isFinite(g.r)) guide()?.lead(`far:${x.id}`, me, me.level, g, now, true); }
+      const ms = Math.min(WORK_MS[1], Math.max(WORK_MS[0], (now - last) * WORK_SHARE)); last = now; guides.get(zone ?? '')?.work(ms, now);
+    },
     way: (task) => guides.get(zone ?? '')?.way(task.id) ?? null,
     get tasks() { fresh(); return tasks; },
     get elsewhere() { fresh(); return elsewhere; },

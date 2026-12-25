@@ -68,3 +68,28 @@ export function plateFade(distance: number, near = 22, far = 42): number {
   if (distance >= far) return 0;
   return 1 - (distance - near) / (far - near);
 }
+
+/**
+ * Too many names are none. Each frame it is told how far off everybody is who would have one, and works out how much nearer one has to
+ * be than usual so that only so many are left. It moves slowly: names fade at the edge of the crowd, they do not blink.
+ */
+export interface Thinning { /** Share of the usual distances, 0..1. */ readonly share: number; /** There is more than there is room for. */ readonly crowded: boolean; begin(): void; count(distance: number): void; end(dt: number): void }
+const MOST_COUNTED = 256, THIN_PER_S = 1.6;
+export function createThinning(most: number, far: number): Thinning {
+  const list = new Float32Array(MOST_COUNTED);
+  let n = 0, share = 1;
+  return {
+    get share() { return share; }, get crowded() { return share < 0.98; },
+    begin() { n = 0; },
+    count(d) { if (d < far && n < MOST_COUNTED) list[n++] = d; },
+    end(dt) {
+      let want = 1;
+      // The one behind the last who gets a name: there it has faded away.
+      if (n > most) { const sorted = list.subarray(0, n).sort(); want = Math.max(0.12, sorted[most]! / far); }
+      const step = dt * THIN_PER_S;
+      share += Math.max(-step, Math.min(step, want - share));
+      // A step or two of somebody at the edge is no reason to change every name.
+      if (Math.abs(want - share) < 0.015) share = want;
+    },
+  };
+}

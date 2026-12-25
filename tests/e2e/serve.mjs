@@ -16,7 +16,7 @@ if (!outDir) throw new Error('E2E_DIST says where the bundle goes');
 if (process.argv.includes('build')) {
   // Not "production": the switches only tests use (the slow line) stay in.
   const eyesShut = { name: 'eyes-shut', transformIndexHtml: () => [{ tag: 'script', children: readFileSync(new URL('eyesShut.js', import.meta.url), 'utf8'), injectTo: 'head-prepend' }] };
-  await build({ root, mode: 'e2e', logLevel: 'warn', plugins: process.env.E2E_DRAW === '1' ? [] : [eyesShut], build: { outDir, emptyOutDir: true } });
+  await build({ root, mode: 'e2e', logLevel: 'warn', plugins: process.env.E2E_DRAW === '1' ? [] : [eyesShut], build: { outDir, emptyOutDir: true, ...(process.env.E2E_PLAIN === '1' ? { minify: false } : {}) } });
 }
 if (!process.argv.includes('build') || process.argv.includes('serve')) {
   const server = await preview({ root, mode: 'e2e', logLevel: process.env.E2E_VERBOSE ? 'info' : 'silent', build: { outDir } });

@@ -332,6 +332,8 @@ describe('a conversation', () => {
     expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed', 'sacks', 'wolves'), 6)?.id).toBe('tale:lake'); expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed', 'sacks', 'wolves'), 8)?.id).toBe('tale:quarry');
     const at = (id: string, x: number, ready = false) => ({ id, ready, goals: [{ x, z: 0, r: 10 }] });
     expect(nextAfter([at('far, and done', 300, true), at('next door', 60)], 0, 0)?.id).toBe('next door'); expect(nextAfter([at('a', 100), at('b', 110, true)], 0, 0)?.id).toBe('b'); expect(nextAfter([], 0, 0)).toBeNull();
+    // Behind the wall is next door only for a crow.
+    expect(nextAfter([at('over the wall', 60), at('down the road', 100)], 0, 0, (t) => (t.id === 'over the wall' ? 420 : null))?.id).toBe('down the road');
   });
   it('breaks a speech where its writer did', () => { expect(paragraphs('One.\n\nTwo. \n\n')).toEqual(['One.', 'Two.']); });
 });
