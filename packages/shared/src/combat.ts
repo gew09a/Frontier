@@ -37,6 +37,11 @@ export function playerStats(classId: ClassId, level: number, { gear, talents = N
   };
 }
 
+/** Clothes for one's level make this much of the life one was born with, in all three classes alike. */
+const DRESSED = 1.35;
+/** The life of somebody dressed for his level. What a dungeon punishes is a share of this: better clothes than that are worth having, and cloth pays no more for a mistake than mail. */
+export const dressedLife = (classId: ClassId, level: number): number => playerStats(classId, level).maxHp * DRESSED;
+
 /**
  * From level 10 on, players grow faster than their class and gear: ability ranks (7% each, one per
  * five levels) and talents (35 to 45% of a finished build). Enemies answer with the same, so that a

@@ -14,7 +14,8 @@ export const WEAK_BELOW = 0.35;
 
 /** What an ability does when it lands. Executed in order by the server's effect runner. */
 export type Effect =
-  | { t: 'damage'; base: number; coeff: number; threat?: number; /** Extra multiplier against interrupted/stunned targets. */ vsStunned?: number; /** The same for other states. */ vs?: Readonly<Partial<Record<TargetState, number>>> }
+  /** `life`: inside a dungeon it takes this share of a dressed player's life instead (dressedLife), the same from cloth as from mail. For what one can see coming; see docs/danger.md. */
+  | { t: 'damage'; base: number; coeff: number; life?: number; threat?: number; /** Extra multiplier against interrupted/stunned targets. */ vsStunned?: number; /** The same for other states. */ vs?: Readonly<Partial<Record<TargetState, number>>> }
   | { t: 'heal'; base: number; coeff: number; vs?: Readonly<Partial<Record<TargetState, number>>> }
   | { t: 'aura'; aura: string; on: 'target' | 'self' }
   | { t: 'toggleAura'; aura: string }

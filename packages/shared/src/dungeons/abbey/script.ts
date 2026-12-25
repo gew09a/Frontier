@@ -9,33 +9,33 @@ const N = Math.PI, S = 0, E = Math.PI / 2, W = -Math.PI / 2;
 // patrol past anybody's post, and nobody near those who have a name (dungeons.test.ts keeps count).
 export const PACKS: readonly PackDef[] = [
   // The parlour: one blow to step out of, and one of the small ones to finish first.
-  { id: 'parlour_1', room: 'parlour', x: 15, z: 63.4, yaw: W, members: [{ enemy: 'drowned_brother', dx: 0, dz: 0 }, { enemy: 'drowned_novice', dx: 1.8, dz: 1.6 }, { enemy: 'drowned_novice', dx: 1.8, dz: -1.6, from: 2 }, { enemy: 'drowned_brother', dx: -0.4, dz: 2.6, from: 4 }] },
-  { id: 'parlour_2', room: 'parlour', x: 23.2, z: 58.2, yaw: W, members: [{ enemy: 'drowned_cantor', dx: 1, dz: 0 }, { enemy: 'drowned_novice', dx: -1.2, dz: 1.4 }, { enemy: 'drowned_brother', dx: -1.4, dz: -1.2, from: 3 }] },
+  { id: 'parlour_1', room: 'parlour', x: 15, z: 63.4, yaw: W, members: [{ enemy: 'drowned_brother', dx: 0, dz: 0 }, { enemy: 'drowned_novice', dx: 1.8, dz: 1.6 }, { enemy: 'drowned_novice', dx: 0.4, dz: -1.8 }, { enemy: 'drowned_brother', dx: -0.4, dz: 2.6, from: 4 }] },
+  { id: 'parlour_2', room: 'parlour', x: 24, z: 58.2, yaw: W, members: [{ enemy: 'drowned_cantor', dx: 1, dz: 0 }, { enemy: 'drowned_novice', dx: -1.2, dz: 1.4 }, { enemy: 'drowned_brother', dx: -1.4, dz: -1.2 }] },
   // The cloister: things come out of the water here.
-  { id: 'walk_south', room: 'cloister', x: 32, z: 49, yaw: W, roam: 1.5, members: [{ enemy: 'cloister_lurker', dx: 0, dz: 0 }, { enemy: 'cloister_lurker', dx: 2, dz: 1.4 }, { enemy: 'cloister_lurker', dx: 2.2, dz: -1.4, from: 3 }] },
-  { id: 'walk_round', room: 'cloister', x: 21, z: 40, members: [{ enemy: 'drowned_brother', dx: 0, dz: 0 }, { enemy: 'drowned_novice', dx: 0, dz: 0 }, { enemy: 'drowned_cantor', dx: 0, dz: 0, from: 3 }], path: [[21, 43], [21, 19], [28, 19]] },
-  { id: 'walk_east', room: 'cloister', x: 51, z: 43, yaw: N, members: [{ enemy: 'drowned_cantor', dx: 0, dz: 1.6 }, { enemy: 'drowned_brother', dx: 0, dz: -1.4 }, { enemy: 'drowned_novice', dx: 1.6, dz: 0, from: 2 }] },
+  { id: 'walk_south', room: 'cloister', x: 32, z: 49, yaw: W, roam: 1.5, members: [{ enemy: 'cloister_lurker', dx: 0, dz: 0 }, { enemy: 'cloister_lurker', dx: 2, dz: 1.4 }, { enemy: 'cloister_lurker', dx: 2.2, dz: -1.4 }] },
+  { id: 'walk_round', room: 'cloister', x: 21, z: 40, members: [{ enemy: 'drowned_brother', dx: 0, dz: 0 }, { enemy: 'drowned_novice', dx: 0, dz: 0 }, { enemy: 'drowned_cantor', dx: 0, dz: 0 }], path: [[21, 43], [21, 19], [28, 19]] },
+  { id: 'walk_east', room: 'cloister', x: 51, z: 43, yaw: N, members: [{ enemy: 'drowned_cantor', dx: 0, dz: 1.6 }, { enemy: 'drowned_brother', dx: 0, dz: -1.4 }, { enemy: 'drowned_novice', dx: 1.6, dz: 0 }] },
   // The refectory: supper is still on the table.
-  { id: 'supper_1', room: 'refectory', x: 63, z: 38, yaw: W, members: [{ enemy: 'drowned_novice', dx: 0, dz: 0 }, { enemy: 'drowned_novice', dx: 0.4, dz: 2.4 }, { enemy: 'drowned_brother', dx: 0, dz: -2.6 }, { enemy: 'drowned_novice', dx: 1.8, dz: 1.2, from: 3 }] },
-  { id: 'supper_2', room: 'refectory', x: 69, z: 47, yaw: N, members: [{ enemy: 'drowned_brother', dx: 0, dz: 0 }, { enemy: 'drowned_cantor', dx: 0, dz: 2.2 }, { enemy: 'drowned_novice', dx: 1.6, dz: 0.8, from: 2 }] },
-  { id: 'high_table', room: 'refectory', x: 66, z: 20, yaw: S, members: [{ enemy: 'crypt_warden', dx: 0, dz: 0, level: 11 }, { enemy: 'vigil_flame', dx: -3, dz: -0.6 }, { enemy: 'vigil_flame', dx: 3, dz: -0.6, from: 3 }] },
-  { id: 'cellar_rats', room: 'cellar', x: 91, z: 42, yaw: W, members: [{ enemy: 'cloister_lurker', dx: 0, dz: -1.4, level: 12 }, { enemy: 'cloister_lurker', dx: 0, dz: 1.4, level: 12 }, { enemy: 'cloister_lurker', dx: 1.6, dz: 0, level: 12, from: 3 }], roam: 2 },
+  { id: 'supper_1', room: 'refectory', x: 63, z: 38, yaw: W, members: [{ enemy: 'drowned_novice', dx: 0, dz: 0 }, { enemy: 'drowned_novice', dx: 0.4, dz: 2.4 }, { enemy: 'drowned_brother', dx: 0, dz: -2.6 }, { enemy: 'drowned_novice', dx: 1.8, dz: 1.2 }] },
+  { id: 'supper_2', room: 'refectory', x: 69, z: 47, yaw: N, members: [{ enemy: 'drowned_brother', dx: 0, dz: 0 }, { enemy: 'drowned_cantor', dx: 0, dz: 2.2 }, { enemy: 'drowned_novice', dx: 1.6, dz: 0.8 }] },
+  { id: 'high_table', room: 'refectory', x: 66, z: 20, yaw: S, members: [{ enemy: 'crypt_warden', dx: 0, dz: 0, level: 11 }, { enemy: 'vigil_flame', dx: -3, dz: -0.6 }, { enemy: 'vigil_flame', dx: 3, dz: -0.6 }] },
+  { id: 'cellar_rats', room: 'cellar', x: 91, z: 42, yaw: W, members: [{ enemy: 'cloister_lurker', dx: 0, dz: -1.4, level: 12 }, { enemy: 'cloister_lurker', dx: 0, dz: 1.4, level: 12 }, { enemy: 'cloister_lurker', dx: -1.6, dz: 0, level: 12 }], roam: 2 },
   // One floor up: warnings that stay on one's clothes, and candles that make everything worse.
-  { id: 'stair_top', room: 'day_stair', x: 50.4, z: -2, yaw: S, members: [{ enemy: 'ink_scribe', dx: 0, dz: -1.4 }, { enemy: 'drowned_brother', dx: 0, dz: 1.2 }, { enemy: 'ink_scribe', dx: 1.8, dz: -0.4, from: 3 }] },
-  { id: 'copyists', room: 'scriptorium', x: 39.6, z: 6.6, yaw: N, members: [{ enemy: 'ink_scribe', dx: -1.6, dz: 0 }, { enemy: 'vigil_flame', dx: 1.4, dz: 0.6 }, { enemy: 'drowned_novice', dx: 0, dz: -1.8 }, { enemy: 'ink_scribe', dx: 0.4, dz: 1.8, from: 3 }] },
-  { id: 'rubricators', room: 'scriptorium', x: 26, z: 6.8, yaw: N, members: [{ enemy: 'ink_scribe', dx: -1.2, dz: 0 }, { enemy: 'ink_scribe', dx: 1.4, dz: 0.8 }, { enemy: 'drowned_brother', dx: 0, dz: -2, from: 2 }, { enemy: 'vigil_flame', dx: 0, dz: 2, from: 4 }] },
+  { id: 'stair_top', room: 'day_stair', x: 50.4, z: -2, yaw: S, members: [{ enemy: 'ink_scribe', dx: 0, dz: -1.4 }, { enemy: 'drowned_brother', dx: 0, dz: 1.2 }, { enemy: 'ink_scribe', dx: 1.8, dz: -0.4 }] },
+  { id: 'copyists', room: 'scriptorium', x: 39.6, z: 6.6, yaw: N, members: [{ enemy: 'ink_scribe', dx: -1.6, dz: 0 }, { enemy: 'vigil_flame', dx: 1.4, dz: 0.6 }, { enemy: 'drowned_novice', dx: 0, dz: -1.8 }, { enemy: 'ink_scribe', dx: 0.4, dz: 1.8 }] },
+  { id: 'rubricators', room: 'scriptorium', x: 26, z: 6.8, yaw: N, members: [{ enemy: 'ink_scribe', dx: -1.2, dz: 0 }, { enemy: 'ink_scribe', dx: 1.4, dz: 0.8 }, { enemy: 'drowned_brother', dx: 0, dz: -2 }, { enemy: 'vigil_flame', dx: 0, dz: 2, from: 4 }] },
   // The church.
-  { id: 'rim_east', room: 'crossing', x: 13.6, z: -13, yaw: S, members: [{ enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'bell_thrall', dx: 0.6, dz: -2 }, { enemy: 'drowned_cantor', dx: -0.6, dz: -3.6, level: 12, from: 3 }] },
-  { id: 'rim_south', room: 'crossing', x: -8, z: 3.8, yaw: E, members: [{ enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'drowned_novice', dx: -1.8, dz: 0.8, level: 12 }, { enemy: 'drowned_novice', dx: -1.8, dz: -0.8, level: 12 }, { enemy: 'bell_thrall', dx: -3.4, dz: 0, from: 3 }] },
-  { id: 'choir_guard', room: 'choir', x: 0, z: -34, yaw: S, members: [{ enemy: 'crypt_warden', dx: 0, dz: 0 }, { enemy: 'vigil_flame', dx: -3.6, dz: -2.4, level: 12 }, { enemy: 'vigil_flame', dx: 3.6, dz: -2.4, level: 12, from: 2 }, { enemy: 'drowned_cantor', dx: 0, dz: -3.6, level: 12, from: 4 }] },
-  { id: 'aisle_west', room: 'nave', x: -9.4, z: 15.5, yaw: N, members: [{ enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'drowned_cantor', dx: 0.6, dz: 2.4, level: 12 }, { enemy: 'bell_thrall', dx: 1.6, dz: 0.4, from: 3 }] },
-  { id: 'aisle_east', room: 'nave', x: 9.4, z: 27.9, yaw: N, members: [{ enemy: 'drowned_brother', dx: 0, dz: 0, level: 12 }, { enemy: 'drowned_novice', dx: -1.4, dz: 1.4, level: 12 }, { enemy: 'drowned_novice', dx: 0.4, dz: 2, level: 12 }, { enemy: 'drowned_brother', dx: -1.6, dz: -0.6, level: 12, from: 3 }] },
+  { id: 'rim_east', room: 'crossing', x: 13.6, z: -13, yaw: S, members: [{ enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'bell_thrall', dx: 0.6, dz: -2 }, { enemy: 'drowned_cantor', dx: -0.6, dz: -3.6, level: 12 }] },
+  { id: 'rim_south', room: 'crossing', x: -8, z: 3.8, yaw: E, members: [{ enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'drowned_novice', dx: -1.8, dz: 0.8, level: 12 }, { enemy: 'drowned_novice', dx: -1.8, dz: -0.8, level: 12 }, { enemy: 'bell_thrall', dx: -3.4, dz: 0 }] },
+  { id: 'choir_guard', room: 'choir', x: 0, z: -34, yaw: S, members: [{ enemy: 'crypt_warden', dx: 0, dz: 0 }, { enemy: 'vigil_flame', dx: -3.6, dz: -2.4, level: 12 }, { enemy: 'vigil_flame', dx: 3.6, dz: -2.4, level: 12 }, { enemy: 'drowned_cantor', dx: 0, dz: -3.6, level: 12, from: 4 }] },
+  { id: 'aisle_west', room: 'nave', x: -9.4, z: 15.5, yaw: N, members: [{ enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'drowned_cantor', dx: 0.6, dz: 2.4, level: 12 }, { enemy: 'bell_thrall', dx: 1.6, dz: 0.4 }] },
+  { id: 'aisle_east', room: 'nave', x: 9.4, z: 27.9, yaw: N, members: [{ enemy: 'drowned_brother', dx: 0, dz: 0, level: 12 }, { enemy: 'drowned_novice', dx: -1.4, dz: 1.4, level: 12 }, { enemy: 'drowned_novice', dx: 0.4, dz: 2, level: 12 }, { enemy: 'drowned_brother', dx: -1.6, dz: -0.6, level: 12 }] },
   // Under it.
-  { id: 'ossuary_1', room: 'ossuary', x: -36, z: 14, yaw: E, members: [{ enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'drowned_brother', dx: -1.6, dz: 1.6, level: 12 }, { enemy: 'drowned_novice', dx: -1.6, dz: -1.4, level: 12, from: 2 }, { enemy: 'drowned_cantor', dx: -3, dz: 0, level: 12, from: 3 }] },
-  { id: 'ossuary_2', room: 'ossuary', x: -41, z: 26, yaw: N, members: [{ enemy: 'drowned_cantor', dx: 0, dz: 1.4, level: 12 }, { enemy: 'drowned_novice', dx: -1.6, dz: 0, level: 12 }, { enemy: 'drowned_novice', dx: 1.6, dz: 0, level: 12 }, { enemy: 'bell_thrall', dx: 0, dz: -1.4, from: 3 }] },
-  { id: 'wheel_guard', room: 'ossuary', x: -48.6, z: 20, yaw: E, members: [{ enemy: 'crypt_warden', dx: 0, dz: 0 }, { enemy: 'drowned_novice', dx: 1.2, dz: 2, level: 12, from: 3 }, { enemy: 'drowned_novice', dx: 1.2, dz: -2, level: 12, from: 3 }] },
-  { id: 'rest_walk', room: 'tombs', x: -28.8, z: -14, members: [{ enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'drowned_cantor', dx: 0, dz: 0, level: 13, from: 3 }], path: [[-28.8, -8.6], [-28.8, -21.5]] },
-  { id: 'rest_west', room: 'tombs', x: -47.2, z: -21.2, yaw: E, members: [{ enemy: 'drowned_brother', dx: 0, dz: 0, level: 13 }, { enemy: 'vigil_flame', dx: -1.8, dz: 1.8, level: 13 }, { enemy: 'drowned_cantor', dx: -2, dz: -1.4, level: 13, from: 2 }] },
+  { id: 'ossuary_1', room: 'ossuary', x: -36, z: 14, yaw: E, members: [{ enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'drowned_brother', dx: -1.6, dz: 1.6, level: 12 }, { enemy: 'drowned_novice', dx: -1.6, dz: -1.4, level: 12 }, { enemy: 'drowned_cantor', dx: -3, dz: 0, level: 12, from: 3 }] },
+  { id: 'ossuary_2', room: 'ossuary', x: -41, z: 26, yaw: N, members: [{ enemy: 'drowned_cantor', dx: 0, dz: 1.4, level: 12 }, { enemy: 'drowned_novice', dx: -1.6, dz: 0, level: 12 }, { enemy: 'drowned_novice', dx: 1.6, dz: 0, level: 12 }, { enemy: 'bell_thrall', dx: 0, dz: -1.4 }] },
+  { id: 'wheel_guard', room: 'ossuary', x: -48.6, z: 20, yaw: E, members: [{ enemy: 'crypt_warden', dx: 0, dz: 0 }, { enemy: 'drowned_novice', dx: 1.2, dz: -2, level: 12 }, { enemy: 'drowned_novice', dx: 1.2, dz: 2, level: 12, from: 3 }] },
+  { id: 'rest_walk', room: 'tombs', x: -28.8, z: -14, members: [{ enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'drowned_cantor', dx: 0, dz: 0, level: 13 }], path: [[-28.8, -8.6], [-28.8, -21.5]] },
+  { id: 'rest_west', room: 'tombs', x: -47.2, z: -21.2, yaw: E, members: [{ enemy: 'drowned_brother', dx: 0, dz: 0, level: 13 }, { enemy: 'vigil_flame', dx: -1.8, dz: 1.8, level: 13 }, { enemy: 'drowned_cantor', dx: -2, dz: -1.4, level: 13 }] },
   { id: 'rest_guard', room: 'tombs', x: -38, z: -30, yaw: S, members: [{ enemy: 'crypt_warden', dx: -2, dz: 0, level: 13 }, { enemy: 'drowned_novice', dx: 1.6, dz: 0, level: 13 }, { enemy: 'crypt_warden', dx: 2.4, dz: 0, level: 13, from: 4 }] },
 ];
 
@@ -62,13 +62,13 @@ export const FIXTURES: readonly FixtureDef[] = [
 
 export const TRAPS: readonly TrapDef[] = ([[-37, 5, 0], [-37, 1.6, 1500], [-37, -1.6, 3000]] as const).map(([x, z, offsetMs], i): TrapDef => (
   // The conduit still gets the river's pressure, in turns.
-  { id: `jet_${i + 1}`, kind: 'jet', shape: { k: 'line', len: 4.4, width: 1.9 }, x: x - 2.2, z, yaw: E, everyMs: 4500, warnMs: 900, onMs: 900, offsetMs, hurt: 0.16, until: 'use:wheel_bell' }));
+  { id: `jet_${i + 1}`, kind: 'jet', shape: { k: 'line', len: 4.4, width: 1.9 }, x: x - 2.2, z, yaw: E, everyMs: 4500, warnMs: 900, onMs: 900, offsetMs, hurt: 0.25, until: 'use:wheel_bell' }));
 
 export const HAZARDS: readonly HazardDef[] = [
-  { id: 'pages', name: 'Loose Pages', school: 'arcane', shape: { k: 'arm', len: 16, thick: 1.3 }, hurt: 0.17, look: 'pages' },
-  { id: 'procession', name: 'The Procession', school: 'frost', shape: { k: 'bar', w: 4, d: 1.5 }, hurt: 0.26, aura: 'dragged', look: 'tide' },
-  { id: 'keg', name: 'Rolling Barrel', school: 'physical', shape: { k: 'disc', r: 1.15 }, hurt: 0.2, shove: 3, look: 'barrel' },
-  { id: 'toll', name: 'The Toll', school: 'shadow', shape: { k: 'ring', from: 2.4, to: 13.5, thick: 0.9 }, hurt: 0.22, jump: true, look: 'toll' },
+  { id: 'pages', name: 'Loose Pages', school: 'arcane', shape: { k: 'arm', len: 16, thick: 1.3 }, hurt: 0.3, look: 'pages' },
+  { id: 'procession', name: 'The Procession', school: 'frost', shape: { k: 'bar', w: 4, d: 1.5 }, hurt: 0.45, aura: 'dragged', look: 'tide' },
+  { id: 'keg', name: 'Rolling Barrel', school: 'physical', shape: { k: 'disc', r: 1.15 }, hurt: 0.42, shove: 3, look: 'barrel' },
+  { id: 'toll', name: 'The Toll', school: 'shadow', shape: { k: 'ring', from: 2.4, to: 13.5, thick: 0.9 }, hurt: 0.36, jump: true, look: 'toll' },
 ];
 
 const row = (free: readonly number[], delayMs = 0): HazardRun[] => [1, 2, 3, 4, 5, 6].filter((i) => !free.includes(i)).map((i) => ({ hazard: 'procession', at: `lane_${i}`, to: `end_${i}`, seconds: [7, 6.4, 6], warnMs: 2200, delayMs }));
@@ -97,7 +97,7 @@ export const BOSSES: readonly BossDef[] = [
   {
     id: 'precentor', enemy: 'precentor', room: 'nave', x: 0, z: 40, yaw: N, seals: ['rood_middle', 'rood_west', 'rood_east', 'great_door'], enrageMs: [460_000, 360_000, 320_000], loot: 'precentor',
     phases: [
-      { below: 1, every: [{ ms: [27_000, 25_000, 23_000], first: 13_000, do: [{ t: 'say', text: 'Two by two. Mind the step.' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: row([2, 3]) }], [{ t: 'hazard', runs: row([4, 5]) }], [{ t: 'hazard', runs: row([1, 2]) }], [{ t: 'hazard', runs: row([5, 6]) }]] }] }] },
+      { below: 1, every: [{ ms: [22_000, 21_000, 20_000], first: 11_000, do: [{ t: 'say', text: 'Two by two. Mind the step.' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: row([2, 3]) }], [{ t: 'hazard', runs: row([4, 5]) }], [{ t: 'hazard', runs: row([1, 2]) }], [{ t: 'hazard', runs: row([5, 6]) }]] }] }] },
       { below: 0.7, enter: [{ t: 'say', text: 'Choir. From the top.' }, { t: 'summon', enemy: 'chorister', count: [2, 3, 4], at: ['stall_1', 'stall_2', 'stall_3', 'stall_4', 'stall_5'], idle: true }, { t: 'aura', aura: 'harmony', on: 'boss' }], every: [{ ms: [26_000, 24_000, 21_000], first: 15_000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: row([1, 2]) }], [{ t: 'hazard', runs: row([3, 4]) }], [{ t: 'hazard', runs: row([5, 6]) }]] }] }] },
       { below: 0.35, enter: [{ t: 'say', text: 'Louder. They must hear us at the bottom.' }, { t: 'summon', enemy: 'chorister', count: [2, 4, 5], at: ['stall_3', 'stall_4', 'stall_1', 'stall_2', 'stall_5'], idle: true }, { t: 'aura', aura: 'harmony', on: 'boss' }], every: [{ ms: [28_000, 26_000, 23_000], first: 12_000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: [...row([1, 2]), ...row([3, 4], 3600)] }], [{ t: 'hazard', runs: [...row([5, 6]), ...row([3, 4], 3600)] }], [{ t: 'hazard', runs: [...row([3, 4]), ...row([5, 6], 3600)] }]] }] }] },
     ],
@@ -105,8 +105,8 @@ export const BOSSES: readonly BossDef[] = [
   {
     id: 'cellarer', enemy: 'cellarer', room: 'cellar', x: 101, z: 42, yaw: W, optional: true, seals: ['cellar_gate'], enrageMs: [480_000, 380_000, 340_000], loot: 'cellarer', crash: { abil: 'e_last_orders', at: ['rack_1', 'rack_2', 'rack_3', 'rack_4'], within: 3.6, aura: 'knocked_silly', say: 'Not the eighty-four!' },
     phases: [
-      { below: 1, every: [{ ms: [19_000, 17_000, 15_000], first: 10_000, do: [{ t: 'say', text: 'Mind your backs!' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: kegs([1, 3]) }], [{ t: 'hazard', runs: kegs([2, 4]) }], [{ t: 'hazard', runs: kegs([1, 4]) }]] }] }] },
-      { below: 0.5, enter: [{ t: 'say', text: 'Who let the draught in? I will have the lot of you bottled.' }], every: [{ ms: [17_000, 15_000, 13_000], first: 6000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: kegs([1, 2, 4]) }], [{ t: 'hazard', runs: kegs([1, 3, 4]) }], [{ t: 'hazard', runs: kegs([2, 3]) }]] }] }] },
+      { below: 1, every: [{ ms: [13_000, 12_000, 11_000], first: 7000, do: [{ t: 'say', text: 'Mind your backs!' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: kegs([1, 3]) }], [{ t: 'hazard', runs: kegs([2, 4]) }], [{ t: 'hazard', runs: kegs([1, 4]) }]] }] }] },
+      { below: 0.5, enter: [{ t: 'say', text: 'Who let the draught in? I will have the lot of you bottled.' }], every: [{ ms: [11_000, 10_000, 9000], first: 5000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: kegs([1, 2, 4]) }], [{ t: 'hazard', runs: kegs([1, 3, 4]) }], [{ t: 'hazard', runs: kegs([2, 3]) }]] }] }] },
     ],
   },
   {
