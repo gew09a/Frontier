@@ -387,7 +387,7 @@ export interface GameContext {
   settings: ClientSettings;
 }
 
-export interface ClientSettings { master: number; sfx: number; shake: boolean; reduceFlashing: boolean; shadows: boolean; /** The last pass over the picture: soft shade in corners, glow around fire. */ effects: boolean; mouseSensitivity: number }
+export interface ClientSettings { master: number; sfx: number; shake: boolean; reduceFlashing: boolean; shadows: boolean; /** The last pass over the picture: soft shade in corners, glow around fire. */ effects: boolean; /** Showers, snow and dust that come and go. */ weather: boolean; mouseSensitivity: number }
 
 export interface GameModule {
   update(dt: number, nowMs: number): void;
