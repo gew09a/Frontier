@@ -58,6 +58,15 @@ export function seamShift(mouths: readonly Mouth[], x0: number, z0: number, x1: 
   }
   return 0;
 }
+/** Every mouth of every land this process knows. Two people who have nothing to do with each other are asked about only when they stand on different sheets, and that is rare. */
+const known: Mouth[] = [];
+export function knowMouths(mouths: readonly Mouth[]): void { for (const m of mouths) if (!known.some((k) => k.id === m.id)) known.push(m); }
+export const theMouths = (): readonly Mouth[] => known;
+/** May they see, hear and hurt each other at all: both on one sheet, or both near the mouth between theirs? */
+export const joined = (xa: number, za: number, xb: number, zb: number): boolean => { const d = xb - xa; return (d < UNDER_M / 2 && d > -UNDER_M / 2) || mouthBetween(known, xa, za, xb, zb) !== null; };
+/** Where something at `x` lies for somebody at `from`: on his own sheet. */
+export const xFor = (from: number, x: number): number => { const d = x - from; return d < UNDER_M / 2 && d > -UNDER_M / 2 ? x : from + trueDx(from, x); };
+
 /** The mouth through which two people on different sheets have to do with each other, if both are near one. True x. */
 export function mouthBetween(mouths: readonly Mouth[], xa: number, za: number, xb: number, zb: number): Mouth | null {
   const a = sheetOf(xa), b = sheetOf(xb), ta = trueX(xa), tb = trueX(xb);

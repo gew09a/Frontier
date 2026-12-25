@@ -1,3 +1,4 @@
+import { UNDER_M, joined, xFor } from './caves/under.ts';
 import type { WaterAt } from './continent/api.ts';
 import { ROUND_OUT, isRound, topShare } from './tops.ts';
 
@@ -236,6 +237,11 @@ function bedBetween(world: CollisionWorld, ax: number, ya: number, az: number, b
 /** True when a tall collider, or a hill in country that has them, sits between two points. Low props never block. */
 /** `ya`, `yb`: how high the feet of the two are; given only when one of them is under water, and then hills and rocks count by their height. */
 export function lineOfSightBlocked(world: CollisionWorld, ax: number, az: number, bx: number, bz: number, ya?: number, yb?: number): boolean {
+  if (world.seam !== undefined && Math.abs(bx - ax) > UNDER_M / 2) {
+    // Through the mouth of a cave: one looks from the sheet below, where the land before the mouth is there once more.
+    if (!joined(ax, az, bx, bz)) return true;
+    if (ax < bx) ax = xFor(bx, ax); else bx = xFor(ax, bx);
+  }
   const dx = bx - ax, dz = bz - az;
   const len = Math.hypot(dx, dz);
   if (len < 0.01) return false;

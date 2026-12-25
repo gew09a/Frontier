@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  PLAYER_RADIUS, PLAYER_SPEED, UNDER_M, createCollisionWorld, createMoveState, createUnderland, digCave, isUnder, joinUnderland, mouthBetween, mulberry32, sheetOf, stepMovement, trueDx, trueX,
+  PLAYER_RADIUS, PLAYER_SPEED, UNDER_M, apart, createCollisionWorld, createMoveState, createUnderland, digCave, isUnder, joinUnderland, lineOfSightBlocked, mouthBetween, mulberry32, sheetOf, stepMovement, trueDx, trueX,
   type CaveDef, type CollisionWorld, type MoveState,
 } from '../src/index.ts';
 
@@ -77,5 +77,35 @@ describe('the way into a cave', () => {
     expect(mouthBetween(mouths, 1, 6, UNDER_M + 1, -9)?.id).toBe('trial');
     expect(mouthBetween(mouths, 1, 6, UNDER_M + 1, -60)).toBeNull();
     expect(mouthBetween(mouths, UNDER_M + 1, 6, UNDER_M + 1, -9)).toBeNull();
+  });
+});
+
+describe('two people on both sides of the line', () => {
+  const world = make();
+  it('see each other, and are as far apart, as if there were no line, whichever of them asks', () => {
+    const rnd = mulberry32(11), y = (x: number, z: number): number => world.height(x, z);
+    let seen = 0, hidden = 0;
+    for (let n = 0; n < 4000; n++) {
+      // Before the mouth, to 25 m out; and behind it, as far in as one can stand there.
+      const ax = (rnd() - 0.5) * 24, az = 0.05 + rnd() * 25;
+      let bx = 0, bz = 0; do { bx = -4 + rnd() * 14; bz = -0.05 - rnd() * 25; } while (world.rock!(UNDER_M + bx, bz));
+      const now = lineOfSightBlocked(world, ax, az, UNDER_M + bx, bz), back = lineOfSightBlocked(world, UNDER_M + bx, bz, ax, az), without = lineOfSightBlocked(world, UNDER_M + ax, az, UNDER_M + bx, bz);
+      expect([now, back], `${ax.toFixed(1)}, ${az.toFixed(1)} and ${bx.toFixed(1)}, ${bz.toFixed(1)}`).toEqual([without, lineOfSightBlocked(world, UNDER_M + bx, bz, UNDER_M + ax, az)]);
+      const a = { x: ax, y: y(ax, az), z: az }, b = { x: UNDER_M + bx, y: y(UNDER_M + bx, bz), z: bz }, far = Math.hypot(ax - bx, az - bz);
+      expect(apart(a, b)).toBeCloseTo(far, 9); expect(apart(b, a)).toBeCloseTo(far, 9);
+      if (now) hidden++; else seen++;
+    }
+    // Neither always nor never, or this would prove nothing.
+    expect(seen).toBeGreaterThan(200); expect(hidden).toBeGreaterThan(200);
+  });
+  it('see the tree before the mouth from inside', () => {
+    expect(world.query(UNDER_M + 6, 6, 1).some((c) => c.tag === 'oak' && Math.abs(c.x - UNDER_M - 6) < 1e-9)).toBe(true);
+    // The oak stands at 6, 6: a line from the porch right through it.
+    expect(lineOfSightBlocked(world, UNDER_M + 0.4, -0.2, 11.6, 12.4)).toBe(true);
+    expect(lineOfSightBlocked(world, UNDER_M + 0.4, -0.2, 0.4, 14)).toBe(false);
+  });
+  it('have nothing to do with each other through twenty metres of rock', () => {
+    const a = { x: 2, y: 11, z: -50 }, b = { x: UNDER_M + 2, y: 0, z: -50 };
+    expect(apart(a, b)).toBe(Infinity); expect(lineOfSightBlocked(world, a.x, a.z, b.x, b.z)).toBe(true);
   });
 });

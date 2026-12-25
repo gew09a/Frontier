@@ -1,4 +1,5 @@
 import type { Bounds, Collider, CollisionWorld } from '../world.ts';
+import { MOUTH_REACH, knowMouths } from './under.ts';
 import { CAVE_CELL, bakeCave, bakeRoom, caveFloor, caveRoof, caveWalk, holdsCave, inRock, type CaveSheet, type CaveShape } from './shape.ts';
 import { PORCH_IN, PORCH_OUT, UNDER_M, behind, beside, isUnder, mouthBetween, seamShift, sheetOf, trueX, type Mouth } from './under.ts';
 
@@ -117,14 +118,23 @@ export function createUnderland(caves: readonly Cave[], land: (x: number, z: num
 /** The caves of a land become part of its collision world: their ground, their walls, and the lines in their mouths. */
 export function joinUnderland<W extends CollisionWorld>(world: W, under: Underland): W {
   if (under.caves.length === 0) return world;
-  const { height, query, water } = world, both = new WeakMap<readonly Collider[], readonly Collider[]>();
+  const { height, query, water } = world, both = new WeakMap<readonly Collider[], readonly Collider[]>(), below = new WeakMap<readonly Collider[], readonly Collider[]>();
+  knowMouths(under.mouths);
   const own = createUnderland(under.caves, (x, z) => height.call(world, x, z));
   const b = world.bounds, deep: Bounds = { minX: UNDER_M + b.minX, maxX: UNDER_M * Math.max(...under.caves.map((c) => c.def.sheet)) + b.maxX, minZ: b.minZ, maxZ: b.maxZ };
   return Object.assign(world, {
     deep, height: own.height, seam: own.seam, rock: own.rock,
     query(x: number, z: number, r: number): readonly Collider[] {
       const mine = own.query(x, z);
-      if (isUnder(x)) return mine ?? NOTHING;
+      if (isUnder(x)) {
+        // Before a mouth the land goes on, trees and all: whoever looks out of a cave looks past them.
+        const tx = trueX(x), m = own.mouths.find((q) => q.from === 0 && sheetOf(x) === q.to && behind(q, tx, z) < 1 && Math.abs(tx - q.x) < MOUTH_REACH && Math.abs(z - q.z) < MOUTH_REACH);
+        if (!m) return mine ?? NOTHING;
+        const theirs = query.call(world, tx, z, r), off = x - tx;
+        let all = below.get(theirs);
+        if (!all) below.set(theirs, all = [...(mine ?? NOTHING), ...theirs.filter((c) => c.tag !== 'cave_mouth').map((c) => ({ ...c, x: c.x + off }))]);
+        return all;
+      }
       const theirs = query.call(world, x, z, r);
       if (!mine) return theirs;
       let all = both.get(theirs);
