@@ -16,14 +16,17 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 5 tests using 1 worker
+Running 8 tests using 1 worker
 
-(node:2923) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3253) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-resilience.spec.ts:29:3 › M7 when things go wrong › a browser without WebGL 2 is told so (1.1s)
-  ✓  2 tests/e2e/m7-resilience.spec.ts:43:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (18.0s)
-  ✓  3 tests/e2e/m7-resilience.spec.ts:69:3 › M7 when things go wrong › half a minute in another tab: no backlog, no jump, keys still work (35.9s)
-  ✓  4 tests/e2e/m7-resilience.spec.ts:110:3 › M7 when things go wrong › the window changes size (3.0s)
-  ✓  5 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (26.4s)
+  ✓  1 tests/e2e/m3-accounts.spec.ts:57:3 › M3 accounts and characters › register, create, play, leave, log in again: it is all still there @smoke (40.1s)
+  ✓  2 tests/e2e/m3-accounts.spec.ts:116:3 › M3 accounts and characters › mistakes are answered next to the field they are in (14.3s)
+  ✓  3 tests/e2e/m3-accounts.spec.ts:146:3 › M3 accounts and characters › caps lock is pointed out (2.0s)
+  ✓  4 tests/e2e/m3-accounts.spec.ts:155:3 › M3 accounts and characters › a reload keeps the login; a second window takes the character over (32.9s)
+  ✓  5 tests/e2e/m3-accounts.spec.ts:176:3 › M3 accounts and characters › the server crashes in the middle of play: the same character comes back @smoke (26.2s)
+  ✓  6 tests/e2e/m3-accounts.spec.ts:190:3 › M3 accounts and characters › no server: says so, keeps trying, carries on by itself (20.1s)
+  ✓  7 tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form (3.6s)
+  ✓  8 tests/e2e/m3-accounts.spec.ts:214:3 › M3 accounts and characters › delete asks for the name, and only then deletes (22.0s)
 
-  5 passed (1.8m)
+  8 passed (3.3m)
