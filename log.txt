@@ -1,13 +1,1 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/realm.test.ts (47 tests | 45 skipped) 10849ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9606ms
-     ✓ has something for the other two classes as well 1067ms
-
- Test Files  1 passed (1)
-      Tests  2 passed | 45 skipped (47)
-   Start at  04:02:59
-   Duration  14.73s (tests 74%, transform 22%, import 4%)
-
+3961 cells, 0 differ
