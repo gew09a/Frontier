@@ -1,81 +1,70 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 4 tests using 1 worker
 
- ✓ packages/server/test/realm.test.ts (47 tests) 212234ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 8808ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2880ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 3038ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 15690ms
-     ✓ has something for the other two classes as well 1514ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9833ms
-     ✓ has something for the other two classes as well 1536ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10258ms
-     ✓ has something for the other two classes as well 1229ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8722ms
-     ✓ has something for the other two classes as well 1343ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11231ms
-     ✓ has something for the other two classes as well 2580ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9507ms
-     ✓ has something for the other two classes as well 1857ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11365ms
-     ✓ has something for the other two classes as well 2387ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 16367ms
-     ✓ has something for the other two classes as well 1580ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7698ms
-     ✓ has something for the other two classes as well 1362ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10779ms
-     ✓ has something for the other two classes as well 1354ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8140ms
-     ✓ has something for the other two classes as well 1275ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6893ms
-     ✓ has something for the other two classes as well 1386ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10405ms
-     ✓ has something for the other two classes as well 1208ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8354ms
-     ✓ has something for the other two classes as well 1233ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7013ms
-     ✓ has something for the other two classes as well 1072ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9535ms
-     ✓ has something for the other two classes as well 1486ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 3183ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 800ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 734ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 758ms
-   ✓ a place to hold and somebody to walk with (2)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1093ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 968ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 716ms
-     ✓ gives nobody the quest of another class 690ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 639ms
-     ✓ a stable takes one to every stone one has touched, its own included 822ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 708ms
+(node:3263) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (1.3m)
+(node:4063) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (43.4s)
+(node:4601) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (42.6s)
+(node:5166) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  4 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (40.6s)
 
- Test Files  1 passed (1)
-      Tests  47 passed (47)
-   Start at  03:31:19
-   Duration  216.79s (tests 98%, transform 2%)
 
+  1) tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('.win--bank')
+    Expected: hidden
+    Received: visible
+    Timeout:  30000ms
+
+    Call log:
+      - Expect "toBeHidden" locator('.win--bank') with timeout 30000ms
+      - waiting for locator('.win--bank')
+        63 × locator resolved to <section class="win win--bank" aria-label="Storehouse">…</section>
+           - unexpected value "visible"
+
+
+      54 |   await expect(bag).toBeHidden();
+      55 |   await page.waitForTimeout(400);
+    > 56 |   await expect(bank).toBeHidden();
+         |                      ^
+      57 |   await page.keyboard.press('KeyF');
+      58 |   await expect(bank).toBeVisible();
+      59 |
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-bank.spec.ts:56:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m7-bank-the-storehouse-ope-90d35-ems-and-closes-when-I-leave/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m7-bank-the-storehouse-ope-90d35-ems-and-closes-when-I-leave/error-context.md
+
+    Error Context: test-results/m7-bank-the-storehouse-ope-90d35-ems-and-closes-when-I-leave/error-context.md
+
+  1 failed
+    tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave 
+  3 passed (4.4m)
