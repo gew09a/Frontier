@@ -45,7 +45,9 @@ function hullOf(points: readonly Spot[]): Corner[] {
   return [...half(p), ...half([...p].reverse())].map(({ x, z }) => ({ x, z }));
 }
 
-export function enclose(kind: Kind, middle: Spot, boxes: readonly Box[], streets: readonly Street[], open: number, rng: Rng): Wall {
+export function enclose(kind: Kind, middle: Spot, boxes: readonly Box[], streets: readonly Street[], open: number, rng: Rng): Wall { for (const job = encloseSteps(kind, middle, boxes, streets, open, rng); ;) { const q = job.next(); if (q.done) return q.value; } }
+/** The same in pieces, for whoever has a tick to keep. */
+export function* encloseSteps(kind: Kind, middle: Spot, boxes: readonly Box[], streets: readonly Street[], open: number, rng: Rng): Generator<void, Wall, void> {
   const inner = streets.filter((s) => s.inner), outer = streets.filter((s) => !s.inner), points: Spot[] = [];
   for (const b of boxes) for (const [i, k] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) points.push(beside(b, (b.hx + YARD) * i, (b.hz + YARD) * k));
   for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; points.push({ x: middle.x + sin(a) * (open + 5), z: middle.z + cos(a) * (open + 5) }); }
@@ -63,7 +65,9 @@ export function enclose(kind: Kind, middle: Spot, boxes: readonly Box[], streets
 
   // ── In where nobody lives ──
   const line = hullOf(points);
+  yield;
   for (let i = 0, guard = 0; i < line.length && guard < 400; guard++) {
+    if (guard % 4 === 3) yield;
     const a = line[i]!, b = line[(i + 1) % line.length]!, len = far(a, b);
     let best: Spot | null = null, depth = Infinity;
     if (len > GAP[kind]) for (const p of points) {
@@ -85,7 +89,7 @@ export function enclose(kind: Kind, middle: Spot, boxes: readonly Box[], streets
       for (let i = 0; i < line.length && !again; i++) { const n = line.length, short = far(line[i]!, line[(i + 1) % n]!) < 7; if (bend(i) < 1.6) again = drop(i); else if (short) again = bend(i) < bend((i + 1) % n) ? drop(i) || drop((i + 1) % n) : drop((i + 1) % n) || drop(i); }
     }
   };
-  tidy();
+  yield; tidy(); yield;
 
   // ── Out to better ground ──
   for (let i = 0; i < line.length; i++) {
@@ -103,7 +107,9 @@ export function enclose(kind: Kind, middle: Spot, boxes: readonly Box[], streets
 
   // ── Square across the streets ──
   const gateKind = GATES[kind], g = gateKind ? FOOTPRINTS[gateKind] : null, half = g?.k === 'gate' ? g.hx : 3.2, gates: Door[] = [];
+  yield;
   for (const s of outer) for (let k = 1; k < s.points.length; k++) {
+    if (k % 24 === 0) yield;
     const p = s.points[k - 1]!, q = s.points[k]!;
     for (let i = 0; i < line.length; i++) {
       const a = line[i]!, b = line[(i + 1) % line.length]!, sp = cross(a, b, p), sq = cross(a, b, q);
@@ -123,7 +129,7 @@ export function enclose(kind: Kind, middle: Spot, boxes: readonly Box[], streets
       break;
     }
   }
-  tidy();
+  yield; tidy(); yield;
 
   // ── Built ──
   const pieces: Structure[] = [], add = (k: StructureKind, x: number, z: number, yaw: number, s = 1): void => { pieces.push({ kind: k, x, z, yaw, s, seed: Math.floor(rng() * 1e9) }); }, { hx, hz } = sizeOf(kind), n = line.length;
@@ -134,6 +140,7 @@ export function enclose(kind: Kind, middle: Spot, boxes: readonly Box[], streets
     if (a.gate || len < 0.5) continue;
     // A little longer at both ends, so that no light falls through the corners.
     const from = -over(turnAt(i)), run = len + over(turnAt(i + 1)) - from, m = Math.max(1, Math.round(run / (hx * 2)));
+    yield;
     for (let k = 0; k < m; k++) {
       const l = from + (run * (k + 0.5)) / m, x = a.x + ux * l, z = a.z + uz * l, yaw = atan2(uz, -ux), s = run / m / (hx * 2);
       // Nobody builds a fence into the river, or across a street that has its gate next door.

@@ -1,4 +1,4 @@
-import { contHeight, waterAt, type WireTown } from '@frontier/shared';
+import { FOOTPRINTS, contHeight, waterAt, type WireTown } from '@frontier/shared';
 import { BUILDINGS, halfOf, type BuildingId, type TownLayout } from '@frontier/shared/settlements';
 import { townGround } from '../../game/townGround.ts';
 import { div, h } from '../dom.ts';
@@ -50,7 +50,10 @@ export function createTownPlan(parent: Element, px: number): TownPlanSheet {
     if (l.stage >= 3) svg('path', under, { d: `${line(l.plan.square.rim)}Z`, class: 'plan__square' });
     for (const s of l.streets) svg('path', under, { d: line(s.points), class: 'plan__verge', 'stroke-width': s.half * 2 + 1.3 });
     for (const s of l.streets) svg('path', under, { d: line(s.points), class: `plan__street is-${s.paved}`, 'stroke-width': s.half * 2 });
+    for (const s of l.town?.strips ?? []) svg('path', under, { d: line(s.points), class: 'plan__strip', 'stroke-width': s.half * 2 - 0.4 });
     for (const s of l.structures) {
+      // Beds, corn and washing: a plan shows what one would bump into, and the field as a whole.
+      if (FOOTPRINTS[s.kind].k === 'none' && s.kind !== 'garden') continue;
       const { hx, hz } = halfOf(s.kind);
       if (Math.max(hx, hz) * s.s < LEAST_M) continue;
       const wall = WALLS.has(s.kind), water = WATERSIDE.has(s.kind), low = !wall && !water && Math.min(hx, hz) < 1.2, a = (-s.yaw * 180) / Math.PI;

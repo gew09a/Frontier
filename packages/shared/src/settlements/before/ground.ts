@@ -1,3 +1,4 @@
+import { cos, hypot, sin, sq } from '../../exact.ts';
 import type { Keep } from '../types.ts';
 import { contHeight, contRoadDistance, contSites, waterAt } from '../../continent/index.ts';
 
@@ -28,30 +29,34 @@ export interface Ground {
 /** What the land has put down that nobody builds over, and how much room it wants beyond its own. */
 const ROOM = 6;
 
-export function readGround(cx: number, cz: number, self: string, keeps: readonly Keep[] = []): Ground {
+export function readGround(cx: number, cz: number, self: string, keeps: readonly Keep[] = []): Ground { for (const job = readSteps(cx, cz, self, keeps); ;) { const q = job.next(); if (q.done) return q.value; } }
+/** The same in pieces. */
+export function* readSteps(cx: number, cz: number, self: string, keeps: readonly Keep[] = []): Generator<undefined, Ground> {
   const n = N, size = n * n, high = new Float32Array(size), wet = new Uint8Array(size), level = new Float32Array(size), grade = new Float32Array(size), road = new Float32Array(size), taken = new Uint8Array(size);
   const X = (i: number) => cx - HALF + (i % n) * STEP, Z = (i: number) => cz - HALF + Math.floor(i / n) * STEP;
   for (let i = 0; i < size; i++) {
+    if (i % 100 === 99) yield;
     const x = X(i), z = Z(i), w = waterAt(x, z);
     high[i] = contHeight(x, z);
     if (w && w.depth > 0.05) { wet[i] = w.depth > 1.6 || w.kind === 'lava' ? Wet.Deep : Wet.Shallow; level[i] = w.level; }
     road[i] = contRoadDistance(x, z);
   }
+  yield;
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
     const i = r * n + c, l = high[c > 0 ? i - 1 : i]!, e = high[c < n - 1 ? i + 1 : i]!, u = high[r > 0 ? i - n : i]!, d = high[r < n - 1 ? i + n : i]!;
-    grade[i] = Math.hypot((e - l) / (c > 0 && c < n - 1 ? 2 * STEP : STEP), (d - u) / (r > 0 && r < n - 1 ? 2 * STEP : STEP));
+    grade[i] = hypot((e - l) / (c > 0 && c < n - 1 ? 2 * STEP : STEP), (d - u) / (r > 0 && r < n - 1 ? 2 * STEP : STEP));
   }
   for (const s of contSites()) {
     if (s.id === self || s.kind === 'founding' || s.kind === 'bridge' || Math.abs(s.x - cx) > HALF + 60 || Math.abs(s.z - cz) > HALF + 60) continue;
     const r = (s.kind === 'waystone' ? 5 : Math.min(s.r, 45)) + ROOM;
-    for (let i = 0; i < size; i++) if ((X(i) - s.x) ** 2 + (Z(i) - s.z) ** 2 < r * r) taken[i] = 1;
+    for (let i = 0; i < size; i++) if (sq(X(i) - s.x) + sq(Z(i) - s.z) < r * r) taken[i] = 1;
   }
   for (const k of keeps) {
     const r = k.r + 2.5;
     for (let j = Math.floor((k.z - r - cz + HALF) / STEP); j <= Math.ceil((k.z + r - cz + HALF) / STEP); j++) for (let c = Math.floor((k.x - r - cx + HALF) / STEP); c <= Math.ceil((k.x + r - cx + HALF) / STEP); c++) {
       if (j < 0 || c < 0 || j >= n || c >= n) continue;
       const i = j * n + c;
-      if ((X(i) - k.x) ** 2 + (Z(i) - k.z) ** 2 < r * r) taken[i] = 1;
+      if (sq(X(i) - k.x) + sq(Z(i) - k.z) < r * r) taken[i] = 1;
     }
     // Smaller than the grid is wide: at least the point next to it.
     if (Math.abs(k.x - cx) < HALF && Math.abs(k.z - cz) < HALF) taken[Math.round((k.z - cz + HALF) / STEP) * n + Math.round((k.x - cx + HALF) / STEP)] = 1;
@@ -67,13 +72,13 @@ export interface Pt { x: number; z: number }
 /** A box on the ground. `yaw` is where its front (+z) looks. */
 export interface Rect extends Pt { hx: number; hz: number; yaw: number }
 
-export const corner = (r: Rect, u: number, v: number): Pt => { const s = Math.sin(r.yaw), c = Math.cos(r.yaw), lx = u * r.hx, lz = v * r.hz; return { x: r.x + lx * c + lz * s, z: r.z - lx * s + lz * c }; };
+export const corner = (r: Rect, u: number, v: number): Pt => { const s = sin(r.yaw), c = cos(r.yaw), lx = u * r.hx, lz = v * r.hz; return { x: r.x + lx * c + lz * s, z: r.z - lx * s + lz * c }; };
 /** Do two boxes overlap, with `gap` metres between them counted as overlap? */
 export function overlaps(a: Rect, b: Rect, gap = 0): boolean {
-  const dx = b.x - a.x, dz = b.z - a.z, reach = Math.hypot(a.hx, a.hz) + Math.hypot(b.hx, b.hz) + gap;
+  const dx = b.x - a.x, dz = b.z - a.z, reach = hypot(a.hx, a.hz) + hypot(b.hx, b.hz) + gap;
   if (dx * dx + dz * dz > reach * reach) return false;
   for (const [p, q] of [[a, b], [b, a]] as const) {
-    const s = Math.sin(p.yaw), c = Math.cos(p.yaw), ds = Math.sin(q.yaw - p.yaw), dc = Math.cos(q.yaw - p.yaw), ex = q.x - p.x, ez = q.z - p.z;
+    const s = sin(p.yaw), c = cos(p.yaw), ds = sin(q.yaw - p.yaw), dc = cos(q.yaw - p.yaw), ex = q.x - p.x, ez = q.z - p.z;
     if (Math.abs(ex * c - ez * s) > p.hx + Math.abs(dc) * q.hx + Math.abs(ds) * q.hz + gap) return false;
     if (Math.abs(ex * s + ez * c) > p.hz + Math.abs(ds) * q.hx + Math.abs(dc) * q.hz + gap) return false;
   }

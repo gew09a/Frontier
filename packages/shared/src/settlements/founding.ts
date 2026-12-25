@@ -1,3 +1,4 @@
+import { cos, hypot, sin } from '../exact.ts';
 import { CONTINENT_BOUNDS, contHeight, contRoadDistance, contSites, regionAt, waterAt, type Site } from '../continent/index.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import { cultureOf } from './cultures.ts';
@@ -28,14 +29,14 @@ const RINGS = [8, 16, 26, 38, 50] as const;
 export function canFound(x: number, z: number, others: Iterable<{ id: string; x: number; z: number; stage: Stage; name: string }>): FoundAnswer {
   const b = CONTINENT_BOUNDS;
   if (x < b.minX + 260 || x > b.maxX - 260 || z < b.minZ + 260 || z > b.maxZ - 260 || regionAt(x, z) === null) return no('edge', 'Nobody would come out here.');
-  for (const o of others) if (o.stage > 0 && Math.hypot(o.x - x, o.z - z) < FOUND_APART * 1.6 && awayFrom({ id: '~', x, z }, o) < FOUND_APART) return no('settlement', `Too close to ${o.name}. People would only move from one to the other.`);
-  for (const s of contSites()) { const room = ROOM[s.kind]; if (room !== undefined && Math.hypot(s.x - x, s.z - z) < room) return no('place', 'This ground belongs to somebody, or to something.'); }
+  for (const o of others) if (o.stage > 0 && hypot(o.x - x, o.z - z) < FOUND_APART * 1.6 && awayFrom({ id: '~', x, z }, o) < FOUND_APART) return no('settlement', `Too close to ${o.name}. People would only move from one to the other.`);
+  for (const s of contSites()) { const room = ROOM[s.kind]; if (room !== undefined && hypot(s.x - x, s.z - z) < room) return no('place', 'This ground belongs to somebody, or to something.'); }
   if (waterAt(x, z)) return no('water', 'You are standing in it.');
   if (contRoadDistance(x, z) < 2) return no('road', 'Not on the road. Beside it.');
   const h = contHeight(x, z);
   let good = 0, all = 0;
   for (const r of RINGS) for (let k = 0; k < 16; k++) {
-    const a = (k / 16) * Math.PI * 2 + r, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r, q = contHeight(px, pz), wet = waterAt(px, pz) !== null;
+    const a = (k / 16) * Math.PI * 2 + r, px = x + sin(a) * r, pz = z + cos(a) * r, q = contHeight(px, pz), wet = waterAt(px, pz) !== null;
     // The green has to be level; behind it a street can climb.
     if (r <= 16 && (wet || Math.abs(q - h) > 2.6)) return wet ? no('water', 'Too close to the water. Give the cellars a chance.') : no('steep', 'Too steep. The well would be at an angle.');
     const steep = Math.abs(contHeight(px + 2, pz) - contHeight(px - 2, pz)) / 4 + Math.abs(contHeight(px, pz + 2) - contHeight(px, pz - 2)) / 4;

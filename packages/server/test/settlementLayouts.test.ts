@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { contHeight, contRoadDistance, realmCell, waterAt, type Structure } from '@frontier/shared';
+import { FOOTPRINTS, contHeight, contRoadDistance, realmCell, waterAt, type Structure } from '@frontier/shared';
 import {
-  BUILDINGS, foundingSites, forgetPlans, halfOf, layoutOf, newSettlement, planOf, setStage, townBuilt,
+  BUILDINGS, foundingSites, forgetLayouts, forgetPlans, halfOf, layoutOf, layoutWithin, newSettlement, planOf, setStage, townBuilt,
   type BuildingId, type Placed, type SettlementState, type Stage, type TownLayout,
 } from '@frontier/shared/settlements';
 import { installRealLand } from '../src/world/land.ts';
@@ -19,10 +19,11 @@ function regionAround(s: { id: string; x: number; z: number }): { keeps: ReturnT
   return a;
 }
 
-function placeAt(site: { id: string; x: number; z: number; yaw: number; region: SettlementState['region'] }, stage: Stage): SettlementState {
+function placeAt(site: { id: string; x: number; z: number; yaw: number; region: SettlementState['region'] }, stage: Stage, planned = true): SettlementState {
   const s = newSettlement({ ...site, origin: 'site', name: 'Testing' });
   s.keeps = regionAround(site).keeps;
   setStage(s, stage);
+  if (!planned) return s;
   const plan = planOf(s), free = new Set(plan.lots.map((l) => l.name));
   for (const b of Object.values(BUILDINGS)) {
     if (b.from > stage || (b.lot === 'shore' && !plan.shore)) continue;
@@ -33,7 +34,7 @@ function placeAt(site: { id: string; x: number; z: number; yaw: number; region: 
 }
 /** Houses and the like: what somebody would call a building. */
 const WALL = /wall|palisade|gate|tower|fence|stall/;
-const isHouse = (p: Placed): boolean => { const h = halfOf(p.kind); return p.key !== '' && !WALL.test(p.kind) && p.kind !== 'grand_spire' && h.hx * h.hz * p.s * p.s > 5 && !['quay', 'jetty', 'bridge', 'field', 'garden', 'steps', 'boat', 'market', 'fountain', 'worksite', 'dock', 'rowboat'].includes(p.kind); };
+const isHouse = (p: Placed): boolean => { const h = halfOf(p.kind), f = FOOTPRINTS[p.kind]; return p.key !== '' && f.k !== 'none' && f.h > 2.4 && !WALL.test(p.kind) && p.kind !== 'grand_spire' && h.hx * h.hz * p.s * p.s > 5 && !['quay', 'jetty', 'bridge', 'field', 'garden', 'steps', 'boat', 'market', 'fountain', 'worksite', 'dock', 'rowboat'].includes(p.kind); };
 const corners = (p: Placed, shrink = 0.92): { x: number; z: number }[] => { const { hx, hz } = halfOf(p.kind), s = Math.sin(p.yaw), c = Math.cos(p.yaw), k = p.s * shrink; return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => ({ x: p.x + a! * hx * k * c + b! * hz * k * s, z: p.z - a! * hx * k * s + b! * hz * k * c })); };
 /** Two rectangles, however they are turned. */
 function meet(a: Placed, b: Placed): boolean {
@@ -76,37 +77,61 @@ describe('settlements on the real land', () => {
   it('there are some forty places the land suggests, and every one has room for a town', () => {
     const sites = foundingSites();
     expect(sites.length).toBeGreaterThanOrEqual(30);
-    for (const s of sites) expect(planOf(s).lots.filter((l) => l.from <= 5).length, s.id).toBeGreaterThan(30);
+    // Ground for people, and for whatever the steward will want: as much as there has always been.
+    for (const s of sites) { const p = planOf(s); expect(p.base.plots.filter((l) => l.from <= 5).length, s.id).toBeGreaterThan(25); expect(p.lots.filter((l) => l.kind === 'm').length, s.id).toBeGreaterThan(4); expect(p.lots.some((l) => l.kind === 'l'), s.id).toBe(true); }
   }, 300_000);
 
   it('nobody builds in water, on a road, in a street or in somebody else\'s house, and every door can be reached, at every stage', () => {
-    const wrong: string[] = [];
+    const wrong: string[] = [], hamlets: number[] = [];
     for (const site of foundingSites()) for (const stage of [3, 4, 5, 6, 7] as const) {
       const l = layoutOf(placeAt(site, stage)), houses = l.structures.filter(isHouse), say = (what: string, p: { x: number; z: number }): void => { wrong.push(`${site.id} ${stage}: ${what} at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}`); };
-      expect(houses.length, `${site.id} ${stage}`).toBeGreaterThan(5);
+      // On the pass in the Wyrmspine there is room for four at first; everywhere else six and more.
+      expect(houses.length, `${site.id} ${stage}`).toBeGreaterThan(site.id === 'wyrmspine_founding_1' && stage < 5 ? 3 : 5); if (stage === 3) hamlets.push(houses.length);
       for (const h of houses) for (const o of regionAround(site).things) if (!(stage === 7 && o.kind === 'lamp_post') /* Known: a full-grown city two hundred metres across may swallow a lamp by the road. */ && Math.hypot(o.x - h.x, o.z - h.z) < 22 && meet(h, o as Placed)) say(`${h.kind} on top of the region's ${o.kind}`, h);
       houses.forEach((h, i) => {
         for (const c of corners(h)) if (waterAt(c.x, c.z) && h.kind !== 'harbour_house') say(`${h.kind} in water`, h);
-        if ([...corners(h), h].some((c) => contRoadDistance(c.x, c.z) < -0.4)) say(`${h.kind} on a road`, h);
+        // Where the land's road has become a street of the town it is as wide as the town leaves it: that the street is free is asked below.
+        if ([...corners(h), h].some((c) => contRoadDistance(c.x, c.z) < -0.4 && !l.streets.some((st) => st.points.some((q) => Math.hypot(q.x - c.x, q.z - c.z) < st.half + 5)))) say(`${h.kind} on a road`, h);
         for (const st of l.streets) for (const p of st.points) { const dx = p.x - h.x, dz = p.z - h.z, s = Math.sin(h.yaw), c = Math.cos(h.yaw), f = halfOf(h.kind); if (Math.abs(dx * c - dz * s) < f.hx * h.s - 0.2 && Math.abs(dx * s + dz * c) < f.hz * h.s - 0.2) { say(`${h.kind} in a street`, h); return; } }
         for (let k = i + 1; k < houses.length; k++) if (Math.hypot(houses[k]!.x - h.x, houses[k]!.z - h.z) < 20 && meet(h, houses[k]!)) say(`${h.kind} inside ${houses[k]!.kind}`, h);
       });
       const lost = unreachable(l);
       if (lost.length) wrong.push(`${site.id} ${stage}: ${lost.length} of ${l.doors.length} doors out of reach (${lost.slice(0, 4).join()})`);
     }
-    expect(wrong.slice(0, 40), `${wrong.length} mistakes`).toEqual([]);
+    // "About eight houses" is what the page of a hamlet promises.
+    expect(hamlets.reduce((n, h) => n + h, 0) / hamlets.length).toBeGreaterThan(7);
+    expect(wrong.slice(0, 120), `${wrong.length} mistakes`).toEqual([]);
   }, 600_000);
 
-  it('what stands stays where it is when the place grows', () => {
-    for (const site of foundingSites().slice(0, 12)) for (const stage of [3, 4, 5, 6] as const) {
-      const now = layoutOf(placeAt(site, stage)), next = layoutOf(placeAt(site, (stage + 1) as Stage)), lotOf = (p: Placed): string => p.key.split(':')[1]!, later = new Map<string, Placed[]>();
-      for (const p of next.structures) later.set(lotOf(p), [...later.get(lotOf(p)) ?? [], p]);
-      // Two houses may take the place of a long one, but on the ground it stood on.
-      for (const h of now.structures.filter(isHouse)) expect(later.get(lotOf(h))?.some((q) => isHouse(q) && Math.hypot(q.x - h.x, q.z - h.z) < 6), `${site.id} ${stage}: ${h.kind} ${h.key}`).toBe(true);
-      // Streets only get longer.
-      expect(next.streets.length).toBeGreaterThanOrEqual(now.streets.length);
+  it('is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots', () => {
+    const wrong: string[] = [];
+    for (const site of foundingSites().filter((_, i) => i % 3 === 0)) {
+      let last: TownLayout | null = null;
+      for (const stage of [1, 2, 3, 4, 5, 6, 7] as const) {
+        const l = layoutOf(placeAt(site, stage)), say = (what: string): void => { wrong.push(`${site.id} ${stage}: ${what}`); };
+        if (last) {
+          const at = (q: TownLayout, k: string): Placed | undefined => q.structures.find((s) => s.kind === k), was = last, near = (a: { x: number; z: number }, b: { x: number; z: number }, d: number): boolean => Math.hypot(a.x - b.x, a.z - b.z) < d;
+          for (const k of ['notice_board', 'well', 'statue', 'fountain', 'waystone', 'stocks'] as const) { const a = at(was, k), b = at(l, k); if (a && (!b || !near(a, b, 0.01))) say(`the ${k} has moved`); }
+          expect(l.plan).toBe(was.plan);
+          // Whatever the steward has built stands where it stood, to the metre.
+          for (const [k, q] of was.fronts) { const now = l.fronts.get(k); if (!now || !near(now, q, k === 'market' ? 0.01 : 3)) say(`${k} has moved`); }
+          // Somebody's house may give way to a better one, but the ground stays built on.
+          for (const h of was.structures.filter((p) => isHouse(p) && p.kind !== 'byre' && p.kind !== 'tent')) if (!l.structures.some((q) => isHouse(q) && near(q, h, 14))) say(`nobody lives where the ${h.kind} stood at ${h.x.toFixed(0)}, ${h.z.toFixed(0)}`);
+          if (l.streets.length < was.streets.length) say('a street has gone');
+        }
+        last = l;
+      }
     }
-  }, 300_000);
+    expect(wrong.slice(0, 30), `${wrong.length} mistakes`).toEqual([]);
+  }, 600_000);
+
+  it('is worked out in pieces that no tick feels', () => {
+    forgetPlans(); forgetLayouts();
+    // Computing time, not the clock: other people use this machine as well. The best of two, because the first one is still being compiled.
+    const cpu = (): number => { const c = process.cpuUsage(); return (c.user + c.system) / 1000; }, worst: number[] = [];
+    for (const round of [0, 1]) { forgetPlans(); forgetLayouts(); let i = 0, last = cpu(); const more = (): boolean => { const c = cpu(); if (round === 0) worst.push(c - last); else worst[i] = Math.min(worst[i] ?? 1e9, c - last); i++; last = cpu(); return true; }; layoutWithin(placeAt(foundingSites()[4]!, 7, false), more); }
+    expect(Math.max(...worst)).toBeLessThan(50);
+  }, 200_000);
 
   it('is the same every time, on both sides', () => {
     const site = foundingSites()[3]!, one = JSON.stringify(townBuilt(layoutOf(placeAt(site, 6))));

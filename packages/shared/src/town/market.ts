@@ -12,13 +12,13 @@ import type { Door, Market, Street, TownInput } from './types.ts';
  * have turned to stone: the hall on its pillars at the wide end, with the scales under it, the cross where one swears, and the
  * stalls in a row where the wedge is narrow, because that way everybody has to come past.
  */
-const STALLS: readonly number[] = [0, 0, 0, 0, 1, 5, 8, 11];
+export const STALLS: readonly number[] = [0, 0, 0, 0, 1, 5, 8, 11];
 /** What may stand on it, whatever is wanted elsewhere. */
 export const ON_MARKET: ReadonlySet<StructureKind> = new Set<StructureKind>(['fountain', 'well', 'statue', 'notice_board', 'market', 'campfire', 'banner', 'gibbet', 'waystone', 'market_cross', 'tolbooth', 'cistern', 'altar_stone']);
 export interface MarketSpots { wake: Door; stone: Door; chest: Door }
 /** So far from its narrow end to the wide one (0..1), and so far from the street to the back (0..1). */
 type Over = (t: number, f: number) => Pt;
-function over(m: Market): Over {
+export function over(m: Market): Over {
   const n = (m.wedge ? m.rim.length - 2 : m.rim.length) / 2, front = m.rim.slice(0, n + 1), back = !m.wedge ? [front[0]!, ...m.rim.slice(n + 1).reverse(), front[n]!] : m.rim.slice(n + 1).reverse(), flip = far(front[0]!, back[0]!) > far(front[n]!, back[n]!);
   const on = (l: readonly Pt[], t: number): Pt => { const k = Math.max(0, Math.min(n - 1e-6, t * n)), i = Math.floor(k); return mix(l[i]!, l[i + 1]!, k - i); };
   return (t, f) => { const u = flip ? 1 - t : t; return mix(on(front, u), on(back, u), f); };

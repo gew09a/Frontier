@@ -8,7 +8,7 @@ const files = (path: string): string[] => (statSync(SRC + path).isDirectory() ? 
 describe('sines of our own', () => {
   /** What both sides work out for themselves must not ask the language for a sine: no two of them promise the same last digit, and a tree or a house stands where it stands by such digits. */
   it('are the only ones where it is decided what stands where', () => {
-    const bad = ['town', 'realm', 'continent', 'finds', 'sense', 'war'].flatMap(files).filter((f) => f.endsWith('.ts')).flatMap((f) => readFileSync(SRC + f, 'utf8').split('\n').flatMap((l, i) => (/Math\.(sin|cos|tan|asin|acos|atan2?|exp|log|pow|hypot|cbrt|sinh|cosh|tanh)\b/.test(l) ? [`${f}:${i + 1}`] : [])));
+    const bad = ['town', 'realm', 'continent', 'finds', 'sense', 'war', 'settlements', 'vale'].flatMap(files).filter((f) => f.endsWith('.ts')).flatMap((f) => readFileSync(SRC + f, 'utf8').split('\n').flatMap((l, i) => (/Math\.(sin|cos|tan|asin|acos|atan2?|exp|log|pow|hypot|cbrt|sinh|cosh|tanh)\b/.test(l) ? [`${f}:${i + 1}`] : [])));
     expect(bad, 'take them from shared/src/exact.ts').toEqual([]);
   });
 });

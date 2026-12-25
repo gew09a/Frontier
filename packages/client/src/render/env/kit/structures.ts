@@ -207,6 +207,7 @@ export function kitFor(s: Structure, ai: boolean, throne: boolean, tier: number)
 
 /** Instance scale: exactly how structureColliders() applies `s`, so nothing is wider than what blocks you. */
 export function structureScale(s: Structure, out: { x: number; y: number; z: number }): void {
-  const f = FOOTPRINTS[s.kind];
-  if (f.k === 'box') { out.x = s.s; out.y = 1; out.z = 1; } else if (f.k === 'gate') { out.x = out.y = out.z = 1; } else { out.x = out.y = out.z = s.s; }
+  // What grows has no footprint of its own and is as large as it is.
+  const k = FOOTPRINTS[s.kind]?.k;
+  if (k === 'box') { out.x = s.s; out.y = 1; out.z = 1; } else if (k === 'gate') { out.x = out.y = out.z = 1; } else { out.x = out.y = out.z = s.s; }
 }
