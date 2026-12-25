@@ -1,17 +1,68 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/edges.test.ts (6 tests) 36975ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17920ms
-     ✓ ranger at 0 ms round trip 14347ms
-     ✓ mage at 120 ms round trip 19596ms
-     ✓ ranger at 120 ms round trip 15232ms
-     ✓ mage at 200 ms round trip 20549ms
-     ✓ ranger at 200 ms round trip 15486ms
+ ✓ packages/shared/test/vale.test.ts (24 tests) 3565ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 447ms
+   ✓ who and what is where (9)
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 2583ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 324ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 13 begun, 5 caught, 8 got away
 
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  16:14:21
-   Duration  40.32s (tests 92%, transform 7%, import 1%)
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 17853ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 7472ms
+     ✓ wolves hunt, and now and then they really catch something 1064ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 629ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2735ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 508ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 903ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 2136ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 114ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 140ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 5717ms
+   ✓ the bestiary (106)
+     ✓ mount_wyvern: a parent before every child, weights that add up, and a skin that is closed over its bones 318ms
+     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 325ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 3872ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 910ms
+     ✓ a commander alone does not bring the walls down, and the chance passes 365ms
+   ✓ safe ground (3)
+     ✓ no enemy ever stands in a town, and players inside are never noticed 328ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 2194ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 5481ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 1485ms
+ ✓ packages/client/test/account.test.ts (15 tests) 34ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 20187ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 20166ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 632ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 454ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 3691ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1283ms
+     ✓ keeps its distance across the borders of cells 2165ms
+ ✓ packages/server/test/login.test.ts (6 tests) 15ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 11177ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1361ms
+     ✓ keep out of towns and off waystones, and out of deep water 9006ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 7ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 46ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 6ms
+
+ Test Files  17 passed (17)
+      Tests  508 passed (508)
+   Start at  16:13:26
+   Duration  97.92s (tests 76%, import 15%, transform 9%)
 
