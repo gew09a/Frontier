@@ -16,15 +16,55 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 6 tests using 1 worker
+Running 4 tests using 1 worker
 
-(node:2986) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:2955) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (57.1s)
-  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (26.9s)
-  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (26.9s)
-  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (40.7s)
-  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (5.1s)
-  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.0m)
+    outlines (width x height of the difference): tier 0/tier 1 0% x 0.0%, tier 0/tier 2 0% x 0.0%, tier 0/tier 3 4% x 6.1%, tier 0/tier 4 26% x 10.6%, tier 1/tier 2 0% x 0.0%, tier 1/tier 3 4% x 6.1%, tier 1/tier 4 26% x 10.6%, tier 2/tier 3 4% x 6.1%, tier 2/tier 4 26% x 10.6%, tier 3/tier 4 26% x 9.7%
+  ✘  1 tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette (1.4m)
+(node:3716) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    outlines (width x height of the difference): level 1/level 2 28% x 9.9%, level 1/level 3 46% x 12.4%, level 1/none 20% x 7.8%, level 2/level 3 42% x 11.0%, level 2/none 37% x 11.0%, level 3/none 51% x 13.3%
+  ✓  2 tests/e2e/m4-places.spec.ts:48:1 › every stronghold level has its own silhouette (1.1m)
+  ✓  3 tests/e2e/m4-places.spec.ts:69:1 › the scenes put you where they say (33.6s)
+  ✓  4 tests/e2e/m4-places.spec.ts:99:1 › walls open up instead of pushing the camera into my back (19.9s)
 
-  6 passed (4.3m)
+
+  1) tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ────────────────
+
+    Error: pairs that look alike from afar
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "tier 0/tier 1 0% x 0.0%",
+    +   "tier 0/tier 2 0% x 0.0%",
+    +   "tier 0/tier 3 4% x 6.1%",
+    +   "tier 1/tier 2 0% x 0.0%",
+    +   "tier 1/tier 3 4% x 6.1%",
+    +   "tier 2/tier 3 4% x 6.1%",
+    + ]
+
+      21 |   }
+      22 |   console.log(`    outlines (width x height of the difference): ${lines.join(', ')}`);
+    > 23 |   expect(alike, 'pairs that look alike from afar').toEqual([]);
+         |                                                    ^
+      24 | }
+      25 |
+      26 | test('every tier of a town has its own silhouette', async ({ page }) => {
+        at expectOwnOutlines (/home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:23:52)
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:44:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/error-context.md
+
+  1 failed
+    tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ─────────────────
+  3 passed (3.8m)
