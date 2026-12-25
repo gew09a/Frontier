@@ -1,16 +1,38 @@
-streetA-h {"calls":82,"triangles":2280154,"programs":46,"geometries":66,"createMs":8362,"updateMs":0.397}
-streetB-h {"calls":71,"triangles":1650662,"createMs":8362,"updateMs":0.545}
-streetC-h {"calls":61,"triangles":1368242,"createMs":8362,"updateMs":0.405}
-farmA-h {"calls":46,"triangles":1180853,"createMs":8362,"updateMs":0.313}
-farmB-h {"calls":67,"triangles":1381720,"createMs":8362,"updateMs":0.245}
-farmC-h {"calls":44,"triangles":1131078,"createMs":8362,"updateMs":0.253}
-woodA-h {"calls":43,"triangles":1263095,"createMs":8362,"updateMs":0.26}
-woodB-h {"calls":54,"triangles":1416202,"createMs":8362,"updateMs":0.272}
-woodC-h {"calls":44,"triangles":1237326,"createMs":8362,"updateMs":0.242}
-lakeA-h {"calls":54,"triangles":1300408,"createMs":8362,"updateMs":0.24}
-lakeB-h {"calls":64,"triangles":1365181,"createMs":8362,"updateMs":0.242}
-holdA-h {"calls":41,"triangles":1080549,"createMs":8362,"updateMs":0.233}
-holdB-h {"calls":36,"triangles":804319,"createMs":8362,"updateMs":0.17}
-campA-h {"calls":43,"triangles":1123648,"createMs":8362,"updateMs":0.337}
-campB-h {"calls":53,"triangles":1294204,"createMs":8362,"updateMs":0.195}
-objects-h {"calls":83,"triangles":1952443,"createMs":8362,"updateMs":0.418}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/server/test/settlementLayouts.test.ts (6 tests | 1 failed) 89878ms
+   ❯ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 10997ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 53605ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 5336ms
+     × shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 16420ms
+     ✓ is worked out in pieces that no tick feels 1231ms
+     ✓ is the same every time, on both sides 1334ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/settlementLayouts.test.ts > settlements on the real land > shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too
+AssertionError: 1 mistakes: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "palewaste_founding_2 6: 0 minsters, 0 towers",
++ ]
+
+ ❯ packages/server/test/settlementLayouts.test.ts:145:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  20:41:20
+   Duration  94.57s (tests 95%, transform 4%, import 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/settlementLayouts.test.ts,title=packages/server/test/settlementLayouts.test.ts > settlements on the real land > shows whoever stands on its green what it has become%3A a belfry%2C a minster over the roofs%2C and then a great tower too,line=145,column=60::AssertionError: 1 mistakes: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "palewaste_founding_2 6: 0 minsters, 0 towers",%0A+ ]%0A%0A ❯ packages/server/test/settlementLayouts.test.ts:145:60%0A%0A
