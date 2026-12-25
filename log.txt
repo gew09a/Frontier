@@ -1,18 +1,15 @@
-  26.2 in
-  40.2 picture a0
-  46.0 ore 0 {"cast":null,"goods":null}
-  51.4 ore 1 {"cast":null,"goods":null}
-  58.9 picture b0
-  62.9 reap 0 {"cast":null,"goods":null}
-  66.0 reap 1 {"cast":null,"goods":null}
-  74.4 picture c0
-  79.5 hew 0 {"cast":null,"goods":null}
-  84.7 hew 1 {"cast":null,"goods":null}
-  95.2 picture d0
- 104.7 FAILED forge locator.click: Timeout 8000ms exceeded.
-Call log:
-  - waiting for locator('.craft__make').first()
-    - locator resolved to <button disabled type="button" tabindex="-1" class="btn btn--big craft__make">…</button>
-  - attempting click action
-    2 × waiting for element to be visible, enabled and stab
- 107.8 picture e0
+  23.2 in
+  59.9 tales 1
+  77.2 picture alone_arrow -3525,31.8,-229 people 39 foes 0
+  84.8 w1 1
+  86.3 wenna_list [-4100,-149.5]
+  95.5 picture wenna_list -4100,21.9,-150 people 1 foes 3
+ 111.3 picture wenna_offer -4100,21.9,-150 people 1 foes 2
+ 111.5 | [server] Una left
+
+alone_arrow.jpg
+alone_arrow.png
+wenna_list.jpg
+wenna_list.png
+wenna_offer.jpg
+wenna_offer.png
