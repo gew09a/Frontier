@@ -1,0 +1,144 @@
+0:00  L8  event   The Fourth One
+0:00  L8  level   level 8
+0:00  L8  place   Third Milestone
+0:00  L8  place   Wethercross
+0:00  L8  person  Ilse Garrod
+0:05  L8  foe     Hedge Boar
+0:09  L8  foe     Tollman
+0:09  L8  foe     Toll Archer
+0:12  L8  place   The Long Hedges
+2:03  L8  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+2:05  L8          -> a golden mark: Ilse Garrod (13 m)
+2:17  L8  quest   The Fourth One Was Stolen
+        offered at level 8, meant for 8
+2:19  L8          -> to Maud Tansley with The Fourth One Was Stolen (553 m)
+3:36  L8  person  Perkin
+3:59  L8  person  Osric Penn
+4:05  L8  person  Imogen Vetch
+4:06  L8  person  Brandt Holloway
+4:09  L8  person  Perpetua Gaunt
+4:10  L8  person  Tam Fletcher
+4:11  L8  person  Dorrie Whitlock
+4:12  L8  person  Market Board
+4:12  L8  person  Maud Tansley
+4:13  L8  person  Lettie Tansley
+4:24  L8  done    The Fourth One Was Stolen
+4:33  L8  quest   Up to High Fold
+        offered at level 8, meant for 8
+4:34  L8          -> a golden mark: Market Board (7 m)
+4:43  L8  quest   Wanted: Quiet Hedges
+        offered at level 8, meant for 8
+4:45  L8          -> Wanted: Quiet Hedges: Hedge boars slain (143 m)
+6:45  L8  foe     Down Wolf
+6:56  L8          -> a golden mark: Perkin (179 m)
+7:24  L8  quest   Ninety-Three and a Dog
+        offered at level 8, meant for 8
+7:26  L8          -> Ninety-Three and a Dog: Perkin brought to Wethercross (0 m)
+7:27  L8  event   Ninety-Three and a Dog: Stay with Perkin
+7:43  L8  event   Ninety-Three and a Dog: They have found Perkin
+9:24  L8          -> to Market Board with Wanted: Quiet Hedges (2 m)
+9:30  L8          -> to Dorrie Whitlock with Ninety-Three and a Dog (9 m)
+9:41  L8  done    Ninety-Three and a Dog
+9:44  L8          -> a golden mark: Osric Penn (139 m)
+10:06  L8  quest   A Penny for the Hedge
+        offered at level 8, meant for 8
+10:07  L8          -> A Penny for the Hedge: Toll bars pulled down (79 m)
+10:44  L8  event   She Followed Him Home
+11:11  L8  event   She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good)
+12:00  L8          -> A Penny for the Hedge: Tollmen sent home (0 m)
+13:22  L8          -> to Gaffer Noakes with Up to High Fold (242 m)
+14:12  L8  place   High Fold
+14:34  L8  person  Gaffer Noakes
+14:45  L8  done    Up to High Fold
+14:54  L8  quest   Nine Hundred Short
+        offered at level 8, meant for 8
+15:03  L8  quest   Yan, Tan, Tethera
+        offered at level 8, meant for 9
+15:05  L8          -> a golden mark: Barn Door (42 m)
+15:10  L8  person  Barn Door
+15:11  L8  person  Diggory Rudd
+15:20  L8  quest   Still Out There
+        offered at level 8, meant for 9
+15:22  L8          -> a golden mark: Rosamund Noakes (129 m)
+15:33  L8  person  Rosamund Noakes
+15:44  L8  quest   What Dogs Won't Do
+        offered at level 8, meant for 9
+15:46  L8          -> What Dogs Won't Do: Down wolves slain (119 m)
+15:54  L8  event   Four Dogs Short
+16:06  L8  place   The Sheepwalks
+16:19  L9  level   level 9
+16:19  L9  event   Four Dogs Short: Rosamund looks at you for a while, and then she whistles, and you find that you have turned round. (good)
+16:50  something in the way at -3162.8, 1941.4 towards -3164.0, 1939.8
+16:52  something in the way at -3164.5, 1942.7 towards -3165.6, 1941.4
+16:54  something in the way at -3166.3, 1944.2 towards -3167.2, 1943.0
+16:57  something in the way at -3158.3, 1937.9 towards -3159.2, 1936.6
+17:00  something in the way at -3156.5, 1936.6 towards -3157.6, 1935.0
+17:02  something in the way at -3151.9, 1933.1 towards -3152.8, 1931.8
+17:11  L9  foe     Tor Ram
+18:41  L9          -> Yan, Tan, Tethera: Ewes turned home (40 m)
+21:27  L9          -> Nine Hundred Short: Tally posts read (33 m)
+22:09  L9  event   Since Tuesday
+22:44  L9          -> Still Out There: Ewes turned home (38 m)
+24:30  L9          -> to Rosamund Noakes with What Dogs Won't Do (163 m)
+25:15  L9  done    What Dogs Won't Do
+25:15  L9  gear    Ringed Vambraces of the Long Road (uncommon wrists 9)
+25:17  L9  gear    Ringed Vambraces of the Long Road (uncommon wrists 9)
+25:26  L9  quest   Grey Nan
+        offered at level 9, meant for 10
+25:35  L9  quest   The Man With the Tape
+        offered at level 9, meant for 8
+25:36  L9          -> to Barn Door with Still Out There (51 m)
+25:58  L9          -> a golden mark: Barn Door (2 m)
+26:06  L9  quest   Before the Pup Comes
+        offered at level 9, meant for 9
+26:07  L9          -> to Gaffer Noakes with Yan, Tan, Tethera (33 m)
+26:23  L9  done    Yan, Tan, Tethera
+26:23  L9  gear    Woollen Cloak of the Quarry (uncommon back 9)
+26:24  L9  gear    Woollen Cloak of the Quarry (uncommon back 9)
+26:34  L9  quest   Taken Up
+        offered at level 9, meant for 10
+26:44  L9  quest   The Lambing Light
+        offered at level 9, meant for 9
+26:45  L9          -> a golden mark: Diggory Rudd (42 m)
+27:03  L9  quest   Red Handed
+        offered at level 9, meant for 9
+27:06  L9          -> Before the Pup Comes: Down wolves slain (93 m)
+28:51  L9  gear    Copper Brazier Stone (common trinket 9)
+29:19  L9          -> Red Handed: Tollmen marked red (105 m)
+track -3250,1454 -3218,1450 -3185,1444 -3168,1440 -3168,1440 -3168,1440 -3163,1440 -3153,1440 -3140,1439 -3140,1439 -3140,1439 -3140,1439 -3140,1439 -3143,1439 -3169,1440 -3176,1440 -3182,1440 -3189,1441 -3196,1441 -3203,1441 -3209,1442 -3215,1443 -3222,1444 -3229,1445 -3236,1446 -3240,1447 -3250,1451 -3250,1451 -3244,1451 -3211,1448 -3178,1444 -3145,1444 -3112,1444 -3083,1455 -3058,1476 -3028,1491 -2998,1503 -2966,1513 -2934,1519 -2901,1519 -2868,1518 -2837,1508 -2806,1497 -2774,1490 -2741,1488 -2709,1486 -2676,1483 -2643,1478 -2611,1473 -2578,1471 -2546,1476 -2516,1485 -2516,1485 -2516,1485 -2516,1485 -2517,1485 -2516,1481 -2516,1481 -2546,1479 -2578,1473 -2611,1473 -2644,1479 -2673,1474 -2682,1460 -2683,1459 -2690,1446 -2690,1446 -2712,1458 -2712,1458 -2712,1458 -2712,1458 -2725,1449 -2738,1441 -2741,1441 -2774,1438 -2782,1437 -2781,1431 -2767,1402 -2767,1401 -2767,1401 -2767,1401 -2767,1387 -2764,1382 -2764,1382 -2764,1404 -2764,1437 -2764,1470 -2755,1498 -2755,1498 -2755,1498 -2754,1498 -2736,1490 -2720,1485 -2699,1476 -2698,1476 -2692,1469 -2690,1464 -2689,1466 -2689,1466 -2674,1466 -2674,1466 -2669,1465 -2669,1465 -2669,1465 -2669,1465 -2662,1472 -2634,1473 -2618,1472 -2598,1471 -2581,1471 -2561,1474 -2543,1476 -2526,1477 -2517,1478 -2517,1478 -2523,1486 -2523,1486 -2524,1485 -2556,1477 -2589,1473 -2598,1473 -2598,1473 -2613,1472 -2646,1471 -2678,1475 -2710,1484 -2743,1485 -2776,1485 -2807,1495 -2834,1508 -2850,1501 -2856,1500 -2854,1500 -2871,1509 -2904,1517 -2936,1519 -2969,1519 -2991,1524 -2991,1524 -2987,1523 -2955,1519 -2922,1519 -2889,1515 -2858,1505 -2854,1501 -2849,1518 -2849,1518 -2851,1545 -2868,1573 -2875,1594 -2888,1624 -2898,1638 -2906,1646 -2919,1655 -2925,1656 -2942,1653 -2945,1650 -2945,1650 -2945,1650 -2942,1650 -2944,1657 -2955,1668 -2979,1690 -2997,1677 -3001,1671 -3020,1683 -3044,1706 -3075,1711 -3103,1720 -3108,1721 -3127,1721 -3159,1723 -3170,1733 -3179,1743 -3211,1754 -3243,1759 -3248,1759 -3248,1759 -3248,1759 -3248,1759 -3248,1759 -3248,1759 -3226,1776 -3222,1789 -3222,1789 -3209,1799 -3189,1800 -3158,1790 -3154,1789 -3154,1789 -3162,1809 -3172,1836 -3155,1864 -3138,1892 -3128,1923 -3156,1938 -3156,1938 -3156,1938 -3161,1944 -3161,1944 -3161,1944 -3161,1944 -3163,1941 -3165,1944 -3156,1937 -3137,1933 -3119,1956 -3113,1986 -3080,1987 -3072,1985 -3065,1985 -3063,1985 -3063,1985 -3063,1985 -3063,1985 -3062,1987 -3059,1990 -3058,1967 -3058,1961 -3058,1961 -3058,1961 -3058,1961 -3061,1960 -3079,1957 -3079,1957 -3080,1982 -3084,1999 -3062,2023 -3062,2024 -3062,2024 -3047,2037 -3025,2054 -3025,2054 -3023,2060 -3043,2043 -3066,2020 -3085,2001 -3104,1985 -3129,1963 -3161,1956 -3194,1953 -3205,1965 -3213,1983 -3214,1993 -3214,1993 -3232,2001 -3251,2026 -3251,2026 -3251,2026 -3259,2029 -3290,2029 -3323,2025 -3354,2023 -3334,2023 -3309,2002 -3277,1996 -3244,1996 -3218,1994 -3205,1999 -3185,2005 -3185,2005 -3185,2009 -3192,2028 -3192,2032 -3192,2032 -3190,2028 -3199,2056 -3219,2083 -3218,2092 -3218,2069 -3201,2041 -3189,2011 -3193,2022 -3193,2024 -3213,1998 -3214,1980 -3200,1953 -3213,1966 -3234,1991 -3252,2019 -3254,2024 -3228,2004 -3214,1992 -3207,1961 -3192,1953 -3171,1955 -3171,1955 -3171,1955 -3171,1955 -3142,1958 -3114,1974 -3089,1996 -3093,1994 -3093,1994 -3087,1997 -3106,1977 -3114,1945 -3123,1913 -3136,1883 -3155,1856 -3166,1830 -3161,1798 -3154,1789 -3154,1789 -3154,1789 -3154,1789 -3154,1789 -3154,1789 -3175,1789 -3197,1803 -3218,1793 -3220,1791 -3220,1791 -3220,1791 -3226,1778 -3248,1759 -3248,1759 -3248,1759 -3248,1759 -3248,1759 -3248,1759 -3248,1759 -3227,1773 -3228,1794 -3228,1794 -3228,1794 -3209,1802 -3186,1826 -3163,1849 -3147,1878 -3133,1908 -3122,1926 -3120,1918 -3106,1888 -3105,1885 -3120,1905 -3122,1936 -3113,1967 -3123,1990 -3123,1990 -3123,1990 -3123,1990 -3123,1990 -3104,2002 -3089,2016 -3089,2016 -3089,2016 -3089,2016 -3089,2016 -3062,1999 -3061,1999 -3061,1987 -3061,1987 -3037,1964 -3014,1940 -2993,1916 -2997,1895 -2986,1883 -2963,1859 -2954,1847
+
+warrior: level 9 after 30 min, 0 deaths, 57 kills, 5 quests, 12283 coins; xp discovery 1070, kill 5504, objective 2215, quest 5765
+levels: 8 at 0:00  8 at 0:00  9 at 16:19
+more than 3 min without news: 11:11-14:12 after She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good); 17:11-22:09 after Tor Ram; 22:09-25:15 after Since Tuesday
+time: walk 51%, fight 21%, read 11%, rest 7%, work 7%, idle 3%, dead 0%; words 8% of it all, the rest of the reading is buttons and lessons (offers 6.0%, buttons 2.5%, rewards 2.2%, clothes 0.3%, shops 0.1%); walking with nobody and nothing near 102 s
+min  walk fight read rest work  alone  where | new
+  0    18   23    0   11    8     2  Third Milestone, The Long Hedges | event The Fourth One; level level 8; place Third Milestone; place Wethercross; person Ilse Garrod; foe Hedge Boar; foe Tollman; foe Toll Archer; place The Long Hedges
+  1    15    0    0    5   40     1  The Long Hedges, Third Milestone | 
+  2    43    0   10    0    3     1  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); quest The Fourth One Was Stolen
+  3    60    0    0    0    0     0  The Long Hedges, Wethercross | person Perkin; person Osric Penn
+  4    30    0   26    0    0     0  Wethercross | person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; person Tam Fletcher; person Dorrie Whitlock; person Market Board; person Maud Tansley; person Lettie Tansley; done The Fourth One Was Stolen; quest Up to High Fold; quest Wanted: Quiet Hedges
+  5    21   27    0   11    1     0  Wethercross, The Long Hedges | 
+  6    18   28    0   10    2     3  The Long Hedges | foe Down Wolf
+  7    31   15   11    0    0     3  The Long Hedges | quest Ninety-Three and a Dog; event Ninety-Three and a Dog: Stay with Perkin; event Ninety-Three and a Dog: They have found Perkin
+  8    21   15    0   21    2     0  The Long Hedges, Wethercross | 
+  9    36    0   19    0    0     0  Wethercross | done Ninety-Three and a Dog
+ 10    40    8    6    0    4     0  Wethercross, The Long Hedges | quest A Penny for the Hedge; event She Followed Him Home
+ 11    43    7    0    0    8     0  The Long Hedges | event She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good)
+ 12    27   31    0    0    2     0  The Long Hedges | 
+ 13    28   17    0   12    2     0  The Long Hedges | 
+ 14    29    6   24    0    1    23  The Long Hedges, High Fold | place High Fold; person Gaffer Noakes; done Up to High Fold; quest Nine Hundred Short
+ 15    34    0   21    0    0    17  High Fold | quest Yan, Tan, Tethera; person Barn Door; person Diggory Rudd; quest Still Out There; person Rosamund Noakes; quest What Dogs Won't Do; event Four Dogs Short
+ 16    25   23    0   10    2     5  High Fold, The Sheepwalks | place The Sheepwalks; level level 9; event Four Dogs Short: Rosamund looks at you for a while, and then she whistles, and you find that you have turned round. (good)
+ 17    22   28    0    9    1     0  The Sheepwalks | foe Tor Ram
+ 18    17   23    0   13    4     0  The Sheepwalks | 
+ 19    43   11    0    0    6     3  The Sheepwalks | 
+ 20    32   20    0    0    7     0  The Sheepwalks | 
+ 21    32   20    0    0    6     0  The Sheepwalks | 
+ 22    43    1    0    0   13     1  The Sheepwalks | event Since Tuesday
+ 23    34    9    0    8    9     0  The Sheepwalks | 
+ 24    46    9    0    0    2    10  The Sheepwalks, High Fold | 
+ 25    21    0   36    0    0    11  High Fold | done What Dogs Won't Do; gear Ringed Vambraces of the Long Road (uncommon wrists 9); gear Ringed Vambraces of the Long Road (uncommon wrists 9); quest Grey Nan; quest The Man With the Tape
+ 26    15    0   41    0    0     1  High Fold | quest Before the Pup Comes; done Yan, Tan, Tethera; gear Woollen Cloak of the Quarry (uncommon back 9); gear Woollen Cloak of the Quarry (uncommon back 9); quest Taken Up; quest The Lambing Light
+ 27    42   11    5    0    1    20  High Fold, The Sheepwalks | quest Red Handed
+ 28    14   23    2   20    2     1  The Sheepwalks | gear Copper Brazier Stone (common trinket 9)
+ 29    37   18    0    0    3     0  The Sheepwalks, The Long Hedges | 

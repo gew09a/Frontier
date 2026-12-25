@@ -1,0 +1,185 @@
+0:00  L8  event   The Fourth One
+0:00  L8  level   level 8
+0:00  L8  place   Third Milestone
+0:00  L8  place   Wethercross
+0:00  L8  person  Ilse Garrod
+0:06  L8  foe     Hedge Boar
+0:09  L8  foe     Toll Archer
+0:09  L8  foe     Tollman
+0:12  L8  place   The Long Hedges
+2:14  L8  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+2:16  L8          -> a golden mark: Ilse Garrod (13 m)
+2:27  L8  quest   The Fourth One Was Stolen
+        offered at level 8, meant for 8
+2:29  L8          -> to Maud Tansley with The Fourth One Was Stolen (553 m)
+3:47  L8  person  Perkin
+4:10  L8  person  Osric Penn
+4:16  L8  person  Imogen Vetch
+4:17  L8  person  Brandt Holloway
+4:20  L8  person  Perpetua Gaunt
+4:21  L8  person  Tam Fletcher
+4:22  L8  person  Dorrie Whitlock
+4:23  L8  person  Market Board
+4:23  L8  person  Maud Tansley
+4:24  L8  person  Lettie Tansley
+4:35  L8  done    The Fourth One Was Stolen
+4:43  L8  quest   Up to High Fold
+        offered at level 8, meant for 8
+4:45  L8          -> a golden mark: Market Board (7 m)
+4:54  L8  quest   Wanted: Quiet Hedges
+        offered at level 8, meant for 8
+4:56  L8          -> Wanted: Quiet Hedges: Hedge boars slain (143 m)
+7:06  L8          -> a golden mark: Perkin (118 m)
+7:25  L8  quest   Ninety-Three and a Dog
+        offered at level 8, meant for 8
+7:27  L8          -> Ninety-Three and a Dog: Perkin brought to Wethercross (0 m)
+7:28  L8  event   Ninety-Three and a Dog: Stay with Perkin
+7:44  L8  event   Ninety-Three and a Dog: They have found Perkin
+9:22  L8          -> to Market Board with Wanted: Quiet Hedges (1 m)
+9:28  L8          -> to Dorrie Whitlock with Ninety-Three and a Dog (9 m)
+9:39  L8  done    Ninety-Three and a Dog
+9:42  L8          -> a golden mark: Osric Penn (139 m)
+10:04  L8  quest   A Penny for the Hedge
+        offered at level 8, meant for 8
+10:05  L8          -> A Penny for the Hedge: Toll bars pulled down (79 m)
+10:42  L8  event   She Followed Him Home
+10:58  L8  event   She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good)
+11:51  L8          -> A Penny for the Hedge: Tollmen sent home (0 m)
+12:51  something in the way at -2824.5, 1616.7 towards -2823.2, 1618.2
+12:54  something in the way at -2816.5, 1610.2 towards -2815.2, 1611.8
+13:25  L8          -> to Osric Penn with A Penny for the Hedge (178 m)
+14:09  L8  done    A Penny for the Hedge
+14:17  L8  quest   Counterfeit Tolls
+        offered at level 8, meant for 9
+14:19  L8          -> Counterfeit Tolls: Toll tokens (91 m)
+14:35  L9  level   level 9
+14:36  L9  foe     Down Wolf
+15:57  something in the way at -2741.1, 1584.9 towards -2740.0, 1586.2
+15:59  something in the way at -2742.8, 1586.3 towards -2741.6, 1587.8
+16:02  something in the way at -2734.9, 1579.8 towards -2733.6, 1581.4
+16:05  something in the way at -2728.6, 1584.7 towards -2730.4, 1586.2
+16:07  something in the way at -2727.2, 1586.5 towards -2728.8, 1587.8
+16:09  something in the way at -2725.8, 1588.2 towards -2727.2, 1589.4
+16:12  something in the way at -2724.3, 1590.0 towards -2725.6, 1591.0
+16:15  something in the way at -2717.8, 1597.9 towards -2719.2, 1599.0
+16:23  something in the way at -2753.1, 1612.4 towards -2754.4, 1613.4
+16:25  something in the way at -2754.6, 1610.7 towards -2756.0, 1611.8
+16:27  something in the way at -2756.0, 1608.9 towards -2757.6, 1610.2
+16:31  nobody gets at Tollman at -2759, 1616
+   16:14 100% life 0% to spend, at -2718,1596: nobody
+   16:16 100% life 0% to spend, at -2717,1598: nobody
+   16:18 100% life 0% to spend, at -2724,1607: nobody
+   16:20 95% life 3% to spend, at -2737,1609: nobody
+   16:22 95% life 3% to spend, at -2750,1611: nobody
+   16:24 89% life 7% to spend, at -2755,1611: nobody
+   16:26 83% life 11% to spend, at -2756,1609: nobody
+   16:28 77% life 14% to spend, at -2755,1610: nobody
+   16:30 77% life 14% to spend, at -2751,1619: nobody
+   16:32 77% life 14% to spend, at -2755,1618: nobody
+   16:34 65% life 21% to spend, at -2745,1626: nobody
+   16:36 63% life 55% to spend, at -2738,1631: hollowdown:toll_archer9 3 m 77%
+   16:38 54% life 32% to spend, at -2738,1633: hollowdown:toll_archer9 3 m 36%
+   16:40 48% life 19% to spend, at -2733,1633: hollowdown:toll_archer9 1 m 9%
+   16:42 39% life 40% to spend, at -2733,1634: nobody
+   16:44 33% life 43% to spend, at -2733,1634: nobody
+   16:46 28% life 46% to spend, at -2733,1634: nobody
+   16:48 22% life 50% to spend, at -2733,1634: nobody
+   16:50 22% life 50% to spend, at -2733,1634: nobody
+   16:52 12% life 56% to spend, at -2733,1634: nobody
+   16:54 6% life 59% to spend, at -2733,1634: nobody
+   16:56 0% life 63% to spend, at -2733,1634: nobody
+        began at 77%, 25 s, most at once 1, potions 11: Toll Archer 9 after 3 s dead
+16:57  fell at -2733, 1634, beside 
+16:57  L9  event   died
+17:05  L9          -> to Osric Penn with Counterfeit Tolls (118 m)
+17:39  L9  done    Counterfeit Tolls
+17:47  L9  quest   The Keeper of Tolls
+        offered at level 9, meant for 10
+17:49  L9          -> a lesson (45 m)
+18:06  L9  quest   How One Holds a Bridge
+        offered at level 9, meant for 9
+18:06  L9  skill   Headlong Rush 1
+18:12  L9          -> a golden mark: Perpetua Gaunt (18 m)
+18:13  L9  event   At Large
+18:25  L9  quest   Four Dozen Candles
+        offered at level 9, meant for 9
+20:24  L9  event   At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+20:25  L9          -> a golden mark: Market Board (6 m)
+20:34  L9  quest   Wanted: Fewer Bars
+        offered at level 9, meant for 9
+20:36  L9          -> a golden mark: Dorrie Whitlock (14 m)
+20:48  L9  quest   What They Took for It
+        offered at level 9, meant for 9
+20:51  L9          -> How One Holds a Bridge: Hedge boars stood up to (135 m)
+23:07  L9          -> to Brandt Holloway with How One Holds a Bridge (156 m)
+23:50  L9  done    How One Holds a Bridge
+23:50  L9  gear    Iron Maul of the Whetstone (uncommon twohand 11)
+23:51  L9  gear    Iron Maul of the Whetstone (uncommon twohand 11)
+23:53  L9          -> What They Took for It: Toll chests taken back (240 m)
+24:24  stuck at -2569, 1575
+27:51  L9          -> Wanted: Fewer Bars: Toll bars pulled down (74 m)
+   28:04 97% life 29% to spend, at -2938,1762: hollowdown:toll_archer9 3 m 84%
+   28:06 88% life 31% to spend, at -2938,1762: hollowdown:toll_archer9 3 m 52%
+   28:08 82% life 7% to spend, at -2938,1762: hollowdown:toll_archer9 3 m 13%
+   28:10 79% life 35% to spend, at -2939,1757: nobody
+   28:12 79% life 35% to spend, at -2940,1747: nobody
+   28:14 82% life 33% to spend, at -2940,1747: nobody
+   28:16 88% life 29% to spend, at -2938,1740: hollowdown:tollman8 5 m 100%
+   28:18 80% life 67% to spend, at -2939,1739: hollowdown:tollman8 2 m 67%
+   28:20 68% life 46% to spend, at -2939,1739: hollowdown:tollman8 3 m 29%
+   28:22 67% life 18% to spend, at -2939,1739: nobody
+   28:24 66% life 19% to spend, at -2929,1732: nobody
+   28:26 65% life 19% to spend, at -2919,1724: nobody
+   28:28 65% life 19% to spend, at -2910,1714: nobody
+   28:30 70% life 16% to spend, at -2901,1705: nobody
+   28:32 79% life 10% to spend, at -2890,1698: hollowdown:tollman9 8 m 100%, hollowdown:tollman9 12 m 100%
+   28:34 59% life 54% to spend, at -2887,1698: hollowdown:tollman9 2 m 79%, hollowdown:tollman9 2 m 100%
+   28:36 74% life 51% to spend, at -2887,1698: hollowdown:tollman9 2 m 53%, hollowdown:tollman9 2 m 81%
+   28:38 57% life 34% to spend, at -2887,1698: hollowdown:tollman9 2 m 21%, hollowdown:tollman9 2 m 48%, hollowdown:hedge_boar9 3 m 91%
+   28:40 35% life 54% to spend, at -2887,1698: hollowdown:tollman9 2 m 39%, hollowdown:hedge_boar9 3 m 83%
+   28:42 23% life 58% to spend, at -2887,1698: hollowdown:tollman9 2 m 19%, hollowdown:hedge_boar9 3 m 67%
+   28:44 8% life 54% to spend, at -2887,1698: hollowdown:hedge_boar9 3 m 43%
+   28:46 1% life 30% to spend, at -2887,1698: hollowdown:hedge_boar9 3 m 19%
+        began at 79%, 15 s, most at once 3, potions 8: Tollman 9 after 0 s dead, Tollman 9 after 0 s dead, Hedge Boar 9 after 6 s 10%
+28:46  fell at -2887, 1698, beside hollowdown:hedge_boar 9
+28:46  L9  event   died
+28:56  L9          -> Wanted: Fewer Bars: Toll bars pulled down (77 m)
+29:22  L9  event   She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good)
+29:50  L9          -> to Gaffer Noakes with Up to High Fold (262 m)
+track -3250,1454 -3218,1450 -3185,1444 -3168,1440 -3168,1440 -3168,1440 -3168,1440 -3168,1440 -3168,1440 -3163,1440 -3152,1440 -3140,1439 -3140,1439 -3140,1439 -3140,1439 -3140,1439 -3168,1440 -3175,1440 -3181,1440 -3188,1441 -3195,1441 -3202,1441 -3208,1442 -3215,1443 -3222,1444 -3228,1445 -3235,1446 -3240,1447 -3250,1451 -3250,1451 -3249,1451 -3216,1448 -3183,1444 -3150,1444 -3117,1444 -3086,1452 -3061,1473 -3033,1489 -3002,1502 -2971,1512 -2939,1519 -2906,1519 -2873,1519 -2841,1510 -2810,1498 -2779,1490 -2746,1488 -2713,1486 -2680,1483 -2648,1479 -2615,1475 -2583,1471 -2550,1475 -2520,1484 -2516,1486 -2516,1486 -2516,1486 -2516,1486 -2516,1481 -2516,1481 -2541,1480 -2574,1474 -2607,1473 -2639,1478 -2668,1468 -2671,1465 -2683,1453 -2693,1444 -2695,1446 -2719,1461 -2719,1461 -2719,1461 -2719,1461 -2735,1448 -2739,1445 -2739,1462 -2736,1491 -2718,1501 -2718,1501 -2737,1520 -2739,1522 -2732,1533 -2721,1548 -2721,1548 -2721,1548 -2721,1548 -2730,1530 -2750,1504 -2753,1502 -2753,1502 -2753,1502 -2740,1493 -2721,1485 -2712,1484 -2712,1484 -2718,1487 -2719,1486 -2708,1485 -2679,1481 -2674,1489 -2666,1494 -2666,1494 -2666,1494 -2666,1494 -2666,1494 -2646,1477 -2627,1473 -2611,1471 -2590,1471 -2574,1472 -2554,1475 -2536,1476 -2519,1477 -2516,1478 -2523,1486 -2523,1486 -2523,1486 -2536,1481 -2569,1475 -2598,1473 -2598,1473 -2598,1473 -2626,1471 -2659,1472 -2691,1477 -2723,1485 -2756,1485 -2788,1488 -2819,1500 -2834,1508 -2850,1501 -2876,1511 -2908,1518 -2941,1519 -2974,1519 -2991,1524 -2991,1524 -2991,1524 -2964,1519 -2931,1519 -2898,1518 -2866,1508 -2854,1501 -2848,1522 -2847,1524 -2847,1548 -2841,1580 -2833,1609 -2833,1609 -2836,1627 -2833,1632 -2833,1632 -2833,1632 -2833,1632 -2826,1617 -2813,1610 -2800,1616 -2793,1616 -2789,1616 -2789,1616 -2789,1616 -2789,1616 -2770,1597 -2747,1574 -2725,1549 -2702,1525 -2678,1502 -2653,1481 -2621,1475 -2602,1472 -2602,1472 -2602,1472 -2604,1472 -2636,1472 -2654,1461 -2656,1456 -2674,1434 -2682,1423 -2681,1412 -2679,1401 -2679,1401 -2679,1401 -2684,1403 -2715,1412 -2716,1413 -2716,1426 -2717,1459 -2731,1488 -2739,1520 -2739,1553 -2739,1567 -2742,1582 -2741,1584 -2729,1585 -2726,1588 -2718,1598 -2737,1609 -2755,1611 -2751,1619 -2740,1630 -2733,1633 -2733,1634 -2733,1634 -2733,1634 -2733,1634 -2756,1496 -2730,1488 -2698,1485 -2665,1480 -2632,1477 -2602,1472 -2602,1472 -2602,1472 -2602,1472 -2600,1471 -2567,1471 -2554,1474 -2554,1474 -2554,1474 -2542,1484 -2542,1484 -2542,1484 -2517,1481 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2513,1479 -2513,1479 -2523,1486 -2523,1486 -2523,1486 -2545,1478 -2578,1473 -2611,1473 -2643,1479 -2670,1465 -2673,1461 -2688,1447 -2692,1443 -2708,1452 -2719,1458 -2719,1458 -2719,1458 -2725,1453 -2738,1444 -2738,1444 -2770,1442 -2784,1440 -2784,1440 -2773,1409 -2767,1398 -2765,1386 -2764,1382 -2750,1381 -2733,1371 -2733,1371 -2733,1371 -2733,1371 -2723,1380 -2699,1403 -2676,1426 -2653,1450 -2626,1468 -2593,1469 -2560,1472 -2554,1474 -2554,1474 -2556,1484 -2565,1515 -2579,1539 -2590,1556 -2593,1553 -2572,1572 -2566,1576 -2549,1579 -2571,1572 -2593,1548 -2608,1531 -2609,1508 -2609,1475 -2625,1497 -2648,1521 -2655,1553 -2655,1586 -2655,1619 -2669,1646 -2689,1672 -2694,1675 -2694,1676 -2700,1689 -2704,1692 -2696,1677 -2705,1692 -2696,1681 -2698,1679 -2716,1694 -2740,1717 -2764,1740 -2788,1762 -2810,1777 -2811,1777 -2815,1784 -2817,1791 -2819,1794 -2817,1788 -2819,1794 -2819,1785 -2836,1790 -2859,1780 -2860,1782 -2865,1775 -2874,1770 -2869,1774 -2872,1772 -2869,1775 -2894,1773 -2920,1752 -2938,1762 -2939,1757 -2936,1743 -2939,1739 -2924,1728 -2901,1705 -2887,1698 -2887,1698 -2887,1698 -2887,1698 -2756,1496 -2781,1490 -2812,1498 -2834,1508 -2850,1501 -2869,1509 -2901,1517 -2934,1519 -2967,1519 -2991,1524 -2991,1524 -2991,1524 -3014,1545
+
+warrior: level 9 after 30 min, 2 deaths, 49 kills, 5 quests, 12442 coins; xp discovery 720, kill 4504, objective 1591, quest 5815
+levels: 8 at 0:00  8 at 0:00  9 at 14:35
+more than 3 min without news: 10:58-14:09 after She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good); 20:48-23:50 after What They Took for It; 23:51-28:46 after Iron Maul of the Whetstone (uncommon twohand 11)
+time: walk 55%, fight 18%, read 9%, rest 8%, work 6%, idle 3%, dead 1%; words 6% of it all, the rest of the reading is buttons and lessons (offers 4.3%, buttons 2.1%, rewards 1.9%, lessons 0.2%, shops 0.2%, clothes 0.1%); walking with nobody and nothing near 46 s
+min  walk fight read rest work  alone  where | new
+  0    18   21    0   14    7     3  Third Milestone, The Long Hedges | event The Fourth One; level level 8; place Third Milestone; place Wethercross; person Ilse Garrod; foe Hedge Boar; foe Toll Archer; foe Tollman; place The Long Hedges
+  1    13    3    0   12   33     0  The Long Hedges | 
+  2    35    0   10    0   11     3  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); quest The Fourth One Was Stolen
+  3    60    0    0    0    0     0  The Long Hedges | person Perkin
+  4    30    0   26    0    0     0  The Long Hedges, Wethercross | person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; person Tam Fletcher; person Dorrie Whitlock; person Market Board; person Maud Tansley; person Lettie Tansley; done The Fourth One Was Stolen; quest Up to High Fold; quest Wanted: Quiet Hedges
+  5    28   22    0    9    1     0  Wethercross, The Long Hedges | 
+  6    21   29    0    7    2     0  The Long Hedges | 
+  7    26   13   11    5    0     2  The Long Hedges | quest Ninety-Three and a Dog; event Ninety-Three and a Dog: Stay with Perkin; event Ninety-Three and a Dog: They have found Perkin
+  8    31   14    0   12    2     1  The Long Hedges, Wethercross | 
+  9    34    0   21    0    0     0  Wethercross | done Ninety-Three and a Dog
+ 10    49    0    4    0    5     0  Wethercross, The Long Hedges | quest A Penny for the Hedge; event She Followed Him Home; event She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good)
+ 11    37   12    0    0    8     0  The Long Hedges | 
+ 12    26   18    0   14    2     0  The Long Hedges | 
+ 13    35   11    0   11    1     0  The Long Hedges, Wethercross | 
+ 14    19   20   15    2    2     0  Wethercross, The Long Hedges | done A Penny for the Hedge; quest Counterfeit Tolls; level level 9; foe Down Wolf
+ 15    35   15    0    9    1     0  The Long Hedges | 
+ 16    33    6    0   16    1     0  The Long Hedges | event died
+ 17    31    0   21    0    0     3  The Long Hedges, Wethercross | done Counterfeit Tolls; quest The Keeper of Tolls
+ 18    36    0   22    0    0     0  Wethercross | quest How One Holds a Bridge; skill Headlong Rush 1; event At Large; quest Four Dozen Candles
+ 19    60    0    0    0    0     0  Wethercross | 
+ 20    35    0   19    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); quest Wanted: Fewer Bars; quest What They Took for It
+ 21    25   23    0   10    2     0  Wethercross, The Long Hedges | 
+ 22    21   33    0    4    2     0  The Long Hedges | 
+ 23    39    0   11    6    0     3  The Long Hedges, Wethercross | done How One Holds a Bridge; gear Iron Maul of the Whetstone (uncommon twohand 11); gear Iron Maul of the Whetstone (uncommon twohand 11)
+ 24    59    0    0    0    0    29  Wethercross | 
+ 25    38   19    0    2    2     0  The Long Hedges | 
+ 26    31   20    0    3    5     0  The Long Hedges | 
+ 27    27   18    0    4    8     0  The Long Hedges | 
+ 28    20   27    0    0    4     0  The Long Hedges | event died
+ 29    43    6    0    0    8     0  The Long Hedges | event She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good)
