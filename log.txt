@@ -1,17 +1,10 @@
-node:internal/modules/cjs/loader:1433
-  throw err;
-  ^
+/home/runner/work/Frontier/Frontier/tests/bots/client.ts:351
+    const limit = setTimeout(() => done(new Error(`timed out waiting for ${what}`)), timeoutMs);
+                                        ^
 
-Error: Cannot find module '/home/runner/work/Frontier/Frontier/scripts/pops.mjs'
-    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
-    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
-    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
-    at Function._load (node:internal/modules/cjs/loader:1216:25)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
-    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
-    at node:internal/main/run_main_module:36:49 {
-  code: 'MODULE_NOT_FOUND',
-  requireStack: []
-}
+Error: timed out waiting for continent, 1 of 1 are not there, 15 pieces put on. / God mode on. / Nothing on the map is called "the_lie". Regions: hollowdown, sallowfen, elderwood, skerrow, dawnreach, highmarch, amberveldt, jadewater, sunscar, frostmere, gloamwood, palewaste, cinderlands, stormcrown, wyrmspine, riven.
+    at Timeout.<anonymous> (/home/runner/work/Frontier/Frontier/tests/bots/client.ts:351:41)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7)
 
 Node.js v22.23.5
