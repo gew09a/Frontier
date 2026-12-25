@@ -4,7 +4,7 @@ import { iconClass } from '../icons/index.ts';
 import { bearing, headingOf, metres } from '../logic/compass.ts';
 import { goalCount, objective, progressText } from '../logic/quests.ts';
 import { points, pushOf } from '../logic/siege.ts';
-import { countText, isErrand, openLine, taleTask } from '../logic/tales.ts';
+import { countText, isOnTheWay, openLine, taleTask } from '../logic/tales.ts';
 import { MOST_TRACKED } from '../logic/tracked.ts';
 import { countryOfTask, type Task, type Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -24,6 +24,8 @@ const LOG_KEY = 'L';
 const BOXES = 8;
 /** A line in the list, the card of the followed one, and what hangs below: the news and the buttons in the corner. */
 const LINE_PX = 38, CARD_PX = 96, KEEP_PX = 224;
+/** From the bottom of the screen to the top of the column of buttons in the corner. On a small screen the lines stand beside it, and not under it. */
+const MENU_PX = 452;
 
 /** What I am doing, how far along, and which way. The followed task in full, the others in a line each. */
 export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): Part {
@@ -36,13 +38,13 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
   const loadShown = shownOf(load);
   loadShown(false);
 
-  const list = div('quests', parent);
+  const list = div('quests', parent), beside = flagOf(list, 'is-beside');
   const rows: Row[] = Array.from({ length: MOST_TRACKED + 1 }, () => {
     const el = h('button', 'quest', list, { type: 'button', tabindex: '-1' });
     el.hidden = true;
     keepFocusOut(el);
     const dial = div('quest__dial', el);
-    const arrow = div(`quest__arrow ${iconClass('mk', 'arrow')}`, dial);
+    const arrow = div(`quest__arrow ${iconClass('mk', 'way')}`, dial);
     div(`quest__here ${iconClass('mk', 'goal')}`, dial);
     div(`quest__seal ${iconClass('mk', 'seal')}`, el);
     const t = div('quest__text', el);
@@ -88,7 +90,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
       const { t, d } = task, line = openLine(t, d), total = !task.ready && line.of > 1 ? line.of : 0;
       const scene = state.scenes.get(t.id), what = taleTask(t, d, state.classId ?? 'warrior');
       r.what(scene ? `${what}. ${scene.text}` : r.by ? `${what}. By waystone to ${r.by}` : what);
-      r.count(task.ready ? (isErrand(d) ? '' : 'Done') : countText(line));
+      r.count(task.ready ? (isOnTheWay(d) ? '' : 'Done') : countText(line));
       steps(r, total, line.have, fresh);
       r.siege(false);
     }
@@ -116,7 +118,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
       // As many as fit between the map in the corner and the news below it. The followed one is always among them.
       if (slow) next = now + 200;
       // Asking where it stands makes the browser lay out the page there and then: not five times a second.
-      if (now >= measure) { measure = now + 1500; fits = Math.max(2, Math.floor((ui.h - parent.offsetTop - KEEP_PX - CARD_PX) / LINE_PX) + 1); }
+      if (now >= measure) { measure = now + 1500; fits = Math.max(2, Math.floor((ui.h - parent.offsetTop - KEEP_PX - CARD_PX) / LINE_PX) + 1); beside(parent.offsetTop + CARD_PX + fits * LINE_PX > ui.h - MENU_PX); }
       const heading = headingOf(camera.matrixWorld.elements);
       let n = 0, left = tasks.length;
       for (let i = 0; i < tasks.length && n < rows.length; i++) {
@@ -131,7 +133,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
         if (fresh || r.of !== task || r.mine !== mine || r.by !== was || r.carrying !== carrying || slow && task.kind === 'quest') {
           r.id = task.id; r.of = task; r.mine = mine; r.carrying = carrying;
           r.followed(mine);
-          r.ready(task.ready && !(task.kind === 'tale' && isErrand(task.d)));
+          r.ready(task.ready && !(task.kind === 'tale' && isOnTheWay(task.d)));
           write(r, task, mine, fresh);
         }
         const g = tracking.aim(task), dx = g.x - me.x, dz = g.z - me.z, away = Math.hypot(dx, dz);
@@ -155,7 +157,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
         const fresh = r.id !== task.id;
         r.id = task.id; r.of = task; r.mine = false; r.carrying = carrying; r.by = '';
         r.followed(false);
-        r.ready(task.ready && !(task.kind === 'tale' && isErrand(task.d)));
+        r.ready(task.ready && !(task.kind === 'tale' && isOnTheWay(task.d)));
         write(r, task, false, fresh);
       }
       for (; n < rows.length; n++) { const r = rows[n]!; if (!r.id) break; r.shown(false); r.id = ''; r.of = null; r.done = -1; }

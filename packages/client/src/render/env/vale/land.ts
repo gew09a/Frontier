@@ -40,7 +40,7 @@ const CROWNS: Readonly<Partial<Record<ScatterKind, number>>> = { oak: 0.42, moss
 export const RIPE = 0.62, STUBBLE = 0.82;
 
 /** Fires and lamps that light the ground, and how far. */
-const GLOW: Readonly<Partial<Record<StructureKind, number>>> = { clamp: 6, drawn_clamp: 4, pay_wagon: 7, pit_gate: 6, candle_boats: 5, watch_kettle: 5, carpet_roof: 6, candle_cluster: 7.5, campfire: 7, ember_brazier: 6.5, lamp_post: 6.5, burrow_hut: 4 };
+const GLOW: Readonly<Partial<Record<StructureKind, number>>> = { clamp: 6, drawn_clamp: 4, pay_wagon: 7, pit_gate: 6, candle_boats: 5, watch_kettle: 5, carpet_roof: 6, candle_cluster: 7.5, campfire: 7, ember_brazier: 6.5, lamp_post: 6.5, palisade_gate: 7, stone_gate: 7.5, burrow_hut: 4 };
 /** Where coal has been made, drawn, loaded and dropped: ground that will be black for a hundred years. */
 const SOOT: Readonly<Partial<Record<StructureKind, number>>> = { clamp: 13.5, drawn_clamp: 11, coal_sacks: 6, burnt_house: 11, burnt_frame: 9, burnt_barn: 13, chimney_stack: 6 };
 const COALED = VALE_STRUCTURES.filter((s) => s.kind in SOOT).map((s) => ({ x: s.x, z: s.z, r: SOOT[s.kind]! * s.s })).concat([{ x: 240, z: 188, r: 18 }, { x: 253, z: 201, r: 13 }]);

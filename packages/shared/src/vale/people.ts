@@ -3,13 +3,14 @@ import type { VendorId } from '../data/vendors.ts';
 import type { RealmId, TaleId } from '../realm/ids.ts';
 import type { Keeper, SignOf } from '../sense/doors.ts';
 import type { PlaceId } from '../realm/tale.ts';
+import { HORSES } from '../riding.ts';
 import { AREAS, TOWN, type AreaId } from './terrain.ts';
 
 /** Who lives in Briarvale. Quests refer to people by these ids (see data/tales.ts). */
 export type ValePersonId =
   | 'alda' | 'hobb' | 'ysolde' | 'quillon' | 'tamsin' | 'borin' | 'greta' | 'posy' | 'nell' | 'wren' | 'pip'
   | 'odo' | 'marta' | 'jory' | 'hesk' | 'dunn' | 'elsbeth' | 'vane' | 'cassian' | 'silas' | 'bram'
-  | 'dilys' | 'ambrose' | 'bet' | 'moll' | 'pym' | 'luddock'
+  | 'dilys' | 'ambrose' | 'bet' | 'moll' | 'pym' | 'luddock' | 'hettie'
   | 'dog' | 'nine' | 'shirt' | 'dab' | 'cook' | 'boot' | 'boots' | 'nat' | 'sweep' | 'wilf' | 'halfpenny';
 /** Everybody with a name, the people of the regions included (see realm/tables.ts). */
 export type PersonId = ValePersonId | RealmId;
@@ -54,7 +55,8 @@ const person = (id: ValePersonId, name: string, title: string, look: Look, area:
 };
 
 // Larkwell: offsets from the fountain.
-person('alda', 'Reeve Alda Marrin', 'Reeve of Larkwell', 'folk_reeve', 'larkwell', 4.6, 14.2, -2.5, {}, 'Forty years I\'ve kept this ledger. I used to write births in it.', 'If something howls, digs or wears a red sash, I want to hear about it before I hear it.');
+// Where whoever is new looks first (VALE_SPAWN), and has her in the picture, beside the fountain.
+person('alda', 'Reeve Alda Marrin', 'Reeve of Larkwell', 'folk_reeve', 'larkwell', 2.8, 4.8, -0.41, {}, 'Forty years I\'ve kept this ledger. I used to write births in it.', 'If something howls, digs or wears a red sash, I want to hear about it before I hear it.');
 person('hobb', 'Sergeant Hobb', 'Town Watch', 'folk_sergeant', 'larkwell', 3.4, -11.4, 0.3, {}, 'The gate opens at dawn and shuts at dusk. If you\'re outside at dusk, make yourself small.', 'The board behind me fills up faster than I can find people to send.');
 person('ysolde', 'Dame Ysolde Kerr', 'Warrior Trainer', 'folk_knight', 'larkwell', 34, 5.2, NORTH, { trainer: 'warrior' }, 'Feet first, then the shield. The sword\'s for whoever\'s still standing after that.', 'Don\'t look at the scar, look at my hands. That\'s how I got the scar.');
 person('quillon', 'Magister Quillon', 'Mage Trainer', 'folk_magister', 'larkwell', -17.5, 20.5, 2.5, { trainer: 'mage' }, 'Don\'t touch the third shelf. My last apprentice is on the third shelf.', 'Any fool can start a fire. I had a colleague who couldn\'t stop one. This tower used to have a twin.');
@@ -65,6 +67,8 @@ person('greta', 'Greta Ashhand', 'Armourer', 'folk_armorer', 'larkwell', 23, -6.
 person('posy', 'Posy Larkin', 'Innkeeper', 'folk_innkeeper', 'larkwell', -21.05, -21.55, 0.89, { vendor: 'inn', inn: true }, 'Boots off, blades down, bowls up. If you\'re bleeding, bleed near the fire where I can see it.', 'The stew\'s been going since spring. Don\'t ask, just be glad it\'s hot.');
 person('nell', 'Nell Barrowby', 'General Goods', 'folk_grocer', 'larkwell', -20.2, 7.2, EAST, { vendor: 'general' }, 'I take coin, tusks and teeth. Not your own, love, not yet.', 'Half this stock belonged to somebody. They\'d want it used.');
 person('wren', 'Sister Wren', 'Herbalist', 'folk_priestess', 'larkwell', 17.4, 15, -2.6, { vendor: 'herbs' }, 'Drink all of it. The part that burns is the part that works.', 'The chapel\'s always open. The roof saw to that when it came down.');
+// Before the stables, with her back to the ones that bite.
+if (HORSES) person('hettie', 'Hettie Strang', 'Horses', 'folk_farmwife', 'larkwell', 41.6, -6.4, -0.5, { vendor: 'stables' }, 'You don\'t choose a horse. You stand there, and one of them sighs.', 'That one bites. That one doesn\'t, but she\'s thought about it.');
 person('pip', 'Pip', 'Nobody\'s Apprentice', 'folk_child', 'larkwell', -4.2, 6.2, 1.1, {}, 'When I\'m big I\'m going to be a bear. Nobody digs up a bear.', 'I counted the cobbles. I counted the people too. The cobbles are winning.');
 // Outside the walls.
 person('odo', 'Odo Brannock', 'Farmer', 'folk_farmer', 'goldmeadow', 4.5, -3, 2.4, {}, 'The wheat doesn\'t care who\'s buried under it. I keep telling myself that.');

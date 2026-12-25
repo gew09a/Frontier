@@ -1,6 +1,7 @@
 import { BOOKS } from '../realm/books.ts';
 import type { RealmId } from '../realm/ids.ts';
 import { gearFor, type GearPay } from '../realm/rewards.ts';
+import { HORSES, STEEDS } from '../riding.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import { GOODS } from './goods.ts';
 import { ARMOR_SLOTS, ITEM_BASES, armorBase, bandOf, familiesOf, madeFor, rollItem, type ArmorSlot, type ItemInstance, type Rarity } from '../items/index.ts';
@@ -16,7 +17,7 @@ export interface VendorDef {
   /** The same for merchants of the regions: only the part of the body, and what that means for a class is not their business. */
   racks?: readonly GearPay[];
 }
-export type VendorId = RealmId | 'weapons' | 'armor' | 'general' | 'herbs' | 'inn' | 'fish' | 'peddler';
+export type VendorId = RealmId | 'weapons' | 'armor' | 'general' | 'herbs' | 'inn' | 'fish' | 'peddler' | 'stables';
 
 export interface Stock { base: string; ilvl: number; rarity: Rarity }
 type Tier = readonly [ilvl: number, rarity: Rarity];
@@ -43,6 +44,7 @@ export const VENDORS: Readonly<Record<VendorId, VendorDef>> = {
   inn: { id: 'inn', title: 'The Gilded Lark', goods: ['bread', 'stew'], gear: [] },
   fish: { id: 'fish', title: 'Hesk\'s Smokehouse', goods: ['trout'], gear: [] },
   peddler: { id: 'peddler', title: 'Whatever Fell Off the Cart', goods: ['bread', 'potion', 'swift', 'bark'], gear: rack(['ember'], [5, 'uncommon'], [8, 'rare']) },
+  stables: { id: 'stables', title: 'Strang\'s Stables', goods: HORSES ? STEEDS.map((h) => h.good) : [], gear: [] },
   ...Object.assign({}, ...BOOKS.map((b) => b.vendors)) as Record<RealmId, VendorDef>,
 };
 

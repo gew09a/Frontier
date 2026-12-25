@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AREAS, BRIARVALE, CONTINENT, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
+  ABILITIES, AREAS, BRIARVALE, CONTINENT, isMeant, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, regionAt, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../packages/server/src/sim/entities.ts';
@@ -16,13 +16,14 @@ import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { freeHold } from '../../packages/server/src/world/war/war.ts';
 import { isThereFor, talesAt } from '../../packages/server/src/world/vale/tales.ts';
 import { refreshBuild, taughtTo } from '../../packages/server/src/world/talents.ts';
+import { nextOffer } from '../../packages/client/src/ui/logic/tales.ts';
 import { createArena, type Arena, type SimPlayer } from './arena.ts';
 import { PLAY, type Skill } from './rotations.ts';
 
 /**
  * The first hour in Briarvale, played through by somebody who walks, reads, fights, loots, rests and learns
  * in real time, and does whatever errand is nearest. Prints what each minute was spent on, what was new in
- * it, and where nothing was. Run: npx tsx tests/bots/valeHour.ts [class] [minutes] [--gaps] [--deaths] [--seed=1]
+ * it, and where nothing was. Run: npx tsx tests/bots/valeHour.ts [class] [minutes] [--gaps] [--deaths] [--horse] [--seed=1]
  * An evening that goes on elsewhere: --save=<file> writes down what he is at the end, and --land=hollowdown --as=<file> gets off the coach with it.
  * Only one place: --at=206,-158 --level=6 --done=barrows,north sets him down there, dressed for his level, with those quests behind him
  */
@@ -38,6 +39,7 @@ export type What = 'walk' | 'fight' | 'read' | 'rest' | 'work' | 'idle' | 'dead'
 export type NewKind = 'place' | 'foe' | 'person' | 'quest' | 'done' | 'gear' | 'skill' | 'level' | 'event';
 export interface New { at: number; kind: NewKind; what: string }
 export interface Hour {
+  /** With --horse. */ rides?: number; thrown?: number;
   classId: ClassId; news: New[]; spent: Record<What, number>[]; levels: { level: number; at: number }[]; where: string[]; empty: number[]; deaths: number; done: string[]; xp: Record<string, number>; coins: number; kills: number; /** Of all the reading, what was words. */ wordsMs: number; /** What the standing before windows is made of, in milliseconds. */ window: Record<string, number>;
 }
 
@@ -47,7 +49,7 @@ const dist = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.z - b.z);
 // ── The way ─────────────────────────────────────────────────────────────────────
 
 /** Where the hour is played: the vale from its first minute, or a country of the continent from the level at which one comes to it. */
-export interface Country { zone: ZoneDef; start: 'briarvale' | 'continent'; bounds: Bounds; cell: number; road(x: number, z: number): number; /** Who has got here. */ level: number; from?: Spot; /** Quests behind him already. */ done?: readonly TaleId[]; /** Somebody who has played an evening somewhere else, just as he was at the end of it. */ as?: Saved }
+export interface Country { /** Which of the sixteen; none is the vale. */ id?: RegionId; zone: ZoneDef; start: 'briarvale' | 'continent'; bounds: Bounds; cell: number; road(x: number, z: number): number; /** Who has got here. */ level: number; from?: Spot; /** Quests behind him already. */ done?: readonly TaleId[]; /** Somebody who has played an evening somewhere else, just as he was at the end of it. */ as?: Saved }
 /** What one takes along from one country into the next. */
 export interface Saved { level: number; xp: number; tales: PlayerEntity['tales']; inv: PlayerEntity['inv']; skills: PlayerEntity['skills']; finds: PlayerEntity['finds'] }
 const VALE: Country = { zone: BRIARVALE, start: 'briarvale', bounds: VALE_BOUNDS, cell: 1.6, road: valeRoadDistance, level: 1 };
@@ -55,7 +57,7 @@ export function countryOf(id: RegionId, level: number): Country {
   // Without it everything stands on the stand-in land of the tests, in other places than in the game.
   installRealLand();
   const book = bookOf(id)!, at = [...Object.keys(book.places).map((k) => PLACES[k as PlaceId]), ...Object.values(PEOPLE).filter((o) => o.id.startsWith(`${id}:`))], leads = (o: TaleDef): number => (o.after.length === 0 ? book.tales.filter((q) => q.after.includes(o.id)).length : -1), first = [...book.tales].sort((x, y) => leads(y) - leads(x))[0]!, who = PEOPLE[first.giver], m = 220;
-  return { zone: CONTINENT, start: 'continent', cell: 1.6, road: contRoadDistance, level, from: { x: who.x + 2.2, z: who.z + 2.2 }, bounds: { minX: Math.min(...at.map((o) => o.x)) - m, maxX: Math.max(...at.map((o) => o.x)) + m, minZ: Math.min(...at.map((o) => o.z)) - m, maxZ: Math.max(...at.map((o) => o.z)) + m } };
+  return { id, zone: CONTINENT, start: 'continent', cell: 1.6, road: contRoadDistance, level, from: { x: who.x + 2.2, z: who.z + 2.2 }, bounds: { minX: Math.min(...at.map((o) => o.x)) - m, maxX: Math.max(...at.map((o) => o.x)) + m, minZ: Math.min(...at.map((o) => o.z)) - m, maxZ: Math.max(...at.map((o) => o.z)) + m } };
 }
 /** Roads are what one follows when one can see them; in Briarvale nobody lies in wait beside them. */
 const ROAD = 0.6;
@@ -136,6 +138,7 @@ const itemlessPrice = GOODS.potion!.price;
 const words = (t: string): number => t.split(/\s+/).length;
 
 export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: string) => void = () => {}, land: Country = VALE, atTheEnd?: (o: Saved) => void): Hour {
+  const onHorse = process.argv.includes('--horse');
   const a: Arena = createArena(land.zone, seed, { start: land.start }), s: SimPlayer = a.join(classId, land.from?.x, land.from?.z), { p } = s, zone = a.zone, ways = new Ways(zone.collision, land);
   // Getting ready sends one off to one's country; from there to the person with whom it begins.
   if (land.level > 1) { makeReady(a.world, p, land.level); /* That takes him to the country's town first. Nobody there has seen him, and he has not seen it. */ if (land.as) p.level = 1; a.run(5000); if (land.from) p.ways = []; }
@@ -279,8 +282,15 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     yield* stands(CLICK_MS * 2, 'buttons'); takeWay(zone, p, w.to.id); yield* wait(2500, 'idle');
     if (dist(p.move, on) > 12) { log(`${clock(now())}  the stone did not take him`); teleportPlayer(zone, p, on.x, on.z); yield* wait(300, 'idle'); }
   }
+  /** With --horse: up on it for whatever is further than a stone's throw or two. */
+  let noSaddle = -Infinity;
+  function* saddle(to: Spot): Step {
+    if (!onHorse || p.mount || p.self.combat || p.state === 'dead' || p.level < RIDE.level || dist(p.move, to) < 45 || a.now < noSaddle || attackers().length) return;
+    if (!p.inv.goods[STEEDS[0]!.good]) p.inv = changePurse(p.inv, 0, { [STEEDS[0]!.good]: 1 });
+    yield* wait(150, 'walk'); s.do({ t: 'useGood', id: STEEDS[0]!.good }); yield* wait(RIDE.climbMs + 200, 'walk'); if (p.mount) { out.rides = (out.rides ?? 0) + 1; } else noSaddle = a.now + 8000;
+  }
   function* go(to: Spot, reach: number, what: What = 'walk', fights = true): Step {
-    if (fights) yield* ride(to);
+    if (fights) { yield* ride(to); yield* saddle(to); }
     ways.keepOff = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.def.rank !== 'normal' && !e.mild && p.level < e.level + 2).map((e) => e.home);
     let path = ways.find(p.move, to, reach), best = Infinity, bestAt = a.now, tries = 0; const fell = out.deaths;
     if (!path) { log(`${clock(now())}  no way to ${to.x.toFixed(0)}, ${to.z.toFixed(0)}`); return; }
@@ -348,7 +358,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   /** This script turns the clock. Whoever looks round for ever without a moment going by has a fault, and says so instead of standing still. */
   let lookedAt = -1, looks = 0;
   const looking = (): true => { if (a.now !== lookedAt) { lookedAt = a.now; looks = 0; } else if (++looks > 5000) throw new Error(`the player goes round in circles at ${clock(now())}, ${p.state}, ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}: ${(tales?.log ?? []).map((w) => w.id).join(', ')}`); return true; };
-  const alive = (foes: readonly EnemyId[], r: number): EnemyEntity[] => looking() && [...zone.enemies.values()].filter((e) => e.state !== 'dead' && !never.has(e) && foes.includes(e.def.id) && far(e) < r && e.level < p.level + 4 && (e.def.rank !== 'normal' || !boss(e.home))).sort((x, y) => far(x) - far(y));
+  const alive = (foes: readonly EnemyId[], r: number, of?: TaleDef): EnemyEntity[] => looking() && [...zone.enemies.values()].filter((e) => e.state !== 'dead' && !never.has(e) && foes.includes(e.def.id) && (!of || isMeant(of, e.def.id, e.level)) && far(e) < r && e.level < p.level + 4 && (e.def.rank !== 'normal' || !boss(e.home))).sort((x, y) => far(x) - far(y));
   /** A find of the continent: stand before it, use it, and take what settles it. */
   function* discoverIt(id: keyof typeof FINDS): Step {
     const f = FINDS[id]!, spot = standOf(f), k = FIND_KINDS[f.kind], done = (): boolean => (p.finds[id] ?? 0) >= 2;
@@ -384,7 +394,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     const hunt = function* (foes: readonly EnemyId[], tool?: Extract<TaleGoal, { t: 'useOn' }>): Step {
       const from = a.now, area = 'area' in g ? PLACES[g.area as PlaceId] : null; let round = 0;
       const fell = out.deaths; while (open() && a.now - from < 480_000 && out.deaths === fell) {
-        const e = alive(foes, 48)[0];
+        const e = alive(foes, 48, t)[0];
         if (e && tool) {
           // Bring them down as far as it takes, then the other hand.
           while ((e.state as string) !== 'dead' && open() && p.state !== 'dead' && a.now - from < 480_000) {
@@ -406,7 +416,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         const spot = { x: m.x + Math.sin(w) * (round === 1 ? 0 : r), z: m.z + Math.cos(w) * (round === 1 ? 0 : r) };
         // Nobody walks up to a skull because the middle of the place happens to be there.
         if (boss(spot, 26) && round < 9) { yield 'idle'; continue; }
-        if (dist(spot, p.move) > 5) { const before = dist(spot, p.move); const w2 = go(spot, 5); for (;;) { if (alive(foes, 30).length > 0) break; const n = w2.next(); if (n.done) break; yield n.value; } if (dist(spot, p.move) > before - 1) yield* wait(1500, 'idle'); } else yield* wait(2000, 'idle');
+        if (dist(spot, p.move) > 5) { const before = dist(spot, p.move); const w2 = go(spot, 5); for (;;) { if (alive(foes, 30, t).length > 0) break; const n = w2.next(); if (n.done) break; yield n.value; } if (dist(spot, p.move) > before - 1) yield* wait(1500, 'idle'); } else yield* wait(2000, 'idle');
       }
     };
     const work = function* (thing: string, more?: () => Step): Step {
@@ -517,6 +527,9 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (far(foe) > (classId === 'warrior' ? 2.8 : REACH[classId])) { s.input.yaw = Math.atan2(foe.move.x - p.move.x, foe.move.z - p.move.z); s.walkTo(foe.move.x + (foe.march ? Math.sin(foe.move.yaw) * 3 : 0), foe.move.z + (foe.march ? Math.cos(foe.move.yaw) * 3 : 0)); yield 'walk'; } else { PLAY[classId](a, s, { target: () => foe }, PERSON); yield 'fight'; }
     }
   }
+  /** Where the arrow has sent him, and there was nothing. */
+  const sent = new Set<string>();
+  const inLand = (o: Spot): boolean => !land.id || regionAt(o.x, o.z) === land.id;
   function* live(): Step {
     for (;;) {
       listen();
@@ -525,24 +538,27 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (attackers().length) { yield* fight(null); yield 'fight'; continue; }
       yield* wait(THINK_MS, 'idle');
       listen();
-      interface Plan { d: number; what: string; run(): Step }
+      interface Plan { d: number; what: string; /** Where it is, if somebody has it for him: this hour is about one country, and he stays in it. */ at?: Spot; run(): Step }
       const plans: Plan[] = [], d = (to: Spot): number => dist(p.move, to);
       for (const w of tales?.log ?? []) {
         const t = TALES[w.id]!, tried = hopeless.get(w.id) ?? 0;
-        if (w.status === 'ready') { const who = enderOf(t, classId), n = p.tales.done.length; if (tried < 3) plans.push({ d: d(person(who)?.move ?? PEOPLE[who]) * 0.75, what: `to ${PEOPLE[who].name} with ${t.name}`, run: function* () { yield* call(who); if (p.tales.done.length === n) hopeless.set(w.id, tried + 1); } }); continue; }
+        if (w.status === 'ready') { const who = enderOf(t, classId), n = p.tales.done.length; if (tried < 3) plans.push({ d: d(person(who)?.move ?? PEOPLE[who]) * 0.75, at: PEOPLE[who], what: `to ${PEOPLE[who].name} with ${t.name}`, run: function* () { yield* call(who); if (p.tales.done.length === n) hopeless.set(w.id, tried + 1); } }); continue; }
         const i = t.goals.findIndex((_, k) => goalOpen(t, w.parts, k)); const lost = beaten.get(w.id); if (i < 0 || tried >= 2 || (lost && lost.n >= 2 && lost.level >= p.level && now() - lost.at < AGAIN_MS)) continue;
         // What is over one's head can wait, and somebody with a skull beside his name needs friends or two more levels.
         if (t.level > p.level + 1 || (t.hard && p.level < Math.min(10, t.level + 1))) continue;
         const to = w.goals[0]; if (!to) continue;
-        plans.push({ d: Math.max(0, d(to) - to.r) + 15 * Math.max(0, t.level - p.level) + tried * 120, what: `${t.name}: ${(t.goals[i] as TaleGoal).label ?? ''}`, run: function* () { const before = w.parts.join(), n = p.level, fell = out.deaths; yield* pursue(t, i); listen(); const w2 = wire(w.id); if (out.deaths > fell) beaten.set(w.id, { level: p.level, n: (beaten.get(w.id)?.n ?? 0) + 1, at: now() }); else if (w2 && w2.status === 'active' && w2.parts.join() === before && p.level === n) hopeless.set(w.id, tried + 1); } });
+        plans.push({ at: to, d: Math.max(0, d(to) - to.r) + 15 * Math.max(0, t.level - p.level) + tried * 120, what: `${t.name}: ${(t.goals[i] as TaleGoal).label ?? ''}`, run: function* () { const before = w.parts.join(), n = p.level, fell = out.deaths; yield* pursue(t, i); listen(); const w2 = wire(w.id); if (out.deaths > fell) beaten.set(w.id, { level: p.level, n: (beaten.get(w.id)?.n ?? 0) + 1, at: now() }); else if (w2 && w2.status === 'active' && w2.parts.join() === before && p.level === n) hopeless.set(w.id, tried + 1); } });
       }
       // Golden marks one can see from here, or has seen on the map.
-      for (const e of zone.npcs.values()) if (e.person && has(e) && (missed.get(e.person.id) ?? 0) < 4) plans.push({ d: d(e.move) + (d(e.move) < 50 ? 0 : 60) + 80 * (missed.get(e.person.id) ?? 0), what: `a golden mark: ${e.person.name}`, run: () => visit(e) });
+      for (const e of zone.npcs.values()) if (e.person && has(e) && (missed.get(e.person.id) ?? 0) < 4) plans.push({ d: d(e.move) + (d(e.move) < 50 ? 0 : 60) + 80 * (missed.get(e.person.id) ?? 0), at: e.move, what: `a golden mark: ${e.person.name}`, run: () => visit(e) });
       const trainer = [...zone.npcs.values()].find((e) => e.person?.trainer === classId);
-      if (trainer && lessons().length > 0) plans.push({ d: d(trainer.move) * (lessons().length > 1 ? 0.6 : 0.9), what: 'a lesson', run: () => visit(trainer) });
+      if (trainer && lessons().length > 0) plans.push({ at: trainer.move, d: d(trainer.move) * (lessons().length > 1 ? 0.6 : 0.9), what: 'a lesson', run: () => visit(trainer) });
       // Nothing left to drink, and money in the purse: on the way past, or when it is not far.
-      if ((p.inv.goods.potion ?? 0) === 0 && p.level >= 4 && p.inv.coins > itemlessPrice * 5) { const shop = [...zone.npcs.values()].filter(sells).sort((x, y) => far(x) - far(y))[0]; if (shop) plans.push({ d: d(shop.move) * 0.8, what: `something to drink from ${shop.person!.name}`, run: () => visit(shop) }); }
-      const best = plans.sort((x, y) => x.d - y.d)[0];
+      if ((p.inv.goods.potion ?? 0) === 0 && p.level >= 4 && p.inv.coins > itemlessPrice * 5) { const shop = [...zone.npcs.values()].filter(sells).sort((x, y) => far(x) - far(y))[0]; if (shop) plans.push({ at: shop.move, d: d(shop.move) * 0.8, what: `something to drink from ${shop.person!.name}`, run: () => visit(shop) }); }
+      const best = plans.filter((o) => !o.at || inLand(o.at)).sort((x, y) => x.d - y.d)[0];
+      // Nothing in the log and no mark in sight: the arrow knows somebody in this country who has something for him.
+      const next = best || !land.id || !tales ? null : nextOffer({ log: tales.log, done: new Set([...p.tales.done, ...sent]) }, p.level, classId, land.id, p.move.x, p.move.z);
+      if (next) { log(`${clock(now())}  L${p.level}          the arrow: ${PEOPLE[next.giver].name} (${Math.round(d(PEOPLE[next.giver]))} m) has ${next.name}`); const had = tales!.log.length + p.tales.done.length; yield* call(next.giver); listen(); if (tales!.log.length + p.tales.done.length === had) sent.add(next.id); continue; }
       if (!best) { const foe = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.level <= p.level + 1 && e.def.rank === 'normal').sort((x, y) => far(x) - far(y))[0]; log(`${clock(now())}  L${p.level}          nothing to do, looking for a fight`); if (++bored > 12) { bored = 0; hopeless.clear(); beaten.clear(); missed.clear(); if (land.from) yield* go(land.from, 6); } else if (foe) yield* fight(foe); else yield* wait(3000, 'idle'); continue; }
       log(`${clock(now())}  L${p.level}          -> ${best.what} (${Math.round(best.d)} m)`);
       yield* best.run();
@@ -553,7 +569,10 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   // With --track: where he was every five seconds, for whoever wants to put something in his way.
   const telling = process.argv.includes('--deaths'), tape: string[] = [], tracking = process.argv.includes('--track'), track: string[] = [];
   const life = live(), blank = (): Record<What, number> => ({ walk: 0, fight: 0, read: 0, rest: 0, work: 0, idle: 0, dead: 0 });
+  let sat = false;
   a.run(minutes * 60_000, () => {
+    // Off it with somebody at him: to fight, or thrown (then he has lost some health): where, how far from a road, and whose doing.
+    if (sat && !p.mount && p.state !== 'dead' && attackers().length) { out.thrown = (out.thrown ?? 0) + 1; log(`${clock(now())}  off the horse at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}, ${land.road(p.move.x, p.move.z).toFixed(0)} m from a road, ${Math.round(p.hp / p.stats.maxHp * 100)}%, by ${attackers().map((e) => `${e.def.id} ${e.level} from ${dist(e.home, { x: p.move.x, z: p.move.z }).toFixed(0)} m`).join(', ')}`); } sat = !!p.mount;
     const m = Math.floor(now() / 60_000);
     while (out.spent.length <= m) { out.spent.push(blank()); out.empty.push(0); out.where.push(''); }
     listen();
@@ -580,11 +599,14 @@ export function gaps(h: Hour, minutes: number, over = 3): { from: number; to: nu
   return out;
 }
 
+/** The country as somebody knows it who comes in from outside: the way from where he stands belongs to it. */
+const withTheWayIn = (land: Country): Country => { const { from: f, bounds: b } = land, m = 60; return f ? { ...land, bounds: { minX: Math.min(b.minX, f.x - m), maxX: Math.max(b.maxX, f.x + m), minZ: Math.min(b.minZ, f.z - m), maxZ: Math.max(b.maxZ, f.z + m) } } : land; };
+
 function main(): void {
-  const [cls = 'warrior', mins = '60'] = process.argv.slice(2).filter((x) => !x.startsWith('--')), quiet = process.argv.includes('--gaps'), given = (k: string): string | undefined => process.argv.find((x) => x.startsWith(`--${k}=`))?.slice(k.length + 3), seed = Number(given('seed') ?? 1), minutes = Number(mins), as = given('as') ? (JSON.parse(readFileSync(given('as')!, 'utf8')) as Saved) : undefined, land = given('land') ? { ...countryOf(given('land') as RegionId, as?.level ?? Number(given('level') ?? 8)), ...(as ? { as, from: beforeStone(siteById('briarvale_gate')!) } : {}) } : given('at') ? { ...VALE, level: Number(given('level') ?? 6), from: { x: Number(given('at')!.split(',')[0]), z: Number(given('at')!.split(',')[1]) }, done: (given('done') ?? '').split(',').filter(Boolean).map((x) => `tale:${x}` as TaleId) } : VALE;
+  const [cls = 'warrior', mins = '60'] = process.argv.slice(2).filter((x) => !x.startsWith('--')), quiet = process.argv.includes('--gaps'), given = (k: string): string | undefined => process.argv.find((x) => x.startsWith(`--${k}=`))?.slice(k.length + 3), seed = Number(given('seed') ?? 1), minutes = Number(mins), as = given('as') ? (JSON.parse(readFileSync(given('as')!, 'utf8')) as Saved) : undefined, land = given('land') ? withTheWayIn({ ...countryOf(given('land') as RegionId, as?.level ?? Number(given('level') ?? 8)), ...(as ? { as, from: beforeStone(siteById('briarvale_gate')!) } : {}) }) : given('at') ? { ...VALE, level: Number(given('level') ?? 6), from: { x: Number(given('at')!.split(',')[0]), z: Number(given('at')!.split(',')[1]) }, done: (given('done') ?? '').split(',').filter(Boolean).map((x) => `tale:${x}` as TaleId) } : VALE;
   for (const c of cls === 'all' ? (['warrior', 'mage', 'ranger'] as const) : [cls as ClassId]) {
     const h = playHour(c, minutes, seed, quiet ? undefined : (t) => console.log(t), land, given('save') ? (o) => writeFileSync(given('save')!, JSON.stringify(o)) : undefined);
-    console.log(`\n${c}: level ${h.levels.at(-1)!.level} after ${minutes} min, ${h.deaths} deaths, ${h.kills} kills, ${h.done.length} quests, ${h.coins} coins; xp ${Object.entries(h.xp).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+    console.log(`\n${c}: level ${h.levels.at(-1)!.level} after ${minutes} min, ${h.deaths} deaths, ${h.kills} kills, ${h.done.length} quests, ${h.coins} coins${h.rides ? `, ${h.rides} rides, off again for a fight ${h.thrown ?? 0} times` : ''}; xp ${Object.entries(h.xp).map(([k, v]) => `${k} ${v}`).join(', ')}`);
     console.log(`levels: ${h.levels.map((l) => `${l.level} at ${clock(l.at)}`).join('  ')}`);
     console.log(`more than 3 min without news: ${gaps(h, minutes).map((g) => `${clock(g.from)}-${clock(g.to)} after ${g.before}`).join('; ') || 'none'}`);
     const sum = (w: What): number => Math.round((h.spent.reduce((n, x) => n + x[w], 0) / (minutes * 60)) * 100);

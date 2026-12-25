@@ -140,6 +140,7 @@ test.describe.serial('M2 world rules', () => {
     // Nobody changes armour in a fight, and not everything that drops is for a warrior.
     await page.evaluate(() => { const d = window.__GAME_DEBUG__!; d.dev({ k: 'resetZone' }); d.dev({ k: 'giveItem', base: 'mail_head', ilvl: 8, rarity: 'rare' }); d.dev({ k: 'teleport', x: 0, z: 30 }); });
     await expect.poll(() => page.evaluate(() => window.__GAME_DEBUG__!.inventory!.bag.some((i) => i.base === 'mail_head'))).toBe(true);
+    await expect.poll(() => read(page, (d) => d.player!.combat), { timeout: 30_000 }).toBe(false);
     const slot = await page.evaluate(() => {
       const d = window.__GAME_DEBUG__!;
       const item = d.inventory!.bag.find((i) => i.base === 'mail_head')!;

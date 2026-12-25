@@ -1,4 +1,4 @@
-import { BOOKS, CELL_M, ENEMIES, HOLDS, breathes, fedBy, hashString, holdDef, holdLayout, hostFor, isQuiet, mulberry32, partySize, planOf, regionAt, waterAt, wayBetween, waystoneAt, waystoneSites, type EnemyId, type HoldDef, type HoldId, type RegionId } from '@frontier/shared';
+import { BOOKS, CELL_M, ENEMIES, HOLDS, breathes, fedBy, hashString, holdDef, holdLayout, hostFor, levelsNear, isQuiet, mulberry32, partySize, planOf, regionAt, waterAt, wayBetween, waystoneAt, waystoneSites, type EnemyId, type HoldDef, type HoldId, type RegionId } from '@frontier/shared';
 import { requestState } from '../../sim/ai/types.ts';
 import { createEnemy, createNpc, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, removeEntity, type Zone } from '../../sim/zone.ts';
@@ -167,7 +167,8 @@ function arrive(w: War, c: Column): boolean {
 function levelOf(c: Column): number {
   if (c.party) return c.party.to.def.level;
   const region = regionAt(c.x, c.z), way = holdDef(c.to)!;
-  if (region === way.region) return way.kind === 'stronghold' ? way.level - 2 : way.level;
+  // Nor does a patrol of a stronghold's walk at eighteen past people who are sent out there at fourteen: at most one more than the strongest around here.
+  if (region === way.region) return Math.min(way.kind === 'stronghold' ? way.level - 2 : way.level, (levelsNear(c.x, c.z)?.[1] ?? way.level) + 1);
   return (region && nearestOf(region, c.x, c.z)?.level) ?? way.level;
 }
 /** The way as they walk it, and which point of it comes next. Patrols keep all of it, to turn round at its ends; a party has only what is left, and goes on through the gate to the fire. */

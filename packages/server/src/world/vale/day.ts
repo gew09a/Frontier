@@ -43,7 +43,7 @@ export function settleDay(zone: Zone): ValeDay {
   // The inn is full at night, and everybody else is at home; two are out whatever the hour, and nobody asks why.
   const beds = [...inn, ...homes], street = errands.filter((q) => !q.via);
   for (const [i, body] of TOWNSPEOPLE.entries()) { const at = street[Math.floor(rng() * street.length)]!; walker(body, 'villager', at.x, at.z, { until: rng() * 9000, door: beds[i] ?? null }); }
-  for (let i = 0; i < CHILDREN; i++) walker('folk_child', 'villager', TOWN.x + 3 + i * 1.3, TOWN.z + 5, { kind: 'child', pace: 3.3 - i * 0.12, door: homes[homes.length - 1 - i] ?? null });
+  for (let i = 0; i < CHILDREN; i++) walker('folk_child', 'villager', TOWN.x - 6.4 + i * 1.3, TOWN.z + 9.5, { kind: 'child', pace: 3.3 - i * 0.12, door: homes[homes.length - 1 - i] ?? null });
   walker('hound', 'villager', TOWN.x - 2, TOWN.z + 6, { kind: 'dog', pace: 3.6 });
   for (const [k, round] of WATCH_ROUNDS.entries()) for (let i = 0; i < 2; i++) walker('guard', 'guard', round[0]![0] + i * 1.1, round[0]![1], { kind: 'round', pace: 1.45, round, i: 1, until: i * 900 + k });
   // From the west gate to the east one and back, with whatever he carries.

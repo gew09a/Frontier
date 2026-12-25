@@ -2,6 +2,7 @@ export * from './ids.ts';
 export * from './draft.ts';
 export * from './rewards.ts';
 export * from './tale.ts';
+export { isMeant } from './meant.ts';
 export * from './archetypes.ts';
 export { REALM_ABILITIES } from './abilities.ts';
 export { taleCoins, taleXp, type RegionContent } from './author.ts';

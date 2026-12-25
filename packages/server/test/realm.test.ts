@@ -166,6 +166,31 @@ describe('a place to hold and somebody to walk with', () => {
     expect(s.crew.has(friend.id)).toBe(true); expect(told()).toMatchObject([{ tale: t.id, text: s.text }]);
     friend.outbox.length = 0; tellScenes(g.zone, friend); expect(told()).toMatchObject([{ tale: t.id, text: s.text }]);
   });
+  it('to somebody alone they come one after the other, and nobody new comes while he is hurt', () => {
+    const t = having((x) => x.goals.some((q) => q.t === 'defend' && q.waves.some((w) => w.length > 1))), g = ready(t), at = g.wire(t.id)!.goals[0]!, goal = t.goals.find((q) => q.t === 'defend')! as Extract<TaleDef['goals'][number], { t: 'defend' }>;
+    g.go(at.x + 0.8, at.z); const thing = () => [...g.zone.npcs.values()].find((o) => o.thing?.id === goal.thing); for (let i = 0; i < 40 && !thing(); i++) g.run(250);
+    g.say({ t: 'interact', id: thing()!.id }); g.run(thing()!.thing!.ms + 2200);
+    const s = g.zone.realm!.scenes[0]!, foes = () => [...s.foes].map((id) => g.zone.enemies.get(id)!), far = (e: { move: { x: number; z: number } }): number => Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z);
+    const over = (): void => { for (const e of foes()) { e.hp = 0; e.state = 'dead'; } };
+    expect(s.waves).toBe(1); over();
+    for (let i = 0; i < 20; i++) { g.p.hp = g.p.stats.maxHp * 0.3; g.run(500); }
+    expect(s.waves, 'ten seconds later he is still hurt').toBe(1); expect(s.text).toMatch(/quiet/);
+    g.p.hp = g.p.stats.maxHp; g.run(600);
+    expect(s.waves, 'as soon as he is well again').toBe(2);
+    for (let i = 0; i < 40 && foes().length < 2; i++) { if (foes().length === 1) over(); g.run(500); }
+    g.run(4500);
+    const [first, second] = foes();
+    expect(far(first!), 'the first is here').toBeLessThan(8); expect(far(second!), 'the second is still thinking about it').toBeGreaterThan(12);
+  });
+  it('a wave has somebody for each of those who are there', () => {
+    const t = having((x) => x.goals.some((q) => q.t === 'defend' && q.waves[0]!.length === 1)), g = ready(t), at = g.wire(t.id)!.goals[0]!, goal = t.goals.find((q) => q.t === 'defend')! as Extract<TaleDef['goals'][number], { t: 'defend' }>;
+    const friends = ['Ann', 'Ben'].map((name, i) => { const f = spawnPlayer(g.zone, name, 'mage'); f.tales = g.p.tales; f.god = true; teleportPlayer(g.zone, f, at.x + 2 + i, at.z + 2); return f; });
+    g.go(at.x + 0.8, at.z); const thing = () => [...g.zone.npcs.values()].find((o) => o.thing?.id === goal.thing); for (let i = 0; i < 40 && !thing(); i++) g.run(250);
+    g.say({ t: 'interact', id: thing()!.id }); g.run(thing()!.thing!.ms + 2200);
+    const s = g.zone.realm!.scenes[0]!; expect(friends.every((f) => s.crew.has(f.id))).toBe(true);
+    const first = [...s.foes].map((id) => g.zone.enemies.get(id)!);
+    expect(first.map((e) => e.def.id)).toEqual([goal.waves[0]![0], goal.waves[0]![0], goal.waves[0]![0]]);
+  });
   it('whoever is walked with waits for company, and is at home again when it fails', () => {
     const t = having((x) => x.goals.some((q) => q.t === 'escort')), g = ready(t), goal = t.goals.find((q) => q.t === 'escort')! as Extract<TaleDef['goals'][number], { t: 'escort' }>, home = PEOPLE[goal.who];
     const e = g.meet(goal.who);

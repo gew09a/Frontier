@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { BOOKS, CELL_M, CONTINENT, HOLDS, QUIET_M, contRoads, holdLayout, planOf, realmCell, standOff, toRoad, type RealmSpawn } from '@frontier/shared';
+import { BOOKS, CELL_M, CONTINENT, HOLDS, PLAYER_SPEED, QUIET_M, RIDE, contRoads, holdLayout, planOf, realmCell, standOff, toRoad, type RealmSpawn } from '@frontier/shared';
 import { createWorld } from '../src/sim/world.ts';
 import { installRealLand } from '../src/world/land.ts';
 import { surveyRealm } from '../src/world/realm/settle.ts';
@@ -40,5 +40,11 @@ describe('the roads of the continent', () => {
     expect(t.assaults.filter((a) => a.what !== 'war party').map((a) => `${a.what} ${a.who} at ${a.x}/${a.z}, the traveller level ${a.level} at ${a.px}/${a.pz}`)).toEqual([]);
     expect(t.metres).toBeGreaterThan(15_000);
     expect(t.seen / t.looks).toBeGreaterThan(8);
+  }, 400_000);
+  // Roads were made safe for people on foot. Whoever is past before anybody has turned round must not be worse off for it.
+  it('are ridden as well, and nobody goes for the rider', () => {
+    const t = travel(stretches(700).filter((_, i) => i % 4 === 3), 9, PLAYER_SPEED * RIDE.pace);
+    expect(t.assaults.filter((a) => a.what !== 'war party').map((a) => `${a.what} ${a.who} at ${a.x}/${a.z}, the rider level ${a.level} at ${a.px}/${a.pz}`)).toEqual([]);
+    expect(t.metres).toBeGreaterThan(15_000);
   }, 400_000);
 });

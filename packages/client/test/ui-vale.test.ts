@@ -12,7 +12,7 @@ import { pagesOf, buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, t
 import { verdictOf } from '../src/ui/logic/gear.ts';
 import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
-import { areaBand, countText, goalLines, isErrand, isOverMyHead, markOver, nearestGoal, nextAfter, nextOffer, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
+import { areaBand, countText, goalLines, isErrand, isOnTheWay, isOverMyHead, markOver, nearestGoal, nextAfter, nextOffer, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
 import { favourite, firstPage, goOn, handInWords, hasHall, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
 import { foeIcon, goodIcon, iconIds, shopIcon } from '../src/ui/icons/index.ts';
 
@@ -127,7 +127,9 @@ describe('tales in the log', () => {
     // An errand is ready from the start: it is about going there, not about coming back.
     expect(isErrand(tale('welcome'))).toBe(true);
     expect(taleTask(wire('welcome', 'ready'), tale('welcome'), 'mage')).toBe(tale('welcome').goals[0]!.label);
-    expect(taleTask(wire('orders', 'ready', [4]), tale('orders'), 'mage')).toBe(`Return to ${PEOPLE.hobb.name}`);
+    // Nobody returns to somebody he has never met; and where the quest has words of its own for the last way, they stand there.
+    expect(taleTask(wire('orders', 'ready', [4]), tale('orders'), 'mage')).toBe(`Go and see ${PEOPLE.hobb.name}`);
+    expect(taleTask(wire('bees', 'ready', [1, 0]), tale('bees'), 'mage')).toBe('Carry the basket to Dilys Cobb'); expect([tale('bees'), tale('welcome'), tale('boars'), tale('assessor')].map(isOnTheWay)).toEqual([true, true, false, false]);
   });
   it('counts, and leaves out the count of one', () => {
     expect(countText(openLine(wire('boglings', 'active', [3]), tale('boglings')))).toBe('3/8');
@@ -285,6 +287,17 @@ describe('a conversation', () => {
     expect(['tale:short', 'tale:lake']).toContain(t.followed?.id);
     clock += 60_000; state.tales = log([wire('short', 'ready'), wire('lake', 'active'), wire('sashes', 'active'), wire('words', 'active'), wire('nets', 'active')], ['welcome', 'lesson', 'farm']); heard['local:tales']!();
     expect(t.followed?.id).toBe('tale:nets');
+    now.mockRestore();
+  });
+  it('leads whoever is new to Alda first, whoever stands nearer, and an errand on the way does not turn the arrow round', () => {
+    let clock = 1000; const now = vi.spyOn(performance, 'now').mockImplementation(() => clock), heard: Record<string, () => void> = {}, pip = PEOPLE.pip, bet = PEOPLE.bet, hesk = PEOPLE.hesk, alda = PEOPLE.alda;
+    const state = { quests: { log: [] }, tales: log([]), zone: 'briarvale', me: { name: 'Una', level: 1, x: pip.x + 1, z: pip.z }, entities: new Map() } as Record<string, unknown>;
+    const t = createTracking({ g: { state }, on: (e: string, f: () => void) => { heard[e] = f; } } as unknown as Parameters<typeof createTracking>[0]);
+    expect(t.followed).toMatchObject({ asks: true, d: { giver: 'alda' } }); expect(markOver('pip', log([]), 1, 'mage')).toBe('');
+    // At the charcoal burners', on the way to the lake: what Bet asks is for the reeve, at home, and further than the lake.
+    const lake = { ...wire('lake', 'ready'), goals: [{ x: hesk.x, z: hesk.z, r: 4 }] }, bowls = { ...wire('crossed_out', 'ready'), goals: [{ x: alda.x, z: alda.z, r: 4 }] }, before = ['welcome', 'lesson', 'farm', 'boars', 'seed', 'bees', 'windfalls', 'trapper', 'snares'];
+    state.me = { name: 'Una', level: 5, x: bet.x, z: bet.z }; state.tales = log([lake], before); heard['local:tales']!(); expect(t.followed?.id).toBe('tale:lake');
+    clock += 60_000; state.tales = log([lake, bowls], before); heard['local:tales']!(); expect(t.followed?.id).toBe('tale:lake');
     now.mockRestore();
   });
   it('puts a better thing on when it is handed over, says so, and leaves the plain way beside it', () => {

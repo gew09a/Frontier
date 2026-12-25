@@ -100,9 +100,27 @@ Known: nobody has drawn it on a graphics card. Towns of the continent at the bes
 
 Checked on GitHub's machines: all 2,758 tests of shared, client, server and integration green (on 7e8e3aa5; after it only the storehouse and two browser specs changed), M1 to M11 in the browser, but for one that is laid aside: the outlines of the old test world's towns, where the yardstick no longer sees what the pictures show. Known: on `high` the painting without a graphics card once lost its context when the rain was called; the game built itself up again and went on, and it did not happen again.
 
+**Horses, Dawnhold as a city, and a friend's Windows that lacks something (M12, round six, sixth part), 2026-12-25, morning.**
+- **Horses from level 10** (`shared/riding.ts`, one number: `RIDE.level`): Hettie Strang in Larkwell and Ned Ostler in Wethercross sell three, 60 % faster than running; H gets on and off. Off again by attacking or casting, three hits, one below half of one's health, indoors, in deep water, in a dungeon. In the scripted hour of Hollowdown one walks 58 % of the time instead of 65.
+- **Dawnhold** by three rules that hold for every city: the landmark closes the high street, a straight piece leads to each gate, no side wall at a street without a door, a counter or a stair.
+- **The version for friends brings what a Windows lacks, after asking** (`scripts/windows-needs.mjs`): Microsoft's Visual C++ runtime (their installer, its signature checked before it is started), and administrator rights where Windows refuses something. The same runtime for whoever starts from the source. Neither is needed for the build as it is: `check/plain-user.ps1` starts it on a real Windows as a plain user, without Visual C++ and with nothing in the path.
+- **Without a graphics card** the scene behind the login is painted now and then, so that one can type; the advice about the card no longer covers the Play button.
+- Nobody in the abbey is burnt white by a lamp any more; towns at the best detail step at most 1.44 million triangles, open country at most 1.27; a machine held to 30 pictures a second keeps its finish.
+
+Checked on GitHub's machines: all 2,779 tests green on bdb83e5b; after it only the scripts for Windows, their test and the name of a horse. Browser: Briarvale, accounts, commands, the journey to the first quest and restarts, 27 of 27, on the state itself. On a real Windows: as a plain user, without Visual C++, and where it may not write. Known: painted without a graphics card, a picture of Larkwell takes 1.5 to 2 times as long since this morning; being looked into.
+
+**Briarvale through the eyes of a newcomer, the Abbey alone, the Elderwood's first hour (M12, round six, seventh part), 2026-12-25, morning.**
+- **Somebody played Briarvale from the login on as if he knew nothing** (`tests/e2e/newcomer.mjs`: goes only where the arrow goes, takes a picture at every step). Of the twenty worst things seventeen are repaired: a quest of level 2 sent one to boars of level 6 (what counts for a quest is now one level below it to two above, eight quests had it wrong); the arrow of the tracker could be read backwards; the first key the game offered was for a dog; quests ran under the buttons; what somebody calls stood three times on the screen; two events at once; names cut off; a card that stayed in the corner for minutes; an arrow that sent one home on the way to the lake.
+- **Within 35 centimetres of a wall or a cliff nobody could jump**, everywhere, since the new jump of 24 December. Repaired.
+- **The Drowned Abbey for one alone:** at level 14 every class wins every boss in 97 of 100 scripted fights and more (mage against the Abbot before: 62). Groups no longer wake each other, the Abbot calls one novice instead of two to somebody alone. No boss's health or blows and no class's numbers touched.
+- **The Elderwood's first hour** (`docs/elder-hour.md`): up to level 16 everybody stands alone, seven people come up on the way, Ned Ostler sends one there from level 13. Deaths in 75 scripted minutes: warrior 22, 17, 16 before, 1, 2, 0 now; mage 19, 22, 20, now 10, 9, 4; ranger 24, 19, 19, now 3, 1, 1. The quest log holds 20. Waves come more slowly to somebody alone, everywhere.
+- A lantern in every gateway.
+
+Checked on GitHub's machines, on the state itself (55d93270): all 2,793 tests green; in the browser Briarvale, accounts, commands and the first milestones 36 of 37, the one tried to change armour in a fight, which the game rightly refuses, and waits for the end of it now. Known: two together lose to the Abbot more often than one alone (mage and ranger win 75 of 100 at level 14); a picture on `auto` may cost more since this morning where there is no graphics card, being measured.
+
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
-- A lone mage loses to two of the abbey's bosses and a lone ranger to the last (scripted players).
+- Two in cloth without a warrior win the abbey's last boss three times out of four at level 14, and one time out of five at 13. Alone every class wins every boss there (docs/party.md).
 - Quests that lead into dungeons that are not built are hidden. In most countries that's a handful.
 - Perrock's walk home in Stormcrown is a talk instead of an escort: no way on foot was found for him after the land's last change.
 - In the air the prompt "Talk to ..." can still show for somebody far below.

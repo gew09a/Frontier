@@ -1,0 +1,87 @@
+# The first hour in the Elderwood
+
+What somebody meets who comes up from Hollowdown: levels 14 to 16. The same measure as docs/vale-hour.md and docs/down-hour.md, and the same player.
+
+**How it is measured.** The scripted player plays 75 minutes of Hollowdown and is written down as he is then: level 14, his things, his lessons, and eight or nine quests still in his log (`npx tsx tests/bots/valeHour.ts warrior 75 --land=hollowdown --as=vale.json --save=me.json`). With that he starts at the third milestone, 840 metres south of Thornglade, and plays 75 minutes of the Elderwood (`--land=elderwood --as=me.json`). He stays in this country, and where nothing is in his log and no mark is in sight he goes where the arrow of the game would send him (`nextOffer`). Three classes, three seeds each.
+
+He uses his interrupt since 25 December (Hush, Rattling Shot), so he is a little better than the one of the other two documents.
+
+## Where we want to be
+
+- At most one death in twelve minutes, for every class: six in this hour.
+- Nobody is offered anything two levels below him, and hardly anything two above.
+- Something happens that nobody ordered at least every ten minutes.
+- There is always somebody who has something for him, and he can take it on.
+
+## The three worst things, measured on 25 December
+
+1. **He died.** 16 to 24 times in 75 minutes, every class, every seed; once in three to five minutes. In 124 of 178 deaths there were two on him: two of one's own level are more than most can do, and nearly everything here stood in pairs, in the open and in the camps. Old Stagger alone, with the one he calls up, had 57 of them, the night on the stool 44.
+2. **His log was full.** It held twelve quests, and seven to nine of Hollowdown were in it when he came. It was full six minutes after he had set out, in every one of the nine runs. From then on he could only take on something new when he had finished something, and 8 to 31 times in the hour he went to somebody who had work for him and was told that he already carried twelve.
+3. **Nothing happened by itself.** There was no event in the whole country. After the cart at the milestone 33 to 53 minutes went by with nothing but what he had been sent for.
+
+And one thing that the measure does not show: **nobody in Hollowdown ever said that there is an Elderwood.** No quest led there.
+
+## Before and now
+
+Three runs for each class before, six now, one after the other where they differ.
+
+| | warrior: before | now | mage: before | now | ranger: before | now |
+|---|---|---|---|---|---|---|
+| **deaths in 75 minutes** | 22, 17, 16 | **1, 1, 1, 1, 0, 1** | 19, 22, 20 | **5, 3, 6, 5, 3, 4** | 24, 19, 19 | **0, 1, 1, 1, 3, 1** |
+| - of these in Stump Camp | | 1, 1, 1, 1, 0, 1 | | 2, 1, 1, 2, 2, 2 | | 0, 1, 1, 0, 1, 1 |
+| quests done | 8, 9, 10 | 16 | 5, 5, 5 | 16 to 18 | 8, 8, 10 | 15 to 17 |
+| quests offered | 15, 16, 17 | 30 to 32 | 8, 8, 8 | 31 to 33 | 14, 14, 17 | 32 or 33 |
+| - two levels or more below him | 0 | 0 | 0 | 0 | 0 | 0 |
+| - two levels or more above him | 3, 3, 2 | 1 or 2 | 3, 3, 3 | 1 or 2 | 2, 2, 3 | 1 |
+| kills | 102, 104, 96 | 109 to 123 | 81, 79, 82 | 101 to 124 | 95, 93, 82 | 116 to 125 |
+| different things that nobody ordered | 2, 2, 2 | 9 to 11 | 1, 1, 1 | 10 or 11 | 2, 2, 2 | 10 or 11 |
+| longest without one, minutes | 37, 49, 45 | 9 to 15 | 41, 33, 41 | 9 to 17 | 53, 35, 47 | 9 to 12 |
+| level 15 after, minutes | 18, 19, 25 | 21 to 28 | 52, 37, 43 | 22 to 29 | 21, 19, 18 | 19 to 23 |
+| level 16 after | 70, 62, 63 | 42 to 49 | not reached | 42 to 51 | 66, 71, 58 | 38 to 43 |
+| walking, % | 53, 49, 51 | 47 to 51 | 53, 54, 53 | 47 to 49 | 51, 53, 54 | 47 to 50 |
+| fighting, % | 21, 25, 22 | 20 to 23 | 21, 20, 20 | 18 to 20 | 22, 20, 20 | 18 to 22 |
+| reading, % | 8, 9, 9 | 13 or 14 | 6, 6, 6 | 14 or 15 | 8, 8, 9 | 14 or 15 |
+
+"Before" is 39ee199b. "Now" is six seeds, because one says little about deaths: in between the mage had 6, 3, 7, then 14, 5, 7, then 10, 9, 4 with small differences in the wood. Seeds 4 to 6 begin with the same three characters as 1 to 3.
+
+## Who stands where, and what comes when
+
+No fight number was touched, and no place and no track.
+
+- **Up to level sixteen whoever is about is about alone,** in the open and in the camps; Small Change comes in threes. The pairs begin with the Weeping Rows, at 17.
+- **Old Stagger, Tobit Crane and Rafe Coyle** have nobody beside them and call nobody.
+- **What costs most is rare.** A fight of one against one, at 14 and from full health, costs a mage 57 % of it with a boar or a beetle, 76 % with a stripper of 15, 42 % with a wolf, 33 % with a bear, 16 % with a windfall. So boars and strippers are few now, the beetles of the Burning Ground are all 14, and windfalls and bears have taken their places.
+- **The night on the stool** and its night watch: one, one and one, where it was two, two and three.
+- **In every scene with waves, in every country:** to somebody alone those of one wave come one after the other, twelve seconds apart. When everybody who is there is below nine tenths of their health the next wave waits, twenty-five seconds at the most, and one is told that one may sit down. Until now it was four seconds, and he went into the second wave with a tenth of his life. **And a wave has at least one for each of those who are there,** up to five: what is right for one is nothing to do for three.
+- **A patrol of the Host is at most one level above the place it walks past.** Those of Hewn Hall went by Thornglade at 18, where one is sent about at 14.
+- **The log holds twenty.** While it is full the arrow sends nobody to people who have something new.
+- Four quests that were offered two or three levels too early wait for a level or two (Which Side Is In, We Have Kept Your Tree, You've Missed One, Eleven Stools). "It Screams" is a camp of the Host and says so: better with a friend.
+
+## The way in
+
+Ned Ostler at the stables in Wethercross, from level 13: **The Horse Came Back.** The post for the Elderwood went up on Thursday, and on Friday the horse came home by himself. It leads to Bettany at the gate of Thornglade, and she has the first work.
+
+## Who comes up on the way
+
+Seven short meetings (server world/realm/pieces/woodside.ts), told like those of Hollowdown: half a minute, nothing to click, and one can walk on.
+
+| `/event` | where | who |
+|---|---|---|
+| `tick` | between Thornglade and the Windfalls | a gentleman from the Company, with two answers to choose from |
+| `linen` | between Thornglade and the Ringed Acre | a man the spiders have let go, who feels much better |
+| `arrears` | between Thornglade and Five Nights | something with a light in it, which counts one's buttons |
+| `letter` | between Five Nights and the Burning Ground | the postman, without his cart |
+| `door` | between Five Nights and Rootholm | a woman who has only the door left |
+| `beech` | between Rootholm and the Leaffall | a man who can tell what tree one will be |
+| `blink` | in the Leaffall | a levyman who may not blink |
+
+They stand where the scripted player really passed. The postman stood at the milestone first and the levyman in the Deep Fern, and in nine runs neither met anybody.
+
+## Still open
+
+- **The camps of the Host.** Of the 38 deaths of these eighteen runs 19 happened on the way to Stump Camp or in it. It is a place for two or three, and says so.
+- **It goes fast:** a level takes 20 to 28 minutes. That is meant to stay.
+- **Scenes in the Sallowfen** (the low post, the hung bell) are written for two, two and three. The new order helps there too, but nobody has measured it.
+- From 17 on there are pairs, and that has not been measured either: the Weeping Rows, the Silk Water, the Stumps.
+- He reads 12 to 14 % of the time, a little more than wanted, because he gets twice as many quests done.
+- The straight line from the Ringed Acre to Rootholm goes through the Listening Stones and past Rootpit, where everything is 17. The road goes round by Five Nights; the arrow does not know that.

@@ -225,6 +225,14 @@ describe('tales', () => {
     expect(sack.state).toBe('idle');
   });
 
+  it('counts those of the level of the quest, and not whatever has the same name', () => {
+    const { a, s } = setup(), boars = [...a.zone.enemies.values()].filter((e) => e.def.id === 'boar'), fell = (level: number): void => { const e = boars.find((x) => x.level === level && x.state !== 'dead')!; e.credit.add(s.p.id); die(a.zone, e, s.p.id); a.run(50); };
+    setTale(s.p, 'tale:boars', 'active');
+    fell(2); expect(tale(s, 'boars')!.parts).toEqual([1]);
+    fell(6); expect(tale(s, 'boars')!.parts, 'one from the moor in the north').toEqual([1]);
+    fell(1); expect(tale(s, 'boars')!.parts).toEqual([2]);
+  });
+
   it('leaves nobody without luck for long', () => {
     const { a, s } = setup();
     const t = Object.values(TALES).find((x) => x.goals[0]!.t === 'collect')!, g = t.goals[0]!;

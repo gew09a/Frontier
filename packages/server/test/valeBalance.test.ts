@@ -8,7 +8,8 @@ describe('Briarvale is a fair fight', () => {
   const one: readonly (readonly [EnemyId, number])[] = [['boar', 1], ['wolf', 2], ['bogling', 3], ['burrowkin', 3], ['spinner', 5], ['cutthroat', 5], ['skeleton', 6], ['wight', 6], ['road_wolf', 2], ['levyman', 4], ['levyman', 6], ['levy_bow', 5], ['nailed_captain', 7]];
   it.each(CLASSES3)('%s against one of its own level: wins, and notices', (c) => {
     for (const [e, level] of one) {
-      const o = meet([c], [e], level, level, GOOD, 8);
+      // Hush and Rattling Shot stay in the quiver: they stop the one cast a captain has, and then nobody notices him.
+      const o = meet([c], [e], level, level, { ...GOOD, interrupt: c === 'warrior' }, 8);
       expect(o.wins, `${e} ${level}`).toBe(1);
       expect(o.seconds, `${e} ${level}`).toBeGreaterThan(4);
       expect(o.seconds, `${e} ${level}`).toBeLessThan(14);

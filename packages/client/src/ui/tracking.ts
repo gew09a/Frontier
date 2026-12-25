@@ -1,8 +1,8 @@
-import { byStone, countryOf, leavesHome, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { byStone, countryOf, isMeant, leavesHome, MAX_ACTIVE_TALES, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
-import { isOverMyHead, nearestGoal, nextAfter, nextOffer, openPage, wantedBy } from './logic/tales.ts';
+import { isErrand, isOverMyHead, nearestGoal, nextAfter, nextOffer, openPage, wantedBy } from './logic/tales.ts';
 import { loadPins, MOST_TRACKED, pin, savePins, settlePins, unpin } from './logic/tracked.ts';
 import type { Ui } from './ui.ts';
 
@@ -75,7 +75,10 @@ export function createTracking(ui: Ui): Tracking {
   /** Who the arrow goes to when nobody has asked me for anything I could do: the next page, then whoever has something for me, and at the end of Briarvale the coach. */
   const whoNext = (mine: readonly Task[]): TaleDef | null => {
     const me = state.me, vale = zone === 'briarvale', c = state.classId ?? 'warrior';
-    if (!me || (!vale && zone !== 'continent')) return null;
+    // Nobody is sent to people whose work he could not take on.
+    if (!me || (!vale && zone !== 'continent') || tales.log.length >= MAX_ACTIVE_TALES) return null;
+    // The first one of all is Alda, whoever happens to stand half a step nearer.
+    if (vale && tales.done.size === 0 && tales.log.length === 0) return TALES['tale:welcome']!;
     const page = vale ? openPage(tales, level) : null;
     if (page || mine.some((x) => x.kind === 'tale' && !isOverMyHead(x, level))) return page;
     return nextOffer(tales, level, c, vale ? null : regionAt(me.x, me.z), me.x, me.z) ?? (vale && tales.done.has('tale:road') ? COACH : null);
@@ -92,7 +95,8 @@ export function createTracking(ui: Ui): Tracking {
     // The next page can wait until what there is to do here has been done.
     const fresh = tasks.filter((x) => !known.has(x.id) && !(x.kind === 'tale' && x.asks)).at(-1), joined = who === pinsOf && performance.now() - since >= BASELINE_MS;
     // What comes in while one is still joining was in the log before: nobody has just been given it.
-    if (fresh && begun) id = !joined || (fresh.kind === 'tale' && fresh.d.page) ? near() : fresh.id;
+    // An errand is carried along until one passes there: it does not turn the arrow round in the middle of the way.
+    if (fresh && begun) id = !joined || (fresh.kind === 'tale' && (fresh.d.page || isErrand(fresh.d))) ? near() : fresh.id;
     for (const x of tasks) if (!known.has(x.id)) gaveUp.delete(x.id);
     if (!tasks.some((x) => x.id === id)) id = near();
     followed = tasks.find((x) => x.id === id) ?? null;
@@ -123,7 +127,7 @@ export function createTracking(ui: Ui): Tracking {
     if (!e) return false;
     if (e.kind === 'object') return task.things.has(e.def) && e.meta.use === 'work';
     if (!e.hostile || e.state === 'dead') return false;
-    return task.kind === 'quest' ? questWants(task.q, e) : task.foes.has(e.def);
+    return task.kind === 'quest' ? questWants(task.q, e) : task.foes.has(e.def) && isMeant(task.d, e.def as EnemyId, e.level);
   };
   /** F asks a stone only from close by (game/interaction.ts). */
   const STONE_M = 2.4, stone: Goal = { x: 0, z: 0, r: STONE_M };

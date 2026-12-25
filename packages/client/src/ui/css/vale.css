@@ -171,6 +171,9 @@
 .con-safe { color: #a9c3c6; }
 .sign--area .sign__line { font-weight: 400; color: #c3c8ca; }
 .sign--area.is-full .sign__band { font-size: 14px; }
+/* As wide as its name and its levels need; the line below fills what there is. */
+.sign--area.is-full .sign__board { width: max-content; min-width: 424px; }
+.sign--area.is-full .sign__line { width: 0; min-width: 100%; }
 /* Called after me while I walk away. */
 .voice { position: absolute; left: 50%; bottom: 196px; translate: -50% 0; max-width: 560px; padding: 7px 16px 8px; text-align: center; pointer-events: none; background: linear-gradient(90deg, transparent, rgb(18 14 20 / .66) 14%, rgb(18 14 20 / .66) 86%, transparent); }
 .voice__who { font: 700 13px/1.1 var(--sans); color: #ffd98a; }

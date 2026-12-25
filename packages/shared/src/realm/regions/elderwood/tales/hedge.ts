@@ -49,7 +49,7 @@ export const HEDGE: Readonly<Record<string, TaleDraft>> = {
     calls: 'Blue smoke, stop it up! White smoke, leave it be! Have I told you that?',
     wait: 'Blue smoke, stop it up. White smoke, leave it be. I\'ve told you that. Have I told you that?',
     done: 'There\'s a bird. It\'s morning, there\'s a bird!\n\nWhite smoke, like milk. Wood used to fight you, you\'d hear it in there, arguing. This lot just goes. It goes like paper. I thought I\'d got good at it.',
-    goals: [defend('clamp', [['deathwatch', 'deathwatch'], ['deathwatch', 'mast_boar'], ['deathwatch', 'deathwatch', 'deathwatch']], 15, 'The fifth night sat out', 'burning_ground')], pay: { gear: ['chest', 'waist'] },
+    goals: [defend('clamp', [['deathwatch'], ['mast_boar'], ['deathwatch']], 15, 'The fifth night sat out', 'burning_ground')], pay: { gear: ['chest', 'waist'] },
   },
   ticking: {
     level: 15, name: 'Eighty to the Minute', giver: 'jessamy', after: ['black_and_poor'], weight: 0.9,

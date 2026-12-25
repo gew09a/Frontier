@@ -216,7 +216,7 @@ Merchants: `vendors: { arms: { title: 'Cutler and Daughter', goods: ['potion'], 
 | `use('mill_grate', 5, 'Grates cleared', 'millrace')` | things |
 | `explore('wether_tor', 'The top of the Tor', { at: by('wether_tor', { want: 'high' }), r: 26 })` | be there |
 | `useOn('Bag of Salt', 'Salting it', 'dead', ['ghoul'], 7, 'Ghouls salted', 'gallows_rise')` | a tool on an enemy that is `'dead'`, or `'weak'` (below a third of its health) |
-| `defend('ferry_bell', [['dead', 'dead'], ['dead', 'pilgrim']], 11, 'The landing held', 'osiers')` | working on the thing brings waves, and one has to stand there |
+| `defend('ferry_bell', [['dead', 'dead'], ['dead', 'pilgrim']], 11, 'The landing held', 'osiers')` | working on the thing brings waves, and one has to stand there. To somebody alone those of one wave come one after the other, and the next wave waits a little while everybody is hurt; for a crew a wave has at least one for each of them. So write it for somebody alone: up to level sixteen one, one and one is enough |
 | `escort('perkin', 'town', [['tollman'], ['tollman', 'archer']], 8, 'Perkin brought home', 'What he says when he is there.')` | somebody walks, and is set upon as often as there are waves |
 
 A list of goals counts all at once. A list of lists is stages: the second begins when the first is done. `kill('abbot', 1, 'The Abbot laid to rest', 'abbey_water', { inside: 'drowned_abbey' })` is about somebody in a dungeon; the area is where one goes in. As long as there is no zone of that name, the quest is not offered, nor anything that comes after it; the check says which ones that are. So let no more than a handful hang on a dungeon.
