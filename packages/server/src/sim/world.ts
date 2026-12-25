@@ -17,6 +17,7 @@ import { createCopies, doorTo, isDungeon, isFrozen, placeInCopy, rememberPlace, 
 import { addEntrances } from '../world/instances/entrances.ts';
 import { createParties, leaveWorldParty, rejoinParty, tendParties, type Parties } from '../world/party/parties.ts';
 import { settleTowns } from '../world/settlements/run.ts';
+import { townAt } from '../world/settlements/towns.ts';
 import { settleWar } from '../world/war/run.ts';
 import { moveIn, surveyRealm } from '../world/realm/settle.ts';
 import { settleVale } from '../world/vale/folk.ts';
@@ -92,6 +93,8 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
     settleFinds(land);
     settleTowns(land, { store: o.store, snapshot: o.snapshot, living, raids: o.raids ?? false, zones: () => zones.values() });
     settleWar(land, { store: o.store, snapshot: o.snapshot, living, zones: () => zones.values() });
+    // Whose country is where: asked for the first time by somebody's first deed, and that tick would be a long one.
+    if (land.towns) townAt(land.towns, land.def.spawn.x, land.def.spawn.z);
   }
   // Whoever starts on the training ground stays there: the bare sandbox is exactly that.
   if (startZone !== sandbox) { addStones(zones); linkAldermark(zones); }

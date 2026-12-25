@@ -98,7 +98,7 @@ export function runHubs(zone: Zone): void {
 /** Whoever was on his way stops where he is, or he would look for it all over town at the first step. */
 function forgetWays(zone: Zone, t: Town): void {
   t.streets = streetsOf(zone, t.hub); t.heart = null; t.trying = t.learning = 0;
-  for (const w of t.folk.values()) { w.to = null; w.via = []; w.at = null; w.until = 0; }
+  for (const [id, w] of t.folk) { if (!zone.npcs.has(id)) { t.folk.delete(id); continue; } w.to = null; w.via = []; w.at = null; w.until = 0; }
 }
 
 /** Those with a name, at their posts. */
