@@ -4,6 +4,8 @@ import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
 import { PAINTED, viewFocus, worldUniforms } from '../../materials/index.ts';
 import { feelGround, noSoil, setSoil } from '../../materials/contact.ts';
+import { createFalling } from '../continent/weather.ts';
+import { noRoof, noWeather, underRoof, weatherOver } from '../showers.ts';
 import { kitSteps, worldBatchSteps, type Item } from '../frontier/batch.ts';
 import { groundMeshSteps } from '../frontier/groundMesh.ts';
 import { createPuffs } from '../frontier/puffs.ts';
@@ -106,14 +108,14 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   yield 0.97;
   const life = yield* from(0.97, 0.99, lifeSteps());
 
-  const puffs = createPuffs(), lights = createLightRig(30), rnd = mulberry32(808), air = createAir(cover, rnd);
+  const puffs = createPuffs(), lights = createLightRig(30), rnd = mulberry32(808), air = createAir(cover, rnd), rain = createFalling(mulberry32(4243));
   const sky = createSky({ zenith: '#5c6973', mid: '#8a969a', horizon: '#8f9893', smoke: '#495058', furnace: '#c98a58', cover: 1 });
   // Leaves are thin: under the trees it is dim, not dark.
   lights.sun.shadow.intensity = 0.7;
   sky.scale.setScalar(3.5);
-  object.add(terrain.object, ways.object, foliage.object, water.object, hills.object, batch.mesh, life.mesh, puffs.mesh, air.object, sky, lights.group);
+  object.add(terrain.object, ways.object, foliage.object, water.object, hills.object, batch.mesh, life.mesh, puffs.mesh, air.object, rain.mesh, sky, lights.group);
 
-  const mood: EnvironmentView['mood'] = { sky: new THREE.Color('#8a969a'), fog: new THREE.Color('#8f9893'), fogNear: 26, fogFar: 330, exposure: 1 };
+  const eye = new THREE.Vector3(), mood: EnvironmentView['mood'] = { sky: new THREE.Color('#8a969a'), fog: new THREE.Color('#8f9893'), fogNear: 26, fogFar: 330, exposure: 1 };
   const weather = createValeMood(sky, lights, mood, water.sky);
   let lastX = Infinity, lastZ = Infinity, plain = false, home: (typeof houses)[number] | null = null;
   const full = new Map<Item, { lod: number; hide: number }>(), fader = createFader(() => { lastX = Infinity; });
@@ -134,9 +136,9 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     update(dt, timeSec, focus, camera) {
       const { x, z } = focus;
       // Whoever goes in takes the roof off for himself: the house gives way to its room, and comes back behind him.
-      if (home !== null && !onFloor(home.s, home.room, x, z, 0.25)) { fader.back(home.shell); home = null; }
+      if (home !== null && !onFloor(home.s, home.room, x, z, 0.25)) { fader.back(home.shell); home = null; noRoof(); }
       below = galleryDistance(x, z) < -0.8 && x < -260 ? valeHeight(x, z) : 0;
-      if (home === null) for (const h of houses) if (Math.abs(h.s.x - x) < 8 && Math.abs(h.s.z - z) < 8 && onFloor(h.s, h.room, x, z, -0.35)) { home = h; fader.away(h.shell); break; }
+      if (home === null) for (const h of houses) if (Math.abs(h.s.x - x) < 8 && Math.abs(h.s.z - z) < 8 && onFloor(h.s, h.room, x, z, -0.35)) { home = h; underRoof(h.s, h.room, h.y, h.s.kind === 'windmill' ? 2 : 1); fader.away(h.shell); break; }
       // A house between the camera and whoever stands behind it opens up (seeThrough.ts). Then its room has to go as well, or one would look at the wallpaper.
       if (camera) for (const h of houses) {
         const dx = h.s.x - x, dz = h.s.z - z; if (dx * dx + dz * dz > 900) continue;
@@ -167,12 +169,16 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       life.update(dt, timeSec, x, z);
       sky.position.set(x, 0, z);
       lights.follow(focus);
-      weather.update(dt, x, z);
+      const w = weatherOver(dt, 'briarvale', home !== null || below !== 0);
+      weather.update(dt, x, z, w);
+      worldUniforms.uWind.value.z *= 1 + 0.5 * w.fall;
+      // Down in the mine nothing falls but dust.
+      eye.copy(camera ? camera.position : focus); rain.set(eye, 0.8 + 0.5 * w.fall, below ? 0 : 0.9 * w.fall, 0, 0, 0, hours.night);
       LAMPLIGHT.value = 0.45 + 0.8 * hours.gold + 4.2 * hours.night;
       air.update(x, z, weather.lamps, mood.fog, hours.night);
     },
     dispose() {
-      viewFocus.on = false; DIM.value = 0; noSoil(); fader.done();
+      viewFocus.on = false; DIM.value = 0; noSoil(); noWeather(); rain.dispose(); fader.done();
       worldUniforms.uFogLift.value = 0;
       object.removeFromParent();
       terrain.dispose(); ways.dispose(); foliage.dispose(); water.dispose(); hills.dispose(); batch.dispose(); life.dispose(); puffs.dispose(); air.dispose(); cover.dispose(); lights.dispose();

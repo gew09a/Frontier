@@ -1,4 +1,4 @@
-import { AREAS, ENEMIES, valeWork } from '@frontier/shared';
+import { AREAS, BOAR_TRACK, ENEMIES, valeWork } from '@frontier/shared';
 import { requestState } from '../../../sim/ai/types.ts';
 import { applyAura } from '../../../sim/combat/auras.ts';
 import { snapshotAttacker } from '../../../sim/combat/rules.ts';
@@ -14,7 +14,7 @@ import { calls, castOf, next, type Piece, type Run } from '../pieces.ts';
 type P = { x: number; z: number };
 const { x: X, z: Z } = AREAS.goldmeadow;
 /** From the hollow along the track, between the house and the barn, and away up the road. */
-const WAY: readonly P[] = [{ x: -236, z: 262 }, { x: -223, z: 251 }, { x: -188, z: 231 }, { x: -161, z: 216 }, { x: -150, z: 207 }, { x: -149, z: 195 }, { x: -146, z: 182 }, { x: -134, z: 168 }, { x: -112, z: 147 }, { x: -98, z: 128 }];
+const WAY: readonly P[] = BOAR_TRACK.map(([x, z]) => ({ x, z }));
 /** Past this corner the yard is behind them. */
 const THROUGH = 7;
 const HERDS = 3, HERD = 4, EVERY_MS = 6000, HEAD_START_MS = 5500;
