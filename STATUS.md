@@ -91,7 +91,7 @@ Known: nobody has drawn it on a graphics card. Towns of the continent at the bes
 
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
-- A lone mage loses to two of the abbey's bosses and a lone ranger to the last (scripted players).
+- Two in cloth without a warrior win the abbey's last boss three times out of four at level 14, and one time out of five at 13. Alone every class wins every boss there (docs/party.md).
 - Quests that lead into dungeons that are not built are hidden. In most countries that's a handful.
 - Perrock's walk home in Stormcrown is a talk instead of an escort: no way on foot was found for him after the land's last change.
 - In the air the prompt "Talk to ..." can still show for somebody far below.
