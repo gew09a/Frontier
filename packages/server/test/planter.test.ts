@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { CONTINENT, layTownsAt, planOf, CELL_M, cellGround, cellIsKnown, forgetCells, orderCell, siteById } from '@frontier/shared';
+import { CONTINENT, layTownsAt, planOf, CELL_M, cellGround, cellIsKnown, forgetCells, orderCell, settleRealm, siteById } from '@frontier/shared';
 import { startPlanter } from '../src/world/aldermark/planter.ts';
 import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
 import { setOut } from '../src/sim/zone.ts';
@@ -13,12 +13,13 @@ import { installRealLand } from '../src/world/land.ts';
 describe('the planter', () => {
   const said: string[] = [];
   let stop = (): void => undefined;
-  beforeAll(() => { installRealLand(); stop = startPlanter((line) => { said.push(line); }); });
+  beforeAll(() => { installRealLand(); settleRealm(); stop = startPlanter((line) => { said.push(line); }); });
   afterAll(() => stop());
 
   it('grows exactly what the simulation would have grown, in towns and in the wild', async () => {
     const around = (x: number, z: number): [number, number][] => [[0, 0], [1, 0], [0, 1], [-1, -1]].map(([a, b]) => [Math.floor(x / CELL_M) + a!, Math.floor(z / CELL_M) + b!]);
-    const cells = [...['dawnhold', 'briarvale_gate'].flatMap((id) => { const s = siteById(id)!; return around(s.x, s.z); }), ...around(-2850, 2300), ...around(1500, -1200)];
+    const towns = (['hollowdown', 'sunscar'] as const).flatMap((id) => [...planOf(id)!.places.values()].flatMap((q) => (q.hub ? [q.hub.square] : [])));
+    const cells = [...towns.flatMap((t) => around(t.x, t.z)), ...['dawnhold', 'briarvale_gate'].flatMap((id) => { const s = siteById(id)!; return around(s.x, s.z); }), ...around(-2850, 2300), ...around(1500, -1200)];
     const own = cells.map(([cx, cz]) => structuredClone(cellGround(cx, cz)));
     expect(own.reduce((n, c) => n + c.scatter.length + c.colliders.length, 0)).toBeGreaterThan(50);
     forgetCells();
