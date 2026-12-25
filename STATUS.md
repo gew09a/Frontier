@@ -83,7 +83,10 @@ Known: a town that a player founds at one place in the Gloamwood builds on a gib
 - **Land and towns are worked out with sines, cosines and powers of our own** (`shared/src/exact.ts`): the same to the last digit in every browser and on the server. Towns twice as fast. The gibbet of the Gloamwood is out of the way of whoever founds a town there.
 - **Repaired:** the board of an event stayed on the screen until the next login if one left by coach meanwhile, and whoever came back or joined in the middle of one was told nothing; the version for friends, started twice, stopped the database of the first one.
 
-Checked on GitHub's machines (`docs`: none yet; the owner allowed the source in his public repository, branch `source`): CHECKED_HERE
+- **Goldmeadow, Stillmere and Larkwell** by the rules for medieval towns: every house keeps its place and its door, and round it has grown what belongs to it (yards, crofts, hurdles, hedges, fruit trees, byres, trodden paths, lanes behind the houses, strips of corn outside Larkwell's south wall).
+- **Whoever comes into a town no longer makes the server stutter** (six ticks of up to 139 ms, budget 50), nor does arriving by stone or coach where the town has not been laid out yet (half a second).
+
+Checked on GitHub's machines (the owner allowed the source in his public repository, branch `source`): all 2,680 tests of shared, client, server and integration green, M8 and M11 in the browser 7 of 7, on the state itself (c964c968). M1 to M7 in the browser on the state before (58808d90): all but the outlines of the old test world's towns, which nobody visits any more, and once the storehouse's window, which is being looked at.
 Known: nobody has drawn it on a graphics card. Towns of the continent at the best detail step (`high`) still cost 1.6 to 2 million triangles.
 
 Known gaps in it:
