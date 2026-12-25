@@ -1,3 +1,14 @@
-mage: level 45 after 30 min, 1 deaths, 33 kills, 3 quests, 61902 coins; xp discovery 4240, quest 14225, kill 24046
-mage: level 45 after 30 min, 0 deaths, 32 kills, 4 quests, 61822 coins; xp discovery 4240, quest 19320, kill 16289
-mage: level 45 after 30 min, 1 deaths, 34 kills, 4 quests, 65820 coins; xp discovery 4240, quest 24415, kill 15823
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6120ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1416ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 1026ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1457ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  19:33:08
+   Duration  10.80s (tests 57%, transform 36%, import 7%)
+
