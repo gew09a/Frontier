@@ -15,6 +15,7 @@ export * from './protocol/worldserver.ts';
 export * from './protocol/cities.ts';
 export type * from './protocol/gear.ts';
 export * from './day.ts';
+export * from './weather.ts';
 export * from './data/types.ts';
 export * from './data/abilities.ts';
 export * from './data/auras.ts';
