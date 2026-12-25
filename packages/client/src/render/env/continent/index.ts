@@ -167,7 +167,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       if (at.y - land.height(at.x, at.z) < 48) patch.update(at.x, at.z);
       let near = false;
       for (;;) {
-        const all = work(0, true), more = all && (round === Infinity || terrain.wants(round) || cells.waiting || woods.wants(round) || built.wants(round) || models.waiting);
+        const all = work(0, true), more = all && (round === Infinity || terrain.wants(round) || cells.waiting || woods.wants(round) || built.wants(round) || models.waiting || (streets?.wants() ?? false));
         // The patch is copied from the ground around the player, so it waits for that.
         if (!more && !near) { near = true; patch.stale(); feet?.stale(); if (at.y - land.height(at.x, at.z) < 48) { patch.update(at.x, at.z); feet?.update(at.x, at.z); } } else if (!more) break;
         yield Math.min(0.99, terrain.ready);
