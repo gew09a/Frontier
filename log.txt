@@ -1,57 +1,43 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/shared/test/jump.test.ts (17 tests | 1 failed) 779ms
+ ❯ packages/shared/test/jump.test.ts (17 tests | 1 failed) 592ms
    ✓ a jump (6)
-     ✓ goes two metres up, and is over in seven tenths of a second 3ms
+     ✓ goes two metres up, and is over in seven tenths of a second 2ms
      ✓ costs no speed, and can be steered 1ms
      ✓ counts when it is asked for a moment too early, and no longer than that 1ms
      ✓ counts for a moment after one has run off an edge 1ms
-     ✓ clears everything a person would jump over 13ms
-     ✓ clears nothing that is meant to keep one out, however often one tries 16ms
+     ✓ clears everything a person would jump over 10ms
+     ✓ clears nothing that is meant to keep one out, however often one tries 13ms
    ✓ what one stands on (8)
      ✓ carries whoever lands on it, and lets them down again 1ms
      ✓ is no way through at the bottom 0ms
      ✓ lets nobody come to rest on its rim or on a rail 1ms
      ✓ may be run along, even if it is a rail 0ms
-     ✓ is stepped onto without a jump when it is small, and hardly noticed 1ms
-     ✓ is round when it is a rock: up at the side, down on the other 1ms
-     ✓ never throws anybody far aside 94ms
+     ✓ is stepped onto without a jump when it is small, and hardly noticed 0ms
+     ✓ is round when it is a rock: up at the side, down on the other 0ms
+     ✓ never throws anybody far aside 73ms
      ✓ does not hide whoever stands on it 1ms
-   × says the same to a server and to a browser that has every number off the wire 641ms
-   ✓ fits what the feet are up to into one number 2ms
+   × says the same to a server and to a browser that has every number off the wire 484ms
+   ✓ fits what the feet are up to into one number 1ms
    ✓ carries a dash over what is low enough, and stops it at the rest 1ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 182ms
- ✓ packages/shared/test/hops.test.ts (1 test) 2035ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 126ms
+ ✓ packages/shared/test/hops.test.ts (1 test) 1552ms
    ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 2033ms
+     ✓ leaves nobody where nobody should be, and nobody stuck 1550ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  packages/shared/test/jump.test.ts > says the same to a server and to a browser that has every number off the wire
-AssertionError: expected [ Array(30) ] to deeply equal []
+AssertionError: expected [ 'barrels 13 cm', …(9) ] to deeply equal []
 
 - Expected
 + Received
 
 - []
 + [
-+   "crates 9 cm",
-+   "crates 68 cm",
-+   "crates 2 cm",
-+   "crates 221 cm",
-+   "hedge 19 cm",
-+   "hedge 45 cm",
-+   "hedge 21 cm",
-+   "hedge 166 cm",
-+   "fence 9 cm",
-+   "fence 36 cm",
-+   "fence 11 cm",
-+   "fence 157 cm",
-+   "fence 9 cm",
-+   "fence 36 cm",
 +   "barrels 13 cm",
-+   "barrels 12 cm",
++   "barrels 14 cm",
 +   "barrels 2 cm",
 +   "barrels 2 cm",
 +   "barrels 13 cm",
@@ -60,12 +46,6 @@ AssertionError: expected [ Array(30) ] to deeply equal []
 +   "barrels 5 cm",
 +   "barrels 3 cm",
 +   "barrels 12 cm",
-+   "log_pile 58 cm",
-+   "haystack 19 cm",
-+   "haystack 9 cm",
-+   "haystack 21 cm",
-+   "haystack 88 cm",
-+   "haystack 16 cm",
 + ]
 
  ❯ packages/shared/test/jump.test.ts:181:17
@@ -81,8 +61,8 @@ AssertionError: expected [ Array(30) ] to deeply equal []
 
  Test Files  1 failed | 2 passed (3)
       Tests  1 failed | 29 passed (30)
-   Start at  05:02:17
-   Duration  10.26s (import 42%, tests 30%, transform 28%)
+   Start at  05:02:23
+   Duration  7.84s (import 41%, tests 30%, transform 29%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/test/jump.test.ts,title=packages/shared/test/jump.test.ts > says the same to a server and to a browser that has every number off the wire,line=181,column=17::AssertionError: expected [ Array(30) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "crates 9 cm",%0A+   "crates 68 cm",%0A+   "crates 2 cm",%0A+   "crates 221 cm",%0A+   "hedge 19 cm",%0A+   "hedge 45 cm",%0A+   "hedge 21 cm",%0A+   "hedge 166 cm",%0A+   "fence 9 cm",%0A+   "fence 36 cm",%0A+   "fence 11 cm",%0A+   "fence 157 cm",%0A+   "fence 9 cm",%0A+   "fence 36 cm",%0A+   "barrels 13 cm",%0A+   "barrels 12 cm",%0A+   "barrels 2 cm",%0A+   "barrels 2 cm",%0A+   "barrels 13 cm",%0A+   "barrels 3 cm",%0A+   "barrels 12 cm",%0A+   "barrels 5 cm",%0A+   "barrels 3 cm",%0A+   "barrels 12 cm",%0A+   "log_pile 58 cm",%0A+   "haystack 19 cm",%0A+   "haystack 9 cm",%0A+   "haystack 21 cm",%0A+   "haystack 88 cm",%0A+   "haystack 16 cm",%0A+ ]%0A%0A ❯ packages/shared/test/jump.test.ts:181:17%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/shared/test/jump.test.ts,title=packages/shared/test/jump.test.ts > says the same to a server and to a browser that has every number off the wire,line=181,column=17::AssertionError: expected [ 'barrels 13 cm', …(9) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "barrels 13 cm",%0A+   "barrels 14 cm",%0A+   "barrels 2 cm",%0A+   "barrels 2 cm",%0A+   "barrels 13 cm",%0A+   "barrels 3 cm",%0A+   "barrels 12 cm",%0A+   "barrels 5 cm",%0A+   "barrels 3 cm",%0A+   "barrels 12 cm",%0A+ ]%0A%0A ❯ packages/shared/test/jump.test.ts:181:17%0A%0A
