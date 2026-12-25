@@ -3,8 +3,9 @@ import type { RegionId } from '../continent/api.ts';
 import { biomeAt, contHeight, contRoadDistance, contSlope, regionAt, theLand, waterAt } from '../continent/index.ts';
 import { FIND_LIST, besideFind } from '../finds/defs.ts';
 import { piecesAt } from '../finds/pieces.ts';
-import type { Structure, StructureKind } from '../frontier/layout.ts';
-import { isLevel } from '../sense/lean.ts';
+import { FOOTPRINTS, type Structure, type StructureKind } from '../frontier/layout.ts';
+import { reachOf } from '../sense/clear.ts';
+import { isLevel, leanOf } from '../sense/lean.ts';
 import { isHouse } from '../sense/roads.ts';
 import { covers, plateOf, tidy } from '../sense/tidy.ts';
 import { HOLDS } from '../war/defs.ts';
@@ -81,7 +82,13 @@ function steepUnder(s: Structure): number {
   for (const u of [-0.85, 0, 0.85]) for (const v of [-0.85, 0, 0.85]) { const h = contHeight(p.cx + u * hx * p.c + v * hz * p.n, p.cz - u * hx * p.n + v * hz * p.c); lo = Math.min(lo, h); hi = Math.max(hi, h); }
   return hi - lo;
 }
-const BOARDS = /^(open_shelf|stone_sled)$/;
+/** Long and stiff, and lying on the ground with all four corners: how far one of them hangs in the air when it leans as the ground does (sense/lean.ts). */
+const BOARDS = /^(duckboard|open_shelf|stone_sled|reed_stand)$/, HANG_M = 0.13;
+function hangsBy(s: Structure): number {
+  const l = leanOf(s, contHeight), [a, b, d, e] = reachOf(s.kind), k = FOOTPRINTS[s.kind].k === 'box' ? 1 : s.s, c = cos(s.yaw), n = sin(s.yaw); let most = 0;
+  for (const u of [a, 0, b]) for (const v of [d, 0, e]) { const x = u * s.s, z = v * k; most = Math.max(most, l.y + x * l.right + z * l.front - contHeight(s.x + x * c + z * n, s.z - x * n + z * c)); }
+  return most;
+}
 /** How far the ground lies off the straight line between the two ends of a piece of wall: over that it would hang, or be buried. */
 function bumpUnder(s: Structure): number {
   if (!ROWS.test(s.kind)) return 0; const p = plateOf(s), at = (t: number): number => contHeight(p.cx + t * p.hx * p.c, p.cz - t * p.hx * p.n), a = at(-0.9), b = at(0.9);
@@ -93,16 +100,14 @@ function mostUnder(s: Structure): number {
   if (LIES.test(s.kind)) return Infinity; const p = plateOf(s), long = Math.max(p.hx, p.hz) * 1.7;
   // Water lies level, or it runs out on one side.
   if (s.kind === 'pond') return 0.45;
-  // What is stiff rocks on a stone that a sack would not notice.
-  if (BOARDS.test(s.kind)) return 0.05 + long * 0.05;
   if (ROWS.test(s.kind)) return 0.2 + long * 0.45; if (isHouse(s.kind)) return 2.6; if (CLOTH.test(s.kind)) return 0.3 + long * 0.2; if (FRAME.test(s.kind)) return 0.12 + long * 0.08; return isLevel(s.kind) ? 0.55 : 0.12 + long * 0.36;
 }
 /** Whether the ground takes it as it lies there. */
-export const bears = (s: Structure): boolean => steepUnder(s) <= mostUnder(s) && bumpUnder(s) <= BUMP_M;
+export const bears = (s: Structure): boolean => steepUnder(s) <= mostUnder(s) && bumpUnder(s) <= BUMP_M && (!BOARDS.test(s.kind) || hangsBy(s) <= HANG_M);
 /** Where the hill is too steep for it, a few paces aside; and where it is steep all round, nobody has put it up. */
 function flatter(s: Structure, ok: (x: number, z: number) => boolean): Structure[] {
   if (s.kind === 'waystone' || s.kind === 'spring_head' || BOATS.has(s.kind) || bears(s)) return [s];
-  if (!ROWS.test(s.kind) && s.kind !== 'pond') for (let r = 1; r <= 5; r += 1) for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + r, t = { ...s, x: s.x + sin(a) * r, z: s.z + cos(a) * r }; if (ok(t.x, t.z) && steepUnder(t) <= mostUnder(t)) return [t]; }
+  if (!ROWS.test(s.kind) && s.kind !== 'pond') for (let r = 1; r <= (s.kind === 'duckboard' ? 1 : 5); r += 1) for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + r, t = { ...s, x: s.x + sin(a) * r, z: s.z + cos(a) * r }; if (ok(t.x, t.z) && steepUnder(t) <= mostUnder(t) && (!BOARDS.test(s.kind) || hangsBy(t) <= HANG_M)) return [t]; }
   return isHouse(s.kind) ? [s] : [];
 }
 
