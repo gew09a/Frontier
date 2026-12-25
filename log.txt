@@ -1,28 +1,47 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 10564ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 14397ms
    ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 4573ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1130ms
+     ✓ has a near and a far model for everything that can stand anywhere 6378ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1573ms
    ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 375ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 4247ms
- ✓ packages/client/test/camera.test.ts (12 tests) 65ms
- ✓ packages/client/test/sense.test.ts (9 tests) 14260ms
+     ✓ is drawn exactly where feet stand 568ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 5561ms
+ ✓ packages/shared/test/jump.test.ts (16 tests) 123ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 106ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 41ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 5472ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 5390ms
+ ✓ packages/shared/test/bounds.test.ts (6 tests) 3942ms
+   ✓ once round the bounds (6)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3924ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 17757ms
    ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 14244ms
- ✓ packages/client/test/places.test.ts (5 tests) 1000ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 956ms
- ✓ packages/client/test/town-houses.test.ts (2 tests) 3939ms
-   ✓ the houses of a town (2)
-     ✓ turn no wall without a window to anybody 2385ms
-     ✓ wear the colours of their country, walls and roof 1552ms
- ✓ packages/client/test/pastime-clips.test.ts (5 tests) 59ms
+     ✓ in every rule there is 17738ms
+ ✓ packages/server/test/control.test.ts (9 tests) 18ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 11006ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 5800ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1235ms
+     ✓ one gets through on the road 2805ms
+     ✓ a browser, which knows less, lays out the same 453ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 8ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1916ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1880ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 3759ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 1916ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1657ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 9ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 6ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 8ms
 
- Test Files  6 passed (6)
-      Tests  44 passed (44)
-   Start at  03:26:50
-   Duration  40.60s (tests 74%, import 15%, transform 10%)
+ Test Files  15 passed (15)
+      Tests  107 passed (107)
+   Start at  03:26:23
+   Duration  79.88s (tests 75%, import 17%, transform 9%)
 
