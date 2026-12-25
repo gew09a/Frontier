@@ -80,6 +80,11 @@ describe('the Aldermark', () => {
   it('brings somebody with real feet into a town by its gate and between its houses', () => {
     settleRealm(); const at = (r: 'hollowdown', n: string): Point => planOf(r)!.places.get(`${r}:${n}`)!.outline; for (const [from, who, most] of [['long_hedges', 'dorrie', 650], ['millrace', 'penn', 620]] as const) expect(follow(ground, 'continent', at('hollowdown', from), PEOPLE[`hollowdown:${who}` as PersonId], 11), `${from} to ${who}`).toBeLessThan(most);
   });
+  it('says how far it is to what nobody has asked the way to, and looks for that last', () => {
+    const g = createGuide(ground), me = spot('elderwood', 'ringed_acre'); let now = 1000, first = ''; const oda = spot('elderwood', 'rootholm'), glade = spot('elderwood', 'thornglade');
+    for (let i = 0; i < 4000 && (g.far('far:a') === null || !g.way('t')); i++, now += 50) { g.lead('far:a', me, 15, oda, now, true); if (i >= 1) g.lead('t', me, 15, glade, now); if (i >= 1) g.work(1, now); first ||= g.way('t') ? 't' : g.far('far:a') !== null ? 'far' : ''; }
+    expect(first).toBe('t'); expect(g.far('far:a')!).toBeGreaterThan(Math.hypot(oda.x - me.x, oda.z - me.z) * 1.2); expect(g.far('nobody')).toBeNull();
+  });
   it('finds it as well where there is a picture every two seconds', () => {
     const g = createGuide(ground), me = spot('elderwood', 'ringed_acre'), to = spot('elderwood', 'rootholm'); let now = 1000; for (let i = 0; i < 200 && !g.way('t'); i++, now += 2000) { g.work(30, now); g.lead('t', me, 15, to, now + 40); }
     expect(g.way('t')?.line.length).toBeGreaterThan(20);
