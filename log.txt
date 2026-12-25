@@ -1,73 +1,15 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 1 test using 1 worker
-
-(node:3133) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-round 0
-before       {"t":14412,"toHer":34.49,"server":34.49,"she":0,"f":210,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":72.5}
-travelled    {"t":14813,"toHer":5,"server":5,"she":0,"f":220,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":72.5}
-walked       {"t":15443,"toHer":1.63,"server":1.62,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":72.5}
-pressed      {"t":15461,"toHer":1.63,"server":1.62,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":72.5}
-1.5 s later  {"t":16966,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":46.2}
-taught       {"t":17968,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":46.2}
-closed       {"t":18882,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":43.8}
-round 1
-before       {"t":18892,"toHer":1.62,"server":1.62,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":43.8}
-travelled    {"t":19203,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":43.8}
-walked       {"t":20202,"toHer":0.19,"server":0.28,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":38.3}
-pressed      {"t":20211,"toHer":0.19,"server":0.28,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":38.3}
-1.5 s later  {"t":21720,"toHer":0.19,"server":0.19,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":38.3}
-taught       {"t":22680,"toHer":0.19,"server":0.19,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":32.7}
-closed       {"t":23524,"toHer":0.19,"server":0.19,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":32.7}
-round 2
-before       {"t":23529,"toHer":0.19,"server":0.19,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":32.7}
-travelled    {"t":24000,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":32.7}
-walked       {"t":24649,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":27.3}
-pressed      {"t":24655,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":27.3}
-1.5 s later  {"t":26161,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":27.3}
-taught       {"t":27035,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":24.3}
-closed       {"t":27862,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":24.3}
-round 3
-before       {"t":27864,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":24.3}
-travelled    {"t":28171,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":24.3}
-walked       {"t":28829,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":24}
-pressed      {"t":28874,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":24}
-1.5 s later  {"t":30379,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":18.3}
-taught       {"t":31239,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":18.3}
-closed       {"t":32061,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":18.1}
-round 4
-before       {"t":32064,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":18.1}
-travelled    {"t":32381,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":15.1}
-walked       {"t":33044,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":15.1}
-pressed      {"t":33055,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":15.1}
-1.5 s later  {"t":34559,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":12.3}
-taught       {"t":35430,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":12.3}
-closed       {"t":36262,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":12.3}
-round 5
-before       {"t":36268,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":12.3}
-travelled    {"t":36584,"toHer":5,"server":5,"she":0,"f":null,"id":30,"prompt":false,"talk":false,"trainer":false,"settings":false,"ping":12.3}
-walked       {"t":37230,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":12.3}
-pressed      {"t":37238,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":12.3}
-1.5 s later  {"t":38750,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":true,"trainer":false,"settings":false,"ping":12.3}
-taught       {"t":39605,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":false,"talk":false,"trainer":true,"settings":false,"ping":12.9}
-closed       {"t":40431,"toHer":1.73,"server":1.73,"she":0,"f":30,"id":30,"prompt":true,"talk":false,"trainer":false,"settings":false,"ping":12.9}
-  ✓  1 tests/e2e/zz-diag.spec.ts:5:1 › diag (41.6s)
-
-  1 passed (1.2m)
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5036ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5695ms
+      Tests  151 passed (151)
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 4904ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5655ms
+      Tests  151 passed (151)
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 4943ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5707ms
+      Tests  151 passed (151)
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 4990ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5642ms
+      Tests  151 passed (151)
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5000ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5691ms
+      Tests  151 passed (151)
