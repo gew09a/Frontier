@@ -42,7 +42,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
     el.hidden = true;
     keepFocusOut(el);
     const dial = div('quest__dial', el);
-    const arrow = div(`quest__arrow ${iconClass('mk', 'arrow')}`, dial);
+    const arrow = div(`quest__arrow ${iconClass('mk', 'way')}`, dial);
     div(`quest__here ${iconClass('mk', 'goal')}`, dial);
     div(`quest__seal ${iconClass('mk', 'seal')}`, el);
     const t = div('quest__text', el);

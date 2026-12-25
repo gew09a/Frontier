@@ -166,7 +166,8 @@ function metaFor(zone: Zone, p: PlayerEntity, e: NpcEntity): Meta {
     case 'supply_crate': return questForCrate(p, e) ? intern('take', WORLD_ABILITIES.use_crate.castMs) : intern(null);
     case 'storehouse_chest': return questForChest(p, e) ? intern('deliver') : p.carrying === null && isBank(zone, e) ? intern('bank') : intern(null);
     case 'siege_engine': return questForEngine(p, e) ? intern('burn', WORLD_ABILITIES.use_engine.castMs) : intern(null);
-    case 'merchant': case 'villager': return TALK;
+    case 'villager': return e.wire.d === 'hound' ? intern('talk', 0, null, { prompt: `Pat ${e.name}` }) : TALK;
+    case 'merchant': return TALK;
     case 'waystone': return e.to ? intern('travel', 0, null, { prompt: e.to.prompt }) : e.way !== null ? WAYSTONE : NOTHING;
     // Somebody for the occasion, whom nobody has written anything for: one can look at them.
     case 'person': { const d = e.person; if (!d) return NOTHING; return intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, services: servicesOf(zone, p, d).join(), ...(d.board ? { prompt: 'Read what is posted' } : {}) }); }

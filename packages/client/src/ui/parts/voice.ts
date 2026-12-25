@@ -16,7 +16,7 @@ export function createVoice(ui: Ui): Part {
     text(ev.text);
     shown(true);
     until = performance.now() + Math.max(LEAST_MS, ev.text.split(' ').length * WORD_MS + 1200);
-    animate(el, ui.calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], 200);
+    animate(el, ui.calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: '-50% 8px' }, { opacity: 1, translate: '-50% 0' }], 200);
   });
   return {
     update(_dt, now) {
