@@ -1,14 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/hubDay.test.ts (7 tests) 3575ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 828ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 633ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 885ms
-
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  23:44:09
-   Duration  6.64s (tests 55%, transform 38%, import 8%)
-
+{"kind":"pack","name":"ossuary_2","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":20.022,"low":0.60760
+{"kind":"pack","name":"wheel_guard","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":19.945999999999998
+{"kind":"pack","name":"rest_walk","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.04,"secs":19.97708333333333
+{"kind":"pack","name":"rest_west","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":18.796000000000003,"
+{"kind":"pack","name":"rest_guard","crew":"mage","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":23.930000000000003,
