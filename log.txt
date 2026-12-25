@@ -1,16 +1,80 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (5 tests) 64602ms
-   ✓ settlements on the real land (5)
-     ✓ there are some forty places the land suggests, and every one has room for a town 9406ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 46966ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 5172ms
-     ✓ is worked out in pieces that no tick feels 1023ms
-     ✓ is the same every time, on both sides 1287ms
+ ✓ packages/shared/test/items.test.ts (36 tests) 1731ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 525ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 321ms
+ ✓ packages/server/test/settlements.test.ts (21 tests) 8782ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1197ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 480ms
+   ✓ running it (6)
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 348ms
+     ✓ lets somebody run one place only 642ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 354ms
+     ✓ sends coaches between places that have stables 1339ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 516ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 385ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 14ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 9997ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 6976ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 381ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1771ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 1919ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 566ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 69ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1391ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1194ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 2642ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2628ms
+ ✓ packages/server/test/land.test.ts (12 tests) 7830ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 952ms
+     ✓ is the same land every time 396ms
+     ✓ holds its water: no lake or river stands above the land beside it 875ms
+     ✓ has roads one can walk from end to end 606ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2244ms
+     ✓ has no pit one falls into and never leaves 2228ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 13626ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 13612ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 174ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1401ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 586ms
+     ✓ draws the whole of it as one well-formed picture 798ms
+ ✓ packages/client/test/adaptive.test.ts (13 tests) 24ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 4123ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 2228ms
+     ✓ wear the colours of their country, walls and roof 1466ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 427ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 43 ns, height 90 ns, water 204 ns, one movement step 5.0 us, planting a cell 1.4 ms (worst 179.3), wild cell 0.21 ms
 
- Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  18:47:55
-   Duration  68.58s (tests 94%, transform 5%, import 1%)
+ ✓ packages/server/test/realGround.test.ts (2 tests) 8437ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1211ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6237ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 9175ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 8467ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 6ms
+
+ Test Files  17 passed (17)
+      Tests  241 passed (241)
+   Start at  18:47:50
+   Duration  84.37s (tests 86%, import 8%, transform 6%)
 
