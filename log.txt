@@ -1,1 +1,0 @@
-40 bots, final push: tick mean 2.0, p95 2.6, max 6.3 ms; interval p95 50.3 ms, skipped 0; cpu per tick 4.6 ms; awake 37 of 195, meter -40.7, Morghul combat 85%
