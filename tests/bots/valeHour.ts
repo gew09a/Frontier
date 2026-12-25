@@ -394,7 +394,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     news('event', `${id} falls${open() ? '' : ` after ${clock(a.now - from)}`}`, false);
   }
   function* pursue(t: TaleDef, i: number): Step {
-    const g = t.goals[i]!, open = (): boolean => goalOpen(t, wire(t.id)?.parts ?? [], i), at = (): Spot | undefined => { const land = 'area' in g ? PLACES[g.area as PlaceId] : null, some = wire(t.id)?.goals ?? [], there = land && some.length > 1 ? some.filter((o) => dist(o, land) < land.r + 90) : some, all = there.length ? there : some; return g.t === 'use' ? all.find((o) => !boss(o)) ?? all[0] : all[0]; };
+    const g = t.goals[i]!, open = (): boolean => goalOpen(t, wire(t.id)?.parts ?? [], i), at = (): Spot | undefined => { const land = 'area' in g ? PLACES[g.area as PlaceId] : null, some = wire(t.id)?.goals ?? [], there = land && some.length > 1 ? some.filter((o) => dist(o, land) < land.r + 90) : some, all = there.length ? there : some; if (g.t !== 'use') return all[0]; /* The things themselves are marked on the map, and not only the wood they lie in. */ const lying = all.filter((o) => o.r <= 4); return lying.find((o) => !boss(o)) ?? lying[0] ?? all[0]; };
     const hunt = function* (foes: readonly EnemyId[], tool?: Extract<TaleGoal, { t: 'useOn' }>): Step {
       const from = a.now, area = 'area' in g ? PLACES[g.area as PlaceId] : null; let round = 0;
       const fell = out.deaths; while (open() && a.now - from < 480_000 && out.deaths === fell) {
@@ -535,6 +535,13 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (far(foe) > (classId === 'warrior' ? 2.8 : REACH[classId])) { s.input.yaw = Math.atan2(foe.move.x - p.move.x, foe.move.z - p.move.z); s.walkTo(foe.move.x + (foe.march ? Math.sin(foe.move.yaw) * 3 : 0), foe.move.z + (foe.march ? Math.cos(foe.move.yaw) * 3 : 0)); yield 'walk'; } else { PLAY[classId](a, s, { target: () => foe }, PERSON); yield 'fight'; }
     }
   }
+  /** Which of several things to do for one quest: the one the arrow points at, and that is the nearest, not the first on the list. */
+  const spotOfGoal = (t: TaleDef, g: TaleGoal): (Spot & { r: number }) | null => { if (g.t === 'find') return { ...standOf(FINDS[g.id]!), r: 0 }; if (g.t === 'talk') return { ...PEOPLE[g.who ?? enderOf(t, classId)], r: 0 }; const a = 'area' in g && g.area ? PLACES[g.area as PlaceId] : null; return a ? { x: a.x, z: a.z, r: a.r } : null; };
+  const nextOf = (t: TaleDef, w: WireTale): number => {
+    const open = t.goals.map((_, k) => k).filter((k) => goalOpen(t, w.parts, k)), to = w.goals[0]; if (open.length < 2 || !to) return open[0] ?? -1;
+    const off = (k: number): number => { const at = spotOfGoal(t, t.goals[k]!); return at ? Math.max(0, dist(at, to) - at.r) : 1e4; };
+    return open.reduce((a, b) => (off(b) < off(a) - 1 ? b : a));
+  };
   /** Where the arrow has sent him, and there was nothing. */
   const sent = new Set<string>();
   const inLand = (o: Spot): boolean => !land.id || regionAt(o.x, o.z) === land.id;
@@ -551,7 +558,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       for (const w of tales?.log ?? []) {
         const t = TALES[w.id]!, tried = hopeless.get(w.id) ?? 0;
         if (w.status === 'ready') { const who = enderOf(t, classId), n = p.tales.done.length; if (tried < 3) plans.push({ d: d(person(who)?.move ?? PEOPLE[who]) * 0.75, at: PEOPLE[who], what: `to ${PEOPLE[who].name} with ${t.name}`, run: function* () { yield* call(who); if (p.tales.done.length === n) hopeless.set(w.id, tried + 1); } }); continue; }
-        const i = t.goals.findIndex((_, k) => goalOpen(t, w.parts, k)); const lost = beaten.get(w.id); if (i < 0 || tried >= 2 || (lost && lost.n >= 2 && lost.level >= p.level && now() - lost.at < AGAIN_MS)) continue;
+        const i = nextOf(t, w); const lost = beaten.get(w.id); if (i < 0 || tried >= 2 || (lost && lost.n >= 2 && lost.level >= p.level && now() - lost.at < AGAIN_MS)) continue;
         // What is over one's head can wait, and somebody with a skull beside his name needs friends or two more levels.
         if (t.level > p.level + 1 || (t.hard && p.level < Math.min(10, t.level + 1))) continue;
         const to = w.goals[0]; if (!to) continue;
