@@ -32,23 +32,23 @@ export interface LightSet {
   settled: number; damp: number;
 }
 export const LIGHTS: Readonly<Record<LightId, LightSet>> = {
-  // A dry, clear day: daylight as it is. The sun is nearly white, shadows are crisp and clean, nothing is tinted that is not tinted by itself.
+  // A dry, clear day: daylight as it is. The sun is nearly white, shadows are crisp and open, nothing is tinted that is not tinted by itself.
   sober: {
-    name: 'Sober', sun: [1.62, '#fff4e4', 0.80, 0.80, 0.06], sky: [0.62, '#bccbe0', 0.72, 0.16], bounce: 0.62, shade: 0.94, shine: [1.0, 0.9, 0.35, 0.08],
-    air: [1, 1.1, '#c6d2da', 0.25], gloom: 0, mist: [0.010, 2.6], shafts: 0.35,
-    grade: [0.96, 0.46, -0.022], darks: '#fafcff', lights: '#fffefa', frame: 0.10, corners: 1.1, bloom: 0.30, folk: [0.14, 0.07, 0.90], paint: [0.22, 0, 0.10, 0.35], settled: 0.7, damp: 0.7,
+    name: 'Sober', sun: [1.36, '#fff3e0', 0.70, 0.80, 0.08], sky: [1.00, '#bccde4', 0.60, 0.16], bounce: 1.0, shade: 0.94, shine: [1.0, 0.8, 0.35, 0.06],
+    air: [1, 1.1, '#c6d2da', 0.22], gloom: 0, mist: [0.010, 2.6], shafts: 0.35,
+    grade: [1.02, 0.26, 0], darks: '#f1f4ff', lights: '#fffdf6', frame: 0.10, corners: 0.95, bloom: 0.35, folk: [0.14, 0.08, 0.95], paint: [0.22, 0, 0.10, 0.35], settled: 0.7, damp: 0.6,
   },
-  // Late in a bad year: a cold sky, a low hard sun that finds its way under it, deep shade, and everything has been rained on.
+  // Late in a bad year: a cold sky, a low hard sun that finds its way under it, and everything has been rained on. One still sees what stands in the shade.
   grim: {
-    name: 'Grim', sun: [1.95, '#ffe0b8', 0.62, 0.52, 0.02], sky: [0.92, '#7f97b8', 0.85, 0.34], bounce: 0.50, shade: 1.0, shine: [1.7, 1.5, 0.30, 0.62],
-    air: [0.8, 0.82, '#93a0aa', 0.45], gloom: 0.62, mist: [0.020, 2.2], shafts: 0.75,
-    grade: [0.76, 0.58, -0.012], darks: '#e2ecf9', lights: '#fff8ee', frame: 0.30, corners: 1.35, bloom: 0.6, folk: [0.26, 0.07, 0.76], paint: [0.10, 0, 0.08, 0.3], settled: 1.1, damp: 1.3,
+    name: 'Grim', sun: [1.48, '#ffe2bc', 0.60, 0.62, 0.04], sky: [0.98, '#93abd0', 0.72, 0.30], bounce: 0.75, shade: 0.96, shine: [1.6, 1.3, 0.28, 0.50],
+    air: [0.85, 0.88, '#9aa8b4', 0.40], gloom: 0.55, mist: [0.018, 2.2], shafts: 0.65,
+    grade: [0.88, 0.36, 0], darks: '#e6edff', lights: '#fff7ea', frame: 0.20, corners: 1.1, bloom: 0.6, folk: [0.24, 0.08, 0.84], paint: [0.10, 0, 0.08, 0.3], settled: 1.0, damp: 1.0,
   },
-  // Oil on canvas: warm where the sun is, clear and cool where it is not, leaves that glow against the light, and an hour later than it is.
+  // Paint on canvas: a warm sun, open shade in blue and violet with the colour of the ground in it, green that stays green, and light in the leaves.
   painterly: {
-    name: 'Painterly', sun: [1.62, '#ffcf8c', 0.80, 0.56, 0.14], sky: [0.66, '#8db1ea', 0.80, 0.38], bounce: 1.25, shade: 0.94, shine: [1.1, 1.0, 0.95, 0.12],
-    air: [0.9, 1, '#d8d2bc', 0.35], gloom: 0.04, mist: [0.014, 3], shafts: 0.70,
-    grade: [1.04, 0.46, -0.022], darks: '#e8f0ff', lights: '#fff8e8', frame: 0.20, corners: 1.15, bloom: 0.8, folk: [0.32, 0.10, 0.98], paint: [0.35, 0.05, 0.15, 0.4], settled: 0.8, damp: 0.8,
+    name: 'Painterly', sun: [1.42, '#ffdfae', 0.68, 0.72, 0.12], sky: [1.08, '#9db9f0', 0.72, 0.32], bounce: 1.55, shade: 0.92, shine: [1.0, 0.9, 0.55, 0.08],
+    air: [0.95, 1.05, '#d3d8d6', 0.28], gloom: 0, mist: [0.014, 3], shafts: 0.60,
+    grade: [1.16, 0.24, 0.004], darks: '#eae8ff', lights: '#fff9ea', frame: 0.14, corners: 0.95, bloom: 0.7, folk: [0.30, 0.10, 1], paint: [0.35, 0.05, 0.15, 0.4], settled: 0.7, damp: 0.6,
   },
 };
 export const LIGHT_IDS = Object.keys(LIGHTS) as LightId[];
@@ -72,7 +72,31 @@ export const richUniforms = {
   uSunTo: { value: new THREE.Vector4(0, 1, 0, 0) }, uShine: { value: new THREE.Vector4() },
   /** On people: from behind, from the front. */
   uFolk: { value: new THREE.Vector2() },
+  /** The nearest fires and lamps under the open sky: where, and how far they reach; their light, trembling already. */
+  uFire: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -1e3, 0, 0)) }, uFireHue: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) },
 };
+const FIRES = 6;
+/** Every light of the land one is in: x, y, z of each, and size, phase, warm 1 or cold 0, strength. Told when it changes. */
+const known = { at: [] as ArrayLike<number>, what: [] as ArrayLike<number>, n: 0 };
+export function tellFires(at: ArrayLike<number>, what: ArrayLike<number>, n: number): void { known.at = at; known.what = what; known.n = n; }
+const best = Array.from({ length: FIRES + 1 }, () => ({ i: -1, d: Infinity }));
+/** The six nearest, each the weaker the nearer it is to being replaced by the seventh: nobody sees them change. `dark`: 0 by day, 1 at night, less than nothing under a vault, which has lamps of its own. */
+export function kindle(x: number, z: number, dark: number, time: number): void {
+  const { uFire, uFireHue } = richUniforms; for (const b of best) { b.i = -1; b.d = Infinity; }
+  if (light.on && dark >= 0) for (let i = 0; i < known.n; i++) {
+    const dx = known.at[i * 3]! - x, dz = known.at[i * 3 + 2]! - z, d = Math.sqrt(dx * dx + dz * dz); if (d > 60 || d >= best[FIRES]!.d) continue;
+    let k = FIRES; while (k > 0 && best[k - 1]!.d > d) { best[k]!.i = best[k - 1]!.i; best[k]!.d = best[k - 1]!.d; k--; }
+    best[k]!.i = i; best[k]!.d = d;
+  }
+  const end = Math.min(60, best[FIRES]!.d);
+  for (let k = 0; k < FIRES; k++) {
+    const { i, d } = best[k]!, to = uFire.value[k]!, hue = uFireHue.value[k]!; if (i < 0) { to.set(0, -1e3, 0, 0); hue.set(0, 0, 0); continue; }
+    const size = known.what[i * 4]!, phase = known.what[i * 4 + 1]! * 30, warm = known.what[i * 4 + 2]!, much = known.what[i * 4 + 3]!;
+    const f = much * Math.min(1, Math.max(0, (end - d) / (end * 0.25))) * (0.10 + 0.90 * dark) * (0.90 + 0.10 * Math.sin(time * 9.1 + phase) * Math.sin(time * 5.3 + phase * 2)) * 7;
+    to.set(known.at[i * 3]!, known.at[i * 3 + 1]! + 0.25, known.at[i * 3 + 2]!, 6 + 5 * Math.min(2, size));
+    if (warm > 0.5) hue.set(f, f * 0.50, f * 0.17); else hue.set(f * 0.35, f * 0.50, f * 0.95);
+  }
+}
 const c = new THREE.Color(), t = new THREE.Color(), d = new THREE.Vector3();
 const lum = (q: THREE.Color): number => q.r * 0.30 + q.g * 0.56 + q.b * 0.14;
 /**
@@ -102,13 +126,15 @@ vec3 litBySun = vec3( 0.0 );
 uniform vec4 uRich, uSkyRim, uSunTo, uShine;
 uniform vec3 uSkyTop, uBack;
 uniform vec2 uFolk;
+uniform vec4 uFire[ 6 ];
+uniform vec3 uFireHue[ 6 ];
 `;
 export const RICH_PARS = /* glsl */`
 /** The sky as something smooth would show it, in the world: ground below, a pale rim, and deeper overhead. \`dull\`: how blurred. */
 vec3 skyAt( vec3 to, float dull ) {
   float wide = mix( 0.06, 0.75, dull );
   vec3 sky = mix( uSkyRim.rgb * ( 1.0 + uSkyRim.w * dot( to.xz, uSunTo.xz ) ), uSkyTop, smoothstep( -0.05, 0.85, to.y ) );
-  return mix( uBack, sky, smoothstep( - wide, wide, to.y + 0.04 ) );
+  return mix( uBack, sky, smoothstep( - wide, wide, to.y + 0.18 ) );
 }
 /** Highlights: of the sun as wide as the thing is dull, and of the sky more the flatter one looks at it. Everybody has a little, metal has its own colour in it. */
 vec3 shineOf( vec3 n, float gloss, float metal, vec3 own, float sheltered ) {
@@ -145,10 +171,10 @@ if ( uRich.w > 0.0 && glowing < 0.3 && vTexN.w > 0.5 && vTexN.w < LEAVES_FROM &&
   diffuseColor.rgb = mix( diffuseColor.rgb, lies * ( 0.65 + 0.7 * small_ ), clamp( top, 0.0, 1.0 ) * mix( 0.62, 0.9, white ) * nigh_ );
   float wall_ = ( 1.0 - smoothstep( 0.25, 0.6, abs( lookN.y ) ) ) * nigh_ * uSunTo.w, along = at_.x + at_.z;
   float run_ = texture( uSurfTint, vec3( along * 0.52, at_.y * 0.045 + 0.2, float( SURF_STONE ) ) ).a * 0.6 + texture( uSurfTint, vec3( along * 0.13 + 0.7, at_.y * 0.03, float( SURF_EARTH ) ) ).a * 0.4;
-  diffuseColor.rgb *= 1.0 - 0.42 * wall_ * smoothstep( 0.46, 0.68, run_ );
+  diffuseColor.rgb *= 1.0 - 0.24 * wall_ * smoothstep( 0.46, 0.68, run_ );
   if ( vSoil.z < 4.0 ) {
     float rises = 0.35 + 2.3 * smoothstep( 0.35, 0.70, run_ ), wet_ = ( 1.0 - smoothstep( rises * 0.45, rises, vSoil.z + ( small_ - 0.5 ) * 0.5 ) ) * wall_;
-    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.55, 0.58, 0.52 ), clamp( wet_, 0.0, 1.0 ) * 0.75 ); sGloss += 0.22 * wet_;
+    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.55, 0.58, 0.52 ), clamp( wet_, 0.0, 1.0 ) * 0.55 ); sGloss += 0.22 * wet_;
   }
 }
 #endif
@@ -159,6 +185,11 @@ export const RICH_LIT = /* glsl */`
 if ( uRich.x > 0.0 ) {
   vec3 worldN = ( vec4( normal, 0.0 ) * viewMatrix ).xyz;
   reflectedLight.indirectDiffuse = skyAt( worldN, 0.9 ) * 0.3183 * diffuseColor.rgb;
+  if ( uFire[ 0 ].w > 0.0 ) {
+    vec3 here_ = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz, warmth = vec3( 0.0 );
+    for ( int i = 0; i < 6; i ++ ) { vec3 to = uFire[ i ].xyz - here_; float d = length( to ), fall = max( 1.0 - d / max( uFire[ i ].w, 0.01 ), 0.0 ); warmth += uFireHue[ i ] * fall * fall / ( 0.7 + d * d * 0.05 ) * ( 0.25 + 0.75 * max( dot( worldN, to / max( d, 0.01 ) ), 0.0 ) ); }
+    reflectedLight.directDiffuse += warmth * 0.3183 * diffuseColor.rgb;
+  }
   #ifdef GROWN
   if ( grown > 0.5 ) {
     float through = clamp( 0.35 - dot( worldN, uSunTo.xyz ), 0.0, 1.0 ), facing = pow( max( - dot( normalize( vViewPosition ), ( viewMatrix * vec4( uSunTo.xyz, 0.0 ) ).xyz ), 0.0 ), 3.0 );

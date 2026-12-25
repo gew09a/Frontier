@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createAirPass } from './airPass.ts';
+import { airNow, createAirPass } from './airPass.ts';
 import { light } from './materials/lightSet.ts';
 import { PAINTED, style } from './materials/look.ts';
 
@@ -287,7 +287,7 @@ export function createFinish(gl: THREE.WebGLRenderer): Finish {
       if (stroke && mBrush) {
         const u = mCompose.uniforms, H = picture.height, c = camera as THREE.PerspectiveCamera;
         (u.uLook!.value as THREE.Vector4).set(Math.min(1.2, look.shade * style.shade / 0.72), (look.bloom * style.bloom) / 0.55 / LEVELS, look.grade, look.edges * style.frame / 0.3);
-        (u.uTexel!.value as THREE.Vector2).set(1 / picture.width, 1 / H).multiplyScalar(Math.max(1, H / 1080)); (u.uNearFar!.value as THREE.Vector2).set(c.near, c.far); (u.uGrade!.value as THREE.Vector3).set(...style.grade); (u.uInk!.value as THREE.Vector2).set(style.ink, style.wash);
+        (u.uTexel!.value as THREE.Vector2).set(1 / picture.width, 1 / H).multiplyScalar(Math.max(1, H / 1080)); (u.uNearFar!.value as THREE.Vector2).set(c.near, c.far); (u.uGrade!.value as THREE.Vector3).set(...style.grade); if (richly) (u.uGrade!.value as THREE.Vector3).x += Math.max(0, 1.05 - style.grade[0]) * 0.7 * airNow.dark; (u.uInk!.value as THREE.Vector2).set(style.ink, style.wash);
         // As they stand: these are factors for a picture in display colours, not colours of light.
         (u.uShadows!.value as THREE.Color).setStyle(style.shadows, THREE.LinearSRGBColorSpace); (u.uLights!.value as THREE.Color).setStyle(style.lights, THREE.LinearSRGBColorSpace);
         u.tMap!.value = style.brush > 0 ? stroke.texture : picture.texture;

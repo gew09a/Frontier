@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { AREAS, LAKE, VALE_BOUNDS as B, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeHeight, type Rng, type StructureKind } from '@frontier/shared';
 import { PAINTED, worldUniforms } from '../../materials/index.ts';
 import { HOST_LIT } from '../kit/host/lit.ts';
-import { light } from '../../materials/lightSet.ts';
+import { light, tellFires } from '../../materials/lightSet.ts';
 import { sunNow } from '../lights.ts';
 import { hours } from './mood.ts';
 import { SHARE, SHARES, type ValeCover } from './land.ts';
@@ -235,6 +235,7 @@ export function createAir(cover: ValeCover, rnd: Rng): Air {
     lp.push(s.x + x0 * c + z0 * n, valeHeight(s.x, s.z) + y, s.z - x0 * n + z0 * c); ld.push(0.95 + (dice % 3) * 0.15, dice / 10, 1, 0.62);
   }
   for (const [x, z, up, size, warm] of BEACONS) { lp.push(x, valeHeight(x, z) + up, z); ld.push(size, 10 + ((x * 0.37) % 1 + 1) % 1, warm, 1.3); }
+  tellFires(lp, ld, ld.length / 4);
   const lg = new THREE.BufferGeometry(), lampU = { value: 0 }, farU = { value: 0 };
   lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); lg.setAttribute('aLamp', new THREE.Float32BufferAttribute(ld, 4));
   const lamps = new THREE.Points(lg, new THREE.ShaderMaterial({ name: 'vale-lamps', vertexShader: LAMP_VERT, fragmentShader: LAMP_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: worldUniforms.uTime, uLamps: lampU, uFar: farU } }));
@@ -258,7 +259,7 @@ export function createAir(cover: ValeCover, rnd: Rng): Air {
       lakeU.value = 0.16 + 0.84 * Math.max(night, hours.gold);
       tint.value.copy(fog).lerp(WHITE, 0.12);
     },
-    dispose() { for (const m of [mist, lamps, motes, beams]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } },
+    dispose() { tellFires([], [], 0); for (const m of [mist, lamps, motes, beams]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } },
   };
 }
 const WHITE = new THREE.Color('#ffffff');

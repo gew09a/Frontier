@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { airNow } from './airPass.ts';
 import { dayClock, hourAt, newHour } from './env/continent/day.ts';
 import { aroundUniforms } from './materials/contact.ts';
-import { filmic, light, RICH_EXPOSURE, tellLight } from './materials/lightSet.ts';
+import { filmic, kindle, light, RICH_EXPOSURE, tellLight } from './materials/lightSet.ts';
 
 /**
  * Once before every picture, when the land has said what light and air there is: hands both on to the shaders of the set of light that holds
@@ -22,6 +22,7 @@ export function beforePicture(o: { sun: THREE.DirectionalLight; open: boolean; f
   if (!was.equals(o.fog.color)) { filmic(o.fog.color.multiplyScalar(o.exposure)).multiplyScalar(1 / o.exposure); was.copy(o.fog.color); }
   // Mist is for the morning and the evening, a little of it for the night, and at noon it has gone.
   hourAt(dayClock.now(), hour); airNow.early = 0.08 + 0.92 * Math.max(hour.gold, hour.glow, 0.45 * (1 - hour.day));
+  airNow.dark = 1 - hour.day; kindle(at.x, at.z, o.open ? 1 - hour.day : -1, o.time);
   airNow.sun = o.sun; airNow.open = o.open; airNow.x = at.x; airNow.y = at.y; airNow.z = at.z; airNow.time = o.time; airNow.hue.copy(o.fog.color).convertLinearToSRGB();
   return o.exposure + RICH_EXPOSURE;
 }
