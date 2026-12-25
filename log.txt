@@ -1,12 +1,45 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-vale.test.ts (41 tests) 4466ms
-   ✓ a conversation (11)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 4327ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 42815ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 816ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 480ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 1374ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 1254ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3486ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 548ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1385ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 1268ms
+     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 322ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1304ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 648ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1262ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1154ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1100ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1270ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 387ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 1033ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 1203ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2279ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 4150ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3233ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 458ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 407ms
+     ✓ leave the road to whoever travels, and him alone: taken_along 370ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 313ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 360ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 336ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 341ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 307ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 328ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 345ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 350ms
+     ✓ stay away by themselves where nobody has watched them yet 1205ms
+     ✓ leave somebody alone who stands about 731ms
 
  Test Files  1 passed (1)
-      Tests  41 passed (41)
-   Start at  14:03:20
-   Duration  7.10s (tests 64%, transform 30%, import 7%)
+      Tests  48 passed (48)
+   Start at  14:03:09
+   Duration  47.87s (tests 90%, transform 8%, import 2%)
 
