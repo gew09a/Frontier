@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 15341ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 6382ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1649ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 626ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 6341ms
+ ✓ packages/shared/test/jump.test.ts (16 tests) 138ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1898ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1612ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 127ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 50ms
+ ✓ packages/client/test/camera.test.ts (12 tests) 101ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 5980ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 5893ms
+ ✓ packages/shared/test/bounds.test.ts (6 tests) 4260ms
+   ✓ once round the bounds (6)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 4240ms
+ ✓ packages/server/test/control.test.ts (9 tests) 22ms
+ ✓ packages/client/test/actors.test.ts (2 tests) 23ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 13098ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 6751ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1504ms
+     ✓ one gets through on the road 3492ms
+     ✓ a browser, which knows less, lays out the same 550ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 725ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 673ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 2495ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 2457ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 4233ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 2025ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 2005ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 7ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 10ms
+
+ Test Files  16 passed (16)
+      Tests  112 passed (112)
+   Start at  04:06:29
+   Duration  73.93s (tests 67%, import 22%, transform 11%)
+
