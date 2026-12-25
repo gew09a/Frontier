@@ -1,13 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/finds.test.ts (2 tests) 10666ms
-   ✓ finds of a saved character (2)
-     ✓ are there again after a restart, with what was chosen and until when 9579ms
-     ✓ are none for a character from before, and nothing but an object is taken 936ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3639 m up, 1535 m swum, worst correction 0.684 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 64571ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 56432ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 8099ms
 
  Test Files  1 passed (1)
-      Tests  2 passed (2)
-   Start at  19:22:20
-   Duration  16.13s (tests 67%, transform 27%, import 6%)
+      Tests  7 passed (7)
+   Start at  19:21:37
+   Duration  68.51s (tests 94%, transform 3%, import 2%)
 
