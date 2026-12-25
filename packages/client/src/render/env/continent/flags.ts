@@ -1,4 +1,5 @@
 import { FOOTPRINTS, contHeight, hashString, homeOf, liftAt, townOf, type HubPlan, type Structure, type StructureKind } from '@frontier/shared';
+import type { Town } from '@frontier/shared/town';
 import type { StyleId } from '../kit/city/culture.ts';
 import { inPack } from '../kit/structures.ts';
 import type { Built } from './feed.ts';
@@ -8,7 +9,7 @@ import type { Built } from './feed.ts';
  * over the lanes behind, something green up a corner, a tub by a door. The houses one can enter have theirs already (festoon.ts).
  * It follows from where the houses stand and hangs over everybody's head or right against a wall, so only the picture knows of it.
  */
-const FRONTS: ReadonlySet<StructureKind> = new Set<StructureKind>(['gable_house', 'high_house', 'townhouse', 'fine_house', 'cottage', 'longhouse', 'inn', 'guildhall', 'store', 'armory']);
+const FRONTS: ReadonlySet<StructureKind> = new Set<StructureKind>(['gable_house', 'high_house', 'merchant_house', 'townhouse', 'fine_house', 'cottage', 'longhouse', 'inn', 'guildhall', 'store', 'armory']);
 /** Too low for a line a cart can pass under. */
 const LOW: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'longhouse']);
 /** Where there is not enough water for something that climbs. */
@@ -19,10 +20,11 @@ const LONG = 12.4, TIED = { bunting: 6.1, washing: 5.3 } as const, /** How high 
 const APART = { bunting: 6.5, washing: 8 } as const;
 
 interface Front { s: Structure; x: number; z: number; ox: number; oz: number; hx: number; address: string; dice: number }
-export function hungUp(hub: HubPlan, style: StyleId): Built[] {
-  const t = townOf(hub); if (!t) return [];
-  const { stage } = t.input, out: Built[] = [], fronts: Front[] = [], tall = hub.structures.filter((s) => ['lane_arch', 'stone_gate', 'palisade_gate', 'statue', 'market', 'keep', 'mage_tower', 'tolbooth'].includes(s.kind));
-  hub.structures.forEach((s, i) => {
+export function hungUp(hub: HubPlan, style: StyleId): Built[] { const t = townOf(hub); return t ? hungIn(t, hub.structures, style) : []; }
+/** The same in a town that people have founded: a few lines at first, and in the largest one from almost every house. */
+export function hungIn(t: Town, structures: readonly Structure[], style: string): Built[] {
+  const { stage } = t.input, grown = t.input.lots !== undefined, often = grown ? (stage >= 7 ? 0.85 : stage === 6 ? 0.55 : 0.3) : 0.62, out: Built[] = [], fronts: Front[] = [], tall = structures.filter((s) => ['lane_arch', 'stone_gate', 'palisade_gate', 'statue', 'market', 'keep', 'mage_tower', 'tolbooth', 'town_hall', 'great_gate', 'banner'].includes(s.kind));
+  structures.forEach((s, i) => {
     const f = FOOTPRINTS[s.kind]; if (!FRONTS.has(s.kind) || f.k !== 'box') return;
     const ox = Math.sin(s.yaw), oz = Math.cos(s.yaw), plot = t.structures[i]?.plot; fronts.push({ s, x: s.x + ox * f.hz, z: s.z + oz * f.hz, ox, oz, hx: f.hx * s.s, address: t.plots.find((p) => p.id === plot)?.address ?? 'lane', dice: (hashString(`${Math.round(s.x * 10)} ${Math.round(s.z * 10)} hung`) % 1000) / 1000 });
   });
@@ -31,7 +33,7 @@ export function hungUp(hub: HubPlan, style: StyleId): Built[] {
   if (stage >= 5) {
     const lines: { x: number; z: number }[] = [];
     for (const a of [...fronts].sort((p, q) => p.dice - q.dice)) {
-      const proud = a.address === 'market' || a.address === 'main', kind = proud ? 'bunting' : 'washing'; if (LOW.has(a.s.kind) || a.dice > (proud ? 0.62 : stage >= 6 ? 0.5 : 0.3)) continue;
+      const proud = a.address === 'market' || a.address === 'main', kind = proud ? 'bunting' : 'washing'; if (LOW.has(a.s.kind) || a.dice > (proud ? often : stage >= 6 ? 0.5 : 0.3)) continue;
       let best: Front | null = null, least = Infinity;
       for (const b of fronts) {
         if (b === a || LOW.has(b.s.kind) || a.ox * b.ox + a.oz * b.oz > -0.6) continue;

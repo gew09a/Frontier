@@ -10,16 +10,17 @@ import * as mud from './foreign.ts';
 import * as mark from './marks.ts';
 import { fineHouse, harbourHouse, stables, warehouse, watchHouse, worksite } from './houses.ts';
 import { alleyArch, stoneSheep, yardGate } from './street.ts';
+import { greatGate, greatTower, minster, townHall, type Crown } from '../town/landmarks.ts';
 
 /** Everything a settlement is made of, in every culture. `structures.ts` takes it in with one line. */
 type Foreign = StyleId;
 /** What is built differently elsewhere. The rest looks the same everywhere. */
-const STYLED = ['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'storehouse', 'smithy', 'chapel', 'armory', 'guildhall', 'stables', 'watch_house', 'warehouse', 'harbour_house', 'market', 'well', 'keep', 'grand_spire', 'stone_wall', 'stone_gate', 'round_tower', 'palisade_gate', 'watchtower', 'footing', 'steps', 'low_wall', 'fence', 'quay', 'windmill', 'banner', 'tent', 'store', 'lodge', 'mage_tower', 'mead_hall', 'palisade', 'barn', 'alley_arch', 'yard_gate', 'gable_house', 'high_house', 'byre', 'tithe_barn', 'tolbooth', 'lane_arch', 'corner_front', 'outer_stair',
+const STYLED = ['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'storehouse', 'smithy', 'chapel', 'armory', 'guildhall', 'stables', 'watch_house', 'warehouse', 'harbour_house', 'market', 'well', 'keep', 'grand_spire', 'stone_wall', 'stone_gate', 'round_tower', 'palisade_gate', 'watchtower', 'footing', 'steps', 'low_wall', 'fence', 'quay', 'windmill', 'banner', 'tent', 'store', 'lodge', 'mage_tower', 'mead_hall', 'palisade', 'barn', 'alley_arch', 'yard_gate', 'gable_house', 'high_house', 'byre', 'tithe_barn', 'tolbooth', 'town_hall', 'minster', 'great_tower', 'great_gate', 'merchant_house', 'lane_arch', 'corner_front', 'outer_stair',
   // The same with the door open: whoever goes in finds the rooms of kit/vale.
   'cottage_open', 'longhouse_open', 'townhouse_open', 'fine_house_open', 'inn_open', 'storehouse_open', 'smithy_open', 'chapel_open', 'armory_open', 'guildhall_open', 'stables_open', 'watch_house_open', 'warehouse_open', 'harbour_house_open', 'store_open', 'lodge_open', 'barn_open'] as const;
 type Styled = (typeof STYLED)[number];
 /** Whose roofs one looks at. */
-const ROOFS: ReadonlySet<string> = new Set(['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'store', 'storehouse', 'smithy', 'armory', 'lodge', 'guildhall', 'stables', 'warehouse', 'harbour_house', 'barn', 'gable_house', 'high_house'].flatMap((k) => [k, `${k}_open`]));
+const ROOFS: ReadonlySet<string> = new Set(['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'store', 'storehouse', 'smithy', 'armory', 'lodge', 'guildhall', 'stables', 'warehouse', 'harbour_house', 'barn', 'gable_house', 'high_house', 'merchant_house'].flatMap((k) => [k, `${k}_open`]));
 /** What stands in the middle of a town, in place of the founder that stands everywhere else. */
 export type MarkId = keyof typeof MARK_KIT;
 export type CityKitId = CityStructureKind | 'footing' | MarkId | `${Foreign}.${Styled}`;
@@ -41,16 +42,20 @@ const HOME: Readonly<Record<CityStructureKind | 'footing' | MarkId, KitEntry>> =
 const MUD: Readonly<Partial<Record<Styled, KitEntry>>> = {
   cottage: many(3, mud.mudCottage), longhouse: many(3, mud.mudLonghouse), townhouse: many(3, mud.mudTownhouse), fine_house: many(3, mud.mudFine), inn: one(mud.mudInn), storehouse: one(mud.mudStore), smithy: one(mud.mudSmithy, smoke(2.2, 7, -1.4, 0.6, 0.8)), chapel: one(mud.mudChapel),
   armory: one(mud.mudHall), guildhall: one(mud.mudGuildhall), watch_house: one(mud.mudWatch), warehouse: one(mud.mudDepot), harbour_house: one(mud.mudHarbour), stables: one(mud.mudStables),
-  gable_house: many(8, mud.mudNarrow), high_house: many(8, mud.mudNarrow), byre: many(3, mud.mudByre), tithe_barn: one(mud.mudBarn), tolbooth: one(mud.mudTolbooth),
+  town_hall: one(mud.mudTownHall), minster: one(mud.mudMinster), merchant_house: many(4, mud.mudMerchant), gable_house: many(8, mud.mudNarrow), high_house: many(8, mud.mudNarrow), byre: many(3, mud.mudByre), tithe_barn: one(mud.mudBarn), tolbooth: one(mud.mudTolbooth),
   townhouse_open: many(3, mud.mudOpen.townhouse), inn_open: one(mud.mudOpen.inn), store_open: one(mud.mudOpen.store), smithy_open: one(mud.mudOpen.smithy, smoke(1.7, 7, -1.2, 0.6, 0.8)), armory_open: one(mud.mudOpen.armory), storehouse_open: one(mud.mudOpen.storehouse), guildhall_open: many(2, mud.mudOpen.guildhall), lodge_open: one(mud.mudOpen.lodge),
 };
 const FELT: Readonly<Partial<Record<Styled, KitEntry>>> = { cottage: many(3, mud.yurt, () => smoke(0.2, 3.9, 0, 0.35, 0.3)) };
+
+/** What each country puts on its towers: domes where it seldom rains, roofs over roofs where the snow or the rain is heavy, and spires everywhere else. */
+const CROWN: Readonly<Partial<Record<StyleId, Crown>>> = { desert: 'dome', steppe: 'dome', ash: 'dome', north: 'tiers', ice: 'tiers', jungle: 'tiers', marsh: 'tiers' };
+const CROWNED: Readonly<Partial<Record<Styled, (v: number, d: Detail, top: Crown) => Prop>>> = { town_hall: townHall, minster, great_tower: greatTower, great_gate: greatGate };
 
 /** `base`: the kit as it was before, which knows how a cottage is built. */
 export function cityKit(base: Readonly<Partial<Record<StructureKind | OpenKitId, KitEntry>>>): Record<CityKitId, KitEntry> {
   const out: Record<string, KitEntry> = { ...HOME };
   for (const [culture, style] of Object.entries(STYLES)) for (const kind of STYLED) {
-    const own = culture === 'desert' ? MUD[kind] : culture === 'steppe' ? FELT[kind] : undefined, e = own ?? (HOME as Record<string, KitEntry>)[kind] ?? base[kind as StructureKind]!;
+    const own = culture === 'desert' ? MUD[kind] : culture === 'steppe' ? FELT[kind] : undefined, e = own ?? (HOME as Record<string, KitEntry>)[kind] ?? base[kind as StructureKind]!, crowned = CROWNED[kind], top = CROWN[culture as StyleId]; if (!own && crowned && top) { out[`${culture}.${kind}`] = { ...e, build: (v, d) => restyle(crowned(v, d, top), style) }; continue; }
     out[`${culture}.${kind}`] = own ?? { ...e, build: (v, d) => { const plain = e.build(v, d); return ROOFS.has(kind) ? [...restyle(plain, style), ...crest(culture as StyleId, plain, v, d)] : restyle(plain, style); } };
   }
   return out as Record<CityKitId, KitEntry>;
