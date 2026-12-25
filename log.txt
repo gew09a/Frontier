@@ -1,90 +1,102 @@
-   73:42 60% life 41% to spend, at -3543,1296: host:pike14 2 m 37%, host:ogre14 5 m 100%, host:potter_boy14 16 m 100%, host:crossbow14 19 m 100%
-   73:44 49% life 19% to spend, at -3543,1296: host:pike14 2 m 4%, host:ogre14 2 m 100%, host:potter_boy14 16 m 100%, host:crossbow14 20 m 100%
-   73:46 42% life 31% to spend, at -3543,1296: host:ogre14 3 m 93%, host:potter_boy14 16 m 100%, host:crossbow14 20 m 100%
-   73:48 26% life 24% to spend, at -3544,1297: host:ogre14 2 m 84%, host:levy14 9 m 100%, host:levy14 14 m 100%, host:potter_boy14 16 m 100%, host:crossbow14 19 m 100%
-   73:50 15% life 28% to spend, at -3544,1297: host:ogre14 2 m 75%, host:levy14 4 m 100%, host:levy14 5 m 100%, host:potter_boy14 16 m 100%, host:crossbow14 19 m 100%
-        began at 100%, 28 s, most at once 5, potions 28: Host Crossbow 14 after 0 s 100%, Ash Levy 14 after 0 s dead, Ash Levy 14 after 9 s dead, Handprint Pike 14 after 9 s dead, Fire-Pot Boy 14 afte
-73:51  fell at -3544, 1297, beside host:ogre 14, host:levy 14, host:levy 14
-73:51  L14  event   died
-track -3248,1452 -3216,1449 -3183,1444 -3167,1440 -3167,1440 -3161,1440 -3166,1440 -3139,1439 -3139,1439 -3143,1440 -3169,1440 -3174,1440 -3182,1440 -3189,1441 -3196,1441 -3202,1441 -3208,1442 -3215,1
 
-warrior: level 14 after 75 min, 1 deaths, 115 kills, 17 quests, 23824 coins; xp discovery 6455, kill 13719, objective 4615, quest 23745
-levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 1:43  13 at 24:15  14 at 56:39
-more than 3 min without news: 34:29-38:02 after The Old Bed; 50:08-53:50 after The White Ewe; 60:33-63:49 after Oldsoldier's Warbelt (rare waist 14); 66:10-71:42 after The Men: The men have arrived, a
-time: walk 63%, fight 17%, read 11%, rest 1%, work 3%, idle 4%, dead 0%; words 8% of it all, the rest of the reading is buttons and lessons (offers 4.9%, rewards 2.8%, buttons 2.1%, clothes 0.4%, less
-min  walk fight read rest work  alone  where | new
-  0    24   19    0    0   17     0  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
-  1    11    0   13    0   35     1  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); level level 12; done Nineteen Kitchens; gear Redhand
-  2    56    0    3    0    0     2  Third Milestone, The Long Hedges | quest The Fourth One Was Stolen
-  3    60    0    0    0    0     0  The Long Hedges, Wethercross | person Perkin; event One Short; foe Ash Levy; foe Ash Hound; person Osric Penn; person Imogen Vetch; person Brandt Holloway; event O
-  4     8    0   48    0    0     0  Wethercross | done The Fourth One Was Stolen; quest Write Down What Floats; quest Up to High Fold; skill Split Plate 1; skill Shield Bash 3; quest Four Dozen Candl
-  5    37    0   20    0    0     0  Wethercross | quest Once a Month, on Foot; event At Large; person Abel Crouch; quest Digging the Wrong Way
-  6    60    0    0    0    0     0  Wethercross | 
-  7    58    0    0    0    0    10  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
-  8    60    0    0    0    0    35  Wethercross | foe Down Wolf; foe Tor Ram
-  9    33   10   10    0    3     0  Gallows Rise | foe Downs Ghoul; foe Osier Bogling; place Gallows Rise; person Josse Tully
- 10    38    0    0    0    0     0  Gallows Rise | foe Gorged Ghoul; event Twenty; foe Mother Midden; event Twenty: By the books of the Host you have served for one day, with distinction. (good)
- 11    29    6   22    0    1     0  Gallows Rise | done Digging the Wrong Way; gear Ringed Warbelt of the Whetstone (uncommon waist 11); gear Ringed Warbelt of the Whetstone (uncommon waist 11); ques
- 12    15   24    0   15    5     0  Gallows Rise | 
- 13    35    0   21    0    0     0  Gallows Rise | done The Same Salt; quest Who Wastes Nothing
- 14    18   38    2    0    1     1  Gallows Rise | gear Oldsoldier's Cape (rare back 14)
- 15    47    0   12    0    0     0  Gallows Rise | done Who Wastes Nothing; gear Duelist's Legguards (rare legs 13); gear Duelist's Legguards (rare legs 13)
- 16    34   25    0    0    1     0  Gallows Rise | 
- 17    44    9    0    0    2    13  The Home Farms | place The Home Farms; foe Bell Walker
- 18    60    0    0    0    0     4  The Millrace | foe Osier Croaker; place The Millrace
- 19    37   21    0    0    2     1  The Millrace | 
- 20    46    0   14    0    0    17  The Millrace, Nether Staithe | place Nether Staithe; person Joan Keel; person Ferry Post; done Write Down What Floats
- 21    11    0   44    0    0     0  Nether Staithe | quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl; person Goody Marsh; quest Dear Hester; person Sister Philippa; d
- 22    29   13   10    0    3    14  Nether Staithe, The Osiers | quest Lamps on the Wrong Bank; foe Unclaimed Dead; place The Osiers; event Rung Once for the Living: They are coming; event Rung Once 
- 23    26   20    0    0    2    14  The Osiers, Nether Staithe | event Rung Once for the Living: Wave 2 of 3; foe Drowned Pilgrim; event Rung Once for the Living: Wave 3 of 3
- 24    35    0   21    0    0    11  Nether Staithe | level level 13; done Rung Once for the Living; gear Copper Ring of the Kiln (uncommon finger 11); gear Copper Ring of the Kiln (uncommon finger 11
- 25    54    0    0    0    1     0   | 
- 26    60    0    0    0    0    42  Nether Staithe, The Osiers | 
- 27    30   27    0    0    2     0  The Osiers, Pennyfield | event Move Along a Little; foe Penny Shade; place Pennyfield
- 28    16   25    0   15    2     1  Pennyfield | 
- 29    48    9    0    0    1     0  Pennyfield | foe The Almoner
- 30    51    5    0    0    1     0  Pennyfield | foe Tor Ogre
- 31    49   10    0    0    1     0  Pennyfield, The Osiers | foe Host Crossbow
- 32    47   10    1    0    1    16  The Osiers, Nether Staithe | 
- 33    40    0   19    0    0    10  Nether Staithe | done Paid in Full; quest Where the River Was
- 34    44   15    0    0    1     0  The Old Bed | place The Old Bed
- 35    33   21    0    0    6     0  The Old Bed | 
- 36    24   21    0    0   12     0  The Old Bed | 
- 37    41   17    0    0    1     2  The Old Bed | 
- 38    22    4   31    0    1     3  The Old Bed | person Nan Withy; done Where the River Was; quest Read Them Their Names; quest If You Don't Mean It
- 39    29   26    0    0    5     2  The Old Bed | 
- 40    34    9   12    0    1     1  The Old Bed | done Read Them Their Names; gear Ringed Pauldrons of the Quarry (uncommon shoulders 13); gear Ringed Pauldrons of the Quarry (uncommon shoulders 13)
- 41    48   10    0    0    2     0   | 
- 42    55    0    2    0    0     5  Nether Staithe, Third Milestone | person Tibb Arkle; person Wat Sparrow
- 43    39    0   19    0    0    14  High Fold | place High Fold; person Hob Marrable; person Gaffer Noakes; done Up to High Fold; quest Shepherd of the Tor
- 44    57    0    0    0    0    12  High Fold | 
- 45    30    0   28    0    0    16  High Fold, The Sheepwalks | person Rosamund Noakes; quest The Man With the Tape; quest Shorn in January; quest As If You Were Late; event Four Dogs Short; place Th
- 46    59    1    0    0    0     0  The Sheepwalks, The Barge Graves | event Four Dogs Short: Rosamund looks at you for a while, and then she whistles, and you find that you have turned round. (good)
- 47    27   24    0    0    8     0  The Barge Graves | foe Jess Low-Water
- 48    41   11    0    0    5     0  The Barge Graves | event The Other End; event The Other End: He has taken it in the other hand. (good)
- 49    32   10   17    0    1     0  The Barge Graves | person Lucian Frye; done The Man With the Tape
- 50    47    9    0    0    1     0  The White Ewe | quest The One Who Said Something; place The White Ewe
- 51    37   18    0    0    1     0  The White Ewe, The Barge Graves | 
- 52    34   14    0    0    2     0  The Barge Graves | 
- 53    29   21    8    0    2     0  The Barge Graves, The Sheepwalks | person Enoch Trow
- 54     7   24   26    0    1     0  The Sheepwalks, The Barge Graves | done Lamps on the Wrong Bank; quest Forty Hundredweight; quest Low Water
- 55    13   22    0   22    2     1  The Barge Graves | foe Keelback
- 56    26   29    0    0    3     8  The Barge Graves | level level 14
- 57    28   28    2    0    1     2  The Barge Graves | gear Coldfingered Helm (rare head 14)
- 58    46    0   12    0    0     4  The Barge Graves, The Sheepwalks, Wether Tor | done Low Water; gear Galerider Band (rare finger 13); gear Galerider Band (rare finger 13); place Wether Tor
- 59    42   17    0    0    1     0  Wether Tor | foe Grumbald
- 60    18   26    2   11    1     0  Wether Tor | gear Oldsoldier's Warbelt (rare waist 14)
- 61    55    4    0    0    1     0  Wether Tor, Pennyfield | 
- 62    42   17    0    0    1     0  Pennyfield | 
- 63    42    0   16    0    0    18  Nether Staithe | done Forty Hundredweight; gear Ringed Vambraces of the Long Road (uncommon wrists 11); gear Ringed Vambraces of the Long Road (uncommon wrists 11)
- 64    30    0   27    0    0    25  Nether Staithe | quest More Names; quest Still on His Round; quest Further Than the Ferry
- 65    32    5    0    0    8     0  The Millrace | event The Men
- 66    44    1    0    0    0     0  The Millrace | event The Men: The men have arrived, and would like to know where the men are to sleep. (good)
- 67    46   12    0    0    2     0  The Millrace | 
- 68    28   25    0    0    5     1  The Old Bed | 
- 69    55    4    0    0    1     2  The Millrace, Nether Staithe | 
- 70    48    0    7    0    0    11  Nether Staithe, Third Milestone | 
- 71    48    0   11    0    0     6  High Fold | done Shepherd of the Tor; gear Brandished Hauberk (rare chest 13); gear Brandished Hauberk (rare chest 13)
- 72    60    0    0    0    0     1  High Fold | 
- 73    27   26    0    0    0     0  Third Milestone | foe Handprint Pike; foe Fire-Pot Boy; foe Drafted Ogre; foe Ganger; event died
- 74    49   10    0    0    1     0  Third Milestone | 
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+
+ ✓ packages/server/test/dm.test.ts (24 tests) 1399ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 569ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 590ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 494ms
+ ✓ packages/server/test/open.test.ts (52 tests) 30062ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 954ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 381ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 408ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 405ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 313ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 353ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 343ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 335ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 361ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 375ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 368ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 393ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 397ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 377ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 994ms
+     ✓ put nobody into a wall, a rock or a house 2319ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2259ms
+     ✓ leave the places of a much weaker neighbour in peace 14308ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 310ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 4644ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 4570ms
+ ✓ packages/shared/test/realm.test.ts (11 tests) 501ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 469ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 9ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 8ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 4535ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 3803ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 483ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 674ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 662ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 10365ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 5491ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1166ms
+     ✓ one gets through on the road 2638ms
+     ✓ a browser, which knows less, lays out the same 438ms
+ ✓ packages/server/test/wonders.test.ts (7 tests) 2370ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 491ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 490ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 362ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 991ms
+ ✓ packages/client/test/host.test.ts (4 tests) 628ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 599ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 12ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 256ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 8ms
+ ✓ packages/client/test/party.test.ts (4 tests) 18ms
+
+ Test Files  16 passed (16)
+      Tests  173 passed (173)
+   Start at  15:38:54
+   Duration  71.93s (tests 80%, import 11%, transform 9%)
+
