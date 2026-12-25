@@ -1,66 +1,122 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (26 tests) 5969ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 5549ms
- ✓ packages/server/test/server.test.ts (15 tests) 43827ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 3619ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4280ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3309ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 19341ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 751ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4655ms
-     ✓ shows other players running, jumping and stopping 1174ms
-     ✓ bounds a client that sends commands 10x too fast 4319ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 472ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 518ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 362ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 418ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 360ms
- ✓ packages/server/test/quests.test.ts (8 tests) 416ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 338ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 164ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 8069ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 3519ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 993ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 346ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 3033ms
- ✓ packages/server/test/open.test.ts (52 tests) 19696ms
-   ✓ the open country of hollowdown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 682ms
-   ✓ the open country of skerrow (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 319ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 654ms
-     ✓ put nobody into a wall, a rock or a house 1602ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 545ms
-     ✓ leave the places of a much weaker neighbour in peace 9667ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 67ms
- ✓ packages/client/test/sense.test.ts (9 tests) 10895ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 10883ms
- ✓ packages/server/test/control.test.ts (9 tests) 11ms
- ✓ packages/server/test/firstSteps.test.ts (4 tests) 2970ms
-   ✓ the first five minutes of a warrior (1)
-     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 2583ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 5ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 263ms
- ✓ packages/client/test/finds.test.ts (3 tests) 6ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 4ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 34ms
+ ❯ packages/client/test/edges.test.ts (6 tests | 3 failed) 40000ms
+   ❯ edges (6)
+     ✓ mage at 0 ms round trip 18313ms
+     × ranger at 0 ms round trip 14579ms
+     ✓ mage at 120 ms round trip 20118ms
+     × ranger at 120 ms round trip 15400ms
+     ✓ mage at 200 ms round trip 21043ms
+     × ranger at 200 ms round trip 15702ms
 
- Test Files  15 passed (15)
-      Tests  281 passed (281)
-   Start at  02:27:49
-   Duration  104.92s (tests 89%, import 7%, transform 5%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/client/test/edges.test.ts > edges > ranger at 0 ms round trip
+Error: "shoots on the run, strafing and jumping, without losing a press": expected 2 to be greater than 2
+23773 -> {"t":"cast","req":8,"abil":"quick_shot","target":1031,"seq":595}
+23861 <- result 8 queued
+23964    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}
+24019 <- result 8 ok
+24783 -> {"t":"cast","req":9,"abil":"quick_shot","target":1031,"seq":656}
+24823 <- result 9 queued
+24981    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}
+25040 <- result 9 ok
+25859 -> {"t":"cast","req":10,"abil":"quick_shot","target":1031,"seq":720}
+25900 <- result 10 queued
+25986    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}
+26026 <- result 10 ok
+26785 -> {"t":"cast","req":11,"abil":"quick_shot","target":1031,"seq":776}
+26822 <- result 11 queued
+26987    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}
+27043 <- result 11 ok
+ ❯ packages/client/test/edges.test.ts:174:57
+    172|     try {
+    173|       for (const [name, play] of scenarios) {
+    174|         try { await play(p, rtt); } catch (err) { throw new Error(`"${…
+       |                                                         ^
+    175|       }
+    176|     } finally { p.close(); }
+
+Caused by: AssertionError: expected 2 to be greater than 2
+ ❯ RANGER packages/client/test/edges.test.ts:158:35
+ ❯ packages/client/test/edges.test.ts:174:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  packages/client/test/edges.test.ts > edges > ranger at 120 ms round trip
+Error: "shoots on the run, strafing and jumping, without losing a press": expected 2 to be greater than 2
+24476 -> {"t":"cast","req":8,"abil":"quick_shot","target":1031,"seq":629}
+24674 <- result 8 queued
+24688    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}
+24872 <- result 8 ok
+25487 -> {"t":"cast","req":9,"abil":"quick_shot","target":1031,"seq":689}
+25695    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}
+25745 <- result 9 queued
+25905 <- result 9 ok
+26486 -> {"t":"cast","req":10,"abil":"quick_shot","target":1031,"seq":749}
+26684    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}
+26685 <- result 10 queued
+26890 <- result 10 ok
+27506 -> {"t":"cast","req":11,"abil":"quick_shot","target":1031,"seq":811}
+27691    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}
+27692 <- result 11 queued
+27877 <- result 11 ok
+ ❯ packages/client/test/edges.test.ts:174:57
+    172|     try {
+    173|       for (const [name, play] of scenarios) {
+    174|         try { await play(p, rtt); } catch (err) { throw new Error(`"${…
+       |                                                         ^
+    175|       }
+    176|     } finally { p.close(); }
+
+Caused by: AssertionError: expected 2 to be greater than 2
+ ❯ RANGER packages/client/test/edges.test.ts:158:35
+ ❯ packages/client/test/edges.test.ts:174:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  packages/client/test/edges.test.ts > edges > ranger at 200 ms round trip
+Error: "shoots on the run, strafing and jumping, without losing a press": expected 2 to be greater than 2
+39387 -> {"t":"cast","req":8,"abil":"quick_shot","target":1031,"seq":651}
+39582    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}
+39661 <- result 8 queued
+39921 <- result 8 ok
+40406 -> {"t":"cast","req":9,"abil":"quick_shot","target":1031,"seq":712}
+40585    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}
+40660 <- result 9 queued
+40888 <- result 9 ok
+41372 -> {"t":"cast","req":10,"abil":"quick_shot","target":1031,"seq":770}
+41603    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}
+41662 <- result 10 queued
+41863 <- result 10 ok
+42368 -> {"t":"cast","req":11,"abil":"quick_shot","target":1031,"seq":829}
+42590    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}
+42605 <- result 11 queued
+42846 <- result 11 ok
+ ❯ packages/client/test/edges.test.ts:174:57
+    172|     try {
+    173|       for (const [name, play] of scenarios) {
+    174|         try { await play(p, rtt); } catch (err) { throw new Error(`"${…
+       |                                                         ^
+    175|       }
+    176|     } finally { p.close(); }
+
+Caused by: AssertionError: expected 2 to be greater than 2
+ ❯ RANGER packages/client/test/edges.test.ts:158:35
+ ❯ packages/client/test/edges.test.ts:174:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed (6)
+   Start at  02:29:08
+   Duration  43.86s (tests 91%, transform 7%, import 2%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/edges.test.ts,title=packages/client/test/edges.test.ts > edges > ranger at 0 ms round trip,line=174,column=57::Error: "shoots on the run, strafing and jumping, without losing a press": expected 2 to be greater than 2%0A23773 -> {"t":"cast","req":8,"abil":"quick_shot","target":1031,"seq":595}%0A23861 <- result 8 queued%0A23964    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}%0A24019 <- result 8 ok%0A24783 -> {"t":"cast","req":9,"abil":"quick_shot","target":1031,"seq":656}%0A24823 <- result 9 queued%0A24981    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}%0A25040 <- result 9 ok%0A25859 -> {"t":"cast","req":10,"abil":"quick_shot","target":1031,"seq":720}%0A25900 <- result 10 queued%0A25986    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}%0A26026 <- result 10 ok%0A26785 -> {"t":"cast","req":11,"abil":"quick_shot","target":1031,"seq":776}%0A26822 <- result 11 queued%0A26987    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}%0A27043 <- result 11 ok%0A ❯ packages/client/test/edges.test.ts:174:57%0A%0ACaused by: Caused by: AssertionError: expected 2 to be greater than 2%0A ❯ RANGER packages/client/test/edges.test.ts:158:35%0A ❯ packages/client/test/edges.test.ts:174:15%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/edges.test.ts,title=packages/client/test/edges.test.ts > edges > ranger at 120 ms round trip,line=174,column=57::Error: "shoots on the run, strafing and jumping, without losing a press": expected 2 to be greater than 2%0A24476 -> {"t":"cast","req":8,"abil":"quick_shot","target":1031,"seq":629}%0A24674 <- result 8 queued%0A24688    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}%0A24872 <- result 8 ok%0A25487 -> {"t":"cast","req":9,"abil":"quick_shot","target":1031,"seq":689}%0A25695    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}%0A25745 <- result 9 queued%0A25905 <- result 9 ok%0A26486 -> {"t":"cast","req":10,"abil":"quick_shot","target":1031,"seq":749}%0A26684    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}%0A26685 <- result 10 queued%0A26890 <- result 10 ok%0A27506 -> {"t":"cast","req":11,"abil":"quick_shot","target":1031,"seq":811}%0A27691    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}%0A27692 <- result 11 queued%0A27877 <- result 11 ok%0A ❯ packages/client/test/edges.test.ts:174:57%0A%0ACaused by: Caused by: AssertionError: expected 2 to be greater than 2%0A ❯ RANGER packages/client/test/edges.test.ts:158:35%0A ❯ packages/client/test/edges.test.ts:174:15%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/edges.test.ts,title=packages/client/test/edges.test.ts > edges > ranger at 200 ms round trip,line=174,column=57::Error: "shoots on the run, strafing and jumping, without losing a press": expected 2 to be greater than 2%0A39387 -> {"t":"cast","req":8,"abil":"quick_shot","target":1031,"seq":651}%0A39582    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}%0A39661 <- result 8 queued%0A39921 <- result 8 ok%0A40406 -> {"t":"cast","req":9,"abil":"quick_shot","target":1031,"seq":712}%0A40585    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}%0A40660 <- result 9 queued%0A40888 <- result 9 ok%0A41372 -> {"t":"cast","req":10,"abil":"quick_shot","target":1031,"seq":770}%0A41603    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}%0A41662 <- result 10 queued%0A41863 <- result 10 ok%0A42368 -> {"t":"cast","req":11,"abil":"quick_shot","target":1031,"seq":829}%0A42590    {"e":"local:cast","abil":"quick_shot","target":1031,"instant":true}%0A42605 <- result 11 queued%0A42846 <- result 11 ok%0A ❯ packages/client/test/edges.test.ts:174:57%0A%0ACaused by: Caused by: AssertionError: expected 2 to be greater than 2%0A ❯ RANGER packages/client/test/edges.test.ts:158:35%0A ❯ packages/client/test/edges.test.ts:174:15%0A%0A
