@@ -19,14 +19,14 @@ import type { Town, Towns } from './types.ts';
 const IDLE_MS = 3, SLICE_MS = 5, HURRY_MS = 12;
 /** Walls went up in the last tick: what has to follow comes in the next ones, a step in each. */
 const crowded = new WeakMap<Zone, { at: Round; step: number }>();
-function follow(zone: Zone): boolean { const c = crowded.get(zone); if (!c) return false; AFTER[c.step]!(zone, c.at); if (++c.step >= AFTER.length) crowded.delete(zone); return true; }
+function follow(zone: Zone, more: () => boolean): boolean { const c = crowded.get(zone); if (!c) return false; if (AFTER[c.step]!(zone, c.at, more) && ++c.step >= AFTER.length) crowded.delete(zone); return true; }
 /** Begin when somebody comes this near; closer than that it is late. */
 const SEEN_M = 900, LATE_M = 210;
 /** Whoever comes from further away finds it thought out. */
 const AHEAD_M = 2500;
 
 export function raiseTowns(w: Towns): void {
-  const { zone } = w; if (follow(zone)) return;
+  const { zone } = w; const till = performance.now() + SLICE_MS; if (follow(zone, () => performance.now() < till)) return;
   let next: Town | null = null, best = Infinity, ahead: Town | null = null, bestAhead = Infinity;
   for (const t of w.all.values()) {
     // Nobody puts up a post where the Host has a camp, or has just had one.
@@ -42,7 +42,7 @@ export function raiseTowns(w: Towns): void {
   if (next) { const ready = isLaidOut(next.s), layout = layoutWithin(next.s, more); if (layout && ready) raise(w, next, layout); } else if (ahead) planWithin(ahead.s, more);
 }
 /** Now, whatever it takes: for tests and dev commands. */
-export function raiseNow(w: Towns, t: Town): void { while (follow(w.zone)); settled(w, t, () => true); for (let i = 0; i < 3 && t.builtKey !== layoutKey(t.s); i++) raise(w, t, layoutWithin(t.s, () => true)!); while (follow(w.zone)); }
+export function raiseNow(w: Towns, t: Town): void { while (follow(w.zone, () => true)); settled(w, t, () => true); for (let i = 0; i < 3 && t.builtKey !== layoutKey(t.s); i++) raise(w, t, layoutWithin(t.s, () => true)!); while (follow(w.zone, () => true)); }
 
 /** A town out of an old save finds its buildings a place in the new plan before anybody sees it. */
 function settled(w: Towns, t: Town, more: () => boolean): boolean {
