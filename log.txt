@@ -16,8 +16,13 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+Running 2 tests using 1 worker
 
-  -  1 tests/e2e/frames.spec.ts:22:1 › frames per second, scene by scene
+(node:3237) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    ping 141 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 169 ms
+  ✓  1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (17.5s)
+    moved locally after 26 ms, server confirmed after 272 ms
+  ✓  2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (5.1s)
 
-  1 skipped
+  2 passed (50.4s)
