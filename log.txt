@@ -1,12 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 7650ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 7040ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 3278ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 3213ms
 
  Test Files  1 passed (1)
-      Tests  28 passed (28)
-   Start at  19:21:03
-   Duration  11.24s (tests 69%, transform 26%, import 6%)
+      Tests  8 passed (8)
+   Start at  19:21:22
+   Duration  6.39s (tests 52%, transform 39%, import 9%)
 
