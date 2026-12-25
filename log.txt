@@ -1,26 +1,74 @@
-server stood still for 967 ms at tick 1
-33 s: ground ready
-43 s: everybody is there
-60 people on 10 km by 10 km, 3 of them flying, 0 to 200 ms, 4 min
-min 1: tick mean 11.8, p95 21.2, max 37 ms, cpu per tick 22.6 (p95 53.3) ms, skipped 0; heap 273, rss 951 MB; 60 players, 6235 enemies (889 awake), 1328 cells, 2225 blocks; load 0.9
-min 2: tick mean 9.8, p95 14.2, max 33 ms, cpu per tick 17.1 (p95 27.5) ms, skipped 0; heap 277, rss 982 MB; 60 players, 5641 enemies (749 awake), 1250 cells, 1925 blocks; load 0.4
-min 3: tick mean 8.6, p95 12.4, max 22 ms, cpu per tick 14.3 (p95 21.1) ms, skipped 0; heap 277, rss 981 MB; 60 players, 5261 enemies (744 awake), 1149 cells, 1637 blocks; load 1.1
-min 4: tick mean 8.7, p95 12.8, max 22 ms, cpu per tick 14.1 (p95 19.5) ms, skipped 0; heap 280, rss 990 MB; 60 players, 4972 enemies (725 awake), 1118 cells, 1534 blocks; load 0.7
-69.5 km on foot, 1.8 of them swimming, 32.5 km in the air
-288638 snapshots, 98 corrections above 5 cm, worst 77.4 cm; this process froze 1 times; 0 disconnected; traffic down 10.4 KB/s each
-   51 walking at -2657, 2019 28.5 cm: ack 1559 (+3), 10 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.18/0.01/-0.22, input 0.62/0.79, dashes 0
-   51 walking at -2657, 2019 33.0 cm: ack 1562 (+3), 10 pending, 53 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.21/0.01/-0.26, input 0.62/0.79, dashes 0
-   51 walking at -2657, 2020 22.0 cm: ack 1564 (+2), 11 pending, 46 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.14/0.00/-0.17, input 0.62/0.79, dashes 0
-   51 walking at -2657, 2019 44.0 cm: ack 1568 (+4), 10 pending, 49 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.28/0.01/-0.34, input 0.62/0.79, dashes 0
-   51 walking at -2657, 2019 33.0 cm: ack 1571 (+3), 10 pending, 53 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.21/0.01/-0.26, input 0.62/0.79, dashes 0
-   51 walking at -2657, 2020 22.0 cm: ack 1573 (+2), 11 pending, 46 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.14/0.00/-0.17, input 0.62/0.79, dashes 0
-   51 walking at -2657, 2020 44.0 cm: ack 1577 (+4), 10 pending, 54 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.28/0.01/-0.34, input 0.62/0.79, dashes 0
-   51 walking at -2657, 2020 33.0 cm: ack 1580 (+3), 10 pending, 47 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.21/0.01/-0.25, input 0.62/0.79, dashes 0
-   51 walking at -2657, 2020 33.0 cm: ack 1583 (+3), 10 pending, 51 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.22/0.01/-0.25, input 0.62/0.79, dashes 0
-   51 walking at -2657, 2020 22.0 cm: ack 1585 (+2), 11 pending, 49 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.15/0.00/-0.16, input 0.62/0.79, dashes 0
-   51 walking at -2657, 2020 43.9 cm: ack 1589 (+4), 10 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.30/0.01/-0.32, input 0.62/0.79, dashes 0
-   51 walking at -2657, 2020 32.8 cm: ack 1592 (+3), 10 pending, 52 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.23/0.01/-0.23, input 0.62/0.79, dashes 0
-   51 walking at -2657, 2020 32.7 cm: ack 1595 (+3), 10 pending, 47 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.24/0.01/-0.23, input 0.62/0.79, dashes 0
-   51 walking at -2657, 2020 21.7 cm: ack 1597 (+2), 11 pending, 50 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.16/0.00/-0.15, input 0.62/0.79, dashes 0
-   51 walking at -2657, 2020 32.3 cm: ack 1600 (+3), 11 pending, 48 ms after the last snapshot, was {"spd":6.6,"dT":0,"g":true}, is {"spd":6.6,"dT":0,"g":true}, off -0.25/0.01/-0.21, input 0.62/0.79, dashes 0
-heap from minute 2 to the end: +2.7 MB on 4 cores
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlements.test.ts (21 tests) 9991ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1757ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 2205ms
+   ✓ running it (6)
+     ✓ lets somebody run one place only 509ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 368ms
+     ✓ sends coaches between places that have stables 523ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 440ms
+     ✓ leave something to mend when nobody holds them 308ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 402ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 14ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 8970ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 6064ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 320ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1772ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 4293ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 663ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 356ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 403ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 153ms
+ ✓ packages/server/test/dmMock.test.ts (35 tests) 105ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46182ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 486ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9583ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 904ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35104ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 7ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 66130ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 5267ms
+     ✓ never disagrees with the server about a town that grows around a running player 21314ms
+     ✓ slides out from under a house that goes up right where I stand 6334ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2042ms
+     ✓ never disagrees with the server about a town that grows around a running player 23157ms
+     ✓ slides out from under a house that goes up right where I stand 8014ms
+ ✓ packages/client/test/adaptive.test.ts (12 tests) 23ms
+ ✓ packages/server/test/openRoads.test.ts (4 tests) 22767ms
+   ✓ the roads of the continent (4)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 4043ms
+     ✓ see garrisons only where a hold stands on them 642ms
+     ✓ are crossed by the Host, and not used by it 359ms
+     ✓ are walked from end to end, and nobody goes for the traveller 17201ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 10ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 328ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 4129ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 3618ms
+ ✓ packages/client/test/stall.test.ts (1 test) 405ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 403ms
+ ✓ packages/shared/test/continent.test.ts (2 tests) 37ms
+
+ Test Files  16 passed (16)
+      Tests  496 passed (496)
+   Start at  04:10:37
+   Duration  175.42s (tests 94%, import 3%, transform 3%)
+
