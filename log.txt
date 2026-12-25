@@ -1,55 +1,81 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/living.test.ts (13 tests) 1394ms
-   ✓ spawns follow the node (2)
-     ✓ replaces the garrison, leaves unrelated camps alone, and never appears on top of players 473ms
- ✓ packages/server/test/party.test.ts (17 tests) 1756ms
-   ✓ private copies (10)
-     ✓ show whoever has left the party the door 309ms
-     ✓ leave nothing behind 918ms
- ✓ packages/client/test/quick-batch.test.ts (7 tests) 282ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 3942ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 924ms
-     ✓ a commander alone does not bring the walls down, and the chance passes 370ms
-   ✓ safe ground (3)
-     ✓ no enemy ever stands in a town, and players inside are never noticed 319ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 2252ms
- ✓ packages/server/test/bank.test.ts (6 tests) 278ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
+ ✓ packages/server/test/finds.test.ts (93 tests) 132282ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 707ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2139ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1617ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 441ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 663ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 985ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1061ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 739ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 580ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2135ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1390ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1955ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1470ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2244ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 904ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1763ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 4039ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1469ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 826ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1895ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 702ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 798ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 596ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 568ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 414ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1472ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 659ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1424ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 412ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 550ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1203ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 553ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 949ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 2968ms
+     ✓ finds and settles everything there is in hollowdown 8492ms
+     ✓ finds and settles everything there is in sallowfen 3713ms
+     ✓ finds and settles everything there is in elderwood 5186ms
+     ✓ finds and settles everything there is in skerrow 3964ms
+     ✓ finds and settles everything there is in dawnreach 7033ms
+     ✓ finds and settles everything there is in highmarch 6521ms
+     ✓ finds and settles everything there is in amberveldt 8019ms
+     ✓ finds and settles everything there is in jadewater 11068ms
+     ✓ finds and settles everything there is in sunscar 5156ms
+     ✓ finds and settles everything there is in frostmere 4658ms
+     ✓ finds and settles everything there is in gloamwood 4227ms
+     ✓ finds and settles everything there is in palewaste 3502ms
+     ✓ finds and settles everything there is in cinderlands 4867ms
+     ✓ finds and settles everything there is in stormcrown 3255ms
+     ✓ finds and settles everything there is in wyrmspine 2305ms
+     ✓ finds and settles everything there is in riven 3578ms
+     ✓ is told by whoever knew the name on a stone, once 784ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1079ms
 
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 2878ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1421ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1217ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2401ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 981ms
-     ✓ draws the whole of it as one well-formed picture 1388ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 806ms
- ✓ packages/shared/test/guardrails.test.ts (8 tests) 10ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 10ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 11027ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1366ms
-     ✓ keep out of towns and off waystones, and out of deep water 8842ms
- ✓ packages/client/test/town-houses.test.ts (2 tests) 5912ms
-   ✓ the houses of a town (2)
-     ✓ turn no wall without a window to anybody 3567ms
-     ✓ wear the colours of their country, walls and roof 2344ms
- ✓ packages/client/test/looks.test.ts (4 tests) 9ms
- ✓ packages/shared/test/validation.test.ts (2 tests) 21ms
- ✓ packages/client/test/finds.test.ts (3 tests) 10ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 8ms
-
- Test Files  16 passed (16)
-      Tests  112 passed (112)
-   Start at  12:47:50
-   Duration  50.45s (tests 63%, import 20%, transform 17%)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  12:46:32
+   Duration  137.07s (tests 97%, transform 3%, import 1%)
 
