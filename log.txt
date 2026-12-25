@@ -16,18 +16,33 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 7 tests using 1 worker
+Running 17 tests using 1 worker
 
-(node:2983) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m2-warrior.spec.ts:17:3 › M2 warrior › Savage Strike: answers inside the key event, then hurts, bleeds and builds rage @smoke (2.1s)
-  ✓  2 tests/e2e/m2-warrior.spec.ts:37:3 › M2 warrior › Cleave hits everything in front @smoke (3.5s)
-  ✓  3 tests/e2e/m2-warrior.spec.ts:58:3 › M2 warrior › Shield Bash interrupts the Cultist and stuns it (2.1s)
-  ✓  4 tests/e2e/m2-warrior.spec.ts:84:3 › M2 warrior › Taunt pulls an enemy off a friend (5.5s)
-  ✓  5 tests/e2e/m2-warrior.spec.ts:112:3 › M2 warrior › Defensive Stance switches on and off (2.3s)
-  ✓  6 tests/e2e/m2-warrior.spec.ts:121:3 › M2 warrior › picture: the blow, the number and the flash share one frame (6.3s)
-crowd: 25 players, 31 enemies, 41 fighting, 356 hits in 8 s; js 3.2 ms (sim 0.5, actors 1.0, env 0.2, ui+fx 1.6), render 2.1 ms, 143 draws, 681k tris, 31 kB/s
-crowd: 2.2 fps with every frame drawn, on ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
-  ✓  7 tests/e2e/m4-crowd.spec.ts:18:1 › 25 players storm a citadel and the frame stays cheap (43.8s)
+    ping 141 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 129 ms
+  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (17.6s)
+    moved locally after 51 ms, server confirmed after 339 ms
+  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (4.3s)
+  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (4.8s)
+  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (21.0s)
+  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (2.8s)
+  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (5.1s)
+  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (7.8s)
+  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (4.1s)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (6.3s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.6s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.2s)
+  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (3.7s)
+    roaming: {"moved":7,"frames":649,"reversals":0,"tooFast":0}
+  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (16.8s)
+    remote sprint: {"moved":1,"frames":250,"reversals":0,"tooFast":0}, drawn at 6.59 m/s
+  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (9.8s)
+  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (3.0s)
+  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (3.1s)
+  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (18.3s)
 
-  7 passed (1.5m)
+  17 passed (2.8m)
