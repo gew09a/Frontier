@@ -1,0 +1,142 @@
+0:00  L28  level   level 28
+0:00  L28  place   Saltgate
+0:00  L28  place   Last Shade
+0:00  L28  person  Orru Nine-Fathom
+0:00  L28  person  The Well Rope
+0:00  L28  person  Teo Two-Fathom
+0:01  L28          -> a golden mark: The Well Rope (0 m)
+0:11  L28  quest   It's Sweating
+        offered at level 28, meant for 28
+0:20  L28  quest   They Dig
+        offered at level 28, meant for 29
+0:22  L28          -> a golden mark: Orru Nine-Fathom (3 m)
+0:48  L28  quest   The First One's on the Law
+        offered at level 28, meant for 28
+0:49  L28          -> It's Sweating: Jars pitched (139 m)
+0:57  L28  person  Bessa Eight-Fathom
+0:58  L28  person  Dova Five-Fathom
+1:09  L28  place   The Dry Side
+1:10  L28  foe     Bailiff Bird
+1:14  L28  foe     Salt Dog
+1:32  L28  foe     Sand Scorpion
+1:59  L28          -> The First One's on the Law: Jars pitched (12 m)
+2:53  L28          -> to Orru Nine-Fathom with The First One's on the Law (119 m)
+3:32  L28  done    The First One's on the Law
+3:34  L28          -> to The Well Rope with It's Sweating (1 m)
+3:41  L28          -> a golden mark: Teo Two-Fathom (10 m)
+4:09  L28  quest   Next Case
+        offered at level 28, meant for 30
+4:12  L28          -> a golden mark: Rufa Six-Fathom (21 m)
+4:13  L28  person  Rufa Six-Fathom
+4:42  L28  quest   It Rattles
+        offered at level 28, meant for 29
+4:45  L28          -> a golden mark: Bessa Eight-Fathom (113 m)
+5:20  L28  quest   Eight, and Three More
+        offered at level 28, meant for 28
+5:22  L28          -> It Rattles: False cups tipped out (185 m)
+5:49  L28  place   Colossus Feet
+5:54  L28  foe     Pebble Slinger
+6:15  L28  foe     Pebble Man
+7:53  L28          -> It Rattles: Pebble men spoken to (15 m)
+8:47  L28          -> to Rufa Six-Fathom with It Rattles (265 m)
+10:08  L28  done    It Rattles
+10:11  L28          -> a golden mark: The Well Rope (16 m)
+10:22  L28  quest   Feast of Pebbles
+        offered at level 28, meant for 30
+10:24  L28          -> Eight, and Three More: Well cords counted (178 m)
+10:46  L28  foe     Thirst Beetle
+10:47  L28  place   The Thorn Flats
+12:12  L28          -> They Dig: Salt dogs slain (15 m)
+14:32  L28          -> to The Well Rope with They Dig (238 m)
+15:29  L28          -> to Bessa Eight-Fathom with Eight, and Three More (47 m)
+15:56  L28  done    Eight, and Three More
+16:23  L28  quest   Oil
+        offered at level 28, meant for 29
+16:24  L28          -> a golden mark: Orru Nine-Fathom (119 m)
+16:55  L28  quest   Somebody Who Isn't From Here
+        offered at level 28, meant for 29
+16:57  L28          -> Oil: Jars of "oil" (235 m)
+17:49  L28  foe     Officer of the Measure
+18:02  L28  foe     Measure Crossbow
+19:26  L28          -> Oil: Customs men dealt with (15 m)
+22:31  L28          -> to Bessa Eight-Fathom with Oil (352 m)
+22:53  L28          by waystone from Stone north of Last Shade to Last Shade
+23:17  L28  done    Oil
+23:19  L28          -> to Juna Thirty-Fathom with Somebody Who Isn't From Here (868 m)
+23:26  L28          by waystone from Last Shade to Stone north of Last Shade
+23:58  L28  place   The Red Bowl
+24:00  L28  foe     Host Crossbow
+24:00  L28  foe     Handprint Pike
+24:02  L28  foe     Toll Captain
+24:03  L28  foe     Pay-Chest Scorpion
+24:03  L28  foe     Twice-Fired
+24:07  L28  foe     Ash Hound
+24:09  L28  person  Edda Bell
+24:35  L28  foe     Dust Devil
+24:40  L28  foe     Night Scorpion
+25:01  L28  person  Isko One-Fathom
+25:03  L28  person  Juna Thirty-Fathom
+25:20  L28  done    Somebody Who Isn't From Here
+25:42  L28  quest   The Spilled Cup
+        offered at level 28, meant for 30
+26:08  L28  quest   Who Would Buy It?
+        offered at level 28, meant for 30
+26:10  L28          -> a golden mark: Isko One-Fathom (12 m)
+26:37  L28  quest   A Hand Lower
+        offered at level 28, meant for 30
+26:39  L28          -> a golden mark: Senna Three-Fathom (204 m)
+26:44  L28  person  Ume Nine-Fathom
+26:46  L28  person  Sela Seven-Fathom
+26:52  L28  person  Osmer Ten-Fathom
+26:53  L28  person  The Slate
+26:53  L28  person  Lio Fathomless
+26:53  L28  person  Corro Six-Fathom
+26:53  L28  person  Bo Fathomless
+27:00  L28  person  Pavo Four-Fathom
+27:01  L28  person  Senna Three-Fathom
+27:27  L28  quest   Sand in a Hurry
+        offered at level 28, meant for 30
+27:29  L28          nothing to do, looking for a fight
+27:31  L28  person  Otta Eleven-Fathom
+28:08  L28          nothing to do, looking for a fight
+28:22  L28          nothing to do, looking for a fight
+28:43  L28          nothing to do, looking for a fight
+29:10  L28          nothing to do, looking for a fight
+29:38  L28          nothing to do, looking for a fight
+track 2215,3703 2215,3703 2215,3703 2215,3703 2215,3703 2214,3702 2214,3702 2214,3702 2214,3702 2214,3702 2214,3703 2189,3724 2158,3734 2127,3747 2112,3775 2105,3789 2106,3784 2088,3756 2071,3729 2056,3729 2058,3740 2058,3741 2058,3741 2056,3734 2058,3730 2072,3734 2085,3764 2099,3786 2097,3802 2097,3802 2101,3798 2096,3784 2085,3754 2070,3727 2056,3729 2066,3736 2096,3746 2129,3740 2160,3731 2191,3719 2213,3703 2213,3703 2213,3703 2213,3703 2213,3703 2211,3711 2211,3711 2211,3711 2211,3711 2211,3711 2211,3711 2201,3699 2200,3694 2200,3694 2200,3694 2200,3694 2200,3694 2200,3694 2191,3718 2162,3731 2162,3731 2162,3731 2162,3731 2162,3731 2162,3731 2148,3742 2172,3766 2195,3789 2218,3813 2230,3842 2231,3875 2244,3892 2244,3892 2244,3892 2244,3892 2244,3892 2254,3905 2277,3929 2292,3951 2299,3946 2299,3946 2299,3946 2294,3953 2298,3962 2298,3962 2313,3971 2300,3963 2317,3966 2313,3968 2313,3968 2313,3968 2320,3967 2331,3968 2307,3964 2294,3956 2289,3963 2289,3967 2286,3976 2283,4003 2283,4003 2283,4003 2283,4003 2283,4003 2300,4015 2303,4017 2317,4024 2309,4014 2287,3990 2264,3966 2241,3942 2231,3912 2231,3879 2231,3846 2222,3816 2199,3793 2176,3769 2152,3746 2169,3728 2197,3711 2200,3694 2200,3694 2200,3694 2200,3694 2213,3701 2213,3701 2214,3700 2228,3671 2229,3638 2228,3605 2226,3572 2206,3547 2183,3525 2197,3512 2221,3489 2248,3471 2275,3453 2282,3447 2282,3447 2288,3440 2309,3417 2308,3418 2308,3418 2308,3418 2323,3400 2321,3401 2298,3424 2283,3443 2296,3436 2296,3436 2303,3432 2303,3432 2301,3421 2300,3410 2300,3414 2300,3414 2300,3414 2316,3427 2325,3433 2324,3435 2318,3449 2318,3449 2316,3456 2316,3456 2316,3456 2316,3456 2316,3456 2316,3456 2295,3431 2272,3408 2264,3397 2262,3394 2261,3389 2261,3389 2261,3389 2261,3389 2248,3403 2234,3432 2232,3465 2231,3498 2231,3531 2229,3564 2229,3597 2229,3630 2229,3663 2225,3696 2216,3701 2214,3704 2186,3721 2162,3731 2162,3731 2162,3731 2162,3731 2162,3731 2162,3731 2162,3731 2162,3731 2162,3731 2163,3731 2193,3717 2213,3703 2213,3703 2213,3703 2213,3703 2213,3703 2223,3690 2227,3657 2229,3625 2229,3592 2229,3559 2229,3526 2228,3493 2226,3460 2223,3427 2206,3400 2183,3377 2170,3367 2172,3366 2164,3356 2164,3347 2164,3347 2164,3333 2159,3339 2134,3318 2120,3307 2120,3309 2118,3304 2113,3303 2111,3302 2099,3293 2100,3294 2116,3304 2140,3326 2161,3342 2162,3353 2181,3341 2212,3331 2235,3316 2247,3285 2262,3256 2280,3228 2295,3199 2309,3169 2323,3140 2342,3130 2368,3130 2336,3133 2311,3153 2295,3182 2280,3211 2266,3241 2239,3258 2206,3258 2173,3258 2147,3258 2129,3258 2109,3267 2134,3289 2161,3305 2192,3314 2220,3330 2252,3337 2285,3338 2318,3338 2338,3327 2338,3332 2338,3331 2340,3309 2340,3309 2346,3296 2346,3296 2346,3296 2330,3276 2308,3252 2285,3228 2295,3197 2304,3177 2195,3716 2166,3730 2162,3731 2162,3731 2165,3730 2195,3716 2305,3175 2316,3154 2331,3125 2345,3095 2358,3065 2372,3035 2386,3005 2401,2976 2407,2957 2424,2928 2440,2899 2453,2869 2469,2840 2490,2815 2514,2792 2541,2773 2568,2755 2591,2731 2605,2702 2622,2673 2624,2671 2624,2671 2624,2671 2624,2671 2624,2671 2624,2671 2624,2671 2624,2671 2624,2671 2624,2671 2624,2671 2624,2671 2624,2671 2615,2677 2615,2677 2615,2677 2615,2677 2615,2677 2619,2674 2645,2655 2676,2643 2694,2635 2724,2621 2739,2604 2739,2604 2739,2604 2739,2604 2739,2604 2744,2605 2773,2591 2803,2579 2826,2577 2826,2580 2826,2580 2826,2580 2826,2580 2837,2580 2854,2575 2851,2576 2856,2576 2856,2576 2856,2576 2856,2576 2859,2584 2860,2587 2860,2587 2860,2587 2860,2587 2860,2587 2884,2593 2884,2596 2884,2596 2884,2596 2884,2596 2892,2598 2891,2609 2891,2609 2891,2609
+
+mage: level 28 after 30 min, 0 deaths, 31 kills, 5 quests, 41182 coins; xp discovery 6460, kill 11468, quest 34530
+levels: 28 at 0:00  28 at 0:00
+more than 3 min without news: 6:15-10:08 after Pebble Man; 10:47-15:56 after The Thorn Flats; 18:02-23:17 after Measure Crossbow
+time: walk 47%, fight 15%, read 21%, rest 10%, work 4%, idle 4%, dead 0%; words 18% of it all, the rest of the reading is buttons and lessons (offers 14.0%, rewards 3.7%, buttons 2.7%, shops 0.2%); walking with nobody and nothing near 146 s
+min  walk fight read rest work  alone  where | new
+  0    10    0   44    0    0     2  Last Shade | level level 28; place Saltgate; place Last Shade; person Orru Nine-Fathom; person The Well Rope; person Teo Two-Fathom; quest It's Sweating; quest They Dig; quest The First One's on the Law; person Bessa Eight-Fathom; person Dova Five-Fathom
+  1    30    9    0   10    8     8  Last Shade, The Dry Side | place The Dry Side; foe Bailiff Bird; foe Salt Dog; foe Sand Scorpion
+  2    35    9    0    0   12     7  The Dry Side | 
+  3    21    0   36    0    0     7  The Dry Side, Last Shade | done The First One's on the Law
+  4    13    0   44    0    0     1  Last Shade | quest Next Case; person Rufa Six-Fathom; quest It Rattles
+  5    30    8   20    0    0    15  Last Shade, Colossus Feet | quest Eight, and Three More; place Colossus Feet; foe Pebble Slinger
+  6    14   20    0   23    3     0  Colossus Feet | foe Pebble Man
+  7    19   17    0   11   11     0  Colossus Feet | 
+  8    24   22    0   10    2     7  Colossus Feet | 
+  9    53    0    7    0    0    17  Colossus Feet, Last Shade | 
+ 10    36    0   18    0    2    18  Last Shade, The Thorn Flats | done It Rattles; quest Feast of Pebbles; foe Thirst Beetle; place The Thorn Flats
+ 11    29    9    0    9   10     1  The Thorn Flats | 
+ 12    19   25    0   10    4     2  The Thorn Flats | 
+ 13    15   26    0   17    1     3  The Thorn Flats | 
+ 14    31   17    0   10    0     1  The Thorn Flats | 
+ 15    31    0   27    0    0    20  Last Shade | done Eight, and Three More
+ 16    12    0   45    0    0     1  Last Shade | quest Oil; quest Somebody Who Isn't From Here
+ 17    53    7    0    0    0    19  Last Shade, The Thorn Flats | foe Officer of the Measure
+ 18    20   29    0    2    8     0  The Thorn Flats | foe Measure Crossbow
+ 19    47    0    0    5    6     0  The Thorn Flats | 
+ 20    60    0    0    0    0     0  The Thorn Flats | 
+ 21    54    6    0    0    0     0  The Thorn Flats | 
+ 22    29   14    2    9    1     2  The Thorn Flats, Last Shade | 
+ 23    41    0   14    0    0     3  Last Shade, The Thorn Flats, The Red Bowl | done Oil; place The Red Bowl
+ 24    60    0    0    0    0     4  The Red Bowl, Saltgate | foe Host Crossbow; foe Handprint Pike; foe Toll Captain; foe Pay-Chest Scorpion; foe Twice-Fired; foe Ash Hound; person Edda Bell; foe Dust Devil; foe Night Scorpion
+ 25     5    0   55    0    0     0  Saltgate | person Isko One-Fathom; person Juna Thirty-Fathom; done Somebody Who Isn't From Here; quest The Spilled Cup
+ 26    22    0   34    0    0     0  Saltgate | quest Who Would Buy It?; quest A Hand Lower; person Ume Nine-Fathom; person Sela Seven-Fathom; person Osmer Ten-Fathom; person The Slate; person Lio Fathomless; person Corro Six-Fathom; person Bo Fathomless
+ 27    18   10   24    6    1     4  Saltgate | person Pavo Four-Fathom; person Senna Three-Fathom; quest Sand in a Hurry; person Otta Eleven-Fathom
+ 28     7   25    0   21    1     2   | 
+ 29     5   18    0   32    1     2   | 
