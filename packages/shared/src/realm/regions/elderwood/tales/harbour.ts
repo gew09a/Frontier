@@ -25,7 +25,7 @@ export const HARBOUR: Readonly<Record<string, TaleDraft>> = {
     calls: 'I shall protest a little as we go! Kindly take no notice!',
     wait: 'I shall protest a little as we go. Kindly take no notice.',
     done: 'He\'s round the back with his feet in a bucket, telling my girls about double entry. They\'re spellbound.\n\nHe\'s got a ledger, and he went pink. He says it\'d be better if we had it from the paper.',
-    goals: [escort('ambrose', 'mossmouth', [['tapper', 'company_shot'], ['tapper', 'tapper']], 17, 'Ambrose Finch stolen', 'That is a tan pit. That is really the most dreadful smell. I don\'t believe I have ever been so glad of anything.')], pay: { gear: ['back', 'wrists'] },
+    goals: [escort('ambrose', 'mossmouth', [['tapper'], ['company_shot'], ['tapper']], 17, 'Ambrose Finch stolen', 'That is a tan pit. That is really the most dreadful smell. I don\'t believe I have ever been so glad of anything.')], pay: { gear: ['back', 'wrists'] },
   },
   in_writing: {
     level: 17, name: 'Somebody Said Yes', giver: 'petra', after: ['clerk'],

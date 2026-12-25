@@ -25,7 +25,7 @@ Status and design notes of the `party` stream. The last part explains how to bui
 | `client/src/render/vfx/hazards.ts` | waves, tolls, pages, barrels, jets |
 | `client/src/audio/hall.ts` | rooms, doors, water and fights by ear |
 | `client/src/ui/map/hall*.ts`, `ui/parts/{halls,partyFrames,partyMenu}.ts` | plan, tracker, frames |
-| `tests/bots/dungeon.ts` | plays it: `npx tsx tests/bots/dungeon.ts bosses 3 12 steady`, or `solo`, `all`, `warrior,mage 2 12 --optional` |
+| `tests/bots/dungeon.ts` | plays it: `npx tsx tests/bots/dungeon.ts bosses 3 14 ordinary`, or `solo`, `all`, `warrior,mage 2 14 --optional --ordinary` |
 
 ## Another dungeon, step by step
 1. **Name it.** One id in `DungeonId` and one line in `DUNGEONS` (`shared/src/dungeons/index.ts`), one in `ZONES`. The id is a zone id as well. `site` is the place on the continent where its door stands.
@@ -42,6 +42,25 @@ Status and design notes of the `party` stream. The last part explains how to bui
 8. **Loot**: every boss and box names a table of `shared/src/items/tables.ts` (docs/gear.md), a level, coins and goods. Each player rolls alone. Whatever has a name of its own goes into `items/uniques/`. `server/src/world/instances/loot.ts` is the one place that makes items out of it.
 9. **Play it with bots**, then yourself. Aims: steady bots win every boss at the first try alone in 70 to 120 seconds with a third of their health left; bots that step out of nothing die to every boss.
 10. A door: a front in `env/kit/` and a line in `characters/bodies/fixtures.ts` (`door_<id>`).
+
+## The abbey for somebody alone
+Measured on 25 December, by an ordinary player: sees things 0.6 seconds late, and every fourth of them not at all. "The Abbot's Bell" is for level 14, so that is the level that counts. How often each boss falls at the first try (32 fights each):
+
+| level 14 | Gudgeon | Scrivener | Precentor | Cellarer | Abbot |
+|---|---|---|---|---|---|
+| warrior | 100 % | 100 % | 100 % | 100 % | 100 % |
+| mage | 100 % | 97 % | 100 % | 100 % | 100 % |
+| ranger | 97 % | 100 % | 100 % | 100 % | 97 % |
+| two: warrior and ranger | 100 % | 100 % | 100 % | 100 % | 100 % |
+| two: mage and ranger | 100 % | 81 % | 100 % | 100 % | 75 % |
+
+Level 13, alone: 78 to 100 %, the lowest are the Scrivener for the ranger (78 %) and for the mage (84 %).
+
+**Why a lone mage and a lone ranger lost before.** Most of it was the scripted player, some of it was the abbey, and one thing was a fault of the game:
+- He did not know two of his own keys. Mage and ranger have had an interrupt (Hush, Rattling Shot) since the class kits; he let the Abbot finish the Last Rites every time. Nor did he jump in time when he stood beside the bell, walked against pews, and stood still in the water jets.
+- **Nobody could jump within 35 cm of a wall or a cliff.** The ground was judged by how steep it is around the feet, and a wall counts as very steep. So the toll caught whoever stood at the edge of the pit. It was so everywhere in the game since the new jump of 24 December.
+- **Groups woke each other.** In the tombs a patrol walked past two other groups, and somebody who shoots from twenty metres had all three at once; in the nave both aisles and the Precentor. They stand apart now, and `dungeons.test.ts` keeps it so.
+- The Abbot calls one novice to somebody alone, where he called two. No health and no blow has changed.
 
 ## For whoever writes quests
 `dungeonListeners` in `server/src/world/instances/script.ts` hears every event with the players who are inside. Of use in the abbey: `boss:gudgeon:down`, `boss:scrivener:down`, `boss:precentor:down`, `boss:cellarer:down` (optional), `boss:abbot:down`, `use:book_names` (the forty-one names), `use:book_cook` (hint to the cellar), `use:candlestick` (finds the reliquary), `use:chest_reliquary` (the Pilgrim's Token), `use:bell` (tying up the clapper: the end of the story, only there once the Abbot is down). Kills count like anywhere: enemy ids `drowned_brother`, `drowned_cantor`, `ink_scribe`, `crypt_warden`, `bell_thrall`, and the bosses by their own.

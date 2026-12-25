@@ -2,6 +2,7 @@ import { mulberry32 } from '@frontier/shared';
 import { PAL } from './palette.ts';
 import { block, cloth, dome, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
 import { crownTeeth, house, iron, lit, merlons, pennant, plank, PLASTER, stone, type Detail } from './carpentry.ts';
+import { gateLamp } from './fortress.ts';
 import { part, type Prop } from './prop.ts';
 
 /**
@@ -86,6 +87,7 @@ export function metroGate(_v: number, d: Detail): Prop {
   out.push(part(xf(block(6.4, 4.3, 2.1, { y0: 0 }), { p: [0, 5.2, 0] }), wall(24)), part(join(...[-1, 1].flatMap((s) => [xf(block(0.9, 1.0, 2.0, { y0: 0 }), { p: [s * 2.6, 4.5, 0] }), xf(block(0.75, 0.55, 2.0, { y0: 0 }), { p: [s * 1.85, 4.85, 0] })])), wall(8)));
   out.push(part(join(xf(block(6.5, 0.28, 2.3), { p: [0, 5.35, 0] }), xf(block(6.5, 0.3, 2.34), { p: [0, 9.5, 0] })), gold), ...crest(6.2, 9.65, 0.86, d, 0.7));
   out.push(part(join(...[-2.2, 2.2].flatMap((x) => [1, -1].map((z) => xf(block(0.8, 2.3, 0.12), { p: [x, 7.4, z * 1.08] })))), lit));
+  out.push(...gateLamp(4.1, -0.45, 0.75, d));
   // The town's sun, a man's height across.
   out.push(part(xf(dome([[-1.05, -1.25], [1.05, -1.25], [1.4, 0.6], [0, 1.5], [-1.4, 0.6]], [{ s: 1, z: 0 }, { s: 0.88, z: 0.2 }, { s: 0.82, z: 0.1 }], 0.05), { p: [0, 7.45, 1.1] }), { c: (f) => (f.g < 11 ? GOLD : ROOF), v: 0.04, top: 0.2 }), part(xf(join(loft([{ y: 0, r: 0.46 }, { y: 0.08, r: 0.42 }], { n: 8 }), ...[0, 1, 2, 3, 4, 5, 6].map((i) => { const a = -1.5 + i * 0.5; return xf(block(0.15, 0.1, 0.44, { tx: 0.5 }), { p: [Math.sin(a) * 0.82, 0.03, -Math.cos(a) * 0.82], r: [0, -a, 0] }); })), { r: [Math.PI / 2, 0, 0], p: [0, 7.25, 1.24] }), { c: '#fff3d0', glow: 0.25, v: 0.03 }));
   // Bridge: a second storey of town above the road.
