@@ -1,17 +1,23 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/client/test/edges.test.ts (6 tests) 36278ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17834ms
-     ✓ ranger at 0 ms round trip 14260ms
-     ✓ mage at 120 ms round trip 19430ms
-     ✓ ranger at 120 ms round trip 15199ms
-     ✓ mage at 200 ms round trip 20538ms
-     ✓ ranger at 200 ms round trip 15481ms
+  -  1 tests/e2e/frames.spec.ts:22:1 › frames per second, scene by scene
 
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  20:21:54
-   Duration  39.08s (tests 93%, transform 6%, import 1%)
-
+  1 skipped
