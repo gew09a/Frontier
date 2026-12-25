@@ -1,90 +1,14 @@
-72:19  L14          -> Second Prize: Pens opened (266 m)
-72:54  L14  foe     Prize Cockerel
-72:55  L14  place   The Prize Field
-73:03  L14  foe     Prize Sow
-73:14  L14  foe     Prize Tup
-73:20  off the horse at -1128, 1966, 40 m from a road, 100%, by hollowdown:prize_sow 12 from 8 m
-74:04  L14          -> Second Prize: Prize animals seen to (0 m)
-74:50  L14          -> As If You Were Late: The den, looked into (254 m)
-track -3248,1452 -3216,1449 -3183,1444 -3179,1443 -3179,1443 -3179,1443 -3179,1443 -3177,1442 -3160,1440 -3157,1440 -3158,1440 -3156,1440 -3168,1440 -3174,1440 -3181,1440 -3188,1441 -3195,1441 -3201,1
 
-ranger: level 14 after 75 min, 2 deaths, 130 kills, 19 quests, 26621 coins, 31 rides, off again for a fight 18 times; xp discovery 6970, kill 17065, objective 3450, quest 24055
-levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 1:54  13 at 23:03  14 at 50:07
-more than 3 min without news: 23:03-27:25 after level 13; 57:47-62:17 after The Men: The men have arrived, and would like to know where the men are to sleep. (good); 65:43-71:43 after Courier's Should
-time: walk 57%, fight 19%, read 12%, rest 3%, work 4%, idle 4%, dead 0%; words 9% of it all, the rest of the reading is buttons and lessons (offers 5.6%, rewards 3.1%, buttons 2.2%, clothes 0.4%, less
-min  walk fight read rest work  alone  where | new
-  0    19   22    0   11    9     1  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
-  1    13    0    2    0   43     0  The Long Hedges, Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); level level 12
-  2    45    0   13    0    0     2  Third Milestone, The Long Hedges | done Nineteen Kitchens; gear Marksman's Drape (rare back 11); gear Marksman's Drape (rare back 11); quest The Fourth One Was Sto
-  3    33    0   27    0    0     0  The Long Hedges, Wethercross | person Perkin; person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; event At Large; person Tam Fle
-  4    60    0    0    0    0     0  Wethercross | 
-  5    39    0   17    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); skill Mark the Prey 1; skill Poison Arrow 3
-  6    31    0   24    0    0     0  Wethercross | quest Four Dozen Candles; person Abel Crouch; quest Digging the Wrong Way; quest Once a Month, on Foot; person Clemency Strake
-  7    45    9    0    0    3     5  Wethercross | person Ned Ostler; foe Down Wolf; foe Tor Ram; foe Downs Ghoul; foe Osier Bogling
-  8    42    5   10    0    1     0  Gallows Rise | place Gallows Rise; person Josse Tully; foe Gorged Ghoul; event Twenty; foe Mother Midden
-  9    19    0   13    0    0     0  Gallows Rise | event Twenty: By the books of the Host you have served for one day, with distinction. (good); done Digging the Wrong Way; gear Oxhide Strap of the K
- 10    10   28    9    0    3     0  Gallows Rise | gear Oxhide Strap of the Kiln (uncommon waist 11); quest The Same Salt; event died
- 11    14   19    2   19    4     1  Gallows Rise | 
- 12    20   18   20    0    0     1  Gallows Rise | done The Same Salt; gear Oxhide Hood of Hail (uncommon head 11); gear Oxhide Hood of Hail (uncommon head 11); quest Who Wastes Nothing
- 13    20   15   12   11    1     0  Gallows Rise | gear Oxhide Armguards of the Long Road (uncommon wrists 14); done Who Wastes Nothing; gear Redhanded Leggings (rare legs 13)
- 14    40   17    1    0    1     0  Gallows Rise | gear Redhanded Leggings (rare legs 13)
- 15    41   12    0    0    2     7  Gallows Rise, The Home Farms | place The Home Farms; foe Bell Walker
- 16    58    1    0    0    1     9  The Home Farms, The Millrace | foe Osier Croaker; place The Millrace
- 17    45   14    0    0    1     0  The Millrace | 
- 18    58    1    0    0    1    19  The Millrace, Nether Staithe | place Nether Staithe
- 19    10    0   47    0    0     0  Nether Staithe | person Joan Keel; person Ferry Post; done Write Down What Floats; quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl
- 20    24    6   22    0    3     8  Nether Staithe, The Osiers | done Four Dozen Candles; quest Paid in Full; person Piers Lannock; quest Lamps on the Wrong Bank; foe Unclaimed Dead; place The Osiers
- 21    27   23    2    0    2    10  The Osiers, Nether Staithe | event Rung Once for the Living: Wave 2 of 3; foe Drowned Pilgrim; event Rung Once for the Living: It has gone quiet. Sit down for a mo
- 22    40    7   12    0    0    13  Nether Staithe, Pennyfield | done Rung Once for the Living; gear Copper Ember Core of the West Wind (uncommon trinket 11); gear Copper Ember Core of the West Wind 
- 23    17   31    0    9    3     1  Pennyfield | event Move Along a Little: It has moved up one, to make room for the next. (good); level level 13
- 24    39   19    0    0    2     7  Pennyfield | 
- 25    43   14    0    0    1     0  Pennyfield | 
- 26    52    8    0    0    1    32  Nether Staithe | 
- 27    30    0   28    0    0     9  Nether Staithe | done Paid in Full; quest Where the River Was; quest Ask the Corn Lady
- 28    53    0    0    0    2     0  The Millrace, The Old Bed | place The Old Bed
- 29    32   21    0    0    7     0  The Old Bed | 
- 30    39   10    0    0    8     0  The Old Bed | 
- 31    32   18    8    0    2     3  The Old Bed | person Nan Withy
- 32    19   13   23    0    3     1  The Old Bed | done Where the River Was; quest Read Them Their Names; quest If You Don't Mean It
- 33    22   32    0    0    4     0  The Old Bed | 
- 34    24   14   12    7    1     0  The Old Bed | done Read Them Their Names; gear Oxhide Armguards of the Kiln (uncommon wrists 13); gear Oxhide Armguards of the Kiln (uncommon wrists 13)
- 35    57    2    0    0    1     5  Nether Staithe | person Tibb Arkle
- 36    40    0   18    0    0     1  Nether Staithe, Third Milestone, High Fold | person Wat Sparrow; place High Fold; person Hob Marrable; person Gaffer Noakes; done Up to High Fold
- 37    52    0    3    0    0    19  High Fold | quest Shepherd of the Tor; person Rosamund Noakes
- 38    30    0   28    0    0     9  High Fold, The Sheepwalks | quest The Man With the Tape; quest Shorn in January; quest As If You Were Late; event Four Dogs Short; place The Sheepwalks
- 39    35   22    0    0    3     0  The Sheepwalks, The Barge Graves | foe Low Water Netter; foe Low Water Man; place The Barge Graves; foe Jess Low-Water
- 40    39   10    0    0   10     0  The Barge Graves | event The Other End
- 41    29    2    3    0    1     0  The Barge Graves | event The Other End: Ninety paces, and a person. It will be in the book. (good); person Lucian Frye
- 42    40    1   14    0    0     0  The White Ewe | done The Man With the Tape; quest The One Who Said Something; place The White Ewe
- 43    33   24    0    0    3     0  The Barge Graves | 
- 44    43   15    0    0    2     0  The Barge Graves | 
- 45    15    8   35    0    1     0  The Barge Graves, The Sheepwalks | person Enoch Trow; done Lamps on the Wrong Bank; gear Oxhide Hood of the Kiln (uncommon head 11); gear Oxhide Hood of the Kiln (
- 46    23   34    0    0    3     1  The Barge Graves, The Sheepwalks | 
- 47    20   25    0   12    2     8  The Barge Graves, The Sheepwalks | foe Tethera
- 48    20   23    0   11    2     0  The Barge Graves | foe Keelback
- 49     1   48    2    0    0     0  The Barge Graves, The Sheepwalks | event died
- 50    35   13   10    0    1     0  The Sheepwalks, Wether Tor | level level 14; done Low Water; gear Coalwalker's Recurve (rare mainhand 13); gear Coalwalker's Recurve (rare mainhand 13); place Weth
- 51    23   33    2    0    1     0  Wether Tor | foe Grumbald; gear Oxhide Gloves of the West Wind (uncommon hands 14)
- 52    39   20    0    0    1     2  Wether Tor | 
- 53    52    5    0    0    0     0  Wether Tor, Pennyfield | foe Handprint Pike; foe Ash Levy; foe Host Crossbow; foe Fire-Pot Boy; foe Ash Hound
- 54    49   10    0    0    1     0  Pennyfield, The Osiers | foe Camp Sergeant
- 55    40    3   15    0    1    15  The Osiers, Nether Staithe | done Forty Hundredweight
- 56    31    0   26    0    0    18  Nether Staithe, The Millrace | quest More Names; quest Still on His Round; quest Further Than the Ferry
- 57    27    5    0    0    8     0  The Millrace | event The Men; event The Men: The men have arrived, and would like to know where the men are to sleep. (good)
- 58    41   14    0    0    2     0  The Millrace | 
- 59    35   16    0    6    4     0  The Millrace, The Old Bed | 
- 60    36   14    0    6    2     5  The Old Bed | 
- 61    39   19    0    0    2     0  The Old Bed | 
- 62    40    0   20    0    0     6  The Old Bed, The Home Farms, Oxcombe | place Oxcombe; person Jem Yarrow; person Hedley Coram; done Further Than the Ferry
- 63    32    0   24    0    0     2  Oxcombe | quest Bread on the Step; quest Second Prize; person Harl Beckett; quest Somebody at the Door; person Church Door; person Edie Beckett; event Somebody at 
- 64    60    0    0    0    0     0  Oxcombe, The Old Bed | 
- 65    21   27    2    9    1     0  The Old Bed | event Somebody at the Door: They have found Edie Beckett; gear Courier's Shoulders (rare shoulders 14)
- 66    24   16    0   17    2     0  The Old Bed | 
- 67    60    0    0    0    0     0  The Old Bed, The Home Farms | 
- 68    33   16    0    0   10     0  The Home Farms | 
- 69    27   24    0    0    6     0  The Home Farms | 
- 70    52    6    0    0    0     2  The Home Farms | 
- 71    42    0   16    0    0     9  The Home Farms, Oxcombe | done Somebody at the Door; gear Copper Signet of the Quarry (uncommon finger 13); gear Copper Signet of the Quarry (uncommon finger 13)
- 72    44    0   12    0    0     6  Oxcombe, The Home Farms, The Prize Field | done Bread on the Step; quest Tomorrow's Bread; foe Prize Cockerel; place The Prize Field
- 73    35   13    0    0   11     0  The Prize Field | foe Prize Sow; foe Prize Tup
- 74    14   27    0   11    4     0  The Prize Field | 
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlementLayouts.test.ts (4 tests) 50978ms
+   ✓ settlements on the real land (4)
+     ✓ there are some forty places the land suggests, and every one has room for a town 19514ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 30313ms
+     ✓ is the same every time, on both sides 354ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  15:38:41
+   Duration  54.33s (tests 94%, transform 5%, import 1%)
+
