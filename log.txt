@@ -1,81 +1,147 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/finds.test.ts (93 tests) 126641ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 646ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1937ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1533ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 449ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 681ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1005ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1076ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 751ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 574ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2075ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1373ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1980ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1466ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2245ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 847ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1852ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 3957ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1330ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 774ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1817ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 676ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 768ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 588ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 538ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 392ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1429ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 632ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1383ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 436ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 542ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1132ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 508ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 960ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 2743ms
-     ✓ finds and settles everything there is in hollowdown 8110ms
-     ✓ finds and settles everything there is in sallowfen 3533ms
-     ✓ finds and settles everything there is in elderwood 5061ms
-     ✓ finds and settles everything there is in skerrow 3591ms
-     ✓ finds and settles everything there is in dawnreach 6413ms
-     ✓ finds and settles everything there is in highmarch 5906ms
-     ✓ finds and settles everything there is in amberveldt 6901ms
-     ✓ finds and settles everything there is in jadewater 10948ms
-     ✓ finds and settles everything there is in sunscar 5044ms
-     ✓ finds and settles everything there is in frostmere 4349ms
-     ✓ finds and settles everything there is in gloamwood 4152ms
-     ✓ finds and settles everything there is in palewaste 3370ms
-     ✓ finds and settles everything there is in cinderlands 4851ms
-     ✓ finds and settles everything there is in stormcrown 3090ms
-     ✓ finds and settles everything there is in wyrmspine 2345ms
-     ✓ finds and settles everything there is in riven 3551ms
-     ✓ is told by whoever knew the name on a stone, once 782ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1062ms
+ ✓ packages/server/test/dmMock.test.ts (35 tests) 144ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 4446ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 54ms
+ ❯ packages/server/test/open.test.ts (52 tests | 1 failed) 29364ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 984ms
+     ✓ is the same tomorrow 44ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 378ms
+     ✓ is the same tomorrow 40ms
+   ✓ the open country of elderwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 235ms
+     ✓ is the same tomorrow 28ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 393ms
+     ✓ is the same tomorrow 34ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 407ms
+     ✓ is the same tomorrow 31ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 315ms
+     ✓ is the same tomorrow 31ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 338ms
+     ✓ is the same tomorrow 26ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 341ms
+     ✓ is the same tomorrow 30ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 345ms
+     ✓ is the same tomorrow 20ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 354ms
+     ✓ is the same tomorrow 40ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 333ms
+     ✓ is the same tomorrow 30ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 368ms
+     ✓ is the same tomorrow 40ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 397ms
+     ✓ is the same tomorrow 23ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 388ms
+     ✓ is the same tomorrow 23ms
+   ✓ the open country of wyrmspine (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 268ms
+     ✓ is the same tomorrow 22ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 374ms
+     ✓ is the same tomorrow 30ms
+   ❯ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 963ms
+     ✓ put nobody into a wall, a rock or a house 2224ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2159ms
+     ✓ leave the places of a much weaker neighbour in peace 14010ms
+     ✓ let newcomers into hollowdown: nobody strong and nobody in wait along the way in 200ms
+     ✓ let newcomers into sallowfen: nobody strong and nobody in wait along the way in 147ms
+     ✓ let newcomers into elderwood: nobody strong and nobody in wait along the way in 106ms
+     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 259ms
+     ✓ let newcomers into dawnreach: nobody strong and nobody in wait along the way in 133ms
+     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 233ms
+     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 280ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 298ms
+     ✓ let newcomers into sunscar: nobody strong and nobody in wait along the way in 176ms
+     ✓ let newcomers into frostmere: nobody strong and nobody in wait along the way in 176ms
+     × let newcomers into gloamwood: nobody strong and nobody in wait along the way in 204ms
+     ✓ let newcomers into palewaste: nobody strong and nobody in wait along the way in 126ms
+     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 274ms
+     ✓ let newcomers into stormcrown: nobody strong and nobody in wait along the way in 167ms
+     ✓ let newcomers into wyrmspine: nobody strong and nobody in wait along the way in 192ms
+     ✓ let newcomers into riven: nobody strong and nobody in wait along the way in 155ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 44ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 1678ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1652ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 24868ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 6426ms
+     ✓ one address cannot take all places, nor sit on many without joining 10909ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1170ms
+     ✓ so is an enemy, and another one takes its place 1104ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5257ms
+ ✓ packages/client/test/account.test.ts (15 tests) 25ms
+ ✓ packages/server/test/frameLog.test.ts (3 tests) 83ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 2907ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 884ms
+     ✓ come out the same when they are worked out a second time 858ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 487ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 6636ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 4337ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1602ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 8ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 270ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 934ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 930ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 6ms
+ ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 4ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 5851ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 1001ms
 
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  19:42:40
-   Duration  131.29s (tests 97%, transform 3%, import 1%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/open.test.ts > those who start nothing > let newcomers into gloamwood: nobody strong and nobody in wait along the way in
+AssertionError: expected [ …(5) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "gloamwood:wickcutter is level 37, 197 m from the road at -2080/-1803, 36 at most",
++   "gloamwood:wickcutter is level 37, 224 m from the road at -2059/-1823, 36 at most",
++   "gloamwood:wickcutter is level 37, 190 m from the road at -2059/-1694, 36 at most",
++   "gloamwood:wickcutter is level 37, 204 m from the road at -2057/-1634, 36 at most",
++   "gloamwood:wickcutter is level 37, 188 m from the road at -2098/-1589, 36 at most",
++ ]
+
+ ❯ packages/server/test/open.test.ts:111:19
+    109|     // Not empty either.
+    110|     expect(n).toBeGreaterThan(15);
+    111|     expect(wrong).toEqual([]);
+       |                   ^
+    112|   }, 60_000);
+    113| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 17 passed (18)
+      Tests  1 failed | 290 passed (291)
+   Start at  19:43:25
+   Duration  93.37s (tests 84%, import 9%, transform 7%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/open.test.ts,title=packages/server/test/open.test.ts > those who start nothing > let newcomers into gloamwood%3A nobody strong and nobody in wait along the way in,line=111,column=19::AssertionError: expected [ …(5) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "gloamwood:wickcutter is level 37, 197 m from the road at -2080/-1803, 36 at most",%0A+   "gloamwood:wickcutter is level 37, 224 m from the road at -2059/-1823, 36 at most",%0A+   "gloamwood:wickcutter is level 37, 190 m from the road at -2059/-1694, 36 at most",%0A+   "gloamwood:wickcutter is level 37, 204 m from the road at -2057/-1634, 36 at most",%0A+   "gloamwood:wickcutter is level 37, 188 m from the road at -2098/-1589, 36 at most",%0A+ ]%0A%0A ❯ packages/server/test/open.test.ts:111:19%0A%0A
