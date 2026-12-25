@@ -2,25 +2,25 @@
   seed 2 no fall
   seed 3 no fall
   seed 4 no fall
-  seed 5 at 4.8 min, after 37 s, began 75% hp 54% res at 12,22: drowned_cantor12[aisle_west] at 0s 52%, bell_thrall12[aisle_west] at 0s dead, drowned_brother12[aisle_east] at 6s 43%, drowned_novice12[aisle_east] at 6s dead, drowned_novice12[aisle_east] at 6s dead | e_low_chant 58, blow 32, e_cold_hands 16, e_sodden_swing 9
+  seed 5 no fall
   seed 6 no fall
   seed 7 no fall
   seed 8 no fall
   seed 9 no fall
   seed 10 no fall
-  seed 11 at 3.6 min, after 57 s, began 72% hp 98% res at 33,-1: scrivener12[scrivener] at 0s 0%, blotted_copy11[add] at 33s dead, blotted_copy11[add] at 33s dead | h_pages 76, e_margin_note 16, e_read_name 15, e_quill_cut 6
+  seed 11 no fall
   seed 12 no fall
-ranger L14 ordinary, falls in 12 runs by who was there: aisle_east+aisle_west 1, add+scrivener 1
-  seed 1 at 5.4 min, after 28 s, began 71% hp 85% res at 4,25: drowned_cantor12[aisle_west] at 0s 95%, bell_thrall12[aisle_west] at 0s 5%, drowned_brother12[aisle_east] at 2s 62%, drowned_novice12[aisle_east] at 2s 17%, drowned_novice12[aisle_east] at 2s dead, precentor12[precentor] at 26s 100% | e_low_chant 47, blow 47, e_cold_hands 15
+warrior L14 ordinary, falls in 12 runs by who was there: none
+  seed 1 no fall
   seed 2 no fall
-  seed 3 at 11.3 min, after 58 s, began 100% hp 100% res at -11,-6: abbot13[abbot] at 0s 7%, bell_thrall12[add] at 12s dead, drowned_novice10[add] at 30s dead, drowned_novice10[add] at 30s dead | e_absolution 42, e_high_water 34, blow 24, h_toll 16, e_last_rites 13, e_crozier 8, e_cold_hands 4
+  seed 3 no fall
   seed 4 no fall
   seed 5 no fall
   seed 6 no fall
-  seed 7 at 5.3 min, after 42 s, began 100% hp 100% res at -6,4: drowned_cantor12[aisle_west] at 0s 52%, bell_thrall12[aisle_west] at 0s 8%, drowned_brother12[aisle_east] at 3s dead, drowned_novice12[aisle_east] at 3s dead, drowned_novice12[aisle_east] at 3s dead | e_low_chant 71, blow 55, e_cold_hands 12
-  seed 8 at 8.6 min, after 28 s, began 100% hp 100% res at -36,-0: vigil_flame13[rest_west] at 0s 45%, drowned_brother13[rest_west] at 0s dead, bell_thrall12[rest_walk] at 0s dead, bell_thrall12[rest_walk] at 0s dead, crypt_warden13[rest_guard] at 0s 84% | blow 54, e_wick_spit 22, e_warden_slam 16, e_warden_ring 15, t_jet 11, e_answer_bell 10, e_sodden_swing 10
+  seed 7 no fall
+  seed 8 at 6.8 min, after 88 s, began 86% hp 5% res at -6,42: precentor12[precentor] at 0s 11% | h_procession 86, e_open_throat 32, e_sour_note 29, blow 15
   seed 9 no fall
   seed 10 no fall
-  seed 11 at 3.8 min, after 58 s, began 84% hp 43% res at 33,-1: scrivener12[scrivener] at 0s 8%, blotted_copy11[add] at 36s dead, blotted_copy11[add] at 36s dead | h_pages 90, e_ink_rain 15, e_margin_note 14, e_quill_cut 7, inked 5
-  seed 12 at 6.0 min, after 29 s, began 100% hp 100% res at 12,8: drowned_cantor12[aisle_west] at 0s 60%, bell_thrall12[aisle_west] at 0s 56%, drowned_brother12[aisle_east] at 2s 25%, drowned_novice12[aisle_east] at 2s dead, drowned_novice12[aisle_east] at 2s 30% | blow 56, e_low_chant 39, e_cold_hands 19, e_answer_bell 9, e_drag_under 8, e_sodden_swing 8
-ranger L13 ordinary, falls in 12 runs by who was there: aisle_east+aisle_west 2, aisle_east+aisle_west+precentor 1, abbot+add 1, rest_guard+rest_walk+rest_west 1, add+scrivener 1
+  seed 11 no fall
+  seed 12 no fall
+warrior L13 ordinary, falls in 12 runs by who was there: precentor 1
