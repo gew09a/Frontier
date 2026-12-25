@@ -34,21 +34,21 @@ export interface LightSet {
 export const LIGHTS: Readonly<Record<LightId, LightSet>> = {
   // A dry, clear day: daylight as it is. The sun is nearly white, shadows are crisp and clean, nothing is tinted that is not tinted by itself.
   sober: {
-    name: 'Sober', sun: [1.62, '#fff4e4', 0.80, 0.80, 0.06], sky: [0.62, '#bccbe0', 0.72, 0.16], bounce: 0.62, shade: 0.94, shine: [1.0, 0.9, 0.7, 0.08],
+    name: 'Sober', sun: [1.62, '#fff4e4', 0.80, 0.80, 0.06], sky: [0.62, '#bccbe0', 0.72, 0.16], bounce: 0.62, shade: 0.94, shine: [1.0, 0.9, 0.35, 0.08],
     air: [1, 1.1, '#c6d2da', 0.25], gloom: 0, mist: [0.010, 2.6], shafts: 0.35,
-    grade: [0.95, 0.46, 0], darks: '#fafcff', lights: '#fffefa', frame: 0.10, corners: 1.1, bloom: 0.30, folk: [0.14, 0.07, 0.90], paint: [0.22, 0, 0.10, 0.35], settled: 0.7, damp: 0.7,
+    grade: [0.96, 0.46, -0.022], darks: '#fafcff', lights: '#fffefa', frame: 0.10, corners: 1.1, bloom: 0.30, folk: [0.14, 0.07, 0.90], paint: [0.22, 0, 0.10, 0.35], settled: 0.7, damp: 0.7,
   },
   // Late in a bad year: a cold sky, a low hard sun that finds its way under it, deep shade, and everything has been rained on.
   grim: {
-    name: 'Grim', sun: [1.95, '#ffe0b8', 0.62, 0.52, 0.02], sky: [0.92, '#7f97b8', 0.85, 0.34], bounce: 0.50, shade: 1.0, shine: [1.7, 1.5, 0.6, 0.62],
+    name: 'Grim', sun: [1.95, '#ffe0b8', 0.62, 0.52, 0.02], sky: [0.92, '#7f97b8', 0.85, 0.34], bounce: 0.50, shade: 1.0, shine: [1.7, 1.5, 0.30, 0.62],
     air: [0.8, 0.82, '#93a0aa', 0.45], gloom: 0.62, mist: [0.020, 2.2], shafts: 0.75,
-    grade: [0.76, 0.58, 0], darks: '#e2ecf9', lights: '#fff8ee', frame: 0.30, corners: 1.35, bloom: 0.6, folk: [0.26, 0.07, 0.76], paint: [0.10, 0, 0.08, 0.3], settled: 1.1, damp: 1.3,
+    grade: [0.76, 0.58, -0.012], darks: '#e2ecf9', lights: '#fff8ee', frame: 0.30, corners: 1.35, bloom: 0.6, folk: [0.26, 0.07, 0.76], paint: [0.10, 0, 0.08, 0.3], settled: 1.1, damp: 1.3,
   },
   // Oil on canvas: warm where the sun is, clear and cool where it is not, leaves that glow against the light, and an hour later than it is.
   painterly: {
-    name: 'Painterly', sun: [1.62, '#ffcf8c', 0.80, 0.56, 0.14], sky: [0.66, '#8db1ea', 0.80, 0.38], bounce: 1.25, shade: 0.94, shine: [1.1, 1.0, 1.9, 0.12],
+    name: 'Painterly', sun: [1.62, '#ffcf8c', 0.80, 0.56, 0.14], sky: [0.66, '#8db1ea', 0.80, 0.38], bounce: 1.25, shade: 0.94, shine: [1.1, 1.0, 0.95, 0.12],
     air: [0.9, 1, '#d8d2bc', 0.35], gloom: 0.04, mist: [0.014, 3], shafts: 0.70,
-    grade: [1.06, 0.46, 0], darks: '#e8f0ff', lights: '#fff8e8', frame: 0.20, corners: 1.15, bloom: 0.8, folk: [0.32, 0.10, 0.98], paint: [0.35, 0.05, 0.15, 0.4], settled: 0.8, damp: 0.8,
+    grade: [1.04, 0.46, -0.022], darks: '#e8f0ff', lights: '#fff8e8', frame: 0.20, corners: 1.15, bloom: 0.8, folk: [0.32, 0.10, 0.98], paint: [0.35, 0.05, 0.15, 0.4], settled: 0.8, damp: 0.8,
   },
 };
 export const LIGHT_IDS = Object.keys(LIGHTS) as LightId[];
@@ -162,7 +162,7 @@ if ( uRich.x > 0.0 ) {
   #ifdef GROWN
   if ( grown > 0.5 ) {
     float through = clamp( 0.35 - dot( worldN, uSunTo.xyz ), 0.0, 1.0 ), facing = pow( max( - dot( normalize( vViewPosition ), ( viewMatrix * vec4( uSunTo.xyz, 0.0 ) ).xyz ), 0.0 ), 3.0 );
-    reflectedLight.directDiffuse += litBySun * 0.3183 * diffuseColor.rgb * vec3( 1.10, 1.06, 0.62 ) * uRich.z * through * ( 0.35 + 0.75 * facing );
+    reflectedLight.directDiffuse += litBySun * 0.3183 * diffuseColor.rgb * vec3( 0.98, 1.06, 0.62 ) * uRich.z * through * ( 0.35 + 0.75 * facing );
   }
   #endif
 }

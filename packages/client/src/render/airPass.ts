@@ -46,7 +46,7 @@ void main() {
   }
   float share = sun_ / max( all_, 0.01 );
   // Never more than a third of white: whoever looks towards the sun still has to see what comes from there.
-  if ( sunny ) { vec3 ray = uShaft * facing * ( 1.0 - exp( - sun_ * 0.010 ) ) * ( 1.0 - 0.9 * smoothstep( 0.50, 1.0, share ) ); sum += ray * min( 1.0, 0.30 / max( max( ray.r, max( ray.g, ray.b ) ), 0.001 ) ); }
+  if ( sunny ) { vec3 ray = uShaft * facing * ( 1.0 - exp( - sun_ * 0.035 ) ) * ( 1.0 - 0.9 * smoothstep( 0.50, 1.0, share ) ); sum += ray * min( 1.0, 0.30 / max( max( ray.r, max( ray.g, ray.b ) ), 0.001 ) ); }
   // Round a flame the air shines: as much as there is of it along the line of sight. Daylight through a window is no flame.
   for ( int i = 0; i < ${LAMPS}; i ++ ) if ( uLampHue[ i ].r > uLampHue[ i ].b * 1.4 ) {
     vec3 to = uLampAt[ i ].xyz - from; float b = dot( to, way ), c = sqrt( max( dot( to, to ) - b * b, 0.0 ) + 0.35 );

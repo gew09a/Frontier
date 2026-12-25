@@ -159,7 +159,7 @@ ${PAINTED ? `
   g *= mix( vec3( 0.90, 0.97, 1.08 ) * uShadows, vec3( 1.03, 1.00, 0.955 ) * uLights, smoothstep( 0.05, 0.75, lum ) );
   vec3 s = clamp( g, 0.0, 1.0 );
   // The darks go down and what is light stays where it is: contrast without a brighter sky.
-  if ( uRichly > 0.5 ) { float v = dot( s, vec3( 0.30, 0.56, 0.14 ) ), k = v * v * ( 3.0 - 2.0 * v ); g *= mix( 1.0, ( k + 0.002 ) / ( v + 0.002 ), uGrade.y ); g = mix( vec3( dot( g, vec3( 0.30, 0.56, 0.14 ) ) ), g, 1.0 - 0.30 * smoothstep( 0.25, 0.0, v ) ); }
+  if ( uRichly > 0.5 ) { float v = dot( s, vec3( 0.30, 0.56, 0.14 ) ), k = v * v * ( 3.0 - 2.0 * v ); g *= mix( 1.0, ( k + 0.002 ) / ( v + 0.002 ), uGrade.y ); g = mix( vec3( dot( g, vec3( 0.30, 0.56, 0.14 ) ) ), g, 1.0 - 0.15 * smoothstep( 0.20, 0.0, v ) ); }
   else g = mix( g, s * s * ( 3.0 - 2.0 * s ), uGrade.y );
   g = uGrade.z + g * ( 1.0 - uGrade.z );
   if ( uInk.y > 0.0 ) {
