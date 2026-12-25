@@ -1,14 +1,17 @@
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Error: Cannot find module '/home/runner/work/Frontier/Frontier/scripts/pops.mjs'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
 
- ✓ packages/server/test/hubDay.test.ts (7 tests) 5959ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 1339ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 997ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1511ms
-
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  19:43:17
-   Duration  10.98s (tests 55%, transform 38%, import 7%)
-
+Node.js v22.23.5
