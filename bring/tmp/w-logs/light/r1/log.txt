@@ -1,0 +1,4 @@
+abbey-0 {"calls":56,"triangles":113138,"programs":21,"geometries":42,"createMs":998,"updateMs":0.015}
+abbey-s {"calls":58,"triangles":113142,"createMs":998,"updateMs":0.008}
+abbey-g {"calls":58,"triangles":113142,"createMs":998,"updateMs":0.007}
+abbey-p {"calls":58,"triangles":113142,"createMs":998,"updateMs":0.005}
