@@ -1,90 +1,90 @@
-   74:06 100% life 86% to spend, at -3936,-543: elderwood:tapper20 7 m 94%, elderwood:lampman20 13 m 81% hidden at -3929.1,-532.6
-   74:08 100% life 85% to spend, at -3938,-544: elderwood:lampman20 5 m 81%, elderwood:tapper20 5 m 84%
-   74:10 78% life 83% to spend, at -3938,-544: elderwood:tapper20 2 m 68%, elderwood:lampman20 4 m 81%
-   74:12 44% life 56% to spend, at -3938,-544: elderwood:tapper20 2 m 51%, elderwood:lampman20 8 m 81%, elderwood:company_shot20 19 m 100% hidden at -3922.7,-533.5
-   74:14 1% life 65% to spend, at -3939,-542: elderwood:tapper20 2 m 12%, elderwood:lampman20 7 m 81%, elderwood:company_shot20 14 m 100% hidden at -3926.4,-536.0
-        began at 100%, 12 s, most at once 3, potions 0: Fairlight Lampman 20 after 0 s 81%, Fairlight Tapper 20 after 0 s dead, Fairlight Marksman 20 after 8 s 100%
-74:14  fell at -3939, -542, beside elderwood:company_shot 20, elderwood:lampman 20!
-74:14  L18  event   died
-track -3519,-202 -3529,-184 -3526,-152 -3503,-131 -3470,-134 -3438,-129 -3406,-128 -3373,-126 -3340,-123 -3316,-116 -3314,-113 -3320,-112 -3352,-117 -3383,-126 -3416,-128 -3449,-130 -3482,-134 -3512,-136 -3529,-163 -3531,-195 -3528,-207 -3529,-202 -3540,-175 -3553,-173 -3553,-173 -3553,-181 -3551,-2
 
-mage: level 18 after 75 min, 26 deaths, 129 kills, 8 quests, 37693 coins; xp discovery 7115, objective 3387, kill 22129, quest 17680
-levels: 16 at 0:00  16 at 0:00  2 at 0:00  16 at 0:00  17 at 1:41  18 at 38:43
-more than 3 min without news: 11:11-15:00 after died; 27:41-32:26 after Bronze Signet of the Whetstone (uncommon finger 17); 43:14-48:51 after Ambrose Finch; 53:08-60:30 after Lost in Transit: They have found Ambrose Finch
-time: walk 43%, fight 37%, read 6%, rest 5%, work 3%, idle 3%, dead 4%; words 4% of it all, the rest of the reading is buttons and lessons (offers 2.0%, rewards 1.8%, buttons 1.1%, lessons 0.3%, clothes 0.2%, shops 0.1%); walking with nobody and nothing near 205 s
-min  walk fight read rest work  alone  where | new
-  0    48    8    0    0    0    11  Rootholm, The Leaffall | level level 16; place Rootholm; level level 2; place Gannet Haven; person Idony Pask; person Linnet of the Quiet Holly; person Thursday; person Mab of the Long Lime; person Knocking Post; person Marl of the Twice-Struck; person Yarrow of 
-  1    45    0   14    0    0     6  Rootholm | person Ysmay of the Quiet Holly; level level 17; person Quennel Ashby-Low; skill Rime Lance 3; skill Frost Nova 4
-  2    31    0   24    0    0     5  Rootholm | person Maris of the Leaner; quest Leaning on the House; person Oda of the Split Ash; person Garn of the Hollow Beech; person Tansy of the Split Ash; quest You've Missed One
-  3    60    0    0    0    0    12  Rootholm | foe Deathwatch Beetle
-  4    36    0   22    0    0     0   | foe Host Crossbow; foe Ash Levy; foe Fire-Pot Boy; foe Toll Captain; foe Twice-Fired; person Garrick Lock; foe Handprint Pike; foe Ash Hound; person Cade of the Hollow Beech; done Eleven Stools; quest Nobody Signs Them Out
-  5    20   27    0   12    1     0  The Silk Water | foe Swaddler; foe Bobbin; place The Silk Water; foe Stitcher
-  6    27   27    0    0    5     0  The Silk Water | 
-  7    31   11    0    0    8     0  The Silk Water | event died
-  8    36   15    0    0    7     0  The Silk Water | 
-  9    39    0   20    0    1     0  The Silk Water, The Moth Lofts | place The Moth Lofts; done Nobody Signs Them Out
- 10    34    9    1   11    3     0  The Silk Water | quest Lift a Corner
- 11    33   15    0    0    3     0  The Silk Water | event died
- 12    42    5    0    0   13     0  The Silk Water | 
- 13    23   22    0    9    5     0  The Silk Water | 
- 14    53    0    0    7    0     0  The Silk Water | 
- 15    41   12    0    0    0     0  The Leaffall | foe Landlord; foe Distrainer; event died
- 16    46   14    0    0    0     0  The Leaffall | event While I Blink; event While I Blink: He is looking at all of them, one after the other, very quickly. (good); foe Stoker; foe Camp Sergeant
- 17     9   25    0   15    1     0  The Leaffall, The Listening Stones | foe Sapper; event died; place The Listening Stones; event rootpit falls after 4:44; foe Hollow-Tree Bats
- 18    43   16    0    0    1     7  The Listening Stones, The Leaffall | 
- 19    45    0   14    0    0     0  The Leaffall | person Ines of the Wet Alder; done I Saw Ground; gear Worsted Trousers of the Quarry (uncommon legs 17); gear Worsted Trousers of the Quarry (uncommon legs 17)
- 20    60    0    0    0    0    21  The Leaffall, Rootholm, The Heart's Ground | event About a Beech: He has crossed out the beech. (good); foe Emptied Oak; foe Fairlight Cooper; place The Heart's Ground; foe Fairlight Tapper
- 21    28   30    0    0    2     2  The Heart's Ground, The Weeping Rows | foe Fairlight Marksman; foe Fairlight Lampman; place The Weeping Rows; foe Quick Resin
- 22    18   13   21    0    0     0  The Weeping Rows, The Rent Table | event died; person Wenna of the Bent Thorn; place The Rent Table; done Lift a Corner; quest A Minute and a Bit of Clay
- 23    17   32    0    0    1     0  The Rent Table | event died
- 24    29   26    2    0    3     1  The Rent Table | gear Quickhand Brazier Stone (rare trinket 17)
- 25    39   19    0    0    2     0  The Rent Table | 
- 26    24   14    0   20    3     0  The Rent Table, The Named Wood | place The Named Wood
- 27    14   33    2   11    2     0  The Rent Table | gear Bronze Signet of the Whetstone (uncommon finger 17)
- 28    42   15    0    0    2     1  The Rent Table | 
- 29    24   27    0    6    2     1  The Rent Table | 
- 30    35   20    0    3    2     0  The Rent Table | 
- 31    23   27    0    0    8     0  The Rent Table | 
- 32    15   26    0    0    1     0  The Rent Table | event died; event died
- 33    16   28    0   14    2     0  The Rent Table, The Weeping Rows | 
- 34     8   28    0   14    1     0  The Weeping Rows, The Rent Table | event died
- 35    23   22    0    5    9     0  The Rent Table | 
- 36    35    7    0    3    7     0  The Rent Table, Moss Gate, The Named Wood | foe Bark Stripper; place Moss Gate; foe Walking Windfall
- 37    22   21    0    0    0     0  Moss Gate | event died
- 38    49   10    0    0    1    10  Moss Gate, The Spill, Mossmouth | place The Spill; level level 18; place Mossmouth; person Sculley Dace
- 39    36    0   22    0    0     5  Mossmouth | person Odger Tull; person Wilmot Dace; person Coll Tarrant; person Petra Vell; done Till Your Eyes Water
- 40    40    2   12    0    0     7  Mossmouth, The Spill | quest Oil From No Fish; person Tide Board; quest Washing in the Pits
- 41    10   46    0    1    3     1  The Spill | 
- 42    12   25    2   17    2     0  The Spill | gear Worsted Handwraps of the Kiln (uncommon hands 17); foe Factor Prewett
- 43    22   19    0   17    3     2  The Spill | person Ambrose Finch
- 44    16   25    0   12    7     0  The Spill | 
- 45     5   54    0    0    1     0  The Spill | 
- 46     6   54    0    0    0     0  The Spill | 
- 47     5   54    0    0    0     0  The Spill | 
- 48     2   38    0   11    0     0  The Spill | event died
- 49    21   22    0   11    3     5  The Spill, Mossmouth | 
- 50    24    0   31    0    0     9  Mossmouth | done Oil From No Fish; quest Bungs
- 51    54    0    0    0    2    37  Mossmouth, The Spill | 
- 52    14   21   13    0    0     0  The Spill | event died; quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch
- 53    27   33    0    0    1     0  The Spill | event Lost in Transit: They have found Ambrose Finch
- 54     4   56    0    0    0     0  The Spill | 
- 55     0   60    0    0    0     0  The Spill | 
- 56     0   60    0    0    0     0  The Spill | 
- 57     0   60    0    0    0     0  The Spill | 
- 58     0   60    0    0    0     0  The Spill | 
- 59     0   60    0    0    0     0  The Spill | 
- 60    22   23    1    0    0     7  The Spill, Mossmouth | event died
- 61    39   14    0    0    2    16  Mossmouth, The Weeping Rows | event died
- 62    50    0    2    0    0     4  The Weeping Rows, Mossmouth, Rootholm | 
- 63    30    0   28    0    0    16  Rootholm | done The Second Candle; gear Smoky Orb of the Kiln (uncommon offhand 18); gear Smoky Orb of the Kiln (uncommon offhand 18); skill Hush 4
- 64    35    0   21    0    0     5  Rootholm | done Within Talking Distance; quest Eye Level; quest Ready to Go Home
- 65    12   46    0    0    2     2  Rootholm, The Heart's Ground | 
- 66    36   14    0    0    1     8  The Heart's Ground, Rootholm | event died
- 67    18   27    0   14    1     1  The Heart's Ground | 
- 68    18   22    0    0    1     0  The Heart's Ground, The Stumps | event died; place The Stumps; foe Stump Light; event died
- 69    34   18    0    0    0     0  The Stumps | event died
- 70    18   25    0    0    0     0  The Stumps, The Heart's Ground | event died; event died
- 71    13   30    0    6    1     0  The Heart's Ground, The Stumps | event died
- 72    35   15    0    1    0     0  The Heart's Ground, The Stumps | event died
- 73     4   32    0    0    0     0  The Heart's Ground, The Stumps | event died; event died; event died
- 74    17   26    0    8    1     0  The Stumps, The Heart's Ground | event died
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/shared/test/vale.test.ts (24 tests) 2172ms
+   ✓ who and what is where (9)
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 1594ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 183ms
+ ❯ packages/server/test/pastimes.test.ts (15 tests | 1 failed) 9209ms
+   ❯ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 3736ms
+     ✓ is told to the client, and dropped when somebody attacks 26ms
+     ✓ every kind in the vale has something to do, but nobody finds a king asleep 2ms
+     × wolves hunt, and now and then they really catch something 550ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 337ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1335ms
+   ✓ Larkwell from door to door (2)
+     ✓ has seats at the inn, work in the workshops, and a place in every house where somebody is in 0ms
+     ✓ has a way to every place people go to 8ms
+   ✓ the dog (2)
+     ✓ comes to whoever stands still, and lies down there 50ms
+     ✓ gets round the fountain to whoever stands right behind it, from every side 22ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 320ms
+   ✓ the rare ones (1)
+     ✓ stand on dry ground at one of their haunts, and whoever comes near notices something first 15ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 483ms
+   ✓ the day of the town passes once a tick, not twice 2ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 1064ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 61ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 71ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3640ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 2256ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 508ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 1239ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 3363ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 995ms
+ ✓ packages/client/test/account.test.ts (15 tests) 22ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 12726ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 12713ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 376ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 2247ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 810ms
+     ✓ keeps its distance across the borders of cells 1284ms
+ ✓ packages/server/test/login.test.ts (6 tests) 10ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 7272ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 831ms
+     ✓ keep out of towns and off waystones, and out of deep water 5900ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 4ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 38ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/server/test/pastimes.test.ts:57:51
+     55|       const now = prey.state as string;
+     56|       if (now !== 'dead') expect(Math.hypot(prey.move.x - from.x, prey…
+     57|       if (now === 'dead') { caught++; expect(fed).toBe(true); } else a…
+       |                                                   ^
+     58|       // Afterwards everybody goes back to what he was about, until th…
+     59|       let over = false;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 507 passed (508)
+   Start at  15:06:23
+   Duration  60.00s (tests 74%, import 16%, transform 10%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/pastimes.test.ts,title=packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt%2C and now and then they really catch something,line=57,column=51::AssertionError: expected false to be true // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- true%0A+ false%0A%0A ❯ packages/server/test/pastimes.test.ts:57:51%0A%0A
