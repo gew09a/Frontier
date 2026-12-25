@@ -1,18 +1,14 @@
-to do 16
-[pageerror] Maximum call stack size exceeded
-node:internal/modules/run_main:123
-    triggerUncaughtException(
-    ^
 
-page.waitForFunction: Timeout 200000ms exceeded.
-    at /tmp/w-logs/look/count.mjs:9:113 {
-  log: [],
-  name: 'TimeoutError'
-}
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-Node.js v22.23.5
-Traceback (most recent call last):
-  File "/tmp/w-logs/look/show.py", line 3, in <module>
-    for l in open(sys.argv[1]):
-             ~~~~^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/tmp/w-logs/look/cl/out/4.jsonl'
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 5807ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1333ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 973ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1442ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  16:58:11
+   Duration  10.68s (tests 55%, transform 38%, import 7%)
+
