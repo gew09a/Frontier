@@ -1,0 +1,232 @@
+0:00  L45  level   level 45
+0:00  L45  place   Drakewatch
+0:00  L45  place   Ribgate
+0:00  L45  person  Gerda Latchet
+0:01  L45          -> a golden mark: Gerda Latchet (3 m)
+0:01  no way to 1625, -2863
+0:21  L45  quest   Whose Are You
+        offered at level 45, meant for 45
+0:23  L45          -> a golden mark: Solly Crewe (119 m)
+0:23  no way to 1686, -2865
+0:26  L45          -> a golden mark: Third Door (133 m)
+0:30  L45  person  The Reader
+0:35  L45  person  Solly Crewe
+0:36  L45  person  Third Door
+0:37  L45  person  Ada Fife
+0:37  L45  person  The Knuckle
+1:07  L45  quest   One's Hand Might Slip
+        offered at level 45, meant for 47
+1:08  L45          -> a golden mark: The Knuckle (14 m)
+1:19  L45  quest   WANTED! SKINS! OLD ONES!
+        offered at level 45, meant for 46
+1:26  L45  quest   WANTED! QUILLS!
+        offered at level 45, meant for 47
+1:28  L45          -> a golden mark: Cosima Penniman (15 m)
+1:28  L45  person  Cosima Penniman
+2:00  L45  quest   A Cheerful Prospect
+        offered at level 45, meant for 47
+2:02  L45          -> a golden mark: Jud Lamm (36 m)
+2:05  L45  person  Jud Lamm
+2:06  L45  person  Hanne Brock
+2:32  L45  quest   A Large Family
+        offered at level 45, meant for 47
+2:34  L45          -> a golden mark: Solly Crewe (202 m)
+3:12  L45  quest   Kindly Settle Up
+        offered at level 45, meant for 46
+3:15  L45          -> to Marjory Kell with Whose Are You (480 m)
+3:29  L45  foe     Terrace Ram
+3:35  L45  foe     Bone Beetle
+3:40  L45  place   The Last of Her
+3:44  L45  foe     Twice-Fired
+3:44  L45  foe     Ash Hound
+3:50  L45  foe     Toll Captain
+3:52  L45  foe     Host Crossbow
+3:54  L45  person  Sunniva Joiner
+3:59  L45  foe     Marrow Man
+4:26  L45  foe     Marrow Worm
+4:32  L45  foe     Provident Nurse
+4:32  L45  foe     Provident Man
+5:06  L45  place   The Open Hand
+5:20  L45  person  Harbottle Shin
+5:24  L45  person  Winnie Stock
+5:24  L45  person  Nothing Yet
+5:26  L45  person  The Carving Board
+5:28  L45  person  Marjory Kell
+5:28  L45  person  Peg Oster
+5:51  L45  done    Whose Are You
+6:14  L45  quest   What There Is Left
+        offered at level 45, meant for 45
+6:16  L45          -> a golden mark: Peg Oster (6 m)
+6:43  L45  quest   Never Been Out
+        offered at level 45, meant for 46
+6:45  L45          -> a golden mark: Mungo Fatt (18 m)
+6:45  L45  person  Mungo Fatt
+7:13  L45  quest   Soap, Lamps, and a Bishop
+        offered at level 45, meant for 45
+7:16  L45          -> a golden mark: Winnie Stock (41 m)
+7:47  L45  quest   The Everlasting Pot
+        offered at level 45, meant for 45
+7:50  L45          -> What There Is Left: Seams measured (89 m)
+8:10  L45  foe     Marrow Slinger
+   9:08 100% life 100% to spend, at 1433,-2652: nobody
+   9:10 100% life 100% to spend, at 1434,-2649: nobody
+   9:12 100% life 100% to spend, at 1434,-2646: nobody
+   9:14 100% life 100% to spend, at 1421,-2645: nobody
+   9:16 100% life 100% to spend, at 1414,-2641: nobody
+   9:18 100% life 100% to spend, at 1411,-2643: nobody
+   9:20 100% life 100% to spend, at 1406,-2640: nobody
+   9:22 100% life 89% to spend, at 1406,-2637: wyrmspine:marrow_man46 7 m 100%, wyrmspine:marrow_slinger46 12 m 82%
+   9:24 91% life 73% to spend, at 1407,-2638: wyrmspine:marrow_man46 5 m 100%, wyrmspine:marrow_slinger46 15 m 64%
+   9:26 73% life 64% to spend, at 1407,-2638: wyrmspine:marrow_man46 2 m 100%, wyrmspine:marrow_slinger46 15 m 51%
+   9:28 56% life 55% to spend, at 1407,-2638: wyrmspine:marrow_man46 2 m 100%, wyrmspine:marrow_slinger46 15 m 25%
+   9:30 54% life 42% to spend, at 1406,-2641: wyrmspine:marrow_man46 4 m 95%
+   9:32 52% life 35% to spend, at 1406,-2646: wyrmspine:marrow_man46 6 m 78%
+   9:34 50% life 26% to spend, at 1407,-2648: wyrmspine:marrow_man46 5 m 58%
+   9:36 57% life 25% to spend, at 1407,-2648: wyrmspine:marrow_man46 2 m 48%
+   9:38 47% life 16% to spend, at 1407,-2648: wyrmspine:marrow_man46 2 m 20%
+   9:40 36% life 6% to spend, at 1407,-2645: nobody
+   9:42 32% life 14% to spend, at 1405,-2638: nobody
+   9:44 32% life 21% to spend, at 1400,-2628: wyrmspine:marrow_man46 4 m 100%
+   9:46 32% life 29% to spend, at 1403,-2635: wyrmspine:marrow_man46 7 m 100%
+   9:48 15% life 26% to spend, at 1405,-2644: wyrmspine:marrow_man46 2 m 96%
+   9:50 5% life 19% to spend, at 1405,-2644: wyrmspine:marrow_man46 2 m 65%
+        began at 24%, 3 s, most at once 1, potions 9: Marrow Man 46 after 0 s 55%
+9:51  fell at 1405, -2644, beside wyrmspine:marrow_man 46
+9:51  L45  event   died
+10:00  L45          -> a golden mark: Thessaly Burr (122 m)
+10:03  L45  person  Father Osgood Rume
+10:06  L45  person  Corisande Weld
+10:08  L45  person  Thessaly Burr
+10:35  L45  quest   What She Dreams
+        offered at level 45, meant for 47
+10:37  L45          -> What There Is Left: Seams measured (122 m)
+13:12  stuck at 1436, -2620
+13:46  L45          -> What There Is Left: Marrow men seen off (0 m)
+14:18  L45          -> The Everlasting Pot: Good long bones (80 m)
+16:31  L45          -> to Winnie Stock with The Everlasting Pot (177 m)
+17:38  stuck at 1264, -2494
+18:17  L45  done    The Everlasting Pot
+18:41  L45  quest   Something Worth Stealing
+        offered at level 45, meant for 46
+18:44  L45          -> to Marjory Kell with What There Is Left (18 m)
+19:05  L45  done    What There Is Left
+19:32  L45  quest   Helps Himself
+        offered at level 45, meant for 46
+19:54  L45  quest   Boots Off
+        offered at level 45, meant for 47
+20:20  L45  quest   A Paper on the Door
+        offered at level 45, meant for 46
+20:22  L45          -> a golden mark: The Carving Board (8 m)
+20:32  L45  quest   One for the Pot
+        offered at level 45, meant for 45
+20:41  L45  quest   Padlocks Don't Work
+        offered at level 45, meant for 46
+20:43  L45          -> Something Worth Stealing: Ask Peg Oster (22 m)
+20:57  L45          -> a golden mark: Father Osgood Rume (28 m)
+21:26  L45  quest   There Is Room
+        offered at level 45, meant for 47
+21:28  L45          -> Something Worth Stealing: Ask Mungo what he has got (25 m)
+21:42  L45          -> Something Worth Stealing: Ask Harbottle Shin (77 m)
+22:02  L45          -> to Winnie Stock with Something Worth Stealing (16 m)
+22:21  L45  done    Something Worth Stealing
+22:24  L45          -> Padlocks Don't Work: Marrow men shown the road (101 m)
+22:53  L45  foe     Quill Cat
+22:58  L45  foe     Mother Knuckle
+23:04  L45  foe     Corporal Marrow
+   23:16 73% life 65% to spend, at 1350,-2508: nobody
+   23:18 73% life 73% to spend, at 1355,-2514: nobody
+   23:20 73% life 80% to spend, at 1366,-2523: nobody
+   23:22 80% life 82% to spend, at 1371,-2529: wyrmspine:marrow_man46 12 m 83%
+   23:24 80% life 55% to spend, at 1370,-2528: wyrmspine:marrow_man46 5 m 75%
+   23:26 80% life 55% to spend, at 1369,-2526: wyrmspine:marrow_man46 5 m 32%
+   23:28 64% life 46% to spend, at 1369,-2526: nobody
+   23:30 60% life 54% to spend, at 1369,-2535: nobody
+   23:32 58% life 61% to spend, at 1364,-2547: nobody
+   23:34 56% life 54% to spend, at 1360,-2557: wyrmspine:marrow_man46 12 m 84%
+   23:36 56% life 61% to spend, at 1360,-2557: wyrmspine:marrow_man46 4 m 82%
+   23:38 48% life 25% to spend, at 1361,-2554: wyrmspine:marrow_man46 3 m 52%
+   23:40 48% life 26% to spend, at 1361,-2551: wyrmspine:marrow_man46 2 m 37%
+   23:42 73% life 17% to spend, at 1361,-2551: wyrmspine:marrow_man46 2 m 26%
+   23:44 62% life 16% to spend, at 1361,-2551: wyrmspine:marrow_man46 2 m 3%
+   23:46 58% life 15% to spend, at 1355,-2554: nobody
+   23:48 58% life 8% to spend, at 1344,-2557: nobody
+   23:50 58% life 7% to spend, at 1344,-2557: wyrmspine:marrow_man46 9 m 83%
+   23:52 58% life 8% to spend, at 1345,-2556: wyrmspine:marrow_man46 5 m 60%
+   23:54 41% life 7% to spend, at 1345,-2556: wyrmspine:marrow_man46 2 m 42%
+   23:56 31% life 8% to spend, at 1345,-2556: wyrmspine:marrow_man46 2 m 30%
+   23:58 12% life 9% to spend, at 1345,-2556: wyrmspine:marrow_man46 2 m 21%
+        began at 60%, 15 s, most at once 1, potions 11: Marrow Man 46 after 3 s 8%
+24:00  fell at 1345, -2556, beside wyrmspine:marrow_man 46
+24:00  L45  event   died
+24:09  L45          -> a golden mark: Wilmer Cope (124 m)
+24:10  L45  person  Bryn Ludlow
+24:16  L45  person  Clem Oster
+24:17  L45  person  Wilmer Cope
+24:46  L45  quest   Where the Hills Stop Breathing
+        offered at level 45, meant for 47
+25:13  L45  quest   Paid in Advance
+        offered at level 45, meant for 48
+25:15  L45          -> Padlocks Don't Work: Marrow men shown the road (203 m)
+   26:32 100% life 100% to spend, at 1353,-2535: nobody
+   26:34 100% life 100% to spend, at 1355,-2548: nobody
+   26:36 100% life 100% to spend, at 1358,-2561: nobody
+   26:38 100% life 100% to spend, at 1360,-2572: nobody
+   26:40 100% life 100% to spend, at 1363,-2582: nobody
+   26:42 100% life 92% to spend, at 1361,-2590: wyrmspine:marrow_man46 15 m 84%
+   26:44 100% life 76% to spend, at 1361,-2590: wyrmspine:marrow_man46 4 m 84%
+   26:46 100% life 63% to spend, at 1359,-2588: wyrmspine:marrow_man46 4 m 50%
+   26:48 92% life 54% to spend, at 1359,-2588: wyrmspine:marrow_man46 2 m 27%
+   26:50 73% life 45% to spend, at 1359,-2588: wyrmspine:marrow_man46 2 m 5%
+   26:52 56% life 28% to spend, at 1358,-2587: nobody
+   26:54 54% life 35% to spend, at 1347,-2579: nobody
+   26:56 52% life 43% to spend, at 1341,-2574: nobody
+   26:58 52% life 18% to spend, at 1341,-2574: wyrmspine:marrow_man46 16 m 84%, wyrmspine:marrow_slinger46 19 m 82% hidden at 1325.0,-2564.4
+   27:00 52% life 18% to spend, at 1341,-2574: wyrmspine:marrow_man46 4 m 62%, wyrmspine:marrow_slinger46 15 m 81%
+   27:02 43% life 7% to spend, at 1342,-2575: wyrmspine:marrow_man46 3 m 33%, wyrmspine:marrow_slinger46 16 m 78%
+   27:04 40% life 6% to spend, at 1342,-2575: wyrmspine:marrow_man46 2 m 22%, wyrmspine:marrow_slinger46 16 m 76%
+   27:06 46% life 7% to spend, at 1342,-2575: wyrmspine:marrow_man46 2 m 9%, wyrmspine:marrow_slinger46 16 m 76%
+   27:08 26% life 8% to spend, at 1342,-2575: wyrmspine:marrow_slinger46 16 m 76%
+   27:10 15% life 7% to spend, at 1342,-2575: wyrmspine:marrow_slinger46 16 m 64%
+   27:12 5% life 8% to spend, at 1342,-2575: wyrmspine:marrow_slinger46 16 m 62%
+   27:14 5% life 7% to spend, at 1342,-2575: wyrmspine:marrow_slinger46 16 m 40%
+        began at 56%, 23 s, most at once 2, potions 11: Marrow Man 46 after 6 s dead, Marrow Slinger 46 after 6 s 40%
+27:14  fell at 1342, -2575, beside wyrmspine:bone_beetle 46
+27:14  L45  event   died
+27:23  L45          -> One for the Pot: Good long bones (192 m)
+track 1627,-2862 1627,-2862 1627,-2862 1627,-2862 1627,-2862 1618,-2863 1638,-2866 1670,-2864 1699,-2859 1692,-2867 1692,-2867 1692,-2867 1692,-2867 1692,-2867 1697,-2863 1698,-2857 1698,-2857 1698,-2857 1705,-2850 1710,-2850 1710,-2850 1710,-2850 1710,-2850 1710,-2850 1710,-2850 1726,-2841 1741,-2836 1741,-2836 1741,-2836 1741,-2836 1741,-2836 1737,-2837 1706,-2850 1686,-2863 1686,-2863 1686,-2863 1686,-2863 1686,-2863 1686,-2863 1686,-2863 1660,-2865 1628,-2865 1598,-2853 1565,-2848 1533,-2842 1504,-2825 1477,-2806 1450,-2789 1426,-2766 1404,-2742 1387,-2713 1364,-2690 1336,-2674 1305,-2661 1276,-2646 1251,-2625 1259,-2596 1281,-2575 1279,-2555 1270,-2529 1265,-2525 1269,-2499 1264,-2494 1252,-2505 1224,-2516 1198,-2497 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1166,-2485 1166,-2485 1166,-2485 1166,-2485 1166,-2485 1166,-2485 1151,-2479 1151,-2479 1151,-2479 1151,-2479 1151,-2479 1151,-2479 1174,-2478 1189,-2491 1189,-2491 1189,-2491 1189,-2491 1189,-2491 1189,-2491 1210,-2509 1241,-2518 1267,-2529 1291,-2552 1305,-2562 1305,-2562 1305,-2562 1306,-2563 1306,-2548 1323,-2554 1340,-2582 1357,-2609 1375,-2637 1394,-2659 1419,-2665 1434,-2649 1414,-2645 1406,-2640 1407,-2638 1406,-2641 1407,-2648 1407,-2645 1401,-2629 1405,-2644 1405,-2644 1160,-2468 1147,-2492 1139,-2523 1139,-2524 1139,-2524 1139,-2524 1139,-2524 1139,-2524 1151,-2514 1166,-2511 1177,-2494 1189,-2490 1215,-2510 1245,-2518 1269,-2532 1293,-2555 1303,-2563 1307,-2556 1302,-2545 1328,-2562 1336,-2576 1339,-2579 1339,-2579 1339,-2579 1328,-2571 1343,-2594 1365,-2618 1378,-2648 1404,-2665 1428,-2658 1433,-2647 1405,-2641 1406,-2639 1406,-2639 1406,-2635 1432,-2624 1441,-2638 1468,-2631 1442,-2621 1436,-2620 1437,-2634 1459,-2633 1450,-2622 1419,-2615 1404,-2620 1400,-2623 1416,-2637 1418,-2634 1424,-2628 1424,-2628 1424,-2628 1424,-2628 1430,-2633 1444,-2653 1468,-2675 1486,-2682 1486,-2682 1485,-2683 1478,-2691 1454,-2714 1431,-2738 1435,-2739 1435,-2739 1431,-2739 1408,-2735 1383,-2716 1373,-2706 1350,-2688 1327,-2680 1326,-2687 1314,-2706 1314,-2706 1314,-2706 1316,-2679 1314,-2657 1312,-2651 1305,-2658 1322,-2675 1329,-2684 1310,-2665 1281,-2650 1257,-2629 1256,-2600 1281,-2580 1279,-2556 1269,-2537 1279,-2531 1312,-2532 1310,-2530 1313,-2526 1284,-2510 1271,-2487 1265,-2483 1262,-2486 1244,-2514 1214,-2511 1191,-2495 1191,-2495 1191,-2495 1191,-2495 1191,-2495 1191,-2495 1191,-2495 1191,-2495 1191,-2495 1190,-2494 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1170,-2487 1176,-2483 1176,-2483 1176,-2483 1176,-2483 1166,-2485 1166,-2485 1166,-2485 1152,-2482 1140,-2488 1140,-2488 1140,-2488 1140,-2488 1140,-2488 1147,-2482 1148,-2480 1148,-2480 1162,-2479 1189,-2489 1208,-2504 1208,-2504 1196,-2497 1191,-2495 1191,-2495 1191,-2495 1191,-2495 1217,-2515 1246,-2511 1271,-2490 1291,-2466 1302,-2451 1312,-2450 1325,-2471 1332,-2488 1346,-2501 1346,-2502 1366,-2523 1369,-2526 1369,-2535 1360,-2557 1361,-2551 1361,-2551 1344,-2557 1345,-2556 1345,-2556 1345,-2556 1158,-2465 1134,-2442 1111,-2429 1111,-2429 1111,-2429 1111,-2429 1111,-2429 1111,-2429 1111,-2429 1111,-2429 1111,-2429 1111,-2429 1111,-2429 1111,-2429 1138,-2446 1162,-2467 1188,-2489 1212,-2510 1242,-2515 1266,-2493 1288,-2471 1292,-2458 1264,-2445 1244,-2429 1276,-2427 1300,-2442 1325,-2463 1337,-2493 1352,-2522 1356,-2555 1363,-2582 1360,-2589 1359,-2588 1342,-2575 1341,-2574 1342,-2575 1342,-2575 1342,-2575 1342,-2575 1171,-2475 1197,-2494 1222,-2515 1250,-2507 1258,-2478 1248,-2449 1246,-2428 1276,-2418 1305,-2433 1309,-2431 1341,-2435 1371,-2445 1384,-2474 1385,-2506 1384,-2533 1384,-2528 1387,-2531 1384,-2532 1398,-2534 1431,-2535 1445,-2535 1444,-2536 1455,-2536 1477,-2549 1489,-2548 1489,-2545 1482,-2551 1463,-2552 1442,-2541 1421,-2526 1411,-2513
+
+mage: level 45 after 30 min, 3 deaths, 22 kills, 4 quests, 60954 coins; xp discovery 4240, quest 19320, kill 11284
+levels: 45 at 0:00  45 at 0:00
+more than 3 min without news: 10:35-18:17 after What She Dreams
+time: walk 49%, fight 10%, read 32%, rest 1%, work 4%, idle 3%, dead 1%; words 28% of it all, the rest of the reading is buttons and lessons (offers 23.6%, rewards 3.5%, buttons 3.0%, scenes 1.3%, shops 0.5%); walking with nobody and nothing near 167 s
+min  walk fight read rest work  alone  where | new
+  0    16    0   38    0    0     0  Ribgate | level level 45; place Drakewatch; place Ribgate; person Gerda Latchet; quest Whose Are You; person The Reader; person Solly Crewe; person Third Door; person Ada Fife; person The Knuckle
+  1     4    0   52    0    0     0  Ribgate | quest One's Hand Might Slip; quest WANTED! SKINS! OLD ONES!; quest WANTED! QUILLS!; person Cosima Penniman
+  2    15    0   42    0    0     0  Ribgate | quest A Cheerful Prospect; person Jud Lamm; person Hanne Brock; quest A Large Family
+  3    44    0   14    0    0     0  Ribgate, The Last of Her | quest Kindly Settle Up; foe Terrace Ram; foe Bone Beetle; place The Last of Her; foe Twice-Fired; foe Ash Hound; foe Toll Captain; foe Host Crossbow; person Sunniva Joiner; foe Marrow Man
+  4    60    0    0    0    0     6  The Last of Her, Drakewatch | foe Marrow Worm; foe Provident Nurse; foe Provident Man
+  5    30    0   30    0    0    20  Drakewatch, The Open Hand | place The Open Hand; person Harbottle Shin; person Winnie Stock; person Nothing Yet; person The Carving Board; person Marjory Kell; person Peg Oster; done Whose Are You
+  6     3    0   53    0    0     0  Drakewatch | quest What There Is Left; quest Never Been Out; person Mungo Fatt
+  7    16    0   40    0    0     2  Drakewatch | quest Soap, Lamps, and a Bishop; quest The Everlasting Pot
+  8    41    5    0    0   12     5  Drakewatch, The Last of Her | foe Marrow Slinger
+  9    28   22    0    0    1     0  The Last of Her, Drakewatch | event died
+ 10    32    0   26    0    0     0  Drakewatch | person Father Osgood Rume; person Corisande Weld; person Thessaly Burr; quest What She Dreams
+ 11    33   20    0    0    6     8  Drakewatch, The Last of Her | 
+ 12    50    9    0    0    1     3  The Last of Her | 
+ 13    42    9    0    0    6     0  The Last of Her | 
+ 14    26   10    0   16    6     1  The Last of Her | 
+ 15    25   16    0    0   17     0  The Last of Her | 
+ 16    52    0    0    0    6     0  The Last of Her | 
+ 17    59    0    1    0    0    35  The Last of Her, Drakewatch, The Open Hand | 
+ 18     3    0   55    0    0     0  Drakewatch | done The Everlasting Pot; quest Something Worth Stealing
+ 19     0    0   60    0    0     0  Drakewatch | done What There Is Left; quest Helps Himself; quest Boots Off
+ 20     5    0   50    0    0     0  Drakewatch | quest A Paper on the Door; quest One for the Pot; quest Padlocks Don't Work
+ 21    15    0   41    0    0     0  Drakewatch | quest There Is Room
+ 22    38    0   18    0    0    22  Drakewatch, The Open Hand | done Something Worth Stealing; foe Quill Cat; foe Mother Knuckle
+ 23    22   36    0    0    2     2  The Open Hand, The Last of Her | foe Corporal Marrow
+ 24    10    0   41    0    0     0  The Last of Her, Drakewatch | event died; person Bryn Ludlow; person Clem Oster; person Wilmer Cope; quest Where the Hills Stop Breathing
+ 25    45    0   13    0    0    22  Drakewatch, The Open Hand | quest Paid in Advance
+ 26    44   15    0    0    1    16  The Open Hand, Drakewatch, The Last of Her | 
+ 27    37   14    0    0    0    24  The Last of Her, Drakewatch, The Open Hand | event died
+ 28    49    8    0    0    3     1  The Open Hand, The Last of Her | 
+ 29    36   18    0    0    6     0  The Open Hand | 
