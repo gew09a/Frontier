@@ -8,10 +8,12 @@ import { PRICE, ROAD, SHUT, TRACK, WILD, WORST, type Ground, type Point } from '
 const BLOCK = 16;
 /** What a square costs besides being wild: per metre that it rises, per metre of water, where one has to swim; and in front of the walls of the Host. */
 const STEEP = 22, WET = 26, SWIM = 60, HOST = 200, SWIM_M = 1.3, HOST_M = 40;
-/** What is in the way in a square: something round, something large. A wall is worth a long way round, but whoever stands inside of one without a gate is told a way all the same. */
+/** What is in the way in a square: something round, something large or a hurdle, a town's back yards. */
 const ROUND = 24, LARGE = 40, YARD = 30;
-/** Nobody walks through what is so wide both ways and so high; written down in squares of FINE metres, and so much larger than it is. */
+/** Nobody walks through a wall, or through what is so wide both ways and so high; written down in squares of FINE metres, and so much larger than it is. */
 const HOUSE_M = 1.2, HOUSE_H = 1.6, FINE = 1.5, ELBOW_M = 0.4, FINES = 8192;
+/** The plan has every second point of a street: from one to the next it is no farther than this. */
+const STREET_M = 16;
 /** Directions in which the edge of a place is looked up. */
 const RAYS = 64;
 
@@ -48,8 +50,8 @@ function sheetOf(m: Making): Sheet {
       if (f.k === 'circle') { const r = f.r * q.s; if (r > 1.4) s.block(q.x, q.z, ROUND); if (r >= HOUSE_M && f.h * q.s >= HOUSE_H) for (let u = -r; u <= r; u += 1) for (let v = -r; v <= r; v += 1) if (u * u + v * v <= r * r) solid(u, v); return; }
       // What is long, thin and higher than one jumps is a wall.
       const hx = f.hx * q.s, hz = f.hz * q.s, wall = f.h * q.s >= 1.6 && Math.min(hx, hz) <= 1 && Math.max(hx, hz) >= 1.9, along = (r: number): number[] => (wall && r <= 1 ? [0] : Array.from({ length: Math.ceil(r) + 1 }, (_, i, l = Math.ceil(r)) => -r + (2 * r * i) / l)), us = along(hx), vs = along(hz);
-      if (hx + hz > 1.6) for (const u of us) for (const v of vs) s.block(q.x + u * c + v * e, q.z - u * e + v * c, wall ? WORST : LARGE);
-      if (Math.min(hx, hz) >= HOUSE_M && f.h * q.s >= HOUSE_H) for (let u = -hx - ELBOW_M, du = (hx + ELBOW_M) / Math.ceil(hx + ELBOW_M); u <= hx + ELBOW_M + 0.01; u += du) for (let v = -hz - ELBOW_M, dv = (hz + ELBOW_M) / Math.ceil(hz + ELBOW_M); v <= hz + ELBOW_M + 0.01; v += dv) solid(u, v);
+      if (hx + hz > 1.3) for (const u of us) for (const v of vs) s.block(q.x + u * c + v * e, q.z - u * e + v * c, wall ? WORST : LARGE);
+      if (wall || (Math.min(hx, hz) >= HOUSE_M && f.h * q.s >= HOUSE_H)) for (let u = -hx - ELBOW_M, du = (hx + ELBOW_M) / Math.ceil(hx + ELBOW_M); u <= hx + ELBOW_M + 0.01; u += du) for (let v = -hz - ELBOW_M, dv = (hz + ELBOW_M) / Math.ceil(hz + ELBOW_M); v <= hz + ELBOW_M + 0.01; v += dv) solid(u, v);
     },
     open(ax, az, bx, bz) { const n = Math.ceil(Math.hypot(bx - ax, bz - az)); for (let i = 0; i <= n; i++) { const t = n ? i / n : 0; if (stands.has(Math.floor((az + (bz - az) * t - b.minZ) / FINE) * FINES + Math.floor((ax + (bx - ax) * t - b.minX) / FINE))) return false; } return true; },
     survey(i) {
@@ -95,7 +97,7 @@ export function aldermarkGround(): Ground {
     for (const { hub, outline: o, row } of p.places.values()) {
       // The streets as the plan has them: the town itself is worked out when somebody comes near, and that takes a quarter of a second.
       // Between them are people's yards, with hurdles and hens.
-      if (hub) { for (let x = -hub.r; x <= hub.r; x += s.cell) for (let z = -hub.r; z <= hub.r; z += s.cell) if (x * x + z * z <= hub.r * hub.r) s.block(hub.square.x + x, hub.square.z + z, YARD); for (const q of hub.lanes) s.tread(q.x, q.z, ROAD); for (const g of hub.gates) { const u = Math.sin(g.yaw) * 7, v = Math.cos(g.yaw) * 7; s.line([{ x: g.x - u, z: g.z - v }, { x: g.x + u, z: g.z + v }], ROAD); } }
+      if (hub) { for (let x = -hub.r; x <= hub.r; x += s.cell) for (let z = -hub.r; z <= hub.r; z += s.cell) if (x * x + z * z <= hub.r * hub.r) s.block(hub.square.x + x, hub.square.z + z, YARD); hub.lanes.forEach((q, i) => { const p = hub.lanes[i - 1]; if (p && Math.hypot(q.x - p.x, q.z - p.z) < STREET_M) s.line([p, q], ROAD); else s.tread(q.x, q.z, ROAD); }); for (const g of hub.gates) { const u = Math.sin(g.yaw) * 7, v = Math.cos(g.yaw) * 7; s.line([{ x: g.x - u, z: g.z - v }, { x: g.x + u, z: g.z + v }], ROAD); } }
       const low = row.levels?.[0]; if (!low) continue; yield;
       const edge = Array.from({ length: RAYS }, (_, i) => edgeAt(o, (i * Math.PI * 2) / RAYS)), far = Math.max(...edge);
       for (let k = Math.max(0, Math.floor((o.z - far - s.z) / s.cell)); k < s.h && s.z + k * s.cell < o.z + far; k++) for (let i = Math.max(0, Math.floor((o.x - far - s.x) / s.cell)); i < s.w && s.x + i * s.cell < o.x + far; i++) {
