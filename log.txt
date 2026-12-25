@@ -16,18 +16,33 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 8 tests using 1 worker
+Running 17 tests using 1 worker
 
-(node:3141) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:2941) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m2-world.spec.ts:57:3 › M2 telegraphs at 120 ms round trip › standing in the circle hurts (8.2s)
-  ✓  2 tests/e2e/m2-world.spec.ts:61:3 › M2 telegraphs at 120 ms round trip › walking out of it 300 ms after the warning saves you (8.0s)
-  ✓  3 tests/e2e/m2-world.spec.ts:80:3 › M2 world rules › picture: a telegraph on the ground (15.1s)
-  ✓  4 tests/e2e/m2-world.spec.ts:87:3 › M2 world rules › a right click starts the fight, and after the kill Tab finds the one still on me (5.7s)
-  ✓  5 tests/e2e/m2-world.spec.ts:120:3 › M2 world rules › a kill gives experience and frees the target; loot, wear, and the numbers change (16.5s)
-  ✓  6 tests/e2e/m2-world.spec.ts:158:3 › M2 world rules › the character still walks while Settings is open and a slider has the focus (1.1s)
-  ✓  7 tests/e2e/m2-world.spec.ts:172:3 › M2 world rules › dying pulls the camera back; rising again puts me at the safe spot with full health (19.9s)
-    champion down; I cast 16, rolled back: none
-  ✓  8 tests/e2e/m2-world.spec.ts:192:3 › M2 world rules › three players bring down the champion (19.4s)
+    ping 126 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 124 ms
+  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (17.0s)
+    moved locally after 51 ms, server confirmed after 315 ms
+  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (3.0s)
+  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (10.1s)
+  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (17.1s)
+  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (2.3s)
+  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (5.4s)
+  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (7.1s)
+  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (2.9s)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (5.7s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (6.0s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (6.7s)
+  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (3.2s)
+    roaming: {"moved":5,"frames":802,"reversals":0,"tooFast":0}
+  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (16.2s)
+    remote sprint: {"moved":1,"frames":332,"reversals":0,"tooFast":0}, drawn at 6.58 m/s
+  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (9.1s)
+  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (2.2s)
+  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (2.6s)
+  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (11.4s)
 
-  8 passed (2.3m)
+  17 passed (2.5m)
