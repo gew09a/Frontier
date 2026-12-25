@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { createFarShade, pieceFor } from '../src/render/farShade.ts';
+import { createGrant } from '../src/render/rich.ts';
 import { hourAt, newHour } from '../src/render/env/continent/day.ts';
 import { FAR_END_M, FAR_GLSL, farField, FAR_LAYER, MID_END_M, midField, throwsFar, withFar } from '../src/render/materials/sunShade.ts';
 
@@ -61,6 +62,12 @@ describe('shadows into the distance', () => {
     expect(s.picture(1 / 60, false)).toBe(0); expect(farField.of.value.y).toBe(0); expect(s.lamps.every((l) => !l.visible)).toBe(true);
     expect(s.picture()).toBe(8); expect(farField.of.value.y).toBeCloseTo(0.8);
     s.shade.dispose(); expect(farField.map.value).toBeNull();
+  });
+  it('do not come and go for ever on a card that has just room enough without them', () => {
+    const grant = createGrant(); expect(grant(false, true)).toBe(false); expect(grant(true, true)).toBe(true); expect(grant(false, true)).toBe(false);
+    for (let i = 0; i < 9; i++) expect(grant(true, true)).toBe(false);
+    // Asked for once more it gets its chance.
+    expect(grant(true, false)).toBe(false); expect(grant(true, true)).toBe(true); expect(grant(true, false)).toBe(false); expect(grant(true, true)).toBe(true);
   });
   it('take no more of the card than it has, and only from what stands still', () => {
     expect(pieceFor(1966, 16384)).toBe(2048); expect(pieceFor(1080, 16384)).toBe(1536); expect(pieceFor(1966, 4096)).toBe(1024);
