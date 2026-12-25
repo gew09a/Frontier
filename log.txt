@@ -1,13 +1,101 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 4804ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 517ms
-     ✓ the first enemy forgives everything, an elite does not 1156ms
+ ❯ packages/server/test/realm.test.ts (49 tests | 1 failed) 219614ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 8142ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3180ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3363ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 15472ms
+     ✓ has something for the other two classes as well 1466ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10087ms
+     ✓ has something for the other two classes as well 1577ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9975ms
+     ✓ has something for the other two classes as well 1344ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9317ms
+     ✓ has something for the other two classes as well 1224ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11974ms
+     ✓ has something for the other two classes as well 2478ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10208ms
+     ✓ has something for the other two classes as well 1910ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11816ms
+     ✓ has something for the other two classes as well 2503ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16774ms
+     ✓ has something for the other two classes as well 1433ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7742ms
+     ✓ has something for the other two classes as well 1342ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11432ms
+     ✓ has something for the other two classes as well 1362ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8690ms
+     ✓ has something for the other two classes as well 1293ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7019ms
+     ✓ has something for the other two classes as well 1372ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10862ms
+     ✓ has something for the other two classes as well 1349ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8798ms
+     ✓ has something for the other two classes as well 1243ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7186ms
+     ✓ has something for the other two classes as well 1077ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9912ms
+     ✓ has something for the other two classes as well 1441ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 3276ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 843ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 713ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 734ms
+   ❯ a place to hold and somebody to walk with (4)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1085ms
+     × to somebody alone they come one after the other, and nobody new comes while he is hurt 1136ms
+     ✓ a wave has somebody for each of those who are there 787ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 993ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 705ms
+     ✓ gives nobody the quest of another class 637ms
+     ✓ keeps everything in the database and finds it there again, old rows as well 2ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 642ms
+     ✓ a stable takes one to every stone one has touched, its own included 821ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 678ms
 
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  15:41:26
-   Duration  8.35s (tests 58%, transform 35%, import 7%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/realm.test.ts > a place to hold and somebody to walk with > to somebody alone they come one after the other, and nobody new comes while he is hurt
+AssertionError: the first is here: expected 13.241760533173354 to be less than 8
+ ❯ packages/server/test/realm.test.ts:183:46
+    181|     g.run(4500);
+    182|     const [first, second] = foes();
+    183|     expect(far(first!), 'the first is here').toBeLessThan(8); expect(f…
+       |                                              ^
+    184|   });
+    185|   it('a wave has somebody for each of those who are there', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 48 passed (49)
+   Start at  15:38:06
+   Duration  224.31s (tests 98%, transform 2%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/realm.test.ts,title=packages/server/test/realm.test.ts > a place to hold and somebody to walk with > to somebody alone they come one after the other%2C and nobody new comes while he is hurt,line=183,column=46::AssertionError: the first is here: expected 13.241760533173354 to be less than 8%0A ❯ packages/server/test/realm.test.ts:183:46%0A%0A
