@@ -1,15 +1,15 @@
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5311ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5668ms
-      Tests  151 passed (151)
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5193ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5669ms
-      Tests  151 passed (151)
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5233ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5670ms
-      Tests  151 passed (151)
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5362ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5664ms
-      Tests  151 passed (151)
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5352ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5676ms
      ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5692ms
+      Tests  151 passed (151)
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5775ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5621ms
+      Tests  151 passed (151)
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5855ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5696ms
+      Tests  151 passed (151)
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5577ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5686ms
+      Tests  151 passed (151)
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5532ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5701ms
       Tests  151 passed (151)
