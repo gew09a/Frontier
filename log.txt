@@ -1,91 +1,99 @@
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 24:14  19 at 65:04  20 at 100:18  21 at 145:16
- 60    25    0   30    0    0     8  Mossmouth | done Oil From No Fish; quest Bungs
- 61    37   20    0    0    3    12  Mossmouth, The Spill | 
- 62    37   10    2    0    9     0  The Spill | gear Stonebreaker's Breeches (rare legs 17)
- 63    30   14   14    0    1     0  The Spill | quest Lost in Transit; event Lost in Transit: Stay with Ambrose Finch; event Lost in Transit: They have found Ambrose Finch; gear Bronze Ember Core of 
- 64    38    9    1    9    1     0  The Spill, Mossmouth | 
- 65     8    0   47    0    0     0  Mossmouth | level level 19; quest That's Full; done Lost in Transit; quest Somebody Said Yes; quest It Smells Lovely
- 66    37   14    0    0    6     6  Mossmouth, The Spill | 
- 67    12   26    0   19    2     3  The Spill | 
- 68    37   20    0    1    1     2  The Spill | 
- 69    34    1   21    0    1     8  The Spill, Mossmouth | done Somebody Said Yes; quest An O That Doesn't Close
- 70    47    0   11    0    0    11  Mossmouth, The Spill | person Sculley Dace; quest The Company Regrets; foe Factor Prewett
- 71    21   34    2    0    1     0  The Spill | gear Gallowglass Cloak (rare back 20)
- 72    44    0   14    0    0    30  The Spill, Mossmouth | done The Company Regrets; gear Weathervane Recurve (rare mainhand 19); gear Weathervane Recurve (rare mainhand 19)
- 73    56    0    0    0    0    15  Mossmouth, The Weeping Rows, The Deep Fern | place The Deep Fern
- 74    24    0   31    0    0     7  The Weeping Rows, Mossmouth, Rootholm | done Within Talking Distance; done Eye Level; skill Volley 4; skill Jaw Trap 2
- 75     8    0   47    0    0     0  Rootholm | skill Rattling Shot 3; quest Ready to Go Home; quest Clay; quest The Other One of Everybody's; quest Paid in Teeth
- 76    23    0   34    0    0     1  Rootholm | person Oda of the Split Ash; done An O That Doesn't Close; person Maris of the Leaner; done Leaning on the House; quest Through the House
- 77    29   24    0    6    2     4  Rootholm, The Heart's Ground | 
- 78    37   19    0    0    4     0  The Heart's Ground, The Weeping Rows | 
- 79    45    8    0    0    6     0  The Weeping Rows | 
- 80    26   23    0    0    9     0  The Weeping Rows | 
- 81    12   40    0    0    1     1  The Weeping Rows, Mossmouth | event died
- 82    60    0    0    0    0     3  Mossmouth, The Weeping Rows, The Deep Fern | 
- 83    60    0    0    0    0     0   | 
- 84    54    0    4    0    0    10  Rootholm | 
- 85    37   22    0    0    1     0  The Leaffall | event About a Beech: He has crossed out the beech. (good)
- 86    45   13    0    0    2     1  The Leaffall | foe Stoker; foe Camp Sergeant
- 87     7   34    0   16    2     0  The Leaffall | foe Sapper
- 88     6   31    0   20    3     0  The Leaffall | 
- 89    12   32    0   14    2     1  The Leaffall | 
- 90    12    0    0    0    0    11  The Leaffall | 
- 91     0    0    0    0    0     0  The Leaffall | 
- 92    24    0    0    0    0     5  The Leaffall | event rootpit falls after 8:02
- 93    46    0   12    0    0     0  The Leaffall | done I Saw Ground; event While I Blink
- 94    60    0    0    0    0     0  The Leaffall | event While I Blink: He is looking at all of them, one after the other, very quickly. (good); foe Hollow-Tree Bats
- 95    38   20    0    0    2     0  Ivy Court | place Ivy Court
- 96    20   27    0   12    1     0  Ivy Court | foe The Bailiff
- 97    18    8   20   11    1     0  Ivy Court | person Matthias Serle; done One of Everything; quest The Respondent Grew Over It
- 98    39    7    0    0   13     0  Ivy Court | 
- 99    24   26    0    0    7     0  Ivy Court | 
-100    29    8   20    0    1     7  Ivy Court | level level 20; done The Respondent Grew Over It; quest Stones Are Admissible
-101    49    7    0    0    1     0  Ivy Court | 
-102    28   29    0    0    2     0  Ivy Court | 
-103    37   20    0    0    3     0  Ivy Court, The Silk Water | 
-104    33   20    0    0    7     0  The Silk Water | 
-105    41    8    0    0    8     0  The Silk Water | 
-106    23    0   34    0    0     0  The Silk Water, The Last Sill | person Osk Threadgold; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window; done The Other One o
-107    30    7   21    0    0     0  The Last Sill, The Silk Water | quest Where the Light Stops; quest In Time With Me
-108    44   13    0    0    3     2  The Silk Water, The Moth Lofts | 
-109    43    7    0    0    8     0  The Moth Lofts | 
-110    33   16    2    0    5     0  The Moth Lofts | gear Tooled Quiver of the West Wind (uncommon offhand 19); foe Thin Shade
-111    24   23    0    9    4     1  The Moth Lofts, The Dim Edge | place The Dim Edge; foe Dusk Stalker
-112    43    8    0    0    9     2  The Dim Edge | 
-113    40   14    0    0    4     0  The Dim Edge | 
-114    22    0   34    0    0     1  The Silk Water, The Last Sill | done A Fly, Having a Lovely Day; gear Boiled Bracers of Hail (uncommon wrists 19); gear Boiled Bracers of Hail (uncommon wrists 19)
-115    22   14   19    0    2     0  The Silk Water, The Last Sill, The Dim Edge | done Where the Light Stops; quest Big Cats, No Faces
-116    33   14    0    8    3     1  The Dim Edge | 
-117     8   23    0   27    2     1  The Dim Edge | 
-118    17   21    2   18    2     1  The Dim Edge | gear Brandished Shoulders (rare shoulders 19)
-119    50    8    0    0    1     6  The Dim Edge | 
-120    17    0   36    0    0     0  The Dim Edge, The Silk Water, The Last Sill | done Up Late for the Fireworks; quest More at the Window; quest Does Anybody Want Anything
-121    26   20    0   11    3     2  The Last Sill, The Silk Water, The Dim Edge | 
-122    39   11    4    0    2     3  The Dim Edge, The Silk Water, The Last Sill | 
-123    40   20    0    0    0     3  The Dim Edge | foe Edric
-124    49    7    2    0    1     9  The Dim Edge | gear Cinderlord's Hood (epic head 22)
-125    40    6   13    0    0     4  The Dim Edge, The Silk Water, The Last Sill | done Does Anybody Want Anything; gear Quickhand Longbow (rare mainhand 21); gear Quickhand Longbow (rare mainhand 21)
-126    52    6    0    0    2     1  The Silk Water, The Moth Lofts | 
-127    36   12    0    0   10     0  The Moth Lofts | 
-128    51    7    0    0    0     0  The Moth Lofts, The Silk Water | 
-129    26    8   19    0    1     0  The Silk Water, The Last Sill, Rootholm | skill Quick Shot 5
-130    57    0    1    0    0     2  Rootholm | 
-131    10   36    0   12    2     0   | person Clemence Ashcombe
-132    18   32    0    6    4     1   | 
-133    15   15    0   30    0     5   | 
-134     2    0    0    0    0     0   | 
-135     0    0    0    0    0     0   | 
-136     1    0    0    0    0     0   | 
-137    16   33    0    9    1     4   | 
-138    36    5    0   15    1     0   | event split_trunk falls after 8:21
-139    46    0   12    0    0     6  Rootholm | done Through the House; gear Bronze Ring of the Whetstone (uncommon finger 18); gear Bronze Ring of the Whetstone (uncommon finger 18)
-140    60    0    0    0    0     2  Rootholm | 
-141    30   26    0    0    1     0   | foe Ganger; event died
-142    49    6    0    0    1     0  The Deep Fern | person Hollis of the Long Lime
-143    18   28    0   11    3     0   | foe Drafted Ogre; foe Sour Mag
-144     3   43    2   11    1     0   | gear Courier's Ember Core (rare trinket 19); person Sander Farrow
-145    20   35    3    0    2     0   | level level 21; gear Stormchaser's Treads (epic feet 21); gear Knifedancer's Breeches (epic legs 21); person Ivo Rush; person Maud Quill
-146    14   33    0    8    4     1   | 
-147    19   36    0    0    2     5   | event sawpit_fort falls after 8:04
-148    60    0    0    0    0     7  The Deep Fern, The Weeping Rows, Mossmouth | 
-149    46    0   12    0    0    25  Mossmouth, The Swallowed Tower | done It Smells Lovely; place The Swallowed Tower
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/vale.test.ts (28 tests) 8261ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 7655ms
+ ✓ packages/server/test/server.test.ts (15 tests) 45782ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 4303ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4309ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3320ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20306ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4673ms
+     ✓ shows other players running, jumping and stopping 1241ms
+     ✓ bounds a client that sends commands 10x too fast 4317ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 496ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 547ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 397ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 456ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 397ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2178ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1006ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 255ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 9ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 456ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 424ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 36ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 22464ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7019ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 5879ms
+     ✓ a rush at the target lands where the server says (0 ms) 3852ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3494ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4447ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 4995ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 6934ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6002ms
+     ✓ a rush at the target lands where the server says (140 ms) 3558ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3052ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 3986ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5686ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 12159ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 7175ms
+     ✓ whoever has to appear where a house stands appears in the street before it 4001ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.2 min, on top 1.0, dry 2.8, 84 dashes, down to 11.2 m, worst 1.768 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.2 min, on top 1.4, dry 0.4, 62 dashes, down to 12.0 m, worst 10.204 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 5.8 min, on top 2.1, dry 2.1, 63 dashes, down to 10.0 m, worst 1.245 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.5 min, on top 1.5, dry 2.0, 82 dashes, down to 11.2 m, worst 18.045 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.3 min under, worst 4.315 mm
+
+ ✓ packages/client/test/diving.test.ts (5 tests) 27760ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 1821ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 328ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 411ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 24916ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 574ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 562ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 43962ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5159ms
+     ✓ see garrisons only where a hold stands on them 748ms
+     ✓ are crossed by the Host, and not used by it 401ms
+     ✓ are walked from end to end, and nobody goes for the traveller 21618ms
+     ✓ are ridden as well, and nobody goes for the rider 15410ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 6ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 50ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 4391ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 3769ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 887ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 883ms
+
+ Test Files  16 passed (16)
+      Tests  182 passed (182)
+   Start at  18:34:14
+   Duration  181.84s (tests 94%, import 4%, transform 2%)
+
