@@ -1,32 +1,81 @@
-40.5,115.5,2.64 | 148,232
-9.9 buttons 
-23.9 in {"x":0,"y":8,"z":131,"level":1,"hp":142,"combat":false,"mount":null,"coins":0,"fps":1}
-50.6 picture 1_hettie {"x":40.5,"y":7.98,"z":115.5,"level":10,"hp":376,"combat":false,"mount":null,"coins":13000,"fps":0}
-50.9 talks true
-51.4 text Hettie Strang Horses You don't choose a horse. You stand there, and one of them sighs. 1 Show me your wares
-53.6 shop true
-69.1 picture 2_shop {"x":40.5,"y":7.98,"z":115.5,"level":10,"hp":376,"combat":false,"mount":null,"coins":13000,"fps":0}
-69.4 bought true 11500
-81.4 picture 3_bought {"x":40.5,"y":7.98,"z":115.5,"level":10,"hp":376,"combat":false,"mount":null,"coins":11500,"fps":0}
-96.3 picture 4_climbing {"x":20.4,"y":8,"z":140.9,"level":10,"hp":376,"combat":false,"mount":null,"coins":11500,"fps":0}
-98.3 walked off, so on foot: true
-104.4 up false
-116.1 picture 5_up {"x":20.4,"y":8,"z":140.9,"level":10,"hp":376,"combat":false,"mount":null,"coins":11500,"fps":0}
-126.8 picture 6_side {"x":20.4,"y":8,"z":140.9,"level":10,"hp":376,"combat":false,"mount":null,"coins":11500,"fps":0}
-145.7 rode 0.01 m/s [15.79,20.47,8,140.87] 4 pictures
-152.0 picture 7_road {"x":20.5,"y":8,"z":140.7,"level":10,"hp":376,"combat":false,"mount":null,"coins":11500,"fps":0}
-164.1 up again true
-177.5 fence: jumped false as high as 0.00 ends at [10.91,-174.31,5,169.3] pace 0.00 still up true
-179.7 picture 8_behind {"x":-174.4,"y":5,"z":169.3,"level":10,"hp":376,"combat":false,"mount":"mount_horse_brown","coins":11500,"fps":0}
-188.1 without a jump he stands before it at [5.93,-174.31,5,169.3]
-199.5 up among wolves true
-244.7 thrown false from 376 to 376 []
-256.2 picture 9_thrown {"x":148,"y":16.98,"z":232,"level":10,"hp":376,"combat":false,"mount":"mount_horse_brown","coins":11500,"fps":0}
-272.9 up false
-273.0 down by the key true
-273.0 done
-  ############################################################
 
-[server] listening on http://127.0.0.1:8943 (ws at /ws), dev commands on, saving nothing
-[server] Una joined as warrior
-[server] Una left
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/realm.test.ts (47 tests) 163285ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 5230ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1646ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1403ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11736ms
+     ✓ has something for the other two classes as well 1381ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7507ms
+     ✓ has something for the other two classes as well 1523ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7720ms
+     ✓ has something for the other two classes as well 1096ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7409ms
+     ✓ has something for the other two classes as well 1431ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9662ms
+     ✓ has something for the other two classes as well 2066ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7745ms
+     ✓ has something for the other two classes as well 1496ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9185ms
+     ✓ has something for the other two classes as well 1778ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11581ms
+     ✓ has something for the other two classes as well 1064ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5572ms
+     ✓ has something for the other two classes as well 1248ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8009ms
+     ✓ has something for the other two classes as well 1201ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6434ms
+     ✓ has something for the other two classes as well 1138ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5929ms
+     ✓ has something for the other two classes as well 1346ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7931ms
+     ✓ has something for the other two classes as well 1037ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6741ms
+     ✓ has something for the other two classes as well 959ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 5115ms
+     ✓ has something for the other two classes as well 877ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7453ms
+     ✓ has something for the other two classes as well 1575ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2261ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 521ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 479ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 512ms
+   ✓ a place to hold and somebody to walk with (2)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1012ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 643ms
+   ✓ the log (3)
+     ✓ has room for so many and no more 463ms
+     ✓ gives nobody the quest of another class 427ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 595ms
+     ✓ a stable takes one to every stone one has touched, its own included 552ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 438ms
+
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  02:47:13
+   Duration  166.54s (tests 98%, transform 2%)
+
