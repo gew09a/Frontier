@@ -1,17 +1,15 @@
-40.5,115.5,2.64 | 148,232
-8.0 buttons 
-23.5 in {"x":0,"y":8.08,"z":131,"level":1,"hp":98,"combat":false,"mount":null,"coins":0,"fps":1}
-24.5 goods {"horse_grey":1}
-62.6 up true
-74.1 picture side {"x":-76,"y":6.76,"z":111,"level":10,"hp":242,"combat":false,"mount":"mount_horse_grey","coins":13000,"fps":0}
-86.0 picture front {"x":-76,"y":6.76,"z":111,"level":10,"hp":242,"combat":false,"mount":"mount_horse_grey","coins":13000,"fps":0}
-100.9 picture back {"x":-76,"y":6.76,"z":111,"level":10,"hp":242,"combat":false,"mount":"mount_horse_grey","coins":13000,"fps":0}
-125.2 picture stables {"x":37.5,"y":8.01,"z":119.5,"level":10,"hp":242,"combat":false,"mount":"mount_horse_grey","coins":13000,"fps":0}
-146.7 picture hettie2 {"x":40.5,"y":7.99,"z":117,"level":10,"hp":242,"combat":false,"mount":null,"coins":13000,"fps":0}
-146.7 people [{"n":"Hettie Strang","x":41.6,"z":113.6,"view":false}]
-146.7 done
-  ############################################################
 
-[server] listening on http://127.0.0.1:8943 (ws at /ws), dev commands on, saving nothing
-[server] Una joined as mage
-[server] Una left
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/feel.test.ts (4 tests) 26577ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 25884ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 26282ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 26313ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 26574ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  03:34:55
+   Duration  30.36s (tests 88%, transform 10%, import 2%)
+
