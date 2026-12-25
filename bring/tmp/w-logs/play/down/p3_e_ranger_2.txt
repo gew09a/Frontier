@@ -1,0 +1,2031 @@
+0:00  L11  event   The Fourth One
+0:00  L11  level   level 11
+0:00  L11  place   Third Milestone
+0:00  L11  place   Wethercross
+0:00  L11  level   level 2
+0:00  L11  person  Ilse Garrod
+0:04  L11  foe     Hedge Boar
+0:08  L11  foe     Toll Archer
+0:09  L11  foe     Tollman
+0:22  L11  place   The Long Hedges
+1:55  L12  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+1:55  L12  level   level 12
+1:57  L12          -> to Ilse Garrod with Nineteen Kitchens (10 m)
+2:03  L12  done    Nineteen Kitchens
+2:03  L12  gear    Marksman's Drape (rare back 11)
+2:05  L12  gear    Marksman's Drape (rare back 11)
+2:14  L12  quest   The Fourth One Was Stolen
+        offered at level 12, meant for 8
+2:15  L12          -> to Maud Tansley with The Fourth One Was Stolen (553 m)
+3:06  L12  person  Perkin
+3:20  L12  person  Osric Penn
+3:24  L12  person  Imogen Vetch
+3:25  L12  person  Brandt Holloway
+3:26  L12  person  Perpetua Gaunt
+3:26  L12  event   At Large
+3:27  L12  person  Tam Fletcher
+3:28  L12  person  Dorrie Whitlock
+3:28  L12  person  Market Board
+3:28  L12  person  Maud Tansley
+3:29  L12  person  Lettie Tansley
+3:39  L12  done    The Fourth One Was Stolen
+3:48  L12  quest   Write Down What Floats
+        offered at level 12, meant for 9
+3:57  L12  quest   Up to High Fold
+        offered at level 12, meant for 8
+6:37  L12  event   At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+6:38  L12          -> a lesson (11 m)
+6:42  L12  skill   Mark the Prey 1
+6:46  L12  skill   Poison Arrow 3
+6:52  L12          -> a golden mark: Perpetua Gaunt (15 m)
+7:03  L12  quest   Four Dozen Candles
+        offered at level 12, meant for 9
+7:06  L12          -> a golden mark: Osric Penn (123 m)
+7:23  L12  quest   It Fits
+        offered at level 12, meant for 13
+7:32  L12  quest   Once a Month, on Foot
+        offered at level 12, meant for 11
+7:33  L12          -> a golden mark: Abel Crouch (184 m)
+7:45  L12  person  Abel Crouch
+7:56  L12  quest   Digging the Wrong Way
+        offered at level 12, meant for 11
+7:58  L12          -> Once a Month, on Foot: The lookout's seat (234 m)
+8:34  L12  foe     Down Wolf
+8:45  L12  foe     Tor Ram
+8:49  L12  foe     Downs Ghoul
+9:00  L12          -> Digging the Wrong Way: Ask Josse Tully (191 m)
+9:15  L12  foe     Osier Bogling
+9:23  L12  place   Gallows Rise
+9:38  L12  person  Josse Tully
+9:52  L12          -> Digging the Wrong Way: Stand under the gallows (172 m)
+10:07  L12  foe     Gorged Ghoul
+10:07  L12  event   Twenty
+10:13  L12  foe     Mother Midden
+10:36  L12  event   Twenty: By the books of the Host you have served for one day, with distinction. (good)
+10:38  L12          -> to Josse Tully with Digging the Wrong Way (146 m)
+11:10  L12  done    Digging the Wrong Way
+11:10  L12  gear    Oxhide Strap of the Kiln (uncommon waist 11)
+11:11  L12  gear    Oxhide Strap of the Kiln (uncommon waist 11)
+11:20  L12  quest   The Same Salt
+        offered at level 12, meant for 11
+11:29  L12  quest   Left Over Right
+        offered at level 12, meant for 12
+11:30  L12          -> The Same Salt: Ghouls salted (16 m)
+   11:30 100% life 100% to spend, at -2236,1254: nobody
+   11:32 100% life 94% to spend, at -2241,1259: hollowdown:ghoul10 18 m 83%
+   11:34 94% life 66% to spend, at -2241,1259: hollowdown:ghoul10 2 m 29%
+   11:36 82% life 76% to spend, at -2241,1259: hollowdown:ghoul10 2 m 23%
+   11:38 81% life 51% to spend, at -2242,1253: nobody
+   11:40 80% life 70% to spend, at -2244,1247: hollowdown:ghoul10 17 m 88%
+   11:42 67% life 80% to spend, at -2244,1247: hollowdown:ghoul10 2 m 72%
+   11:44 63% life 79% to spend, at -2244,1247: nobody
+   11:46 63% life 89% to spend, at -2234,1242: nobody
+   11:48 63% life 88% to spend, at -2227,1239: hollowdown:ghoul10 18 m 82%
+   11:50 49% life 63% to spend, at -2227,1239: hollowdown:ghoul10 2 m 30%
+   11:52 34% life 38% to spend, at -2227,1239: nobody
+   11:54 33% life 48% to spend, at -2227,1230: nobody
+   11:56 31% life 58% to spend, at -2226,1217: nobody
+   11:58 29% life 77% to spend, at -2225,1213: hollowdown:gorged_ghoul11 7 m 94%
+   12:00 29% life 100% to spend, at -2225,1214: hollowdown:gorged_ghoul11 6 m 87%
+   12:02 22% life 70% to spend, at -2225,1224: hollowdown:gorged_ghoul11 9 m 72%
+   12:04 22% life 14% to spend, at -2225,1225: hollowdown:gorged_ghoul11 5 m 48%
+   12:06 15% life 68% to spend, at -2225,1225: hollowdown:gorged_ghoul11 3 m 40%
+   12:08 8% life 43% to spend, at -2225,1225: hollowdown:gorged_ghoul11 3 m 25%
+   12:10 0% life 62% to spend, at -2225,1225: hollowdown:gorged_ghoul11 3 m 18%
+   12:12 0% life 96% to spend, at -2223,1226: hollowdown:gorged_ghoul11 4 m 9%
+        began at 100%, 167 s, most at once 1, potions 24: Downs Ghoul 10 after 0 s dead
+12:12  fell at -2223, 1226, beside hollowdown:gorged_ghoul 11
+12:12  L12  event   died
+12:21  L12          -> The Same Salt: Ghouls salted (12 m)
+12:51  L12          -> to Josse Tully with The Same Salt (28 m)
+13:08  L12  done    The Same Salt
+13:08  L12  gear    Oxhide Hood of Hail (uncommon head 11)
+13:09  L12  gear    Oxhide Hood of Hail (uncommon head 11)
+13:19  L12  quest   Who Wastes Nothing
+        offered at level 12, meant for 12
+13:20  L12          -> Who Wastes Nothing: Mother Midden slain (185 m)
+13:41  off the horse at -2065, 1169, 40 m from a road, 100%, by hollowdown:mother_midden 12 from 6 m
+14:21  L12  gear    Tempestborn Belt (epic waist 14)
+14:22  L12  gear    Weatherbeaten Armguards (rare wrists 14)
+14:24  L12          -> to Josse Tully with Who Wastes Nothing (141 m)
+14:54  L12  done    Who Wastes Nothing
+14:54  L12  gear    Redhanded Leggings (rare legs 13)
+14:56  L12  gear    Redhanded Leggings (rare legs 13)
+14:57  L12          -> Left Over Right: The one north of the town (333 m)
+15:20  off the horse at -2460, 1273, 40 m from a road, 100%, by hollowdown:down_wolf 9 from 14 m
+15:51  L12          -> to Joan Keel with Write Down What Floats (639 m)
+16:18  L12  event   One Short
+16:39  stuck at -2588, 1557
+16:49  L12  event   One Short: They have their number again. One boot is still lying in the road. (bad)
+16:51  L12          -> a golden mark: Market Board (169 m)
+17:12  L12  quest   Wanted: Salt, Applied
+        offered at level 12, meant for 11
+17:14  L12          -> a golden mark: Abel Crouch (46 m)
+17:15  L12  person  Clemency Strake
+17:30  L12  quest   Very Full, and Very Light
+        offered at level 12, meant for 11
+17:32  L12          -> Wanted: Salt, Applied: Ghouls salted (357 m)
+17:37  L12          by waystone from Wethercross to Stone west of Bristle Copse
+   17:30 100% life 100% to spend, at -2482,1508: nobody
+   17:32 100% life 100% to spend, at -2482,1508: nobody
+   17:34 100% life 100% to spend, at -2490,1497: nobody
+   17:36 100% life 100% to spend, at -2495,1477: nobody
+   17:38 100% life 100% to spend, at -2503,1466: nobody
+   17:40 100% life 92% to spend, at -2187,1237: hollowdown:ghoul10 9 m 87%
+   17:42 94% life 66% to spend, at -2187,1237: hollowdown:ghoul10 11 m 81%
+   17:44 94% life 76% to spend, at -2178,1235: nobody
+   17:46 94% life 75% to spend, at -2173,1236: hollowdown:ghoul11 19 m 95%
+   17:48 87% life 50% to spend, at -2173,1236: hollowdown:ghoul11 2 m 52%
+   17:50 72% life 84% to spend, at -2173,1236: hollowdown:ghoul11 2 m 23%
+   17:52 66% life 59% to spend, at -2173,1236: nobody
+   17:54 64% life 78% to spend, at -2170,1236: hollowdown:ghoul11 16 m 82%
+   17:56 50% life 56% to spend, at -2170,1236: hollowdown:ghoul11 2 m 26%
+   17:58 40% life 32% to spend, at -2170,1236: nobody
+   18:00 38% life 42% to spend, at -2165,1241: nobody
+   18:02 36% life 61% to spend, at -2161,1244: hollowdown:ghoul11 16 m 85%
+   18:04 22% life 40% to spend, at -2161,1244: hollowdown:ghoul11 2 m 27%
+   18:06 12% life 70% to spend, at -2161,1244: nobody
+   18:08 11% life 80% to spend, at -2167,1250: nobody
+   18:10 8% life 79% to spend, at -2176,1259: nobody
+   18:12 7% life 89% to spend, at -2176,1259: hollowdown:ghoul10 8 m 77%
+        began at 100%, 172 s, most at once 1, potions 24: Down Wolf 9 after 0 s dead
+18:12  fell at -2176, 1259, beside hollowdown:ghoul 10
+18:12  L12  event   died
+18:21  L12          -> Wanted: Salt, Applied: Ghouls salted (0 m)
+18:29  L12          -> to Market Board with Wanted: Salt, Applied (305 m)
+19:23  L12  person  Ned Ostler
+21:48  L12  event   At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+21:49  L12          -> to Joan Keel with Write Down What Floats (441 m)
+22:17  stuck at -2572, 1572
+22:29  L12          -> to Joan Keel with Write Down What Floats (364 m)
+22:46  L12  foe     Handprint Pike
+22:47  L12  foe     Fire-Pot Boy
+22:47  L12  foe     Ash Levy
+22:53  L12  place   The Millrace
+22:58  L12  foe     Osier Croaker
+23:00  off the horse at -2505, 1749, 40 m from a road, 100%, by hollowdown:osier_croaker 9 from 11 m
+23:05  L12  foe     Host Crossbow
+23:22  L12  event   The Men
+23:47  L12  place   Nether Staithe
+24:02  stuck at -2543, 2031
+24:13  L12  person  Joan Keel
+24:14  L12  person  Ferry Post
+24:22  L12  done    Write Down What Floats
+24:31  L12  quest   Rung Once for the Living
+        offered at level 12, meant for 11
+24:41  L12  quest   The Ones I Don't Catch
+        offered at level 12, meant for 12
+24:42  L12          -> a golden mark: Anstey Marl (16 m)
+24:43  L12  person  Anstey Marl
+24:44  L12  person  Goody Marsh
+24:54  L12  quest   Dear Hester
+        offered at level 12, meant for 11
+24:57  L12          -> to Sister Philippa with Four Dozen Candles (28 m)
+25:00  L12  person  Sister Philippa
+25:10  L12  done    Four Dozen Candles
+25:18  L12  quest   Paid in Full
+        offered at level 12, meant for 12
+25:27  L12  quest   Ask the Corn Lady
+        offered at level 12, meant for 11
+25:29  L12          -> a golden mark: Piers Lannock (18 m)
+25:30  L12  person  Piers Lannock
+25:43  L12  quest   Lamps on the Wrong Bank
+        offered at level 12, meant for 11
+25:53  L12  quest   The Second Book
+        offered at level 12, meant for 11
+25:54  L12          -> The Second Book: The boat nobody has claimed (175 m)
+26:03  L12  person  Tibb Arkle
+26:14  L12  foe     Unclaimed Dead
+26:26  L12          -> Ask the Corn Lady: Tansy, off the far slope (107 m)
+26:52  off the horse at -2242, 2086, 40 m from a road, 100%, by hollowdown:down_wolf 10 from 12 m
+27:09  L12  foe     Bell Walker
+27:12  L12  foe     Sister of the Hook
+27:13  L12  place   The Abbey Water
+27:16  L12  foe     Drowned Lay Brother
+   26:54 100% life 96% to spend, at -2242,2086: hollowdown:down_wolf10 5 m 82%
+   26:56 91% life 71% to spend, at -2242,2086: hollowdown:down_wolf10 2 m 22%
+   26:58 86% life 46% to spend, at -2241,2087: nobody
+   27:00 86% life 56% to spend, at -2232,2096: nobody
+   27:02 86% life 66% to spend, at -2222,2106: nobody
+   27:04 98% life 89% to spend, at -2213,2115: nobody
+   27:06 100% life 100% to spend, at -2204,2124: nobody
+   27:08 100% life 100% to spend, at -2194,2134: nobody
+   27:10 100% life 100% to spend, at -2185,2143: nobody
+   27:12 100% life 100% to spend, at -2176,2152: nobody
+   27:14 100% life 100% to spend, at -2166,2162: nobody
+   27:16 100% life 100% to spend, at -2157,2171: nobody
+   27:18 100% life 100% to spend, at -2148,2180: nobody
+   27:20 100% life 100% to spend, at -2138,2190: nobody
+   27:22 100% life 95% to spend, at -2134,2194: hollowdown:bell_walker13 10 m 94%, hollowdown:bell_walker13 15 m 100%
+   27:24 100% life 90% to spend, at -2133,2193: hollowdown:bell_walker13 4 m 100%, hollowdown:bell_walker13 5 m 69%
+   27:26 86% life 100% to spend, at -2131,2193: hollowdown:bell_walker13 2 m 100%, hollowdown:bell_walker13 2 m 48%, hollowdown:lay_brother13 8 m 100%
+   27:28 61% life 59% to spend, at -2132,2194: hollowdown:bell_walker13 2 m 21%, hollowdown:bell_walker13 2 m 100%, hollowdown:lay_brother13 7 m 100%
+   27:30 70% life 69% to spend, at -2132,2194: hollowdown:bell_walker13 2 m 13%, hollowdown:bell_walker13 2 m 100%, hollowdown:lay_brother13 3 m 100%
+   27:32 52% life 68% to spend, at -2130,2196: hollowdown:bell_walker13 2 m 91%, hollowdown:lay_brother13 3 m 100%
+   27:34 31% life 12% to spend, at -2130,2196: hollowdown:bell_walker13 2 m 66%, hollowdown:lay_brother13 3 m 100%
+   27:36 15% life 66% to spend, at -2130,2193: hollowdown:lay_brother13 2 m 100%, hollowdown:bell_walker13 3 m 51%
+        began at 100%, 16 s, most at once 3, potions 26: Bell Walker 13 after 0 s dead, Bell Walker 13 after 0 s 48%, Drowned Lay Brother 13 after 4 s 100%
+27:37  fell at -2130, 2193, beside hollowdown:bell_walker 13, hollowdown:lay_brother 13
+27:37  L12  event   died
+27:43  L12  person  Nan Withy
+27:50  L12          -> Ask the Corn Lady: Tansy, off the far slope (130 m)
+27:56  off the horse at -2090, 2092, 40 m from a road, 100%, by hollowdown:down_wolf 13 from 9 m, hollowdown:down_wolf 13 from 13 m
+29:31  L13  level   level 13
+29:39  L13  person  Martin Slype
+   29:24 100% life 94% to spend, at -1994,2192: hollowdown:lay_brother13 11 m 93%
+   29:26 100% life 69% to spend, at -1993,2191: hollowdown:lay_brother13 7 m 71%
+   29:28 90% life 48% to spend, at -1993,2191: hollowdown:lay_brother13 2 m 43%
+   29:30 90% life 67% to spend, at -1992,2194: hollowdown:lay_brother13 1 m 29%
+   29:32 100% life 42% to spend, at -1992,2194: nobody
+   29:34 100% life 52% to spend, at -1985,2203: nobody
+   29:36 100% life 62% to spend, at -1977,2213: nobody
+   29:38 100% life 81% to spend, at -1968,2222: nobody
+   29:40 100% life 100% to spend, at -1959,2232: nobody
+   29:42 100% life 100% to spend, at -1950,2242: nobody
+   29:44 100% life 100% to spend, at -1941,2252: nobody
+   29:46 100% life 100% to spend, at -1932,2262: nobody
+   29:48 100% life 100% to spend, at -1923,2271: nobody
+   29:50 100% life 96% to spend, at -1921,2274: hollowdown:bell_walker13 12 m 100%, hollowdown:lay_brother14 15 m 100%, hollowdown:sister_of_the_hook14 18 m 94%
+   29:52 100% life 91% to spend, at -1921,2274: hollowdown:bell_walker13 5 m 100%, hollowdown:lay_brother14 7 m 100%, hollowdown:sister_of_the_hook14 18 m 62%
+   29:54 94% life 100% to spend, at -1923,2271: hollowdown:bell_walker13 2 m 100%, hollowdown:lay_brother14 3 m 100%, hollowdown:sister_of_the_hook14 17 m 47%
+   29:56 72% life 59% to spend, at -1923,2271: hollowdown:bell_walker13 2 m 100%, hollowdown:lay_brother14 3 m 100%, hollowdown:sister_of_the_hook14 17 m 14%
+   29:58 40% life 69% to spend, at -1923,2274: hollowdown:bell_walker13 2 m 100%, hollowdown:lay_brother14 2 m 100%, hollowdown:sister_of_the_hook14 17 m 3%
+   30:00 57% life 68% to spend, at -1923,2274: hollowdown:bell_walker13 2 m 92%, hollowdown:lay_brother14 2 m 100%
+   30:02 39% life 12% to spend, at -1923,2274: hollowdown:bell_walker13 2 m 51%, hollowdown:lay_brother14 2 m 100%
+   30:04 33% life 66% to spend, at -1920,2273: hollowdown:lay_brother14 2 m 100%, hollowdown:bell_walker13 3 m 36%
+   30:06 11% life 96% to spend, at -1919,2275: hollowdown:lay_brother14 2 m 100%, hollowdown:bell_walker13 2 m 25%
+        began at 100%, 18 s, most at once 3, potions 24: Sister of the Hook 14 after 0 s dead, Drowned Lay Brother 14 after 0 s 100%, Bell Walker 13 after 0 s 25%
+30:06  fell at -1919, 2275, beside hollowdown:lay_brother 14, hollowdown:bell_walker 13
+30:06  L13  event   died
+30:20  L13          -> Left Over Right: The one below the old bed (431 m)
+30:25  off the horse at -1940, 2268, 40 m from a road, 100%, by hollowdown:bell_walker 14 from 11 m, hollowdown:sister_of_the_hook 14 from 14 m
+   31:18 59% life 68% to spend, at -1945,2304: hollowdown:bell_walker14 7 m 91%
+   31:20 59% life 100% to spend, at -1946,2303: hollowdown:bell_walker14 4 m 81%
+   31:22 46% life 69% to spend, at -1946,2303: hollowdown:bell_walker14 2 m 44%
+   31:24 67% life 13% to spend, at -1946,2303: hollowdown:bell_walker14 2 m 20%
+   31:26 57% life 67% to spend, at -1946,2303: hollowdown:bell_walker14 2 m 4%
+   31:28 48% life 42% to spend, at -1946,2303: nobody
+   31:30 48% life 52% to spend, at -1946,2303: nobody
+   31:32 48% life 62% to spend, at -1946,2303: nobody
+   31:34 56% life 81% to spend, at -1946,2303: nobody
+   31:36 68% life 100% to spend, at -1946,2303: nobody
+   31:38 80% life 100% to spend, at -1946,2303: nobody
+   31:40 92% life 100% to spend, at -1945,2310: nobody
+   31:42 100% life 100% to spend, at -1945,2323: nobody
+   31:44 100% life 100% to spend, at -1945,2336: nobody
+   31:46 100% life 95% to spend, at -1945,2342: hollowdown:bell_walker14 9 m 95%, hollowdown:bell_walker14 13 m 100%
+   31:48 100% life 70% to spend, at -1944,2341: hollowdown:bell_walker14 5 m 71%, hollowdown:bell_walker14 6 m 100%
+   31:50 86% life 49% to spend, at -1944,2341: hollowdown:bell_walker14 2 m 100%, hollowdown:bell_walker14 2 m 43%
+   31:52 60% life 68% to spend, at -1944,2341: hollowdown:bell_walker14 2 m 100%, hollowdown:bell_walker14 2 m 26%
+   31:54 33% life 43% to spend, at -1944,2341: hollowdown:bell_walker14 2 m 100%, hollowdown:bell_walker14 2 m 2%
+   31:56 21% life 77% to spend, at -1944,2341: hollowdown:bell_walker14 2 m 91%
+   31:58 11% life 41% to spend, at -1944,2341: hollowdown:bell_walker14 2 m 66%
+   32:00 4% life 71% to spend, at -1944,2338: hollowdown:bell_walker14 2 m 59%
+        began at 100%, 16 s, most at once 2, potions 21: Bell Walker 14 after 0 s dead, Bell Walker 14 after 0 s 35%
+32:01  fell at -1944, 2338, beside hollowdown:bell_walker 14, hollowdown:bell_walker 14
+32:01  L13  event   died
+32:14  L13          -> Left Over Right: The one below the old bed (431 m)
+32:27  off the horse at -1943, 2345, 40 m from a road, 100%, by hollowdown:bell_walker 14 from 15 m
+   33:22 87% life 100% to spend, at -1941,2398: nobody
+   33:24 99% life 100% to spend, at -1941,2411: nobody
+   33:26 100% life 100% to spend, at -1942,2424: nobody
+   33:28 100% life 100% to spend, at -1942,2437: nobody
+   33:30 100% life 100% to spend, at -1940,2451: nobody
+   33:32 100% life 100% to spend, at -1939,2464: nobody
+   33:34 100% life 100% to spend, at -1938,2477: nobody
+   33:36 100% life 100% to spend, at -1938,2490: nobody
+   33:38 100% life 96% to spend, at -1938,2494: hollowdown:sister_of_the_hook13 17 m 92%
+   33:40 100% life 71% to spend, at -1938,2494: hollowdown:sister_of_the_hook13 18 m 31%
+   33:42 100% life 100% to spend, at -1938,2498: hollowdown:sister_of_the_hook13 17 m 19%
+   33:44 100% life 35% to spend, at -1940,2494: nobody
+   33:46 100% life 45% to spend, at -1949,2496: host:pike11 13 m 100%, host:potter_boy11 14 m 100%, host:pike11 14 m 100%
+   33:48 100% life 79% to spend, at -1953,2503: hollowdown:bell_walker13 2 m 100%, host:pike11 6 m 100%, host:pike11 8 m 100%, host:potter_boy11 10 m 72%
+   33:50 87% life 93% to spend, at -1953,2503: host:pike11 2 m 100%, host:pike11 2 m 100%, hollowdown:bell_walker13 2 m 100%, host:potter_boy11 10 m 44%
+   33:52 65% life 68% to spend, at -1946,2505: host:pike11 7 m 100%, host:pike11 9 m 100%, hollowdown:bell_walker13 9 m 100%
+   33:54 43% life 47% to spend, at -1944,2506: host:pike11 2 m 100%, hollowdown:bell_walker13 2 m 100%, host:pike11 2 m 37%
+   33:56 65% life 66% to spend, at -1944,2506: host:pike11 2 m 100%, hollowdown:bell_walker13 2 m 100%, host:pike11 2 m 12%
+   33:58 46% life 41% to spend, at -1944,2506: host:pike11 2 m 100%, hollowdown:bell_walker13 2 m 100%
+   34:00 36% life 75% to spend, at -1945,2503: host:pike11 2 m 78%, hollowdown:bell_walker13 2 m 100%
+   34:02 21% life 35% to spend, at -1945,2503: host:pike11 2 m 7%, hollowdown:bell_walker13 2 m 100%
+   34:04 13% life 69% to spend, at -1945,2503: hollowdown:bell_walker13 2 m 100%
+        began at 100%, 19 s, most at once 4, potions 20: Bell Walker 13 after 0 s 72%, Handprint Pike 11 after 0 s dead, Handprint Pike 11 after 0 s dead, Fire-Pot Boy 11 after 0 s dead
+34:06  fell at -1945, 2503, beside hollowdown:bell_walker 13
+34:06  L13  event   died
+34:19  L13          -> Rung Once for the Living: The landing held (603 m)
+34:33  off the horse at -2067, 2244, 40 m from a road, 100%, by hollowdown:sister_of_the_hook 13 from 13 m, hollowdown:bell_walker 13 from 17 m
+35:45  L13  gear    Oxhide Cap of the Whetstone (uncommon head 14)
+36:52  L13  place   The Osiers
+37:21  L13  event   Rung Once for the Living: They are coming
+37:23  L13  event   Rung Once for the Living: Wave 1 of 3
+37:32  L13  event   Rung Once for the Living: Wave 2 of 3
+37:32  L13  foe     Drowned Pilgrim
+37:41  L13  event   Rung Once for the Living: Wave 3 of 3
+37:55  L13          -> to Joan Keel with Rung Once for the Living (146 m)
+37:58  off the horse at -2534, 2243, 40 m from a road, 100%, by hollowdown:osier_bogling 10 from 11 m
+38:41  L13  done    Rung Once for the Living
+38:41  L13  gear    Copper Ember Core of the West Wind (uncommon trinket 11)
+38:42  L13  gear    Copper Ember Core of the West Wind (uncommon trinket 11)
+38:44  L13          -> Ask the Corn Lady: Tansy, off the far slope (301 m)
+   40:08 93% life 100% to spend, at -2156,2286: hollowdown:bell_walker13 2 m 100%, hollowdown:sister_of_the_hook13 15 m 35%
+   40:10 81% life 100% to spend, at -2156,2287: hollowdown:bell_walker13 2 m 100%, hollowdown:sister_of_the_hook13 14 m 22%
+   40:12 79% life 64% to spend, at -2163,2281: hollowdown:bell_walker13 2 m 95%
+   40:14 63% life 43% to spend, at -2163,2281: hollowdown:bell_walker13 2 m 67%
+   40:16 55% life 73% to spend, at -2163,2281: hollowdown:bell_walker13 2 m 59%
+   40:18 49% life 37% to spend, at -2163,2284: hollowdown:bell_walker13 3 m 17%
+   40:20 74% life 71% to spend, at -2163,2284: hollowdown:bell_walker13 2 m 5%
+   40:22 72% life 46% to spend, at -2155,2287: nobody
+   40:24 69% life 56% to spend, at -2147,2295: nobody
+   40:26 67% life 66% to spend, at -2155,2287: nobody
+   40:28 67% life 76% to spend, at -2157,2286: nobody
+   40:30 67% life 86% to spend, at -2147,2295: nobody
+   40:32 78% life 100% to spend, at -2136,2303: nobody
+   40:34 90% life 100% to spend, at -2127,2313: nobody
+   40:36 100% life 100% to spend, at -2118,2322: nobody
+   40:38 100% life 91% to spend, at -2110,2329: hollowdown:bell_walker14 13 m 94%, hollowdown:bell_walker14 15 m 100%
+   40:40 100% life 66% to spend, at -2110,2329: hollowdown:bell_walker14 4 m 72%, hollowdown:bell_walker14 4 m 100%
+   40:42 100% life 100% to spend, at -2111,2328: hollowdown:bell_walker14 2 m 100%, hollowdown:bell_walker14 4 m 62%
+   40:44 79% life 56% to spend, at -2111,2328: hollowdown:bell_walker14 2 m 97%, hollowdown:bell_walker14 6 m 33%
+   40:46 57% life 70% to spend, at -2111,2328: hollowdown:bell_walker14 2 m 30%, hollowdown:bell_walker14 2 m 89%
+   40:48 36% life 69% to spend, at -2111,2328: hollowdown:bell_walker14 2 m 27%, hollowdown:bell_walker14 2 m 59%
+   40:50 12% life 44% to spend, at -2111,2328: hollowdown:bell_walker14 1 m 27%, hollowdown:bell_walker14 2 m 20%
+        began at 100%, 14 s, most at once 2, potions 18: Bell Walker 14 after 0 s 27%, Bell Walker 14 after 0 s 8%
+40:51  fell at -2111, 2331, beside hollowdown:bell_walker 14, hollowdown:bell_walker 14
+40:51  L13  event   died
+41:05  L13          -> Left Over Right: The one below the old bed (431 m)
+41:10  off the horse at -1940, 2263, 40 m from a road, 100%, by hollowdown:bell_walker 14 from 13 m, hollowdown:sister_of_the_hook 14 from 17 m
+45:33  L13          -> Dear Hester: A letter, near the Fold (381 m)
+45:45  L13  foe     Marsh Light
+45:48  L13  place   The Drowned Oak
+45:49  L13  foe     Driftjaw
+45:51  L13  foe     Bull Bittern
+45:52  L13  foe     Lantern Moth
+45:56  L13  foe     Walking Root
+47:27  stuck at -2502, 2120
+47:38  stuck at -2502, 2120
+47:45  L13          -> Ask the Corn Lady: Tansy, off the far slope (270 m)
+47:45  no way to -1541, 2705
+47:52  L13          -> Paid in Full: Slips, paid in full (329 m)
+47:52  no way to -2903, 2417
+47:53  no way to -2821, 2328
+47:55  no way to -3024, 2428
+47:56  no way to -2807, 2490
+47:58  no way to -2924, 2298
+47:59  no way to -2968, 2519
+48:01  no way to -2786, 2385
+48:02  no way to -3011, 2362
+48:04  no way to -2860, 2530
+48:05  no way to -2858, 2305
+48:07  no way to -3012, 2469
+48:08  no way to -2787, 2452
+48:10  no way to -2965, 2313
+48:11  no way to -2927, 2536
+48:13  no way to -2805, 2346
+48:14  no way to -3023, 2403
+48:16  no way to -2823, 2508
+48:17  no way to -2900, 2296
+48:19  no way to -2987, 2505
+48:20  no way to -2782, 2409
+48:22  no way to -2998, 2342
+48:23  no way to -2884, 2537
+48:25  no way to -2836, 2316
+48:26  no way to -3020, 2447
+48:28  no way to -2796, 2474
+48:29  no way to -2943, 2303
+48:31  no way to -2951, 2528
+48:32  no way to -2793, 2367
+48:34  no way to -3018, 2380
+48:35  no way to -2843, 2522
+48:37  no way to -2876, 2299
+48:38  no way to -3002, 2486
+48:40  no way to -2783, 2433
+48:41  no way to -2981, 2324
+48:43  no way to -2908, 2538
+48:44  no way to -2818, 2331
+48:46  no way to -3024, 2423
+48:47  no way to -2810, 2494
+48:49  no way to -2920, 2297
+48:50  no way to -2972, 2517
+48:52  no way to -2785, 2389
+48:53  no way to -3009, 2358
+48:55  no way to -2865, 2532
+48:56  no way to -2853, 2307
+48:58  no way to -3014, 2465
+48:59  no way to -2788, 2456
+49:01  no way to -2961, 2311
+49:02  no way to -2932, 2535
+49:04  no way to -2802, 2350
+49:05  no way to -3023, 2399
+49:07  no way to -2827, 2511
+49:08  no way to -2896, 2296
+49:10  no way to -2990, 2501
+49:11  no way to -2782, 2413
+49:13  no way to -2995, 2338
+49:14  no way to -2889, 2537
+49:16  no way to -2832, 2319
+49:17  no way to -3021, 2442
+49:19  no way to -2799, 2478
+49:20  no way to -2939, 2301
+49:22  no way to -2955, 2526
+49:23  no way to -2791, 2371
+49:25  no way to -3017, 2375
+49:26  no way to -2847, 2524
+49:28  no way to -2872, 2300
+49:29  no way to -3005, 2482
+49:31  no way to -2784, 2438
+49:32  no way to -2977, 2321
+49:34  no way to -2913, 2538
+49:35  no way to -2814, 2335
+49:37  no way to -3024, 2418
+49:38  no way to -2813, 2498
+49:40  no way to -2915, 2296
+49:41  no way to -2976, 2514
+49:43  no way to -2784, 2394
+49:44  no way to -3006, 2353
+49:46  no way to -2870, 2533
+49:47  no way to -2849, 2309
+49:49  no way to -3016, 2461
+49:50  no way to -2790, 2461
+49:52  no way to -2957, 2308
+49:53  no way to -2937, 2533
+49:55  no way to -2800, 2354
+49:56  no way to -3022, 2394
+49:58  no way to -2831, 2514
+49:59  no way to -2891, 2297
+50:01  no way to -2993, 2498
+50:02  no way to -2782, 2418
+50:04  no way to -2991, 2334
+50:05  no way to -2893, 2538
+50:07  no way to -2829, 2321
+50:08  no way to -3022, 2437
+50:10  no way to -2801, 2482
+50:11  no way to -2934, 2300
+50:13  no way to -2959, 2524
+50:14  no way to -2789, 2376
+50:16  no way to -3015, 2371
+50:17  no way to -2851, 2527
+50:19  no way to -2867, 2301
+50:20  no way to -3008, 2478
+50:22  no way to -2785, 2442
+50:23  no way to -2973, 2318
+50:25  no way to -2918, 2537
+50:26  no way to -2811, 2338
+50:28  no way to -3024, 2413
+50:29  no way to -2816, 2501
+50:31  no way to -2910, 2296
+50:32  no way to -2979, 2511
+50:34  no way to -2783, 2399
+50:35  no way to -3003, 2349
+50:37  no way to -2874, 2535
+50:38  no way to -2845, 2311
+50:40  no way to -3018, 2456
+50:41  no way to -2792, 2465
+50:43  no way to -2952, 2306
+50:44  no way to -2941, 2532
+50:46  no way to -2797, 2358
+50:47  no way to -3021, 2389
+50:49  no way to -2835, 2517
+50:50  no way to -2886, 2297
+50:52  no way to -2997, 2494
+50:53  no way to -2782, 2423
+50:55  no way to -2988, 2331
+50:56  no way to -2898, 2538
+50:58  no way to -2825, 2325
+50:59  no way to -3023, 2432
+51:01  no way to -2804, 2486
+51:02  no way to -2929, 2299
+51:04  no way to -2964, 2522
+51:05  no way to -2788, 2380
+51:07  no way to -3013, 2366
+51:08  no way to -2856, 2529
+51:10  no way to -2862, 2303
+51:11  no way to -3010, 2474
+51:13  no way to -2786, 2447
+51:14  no way to -2969, 2316
+51:16  no way to -2923, 2536
+51:17  no way to -2808, 2342
+51:19  no way to -3024, 2408
+51:20  no way to -2820, 2505
+51:22  no way to -2905, 2296
+51:23  no way to -2983, 2508
+51:25  no way to -2783, 2404
+51:26  no way to -3001, 2345
+51:28  no way to -2879, 2536
+51:29  no way to -2841, 2313
+51:31  no way to -3019, 2451
+51:32  no way to -2794, 2470
+51:34  no way to -2948, 2304
+51:35  no way to -2946, 2530
+51:37  no way to -2795, 2362
+51:38  no way to -3020, 2384
+51:40  no way to -2839, 2520
+51:41  no way to -2881, 2298
+51:43  no way to -3000, 2490
+51:44  no way to -2782, 2428
+51:46  no way to -2985, 2327
+51:47  no way to -2903, 2538
+51:49  no way to -2821, 2328
+51:50  no way to -3024, 2428
+51:52  no way to -2807, 2490
+51:53  no way to -2924, 2298
+51:55  no way to -2968, 2519
+51:56  no way to -2786, 2385
+51:58  no way to -3011, 2362
+51:59  no way to -2860, 2530
+52:01  no way to -2858, 2305
+52:02  no way to -3012, 2469
+52:04  no way to -2787, 2452
+52:05  no way to -2965, 2313
+52:07  no way to -2927, 2536
+52:08  no way to -2805, 2346
+52:10  no way to -3023, 2403
+52:11  no way to -2823, 2508
+52:13  no way to -2900, 2296
+52:14  no way to -2987, 2505
+52:16  no way to -2782, 2409
+52:17  no way to -2998, 2342
+52:19  no way to -2884, 2537
+52:20  no way to -2836, 2316
+52:22  no way to -3020, 2447
+52:23  no way to -2796, 2474
+52:25  no way to -2943, 2303
+52:26  no way to -2951, 2528
+52:28  no way to -2793, 2367
+52:29  no way to -3018, 2380
+52:31  no way to -2843, 2522
+52:32  no way to -2876, 2299
+52:34  no way to -3002, 2486
+52:35  no way to -2783, 2433
+52:37  no way to -2981, 2324
+52:38  no way to -2908, 2538
+52:40  no way to -2818, 2331
+52:41  no way to -3024, 2423
+52:43  no way to -2810, 2494
+52:44  no way to -2920, 2297
+52:46  no way to -2972, 2517
+52:47  no way to -2785, 2389
+52:49  no way to -3009, 2358
+52:50  no way to -2865, 2532
+52:52  no way to -2853, 2307
+52:53  no way to -3014, 2465
+52:55  no way to -2788, 2456
+52:56  no way to -2961, 2311
+52:58  no way to -2932, 2535
+52:59  no way to -2802, 2350
+53:01  no way to -3023, 2399
+53:02  no way to -2827, 2511
+53:04  no way to -2896, 2296
+53:05  no way to -2990, 2501
+53:07  no way to -2782, 2413
+53:08  no way to -2995, 2338
+53:10  no way to -2889, 2537
+53:11  no way to -2832, 2319
+53:13  no way to -3021, 2442
+53:14  no way to -2799, 2478
+53:16  no way to -2939, 2301
+53:17  no way to -2955, 2526
+53:19  no way to -2791, 2371
+53:20  no way to -3017, 2375
+53:22  no way to -2847, 2524
+53:23  no way to -2872, 2300
+53:25  no way to -3005, 2482
+53:26  no way to -2784, 2438
+53:28  no way to -2977, 2321
+53:29  no way to -2913, 2538
+53:31  no way to -2814, 2335
+53:32  no way to -3024, 2418
+53:34  no way to -2813, 2498
+53:35  no way to -2915, 2296
+53:37  no way to -2976, 2514
+53:38  no way to -2784, 2394
+53:40  no way to -3006, 2353
+53:41  no way to -2870, 2533
+53:43  no way to -2849, 2309
+53:44  no way to -3016, 2461
+53:46  no way to -2790, 2461
+53:47  no way to -2957, 2308
+53:49  no way to -2937, 2533
+53:50  no way to -2800, 2354
+53:52  no way to -3022, 2394
+53:53  no way to -2831, 2514
+53:55  no way to -2891, 2297
+53:56  no way to -2993, 2498
+53:58  no way to -2782, 2418
+53:59  no way to -2991, 2334
+54:01  no way to -2893, 2538
+54:02  no way to -2829, 2321
+54:04  no way to -3022, 2437
+54:05  no way to -2801, 2482
+54:07  no way to -2934, 2300
+54:08  no way to -2959, 2524
+54:10  no way to -2789, 2376
+54:11  no way to -3015, 2371
+54:13  no way to -2851, 2527
+54:14  no way to -2867, 2301
+54:16  no way to -3008, 2478
+54:17  no way to -2785, 2442
+54:19  no way to -2973, 2318
+54:20  no way to -2918, 2537
+54:22  no way to -2811, 2338
+54:23  no way to -3024, 2413
+54:25  no way to -2816, 2501
+54:26  no way to -2910, 2296
+54:28  no way to -2979, 2511
+54:29  no way to -2783, 2399
+54:31  no way to -3003, 2349
+54:32  no way to -2874, 2535
+54:34  no way to -2845, 2311
+54:35  no way to -3018, 2456
+54:37  no way to -2792, 2465
+54:38  no way to -2952, 2306
+54:40  no way to -2941, 2532
+54:41  no way to -2797, 2358
+54:43  no way to -3021, 2389
+54:44  no way to -2835, 2517
+54:46  no way to -2886, 2297
+54:47  no way to -2997, 2494
+54:49  no way to -2782, 2423
+54:50  no way to -2988, 2331
+54:52  no way to -2898, 2538
+54:53  no way to -2825, 2325
+54:55  no way to -3023, 2432
+54:56  no way to -2804, 2486
+54:58  no way to -2929, 2299
+54:59  no way to -2964, 2522
+55:01  no way to -2788, 2380
+55:02  no way to -3013, 2366
+55:04  no way to -2856, 2529
+55:05  no way to -2862, 2303
+55:07  no way to -3010, 2474
+55:08  no way to -2786, 2447
+55:10  no way to -2969, 2316
+55:11  no way to -2923, 2536
+55:13  no way to -2808, 2342
+55:14  no way to -3024, 2408
+55:16  no way to -2820, 2505
+55:17  no way to -2905, 2296
+55:19  no way to -2983, 2508
+55:20  no way to -2783, 2404
+55:22  no way to -3001, 2345
+55:23  no way to -2879, 2536
+55:25  no way to -2841, 2313
+55:26  no way to -3019, 2451
+55:28  no way to -2794, 2470
+55:29  no way to -2948, 2304
+55:31  no way to -2946, 2530
+55:32  no way to -2795, 2362
+55:34  no way to -3020, 2384
+55:35  no way to -2839, 2520
+55:37  no way to -2881, 2298
+55:38  no way to -3000, 2490
+55:40  no way to -2782, 2428
+55:41  no way to -2985, 2327
+55:43  no way to -2903, 2538
+55:44  no way to -2821, 2328
+55:46  no way to -3024, 2428
+55:47  no way to -2807, 2490
+55:49  no way to -2924, 2298
+55:50  no way to -2968, 2519
+55:54  L13          -> Ask the Corn Lady: Tansy, off the far slope (390 m)
+55:54  no way to -1541, 2705
+56:00  L13          -> Paid in Full: Slips, paid in full (449 m)
+56:00  no way to -2903, 2417
+56:02  no way to -2821, 2328
+56:03  no way to -3024, 2428
+56:05  no way to -2807, 2490
+56:06  no way to -2924, 2298
+56:08  no way to -2968, 2519
+56:09  no way to -2786, 2385
+56:11  no way to -3011, 2362
+56:12  no way to -2860, 2530
+56:14  no way to -2858, 2305
+56:15  no way to -3012, 2469
+56:17  no way to -2787, 2452
+56:18  no way to -2965, 2313
+56:20  no way to -2927, 2536
+56:21  no way to -2805, 2346
+56:23  no way to -3023, 2403
+56:24  no way to -2823, 2508
+56:26  no way to -2900, 2296
+56:27  no way to -2987, 2505
+56:29  no way to -2782, 2409
+56:30  no way to -2998, 2342
+56:32  no way to -2884, 2537
+56:33  no way to -2836, 2316
+56:35  no way to -3020, 2447
+56:36  no way to -2796, 2474
+56:38  no way to -2943, 2303
+56:39  no way to -2951, 2528
+56:41  no way to -2793, 2367
+56:42  no way to -3018, 2380
+56:44  no way to -2843, 2522
+56:45  no way to -2876, 2299
+56:47  no way to -3002, 2486
+56:48  no way to -2783, 2433
+56:50  no way to -2981, 2324
+56:51  no way to -2908, 2538
+56:53  no way to -2818, 2331
+56:54  no way to -3024, 2423
+56:56  no way to -2810, 2494
+56:57  no way to -2920, 2297
+56:59  no way to -2972, 2517
+57:00  no way to -2785, 2389
+57:02  no way to -3009, 2358
+57:03  no way to -2865, 2532
+57:05  no way to -2853, 2307
+57:06  no way to -3014, 2465
+57:08  no way to -2788, 2456
+57:09  no way to -2961, 2311
+57:11  no way to -2932, 2535
+57:12  no way to -2802, 2350
+57:14  no way to -3023, 2399
+57:15  no way to -2827, 2511
+57:17  no way to -2896, 2296
+57:18  no way to -2990, 2501
+57:20  no way to -2782, 2413
+57:21  no way to -2995, 2338
+57:23  no way to -2889, 2537
+57:24  no way to -2832, 2319
+57:26  no way to -3021, 2442
+57:27  no way to -2799, 2478
+57:29  no way to -2939, 2301
+57:30  no way to -2955, 2526
+57:32  no way to -2791, 2371
+57:33  no way to -3017, 2375
+57:35  no way to -2847, 2524
+57:36  no way to -2872, 2300
+57:38  no way to -3005, 2482
+57:39  no way to -2784, 2438
+57:41  no way to -2977, 2321
+57:42  no way to -2913, 2538
+57:44  no way to -2814, 2335
+57:45  no way to -3024, 2418
+57:47  no way to -2813, 2498
+57:48  no way to -2915, 2296
+57:50  no way to -2976, 2514
+57:51  no way to -2784, 2394
+57:53  no way to -3006, 2353
+57:54  no way to -2870, 2533
+57:56  no way to -2849, 2309
+57:57  no way to -3016, 2461
+57:59  no way to -2790, 2461
+58:00  no way to -2957, 2308
+58:02  no way to -2937, 2533
+58:03  no way to -2800, 2354
+58:05  no way to -3022, 2394
+58:06  no way to -2831, 2514
+58:08  no way to -2891, 2297
+58:09  no way to -2993, 2498
+58:11  no way to -2782, 2418
+58:12  no way to -2991, 2334
+58:14  no way to -2893, 2538
+58:15  no way to -2829, 2321
+58:17  no way to -3022, 2437
+58:18  no way to -2801, 2482
+58:20  no way to -2934, 2300
+58:21  no way to -2959, 2524
+58:23  no way to -2789, 2376
+58:24  no way to -3015, 2371
+58:26  no way to -2851, 2527
+58:27  no way to -2867, 2301
+58:29  no way to -3008, 2478
+58:30  no way to -2785, 2442
+58:32  no way to -2973, 2318
+58:33  no way to -2918, 2537
+58:35  no way to -2811, 2338
+58:36  no way to -3024, 2413
+58:38  no way to -2816, 2501
+58:39  no way to -2910, 2296
+58:41  no way to -2979, 2511
+58:42  no way to -2783, 2399
+58:44  no way to -3003, 2349
+58:45  no way to -2874, 2535
+58:47  no way to -2845, 2311
+58:48  no way to -3018, 2456
+58:50  no way to -2792, 2465
+58:51  no way to -2952, 2306
+58:53  no way to -2941, 2532
+58:54  no way to -2797, 2358
+58:56  no way to -3021, 2389
+58:57  no way to -2835, 2517
+58:59  no way to -2886, 2297
+59:00  no way to -2997, 2494
+59:02  no way to -2782, 2423
+59:03  no way to -2988, 2331
+59:05  no way to -2898, 2538
+59:06  no way to -2825, 2325
+59:08  no way to -3023, 2432
+59:09  no way to -2804, 2486
+59:11  no way to -2929, 2299
+59:12  no way to -2964, 2522
+59:14  no way to -2788, 2380
+59:15  no way to -3013, 2366
+59:17  no way to -2856, 2529
+59:18  no way to -2862, 2303
+59:20  no way to -3010, 2474
+59:21  no way to -2786, 2447
+59:23  no way to -2969, 2316
+59:24  no way to -2923, 2536
+59:26  no way to -2808, 2342
+59:27  no way to -3024, 2408
+59:29  no way to -2820, 2505
+59:30  no way to -2905, 2296
+59:32  no way to -2983, 2508
+59:33  no way to -2783, 2404
+59:35  no way to -3001, 2345
+59:36  no way to -2879, 2536
+59:38  no way to -2841, 2313
+59:39  no way to -3019, 2451
+59:41  no way to -2794, 2470
+59:42  no way to -2948, 2304
+59:44  no way to -2946, 2530
+59:45  no way to -2795, 2362
+59:47  no way to -3020, 2384
+59:48  no way to -2839, 2520
+59:50  no way to -2881, 2298
+59:51  no way to -3000, 2490
+59:53  no way to -2782, 2428
+59:54  no way to -2985, 2327
+59:56  no way to -2903, 2538
+59:57  no way to -2821, 2328
+59:59  no way to -3024, 2428
+60:00  no way to -2807, 2490
+60:02  no way to -2924, 2298
+60:03  no way to -2968, 2519
+60:05  no way to -2786, 2385
+60:06  no way to -3011, 2362
+60:08  no way to -2860, 2530
+60:09  no way to -2858, 2305
+60:11  no way to -3012, 2469
+60:12  no way to -2787, 2452
+60:14  no way to -2965, 2313
+60:15  no way to -2927, 2536
+60:17  no way to -2805, 2346
+60:18  no way to -3023, 2403
+60:20  no way to -2823, 2508
+60:21  no way to -2900, 2296
+60:23  no way to -2987, 2505
+60:24  no way to -2782, 2409
+60:26  no way to -2998, 2342
+60:27  no way to -2884, 2537
+60:29  no way to -2836, 2316
+60:30  no way to -3020, 2447
+60:32  no way to -2796, 2474
+60:33  no way to -2943, 2303
+60:35  no way to -2951, 2528
+60:36  no way to -2793, 2367
+60:38  no way to -3018, 2380
+60:39  no way to -2843, 2522
+60:41  no way to -2876, 2299
+60:42  no way to -3002, 2486
+60:44  no way to -2783, 2433
+60:45  no way to -2981, 2324
+60:47  no way to -2908, 2538
+60:48  no way to -2818, 2331
+60:50  no way to -3024, 2423
+60:51  no way to -2810, 2494
+60:53  no way to -2920, 2297
+60:54  no way to -2972, 2517
+60:56  no way to -2785, 2389
+60:57  no way to -3009, 2358
+60:59  no way to -2865, 2532
+61:00  no way to -2853, 2307
+61:02  no way to -3014, 2465
+61:03  no way to -2788, 2456
+61:05  no way to -2961, 2311
+61:06  no way to -2932, 2535
+61:08  no way to -2802, 2350
+61:09  no way to -3023, 2399
+61:11  no way to -2827, 2511
+61:12  no way to -2896, 2296
+61:14  no way to -2990, 2501
+61:15  no way to -2782, 2413
+61:17  no way to -2995, 2338
+61:18  no way to -2889, 2537
+61:20  no way to -2832, 2319
+61:21  no way to -3021, 2442
+61:23  no way to -2799, 2478
+61:24  no way to -2939, 2301
+61:26  no way to -2955, 2526
+61:27  no way to -2791, 2371
+61:29  no way to -3017, 2375
+61:30  no way to -2847, 2524
+61:32  no way to -2872, 2300
+61:33  no way to -3005, 2482
+61:35  no way to -2784, 2438
+61:36  no way to -2977, 2321
+61:38  no way to -2913, 2538
+61:39  no way to -2814, 2335
+61:41  no way to -3024, 2418
+61:42  no way to -2813, 2498
+61:44  no way to -2915, 2296
+61:45  no way to -2976, 2514
+61:47  no way to -2784, 2394
+61:48  no way to -3006, 2353
+61:50  no way to -2870, 2533
+61:51  no way to -2849, 2309
+61:53  no way to -3016, 2461
+61:54  no way to -2790, 2461
+61:56  no way to -2957, 2308
+61:57  no way to -2937, 2533
+61:59  no way to -2800, 2354
+62:00  no way to -3022, 2394
+62:02  no way to -2831, 2514
+62:03  no way to -2891, 2297
+62:05  no way to -2993, 2498
+62:06  no way to -2782, 2418
+62:08  no way to -2991, 2334
+62:09  no way to -2893, 2538
+62:11  no way to -2829, 2321
+62:12  no way to -3022, 2437
+62:14  no way to -2801, 2482
+62:15  no way to -2934, 2300
+62:17  no way to -2959, 2524
+62:18  no way to -2789, 2376
+62:20  no way to -3015, 2371
+62:21  no way to -2851, 2527
+62:23  no way to -2867, 2301
+62:24  no way to -3008, 2478
+62:26  no way to -2785, 2442
+62:27  no way to -2973, 2318
+62:29  no way to -2918, 2537
+62:30  no way to -2811, 2338
+62:32  no way to -3024, 2413
+62:33  no way to -2816, 2501
+62:35  no way to -2910, 2296
+62:36  no way to -2979, 2511
+62:38  no way to -2783, 2399
+62:39  no way to -3003, 2349
+62:41  no way to -2874, 2535
+62:42  no way to -2845, 2311
+62:44  no way to -3018, 2456
+62:45  no way to -2792, 2465
+62:47  no way to -2952, 2306
+62:48  no way to -2941, 2532
+62:50  no way to -2797, 2358
+62:51  no way to -3021, 2389
+62:53  no way to -2835, 2517
+62:54  no way to -2886, 2297
+62:56  no way to -2997, 2494
+62:57  no way to -2782, 2423
+62:59  no way to -2988, 2331
+63:00  no way to -2898, 2538
+63:02  no way to -2825, 2325
+63:03  no way to -3023, 2432
+63:05  no way to -2804, 2486
+63:06  no way to -2929, 2299
+63:08  no way to -2964, 2522
+63:09  no way to -2788, 2380
+63:11  no way to -3013, 2366
+63:12  no way to -2856, 2529
+63:14  no way to -2862, 2303
+63:15  no way to -3010, 2474
+63:17  no way to -2786, 2447
+63:18  no way to -2969, 2316
+63:20  no way to -2923, 2536
+63:21  no way to -2808, 2342
+63:23  no way to -3024, 2408
+63:24  no way to -2820, 2505
+63:26  no way to -2905, 2296
+63:27  no way to -2983, 2508
+63:29  no way to -2783, 2404
+63:30  no way to -3001, 2345
+63:32  no way to -2879, 2536
+63:33  no way to -2841, 2313
+63:35  no way to -3019, 2451
+63:36  no way to -2794, 2470
+63:38  no way to -2948, 2304
+63:39  no way to -2946, 2530
+63:41  no way to -2795, 2362
+63:42  no way to -3020, 2384
+63:44  no way to -2839, 2520
+63:45  no way to -2881, 2298
+63:47  no way to -3000, 2490
+63:48  no way to -2782, 2428
+63:50  no way to -2985, 2327
+63:51  no way to -2903, 2538
+63:53  no way to -2821, 2328
+63:54  no way to -3024, 2428
+63:56  no way to -2807, 2490
+63:57  no way to -2924, 2298
+63:59  no way to -2968, 2519
+64:02  L13          -> Very Full, and Very Light: Graves opened (482 m)
+64:02  no way to -2894, 2399
+64:03  no way to -2894, 2399
+64:03  no way to -2894, 2399
+64:04  no way to -2894, 2399
+64:05  no way to -2894, 2399
+64:05  no way to -2894, 2399
+64:06  no way to -2894, 2399
+64:07  no way to -2894, 2399
+64:08  no way to -2894, 2399
+64:08  no way to -2894, 2399
+64:09  no way to -2894, 2399
+64:10  no way to -2894, 2399
+64:10  no way to -2894, 2399
+64:11  no way to -2894, 2399
+64:12  no way to -2894, 2399
+64:12  no way to -2894, 2399
+64:13  no way to -2894, 2399
+64:14  no way to -2894, 2399
+64:15  no way to -2894, 2399
+64:15  no way to -2894, 2399
+64:16  no way to -2894, 2399
+64:17  no way to -2894, 2399
+64:17  no way to -2894, 2399
+64:18  no way to -2894, 2399
+64:19  no way to -2894, 2399
+64:19  no way to -2894, 2399
+64:20  no way to -2894, 2399
+64:21  no way to -2894, 2399
+64:22  no way to -2894, 2399
+64:22  no way to -2894, 2399
+64:23  no way to -2894, 2399
+64:24  no way to -2894, 2399
+64:24  no way to -2894, 2399
+64:25  no way to -2894, 2399
+64:26  no way to -2894, 2399
+64:26  no way to -2894, 2399
+64:27  no way to -2894, 2399
+64:28  no way to -2894, 2399
+64:29  no way to -2894, 2399
+64:29  no way to -2894, 2399
+64:30  no way to -2894, 2399
+64:31  no way to -2894, 2399
+64:31  no way to -2894, 2399
+64:32  no way to -2894, 2399
+64:33  no way to -2894, 2399
+64:33  no way to -2894, 2399
+64:34  no way to -2894, 2399
+64:35  no way to -2894, 2399
+64:36  no way to -2894, 2399
+64:36  no way to -2894, 2399
+64:37  no way to -2894, 2399
+64:38  no way to -2894, 2399
+64:38  no way to -2894, 2399
+64:39  no way to -2894, 2399
+64:40  no way to -2894, 2399
+64:40  no way to -2894, 2399
+64:41  no way to -2894, 2399
+64:42  no way to -2894, 2399
+64:43  no way to -2894, 2399
+64:43  no way to -2894, 2399
+64:44  no way to -2894, 2399
+64:45  no way to -2894, 2399
+64:45  no way to -2894, 2399
+64:46  no way to -2894, 2399
+64:47  no way to -2894, 2399
+64:47  no way to -2894, 2399
+64:48  no way to -2894, 2399
+64:49  no way to -2894, 2399
+64:50  no way to -2894, 2399
+64:50  no way to -2894, 2399
+64:51  no way to -2894, 2399
+64:52  no way to -2894, 2399
+64:52  no way to -2894, 2399
+64:53  no way to -2894, 2399
+64:54  no way to -2894, 2399
+64:54  no way to -2894, 2399
+64:55  no way to -2894, 2399
+64:56  no way to -2894, 2399
+64:57  no way to -2894, 2399
+64:57  no way to -2894, 2399
+64:58  no way to -2894, 2399
+64:59  no way to -2894, 2399
+64:59  no way to -2894, 2399
+65:00  no way to -2894, 2399
+65:01  no way to -2894, 2399
+65:01  no way to -2894, 2399
+65:02  no way to -2894, 2399
+65:03  no way to -2894, 2399
+65:04  no way to -2894, 2399
+65:04  no way to -2894, 2399
+65:05  no way to -2894, 2399
+65:06  no way to -2894, 2399
+65:06  no way to -2894, 2399
+65:07  no way to -2894, 2399
+65:08  no way to -2894, 2399
+65:08  no way to -2894, 2399
+65:09  no way to -2894, 2399
+65:10  no way to -2894, 2399
+65:11  no way to -2894, 2399
+65:11  no way to -2894, 2399
+65:12  no way to -2894, 2399
+65:13  no way to -2894, 2399
+65:13  no way to -2894, 2399
+65:14  no way to -2894, 2399
+65:15  no way to -2894, 2399
+65:15  no way to -2894, 2399
+65:16  no way to -2894, 2399
+65:17  no way to -2894, 2399
+65:18  no way to -2894, 2399
+65:18  no way to -2894, 2399
+65:19  no way to -2894, 2399
+65:20  no way to -2894, 2399
+65:20  no way to -2894, 2399
+65:21  no way to -2894, 2399
+65:22  no way to -2894, 2399
+65:22  no way to -2894, 2399
+65:23  no way to -2894, 2399
+65:24  no way to -2894, 2399
+65:25  no way to -2894, 2399
+65:25  no way to -2894, 2399
+65:26  no way to -2894, 2399
+65:27  no way to -2894, 2399
+65:27  no way to -2894, 2399
+65:28  no way to -2894, 2399
+65:29  no way to -2894, 2399
+65:29  no way to -2894, 2399
+65:30  no way to -2894, 2399
+65:31  no way to -2894, 2399
+65:32  no way to -2894, 2399
+65:32  no way to -2894, 2399
+65:33  no way to -2894, 2399
+65:34  no way to -2894, 2399
+65:34  no way to -2894, 2399
+65:35  no way to -2894, 2399
+65:36  no way to -2894, 2399
+65:36  no way to -2894, 2399
+65:37  no way to -2894, 2399
+65:38  no way to -2894, 2399
+65:39  no way to -2894, 2399
+65:39  no way to -2894, 2399
+65:40  no way to -2894, 2399
+65:41  no way to -2894, 2399
+65:41  no way to -2894, 2399
+65:42  no way to -2894, 2399
+65:43  no way to -2894, 2399
+65:43  no way to -2894, 2399
+65:44  no way to -2894, 2399
+65:45  no way to -2894, 2399
+65:46  no way to -2894, 2399
+65:46  no way to -2894, 2399
+65:47  no way to -2894, 2399
+65:48  no way to -2894, 2399
+65:48  no way to -2894, 2399
+65:49  no way to -2894, 2399
+65:50  no way to -2894, 2399
+65:50  no way to -2894, 2399
+65:51  no way to -2894, 2399
+65:52  no way to -2894, 2399
+65:53  no way to -2894, 2399
+65:53  no way to -2894, 2399
+65:54  no way to -2894, 2399
+65:55  no way to -2894, 2399
+65:55  no way to -2894, 2399
+65:56  no way to -2894, 2399
+65:57  no way to -2894, 2399
+65:57  no way to -2894, 2399
+65:58  no way to -2894, 2399
+65:59  no way to -2894, 2399
+66:00  no way to -2894, 2399
+66:00  no way to -2894, 2399
+66:01  no way to -2894, 2399
+66:02  no way to -2894, 2399
+66:02  no way to -2894, 2399
+66:03  no way to -2894, 2399
+66:04  no way to -2894, 2399
+66:04  no way to -2894, 2399
+66:05  no way to -2894, 2399
+66:06  no way to -2894, 2399
+66:07  no way to -2894, 2399
+66:07  no way to -2894, 2399
+66:08  no way to -2894, 2399
+66:09  no way to -2894, 2399
+66:09  no way to -2894, 2399
+66:10  no way to -2894, 2399
+66:11  no way to -2894, 2399
+66:11  no way to -2894, 2399
+66:12  no way to -2894, 2399
+66:13  no way to -2894, 2399
+66:14  no way to -2894, 2399
+66:14  no way to -2894, 2399
+66:15  no way to -2894, 2399
+66:16  no way to -2894, 2399
+66:16  no way to -2894, 2399
+66:17  no way to -2894, 2399
+66:18  no way to -2894, 2399
+66:18  no way to -2894, 2399
+66:19  no way to -2894, 2399
+66:20  no way to -2894, 2399
+66:21  no way to -2894, 2399
+66:21  no way to -2894, 2399
+66:22  no way to -2894, 2399
+66:23  no way to -2894, 2399
+66:23  no way to -2894, 2399
+66:24  no way to -2894, 2399
+66:25  no way to -2894, 2399
+66:25  no way to -2894, 2399
+66:26  no way to -2894, 2399
+66:27  no way to -2894, 2399
+66:28  no way to -2894, 2399
+66:28  no way to -2894, 2399
+66:29  no way to -2894, 2399
+66:30  no way to -2894, 2399
+66:30  no way to -2894, 2399
+66:31  no way to -2894, 2399
+66:32  no way to -2894, 2399
+66:32  no way to -2894, 2399
+66:33  no way to -2894, 2399
+66:34  no way to -2894, 2399
+66:35  no way to -2894, 2399
+66:35  no way to -2894, 2399
+66:36  no way to -2894, 2399
+66:37  no way to -2894, 2399
+66:37  no way to -2894, 2399
+66:38  no way to -2894, 2399
+66:39  no way to -2894, 2399
+66:39  no way to -2894, 2399
+66:40  no way to -2894, 2399
+66:41  no way to -2894, 2399
+66:42  no way to -2894, 2399
+66:42  no way to -2894, 2399
+66:43  no way to -2894, 2399
+66:44  no way to -2894, 2399
+66:44  no way to -2894, 2399
+66:45  no way to -2894, 2399
+66:46  no way to -2894, 2399
+66:46  no way to -2894, 2399
+66:47  no way to -2894, 2399
+66:48  no way to -2894, 2399
+66:49  no way to -2894, 2399
+66:49  no way to -2894, 2399
+66:50  no way to -2894, 2399
+66:51  no way to -2894, 2399
+66:51  no way to -2894, 2399
+66:52  no way to -2894, 2399
+66:53  no way to -2894, 2399
+66:53  no way to -2894, 2399
+66:54  no way to -2894, 2399
+66:55  no way to -2894, 2399
+66:56  no way to -2894, 2399
+66:56  no way to -2894, 2399
+66:57  no way to -2894, 2399
+66:58  no way to -2894, 2399
+66:58  no way to -2894, 2399
+66:59  no way to -2894, 2399
+67:00  no way to -2894, 2399
+67:00  no way to -2894, 2399
+67:01  no way to -2894, 2399
+67:02  no way to -2894, 2399
+67:03  no way to -2894, 2399
+67:03  no way to -2894, 2399
+67:04  no way to -2894, 2399
+67:05  no way to -2894, 2399
+67:05  no way to -2894, 2399
+67:06  no way to -2894, 2399
+67:07  no way to -2894, 2399
+67:07  no way to -2894, 2399
+67:08  no way to -2894, 2399
+67:09  no way to -2894, 2399
+67:10  no way to -2894, 2399
+67:10  no way to -2894, 2399
+67:11  no way to -2894, 2399
+67:12  no way to -2894, 2399
+67:12  no way to -2894, 2399
+67:13  no way to -2894, 2399
+67:14  no way to -2894, 2399
+67:14  no way to -2894, 2399
+67:15  no way to -2894, 2399
+67:16  no way to -2894, 2399
+67:17  no way to -2894, 2399
+67:17  no way to -2894, 2399
+67:18  no way to -2894, 2399
+67:19  no way to -2894, 2399
+67:19  no way to -2894, 2399
+67:20  no way to -2894, 2399
+67:21  no way to -2894, 2399
+67:21  no way to -2894, 2399
+67:22  no way to -2894, 2399
+67:23  no way to -2894, 2399
+67:24  no way to -2894, 2399
+67:24  no way to -2894, 2399
+67:25  no way to -2894, 2399
+67:26  no way to -2894, 2399
+67:26  no way to -2894, 2399
+67:27  no way to -2894, 2399
+67:28  no way to -2894, 2399
+67:28  no way to -2894, 2399
+67:29  no way to -2894, 2399
+67:30  no way to -2894, 2399
+67:31  no way to -2894, 2399
+67:31  no way to -2894, 2399
+67:32  no way to -2894, 2399
+67:33  no way to -2894, 2399
+67:33  no way to -2894, 2399
+67:34  no way to -2894, 2399
+67:35  no way to -2894, 2399
+67:35  no way to -2894, 2399
+67:36  no way to -2894, 2399
+67:37  no way to -2894, 2399
+67:38  no way to -2894, 2399
+67:38  no way to -2894, 2399
+67:39  no way to -2894, 2399
+67:40  no way to -2894, 2399
+67:40  no way to -2894, 2399
+67:41  no way to -2894, 2399
+67:42  no way to -2894, 2399
+67:42  no way to -2894, 2399
+67:43  no way to -2894, 2399
+67:44  no way to -2894, 2399
+67:45  no way to -2894, 2399
+67:45  no way to -2894, 2399
+67:46  no way to -2894, 2399
+67:47  no way to -2894, 2399
+67:47  no way to -2894, 2399
+67:48  no way to -2894, 2399
+67:49  no way to -2894, 2399
+67:49  no way to -2894, 2399
+67:50  no way to -2894, 2399
+67:51  no way to -2894, 2399
+67:52  no way to -2894, 2399
+67:52  no way to -2894, 2399
+67:53  no way to -2894, 2399
+67:54  no way to -2894, 2399
+67:54  no way to -2894, 2399
+67:55  no way to -2894, 2399
+67:56  no way to -2894, 2399
+67:56  no way to -2894, 2399
+67:57  no way to -2894, 2399
+67:58  no way to -2894, 2399
+67:59  no way to -2894, 2399
+67:59  no way to -2894, 2399
+68:00  no way to -2894, 2399
+68:01  no way to -2894, 2399
+68:01  no way to -2894, 2399
+68:02  no way to -2894, 2399
+68:03  no way to -2894, 2399
+68:03  no way to -2894, 2399
+68:04  no way to -2894, 2399
+68:05  no way to -2894, 2399
+68:06  no way to -2894, 2399
+68:06  no way to -2894, 2399
+68:07  no way to -2894, 2399
+68:08  no way to -2894, 2399
+68:08  no way to -2894, 2399
+68:09  no way to -2894, 2399
+68:10  no way to -2894, 2399
+68:10  no way to -2894, 2399
+68:11  no way to -2894, 2399
+68:12  no way to -2894, 2399
+68:13  no way to -2894, 2399
+68:13  no way to -2894, 2399
+68:14  no way to -2894, 2399
+68:15  no way to -2894, 2399
+68:15  no way to -2894, 2399
+68:16  no way to -2894, 2399
+68:17  no way to -2894, 2399
+68:17  no way to -2894, 2399
+68:18  no way to -2894, 2399
+68:19  no way to -2894, 2399
+68:20  no way to -2894, 2399
+68:20  no way to -2894, 2399
+68:21  no way to -2894, 2399
+68:22  no way to -2894, 2399
+68:22  no way to -2894, 2399
+68:23  no way to -2894, 2399
+68:24  no way to -2894, 2399
+68:24  no way to -2894, 2399
+68:25  no way to -2894, 2399
+68:26  no way to -2894, 2399
+68:27  no way to -2894, 2399
+68:27  no way to -2894, 2399
+68:28  no way to -2894, 2399
+68:29  no way to -2894, 2399
+68:29  no way to -2894, 2399
+68:30  no way to -2894, 2399
+68:31  no way to -2894, 2399
+68:31  no way to -2894, 2399
+68:32  no way to -2894, 2399
+68:33  no way to -2894, 2399
+68:34  no way to -2894, 2399
+68:34  no way to -2894, 2399
+68:35  no way to -2894, 2399
+68:36  no way to -2894, 2399
+68:36  no way to -2894, 2399
+68:37  no way to -2894, 2399
+68:38  no way to -2894, 2399
+68:38  no way to -2894, 2399
+68:39  no way to -2894, 2399
+68:40  no way to -2894, 2399
+68:41  no way to -2894, 2399
+68:41  no way to -2894, 2399
+68:42  no way to -2894, 2399
+68:43  no way to -2894, 2399
+68:43  no way to -2894, 2399
+68:44  no way to -2894, 2399
+68:45  no way to -2894, 2399
+68:45  no way to -2894, 2399
+68:46  no way to -2894, 2399
+68:47  no way to -2894, 2399
+68:48  no way to -2894, 2399
+68:48  no way to -2894, 2399
+68:49  no way to -2894, 2399
+68:50  no way to -2894, 2399
+68:50  no way to -2894, 2399
+68:51  no way to -2894, 2399
+68:52  no way to -2894, 2399
+68:52  no way to -2894, 2399
+68:53  no way to -2894, 2399
+68:54  no way to -2894, 2399
+68:55  no way to -2894, 2399
+68:55  no way to -2894, 2399
+68:56  no way to -2894, 2399
+68:57  no way to -2894, 2399
+68:57  no way to -2894, 2399
+68:58  no way to -2894, 2399
+68:59  no way to -2894, 2399
+68:59  no way to -2894, 2399
+69:00  no way to -2894, 2399
+69:01  no way to -2894, 2399
+69:02  no way to -2894, 2399
+69:02  no way to -2894, 2399
+69:03  no way to -2894, 2399
+69:04  no way to -2894, 2399
+69:04  no way to -2894, 2399
+69:05  no way to -2894, 2399
+69:06  no way to -2894, 2399
+69:06  no way to -2894, 2399
+69:07  no way to -2894, 2399
+69:08  no way to -2894, 2399
+69:09  no way to -2894, 2399
+69:09  no way to -2894, 2399
+69:10  no way to -2894, 2399
+69:11  no way to -2894, 2399
+69:11  no way to -2894, 2399
+69:12  no way to -2894, 2399
+69:13  no way to -2894, 2399
+69:13  no way to -2894, 2399
+69:14  no way to -2894, 2399
+69:15  no way to -2894, 2399
+69:16  no way to -2894, 2399
+69:16  no way to -2894, 2399
+69:17  no way to -2894, 2399
+69:18  no way to -2894, 2399
+69:18  no way to -2894, 2399
+69:19  no way to -2894, 2399
+69:20  no way to -2894, 2399
+69:20  no way to -2894, 2399
+69:21  no way to -2894, 2399
+69:22  no way to -2894, 2399
+69:23  no way to -2894, 2399
+69:23  no way to -2894, 2399
+69:24  no way to -2894, 2399
+69:25  no way to -2894, 2399
+69:25  no way to -2894, 2399
+69:26  no way to -2894, 2399
+69:27  no way to -2894, 2399
+69:27  no way to -2894, 2399
+69:28  no way to -2894, 2399
+69:29  no way to -2894, 2399
+69:30  no way to -2894, 2399
+69:30  no way to -2894, 2399
+69:31  no way to -2894, 2399
+69:32  no way to -2894, 2399
+69:32  no way to -2894, 2399
+69:33  no way to -2894, 2399
+69:34  no way to -2894, 2399
+69:34  no way to -2894, 2399
+69:35  no way to -2894, 2399
+69:36  no way to -2894, 2399
+69:37  no way to -2894, 2399
+69:37  no way to -2894, 2399
+69:38  no way to -2894, 2399
+69:39  no way to -2894, 2399
+69:39  no way to -2894, 2399
+69:40  no way to -2894, 2399
+69:41  no way to -2894, 2399
+69:41  no way to -2894, 2399
+69:42  no way to -2894, 2399
+69:43  no way to -2894, 2399
+69:44  no way to -2894, 2399
+69:44  no way to -2894, 2399
+69:45  no way to -2894, 2399
+69:46  no way to -2894, 2399
+69:46  no way to -2894, 2399
+69:47  no way to -2894, 2399
+69:48  no way to -2894, 2399
+69:48  no way to -2894, 2399
+69:49  no way to -2894, 2399
+69:50  no way to -2894, 2399
+69:51  no way to -2894, 2399
+69:51  no way to -2894, 2399
+69:52  no way to -2894, 2399
+69:53  no way to -2894, 2399
+69:53  no way to -2894, 2399
+69:54  no way to -2894, 2399
+69:55  no way to -2894, 2399
+69:55  no way to -2894, 2399
+69:56  no way to -2894, 2399
+69:57  no way to -2894, 2399
+69:58  no way to -2894, 2399
+69:58  no way to -2894, 2399
+69:59  no way to -2894, 2399
+70:00  no way to -2894, 2399
+70:00  no way to -2894, 2399
+70:01  no way to -2894, 2399
+70:02  no way to -2894, 2399
+70:02  no way to -2894, 2399
+70:03  no way to -2894, 2399
+70:04  no way to -2894, 2399
+70:05  no way to -2894, 2399
+70:05  no way to -2894, 2399
+70:06  no way to -2894, 2399
+70:07  no way to -2894, 2399
+70:07  no way to -2894, 2399
+70:08  no way to -2894, 2399
+70:09  no way to -2894, 2399
+70:09  no way to -2894, 2399
+70:10  no way to -2894, 2399
+70:11  no way to -2894, 2399
+70:12  no way to -2894, 2399
+70:12  no way to -2894, 2399
+70:13  no way to -2894, 2399
+70:14  no way to -2894, 2399
+70:14  no way to -2894, 2399
+70:15  no way to -2894, 2399
+70:16  no way to -2894, 2399
+70:16  no way to -2894, 2399
+70:17  no way to -2894, 2399
+70:18  no way to -2894, 2399
+70:19  no way to -2894, 2399
+70:19  no way to -2894, 2399
+70:20  no way to -2894, 2399
+70:21  no way to -2894, 2399
+70:21  no way to -2894, 2399
+70:22  no way to -2894, 2399
+70:23  no way to -2894, 2399
+70:23  no way to -2894, 2399
+70:24  no way to -2894, 2399
+70:25  no way to -2894, 2399
+70:26  no way to -2894, 2399
+70:26  no way to -2894, 2399
+70:27  no way to -2894, 2399
+70:28  no way to -2894, 2399
+70:28  no way to -2894, 2399
+70:29  no way to -2894, 2399
+70:30  no way to -2894, 2399
+70:30  no way to -2894, 2399
+70:31  no way to -2894, 2399
+70:32  no way to -2894, 2399
+70:33  no way to -2894, 2399
+70:33  no way to -2894, 2399
+70:34  no way to -2894, 2399
+70:35  no way to -2894, 2399
+70:35  no way to -2894, 2399
+70:36  no way to -2894, 2399
+70:37  no way to -2894, 2399
+70:37  no way to -2894, 2399
+70:38  no way to -2894, 2399
+70:39  no way to -2894, 2399
+70:40  no way to -2894, 2399
+70:40  no way to -2894, 2399
+70:41  no way to -2894, 2399
+70:42  no way to -2894, 2399
+70:42  no way to -2894, 2399
+70:43  no way to -2894, 2399
+70:44  no way to -2894, 2399
+70:44  no way to -2894, 2399
+70:45  no way to -2894, 2399
+70:46  no way to -2894, 2399
+70:47  no way to -2894, 2399
+70:47  no way to -2894, 2399
+70:48  no way to -2894, 2399
+70:49  no way to -2894, 2399
+70:49  no way to -2894, 2399
+70:50  no way to -2894, 2399
+70:51  no way to -2894, 2399
+70:51  no way to -2894, 2399
+70:52  no way to -2894, 2399
+70:53  no way to -2894, 2399
+70:54  no way to -2894, 2399
+70:54  no way to -2894, 2399
+70:55  no way to -2894, 2399
+70:56  no way to -2894, 2399
+70:56  no way to -2894, 2399
+70:57  no way to -2894, 2399
+70:58  no way to -2894, 2399
+70:58  no way to -2894, 2399
+70:59  no way to -2894, 2399
+71:00  no way to -2894, 2399
+71:01  no way to -2894, 2399
+71:01  no way to -2894, 2399
+71:04  L13          -> Very Full, and Very Light: Graves opened (602 m)
+71:04  no way to -2894, 2399
+71:04  no way to -2894, 2399
+71:05  no way to -2894, 2399
+71:06  no way to -2894, 2399
+71:07  no way to -2894, 2399
+71:07  no way to -2894, 2399
+71:08  no way to -2894, 2399
+71:09  no way to -2894, 2399
+71:09  no way to -2894, 2399
+71:10  no way to -2894, 2399
+71:11  no way to -2894, 2399
+71:11  no way to -2894, 2399
+71:12  no way to -2894, 2399
+71:13  no way to -2894, 2399
+71:14  no way to -2894, 2399
+71:14  no way to -2894, 2399
+71:15  no way to -2894, 2399
+71:16  no way to -2894, 2399
+71:16  no way to -2894, 2399
+71:17  no way to -2894, 2399
+71:18  no way to -2894, 2399
+71:18  no way to -2894, 2399
+71:19  no way to -2894, 2399
+71:20  no way to -2894, 2399
+71:21  no way to -2894, 2399
+71:21  no way to -2894, 2399
+71:22  no way to -2894, 2399
+71:23  no way to -2894, 2399
+71:23  no way to -2894, 2399
+71:24  no way to -2894, 2399
+71:25  no way to -2894, 2399
+71:25  no way to -2894, 2399
+71:26  no way to -2894, 2399
+71:27  no way to -2894, 2399
+71:28  no way to -2894, 2399
+71:28  no way to -2894, 2399
+71:29  no way to -2894, 2399
+71:30  no way to -2894, 2399
+71:30  no way to -2894, 2399
+71:31  no way to -2894, 2399
+71:32  no way to -2894, 2399
+71:32  no way to -2894, 2399
+71:33  no way to -2894, 2399
+71:34  no way to -2894, 2399
+71:35  no way to -2894, 2399
+71:35  no way to -2894, 2399
+71:36  no way to -2894, 2399
+71:37  no way to -2894, 2399
+71:37  no way to -2894, 2399
+71:38  no way to -2894, 2399
+71:39  no way to -2894, 2399
+71:39  no way to -2894, 2399
+71:40  no way to -2894, 2399
+71:41  no way to -2894, 2399
+71:42  no way to -2894, 2399
+71:42  no way to -2894, 2399
+71:43  no way to -2894, 2399
+71:44  no way to -2894, 2399
+71:44  no way to -2894, 2399
+71:45  no way to -2894, 2399
+71:46  no way to -2894, 2399
+71:46  no way to -2894, 2399
+71:47  no way to -2894, 2399
+71:48  no way to -2894, 2399
+71:49  no way to -2894, 2399
+71:49  no way to -2894, 2399
+71:50  no way to -2894, 2399
+71:51  no way to -2894, 2399
+71:51  no way to -2894, 2399
+71:52  no way to -2894, 2399
+71:53  no way to -2894, 2399
+71:53  no way to -2894, 2399
+71:54  no way to -2894, 2399
+71:55  no way to -2894, 2399
+71:56  no way to -2894, 2399
+71:56  no way to -2894, 2399
+71:57  no way to -2894, 2399
+71:58  no way to -2894, 2399
+71:58  no way to -2894, 2399
+71:59  no way to -2894, 2399
+72:00  no way to -2894, 2399
+72:00  no way to -2894, 2399
+72:01  no way to -2894, 2399
+72:02  no way to -2894, 2399
+72:03  no way to -2894, 2399
+72:03  no way to -2894, 2399
+72:04  no way to -2894, 2399
+72:05  no way to -2894, 2399
+72:05  no way to -2894, 2399
+72:06  no way to -2894, 2399
+72:07  no way to -2894, 2399
+72:07  no way to -2894, 2399
+72:08  no way to -2894, 2399
+72:09  no way to -2894, 2399
+72:10  no way to -2894, 2399
+72:10  no way to -2894, 2399
+72:11  no way to -2894, 2399
+72:12  no way to -2894, 2399
+72:12  no way to -2894, 2399
+72:13  no way to -2894, 2399
+72:14  no way to -2894, 2399
+72:14  no way to -2894, 2399
+72:15  no way to -2894, 2399
+72:16  no way to -2894, 2399
+72:17  no way to -2894, 2399
+72:17  no way to -2894, 2399
+72:18  no way to -2894, 2399
+72:19  no way to -2894, 2399
+72:19  no way to -2894, 2399
+72:20  no way to -2894, 2399
+72:21  no way to -2894, 2399
+72:21  no way to -2894, 2399
+72:22  no way to -2894, 2399
+72:23  no way to -2894, 2399
+72:24  no way to -2894, 2399
+72:24  no way to -2894, 2399
+72:25  no way to -2894, 2399
+72:26  no way to -2894, 2399
+72:26  no way to -2894, 2399
+72:27  no way to -2894, 2399
+72:28  no way to -2894, 2399
+72:28  no way to -2894, 2399
+72:29  no way to -2894, 2399
+72:30  no way to -2894, 2399
+72:31  no way to -2894, 2399
+72:31  no way to -2894, 2399
+72:32  no way to -2894, 2399
+72:33  no way to -2894, 2399
+72:33  no way to -2894, 2399
+72:34  no way to -2894, 2399
+72:35  no way to -2894, 2399
+72:35  no way to -2894, 2399
+72:36  no way to -2894, 2399
+72:37  no way to -2894, 2399
+72:38  no way to -2894, 2399
+72:38  no way to -2894, 2399
+72:39  no way to -2894, 2399
+72:40  no way to -2894, 2399
+72:40  no way to -2894, 2399
+72:41  no way to -2894, 2399
+72:42  no way to -2894, 2399
+72:42  no way to -2894, 2399
+72:43  no way to -2894, 2399
+72:44  no way to -2894, 2399
+72:45  no way to -2894, 2399
+72:45  no way to -2894, 2399
+72:46  no way to -2894, 2399
+72:47  no way to -2894, 2399
+72:47  no way to -2894, 2399
+72:48  no way to -2894, 2399
+72:49  no way to -2894, 2399
+72:49  no way to -2894, 2399
+72:50  no way to -2894, 2399
+72:51  no way to -2894, 2399
+72:52  no way to -2894, 2399
+72:52  no way to -2894, 2399
+72:53  no way to -2894, 2399
+72:54  no way to -2894, 2399
+72:54  no way to -2894, 2399
+72:55  no way to -2894, 2399
+72:56  no way to -2894, 2399
+72:56  no way to -2894, 2399
+72:57  no way to -2894, 2399
+72:58  no way to -2894, 2399
+72:59  no way to -2894, 2399
+72:59  no way to -2894, 2399
+73:00  no way to -2894, 2399
+73:01  no way to -2894, 2399
+73:01  no way to -2894, 2399
+73:02  no way to -2894, 2399
+73:03  no way to -2894, 2399
+73:03  no way to -2894, 2399
+73:04  no way to -2894, 2399
+73:05  no way to -2894, 2399
+73:06  no way to -2894, 2399
+73:06  no way to -2894, 2399
+73:07  no way to -2894, 2399
+73:08  no way to -2894, 2399
+73:08  no way to -2894, 2399
+73:09  no way to -2894, 2399
+73:10  no way to -2894, 2399
+73:10  no way to -2894, 2399
+73:11  no way to -2894, 2399
+73:12  no way to -2894, 2399
+73:13  no way to -2894, 2399
+73:13  no way to -2894, 2399
+73:14  no way to -2894, 2399
+73:15  no way to -2894, 2399
+73:15  no way to -2894, 2399
+73:16  no way to -2894, 2399
+73:17  no way to -2894, 2399
+73:17  no way to -2894, 2399
+73:18  no way to -2894, 2399
+73:19  no way to -2894, 2399
+73:20  no way to -2894, 2399
+73:20  no way to -2894, 2399
+73:21  no way to -2894, 2399
+73:22  no way to -2894, 2399
+73:22  no way to -2894, 2399
+73:23  no way to -2894, 2399
+73:24  no way to -2894, 2399
+73:24  no way to -2894, 2399
+73:25  no way to -2894, 2399
+73:26  no way to -2894, 2399
+73:27  no way to -2894, 2399
+73:27  no way to -2894, 2399
+73:28  no way to -2894, 2399
+73:29  no way to -2894, 2399
+73:29  no way to -2894, 2399
+73:30  no way to -2894, 2399
+73:31  no way to -2894, 2399
+73:31  no way to -2894, 2399
+73:32  no way to -2894, 2399
+73:33  no way to -2894, 2399
+73:34  no way to -2894, 2399
+73:34  no way to -2894, 2399
+73:35  no way to -2894, 2399
+73:36  no way to -2894, 2399
+73:36  no way to -2894, 2399
+73:37  no way to -2894, 2399
+73:38  no way to -2894, 2399
+73:38  no way to -2894, 2399
+73:39  no way to -2894, 2399
+73:40  no way to -2894, 2399
+73:41  no way to -2894, 2399
+73:41  no way to -2894, 2399
+73:42  no way to -2894, 2399
+73:43  no way to -2894, 2399
+73:43  no way to -2894, 2399
+73:44  no way to -2894, 2399
+73:45  no way to -2894, 2399
+73:45  no way to -2894, 2399
+73:46  no way to -2894, 2399
+73:47  no way to -2894, 2399
+73:48  no way to -2894, 2399
+73:48  no way to -2894, 2399
+73:49  no way to -2894, 2399
+73:50  no way to -2894, 2399
+73:50  no way to -2894, 2399
+73:51  no way to -2894, 2399
+73:52  no way to -2894, 2399
+73:52  no way to -2894, 2399
+73:53  no way to -2894, 2399
+73:54  no way to -2894, 2399
+73:55  no way to -2894, 2399
+73:55  no way to -2894, 2399
+73:56  no way to -2894, 2399
+73:57  no way to -2894, 2399
+73:57  no way to -2894, 2399
+73:58  no way to -2894, 2399
+73:59  no way to -2894, 2399
+73:59  no way to -2894, 2399
+74:00  no way to -2894, 2399
+74:01  no way to -2894, 2399
+74:02  no way to -2894, 2399
+74:02  no way to -2894, 2399
+74:03  no way to -2894, 2399
+74:04  no way to -2894, 2399
+74:04  no way to -2894, 2399
+74:05  no way to -2894, 2399
+74:06  no way to -2894, 2399
+74:06  no way to -2894, 2399
+74:07  no way to -2894, 2399
+74:08  no way to -2894, 2399
+74:09  no way to -2894, 2399
+74:09  no way to -2894, 2399
+74:10  no way to -2894, 2399
+74:11  no way to -2894, 2399
+74:11  no way to -2894, 2399
+74:12  no way to -2894, 2399
+74:13  no way to -2894, 2399
+74:13  no way to -2894, 2399
+74:14  no way to -2894, 2399
+74:15  no way to -2894, 2399
+74:16  no way to -2894, 2399
+74:16  no way to -2894, 2399
+74:17  no way to -2894, 2399
+74:18  no way to -2894, 2399
+74:18  no way to -2894, 2399
+74:19  no way to -2894, 2399
+74:20  no way to -2894, 2399
+74:20  no way to -2894, 2399
+74:21  no way to -2894, 2399
+74:22  no way to -2894, 2399
+74:23  no way to -2894, 2399
+74:23  no way to -2894, 2399
+74:24  no way to -2894, 2399
+74:25  no way to -2894, 2399
+74:25  no way to -2894, 2399
+74:26  no way to -2894, 2399
+74:27  no way to -2894, 2399
+74:27  no way to -2894, 2399
+74:28  no way to -2894, 2399
+74:29  no way to -2894, 2399
+74:30  no way to -2894, 2399
+74:30  no way to -2894, 2399
+74:31  no way to -2894, 2399
+74:32  no way to -2894, 2399
+74:32  no way to -2894, 2399
+74:33  no way to -2894, 2399
+74:34  no way to -2894, 2399
+74:34  no way to -2894, 2399
+74:35  no way to -2894, 2399
+74:36  no way to -2894, 2399
+74:37  no way to -2894, 2399
+74:37  no way to -2894, 2399
+74:38  no way to -2894, 2399
+74:39  no way to -2894, 2399
+74:39  no way to -2894, 2399
+74:40  no way to -2894, 2399
+74:41  no way to -2894, 2399
+74:41  no way to -2894, 2399
+74:42  no way to -2894, 2399
+74:43  no way to -2894, 2399
+74:44  no way to -2894, 2399
+74:44  no way to -2894, 2399
+74:45  no way to -2894, 2399
+74:46  no way to -2894, 2399
+74:46  no way to -2894, 2399
+74:47  no way to -2894, 2399
+74:48  no way to -2894, 2399
+74:48  no way to -2894, 2399
+74:49  no way to -2894, 2399
+74:50  no way to -2894, 2399
+74:51  no way to -2894, 2399
+74:51  no way to -2894, 2399
+74:52  no way to -2894, 2399
+74:53  no way to -2894, 2399
+74:53  no way to -2894, 2399
+74:54  no way to -2894, 2399
+74:55  no way to -2894, 2399
+74:55  no way to -2894, 2399
+74:56  no way to -2894, 2399
+74:57  no way to -2894, 2399
+74:58  no way to -2894, 2399
+74:58  no way to -2894, 2399
+74:59  no way to -2894, 2399
+track -3248,1452 -3216,1449 -3183,1444 -3179,1443 -3179,1443 -3160,1440 -3165,1440 -3154,1440 -3161,1441 -3161,1441 -3161,1441 -3161,1441 -3167,1440 -3173,1440 -3180,1440 -3187,1440 -3194,1441 -3199,1441 -3207,1442 -3214,1442 -3220,1443 -3226,1445 -3233,1446 -3240,1447 -3251,1451 -3251,1451 -3251,1451 -3251,1451 -3226,1450 -3174,1444 -3121,1444 -3074,1462 -3030,1490 -2981,1509 -2930,1519 -2877,1519 -2827,1504 -2777,1490 -2724,1487 -2672,1481 -2620,1475 -2567,1471 -2518,1484 -2516,1486 -2516,1486 -2516,1486 -2516,1486 -2516,1486 -2511,1481 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2511,1480 -2522,1478 -2527,1478 -2527,1478 -2539,1485 -2539,1485 -2539,1485 -2573,1474 -2599,1473 -2599,1473 -2599,1473 -2599,1473 -2587,1473 -2535,1480 -2502,1503 -2482,1508 -2482,1508 -2479,1511 -2445,1517 -2418,1514 -2441,1540 -2467,1557 -2472,1567 -2427,1543 -2384,1514 -2332,1514 -2286,1491 -2248,1454 -2244,1450 -2244,1450 -2244,1428 -2234,1424 -2234,1391 -2234,1358 -2236,1326 -2236,1321 -2236,1295 -2236,1262 -2236,1257 -2236,1257 -2232,1248 -2181,1235 -2134,1215 -2082,1214 -2053,1190 -2053,1190 -2053,1190 -2053,1190 -2053,1190 -2062,1198 -2109,1215 -2161,1222 -2210,1243 -2236,1254 -2236,1254 -2236,1254 -2236,1254 -2236,1254 -2236,1254 -2236,1254 -2241,1259 -2244,1247 -2240,1245 -2227,1239 -2227,1224 -2225,1214 -2225,1225 -2225,1225 -2223,1226 -2230,1258 -2230,1270 -2234,1275 -2239,1281 -2247,1290 -2254,1288 -2254,1288 -2244,1268 -2237,1257 -2237,1257 -2237,1257 -2237,1257 -2237,1257 -2221,1243 -2173,1221 -2122,1210 -2079,1181 -2075,1174 -2075,1176 -2072,1176 -2072,1178 -2069,1177 -2068,1179 -2068,1179 -2064,1178 -2064,1178 -2093,1203 -2143,1217 -2192,1235 -2236,1253 -2236,1253 -2236,1253 -2250,1247 -2303,1247 -2353,1261 -2402,1274 -2455,1273 -2460,1273 -2482,1253 -2506,1231 -2539,1229 -2569,1217 -2580,1215 -2580,1229 -2585,1282 -2589,1333 -2600,1383 -2601,1423 -2612,1464 -2609,1515 -2606,1536 -2592,1554 -2594,1552 -2603,1542 -2603,1542 -2572,1519 -2548,1478 -2517,1479 -2517,1479 -2513,1475 -2483,1508 -2482,1508 -2482,1508 -2490,1486 -2187,1237 -2175,1235 -2173,1236 -2170,1236 -2165,1241 -2161,1244 -2176,1259 -2176,1259 -2186,1236 -2190,1234 -2190,1235 -2217,1247 -2250,1247 -2283,1247 -2315,1254 -2345,1266 -2374,1282 -2401,1301 -2426,1322 -2449,1346 -2466,1374 -2475,1406 -2487,1437 -2506,1463 -2514,1477 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2509,1480 -2523,1506 -2540,1537 -2548,1549 -2565,1572 -2571,1574 -2550,1581 -2550,1581 -2551,1581 -2517,1578 -2494,1569 -2493,1601 -2503,1652 -2505,1705 -2505,1741 -2505,1753 -2506,1773 -2508,1776 -2508,1787 -2512,1820 -2524,1849 -2524,1882 -2526,1915 -2526,1948 -2526,1981 -2528,2014 -2537,2033 -2533,2022 -2550,2044 -2550,2066 -2550,2066 -2550,2066 -2550,2066 -2550,2066 -2550,2066 -2563,2071 -2563,2071 -2563,2071 -2539,2072 -2527,2077 -2527,2077 -2527,2077 -2527,2077 -2527,2077 -2533,2079 -2535,2092 -2535,2092 -2535,2092 -2535,2092 -2535,2092 -2513,2076 -2469,2048 -2424,2023 -2384,2020 -2364,2018 -2362,2014 -2349,2026 -2311,2063 -2300,2069 -2292,2046 -2262,2066 -2242,2086 -2232,2096 -2208,2120 -2185,2143 -2162,2166 -2138,2190 -2131,2193 -2132,2194 -2130,2195 -2130,2193 -2116,2061 -2116,2061 -2100,2082 -2085,2085 -2085,2085 -2085,2085 -2085,2085 -2085,2085 -2075,2097 -2053,2122 -2033,2147 -2014,2168 -2012,2167 -2012,2167 -2012,2170 -2012,2170 -2012,2170 -2012,2170 -2012,2170 -2007,2176 -1994,2192 -1992,2194 -1981,2208 -1959,2232 -1937,2257 -1921,2274 -1923,2271 -1923,2274 -1919,2275 -1919,2275 -1940,2231 -1940,2231 -1940,2263 -1936,2267 -1937,2266 -1939,2265 -1936,2264 -1949,2271 -1949,2271 -1949,2271 -1947,2295 -1947,2293 -1947,2295 -1946,2303 -1946,2303 -1946,2303 -1946,2303 -1945,2310 -1945,2342 -1944,2341 -1944,2341 -1944,2338 -1944,2338 -1940,2231 -1940,2231 -1940,2267 -1943,2320 -1943,2345 -1942,2344 -1942,2367 -1942,2390 -1940,2393 -1940,2396 -1938,2394 -1938,2396 -1941,2396 -1941,2396 -1941,2396 -1942,2418 -1940,2451 -1938,2483 -1938,2494 -1945,2492 -1953,2503 -1944,2506 -1945,2503 -1945,2503 -1945,2503 -1940,2231 -1940,2231 -1978,2234 -2029,2241 -2067,2244 -2065,2247 -2065,2247 -2064,2244 -2071,2246 -2068,2246 -2068,2246 -2068,2246 -2101,2245 -2133,2248 -2145,2252 -2145,2247 -2151,2228 -2151,2228 -2150,2229 -2150,2229 -2150,2229 -2171,2232 -2170,2236 -2170,2236 -2180,2230 -2183,2234 -2216,2234 -2249,2234 -2282,2234 -2304,2235 -2325,2235 -2358,2234 -2391,2234 -2424,2237 -2457,2237 -2489,2238 -2518,2254 -2543,2271 -2543,2271 -2542,2277 -2543,2272 -2535,2261 -2535,2259 -2535,2259 -2532,2261 -2534,2242 -2542,2242 -2542,2209 -2549,2177 -2550,2144 -2549,2111 -2548,2078 -2548,2069 -2548,2069 -2548,2069 -2513,2067 -2461,2070 -2418,2098 -2365,2105 -2346,2110 -2330,2122 -2316,2136 -2296,2155 -2273,2178 -2248,2199 -2230,2216 -2231,2216 -2223,2228 -2198,2250 -2174,2272 -2156,2285 -2156,2287 -2163,2281 -2163,2284 -2150,2292 -2147,2295 -2122,2317 -2110,2329 -2111,2328 -2111,2328 -2111,2331 -1940,2231 -1940,2231 -1940,2259 -1939,2265 -1937,2275 -1935,2273 -1953,2273 -1939,2272 -1939,2272 -1939,2272 -1938,2290 -1937,2288 -1937,2288 -1937,2291 -1937,2291 -1937,2291 -1937,2291 -1937,2291 -1937,2301 -1938,2334 -1935,2366 -1935,2399 -1936,2402 -1929,2405 -1929,2405 -1934,2401 -1943,2401 -1943,2389 -1943,2389 -1943,2389 -1943,2389 -1943,2407 -1942,2440 -1938,2473 -1938,2506 -1937,2512 -1937,2522 -1937,2521 -1937,2521 -1937,2521 -1937,2521 -1937,2528 -1937,2561 -1935,2577 -1935,2580 -1935,2586 -1935,2586 -1935,2586 -1935,2586 -1935,2586 -1935,2586 -1934,2587 -1934,2620 -1935,2653 -1938,2677 -1938,2677 -1970,2645 -2008,2608 -2045,2571 -2082,2533 -2121,2498 -2160,2462 -2197,2426 -2220,2404 -2256,2368 -2276,2350 -2287,2339 -2305,2319 -2328,2295 -2352,2273 -2375,2249 -2398,2225 -2422,2202 -2445,2179 -2468,2155 -2491,2132 -2502,2120 -2502,2120 -2502,2120 -2502,2120 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122 -2496,2122
+
+ranger: level 13 after 75 min, 7 deaths, 69 kills, 8 quests, 18949 coins, 17 rides, off again for a fight 10 times; xp discovery 3915, kill 9874, objective 2501, quest 10030
+levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 1:55  13 at 29:31
+more than 3 min without news: 40:51-45:45 after died; 45:56-75:00 after Walking Root
+time: walk 30%, fight 13%, read 7%, rest 4%, work 6%, idle 39%, dead 1%; words 5% of it all, the rest of the reading is buttons and lessons (offers 3.3%, buttons 1.3%, rewards 1.3%, clothes 0.3%, lessons 0.2%, scenes 0.2%, shops 0.1%); walking with nobody and nothing near 184 s
+min  walk fight read rest work  alone  where | new
+  0    17   21    0   14    9     1  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boar; foe Toll Archer; foe Tollman; place The Long Hedges
+  1    13    0    1    0   44     1  The Long Hedges, Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); level level 12
+  2    44    0   14    0    0     2  Third Milestone, The Long Hedges | done Nineteen Kitchens; gear Marksman's Drape (rare back 11); gear Marksman's Drape (rare back 11); quest The Fourth One Was Stolen
+  3    31    0   27    0    2     0  The Long Hedges, Wethercross | person Perkin; person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; event At Large; person Tam Fletcher; person Dorrie Whitlock; person Market Board; person Maud Tansley; person Lettie Tansley; done The Fourth One Was Stolen; quest Write Down What Floats; quest Up to High Fold
+  4     0    0    0    0   60     0  Wethercross | 
+  5     0    0    0    0   60     0  Wethercross | 
+  6     3    0   17    0   37     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); skill Mark the Prey 1; skill Poison Arrow 3
+  7    21    0   34    0    0     0  Wethercross | quest Four Dozen Candles; quest It Fits; quest Once a Month, on Foot; person Abel Crouch; quest Digging the Wrong Way
+  8    51    5    0    0    3    30  Wethercross | foe Down Wolf; foe Tor Ram; foe Downs Ghoul
+  9    38    9   10    0    1     0  Gallows Rise | foe Osier Bogling; place Gallows Rise; person Josse Tully
+ 10    33    0    2    0    0     0  Gallows Rise | foe Gorged Ghoul; event Twenty; foe Mother Midden; event Twenty: By the books of the Host you have served for one day, with distinction. (good)
+ 11     9   17   29    0    3     0  Gallows Rise | done Digging the Wrong Way; gear Oxhide Strap of the Kiln (uncommon waist 11); gear Oxhide Strap of the Kiln (uncommon waist 11); quest The Same Salt; quest Left Over Right
+ 12    12   30    3    0    4     2  Gallows Rise | event died
+ 13    21   18   19    0    0     1  Gallows Rise | done The Same Salt; gear Oxhide Hood of Hail (uncommon head 11); gear Oxhide Hood of Hail (uncommon head 11); quest Who Wastes Nothing
+ 14    23   18   15    0    1     0  Gallows Rise | gear Tempestborn Belt (epic waist 14); gear Weatherbeaten Armguards (rare wrists 14); done Who Wastes Nothing; gear Redhanded Leggings (rare legs 13); gear Redhanded Leggings (rare legs 13)
+ 15    50    4    0    0    3     1  Gallows Rise | 
+ 16    50    0    0    0    0    14  Wethercross | event One Short; event One Short: They have their number again. One boot is still lying in the road. (bad)
+ 17    17   14   23    0    3     0  Wethercross, Gallows Rise | quest Wanted: Salt, Applied; person Clemency Strake; quest Very Full, and Very Light
+ 18    35   12    0    0    2     6  Gallows Rise | event died
+ 19    56    0    4    0    0     6  Wethercross | person Ned Ostler
+ 20    60    0    0    0    0     0  Wethercross | 
+ 21    58    0    0    0    0     5  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+ 22    50    0    0    0    0    35  Wethercross, The Millrace | foe Handprint Pike; foe Fire-Pot Boy; foe Ash Levy; place The Millrace; foe Osier Croaker
+ 23    47   11    0    0    2    14  The Millrace, Nether Staithe | foe Host Crossbow; event The Men; place Nether Staithe
+ 24    18    0   38    0    0    11  Nether Staithe | person Joan Keel; person Ferry Post; done Write Down What Floats; quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl; person Goody Marsh; quest Dear Hester
+ 25     8    0   48    0    0     0  Nether Staithe | person Sister Philippa; done Four Dozen Candles; quest Paid in Full; quest Ask the Corn Lady; person Piers Lannock; quest Lamps on the Wrong Bank; quest The Second Book
+ 26    49    4    0    0    4     4  Nether Staithe | person Tibb Arkle; foe Unclaimed Dead
+ 27    27   20    0    0    0     0  The Abbey Water | foe Bell Walker; foe Sister of the Hook; place The Abbey Water; foe Drowned Lay Brother; event died; person Nan Withy
+ 28    17   28    0   13    2     0  The Abbey Water | 
+ 29    21   20    0   19    1     0  The Abbey Water | level level 13; person Martin Slype
+ 30     8   28    0   10    1     0  The Abbey Water | event died
+ 31    11   36    0   12    1     0  The Abbey Water | 
+ 32    20   26    0    0    1     1  The Abbey Water | event died
+ 33    22   24    0   12    2     0  The Abbey Water | 
+ 34    18   23    0    4    1     0  The Abbey Water | event died
+ 35    18   19    2   21    1     0  The Abbey Water | gear Oxhide Cap of the Whetstone (uncommon head 14)
+ 36    45   13    0    0    1     0  The Abbey Water, The Osiers | place The Osiers
+ 37    30   20    0    0    4     0  The Osiers | event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave 1 of 3; event Rung Once for the Living: Wave 2 of 3; foe Drowned Pilgrim; event Rung Once for the Living: Wave 3 of 3
+ 38    43    3   12    0    1    19  The Osiers, Nether Staithe | done Rung Once for the Living; gear Copper Ember Core of the West Wind (uncommon trinket 11); gear Copper Ember Core of the West Wind (uncommon trinket 11)
+ 39    50    9    0    0    1     0  The Abbey Water | 
+ 40    19   31    0    0    1     1  The Abbey Water | event died
+ 41    13   28    0   13    1     0  The Abbey Water | 
+ 42    19   21    0   20    1     0  The Abbey Water | 
+ 43    24   22    0   13    2     0  The Abbey Water | 
+ 44    10   31    0   17    2     0  The Abbey Water | 
+ 45    40    0    0   15    3     0  The Abbey Water, The Drowned Oak | foe Marsh Light; place The Drowned Oak; foe Driftjaw; foe Bull Bittern; foe Lantern Moth; foe Walking Root
+ 46    60    0    0    0    0     0  The Drowned Oak, The Osiers | 
+ 47    39    0    0    0    0    30  Nether Staithe | 
+ 48     0    0    0    0    0     0  Nether Staithe | 
+ 49     0    0    0    0    0     0  Nether Staithe | 
+ 50     0    0    0    0    0     0  Nether Staithe | 
+ 51     0    0    0    0    0     0  Nether Staithe | 
+ 52     0    0    0    0    0     0  Nether Staithe | 
+ 53     0    0    0    0    0     0  Nether Staithe | 
+ 54     0    0    0    0    0     0  Nether Staithe | 
+ 55     0    0    0    0    0     0  Nether Staithe | 
+ 56     0    0    0    0    0     0  Nether Staithe | 
+ 57     0    0    0    0    0     0  Nether Staithe | 
+ 58     0    0    0    0    0     0  Nether Staithe | 
+ 59     0    0    0    0    0     0  Nether Staithe | 
+ 60     0    0    0    0    0     0  Nether Staithe | 
+ 61     0    0    0    0    0     0  Nether Staithe | 
+ 62     0    0    0    0    0     0  Nether Staithe | 
+ 63     0    0    0    0    0     0  Nether Staithe | 
+ 64     0    0    0    0    0     0  Nether Staithe | 
+ 65     0    0    0    0    0     0  Nether Staithe | 
+ 66     0    0    0    0    0     0  Nether Staithe | 
+ 67     0    0    0    0    0     0  Nether Staithe | 
+ 68     0    0    0    0    0     0  Nether Staithe | 
+ 69     0    0    0    0    0     0  Nether Staithe | 
+ 70     0    0    0    0    0     0  Nether Staithe | 
+ 71     0    0    0    0    0     0  Nether Staithe | 
+ 72     0    0    0    0    0     0  Nether Staithe | 
+ 73     0    0    0    0    0     0  Nether Staithe | 
+ 74     0    0    0    0    0     0  Nether Staithe | 
