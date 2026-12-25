@@ -1,125 +1,22 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 4 begun, 3 caught, 1 got away
 
- ✓ packages/server/test/sieges.test.ts (14 tests) 512ms
- ✓ packages/server/test/realmPieces.test.ts (20 tests) 39737ms
-   ✓ the fourth milestone (2)
-     ✓ is stopped, pushed to Ilse, defended once more, and pays 1747ms
-     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 768ms
-   ✓ four dogs short (2)
-     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 709ms
-     ✓ graze where they are when nobody drives them 475ms
-   ✓ the prisoner of Wethercross (2)
-     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 852ms
-     ✓ is let go when nobody runs 812ms
-   ✓ the man with one boot (2)
-     ✓ gets to Wethercross when somebody gets between them and him 657ms
-     ✓ is taken back when nobody does, and nobody is hit for standing aside 710ms
-   ✓ since tuesday (3)
-     ✓ is over when he has run into the post often enough, past somebody who steps aside 395ms
-     ✓ can be won from wherever he starts: he goes round a hurdle he has run into 327ms
-     ✓ does not get better for standing still, and nobody is hurt by it 568ms
-   ✓ those one meets on the road (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 3666ms
-     ✓ get to one wherever on the road one is 4389ms
-     ✓ leave alone whoever is not meant 3046ms
-   ✓ over a real connection (5)
-     ✓ fourth is seen by whoever is there, and throws nobody out 9380ms
-     ✓ goose is seen by whoever is there, and throws nobody out 361ms
-     ✓ hue is seen by whoever is there, and throws nobody out 8246ms
-     ✓ drove is seen by whoever is there, and throws nobody out 2259ms
-     ✓ post is seen by whoever is there, and throws nobody out 362ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 11ms
- ✓ packages/server/test/dungeon.test.ts (13 tests) 2286ms
-   ✓ strength follows the number of players (1)
-     ✓ at the door, and when somebody leaves, but never in the middle of a fight 329ms
-   ✓ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 669ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+ ✓ packages/server/test/pastimes.test.ts (13 tests) 10762ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 5478ms
+     ✓ wolves hunt, and now and then they really catch something 325ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1630ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 386ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 538ms
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 11770ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 994ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 6809ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 339ms
-     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 401ms
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 416ms
-     ✓ Morghul beats most who come alone, whatever they play 1020ms
- ✓ packages/shared/test/guardrails.test.ts (8 tests) 9ms
- ✓ packages/server/test/pace.test.ts (9 tests) 21328ms
-   ✓ a change of speed at 0 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 2761ms
-     ✓ is not felt when it is taken back before it was due 1702ms
-   ✓ a change of speed at 120 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3132ms
-     ✓ is not felt when it is taken back before it was due 2234ms
-   ✓ a change of speed at 200 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3359ms
-     ✓ is not felt when it is taken back before it was due 2658ms
-   ✓ a leap (1)
-     ✓ pressed again before the first answer has come is predicted once, as the server does it once 2524ms
-   ✓ what cannot wait (2)
-     ✓ a stun inside the notice of a slow holds at once and forgets the slow 1088ms
-     ✓ a teleport inside the notice of a slow starts clean at the speed that is true there 1870ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 857ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 420ms
- ✓ packages/client/test/host.test.ts (4 tests) 674ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 645ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
- ✓ packages/client/test/pastime-clips.test.ts (5 tests) 60ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 278ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 13ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 4ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 4545ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1794ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1342ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1408ms
-
- Test Files  15 passed (15)
-      Tests  148 passed (148)
-   Start at  03:14:22
-   Duration  97.41s (tests 85%, import 8%, transform 6%)
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  03:16:36
+   Duration  16.89s (tests 64%, transform 21%, import 15%)
 
