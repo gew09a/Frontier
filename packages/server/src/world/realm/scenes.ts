@@ -28,6 +28,8 @@ export interface Scene {
   heldAt: number;
   walker: { npc: number; who: PersonId; /** Null while they are still thinking about the way. */ search: Search | null; path: readonly { x: number; z: number }[]; next: number; walked: number; length: number; stuckAt: number; /** Closest to the next step so far, and to which one. */ best: number; bestOf: number; /** Has only just been asked: gives whoever asked time to hear the answer. */ hears: { by: number; until: number } | null } | null;
   thing: number | null;
+  /** What they are reading just now. */
+  text: string | null;
   /** Over and done: still there for a moment, so that one sees them arrive. */
   goneAt: number | null;
 }
@@ -48,10 +50,11 @@ const BREATH_MS = 4000, WAVE_MS = 40_000;
 const near = (zone: Zone, s: Scene, r: number): PlayerEntity[] => [...s.crew].map((id) => zone.players.get(id)).filter((p): p is PlayerEntity => !!p && p.state !== 'dead' && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < r);
 const same = (p: PlayerEntity, s: Pick<Scene, 'tale' | 'i'>): boolean => openGoals(p, TALES[s.tale.id]!.goals[s.i]!.t).some((o) => o.tale.id === s.tale.id && o.i === s.i);
 
-function tell(zone: Zone, s: Scene, text: string | null): void {
-  for (const id of s.crew) zone.players.get(id)?.outbox.push({ t: 'scene', tale: s.tale.id, text, ...(text ? { at: { x: Math.round(s.at.x), z: Math.round(s.at.z), r: HOLD_M } } : {}) });
-}
-const create = (zone: Zone, p: PlayerEntity, tale: TaleDef, i: number, goal: Defend | Escort, at: { x: number; z: number }): Scene => ({ tale, i, goal, crew: new Set([p.id]), at: { x: at.x, z: at.z }, waves: 0, foes: new Set(), nextAt: zone.now + 1800, heldAt: zone.now, walker: null, thing: null, goneAt: null });
+function tell(zone: Zone, s: Scene, text: string | null): void { s.text = text; for (const id of s.crew) { const p = zone.players.get(id); if (p) tellOne(p, s); } }
+function tellOne(p: PlayerEntity, s: Scene): void { p.outbox.push({ t: 'scene', tale: s.tale.id, text: s.text, ...(s.text ? { at: { x: Math.round(s.at.x), z: Math.round(s.at.z), r: HOLD_M } } : {}) }); }
+/** Their client starts from nothing: whoever is still in the middle of it reads it again. */
+export function tellScenes(zone: Zone, p: PlayerEntity): void { for (const s of zone.realm?.scenes ?? []) if (s.text && s.crew.has(p.id)) tellOne(p, s); }
+const create = (zone: Zone, p: PlayerEntity, tale: TaleDef, i: number, goal: Defend | Escort, at: { x: number; z: number }): Scene => ({ tale, i, goal, crew: new Set([p.id]), at: { x: at.x, z: at.z }, waves: 0, foes: new Set(), nextAt: zone.now + 1800, heldAt: zone.now, walker: null, thing: null, text: null, goneAt: null });
 
 /** The thing has been worked on: they are coming. */
 export function beginDefence(zone: Zone, p: PlayerEntity, tale: TaleDef, i: number, thing: NpcEntity): void {
@@ -109,8 +112,9 @@ export function runScenes(zone: Zone): void {
 /** True when there is nothing left of it. */
 function step(zone: Zone, s: Scene): boolean {
   if (s.goneAt !== null) return zone.now >= s.goneAt;
-  // Whoever has the same goal and comes by takes part.
-  if (zone.tick % 10 === 0) for (const p of zone.players.values()) if (!s.crew.has(p.id) && p.state !== 'dead' && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < HOLD_M * 0.7 && same(p, s)) s.crew.add(p.id);
+  // Whoever has the same goal and comes by takes part, and whoever has gone to another world and come back comes by anew.
+  for (const id of s.crew) if (!zone.players.has(id)) s.crew.delete(id);
+  if (zone.tick % 10 === 0) for (const p of zone.players.values()) if (!s.crew.has(p.id) && p.state !== 'dead' && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < HOLD_M * 0.7 && same(p, s)) { s.crew.add(p.id); tellOne(p, s); }
   const crew = near(zone, s, HOLD_M);
   if (crew.length > 0) s.heldAt = zone.now; else if (zone.now - s.heldAt > PATIENCE_MS) { tell(zone, s, null); return true; }
   for (const id of s.foes) { const e = zone.enemies.get(id); if (!e || e.state === 'dead') s.foes.delete(id); else { e.awakeUntil = zone.now + 5000; if (e.state === 'idle' && crew.length > 0) { addThreat(e.threat, crew[0]!.id, 1); requestState(e, 'alert'); } } }

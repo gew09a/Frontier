@@ -59,6 +59,8 @@ export interface Run {
   last?: string;
   /** Those who hold their breath, and will not afterwards. */
   readonly hushed: Set<EnemyEntity>;
+  /** Who of the crew has walked off, and since when. */
+  readonly strayed: Map<number, number>;
 }
 
 /** Pieces go on with every so many ticks. */
@@ -73,6 +75,8 @@ export const PIECE_NAMES: readonly string[] = PIECES.map((p) => p.id.slice(6));
 const REST_MS = 90_000, AGAIN = 0.35;
 /** Whoever has just stood among the dead for a good reason gets this long to walk away. */
 const GRACE_MS = 25_000;
+/** Whoever is so many times too far away for so long has gone, and it goes on without them: no board, no pay, and it is not made harder for their sake. */
+const AWAY = 1.5, STRAYS_MS = 8000;
 
 interface Stage { runs: Run[]; last: Map<string, number>; seen: Map<string, Set<string>>; quietUntil: number; told: WeakMap<Run, string>; /** Who was hushed for something that is over by now, and until when. */ waking: { at: number; who: Set<EnemyEntity> }[] }
 const stages = new WeakMap<Zone, Stage>();
@@ -132,7 +136,7 @@ export function runPieces(zone: Zone): void {
 }
 
 export function startPiece(zone: Zone, piece: Piece): Run {
-  const run: Run = { piece, began: zone.now, crew: new Set(), cast: new Set(), text: '', done: 0, of: 0, step: 0, stepAt: zone.now, part: new Map(), hushed: new Set() };
+  const run: Run = { piece, began: zone.now, crew: new Set(), cast: new Set(), text: '', done: 0, of: 0, step: 0, stepAt: zone.now, part: new Map(), hushed: new Set(), strayed: new Map() };
   stageOf(zone).runs.push(run);
   piece.begin(zone, run);
   return run;
@@ -141,19 +145,30 @@ export function startPiece(zone: Zone, piece: Piece): Run {
 function step(zone: Zone, s: Stage, run: Run): void {
   const { piece } = run;
   for (const p of zone.players.values()) if (!run.crew.has(p.id) && here(piece, p)) { run.crew.add(p.id); s.told.delete(run); }
-  const left = [...run.crew].some((id) => { const p = zone.players.get(id); return p && here(piece, p, piece.r * 1.5); });
+  for (const id of run.crew) {
+    const p = zone.players.get(id);
+    // In another world by now, where nobody is to read about it; back again, they are told as if they were new.
+    if (!p) { run.crew.delete(id); run.strayed.delete(id); continue; }
+    if (p.state === 'dead' || here(piece, p, piece.r * AWAY)) { run.strayed.delete(id); continue; }
+    const since = run.strayed.get(id) ?? zone.now;
+    if (zone.now - since < STRAYS_MS) run.strayed.set(id, since); else { run.crew.delete(id); run.strayed.delete(id); p.outbox.push(over(piece)); }
+  }
+  const left = [...run.crew].some((id) => { const p = zone.players.get(id); return p && here(piece, p, piece.r * AWAY); });
   if (piece.hush && zone.tick % 10 === 0) for (const e of zone.enemies.values()) if ((!e.mild || s.waking.some((w) => w.who.has(e))) && e.slot && e.threat.entries.size === 0 && Math.hypot(e.move.x - piece.at.x, e.move.z - piece.at.z) < piece.hush) { e.mild = true; run.hushed.add(e); }
   const how = piece.tick(zone, run);
   if (how === null && left) { tell(zone, s, run); return; }
   for (const id of run.cast) removeEntity(zone, id);
   if (run.hushed.size > 0) s.waking.push({ at: zone.now + GRACE_MS, who: run.hushed });
   if (how) for (const id of run.crew) { const p = zone.players.get(id); if (p) pay(zone, s, run, p, how); }
-  else for (const id of run.crew) zone.players.get(id)?.outbox.push({ t: 'scene', tale: piece.id, text: null });
+  else for (const id of run.crew) zone.players.get(id)?.outbox.push(over(piece));
   s.last.set(piece.id, zone.now); s.quietUntil = zone.now + REST_MS;
   run.step = -1;
 }
 
+const over = (piece: Piece): ServerMsg => ({ t: 'scene', tale: piece.id, text: null });
 const message = (run: Run): ServerMsg => ({ t: 'scene', tale: run.piece.id, title: run.piece.title, text: run.text, ...(run.of ? { done: run.done, of: run.of } : {}), at: run.aim ? { x: Math.round(run.aim.x), z: Math.round(run.aim.z), r: 2 } : { x: run.piece.at.x, z: run.piece.at.z, r: run.piece.r } });
+/** Their client starts from nothing: whoever is still part of it reads it again. */
+export function tellPieces(zone: Zone, p: PlayerEntity): void { for (const run of runningPieces(zone)) if (run.crew.has(p.id)) p.outbox.push(message(run)); }
 function tell(zone: Zone, s: Stage, run: Run): void {
   const now = `${run.text}|${run.done}/${run.of}|${run.aim ? `${Math.round(run.aim.x)},${Math.round(run.aim.z)}` : ''}`;
   if (s.told.get(run) === now) return;
