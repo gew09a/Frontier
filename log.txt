@@ -1,28 +1,90 @@
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-4 processors,  AMD EPYC 7763 64-Core Processor
-a              q=auto    37 s  painter: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver); 2026-12-25T14:53:49.807Z
-a              q=auto    75 s  first: painter 10997 ms of processor per picture, 3002 ms between two (6); 704x396: 83 calls 507k
-a              q=auto    91 s  second: painter 11736 ms of processor per picture, 3173 ms between two (5); 704x396: 95 calls 548k
-b              q=auto    60 s  first: painter 9258 ms of processor per picture, 2673 ms between two (6); 704x396: 78 calls 492k
-b              q=auto    76 s  second: painter 12026 ms of processor per picture, 3249 ms between two (5); 704x396: 84 calls 514k
-a              q=auto    57 s  first: painter 10976 ms of processor per picture, 3127 ms between two (5); 704x396: 79 calls 495k
-a              q=auto    72 s  second: painter 11568 ms of processor per picture, 3132 ms between two (5); 704x396: 83 calls 509k
-b              q=auto    60 s  first: painter 9240 ms of processor per picture, 2635 ms between two (6); 704x396: 78 calls 491k
-b              q=auto    76 s  second: painter 12106 ms of processor per picture, 3313 ms between two (5); 704x396: 84 calls 511k
-b:all          q=auto    61 s  first: painter 9310 ms of processor per picture, 2607 ms between two (7); 704x396: 78 calls 493k; 38 places changed
-b:all          q=auto    77 s  second: painter 11572 ms of processor per picture, 3112 ms between two (5); 704x396: 86 calls 516k; 38 places changed
-b:film         q=auto    60 s  first: painter 9133 ms of processor per picture, 2688 ms between two (6); 704x396: 78 calls 492k; 35 places changed
-b:film         q=auto    76 s  second: painter 11474 ms of processor per picture, 3173 ms between two (5); 704x396: 85 calls 518k; 35 places changed
-b:puddles      q=auto    59 s  first: painter 9463 ms of processor per picture, 2635 ms between two (6); 704x396: 78 calls 491k; 1 places changed
-b:puddles      q=auto    76 s  second: painter 12084 ms of processor per picture, 3276 ms between two (5); 704x396: 84 calls 511k; 1 places changed
-b:roof         q=auto    60 s  first: painter 9458 ms of processor per picture, 2672 ms between two (6); 704x396: 78 calls 491k; 2 places changed
-b:roof         q=auto    77 s  second: painter 11986 ms of processor per picture, 3345 ms between two (5); 704x396: 85 calls 516k; 2 places changed
-a              q=auto    58 s  first: painter 10884 ms of processor per picture, 3181 ms between two (5); 704x396: 79 calls 495k
-a              q=auto    73 s  second: painter 11530 ms of processor per picture, 3108 ms between two (5); 704x396: 84 calls 513k
-b              q=auto    60 s  first: painter 11284 ms of processor per picture, 3167 ms between two (5); 704x396: 79 calls 492k
-b              q=auto    76 s  second: painter 12034 ms of processor per picture, 3222 ms between two (5); 704x396: 84 calls 510k
+73:18  L16          -> Eleven Posts: Blackspade Cuttings shut down (386 m)
+74:17  L16  foe     Sapper
+74:17  L16  foe     Overseer
+74:19  L16  foe     Drafted Ogre
+74:34  L16  person  Liss Mercer
+74:37  L16  person  Dunstan Wainwright
+74:43  L16  person  Orrin Grist
+74:44  L16  person  Bertha Tuck
+track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3162,1441 -3163,1440 -3151,1440 -3151,1440 -3167,1440 -3173,1440 -3180,1440 -3187,1440 -3193,1441 -3200,1441 -3207,1442 -3214,1442 -3221,1443 -3226,1
+
+mage: level 16 after 75 min, 7 deaths, 118 kills, 12 quests, 30044 coins; xp discovery 6985, kill 20210, objective 4375, quest 24130
+levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 25:15  16 at 55:30
+more than 3 min without news: 11:11-14:36 after Kettle Toad; 26:47-31:14 after Hurry Grappler; 34:26-37:35 after The Reeve's Folly; 69:49-73:09 after Walking Root
+time: walk 59%, fight 21%, read 8%, rest 5%, work 4%, idle 2%, dead 1%; words 5% of it all, the rest of the reading is buttons and lessons (offers 3.0%, rewards 2.3%, buttons 1.5%, lessons 0.5%, cloth
+min  walk fight read rest work  alone  where | new
+  0    23   13    0    0   25     3  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Rootholm; level level 2; place Third Milestone; person Ilse Garrod; foe Hedge Boar; 
+  1    30    0    0    0   28     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); person Wat Sparrow; foe Down Wolf
+  2    60    0    0    0    0    23  High Fold, The Sheepwalks | foe Tor Ram; place High Fold; person Hob Marrable; person Barn Door; person Diggory Rudd; place The Sheepwalks
+  3    60    0    0    0    0     0  The Sheepwalks | foe Grey Nan; foe Low Water Man; foe Low Water Netter
+  4    60    0    0    0    0     0  The Sheepwalks, Pennyfield, Wether Tor | foe Penny Shade; place Pennyfield; foe Unclaimed Dead; foe Downs Ghoul; foe Tor Ogre; place Wether Tor
+  5    49    0   11    0    0     6  Wether Tor, Reedwick | place Reedwick; person Nib Lantern; done The Ones I Don't Catch
+  6    17    0   38    0    0     0  Reedwick | quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person The Keep Door; person Lysbet Arkwright; person Marget C
+  7     8    0   45    0    0     0  Reedwick | person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door; quest Entered as Timber
+  8    30    0   28    0    0     0  Reedwick | quest The Wrong Window; person Olwen Inkhorn; quest A Little Lower; skill Hush 3; skill Ember Brand 2
+  9    42    8    7    0    1    33  Reedwick | skill Meteor 3; foe Bull Bittern
+ 10    22   32    0    0    4     4  Longreed | place Longreed; foe Elver
+ 11    41    7    0    0   11     0  Longreed | foe Kettle Toad
+ 12    27   15    0   12    4     0  Longreed | 
+ 13    60    0    0    0    0    36  Longreed, Reedwick | 
+ 14    45    0   11    0    0    19  Reedwick | person Jessamy Boot
+ 15    44   14    0    0    1    21  Reedwick | foe Driftjaw
+ 16    23   19    0   17    1     1  The Drift | place The Drift; foe Hurrier
+ 17    49   10    0    0    1     2  The Drift | 
+ 18    48    9    0    0    1     4  The Drift | 
+ 19    49    0   11    0    0     9  The Drift, Reedwick | person Dob Saddle; person Hew Mast; done Entered as Timber
+ 20    22    0   35    0    0     7  Reedwick | quest Item Forty; quest To Be Kept, in Case; quest One to Ten; quest One Out Since Thursday
+ 21    60    0    0    0    0    60  Reedwick | 
+ 22    47   13    0    0    1     1  Reedwick, The Drift | foe Item Forty
+ 23    22   25    2   10    1     0  The Drift | gear Oxblood Sash (rare waist 16)
+ 24    60    0    0    0    0    27  The Drift, Reedwick | 
+ 25    36    0   21    0    0    12  Reedwick | level level 15; done Item Forty; gear Quickhand Ember Core (rare trinket 15); gear Quickhand Ember Core (rare trinket 15); skill Clear Mind 1; skill Fir
+ 26    60    0    0    0    0     8  Reedwick, The Drift, Hurry Bend | foe Host Crossbow; foe Handprint Pike; foe Toll Captain; foe Ash Levy; person Nele Pound; foe Ash Hound; place Hurry Bend; foe Hu
+ 27    60    0    0    0    0     0  Hurry Bend | 
+ 28    31   14    0   14    1     0  Hurry Bend | 
+ 29    47   12    0    0    1     0  Hurry Bend | 
+ 30    60    0    0    0    0     0  Hurry Bend | 
+ 31    34   12    0   13    1     0  Hurry Bend | foe Pike Hurry
+ 32    36   12    0    0    9     0  Hurry Bend | 
+ 33    39   15    2    0    3     0  Hurry Bend, Lantern Island | foe Bogling Deacon; foe Pew Bogling; foe Lantern Moth; place Lantern Island; gear Fustian Shawl of the West Wind (uncommon shoulders 1
+ 34    37   22    0    0    1     0  Lantern Island, The Reeve's Folly | foe Marsh Light; place The Reeve's Folly
+ 35    12   34    0   12    2     0  The Reeve's Folly | 
+ 36    28   16    0    8    4     3  The Reeve's Folly | 
+ 37    34   14    0    0   10     1  The Reeve's Folly, The Keeping | foe Fen Hag; foe Hurdle Man; foe Settled Dead; place The Keeping
+ 38    51    8    0    0    1     0  The Reeve's Folly | foe Long Eel; foe Stoker; foe Fire-Pot Boy; foe Ganger
+ 39    40   12    0    0    1     6  The Reeve's Folly | event died; person Dribble
+ 40    12   36    2    9    1     0   | gear Woollen Cloak of the Kiln (uncommon back 15)
+ 41    43    9    0    0    1     0  The Reeve's Folly | foe Captain Tarn; event died
+ 42    55    0    0    0    1     8  Lantern Island | event fort_leech falls after 4:15
+ 43    47    0   12    0    0    19  Lantern Island, Reedwick | done A Little Lower
+ 44    21    0   34    0    0     0  Reedwick | done Helped to Rest; quest It's Bound to Be Blackmail; done The Wrong Window
+ 45    45    0   13    0    0     7  Reedwick | done One to Ten; gear Furnaceman's Gown (rare chest 16); gear Furnaceman's Gown (rare chest 16)
+ 46    55    5    0    0    0     1  The Drift, Hurry Bend | 
+ 47    22   18    2    5    3     0  Hurry Bend | event died; gear Lamplighter's Cuffs (rare wrists 14)
+ 48    39    6    0    5    0     1  Hurry Bend | event died
+ 49    44   15    0    0    1     0  Hurry Bend | 
+ 50    40   14    0    0    1     0  Hurry Bend | foe Peat Man
+ 51    43   16    0    0    1     0  The Posts | place The Posts
+ 52    21   24    0   14    1     0  The Posts | foe Staked Man
+ 53    39   14    0    0    2     0  The Posts | 
+ 54    23   18    9    7    1     0  The Posts | person Ansel Oar; quest A Good Likeness
+ 55    18   31    0    4    7     0  The Posts | level level 16
+ 56    16   19    0   13   11     0  The Posts | 
+ 57    26    0   30    0    3     0  The Posts | done A Good Likeness; quest Three Cuts and a Turn
+ 58    19   29    9    0    1     0  The Posts | quest Eleven Posts; quest One Afternoon
+ 59    14   33    2   10    2     2  The Posts | gear Bronze Ring of the Long Road (uncommon finger 16)
+ 60    10   35    2   12    1     0  The Posts | gear Worsted Leggings of the Whetstone (uncommon legs 16)
+ 61     6   31    2   13    1     0  The Posts | gear Worsted Handwraps of the Quarry (uncommon hands 16); event died
+ 62    39   17    0    0    1     7  The Posts | 
+ 63     7   39    2   11    1     0  The Posts | gear Worsted Wraps of the Kiln (uncommon wrists 16)
+ 64    20   25    0   12    1     0  The Posts | 
+ 65    30    8   19    0    0     0  The Posts | done Three Cuts and a Turn; quest Any Against
+ 66    22   21    0   15    2     0  The Posts | foe The First Nay
+ 67     2   35   13    0    0     0  The Posts | event died; done Any Against; gear Cutpurse's Hood (rare head 16); gear Cutpurse's Hood (rare head 16)
+ 68    26   26    0    7    1     0  The Posts | 
+ 69    41   13    0    0    2     6  The Posts, The Drowned Oak | place The Drowned Oak; foe Walking Root
+ 70    51    9    0    0    0     4  The Drowned Oak, The Posts | 
+ 71    31   18    0   10    1     0  The Posts | 
+ 72    54    6    0    0    0     3  Hurry Bend | 
+ 73    44    8    0    0    0     0  Hurry Bend | event died
+ 74    24   35    0    0    1     0   | foe Sapper; foe Overseer; foe Drafted Ogre; person Liss Mercer; person Dunstan Wainwright; person Orrin Grist; person Bertha Tuck
