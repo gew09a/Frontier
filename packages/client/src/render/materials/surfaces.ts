@@ -263,12 +263,12 @@ vec3 surfBend( vec3 n, float face ) {
 export const PUDDLE_GLSL = /* glsl */`
 float puddleAt( vec2 p, float worn, float up, float far ) {
   float low = texture( uSurfTint, vec3( p / 11.0 + 0.2, float( SURF_EARTH ) ) ).a * 0.62 + texture( uSurfTint, vec3( p.yx / 4.3, float( SURF_STONE ) ) ).a * 0.38;
-  float stands = smoothstep( 0.0, 0.035, uRained.x * mix( 0.33, 0.435, worn ) - low ) * smoothstep( 0.965, 0.99, up ) * ( 1.0 - smoothstep( 70.0, 160.0, far ) );
+  float stands = smoothstep( 0.0, 0.035, uRained.x * mix( 0.265, 0.405, worn ) - low ) * smoothstep( 0.965, 0.99, up ) * ( 1.0 - smoothstep( 70.0, 160.0, far ) );
   if ( uRained.y > 0.02 && far < 22.0 ) {
     // One drop to a hand's breadth, each on its own clock: a ring that runs out and is gone.
-    vec2 q = p * 2.6, c = floor( q ); vec3 h = fract( vec3( c.xyx ) * 0.1031 ); h += dot( h, h.yzx + 33.33 ); vec2 off = fract( ( h.xx + h.yz ) * h.zy );
+    vec2 q = p * 3.7, c = floor( q ); vec3 h = fract( vec3( c.xyx ) * 0.1031 ); h += dot( h, h.yzx + 33.33 ); vec2 off = fract( ( h.xx + h.yz ) * h.zy );
     float t = fract( uPulse * ( 1.1 + off.x * 0.7 ) + off.y * 7.0 ), r = length( fract( q ) - 0.5 - ( off - 0.5 ) * 0.4 );
-    sSplash = smoothstep( 0.07, 0.0, abs( r - t * 0.34 ) ) * ( 1.0 - t ) * uRained.y * ( 1.0 - smoothstep( 12.0, 22.0, far ) ) * mix( 0.12, 1.0, stands );
+    sSplash = smoothstep( 0.07, 0.0, abs( r - t * 0.30 ) ) * ( 1.0 - t ) * ( 1.0 - t ) * step( 0.35, off.y ) * uRained.y * ( 1.0 - smoothstep( 12.0, 22.0, far ) ) * mix( 0.12, 1.0, stands );
   }
   return stands;
 }

@@ -42,7 +42,7 @@ void main() {
   on *= 1.0 - step( 0.01, uRoof.z ) * step( abs( in_.x ), uRoof.z ) * step( abs( in_.y ), uRoof.w ) * step( uRoofAt.z, p.y ) * step( p.y, uRoofAt.w );
   vec4 mv = viewMatrix * vec4( p, 1.0 );
   vec3 along = normalize( ( viewMatrix * vec4( v, 0.0 ) ).xyz );
-  float streak = rain * ${PAINTED ? '0.85' : '0.55'} + sand * 0.9, wide = rain * ${PAINTED ? '0.009' : '0.006'} + snow * ( 0.022 + 0.022 * r ) + ash * ( 0.020 + 0.03 * r ) + sand * 0.012, near = -mv.z;
+  float streak = rain * ${PAINTED ? '0.85' : '0.55'} + sand * 0.9, wide = rain * ${PAINTED ? '0.011' : '0.006'} + snow * ( 0.022 + 0.022 * r ) + ash * ( 0.020 + 0.03 * r ) + sand * 0.012, near = -mv.z;
   // To the right of where it falls: to the left, a streak would turn its back to the eye and never be drawn.
   vec2 dir = normalize( along.xy + 1e-4 ), side = vec2( dir.y, - dir.x );
   // Never thinner than a pixel, or it would flicker instead of falling.
@@ -147,7 +147,7 @@ export const newBlowing = (): Blowing => ({ gust: { value: 1 }, blown: { value: 
 export function blow(w: Blowing, wind: number): void { const t = worldUniforms.uTime.value; w.blown.value += wind * Math.min(0.25, Math.max(0, t - w.at)); w.at = t; w.gust.value = wind; }
 export function createFalling(r: () => number, wind = newBlowing(), air = { value: new THREE.Vector3() }): Falling {
   // Dice in order: whoever draws the first half draws every kind's share of it.
-  const n = PAINTED ? 2800 : 1500; let k = 0;
+  const n = PAINTED ? 5600 : 1500; let k = 0;
   const mat = new THREE.ShaderMaterial({ name: 'continent-falling', vertexShader: FALL_VERT, fragmentShader: FALL_FRAG, transparent: true, depthWrite: false, uniforms: { uTime: worldUniforms.uTime, uGust: wind.gust, uBlown: wind.blown, uAir: air, uFall: { value: new THREE.Vector4() }, uLit: { value: 1 }, ...roofUniforms } });
   const mesh = new THREE.Mesh(cloudOf(n, () => [r() - 0.5, r() - 0.5, r() - 0.5, (k++ + 0.5) / n]), mat), u = mat.uniforms;
   mesh.name = 'falling'; mesh.frustumCulled = false; mesh.renderOrder = 12; mesh.matrixAutoUpdate = false;
