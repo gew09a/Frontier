@@ -1,1 +1,14 @@
-continent /home/claude/frontier 97236 walks of 10 s: 15035 corrections above 5 cm, worst 337 cm | boulder 7718, snowrock 4059, low_wall 599, fence 446, hedge 435, stump 292, log 277, haystack 147, rubble 137
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 4386ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 963ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 690ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1176ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  05:11:46
+   Duration  8.24s (tests 54%, transform 38%, import 8%)
+
