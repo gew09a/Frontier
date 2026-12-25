@@ -1,13 +1,49 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/hubDay.test.ts (5 tests) 3312ms
-   ✓ Wethercross (4)
-     ✓ is up and about at noon, in the streets and not in the walls 1151ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 660ms
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 18ms
+ ✓ packages/client/test/quick-batch.test.ts (6 tests) 188ms
+ ✓ packages/shared/test/jump.test.ts (16 tests) 98ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8995ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5068ms
+     ✓ predicts Disengage to the centimetre 1871ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/client/test/director.test.ts (13 tests) 7ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 32ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 4139ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 4067ms
+ ✓ packages/shared/test/bounds.test.ts (6 tests) 2816ms
+   ✓ once round the bounds (6)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2803ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 9202ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 4795ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1060ms
+     ✓ one gets through on the road 2337ms
+     ✓ a browser, which knows less, lays out the same 403ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 37, pigeon sparrow deer jay rabbit squirrel crow hen frog gull
 
- Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  02:28:51
-   Duration  6.84s (tests 49%, transform 42%, import 8%)
+ ✓ packages/client/test/vale-company.test.ts (3 tests) 432ms
+   ✓ small animals keep one company (3)
+     ✓ is there along every road of the vale, and changes with the ground 421ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1687ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1668ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 8ms
+ ✓ packages/server/test/planter.test.ts (1 test) 1629ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 1464ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 38ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 7ms
+
+ Test Files  15 passed (15)
+      Tests  117 passed (117)
+   Start at  02:28:18
+   Duration  40.85s (tests 74%, import 17%, transform 9%)
 
