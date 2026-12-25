@@ -1,0 +1,231 @@
+0:00  L47  level   level 47
+0:00  L47  place   Edge
+0:00  L47  place   First Knot
+0:00  L47  person  Perrin Shale
+0:01  L47          -> a golden mark: Perrin Shale (3 m)
+0:24  L47  quest   Mind the Step
+        offered at level 47, meant for 47
+0:26  L47          -> to Berengaria Post with Mind the Step (201 m)
+0:31  L47  foe     Ledge Goat
+0:31  L47  place   The Hawsers
+0:34  L47  foe     Line-Cutter
+0:35  L47  foe     Line-Cutter Lookout
+0:58  L47  person  Goodwin Pell
+1:04  L47  person  Anselm Wray
+1:07  L47  person  Tamsel
+1:11  L47  person  Bec
+1:11  L47  person  Hesper Loam
+1:12  L47  person  The Loose Ends
+1:13  L47  person  Os
+1:13  L47  person  Dunstan Fell
+1:14  L47  person  Berengaria Post
+1:35  L47  done    Mind the Step
+1:57  L47  quest   Hold This a Moment
+        offered at level 47, meant for 47
+1:59  L47          -> a golden mark: Dunstan Fell (8 m)
+2:25  L47  quest   Included in the Price
+        offered at level 47, meant for 47
+2:28  L47          -> Included in the Price: Lanes woken up (6 m)
+3:29  L47          -> to Dunstan Fell with Included in the Price (8 m)
+3:54  L47  done    Included in the Price
+3:57  L47          -> a golden mark: The Loose Ends (8 m)
+4:10  L47  quest   Tonight: You
+        offered at level 47, meant for 47
+4:19  L47  quest   Weight on the Line
+        offered at level 47, meant for 47
+4:20  L47          -> Tonight: You: Lanes woken up (5 m)
+4:50  L47          -> to The Loose Ends with Tonight: You (22 m)
+5:09  L47          -> a golden mark: Hesper Loam (11 m)
+5:36  L47  quest   Rye, Cut in Two
+        offered at level 47, meant for 47
+5:38  L47          -> a golden mark: Ivo Tarn (42 m)
+5:46  L47  person  Ivo Tarn
+6:25  L47  quest   Did Anybody Ask Them?
+        offered at level 47, meant for 48
+6:27  L47          -> a golden mark: Verity Sable (46 m)
+6:50  L47  person  Verity Sable
+7:17  L47  quest   One, Two, Three, Four
+        offered at level 47, meant for 47
+7:18  L47          -> Weight on the Line: Line vultures driven off (83 m)
+7:22  L47  person  Linnet Sharpe
+7:33  L47  foe     Hauled-Up Dead
+7:35  L47  place   The Arches
+8:01  L47  foe     Line Vulture
+   7:36 100% life 100% to spend, at 3688,-422: nobody
+   7:38 100% life 100% to spend, at 3699,-414: nobody
+   7:40 100% life 100% to spend, at 3710,-407: nobody
+   7:42 100% life 100% to spend, at 3722,-403: nobody
+   7:44 100% life 86% to spend, at 3734,-403: riven:hauled_dead47 12 m 100%
+   7:46 100% life 93% to spend, at 3734,-403: riven:hauled_dead47 4 m 84%
+   7:48 100% life 67% to spend, at 3729,-402: riven:hauled_dead47 7 m 63%
+   7:50 93% life 58% to spend, at 3729,-402: riven:hauled_dead47 3 m 41%
+   7:52 77% life 49% to spend, at 3729,-402: riven:hauled_dead47 2 m 28%
+   7:54 75% life 32% to spend, at 3731,-402: nobody
+   7:56 72% life 39% to spend, at 3744,-402: nobody
+   7:58 72% life 47% to spend, at 3757,-402: nobody
+   8:00 72% life 54% to spend, at 3770,-401: nobody
+   8:02 78% life 71% to spend, at 3783,-399: nobody
+   8:04 89% life 77% to spend, at 3792,-398: riven:line_vulture48 17 m 68%
+   8:06 89% life 72% to spend, at 3791,-392: riven:line_vulture48 5 m 63%, riven:hauled_dead48 7 m 96%, riven:hauled_dead48 13 m 100%
+   8:08 89% life 73% to spend, at 3791,-390: riven:line_vulture48 3 m 43%, riven:hauled_dead48 4 m 100%, riven:hauled_dead48 6 m 96%
+   8:10 74% life 81% to spend, at 3798,-389: riven:hauled_dead48 2 m 100%, riven:line_vulture48 6 m 43%, riven:hauled_dead48 10 m 96%
+   8:12 52% life 80% to spend, at 3798,-389: riven:hauled_dead48 2 m 96%, riven:line_vulture48 2 m 24%, riven:hauled_dead48 2 m 100%
+   8:14 63% life 64% to spend, at 3798,-389: riven:hauled_dead48 2 m 93%, riven:hauled_dead48 2 m 100%
+   8:16 42% life 55% to spend, at 3798,-389: riven:hauled_dead48 2 m 60%, riven:hauled_dead48 2 m 100%
+   8:18 15% life 46% to spend, at 3798,-389: riven:hauled_dead48 2 m 35%, riven:hauled_dead48 2 m 100%
+        began at 72%, 20 s, most at once 3, potions 10: Line Vulture 48 after 4 s dead, Hauled-Up Dead 48 after 6 s 12%, Hauled-Up Dead 48 after 6 s 96%
+8:19  fell at 3798, -385, beside riven:hauled_dead 48!, riven:hauled_dead 48
+8:19  L47  event   died
+8:28  L47          -> Weight on the Line: Line vultures driven off (108 m)
+   8:48 100% life 100% to spend, at 3667,-431: nobody
+   8:50 100% life 100% to spend, at 3676,-422: nobody
+   8:52 100% life 100% to spend, at 3687,-415: nobody
+   8:54 100% life 100% to spend, at 3699,-409: nobody
+   8:56 100% life 100% to spend, at 3712,-408: nobody
+   8:58 100% life 100% to spend, at 3725,-407: nobody
+   9:00 100% life 100% to spend, at 3738,-406: nobody
+   9:02 100% life 100% to spend, at 3751,-405: nobody
+   9:04 100% life 100% to spend, at 3764,-403: nobody
+   9:06 100% life 100% to spend, at 3777,-400: nobody
+   9:08 100% life 100% to spend, at 3790,-399: nobody
+   9:10 100% life 95% to spend, at 3791,-398: riven:line_vulture48 9 m 82%
+   9:12 88% life 92% to spend, at 3791,-395: riven:line_vulture48 2 m 76%, riven:hauled_dead48 4 m 96%
+   9:14 66% life 83% to spend, at 3791,-394: riven:line_vulture48 2 m 46%, riven:hauled_dead48 4 m 96%
+   9:16 42% life 74% to spend, at 3791,-394: riven:line_vulture48 2 m 36%, riven:hauled_dead48 2 m 96%
+   9:18 49% life 57% to spend, at 3791,-394: riven:hauled_dead48 2 m 96%
+   9:20 36% life 56% to spend, at 3791,-394: riven:hauled_dead48 2 m 79%
+   9:22 27% life 47% to spend, at 3791,-394: riven:hauled_dead48 2 m 53%
+   9:24 19% life 47% to spend, at 3793,-396: riven:hauled_dead48 3 m 42%
+   9:26 4% life 27% to spend, at 3797,-398: riven:hauled_dead48 6 m 20%
+   9:28 2% life 19% to spend, at 3800,-400: riven:hauled_dead48 7 m 3%
+   9:30 0% life 18% to spend, at 3797,-399: nobody
+        began at 100%, 25 s, most at once 2, potions 9: Line Vulture 48 after 4 s dead, Hauled-Up Dead 48 after 5 s dead
+9:30  fell at 3797, -399, beside 
+9:30  L47  event   died
+9:40  L47          -> Rye, Cut in Two: Vultures off the line (108 m)
+11:37  L47  foe     Midmost Sleeper
+12:40  L47          -> Hold This a Moment: Posts seen to (37 m)
+14:00  L47          -> Rye, Cut in Two: The basket sent out (86 m)
+14:19  L47          -> to Berengaria Post with Hold This a Moment (207 m)
+15:24  L47  done    Hold This a Moment
+15:47  L47  quest   One Stroke
+        offered at level 47, meant for 47
+15:49  L47          -> to Hesper Loam with Rye, Cut in Two (14 m)
+16:04  L47  done    Rye, Cut in Two
+16:06  L47          -> a golden mark: Ivo Tarn (42 m)
+16:57  L47  quest   Let Down Gently
+        offered at level 47, meant for 47
+16:59  L47          -> a golden mark: Verity Sable (46 m)
+17:36  L47  quest   The Other Person's Lines
+        offered at level 47, meant for 48
+17:38  L47          -> Weight on the Line: Line vultures driven off (83 m)
+   17:54 100% life 100% to spend, at 3680,-427: nobody
+   17:56 100% life 100% to spend, at 3691,-420: nobody
+   17:58 100% life 100% to spend, at 3702,-412: nobody
+   18:00 100% life 100% to spend, at 3713,-405: nobody
+   18:02 100% life 100% to spend, at 3726,-403: nobody
+   18:04 100% life 88% to spend, at 3734,-403: riven:hauled_dead47 11 m 83%
+   18:06 100% life 60% to spend, at 3734,-403: riven:hauled_dead47 4 m 78%
+   18:08 100% life 61% to spend, at 3730,-403: riven:hauled_dead47 6 m 61%
+   18:10 81% life 60% to spend, at 3730,-403: riven:hauled_dead47 2 m 30%
+   18:12 72% life 51% to spend, at 3730,-403: nobody
+   18:14 68% life 58% to spend, at 3741,-403: nobody
+   18:16 67% life 66% to spend, at 3754,-402: nobody
+   18:18 67% life 73% to spend, at 3768,-401: nobody
+   18:20 67% life 81% to spend, at 3781,-401: nobody
+   18:22 75% life 85% to spend, at 3790,-401: riven:line_vulture48 17 m 82%
+   18:24 75% life 92% to spend, at 3790,-398: riven:line_vulture48 3 m 81%
+   18:26 75% life 90% to spend, at 3789,-393: riven:line_vulture48 4 m 71%, riven:hauled_dead48 4 m 96%
+   18:28 61% life 80% to spend, at 3789,-392: riven:line_vulture48 2 m 41%, riven:hauled_dead48 4 m 96%, riven:hauled_dead48 9 m 100%
+   18:30 55% life 80% to spend, at 3790,-393: riven:line_vulture48 1 m 31%, riven:hauled_dead48 2 m 96%, riven:hauled_dead48 5 m 100%
+   18:32 63% life 62% to spend, at 3790,-393: riven:hauled_dead48 2 m 96%, riven:hauled_dead48 2 m 100%
+   18:34 33% life 61% to spend, at 3790,-393: riven:hauled_dead48 2 m 79%, riven:hauled_dead48 2 m 100%
+   18:36 6% life 52% to spend, at 3790,-393: riven:hauled_dead48 2 m 62%, riven:hauled_dead48 2 m 100%
+        began at 67%, 19 s, most at once 3, potions 9: Line Vulture 48 after 4 s dead, Hauled-Up Dead 48 after 6 s 52%, Hauled-Up Dead 48 after 8 s 100%
+18:37  fell at 3791, -395, beside riven:hauled_dead 48, riven:hauled_dead 48
+18:37  L47  event   died
+18:46  L47          -> Let Down Gently: Tags off the ropes (108 m)
+20:35  something in the way at 3714.6, -481.8 towards 3717.9, -484.2
+20:44  something in the way at 3709.5, -482.5 towards 3708.2, -484.1
+20:46  something in the way at 3707.7, -481.1 towards 3706.6, -482.5
+21:02  L47  place   The Sundering
+21:56  something in the way at 3864.9, -396.1 towards 3861.8, -373.7
+21:57  something in the way at 3864.9, -396.1 towards 3865.0, -375.3
+21:58  something in the way at 3864.9, -396.1 towards 3865.0, -375.3
+21:59  something in the way at 3864.9, -396.1 towards 3865.0, -375.3
+22:00  something in the way at 3864.9, -396.1 towards 3865.0, -375.3
+22:01  something in the way at 3864.9, -396.1 towards 3865.0, -375.3
+23:02  L47          -> One Stroke: Cut ends (42 m)
+23:24  L47  foe     Stray Spark
+23:24  L47  place   The Last Fire
+   23:50 75% life 100% to spend, at 3770,-277: nobody
+   23:52 87% life 100% to spend, at 3771,-275: nobody
+   23:54 99% life 100% to spend, at 3780,-266: nobody
+   23:56 100% life 93% to spend, at 3783,-263: riven:line_cutter48 14 m 84%
+   23:58 83% life 77% to spend, at 3783,-263: riven:line_cutter48 2 m 71%
+   24:00 67% life 65% to spend, at 3782,-264: riven:line_cutter48 2 m 56%
+   24:02 57% life 56% to spend, at 3782,-264: riven:line_cutter48 2 m 35%
+   24:04 46% life 32% to spend, at 3782,-264: riven:line_cutter48 2 m 22%
+   24:06 44% life 39% to spend, at 3782,-264: nobody
+   24:08 44% life 47% to spend, at 3782,-264: nobody
+   24:10 44% life 54% to spend, at 3782,-264: nobody
+   24:12 54% life 75% to spend, at 3782,-264: nobody
+   24:14 66% life 98% to spend, at 3782,-264: nobody
+   24:16 78% life 100% to spend, at 3782,-264: nobody
+   24:18 90% life 100% to spend, at 3779,-261: nobody
+   24:20 94% life 95% to spend, at 3778,-261: riven:line_cutter47 12 m 81%, riven:line_cutter47 16 m 100%
+   24:22 62% life 79% to spend, at 3778,-261: riven:line_cutter47 2 m 67%, riven:line_cutter47 2 m 84%
+   24:24 67% life 66% to spend, at 3779,-261: riven:line_cutter47 2 m 50%, riven:line_cutter47 2 m 78%
+   24:26 49% life 57% to spend, at 3779,-261: riven:line_cutter47 2 m 18%, riven:line_cutter47 2 m 76%
+   24:28 29% life 33% to spend, at 3779,-261: riven:line_cutter47 2 m 74%
+   24:30 17% life 32% to spend, at 3779,-261: riven:line_cutter47 2 m 56%
+   24:32 2% life 23% to spend, at 3779,-261: riven:line_cutter47 2 m 46%
+        began at 86%, 16 s, most at once 2, potions 9: Line-Cutter 47 after 1 s dead, Line-Cutter 47 after 1 s 37%
+24:32  fell at 3779, -261, beside riven:line_cutter 47
+24:32  L47  event   died
+24:41  L47          -> to Ivo Tarn with Let Down Gently (31 m)
+25:11  L47  done    Let Down Gently
+25:31  L47  quest   What Was Left to Say
+        offered at level 47, meant for 47
+25:33  L47          -> What Was Left to Say: Show Dunstan the tag (46 m)
+26:00  L47          -> What Was Left to Say: Show Hild the tag (54 m)
+26:10  L47  person  Hild Garrow
+26:27  L47          -> Weight on the Line: Line vultures driven off (123 m)
+27:12  L47          -> One Stroke: Cut ends (43 m)
+track 3319,-260 3318,-261 3318,-261 3318,-261 3318,-261 3318,-261 3337,-279 3358,-305 3369,-336 3384,-365 3404,-391 3423,-418 3452,-429 3481,-412 3513,-405 3545,-397 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3548,-389 3545,-389 3545,-389 3545,-389 3545,-389 3545,-389 3558,-390 3560,-374 3549,-378 3537,-369 3521,-377 3535,-378 3564,-376 3546,-399 3524,-397 3538,-400 3560,-389 3550,-380 3552,-378 3557,-389 3545,-390 3545,-390 3545,-390 3545,-390 3546,-396 3546,-396 3546,-396 3546,-396 3546,-396 3545,-401 3557,-405 3569,-394 3553,-378 3544,-373 3537,-369 3560,-374 3551,-399 3547,-398 3542,-398 3538,-397 3538,-397 3538,-397 3538,-397 3538,-397 3546,-402 3560,-423 3548,-441 3538,-447 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3540,-448 3561,-431 3556,-432 3555,-457 3579,-448 3587,-435 3587,-435 3587,-435 3587,-435 3587,-435 3592,-432 3623,-441 3652,-433 3683,-426 3710,-407 3734,-403 3729,-402 3737,-402 3770,-401 3792,-398 3798,-389 3798,-389 3798,-385 3798,-385 3563,-407 3591,-425 3620,-439 3651,-442 3676,-422 3705,-408 3738,-406 3771,-401 3791,-398 3791,-394 3791,-394 3793,-396 3797,-399 3797,-399 3559,-400 3580,-419 3609,-434 3639,-446 3667,-430 3694,-411 3726,-407 3759,-404 3765,-420 3765,-438 3765,-438 3765,-433 3768,-425 3772,-427 3767,-428 3767,-428 3761,-435 3761,-431 3761,-431 3761,-431 3761,-431 3756,-444 3766,-443 3766,-443 3766,-443 3766,-443 3764,-442 3747,-457 3747,-454 3747,-454 3747,-454 3747,-454 3745,-455 3745,-455 3745,-455 3745,-455 3745,-455 3762,-432 3764,-422 3752,-417 3754,-420 3742,-406 3742,-406 3726,-387 3726,-399 3710,-426 3709,-431 3714,-427 3714,-427 3743,-425 3764,-422 3745,-410 3742,-406 3769,-404 3802,-404 3828,-401 3826,-401 3793,-404 3764,-418 3733,-426 3704,-440 3671,-441 3638,-445 3608,-433 3579,-419 3554,-398 3553,-391 3553,-391 3553,-391 3553,-391 3553,-391 3553,-391 3553,-391 3553,-391 3552,-390 3538,-398 3538,-398 3538,-398 3523,-410 3519,-418 3523,-424 3529,-427 3525,-440 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3540,-440 3557,-459 3580,-446 3587,-435 3587,-435 3587,-435 3587,-435 3587,-435 3596,-432 3627,-442 3655,-432 3686,-424 3713,-405 3734,-403 3730,-403 3748,-403 3781,-401 3789,-393 3790,-393 3790,-393 3791,-395 3559,-400 3575,-417 3605,-431 3634,-446 3663,-434 3688,-412 3692,-409 3694,-417 3697,-425 3697,-424 3697,-424 3697,-424 3697,-424 3713,-436 3711,-436 3711,-437 3706,-461 3706,-460 3706,-460 3706,-460 3706,-460 3710,-466 3715,-482 3710,-481 3708,-481 3693,-493 3686,-500 3687,-499 3708,-497 3729,-489 3756,-472 3756,-468 3770,-472 3774,-472 3779,-476 3803,-473 3825,-449 3843,-421 3865,-396 3865,-396 3864,-377 3855,-347 3831,-339 3816,-332 3791,-348 3802,-352 3803,-351 3803,-351 3803,-351 3803,-351 3809,-354 3809,-352 3797,-347 3790,-328 3776,-301 3774,-299 3765,-292 3770,-276 3770,-277 3770,-277 3770,-277 3770,-277 3783,-263 3782,-264 3782,-264 3782,-264 3782,-264 3778,-261 3779,-261 3779,-261 3779,-261 3559,-400 3538,-401 3514,-419 3528,-441 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3530,-440 3513,-421 3535,-398 3542,-391 3542,-391 3542,-391 3565,-378 3553,-348 3553,-336 3553,-336 3553,-336 3556,-321 3576,-305 3608,-313 3638,-326 3658,-330 3658,-326 3658,-326 3658,-326 3658,-326 3664,-326 3673,-314 3674,-317 3689,-297 3695,-280 3695,-280 3697,-275 3700,-270 3700,-269 3706,-256 3706,-256 3710,-248 3710,-248 3710,-248 3710,-248 3710,-248 3720,-247 3718,-247 3718,-247 3718,-247 3718,-247 3734,-237 3734,-237 3749,-229 3748,-229 3748,-229 3748,-229 3748,-229 3759,-222 3757,-223 3757,-223 3757,-223 3757,-223
+
+mage: level 47 after 30 min, 4 deaths, 37 kills, 5 quests, 72656 coins; xp discovery 12145, quest 51475, kill 25281
+levels: 47 at 0:00  47 at 0:00
+more than 3 min without news: 11:37-15:24 after Midmost Sleeper; 26:10-30:00 after Hild Garrow
+time: walk 39%, fight 20%, read 21%, rest 11%, work 4%, idle 3%, dead 2%; words 18% of it all, the rest of the reading is buttons and lessons (offers 13.2%, rewards 4.1%, buttons 2.3%, scenes 1.1%, shops 0.3%); walking with nobody and nothing near 81 s
+min  walk fight read rest work  alone  where | new
+  0    34    0   22    0    0     2  First Knot, The Hawsers, Edge | level level 47; place Edge; place First Knot; person Perrin Shale; quest Mind the Step; foe Ledge Goat; place The Hawsers; foe Line-Cutter; foe Line-Cutter Lookout; person Goodwin Pell
+  1    17    0   41    0    0     0  Edge | person Anselm Wray; person Tamsel; person Bec; person Hesper Loam; person The Loose Ends; person Os; person Dunstan Fell; person Berengaria Post; done Mind the Step; quest Hold This a Moment
+  2    24    0   26    0    8     0  Edge | quest Included in the Price
+  3    28    0   21    0    8     0  Edge | done Included in the Price
+  4    24    0   19    0   13     0  Edge | quest Tonight: You; quest Weight on the Line
+  5    21    0   36    0    0     0  Edge | quest Rye, Cut in Two; person Ivo Tarn
+  6    25    0   34    0    0     4  Edge | quest Did Anybody Ask Them?; person Verity Sable
+  7    31    9   17    0    1     6  Edge, The Arches | quest One, Two, Three, Four; person Linnet Sharpe; foe Hauled-Up Dead; place The Arches
+  8    35   17    0    0    0     8  The Arches, Edge | foe Line Vulture; event died
+  9    28   20    0    1    1     6  The Arches, Edge | event died
+ 10    27   23    0    9    1     3  The Arches | 
+ 11     7   25    0   28    0     0  The Arches | foe Midmost Sleeper
+ 12     9   20    0   26    3     0  The Arches | 
+ 13    28   10    0    0   20     0  The Arches | 
+ 14    54    0    0    0    4     8  The Arches, Edge | 
+ 15     9    0   49    0    0     0  Edge | done Hold This a Moment; quest One Stroke
+ 16    27    0   30    0    0     0  Edge | done Rye, Cut in Two; quest Let Down Gently
+ 17    34    0   25    0    0    13  Edge, The Arches | quest The Other Person's Lines
+ 18    26   24    0    0    1     0  The Arches, Edge | event died
+ 19    17   27    0   15    2     8  Edge, The Arches | 
+ 20    20   25    0   14    1     1  The Arches | 
+ 21    41   17    0    0    2     5  The Arches, The Sundering | place The Sundering
+ 22    30   18    0   11    1     0  The Arches | 
+ 23    20   22    0   14    2     0  The Arches, The Last Fire | foe Stray Spark; place The Last Fire
+ 24    17   19    3   12    1     0  The Last Fire, Edge | event died
+ 25    14    0   43    0    0     0  Edge | done Let Down Gently; quest What Was Left to Say
+ 26    32    9   14    2    1    15  Edge | person Hild Garrow
+ 27    15   28    0   13    2     1  The Arches, The Last Fire | 
+ 28     6   20    0   32    1     0  The Last Fire | 
+ 29     6   28    0   24    2     0  The Last Fire | 
