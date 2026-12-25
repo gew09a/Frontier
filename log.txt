@@ -1,90 +1,90 @@
-68:33  L16          -> a golden mark: The List (12 m)
-68:41  L16  quest   Matching Up
-        offered at level 16, meant for 16
-68:43  L16          -> Matching Up: Labels (199 m)
-70:39  L16          -> The Living Too: Coops cut open (155 m)
-73:04  L16          -> The Living Too: Goody Lack stopped (198 m)
-73:56  L16  foe     Goody Lack
-74:40  L16          -> to Ines Marchbanks with The Living Too (263 m)
-track -3248,1452 -3216,1449 -3183,1444 -3179,1443 -3179,1443 -3160,1440 -3164,1440 -3158,1440 -3161,1441 -3170,1440 -3176,1440 -3182,1440 -3190,1441 -3197,1441 -3203,1441 -3210,1442 -3216,1443 -3223,1
+   72:38 10% life 44% to spend, at -2423,4506: sallowfen:nineteenth_hurdle17 4 m 11%
+   72:40 6% life 18% to spend, at -2423,4506: sallowfen:nineteenth_hurdle17 3 m 7%
+   72:42 6% life 45% to spend, at -2423,4507: sallowfen:nineteenth_hurdle17 4 m 7%
+   72:44 3% life 44% to spend, at -2422,4507: sallowfen:nineteenth_hurdle17 3 m 1%
+        began at 25%, 17 s, most at once 1, potions 17: The Nineteenth Hurdle 17 after 0 s 1%
+72:44  fell at -2422, 4507, beside sallowfen:nineteenth_hurdle 17
+72:44  L16  event   died
+72:54  L16          -> It Is Leaning Again: Standing water laid flat (15 m)
+track -3248,1452 -3216,1449 -3183,1444 -3166,1440 -3166,1440 -3164,1440 -3147,1440 -3140,1439 -3151,1440 -3171,1440 -3178,1440 -3184,1440 -3191,1441 -3198,1441 -3205,1441 -3211,1442 -3217,1443 -3224,1
 
-ranger: level 16 after 75 min, 2 deaths, 131 kills, 11 quests, 31885 coins; xp discovery 8740, kill 19788, objective 7543, quest 19315
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 20:32  16 at 48:25
-more than 3 min without news: 12:09-19:26 after Item Forty; 24:48-28:17 after Osier Bogling; 53:34-56:37 after The First Nay; 63:09-68:02 after Hurdle Man; 68:41-73:56 after Matching Up
-time: walk 62%, fight 21%, read 9%, rest 2%, work 4%, idle 2%, dead 0%; words 6% of it all, the rest of the reading is buttons and lessons (offers 3.9%, rewards 2.0%, buttons 1.7%, lessons 0.6%, cloth
+warrior: level 16 after 75 min, 3 deaths, 119 kills, 11 quests, 32220 coins; xp discovery 8030, kill 18879, objective 6663, quest 20875
+levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 24:31  16 at 51:42
+more than 3 min without news: 12:10-15:20 after Elver; 24:31-28:00 after level 15; 48:03-51:42 after Staked Man; 58:40-61:56 after Woollen Cloak of Hail (uncommon back 15); 65:43-70:53 after The Millp
+time: walk 58%, fight 23%, read 9%, rest 3%, work 4%, idle 3%, dead 0%; words 6% of it all, the rest of the reading is buttons and lessons (offers 4.0%, rewards 2.0%, buttons 1.8%, lessons 0.5%, scene
 min  walk fight read rest work  alone  where | new
-  0    20   17    0    0   22     1  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Rootholm; level level 2; place Third Milestone; person Ilse Garrod; foe Hedge Boar; 
-  1    28    0    0    0   30     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); person Wat Sparrow; foe Down Wolf
+  0    25   13    0    0   22     3  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; 
+  1    29    0    0    0   29     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); person Wat Sparrow; foe Down Wolf
   2    60    0    0    0    0    22  High Fold, The Sheepwalks | foe Tor Ram; place High Fold; person Hob Marrable; person Barn Door; person Diggory Rudd; place The Sheepwalks
   3    60    0    0    0    0     0  The Sheepwalks | foe Grey Nan; foe Low Water Man
-  4    60    0    0    0    0     0  The Sheepwalks, Pennyfield, Wether Tor | foe Penny Shade; place Pennyfield; foe Downs Ghoul; foe Unclaimed Dead; foe Tor Ogre; place Wether Tor; event Whatever Com
-  5    52    0    8    0    0     6  Wether Tor, Reedwick | place Reedwick; person Nib Lantern
-  6    15    0   40    0    0     0  Reedwick | done The Ones I Don't Catch; quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person The Keep Door; person Lysb
-  7     9    0   44    0    0     0  Reedwick | person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door
-  8    33    0   24    0    0     0  Reedwick | quest Entered as Timber; person Kit Wicket; quest The Other Half; skill Volley 3; skill Jaw Trap 1; skill Rattling Shot 2
-  9    46    0   10    0    0    10  Reedwick | quest One Out Since Thursday; person Jessamy Boot; event A Year and a Day
- 10    50    9    0    0    0    43  Reedwick | event A Year and a Day: He is changing arms. (good); foe Driftjaw
- 11    34   19    0    5    1     2  The Drift | foe Bull Bittern; place The Drift; foe Elver; foe Hurrier
- 12    47    6    0    6    1     0  The Drift | foe Item Forty
- 13    43   16    0    0    1     1  The Drift | 
- 14     8   28    0   21    2     0  The Drift | 
- 15    36   16    0    3    3     2  The Drift | 
- 16    30   18    0    0   11     0  The Drift | 
- 17    46   10    0    0    3     3  The Drift | 
- 18    37   19    0    0    2    13  The Drift, Reedwick | 
- 19    45    0   15    0    0    25  Reedwick | person Dob Saddle; person Hew Mast; done Entered as Timber
- 20    25    0   31    0    0     1  Reedwick | quest Item Forty; quest To Be Kept, in Case; level level 15; done The Other Half; gear Tooled Quiver of Hail (uncommon offhand 16); gear Tooled Quiver o
- 21    38    0   18    0    0    19  Reedwick | quest The Wrong Window; quest One to Ten; event It Has an Aspect
- 22    54    6    0    0    0    45  Reedwick, Longreed | event It Has an Aspect: He has moved the wall. (good); place Longreed; foe Kettle Toad
- 23    22   35    0    0    2     0  Longreed | 
- 24    41    8    0    0    8     0  Longreed | foe Osier Bogling
- 25    22   23    0    7    6     0  Longreed | 
- 26    55    0    0    5    0    17  Longreed, Reedwick | 
- 27    45    0   11    0    0     7  Reedwick | 
- 28    37   23    0    0    1     0  The Drift | event A Year and a Day: He is changing arms. (good)
- 29    27   21    3    7    1     0  The Drift | gear Boiled Strap of the Kiln (uncommon waist 16); gear Restless Armguards (rare wrists 16)
- 30    48    0   11    0    0     8  The Drift, Reedwick | done Item Forty; gear Coldfingered Longbow (rare mainhand 15); gear Coldfingered Longbow (rare mainhand 15)
- 31    60    0    0    0    0     7  Reedwick, The Drift, Hurry Bend | foe Host Crossbow; foe Handprint Pike; foe Toll Captain; foe Ash Levy; person Nele Pound; event Never Stop; foe Ash Hound; event 
- 32    50    5    0    0    4     0  Hurry Bend | 
- 33    38   13    0    0    7     0  Hurry Bend | 
- 34    50    9    0    0    1     0  Hurry Bend, Lantern Island | foe Bogling Deacon; foe Pew Bogling; place Lantern Island; foe Lantern Moth
- 35    45   11    0    0    1     4  Lantern Island, The Reeve's Folly | foe Marsh Light; place The Reeve's Folly; event Not Yet Collected
- 36    23   35    0    0    2     0   | foe Fire-Pot Boy; foe Ganger; foe Stoker
- 37     6   33    0   18    2     0   | 
- 38    22   30    0    0    2     8  The Reeve's Folly | foe Captain Tarn; event died; person Dribble
- 39    38   20    2    0    1     0  The Reeve's Folly | foe Long Eel; event Not Yet Collected: She has left the line empty. (good); gear Weatherbeaten Talisman (rare trinket 16)
- 40    29   20    0    0    1     0  The Reeve's Folly, Lantern Island | person Oswin Weir; event died; event fort_leech falls after 4:57
- 41    54    5    0    0    1     0  Lantern Island | 
- 42    42    0   16    0    0     8  Lantern Island, Reedwick | done Helped to Rest
- 43    38    0   18    0    0     0  Reedwick | quest It's Bound to Be Blackmail; done One to Ten; gear Brandished Jerkin (rare chest 16); gear Brandished Jerkin (rare chest 16)
- 44    60    0    0    0    0     7  Reedwick, The Drift, Hurry Bend | 
- 45    37   16    2    0    5     0  Hurry Bend | gear Oldsoldier's Charm (rare trinket 14)
- 46    35   18    0    0    5     0  Hurry Bend | foe Peat Man
- 47    37   16    0    0    2     0   | 
- 48    51    8    0    0    1     2  The Posts | level level 16; place The Posts; person Ansel Oar
- 49    22   27    0   11    1     0  The Posts | foe Staked Man
- 50    50    7    0    0    1     1  The Posts, The Drowned Oak | place The Drowned Oak
- 51    52    0    0    0    3     0  The Drowned Oak, The Posts | foe Walking Root
- 52    34   18    0    0    2     2  The Posts | 
- 53    46   14    0    0    1     0  The Posts | foe The First Nay
- 54    39   19    0    0    1     0  The Posts | 
- 55    44   15    0    0    1     3  The Drift | 
- 56    54    5    0    0    1    17  The Drift, Reedwick | event A Year and a Day: He is changing arms. (good)
- 57    37    0   22    0    0    14  Reedwick | done It's Bound to Be Blackmail; quest The Same Day
- 58    40    0   17    0    0    13  Reedwick | quest From Nobody in Particular; skill Pinning Shot 3; skill Aimed Shot 4
- 59    55    5    0    0    1     0  Lantern Island | 
- 60    50    9    0    0    1     0  Lantern Island | 
- 61    23    0   34    0    0     4  Lantern Island, The Waiting | place The Waiting; person Corporal Fenn; person Tilda Roan; person Josiah Pole; person The List; person Ines Marchbanks; done From No
- 62    26    4   26    0    0     0  The Waiting, The Keeping | quest Looking, Per Head; quest Anybody Further On; quest It Is Leaning Again; foe Settled Dead; place The Keeping
- 63    20   37    0    0    2     0  The Keeping | foe Fen Hag; person Prudence Halfdoor; foe Hurdle Man
- 64    33   25    0    0    2     0  The Keeping, The Reeve's Folly | 
- 65    28   30    0    0    2     0  The Keeping | 
- 66    23   33    0    0    2     0  The Keeping | 
- 67    49    4    7    0    0     0  The Keeping, The Waiting | 
- 68    18    0   38    0    0     0  The Waiting | done Kept; quest A Bow With a Tuck; quest The Living Too; quest Fine as Flour; quest Matching Up
- 69    26   32    0    0    2     0  The Keeping | 
- 70    21   26    0    9    2     0  The Keeping | 
- 71    26   29    0    0    4     0  The Keeping | 
- 72    27   26    0    0    7     0  The Keeping | 
- 73    33   21    0    0    4     0  The Keeping | foe Goody Lack
- 74    11   36    0   10    1     0  The Keeping | 
+  4    60    0    0    0    0     0  The Sheepwalks, Pennyfield, Wether Tor | foe Penny Shade; place Pennyfield; foe Unclaimed Dead; foe Downs Ghoul; foe Tor Ogre; place Wether Tor; event Whatever Com
+  5    51    0    9    0    0     6  Wether Tor, Reedwick | place Reedwick; person Nib Lantern
+  6    15    0   39    0    0     0  Reedwick | done The Ones I Don't Catch; quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person The Keep Door; person Lysb
+  7     7    0   46    0    0     0  Reedwick | person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door; quest Entered as Timber
+  8    21    0   35    0    0     5  Reedwick | quest The Wrong Window; person Jessamy Boot; person Hew Mast; quest An Agreement With the Mud; skill Shield Slam 3; skill Put Down 1; skill Headlong Rus
+  9    58    0    0    0    0    51  Reedwick | event A Year and a Day; foe Driftjaw; event A Year and a Day: He is changing arms. (good)
+ 10    58    0    0    0    0    58  Reedwick | 
+ 11    27   22    0   11    1    12  Reedwick, The Drift | foe Bull Bittern; place The Drift; foe Hurrier
+ 12    44   13    0    2    1     3  The Drift | foe Elver
+ 13    42   17    0    0    1     2  The Drift | 
+ 14    40   18    0    0    1     0  The Drift | 
+ 15    29   26    2    0    1     0  The Drift | gear Copper Ember Core of the West Wind (uncommon trinket 13)
+ 16    12   16    0   17    3     2  The Drift | event An Agreement With the Mud: They are coming; event An Agreement With the Mud: Wave 1 of 3; event An Agreement With the Mud: It has gone quiet. Sit
+ 17    11   24    0   11    3     0  The Drift | event An Agreement With the Mud: Wave 3 of 3
+ 18    55    0    5    0    0    27  The Drift, Reedwick | person Dob Saddle
+ 19    22    0   34    0    0     0  Reedwick | done An Agreement With the Mud; done Entered as Timber; gear Ringed Armguards of the Long Road (uncommon wrists 13); gear Ringed Armguards of the Long R
+ 20    48    0   10    0    0    44  Reedwick | quest One Out Since Thursday; event It Has an Aspect; event It Has an Aspect: He has moved the wall. (good)
+ 21    28   23    0    6    2    13  Reedwick, Longreed | place Longreed
+ 22    29   20    0    9    2     0  Longreed | foe Kettle Toad
+ 23    19   35    0    3    3     0  Longreed | 
+ 24    14   31    0    8    4     0  Longreed | level level 15
+ 25    33   20    0    0    6     0  Longreed | 
+ 26    54    0    0    0    4     1  Longreed | 
+ 27    44    0   13    0    0    16  Reedwick | 
+ 28    43    0   14    0    0    17  Reedwick | skill Savage Strike 4; quest One to Ten
+ 29    39   21    0    0    0     3  Reedwick, The Drift | foe Item Forty
+ 30    39   19    0    0    1     0  The Drift | 
+ 31    49    0    9    0    0     9  Reedwick | event A Year and a Day: He is changing arms. (good); done Item Forty
+ 32    60    0    0    0    0     8  Reedwick, The Drift, Hurry Bend | foe Host Crossbow; foe Handprint Pike; foe Toll Captain; foe Ash Levy; person Nele Pound; foe Ash Hound; event Never Stop; place 
+ 33    47    8    0    0    4     0  Hurry Bend | 
+ 34    35   16    0    0    7     0  Hurry Bend | 
+ 35    32   25    0    0    2     0  Hurry Bend, Lantern Island | foe Bogling Deacon; foe Pew Bogling; place Lantern Island; foe Lantern Moth
+ 36    48    8    0    0    1     2  Lantern Island, The Reeve's Folly | foe Marsh Light; place The Reeve's Folly
+ 37    26   27    0    0    0     4  The Reeve's Folly | event Not Yet Collected; foe Fire-Pot Boy; foe Ganger; foe Stoker; foe Captain Tarn; event died; person Dribble
+ 38    44   16    0    0    0     7  The Reeve's Folly | foe Long Eel; foe Sapper
+ 39    27   22    0    0    1     0  The Reeve's Folly, Lantern Island | event died; event fort_leech falls after 2:45
+ 40    54    6    0    0    1     0  Lantern Island | 
+ 41    42    0   16    0    0     7  Lantern Island, Reedwick | done Helped to Rest
+ 42    38    0   18    0    0     0  Reedwick | quest It's Bound to Be Blackmail; done One to Ten; gear Stonebreaker's Hauberk (rare chest 16); gear Stonebreaker's Hauberk (rare chest 16)
+ 43    60    0    0    0    0     8  Reedwick, The Drift, Hurry Bend | event Never Stop: He is very pleased with you. (good)
+ 44    39   16    0    0    4     0  Hurry Bend | 
+ 45    44    9    0    0    4     0  Hurry Bend | foe Peat Man
+ 46    25   27    0    0    3     1   | 
+ 47    50   10    0    0    1     2  The Posts | place The Posts; person Ansel Oar
+ 48    18   30    0   11    1     0  The Posts | foe Staked Man
+ 49    41   12    0    0    3     4  The Drift | 
+ 50    50   10    0    0    1     0  The Drift | 
+ 51    35    0   23    0    0    13  Reedwick | level level 16; done It's Bound to Be Blackmail; quest The Same Day
+ 52    46    0   11    0    0     8  Reedwick | quest From Nobody in Particular; skill Cleave 4
+ 53    60    0    0    0    0     0  The Drift, Hurry Bend | 
+ 54    25   31    2    0    1     4  Hurry Bend | foe Pike Hurry; gear Barrowman's Ring (rare finger 16)
+ 55    52    0    8    0    0     4  Hurry Bend, The Waiting | event He Says It to Cows; place The Waiting; person The List; person Tilda Roan; person Corporal Fenn; person Ines Marchbanks; person Jos
+ 56     3    0   52    0    0     0  The Waiting | done From Nobody in Particular; quest Kept; quest Go On, Laugh; quest Looking, Per Head; quest Anybody Further On
+ 57    34   23    0    0    1     0  The Waiting, The Keeping | quest It Is Leaning Again; foe Settled Dead; place The Keeping; foe Fen Hag; foe Hurdle Man
+ 58    16   39    2    0    3     0  The Keeping | gear Woollen Cloak of Hail (uncommon back 15)
+ 59    22   36    0    0    2     0  The Keeping | 
+ 60    22   23    0   11    1     2  The Keeping | 
+ 61    36   10   13    0    1     1  The Keeping, The Waiting | done Kept
+ 62    24    0   32    0    0     0  The Waiting | quest A Bow With a Tuck; quest The Living Too; quest Fine as Flour; quest Matching Up
+ 63    14   41    0    2    2     0  The Keeping | 
+ 64    35    8    3    9    1     0  The Keeping, The Waiting | 
+ 65    39   19    0    0    2     2  The Waiting, The Millpool | foe Slub; foe Grist Man; place The Millpool
+ 66    25   30    0    0    4     0  The Millpool | 
+ 67    34   17    0    0    7     0  The Millpool | 
+ 68    18   27    0   13    1     0  The Millpool | 
+ 69    29   21    0    0    7     0  The Millpool | 
+ 70    32   21    0    0    5     0  The Millpool, The Stopped Mouths | place The Stopped Mouths
+ 71    22   37    0    0    1     0  The Stopped Mouths | foe Elder Hand; foe The Nineteenth Hurdle
+ 72     6   44    0    0    0     5  The Stopped Mouths | foe Standing Water; event died
+ 73    24   33    0    0    2     0  The Stopped Mouths | 
+ 74    15   31    0   12    2     2  The Stopped Mouths | 
