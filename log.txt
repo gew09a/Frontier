@@ -1,56 +1,77 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/vale.test.ts (24 tests) 1993ms
-   ✓ who and what is where (9)
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 1465ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 169ms
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 13 begun, 5 caught, 8 got away
+ ✓ packages/server/test/settlements.test.ts (21 tests) 13047ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1893ms
+     ✓ counts the quests of the regions, and the work from their boards 313ms
+     ✓ only counts what happens in its own country 316ms
+     ✓ is one where nobody hostile walks about between the houses 403ms
+   ✓ a charter (3)
+     ✓ costs, and wants ground, distance and a name 319ms
+     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 301ms
+     ✓ plants a camp there, in one go with the coins it took 621ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 448ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 536ms
+     ✓ lets somebody run one place only 955ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 510ms
+     ✓ is where one wakes up, once one has moved in 309ms
+     ✓ sends coaches between places that have stables 1843ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 719ms
+     ✓ leave something to mend when nobody holds them 374ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 598ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 13550ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 10006ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 563ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1776ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2205ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1008ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
+ ✓ packages/shared/test/jump.test.ts (17 tests) 665ms
+   ✓ says the same to a server and to a browser that has every number off the wire 543ms
+ ✓ packages/client/test/living-world.test.ts (15 tests) 150ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 61ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 3670ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3651ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 32ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 15367ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 9073ms
+     ✓ whoever has to appear where a house stands appears in the street before it 5078ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 415ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1501ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1451ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 6ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 63 ns, height 115 ns, water 270 ns, one movement step 6.9 us, planting a cell 2.0 ms (worst 259.3), wild cell 0.29 ms
 
- ✓ packages/server/test/pastimes.test.ts (15 tests) 9258ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 4079ms
-     ✓ wolves hunt, and now and then they really catch something 507ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 316ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1273ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 476ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 1004ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 57ms
- ✓ packages/server/test/casting.test.ts (20 tests) 69ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3340ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 2070ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 483ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 1127ms
- ✓ packages/client/test/vale-bodies.test.ts (231 tests) 3182ms
-   ✓ everybody in Briarvale has a body of their own (226)
-     ✓ stays inside the triangle budget 837ms
- ✓ packages/client/test/account.test.ts (15 tests) 21ms
- ✓ packages/client/test/sense.test.ts (9 tests) 12137ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 12124ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 378ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 2140ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 799ms
-     ✓ keeps its distance across the borders of cells 1196ms
- ✓ packages/server/test/login.test.ts (6 tests) 9ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 6895ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 777ms
-     ✓ keep out of towns and off waystones, and out of deep water 5593ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 4ms
- ✓ packages/client/test/turns.test.ts (2 tests) 37ms
- ✓ packages/client/test/flash.test.ts (4 tests) 3ms
+ ✓ packages/server/test/realGround.test.ts (2 tests) 12016ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1713ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 8964ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 12658ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 11735ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 5ms
+ ✓ packages/client/test/crests.test.ts (1 test) 607ms
+   ✓ roofs (1)
+     ✓ every country has something on every one of its houses, where the ridge is 605ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 6426ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 992ms
 
- Test Files  17 passed (17)
-      Tests  508 passed (508)
-   Start at  16:30:08
-   Duration  56.79s (tests 75%, import 15%, transform 9%)
+ Test Files  16 passed (16)
+      Tests  158 passed (158)
+   Start at  16:30:11
+   Duration  97.68s (tests 86%, import 8%, transform 6%)
 
