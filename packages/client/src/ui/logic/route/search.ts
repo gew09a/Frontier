@@ -1,0 +1,93 @@
+export interface Point { x: number; z: number }
+/** The country in squares, as somebody sees it who wants to get somewhere: what is trodden, what is steep, wet or walled, and where he would not live long. */
+export interface Ground {
+  /** Metres from square to square. */ readonly cell: number;
+  /** The corner with the smallest x and z, and how many squares there are each way. */ readonly x: number; readonly z: number; readonly w: number; readonly h: number;
+  /** What feet have made of it: nothing, a track, a road. */ readonly feet: Uint8Array;
+  /** From the middle of a trodden square to where the track really runs, in sixteenths of a metre. */ readonly aside: Int8Array;
+  /** The least level of the place it lies in; 0: nobody's. */ readonly level: Uint8Array;
+  /** What a metre costs here, in eighths of a metre of road; SHUT: nobody gets through; 0: nobody has looked yet. */ readonly price: Uint8Array;
+  /** Height above the sea in tenths of a metre. */ readonly high: Int16Array;
+  /** Rise a metre that feet still go up. */ readonly climb: number;
+  /** Baskets on a line: from this square one gets to that one. */ readonly rides: ReadonlyMap<number, number>;
+  /** Has a look at this square and those around it, and says what this one costs. */ survey(i: number): number;
+  /** Somebody wants to walk about in here: what is written down about it goes onto the sheet, a piece with every call. False: nothing is left to do. */ write(x0: number, z0: number, x1: number, z1: number): boolean;
+}
+export const TRACK = 1, ROAD = 2;
+/** What a metre of track and of road costs; of wild ground at the least; and where one gets through only if there is no other way at all, or not at all. */
+export const PRICE = [0, 9, 8] as const, WILD = 12, WORST = 250, SHUT = 255;
+
+/** So many levels above mine, and I am better off going round. What that adds on wild ground, on a track, and on a road, where people are let be. */
+const TOO_STRONG = 2, THERE = [72, 56, 14] as const;
+/** Squares. Nobody waits for a longer search than this. */
+const MOST = 90_000;
+/** Metres of road that a ride in a basket is worth. */
+const RIDE_M = 40;
+/** So far beyond the two ends somebody may have to go round. */
+const ROUND_M = 500;
+const DX = [1, 1, 0, -1, -1, -1, 0, 1], DZ = [0, 1, 1, 1, 0, -1, -1, -1], RIDE = 8, DONE = 128;
+
+export interface Search {
+  begin(from: Point, to: Point, level: number): void;
+  /** Goes on for so many milliseconds. Null: not there yet. An empty way: there is none. */
+  step(ms: number): Point[] | null;
+  /** Squares the last one has looked at. */ readonly looked: number;
+}
+
+/** The cheapest way over it, wherever that is along roads and wherever across a meadow (A*). In pieces: one of three kilometres takes longer than a frame. */
+export function createSearch(g: Ground): Search {
+  const n = g.w * g.h, { price, high, feet, level: levels } = g, rise = g.climb * 10, cost = new Float32Array(n), back = new Uint8Array(n), seen = new Uint8Array(n);
+  let run = 0, goal = -1, start = -1, gx = 0, gz = 0, over = 99, looked = 0, size = 0, ends: readonly [Point, Point] = [{ x: 0, z: 0 }, { x: 0, z: 0 }], heapC = new Float32Array(4096), heapI = new Int32Array(4096);
+  const of = (p: Point): number => { const i = Math.floor((p.x - g.x) / g.cell), k = Math.floor((p.z - g.z) / g.cell); return i < 0 || k < 0 || i >= g.w || k >= g.h ? -1 : k * g.w + i; };
+  const push = (c: number, i: number): void => {
+    if (size === heapC.length) { const c2 = new Float32Array(size * 2), i2 = new Int32Array(size * 2); c2.set(heapC); i2.set(heapI); heapC = c2; heapI = i2; }
+    let k = size++; while (k > 0) { const up = (k - 1) >> 1; if (heapC[up]! <= c) break; heapC[k] = heapC[up]!; heapI[k] = heapI[up]!; k = up; } heapC[k] = c; heapI[k] = i;
+  };
+  const pop = (): number => {
+    const top = heapI[0]!, c = heapC[--size]!, i = heapI[size]!; let k = 0;
+    for (;;) { let m = k * 2 + 1; if (m >= size) break; if (m + 1 < size && heapC[m + 1]! < heapC[m]!) m++; if (heapC[m]! >= c) break; heapC[k] = heapC[m]!; heapI[k] = heapI[m]!; k = m; } heapC[k] = c; heapI[k] = i; return top;
+  };
+  /** Straight there on a road: never more than it costs in the end. */
+  const left = (x: number, z: number): number => { const a = Math.abs(x - gx), b = Math.abs(z - gz); return (a > b ? a + b * 0.4142 : b + a * 0.4142) * g.cell; };
+  const point = (i: number): Point => ({ x: g.x + ((i % g.w) + 0.5) * g.cell + g.aside[i * 2]! / 16, z: g.z + (Math.floor(i / g.w) + 0.5) * g.cell + g.aside[i * 2 + 1]! / 16 });
+  /** Between two posts of a wall that stands aslant there is no gap. */
+  const walled = (i: number): boolean => (price[i]! || g.survey(i)) >= WORST;
+
+  /** One square, and what one gets to from it. */
+  function visit(i: number): void {
+    const x = i % g.w, z = (i - x) / g.w, c = cost[i]!, here = price[i]! || g.survey(i), y = high[i]!;
+    for (let d = 0; d < 8; d++) {
+      const nx = x + DX[d]!, nz = z + DZ[d]!; if (nx < 0 || nz < 0 || nx >= g.w || nz >= g.h) continue;
+      const k = nz * g.w + nx, old = seen[k] === run; if (old && back[k]! & DONE) continue;
+      const p = price[k]! || g.survey(k), across = (d & 1) === 1, long = across ? g.cell * 1.4142 : g.cell; if (p === SHUT) continue;
+      // Along a road it goes up as steeply as it likes: there are steps.
+      if (p >= WILD || here >= WILD) { if (Math.abs(high[k]! - y) > rise * long) continue; if (across && (walled(z * g.w + nx) || walled(nz * g.w + x))) continue; }
+      const e = c + ((p + (levels[k]! >= over ? THERE[feet[k] as 0]! : 0)) / 8) * long; if (old && e >= cost[k]!) continue;
+      seen[k] = run; cost[k] = e; back[k] = d; push(e + left(nx, nz), k);
+    }
+    const r = g.rides.get(i); if (r === undefined || (seen[r] === run && c + RIDE_M >= cost[r]!)) return;
+    seen[r] = run; cost[r] = c + RIDE_M; back[r] = RIDE; push(c + RIDE_M + left(r % g.w, Math.floor(r / g.w)), r);
+  }
+
+  return {
+    get looked() { return looked; },
+    begin(from, to, level) {
+      if (++run === 256) { run = 1; seen.fill(0); }
+      size = looked = 0; over = level + TOO_STRONG; ends = [{ x: from.x, z: from.z }, { x: to.x, z: to.z }]; start = of(from); goal = of(to); if (start < 0 || goal < 0) { goal = -1; return; }
+      gx = goal % g.w; gz = Math.floor(goal / g.w); cost[start] = 0; seen[start] = run; back[start] = 0; push(0, start);
+    },
+    step(ms) {
+      if (goal < 0) return []; const [a, b] = ends, till = performance.now() + ms;
+      while (g.write(Math.min(a.x, b.x) - ROUND_M, Math.min(a.z, b.z) - ROUND_M, Math.max(a.x, b.x) + ROUND_M, Math.max(a.z, b.z) + ROUND_M)) if (performance.now() > till) return null;
+      while (size > 0) {
+        const i = pop(); if (i === goal) break; if (back[i]! & DONE) continue; back[i] = back[i]! | DONE;
+        if (++looked > MOST) return []; visit(i);
+        if ((looked & 31) === 0 && performance.now() > till) return null;
+      }
+      if (seen[goal] !== run) return [];
+      const way = [b]; let i = goal;
+      while (i !== start) { const d = back[i]! & (DONE - 1); if (d === RIDE) { const to = i; for (const [p, q] of g.rides) if (q === to) { i = p; break; } } else i -= DX[d]! + DZ[d]! * g.w; if (i !== start) way.push(point(i)); }
+      way.push(a); return way.reverse();
+    },
+  };
+}

@@ -1,0 +1,112 @@
+import {
+  AREAS, BOOKS, CONTINENT_BOUNDS, CONTINENT_CLIMB, DEEP, FOOTPRINTS, SPOTS, VALE_BOUNDS, VALE_CLIMB, VALE_ROADS, WATER_KINDS, areaAt, brookAt, contRoads, edgeAt, holdOn, lakeAt, planOf, theLand, troddenOf, valeHeight, valeLanes, valeStanding,
+  type Bounds, type GroundSamples, type RegionPlan, type RoadLine, type Structure,
+} from '@frontier/shared';
+import { PRICE, ROAD, SHUT, TRACK, WILD, WORST, type Ground, type Point } from './search.ts';
+
+/** So many squares are looked at together, each way. */
+const BLOCK = 16;
+/** What a square costs besides being wild: per metre that it rises, per metre of water, where one has to swim; and in front of the walls of the Host. */
+const STEEP = 22, WET = 26, SWIM = 60, HOST = 200, SWIM_M = 1.3, HOST_M = 40;
+/** What is in the way in a square: something round, a house. A wall is worth a long way round, but whoever stands inside of one without a gate is told a way all the same. */
+const ROUND = 24, HOUSE = 40;
+/** Directions in which the edge of a place is looked up. */
+const RAYS = 64;
+
+interface Sheet extends Ground {
+  /** What stands or flows there, as a price on top of the wild ground's. */ readonly over: Uint8Array;
+  tread(x: number, z: number, what: number): void; line(l: readonly Point[], what: number): void; block(x: number, z: number, more: number): void; put(s: Structure): void;
+}
+interface Making { cell: number; bounds: Bounds; climb: number; rides?: ReadonlyMap<number, number>; /** Heights and depths of a block and one square round it, `BLOCK + 2` each way. */ look(x: number, z: number, high: Float32Array, wet: Float32Array): void; /** Not for longer than one sees it there. */ held?(x: number, z: number): boolean; /** Work to be done before anybody walks in there, in pieces of a millisecond or so. */ wanted(x0: number, z0: number, x1: number, z1: number): Iterator<void> | null }
+
+function sheetOf(m: Making): Sheet {
+  const { cell, bounds: b } = m, w = Math.ceil((b.maxX - b.minX) / cell), h = Math.ceil((b.maxZ - b.minZ) / cell), n = w * h, side = BLOCK + 2;
+  const feet = new Uint8Array(n), aside = new Int8Array(n * 2), level = new Uint8Array(n), price = new Uint8Array(n), high = new Int16Array(n), over = new Uint8Array(n), H = new Float32Array(side * side), W = new Float32Array(side * side);
+  const of = (x: number, z: number): number => { const i = Math.floor((x - b.minX) / cell), k = Math.floor((z - b.minZ) / cell); return i < 0 || k < 0 || i >= w || k >= h ? -1 : k * w + i; };
+  let doing: Iterator<void> | null = null;
+  const s: Sheet = {
+    cell, x: b.minX, z: b.minZ, w, h, feet, aside, level, price, high, over, climb: m.climb, rides: m.rides ?? new Map<number, number>(),
+    tread(x, z, what) {
+      const at = of(x, z); if (at < 0 || feet[at]! > what) return; const dx = (x - b.minX - ((at % w) + 0.5) * cell) * 16, dz = (z - b.minZ - (Math.floor(at / w) + 0.5) * cell) * 16;
+      // Of several steps in one square the one nearest to its middle is kept.
+      if (feet[at] === what && Math.abs(aside[at * 2]!) + Math.abs(aside[at * 2 + 1]!) <= Math.abs(dx) + Math.abs(dz)) return;
+      feet[at] = what; aside[at * 2] = dx; aside[at * 2 + 1] = dz;
+    },
+    line(l, what) { for (let i = 1; i < l.length; i++) { const p = l[i - 1]!, q = l[i]!, k = Math.max(1, Math.ceil((Math.hypot(q.x - p.x, q.z - p.z) * 2.7) / cell)); for (let j = 0; j <= k; j++) s.tread(p.x + ((q.x - p.x) * j) / k, p.z + ((q.z - p.z) * j) / k, what); } },
+    block(x, z, more) { const at = of(x, z); if (at >= 0 && over[at]! < more) over[at] = more; },
+    put(q) {
+      const f = FOOTPRINTS[q.kind], c = Math.cos(q.yaw), e = Math.sin(q.yaw); if (f.k === 'none') return;
+      if (f.k === 'gate') { s.line([{ x: q.x - e * 7, z: q.z - c * 7 }, { x: q.x + e * 7, z: q.z + c * 7 }], ROAD); return; }
+      if (f.k === 'circle') { if (f.r * q.s > 1.4) s.block(q.x, q.z, ROUND); return; }
+      // What is long, thin and higher than one jumps is a wall.
+      const hx = f.hx * q.s, hz = f.hz * q.s, wall = f.h * q.s >= 1.6 && Math.min(hx, hz) <= 1 && Math.max(hx, hz) >= 1.9, along = (r: number): number[] => (wall && r <= 1 ? [0] : Array.from({ length: Math.ceil(r) + 1 }, (_, i, l = Math.ceil(r)) => -r + (2 * r * i) / l)), us = along(hx), vs = along(hz);
+      if (hx + hz > 1.6) for (const u of us) for (const v of vs) s.block(q.x + u * c + v * e, q.z - u * e + v * c, wall ? WORST : HOUSE);
+    },
+    survey(i) {
+      const i0 = Math.floor((i % w) / BLOCK) * BLOCK, k0 = Math.floor(i / w / BLOCK) * BLOCK; m.look(b.minX + (i0 - 0.5) * cell, b.minZ + (k0 - 0.5) * cell, H, W);
+      for (let r = 0; r < BLOCK && k0 + r < h; r++) for (let c = 0; c < BLOCK && i0 + c < w; c++) {
+        const at = (k0 + r) * w + i0 + c, q = (r + 1) * side + c + 1, f = feet[at]!, more = over[at]!, wet = W[q]!; high[at] = Math.round(H[q]! * 10);
+        price[at] = f ? PRICE[f as 1] : wet === Infinity ? SHUT : more >= WORST ? WORST : Math.min(WORST - 1, WILD + 1 + (Math.hypot(H[q + 1]! - H[q - 1]!, H[q + side]! - H[q - side]!) / (2 * cell)) * STEEP + (wet > SWIM_M ? SWIM : wet * WET) + more + (m.held?.(b.minX + (i0 + c + 0.5) * cell, b.minZ + (k0 + r + 0.5) * cell) ? HOST : 0));
+      }
+      return price[i]!;
+    },
+    write(x0, z0, x1, z1) { if (!doing && !(doing = m.wanted(x0, z0, x1, z1))) return false; if (doing.next().done) { doing = null; price.fill(0); } return true; },
+  };
+  return s;
+}
+
+/** The Aldermark: its roads and rivers at once, what people have made of a country when somebody first wants to walk there. Nothing is asked for that this client does not have already. */
+export function aldermarkGround(): Ground {
+  const rides = new Map<number, number>(), done = new Set<string>(), n = (BLOCK + 2) ** 2, seen: GroundSamples = { height: new Float32Array(n), waterKind: new Uint8Array(n), waterLevel: new Float32Array(n) }; let begun = false;
+  const s = sheetOf({
+    cell: 8, bounds: CONTINENT_BOUNDS, climb: CONTINENT_CLIMB * 0.9, rides, held: (x, z) => holdOn(x, z, HOST_M) !== null,
+    // From afar: point by point the land would work out every blade of ground on the way.
+    look(x, z, high, wet) { seen.height = high; theLand().sampleGrid!(x, z, 8, BLOCK + 2, seen); for (let i = 0; i < n; i++) { const k = seen.waterKind![i]!; wet[i] = k ? (WATER_KINDS[k] === 'lava' ? Infinity : seen.waterLevel![i]! - high[i]!) : 0; } },
+    wanted(x0, z0, x1, z1) {
+      if (!begun) { begun = true; return ways(contRoads()); }
+      const next = BOOKS.find((b) => !done.has(b.id) && [...planOf(b.id)!.places.values()].some(({ outline: o }) => o.x > x0 - o.r && o.x < x1 + o.r && o.z > z0 - o.r && o.z < z1 + o.r)); if (!next) return null; done.add(next.id); return country(planOf(next.id)!);
+    },
+  });
+  function* ways(roads: readonly RoadLine[]): Generator<void> {
+    for (const r of roads) { s.line(r.points, ROAD); yield; }
+    // Deep water is dear all along its line, so that no river is lost between two squares. The bridges are roads, and written down already.
+    for (const v of theLand().rivers) {
+      for (let i = 1; i < v.points.length; i++) {
+        const a = v.points[i - 1]!, b = v.points[i]!, long = Math.hypot(b.x - a.x, b.z - a.z) || 1, deep = 0.4 + Math.min(28, a.half) * 0.13, wide = a.half * 0.6; if (deep < 0.7) continue;
+        for (let t = 0; t <= long; t += 4) for (let o = -wide; o <= wide + 0.1; o += Math.min(5, wide)) s.block(a.x + ((b.x - a.x) * t + (b.z - a.z) * o) / long, a.z + ((b.z - a.z) * t - (b.x - a.x) * o) / long, v.kind === 'lava' ? WORST : deep > SWIM_M ? SWIM : deep * WET);
+      }
+      yield;
+    }
+  }
+  function* country(p: RegionPlan): Generator<void> {
+    for (const l of p.lanes) s.line(l, ROAD); yield; for (const q of troddenOf(p)) s.tread(q.x, q.z, TRACK); yield;
+    for (let i = 0; i < p.structures.length; i++) { s.put(p.structures[i]!); if (i % 400 === 399) yield; }
+    for (const { hub, outline: o, row } of p.places.values()) {
+      // The streets as the plan has them: the town itself is worked out when somebody comes near, and that takes a quarter of a second.
+      if (hub) { for (const q of hub.lanes) s.tread(q.x, q.z, ROAD); for (const g of hub.gates) { const u = Math.sin(g.yaw) * 7, v = Math.cos(g.yaw) * 7; s.line([{ x: g.x - u, z: g.z - v }, { x: g.x + u, z: g.z + v }], ROAD); } }
+      const low = row.levels?.[0]; if (!low) continue; yield;
+      const edge = Array.from({ length: RAYS }, (_, i) => edgeAt(o, (i * Math.PI * 2) / RAYS)), far = Math.max(...edge);
+      for (let k = Math.max(0, Math.floor((o.z - far - s.z) / s.cell)); k < s.h && s.z + k * s.cell < o.z + far; k++) for (let i = Math.max(0, Math.floor((o.x - far - s.x) / s.cell)); i < s.w && s.x + i * s.cell < o.x + far; i++) {
+        const dx = s.x + (i + 0.5) * s.cell - o.x, dz = s.z + (k + 0.5) * s.cell - o.z, at = k * s.w + i; if ((!s.level[at] || s.level[at]! > low) && Math.hypot(dx, dz) <= edge[Math.round((Math.atan2(dx, dz) / (Math.PI * 2) + 1) * RAYS) % RAYS]!) s.level[at] = low;
+      }
+    }
+    const lines = (SPOTS[p.region] ?? []).filter((q) => q[0] === 'rope'), at = (q: { 2: number; 3: number }): number => Math.floor((q[3] - s.z) / s.cell) * s.w + Math.floor((q[2] - s.x) / s.cell);
+    for (const a of lines) { const b = lines.find((q) => q[1] === a[6]); if (b) rides.set(at(a), at(b)); }
+  }
+  return s;
+}
+
+/** Briarvale: small enough to be written down in one go, a row of squares at a time. */
+export function valeGround(): Ground {
+  const cell = 4; let begun = false;
+  const s = sheetOf({
+    cell, bounds: VALE_BOUNDS, climb: VALE_CLIMB * 0.9, wanted: () => (begun ? null : ((begun = true), write())),
+    look(x, z, high, wet) { for (let k = 0, i = 0; k < BLOCK + 2; k++) for (let j = 0; j < BLOCK + 2; j++, i++) { const px = x + j * cell, pz = z + k * cell; high[i] = valeHeight(px, pz); wet[i] = lakeAt(px, pz) < DEEP ? 3 : brookAt(px, pz).d < 3 ? 0.6 : 0; } },
+  });
+  function* write(): Generator<void> {
+    for (const r of VALE_ROADS) s.line(r.points, r.half >= 1.4 ? ROAD : TRACK); for (const l of valeLanes()) s.line(l.points, TRACK); yield;
+    const all = valeStanding(); for (let i = 0; i < all.length; i++) { s.put(all[i]!); if (i % 400 === 399) yield; }
+    for (let k = 0; k < s.h; k++) { for (let i = 0; i < s.w; i++) { const a = areaAt(s.x + (i + 0.5) * cell, s.z + (k + 0.5) * cell), low = a && AREAS[a].levels?.[0]; if (low) s.level[k * s.w + i] = low; } yield; }
+  }
+  return s;
+}
