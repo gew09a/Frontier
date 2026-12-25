@@ -1,14 +1,84 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (4 tests) 47663ms
-   ✓ settlements on the real land (4)
-     ✓ there are some forty places the land suggests, and every one has room for a town 17588ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 28973ms
-     ✓ is the same every time, on both sides 304ms
+ ✓ packages/server/test/settlements.test.ts (21 tests) 14789ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 2508ms
+     ✓ counts the quests of the regions, and the work from their boards 302ms
+     ✓ only counts what happens in its own country 342ms
+     ✓ is one where nobody hostile walks about between the houses 357ms
+   ✓ a charter (3)
+     ✓ costs, and wants ground, distance and a name 327ms
+     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 315ms
+     ✓ plants a camp there, in one go with the coins it took 3281ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 326ms
+     ✓ is for the steward, a little for helpers, and for nobody else 307ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 346ms
+     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 319ms
+     ✓ lets somebody run one place only 728ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 534ms
+     ✓ counts what is hostile in its country for a notice 304ms
+     ✓ is where one wakes up, once one has moved in 352ms
+     ✓ sends coaches between places that have stables 827ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 655ms
+     ✓ leave something to mend when nobody holds them 466ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 645ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 13138ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 9622ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 539ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1777ms
+ ✓ packages/server/test/dmMock.test.ts (35 tests) 164ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1788ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1518ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46265ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 562ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9583ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 906ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35106ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 130ms
+ ✓ packages/client/test/camera.test.ts (12 tests) 93ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 10ms
+ ✓ packages/shared/test/dungeons.test.ts (11 tests) 2062ms
+   ✓ drowned_abbey (5)
+     ✓ shut gates hold 1386ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 18308ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1435ms
+     ✓ holds its rules whatever the land is like (stage 4) 2721ms
+     ✓ holds its rules whatever the land is like (stage 5) 5444ms
+     ✓ holds its rules whatever the land is like (stage 6) 6631ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1868ms
+ ✓ packages/client/test/actors.test.ts (2 tests) 14ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 640ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 598ms
+ ✓ packages/server/test/openRoads.test.ts (4 tests) 35323ms
+   ✓ the roads of the continent (4)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 6334ms
+     ✓ see garrisons only where a hold stands on them 1022ms
+     ✓ are crossed by the Host, and not used by it 535ms
+     ✓ are walked from end to end, and nobody goes for the traveller 26657ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 14ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 6065ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 5332ms
+ ✓ packages/client/test/stall.test.ts (1 test) 406ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 404ms
 
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  03:35:03
-   Duration  50.71s (tests 94%, transform 5%, import 1%)
+ Test Files  16 passed (16)
+      Tests  171 passed (171)
+   Start at  03:33:18
+   Duration  157.65s (tests 90%, import 6%, transform 5%)
 
