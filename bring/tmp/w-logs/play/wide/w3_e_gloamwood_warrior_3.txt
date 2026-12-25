@@ -1,0 +1,132 @@
+0:00  L35  level   level 35
+0:00  L35  place   Lastlight
+0:00  L35  place   Candlecross
+0:00  L35  person  Corrie Latimer
+0:01  L35          -> a golden mark: Corrie Latimer (7 m)
+0:14  L35  quest   Signed For
+        offered at level 35, meant for 35
+0:15  L35          -> a golden mark: Noon Board (130 m)
+0:27  L35  person  Hoskin Tarn
+0:27  L35  person  Noon Board
+0:38  L35  quest   Seating, Obstruction Of
+        offered at level 35, meant for 35
+0:40  L35          -> Seating, Obstruction Of: Soot moths slain (102 m)
+0:52  L35  person  Garret Vine
+1:01  L35  foe     Soot Moth
+1:02  L35  place   The Noon Slope
+1:15  L35  foe     Eyeless Boar
+1:58  L35  foe     Gloam Stalker
+3:20  L35          -> Signed For: Ellis carried up the slope (87 m)
+3:37  L35          -> to Noon Board with Seating, Obstruction Of (205 m)
+4:36  L35          -> to Corrie Latimer with Signed For (57 m)
+4:59  L35  done    Signed For
+5:09  L35  quest   Tell Them About Your Aunt
+        offered at level 35, meant for 35
+5:10  L35          -> a golden mark: Drusilla Moor (129 m)
+5:19  L35  person  Drusilla Moor
+5:32  L35  quest   It Smells Like Sunday
+        offered at level 35, meant for 35
+5:35  L35          -> a golden mark: Hoskin Tarn (12 m)
+5:48  L35  quest   Daily, One Hour
+        offered at level 35, meant for 35
+5:50  L35          -> It Smells Like Sunday: Lumps of tallow (99 m)
+5:50  L35  person  Nell Tarn
+9:53  something in the way at -1630.4, -1974.7 towards -1628.2, -1973.7
+9:55  something in the way at -1629.8, -1976.0 towards -1628.2, -1975.3
+11:47  L35          -> Daily, One Hour: Soot moths taken off the noon (0 m)
+11:49  something in the way at -1612.0, -2152.0 towards -1610.6, -2152.9
+11:51  something in the way at -1610.7, -2147.7 towards -1609.0, -2148.1
+13:46  L35          -> Daily, One Hour: Benches wiped (81 m)
+14:35  L35          -> to Drusilla Moor with It Smells Like Sunday (218 m)
+15:10  L35  person  Rennick Stubbs
+15:30  L35  done    It Smells Like Sunday
+15:33  L35          -> to Hoskin Tarn with Daily, One Hour (9 m)
+15:46  L35  done    Daily, One Hour
+15:48  L35          -> a golden mark: Noon Board (7 m)
+15:59  L35  quest   Pig, for Lamps
+        offered at level 35, meant for 35
+16:06  L35  quest   The Film
+        offered at level 35, meant for 36
+16:08  L35          -> a golden mark: Nell Tarn (15 m)
+16:20  L35  quest   Is It Really Fish
+        offered at level 35, meant for 35
+16:23  L35          -> Pig, for Lamps: Lumps of tallow (87 m)
+17:46  L35  foe     Sapper
+17:46  L35  foe     Twice-Fired
+19:40  L35          -> The Film: Benches wiped (28 m)
+20:41  L35          -> to Noon Board with Pig, for Lamps (223 m)
+21:24  stuck at -1821, -2095
+22:02  L35          -> to Noon Board with The Film (2 m)
+22:08  L35          -> to Hesper Quill, Number Three with Tell Them About Your Aunt (471 m)
+22:25  L35  foe     Snuffer
+22:28  L35  place   The Round
+22:30  L35  foe     Watchman, Not Relieved
+22:32  L35  foe     Thin Traveller
+22:57  L35  foe     Knocker
+22:59  L35  foe     Dead Spark
+23:00  L35  place   The High Numbers
+23:59  L35  person  Mercy Tallis, Number Twenty
+24:06  L35  person  Hesper Quill, Number Three
+24:07  L35  person  Tilda Grew, Number One
+24:10  L35  person  Door With No House
+24:22  L35  done    Tell Them About Your Aunt
+24:32  L35  quest   Not One Chink
+        offered at level 35, meant for 36
+24:34  L35          -> a golden mark: Cress Abel, Number Forty (128 m)
+24:35  L35  person  Lettice Hollin, Number Eighty
+24:35  L35  person  Osbert Pomfret, Number Ninety
+24:40  L35  person  Vesper Lanyon, Number Seventy
+24:43  L35  person  Granny Ure, Number Eleven
+24:45  L35  person  Cress Abel, Number Forty
+24:45  L35  person  Ferris Loam, Number Nineteen
+24:57  L35  quest   Low Down on the Door
+        offered at level 35, meant for 36
+24:59  L35          -> a golden mark: Ferris Loam, Number Nineteen (6 m)
+25:10  L35  quest   The Eleventh of His Line
+        offered at level 35, meant for 36
+25:12  L35          -> Low Down on the Door: What they had in their hands (139 m)
+25:32  stuck at -2509, -2212
+25:42  stuck at -2509, -2212
+25:54  stuck at -2509, -2212
+26:04  stuck at -2509, -2212
+26:16  stuck at -2509, -2212
+26:27  stuck at -2509, -2212
+29:31  something in the way at -2354.8, -2164.4 towards -2356.2, -2164.1
+29:33  something in the way at -2355.8, -2169.9 towards -2357.8, -2168.9
+track -1967,-2056 -1970,-2059 -1968,-2057 -1967,-2055 -1944,-2059 -1927,-2055 -1900,-2044 -1900,-2044 -1900,-2044 -1884,-2021 -1866,-1994 -1841,-1972 -1811,-1960 -1780,-1954 -1770,-1955 -1768,-1954 -1760,-1949 -1760,-1949 -1757,-1971 -1754,-1974 -1754,-1974 -1754,-1974 -1752,-1975 -1726,-1995 -1717,-2018 -1715,-2017 -1696,-2021 -1695,-2019 -1695,-2019 -1695,-2019 -1694,-2018 -1679,-2002 -1679,-2001 -1694,-1995 -1698,-1993 -1698,-1993 -1698,-1993 -1698,-1993 -1693,-1965 -1694,-1963 -1694,-1963 -1667,-1976 -1639,-1992 -1626,-2022 -1631,-2009 -1651,-1985 -1680,-1968 -1708,-1952 -1739,-1942 -1772,-1945 -1803,-1957 -1833,-1970 -1860,-1988 -1883,-2012 -1897,-2041 -1897,-2041 -1920,-2049 -1950,-2062 -1969,-2062 -1969,-2062 -1969,-2062 -1969,-2062 -1969,-2062 -1941,-2061 -1909,-2058 -1902,-2060 -1902,-2060 -1902,-2060 -1897,-2050 -1897,-2050 -1897,-2050 -1884,-2020 -1865,-1993 -1840,-1973 -1809,-1960 -1779,-1948 -1749,-1950 -1738,-1966 -1738,-1966 -1741,-1967 -1729,-1991 -1728,-1990 -1728,-1990 -1728,-1989 -1728,-1989 -1722,-1995 -1695,-2014 -1669,-2035 -1654,-2047 -1651,-2047 -1651,-2047 -1647,-2037 -1647,-2037 -1644,-2036 -1644,-2036 -1636,-2034 -1626,-2029 -1626,-2029 -1616,-2036 -1613,-2035 -1613,-2035 -1613,-2034 -1613,-2034 -1613,-2034 -1628,-2055 -1628,-2053 -1628,-2053 -1643,-2057 -1675,-2053 -1691,-2043 -1691,-2043 -1691,-2043 -1691,-2043 -1702,-2044 -1734,-2041 -1715,-2024 -1691,-2001 -1666,-1981 -1633,-1978 -1630,-1976 -1616,-1961 -1616,-1958 -1613,-1959 -1617,-1958 -1613,-1958 -1613,-1955 -1613,-1955 -1614,-1958 -1614,-1958 -1614,-1958 -1607,-1965 -1592,-1988 -1588,-1989 -1588,-1989 -1588,-2002 -1591,-2035 -1597,-2067 -1600,-2100 -1606,-2132 -1612,-2145 -1613,-2148 -1612,-2151 -1612,-2151 -1594,-2142 -1582,-2138 -1582,-2138 -1574,-2141 -1573,-2139 -1573,-2139 -1573,-2139 -1567,-2140 -1547,-2143 -1547,-2143 -1543,-2139 -1543,-2139 -1528,-2123 -1525,-2118 -1525,-2118 -1525,-2118 -1525,-2118 -1525,-2099 -1525,-2099 -1524,-2098 -1524,-2098 -1524,-2098 -1524,-2098 -1550,-2097 -1583,-2097 -1606,-2099 -1620,-2109 -1617,-2127 -1620,-2146 -1628,-2159 -1641,-2188 -1651,-2207 -1654,-2214 -1679,-2192 -1702,-2169 -1728,-2148 -1754,-2129 -1786,-2122 -1818,-2115 -1844,-2095 -1870,-2074 -1898,-2060 -1898,-2060 -1898,-2060 -1897,-2050 -1897,-2050 -1897,-2050 -1898,-2045 -1898,-2045 -1898,-2045 -1898,-2045 -1885,-2045 -1885,-2045 -1885,-2045 -1885,-2037 -1875,-2006 -1853,-1981 -1824,-1966 -1794,-1954 -1763,-1943 -1744,-1962 -1740,-1962 -1740,-1962 -1729,-1985 -1726,-1984 -1726,-1984 -1726,-1983 -1726,-1983 -1721,-1988 -1697,-2011 -1670,-2028 -1647,-2030 -1647,-2030 -1647,-2029 -1649,-2047 -1648,-2050 -1648,-2050 -1648,-2050 -1643,-2051 -1632,-2053 -1632,-2053 -1629,-2050 -1625,-2040 -1625,-2040 -1621,-2039 -1621,-2039 -1621,-2039 -1617,-2040 -1617,-2040 -1618,-2042 -1613,-2074 -1612,-2073 -1612,-2073 -1609,-2074 -1606,-2062 -1606,-2079 -1606,-2098 -1620,-2109 -1618,-2141 -1611,-2149 -1611,-2149 -1614,-2153 -1615,-2154 -1615,-2154 -1615,-2153 -1620,-2149 -1644,-2143 -1669,-2121 -1697,-2104 -1724,-2086 -1757,-2086 -1790,-2086 -1812,-2087 -1817,-2092 -1818,-2095 -1801,-2090 -1806,-2081 -1823,-2098 -1847,-2092 -1873,-2071 -1895,-2047 -1898,-2045 -1898,-2045 -1907,-2045 -1937,-2059 -1968,-2063 -2001,-2062 -2033,-2054 -2063,-2040 -2095,-2034 -2128,-2034 -2161,-2034 -2194,-2035 -2224,-2046 -2249,-2067 -2273,-2090 -2299,-2110 -2325,-2130 -2330,-2142 -2330,-2146 -2340,-2151 -2355,-2165 -2367,-2182 -2393,-2201 -2425,-2207 -2458,-2205 -2487,-2192 -2513,-2184 -2510,-2191 -2510,-2191 -2510,-2191 -2510,-2191 -2514,-2192 -2527,-2222 -2549,-2234 -2562,-2234 -2562,-2234 -2564,-2235 -2566,-2235 -2566,-2235 -2546,-2235 -2523,-2220 -2509,-2212 -2509,-2212 -2509,-2212 -2509,-2212 -2510,-2214 -2509,-2212 -2510,-2215 -2509,-2212 -2510,-2214 -2509,-2212 -2509,-2212 -2509,-2212 -2509,-2212 -2518,-2208 -2510,-2182 -2480,-2191 -2450,-2205 -2417,-2207 -2385,-2211 -2384,-2213 -2384,-2213 -2377,-2225 -2377,-2226 -2368,-2228 -2361,-2232 -2361,-2232 -2361,-2232 -2361,-2232 -2361,-2232 -2381,-2252 -2365,-2225 -2342,-2201 -2343,-2181 -2344,-2179 -2332,-2186 -2329,-2188 -2327,-2187 -2327,-2190 -2328,-2193 -2328,-2193 -2332,-2189 -2329,-2193 -2320,-2176 -2315,-2170 -2315,-2170 -2315,-2170 -2315,-2170 -2315,-2170 -2325,-2168 -2355,-2164 -2360,-2171 -2358,-2169 -2358,-2169 -2362,-2145 -2375,-2121
+
+warrior: level 35 after 30 min, 0 deaths, 50 kills, 4 quests, 51476 coins; xp discovery 6660, kill 22408, quest 38340
+levels: 35 at 0:00  35 at 0:00
+more than 3 min without news: 1:58-4:59 after Gloam Stalker; 5:50-15:10 after Nell Tarn; 17:46-22:25 after Twice-Fired; 25:10-30:00 after The Eleventh of His Line
+time: walk 45%, fight 30%, read 10%, rest 10%, work 2%, idle 3%, dead 0%; words 7% of it all, the rest of the reading is buttons and lessons (offers 4.9%, rewards 2.3%, buttons 2.2%, shops 0.2%); walking with nobody and nothing near 131 s
+min  walk fight read rest work  alone  where | new
+  0    34    0   20    0    0    16  Lastlight | level level 35; place Lastlight; place Candlecross; person Corrie Latimer; quest Signed For; person Hoskin Tarn; person Noon Board; quest Seating, Obstruction Of; person Garret Vine
+  1    19   30    0   11    0     1  Lastlight, The Noon Slope | foe Soot Moth; place The Noon Slope; foe Eyeless Boar; foe Gloam Stalker
+  2     7   38    0   13    1     0  The Noon Slope | 
+  3    41    9    0    5    0     2  The Noon Slope | 
+  4    41    0   17    0    0    16  The Noon Slope, Lastlight | done Signed For
+  5    22    0   33    0    0    10  Lastlight | quest Tell Them About Your Aunt; person Drusilla Moor; quest It Smells Like Sunday; quest Daily, One Hour; person Nell Tarn
+  6    26   26    0    7    1     5  Lastlight, The Noon Slope | 
+  7    16   28    0   14    1     0  The Noon Slope | 
+  8    12   36    0   11    1     0  The Noon Slope | 
+  9    39   11    0    9    1     0  The Noon Slope | 
+ 10     6   39    0   14    1     0  The Noon Slope | 
+ 11    32   26    0    0    1     2  The Noon Slope | 
+ 12     8   41    0   10    1     0  The Noon Slope | 
+ 13    14   22    0   19    3     0  The Noon Slope | 
+ 14    49    0    0    0    8     0  The Noon Slope | 
+ 15    22    0   34    0    0     8  The Noon Slope, Lastlight | person Rennick Stubbs; done It Smells Like Sunday; done Daily, One Hour; quest Pig, for Lamps
+ 16    32    7   18    0    0    10  Lastlight, The Noon Slope | quest The Film; quest Is It Really Fish
+ 17    18   31    0   10    1     0  The Noon Slope | foe Sapper; foe Twice-Fired
+ 18     5   37    0   16    2     0  The Noon Slope | 
+ 19    16   26    0    6    9     1  The Noon Slope | 
+ 20    27   27    0    0    4     2  The Noon Slope | 
+ 21    55    0    4    0    0    39  The Noon Slope, Lastlight | 
+ 22    51    0    5    0    0     6  Lastlight, The Round | foe Snuffer; place The Round; foe Watchman, Not Relieved; foe Thin Traveller; foe Knocker; foe Dead Spark
+ 23    48   11    0    0    1     5  The Round, The High Numbers, Candlecross | place The High Numbers; person Mercy Tallis, Number Twenty
+ 24    25    0   32    0    0     0  Candlecross | person Hesper Quill, Number Three; person Tilda Grew, Number One; person Door With No House; done Tell Them About Your Aunt; quest Not One Chink; person Lettice Hollin, Number Eighty; person Osbert Pomfret, Number Ninety; person Vesper Lanyon, Number Seventy; person Granny Ure, Number Eleven; person Cress Abel, Number Forty; person Ferris Loam, Number Nineteen; quest Low Down on the Door
+ 25    47    0   10    0    0     0  Candlecross | quest The Eleventh of His Line
+ 26    50    5    0    0    0     6  Candlecross, The High Numbers | 
+ 27    18   28    0   13    1     0  The High Numbers | 
+ 28    12   41    0    5    1     0  The High Numbers | 
+ 29    19   29    0   11    1     0  The High Numbers | 
