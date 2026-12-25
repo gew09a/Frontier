@@ -1,7 +1,15 @@
-to do 16
-ready 20447
-done 135966
-amberveldtT    1.35 1.56 1.75 1.93 plants 355 OVER
-wyrmspineT     1.81 1.86 1.99 2.27 plants 382 OVER
-highmarch1     2.06 2.37 2.35 1.93 plants 396 OVER
-sunscar1       1.64 1.23 1.56 1.68 plants 350 OVER
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 79355ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 72468ms
+     ✓ remembers who was killed, also while nobody is there 734ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 5026ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  23:43:54
+   Duration  84.62s (tests 94%, transform 5%, import 1%)
+
