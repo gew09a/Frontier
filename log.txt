@@ -1,405 +1,372 @@
-   6 the server is up
-  32 in the world
-  48 # 001-00.00-level-10.jpg L10 100% at 196,35.3,-148 barrowfield near 10 | 
-  48      quests: The Dawnhold Road See Reeve Alda Marrin 330 m
-  48      prompt: F Talk to Brother Cassian
-  48      news: The Evening Service A bell, and nobody at the rope || The Barrowfield Discovered. +182 experience
-  51 # 002-00.00-area-barrowfield.jpg L10 100% at 196,35.3,-148 barrowfield near 17 | 
-  51      quests: The Dawnhold Road See Reeve Alda Marrin 330 m
-  51      prompt: F Talk to Brother Cassian
-  51      news: The Evening Service A bell, and nobody at the rope
-  55 # 003-00.00-new-work.jpg L10 100% at 196,35.3,-148 barrowfield near 19 | to Reeve Alda Marrin
-  55      quests: The Dawnhold Road See Reeve Alda Marrin 330 m
-  55      prompt: F Talk to Brother Cassian
-  55      news: The Evening Service 0 of 9 He is calling Edric Marrin
-  67 # 004-00.06-area-redsash.jpg L10 100% at 164,32.9,-140 redsash near 10 | to Reeve Alda Marrin
-  67      quests: The Dawnhold Road See Reeve Alda Marrin 310 m
-  67      news: The Evening Service 0 of 9 Stand beside the one he calls
-  92 # 005-00.25-area-northwatch.jpg L10 100% at 49,26.6,-121 northwatch near 12 | to Reeve Alda Marrin
-  92      quests: The Dawnhold Road See Reeve Alda Marrin 250 m
-  92      prompt: F Talk to A Man in a Good Shirt
- 108 # 006-00.35-area-crossways.jpg L10 100% at 7,19.7,-72 crossways near 13 | to Reeve Alda Marrin
- 108      quests: The Dawnhold Road See Reeve Alda Marrin 200 m
- 137 # 007-00.56-area-larkwell.jpg L10 100% at 1,7.7,69 larkwell near 11 | to Reeve Alda Marrin
- 137      quests: The Dawnhold Road See Reeve Alda Marrin 55 m
- 152 # 008-01.05-talk.jpg L10 100% at 3,8.1,123 larkwell near 55 | to Reeve Alda Marrin
- 152      quests: The Dawnhold Road See Reeve Alda Marrin You are here
- 152      news: Larkwell Safe ground
- 152      window: Reeve Alda Marrin Reeve of Larkwell The Dawnhold Road You're going to outgrow us. I've seen the look before. In Dawnhold whole towns are built in a season and burned in a night. Find Carter Bram on the Dawnhold Road The Dawnhold Road, safe ground Reward +355 experience 2 23 4 2 AcceptEnter
- 179 # 009-01.26-on-the-way.jpg L10 100% at 139,6.4,106  near 10 | to Carter Bram
- 179      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 160 m
- 179      news: Half Price Somebody is hurrying after you, holding something up
- 190 # 010-01.31-area-stillmere.jpg L10 100% at 166,6.0,109 stillmere near 11 | to Carter Bram
- 190      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 130 m
- 190      news: Half Price He is still holding it up. It is a left one.
- 207 # 011-01.43-area-dawnroad.jpg L10 100% at 237,11.1,137 dawnroad near 9 | to Carter Bram
- 207      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road 55 m
- 219 # 012-01.51-talk.jpg L10 100% at 289,15.6,143 dawnroad near 5 | to Carter Bram
- 219      quests: The Dawnhold Road Find Carter Bram on the Dawnhold Road You are here
- 219      news: The Dawnhold Road Safe ground
- 219      window: Carter Bram The Dawnhold Coach The Dawnhold Road Larkwell pays, does it? That'd be a first. Reward +355 experience 2 23 4 2 I came as askedEnter BackEsc
- 225 # 013-01.53-new-work.jpg L10 100% at 287,15.4,141 dawnroad near 6 | to Brother Cassian
- 225      quests: The Hollow King See Brother Cassian 300 m
- 225      news: The Dawnhold Road Safe ground || The Dawnhold Road Complete. +355 experience, 2s 23c, 4 × Posy's Stew, 2 × Healing Draught || Carter Bram I drive back as well! I've not had much call for it!
- 251 # 014-02.13-on-the-way.jpg L10 100% at 177,1.8,85 stillmere near 9 | to Brother Cassian
- 251      quests: The Hollow King See Brother Cassian 240 m
- 251      news: Stillmere Levels 5 to 6
- 281 # 015-02.36-area-lookout.jpg L10 100% at 180,23.7,-52 lookout near 15 | fighting Host Bowman 456/456, my life 100%
- 281      quests: The Hollow King See Brother Cassian 100 m
- 312 # 016-03.01-fight-levyman.jpg L10 74% at 192,32.4,-119 lookout near 13 | fighting Host Levyman 241/486, my life 74%
- 312      quests: The Hollow King See Brother Cassian 30 m
- 312      news: The Lookout Level 8
- 324 # 017-03.10-talk.jpg L10 70% at 196,35.3,-148 barrowfield near 10 | to Brother Cassian
- 324      quests: The Hollow King See Brother Cassian You are here
- 324      news: The Evening Service A bell, and nobody at the rope || 23 Healing Draught
- 324      window: Brother Cassian Keeper of the Barrows The Hollow King He's in his chair up there, with a hole where they took his heart out, to be sure. When it's done, tell the Reeve. The Hollow King slain Thornkeep, levels 9 to 10 Better with a friend Reward +1060 experience 6 70 One of these, when it is done AcceptEnter
- 348 # 018-03.31-on-the-way.jpg L10 100% at 75,29.1,-134 redsash near 6 | to The Hollow King
- 348      quests: The Hollow King The Hollow King slain 180 m
- 348      news: Redsash Hold Levels 8 to 9
- 371 # 019-03.49-area-thornkeep.jpg L10 85% at 4,34.7,-167 thornkeep near 3 | to The Hollow King
- 371      quests: The Hollow King The Hollow King slain 120 m
- 371      news: 22
- 397 # 020-04.10-fight-skeleton.jpg L10 79% at -30,50.2,-210 thornkeep near 11 | fighting Barrow Skeleton 329/614, my life 79%
- 397      quests: The Hollow King The Hollow King slain 65 m
- 397      news: Thornkeep Levels 9 to 10
- 425      HELPED: nearly dead, healed: Barrow Guardian 10
- 433 # 021-04.40-on-the-way.jpg L10 95% at -34,54.0,-259 thornkeep near 11 | fighting The Hollow King 2215/2215, my life 95%
- 433      quests: The Hollow King The Hollow King slain 17 m
- 433      news: Thornkeep Levels 9 to 10
- 450 # 022-04.53-fight-hollow_king.jpg L10 86% at -38,54.0,-276 thornkeep near 7 | fighting The Hollow King 1314/2215, my life 86%
- 450      quests: The Hollow King The Hollow King slain Right here
- 450      news: Thornkeep Levels 9 to 10
- 450      CUT OFF: uf__title: Last Lord of Thornkeep
- 464 # 023-05.01-fight-hollow_king.jpg L10 72% at -39,54.0,-277 thornkeep near 7 | fighting The Hollow King 559/2215, my life 72%
- 464      quests: The Hollow King The Hollow King slain Right here
- 464      news: Thornkeep Levels 9 to 10
- 464      CUT OFF: uf__title: Last Lord of Thornkeep
- 471      HELPED: nearly dead, healed: Barrow Skeleton 7, Barrow Skeleton 7
- 500 # 024-05.31-on-the-way.jpg L10 100% at -10,28.7,-152  near 5 | to Reeve Alda Marrin
- 500      quests: The Hollow King Return to Reeve Alda Marrin 280 m
- 535 # 025-06.01-on-the-way.jpg L10 100% at -2,5.4,40 crossways near 6 | to Reeve Alda Marrin
- 535      quests: The Hollow King Return to Reeve Alda Marrin 85 m
- 535      news: The Old North Road Level 6
- 556 # 026-06.14-talk.jpg L10 100% at 3,8.1,123 larkwell near 56 | to Reeve Alda Marrin
- 556      quests: The Hollow King Return to Reeve Alda Marrin You are here
- 556      news: Larkwell Safe ground
- 556      window: Reeve Alda Marrin Reeve of Larkwell The Hollow King "Thornkeep, last lord of." My grandmother left that line open, and my mother, and I've had the pen in my hand for forty years. There. Reward +1060 experience 6 70 Choose one 1 2 3 On you Swarmlord's Axe +1 Power, −13 Health, +7 Critical Hand it in and put it onEnter Hand it in
- 561 # 027-06.14-talk.jpg L10 103% at 3,8.1,123 larkwell near 56 | to Reeve Alda Marrin
- 561      quests: The Hollow King Return to Reeve Alda Marrin You are here
- 561      news: Larkwell Safe ground
- 561      window: Reeve Alda Marrin Reeve of Larkwell The book of the bounds, page 11 of 11 Once Round: The Last Page That's everybody in the vale, and they've all signed. There's one page left over. There always is. It isn't for signing. Show it to Pip. Show Pip the last page Larkwell, safe ground Bring the book back to Alda Larkwell, safe ground Reward +1060 experience 6 70 Twice Round, Nailed +8 Armor, +9 Health, −2 Critical AcceptEnter
- 566 # 028-06.14-loot.jpg L10 100% at 3,8.1,123 larkwell near 56 | to Reeve Alda Marrin
- 566      quests: Once Round: The Last Page See Reeve Alda Marrin You are here
- 566      news: Larkwell Safe ground || The Hollow King Complete. +1060 experience, 6s 70c
- 566      window: Loot Swarmlord's Axe You are wearing this Worn
- 572 # 029-06.15-settings.jpg L10 100% at 3,8.1,123 larkwell near 56 | to Pip
- 572      quests: Once Round: The Last Page Show Pip the last page 8 m
- 572      prompt: F Talk to Reeve Alda Marrin
- 572      news: Larkwell Safe ground || Once Round: The Last Page Show Pip the last page
- 572      window: Settings Sound Volume 80% Effects 100% Look F · Frontier As before A · Weathered B · Windswept C · Bold D · Dark painting E · Ink and wash Grass in the wind, clear warm colours, weathered walls. "As before" loads the game again. View Camera shake Reduce flashing Softer hits, steady warnings Shadows Turn off for more speed Soft shade and glow Turn off for more speed Weather Showers, snow and dust that come and go HUD size 100% Mouse Sensitivity 1.0× Game Leave world Back to your characters. Everything is saved. If you leave in the middle of a fight, your character stands there for a few more seconds. Keys Move W A S D Move, the other hand ↑ ← ↓ → Jump Space Turn the camera Shift ← → ↑ ↓ Action bar 1 – = Second bar Shift 1 – = Use on yourself Alt 1 – = Fly down X Mount up and fly (dev) F9 Auto-attack T Interact / loot F Next enemy Tab Previous enemy Shift Tab Target yourself F1 Target party member 2 F2 Target party member 3 F3 Target party member 4 F4 Target party member 5 F5 Stop cast / clear target Esc Character C Bag B I Abilities P Talents N Map M Quests L Settlement U Finds J Chat Enter Rise again when dead R Enter Close window, open settings Esc
- 572      ON TOP OF EACH OTHER: compass "N NE E SE S SW W NW N NE E" x win.win--settings "Settings Sound Volume 80% "; sign.sign--area "Larkwell Safe ground" x win.win--settings "Settings Sound Volume 80% "; chat "God mode off. The crows ha" x win.win--settings "Settings Sound Volume 80% "; toast "Once Round: The Last Page " x win.win--settings "Settings Sound Volume 80% "; uf.uf--me "Osric 498 498 0 Rage 10" x win.win--settings "Settings Sound Volume 80% "; hb "⇧1 ⇧2 ⇧3 ⇧4 ⇧5 ⇧6 ⇧7 ⇧8 ⇧9" x win.win--settings "Settings Sound Volume 80% "; xp "+1,060 experience" x win.win--settings "Settings Sound Volume 80% "; prompt "F Talk to Reeve Alda Marri" x win.win--settings "Settings Sound Volume 80% "
- 577 # 030-06.15-new-work.jpg L10 100% at 3,8.1,123 larkwell near 55 | to Pip
- 577      quests: Once Round: The Last Page Show Pip the last page 8 m
- 577      prompt: F Talk to Reeve Alda Marrin
- 577      news: Larkwell Safe ground || Reeve Alda Marrin He can't read! That's all right! Neither can Odo!
- 586 # 031-06.16-talk.jpg L10 100% at -2,8.1,125 larkwell near 57 | to Pip
- 586      quests: Once Round: The Last Page Return to Reeve Alda Marrin Right here
- 586      news: Larkwell Safe ground
- 586      window: Pip Nobody's Apprentice He turns every one of them over. He does Odo's O in the air with his finger. He smells the thumb. "What's on this one?" Nothing, yet. "Then that's mine," he says. 1 What the Fox Left Level 1
- 593 # 032-06.17-talk.jpg L10 100% at 1,8.1,125 larkwell near 55 | to Reeve Alda Marrin
- 593      quests: Once Round: The Last Page Return to Reeve Alda Marrin You are here
- 593      news: Larkwell Safe ground
- 593      window: Reeve Alda Marrin Reeve of Larkwell The book of the bounds, page 11 of 11 Once Round: The Last Page Then I'll keep it for him, until he's bigger than the book. You're on the other page now, with the ones who did dragons. You're the only one on it who walked. Reward +1060 experience 6 70 On you Twice Round, Nailed +8 Armor, +9 Health, −2 Critical Hand it in and put it onEnter Hand it in
- 599 # 033-06.17-loot.jpg L10 98% at 1,8.1,125 larkwell near 54 | to Reeve Alda Marrin
- 599      quests: Once Round: The Last Page Return to Reeve Alda Marrin You are here
- 599      news: Larkwell Safe ground
- 599      window: Loot Twice Round, Nailed You are wearing this Worn
- 605 # 034-06.18-new-work.jpg L10 100% at 1,8.1,125 larkwell near 54 | to Foreman Dunn
- 605      quests: Nineteen Kitchens See Foreman Dunn 190 m
- 605      prompt: F Talk to Reeve Alda Marrin
- 605      news: Larkwell Safe ground || Once Round: The Last Page Complete. +1060 experience, 6s 70c
- 625 # 035-06.31-on-the-way.jpg L10 100% at -85,6.9,103  near 8 | to Foreman Dunn
- 625      quests: Nineteen Kitchens See Foreman Dunn 100 m
- 625      news: Toll Something small is running after you
- 641 # 036-06.40-area-candlepit.jpg L10 100% at -134,12.2,74 candlepit near 13 | to Foreman Dunn
- 641      quests: Nineteen Kitchens See Foreman Dunn 45 m
- 641      news: Toll He has gone back to the beginning, to see whether anybody else is coming.
- 653 # 037-06.47-talk.jpg L10 100% at -174,16.8,58 candlepit near 12 | to Foreman Dunn
- 653      quests: Nineteen Kitchens See Foreman Dunn You are here
- 653      news: Candlepit Quarry Levels 6 to 7
- 653      window: Foreman Dunn Candlepit Quarry Pike, Hallam, both the Dowsetts, Little Arthur, who's six foot four. I say them on the way up and I say them on the way down. 1 Nineteen Kitchens 2 What They Burn Level 7 3 Lord of Candles Level 7
- 657 # 038-06.47-talk.jpg L10 100% at -174,16.8,58 candlepit near 12 | to Foreman Dunn
- 657      quests: Nineteen Kitchens See Foreman Dunn You are here
- 657      news: Candlepit Quarry Levels 6 to 7
- 657      window: Foreman Dunn Candlepit Quarry Nineteen Kitchens The same nineteen kitchens, again. In Hollowdown there's a woman by the milestone who writes down whatever comes by. Take her the list. Take the list to the milestone in Hollowdown Third Milestone, safe ground Reward +440 experience 2 79 One of these, when it is done 4 3 AcceptEnter BackEsc
- 664      in the way: -181.5,62.9 towards -2601,1501
- 671      in the way: -205.9,82.9 towards -2601,1501
- 672      in the way: -205.9,82.9 towards -2601,1501
- 683 # 039-07.05-area-hives.jpg L10 100% at -237,17.4,107 hives near 7 | to Ilse Garrod
- 683      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 530 m
- 717 # 040-07.35-on-the-way.jpg L10 100% at -320,34.1,192  near 2 | to Ilse Garrod
- 717      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 610 m
- 750 # 041-08.05-on-the-way.jpg L10 100% at -320,30.1,288  near 2 | to Ilse Garrod
- 750      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 630 m
- 762      in the way: -319.6,319.6 towards -2601,1501
- 765      in the way: -319.6,319.6 towards -2601,1501
- 766      in the way: -319.6,319.6 towards -2601,1501
- 769      in the way: -319.6,319.6 towards -2601,1501
- 770      in the way: -319.6,319.6 towards -2601,1501
- 773      in the way: -319.6,319.6 towards -2601,1501
- 774      in the way: -319.6,319.6 towards -2601,1501
- 777      in the way: -319.6,319.5 towards -2601,1501
- 779      in the way: -319.6,319.5 towards -2601,1501
- 783 # 042-08.35-on-the-way.jpg L10 100% at -320,26.4,320  near 1 | to Ilse Garrod
- 783      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 640 m
- 785      in the way: -319.6,319.6 towards -2601,1501
- 786      in the way: -319.6,319.6 towards -2601,1501
- 789      in the way: -319.6,319.6 towards -2601,1501
- 790      in the way: -319.6,319.6 towards -2601,1501
- 793      in the way: -319.6,319.5 towards -2601,1501
- 794      in the way: -319.6,319.5 towards -2601,1501
- 797      in the way: -319.6,319.6 towards -2601,1501
- 798      in the way: -319.6,319.6 towards -2601,1501
- 801      in the way: -319.6,319.5 towards -2601,1501
- 802      in the way: -319.6,319.5 towards -2601,1501
- 805      in the way: -319.6,319.6 towards -2601,1501
- 806      in the way: -319.6,319.6 towards -2601,1501
- 809      in the way: -319.6,319.5 towards -2601,1501
- 810      in the way: -319.6,319.5 towards -2601,1501
- 813      in the way: -319.6,319.6 towards -2601,1501
- 816 # 043-09.05-on-the-way.jpg L10 100% at -320,28.3,320  near 1 | to Ilse Garrod
- 816      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 640 m
- 817      in the way: -319.6,319.6 towards -2601,1501
- 820      in the way: -319.6,319.6 towards -2601,1501
- 821      in the way: -319.6,319.6 towards -2601,1501
- 824      in the way: -319.6,319.5 towards -2601,1501
- 825      in the way: -319.6,319.5 towards -2601,1501
- 828      in the way: -319.6,319.5 towards -2601,1501
- 830      in the way: -319.6,319.5 towards -2601,1501
- 832      in the way: -319.6,319.6 towards -2601,1501
- 834      in the way: -319.6,319.6 towards -2601,1501
- 836      in the way: -319.6,319.5 towards -2601,1501
- 838      in the way: -319.6,319.5 towards -2601,1501
- 840      in the way: -319.6,319.5 towards -2601,1501
- 842      in the way: -319.6,319.5 towards -2601,1501
- 844      in the way: -319.6,319.6 towards -2601,1501
- 848 # 044-09.35-on-the-way.jpg L10 100% at -320,26.4,320  near 1 | to Ilse Garrod
- 848      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 640 m
- 850      in the way: -319.6,319.6 towards -2601,1501
- 852      in the way: -319.6,319.5 towards -2601,1501
- 854      in the way: -319.6,319.5 towards -2601,1501
- 856      in the way: -319.6,319.5 towards -2601,1501
- 858      in the way: -319.6,319.5 towards -2601,1501
- 861      in the way: -319.6,319.5 towards -2601,1501
- 862      in the way: -319.6,319.6 towards -2601,1501
- 865      in the way: -319.6,319.6 towards -2601,1501
- 866      in the way: -319.6,319.6 towards -2601,1501
- 869      in the way: -319.6,319.5 towards -2601,1501
- 870      in the way: -319.6,319.5 towards -2601,1501
- 873      in the way: -319.6,319.5 towards -2601,1501
- 874      in the way: -319.6,319.6 towards -2601,1501
- 877      in the way: -319.6,319.6 towards -2601,1501
- 881 # 045-10.05-on-the-way.jpg L10 100% at -320,26.4,320  near 1 | to Ilse Garrod
- 881      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 640 m
- 882      in the way: -319.6,319.6 towards -2601,1501
- 885      in the way: -319.6,319.6 towards -2601,1501
- 886      in the way: -319.6,319.6 towards -2601,1501
- 889      in the way: -319.6,319.6 towards -2601,1501
- 890      in the way: -319.6,319.6 towards -2601,1501
- 893      in the way: -319.6,319.6 towards -2601,1501
- 894      in the way: -319.6,319.6 towards -2601,1501
- 897      in the way: -319.6,319.5 towards -2601,1501
- 899      in the way: -319.6,319.5 towards -2601,1501
- 901      in the way: -319.6,319.6 towards -2601,1501
- 903      in the way: -319.6,319.6 towards -2601,1501
- 905      in the way: -319.6,319.6 towards -2601,1501
- 907      in the way: -319.6,319.6 towards -2601,1501
- 909      in the way: -319.6,319.6 towards -2601,1501
- 913 # 046-10.35-on-the-way.jpg L10 100% at -320,26.4,320  near 1 | to Ilse Garrod
- 913      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 640 m
- 915      in the way: -319.6,319.6 towards -2601,1501
- 917      in the way: -319.6,319.6 towards -2601,1501
- 919      in the way: -319.6,319.6 towards -2601,1501
- 921      in the way: -319.6,319.6 towards -2601,1501
- 923      in the way: -319.6,319.6 towards -2601,1501
- 926      in the way: -319.6,319.6 towards -2601,1501
- 927      in the way: -319.6,319.6 towards -2601,1501
- 930      in the way: -319.6,319.6 towards -2601,1501
- 931      in the way: -319.6,319.6 towards -2601,1501
- 934      in the way: -319.6,319.6 towards -2601,1501
- 935      in the way: -319.6,319.6 towards -2601,1501
- 938      in the way: -319.6,319.6 towards -2601,1501
- 940      in the way: -319.6,319.6 towards -2601,1501
- 942      in the way: -319.6,319.6 towards -2601,1501
- 945 # 047-11.05-on-the-way.jpg L10 100% at -320,26.9,320  near 1 | to Ilse Garrod
- 945      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 640 m
- 947      in the way: -319.6,319.6 towards -2601,1501
- 949      in the way: -319.6,319.5 towards -2601,1501
- 951      in the way: -319.6,319.6 towards -2601,1501
- 954      in the way: -319.6,319.5 towards -2601,1501
- 955      in the way: -319.6,319.6 towards -2601,1501
- 958      in the way: -319.6,319.5 towards -2601,1501
- 959      in the way: -319.6,319.6 towards -2601,1501
- 962      in the way: -319.6,319.5 towards -2601,1501
- 963      in the way: -319.6,319.6 towards -2601,1501
- 966      in the way: -319.6,319.5 towards -2601,1501
- 968      in the way: -319.6,319.6 towards -2601,1501
- 971      in the way: -319.6,319.5 towards -2601,1501
- 972      in the way: -319.6,319.6 towards -2601,1501
- 975      in the way: -319.6,319.5 towards -2601,1501
- 978 # 048-11.35-on-the-way.jpg L10 100% at -320,26.4,320  near 1 | to Ilse Garrod
- 978      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 640 m
- 979      in the way: -319.6,319.6 towards -2601,1501
- 982      in the way: -319.6,319.6 towards -2601,1501
- 984      in the way: -319.6,319.6 towards -2601,1501
- 987      in the way: -319.6,319.6 towards -2601,1501
- 988      in the way: -319.6,319.6 towards -2601,1501
- 991      in the way: -319.6,319.6 towards -2601,1501
- 992      in the way: -319.6,319.6 towards -2601,1501
- 995      in the way: -319.6,319.6 towards -2601,1501
- 996      in the way: -319.6,319.6 towards -2601,1501
- 999      in the way: -319.6,319.6 towards -2601,1501
-1000      in the way: -319.6,319.6 towards -2601,1501
-1003      in the way: -319.6,319.5 towards -2601,1501
-1005      in the way: -319.6,319.6 towards -2601,1501
-1008      in the way: -319.6,319.5 towards -2601,1501
-1011 # 049-12.05-on-the-way.jpg L10 100% at -320,26.4,320  near 1 | to Ilse Garrod
-1011      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 640 m
-1012      in the way: -319.6,319.6 towards -2601,1501
-1015      in the way: -319.6,319.5 towards -2601,1501
-1016      in the way: -319.6,319.6 towards -2601,1501
-1019      in the way: -319.6,319.6 towards -2601,1501
-1021      in the way: -319.6,319.6 towards -2601,1501
-1023      in the way: -319.6,319.5 towards -2601,1501
-1025      in the way: -319.6,319.6 towards -2601,1501
-1027      in the way: -319.6,319.5 towards -2601,1501
-1029      in the way: -319.6,319.5 towards -2601,1501
-1032      in the way: -319.6,319.6 towards -2601,1501
-1033      in the way: -319.6,319.6 towards -2601,1501
-1036      in the way: -319.6,319.6 towards -2601,1501
-1037      in the way: -319.6,319.6 towards -2601,1501
-1040      in the way: -319.6,319.6 towards -2601,1501
-1043 # 050-12.35-on-the-way.jpg L10 100% at -320,26.4,320  near 1 | to Ilse Garrod
-1043      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 640 m
-1044      in the way: -319.6,319.6 towards -2601,1501
-1047      in the way: -319.6,319.6 towards -2601,1501
-1048      in the way: -319.6,319.6 towards -2601,1501
-1051      in the way: -319.6,319.6 towards -2601,1501
-1053      in the way: -319.6,319.6 towards -2601,1501
-1055      in the way: -319.6,319.6 towards -2601,1501
-1057      in the way: -319.6,319.6 towards -2601,1501
-1059      in the way: -319.6,319.6 towards -2601,1501
-1061      in the way: -319.6,319.6 towards -2601,1501
-1064      in the way: -319.6,319.6 towards -2601,1501
-1065      in the way: -319.6,319.6 towards -2601,1501
-1068      in the way: -319.6,319.6 towards -2601,1501
-1069      in the way: -319.6,319.6 towards -2601,1501
-1072      in the way: -319.6,319.6 towards -2601,1501
-1075 # 051-13.05-on-the-way.jpg L10 100% at -320,26.4,320  near 1 | to Ilse Garrod
-1075      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 640 m
-1076      in the way: -319.6,319.6 towards -2601,1501
-1079      in the way: -319.6,319.6 towards -2601,1501
-1081      in the way: -319.6,319.6 towards -2601,1501
-1083      in the way: -319.6,319.6 towards -2601,1501
-1085      in the way: -319.6,319.6 towards -2601,1501
-1088      in the way: -319.6,319.6 towards -2601,1501
-1089      in the way: -319.6,319.6 towards -2601,1501
-1092      in the way: -319.6,319.6 towards -2601,1501
-1093      in the way: -319.6,319.6 towards -2601,1501
-1096      in the way: -319.6,319.6 towards -2601,1501
-1097      in the way: -319.6,319.6 towards -2601,1501
-1100      in the way: -319.6,319.6 towards -2601,1501
-1102      in the way: -319.6,319.6 towards -2601,1501
-1104      in the way: -319.6,319.6 towards -2601,1501
-1107 # 052-13.36-on-the-way.jpg L10 100% at -320,26.4,320  near 1 | to Ilse Garrod
-1107      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 640 m
-1109      in the way: -319.6,319.6 towards -2601,1501
-1112      in the way: -319.6,319.6 towards -2601,1501
-1113      in the way: -319.6,319.6 towards -2601,1501
-1116      in the way: -319.6,319.6 towards -2601,1501
-1117      in the way: -319.6,319.6 towards -2601,1501
-1120      in the way: -319.6,319.6 towards -2601,1501
-1121      in the way: -319.6,319.6 towards -2601,1501
-1124      in the way: -319.6,319.5 towards -2601,1501
-1126      in the way: -319.6,319.5 towards -2601,1501
-1128      in the way: -319.6,319.6 towards -2601,1501
-1130      in the way: -319.6,319.6 towards -2601,1501
-1132      in the way: -319.6,319.6 towards -2601,1501
-1134      in the way: -319.6,319.6 towards -2601,1501
-1136      in the way: -319.6,319.6 towards -2601,1501
-1140 # 053-14.06-on-the-way.jpg L10 100% at -320,26.4,320  near 1 | to Ilse Garrod
-1140      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 640 m
-1141      in the way: -319.6,319.6 towards -2601,1501
-1144      in the way: -319.6,319.5 towards -2601,1501
-1145      in the way: -319.6,319.5 towards -2601,1501
-1148      in the way: -319.6,319.6 towards -2601,1501
-1149      in the way: -319.6,319.6 towards -2601,1501
-1152      in the way: -319.6,319.6 towards -2601,1501
-1153      in the way: -319.6,319.6 towards -2601,1501
-1156      in the way: -319.6,319.6 towards -2601,1501
-1158      in the way: -319.6,319.6 towards -2601,1501
-1160      in the way: -319.6,319.6 towards -2601,1501
-1162      in the way: -319.6,319.6 towards -2601,1501
-1164      in the way: -319.6,319.5 towards -2601,1501
-1166      in the way: -319.6,319.5 towards -2601,1501
-1168      in the way: -319.6,319.6 towards -2601,1501
-1172 # 054-14.36-on-the-way.jpg L10 100% at -320,26.4,320  near 1 | to Ilse Garrod
-1172      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 640 m
-1173      in the way: -319.6,319.6 towards -2601,1501
-1176      in the way: -319.6,319.5 towards -2601,1501
-1177      in the way: -319.6,319.5 towards -2601,1501
-1180      in the way: -319.6,319.6 towards -2601,1501
-1182      in the way: -319.6,319.6 towards -2601,1501
-1184      in the way: -319.6,319.6 towards -2601,1501
-1186      in the way: -319.6,319.6 towards -2601,1501
-1188      in the way: -319.6,319.5 towards -2601,1501
-1190      in the way: -319.6,319.5 towards -2601,1501
-1192      in the way: -319.6,319.6 towards -2601,1501
-1194      in the way: -319.6,319.6 towards -2601,1501
-1196      in the way: -319.6,319.5 towards -2601,1501
-1198      in the way: -319.6,319.6 towards -2601,1501
-1201      in the way: -319.6,319.5 towards -2601,1501
-1204 # 055-15.06-on-the-way.jpg L10 100% at -320,26.4,320  near 1 | to Ilse Garrod
-1204      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 640 m
-1206      in the way: -319.6,319.6 towards -2601,1501
-1209      in the way: -319.6,319.5 towards -2601,1501
-1210      in the way: -319.6,319.5 towards -2601,1501
-1213      in the way: -319.6,319.5 towards -2601,1501
-1214      in the way: -319.6,319.5 towards -2601,1501
-1217      in the way: -319.6,319.6 towards -2601,1501
-1218      in the way: -319.6,319.6 towards -2601,1501
-1221      in the way: -319.6,319.5 towards -2601,1501
-1222      in the way: -319.6,319.5 towards -2601,1501
-1225      in the way: -319.6,319.5 towards -2601,1501
-1226      in the way: -319.6,319.6 towards -2601,1501
-1229      in the way: -319.6,319.6 towards -2601,1501
-1230      in the way: -319.6,319.6 towards -2601,1501
-1233      in the way: -319.6,319.5 towards -2601,1501
-1237 # 056-15.36-on-the-way.jpg L10 100% at -320,26.4,320  near 1 | to Ilse Garrod
-1237      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 640 m
-1239      in the way: -319.6,319.6 towards -2601,1501
-1241      in the way: -319.6,319.5 towards -2601,1501
-1243      in the way: -319.6,319.5 towards -2601,1501
-1245      in the way: -319.6,319.5 towards -2601,1501
-1247      in the way: -319.6,319.5 towards -2601,1501
-1249      in the way: -319.6,319.5 towards -2601,1501
-1251      in the way: -319.6,319.5 towards -2601,1501
-1254      in the way: -319.6,319.5 towards -2601,1501
-1255      in the way: -319.6,319.6 towards -2601,1501
-1258      in the way: -319.6,319.5 towards -2601,1501
-1259      in the way: -319.6,319.5 towards -2601,1501
-1262      in the way: -319.6,319.6 towards -2601,1501
-1263      in the way: -319.6,319.6 towards -2601,1501
-1266      in the way: -319.6,319.5 towards -2601,1501
-1270 # 057-16.06-on-the-way.jpg L10 100% at -320,26.4,320  near 1 | to Ilse Garrod
-1270      quests: Nineteen Kitchens Take the list to the milestone in Hollowdown 640 m
-1271      in the way: -319.6,319.6 towards -2601,1501
-1274      in the way: -319.6,319.6 towards -2601,1501
-1275      in the way: -319.6,319.6 towards -2601,1501
-1278      in the way: -319.6,319.6 towards -2601,1501
-1279      in the way: -319.6,319.6 towards -2601,1501
-1282      in the way: -319.6,319.6 towards -2601,1501
-1284      in the way: -319.6,319.6 towards -2601,1501
-1286      in the way: -319.6,319.6 towards -2601,1501
-1288      in the way: -319.6,319.6 towards -2601,1501
-1290 the end {"played":986666.6666665256,"deaths":0,"level":10,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:lake","tale:nets","tale:across","tale:lamps","tale:half","tale:wolves","tale:assessor","tale:quarry","tale:burrowkin","tale:powder","tale:warden","tale:spinners","tale:birds","tale:north","tale:sashes","tale:signal","tale:barrows","tale:bones","tale:words","tale:crown","tale:deserter","tale:eggs","tale:levy","tale:orders","tale:stolen","tale:receipts","tale:rusk","tale:grole","tale:code","tale:crossed_out","tale:roll","tale:road","tale:king","tale:book"],"log":["tale:nineteen ready 0"]}
+   9 the server is up
+  41 in the world
+  69 # 001-00.00-level-5.jpg L5 100% at 112,12.8,184 southwood near 8 | 
+  69      quests: Once Round: Stillmere See Jory Wick 7 m
+  69      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
+  69      news: The Southwood Levels 4 to 5 Old oaks and no birdsong, and one tree older than the vale. Wolves hunt under them, bears further in. || The Southwood Discovered. +92 experience
+  74 # 002-00.00-area-southwood.jpg L5 100% at 112,12.8,184 southwood near 11 | 
+  74      quests: Once Round: Stillmere See Jory Wick 7 m
+  74      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
+  74      news: The Southwood Levels 4 to 5
+  81 # 003-00.00-new-work.jpg L5 100% at 112,12.8,184 southwood near 11 | to Jory Wick
+  81      quests: Once Round: Stillmere See Jory Wick 7 m
+  81      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
+  81      news: The Southwood Levels 4 to 5
+  91 # 004-00.01-talk.jpg L5 100% at 117,13.0,186 southwood near 8 | to Jory Wick
+  91      quests: Once Round: Stillmere See Jory Wick You are here
+  91      news: The Southwood Levels 4 to 5
+  91      window: Jory Wick Trapper The book of the bounds, page 4 of 11 Once Round: Stillmere Old Hesk's next, at the lake. He's two carts late with the fish. Go by the Smoulder, and see whose smoke that is. See whose smoke it is The Smoulder, level 4 Find Old Hesk at Stillmere Stillmere, levels 5 to 6 Reward +255 experience 47 AcceptEnter
+ 117 # 005-00.15-area-smoulder.jpg L5 100% at 207,20.8,195 smoulder near 13 | to Bet Ashlock
+ 117      quests: Once Round: Stillmere See whose smoke it is 30 m
+ 117      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
+ 131 # 006-00.19-talk.jpg L5 100% at 233,22.0,195 smoulder near 11 | to Bet Ashlock
+ 131      quests: Once Round: Stillmere Return to Old Hesk 150 m
+ 131      news: The Smoulder Level 4
+ 131      window: Bet Ashlock Charcoal That's far enough. It doesn't go to the grey ones? Then I'll put a cross. I can write. I'd sooner nobody knew it. 1 Three Bowls
+ 137 # 007-00.19-talk.jpg L5 100% at 233,22.0,195 smoulder near 11 | to Bet Ashlock
+ 137      quests: Once Round: Stillmere Return to Old Hesk 150 m
+ 137      news: The Smoulder Level 4 || Once Round: Stillmere Done. Return to Old Hesk
+ 137      window: Bet Ashlock Charcoal Three Bowls You saw three bowls. The grey ones take anybody over fifteen. Ned's sixteen in May. There's a woman in Larkwell who writes down who's dead. Ask the Reeve to tell a lie Larkwell, safe ground Reward +300 experience 55 AcceptEnter
+ 149 # 008-00.19-new-work.jpg L5 100% at 233,22.0,195 smoulder near 12 | to Reeve Alda Marrin
+ 149      quests: Once Round: Stillmere Done 150 m || Three Bowls Ask the Reeve to tell a lie 240 m
+ 149      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
+ 149      prompt: F Talk to Bet Ashlock
+ 187 # 009-00.45-on-the-way.jpg L5 100% at 96,10.1,136  near 4 | to Reeve Alda Marrin
+ 187      quests: Once Round: Stillmere Done 100 m || Three Bowls Ask the Reeve to tell a lie 95 m
+ 187      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
+ 208 # 010-00.52-area-larkwell.jpg L5 100% at 57,8.1,121 larkwell near 15 | to Reeve Alda Marrin
+ 208      quests: Once Round: Stillmere Done 130 m || Three Bowls Ask the Reeve to tell a lie 55 m
+ 208      hint: × Learn something You can pay for a lesson. Magister Quillon teaches your trade in Larkwell.
+ 233 # 011-01.04-talk.jpg L5 100% at -16,8.0,140 larkwell near 41 | to Magister Quillon
+ 233      quests: Once Round: Stillmere Done 200 m || Three Bowls Ask the Reeve to tell a lie 25 m
+ 233      news: Larkwell Safe ground
+ 233      window: Magister Quillon Mage Trainer Any fool can start a fire. I had a colleague who couldn't stop one. This tower used to have a twin. 1 He Has Never Complained Level 1 2 Teach me One lesson is open to you
+ 247 # 012-01.05-trainer.jpg L5 100% at -16,8.0,140 larkwell near 43 | to Magister Quillon
+ 247      quests: Once Round: Stillmere Done 200 m || Three Bowls Ask the Reeve to tell a lie 25 m
+ 247      news: Larkwell Safe ground
+ 247      window: Magister Quillon Lessons for a mage 1 Firebolt II Damage 50–56 53–60 Learn 1 50 Later Arcane Blast II Level 6 Frost Nova II Level 7 Hush II Level 8 Meteor II Level 9 Rime Lance II Level 12 Ember Brand II Level 14 Glass Ward II Level 16 Hoarfrost II Level 25 You have 3 Talents: 1 to spend
+ 261 # 013-01.06-trainer.jpg L5 100% at -16,8.0,140 larkwell near 42 | to Magister Quillon
+ 261      quests: Once Round: Stillmere Done 200 m || Three Bowls Ask the Reeve to tell a lie 25 m
+ 261      news: Larkwell Safe ground || You have got better at it Firebolt II Hurl a bolt of fire for 53–60 damage. Still on 1
+ 261      window: Magister Quillon Lessons for a mage Firebolt II is yours Nothing more for you today. Go and use what you know. Later Arcane Blast II Level 6 Frost Nova II Level 7 Hush II Level 8 Meteor II Level 9 Firebolt III Level 10 Rime Lance II Level 12 Ember Brand II Level 14 Glass Ward II Level 16 Hoarfrost II Level 25 You have 1 50 Talents: 1 to spend
+ 279 # 014-01.10-talk.jpg L5 100% at 1,8.1,126 larkwell near 54 | to Reeve Alda Marrin
+ 279      quests: Once Round: Stillmere Done 180 m || Three Bowls Ask the Reeve to tell a lie You are here
+ 279      news: Larkwell Safe ground
+ 279      window: Reeve Alda Marrin Reeve of Larkwell Three Bowls Shut the door first. Edmund. Ashlock. There. "Of a fever." Reward +300 experience 55 I came as askedEnter
+ 290 # 015-01.11-new-work.jpg L5 100% at 1,8.1,126 larkwell near 54 | to Old Hesk
+ 290      quests: Once Round: Stillmere Return to Old Hesk 180 m
+ 290      prompt: F Talk to Reeve Alda Marrin
+ 290      news: Larkwell Safe ground
+ 315 # 016-01.22-on-the-way.jpg L5 100% at 76,9.0,111  near 7 | to Old Hesk
+ 315      quests: Once Round: Stillmere Return to Old Hesk 100 m
+ 340 # 017-01.35-area-stillmere.jpg L5 100% at 155,3.9,95 stillmere near 12 | to Old Hesk
+ 340      quests: Once Round: Stillmere Return to Old Hesk 35 m
+ 354 # 018-01.40-talk.jpg L5 100% at 169,1.8,65 stillmere near 9 | to Old Hesk
+ 354      quests: Once Round: Stillmere Return to Old Hesk You are here
+ 354      news: Stillmere Levels 5 to 6
+ 354      window: Old Hesk Fisher The book of the bounds, page 4 of 11 Once Round: Stillmere I've not had a line in since they took my nephew off the dock. Boglings. Reward +255 experience 47 Hand it inEnter BackEsc
+ 363 # 019-01.40-talk.jpg L5 100% at 169,1.8,65 stillmere near 9 | to Old Hesk
+ 363      quests: Once Round: Stillmere Return to Old Hesk You are here
+ 363      news: Stillmere Levels 5 to 6
+ 363      window: Old Hesk Fisher Sixty years I've taken from this lake. I suppose it was keeping count. 1 Cut Loose 2 It Washed Up 3 Show me your wares
+ 371 # 020-01.40-talk.jpg L5 100% at 169,1.8,65 stillmere near 9 | to Old Hesk
+ 371      quests: Cut Loose See Old Hesk You are here
+ 371      news: Stillmere Levels 5 to 6
+ 371      window: Old Hesk Fisher Cut Loose Four nets, gone over to the far side. My nephew went under with them, and I'd like to know he's not still in one. Nets hauled in The Far Shore, level 5 3 What comes after that, one will see then. Reward +450 experience 1 4 One of these, when it is done AcceptEnter BackEsc
+ 379 # 021-01.40-talk.jpg L5 100% at 169,1.8,65 stillmere near 9 | to Old Hesk
+ 379      quests: Cut Loose See Old Hesk You are here
+ 379      news: Stillmere Levels 5 to 6
+ 379      window: Old Hesk Fisher It Washed Up There's a woman stuck on the far side. She had the ferry. Give her this. Smoked eel, and dry socks. Find somebody on the Far Shore The Far Shore, level 5 Reward +315 experience 73 AcceptEnter BackEsc
+ 388 # 022-01.41-new-work.jpg L5 100% at 169,1.8,65 stillmere near 8 | to Cut Loose
+ 388      quests: Cut Loose Nets hauled in 0/3 75 m
+ 388      news: Stillmere Levels 5 to 6 || Cut Loose Nets hauled in
+ 396 # 023-01.41-new-work.jpg L5 100% at 169,1.8,65 stillmere near 8 | to Moll Harrow
+ 396      quests: Cut Loose 0/3 75 m || It Washed Up Find somebody on the Far Shore 110 m
+ 396      prompt: F Talk to Old Hesk
+ 396      news: Stillmere Levels 5 to 6 || It Washed Up Find somebody on the Far Shore
+ 426 # 024-01.58-fight-bogling_caller.jpg L5 100% at 234,8.7,125 stillmere near 10 | fighting Bogling Tidecaller 86/288, my life 100%
+ 426      quests: Cut Loose 0/3 55 m || It Washed Up Find somebody on the Far Shore 45 m
+ 426      news: Stillmere Levels 5 to 6
+ 442 # 025-02.03-area-farshore.jpg L5 100% at 260,0.4,103 farshore near 11 | to Moll Harrow
+ 442      quests: Cut Loose 0/3 20 m || It Washed Up Find somebody on the Far Shore 9 m
+ 442      prompt: F Talk to Something in a Net
+ 452 # 026-02.04-talk.jpg L5 100% at 267,0.5,101 farshore near 11 | to Moll Harrow
+ 452      quests: Cut Loose 0/3 18 m || It Washed Up Find somebody on the Far Shore You are here
+ 452      news: The Far Shore Level 5 A strip of shingle under the cliffs. The ferry stopped here, and so did the ferrywoman.
+ 452      window: Moll Harrow Ferry, on the Wrong Side It Washed Up Washed up, did it? With the socks rolled in a pair? Reward +315 experience 73 I came as askedEnter
+ 459 # 027-02.05-talk.jpg L5 100% at 267,0.5,101 farshore near 12 | to Moll Harrow
+ 459      quests: Cut Loose 0/3 17 m || It Washed Up Find somebody on the Far Shore You are here
+ 459      news: The Far Shore Level 5
+ 459      window: Moll Harrow Ferry, on the Wrong Side It's nice and quiet over here. I hate it. 1 What the Lake Dragged In 2 For the Boats
+ 465 # 028-02.05-talk.jpg L5 100% at 267,0.5,101 farshore near 12 | to Moll Harrow
+ 465      quests: Cut Loose Nets hauled in 0/3 17 m
+ 465      news: The Far Shore Level 5
+ 465      window: Moll Harrow Ferry, on the Wrong Side What the Lake Dragged In They sit along here in rows, looking over at his side, the way people wait in church. Boglings slain The Far Shore, level 5 8 Reward +450 experience 1 4 One of these, when it is done 6 AcceptEnter BackEsc
+ 471 # 029-02.05-talk.jpg L5 100% at 267,0.5,101 farshore near 12 | to Moll Harrow
+ 471      quests: Cut Loose Nets hauled in 0/3 17 m
+ 471      news: The Far Shore Level 5
+ 471      window: Moll Harrow Ferry, on the Wrong Side For the Boats The boglings won't have a light, it shows them what they look like. Light me five. It's for the boats. Lamps lit round the water Stillmere, levels 5 to 6 5 Reward +450 experience 1 4 5 AcceptEnter BackEsc
+ 478 # 030-02.05-new-work.jpg L5 100% at 267,0.5,101 farshore near 12 | fighting Bogling Tidecaller 288/288, my life 100%
+ 478      quests: Cut Loose 0/3 17 m || What the Lake Dragged In 0/8 25 m || For the Boats Lamps lit round the water 0/5 Right here
+ 478      prompt: F Light the lamp
+ 478      news: The Far Shore Level 5 || What the Lake Dragged In Boglings slain
+ 478      CUT OFF: quest__name: What the Lake Dragged In
+ 484 # 031-02.05-new-work.jpg L5 100% at 267,0.5,101 farshore near 12 | fighting Bogling Tidecaller 288/288, my life 100%
+ 484      quests: Cut Loose 0/3 17 m || What the Lake Dragged In 0/8 25 m || For the Boats Lamps lit round the water 0/5 Right here
+ 484      prompt: F Light the lamp
+ 484      news: The Far Shore Level 5 || For the Boats Lamps lit round the water
+ 484      CUT OFF: quest__name: What the Lake Dragged In
+ 524 # 032-02.33-on-the-way.jpg L5 100% at 218,0.0,112 stillmere near 5 | at work on Shore Lamp
+ 524      quests: Cut Loose 0/3 60 m || What the Lake Dragged In 1/8 70 m || For the Boats Lamps lit round the water 4/5 16 m
+ 524      news: Stillmere Levels 5 to 6 || For the Boats Lamps lit round the water 4/5
+ 524      CUT OFF: quest__name: What the Lake Dragged In
+ 549 # 033-02.48-talk.jpg L5 100% at 169,1.7,65 stillmere near 11 | to Old Hesk
+ 549      quests: Cut Loose 0/3 75 m || What the Lake Dragged In 1/8 45 m || For the Boats Return to Old Hesk You are here
+ 549      news: Stillmere Levels 5 to 6
+ 549      window: Old Hesk Fisher For the Boats She's put hers out, look, and lit it again. That's "goodnight". Reward +450 experience 1 4 5 Hand it inEnter BackEsc
+ 549      CUT OFF: quest__name: What the Lake Dragged In
+ 558 # 034-02.49-new-work.jpg L5 100% at 169,1.7,65 stillmere near 9 | to Cut Loose
+ 558      quests: Cut Loose Nets hauled in 0/3 75 m || What the Lake Dragged In 1/8 40 m
+ 558      prompt: F Talk to Old Hesk
+ 558      CUT OFF: quest__name: What the Lake Dragged In
+ 584 # 035-03.04-on-the-way.jpg L5 100% at 205,0.5,0 stillmere near 10 | at work on Tangled Net
+ 584      quests: Cut Loose Nets hauled in 1/3 20 m || What the Lake Dragged In 1/8 13 m
+ 584      news: Stillmere Levels 5 to 6 A fishing village with its feet in a cold lake, and an empty dock. Boglings sit along the shore at dusk. || Cut Loose Nets hauled in 1/3
+ 584      CUT OFF: quest__name: What the Lake Dragged In
+ 622 # 036-03.33-fight-bogling.jpg L5 58% at 261,0.5,21 stillmere near 10 | fighting Stillmere Bogling 158/299, my life 58%
+ 622      quests: Cut Loose Look into the heavy one 85 m || What the Lake Dragged In 2/8 Right here
+ 622      hint: × Search the dead A beam of light marks what is yours. Stand close and press F.
+ 622      news: Stillmere Levels 5 to 6 || What the Lake Dragged In Boglings slain 2/8
+ 622      CUT OFF: quest__name: What the Lake Dragged In
+ 663 # 037-04.03-on-the-way.jpg L5 60% at 270,-0.4,46 farshore near 12 | fighting Bogling Tidecaller 80/288, my life 60%
+ 663      quests: Cut Loose Look into the heavy one 60 m || What the Lake Dragged In 4/8 25 m
+ 663      news: The Far Shore Level 5 || 6
+ 663      CUT OFF: quest__name: What the Lake Dragged In
+ 685 # 038-04.12-talk.jpg L5 100% at 262,0.4,103 farshore near 10 | to Something in a Net
+ 685      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 35 m
+ 685      news: The Far Shore Level 5 || Cut Loose Look into the heavy one
+ 685      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 685      CUT OFF: quest__name: What the Lake Dragged In
+ 694 a window that does not close
+ 700 # 039-04.17-window-stays.jpg L5 100% at 262,0.4,103 farshore near 10 | to Something in a Net
+ 700      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 35 m
+ 700      news: The Far Shore Level 5
+ 700      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 700      CUT OFF: quest__name: What the Lake Dragged In
+ 710 a window that does not close
+ 717 # 040-04.22-window-stays.jpg L5 100% at 262,0.4,103 farshore near 10 | to Something in a Net
+ 717      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 35 m
+ 717      news: The Far Shore Level 5
+ 717      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 717      CUT OFF: quest__name: What the Lake Dragged In
+ 727 a window that does not close
+ 733 # 041-04.27-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 733      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+ 733      news: The Far Shore Level 5
+ 733      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 733      CUT OFF: quest__name: What the Lake Dragged In
+ 742 a window that does not close
+ 749 # 042-04.32-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 749      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+ 749      news: The Far Shore Level 5
+ 749      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 749      CUT OFF: quest__name: What the Lake Dragged In
+ 759 a window that does not close
+ 765 # 043-04.37-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 765      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+ 765      news: The Far Shore Level 5
+ 765      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 765      CUT OFF: quest__name: What the Lake Dragged In
+ 774 a window that does not close
+ 781 # 044-04.42-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 781      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 25 m
+ 781      news: The Far Shore Level 5
+ 781      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 781      CUT OFF: quest__name: What the Lake Dragged In
+ 790 a window that does not close
+ 798 # 045-04.46-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 798      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+ 798      news: The Far Shore Level 5
+ 798      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 798      CUT OFF: quest__name: What the Lake Dragged In
+ 807 a window that does not close
+ 814 # 046-04.49-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 814      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+ 814      news: The Far Shore Level 5
+ 814      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 814      CUT OFF: quest__name: What the Lake Dragged In
+ 824 a window that does not close
+ 831 # 047-04.53-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 831      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 25 m
+ 831      news: The Far Shore Level 5
+ 831      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 831      CUT OFF: quest__name: What the Lake Dragged In
+ 841 a window that does not close
+ 847 # 048-04.58-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 847      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+ 847      news: The Far Shore Level 5
+ 847      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 847      CUT OFF: quest__name: What the Lake Dragged In
+ 856 a window that does not close
+ 864 # 049-05.03-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 864      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+ 864      news: The Far Shore Level 5
+ 864      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 864      CUT OFF: quest__name: What the Lake Dragged In
+ 873 a window that does not close
+ 881 # 050-05.08-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 881      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 25 m
+ 881      news: The Far Shore Level 5
+ 881      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 881      CUT OFF: quest__name: What the Lake Dragged In
+ 890 a window that does not close
+ 898 # 051-05.13-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 898      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 25 m
+ 898      news: The Far Shore Level 5
+ 898      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 898      CUT OFF: quest__name: What the Lake Dragged In
+ 907 a window that does not close
+ 915 # 052-05.18-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 915      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+ 915      news: The Far Shore Level 5
+ 915      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 915      CUT OFF: quest__name: What the Lake Dragged In
+ 924 a window that does not close
+ 930 # 053-05.23-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 930      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+ 930      news: The Far Shore Level 5
+ 930      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 930      CUT OFF: quest__name: What the Lake Dragged In
+ 940 a window that does not close
+ 946 # 054-05.28-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 946      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+ 946      news: The Far Shore Level 5
+ 946      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 946      CUT OFF: quest__name: What the Lake Dragged In
+ 955 a window that does not close
+ 963 # 055-05.33-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 963      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+ 963      news: The Far Shore Level 5
+ 963      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 963      CUT OFF: quest__name: What the Lake Dragged In
+ 972 a window that does not close
+ 980 # 056-05.38-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 980      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 25 m
+ 980      news: The Far Shore Level 5
+ 980      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 980      CUT OFF: quest__name: What the Lake Dragged In
+ 989 a window that does not close
+ 995 # 057-05.43-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+ 995      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+ 995      news: The Far Shore Level 5
+ 995      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+ 995      CUT OFF: quest__name: What the Lake Dragged In
+1004 a window that does not close
+1012 # 058-05.49-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1012      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+1012      news: The Far Shore Level 5
+1012      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1012      CUT OFF: quest__name: What the Lake Dragged In
+1021 a window that does not close
+1028 # 059-05.54-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1028      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+1028      news: The Far Shore Level 5
+1028      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1028      CUT OFF: quest__name: What the Lake Dragged In
+1038 a window that does not close
+1045 # 060-05.59-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1045      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+1045      news: The Far Shore Level 5
+1045      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1045      CUT OFF: quest__name: What the Lake Dragged In
+1055 a window that does not close
+1062 # 061-06.04-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1062      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 25 m
+1062      news: The Far Shore Level 5
+1062      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1062      CUT OFF: quest__name: What the Lake Dragged In
+1071 a window that does not close
+1080 # 062-06.09-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1080      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+1080      news: The Far Shore Level 5
+1080      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1080      CUT OFF: quest__name: What the Lake Dragged In
+1089 a window that does not close
+1096 # 063-06.15-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1096      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+1096      news: The Far Shore Level 5
+1096      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1096      CUT OFF: quest__name: What the Lake Dragged In
+1106 a window that does not close
+1113 # 064-06.20-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1113      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 25 m
+1113      news: The Far Shore Level 5
+1113      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1113      CUT OFF: quest__name: What the Lake Dragged In
+1123 a window that does not close
+1130 # 065-06.25-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1130      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 25 m
+1130      news: The Far Shore Level 5
+1130      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1130      CUT OFF: quest__name: What the Lake Dragged In
+1139 a window that does not close
+1148 # 066-06.30-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1148      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 25 m
+1148      news: The Far Shore Level 5
+1148      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1148      CUT OFF: quest__name: What the Lake Dragged In
+1158 a window that does not close
+1165 # 067-06.36-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1165      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+1165      news: The Far Shore Level 5
+1165      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1165      CUT OFF: quest__name: What the Lake Dragged In
+1175 a window that does not close
+1182 # 068-06.41-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1182      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 25 m
+1182      news: The Far Shore Level 5
+1182      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1182      CUT OFF: quest__name: What the Lake Dragged In
+1191 a window that does not close
+1199 # 069-06.46-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1199      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+1199      news: The Far Shore Level 5
+1199      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1199      CUT OFF: quest__name: What the Lake Dragged In
+1208 a window that does not close
+1216 # 070-06.51-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1216      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+1216      news: The Far Shore Level 5
+1216      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1216      CUT OFF: quest__name: What the Lake Dragged In
+1225 a window that does not close
+1232 # 071-06.56-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1232      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+1232      news: The Far Shore Level 5
+1232      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1232      CUT OFF: quest__name: What the Lake Dragged In
+1242 a window that does not close
+1249 # 072-07.01-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1249      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+1249      news: The Far Shore Level 5
+1249      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1249      CUT OFF: quest__name: What the Lake Dragged In
+1258 a window that does not close
+1266 # 073-07.06-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1266      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 25 m
+1266      news: The Far Shore Level 5
+1266      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1266      CUT OFF: quest__name: What the Lake Dragged In
+1275 a window that does not close
+1283 # 074-07.11-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1283      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+1283      news: The Far Shore Level 5
+1283      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1283      CUT OFF: quest__name: What the Lake Dragged In
+1292 a window that does not close
+1299 # 075-07.17-window-stays.jpg L5 100% at 262,0.4,103 farshore near 11 | to Something in a Net
+1299      quests: Cut Loose Cut it loose, or take it to Hesk as it is Right here || What the Lake Dragged In 5/8 30 m
+1299      news: The Far Shore Level 5
+1299      window: Something in a Net Quite Still It's one of them, a small one, holding on to a boot with both arms. It looks at your knife, and shuts its eyes. 1 Hold still. This is the sharp side. 2 Hesk will want to see you.
+1299      CUT OFF: quest__name: What the Lake Dragged In
+1299 the end {"played":437333.33333334955,"deaths":0,"level":5,"done":["tale:welcome","tale:lesson","tale:farm","tale:boars","tale:seed","tale:bees","tale:windfalls","tale:trapper","tale:snares","tale:pelts","tale:greymaw","tale:hens","tale:sacks","tale:wax","tale:crossed_out","tale:lake","tale:across","tale:lamps"],"log":["tale:nets active 3,1,0,0,0","tale:boglings active 5"]}
