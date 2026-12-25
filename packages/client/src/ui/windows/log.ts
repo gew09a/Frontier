@@ -4,7 +4,7 @@ import { iconClass } from '../icons/index.ts';
 import { consider } from '../logic/levels.ts';
 import { groupsOf, levelOfTask, placeOfQuest } from '../logic/log.ts';
 import { objective, progressText, rewards } from '../logic/quests.ts';
-import { countText, isErrand, openLine } from '../logic/tales.ts';
+import { countText, isErrand, lastWay, openLine } from '../logic/tales.ts';
 import { paragraphs } from '../logic/talk.ts';
 import { MOST_TRACKED } from '../logic/tracked.ts';
 import { coinRow } from '../parts/coins.ts';
@@ -62,7 +62,7 @@ export function createLogWindow(ui: Ui, tracking: Tracking, openMap: () => void)
         const row = div('offers__goal is-done', div('talk__goals', scroll)), who = PEOPLE[enderOf(t.d, c)];
         div(`offers__icon ${iconClass('mk', 'ready')}`, row);
         const x = div('talk__goal', row);
-        div('', x, `Return to ${who.name}`); div('talk__where', x, PLACES[who.area].name);
+        div('', x, lastWay(t.d, c)); div('talk__where', x, PLACES[who.area].name);
       } else drawGoals(scroll, t.d, t.t.parts, c, level);
       const pay = div('offers__pay', scroll), gear = taleGifts(t.d, c), goods = Object.entries(t.d.rewards.goods ?? {}).filter(([id]) => GOODS[id]);
       div('offers__label', pay, 'Reward');

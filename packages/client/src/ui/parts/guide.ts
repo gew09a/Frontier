@@ -1,5 +1,5 @@
 import type { ActionId } from '../../input/bindings.ts';
-import { TALES } from '@frontier/shared';
+import { AREAS, PEOPLE, TALES, trainerOf } from '@frontier/shared';
 import { animate, div, h, keepFocusOut, shownOf } from '../dom.ts';
 import { GUIDE, HINTS, nextStep, type GuideView, type StepId } from '../logic/guide.ts';
 import { nextValeStep, VALE_GUIDE, valeHint, type ValeStepId, type ValeView } from '../logic/guideVale.ts';
@@ -13,6 +13,9 @@ const GROWN_UP = { frontier: 4, briarvale: 6 } as const;
 const FOE_M = 24, LOOT_M = 14;
 /** A step that was done in passing should not flash by, and the next one should not trip over it. */
 const CALM_MS = 900;
+/** What can wait (a lesson, a counter) is said for so long, and then again when one is near the person. It used to stand in the corner for a quarter of an hour. */
+const SAID_MS = 16_000, NEAR_M = 45;
+const TRADERS = Object.values(PEOPLE).filter((p) => p.vendor && Object.hasOwn(AREAS, p.area));
 /** Windows that say more than a hint could, or stand where it would be. */
 const COVERS = ['offers', 'talk', 'shop', 'trainer', 'bank', 'map', 'vale', 'character', 'log'] as const;
 
@@ -39,6 +42,8 @@ export function createGuide(ui: Ui): Part {
   const saved = { frontier: war.size, briarvale: vale.size };
   let step: StepId | ValeStepId | null = null, place: 'frontier' | 'briarvale' = 'frontier', changeAt = 0, look = 0;
   let lastX = NaN, lastZ = NaN;
+  /** How long these two have been up. */
+  const up = { trainer: 0, junk: 0 };
   const v: GuideView = { walked: 0, log: [], handedIn: 0, kills: 0, foeNear: false, lootNear: false, looted: false, sawMap: false };
   const w: ValeView = { walked: 0, talked: false, tales: 0, ready: 0, hunts: 0, told: 0, kills: 0, foeNear: false, lootNear: false, looted: false, lessons: 0, learned: false, junk: 0, traded: false };
   ui.on('xp', (ev) => { if (ev.reason === 'kill') v.kills++; else if (ev.reason !== 'discovery') v.handedIn++; });
@@ -75,6 +80,9 @@ export function createGuide(ui: Ui): Part {
     for (const t of state.tales.log) { const d = TALES[t.id]; if (!d || d.goals.every((g) => g.t === 'talk')) continue; if (t.status === 'ready') w.ready++; else if (d.goals.some((g) => g.t === 'kill')) w.hunts++; }
     w.lessons = cls && state.self ? lessonRows(cls, state.self.known, me.level, state.inv?.coins ?? 0).now.filter((r) => r.state === 'open').length : 0;
     w.junk = junkOf(state.inv?.goods ?? {}).n;
+    const near = (p: { x: number; z: number }): boolean => Math.hypot(p.x - me.x, p.z - me.z) < NEAR_M;
+    if (up.trainer > SAID_MS && !(cls && near(PEOPLE[trainerOf(cls)]))) w.lessons = 0;
+    if (up.junk > SAID_MS && !TRADERS.some(near)) w.junk = 0;
   };
 
   return {
@@ -101,7 +109,9 @@ export function createGuide(ui: Ui): Part {
       const next = zone === 'frontier' ? nextStep(v, war) : nextValeStep(w, vale);
       if (done.size !== saved[zone]) { saved[zone] = done.size; save(KEYS[zone], done); }
       // While talking, dead or reading the map there is something better to look at.
-      shown(step !== null && me.state !== 'dead' && !COVERS.some((id) => ui.windows.isOpen(id)));
+      const on = step !== null && me.state !== 'dead' && !COVERS.some((id) => ui.windows.isOpen(id));
+      shown(on);
+      if (on && (step === 'trainer' || step === 'junk')) up[step] += 200;
       if (next === step) { changeAt = 0; return; }
       if (changeAt === 0) { changeAt = now + (step === null ? 300 : CALM_MS); return; }
       if (now < changeAt) return;

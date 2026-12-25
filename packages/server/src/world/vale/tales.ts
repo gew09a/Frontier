@@ -1,5 +1,5 @@
 import {
-  ENEMIES, FINDS, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isBehind, isNext, isPast, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
+  ENEMIES, FINDS, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isBehind, isMeant, isNext, isPast, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonDef, type PersonId, type TaleAnswer, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
@@ -59,9 +59,9 @@ const unlucky = new WeakMap<PlayerEntity, Map<string, number>>();
 /** Called for everybody with a share in the kill, their party included. */
 export function creditTales(zone: Zone, p: PlayerEntity, e: EnemyEntity): void {
   if (isNamed(e.def.id)) { const all = slain.get(p) ?? new Set<EnemyId>(); slain.set(p, all.add(e.def.id)); }
-  for (const { tale, i, goal } of openGoals(p, 'kill')) if (goal.enemies.includes(e.def.id)) advance(p, tale.id, i);
+  for (const { tale, i, goal } of openGoals(p, 'kill')) if (goal.enemies.includes(e.def.id) && isMeant(tale, e.def.id, e.level)) advance(p, tale.id, i);
   for (const { tale, i, goal } of openGoals(p, 'collect')) {
-    if (!goal.from.includes(e.def.id)) continue;
+    if (!goal.from.includes(e.def.id) || !isMeant(tale, e.def.id, e.level)) continue;
     const misses = unlucky.get(p) ?? new Map<string, number>(), n = misses.get(tale.id) ?? 0, found = n >= PATIENCE || zone.rng() < goal.chance;
     misses.set(tale.id, found ? 0 : n + 1);
     unlucky.set(p, misses);

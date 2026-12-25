@@ -277,7 +277,7 @@ export function valeSpawns(): readonly ValeSpawn[] {
     for (const s of [side, -side]) {
       const x = p.x - ((q.z - p.z) / l) * s * off, z = p.z + ((q.x - p.x) / l) * s * off;
       if (!open(x, z) || taken.some((o) => hypot(o.x - x, o.z - z) < 12)) continue;
-      const beasts = z > -60 ? ['boar', 'boar'] as const : ['bear'] as const, level = Math.max(beasts[0] === 'bear' ? 4 : 1, wildLevel(x, z));
+      const beasts = z > -60 ? ['boar', 'boar'] as const : ['bear'] as const, wild = Math.max(beasts[0] === 'bear' ? 4 : 1, wildLevel(x, z)), /** They look like those of the first quest, and somebody of level 2 takes them for those. */ level = beyondBeginners(x, z, wild, 1) || outside('goldmeadow', x, z) < 62 ? Math.min(2, wild) : wild;
       beasts.forEach((enemy, m) => { const w = collisionOf().settle(x + m * 2.4, z + m * 1.1, 0.8); out.push({ enemy, x: w.x, z: w.z, roam: 4, level, area: null, camp, mild: true }); });
       taken.push({ x, z, gap: 12 }); camp++;
       break;

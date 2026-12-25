@@ -4,7 +4,7 @@ import { iconClass } from '../icons/index.ts';
 import { lessonName } from '../logic/lessons.ts';
 import { questNews, rewards, objective, progressText, task, type Log, type QuestNews } from '../logic/quests.ts';
 import { isDayDone } from '../logic/siege.ts';
-import { countText, isErrand, rewardWords, taleNews, taleTask, type TaleLog } from '../logic/tales.ts';
+import { countText, isErrand, isOnTheWay, rewardWords, taleNews, taleTask, type TaleLog } from '../logic/tales.ts';
 import { isNear, lineUp, nameOf, newsOf, type Nodes } from '../logic/world.ts';
 import type { Calendar } from '../calendar.ts';
 import type { Tracking } from '../tracking.ts';
@@ -146,7 +146,7 @@ export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, ann
       switch (n.t) {
         case 'taken': toast(n.d.id, 'goal', n.d.name, taleTask(n.w, n.d, c)); break;
         case 'progress': toast(n.d.id, 'goal', n.d.name, `${n.line.label} ${countText(n.line)}`.trim()); break;
-        case 'ready': if (!isErrand(n.d)) toast(n.d.id, 'ready', n.d.name, `Done. ${taleTask(n.w, n.d, c)}`, 'is-gold'); break;
+        case 'ready': if (!isErrand(n.d)) toast(n.d.id, 'ready', n.d.name, isOnTheWay(n.d) ? taleTask(n.w, n.d, c) : `Done. ${taleTask(n.w, n.d, c)}`, 'is-gold'); break;
         case 'done': push({ node: null, tone: 'quest', icon: iconClass('mk', 'done'), title: n.d.name, text: `Complete. ${rewardWords(n.d).join(', ')}` }); break;
       }
     }

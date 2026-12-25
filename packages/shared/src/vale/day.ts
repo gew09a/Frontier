@@ -16,7 +16,8 @@ const t = (dx: number, dz: number, yaw: number, doing: Doing, early: number, day
 /** Doors, stalls and corners of Larkwell. */
 export const ERRANDS: readonly Errand[] = [
   // In twos and threes round the fountain and under the lime tree: that is where one sees everybody.
-  t(3.4, 3.2, -2.3, 'talk', 2, 6, 5), t(1.9, 4.4, 2.0, 'talk', 2, 6, 5), t(-3.6, 2.6, 1.2, 'talk', 2, 6, 5), t(-4.8, 1.2, 0.6, 'talk', 2, 5, 4), t(3.2, -3.6, -0.7, 'talk', 2, 5, 4), t(4.6, -2.6, -2.4, 'talk', 2, 5, 4),
+  // Not where the reeve stands with her ledger.
+  t(6.6, 1, 2.2, 'talk', 2, 6, 5), t(7.9, 0, -0.9, 'talk', 2, 6, 5), t(-3.6, 2.6, 1.2, 'talk', 2, 6, 5), t(-4.8, 1.2, 0.6, 'talk', 2, 5, 4), t(3.2, -3.6, -0.7, 'talk', 2, 5, 4), t(4.6, -2.6, -2.4, 'talk', 2, 5, 4),
   t(12.2, 7.2, 0.8, 'sit', 1, 5, 6), t(17.2, 8, -1.1, 'sit', 1, 5, 6), t(13.4, 12.2, 2.8, 'sit', 1, 4, 6), t(17.4, 11.4, -2.2, 'sit', 1, 4, 5),
   // Market: whoever sells, and whoever says it is too dear.
   t(7.4, -7, 2.4, 'talk', 3, 6, 3), t(8.6, -5.6, 2.8, 'talk', 3, 6, 3), t(16.4, -2.8, 3.1, 'talk', 3, 6, 2), t(18.6, -3, -2.8, 'watch', 3, 5, 2), t(-7.4, 7, -0.8, 'talk', 3, 6, 2), t(-6.4, 9.2, -1.7, 'talk', 3, 5, 2), t(-18.2, 9.4, -1.6, 'talk', 3, 4, 0), t(4.2, -7.6, 2.6, 'watch', 4, 4, 2),
@@ -32,7 +33,8 @@ export const TOWNSPEOPLE: readonly string[] = ['folk_priestess', 'folk_peddler',
 export const CHILDREN = 3;
 /** The watch goes its rounds: inside the palisade, and from the north gate to where the ridges begin. */
 export const WATCH_ROUNDS: readonly (readonly (readonly [x: number, z: number])[])[] = [
-  [[3, -38], [0, -14], [-13, -3], [-36, 0.5], [-14, 4], [0, 14], [12, 5], [36, 0.6], [13, -3], [3, -14]].map(([x, z]) => [TOWN.x + x!, TOWN.z + z!] as const),
+  // Past the notice board on the side of the fountain: Hobb stands on the other, and whoever talks to him.
+  [[3, -38], [-2, -14], [-13, -3], [-36, 0.5], [-14, 4], [0, 16.5], [12, 5], [36, 0.6], [12, -4], [0, -7.5], [-1, -16]].map(([x, z]) => [TOWN.x + x!, TOWN.z + z!] as const),
   // Two of them see to the beacon: somebody has to be sitting there on the night it is needed.
   [[AREAS.northwatch.x + 8, AREAS.northwatch.z + 4], [36, -90], [38.5, -89], [36, -90], [AREAS.northwatch.x + 10, AREAS.northwatch.z + 1]],
   [[AREAS.northwatch.x + 2, AREAS.northwatch.z + 14], [AREAS.northwatch.x + 10, AREAS.northwatch.z + 2], [AREAS.northwatch.x - 2, AREAS.northwatch.z - 12], [AREAS.northwatch.x - 10, AREAS.northwatch.z + 3]],

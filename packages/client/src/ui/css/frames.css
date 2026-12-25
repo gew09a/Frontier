@@ -8,9 +8,10 @@
 .uf--target.is-hostile .uf__plate { border-image-source: var(--frame-obsidian); }
 
 .uf__head { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
-.uf__name { font: 700 16px/1.15 var(--serif); color: var(--bone); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 0 var(--ink); }
+.uf__name { flex: 0 0 auto; max-width: 100%; font: 700 16px/1.15 var(--serif); color: var(--bone); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 0 var(--ink); }
 .uf--me .uf__name { padding-left: 2px; }
-.uf__title { flex: none; font: 700 12px/1 var(--sans); color: #ffb35c; white-space: nowrap; }
+/* Who it is comes first: the byname gives way, and not the name. */
+.uf__title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 700 12px/1.2 var(--sans); color: #ffb35c; white-space: nowrap; }
 .uf__title:empty { display: none; }
 .uf[data-affix=swift] .uf__title { color: #7fdcf0; } .uf[data-affix=burning] .uf__title { color: #ff9a4a; } .uf[data-affix=armored] .uf__title { color: #c4d2e8; } .uf[data-affix=frenzied] .uf__title { color: #ff8fc4; }
 .uf__hp { height: 25px; }
