@@ -1,5 +1,17 @@
-{"kind":"pack","name":"ossuary_2","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":13.8099999999999
-{"kind":"pack","name":"wheel_guard","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":20.565,"low":0
-{"kind":"pack","name":"rest_walk","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":17.7249999999999
-{"kind":"pack","name":"rest_west","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":14.2600000000000
-{"kind":"pack","name":"rest_guard","crew":"warrior+mage+ranger","skill":"person","level":14,"rarity":"uncommon","n":10,"won":10,"secs":21.264999999999
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/edges.test.ts (6 tests) 35779ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17889ms
+     ✓ ranger at 0 ms round trip 14282ms
+     ✓ mage at 120 ms round trip 19444ms
+     ✓ ranger at 120 ms round trip 15128ms
+     ✓ mage at 200 ms round trip 20456ms
+     ✓ ranger at 200 ms round trip 15443ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  23:09:07
+   Duration  38.88s (tests 92%, transform 6%, import 1%)
+
