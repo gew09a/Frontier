@@ -5,7 +5,7 @@ import type { EnemyDef } from './enemies.ts';
  * `meta.doing`; the client shows it (render/characters/clips/pastimes.ts). It never changes how anybody fights:
  * whoever notices a player drops everything.
  */
-export const DOINGS = ['graze', 'drink', 'dig', 'sleep', 'howl', 'feed', 'watch', 'sit', 'warm', 'chop', 'drill', 'fish', 'squabble', 'weave', 'sway', 'buried', 'sweep', 'hammer', 'talk', 'play', 'preen', 'bask'] as const;
+export const DOINGS = ['graze', 'drink', 'dig', 'sleep', 'howl', 'feed', 'watch', 'sit', 'warm', 'chop', 'drill', 'fish', 'squabble', 'weave', 'sway', 'buried', 'sweep', 'hammer', 'talk', 'play', 'preen', 'bask', 'seated'] as const;
 export type Doing = (typeof DOINGS)[number];
 export const isDoing = (v: unknown): v is Doing => typeof v === 'string' && (DOINGS as readonly string[]).includes(v);
 

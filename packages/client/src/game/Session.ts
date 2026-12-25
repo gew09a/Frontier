@@ -20,6 +20,7 @@ import type { GameEntity, GameState } from './State.ts';
 import { holdGround } from './holdGround.ts';
 import { findStore } from './findStore.ts';
 import { townGround } from './townGround.ts';
+import { setWall } from '../wallClock.ts';
 
 /** A character of a logged-in account, or a throwaway one where nothing is saved. */
 export type JoinRequest = { scene: SceneId | null } & ({ token: string; characterId: string } | { name: string; classId: ClassId });
@@ -44,8 +45,8 @@ export interface SessionDeps {
   onNodes(nodes: ReadonlyMap<NodeId, WireNode>): void;
   /** state.dungeon has been replaced: doors and water on screen must follow what we collide with. */
   onDungeon(): void;
-  /** What has to be there before a zone can be entered at all: the ground of a continent. Null: nothing. */
-  ready?(zone: ZoneId): Promise<unknown> | null;
+  /** What has to be there before a zone can be entered at all, and at that spot: the ground of a continent, the town one arrives in. Null: nothing. */
+  ready?(zone: ZoneId, at: { x: number; z: number }): Promise<unknown> | null;
   onRemove(e: GameEntity): void;
   onStatus(status: ConnectionStatus, attempt: number): void;
   /** The server refused to let us in, or ended the session; retrying will not help. */
@@ -156,6 +157,7 @@ export function createSession(d: SessionDeps): Session {
     state.connected = true;
     clock.reset();
     clock.seed(m.time, performance.now());
+    setWall(m.wall);
     pings = 0; nextPing = 0;
     state.spend(0);
     enterWorld(m.zone, m.you.x, m.you.z, m.you.yaw, true);
@@ -271,7 +273,7 @@ export function createSession(d: SessionDeps): Session {
   const receive = (m: ServerMsg): void => {
     if (m.t === 'pong') return onMessage(m);
     if (held) { held.push(m); return; }
-    const coming = m.t === 'welcome' || m.t === 'zone' ? d.ready?.(m.zone) ?? null : null;
+    const coming = m.t === 'welcome' ? d.ready?.(m.zone, m.you) ?? null : m.t === 'zone' ? d.ready?.(m.zone, m) ?? null : null;
     if (!coming) return onMessage(m);
     held = [m];
     waiting++;

@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { FOOTPRINTS, weatherAt, type Structure, type WeatherKind, type WeatherPlace } from '@frontier/shared';
 import type { Room } from '@frontier/shared';
+import { wallNow } from '../../wallClock.ts';
 import { PAINTED, surfaceUniforms } from '../materials/index.ts';
+import { roofUniforms } from '../materials/contact.ts';
 
 /**
  * The weather over the player's head right now. What falls where and when is worked out from the clock (shared/weather.ts); here it
@@ -10,7 +12,7 @@ import { PAINTED, surfaceUniforms } from '../materials/index.ts';
  */
 export type WeatherWish = 'auto' | 'rain' | 'clear';
 export const over = { kind: 'shower' as WeatherKind, /** 0..1: how far the sky has closed, how hard it falls, how wet the ground is. */ sky: 0, fall: 0, wet: 0, /** Under a roof one hears it more than one sees it. */ indoors: false };
-let wish: WeatherWish = 'auto', allowed: () => boolean = () => true, fresh = true, held: readonly [number, number, number] | null = null;
+let wish: WeatherWish = 'auto', allowed: () => boolean = () => true, fresh = true, dry = 0, held: readonly [number, number, number] | null = null;
 export const weatherWish = (): WeatherWish => wish;
 /** `/weather`, for this visit. */
 export function wishWeather(v: WeatherWish): void { wish = v; }
@@ -22,23 +24,23 @@ export function holdWeather(v: readonly [sky: number, fall: number, wet: number]
 const towards = (a: number, b: number, step: number): number => (a < b ? Math.min(b, a + step) : Math.max(b, a - step));
 /** Call every frame, before the light. `inside`: he stands under a roof. */
 export function weatherOver(dt: number, place: WeatherPlace | null, inside: boolean): typeof over {
-  const now = held || !place || !allowed() ? null : weatherAt(place, Date.now());
+  const now = held || !place || !allowed() ? null : weatherAt(place, wallNow());
   let sky = now?.sky ?? 0, fall = now?.fall ?? 0, wet = now?.wet ?? 0;
   if (held) [sky, fall, wet] = held; else if (allowed() && wish === 'rain') sky = fall = wet = 1; else if (wish === 'clear') sky = fall = wet = 0;
   // Sand does not turn into rain in the middle of falling.
   const kind = now?.kind ?? (place ? weatherAt(place, 0).kind : null) ?? 'shower'; if (kind !== over.kind && over.fall < 0.02) over.kind = kind; else if (kind !== over.kind) fall = 0;
   if (kind === 'dust' && !held) wet = 0;
   const k = fresh ? 1e9 : dt; fresh = false;
-  over.sky = towards(over.sky, sky, k / 14); over.fall = towards(over.fall, over.sky < 0.45 && sky > over.sky ? 0 : fall, k / 9); over.wet = towards(over.wet, over.kind === 'dust' ? 0 : wet, k / (wet > over.wet ? 14 : 45));
+  over.sky = towards(over.sky, sky, k / 14); over.fall = towards(over.fall, over.sky < 0.45 && sky > over.sky ? 0 : fall, k / 9); over.wet = towards(over.wet, over.kind === 'dust' ? 0 : wet > over.wet && over.fall < 0.15 ? over.wet : wet, k / (wet > over.wet ? 14 : 45));
   if (held) { over.sky = sky; over.fall = fall; over.wet = wet; }
-  over.indoors = inside;
+  over.indoors = inside; dry = towards(dry, inside ? 1 : 0, held ? 1 : k / 1.2);
   // One's own floor stays dry. Seen through the door the street dries a little with it; nobody has ever looked at both.
-  const under = inside ? 0.12 : 1, wetted = over.kind === 'snowfall' ? 0.25 : 1;
+  const under = 1 - 0.88 * dry, wetted = over.kind === 'snowfall' ? 0.25 : 1;
   surfaceUniforms.uRained.value.set(PAINTED ? over.wet * under * wetted : 0, PAINTED && over.kind !== 'snowfall' && over.kind !== 'dust' ? over.fall * under : 0);
   if (PAINTED) surfaceUniforms.uWet.value = 0.6 + 0.55 * surfaceUniforms.uRained.value.x;
   return over;
 }
-export function noWeather(): void { over.sky = over.fall = over.wet = 0; over.indoors = false; fresh = true; surfaceUniforms.uRained.value.set(0, 0); if (PAINTED) surfaceUniforms.uWet.value = 0.6; noRoof(); }
+export function noWeather(): void { over.sky = over.fall = over.wet = 0; over.indoors = false; dry = 0; fresh = true; surfaceUniforms.uRained.value.set(0, 0); if (PAINTED) surfaceUniforms.uWet.value = 0.6; noRoof(); }
 
 // ── What it does to the light. Nobody may see an enemy later than from 35 m: the limits are in test/showers.test.ts. ──
 interface Air { haze: THREE.Color; mid: THREE.Color; high: THREE.Color; cloud: THREE.Color; under: THREE.Color; sun: THREE.Color; cover: number; /** One over metres. */ sight: number }
@@ -51,7 +53,7 @@ export const HEAVY: Readonly<Record<WeatherKind, Air & { sunI: number; hemiI: nu
 };
 
 // ── The roof over one's own head keeps the rain out of the room, whatever stands open. ──
-export const roofUniforms = { /** Middle, half width and half depth; nothing: no roof. */ uRoof: { value: new THREE.Vector4() }, /** Cosine and sine of its turn; between which heights it is dry. */ uRoofAt: { value: new THREE.Vector4(1, 0, 0, 0) } };
+export { roofUniforms };
 export function noRoof(): void { roofUniforms.uRoof.value.set(0, 0, 0, 0); }
 export function underRoof(s: Structure, room: Room, y: number, up = 1): void {
   const box = FOOTPRINTS[s.kind].k === 'box', wide = s.s, deep = box ? 1 : s.s; let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -59,4 +61,17 @@ export function underRoof(s: Structure, room: Room, y: number, up = 1): void {
   const cx = ((x0 + x1) / 2) * wide, cz = ((z0 + z1) / 2) * deep, co = Math.cos(s.yaw), si = Math.sin(s.yaw);
   roofUniforms.uRoof.value.set(s.x + cx * co + cz * si, s.z - cx * si + cz * co, ((x1 - x0) / 2) * wide + 0.35, ((z1 - z0) / 2) * deep + 0.35);
   roofUniforms.uRoofAt.value.set(co, si, y - 1, y + room.top * up + 3);
+}
+
+/** A gate so deep that one stands in it: gatehouses, archways, the toll house. What is shallower keeps nobody dry. */
+const DEEP_M = 1.3, OPEN_ABOVE: ReadonlySet<string> = new Set(['thorn_arch', 'shear_legs']);
+export const passageOf = (s: Structure): { hx: number; hz: number; h: number } | null => { const f = FOOTPRINTS[s.kind]; return f.k === 'gate' && f.hz * s.s >= DEEP_M && !OPEN_ABOVE.has(s.kind) ? { hx: f.open * s.s, hz: f.hz * s.s, h: f.h * s.s } : s.kind === 'hay_cover' && f.k === 'box' ? { hx: f.hx * s.s, hz: f.hz * s.s, h: f.h * s.s } : null; };
+/** Is he in one of these? Then its roof is over him. Not for whoever is in a house already. `y`: the ground there. */
+export function underGate(list: readonly Structure[], x: number, z: number, y: number): boolean {
+  for (const s of list) {
+    const p = passageOf(s); if (!p) continue;
+    const c = Math.cos(s.yaw), n = Math.sin(s.yaw), dx = x - s.x, dz = z - s.z; if (Math.abs(dx * c - dz * n) > p.hx + 0.3 || Math.abs(dx * n + dz * c) > p.hz + 0.2) continue;
+    roofUniforms.uRoof.value.set(s.x, s.z, p.hx + 0.2, p.hz + 0.2); roofUniforms.uRoofAt.value.set(c, n, y - 1, y + p.h * 0.8); return true;
+  }
+  return false;
 }

@@ -1,11 +1,11 @@
 import type * as THREE from 'three';
-import { homeOf, onFloor, type Home } from '@frontier/shared';
+import { CELL_M, homeOf, onFloor, type Home } from '@frontier/shared';
 import { createFader } from '../kit/fade.ts';
 import { ASIDE, KIT, OPENED, inPack, structureScale, type KitId } from '../kit/structures.ts';
 import { signByKind } from '../kit/signs.ts';
 import { footingOf, styledId } from '../kit/city/index.ts';
-import type { Built } from './feed.ts';
-import { noRoof, underRoof } from '../showers.ts';
+import { structureFeed, type Built } from './feed.ts';
+import { noRoof, over, passageOf, underGate, underRoof } from '../showers.ts';
 import { hangingsOf } from './festoon.ts';
 import type { Models, Thing } from './models.ts';
 
@@ -42,6 +42,8 @@ export const shellOf = (b: Built): KitId | null => (b.home ? b.look ?? OPENED[b.
 
 export function createHomes(models: Models, changed: () => void): HomesView {
   const kept = new Map<Thing, Kept>(), scale = { x: 1, y: 1, z: 1 }, fader = createFader(changed);
+  /** Gatehouses round about, asked for again now and then: towns grow. */
+  let gates: Built[] = [], gx = Infinity, gz = Infinity, asked = 0, gated = false;
   let home: Kept | null = null, askedX = Infinity, askedZ = Infinity;
   const furnish = (k: Kept): void => {
     const { s, y } = k.h, room = OPENED[s.kind]?.[1]; if (!room || k.inner) return;
@@ -68,7 +70,7 @@ export function createHomes(models: Models, changed: () => void): HomesView {
       if (home === k) { home = null; noRoof(); fader.done(); }
       clear(k); for (const m of k.more) models.remove(m); kept.delete(t);
     },
-    update(dt, { x, z }, camera) {
+    update(dt, { x, y, z }, camera) {
       if (Math.abs(x - askedX) + Math.abs(z - askedZ) > 5) {
         askedX = x; askedZ = z;
         for (const k of kept.values()) { const d = Math.hypot(k.h.s.x - x, k.h.s.z - z); if (d < FURNISH_M) furnish(k); else if (d > CLEAR_M) clear(k); }
@@ -82,8 +84,15 @@ export function createHomes(models: Models, changed: () => void): HomesView {
         if (between !== k.hidden) { k.hidden = between; if (k.inner) { k.inner.hide = between ? -1 : ROOM_M; changed(); } }
       }
       fader.update(dt);
+      if (over.fall > 0.02) {
+        if ((asked -= dt) < 0 || Math.abs(x - gx) + Math.abs(z - gz) > 30) {
+          asked = 6; gx = x; gz = z; gates = []; const i = Math.floor(x / CELL_M), j = Math.floor(z / CELL_M);
+          for (const s of structureFeed.all()) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of s.structures(i + a, j + b)) if (passageOf(q)) gates.push(q);
+        }
+        const was = gated; gated = home === null && gates.length > 0 && underGate(gates, x, z, y); if (was && !gated && !home) noRoof();
+      } else if (gated) { gated = false; if (!home) noRoof(); }
     },
-    get inside() { return home !== null; },
+    get inside() { return home !== null || gated; },
     ceiling: (x, z) => (home === null ? Infinity : onFloor(home.h.s, home.h.room, x, z, 0.1) ? home.h.y + home.h.room.top : -Infinity),
     dispose() { fader.done(); for (const t of [...kept.keys()]) self.drop(t); },
   };

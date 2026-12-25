@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { CLASS_IDS, SANDBOX, hashString, type ClassId } from '@frontier/shared';
 import type { CharacterView } from '../contracts.ts';
 import { createCharacter } from '../render/characters/index.ts';
+import { createLookout } from '../render/env/lookout.ts';
+import { PAINTED } from '../render/materials/look.ts';
 import type { Game } from './Game.ts';
 
 /** Somebody of mine: the face comes with the name, the clothes from the server. Without `gear`: the class as everybody knows it. */
@@ -20,15 +22,17 @@ const ALONE = [0, 0, 0.35] as const;
 /** The real world behind the entry form, with the chosen class standing in it. */
 export function createEntryScene(game: Game): EntryScene {
   const { scene, camera } = game.renderer;
-  const at = SANDBOX.spawn;
-  const y = SANDBOX.height(at.x, at.z);
+  // The first look keeps the field it always had.
+  const lookout = PAINTED ? createLookout() : null, height = lookout?.height ?? SANDBOX.height;
+  const at = lookout ? { x: 0, z: 0 } : SANDBOX.spawn;
+  const y = height(at.x, at.z);
   const look = new THREE.Vector3();
   const idle = { speed: 0, moveAngle: 0, grounded: true, vy: 0 };
   /** Everybody who has stood here, by who they are and what they wore. */
   const views = new Map<string, CharacterView>();
   const standing: CharacterView[] = [];
 
-  game.showZone(SANDBOX);
+  if (lookout) game.showScene(lookout); else game.showZone(SANDBOX);
   game.setBackdrop((dt, time) => {
     // Slow drift: enough to show depth, too little to notice as motion.
     const a = Math.sin(time * 0.12) * 0.07;
@@ -56,14 +60,14 @@ export function createEntryScene(game: Game): EntryScene {
           views.set(key, v);
         } else v.setGear?.(gear ?? null);
         const [dx, dz, yaw] = who === 'everyone' ? PARTY[classId] : ALONE;
-        v.object.position.set(at.x + dx, SANDBOX.height(at.x + dx, at.z + dz), at.z + dz);
+        v.object.position.set(at.x + dx, height(at.x + dx, at.z + dz), at.z + dz);
         v.object.rotation.y = yaw;
         standing.push(v);
         scene.add(v.object);
       }
     },
     dispose() {
-      game.setBackdrop(null);
+      game.setBackdrop(null); lookout?.dispose();
       for (const v of views.values()) { scene.remove(v.object); v.dispose(); }
       views.clear();
       standing.length = 0;

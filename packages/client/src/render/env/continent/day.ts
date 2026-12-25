@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { wallNow } from '../../../wallClock.ts';
 import { smoothstep } from '../noise.ts';
 
 /**
@@ -9,7 +10,7 @@ export const DAY_MS = 48 * 60_000;
 export const dayClock = {
   /** Share of the day, 0 midnight … 0.5 noon, or null to follow the clock. For pictures, and a switch for whoever wants eternal noon. */
   fixed: null as number | null,
-  now(): number { return dayClock.fixed ?? (Date.now() % DAY_MS) / DAY_MS; },
+  now(): number { return dayClock.fixed ?? (wallNow() % DAY_MS) / DAY_MS; },
 };
 
 export interface Hour {

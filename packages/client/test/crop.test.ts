@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { createBarren } from '../src/render/env/continent/barren.ts';
+import { feetUniforms } from '../src/render/env/continent/feetNear.ts';
+import { landUniforms } from '../src/render/env/continent/ground.ts';
 import { createCrop, View } from '../src/render/env/crop.ts';
 
 /** A tile full of tufts, and an eye somewhere over it that looks about. */
@@ -35,5 +38,20 @@ describe('what is planted round the player', () => {
     crop.show(N, view.look(0, 0, eye(0, 3, 0, 0, -0.2))); const v = crop.mesh.instanceMatrix.version;
     for (let i = 0; i < 30; i++) crop.show(N, view.look(Math.sin(i) * 0.4, 0, eye(0, 3, 0, Math.sin(i) * 0.08, -0.2)));
     expect(crop.mesh.instanceMatrix.version).toBe(v);
+  });
+});
+
+describe('paving', () => {
+  const picture = (n: number, fill: (x: number, z: number) => readonly [number, number, number, number]): THREE.DataTexture => { const d = new Uint8Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) d.set(fill(i, j), (j * n + i) * 4); return new THREE.DataTexture(d, n, n); };
+  it('is left out only where all of it is worn through and no wall is near', () => {
+    // 160 m of land from -80: paved between x -30 and 30; one wall at x 0, z 40.
+    landUniforms.uNear.value = picture(128, (i) => [0, Math.abs((i + 0.5) * 1.25 - 80) < 30 ? 255 : 0, 0, 0]); landUniforms.uNearAt.value.set(-80, -80, 160, 1 / 160);
+    feetUniforms.uFeet.value = picture(320, (i, j) => [Math.min(255, Math.hypot((i + 0.5) * 0.5 - 80, (j + 0.5) * 0.5 - 120) * 50), 0, 0, 255]); feetUniforms.uFeetAt.value.set(-80, -80, 1 / 160, 0);
+    const bare = createBarren();
+    expect(bare(0, 0, 2.5)).toBe(true); expect(bare(-15, -20, 2.5)).toBe(true);
+    expect(bare(27, 0, 2.5)).toBe(false); expect(bare(50, 0, 2.5)).toBe(false); expect(bare(1, 38, 2.5)).toBe(false); expect(bare(79, 0, 2.5)).toBe(false);
+    // Grass has come back: the next picture counts.
+    landUniforms.uNear.value = picture(128, () => [0, 0, 0, 0]); landUniforms.uNear.value.needsUpdate = true; expect(bare(0, 0, 2.5)).toBe(false);
+    landUniforms.uNear.value = null; feetUniforms.uFeet.value = null; expect(bare(0, 0, 2.5)).toBe(false);
   });
 });

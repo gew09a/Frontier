@@ -1,6 +1,6 @@
 import { AIR_ACCEL, AIR_DECEL, FALL_GRAVITY, GRAVITY, GROUND_ACCEL, GROUND_DECEL, INPUT_DT, JUMP_EARLY, JUMP_GRAVITY, JUMP_LATE, JUMP_SPEED, PLAYER_RADIUS, STEP_AIR, STEP_UP } from './constants.ts';
 import { stepFlight } from './flight.ts';
-import { resolveCollisions, standOn, wentOver, type CollisionWorld, type Under } from './world.ts';
+import { TOUCH, resolveCollisions, standOn, wentOver, type CollisionWorld, type Under } from './world.ts';
 
 /** How somebody gets about. Swimming follows from the water one is in; flying is begun and ended (see flight.ts). */
 export const ON_FOOT = 0, SWIMMING = 1, FLYING = 2;
@@ -200,8 +200,9 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
   } else {
     s.vy = Math.max(-FALL_MAX, s.vy - (s.dashT > 0 ? GRAVITY : s.vy > 0 ? JUMP_GRAVITY : FALL_GRAVITY) * dt);
     s.y += s.vy * dt;
-    // On the way up one passes the edge of a crate; only coming down does one land on it.
-    if (s.y <= land || (s.vy <= 0 && s.y <= ground)) {
+    // On the way up one passes the edge of a crate; only coming down does one land on it. A jump on level ground comes down on a
+    // whole step, exactly at the ground: here, too, a hair must not decide which step it is.
+    if (s.y <= land + TOUCH || (s.vy <= 0 && s.y <= ground + TOUCH)) {
       if (afloat && !on && s.vy < -DIVE_FROM) s.vy *= 0.5; else { s.y = ground; s.vy = 0; s.grounded = true; }
     }
   }

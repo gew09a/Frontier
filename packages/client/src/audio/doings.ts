@@ -1,5 +1,6 @@
 import { AREAS, PEOPLE, dayShare, kindOfBody, nightAt, partOfDay, ENEMIES, type Doing, type EnemyId } from '@frontier/shared';
 import type { ClientEntity, GameContext } from '../contracts.ts';
+import { wallNow } from '../wallClock.ts';
 import type { SoundName } from './bank.ts';
 import type { Mixer, Playing } from './mixer.ts';
 import { barkOf } from './table.ts';
@@ -29,7 +30,7 @@ export function songAt(zone: string | null, x: number, z: number, wallMs: number
 }
 
 export interface DoingSounds { update(dt: number): void; dispose(): void }
-export function createDoingSounds(ctx: GameContext, mix: Mixer, wall: () => number = Date.now): DoingSounds {
+export function createDoingSounds(ctx: GameContext, mix: Mixer, wall: () => number = wallNow): DoingSounds {
   const { state, bus } = ctx, due = new Map<number, { doing: Doing; at: number }>(), spot = { x: 0, y: 0, z: 0 };
   let clock = 0, look = 0, song: Playing | null = null;
 
