@@ -37,18 +37,25 @@ export function createStreets(cx: number, cz: number, half: number, free: (x: nu
   };
   /** Round a corner only where both sides of it are open. */
   const step = (k: number, i: number): number => { const u = (k % W) + DX[i]!, v = Math.floor(k / W) + DZ[i]!; if (u < 0 || v < 0 || u >= W || v >= W) return -1; const q = v * W + u; return clear(q) && (i < 4 || (clear(k + DX[i]!) && clear(k + DZ[i]! * W))) ? q : -1; };
+  /** To which of its eight neighbours one gets from a square, a bit each: the same for every way that comes past it, so it is worked out once. -1: not yet. */
+  const ways = new Int16Array(W * W).fill(-1), JUMP = DX.map((dx, i) => dx + DZ[i]! * W);
+  const waysFrom = (k: number): number => { let m = ways[k]!; if (m < 0) { m = 0; for (let i = 0; i < 8; i++) if (step(k, i) >= 0) m |= 1 << i; ways[k] = m; } return m; };
   const begin = (goal: number): Field => { let f = fields.get(goal); if (!f) { f = { far: new Uint16Array(W * W).fill(NONE), rows: [[goal]], d: 0, i: 0, done: false, n: 0 }; f.far[goal] = 0; fields.set(goal, f); } return f; };
   const work = (f: Field, squares: number): boolean => {
-    for (; f.d < f.rows.length; f.d++, f.i = 0) {
-      const row = f.rows[f.d];
+    const { far, rows } = f;
+    for (; f.d < rows.length; f.d++, f.i = 0) {
+      const row = rows[f.d], straight = f.d + 5, across = f.d + 7;
       if (!row) continue;
       for (; f.i < row.length; f.i++) {
         const k = row[f.i]!;
-        if (f.far[k] !== f.d) continue;
+        if (far[k] !== f.d) continue;
         if (squares-- <= 0) return false;
         f.n++;
-        for (let i = 0; i < 8; i++) { const q = step(k, i), to = f.d + (i < 4 ? 5 : 7); if (q >= 0 && to < f.far[q]!) { f.far[q] = to; (f.rows[to] ??= []).push(q); } }
+        const m = waysFrom(k);
+        for (let i = 0; i < 8; i++) if (m & (1 << i)) { const q = k + JUMP[i]!, to = i < 4 ? straight : across; if (to < far[q]!) { far[q] = to; (rows[to] ??= []).push(q); } }
       }
+      // Never looked at again.
+      rows[f.d] = [];
     }
     f.done = true; f.rows = [];
     return true;
@@ -72,7 +79,7 @@ export function createStreets(cx: number, cz: number, half: number, free: (x: nu
       if (far[here] === NONE) return null;
       let k = here;
       // Two squares ahead, so that nobody walks like a chess piece.
-      for (let n = 0; n < 2 && k !== goal; n++) { let best = k; for (let i = 0; i < 8; i++) { const q = step(k, i); if (q >= 0 && far[q]! < far[best]!) best = q; } k = best; }
+      for (let n = 0; n < 2 && k !== goal; n++) { let best = k; const m = waysFrom(k); for (let i = 0; i < 8; i++) if (m & (1 << i) && far[k + JUMP[i]!]! < far[best]!) best = k + JUMP[i]!; k = best; }
       if (k === goal) { aim.x = toX; aim.z = toZ; } else { aim.x = cx + (k % W) - half; aim.z = cz + Math.floor(k / W) - half; }
       return aim;
     },

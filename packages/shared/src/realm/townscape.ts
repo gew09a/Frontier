@@ -207,8 +207,24 @@ export function openTownscapes(): void {
   byCell.clear();
   for (const b of BOOKS) { const plan = planOf(b.id); if (!plan) continue; for (const [id, place] of plan.places) { const { hub } = place; if (!hub) continue; const r = (hub.far ?? hub.r) + 14; for (let x = Math.floor((hub.square.x - r) / CELL_M); x <= Math.floor((hub.square.x + r) / CELL_M); x++) for (let z = Math.floor((hub.square.z - r) / CELL_M); z <= Math.floor((hub.square.z + r) / CELL_M); z++) { const k = cellKey(x, z), l = byCell.get(k); if (l) l.push({ plan, id, place }); else byCell.set(k, [{ plan, id, place }]); } } }
 }
+/** Those somebody has begun to lay out: whoever wants the same one goes on with it instead of beginning again. */
+const begun = new WeakMap<HubPlan, Generator<void, void, void>>();
+function* layOne(t: Square): Generator<void, void, void> {
+  const { hub } = t.place;
+  const job = !hub || made.has(hub) ? null : begun.get(hub) ?? layTown(hub);
+  if (hub && job) { begun.set(hub, job); while (!job.next().done) yield; begun.delete(hub); }
+  townscapeOf(t.plan, t.id, t.place);
+}
 /** All towns, one after the other, in pieces of some milliseconds: for whoever has a quiet moment before anybody comes. */
-export function* townsToLay(): Generator<void, void, void> { for (const t of new Map([...byCell.values()].flat().map((q) => [q.id, q])).values()) { const job = t.place.hub ? layTown(t.place.hub) : null; if (job) yield* job; townscapeOf(t.plan, t.id, t.place); yield; } }
+export function* townsToLay(): Generator<void, void, void> { for (const t of new Map([...byCell.values()].flat().map((q) => [q.id, q])).values()) { yield* layOne(t); yield; } }
+/** The same for the ones that reach to within so many metres of a place, because somebody is on the way there. False when time was up before they were done. */
+export function layTownsAt(x: number, z: number, r: number, late: () => boolean): boolean {
+  for (let cx = Math.floor((x - r) / CELL_M); cx <= Math.floor((x + r) / CELL_M); cx++) for (let cz = Math.floor((z - r) / CELL_M); cz <= Math.floor((z + r) / CELL_M); cz++) for (const t of byCell.get(cellKey(cx, cz)) ?? []) {
+    if (!t.place.hub || made.has(t.place.hub)) continue;
+    for (const job = layOne(t); !job.next().done;) if (late()) return false;
+  }
+  return true;
+}
 const inCell = (cx: number, cz: number) => (p: Spot): boolean => Math.floor(p.x / CELL_M) === cx && Math.floor(p.z / CELL_M) === cz;
 /** What is worked out here and nowhere baked: between the houses of a town, and in the middle of a place (wonders.ts). */
 export const townPieces = (cx: number, cz: number): readonly Structure[] => { const l = byCell.get(cellKey(cx, cz)), w = wonderPieces(cx, cz); return l ? [...l.flatMap((t) => townscapeOf(t.plan, t.id, t.place).structures.filter(inCell(cx, cz))), ...w] : w; };

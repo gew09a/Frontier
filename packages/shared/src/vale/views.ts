@@ -1,3 +1,4 @@
+import { hypot } from '../exact.ts';
 import type { ScatterProp } from '../frontier/layout.ts';
 import { valeHeight } from './relief.ts';
 import { VALE_ROADS } from './terrain.ts';
@@ -25,7 +26,7 @@ export const CROWN: Readonly<Record<string, readonly [wide: number, from: number
 export interface Sight { x: number; y: number; z: number; to: Landmark; far: number; /** Height one looks at. */ aim: number }
 /** Does the land itself let one see it from here? */
 export function overLand(x: number, z: number, m: Landmark): Sight | null {
-  const y = valeHeight(x, z) + EYE, far = Math.hypot(m.x - x, m.z - z);
+  const y = valeHeight(x, z) + EYE, far = hypot(m.x - x, m.z - z);
   if (far < NEAR || far > FAR) return null;
   const aim = valeHeight(m.x, m.z) + (m.top < 2 ? 0 : m.low + (m.top - m.low) * (m.wide > 30 ? 0.3 : 0.35));
   for (let d = 10; d < far - (m.top < 2 ? 34 : 12); d += 7) { const t = d / far; if (valeHeight(x + (m.x - x) * t, z + (m.z - z) * t) + 0.8 > y + (aim - y) * t) return null; }
@@ -46,7 +47,7 @@ export function hides(s: Sight, p: ScatterProp, room: number): boolean {
 /** Every so many metres of road: where one is, and which way the road goes there. */
 export function roadStops(step: number): { x: number; z: number; ux: number; uz: number }[] {
   const out: { x: number; z: number; ux: number; uz: number }[] = [];
-  for (const r of VALE_ROADS) { let left = step * 0.5; for (let i = 1; i < r.points.length; i++) { const a = r.points[i - 1]!, b = r.points[i]!, len = Math.hypot(b.x - a.x, b.z - a.z); for (; left < len; left += step) { const t = left / len; out.push({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, ux: (b.x - a.x) / len, uz: (b.z - a.z) / len }); } left -= len; } }
+  for (const r of VALE_ROADS) { let left = step * 0.5; for (let i = 1; i < r.points.length; i++) { const a = r.points[i - 1]!, b = r.points[i]!, len = hypot(b.x - a.x, b.z - a.z); for (; left < len; left += step) { const t = left / len; out.push({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, ux: (b.x - a.x) / len, uz: (b.z - a.z) / len }); } left -= len; } }
   return out;
 }
 /** Takes out what hangs in the way, for whoever walks a road in either direction. Planted trees stay: `keep` is how many come first in the list. */

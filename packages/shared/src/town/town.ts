@@ -55,7 +55,7 @@ export function* townSteps(asked: TownInput, given: TownLand, look: { culture: C
   if (o.stage >= 3) about(g, wanted, here, market, rim, o, missing, luck('about'));
   yield;
   if (o.stage >= 3) landing(g, wanted, here, market ?? o, missing, luck('landing'));
-  const strips = yield* furlongs(g, o, net, plots, rim, luck('furlongs'));
+  const strips = yield* furlongs(g, o, net.streets, plots, rim, luck('furlongs'));
   for (const [i, k] of wanted.filter((q) => q === 'field').entries()) { const q = strips[(i * 5 + 2) % Math.max(1, strips.length)]; if (q) g.door(k, { ...q.points[0]!, yaw: 0 }); else missing.push(k); }
   yield* fill(g, o, net, plots, rim, market, luck('green'));
   yield; tidy(g); yield;
@@ -180,9 +180,9 @@ const AT_WATER: ReadonlySet<StructureKind> = new Set<StructureKind>(['dock', 'ro
  * because an ox team does not like to turn and bent because it has to. Next to each other lies what does not ripen at the
  * same time, so that no hail takes everything.
  */
-function* furlongs(g: Ground, o: TownInput, net: Net, plots: readonly Plot[], rim: readonly Pt[] | null, r: () => number): Steps<Strip[]> {
+export function* furlongs(g: Ground, o: TownInput, streets: readonly Street[], plots: readonly Plot[], rim: readonly Pt[] | null, r: () => number): Steps<Strip[]> {
   if (o.stage < 3 || plots.length === 0) return [];
-  const { land } = g, like = o.fields ?? 'crops', want = like === 'none' ? 0 : Math.ceil([0, 0, 0, 3, 5, 4, 4, 5][o.stage]! * (like === 'paddocks' ? 0.5 : 1)), out: Strip[] = [], gone = new Grid<Pt>(12), quads = plots.map((p) => p.quad), roads = net.streets.filter((s) => s.kind === 'main' || s.from <= o.stage), crops = like === 'paddocks' ? (['hay', 'green', 'hay', 'plough', 'hay', 'green'] as const) : (['corn', 'plough', 'green', 'corn', 'stubble', 'corn', 'hay', 'green'] as const);
+  const { land } = g, like = o.fields ?? 'crops', want = like === 'none' ? 0 : Math.ceil([0, 0, 0, 3, 5, 4, 4, 5][o.stage]! * (like === 'paddocks' ? 0.5 : 1)), out: Strip[] = [], gone = new Grid<Pt>(12), quads = plots.map((p) => p.quad), roads = streets.filter((s) => s.kind === 'main' || s.from <= o.stage), crops = like === 'paddocks' ? (['hay', 'green', 'hay', 'plough', 'hay', 'green'] as const) : (['corn', 'plough', 'green', 'corn', 'stubble', 'corn', 'hay', 'green'] as const);
   const passing = land.roads.flatMap((w) => w.points.flatMap((b, i) => (i > 0 && Math.min(far(b, o), far(w.points[i - 1]!, o)) < 260 ? [{ a: w.points[i - 1]!, b, half: w.half }] : [])));
   // Round everything a circle first: most of the land has nothing to do with most of the town.
   const yards = quads.map((q) => { const c = mix(q[0], q[2], 0.5); return { q, c, r: Math.max(...q.map((k) => far(k, c))) }; }), ways = roads.map((s) => { const c = s.line.on(s.line.length / 2); return { s, c, r: Math.max(...s.line.points.map((k) => far(k, c))) }; }), wide = rim ? { c: rim.reduce((a, b) => ({ x: a.x + b.x / rim.length, z: a.z + b.z / rim.length }), { x: 0, z: 0 }), r: 0 } : null; if (wide && rim) wide.r = Math.max(...rim.map((k) => far(k, wide.c)));

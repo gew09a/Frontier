@@ -1,3 +1,4 @@
+import { hypot } from '../exact.ts';
 import type { StructureKind } from '../frontier/layout.ts';
 
 /**
@@ -13,7 +14,7 @@ const WAY: readonly (readonly [x: number, z: number, y: number])[] = [
 export const BROOK: readonly P[] = ((): P[] => {
   const out: P[] = [];
   for (let i = 0; i + 1 < WAY.length; i++) {
-    const a = WAY[Math.max(0, i - 1)]!, b = WAY[i]!, c = WAY[i + 1]!, d = WAY[Math.min(WAY.length - 1, i + 2)]!, n = Math.max(2, Math.round(Math.hypot(c[0] - b[0], c[1] - b[1]) / 2));
+    const a = WAY[Math.max(0, i - 1)]!, b = WAY[i]!, c = WAY[i + 1]!, d = WAY[Math.min(WAY.length - 1, i + 2)]!, n = Math.max(2, Math.round(hypot(c[0] - b[0], c[1] - b[1]) / 2));
     for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t, f = (q: 0 | 1): number => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t2 + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t3); out.push({ x: f(0), z: f(1), y: b[2] + (c[2] - b[2]) * t }); }
   }
   const last = WAY.at(-1)!; out.push({ x: last[0], z: last[1], y: last[2] }); return out;
