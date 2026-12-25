@@ -1,47 +1,15 @@
-bots still there 25 of 25
-dawnhold, 25 people: processor per tick median 3.2, p95 4.5, p99 5.5, most 260.0 ms, over 50: 1 of 1800; heap 236 MB; {"duration":{"mean":1.2506928341666874,"p95":1.4961070000063046,"max":5.2612519999966025},"interval":{"mean":49.999999999166675,"p95":50.00102599999809,"max":50.67049499999848},"skippedTicks":0}
- 100 % (root) 
-  75 % (anon) loop.ts
-  71 % processImmediate timers
-  71 % failedInARow server.ts
-  36 % (anon) gateway.ts
-  35 % tickWorld world.ts
-  35 % tickZone tick.ts
-  34 % flushTick gateway.ts
-  21 % buildSnapshot snapshots.ts
-  18 % forEach faults.ts
-  15 % onStreamRead stream_base_commons
-  14 % Readable.push readable
-  14 % addChunk readable
-  14 % readableAddChunkPushByteMode readable
-  14 % Writable.write writable
-  14 % emit node:events
-  14 % _write writable
-  14 % socketOnData websocket.js
-  14 % writeOrBuffer writable
-  14 % _write receiver.js
-  13 % startLoop receiver.js
-  13 % (anon) latency.ts
-  12 % getData receiver.js
-  12 % dataMessage receiver.js
-  12 % receiverOnMessage websocket.js
-  11 % (anon) playerCommands.ts
-  11 % Writable.uncork writable
-  11 % runCommands playerCommands.ts
-  11 % clearBuffer writable
-  11 % Socket._writeGeneric node:net
-  11 % Socket._writev node:net
-  11 % doWrite writable
-  11 % writevGeneric stream_base_commons
-  11 % runRealm settle.ts
-  10 % writev 
-  10 % runHubs day.ts
-  10 % processTimers timers
-  10 % check validate.ts
-  10 % stepMovement movement.ts
-  10 % interactMeta interact.ts
-   9 % live day.ts
-   9 % metaFor interact.ts
-   9 % (anon) collision.ts
-   8 % step movement.ts
-   8 % (anon) homes.ts
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 35492ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 30106ms
+     ✓ remembers who was killed, also while nobody is there 440ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4238ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  03:28:21
+   Duration  39.07s (tests 91%, transform 7%, import 1%)
+
