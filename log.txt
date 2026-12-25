@@ -1,16 +1,69 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (5 tests) 54822ms
-   ✓ settlements on the real land (5)
-     ✓ there are some forty places the land suggests, and every one has room for a town 8585ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 39408ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 4288ms
-     ✓ is worked out in pieces that no tick feels 927ms
-     ✓ is the same every time, on both sides 1020ms
+ ✓ packages/shared/test/vale.test.ts (26 tests) 2789ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 371ms
+   ✓ who and what is where (11)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1530ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 463ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 213ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 13 begun, 5 caught, 8 got away
 
- Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  16:58:13
-   Duration  58.29s (tests 94%, transform 5%, import 1%)
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 12370ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 5496ms
+     ✓ wolves hunt, and now and then they really catch something 696ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 427ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1672ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 360ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 650ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 1298ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 80ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 92ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 2910ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 659ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 1693ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1473ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1207ms
+ ✓ packages/client/test/camera.test.ts (15 tests) 1877ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1746ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 4047ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 1146ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 4198ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 1750ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1507ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 489ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 354ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 18ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 2887ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1017ms
+     ✓ keeps its distance across the borders of cells 1693ms
+ ✓ packages/server/test/login.test.ts (6 tests) 12ms
+ ✓ packages/client/test/actors.test.ts (2 tests) 13ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 8649ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 995ms
+     ✓ keep out of towns and off waystones, and out of deep water 7037ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 43ms
+
+ Test Files  17 passed (17)
+      Tests  504 passed (504)
+   Start at  16:58:16
+   Duration  62.87s (tests 69%, import 21%, transform 11%)
 
