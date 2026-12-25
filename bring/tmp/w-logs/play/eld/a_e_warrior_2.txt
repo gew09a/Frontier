@@ -1,0 +1,1027 @@
+0:00  L14  event   The Fourth One
+0:00  L14  level   level 14
+0:00  L14  place   Rootholm
+0:00  L14  level   level 2
+0:00  L14  place   Third Milestone
+0:00  L14  person  Ilse Garrod
+0:05  L14  foe     Hedge Boar
+0:08  L14  foe     Toll Archer
+0:09  L14  foe     Tollman
+0:12  L14  place   The Long Hedges
+1:37  L14  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+1:39  L14          -> a golden mark: Ilse Garrod (13 m)
+1:51  L14  quest   Two Wagons, Nailed
+        offered at level 14, meant for 9
+1:52  L14          -> Shorn in January: Cold Shears taken (319 m)
+2:04  L14  foe     Down Wolf
+2:44  L14  foe     Handprint Pike
+2:45  L14  foe     Ash Levy
+2:45  L14  foe     Host Crossbow
+2:45  L14  foe     Ash Hound
+2:47  L14  foe     Fire-Pot Boy
+2:48  L14  foe     Drafted Ogre
+3:02  L14  foe     Ganger
+3:47  L14  foe     Stoker
+   3:22 13% life 21% to spend, at -3555,1291: host:levy14 2 m 89%
+   3:24 8% life 11% to spend, at -3555,1291: host:levy14 2 m 61%
+   3:26 2% life 12% to spend, at -3555,1291: host:levy14 2 m 31%
+   3:28 2% life 39% to spend, at -3555,1291: nobody
+   3:30 2% life 39% to spend, at -3555,1291: nobody
+   3:32 2% life 39% to spend, at -3555,1291: nobody
+   3:34 14% life 31% to spend, at -3555,1291: nobody
+   3:36 26% life 23% to spend, at -3555,1291: nobody
+   3:38 38% life 15% to spend, at -3555,1291: nobody
+   3:40 50% life 7% to spend, at -3555,1291: nobody
+   3:42 62% life 0% to spend, at -3555,1291: nobody
+   3:44 74% life 0% to spend, at -3555,1291: nobody
+   3:46 86% life 0% to spend, at -3555,1291: nobody
+   3:48 84% life 31% to spend, at -3553,1280: host:levy14 1 m 83%, host:potter_boy14 7 m 100%, host:ogre14 10 m 100%, host:ganger14 13 m 100%, host:crossbow14 13 m 100%
+   3:50 76% life 32% to spend, at -3552,1284: host:levy14 2 m 54%, host:potter_boy14 6 m 100% hidden at -3557.8,1280.6, host:ganger14 9 m 100%, host:ogre14 9 m 100% hidden at -3561.5,1281.4, host:crossbow14 20 m 100%
+   3:52 61% life 13% to spend, at -3552,1285: host:levy14 2 m 13%, host:ogre14 2 m 96%, host:ganger14 3 m 94%, host:potter_boy14 5 m 88%, host:crossbow14 20 m 100%
+   3:54 39% life 41% to spend, at -3555,1280: host:ogre14 3 m 96%, host:potter_boy14 3 m 88%, host:ganger14 5 m 94%, host:crossbow14 13 m 100%
+   3:56 60% life 68% to spend, at -3559,1277: host:ganger14 2 m 94%, host:potter_boy14 3 m 65%, host:ogre14 3 m 96%, host:crossbow14 10 m 100%
+   3:58 51% life 45% to spend, at -3559,1277: host:ganger14 2 m 94%, host:potter_boy14 3 m 36%, host:ogre14 3 m 96%, host:crossbow14 10 m 100%
+   4:00 34% life 62% to spend, at -3559,1277: host:ganger14 2 m 94%, host:potter_boy14 3 m 6%, host:ogre14 3 m 96%, host:crossbow14 10 m 100%
+   4:02 19% life 44% to spend, at -3559,1279: host:ogre14 2 m 93%, host:ganger14 3 m 85%, host:crossbow14 12 m 100%
+   4:04 14% life 43% to spend, at -3562,1276: host:ganger14 4 m 78%, host:ogre14 6 m 87%, host:levy14 9 m 100%, host:crossbow14 9 m 100%, host:pike14 12 m 100%, host:levy14 14 m 100%, host:hound14 14 m 100%, host:crossbow14 17 m 100%
+        began at 90%, 19 s, most at once 8, potions 21: Ash Levy 14 after 0 s dead, Host Crossbow 14 after 0 s 100%, Ganger 14 after 0 s 67%, Fire-Pot Boy 14 after 1 s dead, Drafted Ogre 14 after 1 s 83%, Host Crossbow 14 after 16 s 100%, Ash Levy 14 after 16 s 100%, Ash Levy 14 after 17 s 100%, Ash Hound 14 after 17 s 100%, Handprint Pike 14 after 17 s 100%
+4:05  fell at -3561, 1279, beside host:ogre 14, host:crossbow 14!, host:levy 14, host:ganger 14, host:pike 14, host:levy 14, host:hound 14
+4:05  L14  event   died
+   4:54 100% life 0% to spend, at -3426,1296: nobody
+   4:56 100% life 0% to spend, at -3439,1296: nobody
+   4:58 100% life 0% to spend, at -3452,1294: nobody
+   5:00 100% life 0% to spend, at -3465,1291: nobody
+   5:02 100% life 0% to spend, at -3478,1289: nobody
+   5:04 100% life 0% to spend, at -3491,1288: nobody
+   5:06 100% life 0% to spend, at -3505,1288: nobody
+   5:08 100% life 0% to spend, at -3518,1287: nobody
+   5:10 100% life 27% to spend, at -3525,1286: host:pike14 4 m 84%
+   5:12 97% life 6% to spend, at -3526,1285: host:pike14 2 m 59%, host:hound14 13 m 100%
+   5:14 87% life 24% to spend, at -3526,1285: host:hound14 2 m 100%, host:pike14 2 m 39%
+   5:16 81% life 14% to spend, at -3526,1285: host:hound14 2 m 87%, host:pike14 2 m 11%
+   5:18 79% life 13% to spend, at -3526,1285: host:hound14 2 m 62%
+   5:20 74% life 35% to spend, at -3526,1285: host:hound14 2 m 13%
+   5:22 74% life 15% to spend, at -3526,1285: nobody
+   5:24 74% life 15% to spend, at -3538,1282: nobody
+   5:26 74% life 15% to spend, at -3551,1281: host:ogre14 11 m 100%
+   5:28 68% life 50% to spend, at -3556,1281: host:levy14 2 m 100%, host:hound14 3 m 100%, host:ogre14 4 m 92%, host:ganger14 10 m 100%, host:crossbow14 12 m 100%
+   5:30 63% life 47% to spend, at -3557,1281: host:hound14 2 m 74%, host:levy14 2 m 79%, host:ogre14 3 m 81%, host:ganger14 4 m 100%, host:crossbow14 16 m 100%
+   5:32 43% life 31% to spend, at -3557,1281: host:hound14 2 m 49%, host:levy14 2 m 79%, host:ganger14 3 m 91%, host:ogre14 3 m 71%, host:crossbow14 18 m 100%
+   5:34 29% life 59% to spend, at -3554,1280: host:hound14 1 m 37%, host:levy14 2 m 68%, host:ogre14 3 m 62%, host:ganger14 3 m 88%, host:crossbow14 18 m 100%
+   5:36 11% life 66% to spend, at -3554,1280: host:hound14 2 m 15%, host:levy14 2 m 68%, host:ganger14 3 m 84%, host:ogre14 3 m 51%, host:crossbow14 19 m 100%
+        began at 74%, 11 s, most at once 5, potions 20: Drafted Ogre 14 after 0 s 47%, Host Crossbow 14 after 0 s 100%, Ash Levy 14 after 0 s 68%, Ganger 14 after 0 s 78%, Ash Hound 14 after 0 s 3%
+5:36  fell at -3554, 1280, beside host:ogre 14, host:ganger 14, host:levy 14, host:hound 14
+5:36  L14  event   died
+5:43  cold_shears taken with friends
+5:45  L14  event   cold_shears falls after 3:52
+5:47  L14          -> to Clemency Strake with Two Wagons, Nailed (565 m)
+6:38  L14  event   She Followed Him Home
+6:56  L14  event   She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good)
+7:08  L14  person  Perkin
+7:29  L14  place   Wethercross
+7:31  L14  person  Osric Penn
+7:37  L14  person  Imogen Vetch
+7:38  L14  person  Brandt Holloway
+7:41  L14  person  Perpetua Gaunt
+7:42  L14  person  Tam Fletcher
+7:44  L14  person  Dorrie Whitlock
+7:44  L14  person  Market Board
+7:45  L14  person  Lettie Tansley
+7:45  L14  person  Maud Tansley
+7:47  L14  person  Clemency Strake
+7:59  L14  done    Two Wagons, Nailed
+8:08  L14  quest   Six Foot Four, Timid
+        offered at level 14, meant for 11
+8:18  L14  quest   The Assessor of the Downs
+        offered at level 14, meant for 14
+8:20  L14          -> a lesson (31 m)
+8:26  L14  event   At Large
+8:29  L14  skill   Shield Slam 3
+8:34  L14  skill   Put Down 1
+8:38  L14  skill   Headlong Rush 2
+8:59  L14  event   At Large: She is back inside. She has the better bed. (good)
+9:01  L14          -> a golden mark: Perpetua Gaunt (31 m)
+9:15  L14  quest   Four Dozen Candles
+        offered at level 14, meant for 9
+9:18  L14          nothing to do, looking for a fight
+9:20  L14          nothing to do, looking for a fight
+9:22  L14          nothing to do, looking for a fight
+9:23  L14          nothing to do, looking for a fight
+9:25  L14          nothing to do, looking for a fight
+9:27  L14          nothing to do, looking for a fight
+9:29  L14          nothing to do, looking for a fight
+9:31  L14          nothing to do, looking for a fight
+9:33  L14          nothing to do, looking for a fight
+9:34  L14          nothing to do, looking for a fight
+9:36  L14          nothing to do, looking for a fight
+9:38  L14          nothing to do, looking for a fight
+9:40  L14          nothing to do, looking for a fight
+9:46  L14          by waystone from Wethercross to Third Milestone
+9:53  L14          nothing to do, looking for a fight
+10:05  L14          nothing to do, looking for a fight
+10:15  L14          nothing to do, looking for a fight
+10:23  L14          nothing to do, looking for a fight
+10:31  L14          nothing to do, looking for a fight
+10:38  L14          nothing to do, looking for a fight
+10:48  L14          nothing to do, looking for a fight
+10:58  L14          nothing to do, looking for a fight
+11:05  L14          nothing to do, looking for a fight
+11:10  L14          nothing to do, looking for a fight
+11:15  L14          nothing to do, looking for a fight
+11:26  L14          nothing to do, looking for a fight
+11:36  L14          nothing to do, looking for a fight
+11:47  L14          nothing to do, looking for a fight
+12:02  L14          nothing to do, looking for a fight
+12:09  L14          nothing to do, looking for a fight
+12:18  L14          nothing to do, looking for a fight
+12:25  L14          nothing to do, looking for a fight
+12:36  L14          nothing to do, looking for a fight
+12:47  L14          nothing to do, looking for a fight
+12:54  L14          nothing to do, looking for a fight
+13:05  L14          nothing to do, looking for a fight
+13:17  L14  foe     Tor Ram
+13:18  L14          nothing to do, looking for a fight
+13:29  L14          nothing to do, looking for a fight
+13:35  L14          nothing to do, looking for a fight
+13:45  L14          nothing to do, looking for a fight
+15:46  L14  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+15:48  L14          nothing to do, looking for a fight
+16:00  L14          nothing to do, looking for a fight
+16:08  L14          nothing to do, looking for a fight
+16:16  L14          nothing to do, looking for a fight
+16:26  L14          nothing to do, looking for a fight
+16:33  L14          nothing to do, looking for a fight
+16:43  L14          nothing to do, looking for a fight
+16:51  L14          nothing to do, looking for a fight
+17:00  L14          nothing to do, looking for a fight
+17:07  L14          nothing to do, looking for a fight
+17:15  L14          nothing to do, looking for a fight
+17:23  L14          nothing to do, looking for a fight
+17:31  L14          nothing to do, looking for a fight
+17:53  L14          nothing to do, looking for a fight
+18:10  L14          nothing to do, looking for a fight
+18:16  L14          nothing to do, looking for a fight
+18:22  L14          nothing to do, looking for a fight
+18:30  L14          nothing to do, looking for a fight
+18:32  L14          nothing to do, looking for a fight
+18:34  L14          nothing to do, looking for a fight
+18:36  L14          nothing to do, looking for a fight
+18:37  L14          nothing to do, looking for a fight
+18:39  L14          nothing to do, looking for a fight
+18:41  L14          nothing to do, looking for a fight
+18:43  L14          nothing to do, looking for a fight
+18:45  L14          nothing to do, looking for a fight
+18:57  L14          nothing to do, looking for a fight
+19:13  L14          nothing to do, looking for a fight
+19:24  L14          nothing to do, looking for a fight
+19:34  L14          nothing to do, looking for a fight
+19:41  L14          nothing to do, looking for a fight
+19:50  L14          nothing to do, looking for a fight
+19:57  L14          nothing to do, looking for a fight
+20:06  L14          nothing to do, looking for a fight
+20:12  L14          nothing to do, looking for a fight
+20:18  L14          nothing to do, looking for a fight
+20:27  L14          nothing to do, looking for a fight
+20:34  L14          nothing to do, looking for a fight
+20:45  L14          nothing to do, looking for a fight
+20:58  L14          nothing to do, looking for a fight
+21:12  L14          nothing to do, looking for a fight
+21:20  L14          nothing to do, looking for a fight
+21:29  L14          nothing to do, looking for a fight
+21:39  L14          nothing to do, looking for a fight
+21:45  L14          nothing to do, looking for a fight
+21:56  L14          nothing to do, looking for a fight
+22:05  L14          nothing to do, looking for a fight
+22:14  L14          nothing to do, looking for a fight
+22:23  L14          nothing to do, looking for a fight
+22:29  L14          nothing to do, looking for a fight
+22:42  L14          nothing to do, looking for a fight
+22:47  L14          nothing to do, looking for a fight
+23:08  L14          nothing to do, looking for a fight
+23:21  L14          nothing to do, looking for a fight
+23:27  L14          nothing to do, looking for a fight
+23:35  L14          nothing to do, looking for a fight
+23:41  L14          nothing to do, looking for a fight
+23:48  L14          nothing to do, looking for a fight
+23:57  L14          nothing to do, looking for a fight
+23:59  L14          nothing to do, looking for a fight
+24:01  L14          nothing to do, looking for a fight
+24:03  L14          nothing to do, looking for a fight
+24:05  L14          nothing to do, looking for a fight
+24:15  L14          nothing to do, looking for a fight
+24:24  L14          nothing to do, looking for a fight
+24:24  no way to -3248, 1452
+24:26  L14          nothing to do, looking for a fight
+24:35  L14          nothing to do, looking for a fight
+24:37  L14          nothing to do, looking for a fight
+24:39  L14          nothing to do, looking for a fight
+24:40  L14          nothing to do, looking for a fight
+24:42  L14          nothing to do, looking for a fight
+24:44  L14          nothing to do, looking for a fight
+24:46  L14          nothing to do, looking for a fight
+24:48  L14          nothing to do, looking for a fight
+24:50  L14          nothing to do, looking for a fight
+24:51  L14          nothing to do, looking for a fight
+24:53  L14          nothing to do, looking for a fight
+24:55  L14          nothing to do, looking for a fight
+24:55  no way to -3248, 1452
+24:57  L14          nothing to do, looking for a fight
+24:59  L14          nothing to do, looking for a fight
+25:00  L14          nothing to do, looking for a fight
+25:02  L14          nothing to do, looking for a fight
+25:04  L14          nothing to do, looking for a fight
+25:06  L14          nothing to do, looking for a fight
+25:08  L14          nothing to do, looking for a fight
+25:10  L14          nothing to do, looking for a fight
+25:11  L14          nothing to do, looking for a fight
+25:13  L14          nothing to do, looking for a fight
+25:15  L14          nothing to do, looking for a fight
+25:17  L14          nothing to do, looking for a fight
+25:19  L14          nothing to do, looking for a fight
+25:19  no way to -3248, 1452
+25:20  L14          nothing to do, looking for a fight
+25:22  L14          nothing to do, looking for a fight
+25:24  L14          nothing to do, looking for a fight
+25:26  L14          nothing to do, looking for a fight
+25:28  L14          nothing to do, looking for a fight
+25:30  L14          nothing to do, looking for a fight
+25:31  L14          nothing to do, looking for a fight
+25:33  L14          nothing to do, looking for a fight
+25:35  L14          nothing to do, looking for a fight
+25:37  L14          nothing to do, looking for a fight
+25:39  L14          nothing to do, looking for a fight
+25:41  L14          nothing to do, looking for a fight
+25:42  L14          nothing to do, looking for a fight
+25:42  no way to -3248, 1452
+25:44  L14          nothing to do, looking for a fight
+25:46  L14          nothing to do, looking for a fight
+25:48  L14          nothing to do, looking for a fight
+25:50  L14          nothing to do, looking for a fight
+25:51  L14          nothing to do, looking for a fight
+25:53  L14          nothing to do, looking for a fight
+25:55  L14          nothing to do, looking for a fight
+25:57  L14          nothing to do, looking for a fight
+25:59  L14          nothing to do, looking for a fight
+26:01  L14          nothing to do, looking for a fight
+26:02  L14          nothing to do, looking for a fight
+26:04  L14          nothing to do, looking for a fight
+26:06  L14          nothing to do, looking for a fight
+26:06  no way to -3248, 1452
+26:08  L14          nothing to do, looking for a fight
+26:10  L14          nothing to do, looking for a fight
+26:11  L14          nothing to do, looking for a fight
+26:13  L14          nothing to do, looking for a fight
+26:15  L14          nothing to do, looking for a fight
+26:17  L14          nothing to do, looking for a fight
+26:19  L14          nothing to do, looking for a fight
+26:31  L14          nothing to do, looking for a fight
+26:39  L14          nothing to do, looking for a fight
+26:46  L14          nothing to do, looking for a fight
+26:55  L14          nothing to do, looking for a fight
+26:57  L14          nothing to do, looking for a fight
+26:59  L14          nothing to do, looking for a fight
+26:59  no way to -3248, 1452
+27:00  L14          nothing to do, looking for a fight
+27:10  L14          nothing to do, looking for a fight
+27:18  L14          nothing to do, looking for a fight
+27:20  L14          nothing to do, looking for a fight
+27:21  L14          nothing to do, looking for a fight
+27:23  L14          nothing to do, looking for a fight
+27:25  L14          nothing to do, looking for a fight
+27:27  L14          nothing to do, looking for a fight
+27:29  L14          nothing to do, looking for a fight
+27:31  L14          nothing to do, looking for a fight
+27:32  L14          nothing to do, looking for a fight
+27:34  L14          nothing to do, looking for a fight
+27:36  L14          nothing to do, looking for a fight
+27:36  no way to -3248, 1452
+27:38  L14          nothing to do, looking for a fight
+27:40  L14          nothing to do, looking for a fight
+27:42  L14          nothing to do, looking for a fight
+27:43  L14          nothing to do, looking for a fight
+27:45  L14          nothing to do, looking for a fight
+27:47  L14          nothing to do, looking for a fight
+27:49  L14          nothing to do, looking for a fight
+27:51  L14          nothing to do, looking for a fight
+27:52  L14          nothing to do, looking for a fight
+27:54  L14          nothing to do, looking for a fight
+27:56  L14          nothing to do, looking for a fight
+27:58  L14          nothing to do, looking for a fight
+28:00  L14          nothing to do, looking for a fight
+28:00  no way to -3248, 1452
+28:02  L14          nothing to do, looking for a fight
+28:03  L14          nothing to do, looking for a fight
+28:05  L14          nothing to do, looking for a fight
+28:07  L14          nothing to do, looking for a fight
+28:09  L14          nothing to do, looking for a fight
+28:11  L14          nothing to do, looking for a fight
+28:13  L14          nothing to do, looking for a fight
+28:14  L14          nothing to do, looking for a fight
+28:16  L14          nothing to do, looking for a fight
+28:18  L14          nothing to do, looking for a fight
+28:20  L14          nothing to do, looking for a fight
+28:22  L14          nothing to do, looking for a fight
+28:23  L14          nothing to do, looking for a fight
+28:23  no way to -3248, 1452
+28:25  L14          nothing to do, looking for a fight
+28:27  L14          nothing to do, looking for a fight
+28:29  L14          nothing to do, looking for a fight
+28:32  L14          nothing to do, looking for a fight
+28:34  L14          nothing to do, looking for a fight
+28:36  L14          nothing to do, looking for a fight
+28:38  L14          nothing to do, looking for a fight
+28:40  L14          nothing to do, looking for a fight
+28:41  L14          nothing to do, looking for a fight
+28:43  L14          nothing to do, looking for a fight
+28:45  L14          nothing to do, looking for a fight
+28:47  L14          nothing to do, looking for a fight
+28:49  L14          nothing to do, looking for a fight
+28:49  no way to -3248, 1452
+28:51  L14          nothing to do, looking for a fight
+28:52  L14          nothing to do, looking for a fight
+28:54  L14          nothing to do, looking for a fight
+28:56  L14          nothing to do, looking for a fight
+28:58  L14          nothing to do, looking for a fight
+29:00  L14          nothing to do, looking for a fight
+29:01  L14          nothing to do, looking for a fight
+29:03  L14          nothing to do, looking for a fight
+29:05  L14          nothing to do, looking for a fight
+29:07  L14          nothing to do, looking for a fight
+29:09  L14          nothing to do, looking for a fight
+29:11  L14          nothing to do, looking for a fight
+29:12  L14          nothing to do, looking for a fight
+29:12  no way to -3248, 1452
+29:14  L14          nothing to do, looking for a fight
+29:16  L14          nothing to do, looking for a fight
+29:18  L14          nothing to do, looking for a fight
+29:20  L14          nothing to do, looking for a fight
+29:22  L14          nothing to do, looking for a fight
+29:23  L14          nothing to do, looking for a fight
+29:25  L14          nothing to do, looking for a fight
+29:27  L14          nothing to do, looking for a fight
+29:29  L14          nothing to do, looking for a fight
+29:31  L14          nothing to do, looking for a fight
+29:32  L14          nothing to do, looking for a fight
+29:34  L14          nothing to do, looking for a fight
+29:36  L14          nothing to do, looking for a fight
+29:36  no way to -3248, 1452
+29:38  L14          nothing to do, looking for a fight
+29:40  L14          nothing to do, looking for a fight
+29:42  L14          nothing to do, looking for a fight
+29:43  L14          nothing to do, looking for a fight
+29:45  L14          nothing to do, looking for a fight
+29:47  L14          nothing to do, looking for a fight
+29:49  L14          nothing to do, looking for a fight
+29:51  L14          nothing to do, looking for a fight
+29:53  L14          nothing to do, looking for a fight
+29:54  L14          nothing to do, looking for a fight
+29:56  L14          nothing to do, looking for a fight
+29:58  L14          nothing to do, looking for a fight
+30:00  L14          nothing to do, looking for a fight
+30:00  no way to -3248, 1452
+30:02  L14          nothing to do, looking for a fight
+30:03  L14          nothing to do, looking for a fight
+30:05  L14          nothing to do, looking for a fight
+30:07  L14          nothing to do, looking for a fight
+30:09  L14          nothing to do, looking for a fight
+30:11  L14          nothing to do, looking for a fight
+30:13  L14          nothing to do, looking for a fight
+30:14  L14          nothing to do, looking for a fight
+30:16  L14          nothing to do, looking for a fight
+30:18  L14          nothing to do, looking for a fight
+30:20  L14          nothing to do, looking for a fight
+30:22  L14          nothing to do, looking for a fight
+30:24  L14          nothing to do, looking for a fight
+30:24  no way to -3248, 1452
+30:25  L14          nothing to do, looking for a fight
+30:27  L14          nothing to do, looking for a fight
+30:29  L14          nothing to do, looking for a fight
+30:31  L14          nothing to do, looking for a fight
+30:33  L14          nothing to do, looking for a fight
+30:34  L14          nothing to do, looking for a fight
+30:36  L14          nothing to do, looking for a fight
+30:38  L14          nothing to do, looking for a fight
+30:40  L14          nothing to do, looking for a fight
+30:42  L14          nothing to do, looking for a fight
+30:44  L14          nothing to do, looking for a fight
+30:45  L14          nothing to do, looking for a fight
+30:47  L14          nothing to do, looking for a fight
+30:47  no way to -3248, 1452
+30:49  L14          nothing to do, looking for a fight
+30:51  L14          nothing to do, looking for a fight
+30:53  L14          nothing to do, looking for a fight
+30:54  L14          nothing to do, looking for a fight
+30:56  L14          nothing to do, looking for a fight
+30:58  L14          nothing to do, looking for a fight
+31:00  L14          nothing to do, looking for a fight
+31:08  L14          nothing to do, looking for a fight
+31:17  L14          nothing to do, looking for a fight
+31:26  L14          nothing to do, looking for a fight
+31:34  L14          nothing to do, looking for a fight
+31:42  L14          nothing to do, looking for a fight
+31:49  L14          nothing to do, looking for a fight
+31:49  no way to -3248, 1452
+31:51  L14          nothing to do, looking for a fight
+31:59  L14          nothing to do, looking for a fight
+32:01  L14          nothing to do, looking for a fight
+32:03  L14          nothing to do, looking for a fight
+32:05  L14          nothing to do, looking for a fight
+32:07  L14          nothing to do, looking for a fight
+32:09  L14          nothing to do, looking for a fight
+32:10  L14          nothing to do, looking for a fight
+32:12  L14          nothing to do, looking for a fight
+32:14  L14          nothing to do, looking for a fight
+32:16  L14          nothing to do, looking for a fight
+32:18  L14          nothing to do, looking for a fight
+32:20  L14          nothing to do, looking for a fight
+32:20  no way to -3248, 1452
+32:21  L14          nothing to do, looking for a fight
+32:23  L14          nothing to do, looking for a fight
+32:25  L14          nothing to do, looking for a fight
+32:27  L14          nothing to do, looking for a fight
+32:29  L14          nothing to do, looking for a fight
+32:30  L14          nothing to do, looking for a fight
+32:32  L14          nothing to do, looking for a fight
+32:34  L14          nothing to do, looking for a fight
+32:36  L14          nothing to do, looking for a fight
+32:38  L14          nothing to do, looking for a fight
+32:40  L14          nothing to do, looking for a fight
+32:41  L14          nothing to do, looking for a fight
+32:43  L14          nothing to do, looking for a fight
+32:43  no way to -3248, 1452
+32:45  L14          nothing to do, looking for a fight
+32:47  L14          nothing to do, looking for a fight
+32:49  L14          nothing to do, looking for a fight
+32:50  L14          nothing to do, looking for a fight
+32:52  L14          nothing to do, looking for a fight
+32:54  L14          nothing to do, looking for a fight
+32:56  L14          nothing to do, looking for a fight
+32:58  L14          nothing to do, looking for a fight
+33:00  L14          nothing to do, looking for a fight
+33:01  L14          nothing to do, looking for a fight
+33:03  L14          nothing to do, looking for a fight
+33:05  L14          nothing to do, looking for a fight
+33:07  L14          nothing to do, looking for a fight
+33:07  no way to -3248, 1452
+33:09  L14          nothing to do, looking for a fight
+33:11  L14          nothing to do, looking for a fight
+33:12  L14          nothing to do, looking for a fight
+33:14  L14          nothing to do, looking for a fight
+33:16  L14          nothing to do, looking for a fight
+33:18  L14          nothing to do, looking for a fight
+33:20  L14          nothing to do, looking for a fight
+33:21  L14          nothing to do, looking for a fight
+33:23  L14          nothing to do, looking for a fight
+33:25  L14          nothing to do, looking for a fight
+33:27  L14          nothing to do, looking for a fight
+33:29  L14          nothing to do, looking for a fight
+33:31  L14          nothing to do, looking for a fight
+33:31  no way to -3248, 1452
+33:32  L14          nothing to do, looking for a fight
+33:34  L14          nothing to do, looking for a fight
+33:36  L14          nothing to do, looking for a fight
+33:38  L14          nothing to do, looking for a fight
+33:40  L14          nothing to do, looking for a fight
+33:42  L14          nothing to do, looking for a fight
+33:43  L14          nothing to do, looking for a fight
+33:45  L14          nothing to do, looking for a fight
+33:47  L14          nothing to do, looking for a fight
+33:49  L14          nothing to do, looking for a fight
+33:51  L14          nothing to do, looking for a fight
+33:52  L14          nothing to do, looking for a fight
+33:54  L14          nothing to do, looking for a fight
+33:54  no way to -3248, 1452
+33:56  L14          nothing to do, looking for a fight
+33:58  L14          nothing to do, looking for a fight
+34:00  L14          nothing to do, looking for a fight
+34:02  L14          nothing to do, looking for a fight
+34:03  L14          nothing to do, looking for a fight
+34:05  L14          nothing to do, looking for a fight
+34:07  L14          nothing to do, looking for a fight
+34:09  L14          nothing to do, looking for a fight
+34:11  L14          nothing to do, looking for a fight
+34:13  L14          nothing to do, looking for a fight
+34:14  L14          nothing to do, looking for a fight
+34:16  L14          nothing to do, looking for a fight
+34:18  L14          nothing to do, looking for a fight
+34:18  no way to -3248, 1452
+34:20  L14          nothing to do, looking for a fight
+34:22  L14          nothing to do, looking for a fight
+34:23  L14          nothing to do, looking for a fight
+34:25  L14          nothing to do, looking for a fight
+34:27  L14          nothing to do, looking for a fight
+34:29  L14          nothing to do, looking for a fight
+34:31  L14          nothing to do, looking for a fight
+34:33  L14          nothing to do, looking for a fight
+34:34  L14          nothing to do, looking for a fight
+34:36  L14          nothing to do, looking for a fight
+34:38  L14          nothing to do, looking for a fight
+34:40  L14          nothing to do, looking for a fight
+34:42  L14          nothing to do, looking for a fight
+34:42  no way to -3248, 1452
+34:44  L14          nothing to do, looking for a fight
+34:55  L14          nothing to do, looking for a fight
+35:05  L14          nothing to do, looking for a fight
+35:15  L14          nothing to do, looking for a fight
+35:24  L14          nothing to do, looking for a fight
+35:29  L14          nothing to do, looking for a fight
+37:11  L14  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+37:13  L14          nothing to do, looking for a fight
+37:24  L14          nothing to do, looking for a fight
+37:34  L14          nothing to do, looking for a fight
+37:42  L14          nothing to do, looking for a fight
+37:50  L14          nothing to do, looking for a fight
+37:55  L14          nothing to do, looking for a fight
+38:06  L14          nothing to do, looking for a fight
+38:27  L14          nothing to do, looking for a fight
+38:43  L14          nothing to do, looking for a fight
+38:49  L14          nothing to do, looking for a fight
+38:58  L14          nothing to do, looking for a fight
+39:02  L14          nothing to do, looking for a fight
+39:09  L14          nothing to do, looking for a fight
+39:16  L14          nothing to do, looking for a fight
+39:25  L14          nothing to do, looking for a fight
+39:35  L14          nothing to do, looking for a fight
+39:42  L14          nothing to do, looking for a fight
+39:51  L14          nothing to do, looking for a fight
+39:57  L14  foe     Stone Harpy
+39:59  L14  foe     Harpy Scold
+40:06  L14          nothing to do, looking for a fight
+40:06  L14  place   The Nine Aunts
+40:13  L14          nothing to do, looking for a fight
+40:39  L14          nothing to do, looking for a fight
+40:53  L14          nothing to do, looking for a fight
+40:58  L14          nothing to do, looking for a fight
+41:05  L14          nothing to do, looking for a fight
+41:15  L14          nothing to do, looking for a fight
+41:25  L14          nothing to do, looking for a fight
+41:37  L14          nothing to do, looking for a fight
+41:45  L14          nothing to do, looking for a fight
+41:54  L14          nothing to do, looking for a fight
+41:56  L14          nothing to do, looking for a fight
+41:58  L14          nothing to do, looking for a fight
+42:07  L14          nothing to do, looking for a fight
+42:13  L14          nothing to do, looking for a fight
+42:34  L14          nothing to do, looking for a fight
+42:47  L14          nothing to do, looking for a fight
+42:55  L14          nothing to do, looking for a fight
+43:03  L14          nothing to do, looking for a fight
+43:15  L14          nothing to do, looking for a fight
+43:25  L14          nothing to do, looking for a fight
+43:34  L14          nothing to do, looking for a fight
+43:45  L14          nothing to do, looking for a fight
+43:55  L14          nothing to do, looking for a fight
+44:02  L14          nothing to do, looking for a fight
+44:17  L14          nothing to do, looking for a fight
+44:25  L14          nothing to do, looking for a fight
+44:33  L14          nothing to do, looking for a fight
+44:53  L14          nothing to do, looking for a fight
+45:07  L14          nothing to do, looking for a fight
+45:12  L14          nothing to do, looking for a fight
+45:20  L14          nothing to do, looking for a fight
+45:27  L14          nothing to do, looking for a fight
+45:34  L14          nothing to do, looking for a fight
+45:45  L14          nothing to do, looking for a fight
+45:58  L14          nothing to do, looking for a fight
+46:08  L14          nothing to do, looking for a fight
+46:14  L14          nothing to do, looking for a fight
+46:23  L14          nothing to do, looking for a fight
+46:28  L14          nothing to do, looking for a fight
+46:38  L14          nothing to do, looking for a fight
+46:38  no way to -3248, 1452
+46:40  L14          nothing to do, looking for a fight
+46:46  L14          nothing to do, looking for a fight
+46:53  L14          nothing to do, looking for a fight
+46:54  L14          nothing to do, looking for a fight
+46:56  L14          nothing to do, looking for a fight
+46:58  L14          nothing to do, looking for a fight
+47:00  L14          nothing to do, looking for a fight
+47:02  L14          nothing to do, looking for a fight
+47:04  L14          nothing to do, looking for a fight
+47:05  L14          nothing to do, looking for a fight
+47:07  L14          nothing to do, looking for a fight
+47:09  L14          nothing to do, looking for a fight
+47:11  L14          nothing to do, looking for a fight
+47:11  no way to -3248, 1452
+47:13  L14          nothing to do, looking for a fight
+47:14  L14          nothing to do, looking for a fight
+47:16  L14          nothing to do, looking for a fight
+47:18  L14          nothing to do, looking for a fight
+47:20  L14          nothing to do, looking for a fight
+47:22  L14          nothing to do, looking for a fight
+47:24  L14          nothing to do, looking for a fight
+47:25  L14          nothing to do, looking for a fight
+47:27  L14          nothing to do, looking for a fight
+47:29  L14          nothing to do, looking for a fight
+47:31  L14          nothing to do, looking for a fight
+47:33  L14          nothing to do, looking for a fight
+47:35  L14          nothing to do, looking for a fight
+47:35  no way to -3248, 1452
+47:36  L14          nothing to do, looking for a fight
+47:38  L14          nothing to do, looking for a fight
+47:40  L14          nothing to do, looking for a fight
+47:42  L14          nothing to do, looking for a fight
+47:44  L14          nothing to do, looking for a fight
+47:45  L14          nothing to do, looking for a fight
+47:47  L14          nothing to do, looking for a fight
+47:49  L14          nothing to do, looking for a fight
+47:51  L14          nothing to do, looking for a fight
+47:53  L14          nothing to do, looking for a fight
+47:55  L14          nothing to do, looking for a fight
+47:56  L14          nothing to do, looking for a fight
+47:58  L14          nothing to do, looking for a fight
+47:58  no way to -3248, 1452
+48:00  L14          nothing to do, looking for a fight
+48:02  L14          nothing to do, looking for a fight
+48:04  L14          nothing to do, looking for a fight
+48:06  L14          nothing to do, looking for a fight
+48:07  L14          nothing to do, looking for a fight
+48:09  L14          nothing to do, looking for a fight
+48:11  L14          nothing to do, looking for a fight
+48:13  L14          nothing to do, looking for a fight
+48:15  L14          nothing to do, looking for a fight
+48:16  L14          nothing to do, looking for a fight
+48:18  L14          nothing to do, looking for a fight
+48:20  L14          nothing to do, looking for a fight
+48:22  L14          nothing to do, looking for a fight
+48:22  no way to -3248, 1452
+48:24  L14          nothing to do, looking for a fight
+48:26  L14          nothing to do, looking for a fight
+48:27  L14          nothing to do, looking for a fight
+48:29  L14          nothing to do, looking for a fight
+48:31  L14          nothing to do, looking for a fight
+48:33  L14          nothing to do, looking for a fight
+48:35  L14          nothing to do, looking for a fight
+48:37  L14          nothing to do, looking for a fight
+48:38  L14          nothing to do, looking for a fight
+48:40  L14          nothing to do, looking for a fight
+48:42  L14          nothing to do, looking for a fight
+48:44  L14          nothing to do, looking for a fight
+48:46  L14          nothing to do, looking for a fight
+48:46  no way to -3248, 1452
+48:47  L14          nothing to do, looking for a fight
+48:49  L14          nothing to do, looking for a fight
+48:51  L14          nothing to do, looking for a fight
+48:53  L14          nothing to do, looking for a fight
+48:55  L14          nothing to do, looking for a fight
+48:57  L14          nothing to do, looking for a fight
+48:58  L14          nothing to do, looking for a fight
+49:00  L14          nothing to do, looking for a fight
+49:02  L14          nothing to do, looking for a fight
+49:04  L14          nothing to do, looking for a fight
+49:06  L14          nothing to do, looking for a fight
+49:08  L14          nothing to do, looking for a fight
+49:09  L14          nothing to do, looking for a fight
+49:09  no way to -3248, 1452
+49:11  L14          nothing to do, looking for a fight
+49:13  L14          nothing to do, looking for a fight
+49:15  L14          nothing to do, looking for a fight
+49:17  L14          nothing to do, looking for a fight
+49:18  L14          nothing to do, looking for a fight
+49:20  L14          nothing to do, looking for a fight
+49:22  L14          nothing to do, looking for a fight
+49:24  L14          nothing to do, looking for a fight
+49:26  L14          nothing to do, looking for a fight
+49:28  L14          nothing to do, looking for a fight
+49:29  L14          nothing to do, looking for a fight
+49:31  L14          nothing to do, looking for a fight
+49:33  L14          nothing to do, looking for a fight
+49:33  no way to -3248, 1452
+49:35  L14          nothing to do, looking for a fight
+49:37  L14          nothing to do, looking for a fight
+49:39  L14          nothing to do, looking for a fight
+49:40  L14          nothing to do, looking for a fight
+49:42  L14          nothing to do, looking for a fight
+49:44  L14          nothing to do, looking for a fight
+49:46  L14          nothing to do, looking for a fight
+49:48  L14          nothing to do, looking for a fight
+49:49  L14          nothing to do, looking for a fight
+49:51  L14          nothing to do, looking for a fight
+49:53  L14          nothing to do, looking for a fight
+49:55  L14          nothing to do, looking for a fight
+49:57  L14          nothing to do, looking for a fight
+49:57  no way to -3248, 1452
+49:59  L14          nothing to do, looking for a fight
+50:00  L14          nothing to do, looking for a fight
+50:02  L14          nothing to do, looking for a fight
+50:04  L14          nothing to do, looking for a fight
+50:06  L14          nothing to do, looking for a fight
+50:08  L14          nothing to do, looking for a fight
+50:10  L14          nothing to do, looking for a fight
+50:11  L14          nothing to do, looking for a fight
+50:13  L14          nothing to do, looking for a fight
+50:15  L14          nothing to do, looking for a fight
+50:17  L14          nothing to do, looking for a fight
+50:19  L14          nothing to do, looking for a fight
+50:20  L14          nothing to do, looking for a fight
+50:20  no way to -3248, 1452
+50:22  L14          nothing to do, looking for a fight
+50:24  L14          nothing to do, looking for a fight
+50:26  L14          nothing to do, looking for a fight
+50:28  L14          nothing to do, looking for a fight
+50:30  L14          nothing to do, looking for a fight
+50:31  L14          nothing to do, looking for a fight
+50:33  L14          nothing to do, looking for a fight
+50:35  L14          nothing to do, looking for a fight
+50:37  L14          nothing to do, looking for a fight
+50:39  L14          nothing to do, looking for a fight
+50:41  L14          nothing to do, looking for a fight
+50:42  L14          nothing to do, looking for a fight
+50:44  L14          nothing to do, looking for a fight
+50:44  no way to -3248, 1452
+50:46  L14          nothing to do, looking for a fight
+50:48  L14          nothing to do, looking for a fight
+50:50  L14          nothing to do, looking for a fight
+50:51  L14          nothing to do, looking for a fight
+50:53  L14          nothing to do, looking for a fight
+50:55  L14          nothing to do, looking for a fight
+50:57  L14          nothing to do, looking for a fight
+50:59  L14          nothing to do, looking for a fight
+51:01  L14          nothing to do, looking for a fight
+51:02  L14          nothing to do, looking for a fight
+51:04  L14          nothing to do, looking for a fight
+51:06  L14          nothing to do, looking for a fight
+51:08  L14          nothing to do, looking for a fight
+51:08  no way to -3248, 1452
+51:10  L14          nothing to do, looking for a fight
+51:11  L14          nothing to do, looking for a fight
+51:13  L14          nothing to do, looking for a fight
+51:15  L14          nothing to do, looking for a fight
+51:17  L14          nothing to do, looking for a fight
+51:19  L14          nothing to do, looking for a fight
+51:21  L14          nothing to do, looking for a fight
+51:22  L14          nothing to do, looking for a fight
+51:24  L14          nothing to do, looking for a fight
+51:26  L14          nothing to do, looking for a fight
+51:28  L14          nothing to do, looking for a fight
+51:30  L14          nothing to do, looking for a fight
+51:32  L14          nothing to do, looking for a fight
+51:32  no way to -3248, 1452
+51:33  L14          nothing to do, looking for a fight
+51:35  L14          nothing to do, looking for a fight
+51:37  L14          nothing to do, looking for a fight
+51:39  L14          nothing to do, looking for a fight
+51:41  L14          nothing to do, looking for a fight
+51:42  L14          nothing to do, looking for a fight
+51:44  L14          nothing to do, looking for a fight
+51:46  L14          nothing to do, looking for a fight
+51:48  L14          nothing to do, looking for a fight
+51:50  L14          nothing to do, looking for a fight
+51:52  L14          nothing to do, looking for a fight
+51:53  L14          nothing to do, looking for a fight
+51:55  L14          nothing to do, looking for a fight
+51:55  no way to -3248, 1452
+51:57  L14          nothing to do, looking for a fight
+51:59  L14          nothing to do, looking for a fight
+52:01  L14          nothing to do, looking for a fight
+52:03  L14          nothing to do, looking for a fight
+52:04  L14          nothing to do, looking for a fight
+52:06  L14          nothing to do, looking for a fight
+52:14  L14          nothing to do, looking for a fight
+52:16  L14          nothing to do, looking for a fight
+52:18  L14          nothing to do, looking for a fight
+52:19  L14          nothing to do, looking for a fight
+52:21  L14          nothing to do, looking for a fight
+52:23  L14          nothing to do, looking for a fight
+52:25  L14          nothing to do, looking for a fight
+52:25  no way to -3248, 1452
+52:27  L14          nothing to do, looking for a fight
+52:28  L14          nothing to do, looking for a fight
+52:30  L14          nothing to do, looking for a fight
+52:37  L14          nothing to do, looking for a fight
+52:39  L14          nothing to do, looking for a fight
+52:40  L14          nothing to do, looking for a fight
+52:42  L14          nothing to do, looking for a fight
+52:44  L14          nothing to do, looking for a fight
+52:46  L14          nothing to do, looking for a fight
+52:48  L14          nothing to do, looking for a fight
+52:50  L14          nothing to do, looking for a fight
+52:51  L14          nothing to do, looking for a fight
+52:53  L14          nothing to do, looking for a fight
+52:53  no way to -3248, 1452
+52:55  L14          nothing to do, looking for a fight
+53:05  L14          nothing to do, looking for a fight
+53:11  L14          nothing to do, looking for a fight
+53:18  something in the way at -3326.4, 1508.9 towards -3328.0, 1510.2
+53:25  L14          nothing to do, looking for a fight
+53:35  L14          nothing to do, looking for a fight
+53:45  L14          nothing to do, looking for a fight
+53:51  L14          nothing to do, looking for a fight
+53:59  L14          nothing to do, looking for a fight
+54:08  L14          nothing to do, looking for a fight
+54:18  L14          nothing to do, looking for a fight
+54:24  L14          nothing to do, looking for a fight
+54:32  L14          nothing to do, looking for a fight
+54:38  L14          nothing to do, looking for a fight
+56:38  L14  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+56:40  L14          nothing to do, looking for a fight
+56:51  L14          nothing to do, looking for a fight
+57:01  L14          nothing to do, looking for a fight
+57:09  L14          nothing to do, looking for a fight
+57:19  L14          nothing to do, looking for a fight
+57:26  L14          nothing to do, looking for a fight
+57:36  L14          nothing to do, looking for a fight
+57:45  L14          nothing to do, looking for a fight
+57:51  L14          nothing to do, looking for a fight
+58:01  L14          nothing to do, looking for a fight
+58:11  L14          nothing to do, looking for a fight
+58:18  L14          nothing to do, looking for a fight
+58:26  L14          nothing to do, looking for a fight
+58:55  L14          nothing to do, looking for a fight
+59:12  L14          nothing to do, looking for a fight
+59:24  L14          nothing to do, looking for a fight
+59:29  L14          nothing to do, looking for a fight
+59:37  L14          nothing to do, looking for a fight
+59:52  L14          nothing to do, looking for a fight
+60:01  L14          nothing to do, looking for a fight
+60:09  L14          nothing to do, looking for a fight
+60:17  L14          nothing to do, looking for a fight
+60:24  L14          nothing to do, looking for a fight
+60:26  L14          nothing to do, looking for a fight
+60:27  L14          nothing to do, looking for a fight
+60:29  L14          nothing to do, looking for a fight
+60:50  L14          nothing to do, looking for a fight
+61:06  L14          nothing to do, looking for a fight
+61:12  L14          nothing to do, looking for a fight
+61:20  L14          nothing to do, looking for a fight
+61:27  L14          nothing to do, looking for a fight
+61:34  L14          nothing to do, looking for a fight
+61:48  L14          nothing to do, looking for a fight
+61:59  L14          nothing to do, looking for a fight
+62:07  L14          nothing to do, looking for a fight
+62:14  L14          nothing to do, looking for a fight
+62:24  L14          nothing to do, looking for a fight
+62:31  L14          nothing to do, looking for a fight
+62:39  L14          nothing to do, looking for a fight
+63:06  L14          nothing to do, looking for a fight
+63:19  L14          nothing to do, looking for a fight
+63:27  L14          nothing to do, looking for a fight
+63:35  L14          nothing to do, looking for a fight
+63:43  L14          nothing to do, looking for a fight
+63:49  L14          nothing to do, looking for a fight
+63:59  L14          nothing to do, looking for a fight
+64:10  L14          nothing to do, looking for a fight
+64:21  L14          nothing to do, looking for a fight
+64:31  L14          nothing to do, looking for a fight
+64:38  L14          nothing to do, looking for a fight
+64:48  L14          nothing to do, looking for a fight
+64:54  L14          nothing to do, looking for a fight
+65:12  L14          nothing to do, looking for a fight
+65:26  L14          nothing to do, looking for a fight
+65:30  L14          nothing to do, looking for a fight
+65:42  L14          nothing to do, looking for a fight
+65:49  L14          nothing to do, looking for a fight
+65:55  L14          nothing to do, looking for a fight
+65:57  L14          nothing to do, looking for a fight
+65:59  L14          nothing to do, looking for a fight
+66:01  L14          nothing to do, looking for a fight
+66:03  L14          nothing to do, looking for a fight
+66:04  L14          nothing to do, looking for a fight
+66:06  L14          nothing to do, looking for a fight
+66:08  L14          nothing to do, looking for a fight
+66:20  L14          nothing to do, looking for a fight
+66:23  L14  person  Wat Sparrow
+66:35  L14          nothing to do, looking for a fight
+66:41  L14          nothing to do, looking for a fight
+66:52  L14          nothing to do, looking for a fight
+67:01  L14          nothing to do, looking for a fight
+67:02  L14          nothing to do, looking for a fight
+67:04  L14          nothing to do, looking for a fight
+67:06  L14          nothing to do, looking for a fight
+67:08  L14          nothing to do, looking for a fight
+67:10  L14          nothing to do, looking for a fight
+67:12  L14          nothing to do, looking for a fight
+67:13  L14          nothing to do, looking for a fight
+67:15  L14          nothing to do, looking for a fight
+67:31  L14          nothing to do, looking for a fight
+67:46  L14          nothing to do, looking for a fight
+67:56  L14          nothing to do, looking for a fight
+68:04  L14          nothing to do, looking for a fight
+68:13  L14          nothing to do, looking for a fight
+68:20  L14          nothing to do, looking for a fight
+68:29  L14          nothing to do, looking for a fight
+68:37  L14          nothing to do, looking for a fight
+70:19  L14  event   The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+70:21  L14          nothing to do, looking for a fight
+70:34  L14          nothing to do, looking for a fight
+70:44  L14          nothing to do, looking for a fight
+70:51  L14          nothing to do, looking for a fight
+70:57  L14          nothing to do, looking for a fight
+71:09  L14          nothing to do, looking for a fight
+71:24  L14          nothing to do, looking for a fight
+71:30  L14          nothing to do, looking for a fight
+71:38  L14          nothing to do, looking for a fight
+71:44  L14          nothing to do, looking for a fight
+71:49  L14          nothing to do, looking for a fight
+72:00  L14          nothing to do, looking for a fight
+72:09  L14          nothing to do, looking for a fight
+72:16  L14          nothing to do, looking for a fight
+72:26  L14          nothing to do, looking for a fight
+72:32  L14          nothing to do, looking for a fight
+72:41  L14          nothing to do, looking for a fight
+72:48  L14          nothing to do, looking for a fight
+73:07  L14          nothing to do, looking for a fight
+73:18  L14          nothing to do, looking for a fight
+73:23  L14          nothing to do, looking for a fight
+73:36  L14          nothing to do, looking for a fight
+73:42  L14          nothing to do, looking for a fight
+73:51  L14          nothing to do, looking for a fight
+74:02  L14          nothing to do, looking for a fight
+74:10  L14          nothing to do, looking for a fight
+74:17  L14          nothing to do, looking for a fight
+74:19  L14          nothing to do, looking for a fight
+74:21  L14          nothing to do, looking for a fight
+74:22  L14          nothing to do, looking for a fight
+74:24  L14          nothing to do, looking for a fight
+74:24  no way to -3248, 1452
+74:26  L14          nothing to do, looking for a fight
+74:28  L14          nothing to do, looking for a fight
+74:30  L14          nothing to do, looking for a fight
+74:32  L14          nothing to do, looking for a fight
+74:33  L14          nothing to do, looking for a fight
+74:35  L14          nothing to do, looking for a fight
+74:37  L14          nothing to do, looking for a fight
+74:45  L14          nothing to do, looking for a fight
+74:51  L14          nothing to do, looking for a fight
+track -3248,1452 -3216,1449 -3183,1444 -3166,1440 -3166,1440 -3163,1440 -3153,1440 -3140,1439 -3145,1440 -3170,1440 -3176,1440 -3183,1440 -3190,1441 -3197,1441 -3203,1441 -3210,1442 -3217,1443 -3223,1444 -3230,1445 -3236,1447 -3242,1448 -3250,1451 -3250,1451 -3261,1443 -3286,1421 -3312,1402 -3337,1380 -3367,1369 -3400,1368 -3432,1365 -3464,1356 -3477,1343 -3492,1327 -3516,1305 -3539,1294 -3539,1295 -3539,1295 -3554,1289 -3551,1291 -3551,1292 -3555,1291 -3555,1291 -3555,1291 -3555,1291 -3555,1291 -3555,1291 -3552,1284 -3558,1278 -3559,1277 -3561,1279 -3561,1279 -3264,1438 -3287,1415 -3311,1392 -3320,1379 -3330,1373 -3356,1353 -3383,1335 -3406,1312 -3433,1296 -3465,1291 -3498,1288 -3525,1286 -3526,1285 -3526,1285 -3544,1281 -3557,1281 -3554,1280 -3554,1280 -3252,1448 -3232,1448 -3199,1446 -3166,1445 -3133,1445 -3100,1445 -3074,1462 -3048,1483 -3018,1496 -2987,1508 -2957,1496 -2936,1485 -2910,1492 -2883,1510 -2851,1513 -2820,1501 -2789,1491 -2756,1489 -2723,1488 -2690,1484 -2658,1479 -2625,1475 -2592,1472 -2559,1473 -2527,1477 -2501,1469 -2501,1469 -2501,1469 -2501,1469 -2501,1469 -2501,1469 -2501,1469 -2530,1476 -2551,1475 -2551,1475 -2551,1475 -2537,1476 -2510,1481 -2510,1480 -2510,1479 -2536,1483 -2539,1484 -2539,1484 -2539,1484 -2539,1485 -2539,1485 -2540,1485 -2540,1485 -2513,1471 -3253,1449 -3242,1444 -3216,1424 -3213,1422 -3187,1424 -3187,1424 -3174,1421 -3172,1408 -3172,1391 -3172,1384 -3184,1385 -3202,1387 -3205,1379 -3213,1357 -3216,1351 -3216,1351 -3216,1351 -3216,1349 -3244,1352 -3251,1355 -3247,1377 -3244,1382 -3243,1407 -3245,1440 -3259,1446 -3283,1424 -3290,1417 -3294,1414 -3293,1410 -3289,1391 -3280,1387 -3280,1387 -3257,1386 -3257,1386 -3271,1367 -3280,1356 -3288,1345 -3289,1341 -3292,1312 -3292,1312 -3312,1292 -3313,1290 -3304,1283 -3290,1272 -3288,1272 -3288,1272 -3288,1244 -3287,1237 -3279,1264 -3259,1290 -3256,1322 -3256,1355 -3256,1388 -3254,1421 -3243,1447 -3210,1444 -3178,1440 -3177,1439 -3173,1440 -3170,1440 -3150,1439 -3150,1439 -3178,1440 -3185,1440 -3192,1441 -3199,1441 -3205,1441 -3212,1442 -3219,1443 -3225,1444 -3232,1446 -3238,1447 -3233,1439 -3212,1413 -3211,1413 -3192,1418 -3185,1418 -3172,1421 -3150,1433 -3147,1433 -3140,1426 -3137,1438 -3122,1457 -3134,1458 -3142,1459 -3164,1462 -3165,1462 -3174,1463 -3161,1475 -3153,1482 -3145,1505 -3139,1502 -3133,1500 -3150,1484 -3174,1461 -3203,1446 -3236,1448 -3239,1461 -3218,1483 -3203,1487 -3203,1487 -3207,1493 -3208,1501 -3193,1499 -3191,1499 -3191,1499 -3191,1499 -3191,1500 -3213,1478 -3237,1455 -3242,1438 -3242,1405 -3243,1386 -3243,1378 -3252,1351 -3254,1351 -3283,1346 -3285,1346 -3292,1348 -3305,1367 -3307,1369 -3313,1376 -3298,1385 -3296,1386 -3288,1386 -3291,1391 -3296,1400 -3302,1411 -3298,1414 -3303,1415 -3322,1420 -3322,1420 -3293,1429 -3265,1445 -3246,1447 -3222,1425 -3217,1419 -3199,1422 -3194,1422 -3169,1421 -3163,1423 -3141,1428 -3138,1427 -3135,1426 -3130,1452 -3122,1459 -3140,1458 -3140,1458 -3147,1478 -3150,1475 -3167,1464 -3173,1464 -3171,1466 -3151,1492 -3143,1500 -3141,1499 -3150,1489 -3174,1466 -3201,1449 -3234,1447 -3239,1459 -3237,1492 -3236,1498 -3236,1505 -3222,1499 -3219,1499 -3210,1498 -3213,1507 -3204,1508 -3192,1507 -3192,1507 -3192,1508 -3174,1534 -3174,1534 -3150,1524 -3150,1524 -3148,1547 -3148,1547 -3148,1548 -3148,1548 -3148,1548 -3148,1548 -3148,1549 -3148,1549 -3148,1549 -3148,1549 -3148,1550 -3148,1550 -3148,1550 -3148,1550 -3148,1551 -3148,1551 -3148,1551 -3148,1551 -3148,1551 -3148,1552 -3148,1552 -3148,1552 -3148,1557 -3144,1590 -3144,1590 -3143,1609 -3139,1610 -3130,1613 -3143,1629 -3144,1630 -3144,1630 -3168,1635 -3168,1635 -3166,1654 -3166,1654 -3166,1653 -3166,1653 -3166,1653 -3166,1653 -3166,1652 -3166,1652 -3166,1652 -3166,1651 -3166,1651 -3166,1651 -3166,1651 -3166,1650 -3166,1650 -3166,1646 -3167,1640 -3167,1639 -3167,1639 -3167,1639 -3167,1639 -3167,1638 -3167,1638 -3167,1638 -3167,1638 -3167,1637 -3167,1637 -3167,1637 -3167,1636 -3167,1636 -3167,1636 -3167,1636 -3167,1635 -3167,1635 -3167,1635 -3167,1635 -3167,1634 -3167,1634 -3167,1634 -3167,1634 -3167,1633 -3167,1633 -3167,1633 -3167,1633 -3167,1633 -3168,1633 -3164,1654 -3157,1647 -3146,1635 -3146,1620 -3146,1613 -3147,1596 -3151,1595 -3163,1591 -3167,1606 -3167,1606 -3171,1627 -3171,1631 -3172,1631 -3172,1630 -3172,1630 -3172,1630 -3173,1630 -3173,1630 -3173,1630 -3173,1630 -3173,1630 -3174,1630 -3174,1630 -3174,1629 -3174,1629 -3175,1629 -3175,1629 -3175,1629 -3175,1629 -3176,1629 -3176,1629 -3176,1629 -3176,1629 -3177,1628 -3177,1628 -3177,1628 -3177,1628 -3178,1628 -3178,1628 -3178,1628 -3178,1628 -3178,1627 -3179,1627 -3179,1627 -3184,1624 -3207,1609 -3207,1609 -3210,1582 -3210,1582 -3242,1576 -3244,1576 -3229,1550 -3229,1545 -3229,1540 -3232,1513 -3218,1502 -3193,1479 -3172,1454 -3168,1445 -3167,1442 -3171,1441 -3146,1439 -3146,1439 -3165,1440 -3178,1440 -3185,1440 -3191,1441 -3198,1441 -3204,1441 -3212,1442 -3218,1443 -3225,1444 -3231,1446 -3238,1447 -3233,1443 -3215,1424 -3215,1424 -3194,1417 -3190,1417 -3174,1420 -3170,1402 -3169,1396 -3167,1387 -3139,1380 -3138,1379 -3155,1396 -3178,1420 -3206,1437 -3237,1447 -3257,1445 -3285,1427 -3295,1419 -3300,1410 -3300,1410 -3287,1394 -3285,1395 -3288,1389 -3283,1393 -3278,1397 -3256,1389 -3250,1387 -3254,1358 -3254,1355 -3252,1338 -3238,1332 -3234,1330 -3213,1318 -3180,1318 -3173,1318 -3169,1314 -3173,1322 -3195,1346 -3211,1374 -3213,1406 -3231,1434 -3243,1450 -3238,1481 -3236,1504 -3236,1507 -3227,1504 -3221,1504 -3214,1501 -3214,1501 -3186,1504 -3184,1504 -3175,1532 -3172,1539 -3157,1548 -3153,1549 -3147,1528 -3147,1528 -3144,1516 -3141,1504 -3137,1500 -3143,1494 -3166,1470 -3192,1451 -3224,1446 -3242,1449 -3217,1427 -3209,1418 -3191,1423 -3189,1424 -3169,1419 -3161,1422 -3142,1428 -3142,1428 -3144,1455 -3145,1458 -3125,1461 -3125,1461 -3147,1482 -3147,1482 -3166,1460 -3169,1458 -3177,1459 -3184,1445 -3194,1414 -3186,1397 -3175,1387 -3174,1386 -3173,1360 -3179,1366 -3202,1390 -3220,1417 -3237,1445 -3255,1445 -3284,1428 -3298,1421 -3300,1418 -3316,1418 -3316,1418 -3322,1420 -3326,1425 -3326,1429 -3340,1453 -3340,1453 -3317,1470 -3314,1473 -3317,1485 -3323,1502 -3326,1504 -3323,1505 -3296,1505 -3296,1504 -3294,1516 -3289,1539 -3289,1539 -3284,1540 -3281,1540 -3282,1540 -3282,1540 -3282,1540 -3282,1540 -3283,1540 -3283,1540 -3283,1540 -3283,1540 -3284,1540 -3284,1540 -3284,1540 -3284,1540 -3285,1540 -3285,1540 -3285,1540 -3285,1540 -3286,1540 -3286,1540 -3286,1540 -3286,1540 -3287,1540 -3287,1540 -3287,1540 -3288,1540 -3288,1540 -3288,1540 -3288,1540 -3289,1541 -3289,1541 -3289,1541 -3289,1541 -3290,1541 -3290,1541 -3290,1541 -3290,1541 -3291,1541 -3291,1541 -3291,1541 -3291,1541 -3292,1541 -3292,1541 -3292,1541 -3292,1541 -3293,1540 -3293,1540 -3293,1540 -3293,1540 -3294,1540 -3294,1540 -3294,1540 -3294,1540 -3295,1540 -3295,1540 -3295,1540 -3295,1540 -3296,1540 -3296,1540 -3296,1540 -3296,1540 -3297,1540 -3297,1540 -3297,1540 -3297,1540 -3286,1541 -3286,1541 -3287,1541 -3287,1541 -3287,1541 -3279,1541 -3280,1541 -3280,1541 -3280,1541 -3280,1541 -3290,1513 -3292,1509 -3292,1508 -3317,1505 -3333,1506 -3333,1507 -3359,1504 -3359,1504 -3360,1483 -3360,1483 -3368,1473 -3364,1465 -3364,1460 -3371,1434 -3379,1434 -3395,1424 -3402,1426 -3404,1428 -3421,1444 -3427,1445 -3416,1446 -3383,1446 -3350,1447 -3317,1451 -3284,1452 -3251,1454 -3219,1450 -3186,1444 -3170,1440 -3166,1440 -3169,1440 -3145,1439 -3144,1439 -3159,1440 -3175,1440 -3182,1440 -3189,1441 -3196,1441 -3202,1441 -3208,1442 -3215,1443 -3222,1444 -3229,1445 -3235,1446 -3240,1447 -3218,1428 -3211,1422 -3190,1421 -3187,1420 -3175,1420 -3167,1419 -3146,1427 -3142,1426 -3134,1423 -3114,1413 -3110,1411 -3101,1422 -3101,1422 -3092,1426 -3072,1422 -3062,1420 -3064,1402 -3063,1397 -3066,1385 -3073,1386 -3089,1388 -3105,1402 -3121,1430 -3153,1439 -3186,1441 -3219,1442 -3243,1450 -3238,1476 -3235,1508 -3235,1509 -3223,1505 -3214,1502 -3211,1498 -3207,1498 -3190,1503 -3185,1486 -3173,1461 -3173,1461 -3157,1461 -3146,1461 -3149,1478 -3146,1484 -3140,1496 -3140,1506 -3140,1506 -3141,1504 -3164,1481 -3188,1458 -3218,1446 -3243,1450 -3268,1437 -3295,1418 -3297,1416 -3303,1415 -3314,1419 -3314,1419 -3318,1421 -3321,1425 -3320,1430 -3310,1461 -3310,1463 -3322,1463 -3345,1462 -3349,1463 -3363,1465 -3366,1469 -3371,1468 -3395,1469 -3399,1464 -3404,1460 -3420,1449 -3415,1449 -3382,1449 -3349,1453 -3317,1455 -3284,1456 -3254,1455 -3235,1442 -3216,1422 -3212,1422 -3194,1424 -3180,1420 -3173,1419 -3174,1392 -3167,1387 -3163,1386 -3136,1388 -3136,1385 -3138,1355 -3138,1355 -3135,1348 -3135,1347 -3159,1346 -3166,1346 -3174,1353 -3185,1354 -3204,1353 -3213,1349 -3215,1351 -3217,1384 -3227,1415 -3239,1444 -3239,1462 -3233,1494 -3230,1505 -3237,1508 -3217,1506 -3217,1506 -3209,1498 -3205,1500 -3196,1504 -3196,1504 -3195,1505 -3202,1498 -3225,1475 -3245,1457 -3269,1468 -3301,1475 -3302,1475 -3307,1473 -3320,1487 -3320,1486 -3323,1504 -3323,1505 -3323,1505 -3323,1505 -3323,1506 -3295,1503 -3269,1486 -3252,1458 -3235,1445 -3215,1419 -3213,1416 -3191,1417 -3190,1417 -3173,1423 -3167,1428 -3146,1435 -3141,1429 -3141,1429 -3143,1460 -3143,1461 -3127,1461 -3137,1472 -3145,1475 -3152,1445 -3152,1445 -3155,1441 -3148,1441 -3133,1440 -3133,1440 -3161,1440 -3167,1440 -3174,1440 -3181,1440 -3188,1441 -3194,1441 -3201,1441 -3208,1442 -3215,1443 -3220,1443 -3227,1445 -3234,1446 -3240,1447 -3240,1425 -3247,1393 -3248,1389 -3276,1387 -3279,1387 -3288,1385 -3288,1391 -3280,1407 -3259,1432 -3253,1447 -3279,1430 -3300,1416 -3301,1413 -3301,1413 -3322,1420 -3327,1423 -3328,1427 -3329,1431 -3342,1454 -3342,1454 -3368,1456 -3368,1458 -3367,1464 -3387,1463 -3395,1463 -3397,1468 -3380,1460 -3376,1450 -3363,1449 -3354,1452 -3322,1455 -3289,1456 -3256,1454 -3254,1473 -3240,1502 -3243,1508 -3237,1508 -3218,1500 -3218,1500 -3213,1505 -3199,1505 -3187,1506 -3178,1529 -3174,1538 -3160,1544 -3154,1546 -3149,1528 -3149,1528 -3149,1528 -3149,1528 -3149,1528 -3145,1511 -3144,1505 -3139,1501 -3149,1484
+
+warrior: level 14 after 75 min, 2 deaths, 298 kills, 1 quests, 25760 coins; xp discovery 955, kill 5895, objective 4045, quest 685
+levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00
+more than 3 min without news: 9:15-13:17 after Four Dozen Candles; 15:46-37:11 after The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); 40:06-56:38 after The Nine Aunts; 56:38-66:23 after The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); 66:23-70:19 after Wat Sparrow; 70:19-75:00 after The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+time: walk 33%, fight 24%, read 1%, rest 0%, work 9%, idle 32%, dead 0%; words 1% of it all, the rest of the reading is buttons and lessons (offers 0.7%, buttons 0.3%, lessons 0.3%, rewards 0.2%, shops 0.0%); walking with nobody and nothing near 215 s
+min  walk fight read rest work  alone  where | new
+  0    25   14    0    0   21     3  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Rootholm; level level 2; place Third Milestone; person Ilse Garrod; foe Hedge Boar; foe Toll Archer; foe Tollman; place The Long Hedges
+  1    17    0   10    0   30     1  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); quest Two Wagons, Nailed
+  2    48   12    0    0    0     0   | foe Down Wolf; foe Handprint Pike; foe Ash Levy; foe Host Crossbow; foe Ash Hound; foe Fire-Pot Boy; foe Drafted Ogre
+  3    10   29    0   18    4     0   | foe Ganger; foe Stoker
+  4    41   11    0    0    1     0  Third Milestone | event died
+  5    26   22    0    0    1     0  Third Milestone, The Long Hedges | event died; event cold_shears falls after 3:52
+  6    60    0    0    0    0     0  The Long Hedges | event She Followed Him Home; event She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good)
+  7    49    0   11    0    0     0  The Long Hedges, Wethercross | person Perkin; place Wethercross; person Osric Penn; person Imogen Vetch; person Brandt Holloway; person Perpetua Gaunt; person Tam Fletcher; person Dorrie Whitlock; person Market Board; person Lettie Tansley; person Maud Tansley; person Clemency Strake; done Two Wagons, Nailed
+  8    24    0   33    0    1     0  Wethercross | quest Six Foot Four, Timid; quest The Assessor of the Downs; event At Large; skill Shield Slam 3; skill Put Down 1; skill Headlong Rush 2; event At Large: She is back inside. She has the better bed. (good)
+  9    17    0   14    0    0     0  Wethercross, Third Milestone | quest Four Dozen Candles
+ 10    16   27    0    0    4     0  The Long Hedges | 
+ 11    26   21    0    0    2     8  Third Milestone | 
+ 12    17   26    0    0    4     2   | 
+ 13    28   20    0    0    3     3   | foe Tor Ram
+ 14    39   12    0    0    9    20  Third Milestone, The Long Hedges | 
+ 15    16    4    0    0   37     1  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+ 16    19   23    0    0    4     0  The Long Hedges | 
+ 17    35   14    0    0    2    16  The Long Hedges, Third Milestone | 
+ 18    17   17    0    0    2     9  Third Milestone | 
+ 19    23   23    0    0    3     2  Third Milestone | 
+ 20    20   25    0    0    3     4  Third Milestone | 
+ 21    22   25    0    0    3     0  Third Milestone, The Long Hedges | 
+ 22    24   22    0    0    4    13  The Long Hedges | 
+ 23    19   24    0    0    2     5  Third Milestone | 
+ 24    11   11    0    0    2     1  The Long Hedges | 
+ 25     1    0    0    0    0     1  The Long Hedges | 
+ 26    12   15    0    0    2     1  The Long Hedges | 
+ 27     6    7    0    0    1     1  The Long Hedges | 
+ 28     2    0    0    0    0     1  The Long Hedges | 
+ 29     1    0    0    0    0     0  The Long Hedges | 
+ 30     1    0    0    0    0     0  The Long Hedges | 
+ 31    17   25    0    0    4     0  The Long Hedges | 
+ 32     1    0    0    0    0     1  The Long Hedges | 
+ 33     1    0    0    0    0     1  The Long Hedges | 
+ 34     8    6    0    0    1     0  The Long Hedges | 
+ 35    27   21    0    0    4     2  The Long Hedges | 
+ 36    17    6    0    0   37     0  The Long Hedges, Third Milestone | 
+ 37    19   18    0    0   12     0  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+ 38    31   18    0    0    2    14  The Long Hedges, Third Milestone | 
+ 39    23   22    0    0    3     0   | foe Stone Harpy; foe Harpy Scold
+ 40    35   14    0    0    2     4  The Nine Aunts, Third Milestone | place The Nine Aunts
+ 41    16   26    0    0    3     1  The Long Hedges | 
+ 42    31   17    0    0    2     3  The Long Hedges, Third Milestone | 
+ 43    19   27    0    0    4     0  The Long Hedges | 
+ 44    38   11    0    0    1    16  Third Milestone | 
+ 45    15   30    0    0    2     1   | 
+ 46    11   25    0    0    4     1   | 
+ 47     1    0    0    0    0     1   | 
+ 48     1    0    0    0    0     0   | 
+ 49     1    0    0    0    0     0   | 
+ 50     1    0    0    0    0     0   | 
+ 51     1    0    0    0    0     0   | 
+ 52     6    8    0    0    1     0   | 
+ 53    17   27    0    0    4     1   | 
+ 54    32   17    0    0    2     2   | 
+ 55    29   12    0    0   19     3  Third Milestone, The Long Hedges | 
+ 56    16    8    0    0   32     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+ 57    16   28    0    0    4     0  The Long Hedges | 
+ 58    38   11    0    0    2    13  The Long Hedges, Third Milestone | 
+ 59    19   27    0    0    5     2  Third Milestone, The Long Hedges | 
+ 60    33   10    0    0    2    15  The Long Hedges, Third Milestone | 
+ 61    12   31    0    0    4     2   | 
+ 62    29   20    0    0    2     9   | 
+ 63    25   20    0    0    3     2  Third Milestone, The Long Hedges | 
+ 64    20   25    0    0    4     0  The Long Hedges, The Nine Aunts | 
+ 65    24   18    0    0    3     4  Third Milestone | 
+ 66    25   16    0    0    3     9  Third Milestone | person Wat Sparrow
+ 67    27   11    0    0    1     5  Third Milestone, The Long Hedges | 
+ 68    19   25    0    0    7     0  The Long Hedges | 
+ 69    17    7    0    0   36     4  The Long Hedges | 
+ 70    20   14    0    0   18     4  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good)
+ 71    23   23    0    0    2     0  Third Milestone | 
+ 72    24   22    0    0    3     3   | 
+ 73    24   22    0    0    2     1  Third Milestone, The Long Hedges | 
+ 74    10   16    0    0    4     0  The Long Hedges | 
