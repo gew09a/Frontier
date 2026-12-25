@@ -1,56 +1,90 @@
+71:35  L16          -> to Ines Marchbanks with From Nobody in Particular (647 m)
+74:39  L16  place   The Waiting
+74:40  L16  person  Corporal Fenn
+74:40  L16  person  Tilda Roan
+74:40  L16  person  Josiah Pole
+74:41  L16  person  The List
+74:41  L16  person  Ines Marchbanks
+74:53  L16  done    From Nobody in Particular
+track -3248,1452 -3216,1449 -3183,1444 -3179,1443 -3179,1443 -3160,1440 -3164,1440 -3152,1440 -3156,1440 -3166,1440 -3173,1440 -3180,1440 -3187,1440 -3194,1441 -3200,1441 -3207,1442 -3214,1442 -3220,1
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/admin-logic.test.ts (25 tests) 18ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 4880ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 759ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 392ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 439ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 33ms
- ✓ packages/server/test/robust.test.ts (5 tests) 23766ms
-   ✓ raw connections (2)
-     ✓ an upgrade that is reset right away does not end the process, on any path 5864ms
-     ✓ one address cannot take all places, nor sit on many without joining 10370ms
-   ✓ one broken thing (3)
-     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1165ms
-     ✓ so is an enemy, and another one takes its place 1112ms
-     ✓ when every tick fails the server says so and stops, instead of pretending 5253ms
- ✓ packages/server/test/control.test.ts (9 tests) 14ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 1755ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 463ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1244ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 435ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 301ms
- ✓ packages/client/test/climb.test.ts (18 tests) 46ms
- ✓ packages/shared/test/hops.test.ts (1 test) 1301ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 1299ms
- ✓ packages/server/test/townPaper.test.ts (3 tests) 2553ms
-   ✓ a town on paper and a town worked out (3)
-     ✓ are the same to the millimetre 817ms
-     ✓ come out the same when they are worked out a second time 718ms
-     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 453ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
- ✓ packages/server/test/planter.test.ts (2 tests) 5717ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 3813ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1343ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1688ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1661ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 3ms
- ✓ packages/client/test/stall.test.ts (1 test) 405ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 403ms
- ✓ packages/server/test/filenames.test.ts (1 test) 7ms
-
- Test Files  16 passed (16)
-      Tests  298 passed (298)
-   Start at  15:09:35
-   Duration  59.10s (tests 74%, import 18%, transform 9%)
-
+ranger: level 16 after 75 min, 3 deaths, 106 kills, 10 quests, 30412 coins; xp discovery 7535, kill 12743, objective 4375, quest 17480
+levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 34:01  16 at 64:20
+more than 3 min without news: 8:30-17:11 after Rattling Shot 2; 20:43-25:17 after Hurrier; 25:17-28:32 after Item Forty; 66:48-70:51 after Oxhide Breeches of Hail (uncommon legs 14); 71:30-74:39 after
+time: walk 59%, fight 15%, read 7%, rest 2%, work 3%, idle 13%, dead 0%; words 5% of it all, the rest of the reading is buttons and lessons (offers 2.6%, rewards 1.9%, buttons 1.3%, lessons 0.6%, clot
+min  walk fight read rest work  alone  where | new
+  0    22   18    0    0   20     0  Third Milestone, The Long Hedges | event The Fourth One; level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; 
+  1    26    0    0    0   32     0  Third Milestone | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); person Wat Sparrow; foe Down Wolf
+  2    60    0    0    0    0    23  High Fold | foe Tor Ram; place High Fold; person Hob Marrable; person Barn Door; person Diggory Rudd
+  3    60    0    0    0    0     0  The Sheepwalks | place The Sheepwalks; foe Grey Nan; foe Low Water Man
+  4    60    0    0    0    0     0  The Sheepwalks, Pennyfield, Wether Tor | foe Low Water Netter; foe Penny Shade; place Pennyfield; foe Downs Ghoul; foe Unclaimed Dead; foe Tor Ogre; place Wether T
+  5    55    0    5    0    0     6  Wether Tor, Reedwick | place Reedwick; person Nib Lantern
+  6    15    0   41    0    0     0  Reedwick | done The Ones I Don't Catch; quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person The Keep Door; person Lysb
+  7     7    0   45    0    0     0  Reedwick | quest A Green Door; person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door
+  8    31    0   24    0    0     2  Reedwick | quest Entered as Timber; person Kit Wicket; quest The Other Half; skill Volley 3; skill Jaw Trap 1; skill Rattling Shot 2
+  9     0    0    0    0    0     0  Reedwick | 
+ 10     0    0    0    0    0     0  Reedwick | 
+ 11     0    0    0    0    0     0  Reedwick | 
+ 12     0    0    0    0    0     0  Reedwick | 
+ 13     0    0    0    0    0     0  Reedwick | 
+ 14     0    0    0    0    0     0  Reedwick | 
+ 15     0    0    0    0    0     0  Reedwick | 
+ 16     0    0    0    0    0     0  Reedwick | 
+ 17    56    0    0    0    0     7  Reedwick | person Olwen Inkhorn
+ 18    60    0    0    0    0    60  Reedwick | 
+ 19    35   21    0    4    1    17  Reedwick, The Drift | foe Bull Bittern; place The Drift; foe Driftjaw
+ 20    35   15    0    9    1     8  The Drift | foe Elver; foe Hurrier
+ 21    58    2    0    0    0     2  The Drift | 
+ 22    15   28    0   13    3     2  The Drift | 
+ 23    41    8    0    0    8     4  The Drift | 
+ 24    48   10    0    0    2     4  The Drift | 
+ 25    44   15    0    0    1     0  The Drift | foe Item Forty
+ 26    42   16    0    0    2     4  The Drift | 
+ 27    31   14    0   13    2     0  The Drift | 
+ 28    46   10    0    0    2    15  The Drift, Reedwick | foe Kettle Toad
+ 29    20    0   37    0    0     4  Reedwick | done The Other Half; done Entered as Timber; quest Item Forty; quest To Be Kept, in Case
+ 30    26    0   30    0    0     5  Reedwick | quest The Wrong Window; quest One to Ten; quest One Out Since Thursday
+ 31    59    0    0    0    0    52  Reedwick, Longreed | place Longreed
+ 32    46    6    0    0    8     0  Longreed | 
+ 33    11   29    0   12    5     0  Longreed | 
+ 34    19   38    0    0    2     1  Longreed | level level 15; person Perrin Stool
+ 35    48    8    0    0    2     3  Longreed | 
+ 36    45    0   11    0    0    18  Reedwick | 
+ 37    53    0    6    0    0    39  Reedwick | skill Quick Shot 4; person Jessamy Boot
+ 38    53    7    0    0    1    11  Reedwick, The Drift | 
+ 39    16   31    2    9    1     0  The Drift | gear Blizzardcall Hood (epic head 16)
+ 40    60    0    0    0    0    27  The Drift, Reedwick | 
+ 41    48    0   11    0    0     7  Reedwick | person Dob Saddle; person Hew Mast; done Item Forty; gear Stonebreaker's Lodestone (rare trinket 15); gear Stonebreaker's Lodestone (rare trinket 15)
+ 42    60    0    0    0    0     1  The Drift, Hurry Bend | foe Host Crossbow; foe Handprint Pike; foe Toll Captain; foe Ash Levy; person Nele Pound; foe Ash Hound; place Hurry Bend; foe Hurry Grappl
+ 43    32   19    0    8    1     0  Hurry Bend | 
+ 44    34   11    0   10    4     0  Hurry Bend | foe Pike Hurry
+ 45    40   10    0    0    7     0  Hurry Bend, Lantern Island | foe Bogling Deacon; foe Pew Bogling; foe Lantern Moth; place Lantern Island
+ 46    24   30    0    3    3     0  Lantern Island | 
+ 47    43   12    0    0    1     0  Lantern Island, The Reeve's Folly | foe Marsh Light; place The Reeve's Folly
+ 48    33   25    0    0    2     0  The Reeve's Folly | foe Fire-Pot Boy; foe Ganger; foe Stoker
+ 49    30   23    0    0    1     6  The Reeve's Folly | event died; person Dribble; foe Long Eel
+ 50    23   34    2    0    2     0   | 
+ 51    15   31    2    0    2     0  The Reeve's Folly | foe Captain Tarn; gear Bronze Choker of the Kiln (uncommon neck 16); event died; event fort_leech falls after 4:09
+ 52    43   15    0    0    2     1  The Reeve's Folly, Lantern Island | 
+ 53    35   12    0   12    1     0  Lantern Island | 
+ 54    41    0   17    0    0     8  Lantern Island, Reedwick | done Helped to Rest; gear Oxhide Strap of the Kiln (uncommon waist 13); gear Oxhide Strap of the Kiln (uncommon waist 13)
+ 55    38    0   19    0    0     0  Reedwick | quest It's Bound to Be Blackmail; done One to Ten; gear Brandished Jerkin (rare chest 16); gear Brandished Jerkin (rare chest 16)
+ 56    60    0    0    0    0     7  Reedwick, The Drift, Hurry Bend | 
+ 57    30   18    0    0    2     0  Hurry Bend | event died
+ 58    17   28    0   12    2     1  Hurry Bend | 
+ 59    35   14    2    0    7     1  Hurry Bend | gear Copper Ring of Hail (uncommon finger 14)
+ 60    53    6    0    0    1     0  Hurry Bend | foe Peat Man
+ 61    35   18    0    0    3     2  The Posts | place The Posts
+ 62    48    9    0    0    1     2  The Posts | person Ansel Oar
+ 63    43   16    0    0    1     0  The Posts, The Drowned Oak | place The Drowned Oak; foe Walking Root
+ 64    54    0    0    0    3     0  The Drowned Oak, The Posts | level level 16
+ 65    35   16    0    0    3     0  The Posts | foe Staked Man
+ 66    42   16    2    0    1     0  The Posts | gear Oxhide Breeches of Hail (uncommon legs 14)
+ 67    30   27    0    0    3     2  The Posts | 
+ 68    60    0    0    0    0     0  The Drift | 
+ 69    59    0    0    0    0    46  The Drift, Reedwick | 
+ 70    42    0   15    0    0    23  Reedwick | done It's Bound to Be Blackmail
+ 71    34    0   23    0    0    13  Reedwick | quest The Same Day; quest From Nobody in Particular; skill Pinning Shot 3; skill Aimed Shot 4
+ 72    49    9    0    0    1     0  Lantern Island | 
+ 73    48   11    0    0    1     0  Lantern Island | 
+ 74    43    0   17    0    0     4  Lantern Island, The Waiting | place The Waiting; person Corporal Fenn; person Tilda Roan; person Josiah Pole; person The List; person Ines Marchbanks; done From No
