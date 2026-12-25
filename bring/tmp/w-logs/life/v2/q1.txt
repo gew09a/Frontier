@@ -1,0 +1,44 @@
+  20.7 in
+  37.8 only_the_pin 0 Carter hammer v0.0, Cart idle v0.0, Carter's Wife watch v0.0, Ram graze v0.0
+  37.8        Carter: It's only the pin.
+  37.8        Carter's Wife: It was only the pin at the last hill.
+  37.8        Carter: That was a different pin.
+  37.8        Carter's Wife: It was this one. You beat it straight on a gravestone. I held the lamp.
+  48.5 only_the_pin 1 Carter hammer v0.0, Cart idle v0.0, Carter's Wife watch v0.0, Ram graze v0.0
+  48.5        Carter: He didn't mind.
+  48.5        Carter's Wife: You haven't a pin on you? No. Nobody ever has.
+  48.5        Carter's Wife: We don't know that he didn't mind. We left quickly.
+  58.6 only_the_pin 2 Carter talk v0.0, Cart idle v0.0, Carter's Wife watch v0.0, Ram graze v0.0
+  58.6        Carter: There. That'll see us to Larkwell.
+  58.6        Carter's Wife: You said it would see us to the grave, when you bought it.
+  68.7 only_the_pin 3 Carter talk v0.0, Cart idle v0.0, Carter's Wife watch v0.0, Ram graze v0.0
+  68.7        Carter: That depends how we load it.
+  79.4 only_the_pin 4 Cart idle v1.7, Carter idle v1.6, Carter's Wife idle v1.5, Ram idle v1.7
+  89.9 only_the_pin 5 Carter's Wife idle v1.6, Cart idle v1.7, Carter idle v1.7, Ram idle v1.7
+ 100.6 only_the_pin 6 Cart idle v1.9, Carter's Wife idle v1.7, Carter idle v1.9, Ram watch v0.0
+ 110.9 only_the_pin 7 Cart idle v0.0, Carter's Wife watch v0.0, Carter watch v0.0, Ram watch v0.0
+ 110.9        Villager: Still alive? Good. Keep at it.
+ 120.6 only_the_pin 8 Cart idle v0.0, Carter's Wife watch v0.0, Carter watch v0.0, Ram watch v0.0
+ 130.4 only_the_pin 9 Cart idle v0.0, Carter's Wife watch v0.0, Carter watch v0.0, Ram watch v0.0
+ 143.4 that_post_has_moved 0 Farmer squabble v0.0, His Neighbour squabble v0.0, The Post idle v0.0
+ 143.5        Farmer: That post has moved.
+ 143.5        His Neighbour: Posts don't move.
+ 153.8 that_post_has_moved 1 Farmer squabble v0.0, His Neighbour squabble v0.0, The Post idle v0.0
+ 153.8        Farmer: That one does. It's been walking towards my beans since my father died.
+ 153.8        His Neighbour: You. You've got eyes. Is that straight?
+ 153.8        His Neighbour: Your father moved it first.
+ 163.7 that_post_has_moved 2 Farmer squabble v0.0, His Neighbour squabble v0.0, The Post idle v0.0
+ 163.7        Farmer: He moved it BACK.
+ 163.7        His Neighbour: We could go and ask him. They say they're up and about again, at the Barrowfield.
+ 173.6 that_post_has_moved 3 Farmer watch v0.0, His Neighbour watch v0.0, The Post idle v0.0
+ 173.6        Farmer: You leave him lying.
+ 173.6        His Neighbour: I'd like to. That's all anybody wants.
+ 173.6        Farmer: Halves?
+ 183.4 that_post_has_moved 4 Farmer talk v0.0, His Neighbour talk v0.0, The Post idle v0.0
+ 183.4        His Neighbour: Halves.
+ 183.4        Farmer: It's still in my beans.
+ 193.7 that_post_has_moved 5 Farmer idle v1.1, The Post idle v0.0, His Neighbour idle v1.0
+ 204.4 that_post_has_moved 6 The Post idle v0.0, Farmer idle v1.4, His Neighbour idle v1.3
+ 214.1 that_post_has_moved 7 The Post idle v0.0, Farmer idle v1.9, His Neighbour idle v1.7
+ 223.4 that_post_has_moved 8 The Post idle v0.0, Farmer idle v2.1, His Neighbour idle v2.0
+ 233.0 that_post_has_moved 9 The Post idle v0.0, His Neighbour watch v0.0, Farmer idle v1.4
