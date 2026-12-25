@@ -1,60 +1,60 @@
-   22:08 55% life 96% to spend, at 3355,-2359: cinderlands:barefoot41 2 m 77%, cinderlands:bowl_bearer41 9 m 100%
-   22:10 50% life 56% to spend, at 3355,-2359: cinderlands:barefoot41 2 m 63%, cinderlands:bowl_bearer41 9 m 100%
-   22:12 35% life 79% to spend, at 3355,-2359: cinderlands:barefoot41 2 m 42%, cinderlands:bowl_bearer41 9 m 100%
-   22:14 24% life 84% to spend, at 3355,-2359: cinderlands:barefoot41 2 m 31%, cinderlands:bowl_bearer41 9 m 100%
-   22:16 6% life 100% to spend, at 3355,-2359: cinderlands:barefoot41 2 m 18%, cinderlands:bowl_bearer41 9 m 100%
-        began at 55%, 16 s, most at once 2, potions 3: Barefoot 41 after 4 s 8%, Bowl-Bearer 41 after 4 s 100%
-22:17  fell at 3355, -2359, beside cinderlands:bowl_bearer 41, cinderlands:barefoot 41
-22:17  L40  event   died
-22:26  L40          -> A Little House for Her: Good beetle shells (444 m)
-23:34  L40  foe     Ash Hound
-23:34  L40  foe     Twice-Fired
-23:39  L40  foe     Toll Captain
-23:41  L40  foe     Host Crossbow
-23:43  L40  person  Tilda Hedges
-23:49  L40  place   The Long Acres
-24:00  something in the way at 2829.8, -2558.9 towards 2831.9, -2557.6
-24:24  L40  foe     Cinderwick
-24:32  L40          -> Nothing, to the Nearest Finger: Depth sticks read (17 m)
-25:52  L40          -> Bread of the Eleventh Year: Sheaves of black rye (43 m)
-28:12  L40          -> Good Iron, Badly Thrown Away: Lumps of old iron (164 m)
-28:41  L40  place   The Clinker Heaps
-28:53  L40  foe     Casting
-29:35  something in the way at 2625.6, -2254.4 towards 2625.5, -2252.0
-track 4090,-2545 4089,-2546 4089,-2546 4089,-2546 4089,-2546 4089,-2546 4091,-2554 4091,-2554 4091,-2554 4075,-2567 4044,-2577 4011,-2579 3979,-2585 3946,-2587 3914,-2594 3882,-2602 3850,-2598 3817,-2
+   27:50 66% life 39% to spend, at 3768,-481: riven:sleeper48 3 m 38%, riven:sleeper48 7 m 100%
+   27:52 66% life 38% to spend, at 3768,-481: riven:sleeper48 3 m 16%, riven:sleeper48 7 m 100%
+   27:54 47% life 61% to spend, at 3768,-481: riven:sleeper48 3 m 9%, riven:sleeper48 7 m 100%
+   27:56 73% life 79% to spend, at 3768,-481: riven:sleeper48 3 m 5%, riven:sleeper48 7 m 100%
+   27:58 60% life 100% to spend, at 3769,-484: riven:sleeper48 3 m 2%, riven:sleeper48 9 m 100%
+   28:00 50% life 100% to spend, at 3769,-480: riven:sleeper48 5 m 100%
+   28:02 47% life 100% to spend, at 3773,-475: riven:sleeper48 3 m 98%
+   28:04 47% life 100% to spend, at 3773,-475: riven:sleeper48 3 m 76%
+   28:06 44% life 97% to spend, at 3773,-475: riven:sleeper48 3 m 62%
+   28:08 31% life 80% to spend, at 3774,-475: riven:sleeper48 3 m 41%
+   28:10 31% life 56% to spend, at 3776,-474: riven:sleeper48 3 m 21%
+   28:12 19% life 100% to spend, at 3776,-474: riven:sleeper48 3 m 7%
+   28:14 31% life 100% to spend, at 3773,-482: nobody
+   28:16 31% life 100% to spend, at 3778,-495: nobody
+   28:18 33% life 99% to spend, at 3782,-506: riven:hauled_dead49 2 m 99%
+   28:20 22% life 100% to spend, at 3782,-506: riven:hauled_dead49 2 m 97%
+   28:22 16% life 100% to spend, at 3784,-506: riven:hauled_dead49 3 m 96%
+   28:24 7% life 100% to spend, at 3784,-506: riven:hauled_dead49 2 m 80%
+   28:26 1% life 61% to spend, at 3784,-506: riven:hauled_dead49 2 m 66%
+        began at 31%, 14 s, most at once 1, potions 3: Hauled-Up Dead 49 after 4 s 50%
+28:27  fell at 3784, -506, beside riven:hauled_dead 49
+28:27  L47  event   died
+28:36  L47          -> Let Down Gently: Tags off the ropes (164 m)
+track 3319,-260 3318,-261 3318,-261 3318,-261 3318,-261 3318,-261 3337,-279 3358,-305 3369,-336 3384,-365 3404,-391 3423,-418 3452,-429 3481,-412 3513,-405 3545,-397 3551,-390 3551,-390 3551,-390 3551
 
-warrior: level 40 after 30 min, 5 deaths, 64 kills, 3 quests, 53323 coins; xp discovery 7850, kill 26975, quest 12900
-levels: 40 at 0:00  40 at 0:00
-more than 3 min without news: 9:51-16:32 after Soot Ram; 24:24-28:41 after Cinderwick
-time: walk 40%, fight 32%, read 17%, rest 2%, work 4%, idle 3%, dead 2%; words 15% of it all, the rest of the reading is buttons and lessons (offers 12.4%, rewards 2.4%, buttons 1.7%, shops 0.3%, clot
+warrior: level 47 after 30 min, 2 deaths, 35 kills, 4 quests, 69796 coins; xp discovery 13195, quest 30150, kill 24662
+levels: 47 at 0:00  47 at 0:00
+more than 3 min without news: 17:38-23:29 after Robin Tarrow
+time: walk 47%, fight 23%, read 18%, rest 5%, work 4%, idle 3%, dead 1%; words 16% of it all, the rest of the reading is buttons and lessons (offers 12.2%, rewards 3.6%, buttons 2.1%, shops 0.1%); wal
 min  walk fight read rest work  alone  where | new
-  0    20    0   35    0    0    13  Ember Quay | level level 40; place Slagholm; place Ember Quay; person Sabra Quayle; person The Harbour Door; quest Nobody Goes Without a Trunk; person Pol Harker; 
-  1    40   20    0    0    0     5  The Tents of the Leaving | place The Tents of the Leaving; foe Slagjack; foe Ash Kite; foe Slagjack Slinger
-  2    18   28    0   12    2     0  The Tents of the Leaving | foe Furrow Worm; foe Cinder Hound
-  3    31    0   21    0    0     6  The Waiting Ground, Cinderwell | foe Clinker Beetle; event died; person Sanna; foe Bowl-Bearer; foe Barefoot; place The Waiting Ground; place Cinderwell; person Ha
-  4    14    0   44    0    0     0  Cinderwell | person The Depth Post; person Corm Addle; person Midge; person Tamar Threefall; done Where Is the Smoke; quest Nothing, to the Nearest Finger; person 
-  5    13    0   44    0    0     1  Cinderwell | quest A Little House for Her; person Ox; person Ruta Ambry; quest The Strongest in the World
-  6    25    0   33    0    0     4  Cinderwell | person Ragna Spurr; quest Good Iron, Badly Thrown Away
-  7    19    0   38    0    0    11  Cinderwell | quest What Is in the Bowl; quest Bread of the Eleventh Year
-  8    27   32    0    0    1     8  Cinderwell, The Waiting Ground, The Pumice Fields | place The Pumice Fields
-  9    12   38    0    0    1     0  The Pumice Fields | event died; foe Soot Ram
- 10     4   24    0   29    3     0  The Pumice Fields | 
- 11    32   23    0    0    5     0  The Pumice Fields | 
- 12    16   38    0    0    6     0  The Pumice Fields | 
- 13    39   16    0    0    3     0  The Pumice Fields | 
- 14    16   36    0    0    8     0  The Pumice Fields, The Waiting Ground | 
- 15    14   39    0    0    4     0  The Waiting Ground, The Pumice Fields | 
- 16    29   22    0    0    2     0  The Waiting Ground, The Pumice Fields | event died
- 17    43    0   15    0    0     6  The Waiting Ground, Cinderwell | done What Is in the Bowl
- 18    14    0   44    0    0     1  Cinderwell | done The Strongest in the World; quest Is That Strong?
- 19    26    4   28    0    0    15  Cinderwell, The Waiting Ground | quest Whose Shoes
- 20     5   42    2    0    2     0  The Waiting Ground | gear Gilded Pendant of the Kiln (uncommon neck 41); event died
- 21    13   45    0    0    2     0  The Waiting Ground | 
- 22    38   12    0    0    1     7  The Waiting Ground, Cinderwell | event died
- 23    51    8    0    0    1     4  Cinderwell, The Long Acres | foe Ash Hound; foe Twice-Fired; foe Toll Captain; foe Host Crossbow; person Tilda Hedges; place The Long Acres
- 24    27   22    0    0    8     0  The Long Acres | foe Cinderwick
- 25    20   27    0    0   10     0  The Long Acres | 
- 26    21   30    0    0    7     0  The Long Acres | 
- 27    33   20    0    0    6     0  The Long Acres | 
- 28    31   23    0    0    4     0  The Long Acres, The Clinker Heaps | place The Clinker Heaps; foe Casting
- 29    30   27    0    0    2     0  The Clinker Heaps | 
+  0    34    0   22    0    0     1  First Knot, The Hawsers, Edge | level level 47; place Edge; place First Knot; person Perrin Shale; quest Mind the Step; foe Ledge Goat; place The Hawsers; foe Line
+  1    17    0   41    0    0     0  Edge | person Anselm Wray; person Tamsel; person Bec; person Hesper Loam; person The Loose Ends; person Os; person Dunstan Fell; person Berengaria Post; done Mind 
+  2    24    0   26    0    8     0  Edge | quest Included in the Price
+  3    28    0   21    0    8     0  Edge | done Included in the Price
+  4    24    0   19    0   13     0  Edge | quest Tonight: You; quest Weight on the Line
+  5    21    0   36    0    0     0  Edge | quest Rye, Cut in Two; person Ivo Tarn
+  6    25    0   34    0    0     4  Edge | quest Did Anybody Ask Them?; person Verity Sable
+  7    25   16   17    0    0     7  Edge, The Arches | quest One, Two, Three, Four; person Linnet Sharpe; foe Hauled-Up Dead; place The Arches
+  8    14   43    0    0    3     0  The Arches | foe Line Vulture
+  9     6   40    0   11    1     0  The Arches | event died; foe Midmost Sleeper
+ 10    42   11    0    0    0     9  The Arches, Edge | 
+ 11    35   22    0    0    1     5  The Arches, The Sundering | foe Seam Eel; place The Sundering
+ 12    25   23    0   11    1     4  The Sundering | foe Glass Beetle
+ 13    47   12    0    0    1     0  The Sundering | foe Squall
+ 14    60    0    0    0    0     0   | 
+ 15    47   12    0    0    1     3  The Catch | foe Lamp Moth; place The Catch
+ 16    25   33    0    0    2     0  The Catch | 
+ 17    60    0    0    0    0    25  The Catch, Fourwinds | place Fourwinds; person Pegged-Up Sheet; person Grandfer Toly; person Robin Tarrow
+ 18    58    2    0    0    0     4  The Sundering, The Arches | 
+ 19    11   39    0    9    1     1  The Arches | 
+ 20    15   22    0   13    8     0  The Arches | 
+ 21    17   32    0    0   11     0  The Arches | 
+ 22    26    9    0   15    7     8  The Arches, Edge | 
+ 23    12    0   46    0    0     0  Edge | done Hold This a Moment; quest One Stroke
+ 24    27    0   29    0    0     0  Edge | done Rye, Cut in Two
+ 25    22    0   34    0    0     0  Edge | quest Let Down Gently; quest Not a Wall
+ 26    26   33    0    0    1     7  Edge, The Arches | 
+ 27    16   31    0   11    1     0  The Arches, The Sundering | 
+ 28    28   23    0    0    0     0  The Arches, The Sundering | event died
+ 29    26   19    0   13    1     0  The Sundering, The Arches | 
