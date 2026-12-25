@@ -1,70 +1,91 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/vale.test.ts (28 tests) 7045ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 6445ms
- ✓ packages/shared/test/items.test.ts (36 tests) 1649ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 519ms
- ✓ packages/server/test/server.test.ts (15 tests) 45273ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 4119ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4297ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3300ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20268ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4639ms
-     ✓ shows other players running, jumping and stopping 1218ms
-     ✓ bounds a client that sends commands 10x too fast 4318ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 459ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 519ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 363ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 414ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 363ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2168ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1006ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 227ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 14283ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 10485ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 3706ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 57ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 39ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 14ms
- ✓ packages/server/test/homes.test.ts (6 tests) 11008ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 6178ms
-     ✓ whoever has to appear where a house stands appears in the street before it 3504ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 37061ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 4047ms
-     ✓ see garrisons only where a hold stands on them 639ms
-     ✓ are crossed by the Host, and not used by it 331ms
-     ✓ are walked from end to end, and nobody goes for the traveller 18142ms
-     ✓ are ridden as well, and nobody goes for the rider 12932ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
- ✓ packages/client/test/crop.test.ts (3 tests) 566ms
-   ✓ what is planted round the player (3)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 558ms
- ✓ packages/server/test/ready.test.ts (5 tests) 4404ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 3836ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 9ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 5195ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 984ms
-
- Test Files  16 passed (16)
-      Tests  215 passed (215)
-   Start at  18:01:34
-   Duration  138.70s (tests 94%, import 4%, transform 2%)
-
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 31:46  19 at 68:09  20 at 104:54  21 at 147:54
+ 60    33   16    0    9    2     0  The Spill, Mossmouth | 
+ 61    28    0   27    0    0     6  Mossmouth, The Spill | done Lost in Transit; quest Somebody Said Yes
+ 62    24   26    0    0    8     0  The Spill | 
+ 63    18   19    2   21    1     2  The Spill | gear Worsted Hood (common head 17)
+ 64    25   22    0   10    2     3  The Spill | 
+ 65    48    8    4    0    1    20  The Spill, Mossmouth | 
+ 66    38    0   20    0    0     7  Mossmouth | done Somebody Said Yes; gear Worsted Hood of the West Wind (uncommon head 17); gear Worsted Hood of the West Wind (uncommon head 17); quest An O That D
+ 67    31   17   10    0    0     9  Mossmouth, The Spill | quest The Company Regrets
+ 68    27   18    2   10    1     1  The Spill | level level 19; gear Worsted Sash of the Whetstone (uncommon waist 20)
+ 69    40    0   18    0    0    21  The Spill, Mossmouth | event Paid by the Barrel: It has rolled back by itself. He has written it down. (good); done The Company Regrets; gear Pilgrim's Hood (rare 
+ 70    34    5   18    0    0    13  Mossmouth, The Swallowed Tower | quest That's Full; quest It Smells Lovely
+ 71    11   36    0   10    4     0  The Swallowed Tower | foe Fired Man
+ 72    19   26    0    8    0    16  The Swallowed Tower, Mossmouth | foe Drafted Ogre; event died
+ 73    36   14    0    0    0    14  Mossmouth, The Swallowed Tower | foe Sour Mag; event died; event fort_splinter falls after 3:26
+ 74    42    0   16    0    0    15  Mossmouth, The Weeping Rows | done That's Full; gear Quickhand Gown (rare chest 19); gear Quickhand Gown (rare chest 19)
+ 75    42   17    0    0    1     0  The Weeping Rows | foe Ganger
+ 76    27   25    0    0    1     0  The Deep Fern | event died; person Hollis of the Long Lime; place The Deep Fern
+ 77    59    1    0    0    0     0  The Deep Fern | 
+ 78    52    8    0    0    0     0   | 
+ 79    41   11    0    0    0     0  The Deep Fern | event died; event sawpit_fort falls after 5:33
+ 80    28    9   11    0    8     0  The Deep Fern | quest A Very Large Hare
+ 81    38   15    0    0    5     1  The Deep Fern | 
+ 82    27   22    0    9    2     4  The Deep Fern | 
+ 83    39    5   12    0    1     0  The Deep Fern | done A Very Large Hare
+ 84    60    0    0    0    0     0  The Deep Fern, The Weeping Rows | 
+ 85    42    0   14    0    0    11  The Weeping Rows, Mossmouth, Rootholm | done It Smells Lovely
+ 86    10    0   46    0    0     0  Rootholm | person Yarrow of the Three Sisters; done The Second Candle; skill Hush 4; skill Ember Brand 3; skill Meteor 4; person Tove of the Twice-Struck; done Wit
+ 87    19    0   36    0    0     1  Rootholm | quest Paid in Teeth; quest Clay; person Oda of the Split Ash; done An O That Doesn't Close; person Maris of the Leaner
+ 88    49    2    7    0    0    14  Rootholm, The Heart's Ground | quest Through the House
+ 89    38   15    0    0    0     5  Rootholm, The Heart's Ground | foe Overseer; event died; person Garn of the Hollow Beech; person Tansy of the Split Ash
+ 90    17   33    0    0    2     2  Rootholm | event died; event long_saw_yard falls after 2:51
+ 91    46    0   11    0    0     2  Rootholm | done Paid in Teeth; person Perrin of the Long Lime
+ 92    21   28    0   10    1     0   | person Clemence Ashcombe
+ 93    38   14    0    0    1     1  The Leaffall | event died
+ 94    28   19    0   11    2     1   | 
+ 95     8    2    0    0    1     6   | 
+ 96     0    0    0    0    0     0   | 
+ 97     0    0    0    0    0     0   | 
+ 98    13    7    0    0    1     3   | 
+ 99    37    0    0    0    0     2   | person Ysa Rush; person Lambert Quill; person Tilda Lock; event split_trunk falls after 8:01
+100    48    0   11    0    0     5  Rootholm | done Through the House
+101    24   20    0   15    1     3  Rootholm, The Heart's Ground | 
+102    37   17    2    0    4     1  The Heart's Ground, The Weeping Rows | gear Bronze Signet of the Kiln (uncommon finger 19)
+103    41   14    0    0    5     0  The Weeping Rows | 
+104    32   18    0    0    9     0  The Weeping Rows | level level 20
+105    46   11    0    0    1     0  The Weeping Rows, Moss Gate | 
+106    34   15    0    0    9     0  Moss Gate, The Named Wood | event Four Names and a Nail Over: It is on upside down. (good)
+107    18   11    0   27    5     0  The Named Wood | 
+108    24   12    0    0   19     0  The Named Wood | 
+109    32   14    0   13    1     0  The Named Wood | 
+110    31   15    0   10    1     0  The Named Wood, The Speaking Stones | place The Speaking Stones
+111    41   15    0    4    0     0  The Speaking Stones, The Stumps | 
+112    14   25    2   10    5     0  The Stumps | gear Swarmlord's Brazier Stone (epic trinket 21)
+113     4   44    0    0    1     0  The Stumps | event Leaning on the House: Wave 2 of 3; event Leaning on the House: Wave 3 of 3
+114    13   33    0    0    1     0  The Stumps, The Heart's Ground | event died
+115    29   17    0   11    2     0  The Heart's Ground, The Rent Table | 
+116    36    8   13    0    1     0  The Rent Table | event Third From the End: She is going home on one shoe. (good); done The First Tap; gear Courier's Robe (rare chest 20); gear Courier's Robe (rar
+117    28   21    0    8    2     0  The Rent Table, The Weeping Rows | 
+118    50    9    0    0    1     5  The Weeping Rows, The Heart's Ground, Rootholm | 
+119    18    0   36    0    0     0  Rootholm | done Eye Level; quest You Only Get the One; skill Hoarfrost 1; skill Firebolt 5
+120    48    8    1    0    1     0  Rootholm | 
+121    47   12    0    0    1     0  Ivy Court | place Ivy Court
+122    19    6   30    0    3     0  Ivy Court | person Matthias Serle; done One of Everything; quest The Respondent Grew Over It; quest The Trees Against the Host; foe The Bailiff
+123    21   20    0   10    8     0  Ivy Court | 
+124    51    0    0    0    6     0  Ivy Court | 
+125    22   15   20    0    1     1  Ivy Court | done The Respondent Grew Over It; quest Stones Are Admissible
+126    47   11    0    0    1     0  Ivy Court, The Listening Stones | 
+127    23   19    0   16    0     0  The Listening Stones | 
+128    51    0    0    5    0     0  The Listening Stones | 
+129    49   11    0    0    0     0  The Listening Stones, Ivy Court | 
+130    15   20   12    9    1     0  Ivy Court | done Stones Are Admissible
+131    45   14    0    0    1     0  Ivy Court, The Silk Water | foe Hop Boar; foe Letter Crow; foe Let-Go Hound
+132    34   18    0    0    7     0  The Silk Water | 
+133    30   15    0   10    5     0  The Silk Water | 
+134    24   14    0   14    6     0  The Silk Water | person Osk Threadgold
+135    47    0   12    0    0     2  The Silk Water, The Last Sill, The Dim Edge | quest In Time With Me; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window; place 
+136    33   25    0    0    2     0  The Dim Edge | 
+137    38   14    0    0    1     0  The Dim Edge, The Last Sill, The Silk Water | person Tilda Osier; event died
+138    45   15    0    0    0     0  The Dim Edge | 
+139    16   31    0   10    3     0  The Dim Edge | person Wim Cutler; person Lambert Sallow
+140     2   37    2   19    1     0  The Dim Edge | gear Charburner's Shoes (rare feet 21)
+141     9   39    0   11    1     0  The Dim Edge | 
+142    12   26    0   21    2     2  The Dim Edge | 
+143    47    0    0   10    0     9  The Dim Edge | event axe_row falls after 8:11
+144    47    0   12    0    0     2  The Dim Edge, The Silk Water, The Last Sill | done In Time With Me
+145    11    0   41    0    0     0  The Silk Water, The Last Sill, Rootholm | quest A Contested Service; done A Contested Service; quest The Other One of Everybody's
+146    42   16    0    0    1     7  Rootholm, The Heart's Ground | 
+147    32   26    0    0    2     0  The Heart's Ground | level level 21
+148    40   14    0    0    3     0  The Heart's Ground, The Stumps | 
+149    25   17    0    0    2     0  The Stumps | 
