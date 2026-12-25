@@ -1,16 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (5 tests) 41894ms
-   ✓ settlements on the real land (5)
-     ✓ there are some forty places the land suggests, and every one has room for a town 6205ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 30423ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 3279ms
-     ✓ is worked out in pieces that no tick feels 748ms
-     ✓ is the same every time, on both sides 793ms
+ ✓ packages/client/test/edges.test.ts (6 tests) 36019ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17788ms
+     ✓ ranger at 0 ms round trip 14246ms
+     ✓ mage at 120 ms round trip 19403ms
+     ✓ ranger at 120 ms round trip 15160ms
+     ✓ mage at 200 ms round trip 20489ms
+     ✓ ranger at 200 ms round trip 15511ms
 
  Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  16:13:33
-   Duration  44.52s (tests 94%, transform 5%, import 1%)
+      Tests  6 passed (6)
+   Start at  16:13:40
+   Duration  38.86s (tests 93%, transform 6%, import 1%)
 
