@@ -1,3 +1,14 @@
-warrior: level 28 after 30 min, 0 deaths, 32 kills, 5 quests, 41775 coins; xp discovery 6460, kill 11224, quest 34530
-warrior: level 28 after 30 min, 0 deaths, 30 kills, 5 quests, 41963 coins; xp discovery 6460, kill 11513, quest 34530
-warrior: level 28 after 30 min, 0 deaths, 31 kills, 5 quests, 41483 coins; xp discovery 6460, kill 11840, quest 34530
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 14944ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 11106ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 3747ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  19:26:56
+   Duration  17.77s (tests 84%, transform 13%, import 3%)
+
