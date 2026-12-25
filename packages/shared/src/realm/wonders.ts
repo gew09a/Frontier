@@ -17,14 +17,14 @@ import type { Wonder } from './wonders/kit.ts';
  */
 const WONDERS: Readonly<Record<string, Wonder>> = { ...DOWNS_WONDERS, ...FENS_WONDERS };
 
-const heartOf = (plan: RegionPlan, h: Heart): string | undefined => plan.book.draft.areas[h.area.slice(h.area.indexOf(':') + 1)]?.heart;
+const heartOf = (plan: Pick<RegionPlan, 'book'>, h: Heart): string | undefined => plan.book.draft.areas[h.area.slice(h.area.indexOf(':') + 1)]?.heart;
 /** Where the middle of it lies: the plan only knows the spot where there is something to do. */
 function middleOf(h: Heart, name: string): { at(right: number, before: number): Spot; yaw: number } {
   const [r, b] = (HEARTS as Record<string, { spot?: readonly [number, number] }>)[name]?.spot ?? [0, 0], c = cos(h.yaw), s = sin(h.yaw), x = h.x - r * c - b * s, z = h.z + r * s - b * c;
   return { yaw: h.yaw, at: (right, before) => ({ x: x + right * c + before * s, z: z - right * s + before * c }) };
 }
 /** Every one of them with its pieces as they stand on the land, for tests and for tools. */
-export function wondersOf(plan: RegionPlan): { area: string; name: string; middle: Spot; yaw: number; pieces: Structure[] }[] {
+export function wondersOf(plan: Pick<RegionPlan, 'book' | 'hearts'>): { area: string; name: string; middle: Spot; yaw: number; pieces: Structure[] }[] {
   return plan.hearts.flatMap((h) => {
     const name = heartOf(plan, h), w = name && WONDERS[name]; if (!name || !w) return [];
     const m = middleOf(h, name), rng = mulberry32(hashString(`${h.area} wonder`));
@@ -33,7 +33,7 @@ export function wondersOf(plan: RegionPlan): { area: string; name: string; middl
 }
 
 /** The way up to each of them, from its gate outwards: where that begins, and which way it looks. One sees the place from there, and nothing else may stand in between. */
-export const avenuesOf = (plan: RegionPlan): (Spot & { yaw: number })[] => plan.hearts.flatMap((h) => { const name = heartOf(plan, h); if (!name) return []; const m = middleOf(h, name), g = (HEARTS as Record<string, { gates?: readonly (readonly [number, number])[] }>)[name]?.gates?.[0] ?? [0, 20], out = atan2(g[0], g[1]); return [{ ...m.at(g[0], g[1]), yaw: h.yaw + out }]; });
+export const avenuesOf = (plan: Pick<RegionPlan, 'book' | 'hearts'>): (Spot & { yaw: number; area: string })[] => plan.hearts.flatMap((h) => { const name = heartOf(plan, h); if (!name) return []; const m = middleOf(h, name), g = (HEARTS as Record<string, { gates?: readonly (readonly [number, number])[] }>)[name]?.gates?.[0] ?? [0, 20], out = atan2(g[0], g[1]); return [{ ...m.at(g[0], g[1]), yaw: h.yaw + out, area: h.area }]; });
 
 /** What one walks on there, for whoever paints the ground. */
 export const wonderFloors = (plan: RegionPlan): { x: number; z: number; r: number; grade: number }[] => plan.hearts.flatMap((h) => { const name = heartOf(plan, h), floor = name && WONDERS[name]?.floor; if (!name || !floor) return []; const m = middleOf(h, name); return floor.map(([right, before, r, grade]) => ({ ...m.at(right, before), r, grade })); });

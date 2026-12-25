@@ -28,6 +28,7 @@ import { between } from './homestead.ts';
 import { joinPlaces, waysHome } from './approach.ts';
 import { arrive } from './arrivals.ts';
 import { headsOf, sensible } from './sense.ts';
+import { avenuesOf, wondersOf } from './wonders.ts';
 import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
 import type { PlaceId } from './tale.ts';
 import { evenly, wayBetween } from './ways.ts';
@@ -355,13 +356,15 @@ function settle(book: RegionContent): RegionPlan {
     spawns[i] = { ...s, enemy, level: Math.max(baseOf([enemy]), Math.min(s.level, cap)), ...(d < OFF_ROAD_M ? { mild: true } : {}) };
   });
   const towns = [...[...places.values()].flatMap((p) => (p.hub ? [p.hub] : [])), ...townsOver(region)];
-  const tracks = !spreads(book) ? [] : joinPlaces({ region, places, towns, hearts, spawns, structures, planted, clearings, worn, lanes, ways, spans, tilled: tilledIn(towns) });
+  const tracks = !spreads(book) ? [] : joinPlaces({ region, gates: new Map(avenuesOf({ book, hearts }).map((q) => [q.area, q])), coming: wondersOf({ book, hearts }).flatMap((w) => w.pieces), places, towns, hearts, spawns, structures, planted, clearings, worn, lanes, ways, spans, tilled: tilledIn(towns) });
   if (spreads(book)) arrive({
     region, tilled: tilledIn(towns), towns: towns.map((t) => ({ x: t.square.x, z: t.square.z, r: t.r })), structures, planted, clearings, lanes, ways, tracks, bare,
     feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests, ...hearts, ...Object.values(stones), ...sitesOf(region), ...spawns, ...spawns.flatMap((s) => (s.route ? evenly(s.route, 3) : []))],
   });
   const heads = headsOf(region, [...people.values(), ...wakes, ...things, ...structures.filter((q) => q.kind === 'waystone'), ...sitesOf(region).filter((q) => q.kind === 'waystone' || q.kind === 'bridge')]); structures.push(...heads.springs); for (const s of heads.springs) clearings.push({ x: s.x, z: s.z, r: 6 * s.s });
   for (const s of heads.stones) { planted.push({ kind: 'boulder', x: s.x, z: s.z, s: Math.round(s.s * 100) / 100, seed: Math.abs(Math.round(s.x * 7 + s.z)) % 4096 }); clearings.push({ x: s.x, z: s.z, r: 2.5 }); }
+  // Black thorn comes up where something is wrong with the ground. Everywhere else what grows over things is a bramble. (The small ones are glass that lightning has left in the sand.)
+  if (!BLACK_THORN.has(region)) for (const q of structures) if (q.kind === 'thorn_wall' && q.s > 0.75) { q.kind = 'bramble'; q.s = Math.round(q.s * 78) / 100; }
   const laid = sensible({ region, book, places, structures, people, things, wakes, guards, chests, hearts, lanes, stones, towns }, ways);
   const all = [...laid.town, ...laid.own];
   // The clearing round a building goes with it, and grows over where nothing has been built after all.
@@ -376,6 +379,8 @@ function settle(book: RegionContent): RegionPlan {
   return { region, book, places, structures: all, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, lanes, spans, entry, complaints };
 
 }
+
+const BLACK_THORN: ReadonlySet<RegionId> = new Set<RegionId>(['gloamwood', 'palewaste', 'cinderlands', 'stormcrown', 'wyrmspine', 'riven']);
 
 /** Sorted into cells, for those who look at one at a time. */
 export const cellKey = (cx: number, cz: number): number => (cx + 512) * 4096 + (cz + 512);

@@ -28,6 +28,7 @@ const ROAD = 2, TRODDEN = 1, /** Rise a metre that one still walks, along the tr
 export interface Joining {
   region: RegionId; places: ReadonlyMap<string, Place>; towns: readonly HubPlan[]; hearts: readonly Heart[]; spawns: readonly RealmSpawn[];
   structures: Structure[]; planted: Planted[]; clearings: Clearing[]; worn: Clearing[]; lanes: readonly (readonly Spot[])[]; ways: Spot[][]; spans: Span[];
+  /** Where one goes in at a place that has a gate, by its name, and what will stand there and is in no list yet (wonders.ts). */ gates: ReadonlyMap<string, Spot>; coming: readonly Structure[];
   tilled(x: number, z: number, r: number): boolean;
 }
 
@@ -47,7 +48,7 @@ export const smooth = (way: readonly Spot[]): Spot[] => { let l = [...way]; for 
 const roadsOf = (region: RegionId | null, lanes: readonly (readonly Spot[])[], towns: readonly HubPlan[]): (readonly Spot[])[] => [...contRoads().map((r) => r.points as readonly Spot[]).filter((l) => region === null || l.some((p) => regionAt(p.x, p.z) === region)), ...lanes, ...towns.flatMap((t) => townOf(t)?.streets.map((s) => s.line.points as readonly Spot[]) ?? [])];
 
 /** The country in squares of six metres, what one walks on in each, and a search over it. */
-interface Field { of(x: number, z: number): number; at(i: number): Spot; what: Uint8Array; cost: Float64Array; again(i: number): void; search(starts: readonly number[], goal?: number, least?: number): void; pathTo(i: number): number[]; roads(): number[] }
+interface Field { of(x: number, z: number): number; at(i: number): Spot; what: Uint8Array; cost: Float64Array; again(i: number): void; /** Not this way: the water is too wide there. */ shut(i: number): void; search(starts: readonly number[], goal?: number, least?: number): void; pathTo(i: number): number[]; roads(): number[] }
 function fieldOf(o: { region: RegionId; about: readonly Spot[]; /** Metres it looks beyond them. */ edge?: number; /** It may go through somebody else's country as well. */ over?: boolean; roads: readonly (readonly Spot[])[]; worn: readonly Clearing[]; structures: readonly Structure[]; spawns: readonly RealmSpawn[]; tilled(x: number, z: number, r: number): boolean }): Field {
   const { region, about: all, edge = 420 } = o, x0 = Math.min(...all.map((p) => p.x)) - edge, z0 = Math.min(...all.map((p) => p.z)) - edge, w = Math.ceil((Math.max(...all.map((p) => p.x)) + edge - x0) / G), h = Math.ceil((Math.max(...all.map((p) => p.z)) + edge - z0) / G), n = w * h;
   const of = (x: number, z: number): number => { const i = Math.floor((x - x0) / G), k = Math.floor((z - z0) / G); return i < 0 || k < 0 || i >= w || k >= h ? -1 : k * w + i; }, at = (i: number): Spot => ({ x: x0 + ((i % w) + 0.5) * G, z: z0 + (Math.floor(i / w) + 0.5) * G });
@@ -74,7 +75,7 @@ function fieldOf(o: { region: RegionId; about: readonly Spot[]; /** Metres it lo
     }
   };
   const pathTo = (i: number): number[] => { const l: number[] = []; for (; i !== -1; i = back[i]!) l.push(i); return l.reverse(); };
-  return { of, at, what, cost, search, pathTo, again: (i) => { price[i] = 0; }, roads: () => Array.from({ length: n }, (_, i) => i).filter((i) => what[i] === ROAD && (o.over || regionAt(at(i).x, at(i).z) === region)) };
+  return { of, at, what, cost, search, pathTo, again: (i) => { price[i] = 0; }, shut: (i) => { price[i] = Infinity; }, roads: () => Array.from({ length: n }, (_, i) => i).filter((i) => what[i] === ROAD && (o.over || regionAt(at(i).x, at(i).z) === region)) };
 }
 
 /**
@@ -104,35 +105,42 @@ export function waysHome(region: RegionId, homes: readonly { name: string; gates
 /** Gives back what it has trodden, for whoever puts something beside it. */
 export function joinPlaces(o: Joining): Spot[][] {
   const trodden: Spot[][] = [];
-  const { region } = o, goals = [...o.places].flatMap(([id, p]) => (p.hub ? [] : [{ id, ...(o.hearts.find((h) => h.area === id) ?? { x: p.outline.x, z: p.outline.z }) }])); if (!goals.length) return trodden;
-  const { of, at, what, cost, search, pathTo, again, roads } = fieldOf({ ...o, about: [...goals, ...[...o.places.values()].map((p) => p.outline)], roads: roadsOf(region, o.lanes, o.towns) });
+  const { region } = o, goals = [...o.places].flatMap(([id, p]) => (p.hub ? [] : [{ id, ...(o.gates.get(id) ?? o.hearts.find((h) => h.area === id) ?? { x: p.outline.x, z: p.outline.z }) }])); if (!goals.length) return trodden;
+  const { of, at, what, cost, search, pathTo, again, shut, roads } = fieldOf({ ...o, structures: [...o.structures, ...o.coming], about: [...goals, ...[...o.places.values()].map((p) => p.outline)], roads: roadsOf(region, o.lanes, o.towns) });
   /** What there is no track on yet gets one. */
-  const join = (path: readonly number[], id: string): void => {
+  const deep = (i: number): boolean => { const p = at(i); return (waterAt(p.x, p.z)?.depth ?? 0) > TOO_DEEP; };
+  /** False where no bridge would hold: then one looks for another way, and not over that water again. */
+  const join = (path: readonly number[], id: string): boolean => {
+    let all = true;
     for (let a = 1; a < path.length; a++) {
       if (what[path[a]!]) continue; let b = a; while (b < path.length - 1 && !what[path[b]!]) b++;
-      const piece = path.slice(a - 1, b + 1), begins = what[piece[0]!] === ROAD; a = b; if ((piece.length - 2) * G < LEAST_M) continue; tread(piece.map(at), begins, id); for (const i of piece) if (!what[i]) { what[i] = TRODDEN; again(i); }
+      const piece = path.slice(a - 1, b + 1), begins = what[piece[0]!] === ROAD; a = b; if ((piece.length - 2) * G < LEAST_M) continue; if (!tread(piece.map(at), begins, id)) { all = false; for (const i of piece) if (deep(i)) shut(i); continue; } for (const i of piece) if (!what[i]) { what[i] = TRODDEN; again(i); }
     }
+    return all;
   };
-  search(roads());
-  const ends = goals.map((q) => ({ ...q, i: of(q.x, q.z) })).filter((q) => q.i >= 0 && cost[q.i]! < Infinity);
+  const ends = goals.map((q) => ({ ...q, i: of(q.x, q.z) })).filter((q) => q.i >= 0), there = (q: { i: number }): boolean => cost[q.i]! < Infinity;
   // The dearest last: the way to a place far off runs along what the nearer ones have trodden.
-  for (const { id, path } of ends.sort((a, b) => cost[a.i]! - cost[b.i]!).map((g) => ({ id: g.id, path: pathTo(g.i) }))) join(path, id);
+  const joinAll = (list: readonly (typeof ends)[number][]): (typeof ends)[number][] => list.filter(there).sort((a, b) => cost[a.i]! - cost[b.i]!).map((g) => ({ g, path: pathTo(g.i) })).filter(({ g, path }) => !join(path, g.id)).map(({ g }) => g);
+  const starts = roads(); search(starts); const cut = ends.filter((q) => !there(q)); for (let k = 0, left = joinAll(ends); k < 3 && left.length; k++) { search(starts); left = joinAll(left); }
+  // Where no road goes one arrives in a basket, and the track begins at that.
+  const baskets = (SPOTS[region] ?? []).filter((r) => r[0] === 'rope').map((r) => of(r[2], r[3])).filter((i) => i >= 0); if (cut.length && baskets.length) { search(baskets); joinAll(cut); }
   // And whoever is done with one of them sees where it goes on: to the nearest of the others, if that would mostly be grass.
   const told = new Set<string>();
   for (const g of ends) {
     const next = ends.filter((o) => o !== g).sort((a, b) => hypot(a.x - g.x, a.z - g.z) - hypot(b.x - g.x, b.z - g.z))[0]; if (!next || hypot(next.x - g.x, next.z - g.z) > NEXT_M || told.has(`${next.id} ${g.id}`)) continue; told.add(`${g.id} ${next.id}`);
-    search([g.i], next.i, 0.62); if (cost[next.i] === Infinity) continue; const path = pathTo(next.i); if (path.filter((i) => !what[i]).length > path.length * 0.25) join(path, `${g.id} ${next.id}`);
+    search([g.i], next.i, 0.62); if (!there(next)) continue; const path = pathTo(next.i); if (path.filter((i) => !what[i]).length > path.length * 0.25) join(path, `${g.id} ${next.id}`);
   }
   return trodden;
 
-  function tread(way: Spot[], fromRoad: boolean, id: string): void {
+  function tread(way: Spot[], fromRoad: boolean, id: string): boolean {
     way = smooth(way);
-    const laid = bridged(evenly(way, 4)); if (!laid) return;
+    const laid = bridged(evenly(way, 4)); if (!laid) return false;
     const rng = mulberry32(hashString(`${id} approach ${Math.round(way[0]!.x)} ${Math.round(way[0]!.z)}`)), fifth = (v: number): number => Math.round(v * 5) / 5, { lane } = laid;
     o.spans.push(...laid.spans); o.ways.push(lane); trodden.push(lane);
     for (const q of lane) { if (contRoadDistance(q.x, q.z) > 0.5 && (waterAt(q.x, q.z)?.depth ?? 0) <= TOO_DEEP) o.worn.push({ x: fifth(q.x + (rng() - 0.5) * 0.7), z: fifth(q.z + (rng() - 0.5) * 0.7), r: fifth(TREAD_M + rng() * 0.4) }); }
     for (let i = 0; i < lane.length; i += 2) o.clearings.push({ x: fifth(lane[i]!.x), z: fifth(lane[i]!.z), r: TREAD_M + 2 });
     for (let i = o.planted.length - 1; i >= 0; i--) { const t = o.planted[i]!; if (lane.some((q) => Math.abs(q.x - t.x) < 3 && Math.abs(q.z - t.z) < 3)) o.planted.splice(i, 1); }
     if (fromRoad && lane.length > 5) for (const k of [2, 3, 4]) { const p = lane[k]!, q = lane[k + 1]!, l = hypot(q.x - p.x, q.z - p.z) || 1, side = rng() < 0.5 ? 1 : -1, x = p.x - ((q.z - p.z) / l) * side * 2.7, z = p.z + ((q.x - p.x) / l) * side * 2.7; if (contRoadDistance(x, z) < 2.1 || waterAt(x, z) || o.tilled(x, z, 1)) continue; o.structures.push({ kind: 'signpost', x: fifth(x), z: fifth(z), yaw: Math.round(atan2(p.x - q.x, p.z - q.z) * 100) / 100, s: 1, seed: Math.floor(rng() * 240) }); break; }
+    return true;
   }
 }
