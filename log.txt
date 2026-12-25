@@ -1,17 +1,59 @@
+  24.0 in
+  68.0 chair1 ["A Man With a Chair",9.2]
+  80.0 picture chair1 -2804,3.5,3090 people 2 foes 5
+  80.0 chair2 ["A Man With a Chair",2.9]
+  91.1 picture chair2 -2804,3.5,3090 people 2 foes 5
+  91.1 chair3 ["A Man With a Chair",2.9]
+ 101.7 picture chair3 -2804,3.5,3090 people 0 foes 5
+ 101.7 chair4 undefined
+ 112.9 picture chair4 -2804,3.5,3090 people 0 foes 6
+ 112.9 chair5 undefined
+ 123.7 picture chair5 -2804,3.5,3090 people 0 foes 5
+ 134.6 name1 ["A Boy With a Net",8.8]
+ 146.1 picture name1 -3054,5.5,2898 people 1 foes 5
+ 146.1 name2 ["A Boy With a Net",2.4]
+ 158.1 picture name2 -3054,5.5,2898 people 1 foes 6
+ 158.1 name3 ["A Boy With a Net",2.4]
+ 169.9 picture name3 -3054,5.5,2898 people 0 foes 6
+ 180.8 acre1 ["A Gentleman With a Mallet",10]
+ 189.9 picture acre1 -3099,2.3,3079 people 1 foes 1
+ 189.9 acre2 ["A Gentleman With a Mallet",2.8]
+ 201.8 picture acre2 -3099,2.3,3079 people 1 foes 1
+ 201.8 acre3 ["A Gentleman With a Mallet",2.8]
+ 213.6 picture acre3 -3099,2.3,3079 people 0 foes 1
+ 224.4 face1 ["A Man Holding His Face Still",9.7]
+ 237.8 picture face1 -2292,1.8,3347 people 1 foes 7
+ 237.8 face2 ["A Man Holding His Face Still",2.7]
+ 249.4 picture face2 -2292,1.8,3347 people 1 foes 8
+ 249.4 face3 ["A Man Holding His Face Still",2.7]
+ 261.1 picture face3 -2292,1.8,3347 people 0 foes 8
+ 269.1 | [server] Una left
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/edges.test.ts (6 tests) 36019ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17788ms
-     ✓ ranger at 0 ms round trip 14246ms
-     ✓ mage at 120 ms round trip 19403ms
-     ✓ ranger at 120 ms round trip 15160ms
-     ✓ mage at 200 ms round trip 20489ms
-     ✓ ranger at 200 ms round trip 15511ms
-
- Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  16:13:40
-   Duration  38.86s (tests 93%, transform 6%, import 1%)
-
+acre1.jpg
+acre1.png
+acre2.jpg
+acre2.png
+acre3.jpg
+acre3.png
+chair1.jpg
+chair1.png
+chair2.jpg
+chair2.png
+chair3.jpg
+chair3.png
+chair4.jpg
+chair4.png
+chair5.jpg
+chair5.png
+face1.jpg
+face1.png
+face2.jpg
+face2.png
+face3.jpg
+face3.png
+name1.jpg
+name1.png
+name2.jpg
+name2.png
+name3.jpg
+name3.png
