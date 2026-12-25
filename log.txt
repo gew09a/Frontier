@@ -16,17 +16,17 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 8 tests using 1 worker
+Running 7 tests using 1 worker
 
-(node:3004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m3-accounts.spec.ts:57:3 › M3 accounts and characters › register, create, play, leave, log in again: it is all still there @smoke (40.7s)
-  ✓  2 tests/e2e/m3-accounts.spec.ts:116:3 › M3 accounts and characters › mistakes are answered next to the field they are in (7.6s)
-  ✓  3 tests/e2e/m3-accounts.spec.ts:146:3 › M3 accounts and characters › caps lock is pointed out (1.6s)
-  ✓  4 tests/e2e/m3-accounts.spec.ts:155:3 › M3 accounts and characters › a reload keeps the login; a second window takes the character over (22.8s)
-  ✓  5 tests/e2e/m3-accounts.spec.ts:176:3 › M3 accounts and characters › the server crashes in the middle of play: the same character comes back @smoke (18.7s)
-  ✓  6 tests/e2e/m3-accounts.spec.ts:190:3 › M3 accounts and characters › no server: says so, keeps trying, carries on by itself (16.8s)
-  ✓  7 tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form (3.0s)
-  ✓  8 tests/e2e/m3-accounts.spec.ts:214:3 › M3 accounts and characters › delete asks for the name, and only then deletes (17.4s)
+  ✓  1 tests/e2e/m4-journey.spec.ts:53:3 › M4 a new player in the living world › wakes up in Dawnhold and finds it on the map @smoke (51.3s)
+gate run: slowest half seconds 6.3, 6.6, 6.3, 6.3, 6.4, 6.3 m/s
+  ✓  2 tests/e2e/m4-journey.spec.ts:72:3 › M4 a new player in the living world › walks out through a town gate without catching on it (28.8s)
+  ✓  3 tests/e2e/m4-journey.spec.ts:126:3 › M4 a new player in the living world › takes a quest from the elder, fights for it and hands it in; the town grows (49.4s)
+  ✓  4 tests/e2e/m4-journey.spec.ts:164:3 › M4 a new player in the living world › carries a crate to the next town (25.6s)
+  ✓  5 tests/e2e/m4-journey.spec.ts:205:3 › M4 a new player in the living world › takes the waystone to the Proving Field and back (11.9s)
+  ✓  6 tests/e2e/m4-journey.spec.ts:222:3 › M4 a new player in the living world › sees Millbrook held down by a bigger neighbour, and released when it falls (22.3s)
+  ✓  7 tests/e2e/m4-journey.spec.ts:244:3 › M4 a new player in the living world › razes the outpost at Broken Spire, but not the Heartland (13.8s)
 
-  8 passed (2.6m)
+  7 passed (3.9m)
