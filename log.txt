@@ -1,26 +1,91 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3240) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-within 90 m: hollowdown 1314, sallowfen 1351, elderwood 1038, skerrow 1291, dawnreach 1474, highmarch 1233, amberveldt 1400, jadewater 1228, sunscar 1169, frostmere 1237, gloamwood 1530, palewaste 1156, cinderlands 1363, stormcrown 1303, wyrmspine 1178, riven 1370, founded 1079
-  ✓  1 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (3.2m)
+ ✓ packages/server/test/settlements.test.ts (21 tests) 13313ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1800ms
+     ✓ is one where nobody hostile walks about between the houses 410ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 888ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 436ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 567ms
+     ✓ lets somebody run one place only 931ms
+     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 304ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 561ms
+     ✓ is where one wakes up, once one has moved in 316ms
+     ✓ sends coaches between places that have stables 1908ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 772ms
+     ✓ leave something to mend when nobody holds them 383ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 608ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 13973ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 10253ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 601ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1775ms
+ ✓ packages/client/test/outfits.test.ts (201 tests) 6581ms
+   ✓ every look there is (163)
+     ✓ comes in all of its colours 991ms
+     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 521ms
+   ✓ an outfit (5)
+     ✓ is one mesh, and has less to draw from afar 575ms
+     ✓ is shared by everybody who looks the same, and thrown away in the end 349ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 348ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 21734ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 15857ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 5731ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2682ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 364ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 792ms
+     ✓ abbot kills whoever just stands there 339ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 614ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 574ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 4702ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 1350ms
+ ✓ packages/server/test/land.test.ts (12 tests) 10647ms
+   ✓ the real Aldermark (12)
+     ✓ keeps what every land has to keep 1288ms
+     ✓ is the same land every time 537ms
+     ✓ holds its water: no lake or river stands above the land beside it 1166ms
+     ✓ has roads one can walk from end to end 815ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2983ms
+     ✓ has no pit one falls into and never leaves 3133ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 242ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 25ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 780ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 765ms
+ ✓ packages/client/test/host.test.ts (4 tests) 815ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 784ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 58 ns, height 119 ns, water 257 ns, one movement step 6.8 us, planting a cell 1.9 ms (worst 261.8), wild cell 0.29 ms
 
-  1 passed (3.6m)
+ ✓ packages/server/test/realGround.test.ts (2 tests) 12180ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1712ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 9041ms
+ ✓ packages/client/test/crop.test.ts (3 tests) 868ms
+   ✓ what is planted round the player (3)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 855ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 13043ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 12084ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 44ms
+
+ Test Files  17 passed (17)
+      Tests  577 passed (577)
+   Start at  20:10:22
+   Duration  123.04s (tests 85%, import 8%, transform 7%)
+
