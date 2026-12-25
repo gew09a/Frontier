@@ -1,0 +1,11 @@
+h0-in {"calls":58,"triangles":913821,"programs":35,"geometries":42,"house":"0 guildhall 1 at 0,148","createMs":6681,"updateMs":0.323}
+h0-in-was {"calls":43,"triangles":754509,"house":"0 guildhall 1 at 0,148","createMs":6681,"updateMs":0.32}
+h0-back {"calls":51,"triangles":665580,"house":"0 guildhall 1 at 0,148","createMs":6681,"updateMs":0.273}
+h0-back-was {"calls":66,"triangles":1097958,"house":"0 guildhall 1 at 0,148","createMs":6681,"updateMs":0.243}
+h4-in {"calls":58,"triangles":912391,"house":"4 armory 1 at 28,111","createMs":6681,"updateMs":0.385}
+h4-in-was {"calls":57,"triangles":918690,"house":"4 armory 1 at 28,111","createMs":6681,"updateMs":0.258}
+h4-back {"calls":60,"triangles":695413,"house":"4 armory 1 at 28,111","createMs":6681,"updateMs":0.26}
+h4-back-was {"calls":66,"triangles":1069277,"house":"4 armory 1 at 28,111","createMs":6681,"updateMs":0.275}
+h9-in {"calls":59,"triangles":1035860,"house":"9 longhouse 1 at -33,112","createMs":6681,"updateMs":0.258}
+h9-in-was {"calls":60,"triangles":1061224,"house":"9 longhouse 1 at -33,112","createMs":6681,"updateMs":0.252}
+exit 0
