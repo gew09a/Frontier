@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PAINTED } from '../../materials/look.ts';
+import { BUILDS } from '../../materials/way.ts';
 import { surfaceArrays } from '../../materials/surfaces.ts';
 import { LAYERS, type Layer } from './grounds.ts';
 
@@ -20,7 +21,7 @@ function flat(r: number, gr: number, b: number, a: number): THREE.DataArrayTextu
 let loading: Promise<boolean> | null = null;
 /** Once per page. Never throws: without them the land is drawn plain. */
 export function loadGrounds(): Promise<boolean> {
-  return (loading ??= (PAINTED ? surfaceArrays(new URL('./grounds/painted/colour.webp', import.meta.url).href, new URL('./grounds/painted/height.webp', import.meta.url).href, N) : surfaceArrays(new URL('./grounds/colour.webp', import.meta.url).href, new URL('./grounds/height.webp', import.meta.url).href, N)).then(({ tint, bump }) => {
+  return (loading ??= (BUILDS ? surfaceArrays(new URL('./grounds/true/colour.webp', import.meta.url).href, new URL('./grounds/true/height.webp', import.meta.url).href, N) : PAINTED ? surfaceArrays(new URL('./grounds/painted/colour.webp', import.meta.url).href, new URL('./grounds/painted/height.webp', import.meta.url).href, N) : surfaceArrays(new URL('./grounds/colour.webp', import.meta.url).href, new URL('./grounds/height.webp', import.meta.url).href, N)).then(({ tint, bump }) => {
     groundUniforms.uGrounds.value.dispose(); groundUniforms.uGroundsBump.value.dispose();
     groundUniforms.uGrounds.value = tint; groundUniforms.uGroundsBump.value = bump;
     return true;

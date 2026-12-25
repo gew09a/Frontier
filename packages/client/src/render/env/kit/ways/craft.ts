@@ -2,6 +2,7 @@ import { mulberry32 } from '@frontier/shared';
 import { byBuilt } from '../../../materials/way.ts';
 import { block, isFine, join, loft, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { gableEnd, hollow, iron, lit, moved, skin, stone, THATCH, THATCH_DARK, timber, extrude, type Detail, type HouseSpec, type RoofSpec } from '../carpentry.ts';
+import { planted } from '../greens.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
 
@@ -20,13 +21,23 @@ interface Hand {
 const HAND: Hand = byBuilt<Hand>(
   { door: [0.82, 0.84], post: 0.2, rail: 0.17, brace: 0.13, proud: 0.022, stud: 0.92, tile: [0.075, 0.34, 0.018, 0.02], thatch: 0.32, sag: 0.007, over: 0.66, lean: 0.22, foot: 0.8, rubble: 0.4, boards: 0.14, shutters: 0.42, ruin: 0.12 },
   { door: [0.82, 0.83], post: 0.22, rail: 0.18, brace: 0.14, proud: 0.03, stud: 1.25, tile: [0.085, 0.42, 0.045, 0.1], thatch: 0.36, sag: 0.02, over: 0.52, lean: 0.8, foot: 1, rubble: 0.62, boards: 0.6, shutters: 0.7, ruin: 0.8 },
-  { door: [0.88, 0.88], post: 0.25, rail: 0.21, brace: 0.18, proud: 0.05, stud: 1.5, tile: [0.11, 0.46, 0.014, 0], thatch: 0.42, sag: 0.012, over: 0.8, lean: 0.12, foot: 0.9, rubble: 0.3, boards: 0.1, shutters: 0.6, ruin: 0.04 },
+  { door: [0.92, 0.9], post: 0.232, rail: 0.196, brace: 0.156, proud: 0.05, stud: 1.32, tile: [0.125, 0.46, 0.012, 0], thatch: 0.42, sag: 0.004, over: 0.86, lean: 0.03, foot: 0.95, rubble: 0.42, boards: 0.12, shutters: 0.72, ruin: 0.04 },
 );
 export const LEAN = HAND.lean;
+/** Edges are taken off by a plane, as broad as a thumb, where the painted way wants a line of light to run along them. */
+const PLANED = byBuilt(0.008, 0.008, 0.017);
+/** Painted: no two houses of a street have the same coat, and none of them is loud. Loam in warm tones, a roof of slate, tile or old shingle, one colour for all the woodwork that opens. */
+const COATS = { loam: ['#dcc69a', '#cfa468', '#d8cdb6', '#c49272', '#c7b98c', '#dbb488', '#b9b7a0'], roof: ['#546a80', '#97503a', '#7c6a56', '#5f7484', '#a5613f', '#6a6a5c'], wood: ['#2f6470', '#8a3a30', '#4b6a3c', '#b07a2e', '#3e5684', '#7a5a3c'], cloth: ['#8c3530', '#2f5c74', '#b8893a', '#55703c'] } as const;
+const blend = (a: string, b: string, t: number): string => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')}`;
+/** What somebody has chosen for a house, leaning towards what the country builds with. */
+const coat = (kind: keyof typeof COATS, own: string, k: number, much: number): string => blend(own, COATS[kind][Math.floor(k * 0.9999 * COATS[kind].length)]!, much);
 const unit = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 const dice = (...n: number[]): number => { const s = Math.sin(n.reduce((a, b, i) => a + b * (12.9898 + i * 37.719), 4.1)) * 43758.5453; return s - Math.floor(s); };
 const plankOf = (c: string): Paint => ({ c, v: 0.1, top: 0.06, surf: 'timber' });
-const DOOR = byBuilt('#4d3d30', '#352b23', '#54382a'), BOARD = byBuilt('#6a5d4d', '#40382f', '#64503a');
+const DOOR = byBuilt('#4d3d30', '#352b23', '#54382a'), BOARD = byBuilt('#6a5d4d', '#40382f', '#6e5540');
+/** What the door of the house in hand is painted with. */
+let leafTone: string = DOOR;
+const PAINTS = byBuilt(false, false, true);
 
 // ── Roofs ───────────────────────────────────────────────────────────────────────
 interface Lie { D: number; low: number; full: number; slope: number; x1: number; th: number; seed: number }
@@ -65,7 +76,7 @@ export function gableRoof(r: RoofSpec, d: Detail): Prop {
   const sag = (p: Poly): Poly => (d || p.p.length === 0 ? p : warp(p, (x, y, z) => { const q = Math.min(1, Math.abs(x / x1 - off * 0.4)); return [x, y - dip * (1 - q * q) * Math.max(0, (y - low) / full), z]; }));
   const o: Lie = { D, low, full, slope, x1, th, seed }, moss = byBuilt('#5d6044', '#3f4531', '#66683f');
   // Moss sits where water stays: low down, and never in one line.
-  const skinPaint: Paint = thatch ? { c: (f) => (f.ny < -0.15 ? THATCH_DARK : dice(Math.round(f.x * 0.8), Math.round(f.y * 0.8), seed) < byBuilt(0.14, 0.34, 0.08) ? moss : THATCH), v: 0.05, top: 0.06, surf: 'thatch' } : { c: (f) => { const k = dice(Math.round(f.x * 2.3), Math.round(f.y * 3), seed); return k < byBuilt(0.05, 0.12, 0.02) ? moss : k > 0.93 ? '#6d6458' : r.color; }, v: byBuilt(0.1, 0.14, 0.1), top: 0.06, surf: 'slate' };
+  const skinPaint: Paint = thatch ? { c: (f) => (f.ny < -0.15 ? THATCH_DARK : dice(Math.round(f.x * 0.8), Math.round(f.y * 0.8), Math.round(f.z * 0.8) + seed) < byBuilt(0.14, 0.34, 0.08) ? moss : THATCH), v: 0.05, top: 0.06, surf: 'thatch' } : { c: (f) => { const k = dice(Math.round(f.x * 2.3), Math.round(f.y * 3), Math.round(f.z * 2.3) + seed); return k < byBuilt(0.05, 0.12, 0.03) ? moss : k > 0.93 && !PAINTS ? '#6d6458' : r.color; }, v: byBuilt(0.1, 0.14, 0.1), top: 0.06, surf: 'slate' };
   for (const s of [-1, 1]) out.push(part(sag(thatch ? dressed(o, s, top, d) : laid(o, s, d)), skinPaint));
   if (!d) out.push(part(sag(join(...[-1, 1].map((s) => skin(6, 1, (i, j) => [(-x1 + (x1 * i) / 3) * s, low + full * j + 0.005, s * D * (1 - j)], 40, true)))), { c: '#3a3029', v: 0.06, surf: 'timber' }));
   // The ridge: a saddle of the same stuff, or a row of half round tiles.
@@ -93,7 +104,7 @@ export function door(w0: number, h0: number, p: V3, yaw = 0, _arch = false): Pro
   const post = HAND.post * 0.72, strap = big ? 0.8 : 0.72;
   return [
     part(xf(join(...[-1, 1].map((s) => xf(block(post, h + 0.1, 0.13, { y0: 0 }), { p: [s * (w / 2 + post / 2), 0, 0.01] })), xf(block(w + post * 2 + 0.1, post * 1.15, 0.15), { p: [0, h + post * 0.55, 0.015] })), t), timber),
-    part(xf(leaf, t), { ...plankOf(DOOR), v: 0.12 }),
+    part(xf(leaf, t), { ...plankOf(leafTone), v: 0.12 }),
     part(xf(join(...[0.2, 0.78].map((y) => xf(block(w * strap, 0.045, 0.014), { p: [-w * (1 - strap) / 2, h * y, 0.036] })), xf(tube(Array.from({ length: 7 }, (_, i): V3 => [Math.sin((i / 6) * Math.PI * 2) * 0.045, Math.cos((i / 6) * Math.PI * 2) * 0.045, 0]), [0.009], 4), { p: [w * 0.36, h * 0.47, 0.045] })), t), iron),
     part(xf(block(w + 0.34, 0.13, 0.42, { bev: 0.02, y0: -0.12 }), { p: [p[0] + Math.sin(yaw) * 0.2, p[1], p[2] + Math.cos(yaw) * 0.2], r: [0, yaw, 0] }), { ...stone(9), surf: 'stone' }),
   ];
@@ -103,7 +114,7 @@ export function windowAt(w0: number, h0: number, p: V3, yaw: number, d: Detail, 
   const w = w0 * byBuilt(0.84, 0.72, 0.92), h = h0 * byBuilt(1.02, 0.9, 1.06), t = { p, r: [0, yaw, 0] as V3 }, k = dice(p[0], p[1], p[2], yaw), closed = shutter !== null && k < HAND.shutters * 0.6, has = shutter !== null && k < HAND.shutters;
   const wood = byBuilt('#6b6152', '#453d34', shutter ?? '#5b4a38'), leaf = (x: number, turn: number, drop = 0): Poly => { const lw = w * 0.5, n = 3; return xf(join(...Array.from({ length: n }, (_, i) => xf(block(lw / n - 0.006, h * 1.02 - dice(i, k) * 0.02, 0.028, { bev: d ? 0 : 0.005 }), { p: [-lw / 2 + ((i + 0.5) * lw) / n, 0, 0] })), ...[-0.3, 0.3].map((y) => xf(block(lw * 0.94, 0.06, 0.02), { p: [0, h * y, 0.022] }))), { p: [x, drop, 0.045], r: [0, 0, turn] }); };
   if (d) return [closed ? part(xf(block(w, h, 0.06), t), plankOf(wood)) : part(xf(block(w, h, 0.05), t), lit)];
-  const f = 0.065, out: Prop = [part(xf(join(...[-1, 1].map((s) => xf(block(f, h + f * 2, 0.1, { bev: 0.008 }), { p: [s * (w / 2 + f / 2), 0, 0] })), xf(block(w + f * 2, f, 0.1, { bev: 0.008 }), { p: [0, h / 2 + f / 2, 0] }), xf(block(w + f * 2 + 0.07, 0.05, 0.15, { bev: 0.01 }), { p: [0, -h / 2 - 0.025, 0.02] })), t), timber)];
+  const f = 0.065, out: Prop = [part(xf(join(...[-1, 1].map((s) => xf(block(f, h + f * 2, 0.1, { bev: PLANED * 0.8 }), { p: [s * (w / 2 + f / 2), 0, 0] })), xf(block(w + f * 2, f, 0.1, { bev: PLANED * 0.8 }), { p: [0, h / 2 + f / 2, 0] }), xf(block(w + f * 2 + 0.07, 0.05, 0.15, { bev: 0.01 }), { p: [0, -h / 2 - 0.025, 0.02] })), t), timber)];
   if (closed) out.push(part(xf(join(leaf(-w / 4, 0), leaf(w / 4, HAND.ruin > 0.5 && k < 0.12 ? -0.05 : 0)), t), plankOf(wood)));
   else {
     // The glass stands a hand behind the face of the frame; small panes, because large ones cannot be had.
@@ -111,19 +122,25 @@ export function windowAt(w0: number, h0: number, p: V3, yaw: number, d: Detail, 
     out.push(part(xf(block(w, h, 0.02, { bev: 0 }), { p: [p[0] - Math.sin(yaw) * 0.012, p[1], p[2] - Math.cos(yaw) * 0.012], r: [0, yaw, 0] }), lit), part(xf(join(...bars), t), { c: byBuilt('#4b463f', '#2f2c29', '#4a3f34'), v: 0.04, surf: 'timber' }));
     if (has) out.push(part(xf(join(leaf(-w * 0.75 - f, 0), leaf(w * 0.75 + f, HAND.ruin > 0.5 && k > 0.3 ? -0.09 : 0, HAND.ruin > 0.5 && k > 0.3 ? -0.04 : 0)), t), plankOf(wood)));
   }
+  if (PAINTS && !closed && yaw === 0 && p[1] > 1 && dice(k, 23) < 0.34) out.push(...sill(w, [p[0], p[1] - h / 2 - 0.02, p[2] + 0.12], k));
   return out;
+}
+/** Somebody waters it. */
+function sill(w: number, p: V3, k: number): Prop {
+  const n = Math.max(3, Math.round(w / 0.2)), spots = Array.from({ length: n * 2 }, (_, i): V3 => [p[0] - w / 2 + ((i + 0.5) * w) / (n * 2), p[1] - 0.02, p[2] + 0.05 + (i % 2) * 0.06]);
+  return [part(xf(block(w + 0.08, 0.15, 0.2, { bev: 0.012 }), { p: [p[0], p[1] - 0.085, p[2] + 0.07] }), plankOf(BOARD)), ...planted(mulberry32(Math.round(k * 1e6)), spots, k * 7 % 1 < 0.5 ? 'wildflower' : 'blossom', 0.3, ['#3f5a2a', '#58763a', '#7a9448'], ['#c4483e', '#d8a83c', '#e4dccb', '#8a5aa0'][Math.floor(k * 97) % 4]!)];
 }
 /** Straight up, one course standing out below its mouth, black where the smoke goes over it. */
 export function chimney(p: V3, h: number, w0 = 0.62): Prop {
-  const w = Math.min(w0 * 0.84, 0.86), S: Paint = { ...stone(99), fade: [h + 0.1, h - 1.1, byBuilt(0.42, 0.3, 0.55)] };
-  return [part(xf(join(block(w, h, w, { y0: 0, tx: 0.93, tz: 0.93 }), block(w * 1.08, 0.08, w * 1.08, { y0: h - 0.2, bev: 0.015 })), { p }), { ...S, fade: [p[1] + h, p[1] + h - 1.2, byBuilt(0.42, 0.3, 0.55)] }), part(xf(block(w * 0.6, 0.02, w * 0.6, { y0: h - 0.005, bev: 0 }), { p }), { c: '#100e0d', v: 0, surf: 'none' })];
+  const w = Math.min(w0 * byBuilt(0.84, 0.84, 0.97), byBuilt(0.86, 0.86, 1)), S: Paint = { ...stone(99), fade: [h + 0.1, h - 1.1, byBuilt(0.42, 0.3, 0.55)] };
+  return [part(xf(join(block(w, h, w, { y0: 0, tx: 0.93, tz: 0.93 }), block(w * byBuilt(1.08, 1.08, 1.16), byBuilt(0.08, 0.08, 0.14), w * byBuilt(1.08, 1.08, 1.16), { y0: h - byBuilt(0.2, 0.2, 0.28), bev: PLANED * 1.8 })), { p }), { ...S, fade: [p[1] + h, p[1] + h - 1.2, byBuilt(0.42, 0.3, 0.55)] }), part(xf(block(w * 0.6, 0.02, w * 0.6, { y0: h - 0.005, bev: 0 }), { p }), { c: '#100e0d', v: 0, surf: 'none' })];
 }
 
 // ── Houses ──────────────────────────────────────────────────────────────────────
 type Hole = readonly [x: number, half: number, y0: number, y1: number];
 /** One wall's worth of frame, seen from outside: sill, rail, posts at the corners, studs that make way for doors and windows, a brace at each end. */
 function frame(w: number, y0: number, y1: number, face: number, holes: readonly Hole[], corner: boolean, d: Detail): Poly[] {
-  const out: Poly[] = [], T = 0.12, z = face - T / 2 + HAND.proud, bar = (x: number, y: number, bw: number, bh: number, r = 0, dz = 0): void => { out.push(xf(block(bw, bh, T, { bev: d ? 0 : 0.008 }), { p: [x, y, z + dz], r: [0, 0, r] })); }, h = y1 - y0, { post, rail, brace } = HAND;
+  const out: Poly[] = [], T = 0.12, z = face - T / 2 + HAND.proud, bar = (x: number, y: number, bw: number, bh: number, r = 0, dz = 0): void => { out.push(xf(block(bw, bh, T, { bev: d ? 0 : PLANED }), { p: [x, y, z + dz], r: [0, 0, r] })); }, h = y1 - y0, { post, rail, brace } = HAND;
   if (corner) for (const s of [-1, 1]) bar(s * (w / 2 - post / 2 + HAND.proud), (y0 + y1) / 2, post, h);
   bar(0, y1 - rail / 2, w + 0.02, rail); bar(0, y0 + rail / 2, w + 0.02, rail);
   if (d) return out;
@@ -141,7 +158,9 @@ const DEEP = 0.9;
 /** Timber-framed building, door on +z, body inside w x d: the measures of carpentry.ts, built by somebody who has built one before. */
 export function house(o: HouseSpec, d: Detail): Prop {
   const out: Prop = [], foot = Math.max(0.28, (o.footing ?? 0.55) * HAND.foot * 0.8), jet = (o.jetty ?? 0) * 0.9, floor = o.floor ?? o.wall, W = o.w - 0.3, D = o.d - 0.3, W2 = W + jet * 1.2, D2 = D + jet * 2, two = floor < o.wall;
-  const die = dice(o.w, o.d, o.wall, o.doorX ?? 0), rubble = o.gableFront === undefined && !two ? die < HAND.rubble * 0.7 : die < HAND.rubble, boards = dice(die, 7) < HAND.boards, plaster = o.plaster ?? '#a2977f';
+  const die = dice(o.w, o.d, o.wall, o.doorX ?? 0), rubble = o.gableFront === undefined && !two ? die < HAND.rubble * 0.7 : die < HAND.rubble, boards = dice(die, 7) < HAND.boards, plaster = PAINTS ? coat('loam', o.plaster ?? '#a2977f', dice(die, 11), 0.78) : o.plaster ?? '#a2977f', roof = PAINTS && o.roof.kind !== 'thatch' ? { ...o.roof, color: coat('roof', o.roof.color, dice(die, 13), 0.74) } : o.roof;
+  const sh = o.shutter === undefined ? (PAINTS ? coat('wood', PAL.teal, dice(die, 17), 0.85) : PAL.teal) : o.shutter !== null && PAINTS ? coat('wood', o.shutter, dice(die, 17), 0.8) : o.shutter;
+  leafTone = PAINTS && sh && dice(die, 19) < 0.62 ? blend(sh, DOOR, 0.35) : DOOR;
   const gap = [o.doorX ?? 0, (o.doorW ?? 1.3) * HAND.door[0] + 0.12, (o.doorH ?? 2.45) * HAND.door[1] + 0.12] as const, open = o.open === true && !d && !o.noDoor;
   const S: Paint = { ...stone(rubble ? floor : foot + 0.4, '#827a6b', '#665f53'), surf: 'brick' };
   out.push(part(open ? hollow(o.w - 0.1, o.d - 0.1, -DEEP, foot, 0.34, [gap[0], gap[1] + 0.06, gap[2]]) : block(o.w - 0.1, foot + DEEP, o.d - 0.1, { bev: d ? 0 : 0.02, y0: -DEEP }), S));
@@ -154,7 +173,7 @@ export function house(o: HouseSpec, d: Detail): Prop {
   if (below === planks && !d) out.push(part(boarded(W, D, foot, floor), planks));
   if (jet > 0 || two) { out.push(part(box(W2, D2, floor, o.wall), above)); if (above === planks && !d) out.push(part(boarded(W2, D2, floor, o.wall), planks)); }
   const ridgeX = !o.gableFront, len = ridgeX ? W2 : D2, span = ridgeX ? D2 : W2, turn = (prop: Prop): Prop => (ridgeX ? prop : moved(prop, { r: [0, Math.PI / 2, 0] }));
-  out.push(...turn([part(gableEnd(len - 0.04, span, o.wall, o.rise), boards ? planks : { c: plaster, v: 0.04, top: 0.03, surf: 'plaster' })]), ...turn(gableRoof({ len, span, eave: o.wall, rise: o.rise, ...o.roof }, d)));
+  out.push(...turn([part(gableEnd(len - 0.04, span, o.wall, o.rise), boards ? planks : { c: plaster, v: 0.04, top: 0.03, surf: 'plaster' })]), ...turn(gableRoof({ len, span, eave: o.wall, rise: o.rise, ...roof }, d)));
 
   // ── Holes in the walls, by side: front, back, right, left ──
   const zf = D2 / 2, zg = D / 2, dh = (o.doorH ?? 2.45) * HAND.door[1], dw = (o.doorW ?? 1.3) * HAND.door[0], dx = o.doorX ?? 0, front = o.windows, above_ = front.filter(([, y]) => y > floor && y < o.wall), rear = o.rear ?? (above_.length ? above_ : [[-o.w * 0.22, 1.9] as const]), hole = (x: number, y: number): Hole => [x, 0.33, y - 0.46, y + 0.46];
@@ -165,14 +184,14 @@ export function house(o: HouseSpec, d: Detail): Prop {
   if (jet > 0 && !d) for (const s of [-1, 1]) for (let i = 0, n = Math.round(W2 / 0.62); i < n; i++) beams.push(xf(block(0.12, 0.14, jet + 0.32), { p: [-W2 / 2 + ((i + 0.5) * W2) / n, floor - 0.07, s * (zg + jet / 2 - 0.1)] }));
   // Gables: a collar, a post up to the ridge, and two that lean on it.
   if (!boards) for (const e of [-1, 1]) {
-    const g: Poly[] = [], q = len / 2 - 0.05 + HAND.proud, slope = o.rise / (span / 2), stick = (x: number, y: number, bw: number, bh: number, r = 0): void => { g.push(xf(block(bw, bh, 0.1, { bev: d ? 0 : 0.008 }), { p: [x, y, q], r: [0, 0, r] })); }, c = o.rise * 0.44;
+    const g: Poly[] = [], q = len / 2 - 0.05 + HAND.proud, slope = o.rise / (span / 2), stick = (x: number, y: number, bw: number, bh: number, r = 0): void => { g.push(xf(block(bw, bh, 0.1, { bev: d ? 0 : PLANED }), { p: [x, y, q], r: [0, 0, r] })); }, c = o.rise * 0.44;
     stick(0, o.wall + 0.02, span, HAND.rail); stick(0, o.wall + c, (span / 2 - c / slope) * 2 - 0.1, HAND.rail * 0.85); stick(0, o.wall + o.rise * 0.46, HAND.post * 0.7, o.rise * 0.84);
     if (!d) { for (const s of [-1, 1]) { const x = s * span * 0.235; stick(x, o.wall + c / 2, HAND.post * 0.6, c - 0.1); stick(s * span * 0.36, o.wall + (o.rise * 0.27) / 2, HAND.post * 0.55, o.rise * 0.24); } }
     beams.push(...g.map((p) => xf(p, { r: [0, (e * Math.PI) / 2 + (ridgeX ? 0 : Math.PI / 2), 0] })));
   }
   if (beams.length) out.push(part(join(...beams), { ...timber, v: 0.1, top: 0.05 }));
   if (o.noDoor) { /* Another part of the house has one. */ } else if (d) out.push(part(xf(block(dw, dh, 0.1, { y0: 0 }), { p: [dx, 0.05, zg] }), plankOf(DOOR))); else out.push(...(open ? openDoor : door)(o.doorW ?? 1.3, o.doorH ?? 2.45, [dx, 0.05, zg + 0.035]));
-  const sh = o.shutter === undefined ? PAL.teal : o.shutter;
+  leafTone = DOOR;
   for (const [x, y] of front) out.push(...windowAt(0.72, 0.82, [x, y, (y > floor ? zf : zg) + 0.02], 0, d, sh));
   for (const [z, y] of o.side ?? []) for (const s of [-1, 1]) out.push(...windowAt(0.7, 0.8, [s * ((y > floor ? W2 : W) / 2 + 0.02), y, z], (s * Math.PI) / 2, d, sh));
   for (const [x, y] of rear) out.push(...windowAt(0.66, 0.76, [-x, y, -(y > floor ? D2 / 2 : D / 2) - 0.02], Math.PI, d, sh));
@@ -188,3 +207,9 @@ export function openDoor(w0: number, h: number, p: V3): Prop {
 }
 /** Teeth on a wall: narrower, taller, further apart, as they are where somebody has to stand behind them. */
 export const TOOTH = byBuilt(0.86, 0.9, 1);
+/** A wall in one piece, whatever its upper edge has come to: stations from left to right, each with where it begins and ends. No joint runs up it from course to course, as it does where a wall is a row of boxes. */
+export function standing(at: readonly (readonly [x: number, from: number, to: number])[], deep: number, narrower = 1): Poly {
+  const z = deep / 2, k = z * narrower, face = skin(at.length - 1, 3, (i, j) => { const [x, a, b] = at[i]!; return [x, j === 0 || j === 3 ? a : b, j === 0 ? z : j === 1 ? k : j === 2 ? -k : -z]; }, 35);
+  const end = (q: readonly [number, number, number], s: number): Poly => skin(1, 1, (i, j) => [q[0], j ? q[2] : q[1], (i ? -1 : 1) * s * (j ? k : z)], 35);
+  return join(face, end(at[at.length - 1]!, 1), end(at[0]!, -1));
+}

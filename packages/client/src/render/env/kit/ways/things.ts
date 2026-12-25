@@ -5,6 +5,7 @@ import { ball } from '../../../materials/geo/round.ts';
 import { cask, crownTeeth, gableRoof, iron, merlons, plank, stone, timber, type Detail } from '../carpentry.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
+import { standing } from './craft.ts';
 
 /**
  * What stands about, at true measure and made to be used: a wheel has twelve spokes, a sign is as large as a tray, a lantern holds one
@@ -172,18 +173,20 @@ export function stones(v: number, d: Detail): Prop {
 export function stoneGate(_v: number, d: Detail): Prop {
   const out: Prop = [], S: Paint = { ...stone(9, '#7f7869', '#696256'), surf: 'brick', fade: [0, 3.2, 0.72] }, bare: Paint = { ...S, fade: [-9, -8, 1] }, T = byBuilt(8.2, 7.6, 8.8);
   for (const s of [-1, 1]) {
-    const x = s * 3.95, h = byBuilt(0, s * 0.5, 0) + T;
-    out.push(part(join(xf(block(1.94, h + 0.4, 3.1, { y0: -0.4, bev: 0.02 }), { p: [x, 0, 0] }), xf(block(2.1, 1.1, 3.3, { y0: -0.4, tx: 0.94, tz: 0.95 }), { p: [x, 0, 0] })), S), part(join(xf(block(2.16, 0.2, 3.32, { y0: h - 0.2, bev: 0.02 }), { p: [x, 0, 0] }), xf(block(2.02, 0.12, 3.18, { y0: 4.5, bev: 0.02 }), { p: [x, 0, 0] })), { c: '#6a6458', v: 0.05, surf: 'stone' }));
+    const x = s * byBuilt(3.95, 3.95, 4.06), h = byBuilt(0, s * 0.5, 0) + T, big = byBuilt(1.94, 1.94, 2.16);
+    out.push(part(join(xf(block(big, h + 0.4, big * 1.6, { y0: -0.4, bev: byBuilt(0.02, 0.02, 0.05) }), { p: [x, 0, 0] }), xf(block(big + 0.16, 1.1, big * 1.6 + 0.2, { y0: -0.4, tx: 0.94, tz: 0.95 }), { p: [x, 0, 0] })), S), part(join(xf(block(big + 0.22, 0.2, big * 1.6 + 0.22, { y0: h - 0.2, bev: 0.02 }), { p: [x, 0, 0] }), xf(block(big + 0.08, 0.12, big * 1.6 + 0.08, { y0: 4.5, bev: 0.02 }), { p: [x, 0, 0] })), { c: '#6a6458', v: 0.05, surf: 'stone' }));
     for (const z of [-1, 1]) out.push(part(xf(merlons(2.1, h, z * 1.45, d, 0.62), { p: [x, 0, 0] }), bare)); out.push(part(xf(merlons(3.0, h, 0.92 * s, d, 0.62), { r: [0, Math.PI / 2, 0], p: [x, 0, 0] }), bare));
     out.push(part(join(...[1.56, -1.56].flatMap((z) => [2.6, 6.1].map((y) => xf(block(0.13, 0.95, 0.03), { p: [x, y, z] })))), BLACK));
-    if (!d && byBuilt(true, false, true)) out.push(part(xf(cloth({ w0: 0.62, w1: 0.6, len: 2.3, cols: 3, rows: 6, thick: 0.02, hem: (u) => 0.12 * Math.sin(u * 5) }), { p: [x, 5.75, 1.62] }), { c: byBuilt('#5d3a36', '#4a3432', '#6e3532'), v: 0.06, sway: (_x, y) => (5.75 - y) * 0.02, surf: 'cloth' }));
+    if (!d && byBuilt(true, false, true)) out.push(part(xf(cloth({ w0: 0.62, w1: 0.6, len: 2.3, cols: 3, rows: 6, thick: 0.02, hem: (u) => 0.12 * Math.sin(u * 5) }), { p: [x, 5.75, 1.62] }), { c: byBuilt('#5d3a36', '#4a3432', '#2f5c78'), v: 0.06, sway: (_x, y) => (5.75 - y) * 0.02, surf: 'cloth' }));
   }
   // The arch: two arcs that meet in a point, each stone cut to its place, and the wall over it. It rises from half a man's height, so that nobody rides into it.
   const N = 9, R = 4.0, foot = 1.5, end = Math.acos(1 / R), at = (t: number, k: number): [number, number] => [-1 + (R + k) * Math.cos(end * t), foot + (R + k) * Math.sin(end * t)], ring: Poly[] = [], fill: Poly[] = [];
   for (const s of [-1, 1]) {
     ring.push(...[0.25, 0.75, 1.22].map((y) => xf(block(0.34, 0.46, 2.24, { bev: 0.015 }), { p: [s * 3.12, y, 0] })));
-    for (let i = 0; i < N; i++) { const [mx, my] = at((i + 0.5) / N, 0.17), [x0, y0] = at(i / N, 0.1), [x1, y1] = at((i + 1) / N, 0.1), low = Math.min(y0, y1); ring.push(xf(block(0.34, ((R * end) / N) * 0.98, 2.24, { bev: 0.015 }), { p: [s * mx, my, 0], r: [0, 0, s * end * ((i + 0.5) / N)] })); fill.push(xf(block(Math.abs(x0 - x1) + 0.02, 7.02 - low, 2.06, { y0: 0, bev: 0 }), { p: [(s * (x0 + x1)) / 2, low, 0] })); }
+    for (let i = 0; i < N; i++) { const [mx, my] = at((i + 0.5) / N, 0.17); ring.push(xf(block(0.34, ((R * end) / N) * 0.98, 2.24, { bev: 0.015 }), { p: [s * mx, my, 0], r: [0, 0, s * end * ((i + 0.5) / N)] })); }
   }
+  const half = (s: number): [number, number, number][] => [[s * 3.2, foot, 7.02], ...Array.from({ length: N + 1 }, (_, i): [number, number, number] => { const [x, y] = at(i / N, 0.1); return [s * Math.max(0, x), y, 7.02]; })];
+  fill.push(standing([...half(-1), ...half(1).reverse()], 2.06));
   out.push(part(join(...ring), { c: '#77705f', v: 0.09, surf: 'stone' }), part(join(...fill), bare), part(xf(block(6.0, 0.18, 2.3, { y0: 7.0, bev: 0.02 }), {}), { c: '#6a6458', v: 0.05, surf: 'stone' }), part(join(merlons(5.9, 7.18, 0.98, d, 0.62), merlons(5.9, 7.18, -0.98, d, 0.62)), bare));
   if (d) return out;
   out.push(part(join(...Array.from({ length: 9 }, (_, i) => { const x = -2.4 + i * 0.6; return xf(block(0.05, 0.9, 0.05, { y0: 0 }), { p: [x, 4.75 - 0.32 * x * x * 0.36, 0.62] }); })), iron));

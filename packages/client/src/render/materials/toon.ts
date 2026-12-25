@@ -421,8 +421,8 @@ glowing = vGlow;
 ${PAINTED ? 'grown = GROWN;' : ''}
 // More than three: a window in somebody's wall, or a lamp (way.ts). By day a pane is the darkest thing in a street and shows a little of the sky.
 if ( vGlow > 2.5 ) {
-  float lamp = step( 4.2, vGlow ), on = mix( smoothstep( 0.20, 0.60, uDark ) * step( vGlow, 3.52 ), smoothstep( 0.08, 0.40, uDark ), lamp );
-  diffuseColor.rgb = mix( mix( vec3( 0.016, 0.018, 0.020 ), vec3( 0.110, 0.088, 0.058 ), lamp ), diffuseColor.rgb, on ); glowing = on * mix( 0.70, 1.0, lamp ); paned = ( 1.0 - lamp ) * ( 1.0 - on );
+  float lamp = step( 4.2, vGlow ), on = mix( smoothstep( 0.20, 0.60, uDark ) * step( vGlow, 3.44 ), smoothstep( 0.08, 0.40, uDark ), lamp );
+  diffuseColor.rgb = mix( mix( vec3( 0.016, 0.018, 0.020 ), vec3( 0.110, 0.088, 0.058 ), lamp ), diffuseColor.rgb, on ); glowing = on * mix( 0.26 + 0.9 * fract( vGlow * 7.0 ), 1.0, lamp ); paned = ( 1.0 - lamp ) * ( 1.0 - on );
 }
 // More than one: glass with the day behind it. When that has gone, it is a dark pane with a candle in it.
 else if ( vGlow > 1.5 ) { glowing = vGlow - 1.0; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.030, 0.045, 0.095 ) + diffuseColor.rgb * 0.10, uDark ); }
