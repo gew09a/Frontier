@@ -1,120 +1,108 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-vale.test.ts (46 tests) 7846ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 7672ms
- ✓ packages/server/test/settlements.test.ts (21 tests) 12935ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1596ms
-     ✓ counts the quests of the regions, and the work from their boards 320ms
-     ✓ only counts what happens in its own country 336ms
-     ✓ empties again when nobody comes, and a chartered one disappears altogether 306ms
-     ✓ is one where nobody hostile walks about between the houses 415ms
-   ✓ a charter (3)
-     ✓ costs, and wants ground, distance and a name 334ms
-     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 336ms
-     ✓ plants a camp there, in one go with the coins it took 713ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 447ms
-     ✓ is for the steward, a little for helpers, and for nobody else 319ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 533ms
-     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 326ms
-     ✓ lets somebody run one place only 907ms
-     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 331ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 521ms
-     ✓ counts what is hostile in its country for a notice 315ms
-     ✓ is where one wakes up, once one has moved in 343ms
-     ✓ sends coaches between places that have stables 1685ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 730ms
-     ✓ leave something to mend when nobody holds them 392ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 673ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 12421ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 8983ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 497ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1775ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 594ms
-   ✓ says the same to a server and to a browser that has every number off the wire 490ms
- ✓ packages/server/test/dungeon.test.ts (13 tests) 2392ms
-   ✓ strength follows the number of players (1)
-     ✓ at the door, and when somebody leaves, but never in the middle of a fight 323ms
-   ✓ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 701ms
-     ✓ abbot kills whoever just stands there 312ms
- ✓ packages/client/test/flora.test.ts (10 tests) 1538ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1249ms
- ✓ packages/client/test/camera.test.ts (15 tests) 2008ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1884ms
- ✓ packages/client/test/route.test.ts (10 tests) 7111ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2032ms
-   ✓ the Aldermark (6)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 727ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3319ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 685ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 61ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+ ✓ packages/server/test/pieces.test.ts (43 tests) 41365ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 10503ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 454ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 459ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 492ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1524ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 5914ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 2024ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10407ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 429ms
+stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
+Highmoor: enemy pressure rises from 0 to 30 of 100.
+Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
+Ashen Ford: the land passes from nobody to the enemy.
+Ashen Ford: the enemy builds an Outpost.
+Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
+Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
+Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
+Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
+Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
+Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
+Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
+Millbrook: all enemies there except bosses move 20% faster for 2 game days.
+Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
+A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 12400ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 989ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 7378ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 320ms
-     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 445ms
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 444ms
-     ✓ Morghul beats most who come alone, whatever they play 1032ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 3275ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3258ms
- ✓ packages/server/test/land.test.ts (12 tests) 9359ms
-   ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 1166ms
-     ✓ is the same land every time 482ms
-     ✓ holds its water: no lake or river stands above the land beside it 1046ms
-     ✓ has roads one can walk from end to end 738ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 2608ms
-     ✓ has no pit one falls into and never leaves 2654ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 37ms
- ✓ packages/client/test/actors.test.ts (2 tests) 12ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 58 ns, height 113 ns, water 229 ns, one movement step 6.0 us, planting a cell 1.7 ms (worst 236.6), wild cell 0.26 ms
-
- ✓ packages/server/test/realGround.test.ts (2 tests) 11329ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1519ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 8494ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 12352ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 11413ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 7ms
+ ✓ packages/server/test/dm.test.ts (24 tests) 1722ms
+   ✓ the levers (4)
+     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 666ms
+     ✓ spawn_world_boss: in the open, under his own name, measured by the crowd, slain or gone after two days 345ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 37047ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 678ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 438ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 986ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 929ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3300ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 499ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1130ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 991ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 950ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 585ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1111ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1013ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 972ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1066ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 370ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 976ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 910ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1770ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3074ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2711ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 366ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 372ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 1087ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 391ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 343ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 300ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 333ms
+     ✓ stay away by themselves where nobody has watched them yet 1045ms
+     ✓ leave somebody alone who stands about 603ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 22147ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 15926ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 6077ms
+ ✓ packages/client/test/living-world.test.ts (15 tests) 154ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 2172ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2140ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 11ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 10ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1468ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1417ms
+ ✓ packages/server/test/firstSteps.test.ts (4 tests) 5424ms
+   ✓ the first five minutes of a warrior (1)
+     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 4595ms
+   ✓ Pip (1)
+     ✓ runs along to the gate and no further, and is there when one comes back 535ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 14ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 8639ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 8601ms
+ ✓ packages/client/test/crop.test.ts (3 tests) 867ms
+   ✓ what is planted round the player (3)
+     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 854ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 2243ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 2204ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 339ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 7ms
 
  Test Files  17 passed (17)
-      Tests  228 passed (228)
-   Start at  18:56:29
-   Duration  114.47s (tests 85%, import 8%, transform 7%)
+      Tests  336 passed (336)
+   Start at  18:56:12
+   Duration  146.06s (tests 86%, import 10%, transform 4%)
 
