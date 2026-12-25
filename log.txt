@@ -1,8 +1,134 @@
-frostA-0 {"calls":270,"triangles":1139788,"programs":30,"geometries":424,"x":145,"y":153,"z":-2233,"fetchMs":281,"createMs":3832,"helped":true,"settleMs":3332,"built":0,"updateMs":0.137,"slots":121,"kinds":299,"items":22373,"vertices":1759034,"near":44,"far":37,"cards":35505,"portraits":79,"home":"frostmere"}
-frostA-s {"calls":520,"triangles":1978235,"spent":{"land":1282,"rivers":100,"bridges":10,"foliage":254,"things":210,"woods":71,"air":1,"drift":11,"cloudsea":31,"streets":35,"smalls":3},"x":145,"y":153,"z":-2233,"fetchMs":281,"createMs":3832,"helped":true,"settleMs":17,"built":0,"updateMs":0.14,"slots":121,"kinds":299,"items":22373,"vertices":1759034,"near":44,"far":37,"cards":35505,"portraits":79,"home":"frostmere"}
-frostA-g {"calls":548,"triangles":2069939,"spent":{"land":1282,"rivers":100,"bridges":10,"foliage":254,"things":211,"woods":71,"air":1,"drift":11,"cloudsea":31,"streets":35,"smalls":3},"x":145,"y":153,"z":-2233,"fetchMs":281,"createMs":3832,"helped":true,"settleMs":16,"built":0,"updateMs":0.118,"slots":121,"kinds":299,"items":22373,"vertices":1759034,"near":44,"far":37,"cards":35505,"portraits":79,"home":"frostmere"}
-frostA-p {"calls":530,"triangles":2014407,"spent":{"land":1282,"rivers":100,"bridges":10,"foliage":254,"things":210,"woods":71,"air":1,"drift":11,"cloudsea":31,"streets":35,"smalls":3},"x":145,"y":153,"z":-2233,"fetchMs":281,"createMs":3832,"helped":true,"settleMs":14,"built":0,"updateMs":0.13,"slots":121,"kinds":299,"items":22373,"vertices":1759034,"near":44,"far":37,"cards":35505,"portraits":79,"home":"frostmere"}
-frostB-0 {"calls":281,"triangles":1297168,"spent":{"land":1340,"rivers":100,"bridges":15,"foliage":256,"things":441,"woods":87,"air":1,"drift":11,"cloudsea":31,"streets":76,"smalls":3},"x":-550,"y":74,"z":-2360,"fetchMs":281,"createMs":3832,"helped":true,"settleMs":2079,"built":40,"updateMs":0.172,"slots":161,"kinds":357,"items":27752,"vertices":2405677,"near":49,"far":39,"cards":43370,"portraits":93,"home":"frostmere"}
-frostB-s {"calls":596,"triangles":2382508,"spent":{"land":1340,"rivers":100,"bridges":15,"foliage":256,"things":435,"woods":87,"air":1,"drift":11,"cloudsea":31,"streets":76,"smalls":3},"x":-550,"y":74,"z":-2360,"fetchMs":281,"createMs":3832,"helped":true,"settleMs":85,"built":0,"updateMs":0.187,"slots":161,"kinds":357,"items":27752,"vertices":2405677,"near":49,"far":39,"cards":43370,"portraits":93,"home":"frostmere"}
-frostB-g {"calls":635,"triangles":2593804,"spent":{"land":1340,"rivers":100,"bridges":15,"foliage":256,"things":435,"woods":87,"air":1,"drift":11,"cloudsea":31,"streets":76,"smalls":3},"x":-550,"y":74,"z":-2360,"fetchMs":281,"createMs":3832,"helped":true,"settleMs":69,"built":0,"updateMs":0.115,"slots":161,"kinds":357,"items":27752,"vertices":2405677,"near":49,"far":39,"cards":43370,"portraits":93,"home":"frostmere"}
-frostB-p {"calls":616,"triangles":2492538,"spent":{"land":1340,"rivers":100,"bridges":15,"foliage":256,"things":436,"woods":87,"air":1,"drift":11,"cloudsea":31,"streets":76,"smalls":3},"x":-550,"y":74,"z":-2360,"fetchMs":281,"createMs":3832,"helped":true,"settleMs":66,"built":0,"updateMs":0.115,"slots":161,"kinds":357,"items":27752,"vertices":2405677,"near":49,"far":39,"cards":43370,"portraits":93,"home":"frostmere"}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/shared/test/items.test.ts (36 tests) 3067ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 995ms
+   ✓ what enemies drop (5)
+     ✓ every enemy names a table, and every table can be rolled for everybody 471ms
+   ✓ merchants (2)
+     ✓ sell each class what was made for it, plain things first, and never at a loss 376ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 526ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 8293ms
+   ✓ the army (3)
+     ✓ grows with the stage, stands outside the walls, and leaves when it is decided 359ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 2339ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 2938ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 1422ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 342ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 228ms
+ ❯ packages/client/test/vale-scenery.test.ts (11 tests | 1 failed) 16255ms
+   ❯ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 6739ms
+     × keeps what stands in Briarvale about as big as what one bumps into 1693ms
+     ✓ leaves gates open as wide as they are to walk through 5ms
+     ✓ keeps the boughs of old trees above the camera 71ms
+     ✓ makes each zone pay for its own models only 116ms
+     ✓ stretches boxes only along their length 2ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 609ms
+     ✓ holds water in the lake and nowhere else 18ms
+     ✓ sounds underfoot like it looks 6ms
+     ✓ gives every place one whole mood 126ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 6867ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 91ms
+ ✓ packages/client/test/living-world.test.ts (15 tests) 157ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 4203ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 4181ms
+ ✓ packages/client/test/adaptive.test.ts (17 tests) 52ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 425ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 128ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 80857ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 16268ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 1141ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2375ms
+     ✓ is complete, reachable, readable and fair 2388ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 843ms
+     ✓ is complete, reachable, readable and fair 2047ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1776ms
+     ✓ is complete, reachable, readable and fair 1834ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1039ms
+     ✓ is complete, reachable, readable and fair 1648ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2912ms
+     ✓ is complete, reachable, readable and fair 2657ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2715ms
+     ✓ is complete, reachable, readable and fair 2095ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 3227ms
+     ✓ is complete, reachable, readable and fair 2509ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2654ms
+     ✓ is complete, reachable, readable and fair 2329ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1707ms
+     ✓ is complete, reachable, readable and fair 1789ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2500ms
+     ✓ is complete, reachable, readable and fair 2175ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1057ms
+     ✓ is complete, reachable, readable and fair 1591ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1194ms
+     ✓ is complete, reachable, readable and fair 1476ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2175ms
+     ✓ is complete, reachable, readable and fair 2106ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1931ms
+     ✓ is complete, reachable, readable and fair 1641ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1024ms
+     ✓ is complete, reachable, readable and fair 1495ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1703ms
+     ✓ is complete, reachable, readable and fair 1866ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1624ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1575ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 90ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 10ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 56ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 25ms
+ ✓ packages/server/test/lists.test.ts (8 tests) 47ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/client/test/vale-scenery.test.ts > the building kit > keeps what stands in Briarvale about as big as what one bumps into
+AssertionError: named_tree:0 too wide: expected 2.4414848272124448 to be less than 2.0525
+ ❯ packages/client/test/vale-scenery.test.ts:63:43
+     61|           expect(m.x, `${name} too narrow`).toBeGreaterThan(f.hx * 0.7…
+     62|         } else {
+     63|           expect(m.r, `${name} too wide`).toBeLessThan(f.r * 1.35 + (S…
+       |                                           ^
+     64|         }
+     65|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 17 passed (18)
+      Tests  1 failed | 288 passed (289)
+   Start at  23:21:01
+   Duration  139.80s (tests 84%, import 10%, transform 6%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/vale-scenery.test.ts,title=packages/client/test/vale-scenery.test.ts > the building kit > keeps what stands in Briarvale about as big as what one bumps into,line=63,column=43::AssertionError: named_tree:0 too wide: expected 2.4414848272124448 to be less than 2.0525%0A ❯ packages/client/test/vale-scenery.test.ts:63:43%0A%0A
