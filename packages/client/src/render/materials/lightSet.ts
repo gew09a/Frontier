@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 
 /**
- * Which light falls on the world, whatever it is made of: three sets of numbers, and none, which is the light as it was. Independent of the look
+ * Which light falls on the world, whatever it is made of: four sets of numbers, and none, which is the light as it was. Independent of the look
  * (look.ts), which says what things are made of and how they are painted. Everything that has to do with light, air and the finished picture reads
- * it from this one table: `?light=sober|grim|painterly|off` in the address, or setLight() at any moment. No set needs a shader of its own.
+ * it from this one table: `?light=sober|grim|painterly|real|off` in the address, or setLight() at any moment. No set needs a shader of its own.
  */
-export type LightId = 'sober' | 'grim' | 'painterly';
+export type LightId = 'sober' | 'grim' | 'painterly' | 'real';
 export interface LightSet {
   name: string;
   /** Strength of the sun, towards which colour and how far; the highest it ever stands, radians; how far its light rolls round an edge, 0 not at all. */
@@ -14,41 +14,47 @@ export interface LightSet {
   sky: readonly [much: number, to: string, share: number, side: number];
   /** What the ground throws back, and how dark a shadow of the sun is. */
   bounce: number; shade: number;
-  /** Highlights: of the sun, of the sky; leaves with the sun behind them. */
-  shine: readonly [sun: number, sky: number, leaves: number];
+  /** Highlights: of the sun, of the sky; leaves with the sun behind them; how wet stone, wood and roads are when it does not rain. */
+  shine: readonly [sun: number, sky: number, leaves: number, wet: number];
   /** Far air: how much nearer it begins and ends (1 as the country has it), its colour and how far; how overcast it is on top of the weather. */
   air: readonly [near: number, far: number, to: string, share: number]; gloom: number;
-  /** Mist on the ground: how thick (per metre, at its lowest), how high it lies, metres; shafts of sunlight in the air, and how thick that is. */
-  mist: readonly [thick: number, high: number]; shafts: readonly [much: number, thick: number];
+  /** Mist in the hollows and over water, in the early and the late hours: how thick (per metre, at its lowest), how high it lies, metres. Sunlight one sees in the air where something stands in it. */
+  mist: readonly [thick: number, high: number]; shafts: number;
   /** The finished picture: fullness of colour, contrast, lifted darks; what highlights and darks are tinted with. */
   grade: readonly [full: number, contrast: number, lift: number]; darks: string; lights: string;
   /** Darkness at the edges of the picture, gathered shade, bleeding light. */
   frame: number; corners: number; bloom: number;
   /** On people: light from behind along the edge, light from the front, fullness of their colours. */
   folk: readonly [behind: number, front: number, colour: number];
-  /** Shares of what the look paints on: pale edges, steps in the light, the rim round bodies. */
-  paint: readonly [edges: number, steps: number, rim: number];
+  /** Shares of what the look paints on: pale edges, steps in the light, the rim round bodies, their line. */
+  paint: readonly [edges: number, steps: number, rim: number, line: number];
   /** On what looks up and at the foot of what stands: moss, dirt and damp. */
   settled: number; damp: number;
 }
 export const LIGHTS: Readonly<Record<LightId, LightSet>> = {
-  // An overcast summer in the north with holes in it: nothing is tinted that is not tinted by itself.
+  // A dry, clear day: daylight as it is. The sun is nearly white, shadows are crisp and clean, nothing is tinted that is not tinted by itself.
   sober: {
-    name: 'Sober', sun: [1.06, '#fff0dc', 0.75, 0.80, 0.16], sky: [0.98, '#c3d0dc', 0.62, 0.16], bounce: 0.85, shade: 0.88, shine: [0.9, 0.9, 0.55],
-    air: [0.45, 0.62, '#bcc7cc', 0.55], gloom: 0.14, mist: [0.010, 5], shafts: [0.55, 0.0016],
-    grade: [0.80, 0.16, 0.012], darks: '#f4f7fb', lights: '#fffdf8', frame: 0.14, corners: 1.05, bloom: 0.35, folk: [0.16, 0.10, 0.86], paint: [0.22, 0, 0.12], settled: 0.8, damp: 0.8,
+    name: 'Sober', sun: [1.62, '#fff4e4', 0.80, 0.80, 0.06], sky: [0.62, '#bccbe0', 0.72, 0.16], bounce: 0.62, shade: 0.94, shine: [1.0, 0.9, 0.7, 0.08],
+    air: [1, 1.1, '#c6d2da', 0.25], gloom: 0, mist: [0.010, 2.6], shafts: 0.35,
+    grade: [0.95, 0.46, 0], darks: '#fafcff', lights: '#fffefa', frame: 0.10, corners: 1.1, bloom: 0.30, folk: [0.14, 0.07, 0.90], paint: [0.22, 0, 0.10, 0.35], settled: 0.7, damp: 0.7,
   },
-  // Late in a bad year.
+  // Late in a bad year: a cold sky, a low hard sun that finds its way under it, deep shade, and everything has been rained on.
   grim: {
-    name: 'Grim', sun: [1.30, '#f3d3a6', 0.70, 0.44, 0.06], sky: [0.74, '#8fa3b8', 0.75, 0.26], bounce: 0.55, shade: 0.97, shine: [1.35, 1.1, 0.6],
-    air: [0.30, 0.42, '#8f999e', 0.62], gloom: 0.55, mist: [0.034, 3.6], shafts: [1.25, 0.0034],
-    grade: [0.66, 0.40, 0.010], darks: '#e4edf8', lights: '#fff6e8', frame: 0.34, corners: 1.25, bloom: 0.7, folk: [0.26, 0.10, 0.72], paint: [0.12, 0, 0.10], settled: 1.1, damp: 1.25,
+    name: 'Grim', sun: [1.95, '#ffe0b8', 0.62, 0.52, 0.02], sky: [0.92, '#7f97b8', 0.85, 0.34], bounce: 0.50, shade: 1.0, shine: [1.7, 1.5, 0.6, 0.62],
+    air: [0.8, 0.82, '#93a0aa', 0.45], gloom: 0.62, mist: [0.020, 2.2], shafts: 0.75,
+    grade: [0.76, 0.58, 0], darks: '#e2ecf9', lights: '#fff8ee', frame: 0.30, corners: 1.35, bloom: 0.6, folk: [0.26, 0.07, 0.76], paint: [0.10, 0, 0.08, 0.3], settled: 1.1, damp: 1.3,
   },
-  // Oil on canvas: warm where the sun is, clear and cool where it is not, and light in the air between.
+  // Oil on canvas: warm where the sun is, clear and cool where it is not, leaves that glow against the light, and an hour later than it is.
   painterly: {
-    name: 'Painterly', sun: [1.22, '#ffdca6', 0.72, 0.62, 0.22], sky: [0.92, '#a9c0dc', 0.68, 0.30], bounce: 1.15, shade: 0.92, shine: [1.0, 1.0, 1.0],
-    air: [0.42, 0.66, '#d6d3c2', 0.50], gloom: 0.05, mist: [0.016, 6], shafts: [1.05, 0.0024],
-    grade: [0.93, 0.24, 0.008], darks: '#e6eefb', lights: '#fff8ea', frame: 0.22, corners: 1.1, bloom: 0.75, folk: [0.30, 0.13, 0.92], paint: [0.35, 0.06, 0.18], settled: 0.9, damp: 0.9,
+    name: 'Painterly', sun: [1.62, '#ffcf8c', 0.80, 0.56, 0.14], sky: [0.66, '#8db1ea', 0.80, 0.38], bounce: 1.25, shade: 0.94, shine: [1.1, 1.0, 1.9, 0.12],
+    air: [0.9, 1, '#d8d2bc', 0.35], gloom: 0.04, mist: [0.014, 3], shafts: 0.70,
+    grade: [1.06, 0.46, 0], darks: '#e8f0ff', lights: '#fff8e8', frame: 0.20, corners: 1.15, bloom: 0.8, folk: [0.32, 0.10, 0.98], paint: [0.35, 0.05, 0.15, 0.4], settled: 0.8, damp: 0.8,
+  },
+  // What a camera would see: nothing painted on, no steps, light as it adds up.
+  real: {
+    name: 'Real', sun: [1.60, '#fff0da', 0.70, 0.76, 0], sky: [0.70, '#aec4e4', 0.66, 0.24], bounce: 0.80, shade: 0.97, shine: [1.0, 1.0, 1.1, 0.10],
+    air: [0.95, 1, '#c0ced9', 0.30], gloom: 0.05, mist: [0.012, 2.4], shafts: 0.45,
+    grade: [0.90, 0.44, 0], darks: '#f3f7ff', lights: '#fffdf6', frame: 0.16, corners: 1.2, bloom: 0.35, folk: [0.10, 0.05, 0.88], paint: [0, 0, 0, 0], settled: 0.9, damp: 0.9,
   },
 };
 export const LIGHT_IDS = Object.keys(LIGHTS) as LightId[];
@@ -92,7 +98,7 @@ export function tellLight(sun: THREE.DirectionalLight, hemi: THREE.HemisphereLig
   if (ground.w > 0) c.setRGB(ground.x, ground.y, ground.z); else c.copy(hemi.groundColor).multiplyScalar(0.35);
   t.copy(sun.color).multiplyScalar(sun.intensity * up * 0.9); t.r += u.uSkyTop.value.x * 0.8; t.g += u.uSkyTop.value.y * 0.8; t.b += u.uSkyTop.value.z * 0.8;
   c.multiply(t).multiplyScalar(s.bounce * 0.8); t.copy(hemi.groundColor).multiplyScalar(sky * 0.28 * s.bounce); u.uBack.value.set(c.r + t.r, c.g + t.g, c.b + t.b);
-  u.uSunTo.value.set(d.x, d.y, d.z, s.damp); u.uShine.value.set(s.shine[0], s.shine[1], 0, 0); u.uFolk.value.set(s.folk[0], s.folk[1]);
+  u.uSunTo.value.set(d.x, d.y, d.z, s.damp); u.uShine.value.set(s.shine[0], s.shine[1], s.shine[3], 0); u.uFolk.value.set(s.folk[0], s.folk[1]);
 }
 
 /** Needed before the ramp. */
@@ -138,12 +144,12 @@ export const RICH_SETTLED = /* glsl */`
 #if defined( SETTLES ) && defined( SURFACED ) && ! defined( THRIFTY )
 if ( uRich.w > 0.0 && glowing < 0.3 && vTexN.w > 0.5 && vTexN.w < LEAVES_FROM && vViewPosition.z < 150.0 ) {
   vec3 lookN = normalize( ( vec4( vNormal, 0.0 ) * viewMatrix ).xyz ), at_ = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
-  float nearby_ = 1.0 - smoothstep( 80.0, 150.0, vViewPosition.z ), small_ = texture( uSurfTint, vec3( at_.xz / 1.9 + at_.y * 0.23, float( SURF_EARTH ) ) ).a, broad = texture( uSurfTint, vec3( at_.zx / 8.3 + at_.y * 0.07 + 0.4, float( SURF_STONE ) ) ).a;
+  float nigh_ = 1.0 - smoothstep( 80.0, 150.0, vViewPosition.z ), small_ = texture( uSurfTint, vec3( at_.xz / 1.9 + at_.y * 0.23, float( SURF_EARTH ) ) ).a, broad = texture( uSurfTint, vec3( at_.zx / 8.3 + at_.y * 0.07 + 0.4, float( SURF_STONE ) ) ).a;
   vec3 around_ = uAround.w > 0.0 ? uAround.rgb : vec3( 0.10, 0.09, 0.06 ); float white = smoothstep( 0.30, 0.45, min( around_.r, min( around_.g, around_.b ) ) );
   float top = smoothstep( 0.30, 0.80, lookN.y + ( small_ - 0.5 ) * 0.8 ) * mix( smoothstep( 0.44, 0.62, broad * 0.55 + small_ * 0.45 ), 1.0, white ) * uRich.w;
   vec3 lies = mix( mix( around_ * 0.75, vec3( 0.080, 0.092, 0.034 ), 0.6 ), around_ * 1.05, white );
-  diffuseColor.rgb = mix( diffuseColor.rgb, lies * ( 0.65 + 0.7 * small_ ), clamp( top, 0.0, 1.0 ) * mix( 0.62, 0.9, white ) * nearby_ );
-  float wall_ = ( 1.0 - smoothstep( 0.25, 0.6, abs( lookN.y ) ) ) * nearby_ * uSunTo.w, along = at_.x + at_.z;
+  diffuseColor.rgb = mix( diffuseColor.rgb, lies * ( 0.65 + 0.7 * small_ ), clamp( top, 0.0, 1.0 ) * mix( 0.62, 0.9, white ) * nigh_ );
+  float wall_ = ( 1.0 - smoothstep( 0.25, 0.6, abs( lookN.y ) ) ) * nigh_ * uSunTo.w, along = at_.x + at_.z;
   float run_ = texture( uSurfTint, vec3( along * 0.52, at_.y * 0.045 + 0.2, float( SURF_STONE ) ) ).a * 0.6 + texture( uSurfTint, vec3( along * 0.13 + 0.7, at_.y * 0.03, float( SURF_EARTH ) ) ).a * 0.4;
   diffuseColor.rgb *= 1.0 - 0.42 * wall_ * smoothstep( 0.46, 0.68, run_ );
   if ( vSoil.z < 4.0 ) {
@@ -171,7 +177,12 @@ if ( uRich.x > 0.0 ) {
 /** World things: after their own rain, before what glows. */
 export const RICH_SHINE = /* glsl */`
 #ifndef THRIFTY
-if ( uRich.x > 0.0 && glowing < 0.5 ) outgoingLight += shineOf( normal, clamp( sGloss * 1.5 + sMetal * 0.12 + ( grown > 0.5 ? 0.16 : 0.10 ), 0.0, 0.88 ), sMetal, diffuseColor.rgb, ( grown > 0.5 ? 0.35 : 0.55 ) + 0.45 * min( max( litBySun.r, max( litBySun.g, litBySun.b ) ), 1.0 ) );
+if ( uRich.x > 0.0 && glowing < 0.5 ) {
+  // Wet is what looks up, and more of what is dense: stone, slate and trodden earth, hardly a leaf, never snow.
+  float upward = max( ( vec4( normal, 0.0 ) * viewMatrix ).y, 0.0 ), wetly = uShine.z * ( grown > 0.5 ? 0.12 : ( 0.45 + 0.55 * upward ) * ( 1.0 - smoothstep( 0.42, 0.62, min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) ) ) ) );
+  outgoingLight *= 1.0 - 0.30 * wetly;
+  outgoingLight += shineOf( normal, clamp( sGloss * 1.6 + sMetal * 0.15 + ( grown > 0.5 ? 0.14 : 0.08 ) + 0.62 * wetly, 0.0, 0.86 ), sMetal, diffuseColor.rgb, ( grown > 0.5 ? 0.25 : 0.40 ) + 0.60 * min( max( litBySun.r, max( litBySun.g, litBySun.b ) ), 1.0 ) );
+}
 #endif
 `;
 
@@ -180,7 +191,7 @@ if ( uRich.x > 0.0 && glowing < 0.5 ) outgoingLight += shineOf( normal, clamp( s
  * on the way. The renderer's own number for the exposure says whether that holds, so that switching asks for no new shader.
  */
 export const RICH_EXPOSURE = 16;
-const KNEE = 0.34, PALES = 0.30;
+const KNEE = 0.55, PALES = 0.25;
 const LINE = 'return saturate( toneMappingExposure * color );', CURVES = THREE.ShaderChunk.tonemapping_pars_fragment;
 if (!CURVES.includes('bend_')) {
   const at = CURVES.indexOf('vec3 LinearToneMapping'); if (at < 0 || CURVES.indexOf(LINE, at) < 0) throw new Error('three.js exposes in another way now: see lightSet.ts');

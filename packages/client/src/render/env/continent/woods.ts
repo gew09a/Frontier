@@ -149,7 +149,7 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
   const shadow = new THREE.MeshDepthMaterial();
   shadow.name = 'trees-depth'; shadow.customProgramCacheKey = () => 'frontier-trees-depth';
   shadow.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, woodUniforms, portraits.uniforms, { uEye: landUniforms.uEye, uReach: landUniforms.uReach, uTime: worldUniforms.uTime });
+    Object.assign(s.uniforms, woodUniforms, sightUniforms, portraits.uniforms, { uEye: landUniforms.uEye, uReach: landUniforms.uReach, uTime: worldUniforms.uTime });
     s.vertexShader = s.vertexShader.replace('void main() {', `uniform float uTime;\n${VERT_PARS}\nvoid main() {`).replace('#include <begin_vertex>', `vec3 transformed;\n${VERT}`);
     s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform sampler2D uSheet;\nvarying vec2 vUvA;\nvarying float vShare;\nvoid main() {\n${SHARE_GLSL}\nif ( textureLod( uSheet, vUvA, 1.0 ).a < 0.4 ) discard;`);
   };
