@@ -73,8 +73,13 @@ for (const place of PLACES) for (const count of COUNTS) test(`${count} players, 
     await read(page, (d) => d.frames());
     let garbage = 0, last = await heap();
     const bytes = await read(page, (d) => d.net.bytesIn), t0 = Date.now();
-    while (Date.now() - t0 < 10_000) { await page.waitForTimeout(400); const h = await heap(); if (h > last) garbage += h - last; last = h; }
-    const f = (await read(page, (d) => d.frames()))!, seconds = (Date.now() - t0) / 1000, kb = (await read(page, (d) => d.net.bytesIn) - bytes) / 1024 / seconds;
+    const watch = async (ms: number): Promise<void> => { for (const until = Date.now() + ms; Date.now() < until;) { await page.waitForTimeout(400); const h = await heap(); if (h > last) garbage += h - last; last = h; } };
+    await watch(10_000);
+    // This machine plays the other players as well: with a hundred of them it may take a while until there are pictures enough.
+    let f = await read(page, (d) => d.frames());
+    for (let i = 0; !f && i < 3; i++) { await watch(20_000); f = await read(page, (d) => d.frames()); }
+    if (!f) throw new Error('hardly a picture in a minute');
+    const seconds = (Date.now() - t0) / 1000, kb = (await read(page, (d) => d.net.bytesIn) - bytes) / 1024 / seconds;
     const s = await read(page, (d) => ({ calls: d.drawCalls, tris: d.triangles, near: d.entities.length, bodies: d.bodies.length, on: d.bodies.filter((b) => b.onScreen).length, players: d.entities.filter((e) => e.kind === 'player').length, fighting: d.entities.filter((e) => e.state === 'combat').length, plates: document.querySelectorAll('.np:not([hidden])').length }));
     const own = sum(f.own);
     console.log(`crowd ${place} ${count}: own ${own.toFixed(1)} ms a picture, ${alone.toFixed(1)} without them (${Object.entries(f.own).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ')}), median ${f.median} worst ${f.worst} longest ${f.longest} ms (${f.hitchIn}), ${s.calls} calls, ${(s.tris / 1000).toFixed(0)}k triangles, ${(garbage / seconds).toFixed(1)} MB/s garbage, ${kb.toFixed(0)} kB/s; ${s.players} players, ${s.near} near, ${s.bodies} bodies, ${s.on} on screen, ${s.plates} names, ${s.fighting} fighting`);
@@ -108,8 +113,8 @@ test('whoever stands in the meadow was there before one could see him', async ({
           const f = first.get(b.id) ?? { def: b.def, known: b.distance, drawn: 0, pixels: 0, jump: 0, was: 0 };
           first.set(b.id, f);
           if (b.there > 0 && f.drawn === 0) { f.drawn = b.distance; f.pixels = b.pixels; }
-          // The most of a body that came into the picture from one frame to the next, in pixels of its height.
-          f.jump = Math.max(f.jump, (b.there - f.was) * b.pixels); f.was = b.there;
+          // The most of a body that came into the picture from one frame to the next, in pixels of its height. Beside the camera there is no such height.
+          f.jump = Math.max(f.jump, b.onScreen ? (b.there - f.was) * b.pixels : 0); f.was = b.there;
         }
         if (performance.now() - begun < 9000) requestAnimationFrame(look); else done();
       };
@@ -125,6 +130,8 @@ test('whoever stands in the meadow was there before one could see him', async ({
   for (const s of drawn) {
     // Told of at the edge of sight, and drawn long before one has to do with it: also at four times the pace, 26 m in the second a body is built in.
     expect(s.known, s.def).toBeGreaterThan(AFAR_SMALL_M - 30); expect(s.drawn, s.def).toBeGreaterThan(AOI_ENTER + 5);
+    // Nobody is suddenly there: a sixth of a man's height at that distance is nothing one could point at.
+    expect(s.jump, s.def).toBeLessThan(6);
   }
   expect(drawn.length).toBeGreaterThan(3);
 });
