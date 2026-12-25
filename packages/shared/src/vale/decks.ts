@@ -1,3 +1,4 @@
+import { atan2, cos, hypot, sin, sq } from '../exact.ts';
 import type { StructureKind } from '../frontier/layout.ts';
 import { BRIDGE_UP } from './brook.ts';
 import { VALE_STRUCTURES } from './built.ts';
@@ -23,7 +24,7 @@ function stair(u: number, v: number): number | null {
 /** Straight out over the water, with a sill at the landward end. */
 const planks = (half: number, from: number, to: number, top: number) => (u: number, v: number): number | null => (Math.abs(u) > half || v < from - 1 || v > to ? null : top - Math.max(0, from + 0.5 - v) * 0.8);
 /** A bridge: half as wide, half as long, and how much higher in the middle. */
-const arch = (half: number, long: number, rise: number) => (u: number, v: number): number | null => (Math.abs(u) > half || Math.abs(v) > long + 0.6 ? null : BRIDGE_UP - 0.05 + rise * Math.max(0, 1 - (v / long) ** 2) - Math.max(0, Math.abs(v) - long) * 0.7);
+const arch = (half: number, long: number, rise: number) => (u: number, v: number): number | null => (Math.abs(u) > half || Math.abs(v) > long + 0.6 ? null : BRIDGE_UP - 0.05 + rise * Math.max(0, 1 - sq(v / long)) - Math.max(0, Math.abs(v) - long) * 0.7);
 /** The lord's gallery in the hall of Thornkeep, four metres up, and the stair along the west wall. */
 const gallery = (u: number, v: number): number | null => {
   if (u > -11.5 && u < -3.3 && v > 2.4 && v < 6.5) return 4;
@@ -33,20 +34,20 @@ const gallery = (u: number, v: number): number | null => {
 export const RED_STAIR = { from: 0.75, to: 4.2, end: 5.5, top: 5.4 } as const;
 const RED = 1.4;
 const redStair = (u: number, v: number): number | null => {
-  const q = Math.hypot(u, v) / RED, a = (Math.atan2(u, v) + Math.PI * 2) % (Math.PI * 2), f = RED_STAIR; if (q < 1.88 || q > 3.5 || a < f.from || a > f.end) return null;
+  const q = hypot(u, v) / RED, a = (atan2(u, v) + Math.PI * 2) % (Math.PI * 2), f = RED_STAIR; if (q < 1.88 || q > 3.5 || a < f.from || a > f.end) return null;
   return Math.min(1, (a - f.from) / (f.to - f.from)) * f.top * RED;
 };
 /** Round the Old Oak: steps let into the bark, and a landing at a hollow seven metres up, where people leave things. */
 export const OAK_STAIR = { inner: 3.1, outer: 5.1, from: 0.35, to: 4.75, end: 6.05, top: 7.2 } as const;
 const oakStair = (u: number, v: number): number | null => {
-  const o = OAK_STAIR, q = Math.hypot(u, v), a = (Math.atan2(u, v) + Math.PI * 2) % (Math.PI * 2); if (q < o.inner - 0.3 || q > o.outer || a < o.from || a > o.end) return null;
+  const o = OAK_STAIR, q = hypot(u, v), a = (atan2(u, v) + Math.PI * 2) % (Math.PI * 2); if (q < o.inner - 0.3 || q > o.outer || a < o.from || a > o.end) return null;
   return Math.min(1, (a - o.from) / (o.to - o.from)) * o.top;
 };
 /** Round Quillon's tower: he built it when he noticed that the one inside went to a different room every time. */
 export const MAGE_STAIR = { inner: 3.3, outer: 5, from: 0.55, to: 5.2, end: 6.05 } as const;
 const mageStair = (u: number, v: number): number | null => {
-  const o = MAGE_STAIR, q = Math.hypot(u, v), a = (Math.atan2(u, v) + Math.PI * 2) % (Math.PI * 2);
-  if (Math.hypot(u - MAGE.x, v - MAGE.z) < MAGE.r + 0.1 || (q <= o.inner && a > 5.25 && a < 6.0)) return MAGE.up;
+  const o = MAGE_STAIR, q = hypot(u, v), a = (atan2(u, v) + Math.PI * 2) % (Math.PI * 2);
+  if (hypot(u - MAGE.x, v - MAGE.z) < MAGE.r + 0.1 || (q <= o.inner && a > 5.25 && a < 6.0)) return MAGE.up;
   return q < o.inner || q > o.outer || a < o.from || a > o.end ? null : Math.min(1, (a - o.from) / (o.to - o.from)) * MAGE.up;
 };
 const DECKS: Readonly<Partial<Record<StructureKind, { reach: number; /** Only one of this size has it. */ size?: number; at(u: number, v: number): number | null }>>> = {
@@ -56,6 +57,6 @@ export interface Deck { kind: StructureKind; x: number; z: number; reach: number
 let decks: Deck[] | null = null;
 export const valeDecks = (): readonly Deck[] => (decks ??= VALE_STRUCTURES.flatMap((s) => {
   const d = DECKS[s.kind]; if (!d || (d.size !== undefined && s.s !== d.size)) return [];
-  const c = Math.cos(s.yaw), n = Math.sin(s.yaw);
-  return [{ kind: s.kind, x: s.x, z: s.z, reach: d.reach, over: (x: number, z: number) => { const dx = x - s.x, dz = z - s.z; return d.at(dx * c - dz * n, dx * n + dz * c); }, away: (x: number, z: number) => { if (s.kind !== 'dock') return 99; const dx = x - s.x, dz = z - s.z; return Math.hypot(Math.max(0, Math.abs(dx * c - dz * n) - 1.12), Math.max(0, -3.9 - dx * n - dz * c, dx * n + dz * c - 7.05)); } }];
+  const c = cos(s.yaw), n = sin(s.yaw);
+  return [{ kind: s.kind, x: s.x, z: s.z, reach: d.reach, over: (x: number, z: number) => { const dx = x - s.x, dz = z - s.z; return d.at(dx * c - dz * n, dx * n + dz * c); }, away: (x: number, z: number) => { if (s.kind !== 'dock') return 99; const dx = x - s.x, dz = z - s.z; return hypot(Math.max(0, Math.abs(dx * c - dz * n) - 1.12), Math.max(0, -3.9 - dx * n - dz * c, dx * n + dz * c - 7.05)); } }];
 }));
