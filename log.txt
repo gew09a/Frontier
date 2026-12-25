@@ -1,5 +1,12 @@
-1
-abbot      mage+ranger L14 ordinary: won 31 of 40, 85 s, low 7 %, potions 1.0 | hurt by, % of all health: blow:abbot 63, e_absolution 55, e_
-abbot      ranger+ranger L14 ordinary: won 36 of 40, 77 s, low 18 %, potions 0.8 | hurt by, % of all health: blow:abbot 44, e_absolution 41,
-abbot      mage+mage L14 ordinary: won 40 of 40, 97 s, low 39 %, potions 0.6 | hurt by, % of all health: blow:abbot 80, e_absolution 71, h_t
-abbot      warrior+mage L14 ordinary: won 40 of 40, 98 s, low 47 %, potions 0.1 | hurt by, % of all health: h_toll 36, blow:abbot 27, e_abso
+e            q=auto     3.4 s  the form is there
+e            q=auto     9.6 s  login: 206 ms between two pictures (30: 200 140 164 40 14 20 128 13); processor per picture: painter 329, game 264; 35k triangles, 2 calls; new: 6 programs, 97.2 MB
+e            q=auto    17.1 s  login, later: 3698 ms between two pictures (2: 3316 4079); processor per picture: painter 6490, game 4365; 350k triangles, 15 calls; new: 0 programs, 0.5 MB
+e            q=auto    35.1 s  login, much later: 1346 ms between two pictures (7: 3 4 1910 1776 1779 2057 1893); processor per picture: painter 5826, game 57; 350k triangles, 15 calls; new: 0 programs, 0.0 MB
+e            q=auto    40.8 s  a class chosen
+e            q=auto    40.8 s  typed
+e            q=auto    46.5 s  in the world
+e            q=auto    55.7 s  world, at once: 4571 ms between two pictures (2: 90 9052); processor per picture: painter 8460, game 4795; 458k triangles, 67 calls; new: 0 programs, 0.6 MB
+e            q=auto    71.8 s  world, 15 s later: 2713 ms between two pictures (3: 2664 2741 2733); processor per picture: painter 10193, game 120; 491k triangles, 78 calls; new: 0 programs, 0.0 MB
+e            q=auto    94.1 s  world, 35 s later: 2459 ms between two pictures (5: 1103 2725 2807 2875 2785); processor per picture: painter 9112, game 158; 520k triangles, 86 calls; new: 0 programs, 1.0 MB
+[server] Wilmot joined as mage
+[server] Wilmot left
