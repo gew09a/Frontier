@@ -1,0 +1,16 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/Frontier/Frontier[39m
+
+ [32m✓[39m tests/integration/morning.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 5875[2mms[22m[39m
+   [32m✓[39m somebody from this morning [2m(5)[22m
+     [33m[2m✓[22m[39m three quests under way, half of them for higher levels by now (warrior, level 4)[33m 3903[2mms[22m[39m
+     [33m[2m✓[22m[39m on the old walk round, with a letter to Northwatch (warrior, level 5)[33m 492[2mms[22m[39m
+     [33m[2m✓[22m[39m half round the bounds, asleep among the barrows (warrior, level 6)[33m 444[2mms[22m[39m
+     [33m[2m✓[22m[39m at the lake, with the Barrowfield in the log (warrior, level 7)[33m 487[2mms[22m[39m
+     [33m[2m✓[22m[39m as far as one got that morning (warrior, level 8)[33m 485[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 02:21:54
+[2m   Duration [22m 9.46s[2m (tests 63%, transform 30%, import 7%)[22m
+
