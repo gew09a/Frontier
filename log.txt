@@ -1,4 +1,6 @@
-frost-h {"calls":634,"triangles":3034573,"programs":32,"geometries":484,"x":-550,"y":74,"z":-2360,"fetchMs":284,"createMs":8373,"helped":true,"settleMs":968,"built":0,"updateMs":0.162,"slots":125,"kinds":336,"items":25999,"vertices":3204178,"near":44,"far":38,"cards":41641,"portraits":68,"home":"frostmere"}
-frostwood-h {"calls":548,"triangles":2110141,"spent":{"land":1282,"rivers":100,"bridges":10,"foliage":254,"things":326,"woods":79,"air":1,"drift":11,"cloudsea":31,"streets":35,"smalls":5},"x":145,"y":153,"z":-2233,"fetchMs":284,"createMs":8373,"helped":true,"settleMs":1462,"built":36,"updateMs":0.15,"slots":161,"kinds":357,"items":23744,"vertices":3439797,"near":46,"far":40,"cards":39412,"portraits":93,"home":"frostmere"}
-elder-h {"calls":616,"triangles":2274835,"spent":{"land":1360,"rivers":100,"bridges":5,"foliage":256,"things":494,"woods":97,"air":1,"cloudsea":31,"smalls":2},"x":-3157,"y":57,"z":-690,"fetchMs":284,"createMs":8373,"helped":true,"settleMs":3664,"built":104,"updateMs":0.098,"slots":176,"kinds":485,"items":26207,"vertices":4864574,"near":43,"far":37,"cards":48685,"portraits":113,"home":"elderwood"}
-down-h {"calls":607,"triangles":2076790,"spent":{"land":1352,"rivers":100,"bridges":30,"foliage":255,"things":626,"woods":110,"air":1,"cloudsea":31,"streets":50,"smalls":5},"x":-1219,"y":51,"z":1927,"fetchMs":284,"createMs":8373,"helped":true,"settleMs":3707,"built":96,"updateMs":0.143,"slots":176,"kinds":593,"items":29777,"vertices":6110793,"near":44,"far":42,"cards":55090,"portraits":131,"home":"hollowdown"}
+wood-f {"calls":157,"triangles":3129103,"programs":44,"geometries":73,"createMs":4228,"updateMs":0.183}
+lake-f {"calls":70,"triangles":1422340,"createMs":4228,"updateMs":0.168}
+hill-f {"calls":109,"triangles":1846093,"createMs":4228,"updateMs":0.147}
+hold-f {"calls":50,"triangles":900825,"createMs":4228,"updateMs":0.153}
+camp-f {"calls":67,"triangles":1293519,"createMs":4228,"updateMs":0.128}
+outwork-f {"calls":61,"triangles":1290409,"createMs":4228,"updateMs":0.108}
