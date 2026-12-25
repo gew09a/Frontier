@@ -1,25 +1,270 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+warrior level 14 seed 1: finished after 9.5 min, 0 deaths (2 s to work out)
+  pack:parlour_1        7 s  low  93 %
+  pack:parlour_2        8 s  low  91 %
+  pack:walk_south       6 s  low  86 %
+  pack:walk_round      63 s  low  59 %
+  pack:walk_east       12 s  low  92 %
+  boss:gudgeon          0 s  low  92 %
+  pack:stair_top       15 s  low  78 %
+  pack:copyists        20 s  low  49 %
+  pack:rubricators      0 s  low  49 %
+  boss:scrivener       80 s  low  49 %
+  pack:rim_east        26 s  low  54 %
+  pack:rim_south       10 s  low  85 %
+  pack:aisle_west      14 s  low  75 %
+  pack:aisle_east      12 s  low  65 %
+  boss:precentor       68 s  low  40 %
+  use:great_bar         7 s  low  75 %
+  pack:ossuary_1       22 s  low  87 %
+  pack:ossuary_2       13 s  low  75 %
+  pack:wheel_guard     22 s  low  66 %
+  use:wheel_crypt      15 s  low  65 %
+  pack:rest_walk       19 s  low  81 %
+  pack:rest_west       13 s  low  55 %
+  pack:rest_guard      41 s  low  55 %
+  use:wheel_bell        7 s  low  83 %
+  boss:abbot           69 s  low  69 %
 
-(node:2999) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (38.6s)
+warrior level 14 seed 2: finished after 10.2 min, 0 deaths (1 s to work out)
+  pack:parlour_1        7 s  low  94 %
+  pack:parlour_2        8 s  low  87 %
+  pack:walk_south       7 s  low  83 %
+  pack:walk_round      67 s  low  69 %
+  pack:walk_east       10 s  low  93 %
+  boss:gudgeon          0 s  low  93 %
+  pack:stair_top       14 s  low  90 %
+  pack:copyists        11 s  low  81 %
+  pack:rubricators      8 s  low  73 %
+  boss:scrivener       64 s  low  10 %
+  pack:rim_east        36 s  low  10 %
+  pack:rim_south       10 s  low  77 %
+  pack:aisle_west      14 s  low  68 %
+  pack:aisle_east      22 s  low  68 %
+  boss:precentor      102 s  low  23 %
+  use:great_bar        22 s  low  30 %
+  pack:ossuary_1       27 s  low  70 %
+  pack:ossuary_2        0 s  low  70 %
+  pack:wheel_guard     31 s  low  70 %
+  use:wheel_crypt       5 s  low  75 %
+  pack:rest_walk       18 s  low  71 %
+  pack:rest_west       22 s  low  70 %
+  pack:rest_guard      26 s  low  58 %
+  use:wheel_bell       17 s  low  58 %
+  boss:abbot           64 s  low  66 %
 
-  1 passed (1.3m)
+warrior level 14 seed 3: finished after 9.4 min, 0 deaths (1 s to work out)
+  pack:parlour_1        6 s  low  95 %
+  pack:parlour_2        8 s  low  93 %
+  pack:walk_south       6 s  low  90 %
+  pack:walk_round      60 s  low  65 %
+  pack:walk_east       11 s  low  92 %
+  boss:gudgeon          0 s  low  92 %
+  pack:stair_top       16 s  low  92 %
+  pack:copyists        19 s  low  43 %
+  pack:rubricators      0 s  low  43 %
+  boss:scrivener       80 s  low  38 %
+  pack:rim_east        15 s  low  67 %
+  pack:rim_south       19 s  low  66 %
+  pack:aisle_west      12 s  low  77 %
+  pack:aisle_east      13 s  low  61 %
+  boss:precentor       79 s  low  34 %
+  use:great_bar        16 s  low  70 %
+  pack:ossuary_1       27 s  low  70 %
+  pack:ossuary_2        0 s  low  70 %
+  pack:wheel_guard     28 s  low  70 %
+  use:wheel_crypt       5 s  low  82 %
+  pack:rest_walk       21 s  low  81 %
+  pack:rest_west       14 s  low  55 %
+  pack:rest_guard      36 s  low  55 %
+  use:wheel_bell        6 s  low  75 %
+  boss:abbot           67 s  low  69 %
+
+warrior level 14 seed 4: finished after 20.4 min, 2 deaths (2 s to work out)
+  pack:parlour_1        6 s  low  91 %
+  pack:parlour_2        7 s  low  89 %
+  pack:walk_south       7 s  low  82 %
+  pack:walk_round      64 s  low  64 %
+  pack:walk_east       10 s  low  88 %
+  boss:gudgeon          0 s  low  88 %
+  pack:stair_top       16 s  low  87 %
+  pack:copyists        19 s  low  66 %
+  pack:rubricators      0 s  low  66 %
+  boss:scrivener       73 s  low  42 %
+  pack:rim_east        25 s  low  66 %
+  pack:rim_south       12 s  low  78 %
+  pack:aisle_west      13 s  low  74 %
+  pack:aisle_east      13 s  low  61 %
+  boss:precentor      730 s  low   0 %  2 deaths  3 tries
+  use:great_bar        18 s  low  56 %
+  pack:ossuary_1       22 s  low  85 %
+  pack:ossuary_2       11 s  low  80 %
+  pack:wheel_guard     21 s  low  63 %
+  use:wheel_crypt      15 s  low  63 %
+  pack:rest_walk       33 s  low  69 %
+  pack:rest_west        0 s  low  69 %
+  pack:rest_guard      38 s  low  69 %
+  use:wheel_bell        6 s  low  84 %
+  boss:abbot           65 s  low  52 %
+
+warrior level 14 seed 5: finished after 9.6 min, 0 deaths (1 s to work out)
+  pack:parlour_1        6 s  low  97 %
+  pack:parlour_2        6 s  low  94 %
+  pack:walk_south       7 s  low  92 %
+  pack:walk_round      54 s  low  73 %
+  pack:walk_east       11 s  low  62 %
+  boss:gudgeon          0 s  low  62 %
+  pack:stair_top       27 s  low  62 %
+  pack:copyists        19 s  low  60 %
+  pack:rubricators      0 s  low  60 %
+  boss:scrivener       72 s  low  39 %
+  pack:rim_east        27 s  low  63 %
+  pack:rim_south       10 s  low  77 %
+  pack:aisle_west      13 s  low  67 %
+  pack:aisle_east      22 s  low  67 %
+  boss:precentor       72 s  low  43 %
+  use:great_bar        22 s  low  43 %
+  pack:ossuary_1       22 s  low  86 %
+  pack:ossuary_2       12 s  low  73 %
+  pack:wheel_guard     20 s  low  55 %
+  use:wheel_crypt      16 s  low  55 %
+  pack:rest_walk       35 s  low  68 %
+  pack:rest_west        0 s  low  68 %
+  pack:rest_guard      36 s  low  68 %
+  use:wheel_bell        6 s  low  84 %
+  boss:abbot           61 s  low  63 %
+
+warrior level 14 seed 6: finished after 16.7 min, 1 deaths (2 s to work out)
+  pack:parlour_1        8 s  low  94 %
+  pack:parlour_2        6 s  low  92 %
+  pack:walk_south       7 s  low  86 %
+  pack:walk_round      68 s  low  57 %
+  pack:walk_east       10 s  low  84 %
+  boss:gudgeon          0 s  low  84 %
+  pack:stair_top       15 s  low  69 %
+  pack:copyists        28 s  low  67 %
+  pack:rubricators      0 s  low  67 %
+  boss:scrivener       72 s  low  33 %
+  pack:rim_east        25 s  low  69 %
+  pack:rim_south       10 s  low  77 %
+  pack:aisle_west      16 s  low  66 %
+  pack:aisle_east      22 s  low  66 %
+  boss:precentor      486 s  low  13 %  1 deaths  2 tries
+  use:great_bar        23 s  low  27 %
+  pack:ossuary_1       17 s  low  86 %
+  pack:ossuary_2       12 s  low  73 %
+  pack:wheel_guard     20 s  low  61 %
+  use:wheel_crypt      16 s  low  61 %
+  pack:rest_walk       32 s  low  73 %
+  pack:rest_west        0 s  low  73 %
+  pack:rest_guard      27 s  low  49 %
+  use:wheel_bell       18 s  low  49 %
+  boss:abbot           66 s  low  39 %
+
+warrior level 13 seed 1: finished after 11.0 min, 0 deaths (1 s to work out)
+  pack:parlour_1        8 s  low  94 %
+  pack:parlour_2        9 s  low  90 %
+  pack:walk_south       7 s  low  87 %
+  pack:walk_round      13 s  low  81 %
+  pack:walk_east       73 s  low  60 %
+  boss:gudgeon          0 s  low  87 %
+  pack:stair_top       17 s  low  86 %
+  pack:copyists        21 s  low  42 %
+  pack:rubricators      0 s  low  60 %
+  boss:scrivener       81 s  low  48 %
+  pack:rim_east        35 s  low  48 %
+  pack:rim_south       11 s  low  78 %
+  pack:aisle_west      15 s  low  66 %
+  pack:aisle_east      23 s  low  66 %
+  boss:precentor       94 s  low  26 %
+  use:great_bar        20 s  low  56 %
+  pack:ossuary_1       21 s  low  85 %
+  pack:ossuary_2       13 s  low  76 %
+  pack:wheel_guard     25 s  low  54 %
+  use:wheel_crypt      17 s  low  54 %
+  pack:rest_walk       24 s  low  78 %
+  pack:rest_west       15 s  low  52 %
+  pack:rest_guard      42 s  low  52 %
+  use:wheel_bell        6 s  low  70 %
+  boss:abbot           71 s  low  60 %
+
+warrior level 13 seed 2: finished after 10.5 min, 0 deaths (1 s to work out)
+  pack:parlour_1        7 s  low  93 %
+  pack:parlour_2        8 s  low  85 %
+  pack:walk_south       7 s  low  79 %
+  pack:walk_round      12 s  low  72 %
+  pack:walk_east       68 s  low  50 %
+  boss:gudgeon          0 s  low  96 %
+  pack:stair_top       16 s  low  84 %
+  pack:copyists        22 s  low  40 %
+  pack:rubricators      0 s  low  76 %
+  boss:scrivener       65 s  low  18 %
+  pack:rim_east        37 s  low  17 %
+  pack:rim_south       14 s  low  72 %
+  pack:aisle_west      15 s  low  54 %
+  pack:aisle_east      26 s  low  54 %
+  boss:precentor       89 s  low  23 %
+  use:great_bar        19 s  low  54 %
+  pack:ossuary_1       22 s  low  85 %
+  pack:ossuary_2       13 s  low  69 %
+  pack:wheel_guard     32 s  low  69 %
+  use:wheel_crypt       5 s  low  88 %
+  pack:rest_walk       34 s  low  83 %
+  pack:rest_west        0 s  low  83 %
+  pack:rest_guard      27 s  low  44 %
+  use:wheel_bell       20 s  low  44 %
+  boss:abbot           68 s  low  60 %
+
+warrior level 13 seed 3: finished after 23.9 min, 3 deaths (3 s to work out)
+  pack:parlour_1        8 s  low  93 %
+  pack:parlour_2        7 s  low  91 %
+  pack:walk_south       7 s  low  87 %
+  pack:walk_round      12 s  low  80 %
+  pack:walk_east       68 s  low  54 %
+  boss:gudgeon          0 s  low  95 %
+  pack:stair_top       16 s  low  83 %
+  pack:copyists        10 s  low  73 %
+  pack:rubricators     12 s  low  56 %
+  boss:scrivener       82 s  low  39 %
+  pack:rim_east        28 s  low  62 %
+  pack:rim_south       11 s  low  79 %
+  pack:aisle_west      16 s  low  66 %
+  pack:aisle_east      24 s  low  66 %
+  boss:precentor      880 s  low   0 %  3 deaths  4 tries
+  use:great_bar        21 s  low  41 %
+  pack:ossuary_1       24 s  low  83 %
+  pack:ossuary_2       10 s  low  77 %
+  pack:wheel_guard     23 s  low  63 %
+  use:wheel_crypt      15 s  low  63 %
+  pack:rest_walk       74 s  low  28 %
+  pack:rest_west        0 s  low  28 %
+  pack:rest_guard       0 s  low  28 %
+  use:wheel_bell       22 s  low  28 %
+  boss:abbot           67 s  low  15 %
+
+warrior level 13 seed 4: finished after 10.7 min, 0 deaths (1 s to work out)
+  pack:parlour_1        7 s  low  90 %
+  pack:parlour_2        7 s  low  86 %
+  pack:walk_south       7 s  low  80 %
+  pack:walk_round      86 s  low  32 %
+  pack:walk_east        0 s  low  93 %
+  boss:gudgeon          0 s  low  93 %
+  pack:stair_top       16 s  low  81 %
+  pack:copyists        22 s  low  42 %
+  pack:rubricators      0 s  low  67 %
+  boss:scrivener       83 s  low  47 %
+  pack:rim_east        32 s  low  47 %
+  pack:rim_south       11 s  low  74 %
+  pack:aisle_west      15 s  low  63 %
+  pack:aisle_east      24 s  low  63 %
+  boss:precentor       82 s  low  32 %
+  use:great_bar        18 s  low  58 %
+  pack:ossuary_1       20 s  low  84 %
+  pack:ossuary_2       14 s  low  64 %
+  pack:wheel_guard     32 s  low  64 %
+  use:wheel_crypt       5 s  low  78 %
+  pack:rest_walk       25 s  low  78 %
+  pack:rest_west       14 s  low  72 %
+  pack:rest_guard      30 s  low  42 %
+  use:wheel_bell       20 s  low  42 %
+  boss:abbot           74 s  low  54 %
