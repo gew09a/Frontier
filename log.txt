@@ -1,47 +1,13 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 10428ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 4493ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1141ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 375ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 4186ms
- ✓ packages/shared/test/jump.test.ts (16 tests) 96ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 81ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 29ms
- ✓ packages/server/test/saving.test.ts (8 tests) 4396ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 4327ms
- ✓ packages/shared/test/bounds.test.ts (6 tests) 3217ms
-   ✓ once round the bounds (6)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3203ms
- ✓ packages/client/test/sense.test.ts (9 tests) 14139ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 14125ms
- ✓ packages/server/test/control.test.ts (9 tests) 13ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 8927ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 4657ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1022ms
-     ✓ one gets through on the road 2298ms
-     ✓ a browser, which knows less, lays out the same 375ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 6ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1594ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1566ms
- ✓ packages/server/test/planter.test.ts (2 tests) 2945ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 1448ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1339ms
- ✓ packages/client/test/finds.test.ts (3 tests) 7ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 5ms
- ✓ packages/server/test/filenames.test.ts (1 test) 7ms
-
- Test Files  15 passed (15)
-      Tests  107 passed (107)
-   Start at  03:36:42
-   Duration  62.11s (tests 75%, import 16%, transform 8%)
-
+11.0 in -3250,39.8,1450 L1 fps 2
+25.6 eval "Write Down What Floats Speak with Joan Keel. By waystone to Nether Staithe 25 m"
+34.5 picture st_arrow -3248,42.3,1761 L12 fps 2
+38.3 eval "Write Down What Floats Speak with Joan Keel. By waystone to Nether Staithe You are here"
+38.3 eval "F\nLay a hand on the waystone / F / Lay a hand on the waystone"
+44.2 picture st_before -3228,42.3,1778 L12 fps 1
+44.5 press f 1 !!document.querySelector(".ways__list")?.offsetParent true
+45.7 text The stone remembers your hand. For "Write Down What Floats" it would be Nether Staithe.
+45.7 text 1 Third Milestone Hollowdown, 8 to 14 · 0.3 km 2 Nether Staithe Hollowdown, 8 to 14 · 0.7 km
+50.7 picture st_list -3228,42.3,1778 L12 fps 1
+52.1 press Enter 1 Math.hypot(window.__GAME_DEBUG__.player.x+2549,window.__GAME true
+58.2 eval "Write Down What Floats Speak with Joan Keel 14 m"
+64.6 picture st_there -2536,19.5,2072 L12 fps 2
