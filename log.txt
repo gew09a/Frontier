@@ -1,108 +1,96 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/dmMock.test.ts (35 tests) 219ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 69ms
- ✓ packages/server/test/open.test.ts (52 tests) 39038ms
-   ✓ the open country of hollowdown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 1275ms
-   ✓ the open country of sallowfen (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 551ms
-   ✓ the open country of elderwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 329ms
-   ✓ the open country of skerrow (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 543ms
-   ✓ the open country of dawnreach (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 547ms
-   ✓ the open country of highmarch (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 438ms
-   ✓ the open country of amberveldt (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 477ms
-   ✓ the open country of jadewater (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 469ms
-   ✓ the open country of sunscar (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 455ms
-   ✓ the open country of frostmere (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 510ms
-   ✓ the open country of gloamwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 459ms
-   ✓ the open country of palewaste (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 507ms
-   ✓ the open country of cinderlands (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 535ms
-   ✓ the open country of stormcrown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 540ms
-   ✓ the open country of wyrmspine (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 378ms
-   ✓ the open country of riven (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 562ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 1302ms
-     ✓ put nobody into a wall, a rock or a house 2916ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2766ms
-     ✓ leave the places of a much weaker neighbour in peace 18466ms
-     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 339ms
-     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 313ms
-     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 386ms
-     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 397ms
-     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 366ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 2355ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2319ms
- ✓ packages/server/test/robust.test.ts (5 tests) 27782ms
-   ✓ raw connections (2)
-     ✓ an upgrade that is reset right away does not end the process, on any path 8020ms
-     ✓ one address cannot take all places, nor sit on many without joining 12228ms
-   ✓ one broken thing (3)
-     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1170ms
-     ✓ so is an enemy, and another one takes its place 1110ms
-     ✓ when every tick fails the server says so and stops, instead of pretending 5253ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 25ms
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
-0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+ ✓ packages/client/test/ui-vale.test.ts (46 tests) 7721ms
+   ✓ a conversation (13)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 7534ms
+ ✓ packages/server/test/vale.test.ts (28 tests) 9204ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 8521ms
+ ✓ packages/server/test/server.test.ts (15 tests) 46967ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 4900ms
+     ✓ serves static files without ever leaving the folder 313ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4368ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3421ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 20377ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4720ms
+     ✓ shows other players running, jumping and stopping 1285ms
+     ✓ bounds a client that sends commands 10x too fast 4321ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 540ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 592ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 433ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 493ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 448ms
+ ✓ packages/client/test/quick-batch.test.ts (8 tests) 182ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 289ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 507ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 473ms
+ ✓ packages/client/test/camera.test.ts (15 tests) 1851ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1731ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 56ms
+stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
+42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
-2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
+mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
-4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
+ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
-6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
+warrior, level 9, alone against Morghul: wins 0 of 10
+mage, level 9, alone against Morghul: wins 0 of 10
+ranger, level 9, alone against Morghul: wins 0 of 10
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
-sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
+room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
 
- ✓ packages/client/test/diving.test.ts (5 tests) 39888ms
-   ✓ prediction in the water (5)
-     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2734ms
-     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 465ms
-     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 606ms
-     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 729ms
-     ✓ rivers with a current and the sea, at 0 and 120 ms 35352ms
- ✓ packages/server/test/frameLog.test.ts (3 tests) 115ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 10ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 7ms
- ✓ packages/server/test/townPaper.test.ts (3 tests) 3694ms
-   ✓ a town on paper and a town worked out (3)
-     ✓ are the same to the millimetre 1173ms
-     ✓ come out the same when they are worked out a second time 1075ms
-     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 599ms
- ✓ packages/server/test/planter.test.ts (2 tests) 8299ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 5405ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 2007ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 366ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 14ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 7ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 5ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 7145ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 992ms
+ ✓ packages/server/test/balance.test.ts (22 tests) 12118ms
+   ✓ balance at level 1 without gear (8)
+     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1048ms
+   ✓ balance of the frontier, typical gear (4)
+     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 6961ms
+   ✓ running away is a skill, not a strategy (6)
+     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 321ms
+     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 410ms
+     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 439ms
+     ✓ Morghul beats most who come alone, whatever they play 1055ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 13906ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 8154ms
+     ✓ whoever has to appear where a house stands appears in the street before it 4606ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 391ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 669ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 655ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 47499ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5458ms
+     ✓ see garrisons only where a hold stands on them 936ms
+     ✓ are crossed by the Host, and not used by it 459ms
+     ✓ are walked from end to end, and nobody goes for the traveller 23306ms
+     ✓ are ridden as well, and nobody goes for the rider 16658ms
+ ✓ packages/client/test/actors.test.ts (2 tests) 12ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2138ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2069ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 6ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 5056ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 4331ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 4ms
 
  Test Files  17 passed (17)
-      Tests  175 passed (175)
-   Start at  18:49:57
-   Duration  143.32s (tests 91%, import 5%, transform 3%)
+      Tests  206 passed (206)
+   Start at  18:49:41
+   Duration  162.66s (tests 92%, import 5%, transform 3%)
 
