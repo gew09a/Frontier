@@ -1,15 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/feel.test.ts (4 tests) 26485ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 25914ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 25998ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 26274ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 26482ms
+ ✓ packages/server/test/settlementLayouts.test.ts (4 tests) 45861ms
+   ✓ settlements on the real land (4)
+     ✓ there are some forty places the land suggests, and every one has room for a town 17064ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 27766ms
 
  Test Files  1 passed (1)
       Tests  4 passed (4)
-   Start at  03:24:28
-   Duration  30.00s (tests 89%, transform 9%, import 2%)
+   Start at  03:24:20
+   Duration  48.86s (tests 94%, transform 5%, import 1%)
 
