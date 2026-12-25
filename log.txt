@@ -1,13 +1,71 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realm.test.ts (47 tests | 45 skipped) 9846ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8760ms
-     ✓ has something for the other two classes as well 934ms
+ ❯ packages/server/test/wayside.test.ts (48 tests | 1 failed) 34344ms
+   ❯ things by the wayside (48)
+     ✓ are made of enemies that exist, and of words 6ms
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 738ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 349ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 1015ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 878ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3067ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 389ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1006ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 915ms
+     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 217ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 873ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 494ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 977ms
+     × where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 561ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 824ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 809ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 339ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 862ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 906ms
+     ✓ keep away from the six who come up to people, and from whatever somebody is sent to pick up 42ms
+     ✓ in briarvale thank whoever has helped, once and a little: two_of_the_watch 63ms
+     ✓ in briarvale thank whoever has helped, once and a little: the_ram_will_not 67ms
+     ✓ in briarvale thank whoever has helped, once and a little: taken_along 78ms
+     ✓ in briarvale thank whoever has helped, once and a little: carried_home 71ms
+     ✓ in hollowdown thank whoever has helped, once and a little: two_of_the_watch 141ms
+     ✓ in hollowdown thank whoever has helped, once and a little: the_ram_will_not 59ms
+     ✓ in hollowdown thank whoever has helped, once and a little: taken_along 54ms
+     ✓ in hollowdown thank whoever has helped, once and a little: carried_home 59ms
+     ✓ in hollowdown thank whoever has helped, once and a little: penny_for_the_hedge 54ms
+     ✓ in hollowdown thank whoever has helped, once and a little: not_her_husband 71ms
+     ✓ in hollowdown thank whoever has helped, once and a little: the_last_four 59ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1686ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3530ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2632ms
+     ✓ come when they are called, as the chat sends their names, and near enough to be seen 48ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 369ms
+     ✓ leave the road to whoever travels, and him alone: the_ram_will_not 433ms
+     ✓ leave the road to whoever travels, and him alone: taken_along 380ms
+     ✓ leave the road to whoever travels, and him alone: carried_home 271ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 299ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 315ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 264ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 264ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 260ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 283ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 247ms
+     ✓ stay away by themselves where nobody has watched them yet 804ms
+     ✓ leave somebody alone who stands about 576ms
 
- Test Files  1 passed (1)
-      Tests  2 passed | 45 skipped (47)
-   Start at  04:03:14
-   Duration  13.11s (tests 76%, transform 20%, import 4%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/wayside.test.ts > things by the wayside > where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved
+TypeError: Cannot read properties of undefined (reading 'move')
+ ❯ packages/server/test/wayside.test.ts:81:104
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 47 passed (48)
+   Start at  04:04:27
+   Duration  39.19s (tests 88%, transform 10%, import 2%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/wayside.test.ts,title=packages/server/test/wayside.test.ts > things by the wayside > where nobody is in trouble say what they have to say%2C in order%2C to whoever is near enough%3A that_post_has_moved,line=81,column=104::TypeError: Cannot read properties of undefined (reading 'move')%0A ❯ packages/server/test/wayside.test.ts:81:104%0A%0A
