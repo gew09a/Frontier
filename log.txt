@@ -1,81 +1,38 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/realm.test.ts (47 tests) 204665ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 7657ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2417ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 2406ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 15354ms
-     ✓ has something for the other two classes as well 1545ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9982ms
-     ✓ has something for the other two classes as well 1577ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10310ms
-     ✓ has something for the other two classes as well 1271ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8199ms
-     ✓ has something for the other two classes as well 1353ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11208ms
-     ✓ has something for the other two classes as well 2403ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9341ms
-     ✓ has something for the other two classes as well 1839ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11254ms
-     ✓ has something for the other two classes as well 2390ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 16924ms
-     ✓ has something for the other two classes as well 1470ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7476ms
-     ✓ has something for the other two classes as well 1366ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10380ms
-     ✓ has something for the other two classes as well 1365ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8081ms
-     ✓ has something for the other two classes as well 1320ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6297ms
-     ✓ has something for the other two classes as well 1289ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9651ms
-     ✓ has something for the other two classes as well 1151ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7764ms
-     ✓ has something for the other two classes as well 1194ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5724ms
-     ✓ has something for the other two classes as well 1269ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8629ms
-     ✓ has something for the other two classes as well 1513ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 3107ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 792ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 714ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 728ms
-   ✓ a place to hold and somebody to walk with (2)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1234ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 920ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 754ms
-     ✓ gives nobody the quest of another class 662ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 644ms
-     ✓ a stable takes one to every stone one has touched, its own included 833ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 694ms
-
- Test Files  1 passed (1)
-      Tests  47 passed (47)
-   Start at  04:46:37
-   Duration  209.20s (tests 98%, transform 2%)
-
+  40.5 into Briarvale: 55 built, 3 of them in the open
+         view MeshDepthMaterial structure-depth | OPAQUE SHADOWMAP_TYPE_PCF USE_BATCHING USE_SHADOWMAP | 
+         view MeshDepthMaterial ? | OPAQUE SHADOWMAP_TYPE_PCF USE_BATCHING USE_SHADOWMAP | 
+         view MeshDepthMaterial ? | OPAQUE SHADOWMAP_TYPE_PCF USE_SHADOWMAP USE_SKINNING | 
+  44.5 a level gained: 0 built, 0 of them in the open
+  48.5 to the farm: 0 built, 0 of them in the open
+  52.5 to the fields: 0 built, 0 of them in the open
+  56.5 to the wood: 0 built, 0 of them in the open
+  60.6 to the mine: 0 built, 0 of them in the open
+  64.6 to the keep: 0 built, 0 of them in the open
+  68.6 to the hollow: 0 built, 0 of them in the open
+  72.6 to the hills: 0 built, 0 of them in the open
+  99.9 fighting: 0 built, 0 of them in the open
+ 103.2 window character: 3 built, 3 of them in the open
+         doll__figure MeshToonMaterial toon-character | OPAQUE TONE_MAPPING USE_COLOR USE_SKINNING | 
+         doll__figure MeshBasicMaterial outline | OPAQUE TONE_MAPPING USE_COLOR USE_SKINNING | 
+         doll__figure MeshBasicMaterial ? | TONE_MAPPING | 
+ 105.7 window bag: 0 built, 0 of them in the open
+ 108.2 window abilities: 0 built, 0 of them in the open
+ 110.8 window talents: 0 built, 0 of them in the open
+ 113.3 window quests: 0 built, 0 of them in the open
+ 115.9 window map: 0 built, 0 of them in the open
+ 129.9 rain: 0 built, 0 of them in the open
+ 146.5 to the continent: 21 built, 0 of them in the open
+ 180.4 to wethercross: 0 built, 0 of them in the open
+ 213.5 to dawnhold: 0 built, 0 of them in the open
+ 231.0 fighting there: 0 built, 0 of them in the open
+ 268.5 to hearthmere: 0 built, 0 of them in the open
+ 289.8 to saltgate: 0 built, 0 of them in the open
+ 331.7 to reedwick: 0 built, 0 of them in the open
+ 357.4 to verdance: 0 built, 0 of them in the open
+ 394.2 to slagholm: 0 built, 0 of them in the open
+ 428.8 to candlecross: 0 built, 0 of them in the open
+ 462.3 to haven: 0 built, 0 of them in the open
+ 501.1 to highanvil: 0 built, 0 of them in the open
+ 530.6 to haysend: 0 built, 0 of them in the open
+ 559.9 to rootholm: 0 built, 0 of them in the open
+ 559.9 errors 0
