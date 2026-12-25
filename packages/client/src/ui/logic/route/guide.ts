@@ -76,7 +76,7 @@ export function createGuide(ground: Ground): Guide {
         if (!on) return; on.asked = now; search ??= createSearch(ground); search.begin(on.from, on.to, on.level);
       }
       const line = search!.step(ms); if (!line) return; const left = new Float32Array(line.length); for (let i = line.length - 2; i >= 0; i--) left[i] = left[i + 1]! + Math.hypot(line[i + 1]!.x - line[i]!.x, line[i + 1]!.z - line[i]!.z);
-      on.line = line; on.tight = Uint8Array.from(line, tightAt); on.left = left; on.stale = false; on.at = 0; on.led = -Infinity; on = null;
+      on.line = line; on.tight = Uint8Array.from(line, tightAt); on.left = left; on.stale = false; on.at = 0; on.led = -Infinity; if (line.length > 1) on.lead.away = left[0]!; on = null;
     },
     far(key) { const w = ways.get(key); return w?.line && w.line.length > 1 && !w.stale ? w.lead.away : null; },
     way(key) { const w = ways.get(key); return w?.line && w.line.length > 1 ? { line: w.line, at: w.at } : null; },
