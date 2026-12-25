@@ -1,19 +1,15 @@
+40.5,115.5,2.64 | 148,232
+16.6 buttons 
+26.1 in {"x":0,"y":8,"z":131,"level":1,"hp":142,"combat":false,"mount":null,"coins":0,"fps":2}
+27.1 goods {"horse_brown":1}
+63.3 up true
+70.1 picture side {"x":-76,"y":6.76,"z":111,"level":10,"hp":376,"combat":false,"mount":"mount_horse_brown","coins":13000,"fps":1}
+76.5 picture front {"x":-76,"y":6.76,"z":111,"level":10,"hp":376,"combat":false,"mount":"mount_horse_brown","coins":13000,"fps":1}
+84.9 picture back {"x":-76,"y":6.76,"z":111,"level":10,"hp":376,"combat":false,"mount":"mount_horse_brown","coins":13000,"fps":1}
+98.6 picture stables {"x":37.5,"y":7.93,"z":119.5,"level":10,"hp":376,"combat":false,"mount":"mount_horse_brown","coins":13000,"fps":1}
+98.6 done
+  ############################################################
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 3708 m up, 1528 m swum, worst correction 251.945 mm
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (7 tests) 34113ms
-   ✓ prediction on the continent (4)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 30554ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 3540ms
-
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  02:56:40
-   Duration  37.05s (tests 92%, transform 5%, import 3%)
-
+[server] listening on http://127.0.0.1:8943 (ws at /ws), dev commands on, saving nothing
+[server] Una joined as warrior
+[server] Una left
