@@ -1,4 +1,4 @@
-import { BRIARVALE, GOODS, PEOPLE, PLAYER_SPEED, RIDE, SANDBOX, STEEDS, SWIMMING, VENDORS, isSteed, lakeAt, resolveCollisions, type CollisionWorld, type GoodDef } from '@frontier/shared';
+import { BRIARVALE, GOODS, HORSES, PEOPLE, PLAYER_SPEED, RIDE, SANDBOX, STEEDS, SWIMMING, VENDORS, isSteed, lakeAt, resolveCollisions, type CollisionWorld, type GoodDef } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { createBot } from '../../../tests/bots/client.ts';
 import { createArena, emptyField, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
@@ -21,7 +21,7 @@ const call = (s: SimPlayer, d: GoodDef = HORSE): void => s.do({ t: 'useGood', id
 function up(a: Arena, s: SimPlayer): void { s.halt(); a.run(300); call(s); a.run(RIDE.climbMs + 200); expect(s.p.mount).toBe(BROWN.body); }
 const hit = (a: Arena, s: SimPlayer, share: number, kind: 'spell' | 'dot' = 'spell'): void => { damage(a.zone, nobody(1), s.p, { base: s.p.stats.maxHp * share, coeff: 0, school: 'arcane', abil: null, kind: kind as never }); };
 
-describe('horses', () => {
+describe.runIf(HORSES)('horses', () => {
   it('are sold in Larkwell and in Wethercross to whoever is ten, one of each, for what one of ten has', () => {
     expect(PEOPLE.hettie.vendor).toBe('stables'); expect(PEOPLE['hollowdown:ned' as keyof typeof PEOPLE].vendor).toBe('stables'); expect(VENDORS.stables.goods).toEqual(STEEDS.map((h) => h.good));
     const a = createArena(BRIARVALE, 5, { start: 'briarvale' }), s = a.join('mage'), at = PEOPLE.hettie, buy = (id: string): void => { s.do({ t: 'trade', action: 'buy', id, n: 3 }); a.run(100); };

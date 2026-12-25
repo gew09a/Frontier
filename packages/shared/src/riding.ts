@@ -2,7 +2,7 @@
  * Horses. A horse is a thing one owns, like a draught that never runs out (data/goods.ts), and riding is running faster on
  * the same feet: `stepMovement` knows nothing of it, the server only names another speed. So one jumps over the same fences.
  *
- * With HORSES false nobody sells one and nobody gets on one. Whoever has one already keeps it until it is true again.
+ * With HORSES false nobody sells one and nobody gets on one. Whoever has one already keeps it until it is true again. The tests of riding sleep with it.
  */
 export const HORSES: boolean = true;
 export const RIDE = {

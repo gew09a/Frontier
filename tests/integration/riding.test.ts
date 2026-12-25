@@ -1,4 +1,4 @@
-import { BRIARVALE, FRONTIER, GOODS, PEOPLE, PLAYER_SPEED, RIDE, SANDBOX, STEEDS } from '@frontier/shared';
+import { BRIARVALE, FRONTIER, GOODS, HORSES, PEOPLE, PLAYER_SPEED, RIDE, SANDBOX, STEEDS } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import type { PlayerEntity } from '../../packages/server/src/sim/entities.ts';
 import { boot, createDatabase, createHero, play, sleep, sql, until, type Hero, type TestServer } from './support.ts';
@@ -12,7 +12,7 @@ const entity = (s: TestServer, h: Hero): PlayerEntity => [...s.world.zones.value
 /** A long straight piece of the road out of Larkwell to the south-west. */
 const ROAD = { from: { x: -80.2, z: 108.8 }, to: { x: -175, z: 54.8 } };
 
-describe('a horse', () => {
+describe.runIf(HORSES)('a horse', () => {
   it.each([0, 120])('is bought, ridden without a visible correction, and still there after the server has slept (%i ms round trip)', async (rtt) => {
     const db = await createDatabase('riding'); let s = await boot(db, { ...LAND, simLatencyMs: rtt, simJitterMs: rtt > 0 ? 8 : 0 });
     const hero = await createHero(s.api, 'ranger');
