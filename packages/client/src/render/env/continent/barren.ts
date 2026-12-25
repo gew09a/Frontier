@@ -14,12 +14,13 @@ const NIGH = Math.ceil(((1.9 + FEET_IN) / (FEET_IN + FEET_OUT)) * 255);
 const pixels = (t: unknown): { data: Uint8Array; n: number } | null => { const i = (t as THREE.DataTexture | null)?.image as { data?: unknown; width: number } | undefined; return i?.data instanceof Uint8Array ? { data: i.data, n: i.width } : null; };
 
 /** `half`: of a square round x, z. What it has once been asked is kept until one of the pictures is another. */
-export function createBarren(): (x: number, z: number, half: number) => boolean {
+export interface Barren { (x: number, z: number, half: number): boolean; /** Counts up whenever the ground has become another. */ version: number }
+export function createBarren(): Barren {
   const known = new Map<number, boolean>(); let ways = -1, feet = -1, wx = 0, fx = 0;
-  return (x, z, half) => {
+  const ask: Barren = Object.assign((x: number, z: number, half: number): boolean => {
     const w = landUniforms.uNear.value as THREE.DataTexture | null, f = feetUniforms.uFeet.value as THREE.DataTexture | null, wa = landUniforms.uNearAt.value, fa = feetUniforms.uFeetAt.value;
     if (!w || !f) return false;
-    if (w.version !== ways || f.version !== feet || wa.x !== wx || fa.x !== fx) { known.clear(); ways = w.version; feet = f.version; wx = wa.x; fx = fa.x; }
+    if (w.version !== ways || f.version !== feet || wa.x !== wx || fa.x !== fx) { known.clear(); ask.version++; ways = w.version; feet = f.version; wx = wa.x; fx = fa.x; }
     const key = Math.round((x + 6000) * 4) * 65536 + Math.round((z + 6000) * 4) + (half > 2.6 ? 0.5 : 0), had = known.get(key); if (had !== undefined) return had;
     const W = pixels(w), F = pixels(f); let bare = W !== null && F !== null;
     // A tuft may be moved to a trunk, and the edge of a way frays by a metre.
@@ -31,5 +32,6 @@ export function createBarren(): (x: number, z: number, half: number) => boolean 
       if ((W!.data[i + 1]! < WORN && W!.data[i]! < ROAD) || F!.data[j]! < NIGH) { bare = false; break; }
     }
     known.set(key, bare); return bare;
-  };
+  }, { version: 0 });
+  return ask;
 }

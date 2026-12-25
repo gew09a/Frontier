@@ -298,6 +298,8 @@ export function createGame(o: GameOptions) {
     },
     setBackdrop(fn: ((dt: number, timeSec: number) => void) | null) { backdrop = fn; },
     showZone,
+    /** A place that is no zone: what stands behind the form. Whoever shows it takes it away again. */
+    showScene(e: EnvironmentView) { env = e; clearSmoke(e); renderer.setEnvironment(e); },
     get frozen() { return frozen; },
     /** Stop after the current frame has been drawn, or carry on. */
     freeze(on: boolean) { if (on) freezeNext = true; else { frozen = freezeNext = false; session.hold(false); } },
