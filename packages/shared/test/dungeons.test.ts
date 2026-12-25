@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DUNGEONS, DUNGEON_IDS, PLAYER_SPEED, blowScale, countForPlayers, createMoveState, dungeonScale, forPlayers, groundOf, hazardScale, interruptibleCastScale, lineOfSightBlocked, mulberry32, poolLevel, startDash, stepMovement, WALL_M } from '../src/index.ts';
+import { DUNGEONS, DUNGEON_IDS, ENEMIES, PLAYER_SPEED, blowScale, countForPlayers, createMoveState, dungeonScale, forPlayers, groundOf, hazardScale, interruptibleCastScale, lineOfSightBlocked, mulberry32, poolLevel, startDash, stepMovement, WALL_M } from '../src/index.ts';
 import { checkDungeon, dungeonWorld, playThrough, startsOpen, walkingDistance } from '../src/dungeons/check.ts';
 
 for (const id of DUNGEON_IDS) describe(id, () => {
@@ -71,6 +71,24 @@ describe('the Drowned Abbey', () => {
   it('has a way back that is worth finding', () => {
     const all = new Set(def.gates.map((g) => g.id)), far = new Set([...all].filter((g) => g !== 'great_door')), a = def.checkpoints[0]!, b = def.bosses.find((x) => x.id === 'precentor')!;
     expect(walkingDistance(def, far, a.x, a.z, b.x, b.z)).toBeGreaterThan(3 * walkingDistance(def, all, a.x, a.z, b.x, b.z));
+  });
+});
+
+describe('whoever comes alone', () => {
+  it.each(Object.values(DUNGEONS).map((d) => [d.id, d] as const))('%s: meets one group at a time', (id, def) => {
+    const ground = groundOf(id), stands = def.packs.map((p) => {
+      const who = p.members.filter((m) => (m.from ?? 1) === 1).map((m) => ({ ...m, ear: ENEMIES[m.enemy].assistRadius }));
+      if (!p.path) return { id: p.id, at: who.map((m) => ({ x: p.x + m.dx, z: p.z + m.dz, ear: m.ear + (p.roam ?? 0) })) };
+      const at = p.path.slice(1).flatMap(([bx, bz], i) => { const [ax, az] = p.path![i]!, n = Math.ceil(Math.hypot(bx - ax, bz - az)); return Array.from({ length: n + 1 }, (_, k) => ({ x: ax + ((bx - ax) * k) / n, z: az + ((bz - az) * k) / n, ear: Math.max(...who.map((m) => m.ear)) })); });
+      return { id: p.id, at };
+    });
+    // Somebody with a name notices people from further away than his friends hear him.
+    const named = def.bosses.map((b) => ({ id: b.id, at: [{ x: b.x, z: b.z, ear: ENEMIES[b.enemy].aggroRadius }] })), near: string[] = [];
+    for (const [i, a] of stands.entries()) for (const b of [...stands.slice(i + 1), ...named]) for (const p of a.at) for (const q of b.at) {
+      const d = Math.hypot(p.x - q.x, p.z - q.z), hears = Math.max(p.ear, q.ear) + 1;
+      if (d < hears && Math.abs(ground.height(p.x, p.z) - ground.height(q.x, q.z)) < 3 && ground.roomAt(p.x, p.z) === ground.roomAt(q.x, q.z)) near.push(`${a.id} and ${b.id}: ${d.toFixed(1)} m, and they hear ${hears - 1}`);
+    }
+    expect([...new Set(near)]).toEqual([]);
   });
 });
 

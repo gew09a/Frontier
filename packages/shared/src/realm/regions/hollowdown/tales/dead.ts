@@ -92,8 +92,8 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [[collect(['lay_brother', 'sister_of_the_hook'], 6, 'Strings of beads', 'abbey_water', 0.55)], [explore('abbey_water', 'The abbey door', { r: 34 })]], pay: { gear: ['chest', 'legs', 'head'] }, weight: 1.2,
   },
   bell: {
-    level: 14, name: 'The Abbot\'s Bell', giver: 'philippa', ender: 'maud', after: ['forty_one'], hard: true, group: 3, weight: 2.4,
-    text: 'Corvane was a very good abbot. The roof never leaked. Go in by the porter\'s lodge, with people you trust, and tie up the bell when it\'s over.\n\nThen tell Maud Tansley how many.',
+    level: 14, name: 'The Abbot\'s Bell', giver: 'philippa', ender: 'maud', after: ['forty_one'], hard: true, weight: 2.4,
+    text: 'Corvane was a very good abbot. The roof never leaked. Go in by the porter\'s lodge, with people you trust, or with nobody, and tie up the bell when it\'s over.\n\nThen tell Maud Tansley how many.',
     calls: 'If you see a pair of shoes in there, quite dry, touch them for luck!',
     wait: 'If you see a pair of shoes in there, quite dry, touch them for luck. They were hers.',
     done: 'Forty-one, and one more. Give me the names slowly.\n\nPhilippa will check it twice, and she\'ll say it\'s one short, and I\'ll tell her: no, love. We\'ve stopped there.',
