@@ -146,21 +146,21 @@ export function joinPlaces(o: Joining): Spot[][] {
     for (const h of o.towns) {
       const t = townOf(h); if (!t || !h.gates.length || regionAt(h.square.x, h.square.z) !== region) continue;
       const lone = h.gates.filter((g) => [9, 16, 23].filter((d) => [-0.7, -0.35, 0, 0.35, 0.7].some((u) => along(g.x + sin(g.yaw + u) * d, g.z + cos(g.yaw + u) * d, 4))).length < 2); if (!lone.length) continue;
-      // How far the town goes, in every direction of the compass: inside of that nobody looks for a way out.
-      const far = new Float64Array(48), reach = (x: number, z: number): void => { const dx = x - h.square.x, dz = z - h.square.z, k = Math.round(((atan2(dx, dz) + Math.PI * 2) / (Math.PI * 2)) * 48), d = hypot(dx, dz); for (const e of [-1, 0, 1]) { const q = (k + e + 96) % 48; if (d > far[q]!) far[q] = d; } };
-      for (const p of t.plots) for (const q of p.quad) reach(q.x, q.z); for (const s of t.structures) if (/wall|palisade|gate|tower/.test(s.kind)) reach(s.x, s.z);
-      const within = (x: number, z: number): boolean => { const dx = x - h.square.x, dz = z - h.square.z; return hypot(dx, dz) < far[Math.round(((atan2(dx, dz) + Math.PI * 2) / (Math.PI * 2)) * 48) % 48]! + 1; };
-      for (let x = h.square.x - h.r - 6; x <= h.square.x + h.r + 6; x += G / 2) for (let z = h.square.z - h.r - 6; z <= h.square.z + h.r + 6; z += G / 2) { const i = of(x, z); if (i >= 0 && within(at(i).x, at(i).z)) shut(i); }
+      // Not back through a gate, along somebody's street, over the wall or through his garden: what is the town's own is shut.
+      const own = new Set<number>(), close = (x: number, z: number, r: number): void => { for (let u = -r; u <= r; u += G / 2) for (let v = -r; v <= r; v += G / 2) if (u * u + v * v <= r * r) { const c = of(x + u, z + v); if (c >= 0) own.add(c); } };
+      for (const s of t.streets) for (const q of evenly(s.line.points, 3)) close(q.x, q.z, 3); for (const s of t.structures) if (/wall|palisade|gate|tower/.test(s.kind)) close(s.x, s.z, 3);
+      for (const p of t.plots) { const [a, b, c, d] = p.quad, m = Math.max(2, Math.ceil(p.d / 5)), n = Math.max(2, Math.ceil(p.w / 5)); for (let v = 0; v <= m; v++) for (let u = 0; u <= n; u++) { const f = u / n, k = v / m; close((a.x * (1 - f) + b.x * f) * (1 - k) + (d.x * (1 - f) + c.x * f) * k, (a.z * (1 - f) + b.z * f) * (1 - k) + (d.z * (1 - f) + c.z * f) * k, 0.5); } }
+      for (const i of own) shut(i);
       for (const g of lone) {
-        const door = { x: g.x + sin(g.yaw) * 1.5, z: g.z + cos(g.yaw) * 1.5 }, start = [8, 11, 14].map((d) => of(g.x + sin(g.yaw) * d, g.z + cos(g.yaw) * d)).find((i) => i >= 0 && !within(at(i).x, at(i).z)); if (start === undefined) continue;
-        search([start]); let best = -1; for (let i = 0; i < what.length; i++) { if (!what[i] || !(cost[i]! < (best < 0 ? OUT_M : cost[best]!))) continue; const p = at(i); if (hypot(p.x - g.x, p.z - g.z) > 15 && !within(p.x, p.z)) best = i; }
+        const door = { x: g.x + sin(g.yaw) * 1.5, z: g.z + cos(g.yaw) * 1.5 }, start = [7, 10, 13, 17].map((d) => of(g.x + sin(g.yaw) * d, g.z + cos(g.yaw) * d)).find((i) => i >= 0 && !own.has(i)); if (start === undefined) continue;
+        search([start]); let best = -1; for (let i = 0; i < what.length; i++) { if (!what[i] || !(cost[i]! < (best < 0 ? OUT_M : cost[best]!))) continue; const p = at(i); if (hypot(p.x - g.x, p.z - g.z) > 15 && !own.has(i)) best = i; }
         if (best < 0) continue; const path = pathTo(best), way = [door, ...path.map(at)].reverse(); if (!tread(way, what[best] === ROAD, `${h.square.x} gate ${Math.round(g.x)} ${Math.round(g.z)}`)) continue; for (const i of path) if (!what[i]) { what[i] = TRODDEN; again(i); }
       }
     }
   }
   function tread(way: Spot[], fromRoad: boolean, id: string): boolean {
     way = smooth(way);
-    const laid = bridged(evenly(way, 4)); if (!laid) return false;
+    const laid = bridged(evenly(way, 4), o.spans); if (!laid) return false;
     const rng = mulberry32(hashString(`${id} approach ${Math.round(way[0]!.x)} ${Math.round(way[0]!.z)}`)), fifth = (v: number): number => Math.round(v * 5) / 5, { lane } = laid;
     o.spans.push(...laid.spans); o.ways.push(lane); trodden.push(lane);
     // Closer than they are wide, or it is a string of beads and no track.
