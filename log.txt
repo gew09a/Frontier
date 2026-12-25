@@ -1,109 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-vale.test.ts (46 tests) 7824ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 7643ms
- ✓ packages/server/test/settlements.test.ts (21 tests) 11095ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1448ms
-     ✓ is one where nobody hostile walks about between the houses 346ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 526ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 439ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 461ms
-     ✓ lets somebody run one place only 814ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 466ms
-     ✓ sends coaches between places that have stables 1660ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 655ms
-     ✓ leave something to mend when nobody holds them 310ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 515ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 12323ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 8932ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 529ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1774ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 595ms
-   ✓ says the same to a server and to a browser that has every number off the wire 473ms
- ✓ packages/server/test/dungeon.test.ts (13 tests) 2243ms
-   ✓ strength follows the number of players (1)
-     ✓ at the door, and when somebody leaves, but never in the middle of a fight 318ms
-   ✓ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 640ms
- ✓ packages/client/test/flora.test.ts (10 tests) 1390ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1168ms
- ✓ packages/client/test/camera.test.ts (15 tests) 1882ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1767ms
- ✓ packages/client/test/route.test.ts (10 tests) 6474ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1822ms
-   ✓ the Aldermark (6)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 669ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3027ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 645ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 57ms
-stdout | packages/server/test/balance.test.ts > the first minutes > the raiders closest to Dawnhold come one by one, and groups of three only far out
-42 m: 1 of level 1, 42 m: 1 of level 1, 44 m: 1 of level 1, 46 m: 1 of level 1, 46 m: 1 of level 1, 48 m: 2 of level 1, 48 m: 2 of level 1, 50 m: 2 of level 1, 53 m: 3 of level 2, 55 m: 2 of level 2, 55 m: 3 of level 2
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 76133ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 69589ms
+     ✓ remembers who was killed, also while nobody is there 618ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4995ms
 
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 mage who kites a brute perfectly still bleeds for it
-mage, level 1, kiting a brute: wins 93% in 40 s with 28% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > a level 1 ranger who kites a brute perfectly still bleeds for it
-ranger, level 1, kiting a brute: wins 100% in 28 s with 53% health left
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > Morghul beats most who come alone, whatever they play
-warrior, level 9, alone against Morghul: wins 0 of 10
-mage, level 9, alone against Morghul: wins 0 of 10
-ranger, level 9, alone against Morghul: wins 0 of 10
-
-stdout | packages/server/test/balance.test.ts > running away is a skill, not a strategy > nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room
-room made: frost nova 20.0 m, blink 10.2 m, disengage 5.4 m, volley 3.7 m
-
- ✓ packages/server/test/balance.test.ts (22 tests) 11948ms
-   ✓ balance at level 1 without gear (8)
-     ✓ the champion kills every soloist, falls to a careful trio, and wipes a careless one 1037ms
-   ✓ balance of the frontier, typical gear (4)
-     ✓ a commander is a fight of one and a half to three minutes for 3 to 5 careful players 6915ms
-   ✓ running away is a skill, not a strategy (6)
-     ✓ a level 1 mage who kites a brute perfectly still bleeds for it 308ms
-     ✓ a level 5 mage who kites the champion perfectly still loses, nearly always 389ms
-     ✓ a level 5 ranger who kites the champion perfectly still loses, nearly always 433ms
-     ✓ Morghul beats most who come alone, whatever they play 1009ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 3294ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3278ms
- ✓ packages/server/test/land.test.ts (12 tests) 8879ms
-   ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 1072ms
-     ✓ is the same land every time 444ms
-     ✓ holds its water: no lake or river stands above the land beside it 984ms
-     ✓ has roads one can walk from end to end 706ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 2514ms
-     ✓ has no pit one falls into and never leaves 2520ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 30ms
- ✓ packages/client/test/actors.test.ts (2 tests) 12ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 51 ns, height 117 ns, water 238 ns, one movement step 6.4 us, planting a cell 1.7 ms (worst 225.2), wild cell 0.25 ms
-
- ✓ packages/server/test/realGround.test.ts (2 tests) 10820ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1518ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 8085ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 11018ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 10164ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 5ms
-
- Test Files  17 passed (17)
-      Tests  228 passed (228)
-   Start at  18:58:26
-   Duration  106.69s (tests 86%, import 8%, transform 6%)
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  18:58:46
+   Duration  81.26s (tests 94%, transform 5%, import 1%)
 
