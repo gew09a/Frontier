@@ -41,8 +41,15 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   const cells: ItemCell[] = [];
   const cell = (i: number): ItemCell => cells[i] ??= ((): ItemCell => { const c = createItemCell(ui, list, null, 'right', () => 'Click to look at it'); c.el.addEventListener('click', () => { if (page !== 'stores' && c.el.dataset.pattern) { chosen[page] = { ...chosen[page], pattern: c.el.dataset.pattern }; delete chosen[page]!.cut; dirty = true; } }); return c; })();
 
+  /** Nobody has pointed at anything yet: the first thing I could make here and now that beats what I wear, else that would. */
+  const worthIt = (t: TradeId, all: readonly PatternDef[], hand: number): PatternDef => {
+    const cls = state.classId ?? 'warrior', goods = state.inv?.goods ?? {}, better = all.filter((x) => { const m = likelyStuff(x, hand, goods); return forMe(x, cls) && verdictFor(ui, madeItem(x, m, likelyCut(x, m, Math.max(1, hand), state.inv ?? null, cls).id, Math.max(1, hand, m.needs), '')) === 'better'; });
+    const p = better.find((x) => planOf(x, likelyStuff(x, hand, goods), cutsFor(x)[0]!, { crafts: state.crafts, inv: state.inv ?? null, name: '', near: true, room: 1 }, false).why === null) ?? better[0] ?? all[0]!;
+    chosen[t] = { ...chosen[t], pattern: p.id };
+    return p;
+  };
   const pickOf = (t: TradeId): { p: PatternDef; m: MaterialDef; cut: Profile; order: Order | undefined } => {
-    const cls = state.classId ?? 'warrior', hand = handIn(state.crafts, t), all = patternsOf(t, cls), had = chosen[t] ?? {}, wanted = ordersFor(state.tales, t).find((o) => o.tale === forOrder), p = (wanted && !wanted.goal.patterns.includes(had.pattern ?? '') ? patternOf(wanted.goal.patterns[0]!) : had.pattern ? patternOf(had.pattern) : undefined) ?? all[0]!;
+    const cls = state.classId ?? 'warrior', hand = handIn(state.crafts, t), all = patternsOf(t, cls), had = chosen[t] ?? {}, wanted = ordersFor(state.tales, t).find((o) => o.tale === forOrder), p = (wanted && !wanted.goal.patterns.includes(had.pattern ?? '') ? patternOf(wanted.goal.patterns[0]!) : had.pattern ? patternOf(had.pattern) : undefined) ?? worthIt(t, all, hand);
     const goods = state.inv?.goods ?? {}, m = (had.of ? stuffFor(p).find((x) => x.id === had.of) : undefined) ?? likelyStuff(p, hand, goods), usable = cutsFor(p, forMe(p, cls) ? cls : null);
     return { p, m, cut: usable.find((x) => x.id === had.cut) ?? likelyCut(p, m, Math.max(1, hand), state.inv ?? null, cls), order: wanted };
   };

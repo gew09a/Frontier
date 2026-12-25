@@ -142,6 +142,8 @@ describe('tales in the log', () => {
     expect([...wantedBy(wire('code', 'active', [0]), tale('code')).foes]).toEqual(['levyman', 'levy_bow']);
     expect([...wantedBy(wire('eggs', 'active', [0]), tale('eggs')).things]).toEqual(['egg_sac']);
     expect(wantedBy(wire('boglings', 'ready', [10]), tale('boglings')).foes.size).toBe(0);
+    // Whoever has been sent for hides is after what is on them, not after a name.
+    expect([...wantedBy(wire('gloves', 'active', [1, 0, 0]), tale('gloves')).hides ?? []]).toEqual(['thin_hide']); expect(wantedBy(wire('gloves', 'active', [4, 0, 0]), tale('gloves')).hides).toBeUndefined();
   });
   it('picks the nearest of several places from where I am now', () => {
     const goals = [{ x: 100, z: 0, r: 5 }, { x: 0, z: 40, r: 5 }];

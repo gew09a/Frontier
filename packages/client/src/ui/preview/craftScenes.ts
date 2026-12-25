@@ -25,7 +25,7 @@ export const CRAFT_SCENES: Record<string, Scene> = {
   craft: { freeze: 1000, run(f, at) { const t = (q.get('trade') as TradeId | null) ?? 'smith', npc = at_(f, t, knows(num('hand', 6), t), num('level', 8)); at(150, () => f.bus.emit({ e: 'local:workshop', npc, trade: t })); } },
   craftnew: { freeze: 1000, run(f, at) { const t = (q.get('trade') as TradeId | null) ?? 'leatherworker', npc = at_(f, t, NO_CRAFTS, 4); at(150, () => f.bus.emit({ e: 'local:workshop', npc, trade: t })); } },
   /** The first order. */
-  craftorder: { freeze: 1000, run(f, at) { const npc = at_(f, 'leatherworker', { ...NO_CRAFTS, now: ['leatherworker'], trades: { leatherworker: 0 } }, 4), s = serveVale(f); s.log([['tale:gloves', 'active', 1]], ['pelts']); at(150, () => f.bus.emit({ e: 'local:workshop', npc, trade: 'leatherworker' })); } },
+  craftorder: { freeze: 1000, run(f, at) { const npc = at_(f, 'leatherworker', { ...NO_CRAFTS, now: ['leatherworker'], trades: { leatherworker: 0 } }, 4), s = serveVale(f); s.log([['gloves', 'active', 1]], ['pelts']); at(150, () => f.bus.emit({ e: 'local:workshop', npc, trade: 'leatherworker' })); } },
   stores: { freeze: 1000, run(f, at, open) { at_(f, 'smith', knows(6, 'smith', 'leatherworker'), 8); at(150, () => open('KeyK')); at(300, () => [...document.querySelectorAll<HTMLElement>('.craft__tabs .pick')].at(-1)?.click()); } },
   bagstores: { freeze: 1000, run(f, at, open) { at_(f, 'smith', knows(6, 'smith'), 8); at(150, () => open('KeyB')); } },
 };
