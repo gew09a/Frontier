@@ -1,91 +1,32 @@
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 25:15  19 at 57:22  20 at 96:03  21 at 144:49
- 60    23    0   30    0    0    14  Mossmouth | quest It Smells Lovely; quest Oil From No Fish; quest That's Full
- 61    26   34    0    0    1     6  Mossmouth, The Swallowed Tower | place The Swallowed Tower
- 62     5   29    0   23    3     0  The Swallowed Tower | foe Fired Man; foe Drafted Ogre
- 63    36   17    0    0    0    24  Mossmouth, The Swallowed Tower | event died
- 64    26   16    8    0    1    11  The Swallowed Tower, Mossmouth | foe Sour Mag; event died; event fort_splinter falls after 3:39
- 65    40    9    7    0    3    17  Mossmouth, The Spill | done That's Full; gear Brandished Warbow (rare mainhand 19); gear Brandished Warbow (rare mainhand 19); place The Spill; event Paid by the B
- 66    32   20    0    0    7     0  The Spill | person Ambrose Finch; event Paid by the Barrel: It has rolled back by itself. He has written it down. (good)
- 67    56    0    0    0    2    17  The Spill, Mossmouth | 
- 68    44    0   13    0    0    15  Mossmouth, The Weeping Rows, The Deep Fern | done Oil From No Fish; place The Deep Fern
- 69    53    6    0    0    0     1  The Deep Fern, The Weeping Rows | 
- 70    11   42    0    4    4     0   | person Sander Farrow; foe Ganger
- 71    38   15    0    0    1     0  The Deep Fern | event died; person Hollis of the Long Lime
- 72    39   21    0    0    0     2   | 
- 73    16   23    0   20    1     4   | 
- 74     1   41    7    0    1     0  The Deep Fern | event died; event sawpit_fort falls after 5:50
- 75    37    9    4    0    8     0  The Deep Fern | quest A Very Large Hare
- 76    29   22    0    0    6     1  The Deep Fern | 
- 77    45   14    0    0    1     9  The Deep Fern | 
- 78    48   10    0    0    1     0  The Deep Fern | 
- 79    44    0   12    0    0     0  The Deep Fern | done A Very Large Hare
- 80    60    0    0    0    0     6  The Deep Fern, The Weeping Rows, Mossmouth | 
- 81    35    0   21    0    0     8  Mossmouth, Rootholm | done It Smells Lovely; gear Gallowglass Shoulders (rare shoulders 19); gear Gallowglass Shoulders (rare shoulders 19); person Maris of the Le
- 82    16    0   41    0    0     2  Rootholm | done Leaning on the House; quest Through the House; skill Volley 4; skill Jaw Trap 2; skill Rattling Shot 3
- 83     6    0   50    0    0     0  Rootholm | quest Ready to Go Home; quest Clay; quest The Other One of Everybody's; quest Paid in Teeth; done Within Talking Distance
- 84    55    2    1    0    0     7  Rootholm, The Heart's Ground | done Eye Level; person Oda of the Split Ash; person Garn of the Hollow Beech; person Tansy of the Split Ash
- 85     4   35    2   16    4     0   | gear Bronze Pendant of the Quarry (uncommon neck 19); foe Overseer
- 86     2   42    0   14    1     0   | 
- 87     6   31    0   21    2     0   | person Garrick Osier; person Ysa Sallow; person Quent Joiner; person Oswin Pike
- 88    14   28    0   14    2     0   | person Garrick Thorne; person Tilda Dray; person Rikard Inkpen
- 89     6   29    0   23    2     1   | 
- 90     7    0    0    0    0     1   | 
- 91     0    0    0    0    0     0   | 
- 92    53    0    0    0    0    11  The Heart's Ground, Rootholm | person Garrick Grist; person Imke Joiner; person Liss Slater; event long_saw_yard falls after 8:02
- 93    47    0   11    0    0     1  Rootholm | done Paid in Teeth
- 94    19   33    0    0    1     0  The Leaffall | person Clemence Ashcombe; event died
- 95    49   11    0    0    0     0  The Leaffall | 
- 96    19   37    0    0    4     3   | level level 20
- 97     8    3    0    9    1     4   | 
- 98     0    0    0    0    0     0   | 
- 99     0    0    0    0    0     0   | 
-100     0    0    0    0    0     0   | 
-101    40    0    0    0    0     0   | person Ysa Rush; person Lambert Quill; person Tilda Lock; event split_trunk falls after 8:01
-102    46    0   12    0    0     6  Rootholm | done Through the House; gear Bronze Ring of the Whetstone (uncommon finger 18); gear Bronze Ring of the Whetstone (uncommon finger 18)
-103    41   11    6    0    1     5  Rootholm, The Heart's Ground | skill Quick Shot 5; person Quennel Ashby-Low
-104    38   18    0    0    4     0  The Heart's Ground, The Weeping Rows | 
-105    45    9    0    0    5     0  The Weeping Rows | 
-106    19   29    0    8    4     0  The Weeping Rows | 
-107    40   11    0    0    6     0  The Weeping Rows | 
-108    33   18    5    0    1     4  The Weeping Rows, Mossmouth, Rootholm | 
-109    42    8    5    0    1     0  Rootholm | 
-110    45   14    0    0    1     0  Ivy Court | place Ivy Court
-111    23   10   17   10    0     0  Ivy Court | person Matthias Serle; done One of Everything
-112    18   14   13   10    3     0  Ivy Court | quest The Respondent Grew Over It; quest The Trees Against the Host; foe The Bailiff
-113    38   11    0    0   11     0  Ivy Court | 
-114    25   27    2    0    4     1  Ivy Court | gear Tooled Quiver of the Kiln (uncommon offhand 20)
-115    16   20   22    0    1     0  Ivy Court | done The Respondent Grew Over It; gear Boiled Hood of the Kiln (uncommon head 17); gear Boiled Hood of the Kiln (uncommon head 17); quest Stones Are Ad
-116    42   13    0    0    2     0  Ivy Court | 
-117    45   14    0    0    1     0  Ivy Court | 
-118    29   28    0    0    3     1  Ivy Court, The Silk Water | 
-119    47    5    0    0    7     0  The Silk Water | 
-120    41    6    0    0   11     0  The Silk Water | 
-121    19    0   38    0    0     0  The Silk Water, The Last Sill | person Osk Threadgold; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window; done The Other One o
-122    33    7   17    0    1     2  The Silk Water | quest Where the Light Stops; quest In Time With Me
-123    48    7    0    0    4     0  The Silk Water, The Moth Lofts | 
-124    38   13    0    0    8     0  The Moth Lofts | 
-125    27   27    0    0    3     1  The Moth Lofts | foe Thin Shade
-126    22   24    0   10    4     1  The Moth Lofts, The Dim Edge | place The Dim Edge; foe Dusk Stalker
-127    42    7    2    0    9     5  The Dim Edge | gear Boiled Boots of Hail (uncommon feet 20)
-128    21   20    0   13    4     0  The Dim Edge | person Tilda Osier
-129    40   13    0    0    0     1  The Dim Edge, The Last Sill, The Silk Water | event died
-130    38   21    0    0    1     0  The Dim Edge | 
-131     6   41    2   10    2     1  The Dim Edge | gear Quickhand Brazier Stone (rare trinket 20)
-132    11   23    0   24    2     4  The Dim Edge | 
-133    27   20    0   12    1    10  The Dim Edge | person Wim Cutler
-134    12   46    0    0    2     0  The Dim Edge | person Lambert Sallow
-135     3   13   32    0    0     0  The Dim Edge, The Last Sill | event died; event axe_row falls after 7:13; done A Fly, Having a Lovely Day; gear Boiled Bracers of Hail (uncommon wrists 19); gear B
-136    18    4   33    0    0     1  The Last Sill, The Silk Water, The Dim Edge | quest Only What's Fallen; done Where the Light Stops; done In Time With Me; gear Boiled Cap of the Kiln (uncommon hea
-137    31   17    0    8    4     1  The Dim Edge | 
-138    25   18    0   12    2     4  The Dim Edge | 
-139    45   14    0    0    1     0  The Dim Edge | 
-140    16   25    0   17    2     0  The Dim Edge | 
-141    48    8    2    0    1     1  The Dim Edge, The Silk Water | gear Redhanded Hood (rare head 20)
-142    17    0   36    0    0     0  The Silk Water, The Last Sill | done Up Late for the Fireworks; quest More at the Window; quest Does Anybody Want Anything
-143    38   19    0    0    3     1  The Silk Water, The Dim Edge | 
-144    41    9    4    0    2     4  The Dim Edge, The Silk Water, The Last Sill | level level 21
-145    45   15    0    0    0     9  The Dim Edge | foe Edric
-146    37    9    2   10    1     2  The Dim Edge | gear Cutpurse's Warbow (rare mainhand 22)
-147    45    0   13    0    0     5  The Dim Edge, The Silk Water, The Last Sill | done Does Anybody Want Anything; gear Quickhand Shoulders (rare shoulders 21); gear Quickhand Shoulders (rare shoulde
-148    37   22    0    0    1     2  The Silk Water, The Moth Lofts | 
-149    41   12    0    0    6     0  The Moth Lofts | 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 8 tests using 1 worker
+
+(node:3432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m3-accounts.spec.ts:57:3 › M3 accounts and characters › register, create, play, leave, log in again: it is all still there @smoke (37.7s)
+  ✓  2 tests/e2e/m3-accounts.spec.ts:116:3 › M3 accounts and characters › mistakes are answered next to the field they are in (12.2s)
+  ✓  3 tests/e2e/m3-accounts.spec.ts:146:3 › M3 accounts and characters › caps lock is pointed out (2.1s)
+  ✓  4 tests/e2e/m3-accounts.spec.ts:155:3 › M3 accounts and characters › a reload keeps the login; a second window takes the character over (29.9s)
+  ✓  5 tests/e2e/m3-accounts.spec.ts:176:3 › M3 accounts and characters › the server crashes in the middle of play: the same character comes back @smoke (24.5s)
+  ✓  6 tests/e2e/m3-accounts.spec.ts:190:3 › M3 accounts and characters › no server: says so, keeps trying, carries on by itself (19.0s)
+  ✓  7 tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form (3.8s)
+  ✓  8 tests/e2e/m3-accounts.spec.ts:214:3 › M3 accounts and characters › delete asks for the name, and only then deletes (15.8s)
+
+  8 passed (3.0m)
