@@ -4,7 +4,7 @@ Playable builds of the game. The newest one is always in [`builds/windows`](buil
 
 ## Play
 
-You need Windows 10 or 11 (64-bit), a recent Chrome or Edge, a real graphics card and about 400 MB of space. Nothing gets installed.
+You need Windows 10 or 11 (64-bit), a recent Chrome or Edge, a real graphics card and about 400 MB of space. Nothing has to be installed.
 
 1. On this page click the green **Code** button, then **Download ZIP**.
 2. Right click the zip file, choose **Extract All**. Do not start the game from inside the zip.
@@ -16,6 +16,8 @@ Your characters stay on your computer, in `%LOCALAPPDATA%\Frontier`. A newer bui
 
 ## It does not start?
 
-The black window says why and writes a file `problem.txt` beside "Play Frontier". Please send that file along.
+Should your Windows lack a part from Microsoft (the Visual C++ runtime) or not let the game write its files, the black window says so and asks before it does anything about it. You do not need to start the game as administrator.
 
-Every build here is started once on a real Windows machine by GitHub (the "Windows" check beside the newest commit): it makes a character, walks into the world, stops, and starts again.
+With any other trouble the black window says why and writes a file `problem.txt` beside "Play Frontier". Please send that file along.
+
+Every build here is started once on a real Windows machine by GitHub (the "Windows" check beside the newest commit): it makes a character, walks into the world, stops, and starts again. It is also started by a plain user without administrator rights, and on a Windows without Visual C++.

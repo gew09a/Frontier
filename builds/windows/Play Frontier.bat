@@ -2,6 +2,7 @@
 title Frontier
 cd /d "%~dp0"
 set NODE_OPTIONS=
+set FRONTIER_BAT=%~f0
 if not exist "app\runtime\node.exe" goto unpack
 if not exist "app\launch.mjs" goto unpack
 "app\runtime\node.exe" --version >nul 2>nul && goto play
@@ -18,6 +19,13 @@ echo.
 echo   If a virus scanner has blocked   app\runtime\node.exe   please allow it.
 echo   Otherwise send a picture of this window to whoever gave you the game.
 echo.
+whoami /groups | find "S-1-16-12288" >nul && goto end
+choice /c YN /m "  Try once more as administrator"
+if errorlevel 2 exit /b 1
+powershell -NoProfile -Command "Start-Process -FilePath $env:FRONTIER_BAT -Verb RunAs"
+exit /b 0
+
+:end
 pause
 exit /b 1
 

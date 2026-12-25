@@ -5394,17 +5394,17 @@ var init_esm = __esm({
 });
 
 // scripts/pack/launch.mjs
-import { spawn as spawn2 } from "node:child_process";
+import { spawn as spawn3 } from "node:child_process";
 import { closeSync, openSync } from "node:fs";
-import { mkdir as mkdir2, readFile as readFile2, writeFile as writeFile2 } from "node:fs/promises";
-import { arch, constants, cpus, homedir, release, setPriority, totalmem, version } from "node:os";
-import { dirname as dirname3, join as join4 } from "node:path";
+import { mkdir as mkdir2, readFile as readFile2, rm as rm3, writeFile as writeFile3 } from "node:fs/promises";
+import { arch, constants, cpus, homedir, release, setPriority, totalmem, userInfo, version } from "node:os";
+import { dirname as dirname3, join as join5 } from "node:path";
 
 // scripts/embedded-postgres.mjs
-import { spawn } from "node:child_process";
+import { spawn as spawn2 } from "node:child_process";
 import { existsSync as existsSync2 } from "node:fs";
-import { mkdir, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
-import { dirname as dirname2, join as join2, resolve } from "node:path";
+import { mkdir, readFile, rename, rm as rm2, symlink, writeFile as writeFile2 } from "node:fs/promises";
+import { dirname as dirname2, join as join3, resolve } from "node:path";
 
 // scripts/run-lib.mjs
 import { existsSync } from "node:fs";
@@ -5445,35 +5445,110 @@ function npmCli() {
 }
 var VITE = ["--import", pathToFileURL(join(root, "scripts", "die-with-parent.mjs")).href, join(root, "node_modules", "vite", "bin", "vite.js")];
 
+// scripts/windows-needs.mjs
+import { spawn } from "node:child_process";
+import { rm, writeFile } from "node:fs/promises";
+import { join as join2 } from "node:path";
+import { createInterface } from "node:readline/promises";
+var WINDOWS = process.platform === "win32";
+var RUNTIME = "https://aka.ms/vs/17/release/vc_redist.x64.exe";
+var lacksRuntime = (code) => WINDOWS && [3221225781, -1073741515, 3221225785, -1073741511].includes(code);
+var isRefused = (text) => /\bE(PERM|ACCES)\b|access is denied|permission denied|0xC0000022|3221225506|-1073741790/i.test(String(text));
+function run(file, args, env = {}) {
+  const mine = Object.fromEntries(Object.entries(process.env).filter(([name]) => name.toLowerCase() !== "psmodulepath"));
+  return new Promise((done) => {
+    const child = spawn(file, args, { windowsHide: true, env: { ...mine, ...env }, stdio: ["ignore", "pipe", "pipe"] });
+    let output = "";
+    for (const s of [child.stdout, child.stderr]) s.on("data", (d) => {
+      output += d;
+    });
+    child.once("error", (err) => done({ code: -1, output: err.message, refused: true }));
+    child.once("close", (code) => done({ code: code ?? 1, output }));
+  });
+}
+var powershell = (script, env) => run("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script], env);
+async function ask(question) {
+  if (process.env.FRONTIER_ANSWER) {
+    console.log(`
+  ${question} [Y/N] ${process.env.FRONTIER_ANSWER}`);
+    return /^y/i.test(process.env.FRONTIER_ANSWER);
+  }
+  if (!process.stdin.isTTY) return false;
+  const line = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    return /^\s*y/i.test(await line.question(`
+  ${question} [Y/N] `));
+  } finally {
+    line.close();
+  }
+}
+async function bringRuntime(folder2, say2) {
+  say2("Windows is missing a free part from Microsoft that the database needs: the Visual C++ runtime.");
+  if (!await ask("Download it from Microsoft (25 MB) and install it now?")) {
+    say2(`Without it the game cannot start. You can also install it yourself: ${RUNTIME}`);
+    return false;
+  }
+  const file = join2(folder2, "vc_redist.x64.exe");
+  try {
+    say2("Downloading...");
+    const answer = await fetch(RUNTIME, { signal: AbortSignal.timeout(3e5) });
+    if (!answer.ok) throw new Error(`Microsoft's server answered ${answer.status}`);
+    await writeFile(file, Buffer.from(await answer.arrayBuffer()));
+    const signed = await powershell("$s = Get-AuthenticodeSignature -LiteralPath $env:NEEDS_FILE; if ($s.Status -eq 'Valid' -and $s.SignerCertificate.Subject -match 'O=Microsoft Corporation(,|$)') { exit 0 }; Write-Output $s.Status; exit 3", { NEEDS_FILE: file });
+    if (signed.code !== 0) throw new Error(`the file is not signed by Microsoft (${signed.output.trim() || signed.code})`);
+    say2("Installing. Windows will ask you to allow it...");
+    const { code } = await powershell("try { $p = Start-Process -FilePath $env:NEEDS_FILE -ArgumentList '/install','/passive','/norestart' -Verb RunAs -Wait -PassThru -ErrorAction Stop; exit $p.ExitCode } catch { Write-Output $_.Exception.Message; exit 1602 }", { NEEDS_FILE: file });
+    if (![0, 1638, 3010].includes(code)) throw new Error(code === 1602 ? "the installation was not allowed" : `the installer ended with ${code}`);
+    say2("Installed.");
+    return true;
+  } catch (err) {
+    say2(`That did not work: ${err.message}.`);
+    say2(`Please install it yourself and start the game again: ${RUNTIME}`);
+    return false;
+  } finally {
+    await rm(file, { force: true }).catch(() => {
+    });
+  }
+}
+var isAdministrator = async () => WINDOWS && /S-1-16-(12288|16384)/.test((await run("whoami.exe", ["/groups"])).output);
+async function againAsAdministrator(file, folder2, say2) {
+  if (!WINDOWS || await isAdministrator()) return false;
+  say2("Windows did not let the game write or start something it needs.");
+  if (!await ask("Start it again as administrator?")) return false;
+  const { code, output } = await powershell("try { Start-Process -FilePath $env:NEEDS_FILE -WorkingDirectory $env:NEEDS_DIR -Verb RunAs -ErrorAction Stop; exit 0 } catch { Write-Output $_.Exception.Message; exit 1 }", { NEEDS_FILE: file, NEEDS_DIR: folder2 });
+  if (code !== 0) say2(`Windows said no: ${output.trim()}`);
+  return code === 0;
+}
+
 // scripts/embedded-postgres.mjs
 var PG_VERSION = "16.15.0-beta.19";
 var DEFAULT_PORT = 54329;
 var USER = "frontier";
 var PASSWORD = "frontier";
 var DATABASE = "frontier";
-var WINDOWS = process.platform === "win32";
+var WINDOWS2 = process.platform === "win32";
 var home = () => resolve(root, process.env.EMBEDDED_PG_DIR || ".pgdata");
 var brought = () => process.env.EMBEDDED_PG_TOOL || null;
-var tool = () => brought() ?? join2(home(), "tool");
-var data = () => join2(home(), "data");
-var log = () => join2(home(), "postgres.log");
+var tool = () => brought() ?? join3(home(), "tool");
+var data = () => join3(home(), "data");
+var log = () => join3(home(), "postgres.log");
 var wantedPort = () => Number(process.env.EMBEDDED_PG_PORT || DEFAULT_PORT);
 var PATIENTLY = { recursive: true, force: true, maxRetries: 10, retryDelay: 200 };
 var EmbeddedError = class extends Error {
 };
 function packageName() {
   const os = { win32: "windows", darwin: "darwin", linux: "linux" }[process.platform];
-  const arch2 = WINDOWS ? "x64" : process.arch;
+  const arch2 = WINDOWS2 ? "x64" : process.arch;
   if (!os || !["x64", "arm64", "arm", "ia32", "ppc64"].includes(arch2) || os === "darwin" && !["x64", "arm64"].includes(arch2)) {
     throw new EmbeddedError(`There is no embedded PostgreSQL for ${process.platform}-${process.arch}. Use Docker, or set DATABASE_URL.`);
   }
   return `@embedded-postgres/${os}-${arch2}`;
 }
-var native = () => join2(tool(), "node_modules", ...packageName().split("/"), "native");
-var bin = (name) => join2(native(), "bin", WINDOWS ? `${name}.exe` : name);
-function run(file, args, { quiet = true, env = {} } = {}) {
+var native = () => join3(tool(), "node_modules", ...packageName().split("/"), "native");
+var bin = (name) => join3(native(), "bin", WINDOWS2 ? `${name}.exe` : name);
+function run2(file, args, { quiet = true, env = {} } = {}) {
   return new Promise((done, reject) => {
-    const child = spawn(file, args, { cwd: home(), env: { ...process.env, ...env }, windowsHide: true, stdio: quiet === "none" ? "ignore" : quiet ? ["ignore", "pipe", "pipe"] : "inherit" });
+    const child = spawn2(file, args, { cwd: home(), env: { ...process.env, ...env }, windowsHide: true, stdio: quiet === "none" ? "ignore" : quiet ? ["ignore", "pipe", "pipe"] : "inherit" });
     let output = "";
     child.stdout?.on("data", (d) => {
       output += d;
@@ -5486,7 +5561,7 @@ function run(file, args, { quiet = true, env = {} } = {}) {
   });
 }
 function explain(what, { code, output }) {
-  if (WINDOWS && (code === 3221225781 || code === -1073741515)) {
+  if (lacksRuntime(code)) {
     return new EmbeddedError(`${what}: Windows is missing the Microsoft Visual C++ runtime. Install https://aka.ms/vs/17/release/vc_redist.x64.exe and try again.`);
   }
   return new EmbeddedError(`${what} (exit code ${code}).
@@ -5497,43 +5572,49 @@ async function install(say2) {
     if (!existsSync2(bin("postgres"))) throw new EmbeddedError("Some files of the game are missing. Unpack the whole zip file again, into a new folder.");
     return;
   }
-  const marker = join2(tool(), "installed.txt");
+  const marker = join3(tool(), "installed.txt");
   const wanted = `${packageName()}@${PG_VERSION}`;
   if (existsSync2(bin("postgres")) && await readFile(marker, "utf8").catch(() => "") === wanted) return;
   say2(`Downloading PostgreSQL 16 (${wanted}, up to 115 MB on disk), only this once...`);
   const npm = npmCli();
   if (!npm) throw new EmbeddedError("npm was not found next to Node. Start this through npm: npm run dev:embedded");
-  await rm(tool(), PATIENTLY);
+  await rm2(tool(), PATIENTLY);
   await mkdir(tool(), { recursive: true });
-  await writeFile(join2(tool(), "package.json"), '{ "name": "frontier-embedded-postgres", "private": true }\n');
-  const platform = WINDOWS && process.arch !== "x64" ? ["--cpu=x64"] : [];
-  const code = (await run(process.execPath, [npm, "install", "--prefix", tool(), "--no-audit", "--no-fund", "--save-exact", "--workspaces=false", ...platform, wanted], { quiet: false })).code;
+  await writeFile2(join3(tool(), "package.json"), '{ "name": "frontier-embedded-postgres", "private": true }\n');
+  const platform = WINDOWS2 && process.arch !== "x64" ? ["--cpu=x64"] : [];
+  const code = (await run2(process.execPath, [npm, "install", "--prefix", tool(), "--no-audit", "--no-fund", "--save-exact", "--workspaces=false", ...platform, wanted], { quiet: false })).code;
   if (code !== 0 || !existsSync2(bin("postgres"))) throw new EmbeddedError("The download of PostgreSQL failed. Check the connection and try again, or use Docker.");
   await linkLibraries();
-  await writeFile(marker, wanted);
+  await writeFile2(marker, wanted);
 }
 async function linkLibraries() {
-  const list = JSON.parse(await readFile(join2(native(), "pg-symlinks.json"), "utf8").catch(() => "[]"));
+  const list = JSON.parse(await readFile(join3(native(), "pg-symlinks.json"), "utf8").catch(() => "[]"));
   const base = dirname2(native());
   for (const { source, target } of list) {
-    const [from, to] = [join2(base, source), join2(base, target)];
+    const [from, to] = [join3(base, source), join3(base, target)];
     if (!existsSync2(to)) await symlink(from, to).catch(() => {
     });
   }
 }
+async function haveRuntime(say2) {
+  if (!WINDOWS2) return;
+  const tried = await run2(bin("postgres"), ["--version"]);
+  if (lacksRuntime(tried.code) && await bringRuntime(home(), say2) && !lacksRuntime((await run2(bin("postgres"), ["--version"])).code)) return;
+  if (tried.code !== 0) throw explain("PostgreSQL could not be started", tried);
+}
 async function createCluster(say2) {
-  if (existsSync2(join2(data(), "PG_VERSION"))) return;
+  if (existsSync2(join3(data(), "PG_VERSION"))) return;
   say2(`Creating the database in ${home()} ...`);
-  const fresh = join2(home(), "data.new"), password = join2(home(), "password.tmp");
-  await rm(fresh, PATIENTLY);
-  await writeFile(password, `${PASSWORD}
+  const fresh = join3(home(), "data.new"), password = join3(home(), "password.tmp");
+  await rm2(fresh, PATIENTLY);
+  await writeFile2(password, `${PASSWORD}
 `, { mode: 384 });
   try {
-    const r = await run(bin("initdb"), ["-D", fresh, "-U", USER, `--pwfile=${password}`, "-A", "scram-sha-256", "-E", "UTF8", "--locale=C", "--no-instructions"]);
+    const r = await run2(bin("initdb"), ["-D", fresh, "-U", USER, `--pwfile=${password}`, "-A", "scram-sha-256", "-E", "UTF8", "--locale=C", "--no-instructions"]);
     if (r.code !== 0) throw explain("PostgreSQL could not create its database", r);
-    await writeFile(join2(fresh, "postgresql.conf"), "\n# Added by scripts/embedded-postgres.mjs, which writes that file at every start.\ninclude_if_exists = 'frontier.conf'\n", { flag: "a" });
+    await writeFile2(join3(fresh, "postgresql.conf"), "\n# Added by scripts/embedded-postgres.mjs, which writes that file at every start.\ninclude_if_exists = 'frontier.conf'\n", { flag: "a" });
   } finally {
-    await rm(password, { force: true });
+    await rm2(password, { force: true });
   }
   for (let i = 1; ; i++) {
     try {
@@ -5545,28 +5626,29 @@ async function createCluster(say2) {
     }
   }
 }
-var isRunning = async () => existsSync2(join2(data(), "PG_VERSION")) && existsSync2(bin("pg_ctl")) && (await run(bin("pg_ctl"), ["status", "-D", data()])).code === 0;
+var isRunning = async () => existsSync2(join3(data(), "PG_VERSION")) && existsSync2(bin("pg_ctl")) && (await run2(bin("pg_ctl"), ["status", "-D", data()])).code === 0;
 var urlFor = (port, database = DATABASE) => `postgres://${USER}:${PASSWORD}@127.0.0.1:${port}/${database}`;
 async function startEmbedded(say2 = console.log) {
   if (process.getuid?.() === 0) throw new EmbeddedError("PostgreSQL refuses to run as root. Run this as a normal user, use Docker, or set DATABASE_URL.");
   if (/[\\/](OneDrive|Dropbox)/i.test(home())) say2(`Note: ${home()} is inside a synchronised folder, which can damage a database. Set EMBEDDED_PG_DIR in .env to a folder outside of it.`);
   await mkdir(home(), { recursive: true });
   await install(say2);
+  await haveRuntime(say2);
   await createCluster(say2);
   if (await isRunning()) {
-    const port2 = Number((await readFile(join2(data(), "postmaster.pid"), "utf8")).split(/\r?\n/)[3]);
+    const port2 = Number((await readFile(join3(data(), "postmaster.pid"), "utf8")).split(/\r?\n/)[3]);
     return { url: urlFor(port2), started: false, stop: stopEmbedded };
   }
   const port = wantedPort();
   const state = await portState(port);
   if (state !== "free") throw new EmbeddedError(`Port ${port} (database) ${state === "busy" ? "is already in use" : "is reserved by Windows"}. Set EMBEDDED_PG_PORT in .env to another one, for example ${port + 10}.`);
-  await writeFile(join2(data(), "frontier.conf"), `listen_addresses = '127.0.0.1'
+  await writeFile2(join3(data(), "frontier.conf"), `listen_addresses = '127.0.0.1'
 port = ${port}
 unix_socket_directories = ''
 logging_collector = off
 `);
-  await writeFile(log(), "");
-  const r = await run(bin("pg_ctl"), ["start", "-D", data(), "-l", log(), "-w", "-t", "60"], { quiet: "none" });
+  await writeFile2(log(), "");
+  const r = await run2(bin("pg_ctl"), ["start", "-D", data(), "-l", log(), "-w", "-t", "60"], { quiet: "none" });
   if (r.code !== 0) throw explain("PostgreSQL did not start", { code: r.code, output: await readFile(log(), "utf8").catch(() => "") });
   try {
     await createDatabase(port);
@@ -5589,7 +5671,7 @@ async function createDatabase(port) {
 }
 async function stopEmbedded() {
   if (!await isRunning()) return false;
-  const r = await run(bin("pg_ctl"), ["stop", "-D", data(), "-m", "fast", "-w", "-t", "60"]);
+  const r = await run2(bin("pg_ctl"), ["stop", "-D", data(), "-m", "fast", "-w", "-t", "60"]);
   if (r.code !== 0) throw explain("PostgreSQL did not stop", r);
   return true;
 }
@@ -5599,11 +5681,11 @@ import { createHash } from "node:crypto";
 import { rmSync } from "node:fs";
 import { connect as connect2, createServer as createServer2 } from "node:net";
 import { tmpdir } from "node:os";
-import { join as join3, resolve as resolve2 } from "node:path";
-var WINDOWS2 = process.platform === "win32";
+import { join as join4, resolve as resolve2 } from "node:path";
+var WINDOWS3 = process.platform === "win32";
 function doorOf(home3) {
-  const name = `frontier-${createHash("sha256").update(WINDOWS2 ? resolve2(home3).toLowerCase() : resolve2(home3)).digest("hex").slice(0, 16)}`;
-  return WINDOWS2 ? `\\\\.\\pipe\\${name}` : join3(tmpdir(), `${name}.sock`);
+  const name = `frontier-${createHash("sha256").update(WINDOWS3 ? resolve2(home3).toLowerCase() : resolve2(home3)).digest("hex").slice(0, 16)}`;
+  return WINDOWS3 ? `\\\\.\\pipe\\${name}` : join4(tmpdir(), `${name}.sock`);
 }
 var take = (door, state) => new Promise((done) => {
   const server2 = createServer2((c) => {
@@ -5639,7 +5721,7 @@ async function otherWindow(home3, state, { patienceMs = 6e4, onWait = () => {
     if (await take(door, state)) return null;
     const other = await knock(door);
     if (other && !other.stopping) return other;
-    if (!other && ++silent > 1 && !WINDOWS2) rmSync(door, { force: true });
+    if (!other && ++silent > 1 && !WINDOWS3) rmSync(door, { force: true });
     if (waited >= patienceMs) return null;
     if (waited === 0 && other) onWait();
     await sleep(250);
@@ -5647,13 +5729,30 @@ async function otherWindow(home3, state, { patienceMs = 6e4, onWait = () => {
 }
 
 // scripts/pack/launch.mjs
-var WINDOWS3 = process.platform === "win32";
+var WINDOWS4 = process.platform === "win32";
 var GAME_PORT = 8790;
 var DATABASE_PORT = 54340;
 var PATIENCE_S = 180;
-var home2 = process.env.FRONTIER_DATA || (WINDOWS3 ? join4(process.env.LOCALAPPDATA || join4(homedir(), "AppData", "Local"), "Frontier") : join4(homedir(), ".frontier"));
-var running = join4(home2, "running.json");
-var log2 = join4(home2, "game.log");
+var homes = process.env.FRONTIER_DATA ? [process.env.FRONTIER_DATA] : WINDOWS4 ? [...new Set([process.env.LOCALAPPDATA, join5(homedir(), "AppData", "Local"), join5(userInfo().homedir, "AppData", "Local")].filter(Boolean).map((d) => join5(d, "Frontier")))] : [join5(homedir(), ".frontier")];
+var writable = async (dir) => {
+  const f = join5(dir, `try-${process.pid}.tmp`);
+  try {
+    await mkdir2(dir, { recursive: true });
+    await writeFile3(f, "");
+    await rm3(f, { force: true });
+    return true;
+  } catch {
+    return false;
+  }
+};
+var home2 = homes[0];
+for (const dir of homes) if (await writable(dir)) {
+  home2 = dir;
+  break;
+}
+var running = join5(home2, "running.json");
+var log2 = join5(home2, "game.log");
+var folder = dirname3(root.replace(/[\\/]$/, ""));
 var say = (line) => console.log(`  ${line}`);
 var address = (port) => `http://127.0.0.1:${port}/`;
 var alive = async (port) => {
@@ -5665,14 +5764,14 @@ var alive = async (port) => {
 };
 function openBrowser(url) {
   if (process.env.FRONTIER_NO_BROWSER) return;
-  const [file, args] = WINDOWS3 ? ["rundll32.exe", ["url.dll,FileProtocolHandler", url]] : process.platform === "darwin" ? ["open", [url]] : ["xdg-open", [url]];
-  spawn2(file, args, { stdio: "ignore", detached: true }).on("error", () => {
+  const [file, args] = WINDOWS4 ? ["rundll32.exe", ["url.dll,FileProtocolHandler", url]] : process.platform === "darwin" ? ["open", [url]] : ["xdg-open", [url]];
+  spawn3(file, args, { stdio: "ignore", detached: true }).on("error", () => {
   }).unref();
 }
 var server = null;
 var stopping = false;
 var open = null;
-async function stop(code) {
+async function stop(code, goodbye = "Everything is saved. Good night.") {
   if (stopping) return;
   stopping = true;
   if (server && server.exitCode === null && server.signalCode === null) {
@@ -5685,7 +5784,7 @@ async function stop(code) {
     else server.kill("SIGTERM");
     await Promise.race([gone, sleep(2e4).then(() => server.kill("SIGKILL"))]);
   }
-  await writeFile2(running, "{}").catch(() => {
+  await writeFile3(running, "{}").catch(() => {
   });
   try {
     await stopEmbedded();
@@ -5693,7 +5792,7 @@ async function stop(code) {
     say(err.message);
     code ||= 1;
   }
-  if (code === 0) say("Everything is saved. Good night.");
+  if (code === 0) say(goodbye);
   process.exit(code);
 }
 for (const sig of ["SIGINT", "SIGTERM", "SIGHUP", "SIGBREAK"]) process.on(sig, () => void stop(0));
@@ -5703,7 +5802,7 @@ async function report(what) {
 
 ${what}
 
-Game: ${(await readFile2(join4(root, "version.txt"), "utf8").catch(() => "unknown")).trim()}
+Game: ${(await readFile2(join5(root, "version.txt"), "utf8").catch(() => "unknown")).trim()}
 System: ${version()} ${release()} ${arch()} (${process.env.PROCESSOR_ARCHITEW6432 || process.env.PROCESSOR_ARCHITECTURE || ""}), Node ${process.version}, ${Math.round(totalmem() / 2 ** 30)} GB, ${cpus()[0]?.model ?? ""}
 Folder: ${root}
 World: ${home2}
@@ -5712,11 +5811,11 @@ World: ${home2}
 ${await tail(log2)}
 
 --- postgres.log
-${await tail(join4(home2, "postgres.log"))}
+${await tail(join5(home2, "postgres.log"))}
 `;
-  for (const dir of [dirname3(root.replace(/[\\/]$/, "")), home2]) {
-    const file = join4(dir, "problem.txt");
-    if (await writeFile2(file, text.replace(/\r?\n/g, WINDOWS3 ? "\r\n" : "\n")).then(() => true, () => false)) return file;
+  for (const dir of [folder, home2]) {
+    const file = join5(dir, "problem.txt");
+    if (await writeFile3(file, text.replace(/\r?\n/g, WINDOWS4 ? "\r\n" : "\n")).then(() => true, () => false)) return file;
   }
   return log2;
 }
@@ -5724,6 +5823,8 @@ var troubled = false;
 async function trouble(what) {
   if (troubled || stopping) return;
   troubled = true;
+  const said = await Promise.all([log2, join5(home2, "postgres.log")].map((f) => readFile2(f, "utf8").catch(() => "")));
+  if (isRefused([what, ...said].join("\n")) && await againAsAdministrator(join5(folder, "Play Frontier.bat"), folder, say)) return stop(0, "It goes on in the new window.");
   const file = await report(what);
   console.error(`
   The game could not start:
@@ -5758,11 +5859,11 @@ async function main() {
   const dbPort = await isFree(DATABASE_PORT) ? DATABASE_PORT : await freePortAfter(DATABASE_PORT);
   if (!port || !dbPort) return trouble("no free port was found on this computer.");
   process.env.EMBEDDED_PG_DIR = home2;
-  process.env.EMBEDDED_PG_TOOL = join4(root, "postgres");
+  process.env.EMBEDDED_PG_TOOL = join5(root, "postgres");
   process.env.EMBEDDED_PG_PORT = String(dbPort);
   const db = await startEmbedded(say);
   const out = openSync(log2, "w");
-  server = spawn2(process.execPath, ["server.mjs"], {
+  server = spawn3(process.execPath, ["server.mjs"], {
     cwd: root,
     windowsHide: true,
     stdio: ["ignore", out, out, "ipc"],
@@ -5790,7 +5891,7 @@ async function main() {
     }
   });
   closeSync(out);
-  if (WINDOWS3) try {
+  if (WINDOWS4) try {
     setPriority(server.pid, constants.priority.PRIORITY_HIGH);
   } catch {
   }
@@ -5808,7 +5909,7 @@ async function main() {
   }
   if (stopping) return;
   open = port;
-  await writeFile2(running, JSON.stringify({ port }));
+  await writeFile3(running, JSON.stringify({ port }));
   openBrowser(address(port));
   console.log(`
   The game is running. If no browser has opened, go to:

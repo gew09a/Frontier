@@ -8670,13 +8670,13 @@ var require_stream2 = __commonJS({
           process.nextTick(emitClose, duplex);
           return;
         }
-        let called = false;
+        let called2 = false;
         ws.once("error", function error62(err2) {
-          called = true;
+          called2 = true;
           callback(err2);
         });
         ws.once("close", function close() {
-          if (!called) callback(err);
+          if (!called2) callback(err);
           process.nextTick(emitClose, duplex);
         });
         if (terminateOnDestroy) ws.terminate();
@@ -12005,6 +12005,8 @@ var TOWN_FOOTPRINTS = {
   tithe_barn: { k: "box", hx: 7, hz: 3.9, h: 8 },
   tolbooth: { k: "gate", open: 3.45, hx: 4.2, hz: 2.8, h: 10 },
   high_house: { k: "box", hx: 2.4, hz: 4.3, h: 13 },
+  corner_front: { k: "none" },
+  outer_stair: { k: "box", hx: 2.1, hz: 0.55, h: 3.2 },
   lane_arch: { k: "gate", open: 1.9, hx: 2.12, hz: 1.5, h: 8 }
 };
 var LOW = { veg_bed: [1.8, 0.65], flower_border: [1.2, 0.38], wash_line: [1.9, 0.3], garden: [2.65, 1.55], flower_bed: [1.15, 1.15], terrace_step: [0.8, 0.5], field: [5.5, 4.5], alley_arch: [1.2, 0.3], garden_bush: [0.7, 0.7], corn: [1.95, 1.2], herb_patch: [1.25, 0.8], pond: [5, 4.2], rowboat: [1, 2.2], dock: [1.4, 5] };
@@ -12820,501 +12822,567 @@ function onRamp(x, z2) {
 
 // packages/shared/src/sense/reach.ts
 var REACH3 = {
-  abbey_arch: [-3.12, 3.12, -1.74, 1.46],
-  abbey_front: [-5.67, 5.67, -2.96, 2.74],
-  abbey_pillar: [-1.3, 1.93, -1.56, 1.78],
+  abbey_arch: [-3.11, 3.11, -1.71, 1.91],
+  abbey_front: [-5.67, 5.66, -2.94, 2.72],
+  abbey_pillar: [-1.28, 1.91, -1.54, 1.76],
   abbey_saint: [-0.65, 0.65, -0.65, 0.65],
-  abbey_tomb: [-0.81, 1.51, -1.44, 1.64],
+  abbey_tomb: [-0.81, 1.5, -1.43, 1.63],
   abbey_tower: [-3.07, 3.07, -3.07, 3.07],
-  abbey_wall: [-3.02, 3.02, -1.95, 2.03],
-  alley_arch: [-1.92, 1.63, -0.87, 1.11],
+  abbey_wall: [-3.02, 3.02, -1.94, 2.02],
+  ale_pole: [-0.07, 1.33, -0.25, 0.09],
+  alley_arch: [-2, 1.63, -0.87, 1.09],
   altar_stone: [-1.91, 2.07, -1.46, 1.52],
-  angel_statue: [-1.15, 1.15, -0.75, 0.75],
-  apple_heap: [-0.95, 0.89, -0.88, 1.09],
-  apple_ladder: [-1.18, 1.13, -1.21, 1.06],
+  angel_statue: [-1.17, 1.17, -0.75, 0.75],
+  anvil_block: [-0.63, 0.62, -0.34, 0.33],
+  apple_heap: [-0.95, 0.89, -0.88, 1.08],
+  apple_ladder: [-1.17, 1.12, -1.21, 1.06],
   archery_butt: [-0.68, 0.68, -0.49, 0.9],
-  armory: [-3.55, 3.55, -3.02, 3.07],
-  aunt_stone: [-2.05, 2.03, -1.63, 1.7],
+  armory: [-3.63, 3.63, -3.02, 3.05],
+  aunt_stone: [-2.15, 2.09, -1.6, 1.7],
   awning: [-1.8, 1.8, -1.45, 1.57],
-  bandit_tent: [-1.9, 1.9, -1.8, 1.6],
+  bandit_tent: [-1.9, 1.9, -1.8, 1.66],
   banner: [-0.5, 0.5, -0.08, 0.12],
-  barge: [-2.21, 2.21, -6.62, 6.77],
-  barn: [-4.9, 4.9, -6.4, 7.8],
-  barrels: [-0.76, 0.8, -0.88, 1.01],
-  barricade: [-2.18, 2, -0.68, 0.53],
-  barrow_door: [-4.27, 4.39, -0.87, 1.28],
-  basket_heap: [-1.64, 1.71, -1.41, 1.41],
-  bee_bole: [-2.59, 2.47, -0.18, 0.73],
+  barge: [-2.21, 2.21, -6.62, 6.76],
+  barn: [-4.93, 4.99, -6.48, 7.8],
+  barrels: [-0.76, 0.81, -0.88, 1],
+  barricade: [-2.19, 2, -0.68, 0.53],
+  barrow_door: [-4.12, 4.23, -0.73, 1.28],
+  basket_heap: [-1.64, 1.69, -1.39, 1.4],
+  bean_row: [-2.13, 2.06, -0.74, 0.72],
+  bee_bole: [-2.59, 2.52, -0.18, 0.73],
   bench: [-0.9, 0.9, -0.21, 0.21],
+  blind_light: [-3.46, 3.47, -3.48, 4.27],
   boardwalk: [-1.2, 1.22, -3, 3],
-  boat: [-1.4, 1.4, -4.6, 6.39],
+  boat: [-1.44, 1.44, -4.6, 6.39],
+  bollard: [-0.16, 0.16, -0.16, 0.16],
   bone_pile: [-1.99, 1.11, -0.75, 0.75],
   bone_totem: [-0.99, 1.01, -0.44, 0.64],
-  bramble: [-2.97, 2.77, -3.13, 2.71],
+  bramble: [-3.17, 2.71, -3.17, 2.7],
+  bread_oven: [-1.64, 1.64, -1.58, 1.58],
   bridge: [-2.48, 2.48, -1.27, 1.27],
-  broad_step: [-2.73, 2.73, -0.82, 0.67],
-  broken_tower: [-4.99, 5.07, -5.28, 5.05],
-  burnt_barn: [-5.58, 5.41, -5.14, 5.14],
-  burnt_frame: [-3.24, 3.47, -2.96, 3.14],
+  broad_step: [-2.73, 2.69, -0.8, 0.67],
+  broken_tower: [-4.97, 5.03, -5.27, 5.04],
+  burnt_barn: [-5.58, 5.41, -5.15, 5.15],
+  burnt_frame: [-3.33, 3.52, -3.03, 3.14],
   burnt_house: [-3.83, 3.86, -2.6, 3.38],
-  burrow_hut: [-2.02, 1.91, -2.07, 2.02],
-  cage: [-1.19, 1.19, -1.2, 1.21],
-  cage_wagon: [-1.94, 3.72, -1.69, 1.69],
-  campfire: [-0.76, 0.74, -0.66, 0.66],
+  burrow_hut: [-2.02, 1.92, -2.07, 2.02],
+  byre: [-3.36, 3.36, -2.82, 2.83],
+  cage: [-1.19, 1.19, -1.16, 1.21],
+  cage_wagon: [-1.91, 3.72, -1.71, 1.7],
+  campfire: [-0.74, 0.73, -0.73, 0.74],
   candle_boats: [-1.9, 1.9, -0.38, 0.44],
-  candle_cluster: [-0.82, 0.82, -0.89, 0.78],
+  candle_cluster: [-0.82, 0.83, -0.89, 0.78],
   carpet_roof: [-4.75, 4.75, -3.5, 3.5],
-  cart: [-0.99, 0.99, -1.83, 1.93],
-  carved_post: [-0.32, 0.31, -0.32, 0.36],
-  castle_gate: [-4.92, 4.92, -3.3, 5.51],
-  castle_tower: [-3.16, 3.16, -3.03, 3.12],
-  castle_wall: [-3.02, 3.02, -1.66, 1.61],
-  chapel: [-1.63, 4.73, -4, 7.08],
-  chest_stack: [-2.06, 1.76, -0.4, 1.54],
-  chimney_stack: [-1.61, 1.63, -1.42, 1.58],
-  cider_press: [-1.5, 2.23, -1.15, 1.76],
-  cinder_citadel: [-10.4, 10.71, -10.63, 10.63],
+  cart: [-0.99, 0.99, -1.79, 1.93],
+  carved_post: [-0.32, 0.32, -0.31, 0.36],
+  castle_gate: [-4.92, 4.92, -3.3, 5.48],
+  castle_tower: [-3.15, 3.15, -3.05, 3.13],
+  castle_wall: [-3.02, 3.02, -1.63, 1.58],
+  chapel: [-1.62, 4.72, -4.16, 7.06],
+  chest_stack: [-2.05, 1.76, -0.4, 1.52],
+  chimney_stack: [-1.59, 1.63, -1.42, 1.57],
+  chop_block: [-0.33, 0.43, -0.34, 0.33],
+  cider_press: [-1.5, 2.22, -1.15, 1.76],
+  cinder_citadel: [-10.49, 10.51, -10.5, 10.5],
   cistern: [-2.2, 2.21, -2.2, 2.21],
-  clamp: [-4.42, 4.41, -4.48, 4.67],
-  cliff: [-3.69, 3.83, -3.81, 3.4],
-  coal_sacks: [-1.49, 1.53, -0.47, 1.16],
+  clamp: [-3.98, 4.44, -4.48, 4.67],
+  cliff: [-4.13, 4.24, -3.96, 4],
+  coal_sacks: [-1.49, 1.52, -0.45, 1.15],
   cocoon: [-1.19, 1.17, -1.17, 1.21],
-  colossus_head: [-2.5, 2.79, -2.34, 2.36],
+  cold_frame: [-1.03, 1.03, -0.82, 0.61],
+  colossus_head: [-2.51, 2.77, -2.36, 2.35],
+  compost: [-0.98, 0.98, -0.52, 0.52],
   cord_wood: [-2.16, 2.16, -0.56, 0.56],
-  cottage: [-3.55, 3.55, -3.07, 3.5],
-  crane: [-1.1, 1.32, -1.46, 4.72],
-  crates: [-0.83, 0.92, -0.65, 0.82],
+  corn: [-2.37, 2.29, -1.48, 1.44],
+  corner_front: [-1.65, 1.65, -0.12, 0.91],
+  cottage: [-3.49, 3.6, -3.1, 3.52],
+  crane: [-1.1, 1.32, -1.46, 4.7],
+  crates: [-0.83, 0.92, -0.65, 0.83],
   crib_wall: [-2.38, 2.42, -1.4, 0.18],
-  crow_tree: [-0.33, 0.45, -0.35, 0.41],
-  crypt: [-2.77, 3.23, -3.35, 7.98],
-  cut_face: [-3.95, 3.91, -3.61, 2.75],
-  cut_stones: [-1.41, 1.46, -1.18, 1.4],
-  dark_keep: [-6.33, 6.33, -5.92, 6.49],
+  crow_tree: [-0.31, 0.44, -0.33, 0.4],
+  crypt: [-2.81, 3.23, -3.35, 7.98],
+  cut_face: [-3.94, 3.88, -3.6, 2.72],
+  cut_stones: [-1.48, 1.5, -1.26, 1.39],
+  dark_keep: [-6.33, 6.33, -5.83, 6.46],
   dock: [-1.14, 1.37, -3.9, 7.1],
   door_wall: [-2.11, 2.11, -0.19, 0.24],
-  drawn_clamp: [-3.42, 3.48, -3.53, 3.54],
+  dovecote: [-0.11, 0.11, -0.11, 0.11],
+  drawn_clamp: [-3.47, 3.52, -3.59, 3.41],
   driftwood: [-4.31, 3.82, -0.94, 0.92],
   drowned_spire: [-2.88, 3.23, -2.88, 3.16],
+  drowned_wheel: [-8.05, 8.05, -1.04, 1.02],
   drying_sail: [-2.22, 4.25, -1.65, 1.46],
-  duckboard: [-1.81, 1.82, -0.71, 0.73],
-  dug_pit: [-4.08, 1.84, -2.46, 1.55],
-  ember_brazier: [-0.51, 0.51, -0.5, 0.59],
-  f_asking: [-1.25, 1.23, -0.86, 0.88],
-  f_basin: [-1.18, 1.2, -1.19, 1.19],
+  duckboard: [-1.8, 1.81, -0.71, 0.73],
+  dug_pit: [-3.95, 1.9, -2.45, 1.54],
+  dung_heap: [-1.38, 1.52, -1.17, 1.2],
+  ember_brazier: [-0.51, 0.51, -0.45, 0.59],
+  f_asking: [-1.2, 1.2, -0.87, 0.89],
+  f_basin: [-1.17, 1.17, -1.17, 1.19],
   f_bell: [-0.82, 0.54, -0.1, 0.19],
-  f_bones: [-2.19, 2.18, -3.15, 4.31],
-  f_bottle: [-0.75, 0.78, -0.82, 0.44],
-  f_cairn: [-1.16, 1.06, -1.15, 1.14],
-  f_carved: [-0.81, 0.82, -0.66, 0.71],
-  f_cloak: [-0.35, 0.97, -1.24, 0.77],
+  f_bones: [-2.17, 2.18, -3.15, 4.31],
+  f_bottle: [-0.73, 0.79, -0.74, 0.47],
+  f_cairn: [-1.21, 1.13, -1.17, 1.15],
+  f_carved: [-0.82, 0.83, -0.68, 0.71],
+  f_cloak: [-0.35, 0.94, -1.23, 0.76],
   f_dice: [-0.8, 0.8, -0.43, 0.43],
-  f_dugout: [-0.71, 0.84, -0.63, 0.72],
-  f_fruit: [-0.94, 1.02, -1.08, 0.96],
+  f_dugout: [-0.82, 0.82, -0.7, 0.85],
+  f_fruit: [-0.93, 1.02, -1.08, 0.96],
   f_goat: [-0.26, 1.01, -0.67, 1.04],
-  f_grave: [-0.61, 0.61, -0.24, 2.15],
+  f_grave: [-0.67, 0.6, -0.23, 2.15],
   f_herb: [-0.41, 0.42, -0.41, 0.42],
-  f_hive: [-0.49, 0.51, -0.48, 0.55],
-  f_idol: [-0.85, 0.86, -0.7, 0.88],
-  f_lookout: [-0.95, 0.34, -0.24, 0.54],
-  f_mound: [-2.76, 2.77, -2.63, 2.79],
+  f_hive: [-0.51, 0.53, -0.48, 0.55],
+  f_idol: [-0.86, 0.86, -0.7, 0.87],
+  f_lookout: [-0.94, 0.34, -0.24, 0.54],
+  f_mound: [-2.76, 2.79, -2.65, 2.76],
   f_nest: [-1.56, 1.5, -1.51, 1.6],
   f_notice: [-0.51, 0.55, -0.08, 0.22],
-  f_ore: [-1.21, 1.26, -1.16, 1.08],
+  f_ore: [-1.21, 1.21, -1.16, 1.08],
   f_page: [-0.27, 0.31, -0.26, 0.32],
-  f_pennant: [-0.33, 0.29, -0.39, 0.38],
-  f_raft: [-1.36, 1.05, -1.8, 1.79],
+  f_pennant: [-0.29, 0.3, -0.4, 0.38],
+  f_raft: [-1.36, 1.05, -1.76, 1.76],
   f_ribbons: [-1.34, 1.72, -1.77, 1.91],
-  f_ribs: [-1.41, 1.41, -2.9, 3.26],
-  f_rod: [-1.09, 1, -0.71, 2.86],
+  f_ribs: [-1.42, 1.42, -2.9, 3.27],
+  f_rod: [-1.12, 1.01, -0.73, 2.86],
   f_shrine: [-0.75, 0.75, -0.6, 0.65],
-  f_snare: [-0.6, 0.59, -0.24, 0.53],
-  f_spill: [-1.21, 1.36, -0.71, 1.58],
+  f_snare: [-0.6, 0.62, -0.24, 0.54],
+  f_spill: [-1.23, 1.36, -0.73, 1.59],
   f_strongbox: [-0.45, 0.45, -0.31, 0.36],
   f_trapdoor: [-0.8, 0.8, -0.56, 0.56],
   f_wagon: [-2.31, 2.3, -2.12, 3.35],
   f_winch: [-1.15, 1.31, -10, 1.62],
-  faceless_lord: [-3.78, 4, -3.21, 3.45],
-  fallen_bell: [-1.03, 1.27, -1.01, 1.09],
+  face_post: [-0.51, 0.51, -0.5, 0.89],
+  faceless_lord: [-3.83, 4, -3.18, 3.42],
+  fallen_bell: [-1.01, 1.27, -1.02, 1.08],
   fallen_oak: [-4.9, 11.43, -3.84, 2.63],
-  felled: [-3.64, 3.79, -2.66, 4.08],
-  fence: [-2.02, 2.02, -0.14, 0.16],
-  ferry_post: [-1.26, 1.26, -3.07, 9.91],
-  field: [-6.1, 6.07, -5.07, 5.11],
-  fine_house: [-2.65, 2.6, -2.6, 3.72],
-  fish_rack: [-1.45, 1.45, -0.25, 0.25],
-  flower_bed: [-1.22, 1.22, -1.24, 1.24],
-  fold_wall: [-2.29, 2.05, -0.59, 0.54],
-  fountain: [-2.65, 2.65, -2.65, 2.65],
-  free_banner: [-0.44, 0.35, -0.38, 0.42],
+  felled: [-3.63, 3.78, -2.64, 4.09],
+  fence: [-2.03, 2.02, -0.14, 0.16],
+  ferry_post: [-1.25, 1.25, -3.08, 9.91],
+  field: [-6.1, 6.07, -5.06, 5.12],
+  fine_house: [-2.64, 2.66, -2.66, 2.74],
+  fish_rack: [-1.45, 1.45, -0.26, 0.26],
+  flower_bed: [-1.22, 1.23, -1.24, 1.23],
+  flower_border: [-1.37, 1.37, -0.52, 0.55],
+  fold_wall: [-2.44, 2.03, -0.54, 0.58],
+  fountain: [-2.61, 2.61, -2.61, 2.61],
+  free_banner: [-0.47, 0.44, -0.44, 0.41],
   free_shelter: [-2, 2, -1.71, 1.5],
-  frozen_tower: [-4.27, 3.38, -3.71, 2.94],
-  frozen_wall: [-3.17, 3.19, -1.81, 1.73],
+  frozen_tower: [-4.19, 3.39, -3.7, 2.9],
+  frozen_wall: [-3.13, 3.17, -1.79, 1.73],
+  fruit_wall: [-1.97, 1.94, -0.54, 0.54],
+  gable_house: [-2.44, 2.44, -4.46, 4.95],
   garden: [-2.72, 2.72, -1.6, 1.6],
-  gibbet: [-0.59, 1.82, -0.47, 0.66],
+  garden_bush: [-1.66, 1.49, -1.67, 1.43],
+  garden_gate: [-0.84, 0.84, -1.07, 0.1],
+  gate_post: [-0.34, 0.34, -0.34, 0.34],
+  gibbet: [-0.59, 1.82, -0.46, 0.66],
   glow_post: [-0.76, 0.76, -0.46, 0.46],
-  grand_spire: [-6.31, 6.31, -6.2, 6.7],
+  grand_spire: [-6.22, 6.22, -6.21, 6.7],
   grand_stand: [-5.09, 5.09, -2.78, 2.04],
-  grave_light: [-0.37, 0.37, -0.37, 0.33],
-  gravestone: [-0.32, 0.52, -0.23, 1],
-  guildhall: [-5, 5, -4, 5.54],
-  harbour_house: [-4.6, 4.6, -3.4, 4.63],
-  harvest_wagon: [-1.52, 1.63, -2.92, 5.21],
-  hay_cover: [-2.76, 3.5, -2.67, 2.68],
-  haystack: [-1.41, 1.36, -1.36, 1.39],
-  hedge: [-1.73, 1.84, -0.62, 0.6],
+  grave_light: [-0.35, 0.36, -0.35, 0.37],
+  gravestone: [-0.31, 0.52, -0.23, 0.77],
+  great_bell: [-2.75, 2.75, -2.25, 2.25],
+  grind_stone: [-0.3, 0.44, -0.37, 0.37],
+  guildhall: [-5.04, 5.04, -4.04, 5.53],
+  hand_cart: [-0.44, 0.44, -1.1, 1.51],
+  harbour_house: [-4.64, 4.65, -3.45, 4.64],
+  harvest_wagon: [-1.51, 1.6, -2.98, 5.21],
+  hay_cover: [-2.72, 3.5, -2.75, 2.69],
+  haystack: [-1.45, 1.36, -1.37, 1.45],
+  hedge: [-2.18, 2.21, -0.74, 0.73],
   hedge_arch: [-3.57, 3.57, -0.85, 1.13],
-  hide_hut: [-2.48, 2.46, -2.49, 2.46],
-  high_hedge: [-3.8, 3.58, -1.21, 1.17],
+  hen_house: [-0.93, 0.93, -0.7, 1.28],
+  herb_patch: [-1.22, 1.23, -0.77, 0.77],
+  hide_hut: [-2.44, 2.5, -2.48, 2.45],
+  high_hedge: [-3.72, 3.58, -1.17, 1.17],
+  high_house: [-2.52, 2.52, -4.37, 5.13],
   hive_gate: [-1.98, 1.98, -0.43, 0.43],
-  horn_arch: [-3.01, 2.99, -0.74, 0.75],
-  horse_line: [-2.6, 2.6, -0.27, 0.46],
-  host_banner: [-0.95, 0.91, -0.43, 0.48],
-  host_barracks: [-5.85, 5.85, -2.64, 3.48],
+  horn_arch: [-3, 2.99, -0.74, 0.75],
+  horse_line: [-2.6, 2.6, -0.27, 0.44],
+  host_banner: [-0.95, 0.91, -0.48, 0.49],
+  host_barracks: [-5.85, 5.85, -2.64, 3.47],
   host_bastion: [-3.32, 3.32, -3.32, 3.39],
   host_bastion_cold: [-3.32, 3.32, -3.32, 3.32],
-  host_beacon: [-2.35, 1.85, -2.26, 2.34],
-  host_beacon_cold: [-3.49, 4.44, -5.43, 3.05],
+  host_beacon: [-2.33, 1.84, -2.24, 2.32],
+  host_beacon_cold: [-3.48, 4.46, -5.44, 3.05],
   host_board: [-0.97, 0.89, -0.11, 0.16],
-  host_cage: [-1.17, 1.17, -1.5, 1.8],
-  host_cage_open: [-1.17, 1.39, -1.5, 1.8],
-  host_crane: [-1.35, 1.36, -1.38, 5.75],
-  host_dump: [-2.26, 2.3, -1.42, 1.37],
+  host_cage: [-1.17, 1.17, -1.49, 1.81],
+  host_cage_open: [-1.17, 1.39, -1.49, 1.81],
+  host_crane: [-1.36, 1.36, -1.38, 5.73],
+  host_dump: [-2.26, 2.29, -1.42, 1.37],
   host_engine: [-1.78, 1.78, -2.9, 2.9],
   host_engine_burnt: [-2.24, 2.26, -4.03, 2.81],
-  host_forge: [-3.34, 3.26, -2.69, 2.7],
-  host_gate: [-4.84, 4.86, -3.2, 0.97],
-  host_gate_burnt: [-4.62, 5.19, -1.55, 3.06],
+  host_forge: [-3.34, 3.27, -2.69, 2.69],
+  host_gate: [-4.83, 4.85, -3.2, 0.97],
+  host_gate_burnt: [-4.62, 5.19, -1.55, 3.05],
   host_gatehouse: [-7.34, 7.34, -2.14, 2.5],
   host_gatehouse_free: [-7.34, 7.34, -2.14, 2.5],
   host_hall: [-7.39, 7.39, -5.39, 7.6],
-  host_hall_burnt: [-7.39, 7.44, -5.38, 8.15],
-  host_hearth: [-1.18, 1.7, -1.15, 1.5],
+  host_hall_burnt: [-7.39, 7.4, -5.38, 8.1],
+  host_hearth: [-1.15, 1.7, -1.19, 1.5],
   host_hearth_out: [-1.25, 1.47, -1.19, 1.26],
-  host_kiln: [-3.69, 4.5, -3.73, 3.98],
-  host_kiln_cold: [-5.05, 5.3, -5.28, 5.03],
-  host_palisade: [-3.09, 3.17, -1.66, 0.54],
-  host_palisade_burnt: [-3.24, 3.19, -0.99, 1.73],
+  host_kiln: [-3.68, 4.49, -3.72, 3.99],
+  host_kiln_cold: [-5.03, 5.29, -5.25, 5.01],
+  host_palisade: [-3.08, 3.15, -1.66, 0.54],
+  host_palisade_burnt: [-3.24, 3.2, -0.99, 1.74],
   host_pavilion: [-4.22, 4.22, -4.02, 5.16],
   host_pit: [-5.48, 5.41, -5.57, 5.16],
-  host_post: [-0.66, 0.76, -0.58, 0.9],
-  host_pots: [-1.17, 1.19, -0.99, 1.12],
+  host_post: [-0.68, 0.76, -0.58, 0.9],
+  host_pots: [-1.16, 1.18, -1, 1.13],
   host_rack: [-1.2, 1.2, -0.16, 0.58],
   host_scaffold: [-2.51, 3.38, -1.26, 1.46],
-  host_slag: [-2.71, 2.81, -2.65, 2.69],
-  host_stakes: [-2.41, 2.41, -0.81, 0.81],
-  host_tent: [-2.76, 2.76, -2.76, 3.39],
+  host_slag: [-2.61, 2.68, -2.49, 2.57],
+  host_stakes: [-2.4, 2.41, -0.81, 0.81],
+  host_tent: [-2.76, 2.76, -2.76, 3.38],
   host_tent_burnt: [-2.36, 1.98, -2.15, 2.63],
-  host_tollbar: [-4.27, 3.25, -0.22, 0.54],
-  host_tower: [-1.68, 1.71, -1.7, 2.3],
-  host_tower_burnt: [-1.78, 2.16, -2.45, 2.66],
+  host_tollbar: [-4.26, 3.25, -0.22, 0.54],
+  host_tower: [-1.7, 1.7, -1.69, 2.3],
+  host_tower_burnt: [-1.79, 2.16, -2.45, 2.65],
   host_wagon: [-1.22, 1.22, -2.05, 3.21],
   host_wall: [-3.03, 3.05, -1.27, 1.74],
-  host_wall_broken: [-3.29, 3.41, -2.67, 2.75],
+  host_wall_broken: [-3.27, 3.38, -2.64, 2.73],
   hull_house: [-1.99, 2.08, -3.3, 3.55],
-  hung_flock: [-1.94, 1.96, -0.48, 0.48],
+  hung_flock: [-1.94, 1.95, -0.48, 0.48],
   husband_post: [-0.5, 0.63, -0.29, 0.29],
-  ice_throne: [-2.29, 2.41, -1.54, 1.5],
-  inn: [-6.15, 6.15, -4.35, 4.25],
+  ice_throne: [-2.29, 2.41, -1.58, 1.52],
+  inn: [-6.17, 6.25, -4.38, 4.31],
   iron_fence: [-2.12, 2.12, -0.17, 0.17],
-  jetty: [-1.33, 1.34, -1.82, 1.82],
-  keep: [-14.67, 14.67, -9.63, 9.63],
+  jetty: [-1.34, 1.34, -1.83, 1.82],
+  keep: [-14.63, 14.64, -9.64, 9.64],
   kiln_gate: [-18.17, 18.17, -6.33, 6.56],
-  kiln_great: [-15.08, 15.08, -15.04, 20.78],
-  kiln_seat: [-22.26, 22.26, -20.24, 28.78],
-  kiln_stack: [-3.26, 3.26, -3.18, 3.7],
+  kiln_great: [-15.08, 15.08, -15.04, 20.86],
+  kiln_seat: [-22.28, 22.28, -20.27, 28.84],
+  kiln_stack: [-3.23, 3.23, -3.25, 3.7],
   kiln_tower: [-6.11, 6.11, -6.11, 6.46],
-  kiln_wall: [-8.1, 8.1, -3.39, 5.56],
-  lake_gate: [-4.05, 4.06, -0.76, 0.81],
-  lamp_post: [-0.18, 0.18, -0.18, 0.18],
-  lava_forge: [-3.59, 3.68, -3.08, 3.08],
-  lavender: [-2.72, 2.76, -1.55, 1.55],
-  living_arch: [-2.95, 2.96, -0.68, 0.72],
-  lodge: [-4.3, 4.3, -3.45, 3.81],
+  kiln_wall: [-8.1, 8.1, -3.39, 5.6],
+  lake_gate: [-4.05, 4.06, -0.78, 0.81],
+  lamp_post: [-0.14, 0.14, -0.14, 0.14],
+  lane_arch: [-2.27, 2.27, -1.43, 1.43],
+  lantern_tree: [-1.19, 1.19, -1.77, 3.07],
+  lava_forge: [-3.61, 3.61, -3.04, 3.04],
+  lavender: [-2.77, 2.69, -1.56, 1.55],
+  living_arch: [-2.93, 2.93, -0.65, 0.62],
+  lodge: [-4.16, 4.15, -3.5, 3.78],
   log_pile: [-1.41, 1.34, -0.85, 0.84],
-  log_step: [-1.4, 1.35, -0.05, 0.22],
-  long_pier: [-1.1, 1.38, -6.55, 6.55],
+  log_step: [-1.4, 1.35, -0.3, 0.22],
+  long_pier: [-1.11, 1.38, -6.54, 6.54],
   long_table: [-2.8, 3.65, -1.4, 1.4],
-  longhouse: [-6.2, 6.2, -3.63, 4.47],
-  loot_pile: [-1.16, 1, -0.9, 0.89],
-  low_wall: [-2.03, 2.01, -0.33, 0.33],
+  longhouse: [-6.2, 6.19, -3.69, 4.46],
+  loot_pile: [-1.16, 0.99, -0.9, 0.89],
+  low_wall: [-2.01, 2.02, -0.27, 0.33],
   mage_tower: [0, 0, 0, 0],
   market: [-2, 2, -1.04, 1.54],
+  market_cross: [-1.74, 1.74, -1.74, 1.72],
   marsh_lantern: [-0.39, 0.76, -0.1, 0.1],
   mead_hall: [-4.5, 4.5, -8.5, 8.5],
-  mill_wheel: [-1.45, 1.45, -5.94, 3.54],
-  mine_entrance: [-3.57, 3.33, -1.61, 2.7],
-  mother_hive: [-2.11, 2.11, -2.11, 2.33],
+  mill_wheel: [-1.45, 1.45, -5.93, 3.54],
+  mine_entrance: [-3.5, 3.59, -2.01, 2.7],
+  mother_hive: [-2.11, 2.11, -2.12, 2.32],
   mud_house: [-2.98, 2.98, -2.58, 4.09],
-  name_wall: [-2.3, 2.51, -0.2, 0.32],
-  net_rack: [-1.7, 1.7, -0.22, 0.37],
+  name_wall: [-2.3, 2.5, -0.2, 0.32],
+  net_rack: [-1.7, 1.7, -0.22, 0.38],
   notice_board: [-1.25, 1.25, -0.43, 0.43],
-  oak_stair: [-5, 5.18, -5.04, 4.57],
-  obelisk: [-1.93, 1.15, -1.15, 1.76],
-  obsidian_gate: [-5.63, 5.63, -1.71, 1.68],
-  obsidian_tower: [-2.32, 2.32, -2.29, 2.29],
-  obsidian_wall: [-2.55, 2.55, -0.93, 0.98],
-  ogre_table: [-2.6, 3.13, -1.59, 3.7],
-  old_stone: [-1.15, 1.06, -1.15, 1.05],
-  ore_cart: [-0.86, 0.74, -1.01, 1.01],
+  oak_stair: [-5, 5.18, -5.03, 4.57],
+  obelisk: [-1.93, 1.15, -1.15, 1.75],
+  obsidian_gate: [-5.58, 5.58, -1.61, 1.68],
+  obsidian_tower: [-2.29, 2.29, -2.29, 2.29],
+  obsidian_wall: [-2.51, 2.51, -0.93, 0.98],
+  ogre_table: [-2.64, 2.98, -1.55, 3.64],
+  old_stone: [-1.21, 1.09, -1.09, 1.06],
+  open_shelf: [-2.46, 2.46, -0.36, 0.38],
+  ore_cart: [-0.86, 0.73, -1.01, 1.01],
   osier_rack: [-1.8, 1.8, -0.82, 0.83],
+  outer_stair: [-2.08, 2.08, -0.6, 0.55],
   outlook: [-2.53, 2.52, -4.1, 7.1],
-  palisade: [-2.55, 2.53, -1.14, 0.33],
-  palisade_gate: [-3.64, 3.64, -2.72, 0.62],
-  pay_wagon: [-2.56, 4.62, -2.05, 3.56],
-  pelt_rack: [-1.2, 1.2, -0.22, 0.2],
+  palisade: [-2.54, 2.52, -1.13, 0.32],
+  palisade_gate: [-3.61, 3.61, -2.72, 0.63],
+  pay_wagon: [-2.56, 4.62, -2.07, 3.55],
+  peat_bank: [-3.71, 3.71, -1.77, 2.08],
+  pelt_rack: [-1.2, 1.2, -0.22, 0.21],
   penny_hand: [-1.6, 1.73, -1.5, 1.5],
+  pig_sty: [-1.77, 1.79, -1.4, 1.34],
   pit_gate: [-4.36, 4.39, -0.77, 0.99],
   plank_bridge: [-1.98, 1.98, -6.11, 6.11],
   plank_walk: [0, 0, 0, 0],
-  quay: [-2.03, 2.03, -0.04, 0.72],
+  planter_box: [-0.79, 0.82, -0.29, 0.36],
+  pond: [-4.78, 4.51, -3.77, 4.59],
+  produce: [-1.1, 1.1, -0.45, 0.45],
+  pump: [-0.4, 0.64, -0.2, 0.75],
+  quay: [-2.03, 2.03, -0.02, 0.72],
   quay_wall: [-2.52, 2.52, -0.94, 0.94],
   queue_rail: [-2, 2, -0.06, 0.06],
+  rain_barrel: [-0.37, 0.37, -0.37, 0.36],
   red_thread: [-3.31, 3.2, -0.11, 0.17],
+  reed_bittern: [-1.05, 1.13, -2.92, 1.31],
   reed_hut: [-2.95, 2.95, -2.93, 2.93],
+  reed_stand: [-2.64, 2.57, -0.39, 0.47],
   rider_tent: [-3.22, 3.22, -2.17, 2.9],
   root_house: [-3.89, 3.94, -3.85, 3.6],
+  root_plate: [-6.29, 5.32, -11.68, 2.21],
   rope_bridge: [-0.97, 0.97, -8.32, 8.32],
-  rosette_post: [-0.62, 0.63, -0.1, 0.16],
-  round_tower: [-2.34, 2.34, -2.31, 2.31],
+  rose_arch: [-1.41, 1.47, -0.71, 0.68],
+  rosette_post: [-0.62, 0.63, -0.11, 0.16],
+  round_tower: [-2.35, 2.35, -2.36, 2.33],
   rowboat: [-0.69, 0.69, -1.85, 1.86],
-  rubble: [-1.35, 1.25, -1.31, 1.26],
+  rubble: [-1.33, 1.23, -1.31, 1.25],
   ruin_house: [-2.8, 2.8, -2.3, 2.3],
-  ruin_wall: [-2.37, 2.38, -1.16, 1.22],
-  rune_stone: [-0.97, 0.97, -0.82, 0.73],
+  ruin_wall: [-2.37, 2.38, -1.12, 1.19],
+  rune_stone: [-0.94, 0.87, -0.8, 0.81],
+  sack_heap: [-0.64, 0.55, -0.42, 0.7],
+  salt_arch: [-5.44, 5.64, -1.35, 1.31],
   sash_mast: [-3.71, 3.71, -3.71, 3.71],
-  scaffold: [-2.15, 2.15, -1.07, 1.65],
-  scarecrow: [-1.14, 1.1, -0.4, 0.4],
+  scaffold: [-2.15, 2.15, -1.06, 1.65],
+  scarecrow: [-1.14, 1.1, -0.41, 0.4],
   serpent_pillar: [-1.58, 1.46, -1.42, 1.44],
+  shear_legs: [-3.1, 3.11, -7.2, 3.25],
+  shed: [-1.37, 1.37, -1.09, 1.76],
   shield_rail: [-2.1, 2.1, -0.08, 0.35],
   signpost: [-0.74, 1.1, -1, 1.1],
   silk_shroud: [-2.12, 2.61, -2.03, 2.02],
   silk_tree: [-13.37, 13.14, -14.41, 14.11],
   skep: [-0.47, 0.47, -0.43, 0.44],
-  skull_gate: [-2.72, 2.82, -0.3, 0.3],
-  smithy: [-3.2, 3.2, -2.58, 2.45],
-  sod_hut: [-2.75, 2.74, -2.7, 2.7],
+  skull_gate: [-2.71, 2.81, -0.29, 0.29],
+  sluice: [-3, 3, -2.49, 0.36],
+  smithy: [-3.35, 3.37, -2.74, 2.46],
+  sod_hut: [-2.77, 2.73, -2.74, 2.72],
   sow_nest: [-4.15, 3.53, -3.62, 3.35],
-  spike_gate: [-4.63, 4.61, -0.62, 0.57],
-  spike_wall: [-2.5, 2.55, -0.48, 0.87],
-  spirit_poles: [-0.87, 0.88, -0.86, 0.85],
-  spring_head: [-4.45, 4.31, -3.7, 1.73],
-  stables: [-5.59, 5.59, -3.6, 3.59],
-  stair_tower: [-4.64, 4.67, -4.66, 4.66],
+  spike_gate: [-4.64, 4.64, -0.57, 0.57],
+  spike_wall: [-2.5, 2.55, -0.45, 0.87],
+  spirit_poles: [-0.89, 0.88, -0.85, 0.89],
+  spring_head: [-4.41, 4.25, -3.65, 1.66],
+  stables: [-5.46, 5.45, -3.58, 3.65],
+  stair_tower: [-4.65, 4.66, -4.66, 4.65],
   statue: [-1.2, 1.2, -1.2, 1.2],
   steps: [0, 0, 0, 0],
-  stilt_house: [-2.9, 2.89, -3.15, 3.15],
-  stilt_hut: [-2.1, 2.1, -2.51, 2.5],
-  stone_bridge: [-4.17, 4.15, -7.09, 7.09],
+  stilt_house: [-2.9, 2.89, -2.54, 3.14],
+  stilt_hut: [-1.96, 1.96, -2.59, 2.49],
+  stocks: [-1.11, 1.11, -0.92, 0.09],
+  stone_bench: [-0.93, 0.93, -0.25, 0.25],
+  stone_bridge: [-4.19, 4.3, -7.09, 7.09],
   stone_gate: [-4.88, 4.88, -3.3, 1.55],
-  stone_shepherd: [-1.31, 1.33, -1.37, 1.36],
+  stone_shepherd: [-1.35, 1.33, -1.3, 1.33],
   stone_sled: [-1.8, 3.67, -1.16, 1.16],
-  stone_wall: [-2.51, 2.51, -0.74, 1.07],
-  store: [-4.15, 4.15, -2.95, 3.37],
-  storehouse: [-3.77, 3.77, -3.49, 4.58],
+  stone_wall: [-2.51, 2.51, -0.74, 1.06],
+  stopped_whirl: [-4.69, 5.04, -4.33, 5.09],
+  store: [-4.2, 4.22, -3.01, 3.34],
+  storehouse: [-3.75, 3.8, -3.52, 4.56],
   straw_ewe: [-0.76, 0.76, -0.38, 0.38],
-  straw_king: [-2.5, 2.42, -2.59, 2.45],
+  straw_king: [-2.61, 2.56, -2.6, 2.46],
+  street_sign: [-0.18, 1.09, -0.18, 0.95],
+  string_house: [-2.96, 2.97, -2.46, 3.26],
+  sunk_coach: [-2.59, 2.63, -2.82, 2.52],
+  sunk_house: [-4.31, 4.88, -3.06, 5.56],
   tavern_table: [-1.05, 1.05, -0.77, 0.77],
-  temple_face: [-2.72, 2.61, -2.66, 2.59],
-  temple_gate: [-4.37, 4.37, -1.85, 1.86],
-  temple_stair: [-5.73, 6.17, -5.63, 6.71],
+  temple_face: [-2.72, 2.61, -2.65, 2.59],
+  temple_gate: [-4.34, 4.33, -1.85, 1.86],
+  temple_stair: [-5.7, 6.17, -5.63, 6.71],
   temple_wall: [-3.62, 3.49, -1.77, 1.79],
   tent: [-1.5, 1.5, -1.45, 2.64],
-  thorn_arch: [-7.53, 8.02, -2.46, 2.4],
+  terrace_step: [-0.8, 0.8, -0.52, 0],
+  thorn_arch: [-7.53, 8.02, -2.43, 2.4],
   thorn_wall: [-2.22, 2.12, -2.16, 2.26],
-  throne_ruin: [-2.6, 2.6, -1.11, 1],
+  throne_ruin: [-2.6, 2.6, -1.13, 1],
+  tithe_barn: [-7.16, 7.16, -4.29, 4.84],
   tithe_desk: [-2.45, 1.6, -1.45, 0.87],
-  tithe_heap: [-1.7, 1.76, -1.26, 1.46],
-  tithe_scale: [-1.65, 1.65, -1.33, 1.33],
-  tomb_column: [-1.38, 1.87, -1.74, 1.88],
-  tomb_gate: [-6.64, 6.48, -1.71, 3.1],
-  tomb_guardian: [-1.95, 2.08, -3.68, 3.42],
-  tomb_steps: [-7.15, 7.2, -6.82, 7.07],
-  tomb_wall: [-3.44, 3.24, -2.02, 1.69],
+  tithe_heap: [-1.7, 1.76, -1.25, 1.45],
+  tithe_scale: [-1.64, 1.64, -1.35, 1.35],
+  tolbooth: [-4.16, 4.16, -2.76, 2.76],
+  tomb_column: [-1.35, 1.76, -1.71, 1.78],
+  tomb_gate: [-6.61, 6.46, -1.71, 3.07],
+  tomb_guardian: [-1.84, 2.09, -3.73, 3.56],
+  tomb_steps: [-7.16, 7.18, -6.75, 7.04],
+  tomb_wall: [-3.47, 3.21, -2, 1.67],
+  tool_rack: [-0.9, 0.9, -0.05, 0.2],
   topiary: [-2.48, 1.92, -1.01, 1.01],
-  tor_stack: [-7.38, 7.09, -5.48, 5.25],
-  townhouse: [-2.65, 2.65, -2.6, 3.6],
-  training_dummy: [-0.96, 0.76, -0.25, 0.31],
-  tread_crane: [-1.61, 1.65, -3.3, 1.5],
-  tree_house: [-2.64, 2.72, -2.43, 2.7],
-  tree_ring: [-2.57, 2.57, -2.57, 2.57],
-  triple_tree: [-3.97, 3.97, -0.77, 6.14],
+  tor_stack: [-7.24, 6.98, -5.41, 5.21],
+  townhouse: [-2.7, 2.75, -2.66, 3.62],
+  training_dummy: [-0.97, 0.76, -0.24, 0.31],
+  tread_crane: [-1.62, 1.63, -3.3, 1.5],
+  tree_house: [-2.64, 2.72, -2.58, 2.7],
+  tree_ring: [-2.5, 2.5, -2.39, 2.39],
+  triple_tree: [-3.96, 3.96, -0.76, 6.16],
+  trough: [-1.1, 1.1, -0.43, 0.43],
+  veg_bed: [-1.77, 1.71, -0.63, 0.73],
   wagon_house: [-2.01, 2.01, -2.55, 4.01],
   waiting_sail: [-4.17, 4.17, -3.5, 3.5],
-  wallow: [-3.39, 3.4, -2.5, 2.48],
-  war_banner: [-0.73, 0.73, -0.14, 0.15],
+  wallow: [-3.38, 3.38, -2.52, 2.51],
+  war_banner: [-0.73, 0.73, -0.13, 0.15],
   war_table: [-2.5, 2.5, -2.1, 2.17],
-  war_tent: [-2.16, 2.05, -2.07, 1.89],
-  warehouse: [-5, 5, -4, 6.24],
-  watch_beacon: [-3.21, 3.18, -3.25, 3.2],
-  watch_house: [-3, 3, -2.8, 4.03],
-  watch_kettle: [-0.98, 2.38, -0.84, 1.02],
-  watchtower: [-1.23, 1.26, -1.26, 1.78],
-  waystone: [-1.48, 1.48, -1.48, 1.48],
+  war_tent: [-2.16, 2.05, -2.07, 1.9],
+  warehouse: [-5.04, 5.06, -4.05, 4.09],
+  wash_line: [-1.89, 1.89, -0.31, 0.31],
+  watch_beacon: [-3.26, 3.25, -3.25, 3.21],
+  watch_house: [-3.15, 3.17, -2.96, 3.07],
+  watch_kettle: [-0.97, 2.38, -0.84, 1.02],
+  watchtower: [-1.24, 1.25, -1.25, 1.78],
+  wattle: [-1.54, 1.55, -0.11, 0.11],
+  waystone: [-1.49, 1.49, -1.49, 1.47],
   weapon_rack: [-1.1, 1.1, -0.13, 0.24],
-  web_gate: [-6.21, 6.21, -0.42, 1.11],
-  web_veil: [-6.21, 6.21, -0.42, 1.11],
-  web_wall: [-3.73, 3.73, -0.34, 0.44],
-  well: [-1.35, 1.35, -1.25, 1.24],
-  wheel_post: [-0.35, 0.35, -0.35, 0.35],
+  web_gate: [-6.21, 6.21, -0.41, 1.11],
+  web_veil: [-6.21, 6.21, -0.41, 1.11],
+  web_wall: [-3.73, 3.73, -0.33, 0.44],
+  well: [-1.35, 1.35, -1.25, 1.25],
+  wheel_post: [-0.33, 0.33, -0.33, 0.33],
   wind_hurdle: [-1.68, 1.68, -1.06, 0.12],
   wind_tower: [-1.43, 1.43, -1.43, 1.43],
-  windmill: [-2.67, 2.67, -2.67, 3.02],
+  windmill: [-2.67, 2.67, -2.67, 3.01],
   wood_bridge: [-1.67, 1.7, -5.01, 5.01],
   worksite: [-3.4, 3.4, -2.8, 4.05],
-  yard_gate: [-1.64, 1.77, -1.43, 0.81],
+  wreck_prow: [-2.38, 2.38, -0.54, 2.85],
+  yard_gate: [-1.64, 1.8, -1.43, 0.76],
   yurt: [-3.01, 3.01, -2.96, 2.99]
 };
 var SPREAD = {
   agave: 0.95,
   appletree: 3.96,
-  ash_tower: 1.33,
-  bamboo: 1.12,
-  basalt: 3.46,
-  beech: 1.28,
+  ash_tower: 1.48,
+  bamboo: 1.11,
+  basalt: 3.43,
+  beech: 0.83,
   berrybush: 1.32,
   bigleaf: 1.88,
-  birch: 0.36,
-  blackstones: 0.97,
+  birch: 0.35,
+  blackstones: 1.06,
   blightbush: 1.71,
-  blighttree: 2.08,
+  blighttree: 2.45,
   boarded: 1.07,
   bogcypress: 2.03,
   bones: 1.01,
   bottletree: 2.27,
-  boulder: 1.87,
+  boulder: 2.03,
   breathers: 0.94,
   bunting: 0,
-  burnttree: 1.65,
+  burnttree: 0.69,
   bush: 2.03,
   cactus: 1.76,
-  chestnut: 2.09,
+  chestnut: 1.87,
   cinderbush: 0.82,
   coral: 1.87,
-  crag: 2.63,
-  crop_row: 2.12,
+  crag: 2.62,
+  crop_row: 2.11,
   crystal: 1.8,
   crystalbuds: 0.69,
-  datepalm: 0.7,
+  datepalm: 0.68,
   deadtree: 2.55,
   dragonrib: 3.47,
   dragonskull: 3.34,
-  drowned_nave: 13.74,
+  drowned_nave: 13.73,
   drybush: 1.88,
   drythorn: 4.07,
   dwarfpine: 2.27,
-  emberstones: 1.11,
+  emberstones: 1.14,
   fernclump: 1.49,
   fieldelm: 0.71,
-  figruin: 3.26,
-  fir: 0.55,
+  figruin: 3.29,
+  fir: 0.73,
   firecrack: 2.18,
   footing: 0,
-  fresh_grave: 1.19,
+  fresh_grave: 1.17,
   fulgurite: 1.41,
   gallery_frame: 2.98,
-  gallery_vault: 9.19,
-  giantcap: 2.39,
-  gloamtree: 3.13,
-  gloomshrooms: 0.59,
-  glowcap: 1.53,
+  gallery_vault: 9.23,
+  giantcap: 2.38,
+  gloamtree: 3.43,
+  gloomshrooms: 0.57,
+  glowcap: 1.54,
   gorse: 1.64,
   grain: 7.48,
   hand_mark: 0.73,
   hawthorn: 6.21,
   hazel: 2.17,
   heatherbush: 1.35,
-  home_rooms: 7.97,
-  home_trim: 2.14,
-  hoodoo: 2.65,
+  home_rooms: 8,
+  home_trim: 2.51,
+  hoodoo: 2.68,
   iceblock: 2.41,
-  icechips: 0.91,
-  ivy: 2.14,
+  icechips: 0.94,
+  ivy: 2.51,
   junglegiant: 3.04,
   juniper: 4.32,
   karst: 5.07,
   kelp: 1.16,
-  knees: 1.02,
-  larch: 0.54,
+  knees: 1.04,
+  larch: 0.52,
   laurel: 1.95,
-  lavarock: 2.49,
-  lavaspire: 2.38,
+  lavarock: 2.59,
+  lavaspire: 2.36,
   lilypads: 1.52,
   log: 2.23,
   mage_base: 4.9,
   mage_top: 0,
   mangrove: 2.18,
-  mark_anvil: 1.9,
-  mark_bell: 1.7,
-  mark_candle: 1.7,
-  mark_carp: 1.7,
-  mark_door: 1.7,
-  mark_gannet: 1.7,
-  mark_half: 1.7,
-  mark_hearth: 1.77,
-  mark_horse: 1.67,
-  mark_jug: 1.7,
-  mark_ladle: 1.39,
-  mark_scales: 1.7,
-  mark_sheep: 1.7,
-  mark_step: 1.74,
-  mark_stump: 1.5,
-  mark_whelp: 1.77,
+  mark_anvil: 1.89,
+  mark_bell: 1.66,
+  mark_candle: 1.66,
+  mark_carp: 1.66,
+  mark_door: 1.66,
+  mark_gannet: 1.66,
+  mark_half: 1.66,
+  mark_hearth: 1.73,
+  mark_horse: 1.64,
+  mark_jug: 1.66,
+  mark_ladle: 1.28,
+  mark_scales: 1.66,
+  mark_sheep: 1.66,
+  mark_step: 1.7,
+  mark_stump: 1.72,
+  mark_whelp: 1.73,
   menhir: 1.25,
-  mesarock: 3,
-  metro_chapel: 4.97,
+  mesarock: 2.98,
+  metro_chapel: 4.95,
   metro_gate: 4.82,
-  metro_guildhall: 6.4,
-  metro_house: 3.68,
-  metro_keep: 8.08,
-  metro_tower: 2.28,
+  metro_guildhall: 6.43,
+  metro_house: 3.7,
+  metro_keep: 8,
+  metro_tower: 2.23,
   metro_wall: 2.09,
   mill: 3.16,
-  mossoak: 2.36,
-  mossstones: 1.13,
-  mushrooms: 0.41,
-  oak: 1.88,
+  mossoak: 1.84,
+  mossstones: 1.17,
+  mushrooms: 0.4,
+  oak: 2.77,
   obsidian: 1.06,
   olive: 4.02,
   papyrus: 1.38,
-  petrified: 2.3,
+  petrified: 2.29,
   pine: 3.05,
-  planter: 0.49,
+  planter: 0.56,
   poplar: 1.52,
   pricklypear: 0.68,
-  pustules: 0.8,
+  pustules: 0.85,
   rails: 1.64,
-  red_tower: 5.43,
-  redstones: 1.03,
-  redwood: 3.93,
-  riftrock: 1.9,
+  red_tower: 5.39,
+  redstones: 1.02,
+  redwood: 5.48,
+  riftrock: 1.87,
   rosette: 0,
   rowan: 0.31,
   sage: 1.25,
   saguaro: 1.46,
-  saltpillar: 1.83,
-  saltplates: 1.47,
-  seapine: 0.99,
-  seastack: 5.28,
+  saltpillar: 1.87,
+  saltplates: 1.45,
+  seapine: 1.82,
+  seastack: 5.35,
   seaweed: 0,
-  serac: 3.26,
-  shells: 0.22,
-  shields: 2.32,
+  serac: 3.23,
+  shells: 0,
+  shields: 2.31,
   shop_sign: 0,
   shorepalm: 0.74,
   skull: 0.76,
-  snag: 1.18,
+  snag: 0.86,
   snowbush: 1.62,
-  snowfir: 1.1,
-  snowrock: 2.26,
-  spruce: 0.55,
-  stones: 0.96,
+  snowfir: 1.07,
+  snowrock: 2.25,
+  spruce: 0.52,
+  stones: 0.95,
   stook: 0.44,
-  stormpine: 1.52,
-  stump: 2.53,
-  termite: 1.02,
-  thorn_hall: 16.39,
+  stormpine: 2.05,
+  stump: 1.91,
+  termite: 1,
+  thorn_hall: 16.53,
   thornbush: 1.84,
-  tor: 2.98,
+  tor: 2.95,
+  town_bits: 5.33,
   tree: 4.1,
   tree_lights: 0,
   treefern: 1.84,
@@ -13322,11 +13390,11 @@ var SPREAD = {
   tundrabirch: 2.42,
   tusk: 1.08,
   twigs: 1.37,
-  umbrella: 0.49,
+  umbrella: 0.48,
   vertebra: 1.47,
   washing: 0,
   webtree: 1.82,
-  willow: 1.64
+  willow: 2.42
 };
 
 // packages/shared/src/sense/roads.ts
@@ -13463,6 +13531,28 @@ function fits(kind3, sign) {
   return kind3 !== "inn" && kind3 !== "mage_tower" && kind3 !== "smithy" && kind3 !== "armory" && kind3 !== "guildhall" && kind3 !== "chapel" && kind3 !== "stables" && kind3 !== "barn" && kind3 !== "crypt" && kind3 !== "keep" && kind3 !== "broken_tower" && kind3 !== "burnt_frame" && kind3 !== "windmill";
 }
 
+// packages/shared/src/riding.ts
+var HORSES = true;
+var RIDE = {
+  /** Times as fast as on foot. */
+  pace: 1.6,
+  /** From this level on. */
+  level: 10,
+  /** So long it takes to get on, standing still. */
+  climbMs: 1500,
+  /** So many blows and one is off again, or the first one below this share of one's health. */
+  hits: 3,
+  weak: 0.5
+};
+var STEEDS = [
+  { good: "horse_brown", body: "mount_horse_brown", name: "Porridge, a Brown Horse", desc: "He goes where you point him, and sighs. Carries you 60% faster than you run.", price: 1500 },
+  { good: "horse_grey", body: "mount_horse_grey", name: "Lady Agatha, a Dapple Grey", desc: "She has been in two processions, and would like you to know. Carries you 60% faster than you run.", price: 6e3 },
+  { good: "horse_black", body: "mount_horse_black", name: "Gerald, a Black Horse", desc: "He was sold to us as Midnight. He does not come to it. Carries you 60% faster than you run.", price: 12e3 }
+];
+var HORSE_DEALERS = new Set(HORSES ? ["hollowdown:ned"] : []);
+var BODIES = new Set(STEEDS.map((s) => s.body));
+var isSteed = (mount) => typeof mount === "string" && BODIES.has(mount);
+
 // packages/shared/src/vale/people.ts
 var NORTH = Math.PI;
 var EAST = Math.PI / 2;
@@ -13481,6 +13571,7 @@ person("greta", "Greta Ashhand", "Armourer", "folk_armorer", "larkwell", 23, -6.
 person("posy", "Posy Larkin", "Innkeeper", "folk_innkeeper", "larkwell", -21.05, -21.55, 0.89, { vendor: "inn", inn: true }, "Boots off, blades down, bowls up. If you're bleeding, bleed near the fire where I can see it.", "The stew's been going since spring. Don't ask, just be glad it's hot.");
 person("nell", "Nell Barrowby", "General Goods", "folk_grocer", "larkwell", -20.2, 7.2, EAST, { vendor: "general" }, "I take coin, tusks and teeth. Not your own, love, not yet.", "Half this stock belonged to somebody. They'd want it used.");
 person("wren", "Sister Wren", "Herbalist", "folk_priestess", "larkwell", 17.4, 15, -2.6, { vendor: "herbs" }, "Drink all of it. The part that burns is the part that works.", "The chapel's always open. The roof saw to that when it came down.");
+if (HORSES) person("hettie", "Hettie Strang", "Horses", "folk_farmwife", "larkwell", 41.6, -6.4, -0.5, { vendor: "stables" }, "You don't choose a horse. You stand there, and one of them sighs.", "That one bites. That one doesn't, but she's thought about it.");
 person("pip", "Pip", "Nobody's Apprentice", "folk_child", "larkwell", -4.2, 6.2, 1.1, {}, "When I'm big I'm going to be a bear. Nobody digs up a bear.", "I counted the cobbles. I counted the people too. The cobbles are winning.");
 person("odo", "Odo Brannock", "Farmer", "folk_farmer", "goldmeadow", 4.5, -3, 2.4, {}, "The wheat doesn't care who's buried under it. I keep telling myself that.");
 person("marta", "Marta Brannock", "Farmer", "folk_farmwife", "goldmeadow", -4.2, 8.5, 2.2, {}, "He talks to the scarecrow. Lately he waits for it to finish.");
@@ -13612,15 +13703,15 @@ function steps(kind3, way2, every, gone3 = () => false) {
     left -= len;
   }
 }
-function along(kind3, corners, gaps = [], ox = 0, oz = 0) {
+function along(kind3, corners2, gaps = [], ox = 0, oz = 0) {
   const f = FOOTPRINTS[kind3], half = f.k === "box" ? f.hx : 1;
   let k = 0;
-  for (let i = 0; i + 1 < corners.length; i++) {
-    const [ax, az] = corners[i], [bx, bz] = corners[i + 1], len = hypot(bx - ax, bz - az), n2 = Math.max(1, Math.round(len / (half * 2))), yaw = atan2(-(bz - az), bx - ax);
+  for (let i = 0; i + 1 < corners2.length; i++) {
+    const [ax, az] = corners2[i], [bx, bz] = corners2[i + 1], len = hypot(bx - ax, bz - az), n2 = Math.max(1, Math.round(len / (half * 2))), yaw = atan2(-(bz - az), bx - ax);
     for (let j7 = 0; j7 < n2; j7++) if (!gaps.includes(k++)) put(kind3, ox + ax + (bx - ax) * (j7 + 0.5) / n2, oz + az + (bz - az) * (j7 + 0.5) / n2, yaw, len / n2 / (half * 2));
   }
 }
-function enclosure(cx, cz, outline, wall2, gate4, gates3, tower, corners, fallen2 = [], inset = 0) {
+function enclosure(cx, cz, outline, wall2, gate4, gates3, tower, corners2, fallen2 = [], inset = 0) {
   const g2 = FOOTPRINTS[gate4];
   if (g2.k !== "gate") throw new Error(`${gate4} is no gate`);
   gates3 = gates3.map(([dx, dz, yaw]) => {
@@ -13642,7 +13733,7 @@ function enclosure(cx, cz, outline, wall2, gate4, gates3, tower, corners, fallen
     run2(0, mid3 - g2.hx);
     run2(mid3 + g2.hx, len);
   });
-  for (const c2 of corners) {
+  for (const c2 of corners2) {
     const [dx, dz] = outline[c2], k = 1 - inset / hypot(dx, dz);
     put(tower, cx + dx * k, cz + dz * k, atan2(-dx, -dz));
   }
@@ -15324,13 +15415,13 @@ function arms(o, land3, reach, rng2) {
   }
   return out6;
 }
-function strayed(land3, points, by5, mid3, reach, rng2) {
+function strayed(land3, points, by5, mid3, reach, rng2, straight2 = 0) {
   const line5 = new Line(evenly(points, STEP3)), a = rng2() * 6.28, b2 = rng2() * 6.28, ease2 = (v) => {
     const t3 = Math.max(0, Math.min(1, v));
     return t3 * t3 * (3 - 2 * t3);
   };
   const bent = line5.points.map((p, i) => {
-    const s = line5.at[i], d = line5.dir(s, 5), k = by5 * (sin(s * 0.083 + a) * 0.66 + sin(s * 0.19 + b2) * 0.34) * (mid3 ? ease2((reach + 6 - far(p, mid3)) / 22) : ease2(s / 12) * ease2((line5.length - s) / 12));
+    const s = line5.at[i], d = line5.dir(s, 5), k = by5 * (sin(s * 0.083 + a) * 0.66 + sin(s * 0.19 + b2) * 0.34) * (mid3 ? ease2((reach + 6 - straight2 - far(p, mid3)) / 22) : ease2(s / 12) * ease2((line5.length - s) / 12));
     return { x: p.x + d.uz * k, z: p.z - d.ux * k };
   });
   return bent.map((p, i) => soaked(land3, p, 3) && !soaked(land3, line5.points[i], 0) ? line5.points[i] : p);
@@ -15399,6 +15490,7 @@ function passing(land3, net, reach, wall2, mid3, market) {
 function* layWays(o, land3, rng2) {
   const reach = REACH4[o.most], net = new Net(land3, o.most, o), mid3 = { x: o.x, z: o.z }, all6 = arms(o, land3, reach, rng2), [half, more2] = WIDTH("main", o.most);
   const strays = (...of) => Math.min(o.most >= 5 ? 2.3 : 2.9, of.some((a) => a.road) ? half + more2 * 0.2 - 0.3 : 9);
+  const avenue = o.most >= 6 ? 34 : 0;
   let pair2 = null, straight2 = -1;
   const lead = (p) => {
     const q = p[Math.min(p.length - 1, 7)];
@@ -15415,8 +15507,8 @@ function* layWays(o, land3, rng2) {
   const mains = [];
   if (pair2) {
     const [i, k] = pair2, a = all6[i], b2 = all6[k];
-    mains.push(net.add("main", strayed(land3, rounded([...[...a.points].reverse().filter((_, n2) => n2 % 3 === 0), ...b2.points.filter((_, n2) => n2 % 3 === 1)], 2), strays(a, b2), mid3, reach, rng2), 3, [true, true]));
-  } else if (all6[0]) mains.push(net.add("main", strayed(land3, all6[0].points, strays(all6[0]), mid3, reach, rng2), 3, [false, true]));
+    mains.push(net.add("main", strayed(land3, rounded([...[...a.points].reverse().filter((_, n2) => n2 % 3 === 0), ...b2.points.filter((_, n2) => n2 % 3 === 1)], 2), strays(a, b2), mid3, reach, rng2, avenue), 3, [true, true]));
+  } else if (all6[0]) mains.push(net.add("main", strayed(land3, all6[0].points, strays(all6[0]), mid3, reach, rng2, avenue), 3, [false, true]));
   yield;
   if (mains.length === 0) return { net, market: null, mains };
   const high = mains[0], market = o.most >= 3 ? marketAt(o, land3, high, all6.filter((_, i) => !pair2?.includes(i)).map((a) => lead(a.points)), rng2) : null;
@@ -15431,7 +15523,7 @@ function* layWays(o, land3, rng2) {
         start = mix2(q, market, wide2 / l);
         const away2 = { x: q.x + s * 11, z: q.z + c2 * 11 };
         while (skip < pts.length && far(pts[skip], mid3) < Math.max(far(away2, mid3) + 8, 20)) skip++;
-        mains.push(net.add("main", leaving(strayed(land3, rounded([start, { x: q.x + s, z: q.z + c2 }, away2, ...pts.slice(skip)], 2), strays(a), mid3, reach, rng2), market), 4, [false, true]));
+        mains.push(net.add("main", leaving(strayed(land3, rounded([start, { x: q.x + s, z: q.z + c2 }, away2, ...pts.slice(skip)], 2), strays(a), mid3, reach, rng2, avenue), market), 4, [false, true]));
         continue;
       }
     }
@@ -15440,7 +15532,7 @@ function* layWays(o, land3, rng2) {
       if (Math.abs(n2.s - high.line.near(mid3).s) < 45) start = high.line.on(n2.s);
       while (skip < pts.length - 6 && (far(pts[skip + 1], to) > far(start, to) || toRim(market.rim, pts[skip + 1]) < 6)) skip++;
     }
-    mains.push(net.add("main", leaving(strayed(land3, rounded([start, ...pts.slice(skip + 1)], 2), strays(a), mid3, reach, rng2), market), 4, [false, true]));
+    mains.push(net.add("main", leaving(strayed(land3, rounded([start, ...pts.slice(skip + 1)], 2), strays(a), mid3, reach, rng2, avenue), market), 4, [false, true]));
   }
   for (const q of passing(land3, net, reach, o.wall !== null, mid3, market)) net.add("main", strayed(land3, rounded(q.points.filter((_, i, l) => i % 3 === 0 || i === l.length - 1), 2), strays({ road: true }), null, 0, rng2), q.from, q.out);
   const ways2 = [...net.streets];
@@ -15620,6 +15712,25 @@ function marketAt(o, land3, high, others, rng2) {
   return worst > 40 ? null : best;
 }
 
+// packages/shared/src/town/views.ts
+function straightAhead(streets2, p, most3 = 110, open6) {
+  let best = 0;
+  for (const s of streets2) if (s.kind === "main") for (const way2 of [1, -1]) {
+    let run2 = 0;
+    for (let at9 = 3; at9 < s.line.length - 3; at9 += 3) {
+      const q = s.line.on(at9), l = far(p, q);
+      if (l < 14 || l > most3) continue;
+      const d = s.line.dir(at9, 6);
+      if (((p.x - q.x) * d.ux + (p.z - q.z) * d.uz) * way2 <= l * (open6 ? 0.95 : 0.9925)) continue;
+      let free3 = true;
+      if (open6) for (let k = 4; k < l - 7 && free3; k += 3) free3 = open6({ x: q.x + (p.x - q.x) * k / l, z: q.z + (p.z - q.z) * k / l }, k / l);
+      if (free3) run2 += 3;
+    }
+    best = Math.max(best, run2);
+  }
+  return best;
+}
+
 // packages/shared/src/town/plots.ts
 var TOWN2 = { front: { market: [4.95, 6.1], main: [4.95, 6.3], side: [5.2, 8.6], lane: [9.5, 15] }, deep: { market: 45, main: 45, side: 17, lane: 21 }, least: 9.6, narrow: 4.75 };
 var CITY = { front: { market: [4.9, 5.9], main: [4.9, 5.9], side: [4.9, 6.2], lane: [5, 7] }, deep: { market: 32, main: 30, side: 15, lane: 15 }, least: 9.6, narrow: 4.75 };
@@ -15654,6 +15765,8 @@ var NEEDS = {
   tomb_gate: { land: [16, 14], w: 14, d: 12, at: ["market", "main", "side"], near: 20 },
   tithe_barn: { land: [28, 30], w: 24, d: 26, at: ["lane", "main", "market"], near: 44, use: "yard" }
 };
+var LANDMARKS = ["mage_tower", "keep", "chapel", "guildhall"];
+var CORNERED = /* @__PURE__ */ new Set(["high_house", "gable_house", "townhouse", "fine_house"]);
 var LARGE = 1.45;
 var needOf = (k) => {
   const own4 = NEEDS[k];
@@ -15849,8 +15962,9 @@ function* cutPlots(o, ways2, rng2) {
     s.ok = s.ok.map((v, i) => v && far(spot5(s, i + 0.5, 0), o) < REACH4[o.most] + 9);
     stretches(s);
   }
-  const counts = /* @__PURE__ */ new Map();
-  for (const { kind: kind3, from: since2, if: spare } of askedFor(o)) {
+  const counts = /* @__PURE__ */ new Map(), asked2 = askedFor(o), high = o.most >= 6 ? LANDMARKS.find((k) => asked2.some((q) => q.kind === k)) : void 0, first = high ? asked2.findIndex((q) => q.kind === high) : -1;
+  if (first > 0) asked2.unshift(...asked2.splice(first, 1));
+  for (const { kind: kind3, from: since2, if: spare } of asked2) {
     if (spare && sides.reduce((n2, q) => n2 + q.free.reduce((m, [x, y]) => m + y - x, 0), 0) < cloth.front.main[1] * 7) continue;
     const then = since2 || o.stage;
     yield;
@@ -15859,14 +15973,15 @@ function* cutPlots(o, ways2, rng2) {
     const need = o.most <= 4 ? { ...plain, at: [.../* @__PURE__ */ new Set([...plain.at, "lane"])], w: plain.land?.[0] ?? plain.w + 4, d: plain.land?.[1] ?? plain.d + 5 } : plain;
     const nth = counts.get(kind3) ?? 0;
     counts.set(kind3, nth + 1);
+    const mark3 = kind3 === high && nth === 0, seat3 = mark3 ? { ...need, at: ["market", "main", "side", "lane"], near: 26 } : need;
     let best = null, worst = Infinity;
     for (const s of sides) {
-      const rank4 = need.at.indexOf(s.address);
+      const rank4 = seat3.at.indexOf(s.address);
       if (rank4 < 0 || s.from > then) continue;
       for (const [x, y] of s.free) for (let a = x; a + need.w <= y + 0.01; a += Math.min(2.5, Math.max(0.5, y - x - need.w))) {
         const m = spot5(s, a + need.w / 2, 0), d = far(m, mid3), end2 = need.gate ? REACH4[then] - 8 - d : 0;
         const other = plots.reduce((n2, p) => p.kind === kind3 ? Math.min(n2, far(p, m)) : n2, 80), corner4 = Math.min(a - x, y - a - need.w) < 0.6 ? 2 : 0, left = Math.min(a - x || 9, y - a - need.w || 9), waste = left < NARROW ? 4 : 0;
-        const score = rank4 * 14 + (need.gate ? Math.abs(end2) * 0.8 : Math.abs(d - need.near) * 0.5) + (80 - other) * 0.4 - corner4 + waste + rng2() * 3;
+        const score = rank4 * 14 + (need.gate ? Math.abs(end2) * 0.8 : Math.abs(d - seat3.near) * 0.5) + (80 - other) * 0.4 - corner4 + waste + rng2() * 3 - (mark3 ? Math.min(60, straightAhead(ways2.net.streets, spot5(s, a + need.w / 2, need.d / 2), 110, (c2) => net.edge(c2) < -0.2 || inMarket(c2))) * 1.4 : 0);
         if (score >= worst) continue;
         const q = fit(s, a, a + need.w, need.d - (o.most <= 4 ? 5 : 2), need.d + 3);
         if (!q) continue;
@@ -17028,7 +17143,7 @@ function over(m) {
     return mix2(on2(front, u), on2(back3, u), f);
   };
 }
-function setMarket(g2, m, o, wanted, r) {
+function setMarket(g2, m, o, wanted, r, streets2 = []) {
   const at9 = over(m), { yaw } = m, seed = () => Math.floor(r() * 1e8), has4 = (k) => wanted.includes(k);
   const put3 = (k, t3, f, turn3 = 0, opt = {}) => {
     const p = at9(t3, f);
@@ -17127,17 +17242,29 @@ function setMarket(g2, m, o, wanted, r) {
     door("tolbooth", hall2, 4, 0);
     g2.block({ ...hall2, yaw, hx: 4.2, hz: 2.8 });
   }
-  const proud = has4("statue") ? "statue" : has4("altar_stone") ? "altar_stone" : has4("fountain") ? "fountain" : "market_cross", cross2 = first(proud, [[0.58, 0.5], [0.56, 0.52]], 0, { large: true, gap: 0.2 });
+  const free3 = (p) => (g2.edge(p) < -0.2 || within(m.rim, p.x, p.z)) && !(hall2 && far(p, hall2) < 3.4);
+  const seen2 = o.stage >= 6 && streets2.length > 0, axis = !seen2 ? [] : Array.from({ length: 65 }, (_, i) => [0.24 + i % 13 * 0.05, 0.28 + Math.floor(i / 13) * 0.12]).map((q) => {
+    const p = at9(q[0], q[1]);
+    return { q, v: straightAhead(streets2, p, 110, free3) + straightAhead(streets2, p) * 0.2 - Math.abs(q[0] - 0.55) * 8 };
+  }).sort((a, b2) => b2.v - a.v).map((c2) => c2.q);
+  const proud = seen2 && has4("fountain") ? "fountain" : has4("statue") ? "statue" : has4("altar_stone") ? "altar_stone" : has4("fountain") ? "fountain" : "market_cross", cross2 = first(proud, [...axis, [0.58, 0.5], [0.56, 0.52]], 0, { large: true, gap: 0.2 });
   if (cross2) {
     const wide2 = proud === "fountain" ? 3.3 : 2.7;
     door(proud, cross2, wide2, 0);
     g2.keep(cross2.x, cross2.z, wide2);
   }
+  for (const k of ["statue", "altar_stone"]) if (seen2 && k !== proud && has4(k)) {
+    const c2 = first(k, axis, 0, { large: true, gap: 1.4 });
+    if (c2) {
+      door(k, c2, 2.7, 0);
+      g2.keep(c2.x, c2.z, 2.7);
+    }
+  }
   if (proud !== "market_cross") {
     const c2 = first("market_cross", [[0.36, 0.46], [0.4, 0.45]], 0, { gap: 0.2 });
     if (c2) g2.keep(c2.x, c2.z, 2.6);
   }
-  const water2 = has4("cistern") ? "cistern" : has4("well") ? "well" : has4("fountain") && proud !== "fountain" ? "fountain" : has4("campfire") ? "campfire" : null;
+  const water2 = has4("cistern") ? "cistern" : has4("well") ? "well" : has4("fountain") && proud !== "fountain" && !seen2 ? "fountain" : has4("campfire") ? "campfire" : null;
   if (water2) {
     const p = anywhere(water2, [[0.67, 0.8], [0.7, 0.2], [0.94, 0.78], [0.66, 0.2]]);
     if (p) {
@@ -17274,7 +17401,9 @@ function* townSteps(asked2, given, look4) {
     p.use = "orchard";
     green(g2, p, o);
   }
-  const spots2 = o.stage < 3 ? setCamp(g2, o, luck3("camp")) : market ? setMarket(g2, market, o, wanted.filter((k) => ON_MARKET.has(k)), luck3("market")) : bare(o);
+  const spots2 = o.stage < 3 ? setCamp(g2, o, luck3("camp")) : market ? setMarket(g2, market, o, wanted.filter((k) => ON_MARKET.has(k)), luck3("market"), here5) : bare(o);
+  yield;
+  if (o.stage >= 6) corners(g2, o);
   yield;
   for (const p of plots) {
     yield;
@@ -17332,7 +17461,7 @@ function tidy(g2) {
   const bad = (s) => solid(s) && ((g2.edge(s) < -0.26 || cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }, -0.05).some((p) => g2.edge(p) < -0.26)) && !STANDS_THERE.has(s.kind) || houses2.some((h) => h.s !== s && Math.abs(h.s.x - s.x) < 12 && Math.abs(h.s.z - s.z) < 12 && clash(cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }), h.q, 0) && !WALLS.has(s.kind)));
   for (const l of [g2.small, g2.structures]) for (let i = l.length - 1; i >= 0; i--) if (l[i].plot === void 0 && bad(l[i])) l.splice(i, 1);
 }
-var STANDS_THERE = /* @__PURE__ */ new Set(["lamp_post", "signpost", "rain_barrel", "sack_heap", "ale_pole", "bollard", "lane_arch"]);
+var STANDS_THERE = /* @__PURE__ */ new Set(["lamp_post", "signpost", "rain_barrel", "sack_heap", "ale_pole", "bollard", "lane_arch", "corner_front", "outer_stair"]);
 var WALLS = /* @__PURE__ */ new Set(["low_wall", "wattle", "hedge", "fence", "palisade", "stone_wall", "ale_pole"]);
 function trimmed(s, here5, plots, rim, o) {
   if (s.kind !== "main") return s;
@@ -17467,8 +17596,37 @@ function arches(g2, here5, o) {
         const [u, v] = seenFrom({ x: c2.x, z: c2.z, yaw }, q);
         return Math.abs(v) < 2.1 && Math.abs(u) < half + 1;
       })) continue;
-      if (g2.put("lane_arch", c2.x, c2.z, yaw, { s: (half + 0.08) / 1.9, seed: Math.floor(roll4 * 1e6), large: true, any: true })) break;
+      if (g2.put("lane_arch", c2.x, c2.z, yaw, { s: (half + 0.08) / 1.9, seed: Math.floor(roll4 * 1e6), large: true, any: true })) {
+        for (let i = g2.small.length - 1; i >= 0; i--) {
+          const q = g2.small[i];
+          if (q.kind !== "corner_front" && q.kind !== "outer_stair") continue;
+          const [u, v] = seenFrom({ x: c2.x, z: c2.z, yaw }, q);
+          if (Math.abs(v) < 3.6 && Math.abs(u) < half + 1.2) g2.small.splice(i, 1);
+        }
+        break;
+      }
     }
+  }
+}
+function corners(g2, o) {
+  const r = mulberry32(hashString(`${o.id}:corners`));
+  for (const s of g2.structures.filter((q) => q.plot !== void 0 && CORNERED.has(q.kind))) for (const k of [1, -1]) {
+    const { hx, hz } = halvesOf(s.kind, s.s), at9 = (u, v2) => from(s, k * (hx + u), v2), v = hz - 2.5, roll4 = r();
+    if ([-1.4, 0, 1.4].filter((q) => g2.edge(at9(1.2, v + q)) < 1.3).length < 2) continue;
+    let y = -Infinity;
+    for (const a of [-1, 0, 1]) for (const b2 of [-1, 0, 1]) {
+      const q = from(s, a * hx, b2 * hz);
+      y = Math.max(y, g2.land.height(q.x, q.z));
+    }
+    const free3 = (u, deep2) => {
+      const c2 = at9(u, v), box5 = cornersOf({ x: c2.x, z: c2.z, yaw: s.yaw + k * Math.PI / 2, hx: 1.55, hz: deep2 });
+      return ![...g2.structures, ...g2.small].some((q) => q !== s && FOOTPRINTS[q.kind].k !== "none" && Math.abs(q.x - c2.x) < 12 && Math.abs(q.z - c2.z) < 12 && clash(box5, cornersOf({ x: q.x, z: q.z, yaw: q.yaw, ...halvesOf(q.kind, q.s) }), 0)) && ![...g2.doors.values()].some((d) => far(d, c2) < 1.5);
+    }, yaw = s.yaw + k * Math.PI / 2, p = at9(0, v), more2 = { y: y + 0.02 };
+    if (roll4 < 0.3 && [-1.9, 0, 1.9].every((q) => g2.edge(at9(1.1, v - 0.4 + q)) > -0.4) && free3(0.62, 0.6)) {
+      const q = at9(0.62, v - 0.4);
+      if (g2.put("outer_stair", q.x, q.z, yaw, { seed: Math.floor(roll4 * 1e6), any: true, more: more2 })) continue;
+    }
+    if (free3(0.3, 0.22) && g2.put("corner_front", p.x, p.z, yaw, { seed: Math.floor(roll4 * 1e6), any: true, more: more2 })) g2.keep(at9(0.8, v).x, at9(0.8, v).z, 0.9);
   }
 }
 function lamps(g2, o) {
@@ -18756,7 +18914,7 @@ function valeGround(x, z2) {
 
 // packages/shared/src/vale/views.ts
 var mark = (id4, x, z2, low, top, wide2 = 3) => ({ id: id4, x, z: z2, low, top, wide: wide2 });
-var LANDMARKS = [
+var LANDMARKS2 = [
   mark("thornkeep", -34, -268, 4, 34, 36),
   mark("the mill", -112, 178, 9, 19, 7),
   mark("northwatch", -1, -88, 8, 17),
@@ -18826,7 +18984,7 @@ function openViews(trees, keep) {
   const gone3 = new Uint8Array(trees.length), stops = roadStops(26);
   for (const s of stops) for (const way2 of [1, -1]) {
     let best = null, worth2 = Infinity;
-    for (const m of LANDMARKS) {
+    for (const m of LANDMARKS2) {
       const sight = overLand(s.x, s.z, m);
       if (!sight) continue;
       const ahead3 = ((m.x - s.x) * s.ux + (m.z - s.z) * s.uz) * way2 / sight.far;
@@ -19011,6 +19169,14 @@ var valeColliders = () => colliders ??= [
   ...deepWater()
 ];
 var VALE_ROAD_ENDS = VALE_ROADS.map((r) => r.points.at(-1));
+var rooms = null;
+function insideValeHouse(x, z2) {
+  rooms ??= VALE_STRUCTURES.flatMap((s) => {
+    const r = roomOf(s);
+    return r ? [{ s, r }] : [];
+  });
+  return rooms.some(({ s, r }) => Math.abs(s.x - x) < 16 && Math.abs(s.z - z2) < 16 && onFloor(s, r, x, z2));
+}
 
 // packages/shared/src/aggro.ts
 var OPEN = 1.8;
@@ -23095,7 +23261,7 @@ function region3(draft2) {
       look: d.look,
       area: realmId(id4, d.at),
       lines: d.lines,
-      ...d.vendor ? { vendor: vendor(d.vendor) } : {},
+      ...d.vendor ? { vendor: vendor(d.vendor) } : HORSE_DEALERS.has(realmId(id4, n2)) ? { vendor: "stables" } : {},
       ...d.trainer ? { trainer: d.trainer } : {},
       ...d.inn ? { inn: true } : {},
       ...d.stable ? { stable: true } : {},
@@ -53428,10 +53594,10 @@ function subtract(list14, cut) {
   return list14.flatMap(([a, b2]) => cut[1] <= a || cut[0] >= b2 ? [[a, b2]] : [...cut[0] > a ? [[a, cut[0]]] : [], ...cut[1] < b2 ? [[cut[1], b2]] : []]);
 }
 function buildGround(def2, solid) {
-  const pieces = def2.floors.map(pieceOf), rooms = new Map(def2.rooms.map((r) => [r.id, r]));
+  const pieces = def2.floors.map(pieceOf), rooms2 = new Map(def2.rooms.map((r) => [r.id, r]));
   const cells5 = /* @__PURE__ */ new Map();
   for (const p of pieces) {
-    if (!rooms.has(p.def.room)) throw new Error(`floor in unknown room ${p.def.room}`);
+    if (!rooms2.has(p.def.room)) throw new Error(`floor in unknown room ${p.def.room}`);
     for (let cx = Math.floor((p.minX - 0.5) / CELL3); cx <= Math.floor((p.maxX + 0.5) / CELL3); cx++) for (let cz = Math.floor((p.minZ - 0.5) / CELL3); cz <= Math.floor((p.maxZ + 0.5) / CELL3); cz++) {
       const k = keyOf2(cx, cz), list14 = cells5.get(k);
       if (list14) list14.push(p);
@@ -53465,7 +53631,7 @@ function buildGround(def2, solid) {
   };
   const roomAt = (x, z2) => {
     const p = pieceAt(x, z2);
-    return p ? rooms.get(p.def.room) : null;
+    return p ? rooms2.get(p.def.room) : null;
   };
   const walls = [], ledges = [], lintels = [];
   for (const p of pieces) for (const e of p.edges) {
@@ -53478,7 +53644,7 @@ function buildGround(def2, solid) {
       if (!c2 || (c2[1] - c2[0]) * e.len <= 1e-3) continue;
       open6 = subtract(open6, c2);
       along4.push(c2);
-      const mine = rooms.get(p.def.room), theirs = rooms.get(q.def.room);
+      const mine = rooms2.get(p.def.room), theirs = rooms2.get(q.def.room);
       if (mine.top <= theirs.top + 0.3) continue;
       const n2 = Math.max(1, Math.round((c2[1] - c2[0]) * e.len / 0.5));
       let since2 = -1;
@@ -53495,7 +53661,7 @@ function buildGround(def2, solid) {
     for (const [t0, t1] of open6) {
       if ((t1 - t0) * e.len < 0.05) continue;
       const [ax, az] = at9(t0), [bx, bz] = at9(t1);
-      walls.push({ ax, az, bx, bz, nx: -e.nx, nz: -e.nz, ya: height2(ax + e.nx * -OUT10, az + e.nz * -OUT10), yb: height2(bx + e.nx * -OUT10, bz + e.nz * -OUT10), top: rooms.get(p.def.room).top, room: p.def.room });
+      walls.push({ ax, az, bx, bz, nx: -e.nx, nz: -e.nz, ya: height2(ax + e.nx * -OUT10, az + e.nz * -OUT10), yb: height2(bx + e.nx * -OUT10, bz + e.nz * -OUT10), top: rooms2.get(p.def.room).top, room: p.def.room });
     }
     for (const [t0, t1] of along4) {
       const n2 = Math.max(1, Math.ceil((t1 - t0) * e.len / 2));
@@ -56942,6 +57108,7 @@ var THING_WORK = Object.fromEntries(Object.values(THINGS17).map((t3) => [`use_${
 var FIND_WORK = Object.fromEntries(FIND_KIND_IDS.map((k) => [`use_find_${k}`, work(`use_find_${k}`, FIND_KINDS[k].doing, FIND_KINDS[k].ms)]));
 var WORLD_ABILITIES = {
   ...THING_WORK,
+  mount_up: work("mount_up", "Getting on", RIDE.climbMs),
   /** In the holds of the Host (server/src/world/war/hands.ts). A blow in between, and it burns on. */
   use_host_fire: work("use_host_fire", "Putting out the fire", 5e3),
   use_host_wagon: work("use_host_wagon", "Going through the wagon", 2600),
@@ -58665,6 +58832,7 @@ var list11 = [
   good2("bone", "Old Bone", "junk", "Nobody asks whose.", 0, 14),
   good2("coinage", "Dead King's Penny", "junk", "The face on it is gone.", 0, 28),
   good2("ashrag", "Scorched Rag", "junk", "It was a banner once.", 0, 10),
+  ...STEEDS.map((h) => good2(h.good, h.name, "horse", h.desc, h.price, 0, { t: "ride", body: h.body }, RIDE.level)),
   ...BOOKS.flatMap((b2) => Object.values(b2.goods)),
   ...FIND_GOODS
 ];
@@ -58719,6 +58887,7 @@ var VENDORS17 = {
   inn: { id: "inn", title: "The Gilded Lark", goods: ["bread", "stew"], gear: [] },
   fish: { id: "fish", title: "Hesk's Smokehouse", goods: ["trout"], gear: [] },
   peddler: { id: "peddler", title: "Whatever Fell Off the Cart", goods: ["bread", "potion", "swift", "bark"], gear: rack(["ember"], [5, "uncommon"], [8, "rare"]) },
+  stables: { id: "stables", title: "Strang's Stables", goods: HORSES ? STEEDS.map((h) => h.good) : [], gear: [] },
   ...Object.assign({}, ...BOOKS.map((b2) => b2.vendors))
 };
 var stock = /* @__PURE__ */ new Map();
@@ -59858,60 +60027,60 @@ var worldOf = (person3) => person3.includes(":") ? "continent" : "briarvale";
 // packages/shared/src/sense/cover.ts
 var COVER = {
   abbey_arch: [-3.11, 3.11, -1.71, 1.94],
-  abbey_front: [-5.67, 5.66, -2.94, 2.72],
-  abbey_pillar: [-1.33, 1.91, -1.54, 1.77],
+  abbey_front: [-5.67, 5.67, -2.94, 2.72],
+  abbey_pillar: [-1.33, 1.95, -1.54, 1.8],
   abbey_saint: [-0.65, 0.65, -0.65, 0.65],
   abbey_tomb: [-0.85, 1.5, -1.45, 1.63],
   abbey_tower: [-3.07, 3.07, -3.07, 3.07],
   abbey_wall: [-3.02, 3.02, -1.94, 2.06],
-  ale_pole: [-0.07, 1.46, -0.37, 0.25],
+  ale_pole: [-0.07, 1.5, -0.38, 0.27],
   alley_arch: [-2, 1.63, -0.87, 1.09],
   altar_stone: [-1.91, 2.07, -1.46, 1.52],
   angel_statue: [-1.18, 1.18, -0.75, 0.75],
-  anvil_block: [-0.63, 0.62, -0.34, 0.33],
+  anvil_block: [-0.63, 0.62, -0.35, 0.34],
   apple_heap: [-1.73, 1.59, -1.3, 1.64],
-  apple_ladder: [-1.17, 1.12, -1.21, 1.06],
-  archery_butt: [-0.68, 0.68, -0.49, 0.9],
-  armory: [-3.76, 3.76, -3.3, 4.47],
-  aunt_stone: [-2.24, 2.2, -1.7, 1.7],
+  apple_ladder: [-1.17, 1.12, -1.26, 1.06],
+  archery_butt: [-0.68, 0.68, -0.54, 0.9],
+  armory: [-3.76, 3.76, -3.31, 4.47],
+  aunt_stone: [-2.24, 2.2, -1.7, 1.71],
   awning: [-1.8, 1.8, -1.46, 1.57],
-  bandit_tent: [-1.9, 1.9, -1.82, 1.75],
-  banner: [-0.5, 0.5, -0.08, 0.13],
-  barge: [-2.21, 2.21, -6.64, 6.79],
-  barn: [-4.96, 5.28, -6.62, 7.8],
+  bandit_tent: [-2, 2, -1.89, 1.79],
+  banner: [-0.5, 0.5, -0.09, 0.13],
+  barge: [-2.21, 2.21, -6.64, 6.81],
+  barn: [-4.96, 5.29, -6.62, 7.8],
   barrels: [-0.76, 0.81, -0.88, 1],
   barricade: [-2.19, 2, -0.68, 0.53],
-  barrow_door: [-4.12, 4.23, -0.73, 1.28],
+  barrow_door: [-4.12, 4.23, -0.73, 1.29],
   basket_heap: [-1.64, 1.69, -1.39, 1.4],
   bean_row: [-2.13, 2.06, -0.74, 0.72],
   bee_bole: [-2.59, 2.52, -0.18, 0.73],
   bench: [-0.9, 0.9, -0.21, 0.21],
-  blind_light: [-3.53, 3.53, -3.54, 4.3],
+  blind_light: [-3.53, 3.53, -3.55, 4.3],
   boardwalk: [-1.2, 1.22, -3, 3],
-  boat: [-1.44, 1.44, -4.6, 6.39],
+  boat: [-1.46, 1.46, -4.6, 6.39],
   bollard: [-0.17, 0.17, -0.17, 0.17],
-  bone_pile: [-1.99, 1.57, -1.48, 1.6],
-  bone_totem: [-0.99, 1.01, -0.46, 0.7],
+  bone_pile: [-1.99, 1.58, -1.48, 1.6],
+  bone_totem: [-0.99, 1.01, -0.47, 0.72],
   bramble: [-3.17, 2.71, -3.17, 2.7],
   bread_oven: [-1.64, 1.64, -1.58, 1.58],
   bridge: [-2.48, 2.48, -1.27, 1.27],
-  broad_step: [-2.73, 2.75, -0.8, 0.67],
-  broken_tower: [-4.97, 5.03, -5.27, 5.04],
+  broad_step: [-2.74, 2.75, -0.83, 0.67],
+  broken_tower: [-5.01, 5.03, -5.27, 5.04],
   burnt_barn: [-5.58, 5.41, -5.15, 5.15],
   burnt_frame: [-3.37, 3.56, -3.09, 3.58],
   burnt_house: [-3.83, 3.86, -2.6, 3.38],
-  burrow_hut: [-2.02, 1.96, -2.07, 2.02],
+  burrow_hut: [-2.02, 1.99, -2.07, 2.03],
   byre: [-3.36, 3.36, -2.82, 2.83],
   cage: [-1.19, 1.19, -1.16, 1.21],
   cage_wagon: [-1.91, 3.72, -1.71, 1.7],
   campfire: [-0.81, 0.82, -0.81, 0.81],
   candle_boats: [-1.9, 1.9, -0.38, 0.44],
-  candle_cluster: [-0.84, 0.85, -0.92, 0.79],
+  candle_cluster: [-0.85, 0.85, -0.92, 0.8],
   carpet_roof: [-4.75, 4.8, -3.5, 3.5],
   cart: [-0.99, 0.99, -1.79, 1.93],
   carved_post: [-0.32, 0.32, -0.31, 0.36],
   castle_gate: [-4.92, 4.92, -3.3, 5.5],
-  castle_tower: [-3.15, 3.15, -3.05, 3.13],
+  castle_tower: [-3.17, 3.17, -3.07, 3.14],
   castle_wall: [-3.02, 3.02, -1.63, 1.58],
   chapel: [-3.29, 4.74, -4.96, 7.06],
   chest_stack: [-2.05, 1.78, -0.4, 1.52],
@@ -59920,108 +60089,109 @@ var COVER = {
   cider_press: [-1.5, 2.22, -1.15, 1.76],
   cinder_citadel: [-10.49, 10.51, -10.5, 10.5],
   cistern: [-2.2, 2.21, -2.2, 2.21],
-  clamp: [-4.47, 4.59, -4.48, 4.84],
-  cliff: [-4.13, 4.25, -4.02, 4.04],
+  clamp: [-4.47, 4.59, -4.48, 4.85],
+  cliff: [-4.15, 4.25, -4.02, 4.08],
   coal_sacks: [-1.49, 1.52, -0.45, 1.15],
-  cocoon: [-1.19, 1.17, -1.17, 1.21],
+  cocoon: [-1.33, 1.3, -1.3, 1.35],
   cold_frame: [-1.03, 1.03, -0.82, 0.61],
-  colossus_head: [-2.63, 2.87, -2.47, 2.45],
+  colossus_head: [-2.66, 2.87, -2.48, 2.47],
   compost: [-0.98, 0.98, -0.52, 0.52],
   cord_wood: [-2.16, 2.16, -0.56, 0.56],
   corn: [-2.37, 2.29, -1.48, 1.44],
+  corner_front: [-1.66, 1.66, -0.12, 0.91],
   cottage: [-3.55, 3.6, -3.45, 4.16],
   crane: [-1.1, 1.32, -1.46, 4.7],
   crates: [-0.83, 0.92, -0.65, 0.83],
   crib_wall: [-2.38, 2.42, -1.4, 0.24],
-  crow_tree: [-0.31, 0.44, -0.33, 0.4],
+  crow_tree: [-0.33, 0.44, -0.35, 0.4],
   crypt: [-2.81, 3.23, -3.35, 7.98],
-  cut_face: [-3.94, 3.93, -3.6, 2.75],
-  cut_stones: [-1.48, 1.5, -1.36, 1.4],
-  dark_keep: [-6.33, 6.33, -5.83, 6.46],
+  cut_face: [-3.94, 3.95, -3.6, 2.77],
+  cut_stones: [-1.51, 1.54, -1.4, 1.44],
+  dark_keep: [-6.33, 6.33, -5.85, 6.47],
   dock: [-1.14, 1.71, -3.9, 7.1],
   door_wall: [-2.11, 2.11, -0.19, 0.24],
   dovecote: [-0.11, 0.11, -0.11, 0.11],
-  drawn_clamp: [-3.47, 3.52, -3.59, 3.5],
+  drawn_clamp: [-3.5, 3.56, -3.62, 3.52],
   driftwood: [-4.31, 3.82, -0.94, 0.92],
   drowned_spire: [-2.89, 3.23, -2.95, 3.16],
-  drowned_wheel: [-8.05, 8.05, -1.04, 1.02],
-  drying_sail: [-2.22, 4.25, -1.65, 1.46],
+  drowned_wheel: [-8.13, 8.13, -1.04, 1.02],
+  drying_sail: [-2.32, 4.32, -1.72, 1.52],
   duckboard: [-1.81, 1.82, -0.71, 0.73],
   dug_pit: [-3.95, 1.95, -2.48, 1.6],
   dung_heap: [-1.41, 1.59, -1.2, 1.2],
   ember_brazier: [-0.51, 0.51, -0.45, 0.59],
   f_asking: [-1.2, 1.2, -0.87, 0.89],
   f_basin: [-1.17, 1.17, -1.17, 1.19],
-  f_bell: [-0.82, 0.58, -0.1, 0.19],
+  f_bell: [-0.82, 0.59, -0.1, 0.19],
   f_bones: [-2.17, 2.18, -3.15, 4.31],
   f_bottle: [-0.73, 0.82, -0.74, 0.47],
   f_cairn: [-1.25, 1.2, -1.2, 1.2],
-  f_carved: [-0.88, 0.88, -0.71, 0.72],
-  f_cloak: [-0.39, 0.96, -1.26, 0.92],
+  f_carved: [-0.88, 0.89, -0.71, 0.72],
+  f_cloak: [-0.41, 0.96, -1.26, 0.95],
   f_dice: [-0.8, 0.8, -0.43, 0.43],
-  f_dugout: [-0.87, 0.95, -0.81, 0.91],
+  f_dugout: [-0.88, 0.95, -0.81, 0.91],
   f_fruit: [-0.93, 1.02, -1.08, 0.96],
   f_goat: [-0.26, 1.01, -0.67, 1.04],
   f_grave: [-0.68, 0.67, -0.26, 2.2],
   f_herb: [-0.41, 0.42, -0.41, 0.42],
-  f_hive: [-0.51, 0.53, -0.48, 0.55],
+  f_hive: [-0.55, 0.55, -0.5, 0.55],
   f_idol: [-0.86, 0.86, -0.7, 0.87],
-  f_lookout: [-0.94, 0.34, -0.24, 0.54],
-  f_mound: [-2.76, 2.79, -2.67, 2.76],
+  f_lookout: [-0.94, 0.34, -0.24, 0.57],
+  f_mound: [-2.79, 2.83, -2.7, 2.76],
   f_nest: [-1.56, 1.5, -1.51, 1.6],
-  f_notice: [-0.6, 0.64, -0.11, 0.24],
+  f_notice: [-0.6, 0.64, -0.12, 0.24],
   f_ore: [-1.21, 1.21, -1.16, 1.08],
   f_page: [-0.27, 0.31, -0.26, 0.32],
-  f_pennant: [-0.38, 0.39, -0.45, 0.43],
+  f_pennant: [-0.4, 0.39, -0.45, 0.43],
   f_raft: [-1.37, 1.05, -1.8, 1.79],
-  f_ribbons: [-1.8, 1.72, -1.77, 1.91],
+  f_ribbons: [-1.81, 1.72, -1.77, 1.92],
   f_ribs: [-1.42, 1.42, -2.9, 3.27],
   f_rod: [-1.18, 1.01, -0.75, 2.98],
   f_shrine: [-0.75, 0.75, -0.6, 0.93],
   f_snare: [-0.6, 0.62, -0.24, 0.54],
   f_spill: [-1.24, 1.36, -1.48, 1.59],
-  f_strongbox: [-0.49, 0.54, -0.4, 0.5],
+  f_strongbox: [-0.55, 0.58, -0.43, 0.55],
   f_trapdoor: [-0.98, 0.98, -0.95, 0.95],
-  f_wagon: [-2.31, 2.31, -2.12, 3.79],
+  f_wagon: [-2.31, 2.31, -2.12, 3.85],
   f_winch: [-1.17, 1.31, -10, 1.62],
-  face_post: [-0.51, 0.51, -0.5, 0.89],
+  face_post: [-0.53, 0.53, -0.5, 0.9],
   faceless_lord: [-3.93, 4, -3.21, 3.42],
-  fallen_bell: [-1.1, 1.27, -1.12, 1.1],
+  fallen_bell: [-1.14, 1.27, -1.14, 1.13],
   fallen_oak: [-4.9, 11.43, -3.84, 2.63],
-  felled: [-3.77, 3.82, -3.7, 4.11],
+  felled: [-3.77, 3.85, -3.7, 4.15],
   fence: [-2.03, 2.03, -0.14, 0.16],
-  ferry_post: [-1.26, 1.26, -3.08, 10.18],
+  ferry_post: [-1.26, 1.26, -3.08, 10.32],
   field: [-6.1, 6.07, -5.06, 5.12],
   fine_house: [-2.71, 3.05, -2.99, 3.72],
   fish_rack: [-1.45, 1.45, -0.31, 0.31],
   flower_bed: [-1.23, 1.23, -1.26, 1.26],
   flower_border: [-1.37, 1.37, -0.52, 0.55],
   fold_wall: [-2.44, 2.03, -0.54, 0.58],
-  fountain: [-2.65, 2.65, -2.65, 2.65],
-  free_banner: [-0.54, 0.69, -0.47, 0.48],
+  fountain: [-2.66, 2.66, -2.66, 2.66],
+  free_banner: [-0.54, 0.69, -0.47, 0.49],
   free_shelter: [-2, 2, -1.76, 1.5],
-  frozen_tower: [-4.29, 3.46, -3.78, 2.91],
-  frozen_wall: [-3.13, 3.32, -1.79, 1.79],
+  frozen_tower: [-4.31, 3.47, -3.79, 2.91],
+  frozen_wall: [-3.16, 3.33, -1.81, 1.8],
   fruit_wall: [-1.97, 1.94, -0.54, 0.54],
   gable_house: [-2.51, 2.93, -4.77, 5.82],
   garden: [-2.72, 2.72, -1.6, 1.6],
   garden_bush: [-1.66, 1.49, -1.67, 1.43],
   garden_gate: [-0.84, 0.84, -1.07, 0.1],
   gate_post: [-0.34, 0.34, -0.34, 0.34],
-  gibbet: [-0.59, 1.83, -0.57, 0.66],
+  gibbet: [-0.66, 1.83, -0.57, 0.75],
   glow_post: [-0.76, 0.76, -0.46, 0.46],
-  grand_spire: [-6.22, 6.22, -6.21, 6.7],
+  grand_spire: [-6.23, 6.23, -6.23, 6.7],
   grand_stand: [-5.09, 5.09, -2.78, 2.04],
   grave_light: [-0.43, 0.41, -0.44, 0.43],
-  gravestone: [-0.43, 0.52, -0.25, 1.87],
-  great_bell: [-2.75, 2.75, -2.25, 2.25],
-  grind_stone: [-0.3, 0.44, -0.37, 0.37],
+  gravestone: [-0.43, 0.52, -0.25, 1.88],
+  great_bell: [-2.78, 2.78, -2.3, 2.3],
+  grind_stone: [-0.3, 0.44, -0.38, 0.38],
   guildhall: [-5.29, 5.33, -4.16, 5.53],
   hand_cart: [-0.44, 0.44, -1.1, 1.51],
   harbour_house: [-4.76, 4.67, -3.48, 5.06],
-  harvest_wagon: [-1.56, 1.62, -2.98, 5.21],
-  hay_cover: [-2.72, 3.5, -2.75, 2.69],
-  haystack: [-1.77, 1.64, -1.59, 1.66],
+  harvest_wagon: [-1.57, 1.63, -2.98, 5.21],
+  hay_cover: [-2.72, 3.54, -2.75, 2.69],
+  haystack: [-1.77, 1.64, -1.59, 1.67],
   hedge: [-2.18, 2.21, -0.74, 0.73],
   hedge_arch: [-3.57, 3.57, -0.85, 1.13],
   hen_house: [-0.93, 0.93, -0.7, 1.53],
@@ -60036,30 +60206,30 @@ var COVER = {
   host_barracks: [-5.86, 5.86, -2.7, 3.47],
   host_bastion: [-3.32, 3.32, -3.32, 3.4],
   host_bastion_cold: [-3.32, 3.32, -3.32, 3.32],
-  host_beacon: [-2.33, 1.84, -2.24, 2.32],
+  host_beacon: [-2.35, 1.85, -2.26, 2.34],
   host_beacon_cold: [-3.51, 4.46, -5.44, 3.05],
   host_board: [-0.97, 0.89, -0.11, 0.16],
   host_cage: [-1.17, 1.17, -1.5, 1.81],
   host_cage_open: [-1.17, 1.4, -1.5, 1.81],
-  host_crane: [-1.36, 1.36, -1.38, 5.73],
+  host_crane: [-1.37, 1.37, -1.38, 5.73],
   host_dump: [-2.26, 2.29, -1.42, 1.37],
   host_engine: [-1.78, 1.78, -2.9, 2.9],
   host_engine_burnt: [-2.24, 2.26, -4.03, 2.81],
   host_forge: [-3.34, 3.27, -2.69, 2.69],
-  host_gate: [-4.85, 4.87, -3.2, 0.97],
-  host_gate_burnt: [-4.91, 5.19, -1.55, 3.05],
+  host_gate: [-4.86, 4.87, -3.2, 0.97],
+  host_gate_burnt: [-4.96, 5.19, -1.55, 3.05],
   host_gatehouse: [-7.34, 7.34, -2.14, 2.5],
   host_gatehouse_free: [-7.34, 7.34, -2.14, 2.5],
-  host_hall: [-7.39, 7.39, -5.39, 7.6],
-  host_hall_burnt: [-7.39, 7.4, -5.39, 8.1],
+  host_hall: [-7.4, 7.4, -5.4, 7.6],
+  host_hall_burnt: [-7.4, 7.4, -5.4, 8.1],
   host_hearth: [-1.22, 1.72, -1.24, 1.53],
-  host_hearth_out: [-1.25, 1.5, -1.4, 1.52],
+  host_hearth_out: [-1.25, 1.5, -1.4, 1.53],
   host_kiln: [-3.68, 4.49, -3.72, 3.99],
-  host_kiln_cold: [-5.03, 5.29, -5.25, 5.01],
-  host_palisade: [-3.09, 3.16, -1.79, 0.54],
+  host_kiln_cold: [-5.03, 5.33, -5.25, 5.03],
+  host_palisade: [-3.09, 3.16, -1.84, 0.61],
   host_palisade_burnt: [-3.24, 3.21, -0.99, 1.76],
-  host_pavilion: [-4.22, 4.22, -4.02, 5.16],
-  host_pit: [-5.64, 5.62, -5.78, 5.16],
+  host_pavilion: [-4.31, 4.31, -4.11, 5.16],
+  host_pit: [-5.7, 5.68, -5.84, 5.27],
   host_post: [-0.68, 0.77, -0.58, 0.9],
   host_pots: [-1.16, 1.25, -1, 1.13],
   host_rack: [-1.2, 1.2, -0.16, 0.58],
@@ -60069,198 +60239,199 @@ var COVER = {
   host_tent: [-2.76, 2.76, -2.95, 3.38],
   host_tent_burnt: [-2.36, 1.98, -2.2, 2.64],
   host_tollbar: [-4.26, 3.25, -0.23, 0.54],
-  host_tower: [-1.7, 1.7, -1.69, 2.3],
-  host_tower_burnt: [-1.79, 2.16, -2.45, 2.65],
+  host_tower: [-1.71, 1.71, -1.7, 2.32],
+  host_tower_burnt: [-1.8, 2.16, -2.45, 2.65],
   host_wagon: [-1.22, 1.22, -2.05, 3.21],
-  host_wall: [-3.03, 3.05, -1.27, 1.74],
-  host_wall_broken: [-3.27, 3.38, -2.64, 2.73],
+  host_wall: [-3.03, 3.05, -1.28, 1.74],
+  host_wall_broken: [-3.27, 3.38, -2.67, 2.77],
   hull_house: [-1.99, 2.08, -3.56, 4.25],
-  hung_flock: [-1.96, 1.97, -0.53, 0.53],
-  husband_post: [-0.5, 0.63, -0.29, 0.29],
-  ice_throne: [-2.29, 2.41, -1.6, 1.58],
+  hung_flock: [-1.96, 1.97, -0.54, 0.54],
+  husband_post: [-0.5, 0.64, -0.29, 0.37],
+  ice_throne: [-2.29, 2.41, -1.61, 1.6],
   inn: [-6.36, 6.36, -4.61, 4.42],
   iron_fence: [-2.12, 2.12, -0.17, 0.17],
   jetty: [-1.35, 1.35, -1.83, 1.82],
-  keep: [-14.63, 14.69, -9.64, 9.67],
-  kiln_gate: [-18.17, 18.17, -6.33, 6.56],
-  kiln_great: [-15.08, 15.08, -15.04, 20.86],
-  kiln_seat: [-22.28, 22.28, -20.27, 28.91],
-  kiln_stack: [-3.23, 3.23, -3.25, 3.7],
+  keep: [-14.67, 14.7, -9.68, 9.68],
+  kiln_gate: [-18.18, 18.18, -6.33, 6.56],
+  kiln_great: [-15.08, 15.08, -15.04, 21.01],
+  kiln_seat: [-22.32, 22.32, -20.33, 29.03],
+  kiln_stack: [-3.26, 3.26, -3.27, 3.7],
   kiln_tower: [-6.11, 6.11, -6.11, 6.46],
-  kiln_wall: [-8.1, 8.1, -3.39, 5.6],
-  lake_gate: [-4.05, 4.06, -0.78, 0.81],
-  lamp_post: [-0.18, 0.18, -0.18, 0.18],
+  kiln_wall: [-8.1, 8.1, -3.4, 5.63],
+  lake_gate: [-4.05, 4.06, -0.79, 0.81],
+  lamp_post: [-0.19, 0.19, -0.19, 0.19],
   lane_arch: [-2.27, 2.27, -1.43, 1.43],
-  lantern_tree: [-1.33, 1.33, -3.03, 3.07],
-  lava_forge: [-3.61, 3.61, -3.04, 3.04],
+  lantern_tree: [-1.37, 1.37, -3.03, 3.07],
+  lava_forge: [-3.65, 3.65, -3.07, 3.07],
   lavender: [-2.77, 2.69, -1.56, 1.55],
-  living_arch: [-3.35, 3.38, -0.92, 0.96],
-  lodge: [-4.18, 4.16, -3.87, 4.42],
+  living_arch: [-3.36, 3.39, -1.07, 1.08],
+  lodge: [-4.18, 4.16, -3.87, 4.43],
   log_pile: [-1.41, 1.34, -0.85, 0.84],
   log_step: [-1.4, 1.35, -0.52, 0.22],
   long_pier: [-1.4, 1.38, -7.01, 7.01],
   long_table: [-2.8, 3.65, -1.4, 1.4],
   longhouse: [-6.22, 6.2, -4.08, 4.46],
-  loot_pile: [-1.16, 0.99, -0.9, 0.96],
+  loot_pile: [-1.16, 0.99, -0.9, 0.97],
   low_wall: [-2.01, 2.02, -0.27, 0.33],
-  mage_tower: [-3.2, 3.2, -3.21, 3.55],
+  mage_tower: [-3.22, 3.22, -3.23, 3.55],
   market: [-2, 2, -1.04, 1.54],
-  market_cross: [-1.74, 1.74, -1.74, 1.73],
+  market_cross: [-1.75, 1.75, -1.76, 1.73],
   marsh_lantern: [-0.39, 0.76, -0.1, 0.1],
   mead_hall: [-4.5, 4.5, -8.5, 8.5],
-  mill_wheel: [-1.45, 1.45, -5.93, 3.54],
-  mine_entrance: [-3.5, 3.59, -2.01, 2.7],
-  mother_hive: [-2.16, 2.16, -2.17, 2.35],
-  mud_house: [-2.98, 2.98, -2.58, 4.09],
+  mill_wheel: [-1.45, 1.45, -5.93, 3.57],
+  mine_entrance: [-3.5, 3.59, -2.02, 2.7],
+  mother_hive: [-2.17, 2.17, -2.17, 2.35],
+  mud_house: [-2.99, 2.99, -2.59, 4.09],
   name_wall: [-2.3, 2.51, -0.2, 0.33],
-  net_rack: [-1.7, 1.7, -0.22, 0.38],
+  net_rack: [-1.7, 1.7, -0.24, 0.38],
   notice_board: [-1.25, 1.25, -0.43, 0.43],
   oak_stair: [-5, 5.18, -5.03, 4.8],
-  obelisk: [-2.14, 1.15, -1.15, 1.86],
+  obelisk: [-2.15, 1.15, -1.15, 1.92],
   obsidian_gate: [-5.59, 5.59, -1.62, 1.68],
-  obsidian_tower: [-2.29, 2.29, -2.29, 2.29],
-  obsidian_wall: [-2.51, 2.51, -0.93, 0.98],
+  obsidian_tower: [-2.43, 2.43, -2.43, 2.43],
+  obsidian_wall: [-2.51, 2.51, -0.94, 0.98],
   ogre_table: [-2.64, 3, -1.55, 3.64],
   old_stone: [-1.26, 1.14, -1.16, 1.09],
   open_shelf: [-2.46, 2.46, -0.36, 0.38],
   ore_cart: [-0.86, 0.73, -1.01, 1.01],
-  osier_rack: [-1.8, 1.8, -0.82, 0.83],
-  outlook: [-2.57, 2.57, -4.1, 7.1],
+  osier_rack: [-1.8, 1.8, -0.94, 0.94],
+  outer_stair: [-2.09, 2.09, -0.6, 0.55],
+  outlook: [-2.59, 2.59, -4.1, 7.1],
   palisade: [-2.55, 2.52, -1.13, 0.32],
   palisade_gate: [-3.61, 3.61, -2.72, 0.63],
   pay_wagon: [-2.56, 4.62, -2.07, 3.55],
   peat_bank: [-3.71, 3.71, -1.77, 2.55],
-  pelt_rack: [-1.2, 1.2, -0.26, 0.24],
-  penny_hand: [-1.6, 1.9, -1.5, 1.5],
+  pelt_rack: [-1.2, 1.2, -0.27, 0.25],
+  penny_hand: [-1.6, 1.91, -1.5, 1.5],
   pig_sty: [-1.77, 1.79, -1.4, 1.34],
   pit_gate: [-4.36, 4.39, -0.77, 1],
   plank_bridge: [-1.98, 1.98, -6.11, 6.11],
   plank_walk: [-0.8, 0.79, -2, 1.99],
   planter_box: [-0.79, 0.82, -0.29, 0.36],
-  pond: [-5.65, 4.87, -4.06, 4.82],
+  pond: [-5.68, 4.89, -4.08, 4.84],
   produce: [-1.1, 1.1, -0.45, 0.45],
   pump: [-0.4, 0.64, -0.2, 0.75],
-  quay: [-2.03, 2.03, -0.02, 0.72],
+  quay: [-2.03, 2.03, -0.02, 0.86],
   quay_wall: [-2.52, 2.52, -0.94, 0.94],
   queue_rail: [-2, 2, -0.06, 0.06],
   rain_barrel: [-0.37, 0.37, -0.37, 0.36],
   red_thread: [-3.31, 3.2, -0.11, 0.17],
   reed_bittern: [-1.05, 1.13, -2.92, 1.31],
   reed_hut: [-2.95, 2.95, -2.93, 2.93],
-  reed_stand: [-2.64, 2.57, -0.39, 0.47],
-  rider_tent: [-3.22, 3.22, -2.17, 2.9],
-  root_house: [-4.11, 4.04, -4.04, 4.01],
+  reed_stand: [-2.65, 2.59, -0.4, 0.47],
+  rider_tent: [-3.26, 3.25, -2.29, 3],
+  root_house: [-4.14, 4.07, -4.07, 4.05],
   root_plate: [-6.29, 5.32, -11.71, 2.21],
   rope_bridge: [-0.97, 0.97, -8.32, 8.32],
   rose_arch: [-1.41, 1.47, -0.71, 0.7],
   rosette_post: [-0.62, 0.63, -0.11, 0.19],
-  round_tower: [-2.35, 2.35, -2.36, 2.33],
+  round_tower: [-2.36, 2.36, -2.37, 2.34],
   rowboat: [-0.69, 0.69, -1.85, 1.86],
   rubble: [-1.33, 1.23, -1.31, 1.25],
   ruin_house: [-2.8, 2.8, -2.3, 2.58],
   ruin_wall: [-2.37, 2.38, -1.22, 1.24],
-  rune_stone: [-0.94, 0.94, -0.8, 0.81],
+  rune_stone: [-0.99, 1, -0.83, 0.87],
   sack_heap: [-0.64, 0.58, -0.42, 0.71],
-  salt_arch: [-5.56, 5.73, -1.4, 1.38],
-  sash_mast: [-3.71, 3.71, -3.71, 3.71],
-  scaffold: [-2.15, 2.15, -1.06, 1.65],
+  salt_arch: [-5.66, 5.73, -1.4, 1.42],
+  sash_mast: [-3.81, 3.81, -3.81, 3.81],
+  scaffold: [-2.15, 2.15, -1.07, 1.73],
   scarecrow: [-1.14, 1.1, -0.41, 0.4],
   serpent_pillar: [-1.58, 1.46, -1.42, 1.44],
-  shear_legs: [-3.18, 3.18, -7.2, 3.25],
+  shear_legs: [-3.18, 3.18, -7.2, 3.29],
   shed: [-1.37, 1.37, -1.09, 1.76],
   shield_rail: [-2.1, 2.1, -0.08, 0.35],
   signpost: [-0.74, 1.1, -1, 1.1],
   silk_shroud: [-2.33, 2.61, -2.28, 2.22],
-  silk_tree: [-13.37, 13.14, -14.41, 14.11],
+  silk_tree: [-13.49, 13.25, -14.5, 14.23],
   skep: [-0.47, 0.47, -0.43, 0.44],
   skull_gate: [-2.72, 2.81, -0.29, 0.29],
-  sluice: [-3, 3, -2.49, 0.36],
-  smithy: [-3.76, 3.74, -3.23, 3.31],
+  sluice: [-3.01, 3.01, -2.59, 0.36],
+  smithy: [-3.76, 3.74, -3.34, 3.31],
   sod_hut: [-2.87, 2.86, -2.82, 2.74],
   sow_nest: [-4.15, 3.53, -3.62, 3.35],
-  spike_gate: [-4.64, 4.64, -0.57, 0.57],
-  spike_wall: [-2.5, 2.55, -0.45, 0.87],
+  spike_gate: [-4.74, 4.74, -0.57, 0.57],
+  spike_wall: [-2.5, 2.55, -0.49, 0.87],
   spirit_poles: [-0.92, 0.88, -0.85, 0.9],
   spring_head: [-4.41, 4.25, -3.68, 1.66],
-  stables: [-5.46, 5.49, -4.01, 4.01],
+  stables: [-5.47, 5.49, -4.01, 4.01],
   stair_tower: [-4.65, 4.66, -4.66, 4.65],
   statue: [-1.2, 1.2, -1.2, 1.2],
   steps: [0, 0, 0, 0],
-  stilt_house: [-2.9, 2.89, -3.05, 3.15],
-  stilt_hut: [-1.96, 1.96, -2.59, 2.51],
+  stilt_house: [-2.9, 2.89, -3.05, 3.2],
+  stilt_hut: [-1.96, 1.96, -2.59, 2.55],
   stocks: [-1.11, 1.11, -0.92, 0.09],
   stone_bench: [-0.93, 0.93, -0.25, 0.25],
   stone_bridge: [-4.31, 4.34, -7.09, 7.09],
   stone_gate: [-4.88, 4.88, -3.3, 1.55],
   stone_shepherd: [-1.43, 1.39, -1.36, 1.42],
   stone_sled: [-1.8, 5.01, -1.34, 1.16],
-  stone_wall: [-2.51, 2.51, -0.74, 1.06],
-  stopped_whirl: [-4.69, 5.18, -5.24, 5.1],
+  stone_wall: [-2.51, 2.51, -0.74, 1.08],
+  stopped_whirl: [-4.69, 5.2, -5.24, 5.1],
   store: [-4.36, 4.36, -3.21, 3.52],
-  storehouse: [-4.21, 4.21, -3.52, 4.57],
+  storehouse: [-4.21, 4.21, -3.53, 4.57],
   straw_ewe: [-0.76, 0.76, -0.38, 0.38],
-  straw_king: [-2.61, 2.56, -2.6, 2.47],
+  straw_king: [-2.68, 2.62, -2.68, 2.54],
   street_sign: [-0.18, 1.09, -0.18, 0.95],
-  string_house: [-2.96, 2.97, -2.46, 3.26],
-  sunk_coach: [-2.75, 2.82, -2.88, 2.67],
-  sunk_house: [-4.31, 4.88, -3.06, 5.56],
+  string_house: [-2.97, 2.97, -2.46, 3.26],
+  sunk_coach: [-2.79, 2.89, -2.88, 2.69],
+  sunk_house: [-4.36, 4.88, -3.06, 5.56],
   tavern_table: [-1.05, 1.05, -0.77, 0.77],
   temple_face: [-2.72, 2.61, -2.65, 2.59],
-  temple_gate: [-4.43, 4.42, -1.85, 1.86],
+  temple_gate: [-4.45, 4.43, -1.88, 1.88],
   temple_stair: [-5.7, 6.17, -5.63, 6.71],
   temple_wall: [-3.62, 3.55, -1.77, 1.79],
-  tent: [-1.61, 1.61, -1.45, 2.64],
+  tent: [-1.61, 1.61, -1.45, 2.76],
   terrace_step: [-0.8, 0.8, -0.52, 0.18],
-  thorn_arch: [-7.53, 8.11, -2.43, 2.4],
+  thorn_arch: [-7.53, 8.13, -2.49, 2.4],
   thorn_wall: [-2.22, 2.12, -2.16, 2.26],
   throne_ruin: [-2.6, 2.6, -1.13, 1],
-  tithe_barn: [-7.36, 7.36, -4.29, 6.12],
+  tithe_barn: [-7.36, 7.36, -4.3, 4.84],
   tithe_desk: [-2.45, 1.6, -1.45, 0.87],
   tithe_heap: [-1.7, 1.76, -1.25, 1.45],
-  tithe_scale: [-5.55, 1.64, -1.35, 1.35],
-  tolbooth: [-4.2, 4.2, -2.76, 4.56],
-  tomb_column: [-1.39, 1.89, -1.71, 1.89],
-  tomb_gate: [-6.74, 6.54, -1.72, 3.15],
-  tomb_guardian: [-2.02, 2.17, -3.82, 3.72],
-  tomb_steps: [-7.16, 7.25, -6.89, 7.09],
-  tomb_wall: [-3.57, 3.34, -2.04, 1.71],
+  tithe_scale: [-5.78, 1.67, -1.38, 1.38],
+  tolbooth: [-4.25, 4.25, -2.76, 4.56],
+  tomb_column: [-1.39, 1.9, -1.71, 1.9],
+  tomb_gate: [-6.74, 6.59, -1.72, 3.15],
+  tomb_guardian: [-2.07, 2.21, -3.87, 3.74],
+  tomb_steps: [-7.28, 7.25, -6.9, 7.13],
+  tomb_wall: [-3.63, 3.4, -2.05, 1.75],
   tool_rack: [-0.9, 0.9, -0.05, 0.2],
   topiary: [-2.48, 1.92, -1.01, 1.01],
-  tor_stack: [-7.24, 7.07, -5.43, 5.21],
-  townhouse: [-2.81, 2.98, -2.88, 4.07],
+  tor_stack: [-7.24, 7.07, -5.43, 5.23],
+  townhouse: [-2.81, 2.99, -2.88, 4.07],
   training_dummy: [-0.97, 0.76, -0.38, 0.38],
-  tread_crane: [-1.63, 1.65, -3.3, 1.5],
-  tree_house: [-2.99, 3.16, -2.91, 3.05],
-  tree_ring: [-2.87, 2.87, -2.87, 2.87],
-  triple_tree: [-4.03, 4.03, -0.83, 6.19],
+  tread_crane: [-1.64, 1.65, -3.3, 1.5],
+  tree_house: [-3.06, 3.21, -2.93, 3.1],
+  tree_ring: [-2.88, 2.88, -2.88, 2.88],
+  triple_tree: [-4.05, 4.05, -0.85, 6.19],
   trough: [-1.1, 1.1, -0.45, 0.45],
   veg_bed: [-1.83, 1.83, -0.69, 0.73],
   wagon_house: [-2.01, 2.01, -2.55, 4.01],
-  waiting_sail: [-4.17, 4.17, -3.5, 3.5],
-  wallow: [-3.38, 3.38, -2.73, 2.66],
-  war_banner: [-0.73, 0.74, -0.13, 0.15],
-  war_table: [-2.5, 2.5, -2.1, 2.17],
-  war_tent: [-2.16, 2.05, -2.08, 1.9],
+  waiting_sail: [-4.22, 4.22, -3.61, 3.61],
+  wallow: [-3.51, 3.51, -2.74, 2.67],
+  war_banner: [-0.73, 0.74, -0.14, 0.15],
+  war_table: [-2.5, 2.5, -2.1, 2.19],
+  war_tent: [-2.21, 2.14, -2.16, 1.94],
   warehouse: [-5.05, 5.07, -4.07, 6.24],
   wash_line: [-1.9, 1.9, -0.31, 0.31],
   watch_beacon: [-3.31, 3.34, -3.31, 3.25],
   watch_house: [-3.16, 3.18, -2.98, 4.01],
-  watch_kettle: [-0.97, 2.38, -0.84, 1.02],
-  watchtower: [-1.24, 1.25, -1.25, 1.78],
+  watch_kettle: [-1.04, 2.38, -0.89, 1.02],
+  watchtower: [-1.24, 1.26, -1.26, 1.8],
   wattle: [-1.54, 1.55, -0.11, 0.11],
-  waystone: [-1.54, 1.54, -1.54, 1.52],
+  waystone: [-1.55, 1.55, -1.56, 1.53],
   weapon_rack: [-1.1, 1.1, -0.36, 0.36],
   web_gate: [-6.21, 6.21, -0.44, 1.11],
   web_veil: [-6.21, 6.21, -0.44, 1.11],
-  web_wall: [-3.82, 3.82, -0.33, 0.46],
+  web_wall: [-3.86, 3.86, -0.33, 0.47],
   well: [-1.35, 1.35, -1.27, 1.27],
   wheel_post: [-0.38, 0.38, -0.38, 0.38],
-  wind_hurdle: [-1.68, 1.68, -1.06, 0.12],
+  wind_hurdle: [-1.68, 1.68, -1.13, 0.12],
   wind_tower: [-1.43, 1.43, -1.43, 1.43],
   windmill: [-2.92, 2.92, -2.92, 3.01],
   wood_bridge: [-1.67, 1.7, -5.01, 5.01],
-  worksite: [-3.4, 3.4, -2.8, 4.05],
-  wreck_prow: [-2.38, 2.38, -0.54, 2.85],
+  worksite: [-3.4, 3.4, -2.8, 4.14],
+  wreck_prow: [-2.44, 2.44, -0.57, 2.86],
   yard_gate: [-1.64, 1.8, -1.43, 0.76],
   yurt: [-3.01, 3.01, -2.96, 4.5]
 };
@@ -63600,7 +63771,7 @@ function line2(kind3, ax, az, bx, bz, r, lost2 = 0, size = 1) {
   for (let i = 0; i < n2; i++) if (!r || r() >= lost2) out6.push([kind3, ax + (bx - ax) * (i + 0.5) / n2, az + (bz - az) * (i + 0.5) / n2, yaw, len / n2 / (hx * 2)]);
   return out6;
 }
-var round9 = (kind3, corners, r, lost2 = 0, size = 1) => corners.slice(1).flatMap(([x, z2], i) => line2(kind3, corners[i][0], corners[i][1], x, z2, r, lost2, size));
+var round9 = (kind3, corners2, r, lost2 = 0, size = 1) => corners2.slice(1).flatMap(([x, z2], i) => line2(kind3, corners2[i][0], corners2[i][1], x, z2, r, lost2, size));
 var some2 = (kind3, spots2, r, size = 1, more2 = 0) => spots2.map(([x, z2, s]) => [kind3, x + j(r, 0.5), z2 + j(r, 0.5), any2(r), (s ?? 1) * size + r() * more2]);
 var plot = (r, x, z2, more2 = null) => [["field", x, z2, j(r, 0.05), 1.35], ...more2 ? [[more2, x + j(r, 4), z2 + j(r, 3), any2(r)]] : []];
 var strips = (r, x, z2, n2, rows5, more2 = []) => Array.from({ length: rows5 }, (_, k) => {
@@ -67989,7 +68160,7 @@ function isQuiet(x, z2, most3 = QUIET_M + 8) {
 var NONE9 = [];
 
 // packages/shared/src/realm/bake.ts
-var PLAN_VERSION = 33;
+var PLAN_VERSION = 34;
 var GROUNDS_VERSION = 23;
 var TOWN_VERSION = 11;
 var short = (_key, v) => typeof v === "number" && !Number.isInteger(v) ? Math.round(v * 1e3) / 1e3 : v;
@@ -68872,13 +69043,13 @@ function hubErrands(hub) {
   for (const v of hub.villagers) out6.push({ ...v, yaw: atan2(hub.square.x - v.x, hub.square.z - v.z), doing: "watch", early: 1, day: 2, late: 2 });
   return out6;
 }
-var BODIES = ["villager", "folk_farmer", "folk_farmwife", "folk_carter", "folk_grocer", "folk_farmwife", "folk_miner", "folk_peddler", "villager", "folk_trapper", "folk_farmwife", "folk_monk"];
+var BODIES2 = ["villager", "folk_farmer", "folk_farmwife", "folk_carter", "folk_grocer", "folk_farmwife", "folk_miner", "folk_peddler", "villager", "folk_trapper", "folk_farmwife", "folk_monk"];
 var LOCALS = { jadewater: ["lizard_hunter", "lizard_shaman"], sunscar: ["nomad_archer", "nomad_seer"], skerrow: ["folk_fisher"], frostmere: ["folk_trapper", "folk_fisher"], sallowfen: ["folk_fisher"], cinderlands: ["folk_miner"], wyrmspine: ["wyrmkin"] };
-var HUB_BODIES = [.../* @__PURE__ */ new Set([...BODIES, "folk_child", ...Object.values(LOCALS).flat()])];
+var HUB_BODIES = [.../* @__PURE__ */ new Set([...BODIES2, "folk_child", ...Object.values(LOCALS).flat()])];
 function hubFolk(id4, region4, hub) {
   const homes2 = hubErrands(hub).filter((q) => q.home).length, n2 = Math.min(30, Math.max(hub.villagers.length, hub.r < 25 ? 3 : Math.round(hub.r / 3))), own4 = LOCALS[region4];
   return Array.from({ length: n2 }, (_, i) => {
-    const dice5 = mulberry32(hashString(`${id4} folk ${i}`)), child = hub.r > 34 && i > 0 && i % 9 === 0, body = child ? "folk_child" : own4 && i % 3 === 1 ? own4[Math.floor(dice5() * own4.length)] : BODIES[Math.floor(dice5() * BODIES.length)];
+    const dice5 = mulberry32(hashString(`${id4} folk ${i}`)), child = hub.r > 34 && i > 0 && i % 9 === 0, body = child ? "folk_child" : own4 && i % 3 === 1 ? own4[Math.floor(dice5() * own4.length)] : BODIES2[Math.floor(dice5() * BODIES2.length)];
     return { key: `folk ${id4} ${i}`, body, home: homes2 > 0 ? i % homes2 : null, owl: !child && i % 3 === 0, pace: (child ? 1.9 : 1.1) + dice5() * 0.5 };
   });
 }
@@ -90052,14 +90223,14 @@ function addAdminRoutes(router, o) {
   const secret = o.token === null ? null : digest2(o.token);
   const requests = createRateLimiter({ perMinute: 240, burst: 120 }, o.rateLimitScale);
   const failures = createRateLimiter({ perMinute: 6, burst: 10 }, o.rateLimitScale);
-  const refuse18 = (wait) => {
+  const refuse19 = (wait) => {
     if (wait > 0) throw new ApiError("rate_limited", `Too many tries. Wait ${wait} seconds, then try again.`, wait);
   };
   const authorize = (req) => {
     if (!secret) throw new ApiError("not_found", "The admin API is not enabled on this server.");
     const address = clientAddress(req, o.trustProxy);
-    refuse18(failures.peek(address));
-    refuse18(requests.take(address));
+    refuse19(failures.peek(address));
+    refuse19(requests.take(address));
     if (!timingSafeEqual(digest2(bearerToken(req) ?? ""), secret)) {
       failures.take(address);
       o.log(`admin API: wrong or missing token from ${address}`);
@@ -92233,13 +92404,13 @@ var SALVAGE = 0.5;
 var sayOf = (s, id4) => s.steward?.id === id4 ? "steward" : s.helpers.some((h) => h.id === id4) ? "helper" : null;
 function canClaim(s, who3, clockMs) {
   const founder = s.founder?.id === who3.id, early = clockMs - s.foundedAt < FOUNDER_DAYS * DAY_MS, cost3 = founder && early ? 0 : stageDef(s.stage).claim;
-  const refuse18 = (text4) => ({ ok: false, cost: cost3, text: text4 });
-  if (s.steward) return refuse18(s.steward.id === who3.id ? "You run this place." : `${s.steward.name} runs this place.`);
-  if (s.stage < 3) return refuse18("There is nothing here to run yet. It has to be a hamlet first.");
-  if (who3.runs !== null) return refuse18(`You already run ${who3.runs}. One is plenty.`);
-  if (s.founder && !founder && early) return refuse18(`${s.founder.name} founded it, and has the first word for some days yet.`);
-  if (who3.standing < CLAIM_STANDING) return refuse18(`They hardly know you. Do more around here first (${Math.floor(who3.standing)} of ${CLAIM_STANDING}).`);
-  if (who3.coins < cost3) return refuse18("You cannot pay for it.");
+  const refuse19 = (text4) => ({ ok: false, cost: cost3, text: text4 });
+  if (s.steward) return refuse19(s.steward.id === who3.id ? "You run this place." : `${s.steward.name} runs this place.`);
+  if (s.stage < 3) return refuse19("There is nothing here to run yet. It has to be a hamlet first.");
+  if (who3.runs !== null) return refuse19(`You already run ${who3.runs}. One is plenty.`);
+  if (s.founder && !founder && early) return refuse19(`${s.founder.name} founded it, and has the first word for some days yet.`);
+  if (who3.standing < CLAIM_STANDING) return refuse19(`They hardly know you. Do more around here first (${Math.floor(who3.standing)} of ${CLAIM_STANDING}).`);
+  if (who3.coins < cost3) return refuse19("You cannot pay for it.");
   return { ok: true, cost: cost3, text: "It is yours if you want it." };
 }
 var incomeOf = (s) => Math.round(stageDef(s.stage).residents * 1.4 * s.tax * (isOpen(s, "market") ? 1.25 : 1));
@@ -92283,18 +92454,18 @@ function lotsFor(s, def2) {
   return plan2.lots.filter((l) => l.kind === def2.lot && l.from <= s.stage && !busy2.has(l.name)).map((l) => l.name);
 }
 function canBuild(s, kind3, lot2) {
-  const def2 = BUILDINGS[kind3], refuse18 = (text4) => ({ ok: false, text: text4 });
-  if (!def2) return refuse18("Nobody knows how to build that.");
-  if (s.stage < def2.from) return refuse18(`That takes ${stageDef(def2.from).a}.`);
-  if (s.built.some((b2) => b2.kind === kind3)) return refuse18("There is one already.");
-  if (s.works.some((w) => w.kind === kind3)) return refuse18("They are working on it.");
-  if (def2.needs && !s.built.some((b2) => b2.kind === def2.needs)) return refuse18(`First comes ${BUILDINGS[def2.needs].name.toLowerCase()}.`);
-  if (def2.lot === "shore" && !planOf2(s).shore) return refuse18("There is no water here that carries a ship.");
-  if (s.works.length >= worksOf(s)) return refuse18("All hands are busy.");
-  if (s.owed > 0) return refuse18("First the bills.");
-  if (s.treasury < def2.cost) return refuse18("The treasury cannot pay for that.");
+  const def2 = BUILDINGS[kind3], refuse19 = (text4) => ({ ok: false, text: text4 });
+  if (!def2) return refuse19("Nobody knows how to build that.");
+  if (s.stage < def2.from) return refuse19(`That takes ${stageDef(def2.from).a}.`);
+  if (s.built.some((b2) => b2.kind === kind3)) return refuse19("There is one already.");
+  if (s.works.some((w) => w.kind === kind3)) return refuse19("They are working on it.");
+  if (def2.needs && !s.built.some((b2) => b2.kind === def2.needs)) return refuse19(`First comes ${BUILDINGS[def2.needs].name.toLowerCase()}.`);
+  if (def2.lot === "shore" && !planOf2(s).shore) return refuse19("There is no water here that carries a ship.");
+  if (s.works.length >= worksOf(s)) return refuse19("All hands are busy.");
+  if (s.owed > 0) return refuse19("First the bills.");
+  if (s.treasury < def2.cost) return refuse19("The treasury cannot pay for that.");
   const free3 = lotsFor(s, def2), at9 = lot2 !== void 0 && free3.includes(lot2) ? lot2 : lot2 === void 0 ? free3[0] : void 0;
-  return at9 === void 0 ? refuse18(free3.length === 0 ? "There is no lot left for it." : "That lot is taken.") : { ok: true, text: def2.does, lot: at9 };
+  return at9 === void 0 ? refuse19(free3.length === 0 ? "There is no lot left for it." : "That lot is taken.") : { ok: true, text: def2.does, lot: at9 };
 }
 var worksOf = (s) => stageDef(s.stage).works + (isOpen(s, "seat") ? 1 : 0);
 function advanceWorks(s, ms2) {
@@ -92344,15 +92515,15 @@ function fitBuildings(s) {
   });
 }
 function canStudy(s, track3) {
-  const def2 = TRACKS3[track3], refuse18 = (text4) => ({ ok: false, text: text4 });
-  if (!def2) return refuse18("Nobody has heard of that.");
+  const def2 = TRACKS3[track3], refuse19 = (text4) => ({ ok: false, text: text4 });
+  if (!def2) return refuse19("Nobody has heard of that.");
   const step6 = (s.policy[track3] ?? 0) + 1;
-  if (s.study) return refuse18("One thing after the other.");
-  if (step6 > TOP_STEP) return refuse18("There is nothing left to learn about that.");
-  if (!isOpen(s, def2.needs)) return refuse18(`That takes ${BUILDINGS[def2.needs].name.toLowerCase()} with its doors open.`);
-  if (stepsTaken(s.policy) >= policyRoom(s.stage, isOpen(s, "seat"))) return refuse18(s.stage < STAGES2.length - 1 ? "The place is too small to be known for more." : "It is known for enough.");
+  if (s.study) return refuse19("One thing after the other.");
+  if (step6 > TOP_STEP) return refuse19("There is nothing left to learn about that.");
+  if (!isOpen(s, def2.needs)) return refuse19(`That takes ${BUILDINGS[def2.needs].name.toLowerCase()} with its doors open.`);
+  if (stepsTaken(s.policy) >= policyRoom(s.stage, isOpen(s, "seat"))) return refuse19(s.stage < STAGES2.length - 1 ? "The place is too small to be known for more." : "It is known for enough.");
   const { cost: cost3 } = studyCost(step6);
-  return s.treasury < cost3 ? { ...refuse18("The treasury cannot pay for that."), cost: cost3 } : { ok: true, text: def2.steps[step6 - 1], cost: cost3 };
+  return s.treasury < cost3 ? { ...refuse19("The treasury cannot pay for that."), cost: cost3 } : { ok: true, text: def2.steps[step6 - 1], cost: cost3 };
 }
 
 // packages/shared/src/settlements/tasks.ts
@@ -92661,8 +92832,9 @@ function everySince(trail, since2, test) {
 function getMoveSpeed(e) {
   if (e.state === "dead") return 0;
   switch (e.kind) {
+    // On a horse it is the horse that runs: what makes one's own feet quicker does not help it. What slows both does.
     case "player":
-      return PLAYER_SPEED * e.mods.speed * (1 + talentMods(e.talents).self.speed) * (e.carrying === null ? 1 : CARRY_SPEED) * e.haste;
+      return PLAYER_SPEED * (isSteed(e.mount) ? RIDE.pace * Math.min(1, e.mods.speed) : e.mods.speed * (1 + talentMods(e.talents).self.speed)) * (e.carrying === null ? 1 : CARRY_SPEED) * e.haste;
     // What cannot walk cannot run either.
     case "enemy":
       return e.def.speed === 0 ? 0 : (e.def.speed + (e.def.chaseSpeed - e.def.speed) * e.ai.rush) * e.mods.speed;
@@ -93127,248 +93299,6 @@ function takeOut(zone2, e, what, err) {
 }
 var describeFault = ({ what, e, err }) => `${what} failed${e ? ` for ${e.name} (${e.kind} ${e.id}${e.kind === "player" && e.characterId ? `, character ${e.characterId}` : ""}, level ${e.level}, at ${e.move?.x?.toFixed(1)}, ${e.move?.z?.toFixed(1)})` : ""}: ${err instanceof Error ? err.stack : String(err)}`;
 
-// packages/server/src/world/growth.ts
-var CAPPED_NOTICE_EVERY_MS = 10 * 6e4;
-function giveNodeXp(w, id4, amount2, by5 = null) {
-  const before2 = w.states[id4].owner;
-  const g2 = mutateNodes(w, (states) => addNodeXp(states, id4, amount2 * nodeXpMult(w, id4)));
-  const s = w.states[id4], { name: name3 } = NODES[id4];
-  if (g2.ruinCleared) cry(w, `${name3} has been reclaimed from the ruins!`);
-  else if (g2.tierUp) cry(w, before2 === "player" ? `${name3} has grown into a ${describeNode(s)}!` : `Settlers have raised a ${describeNode(s)} at ${name3}!`);
-  if (g2.cappedBy) tellCapped(w, id4, g2.cappedBy, by5);
-}
-function tellCapped(w, id4, blocker, by5) {
-  const { zone: zone2 } = w;
-  if (zone2.now < (w.cappedAt[id4] ?? 0)) return;
-  w.cappedAt[id4] = zone2.now + CAPPED_NOTICE_EVERY_MS;
-  const s = w.states[id4], big = w.states[blocker];
-  const text4 = `${NODES[id4].name} cannot grow past ${TIER_NAMES[s.tier]} while ${NODES[blocker].name} is a ${TIER_NAMES[big.tier]}.`;
-  for (const p of zone2.players.values()) if (p === by5 || nodeAt(p.move.x, p.move.z) === id4) p.outbox.push({ t: "notice", text: text4, kind: "zone" });
-}
-
-// packages/server/src/world/siegeQuests.ts
-var TEMPLATES = ["supply", "sabotage", "clear"];
-function offerSiegeQuest(w, s, template, source2 = "system", custom2) {
-  const def2 = siegeQuest(s.record.id, s.quests.length + 1, template, s.record.nodeId, custom2);
-  s.quests = s.quests.map((q2) => q2.open && q2.def.kind === def2.kind ? closed(w, q2) : q2);
-  const q = { def: def2, source: source2, open: true };
-  s.quests.push(q);
-  w.war.unsaved.quests.add(q);
-  return def2;
-}
-function closed(w, q) {
-  const done3 = { ...q, open: false };
-  w.war.unsaved.quests.delete(q);
-  w.war.unsaved.quests.add(done3);
-  return done3;
-}
-function closeQuests(w, s) {
-  s.quests = s.quests.map((q) => q.open ? closed(w, q) : q);
-}
-function siegeQuestsFor(w, node4, p) {
-  const s = siegeAt(w, node4);
-  if (!s || !isRunning(s)) return [];
-  return s.quests.filter((q) => q.open).map(({ def: def2 }) => p.quests.active.find((q) => q.def.siegeId === def2.siegeId && q.def.kind === def2.kind)?.def ?? def2);
-}
-function renewQuest(w, s, def2) {
-  if (!s.quests.some((q) => q.open && q.def.id === def2.id)) return;
-  offerSiegeQuest(w, s, def2.kind.slice("siege_".length));
-}
-var findSiegeQuest = (w, id4) => {
-  for (const s of w.war.sieges) for (const q of s.quests) if (q.def.id === id4) return q.def;
-  return null;
-};
-function dropStaleQuests(w, p) {
-  const stale = p.quests.active.filter((q) => {
-    if (!q.def.siegeId || q.status === "ready") return false;
-    const s = siegeById(w, q.def.siegeId);
-    return !s || !isRunning(s);
-  });
-  if (stale.length === 0) return;
-  if (stale.some((q) => q.def.id === p.carrying)) dropCrate(p);
-  replaceActive(p, p.quests.active.filter((q) => !stale.includes(q)));
-}
-
-// packages/server/src/world/questLog.ts
-var findQuest = (p, id4) => p.quests.active.find((q) => q.def.id === id4);
-var questsAt = (w, id4, p) => [...siegeQuestsFor(w, id4, p), ...standing3(id4, w.states[id4])];
-var made4 = /* @__PURE__ */ new Map();
-function standing3(id4, s) {
-  const key12 = `${id4}:${s.owner}:${s.ruined}`;
-  let list14 = made4.get(key12);
-  if (!list14) made4.set(key12, list14 = nodeQuests(id4, s));
-  return list14;
-}
-function standingQuest(id4) {
-  for (const node4 of NODE_IDS) {
-    if (!id4.endsWith(`:${node4}`)) continue;
-    for (const ruined of [false, true]) {
-      const def2 = nodeQuests(node4, { ruined, owner: "player" }).find((q) => q.id === id4);
-      if (def2) return def2;
-    }
-  }
-  return null;
-}
-function replaceActive(p, active) {
-  p.quests = { ...p.quests, active };
-}
-function addProgress(p, id4, n2) {
-  const q = findQuest(p, id4);
-  if (!q || q.status === "ready") return null;
-  const progress2 = Math.max(0, Math.min(q.def.objective.count, q.progress + n2));
-  const next3 = { ...q, progress: progress2, status: progress2 >= q.def.objective.count ? "ready" : "active" };
-  replaceActive(p, p.quests.active.map((x) => x === q ? next3 : x));
-  return next3;
-}
-function creditKill(p, e) {
-  const where = nodeAt(e.move.x, e.move.z);
-  for (const q of p.quests.active) {
-    const o = q.def.objective;
-    if (q.status === "ready" || o.t !== "kill" || q.def.node !== where || o.enemy !== null && o.enemy !== e.def.id) continue;
-    addProgress(p, q.def.id, 1);
-  }
-}
-function dropCrate(p) {
-  p.carrying = null;
-}
-function goalOf(zone2, p, q, engine) {
-  if (q.status === "ready") {
-    const { x: x2, z: z3 } = nodePoints(q.def.giver).giver;
-    return { x: x2, z: z3, r: 4 };
-  }
-  const o = q.def.objective;
-  if (o.t === "interact") {
-    const e = zone2.npcs.get(engine ?? -1);
-    return e ? { x: e.move.x, z: e.move.z, r: 4 } : null;
-  }
-  if (o.t !== "deliver") return null;
-  const role = p.carrying === q.def.id ? "storehouse_chest" : "supply_crate";
-  const at9 = p.carrying === q.def.id ? o.to : o.from;
-  for (const id4 of zone2.living?.people[at9] ?? []) {
-    const e = zone2.npcs.get(id4);
-    if (e?.role === role) return { x: e.move.x, z: e.move.z, r: 3 };
-  }
-  const { x, z: z2 } = nodePoints(at9).storehouse;
-  return { x, z: z2, r: 4 };
-}
-var told2 = /* @__PURE__ */ new WeakMap();
-var AIM_EVERY_TICKS = 20;
-function aimAt(zone2, p, now) {
-  const q = p.quests.active.find((o) => o.status === "active" && o.def.objective.t === "interact");
-  if (!q || !zone2.living) return null;
-  const old = now === null ? void 0 : zone2.npcs.get(now);
-  if (old?.node === q.def.node && old.state !== "dead") return now;
-  if (now === null && (zone2.tick + p.id) % AIM_EVERY_TICKS !== 0) return null;
-  let best = null, bestD = Infinity;
-  for (const e of zone2.npcs.values()) {
-    if (e.role !== "siege_engine" || e.state === "dead" || e.node !== q.def.node) continue;
-    const d = Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z);
-    if (d < bestD) {
-      best = e.id;
-      bestD = d;
-    }
-  }
-  return best;
-}
-var forgetTold = (p) => {
-  told2.delete(p);
-};
-var tellQuests = (zone2) => forEach(zone2, zone2.players, "telling quests", tellOne);
-function tellOne(zone2, p) {
-  const version2 = zone2.living?.version ?? 0;
-  const last2 = told2.get(p), engine = aimAt(zone2, p, last2?.engine ?? null);
-  if (last2 && last2.quests === p.quests && last2.carrying === p.carrying && last2.version === version2 && last2.engine === engine) return;
-  told2.set(p, { quests: p.quests, carrying: p.carrying, version: version2, engine });
-  if (!last2 && p.quests.active.length === 0) return;
-  p.outbox.push({ t: "quests", log: p.quests.active.map((q) => ({ def: q.def, progress: q.progress, status: q.status, goal: goalOf(zone2, p, q, engine) })), carrying: p.carrying });
-}
-
-// packages/server/src/world/siegeBoss.ts
-var BOSS_CROWD_M = 75;
-function measureBoss(zone2, e) {
-  if (e.state === "dead") return;
-  const active = (p) => p !== void 0 && isActive(zone2, p);
-  const crowd2 = [...zone2.players.values()].filter((p) => active(p) && Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < BOSS_CROWD_M);
-  const fighting = e.state === "combat" ? [...e.credit].filter((id4) => active(zone2.players.get(id4))).length : 0, players = Math.max(1, crowd2.length, fighting), share = e.hp / e.stats.maxHp;
-  if (e.state === "idle" || e.measuredFor === 0) {
-    const node4 = e.slot?.spawn.node, lowest3 = node4 ? NODES[node4].mobLevel[1] + 1 : e.def.level, average = crowd2.reduce((sum, p) => sum + p.level, 0) / (crowd2.length || 1);
-    const level4 = Math.max(lowest3, Math.min(20, Math.round(average)));
-    if (e.measuredFor === players && e.level === level4) return;
-    e.level = level4;
-  } else if (e.state !== "combat" || players <= e.measuredFor) return;
-  const stats2 = enemyStats(e.def, e.level);
-  e.stats = { ...stats2, maxHp: Math.round(stats2.maxHp * bossHpScale(players)), power: stats2.power * bossPowerScale(players) };
-  e.hp = e.state === "idle" ? e.stats.maxHp : share * e.stats.maxHp;
-  e.measuredFor = players;
-}
-var MEASURE_EVERY_TICKS = 10;
-function tendBosses(zone2) {
-  if (zone2.tick % MEASURE_EVERY_TICKS !== 0) return;
-  for (const { spawn, entityId } of zone2.slots) {
-    if (spawn.enemy !== "worldboss" || entityId === null) continue;
-    const e = zone2.enemies.get(entityId);
-    if (e) measureBoss(zone2, e);
-  }
-}
-var ARRIVAL_MS = 3e3;
-var SHOVE_WITHIN_M = 1.1;
-var SHOVE_TO_M = 3;
-var SHOVE_S = 0.35;
-var SHOVE_HOP = 3.5;
-function arriveBoss(zone2, e) {
-  e.arrivedAt = zone2.now + ARRIVAL_MS;
-  measureBoss(zone2, e);
-  for (const p of zone2.players.values()) {
-    const dx = p.move.x - e.move.x, dz = p.move.z - e.move.z, gap = Math.hypot(dx, dz) - e.radius - p.radius;
-    if (p.state === "dead" || p.move.dashT > 0 || gap > SHOVE_WITHIN_M) continue;
-    const [x, z2] = Math.hypot(dx, dz) > 0.05 ? [dx, dz] : [Math.sin(p.id * 2.4), Math.cos(p.id * 2.4)];
-    startDash(p.move, x, z2, SHOVE_TO_M - gap, SHOVE_S, SHOVE_HOP);
-    emitAt(zone2, { e: "dash", id: p.id }, p.move.x, p.move.z);
-  }
-}
-
-// packages/server/src/world/guests.ts
-var isGuest = (m) => m.kind === "boss" || m.kind === "patrol";
-function guestsOf(w, id4) {
-  return w.war.modifiers.flatMap((m) => m.node !== id4 || !isGuest(m) ? [] : m.kind === "boss" ? [guestBossSpawn(id4)] : m.payload.from ? patrolSpawns(m.payload.from, id4, m.payload.strength ?? 1) : []);
-}
-function settleGuests(w, boot = false) {
-  const { war } = w;
-  if (war.guests.of === war.modifiers) return;
-  war.guests.of = war.modifiers;
-  for (const id4 of NODE_IDS) {
-    const key12 = war.modifiers.filter((m) => m.node === id4 && isGuest(m)).map((m) => `${m.id}:${m.payload.strength ?? ""}`).join();
-    if (key12 === (war.guests.keys[id4] ?? "")) continue;
-    war.guests.keys[id4] = key12;
-    refreshSpawns(w, id4, boot);
-  }
-}
-var guestBoss = (w) => w.war.modifiers.find((m) => m.kind === "boss");
-function onAppear(zone2, e, { spawn }) {
-  if (spawn.role === "patrol" && spawn.node) return walkTheRoad(zone2, e, spawn.node);
-  if (e.def.rank !== "boss" || !zone2.living) return;
-  if (spawn.camp === GUEST_BOSS_CAMP) e.name = guestBoss(zone2.living)?.payload.label ?? e.name;
-  arriveBoss(zone2, e);
-}
-function walkTheRoad(zone2, e, node4) {
-  const m = zone2.living?.war.modifiers.find((o) => o.kind === "patrol" && o.node === node4 && patrolSpawns(o.payload.from, node4, o.payload.strength ?? 1).some((s) => s.camp === e.slot?.spawn.camp));
-  if (!m?.payload.from) return;
-  const path3 = patrolRoute(m.payload.from, node4);
-  let next3 = 1;
-  for (let i = 1; i < path3.length; i++) if (Math.hypot(path3[i].x - e.move.x, path3[i].z - e.move.z) < Math.hypot(path3[next3].x - e.move.x, path3[next3].z - e.move.z)) next3 = i;
-  e.march = { path: path3, next: next3, aside: e.id % 2 ? 1.3 : -1.3, arrived: false, siege: m.id, patrol: true, gate: 0, yard: null, prowlAt: 0 };
-}
-var NAMES_IN_THE_SONG = 3;
-function onGuestDied(w, e, slot, earners) {
-  if (slot?.spawn.camp !== GUEST_BOSS_CAMP || !slot.spawn.node) return;
-  const heroes = earners.slice(0, NAMES_IN_THE_SONG).map((p) => p.name), others = earners.length - heroes.length;
-  cry(w, `${e.name} has been slain near ${NODES[slot.spawn.node].name}${heroes.length === 0 ? "" : ` by ${heroes.join(", ")}${others > 0 ? ` and ${others} more` : ""}`}!`);
-  removeModifier(w, "boss");
-}
-
-// packages/server/src/world/siege.ts
-import { randomUUID as randomUUID2 } from "node:crypto";
-
 // packages/server/src/sim/combat/companions.ts
 var BITE = { everyMs: 1700, base: 2, coeff: 0.28, reach: 1.9, impactMs: 220 };
 var PACK_SHARE = 0.75;
@@ -93592,6 +93522,7 @@ function changePurse(inv, coins2, goods2 = {}) {
 function consumeGood(zone2, p, id4, at9) {
   const def2 = Object.hasOwn(GOODS17, id4) ? GOODS17[id4] : null;
   if (!def2?.effect || p.state === "dead" || def2.kind === "junk") return;
+  if (def2.kind === "horse") return callHorse(zone2, p, def2, at9);
   if (goodsOf(p.inv, id4) < 1) return refuse(p, `You have no ${def2.name} left.`);
   if (p.level < def2.minLevel) return refuse(p, `You need to be level ${def2.minLevel} for that.`);
   const wait = GOOD_COOLDOWN[def2.kind];
@@ -93671,134 +93602,6 @@ function pruneCooldowns(p, now) {
     break;
   }
   if (expired) p.self.cds = Object.fromEntries(Object.entries(p.self.cds).filter(([, end2]) => end2 > now));
-}
-
-// packages/server/src/sim/combat/telegraphs.ts
-var MAX_COMPENSATION_MS = 150;
-var SCATTER_RADIUS = 6;
-function startTelegraphs(zone2, src, def2, target, start, end2) {
-  const t3 = def2.telegraph;
-  if (!t3) return;
-  const count2 = t3.at === "scatter" ? t3.count ?? 1 : 1;
-  const players = [...zone2.players.values()].filter((p) => src.threat.entries.has(p.id) && p.state !== "dead");
-  for (let i = 0; i < count2; i++) {
-    let x = src.move.x, z2 = src.move.z;
-    if (t3.at === "target") {
-      x = target.move.x;
-      z2 = target.move.z;
-    } else if (t3.at === "scatter") {
-      const p = players[i % Math.max(1, players.length)] ?? target;
-      const a = zone2.rng() * Math.PI * 2, d = i < Math.max(1, players.length) ? 0 : 2 + zone2.rng() * (SCATTER_RADIUS - 2);
-      const b2 = zone2.def.bounds;
-      x = Math.max(b2.minX, Math.min(b2.maxX, p.move.x + Math.sin(a) * d));
-      z2 = Math.max(b2.minZ, Math.min(b2.maxZ, p.move.z + Math.cos(a) * d));
-    }
-    const delay = i * (t3.staggerMs ?? 0);
-    const tele = {
-      id: zone2.nextId(),
-      by: snapshotAttacker(src),
-      payload: payloadOf(def2),
-      abil: def2.id,
-      shape: t3.shape,
-      x,
-      z: z2,
-      yaw: src.move.yaw,
-      start: start + delay,
-      end: end2 + delay,
-      committed: false,
-      judged: /* @__PURE__ */ new Set()
-    };
-    zone2.telegraphs.push(tele);
-    emitAt(zone2, {
-      e: "tele",
-      id: tele.id,
-      src: src.id,
-      abil: def2.id,
-      shape: t3.shape,
-      x: round32(x),
-      z: round32(z2),
-      yaw: round32(tele.yaw),
-      start: round22(tele.start),
-      end: round22(tele.end)
-    }, x, z2);
-  }
-}
-function warnAt(zone2, by5, def2, x, z2) {
-  if (!def2.telegraph) return;
-  const { shape } = def2.telegraph, t3 = {
-    id: zone2.nextId(),
-    by: snapshotAttacker(by5),
-    payload: payloadOf(def2),
-    abil: def2.id,
-    shape,
-    x,
-    z: z2,
-    yaw: 0,
-    start: zone2.now,
-    end: zone2.now + def2.castMs,
-    committed: true,
-    judged: /* @__PURE__ */ new Set()
-  };
-  zone2.telegraphs.push(t3);
-  emitAt(zone2, { e: "tele", id: t3.id, src: by5.id, abil: def2.id, shape, x: round32(x), z: round32(z2), yaw: 0, start: round22(t3.start), end: round22(t3.end) }, x, z2);
-}
-function commitTelegraphs(zone2, src) {
-  for (const t3 of zone2.telegraphs) if (t3.by.id === src.id && !t3.committed) {
-    t3.committed = true;
-    t3.by = snapshotAttacker(src);
-  }
-}
-function cancelTelegraphs(zone2, src, all6) {
-  if (zone2.telegraphs.length === 0) return;
-  zone2.telegraphs = zone2.telegraphs.filter((t3) => {
-    if (t3.by.id !== src || t3.committed && (!all6 || t3.end <= zone2.now)) return true;
-    emitAt(zone2, { e: "teleStop", id: t3.id }, t3.x, t3.z);
-    return false;
-  });
-}
-function runTelegraphs(zone2) {
-  if (zone2.telegraphs.length === 0) return;
-  for (const t3 of [...zone2.telegraphs]) {
-    if (!t3.committed || t3.end > zone2.now) continue;
-    for (const p of zone2.players.values()) {
-      const dueAt = t3.end + Math.min(p.oneWayMs, MAX_COMPENSATION_MS);
-      if (dueAt > zone2.now || t3.judged.has(p.id)) continue;
-      t3.judged.add(p.id);
-      try {
-        if (p.state !== "dead" && !isAloft(p) && wasCaught(t3, p, dueAt)) applyEffects(zone2, t3.by, t3.payload, p);
-      } catch (err) {
-        takeOut(zone2, p, `${t3.abil} landing`, err);
-      }
-    }
-  }
-  zone2.telegraphs = zone2.telegraphs.filter((t3) => !t3.committed || t3.end + MAX_COMPENSATION_MS > zone2.now);
-}
-function wasCaught(t3, p, since2) {
-  const inside4 = (x, z2) => insideShape(t3.shape, t3.x, t3.z, t3.yaw, x, z2);
-  return inside4(p.move.x, p.move.z) && everySince(p.trail, since2, inside4);
-}
-
-// packages/server/src/sim/combat/stopCasting.ts
-function stopCasting(zone2, e, reason2, by5) {
-  const cast = e.casting;
-  if (!cast) return false;
-  e.casting = null;
-  e.cast = null;
-  if (e.kind === "player") {
-    settleSwing(e, cast.start, zone2.now);
-    if (cast.def.gcd) e.self.gcdEnd = 0;
-    e.busyUntil = zone2.now;
-  } else {
-    cancelTelegraphs(zone2, e.id, false);
-    if (cast.def.cooldownMs > 0) e.cooldowns.set(cast.def.id, zone2.now + cast.def.cooldownMs);
-    const [min, max] = e.def.abilityGapMs;
-    e.nextAbilityAt = zone2.now + min + zone2.rng() * (max - min);
-  }
-  emitAt(zone2, by5 === void 0 ? { e: "castStop", src: e.id, abil: cast.def.id, reason: reason2 } : { e: "castStop", src: e.id, abil: cast.def.id, reason: reason2, by: by5 }, e.move.x, e.move.z);
-  return true;
-}
-function settleSwing(p, castStart, castEnd) {
-  p.nextSwingAt = p.nextSwingAt > castStart ? p.nextSwingAt + (castEnd - castStart) : castEnd;
 }
 
 // packages/server/src/sim/combat/summon.ts
@@ -94128,6 +93931,455 @@ function mostHurt(zone2, id4, r) {
   }
   return best;
 }
+
+// packages/server/src/sim/combat/telegraphs.ts
+var MAX_COMPENSATION_MS = 150;
+var SCATTER_RADIUS = 6;
+function startTelegraphs(zone2, src, def2, target, start, end2) {
+  const t3 = def2.telegraph;
+  if (!t3) return;
+  const count2 = t3.at === "scatter" ? t3.count ?? 1 : 1;
+  const players = [...zone2.players.values()].filter((p) => src.threat.entries.has(p.id) && p.state !== "dead");
+  for (let i = 0; i < count2; i++) {
+    let x = src.move.x, z2 = src.move.z;
+    if (t3.at === "target") {
+      x = target.move.x;
+      z2 = target.move.z;
+    } else if (t3.at === "scatter") {
+      const p = players[i % Math.max(1, players.length)] ?? target;
+      const a = zone2.rng() * Math.PI * 2, d = i < Math.max(1, players.length) ? 0 : 2 + zone2.rng() * (SCATTER_RADIUS - 2);
+      const b2 = zone2.def.bounds;
+      x = Math.max(b2.minX, Math.min(b2.maxX, p.move.x + Math.sin(a) * d));
+      z2 = Math.max(b2.minZ, Math.min(b2.maxZ, p.move.z + Math.cos(a) * d));
+    }
+    const delay = i * (t3.staggerMs ?? 0);
+    const tele = {
+      id: zone2.nextId(),
+      by: snapshotAttacker(src),
+      payload: payloadOf(def2),
+      abil: def2.id,
+      shape: t3.shape,
+      x,
+      z: z2,
+      yaw: src.move.yaw,
+      start: start + delay,
+      end: end2 + delay,
+      committed: false,
+      judged: /* @__PURE__ */ new Set()
+    };
+    zone2.telegraphs.push(tele);
+    emitAt(zone2, {
+      e: "tele",
+      id: tele.id,
+      src: src.id,
+      abil: def2.id,
+      shape: t3.shape,
+      x: round32(x),
+      z: round32(z2),
+      yaw: round32(tele.yaw),
+      start: round22(tele.start),
+      end: round22(tele.end)
+    }, x, z2);
+  }
+}
+function warnAt(zone2, by5, def2, x, z2) {
+  if (!def2.telegraph) return;
+  const { shape } = def2.telegraph, t3 = {
+    id: zone2.nextId(),
+    by: snapshotAttacker(by5),
+    payload: payloadOf(def2),
+    abil: def2.id,
+    shape,
+    x,
+    z: z2,
+    yaw: 0,
+    start: zone2.now,
+    end: zone2.now + def2.castMs,
+    committed: true,
+    judged: /* @__PURE__ */ new Set()
+  };
+  zone2.telegraphs.push(t3);
+  emitAt(zone2, { e: "tele", id: t3.id, src: by5.id, abil: def2.id, shape, x: round32(x), z: round32(z2), yaw: 0, start: round22(t3.start), end: round22(t3.end) }, x, z2);
+}
+function commitTelegraphs(zone2, src) {
+  for (const t3 of zone2.telegraphs) if (t3.by.id === src.id && !t3.committed) {
+    t3.committed = true;
+    t3.by = snapshotAttacker(src);
+  }
+}
+function cancelTelegraphs(zone2, src, all6) {
+  if (zone2.telegraphs.length === 0) return;
+  zone2.telegraphs = zone2.telegraphs.filter((t3) => {
+    if (t3.by.id !== src || t3.committed && (!all6 || t3.end <= zone2.now)) return true;
+    emitAt(zone2, { e: "teleStop", id: t3.id }, t3.x, t3.z);
+    return false;
+  });
+}
+function runTelegraphs(zone2) {
+  if (zone2.telegraphs.length === 0) return;
+  for (const t3 of [...zone2.telegraphs]) {
+    if (!t3.committed || t3.end > zone2.now) continue;
+    for (const p of zone2.players.values()) {
+      const dueAt = t3.end + Math.min(p.oneWayMs, MAX_COMPENSATION_MS);
+      if (dueAt > zone2.now || t3.judged.has(p.id)) continue;
+      t3.judged.add(p.id);
+      try {
+        if (p.state !== "dead" && !isAloft(p) && wasCaught(t3, p, dueAt)) applyEffects(zone2, t3.by, t3.payload, p);
+      } catch (err) {
+        takeOut(zone2, p, `${t3.abil} landing`, err);
+      }
+    }
+  }
+  zone2.telegraphs = zone2.telegraphs.filter((t3) => !t3.committed || t3.end + MAX_COMPENSATION_MS > zone2.now);
+}
+function wasCaught(t3, p, since2) {
+  const inside4 = (x, z2) => insideShape(t3.shape, t3.x, t3.z, t3.yaw, x, z2);
+  return inside4(p.move.x, p.move.z) && everySince(p.trail, since2, inside4);
+}
+
+// packages/server/src/sim/combat/stopCasting.ts
+function stopCasting(zone2, e, reason2, by5) {
+  const cast = e.casting;
+  if (!cast) return false;
+  e.casting = null;
+  e.cast = null;
+  if (e.kind === "player") {
+    settleSwing(e, cast.start, zone2.now);
+    if (cast.def.gcd) e.self.gcdEnd = 0;
+    e.busyUntil = zone2.now;
+  } else {
+    cancelTelegraphs(zone2, e.id, false);
+    if (cast.def.cooldownMs > 0) e.cooldowns.set(cast.def.id, zone2.now + cast.def.cooldownMs);
+    const [min, max] = e.def.abilityGapMs;
+    e.nextAbilityAt = zone2.now + min + zone2.rng() * (max - min);
+  }
+  emitAt(zone2, by5 === void 0 ? { e: "castStop", src: e.id, abil: cast.def.id, reason: reason2 } : { e: "castStop", src: e.id, abil: cast.def.id, reason: reason2, by: by5 }, e.move.x, e.move.z);
+  return true;
+}
+function settleSwing(p, castStart, castEnd) {
+  p.nextSwingAt = p.nextSwingAt > castStart ? p.nextSwingAt + (castEnd - castStart) : castEnd;
+}
+
+// packages/server/src/world/siegeQuests.ts
+var TEMPLATES = ["supply", "sabotage", "clear"];
+function offerSiegeQuest(w, s, template, source2 = "system", custom2) {
+  const def2 = siegeQuest(s.record.id, s.quests.length + 1, template, s.record.nodeId, custom2);
+  s.quests = s.quests.map((q2) => q2.open && q2.def.kind === def2.kind ? closed(w, q2) : q2);
+  const q = { def: def2, source: source2, open: true };
+  s.quests.push(q);
+  w.war.unsaved.quests.add(q);
+  return def2;
+}
+function closed(w, q) {
+  const done3 = { ...q, open: false };
+  w.war.unsaved.quests.delete(q);
+  w.war.unsaved.quests.add(done3);
+  return done3;
+}
+function closeQuests(w, s) {
+  s.quests = s.quests.map((q) => q.open ? closed(w, q) : q);
+}
+function siegeQuestsFor(w, node4, p) {
+  const s = siegeAt(w, node4);
+  if (!s || !isRunning(s)) return [];
+  return s.quests.filter((q) => q.open).map(({ def: def2 }) => p.quests.active.find((q) => q.def.siegeId === def2.siegeId && q.def.kind === def2.kind)?.def ?? def2);
+}
+function renewQuest(w, s, def2) {
+  if (!s.quests.some((q) => q.open && q.def.id === def2.id)) return;
+  offerSiegeQuest(w, s, def2.kind.slice("siege_".length));
+}
+var findSiegeQuest = (w, id4) => {
+  for (const s of w.war.sieges) for (const q of s.quests) if (q.def.id === id4) return q.def;
+  return null;
+};
+function dropStaleQuests(w, p) {
+  const stale = p.quests.active.filter((q) => {
+    if (!q.def.siegeId || q.status === "ready") return false;
+    const s = siegeById(w, q.def.siegeId);
+    return !s || !isRunning(s);
+  });
+  if (stale.length === 0) return;
+  if (stale.some((q) => q.def.id === p.carrying)) dropCrate(p);
+  replaceActive(p, p.quests.active.filter((q) => !stale.includes(q)));
+}
+
+// packages/server/src/world/questLog.ts
+var findQuest = (p, id4) => p.quests.active.find((q) => q.def.id === id4);
+var questsAt = (w, id4, p) => [...siegeQuestsFor(w, id4, p), ...standing3(id4, w.states[id4])];
+var made4 = /* @__PURE__ */ new Map();
+function standing3(id4, s) {
+  const key12 = `${id4}:${s.owner}:${s.ruined}`;
+  let list14 = made4.get(key12);
+  if (!list14) made4.set(key12, list14 = nodeQuests(id4, s));
+  return list14;
+}
+function standingQuest(id4) {
+  for (const node4 of NODE_IDS) {
+    if (!id4.endsWith(`:${node4}`)) continue;
+    for (const ruined of [false, true]) {
+      const def2 = nodeQuests(node4, { ruined, owner: "player" }).find((q) => q.id === id4);
+      if (def2) return def2;
+    }
+  }
+  return null;
+}
+function replaceActive(p, active) {
+  p.quests = { ...p.quests, active };
+}
+function addProgress(p, id4, n2) {
+  const q = findQuest(p, id4);
+  if (!q || q.status === "ready") return null;
+  const progress2 = Math.max(0, Math.min(q.def.objective.count, q.progress + n2));
+  const next3 = { ...q, progress: progress2, status: progress2 >= q.def.objective.count ? "ready" : "active" };
+  replaceActive(p, p.quests.active.map((x) => x === q ? next3 : x));
+  return next3;
+}
+function creditKill(p, e) {
+  const where = nodeAt(e.move.x, e.move.z);
+  for (const q of p.quests.active) {
+    const o = q.def.objective;
+    if (q.status === "ready" || o.t !== "kill" || q.def.node !== where || o.enemy !== null && o.enemy !== e.def.id) continue;
+    addProgress(p, q.def.id, 1);
+  }
+}
+function dropCrate(p) {
+  p.carrying = null;
+}
+function goalOf(zone2, p, q, engine) {
+  if (q.status === "ready") {
+    const { x: x2, z: z3 } = nodePoints(q.def.giver).giver;
+    return { x: x2, z: z3, r: 4 };
+  }
+  const o = q.def.objective;
+  if (o.t === "interact") {
+    const e = zone2.npcs.get(engine ?? -1);
+    return e ? { x: e.move.x, z: e.move.z, r: 4 } : null;
+  }
+  if (o.t !== "deliver") return null;
+  const role = p.carrying === q.def.id ? "storehouse_chest" : "supply_crate";
+  const at9 = p.carrying === q.def.id ? o.to : o.from;
+  for (const id4 of zone2.living?.people[at9] ?? []) {
+    const e = zone2.npcs.get(id4);
+    if (e?.role === role) return { x: e.move.x, z: e.move.z, r: 3 };
+  }
+  const { x, z: z2 } = nodePoints(at9).storehouse;
+  return { x, z: z2, r: 4 };
+}
+var told2 = /* @__PURE__ */ new WeakMap();
+var AIM_EVERY_TICKS = 20;
+function aimAt(zone2, p, now) {
+  const q = p.quests.active.find((o) => o.status === "active" && o.def.objective.t === "interact");
+  if (!q || !zone2.living) return null;
+  const old = now === null ? void 0 : zone2.npcs.get(now);
+  if (old?.node === q.def.node && old.state !== "dead") return now;
+  if (now === null && (zone2.tick + p.id) % AIM_EVERY_TICKS !== 0) return null;
+  let best = null, bestD = Infinity;
+  for (const e of zone2.npcs.values()) {
+    if (e.role !== "siege_engine" || e.state === "dead" || e.node !== q.def.node) continue;
+    const d = Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z);
+    if (d < bestD) {
+      best = e.id;
+      bestD = d;
+    }
+  }
+  return best;
+}
+var forgetTold = (p) => {
+  told2.delete(p);
+};
+var tellQuests = (zone2) => forEach(zone2, zone2.players, "telling quests", tellOne);
+function tellOne(zone2, p) {
+  const version2 = zone2.living?.version ?? 0;
+  const last2 = told2.get(p), engine = aimAt(zone2, p, last2?.engine ?? null);
+  if (last2 && last2.quests === p.quests && last2.carrying === p.carrying && last2.version === version2 && last2.engine === engine) return;
+  told2.set(p, { quests: p.quests, carrying: p.carrying, version: version2, engine });
+  if (!last2 && p.quests.active.length === 0) return;
+  p.outbox.push({ t: "quests", log: p.quests.active.map((q) => ({ def: q.def, progress: q.progress, status: q.status, goal: goalOf(zone2, p, q, engine) })), carrying: p.carrying });
+}
+
+// packages/server/src/world/riding.ts
+function mountUp(zone2, p, body = FLYING_MOUNT) {
+  if (p.state === "dead" || p.mods.stunned || p.move.mode === FLYING) return;
+  clearQueue(p, "mounted");
+  stopCasting(zone2, p, "cancelled");
+  dropCrate(p);
+  p.self.auto = false;
+  p.mount = body;
+  if (!isSteed(body)) startFlight(p.move);
+}
+function dismount(zone2, p) {
+  if (p.mount === null) return;
+  p.mount = null;
+  blows.delete(p);
+  endFlight(p.move, zone2.collision);
+}
+function getOff(zone2, p) {
+  if (p.mount !== null && !isSteed(p.mount)) return false;
+  dismount(zone2, p);
+  return true;
+}
+var called = /* @__PURE__ */ new WeakMap();
+var blows = /* @__PURE__ */ new WeakMap();
+var refuse2 = (p, text4) => {
+  p.outbox.push({ t: "notice", text: text4, kind: "error" });
+};
+function whyNot(zone2, p) {
+  if (!HORSES) return "There are no horses here.";
+  if (p.self.combat) return "Not with that on your heels.";
+  if (p.carrying !== null) return "Your hands are full.";
+  if (zone2.dungeon) return "It takes one look down there, and no.";
+  if (p.move.mode !== ON_FOOT) return "It can swim. It would rather not.";
+  return isIndoors(zone2, p) ? "Not in here. Think of the floor." : null;
+}
+var isIndoors = (zone2, p) => zone2.vale ? insideValeHouse(p.move.x, p.move.z) : zone2.realm !== null && insideHouse(p.move.x, p.move.z, 0) !== null;
+function callHorse(zone2, p, def2, at9) {
+  if (def2.effect?.t !== "ride" || p.mods.stunned) return;
+  if (isSteed(p.mount)) return dismount(zone2, p);
+  if (p.mount !== null || p.casting) return;
+  const no5 = goodsOf(p.inv, def2.id) < 1 ? `You have no ${def2.name}.` : p.level < def2.minLevel ? `You need to be level ${def2.minLevel} for that.` : whyNot(zone2, p), { mount_up } = WORLD_ABILITIES;
+  if (no5 !== null || p.control.moving) {
+    emitAt(zone2, { e: "castStop", src: p.id, abil: mount_up.id, reason: no5 === null ? "moved" : "cancelled" }, p.move.x, p.move.z, p.id);
+    if (no5) refuse2(p, no5);
+    return;
+  }
+  called.set(p, def2.effect.body);
+  startWork(zone2, p, mount_up, p.id, at9);
+}
+function climbOn(zone2, p) {
+  const body = called.get(p), no5 = whyNot(zone2, p);
+  called.delete(p);
+  if (!body || no5 !== null) {
+    if (no5) refuse2(p, no5);
+    return false;
+  }
+  clearQueue(p, "mounted");
+  p.self.auto = false;
+  p.mount = body;
+  blows.delete(p);
+  return true;
+}
+function shaken(zone2, p, blow) {
+  if (!isSteed(p.mount)) return;
+  const n2 = (blows.get(p) ?? 0) + (blow ? 1 : 0);
+  blows.set(p, n2);
+  if (n2 < RIDE.hits && p.hp >= p.stats.maxHp * RIDE.weak) return;
+  dismount(zone2, p);
+  p.outbox.push({ t: "notice", text: "Your horse has had enough of this.", kind: "info" });
+}
+var LOOK_EVERY_TICKS = 2;
+function runRiders(zone2) {
+  if (zone2.tick % LOOK_EVERY_TICKS === 0) forEach(zone2, zone2.players, "riding", ride);
+}
+function ride(zone2, p) {
+  if (!isSteed(p.mount)) return;
+  if (!p.self.combat) blows.delete(p);
+  if (p.move.mode !== ON_FOOT || zone2.dungeon || isIndoors(zone2, p)) dismount(zone2, p);
+}
+
+// packages/server/src/world/growth.ts
+var CAPPED_NOTICE_EVERY_MS = 10 * 6e4;
+function giveNodeXp(w, id4, amount2, by5 = null) {
+  const before2 = w.states[id4].owner;
+  const g2 = mutateNodes(w, (states) => addNodeXp(states, id4, amount2 * nodeXpMult(w, id4)));
+  const s = w.states[id4], { name: name3 } = NODES[id4];
+  if (g2.ruinCleared) cry(w, `${name3} has been reclaimed from the ruins!`);
+  else if (g2.tierUp) cry(w, before2 === "player" ? `${name3} has grown into a ${describeNode(s)}!` : `Settlers have raised a ${describeNode(s)} at ${name3}!`);
+  if (g2.cappedBy) tellCapped(w, id4, g2.cappedBy, by5);
+}
+function tellCapped(w, id4, blocker, by5) {
+  const { zone: zone2 } = w;
+  if (zone2.now < (w.cappedAt[id4] ?? 0)) return;
+  w.cappedAt[id4] = zone2.now + CAPPED_NOTICE_EVERY_MS;
+  const s = w.states[id4], big = w.states[blocker];
+  const text4 = `${NODES[id4].name} cannot grow past ${TIER_NAMES[s.tier]} while ${NODES[blocker].name} is a ${TIER_NAMES[big.tier]}.`;
+  for (const p of zone2.players.values()) if (p === by5 || nodeAt(p.move.x, p.move.z) === id4) p.outbox.push({ t: "notice", text: text4, kind: "zone" });
+}
+
+// packages/server/src/world/siegeBoss.ts
+var BOSS_CROWD_M = 75;
+function measureBoss(zone2, e) {
+  if (e.state === "dead") return;
+  const active = (p) => p !== void 0 && isActive(zone2, p);
+  const crowd2 = [...zone2.players.values()].filter((p) => active(p) && Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < BOSS_CROWD_M);
+  const fighting = e.state === "combat" ? [...e.credit].filter((id4) => active(zone2.players.get(id4))).length : 0, players = Math.max(1, crowd2.length, fighting), share = e.hp / e.stats.maxHp;
+  if (e.state === "idle" || e.measuredFor === 0) {
+    const node4 = e.slot?.spawn.node, lowest3 = node4 ? NODES[node4].mobLevel[1] + 1 : e.def.level, average = crowd2.reduce((sum, p) => sum + p.level, 0) / (crowd2.length || 1);
+    const level4 = Math.max(lowest3, Math.min(20, Math.round(average)));
+    if (e.measuredFor === players && e.level === level4) return;
+    e.level = level4;
+  } else if (e.state !== "combat" || players <= e.measuredFor) return;
+  const stats2 = enemyStats(e.def, e.level);
+  e.stats = { ...stats2, maxHp: Math.round(stats2.maxHp * bossHpScale(players)), power: stats2.power * bossPowerScale(players) };
+  e.hp = e.state === "idle" ? e.stats.maxHp : share * e.stats.maxHp;
+  e.measuredFor = players;
+}
+var MEASURE_EVERY_TICKS = 10;
+function tendBosses(zone2) {
+  if (zone2.tick % MEASURE_EVERY_TICKS !== 0) return;
+  for (const { spawn, entityId } of zone2.slots) {
+    if (spawn.enemy !== "worldboss" || entityId === null) continue;
+    const e = zone2.enemies.get(entityId);
+    if (e) measureBoss(zone2, e);
+  }
+}
+var ARRIVAL_MS = 3e3;
+var SHOVE_WITHIN_M = 1.1;
+var SHOVE_TO_M = 3;
+var SHOVE_S = 0.35;
+var SHOVE_HOP = 3.5;
+function arriveBoss(zone2, e) {
+  e.arrivedAt = zone2.now + ARRIVAL_MS;
+  measureBoss(zone2, e);
+  for (const p of zone2.players.values()) {
+    const dx = p.move.x - e.move.x, dz = p.move.z - e.move.z, gap = Math.hypot(dx, dz) - e.radius - p.radius;
+    if (p.state === "dead" || p.move.dashT > 0 || gap > SHOVE_WITHIN_M) continue;
+    const [x, z2] = Math.hypot(dx, dz) > 0.05 ? [dx, dz] : [Math.sin(p.id * 2.4), Math.cos(p.id * 2.4)];
+    startDash(p.move, x, z2, SHOVE_TO_M - gap, SHOVE_S, SHOVE_HOP);
+    emitAt(zone2, { e: "dash", id: p.id }, p.move.x, p.move.z);
+  }
+}
+
+// packages/server/src/world/guests.ts
+var isGuest = (m) => m.kind === "boss" || m.kind === "patrol";
+function guestsOf(w, id4) {
+  return w.war.modifiers.flatMap((m) => m.node !== id4 || !isGuest(m) ? [] : m.kind === "boss" ? [guestBossSpawn(id4)] : m.payload.from ? patrolSpawns(m.payload.from, id4, m.payload.strength ?? 1) : []);
+}
+function settleGuests(w, boot = false) {
+  const { war } = w;
+  if (war.guests.of === war.modifiers) return;
+  war.guests.of = war.modifiers;
+  for (const id4 of NODE_IDS) {
+    const key12 = war.modifiers.filter((m) => m.node === id4 && isGuest(m)).map((m) => `${m.id}:${m.payload.strength ?? ""}`).join();
+    if (key12 === (war.guests.keys[id4] ?? "")) continue;
+    war.guests.keys[id4] = key12;
+    refreshSpawns(w, id4, boot);
+  }
+}
+var guestBoss = (w) => w.war.modifiers.find((m) => m.kind === "boss");
+function onAppear(zone2, e, { spawn }) {
+  if (spawn.role === "patrol" && spawn.node) return walkTheRoad(zone2, e, spawn.node);
+  if (e.def.rank !== "boss" || !zone2.living) return;
+  if (spawn.camp === GUEST_BOSS_CAMP) e.name = guestBoss(zone2.living)?.payload.label ?? e.name;
+  arriveBoss(zone2, e);
+}
+function walkTheRoad(zone2, e, node4) {
+  const m = zone2.living?.war.modifiers.find((o) => o.kind === "patrol" && o.node === node4 && patrolSpawns(o.payload.from, node4, o.payload.strength ?? 1).some((s) => s.camp === e.slot?.spawn.camp));
+  if (!m?.payload.from) return;
+  const path3 = patrolRoute(m.payload.from, node4);
+  let next3 = 1;
+  for (let i = 1; i < path3.length; i++) if (Math.hypot(path3[i].x - e.move.x, path3[i].z - e.move.z) < Math.hypot(path3[next3].x - e.move.x, path3[next3].z - e.move.z)) next3 = i;
+  e.march = { path: path3, next: next3, aside: e.id % 2 ? 1.3 : -1.3, arrived: false, siege: m.id, patrol: true, gate: 0, yard: null, prowlAt: 0 };
+}
+var NAMES_IN_THE_SONG = 3;
+function onGuestDied(w, e, slot, earners) {
+  if (slot?.spawn.camp !== GUEST_BOSS_CAMP || !slot.spawn.node) return;
+  const heroes = earners.slice(0, NAMES_IN_THE_SONG).map((p) => p.name), others = earners.length - heroes.length;
+  cry(w, `${e.name} has been slain near ${NODES[slot.spawn.node].name}${heroes.length === 0 ? "" : ` by ${heroes.join(", ")}${others > 0 ? ` and ${others} more` : ""}`}!`);
+  removeModifier(w, "boss");
+}
+
+// packages/server/src/world/siege.ts
+import { randomUUID as randomUUID2 } from "node:crypto";
 
 // packages/server/src/sim/safe.ts
 var LONG2 = 24;
@@ -94480,7 +94732,7 @@ import { randomUUID } from "node:crypto";
 // packages/server/src/world/questGiver.ts
 var INTERACT_RANGE = 4.5;
 var inReach = (p, e) => edgeDistance(p, e) <= INTERACT_RANGE + RANGE_TOLERANCE;
-var refuse2 = (p, text4) => {
+var refuse3 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 function offerStatus(w, p, def2) {
@@ -94518,7 +94770,7 @@ function questAction(zone2, p, action, id4) {
   }
   if (!w || p.state === "dead") return;
   const elder = elderInReach(zone2, p);
-  if (!elder?.node) return refuse2(p, "There is no one here to talk to about that.");
+  if (!elder?.node) return refuse3(p, "There is no one here to talk to about that.");
   if (action === "accept") accept(w, p, elder.node, id4);
   else turnIn(w, p, elder.node, id4);
   sendOffers(w, p, elder);
@@ -94532,9 +94784,9 @@ var REFUSALS = {
 };
 function accept(w, p, node4, id4) {
   const def2 = questsAt(w, node4, p).find((d) => d.id === id4);
-  if (!def2) return refuse2(p, "That quest is not offered here.");
+  if (!def2) return refuse3(p, "That quest is not offered here.");
   const refusal = REFUSALS[offerStatus(w, p, def2).status];
-  if (refusal) return refuse2(p, refusal);
+  if (refusal) return refuse3(p, refusal);
   addQuest(p, def2);
   w.store.count("quest_accepts", def2.node, def2.kind);
 }
@@ -94543,14 +94795,14 @@ function addQuest(p, def2) {
 }
 function turnIn(w, p, node4, id4) {
   const q = findQuest(p, id4);
-  if (!q || q.status !== "ready") return refuse2(p, "That quest is not finished yet.");
-  if (!takesTurnIn(w, node4, q.def)) return refuse2(p, `${NODES[q.def.giver].name} is waiting to hear about that.`);
+  if (!q || q.status !== "ready") return refuse3(p, "That quest is not finished yet.");
+  if (!takesTurnIn(w, node4, q.def)) return refuse3(p, `${NODES[q.def.giver].name} is waiting to hear about that.`);
   completeQuest(w, p, q);
 }
 function completeQuest(w, p, q) {
   const { def: def2 } = q;
   if (def2.rewards.item && p.inv.bag.length >= INVENTORY_SIZE) {
-    refuse2(p, "Your bag is full. Make room for the reward first.");
+    refuse3(p, "Your bag is full. Make room for the reward first.");
     return false;
   }
   p.quests = {
@@ -94596,7 +94848,7 @@ function personInReach(zone2, p, id4) {
 }
 
 // packages/server/src/world/talents.ts
-var refuse3 = (p, text4) => {
+var refuse4 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 var taughtTo = (p) => p.skills ?? untaughtKnown(p.classId, p.level);
@@ -94621,20 +94873,20 @@ function takeOn(zone2, p, talents) {
 }
 function learnTalents(zone2, p, talents) {
   if (p.state === "dead") return;
-  if (p.self.combat || p.casting) return refuse3(p, "Not in the middle of a fight.");
-  if (!onlyAdds(p.talents, talents)) return refuse3(p, "What is learned is learned. A trainer can help you forget.");
-  if (buildProblem(p.classId, p.level, talents)) return refuse3(p, "That does not add up.");
+  if (p.self.combat || p.casting) return refuse4(p, "Not in the middle of a fight.");
+  if (!onlyAdds(p.talents, talents)) return refuse4(p, "What is learned is learned. A trainer can help you forget.");
+  if (buildProblem(p.classId, p.level, talents)) return refuse4(p, "That does not add up.");
   if (pointsSpent(talents) === pointsSpent(p.talents)) return;
   const before2 = p.build.known;
   takeOn(zone2, p, { ...talents });
   for (const abil of Object.keys(p.build.known)) if (!before2[abil]) emitAt(zone2, { e: "learned", abil, rank: p.build.known[abil] }, p.move.x, p.move.z, p.id);
 }
 function respec(zone2, p) {
-  if (p.trainerOpen === null || p.state === "dead" || personInReach(zone2, p, p.trainerOpen)?.person?.trainer !== p.classId) return refuse3(p, "Speak with your trainer first.");
-  if (p.self.combat) return refuse3(p, "Not in the middle of a fight.");
-  if (pointsSpent(p.talents) === 0) return refuse3(p, "There is nothing to forget.");
+  if (p.trainerOpen === null || p.state === "dead" || personInReach(zone2, p, p.trainerOpen)?.person?.trainer !== p.classId) return refuse4(p, "Speak with your trainer first.");
+  if (p.self.combat) return refuse4(p, "Not in the middle of a fight.");
+  if (pointsSpent(p.talents) === 0) return refuse4(p, "There is nothing to forget.");
   const cost3 = respecCost(p.level);
-  if (p.inv.coins < cost3) return refuse3(p, `Forgetting costs ${coinText(cost3)}.`);
+  if (p.inv.coins < cost3) return refuse4(p, `Forgetting costs ${coinText(cost3)}.`);
   p.inv = changePurse(p.inv, -cost3);
   forgetTalents(zone2, p);
   sendInventory(p);
@@ -95038,7 +95290,7 @@ function roofNear(f, p) {
 }
 
 // packages/server/src/world/finds/meet.ts
-var refuse4 = (p, text4) => {
+var refuse5 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 var waitText = (ms2) => ms2 > 9e4 ? `in ${Math.ceil(ms2 / 6e4)} minutes` : "in a moment";
@@ -95107,13 +95359,13 @@ function show(p, e, f, says2, got, whole2) {
 var say = (says2, got) => [says2, ...got.lines].filter(Boolean).join("\n\n");
 function meetFind(zone2, p, e, at9) {
   const f = e.find, kind3 = FIND_KINDS[f.kind];
-  if (!usable(zone2, p, f)) return refuse4(p, "There is nothing more to be done here.");
-  if (p.self.combat && isRead(f)) return refuse4(p, "Not with that on your heels.");
+  if (!usable(zone2, p, f)) return refuse5(p, "There is nothing more to be done here.");
+  if (p.self.combat && isRead(f)) return refuse5(p, "Not with that on your heels.");
   if (f.text.who) e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
   if (isRead(f)) {
     if (choicesOf(f).length === 0) {
       const first = !isDoneWith(p.finds, f.id);
-      if (first && f.set && makesWhole(p.finds, f) && givesGear(FIND_SETS[f.set.id].gives) && p.inv.bag.length >= INVENTORY_SIZE) return refuse4(p, "Your bag is full, and this is the last one. Make room first.");
+      if (first && f.set && makesWhole(p.finds, f) && givesGear(FIND_SETS[f.set.id].gives) && p.inv.bag.length >= INVENTORY_SIZE) return refuse5(p, "Your bag is full, and this is the last one. Make room first.");
       const got = nothing(), whole2 = finish3(zone2, p, f, void 0);
       if (first) {
         if (f.link) mark2(p, f.link, Math.max(0, stateOf(p.finds, f.link) ?? 0));
@@ -95132,7 +95384,7 @@ function meetFind(zone2, p, e, at9) {
     show(p, e, f, "Somebody has marked this place, and it is a large place. You would only be digging. Whoever put the stick here will have written down the rest, and a paper like that is never far from its hole.");
     return;
   }
-  if (guarded(zone2, f)) return refuse4(p, "Not while they are standing there.");
+  if (guarded(zone2, f)) return refuse5(p, "Not while they are standing there.");
   if (p.casting || p.mods.stunned) return;
   const def2 = WORLD_ABILITIES[`use_find_${f.kind}`];
   if (p.control.moving) {
@@ -95170,7 +95422,7 @@ function finishFind(zone2, p, e) {
   if (restsFor(p.finds, f.id) > 0 || !mayDig(p, f) || guarded(zone2, f) || isFighting(zone2, f.id)) return false;
   const gives = f.text.gives ?? usual(f, zone2.rng);
   if (givesGear(gives) && p.inv.bag.length >= INVENTORY_SIZE) {
-    refuse4(p, "Your bag is full. Make room first.");
+    refuse5(p, "Your bag is full. Make room first.");
     return false;
   }
   const got = nothing();
@@ -95193,14 +95445,14 @@ function finishFind(zone2, p, e) {
 function chooseAtFind(zone2, p, npc, pick4) {
   const e = zone2.npcs.get(npc), f = e?.find, c2 = f ? choicesOf(f)[pick4] : void 0;
   if (!e || !f || !c2 || p.state === "dead") return;
-  if (!inReach(p, e)) return refuse4(p, "Too far away.");
-  if (p.self.combat || isFighting(zone2, f.id)) return refuse4(p, "Not with that on your heels.");
+  if (!inReach(p, e)) return refuse5(p, "Too far away.");
+  if (p.self.combat || isFighting(zone2, f.id)) return refuse5(p, "Not with that on your heels.");
   const no5 = against2(p, f, pick4);
   if (no5 !== null) {
-    refuse4(p, `${no5}.`);
+    refuse5(p, `${no5}.`);
     return show(p, e, f, null);
   }
-  if (givesGear(c2.gives) && p.inv.bag.length >= INVENTORY_SIZE) return refuse4(p, "Your bag is full. Make room first.");
+  if (givesGear(c2.gives) && p.inv.bag.length >= INVENTORY_SIZE) return refuse5(p, "Your bag is full. Make room first.");
   const cost3 = costOf(f, c2), got = nothing(), { each } = FIND_KINDS[f.kind];
   if (cost3.coins || Object.keys(cost3.goods).length) p.inv = spend2(p, cost3);
   if (c2.again === void 0) mark2(p, `${f.id}#${pick4}`, 2);
@@ -95235,7 +95487,7 @@ function creditFindKill(zone2, e, earners) {
       const got = nothing();
       work3(zone2, p, f, full ? x.then.filter((g2) => g2.t !== "gear") : x.then, got);
       handOver(zone2, p, got);
-      if (full) refuse4(p, "Your bag was full. What did not fit stayed there.");
+      if (full) refuse5(p, "Your bag was full. What did not fit stayed there.");
       const npc = [...zone2.npcs.values()].find((n2) => n2.find?.id === f.id);
       if (npc) show(p, npc, f, x.after, got);
     }
@@ -95261,7 +95513,7 @@ function bringWord(zone2, p, who3) {
   const f = kinOf(who3).find((x) => stateOf(p.finds, x.id) === 2);
   if (!f) return null;
   if (p.inv.bag.length >= INVENTORY_SIZE) {
-    refuse4(p, `${PEOPLE17[who3].name} has something for you, and your bag is full.`);
+    refuse5(p, `${PEOPLE17[who3].name} has something for you, and your bag is full.`);
     return null;
   }
   mark2(p, f.id, 3);
@@ -95657,7 +95909,7 @@ function onExplored(w) {
   const day = today(w);
   if (w.trodden.day !== day) w.trodden = { day, by: /* @__PURE__ */ new Map() };
   for (const p of w.zone.players.values()) {
-    if (p.state === "dead" || p.mount !== null || !isActive(w.zone, p)) continue;
+    if (p.state === "dead" || p.mount !== null && !isSteed(p.mount) || !isActive(w.zone, p)) continue;
     const id4 = idOf(p), key12 = Math.floor(p.move.x / SQUARE_M) * 1e3 + Math.floor(p.move.z / SQUARE_M);
     let been = w.trodden.by.get(id4);
     if (!been) {
@@ -95905,7 +96157,7 @@ function saveTowns(w, all6 = false) {
 }
 
 // packages/server/src/world/settlements/work.ts
-var refuse5 = (p, text4) => {
+var refuse6 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 var xpFor = (t3, level4) => Math.round(xpToNext(Math.min(level4, t3.level + 3)) * 0.045 * (level4 > t3.level + 6 ? 0.25 : 1));
@@ -95935,10 +96187,10 @@ var tellWork = (w, p) => {
 };
 function takeTask(w, p, t3, id4) {
   const q = boardAt(w, t3).find((a) => a.id === id4), f = folkOf(w, p);
-  if (!q) return refuse5(p, "Somebody has taken that notice down.");
+  if (!q) return refuse6(p, "Somebody has taken that notice down.");
   if (f.tasks.some((a) => a.task.id === id4)) return;
-  if (f.tasks.length >= MOST_TASKS) return refuse5(p, `Nobody does more than ${MOST_TASKS} things at once, whatever they say.`);
-  if ((f.done[id4] ?? -Infinity) + AGAIN_MS > clockOf2(w)) return refuse5(p, "You have only just done that.");
+  if (f.tasks.length >= MOST_TASKS) return refuse6(p, `Nobody does more than ${MOST_TASKS} things at once, whatever they say.`);
+  if ((f.done[id4] ?? -Infinity) + AGAIN_MS > clockOf2(w)) return refuse6(p, "You have only just done that.");
   setFolk(w, { ...f, tasks: [...f.tasks, { task: q, have: 0 }] });
   tellWork(w, p);
 }
@@ -95950,10 +96202,10 @@ function dropTask(w, p, id4) {
 }
 function handIn(zone2, w, p, here5, id4) {
   const f = folkOf(w, p), a = f.tasks.find((q) => q.task.id === id4);
-  if (!a) return refuse5(p, "You have not taken that on.");
+  if (!a) return refuse6(p, "You have not taken that on.");
   const { task: task2 } = a, giver = placeOf2(w, task2.town), there = task2.kind === "deliver" ? task2.to === here5.s.id : task2.town === here5.s.id;
-  if (!there) return refuse5(p, task2.kind === "deliver" ? "That goes somewhere else." : "Tell them about it where you took it on.");
-  if (task2.kind !== "deliver" && a.have < task2.need) return refuse5(p, "It is not done yet.");
+  if (!there) return refuse6(p, task2.kind === "deliver" ? "That goes somewhere else." : "Tell them about it where you took it on.");
+  if (task2.kind !== "deliver" && a.have < task2.need) return refuse6(p, "It is not done yet.");
   const { pay: pay4, xp: xp2 } = wireTask(w, p, f, task2), now = clockOf2(w);
   p.inv = changePurse(p.inv, pay4);
   sendInventory(p);
@@ -96109,7 +96361,7 @@ function endRaid(w, t3, held) {
 import { performance as performance4 } from "node:perf_hooks";
 var REACH6 = AOI_LEAVE + 22;
 var STAY_MS = 25e3;
-var LOOK_EVERY_TICKS = 10;
+var LOOK_EVERY_TICKS2 = 10;
 var CLEAN_EVERY_TICKS = 40;
 var TIDY_EVERY_TICKS = 300;
 var TIDY_KEEP = 4;
@@ -96170,7 +96422,7 @@ function openSome(zone2, life) {
 }
 function look(zone2, life, p) {
   const { x, z: z2 } = p.move, here5 = keyOf7(cellOf3(x), cellOf3(z2)), moved3 = life.seenAt.get(p.id) !== here5;
-  if (!moved3 && (zone2.tick + p.id) % LOOK_EVERY_TICKS !== 0) return;
+  if (!moved3 && (zone2.tick + p.id) % LOOK_EVERY_TICKS2 !== 0) return;
   if (p.move.mode === FLYING && Math.hypot(p.move.vx, p.move.vz) > RACING && p.wire.h < LOW3) zone2.land?.warm(x + p.move.vx, z2 + p.move.vz, 0, 1);
   if (p.move.mode === FLYING && (Math.hypot(p.move.vx, p.move.vz) > RACING || p.move.y - zone2.collision.height(x, z2) > FAR_UP)) return;
   life.seenAt.set(p.id, here5);
@@ -96772,7 +97024,7 @@ function creditHolds(w, p) {
 
 // packages/server/src/world/aldermark/ways.ts
 var TOUCH_M = 9;
-var LOOK_EVERY_TICKS2 = 10;
+var LOOK_EVERY_TICKS3 = 10;
 var BEFORE_M2 = 3;
 function raiseWaystones(zone2) {
   for (const s of waystoneSites()) {
@@ -96817,7 +97069,7 @@ function runRoads(zone2) {
 }
 function runWays(zone2) {
   runRoads(zone2);
-  if (!zone2.life || zone2.tick % LOOK_EVERY_TICKS2 !== 3 || zone2.players.size === 0) return;
+  if (!zone2.life || zone2.tick % LOOK_EVERY_TICKS3 !== 3 || zone2.players.size === 0) return;
   for (const s of waystoneSites()) {
     const at9 = waystoneAt(s);
     for (const p of zone2.players.values()) {
@@ -96833,15 +97085,15 @@ function askStone(p, stone2) {
   tell3(p, { npc: stone2.id, here: stone2.way });
 }
 function takeWay(zone2, p, to) {
-  const refuse18 = (text4) => {
+  const refuse19 = (text4) => {
     p.outbox.push({ t: "notice", text: text4, kind: "error" });
   };
   if (p.state === "dead") return;
   const here5 = [...zone2.npcs.values()].find((e) => e.way !== null && inReach(p, e)), site2 = wayById(to);
-  if (!here5) return refuse18("You have to stand at a waystone.");
-  if (p.self.combat) return refuse18("The waystone stays silent while you are fighting.");
-  if (!site2 || !p.ways.includes(to)) return refuse18("You have never been there.");
-  if (here5.way === to) return refuse18("You are there already.");
+  if (!here5) return refuse19("You have to stand at a waystone.");
+  if (p.self.combat) return refuse19("The waystone stays silent while you are fighting.");
+  if (!site2 || !p.ways.includes(to)) return refuse19("You have never been there.");
+  if (here5.way === to) return refuse19("You are there already.");
   setOut(zone2, { player: p, to: zone2.def.id, at: beforeStone(site2) });
 }
 
@@ -96963,7 +97215,7 @@ function watch3(zone2, g2, further = 0, harder = 1) {
 
 // packages/server/src/world/vale/trade.ts
 import { randomUUID as randomUUID4 } from "node:crypto";
-var refuse6 = (p, text4) => {
+var refuse7 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 var send = (p, shop2) => {
@@ -96980,7 +97232,7 @@ function closeShop(p) {
 }
 function trade2(zone2, p, action, id4, n2) {
   const { shop: shop2 } = p;
-  if (!shop2 || p.state === "dead" || !personInReach(zone2, p, shop2.npc)) return refuse6(p, "Speak with a merchant first.");
+  if (!shop2 || p.state === "dead" || !personInReach(zone2, p, shop2.npc)) return refuse7(p, "Speak with a merchant first.");
   if (action === "buy") return Object.hasOwn(GOODS17, id4) ? buyGoods(zone2, p, shop2, id4, n2) : buyGear(zone2, p, shop2, id4);
   if (action === "buyback") return buyBack(p, shop2, id4);
   if (Object.hasOwn(GOODS17, id4)) return sellGoods(p, id4, n2);
@@ -96993,14 +97245,16 @@ function trade2(zone2, p, action, id4, n2) {
 }
 var short2 = (p, cost3) => {
   if (p.inv.coins >= cost3) return false;
-  refuse6(p, `That costs ${coinText(cost3)}. You have ${coinText(p.inv.coins)}.`);
+  refuse7(p, `That costs ${coinText(cost3)}. You have ${coinText(p.inv.coins)}.`);
   return true;
 };
 function buyGoods(zone2, p, shop2, id4, n2) {
   const def2 = GOODS17[id4];
-  if (!vendorGood(shop2.vendor, id4)) return refuse6(p, "That is not for sale here.");
-  const count2 = Math.min(n2, GOOD_STACK - goodsOf(p.inv, id4));
-  if (count2 < 1) return refuse6(p, `You cannot carry more than ${GOOD_STACK} of those.`);
+  if (!vendorGood(shop2.vendor, id4)) return refuse7(p, "That is not for sale here.");
+  if (def2.kind === "horse" && p.level < def2.minLevel) return refuse7(p, `Come back at level ${def2.minLevel}. A horse has to look up to somebody.`);
+  if (def2.kind === "horse" && goodsOf(p.inv, id4) > 0) return refuse7(p, "You have that one already.");
+  const count2 = Math.min(n2, (def2.kind === "horse" ? 1 : GOOD_STACK) - goodsOf(p.inv, id4));
+  if (count2 < 1) return refuse7(p, `You cannot carry more than ${GOOD_STACK} of those.`);
   const cost3 = askedAt(def2.price, shop2.rate) * count2;
   if (short2(p, cost3)) return;
   p.inv = changePurse(p.inv, -cost3, { [id4]: count2 });
@@ -97010,8 +97264,8 @@ function buyGoods(zone2, p, shop2, id4, n2) {
 }
 function buyGear(zone2, p, shop2, uid) {
   const piece2 = vendorGear(shop2.vendor, p.classId).find((i) => i.uid === uid);
-  if (!piece2) return refuse6(p, "That is not for sale here.");
-  if (p.inv.bag.length >= INVENTORY_SIZE) return refuse6(p, "Your bag is full.");
+  if (!piece2) return refuse7(p, "That is not for sale here.");
+  if (p.inv.bag.length >= INVENTORY_SIZE) return refuse7(p, "Your bag is full.");
   const cost3 = askedAt(itemPrice(piece2), shop2.rate);
   if (short2(p, cost3)) return;
   const item2 = { ...piece2, uid: randomUUID4() };
@@ -97023,7 +97277,7 @@ function buyGear(zone2, p, shop2, uid) {
 function buyBack(p, shop2, uid) {
   const item2 = shop2.buyback.find((i) => i.uid === uid);
   if (!item2) return;
-  if (p.inv.bag.length >= INVENTORY_SIZE) return refuse6(p, "Your bag is full.");
+  if (p.inv.bag.length >= INVENTORY_SIZE) return refuse7(p, "Your bag is full.");
   if (short2(p, itemWorth(item2))) return;
   p.inv = changePurse({ ...p.inv, bag: [...p.inv.bag, item2] }, -itemWorth(item2));
   p.shop = { ...shop2, buyback: shop2.buyback.filter((i) => i !== item2) };
@@ -97031,13 +97285,14 @@ function buyBack(p, shop2, uid) {
   send(p, p.shop);
 }
 function sellGoods(p, id4, n2) {
+  if (GOODS17[id4].kind === "horse") return refuse7(p, "Nobody here buys a friend.");
   const count2 = Math.min(n2, goodsOf(p.inv, id4));
   if (count2 < 1) return;
   p.inv = changePurse(p.inv, GOODS17[id4].worth * count2, { [id4]: -count2 });
   sendInventory(p);
 }
 function sellJunk(zone2, p) {
-  if (!p.shop || p.state === "dead" || !personInReach(zone2, p, p.shop.npc)) return refuse6(p, "Speak with a merchant first.");
+  if (!p.shop || p.state === "dead" || !personInReach(zone2, p, p.shop.npc)) return refuse7(p, "Speak with a merchant first.");
   const junk = Object.entries(p.inv.goods).filter(([id4]) => GOODS17[id4]?.kind === "junk");
   if (junk.length === 0) return;
   p.inv = changePurse(p.inv, junk.reduce((sum, [id4, n2]) => sum + GOODS17[id4].worth * n2, 0), Object.fromEntries(junk.map(([id4, n2]) => [id4, -n2])));
@@ -97045,10 +97300,10 @@ function sellJunk(zone2, p) {
 }
 
 // packages/server/src/world/war/hands.ts
-var refuse7 = (p, text4) => {
+var refuse8 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
-function whyNot(w, h) {
+function whyNot2(w, h) {
   if (h.s.owner !== "host") return "It is out already.";
   const left = stillAbout(h.def.kind, h.s.held);
   if (!captainDown(w, h)) return `Not while whoever commands ${h.def.name} is on their feet.`;
@@ -97059,9 +97314,9 @@ function useHold(zone2, p, e, at9) {
   const w = zone2.war, { hold: hold4, job } = e.hold, h = w?.holds.get(hold4);
   if (!w || !h) return;
   if (job === "fire" || job === "cart") {
-    if (job === "cart" && !w.carts.some((c2) => c2.npc === e.id)) return refuse7(p, "Its escort would like a word first.");
-    const why = job === "fire" ? whyNot(w, h) : null;
-    if (why) return refuse7(p, why);
+    if (job === "cart" && !w.carts.some((c2) => c2.npc === e.id)) return refuse8(p, "Its escort would like a word first.");
+    const why = job === "fire" ? whyNot2(w, h) : null;
+    if (why) return refuse8(p, why);
     if (p.casting || p.mods.stunned) return;
     const def2 = job === "fire" ? WORLD_ABILITIES.use_host_fire : WORLD_ABILITIES.use_host_wagon;
     if (p.control.moving) {
@@ -97107,7 +97362,7 @@ function finishHold(zone2, p, e) {
   const w = zone2.war, { hold: hold4, job } = e.hold, h = w?.holds.get(hold4);
   if (!w || !h) return false;
   if (job === "fire") {
-    if (whyNot(w, h)) return false;
+    if (whyNot2(w, h)) return false;
     letGo(w, hold4, p);
     return freeHold(w, hold4, p);
   }
@@ -97128,7 +97383,7 @@ function finishHold(zone2, p, e) {
 var META = /* @__PURE__ */ new Map();
 function holdMeta(zone2, p, e) {
   void p;
-  const { job, hold: hold4 } = e.hold, w = zone2.war, free3 = job === "cart" && !!w?.carts.some((c2) => c2.npc === e.id), h = w?.holds.get(hold4), ready2 = job === "fire" && !!w && !!h && whyNot(w, h) === null, key12 = `${job}|${free3}|${ready2}|${e.person?.title ?? ""}`;
+  const { job, hold: hold4 } = e.hold, w = zone2.war, free3 = job === "cart" && !!w?.carts.some((c2) => c2.npc === e.id), h = w?.holds.get(hold4), ready2 = job === "fire" && !!w && !!h && whyNot2(w, h) === null, key12 = `${job}|${free3}|${ready2}|${e.person?.title ?? ""}`;
   let m = META.get(key12);
   if (!m) {
     const use3 = job === "fire" || free3 ? "work" : job === "cart" ? null : "talk";
@@ -97746,22 +98001,6 @@ var isAiGround = (zone2, x, z2) => {
   return id4 !== null && zone2.living.states[id4].owner === "ai" && Math.hypot(x - NODES[id4].x, z2 - NODES[id4].z) < NODES[id4].radius;
 };
 
-// packages/server/src/world/riding.ts
-function mountUp(zone2, p, body = FLYING_MOUNT) {
-  if (p.state === "dead" || p.mods.stunned || p.move.mode === FLYING) return;
-  clearQueue(p, "mounted");
-  stopCasting(zone2, p, "cancelled");
-  dropCrate(p);
-  p.self.auto = false;
-  p.mount = body;
-  startFlight(p.move);
-}
-function dismount(zone2, p) {
-  if (p.mount === null) return;
-  p.mount = null;
-  endFlight(p.move, zone2.collision);
-}
-
 // packages/server/src/sim/spawnPoint.ts
 var GOLDEN_ANGLE = 2.399963;
 function fanOut(zone2, x, z2, yaw, n2) {
@@ -97940,6 +98179,7 @@ function damage(zone2, by5, dst, spec) {
     addThreatTo(zone2, dst, by5.owner, rolled.amount * (spec.threat ?? 1) * by5.threat);
   } else if (dst.kind === "player") {
     if (dst.casting?.def.breaksOnDamage) stopCasting(zone2, dst, "interrupted", by5.id);
+    if (dst.mount !== null && amount2 > 0) shaken(zone2, dst, spec.kind !== "dot");
     const own4 = CLASSES2[dst.classId].resource.fromDamageTaken;
     if (own4) gainResource(dst, (own4 + talentMods(dst.talents).self.gainWhenHurt) * Math.min(rolled.amount, dst.stats.maxHp) / dst.stats.maxHp);
   }
@@ -98113,7 +98353,7 @@ function reap(zone2, e, by5, ids) {
 
 // packages/server/src/world/bank.ts
 var isBank = (zone2, e) => e.role === "storehouse_chest" && (zone2.vale !== null || zone2.realm !== null || e.town !== null || e.node !== null && zone2.living !== null && isRefuge(zone2.living.states[e.node]));
-var refuse8 = (p, text4) => {
+var refuse9 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 var send2 = (p) => {
@@ -98135,15 +98375,15 @@ function closeBanks(zone2) {
   }
 }
 function moveItem(zone2, p, action, uid) {
-  if (!standsAtBank(zone2, p)) return refuse8(p, "Open a storehouse first.");
+  if (!standsAtBank(zone2, p)) return refuse9(p, "Open a storehouse first.");
   const { inv, bank } = p, from5 = action === "deposit" ? inv.bag : bank, item2 = from5.find((i) => i.uid === uid);
   if (!item2) return;
   if (action === "deposit") {
-    if (bank.length >= BANK_SIZE) return refuse8(p, "Your storehouse is full.");
+    if (bank.length >= BANK_SIZE) return refuse9(p, "Your storehouse is full.");
     p.inv = { ...inv, bag: inv.bag.filter((i) => i !== item2) };
     p.bank = [...bank, item2];
   } else {
-    if (inv.bag.length >= INVENTORY_SIZE) return refuse8(p, "Your bag is full.");
+    if (inv.bag.length >= INVENTORY_SIZE) return refuse9(p, "Your bag is full.");
     p.bank = bank.filter((i) => i !== item2);
     p.inv = { ...inv, bag: [...inv.bag, item2] };
   }
@@ -101050,7 +101290,7 @@ function runForty(zone2) {
 }
 
 // packages/server/src/world/vale/talk.ts
-var refuse9 = (p, text4) => {
+var refuse10 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 var servicesOf = (zone2, p, d) => [
@@ -101067,7 +101307,7 @@ function smallTalk(p, d, now) {
 }
 function answer(zone2, p, npc, tale2, goal2) {
   const e = personInReach(zone2, p, npc), says2 = e?.person && p.state !== "dead" ? sayTo(p, e.person.id, tale2, goal2) : null;
-  if (!e || says2 === null) return refuse9(p, "They have already gone on to something else.");
+  if (!e || says2 === null) return refuse10(p, "They have already gone on to something else.");
   if (says2 && !isThereFor(p, e.person)) hasHisSay(p, e.person.id, says2, zone2.now);
   if (!p.self.combat && openGoals(p, "escort").some((o) => o.goal.who === e.person.id)) beginEscort(zone2, p, e.person.id, true);
   talkTo(zone2, p, e, says2 || void 0);
@@ -101090,14 +101330,14 @@ function taleAction(zone2, p, action, id4, rewardChoice = 0) {
   }
   if (p.state === "dead") return;
   const here5 = [...zone2.npcs.values()].filter((e) => e.person && inReach(p, e) && isThereFor(p, e.person)), one5 = here5.find((e) => talesAt(p, e.person.id).some((o) => o.id === id4 && (action === "accept" ? o.status === "available" || o.status === "past" : o.status === "ready"))) ?? here5[0];
-  if (!one5) return refuse9(p, "There is no one here to talk to about that.");
+  if (!one5) return refuse10(p, "There is no one here to talk to about that.");
   const t3 = TALES[id4], cheers = t3 && endOf2(t3, findTale(p, id4)?.parts ?? []).cheers;
   if (action === "accept" ? acceptTale(p, one5.person.id, id4) : finishTale(zone2, p, one5.person.id, id4, rewardChoice)) callAfter(zone2, p, one5.person.id, action === "accept" ? t3.calls : cheers);
   talkTo(zone2, p, one5);
 }
 function serve(zone2, p, npc, what) {
   const e = personInReach(zone2, p, npc), d = e?.person;
-  if (!e || !d || p.state === "dead" || !servicesOf(zone2, p, d).includes(what)) return refuse9(p, "They cannot help you with that.");
+  if (!e || !d || p.state === "dead" || !servicesOf(zone2, p, d).includes(what)) return refuse10(p, "They cannot help you with that.");
   switch (what) {
     case "trade":
       openShop(zone2, p, e.id, d.vendor);
@@ -101107,27 +101347,27 @@ function serve(zone2, p, npc, what) {
       p.outbox.push({ t: "trainer", npc: e.id, open: true });
       return;
     case "rest":
-      if (p.self.combat) return refuse9(p, "Come back when nobody is chasing you.");
+      if (p.self.combat) return refuse10(p, "Come back when nobody is chasing you.");
       applyAura(zone2, p, restAura(zone2, p, e), snapshotAttacker(p), zone2.now);
       p.hp = p.stats.maxHp;
       p.outbox.push({ t: "notice", text: "You sleep like a stone. Experience from kills is increased for a while.", kind: "info" });
       return;
     case "lead":
-      if (p.self.combat) return refuse9(p, "Not with that on your heels.");
-      if (!beginEscort(zone2, p, d.id)) return refuse9(p, "Somebody else is walking with them already.");
+      if (p.self.combat) return refuse10(p, "Not with that on your heels.");
+      if (!beginEscort(zone2, p, d.id)) return refuse10(p, "Somebody else is walking with them already.");
       return;
     case "travel":
       if (d.stable && e.way) {
-        if (p.self.combat) return refuse9(p, "Not with that on your heels.");
+        if (p.self.combat) return refuse10(p, "Not with that on your heels.");
         askStone(p, e);
         return;
       }
-      if (p.self.combat) return refuse9(p, "Not with that on your heels.");
-      if (!zone2.coach) return refuse9(p, "The road to Dawnhold is closed today.");
+      if (p.self.combat) return refuse10(p, "Not with that on your heels.");
+      if (!zone2.coach) return refuse10(p, "The road to Dawnhold is closed today.");
       setOut(zone2, { player: p, to: zone2.coach.zone, at: zone2.coach.at });
       return;
     case "delve":
-      if (p.self.combat) return refuse9(p, "Not with that on your heels.");
+      if (p.self.combat) return refuse10(p, "Not with that on your heels.");
       if (zone2.delve) setOut(zone2, { player: p, to: zone2.delve, at: null });
   }
 }
@@ -101143,7 +101383,7 @@ function closeCounters(zone2) {
 var canWorkOn = (p, e) => e.thing !== null && e.state !== "dead" && taleForThing(p, e.thing.id) !== null;
 function workOn2(zone2, p, e, at9) {
   if (!e.thing || e.state === "dead") return;
-  if (!canWorkOn(p, e)) return refuse9(p, "You have no use for that right now.");
+  if (!canWorkOn(p, e)) return refuse10(p, "You have no use for that right now.");
   if (p.casting || p.mods.stunned) return;
   const def2 = WORLD_ABILITIES[`use_${e.thing.id}`];
   if (p.control.moving) {
@@ -101283,7 +101523,7 @@ function bookOf2(w, p, t3, atBoard) {
 }
 
 // packages/server/src/world/settlements/counter.ts
-var refuse10 = (p, text4) => {
+var refuse11 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 function standsAt(zone2, w, p, job) {
@@ -101338,8 +101578,8 @@ function townMeta(zone2, p, e) {
 }
 function bless(zone2, w, p) {
   const t3 = standsAt(zone2, w, p, "priest");
-  if (!t3) return refuse10(p, "There is nobody here who could do that.");
-  if (p.self.combat) return refuse10(p, "Not while something is trying to eat you.");
+  if (!t3) return refuse11(p, "There is nobody here who could do that.");
+  if (p.self.combat) return refuse11(p, "Not while something is trying to eat you.");
   applyAura(zone2, p, boonsOf(t3.s.policy).bless > 1 ? "blessed_long" : "blessed", snapshotAttacker(p), zone2.now);
   p.outbox.push({ t: "notice", kind: "info", text: "Something cold on your forehead, and a few words you only half understand. It helps." });
 }
@@ -101357,12 +101597,12 @@ function faresFrom(w, p, t3, by5) {
     return { to: o.s.id, name: o.s.name, far: far6, cost: free3 ? 0 : Math.max(LEAST_FARE, Math.round(far6 * (by5 === "harbour" ? SHIP_RATE : COACH_RATE) * (1 + p.level * 0.04) * fares)) };
   }).sort((a, b2) => a.far - b2.far);
 }
-function ride(zone2, w, p, to) {
+function ride2(zone2, w, p, to) {
   for (const [job, by5] of [["groom", "stables"], ["harbourmaster", "harbour"]]) {
     const t3 = standsAt(zone2, w, p, job), fare = t3 && faresFrom(w, p, t3, by5).find((f) => f.to === to), goal2 = w.all.get(to);
     if (!t3 || !fare || !goal2) continue;
-    if (p.self.combat) return refuse10(p, "Not with that on your heels.");
-    if (p.inv.coins < fare.cost) return refuse10(p, `That costs ${coinText(fare.cost)}. You have ${coinText(p.inv.coins)}.`);
+    if (p.self.combat) return refuse11(p, "Not with that on your heels.");
+    if (p.inv.coins < fare.cost) return refuse11(p, `That costs ${coinText(fare.cost)}. You have ${coinText(p.inv.coins)}.`);
     p.inv = changePurse(p.inv, -fare.cost);
     sendInventory(p);
     if (t3.s.steward) {
@@ -101374,7 +101614,7 @@ function ride(zone2, w, p, to) {
     zone2.departures.push({ player: p, to: zone2.def.id, at: { ...wakeOf(goal2), yaw: 0 } });
     return;
   }
-  refuse10(p, "Nobody here is going there.");
+  refuse11(p, "Nobody here is going there.");
 }
 var wakeOf = (t3) => t3.layout ? { x: t3.layout.plan.greens.wake.x, z: t3.layout.plan.greens.wake.z } : { x: t3.s.x, z: t3.s.z };
 function taxSale(zone2, npcId, p, price) {
@@ -101512,18 +101752,18 @@ function beginInVale(p) {
   p.seen = ["larkwell"];
   refreshBuild(p);
 }
-var refuse11 = (p, text4) => {
+var refuse12 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 function learn2(zone2, p, abil) {
-  if (p.trainerOpen === null || p.state === "dead" || !teaches2(personInReach(zone2, p, p.trainerOpen)?.person ?? {}, p.classId)) return refuse11(p, "Speak with your trainer first.");
+  if (p.trainerOpen === null || p.state === "dead" || !teaches2(personInReach(zone2, p, p.trainerOpen)?.person ?? {}, p.classId)) return refuse12(p, "Speak with your trainer first.");
   const known6 = taughtTo(p), lesson = LESSONS7[p.classId].find((l) => l.abil === abil && l.rank === (known6[abil] ?? 0) + 1);
-  if (!lesson) return refuse11(p, "There is nothing more to learn about that.");
+  if (!lesson) return refuse12(p, "There is nothing more to learn about that.");
   switch (lessonState(lesson, known6, p.level, p.inv.coins)) {
     case "level":
-      return refuse11(p, `Come back at level ${lesson.level}.`);
+      return refuse12(p, `Come back at level ${lesson.level}.`);
     case "coins":
-      return refuse11(p, `That lesson costs ${coinText(lesson.cost)}.`);
+      return refuse12(p, `That lesson costs ${coinText(lesson.cost)}.`);
     case "open":
       break;
     default:
@@ -101567,7 +101807,7 @@ function reportActivity(zone2, player, tale2) {
 
 // packages/server/src/world/vale/tales.ts
 var NO_TALES = { active: [], done: [] };
-var refuse12 = (p, text4) => {
+var refuse13 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 var findTale = (p, id4) => p.tales.active.find((t3) => t3.id === id4);
@@ -101684,11 +101924,11 @@ var startOf2 = (p, t3) => ({ id: t3.id, parts: t3.goals.map((g2) => isSeenTo(p, 
 function acceptTale(p, who3, id4) {
   const offer = talesAt(p, who3).find((o) => o.id === id4);
   if (!offer) {
-    refuse12(p, "Nobody here knows anything about that.");
+    refuse13(p, "Nobody here knows anything about that.");
     return false;
   }
   if (offer.status !== "available" && offer.status !== "past") {
-    refuse12(p, offer.status === "full" ? `You cannot follow more than ${MAX_ACTIVE_TALES} quests at once.` : offer.status === "level" ? "You are not experienced enough for that yet." : offer.status === "resting" ? "That has only just been done. Come back later." : "You are already on that quest.");
+    refuse13(p, offer.status === "full" ? `You cannot follow more than ${MAX_ACTIVE_TALES} quests at once.` : offer.status === "level" ? "You are not experienced enough for that yet." : offer.status === "resting" ? "That has only just been done. Come back later." : "You are already on that quest.");
     return false;
   }
   p.tales = { ...p.tales, active: [...p.tales.active, startOf2(p, TALES[id4])] };
@@ -101701,17 +101941,17 @@ function abandonTale(p, id4) {
 function finishTale(zone2, p, who3, id4, rewardChoice = 0) {
   const mine = findTale(p, id4), t3 = TALES[id4];
   if (!mine || !t3 || !isReady(mine)) {
-    refuse12(p, "That quest is not finished yet.");
+    refuse13(p, "That quest is not finished yet.");
     return false;
   }
   const ender = enderOf(t3, p.classId);
   if (ender !== who3) {
-    refuse12(p, `${PEOPLE17[ender].name} is waiting to hear about that.`);
+    refuse13(p, `${PEOPLE17[ender].name} is waiting to hear about that.`);
     return false;
   }
   const gifts = taleGifts(t3, p.classId), gear2 = gifts[rewardChoice] ?? gifts[0] ?? null;
   if (gear2 && p.inv.bag.length >= INVENTORY_SIZE) {
-    refuse12(p, "Your bag is full. Make room for the reward first.");
+    refuse13(p, "Your bag is full. Make room for the reward first.");
     return false;
   }
   const active = p.tales.active.filter((x) => x.id !== id4);
@@ -101821,11 +102061,11 @@ var told3 = /* @__PURE__ */ new WeakMap();
 var forgetTales = (p) => {
   told3.delete(p);
 };
-var LOOK_EVERY_TICKS3 = 20;
+var LOOK_EVERY_TICKS4 = 20;
 var tellTales = (zone2) => forEach(zone2, zone2.players, "telling tales", tellOne3);
 function tellOne3(zone2, p) {
   const last2 = told3.get(p);
-  if (last2?.tales === p.tales && (zone2.tick + p.id) % LOOK_EVERY_TICKS3 !== 0) return;
+  if (last2?.tales === p.tales && (zone2.tick + p.id) % LOOK_EVERY_TICKS4 !== 0) return;
   if (!last2 && p.tales === NO_TALES) return;
   const log2 = p.tales.active.map((t3) => ({ id: t3.id, status: isReady(t3) ? "ready" : "active", parts: t3.parts, goals: placesOf2(zone2, p, t3) })), places3 = JSON.stringify(log2.map((t3) => t3.goals));
   if (last2?.tales === p.tales && last2.places === places3) return;
@@ -101906,14 +102146,14 @@ var SMALL_TALK2 = {
   villager: ["Every raider you drop is one more roof we can finish.", "My sister moved north. I have not had a letter since the ash came.", "If the town grows any further, I will need directions to my own house."],
   guard: ["Stay inside the ring and nothing touches you."]
 };
-var refuse13 = (p, text4) => {
+var refuse14 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 function interact(zone2, p, id4, at9) {
   const e = zone2.npcs.get(id4);
   if (!e || p.state === "dead") return;
   if (e.person && !isThereFor(p, e.person)) return;
-  if (!inReach(p, e)) return refuse13(p, "Too far away.");
+  if (!inReach(p, e)) return refuse14(p, "Too far away.");
   if (e.town) return townTalk(zone2, p, e);
   if (e.hold) return useHold(zone2, p, e, at9);
   const w = zone2.living;
@@ -101950,8 +102190,8 @@ function interact(zone2, p, id4, at9) {
   }
 }
 function liftCrate(zone2, p, crate, at9) {
-  if (p.carrying !== null) return refuse13(p, "Your hands are full already.");
-  if (!questForCrate(p, crate)) return refuse13(p, "Nobody asked you to move these.");
+  if (p.carrying !== null) return refuse14(p, "Your hands are full already.");
+  if (!questForCrate(p, crate)) return refuse14(p, "Nobody asked you to move these.");
   work4(zone2, p, WORLD_ABILITIES.use_crate, crate, at9);
 }
 function work4(zone2, p, def2, on2, at9) {
@@ -101968,10 +102208,11 @@ function questForEngine(p, engine) {
 }
 function setOnFire(zone2, p, engine, at9) {
   if (engine.state === "dead") return;
-  if (!questForEngine(p, engine)) return refuse13(p, "The elder would know how to deal with this.");
+  if (!questForEngine(p, engine)) return refuse14(p, "The elder would know how to deal with this.");
   work4(zone2, p, WORLD_ABILITIES.use_engine, engine, at9);
 }
 function finishWork(zone2, p, id4) {
+  if (id4 === p.id) return climbOn(zone2, p);
   const e = zone2.npcs.get(id4);
   if (!e || !inReach(p, e)) return false;
   if (e.hold) return finishHold(zone2, p, e);
@@ -101993,13 +102234,13 @@ function finishWork(zone2, p, id4) {
 function deliver(zone2, p, chest) {
   const q = questForChest(p, chest);
   if (p.carrying === null && isBank(zone2, chest)) return openBank(p, chest);
-  if (!q || !zone2.living) return refuse13(p, p.carrying === null ? "You carry nothing that belongs here." : "This crate is meant for somewhere else.");
+  if (!q || !zone2.living) return refuse14(p, p.carrying === null ? "You carry nothing that belongs here." : "This crate is meant for somewhere else.");
   const next3 = addProgress(p, q.def.id, 1);
   if (next3?.status === "ready" && !completeQuest(zone2.living, p, next3)) return;
   dropCrate(p);
 }
 function travel(zone2, p, stone2) {
-  if (p.self.combat) return refuse13(p, "The waystone stays silent while you are fighting.");
+  if (p.self.combat) return refuse14(p, "The waystone stays silent while you are fighting.");
   if (stone2.way !== null) return askStone(p, stone2);
   if (stone2.to) setOut(zone2, { player: p, to: stone2.to.zone, at: stone2.to.at });
 }
@@ -102076,7 +102317,7 @@ var STEP_WAIT_MS = 120;
 var MS_PER_COMMAND = 1e3 / INPUT_RATE;
 function handleCast(zone2, p, msg, at9) {
   if (!resolveAbility(msg.abil, p.build)) return reply(p, msg.req, "unknown");
-  if (p.mount !== null) return reply(p, msg.req, "mounted");
+  if (p.mount !== null && !getOff(zone2, p)) return reply(p, msg.req, "mounted");
   advanceCasting(zone2, p, at9);
   const def2 = inHand(p, msg.abil, msg.using ?? []);
   if (!def2) return reply(p, msg.req, "changed");
@@ -102193,7 +102434,7 @@ function startAutoAttack(zone2, p, def2, target) {
   p.self.auto = true;
 }
 function startWork(zone2, p, def2, objectId, at9) {
-  if (p.mount !== null) {
+  if (p.mount !== null && !getOff(zone2, p)) {
     emitAt(zone2, { e: "castStop", src: p.id, abil: def2.id, reason: "cancelled" }, p.move.x, p.move.z, p.id);
     return;
   }
@@ -102283,7 +102524,8 @@ var castOn = (zone2, p) => {
 function teleportPlayer(zone2, p, x, z2, yaw = p.move.yaw) {
   const at9 = resolveCollisions(zone2.collision, x, z2, p.radius);
   copyMoveState(createMoveState(at9.x, at9.z, yaw, zone2.collision), p.move);
-  if (p.mount !== null) startFlight(p.move);
+  if (isSteed(p.mount)) p.mount = null;
+  else if (p.mount !== null) startFlight(p.move);
   resetControl(p.control, getMoveSpeed(p));
   resetCasting(p);
   p.spd = 0;
@@ -104097,14 +104339,14 @@ function createWorldSaver({ db, rows: rows5, saver, world: world2, log: log2, fl
     }
     pump();
   };
-  const refuse18 = () => Promise.reject(new DatabaseUnavailable("the world is waiting for the database"));
-  const handedOver = () => lost2 || !db.up || failingSince !== null ? refuse18() : new Promise((resolve2, reject) => {
+  const refuse19 = () => Promise.reject(new DatabaseUnavailable("the world is waiting for the database"));
+  const handedOver = () => lost2 || !db.up || failingSince !== null ? refuse19() : new Promise((resolve2, reject) => {
     expecting.push({ resolve: resolve2, reject });
   });
   const settled4 = () => {
     if (attached.audits.length > 0) return handedOver();
     if (confirmed === captured) return Promise.resolve();
-    if (lost2 || !db.up || failingSince !== null) return refuse18();
+    if (lost2 || !db.up || failingSince !== null) return refuse19();
     return new Promise((resolve2, reject) => {
       waiters.push({ upTo: captured, resolve: resolve2, reject });
     });
@@ -104168,7 +104410,7 @@ function createWorldSaver({ db, rows: rows5, saver, world: world2, log: log2, fl
       const world3 = handedOver();
       const stored2 = async () => {
         while (batch) {
-          if (lost2 || !db.up || failingSince !== null) await refuse18();
+          if (lost2 || !db.up || failingSince !== null) await refuse19();
           pump();
           await new Promise((resolve2) => {
             setTimeout(resolve2, 10);
@@ -104709,7 +104951,7 @@ function createDungeonMaster(o) {
     if (d.revision !== revision2) throw new ApiError("stale", `Somebody has changed this directive in the meantime (revision ${d.revision}, not ${revision2}).`, null, { details: { record: d } });
     return d;
   };
-  const refuse18 = (violations) => {
+  const refuse19 = (violations) => {
     throw new ApiError("violations", `This cannot be done to the world as it is now: ${violations.map((v) => v.message).join(" ")}`, null, { details: { violations } });
   };
   const trim = (original, f) => {
@@ -104807,7 +105049,7 @@ function createDungeonMaster(o) {
         const { violations } = measure4(old.directive, f);
         const no5 = (v) => {
           p.world.audit(entry(who3, "directive.approve", id4, request, before2, null, v.map((x) => x.message).join(" ")));
-          return refuse18(v);
+          return refuse19(v);
         };
         if (violations.length > 0) no5(violations);
         const at9 = Date.now();
@@ -105427,10 +105669,10 @@ function addApiRoutes(router, o) {
     other: createRateLimiter({ perMinute: 120, burst: 60 }, o.rateLimitScale)
   };
   const logins = createLoginGuard(o.rateLimitScale);
-  const refuse18 = (wait) => {
+  const refuse19 = (wait) => {
     if (wait > 0) throw new ApiError("rate_limited", `Too many tries. Wait ${wait} seconds, then try again.`, wait);
   };
-  const limit = (limiter, key12) => refuse18(limiter.take(key12));
+  const limit = (limiter, key12) => refuse19(limiter.take(key12));
   const address = (req) => clientAddress(req, o.trustProxy);
   const route = (method, path3, handler) => {
     router.add(method, path3, async (ctx) => {
@@ -105456,10 +105698,10 @@ function addApiRoutes(router, o) {
   });
   route("POST", "/api/auth/login", async ({ req, res }, p) => {
     const from5 = address(req);
-    refuse18(logins.admit(from5));
+    refuse19(logins.admit(from5));
     const { username, password } = await readBody(req, loginSchema);
     const { wait, delayMs } = logins.attempt(username, from5);
-    refuse18(wait);
+    refuse19(wait);
     if (delayMs > 0) await new Promise((resolve2) => {
       setTimeout(resolve2, delayMs);
     });
@@ -105889,7 +106131,7 @@ function placeFixture(life, f) {
   addEntity(life.zone, e);
   life.fixtures.set(f.id, e);
 }
-var refuse14 = (p, text4) => {
+var refuse15 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 var abilities2 = /* @__PURE__ */ new Map();
@@ -105903,9 +106145,9 @@ var ready = (life, f) => !f.needs || f.needs.split("+").every((e) => life.done.h
 function useFixture(life, p, e, at9) {
   const f = e.fixture;
   if (!f || spent(life, p, f)) return;
-  if (!ready(life, f)) return refuse14(p, f.else ?? "Nothing happens.");
-  if (f.kind === "exit" && p.self.combat) return refuse14(p, "Not with that on your heels.");
-  if (f.kind === "chest" && INVENTORY_SIZE - p.inv.bag.length < CHEST_ROOM) return refuse14(p, `Make room in your bag first: ${CHEST_ROOM} places.`);
+  if (!ready(life, f)) return refuse15(p, f.else ?? "Nothing happens.");
+  if (f.kind === "exit" && p.self.combat) return refuse15(p, "Not with that on your heels.");
+  if (f.kind === "chest" && INVENTORY_SIZE - p.inv.bag.length < CHEST_ROOM) return refuse15(p, `Make room in your bag first: ${CHEST_ROOM} places.`);
   if (f.ms === 0) {
     act2(life, p, f);
     return;
@@ -109152,7 +109394,7 @@ function recover(e) {
 
 // packages/server/src/sim/ai/senses.ts
 var MELEE_REACH = 3.5;
-var LOOK_EVERY_TICKS4 = 3;
+var LOOK_EVERY_TICKS5 = 3;
 var GIVE_UP_MS = 6e3;
 var GIVE_UP_AT_TOWN_MS = 2e3;
 var NOBODY_NEAR_M = 12;
@@ -109164,7 +109406,7 @@ var about4 = [];
 var besidePerson = (zone2, p) => zone2.grid.query(p.move.x, p.move.z, BESIDE_PERSON_M, about4).some((o) => o.kind === "npc" && o.person !== null || o.kind === "object" && o.role === "waystone");
 var ASTRAY_M = 5;
 function lookForPrey(zone2, e) {
-  if (e.mild || zone2.players.size === 0 || (zone2.tick + e.id) % LOOK_EVERY_TICKS4 !== 0) return;
+  if (e.mild || zone2.players.size === 0 || (zone2.tick + e.id) % LOOK_EVERY_TICKS5 !== 0) return;
   const asPlaced = zone2.dungeon !== null || zone2.def.closePacks === true;
   const close = e.march?.yard ? Math.max(PLUNDER_AGGRO_M, e.def.aggroRadius) : e.def.aggroRadius, most3 = asPlaced ? close : Math.max(close, aggroReach(e.def, e.level, 1));
   if (e.nearest > most3 + NOBODY_NEAR_M) return;
@@ -109962,7 +110204,7 @@ function keepOutOfSpawn(zone2, e) {
 }
 
 // packages/server/src/world/settlements/acts.ts
-var refuse15 = (p, text4) => {
+var refuse16 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 var say3 = (p, text4) => {
@@ -109970,7 +110212,7 @@ var say3 = (p, text4) => {
 };
 function pay3(w, p, coins2) {
   if (p.inv.coins < coins2) {
-    refuse15(p, `That costs ${coinText(coins2)}. You have ${coinText(p.inv.coins)}.`);
+    refuse16(p, `That costs ${coinText(coins2)}. You have ${coinText(p.inv.coins)}.`);
     return false;
   }
   if (coins2 > 0) {
@@ -109986,7 +110228,7 @@ var runsWhich = (w, id4) => {
 };
 function civic(zone2, p, act5) {
   const w = zone2.towns;
-  if (!w) return refuse15(p, "There is nothing like that around here.");
+  if (!w) return refuse16(p, "There is nothing like that around here.");
   switch (act5.k) {
     case "look": {
       const t3 = w.all.get(act5.id);
@@ -110002,7 +110244,7 @@ function civic(zone2, p, act5) {
     case "task": {
       if (act5.do === "drop") return dropTask(w, p, act5.task);
       const t3 = standsAt(zone2, w, p, "board");
-      if (!t3) return refuse15(p, "You have to stand at the notice board.");
+      if (!t3) return refuse16(p, "You have to stand at the notice board.");
       if (act5.do === "take") takeTask(w, p, t3, act5.task);
       else handIn(zone2, w, p, t3, act5.task);
       return;
@@ -110010,19 +110252,19 @@ function civic(zone2, p, act5) {
     case "bless":
       return bless(zone2, w, p);
     case "ride":
-      return ride(zone2, w, p, act5.to);
+      return ride2(zone2, w, p, act5.to);
     default:
       return govern(w, p, act5);
   }
 }
 function found3(w, p, wanted) {
-  if (p.state === "dead" || p.self.combat) return refuse15(p, "Not now.");
+  if (p.state === "dead" || p.self.combat) return refuse16(p, "Not now.");
   const { x, z: z2 } = p.move, name3 = tidyTownName(wanted), problem2 = townNameProblem(name3, takenNames(w));
-  if (problem2) return refuse15(p, problem2);
+  if (problem2) return refuse16(p, problem2);
   const ground = canFound(x, z2, [...w.all.values()].map((t4) => t4.s));
-  if (!ground.ok) return refuse15(p, ground.text);
+  if (!ground.ok) return refuse16(p, ground.text);
   const held = heldByRegion(x, z2) ?? (w.zone.war ? charterByHold(x, z2, ownerIn(w.zone.war)) : null);
-  if (held) return refuse15(p, held);
+  if (held) return refuse16(p, held);
   if (!pay3(w, p, CHARTER_COST)) return;
   const t3 = addTown(w, { x, z: z2, yaw: p.move.yaw, name: name3, founder: { id: idOf(p), name: p.name } });
   t3.s.xp = CHARTER_POINTS;
@@ -110044,20 +110286,20 @@ function home(w, p, id4) {
     return;
   }
   const t3 = w.all.get(id4);
-  if (!t3 || t3.s.stage < 3) return refuse15(p, "Nobody can live there yet.");
-  if (townHere(w, p.move.x, p.move.z)?.s.id !== id4) return refuse15(p, "You have to be there to move in.");
+  if (!t3 || t3.s.stage < 3) return refuse16(p, "Nobody can live there yet.");
+  if (townHere(w, p.move.x, p.move.z)?.s.id !== id4) return refuse16(p, "You have to be there to move in.");
   if (f.home === id4) return;
   setFolk(w, { ...f, home: id4 });
   say3(p, `${t3.s.name} is your home now. You will wake up here.`);
 }
 function govern(w, p, act5) {
   const t3 = w.all.get(act5.id), me = idOf(p);
-  if (!t3 || t3.s.stage === 0) return refuse15(p, "There is no such place.");
+  if (!t3 || t3.s.stage === 0) return refuse16(p, "There is no such place.");
   const { s } = t3, mine = sayOf(s, me);
   if (act5.k === "claim") return claim2(w, p, t3);
   if (act5.k === "give") return give(w, p, t3, act5.coins);
-  if (mine === null) return refuse15(p, `You have no say in ${s.name}.`);
-  const steward = mine === "steward", only = () => refuse15(p, "That is for the steward to decide.");
+  if (mine === null) return refuse16(p, `You have no say in ${s.name}.`);
+  const steward = mine === "steward", only = () => refuse16(p, "That is for the steward to decide.");
   switch (act5.k) {
     case "leave": {
       if (steward) return unseat(w, t3, `${p.name} has given up the keys of ${s.name}. It runs itself again.`);
@@ -110067,7 +110309,7 @@ function govern(w, p, act5) {
     case "rename": {
       if (!steward) return only();
       const name3 = tidyTownName(act5.name), problem2 = townNameProblem(name3, takenNames(w, s.id)), old = s.name;
-      if (problem2) return refuse15(p, problem2);
+      if (problem2) return refuse16(p, problem2);
       if (name3 === old) return;
       s.name = name3;
       note(w, t3, `${old} is called ${name3} now.`);
@@ -110075,12 +110317,12 @@ function govern(w, p, act5) {
       return touch3(w, t3);
     }
     case "tax":
-      if (act5.pct > TOP_TAX) return refuse15(p, `More than ${TOP_TAX} in a hundred, and they come with pitchforks.`);
+      if (act5.pct > TOP_TAX) return refuse16(p, `More than ${TOP_TAX} in a hundred, and they come with pitchforks.`);
       s.tax = act5.pct;
       return touch3(w, t3);
     case "build": {
       const r = canBuild(s, act5.kind, act5.lot);
-      if (!r.ok) return refuse15(p, r.text);
+      if (!r.ok) return refuse16(p, r.text);
       const def2 = BUILDINGS[act5.kind], whole2 = def2.minutes * 6e4;
       s.treasury -= def2.cost;
       s.works = [...s.works, { kind: def2.id, lot: r.lot, left: whole2, whole: whole2 }];
@@ -110089,9 +110331,9 @@ function govern(w, p, act5) {
     }
     case "mend": {
       const b2 = s.built.find((q) => q.kind === act5.kind), def2 = BUILDINGS[act5.kind], cost3 = Math.round(def2.cost * 0.25), whole2 = def2.minutes * 15e3;
-      if (!b2?.harmed) return refuse15(p, "There is nothing to mend.");
+      if (!b2?.harmed) return refuse16(p, "There is nothing to mend.");
       if (s.works.some((q) => q.kind === act5.kind)) return;
-      if (s.treasury < cost3) return refuse15(p, "The treasury cannot pay for that.");
+      if (s.treasury < cost3) return refuse16(p, "The treasury cannot pay for that.");
       s.treasury -= cost3;
       s.works = [...s.works, { kind: b2.kind, lot: b2.lot, left: whole2, whole: whole2 }];
       return touch3(w, t3);
@@ -110105,7 +110347,7 @@ function govern(w, p, act5) {
         return touch3(w, t3);
       }
       if (!s.built.some((b2) => b2.kind === act5.kind)) return;
-      if (s.built.some((b2) => BUILDINGS[b2.kind].needs === act5.kind)) return refuse15(p, "Something else stands on it, so to speak.");
+      if (s.built.some((b2) => BUILDINGS[b2.kind].needs === act5.kind)) return refuse16(p, "Something else stands on it, so to speak.");
       s.built = s.built.filter((b2) => b2.kind !== act5.kind);
       s.treasury = Math.min(MOST_TREASURY, s.treasury + Math.floor(def2.cost * SALVAGE));
       note(w, t3, `${p.name} had the ${def2.name.toLowerCase()} torn down.`);
@@ -110113,7 +110355,7 @@ function govern(w, p, act5) {
     }
     case "study": {
       const r = canStudy(s, act5.track);
-      if (!r.ok) return refuse15(p, r.text);
+      if (!r.ok) return refuse16(p, r.text);
       const whole2 = studyCost((s.policy[act5.track] ?? 0) + 1).minutes * 6e4;
       s.treasury -= r.cost;
       s.study = { track: act5.track, left: whole2, whole: whole2 };
@@ -110133,8 +110375,8 @@ function govern(w, p, act5) {
 }
 function claim2(w, p, t3) {
   const { s } = t3, id4 = idOf(p), runs2 = runsWhich(w, id4), r = canClaim(s, { id: id4, standing: t3.deeds.get(id4)?.total ?? 0, coins: p.inv.coins, runs: runs2?.s.name ?? null }, clockOf2(w));
-  if (!r.ok) return refuse15(p, r.text);
-  if (townHere(w, p.move.x, p.move.z, 40) !== t3) return refuse15(p, "Come and say it to their faces.");
+  if (!r.ok) return refuse16(p, r.text);
+  if (townHere(w, p.move.x, p.move.z, 40) !== t3) return refuse16(p, "Come and say it to their faces.");
   if (!pay3(w, p, r.cost)) return;
   takeOver(w, t3, p, r.cost);
 }
@@ -110151,8 +110393,8 @@ function takeOver(w, t3, p, cost3) {
 }
 function give(w, p, t3, coins2) {
   const { s } = t3, id4 = idOf(p), day = Math.floor(clockOf2(w) / DAY_MS);
-  if (!s.steward) return refuse15(p, "There is no treasury. Somebody has to run the place first.");
-  if (s.treasury + coins2 > MOST_TREASURY) return refuse15(p, "The chest is full.");
+  if (!s.steward) return refuse16(p, "There is no treasury. Somebody has to run the place first.");
+  if (s.treasury + coins2 > MOST_TREASURY) return refuse16(p, "The chest is full.");
   if (!pay3(w, p, coins2)) return;
   s.treasury += coins2;
   const deed = t3.deeds.get(id4) ?? { town: s.id, characterId: id4, name: p.name, total: 0, day, today: 0 }, worth2 = Math.min(MOST_GIVEN_POINTS, coins2 / COPPER_PER_POINT);
@@ -110171,14 +110413,14 @@ function give(w, p, t3, coins2) {
 }
 function helper(w, p, t3, name3, on2, steward) {
   const { s } = t3, want = name3.toLowerCase();
-  if (!steward) return refuse15(p, "That is for the steward to decide.");
+  if (!steward) return refuse16(p, "That is for the steward to decide.");
   if (!on2) {
     s.helpers = s.helpers.filter((h) => h.name.toLowerCase() !== want);
     return touch3(w, t3);
   }
-  if (s.helpers.length >= MOST_HELPERS) return refuse15(p, `Two helpers. With three, nobody does anything.`);
+  if (s.helpers.length >= MOST_HELPERS) return refuse16(p, `Two helpers. With three, nobody does anything.`);
   const d = [...t3.deeds.values()].find((q) => q.name.toLowerCase() === want);
-  if (!d || d.total < HELPER_STANDING) return refuse15(p, `${name3} has not done enough around here for people to listen.`);
+  if (!d || d.total < HELPER_STANDING) return refuse16(p, `${name3} has not done enough around here for people to listen.`);
   if (d.characterId === s.steward.id || s.helpers.some((h) => h.id === d.characterId)) return;
   s.helpers = [...s.helpers, { id: d.characterId, name: d.name }];
   note(w, t3, `${d.name} helps to run the place now.`);
@@ -110189,7 +110431,7 @@ function helper(w, p, t3, name3, on2, steward) {
 var EVERY_MS6 = 900;
 var last = /* @__PURE__ */ new WeakMap();
 var used = /* @__PURE__ */ new WeakMap();
-var refuse16 = (p, text4) => {
+var refuse17 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 function useTool(zone2, p, tale2, target) {
@@ -110197,18 +110439,18 @@ function useTool(zone2, p, tale2, target) {
   const open6 = openGoals(p, "useOn").find((o) => o.tale.id === tale2), e = zone2.enemies.get(target);
   if (!open6 || !e || !TALES[tale2]) return;
   const { goal: goal2, i } = open6;
-  if (!goal2.enemies.includes(e.def.id)) return refuse16(p, "That is not who it is for.");
+  if (!goal2.enemies.includes(e.def.id)) return refuse17(p, "That is not who it is for.");
   if (goal2.when === "dead") {
     const by5 = used.get(e) ?? /* @__PURE__ */ new Set();
-    if (e.state !== "dead") return refuse16(p, "Not while it is still moving.");
-    if (edgeDistance(p, e) > TOOL.reachDead) return refuse16(p, "Too far away.");
-    if (by5.has(p.id)) return refuse16(p, "That has been seen to.");
+    if (e.state !== "dead") return refuse17(p, "Not while it is still moving.");
+    if (edgeDistance(p, e) > TOOL.reachDead) return refuse17(p, "Too far away.");
+    if (by5.has(p.id)) return refuse17(p, "That has been seen to.");
     used.set(e, by5.add(p.id));
   } else {
     if (livingEnemy(zone2, target) === null) return;
-    if (edgeDistance(p, e) > TOOL.reachWeak) return refuse16(p, "Too far away.");
-    if (e.hp > e.stats.maxHp * TOOL.weak) return refuse16(p, "It is not nearly beaten yet.");
-    if (!e.credit.has(p.id)) return refuse16(p, "That is somebody else's fight.");
+    if (edgeDistance(p, e) > TOOL.reachWeak) return refuse17(p, "Too far away.");
+    if (e.hp > e.stats.maxHp * TOOL.weak) return refuse17(p, "It is not nearly beaten yet.");
+    if (!e.credit.has(p.id)) return refuse17(p, "That is somebody else's fight.");
   }
   last.set(p, zone2.now);
   advance(p, tale2, i);
@@ -110220,17 +110462,17 @@ function useTool(zone2, p, tale2, target) {
 }
 
 // packages/server/src/sim/combat/gear.ts
-var refuse17 = (p, text4) => {
+var refuse18 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
 var isHand = (s) => s === "mainhand" || s === "offhand";
 function mayChange(p, hands) {
   if (p.casting) {
-    refuse17(p, "You have your hands full.");
+    refuse18(p, "You have your hands full.");
     return false;
   }
   if (!p.engaged || hands) return true;
-  refuse17(p, "Only weapons can be changed in a fight.");
+  refuse18(p, "Only weapons can be changed in a fight.");
   return false;
 }
 function change(zone2, p, next3) {
@@ -110240,9 +110482,9 @@ function change(zone2, p, next3) {
   sendInventory(p);
 }
 function say4(p, fail, uid = "") {
-  if (fail === "class") refuse17(p, "Your class cannot use that.");
-  else if (fail === "level") refuse17(p, `You need to be level ${p.inv.bag.find((i) => i.uid === uid)?.req ?? 0} for that.`);
-  else if (fail === "full") refuse17(p, "Your bag is full.");
+  if (fail === "class") refuse18(p, "Your class cannot use that.");
+  else if (fail === "level") refuse18(p, `You need to be level ${p.inv.bag.find((i) => i.uid === uid)?.req ?? 0} for that.`);
+  else if (fail === "full") refuse18(p, "Your bag is full.");
 }
 function gearAction(zone2, p, msg) {
   if (msg.t === "destroyItem") return destroyItem(p, msg.uid);
@@ -110283,7 +110525,7 @@ function runAction(zone2, p, { msg, at: at9 }) {
       if (msg.id === null || zone2.entities.has(msg.id)) p.target = msg.id;
       break;
     case "auto":
-      p.self.auto = msg.on && p.mount === null && p.state !== "dead" && livingEnemy(zone2, p.target) !== null;
+      p.self.auto = msg.on && p.state !== "dead" && livingEnemy(zone2, p.target) !== null && getOff(zone2, p);
       break;
     case "respawn":
       respawn(zone2, p);
@@ -110428,6 +110670,7 @@ var SYSTEMS = [
   runRealm,
   runFinds,
   runWays,
+  runRiders,
   runTownsfolk,
   runScouts,
   runTowns,
