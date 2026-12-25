@@ -1,52 +1,270 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+ranger level 14 seed 1: finished after 10.2 min, 0 deaths (1 s to work out)
+  pack:parlour_1        7 s  low  96 %
+  pack:parlour_2       12 s  low  81 %
+  pack:walk_south      11 s  low  73 %
+  pack:walk_round      10 s  low  68 %
+  pack:walk_east       24 s  low  68 %
+  boss:gudgeon         47 s  low  31 %
+  pack:stair_top       29 s  low  67 %
+  pack:copyists        15 s  low  78 %
+  pack:rubricators     16 s  low  57 %
+  boss:scrivener       71 s  low  40 %
+  pack:rim_east        17 s  low  69 %
+  pack:rim_south       20 s  low  69 %
+  pack:aisle_west      28 s  low  41 %
+  pack:aisle_east       0 s  low  48 %
+  boss:precentor       69 s  low  28 %
+  use:great_bar        16 s  low  62 %
+  pack:ossuary_1       21 s  low  86 %
+  pack:ossuary_2       20 s  low  82 %
+  pack:wheel_guard     19 s  low  60 %
+  use:wheel_crypt      17 s  low  60 %
+  pack:rest_walk       23 s  low  77 %
+  pack:rest_west       13 s  low  72 %
+  pack:rest_guard      23 s  low  55 %
+  use:wheel_bell       21 s  low  55 %
+  boss:abbot           68 s  low  38 %
 
-(node:3023) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  1 tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette (2.0m)
+ranger level 14 seed 2: finished after 11.7 min, 2 deaths (1 s to work out)
+  pack:parlour_1        9 s  low  92 %
+  pack:parlour_2        8 s  low  84 %
+  pack:walk_south      11 s  low  76 %
+  pack:walk_round      11 s  low  64 %
+  pack:walk_east       22 s  low  64 %
+  boss:gudgeon         76 s  low  36 %
+  pack:stair_top       30 s  low  36 %
+  pack:copyists        14 s  low  76 %
+  pack:rubricators     13 s  low  65 %
+  boss:scrivener       69 s  low  32 %
+  pack:rim_east        28 s  low  58 %
+  pack:rim_south       18 s  low  72 %
+  pack:aisle_west      15 s  low  53 %
+  pack:aisle_east     101 s  low  40 %
+  boss:precentor        0 s  low  57 %
+  use:great_bar        17 s  low  57 %
+  pack:ossuary_1       20 s  low  85 %
+  pack:ossuary_2       20 s  low  80 %
+  pack:wheel_guard     20 s  low  63 %
+  use:wheel_crypt      17 s  low  63 %
+  pack:rest_walk       36 s  low   1 %  1 deaths  2 tries
+  pack:rest_west       17 s  low  41 %
+  pack:rest_guard      23 s  low  24 %
+  use:wheel_bell       24 s  low   2 %  1 deaths  2 tries
+  boss:abbot           85 s  low  28 %
 
+ranger level 14 seed 3: finished after 11.2 min, 2 deaths (1 s to work out)
+  pack:parlour_1        7 s  low  96 %
+  pack:parlour_2        9 s  low  83 %
+  pack:walk_south      11 s  low  75 %
+  pack:walk_round      16 s  low  75 %
+  pack:walk_east       10 s  low  94 %
+  boss:gudgeon         56 s  low  34 %
+  pack:stair_top       26 s  low  65 %
+  pack:copyists        13 s  low  73 %
+  pack:rubricators     13 s  low  61 %
+  boss:scrivener       70 s  low  31 %
+  pack:rim_east        31 s  low  58 %
+  pack:rim_south       21 s  low  82 %
+  pack:aisle_west      61 s  low   2 %  1 deaths  2 tries
+  pack:aisle_east       0 s  low 100 %
+  boss:precentor       62 s  low  41 %
+  use:great_bar        19 s  low  58 %
+  pack:ossuary_1       21 s  low  80 %
+  pack:ossuary_2       18 s  low  78 %
+  pack:wheel_guard     17 s  low  70 %
+  use:wheel_crypt      16 s  low  70 %
+  pack:rest_walk       48 s  low  18 %
+  pack:rest_west       32 s  low  18 %
+  pack:rest_guard       0 s  low  50 %
+  use:wheel_bell       33 s  low   5 %  1 deaths  2 tries
+  boss:abbot           64 s  low  26 %
 
-  1) tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ────────────────
+ranger level 14 seed 4: finished after 10.8 min, 0 deaths (1 s to work out)
+  pack:parlour_1        8 s  low  94 %
+  pack:parlour_2        9 s  low  81 %
+  pack:walk_south      12 s  low  71 %
+  pack:walk_round      11 s  low  63 %
+  pack:walk_east       22 s  low  63 %
+  boss:gudgeon         55 s  low  41 %
+  pack:stair_top       30 s  low  47 %
+  pack:copyists        13 s  low  75 %
+  pack:rubricators     12 s  low  56 %
+  boss:scrivener       79 s  low  55 %
+  pack:rim_east        31 s  low  68 %
+  pack:rim_south       13 s  low  73 %
+  pack:aisle_west      31 s  low  24 %
+  pack:aisle_east       0 s  low  24 %
+  boss:precentor       72 s  low  16 %
+  use:great_bar        19 s  low  58 %
+  pack:ossuary_1       21 s  low  81 %
+  pack:ossuary_2       20 s  low  79 %
+  pack:wheel_guard     20 s  low  70 %
+  use:wheel_crypt      16 s  low  70 %
+  pack:rest_walk       27 s  low  72 %
+  pack:rest_west       14 s  low  57 %
+  pack:rest_guard      32 s  low  57 %
+  use:wheel_bell       16 s  low  87 %
+  boss:abbot           66 s  low  37 %
 
-    Error: tier 0
+ranger level 14 seed 5: finished after 10.4 min, 0 deaths (1 s to work out)
+  pack:parlour_1        7 s  low  97 %
+  pack:parlour_2       11 s  low  75 %
+  pack:walk_south      11 s  low  68 %
+  pack:walk_round      17 s  low  68 %
+  pack:walk_east       17 s  low  85 %
+  boss:gudgeon         44 s  low  54 %
+  pack:stair_top       25 s  low  53 %
+  pack:copyists        14 s  low  74 %
+  pack:rubricators     12 s  low  62 %
+  boss:scrivener       61 s  low  32 %
+  pack:rim_east        29 s  low  52 %
+  pack:rim_south       16 s  low  70 %
+  pack:aisle_west      36 s  low  29 %
+  pack:aisle_east      21 s  low  29 %
+  boss:precentor       61 s  low  31 %
+  use:great_bar        15 s  low  64 %
+  pack:ossuary_1       20 s  low  84 %
+  pack:ossuary_2       18 s  low  74 %
+  pack:wheel_guard     17 s  low  64 %
+  use:wheel_crypt      17 s  low  64 %
+  pack:rest_walk       26 s  low  68 %
+  pack:rest_west       22 s  low  68 %
+  pack:rest_guard      20 s  low  61 %
+  use:wheel_bell       20 s  low  61 %
+  boss:abbot           66 s  low   9 %
 
-    expect(received).toBeGreaterThan(expected)
+ranger level 14 seed 6: finished after 11.7 min, 1 deaths (1 s to work out)
+  pack:parlour_1        6 s  low  96 %
+  pack:parlour_2        6 s  low  87 %
+  pack:walk_south      12 s  low  78 %
+  pack:walk_round      11 s  low  74 %
+  pack:walk_east        9 s  low  74 %
+  boss:gudgeon         57 s  low  40 %
+  pack:stair_top       29 s  low  57 %
+  pack:copyists        12 s  low  66 %
+  pack:rubricators     23 s  low  66 %
+  boss:scrivener       63 s  low  37 %
+  pack:rim_east        29 s  low  49 %
+  pack:rim_south       15 s  low  70 %
+  pack:aisle_west      37 s  low  42 %
+  pack:aisle_east       0 s  low  62 %
+  boss:precentor       68 s  low  44 %
+  use:great_bar        18 s  low  44 %
+  pack:ossuary_1       20 s  low  86 %
+  pack:ossuary_2       19 s  low  81 %
+  pack:wheel_guard     19 s  low  70 %
+  use:wheel_crypt      16 s  low  70 %
+  pack:rest_walk       45 s  low  37 %
+  pack:rest_west        0 s  low  37 %
+  pack:rest_guard      39 s  low  32 %
+  use:wheel_bell       18 s  low  70 %
+  boss:abbot          131 s  low   1 %  1 deaths  2 tries
 
-    Expected: > 0.1
-    Received:   0
+ranger level 13 seed 1: finished after 12.4 min, 1 deaths (2 s to work out)
+  pack:parlour_1        8 s  low  96 %
+  pack:parlour_2       10 s  low  82 %
+  pack:walk_south      13 s  low  71 %
+  pack:walk_round      11 s  low  66 %
+  pack:walk_east       24 s  low  63 %
+  boss:gudgeon         53 s  low  35 %
+  pack:stair_top       33 s  low  35 %
+  pack:copyists        14 s  low  79 %
+  pack:rubricators     13 s  low  70 %
+  boss:scrivener       75 s  low  37 %
+  pack:rim_east        32 s  low  38 %
+  pack:rim_south       21 s  low  80 %
+  pack:aisle_west      19 s  low  80 %
+  pack:aisle_east      14 s  low  68 %
+  boss:precentor       83 s  low  32 %
+  use:great_bar        13 s  low  61 %
+  pack:ossuary_1       20 s  low  86 %
+  pack:ossuary_2       21 s  low  79 %
+  pack:wheel_guard     31 s  low  71 %
+  use:wheel_crypt      14 s  low  88 %
+  pack:rest_walk       27 s  low  70 %
+  pack:rest_west       22 s  low  69 %
+  pack:rest_guard      22 s  low  69 %
+  use:wheel_bell       18 s  low  69 %
+  boss:abbot          134 s  low   4 %  1 deaths  2 tries
 
-      12 | function expectOwnOutlines(shapes: ReadonlyMap<string, number[]>): void {
-      13 |   // A picture that is all sky or all land would make every comparison meaningless.
-    > 14 |   for (const [name, s] of shapes) { expect(Math.min(...s), name).toBeGreaterThan(0.1); expect(Math.max(...s) - Math.min(...s), name).toBeGreaterThan(0.1); }
-         |                                                                                                                                      ^
-      15 |   const lines: string[] = [], alike: string[] = [];
-      16 |   const names = [...shapes.keys()];
-      17 |   for (const [i, a] of names.entries()) for (const b of names.slice(i + 1)) {
-        at expectOwnOutlines (/home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:14:134)
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m4-places.spec.ts:45:3
+ranger level 13 seed 2: finished after 14.0 min, 3 deaths (1 s to work out)
+  pack:parlour_1       11 s  low  91 %
+  pack:parlour_2        9 s  low  80 %
+  pack:walk_south      12 s  low  70 %
+  pack:walk_round      23 s  low  70 %
+  pack:walk_east       14 s  low  79 %
+  boss:gudgeon         53 s  low  34 %
+  pack:stair_top       25 s  low  68 %
+  pack:copyists        15 s  low  63 %
+  pack:rubricators     24 s  low  63 %
+  boss:scrivener       67 s  low  48 %
+  pack:rim_east        31 s  low  48 %
+  pack:rim_south       16 s  low  68 %
+  pack:aisle_west      25 s  low  67 %
+  pack:aisle_east      15 s  low  48 %
+  boss:precentor       78 s  low  46 %
+  use:great_bar        18 s  low  46 %
+  pack:ossuary_1       21 s  low  83 %
+  pack:ossuary_2       20 s  low  67 %
+  pack:wheel_guard     35 s  low  67 %
+  use:wheel_crypt      15 s  low  75 %
+  pack:rest_walk       23 s  low  38 %
+  pack:rest_west       15 s  low  22 %
+  pack:rest_guard      33 s  low  10 %  1 deaths  2 tries
+  use:wheel_bell       18 s  low  70 %
+  boss:abbot          222 s  low   1 %  2 deaths  3 tries
 
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
+ranger level 13 seed 3: finished after 13.3 min, 4 deaths (1 s to work out)
+  pack:parlour_1        9 s  low  92 %
+  pack:parlour_2       10 s  low  75 %
+  pack:walk_south      12 s  low  65 %
+  pack:walk_round      22 s  low  65 %
+  pack:walk_east       13 s  low  65 %
+  boss:gudgeon         60 s  low  43 %
+  pack:stair_top       29 s  low  43 %
+  pack:copyists        12 s  low  71 %
+  pack:rubricators     14 s  low  47 %
+  boss:scrivener       77 s  low  44 %
+  pack:rim_east        37 s  low  28 %
+  pack:rim_south       21 s  low  78 %
+  pack:aisle_west      69 s  low   0 %  1 deaths  2 tries
+  pack:aisle_east      16 s  low  69 %
+  boss:precentor       65 s  low  41 %
+  use:great_bar        16 s  low  50 %
+  pack:ossuary_1       24 s  low  81 %
+  pack:ossuary_2       19 s  low  77 %
+  pack:wheel_guard     46 s  low  51 %
+  use:wheel_crypt       7 s  low  90 %
+  pack:rest_walk       41 s  low   1 %  1 deaths  2 tries
+  pack:rest_west       20 s  low  34 %
+  pack:rest_guard      57 s  low   3 %  1 deaths  2 tries
+  use:wheel_bell       29 s  low  10 %  1 deaths  2 tries
+  boss:abbot           71 s  low  29 %
 
-    Error Context: test-results/m4-places-every-tier-of-a-town-has-its-own-silhouette/error-context.md
-
-  1 failed
-    tests/e2e/m4-places.spec.ts:26:1 › every tier of a town has its own silhouette ─────────────────
+ranger level 13 seed 4: finished after 12.2 min, 2 deaths (1 s to work out)
+  pack:parlour_1        9 s  low  91 %
+  pack:parlour_2        8 s  low  85 %
+  pack:walk_south      12 s  low  76 %
+  pack:walk_round      12 s  low  68 %
+  pack:walk_east       21 s  low  68 %
+  boss:gudgeon         52 s  low  39 %
+  pack:stair_top       18 s  low  73 %
+  pack:copyists        15 s  low  51 %
+  pack:rubricators     25 s  low  51 %
+  boss:scrivener       68 s  low  39 %
+  pack:rim_east        33 s  low  54 %
+  pack:rim_south       16 s  low  66 %
+  pack:aisle_west      24 s  low  66 %
+  pack:aisle_east      14 s  low  52 %
+  boss:precentor       74 s  low  47 %
+  use:great_bar        17 s  low  47 %
+  pack:ossuary_1       24 s  low  82 %
+  pack:ossuary_2       13 s  low  60 %
+  pack:wheel_guard     36 s  low  51 %
+  use:wheel_crypt       7 s  low  76 %
+  pack:rest_walk       43 s  low   1 %  1 deaths  2 tries
+  pack:rest_west       15 s  low  46 %
+  pack:rest_guard      36 s  low  46 %
+  use:wheel_bell        9 s  low  86 %
+  boss:abbot          136 s  low   4 %  1 deaths  2 tries
