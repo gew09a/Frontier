@@ -20,6 +20,8 @@ import { shards } from './ashen.ts';
 import { fieldstone } from './biomes/rocks.ts';
 import { AUTUMN, BEECH, HEMLOCK, RUSSET, SICKLY, birch, bush, deadTree, beech, fir, oak, snag, pine, earth, tree, webtree, willow, type Leaves } from './trees.ts';
 import { part, type Prop } from './prop.ts';
+import { BUILDS } from '../../materials/way.ts';
+import { LEAN } from './ways/craft.ts';
 import { barn, dock, fishRack, haystack, lodge, logPile, peltRack, railFence, rowboat, scarecrow } from './vale/country.ts';
 import { bones, burrowHut, candleCluster, cliff, cocoon, mineEntrance, oreCart, scaffold, webWall } from './vale/hollows.ts';
 import { angelStatue, banditTent, barricade, brokenTower, castleGate, castleTower, castleWall, crypt, freshGrave, gibbet, gravestone, ironFence, lootPile, throneRuin, thornWall } from './vale/ruin.ts';
@@ -157,10 +159,10 @@ const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
 /** Built by eye, settled since: what has a frame of timber leans a little, and its walls belly. All of a house goes along, so nothing comes apart. Centimetres to the metre. */
 const SETTLED: Readonly<Partial<Record<string, number>>> = { cottage: 1.7, townhouse: 1.5, fine_house: 1.0, inn: 1.1, store: 1.4, longhouse: 1.2, lodge: 1.3, barn: 0.8, storehouse: 1.1, smithy: 0.9, stables: 1.3, warehouse: 0.9, harbour_house: 1.2, watch_house: 0.8 };
 function settled(id: string, v: number, p: Prop): Prop {
-  const k = (SETTLED[id.replace(/_open$/, '')] ?? 0) / 100;
+  const k = ((SETTLED[id.replace(/_open$/, '')] ?? 0) / 100) * (BUILDS ? LEAN : 1);
   if (!k) return p;
   const a = v * 2.4 + id.length, x1 = Math.sin(a) * k, z1 = Math.cos(a) * k * 0.7;
-  return p.map((q) => part(warp(q.poly, (x, y, z) => { const h = Math.max(0, y); return [x + x1 * h + 0.022 * Math.sin(h * 1.1), y, z + z1 * h + 0.016 * Math.sin(h * 0.9 + a)]; }), q.paint));
+  return p.map((q) => part(warp(q.poly, (x, y, z) => { const h = Math.max(0, y); return [x + x1 * h + (BUILDS ? 0 : 0.022) * Math.sin(h * 1.1), y, z + z1 * h + (BUILDS ? 0 : 0.016) * Math.sin(h * 0.9 + a)]; }), q.paint));
 }
 /**
  * What grows tall stands in the slope with its foot alone: round the trunk everything goes along with the ground, the more it lies

@@ -6,6 +6,7 @@ import { createCover, type CoverKind, type Foliage } from '../frontier/foliage.t
 import { flower, grassTuft, pebble } from '../kit/nature.ts';
 import { part, type Prop } from '../kit/prop.ts';
 import { PAINTED } from '../../materials/look.ts';
+import { FLOWERS } from '../../materials/way.ts';
 import { SURFACES } from '../../materials/surfaces.ts';
 import { FEET_GLSL } from '../feet.ts';
 import { WAY_GLSL } from '../frontier/way.ts';
@@ -299,7 +300,7 @@ const CLASSIC: CoverKind[] = [
 const softer = (k: CoverKind): CoverKind => (k.name === 'fern' ? { ...k, prop: softFern(6, 6), count: 520, scale: [0.6, 1.25], thin: true } : k.name === 'bluebell' ? { ...k, prop: blossoms(61, 11, 1.3, 0.95), count: 1600, scale: [0.85, 1.3], thin: true } : k.name === 'bracken' ? { ...k, prop: softFern(14, 7, 0.8), count: 420, scale: [0.55, 1.2], thin: true } : k);
 /** What is tall or bright enough to be missed further out, and how many of each: the tile there is seven times as large. */
 const FAR: Readonly<Record<string, number>> = { 'vale-grass': 9000, tussock: 5200, 'vale-flower': 1500, wheat: 5200, fern: 900, bracken: 800, heather: 3000, moorgrass: 2200, reeds: 1600 };
-export const COVER_KINDS: CoverKind[] = PAINTED ? [...CLASSIC.filter((k) => !GONE.has(k.name) && !LUSH.some((l) => l.name === k.name)).map(softer), ...LUSH].map((k) => ({ ...k, far: FAR[k.name] })) : CLASSIC;
+export const COVER_KINDS: CoverKind[] = PAINTED ? [...CLASSIC.filter((k) => !GONE.has(k.name) && !LUSH.some((l) => l.name === k.name)).map(softer), ...LUSH].map((k) => ({ ...k, far: FAR[k.name], ...(FLOWERS < 1 && k.name.includes('flower') ? { count: Math.max(1, Math.round(k.count * FLOWERS)), scale: [k.scale[0] * 0.8, k.scale[1] * 0.8] as const } : {}) })) : CLASSIC;
 /** Where shade is laid down beforehand, plants stand in it as well. */
 for (const k of COVER_KINDS) k.tint += ' vColor.rgb *= 1.0 - max( uDim.x, 0.5 * smoothstep( uDim.y - 9.0, uDim.y + 7.0, distance( vPos, cameraPosition ) ) ) * 0.9 * cc.b;';
 const at = (name: string) => COVER_KINDS.findIndex((k) => k.name === name);

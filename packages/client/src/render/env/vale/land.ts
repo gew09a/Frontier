@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { brookAt, dressSteps, FOOTPRINTS, KEEP, TOWN, VALE_BOUNDS as B, VALE_CELL, VALE_FIELD, VALE_ROADS, VALE_STRUCTURES, WATER_Y, lakeAt, plotAt, reachOf, roomOf, townDistance, valeGround, valeHeight, valeLanes, valeRoadDistance, scatterSteps, valeScatter, valeSlope, type ScatterKind, type StructureKind, type ValeGround } from '@frontier/shared';
-import { tone as hex } from '../../materials/index.ts';
+import { landTone, tone as hex } from '../../materials/index.ts';
 import { PAINTED } from '../../materials/look.ts';
 import type { Steps } from '../../../steps.ts';
 import { feetTexture, footOf, trunkOf } from '../feet.ts';
@@ -156,7 +156,7 @@ export function* landSteps(): Steps<ValeCover> {
     }
     let soot = 0; for (const c of COALED) { const dx = x - c.x, dz = z - c.z; if (dx > -22 && dx < 22 && dz > -22 && dz < 22) soot = Math.max(soot, 1 - smoothstep(0.5, 1, (Math.hypot(dx, dz) + (n2 - 0.5) * 7) / c.r)); }
     if (soot > 0) out.lerp(hex(n2 > 0.55 ? '#4a423c' : '#352f2c'), soot * 0.88);
-    out.multiplyScalar(1 - 0.2 * roofAt(x, z));
+    out.multiplyScalar(1 - 0.2 * roofAt(x, z)); landTone(out);
   };
   const lamps = new Float32Array(COLS * ROWS);
   for (const l of LAMPS) for (let r = Math.floor((l.z - 8 - B.minZ) / VALE_CELL); r <= (l.z + 8 - B.minZ) / VALE_CELL; r++) for (let q = Math.floor((l.x - 8 - B.minX) / VALE_CELL); q <= (l.x + 8 - B.minX) / VALE_CELL; q++) lamps[r * COLS + q] = lampAt(B.minX + q * VALE_CELL, B.minZ + r * VALE_CELL);

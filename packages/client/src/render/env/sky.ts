@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { worldUniforms } from '../materials/index.ts';
+import { OTHER, WAY, worldUniforms } from '../materials/index.ts';
 import { SUN_DIR } from './lights.ts';
 
 /** A low, heavy sky: folds of cloud lit from behind, torn only near the horizon. Toward the enemy it turns to smoke over furnace light. */
@@ -11,6 +11,22 @@ void main() {
   gl_Position = p.xyww;
 }`;
 
+/**
+ * A sky with weather in it: one wide sheet, drawn out by the wind and torn into fine edges, thin enough in places for the blue behind it.
+ * No heaps, no folds of cotton. Sober: high and broken. Harsh: a lid, with light left only over the horizon. Painted: broader masses.
+ */
+const [LONG, FINE, SHUT, BODY, GREY] = WAY === 'harsh' ? [0.34, 0.95, 0.34, 1.0, 0.72] : WAY === 'paint' ? [0.40, 0.80, 0.50, 1.2, 0.24] : [0.26, 0.92, 0.49, 0.8, 0.36];
+const CLOUDS = /* glsl */`
+  if ( d.y > 0.0 ) {
+    vec2 uv = d.xz / ( d.y + 0.10 ), w = mat2( 0.83, 0.56, -0.56, 0.83 ) * uv, drift = vec2( uTime * 0.0050, uTime * 0.0012 );
+    vec2 p = vec2( w.x * ${LONG.toFixed(2)}, w.y * ${FINE.toFixed(2)} ) + drift, q = p + 0.42 * vec2( fbm( p * 1.4 + 11.0 ), fbm( p * 1.4 - 5.0 ) );
+    float fine = n2( q * 9.7 + 2.0 ) * 0.6 + n2( q * 21.0 - 9.0 ) * 0.4, wide = fbm( q ), c = wide * 0.86 + fine * 0.14, lit = fbm( q + uSun.xz * 0.16 );
+    float shut = ${SHUT.toFixed(2)} - 0.10 * ( uCover - 0.4 ), there = smoothstep( shut, shut + 0.24, c ), thick = smoothstep( shut + 0.10, shut + 0.42, c );
+    vec3 bright = mix( uMid * 1.10, uPale, 0.62 ), under = mix( uSmoke, uHorizon, 0.35 ) * ${(1 - GREY * 0.35).toFixed(2)};
+    float turned = clamp( 0.55 + ( lit - wide ) * -${(2.2 * BODY).toFixed(2)} - thick * ${GREY.toFixed(2)}, 0.0, 1.0 );
+    vec3 sheet = mix( under, bright, turned ) + vec3( 0.22, 0.20, 0.16 ) * pow( s, 4.0 ) * shine * ( 1.0 - thick * 0.6 );
+    col = mix( col, sheet, there * smoothstep( 0.01, 0.22, d.y ) * 0.92 );
+  }`;
 const FRAG = /* glsl */`
 varying vec3 vDir;
 uniform float uTime, uFoe, uGloom, uCover, uFair, uNight;
@@ -38,8 +54,9 @@ void main() {
   col += vec3( 1.0, 0.92, 0.78 ) * ( pow( s, 5.0 ) * 0.10 + pow( s, 40.0 ) * 0.22 ) * shine;
   col = mix( col, mix( mix( vec3( 1.0, 0.96, 0.88 ), vec3( 0.9, 0.38, 0.2 ), uGloom ), vec3( 0.86, 0.92, 1.0 ), uNight ), smoothstep( 0.9982, 0.9988, s ) * ( 1.0 - uCover ) );
 
+${OTHER ? CLOUDS : ''}
   // Clouds lie on a plane overhead: big slow folds, and darker shreds that hurry by underneath.
-  if ( d.y > 0.0 ) {
+  if ( d.y > 0.0 ${OTHER ? '&& false' : ''} ) {
     vec2 uv = d.xz / ( d.y + 0.13 );
     float fade = smoothstep( 0.015, 0.30, d.y );
     vec2 drift = vec2( uTime * 0.0045, uTime * 0.0016 ), p = uv * 0.62 + drift;

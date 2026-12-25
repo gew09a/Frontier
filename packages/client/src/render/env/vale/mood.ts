@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { nightAt, areaReach, galleryDistance, quarryDistance, valeGround, type AreaId } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
-import { PAINTED, style, worldUniforms } from '../../materials/index.ts';
+import { OTHER, PAINTED, style, worldUniforms } from '../../materials/index.ts';
 import { dayClock } from '../continent/day.ts';
 import type { LightRig } from '../lights.ts';
 import { styled } from '../styled.ts';
@@ -115,7 +115,7 @@ export function createValeMood(sky: THREE.Mesh, lights: LightRig, mood: Environm
       worldUniforms.uFogNorth.value.w = 0; worldUniforms.uDark.value = dark;
       // Water shows the sky higher up than one looks oneself, so it is bluer than the haze over it.
       mirror.copy(u.uZenith!.value as THREE.Color).lerp(mood.sky, 0.55);
-      lamps = num('lamps') * (1 + 0.25 * hours.gold) * (1 - dark) + 1.7 * dark;
+      lamps = OTHER ? 0.5 * hours.gold * (1 - dark) + 1.4 * dark : num('lamps') * (1 + 0.25 * hours.gold) * (1 - dark) + 1.7 * dark;
     },
   };
 }
