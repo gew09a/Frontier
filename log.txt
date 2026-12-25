@@ -1,15 +1,35 @@
+  22.3 in
+  55.9 door1 ["A Woman Carrying a Door",2.880147915107851,null]
+  63.8 picture door1 -3430,57.0,366 people 1 foes 13
+  63.8 door2 ["A Woman Carrying a Door",2.880147915107851,null]
+  78.1 picture door2 -3430,57.0,366 people 0 foes 12
+  78.1 door3 undefined
+  88.4 picture door3 -3430,57.0,366 people 0 foes 12
+  88.4 door4 undefined
+  98.2 picture door4 -3430,57.0,366 people 0 foes 11
+ 112.6 blink1 ["A Levyman Walking Backwards",2.5168102433435364,null]
+ 117.9 picture blink1 -3709,31.4,577 people 1 foes 9
+ 117.9 blink2 ["A Levyman Walking Backwards",2.5168102433435364,null]
+ 129.5 picture blink2 -3709,31.4,577 people 1 foes 8
+ 129.5 blink3 ["A Levyman Walking Backwards",10.91671092687714,null]
+ 139.7 picture blink3 -3709,31.4,577 people 0 foes 7
+ 139.7 blink4 undefined
+ 150.1 picture blink4 -3709,31.4,577 people 0 foes 6
+ 150.2 | [server] Una left
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/feel.test.ts (4 tests) 26231ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 25570ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 25828ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 26043ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 26228ms
-
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  14:05:06
-   Duration  30.07s (tests 88%, transform 10%, import 2%)
-
+blink1.jpg
+blink1.png
+blink2.jpg
+blink2.png
+blink3.jpg
+blink3.png
+blink4.jpg
+blink4.png
+door1.jpg
+door1.png
+door2.jpg
+door2.png
+door3.jpg
+door3.png
+door4.jpg
+door4.png
