@@ -5,7 +5,7 @@ import { openAir } from '../../sim/openAir.ts';
 import { addEntity, emitAt, type Zone } from '../../sim/zone.ts';
 import { watch } from '../townsfolk.ts';
 import { stepTo } from '../vale/pieces.ts';
-import { ahead, levelFor, nearest, offRoad, openWay, type Spot } from './spots.ts';
+import { ahead, homeward, levelFor, nearest, offRoad, openWay, type Spot } from './spots.ts';
 
 /** What the plots of the wayside do (shared/data/wayside.ts). Who they are, what they say and what it is worth is none of their business. */
 export interface Happening {
@@ -141,7 +141,7 @@ const SIEGE: Plot = {
     return gone >= 1 && !foes.some(engaged) ? (h.lucky ? 'well' : 'badly') : null;
   },
   end(zone, h) {
-    h.way = ahead(h.spot, 260); h.back = ahead(behind(h.spot), 260);
+    h.way = homeward(zone, ahead(h.spot, 260)); h.back = homeward(zone, ahead(behind(h.spot), 260));
     for (const e of foesOf(zone, h)) goAway(zone, e, h, h.how === 'well' ? 4 : 2.5);
   },
 };
@@ -237,7 +237,7 @@ const QUIET: Plot = {
     if (b.beasts !== undefined) for (const id of h.beasts) { const a = zone.npcs.get(id); if (a) a.doing = b.beasts; }
     return null;
   },
-  end(zone, h) { h.way = ahead(h.spot, 260); h.back = ahead(behind(h.spot), 260); },
+  end(zone, h) { h.way = homeward(zone, ahead(h.spot, 260)); h.back = homeward(zone, ahead(behind(h.spot), 260)); },
 };
 export const PLOTS: Readonly<Record<WaysidePlot, Plot>> = { stand: STAND, siege: SIEGE, drive: DRIVE, haul: HAUL, stop: STOP, quiet: QUIET };
 

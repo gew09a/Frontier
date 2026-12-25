@@ -131,5 +131,11 @@ export function ahead(w: Way, metres: number): { x: number; z: number }[] {
   for (let i = w.i + w.dir; i >= 0 && i < w.points.length && gone < metres; i += w.dir) { const p = at(i), q = out.at(-1)!, d = Math.hypot(p.x - q.x, p.z - q.z); if (d < 5) continue; gone += d; out.push(p); }
   return out.map((p) => ({ x: p.x, z: p.z }));
 }
+/** As far as they walk home: not into somebody's yard whom people come to talk to. */
+const YARD_M = 17;
+export function homeward(zone: Zone, way: { x: number; z: number }[]): { x: number; z: number }[] {
+  const i = way.findIndex((p, k) => k > 1 && zone.grid.query(p.x, p.z, YARD_M, about).some((o) => o.kind === 'npc' && o.person !== null && Math.hypot(o.move.x - p.x, o.move.z - p.z) < YARD_M));
+  return i < 0 ? way : way.slice(0, i);
+}
 /** Whether this enemy may stand there at that level: nobody is ever weaker than his kind. */
 export const levelFor = (id: string, level: number): number => Math.max(level, ENEMIES[id as keyof typeof ENEMIES].level);
