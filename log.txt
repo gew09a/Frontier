@@ -1,91 +1,91 @@
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 27:05  19 at 68:00  20 at 94:33  21 at 142:39
- 60    16   29    0   15    0     2  The Swallowed Tower | 
- 61    13    7   27    0    0     0  The Swallowed Tower, Mossmouth | event died; done Somebody Said Yes; quest An O That Doesn't Close
- 62    24   23   11    0    0     6  Mossmouth, The Spill | quest The Company Regrets
- 63    23   33    2    0    1     2  The Spill | gear Brandished Gauntlets (rare hands 20)
- 64    40    4   14    0    0    17  The Spill, Mossmouth, The Weeping Rows, The Deep Fern | done The Company Regrets; gear Coalwalker's Sledge (rare twohand 19); gear Coalwalker's Sledge (rare twohan
- 65    13   34    0   11    2     0  The Deep Fern | 
- 66    37   13    0    8    1     1  The Deep Fern, The Weeping Rows | 
- 67    32   28    0    0    1     0  The Weeping Rows | 
- 68    15    9   34    0    1     0  The Weeping Rows, The Rent Table | level level 19; done You Only Get the One; gear Bronze Lodestone of the Kiln (uncommon trinket 17); gear Bronze Lodestone of the
- 69    39   19    2    0    1     0  The Rent Table, The Stumps | event Third From the End; gear Riveted Coif of Hail (uncommon head 17); place The Stumps
- 70    25   26    0    0    0     0  The Stumps | event died
- 71    26   17    0   16    1     0  The Stumps | 
- 72    15   34    0    1    1     0  The Stumps | event died
- 73    11   29    0   15    3     0  The Stumps | event Leaning on the House: They are coming; event Leaning on the House: Wave 1 of 3; event Leaning on the House: It has gone quiet. Sit down for a mo
- 74    31   19    0    0    1     3  The Stumps | event Leaning on the House: Wave 3 of 3
- 75    41   19    0    0    0     0  The Stumps, The Speaking Stones | place The Speaking Stones
- 76    26   30    0    2    1     0  The Speaking Stones | 
- 77    38   14    0    7    1     0  The Speaking Stones | 
- 78    18   19    0   19    1     1  The Speaking Stones | 
- 79    50   10    0    0    0     1  The Speaking Stones, The Stumps | foe The Mother of the Rows
- 80     2   48    2    8    1     0  The Stumps | gear Rootsplitter Signet (epic finger 21)
- 81    23   31    0    4    2     2  The Stumps | 
- 82    37   12    0   11    1     3  The Stumps | 
- 83    26   31    0    2    1     0  The Stumps | 
- 84    41   11    0    8    1     0  The Stumps | 
- 85    33   24    0    0    2     2  The Stumps | 
- 86    40   19    0    0    1     0  The Stumps, The Rent Table | 
- 87    21   29    0    9    2     0  The Rent Table | 
- 88    26    0   32    0    0     0  The Rent Table | event Third From the End: She is going home on one shoe. (good); done The Right Side of the Bed; gear Riveted Legguards of the Whetstone (uncommon
- 89    23   28    5    0    2     0  The Rent Table, The Weeping Rows | done The First Tap; gear Oxblood Hauberk (rare chest 20); gear Oxblood Hauberk (rare chest 20)
- 90    20   20    0   18    1     0  The Weeping Rows, The Heart's Ground | 
- 91    34   13    0   12    1     1  The Heart's Ground, Rootholm | person Maris of the Leaner
- 92    20    0   37    0    0     1  Rootholm | done Leaning on the House; quest Through the House; person Oda of the Split Ash; done An O That Doesn't Close; person Garn of the Hollow Beech; person T
- 93    10    0   44    0    0     0  Rootholm | done You've Missed One; done Being From Away; quest Ready to Go Home; quest Clay
- 94     4    0   53    0    0     0  Rootholm | quest The Other One of Everybody's; quest Paid in Teeth; level level 20; done Under the Chin; skill Grit Your Teeth 1; skill Shield Slam 4; skill Put Do
- 95    36    0   23    0    0     1  Rootholm | done Within Talking Distance; gear Riveted Sabatons of the Kiln (uncommon feet 16); gear Riveted Sabatons of the Kiln (uncommon feet 16); done Eye Level
- 96     2   45    2    9    2     0   | person Clemence Ashcombe; gear Bronze Ring of the Kiln (uncommon finger 18)
- 97    22   28    0    8    3     6   | 
- 98    15   33    0   10    2     0   | 
- 99    13   11    0   10    1    11   | 
-100     0    0    0    0    0     0   | 
-101     5    0    0    0    0     0   | 
-102    13    0    0    0    0     0   | 
-103    32    0    0    0    0     1  Rootholm | event split_trunk falls after 8:01
-104    38    9   11    0    1     4  Rootholm, The Heart's Ground | done Through the House
-105    39   17    0    0    4     0  The Heart's Ground, The Weeping Rows | 
-106    40   17    0    0    4     0  The Weeping Rows | 
-107    27   26    0    0    6     0  The Weeping Rows | 
-108    20   22    0    9    6     0  The Weeping Rows | 
-109    38   20    1    0    1     4  The Weeping Rows, Mossmouth | 
-110    50    0    6    0    0     5  Mossmouth, Rootholm, The Leaffall | event About a Beech: He has crossed out the beech. (good)
-111    21   38    0    0    1     0  The Leaffall | foe Spoons; foe Stoker; foe Camp Sergeant
-112    14   30    2   10    5     0  The Leaffall | person Elspet Yarrow; person Oswin Pound; gear Marksman's Sledge (rare twohand 19)
-113    14   34    0    9    3     2  The Leaffall | 
-114    20   32    0    5    3     0  The Leaffall | 
-115    18   14    0    5    1    11  The Leaffall | 
-116     8    8    0    0    1     0  The Leaffall | 
-117    16   18    0    9    1     3  The Leaffall | 
-118    36    0    7    0    0     3  The Leaffall | event rootpit falls after 8:02; person Ines of the Wet Alder
-119    48    5    5    0    0     0  The Leaffall | done I Saw Ground; event While I Blink; event While I Blink: He is looking at all of them, one after the other, very quickly. (good)
-120    34   24    0    0    2     0  Ivy Court | place Ivy Court
-121    24   23    0   13    0     0  Ivy Court | foe The Bailiff
-122    10   25   22    0    1     0  Ivy Court | gear Pyrewright's Handguards (epic hands 20); person Matthias Serle; done One of Everything; quest The Respondent Grew Over It
-123    31   22    0    0    7     0  Ivy Court | 
-124    48    0    0    0    9     0  Ivy Court | 
-125    22   15   20    0    1     0  Ivy Court | done The Respondent Grew Over It; quest Stones Are Admissible
-126    39   20    0    0    1     2  Ivy Court, The Listening Stones | place The Listening Stones
-127    37   19    0    0    0     0  The Listening Stones | 
-128    56    2    0    0    0     0  The Listening Stones, Ivy Court | 
-129    10   39    2    9    1     0  Ivy Court | gear Courier's Vambraces (rare wrists 20)
-130    28   17   12    0    1     0  Ivy Court | done Stones Are Admissible; foe Hop Boar; foe Let-Go Hound
-131    44    8    0    0    7     0  Ivy Court, The Silk Water | foe Letter Crow
-132    23   33    0    0    4     0  The Silk Water | 
-133    24   11    0    8   13     0  The Silk Water | 
-134    19    0   38    0    0     0  The Silk Water, The Last Sill | person Osk Threadgold; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window; done The Other One o
-135    34    7   17    0    1     0  The Silk Water, The Moth Lofts | quest Where the Light Stops; quest In Time With Me
-136    40   15    0    0    5     0  The Moth Lofts | 
-137    32   15    0    0   10     0  The Moth Lofts | 
-138    19   27    0   11    1     1  The Moth Lofts | 
-139    18   20    0   20    1     0  The Moth Lofts, The Dim Edge | foe Dusk Stalker; foe Thin Shade; place The Dim Edge
-140    27   18    0    9    6     0  The Dim Edge | 
-141    31    8    0    9    9     1  The Dim Edge | 
-142    34    0   24    0    0     2  The Dim Edge, The Silk Water, The Last Sill | level level 21; done A Fly, Having a Lovely Day; quest Up Late for the Fireworks
-143    22   13   19    0    3     1  The Silk Water, The Last Sill, The Dim Edge | done Where the Light Stops; gear Riveted Warboots of the Kiln (uncommon feet 19); gear Riveted Warboots of the Kiln (
-144     8   31    0   19    2     0  The Dim Edge | 
-145    20    1   31    0    1     4  The Dim Edge, The Last Sill, The Silk Water | done Up Late for the Fireworks; quest More at the Window; quest Does Anybody Want Anything
-146    49   10    0    0    1     8  The Silk Water, The Dim Edge | 
-147    32   26    0    0    2     1  The Dim Edge | 
-148    51    8    0    0    1     4  The Dim Edge | 
-149    55    5    0    0    0     8  The Dim Edge | 
+levels: 16 at 0:00  16 at 0:00  2 at 0:00  16 at 0:00  17 at 1:43  18 at 36:05  19 at 77:39  20 at 105:14  21 at 140:14
+ 60    21   19    0   18    0     0  The Speaking Stones | 
+ 61    35   13    0   11    1     0  The Speaking Stones | 
+ 62     7   24    0   27    1     0  The Speaking Stones | 
+ 63    21   18    0   19    1     4  The Speaking Stones | 
+ 64    33   16    0    8    1     0  The Speaking Stones | 
+ 65    29   23    0    7    1     1  The Speaking Stones | 
+ 66    49   11    0    0    1     0  The Speaking Stones, The Named Wood, The Rent Table | 
+ 67    41   15    3    0    1     0  The Rent Table | 
+ 68    35   12   10    0    1     2  The Rent Table, The Weeping Rows | done The Right Side of the Bed; gear Worsted Trousers of the Whetstone (uncommon legs 18); gear Worsted Trousers of the Whetston
+ 69    15   28    0   15    1     0  The Weeping Rows | 
+ 70    40    7   11    0    1    11  The Weeping Rows, Mossmouth | place Mossmouth; person Coll Tarrant; person Tide Board; person Wilmot Dace; person Odger Tull; person Petra Vell; done Till Your Eye
+ 71    33    0   23    0    0     1  Mossmouth | quest Oil From No Fish; quest Washing in the Pits
+ 72    25   21    0   12    1    15  Mossmouth, The Spill | place The Spill
+ 73    17   31    0    9    2     9  The Spill | 
+ 74    12   20    0   16    1     3  The Spill | event Paid by the Barrel
+ 75    20   10    0    0    4     1  The Spill | event Paid by the Barrel: The Fairlight Company has paid you for half of an empty barrel. (good)
+ 76    27   24    0    0    7     0  The Spill | 
+ 77    28   29    2    0    1     0  The Spill, The Swallowed Tower | place The Swallowed Tower; level level 19; gear Restless Dagger (rare mainhand 19)
+ 78    15   37    0    0    1     3  The Swallowed Tower | event died
+ 79    11    0   40    0    0     0  The Swallowed Tower, Mossmouth | done Oil From No Fish; quest That's Full; quest It Smells Lovely
+ 80    28   31    0    0    1    10  Mossmouth, The Swallowed Tower | 
+ 81    41    1    2   10    1    20  The Swallowed Tower, Mossmouth, Rootholm | 
+ 82     7    0   50    0    0     0  Rootholm | done The Second Candle; gear Smoky Orb of the Kiln (uncommon offhand 18); gear Smoky Orb of the Kiln (uncommon offhand 18); skill Hush 4; skill Ember Br
+ 83     8    0   47    0    0     0  Rootholm | quest The Other One of Everybody's; quest Paid in Teeth; quest Clay; done Being From Away
+ 84    22    2   32    0    0     3  Rootholm, The Heart's Ground | done You've Missed One; done Leaning on the House; quest Through the House
+ 85    20   23    0   15    2     3  The Heart's Ground | 
+ 86    41   16    0    0    4     0  The Heart's Ground, The Weeping Rows | 
+ 87    40   15    0    0    5     0  The Weeping Rows | 
+ 88    21   26    0    9    5     0  The Weeping Rows | 
+ 89    32   19    0    2    6     0  The Weeping Rows | 
+ 90    41    7    7    0    1     4  The Weeping Rows, Mossmouth, Rootholm | 
+ 91    53    7    0    0    0     7  Rootholm, The Leaffall | foe Stoker; foe Camp Sergeant
+ 92    23   29    0    0    1     0  The Leaffall, The Listening Stones | foe Sapper; event died; place The Listening Stones
+ 93    16   40    0    0    4     0  The Leaffall | 
+ 94     9   28    0   22    2     0  The Leaffall | 
+ 95    16   22    0   20    1     9  The Leaffall | 
+ 96     0    0    0    0    0     0  The Leaffall | 
+ 97     9   19    0    0    1     2  The Leaffall | 
+ 98    21    9    0    8    1    14  The Leaffall | event rootpit falls after 8:01
+ 99    46    0   12    0    0     0  The Leaffall | person Ines of the Wet Alder; done I Saw Ground; event While I Blink
+100    48   11    0    0    1     0  The Leaffall, Ivy Court | event While I Blink: He is looking at all of them, one after the other, very quickly. (good); place Ivy Court
+101    28   31    0    0    2     0  Ivy Court | 
+102    17    8   20   14    0     0  Ivy Court | foe The Bailiff; person Matthias Serle; done One of Everything; quest The Respondent Grew Over It
+103    40    6    0    0   12     0  Ivy Court | 
+104    22   23    0    0   12     0  Ivy Court | 
+105    15   20   22    0    1     0  Ivy Court | level level 20; done The Respondent Grew Over It; gear Worsted Cowl of the West Wind (uncommon head 17); gear Worsted Cowl of the West Wind (uncommon h
+106    40   12    0    7    1     2  Ivy Court | 
+107    34   14    0    9    1     0  Ivy Court, The Listening Stones | 
+108    41   15    0    0    1     1  The Listening Stones | 
+109    50    8    0    0    0     0  The Listening Stones, Ivy Court | 
+110    13   27   10    9    1     0  Ivy Court | gear Gallowglass Amulet (rare neck 20)
+111    36   17    4    0    1     0  Ivy Court | done Stones Are Admissible; foe Hop Boar; foe Let-Go Hound; foe Letter Crow
+112    38   14    0    0    8     0  The Silk Water | 
+113    30   12    0   14    5     0  The Silk Water | 
+114    16    0   35    0    3     0  The Silk Water, The Last Sill | person Osk Threadgold; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window; done The Other One o
+115    30    8   21    0    0     0  The Last Sill, The Silk Water | quest Where the Light Stops; quest In Time With Me
+116    31   14    0   14    1     0  The Silk Water, The Moth Lofts | 
+117    26   18    0    9    6     0  The Moth Lofts | 
+118    27   22    0    0    8     0  The Moth Lofts | 
+119    25   14    0   19    1     0  The Moth Lofts, The Dim Edge | foe Thin Shade; place The Dim Edge; foe Dusk Stalker
+120    21   19    0   13    6     0  The Dim Edge | 
+121    40    9    0    0    8     1  The Dim Edge | 
+122    34    8   17    0    1     0  The Dim Edge, The Silk Water, The Last Sill | done A Fly, Having a Lovely Day; gear Bronze Band of the West Wind (uncommon finger 19); gear Bronze Band of the West
+123    17    0   36    0    0     0  The Last Sill, The Silk Water, The Dim Edge | quest Up Late for the Fireworks; quest Only What's Fallen; done Where the Light Stops; quest Big Cats, No Faces
+124    30   27    0    0    4     2  The Dim Edge | 
+125    14   19    0   23    2     0  The Dim Edge | 
+126    29   20    0   11    1     4  The Dim Edge | 
+127    16   18    0   24    2     0  The Dim Edge | 
+128     8   19    0   29    1     0  The Dim Edge | 
+129    27    0   28    0    0     0  The Dim Edge, The Silk Water, The Last Sill | done Up Late for the Fireworks; quest More at the Window
+130    22   16    8   10    3     2  The Silk Water, The Last Sill, The Dim Edge | quest Does Anybody Want Anything
+131    45   11    0    0    2     6  The Dim Edge, The Silk Water, The Last Sill | 
+132    35   19    4    0    0     5  The Last Sill, The Silk Water, The Dim Edge | foe Edric
+133    31   17    2    8    1     3  The Dim Edge | gear Marksman's Robe (rare chest 22)
+134    38    7   13    0    1     3  The Dim Edge, The Silk Water, The Last Sill | done Does Anybody Want Anything; gear Knifegrinder's Shawl (rare shoulders 21); gear Knifegrinder's Shawl (rare shoul
+135    32   17    0   10    1     0  The Silk Water, The Moth Lofts | 
+136    31   15    0    2   10     0  The Moth Lofts | 
+137    48    7    0    0    3     0  The Moth Lofts, The Silk Water | 
+138    21    6   26    0    0     0  The Silk Water, The Last Sill, Rootholm | quest A Contested Service
+139    38    0   19    0    0     1  Rootholm | done A Contested Service; skill Hoarfrost 1; skill Firebolt 5
+140    14   35    0    9    2     0   | person Clemence Ashcombe; level level 21
+141    27   29    0    0    4     9   | 
+142    15   33    0    9    3     2   | 
+143    11    5    0   15    0     8   | 
+144     0    0    0    0    0     0   | 
+145     0    0    0    0    0     0   | 
+146     6   16    2    0    1     0   | gear Worsted Leggings of the Kiln (uncommon legs 17)
+147    16   10    0   31    0     0   | event split_trunk falls after 8:18
+148    39    0   19    0    0     5  Rootholm | done Through the House; skill Glass Ward 3; skill Arcane Blast 5
+149    36   20    2    0    0     7  Rootholm, The Heart's Ground | foe Ganger; foe Overseer
