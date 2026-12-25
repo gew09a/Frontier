@@ -1,102 +1,62 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
-Highmoor: enemy pressure rises from 0 to 30 of 100.
-Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
-Ashen Ford: the land passes from nobody to the enemy.
-Ashen Ford: the enemy builds an Outpost.
-Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
-Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
-Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
-Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
-Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
-Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
-Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
-Millbrook: all enemies there except bosses move 20% faster for 2 game days.
-Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
-A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+ ✓ packages/shared/test/vale.test.ts (24 tests) 2746ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 357ms
+   ✓ who and what is where (9)
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 1990ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 214ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 13 begun, 5 caught, 8 got away
 
- ✓ packages/server/test/dm.test.ts (24 tests) 1417ms
-   ✓ the levers (4)
-     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 566ms
- ✓ packages/server/test/quests.test.ts (8 tests) 585ms
-   ✓ taking and handing in (3)
-     ✓ runs a cull from offer to reward 484ms
- ✓ packages/server/test/open.test.ts (52 tests) 29649ms
-   ✓ the open country of hollowdown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 923ms
-   ✓ the open country of sallowfen (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 383ms
-   ✓ the open country of skerrow (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 399ms
-   ✓ the open country of dawnreach (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 407ms
-   ✓ the open country of highmarch (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 331ms
-   ✓ the open country of amberveldt (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 365ms
-   ✓ the open country of jadewater (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 345ms
-   ✓ the open country of sunscar (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 352ms
-   ✓ the open country of frostmere (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 373ms
-   ✓ the open country of gloamwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 337ms
-   ✓ the open country of palewaste (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 370ms
-   ✓ the open country of cinderlands (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 402ms
-   ✓ the open country of stormcrown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 401ms
-   ✓ the open country of riven (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 377ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 981ms
-     ✓ put nobody into a wall, a rock or a house 2290ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2245ms
-     ✓ leave the places of a much weaker neighbour in peace 14045ms
-     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 301ms
- ✓ packages/server/test/saving.test.ts (8 tests) 4615ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 4542ms
- ✓ packages/shared/test/realm.test.ts (11 tests) 540ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 510ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 9ms
- ✓ packages/client/test/steering.test.ts (15 tests) 9ms
- ✓ packages/server/test/firstSteps.test.ts (4 tests) 4370ms
-   ✓ the first five minutes of a warrior (1)
-     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 3707ms
-   ✓ Pip (1)
-     ✓ runs along to the gate and no further, and is there when one comes back 398ms
- ✓ packages/shared/test/host.test.ts (3 tests) 669ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 654ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 10461ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 5553ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1162ms
-     ✓ one gets through on the road 2670ms
-     ✓ a browser, which knows less, lays out the same 457ms
- ✓ packages/server/test/wonders.test.ts (7 tests) 2316ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 484ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 486ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 352ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 958ms
- ✓ packages/client/test/host.test.ts (4 tests) 649ms
-   ✓ what the Host builds (4)
-     ✓ costs little, and less from afar 620ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 12ms
- ✓ packages/client/test/affix-look.test.ts (5 tests) 273ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 8ms
- ✓ packages/client/test/party.test.ts (4 tests) 18ms
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 12861ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 5475ms
+     ✓ wolves hunt, and now and then they really catch something 755ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 495ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1885ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 357ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 683ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 1456ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 78ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 94ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 4473ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 2842ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 648ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 1652ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 4113ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 1194ms
+ ✓ packages/client/test/account.test.ts (15 tests) 25ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 16167ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 16152ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 485ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 353ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 2866ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1005ms
+     ✓ keeps its distance across the borders of cells 1675ms
+ ✓ packages/server/test/login.test.ts (6 tests) 11ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 8746ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1024ms
+     ✓ keep out of towns and off waystones, and out of deep water 7061ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 6ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 40ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 4ms
 
- Test Files  16 passed (16)
-      Tests  173 passed (173)
-   Start at  16:05:29
-   Duration  71.24s (tests 80%, import 12%, transform 9%)
+ Test Files  17 passed (17)
+      Tests  508 passed (508)
+   Start at  16:05:31
+   Duration  74.65s (tests 76%, import 15%, transform 8%)
 
