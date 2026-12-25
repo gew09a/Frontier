@@ -47,6 +47,9 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+/** Whether the lens is under water at the moment, and how deep: for the ears, which have no picture of it. */
+export const sunkNow = { on: false, depth: 0 };
+
 export interface SunkInput { eye: THREE.Vector3; /** The water the lens may be in, or null. */ water: Pick<WaterAt, 'kind' | 'level'> | null; /** 0 at night, 1 by day. */ day: number; mood: EnvironmentView['mood']; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight; sky: THREE.Object3D; ground: Beneath }
 export interface Sunk {
   readonly object: THREE.Group;
@@ -72,7 +75,7 @@ export function createSunk(): Sunk {
     get on() { return on; }, get depth() { return depth; },
     update(dt, { eye, water: w, day, mood, sun, hemi, sky, ground }) {
       on = w !== null && eye.y < w.level - 0.04;
-      object.visible = on;
+      object.visible = sunkNow.on = on; sunkNow.depth = on && w ? w.level - eye.y : 0;
       if (!on || !w) { if (hid) { hid = false; sky.visible = true; worldUniforms.uHaze.value.x = 0; worldUniforms.uSunk.value.set(0, 0, 0, 0); } depth = 0; return; }
       depth = w.level - eye.y;
       const k = KINDS[w.kind], down = Math.min(1, depth / DARK_M), light = (0.1 + 0.9 * day) * (1 - 0.45 * down);
@@ -88,6 +91,6 @@ export function createSunk(): Sunk {
       sun.intensity *= 1 - 0.62 * down; sun.color.lerp(k.high, 0.35 + 0.3 * down); hemi.intensity *= 1 - 0.3 * down; hemi.color.lerp(k.high, 0.5);
       sky.visible = false; hid = true;
     },
-    dispose() { object.removeFromParent(); roof.geometry.dispose(); roof.material.dispose(); life.dispose(); if (hid) { worldUniforms.uHaze.value.x = 0; worldUniforms.uSunk.value.set(0, 0, 0, 0); } },
+    dispose() { sunkNow.on = false; object.removeFromParent(); roof.geometry.dispose(); roof.material.dispose(); life.dispose(); if (hid) { worldUniforms.uHaze.value.x = 0; worldUniforms.uSunk.value.set(0, 0, 0, 0); } },
   };
 }

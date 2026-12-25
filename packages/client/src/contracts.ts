@@ -223,6 +223,10 @@ export type ClientEvent =
   | { e: 'local:work'; id: number }
   /** A wing has come down once. `def` names the flyer, mount or not; `size` is its height in metres. */
   | { e: 'local:wingbeat'; id: number; def: string; size: number; x: number; y: number; z: number }
+  /** Somebody has made a stroke, on the water or below it. */
+  | { e: 'local:stroke'; id: number; x: number; y: number; z: number; under: boolean }
+  /** Into deep water with a splash, under, up again, or a breath let go down there. */
+  | { e: 'local:water'; id: number; what: 'plunge' | 'stroke' | 'under' | 'up' | 'breath'; x: number; y: number; z: number }
   | { e: 'local:jump' }
   | { e: 'local:land'; speed: number }
   | { e: 'local:zone'; zone: ZoneId }

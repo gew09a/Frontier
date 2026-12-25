@@ -13,6 +13,8 @@ export interface Graph {
   bus(name: BusName): GainNode;
   /** 0..1, from the settings screen. */
   setLevels(master: number, sfx: number): void;
+  /** 0 in the air, 1 with the ears under water: only what is low gets through. The interface stays as it is. */
+  muffle(amount: number): void;
   /** Pull the ambience down for a moment under something big. */
   duck(amount: number, seconds: number): void;
   readonly out: AudioNode;
@@ -72,6 +74,9 @@ function ceilingCurve(): Float32Array<ArrayBuffer> {
   return c;
 }
 
+/** Where the veil over the ears begins in the air, and under water. */
+const OPEN_HZ = 20_000, UNDER_HZ = 620;
+
 export function createGraph(ctx: BaseAudioContext): Graph {
   const gain = (v = 1): GainNode => { const g = ctx.createGain(); g.gain.value = v; return g; };
   // A centred voice loses 3 dB per side in its panner; the buses give it back.
@@ -87,14 +92,16 @@ export function createGraph(ctx: BaseAudioContext): Graph {
 
   sfx.connect(glue.input);
   sfx.connect(send).connect(room).connect(glue.input);
-  glue.output.connect(sfxLevel).connect(master);
+  // Two gentle filters one behind the other, wide open in the air.
+  const [veilA, veilB] = [0, 1].map(() => { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = OPEN_HZ; f.Q.value = 0.5; return f; }) as [BiquadFilterNode, BiquadFilterNode];
+  glue.output.connect(sfxLevel).connect(veilA).connect(veilB).connect(master);
   ui.connect(master);
-  ambience.connect(duckGain).connect(master);
+  ambience.connect(duckGain).connect(veilA);
   master.connect(limit.input);
   limit.output.connect(ceiling).connect(ctx.destination);
 
   const buses: Record<BusName, GainNode> = { sfx, ui, ambience };
-  let lastMaster = -1, lastSfx = -1;
+  let lastMaster = -1, lastSfx = -1, veiled = 0;
   return {
     ctx, master, out: ceiling,
     bus: (n) => buses[n],
@@ -104,6 +111,12 @@ export function createGraph(ctx: BaseAudioContext): Graph {
       const glideS = lastMaster < 0 ? 0 : 0.02;
       lastMaster = m; lastSfx = s;
       for (const [g, v] of [[master, m], [sfxLevel, s], [ambience, 0.35 + 0.65 * s]] as const) { if (glideS === 0) g.gain.value = v; else g.gain.setTargetAtTime(v, ctx.currentTime, glideS); }
+    },
+    muffle(amount) {
+      if (amount === veiled) return;
+      veiled = amount;
+      const hz = Math.min(ctx.sampleRate * 0.45, OPEN_HZ * (UNDER_HZ / OPEN_HZ) ** amount);
+      for (const f of [veilA, veilB]) f.frequency.setTargetAtTime(hz, ctx.currentTime, 0.05);
     },
     duck(amount, seconds) {
       const t = ctx.currentTime, g = duckGain.gain;

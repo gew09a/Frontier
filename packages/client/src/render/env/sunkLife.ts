@@ -170,7 +170,7 @@ export function createSunkLife(): SunkLife {
 
   const swimSchools = (dt: number, time: number, eye: THREE.Vector3, level: number, ground: Beneath): void => {
     let i = 0;
-    for (const [j, s] of schools.entries()) {
+    for (const s of schools) {
       const far = Math.hypot(s.x - eye.x, s.z - eye.z);
       if (!s.there || far > 30 || time > s.until) {
         // Somewhere new to go: near the lens, off the bed, below the surface. If there is no water there they stay away for a while.
@@ -188,7 +188,6 @@ export function createSunkLife(): SunkLife {
         pos.set(s.x + x, Math.min(level - 0.25, s.y + y), s.z + z); const scale = s.size * (0.8 + 0.4 * ((f * 7) % 5) / 5);
         minnow.setMatrixAt(i, m4.compose(pos, q4.setFromEuler(e.set(-Math.atan2(vy, Math.hypot(vx, vz)), Math.atan2(vx, vz), 0)), size.setScalar(scale)));
       }
-      void j;
     }
     minnow.instanceMatrix.needsUpdate = true;
   };
