@@ -75,10 +75,15 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
 
   /** One roll per person and danger: they see it, or they do not. */
   const luck = new Map<string, boolean>(), slips = (who: number, what: string): boolean => { const k = `${who}:${what}`; let v = luck.get(k); if (v === undefined) luck.set(k, v = rng() < skill.slips); return v; };
+  /** Which way each of them was going last. */
+  const headings = new Map<number, { x: number; z: number }>();
   const evade = (s: SimPlayer): boolean => {
-    const { p } = s, { x, z } = p.move, room = ground.roomAt(x, z)?.id ?? '', act = [...life.bosses.values()].some((b) => b.state === 'fight' && b.arena.has(room));
+    const { p } = s, { x, z } = p.move;
+    if (s.input.mx || s.input.mz || !headings.has(p.id)) headings.set(p.id, { x: s.input.mx, z: s.input.mz });
+    const room = ground.roomAt(x, z)?.id ?? '', act = [...life.bosses.values()].some((b) => b.state === 'fight' && b.arena.has(room));
     const e = escape({
       now: a.now, def, ground, height: a.zone.collision.height, hazards: life.hazards, reactionMs: skill.reactionMs, slips: (what) => slips(p.id, what),
+      traps: def.traps.filter((t) => !(t.until && life.done.has(t.until))), since: a.now - life.startedAt, heading: headings.get(p.id)!,
       floods: act ? def.pools.flatMap((q) => { const w = life.pools[q.id]!.alarm; return w ? [{ pool: q.id, from: w[0], strikes: w[1] }] : []; }) : [],
     }, x, z, p.move.grounded);
     if (e.jump) s.input.jump = true;
@@ -111,7 +116,9 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       if (team.length === 1 && p.classId === 'mage' && p.hp < p.stats.maxHp * 0.55 && !p.casting && !p.queued && p.self.gcdEnd <= a.now + 300 && (p.skills?.arcane_mend ?? 0) > 0 && p.self.res >= ABILITIES.arcane_mend!.cost) { s.halt(); s.cast('arcane_mend', p.id); return; }
       const careful = { ...skill, dodge: skill.dodge && !slips(p.id, `tele${Math.floor(a.now / 6000)}`), interrupt: skill.interrupt && !(target.casting && slips(p.id, `hush${target.casting.start}`)) };
       PLAY[p.classId](a, s, { target: () => target, ...(team.length > 1 ? { friends: () => team, tank: i === 0 } : {}) }, careful);
-      // On the way to safety through a wall one gets nowhere: never out of the room.
+      // Straight at somebody behind a pew one gets nowhere: round it.
+      const { mx, mz } = s.input;
+      if (far > 3 && (mx * (target.move.x - p.move.x) + mz * (target.move.z - p.move.z)) / far > 0.99) toward(s, target.move.x, target.move.z, 0.8);
     });
     return true;
   };
@@ -154,7 +161,7 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       if (done()) return true;
       const weakest = Math.min(...team.map((s) => (s.p.state === 'dead' ? 1 : Math.min(s.p.hp / s.p.stats.maxHp, s.p.classId === 'warrior' ? 1 : 0.35 + s.p.self.res / s.p.self.mres))));
       if (weakest < 0.7) resting = true; else if (weakest > 0.95) resting = false;
-      if (resting) { for (const s of team) s.halt(); return; }
+      if (resting) { for (const s of team) if (!evade(s)) s.halt(); return; }
       const to = spot(), ranged = leader.p.classId !== 'warrior', reach = kind === 'use' ? 2 : ranged ? 20 : 2.4;
       const seen = !lineOfSightBlocked(a.zone.collision, leader.p.move.x, leader.p.move.z, to.x, to.z);
       if (evade(leader)) return;
