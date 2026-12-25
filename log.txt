@@ -1,7 +1,7 @@
 to do 16
-ready 31078
-done 181385
-elderwoodT     1.65 1.94 1.85 1.80 plants 339 OVER
-gloamwoodT     2.41 2.36 2.21 2.33 plants 366 OVER
-dawnreach1     2.01 2.20 2.16 2.19 plants 398 OVER
-riven1         1.77 1.47 1.71 1.68 plants 324 OVER
+ready 32101
+done 154710
+hollowdownT    1.57 2.01 1.90 1.68 plants 335 OVER
+sunscarT       1.34 1.41 1.76 1.60 plants 193 OVER
+amberveldt1    1.58 1.75 1.60 1.45 plants 390 OVER
+jadewater1     1.98 1.94 2.15 1.96 plants 367 OVER
