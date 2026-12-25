@@ -1,70 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 161ms
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 10 begun, 6 caught, 4 got away
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3708 m up, 1528 m swum, worst correction 251.945 mm
 
- ✓ packages/server/test/pastimes.test.ts (15 tests) 8391ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 3479ms
-     ✓ wolves hunt, and now and then they really catch something 432ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 314ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1194ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 463ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 968ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 56ms
- ✓ packages/server/test/casting.test.ts (20 tests) 69ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 13373ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 10181ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 3067ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 42ms
- ✓ packages/client/test/prediction.test.ts (14 tests) 31ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 13ms
- ✓ packages/shared/test/hills.test.ts (10 tests) 1612ms
-   ✓ hills (7)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1594ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1704ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 583ms
-     ✓ draws the whole of it as one well-formed picture 1104ms
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > is worth between a third and a half more damage at 50, and all of them end up close together
-Red Harvest 636 (+45%), Stormblood 630 (+43%), Cinderwright 613 (+48%), Starless 639 (+54%), Deadeye 666 (+40%), Briarfoot 666 (+40%), Packbond 673 (+42%)
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
 
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > makes a guard last a third to a half longer, and hit no softer
-Bulwark lasts +37%
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 48601ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 43470ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 5102ms
 
-stdout | packages/server/test/talentPower.test.ts > the power of a finished tree > lets a healer keep up: a sixth of a warrior a second at 5, not more than a third at 50
-a healer mends 18% of a warrior a second at 5, 36% at 50
-
-stdout | packages/server/test/talentPower.test.ts > enemies answer above level 10 > an everyday fight takes about five seconds at 8 and six from the teens on, at every level
-4.9 s, 87% left | 5.5 s, 85% left | 6.0 s, 84% left | 5.9 s, 87% left
-
- ✓ packages/server/test/talentPower.test.ts (5 tests) 1908ms
-   ✓ the power of a finished tree (4)
-     ✓ is worth between a third and a half more damage at 50, and all of them end up close together 751ms
-     ✓ grows with the points: little at 10, a good part at 30, never backwards 610ms
- ✓ packages/server/test/login.test.ts (6 tests) 9ms
-stdout | packages/server/test/wayRound.test.ts > getting round what stands in the way > one search costs little, found or not
-way round: 0.51 ms at worst
-
- ✓ packages/server/test/wayRound.test.ts (5 tests) 3425ms
-   ✓ getting round what stands in the way (5)
-     ✓ the wolves Greymaw calls come round his log 3188ms
- ✓ packages/client/test/crop.test.ts (3 tests) 547ms
-   ✓ what is planted round the player (3)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 539ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 198ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 4ms
-
- Test Files  16 passed (16)
-      Tests  180 passed (180)
-   Start at  04:09:53
-   Duration  45.16s (tests 72%, import 21%, transform 7%)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  04:09:52
+   Duration  52.35s (tests 93%, transform 4%, import 3%)
 
