@@ -1,68 +1,13 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 6 tests using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (47.9s)
-  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (21.6s)
-  ✘  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (52.6s)
-  -  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do
-  -  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted
-  -  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 3201ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 437ms
+     ✓ the first enemy forgives everything, an elite does not 755ms
 
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  04:10:47
+   Duration  6.23s (tests 52%, transform 40%, import 8%)
 
-  1) tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar 
-
-    Error: expect(locator).toBeVisible() failed
-
-    Locator:  locator('.win--talk')
-    Expected: visible
-    Received: hidden
-    Timeout:  30000ms
-
-    Call log:
-      - Expect "toBeVisible" locator('.win--talk') with timeout 30000ms
-      - waiting for locator('.win--talk')
-        62 × locator resolved to <section hidden="" aria-label="Somebody" class="win win--talk is-waiting">…</section>
-           - unexpected value "hidden"
-
-
-      29 |     await expect(page.locator('.prompt')).toContainText(p.name);
-      30 |     await page.keyboard.press('KeyF');
-    > 31 |     await expect(page.locator('.win--talk')).toBeVisible();
-         |                                              ^
-      32 |     await expect(page.locator('.win--talk')).toContainText(p.name);
-      33 |   };
-      34 |
-        at speak (/home/runner/work/Frontier/Frontier/tests/e2e/m8-briarvale.spec.ts:31:46)
-        at /home/runner/work/Frontier/Frontier/tests/e2e/m8-briarvale.spec.ts:108:5
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/m8-briarvale-M8-Briarvale--c0c9b-nd-the-lesson-is-on-the-bar/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/m8-briarvale-M8-Briarvale--c0c9b-nd-the-lesson-is-on-the-bar/error-context.md
-
-    Error Context: test-results/m8-briarvale-M8-Briarvale--c0c9b-nd-the-lesson-is-on-the-bar/error-context.md
-
-  1 failed
-    tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar 
-  3 did not run
-  2 passed (2.8m)
