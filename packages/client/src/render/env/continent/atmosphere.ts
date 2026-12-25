@@ -4,7 +4,8 @@ import { PAINTED, style, worldUniforms } from '../../materials/index.ts';
 import { styled, styledWind } from '../styled.ts';
 import { dayClock, hourAt, newHour, type Hour } from './day.ts';
 import { lightUniforms } from './light.ts';
-import { createMoodMix, type MoodMix } from './moods.ts';
+import { clouded, createMoodMix, type MoodMix } from './moods.ts';
+import { noWeather, weatherOver } from '../showers.ts';
 import { createContinentSky } from './sky.ts';
 import { smoothstep } from '../noise.ts';
 
@@ -36,7 +37,8 @@ const GOLD = { haze: new THREE.Color('#f6c184'), mid: new THREE.Color('#edbb92')
 /** What trees take away is given back: in a wood the sun that comes through is worth more, and so is the light from everywhere. */
 const GLADE = { sun: 0.42, hemi: 0.22 };
 
-export function createAtmosphere(): Atmosphere {
+/** `inside`: does the player stand under a roof? */
+export function createAtmosphere(inside: () => boolean = () => false): Atmosphere {
   const object = new THREE.Group(), sky = createContinentSky(), mix = createMoodMix(), hour = newHour(), u = sky.u;
   object.name = 'air';
   const sun = new THREE.DirectionalLight('#ffe7c4', 2.6), hemi = new THREE.HemisphereLight('#b3bde2', '#a07f6c', 1.7), cam = sun.shadow.camera;
@@ -64,6 +66,7 @@ export function createAtmosphere(): Atmosphere {
       const high = Math.max(0, eye.y - ground - 20);
       base = base < -1e3 ? ground : base + (ground - base) * (1 - Math.exp(-dt * 0.35));
       mix.update(dt, focus.x, focus.z, high);
+      const sky_ = weatherOver(dt, mix.home, inside()); clouded(mix.now, sky_.kind, sky_.sky, sky_.fall);
       hourAt(dayClock.now(), hour);
       const m = mix.now, dusk = m.dusk, night = (1 - hour.day) * (1 - dusk * 0.6), glow = hour.glow * (1 - dusk) * (1 - m.cover * 0.45), gold = Math.min(1, hour.gold * m.gold) * (1 - dusk) * (1 - m.cover * 0.3) * (1 - night), wood = mix.wood * (1 - night * 0.5);
       lightUniforms.uNight.value = night; worldUniforms.uDark.value = night;
@@ -119,6 +122,6 @@ export function createAtmosphere(): Atmosphere {
       mood.fog.copy(haze); mood.sky.copy(haze);
       const total = (m.sight + m.mist * 0.8) * thick; mood.fogNear = 0.05 / total; mood.fogFar = 2.1 / total;
     },
-    dispose() { sky.dispose(); sun.shadow.map?.dispose(); sun.dispose(); hemi.dispose(); object.removeFromParent(); },
+    dispose() { noWeather(); sky.dispose(); sun.shadow.map?.dispose(); sun.dispose(); hemi.dispose(); object.removeFromParent(); },
   };
 }

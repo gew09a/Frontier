@@ -96,6 +96,8 @@ export const surfaceUniforms = {
   uCards: { value: arrayTexture(new Uint8Array(CARDS.length * 2).fill(255), 1, CARDS.length) },
   /** 0 dry … 1 soaked: how much things shine. */
   uWet: { value: 0.6 },
+  /** 0..1: how wet the weather has made everything, and how hard it rains at the moment (env/showers.ts). */
+  uRained: { value: new THREE.Vector2() },
   /** What each layer comes to from far away: where a mood wants plain planes, the drawing gives way to this. */
   uSurfMean: { value: Array.from({ length: LAYERS }, () => new THREE.Vector3(1, 1, 1)) },
   uPaint: styleUniforms.uPaint,
@@ -193,6 +195,9 @@ uniform sampler2DArray uSurfTint;
 uniform sampler2DArray uSurfBump;
 uniform sampler2DArray uCards;
 uniform float uWet;
+uniform vec2 uRained;
+/** Water that stands here, 0..1: only a ground knows. */
+float sPuddle = 0.0, sSplash = 0.0;
 const float SURF_TILE[${LAYERS}] = float[]( ${numbers(0)} );
 const float SURF_STEEP[${LAYERS}] = float[]( ${steep} );
 const float SURF_COLOUR[${LAYERS}] = float[]( ${numbers(2)} );
@@ -251,5 +256,20 @@ vec3 surfBend( vec3 n, float face ) {
   vec3 r1 = cross( py, n ), r2 = cross( n, px );
   float det = dot( px, r1 ) * face;
   return normalize( abs( det ) * n - sign( det ) * ( dh.x * r1 + dh.y * r2 ) );
+}
+`;
+
+/** For grounds: where rain stands, 0..1, and in `sSplash` the rings that drops make in it. After SURFACE_GLSL. `worn`: feet and wheels have made it hollow. */
+export const PUDDLE_GLSL = /* glsl */`
+float puddleAt( vec2 p, float worn, float up, float far ) {
+  float low = texture( uSurfTint, vec3( p / 11.0 + 0.2, float( SURF_EARTH ) ) ).a * 0.62 + texture( uSurfTint, vec3( p.yx / 4.3, float( SURF_STONE ) ) ).a * 0.38;
+  float stands = smoothstep( 0.0, 0.035, uRained.x * mix( 0.265, 0.405, worn ) - low ) * smoothstep( 0.965, 0.99, up ) * ( 1.0 - smoothstep( 70.0, 160.0, far ) );
+  if ( uRained.y > 0.02 && far < 22.0 ) {
+    // One drop to a hand's breadth, each on its own clock: a ring that runs out and is gone.
+    vec2 q = p * 3.7, c = floor( q ); vec3 h = fract( vec3( c.xyx ) * 0.1031 ); h += dot( h, h.yzx + 33.33 ); vec2 off = fract( ( h.xx + h.yz ) * h.zy );
+    float t = fract( uPulse * ( 1.1 + off.x * 0.7 ) + off.y * 7.0 ), r = length( fract( q ) - 0.5 - ( off - 0.5 ) * 0.4 );
+    sSplash = smoothstep( 0.07, 0.0, abs( r - t * 0.30 ) ) * ( 1.0 - t ) * ( 1.0 - t ) * step( 0.35, off.y ) * uRained.y * ( 1.0 - smoothstep( 12.0, 22.0, far ) ) * mix( 0.12, 1.0, stands );
+  }
+  return stands;
 }
 `;

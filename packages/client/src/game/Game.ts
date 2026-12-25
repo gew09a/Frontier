@@ -7,6 +7,7 @@ import { ensureLand } from '../net/land.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
 import { createOrbitCamera } from '../render/camera.ts';
 import { createCharacter } from '../render/characters/index.ts';
+import { allowWeather } from '../render/env/showers.ts';
 import { createRenderer } from '../render/Renderer.ts';
 import { outlineMaterial, toonCharacterMaterial } from '../render/materials/index.ts';
 import { clearLens, closeSeeThrough, updateSeeThrough } from '../render/seeThrough.ts';
@@ -46,6 +47,7 @@ export function createGame(o: GameOptions) {
   const { settings } = o;
   const renderer = createRenderer(o.canvas, { quality: o.params.quality, settings });
   const { scene, camera } = renderer;
+  allowWeather(() => settings.weather);
   const orbit = createOrbitCamera(camera, settings);
   // A war standard or a raider behind my back must not fill the screen.
   clearLens(toonCharacterMaterial());
