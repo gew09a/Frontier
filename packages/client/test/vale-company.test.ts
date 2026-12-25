@@ -2,7 +2,7 @@ import type * as THREE from 'three';
 import { AREAS, BRIDGES, BROOK, VALE_ROADS, brookAt, valeHeight, valeRoadDistance } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { SPECIES, createCompany } from '../src/render/env/vale/company.ts';
-import { MODELS, clear, whoLives } from '../src/render/env/vale/life.ts';
+import { MODELS, dryFor, whoLives } from '../src/render/env/vale/life.ts';
 import { TROUT, createTrout } from '../src/render/env/vale/trout.ts';
 
 /** Keeps what the company would draw: who is to be seen, as what, and where. */
@@ -12,7 +12,7 @@ function stage() {
     addInstance: (g: number) => all.push({ on: true, model: g, x: 0, y: 0, z: 0 }) - 1, setVisibleAt: (i: number, v: boolean) => { all[i]!.on = v; }, setGeometryIdAt: (i: number, g: number) => { all[i]!.model = g; },
     setMatrixAt: (i: number, m: THREE.Matrix4) => { all[i]!.x = m.elements[12]!; all[i]!.y = m.elements[13]!; all[i]!.z = m.elements[14]!; },
   };
-  const company = createCompany(mesh as unknown as THREE.BatchedMesh, ids, { height: valeHeight, who: (x, z) => whoLives(x, z), clear: (x, z, r) => clear(x, z, r) && valeRoadDistance(x, z) > 2.5 });
+  const company = createCompany(mesh as unknown as THREE.BatchedMesh, ids, { height: valeHeight, who: (x, z) => whoLives(x, z), clear: (x, z, r) => dryFor(x, z, r) && valeRoadDistance(x, z) > 2.5 });
   return { company, near: (x: number, z: number, m: number) => all.filter((b) => b.on && Math.hypot(b.x - x, b.z - z) < m).map((b) => ({ ...b, name: names[b.model]! })) };
 }
 

@@ -111,7 +111,7 @@ export function* lifeSteps(): Steps<Life> {
   for (const [k, g] of geos) { ids[k] = mesh.addGeometry(g); g.dispose(); }
   for (const b of beasts) { b.id = mesh.addInstance(ids[b.still]); mesh.setVisibleAt(b.id, false); b.y = valeHeight(b.x, b.z); }
 
-  const company = createCompany(mesh, ids, { height: valeHeight, who: (x, z) => whoLives(x, z, hours.night), clear: (x, z, r) => clear(x, z, r) && valeRoadDistance(x, z) > 2.5 }), leaps = createLeaps(mesh, ids.fish, ids.ripple), trout = createTrout(mesh, ids.fish);
+  const company = createCompany(mesh, ids, { height: valeHeight, who: (x, z) => whoLives(x, z, hours.night), clear: (x, z, r) => dryFor(x, z, r) && valeRoadDistance(x, z) > 2.5 }), leaps = createLeaps(mesh, ids.fish, ids.ripple), trout = createTrout(mesh, ids.fish);
 
   // Decoration may roll its own dice: nobody else ever sees these animals.
   const dice = mulberry32(77), M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), E = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -191,6 +191,8 @@ export function* lifeSteps(): Steps<Life> {
   };
 }
 
+/** Room for somebody small, and no brook: a squirrel swims if it has to, but it does not sit there. */
+export const dryFor = (x: number, z: number, r: number): boolean => brookAt(x, z).d > 3.2 && clear(x, z, r);
 /** Who might be met on this ground, the likeliest first. Not where it is burnt, nor right among the graves' mourners. After dark whatever has feathers sits in a tree with its head under them. */
 export function whoLives(x: number, z: number, night = 0): readonly Species[] { const all = byDay(x, z); return night > 0.6 ? AWAKE.get(all) ?? NOBODY : all; }
 function byDay(x: number, z: number): readonly Species[] {
