@@ -1,0 +1,37 @@
+  33.0 in
+  58.4 that_post_has_moved 0 Farmer squabble v0.0, His Neighbour squabble v0.0, The Post idle v0.0
+  58.4        Farmer: That post has moved.
+  58.4        His Neighbour: Posts don't move.
+  58.4        Farmer: That one does. It's been walking towards my beans since my father died.
+  58.4        His Neighbour: Your father moved it first.
+  58.4        Farmer: He moved it BACK.
+  58.4        His Neighbour: We could go and ask him. They say they're up and about again, at the Barrowfield.
+  75.4 that_post_has_moved 1 Farmer watch v0.0, His Neighbour watch v0.0, The Post idle v0.0
+  75.4        Farmer: You leave him lying.
+  75.4        His Neighbour: I'd like to. That's all anybody wants.
+  75.4        His Neighbour: You. You've got eyes. Is that straight?
+  75.4        Farmer: Halves?
+  75.4        His Neighbour: Halves.
+  91.8 that_post_has_moved 2 Farmer talk v0.0, His Neighbour talk v0.0, The Post idle v0.0
+  91.8        Farmer: It's still in my beans.
+ 109.8 that_post_has_moved 3 The Post idle v0.0, Farmer idle v2.3, His Neighbour idle v2.2
+ 126.2 that_post_has_moved 4 The Post idle v0.0, His Neighbour watch v0.0, Farmer idle v2.3
+ 141.6 that_post_has_moved 5 The Post idle v0.0, His Neighbour watch v0.0, Farmer watch v0.0
+ 156.9 that_post_has_moved 6 The Post idle v0.0, His Neighbour watch v0.0, Farmer watch v0.0
+ 172.3 that_post_has_moved 7 The Post idle v0.0, His Neighbour watch v0.0, Farmer watch v0.0
+ 187.6 that_post_has_moved 8 The Post idle v0.0, His Neighbour watch v0.0, Farmer watch v0.0
+ 203.4 one_too_many 0 Goose graze v0.0, Goose graze v0.0, Goose graze v0.0, Goosewife talk v0.0, Goose graze v0.0
+ 203.4        Goosewife: One. Two. Three. Four.
+ 203.4        Goosewife: One, two, three, four.
+ 216.5 one_too_many 1 Goose graze v0.0, Goose graze v0.0, Goose graze v0.0, Goose graze v0.0, Goosewife watch v0.0
+ 216.5        Goosewife: I left the house with three.
+ 216.5        Goosewife: Which of you isn't mine?
+ 216.5        Goosewife: Nobody? All right. We'll all go home, and we'll see who can lay.
+ 229.3 one_too_many 2 Goose graze v0.0, Goose graze v0.0, Goose graze v0.0, Goose graze v0.0, Goosewife talk v0.0
+ 229.3        Goosewife: It had better be good at it.
+ 244.3 one_too_many 3 Goosewife idle v1.9, Goose idle v2.0, Goose idle v1.9, Goose idle v1.8, Goose idle v1.8
+ 259.1 one_too_many 4 Goosewife idle v1.2, Goose idle v1.2, Goose idle v1.2, Goose idle v1.2, Goose idle v1.3
+ 274.7 one_too_many 5 Goose watch v0.0, Goose watch v0.0, Goosewife watch v0.0, Goose watch v0.0, Goose watch v0.0
+ 290.0 one_too_many 6 Goose watch v0.0, Goose watch v0.0, Goosewife watch v0.0, Goose watch v0.0, Goose watch v0.0
+ 305.1 one_too_many 7 Goose watch v0.0, Goose watch v0.0, Goosewife watch v0.0, Goose watch v0.0, Goose watch v0.0
+ 320.1 one_too_many 8 Goose watch v0.0, Goose watch v0.0, Goosewife watch v0.0, Goose watch v0.0, Goose watch v0.0
