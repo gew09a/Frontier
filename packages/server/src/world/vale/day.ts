@@ -51,6 +51,8 @@ export function settleDay(zone: Zone): ValeDay {
   walker('folk_carter', 'villager', road[0]![0], road[0]![1], { kind: 'round', pace: 1.9, round: road, i: 1 });
   for (const { body, places } of housefolk()) { const [at] = places as [Errand]; walker(body, 'villager', at.x, at.z, { kind: 'home', own: places, at, door: at, until: rng() * 9000 }); walkers.at(-1)!.e.doing = at.doing; }
   for (const e of zone.npcs.values()) if (e.role === 'person' && e.person && TRADES[e.person.id as ValePersonId]) { e.doing = TRADES[e.person.id as ValePersonId]!; posts.push({ e, yaw: e.move.yaw }); }
+  // The first way asks for every square of the town whether one can stand there, and the others only use that: now, and not in the tick in which somebody arrives.
+  learnWay(TOWN.x, TOWN.z);
   return { errands, walkers, posts, rng, ...newVoices() };
 }
 
