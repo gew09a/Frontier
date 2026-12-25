@@ -153,8 +153,8 @@ export function createLookout(): EnvironmentView & { readonly height: H } {
 
   /** For machines that paint without a card; made when the first of them asks. */
   let plain: THREE.Mesh[] | null = null;
-  const sky = createContinentSky(), u = sky.u, colour = (k: string, v: string): void => { (u[k]!.value as THREE.Color).set(v); };
-  colour('uHorizon', '#ecd3aa'); colour('uMid', '#b4ccd2'); colour('uHigh', '#5a8fc0'); colour('uCloud', '#fff1da'); colour('uUnder', '#a99fae'); u.uCover!.value = 0.56; u.uGlow!.value = 0.10; (u.uSun!.value as THREE.Vector3).copy(SUN); (u.uMoon!.value as THREE.Vector3).set(0, -1, 0);
+  const sky = createContinentSky(true), u = sky.u, colour = (k: string, v: string): void => { (u[k]!.value as THREE.Color).set(v); };
+  colour('uHorizon', '#ecd3aa'); colour('uMid', '#b4ccd2'); colour('uHigh', '#5a8fc0'); colour('uCloud', '#fff1da'); colour('uUnder', '#a99fae'); u.uCover!.value = 0.54; u.uGlow!.value = 0.10; (u.uSun!.value as THREE.Vector3).copy(SUN); (u.uMoon!.value as THREE.Vector3).set(0, -1, 0);
   object.add(sky.mesh);
   const sun = new THREE.DirectionalLight('#ffd9a0', 4.3), hemi = new THREE.HemisphereLight('#bccfe8', '#94864f', 2.35), cam = sun.shadow.camera;
   sun.position.copy(SUN).multiplyScalar(60).add(new THREE.Vector3(-2, 0, -5)); sun.target.position.set(-2, 0, -5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); cam.left = cam.bottom = -19; cam.right = cam.top = 19; cam.near = 5; cam.far = 120; cam.updateProjectionMatrix();
