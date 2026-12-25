@@ -1,0 +1,124 @@
+0:00  L42  level   level 42
+0:00  L42  place   Highanvil
+0:00  L42  person  Dorit Hale
+0:00  L42  person  Nan Tiller
+0:00  L42  person  Iron Plate
+0:01  L42          -> a golden mark: Dorit Hale (3 m)
+0:13  L42  quest   Ground First
+        offered at level 42, meant for 42
+0:15  L42          -> Ground First: Earth spikes knocked in (1432 m)
+0:16  L42  person  Gilbert Rowe
+0:46  L42  foe     Cloud Moth
+0:49  L42  foe     Unmilked Cloud
+0:49  L42  place   Widow Tarn
+0:56  L42  foe     Gale Harpy
+2:03  L42  foe     Aunt Hail
+2:08  L42  foe     Snow Yearling
+2:33  L42  foe     Summit Ram
+2:36  L42  foe     Fold Wall, Got Up
+2:48  L42  foe     Stray Squall
+2:55  L42  foe     Scree Walker
+3:37  L42  place   The Folds
+3:40  L42  place   The Stone Choir
+4:26  L42  foe     Choir Stone
+5:00  L42  foe     Hail Ewe
+5:14  L42  foe     Summit Wolf
+5:32  L42  foe     Storm Crow
+5:35  stuck at 1060, -784
+6:00  L42  place   The Iron Gate
+6:16  L42  foe     Spark, Second Form
+7:27  L42          -> Ground First: Earth spikes knocked in (29 m)
+8:03  L42          -> to Dorit Hale with Ground First (1108 m)
+8:15  L42  gear    Moonsilver Ring of the Kiln (uncommon finger 43)
+9:22  stuck at 1023, -596
+9:36  L42          -> to Dorit Hale with Ground First (1008 m)
+10:34  L42  foe     Mutter
+12:46  stuck at 751, -1172
+13:00  L42          -> to Dorit Hale with Ground First (555 m)
+13:28  stuck at 744, -1197
+13:42  L42          the arrow: Tirza (527 m) has Whites on a Monday
+16:09  L42  person  Tirza
+16:20  L42  quest   Whites on a Monday
+        offered at level 42, meant for 43
+16:22  L42          -> Whites on a Monday: Pieces of sky taken in (66 m)
+17:56  L42          -> to Tirza with Whites on a Monday (41 m)
+18:15  L42  done    Whites on a Monday
+18:25  L42  quest   She Means Well
+        offered at level 42, meant for 44
+18:35  L42  quest   Somebody Cold
+        offered at level 42, meant for 44
+18:37  L42          the arrow: Mrs Peverell (1465 m) has Nineteenth and Twentieth
+19:45  L42  foe     Roc Chick
+20:50  L42  foe     March Ram
+21:05  L42  foe     Scree Wolf
+21:20  L42  foe     Royal Stag
+21:25  L42  foe     Roof Crow
+22:18  L42  place   Thunder Steps
+22:35  L42  person  Mrs Peverell
+22:37  L42  person  Clement Voss
+22:50  L42  quest   Nineteenth and Twentieth
+        offered at level 42, meant for 42
+22:53  L42          -> a golden mark: Osgood Tilley (16 m)
+22:53  L42  person  Osgood Tilley
+22:53  L42  person  Perrock
+22:53  L42  person  Suggestions
+23:05  L42  quest   Exhibit Seventeen
+        offered at level 42, meant for 42
+23:07  L42          -> a golden mark: Perrock (4 m)
+23:18  L42  quest   No Complaints
+        offered at level 42, meant for 43
+23:20  L42          -> a golden mark: Tobias Ling (135 m)
+23:26  L42  person  Winifred Stamp
+23:29  L42  person  Tobias Ling
+23:41  L42  quest   It Was Crying
+        offered at level 42, meant for 43
+23:42  L42          -> Nineteenth and Twentieth: Handfuls of moth down (84 m)
+23:55  L42  place   The Fallen Observatory
+26:19  something in the way at 431.7, -241.0 towards 432.7, -241.9
+26:21  something in the way at 429.3, -240.8 towards 429.5, -241.9
+26:25  something in the way at 430.1, -244.2 towards 431.1, -245.1
+26:26  something in the way at 429.9, -244.3 towards 429.5, -245.1
+26:29  something in the way at 433.2, -245.9 towards 434.3, -246.7
+26:36  something in the way at 428.1, -250.1 towards 427.9, -251.5
+29:22  L42          -> a golden mark: Professor Emeric Lodd (185 m)
+29:41  L42  person  Professor Emeric Lodd
+29:53  L42  quest   Smuts on the Glass
+        offered at level 42, meant for 42
+29:54  L42          -> Smuts on the Glass: Lenses cleaned (57 m)
+track 777,-1888 776,-1889 776,-1889 776,-1889 766,-1864 758,-1844 745,-1819 744,-1809 745,-1802 731,-1781 709,-1757 700,-1727 698,-1705 698,-1689 700,-1684 700,-1684 700,-1675 701,-1671 700,-1675 700,-1675 700,-1675 695,-1671 671,-1648 670,-1642 671,-1644 655,-1626 646,-1606 644,-1590 641,-1559 651,-1528 654,-1496 659,-1464 680,-1439 706,-1422 715,-1400 730,-1373 724,-1341 721,-1308 723,-1275 746,-1252 761,-1224 763,-1194 779,-1166 802,-1143 824,-1118 843,-1091 866,-1067 884,-1040 887,-1023 886,-1021 886,-1021 886,-1021 886,-1021 904,-1000 923,-972 943,-947 957,-926 955,-925 952,-926 954,-923 974,-897 992,-872 1005,-852 1019,-834 1029,-805 1054,-789 1053,-784 1060,-784 1062,-786 1057,-777 1049,-757 1056,-741 1068,-710 1070,-677 1070,-644 1074,-612 1076,-579 1077,-565 1084,-546 1099,-517 1103,-504 1103,-492 1107,-493 1109,-483 1128,-457 1128,-445 1095,-445 1091,-436 1091,-436 1076,-443 1072,-430 1066,-418 1068,-403 1068,-404 1064,-413 1065,-420 1073,-443 1070,-449 1070,-445 1070,-445 1070,-445 1070,-445 1052,-467 1033,-492 1030,-513 1023,-545 1004,-570 997,-575 998,-572 996,-585 1004,-586 1015,-585 1021,-596 1026,-583 1028,-570 1028,-570 1007,-570 1009,-589 999,-586 984,-598 1007,-622 1030,-636 1024,-641 1024,-641 1024,-641 1024,-641 1001,-665 980,-691 965,-719 954,-733 947,-750 946,-768 946,-791 946,-824 946,-857 939,-874 924,-902 917,-925 908,-952 909,-984 905,-1017 892,-1026 887,-1017 887,-1017 887,-1017 884,-1022 881,-1043 870,-1074 858,-1105 834,-1123 811,-1147 780,-1158 759,-1163 751,-1170 763,-1155 765,-1150 765,-1150 779,-1151 775,-1160 762,-1176 750,-1183 751,-1191 745,-1190 749,-1172 749,-1172 740,-1175 743,-1189 739,-1212 739,-1243 734,-1264 712,-1286 716,-1317 726,-1348 733,-1381 727,-1404 724,-1436 721,-1469 721,-1487 721,-1516 721,-1542 721,-1542 724,-1543 733,-1557 731,-1586 727,-1615 728,-1611 730,-1611 730,-1611 729,-1619 729,-1621 731,-1621 731,-1621 730,-1625 729,-1658 727,-1691 727,-1697 727,-1697 712,-1700 694,-1698 691,-1690 687,-1703 677,-1713 654,-1697 650,-1678 643,-1648 642,-1637 647,-1638 647,-1638 647,-1636 647,-1635 647,-1635 638,-1634 641,-1666 650,-1694 664,-1705 675,-1714 696,-1710 725,-1699 725,-1699 725,-1699 725,-1699 725,-1699 725,-1699 725,-1699 712,-1689 688,-1666 666,-1642 652,-1621 643,-1601 643,-1572 645,-1540 653,-1509 655,-1476 660,-1444 660,-1411 673,-1381 677,-1353 664,-1324 655,-1302 651,-1277 660,-1246 662,-1213 664,-1182 660,-1150 660,-1117 663,-1085 665,-1053 665,-1020 665,-987 665,-954 665,-921 664,-889 663,-856 663,-823 661,-790 660,-758 658,-725 651,-694 644,-664 644,-631 642,-598 636,-576 641,-546 644,-515 644,-482 644,-449 644,-416 641,-383 641,-351 641,-318 640,-285 628,-256 621,-239 621,-239 621,-239 613,-230 612,-229 612,-229 613,-227 613,-227 613,-227 591,-204 564,-186 556,-181 556,-181 546,-172 521,-150 493,-135 460,-129 428,-123 400,-107 373,-90 367,-87 369,-88 364,-90 363,-88 363,-88 363,-88 378,-95 404,-116 419,-143 404,-164 405,-160 407,-160 407,-160 402,-167 402,-164 405,-164 402,-192 402,-188 404,-202 417,-226 417,-228 426,-236 426,-236 426,-236 431,-241 430,-244 432,-245 427,-250 415,-237 392,-214 368,-190 349,-170 335,-146 312,-123 288,-100 275,-90 277,-89 268,-88 268,-85 268,-85 268,-85 283,-71 308,-50 333,-42 335,-30 338,-31 338,-31 344,-25 345,-16 345,-16 341,-25 341,-25 335,-46 335,-79 334,-112 332,-144 330,-166 328,-133 335,-105 344,-94 344,-90 364,-90 390,-106 417,-125 434,-150 439,-168 439,-168 439,-168
+
+mage: level 42 after 30 min, 0 deaths, 32 kills, 1 quests, 49592 coins; xp discovery 8495, kill 18230, quest 5825
+levels: 42 at 0:00  42 at 0:00
+more than 3 min without news: 10:34-16:09 after Mutter; 23:55-29:41 after The Fallen Observatory
+time: walk 64%, fight 17%, read 6%, rest 7%, work 2%, idle 3%, dead 0%; words 5% of it all, the rest of the reading is buttons and lessons (offers 4.1%, buttons 1.2%, rewards 0.5%, clothes 0.1%, shops 0.1%); walking with nobody and nothing near 75 s
+min  walk fight read rest work  alone  where | new
+  0    45    0   12    0    0    26  Highanvil, Widow Tarn | level level 42; place Highanvil; person Dorit Hale; person Nan Tiller; person Iron Plate; quest Ground First; person Gilbert Rowe; foe Cloud Moth; foe Unmilked Cloud; place Widow Tarn; foe Gale Harpy
+  1    10   35    0   15    1     0  Widow Tarn | 
+  2    59    1    0    0    1     0  Widow Tarn | foe Aunt Hail; foe Snow Yearling; foe Summit Ram; foe Fold Wall, Got Up; foe Stray Squall; foe Scree Walker
+  3    56    3    0    0    0    10  The Folds, The Stone Choir | place The Folds; place The Stone Choir
+  4    24   25    0   10    1     1  The Stone Choir, The Folds | foe Choir Stone
+  5    59    0    0    0    0     0  The Folds | foe Hail Ewe; foe Summit Wolf; foe Storm Crow
+  6    41   13    0    0    5     0  The Iron Gate | place The Iron Gate; foe Spark, Second Form
+  7    26   18    0    0   12     0  The Iron Gate | 
+  8    28   16    2   10    2     0  The Iron Gate | gear Moonsilver Ring of the Kiln (uncommon finger 43)
+  9    48    2    0    0    1     0  The Iron Gate | 
+ 10    40    9    0   10    1     4  The Iron Gate | foe Mutter
+ 11    44   11    0    5    1     0  The Stone Choir | 
+ 12    47    0    0    4    0     0  The Stone Choir, The Folds | 
+ 13    50    0    0    0    0     3   | 
+ 14    54    6    0    0    0     0  Widow Tarn | 
+ 15    17   23    0   18    2     0  Widow Tarn | 
+ 16    32   10   10    0    5     0  Widow Tarn | person Tirza; quest Whites on a Monday
+ 17    21   19    0    9    9     3  Widow Tarn | 
+ 18    28    0   31    0    0     1  Widow Tarn | done Whites on a Monday; quest She Means Well; quest Somebody Cold
+ 19    60    0    0    0    0     0  Widow Tarn | foe Roc Chick
+ 20    60    0    0    0    0     0  The Stone Choir | foe March Ram
+ 21    60    0    0    0    0     0   | foe Scree Wolf; foe Royal Stag; foe Roof Crow
+ 22    41    0   18    0    0    18  Thunder Steps | place Thunder Steps; person Mrs Peverell; person Clement Voss; quest Nineteenth and Twentieth; person Osgood Tilley; person Perrock; person Suggestions
+ 23    29    0   26    0    0     7  Thunder Steps, The Fallen Observatory | quest Exhibit Seventeen; quest No Complaints; person Winifred Stamp; person Tobias Ling; quest It Was Crying; place The Fallen Observatory
+ 24    30   19    0   10    1     0  The Fallen Observatory | 
+ 25    16   33    0    9    2     0  The Fallen Observatory | 
+ 26    43    4    0   11    1     1  The Fallen Observatory | 
+ 27    26   23    0   11    1     0  The Fallen Observatory | 
+ 28    25   24    0    9    1     0  The Fallen Observatory | 
+ 29    36    9   10    0    1     0  The Fallen Observatory | person Professor Emeric Lodd; quest Smuts on the Glass
