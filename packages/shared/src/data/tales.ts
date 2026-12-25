@@ -83,8 +83,9 @@ tale('seed', 2, 'Next Year\'s Bread', 'marta', {
   cheers: 'Eat something before you go!',
   goals: [{ t: 'use', thing: 'seed_sack', count: 6, label: 'Seed sacks recovered', area: 'goldmeadow' }], pay: { goods: { bread: 5 }, gear: { slot: 'hands', ilvl: 2, rarity: 'common' } },
 });
+// Not before one has been to a trainer: whoever is new should see one golden mark in the square, and not two.
 tale('hens', 1, 'What the Fox Left', 'pip', {
-  weight: 0.7, ender: 'marta',
+  weight: 0.7, after: ['lesson'], ender: 'marta',
   text: 'I was meant to watch the hens. Then something came under the door and I watched it.\n\nFour got out alive.',
   calls: 'They\'re in the wheat! I don\'t go in the wheat any more!',
   wait: 'They go sideways when you run at them. I would too.',
@@ -129,7 +130,7 @@ tale('windfalls', 3, 'Windfalls', 'dilys', {
   wait: 'Up and down the rows. You\'ll hear them first. One of them\'s got a favourite.',
   done: 'Have his hat, dear. He\'s not wearing it. There\'s a tree in the way.',
   cheers: 'That\'s Edwin settled!\n\nIt suits you! It never suited Edwin!',
-  goals: [{ t: 'kill', enemies: ['boar'], count: 6, label: 'Boars, none of them sober', area: 'orchard' }], pay: { gear: { slot: 'head', ilvl: 4, rarity: 'uncommon' } },
+  goals: [{ t: 'kill', enemies: ['boar'], count: 4, label: 'Boars, none of them sober', area: 'orchard' }], pay: { gear: { slot: 'head', ilvl: 4, rarity: 'uncommon' } },
 });
 
 // ── The bounds, half way ────────────────────────────────────────────────────────
@@ -328,7 +329,7 @@ tale('burrowkin', 7, 'Candles in the Dark', 'dunn', {
   wait: 'Down the ramp. You\'ll smell it. It smells like cooking.',
   done: 'Ten fewer lights. I count them every night, one for each of mine.',
   cheers: 'I\'ve stopped looking for whoever that belonged to.',
-  goals: [{ t: 'kill', enemies: ['burrowkin', 'fusetosser'], count: 10, label: 'Burrowkin slain', area: 'candlepit' }], pay: { gear: { slot: 'feet', ilvl: 7, rarity: 'uncommon' } },
+  goals: [{ t: 'kill', enemies: ['burrowkin', 'fusetosser'], count: 8, label: 'Burrowkin slain', area: 'candlepit' }], pay: { gear: { slot: 'feet', ilvl: 7, rarity: 'uncommon' } },
 });
 tale('powder', 7, 'A Short Fuse', 'dunn', {
   after: ['quarry'],

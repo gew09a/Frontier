@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AREAS, BRIARVALE, CONTINENT, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, regionAt, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
+  ABILITIES, AREAS, BRIARVALE, CONTINENT, isMeant, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, regionAt, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../packages/server/src/sim/entities.ts';
@@ -362,7 +362,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   /** This script turns the clock. Whoever looks round for ever without a moment going by has a fault, and says so instead of standing still. */
   let lookedAt = -1, looks = 0;
   const looking = (): true => { if (a.now !== lookedAt) { lookedAt = a.now; looks = 0; } else if (++looks > 5000) throw new Error(`the player goes round in circles at ${clock(now())}, ${p.state}, ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}: ${(tales?.log ?? []).map((w) => w.id).join(', ')}`); return true; };
-  const alive = (foes: readonly EnemyId[], r: number): EnemyEntity[] => looking() && [...zone.enemies.values()].filter((e) => e.state !== 'dead' && !never.has(e) && foes.includes(e.def.id) && far(e) < r && e.level < p.level + 4 && (e.def.rank !== 'normal' || !boss(e.home))).sort((x, y) => far(x) - far(y));
+  const alive = (foes: readonly EnemyId[], r: number, of?: TaleDef): EnemyEntity[] => looking() && [...zone.enemies.values()].filter((e) => e.state !== 'dead' && !never.has(e) && foes.includes(e.def.id) && (!of || isMeant(of, e.def.id, e.level)) && far(e) < r && e.level < p.level + 4 && (e.def.rank !== 'normal' || !boss(e.home))).sort((x, y) => far(x) - far(y));
   /** A find of the continent: stand before it, use it, and take what settles it. */
   function* discoverIt(id: keyof typeof FINDS): Step {
     const f = FINDS[id]!, spot = standOf(f), k = FIND_KINDS[f.kind], done = (): boolean => (p.finds[id] ?? 0) >= 2;
@@ -398,7 +398,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     const hunt = function* (foes: readonly EnemyId[], tool?: Extract<TaleGoal, { t: 'useOn' }>): Step {
       const from = a.now, area = 'area' in g ? PLACES[g.area as PlaceId] : null; let round = 0;
       const fell = out.deaths; while (open() && a.now - from < 480_000 && out.deaths === fell) {
-        const e = alive(foes, 48)[0];
+        const e = alive(foes, 48, t)[0];
         if (e && tool) {
           // Between one and the next he sits down like everybody else.
           if (attackers().length === 0) yield* rest();
@@ -424,7 +424,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         const spot = { x: m.x + Math.sin(w) * (round === 1 ? 0 : r), z: m.z + Math.cos(w) * (round === 1 ? 0 : r) };
         // Nobody walks up to a skull because the middle of the place happens to be there.
         if (boss(spot, 26) && round < 9) { yield 'idle'; continue; }
-        if (dist(spot, p.move) > 5) { const before = dist(spot, p.move); const w2 = go(spot, 5); for (;;) { if (alive(foes, 30).length > 0) break; const n = w2.next(); if (n.done) break; yield n.value; } if (dist(spot, p.move) > before - 1) yield* wait(1500, 'idle'); } else yield* wait(2000, 'idle');
+        if (dist(spot, p.move) > 5) { const before = dist(spot, p.move); const w2 = go(spot, 5); for (;;) { if (alive(foes, 30, t).length > 0) break; const n = w2.next(); if (n.done) break; yield n.value; } if (dist(spot, p.move) > before - 1) yield* wait(1500, 'idle'); } else yield* wait(2000, 'idle');
       }
     };
     const work = function* (thing: string, more?: () => Step): Step {

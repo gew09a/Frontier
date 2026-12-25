@@ -26,7 +26,7 @@ export function createTownWork(ui: Ui, parent: HTMLElement, open: () => void): P
     el.hidden = true;
     keepFocusOut(el);
     el.addEventListener('click', open);
-    const dial = div('quest__dial', el), arrow = div(`quest__arrow ${iconClass('mk', 'arrow')}`, dial);
+    const dial = div('quest__dial', el), arrow = div(`quest__arrow ${iconClass('mk', 'way')}`, dial);
     div(`quest__here ${iconClass('mk', 'goal')}`, dial);
     div(`quest__seal ${iconClass('mk', 'seal')}`, el);
     const t = div('quest__text', el), top = div('quest__head', t), name = textOf(div('quest__name', top)), count = textOf(div('quest__count', top)), what = textOf(div('quest__what', t)), far = textOf(div('quest__far', div('quest__foot', t)));

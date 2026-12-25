@@ -55,7 +55,8 @@ const person = (id: ValePersonId, name: string, title: string, look: Look, area:
 };
 
 // Larkwell: offsets from the fountain.
-person('alda', 'Reeve Alda Marrin', 'Reeve of Larkwell', 'folk_reeve', 'larkwell', 4.6, 14.2, -2.5, {}, 'Forty years I\'ve kept this ledger. I used to write births in it.', 'If something howls, digs or wears a red sash, I want to hear about it before I hear it.');
+// Where whoever is new looks first (VALE_SPAWN), and has her in the picture, beside the fountain.
+person('alda', 'Reeve Alda Marrin', 'Reeve of Larkwell', 'folk_reeve', 'larkwell', 2.8, 4.8, -0.41, {}, 'Forty years I\'ve kept this ledger. I used to write births in it.', 'If something howls, digs or wears a red sash, I want to hear about it before I hear it.');
 person('hobb', 'Sergeant Hobb', 'Town Watch', 'folk_sergeant', 'larkwell', 3.4, -11.4, 0.3, {}, 'The gate opens at dawn and shuts at dusk. If you\'re outside at dusk, make yourself small.', 'The board behind me fills up faster than I can find people to send.');
 person('ysolde', 'Dame Ysolde Kerr', 'Warrior Trainer', 'folk_knight', 'larkwell', 34, 5.2, NORTH, { trainer: 'warrior' }, 'Feet first, then the shield. The sword\'s for whoever\'s still standing after that.', 'Don\'t look at the scar, look at my hands. That\'s how I got the scar.');
 person('quillon', 'Magister Quillon', 'Mage Trainer', 'folk_magister', 'larkwell', -17.5, 20.5, 2.5, { trainer: 'mage' }, 'Don\'t touch the third shelf. My last apprentice is on the third shelf.', 'Any fool can start a fire. I had a colleague who couldn\'t stop one. This tower used to have a twin.');

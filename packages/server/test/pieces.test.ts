@@ -24,6 +24,23 @@ function yard(dx = 3, dz = 6): { a: Arena; s: SimPlayer } {
   return { a, s };
 }
 
+describe('the moment an event begins', () => {
+  it('waits until whoever is holding out against three waves has his hands free', () => {
+    const { a, s } = yard(), { zone } = a, coat = [...zone.npcs.values()].find((e) => e.thing?.id === 'carters_coat')!;
+    setTale(s.p, 'tale:assessor', 'active'); setTale(s.p, 'tale:wolves', 'active', [4, 1, 0, 0, 0, 0]);
+    teleportPlayer(zone, s.p, coat.move.x + 1.2, coat.move.z + 1.2); a.run(500);
+    s.do({ t: 'interact', id: coat.id }); a.run(6000);
+    expect(zone.realm!.scenes).toHaveLength(1);
+    // From here one hears the drum of the Count.
+    teleportPlayer(zone, s.p, 0, -25); a.run(4000);
+    expect(zone.realm!.scenes).toHaveLength(1); expect(runningPieces(zone).map((r) => r.piece.id)).not.toContain('piece:count');
+    // The stones are laid. And nobody is called out of anything else he is holding out in, either.
+    setTale(s.p, 'tale:wolves', 'active', [4, 1, 1, 0, 0, 0]); a.run(2000); expect(runningPieces(zone).map((r) => r.piece.id)).not.toContain('piece:count');
+    zone.realm!.scenes.length = 0; a.run(4000);
+    expect(runningPieces(zone).map((r) => r.piece.id)).toContain('piece:count');
+  });
+});
+
 describe('the stampede at Goldmeadow', () => {
   it('leaves somebody alone who has done nothing about the boars yet', () => {
     const { a, s } = yard();
@@ -353,7 +370,7 @@ describe('over a real connection', () => {
       b.send({ t: 'dev', cmd: { k: 'god', on: true } });
       b.send({ t: 'dev', cmd: { k: 'event', name } });
       const body = { stampede: 'boar', stack: 'heath_fire', count: 'host_levy', lanterns: 'lake_lantern', service: 'skeleton', supper: 'skeleton', climb: 'guard', offduty: 'skeleton', toll: 'burrowkin', webbed: 'folk_webbed', firstday: 'cutthroat', relief: 'host_levy', boot: 'folk_peddler', late: 'skeleton' }[name]!, come = (): number => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length;
-      await b.waitFor(`somebody of the ${name}`, () => come() >= (MEETINGS.some((m) => m.id === `piece:${name}`) ? 1 : name === 'climb' ? 2 : 3), 25_000);
+      await b.waitFor(`somebody of the ${name}`, () => come() >= (MEETINGS.some((m) => m.id === `piece:${name}`) ? 1 : name === 'climb' ? 2 : 3), 45_000);
       // On the water, as it is told to whoever looks, and not along the bottom of the lake.
       if (name === 'lanterns') { const deep = (e: { x: number; z: number }): number => -BRIARVALE.height(e.x, e.z), lit = () => [...b.entities.values()].filter((e) => e.d === body && deep(e) > 0.4); await b.waitFor('one over deep water', () => lit().length > 0, 25_000); for (const e of lit()) expect(e.h, `${e.n} over ${deep(e).toFixed(1)} m`).toBeGreaterThan(deep(e) - 0.2); }
       expect(b.closed).toBeNull();

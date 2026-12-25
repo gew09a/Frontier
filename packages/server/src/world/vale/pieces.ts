@@ -127,7 +127,8 @@ export function runPieces(zone: Zone): void {
   if (zone.tick % 20 === 0 && zone.players.size > 0) for (const piece of piecesOf(zone)) {
     // Not twice, and not in the middle of something else.
     if (s.runs.some((r) => r.piece === piece || Math.hypot(r.piece.at.x - piece.at.x, r.piece.at.z - piece.at.z) < r.piece.r + piece.r * 0.5)) continue;
-    const by = [...zone.players.values()].filter((p) => here(piece, p, piece.r * 0.85) && piece.meant(p)), fresh = by.some((p) => !knows(s, p, piece.id));
+    // Whoever is holding out against three waves cannot be number five in a row as well: it waits until he has his hands free.
+    const by = [...zone.players.values()].filter((p) => here(piece, p, piece.r * 0.85) && piece.meant(p) && (piece.atOnce || !zone.realm?.scenes.some((q) => q.goneAt === null && q.crew.has(p.id)))), fresh = by.some((p) => !knows(s, p, piece.id));
     if (by.length > 0 && (fresh ? piece.atOnce || zone.now >= s.quietUntil : zone.now >= (s.last.get(piece.id) ?? 0) + piece.everyMs)) startPiece(zone, piece);
   }
   for (const run of s.runs) step(zone, s, run);

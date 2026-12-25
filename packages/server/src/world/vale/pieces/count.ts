@@ -23,9 +23,12 @@ const inGap = (zone: Zone, run: Run): PlayerEntity | undefined => [...run.crew].
 const levies = (zone: Zone, run: Run) => extrasOf(zone, run, 'levy');
 const seat = (k: number): number => (k < EMPTY ? k : k + 1);
 
+/** The wagon with the dog stands within hearing: whoever is laying stones there, or about to, is not called away. */
+const atTheWagon = (p: PlayerEntity): boolean => p.tales.active.some((t) => t.id === 'tale:wolves' && (t.parts[0] ?? 0) >= 4 && (t.parts[2] ?? 0) < 1);
+
 export const COUNT: Piece = {
   id: 'piece:count', title: 'The Count', at: { x: GAP.x, z: GAP.z }, r: 46, hush: 42, everyMs: 11 * 60_000,
-  meant: (p) => p.tales.done.includes('tale:assessor') || p.tales.active.some((t) => t.id === 'tale:assessor'),
+  meant: (p) => !atTheWagon(p) && (p.tales.done.includes('tale:assessor') || p.tales.active.some((t) => t.id === 'tale:assessor')),
   begin(zone, run) {
     run.text = 'A drum on the western road';
     // Two by two, the sergeant in front.

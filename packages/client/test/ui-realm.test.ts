@@ -58,7 +58,7 @@ describe('the log', () => {
       expect(isErrand(d), d.id).toBe(d.goals.every(isLastWord));
       const done = wire(d, d.goals.map(goalCountOf), 'ready');
       expect(taleTask(done, d, 'mage').length, d.id).toBeGreaterThan(0);
-      if (!isErrand(d)) expect(taleTask(done, d, 'mage')).toBe(`Return to ${PEOPLE[enderOf(d, 'mage')].name}`);
+      const own = d.goals.findLast(isLastWord)?.label; if (!isErrand(d)) expect(taleTask(done, d, 'mage')).toBe(own ?? `${enderOf(d, 'mage') === d.giver ? 'Return to' : 'Go and see'} ${PEOPLE[enderOf(d, 'mage')].name}`);
       // Whatever is open says what it is about.
       expect(openLine(wire(d), d).label, d.id).toBeTruthy();
     }
