@@ -7295,7 +7295,7 @@ function setPlaces(g2, q, m, o, here, r) {
   const { stage } = o, seed = () => Math.floor(r() * 1e8), yaw = m ? m.yaw : o.yaw;
   const put3 = (k, p, turn2 = 0, s = 1) => {
     g2.put(k, p.x, p.z, p.yaw + turn2, { large: true, any: true, s, seed: seed() });
-  }, small2 = (k, p, turn2, gap = 0.1) => {
+  }, small3 = (k, p, turn2, gap = 0.1) => {
     g2.put(k, p.x, p.z, yaw + turn2, { seed: seed(), gap });
   };
   const room3 = (p, what) => {
@@ -7328,7 +7328,7 @@ function setPlaces(g2, q, m, o, here, r) {
     step("well", q.well, 2);
     if (stage <= 4) g2.patches.push({ x: q.well.x, z: q.well.z, yaw: yaw + 0.4, hx: 2.5, hz: 2.3, of: "yard" });
     const c2 = from(q.well, -2.6, 0.2);
-    small2("trough", c2, 1.5);
+    small3("trough", c2, 1.5);
   }
   if (here.has("statue")) {
     put3("statue", q.statue);
@@ -7351,8 +7351,8 @@ function setPlaces(g2, q, m, o, here, r) {
     put3("market", p);
     step("market", p, 2.7);
     const c2 = from(p, (r() < 0.5 ? 1 : -1) * 1.2, 1.75), e = from(p, 2.6, -0.5);
-    if (r() < 0.8) small2("produce", c2, p.yaw - yaw, 0);
-    small2(["crates", "barrels", "sack_heap"][i % 3], e, r() * 6, 0.05);
+    if (r() < 0.8) small3("produce", c2, p.yaw - yaw, 0);
+    small3(["crates", "barrels", "sack_heap"][i % 3], e, r() * 6, 0.05);
   });
   if (stage >= 4) put3("stocks", q.stocks);
   if (stage >= 5) {
@@ -7380,7 +7380,7 @@ function setPlaces(g2, q, m, o, here, r) {
     const oven = first("bread_oven", [[0.16, 0.72], [0.22, 0.8], [0.86, 0.74], [0.3, 0.7]], Math.PI * 0.12, 0.4);
     if (oven) {
       const c2 = from({ ...oven, yaw }, 2.2, -0.4);
-      small2("log_pile", c2, 1.4, 0.05);
+      small3("log_pile", c2, 1.4, 0.05);
       g2.patches.push({ ...from({ ...oven, yaw }, 0, 1.4), yaw, hx: 2, hz: 1.6, of: "mud" });
     }
     const worn2 = (a, b2, half) => {
@@ -7399,7 +7399,7 @@ function setPlaces(g2, q, m, o, here, r) {
   first("hand_cart", [[0.3, 0.3], [0.44, 0.3], [0.74, 0.8]], 2);
   if (stage >= 5) for (const [t3, f] of [[0.52, 0.86], [0.74, 0.88], [0.9, 0.84]]) {
     const p = at4(t3, f);
-    small2(r() < 0.5 ? "barrels" : "crates", p, r() * 6, 0.3);
+    small3(r() < 0.5 ? "barrels" : "crates", p, r() * 6, 0.3);
   }
   return { stone: q.stone, wake: q.wake, chest: q.chest };
 }
@@ -10121,6 +10121,13 @@ var RANKS = {
   champion: { hp: 3.9, power: 0.5, armor: 12, xp: 6, loot: "champion", respawnMs: 6e5, leash: 42, aggro: 2, gap: 1.1 },
   boss: { hp: 9, power: 0.8, armor: 16, xp: 14, loot: "boss", respawnMs: 9e5, leash: 46, aggro: 3, gap: 1.1 }
 };
+var LITTER = 3;
+function fightsOf(who, small3) {
+  const out3 = who.filter((o) => !small3(o)).map((o) => [o]), little = who.filter(small3);
+  for (let i = 0; i < little.length; i += LITTER) out3.push(little.slice(i, i + LITTER));
+  return out3;
+}
+var CROWD = 3;
 var levelCost = (level2) => xpToNext(Math.min(MAX_LEVEL - 1, level2));
 var killsPerLevel = (level2) => Math.min(180, 75 + Math.max(0, level2 - 8) * 6.2);
 var xpAt = (level2) => levelCost(level2) / killsPerLevel(level2) / (1 + 0.12 * (level2 - 1));
@@ -10175,6 +10182,7 @@ function enemyFrom(region4, name, d) {
     radius: round4(k.radius * big, 0.05),
     aggroRadius: k.aggroRadius + rank3.aggro,
     assistRadius: d.rank === void 0 || d.rank === "normal" ? k.assistRadius : 0,
+    ...d.kind === "swarm" ? { small: true } : {},
     leashRadius: rank3.leash,
     respawnMs: rank3.respawnMs,
     preferredRange: k.preferredRange < 5 ? round4(k.preferredRange + (big - 1) * 0.9, 0.1) : k.preferredRange,
@@ -13147,6 +13155,8 @@ var taleCoins = (level2, weight = 1) => Math.round((9 + 11 * level2 + 1.6 * leve
 var map = (o, f) => Object.entries(o ?? {}).map(([k, v]) => f(v, k));
 var table = (list13) => Object.fromEntries(list13.map((x) => [x.id, x]));
 var COINS = { none: [0, 0], some: [2, 6], more: [3, 8], many: [60, 110] };
+var goesAfter = (g2, area2, who) => g2.area === area2 && (g2.t === "kill" || g2.t === "useOn" ? g2.enemies : g2.t === "collect" ? g2.from : []).some((e) => who.includes(e));
+var sentAfter = (book, area2, who) => book.tales.some((t3) => !t3.hard && t3.goals.some((g2) => goesAfter(g2, area2, who)));
 function region3(draft) {
   const { id } = draft;
   const own3 = (book) => (name) => book && Object.hasOwn(book, name) ? realmId(id, name) : name;
@@ -13154,6 +13164,12 @@ function region3(draft) {
   const place = (n2) => realmId(id, n2);
   const goods2 = (o) => o && Object.fromEntries(Object.entries(o).map(([g2, n2]) => [good3(g2), n2]));
   const pack = (p) => ({ ...p, who: p.who.map(foe2), share: p.share ?? 1 });
+  const small3 = (e) => draft.enemies[e]?.kind === "swarm", drafts2 = Object.values({ ...draft.tales, ...draft.tasks }), camps = draft.camps ?? [];
+  const inCrowd = (g2) => {
+    if (g2.t !== "use" && g2.t !== "defend") return false;
+    const at4 = camps.filter((c2) => c2.things?.[g2.thing]);
+    return !draft.things[g2.thing]?.n && at4.length > 0 && at4.every((c2) => fightsOf(c2.who ?? [], small3).length >= CROWD && !drafts2.some((t3) => !t3.hard && t3.goals.flat().some((o) => goesAfter(o, c2.area, c2.who))));
+  };
   const goal = (g2, stage) => {
     const s = stage > 0 ? { stage } : {};
     switch (g2.t) {
@@ -13190,7 +13206,7 @@ function region3(draft) {
     return typeof p.gear === "string" ? { gear: one2(p.gear) } : { choice: p.gear.map(one2) };
   };
   const tale2 = (name, t3, repeat) => {
-    const goalList = stages(t3.goals), pay = goods2(t3.pay?.goods), hold3 = goalList.some((g2) => g2.t === "hold");
+    const goalList = stages(t3.goals), pay = goods2(t3.pay?.goods), hold3 = goalList.some((g2) => g2.t === "hold"), hard = t3.hard || hold3 || t3.goals.flat().some(inCrowd);
     return {
       id: realmTaleId(id, name),
       kind: "tale",
@@ -13208,7 +13224,7 @@ function region3(draft) {
       ...t3.cheers ? { cheers: t3.cheers } : {},
       goals: goalList,
       rewards: { xp: taleXp(t3.level, t3.weight), coins: taleCoins(t3.level, t3.weight), ...gearOf(t3.pay, t3.level, !!t3.hard), ...pay ? { goods: pay } : {} },
-      ...t3.hard || hold3 ? { hard: true } : {},
+      ...hard ? { hard: true } : {},
       ...t3.group ? { group: t3.group } : {},
       ...t3.classId ? { classId: t3.classId } : {},
       ...repeat ? { repeat } : {}
@@ -13241,7 +13257,8 @@ function region3(draft) {
     }))),
     things: table(map(draft.things, (d, n2) => ({ id: realmId(id, n2), name: d.name, verb: d.verb, doing: d.doing, ms: d.ms ?? 1600, backMs: (d.back ?? 25) * 1e3, look: d.look, draft: d }))),
     enemies: table(map(draft.enemies, (d, n2) => enemyFrom(id, n2, { ...d, abilities: d.abilities.map(ability2), carries: own3(draft.spoils)(d.carries) }))),
-    abilities: table(map(draft.abilities, (a, n2) => ({ ...a, id: realmId(id, n2), desc: "" }))),
+    // Whoever can call for help does so against two and more. Somebody alone has them, and that is enough.
+    abilities: table(map(draft.abilities, (a, n2) => ({ ...a, ai: a.effects.some((e) => e.t === "summon") ? { minFoes: 2, ...a.ai } : a.ai, id: realmId(id, n2), desc: "" }))),
     goods: table(map(draft.goods, (g2, n2) => ({ price: 0, minLevel: 1, ...g2, id: realmId(id, n2) }))),
     spoils: Object.fromEntries(map(draft.spoils, (s, n2) => [realmId(id, n2), { coins: COINS[s.coins], goods: s.goods.map(([g2, chance]) => [good3(g2), chance]) }])),
     vendors: table(map(draft.vendors, (v, n2) => ({ id: vendor(n2), title: v.title, goods: v.goods.map(good3), gear: [], racks: (v.racks ?? []).flatMap((r) => r.slots.map((slot) => ({ slot, ilvl: r.ilvl, rarity: r.rarity }))) }))),
@@ -19169,7 +19186,7 @@ var call4 = (name, enemy3, count, belowHp = 0.55) => ({
   interruptible: false,
   effects: [{ t: "summon", enemy: `elderwood:${enemy3}`, count }],
   fx: { cast: "shout", tier: "large" },
-  ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true, minFoes: 2 }
+  ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true }
 });
 var ABILITIES4 = {
   call_brushwood: call4("Get Up", "windfall", 1),
@@ -25818,7 +25835,7 @@ var call8 = (name, enemy3, count, belowHp = 0.55) => ({
   interruptible: false,
   effects: [{ t: "summon", enemy: `hollowdown:${enemy3}`, count }],
   fx: { cast: "shout", tier: "large" },
-  ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true, minFoes: 2 }
+  ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true }
 });
 var ABILITIES8 = {
   call_daughters: call8("Four Daughters", "down_wolf", 2),
@@ -31203,7 +31220,7 @@ var AREAS12 = {
     r: 145,
     long: 1.4,
     turn: "n",
-    packs: [{ who: ["tide_crab"], share: 5 }, { who: ["undertow"], share: 4 }, { who: ["dredger", "dredger_gun"], share: 2 }],
+    packs: [{ who: ["tide_crab"], share: 5 }, { who: ["undertow"], share: 6 }, { who: ["dredger", "dredger_gun"], share: 2 }],
     every: 31,
     grounds: ["boats*2", "wreck_line*3", "hamlet"]
   },
@@ -32648,7 +32665,7 @@ var call12 = (name, enemy3, count, belowHp = 0.55) => ({
   cooldownMs: 6e4,
   effects: [{ t: "summon", enemy: `sallowfen:${enemy3}`, count }],
   fx: { cast: "shout", tier: "large" },
-  ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true, minFoes: 2 }
+  ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true }
 });
 var ABILITIES12 = {
   /** The bell inside it. Close to the toad one hardly hears it. */
@@ -45211,11 +45228,11 @@ var list7 = [
   kind("heart", "Middle of a place", "Middles of places", { sign: "light", per5: 0, least: 0, most: 0, apart: 0, room: 0, near: 13, verb: "Look closer", doing: "", ms: 0 }),
   // ── Something that bites ──
   kind("beast", "Rare beast", "Rare beasts", { sign: "tracks", want: ["offroad", "flat"], per5: 2, least: 1, most: 3, apart: 700, room: 5, near: 16, verb: "", doing: "", ms: 0 }),
-  kind("den", "Den", "Dens", { sign: "birds", want: ["offroad"], per5: 2.4, least: 1, most: 4, apart: 560, room: 5, near: 15, verb: "Search the heap", doing: "Searching", ms: 2600, guards: ["@beast", "@beast"] }),
+  kind("den", "Den", "Dens", { sign: "birds", want: ["offroad"], per5: 2.4, least: 1, most: 4, apart: 560, room: 5, near: 15, verb: "Search the heap", doing: "Searching", ms: 2600, guards: ["@beast"] }),
   kind("bait", "Load by the road", "Loads by the road", { sign: "pennant", road: [4, 26], per5: 1.6, least: 1, most: 3, apart: 760, room: 4, near: 13, verb: "Open the chest", doing: "Opening the chest", ms: 1800 }),
   kind("mound", "Barrow", "Barrows", { sign: "motes", want: ["flat"], per5: 1.6, least: 1, most: 3, apart: 760, room: 6, near: 14, verb: "Push the stone aside", doing: "Pushing the stone aside", ms: 3400 }),
   kind("eyrie", "Nest", "Nests", { sign: "birds", want: ["high", "open"], per5: 1.6, least: 1, most: 3, apart: 700, room: 3, near: 11, verb: "Reach into the nest", doing: "Reaching in", ms: 2400 }),
-  kind("captive", "Captive", "Captives", { sign: "dark_smoke", want: ["flat"], per5: 1.2, least: 1, most: 2, apart: 1e3, room: 6, near: 17, verb: "Break the lock", doing: "Breaking the lock", ms: 2800, guards: ["@host", "@host"] }),
+  kind("captive", "Captive", "Captives", { sign: "dark_smoke", want: ["flat"], per5: 1.2, least: 1, most: 2, apart: 1e3, room: 6, near: 17, verb: "Break the lock", doing: "Breaking the lock", ms: 2800, guards: ["@host"] }),
   // ── Something that grows again ──
   kind("herb", "Herbs", "Herbs", { sign: "motes", per5: 6, least: 3, most: 9, apart: 240, room: 1.5, near: 9, verb: "Cut some", doing: "Cutting", ms: 1800, again: 25 }),
   kind("ore", "Vein", "Veins", { sign: "glint", want: ["high"], not: ["marsh", "mangrove", "beach"], per5: 4.4, least: 2, most: 7, apart: 260, room: 2, near: 10, verb: "Break some out", doing: "Breaking it out", ms: 2800, again: 30 }),
@@ -48085,7 +48102,7 @@ tale("road", 10, "The Dawnhold Road", "alda", {
 if (HORSES) tale("horse", RIDE.level, "Four More Legs", "alda", {
   weight: 0.3,
   minLevel: RIDE.level,
-  after: ["barrows"],
+  after: ["farm"],
   ender: "hettie",
   text: "You've been round this vale so often, I can hear which boot leaks.\n\nHettie Strang has horses, by the east wall. She had eleven. Go and see whether one of the three will have you.",
   calls: "Don't ask her about the other eight!",
@@ -51405,7 +51422,7 @@ function layOutHub(id, h, site3, others = []) {
   }
   else for (const s of streets.filter((s2) => !s2.inner)) for (const [p, q] of [[s.points[0], s.points[3]], [s.points.at(-1), s.points.at(-4)]]) if (p && q && hypot(p.x - middle.x, p.z - middle.z) > reach * 0.6) gates.push({ x: p.x, z: p.z, yaw: atan2(p.x - q.x, p.z - q.z) });
   for (const kind2 of wanted) if (OUTSIDE.has(kind2)) place(kind2);
-  const small2 = (kind2, x, z, yaw = 0) => {
+  const small3 = (kind2, x, z, yaw = 0) => {
     const b2 = { x, z, ...sizeOf(kind2), yaw };
     if (streetGap(b2) > -0.2 && free(b2, 0.25) && dry(x, z)) put3(kind2, b2);
   };
@@ -51413,24 +51430,24 @@ function layOutHub(id, h, site3, others = []) {
     const b2 = boxes[i], side2 = i % 2 ? 1 : -1;
     if (["inn", "store", "smithy", "storehouse", "armory"].includes(s.kind)) {
       const p = beside(b2, (b2.hx + 1) * side2, b2.hz * 0.5);
-      small2(i % 3 === 0 ? "crates" : "barrels", p.x, p.z);
+      small3(i % 3 === 0 ? "crates" : "barrels", p.x, p.z);
     }
     if (["cottage", "lodge", "smithy", "longhouse"].includes(s.kind) && rng2() < 0.6) {
       const p = beside(b2, (b2.hx + 1.2) * -side2, -b2.hz * 0.3);
-      small2("log_pile", p.x, p.z, b2.yaw + Math.PI / 2);
+      small3("log_pile", p.x, p.z, b2.yaw + Math.PI / 2);
     }
     if (s.kind === "cottage" && h.kind !== "camp" && rng2() < 0.45) {
       const p = beside(b2, b2.hx * 0.7 * side2, b2.hz + 0.8);
-      small2("flower_bed", p.x, p.z, b2.yaw);
+      small3("flower_bed", p.x, p.z, b2.yaw);
     }
   }
   if (h.kind !== "camp") for (const s of streets) for (let i = 4, k = 0; i < s.points.length - 2; i += 8, k++) {
     const p = s.points[i], q = s.points[i + 1], l = hypot(q.x - p.x, q.z - p.z) || 1, off = (s.half + 0.9) * (k % 2 ? 1 : -1), x = p.x - (q.z - p.z) / l * off, z = p.z + (q.x - p.x) / l * off;
-    if (hypot(x - middle.x, z - middle.z) < reach + 2) small2("lamp_post", x, z);
+    if (hypot(x - middle.x, z - middle.z) < reach + 2) small3("lamp_post", x, z);
   }
   for (const g2 of gates.slice(0, 3)) {
     const p = [4.6, 5.3, 6, 6.8, -4.6, -5.3, -6, -6.8].map((r2) => ({ x: g2.x + cos(g2.yaw) * r2 + sin(g2.yaw) * 4, z: g2.z - sin(g2.yaw) * r2 + cos(g2.yaw) * 4 })).find((q) => contRoadDistance(q.x, q.z) > 2.1);
-    if (p) small2("signpost", p.x, p.z, g2.yaw);
+    if (p) small3("signpost", p.x, p.z, g2.yaw);
   }
   const roomFor3 = (x, z, gap = 0.9) => dry(x, z) && !boxes.some((b2) => beyondBox(b2, x, z) < gap) && !kept4.some((b2) => beyondBox(b2, x, z) < gap + 0.8);
   const guards = [];
@@ -54089,7 +54106,7 @@ function settle2(n2, gx, gz) {
   const pack = from3.find((p) => (roll3 -= p.share) <= 0) ?? from3[0];
   if (!pack) return [];
   const first = pack.who[0], calm2 = grazes(first), mild = beside2 || n2.steep || calm2 || luck2(gx, gz, 17) < 0.8 || fightNear(n2) || toRoad(n2.plan.lanes, n2.x, n2.z) < standOff(pack.who.slice(0, 3), at4, pack.roam ?? 5);
-  const who = n2.steep ? [first] : mild ? Array.from({ length: 1 + Math.floor(luck2(gx, gz, 18) * (calm2 ? 2.7 : 1.6)) }, () => first) : pack.who.slice(0, 3);
+  const who = n2.steep ? [first] : mild ? Array.from({ length: 1 + Math.floor(luck2(gx, gz, 18) * (calm2 ? 2.7 : 1.6)) }, () => first) : oneOf(pack.who, luck2(gx, gz, 21));
   const level2 = Math.max(at4, ...who.map((id) => ENEMIES17[id].level)), turn2 = luck2(gx, gz, 19) * Math.PI * 2, wide2 = who.length === 1 ? 0 : mild ? 2.6 + who.length * 0.5 : 1.7 + who.length * 0.25;
   const camp3 = OPEN_CAMPS + hashString(`open ${gx} ${gz}`) % 8e8;
   return who.map((enemy3, i) => {
@@ -54563,8 +54580,9 @@ function fell(gx, gz) {
   const who = fit.find((k) => (roll3 -= k.share) <= 0);
   if (!who) return null;
   const level2 = Math.min(cap, levelAt(plan, area2, p.x, p.z, luck2(gx, gz, 5), who.levels));
-  const mild = way < OFF_ROAD_M || track < LANE_CALM_M || baseOf(who.who) > cap || luck2(gx, gz, 8) < (who.who.every(grazes) ? area2 ? 0.85 : 1 : calmer(plan.book, who.who.length === 1 ? 0.55 : 0.27));
-  return { ...p, mild, who, level: Math.max(level2, ...who.who.map((e) => ENEMIES17[e]?.level ?? 0)), roam: who.roam ?? (area2 ? 4 : 7), area: area2, region: region4 };
+  const mild = way < OFF_ROAD_M || track < LANE_CALM_M || baseOf(who.who) > cap || luck2(gx, gz, 8) < (who.who.every(grazes) ? area2 ? 0.85 : 1 : calmer(plan.book, 0.55));
+  const here = mild ? who : { ...who, who: oneOf(who.who, luck2(gx, gz, 9)) };
+  return { ...p, mild, who: here, level: Math.max(level2, ...here.who.map((e) => ENEMIES17[e]?.level ?? 0)), roam: who.roam ?? (area2 ? 4 : 7), area: area2, region: region4 };
 }
 var NAMED_ROOM = 32;
 var APART3 = 17;
@@ -57379,14 +57397,7 @@ var FAR_M2 = 66;
 var CAMPS_M = 17;
 var PEOPLE_M = 21;
 var FLAT2 = 0.6;
-function standBack(plan) {
-  const { lanes, region: region4 } = plan, groups = /* @__PURE__ */ new Map(), out3 = [...plan.spawns], index = new Map(out3.map((s, i) => [s, i]));
-  for (const s of plan.spawns) {
-    const l = groups.get(s.camp);
-    if (l) l.push(s);
-    else groups.set(s.camp, [s]);
-  }
-  const middle = (l) => ({ x: l.reduce((a, s) => a + s.x, 0) / l.length, z: l.reduce((a, s) => a + s.z, 0) / l.length }), at4 = new Map([...groups].map(([k, l]) => [k, middle(l)]));
+function footing(plan) {
   const G4 = 32, walls = /* @__PURE__ */ new Map();
   for (const s of plan.structures) {
     const k = `${Math.floor(s.x / G4)},${Math.floor(s.z / G4)}`, l = walls.get(k);
@@ -57399,6 +57410,21 @@ function standBack(plan) {
   };
   const people = [...plan.people.values(), ...plan.wakes];
   const quiet2 = (x, z) => !plan.safe.some((s) => hypot(s.x - x, s.z - z) < s.r + (s.town ? 16 : 13)) && fromTowns(plan.safe, x, z) >= TOWN_QUIET_M && !people.some((q) => hypot(q.x - x, q.z - z) < PEOPLE_M) && !holdOn(x, z, 24);
+  const free = (x, z) => !inWall(x, z) && findsNear(x, z, 26).every((f) => {
+    const k = FIND_KINDS[f.kind], d = hypot(f.x - x, f.z - z);
+    return d >= (k.calm || k.guards || f.kind === "beast" ? 25 : 9);
+  });
+  return { quiet: quiet2, free };
+}
+function standBack(plan) {
+  const { lanes, region: region4 } = plan, groups = /* @__PURE__ */ new Map(), out3 = [...plan.spawns], index = new Map(out3.map((s, i) => [s, i]));
+  for (const s of plan.spawns) {
+    const l = groups.get(s.camp);
+    if (l) l.push(s);
+    else groups.set(s.camp, [s]);
+  }
+  const middle = (l) => ({ x: l.reduce((a, s) => a + s.x, 0) / l.length, z: l.reduce((a, s) => a + s.z, 0) / l.length }), at4 = new Map([...groups].map(([k, l]) => [k, middle(l)]));
+  const { quiet: quiet2, free } = footing(plan);
   for (const [camp3, list13] of groups) {
     const angry = list13.filter((s) => !s.mild);
     if (angry.length === 0) continue;
@@ -57414,10 +57440,7 @@ function standBack(plan) {
     if (home >= need && gone2 >= off) continue;
     const area2 = list13[0].area ? plan.places.get(list13[0].area) : null, deep2 = area2 ? Math.max(1.05, reachIn(area2.outline, c2.x, c2.z)) : 0;
     const others = [...at4].filter(([k, o]) => k !== camp3 && hypot(o.x - c2.x, o.z - c2.z) < FAR_M2 + CAMPS_M).map(([, o]) => ({ x: o.x, z: o.z, r: Math.min(CAMPS_M, hypot(o.x - c2.x, o.z - c2.z) - 1) }));
-    const good3 = (x, z) => toRoad(lanes, x, z) >= need && fromTowns(plan.safe, x, z) >= off && dry(x, z) && regionAt(x, z) === region4 && contSlope(x, z, 3) <= FLAT2 && (!area2 || reachIn(area2.outline, x, z) <= deep2) && !others.some((o) => hypot(o.x - x, o.z - z) < o.r) && quiet2(x, z) && !inWall(x, z) && list13.every((s) => dry(x + s.x - c2.x, z + s.z - c2.z)) && findsNear(x, z, 26).every((f) => {
-      const k = FIND_KINDS[f.kind], d = hypot(f.x - x, f.z - z);
-      return d >= (k.calm || k.guards || f.kind === "beast" ? 25 : 9);
-    });
+    const good3 = (x, z) => toRoad(lanes, x, z) >= need && fromTowns(plan.safe, x, z) >= off && dry(x, z) && regionAt(x, z) === region4 && contSlope(x, z, 3) <= FLAT2 && (!area2 || reachIn(area2.outline, x, z) <= deep2) && !others.some((o) => hypot(o.x - x, o.z - z) < o.r) && quiet2(x, z) && free(x, z) && list13.every((s) => dry(x + s.x - c2.x, z + s.z - c2.z));
     let to = furtherBack(c2, FAR_M2, good3), still = false;
     if (!to && roam > 1.5) {
       need = standOff(who, level2, 1.5, wide2);
@@ -57469,6 +57492,59 @@ function aside(route, need, plan, quiet2) {
     done2();
   }
   return most3 >= LEAST_M2 ? best : null;
+}
+
+// packages/shared/src/realm/alone.ts
+var small = (id) => ENEMIES17[id]?.small === true;
+var oneByOne = (who) => fightsOf(who, small);
+function oneOf(who, luck3) {
+  const all5 = oneByOne(who);
+  return all5.length < 2 ? who : all5[Math.min(all5.length - 1, Math.floor(luck3 * all5.length))];
+}
+var WATCH = [19, 21, 23, 26, 29, 33];
+var GUARD = [28, 31, 34, 38, 42];
+var APART_M = 17;
+var FLAT3 = 0.6;
+var WATCHES = 5e4;
+function standAlone(plan) {
+  const groups = /* @__PURE__ */ new Map(), out3 = [...plan.spawns], index = new Map(out3.map((s, i) => [s, i])), { quiet: quiet2, free } = footing(plan);
+  for (const s of plan.spawns) {
+    const l = groups.get(s.camp);
+    if (l) l.push(s);
+    else groups.set(s.camp, [s]);
+  }
+  let camp3 = WATCHES;
+  for (const list13 of groups.values()) {
+    if (list13.every((s) => s.mild)) continue;
+    const name = list13.find((s) => s.named), fights = fightsOf(name ? [name, ...list13.filter((s) => s !== name)] : list13, (s) => small(s.enemy)), { route, area: home } = list13[0];
+    if (fights.length < 2 || fights.length >= CROWD && !name && !route && !(home && sentAfter(plan.book, home, list13.map((s) => s.enemy)))) continue;
+    const x0 = name?.x ?? list13.reduce((a, s) => a + s.x, 0) / list13.length, z0 = name?.z ?? list13.reduce((a, s) => a + s.z, 0) / list13.length, turn2 = hashString(`${plan.region} watch ${list13[0].camp}`) % 628 / 100;
+    const area2 = home ? plan.places.get(home) : null, deep2 = area2 ? Math.max(1.05, reachIn(area2.outline, x0, z0)) : 0, mine = new Set(fights.slice(1).flat().map((s) => index.get(s)));
+    const way = Math.min(RING_M, toEntry(plan.entry, x0, z0) + 4);
+    fights.slice(1).forEach((fight, k) => {
+      const own3 = camp3++, put3 = (to) => {
+        for (const s of fight) {
+          const i = index.get(s);
+          out3[i] = { ...s, ...to(s) };
+          mine.delete(i);
+        }
+      };
+      if (route) {
+        const back3 = [...route].reverse(), at5 = back3[0];
+        put3((s) => k === 0 ? { camp: own3, route: back3, x: at5.x + s.x - x0, z: at5.z + s.z - z0 } : { mild: true });
+        return;
+      }
+      const good3 = (x, z) => dry(x, z) && regionAt(x, z) === plan.region && contSlope(x, z, 3) <= FLAT3 && (!area2 || reachIn(area2.outline, x, z) <= deep2) && quiet2(x, z) && free(x, z) && toEntry(plan.entry, x, z) >= way && !out3.some((o, i) => !mine.has(i) && hypot(o.x - x, o.z - z) < APART_M);
+      let spot2 = null;
+      for (const r of name ? GUARD : WATCH) for (let i = 0; i < 14 && !spot2; i++) {
+        const a = turn2 + k * 2.1 + i * 2.4, x = x0 + sin(a) * r, z = z0 + cos(a) * r;
+        if (good3(x, z)) spot2 = { x, z };
+      }
+      const cx = fight.reduce((a, s) => a + s.x, 0) / fight.length, cz = fight.reduce((a, s) => a + s.z, 0) / fight.length, at4 = spot2;
+      put3((s) => at4 ? { camp: own3, x: at4.x + s.x - cx, z: at4.z + s.z - cz } : { mild: true });
+    });
+  }
+  return out3;
 }
 
 // packages/shared/src/realm/bake.ts
@@ -57534,7 +57610,7 @@ function unpackPlan(b2, book) {
     return [id, { row: book.places[id], outline, hub: { ...more, doors: new Map(doors3), structures: structures.slice(from3, from3 + n2) } }];
   }));
   const plan = { region: b2.region, book, places, people: new Map(b2.people), structures, clearings, worn: rows4(b2.worn).map(circle2), planted: rows4(b2.planted).map(([x, z, k, s, seed]) => ({ x: x / 1e3, z: z / 1e3, kind: b2.trees[k], s: s / 1e3, seed })), ...b2.rest };
-  return plan.spawns.length ? { ...plan, spawns: standBack(plan) } : plan;
+  return plan.spawns.length ? { ...plan, spawns: standBack({ ...plan, spawns: standAlone(plan) }) } : plan;
 }
 function digest(text2) {
   let a = 2166136261, b2 = 461845907;
@@ -57769,7 +57845,7 @@ function townscapeOf(plan, id, { hub }) {
   made3.set(hub, t3);
   return t3;
 }
-function lay(plan, id, hub, small2) {
+function lay(plan, id, hub, small3) {
   const rng2 = mulberry32(hashString(`${id} townscape`)), { square } = hub, culture = cultureOf(plan.region), out3 = [], spots = [];
   const around2 = /* @__PURE__ */ new Map(), key5 = (i, k) => (i + 4096) * 8192 + k + 4096, REACH6 = 6.2;
   const sort = (what, o, r) => {
@@ -57855,7 +57931,7 @@ function lay(plan, id, hub, small2) {
       }
       continue;
     }
-    if (small2 && rng2() < 0.35) continue;
+    if (small3 && rng2() < 0.35) continue;
     const rest = (l - 2.8) / 2, w = sizeOf(side).hx * 2;
     if (!clear2(0, 1.2, 0.2) || unevenness(x, z, l / 2) > 1.4) continue;
     const parts = rest > 0.5 ? [-1, 1].flatMap((d) => {
@@ -57872,15 +57948,15 @@ function lay(plan, id, hub, small2) {
       put3(side, o.x, o.z, yaw, p.s);
     }
   }
-  let marked = small2 || there.some((s) => s.kind === "statue" && near6(s.x, s.z, 20));
+  let marked = small3 || there.some((s) => s.kind === "statue" && near6(s.x, s.z, 20));
   for (const [want, size] of [[2.4, 1], [1.95, 1], [1.6, 0.8]]) for (let i = 0; i < 130 && !marked; i++) {
     const a = i * 2.4, d = 1 + i * 0.14, x = square.x + sin(a) * d, z = square.z + cos(a) * d;
     if (room3(x, z, 3) < want || unevenness(x, z, 1.5) > 0.7 || !dry(x, z)) continue;
     put3("statue", x, z, atan2(square.x - x, square.z - z), size);
     marked = true;
   }
-  const middle = MIDDLES.map((k) => [...there, ...out3].find((s) => s.kind === k && near6(s.x, s.z, 16))).find((s) => s) ?? null, wide2 = small2 ? 9 : 13;
-  if (!small2 && !["desert", "ash"].includes(culture.id)) for (let i = 0; i < 80; i++) {
+  const middle = MIDDLES.map((k) => [...there, ...out3].find((s) => s.kind === k && near6(s.x, s.z, 16))).find((s) => s) ?? null, wide2 = small3 ? 9 : 13;
+  if (!small3 && !["desert", "ash"].includes(culture.id)) for (let i = 0; i < 80; i++) {
     const a = i * 2.4 + rng2() * 0.3, d = 5 + i / 80 * (wide2 - 2), x = square.x + sin(a) * d, z = square.z + cos(a) * d;
     if (room3(x, z, 4) < 3.7 || unevenness(x, z, 2.6) > 0.5) continue;
     put3("tree_ring", x, z, rng2() * 6);
@@ -57889,7 +57965,7 @@ function lay(plan, id, hub, small2) {
   }
   if (middle) {
     const f = sizeOf(middle.kind, middle.s);
-    for (let i = 0, k = 0; i < 12 && k < (small2 ? 2 : 3); i++) {
+    for (let i = 0, k = 0; i < 12 && k < (small3 ? 2 : 3); i++) {
       const a = middle.yaw + i * Math.PI / 6 * 5, d = f.hx + 1.5, x = middle.x + sin(a) * d, z = middle.z + cos(a) * d;
       if (fits3("bench", x, z, a, 0.45)) {
         put3("bench", x, z, a);
@@ -57936,7 +58012,7 @@ function lay(plan, id, hub, small2) {
     let m = room3(x, z, 6, false);
     if (m > 1.3 && inside3(x, z) && (m = Math.min(m, contRoadDistance(x, z) - 0.9)) > 1.3) free.push({ x, z, m });
   }
-  const chapel2 = there.find((s) => s.kind === "chapel"), list13 = [...chapel2 ? ["graves"] : [], ...WANTED[plan.region] ?? USUAL2], rounds = small2 ? 1 : Math.max(1, Math.round(sq(hub.r / 60) * 1.6));
+  const chapel2 = there.find((s) => s.kind === "chapel"), list13 = [...chapel2 ? ["graves"] : [], ...WANTED[plan.region] ?? USUAL2], rounds = small3 ? 1 : Math.max(1, Math.round(sq(hub.r / 60) * 1.6));
   for (let round10 = 0; round10 < rounds; round10++) for (const name of list13) {
     if (name === "graves" && round10 > 0) continue;
     const use3 = USES[name], gap = 0.75;
@@ -58236,7 +58312,7 @@ var TAKEN = [
   "blizzard"
 ];
 var WITH_CAPITAL = ["Scourge", "Forsaken", "Horde", "Alliance", "Burning Legion", "Barrens", "Undercity", "Crossroads", "Old Gods?", "Naga", "Syndicate", "Dragonflight", "Death Knights?"];
-var small = new RegExp(`\\b(?:${TAKEN.join("|")})\\b`, "i");
+var small2 = new RegExp(`\\b(?:${TAKEN.join("|")})\\b`, "i");
 var large = new RegExp(`\\b(?:${WITH_CAPITAL.join("|")})\\b`);
 
 // packages/shared/src/realm/day.ts
