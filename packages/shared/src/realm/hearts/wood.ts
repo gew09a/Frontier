@@ -11,7 +11,7 @@ const way = (from: number, to: number, r = 2.8): [number, number, number][] => A
 export const WOOD = {
   /** The Windfalls. Where the storm was at its worst it has thrown them on a heap, and in the lee of the heap somebody keeps a fire. */
   storm_heap: { open: 24, spot: [6.4, 9.6], want: ['flat'], crew: [[-2, 10], [-17, 14], [18, 10]], gates: [[0, 34]], worn: [[0, 10, 6], [-10, 12, 4], [11, 12, 4], ...way(18, 32)], pieces: (r) => [
-    ['fallen_oak', -26, 9, 0.5, 1.25], ['fallen_oak', 22.6, 4, -0.7, 1.2], ['felled', -8, -21, 0.3, 1.1], ['felled', 27, -20, -0.4, 1.2], ['campfire', -2.4, 7], ['bench', -5.4, 7.6, E - 0.3], ['bench', -1.6, 10.2, N], ['burrow_hut', -12.6, 5.4, 0.9], ...some('log_pile', [[4, 4.4, 1.2], [-6.6, 16, 1], [13, 15.4, 1.2]], r), ['chop_block', 6, 14], ['cart', 9.4, 19, 0.6], ['cord_wood', -10, 19.4, 0.4], ['cord_wood', -11, 22, 0.44], ...some('rubble', [[-3, -6], [9, -7]], r, 1, 0.4),
+    ['fallen_oak', -28, 13, 0.5, 1.25], ['fallen_oak', 22.6, 4, -0.7, 1.2], ['felled', -8, -21, 0.3, 1.1], ['felled', 27, -20, -0.4, 1.2], ['campfire', -2.4, 7], ['bench', -5.4, 7.6, E - 0.3], ['bench', -1.6, 10.2, N], ['burrow_hut', -12.6, 5.4, 0.9], ...some('log_pile', [[4, 4.4, 1.2], [-6.6, 16, 1], [13, 15.4, 1.2]], r), ['chop_block', 6, 14], ['cart', 9.4, 19, 0.6], ['cord_wood', -10, 19.4, 0.4], ['cord_wood', -11, 22, 0.44], ...some('rubble', [[-3, -6], [9, -7]], r, 1, 0.4),
   ] },
   /** Moss Gate. One goes in, or out: there are two stools and nobody has ever agreed about it. */
   wall_less: { open: 20, spot: [4.6, 6.2], want: ['flat', 'high'], crew: [[-4, 9], [4, -10]], gates: [[0, 40]], worn: [...way(-24, 38, 2.6), [0, 7, 5], [0, -8, 4]], pieces: (r) => [
@@ -19,7 +19,7 @@ export const WOOD = {
   ] },
   /** The Burning Ground: a clamp burns for five nights, and for five nights somebody has to look at it. */
   black_rings: { open: 26, spot: [0, 3.4], want: ['flat'], crew: [[0, 6], [-16, 5], [17, 4]], gates: [[0, 33]], worn: [[0, 5, 6], [-13, 4, 5], [13, 4, 5], ...way(12, 32)], pieces: (r) => [
-    ['clamp', -13.4, -6, any(r)], ['clamp', 13.6, -7, any(r)], ['drawn_clamp', 0, -15.6, any(r)], ['drawn_clamp', -24, 9, any(r)], ['sod_hut', 24, 8, W], ['sod_hut', -7.6, 12.4, 2.4], ...[-22, -17.4, -12.8, 12.8, 17.4, 22].map((x): Piece => ['cord_wood', x, -20.6 + j(r, 0.4), j(r, 0.06)]), ...[-19.6, -15, 15, 19.6].map((x): Piece => ['cord_wood', x, -23.6, j(r, 0.06)]), ['wind_hurdle', -20.4, -3, E + 0.2], ['wind_hurdle', 20.6, -4, E - 0.2],
+    ['clamp', -13.4, -6, any(r)], ['clamp', 13.6, -7, any(r)], ['drawn_clamp', 0, -15.6, any(r)], ['drawn_clamp', -24, 9, any(r)], ['sod_hut', 24, 8, W], ['sod_hut', -7.6, 12.4, 2.4], ...[-22, -17.4, -12.8, 12.8, 17.4, 22].map((x): Piece => ['cord_wood', x, -20.6 + j(r, 0.4), j(r, 0.06)]), ...[-19.6, -15, 15, 19.6].map((x): Piece => ['cord_wood', x, -23.6, j(r, 0.06)]), ['wind_hurdle', -20.4, -3, E + 0.2], ['wind_hurdle', 19.4, -1, E - 0.2],
     ...some('coal_sacks', [[7.6, 12.6], [10.4, 14.6], [-15, 16]], r), ['cart', 7, 19, 0.4], ['campfire', 4.4, 4.6], ['tool_rack', -4.6, -4, S], ['rain_barrel', -9, 1.2], ['rain_barrel', 9.4, 1], ['stone_sled', -12, 21, 1.2],
   ] },
   /** The Ringed Acre: an acre, and they have done it properly. The tents are for those who wait until it dies. */

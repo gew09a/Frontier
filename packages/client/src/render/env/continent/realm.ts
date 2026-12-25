@@ -96,7 +96,7 @@ const TROD: Readonly<Partial<Record<StructureKind, number>>> = { garden: 2.5, gr
   // Round what Hollowdown is known for (wonders.ts).
   hedge_arch: 3, topiary: 1.9, barge: 3.4, mill_wheel: 3, grand_stand: 4.4, rosette_post: 1.6, basket_heap: 2.6, osier_rack: 2.4, horn_arch: 3.2, straw_ewe: 1.7, ogre_table: 5, aunt_stone: 3, triple_tree: 5, wheel_post: 2.2, penny_hand: 4, hay_cover: 4.2, harvest_wagon: 3.4, tread_crane: 4, tor_stack: 9, skull_gate: 3, grave_light: 1.3, stone_shepherd: 2.4,
   // And the Elderwood.
-  moss_gate: 4.6, root_throne: 3.4, barrel_stack: 3, resin_still: 3.6, spoon_table: 4.4, great_spoon: 1.3, ear_stone: 2.6, silk_bale: 2.4, great_stump: 4, last_lamp: 1.5 };
+  moss_gate: 4.6, root_throne: 3.4, barrel_stack: 3, resin_still: 3.6, spoon_table: 4.4, great_spoon: 1.3, ear_stone: 2.6, silk_bale: 2.4, great_stump: 4, last_lamp: 1.5, char_ring: 5 };
 
 /** Shows it until the returned function is called. */
 export function showRealm(): () => void {
