@@ -1,0 +1,17 @@
+  22.3 in
+  44.4 only_the_pin 0 Carter hammer v0.0, Cart idle v0.0, Carter's Wife watch v0.0, Ram graze v0.0
+  44.4        Carter: It's only the pin.
+  44.4        Carter's Wife: It was only the pin at the last hill.
+  44.4        Carter: That was a different pin.
+  44.4        Carter's Wife: It was this one. You beat it straight on a gravestone. I held the lamp.
+  44.4        Carter: He didn't mind.
+  64.3 only_the_pin 1 Carter talk v0.0, Cart idle v0.0, Carter's Wife watch v0.0, Ram graze v0.0
+  64.3        Carter's Wife: We don't know that he didn't mind. We left quickly.
+  64.3        Carter: There. That'll see us to Larkwell.
+  64.3        Carter's Wife: You haven't a pin on you? No. Nobody ever has.
+  64.3        Carter's Wife: You said it would see us to the grave, when you bought it.
+  64.3        Carter: That depends how we load it.
+  83.5 only_the_pin 2 Cart idle v2.5, Carter idle v2.4, Carter's Wife idle v2.2, Ram idle v2.5
+ 101.9 only_the_pin 3 Cart idle v0.0, Carter's Wife watch v0.0, Ram watch v0.0, Carter watch v0.0
+ 120.0 only_the_pin 4 Cart idle v0.0, Carter's Wife watch v0.0, Ram watch v0.0, Carter watch v0.0
+ 138.1 only_the_pin 5 Cart idle v0.0, Carter's Wife watch v0.0, Ram watch v0.0, Carter watch v0.0
