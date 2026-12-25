@@ -12,19 +12,21 @@ import { roofUniforms } from '../materials/contact.ts';
  */
 export type WeatherWish = 'auto' | 'rain' | 'clear';
 export const over = { kind: 'shower' as WeatherKind, /** 0..1: how far the sky has closed, how hard it falls, how wet the ground is. */ sky: 0, fall: 0, wet: 0, /** Under a roof one hears it more than one sees it. */ indoors: false };
-let wish: WeatherWish = 'auto', allowed: () => boolean = () => true, fresh = true, dry = 0, held: readonly [number, number, number] | null = null;
+let wish: WeatherWish = 'auto', allowed: () => boolean = () => true, spared: () => boolean = () => false, fresh = true, dry = 0, held: readonly [number, number, number] | null = null;
 export const weatherWish = (): WeatherWish => wish;
 /** `/weather`, for this visit. */
 export function wishWeather(v: WeatherWish): void { wish = v; }
 /** The switch in the settings, asked every frame. */
 export function allowWeather(yes: () => boolean): void { allowed = yes; }
+/** Briarvale is met in good light: while this says yes, no shower comes over it by itself. Only over his own head; whoever stands beside him sees what the clock says. */
+export function spareWeather(yes: () => boolean): void { spared = yes; }
 /** For pictures: exactly this much of it, at once; null: whatever the clock says. */
 export function holdWeather(v: readonly [sky: number, fall: number, wet: number] | null): void { held = v; fresh = true; }
 
 const towards = (a: number, b: number, step: number): number => (a < b ? Math.min(b, a + step) : Math.max(b, a - step));
 /** Call every frame, before the light. `inside`: he stands under a roof. */
 export function weatherOver(dt: number, place: WeatherPlace | null, inside: boolean): typeof over {
-  const now = held || !place || !allowed() ? null : weatherAt(place, wallNow());
+  const now = held || !place || !allowed() || (place === 'briarvale' && spared()) ? null : weatherAt(place, wallNow());
   let sky = now?.sky ?? 0, fall = now?.fall ?? 0, wet = now?.wet ?? 0;
   if (held) [sky, fall, wet] = held; else if (allowed() && wish === 'rain') sky = fall = wet = 1; else if (wish === 'clear') sky = fall = wet = 0;
   // Sand does not turn into rain in the middle of falling.

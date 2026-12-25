@@ -5,10 +5,10 @@ import { CARD_LAYER, surfaceId } from './materials/surfaces.ts';
  * Buildings between the camera and the player open up instead of pushing the camera into the
  * player's back. Everything is dithered: no sorting, no transparency, no pops.
  *  - A small opening around the character, always there: a tree or a roof corner never hides you.
- *  - Leaves and boughs open three times as wide as walls: a crown at eye level must not hide a fight.
+ *  - Leaves open three times as wide as walls: a crown at eye level must not hide a fight.
  *  - Seen from above, the roof of a wood comes off between the camera and the ground.
  *  - Whatever hangs right in front of the lens dissolves.
- *  - The very building in the way goes down to a low stub, as a whole: the fight behind it stays
+ *  - The very building in the way, the very tree, and a cart right before the lens go down to a low stub, as a whole: the fight behind it stays
  *    visible and you can still tell where its walls run. Cutting only a hole into it leaves shutters
  *    hanging in the air. This needs to know which building a fragment belongs to, so it works for a
  *    BatchedMesh with one instance per building.
@@ -35,7 +35,7 @@ export const seeThroughUniforms = {
 /** Radius of the small opening at the character, in metres, and its fully open part. */
 const NARROW = 1.35;
 const NARROW_CORE = 0.9;
-/** The same for leaves and boughs, as a multiple. */
+/** The same for leaves, as a multiple. */
 const LEAVES = 3.1;
 /** Boughs begin here, metres over the character's feet. Below it bark is a trunk, and trunks stay. */
 const BOUGHS = 3.2;
@@ -49,6 +49,8 @@ const STUB = 0.75;
  */
 const NEAR_START = 0.42;
 const NEAR_END = 0.26;
+/** What is built and what grows hides nobody one has to see, and goes a little sooner than bodies do. */
+const BUILT_START = 0.56, BUILT_END = 0.36;
 
 const f = (v: number) => v.toFixed(3);
 
@@ -86,13 +88,14 @@ if ( uSeeThrough.w > 0.0 ) {
   if ( seeShare < 1.0 ) {
     // Things right beside the character stay whole: leaning on a wall must not melt it.
     float seeFront = smoothstep( 0.95, 0.86, seeShare );
-    seeOpen = smoothstep( ${f(NEAR_START)}, ${f(NEAR_END)}, seeShare );
+    seeOpen = smoothstep( ${f(BUILT_START)}, ${f(BUILT_END)}, seeShare );
     vec2 seeOff = - vViewPosition.xy - uSeeThrough.xy * seeShare;
     float seeWide = 1.0;
 #ifdef SURFACED
     bool seeLeaf = vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)} || abs( vTexN.w - ${surfaceId('leaf').toFixed(1)} ) < 0.5;
     if ( seeLeaf || ( abs( vTexN.w - ${surfaceId('bark').toFixed(1)} ) < 0.5 && seeRise > ${f(BOUGHS)} ) ) {
-      seeWide = ${f(LEAVES)};
+      // Only leaves: bark that gave way as widely left a trunk sawn off at three metres. A trunk in the way goes as a whole (camera.ts).
+      if ( seeLeaf ) seeWide = ${f(LEAVES)};
       // The camera in or over the crowns: whatever of them hangs between it and the ground goes. Its own height is minus the offset of the feet.
       seeOpen = max( seeOpen, smoothstep( ${f(ROOF_FROM)}, ${f(ROOF_FULL)}, - uSeeUp.w ) * smoothstep( ${f(BOUGHS)}, ${f(BOUGHS + 1.5)}, seeRise ) * smoothstep( 1.0, 0.9, seeShare ) );
     }

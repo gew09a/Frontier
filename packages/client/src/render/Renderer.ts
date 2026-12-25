@@ -3,7 +3,7 @@ import type { ClientSettings, EnvironmentView } from '../contracts.ts';
 import { createAdaptive } from './adaptive.ts';
 import { setBlades } from './env/blades.ts';
 import { createFinish, type Finish } from './finish.ts';
-import { applyRendererGrade, loadSurfaces, surfaceUniforms } from './materials/index.ts';
+import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms } from './materials/index.ts';
 
 const MAX_DPR = 2;
 /** How far one sees where the scenery does not say otherwise. */
@@ -126,6 +126,7 @@ export interface Renderer {
 export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions): Renderer {
   let quality = opts.quality;
   const backend = createWebGLBackend(canvas, quality !== 'low');
+  if (backend.software) bePainted();
   // To the graphics card at once, not in the middle of the first step into the world.
   void loadSurfaces().then((ok) => { if (ok && !lost) backend.upload([surfaceUniforms.uSurfTint.value, surfaceUniforms.uSurfBump.value, surfaceUniforms.uCards.value]); });
   const scene = new THREE.Scene();

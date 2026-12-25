@@ -41,9 +41,8 @@ export const LEARNED: Seq = [
   { k: 'decal', at: 560, style: 'bless', ramp: 'gold', stage: [0, 0.6], ms: 1200, r: [0.5, 2.1], width: 0.08, ease: 'outQ', grow: 0.3, hold: 0.5 },
   { k: 'burst', at: 570, shape: 'shard', n: 16, ramp: 'gold', stage: [0, 2.6], glow: 1, life: [700, 1100], size: [0.05, 0.1], long: 1.8, curve: 'soft', from: { k: 'rim', r: 0.6, jitter: 0.4, y: 0.3 }, up: [1.2, 3], drag: 0.6, over: 260 },
 ];
-/** The land opens a little. Mostly the name on the screen does this; here only the grass bows. */
+/** The land opens a little. Mostly the name on the screen does this; here there is only a breath of wind. Nothing on the ground: a pale ring in the grass is taken for a path. */
 export const DISCOVERED: Seq = [
-  { k: 'decal', style: 'shock', ramp: 'wind', stage: [0.8, 2.8], ms: 1300, r: [1, 9], width: 0.8, ease: 'outQ', hold: 0.15, alpha: 0.55 },
   { k: 'burst', shape: 'shard', n: 16, ramp: 'wind', stage: [0.4, 3], glow: 0.6, life: [1000, 1700], size: [0.04, 0.07], long: 2.4, curve: 'soft', orbit: { r: [1.2, 3.4], h: [0.2, 2.6], turns: [0.2, 0.5], ease: 'out' }, over: 300 },
 ];
 
