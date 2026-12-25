@@ -2,6 +2,7 @@ import { PLACES, taleXp, type PlaceId } from '@frontier/shared';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import { far, keepUp, leaves, look, meeting as told, on, speak, type Meeting, type P } from '../../vale/meeting.ts';
 import { says, type Piece } from '../../vale/pieces.ts';
+import { across, carries, passing } from './passing.ts';
 import { squareOf, wayFrom } from './road.ts';
 
 /**
@@ -104,7 +105,7 @@ const ARREARS: Piece = meeting({
 
 /** The ridge beam is its arm. Sooner or later it wants that back, and takes the house along. */
 const DOOR: Piece = meeting({
-  id: 'door', title: 'Mind the Step', body: 'folk_farmwife', name: 'A Woman Carrying a Door', comes: 'A woman is coming along the way with a front door on her back',
+  id: 'door', title: 'Mind the Step', body: 'folk_farmwife', name: 'A Woman Carrying a Door', beside: (zone, run, e) => carries(zone, run, e, run.step === 3 ? { body: 'carried_door', ahead: 0.7 } : { body: 'carried_door', ahead: -0.42, up: 0.12 }), comes: 'A woman is coming along the way with a front door on her back',
   meant: (p) => here(p) && did(p, 'to_rootholm'),
   tick(m) {
     const { zone, run, e, p, age } = m;
@@ -164,4 +165,52 @@ const BEECH: Piece = meeting({
   share: 0.3, coins: 10, goods: { potion: 1 },
 }, () => { const a = wood('rootholm'), b = PLACES['elderwood:greenfall' as PlaceId], k = 200 / Math.hypot(b.x - a.x, b.z - a.z); return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k }; });
 
-export const WOODSIDE: readonly Piece[] = [LETTER, LINEN, TICK, ARREARS, DOOR, BLINK, BEECH];
+// ── The second half: round the Rent Table, over to the harbour, and out to the stones ───────────────────────
+
+const later = passing((p) => p.level >= 16 && p.level <= 23, 20), at = (id: string): P => { const { x, z } = PLACES[`elderwood:${id}` as PlaceId]; return { x, z }; };
+
+/** The landlords are quite fair: one can have a thing back if one leaves a thing. */
+const SPOON: Piece = later({
+  id: 'spoon', title: 'Third From the End', body: 'folk_farmwife', name: 'A Woman Who Wants Her Spoon', comes: 'A woman is coming up behind you on the tips of her toes',
+  opens: [['It\'s on that table. Third from the end.', 3000], ['Forty years we\'ve paid in spoons. But that one wasn\'t rent. I\'d only put it down to count.', 4400], ['They\'re quite fair. You can have a thing back, if you leave a thing.', 3600]],
+  goes: 'They can have my shoe, then! It\'s only the left!', left: 'She is going home on one shoe.',
+  stands: 'She has put something into your hand',
+  stays: [['That\'s a nail. It\'s a good nail. Lay it down there, and don\'t look while you do it.', 4200], ['Did it count? Did you hear it count?', 3000], ['That\'s mine! It\'s got my teeth in it. I was two.', 3400], ['You have this. I took it off somebody who won\'t want it back.', 3400]],
+  end: { good: 'There is a nail on the Rent Table, between two spoons. Somebody has straightened it.', bad: 'Behind you somebody is counting under her breath, and stops at three.' },
+  share: 0.3, coins: 14, goods: { potion: 1 },
+}, () => across(at('rent_table'), at('heart_ground'), 75));
+
+/** In the Named Wood there is a disc of tin on every tree. */
+const HAMMER: Piece = later({
+  id: 'hammer', title: 'Four Names and a Nail Over', body: 'folk_child', name: 'A Girl With a Hammer', comes: 'A girl with a hammer in her belt has been waiting for somebody who can read',
+  opens: [['I do the knocking. Gran did the reading, only now she\'s on one.', 3600], ['What\'s it say, that top one?', 2600]],
+  goes: 'I\'ll put it on upside down, then! He won\'t mind!', left: 'It is on upside down.',
+  stands: 'You are reading it out',
+  stays: [['"Corm. Was Loud." Is that all of it? Well. He was.', 3600], ['That\'s four. This one\'s got nothing on it yet. He\'s only coughing.', 3800], ['You can have the nail that\'s over. It\'s lucky. Nobody\'s used it.', 3600]],
+  end: { good: 'You have read out four names, and somebody has knocked them in.', bad: 'From the wood comes a hammer, four times, and a small voice that says "Sorry".' },
+  share: 0.3, coins: 5, goods: { might: 1 },
+}, () => across(at('rent_table'), at('moss_gate'), 215));
+
+/** The Company pays by the barrel. It does not say what is to be in it. */
+const BARREL: Piece = later({
+  id: 'barrel', title: 'Paid by the Barrel', body: 'folk_carter', name: 'A Man Who Rolls a Barrel', with: { body: 'rolled_barrel', ahead: 1.05 }, comes: 'A man is coming down the way behind a barrel, and it sounds hollow',
+  opens: [['Don\'t mind me. It\'s empty. They pay by the barrel, and they don\'t say full.', 4000], ['Up in the morning, down in the evening. It\'s eleven on the books.', 3600], ['There\'s a man at the top who signs. He\'s never lifted it. I don\'t think that he wants to.', 4200]],
+  goes: 'It\'ll roll back by itself! That counts twice!', left: 'It has rolled back by itself. He has written it down.',
+  stands: 'He is looking at your hands',
+  stays: [['Put one on it. Only the one. There.', 3000], ['That\'s two men. That\'s double, that is.', 3000], ['What\'s the name? No, don\'t. I\'ll put Smith. We\'re all Smith.', 3800]],
+  end: { good: 'The Fairlight Company has paid you for half of an empty barrel.', bad: 'Somewhere a hollow barrel is going downhill, and somebody after it.' },
+  share: 0.3, coins: 44,
+}, () => across(at('mossmouth'), at('spill'), 150));
+
+/** The lamp moths drink whatever shines. */
+const DULL: Piece = later({
+  id: 'dull', title: 'Very Dull', body: 'folk_farmer', name: 'A Man With His Lamp Out', comes: 'A man with a black cloth round his lantern is feeling his way towards you, by daylight',
+  opens: [['Is yours lit? Put it out. No, you haven\'t got one. Good.', 3600], ['First it was the wicks. Then the candles. Then my aunt had her reading glasses on.', 4200], ['We sit in the dark now. One hears people ever so much better.', 3600]],
+  goes: 'Don\'t SMILE, whatever you do! They can see teeth!', left: 'He has pulled his hat down over his own.',
+  stands: 'Something has settled on your shoulder',
+  stays: [['Keep still. It likes the buckle.', 3000], ['Think of something grey.', 3400], ['There. It\'s gone up. You were very dull. I\'m obliged to you.', 3800]],
+  end: { good: 'You have been so dull that something went away again.', bad: 'He is feeling his way home. The sun is shining.' },
+  share: 0.3, coins: 12, goods: { stew: 1 },
+}, () => across(at('greenfall'), at('speaking_stones'), 255));
+
+export const WOODSIDE: readonly Piece[] = [LETTER, LINEN, TICK, ARREARS, DOOR, BLINK, BEECH, SPOON, HAMMER, BARREL, DULL];
