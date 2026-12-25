@@ -1,16 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/outfits.test.ts (201 tests) 7209ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 1147ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 544ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 744ms
-     ✓ is shared by everybody who looks the same, and thrown away in the end 356ms
+ ✓ packages/client/test/edges.test.ts (6 tests) 39160ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 18021ms
+     ✓ ranger at 0 ms round trip 14424ms
+     ✓ mage at 120 ms round trip 19635ms
+     ✓ ranger at 120 ms round trip 15278ms
+     ✓ mage at 200 ms round trip 20709ms
+     ✓ ranger at 200 ms round trip 15442ms
 
  Test Files  1 passed (1)
-      Tests  201 passed (201)
-   Start at  19:21:30
-   Duration  13.19s (tests 55%, transform 36%, import 8%)
+      Tests  6 passed (6)
+   Start at  19:21:04
+   Duration  43.04s (tests 91%, transform 7%, import 2%)
 
