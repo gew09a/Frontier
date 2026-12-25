@@ -18,8 +18,6 @@
 
 Running 1 test using 1 worker
 
-(node:3032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-bank.spec.ts:19:1 › the storehouse opens at the chest, takes and returns items, and closes when I leave (28.8s)
+  -  1 tests/e2e/frames.spec.ts:22:1 › frames per second, scene by scene
 
-  1 passed (52.4s)
+  1 skipped
