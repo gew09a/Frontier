@@ -1,91 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/quick-batch.test.ts (8 tests) 179ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 141ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 9ms
- ✓ packages/server/test/open.test.ts (52 tests) 29518ms
-   ✓ the open country of hollowdown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 973ms
-   ✓ the open country of sallowfen (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 381ms
-   ✓ the open country of skerrow (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 414ms
-   ✓ the open country of dawnreach (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 430ms
-   ✓ the open country of highmarch (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 332ms
-   ✓ the open country of amberveldt (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 361ms
-   ✓ the open country of jadewater (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 344ms
-   ✓ the open country of sunscar (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 339ms
-   ✓ the open country of frostmere (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 365ms
-   ✓ the open country of gloamwood (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 335ms
-   ✓ the open country of palewaste (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 373ms
-   ✓ the open country of cinderlands (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 398ms
-   ✓ the open country of stormcrown (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 399ms
-   ✓ the open country of riven (2)
-     ✓ is lived in, by several kinds, and nobody stands where nobody may 375ms
-   ✓ those who start nothing (20)
-     ✓ look on when somebody comes, and fight, alone, when they are hit 941ms
-     ✓ put nobody into a wall, a rock or a house 2289ms
-     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2103ms
-     ✓ leave the places of a much weaker neighbour in peace 14019ms
-     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 312ms
- ✓ packages/client/test/camera.test.ts (15 tests) 1809ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1692ms
- ✓ packages/client/test/talents-live.test.ts (12 tests) 23458ms
-   ✓ talents, client and server (12)
-     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 7022ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 5968ms
-     ✓ a rush at the target lands where the server says (0 ms) 3890ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 3247ms
-     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4510ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5055ms
-     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 7016ms
-     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 6018ms
-     ✓ a rush at the target lands where the server says (140 ms) 3535ms
-     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3048ms
-     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4013ms
-     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5618ms
- ✓ packages/server/test/robust.test.ts (5 tests) 24842ms
-   ✓ raw connections (2)
-     ✓ an upgrade that is reset right away does not end the process, on any path 6605ms
-     ✓ one address cannot take all places, nor sit on many without joining 10682ms
-   ✓ one broken thing (3)
-     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1197ms
-     ✓ so is an enemy, and another one takes its place 1104ms
-     ✓ when every tick fails the server says so and stops, instead of pretending 5253ms
- ✓ packages/shared/test/guardrails.test.ts (8 tests) 7ms
- ✓ packages/client/test/actors.test.ts (2 tests) 12ms
- ✓ packages/server/test/frameLog.test.ts (3 tests) 100ms
- ✓ packages/server/test/townPaper.test.ts (3 tests) 2877ms
-   ✓ a town on paper and a town worked out (3)
-     ✓ are the same to the millimetre 873ms
-     ✓ come out the same when they are worked out a second time 829ms
-     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 444ms
- ✓ packages/client/test/ways.test.ts (3 tests) 55ms
- ✓ packages/server/test/planter.test.ts (2 tests) 6537ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 4249ms
-   ✓ a town nobody has been to since the server started (1)
-     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1612ms
- ✓ packages/client/test/looks.test.ts (4 tests) 9ms
- ✓ packages/shared/test/validation.test.ts (2 tests) 13ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 4ms
- ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 4ms
- ✓ packages/client/test/flash.test.ts (4 tests) 4ms
+ ✓ packages/client/test/edges.test.ts (6 tests) 37269ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17708ms
+     ✓ ranger at 0 ms round trip 14346ms
+     ✓ mage at 120 ms round trip 19521ms
+     ✓ ranger at 120 ms round trip 15193ms
+     ✓ mage at 200 ms round trip 20479ms
+     ✓ ranger at 200 ms round trip 15484ms
 
- Test Files  18 passed (18)
-      Tests  189 passed (189)
-   Start at  20:11:29
-   Duration  103.74s (tests 88%, import 7%, transform 5%)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  20:12:35
+   Duration  40.32s (tests 93%, transform 6%, import 1%)
 
