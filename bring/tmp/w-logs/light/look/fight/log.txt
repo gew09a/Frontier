@@ -1,0 +1,6 @@
+  26.4 in
+  26.6 to brute|cutthroat|bandit undefined
+  56.3 picture fight-on 0,8.1,131 people 50 foes 4
+  81.7 picture fight-off 0,8.1,131 people 50 foes 4
+  81.8 | [server] Una left
+
