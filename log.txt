@@ -1,74 +1,90 @@
+69:47  L14  foe     Prize Sow
+69:58  L14  foe     Prize Tup
+70:53  L14          -> Second Prize: Prize animals seen to (0 m)
+72:00  L14          -> to Hedley Coram with Second Prize (381 m)
+73:42  L14  done    Second Prize
+73:51  L14  quest   Best in Show
+        offered at level 14, meant for 12
+73:52  L14          -> Still on His Round: The Old Ferryman relieved (396 m)
+track -3248,1452 -3216,1449 -3183,1444 -3178,1443 -3178,1443 -3178,1443 -3178,1443 -3178,1443 -3161,1441 -3160,1440 -3151,1440 -3151,1440 -3151,1440 -3151,1440 -3151,1440 -3156,1440 -3170,1440 -3177,1
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/vale.test.ts (27 tests) 6555ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 6050ms
- ✓ packages/shared/test/items.test.ts (36 tests) 1507ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 496ms
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
-
- ✓ packages/client/test/continent.test.ts (19 tests) 24912ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 8698ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 5365ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 9602ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 739ms
- ✓ packages/server/test/server.test.ts (15 tests) 44586ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 3532ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4294ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3335ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20251ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 751ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4631ms
-     ✓ shows other players running, jumping and stopping 1193ms
-     ✓ bounds a client that sends commands 10x too fast 4323ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 449ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 503ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 343ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 402ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 350ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 202ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 96ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 54ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46169ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 474ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9584ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 903ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35103ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 8ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 32626ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 3745ms
-     ✓ see garrisons only where a hold stands on them 574ms
-     ✓ are crossed by the Host, and not used by it 334ms
-     ✓ are walked from end to end, and nobody goes for the traveller 16187ms
-     ✓ are ridden as well, and nobody goes for the rider 11330ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 8ms
- ✓ packages/client/test/stones.test.ts (4 tests) 526ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 45ms
- ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 333ms
- ✓ packages/client/test/animator.test.ts (8 tests) 66ms
- ✓ packages/server/test/ready.test.ts (5 tests) 3481ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 2956ms
-
- Test Files  16 passed (16)
-      Tests  239 passed (239)
-   Start at  15:24:59
-   Duration  173.47s (tests 94%, import 3%, transform 3%)
-
+mage: level 14 after 75 min, 2 deaths, 112 kills, 16 quests, 21077 coins; xp discovery 6135, kill 13907, objective 3026, quest 21775
+levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 11:14  13 at 31:14  14 at 58:42
+more than 3 min without news: 31:14-34:14 after level 13; 35:55-39:10 after The Old Bed; 42:16-47:09 after Fustian Wraps of the West Wind (uncommon wrists 13); 60:27-67:27 after Jem Yarrow; 69:58-73:4
+time: walk 59%, fight 16%, read 11%, rest 6%, work 4%, idle 4%, dead 0%; words 8% of it all, the rest of the reading is buttons and lessons (offers 5.2%, rewards 2.8%, buttons 2.1%, clothes 0.2%, scen
+min  walk fight read rest work  alone  where | new
+  0    16   18    0   18    8     3  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
+  1    11    0    0   14   34     0  The Long Hedges, Third Milestone | 
+  2    36    0   10    0   10     1  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); quest The Fourth One Was Stolen
+  3    60    0    0    0    0     0  The Long Hedges | person Perkin; event One Short; foe Ash Levy; foe Ash Hound
+  4    28    0   31    0    0     0  The Long Hedges, Wethercross | person Osric Penn; person Imogen Vetch; person Brandt Holloway; event One Short: They have their number again. One boot is still lyi
+  5    30    0   27    0    0     0  Wethercross | quest Four Dozen Candles; quest The Keeper of Tolls; quest Once a Month, on Foot; event At Large; person Abel Crouch
+  6    50    0   10    0    0     0  Wethercross | quest Digging the Wrong Way
+  7    58    0    0    0    0     0  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad)
+  8    60    0    0    0    0    45  Wethercross | foe Down Wolf
+  9    44   10    0    0    3     0  Gallows Rise | foe Tor Ram; foe Downs Ghoul; foe Osier Bogling; place Gallows Rise
+ 10    37    0   10    0    0     0  Gallows Rise | person Josse Tully; foe Gorged Ghoul; event Twenty; foe Mother Midden
+ 11    30    0   14    0    0     0  Gallows Rise | event Twenty: By the books of the Host you have served for one day, with distinction. (good); level level 12; done Digging the Wrong Way; gear Fusti
+ 12     7   18    9   21    3     0  Gallows Rise | gear Fustian Cuffs of the West Wind (uncommon wrists 11); quest The Same Salt
+ 13    12   12    8   22    3     1  Gallows Rise | 
+ 14    31   13   14    0    0     0  Gallows Rise | done The Same Salt; gear Fustian Hood of the Kiln (uncommon head 11); gear Fustian Hood of the Kiln (uncommon head 11); quest Who Wastes Nothing
+ 15    23   24    2    9    1     0  Gallows Rise | gear Furnaceman's Mantle (rare shoulders 14)
+ 16    47    0   12    0    0     0  Gallows Rise | done Who Wastes Nothing; gear Charburner's Gown (rare chest 13); gear Charburner's Gown (rare chest 13)
+ 17    24   25    0   10    2     0  Gallows Rise | 
+ 18    46    5    0    3    1    12  The Home Farms | place The Home Farms; foe Bell Walker
+ 19    60    0    0    0    0     8  The Millrace | foe Osier Croaker; place The Millrace
+ 20    24   29    0    4    3     0  The Millrace | 
+ 21    56    3    0    0    1     8  The Millrace, Nether Staithe | place Nether Staithe
+ 22    18    0   38    0    0    12  Nether Staithe | person Joan Keel; person Ferry Post; done Write Down What Floats; quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl
+ 23    17    0   39    0    0     0  Nether Staithe | person Sister Philippa; done Four Dozen Candles; quest Paid in Full; person Piers Lannock; quest Lamps on the Wrong Bank; quest The Second Book
+ 24    54    0    0    0    3    16  Nether Staithe | person Tibb Arkle; foe Unclaimed Dead
+ 25    29   21    2    0    4     3  Nether Staithe, The Osiers | place The Osiers; gear Copper Ring of the Whetstone (uncommon finger 10); event Rung Once for the Living: They are coming; event Rung 
+ 26    36   17    1    0    2    17  The Osiers, Nether Staithe | event Rung Once for the Living: Wave 3 of 3
+ 27    41    6   11    0    0    14  Nether Staithe | done Rung Once for the Living; gear Copper Lodestone of the Kiln (uncommon trinket 11); gear Copper Lodestone of the Kiln (uncommon trinket 11); e
+ 28    20   36    0    0    3     0  Pennyfield | place Pennyfield; event Move Along a Little: It has moved up one, to make room for the next. (good)
+ 29    26   20    0   12    2     0  Pennyfield | 
+ 30    38   18    0    0    2     0  Pennyfield | foe Host Crossbow; foe Handprint Pike; foe Fire-Pot Boy
+ 31    47    3    0    0    2     0  Pennyfield | foe Tor Ogre; level level 13
+ 32    41   17    0    0    1     0  Pennyfield, The Osiers | 
+ 33    50    8    0    0    2    15  The Osiers, Pennyfield, Nether Staithe | 
+ 34    30    0   28    0    0    10  Nether Staithe | done Paid in Full; quest Where the River Was; quest Ask the Corn Lady
+ 35    54    0    0    0    1     0  The Millrace, The Old Bed | place The Old Bed
+ 36    33   21    0    0    6     0  The Old Bed | 
+ 37    28    9    0   13    9     0  The Old Bed | 
+ 38    41   14    0    0    3     0  The Old Bed | 
+ 39    21    5   31    0    1     0  The Old Bed | person Nan Withy; done Where the River Was; quest Read Them Their Names; quest If You Don't Mean It
+ 40    22   21    0   14    3     0  The Old Bed | 
+ 41    39   16    0    0    3     7  The Old Bed | 
+ 42    37    9   12    0    1     0  The Old Bed | done Read Them Their Names; gear Fustian Wraps of the West Wind (uncommon wrists 13); gear Fustian Wraps of the West Wind (uncommon wrists 13)
+ 43    56    4    0    0    1     1  The Millrace | 
+ 44    44    5    0    0    8     0  The Millrace | 
+ 45    57    2    0    0    1     0  Gallows Rise | 
+ 46    43   11    0    0    4     0  Gallows Rise | 
+ 47    32    0   22    0    0     0  Gallows Rise, Nether Staithe | event Twenty: He is putting a hat on a bush. (good); done The Second Book; quest More Names
+ 48    34    3   20    0    1     5  Nether Staithe | quest Still on His Round; quest Further Than the Ferry
+ 49    44   15    0    0    2     1  The Old Bed | 
+ 50    32   22    0    0    4     5  The Old Bed | 
+ 51    30   19    2    0    1     2  The Old Bed, The Abbey Water | place The Abbey Water; foe Sister of the Hook; foe Drowned Lay Brother; event died; person Martin Slype
+ 52    16   15   11   15    1     0  The Abbey Water | quest The Third Step; event The Third Step: Stay with Martin Slype; event The Third Step: They have found Martin Slype
+ 53    12   21    8   15    1     0  The Abbey Water | foe The Old Ferryman
+ 54     6   22   20    0    0     0  The Abbey Water | event died; done The Third Step; quest A Light on the Way Down
+ 55    29   18    0    6    7     0  The Abbey Water | 
+ 56    30    0   10   10    6     0  The Abbey Water | done A Light on the Way Down
+ 57    29   29    0    0    2     1  The Abbey Water, The Old Bed | 
+ 58    34    0   27    0    0    15  The Old Bed, Oxcombe | place Oxcombe; person Hedley Coram; level level 14; done Further Than the Ferry; quest Bread on the Step
+ 59    39    0   17    0    0     4  Oxcombe | quest Second Prize; person Harl Beckett; quest Somebody at the Door; person Church Door; person Edie Beckett; event Somebody at the Door: Stay with Edie 
+ 60    49   10    0    0    0     3  Oxcombe, The Home Farms | event Somebody at the Door: They have found Edie Beckett; person Jem Yarrow
+ 61    32   14    0   12    2     0  The Home Farms | 
+ 62    46    9    0    0    4     0  The Home Farms | 
+ 63    28   20    0    0   10     0  The Home Farms | 
+ 64    19   17    0   21    2     0  The Home Farms | 
+ 65    45   12    0    0    1     7  The Home Farms | 
+ 66    60    0    0    0    0     4  The Home Farms, Oxcombe | 
+ 67    37    0   19    0    0     8  Oxcombe | done Bread on the Step; quest Tomorrow's Bread
+ 68    51    7    0    0    0    15  Oxcombe | 
+ 69    57    0    0    0    3     2  The Home Farms, The Prize Field | foe Prize Cockerel; place The Prize Field; foe Prize Sow; foe Prize Tup
+ 70    23   23    0    0   11     0  The Prize Field | 
+ 71     3   27    0   28    1     0  The Prize Field | 
+ 72    59    0    0    0    0     2  The Prize Field, The Home Farms | 
+ 73    41    0   17    0    0    12  The Home Farms, Oxcombe | done Second Prize; quest Best in Show
+ 74    40   13    0    6    1    15  Oxcombe, The Old Bed, The Abbey Water | 
