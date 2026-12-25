@@ -45,9 +45,9 @@ export function faultsOf(t: Town, land: TownLand): string[] {
   for (const g of t.gates) { const c = open(from(g, 0, -2)); if (c < 0 || !seen[c]) out.push(`no way from the market to the gate at ${at(g)}`); }
   // ── A city shows itself from afar, and has no blind corner ──
   if (t.input.stage >= 6 && t.market) {
-    const high = LANDMARKS.map((k) => t.structures.find((q) => q.kind === k)).find((q) => q), water = t.structures.find((q) => q.kind === 'fountain');
-    if (high && straightAhead(t.streets, high) < 15) out.push(`nobody sees the ${high.kind} from the high street`);
-    if (water && straightAhead(t.streets, water) < 30) out.push('nobody sees the fountain from the high street');
+    const high = LANDMARKS.map((k) => t.structures.find((q) => q.kind === k)).find((q) => q), water = t.structures.find((q) => q.kind === 'fountain'), tall = (s: Placed): number => { const f = FOOTPRINTS[s.kind]; return f.k === 'none' ? 0 : f.h * s.s; }, /* Straight before one, and no roof in between that hides all of it. */ past = (s: Placed) => (p: Pt, share: number): boolean => !large.some((h) => h !== s && Math.abs(h.x - p.x) < 12 && Math.abs(h.z - p.z) < 12 && tall(h) > 1.7 + (tall(s) * 0.85 - 1.7) * share && within(box(h), p.x, p.z));
+    if (high && straightAhead(t.streets, high, 110, past(high)) < 15) out.push(`nobody sees the ${high.kind} from the high street`);
+    if (water && straightAhead(t.streets, water, 110, past(water)) < 30) out.push('nobody sees the fountain from the high street');
     if (t.input.wall && t.gates.length > 0 && Math.max(...t.gates.map((q) => runTo(t.streets, q, t.market!))) < 40) out.push('no street leads straight to a gate');
     const fronts = [...t.small, ...t.structures].filter((q) => q.kind === 'corner_front' || q.kind === 'outer_stair' || q.kind === 'lane_arch');
     for (const h of t.structures) if (h.plot !== undefined && CORNERED.has(h.kind)) for (const k of [1, -1]) {
