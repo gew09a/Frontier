@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BAR_ROW, BAR_SLOTS, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, GameContext } from '../contracts.ts';
+import { createFrameMeter } from '../debug/frameLog.ts';
 import { storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
 import { ensureLand } from '../net/land.ts';
@@ -249,7 +250,8 @@ export function createGame(o: GameOptions) {
   /** Where the frame goes, for the overlay: exponential averages in ms. */
   const cpu = { sim: 0, actors: 0, env: 0, modules: 0, render: 0 };
   let lap = 0;
-  const spent = (on: keyof typeof cpu) => { const t = performance.now(); cpu[on] += (Math.min(100, t - lap) - cpu[on]) * 0.05; lap = t; };
+  const meter = createFrameMeter();
+  const spent = (on: keyof typeof cpu) => { const t = performance.now(); meter.lap(on, t - lap); cpu[on] += (Math.min(100, t - lap) - cpu[on]) * 0.05; lap = t; };
 
   /** Debugging: hold the picture, so a single frame of a fight can be looked at. The world goes on. */
   let frozen = false;
@@ -278,6 +280,8 @@ export function createGame(o: GameOptions) {
     if (loader.hurrying && (!state.me || !env)) return;
     const began = lap = performance.now();
     const { dt, elapsed } = core.frame(now);
+    // Only what one sees of the world counts, not the forms before it.
+    if (state.me && arriving === 0) meter.frame(elapsed); else meter.forget();
     spent('sim');
     frameMs = elapsed;
     if (elapsed > 0) frameAvg += (elapsed - frameAvg) * 0.08;
@@ -316,7 +320,9 @@ export function createGame(o: GameOptions) {
     state, bus, intents, caster, prediction, clock, interp, session, renderer, orbit, local, actors, director, impacts, input, bindings, context,
     get fps() { return 1000 / frameAvg; },
     get frameMs() { return frameMs; },
-    cpu,
+    cpu, meter,
+    /** Bodies inside the picture. */
+    get seen() { return actors.seen; },
     /** What stands between pressing Play and the first picture, in words. Null while reconnecting, which is announced elsewhere. */
     get stage(): string | null {
       const { status } = session.connection;
