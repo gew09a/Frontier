@@ -1,0 +1,142 @@
+0:00  L12  level   level 12
+0:00  L12  place   Reedwick
+0:00  L12  person  Nib Lantern
+0:01  L12          -> a golden mark: Nib Lantern (3 m)
+0:11  L12  quest   Number Eleven
+        offered at level 12, meant for 12
+0:13  L12          -> to Idony Threechairs with Number Eleven (64 m)
+0:17  L12  person  Rafe Anvil
+0:21  L12  person  Wilkin Halfdoor
+0:24  L12  person  Idony Threechairs
+0:24  L12  person  Lysbet Arkwright
+0:26  L12  person  Marget Cauldron
+0:26  L12  person  The Keep Door
+0:37  L12  done    Number Eleven
+0:46  L12  quest   Helped to Rest
+        offered at level 12, meant for 13
+0:48  L12          -> a golden mark: Lysbet Arkwright (2 m)
+0:58  L12  quest   A Green Door
+        offered at level 12, meant for 13
+1:00  L12          -> a golden mark: Marget Cauldron (12 m)
+1:12  L12  quest   There's a Bull in Longreed
+        offered at level 12, meant for 12
+1:15  L12          -> a golden mark: The Keep Door (8 m)
+1:15  L12  person  Abel Nothing
+1:24  L12  quest   For Two Roofs
+        offered at level 12, meant for 13
+1:30  L12  quest   More Quills
+        offered at level 12, meant for 13
+1:32  L12          -> to Lysbet Arkwright with A Green Door (11 m)
+1:44  L12  done    A Green Door
+1:46  L12          -> a golden mark: Wilkin Halfdoor (18 m)
+2:00  L12  quest   Company for Bernard
+        offered at level 12, meant for 12
+2:01  L12          -> a golden mark: Abel Nothing (37 m)
+2:17  L12  quest   The Wrong Window
+        offered at level 12, meant for 14
+2:20  L12          -> a golden mark: Olwen Inkhorn (125 m)
+2:29  L12  person  Olwen Inkhorn
+2:42  L12  quest   A Little Lower
+        offered at level 12, meant for 14
+2:44  L12          -> More Quills: Long quills (153 m)
+2:54  L12  event   It Has an Aspect
+3:05  stuck at -3065, 3092
+3:11  L12  event   It Has an Aspect: He has moved the wall. (good)
+3:29  stuck at -3046, 3011
+4:09  L12  foe     Elver
+4:10  L12  foe     Kettle Toad
+4:15  L12  foe     Bull Bittern
+4:15  L12  place   Longreed
+7:00  L12          -> There's a Bull in Longreed: The middle of Longreed (43 m)
+7:38  L12          -> There's a Bull in Longreed: Quills, for the cousin (0 m)
+8:43  L12  person  Perrin Stool
+10:43  L12          -> For Two Roofs: Stooks brought in (70 m)
+12:42  L12          -> to Marget Cauldron with There's a Bull in Longreed (300 m)
+14:18  L12  done    There's a Bull in Longreed
+14:21  L12          -> to The Keep Door with For Two Roofs (4 m)
+14:28  L12          -> to The Keep Door with More Quills (1 m)
+14:36  L12          -> a golden mark: Nib Lantern (152 m)
+15:00  L12  quest   One Out Since Thursday
+        offered at level 12, meant for 14
+15:02  L12          -> Company for Bernard: Pieces carried up (299 m)
+15:17  L12  person  Jessamy Boot
+15:21  L12  person  Hew Mast
+15:26  L12  person  Dob Saddle
+15:45  L12  place   The Drift
+15:49  L12  foe     Hurrier
+16:08  L12  foe     Driftjaw
+18:46  L12          -> Helped to Rest: Grapples cut (174 m)
+19:09  L12  place   Hurry Bend
+19:36  L12  foe     Hurry Grappler
+21:46  L12          -> Helped to Rest: Hurriers discouraged (15 m)
+22:08  L12          -> to Idony Threechairs with Helped to Rest (471 m)
+23:18  L12  event   Never Stop
+23:24  L12  foe     Handprint Pike
+23:24  L12  foe     Ash Hound
+23:27  L12  foe     Ash Levy
+23:30  L12  foe     Toll Captain
+23:32  L12  foe     Host Crossbow
+23:33  L12  event   Never Stop: He is very pleased with you. (good)
+23:33  L12  person  Nele Pound
+24:25  L12  done    Helped to Rest
+24:27  L12          -> a golden mark: Marget Cauldron (8 m)
+24:38  L12  quest   It's Bound to Be Blackmail
+        offered at level 12, meant for 13
+24:41  L12          -> to Wilkin Halfdoor with Company for Bernard (20 m)
+24:57  L13  level   level 13
+24:59  L13  done    Company for Bernard
+25:08  L13  quest   Entered as Timber
+        offered at level 13, meant for 13
+25:09  L13          -> a golden mark: The Keep Door (23 m)
+25:23  L13  quest   Item, Five Items
+        offered at level 13, meant for 12
+25:25  L13          -> a lesson (56 m)
+25:36  L13  skill   Hush 3
+25:42  L13          -> Entered as Timber: Brass tags (198 m)
+25:44  L13  person  Kit Wicket
+26:17  L13  event   A Year and a Day
+26:27  stuck at -2852, 3098
+26:31  something in the way at -2852.4, 3113.7 towards -2850.7, 3115.2
+26:33  something in the way at -2855.4, 3117.1 towards -2853.9, 3118.4
+26:35  something in the way at -2856.8, 3118.9 towards -2855.5, 3120.0
+26:38  something in the way at -2863.6, 3126.9 towards -2861.9, 3128.0
+26:40  something in the way at -2864.9, 3128.4 towards -2863.5, 3129.6
+26:46  L13  event   A Year and a Day: He has picked it up again. It is nobody's chair, and he takes very good care of it. (good)
+29:23  L13  foe     Item Forty
+track -2983,2995 -2984,2994 -2984,2994 -2984,3004 -2975,3035 -2972,3066 -2977,3078 -2977,3078 -2977,3078 -2977,3078 -2977,3078 -2977,3078 -2977,3078 -2971,3086 -2971,3086 -2971,3086 -2966,3083 -2966,3083 -2966,3083 -2977,3078 -2977,3078 -2977,3078 -2977,3061 -2977,3061 -2977,3061 -2964,3075 -2958,3091 -2958,3091 -2958,3091 -2980,3091 -3010,3101 -3019,3106 -3019,3106 -3019,3110 -3046,3121 -3052,3111 -3059,3101 -3065,3092 -3073,3065 -3073,3045 -3061,3033 -3053,3021 -3045,3011 -3041,3008 -3030,3001 -3009,2993 -2997,2987 -3010,2982 -3040,2994 -3073,2997 -3106,2997 -3137,2997 -3154,3004 -3156,3006 -3160,3008 -3162,3011 -3166,3014 -3166,3014 -3167,3005 -3167,3007 -3168,3002 -3181,2991 -3190,2988 -3189,2988 -3189,2990 -3189,2990 -3189,2990 -3189,2990 -3194,3009 -3215,3034 -3219,3063 -3218,3062 -3225,3049 -3246,3025 -3262,3022 -3261,3023 -3261,3023 -3264,3024 -3263,3025 -3272,3022 -3271,3031 -3274,3046 -3273,3043 -3273,3043 -3273,3043 -3289,3052 -3291,3055 -3307,3064 -3307,3064 -3307,3064 -3307,3064 -3307,3064 -3304,3072 -3293,3083 -3293,3083 -3284,3104 -3283,3103 -3291,3115 -3290,3115 -3290,3115 -3290,3115 -3290,3115 -3290,3115 -3300,3110 -3327,3090 -3349,3066 -3355,3059 -3358,3055 -3358,3055 -3358,3055 -3358,3055 -3358,3055 -3358,3055 -3358,3057 -3358,3057 -3358,3057 -3358,3057 -3362,3052 -3355,3051 -3332,3032 -3333,3033 -3333,3033 -3333,3033 -3333,3033 -3333,3033 -3322,3016 -3319,3017 -3304,3015 -3305,3015 -3316,3015 -3344,3000 -3342,2999 -3343,2999 -3343,2999 -3355,2991 -3358,2983 -3373,3008 -3393,3031 -3410,3030 -3409,3044 -3409,3044 -3409,3044 -3409,3044 -3418,3044 -3451,3046 -3465,3053 -3463,3050 -3470,3053 -3444,3051 -3414,3037 -3396,3032 -3374,3008 -3358,2991 -3341,2990 -3308,2990 -3275,2990 -3242,2992 -3209,2992 -3176,2992 -3150,2992 -3134,2992 -3108,2992 -3075,2990 -3068,2983 -3058,2986 -3028,2990 -2996,2983 -2984,3007 -2974,3038 -2967,3070 -2968,3085 -2968,3085 -2968,3085 -2966,3083 -2966,3083 -2966,3083 -2965,3059 -2975,3027 -2985,2995 -2985,2995 -2985,2995 -2979,3013 -2969,3044 -2960,3076 -2938,3100 -2920,3127 -2916,3160 -2912,3192 -2885,3211 -2862,3212 -2831,3211 -2810,3211 -2792,3211 -2775,3210 -2753,3232 -2750,3244 -2753,3256 -2726,3266 -2700,3281 -2683,3285 -2665,3285 -2682,3272 -2699,3255 -2716,3247 -2713,3253 -2719,3247 -2744,3225 -2771,3210 -2760,3220 -2744,3227 -2720,3247 -2704,3260 -2681,3272 -2665,3285 -2680,3278 -2696,3265 -2714,3252 -2738,3230 -2766,3213 -2763,3214 -2736,3233 -2711,3255 -2709,3264 -2695,3271 -2678,3279 -2665,3285 -2652,3300 -2629,3324 -2621,3355 -2619,3365 -2617,3373 -2611,3388 -2612,3393 -2613,3395 -2613,3395 -2611,3399 -2601,3421 -2601,3421 -2590,3441 -2587,3474 -2587,3507 -2585,3519 -2585,3519 -2577,3532 -2578,3531 -2574,3538 -2587,3551 -2612,3573 -2636,3595 -2659,3619 -2682,3643 -2691,3657 -2691,3657 -2698,3652 -2700,3654 -2721,3653 -2740,3645 -2756,3638 -2756,3638 -2768,3627 -2768,3627 -2760,3633 -2758,3650 -2758,3650 -2757,3664 -2756,3667 -2756,3660 -2756,3637 -2756,3604 -2756,3576 -2756,3557 -2756,3539 -2756,3521 -2756,3503 -2756,3485 -2756,3467 -2756,3445 -2756,3427 -2756,3409 -2756,3383 -2767,3353 -2787,3328 -2811,3306 -2839,3289 -2864,3267 -2884,3242 -2902,3216 -2918,3188 -2917,3155 -2926,3124 -2945,3098 -2972,3081 -2974,3080 -2974,3080 -2971,3086 -2971,3086 -2971,3086 -2966,3076 -2975,3061 -2975,3061 -2975,3061 -2975,3061 -2974,3062 -2965,3079 -2965,3079 -2965,3079 -2992,3091 -3019,3105 -3019,3106 -3003,3103 -2992,3096 -2995,3096 -2966,3087 -2937,3101 -2909,3092 -2879,3083 -2858,3082 -2855,3091 -2852,3113 -2857,3119 -2865,3128 -2860,3144 -2846,3134 -2840,3130 -2837,3133 -2839,3133 -2841,3133 -2832,3124 -2814,3112 -2817,3118 -2817,3118 -2817,3118 -2806,3113 -2780,3094 -2754,3074 -2730,3051 -2707,3040 -2689,3040 -2691,3038 -2689,3037 -2665,3031 -2648,3025 -2624,3015 -2602,3014 -2589,3014 -2579,3001 -2573,2990 -2575,2996 -2585,3005 -2600,3019 -2613,3032 -2639,3044 -2653,3055 -2668,3068 -2700,3075 -2721,3075 -2740,3082 -2745,3085 -2760,3098 -2752,3117
+
+mage: level 13 after 30 min, 0 deaths, 50 kills, 5 quests, 16851 coins; xp discovery 1580, quest 8395, objective 1370, kill 7217
+levels: 12 at 0:00  12 at 0:00  13 at 24:57
+more than 3 min without news: 4:15-8:43 after Longreed; 8:43-14:18 after Perrin Stool; 16:08-19:09 after Driftjaw; 19:36-23:18 after Hurry Grappler
+time: walk 56%, fight 17%, read 11%, rest 10%, work 3%, idle 3%, dead 0%; words 8% of it all, the rest of the reading is buttons and lessons (offers 5.4%, rewards 2.6%, buttons 2.5%, shops 0.3%, lessons 0.2%); walking with nobody and nothing near 183 s
+min  walk fight read rest work  alone  where | new
+  0    14    0   39    0    0     0  Reedwick | level level 12; place Reedwick; person Nib Lantern; quest Number Eleven; person Rafe Anvil; person Wilkin Halfdoor; person Idony Threechairs; person Lysbet Arkwright; person Marget Cauldron; person The Keep Door; done Number Eleven; quest Helped to Rest; quest A Green Door
+  1     7    0   47    0    0     0  Reedwick | quest There's a Bull in Longreed; person Abel Nothing; quest For Two Roofs; quest More Quills; done A Green Door
+  2    32    0   22    0    0    12  Reedwick | quest Company for Bernard; quest The Wrong Window; person Olwen Inkhorn; quest A Little Lower; event It Has an Aspect
+  3    58    0    0    0    0    51  Reedwick | event It Has an Aspect: He has moved the wall. (good)
+  4    23   26    0    8    2     9  Reedwick, Longreed | foe Elver; foe Kettle Toad; foe Bull Bittern; place Longreed
+  5    20   22    0   16    2     0  Longreed | 
+  6    13   25    0   18    2     0  Longreed | 
+  7    15   29    0   12    1     4  Longreed | 
+  8    16   22    0   21    1     3  Longreed | person Perrin Stool
+  9     7   26    0   25    2     2  Longreed | 
+ 10    13   23    0   18    4     1  Longreed | 
+ 11    22   13    0   18    6     0  Longreed | 
+ 12    42    9    0    0    6     0  Longreed | 
+ 13    60    0    0    0    0    22  Longreed, Reedwick | 
+ 14    22    0   33    0    0     0  Reedwick | done There's a Bull in Longreed
+ 15    58    0    0    0    0     9  Reedwick, The Drift | quest One Out Since Thursday; person Jessamy Boot; person Hew Mast; person Dob Saddle; place The Drift; foe Hurrier
+ 16    49    6    0    0    5     0  The Drift | foe Driftjaw
+ 17    51    4    0    0    5     0  The Drift | 
+ 18    53    0    0    0    5     0  The Drift | 
+ 19    25   23    0   10    2     0  Hurry Bend | place Hurry Bend; foe Hurry Grappler
+ 20    32   16    0    6    4     0  Hurry Bend | 
+ 21    28   16    0    6    7     0  Hurry Bend | 
+ 22    51    0    0    6    1     7  Hurry Bend | 
+ 23    60    0    0    0    0     8  Hurry Bend, The Drift, Reedwick | event Never Stop; foe Handprint Pike; foe Ash Hound; foe Ash Levy; foe Toll Captain; foe Host Crossbow; event Never Stop: He is very pleased with you. (good); person Nele Pound
+ 24    23    0   33    0    0     0  Reedwick | done Helped to Rest; quest It's Bound to Be Blackmail; level level 13; done Company for Bernard
+ 25    31    0   24    0    0     1  Reedwick | quest Entered as Timber; quest Item, Five Items; skill Hush 3; person Kit Wicket
+ 26    52    8    0    0    0    32  Reedwick | event A Year and a Day; event A Year and a Day: He has picked it up again. It is nobody's chair, and he takes very good care of it. (good)
+ 27    28   13    0   18    1     4  Reedwick, The Drift | 
+ 28    41   18    0    0    1     2  The Drift | 
+ 29    54    5    0    0    1    15  The Drift | foe Item Forty
