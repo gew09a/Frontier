@@ -1,34 +1,88 @@
-[error] THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
 
-Material Name: toon-batch
-Material Type: MeshToonMaterial
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-Program Info Log: Fragment shader is not compiled.
+ ✓ packages/server/test/settlements.test.ts (21 tests) 15768ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 2076ms
+     ✓ counts the quests of the regions, and the work from their boards 352ms
+     ✓ only counts what happens in its own country 382ms
+     ✓ empties again when nobody comes, and a chartered one disappears altogether 354ms
+     ✓ is one where nobody hostile walks about between the houses 505ms
+   ✓ a charter (3)
+     ✓ costs, and wants ground, distance and a name 379ms
+     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 366ms
+     ✓ plants a camp there, in one go with the coins it took 1008ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 535ms
+     ✓ is for the steward, a little for helpers, and for nobody else 363ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 612ms
+     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 357ms
+     ✓ lets somebody run one place only 1066ms
+     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 355ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 657ms
+     ✓ counts what is hostile in its country for a notice 370ms
+     ✓ is where one wakes up, once one has moved in 417ms
+     ✓ sends coaches between places that have stables 2115ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 949ms
+     ✓ leave something to mend when nobody holds them 477ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 766ms
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 26ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 15522ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 11572ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 693ms
+   ✓ lie down again (3)
+     ✓ whoever bangs on the pot has them all in to supper, and they stay until nobody disturbs them any more 300ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1776ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 164ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 392ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 5608ms
+   ✓ the bestiary (106)
+     ✓ mount_wyvern: a parent before every child, weights that add up, and a skin that is closed over its bones 305ms
+     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 346ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 698ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 652ms
+ ✓ packages/client/test/director.test.ts (13 tests) 11ms
+ ✓ packages/client/test/account.test.ts (15 tests) 34ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
 
-FRAGMENT
+ ✓ packages/client/test/vale-company.test.ts (6 tests) 1187ms
+   ✓ small animals keep one company (4)
+     ✓ is there along every road of the vale, and changes with the ground 1080ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 829ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 933ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 915ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 84ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 52 ns, height 154 ns, water 325 ns, one movement step 8.4 us, planting a cell 2.1 ms (worst 276.3), wild cell 0.33 ms
 
-ERROR: 0:1290: 'near__' : identifiers containing two consecutive underscores (__) are reserved as possible future keywords
-ERROR: 0:1294: 'near__' : undeclared identifier
-ERROR: 0:1295: 'near__' : undeclared identifier
+ ✓ packages/server/test/realGround.test.ts (2 tests) 13328ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1940ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 9829ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 14190ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 13126ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 6ms
+ ✓ packages/client/test/larder.test.ts (1 test) 4137ms
+   ✓ bodies made ahead of time (1)
+     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 4135ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 7111ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2786ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2088ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2235ms
 
-  1285: 
-  1286: 
-  1287: #if defined( SETTLES ) && defined( SURFACED ) && ! defined( THRIFTY )
-  1288: if ( uRich.w > 0.0 && glowing < 0.3 && vTexN.w > 0.5 && vTexN.w < 23.5 && vViewPosition.z < 150.0 ) {
-  1289:   vec3 lookN = normalize( ( vec4( vNormal, 0.0 ) * viewMatrix ).xyz ), at_ = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
-> 1290:   float near__ = 1.0 - smoothstep( 80.0, 150.0, vViewPosition.z ), small_ = texture( uSurfTint, vec3( at_.xz / 1.9 + at_.y * 0.23, float( SURF_EARTH ) ) ).a, broad = texture( uSurfTint, vec3( at_.zx / 8.3 + at_.y * 0.07 + 0.4, float( SURF_STONE ) ) ).a;
-  1291:   vec3 around_ = uAround.w > 0.0 ? uAround.rgb : vec3( 0.10, 0.09, 0.06 ); float white = smoothstep( 0.30, 0.45, min( around_.r, min( around_.g, around_.b ) ) );
-  1292:   float top = smoothstep( 0.30, 0.80, lookN.y + ( small_ - 0.5 ) * 0.8 ) * mix( smoothstep( 0.44, 0.62, broad * 0.55 + small_ * 0.45 ), 1.0, white ) * uRich.w;
-  1293:   vec3 lies = mix( mix( around_ * 0.75, vec3( 0.080, 0.092, 0.034 ), 0.6 ), around_ * 1.05, white );
-  1294:   diffuseColor.rgb = mix(
-[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-shore-0 {"calls":94,"triangles":1837596,"programs":53,"geometries":66,"createMs":4627,"updateMs":0.153}
-[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-shore-s {"calls":79,"triangles":1615627,"createMs":4627,"updateMs":0.172}
-[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-shore-g {"calls":79,"triangles":1615665,"createMs":4627,"updateMs":0.152}
-[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
-shore-p {"calls":79,"triangles":1615559,"createMs":4627,"updateMs":0.168}
+ Test Files  18 passed (18)
+      Tests  298 passed (298)
+   Start at  20:42:28
+   Duration  102.18s (tests 80%, import 12%, transform 7%)
+
