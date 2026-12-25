@@ -21,8 +21,8 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
 };
 
 /**
- * Up to level twelve whoever stands about in the open stands alone: one of them lasts a mage twelve seconds, and two at once
- * killed her every ten minutes. Pairs keep to the camps, and to the river below the ferry, where one is told about them.
+ * Whoever stands about in the open stands alone, down to the abbey: one of them lasts a mage twelve seconds, and two at once
+ * killed her every ten minutes. Pairs keep to the camps of the first half.
  */
 export const AREAS: Readonly<Record<string, AreaDraft>> = {
   long_hedges: {
@@ -97,28 +97,28 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   old_bed: {
     name: 'The Old Bed', blurb: 'Where the Wend ran until two winters ago. The boats are still moored.', levels: [12, 13], at: by('hollowdown_ruin_2', 'n', 170, { want: 'low' }), r: 180,
-    packs: [{ who: ['unclaimed', 'unclaimed'], share: 3 }, { who: ['bell_walker'], share: 3 }, { who: ['unclaimed', 'drowned_pilgrim'], share: 3 }], every: 38,
+    packs: [{ who: ['unclaimed'], share: 4 }, { who: ['bell_walker'], share: 3 }, { who: ['drowned_pilgrim'], share: 2 }], every: 38,
     heart: 'dry_quay',
     growth: { about: [['snag', 34, 'low'], ['log', 22, 'low'], ['willow', 14]] },
     grounds: ['wreck_line*3', 'boats', 'withies*2', 'burnt_hamlet', 'paupers', 'burnt_farm'],
   },
   abbey_water: {
     name: 'The Abbey Water', blurb: 'Saint Orla\'s, up to the windows in river. At dusk one can hear the bell, from below.', levels: [13, 14], at: by('drowned_abbey'), r: 210,
-    packs: [{ who: ['bell_walker', 'bell_walker'], share: 3 }, { who: ['lay_brother'], share: 3 }, { who: ['bell_walker', 'sister_of_the_hook'], share: 3 }], every: 39,
+    packs: [{ who: ['bell_walker'], share: 4 }, { who: ['lay_brother'], share: 3 }, { who: ['sister_of_the_hook'], share: 2 }], every: 39,
     heart: 'great_abbey',
     growth: { along: 'beech', about: [['willow', 24, 'shore'], ['oak', 14]] },
     grounds: ['chapel_ruin*2', 'burial*2', 'burnt_hamlet', 'paupers', 'boats', 'wall_run*2', 'fields'],
   },
   home_farms: {
     name: 'The Home Farms', blurb: 'Six farms, all shut at noon. The people who come home to them have been dead since spring.', levels: [12, 13], at: by('oxcombe', 'n', 420, { want: ['open', 'flat'] }), r: 200,
-    packs: [{ who: ['unclaimed'], share: 3 }, { who: ['bell_walker'], share: 2 }, { who: ['ghoul', 'ghoul'], share: 3 }, { who: ['gorged_ghoul'], share: 1 }], every: 42,
+    packs: [{ who: ['unclaimed'], share: 3 }, { who: ['bell_walker'], share: 2 }, { who: ['ghoul'], share: 3 }, { who: ['gorged_ghoul'], share: 1 }], every: 42,
     heart: 'great_farm',
     growth: { along: 'poplar', about: [['appletree', 40], ['chestnut', 10]] },
     grounds: ['farm*2', 'burnt_farm*3', 'fields*4', 'hedge_lane*2', 'hamlet', 'mill'],
   },
   prize_field: {
     name: 'The Prize Field', blurb: 'Midsummer fair, four summers ago. The people went home. The animals had won, and stayed.', levels: [11, 12], at: by('hollowdown_camp_2', { want: ['flat', 'open'], within: 140 }), r: 160,
-    packs: [{ who: ['prize_sow'], share: 3 }, { who: ['prize_tup', 'prize_tup'], share: 2 }, { who: ['prize_cockerel', 'prize_cockerel'], share: 3 }, { who: ['prize_sow', 'prize_cockerel'], share: 1 }], every: 40,
+    packs: [{ who: ['prize_sow'], share: 3 }, { who: ['prize_tup'], share: 3 }, { who: ['prize_cockerel', 'prize_cockerel'], share: 1 }, { who: ['prize_cockerel'], share: 2 }], every: 40,
     heart: 'show_ring',
     growth: { along: 'chestnut', about: [['chestnut', 14], ['appletree', 16]] },
     grounds: ['travellers*2', 'sheepfold*2', 'fields*2', 'farm', 'wall_run*2', 'burnt_farm'],
@@ -148,11 +148,11 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'gallows_rise', look: 'gallows', n: 4, who: ['ghoul', 'ghoul'] },
   { area: 'barge_graves', look: 'wreck', n: 5, who: ['low_water_man', 'low_water_netter'], things: { false_lamp: 1 }, at: by('barge_graves', { want: 'shore' }) },
   { area: 'pennyfield', look: 'graves', n: 5, who: ['penny_shade'], things: { pauper_grave: 2 }, apart: 56 },
-  { area: 'old_bed', look: 'wreck', n: 4, who: ['unclaimed', 'drowned_pilgrim'] },
-  { area: 'abbey_water', look: 'ruin', n: 4, who: ['lay_brother', 'sister_of_the_hook'], things: { chapel_candle: 1 } },
-  { area: 'abbey_water', look: 'graves', n: 2, who: ['bell_walker', 'bell_walker'] },
-  { area: 'prize_field', look: 'fold', n: 4, who: ['prize_sow', 'prize_sow'], things: { show_pen: 1 }, apart: 70 },
-  { area: 'home_farms', look: 'farm', n: 4, who: ['unclaimed', 'bell_walker'], things: { shut_door: 2 }, apart: 90 },
+  { area: 'old_bed', look: 'wreck', n: 4, who: ['drowned_pilgrim'] },
+  { area: 'abbey_water', look: 'ruin', n: 4, who: ['sister_of_the_hook'], things: { chapel_candle: 1 } },
+  { area: 'abbey_water', look: 'graves', n: 2, who: ['bell_walker'] },
+  { area: 'prize_field', look: 'fold', n: 4, who: ['prize_sow'], things: { show_pen: 1 }, apart: 70 },
+  { area: 'home_farms', look: 'farm', n: 4, who: ['unclaimed'], things: { shut_door: 2 }, apart: 90 },
 ];
 
 export const NAMED: readonly NamedDraft[] = [
@@ -161,7 +161,7 @@ export const NAMED: readonly NamedDraft[] = [
   { enemy: 'eldest_aunt', level: 11, area: 'nine_aunts', look: 'stones', at: by('nine_aunts') },
   { enemy: 'grumbald', level: 12, area: 'wether_tor', look: 'fold', at: by('wether_tor') },
   { enemy: 'mother_midden', level: 12, area: 'gallows_rise', look: 'warrens' },
-  { enemy: 'jess_low_water', level: 12, area: 'barge_graves', look: 'tents', guards: ['low_water_netter'], at: by('barge_graves', { want: 'shore' }) },
+  { enemy: 'jess_low_water', level: 12, area: 'barge_graves', look: 'tents', at: by('barge_graves', { want: 'shore' }) },
   { enemy: 'lady_marigold', level: 12, area: 'prize_field', look: 'fold' },
   { enemy: 'almoner', level: 13, area: 'pennyfield', look: 'barrow' },
   { enemy: 'old_ferryman', level: 14, area: 'abbey_water', look: 'jetty', at: by('abbey_water', { want: 'shore', within: 170 }) },
@@ -173,6 +173,6 @@ export const NAMED: readonly NamedDraft[] = [
 export const PATROLS: readonly PatrolDraft[] = [
   { who: ['tollman', 'tollman'], level: 9, from: 'long_hedges', to: 'sheepwalks' },
   { who: ['low_water_man', 'low_water_netter'], level: 11, from: 'barge_graves', to: 'osiers' },
-  { who: ['ghoul', 'ghoul', 'ghoul'], level: 12, from: 'home_farms', to: 'old_bed' },
-  { who: ['bell_walker', 'bell_walker'], level: 13, from: 'abbey_water', to: 'old_bed' },
+  { who: ['ghoul', 'ghoul'], level: 12, from: 'home_farms', to: 'old_bed' },
+  { who: ['bell_walker'], level: 13, from: 'abbey_water', to: 'old_bed' },
 ];
