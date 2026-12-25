@@ -1,3 +1,4 @@
+import { cos, hypot, sin } from '../exact.ts';
 import { extentOf, type Drawn, type Ground, type Trouble } from './drawn.ts';
 
 /** Belongs on the water: how much of what it covers has to lie over it at least, and whether one walks on it. */
@@ -27,7 +28,7 @@ export function onWater(list: readonly Drawn[], g: Ground, aground: (d: Drawn) =
   const out: Trouble[] = [];
   for (const d of list) {
     const rule = AFLOAT.find(([re]) => re.test(d.kind)), e = extentOf(d); if (!rule && WET.test(d.kind)) continue;
-    const [u0, u1, v0, v1] = coverOf(d), c = Math.cos(d.yaw), n = Math.sin(d.yaw); let over = 0, level: number | null = null, bed = Infinity;
+    const [u0, u1, v0, v1] = coverOf(d), c = cos(d.yaw), n = sin(d.yaw); let over = 0, level: number | null = null, bed = Infinity;
     for (let i = 0; i < 25; i++) { const u = (u0 + ((u1 - u0) * ((i % 5) + 0.5)) / 5) * d.sx, v = (v0 + ((v1 - v0) * (Math.floor(i / 5) + 0.5)) / 5) * d.sz, x = d.x + u * c + v * n, z = d.z - u * n + v * c, w = g.water(x, z); if (w !== null) { over++; level = Math.max(level ?? -Infinity, w); bed = Math.min(bed, g.height(x, z)); } }
     const all = 25;
     if (rule) {
@@ -53,9 +54,9 @@ export function courses(list: readonly Course[], g: Ground, o: { spring(x: numbe
     if (!o.spring(a.x, a.z) && !o.edge(a.x, a.z)) say(c, a.x, a.z, 1, 'comes from nowhere');
     if (!o.edge(b.x, b.z) && (still === null || Math.abs(still - b.y) > 0.12)) say(c, b.x, b.z, 1, still === null ? 'ends on dry land' : `ends ${(b.y - still).toFixed(1)} m over the lake`);
     // A pool at the end of it is not the lake: from there it has to go on over water until it is deeper than a brook.
-    if (!o.edge(b.x, b.z)) for (let far = 1, l = Math.hypot(o.into.x - b.x, o.into.z - b.z); far < l; far++) { const x = b.x + ((o.into.x - b.x) * far) / l, z = b.z + ((o.into.z - b.z) * far) / l, w = g.water(x, z); if (w === null) { say(c, x, z, 1, `is cut off from the lake by land ${far} m after its end`); break; } if (w - g.height(x, z) > 1.2) break; }
+    if (!o.edge(b.x, b.z)) for (let far = 1, l = hypot(o.into.x - b.x, o.into.z - b.z); far < l; far++) { const x = b.x + ((o.into.x - b.x) * far) / l, z = b.z + ((o.into.z - b.z) * far) / l, w = g.water(x, z); if (w === null) { say(c, x, z, 1, `is cut off from the lake by land ${far} m after its end`); break; } if (w - g.height(x, z) > 1.2) break; }
     for (let i = 0; i < c.points.length; i++) {
-      const p = c.points[i]!, q = c.points[Math.min(i + 1, c.points.length - 1)]!, r = c.points[Math.max(0, i - 1)]!, l = Math.hypot(q.x - r.x, q.z - r.z) || 1, nx = -(q.z - r.z) / l, nz = (q.x - r.x) / l, lake = o.still(p.x, p.z);
+      const p = c.points[i]!, q = c.points[Math.min(i + 1, c.points.length - 1)]!, r = c.points[Math.max(0, i - 1)]!, l = hypot(q.x - r.x, q.z - r.z) || 1, nx = -(q.z - r.z) / l, nz = (q.x - r.x) / l, lake = o.still(p.x, p.z);
       if (q.y > p.y + 0.01) say(c, p.x, p.z, q.y - p.y, `runs uphill by ${(q.y - p.y).toFixed(2)} m`);
       if (g.height(p.x, p.z) > p.y - 0.1) say(c, p.x, p.z, g.height(p.x, p.z) - p.y, 'has no water in its bed');
       if (lake !== null && Math.abs(lake - p.y) < 0.6) continue;

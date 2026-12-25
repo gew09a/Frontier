@@ -1,3 +1,4 @@
+import { cos, sin } from '../exact.ts';
 import type { BiomeId } from '../continent/api.ts';
 import type { Rng } from '../rng.ts';
 import type { Piece } from './draft.ts';
@@ -30,7 +31,7 @@ export const REMAINS: readonly Remains[] = [
   // ── Where somebody fought, or prayed ──
   { name: 'line that did not hold', often: 3, pieces: (r) => [['spike_wall', -4.2, 0, 0.2], ['spike_wall', 0, 0.8, j(r, 0.2)], ['spike_wall', 4.4, -0.4, -0.3], ['weapon_rack', 1.4, -2.6, any(r)], ...(r() < 0.5 ? [['war_banner', -2, -2.4, j(r, 0.4)] as Piece] : [['bone_pile', -2, -2.2, any(r)] as Piece])] },
   { name: 'heap of bones', often: 2, by: 'offroad', pieces: (r) => [['bone_pile', 0, 0, any(r)], ['bone_pile', 2.2, 1.2 + j(r, 0.6), any(r), 0.8], ...(r() < 0.4 ? [['cage', -2.8, -0.6, any(r)] as Piece] : [])] },
-  { name: 'stones on end', often: 2, by: 'offroad', pieces: (r) => Array.from({ length: 4 + Math.floor(r() * 3) }, (_, i): Piece => { const a = i * 1.15 + j(r, 0.3), d = 3.2 + r() * 2; return ['gravestone', Math.sin(a) * d, Math.cos(a) * d, any(r), 2 + r() * 1.1]; }) },
+  { name: 'stones on end', often: 2, by: 'offroad', pieces: (r) => Array.from({ length: 4 + Math.floor(r() * 3) }, (_, i): Piece => { const a = i * 1.15 + j(r, 0.3), d = 3.2 + r() * 2; return ['gravestone', sin(a) * d, cos(a) * d, any(r), 2 + r() * 1.1]; }) },
   { name: 'saint without a chapel', often: 1, pieces: (r) => [['angel_statue', 0, 0, 0], ['ruin_wall', -4.4, -1.4, 1.3], ['candle_cluster', 1.2, 1.4], ['rubble', 3.2, -1.8, any(r)]] },
   { name: 'thorns grown over it', often: 2, by: 'offroad', pieces: (r) => [['thorn_wall', -2.6, 0, 0.3], ['thorn_wall', 2, 1, -0.4 + j(r, 0.3)], ['rubble', 0, -2.2, any(r)], ['crates', 3.8, -1.6, any(r)]] },
 ];

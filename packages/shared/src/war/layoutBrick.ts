@@ -1,3 +1,4 @@
+import { cos, sin } from '../exact.ts';
 import { contRoadDistance } from '../continent/index.ts';
 import type { StructureKind } from '../frontier/layout.ts';
 import { depthAt, type Spot } from '../realm/ground.ts';
@@ -41,13 +42,13 @@ export function works(s: Sheet): void {
 // ── Strongholds ─────────────────────────────────────────────────────────────────
 /** Where a line across the yard meets the wall, on paper. */
 function across(s: Sheet, line: readonly Spot[], ahead: number): readonly [number, number] | null {
-  const { at } = s.p, c = Math.cos(at.yaw), n = Math.sin(at.yaw), on = line.map((q) => ({ r: (q.x - at.x) * c - (q.z - at.z) * n, a: (q.x - at.x) * n + (q.z - at.z) * c })), hits: number[] = [];
+  const { at } = s.p, c = cos(at.yaw), n = sin(at.yaw), on = line.map((q) => ({ r: (q.x - at.x) * c - (q.z - at.z) * n, a: (q.x - at.x) * n + (q.z - at.z) * c })), hits: number[] = [];
   on.forEach((a, i) => { const b = on[(i + 1) % on.length]!; if (a.a > ahead !== b.a > ahead) hits.push(a.r + ((ahead - a.a) / (b.a - a.a)) * (b.r - a.r)); });
   return hits.length === 2 ? [Math.min(...hits), Math.max(...hits)] : null;
 }
 export function stronghold(s: Sheet): void {
   const { p, def, rng } = s, R = Math.max(46, Math.min(74, def.r * 0.94)), k = R / 70, flip = rng() < 0.5 ? -1 : 1, line = cornersOf(p, R), gates = wallRound(p, BRICK, line); s.gates.push(...gates); p.yard = line;
-  const g = gates[0]!, c = Math.cos(def.yaw), n = Math.sin(def.yaw), gx = (g.x - def.x) * c - (g.z - def.z) * n, gz = (g.x - def.x) * n + (g.z - def.z) * c;
+  const g = gates[0]!, c = cos(def.yaw), n = sin(def.yaw), gx = (g.x - def.x) * c - (g.z - def.z) * n, gz = (g.x - def.x) * n + (g.z - def.z) * c;
   // The second wall: whoever has come through the first has shown what he can do.
   const mid = -R * 0.16, cut = across(s, line, mid), ix = cut ? Math.max(cut[0] + 9, Math.min(cut[1] - 9, gx * 0.4 + near(rng, 5))) : 0;
   if (cut) {

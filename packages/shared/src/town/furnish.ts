@@ -1,8 +1,9 @@
+import { cos, sin } from '../exact.ts';
 import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import { mulberry32, type Rng } from '../rng.ts';
 import { LOW } from './kinds.ts';
 import { widthAt } from './plots.ts';
-import { Grid, alongYaw, areaOf, clash, cornersOf, far, from, mix, seenFrom, within, type Pt, type Rect } from './shape.ts';
+import { hypot, Grid, alongYaw, areaOf, clash, cornersOf, far, from, mix, seenFrom, within, type Pt, type Rect } from './shape.ts';
 import type { Boundary, Door, Patch, Path, Placed, Plot, TownInput, TownLand } from './types.ts';
 import type { TreeSpot } from './trees.ts';
 
@@ -19,21 +20,24 @@ export const halvesOf = (kind: StructureKind, s = 1): { hx: number; hz: number }
 export class Ground {
   readonly structures: Placed[] = []; readonly small: Placed[] = []; readonly trees: TreeSpot[] = []; readonly paths: Path[] = []; readonly patches: Patch[] = [];
   readonly doors = new Map<string, Door>();
-  private readonly boxes = new Grid<{ q: readonly Pt[]; flat: boolean }>(10); private readonly kept = new Grid<{ x: number; z: number; r: number }>(10); private readonly counts = new Map<string, number>();
+  private readonly boxes = new Grid<{ q: readonly Pt[]; flat: boolean; x: number; z: number; r: number; seen: number }>(10); private asked = 0; private readonly kept = new Grid<{ x: number; z: number; r: number }>(10); private readonly counts = new Map<string, number>();
   readonly land: TownLand; /** Metres to the edge of the nearest street. */ readonly edge: (p: Pt) => number;
   constructor(land: TownLand, edge: (p: Pt) => number = () => 9) { this.land = land; this.edge = edge; }
   /** The same point, moved off the street if it is not so far from it. */
-  private off(p: Pt, want: number): Pt { let { x, z } = p; for (let i = 0; i < 3; i++) { const e = this.edge({ x, z }); if (e >= want) break; const gx = this.edge({ x: x + 0.3, z }) - this.edge({ x: x - 0.3, z }), gz = this.edge({ x, z: z + 0.3 }) - this.edge({ x, z: z - 0.3 }), l = Math.hypot(gx, gz); if (l < 0.01) break; x += (gx / l) * (want - e); z += (gz / l) * (want - e); } return { x, z }; }
+  private off(p: Pt, want: number): Pt { let { x, z } = p; for (let i = 0; i < 3; i++) { const e = this.edge({ x, z }); if (e >= want) break; const gx = this.edge({ x: x + 0.3, z }) - this.edge({ x: x - 0.3, z }), gz = this.edge({ x, z: z + 0.3 }) - this.edge({ x, z: z - 0.3 }), l = hypot(gx, gz); if (l < 0.01) break; x += (gx / l) * (want - e); z += (gz / l) * (want - e); } return { x, z }; }
   /** Nobody puts anything here: before a door, round a stone, where the dead wake up. */
   keep(x: number, z: number, r: number): void { this.kept.round({ x, z, r }, { x, z }, r + 1); }
   free(r: Rect, gap = 0.12, flat = false): boolean {
-    const q = cornersOf(r, gap); for (const p of [r, ...q, from(r, r.hx, 0), from(r, -r.hx, 0), from(r, 0, r.hz), from(r, 0, -r.hz)]) for (const o of this.boxes.at(p.x, p.z)) if (!(flat && o.flat) && clash(q, o.q, 0)) return false;
+    // Nine looks round it, and whatever turns up in more than one of them is asked only once.
+    const q = cornersOf(r, gap), me = ++this.asked, wide = hypot(r.hx + gap, r.hz + gap) + 0.001, c = cos(r.yaw), s = sin(r.yaw);
+    const met = (x: number, z: number): boolean => { const l = this.boxes.at(x, z); for (let i = 0; i < l.length; i++) { const o = l[i]!; if (o.seen === me) continue; o.seen = me; if (flat && o.flat) continue; const dx = o.x - r.x, dz = o.z - r.z, t = o.r + wide; if (dx * dx + dz * dz <= t * t && clash(q, o.q, 0)) return true; } return false; };
+    if (met(r.x, r.z) || met(q[0].x, q[0].z) || met(q[1].x, q[1].z) || met(q[2].x, q[2].z) || met(q[3].x, q[3].z) || met(r.x + c * r.hx, r.z - s * r.hx) || met(r.x - c * r.hx, r.z + s * r.hx) || met(r.x + s * r.hz, r.z + c * r.hz) || met(r.x - s * r.hz, r.z - c * r.hz)) return false;
     return flat || !this.shut(r);
   }
-  private shut(r: Rect): boolean { for (const p of [r, ...cornersOf(r)]) for (const k of this.kept.at(p.x, p.z)) { const [u, v] = seenFrom(r, k); if (Math.hypot(Math.max(0, Math.abs(u) - r.hx), Math.max(0, Math.abs(v) - r.hz)) < k.r) return true; } return false; }
+  private shut(r: Rect): boolean { for (const p of [r, ...cornersOf(r)]) for (const k of this.kept.at(p.x, p.z)) { const [u, v] = seenFrom(r, k); if (hypot(Math.max(0, Math.abs(u) - r.hx), Math.max(0, Math.abs(v) - r.hz)) < k.r) return true; } return false; }
   /** So much room round a point? */
   room(x: number, z: number, r: number): boolean { return this.free({ x, z, hx: r, hz: r, yaw: 0 }, 0); }
-  block(r: Rect, flat = false): void { const q = cornersOf(r), xs = q.map((p) => p.x), zs = q.map((p) => p.z); this.boxes.add({ q, flat }, Math.min(...xs) - 2.5, Math.min(...zs) - 2.5, Math.max(...xs) + 2.5, Math.max(...zs) + 2.5); }
+  block(r: Rect, flat = false): void { const q = cornersOf(r), xs = q.map((p) => p.x), zs = q.map((p) => p.z); this.boxes.add({ q, flat, x: r.x, z: r.z, r: hypot(r.hx, r.hz), seen: 0 }, Math.min(...xs) - 2.5, Math.min(...zs) - 2.5, Math.max(...xs) + 2.5, Math.max(...zs) + 2.5); }
   /** Puts it there, if there is room. `any`: whatever stands there. */
   put(kind: StructureKind, x: number, z: number, yaw: number, o: { s?: number; seed?: number; gap?: number; any?: boolean; /** Whatever small thing is in the way, but not another house. */ sure?: boolean; large?: boolean; more?: Partial<Placed> } = {}): Placed | null {
     const s = o.s ?? 1, box: Rect = { x, z, yaw, ...halvesOf(kind, s) }, flat = FOOTPRINTS[kind].k === 'none' && kind !== 'alley_arch';
@@ -100,7 +104,7 @@ function yardRound(g: Ground, p: Plot, o: TownInput, r: Rng, y: Yard, h: Stood, 
   for (const t of [0, 0.25, 0.5, 0.75]) { const c = at(entry + (h.du - entry) * t, h.dv * t); g.keep(c.x, c.z, 0.75); }
   const stock = byre && (!large || r() < 0.4) && w > 12 ? stand(g, p, foreign ? o.homes![(p.id * 3 + 2) % o.homes!.length]! : 'byre', byre[0], byre[1], byre[2], { seed: y.seed(), gap: 0.25, mute: true }) : null, box = [-half + 1.4, half - 1.4, 1.6, end - 1.2] as const, near = stock ? [Math.min(stock.du, stock.u) - 2, Math.max(stock.du, stock.u) + 2, Math.min(stock.dv, stock.v) - 2, stock.dv + 2.5] as const : box;
   // A few cabbages and something against coughs, right by the door.
-  { const c = Math.cos(h.turn), q = Math.sin(h.turn), along = h.du < h.u + 0.01 ? 1 : -1; for (const k of [2.3, -2.4, 3.2]) { const u = h.du + c * k * along + q * -0.35, v = h.dv + q * k * along - c * -0.35; if (y.put('herb_patch', u, v, h.turn, 1, 0.05)) break; } }
+  { const c = cos(h.turn), q = sin(h.turn), along = h.du < h.u + 0.01 ? 1 : -1; for (const k of [2.3, -2.4, 3.2]) { const u = h.du + c * k * along + q * -0.35, v = h.dv + q * k * along - c * -0.35; if (y.put('herb_patch', u, v, h.turn, 1, 0.05)) break; } }
   y.strew('dung_heap', near, undefined, 0.85 + r() * 0.3); y.strew('log_pile', box, h.turn + Math.PI / 2); if (r() < 0.62) y.strew(r() < 0.5 ? 'cart' : 'hand_cart', box); if (r() < 0.55) y.strew('haystack', box, 0, 0.72 + r() * 0.2); if (r() < 0.7) y.strew('hen_house', box); y.strew('chop_block', box); if (stock || r() < 0.4) y.strew('trough', near); if (r() < 0.5) y.strew('rain_barrel', box); if (r() < 0.35) y.strew('wash_line', box); if (r() < 0.3) y.strew('sack_heap', box);
   // Against the lane whatever keeps the pigs in, with a gap for the cart.
   const kindOf: Boundary = p.seed % 3 === 0 ? 'low_wall' : 'wattle'; g.run(kindOf, at(-w / 2 + 0.2, 0.35), at(entry - 1.5, 0.35), p.seed); g.run(kindOf, at(entry + 1.5, 0.35), at(w / 2 - 0.2, 0.35), p.seed + 3);
@@ -230,7 +234,7 @@ function manor(g: Ground, p: Plot, o: TownInput, r: Rng): void {
 
 /** Ground on which nobody has put enough: what comes up by itself, and nobody minds. */
 export function overgrown(g: Ground, p: Plot, r: Rng): void {
-  const has = [...g.structures, ...g.small].filter((s) => far(s, p) < 45 && within(p.quad, s.x, s.z)).length + g.trees.filter((t) => within(p.quad, t.x, t.z)).length; let more = Math.ceil(areaOf(p.quad) / 60) - has;
+  const here = (l: readonly Placed[]): number => { let n = 0; for (const s of l) if (Math.abs(s.x - p.x) < 45 && Math.abs(s.z - p.z) < 45 && far(s, p) < 45 && within(p.quad, s.x, s.z)) n++; return n; }, has = here(g.structures) + here(g.small) + g.trees.filter((t) => within(p.quad, t.x, t.z)).length; let more = Math.ceil(areaOf(p.quad) / 60) - has;
   for (let i = 0; i < 24 && more > 0; i++) { const u = 0.08 + r() * 0.84, v = 0.12 + r() * 0.8, q = mix(mix(p.quad[0], p.quad[1], u), mix(p.quad[3], p.quad[2], u), v); if (r() < 0.35 ? g.tree(q.x, q.z, 'about', r(), 1) : g.put('garden_bush', q.x, q.z, r() * 6, { seed: Math.floor(r() * 1e6), gap: 0.15 })) more--; }
   // Where the house has left no more than a strip behind it, a barrel against the wall.
   for (let i = 0; i < 40 && more > 0; i++) { const q = mix(mix(p.quad[0], p.quad[1], 0.04 + r() * 0.92), mix(p.quad[3], p.quad[2], 0.04 + r() * 0.92), i % 3 ? 0.84 + r() * 0.14 : r()); if (g.put(i % 2 ? 'rain_barrel' : 'garden_bush', q.x, q.z, r() * 6, { s: i % 2 ? 1 : 0.6, seed: Math.floor(r() * 1e6), gap: 0.02 })) more--; }

@@ -1,3 +1,4 @@
+import { atan2, cos, hypot, sin } from '../exact.ts';
 import type { Site } from '../continent/api.ts';
 import { contRoadDistance, contRoads } from '../continent/index.ts';
 import type { Structure, StructureKind } from '../frontier/layout.ts';
@@ -64,8 +65,8 @@ function streetsAt(site: Site, r: number, rng: Rng): Street[] {
   for (const road of contRoads()) {
     let run: Spot[] = [];
     const flush = (): void => { if (run.length > 4) out.push({ points: run, half: road.half }); run = []; };
-    for (const p of road.points.length > 1 && road.points.some((q) => Math.hypot(q.x - site.x, q.z - site.z) < r + 60) ? evenly(road.points, 2) : []) {
-      const d = Math.hypot(p.x - site.x, p.z - site.z);
+    for (const p of road.points.length > 1 && road.points.some((q) => hypot(q.x - site.x, q.z - site.z) < r + 60) ? evenly(road.points, 2) : []) {
+      const d = hypot(p.x - site.x, p.z - site.z);
       if (!near || d < near.d) near = { p, d };
       if (d < r + 14) run.push(p); else flush();
     }
@@ -73,8 +74,8 @@ function streetsAt(site: Site, r: number, rng: Rng): Street[] {
   }
   // Nothing passes close enough: a lane from the road to the middle and on, or one of its own.
   if (!near || near.d > 9) {
-    const yaw = near && near.d < r + 30 ? Math.atan2(near.p.x - site.x, near.p.z - site.z) : site.yaw, bend = (rng() - 0.5) * 0.7, points: Spot[] = [];
-    for (let k = -r * 0.8; k <= (near && near.d < r + 30 ? near.d : r); k += 2) { const a = yaw + bend * Math.sin(k / r * 1.6); points.push({ x: site.x + Math.sin(a) * k, z: site.z + Math.cos(a) * k }); }
+    const yaw = near && near.d < r + 30 ? atan2(near.p.x - site.x, near.p.z - site.z) : site.yaw, bend = (rng() - 0.5) * 0.7, points: Spot[] = [];
+    for (let k = -r * 0.8; k <= (near && near.d < r + 30 ? near.d : r); k += 2) { const a = yaw + bend * sin(k / r * 1.6); points.push({ x: site.x + sin(a) * k, z: site.z + cos(a) * k }); }
     out.push({ points: points.filter((p) => dry(p.x, p.z)), half: 1.9, own: true });
   }
   return out;
@@ -85,11 +86,11 @@ export const HUB_R: Readonly<Record<HubDraft['kind'], number>> = { city: 95, tow
 /** How far places of a kind reach, in relation to each other: that much of the land between two of them is theirs. */
 const REACHES: Readonly<Record<HubDraft['kind'], number>> = { camp: 40, village: 95, town: 125, city: 150 };
 export function layOutHub(id: string, h: HubDraft, site: Site, others: readonly (Spot & { kind: HubDraft['kind'] })[] = []): HubPlan {
-  if (isBuilt(h)) { const near = others.filter((o) => Math.hypot(o.x - site.x, o.z - site.z) < 260); return hubOfTown(id, h, site, near.length ? { beside: near.map((o) => ({ x: o.x, z: o.z, share: Math.round((REACHES[o.kind] / REACHES[h.kind]) * 100) / 100 })) } : {}); }
+  if (isBuilt(h)) { const near = others.filter((o) => hypot(o.x - site.x, o.z - site.z) < 260); return hubOfTown(id, h, site, near.length ? { beside: near.map((o) => ({ x: o.x, z: o.z, share: Math.round((REACHES[o.kind] / REACHES[h.kind]) * 100) / 100 })) } : {}); }
   const rng = mulberry32(hashString(`hub ${id}`)), size = HUB_R[h.kind], r = Math.max(size, Math.min(site.r, size * (h.kind === 'city' ? 1.12 : 1.4))), open = { city: 15, town: 11, village: 8, camp: 5 }[h.kind], alley = h.kind === 'city' ? 1.25 : ALLEY;
   const middle: Spot = { x: site.x, z: site.z }, streets = streetsAt(site, r, rng), city = h.kind === 'city' ? cityStreets(site, r, open, streets, rng) : null, quarters = city?.quarters ?? [], boxes: Box[] = [], kept: Box[] = [], structures: Structure[] = [], doors = new Map<string, Door>(), count: Record<string, number> = {};
   if (city) streets.push(...city.streets);
-  const alongStreets = streets.flatMap((s) => s.points.map((p, i) => { const q = s.points[Math.min(i + 1, s.points.length - 1)]!, o = s.points[Math.max(0, i - 1)]!, l = Math.hypot(q.x - o.x, q.z - o.z) || 1; return { ...p, ux: (q.x - o.x) / l, uz: (q.z - o.z) / l, half: s.half, d: Math.hypot(p.x - middle.x, p.z - middle.z) }; }));
+  const alongStreets = streets.flatMap((s) => s.points.map((p, i) => { const q = s.points[Math.min(i + 1, s.points.length - 1)]!, o = s.points[Math.max(0, i - 1)]!, l = hypot(q.x - o.x, q.z - o.z) || 1; return { ...p, ux: (q.x - o.x) / l, uz: (q.z - o.z) / l, half: s.half, d: hypot(p.x - middle.x, p.z - middle.z) }; }));
   const streetGap = (b: Box, wide = 0): number => alongStreets.reduce((m, p) => Math.min(m, Math.abs(p.x - b.x) > 22 || Math.abs(p.z - b.z) > 22 ? m : beyondBox(b, p.x, p.z) - p.half - wide), 99);
   const put = (kind: StructureKind, b: Box, s = 1): void => { structures.push({ kind, x: b.x, z: b.z, yaw: b.yaw, s, seed: Math.floor(rng() * 1e9) }); boxes.push(b); };
   const level = (b: Box, most: number): boolean => { const e = Math.max(b.hx, b.hz); return dry(b.x, b.z) && [[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([i, k]) => { const p = beside(b, b.hx * i!, b.hz * k!); return dry(p.x, p.z); }) && unevenness(b.x, b.z, e) < most; };
@@ -105,38 +106,38 @@ export function layOutHub(id: string, h: HubDraft, site: Site, others: readonly 
     const middle = quarters.length > 0 && already >= most ? quarters[(already - most) % quarters.length]! : square, open = middle === square ? wide : 8;
     let done = false;
     for (let i = 0; i < 90 && !done; i++) {
-      const a = rng() * Math.PI * 2, d = from === 0 && i === 0 ? 0 : from + (i / 90) * open, b: Box = { x: middle.x + Math.sin(a) * d, z: middle.z + Math.cos(a) * d, hx, hz, yaw: a + Math.PI };
+      const a = rng() * Math.PI * 2, d = from === 0 && i === 0 ? 0 : from + (i / 90) * open, b: Box = { x: middle.x + sin(a) * d, z: middle.z + cos(a) * d, hx, hz, yaw: a + Math.PI };
       if (streetGap(b) < 0.5 || !free(b, 1.5) || !level(b, 1)) continue;
       put(kind, b); doors.set(name(kind), { ...beside(b, 0, hz + 1.3), yaw: b.yaw }); done = true;
     }
   }
   // Its waystone, facing the middle: every hub has one, so the generator keeps the place.
   let stone: Door = { x: middle.x + open * 0.7, z: middle.z, yaw: -Math.PI / 2 };
-  for (let i = 0; i < 72; i++) { const a = i * 2.4 + 0.7, d = open * 0.62 + i * 0.06, b: Box = { x: middle.x + Math.sin(a) * d, z: middle.z + Math.cos(a) * d, hx: 1, hz: 1, yaw: a + Math.PI }; if (streetGap(b) > 0.4 && free(b, 1.6) && level(b, 1)) { stone = { x: b.x, z: b.z, yaw: b.yaw }; break; } }
+  for (let i = 0; i < 72; i++) { const a = i * 2.4 + 0.7, d = open * 0.62 + i * 0.06, b: Box = { x: middle.x + sin(a) * d, z: middle.z + cos(a) * d, hx: 1, hz: 1, yaw: a + Math.PI }; if (streetGap(b) > 0.4 && free(b, 1.6) && level(b, 1)) { stone = { x: b.x, z: b.z, yaw: b.yaw }; break; } }
   kept.push({ ...stone, hx: 1, hz: 1 });
   quarters.forEach((q, i) => { kept.push({ ...q, hx: 6, hz: 6, yaw: 0 }); doors.set(i ? `quarter#${i + 1}` : 'quarter', { x: q.x + 4.5, z: q.z, yaw: -Math.PI / 2 }); });
   // ── Along the streets, the first ones nearest to the middle ──
   // Every place has a side it has grown to, and one where nobody wanted to live.
   const [lean, pull, side, waist] = [rng() * Math.PI * 2, 0.12 + rng() * 0.14, rng() * Math.PI * 2, 0.08 + rng() * 0.12];
-  const out = (x: number, z: number): number => { const a = Math.atan2(x - middle.x, z - middle.z); return Math.hypot(x - middle.x, z - middle.z) / (1 + pull * Math.sin(a + lean) + waist * Math.sin(2 * a + side)); };
+  const out = (x: number, z: number): number => { const a = atan2(x - middle.x, z - middle.z); return hypot(x - middle.x, z - middle.z) / (1 + pull * sin(a + lean) + waist * sin(2 * a + side)); };
   const place = (kind: StructureKind): boolean => {
     // The second smith of a city has gone where the first one is not.
     const more = count[kind] ?? 0, own = quarters.length > 0 && more > 0 && !HOUSES.has(kind) ? quarters[(more - 1) % quarters.length]! : null;
     const s = kind === 'field' ? 1.2 + rng() * 0.3 : 0.96 + rng() * 0.08, { hx, hz } = sizeOf(kind, s), back = SETBACK[kind] ?? 2.8, tries: { b: Box; score: number }[] = [];
     if (OUTSIDE.has(kind)) {
-      for (let i = 0; i < 160; i++) { const a = rng() * Math.PI * 2, d = r * (0.72 + rng() * 0.75); tries.push({ b: { x: middle.x + Math.sin(a) * d, z: middle.z + Math.cos(a) * d, hx, hz, yaw: a + Math.PI + (rng() - 0.5) * 0.9 }, score: d + rng() * 30 }); }
+      for (let i = 0; i < 160; i++) { const a = rng() * Math.PI * 2, d = r * (0.72 + rng() * 0.75); tries.push({ b: { x: middle.x + sin(a) * d, z: middle.z + cos(a) * d, hx, hz, yaw: a + Math.PI + (rng() - 0.5) * 0.9 }, score: d + rng() * 30 }); }
     } else {
-      for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, d = open + hz + 1.5; tries.push({ b: { x: middle.x + Math.sin(a) * d, z: middle.z + Math.cos(a) * d, hx, hz, yaw: a + Math.PI }, score: d + rng() * 5 }); }
+      for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, d = open + hz + 1.5; tries.push({ b: { x: middle.x + sin(a) * d, z: middle.z + cos(a) * d, hx, hz, yaw: a + Math.PI }, score: d + rng() * 5 }); }
       for (const p of alongStreets) for (const side of [-1, 1]) {
         const off = (p.half + back + hz) * side + (rng() - 0.5) * 1.2 * side, x = p.x - p.uz * off, z = p.z + p.ux * off;
-        tries.push({ b: { x, z, hx, hz, yaw: Math.atan2(p.uz * side, -p.ux * side) + (rng() - 0.5) * 0.16 }, score: (own ? Math.hypot(x - own.x, z - own.z) : out(x, z)) + rng() * 6 });
+        tries.push({ b: { x, z, hx, hz, yaw: atan2(p.uz * side, -p.ux * side) + (rng() - 0.5) * 0.16 }, score: (own ? hypot(x - own.x, z - own.z) : out(x, z)) + rng() * 6 });
       }
       // Second row and back lanes, for places with more houses than street.
-      for (let i = 0; i < 120; i++) { const a = rng() * Math.PI * 2, d = open + hz + rng() * (r - open), x = middle.x + Math.sin(a) * d, z = middle.z + Math.cos(a) * d; tries.push({ b: { x, z, hx, hz, yaw: a + Math.PI + (rng() - 0.5) * 0.5 }, score: out(x, z) + 26 }); }
+      for (let i = 0; i < 120; i++) { const a = rng() * Math.PI * 2, d = open + hz + rng() * (r - open), x = middle.x + sin(a) * d, z = middle.z + cos(a) * d; tries.push({ b: { x, z, hx, hz, yaw: a + Math.PI + (rng() - 0.5) * 0.5 }, score: out(x, z) + 26 }); }
     }
     tries.sort((a, b) => a.score - b.score);
     for (const { b } of tries) {
-      const d = Math.hypot(b.x - middle.x, b.z - middle.z);
+      const d = hypot(b.x - middle.x, b.z - middle.z);
       if (d - Math.min(hx, hz) < open - 1 || (!OUTSIDE.has(kind) && d > r) || streetGap(b, kind === 'field' ? 1.5 : 0.7) < 0 || !free(b, kind === 'field' ? 1 : alley) || !level(b, kind === 'field' ? 3 : 1.7) || (wall && OUTSIDE.has(kind) && within(wall.line, b))) continue;
       put(kind, b, s);
       doors.set(name(kind), { ...beside(b, 0, hz + 1.4), yaw: b.yaw });
@@ -151,19 +152,19 @@ export function layOutHub(id: string, h: HubDraft, site: Site, others: readonly 
   const shores: Door[] = [];
   if (wanted.some((k) => AT_WATER.has(k))) for (let i = 0; i < 64; i++) {
     const a = (i / 64) * Math.PI * 2;
-    for (let d = open; d < r * 1.9; d += 2) { const x = middle.x + Math.sin(a) * d, z = middle.z + Math.cos(a) * d; if (depthAt(x, z) > 0.35) { shores.push({ x, z, yaw: a }); break; } }
+    for (let d = open; d < r * 1.9; d += 2) { const x = middle.x + sin(a) * d, z = middle.z + cos(a) * d; if (depthAt(x, z) > 0.35) { shores.push({ x, z, yaw: a }); break; } }
   }
-  shores.sort((a, b) => Math.hypot(a.x - middle.x, a.z - middle.z) - Math.hypot(b.x - middle.x, b.z - middle.z));
+  shores.sort((a, b) => hypot(a.x - middle.x, a.z - middle.z) - hypot(b.x - middle.x, b.z - middle.z));
   for (const kind of wanted.filter((k) => AT_WATER.has(k))) {
-    const at = { dock: [2.5], rowboat: [-1.5], fish_rack: [6, 9, 13] }[kind as 'dock'].flatMap((inland) => shores.map((s): Box => ({ x: s.x - Math.sin(s.yaw) * inland, z: s.z - Math.cos(s.yaw) * inland, ...sizeOf(kind), yaw: kind === 'dock' ? s.yaw : s.yaw + 0.5 }))).find((b) => free(b, 1.2));
+    const at = { dock: [2.5], rowboat: [-1.5], fish_rack: [6, 9, 13] }[kind as 'dock'].flatMap((inland) => shores.map((s): Box => ({ x: s.x - sin(s.yaw) * inland, z: s.z - cos(s.yaw) * inland, ...sizeOf(kind), yaw: kind === 'dock' ? s.yaw : s.yaw + 0.5 }))).find((b) => free(b, 1.2));
     if (at) { put(kind, at); doors.set(name(kind), { ...beside(at, 0, -(at.hz + 1.2)), yaw: at.yaw + Math.PI }); }
   }
 
-  const reach = boxes.reduce((m, b, i) => (OUTSIDE.has(structures[i]!.kind) ? m : Math.max(m, Math.hypot(b.x - middle.x, b.z - middle.z) + Math.max(b.hx, b.hz))), open + 4);
+  const reach = boxes.reduce((m, b, i) => (OUTSIDE.has(structures[i]!.kind) ? m : Math.max(m, hypot(b.x - middle.x, b.z - middle.z) + Math.max(b.hx, b.hz))), open + 4);
   wall = h.wall ? enclose(h.wall, middle, boxes.filter((_, i) => !OUTSIDE.has(structures[i]!.kind) && !AT_WATER.has(structures[i]!.kind)), streets, open, rng) : null;
   const gates: Door[] = wall ? wall.gates : [];
   if (wall) for (const w of wall.pieces) { structures.push(w); const f = sizeOf(w.kind, w.s); boxes.push({ x: w.x, z: w.z, hx: w.kind.endsWith('gate') ? 0.1 : f.hx, hz: w.kind.endsWith('gate') ? 0.1 : f.hz, yaw: w.yaw }); }
-  else for (const s of streets.filter((s) => !s.inner)) for (const [p, q] of [[s.points[0], s.points[3]], [s.points.at(-1), s.points.at(-4)]] as const) if (p && q && Math.hypot(p.x - middle.x, p.z - middle.z) > reach * 0.6) gates.push({ x: p.x, z: p.z, yaw: Math.atan2(p.x - q.x, p.z - q.z) });
+  else for (const s of streets.filter((s) => !s.inner)) for (const [p, q] of [[s.points[0], s.points[3]], [s.points.at(-1), s.points.at(-4)]] as const) if (p && q && hypot(p.x - middle.x, p.z - middle.z) > reach * 0.6) gates.push({ x: p.x, z: p.z, yaw: atan2(p.x - q.x, p.z - q.z) });
 
   // ── What belongs outside ──
   for (const kind of wanted) if (OUTSIDE.has(kind)) place(kind);
@@ -177,12 +178,12 @@ export function layOutHub(id: string, h: HubDraft, site: Site, others: readonly 
     if (s.kind === 'cottage' && h.kind !== 'camp' && rng() < 0.45) { const p = beside(b, b.hx * 0.7 * side, b.hz + 0.8); small('flower_bed', p.x, p.z, b.yaw); }
   }
   if (h.kind !== 'camp') for (const s of streets) for (let i = 4, k = 0; i < s.points.length - 2; i += 8, k++) {
-    const p = s.points[i]!, q = s.points[i + 1]!, l = Math.hypot(q.x - p.x, q.z - p.z) || 1, off = (s.half + 0.9) * (k % 2 ? 1 : -1), x = p.x - ((q.z - p.z) / l) * off, z = p.z + ((q.x - p.x) / l) * off;
-    if (Math.hypot(x - middle.x, z - middle.z) < reach + 2) small('lamp_post', x, z);
+    const p = s.points[i]!, q = s.points[i + 1]!, l = hypot(q.x - p.x, q.z - p.z) || 1, off = (s.half + 0.9) * (k % 2 ? 1 : -1), x = p.x - ((q.z - p.z) / l) * off, z = p.z + ((q.x - p.x) / l) * off;
+    if (hypot(x - middle.x, z - middle.z) < reach + 2) small('lamp_post', x, z);
   }
   for (const g of gates.slice(0, 3)) {
     // Beside the road and not in it, on whichever side of the gate there is room.
-    const p = [4.6, 5.3, 6, 6.8, -4.6, -5.3, -6, -6.8].map((r) => ({ x: g.x + Math.cos(g.yaw) * r + Math.sin(g.yaw) * 4, z: g.z - Math.sin(g.yaw) * r + Math.cos(g.yaw) * 4 })).find((q) => contRoadDistance(q.x, q.z) > 2.1); if (p) small('signpost', p.x, p.z, g.yaw);
+    const p = [4.6, 5.3, 6, 6.8, -4.6, -5.3, -6, -6.8].map((r) => ({ x: g.x + cos(g.yaw) * r + sin(g.yaw) * 4, z: g.z - sin(g.yaw) * r + cos(g.yaw) * 4 })).find((q) => contRoadDistance(q.x, q.z) > 2.1); if (p) small('signpost', p.x, p.z, g.yaw);
   }
 
   // ── People ──
@@ -191,13 +192,13 @@ export function layOutHub(id: string, h: HubDraft, site: Site, others: readonly 
   for (const g of gates) for (const side of [-1, 1]) {
     if (guards.length >= (h.guards ?? 0)) break;
     // Beside the way, a few steps inside, looking out.
-    const x = g.x + Math.cos(g.yaw) * 4.4 * side - Math.sin(g.yaw) * 5, z = g.z - Math.sin(g.yaw) * 4.4 * side - Math.cos(g.yaw) * 5;
+    const x = g.x + cos(g.yaw) * 4.4 * side - sin(g.yaw) * 5, z = g.z - sin(g.yaw) * 4.4 * side - cos(g.yaw) * 5;
     if (roomFor(x, z, 0.6)) guards.push({ x, z, yaw: g.yaw });
   }
   const villagers: Spot[] = [];
-  for (let i = 0; i < 300 && villagers.length < (h.villagers ?? 0); i++) { const a = rng() * Math.PI * 2, d = 4 + rng() * reach * 0.8, x = middle.x + Math.sin(a) * d, z = middle.z + Math.cos(a) * d; if (roomFor(x, z) && villagers.every((v) => Math.hypot(v.x - x, v.z - z) > 5)) villagers.push({ x, z }); }
+  for (let i = 0; i < 300 && villagers.length < (h.villagers ?? 0); i++) { const a = rng() * Math.PI * 2, d = 4 + rng() * reach * 0.8, x = middle.x + sin(a) * d, z = middle.z + cos(a) * d; if (roomFor(x, z) && villagers.every((v) => hypot(v.x - x, v.z - z) > 5)) villagers.push({ x, z }); }
   let wake: Door = { ...middle, yaw: site.yaw };
-  for (let i = 0; i < 60; i++) { const a = i * 2.4, d = i * 0.2, x = middle.x + Math.sin(a) * d, z = middle.z + Math.cos(a) * d; if (roomFor(x, z, 1)) { wake = { x, z, yaw: a }; break; } }
+  for (let i = 0; i < 60; i++) { const a = i * 2.4, d = i * 0.2, x = middle.x + sin(a) * d, z = middle.z + cos(a) * d; if (roomFor(x, z, 1)) { wake = { x, z, yaw: a }; break; } }
   const store = doors.get('storehouse');
-  return { structures, doors, square: middle, gates, guards, villagers, wake, stone, chest: store ? { x: store.x + Math.cos(store.yaw) * 1.5, z: store.z - Math.sin(store.yaw) * 1.5, yaw: store.yaw } : null, lanes: streets.filter((s) => s.own).flatMap((s) => s.points.filter((_, i) => i % 2 === 0).map((p) => ({ x: p.x, z: p.z, r: s.half + 0.5 }))), r: wall ? Math.max(reach, wall.r) : reach };
+  return { structures, doors, square: middle, gates, guards, villagers, wake, stone, chest: store ? { x: store.x + cos(store.yaw) * 1.5, z: store.z - sin(store.yaw) * 1.5, yaw: store.yaw } : null, lanes: streets.filter((s) => s.own).flatMap((s) => s.points.filter((_, i) => i % 2 === 0).map((p) => ({ x: p.x, z: p.z, r: s.half + 0.5 }))), r: wall ? Math.max(reach, wall.r) : reach };
 }

@@ -1,3 +1,4 @@
+import { hypot } from '../exact.ts';
 import { doorsOf, hasDoor, type Keeper, type SignOf } from '../sense/doors.ts';
 import type { RegionPlan } from './plan.ts';
 
@@ -17,7 +18,7 @@ export function hangSigns(plans: readonly RegionPlan[]): void {
   for (const p of plans) {
     const keepers = [...p.people].map(([id, at]): Keeper => ({ x: at.x, z: at.z, sign: sells(p, id) })).filter((k) => k.sign !== null);
     for (const { hub } of p.places.values()) if (hub) {
-      const near = keepers.filter((k) => Math.hypot(k.x - hub.square.x, k.z - hub.square.z) < hub.r + 40), houses = hub.structures.filter((s, i) => hasDoor(s.kind) && (!hub.town || hub.open?.includes(i))), { signs } = doorsOf(houses, near);
+      const near = keepers.filter((k) => hypot(k.x - hub.square.x, k.z - hub.square.z) < hub.r + 40), houses = hub.structures.filter((s, i) => hasDoor(s.kind) && (!hub.town || hub.open?.includes(i))), { signs } = doorsOf(houses, near);
       for (const s of hub.structures) if (hasDoor(s.kind)) s.sign = signs.get(s) ?? null;
     }
   }

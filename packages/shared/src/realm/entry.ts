@@ -1,3 +1,4 @@
+import { hypot } from '../exact.ts';
 import type { RegionId } from '../continent/api.ts';
 import { REGION_IDS } from '../continent/regions.ts';
 import { contRoads, regionAt } from '../continent/index.ts';
@@ -26,14 +27,14 @@ function crossing(other: RegionId, mine: RegionId, near: Spot): Spot | undefined
   for (const r of contRoads()) for (let i = 1; i < r.points.length; i++) {
     const a = r.points[i - 1]!, b = r.points[i]!, p = regionAt(a.x, a.z), q = regionAt(b.x, b.z);
     if (!((p === other && q === mine) || (p === mine && q === other))) continue;
-    const far = Math.hypot(b.x - near.x, b.z - near.z); if (far < d) { d = far; best = { x: b.x, z: b.z }; }
+    const far = hypot(b.x - near.x, b.z - near.z); if (far < d) { d = far; best = { x: b.x, z: b.z }; }
   }
   return best;
 }
 /** Metres to the way in; Infinity where that is of no interest. */
 export function toEntry(entry: readonly Spot[], x: number, z: number): number {
   let d = Infinity;
-  for (const p of entry) { const dx = Math.abs(p.x - x), dz = Math.abs(p.z - z); if (dx < RING_M + WIDE_M && dz < RING_M + WIDE_M) d = Math.min(d, Math.hypot(dx, dz)); }
+  for (const p of entry) { const dx = Math.abs(p.x - x), dz = Math.abs(p.z - z); if (dx < RING_M + WIDE_M && dz < RING_M + WIDE_M) d = Math.min(d, hypot(dx, dz)); }
   return d;
 }
 const lowest = new WeakMap<RegionContent, number>();

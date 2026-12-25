@@ -1,3 +1,4 @@
+import { cos, hypot, sin } from '../exact.ts';
 import { aggroReach } from '../aggro.ts';
 import { contRoads } from '../continent/index.ts';
 import { ENEMIES, type EnemyId } from '../data/enemies.ts';
@@ -34,7 +35,7 @@ const roadLines = (): readonly (readonly Spot[])[] => { const of = contRoads(); 
 export function toLines(lines: readonly (readonly Spot[])[], x: number, z: number, most: number): number {
   const ix = indexOf(lines); let d = most;
   if (ix.size > 0) for (let i = Math.floor((x - d) / G); i <= Math.floor((x + d) / G); i++) for (let k = Math.floor((z - d) / G); k <= Math.floor((z + d) / G); k++) for (const [ax, az, bx, bz] of ix.get(key(i, k)) ?? []) {
-    const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), e = Math.hypot(ax + dx * t - x, az + dz * t - z);
+    const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), e = hypot(ax + dx * t - x, az + dz * t - z);
     if (e < d) d = e;
   }
   return d;
@@ -54,7 +55,7 @@ export function standOff(who: readonly EnemyId[], level: number, roam: number, w
 }
 /** The nearest spot round here that will do; null if there is none within `most` metres. */
 export function furtherBack(from: Spot, most: number, good: (x: number, z: number) => boolean): Spot | null {
-  for (let r = 3; r <= most; r += 3) { const n = Math.max(10, Math.round(r * 0.9)); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + r, x = from.x + Math.sin(a) * r, z = from.z + Math.cos(a) * r; if (good(x, z)) return { x, z }; } }
+  for (let r = 3; r <= most; r += 3) { const n = Math.max(10, Math.round(r * 0.9)); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + r, x = from.x + sin(a) * r, z = from.z + cos(a) * r; if (good(x, z)) return { x, z }; } }
   return null;
 }
 
@@ -67,7 +68,7 @@ export const TOWN_QUIET_M = 40;
 export interface Peaceful extends Spot { r: number; town: boolean; fields?: number }
 /** Metres from the last fence of the nearest town, less than nothing inside; the end of its fields counts as thirty-six. */
 export function fromTowns(safe: readonly Peaceful[], x: number, z: number): number {
-  let d = Infinity; for (const s of safe) if (s.town) { const e = Math.hypot(s.x - x, s.z - z); d = Math.min(d, e - s.r + 7, e - (s.fields ?? 0) + TOWN_QUIET_M - 4); } return d;
+  let d = Infinity; for (const s of safe) if (s.town) { const e = hypot(s.x - x, s.z - z); d = Math.min(d, e - s.r + 7, e - (s.fields ?? 0) + TOWN_QUIET_M - 4); } return d;
 }
 /** So far from that fence a group has its place that attacks: whoever weeds the last bed is not noticed either. */
 export const standOffTown = (who: readonly EnemyId[], level: number, roam: number, wide = widthOf(who)): number => Math.max(TOWN_QUIET_M + wide, standOff(who, level, roam, wide));
