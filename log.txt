@@ -1,45 +1,4 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 9815ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 4360ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1164ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 385ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 3704ms
- ✓ packages/shared/test/jump.test.ts (16 tests) 92ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 81ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 33ms
- ✓ packages/server/test/saving.test.ts (8 tests) 4159ms
-   ✓ the sandbox (1)
-     ✓ has no accounts and says so 4086ms
- ✓ packages/shared/test/bounds.test.ts (6 tests) 2845ms
-   ✓ once round the bounds (6)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2831ms
- ✓ packages/client/test/sense.test.ts (9 tests) 13104ms
-   ✓ Briarvale makes sense (2)
-     ✓ in every rule there is 13090ms
- ✓ packages/server/test/control.test.ts (9 tests) 15ms
- ✓ packages/server/test/townscape.test.ts (4 tests) 8871ms
-   ✓ between the houses (4)
-     ✓ every town and village has something of its own, and no more than it can carry 4632ms
-     ✓ is not where anybody lives, sells, guards or wakes up 1010ms
-     ✓ one gets through on the road 2275ms
-     ✓ a browser, which knows less, lays out the same 391ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 6ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1710ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1693ms
- ✓ packages/client/test/finds.test.ts (3 tests) 7ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 5ms
- ✓ packages/server/test/planter.test.ts (1 test) 1586ms
-   ✓ the planter (1)
-     ✓ grows exactly what the simulation would have grown, in towns and in the wild 1435ms
- ✓ packages/server/test/filenames.test.ts (1 test) 6ms
-
- Test Files  15 passed (15)
-      Tests  106 passed (106)
-   Start at  03:12:04
-   Duration  57.39s (tests 75%, import 16%, transform 9%)
-
+seed 34: 245 minutes, 10721 joins, vale npcs 223 -> 223; zones 37
+   sandbox 9/2 frontier 206/30 briarvale 670/225 continent 1579/374 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15
+   sandbox 9/2 frontier 206/30 briarvale 675/223 continent 1469/466 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 70/15
+   sandbox 9/2 frontier 206/30 briarvale 669/223 continent 2476/540 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 69/15 drowned_abbey 70/15
