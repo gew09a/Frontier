@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/quests.test.ts (8 tests) 615ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 509ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  02:25:01
+   Duration  4.18s (transform 71%, tests 15%, import 14%)
+
