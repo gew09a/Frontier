@@ -1,66 +1,19 @@
+  29.1 in
+  70.9 beech1 ["A Man With a Young Tree",2.360655339370661,null]
+  85.1 picture beech1 -3349,38.8,-112 people 1 foes 8
+  85.1 beech2 ["A Man With a Young Tree",3.200810033616424,null]
+ 102.6 picture beech2 -3349,38.8,-112 people 0 foes 8
+ 102.6 beech3 undefined
+ 114.2 picture beech3 -3349,38.8,-112 people 0 foes 8
+ 114.2 beech4 undefined
+ 125.7 picture beech4 -3349,38.8,-112 people 0 foes 9
+ 125.9 | [server] Una left
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/settlements.test.ts (21 tests) 10530ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1701ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 2433ms
-   ✓ running it (6)
-     ✓ lets somebody run one place only 513ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 387ms
-     ✓ sends coaches between places that have stables 575ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 466ms
-     ✓ leave something to mend when nobody holds them 340ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 458ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 9339ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 6350ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 380ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1775ms
- ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2183ms
-   ✓ trouble (10)
-     ✓ waits as long as it is asked to, but not for ever 1009ms
-     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 170ms
- ✓ packages/client/test/living-world.test.ts (15 tests) 99ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 45ms
- ✓ packages/server/test/homes.test.ts (6 tests) 11593ms
-   ✓ houses in the towns of the realm (6)
-     ✓ nearly all of them can be walked into from the street, and out of again 6999ms
-     ✓ whoever has to appear where a house stands appears in the street before it 3711ms
-     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 304ms
- ✓ packages/client/test/places.test.ts (5 tests) 1063ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1019ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 45 ns, height 93 ns, water 198 ns, one movement step 5.1 us, planting a cell 1.3 ms (worst 175.9), wild cell 0.20 ms
-
- ✓ packages/server/test/realGround.test.ts (2 tests) 8487ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1195ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6343ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 293ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 8915ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 8289ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
- ✓ packages/client/test/crests.test.ts (1 test) 460ms
-   ✓ roofs (1)
-     ✓ every country has something on every one of its houses, where the ridge is 459ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 4885ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 1010ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 40ms
-
- Test Files  16 passed (16)
-      Tests  244 passed (244)
-   Start at  14:04:01
-   Duration  69.61s (tests 85%, import 9%, transform 6%)
-
+beech1.jpg
+beech1.png
+beech2.jpg
+beech2.png
+beech3.jpg
+beech3.png
+beech4.jpg
+beech4.png
