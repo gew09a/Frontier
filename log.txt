@@ -1,5 +1,5 @@
-{"kind":"boss","name":"gudgeon","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":15,"secs":50.076666666666675,"low":0.2942
-{"kind":"boss","name":"scrivener","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":20,"secs":65.36250000000003,"low":0.327
-{"kind":"boss","name":"precentor","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":23,"secs":56.50652173913043,"low":0.438
-{"kind":"boss","name":"cellarer","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":9,"secs":79.48333333333333,"low":0.41737
-{"kind":"boss","name":"abbot","crew":"ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":8,"secs":76.66250000000001,"low":0.19144386
+{"kind":"pack","name":"ossuary_2","crew":"ranger","skill":"person","level":14,"rarity":"rare","n":25,"won":25,"secs":11.14,"low":0.8986951894205376,"p
+{"kind":"pack","name":"wheel_guard","crew":"ranger","skill":"person","level":14,"rarity":"rare","n":25,"won":25,"secs":15.292,"low":0.8717031503708434
+{"kind":"pack","name":"rest_walk","crew":"ranger","skill":"person","level":14,"rarity":"rare","n":25,"won":25,"secs":12.027999999999997,"low":0.913207
+{"kind":"pack","name":"rest_west","crew":"ranger","skill":"person","level":14,"rarity":"rare","n":25,"won":25,"secs":10.124,"low":0.8338300805043127,"
+{"kind":"pack","name":"rest_guard","crew":"ranger","skill":"person","level":14,"rarity":"rare","n":25,"won":25,"secs":19.712000000000003,"low":0.82238
