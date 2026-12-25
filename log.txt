@@ -1,85 +1,12 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/realm.test.ts (51 tests) 145301ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 5254ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 1599ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 1523ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10352ms
-     ✓ has something for the other two classes as well 989ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6785ms
-     ✓ has something for the other two classes as well 1045ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6137ms
-     ✓ has something for the other two classes as well 803ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7042ms
-     ✓ has something for the other two classes as well 906ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7732ms
-     ✓ has something for the other two classes as well 1644ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6642ms
-     ✓ has something for the other two classes as well 1314ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7873ms
-     ✓ has something for the other two classes as well 1578ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11066ms
-     ✓ has something for the other two classes as well 976ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5087ms
-     ✓ has something for the other two classes as well 911ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7210ms
-     ✓ has something for the other two classes as well 882ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5569ms
-     ✓ has something for the other two classes as well 858ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 4768ms
-     ✓ has something for the other two classes as well 917ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6886ms
-     ✓ has something for the other two classes as well 813ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5553ms
-     ✓ has something for the other two classes as well 897ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 4994ms
-     ✓ has something for the other two classes as well 711ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6444ms
-     ✓ has something for the other two classes as well 997ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 2110ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 517ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 463ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 453ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 690ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1296ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 711ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 812ms
-     ✓ a wave has somebody for each of those who are there 519ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 625ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 459ms
-     ✓ gives nobody the quest of another class 417ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 379ms
-     ✓ a stable takes one to every stone one has touched, its own included 505ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 426ms
-
- Test Files  1 passed (1)
-      Tests  51 passed (51)
-   Start at  18:40:50
-   Duration  148.61s (tests 98%, transform 2%)
-
+square    1 players: tick 8.9 ms (p95 14.49, p99 16.77, most 47.92), 21.26 kB/s each (most 21.26), 169.07 known (most 170)
+square   25 players: tick 10.32 ms (p95 16.27, p99 24.32, most 47.9), 26.01 kB/s each (most 26.17), 189.32 known (most 199)
+square   60 players: tick 11.38 ms (p95 18.65, p99 24.64, most 57.94), 31.21 kB/s each (most 31.3), 224.21 known (most 235)
+square  100 players: tick 11.98 ms (p95 20.79, p99 23.05, most 26.22), 42.3 kB/s each (most 42.42), 264.04 known (most 274)
+road      1 players: tick 9.83 ms (p95 14.81, p99 22.52, most 50.87), 21.52 kB/s each (most 21.52), 166.79 known (most 169)
+road     25 players: tick 10.37 ms (p95 16.34, p99 23.73, most 49.5), 33.3 kB/s each (most 33.39), 190.44 known (most 197)
+road     60 players: tick 11.38 ms (p95 19.31, p99 25.58, most 43.37), 41.97 kB/s each (most 42.13), 225.12 known (most 228)
+road    100 players: tick 12.69 ms (p95 21, p99 23.86, most 42.57), 58.64 kB/s each (most 59.03), 264.97 known (most 280)
+fight     1 players: tick 9.83 ms (p95 15.01, p99 41.86, most 47.78), 6.62 kB/s each (most 6.62), 136 known (most 136)
+fight    25 players: tick 10.7 ms (p95 16.74, p99 21.54, most 41.15), 15.09 kB/s each (most 15.19), 156.36 known (most 163)
+fight    60 players: tick 11.26 ms (p95 18.48, p99 26.28, most 50.7), 28.79 kB/s each (most 28.95), 193.56 known (most 207)
+fight   100 players: tick 12.47 ms (p95 21.42, p99 28.63, most 47.13), 42.7 kB/s each (most 42.91), 232.57 known (most 248)
