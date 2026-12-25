@@ -124,7 +124,7 @@ function sown(prop: Prop, mat: THREE.Material, count: number, reach: number, siz
   let n = 0;
   for (let tries = 0; n < count && tries < count * 40; tries++) {
     // Only where the camera ever looks.
-    const a = -2.95 + rnd() * 3.5, r = reach * rnd() ** 0.62, x = 1.6 + Math.cos(a) * r, z = 4.6 + Math.sin(a) * r;
+    const a = -3.5 + rnd() * 4.05, r = reach * rnd() ** 0.62, x = 1.6 + Math.cos(a) * r, z = 4.6 + Math.sin(a) * r;
     if (wayFrom(x, z) + (noise2(x * 0.6, z * 0.6) - 0.5) * 1.3 < 1.5 + rnd() * 0.5 || rnd() > where(x, z, r)) continue;
     const k = size[0] + (size[1] - size[0]) * rnd() ** 1.5; m.compose(p.set(x, lookoutHeight(x, z), z), q.setFromAxisAngle(up, rnd() * 6.283), s.set(k, k * high * (1 - 0.42 * smoothstep(6.5, 9.5, r)), k)); mesh.setMatrixAt(n, m);
     tone(x, z, 0, 0, soil); c.copy(hex(dark)).lerp(hex(light), rnd() * 0.75 + 0.25 * noise2(x * 0.2, z * 0.2)).lerp(soil.multiplyScalar(1.2), 0.38); mesh.setColorAt(n++, c);
@@ -140,14 +140,14 @@ export function createLookout(): EnvironmentView & { readonly height: H } {
   const knoll = new THREE.Mesh(own(a.build(false)), toonStructureMaterial()), below = new THREE.Mesh(own(b.build(false)), toonStructureMaterial()); knoll.castShadow = knoll.receiveShadow = true; still(knoll); still(below);
   const leaves = own(leafMaterial()), patches = (x: number, z: number, m: number, from: number): number => smoothstep(from, from + 0.12, noise2(x * m + 31, z * m - 12));
   for (const mesh of [
-    sown(sward(3, 7, 0.32, 0.015, 0.25, 0.5, 3), leaves, 9000, 19, [0.75, 1.4], 1, '#4a682e', '#94a24c', 1.35), sown(sward(11, 7, 0.41, 0.026, 0.38, 0.55, 5), leaves, 6500, 70, [0.95, 1.9], 2, '#4a682e', '#94a24c', 1.3, (_x, _z, r) => smoothstep(9, 17, r)),
+    sown(sward(3, 7, 0.32, 0.015, 0.25, 0.5, 3), leaves, 10500, 19, [0.75, 1.4], 1, '#527332', '#a3ad54', 1.3), sown(sward(11, 7, 0.41, 0.026, 0.38, 0.55, 5), leaves, 6500, 70, [0.95, 1.9], 2, '#4a682e', '#94a24c', 1.3, (_x, _z, r) => smoothstep(9, 17, r)),
     sown(rank(9, 0.66), leaves, 620, 34, [0.7, 1.4], 3, '#66783a', '#bdb262', 1.25, (x, z) => patches(x, z, 0.12, 0.48)), sown(clover(31), leaves, 500, 14, [0.8, 1.5], 4, '#3f6330', '#6f8c42'), sown(fern(8, 7, 0.82), leaves, 70, 17, [0.7, 1.3], 5, '#3c5c26', '#879a40', 1, (x, z) => (Math.hypot(x + 10.6, z + 4.4) < 5.5 || Math.hypot(x - 8, z + 7) < 4 ? 1 : 0)),
     sown(shrub(3), leaves, 26, 22, [0.6, 1.2], 6, '#4c6630', '#7c8f42', 1, (x, z) => patches(x, z, 0.2, 0.62)),
-    ...(['#c83a28', '#ece2c8', '#5b64c0'] as const).map((petal, i) => sown(blossoms(23 + i, 12, 1.7, 1.3, petal), leaves, 190, 24, [0.8, 1.3], 10 + i, '#ffffff', '#ffffff', 1.1, (x, z) => patches(x + i * 40, z, 0.16, 0.56))),
+    ...(['#c83a28', '#ece2c8', '#5b64c0'] as const).map((petal, i) => sown(blossoms(23 + i, 12, 1.7, 1.3, petal), leaves, 260, 20, [0.95, 1.5], 10 + i, '#ffffff', '#ffffff', 1.35, (x, z) => patches(x + i * 40, z, 0.2, 0.44))),
   ]) { own(mesh); owned.push(mesh.geometry); still(mesh); }
 
   const sky = createContinentSky(), u = sky.u, colour = (k: string, v: string): void => { (u[k]!.value as THREE.Color).set(v); };
-  colour('uHorizon', '#ecd3aa'); colour('uMid', '#b4ccd2'); colour('uHigh', '#5a8fc0'); colour('uCloud', '#fff1da'); colour('uUnder', '#a99fae'); u.uCover!.value = 0.44; u.uGlow!.value = 0.10; (u.uSun!.value as THREE.Vector3).copy(SUN); (u.uMoon!.value as THREE.Vector3).set(0, -1, 0);
+  colour('uHorizon', '#ecd3aa'); colour('uMid', '#b4ccd2'); colour('uHigh', '#5a8fc0'); colour('uCloud', '#fff1da'); colour('uUnder', '#a99fae'); u.uCover!.value = 0.56; u.uGlow!.value = 0.10; (u.uSun!.value as THREE.Vector3).copy(SUN); (u.uMoon!.value as THREE.Vector3).set(0, -1, 0);
   object.add(sky.mesh);
   const sun = new THREE.DirectionalLight('#ffd9a0', 4.3), hemi = new THREE.HemisphereLight('#bccfe8', '#94864f', 2.35), cam = sun.shadow.camera;
   sun.position.copy(SUN).multiplyScalar(60).add(new THREE.Vector3(-2, 0, -5)); sun.target.position.set(-2, 0, -5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); cam.left = cam.bottom = -19; cam.right = cam.top = 19; cam.near = 5; cam.far = 120; cam.updateProjectionMatrix();
