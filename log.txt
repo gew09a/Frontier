@@ -1,91 +1,91 @@
-levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 29:56  19 at 62:46  20 at 89:15  21 at 128:45
- 60    26   29    0    0    2     1  The Stumps | 
- 61    22   22    2    0    3     0  The Stumps | event Leaning on the House: They are coming; event Leaning on the House: Wave 1 of 3; event Leaning on the House: Wave 2 of 3; event Leaning on the Ho
- 62    41   18    0    0    1     1  The Stumps, The Speaking Stones | place The Speaking Stones; level level 19
- 63    32   10    0   16    0     0  The Speaking Stones | 
- 64    43   16    0    0    1     0  The Speaking Stones, The Named Wood | 
- 65    21   20    0    0    5     0  The Named Wood | event You Only Get the One: They are coming; event You Only Get the One: Wave 1 of 3; event You Only Get the One: It has gone quiet. Sit down for 
- 66    31   20    0    0    2     0  The Named Wood | event You Only Get the One: Wave 2 of 3; event You Only Get the One: Wave 3 of 3
- 67    37   21    0    0    2     0  The Named Wood, The Rent Table | 
- 68    16   17   23    0    1     0  The Rent Table | done You Only Get the One; gear Bronze Ember Core of Hail (uncommon trinket 17); gear Bronze Ember Core of Hail (uncommon trinket 17); done The Ri
- 69    51    8    0    0    1     0  The Weeping Rows, The Heart's Ground | 
- 70    36    0   22    0    0     2  The Heart's Ground, Rootholm | done Leaning on the House; quest Through the House
- 71    12    0   42    0    0     0  Rootholm | done An O That Doesn't Close; person Garn of the Hollow Beech; person Tansy of the Split Ash; done You've Missed One; done Being From Away; gear Bronze 
- 72     6    0   49    0    0     0  Rootholm | quest Clay; skill Volley 4; skill Jaw Trap 2; skill Rattling Shot 3; quest The Other One of Everybody's; quest Paid in Teeth
- 73    37    6   15    0    1    11  Rootholm, The Heart's Ground | done Within Talking Distance; done Eye Level
- 74    36   20    0    0    4     0  The Heart's Ground, The Weeping Rows | 
- 75    51    3    0    0    5     0  The Weeping Rows | 
- 76    26   29    0    0    5     0  The Weeping Rows | 
- 77    34   18    0    0    6     0  The Weeping Rows | 
- 78    44   15    0    0    1     0  The Weeping Rows, The Heart's Ground | 
- 79    46    7    4    0    1    12  Rootholm | person Quennel Ashby-Low
- 80    38   11    0   11    0     0  The Leaffall | foe Spoons
- 81    14   38    0    0    1     0  The Leaffall, The Listening Stones | foe Stoker; foe Handprint Pike; foe Camp Sergeant; foe Fire-Pot Boy; foe Ash Hound; foe Ash Levy; foe Host Crossbow; foe Sappe
- 82    22   38    0    0    1     0  The Listening Stones, The Leaffall | 
- 83    34   14    0    0    1     0  The Leaffall, The Listening Stones | event died; event rootpit falls after 3:29
- 84    51    8    0    0    1     6  The Leaffall | 
- 85    40    4   14    0    1     0  The Leaffall | person Ines of the Wet Alder; done I Saw Ground; gear Oilskin Drape of the West Wind (uncommon back 17); gear Oilskin Drape of the West Wind (uncomm
- 86    55    4    0    0    1     0  The Leaffall | 
- 87    33   25    0    0    2     0  Ivy Court | place Ivy Court
- 88    21   28    0   10    1     0  Ivy Court | foe The Bailiff
- 89    30    0   20    0    7     1  Ivy Court | person Matthias Serle; level level 20; done One of Everything; quest The Respondent Grew Over It
- 90    27   17    0    0   13     0  Ivy Court | 
- 91    24   12   20    0    2     3  Ivy Court | done The Respondent Grew Over It; quest Stones Are Admissible; foe Let-Go Hound
- 92    41   17    0    0    2     6  Ivy Court | 
- 93    31   13    0   15    0     4  Ivy Court, The Listening Stones | 
- 94    40   15    0    0    1     2  The Listening Stones | 
- 95    54    4    0    0    0     0  The Listening Stones, Ivy Court | 
- 96    17   28   12    0    1     0  Ivy Court | done Stones Are Admissible; foe Hop Boar
- 97    38   20    0    0    2     0  Ivy Court, The Silk Water | foe Stitcher; place The Silk Water; foe Letter Crow; foe Swaddler
- 98    29   11    0   16    5     0  The Silk Water | foe Bobbin
- 99    24   32    0    0    4     0  The Silk Water | 
-100    35   16    0    0    8     0  The Silk Water | 
-101    13    0   39    0    3     0  The Silk Water, The Last Sill | person Osk Threadgold; quest In Time With Me; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Windo
-102    31    8   17    0    0     0  The Last Sill, The Silk Water | quest The Good Intention; quest Where the Light Stops
-103    43   13    0    0    4     0  The Silk Water, The Moth Lofts | place The Moth Lofts
-104    40   10    0    0    8     0  The Moth Lofts | 
-105    30   22    0    0    4     2  The Moth Lofts, The Dim Edge | foe Thin Shade; place The Dim Edge; foe Dusk Stalker
-106    40    9    0    0   10     1  The Dim Edge | 
-107    46    8    0    0    4     1  The Dim Edge, The Silk Water | 
-108    18    0   38    0    0     0  The Silk Water, The Last Sill | done A Fly, Having a Lovely Day; quest Up Late for the Fireworks; quest Only What's Fallen
-109    21   11   13    9    2     0  The Silk Water, The Last Sill, The Dim Edge | done Where the Light Stops; quest Big Cats, No Faces
-110    33   22    0    0    3     6  The Dim Edge | 
-111    37    9    0   13    1     0  The Dim Edge | 
-112    10   25    0   23    2     0  The Dim Edge | 
-113    50    7    0    2    1     0  The Dim Edge | 
-114    18   24    0   15    1     0  The Dim Edge | foe Edric
-115    50    9    0    0    1     3  The Dim Edge, The Silk Water, The Last Sill | 
-116    17    0   36    0    0     1  The Last Sill, The Silk Water, The Dim Edge | done Up Late for the Fireworks; quest More at the Window; quest Does Anybody Want Anything
-117    27   22    0    8    3     0  The Dim Edge | 
-118    45    5    4    0    2     7  The Dim Edge, The Silk Water, The Last Sill | 
-119    27   27    3    0    1     0  The Dim Edge | gear Boiled Spaulders of the West Wind (uncommon shoulders 22); gear Charburner's Recurve (rare mainhand 22)
-120    45    0   13    0    0     5  The Dim Edge, The Silk Water, The Last Sill | done Does Anybody Want Anything; gear Quickhand Shoulders (rare shoulders 21); gear Quickhand Shoulders (rare shoulde
-121    31    0   28    0    0     0  The Silk Water, The Moth Lofts | person Cade of the Hollow Beech; done Nobody Signs Them Out; quest Lift a Corner; quest A Man With a Splinter
-122    28   27    0    0    3     0  The Silk Water | 
-123    34   14    0    0   11     0  The Silk Water | 
-124    36   14    0    0    7     0  The Silk Water | 
-125    47    0   13    0    0     0  The Silk Water | done Lift a Corner
-126    28   11   16    0    3     0  The Moth Lofts | quest Behind the Spiders; quest Three Scars
-127    31   18    0    0    8     0  The Moth Lofts | 
-128    37   19    0    0    2     0  The Moth Lofts, The Silk Water | foe Sister Bodkin; level level 21
-129    51    0    7    0    0     0  The Silk Water, The Last Sill | 
-130    38    8   12    0    0     0  The Silk Water, The Moth Lofts | done Three Scars; gear Quickhand Band (rare finger 19); gear Quickhand Band (rare finger 19)
-131    11   39    0    9    1     0   | foe Twice-Fired; foe Toll Captain; person Garrick Lock
-132    19   26    0    7    1     0   | event died
-133    14   31    0   14    1     4   | 
-134    10   25    0   23    2     2   | 
-135    13   25    0   22    1     2   | 
-136    12    0    0    8    0     7   | 
-137    14    5    0    0    0     0   | 
-138    32   23    0    0    2    12   | event bracken_bar falls after 8:09
-139    42    4   11    0    1     1   | done A Man With a Splinter
-140    50   10    0    0    0    21   | foe Overseer
-141     6   34    0   16    4     0   | foe Ganger
-142     6   39    2   10    3     0   | gear Galerider Gloves (rare hands 20); person Garrick Osier; person Quent Joiner; person Ysa Sallow; person Oswin Pike
-143     7   12    0    0    1     0   | 
-144     0    0    0    0    0     0   | 
-145     0    0    0    0    0     0   | 
-146     4    7    0    0    0     0   | 
-147    37    1    0    0    1     7  The Heart's Ground, Rootholm | event long_saw_yard falls after 8:02
-148     9    0   48    0    0     0  Rootholm | done Paid in Teeth; gear Boiled Tunic of the Kiln (uncommon chest 19); gear Boiled Tunic of the Kiln (uncommon chest 19); quest A Contested Service; don
-149    36   23    0    0    1     1  Rootholm | person Clemence Ashcombe
+levels: 17 at 0:00  17 at 0:00  2 at 0:00  17 at 0:00  18 at 26:04  19 at 68:31  20 at 97:40  21 at 136:08
+ 60    18    4   32    0    0     7  Mossmouth, The Spill | done Till Your Eyes Water; quest Oil From No Fish; quest Washing in the Pits; place The Spill; event Paid by the Barrel
+ 61    13   30    0   14    2     2  The Spill | event Paid by the Barrel: It has rolled back by itself. He has written it down. (good)
+ 62     8   20    0   31    1     1  The Spill | 
+ 63    31   21    0    0    6     8  The Spill | person Ambrose Finch
+ 64    22   28    0    0    8     0  The Spill | 
+ 65    29   28    2    0    2     1  The Spill, The Swallowed Tower | place The Swallowed Tower; gear Worsted Robe of the Kiln (uncommon chest 19)
+ 66    15   20    0   24    1     2  The Swallowed Tower | 
+ 67    25   20    0   11    1     7  The Swallowed Tower, Mossmouth | 
+ 68    27    0   30    0    0    18  Mossmouth | level level 19; done Oil From No Fish; quest That's Full
+ 69    48    0    9    0    0    13  Mossmouth, Moss Gate | quest It Smells Lovely; person Sculley Dace
+ 70    26   23    0   10    1     0  Moss Gate | 
+ 71    34   15    0   10    1     0  Moss Gate, The Named Wood | 
+ 72     7   26    0   20    4     0  The Named Wood | event You Only Get the One: They are coming; event You Only Get the One: Wave 1 of 3; event You Only Get the One: It has gone quiet. Sit down for 
+ 73    44   11    0    2    1     0  The Named Wood, The Rent Table | event You Only Get the One: Wave 3 of 3
+ 74    27    8   11   12    0     3  The Rent Table | done You Only Get the One
+ 75    29   30    0    0    2     0  The Rent Table, The Weeping Rows | 
+ 76    26   16    0   17    1     0  The Weeping Rows, The Heart's Ground | 
+ 77    43    5   11    0    1     1  The Heart's Ground, Rootholm | person Maris of the Leaner
+ 78    18    0   39    0    0     2  Rootholm | done Leaning on the House; quest Through the House; person Quennel Ashby-Low; done The Second Candle; skill Hush 4; skill Ember Brand 3; skill Meteor 4
+ 79     4    0   52    0    0     0  Rootholm | done Within Talking Distance; done Eye Level; quest The Other One of Everybody's; quest Paid in Teeth; quest Ready to Go Home
+ 80    21    0   34    0    0     7  Rootholm, The Heart's Ground | quest Clay; done Being From Away; person Oda of the Split Ash; person Garn of the Hollow Beech; person Tansy of the Split Ash; done 
+ 81    42   15    0    0    3     0  The Heart's Ground, The Weeping Rows | 
+ 82    30   23    0    0    6     0  The Weeping Rows | 
+ 83    16   28    3    8    5     0  The Weeping Rows | gear Bronze Ring of the Kiln (uncommon finger 18)
+ 84    21   30    0    0    6     0  The Weeping Rows | 
+ 85    21   22    0   15    2     0  The Weeping Rows | 
+ 86    49    0    7    0    0    18  The Weeping Rows, Mossmouth, Rootholm | event About a Beech
+ 87    42   18    0    0    0     0  The Leaffall | place The Leaffall; event About a Beech: He has crossed out the beech. (good); foe Spoons; foe Stoker; foe Camp Sergeant
+ 88    12   33    0   11    4     0  The Leaffall | foe Sapper
+ 89     8   29    0   19    3     0  The Leaffall | 
+ 90    16   19    0   16    1     7  The Leaffall | 
+ 91     4   14    0   10    1     0  The Leaffall | 
+ 92    19   20    0   10    2    10  The Leaffall | 
+ 93     4    7    0    0    0     2  The Leaffall | 
+ 94    28   22    0    0    1     1  The Leaffall | event rootpit falls after 8:06
+ 95    43   16    0    0    1     0  The Leaffall | 
+ 96    46    0   12    0    0     0  The Leaffall | person Ines of the Wet Alder; done I Saw Ground; event While I Blink; event While I Blink: He is looking at all of them, one after the other, very q
+ 97    30   19    0   10    1     0  Ivy Court | place Ivy Court; level level 20
+ 98    31   27    0    0    2     0  Ivy Court | 
+ 99    16   32    2   10    1     1  Ivy Court | foe The Bailiff; gear Worsted Hood of Hail (uncommon head 20)
+100    14   11   20   12    1     0  Ivy Court | person Matthias Serle; done One of Everything; quest The Respondent Grew Over It
+101    41    5    0    0   13     0  Ivy Court | 
+102    15   22    0   10   11     0  Ivy Court | 
+103    22   15   20    0    1     3  Ivy Court | done The Respondent Grew Over It; quest Stones Are Admissible
+104    44   15    0    0    1     1  Ivy Court, The Listening Stones | place The Listening Stones
+105    26   14    0   19    0     0  The Listening Stones | 
+106    42   12    0    0    1     1  The Listening Stones | 
+107    44   16    0    0    0     0  The Listening Stones, Ivy Court | 
+108    17   18   14    9    1     0  Ivy Court | gear Charburner's Sash (rare waist 20); done Stones Are Admissible
+109    48   11    0    0    1     0  Ivy Court, The Silk Water | foe Hop Boar; foe Let-Go Hound; foe Letter Crow
+110    21   14    0   13   11     0  The Silk Water | 
+111    40   13    0    0    7     3  The Silk Water | 
+112    31    7   18    0    2     0  The Silk Water, The Last Sill | person Osk Threadgold; place The Last Sill; person Shutter; person Jorun Hake; person Hild of the Last Window; done The Other One o
+113    18    0   37    0    0     0  The Last Sill, The Silk Water | quest A Fly, Having a Lovely Day; quest The Good Intention; quest Where the Light Stops; quest In Time With Me
+114    46   14    0    0    0     0  The Silk Water, The Moth Lofts | 
+115    26   18    0    9    7     0  The Moth Lofts | 
+116    28   11    0   12    6     0  The Moth Lofts | 
+117    30   25    0    1    2     0  The Moth Lofts, The Dim Edge | foe Thin Shade; foe Dusk Stalker; place The Dim Edge
+118    32    8    2   10    8     0  The Dim Edge | gear Bronze Ring (common finger 20)
+119    45    7    0    0    6     3  The Dim Edge | 
+120    23    0   34    0    0     0  The Silk Water, The Last Sill | done A Fly, Having a Lovely Day; gear Bronze Band of the West Wind (uncommon finger 19); gear Bronze Band of the West Wind (uncommo
+121    20   15   20    0    2     1  The Last Sill, The Silk Water, The Dim Edge | done Where the Light Stops; quest Big Cats, No Faces
+122    26   16    0   13    3     0  The Dim Edge | 
+123    47   12    0    1    1     4  The Dim Edge | 
+124    18   14    0   26    1     0  The Dim Edge | 
+125     4   29    0   24    2     0  The Dim Edge | 
+126    34    5    3   15    1     0  The Dim Edge, The Silk Water, The Last Sill | 
+127    14    7   32    0    0     1  The Last Sill, The Silk Water, The Dim Edge | done Up Late for the Fireworks; quest More at the Window; quest Does Anybody Want Anything
+128    35   21    0    0    3     3  The Dim Edge | 
+129    42   14    0    0    3     6  The Dim Edge, The Silk Water, The Last Sill | 
+130    39   15    4    0    0     5  The Last Sill, The Silk Water, The Dim Edge | foe Edric
+131    33   17    0    8    1     4  The Dim Edge | 
+132    37    8   13    0    1     3  The Dim Edge, The Silk Water, The Last Sill | done Does Anybody Want Anything; gear Knifegrinder's Shawl (rare shoulders 21); gear Knifegrinder's Shawl (rare shoul
+133    44   12    0    0    4     0  The Silk Water, The Moth Lofts | 
+134    40    9    0    0    8     0  The Moth Lofts | 
+135    42   15    0    0    2     0  The Moth Lofts, The Silk Water | 
+136    51    1    7    0    0     0  The Silk Water, The Last Sill, The Dim Edge | level level 21
+137    36   17    0    0    1     1  The Dim Edge, The Last Sill, The Silk Water | person Tilda Osier; person Wim Cutler; event died
+138    20   27    0   10    3     0  The Dim Edge | person Lambert Sallow
+139     8   27    0   23    2     0  The Dim Edge | 
+140     4   30    0   25    2     0  The Dim Edge | 
+141    30   28    0    0    2    12  The Dim Edge | 
+142     0   39    2   18    1     0  The Dim Edge | gear Worsted Gown of the West Wind (uncommon chest 21)
+143    17   21    0   20    2     4  The Dim Edge | 
+144    23   31    0    2    2     7  The Dim Edge | event axe_row falls after 8:09
+145    19   30    0    9    1     0  The Dim Edge | 
+146    44    3    0   12    1     0  The Dim Edge | 
+147    23    0   31    0    0     1  The Dim Edge, The Silk Water, The Last Sill, Rootholm | done In Time With Me; quest A Contested Service
+148    29    0   28    0    0     8  Rootholm, The Heart's Ground | done A Contested Service; skill Hoarfrost 1; skill Firebolt 5; skill Glass Ward 3; skill Arcane Blast 5
+149    17   31    0   10    2     0  The Heart's Ground | foe Ganger; foe Overseer; person Garrick Osier
