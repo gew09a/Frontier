@@ -1,82 +1,90 @@
+70:19  L14          -> Forty Hundredweight: Bills of lading (316 m)
+71:31  L14  foe     Tethera
+73:01  L14          -> to Sister Philippa with Forty Hundredweight (706 m)
+74:29  L14          by waystone from Stone northeast of Wetherbarrow to Nether Staithe
+74:46  L14  done    Forty Hundredweight
+74:56  L14  quest   Where the River Was
+        offered at level 14, meant for 12
+74:58  L14          -> a golden mark: Piers Lannock (17 m)
+track -3248,1452 -3216,1449 -3183,1444 -3178,1442 -3178,1442 -3178,1442 -3178,1442 -3178,1442 -3161,1441 -3162,1440 -3151,1440 -3151,1440 -3151,1440 -3151,1440 -3151,1440 -3151,1440 -3168,1440 -3175,1
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/realm.test.ts (48 tests) 143975ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 5646ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 1664ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 1548ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10899ms
-     ✓ has something for the other two classes as well 984ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7042ms
-     ✓ has something for the other two classes as well 1071ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7024ms
-     ✓ has something for the other two classes as well 821ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6088ms
-     ✓ has something for the other two classes as well 917ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8149ms
-     ✓ has something for the other two classes as well 1616ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6453ms
-     ✓ has something for the other two classes as well 1461ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7580ms
-     ✓ has something for the other two classes as well 1588ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10861ms
-     ✓ has something for the other two classes as well 929ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5226ms
-     ✓ has something for the other two classes as well 948ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7311ms
-     ✓ has something for the other two classes as well 842ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5546ms
-     ✓ has something for the other two classes as well 835ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 4428ms
-     ✓ has something for the other two classes as well 907ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7368ms
-     ✓ has something for the other two classes as well 801ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 5589ms
-     ✓ has something for the other two classes as well 844ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 4310ms
-     ✓ has something for the other two classes as well 670ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6662ms
-     ✓ has something for the other two classes as well 985ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 2096ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 517ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 457ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 438ms
-   ✓ a place to hold and somebody to walk with (3)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 667ms
-     ✓ to somebody alone they come one after the other, and nobody new comes while he is hurt 742ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 809ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 502ms
-     ✓ gives nobody the quest of another class 470ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 439ms
-     ✓ a stable takes one to every stone one has touched, its own included 580ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 489ms
-
- Test Files  1 passed (1)
-      Tests  48 passed (48)
-   Start at  14:44:03
-   Duration  147.60s (tests 98%, transform 2%)
-
+mage: level 14 after 75 min, 1 deaths, 111 kills, 15 quests, 21557 coins; xp discovery 6410, kill 12716, objective 6446, quest 21490
+levels: 11 at 0:00  11 at 0:00  2 at 0:00  11 at 0:00  12 at 8:42  13 at 34:56  14 at 67:59
+more than 3 min without news: 19:38-23:22 after Fustian Hood (common head 13); 56:09-60:03 after The Men: She is writing you down. There is no column for it. (good); 60:34-65:49 after The Second Book;
+time: walk 65%, fight 15%, read 9%, rest 4%, work 4%, idle 4%, dead 0%; words 6% of it all, the rest of the reading is buttons and lessons (offers 3.9%, rewards 2.4%, buttons 1.8%, clothes 0.5%, lesso
+min  walk fight read rest work  alone  where | new
+  0    16   16    0   20    8     0  Third Milestone, The Long Hedges | event The Fourth One; level level 11; place Third Milestone; place Wethercross; level level 2; person Ilse Garrod; foe Hedge Boa
+  1    11    0    0   16   33     0  The Long Hedges | 
+  2    35    0   10    0   11     2  Third Milestone, The Long Hedges | event The Fourth One: Ilse has chained it to the lodge. It will be gone by Thursday. (good); quest The Fourth One Was Stolen
+  3    60    0    0    0    0     0  The Long Hedges | person Perkin; event One Short; foe Ash Levy; foe Ash Hound
+  4    31    0   27    0    0     0  The Long Hedges, Wethercross | person Osric Penn; person Imogen Vetch; person Brandt Holloway; event One Short: They have their number again. One boot is still lyi
+  5    27    0   29    0    0     0  Wethercross | person Abel Crouch; quest Digging the Wrong Way; quest The Keeper of Tolls; quest Once a Month, on Foot
+  6    50   10    0    0    0     0  Wethercross, The Long Hedges | event She Followed Him Home; event She Followed Him Home: Behind you somebody is explaining himself to a sheep. (good); foe Mag Harr
+  7    26   16    2   14    1     1  The Long Hedges | gear Coalwalker's Ring (rare finger 12)
+  8    38    0   21    0    0     0  The Long Hedges, Wethercross | level level 12; done The Keeper of Tolls; gear Courier's Staff (rare twohand 11); gear Courier's Staff (rare twohand 11); quest It F
+  9    48    0   10    0    0     8  Wethercross | skill Rime Lance 2; skill Frost Nova 3; event At Large; person Clemency Strake; person Ned Ostler; foe Down Wolf
+ 10    42    8    4    0    3     0  Gallows Rise | foe Downs Ghoul; foe Tor Ram; foe Osier Bogling; place Gallows Rise; person Josse Tully
+ 11    32    0    5    0    0     0  Gallows Rise | foe Gorged Ghoul; event Twenty; foe Mother Midden
+ 12    55    0    0    0    0     0  Gallows Rise | event Twenty: By the books of the Host you have served for one day, with distinction. (good)
+ 13    60    0    0    0    0     3  Long Quern | foe Letter Crow; foe Meadow Toad; foe Hop Boar; foe Let-Go Hound; foe Provost's Man; place Long Quern
+ 14    60    0    0    0    0     0  Long Quern | 
+ 15    44    9    0    0    1     0   | foe Unclaimed Dead; foe Bell Walker
+ 16    60    0    0    0    0     0   | 
+ 17    28   30    0    0    2     0   | foe Fire-Pot Boy; foe Toll Captain; foe Handprint Pike; foe Host Crossbow; person Sander Quill
+ 18    34   19    0    0    0     1   | event died
+ 19    21   26    2   11    1     0   | gear Fustian Hood (common head 13)
+ 20    16   37    0    2    5     3   | 
+ 21    15   23    0   20    2     8   | 
+ 22    21   24    0   11    2     8   | 
+ 23    38    7    0   11    1     1   | event pennygate falls after 8:15
+ 24    35    0   23    0    0     2  Wethercross | done Digging the Wrong Way; gear Fustian Cuffs of the West Wind (uncommon wrists 11); gear Fustian Cuffs of the West Wind (uncommon wrists 11); quest
+ 25    60    0    0    0    0     0  Wethercross | 
+ 26    46    0   10    0    0     1  Wethercross | event At Large: Last seen on the Dawnhold road, walking, in no hurry. (bad); done It Fits
+ 27    50    0    0    0    0    30  Wethercross | 
+ 28    50    0    0    0    0     7  Wethercross, The Millrace | place The Millrace; foe Osier Croaker; event The Men
+ 29    49    7    3    0    1    22  The Millrace, Nether Staithe | place Nether Staithe; person Joan Keel; person Ferry Post
+ 30     7    0   49    0    0     0  Nether Staithe | done Write Down What Floats; quest Rung Once for the Living; quest The Ones I Don't Catch; person Anstey Marl; person Goody Marsh; quest Dear Hest
+ 31    46    0    6    0    3     7  Nether Staithe | quest The Second Book; person Sister Philippa; person Tibb Arkle
+ 32    41   14    0    0    3    12  Nether Staithe, The Osiers | place The Osiers; event Rung Once for the Living: They are coming; event Rung Once for the Living: Wave 1 of 3
+ 33    33   18    0    0    2    14  The Osiers, Nether Staithe | event Rung Once for the Living: Wave 2 of 3; foe Drowned Pilgrim; event Rung Once for the Living: Wave 3 of 3
+ 34    40    5   12    0    1    19  Nether Staithe | done Rung Once for the Living; gear Copper Lodestone of the Kiln (uncommon trinket 11); gear Copper Lodestone of the Kiln (uncommon trinket 11); l
+ 35    49   11    0    0    1     0  Pennyfield | event Move Along a Little; foe Penny Shade; place Pennyfield
+ 36    25   19    0    0   15     0  Pennyfield | 
+ 37    48    2    0    0    7     0  Pennyfield, The Sheepwalks | place The Sheepwalks
+ 38    60    0    0    0    0    10  The Sheepwalks, High Fold | foe Grey Nan; event Four Dogs Short; place High Fold
+ 39    57    0    0    0    0    18  High Fold | event Four Dogs Short: Rosamund looks at you for a while, and then she whistles, and you find that you have turned round. (good); person Barn Door; per
+ 40    36    0   22    0    0    26  High Fold | done Up to High Fold; quest Shepherd of the Tor; person Rosamund Noakes
+ 41    34    0   25    0    0    15  High Fold, The Sheepwalks | quest The Man With the Tape; quest Shorn in January; quest As If You Were Late
+ 42    51    8    0    0    1     0  The Sheepwalks | event Since Tuesday; foe Low Water Man
+ 43    24   26    4    0    5     0  The Sheepwalks, The Barge Graves | place The Barge Graves; gear Fustian Mantle (common shoulders 12); foe Low Water Netter; gear Fustian Mantle of the Kiln (uncomm
+ 44    26   14    0   11    9     0  The Barge Graves | event The Other End
+ 45    39    0   18    0    0     0  The Barge Graves, The White Ewe | event The Other End: He has taken it in the other hand. (good); person Lucian Frye; done The Man With the Tape; quest The One Who
+ 46    47    6    0    0    1     0  The White Ewe | 
+ 47    42   16    0    0    2     0  The White Ewe, The Barge Graves | 
+ 48    53    6    0    0    1     0  The Barge Graves, Wether Tor | place Wether Tor; foe Tor Ogre
+ 49    11   36    2   10    1     0  Wether Tor | foe Grumbald; gear Fustian Cuffs of the Kiln (uncommon wrists 14)
+ 50    45    9    0    3    1     0  Wether Tor, Pennyfield | 
+ 51    25   21    2   10    2     0  Pennyfield | gear Fustian Hood of the Kiln (uncommon head 12)
+ 52    38   14    0    7    1     0  Pennyfield | 
+ 53    60    0    0    0    0    35  Nether Staithe | 
+ 54    17    0   39    0    0     7  Nether Staithe | done Lamps on the Wrong Bank; quest Forty Hundredweight; done Very Full, and Very Light; gear Fustian Gloves of the Kiln (uncommon hands 11); gear
+ 55    44    7    0    0    8    10  Nether Staithe, The Millrace | 
+ 56    42    0    0    0    0     0  The Millrace | event The Men: She is writing you down. There is no column for it. (good)
+ 57    55    0    0    0    3     0  The Millrace | 
+ 58    52    8    0    0    1     0  Gallows Rise | 
+ 59    47    7    0    0    3     0  Gallows Rise | 
+ 60    44    0   12    0    0    15  Gallows Rise, Nether Staithe | event Twenty: He is putting a hat on a bush. (good); done The Second Book
+ 61    32   26    0    0    2     0  Pennyfield | 
+ 62    16   30    0   11    3     1  Pennyfield | 
+ 63    42   17    0    0    1     6  Pennyfield | 
+ 64    54    4    0    0    1     9  Pennyfield, Nether Staithe | 
+ 65    40    0   19    0    0    29  Nether Staithe | done Paid in Full; quest Other People's Pennies
+ 66    55    5    0    0    0    17  Nether Staithe, Pennyfield | 
+ 67    28   31    0    0    1     0  Pennyfield | foe The Almoner; level level 14
+ 68    43   12    2    0    2     0  Pennyfield | gear Coldfingered Signet (rare finger 15)
+ 69    45    0   13    0    0    17  Nether Staithe | done Other People's Pennies; gear Hornet-Sting Crook (rare twohand 14); gear Hornet-Sting Crook (rare twohand 14)
+ 70    39    5   11    0    1    19  Nether Staithe, High Fold, The Sheepwalks | done Shepherd of the Tor; gear Quickhand Vestment (rare chest 13); gear Quickhand Vestment (rare chest 13)
+ 71    32   25    0    0    3     0  The Sheepwalks, The Barge Graves | foe Tethera
+ 72    20   23    0   12    4     4  The Barge Graves | 
+ 73    43    9    0    5    1     0  The Barge Graves, The Sheepwalks | 
+ 74    22    2   23    8    1     3  The Sheepwalks, Nether Staithe | done Forty Hundredweight; quest Where the River Was
