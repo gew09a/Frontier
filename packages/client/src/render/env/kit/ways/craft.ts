@@ -37,7 +37,9 @@ const plankOf = (c: string): Paint => ({ c, v: 0.1, top: 0.06, surf: 'timber' })
 const DOOR = byBuilt('#4d3d30', '#352b23', '#54382a'), BOARD = byBuilt('#6a5d4d', '#40382f', '#6e5540');
 /** What the door of the house in hand is painted with. */
 let leafTone: string = DOOR;
-const PAINTS = byBuilt(false, false, true);
+let PAINTS: boolean = byBuilt(false, false, true);
+/** What is built in here keeps the kit's own colours: another country puts its own in their place, and knows them by name (city/culture.ts). */
+export function plainly<T>(build: () => T): T { const was = PAINTS; PAINTS = false; try { return build(); } finally { PAINTS = was; } }
 
 // ── Roofs ───────────────────────────────────────────────────────────────────────
 interface Lie { D: number; low: number; full: number; slope: number; x1: number; th: number; seed: number }
@@ -74,9 +76,9 @@ export function gableRoof(r: RoofSpec, d: Detail): Prop {
   const thatch = r.kind === 'thatch', over = (r.over ?? 0.45) * HAND.over, ends = (r.ends ?? 0.4) * HAND.over, th = thatch ? HAND.thatch : HAND.tile[0], D = r.span / 2 + over, slope = r.rise / (r.span / 2), low = r.eave - over * slope, x1 = r.len / 2 + ends, full = r.rise + over * slope, top = low + full + th;
   const rnd = mulberry32(Math.round(r.len * 31 + r.span * 17 + r.rise * 7)), seed = rnd() * 6, dip = r.len * HAND.sag, off = (rnd() - 0.5) * 0.6, out: Prop = [];
   const sag = (p: Poly): Poly => (d || p.p.length === 0 ? p : warp(p, (x, y, z) => { const q = Math.min(1, Math.abs(x / x1 - off * 0.4)); return [x, y - dip * (1 - q * q) * Math.max(0, (y - low) / full), z]; }));
-  const o: Lie = { D, low, full, slope, x1, th, seed }, moss = byBuilt('#5d6044', '#3f4531', '#66683f');
+  const o: Lie = { D, low, full, slope, x1, th, seed }, moss = byBuilt('#5d6044', '#3f4531', '#5a6240');
   // Moss sits where water stays: low down, and never in one line.
-  const skinPaint: Paint = thatch ? { c: (f) => (f.ny < -0.15 ? THATCH_DARK : dice(Math.round(f.x * 0.8), Math.round(f.y * 0.8), Math.round(f.z * 0.8) + seed) < byBuilt(0.14, 0.34, 0.08) ? moss : THATCH), v: 0.05, top: 0.06, surf: 'thatch' } : { c: (f) => { const k = dice(Math.round(f.x * 2.3), Math.round(f.y * 3), Math.round(f.z * 2.3) + seed); return k < byBuilt(0.05, 0.12, 0.03) ? moss : k > 0.93 && !PAINTS ? '#6d6458' : r.color; }, v: byBuilt(0.1, 0.14, 0.1), top: 0.06, surf: 'slate' };
+  const skinPaint: Paint = thatch ? { c: (f) => (f.ny < -0.15 ? THATCH_DARK : dice(Math.round(f.x * 0.8), Math.round(f.y * 0.8), Math.round(f.z * 0.8) + seed) < byBuilt(0.14, 0.34, 0.08) ? moss : THATCH), v: 0.05, top: 0.06, surf: 'thatch' } : { c: (f) => { const k = dice(Math.round(f.x * 2.3), Math.round(f.y * 3), Math.round(f.z * 2.3) + seed); return k < byBuilt(0.05, 0.12, 0.014) ? moss : k > 0.93 && !PAINTS ? '#6d6458' : r.color; }, v: byBuilt(0.1, 0.14, 0.1), top: 0.06, surf: 'slate' };
   for (const s of [-1, 1]) out.push(part(sag(thatch ? dressed(o, s, top, d) : laid(o, s, d)), skinPaint));
   if (!d) out.push(part(sag(join(...[-1, 1].map((s) => skin(6, 1, (i, j) => [(-x1 + (x1 * i) / 3) * s, low + full * j + 0.005, s * D * (1 - j)], 40, true)))), { c: '#3a3029', v: 0.06, surf: 'timber' }));
   // The ridge: a saddle of the same stuff, or a row of half round tiles.

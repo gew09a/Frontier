@@ -52,7 +52,7 @@ vec3 pTilt = vec3( 0.0 );
 /** One stone: its own shade, darker in the joint, rounded towards it. \`w\` half a joint, \`fine\` fades with distance. */
 vec3 face( Stone s, vec3 c, float w, float fine, float vary ) {
   float in_ = smoothstep( w * 0.4, w * 2.1, s.d ), edge = 1.0 - smoothstep( w, w * 5.0, s.d );
-  pTilt = vec3( s.to.x, 0.0, s.to.y ) * edge * 0.55 * fine;
+  pTilt = vec3( s.to.x, 0.0, s.to.y ) * edge * ${BUILT === 'paint' ? '0.30' : '0.55'} * fine;
   c *= 1.0 + ( s.id - 0.5 ) * vary * ( 0.35 + 0.65 * fine );
   ${BUILT === 'paint' ? `// Painted: one stone warm, the next one cool, the crown of each a little lighter, and the shade between them brown and not black.
   float hue = fract( s.id * 7.31 ); c *= mix( vec3( 1.10, 1.0, 0.84 ), vec3( 0.92, 0.99, 1.13 ), smoothstep( 0.25, 0.85, hue ) );

@@ -187,9 +187,9 @@ def needles_(r, line, blade):
         y = 0.95 - i * 0.041; l = 0.42 * (1 - (i / 23.5) ** 1.25) * r.uniform(0.82, 1.08)
         for s in (-1, 1):
             a = -1.57 + s * r.uniform(0.92, 1.22); x1, y1 = 0.5 + np.cos(a) * l, y + np.sin(a) * l * 0.8 + 0.05 * l; line([(0.5, y), (x1, y1)], 0.0036, 0.24)
-            for k in range(int(9 + 60 * l)):
+            for k in range(int(13 + 86 * l)):
                 t = r.random() ** 0.8; px, py = 0.5 + (x1 - 0.5) * t, y + (y1 - y) * t
-                for d in (-1, 1): blade(px, py, a + d * r.uniform(0.35, 0.95), r.uniform(0.018, 0.034), 0.0022, np.clip(0.22 + 0.42 * t + 0.2 * r.random(), 0, 1), False)
+                for d in (-1, 1): blade(px, py, a + d * r.uniform(0.35, 0.95), r.uniform(0.020, 0.038), 0.0030, np.clip(0.22 + 0.42 * t + 0.2 * r.random(), 0, 1), False)
 
 
 def tussock_(r, line, blade):

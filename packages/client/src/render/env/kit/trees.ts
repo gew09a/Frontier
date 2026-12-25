@@ -27,7 +27,7 @@ const between = (a: string, b: string): string => `#${[1, 3, 5].map((i) => Math.
 interface Clump { at: V3; r: number; flat: number }
 
 /** What one sees of leaves behind leaves. */
-const deep = (c: string): string => `#${[1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.66).toString(16).padStart(2, '0')).join('')}`;
+const deep = (c: string): string => `#${[1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.8).toString(16).padStart(2, '0')).join('')}`;
 /** The masses of a crown stand apart from each other. */
 const LOBED = GROWS && byGrown(false, false, true);
 /** Leaves of one clump: many small sprays at every angle, darker underneath, over a heart that only stops the sky from showing through. */
@@ -177,11 +177,11 @@ function needled(h: number, seed: number, leaf: Leaves, d: Detail, bare: number,
   const mast = d ? tube([[0, -DEEP, 0], [0, h * 0.06, 0], [lean * 0.4, h * 0.5, 0], [lean, h * 0.97, 0]], [g, g * 0.64, g * 0.4, 0.01], 5)
     : join(footed([[0, -DEEP, 0], [0, 0, 0], [0, h * 0.022, 0], [lean * 0.04, h * 0.07, 0], [lean * 0.16, h * 0.25, 0], [lean * 0.4, h * 0.5, 0], [lean, h * 0.97, 0]], [g * 0.95, g * 0.98, g * 0.78, g * 0.64, g * 0.54, g * 0.4, 0.01], g * 0.64, feet));
   for (let i = 0; i < N; i++) {
-    const t = i / (N - 1), y = h * (o.from + (0.92 - o.from) * t), R = h * (o.wide - (o.wide - 0.06 * (o.wide / 0.27)) * t) * (0.86 + r() * 0.28), x = lean * t, n = d ? 4 : Math.round(8 - 3 * t);
+    const t = i / (N - 1), y = h * (o.from + (0.92 - o.from) * t), R = h * (o.wide - (o.wide - 0.06 * (o.wide / 0.27)) * t) * (0.86 + r() * 0.28), x = lean * t, n = d ? (GROWS ? 5 : 4) : Math.round((GROWS ? 11 : 8) - (GROWS ? 4 : 3) * t);
     // A dark skirt inside, so that no sky shows through the middle.
-    if (i > 0 || !o.stubs) dark.push(xf(loft([{ y: -R * (o.stubs ? 0.16 : 0.42), r: R * (o.stubs ? 0.27 : 0.5 - bare * 0.6) }, { y: R * 0.7, r: R * 0.06 }], { n: d ? 5 : 8, capTop: false, capBot: false, phase: r() }), { p: [x, y, 0] }));
+    if (i > 0 || !o.stubs) dark.push(xf(loft([{ y: -R * (o.stubs ? 0.16 : 0.42), r: R * (o.stubs ? 0.27 : 0.5 - bare * 0.6) * (GROWS ? 0.62 : 1) }, { y: R * 0.7, r: R * 0.06 }], { n: d ? 5 : 8, capTop: false, capBot: false, phase: r() }), { p: [x, y, 0] }));
     for (let k = 0; k < n; k++) {
-      const a = ((k + (r() - 0.5) * 0.6) / n) * TAU + i * 0.9, L = R * (0.95 + r() * 0.5), X = Math.sin(a), Z = Math.cos(a), y0 = y + R * 0.36, sag = 0.34 + r() * 0.34;
+      const a = ((k + (r() - 0.5) * 0.6) / n) * TAU + i * 0.9, L = R * (0.95 + r() * 0.5), X = Math.sin(a), Z = Math.cos(a), y0 = y + R * (GROWS ? 0.16 + 0.42 * r() : 0.36), sag = (GROWS ? 0.42 : 0.34) + r() * 0.34;
       if (r() < bare * (1.4 - t)) { if (!d) snags.push(tube([[x, y0, 0], [x + X * L * 0.6, y0 - L * 0.1, Z * L * 0.6]], [0.035, 0.006], 4)); continue; }
       // The bough hangs outward and down; its flat side looks at the sky.
       card('conifer', [x + X * L * 0.06, y0, Z * L * 0.06], [X, -sag, Z], [X * sag, 1, Z * sag], L * (d ? 1.6 : 0.95), L * (d ? 1.12 : 1), k % 2 ? light : inner);
@@ -192,8 +192,8 @@ function needled(h: number, seed: number, leaf: Leaves, d: Detail, bare: number,
   if (!d) for (let i = 0; i < o.stubs; i++) { const y = h * (0.2 + (o.from - 0.18) * ((i + r()) / o.stubs)), a = i * 2.4 + r(), L = 0.7 + r() * 1.6, X = Math.sin(a), Z = Math.cos(a), k = h * o.girth * 0.7; snags.push(tube([[X * k * 0.6, y, Z * k * 0.6], [X * (k + L * 0.6), y - 0.05 * L, Z * (k + L * 0.6)], [X * (k + L), y - 0.3 * L, Z * (k + L)]], [0.07, 0.04, 0.008], 4)); }
   const round: V3 = [0, h * 0.3, 0];
   return [
-    part(join(mast, ...snags), { c: BARK_DARK, v: 0.05, fade: [0, h * 0.2, 0.7], surf: 'bark' }), part(join(...dark), { c: o.stubs ? between(leaf[0], leaf[1]) : leaf[0], v: 0.05, top: 0.05, sway, surf: 'leaf' }),
-    part(light, { c: leaf[2], v: 0.16, top: 0, sway, round }), part(inner, { c: leaf[1], v: 0.14, top: 0, sway, round }),
+    part(join(mast, ...snags), { c: BARK_DARK, v: 0.05, fade: [0, h * 0.2, 0.7], surf: 'bark' }), part(join(...dark), { c: GROWS ? deep(leaf[0]) : o.stubs ? between(leaf[0], leaf[1]) : leaf[0], v: 0.05, top: 0.05, sway, surf: 'leaf' }),
+    part(light, { c: GROWS ? between(leaf[1], leaf[2]) : leaf[2], v: GROWS ? 0.08 : 0.16, top: 0, sway, round }), part(inner, { c: leaf[1], v: GROWS ? 0.07 : 0.14, top: 0, sway, round }),
     ...(d ? [] : ground(g * 0.64, feet, BARK_DARK, true)),
   ];
 }

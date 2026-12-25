@@ -5,7 +5,9 @@ import type { Prop } from '../prop.ts';
 import type { KitEntry, OpenKitId, Plume } from '../structures.ts';
 import { bench, boat, bridge, crane, footing, FOOTED, garden, jetty, lowWall, quay, steps } from './bits.ts';
 import { crest } from './crests.ts';
-import { restyle, STYLES, type StyleId } from './culture.ts';
+import { restyle, STYLES, type Style, type StyleId } from './culture.ts';
+import { BUILDS, BUILT } from '../../../materials/way.ts';
+import { plainly } from '../ways/craft.ts';
 import * as mud from './foreign.ts';
 import * as mark from './marks.ts';
 import { fineHouse, harbourHouse, stables, warehouse, watchHouse, worksite } from './houses.ts';
@@ -51,12 +53,15 @@ const FELT: Readonly<Partial<Record<Styled, KitEntry>>> = { cottage: many(3, mud
 const CROWN: Readonly<Partial<Record<StyleId, Crown>>> = { desert: 'dome', steppe: 'dome', ash: 'dome', north: 'tiers', ice: 'tiers', jungle: 'tiers', marsh: 'tiers' };
 const CROWNED: Readonly<Partial<Record<Styled, (v: number, d: Detail, top: Crown) => Prop>>> = { town_hall: townHall, minster, great_tower: greatTower, great_gate: greatGate };
 
+/** Painted: of a country's three walls and three roofs every house takes others, so that no two beside each other are alike. */
+const turned = (s: Style, v: number): Style => { const on = <T>(q: readonly [T, T, T], k: number): [T, T, T] => [q[k % 3]!, q[(k + 1) % 3]!, q[(k + 2) % 3]!]; return BUILDS && BUILT === 'paint' ? { ...s, wall: on(s.wall, v), roof: on(s.roof, v * 2 + 1) } : s; };
+
 /** `base`: the kit as it was before, which knows how a cottage is built. */
 export function cityKit(base: Readonly<Partial<Record<StructureKind | OpenKitId, KitEntry>>>): Record<CityKitId, KitEntry> {
   const out: Record<string, KitEntry> = { ...HOME };
   for (const [culture, style] of Object.entries(STYLES)) for (const kind of STYLED) {
     const own = culture === 'desert' ? MUD[kind] : culture === 'steppe' ? FELT[kind] : undefined, e = own ?? (HOME as Record<string, KitEntry>)[kind] ?? base[kind as StructureKind]!, crowned = CROWNED[kind], top = CROWN[culture as StyleId]; if (!own && crowned && top) { out[`${culture}.${kind}`] = { ...e, build: (v, d) => restyle(crowned(v, d, top), style) }; continue; }
-    out[`${culture}.${kind}`] = own ?? { ...e, build: (v, d) => { const plain = e.build(v, d); return ROOFS.has(kind) ? [...restyle(plain, style), ...crest(culture as StyleId, plain, v, d)] : restyle(plain, style); } };
+    out[`${culture}.${kind}`] = own ?? { ...e, build: (v, d) => { const plain = plainly(() => e.build(v, d)), own_ = turned(style, v); return ROOFS.has(kind) ? [...restyle(plain, own_), ...crest(culture as StyleId, plain, v, d)] : restyle(plain, own_); } };
   }
   return out as Record<CityKitId, KitEntry>;
 }

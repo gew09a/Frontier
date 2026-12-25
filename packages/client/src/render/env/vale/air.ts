@@ -1,3 +1,4 @@
+import { OTHER } from '../../materials/way.ts';
 import * as THREE from 'three';
 import { AREAS, LAKE, VALE_BOUNDS as B, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeHeight, type Rng, type StructureKind } from '@frontier/shared';
 import { PAINTED, worldUniforms } from '../../materials/index.ts';
@@ -117,8 +118,9 @@ const LAMP_FRAG = /* glsl */`
 varying vec4 vGlow;
 void main() {
   float r = length( gl_PointCoord - 0.5 ) * 2.0;
-  // Two soft steps, like everything lit in this world.
-  float a = ( 1.0 - smoothstep( 0.86, 1.0, r ) ) * 0.16 * ( 1.0 - 0.5 * r ) + ( 1.0 - smoothstep( 0.42, 0.56, r ) ) * 0.2;
+  ${OTHER ? `// Light in damp air: brightest where the flame is, and nowhere an edge.
+  float q = max( 0.0, 1.0 - r ), a = q * q * q * 0.46 + q * q * 0.06;` : `// Two soft steps, like everything lit in this world.
+  float a = ( 1.0 - smoothstep( 0.86, 1.0, r ) ) * 0.16 * ( 1.0 - 0.5 * r ) + ( 1.0 - smoothstep( 0.42, 0.56, r ) ) * 0.2;`}
   if ( a * vGlow.a < 0.008 ) discard;
   gl_FragColor = vec4( vGlow.rgb, a * vGlow.a );
   #include <colorspace_fragment>

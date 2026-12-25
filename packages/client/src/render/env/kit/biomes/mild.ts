@@ -68,7 +68,7 @@ export const fieldelm = (v: number, l: Level): Prop => leafy({
 
 /** Poplar: planted in a row by somebody who wanted to see the road from far off. */
 export function poplar(v: number, l: Level): Prop {
-  const r = mulberry32(3500 + v * 7), h = 24, leaf: Leaves = v === 1 ? ['#5a5a26', '#a19a3c', '#d6c65e'] : ['#3c5330', '#6f8a44', '#aab868'], c = crown(), lean = (y: number): V3 => [Math.sin(y * 0.1 + v) * 0.18 + y * 0.012 * (v - 1), y, 0], round: V3 = [0, 9, 0], n = l === 2 ? 5 : 10;
+  const r = mulberry32(3500 + v * 7), h = 24, leaf: Leaves = v === 1 ? ['#5a5a26', '#a19a3c', '#d6c65e'] : ['#3c5330', '#6f8a44', '#aab868'], c = crown(), lean = (y: number): V3 => [Math.sin(y * 0.1 + v) * 0.18 + y * 0.012 * (v - 1), y, 0], round: V3 = [0, GROWS ? -2 : 9, 0], n = l === 2 ? 5 : 10;
   if (l === 2) { for (let i = 0; i < n; i++) { const y = 3.6 + i * 3.7, q = 3.6 - Math.abs(i - 1.4) * 0.55; card('bough', lean(y), [0, 1, 0], polar(i * 1.3 + r(), 1), q, 6.4, i > 2 ? c.light : c.mid); } return [pole(20, 0.4, '#5c5648'), ...leaves(c, leaf, { round })]; }
   for (let i = 0; i < n; i++) { const t = i / (n - 1), y = mix(5.2, h - 2.4, t), q = 1.75 * Math.sin(Math.PI * (0.2 + 0.72 * t)) ** 0.8 + 0.25; puff(c, r, lean(y), [q, 2.1, q], { card: 'bough', n: l ? 5 : 26, size: l ? 3.1 : 1.8, lay: 'up', heart: 0.55, from: -1, deep: 0.6 }); }
   const stem = tube([[0, -0.4, 0], [0, 0.4, 0], lean(5), lean(14), lean(23)], [0.72, 0.5, 0.38, 0.24, 0.02], l ? 5 : 8);
