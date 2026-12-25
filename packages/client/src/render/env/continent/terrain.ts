@@ -10,8 +10,11 @@ import { createWaterMaterial } from './water.ts';
  * The land and its water, chunk by chunk. Buffers are made once and handed on from chunk to chunk;
  * new ones are ordered nearest first, and shown when all four parts of a square are there.
  */
-/** Chunks that are kept, seen or not. A whole view needs about 130, coarser ones it falls back on included. */
-const KEEP = 176;
+/**
+ * Chunks that are kept, seen or not: as many as a whole view needs, coarser ones it falls back on included, and some to spare. With fewer the
+ * last ones of a view would be ordered for ever and never find a place (test/ranges.test.ts counts them).
+ */
+export const keepFor = (reach: number): number => (reach <= 96 ? 176 : reach <= 128 ? 216 : 330);
 /** Chunks under way at once. */
 const ROOM = 3;
 /** The eye may move this many metres before the view is chosen anew. */
@@ -94,7 +97,7 @@ export function createTerrain(labour: Labour): Terrain {
   /** An empty slot, or the one nobody has looked at for longest. Null when everything is in use. */
   const findSlot = (): Slot | null => {
     for (const s of slots) if (s.id < 0) return s;
-    if (slots.length < KEEP) return makeSlot();
+    if (slots.length < keepFor(landUniforms.uReach.value)) return makeSlot();
     let old: Slot | null = null, when = select.run;
     for (const s of slots) { if (s.id < 0) continue; const t = select.touched[s.id]!; if (t < when && levelOf(s.id) < LEVELS - 1) { when = t; old = s; } }
     if (old) release(old);

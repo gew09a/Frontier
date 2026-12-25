@@ -9,10 +9,12 @@ export interface Finesse {
   reach: number;
   /** Share of the grass and flowers, and of the small things that lie about. */
   cover: number; dress: number;
-  /** Triangles all the undergrowth together may cost. */
-  green: number;
-  /** Share of the distance up to which a tree has all its leaves. */
-  near: number;
+  /** Triangles all the undergrowth together may cost, and the share of its outermost ring. */
+  green: number; edge: number;
+  /** Trees as models: shares of the distances up to which one has all its leaves, and up to which it is one at all. Beyond that it is a card. */
+  trees: readonly [full: number, model: number];
+  /** The same for what lies about under them. */
+  strewn: number;
   /** Where single trees end and groves begin, and where the last grove stands, metres. */
   cards: number; groves: number;
   /** Houses and what stands between them: shares of the distance up to which they are drawn in full, and up to which their small things are drawn at all. */
@@ -21,8 +23,9 @@ export interface Finesse {
 export type FinesseLevel = 0 | 1 | 2 | 3;
 export const FINESSE: readonly Finesse[] = [
   // Only what is in sight is drawn (crop.ts), so twice as much can stand for the same price: on bare earth nobody sees a meadow.
-  { reach: 64, cover: PAINTED ? 0.7 : 0.35, dress: 0.35, green: 90_000, near: 0.5, cards: 430, groves: 1700, things: [0.36, 0.55] },
-  { reach: 74, cover: 0.65, dress: 0.65, green: PAINTED ? 240_000 : 200_000, near: 0.65, cards: 590, groves: 2300, things: [0.62, 0.75] },
-  { reach: 88, cover: 1, dress: 1, green: PAINTED ? 560_000 : 300_000, near: 0.8, cards: 760, groves: 3000, things: [1, 1] },
-  { reach: 96, cover: 1, dress: 1, green: PAINTED ? 600_000 : 620_000, near: 1, cards: 900, groves: 3800, things: [1, 1] },
+  { reach: 64, cover: PAINTED ? 0.7 : 0.35, dress: 0.35, green: 90_000, edge: 0, trees: [0.65, 1], strewn: 1, cards: 430, groves: 1700, things: [0.6, 0.8] },
+  { reach: 74, cover: 0.65, dress: 0.65, green: PAINTED ? 240_000 : 200_000, edge: 0, trees: [0.8, 1], strewn: 1, cards: 590, groves: 2300, things: [0.85, 1] },
+  { reach: 88, cover: 1, dress: 1, green: PAINTED ? 560_000 : 300_000, edge: 0.6, trees: [0.85, 1], strewn: 1, cards: 760, groves: 3000, things: [1, 1] },
+  // A card with room to spare (adaptive.ts): two and a half million triangles, and they go into the distances first.
+  { reach: 112, cover: 1, dress: 1, green: PAINTED ? 800_000 : 620_000, edge: 1, trees: [1.5, 1.6], strewn: 1.7, cards: 900, groves: 3800, things: [1.4, 1.8] },
 ];

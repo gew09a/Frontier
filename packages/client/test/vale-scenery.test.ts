@@ -173,5 +173,13 @@ it('is built in small steps, moves with the player and cleans up after itself', 
     for (let i = 0; i < 20; i++) view.update(0.05, i * 0.05, focus);
     expect(view.mood.fogFar).toBeGreaterThan(view.mood.fogNear + 40);
   }
+  // From one step of detail to another every distance glides, and comes back to what it was.
+  const all = [...view.standing], now = (): number[] => all.flatMap((t) => [t.lod, t.hide]), middle = now(), go = (secs: number): void => { for (let t = 0; t < secs; t += 0.1) view.update(0.1, 9, focus); };
+  const seen: number[][] = [middle];
+  for (const level of [3, 0, 2] as const) {
+    view.setDetail!(level); expect(now()).toEqual(seen.at(-1)); go(1.5); const half = now(), was = seen.at(-1)!; go(3); const end = now(); seen.push(end);
+    let moved = 0; end.forEach((v, i) => { if (v === was[i]) return; moved++; expect((half[i]! - was[i]!) / (v - was[i]!), `${all[i >> 1]!.key} at step ${level}`).toBeCloseTo(0.5, 1); }); expect(moved).toBeGreaterThan(1000);
+  }
+  expect(seen[3]).toEqual(middle); seen[1]!.forEach((v, i) => { expect(v).toBeGreaterThanOrEqual(middle[i]!); expect(seen[2]![i]!).toBeLessThanOrEqual(middle[i]!); });
   view.dispose();
 });

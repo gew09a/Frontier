@@ -45,7 +45,8 @@ export interface CoreOptions {
   onDungeon?(): void;
   /** See SessionDeps.ready. */
   ready?(zone: ZoneId, at: { x: number; z: number }): Promise<unknown> | null;
-  onRemove(e: GameEntity): void;
+  onRemove(e: GameEntity, softly: boolean): void;
+  onStepBack?(e: GameEntity): void;
   onStatus(status: ConnectionStatus, attempt: number): void;
   onRefused(message: string, code: string): void;
   /** An impact of mine moved; see EventDirector. */
@@ -110,7 +111,7 @@ export function createCore(o: CoreOptions) {
     onNodes: (nodes) => o.onNodes?.(nodes),
     onDungeon: () => o.onDungeon?.(),
     ready: (zone, at) => o.ready?.(zone, at) ?? null,
-    onRemove: o.onRemove,
+    onRemove: o.onRemove, onStepBack: (e) => o.onStepBack?.(e),
     onStatus(status, attempt) {
       if (status !== 'open') local.halt();
       o.onStatus(status, attempt);

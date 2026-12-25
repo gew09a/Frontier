@@ -17,6 +17,7 @@ import * as W from './data/world.ts';
 import { useDirector, type FireEvent, type Hit } from './director.ts';
 import { createHandiwork } from './handiwork.ts';
 import { createHazards } from './hazards.ts';
+import { createMatter } from './matter.ts';
 import { createPlace, heft } from './place.ts';
 import { surfaceAt } from './surface.ts';
 import { AURA_MOMENTS } from './data/skills/auras.ts';
@@ -50,11 +51,12 @@ export const createVfx: CreateModule = (ctx) => {
     if (amount * k > 0.015) ctx.shake(amount * k);
   };
   const stage = createStage({ groundHeight: ctx.groundHeight, resolve: (id, name, out) => place.anchor(id, name, out), shake, calm: () => ctx.settings.reduceFlashing, dust: (x, z) => (surfaceAt(state.zone, x, z) === 'ash' ? 'soot' : 'haze'), rng });
-  const place = createPlace(ctx, () => stage);
+  const matter = createMatter(ctx);
+  const place = createPlace(ctx, () => stage, matter);
   ctx.scene.add(stage.object);
   stage.object.userData.stats = stage.stats;
 
-  const casting = createCasting(ctx, stage, place, (abil) => fxFor(abil)?.cast, rng);
+  const casting = createCasting(ctx, stage, place, (abil) => fxFor(abil)?.cast, rng, matter);
   const bolts = createBolts(ctx, stage, place, director, (ev) => boltFor(ev.abil, place.entity(ev.src)?.def ?? null), rng);
   const warnings = createWarnings(ctx, stage, place, director, rng);
   const volleys = createVolleys(ctx, stage, place, rng), strikes = createStrikes(ctx, stage, place, rng), wakes = createWakes(ctx, stage, place), waters = createWaters(ctx, stage);
@@ -292,6 +294,7 @@ export const createVfx: CreateModule = (ctx) => {
       time += dt;
       const me = state.me;
       if (me && me.state !== 'dead') legs.value.set(me.x, me.y, me.z, 1); else legs.value.w = 0;
+      matter.update();
       director.update(nowMs);
       warnings.drawSpent();
       stage.update(dt, ctx.camera.quaternion);

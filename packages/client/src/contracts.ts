@@ -384,6 +384,8 @@ export interface EnvironmentView {
   setDetail?(level: 0 | 1 | 2 | 3): void;
   /** The same lands, when somebody turns up far from where they were a moment ago: how much of the place is there. Below 1 a cover should hide it. */
   readonly arrived?: number;
+  /** For tests and tools: how many things that somebody has built stand within r of a place and are drawn. */
+  standsWithin?(x: number, z: number, r: number): number;
   dispose(): void;
 }
 /** render/env/index.ts and render/env/frontier/index.ts each export one. */

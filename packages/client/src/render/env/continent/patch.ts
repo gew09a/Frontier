@@ -14,7 +14,7 @@ import type { Terrain } from './terrain.ts';
  * Made anew every couple of dozen metres, behind the scenes, then swapped in.
  */
 /** Corners along the side of the fine pictures, two metres apart; of the coarse ones, four metres apart. */
-export const FINE = 97, COARSE = 49;
+export const FINE = 113, COARSE = 57;
 export const PATCH_M = (FINE - 1) * CELL;
 /** The pictures are made again when the player is this far off their middle. */
 const SHIFT = 22;

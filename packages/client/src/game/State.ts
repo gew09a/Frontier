@@ -1,7 +1,7 @@
 import { NO_CRAFTS, type CraftState } from '@frontier/shared/crafts';
 import {
-  AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
-  ON_FOOT, type Doing, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireVitals, type FindState, type ZoneDef, type ZoneId,
+  AFAR_EVERY_TICKS, AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
+  ON_FOOT, TICK_MS, type Doing, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityAfar, type EntityDelta, type EntityFull, type PoseAfar, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireVitals, type FindState, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { BankView, ClientEntity, ClientState, PredictedCast, QuestView, SceneView, ShopView, TaleView, TownsView, WarView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
@@ -50,6 +50,18 @@ export interface GameEntity extends ClientEntity {
   view: FrontierCharacter | null;
   /** The mount its view sits on already; see Actors.seat. */
   seatedOn: string | null;
+  /** Too far away to have to do with: it is in `GameState.afar`, and only drawn. */
+  isAfar: boolean;
+  /** So much further in the past than the others it is drawn, ms: one hears less often of whoever is far away. */
+  lag: number;
+  /** Ms between two words about it. */
+  beat: number;
+  /** How much of its body has been woven into the picture, 0 to 1; see Actors. */
+  there: number;
+  /** Its body has to be put in its place again, whether it has moved or not: a new one, or another that carries it. */
+  moved: boolean;
+  /** It has stood on the ground of this world at least once. */
+  placed: boolean;
 }
 
 /** The server is believed again after this long, whatever became of my own change. */
@@ -59,6 +71,9 @@ const NO_QUESTS: QuestView = { log: [], carrying: null };
 const NO_TOWNS: TownsView = { all: new Map(), book: null, work: [] };
 const NO_TALES: TaleView = { log: [], done: new Set() };
 const NO_SCENES: ReadonlyMap<string, SceneView> = new Map();
+const NOTHING_ON: WireAura[] = [];
+/** Drawn far enough in the past that the next word about him is there before it is needed; the first tick of that is in the delay everybody has. */
+export const lagOf = (beat: number): number => Math.max(0, beat - TICK_MS);
 /** How far past a node's border you go before it lets go of you, and how much nearer another one must be to take over. */
 const BORDER_M = 6;
 
@@ -86,6 +101,13 @@ export class GameState implements ClientState {
   zone: ZoneId | null = null;
   zoneDef: ZoneDef | null = null;
   readonly entities = new Map<number, GameEntity>();
+  /**
+   * Those further off than the server's snapshot reaches. They have a place, a body and nothing else. A list of its own, so that
+   * nothing that looks for a target, a name or a sound among `entities` has to know that they exist.
+   */
+  readonly afar = new Map<number, GameEntity>();
+  /** Server time of the last word about them. */
+  afarAt = 0;
   selfId = -1;
   me: GameEntity | null = null;
   /** What the server last said about me. */
@@ -307,6 +329,29 @@ export class GameState implements ClientState {
       this.apply(known, full, time, prevTime);
       return known;
     }
+    // I have watched him come: the same body, only now with everything there is to know about him.
+    const came = this.afar.get(full.id);
+    if (came) {
+      this.afar.delete(full.id);
+      if (came.kind === full.k && came.def === full.d) {
+        came.isAfar = false;
+        this.entities.set(full.id, came);
+        // The last word about him is older than the last snapshot.
+        this.apply(came, full, time, time - came.beat);
+        came.beat = TICK_MS; came.hp = full.hp;
+        return came;
+      }
+      this.onStale?.(came);
+    }
+    const e = this.make(full, time, prevTime);
+    this.entities.set(full.id, e);
+    if (e.isSelf) this.me = e;
+    return e;
+  }
+  /** Told of a body whose place somebody else has taken. */
+  onStale: ((e: GameEntity) => void) | null = null;
+
+  private make(full: EntityFull, time: number, prevTime: number): GameEntity {
     const isSelf = full.id === this.selfId;
     const enemy = full.k === 'enemy' ? ENEMIES[full.d as EnemyId] : undefined;
     const e: GameEntity = {
@@ -316,13 +361,51 @@ export class GameState implements ClientState {
       lootable: full.loot ?? false, hide: full.hide ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
       net: { ...full }, view: null, seatedOn: null,
       track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : isSmall(full.d) ? SMALL_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, spent: false, shownCarry: false, shownDoing: null, shownGear: undefined, footfalls: 0, poseDebt: 0,
-      strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0,
+      strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0, isAfar: false, lag: 0, beat: TICK_MS, there: 0, moved: true, placed: false,
     };
     e.y = full.alt ?? (this.zoneDef?.height(e.x, e.z) ?? 0) + full.h;
     e.track.push(time, prevTime, full.x, full.z, full.h, full.yaw, full.alt ?? NaN);
-    this.entities.set(full.id, e);
-    if (isSelf) this.me = e;
     return e;
+  }
+
+  // ── Far away ──────────────────────────────────────────────────────────────────
+
+  /** He has gone too far off to have to do with, and is still in sight. */
+  stepBack(id: number): GameEntity | null {
+    const e = this.entities.get(id);
+    if (!e || e.isSelf) return null;
+    this.entities.delete(id);
+    e.isAfar = true; e.beat = AFAR_EVERY_TICKS * TICK_MS; e.cast = null; e.auras = NOTHING_ON; e.target = null; e.lootable = false;
+    this.afar.set(id, e);
+    return e;
+  }
+
+  enterAfar(w: EntityAfar, time: number, beat: number): void {
+    const known = this.afar.get(w.id);
+    if (known) { if (known.kind === w.k && known.def === w.d) { this.dressAfar(w); this.moveAfar([w.id, w.x, w.z, w.yaw, w.h, w.alt ?? undefined], time, beat); return; } this.afar.delete(w.id); this.onStale?.(known); }
+    if (this.entities.has(w.id)) return;
+    const e = this.make({ ...w, hp: w.st === 'dead' ? 0 : 1, mhp: 1, tgt: null, cast: null, auras: NOTHING_ON, spd: 0 }, time, time);
+    e.isAfar = true; e.beat = beat; e.lag = lagOf(beat);
+    this.afar.set(w.id, e);
+  }
+
+  /** `beat`: ms between two words about somebody at this distance. Whoever was not mentioned in between has not moved. */
+  moveAfar([id, x, z, yaw, h = 0, alt]: PoseAfar, time: number, beat: number): void {
+    const e = this.afar.get(id);
+    if (!e) return;
+    e.beat = beat;
+    Object.assign(e.net, { x, z, yaw, h, alt: alt ?? null });
+    e.track.push(time, time - beat, x, z, h, yaw, alt ?? NaN);
+  }
+
+  dressAfar(w: Pick<EntityAfar, 'id'> & Partial<EntityAfar>): void {
+    const e = this.afar.get(w.id);
+    if (!e) return;
+    Object.assign(e.net, w);
+    if (w.n !== undefined) e.name = w.n;
+    if (w.lvl !== undefined) e.level = w.lvl;
+    if (w.st !== undefined) e.state = w.st;
+    if (w.meta !== undefined) e.meta = w.meta;
   }
 
   /**

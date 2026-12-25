@@ -1,6 +1,6 @@
 import {
-  WORLD_ABILITIES, collisionForZone, isDungeon,
-  type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type NodeId, type SceneId, type ServerMsg, type SnapMsg, type WireNode, type ZoneDef, type ZoneId,
+  AFAR_EVERY_TICKS, TICK_MS, WORLD_ABILITIES, collisionForZone, isDungeon,
+  type AfarNews, type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type NodeId, type SceneId, type ServerMsg, type SnapMsg, type WireNode, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { EventBus } from '../contracts.ts';
 import { createConnection, type Connection, type ConnectionStatus } from '../net/Connection.ts';
@@ -48,7 +48,10 @@ export interface SessionDeps {
   onDungeon(): void;
   /** What has to be there before a zone can be entered at all, and at that spot: the ground of a continent, the town one arrives in. Null: nothing. */
   ready?(zone: ZoneId, at: { x: number; z: number }): Promise<unknown> | null;
-  onRemove(e: GameEntity): void;
+  /** Its body goes. `softly`: it was in sight, and must not be gone from one picture to the next. */
+  onRemove(e: GameEntity, softly: boolean): void;
+  /** It goes on out of reach: what only somebody near can have (a light round it, a cast, a mark) comes off. */
+  onStepBack(e: GameEntity): void;
   onStatus(status: ConnectionStatus, attempt: number): void;
   /** The server refused to let us in, or ended the session; retrying will not help. */
   onRefused(message: string, code: string): void;
@@ -93,13 +96,31 @@ export function createSession(d: SessionDeps): Session {
 
   const send = (msg: ClientMsg) => connection.send(msg);
 
-  const removeEntity = (e: GameEntity) => {
-    d.onRemove(e);
-    state.entities.delete(e.id);
+  /** Nobody one could point at any more. */
+  const letGo = (e: GameEntity) => {
     if (state.hoverId === e.id) state.hoverId = null;
     if (state.targetId === e.id) {
       state.targetId = null;
       bus.emit({ e: 'local:target', id: null });
+    }
+  };
+  const removeEntity = (e: GameEntity, softly = false) => {
+    d.onRemove(e, softly);
+    state.entities.delete(e.id);
+    letGo(e);
+  };
+  const forgetAfar = () => { for (const e of state.afar.values()) d.onRemove(e, false); state.afar.clear(); };
+  state.onStale = (e) => d.onRemove(e, false);
+
+  const onAfar = (m: AfarNews, time: number) => {
+    const beat = AFAR_EVERY_TICKS * TICK_MS;
+    for (const e of m.enter ?? []) state.enterAfar(e, time, beat);
+    for (const p of m.at ?? []) state.moveAfar(p, time, beat);
+    for (const p of m.rare ?? []) state.moveAfar(p, time, beat * 2);
+    for (const u of m.upd ?? []) state.dressAfar(u);
+    for (const id of m.leave ?? []) {
+      const e = state.afar.get(id);
+      if (e) { state.afar.delete(id); d.onRemove(e, true); }
     }
   };
 
@@ -149,6 +170,7 @@ export function createSession(d: SessionDeps): Session {
 
   const onWelcome = (m: Extract<ServerMsg, { t: 'welcome' }>) => {
     for (const e of [...state.entities.values()]) removeEntity(e);
+    forgetAfar();
     state.selfId = m.id;
     state.me = null;
     state.truth = m.self;
@@ -175,6 +197,7 @@ export function createSession(d: SessionDeps): Session {
 
   const onZone = (m: Extract<ServerMsg, { t: 'zone' }>) => {
     for (const e of [...state.entities.values()]) if (!e.isSelf) removeEntity(e);
+    forgetAfar();
     enterWorld(m.zone, m.x, m.z, m.yaw, false);
   };
 
@@ -213,9 +236,13 @@ export function createSession(d: SessionDeps): Session {
     if (m.leave) {
       for (const id of m.leave) {
         const e = state.entities.get(id);
-        if (e && !e.isSelf) removeEntity(e);
+        if (!e || e.isSelf) continue;
+        if (m.afar?.keep?.includes(id)) { d.onStepBack(e); state.stepBack(id); letGo(e); } else removeEntity(e, true);
       }
     }
+    // The rounds follow from the tick: whoever is not mentioned in his has not moved.
+    if ((m.tick + state.selfId) % AFAR_EVERY_TICKS === 0) state.afarAt = m.time;
+    if (m.afar) onAfar(m.afar, m.time);
   };
 
   const onMessage = (m: ServerMsg) => {
@@ -315,6 +342,7 @@ export function createSession(d: SessionDeps): Session {
       held = null;
       state.connected = false;
       for (const e of [...state.entities.values()]) removeEntity(e);
+      forgetAfar();
       state.selfId = -1;
       state.me = null;
       state.truth = null;

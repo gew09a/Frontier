@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AFFIX_LOOK, FOE } from '../materials/toon.ts';
+import { AFFIX_LOOK, FOE, GONE_STEPS, INK_M } from '../materials/toon.ts';
 import type { Doing, MobAffix } from '@frontier/shared';
 import { ENEMIES, hashString, PLAYER_RADIUS, type EnemyId, type School } from '@frontier/shared';
 import type { AnchorName, CharacterAction, CharacterDesc, CharacterView } from '../../contracts.ts';
@@ -27,6 +27,8 @@ export interface FrontierCharacter extends CharacterView {
   hit(amount: number, push: number): void;
   /** Not there for a moment: between the two ends of a blink. */
   vanish(seconds: number): void;
+  /** How much of it is there, 0 to 1: whoever comes into sight is woven in, whoever goes is woven out. */
+  setThere(share: number): void;
   /** Hit flash. `rim` 0 lights the whole body, 1 mostly its outline, so the pose stays readable. */
   flash(strength?: number, rim?: number): void;
   /** Into the saddle, or out of it with null. `RIDING` in clips/ride.ts has the poses; `Mounted` in mounted.ts does all of this. */
@@ -88,6 +90,8 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   const model = new THREE.Group();
   model.scale.setScalar(scale);
   object.add(model);
+  // Whoever has not moved need not be asked again in every picture where he is, he and all that he is made of. (A rider moves with the saddle, though.)
+  object.updateMatrixWorld = (force) => { if (force || object.matrixAutoUpdate || object.matrixWorldNeedsUpdate || object.children.length > 1) THREE.Object3D.prototype.updateMatrixWorld.call(object, force); };
 
   const mesh = new THREE.SkinnedMesh(geometry, toonCharacterMaterial());
   const ink = new THREE.SkinnedMesh(geometry, outlineMaterial());
@@ -137,6 +141,8 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   carry?.scale.setScalar(0.0001);
   const motionIn = { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0, flying: false, swim: 0 };
 
+  let wash = 0, missing = 0;
+  const showTint = (): void => { const v = wash + 2 * missing; if (fx[11] !== v) { fx[11] = v; inst.skeleton.dirty = true; } };
   let affix: MobAffix | null = null, roused = false, rouse = 0, clock = 0, fuse = 0;
 
   /** World position of a point near a joint, given relative to that joint. */
@@ -196,11 +202,12 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
       if (!affix) fx[15] = 0;
     },
     setStealthTint(color) {
-      if (color === null) { if (fx[11]) inst.skeleton.dirty = true; fx[11] = 0; return; }
+      if (color === null) { wash = 0; showTint(); return; }
       const c = tmpColor.setHex(color);
-      fx[8] = c.r; fx[9] = c.g; fx[10] = c.b; fx[11] = 0.55;
-      inst.skeleton.dirty = true;
+      fx[8] = c.r; fx[9] = c.g; fx[10] = c.b; wash = 0.55; inst.skeleton.dirty = true;
+      showTint();
     },
+    setThere(share) { missing = Math.round((1 - Math.max(0, Math.min(1, share))) * GONE_STEPS); showTint(); },
     setCarrying(on) {
       carryOn = on; anim.burden(on);
       // The crate is only part of the mesh once somebody has picked one up.
@@ -218,11 +225,11 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
       motionIn.yaw = object.rotation.y;
       anim.update(dt, motionIn);
       if (viewFocus.on && !desc.close) {
-        // Past ~35 m the ink line is thinner than a pixel, and the sun's shadow map ends at 20 m. What a body stands on may have been moved instead.
+        // Past ~35 m the ink line is thinner than a pixel. What a body stands on may have been moved instead.
         const at = object.parent?.position, d = Math.sqrt((object.position.x + (at?.x ?? 0) - viewFocus.x) ** 2 + (object.position.z + (at?.z ?? 0) - viewFocus.z) ** 2) - def.height * scale;
         // An enemy keeps its line much longer: in front of bright grass it is what one sees of him.
-        ink.visible = d < (foe ? 58 : 33) + (ink.visible ? 3 : 0) && mesh.visible;
-        mesh.castShadow = d < 26;
+        ink.visible = d < (foe ? INK_M.foe : INK_M.folk) && mesh.visible;
+        mesh.castShadow = d < viewFocus.shade && missing < GONE_STEPS / 2;
         if (clothes) { const g = d < (mesh.geometry === clothes.near ? FINE_M + 2 : FINE_M) ? clothes.near : clothes.far; if (mesh.geometry !== g) mesh.geometry = ink.geometry = g; }
       }
       flash = Math.max(0, flash - dt * 9 * (0.35 + flash));

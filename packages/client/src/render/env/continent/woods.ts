@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { Land } from '@frontier/shared';
 import { createWorldMaterial } from '../../materials/index.ts';
+import { SHARE_GLSL } from '../../materials/share.ts';
+import { GO_AWAY_GLSL } from '../sight.ts';
 import { landUniforms, SLIDE } from './ground.ts';
 import { SHEET_PX, SMALLEST, TILE_GLSL, type Portrait, type Portraits } from './impostor.ts';
 import type { Labour } from './labour.ts';
@@ -15,22 +17,30 @@ import { FAR_M, NEAR_M, SHADE_N, heightFor, newPlanted, type Planted } from './p
 const ROOM = 2;
 
 export const woodUniforms = {
-  /** The eye for which trees were chosen: models end where cards begin, seen from here. */
+  /** The eye by which models end and cards begin (sight.ts). */
   uWoodEye: { value: new THREE.Vector3() },
   /** Where single trees give way to groves, and where the last grove stands. */
   uWoodEnd: { value: new THREE.Vector2(760, 3000) },
+  /** So many times further out than planting.ts says a tree is still a model (detail.ts). */
+  uWoodFrom: { value: 1 },
 };
 
+/** Over so many metres single trees give way to groves. */
+const GOES_M = 40;
+
 const VERT_PARS = /* glsl */`
+#define GOES_M ${GOES_M.toFixed(1)}
 attribute vec4 aAt; // foot of the tree, scale
 attribute vec4 aWhat; // portrait, dice, brightness, from how many metres on (in fours)
 const vec3 aFx = vec3( 0.0 );
 uniform sampler2D uFrames;
 uniform vec3 uWoodEye;
 uniform vec2 uWoodEnd;
+uniform float uWoodFrom;
 varying vec2 vUvA;
 varying vec3 vR, vU, vF;
 varying float vShade;
+varying float vShare; // see share.ts
 ${TILE_GLSL}
 ${SLIDE}
 #ifdef GROVES
@@ -47,14 +57,19 @@ const VERT = /* glsl */`
     c.y += mix( mix( aAt.y, aFoot.x, slide( aAt.xyz, 16.0 ) ), aFoot.y, slide( aAt.xyz, 32.0 ) ) - aAt.y;
     // Fewer and larger ones in the distance: the wood stays as dense and costs less.
     float thin = smoothstep( uWoodEnd.x * 1.6, uWoodEnd.y, d ), begin = uWoodEnd.x * ( 0.90 + 0.14 * dice );
-    float alive = step( begin, d ) * step( d, uWoodEnd.y * ( 0.92 + 0.08 * dice ) ) * step( thin * 0.55, fract( dice * 7.0 ) );
+    float come = clamp( ( begin - d ) / GOES_M, 0.0, 1.0 ), stay = min( clamp( ( uWoodEnd.y * ( 0.92 + 0.08 * dice ) - d ) / 200.0, 0.0, 1.0 ), clamp( ( fract( dice * 7.0 ) - thin * 0.61 + 0.06 ) / 0.06, 0.0, 1.0 ) );
     float size = aAt.w * ( 1.0 + 0.42 * thin );
   #else
-    float alive = step( aWhat.w * 4.0, d ) * step( d, uWoodEnd.x * ( 0.90 + 0.14 * dice ) );
+    // What the model has of the pixels the card leaves out, by the same reckoning as in env/quickBatch.ts.
+    float from = aWhat.w * 4.0 * uWoodFrom, come = floor( clamp( ( from - d ) / ${GO_AWAY_GLSL('from')}, 0.0, 1.0 ) * 127.0 + 0.5 ) / 127.0, stay = clamp( ( uWoodEnd.x * ( 0.90 + 0.14 * dice ) - d ) / GOES_M, 0.0, 1.0 );
     float size = aAt.w;
     // The ground gets coarser with the distance, so the foot goes a little deeper into it.
     c.y -= 0.55 * smoothstep( 170.0, 640.0, d );
   #endif
+  // A country whose trees are painted only now: they come up on the hills and do not stand there at once.
+  stay = min( stay, clamp( ( uTime - frame.w ) / 1.6, 0.0, 1.0 ) );
+  float alive = come < 0.996 && stay > 0.004 ? 1.0 : 0.0;
+  vShare = come > 0.004 ? - come : stay > 0.996 ? 2.0 : stay;
   vec3 f = normalize( cameraPosition - c ), r = normalize( vec3( f.z, 0.0, - f.x ) + vec3( 1e-5, 0.0, 0.0 ) ), u = cross( f, r );
   // The picture that was taken from nearest to this height; every tree turns to the next one a little earlier or later than its neighbour.
   float high = asin( clamp( f.y, -1.0, 1.0 ) ) + ( dice - 0.5 ) * 0.16, view = high < 0.36 ? 0.0 : high < 0.98 ? 1.0 : 2.0, side = fract( dice * 13.0 ) < 0.5 ? - 1.0 : 1.0;
@@ -105,7 +120,7 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
         Object.assign(s.uniforms, woodUniforms, portraits.uniforms, { uEye: landUniforms.uEye, uReach: landUniforms.uReach });
         s.vertexShader = (groves ? '#define GROVES\n' : '') + s.vertexShader.replace('attribute vec3 aFx;', VERT_PARS)
           .replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/, `vec3 transformed;\n${VERT}\nvec3 objectNormal = vF;`).replace('#include <begin_vertex>', '');
-        s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D uSheet, uSheetN;\nvarying vec2 vUvA;\nvarying vec3 vR, vU, vF;\nvarying float vShade;\nvoid main() {')
+        s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D uSheet, uSheetN;\nvarying vec2 vUvA;\nvarying vec3 vR, vU, vF;\nvarying float vShade;\nvarying float vShare;\nvoid main() {\n' + SHARE_GLSL)
           .replace('#include <color_fragment>', FRAG)
           .replace('#include <normal_fragment_maps>', 'vec3 cardN = normalize( textureLod( uSheetN, vUvA, cardRead ).rgb / max( pic.a, 0.01 ) * 2.0 - 1.0 );\nnormal = normalize( ( viewMatrix * vec4( vR * cardN.x + vU * cardN.y + vF * cardN.z, 0.0 ) ).xyz );');
       },
@@ -174,7 +189,7 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
     object, stats,
     wants(within) { for (const w of wanted) if (w.d < within) return true; for (const s of squares.values()) if (s.busy && !s.far && reach(NEAR_M, s.i, s.j) < within) return true; return false; },
     look(e) {
-      eye.copy(e); woodUniforms.uWoodEye.value.copy(e); portraits.tick();
+      eye.copy(e); portraits.tick();
       const [mid, end] = [woodUniforms.uWoodEnd.value.x * 1.05, woodUniforms.uWoodEnd.value.y];
       landUniforms.uUnderEnd.value = mid * 0.92;
       for (const s of [...squares.values()]) if (!s.busy && reach(s.far ? FAR_M : NEAR_M, s.i, s.j) > (s.far ? end : mid) + (s.far ? 300 : 90)) drop(s);

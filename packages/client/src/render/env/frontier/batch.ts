@@ -27,7 +27,6 @@ export interface Item {
   lod: number;
   /** Beyond this it is not drawn at all. */
   hide: number;
-  shown: 0 | 1 | 2;
   plume: Plume | null;
   /** Kit id:variant, and which damaged version of it is showing. */
   key: string; harm: Harm;
@@ -109,14 +108,17 @@ export interface WorldBatch {
   wound(item: Item, harm: Harm): void;
   /** Temporary pose while something rises or falls: vertical stretch, sinking, tilt. */
   pose(item: Item, stretch: number, spread: number, sink: number, tilt: number): void;
-  /** Re-pick near/far/hidden around a point. Cheap, but only call it when the player has moved a few metres. */
-  refresh(x: number, z: number): void;
+  /** Somebody has changed `lod` or `hide` of an item: that counts from now on. */
+  refresh(): void;
   /** Triangles per model, for budgets: [id, near, far]. */
   stats(): [string, number, number][];
   dispose(): void;
 }
 
 const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), E = new THREE.Euler(0, 0, 0, 'YXZ');
+
+/** The distances of an item are meant from whoever walks there, and are measured from the eye behind him. */
+const BEHIND_M = 8;
 
 export const createWorldBatch = (capacity: number, kinds: readonly KitId[], spare = 0): WorldBatch => finish(worldBatchSteps(capacity, kinds, spare));
 /** `spare`: room for models that come later, as a multiple of the kit. Only a world that can be destroyed needs it. */
@@ -143,16 +145,9 @@ export function* worldBatchSteps(capacity: number, kinds: readonly KitId[], spar
     ids.set(name(key, harm), fits ? { near: mesh.addGeometry(m.near), far: mesh.addGeometry(m.far), plume: m.plume } : ids.get(name(key, (harm - 1) as Harm)) ?? ids.get(key)!);
   };
   const items = new Set<Item>();
-  let fx = 0, fz = 0;
 
-  const pick = (it: Item): void => {
-    const d = dist(it.x - fx, it.z - fz), slack = it.shown === 1 ? 5 : 0;
-    const want: 0 | 1 | 2 = d > it.hide ? 0 : d < it.lod + slack ? 1 : 2;
-    if (want === it.shown) return;
-    if ((want === 0) !== (it.shown === 0)) mesh.setVisibleAt(it.id, want !== 0);
-    if (want) mesh.setGeometryIdAt(it.id, want === 1 ? it.near : it.far);
-    it.shown = want;
-  };
+  /** The batch itself sees to what is shown from where (quickBatch.ts); it only has to hear about it. */
+  const pick = (it: Item): void => mesh.setRange(it.id, it.near, it.far, it.lod + BEHIND_M, it.hide < 0 ? -1 : it.hide + BEHIND_M);
   const pose: WorldBatch['pose'] = (it, stretch, spread, sink, tilt) => {
     if (it.id < 0) return;
     M.compose(P.set(it.x, it.y - sink, it.z), Q.setFromEuler(E.set(tilt, it.yaw, tilt * 0.6)), S.set(it.sx * spread, Math.max(0.001, it.sy * stretch), it.sz * spread));
@@ -169,11 +164,11 @@ export function* worldBatchSteps(capacity: number, kinds: readonly KitId[], spar
       install(it.key, harm, true);
       const g = ids.get(name(it.key, harm))!;
       it.near = g.near; it.far = g.far; it.plume = g.plume; it.harm = harm;
-      if (it.shown) mesh.setGeometryIdAt(it.id, it.shown === 1 ? it.near : it.far);
+      pick(it);
     },
     add(id, variant, x, y, z, yaw, sx, sy, sz, lod, hide, lie, lean) {
       const key = `${id}:${variant}`, g = ids.get(key)!;
-      const it: Item = { id: mesh.addInstance(g.far), near: g.near, far: g.far, x, y, z, yaw, sx, sy, sz, gx: lie?.gx ?? 0, gz: lie?.gz ?? 0, lx: lean?.[0] ?? 0, lz: lean?.[1] ?? 0, lod, hide, shown: 2, plume: g.plume, key, harm: 0, quiet: false };
+      const it: Item = { id: mesh.addInstance(g.far), near: g.near, far: g.far, x, y, z, yaw, sx, sy, sz, gx: lie?.gx ?? 0, gz: lie?.gz ?? 0, lx: lean?.[0] ?? 0, lz: lean?.[1] ?? 0, lod, hide, plume: g.plume, key, harm: 0, quiet: false };
       items.add(it);
       pose(it, 1, 1, 0, 0);
       pick(it);
@@ -186,7 +181,7 @@ export function* worldBatchSteps(capacity: number, kinds: readonly KitId[], spar
       items.delete(it);
       it.id = -1;
     },
-    refresh(x, z) { fx = x; fz = z; for (const it of items) pick(it); },
+    refresh() { for (const it of items) pick(it); },
     stats: () => [...kit].map(([k, m]) => [k, m.near.index!.count / 3, m.far.index!.count / 3]),
     // Kit geometry stays cached for the next zone; the batch's own copy goes.
     dispose() { mesh.dispose(); items.clear(); },
