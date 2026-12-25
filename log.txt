@@ -1,25 +1,70 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-(node:3005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (28.2s)
+ ✓ packages/server/test/settlements.test.ts (21 tests) 10668ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 1998ms
+   ✓ a charter (3)
+     ✓ plants a camp there, in one go with the coins it took 2490ms
+   ✓ running it (6)
+     ✓ lets somebody run one place only 522ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 359ms
+     ✓ sends coaches between places that have stables 578ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 471ms
+     ✓ leave something to mend when nobody holds them 313ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 427ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
 
-  1 passed (1.0m)
+ ✓ packages/client/test/continent.test.ts (19 tests) 22610ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 9707ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 5057ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 6330ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 906ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 9865ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 6747ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 404ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1776ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 193ms
+ ✓ packages/server/test/dmMock.test.ts (35 tests) 124ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46220ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 517ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9588ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 905ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 10ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 12ms
+ ✓ packages/client/test/stones.test.ts (4 tests) 667ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 60ms
+ ✓ packages/server/test/openRoads.test.ts (4 tests) 27043ms
+   ✓ the roads of the continent (4)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 4980ms
+     ✓ see garrisons only where a hold stands on them 761ms
+     ✓ are crossed by the Host, and not used by it 378ms
+     ✓ are walked from end to end, and nobody goes for the traveller 20361ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 313ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 398ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 100ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 4361ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 3733ms
+ ✓ packages/shared/test/continent.test.ts (2 tests) 39ms
+
+ Test Files  16 passed (16)
+      Tests  285 passed (285)
+   Start at  13:55:39
+   Duration  137.90s (tests 90%, import 5%, transform 5%)
+
