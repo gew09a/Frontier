@@ -1,3 +1,16 @@
-warrior: level 47 after 30 min, 2 deaths, 36 kills, 6 quests, 79141 coins; xp discovery 8200, quest 41950, kill 24033
-warrior: level 47 after 30 min, 1 deaths, 32 kills, 4 quests, 69381 coins; xp discovery 11530, quest 30150, kill 22470
-warrior: level 47 after 30 min, 2 deaths, 34 kills, 6 quests, 78562 coins; xp discovery 8200, quest 41950, kill 24111
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 43718ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5118ms
+     ✓ see garrisons only where a hold stands on them 786ms
+     ✓ are crossed by the Host, and not used by it 402ms
+     ✓ are walked from end to end, and nobody goes for the traveller 21330ms
+     ✓ are ridden as well, and nobody goes for the rider 14961ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  17:47:23
+   Duration  47.02s (tests 93%, transform 6%, import 1%)
+
