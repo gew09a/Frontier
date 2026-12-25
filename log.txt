@@ -16,18 +16,18 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 9 tests using 1 worker
+Running 8 tests using 1 worker
 
-(node:2946) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3756) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 44.1 kHz (7.6s)
-  ✓  2 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 48 kHz (2.5s)
-  ✓  3 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 96 kHz (2.3s)
-  ✓  4 tests/e2e/m7-machines.spec.ts:17:5 › M7 other machines › a sound card at 192 kHz (2.3s)
-  ✓  5 tests/e2e/m7-machines.spec.ts:28:3 › M7 other machines › the front door by hand, at 48 kHz: the form gives way to the world (3.2s)
-  ✓  6 tests/e2e/m7-machines.spec.ts:39:3 › M7 other machines › a browser that blocks site storage: nothing is remembered, everything works (3.0s)
-  ✓  7 tests/e2e/m7-machines.spec.ts:49:3 › M7 other machines › sound that does not work at all costs the sound, not the game (2.3s)
-  ✓  8 tests/e2e/m7-machines.spec.ts:56:3 › M7 other machines › a part that breaks on this machine is left out, and said so in the console (2.7s)
-  ✓  9 tests/e2e/m7-machines.spec.ts:64:3 › M7 other machines › a server that never lets anybody in: after a while the page says where it stopped (28.1s)
+  ✓  1 tests/e2e/m2-world.spec.ts:57:3 › M2 telegraphs at 120 ms round trip › standing in the circle hurts (7.9s)
+  ✓  2 tests/e2e/m2-world.spec.ts:61:3 › M2 telegraphs at 120 ms round trip › walking out of it 300 ms after the warning saves you (7.5s)
+  ✓  3 tests/e2e/m2-world.spec.ts:80:3 › M2 world rules › picture: a telegraph on the ground (17.5s)
+  ✓  4 tests/e2e/m2-world.spec.ts:87:3 › M2 world rules › a right click starts the fight, and after the kill Tab finds the one still on me (5.7s)
+  ✓  5 tests/e2e/m2-world.spec.ts:120:3 › M2 world rules › a kill gives experience and frees the target; loot, wear, and the numbers change (22.3s)
+  ✓  6 tests/e2e/m2-world.spec.ts:159:3 › M2 world rules › the character still walks while Settings is open and a slider has the focus (1.1s)
+  ✓  7 tests/e2e/m2-world.spec.ts:173:3 › M2 world rules › dying pulls the camera back; rising again puts me at the safe spot with full health (21.1s)
+    champion down; I cast 20, rolled back: none
+  ✓  8 tests/e2e/m2-world.spec.ts:193:3 › M2 world rules › three players bring down the champion (25.0s)
 
-  9 passed (1.3m)
+  8 passed (2.6m)
