@@ -1,88 +1,70 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 18 tests using 1 worker
 
- ❯ packages/client/test/edges.test.ts (6 tests | 2 failed) 44313ms
-   ❯ edges (6)
-     ✓ mage at 0 ms round trip 18196ms
-     × ranger at 0 ms round trip 14371ms
-     ✓ mage at 120 ms round trip 19999ms
-     × ranger at 120 ms round trip 15260ms
-     ✓ mage at 200 ms round trip 20952ms
-     ✓ ranger at 200 ms round trip 15649ms
+(node:3369) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   1 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (12.2s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓   2 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.9s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓   3 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (8.5s)
+(node:3854) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   4 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (9.2s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓   5 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.5s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓   6 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.8s)
+(node:4266) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   7 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (9.1s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓   8 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.2s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.8s)
+(node:4678) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (9.2s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.3s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  12 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.8s)
+(node:5106) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  13 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (9.1s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  14 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.2s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  15 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.8s)
+(node:5514) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓  16 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (9.2s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  17 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.3s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  18 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.9s)
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/client/test/edges.test.ts > edges > ranger at 0 ms round trip
-Error: "shoots on the run, strafing and jumping, without losing a press": expected 2 to be greater than 2
-26889 -> {"t":"cast","req":8,"abil":"quick_shot","target":1032,"seq":592}
-26959 <- result 8 queued
-27088 <- result 8 ok
-27088    {"e":"local:cast","abil":"quick_shot","target":1032,"instant":true}
-27888 -> {"t":"cast","req":9,"abil":"quick_shot","target":1032,"seq":652}
-27909 <- result 9 queued
-28078    {"e":"local:cast","abil":"quick_shot","target":1032,"instant":true}
-28094 <- result 9 ok
-28891 -> {"t":"cast","req":10,"abil":"quick_shot","target":1032,"seq":712}
-28945 <- result 10 queued
-29091 <- result 10 ok
-29091    {"e":"local:cast","abil":"quick_shot","target":1032,"instant":true}
-29879 -> {"t":"cast","req":11,"abil":"quick_shot","target":1032,"seq":771}
-29946 <- result 11 queued
-30089    {"e":"local:cast","abil":"quick_shot","target":1032,"instant":true}
-30090 <- result 11 ok
- ❯ packages/client/test/edges.test.ts:174:57
-    172|     try {
-    173|       for (const [name, play] of scenarios) {
-    174|         try { await play(p, rtt); } catch (err) { throw new Error(`"${…
-       |                                                         ^
-    175|       }
-    176|     } finally { p.close(); }
-
-Caused by: AssertionError: expected 2 to be greater than 2
- ❯ RANGER packages/client/test/edges.test.ts:158:35
- ❯ packages/client/test/edges.test.ts:174:15
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/client/test/edges.test.ts > edges > ranger at 120 ms round trip
-Error: "shoots on the run, strafing and jumping, without losing a press": expected 2 to be greater than 2
-27659 -> {"t":"cast","req":8,"abil":"quick_shot","target":1032,"seq":626}
-27836 <- result 8 queued
-27858    {"e":"local:cast","abil":"quick_shot","target":1032,"instant":true}
-28099 <- result 8 ok
-28652 -> {"t":"cast","req":9,"abil":"quick_shot","target":1032,"seq":685}
-28826 <- result 9 queued
-28867    {"e":"local:cast","abil":"quick_shot","target":1032,"instant":true}
-29112 <- result 9 ok
-29660 -> {"t":"cast","req":10,"abil":"quick_shot","target":1032,"seq":746}
-29860    {"e":"local:cast","abil":"quick_shot","target":1032,"instant":true}
-29885 <- result 10 queued
-30096 <- result 10 ok
-30720 -> {"t":"cast","req":11,"abil":"quick_shot","target":1032,"seq":809}
-30845    {"e":"local:cast","abil":"quick_shot","target":1032,"instant":true}
-30891 <- result 11 queued
-31077 <- result 11 ok
- ❯ packages/client/test/edges.test.ts:174:57
-    172|     try {
-    173|       for (const [name, play] of scenarios) {
-    174|         try { await play(p, rtt); } catch (err) { throw new Error(`"${…
-       |                                                         ^
-    175|       }
-    176|     } finally { p.close(); }
-
-Caused by: AssertionError: expected 2 to be greater than 2
- ❯ RANGER packages/client/test/edges.test.ts:158:35
- ❯ packages/client/test/edges.test.ts:174:15
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
-
-
- Test Files  1 failed (1)
-      Tests  2 failed | 4 passed (6)
-   Start at  02:41:52
-   Duration  46.77s (tests 95%, transform 4%, import 1%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/edges.test.ts,title=packages/client/test/edges.test.ts > edges > ranger at 0 ms round trip,line=174,column=57::Error: "shoots on the run, strafing and jumping, without losing a press": expected 2 to be greater than 2%0A26889 -> {"t":"cast","req":8,"abil":"quick_shot","target":1032,"seq":592}%0A26959 <- result 8 queued%0A27088 <- result 8 ok%0A27088    {"e":"local:cast","abil":"quick_shot","target":1032,"instant":true}%0A27888 -> {"t":"cast","req":9,"abil":"quick_shot","target":1032,"seq":652}%0A27909 <- result 9 queued%0A28078    {"e":"local:cast","abil":"quick_shot","target":1032,"instant":true}%0A28094 <- result 9 ok%0A28891 -> {"t":"cast","req":10,"abil":"quick_shot","target":1032,"seq":712}%0A28945 <- result 10 queued%0A29091 <- result 10 ok%0A29091    {"e":"local:cast","abil":"quick_shot","target":1032,"instant":true}%0A29879 -> {"t":"cast","req":11,"abil":"quick_shot","target":1032,"seq":771}%0A29946 <- result 11 queued%0A30089    {"e":"local:cast","abil":"quick_shot","target":1032,"instant":true}%0A30090 <- result 11 ok%0A ❯ packages/client/test/edges.test.ts:174:57%0A%0ACaused by: Caused by: AssertionError: expected 2 to be greater than 2%0A ❯ RANGER packages/client/test/edges.test.ts:158:35%0A ❯ packages/client/test/edges.test.ts:174:15%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/edges.test.ts,title=packages/client/test/edges.test.ts > edges > ranger at 120 ms round trip,line=174,column=57::Error: "shoots on the run, strafing and jumping, without losing a press": expected 2 to be greater than 2%0A27659 -> {"t":"cast","req":8,"abil":"quick_shot","target":1032,"seq":626}%0A27836 <- result 8 queued%0A27858    {"e":"local:cast","abil":"quick_shot","target":1032,"instant":true}%0A28099 <- result 8 ok%0A28652 -> {"t":"cast","req":9,"abil":"quick_shot","target":1032,"seq":685}%0A28826 <- result 9 queued%0A28867    {"e":"local:cast","abil":"quick_shot","target":1032,"instant":true}%0A29112 <- result 9 ok%0A29660 -> {"t":"cast","req":10,"abil":"quick_shot","target":1032,"seq":746}%0A29860    {"e":"local:cast","abil":"quick_shot","target":1032,"instant":true}%0A29885 <- result 10 queued%0A30096 <- result 10 ok%0A30720 -> {"t":"cast","req":11,"abil":"quick_shot","target":1032,"seq":809}%0A30845    {"e":"local:cast","abil":"quick_shot","target":1032,"instant":true}%0A30891 <- result 11 queued%0A31077 <- result 11 ok%0A ❯ packages/client/test/edges.test.ts:174:57%0A%0ACaused by: Caused by: AssertionError: expected 2 to be greater than 2%0A ❯ RANGER packages/client/test/edges.test.ts:158:35%0A ❯ packages/client/test/edges.test.ts:174:15%0A%0A
+  18 passed (3.2m)
