@@ -1,32 +1,7 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 6 tests using 1 worker
-
-(node:3310) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.7m)
-  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (39.7s)
-  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (43.0s)
-  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (1.1m)
-  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (5.3s)
-  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.4m)
-
-  Slow test file: tests/e2e/m8-briarvale.spec.ts (5.7m)
-  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
-  6 passed (6.6m)
+frostA-s {"calls":252,"triangles":1044930,"programs":28,"geometries":415,"x":145,"y":153,"z":-2233,"fetchMs":443,"createMs":4926,"helped":true,"settleMs":5374,"built":0,"updateMs":0.207,"slots":121,"kinds":296,"items":22245,"vertices":2589427,"near":44,"far":37,"cards":35505,"portraits":79,"home":"frostmere"}
+frostB-s {"calls":268,"triangles":1284711,"spent":{"land":1340,"rivers":100,"bridges":15,"foliage":256,"things":467,"woods":87,"air":1,"drift":11,"cloudsea":31,"streets":76,"smalls":6},"x":-550,"y":74,"z":-2360,"fetchMs":443,"createMs":4926,"helped":true,"settleMs":3308,"built":40,"updateMs":0.218,"slots":161,"kinds":357,"items":27609,"vertices":3506697,"near":49,"far":39,"cards":43394,"portraits":91,"home":"frostmere"}
+elderA-s {"calls":283,"triangles":1087365,"spent":{"land":1360,"rivers":100,"bridges":5,"foliage":256,"things":610,"woods":97,"air":1,"drift":1,"cloudsea":31,"smalls":2},"x":-3157,"y":57,"z":-690,"fetchMs":443,"createMs":4926,"helped":true,"settleMs":5219,"built":104,"updateMs":0.148,"slots":176,"kinds":476,"items":26870,"vertices":4898447,"near":43,"far":37,"cards":48711,"portraits":114,"home":"elderwood"}
+downA-s {"calls":301,"triangles":1061767,"spent":{"land":1352,"rivers":100,"bridges":30,"foliage":255,"things":733,"woods":110,"air":1,"cloudsea":31,"streets":50,"smalls":4},"x":-1219,"y":51,"z":1927,"fetchMs":443,"createMs":4926,"helped":true,"settleMs":5044,"built":96,"updateMs":0.183,"slots":176,"kinds":585,"items":29777,"vertices":6180725,"near":44,"far":42,"cards":55090,"portraits":138,"home":"hollowdown"}
+nave-s {"calls":277,"triangles":1069679,"spent":{"land":1426,"rivers":100,"bridges":35,"foliage":280,"things":275,"woods":103,"air":1,"cloudsea":31,"streets":98,"smalls":2},"x":-2200,"y":27,"z":1300,"fetchMs":443,"createMs":4926,"helped":true,"settleMs":2530,"built":58,"updateMs":0.153,"slots":176,"kinds":337,"items":36487,"vertices":3084572,"near":47,"far":42,"cards":51747,"portraits":139,"home":"hollowdown"}
+crossing-s {"calls":277,"triangles":1068447,"spent":{"land":1426,"rivers":100,"bridges":35,"foliage":280,"things":275,"woods":103,"air":1,"cloudsea":31,"streets":98,"smalls":1},"x":-2200,"y":27,"z":1300,"fetchMs":443,"createMs":4926,"helped":true,"settleMs":28,"built":0,"updateMs":0.152,"slots":176,"kinds":337,"items":36487,"vertices":3084572,"near":47,"far":42,"cards":51747,"portraits":139,"home":"hollowdown"}
+cloister-s {"calls":277,"triangles":1072579,"spent":{"land":1426,"rivers":100,"bridges":35,"foliage":280,"things":275,"woods":103,"air":1,"cloudsea":31,"streets":98,"smalls":3},"x":-2200,"y":27,"z":1300,"fetchMs":443,"createMs":4926,"helped":true,"settleMs":27,"built":0,"updateMs":0.138,"slots":176,"kinds":337,"items":36487,"vertices":3084572,"near":47,"far":42,"cards":51747,"portraits":139,"home":"hollowdown"}
