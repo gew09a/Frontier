@@ -1,5 +1,7 @@
 import type * as THREE from 'three';
 import { CELL_M, homeOf, onFloor, type Home } from '@frontier/shared';
+import type { Closed } from '../../../contracts.ts';
+import { closedHome } from '../closed.ts';
 import { createFader } from '../kit/fade.ts';
 import { ASIDE, KIT, OPENED, inPack, structureScale, type KitId } from '../kit/structures.ts';
 import { signByKind } from '../kit/signs.ts';
@@ -23,7 +25,7 @@ const STEP_UP = 0.22;
 /** Nothing climbs a wall where it is this hot, this cold, or on fire. */
 const BARREN: ReadonlySet<string> = new Set(['desert', 'ash', 'ice', 'north', 'drake']);
 
-interface Kept { h: Home; shell: Thing; look: number; more: Thing[]; inner: Thing | null; hidden: boolean }
+interface Kept { h: Home; shell: Thing; look: number; more: Thing[]; inner: Thing | null; hidden: boolean; closed?: Closed }
 export interface HomesView {
   /** The open shell and what it stands on, or null for a house that stays shut. */
   put(b: Built, lod: number, hide: number): Thing | null;
@@ -32,8 +34,8 @@ export interface HomesView {
   update(dt: number, focus: THREE.Vector3, camera: THREE.Vector3 | null): void;
   /** Is he in one of them? */
   readonly inside: boolean;
-  /** For the camera: how high it may go here. */
-  ceiling(x: number, z: number): number;
+  /** For the camera: the room one is in. */
+  readonly closed: Closed | null;
   dispose(): void;
 }
 
@@ -93,7 +95,7 @@ export function createHomes(models: Models, changed: () => void): HomesView {
       } else if (gated) { gated = false; if (!home) noRoof(); }
     },
     get inside() { return home !== null || gated; },
-    ceiling: (x, z) => (home === null ? Infinity : onFloor(home.h.s, home.h.room, x, z, 0.1) ? home.h.y + home.h.room.top : -Infinity),
+    get closed() { return home === null ? null : (home.closed ??= closedHome(home.h.s, home.h.room, home.h.y)); },
     dispose() { fader.done(); for (const t of [...kept.keys()]) self.drop(t); },
   };
   return self;
