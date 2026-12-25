@@ -1,0 +1,26 @@
+  .. web low 22 m, 154 s
+  .. web low 43 m, 275 s
+  .. web low 64 m, 387 s
+  time is up after 81 of 94 m
+
+web (81 m), low: 289k triangles, 34 calls at its end; 482 s
+  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
+  light              108692               84            4810     77 m       3.93 %                  12 %   too much
+  things               4835               33             381      3 m       0.62 %                   6 %
+  grass                 324                0              38     47 m       0.06 %                   6 %
+  .. web auto 21 m, 292 s
+  time is up after 37 of 94 m
+
+web (37 m), auto: 882k triangles, 42 calls at its end; 482 s
+  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
+  light               97366               84            2949     13 m       3.25 %                   9 %   too much
+  grass               14507               19            3528     18 m       4.47 %                   8 %   too much
+  things                136                0              21     12 m       0.05 %                   4 %
+  .. web high 21 m, 339 s
+  time is up after 32 of 94 m
+
+web (32 m), high: 1041k triangles, 42 calls at its end; 494 s
+  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
+  light              107619               91            2950     13 m       3.25 %                   9 %   too much
+  grass                 374                0              15     29 m       0.04 %                   4 %
+  things                195                0              13      7 m       0.02 %                   5 %

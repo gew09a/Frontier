@@ -1,19 +1,26 @@
+  .. web low 22 m, 154 s
+  .. web low 43 m, 275 s
+  .. web low 64 m, 387 s
+  time is up after 81 of 94 m
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+web (81 m), low: 289k triangles, 34 calls at its end; 482 s
+  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
+  light              108692               84            4810     77 m       3.93 %                  12 %   too much
+  things               4835               33             381      3 m       0.62 %                   6 %
+  grass                 324                0              38     47 m       0.06 %                   6 %
+  .. web auto 21 m, 292 s
+  time is up after 37 of 94 m
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 7014ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 872ms
-     ✓ mage against one of its own level: wins, and notices 411ms
-     ✓ ranger against one of its own level: wins, and notices 394ms
-     ✓ the first enemy forgives everything, an elite does not 1660ms
-     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 348ms
-     ✓ rusk can be beaten alone two levels late, and lasts longer than a moment against three 349ms
-     ✓ dole can be beaten alone two levels late, and lasts longer than a moment against three 312ms
-     ✓ the Hollow King falls to two who know what they are doing 350ms
+web (37 m), auto: 882k triangles, 42 calls at its end; 482 s
+  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
+  light               97366               84            2949     13 m       3.25 %                   9 %   too much
+  grass               14507               19            3528     18 m       4.47 %                   8 %   too much
+  things                136                0              21     12 m       0.05 %                   4 %
+  .. web high 21 m, 339 s
+  time is up after 32 of 94 m
 
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  20:11:42
-   Duration  12.01s (tests 59%, transform 35%, import 6%)
-
+web (32 m), high: 1041k triangles, 42 calls at its end; 494 s
+  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
+  light              107619               91            2950     13 m       3.25 %                   9 %   too much
+  grass                 374                0              15     29 m       0.04 %                   4 %
+  things                195                0              13      7 m       0.02 %                   5 %
