@@ -1,14 +1,62 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (4 tests) 46656ms
-   ✓ settlements on the real land (4)
-     ✓ there are some forty places the land suggests, and every one has room for a town 17214ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 28364ms
-     ✓ is the same every time, on both sides 301ms
+ ✓ packages/shared/test/vale.test.ts (24 tests) 2762ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 372ms
+   ✓ who and what is where (9)
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 1988ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 219ms
+stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
+hunts: 12 begun, 4 caught, 8 got away
 
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  14:31:47
-   Duration  49.86s (tests 94%, transform 5%, import 1%)
+ ✓ packages/server/test/pastimes.test.ts (15 tests) 11939ms
+   ✓ what they do while nobody disturbs them (4)
+     ✓ is something for four out of five of them, everywhere in the vale 4569ms
+     ✓ wolves hunt, and now and then they really catch something 745ms
+   ✓ the town (1)
+     ✓ has people on errands, at work, and with something to say 521ms
+   ✓ a house in a village (1)
+     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 1800ms
+   ✓ nerve (1)
+     ✓ breaks in some of them, for a moment, and they never run home for it 363ms
+   ✓ after dark (1)
+     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 654ms
+   ✓ the lamplighters (1)
+     ✓ go up and down the two roads after dark, and sleep by day 1442ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 76ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 89ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 4565ms
+ ✓ packages/server/test/strongholds.test.ts (9 tests) 2877ms
+   ✓ breaking a stronghold (3)
+     ✓ falls when the commander and 70% of the garrison are down, one level at a time 650ms
+   ✓ scale (2)
+     ✓ stays far inside the tick budget with 25 players spread over the map 1665ms
+ ✓ packages/client/test/vale-bodies.test.ts (230 tests) 4052ms
+   ✓ everybody in Briarvale has a body of their own (225)
+     ✓ stays inside the triangle budget 1108ms
+ ✓ packages/client/test/account.test.ts (15 tests) 26ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 16363ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 16348ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 518ms
+   ✓ out in the world (7)
+     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 387ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 2904ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1012ms
+     ✓ keeps its distance across the borders of cells 1699ms
+ ✓ packages/server/test/login.test.ts (6 tests) 12ms
+ ✓ packages/server/test/warWays.test.ts (3 tests) 8748ms
+   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
+     ✓ lead from every hold to those it feeds, door to door 1025ms
+     ✓ keep out of towns and off waystones, and out of deep water 7072ms
+ ✓ packages/client/test/module-host.test.ts (3 tests) 6ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 41ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 4ms
+
+ Test Files  17 passed (17)
+      Tests  507 passed (507)
+   Start at  14:31:45
+   Duration  74.29s (tests 76%, import 16%, transform 9%)
 
