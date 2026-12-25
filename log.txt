@@ -1,21 +1,97 @@
-  time is up after 13 of 129 m
 
-town (13 m), low: 706k triangles, 197 calls at its end; 508 s
-  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
-  things             219252              100            4388      6 m       6.04 %                   7 %   too much
-  grass                3209               31              66      6 m       0.11 %                   6 %
-  light                 548                0              22      7 m       0.02 %                   9 %
-  time is up after 8 of 129 m
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-town (8 m), auto: 1276k triangles, 268 calls at its end; 516 s
-  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
-  things              33812              100             684      1 m       1.24 %                   5 %   too much
-  grass               14126              100             295      5 m       0.41 %                   7 %   too much
-  light                 898                0              23      7 m       0.02 %                   9 %
-  time is up after 7 of 129 m
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
-town (7 m), high: 1618k triangles, 294 calls at its end; 549 s
-  part       snap per 100 m   seen per 100 m   worst at once   where    share of the picture   how strongly
-  grass               17652              100             252      1 m       0.52 %                   5 %   too much
-  things               3275               29             121      7 m       0.21 %                   6 %
-  light                1026                0              23      7 m       0.02 %                   9 %
+ ✓ packages/server/test/sieges.test.ts (14 tests) 473ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1214ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 682ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 184ms
+ ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3548ms
+ ✓ packages/client/test/living-world.test.ts (15 tests) 115ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 2028ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1527ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 460ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 44ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 8993ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5064ms
+     ✓ predicts Disengage to the centimetre 1872ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/client/test/account.test.ts (15 tests) 23ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 1697ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 863ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 692ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+
+ ✓ packages/client/test/diving.test.ts (5 tests) 27315ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 1790ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 328ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 418ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 24505ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1052ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1016ms
+ ✓ packages/server/test/login.test.ts (6 tests) 10ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 833ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 451ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 317ms
+ ✓ packages/server/test/env.test.ts (3 tests) 7ms
+ ✓ packages/client/test/stall.test.ts (1 test) 405ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 403ms
+
+ Test Files  18 passed (18)
+      Tests  356 passed (356)
+   Start at  20:14:04
+   Duration  63.24s (tests 78%, import 13%, transform 9%)
+
