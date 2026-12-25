@@ -89,4 +89,30 @@ const EARS: Piece = meeting({
   share: 0.35, coins: 3, goods: { stew: 1 },
 }, () => wayFrom('sallowfen', fen('waiting'), fen('reedwick'), 235));
 
-export const FENSIDE: readonly Piece[] = [NAME, CHAIR, ACRE, BOARDS, TOES, EARS];
+// ── From Hurry Bend to the Posts ────────────────────────────────────────────────
+
+/** Whoever is laid to keep gets a post, with his face on it. It is well to have thought about that before. */
+const FACE: Piece = meeting({
+  id: 'face', title: 'A Tuesday One', body: 'folk_farmer', name: 'A Man Holding His Face Still', comes: 'A man is coming along the way with great care, as if he had something full to the brim',
+  opens: [['Don\'t make me laugh. Is it a good one?', 3000], ['He\'s carving me at four. It\'ll be up there for good, so it ought to be a Tuesday one.', 4400], ['I\'ve had it since breakfast.', 2600]],
+  goes: 'Now you\'ve made me LAUGH! Now I can start again!', left: 'He is starting again, with the eyebrows.',
+  stands: 'He is waiting for you to say something',
+  stays: [['Don\'t say that it\'s like my father.', 3200], ['It IS like my father.', 3000], ['Well. He\'s got the post next to it. It\'ll look tidy.', 3800], ['You have this. I shan\'t want it with that face.', 3200]],
+  end: { good: 'There will be two of them side by side, with the same chin.', bad: 'He has gone by, very level, and has not looked round.' },
+  share: 0.3, coins: 9, goods: { might: 1 },
+}, () => across(place('posts'), place('hurry_bend'), 285));
+
+// ── From the Waiting to the Keeping ─────────────────────────────────────────────
+
+/** What comes is dried, and dusted, and put on a shelf. Now and then nobody has asked for it. */
+const NEARLY: Piece = meeting({
+  id: 'nearly', title: 'Nearly', body: 'folk_fisher', name: 'A Man Who Has Been Kept', comes: 'A man without shoes is coming towards you. He is very clean', meant: (p) => here(p) && p.level >= 14,
+  opens: [['What day is it? No, that\'s no good. What YEAR?', 3400], ['I only fell in. She dried me, and I had a place on a shelf, between two clocks.', 4200], ['Neither of them went. It was ever so quiet.', 3200]],
+  goes: 'As late as THAT? Then she\'ll have eaten without me!', left: 'He is counting it out on his fingers.',
+  stands: 'He is showing you his label',
+  stays: [['"Nearly." I\'ve thought about that a good deal.', 3600], ['She said, if nobody\'s asked by Thursday, I might as well go home.', 3800], ['Which way is it? No, don\'t tell me. Point.', 3400]],
+  end: { good: 'You have pointed. He has thought about it, and gone the other way.', bad: 'He has stopped somebody else, and is asking for the year.' },
+  share: 0.35, coins: 6, goods: { potion: 1 },
+}, () => across(fen('waiting'), place('keeping'), 165));
+
+export const FENSIDE: readonly Piece[] = [NAME, CHAIR, ACRE, BOARDS, TOES, EARS, FACE, NEARLY];
