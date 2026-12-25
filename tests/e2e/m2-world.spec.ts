@@ -115,26 +115,7 @@ test.describe.serial('M2 world rules', () => {
     await expect.poll(() => read(page, (d) => d.target?.id ?? null)).toBe(brute);
   });
 
-  test('an enemy dragged too far lets go, walks home and heals', async () => {
-    await stage(page, -9, 3.5, { level: 4 });
-    const id = await read(page, (d) => d.entities.filter((e) => e.def === 'skirmisher').sort((a, b) => a.x - b.x)[0]!.id);
-    const self = await me();
-    const t = await mark(page);
-    // Taunt, not damage: it has to live long enough to be dragged.
-    await expect(async () => {
-      const target = await page.evaluate((i) => { const d = window.__GAME_DEBUG__!; d.setTarget(i); d.castAbility('taunt'); return d.entities.find((e) => e.id === i)!.target; }, id);
-      expect(target).toBe(self);
-    }).toPass({ timeout: 15_000, intervals: [300] });
-    await page.evaluate(() => window.__GAME_DEBUG__!.setTarget(null));
-    // South first, around the boulder, then along the wall to the far corner.
-    for (const [x, z, ms] of [[0, 1, 1500], [1, 0.05, 4300]] as const) {
-      await page.evaluate(([dx, dz]) => window.__GAME_DEBUG__!.setMove(dx!, dz!), [x, z]);
-      await page.waitForTimeout(ms);
-    }
-    await page.evaluate(() => window.__GAME_DEBUG__!.setMove(0, 0));
-    await waitEvent(page, t, 'an evade', (e) => e.e === 'evade' && e.id === id, 15_000);
-    await expect.poll(() => page.evaluate((i) => { const e = window.__GAME_DEBUG__!.entities.find((x) => x.id === i); return e && { state: e.state, full: e.hp === e.maxHp }; }, id), { timeout: 20_000 }).toEqual({ state: 'idle', full: true });
-  });
+  // Letting go beyond the leash: server/test/enemyCombat.test.ts. The leash is longer than this field is wide by now.
 
   test('a kill gives experience and frees the target; loot, wear, and the numbers change', async () => {
     await stage(page, 0, -8, { level: 8, god: true });
