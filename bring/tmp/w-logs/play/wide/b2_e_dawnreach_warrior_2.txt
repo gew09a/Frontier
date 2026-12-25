@@ -1,0 +1,218 @@
+0:00  L18  level   level 18
+0:00  L18  place   Fairlode
+0:00  L18  place   Dawnhold
+0:00  L18  person  Barnaby Stiles
+0:01  L18          -> a golden mark: Barnaby Stiles (3 m)
+0:12  L18  quest   Fine Body of Men
+        offered at level 18, meant for 18
+0:14  L18          -> a golden mark: Toll House Shutter (21 m)
+0:15  L18  person  Toll House Shutter
+0:15  L18  person  Tansy Marlow
+0:26  L18  quest   Garrison Notice: Ranks
+        offered at level 18, meant for 18
+0:28  L18          -> Garrison Notice: Ranks: Straw men laid flat (77 m)
+0:39  L18  person  Lark Dunmore
+0:45  L18  place   The Muster Fields
+0:47  L18  person  Corporal Wynn Tarrant
+0:51  L18  foe     Straw Recruit
+1:09  something in the way at -1920.9, 528.5 towards -1919.5, 530.5
+1:11  something in the way at -1922.6, 532.6 towards -1921.1, 533.7
+1:15  something in the way at -1924.6, 539.7 towards -1922.7, 541.7
+1:18  something in the way at -1925.4, 542.6 towards -1924.3, 544.9
+1:18  L18  foe     Straw Skirmisher
+1:21  something in the way at -1927.5, 552.5 towards -1925.9, 552.9
+1:24  something in the way at -1929.2, 560.5 towards -1927.5, 560.9
+1:24  nobody gets at Straw Recruit at -1919, 560
+3:16  L18          -> to Toll House Shutter with Garrison Notice: Ranks (117 m)
+3:50  stuck at -2003, 485
+3:57  L18          -> to Toll House Shutter with Garrison Notice: Ranks (84 m)
+4:13  L18  person  Humphrey Bale
+4:24  L18          -> a golden mark: Hester Pole (130 m)
+4:36  L18  person  Hester Pole
+4:48  L18  quest   Beautifully Spelled
+        offered at level 18, meant for 18
+4:50  L18          -> Fine Body of Men: The front rank (266 m)
+5:38  L18          -> to Corporal Wynn Tarrant with Fine Body of Men (57 m)
+6:02  L18  done    Fine Body of Men
+6:11  L18  quest   Absent From Parade
+        offered at level 18, meant for 18
+6:13  L18          -> Absent From Parade: Empty posts looked at (60 m)
+   7:32 60% life 49% to spend, at -1888,407: dawnreach:straw_slinger19 3 m 36%
+   7:34 52% life 6% to spend, at -1889,406: dawnreach:straw_slinger19 3 m 18%
+   7:36 52% life 17% to spend, at -1890,406: nobody
+   7:38 52% life 17% to spend, at -1889,419: nobody
+   7:40 52% life 17% to spend, at -1889,415: nobody
+   7:42 59% life 12% to spend, at -1890,403: nobody
+   7:44 71% life 4% to spend, at -1880,401: nobody
+   7:46 83% life 0% to spend, at -1867,400: nobody
+   7:48 95% life 0% to spend, at -1854,398: nobody
+   7:50 100% life 0% to spend, at -1842,393: nobody
+   7:52 100% life 0% to spend, at -1829,388: nobody
+   7:54 100% life 0% to spend, at -1817,385: nobody
+   7:56 100% life 0% to spend, at -1804,384: nobody
+   7:58 100% life 0% to spend, at -1793,384: dawnreach:straw_recruit18 3 m 100%, dawnreach:straw_recruit18 9 m 100%, dawnreach:straw_slinger18 10 m 100%
+   8:00 69% life 67% to spend, at -1794,384: dawnreach:straw_recruit18 2 m 100%, dawnreach:straw_recruit18 3 m 81%, dawnreach:straw_slinger18 11 m 100%
+   8:02 62% life 23% to spend, at -1792,388: dawnreach:straw_recruit18 2 m 81%, dawnreach:straw_recruit18 2 m 69%, dawnreach:straw_slinger18 9 m 100%
+   8:04 48% life 42% to spend, at -1792,388: dawnreach:straw_recruit18 2 m 43%, dawnreach:straw_recruit18 2 m 63%, dawnreach:straw_slinger18 9 m 100%
+   8:06 35% life 22% to spend, at -1792,388: dawnreach:straw_recruit18 2 m 12%, dawnreach:straw_recruit18 2 m 40%, dawnreach:straw_slinger18 9 m 100%
+   8:08 21% life 19% to spend, at -1792,388: dawnreach:straw_recruit18 2 m 40%, dawnreach:straw_slinger18 9 m 100%
+   8:10 12% life 36% to spend, at -1792,388: dawnreach:straw_recruit18 2 m 10%, dawnreach:straw_slinger18 9 m 100%
+   8:12 9% life 10% to spend, at -1791,387: dawnreach:straw_slinger18 7 m 100%
+   8:14 1% life 31% to spend, at -1782,388: dawnreach:straw_slinger18 3 m 91%
+        began at 100%, 19 s, most at once 3, potions 6: Straw Skirmisher 18 after 0 s 77%, Straw Recruit 18 after 1 s dead, Straw Recruit 18 after 2 s dead
+8:14  fell at -1782, 388, beside dawnreach:straw_slinger 18
+8:14  L18  event   died
+8:24  L18          -> Absent From Parade: Empty posts looked at (63 m)
+   10:24 72% life 13% to spend, at -1799,456: dawnreach:straw_slinger19 3 m 78%
+   10:26 64% life 11% to spend, at -1800,456: dawnreach:straw_slinger19 3 m 55%
+   10:28 55% life 52% to spend, at -1800,456: dawnreach:straw_slinger19 3 m 40%
+   10:30 55% life 4% to spend, at -1800,460: dawnreach:straw_slinger19 3 m 21%
+   10:32 53% life 36% to spend, at -1803,457: dawnreach:straw_slinger19 3 m 2%
+   10:34 53% life 28% to spend, at -1795,454: nobody
+   10:36 53% life 28% to spend, at -1803,455: nobody
+   10:38 56% life 26% to spend, at -1803,455: nobody
+   10:40 68% life 18% to spend, at -1803,455: nobody
+   10:42 80% life 10% to spend, at -1803,455: nobody
+   10:44 92% life 2% to spend, at -1800,462: nobody
+   10:46 100% life 0% to spend, at -1796,474: dawnreach:straw_recruit18 16 m 100% hidden at -1785.6,486.9, dawnreach:straw_slinger18 16 m 100%
+   10:48 91% life 41% to spend, at -1792,482: dawnreach:straw_recruit18 2 m 85%, dawnreach:straw_slinger18 7 m 100%
+   10:50 87% life 16% to spend, at -1791,483: dawnreach:straw_recruit18 1 m 61%, dawnreach:straw_slinger18 6 m 100%, dawnreach:straw_recruit18 12 m 100%
+   10:52 69% life 19% to spend, at -1791,485: dawnreach:straw_recruit18 2 m 100%, dawnreach:straw_recruit18 2 m 48%, dawnreach:straw_slinger18 9 m 100%
+   10:54 55% life 30% to spend, at -1791,487: dawnreach:straw_recruit18 2 m 87%, dawnreach:straw_recruit18 3 m 14%, dawnreach:straw_slinger18 7 m 100%
+   10:56 42% life 35% to spend, at -1791,487: dawnreach:straw_recruit18 2 m 80%, dawnreach:straw_slinger18 7 m 100%
+   10:58 32% life 52% to spend, at -1791,487: dawnreach:straw_recruit18 2 m 57%, dawnreach:straw_slinger18 7 m 100%
+   11:00 23% life 9% to spend, at -1791,487: dawnreach:straw_recruit18 2 m 38%, dawnreach:straw_slinger18 7 m 100%
+   11:02 15% life 18% to spend, at -1791,487: dawnreach:straw_recruit18 2 m 18%, dawnreach:straw_slinger18 7 m 100%
+   11:04 6% life 48% to spend, at -1788,487: dawnreach:straw_slinger18 5 m 100%
+   11:06 3% life 21% to spend, at -1784,490: dawnreach:straw_slinger18 3 m 73%
+        began at 100%, 22 s, most at once 3, potions 4: Straw Skirmisher 18 after 0 s 51%, Straw Recruit 18 after 0 s dead, Straw Recruit 18 after 4 s dead
+11:07  fell at -1784, 490, beside dawnreach:straw_slinger 18
+11:07  L18  event   died
+11:17  L18          -> to Aubrey Thrip with Beautifully Spelled (690 m)
+12:17  L18  foe     Fire-Pot Boy
+12:18  L18  foe     Ash Levy
+12:18  L18  foe     Handprint Pike
+12:18  L18  foe     Toll Captain
+12:20  L18  foe     Ash Hound
+13:05  L18  foe     Hop Boar
+13:13  L18  foe     Letter Crow
+13:29  L18  foe     Paper Runner
+13:58  L18  foe     Let-Go Hound
+14:19  L18  foe     Meadow Toad
+14:41  L18  person  Gerard Tamm
+14:47  L18  person  Peregrine Loy
+14:49  L18  person  Guildhall Doors
+14:49  L18  person  Rosa Quayle
+14:50  L18  person  Jonquil Bray
+14:52  L18  person  Ottoline Crabbe
+14:52  L18  person  Septimus Goodge
+14:52  L18  person  Aubrey Thrip
+14:54  L18  person  Cornelius Brack
+15:04  L18  done    Beautifully Spelled
+15:06  L18          -> a golden mark: Cornelius Brack (14 m)
+15:07  L18  person  Winifred Groat
+15:20  L18  quest   Payable Upon Victory
+        offered at level 18, meant for 19
+15:21  L18          -> a golden mark: Ottoline Crabbe (11 m)
+15:34  L18  quest   Comparison of Hands
+        offered at level 18, meant for 20
+15:35  L18          -> a golden mark: Guildhall Doors (17 m)
+15:47  L18  quest   Notice: Counterfeit Paper
+        offered at level 18, meant for 20
+15:49  L18          -> a golden mark: Dame Isaura Flint (110 m)
+15:52  L18  person  Marten Ives
+15:55  L18  person  Dame Isaura Flint
+16:08  L18  quest   Keep the Elbow In
+        offered at level 18, meant for 20
+16:10  L18          -> a golden mark: Dame Honor Lisle (29 m)
+16:15  L18  person  Dame Honor Lisle
+16:27  L18  quest   A Small Forgetfulness
+        offered at level 18, meant for 20
+16:29  L18          -> a golden mark: Nan Coulter (114 m)
+16:37  L18  person  Nan Coulter
+16:51  L18  quest   Salt Uphill
+        offered at level 18, meant for 20
+16:53  L18          -> Payable Upon Victory: Forged Promises (383 m)
+17:04  L18  person  Tobit Nayle
+17:59  L18  place   The Drip
+18:06  L18  place   The Old Customs House
+19:01  L18  foe     Press Hand
+22:06  L18          -> Absent From Parade: Empty posts looked at (218 m)
+22:59  L18  foe     Straw Corporal
+23:45  L18          -> to Corporal Wynn Tarrant with Absent From Parade (209 m)
+24:10  L18  gear    Quickhand Legguards (rare legs 19)
+25:12  L18  foe     Sergeant Stook
+25:48  L18  done    Absent From Parade
+25:58  L18  quest   Evening Roll
+        offered at level 18, meant for 19
+26:00  L18          -> a golden mark: Lark Dunmore (112 m)
+26:18  L18  quest   Not Enough Postage
+        offered at level 18, meant for 19
+26:20  L18          -> something to drink from Humphrey Bale (54 m)
+26:36  L18          -> a golden mark: Hester Pole (141 m)
+27:03  L18  quest   Sewn in the Collar
+        offered at level 18, meant for 19
+27:05  L18          -> Sewn in the Collar: Name tapes (153 m)
+   28:38 86% life 26% to spend, at -1882,481: nobody
+   28:40 98% life 18% to spend, at -1886,468: nobody
+   28:42 100% life 49% to spend, at -1889,461: dawnreach:straw_recruit19 2 m 89%
+   28:44 92% life 26% to spend, at -1887,459: dawnreach:straw_recruit19 2 m 69%
+   28:46 87% life 13% to spend, at -1887,459: dawnreach:straw_recruit19 2 m 51%
+   28:48 83% life 27% to spend, at -1887,459: dawnreach:straw_recruit19 2 m 32%
+   28:50 78% life 6% to spend, at -1887,459: dawnreach:straw_recruit19 2 m 10%
+   28:52 74% life 1% to spend, at -1887,459: nobody
+   28:54 74% life 1% to spend, at -1888,450: nobody
+   28:56 74% life 32% to spend, at -1890,437: dawnreach:straw_recruit19 2 m 85%
+   28:58 70% life 31% to spend, at -1887,436: dawnreach:straw_recruit19 2 m 64%
+   29:00 65% life 6% to spend, at -1887,436: dawnreach:straw_recruit19 2 m 48%
+   29:02 57% life 22% to spend, at -1887,436: dawnreach:straw_recruit19 2 m 30%
+   29:04 52% life 34% to spend, at -1887,436: dawnreach:straw_recruit19 2 m 15%
+   29:06 48% life 47% to spend, at -1888,439: dawnreach:straw_recruit19 18 m 100%, dawnreach:straw_slinger19 22 m 100%
+   29:08 62% life 33% to spend, at -1888,432: dawnreach:straw_recruit19 2 m 85%, dawnreach:straw_slinger19 15 m 100%
+   29:10 52% life 11% to spend, at -1888,432: dawnreach:straw_recruit19 1 m 70%, dawnreach:straw_slinger19 15 m 100%
+   29:12 42% life 53% to spend, at -1886,432: dawnreach:straw_recruit19 2 m 55%, dawnreach:straw_slinger19 15 m 100%
+   29:14 32% life 43% to spend, at -1886,432: dawnreach:straw_recruit19 2 m 36%, dawnreach:straw_slinger19 15 m 100%
+   29:16 20% life 22% to spend, at -1886,432: dawnreach:straw_recruit19 2 m 14%, dawnreach:straw_slinger19 15 m 100%
+   29:18 14% life 36% to spend, at -1887,427: dawnreach:straw_slinger19 10 m 100%
+   29:20 5% life 59% to spend, at -1889,416: dawnreach:straw_slinger19 3 m 86%
+        began at 74%, 29 s, most at once 3, potions 5: Straw Recruit 19 after 3 s dead, Straw Skirmisher 19 after 12 s 69%, Straw Recruit 19 after 12 s dead
+29:21  fell at -1889, 416, beside dawnreach:straw_slinger 19
+29:21  L18  event   died
+29:30  L18          -> Sewn in the Collar: Name tapes (15 m)
+track -2104,452 -2105,451 -2105,451 -2100,450 -2086,455 -2086,455 -2077,456 -2045,460 -2014,471 -1983,482 -1951,489 -1925,507 -1921,514 -1921,514 -1922,530 -1925,540 -1927,552 -1929,560 -1954,564 -1955,565 -1958,563 -1958,565 -1958,564 -1958,564 -1959,564 -1970,571 -1970,571 -1980,586 -1992,606 -1992,606 -1991,607 -1991,607 -1991,606 -1991,606 -2004,607 -2005,610 -2011,606 -2018,601 -2013,604 -2021,598 -2031,575 -2049,548 -2056,538 -2044,529 -2021,513 -2009,505 -2003,485 -1995,512 -1990,502 -2007,476 -2037,465 -2070,459 -2083,457 -2088,454 -2119,444 -2144,454 -2150,473 -2150,473 -2150,473 -2121,474 -2101,480 -2076,471 -2047,461 -2016,470 -1984,478 -1953,489 -1921,497 -1890,507 -1896,507 -1927,498 -1955,486 -1955,486 -1955,486 -1955,486 -1955,486 -1950,477 -1947,445 -1936,431 -1932,431 -1932,435 -1911,436 -1910,436 -1931,434 -1910,436 -1929,434 -1931,430 -1900,442 -1887,420 -1887,426 -1887,424 -1888,407 -1889,403 -1889,415 -1873,401 -1842,393 -1810,384 -1794,384 -1792,388 -1792,388 -1782,388 -1782,388 -1952,483 -1949,451 -1940,426 -1917,435 -1890,433 -1866,410 -1843,389 -1810,387 -1786,386 -1776,384 -1788,381 -1784,365 -1781,364 -1781,364 -1782,365 -1782,365 -1782,357 -1782,338 -1791,368 -1791,387 -1789,420 -1788,449 -1792,451 -1792,451 -1800,456 -1800,460 -1799,454 -1803,455 -1798,468 -1791,483 -1791,487 -1791,487 -1786,491 -1784,490 -1954,488 -1935,493 -1904,504 -1874,517 -1843,525 -1811,533 -1779,539 -1746,540 -1713,543 -1681,551 -1649,560 -1617,565 -1590,569 -1558,562 -1541,556 -1541,556 -1541,556 -1541,556 -1541,556 -1541,556 -1541,556 -1541,556 -1533,526 -1525,494 -1519,462 -1505,433 -1485,406 -1465,380 -1445,354 -1427,326 -1418,297 -1411,265 -1396,235 -1379,207 -1361,179 -1345,151 -1330,121 -1318,91 -1305,60 -1296,28 -1289,-4 -1284,-36 -1273,-67 -1264,-98 -1272,-126 -1272,-126 -1272,-126 -1260,-130 -1260,-130 -1260,-130 -1257,-121 -1257,-121 -1257,-121 -1262,-106 -1262,-106 -1260,-105 -1227,-107 -1214,-116 -1214,-116 -1214,-116 -1193,-124 -1196,-138 -1196,-138 -1196,-137 -1179,-114 -1148,-118 -1148,-118 -1148,-118 -1161,-115 -1193,-108 -1226,-103 -1257,-94 -1273,-66 -1286,-37 -1318,-30 -1342,-30 -1368,-30 -1393,-29 -1426,-30 -1452,-29 -1477,-27 -1501,-8 -1525,15 -1552,34 -1581,48 -1592,53 -1592,53 -1592,53 -1592,53 -1591,50 -1591,50 -1591,50 -1591,50 -1595,56 -1603,73 -1603,73 -1603,73 -1603,73 -1605,73 -1607,73 -1607,73 -1607,73 -1607,73 -1602,89 -1600,95 -1600,95 -1600,95 -1600,95 -1600,95 -1600,95 -1600,95 -1624,107 -1624,107 -1624,107 -1624,107 -1624,107 -1624,107 -1624,107 -1645,124 -1652,133 -1652,133 -1652,133 -1652,133 -1654,147 -1654,156 -1654,156 -1654,156 -1654,156 -1654,156 -1654,156 -1654,156 -1654,175 -1668,205 -1679,236 -1687,247 -1685,250 -1685,250 -1685,250 -1685,253 -1687,286 -1700,316 -1700,349 -1702,369 -1701,371 -1701,371 -1701,371 -1701,371 -1701,371 -1701,371 -1701,371 -1701,371 -1724,388 -1732,391 -1732,391 -1732,391 -1732,393 -1732,393 -1732,393 -1745,404 -1768,427 -1792,449 -1803,459 -1806,456 -1806,458 -1806,456 -1806,456 -1806,456 -1806,456 -1827,482 -1852,503 -1882,513 -1913,503 -1943,490 -1955,486 -1955,486 -1955,486 -1955,486 -1955,486 -1986,482 -2003,473 -2003,473 -2003,473 -2033,466 -2065,461 -2070,468 -2087,484 -2117,478 -2126,473 -2148,474 -2148,474 -2148,474 -2119,479 -2089,483 -2065,462 -2032,462 -2002,474 -1970,482 -1939,492 -1919,513 -1919,515 -1919,515 -1888,508 -1880,504 -1880,504 -1882,480 -1882,481 -1882,481 -1882,481 -1882,481 -1886,468 -1887,459 -1887,459 -1889,443 -1887,436 -1887,436 -1888,432 -1886,432 -1889,416 -1889,416 -1954,488 -1926,476 -1918,472 -1918,472 -1911,470 -1910,472
+
+warrior: level 18 after 30 min, 3 deaths, 51 kills, 3 quests, 24947 coins; xp discovery 1770, kill 14042, quest 6325
+levels: 18 at 0:00  18 at 0:00
+more than 3 min without news: 19:01-22:59 after Press Hand
+time: walk 45%, fight 26%, read 10%, rest 13%, work 2%, idle 3%, dead 1%; words 8% of it all, the rest of the reading is buttons and lessons (offers 5.9%, buttons 2.2%, rewards 1.6%, shops 0.1%, clothes 0.1%); walking with nobody and nothing near 139 s
+min  walk fight read rest work  alone  where | new
+  0    30    5   20    0    0     5  Fairlode, The Muster Fields | level level 18; place Fairlode; place Dawnhold; person Barnaby Stiles; quest Fine Body of Men; person Toll House Shutter; person Tansy Marlow; quest Garrison Notice: Ranks; person Lark Dunmore; place The Muster Fields; person Corporal Wynn Tarrant; foe Straw Recruit
+  1    21   27    0   10    2     1  The Muster Fields | foe Straw Skirmisher
+  2     9   38    0   11    2     1  The Muster Fields | 
+  3    47    8    0    0    1    37  The Muster Fields, Fairlode | 
+  4    40    0   16    0    0    15  Fairlode | person Humphrey Bale; person Hester Pole; quest Beautifully Spelled
+  5    48    0   10    0    0     5  Fairlode, The Muster Fields | 
+  6    21   21   12    3    2     0  The Muster Fields | done Fine Body of Men; quest Absent From Parade
+  7    34   23    0    0    3     0  The Muster Fields | 
+  8    35   14    0    0    2     0  The Muster Fields | event died
+  9    19   24    0    9    8     0  The Muster Fields | 
+ 10    16   36    0    7    1     0  The Muster Fields | 
+ 11    44    7    0    0    0     0  The Muster Fields | event died
+ 12    23   23    0   12    2     0  The Muster Fields | foe Fire-Pot Boy; foe Ash Levy; foe Handprint Pike; foe Toll Captain; foe Ash Hound
+ 13    60    0    0    0    0     0  The Muster Fields | foe Hop Boar; foe Letter Crow; foe Paper Runner; foe Let-Go Hound
+ 14    55    0    5    0    0    14  Dawnhold | foe Meadow Toad; person Gerard Tamm; person Peregrine Loy; person Guildhall Doors; person Rosa Quayle; person Jonquil Bray; person Ottoline Crabbe; person Septimus Goodge; person Aubrey Thrip; person Cornelius Brack
+ 15    14    0   39    0    0     0  Dawnhold | done Beautifully Spelled; person Winifred Groat; quest Payable Upon Victory; quest Comparison of Hands; quest Notice: Counterfeit Paper; person Marten Ives; person Dame Isaura Flint
+ 16    24    0   31    0    0     8  Dawnhold | quest Keep the Elbow In; person Dame Honor Lisle; quest A Small Forgetfulness; person Nan Coulter; quest Salt Uphill
+ 17    60    0    0    0    0    25  Dawnhold, The Drip | person Tobit Nayle; place The Drip
+ 18    17   19    0   23    1     7  The Drip, The Old Customs House | place The Old Customs House
+ 19     5   30    0   24    1     0  The Old Customs House | foe Press Hand
+ 20     3   18    0   36    2     0  The Old Customs House | 
+ 21     8   24    0   26    2     0  The Old Customs House | 
+ 22    34    9    0   15    1     0  The Old Customs House, The Muster Fields | foe Straw Corporal
+ 23    10   32    0   13    3     0  The Muster Fields | 
+ 24    13   28    2   16    2     0  The Muster Fields | gear Quickhand Legguards (rare legs 19)
+ 25    27    0   21   10    0     0  The Muster Fields | foe Sergeant Stook; done Absent From Parade; quest Evening Roll
+ 26    36    0   21    0    0    12  The Muster Fields, Fairlode | quest Not Enough Postage
+ 27    43   11    3    0    1    10  Fairlode, The Muster Fields | quest Sewn in the Collar
+ 28    10   37    0   12    2     0  The Muster Fields | 
+ 29     8   42    0    0    1     0  The Muster Fields | event died
