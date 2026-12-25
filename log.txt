@@ -1,155 +1,116 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 2922ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 947ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 447ms
-   ✓ merchants (2)
-     ✓ sell each class what was made for it, plain things first, and never at a loss 356ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 521ms
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+ ✓ packages/server/test/pieces.test.ts (43 tests) 36422ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 7054ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 339ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 424ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 330ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1514ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 5351ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 2031ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5305ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10405ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 294ms
+ ✓ packages/shared/test/vale.test.ts (26 tests) 2182ms
+   ✓ the lie of the land (7)
+     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 321ms
+   ✓ who and what is where (11)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1225ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 370ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
 
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+ ✓ packages/client/test/continent.test.ts (19 tests) 28632ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 9388ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 6203ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 11176ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 1275ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 28202ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 639ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 303ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 702ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 754ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2504ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 329ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 941ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 812ms
+     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 336ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 1037ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 575ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 732ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 703ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 691ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 655ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 668ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 643ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1447ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 2619ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2292ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 414ms
+     ✓ stay away by themselves where nobody has watched them yet 735ms
+     ✓ leave somebody alone who stands about 491ms
+ ✓ packages/server/test/dmMock.test.ts (35 tests) 115ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 9ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 3672ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 1496ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1315ms
+ ✓ packages/client/test/talents-live.test.ts (12 tests) 21474ms
+   ✓ talents, client and server (12)
+     ✓ stoked fire needs no cast bar, twice, and then it does again (0 ms) 6848ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (0 ms) 5641ms
+     ✓ a rush at the target lands where the server says (0 ms) 3703ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (0 ms) 2968ms
+     ✓ the hound comes, bites for me, and leaps when told (0 ms) 4237ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (0 ms) 5008ms
+     ✓ stoked fire needs no cast bar, twice, and then it does again (140 ms) 6885ms
+     ✓ prices, cooldowns and cast times are those of my talents on both sides (140 ms) 5892ms
+     ✓ a rush at the target lands where the server says (140 ms) 3531ms
+     ✓ a held breath makes the next aimed shot instant, and only that one (140 ms) 3075ms
+     ✓ the hound comes, bites for me, and leaps when told (140 ms) 4010ms
+     ✓ talents learned and a bar laid out come back from the server as they were sent (140 ms) 5605ms
+ ✓ packages/shared/test/onward.test.ts (7 tests) 399ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 66677ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 5734ms
+     ✓ never disagrees with the server about a town that grows around a running player 21291ms
+     ✓ slides out from under a house that goes up right where I stand 6356ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2066ms
+     ✓ never disagrees with the server about a town that grows around a running player 23206ms
+     ✓ slides out from under a house that goes up right where I stand 8022ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 2194ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 837ms
+     ✓ keeps its distance across the borders of cells 1198ms
+ ✓ packages/server/test/frameLog.test.ts (3 tests) 90ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 6125ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 6094ms
+ ✓ packages/client/test/ways.test.ts (3 tests) 56ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1583ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1551ms
+ ✓ packages/client/test/ranges.test.ts (4 tests) 416ms
+   ✓ how far things are seen (4)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 412ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
 
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 8202ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 2059ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 3482ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 1259ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 288ms
- ✓ packages/server/test/combat.test.ts (14 tests) 211ms
- ❯ packages/client/test/vale-scenery.test.ts (11 tests | 1 failed) 17022ms
-   ❯ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 7148ms
-     × keeps what stands in Briarvale about as big as what one bumps into 1827ms
-     ✓ leaves gates open as wide as they are to walk through 5ms
-     ✓ keeps the boughs of old trees above the camera 83ms
-     ✓ makes each zone pay for its own models only 110ms
-     ✓ stretches boxes only along their length 1ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 615ms
-     ✓ holds water in the lake and nowhere else 20ms
-     ✓ sounds underfoot like it looks 6ms
-     ✓ gives every place one whole mood 129ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 7073ms
- ✓ packages/client/test/camera.test.ts (17 tests) 2484ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 2314ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 105ms
- ✓ packages/client/test/living-world.test.ts (15 tests) 160ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 4207ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 4185ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 123ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 79367ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 16060ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 1136ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2207ms
-     ✓ is complete, reachable, readable and fair 2250ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 790ms
-     ✓ is complete, reachable, readable and fair 1869ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1771ms
-     ✓ is complete, reachable, readable and fair 1675ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1057ms
-     ✓ is complete, reachable, readable and fair 1514ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2908ms
-     ✓ is complete, reachable, readable and fair 2467ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2709ms
-     ✓ is complete, reachable, readable and fair 1972ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 3232ms
-     ✓ is complete, reachable, readable and fair 2403ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2624ms
-     ✓ is complete, reachable, readable and fair 2215ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1751ms
-     ✓ is complete, reachable, readable and fair 1740ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2600ms
-     ✓ is complete, reachable, readable and fair 2166ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1067ms
-     ✓ is complete, reachable, readable and fair 1602ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1193ms
-     ✓ is complete, reachable, readable and fair 1459ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2205ms
-     ✓ is complete, reachable, readable and fair 2038ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2010ms
-     ✓ is complete, reachable, readable and fair 1567ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1078ms
-     ✓ is complete, reachable, readable and fair 1537ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1766ms
-     ✓ is complete, reachable, readable and fair 1795ms
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
-0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+ Test Files  18 passed (18)
+      Tests  466 passed (466)
+   Start at  20:41:33
+   Duration  220.40s (tests 91%, import 6%, transform 3%)
 
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
-2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
-4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
-6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
-sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
-
- ✓ packages/client/test/diving.test.ts (5 tests) 39724ms
-   ✓ prediction in the water (5)
-     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2813ms
-     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 444ms
-     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 531ms
-     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 669ms
-     ✓ rivers with a current and the sea, at 0 and 120 ms 35265ms
- ✓ packages/client/test/places.test.ts (5 tests) 1509ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1451ms
- ✓ packages/client/test/actors.test.ts (2 tests) 15ms
- ✓ packages/server/test/validate.test.ts (7 tests) 82ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 58ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 24ms
- ✓ packages/server/test/lists.test.ts (8 tests) 45ms
-
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/client/test/vale-scenery.test.ts > the building kit > keeps what stands in Briarvale about as big as what one bumps into
-AssertionError: named_tree:0 too wide: expected 2.4414848272124448 to be less than 2.0525
- ❯ packages/client/test/vale-scenery.test.ts:63:43
-     61|           expect(m.x, `${name} too narrow`).toBeGreaterThan(f.hx * 0.7…
-     62|         } else {
-     63|           expect(m.r, `${name} too wide`).toBeLessThan(f.r * 1.35 + (S…
-       |                                           ^
-     64|         }
-     65|       }
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed | 17 passed (18)
-      Tests  1 failed | 289 passed (290)
-   Start at  20:42:05
-   Duration  181.21s (tests 87%, import 8%, transform 5%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/vale-scenery.test.ts,title=packages/client/test/vale-scenery.test.ts > the building kit > keeps what stands in Briarvale about as big as what one bumps into,line=63,column=43::AssertionError: named_tree:0 too wide: expected 2.4414848272124448 to be less than 2.0525%0A ❯ packages/client/test/vale-scenery.test.ts:63:43%0A%0A
