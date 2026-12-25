@@ -161,7 +161,8 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       finely(dt); from(dt); calm += dt; probe.after?.('things');
       terrain.look(eye); ways.update(focus.x, focus.z); probe.after?.('land');
       rested += dt;
-      if ((rested > STIR_S && (anew || eye.distanceToSquared(last) > STIR_M * STIR_M)) || smoke !== built.version) { rested = 0; anew = false; choose(); } else signs.look(eye);
+      // Also when something has been put up. While a country is loading that is in every picture, and nobody needs his lamps counted so often.
+      if (rested > STIR_S && (anew || smoke !== built.version || eye.distanceToSquared(last) > STIR_M * STIR_M)) { rested = 0; anew = false; choose(); } else signs.look(eye);
       probe.after?.('smoke');
       // Grass is only worth it for somebody who is close to it.
       const low = 1 - Math.min(1, Math.max(0, (eye.y - land.height(eye.x, eye.z) - 26) / 22));

@@ -178,7 +178,10 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
     wants(within) { const k = queue[queue.length - 1]; return k !== undefined && Math.sqrt(far(k, Math.floor(at.x / CELL_M), Math.floor(at.z / CELL_M))) * CELL_M < within; },
     work(until) {
       while (queue.length) {
-        const k = queue.pop()!, c: Cell = cells.get(k) ?? { cx: Math.floor(k / 256) - 128, cz: (k % 256) - 128, things: new Map(), whole: false };
+        const k = queue[queue.length - 1]!;
+        if (!structureFeed.prepare(Math.floor(k / 256) - 128, (k % 256) - 128, () => performance.now() > until)) return true;
+        queue.pop();
+        const c: Cell = cells.get(k) ?? { cx: Math.floor(k / 256) - 128, cz: (k % 256) - 128, things: new Map(), whole: false };
         c.whole ||= near(c) < CLOSE_M; cells.set(k, c); refill(c, false);
         if (performance.now() > until) return queue.length > 0;
       }
