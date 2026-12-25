@@ -1,153 +1,33 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 7 tests using 1 worker
 
- ✓ packages/shared/test/items.test.ts (36 tests) 2453ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 740ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 386ms
-   ✓ merchants (2)
-     ✓ sell each class what was made for it, plain things first, and never at a loss 312ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 455ms
-stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
-reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+(node:3021) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m2-warrior.spec.ts:17:3 › M2 warrior › Savage Strike: answers inside the key event, then hurts, bleeds and builds rage @smoke (2.2s)
+  ✓  2 tests/e2e/m2-warrior.spec.ts:37:3 › M2 warrior › Cleave hits everything in front @smoke (3.5s)
+  ✓  3 tests/e2e/m2-warrior.spec.ts:58:3 › M2 warrior › Shield Bash interrupts the Cultist and stuns it (2.1s)
+  ✓  4 tests/e2e/m2-warrior.spec.ts:84:3 › M2 warrior › Taunt pulls an enemy off a friend (5.3s)
+  ✓  5 tests/e2e/m2-warrior.spec.ts:112:3 › M2 warrior › Defensive Stance switches on and off (2.3s)
+  ✓  6 tests/e2e/m2-warrior.spec.ts:121:3 › M2 warrior › picture: the blow, the number and the flash share one frame (8.4s)
+crowd: 25 players, 31 enemies, 42 fighting, 316 hits in 8 s; js 2.3 ms (sim 0.5, actors 0.8, env 0.2, ui+fx 0.9), render 2.4 ms, 149 draws, 690k tris, 34 kB/s
+crowd: 1.4 fps with every frame drawn, on ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+  ✓  7 tests/e2e/m4-crowd.spec.ts:18:1 › 25 players storm a citadel and the frame stays cheap (52.3s)
 
-stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
-Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
-
- ✓ packages/server/test/siegeArmy.test.ts (16 tests) 6780ms
-   ✓ reinforcements (3)
-     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1747ms
-   ✓ Morghul (1)
-     ✓ is measured by the crowd, beaten by five, and does not come back 2719ms
-   ✓ who counts (2)
-     ✓ only people who have done something in the last five minutes 1086ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 248ms
- ✓ packages/server/test/combat.test.ts (14 tests) 162ms
- ❯ packages/client/test/vale-scenery.test.ts (11 tests | 1 failed) 14484ms
-   ❯ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 6142ms
-     × keeps what stands in Briarvale about as big as what one bumps into 1501ms
-     ✓ leaves gates open as wide as they are to walk through 5ms
-     ✓ keeps the boughs of old trees above the camera 68ms
-     ✓ makes each zone pay for its own models only 101ms
-     ✓ stretches boxes only along their length 1ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 506ms
-     ✓ holds water in the lake and nowhere else 15ms
-     ✓ sounds underfoot like it looks 5ms
-     ✓ gives every place one whole mood 110ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 6028ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 4918ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 93ms
- ✓ packages/client/test/living-world.test.ts (15 tests) 145ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 3653ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3635ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 104ms
- ✓ packages/client/test/account.test.ts (15 tests) 29ms
- ✓ packages/server/test/realmContent.test.ts (83 tests) 66617ms
-   ✓ the plans of all regions (3)
-     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 14166ms
-     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 995ms
-   ✓ hollowdown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1852ms
-     ✓ is complete, reachable, readable and fair 1857ms
-   ✓ sallowfen (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 669ms
-     ✓ is complete, reachable, readable and fair 1624ms
-   ✓ elderwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1494ms
-     ✓ is complete, reachable, readable and fair 1414ms
-   ✓ skerrow (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 886ms
-     ✓ is complete, reachable, readable and fair 1291ms
-   ✓ dawnreach (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2461ms
-     ✓ is complete, reachable, readable and fair 2069ms
-   ✓ highmarch (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2304ms
-     ✓ is complete, reachable, readable and fair 1663ms
-   ✓ amberveldt (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2741ms
-     ✓ is complete, reachable, readable and fair 1913ms
-   ✓ jadewater (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2231ms
-     ✓ is complete, reachable, readable and fair 1836ms
-   ✓ sunscar (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1471ms
-     ✓ is complete, reachable, readable and fair 1365ms
-   ✓ frostmere (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2151ms
-     ✓ is complete, reachable, readable and fair 1668ms
-   ✓ gloamwood (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 900ms
-     ✓ is complete, reachable, readable and fair 1265ms
-   ✓ palewaste (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1003ms
-     ✓ is complete, reachable, readable and fair 1163ms
-   ✓ cinderlands (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1847ms
-     ✓ is complete, reachable, readable and fair 1647ms
-   ✓ stormcrown (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1669ms
-     ✓ is complete, reachable, readable and fair 1265ms
-   ✓ wyrmspine (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 894ms
-     ✓ is complete, reachable, readable and fair 1143ms
-   ✓ riven (5)
-     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1452ms
-     ✓ is complete, reachable, readable and fair 1427ms
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
-0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
-2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
-4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
-6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
-
-stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
-sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
-
- ✓ packages/client/test/diving.test.ts (5 tests) 34487ms
-   ✓ prediction in the water (5)
-     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2302ms
-     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 350ms
-     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 437ms
-     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 551ms
-     ✓ rivers with a current and the sea, at 0 and 120 ms 30846ms
- ✓ packages/client/test/places.test.ts (5 tests) 1409ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1360ms
- ✓ packages/server/test/validate.test.ts (7 tests) 69ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 49ms
- ✓ packages/server/test/ownSines.test.ts (1 test) 23ms
- ✓ packages/server/test/lists.test.ts (8 tests) 38ms
-
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/client/test/vale-scenery.test.ts > the building kit > keeps what stands in Briarvale about as big as what one bumps into
-AssertionError: named_tree:0 too wide: expected 2.4414848272124448 to be less than 2.0525
- ❯ packages/client/test/vale-scenery.test.ts:63:43
-     61|           expect(m.x, `${name} too narrow`).toBeGreaterThan(f.hx * 0.7…
-     62|         } else {
-     63|           expect(m.r, `${name} too wide`).toBeLessThan(f.r * 1.35 + (S…
-       |                                           ^
-     64|         }
-     65|       }
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed | 17 passed (18)
-      Tests  1 failed | 398 passed (399)
-   Start at  20:29:36
-   Duration  157.79s (tests 87%, import 8%, transform 5%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/vale-scenery.test.ts,title=packages/client/test/vale-scenery.test.ts > the building kit > keeps what stands in Briarvale about as big as what one bumps into,line=63,column=43::AssertionError: named_tree:0 too wide: expected 2.4414848272124448 to be less than 2.0525%0A ❯ packages/client/test/vale-scenery.test.ts:63:43%0A%0A
+  7 passed (1.9m)
