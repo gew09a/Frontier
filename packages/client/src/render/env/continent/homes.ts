@@ -5,6 +5,7 @@ import { ASIDE, KIT, OPENED, inPack, structureScale, type KitId } from '../kit/s
 import { signByKind } from '../kit/signs.ts';
 import { footingOf, styledId } from '../kit/city/index.ts';
 import type { Built } from './feed.ts';
+import { noRoof, underRoof } from '../showers.ts';
 import { hangingsOf } from './festoon.ts';
 import type { Models, Thing } from './models.ts';
 
@@ -29,6 +30,8 @@ export interface HomesView {
   /** The house is gone from view: so is everything that belonged to it. */
   drop(t: Thing): void;
   update(dt: number, focus: THREE.Vector3, camera: THREE.Vector3 | null): void;
+  /** Is he in one of them? */
+  readonly inside: boolean;
   /** For the camera: how high it may go here. */
   ceiling(x: number, z: number): number;
   dispose(): void;
@@ -62,7 +65,7 @@ export function createHomes(models: Models, changed: () => void): HomesView {
     },
     drop(t) {
       const k = kept.get(t); if (!k) return;
-      if (home === k) { home = null; fader.done(); }
+      if (home === k) { home = null; noRoof(); fader.done(); }
       clear(k); for (const m of k.more) models.remove(m); kept.delete(t);
     },
     update(dt, { x, z }, camera) {
@@ -70,16 +73,17 @@ export function createHomes(models: Models, changed: () => void): HomesView {
         askedX = x; askedZ = z;
         for (const k of kept.values()) { const d = Math.hypot(k.h.s.x - x, k.h.s.z - z); if (d < FURNISH_M) furnish(k); else if (d > CLEAR_M) clear(k); }
       }
-      if (home && !onFloor(home.h.s, home.h.room, x, z, 0.25)) { fader.back(home.shell); home = null; }
+      if (home && !onFloor(home.h.s, home.h.room, x, z, 0.25)) { fader.back(home.shell); home = null; noRoof(); }
       if (camera || !home) for (const k of kept.values()) {
         const { s, room } = k.h, dx = s.x - x, dz = s.z - z; if (dx * dx + dz * dz > 900) continue;
-        if (!home && k.inner?.mesh && Math.abs(dx) < 8 && Math.abs(dz) < 8 && onFloor(s, room, x, z, -0.35)) { home = k; fader.away(k.shell); }
+        if (!home && k.inner?.mesh && Math.abs(dx) < 8 && Math.abs(dz) < 8 && onFloor(s, room, x, z, -0.35)) { home = k; underRoof(s, room, k.h.y); fader.away(k.shell); }
         // Opened up because it stands before the camera, a house shows nobody its wallpaper.
         let between = false; if (camera && k !== home) for (let i = 1; i <= 8 && !between; i++) { const t = i / 8; between = onFloor(s, room, x + (camera.x - x) * t, z + (camera.z - z) * t, 0.5); }
         if (between !== k.hidden) { k.hidden = between; if (k.inner) { k.inner.hide = between ? -1 : ROOM_M; changed(); } }
       }
       fader.update(dt);
     },
+    get inside() { return home !== null; },
     ceiling: (x, z) => (home === null ? Infinity : onFloor(home.h.s, home.h.room, x, z, 0.1) ? home.h.y + home.h.room.top : -Infinity),
     dispose() { fader.done(); for (const t of [...kept.keys()]) self.drop(t); },
   };

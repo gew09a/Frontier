@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createWorldMaterial, inLook, PAINTED } from '../../materials/index.ts';
+import { createWorldMaterial, inLook, PAINTED, PUDDLE_GLSL } from '../../materials/index.ts';
 import { WAY_GLSL } from '../frontier/way.ts';
 import { FEET_NEAR_GLSL, feetUniforms } from './feetNear.ts';
 import { GROUND_GLSL, groundUniforms } from './groundPictures.ts';
@@ -245,6 +245,8 @@ const FRAG = /* glsl */`
   // The shore: dark and shining where water has just been.
   float damp_ = smoothstep( 0.15, 0.8, vMore.z + ( n - 0.5 ) * 0.25 );
   col *= 1.0 - 0.46 * damp_; gloss = mix( gloss, 1.0, damp_ * 0.8 );
+  ${PAINTED ? `// Rain stands in the hollows of ways and yards, and here and there in the grass, and only where it is flat.
+  if ( uRained.x > 0.01 ) sPuddle = puddleAt( wp, max( worn, crusty * 0.5 ), vUp.y, dist ) * ( 1.0 - snowy_ );` : ''}
   // Under trees less of the sky gets through. Beyond the player's surroundings this is all the shadow there is.
   if ( dist < uUnderEnd ) {
     vec2 sq = floor( wp / ${NEAR_M.toFixed(1)} );
@@ -273,7 +275,7 @@ export function createLandMaterial(): THREE.MeshToonMaterial {
         .replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/, `vec3 transformed;\n${VERT}\nvec3 objectNormal = landN;`)
         .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = ( viewMatrix * vec4( landN, 0.0 ) ).xyz;')
         .replace('#include <begin_vertex>', '');
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${GROUND_GLSL}\n${FRAG_PARS}\n${PAINTED ? WAY_GLSL + FEET_NEAR_GLSL : ''}\nvoid main() {`)
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${GROUND_GLSL}\n${FRAG_PARS}\n${PAINTED ? PUDDLE_GLSL + WAY_GLSL + FEET_NEAR_GLSL : ''}\nvoid main() {`)
         .replace('#include <color_fragment>', FRAG)
         .replace('#include <opaque_fragment>', 'outgoingLight = mix( outgoingLight + landGlow, uSkyLow * 0.96, mirror * 0.8 );\n#include <opaque_fragment>');
     },

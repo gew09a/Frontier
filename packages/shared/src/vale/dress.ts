@@ -30,19 +30,21 @@ import { TOWN, VALE_ROADS, lakeAt, townDistance, valeRoadDistance } from './terr
  */
 interface Place {
   id: string; x: number; z: number; r: number; stage: 4 | 5; /** Where everybody goes several times a day, and how wide the ground is trodden there. */ well: Pt & { r: number };
-  /** Lanes and paths that have to find their way between houses that did not wait for them: half their width, and where they go. */
-  ways?: readonly (readonly [kind: 'lane' | 'path', half: number, ...points: (readonly [x: number, z: number])[]])[];
+  /** Lanes and paths that have to find their way between houses that did not wait for them, and what beasts are driven along: half their width, and where they go. */
+  ways?: readonly (readonly [kind: 'lane' | 'path' | 'drive', half: number, ...points: (readonly [x: number, z: number])[]])[];
 }
 /** The square of Larkwell, half its side, and how far one is from the fountain as squares measure it: this one has corners, and lies a little askew. */
 export const SQUARE = 17.5;
 export function squareDistance(x: number, z: number): number { const dx = x - TOWN.x, dz = z - TOWN.z, u = Math.abs(dx * 0.985 + dz * 0.174), v = Math.abs(dz * 0.985 - dx * 0.174); return pow(pow(u, 5) + pow(v * 0.94, 5), 0.2); }
+/** Where Sowhollow comes from when it comes (server vale/pieces/stampede.ts), as far as the road: a dozen boars side by side. Nobody builds a wall across it twice. */
+export const BOAR_TRACK: readonly (readonly [x: number, z: number])[] = [[-236, 262], [-223, 251], [-188, 231], [-161, 216], [-150, 207], [-149, 195], [-146, 182], [-134, 168], [-112, 147], [-98, 128]];
 const PLACES: readonly Place[] = [
   {
     id: 'larkwell', x: TOWN.x, z: TOWN.z, r: 92, stage: 5, well: { x: -12.4, z: 124.9, r: 3 },
     // The Close, all the way round behind the guildhall; and on either side of Gate Street where one squeezes through to those who live behind it; and the way the plough goes, round the wall to the open field.
     ways: [['lane', 1.25, [-11.6, 133], [-12.6, 141], [-13, 148], [-8, 154], [2, 155.4], [13, 154.9], [21, 153.9], [27.6, 154.4]], ['path', 0.7, [-9.2, 107.4], [-9.6, 103], [-12.5, 100], [-14.4, 93], [-19.6, 88.4], [-24, 90.4]], ['path', 0.7, [10, 107.6], [12.8, 102], [13.1, 96.4], [16.8, 94.4], [22.6, 92.8]], ['path', 0.75, [53, 119.6], [52.6, 127], [53.4, 134], [57.4, 146], [57.6, 153], [51.4, 168], [41.6, 181]]],
   },
-  { id: 'goldmeadow', stage: 4, x: -138, z: 168, r: 98, well: { x: -157, z: 188, r: 8 } },
+  { id: 'goldmeadow', stage: 4, x: -138, z: 168, r: 98, well: { x: -157, z: 188, r: 8 }, ways: [['drive', 3.4, ...BOAR_TRACK]] },
   { id: 'stillmere', stage: 4, x: 170, z: 66, r: 66, well: { x: 170, z: 70, r: 5 } },
 ];
 /** Where people live and have a garden, and where they only work and leave everything lying about. */
